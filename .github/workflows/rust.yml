@@ -287,6 +287,13 @@ jobs:
 
       - name: Install script test tools
         run: sudo apt-get update && sudo apt-get install -y minisign dpkg-dev g++ binutils
+      - name: Install .NET for WiX
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Install WiX
+        shell: pwsh
+        run: ./scripts/ci/install-wix.ps1
       - name: Test packaging helpers
         run: python scripts/ci/test_scripts.py
 

@@ -1497,6 +1497,27 @@ fn command_send_concurrent_overlapping_targets_stop_only_the_selected_run() {
         (first, app.send_command.active_id())
     });
     fixture.cx.run_until_parked();
+    for id in [first, second] {
+        for _ in 0..50 {
+            let completed = fixture.cx.update_entity(&fixture.app, |app, cx| {
+                app.send_command.switch_tab(id);
+                app.send_command.presentation(cx).completed
+            });
+            if completed > 0 {
+                break;
+            }
+            fixture
+                .cx
+                .executor()
+                .advance_clock(Duration::from_millis(10));
+            fixture.cx.run_until_parked();
+        }
+        let completed = fixture.cx.update_entity(&fixture.app, |app, cx| {
+            app.send_command.switch_tab(id);
+            app.send_command.presentation(cx).completed
+        });
+        assert!(completed > 0, "run {id:?} did not send its first unit");
+    }
     fixture.assert_wire(0, b"a\r");
     fixture.assert_wire_lines(1, &["a", "b"]);
     fixture.assert_wire(2, b"b\r");
