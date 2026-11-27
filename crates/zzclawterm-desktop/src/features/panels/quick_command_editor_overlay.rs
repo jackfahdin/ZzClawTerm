@@ -8,7 +8,6 @@ use gpui::{
 use zzclawterm_core::truncate_preview;
 use zzclawterm_ui::{
     ZzClawButton, ZzClawButtonVariant, ZzClawPopover, ZzClawScrollable, ZzClawSwitch,
-    ZzClawTabItem, ZzClawTabs, ZzClawTabsVariant,
 };
 
 use super::{
@@ -66,6 +65,8 @@ impl ZzClawTermApp {
         let command_script_label = t!("quickCommands.commandScript");
         let command_placeholder = if editor.raw_send {
             t!("quickCommands.rawCommandPlaceholder")
+        } else if editor.execution_mode == "segmented" {
+            t!("quickCommands.segmentedCommandPlaceholder")
         } else {
             t!("quickCommands.commandPlaceholder")
         };
@@ -86,6 +87,50 @@ impl ZzClawTermApp {
             .error
             .clone()
             .filter(|_| editor.error_field.is_none());
+        let segmented_interval_error = field_error(QuickCommandEditorField::SegmentedInterval);
+        let execution_mode_select = self.form_select_control(
+            "quick-command-editor-execution-mode",
+            vec![
+                zzclawterm_ui::ZzClawSelectOption::new("execute", execute_label),
+                zzclawterm_ui::ZzClawSelectOption::new("append", append_label),
+                zzclawterm_ui::ZzClawSelectOption::new(
+                    "segmented",
+                    t!("quickCommands.segmentedSend"),
+                ),
+            ],
+            Some(editor.execution_mode.clone()),
+            false,
+            cx,
+        );
+        let segmented_mode_select = self.form_select_control(
+            "quick-command-editor-segmented-mode",
+            vec![
+                zzclawterm_ui::ZzClawSelectOption::new("line", t!("serialSend.lineByLine")),
+                zzclawterm_ui::ZzClawSelectOption::new(
+                    "character",
+                    t!("serialSend.characterByCharacter"),
+                ),
+            ],
+            Some(
+                match editor.segmented_send_mode {
+                    zzclawterm_core::QuickCommandSegmentedSendMode::Line => "line",
+                    zzclawterm_core::QuickCommandSegmentedSendMode::Character => "character",
+                }
+                .to_string(),
+            ),
+            false,
+            cx,
+        );
+        let segmented_interval_input = self.number_input_box(
+            "quick-command.editor.segmented-interval",
+            &editor.segmented_send_interval_input,
+            zzclawterm_ui::ZzClawNumberInputOptions::default()
+                .range(0.0, 60.0)
+                .step(0.001)
+                .decimal_places(3)
+                .suffix(t!("serialSend.seconds")),
+            cx,
+        );
         // Built before the card, which reads `self` all the way down: creating
         // an input needs it mutably.
         let label_input = quick_command_editor_field(
@@ -120,6 +165,21 @@ impl ZzClawTermApp {
                 error: command_error,
             },
             editor.raw_send,
+            if editor.raw_send {
+                (editor.execution_mode == "segmented")
+                    .then(|| t!("quickCommands.segmentedLegacyHint").into())
+            } else if editor.execution_mode == "segmented" {
+                Some(
+                    format!(
+                        "{}\n\n{}",
+                        t!("quickCommands.syntaxHelp"),
+                        t!("quickCommands.segmentedLegacyHint")
+                    )
+                    .into(),
+                )
+            } else {
+                Some(t!("quickCommands.syntaxHelp").into())
+            },
             cx,
         );
         let category_search_draft = self
@@ -568,38 +628,76 @@ impl ZzClawTermApp {
                                             .text_color(rgb(palette.text_muted))
                                             .child(execution_mode_label),
                                     )
-                                    .child(
-                                        div().mt_2().child(
-                                            ZzClawTabs::new("quick-command-editor-execution-mode")
-                                                .variant(ZzClawTabsVariant::Segmented)
-                                                .full_width(true)
-                                                .items([
-                                                    ZzClawTabItem::new(execute_label),
-                                                    ZzClawTabItem::new(append_label),
-                                                ])
-                                                .selected_index(usize::from(
-                                                    editor.execution_mode == "append",
-                                                ))
-                                                .on_select(cx.listener(
-                                                    |this, index: &usize, _, cx| {
-                                                        let mode = if *index == 1 {
-                                                            "append"
-                                                        } else {
-                                                            "execute"
-                                                        };
-                                                        this.set_quick_command_editor_execution_mode(
-                                                            mode, cx,
-                                                        );
-                                                    },
-                                                )),
-                                        ),
-                                    )
+                                    .child(div().mt_2().child(execution_mode_select))
+                                    .when(editor.execution_mode == "segmented", |this| {
+                                        this.child(
+                                            div()
+                                                .mt_3()
+                                                .flex()
+                                                .items_start()
+                                                .gap_3()
+                                                .child(
+                                                    div()
+                                                        .min_w_0()
+                                                        .flex_1()
+                                                        .child(
+                                                            div()
+                                                                .text_size(px(10.))
+                                                                .text_color(rgb(palette.text_muted))
+                                                                .child(t!("serialSend.sendMode")),
+                                                        )
+                                                        .child(
+                                                            div()
+                                                                .mt_1()
+                                                                .debug_selector(|| {
+                                                                    "quick-command-editor-segmented-mode".into()
+                                                                })
+                                                                .child(segmented_mode_select),
+                                                        ),
+                                                )
+                                                .child(
+                                                    div()
+                                                        .min_w_0()
+                                                        .flex_1()
+                                                        .child(
+                                                            div()
+                                                                .text_size(px(10.))
+                                                                .text_color(rgb(palette.text_muted))
+                                                                .child(t!("serialSend.interval")),
+                                                        )
+                                                        .child(
+                                                            div()
+                                                                .mt_1()
+                                                                .debug_selector(|| {
+                                                                    "quick-command.editor.segmented-interval".into()
+                                                                })
+                                                                .child(segmented_interval_input),
+                                                        )
+                                                        .when_some(
+                                                            segmented_interval_error,
+                                                            |this, error| {
+                                                                this.child(
+                                                                    div()
+                                                                        .mt_1()
+                                                                        .text_size(px(10.))
+                                                                        .text_color(rgb(
+                                                                            palette.danger,
+                                                                        ))
+                                                                        .child(error),
+                                                                )
+                                                            },
+                                                        ),
+                                                ),
+                                        )
+                                    })
                                     .child(
                                         div()
                                             .mt_1()
                                             .text_size(px(10.))
                                             .text_color(rgb(palette.text_muted))
-                                            .child(if editor.execution_mode == "append" {
+                                            .child(if editor.execution_mode == "segmented" {
+                                                t!("quickCommands.segmentedSendHint")
+                                            } else if editor.execution_mode == "append" {
                                                 append_hint
                                             } else {
                                                 execute_hint

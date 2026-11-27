@@ -28,7 +28,9 @@ impl ZzClawTermApp {
                 ConnectionType::Serial { .. } => "Serial",
                 ConnectionType::Rdp { .. } => "RDP",
                 ConnectionType::Vnc { .. } => "VNC",
+                ConnectionType::Spice { .. } => "SPICE",
                 ConnectionType::Adb { .. } => "adb_shell",
+                ConnectionType::Ftp { .. } => "ftp",
             };
             tabs.push(RestorableOpenTab::with_leaf_root(
                 connection.name.clone(),

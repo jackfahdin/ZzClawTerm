@@ -404,6 +404,8 @@ impl ZzClawTermApp {
             request_id,
         } = options;
         let kind = session_kind_for_launch_config(&launch_config);
+        let ftp_session_id = matches!(launch_config, SessionLaunchConfig::Ftp(_))
+            .then(|| reconnect_session_id.clone().unwrap_or_else(uuid));
         let multiplex_key = matches!(launch_config, SessionLaunchConfig::Ssh(_))
             .then(|| format!("ssh-session:{}", uuid()));
         let request_id = self.register_pending_session_start(
@@ -503,6 +505,27 @@ impl ZzClawTermApp {
                             SessionStartSuccess::channel(Arc::clone(&session_manager), info, None)
                         })
                         .map_err(crate::features::android::labels::session_start_error_message)
+                } else if let SessionLaunchConfig::Ftp(config) = &launch_config {
+                    attempt.check()?;
+                    let cancelled_attempt = attempt.clone();
+                    let service = zzclawterm_files::ftp::FtpFileService::connect_with_cancel(
+                        config.config.clone(),
+                        config.login.clone(),
+                        move || cancelled_attempt.check().is_err(),
+                    )
+                    .map_err(|error| crate::features::ftp::labels::error_message(&error))?;
+                    attempt.check()?;
+                    let session_info = SessionInfo {
+                        id: ftp_session_id
+                            .clone()
+                            .ok_or_else(|| "missing FTP session id".to_string())?,
+                        name: config.name.clone(),
+                        kind: SessionKind::Ftp,
+                        working_dir: None,
+                        cols: 80,
+                        rows: 24,
+                    };
+                    Ok(SessionStartSuccess::ftp(session_info, Arc::new(service)))
                 } else {
                     create_session_from_launch_config(
                         &session_manager,
@@ -944,6 +967,7 @@ impl ZzClawTermApp {
                     return;
                 }
                 success.accept();
+                let ftp_service = success.ftp_service.take();
                 let session_info = success.session_info;
                 let launch_config = success
                     .launch_config
@@ -1007,6 +1031,11 @@ impl ZzClawTermApp {
                     launch_config,
                     disconnected: false,
                 };
+                // Register the FTP service before the tab activates so its first
+                // file-browser refresh can list the remote directory.
+                if let Some(service) = ftp_service {
+                    self.ftp.insert_service(session_id.clone(), service);
+                }
                 let rekey_queued = if let Some(old_id) = reconnect_session_id.as_deref()
                     && old_id != session_id
                 {
@@ -1056,6 +1085,17 @@ impl ZzClawTermApp {
                         fallback_insert_index,
                     );
                 }
+                if self.ftp.service(&session_id).is_some() {
+                    let workspace_id = format!("sftp-{session_id}");
+                    if self.file_manager.workspace(&workspace_id).is_some() {
+                        self.refresh_file_manager_pane(
+                            workspace_id,
+                            crate::features::file_manager::PaneId::Left,
+                            cx,
+                        );
+                    }
+                }
+                self.extension_session_event(&session_id, true, cx);
                 if let Some(custom_name) = pending
                     .as_ref()
                     .and_then(|pending| pending.custom_name.clone())
@@ -1348,6 +1388,8 @@ fn session_kind_for_launch_config(config: &SessionLaunchConfig) -> SessionKind {
         SessionLaunchConfig::Serial(_) => SessionKind::Serial,
         SessionLaunchConfig::Rdp(_) => SessionKind::Rdp,
         SessionLaunchConfig::Vnc(_) => SessionKind::Vnc,
+        SessionLaunchConfig::Spice(_) => SessionKind::Spice,
+        SessionLaunchConfig::Ftp(_) => SessionKind::Ftp,
     }
 }
 
@@ -1385,6 +1427,7 @@ fn create_session_from_launch_config(
                 multiplex_handle: None,
                 cleanup: None,
                 launch_config: None,
+                ftp_service: None,
             })
             .map_err(|error| error.to_string()),
         SessionLaunchConfig::Ssh(config) => {
@@ -1416,10 +1459,16 @@ fn create_session_from_launch_config(
                 multiplex_handle: None,
                 cleanup: None,
                 launch_config: None,
+                ftp_service: None,
             })
             .map_err(|error| error.to_string()),
-        SessionLaunchConfig::Rdp(_) | SessionLaunchConfig::Vnc(_) => {
+        SessionLaunchConfig::Rdp(_)
+        | SessionLaunchConfig::Vnc(_)
+        | SessionLaunchConfig::Spice(_) => {
             unreachable!("remote desktop sessions are created by RemoteDesktopFeatureState")
+        }
+        SessionLaunchConfig::Ftp(_) => {
+            unreachable!("FTP sessions are created by the FTP connection worker")
         }
     }
 }
@@ -1477,8 +1526,11 @@ fn launch_config_for_session_info(info: &SessionInfo) -> SessionLaunchConfig {
             backspace_mode: "delete".to_string(),
             encoding: "UTF-8".to_string(),
         }),
-        SessionKind::Rdp | SessionKind::Vnc => {
+        SessionKind::Rdp | SessionKind::Vnc | SessionKind::Spice => {
             unreachable!("remote desktop session metadata does not originate from SessionManager")
+        }
+        SessionKind::Ftp => {
+            unreachable!("FTP metadata is supplied by its launcher")
         }
     }
 }
@@ -1576,6 +1628,7 @@ mod focus_tests {
                                 multiplex_handle: None,
                                 launch_config: Some(SessionLaunchConfig::Ssh(Box::default())),
                                 cleanup: None,
+                                ftp_service: None,
                             }),
                         },
                         cx,

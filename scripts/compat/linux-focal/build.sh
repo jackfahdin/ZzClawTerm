@@ -7,9 +7,8 @@ if [[ "$(getconf GNU_LIBC_VERSION)" != 'glibc 2.31' || "$(uname -m)" != x86_64 ]
   exit 1
 fi
 # Keep host compiler flags, modern pkg-config paths and build outputs isolated.
-unset RUSTFLAGS CARGO_ENCODED_RUSTFLAGS PKG_CONFIG_PATH PKG_CONFIG_SYSROOT_DIR LD_LIBRARY_PATH
+unset RUSTFLAGS CARGO_ENCODED_RUSTFLAGS PKG_CONFIG_PATH PKG_CONFIG_SYSROOT_DIR LD_LIBRARY_PATH ZZCLAWTERM_SPICE_RUNTIME
 export CARGO_TARGET_DIR="$PWD/target/linux-focal"
-export ZZCLAWTERM_ANDROID_DEPS_DIR="$CARGO_TARGET_DIR/android-deps"
 export CARGO_HOME="${ZZCLAWTERM_FOCAL_CARGO_HOME:-$CARGO_TARGET_DIR/cargo}"
 export CARGO_INCREMENTAL=0 CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-4}"
 export CARGO_PROFILE_RELEASE_STRIP=debuginfo
@@ -18,14 +17,12 @@ export CARGO_PROFILE_RELEASE_STRIP=debuginfo
 # direct binary launches and MCP discovery, rather than relying on the wrapper.
 export ZZCLAWTERM_PACKAGE_MANAGER='ZzClawTerm glibc 2.31 compatibility packages'
 export ZZCLAWTERM_LINUX_COMPAT=glibc231
-python3 scripts/release/prepare_android.py --target x86_64-unknown-linux-gnu
-export FFMPEG_DIR="$ZZCLAWTERM_ANDROID_DEPS_DIR/ffmpeg/x86_64-unknown-linux-gnu"
-export PKG_CONFIG_PATH="$FFMPEG_DIR/lib/pkgconfig"
-# Default members include the MCP bridge; the Windows-only RDP integration is
-# not shipped in the focal package.
+export ZZCLAWTERM_COMPONENT_TARGET=x86_64-unknown-linux-gnu
+export ZZCLAWTERM_COMPONENT_RUNTIME=glibc-2.31
 cargo build --release --locked --target x86_64-unknown-linux-gnu
 rustc -Vv > "$CARGO_TARGET_DIR/compiler.txt"
 binary_dir="$CARGO_TARGET_DIR/x86_64-unknown-linux-gnu/release"
+export ZZCLAWTERM_FOCAL_BINARY_DIR="$binary_dir"
 bash scripts/compat/linux-focal/prepare-opengl.sh
 package_options=()
 if [[ "${ZZCLAWTERM_FOCAL_DEB:-0}" == 1 ]]; then
@@ -37,6 +34,5 @@ fi
 python3 scripts/compat/linux-focal/package.py --binary-dir "$binary_dir" \
   --opengl "$CARGO_TARGET_DIR/opengl" --output "${ZZCLAWTERM_FOCAL_DIST:-dist}" "${package_options[@]}"
 if [[ "${ZZCLAWTERM_FOCAL_TESTS:-1}" == 1 ]]; then
-  LD_LIBRARY_PATH="$FFMPEG_DIR/lib" cargo test --release --locked --target x86_64-unknown-linux-gnu \
-    -p zzclawterm-rdp-helper -p zzclawterm-vnc-helper -p zzclawterm-android-helper --test lifecycle
+  cargo test --release --locked --target x86_64-unknown-linux-gnu -p zzclawterm-remote-desktop -p zzclawterm-android
 fi

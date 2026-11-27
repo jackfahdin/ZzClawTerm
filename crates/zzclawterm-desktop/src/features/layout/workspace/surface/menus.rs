@@ -69,7 +69,9 @@ fn new_session_connection_protocol(connection: &SavedConnection) -> &'static str
         ConnectionType::Rdp { .. } => "rdp",
         ConnectionType::Ssh { .. } => "ssh",
         ConnectionType::Vnc { .. } => "vnc",
+        ConnectionType::Spice { .. } => "spice",
         ConnectionType::Adb { .. } => "adb",
+        ConnectionType::Ftp { .. } => "ftp",
     }
 }
 
@@ -347,9 +349,11 @@ impl ZzClawTermApp {
                         zzclawterm_transport::SessionKind::RawTcp => "SSH",
                         zzclawterm_transport::SessionKind::Rdp => "RDP",
                         zzclawterm_transport::SessionKind::Vnc => "VNC",
+                        zzclawterm_transport::SessionKind::Spice => "SPICE",
                         zzclawterm_transport::SessionKind::AdbShell
                         | zzclawterm_transport::SessionKind::AdbFiles
                         | zzclawterm_transport::SessionKind::AdbScreen => "Android",
+                        zzclawterm_transport::SessionKind::Ftp => "FTP",
                     },
                     SavedConnection::kind_label,
                 );
@@ -616,6 +620,16 @@ impl ZzClawTermApp {
                             .text_color(rgb(palette.text))
                             .child(new_session_label),
                     ),
+            )
+            .child(
+                zzclawterm_ui::ZzClawButton::new(
+                    format!("spice-open-file-{menu_id_suffix}"),
+                    t!("spice.openFile"),
+                )
+                .on_click(cx.listener(|this, _, _, cx| {
+                    this.close_new_session_menu(cx);
+                    this.prompt_spice_connection_file(cx);
+                })),
             )
             .child(all_sessions_popover);
 

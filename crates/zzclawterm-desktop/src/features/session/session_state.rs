@@ -222,7 +222,7 @@ impl ZzClawTermApp {
                     if native_engine {
                         t!("sessionInfo.windowsManaged").to_string()
                     } else {
-                        t!("sessionInfo.bitmapUpdates").to_string()
+                        t!("sessionInfo.notMeasured").to_string()
                     },
                 ));
                 details.push((
@@ -237,7 +237,7 @@ impl ZzClawTermApp {
                             } else {
                                 no()
                             },
-                            t!("sessionInfo.forcedOff"),
+                            t!("sessionInfo.notMeasured"),
                         )
                     },
                 ));
@@ -293,10 +293,25 @@ impl ZzClawTermApp {
                     },
                 ));
             }
+            SessionLaunchConfig::Spice(config) => {
+                details.push((t!("sessionInfo.launch"), "SPICE".into()));
+                if let Some((host, port)) = config.public_endpoint() {
+                    details.push((t!("sessionInfo.host"), host.to_owned()));
+                    details.push((t!("sessionInfo.port"), port.to_string()));
+                }
+            }
             SessionLaunchConfig::Vnc(config) => {
                 details.push((t!("sessionInfo.launch"), "VNC".to_string()));
                 details.push((t!("sessionInfo.host"), config.host.clone()));
                 details.push((t!("sessionInfo.port"), config.port.to_string()));
+            }
+            SessionLaunchConfig::Ftp(config) => {
+                details.push((t!("sessionInfo.launch"), "FTP".to_string()));
+                details.push((t!("sessionInfo.host"), config.host.clone()));
+                details.push((t!("sessionInfo.port"), config.port.to_string()));
+                if !config.username.trim().is_empty() {
+                    details.push((t!("sessionInfo.username"), config.username.clone()));
+                }
             }
         }
 
@@ -314,6 +329,12 @@ impl ZzClawTermApp {
         session_id: &str,
         cx: &mut Context<Self>,
     ) -> Option<String> {
+        if self
+            .terminal_local_mode_session()
+            .is_some_and(|owner| owner != session_id)
+        {
+            self.exit_terminal_local_mode(cx);
+        }
         self.ensure_sftp_session_view(session_id, cx);
         if let Some(view) = self.file_manager.workspace(&format!("sftp-{session_id}")) {
             view.update(cx, |view, cx| view.request_focus(cx));

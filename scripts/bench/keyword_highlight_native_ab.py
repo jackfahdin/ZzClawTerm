@@ -76,8 +76,9 @@ def cpu_time(process) -> float | None:
     return sum((value.dwHighDateTime << 32) | value.dwLowDateTime for value in values[2:]) / 10_000_000
 
 
-def probe(binary, case, roles, theme, screenshot=None):
+def probe(binary, case, roles, theme, screenshot=None, *, rules=0, panes=1):
     env = dict(os.environ, ZZCLAWTERM_HIGHLIGHT_PROBE_CASE=case, ZZCLAWTERM_HIGHLIGHT_PROBE_ROLES=str(int(roles)), ZZCLAWTERM_HIGHLIGHT_PROBE_THEME=theme)
+    env.update(ZZCLAWTERM_HIGHLIGHT_PROBE_RULES=str(rules), ZZCLAWTERM_HIGHLIGHT_PROBE_PANES=str(panes))
     if screenshot:
         env["ZZCLAWTERM_HIGHLIGHT_PROBE_SCREENSHOT"] = str(screenshot)
     started = time.monotonic()

@@ -4,80 +4,12 @@ use crate::features::file_manager::workspace::FileManagerWorkspace;
 use crate::theme::ThemePalette;
 use gpui::{AnyElement, Context, IntoElement, SharedString, deferred, div, prelude::*, px, rgb};
 use rust_i18n::t;
-use zzclawterm_files::file_browser::{
-    FileBrowserBackendKind, file_browser_name, file_browser_parent,
-};
-use zzclawterm_files::sftp::{RemoteFilePath, SftpFileEntry};
-use zzclawterm_ui::file_navigation::{
-    Breadcrumb, BreadcrumbMenu, BreadcrumbRow, PathMetrics, breadcrumb_row,
-};
-use zzclawterm_ui::{ZzClawInput, ZzClawScrollable};
+use zzclawterm_files::file_browser::file_browser_name;
+use zzclawterm_files::sftp::RemoteFilePath;
+use zzclawterm_ui::file_navigation::{BreadcrumbMenu, BreadcrumbRow, PathMetrics, breadcrumb_row};
+use zzclawterm_ui::{ZzClawInputShell, ZzClawScrollable};
 
-fn breadcrumbs(
-    kind: FileBrowserBackendKind,
-    path: &RemoteFilePath,
-) -> Vec<Breadcrumb<RemoteFilePath>> {
-    let mut current = path.clone();
-    let mut segments = Vec::new();
-    for _ in 0..128 {
-        if current.display_path.is_empty() {
-            break;
-        }
-        let parent = file_browser_parent(kind, &current.display_path);
-        let posix_root = matches!(
-            kind,
-            FileBrowserBackendKind::Remote | FileBrowserBackendKind::Adb
-        ) && current.display_path.trim_end_matches('/').is_empty();
-        let is_root = posix_root || parent == current.display_path;
-        segments.push(Breadcrumb {
-            id: current.identity_key(),
-            label: if posix_root {
-                "/".to_string()
-            } else if is_root {
-                current.display_path.clone()
-            } else {
-                file_browser_name(kind, &current.display_path)
-            },
-            children_tooltip: t!(
-                "fileExplorer.showChildDirectories",
-                path = current.display_path
-            )
-            .to_string(),
-            key: current.clone(),
-        });
-        if is_root {
-            break;
-        }
-        current = if kind == FileBrowserBackendKind::Remote {
-            let Ok(parent) = current.parent() else { break };
-            parent
-        } else {
-            RemoteFilePath::new(parent)
-        };
-    }
-    segments.reverse();
-    segments
-}
-
-fn child_paths(entries: &[SftpFileEntry], hidden: bool) -> Vec<(String, RemoteFilePath)> {
-    let mut entries = entries
-        .iter()
-        .filter(|entry| {
-            entry.is_directory()
-                && entry.name != "."
-                && entry.name != ".."
-                && (hidden || !entry.name.starts_with('.'))
-        })
-        .collect::<Vec<_>>();
-    entries.sort_by(|a, b| {
-        zzclawterm_files::file_browser::listing::natural_compare(&a.name, &b.name)
-            .then_with(|| a.name.cmp(&b.name))
-    });
-    entries
-        .into_iter()
-        .map(|entry| (entry.name.clone(), entry.remote_path()))
-        .collect()
-}
+use zzclawterm_file_browser_gpui::path_navigation::{breadcrumbs, child_paths};
 
 impl FileManagerWorkspace {
     pub(super) fn handle_path_menu_key(
@@ -218,7 +150,37 @@ impl FileManagerWorkspace {
                 .on_mouse_down(gpui::MouseButton::Left, move |_, window, cx| {
                     window.focus(&focus, cx)
                 })
-                .child(ZzClawInput::new(&field).text_size(px(metrics.font_size)))
+                .child({
+                    let enter = cx.entity();
+                    let tab = cx.entity();
+                    let escape = cx.entity();
+                    ZzClawInputShell::new(format!("fm-path-input-{}", pane.as_str()), &field)
+                        .bare()
+                        .height(px(metrics.control_height))
+                        .on_plain_enter(move |_, cx| {
+                            enter.update(cx, |this, cx| this.submit_path_edit(pane, cx))
+                        })
+                        .on_vertical_navigation(cx.listener(move |this, down, _, cx| {
+                            this.pane_mut(pane).completion.move_selection(*down);
+                            cx.notify();
+                        }))
+                        .on_completion_tab(move |window, cx| {
+                            tab.update(cx, |this, cx| {
+                                let index = this
+                                    .pane(pane)
+                                    .completion
+                                    .presentation
+                                    .selected
+                                    .unwrap_or(0);
+                                this.accept_path_candidate(pane, index, window, cx)
+                            })
+                        })
+                        .on_escape(move |window, cx| {
+                            escape.update(cx, |this, cx| {
+                                this.escape_path_completion(pane, window, cx)
+                            })
+                        })
+                })
                 .into_any_element()
         } else {
             div()
@@ -325,7 +287,7 @@ impl FileManagerWorkspace {
                         )),
                     ),
             );
-        let recent = state.path_editing.then(|| {
+        let recent = (state.path_editing && !state.completion.edited).then(|| {
             state
                 .recent_paths
                 .iter()
@@ -376,78 +338,109 @@ impl FileManagerWorkspace {
                 .unwrap_or(0.)
                 .clamp(0., (pane_width - popup_width).max(0.))
         };
-        let popup = match &state.path_menu {
-            Some(PanePathMenu::Paths(paths)) => {
-                Some(self.path_entries(palette, pane, paths.clone(), None, cx))
-            }
-            Some(PanePathMenu::Children {
-                path,
-                branch,
-                result,
-                access_generation,
-                ..
-            }) => {
-                let current_access = state
-                    .endpoint
-                    .session_id()
-                    .and_then(|id| self.read_app(cx, |app| app.file_access_generation(id)));
-                if current_access != *access_generation {
-                    None
-                } else {
-                    Some(match result {
-                        None => div()
-                            .px_2()
-                            .py_1()
-                            .child(t!("fileExplorer.loadingChildDirectories").to_string())
-                            .into_any_element(),
-                        Some(Ok(entries)) => {
-                            let hidden = self.read_app(cx, |app| {
-                                app.settings.summary().ui_file_explorer_show_hidden_files
-                            });
-                            let entries = child_paths(entries, hidden);
-                            if entries.is_empty() {
+        let completing = state.path_editing && state.completion.presentation.visible();
+        let popup = if completing {
+            let entity = cx.entity();
+            Some(
+                zzclawterm_file_browser_gpui::completion::path_candidates(
+                    format!("fm-path-completion-{}", pane.as_str()),
+                    &state.completion.presentation,
+                    palette,
+                    &state.completion.scroll,
+                    self.pane_bounds[if pane == PaneId::Left { 0 } else { 1 }]
+                        .map(|b| (f32::from(b.size.height) - 130.).clamp(28., 224.))
+                        .unwrap_or(224.),
+                    move |index, expected_path, window, cx| {
+                        entity.update(cx, |this, cx| {
+                            if this
+                                .pane(pane)
+                                .completion
+                                .presentation
+                                .candidates
+                                .get(index)
+                                .is_some_and(|c| &c.path == expected_path)
+                            {
+                                this.accept_path_candidate(pane, index, window, cx);
+                            }
+                        });
+                    },
+                )
+                .into_any_element(),
+            )
+        } else {
+            match &state.path_menu {
+                Some(PanePathMenu::Paths(paths)) => {
+                    Some(self.path_entries(palette, pane, paths.clone(), None, cx))
+                }
+                Some(PanePathMenu::Children {
+                    path,
+                    branch,
+                    result,
+                    access_generation,
+                    ..
+                }) => {
+                    let current_access = state
+                        .endpoint
+                        .session_id()
+                        .and_then(|id| self.read_app(cx, |app| app.file_access_generation(id)));
+                    if current_access != *access_generation {
+                        None
+                    } else {
+                        Some(match result {
+                            None => div()
+                                .px_2()
+                                .py_1()
+                                .child(t!("fileExplorer.loadingChildDirectories").to_string())
+                                .into_any_element(),
+                            Some(Ok(entries)) => {
+                                let hidden = self.read_app(cx, |app| {
+                                    app.settings.summary().ui_file_explorer_show_hidden_files
+                                });
+                                let entries = child_paths(entries, hidden);
+                                if entries.is_empty() {
+                                    div()
+                                        .px_2()
+                                        .py_1()
+                                        .child(t!("fileExplorer.noChildDirectories").to_string())
+                                        .into_any_element()
+                                } else {
+                                    self.path_entries(palette, pane, entries, branch.as_ref(), cx)
+                                }
+                            }
+                            Some(Err(_)) => {
+                                let path = path.clone();
+                                let branch = branch.clone();
                                 div()
                                     .px_2()
                                     .py_1()
-                                    .child(t!("fileExplorer.noChildDirectories").to_string())
+                                    .flex()
+                                    .flex_col()
+                                    .child(t!("fileExplorer.childDirectoriesFailed").to_string())
+                                    .child(super::small_button(
+                                        format!("fm-children-retry-{}", pane.as_str()),
+                                        t!("common.retry").to_string(),
+                                        cx.listener(move |this, _, window, cx| {
+                                            this.request_path_children(
+                                                pane,
+                                                path.clone(),
+                                                branch.clone(),
+                                                window,
+                                                cx,
+                                            );
+                                        }),
+                                    ))
                                     .into_any_element()
-                            } else {
-                                self.path_entries(palette, pane, entries, branch.as_ref(), cx)
                             }
-                        }
-                        Some(Err(_)) => {
-                            let path = path.clone();
-                            let branch = branch.clone();
-                            div()
-                                .px_2()
-                                .py_1()
-                                .flex()
-                                .flex_col()
-                                .child(t!("fileExplorer.childDirectoriesFailed").to_string())
-                                .child(super::small_button(
-                                    format!("fm-children-retry-{}", pane.as_str()),
-                                    t!("common.retry").to_string(),
-                                    cx.listener(move |this, _, window, cx| {
-                                        this.request_path_children(
-                                            pane,
-                                            path.clone(),
-                                            branch.clone(),
-                                            window,
-                                            cx,
-                                        );
-                                    }),
-                                ))
-                                .into_any_element()
-                        }
-                    })
+                        })
+                    }
                 }
+                Some(PanePathMenu::Favorites) => {
+                    Some(self.favorites_menu(palette, pane, favorites, cx))
+                }
+                None => recent
+                    .filter(|paths| !paths.is_empty())
+                    .map(|paths| self.path_entries(palette, pane, paths, None, cx)),
             }
-            Some(PanePathMenu::Favorites) => {
-                Some(self.favorites_menu(palette, pane, favorites, cx))
-            }
-            None => recent
-                .filter(|paths| !paths.is_empty())
-                .map(|paths| self.path_entries(palette, pane, paths, None, cx)),
         };
         let max_popup_height = self.pane_bounds[if pane == PaneId::Left { 0 } else { 1 }]
             .map(|bounds| (f32::from(bounds.size.height) - 130.).clamp(28., 324.))
@@ -464,11 +457,15 @@ impl FileManagerWorkspace {
                         .flex()
                         .flex_col()
                         .on_mouse_down_out(cx.listener(move |this, _, _, cx| {
+                            this.pane_mut(pane).completion.reset();
                             this.pane_mut(pane).path_editing = false;
                             this.pane_mut(pane).path_menu = None;
                             cx.notify();
                         }))
                         .when_some(popup, |shell, popup| {
+                            if completing {
+                                return shell.child(popup);
+                            }
                             shell.child(
                                 div()
                                     .min_w_0()
@@ -638,88 +635,5 @@ impl FileManagerWorkspace {
             );
         }
         list.into_any_element()
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::breadcrumbs;
-    use zzclawterm_files::file_browser::FileBrowserBackendKind;
-    use zzclawterm_files::sftp::RemoteFilePath;
-
-    #[test]
-    fn absolute_breadcrumbs_stop_at_the_posix_root() {
-        for kind in [FileBrowserBackendKind::Remote, FileBrowserBackendKind::Adb] {
-            for (path, labels) in [
-                ("/", vec!["/"]),
-                ("/root", vec!["/", "root"]),
-                ("/root/", vec!["/", "root"]),
-                ("/home/nya/work", vec!["/", "home", "nya", "work"]),
-            ] {
-                let segments = breadcrumbs(kind, &RemoteFilePath::new(path));
-                assert_eq!(
-                    segments
-                        .iter()
-                        .map(|s| s.label.as_str())
-                        .collect::<Vec<_>>(),
-                    labels,
-                    "{kind:?}: {path}"
-                );
-                assert_eq!(segments[0].key.display_path, "/");
-                assert_eq!(segments.last().unwrap().key.display_path, path);
-            }
-        }
-    }
-
-    #[test]
-    fn remote_breadcrumb_targets_preserve_raw_bytes_including_the_root() {
-        let path = RemoteFilePath::from_raw("/data/�/work", b"/data/\xff/work");
-        let segments = breadcrumbs(FileBrowserBackendKind::Remote, &path);
-        let targets = segments
-            .iter()
-            .map(|s| s.key.raw_path().unwrap().unwrap())
-            .collect::<Vec<_>>();
-        assert_eq!(
-            targets,
-            [
-                b"/".to_vec(),
-                b"/data".to_vec(),
-                b"/data/\xff".to_vec(),
-                b"/data/\xff/work".to_vec()
-            ]
-        );
-        assert_eq!(segments.last().unwrap().key, path);
-        assert_eq!(segments[0].label, "/");
-        assert_eq!(segments[0].id, segments[0].key.identity_key());
-    }
-
-    #[test]
-    fn relative_breadcrumbs_keep_the_current_directory_root() {
-        let segments = breadcrumbs(
-            FileBrowserBackendKind::Remote,
-            &RemoteFilePath::new("work/src"),
-        );
-        assert_eq!(
-            segments
-                .iter()
-                .map(|s| s.label.as_str())
-                .collect::<Vec<_>>(),
-            [".", "work", "src"]
-        );
-    }
-
-    #[cfg(windows)]
-    #[test]
-    fn local_breadcrumbs_keep_drive_and_unc_roots() {
-        for (path, root) in [
-            (r"C:\Users\nya", r"C:\"),
-            (r"\\server\share\folder", r"\\server\share\"),
-        ] {
-            let segments = breadcrumbs(FileBrowserBackendKind::Local, &RemoteFilePath::new(path));
-            assert_eq!(segments[0].label, root);
-            assert_eq!(segments[0].key.display_path, root);
-            assert_eq!(segments.last().unwrap().key.display_path, path);
-            assert!(segments.iter().all(|s| !s.label.is_empty()));
-        }
     }
 }

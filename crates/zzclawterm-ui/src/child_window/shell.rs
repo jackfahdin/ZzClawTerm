@@ -255,20 +255,18 @@ fn child_window_target(
         handle
             .update(cx, |_, window, cx| {
                 let display = window.display(cx);
-                // `window_bounds()` is a *restore* descriptor: while the parent
-                // is fullscreen or maximised it reports the pre-fullscreen /
-                // pre-maximised rectangle (on Windows it is read back from
-                // `GetWindowPlacement`'s `rcNormalPosition`). Centring on that
-                // would drop the child at where the parent *used to be*, not
-                // where it is now, so those states read the live bounds
-                // instead. Windowed windows keep `window_bounds()`: for a
-                // minimised parent it still yields the sensible restored
-                // rectangle, whereas `bounds()` would return the minimised
-                // position.
-                let restored_state = window.is_fullscreen()
-                    || window.is_simple_fullscreen()
-                    || window.is_maximized();
-                let parent_bounds = if restored_state {
+                // Windows' restore bounds can retain the pre-snap rectangle.
+                // Use live bounds while shown, but restore bounds when hidden
+                // or minimised to avoid the off-screen minimise position.
+                // Other platforms also report occluded/suspended windows as
+                // hidden: preserve live fullscreen/maximised geometry there
+                // instead of falling back to the pre-fullscreen restore bounds.
+                let use_live_bounds = if cfg!(target_os = "windows") {
+                    window.visibility().is_visible()
+                } else {
+                    window.is_fullscreen() || window.is_simple_fullscreen() || window.is_maximized()
+                };
+                let parent_bounds = if use_live_bounds {
                     window.bounds()
                 } else {
                     window.window_bounds().get_bounds()

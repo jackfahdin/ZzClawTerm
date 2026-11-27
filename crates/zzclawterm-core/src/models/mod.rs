@@ -52,6 +52,38 @@ fn default_vnc_port() -> u16 {
     5900
 }
 
+fn default_ftp_port() -> u16 {
+    21
+}
+
+fn default_ftp_passive_mode() -> String {
+    "auto".to_string()
+}
+
+fn default_ftp_filename_encoding_mode() -> String {
+    "auto".to_string()
+}
+
+fn default_ftp_connect_timeout_ms() -> u64 {
+    15_000
+}
+
+fn default_ftp_security_mode() -> String {
+    "none".to_string()
+}
+
+fn is_default_ftp_security_mode(value: &str) -> bool {
+    value == "none"
+}
+
+fn default_ftp_tls_version() -> String {
+    "auto".to_string()
+}
+
+fn is_default_ftp_tls_version(value: &str) -> bool {
+    value == "auto"
+}
+
 fn default_baud_rate() -> u32 {
     115_200
 }
@@ -96,11 +128,11 @@ fn default_backspace_mode_telnet() -> String {
     "del".to_string()
 }
 
-fn default_telnet_enter_mode() -> String {
+pub fn default_telnet_enter_mode() -> String {
     "cr".to_string()
 }
 
-fn default_telnet_auto_login_timeout_ms() -> u64 {
+pub fn default_telnet_auto_login_timeout_ms() -> u64 {
     60_000
 }
 
@@ -135,7 +167,7 @@ where
     })
 }
 
-fn default_rdp_certificate_policy() -> String {
+pub fn default_rdp_certificate_policy() -> String {
     "prompt".to_string()
 }
 
@@ -143,11 +175,11 @@ fn default_rdp_display_mode() -> String {
     "fit-window".to_string()
 }
 
-fn default_rdp_width() -> u32 {
+pub fn default_rdp_width() -> u32 {
     1920
 }
 
-fn default_rdp_height() -> u32 {
+pub fn default_rdp_height() -> u32 {
     1080
 }
 
@@ -159,15 +191,19 @@ fn default_rdp_clipboard_mode() -> String {
     "text-and-files".to_string()
 }
 
-fn default_rdp_reconnect_attempts() -> u32 {
+pub fn default_rdp_audio_mode() -> String {
+    "no_audio".to_string()
+}
+
+pub fn default_rdp_reconnect_attempts() -> u32 {
     5
 }
 
-fn default_vnc_security_mode() -> String {
+pub fn default_vnc_security_mode() -> String {
     "auto".to_string()
 }
 
-fn default_vnc_scale_mode() -> String {
+pub fn default_vnc_scale_mode() -> String {
     "fit".to_string()
 }
 

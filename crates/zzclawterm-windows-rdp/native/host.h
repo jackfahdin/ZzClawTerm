@@ -10,7 +10,11 @@ struct ZzClawRdpConfig {
     uint64_t generation;
     ZzClawRdpText server, username, domain, password;
     uint32_t port, width, height, scale, color_depth;
-    uint32_t nla, clipboard, admin, reconnect, max_attempts, performance;
+    uint32_t nla, clipboard;
+    uint32_t redirect_drives, redirect_printers, redirect_ports;
+    uint32_t redirect_smartcards, redirect_microphone, redirect_webauthn;
+    uint32_t audio_mode;
+    uint32_t admin, reconnect, max_attempts, performance;
 };
 struct ZzClawRdpEvent { uint64_t generation; uint32_t kind; int32_t code; uint32_t extended; };
 struct ZzClawRdpRect { int32_t x, y, width, height; uint32_t scale; };
@@ -28,6 +32,7 @@ extern "C" {
 int32_t nya_rdp_create(const ZzClawRdpConfig*, ZzClawRdpHost**, uint32_t*) noexcept;
 int32_t nya_rdp_start(ZzClawRdpHost*) noexcept;
 int32_t nya_rdp_viewport(ZzClawRdpHost*, const ZzClawRdpRect*, uint32_t) noexcept;
+int32_t nya_rdp_reparent(ZzClawRdpHost*, uintptr_t) noexcept;
 int32_t nya_rdp_resize(ZzClawRdpHost*, uint32_t, uint32_t, uint32_t) noexcept;
 int32_t nya_rdp_smart_sizing(ZzClawRdpHost*, uint32_t) noexcept;
 int32_t nya_rdp_focus(ZzClawRdpHost*, uint32_t) noexcept;

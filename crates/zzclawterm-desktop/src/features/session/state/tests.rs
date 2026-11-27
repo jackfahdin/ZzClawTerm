@@ -33,6 +33,8 @@ use zzclawterm_transport::{
     SshHostKey, SshKeyboardInteractivePrompt, SshKeyboardInteractiveRequest, SshSessionConfig,
 };
 
+mod failure_page;
+
 #[test]
 fn host_key_prompt_accept_and_reject_restore_terminal_input_focus() {
     let root = TestConfigDir::new("zzclawterm-host-key-focus");
@@ -353,6 +355,7 @@ fn failed_retry_replaces_the_moved_tab_on_success_with_a_fresh_attempt() {
                         multiplex_handle: None,
                         launch_config: Some(config),
                         cleanup: None,
+                        ftp_service: None,
                     }),
                 },
                 cx,
@@ -980,6 +983,7 @@ fn rdp_session_config(name: &str) -> zzclawterm_remote_desktop::RdpSessionConfig
         display: Default::default(),
         clipboard: Default::default(),
         reconnect: Default::default(),
+        redirection: Default::default(),
     }
 }
 

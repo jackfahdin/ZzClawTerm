@@ -930,7 +930,7 @@ impl ZzClawTermApp {
         &self,
         session_id: &str,
     ) -> bool {
-        if session_id.is_empty() {
+        if session_id.is_empty() || self.terminal.local_mode.is_active_for(Some(session_id)) {
             return true;
         }
         let protocol = self.terminal_protocol_state_for_session(session_id);
@@ -1031,7 +1031,12 @@ impl ZzClawTermApp {
                     .collect();
                 self.start_zmodem_upload(session_id, files, cx);
             }
-            Some(SessionKind::Rdp | SessionKind::Vnc) => {
+            Some(SessionKind::Ftp) => {
+                self.shell
+                    .set_status("use the FTP file browser to upload files".to_string());
+                cx.notify();
+            }
+            Some(SessionKind::Rdp | SessionKind::Vnc | SessionKind::Spice) => {
                 self.shell.set_status(
                     "file drop is not supported for remote desktop sessions".to_string(),
                 );

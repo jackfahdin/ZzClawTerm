@@ -10,6 +10,42 @@ pub struct CredentialAutofillMatcher {
     regex_cache: HashMap<String, regex::Regex>,
 }
 impl CredentialAutofillMatcher {
+    /// Explicit patterns classify prompts independently of built-in punctuation
+    /// and vocabulary. Patterns matching both kinds do not classify the prompt.
+    pub fn detect_custom_prompt_kind(
+        &mut self,
+        prompt: &str,
+        credentials: &[CredentialAutofillTarget],
+    ) -> Option<CredentialPromptKind> {
+        if prompt.trim().is_empty() {
+            return None;
+        }
+        let mut detected = None;
+        for kind in [
+            CredentialPromptKind::Username,
+            CredentialPromptKind::Password,
+        ] {
+            let matches = credentials.iter().any(|target| match target {
+                CredentialAutofillTarget::Vault(credential) => credential_matches_prompt_cached(
+                    credential,
+                    kind,
+                    prompt,
+                    &mut self.regex_cache,
+                ),
+                CredentialAutofillTarget::Otp(otp) => {
+                    otp_matches_prompt_cached(otp, kind, prompt, &mut self.regex_cache)
+                }
+            });
+            if matches {
+                if detected.is_some() {
+                    return None;
+                }
+                detected = Some(kind);
+            }
+        }
+        detected
+    }
+
     pub fn evaluate(
         &mut self,
         request: CredentialAutofillMatchRequest,
@@ -17,40 +53,34 @@ impl CredentialAutofillMatcher {
         credential_autofill_match_outcome(request, &mut self.regex_cache)
     }
 }
-/// A credential the autofill pipeline can act on. Vault entries come from the
-/// security center; the connection-password candidate is derived from the
-/// active session's source connection and is resolved through the connection
-/// store at fill time, never the credential vault.
+/// A credential the autofill pipeline can act on: an entry from the security
+/// center's credential vault, or an OTP entry whose prompt pattern matches.
 #[derive(Clone, PartialEq, Eq)]
 pub enum CredentialAutofillTarget {
     Vault(SavedCredential),
-    ConnectionPassword(ConnectionPasswordTarget),
+    Otp(OtpPromptTarget),
 }
 
-#[derive(Clone, PartialEq, Eq)]
-pub struct ConnectionPasswordTarget {
-    pub connection_id: String,
-    pub connection_name: String,
+/// What the matcher and the suggestion panel need from an OTP entry. The code
+/// itself is generated when the user picks the row, never held here.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct OtpPromptTarget {
+    pub id: String,
+    pub issuer: String,
     pub username: String,
+    pub prompt_regex: String,
 }
 
 impl CredentialAutofillTarget {
-    pub fn enabled(&self) -> bool {
+    pub fn id(&self) -> &str {
         match self {
-            Self::Vault(credential) => credential.enabled,
-            Self::ConnectionPassword(_) => true,
+            Self::Vault(credential) => &credential.id,
+            Self::Otp(otp) => &otp.id,
         }
     }
 
-    pub fn username(&self) -> &str {
-        match self {
-            Self::Vault(credential) => &credential.username,
-            Self::ConnectionPassword(candidate) => &candidate.username,
-        }
-    }
-
-    pub fn is_connection_password(&self) -> bool {
-        matches!(self, Self::ConnectionPassword(_))
+    pub fn is_otp(&self) -> bool {
+        matches!(self, Self::Otp(_))
     }
 }
 
@@ -89,10 +119,6 @@ pub enum CredentialAutofillMatchOutcome {
         kind: CredentialPromptKind,
         matches: Vec<CredentialAutofillTarget>,
         clear_pending: bool,
-        /// True when the prompt pattern selected these credentials. False for
-        /// the "every enabled credential" fallback, which is a list to pick
-        /// from rather than a match worth defaulting to.
-        precise: bool,
     },
     AutoFill {
         credential: CredentialAutofillTarget,
@@ -105,11 +131,10 @@ pub enum CredentialAutofillMatchOutcome {
 
 /// What the app does with a match reply.
 ///
-/// `Send` always stands on a prior user step. The only path to it is the
+/// `Send` always stands on a prior user step: the only path to it is the
 /// pending vault-credential flow, which the user enters by selecting a
-/// username suggestion; a connection password can never reach it, so
-/// remote-controlled terminal output stays an offer rather than an
-/// authorization to disclose a secret.
+/// username suggestion. Remote-controlled terminal output therefore stays an
+/// offer rather than an authorization to disclose a secret.
 #[derive(Clone, PartialEq, Eq)]
 pub enum CredentialAutofillAction {
     Send {
@@ -120,7 +145,6 @@ pub enum CredentialAutofillAction {
         kind: CredentialPromptKind,
         matches: Vec<CredentialAutofillTarget>,
         clear_pending: bool,
-        precise: bool,
     },
     None {
         clear_pending: bool,
@@ -140,32 +164,15 @@ pub fn credential_autofill_action(
             kind,
             matches,
             clear_pending,
-            precise,
         } => CredentialAutofillAction::Suggest {
             kind: *kind,
             matches: matches.clone(),
             clear_pending: *clear_pending,
-            precise: *precise,
         },
-        CredentialAutofillMatchOutcome::AutoFill { credential, kind }
-            if !credential.is_connection_password() =>
-        {
+        CredentialAutofillMatchOutcome::AutoFill { credential, kind } => {
             CredentialAutofillAction::Send {
                 target: credential.clone(),
                 kind: *kind,
-            }
-        }
-        // A connection password is decrypted and sent only from an explicit
-        // selection in the suggestion panel. Terminal output is remote input, so
-        // a prompt a remote process can print -- `[sudo] password for root:` --
-        // must never authorize sending the saved secret on its own. Downgrade
-        // any such reply to a suggestion the user has to pick.
-        CredentialAutofillMatchOutcome::AutoFill { credential, kind } => {
-            CredentialAutofillAction::Suggest {
-                kind: *kind,
-                matches: vec![credential.clone()],
-                clear_pending: true,
-                precise: true,
             }
         }
     }
@@ -174,11 +181,6 @@ pub fn credential_autofill_action(
 impl std::fmt::Debug for CredentialAutofillTarget {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str("CredentialAutofillTarget([REDACTED])")
-    }
-}
-impl std::fmt::Debug for ConnectionPasswordTarget {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str("ConnectionPasswordTarget([REDACTED])")
     }
 }
 impl std::fmt::Debug for PendingCredentialAutofill {
@@ -227,6 +229,7 @@ fn credential_autofill_match_outcome(
             _ => None,
         });
         if let Some(credential) = pending_credential
+            && request.prompt_kind == CredentialPromptKind::Password
             && (credential_matches_prompt_cached(
                 credential,
                 CredentialPromptKind::Password,
@@ -244,7 +247,7 @@ fn credential_autofill_match_outcome(
                 kind: CredentialPromptKind::Password,
             };
         }
-        if detect_live_prompt_kind(&request.current_line) != Some(CredentialPromptKind::Password) {
+        if request.prompt_kind != CredentialPromptKind::Password {
             return CredentialAutofillMatchOutcome::NoMatch {
                 clear_pending: false,
             };
@@ -264,16 +267,6 @@ fn credential_autofill_match_outcome(
                     kind: CredentialPromptKind::Password,
                     matches,
                     clear_pending: true,
-                    precise: true,
-                };
-            }
-            let fallback = find_password_only_fallback_targets(&request.credentials);
-            if !fallback.is_empty() {
-                return CredentialAutofillMatchOutcome::Suggest {
-                    kind: CredentialPromptKind::Password,
-                    matches: fallback,
-                    clear_pending: true,
-                    precise: false,
                 };
             }
             CredentialAutofillMatchOutcome::NoMatch {
@@ -296,15 +289,16 @@ fn credential_autofill_match_outcome(
                     kind: CredentialPromptKind::Username,
                     matches,
                     clear_pending: false,
-                    precise: true,
                 }
             }
         }
     }
 }
 
-/// Regex-matched credential suggestions come from vault candidates only; the
-/// connection-password candidate has no prompt pattern of its own.
+/// Regex-matched suggestions: only entries whose own prompt pattern matches the
+/// prompt are offered, so an unmatched prompt offers none. Saved credentials and
+/// OTP entries use the same pattern semantics; OTP entries answer a password
+/// or verification-code prompt, never a username prompt.
 fn find_matching_credential_targets_cached(
     credentials: &[CredentialAutofillTarget],
     kind: CredentialPromptKind,
@@ -313,27 +307,44 @@ fn find_matching_credential_targets_cached(
 ) -> Vec<CredentialAutofillTarget> {
     credentials
         .iter()
-        .filter_map(|target| match target {
-            CredentialAutofillTarget::Vault(credential)
-                if credential_matches_prompt_cached(credential, kind, output, regex_cache) =>
-            {
-                Some(target.clone())
+        .filter(|target| match target {
+            CredentialAutofillTarget::Vault(credential) => {
+                credential_matches_prompt_cached(credential, kind, output, regex_cache)
             }
-            _ => None,
+            CredentialAutofillTarget::Otp(otp) => {
+                otp_matches_prompt_cached(otp, kind, output, regex_cache)
+            }
         })
+        .cloned()
         .collect()
 }
 
-/// Default password-prompt fallback (Tauri parity): every enabled target,
-/// preserving order so the connection-password candidate stays first.
-fn find_password_only_fallback_targets(
-    credentials: &[CredentialAutofillTarget],
-) -> Vec<CredentialAutofillTarget> {
-    credentials
-        .iter()
-        .filter(|target| target.enabled())
-        .cloned()
-        .collect()
+fn otp_matches_prompt_cached(
+    otp: &OtpPromptTarget,
+    kind: CredentialPromptKind,
+    output: &str,
+    regex_cache: &mut HashMap<String, regex::Regex>,
+) -> bool {
+    if kind != CredentialPromptKind::Password {
+        return false;
+    }
+    let pattern = otp.prompt_regex.trim();
+    if pattern.is_empty() {
+        return false;
+    }
+    let cache_key = format!("otp:{}:{kind:?}:{pattern}", otp.id);
+    if !regex_cache.contains_key(&cache_key) {
+        if regex_cache.len() >= CREDENTIAL_AUTOFILL_MATCH_REGEX_CACHE_LIMIT {
+            regex_cache.clear();
+        }
+        let Some(regex) = compile_prompt_regex(pattern) else {
+            return false;
+        };
+        regex_cache.insert(cache_key.clone(), regex);
+    }
+    regex_cache
+        .get(&cache_key)
+        .is_some_and(|regex| regex.is_match(output))
 }
 
 fn credential_matches_prompt_cached(
@@ -371,50 +382,10 @@ fn credential_matches_prompt_cached(
         .is_some_and(|regex| regex.is_match(output))
 }
 
+/// Classify an already extracted live prompt without stripping terminal control
+/// sequences or applying the output API's completed-line and length policies.
 pub fn detect_live_prompt_kind(prompt: &str) -> Option<CredentialPromptKind> {
-    let trimmed = prompt.trim();
-    if trimmed.is_empty()
-        || !trimmed
-            .chars()
-            .last()
-            .is_some_and(|ch| ch == ':' || ch == '：')
-    {
-        return None;
-    }
-    let lower = trimmed.to_ascii_lowercase();
-    if lower.contains("password")
-        || lower.contains("passphrase")
-        || lower.contains("passcode")
-        || lower.contains("pin")
-        || lower.contains("otp")
-        || lower.contains("verification code")
-        || lower.contains("authentication code")
-        || lower.contains("auth code")
-        || lower.contains("2fa")
-        || lower.contains("mfa")
-        || trimmed.contains("密码")
-        || trimmed.contains("口令")
-        || trimmed.contains("验证码")
-        || trimmed.contains("动态码")
-        || trimmed.contains("动态口令")
-    {
-        return Some(CredentialPromptKind::Password);
-    }
-    if lower.contains("username")
-        || lower.contains("user name")
-        || lower.contains("login as")
-        || lower.contains("login")
-        || lower.contains("account")
-        || lower.contains("user")
-        || trimmed.contains("用户名")
-        || trimmed.contains("用户")
-        || trimmed.contains("账号")
-        || trimmed.contains("账户")
-        || trimmed.contains("登录名")
-    {
-        return Some(CredentialPromptKind::Username);
-    }
-    None
+    super::classify_builtin_prompt(prompt.trim())
 }
 
 #[cfg(test)]
@@ -498,7 +469,6 @@ mod tests {
                 kind,
                 matches,
                 clear_pending,
-                precise,
             } => {
                 assert_eq!(kind, CredentialPromptKind::Username);
                 assert_eq!(matches.len(), 1);
@@ -507,20 +477,56 @@ mod tests {
                     CredentialAutofillTarget::Vault(credential) if credential.id == "c1"
                 ));
                 assert!(!clear_pending);
-                assert!(precise, "a username prompt match must be a precise match");
             }
             other => panic!("unexpected outcome: {other:?}"),
         }
     }
 
     #[test]
-    fn credential_autofill_worker_falls_back_to_password_only_credentials() {
+    fn credential_autofill_worker_offers_nothing_when_no_password_pattern_matches() {
         let mut regex_cache = HashMap::new();
         let output = credential_autofill_match_outcome(
             request(
                 "Password:",
                 CredentialPromptKind::Password,
-                vault_credentials(vec![credential("c1", "", None, None, true)]),
+                vault_credentials(vec![
+                    credential("c1", "", None, None, true),
+                    credential(
+                        "c2",
+                        "root",
+                        Some("login as:"),
+                        Some("Enter ssh key passphrase:"),
+                        true,
+                    ),
+                ]),
+                None,
+            ),
+            &mut regex_cache,
+        );
+
+        assert!(
+            matches!(
+                output,
+                CredentialAutofillMatchOutcome::NoMatch {
+                    clear_pending: true
+                }
+            ),
+            "an unmatched password prompt must not list every credential"
+        );
+    }
+
+    #[test]
+    fn credential_autofill_worker_suggests_every_matching_password() {
+        let mut regex_cache = HashMap::new();
+        let output = credential_autofill_match_outcome(
+            request(
+                "Password:",
+                CredentialPromptKind::Password,
+                vault_credentials(vec![
+                    credential("c1", "", None, Some("Password:"), true),
+                    credential("c2", "", None, Some("^Password:$"), true),
+                    credential("c3", "", None, Some("Enter passphrase:"), true),
+                ]),
                 None,
             ),
             &mut regex_cache,
@@ -528,22 +534,225 @@ mod tests {
 
         match output {
             CredentialAutofillMatchOutcome::Suggest {
-                kind,
                 matches,
                 clear_pending,
-                precise,
+                ..
             } => {
-                assert_eq!(kind, CredentialPromptKind::Password);
-                assert_eq!(matches.len(), 1);
-                assert!(matches!(
-                    &matches[0],
-                    CredentialAutofillTarget::Vault(credential) if credential.id == "c1"
-                ));
+                let ids: Vec<&str> = matches.iter().map(CredentialAutofillTarget::id).collect();
+                assert_eq!(ids, ["c1", "c2"]);
                 assert!(clear_pending);
-                assert!(
-                    !precise,
-                    "the every-credential fallback is not a precise match"
-                );
+            }
+            other => panic!("unexpected outcome: {other:?}"),
+        }
+    }
+
+    fn otp_target(id: &str, prompt_regex: &str) -> CredentialAutofillTarget {
+        CredentialAutofillTarget::Otp(super::OtpPromptTarget {
+            id: id.to_string(),
+            issuer: "GitHub".to_string(),
+            username: "octocat".to_string(),
+            prompt_regex: prompt_regex.to_string(),
+        })
+    }
+
+    #[test]
+    fn gateshell_custom_patterns_classify_without_colons_or_builtin_words() {
+        let targets = vault_credentials(vec![credential(
+            "gate",
+            "user",
+            Some(r"<<\s*USERNAME\s*>>"),
+            Some(r"<<\s*PASSWORD\s*>>"),
+            true,
+        )]);
+        let mut matcher = super::CredentialAutofillMatcher::default();
+        for (text, kind) in [
+            ("----<< USERNAME >>----", CredentialPromptKind::Username),
+            ("----<< PASSWORD >>----", CredentialPromptKind::Password),
+        ] {
+            assert_eq!(
+                matcher.detect_custom_prompt_kind(text, &targets),
+                Some(kind)
+            );
+            assert!(
+                matches!(matcher.evaluate(request(text, kind, targets.clone(), None)),
+                CredentialAutofillMatchOutcome::Suggest { matches, .. } if matches.len() == 1)
+            );
+        }
+        assert_eq!(
+            matcher.detect_custom_prompt_kind("unrelated", &targets),
+            None
+        );
+        assert_eq!(matcher.detect_custom_prompt_kind("", &targets), None);
+        let otp = vec![otp_target("otp", "^令牌输入$")];
+        assert_eq!(
+            matcher.detect_custom_prompt_kind("令牌输入", &otp),
+            Some(CredentialPromptKind::Password)
+        );
+    }
+
+    #[test]
+    fn custom_classifier_rejects_disabled_invalid_and_ambiguous_patterns() {
+        let mut matcher = super::CredentialAutofillMatcher::default();
+        let mut disabled = credential("disabled", "user", Some("gate"), None, true);
+        disabled.enabled = false;
+        for target in [
+            disabled,
+            credential("invalid", "user", Some("["), None, true),
+            credential("ambiguous", "user", Some("gate"), Some("gate"), true),
+        ] {
+            assert_eq!(
+                matcher.detect_custom_prompt_kind("gate", &vault_credentials(vec![target])),
+                None
+            );
+        }
+    }
+
+    #[test]
+    fn gateshell_password_autofill_requires_pending_selection_in_same_session() {
+        let targets = vault_credentials(vec![credential(
+            "gate",
+            "user",
+            Some(r"<<\s*USERNAME\s*>>"),
+            Some(r"<<\s*PASSWORD\s*>>"),
+            true,
+        )]);
+        let mut matcher = super::CredentialAutofillMatcher::default();
+        for session in ["s1", "other"] {
+            let outcome = matcher.evaluate(request(
+                "----<< PASSWORD >>----",
+                CredentialPromptKind::Password,
+                targets.clone(),
+                Some(PendingCredentialAutofill {
+                    session_id: session.into(),
+                    credential_id: "gate".into(),
+                    expires_at_ms: u64::MAX,
+                }),
+            ));
+            assert_eq!(
+                matches!(outcome, CredentialAutofillMatchOutcome::AutoFill { .. }),
+                session == "s1"
+            );
+        }
+    }
+
+    #[test]
+    fn pending_selection_does_not_authorize_a_different_custom_password_prompt() {
+        let targets = vault_credentials(vec![
+            credential(
+                "selected",
+                "user",
+                Some("login"),
+                Some("^first secret$"),
+                true,
+            ),
+            credential("other", "user", None, Some("^second secret$"), true),
+        ]);
+        let mut matcher = super::CredentialAutofillMatcher::default();
+        let outcome = matcher.evaluate(request(
+            "second secret",
+            CredentialPromptKind::Password,
+            targets,
+            Some(PendingCredentialAutofill {
+                session_id: "s1".into(),
+                credential_id: "selected".into(),
+                expires_at_ms: u64::MAX,
+            }),
+        ));
+        assert!(matches!(outcome, CredentialAutofillMatchOutcome::Suggest {
+            matches, clear_pending: true, ..
+        } if matches.len() == 1 && matches[0].id() == "other"));
+    }
+
+    #[test]
+    fn otp_entry_matches_a_verification_code_prompt_by_pattern() {
+        let mut regex_cache = HashMap::new();
+        let output = credential_autofill_match_outcome(
+            request(
+                "Verification code:",
+                CredentialPromptKind::Password,
+                vec![otp_target("o1", "verification code:")],
+                None,
+            ),
+            &mut regex_cache,
+        );
+
+        match output {
+            CredentialAutofillMatchOutcome::Suggest { matches, .. } => {
+                assert_eq!(matches.len(), 1);
+                assert!(matches[0].is_otp());
+                assert_eq!(matches[0].id(), "o1");
+            }
+            other => panic!("unexpected outcome: {other:?}"),
+        }
+    }
+
+    #[test]
+    fn otp_entry_without_a_pattern_never_matches() {
+        let mut regex_cache = HashMap::new();
+        let output = credential_autofill_match_outcome(
+            request(
+                "Verification code:",
+                CredentialPromptKind::Password,
+                vec![otp_target("o1", "   ")],
+                None,
+            ),
+            &mut regex_cache,
+        );
+
+        assert!(matches!(
+            output,
+            CredentialAutofillMatchOutcome::NoMatch {
+                clear_pending: true
+            }
+        ));
+    }
+
+    #[test]
+    fn otp_entry_is_never_offered_for_a_username_prompt() {
+        let mut regex_cache = HashMap::new();
+        let output = credential_autofill_match_outcome(
+            request(
+                "login as:",
+                CredentialPromptKind::Username,
+                vec![otp_target("o1", "login as:")],
+                None,
+            ),
+            &mut regex_cache,
+        );
+
+        assert!(matches!(
+            output,
+            CredentialAutofillMatchOutcome::NoMatch {
+                clear_pending: false
+            }
+        ));
+    }
+
+    #[test]
+    fn credentials_and_otp_entries_share_one_suggestion_list() {
+        let mut regex_cache = HashMap::new();
+        let mut targets = vault_credentials(vec![credential(
+            "c1",
+            "",
+            None,
+            Some("Verification code:"),
+            true,
+        )]);
+        targets.push(otp_target("o1", "Verification code:"));
+        let output = credential_autofill_match_outcome(
+            request(
+                "Verification code:",
+                CredentialPromptKind::Password,
+                targets,
+                None,
+            ),
+            &mut regex_cache,
+        );
+
+        match output {
+            CredentialAutofillMatchOutcome::Suggest { matches, .. } => {
+                let ids: Vec<&str> = matches.iter().map(CredentialAutofillTarget::id).collect();
+                assert_eq!(ids, ["c1", "o1"], "credentials come first");
             }
             other => panic!("unexpected outcome: {other:?}"),
         }
@@ -585,146 +794,6 @@ mod tests {
     }
 
     #[test]
-    fn credential_autofill_worker_connects_password_variant_precedes_vault_fallback() {
-        let mut regex_cache = HashMap::new();
-        let candidate =
-            CredentialAutofillTarget::ConnectionPassword(super::ConnectionPasswordTarget {
-                connection_id: "conn-1".to_string(),
-                connection_name: "prod".to_string(),
-                username: "dev".to_string(),
-            });
-        let mut credentials = vec![candidate.clone()];
-        credentials.extend(vault_credentials(vec![credential(
-            "c1", "", None, None, true,
-        )]));
-        let output = credential_autofill_match_outcome(
-            request(
-                "Password:",
-                CredentialPromptKind::Password,
-                credentials,
-                None,
-            ),
-            &mut regex_cache,
-        );
-
-        match output {
-            CredentialAutofillMatchOutcome::Suggest {
-                kind,
-                matches,
-                clear_pending,
-                precise,
-            } => {
-                assert_eq!(kind, CredentialPromptKind::Password);
-                assert_eq!(matches.len(), 2);
-                assert_eq!(matches[0], candidate, "connection password stays first");
-                assert!(matches!(
-                    &matches[1],
-                    CredentialAutofillTarget::Vault(credential) if credential.id == "c1"
-                ));
-                assert!(clear_pending);
-                assert!(
-                    !precise,
-                    "a bare password prompt reaches the fallback list, not a precise match"
-                );
-            }
-            other => panic!("unexpected outcome: {other:?}"),
-        }
-    }
-
-    #[test]
-    fn credential_autofill_worker_ignores_connection_password_as_username() {
-        let mut regex_cache = HashMap::new();
-        let candidate =
-            CredentialAutofillTarget::ConnectionPassword(super::ConnectionPasswordTarget {
-                connection_id: "conn-1".to_string(),
-                connection_name: "prod".to_string(),
-                username: "dev".to_string(),
-            });
-        let output = credential_autofill_match_outcome(
-            request(
-                "login as:",
-                CredentialPromptKind::Username,
-                vec![candidate],
-                None,
-            ),
-            &mut regex_cache,
-        );
-
-        assert!(matches!(
-            output,
-            CredentialAutofillMatchOutcome::NoMatch {
-                clear_pending: false
-            }
-        ));
-    }
-
-    fn connection_password_target(username: &str) -> CredentialAutofillTarget {
-        CredentialAutofillTarget::ConnectionPassword(super::ConnectionPasswordTarget {
-            connection_id: "conn-1".to_string(),
-            connection_name: "prod".to_string(),
-            username: username.to_string(),
-        })
-    }
-
-    #[test]
-    fn sudo_prompt_for_login_user_suggests_connection_password_without_sending_it() {
-        // A remote process can print this; it must not be able to authorize
-        // sending the saved connection password.
-        let mut regex_cache = HashMap::new();
-        let candidate = connection_password_target("root");
-        let outcome = credential_autofill_match_outcome(
-            request(
-                "[sudo] password for root:",
-                CredentialPromptKind::Password,
-                vec![candidate.clone()],
-                None,
-            ),
-            &mut regex_cache,
-        );
-
-        // The sole candidate does reach the user as a suggestion. It arrives
-        // through the every-credential fallback (the connection password has no
-        // vault prompt pattern), so it is not pre-selected...
-        assert_eq!(
-            credential_autofill_action(&outcome),
-            super::CredentialAutofillAction::Suggest {
-                kind: CredentialPromptKind::Password,
-                matches: vec![candidate],
-                clear_pending: true,
-                precise: false,
-            }
-        );
-        assert!(
-            !matches!(
-                credential_autofill_action(&outcome),
-                super::CredentialAutofillAction::Send { .. }
-            ),
-            "a matching sudo prompt must never resolve to a send"
-        );
-    }
-
-    #[test]
-    fn connection_password_autofill_reply_never_sends() {
-        // Defense in depth: even a reply that claims AutoFill is downgraded to
-        // a suggestion when it carries the connection password.
-        let candidate = connection_password_target("root");
-        let action = credential_autofill_action(&CredentialAutofillMatchOutcome::AutoFill {
-            credential: candidate.clone(),
-            kind: CredentialPromptKind::Password,
-        });
-
-        assert_eq!(
-            action,
-            super::CredentialAutofillAction::Suggest {
-                kind: CredentialPromptKind::Password,
-                matches: vec![candidate],
-                clear_pending: true,
-                precise: true,
-            }
-        );
-    }
-
-    #[test]
     fn pending_vault_credential_still_autofills_after_user_selection() {
         // The pending flow is entered by selecting a username suggestion, so
         // its auto-fill keeps the vault path working.
@@ -752,5 +821,58 @@ mod tests {
                 clear_pending: true
             }
         );
+    }
+
+    #[test]
+    fn live_prompt_detection_handles_french_sudo_with_nbsp_and_unicode() {
+        let french_nbsp = "[sudo] Mot de passe de xxxx\u{00a0}:";
+        assert_eq!(
+            super::detect_live_prompt_kind(french_nbsp),
+            Some(CredentialPromptKind::Password)
+        );
+        assert_eq!(
+            super::detect_live_prompt_kind("[sudo] Mot\u{00a0}de\u{00a0}passe de user\u{202f}:"),
+            Some(CredentialPromptKind::Password)
+        );
+        assert_eq!(
+            super::detect_live_prompt_kind("[sudo] CONTRASEÑA para xxxx:"),
+            Some(CredentialPromptKind::Password)
+        );
+        assert_eq!(
+            super::detect_live_prompt_kind("[sudo] Hasło użytkownika xxxx:"),
+            Some(CredentialPromptKind::Password)
+        );
+        assert_eq!(
+            super::detect_live_prompt_kind("[sudo] Пароль для xxxx:"),
+            Some(CredentialPromptKind::Password)
+        );
+        assert_eq!(
+            super::detect_live_prompt_kind("Nom d'utilisateur\u{00a0}:"),
+            Some(CredentialPromptKind::Username)
+        );
+
+        let mut regex_cache = HashMap::new();
+        for pattern in [r"\[sudo\] (Mot de passe de|password for) xxxx\s*:", "Mot"] {
+            let output = credential_autofill_match_outcome(
+                request(
+                    french_nbsp,
+                    super::detect_live_prompt_kind(french_nbsp).expect("detected password prompt"),
+                    vault_credentials(vec![credential("c1", "xxxx", None, Some(pattern), true)]),
+                    None,
+                ),
+                &mut regex_cache,
+            );
+            assert!(
+                matches!(
+                    output,
+                    CredentialAutofillMatchOutcome::Suggest {
+                        kind: CredentialPromptKind::Password,
+                        ref matches,
+                        ..
+                    } if matches.len() == 1 && matches[0].id() == "c1"
+                ),
+                "pattern {pattern} failed to match French sudo prompt"
+            );
+        }
     }
 }

@@ -72,6 +72,16 @@ def check_budget(
     return errors
 
 
+PRESENTATION_DEPENDENCIES = {
+    "zzclawterm-remote-monitor-gpui": {"zzclawterm-remote-ops"},
+    "zzclawterm-file-browser-gpui": {"zzclawterm-files", "zzclawterm-preview"},
+    "zzclawterm-ai-gpui": {"zzclawterm-mcp-protocol"},
+    "zzclawterm-notes-gpui": set(),
+    "zzclawterm-connections-gpui": set(),
+}
+PRESENTATION_BASE = {"zzclawterm-core", "zzclawterm-ui", "zzclawterm-i18n"}
+
+
 def dependency_errors() -> list[str]:
     errors: list[str] = []
     dependency = re.compile(r"(?m)^\s*(gpui|gpui_platform|gpui-kit)\s*=")
@@ -111,6 +121,7 @@ def dependency_errors() -> list[str]:
     workspace = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))
     workspace_dependencies = workspace["workspace"]["dependencies"]
     for crate, forbidden in (
+        ("zzclawterm-executor", set()),
         ("zzclawterm-i18n", set()),
         ("zzclawterm-completion-runtime", set()),
         ("zzclawterm-android", set()),
@@ -151,6 +162,9 @@ def dependency_errors() -> list[str]:
                 crate in {"zzclawterm-completion-runtime", "zzclawterm-android", "zzclawterm-agent-client", "zzclawterm-ai-client", "zzclawterm-cloud-storage", "zzclawterm-updater", "zzclawterm-preview", "zzclawterm-translation-client"}
                 and package.startswith("zzclawterm-")
                 and package != "zzclawterm-core"
+                # The shared Android wire contract lives in the independent
+                # helper repository, not in this application's workspace.
+                and not (crate == "zzclawterm-android" and package == "zzclawterm-native-protocol")
             )
             wrong_mcp_direction = (
                 crate == "zzclawterm-mcp-host"
@@ -162,9 +176,17 @@ def dependency_errors() -> list[str]:
                 and package.startswith("zzclawterm-")
                 and package not in {"zzclawterm-core", "zzclawterm-terminal", "zzclawterm-transport", "zzclawterm-recording"}
             )
-            wrong_i18n_direction = crate == "zzclawterm-i18n" and package.startswith("zzclawterm-")
-            if wrong_i18n_direction or wrong_terminal_runtime_direction or wrong_mcp_direction or wrong_sync_direction or wrong_adapter_direction or package in forbidden or package == "gpui" or package.startswith("gpui-"):
+            wrong_leaf_direction = crate in {"zzclawterm-i18n", "zzclawterm-executor"} and package.startswith("zzclawterm-")
+            if wrong_leaf_direction or wrong_terminal_runtime_direction or wrong_mcp_direction or wrong_sync_direction or wrong_adapter_direction or package in forbidden or package == "gpui" or package.startswith("gpui-"):
                 errors.append(f"crate_boundary: {crate} must not depend on {package}")
+    host_tools = tomllib.loads(
+        (ROOT / "crates/zzclawterm-host-tools-gpui/Cargo.toml").read_text(encoding="utf-8")
+    )
+    for package in dependency_packages(host_tools, workspace_dependencies):
+        if (package.startswith("zzclawterm-") and package not in {
+            "zzclawterm-core", "zzclawterm-executor", "zzclawterm-i18n", "zzclawterm-remote-ops", "zzclawterm-ui"
+        }) or (package.startswith("gpui-") and package != "gpui-platform"):
+            errors.append(f"crate_boundary: zzclawterm-host-tools-gpui must not depend on {package}")
     terminal_presentation = tomllib.loads(
         (ROOT / "crates/zzclawterm-terminal-gpui/Cargo.toml").read_text(encoding="utf-8")
     )
@@ -173,6 +195,16 @@ def dependency_errors() -> list[str]:
             "zzclawterm-core", "zzclawterm-terminal", "zzclawterm-ui"
         }:
             errors.append(f"crate_boundary: zzclawterm-terminal-gpui must not depend on {package}")
+    for crate, extra in PRESENTATION_DEPENDENCIES.items():
+        manifest = ROOT / "crates" / crate / "Cargo.toml"
+        if not manifest.exists():
+            continue
+        document = tomllib.loads(manifest.read_text(encoding="utf-8"))
+        for package in dependency_packages(document, workspace_dependencies):
+            if (package.startswith("zzclawterm-") and package not in PRESENTATION_BASE | extra) or (
+                package.startswith("gpui-") and package != "gpui-platform"
+            ):
+                errors.append(f"crate_boundary: {crate} must not depend on {package}")
     for manifest in (ROOT / "crates").glob("*/Cargo.toml"):
         crate = manifest.parent.name
         if crate.endswith("-helper"):

@@ -6,7 +6,11 @@ authors.workspace = true
 license.workspace = true
 repository.workspace = true
 
+[features]
+test-support = []
+
 [dependencies]
+zzclawterm-native-protocol.workspace = true
 anyhow.workspace = true
 zzclawterm-core = { path = "../zzclawterm-core" }
 serde.workspace = true
@@ -17,4 +21,9 @@ tracing.workspace = true
 uuid.workspace = true
 
 [dev-dependencies]
+zzclawterm-native-protocol = { workspace = true, features = ["test-support"] }
 zzclawterm-core = { workspace = true, features = ["test-support"] }
+
+[[test]]
+name = "spice_lifecycle"
+required-features = ["test-support"]

@@ -8,6 +8,51 @@ use crate::features::connections::connection_runtime::helpers::{
 };
 use crate::models::{ConnectionEditorPasswordSource, ConnectionPasswordEdit};
 
+#[test]
+fn connection_type_preferences_initialize_protocol_defaults_and_route_narrow_selections() {
+    use crate::features::test_support::app_with_visible_local_session;
+    use crate::models::ConnectionKindTab;
+    use crate::test_support::TestAppCleanup;
+    use gpui::TestAppContext;
+
+    let root = TestTempDir::new("zzclawterm-preferred-connection-type");
+    let mut cx = TestAppContext::single();
+    let _cleanup = TestAppCleanup::new(&cx);
+    let app = app_with_visible_local_session(&mut cx, root.path(), "local");
+    app.update(&mut cx, |app, cx| {
+        for (kind, port) in [
+            (ConnectionKindTab::Ssh, "22"),
+            (ConnectionKindTab::Telnet, "23"),
+            (ConnectionKindTab::Rdp, "3389"),
+            (ConnectionKindTab::Vnc, "5900"),
+            (ConnectionKindTab::Adb, "5555"),
+            (ConnectionKindTab::Ftp, "21"),
+        ] {
+            app.settings.reset_connection_type_layout();
+            while app.settings.move_connection_type(kind, false) {}
+            let draft = app.new_preferred_connection_editor_state(None, false, cx);
+            assert_eq!(draft.kind, kind);
+            assert_eq!(draft.port, port);
+        }
+        let draft = app.new_preferred_connection_editor_state(None, false, cx);
+        app.connection_state.begin_editor(draft);
+        // These two protocols previously had no narrow-selector event routing.
+        for kind in [ConnectionKindTab::Adb, ConnectionKindTab::Ftp] {
+            app.on_select_changed("connection-editor-kind", Some(kind.persistence_id()), cx);
+            assert_eq!(
+                app.connection_state.active_editor_draft().unwrap().kind,
+                kind
+            );
+        }
+        app.settings
+            .set_connection_type_visible(ConnectionKindTab::Ftp, false);
+        assert_eq!(
+            app.connection_state.active_editor_draft().unwrap().kind,
+            ConnectionKindTab::Ftp
+        );
+    });
+}
+
 fn connection(id: &str, group_id: Option<&str>, sort_order: i32) -> SavedConnection {
     // The older saved format omits timestamps and optional editor metadata.
     serde_json::from_value(json!({
@@ -920,4 +965,102 @@ fn saving_default_sessions_persists_all_modified_protocols_before_closing() {
     assert!(app.read_with(cx, |app, _| {
         app.connection_state.active_editor_draft().is_none()
     }));
+}
+
+#[test]
+fn open_new_connection_after_save_applies_only_to_new_connections() {
+    use crate::features::test_support::app_with_visible_local_session;
+    use crate::test_support::TestAppCleanup;
+    let root = TestTempDir::new("zzclawterm-open-new-connection");
+    let mut cx = gpui::TestAppContext::single();
+    let _cleanup = TestAppCleanup::new(&cx);
+    let app = app_with_visible_local_session(&mut cx, root.path(), "local");
+    app.update(&mut cx, |app, _| {
+        // Explicit entry points keep working, and editing an existing
+        // connection never starts it after the preference is enabled.
+        assert!(!app.connection_editor_connect_after_save(None, false));
+        assert!(app.connection_editor_connect_after_save(None, true));
+        assert!(!app.connection_editor_connect_after_save(Some("saved"), false));
+        assert!(app.connection_editor_connect_after_save(Some("saved"), true));
+
+        let mut settings = app.settings.summary().clone();
+        settings.open_new_connection_after_save = true;
+        app.settings.replace_summary(settings);
+
+        assert!(app.connection_editor_connect_after_save(None, false));
+        assert!(app.connection_editor_connect_after_save(None, true));
+        assert!(!app.connection_editor_connect_after_save(Some("saved"), false));
+    });
+}
+
+#[test]
+fn the_android_editor_tab_is_what_holds_device_discovery() {
+    use crate::features::test_support::app_with_visible_local_session;
+    use crate::models::ConnectionKindTab;
+    use crate::test_support::TestAppCleanup;
+    use gpui::TestAppContext;
+
+    let root = TestTempDir::new("zzclawterm-android-discovery-lease");
+    let mut cx = TestAppContext::single();
+    let _cleanup = TestAppCleanup::new(&cx);
+    let app = app_with_visible_local_session(&mut cx, root.path(), "local");
+    app.update(&mut cx, |app, cx| {
+        // Nothing consumes discovery before an Android tab or view exists.
+        assert!(!app.android_discovery_needed());
+        assert!(!app.android.holds_discovery());
+
+        let draft = app.new_preferred_connection_editor_state(None, false, cx);
+        app.connection_state.begin_editor(draft);
+        app.connection_state.set_editor_kind(ConnectionKindTab::Ssh);
+        app.sync_android_discovery();
+        assert!(!app.android.holds_discovery());
+
+        // Showing the Android tab is the consumer that starts adb.
+        app.connection_state.set_editor_kind(ConnectionKindTab::Adb);
+        app.sync_android_discovery();
+        assert!(app.android.holds_discovery());
+
+        // Switching the tab away releases it, so adb does not outlive the tab.
+        app.connection_state.set_editor_kind(ConnectionKindTab::Ssh);
+        app.sync_android_discovery();
+        assert!(!app.android.holds_discovery());
+
+        // Closing the editor is the other exit.
+        app.connection_state.set_editor_kind(ConnectionKindTab::Adb);
+        app.sync_android_discovery();
+        assert!(app.android.holds_discovery());
+        app.close_connection_editor(cx);
+        assert!(!app.android_discovery_needed());
+        assert!(!app.android.holds_discovery());
+    });
+}
+
+#[test]
+fn discovery_without_a_tracker_is_restarted_after_a_release() {
+    use crate::features::test_support::app_with_visible_local_session;
+    use crate::test_support::TestAppCleanup;
+    use gpui::TestAppContext;
+
+    let root = TestTempDir::new("zzclawterm-android-tracker-restart");
+    let mut cx = TestAppContext::single();
+    let _cleanup = TestAppCleanup::new(&cx);
+    let app = app_with_visible_local_session(&mut cx, root.path(), "local");
+    app.update(&mut cx, |app, _cx| {
+        // Nothing consumes discovery, so nothing may start a tracker.
+        assert!(!app.android.holds_discovery());
+        assert!(!app.android_needs_tracker());
+
+        // A consumer without an editor tab (a saved connection opening a view)
+        // still needs a tracker of its own.
+        app.android.sync_discovery(true);
+        assert!(app.android.holds_discovery());
+        assert!(!app.android.tracker.is_active());
+        assert!(app.android_needs_tracker());
+
+        // Releasing stops it; a later consumer must be able to start it again.
+        app.android.sync_discovery(false);
+        assert!(!app.android_needs_tracker());
+        app.android.sync_discovery(true);
+        assert!(app.android_needs_tracker());
+    });
 }

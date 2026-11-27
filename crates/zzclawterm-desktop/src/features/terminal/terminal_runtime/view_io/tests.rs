@@ -1882,152 +1882,19 @@ fn sync_paste_encodes_each_live_target_and_stops_when_primary_cannot_encode() {
 }
 
 #[test]
-fn action_link_command_fills_without_executing_or_broadcasting() {
-    use crate::models::SessionLaunchConfig;
-    use std::net::TcpListener;
-    use zzclawterm_transport::TelnetSessionConfig;
-    let root = TestConfigDir::new("zzclawterm-action-link-fill-only");
-    let mut cx = TestAppContext::single();
-    let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
-    let app = app_with_visible_local_session(&mut cx, root.path(), "fixture");
-    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-    let port = listener.local_addr().unwrap().port();
-    let (manager, ids) = cx.update_entity(&app, |app, _| {
-        let manager = app.session.manager_handle();
-        let metadata = app.session.metadata("fixture").unwrap().clone();
-        let mut ids = Vec::new();
-        app.sync_input.create_group();
-        for _ in 0..2 {
-            let config = TelnetSessionConfig {
-                host: "127.0.0.1".into(),
-                port,
-                raw_tcp: true,
-                ..TelnetSessionConfig::default()
-            };
-            let info = manager.create_telnet_session(config.clone()).unwrap();
-            let mut metadata = metadata.clone();
-            metadata.launch_config = SessionLaunchConfig::Telnet(config);
-            app.session.register_session_metadata(&info.id, metadata);
-            app.terminal
-                .seed_session_view(info.id.clone(), String::new(), "UTF-8");
-            app.sync_input.toggle_selected_session(info.id.clone());
-            ids.push(info.id);
-        }
-        app.session.select_active_session(&ids[0]);
-        app.terminal.editing.state_mut().model.phase =
-            zzclawterm_core::terminal::editing::EditPhase::Ready;
-        (manager, ids)
-    });
-    let mut streams = (0..2)
-        .map(|_| {
-            let (stream, _) = listener.accept().unwrap();
-            stream
-                .set_read_timeout(Some(Duration::from_secs(3)))
-                .unwrap();
-            stream
-        })
-        .collect::<Vec<_>>();
-    cx.update_entity(&app, |app, cx| {
-        assert_eq!(app.sync_peer_session_ids(&ids[0]), vec![ids[1].clone()]);
-        app.execute_action_link_command("echo action".into(), cx);
-        assert_eq!(app.terminal.editing.predicted_input().value, "echo action");
-        assert_eq!(app.session.command_history_for(&ids[0]), None);
-        app.execute_action_link_command("echo duplicate".into(), cx);
-        assert_eq!(app.terminal.editing.predicted_input().value, "echo action");
-        assert!(app.send_terminal_input(b"echo normal\n".to_vec(), cx));
-        for id in &ids {
-            app.write_session_protocol_response(id, b"END").unwrap();
-        }
-    });
-    for (stream, expected) in streams.iter_mut().zip([
-        b"echo actionecho normal\rEND".as_slice(),
-        b"echo normal\rEND".as_slice(),
-    ]) {
-        let mut actual = vec![0; expected.len()];
-        stream.read_exact(&mut actual).unwrap();
-        assert_eq!(actual, expected);
-    }
-    for id in ids {
-        manager.close(&id).unwrap();
-    }
-}
-
-#[test]
-fn action_link_command_preserves_existing_or_unreliable_input_and_blocks_alternate_screen() {
-    use crate::models::SessionLaunchConfig;
-    use std::net::TcpListener;
-    use zzclawterm_transport::TelnetSessionConfig;
-    let root = TestConfigDir::new("zzclawterm-action-link-fill-guards");
-    let mut cx = TestAppContext::single();
-    let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
-    let app = app_with_visible_local_session(&mut cx, root.path(), "fixture");
-    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-    let port = listener.local_addr().unwrap().port();
-    let (manager, id) = cx.update_entity(&app, |app, _| {
-        let manager = app.session.manager_handle();
-        let metadata = app.session.metadata("fixture").unwrap().clone();
-        let config = TelnetSessionConfig {
-            host: "127.0.0.1".into(),
-            port,
-            raw_tcp: true,
-            ..TelnetSessionConfig::default()
-        };
-        let info = manager.create_telnet_session(config.clone()).unwrap();
-        let mut metadata = metadata.clone();
-        metadata.launch_config = SessionLaunchConfig::Telnet(config);
-        app.session.register_session_metadata(&info.id, metadata);
-        app.terminal
-            .seed_session_view(info.id.clone(), String::new(), "UTF-8");
-        app.session.select_active_session(&info.id);
-        (manager, info.id)
-    });
-    let (mut stream, _) = listener.accept().unwrap();
-    stream
-        .set_read_timeout(Some(Duration::from_secs(3)))
-        .unwrap();
-    cx.update_entity(&app, |app, cx| {
-        let state = app.terminal.editing.state_mut();
-        state.model.input = zzclawterm_core::terminal::input_tracker::TerminalInputState {
-            value: "git status".into(),
-            cursor: 10,
-            ..Default::default()
-        };
-        state.model.phase = zzclawterm_core::terminal::editing::EditPhase::Ready;
-        app.execute_action_link_command("echo action".into(), cx);
-        assert_eq!(app.terminal.editing.predicted_input().value, "git status");
-        app.write_session_protocol_response(&id, b"END").unwrap();
-
-        let state = app.terminal.editing.state_mut();
-        state.model.clear_input();
-        state.model.input.desynced = true;
-        state.model.phase = zzclawterm_core::terminal::editing::EditPhase::Ready;
-        app.execute_action_link_command("echo action".into(), cx);
-        assert!(app.terminal.editing.predicted_input().value.is_empty());
-        app.write_session_protocol_response(&id, b"END").unwrap();
-
-        let state = app.terminal.editing.state_mut();
-        state.model.clear_input();
-        state.model.phase = zzclawterm_core::terminal::editing::EditPhase::Ready;
-        app.terminal
-            .view
-            .views
-            .get_mut(&id)
-            .unwrap()
-            .protocol_state
-            .alternate_screen = true;
-        app.execute_action_link_command("echo action".into(), cx);
-        assert!(app.shell.status().contains("interactive program"));
-        assert!(app.terminal.editing.predicted_input().value.is_empty());
-        app.write_session_protocol_response(&id, b"END").unwrap();
-    });
-    let mut actual = [0; 9];
-    stream.read_exact(&mut actual).unwrap();
-    assert_eq!(&actual, b"ENDENDEND");
-    manager.close(&id).unwrap();
-}
-
-#[test]
 fn recording_sensitive_prompts_are_session_local_for_sync_keyboard_paste_and_raw_input() {
+    assert_recording_prompt_isolation("Password: ", "$ ");
+}
+
+#[test]
+fn localized_prompts_filter_recording_without_hiding_ordinary_multilingual_input() {
+    assert_recording_prompt_isolation(
+        "[sudo] Mot\u{a0}de\u{202f}passe de alice : ",
+        "Parola da cercare: ",
+    );
+}
+
+fn assert_recording_prompt_isolation(sensitive_prompt: &str, ordinary_prompt: &str) {
     use crate::models::SessionLaunchConfig;
     use std::net::TcpListener;
     use zzclawterm_recording::recording::{
@@ -2109,8 +1976,8 @@ fn recording_sensitive_prompts_are_session_local_for_sync_keyboard_paste_and_raw
             .unwrap();
     }
     cx.update_entity(&app, |app, cx| {
-        app.observe_recording_prompt_output(&ids[0], "Password: ");
-        app.observe_recording_prompt_output(&ids[1], "$ ");
+        app.observe_recording_prompt_output(&ids[0], sensitive_prompt);
+        app.observe_recording_prompt_output(&ids[1], ordinary_prompt);
         assert!(app.send_terminal_input_without_suggestion_track(b"a".to_vec(), cx));
         app.send_terminal_paste_input("测试", cx);
         app.write_session_raw_input_recorded(&ids[0], b"r").unwrap();
@@ -2417,4 +2284,160 @@ fn in_place_output_keeps_retained_immutable_history_available() {
         terminal_paint_window_snapshot_for_view(Some(&view), 20, 6, Some(retained.clone()))
             .unwrap();
     assert!(Arc::ptr_eq(&painted, &retained));
+}
+
+#[test]
+fn alternate_scroll_setting_gates_wheel_arrow_keys_without_losing_remote_mode() {
+    let root = TestConfigDir::new("zzclawterm-alternate-scroll-setting");
+    let mut cx = TestAppContext::single();
+    let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
+    let session_id = "alt-scroll";
+    let app = app_with_visible_local_session(&mut cx, root.path(), session_id);
+    cx.update_entity(&app, |app, _| {
+        // tmux/screen with mouse off: alternate screen, DECSET 1007 left on.
+        app.terminal.view.views.insert(
+            session_id.to_string(),
+            TerminalViewState::from_output("\x1b[?1049h".to_string()),
+        );
+        let view = app.terminal.view.views.get_mut(session_id).unwrap();
+        view.protocol_state.alternate_screen = true;
+        view.protocol_state.alternate_scroll = true;
+
+        assert!(app.settings.summary().interaction_alternate_scroll);
+        assert_eq!(
+            app.terminal_protocol_state_for_session(session_id)
+                .alternate_scroll_payload(1),
+            Some(b"\x1b[A".to_vec())
+        );
+        assert!(!app.terminal_local_scroll_enabled_for_session(session_id));
+
+        let mut settings = app.settings.summary().clone();
+        settings.interaction_alternate_scroll = false;
+        app.settings.replace_summary(settings);
+
+        assert_eq!(
+            app.terminal_protocol_state_for_session(session_id)
+                .alternate_scroll_payload(1),
+            None
+        );
+        assert_eq!(
+            app.terminal_protocol_state_for_session(session_id)
+                .alternate_scroll_payload(-3),
+            None
+        );
+        assert!(app.terminal_local_scroll_enabled_for_session(session_id));
+        // The remote's negotiated mode is preserved for when the user re-enables.
+        assert!(
+            app.terminal
+                .view
+                .views
+                .get(session_id)
+                .unwrap()
+                .protocol_state
+                .alternate_scroll
+        );
+    });
+}
+
+fn assert_worker_alternate_screen_policy(
+    cx: &mut TestAppContext,
+    app: &gpui::Entity<crate::features::ZzClawTermApp>,
+    disabled: bool,
+) {
+    use zzclawterm_terminal_runtime::frame::TerminalFrameEvent;
+
+    let pipeline = cx.read_entity(app, |app, _| app.terminal.view.frame_pipeline.clone());
+    // No surface or render call: output must already observe the changed policy.
+    pipeline.submit_output(
+        "policy-probe",
+        b"\x1b[?1049l\x1b[?1049h".to_vec(),
+        "UTF-8",
+        100,
+    );
+    pipeline.finish_pending_output().unwrap();
+    let alternate = pipeline
+        .take_events_for_transfer(&["policy-probe".into()])
+        .into_iter()
+        .filter_map(|event| match event {
+            TerminalFrameEvent::Output(frame) => Some(frame.protocol_state.alternate_screen),
+            _ => None,
+        })
+        .next_back()
+        .unwrap();
+    assert_eq!(alternate, !disabled);
+}
+
+#[test]
+fn alternate_screen_policy_updates_without_paint_and_draft_cancel_restores_it() {
+    let root = TestConfigDir::new("zzclawterm-alternate-screen-policy-draft");
+    let mut cx = TestAppContext::single();
+    let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
+    let app = app_with_visible_local_session(&mut cx, root.path(), "policy");
+    assert_worker_alternate_screen_policy(&mut cx, &app, false);
+    cx.update_entity(&app, |app, cx| {
+        app.begin_settings_draft(cx);
+        app.toggle_interaction_alternate_scroll(cx);
+        assert!(!app.settings.summary().interaction_alternate_scroll);
+    });
+    assert_worker_alternate_screen_policy(&mut cx, &app, false);
+    cx.update_entity(&app, |app, cx| app.toggle_disable_alternate_screen(cx));
+    assert_worker_alternate_screen_policy(&mut cx, &app, true);
+    cx.update_entity(&app, |app, cx| {
+        app.toggle_interaction_alternate_scroll(cx);
+        assert!(app.settings.summary().interaction_alternate_scroll);
+    });
+    assert_worker_alternate_screen_policy(&mut cx, &app, true);
+    cx.update_entity(&app, |app, cx| app.cancel_settings(cx));
+    assert_worker_alternate_screen_policy(&mut cx, &app, false);
+
+    cx.update_entity(&app, |app, cx| {
+        let mut settings = app.settings.summary().clone();
+        settings.interaction_disable_alternate_screen = true;
+        app.apply_gpui_settings(settings, cx);
+    });
+    assert_worker_alternate_screen_policy(&mut cx, &app, true);
+}
+
+#[test]
+fn alternate_screen_policy_is_loaded_before_first_output_and_saved_independently() {
+    let root = TestConfigDir::new("zzclawterm-alternate-screen-policy-startup");
+    {
+        let store = zzclawterm_store::ConnectionStore::open(root.path().join("config")).unwrap();
+        let mut settings = store.load_app_settings_summary().unwrap();
+        settings.interaction_disable_alternate_screen = true;
+        settings.interaction_alternate_scroll = false;
+        store.save_interaction_settings(&settings).unwrap();
+    }
+    let mut cx = TestAppContext::single();
+    let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
+    let app = app_with_visible_local_session(&mut cx, root.path(), "policy");
+    assert_worker_alternate_screen_policy(&mut cx, &app, true);
+    cx.update_entity(&app, |app, cx| {
+        app.begin_settings_draft(cx);
+        app.toggle_disable_alternate_screen(cx);
+        app.apply_settings_draft(false, cx);
+    });
+    let deadline = Instant::now() + Duration::from_secs(10);
+    loop {
+        cx.run_until_parked();
+        if cx.read_entity(&app, |app, _| !app.settings_draft_dirty()) {
+            break;
+        }
+        assert!(
+            Instant::now() < deadline,
+            "alternate screen policy save did not finish"
+        );
+        std::thread::sleep(Duration::from_millis(1));
+    }
+    assert_worker_alternate_screen_policy(&mut cx, &app, false);
+    cx.read_entity(&app, |app, _| {
+        let saved = app
+            .store_blocking_client()
+            .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
+                store.load_app_settings_summary()
+            })
+            .unwrap();
+        assert!(!saved.interaction_disable_alternate_screen);
+        assert!(!saved.interaction_alternate_scroll);
+    });
 }

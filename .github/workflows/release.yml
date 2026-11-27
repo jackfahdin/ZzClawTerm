@@ -1,6 +1,25 @@
 name: Release
 
 on:
+  workflow_call:
+    inputs:
+      version:
+        required: false
+        type: string
+      upload_release:
+        required: false
+        default: false
+        type: boolean
+      verify_release:
+        required: false
+        default: false
+        type: boolean
+      source_run_id:
+        required: false
+        type: string
+      source_ref:
+        required: false
+        type: string
   workflow_dispatch:
     inputs:
       version:
@@ -12,48 +31,56 @@ on:
         required: false
         default: false
         type: boolean
+      verify_release:
+        description: Sign and verify artifacts without publishing
+        required: false
+        default: false
+        type: boolean
+      source_run_id:
+        description: Optional completed Release run ID with matching package provenance
+        required: false
+        type: string
+      source_ref:
+        description: Optional source ref to build; defaults to the triggering ref
+        required: false
+        type: string
   push:
     tags: ['v*']
 
 permissions:
   contents: read
 
-concurrency:
-  group: github-release-publish-${{ github.event_name == 'workflow_dispatch' && (inputs.version || github.run_id) || github.ref_name }}
-  cancel-in-progress: false
-
 env:
   CARGO_TERM_COLOR: always
   CARGO_INCREMENTAL: '0'
-  # 部分 git 托管服务的 HTTP 重定向会让 cargo 内置的 git2 传输在 Windows runner
-  # 上失败 (too many redirects or authentication replays)，改用系统 git 命令拉取 git 依赖。
-  CARGO_NET_GIT_FETCH_WITH_CLI: 'true'
-  # Download links in the generated manifests point at GitHub Releases assets.
-  # TODO: a dedicated download mirror (previously Cloudflare R2) is planned but
-  # not set up yet; restore it together with the site analytics work.
-  DOWNLOAD_BASE_URL: https://github.com/${{ github.repository }}
+  ZZCLAWTERM_GITHUB_GIST_CLIENT_ID: ${{ vars.ZZCLAWTERM_GITHUB_GIST_CLIENT_ID }}
+  ZZCLAWTERM_EXTENSION_PUBLIC_KEY: ${{ vars.ZZCLAWTERM_EXTENSION_PUBLIC_KEY }}
+  DOWNLOAD_BASE_URL: ${{ vars.R2_PUBLIC_BASE_URL }}
 
 jobs:
   preflight:
     name: Preflight
     runs-on: ubuntu-24.04
-    # 只解析版本与 tag；源码级检查已经移进 build-native.yml。
-    timeout-minutes: 15
+    timeout-minutes: 60
     outputs:
       version: ${{ steps.release.outputs.version }}
       tag: ${{ steps.release.outputs.tag }}
       publish: ${{ steps.release.outputs.publish }}
       prerelease: ${{ steps.release.outputs.prerelease }}
+      source_sha: ${{ steps.source.outputs.sha }}
+    permissions:
+      actions: read
+      contents: write
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
+          ref: ${{ inputs.source_ref || github.ref }}
 
       - name: Install Python
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
@@ -61,10 +88,16 @@ jobs:
         id: release
         shell: bash
         env:
+          INPUT_SOURCE_RUN_ID: ${{ inputs.source_run_id }}
           INPUT_VERSION: ${{ inputs.version }}
           INPUT_UPLOAD: ${{ inputs.upload_release }}
+          INPUT_VERIFY: ${{ inputs.verify_release }}
         run: |
           set -euo pipefail
+          if [[ -n "${INPUT_SOURCE_RUN_ID:-}" && "${INPUT_UPLOAD:-false}" != 'true' && "${INPUT_VERIFY:-false}" != 'true' && "${GITHUB_REF_TYPE}" != 'tag' ]]; then
+            echo 'source_run_id requires publishing or verify_release=true' >&2
+            exit 1
+          fi
           workspace_version="$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml", "rb"))["workspace"]["package"]["version"])')"
           publish='false'
           if [[ "${GITHUB_REF_TYPE}" == 'tag' ]]; then
@@ -94,7 +127,7 @@ jobs:
               raise SystemExit(f"release version {version} does not match Cargo workspace version {workspace}")
           PY
           prerelease='false'
-          [[ "${version}" == *-* ]] && prerelease='true'
+          [[ "${version%%+*}" == *-* ]] && prerelease='true'
           {
             echo "version=${version}"
             echo "tag=${tag}"
@@ -102,50 +135,140 @@ jobs:
             echo "prerelease=${prerelease}"
           } >> "${GITHUB_OUTPUT}"
 
-      - name: Confirm the release tag matches this run
+      - name: Resolve release source
+        id: source
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+        run: |
+          set -euo pipefail
+          source_sha="$(git rev-parse HEAD)"
+          if [[ -z "${SOURCE_RUN_ID:-}" ]]; then
+            echo "sha=${source_sha}" >> "${GITHUB_OUTPUT}"
+            exit 0
+          fi
+          [[ "${SOURCE_RUN_ID}" =~ ^[0-9]+$ ]] || {
+            echo 'source_run_id must be a numeric GitHub Actions run ID' >&2
+            exit 1
+          }
+
+          source_workflow_id="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${SOURCE_RUN_ID}" --jq '.workflow_id')"
+          current_workflow_id="$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/release.yml" --jq '.id')"
+          source_status="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${SOURCE_RUN_ID}" --jq '.status')"
+
+          [[ "${source_workflow_id}" == "${current_workflow_id}" ]] || {
+            echo "run ${SOURCE_RUN_ID} was not produced by release.yml" >&2
+            exit 1
+          }
+          # A failed publication may still contain a fully verified signed candidate.
+          # Its complete provenance, inventory and signatures are checked before reuse.
+          [[ "${source_status}" == 'completed' ]] || {
+            echo "run ${SOURCE_RUN_ID} has not completed" >&2
+            exit 1
+          }
+          [[ "${source_sha}" =~ ^[0-9a-f]{40}$ ]] || {
+            echo "run ${SOURCE_RUN_ID} returned an invalid head SHA" >&2
+            exit 1
+          }
+          echo "sha=${source_sha}" >> "${GITHUB_OUTPUT}"
+
+      - name: Wait for populated draft release
         if: steps.release.outputs.publish == 'true'
         shell: bash
         env:
+          GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.release.outputs.tag }}
+          PRERELEASE: ${{ steps.release.outputs.prerelease }}
+          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
         run: |
           set -euo pipefail
-          target="$(git ls-remote --tags "https://github.com/${GITHUB_REPOSITORY}.git" "refs/tags/${TAG}^{}" | awk '{print $1}')"
-          [[ -n "${target}" ]] || target="$(git ls-remote --tags "https://github.com/${GITHUB_REPOSITORY}.git" "refs/tags/${TAG}" | awk '{print $1}')"
-          if [[ -n "${target}" && "${target}" != "${GITHUB_SHA}" ]]; then
-            echo "release ${TAG} points at ${target}, but this run builds ${GITHUB_SHA}" >&2
-            exit 1
-          fi
-          if [[ "${GITHUB_REF_TYPE}" == 'tag' && -z "${target}" ]]; then
-            echo "release tag ${TAG} disappeared before the build" >&2
-            exit 1
-          fi
-
+          expected="$(printf 'true\t%s\ttrue' "${PRERELEASE}")"
+          for _ in {1..36}; do
+            actual="$(gh release view "${TAG}" --repo "${GITHUB_REPOSITORY}" \
+              --json isDraft,isPrerelease,body \
+              --jq '[.isDraft,.isPrerelease,(.body | length > 0)] | @tsv' 2>/dev/null || true)"
+            published="$(printf 'false\t%s\ttrue' "${PRERELEASE}")"
+            if [[ "${actual}" == "${expected}" || ( -n "${SOURCE_RUN_ID}" && "${actual}" == "${published}" ) ]]; then
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "Missing populated matching draft release for ${TAG}" >&2
+          exit 1
+      - name: Bind formal tag to frozen source
+        if: steps.release.outputs.publish == 'true'
+        env:
+          TAG: ${{ steps.release.outputs.tag }}
+          SOURCE_SHA: ${{ steps.source.outputs.sha }}
+        run: test "$(git rev-parse "${TAG}^{commit}")" = "$SOURCE_SHA"
       - name: Verify build configuration
+        if: inputs.source_run_id == ''
         shell: bash
         env:
           ZZCLAWTERM_GITHUB_GIST_CLIENT_ID: ${{ vars.ZZCLAWTERM_GITHUB_GIST_CLIENT_ID }}
         run: |
           set -euo pipefail
           if [[ -z "${ZZCLAWTERM_GITHUB_GIST_CLIENT_ID:-}" ]]; then
-            echo '::warning::ZZCLAWTERM_GITHUB_GIST_CLIENT_ID is not set; the build will ship without GitHub Gist sync'
+            echo 'ZZCLAWTERM_GITHUB_GIST_CLIENT_ID repository variable is required' >&2
+            exit 1
           fi
 
-  build:
-    name: Build native packages
-    needs: preflight
-    # 手动触发但选择不发布时仍然构建，方便先看产物再决定是否发布。
-    uses: ./.github/workflows/build-native.yml
-    with:
-      source_sha: ${{ github.sha }}
-      version: ${{ needs.preflight.outputs.version }}
+      - name: Set up Rust
+        if: inputs.source_run_id == ''
+        uses: ./.github/actions/setup-rust
+        with:
+          cache-key: release-preflight
+      - name: Install Linux system dependencies
+        if: inputs.source_run_id == ''
+        uses: ./.github/actions/install-linux-deps
+      - name: Test workspace
+        if: inputs.source_run_id == ''
+        run: cargo test --workspace --locked --no-fail-fast
+      - name: Test packaging and release helpers
+        if: inputs.source_run_id == ''
+        run: python scripts/ci/test_scripts.py
+      - name: Check workflow syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          # A recovery dispatch may build a frozen source_ref with an updated workflow.
+          # Lint the workflow revision that actually triggered this run, not the frozen source tree.
+          git show "${GITHUB_SHA}:.github/workflows/release.yml" > .github/workflows/release.yml
+          docker run --rm -v "${PWD}:/repo" -w /repo rhysd/actionlint:1.7.7
 
-  release:
-    name: Publish GitHub release
-    needs: [preflight, build]
-    if: needs.preflight.outputs.publish == 'true'
+  package:
+    needs: preflight
+    if: inputs.source_run_id == ''
+    uses: ./.github/workflows/native-package.yml
+    with:
+      source_sha: ${{ needs.preflight.outputs.source_sha }}
+      version: ${{ needs.preflight.outputs.version }}
+      artifact_version: ${{ needs.preflight.outputs.version }}
+      release_type: release
+      artifact_prefix: ZzClawTerm
+
+  focal:
+    needs: preflight
+    if: inputs.source_run_id == ''
+    uses: ./.github/workflows/linux-focal.yml
+    with:
+      source_ref: ${{ needs.preflight.outputs.source_sha }}
+
+  prepare_release:
+    name: Sign and verify release candidate
+    needs: [preflight, package, focal]
+    if: >-
+      always() &&
+      needs.preflight.result == 'success' &&
+      (needs.preflight.outputs.publish == 'true' || inputs.verify_release == true) &&
+      ((needs.package.result == 'success' && needs.focal.result == 'success') ||
+      (inputs.source_run_id != '' &&
+      needs.package.result == 'skipped' && needs.focal.result == 'skipped'))
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 30
     permissions:
+      actions: read
       contents: write
     outputs:
       version: ${{ needs.preflight.outputs.version }}
@@ -153,88 +276,112 @@ jobs:
       prerelease: ${{ needs.preflight.outputs.prerelease }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
+          ref: ${{ needs.preflight.outputs.source_sha }}
       - name: Install Python
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: Install Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@v4
         with:
           node-version: '22'
       - name: Install signature verification tool
         run: sudo apt-get update && sudo apt-get install -y minisign
       - name: Download package artifacts
-        uses: actions/download-artifact@v8
+        if: inputs.source_run_id == ''
+        uses: actions/download-artifact@v4
         with:
-          pattern: native-*
+          pattern: ZzClawTerm-*
           path: dist-release
           merge-multiple: true
+      - name: Download package provenance
+        if: inputs.source_run_id == ''
+        uses: actions/download-artifact@v4
+        with:
+          pattern: provenance-*
+          path: provenance
+          merge-multiple: true
+      - name: Download reused signed candidate
+        if: inputs.source_run_id != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: release-candidate
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.source_run_id }}
+      - name: Verify reused signed candidate
+        if: inputs.source_run_id != ''
+        env:
+          VERSION: ${{ needs.preflight.outputs.version }}
+          SOURCE_SHA: ${{ needs.preflight.outputs.source_sha }}
+          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+        run: >-
+          python scripts/release/verify_candidate.py --version "$VERSION"
+          --source-sha "$SOURCE_SHA" --run-id "$SOURCE_RUN_ID"
+      - name: Verify package provenance
+        shell: bash
+        env:
+          SOURCE_SHA: ${{ needs.preflight.outputs.source_sha }}
+          VERSION: ${{ needs.preflight.outputs.version }}
+          SOURCE_RUN_ID: ${{ inputs.source_run_id || github.run_id }}
+        run: >-
+          python scripts/release/release_provenance.py verify
+          --dist dist-release --records provenance --source-sha "${SOURCE_SHA}"
+          --version "${VERSION}" --run-id "${SOURCE_RUN_ID}" --include-focal
       - name: Validate release assets
+        if: inputs.source_run_id == ''
         env:
           VERSION: ${{ needs.preflight.outputs.version }}
         run: >-
           python3 scripts/ci/check_release_assets.py --dist dist-release
-          --version "${VERSION}" --artifact-version "${VERSION}"
+          --version "${VERSION}" --artifact-version "${VERSION}" --include-focal
       - name: Prepare release notes
+        if: inputs.source_run_id == ''
         id: metadata
         shell: bash
         env:
-          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.preflight.outputs.version }}
+          PUBLISH: ${{ needs.preflight.outputs.publish }}
           TAG: ${{ needs.preflight.outputs.tag }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh api --method POST "repos/${GITHUB_REPOSITORY}/releases/generate-notes" \
-            -f tag_name="${TAG}" -f target_commitish="${GITHUB_SHA}" --jq '.body // ""' > release-notes.md
-          curated="$(awk -v tag="${TAG#v}" '
-            index($0, "## [" tag "]") == 1 { found=1; next }
-            found && /^## \[/ { exit }
-            found { print }
-          ' CHANGELOG.md | sed -e '/./,$!d')"
-          if [[ -n "${curated}" ]]; then
-            {
-              echo "## 更新日志"
-              echo
-              printf '%s\n' "${curated}"
-              echo
-              echo "---"
-              echo
-              cat release-notes.md
-            } > release-notes-full.md
-            mv release-notes-full.md release-notes.md
+          if [[ "${PUBLISH}" == 'true' ]]; then
+            gh release view "${TAG}" --repo "${GITHUB_REPOSITORY}" --json body --jq '.body' > release-notes.md
+            [[ -s release-notes.md ]] || { echo 'Draft release body is empty' >&2; exit 1; }
+          elif [[ -f "scripts/release/notes/${VERSION}.md" ]]; then
+            cp "scripts/release/notes/${VERSION}.md" release-notes.md
+          else
+            printf 'ZzClawTerm %s\n\n' "${VERSION}" > release-notes.md
+            previous_tag="$(git describe --tags --abbrev=0 HEAD^ 2>/dev/null || true)"
+            if [[ -n "${previous_tag}" ]]; then
+              git log --no-merges --format='- %s' "${previous_tag}..HEAD" >> release-notes.md
+            else
+              git log -20 --no-merges --format='- %s' >> release-notes.md
+            fi
           fi
-          echo "published_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "${GITHUB_OUTPUT}"
-      - name: Prepare updater signing key
+          echo "published_at=$(git show -s --format=%cI HEAD)" >> "${GITHUB_OUTPUT}"
+      - name: Sign and verify legacy updater artifacts
+        if: inputs.source_run_id == ''
         shell: bash
         env:
           TAURI_SIGNING_PRIVATE_KEY_B64: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_B64 }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          VERSION: ${{ needs.preflight.outputs.version }}
+          PRERELEASE: ${{ needs.preflight.outputs.prerelease }}
         run: |
           set -euo pipefail
           if [[ -z "${TAURI_SIGNING_PRIVATE_KEY_B64:-}" || -z "${TAURI_SIGNING_PRIVATE_KEY_PASSWORD:-}" ]]; then
             echo 'Tauri updater signing key and password are required' >&2
             exit 1
           fi
-          key_text="$(printf '%s' "${TAURI_SIGNING_PRIVATE_KEY_B64}" | base64 --decode)"
-          delimiter="TAURI_KEY_$(openssl rand -hex 12)"
-          {
-            echo "TAURI_SIGNING_PRIVATE_KEY<<${delimiter}"
-            printf '%s\n' "${key_text}"
-            echo "${delimiter}"
-          } >> "${GITHUB_ENV}"
-      - name: Sign and verify legacy updater artifacts
-        shell: bash
-        env:
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-          VERSION: ${{ needs.preflight.outputs.version }}
-          TAURI_UPDATER_PUBLIC_KEY_B64: dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IENBM0E2Mzg3MzNGOUM3MDYKUldRR3gva3poMk02eXFGbGhobkVuaFVCZ0V2bnFheFRGQVlnVS9pSmFxRGc4WXNaMmZYeUZOM1cK
-        run: |
-          set -euo pipefail
-          printf '%s' "${TAURI_UPDATER_PUBLIC_KEY_B64}" | base64 --decode > "${RUNNER_TEMP}/zzclawterm-updater.pub"
+          # Keep the decoded key inside this shell; GITHUB_ENV is printed in later steps.
+          TAURI_SIGNING_PRIVATE_KEY="$(printf '%s' "${TAURI_SIGNING_PRIVATE_KEY_B64}" | base64 --decode)"
+          export TAURI_SIGNING_PRIVATE_KEY
+          cp scripts/release/updater-public-key.txt "${RUNNER_TEMP}/zzclawterm-updater.pub"
           files=(
             "dist-release/ZzClawTerm_${VERSION}_macos_arm64.app.tar.gz"
             "dist-release/ZzClawTerm_${VERSION}_macos_x64.app.tar.gz"
@@ -242,16 +389,26 @@ jobs:
             "dist-release/ZzClawTerm_${VERSION}_linux_x64.AppImage"
             "dist-release/ZzClawTerm_${VERSION}_windows_arm64-setup.exe"
             "dist-release/ZzClawTerm_${VERSION}_windows_x64-setup.exe"
+            "dist-release/ZzClawTerm_${VERSION}_windows_arm64_portable.zip"
+            "dist-release/ZzClawTerm_${VERSION}_windows_x64_portable.zip"
           )
+          if [[ "${PRERELEASE}" == 'false' ]]; then
+            files+=(
+              "dist-release/ZzClawTerm_${VERSION}_windows_arm64.msi"
+              "dist-release/ZzClawTerm_${VERSION}_windows_x64.msi"
+            )
+          fi
           for file in "${files[@]}"; do
             npx --yes @tauri-apps/cli@2.10.0 signer sign --password "${TAURI_SIGNING_PRIVATE_KEY_PASSWORD}" "${file}"
-            # tauri signer 2.10 的 .sig 输出是 base64 包裹的整体 blob（直接供
-            # latest.json 的 signature 字段使用），minisign 无法直接读；
-            # 解码出标准 minisign 格式副本用于校验，原 .sig 保持不动。
-            base64 --decode "${file}.sig" > "${RUNNER_TEMP}/verify.sig"
-            minisign -Vm "${file}" -p "${RUNNER_TEMP}/zzclawterm-updater.pub" -x "${RUNNER_TEMP}/verify.sig"
           done
+          unset TAURI_SIGNING_PRIVATE_KEY
+          python3 scripts/release/verify_updater_signatures.py \
+            --dist dist-release --version "${VERSION}" \
+            --public-key "${RUNNER_TEMP}/zzclawterm-updater.pub"
+      - name: Test signature rejection
+        run: python3 -m unittest scripts.tests.test_verify_updater_signatures -v
       - name: Generate checksums and manifests
+        if: inputs.source_run_id == ''
         shell: bash
         env:
           BASE_URL: ${{ env.DOWNLOAD_BASE_URL }}
@@ -260,149 +417,158 @@ jobs:
           VERSION: ${{ needs.preflight.outputs.version }}
         run: |
           set -euo pipefail
+          [[ -n "${BASE_URL:-}" ]] || { echo 'R2_PUBLIC_BASE_URL repository variable is required' >&2; exit 1; }
           python3 scripts/release/generate_release_metadata.py \
             --dist dist-release --version "${VERSION}" --tag "${TAG}" \
-            --base-url "${BASE_URL}" --notes-file release-notes.md --pub-date "${PUB_DATE}"
+            --base-url "${BASE_URL}" --notes-file release-notes.md --pub-date "${PUB_DATE}" --include-focal
+          python3 scripts/release/verify_release_metadata.py \
+            --directory dist-release --version "${VERSION}" --tag "${TAG}" \
+            --base-url "${BASE_URL}"
           rm -- dist-release/*.sig
-      - name: Back up the published release before replacement
-        id: previous
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ needs.preflight.outputs.tag }}
-        run: |
-          set -euo pipefail
-          echo 'restore=false' >> "${GITHUB_OUTPUT}"
-          if ! gh release view "${TAG}" --repo "${GITHUB_REPOSITORY}" \
-            --json databaseId,isDraft,isPrerelease,name,body,assets > previous-release.json; then
-            exit 0
-          fi
-          [[ "$(jq -r '.isDraft' previous-release.json)" == 'false' ]] || exit 0
-          if [[ "$(jq '.assets | length' previous-release.json)" -gt 0 ]]; then
-            mkdir previous-release-assets
-            gh release download "${TAG}" --repo "${GITHUB_REPOSITORY}" \
-              --dir previous-release-assets
-          fi
-          echo 'restore=true' >> "${GITHUB_OUTPUT}"
-      - name: Stage release as a draft
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PRERELEASE: ${{ needs.preflight.outputs.prerelease }}
-          TAG: ${{ needs.preflight.outputs.tag }}
-        run: |
-          set -euo pipefail
-          current_tag="$(git ls-remote --tags "https://github.com/${GITHUB_REPOSITORY}.git" "refs/tags/${TAG}^{}" | awk '{print $1}')"
-          [[ -n "${current_tag}" ]] || current_tag="$(git ls-remote --tags "https://github.com/${GITHUB_REPOSITORY}.git" "refs/tags/${TAG}" | awk '{print $1}')"
-          [[ -z "${current_tag}" || "${current_tag}" == "${GITHUB_SHA}" ]] || {
-            echo "release ${TAG} no longer points at this run's commit" >&2
-            exit 1
-          }
-          if gh release view "${TAG}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
-            draft="$(gh release view "${TAG}" --repo "${GITHUB_REPOSITORY}" --json isDraft --jq '.isDraft')"
-            if [[ "${draft}" != 'true' ]]; then
-              gh release edit "${TAG}" --repo "${GITHUB_REPOSITORY}" --draft
-            fi
-            touch "${RUNNER_TEMP}/release-replacement-started"
-            gh release edit "${TAG}" --repo "${GITHUB_REPOSITORY}" --title "${TAG}" --notes-file release-notes.md
-            while IFS= read -r asset; do
-              [[ -z "${asset}" ]] || gh release delete-asset "${TAG}" "${asset}" --repo "${GITHUB_REPOSITORY}" --yes
-            done < <(gh release view "${TAG}" --repo "${GITHUB_REPOSITORY}" --json assets --jq '.assets[].name')
-          else
-            args=(release create "${TAG}" --repo "${GITHUB_REPOSITORY}" --draft --target "${GITHUB_SHA}" --title "${TAG}" --notes-file release-notes.md)
-            [[ "${PRERELEASE}" == 'true' ]] && args+=(--prerelease)
-            gh "${args[@]}"
-          fi
-      - name: Upload release assets
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ needs.preflight.outputs.tag }}
-        run: |
-          set -euo pipefail
-          gh release upload "${TAG}" dist-release/* \
-            --repo "${GITHUB_REPOSITORY}" --clobber
-      # 上传成功后远端可能被截断或与本地不同，公开前逐个比对大小与摘要。
-      - name: Verify uploaded assets
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ needs.preflight.outputs.tag }}
-        run: |
-          set -euo pipefail
-          python3 scripts/ci/verify_remote_assets.py \
-            --tag "${TAG}" --directory dist-release
-      - name: Publish release
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PRERELEASE: ${{ needs.preflight.outputs.prerelease }}
-          TAG: ${{ needs.preflight.outputs.tag }}
-        run: |
-          set -euo pipefail
-          current_tag="$(git ls-remote --tags "https://github.com/${GITHUB_REPOSITORY}.git" "refs/tags/${TAG}^{}" | awk '{print $1}')"
-          [[ -n "${current_tag}" ]] || current_tag="$(git ls-remote --tags "https://github.com/${GITHUB_REPOSITORY}.git" "refs/tags/${TAG}" | awk '{print $1}')"
-          [[ "${current_tag}" == "${GITHUB_SHA}" ]] || {
-            echo "release ${TAG} moved during packaging" >&2
-            exit 1
-          }
-          # 预发布版本绝不能占用 releases/latest，否则稳定通道的更新检查会指向它。
-          make_latest='legacy'
-          [[ "${PRERELEASE}" == 'true' ]] && make_latest='false'
-          release_id="$(gh release view "${TAG}" --repo "${GITHUB_REPOSITORY}" --json databaseId --jq '.databaseId')"
-          gh api --method PATCH "repos/${GITHUB_REPOSITORY}/releases/${release_id}" \
-            -f name="${TAG}" -F draft=false -F prerelease="${PRERELEASE}" \
-            -f make_latest="${make_latest}" >/dev/null
-          echo "published ${TAG}"
-      # 公开之后再数一次资产。少了任何一步上传都会变成"已发布但空附件"，而这种
-      # 情况只有下游同步（GitCode）才会暴露，事后离线排查成本很高。
-      - name: Confirm published assets
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ needs.preflight.outputs.tag }}
-        run: |
-          set -euo pipefail
-          expected="$(find dist-release -maxdepth 1 -type f | wc -l)"
-          actual="$(gh release view "${TAG}" --repo "${GITHUB_REPOSITORY}" --json assets --jq '.assets | length')"
-          if [[ "${expected}" != "${actual}" ]]; then
-            echo "release ${TAG} was published with ${actual} assets, expected ${expected}" >&2
-            exit 1
-          fi
-          echo "published ${TAG} with ${actual} assets"
-      - name: Restore the previous release if replacement failed
-        if: always() && !success() && steps.previous.outputs.restore == 'true'
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ needs.preflight.outputs.tag }}
-        run: |
-          set -euo pipefail
-          [[ -f "${RUNNER_TEMP}/release-replacement-started" ]] || exit 0
-          gh release edit "${TAG}" --repo "${GITHUB_REPOSITORY}" --draft
-          while IFS= read -r asset; do
-            [[ -z "${asset}" ]] || gh release delete-asset "${TAG}" "${asset}" --repo "${GITHUB_REPOSITORY}" --yes
-          done < <(gh release view "${TAG}" --repo "${GITHUB_REPOSITORY}" --json assets --jq '.assets[].name')
-          if [[ -d previous-release-assets ]]; then
-            gh release upload "${TAG}" previous-release-assets/* \
-              --repo "${GITHUB_REPOSITORY}" --clobber
-            python3 scripts/ci/verify_remote_assets.py \
-              --tag "${TAG}" --directory previous-release-assets
-          fi
-          jq -r '.body // ""' previous-release.json > previous-release-notes.md
-          gh release edit "${TAG}" --repo "${GITHUB_REPOSITORY}" \
-            --title "$(jq -r '.name' previous-release.json)" \
-            --notes-file previous-release-notes.md
-          prerelease="$(jq -r '.isPrerelease' previous-release.json)"
-          make_latest='legacy'
-          [[ "${prerelease}" == 'true' ]] && make_latest='false'
-          release_id="$(jq -r '.databaseId' previous-release.json)"
-          gh api --method PATCH "repos/${GITHUB_REPOSITORY}/releases/${release_id}" \
-            -F draft=false -F prerelease="${prerelease}" \
-            -f make_latest="${make_latest}" >/dev/null
-          echo "restored the previous published release ${TAG}"
+      - name: Save verified release candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-candidate
+          overwrite: true
+          path: |
+            dist-release/*
+            provenance/*.json
+            release-notes.md
+          if-no-files-found: error
+          retention-days: 30
 
-  # The Cloudflare R2 download-mirror job was removed: the bucket and public
-  # base URL belonged to the original project. Manifests point at GitHub
-  # Releases assets and the downloads.json / latest.json manifests ride
-  # along as release assets.
+  release:
+    name: Upload assets to GitHub draft
+    needs: [preflight, prepare_release]
+    if: >-
+      always() && needs.preflight.result == 'success' &&
+      needs.prepare_release.result == 'success' && needs.preflight.outputs.publish == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ needs.preflight.outputs.source_sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-candidate
+      - name: Stage verified GitHub assets without publishing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.preflight.outputs.version }}
+        run: python scripts/release/release_channel.py stage-github --version "$VERSION"
+
+  r2:
+    name: Stage Cloudflare R2 version assets
+    needs: [preflight, release]
+    if: >-
+      always() && needs.preflight.result == 'success' &&
+      needs.release.result == 'success' && needs.preflight.outputs.publish == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: us-east-1
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      R2_BUCKET: zzclawterm
+      R2_ENDPOINT: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+      VERSION: ${{ needs.preflight.outputs.version }}
+    steps:
+      - name: Install component signature verifier
+        run: sudo apt-get update && sudo apt-get install -y minisign
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ needs.preflight.outputs.source_sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-candidate
+      - name: Create or verify immutable version assets
+        run: python scripts/release/release_channel.py stage --version "$VERSION"
+
+  publish:
+    name: Commit verified release channel
+    needs: [preflight, release, r2]
+    if: >-
+      always() && needs.preflight.result == 'success' &&
+      needs.release.result == 'success' && needs.r2.result == 'success' &&
+      needs.preflight.outputs.publish == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    concurrency:
+      group: release-channel-${{ needs.preflight.outputs.prerelease == 'true' && 'preview' || 'stable' }}
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: us-east-1
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      R2_BUCKET: zzclawterm
+      R2_ENDPOINT: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+      VERSION: ${{ needs.preflight.outputs.version }}
+      SOURCE_SHA: ${{ needs.preflight.outputs.source_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ needs.preflight.outputs.source_sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-candidate
+      - name: Save channel preimage and validate version progression
+        run: python scripts/release/release_channel.py backup --version "$VERSION"
+      - name: Retain preimage before the first channel write
+        uses: actions/upload-artifact@v4
+        with:
+          name: channel-preimage-${{ github.run_attempt }}
+          path: channel-recovery/
+          if-no-files-found: error
+          retention-days: 90
+      - name: Commit channel and publish verified draft
+        run: python scripts/release/release_channel.py commit --version "$VERSION"
+      - name: Create published release receipt
+        run: >-
+          python scripts/release/release_receipt.py create --version "$VERSION"
+          --source-sha "$SOURCE_SHA" --run-id "$GITHUB_RUN_ID"
+      - name: Save downstream publication receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: published-release
+          path: release-receipt.json
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 90
+      - name: Save downstream release tag
+        uses: actions/upload-artifact@v4
+        with:
+          name: published-release-tag
+          path: published-release-tag.txt
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 90
+      - name: Retain publication progress and recovery journal
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: channel-recovery-${{ github.run_attempt }}
+          path: channel-recovery/
+          if-no-files-found: warn
+          retention-days: 90

@@ -26,6 +26,7 @@ mod encoding;
 mod graphics;
 mod kitty_payload;
 mod line_numbers;
+pub mod local_mode;
 pub mod logical_lines;
 pub mod navigation;
 pub mod output;
@@ -90,7 +91,7 @@ pub enum ShellInputLineKind {
 
 pub use graphics::{
     GraphicsEvent, GraphicsImageSnapshot, GraphicsIngress, GraphicsPlacement, GraphicsProtocol,
-    GraphicsScreenKind, GraphicsSegment, GraphicsSegmentRef, KittyDeleteMode,
+    GraphicsScreenKind, GraphicsSegment, GraphicsSegmentRef, GraphicsSourceRect, KittyDeleteMode,
     TerminalGraphicsState,
 };
 
@@ -1086,6 +1087,17 @@ impl TerminalCore {
         self.color_palette
     }
 
+    /// Ignore parsed requests to enter the alternate screen, preserving the byte stream.
+    /// Existing alternate-screen applications can still exit normally. This host
+    /// policy survives terminal resets and does not itself change the active screen.
+    pub fn set_ignore_alternate_screen(&mut self, enabled: bool) {
+        self.term.set_ignore_alternate_screen(enabled);
+    }
+
+    pub fn ignores_alternate_screen(&self) -> bool {
+        self.term.ignores_alternate_screen()
+    }
+
     /// Enable richer frames without changing the protocol grid or VT modes.
     pub fn set_logical_line_snapshots(&mut self, enabled: bool) {
         if self.logical_line_snapshots == enabled {
@@ -1816,7 +1828,7 @@ impl TerminalCore {
                         self.cell_height_px,
                     );
                     if let Some(motion) = result.cursor_motion {
-                        // Kitty C=1: move past image via relative CSI (CUD + CHA).
+                        // Apply Kitty's cursor movement policy via CUD and CHA.
                         let ansi = motion.to_ansi();
                         self.sidecar.advance(&ansi);
                         self.parser.advance(&mut self.term, &ansi);

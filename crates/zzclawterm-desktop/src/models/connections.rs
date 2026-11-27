@@ -1,6 +1,7 @@
+pub(crate) mod spice;
+
 use futures::channel::mpsc::UnboundedReceiver;
 use gpui::Pixels;
-use rust_i18n::t;
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex, mpsc};
 use std::thread;
@@ -10,157 +11,26 @@ use zzclawterm_core::mac_address::MacAddressFormat;
 use crate::action_links::{ActionLinkAction, ActionLinkTarget};
 
 use super::event_wake::{ANY_INTEREST, EventWake};
+pub(crate) use zzclawterm_connections_gpui::models::{ConnectionEditorSection, ConnectionKindTab};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub(crate) enum ConnectionKindTab {
-    Ssh,
-    Local,
-    Telnet,
-    Serial,
-    Rdp,
-    Vnc,
-    Adb,
-}
-
-impl ConnectionKindTab {
-    pub(crate) fn label(self) -> &'static str {
-        match self {
-            Self::Ssh => "SSH",
-            Self::Local => "Local",
-            Self::Telnet => "Telnet",
-            Self::Serial => "Serial",
-            Self::Rdp => "RDP",
-            Self::Vnc => "VNC",
-            Self::Adb => "Android (ADB)",
-        }
+/// Logical drive letters currently present on this machine (Windows only).
+/// Shared by the drive picker and its toggle handler so an explicit selection
+/// never contains drives the user cannot see in the editor.
+pub(crate) fn local_drive_letters() -> Vec<char> {
+    #[cfg(windows)]
+    {
+        use windows_sys::Win32::Storage::FileSystem::GetLogicalDrives;
+        let mask = unsafe { GetLogicalDrives() };
+        ('A'..='Z')
+            .filter(|letter| {
+                let index = u32::from(*letter as u8 - b'A');
+                mask & (1 << index) != 0
+            })
+            .collect()
     }
-
-    pub(crate) fn from_connection_type(config: &zzclawterm_core::ConnectionType) -> Self {
-        match config {
-            zzclawterm_core::ConnectionType::Ssh { .. } => Self::Ssh,
-            zzclawterm_core::ConnectionType::LocalTerminal { .. } => Self::Local,
-            zzclawterm_core::ConnectionType::Telnet { .. } => Self::Telnet,
-            zzclawterm_core::ConnectionType::Serial { .. } => Self::Serial,
-            zzclawterm_core::ConnectionType::Rdp { .. } => Self::Rdp,
-            zzclawterm_core::ConnectionType::Vnc { .. } => Self::Vnc,
-            zzclawterm_core::ConnectionType::Adb { .. } => Self::Adb,
-        }
-    }
-}
-
-/// Navigation state belongs only to the editor draft, never to saved connections.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub(crate) enum ConnectionEditorSection {
-    Basic,
-    AndroidScreen,
-    Network,
-    Terminal,
-    Sftp,
-    Forwarding,
-    PostLogin,
-    Algorithms,
-    AutoLogin,
-    Compatibility,
-    Security,
-    Display,
-    Session,
-    Serial,
-}
-
-impl ConnectionEditorSection {
-    /// Sections offered by the editor. "Default session settings" reuses the
-    /// same surface without the basic-info tab, because identity fields never
-    /// carry over between connections.
-    pub(crate) fn for_kind(kind: ConnectionKindTab, defaults_mode: bool) -> &'static [Self] {
-        let sections = Self::for_kind_all_tabs(kind);
-        if defaults_mode {
-            match kind {
-                ConnectionKindTab::Serial => &[Self::Serial, Self::Terminal],
-                _ => &sections[1..],
-            }
-        } else {
-            sections
-        }
-    }
-
-    fn for_kind_all_tabs(kind: ConnectionKindTab) -> &'static [Self] {
-        match kind {
-            ConnectionKindTab::Adb => &[Self::Basic, Self::AndroidScreen],
-            ConnectionKindTab::Ssh => &[
-                Self::Basic,
-                Self::Network,
-                Self::Terminal,
-                Self::Sftp,
-                Self::Forwarding,
-                Self::PostLogin,
-                Self::Algorithms,
-            ],
-            ConnectionKindTab::Telnet => &[
-                Self::Basic,
-                Self::Network,
-                Self::AutoLogin,
-                Self::Terminal,
-                Self::Compatibility,
-            ],
-            ConnectionKindTab::Rdp | ConnectionKindTab::Vnc => &[
-                Self::Basic,
-                Self::Network,
-                Self::Security,
-                Self::Display,
-                Self::Session,
-            ],
-            ConnectionKindTab::Serial => &[Self::Basic, Self::Terminal],
-            ConnectionKindTab::Local => &[Self::Basic, Self::Terminal],
-        }
-    }
-
-    pub(crate) fn initial_for_kind(kind: ConnectionKindTab, defaults_mode: bool) -> Self {
-        if defaults_mode {
-            Self::for_kind(kind, true)
-                .first()
-                .copied()
-                .unwrap_or(Self::Basic)
-        } else {
-            Self::Basic
-        }
-    }
-
-    pub(crate) fn id(self) -> &'static str {
-        match self {
-            Self::Basic => "basic",
-            Self::AndroidScreen => "androidScreen",
-            Self::Network => "network",
-            Self::Terminal => "terminal",
-            Self::Sftp => "sftp",
-            Self::Forwarding => "forwarding",
-            Self::PostLogin => "postLogin",
-            Self::Algorithms => "algorithms",
-            Self::AutoLogin => "autoLogin",
-            Self::Compatibility => "compatibility",
-            Self::Security => "security",
-            Self::Display => "display",
-            Self::Session => "session",
-            Self::Serial => "serial",
-        }
-    }
-
-    pub(crate) fn label(self) -> std::borrow::Cow<'static, str> {
-        match self {
-            Self::Basic => t!("dialog.editorSections.basic"),
-            Self::AndroidScreen => t!("android.screenSettings"),
-            Self::Network => t!("dialog.editorSections.network"),
-            Self::Terminal => t!("dialog.editorSections.terminal"),
-            Self::Sftp => t!("dialog.editorSections.sftp"),
-            Self::Forwarding => t!("dialog.editorSections.forwarding"),
-            Self::PostLogin => t!("dialog.editorSections.postLogin"),
-            Self::Algorithms => t!("dialog.editorSections.algorithms"),
-            Self::AutoLogin => t!("dialog.editorSections.autoLogin"),
-            Self::Compatibility => t!("dialog.editorSections.compatibility"),
-            Self::Security => t!("dialog.editorSections.security"),
-            Self::Display => t!("dialog.editorSections.display"),
-            Self::Session => t!("dialog.editorSections.session"),
-            Self::Serial => t!("dialog.editorSections.serial"),
-        }
+    #[cfg(not(windows))]
+    {
+        Vec::new()
     }
 }
 
@@ -178,6 +48,11 @@ pub(crate) enum ConnectionEditorSelect {
     ProxyJump,
     Backspace,
     Encoding,
+    FtpPassiveMode,
+    FtpFilenameEncodingMode,
+    FtpFilenameEncoding,
+    FtpSecurityMode,
+    FtpTlsVersion,
     SftpCwdFollowMode,
     SftpFilenameEncoding,
     SftpPipelineDepth,
@@ -187,6 +62,7 @@ pub(crate) enum ConnectionEditorSelect {
     RdpBackend,
     RdpCertificatePolicy,
     RdpDisplayMode,
+    RdpAudio,
     VncSecurityMode,
     VncScaleMode,
     RecordingMode,
@@ -269,8 +145,18 @@ pub(crate) enum ConnectionEditorField {
     TelnetAutoLoginMaxRetries,
     RdpDisplayWidth,
     RdpDisplayHeight,
+    RdpCustomDrivePath,
     RdpReconnectAttempts,
     VncReconnectAttempts,
+    SpiceTcpPort,
+    SpiceTlsPort,
+    SpiceProxy,
+    SpiceCaPem,
+    SpiceCertificateSubject,
+    SpiceReconnectAttempts,
+    FtpInitialDirectory,
+    FtpLocalInitialDirectory,
+    FtpConnectTimeout,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -318,10 +204,17 @@ impl ConnectionEditorField {
             | Self::TelnetAutoLoginSuccessPrompt
             | Self::TelnetAutoLoginFailurePrompt
             | Self::TelnetAutoLoginMaxRetries => ConnectionEditorSection::AutoLogin,
+            Self::SpiceTcpPort | Self::SpiceTlsPort => ConnectionEditorSection::Basic,
+            Self::SpiceProxy => ConnectionEditorSection::Network,
+            Self::SpiceCaPem | Self::SpiceCertificateSubject => ConnectionEditorSection::Security,
+            Self::SpiceReconnectAttempts => ConnectionEditorSection::Session,
             Self::RdpDisplayWidth | Self::RdpDisplayHeight => ConnectionEditorSection::Display,
-            Self::RdpReconnectAttempts | Self::VncReconnectAttempts => {
+            Self::RdpCustomDrivePath | Self::RdpReconnectAttempts | Self::VncReconnectAttempts => {
                 ConnectionEditorSection::Session
             }
+            Self::FtpInitialDirectory
+            | Self::FtpLocalInitialDirectory
+            | Self::FtpConnectTimeout => ConnectionEditorSection::Advanced,
         }
     }
 }
@@ -437,12 +330,23 @@ pub(crate) struct ConnectionEditorState {
     pub(crate) username: String,
     pub(crate) domain: String,
     pub(crate) auth_mode: String,
+    pub(crate) ftp_initial_directory: String,
+    pub(crate) ftp_local_initial_directory: String,
+    pub(crate) ftp_passive_mode: String,
+    pub(crate) ftp_filename_encoding_mode: String,
+    pub(crate) ftp_filename_encoding: String,
+    pub(crate) ftp_ascii_mode: bool,
+    pub(crate) ftp_security_mode: String,
+    pub(crate) ftp_tls_version: String,
+    pub(crate) ftp_connect_timeout_ms: String,
     pub(crate) rdp_backend: String,
     pub(crate) rdp_security: zzclawterm_core::RdpSecuritySettings,
     pub(crate) rdp_display: zzclawterm_core::RdpDisplaySettings,
     pub(crate) rdp_clipboard: zzclawterm_core::RdpClipboardSettings,
+    pub(crate) rdp_redirection: zzclawterm_core::RdpRedirectionSettings,
     pub(crate) rdp_reconnect: zzclawterm_core::RdpReconnectSettings,
 
+    pub(crate) spice: spice::SpiceEditorDraft,
     pub(crate) vnc_security: zzclawterm_core::VncSecuritySettings,
     pub(crate) vnc_display: zzclawterm_core::VncDisplaySettings,
     pub(crate) vnc_clipboard: zzclawterm_core::VncClipboardSettings,
@@ -577,6 +481,7 @@ impl ConnectionEditorState {
             ConnectionKindTab::Telnet => "23",
             ConnectionKindTab::Rdp => "3389",
             ConnectionKindTab::Vnc => "5900",
+            ConnectionKindTab::Spice => "5901",
             ConnectionKindTab::Adb => "5555",
             _ => "",
         };
@@ -658,7 +563,9 @@ impl ConnectionEditorState {
     pub(crate) fn password_account_id(&self) -> Option<&str> {
         match self.kind {
             ConnectionKindTab::Ssh | ConnectionKindTab::Telnet => self.account_id.as_deref(),
-            ConnectionKindTab::Rdp | ConnectionKindTab::Vnc => self.password_id.as_deref(),
+            ConnectionKindTab::Rdp | ConnectionKindTab::Vnc | ConnectionKindTab::Spice => {
+                self.password_id.as_deref()
+            }
             _ => None,
         }
         .filter(|id| !id.is_empty())
@@ -743,27 +650,54 @@ pub(crate) struct CredentialSuggestionState {
     pub(crate) kind: CredentialPromptKind,
     pub(crate) matches: Vec<CredentialAutofillTarget>,
     pub(crate) prompt_text: String,
-    /// Only a unique precise match is preselected. Ambiguous matches and the
-    /// unfiltered fallback require an explicit choice before Enter can fill.
+    /// Only a unique match is preselected; ambiguous matches require an
+    /// explicit choice before Enter can fill.
     pub(crate) selected_index: Option<usize>,
 }
 
 use zzclawterm_core::credential_autofill::matching::CredentialAutofillMatcher;
 pub(crate) use zzclawterm_core::credential_autofill::matching::{
-    ConnectionPasswordTarget, CredentialAutofillAction, CredentialAutofillMatchEvent,
-    CredentialAutofillMatchRequest, CredentialAutofillMatchRequestKey, CredentialAutofillTarget,
+    CredentialAutofillAction, CredentialAutofillMatchEvent, CredentialAutofillMatchRequest,
+    CredentialAutofillMatchRequestKey, CredentialAutofillTarget, OtpPromptTarget,
     PendingCredentialAutofill, credential_autofill_action,
 };
 
 pub(crate) fn credential_autofill_target_display_name(target: &CredentialAutofillTarget) -> String {
     match target {
         CredentialAutofillTarget::Vault(credential) => credential.name.clone(),
-        CredentialAutofillTarget::ConnectionPassword(candidate) => format!(
-            "{} ({})",
-            candidate.connection_name,
-            t!("credentialAutofill.connectionPasswordLabel")
-        ),
+        CredentialAutofillTarget::Otp(otp) => {
+            if otp.issuer.trim().is_empty() {
+                otp.username.clone()
+            } else {
+                otp.issuer.clone()
+            }
+        }
     }
+}
+
+/// Second line of a suggestion row: the account the entry belongs to.
+pub(crate) fn credential_autofill_target_subtitle(target: &CredentialAutofillTarget) -> &str {
+    match target {
+        CredentialAutofillTarget::Vault(credential) => &credential.username,
+        CredentialAutofillTarget::Otp(otp) => &otp.username,
+    }
+}
+
+/// An OTP entry only joins the suggestion pipeline when it opts in with a
+/// prompt pattern; without one it stays available through its connection bind.
+pub(crate) fn otp_prompt_target(
+    entry: &zzclawterm_core::OtpEntry,
+) -> Option<CredentialAutofillTarget> {
+    let pattern = entry.prompt_regex.as_deref().unwrap_or_default().trim();
+    if pattern.is_empty() {
+        return None;
+    }
+    Some(CredentialAutofillTarget::Otp(OtpPromptTarget {
+        id: entry.id.clone(),
+        issuer: entry.issuer.clone(),
+        username: entry.username.clone(),
+        prompt_regex: pattern.to_string(),
+    }))
 }
 
 pub(crate) struct CredentialAutofillMatchPipeline {
@@ -1063,6 +997,27 @@ mod tests {
         );
     }
 
+    /// FTP exposes charset and transfer-mode controls without a network page.
+    #[test]
+    fn ftp_sections_omit_the_network_page() {
+        use super::{ConnectionEditorSection, ConnectionKindTab};
+        assert_eq!(
+            ConnectionEditorSection::for_kind(ConnectionKindTab::Ftp, false),
+            &[
+                ConnectionEditorSection::Basic,
+                ConnectionEditorSection::Charset,
+                ConnectionEditorSection::Advanced,
+            ]
+        );
+        assert_eq!(
+            ConnectionEditorSection::for_kind(ConnectionKindTab::Ftp, true),
+            &[
+                ConnectionEditorSection::Charset,
+                ConnectionEditorSection::Advanced,
+            ]
+        );
+    }
+
     /// The title names the device, wherever the device name came from.
     #[test]
     fn a_device_names_the_connection_not_the_path_that_reaches_it() {
@@ -1180,5 +1135,38 @@ mod tests {
             serial_session_title("COM7 @ 115200", "COM7", 115200, "", 115200),
             "COM7 @ 115200"
         );
+    }
+
+    #[test]
+    fn otp_entries_join_the_suggestion_pipeline_only_with_a_pattern() {
+        use super::{
+            CredentialAutofillTarget, credential_autofill_target_display_name,
+            credential_autofill_target_subtitle, otp_prompt_target,
+        };
+        use zzclawterm_core::{OtpEntry, SecretString};
+
+        let entry = |pattern: Option<&str>| OtpEntry {
+            id: "otp-1".into(),
+            otp_type: "totp".into(),
+            issuer: "GitHub".into(),
+            username: "octocat".into(),
+            prompt_regex: pattern.map(str::to_string),
+            secret: Some(SecretString::from("secret")),
+            algorithm: "SHA1".into(),
+            digits: 6,
+            period: 30,
+            counter: 0,
+            has_secret: true,
+        };
+
+        assert!(otp_prompt_target(&entry(None)).is_none());
+        assert!(otp_prompt_target(&entry(Some("   "))).is_none());
+
+        let target = otp_prompt_target(&entry(Some(" Verification code: "))).expect("opted in");
+        assert_eq!(target.id(), "otp-1");
+        assert!(target.is_otp());
+        assert!(matches!(target, CredentialAutofillTarget::Otp(_)));
+        assert_eq!(credential_autofill_target_display_name(&target), "GitHub");
+        assert_eq!(credential_autofill_target_subtitle(&target), "octocat");
     }
 }

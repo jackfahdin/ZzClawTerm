@@ -1,3 +1,4 @@
+pub mod connection_type_layout;
 pub mod panel_visibility;
 pub mod x11;
 
@@ -414,6 +415,12 @@ pub struct AppSettingsSummary {
     pub android_adb_path: String,
     pub theme: String,
     #[serde(default)]
+    pub theme_mode: crate::themes::appearance::ThemeMode,
+    #[serde(default = "crate::themes::appearance::default_light_theme")]
+    pub light_theme: String,
+    #[serde(default = "crate::themes::appearance::default_dark_theme")]
+    pub dark_theme: String,
+    #[serde(default)]
     pub custom_themes: crate::themes::ThemeCatalog,
     #[serde(default)]
     pub background_image_path: Option<String>,
@@ -493,6 +500,8 @@ pub struct AppSettingsSummary {
     /// Retained only to round-trip legacy settings; GPUI owns renderer selection.
     pub terminal_hardware_acceleration: bool,
     pub terminal_show_workspace_padding: bool,
+    #[serde(default = "default_true")]
+    pub terminal_show_command_blocks: bool,
     pub terminal_show_line_numbers: bool,
     pub terminal_show_timestamps: bool,
     #[serde(default)]
@@ -517,6 +526,11 @@ pub struct AppSettingsSummary {
     /// Detect clickable entities (IP/MAC/host:port/archive) in terminal output (Tauri action_links_enabled).
     #[serde(default)]
     pub terminal_action_links_enabled: bool,
+    /// Insert action-link command targets into the terminal input line instead
+    /// of submitting them immediately. Open, copy and paste actions are not
+    /// affected. Defaults off so existing click-to-run behavior is unchanged.
+    #[serde(default)]
+    pub terminal_action_links_insert_commands: bool,
     #[serde(default)]
     pub terminal_action_links_matchers: ActionLinksMatcherSettings,
     /// Online search engines for terminal selection context menu (Tauri search.custom_engines).
@@ -631,6 +645,8 @@ pub struct AppSettingsSummary {
     pub interaction_copy_on_select: bool,
     #[serde(default = "default_true")]
     pub interaction_copy_success_notification: bool,
+    #[serde(default = "default_true")]
+    pub interaction_free_type_enabled: bool,
     #[serde(default)]
     pub interaction_allow_osc52_clipboard_write: bool,
     pub interaction_right_click_paste: bool,
@@ -638,6 +654,13 @@ pub struct AppSettingsSummary {
     pub interaction_terminal_right_click_action: TerminalRightClickAction,
     #[serde(default)]
     pub interaction_mouse_events_require_alt: bool,
+    /// xterm alternate-scroll emulation: on the alternate screen without mouse
+    /// reporting, the wheel is sent as Up/Down cursor keys (DECSET 1007).
+    #[serde(default = "default_true")]
+    pub interaction_alternate_scroll: bool,
+    /// Host policy: keep future full-screen output on the primary screen.
+    #[serde(default)]
+    pub interaction_disable_alternate_screen: bool,
     #[serde(default = "default_true")]
     pub interaction_terminal_zoom_enabled: bool,
     pub interaction_command_suggestions_enabled: bool,
@@ -659,6 +682,8 @@ pub struct AppSettingsSummary {
     pub host_key_policy: String,
     pub transfer_download_path: String,
     pub transfer_ask_save_location: bool,
+    #[serde(default)]
+    pub transfer_external_editor_auto_upload: bool,
     pub transfer_duplicate_strategy: String,
     pub transfer_editor_type: String,
     #[serde(default)]
@@ -709,6 +734,13 @@ pub struct AppSettingsSummary {
     #[serde(default)]
     pub minimize_to_tray: bool,
     pub confirm_on_close: bool,
+    /// When true, saving a newly created connection starts it immediately.
+    /// Editing an existing connection is unaffected. Defaults off so existing
+    /// data keeps saving without opening.
+    #[serde(default)]
+    pub open_new_connection_after_save: bool,
+    #[serde(default)]
+    pub connection_type_layout: connection_type_layout::ConnectionTypeLayout,
     pub enable_screen_lock: bool,
     #[serde(default)]
     pub enable_startup_lock: bool,
@@ -774,6 +806,9 @@ impl Default for AppSettingsSummary {
     fn default() -> Self {
         Self {
             theme: "github-dark".to_string(),
+            theme_mode: Default::default(),
+            light_theme: crate::themes::appearance::default_light_theme(),
+            dark_theme: crate::themes::appearance::default_dark_theme(),
             background_image_path: None,
             background_image_fit: default_background_image_fit(),
             background_image_opacity: default_background_image_opacity(),
@@ -807,6 +842,7 @@ impl Default for AppSettingsSummary {
             terminal_timestamp_format: default_terminal_timestamp_format(),
             terminal_hardware_acceleration: true,
             terminal_show_workspace_padding: false,
+            terminal_show_command_blocks: true,
             terminal_show_line_numbers: false,
             terminal_show_timestamps: false,
             terminal_wrap_mode: TerminalWrapMode::Character,
@@ -819,6 +855,7 @@ impl Default for AppSettingsSummary {
             terminal_zebra_stripes_enabled: default_terminal_zebra_stripes_enabled(),
             terminal_zebra_stripes_by_row: false,
             terminal_action_links_enabled: false,
+            terminal_action_links_insert_commands: false,
             terminal_action_links_matchers: ActionLinksMatcherSettings::default(),
             search_custom_engines: default_search_engines(),
             ui_remote_stats_interval: 3,
@@ -868,10 +905,13 @@ impl Default for AppSettingsSummary {
             ui_panel_stack_sizes: HashMap::new(),
             interaction_copy_on_select: false,
             interaction_copy_success_notification: true,
+            interaction_free_type_enabled: true,
             interaction_allow_osc52_clipboard_write: false,
             interaction_right_click_paste: false,
             interaction_terminal_right_click_action: TerminalRightClickAction::Menu,
             interaction_mouse_events_require_alt: false,
+            interaction_alternate_scroll: true,
+            interaction_disable_alternate_screen: false,
             interaction_terminal_zoom_enabled: true,
             interaction_command_suggestions_enabled: true,
             interaction_credential_autofill_enabled: true,
@@ -888,6 +928,7 @@ impl Default for AppSettingsSummary {
             host_key_policy: "prompt".to_string(),
             transfer_download_path: String::new(),
             transfer_ask_save_location: false,
+            transfer_external_editor_auto_upload: false,
             transfer_duplicate_strategy: "ask".to_string(),
             transfer_editor_type: "external".to_string(),
             transfer_internal_editor_display: InternalEditorDisplay::Window,
@@ -920,6 +961,8 @@ impl Default for AppSettingsSummary {
             startup_restore_window_layout: true,
             minimize_to_tray: false,
             confirm_on_close: true,
+            open_new_connection_after_save: false,
+            connection_type_layout: Default::default(),
             enable_screen_lock: false,
             enable_startup_lock: false,
             enable_idle_lock: false,
@@ -1113,6 +1156,28 @@ fn default_highlight_color_light() -> String {
 #[cfg(test)]
 mod tests {
     #[test]
+    fn alternate_screen_policy_defaults_off_independently_of_wheel_setting() {
+        use super::AppSettingsSummary;
+
+        assert!(!AppSettingsSummary::default().interaction_disable_alternate_screen);
+        for wheel in [false, true] {
+            let mut raw = serde_json::to_value(AppSettingsSummary::default()).unwrap();
+            raw.as_object_mut()
+                .unwrap()
+                .remove("interaction_disable_alternate_screen");
+            raw["interaction_alternate_scroll"] = serde_json::json!(wheel);
+            let mut settings: AppSettingsSummary = serde_json::from_value(raw).unwrap();
+            assert!(!settings.interaction_disable_alternate_screen);
+            assert_eq!(settings.interaction_alternate_scroll, wheel);
+            settings.interaction_disable_alternate_screen = true;
+            let saved = serde_json::to_value(&settings).unwrap();
+            let loaded: AppSettingsSummary = serde_json::from_value(saved).unwrap();
+            assert!(loaded.interaction_disable_alternate_screen);
+            assert_eq!(loaded.interaction_alternate_scroll, wheel);
+        }
+    }
+
+    #[test]
     fn mac_matcher_defaults_on_for_legacy_settings_and_preserves_explicit_false() {
         for value in [serde_json::json!({}), serde_json::json!({"ipv4": false})] {
             let matchers: super::ActionLinksMatcherSettings =
@@ -1216,6 +1281,23 @@ mod tests {
     }
 
     #[test]
+    fn free_type_defaults_on_for_legacy_summaries_and_round_trips_false() {
+        let defaults = AppSettingsSummary::default();
+        assert!(defaults.interaction_free_type_enabled);
+        let mut legacy = serde_json::to_value(defaults).unwrap();
+        legacy
+            .as_object_mut()
+            .unwrap()
+            .remove("interaction_free_type_enabled");
+        let mut restored: AppSettingsSummary = serde_json::from_value(legacy).unwrap();
+        assert!(restored.interaction_free_type_enabled);
+        restored.interaction_free_type_enabled = false;
+        let restored: AppSettingsSummary =
+            serde_json::from_value(serde_json::to_value(restored).unwrap()).unwrap();
+        assert!(!restored.interaction_free_type_enabled);
+    }
+
+    #[test]
     fn summary_deserializes_missing_new_fields_to_defaults() {
         // A minimal JSON document (legacy shape) must fill the new fields with
         // serde defaults rather than failing to deserialize. Built from a raw
@@ -1283,6 +1365,8 @@ mod tests {
 
         let summary: AppSettingsSummary =
             serde_json::from_str(json).expect("legacy summary deserializes");
+        assert!(summary.terminal_show_command_blocks);
+        assert!(AppSettingsSummary::default().terminal_show_command_blocks);
         assert_eq!(
             summary.ui_activity_bar_hidden_items,
             crate::models::settings::panel_visibility::default_hidden_items()
@@ -1298,6 +1382,7 @@ mod tests {
         assert!(!summary.terminal_serial_reconnect_send_enter);
         assert!(!summary.ui_remote_stats_show_users);
         assert_eq!(summary.transfer_internal_editor_font_size, 13);
+        assert!(!summary.transfer_external_editor_auto_upload);
         // Legacy documents lack the X Server management keys; they must fall
         // back to autostart-on, on-demand-on and empty (auto-discover) path.
         assert!(summary.x11_server_autostart);
@@ -1313,7 +1398,12 @@ mod tests {
         // defaulting on, so legacy documents keep the panel enabled.
         assert!(summary.interaction_credential_autofill_enabled);
         assert!(summary.interaction_copy_success_notification);
-
+        // The new connection switch is opt-in: legacy documents keep saving
+        // without opening.
+        assert!(!summary.open_new_connection_after_save);
+        // Action-link command insertion is opt-in too; legacy documents keep
+        // submitting commands immediately.
+        assert!(!summary.terminal_action_links_insert_commands);
         assert_eq!(
             summary.diagnostics_log_shard_bytes,
             crate::diagnostics::DEFAULT_LOG_SHARD_BYTES,
@@ -1322,35 +1412,61 @@ mod tests {
     }
 
     #[test]
-    fn summary_preserves_x11_launch_options() {
+    fn connection_type_layout_defaults_for_legacy_summaries() {
         let mut value = serde_json::to_value(AppSettingsSummary::default()).unwrap();
-        value["x11_server_options"] = serde_json::json!({
-            "clipboard": false, "primary": false, "native_opengl": false, "dpi": 144
-        });
-        let decoded: AppSettingsSummary = serde_json::from_value(value).unwrap();
-        let encoded = serde_json::to_value(decoded).unwrap();
-        assert_eq!(encoded["x11_server_options"]["clipboard"], false);
-        assert_eq!(encoded["x11_server_options"]["primary"], false);
-        assert_eq!(encoded["x11_server_options"]["native_opengl"], false);
-        assert_eq!(encoded["x11_server_options"]["dpi"], 144);
+        value
+            .as_object_mut()
+            .unwrap()
+            .remove("connection_type_layout");
+        let legacy: AppSettingsSummary = serde_json::from_value(value.clone()).unwrap();
+        assert_eq!(legacy.connection_type_layout, Default::default());
+        value["connection_type_layout"] =
+            serde_json::json!({"order": ["ftp", "ssh"], "hidden": ["telnet"], "future": 42});
+        let settings: AppSettingsSummary = serde_json::from_value(value.clone()).unwrap();
+        assert_eq!(
+            serde_json::to_value(settings).unwrap()["connection_type_layout"],
+            value["connection_type_layout"]
+        );
     }
 
     #[test]
-    fn summary_roundtrips_x11_server_settings() {
-        let summary = AppSettingsSummary {
-            x11_server_autostart: false,
-            x11_server_on_demand: false,
-            x11_server_path: "D:\\tools\\vcxsrv\\vcxsrv.exe".to_string(),
-            x11_server_tray_icon: false,
-            ..AppSettingsSummary::default()
-        };
+    fn new_connection_auto_open_is_opt_in() {
+        let mut value = serde_json::to_value(AppSettingsSummary::default()).unwrap();
+        value
+            .as_object_mut()
+            .unwrap()
+            .remove("open_new_connection_after_save");
+        let legacy: AppSettingsSummary = serde_json::from_value(value.clone()).unwrap();
+        assert!(!legacy.open_new_connection_after_save);
 
-        let encoded = serde_json::to_string(&summary).expect("serializes");
-        let decoded: AppSettingsSummary = serde_json::from_str(&encoded).expect("round-trips");
-        assert!(!decoded.x11_server_autostart);
-        assert!(!decoded.x11_server_on_demand);
-        assert_eq!(decoded.x11_server_path, "D:\\tools\\vcxsrv\\vcxsrv.exe");
-        assert!(!decoded.x11_server_tray_icon);
+        for enabled in [true, false] {
+            value["open_new_connection_after_save"] = serde_json::json!(enabled);
+            let restored: AppSettingsSummary = serde_json::from_value(value.clone()).unwrap();
+            assert_eq!(restored.open_new_connection_after_save, enabled);
+            let round_trip: AppSettingsSummary =
+                serde_json::from_str(&serde_json::to_string(&restored).unwrap()).unwrap();
+            assert_eq!(round_trip.open_new_connection_after_save, enabled);
+        }
+    }
+
+    #[test]
+    fn action_link_insert_commands_is_opt_in() {
+        let mut value = serde_json::to_value(AppSettingsSummary::default()).unwrap();
+        value
+            .as_object_mut()
+            .unwrap()
+            .remove("terminal_action_links_insert_commands");
+        let legacy: AppSettingsSummary = serde_json::from_value(value.clone()).unwrap();
+        assert!(!legacy.terminal_action_links_insert_commands);
+
+        for enabled in [true, false] {
+            value["terminal_action_links_insert_commands"] = serde_json::json!(enabled);
+            let restored: AppSettingsSummary = serde_json::from_value(value.clone()).unwrap();
+            assert_eq!(restored.terminal_action_links_insert_commands, enabled);
+            let round_trip: AppSettingsSummary =
+                serde_json::from_str(&serde_json::to_string(&restored).unwrap()).unwrap();
+            assert_eq!(round_trip.terminal_action_links_insert_commands, enabled);
+        }
     }
 
     #[test]

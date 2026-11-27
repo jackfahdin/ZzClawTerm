@@ -107,6 +107,43 @@ pub(crate) enum SessionLaunchConfig {
     Serial(SerialSessionConfig),
     Rdp(RdpSessionConfig),
     Vnc(VncSessionConfig),
+    Spice(SpiceLaunchConfig),
+    Ftp(FtpSessionConfig),
+}
+
+#[derive(Clone)]
+pub(crate) struct SpiceLaunchConfig {
+    pub(crate) name: String,
+    pub(crate) session: zzclawterm_remote_desktop::spice::protocol::SpiceSessionConfig,
+}
+
+impl SpiceLaunchConfig {
+    pub(crate) fn public_endpoint(&self) -> Option<(&str, u16)> {
+        use zzclawterm_remote_desktop::spice::protocol::SpiceCredentialLifetime;
+        if self.session.credential_lifetime == SpiceCredentialLifetime::Temporary {
+            return None;
+        }
+        let endpoint = &self.session.endpoint;
+        let port = if self.session.settings.security.require_tls {
+            endpoint.tls_port
+        } else {
+            endpoint.port.or(endpoint.tls_port)
+        }?;
+        Some((endpoint.host.expose_secret(), port))
+    }
+}
+
+/// Blocking FTP launch settings; credentials never live in the stored model.
+#[derive(Clone)]
+pub(crate) struct FtpSessionConfig {
+    pub(crate) name: String,
+    pub(crate) host: String,
+    pub(crate) port: u16,
+    pub(crate) username: String,
+    pub(crate) initial_directory: String,
+    pub(crate) local_initial_directory: String,
+    pub(crate) config: zzclawterm_files::ftp::FtpConfig,
+    pub(crate) login: zzclawterm_files::ftp::FtpLogin,
 }
 
 #[derive(Clone)]
@@ -132,6 +169,8 @@ impl SessionLaunchConfig {
                 | (Self::Serial(_), ConnectionType::Serial { .. })
                 | (Self::Rdp(_), ConnectionType::Rdp { .. })
                 | (Self::Vnc(_), ConnectionType::Vnc { .. })
+                | (Self::Spice(_), ConnectionType::Spice { .. })
+                | (Self::Ftp(_), ConnectionType::Ftp { .. })
                 | (
                     Self::AdbShell(_) | Self::AdbFiles(_) | Self::AdbScreen(_),
                     ConnectionType::Adb { .. }
@@ -181,34 +220,19 @@ impl SessionLaunchConfig {
             Self::Telnet(config) => Some(&config.encoding),
             Self::Serial(config) => Some(&config.encoding),
             Self::Rdp(_) => None,
-            Self::Vnc(_) => None,
+            Self::Vnc(_) | Self::Spice(_) => None,
+            Self::Ftp(_) => None,
         }
-    }
-
-    /// The account the session actually logs in as. Saved-account auth can
-    /// override the connection's configured username at connect time through
-    /// `ConnectionAuth::resolve_account_auth`, so this is the effective login
-    /// user. Only SSH and Telnet define one; other transports cannot surface a
-    /// sudo-style account prompt in a terminal.
-    pub(crate) fn login_username(&self) -> Option<&str> {
-        let username = match self {
-            Self::Ssh(config) => config.username.as_str(),
-            Self::Telnet(config) => config.username.as_str(),
-            Self::Local(_)
-            | Self::Serial(_)
-            | Self::Rdp(_)
-            | Self::Vnc(_)
-            | Self::AdbShell(_)
-            | Self::AdbFiles(_)
-            | Self::AdbScreen(_) => return None,
-        };
-        let username = username.trim();
-        (!username.is_empty()).then_some(username)
     }
 }
 
 #[derive(Clone)]
 pub(crate) enum QuickSwitchItem {
+    Extension {
+        contribution: zzclawterm_plugin_host::manager::Contribution,
+        title: String,
+        subtitle: String,
+    },
     Session {
         id: String,
         title: String,
@@ -235,6 +259,7 @@ pub(crate) enum QuickSwitchItem {
 impl QuickSwitchItem {
     pub(crate) fn id(&self) -> String {
         match self {
+            Self::Extension { contribution, .. } => format!("extension:{}", contribution.id),
             Self::Session { id, .. } => format!("session:{id}"),
             Self::Connection { connection, .. } => format!("connection:{}", connection.id),
             Self::Pending { request_id, .. } => format!("session:{request_id}"),
@@ -243,7 +268,8 @@ impl QuickSwitchItem {
 
     pub(crate) fn title(&self) -> &str {
         match self {
-            Self::Session { title, .. }
+            Self::Extension { title, .. }
+            | Self::Session { title, .. }
             | Self::Connection { title, .. }
             | Self::Pending { title, .. } => title,
         }
@@ -251,7 +277,8 @@ impl QuickSwitchItem {
 
     pub(crate) fn subtitle(&self) -> &str {
         match self {
-            Self::Session { subtitle, .. }
+            Self::Extension { subtitle, .. }
+            | Self::Session { subtitle, .. }
             | Self::Connection { subtitle, .. }
             | Self::Pending { subtitle, .. } => subtitle,
         }
@@ -259,6 +286,9 @@ impl QuickSwitchItem {
 
     pub(crate) fn search_text(&self) -> String {
         match self {
+            Self::Extension {
+                title, subtitle, ..
+            } => format!("{title} {subtitle}"),
             Self::Session {
                 id,
                 title,
@@ -301,9 +331,7 @@ pub(crate) fn is_multi_line_paste(text: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::SessionLaunchConfig;
-    use zzclawterm_transport::{
-        LocalSessionConfig, SerialSessionConfig, SshSessionConfig, TelnetSessionConfig,
-    };
+    use zzclawterm_transport::SshSessionConfig;
 
     #[test]
     fn reconnect_cwd_is_only_reused_for_the_same_remote_login() {
@@ -322,46 +350,5 @@ mod tests {
         assert!(!old.same_saved_remote_endpoint(&saved("other.example", 22, "alice")));
         assert!(!old.same_saved_remote_endpoint(&saved("host.example", 2222, "alice")));
         assert!(!old.same_saved_remote_endpoint(&saved("host.example", 22, "bob")));
-    }
-
-    fn telnet(username: &str) -> SessionLaunchConfig {
-        SessionLaunchConfig::Telnet(TelnetSessionConfig {
-            username: username.to_string(),
-            ..Default::default()
-        })
-    }
-
-    #[test]
-    fn launch_config_login_username_follows_effective_account() {
-        assert_eq!(
-            SessionLaunchConfig::Ssh(Box::new(SshSessionConfig {
-                username: "root".to_string(),
-                ..SshSessionConfig::default()
-            }))
-            .login_username(),
-            Some("root")
-        );
-        assert_eq!(telnet("dev").login_username(), Some("dev"));
-        assert_eq!(telnet("  ").login_username(), None);
-    }
-
-    #[test]
-    fn launch_config_login_username_is_shell_login_only() {
-        assert_eq!(
-            SessionLaunchConfig::Local(LocalSessionConfig::default()).login_username(),
-            None
-        );
-        assert_eq!(
-            SessionLaunchConfig::Serial(SerialSessionConfig::default()).login_username(),
-            None
-        );
-        assert_eq!(
-            SessionLaunchConfig::Ssh(Box::new(SshSessionConfig {
-                username: "  ".to_string(),
-                ..SshSessionConfig::default()
-            }))
-            .login_username(),
-            None
-        );
     }
 }

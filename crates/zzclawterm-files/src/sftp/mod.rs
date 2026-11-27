@@ -4,6 +4,7 @@
 //! targets; downloads validate remote names, local path boundaries, and symbolic
 //! links to prevent server-controlled names from redirecting local writes.
 
+mod chunks;
 mod lightweight;
 
 use crate::remote_file::copy_progress::CopyProgress;
@@ -251,7 +252,9 @@ where
     T: Send + 'static,
     F: Future<Output = anyhow::Result<T>> + Send + 'static,
 {
+    // Match the compatibility runtime's I/O pool instead of scaling per operation.
     let runtime = tokio::runtime::Builder::new_multi_thread()
+        .worker_threads(2)
         .enable_all()
         .thread_name("zzclawterm-sftp")
         .build()
@@ -1975,6 +1978,7 @@ impl SftpService {
                     close_sftp_session(session).await;
                     let bytes = bytes?;
                     Ok(SftpTransferSummary {
+                        retained_backups: Vec::new(),
                         remote_path: remote_path.display_path.clone(),
                         local_path: local_path.clone(),
                         bytes,
@@ -2159,6 +2163,7 @@ impl SftpService {
                                 })?
                             else {
                                 return Ok(SftpTransferSummary {
+                                    retained_backups: Vec::new(),
                                     remote_path: remote_path.display_path.clone(),
                                     local_path: local_path.clone(),
                                     bytes: 0,
@@ -2199,6 +2204,7 @@ impl SftpService {
                                 .await?
                             };
                             Ok(SftpTransferSummary {
+                                retained_backups: Vec::new(),
                                 remote_path: remote_path.display_path.clone(),
                                 local_path: local_target,
                                 bytes,
@@ -2318,6 +2324,7 @@ impl SftpService {
                     close_upload_session(session, &upload_state).await;
                     let bytes = bytes?;
                     Ok(SftpTransferSummary {
+                        retained_backups: Vec::new(),
                         remote_path: remote_path.clone(),
                         local_path: local_path.clone(),
                         bytes,
@@ -2390,6 +2397,7 @@ impl SftpService {
                     close_upload_session(session, &upload_state).await;
                     let bytes = bytes?;
                     Ok(SftpTransferSummary {
+                        retained_backups: Vec::new(),
                         remote_path: remote_path.display_path.clone(),
                         local_path: local_path.clone(),
                         bytes,
@@ -2546,6 +2554,7 @@ impl SftpService {
                             .await?
                         else {
                             return Ok(SftpTransferSummary {
+                                retained_backups: Vec::new(),
                                 remote_path: remote_path.clone(),
                                 local_path: local_path.clone(),
                                 bytes: 0,
@@ -2582,6 +2591,7 @@ impl SftpService {
                             .await?
                         };
                         Ok(SftpTransferSummary {
+                            retained_backups: Vec::new(),
                             remote_path: remote_target,
                             local_path: local_path.clone(),
                             bytes,

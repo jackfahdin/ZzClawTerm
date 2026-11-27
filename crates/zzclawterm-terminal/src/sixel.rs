@@ -186,7 +186,7 @@ pub fn decode_sixel_rgba(dcs_body: &[u8]) -> Option<(u32, u32, Vec<u8>)> {
     Some((width, height, rgba))
 }
 
-/// Pack RGBA into the shared NYAR container used by size peek + GPUI decode.
+/// Pack RGBA into the shared ZZCT container used by size peek + GPUI decode.
 pub fn pack_nyar_rgba(width: u32, height: u32, rgba: &[u8]) -> Vec<u8> {
     let need = (width as usize)
         .saturating_mul(height as usize)
@@ -204,9 +204,9 @@ pub fn pack_nyar_rgba(width: u32, height: u32, rgba: &[u8]) -> Vec<u8> {
     out
 }
 
-/// Read NYAR width/height without copying pixel bytes.
+/// Read ZzClawTerm ZZCT or upstream NYAR width/height without copying pixel bytes.
 pub fn nyar_dimensions(data: &[u8]) -> Option<(u32, u32)> {
-    if data.len() < 12 || &data[..4] != b"ZZCT" {
+    if data.len() < 12 || (&data[..4] != b"ZZCT" && &data[..4] != b"NYAR") {
         return None;
     }
     let width = u32::from_le_bytes(data[4..8].try_into().ok()?);
@@ -403,7 +403,17 @@ fn default_palette() -> [[u8; 4]; 256] {
 
 #[cfg(test)]
 mod tests {
-    use super::{decode_sixel_rgba, pack_nyar_rgba, unpack_nyar_rgba};
+    use super::{decode_sixel_rgba, nyar_dimensions, pack_nyar_rgba, unpack_nyar_rgba};
+
+    #[test]
+    fn dimensions_accept_zzct_and_nyar() {
+        for magic in [b"ZZCT", b"NYAR"] {
+            let mut data = magic.to_vec();
+            data.extend_from_slice(&1u32.to_le_bytes());
+            data.extend_from_slice(&1u32.to_le_bytes());
+            assert_eq!(nyar_dimensions(&data), Some((1, 1)));
+        }
+    }
 
     #[test]
     fn decodes_solid_red_band() {

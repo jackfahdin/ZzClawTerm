@@ -16,16 +16,21 @@ OUTPUTS = ("run_rust", "run_tmux", "run_plugin_sdk", "run_python", "run_workflow
 
 # Explicit registration makes a new crate fail closed until its CI impact is reviewed.
 KNOWN_CRATES = frozenset({
+    "zzclawterm-remote-monitor-gpui",
+    "zzclawterm-connections-gpui",
+    "zzclawterm-file-browser-gpui",
+    "zzclawterm-ai-gpui",
+    "zzclawterm-notes-gpui",
+    "zzclawterm-executor", "zzclawterm-host-tools-gpui",
     "zzclawterm-i18n", "zzclawterm-completion-runtime",
     "zzclawterm-ai-client", "zzclawterm-cloud-storage", "zzclawterm-updater", "zzclawterm-preview", "zzclawterm-translation-client",
     "zzclawterm-agent-client", "zzclawterm-app", "zzclawterm-core",
     "zzclawterm-android", "zzclawterm-desktop", "zzclawterm-mcp",
     "zzclawterm-files", "zzclawterm-recording", "zzclawterm-remote-ops",
     "zzclawterm-mcp-host", "zzclawterm-mcp-protocol", "zzclawterm-otp", "zzclawterm-plugin-api",
-    "zzclawterm-plugin-host", "zzclawterm-rdp-helper", "zzclawterm-windows-rdp",
+    "zzclawterm-plugin-host", "zzclawterm-windows-rdp",
     "zzclawterm-remote-desktop", "zzclawterm-store", "zzclawterm-sync", "zzclawterm-terminal",
-    "zzclawterm-terminal-gpui", "zzclawterm-terminal-runtime", "zzclawterm-transport", "zzclawterm-ui", "zzclawterm-vnc-helper",
-    "zzclawterm-android-helper",
+    "zzclawterm-terminal-gpui", "zzclawterm-terminal-runtime", "zzclawterm-transport", "zzclawterm-ui",
 })
 
 # Include transitive local dependencies, not reverse dependencies. The real tmux

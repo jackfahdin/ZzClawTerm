@@ -9,9 +9,10 @@ use crate::shortcuts::{
     OpenNewSessionMenu, OpenSettings, PreviousTab, PreviousTerminalGroup, QuickSwitch, RenameFile,
     ResetZoom, ShortcutId, ShortcutInvocation, ShowAllCommands, ShowCommandSuggestions,
     SwitchToTab, TemporarySshLink, TerminalClear, TerminalClearAll, TerminalCommandNext,
-    TerminalCommandPrevious, TerminalCommandSelect, TerminalCopy, TerminalFind, TerminalPaste,
-    TerminalPasteSelected, TerminalSelectAll, ToggleLeftSidebar, ToggleNativeFullscreen,
-    TogglePaneFocus, ToggleRecording, ToggleRightSidebar, UploadFile, ZoomIn, ZoomOut,
+    TerminalCommandPrevious, TerminalCommandSelect, TerminalCopy, TerminalCopyOrInterrupt,
+    TerminalFind, TerminalLocalMode, TerminalPaste, TerminalPasteSelected, TerminalSelectAll,
+    ToggleLeftSidebar, ToggleNativeFullscreen, TogglePaneFocus, ToggleRdpFullscreen,
+    ToggleRecording, ToggleRightSidebar, UploadFile, ZoomIn, ZoomOut,
 };
 
 fn shortcut_interceptor_dispatches(id: ShortcutId) -> bool {
@@ -158,6 +159,7 @@ impl ZzClawTermApp {
             ShortcutId::TerminalSelectAll => {
                 self.execute_title_menu_command(&TitleMenuCommand::TerminalSelectAll, window, cx)
             }
+            ShortcutId::TerminalLocalMode => self.toggle_terminal_local_mode(cx),
             ShortcutId::ManageSyncGroups => {
                 self.execute_title_menu_command(&TitleMenuCommand::ManageSyncGroups, window, cx)
             }
@@ -236,8 +238,24 @@ impl ZzClawTermApp {
                 }
             }
             ShortcutId::ToggleNativeFullscreen => {
-                window.toggle_fullscreen();
-                cx.notify();
+                // RDP fullscreen is owned solely by Ctrl+Shift+Alt+F11. F11 keeps
+                // its ordinary native fullscreen behaviour for the workspace and
+                // never unwinding an RDP fullscreen session.
+                if !self.has_remote_desktop_fullscreen() {
+                    window.toggle_fullscreen();
+                    cx.notify();
+                }
+            }
+            ShortcutId::ToggleRdpFullscreen => {
+                // Exit takes precedence even if the active tab changed while
+                // the remote session owns fullscreen.
+                if self.has_remote_desktop_fullscreen() {
+                    self.exit_remote_desktop_fullscreen(cx);
+                } else if let Some(session_id) = self.session.active_id().map(str::to_string)
+                    && self.remote_desktop_fullscreen_supported(&session_id)
+                {
+                    self.toggle_remote_desktop_fullscreen(&session_id, window, cx);
+                }
             }
             ShortcutId::ZoomIn => {
                 self.execute_title_menu_command(&TitleMenuCommand::ZoomIn, window, cx)
@@ -297,6 +315,30 @@ impl ZzClawTermApp {
             };
         }
 
+        let root = root.on_action(
+            cx.listener(|this, _: &TerminalCopyOrInterrupt, window, cx| {
+                if this.terminal.input_focus().is_focused(window)
+                    && this
+                        .session
+                        .active_id()
+                        .is_some_and(|id| this.terminal_has_selection_for_session(id))
+                {
+                    this.execute_shortcut_invocation(
+                        ShortcutInvocation {
+                            id: ShortcutId::TerminalCopy,
+                            tab_index: None,
+                        },
+                        window,
+                        cx,
+                    );
+                    cx.stop_propagation();
+                } else {
+                    // The keymap's NoAction guard has removed inherited UI Copy.
+                    // Propagating reaches the original KeyDown, never a synthetic SIGINT.
+                    cx.propagate();
+                }
+            }),
+        );
         root.on_action(direct_handler!(TerminalCopy, TerminalCopy))
             .on_action(direct_handler!(TerminalPaste, TerminalPaste))
             .on_action(direct_handler!(
@@ -316,6 +358,7 @@ impl ZzClawTermApp {
                 TerminalCommandSelect
             ))
             .on_action(direct_handler!(TerminalSelectAll, TerminalSelectAll))
+            .on_action(direct_handler!(TerminalLocalMode, TerminalLocalMode))
             .on_action(direct_handler!(ManageSyncGroups, ManageSyncGroups))
             .on_action(direct_handler!(
                 ShowCommandSuggestions,
@@ -363,6 +406,7 @@ impl ZzClawTermApp {
                 ToggleNativeFullscreen,
                 ToggleNativeFullscreen
             ))
+            .on_action(direct_handler!(ToggleRdpFullscreen, ToggleRdpFullscreen))
             .on_action(direct_handler!(ZoomIn, ZoomIn))
             .on_action(direct_handler!(ZoomOut, ZoomOut))
             .on_action(direct_handler!(ResetZoom, ResetZoom))

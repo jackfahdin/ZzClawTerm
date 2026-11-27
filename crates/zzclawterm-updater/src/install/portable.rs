@@ -6,7 +6,9 @@ use std::path::Path;
 use zzclawterm_core::packaging::portable::windows_portable_layout;
 use zzclawterm_core::updater::UpdateArchitecture;
 
-const MAX_ENTRIES: usize = 65_536;
+// Includes private SPICE libraries and their source/license notices. Paths
+// remain an exact allowlist; this does not permit arbitrary archive contents.
+const MAX_ENTRIES: usize = 1024;
 const MAX_PAYLOAD_BYTES: u64 = 1024 * 1024 * 1024;
 const BACKUP_DIRECTORY: &str = "portable-backup";
 const VCXSRV_DIRECTORY: &str = "vcxsrv";
@@ -344,6 +346,11 @@ fn validate_payload_path(root: &Path, name: &str, required: bool) -> Result<(), 
     }
 }
 
+#[cfg(test)]
+fn commit_names(architecture: UpdateArchitecture) -> Vec<&'static str> {
+    windows_portable_layout().files(architecture)
+}
+
 pub(super) fn commit_portable_files_with(
     staged: &Path,
     target: &Path,
@@ -401,7 +408,12 @@ pub(super) fn commit_portable_files_with(
     if let Err(error) = result {
         let mut rollback_errors = Vec::new();
         for name in installed.into_iter().rev() {
-            if let Err(error) = std::fs::remove_file(target.join(name)) {
+            let removed = if name == "spice" {
+                std::fs::remove_dir_all(target.join(name))
+            } else {
+                std::fs::remove_file(target.join(name))
+            };
+            if let Err(error) = removed {
                 rollback_errors.push(format!("failed to remove new {name}: {error}"));
             }
         }
@@ -441,7 +453,8 @@ mod tests {
     use zzclawterm_core::updater::{UpdateArchitecture, UpdateTarget};
 
     use super::{
-        commit_portable_files_with, extract_windows_portable, extract_with_limits, recovery_pending,
+        commit_names, commit_portable_files_with, extract_windows_portable, extract_with_limits,
+        recovery_pending,
     };
     use crate::install::cleanup_update_work_dir;
 
@@ -553,7 +566,6 @@ mod tests {
                 "ZzClawTerm.exe:stream",
                 "conpty\\x64\\conpty.dll",
                 "conpty/unknown.dll",
-                "vcxsrv",
                 "ZZCLAWTERM.EXE",
                 "data/../../outside",
                 "conpty/x86/conpty.dll",
@@ -648,7 +660,7 @@ mod tests {
                 &archive,
                 &root.join("staged"),
                 UpdateArchitecture::X86_64,
-                128,
+                entries.len(),
                 1
             )
             .unwrap_err()
@@ -733,13 +745,27 @@ mod tests {
     fn portable_commit_rolls_back_every_move_and_removes_new_components() {
         for architecture in ARCHITECTURES {
             let files = windows_portable_layout().files(architecture);
+            let commits = commit_names(architecture);
             for old_complete in [true, false] {
                 let old_files = files
                     .iter()
-                    .filter(|name| old_complete || !name.starts_with("conpty/"))
+                    .filter(|name| {
+                        old_complete
+                            || (!name.starts_with("conpty/")
+                                && !name.starts_with("spice/")
+                                && **name != "zzclawterm-spice-helper.exe")
+                    })
                     .copied()
                     .collect::<Vec<_>>();
-                for fail_at in 0..old_files.len() + files.len() {
+                let old_moves = commits
+                    .iter()
+                    .filter(|name| {
+                        old_files
+                            .iter()
+                            .any(|file| file == *name || file.starts_with(&format!("{name}/")))
+                    })
+                    .count();
+                for fail_at in 0..old_moves + commits.len() {
                     let root = TestTempDir::new("zzclawterm-portable-rollback");
                     let (staged, target, work) =
                         (root.join("staged"), root.join("target"), root.join("work"));
@@ -791,13 +817,40 @@ mod tests {
     }
 
     #[test]
+    fn portable_base_update_and_rollback_preserve_managed_native_components() {
+        let architecture = UpdateArchitecture::X86_64;
+        let root = TestTempDir::new("zzclawterm-portable-components");
+        let (staged, target, work) = (root.join("staged"), root.join("target"), root.join("work"));
+        write_files(&staged, architecture, b"new");
+        write_files(&target, architecture, b"old");
+        std::fs::create_dir(&work).unwrap();
+        let component = target.join("data/plugins/native/spice/build/platform/spice/plugin.dll");
+        std::fs::create_dir_all(component.parent().unwrap()).unwrap();
+        std::fs::write(&component, b"signed-component").unwrap();
+        let failed =
+            commit_portable_files_with(&staged, &target, &work, architecture, |from, to| {
+                if from == staged.join("zzclawterm-mcp.exe") {
+                    Err("injected base update failure".into())
+                } else {
+                    rename(from, to)
+                }
+            })
+            .unwrap_err();
+        assert!(!failed.recovery_required);
+        assert_eq!(std::fs::read(&component).unwrap(), b"signed-component");
+        write_files(&staged, architecture, b"new");
+        commit_portable_files_with(&staged, &target, &work, architecture, rename).unwrap();
+        assert_eq!(std::fs::read(&component).unwrap(), b"signed-component");
+    }
+
+    #[test]
     fn portable_commit_validates_entire_payload_before_backing_up() {
         let architecture = UpdateArchitecture::X86_64;
         let root = TestTempDir::new("zzclawterm-portable-preflight");
         let (staged, target, work) = (root.join("staged"), root.join("target"), root.join("work"));
         write_files(&staged, architecture, b"new");
         write_files(&target, architecture, b"old");
-        std::fs::remove_file(staged.join("ZzClawTerm.exe")).unwrap();
+        std::fs::remove_file(staged.join("conpty/x64/conpty.dll")).unwrap();
         let error = commit_portable_files_with(&staged, &target, &work, architecture, |_, _| {
             panic!("must not move files")
         })
@@ -838,7 +891,7 @@ mod tests {
 
     #[cfg(windows)]
     #[test]
-    fn locked_program_file_rolls_back_program_files_and_can_be_retried() {
+    fn locked_conpty_file_rolls_back_program_files_and_can_be_retried() {
         use std::os::windows::fs::OpenOptionsExt as _;
 
         let architecture = UpdateArchitecture::X86_64;
@@ -850,12 +903,16 @@ mod tests {
         let lock = std::fs::OpenOptions::new()
             .read(true)
             .share_mode(1)
-            .open(target.join("ZzClawTerm.exe"))
+            .open(target.join("conpty/x64/conpty.dll"))
             .unwrap();
         let error =
             commit_portable_files_with(&staged, &target, &work, architecture, rename).unwrap_err();
         assert!(!error.recovery_required, "{}", error.message);
-        assert!(error.message.contains("failed to back up ZzClawTerm.exe"));
+        assert!(
+            error
+                .message
+                .contains("failed to back up conpty/x64/conpty.dll")
+        );
         assert!(error.message.contains("os error 32"));
         for name in windows_portable_layout().files(architecture) {
             assert_eq!(std::fs::read(target.join(name)).unwrap(), b"old");
@@ -883,11 +940,11 @@ mod tests {
         );
         write_files(&staged, architecture, b"new");
         write_files(&target, architecture, b"old");
-        std::fs::remove_file(target.join("ZzClawTerm.exe")).unwrap();
+        std::fs::remove_dir_all(target.join("conpty")).unwrap();
         std::fs::create_dir(&outside).unwrap();
         let status = Command::new("cmd.exe")
             .args(["/D", "/C", "mklink", "/J"])
-            .arg(target.join("ZzClawTerm.exe"))
+            .arg(target.join("conpty"))
             .arg(&outside)
             .creation_flags(0x08000000)
             .stdout(Stdio::null())
@@ -900,60 +957,13 @@ mod tests {
         })
         .unwrap_err();
         // Remove only the junction, never its target.
-        std::fs::remove_dir(target.join("ZzClawTerm.exe")).unwrap();
-        std::fs::write(target.join("ZzClawTerm.exe"), b"old").unwrap();
-        assert!(error.message.contains("reparse point"), "{}", error.message);
+        std::fs::remove_dir(target.join("conpty")).unwrap();
+        assert!(error.message.contains("reparse point"));
         assert_eq!(
             std::fs::read(target.join("ZzClawTerm.exe")).unwrap(),
             b"old"
         );
         assert_eq!(std::fs::read_dir(outside).unwrap().count(), 0);
-    }
-
-    #[test]
-    fn portable_archives_extract_bundled_xserver_above_legacy_entry_limit() {
-        let architecture = UpdateArchitecture::X86_64;
-        let root = TestTempDir::new("zzclawterm-portable-xserver");
-        let archive = root.join("archive.zip");
-        let destination = root.join("staged");
-        let mut entries = entries(architecture);
-        for index in 0..4097 {
-            entries.push((
-                format!(
-                    "{}/vcxsrv/component-{index}.dll",
-                    windows_portable_layout().root
-                ),
-                b"xserver".to_vec(),
-            ));
-        }
-        write_zip(&archive, &entries, None);
-
-        extract_windows_portable(&archive, &destination, architecture).unwrap();
-        assert_eq!(
-            std::fs::read(destination.join("vcxsrv/component-4096.dll")).unwrap(),
-            b"xserver"
-        );
-    }
-
-    #[test]
-    fn portable_commit_replaces_the_bundled_xserver_tree() {
-        let architecture = UpdateArchitecture::X86_64;
-        let root = TestTempDir::new("zzclawterm-portable-xserver-commit");
-        let (staged, target, work) = (root.join("staged"), root.join("target"), root.join("work"));
-        write_files(&staged, architecture, b"new");
-        write_files(&target, architecture, b"old");
-        std::fs::create_dir_all(staged.join("vcxsrv")).unwrap();
-        std::fs::write(staged.join("vcxsrv/vcxsrv.exe"), b"new-xserver").unwrap();
-        std::fs::create_dir_all(target.join("vcxsrv")).unwrap();
-        std::fs::write(target.join("vcxsrv/obsolete.dll"), b"old-xserver").unwrap();
-        std::fs::create_dir(&work).unwrap();
-
-        commit_portable_files_with(&staged, &target, &work, architecture, rename).unwrap();
-        assert_eq!(
-            std::fs::read(target.join("vcxsrv/vcxsrv.exe")).unwrap(),
-            b"new-xserver"
-        );
-        assert!(!target.join("vcxsrv/obsolete.dll").exists());
     }
 
     fn verify_real_package(archive: &Path, architecture: UpdateArchitecture) {
@@ -962,6 +972,7 @@ mod tests {
         extract_windows_portable(archive, &staged, architecture).unwrap();
         write_files(&target, architecture, b"old");
         std::fs::write(target.join("zzclawterm-activex-helper.exe"), b"obsolete").unwrap();
+        std::fs::remove_dir_all(target.join("conpty")).unwrap();
         std::fs::create_dir_all(target.join("data/config")).unwrap();
         std::fs::write(target.join("data/config/user.db"), b"user-data").unwrap();
         std::fs::write(target.join("user-file.txt"), b"keep").unwrap();

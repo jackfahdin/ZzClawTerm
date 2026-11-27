@@ -30,8 +30,15 @@ impl ZzClawTermApp {
         }
     }
 
-    pub(super) fn poll_active_rdp_clipboard(&mut self, cx: &mut Context<Self>) -> bool {
-        let Some(session_id) = self.session.active_id_owned() else {
+    pub(super) fn poll_active_rdp_clipboard(
+        &mut self,
+        window: &gpui::Window,
+        cx: &mut Context<Self>,
+    ) -> bool {
+        if self.security.screen_locked() {
+            return false;
+        }
+        let Some(session_id) = self.remote_desktop_input_session(window).map(str::to_owned) else {
             return false;
         };
         if !self.remote_desktop.is_session(&session_id) {
@@ -57,6 +64,15 @@ impl ZzClawTermApp {
                     }
                     crate::models::SessionLaunchConfig::Vnc(config) if config.clipboard.enabled => {
                         Some(RemoteDesktopClipboardTarget::Vnc)
+                    }
+                    crate::models::SessionLaunchConfig::Spice(config)
+                        if config.session.settings.clipboard.can_send()
+                            && active_session
+                                .spice
+                                .as_ref()
+                                .is_some_and(|s| s.capabilities.clipboard) =>
+                    {
+                        Some(RemoteDesktopClipboardTarget::Spice)
                     }
                     _ => None,
                 });
@@ -94,6 +110,16 @@ impl ZzClawTermApp {
                     session.error = Some(error.into());
                 }
             }
+            RemoteDesktopClipboardTarget::Spice => {
+                if let Err(error) = self.remote_desktop.spice_manager.send(
+                    &session_id,
+                    zzclawterm_remote_desktop::spice::protocol::SpiceControl::Clipboard {
+                        text: text.into(),
+                    },
+                ) {
+                    session.error = Some(super::spice::spice_error(error));
+                }
+            }
             RemoteDesktopClipboardTarget::Vnc => {
                 if let Err(error) = self
                     .remote_desktop
@@ -112,6 +138,7 @@ impl ZzClawTermApp {
 enum RemoteDesktopClipboardTarget {
     Rdp,
     Vnc,
+    Spice,
 }
 
 #[cfg(target_os = "windows")]

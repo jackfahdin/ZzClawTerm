@@ -1,17 +1,15 @@
+use super::{quick_command_delivery_status, quick_command_executes};
+use crate::features::ZzClawTermApp;
+use crate::features::file_manager::{FileManagerSeed, PaneEndpoint};
+use crate::features::test_support::{app_with_visible_local_session, editor_document};
+use crate::models::{SessionLaunchConfig, WorkspaceTabId};
+use crate::test_support::{TestAppCleanup, TestConfigDir};
+use gpui::{AppContext as _, Entity, TestAppContext};
 use std::io::Read;
 use std::net::{TcpListener, TcpStream};
 use std::sync::Arc;
 use std::time::Duration;
 use zzclawterm_core::QuickCommand;
-
-use super::{quick_command_delivery_status, quick_command_executes};
-use crate::features::ZzClawTermApp;
-use crate::features::file_manager::{FileManagerSeed, PaneEndpoint};
-use crate::features::test_support::{app_with_visible_local_session, editor_document};
-use crate::models::SessionLaunchConfig;
-use crate::test_support::{TestAppCleanup, TestConfigDir};
-use gpui::{AppContext as _, Entity, TestAppContext};
-
 use zzclawterm_transport::{SessionManager, TelnetSessionConfig};
 
 fn command_with_execution_mode(execution_mode: Option<&str>) -> QuickCommand {
@@ -25,6 +23,7 @@ fn command_with_execution_mode(execution_mode: Option<&str>) -> QuickCommand {
         icon_tag: None,
         pinned: None,
         execution_mode: execution_mode.map(ToOwned::to_owned),
+        segmented_send: None,
         raw_send: None,
         source: None,
         risk_level: None,
@@ -32,6 +31,7 @@ fn command_with_execution_mode(execution_mode: Option<&str>) -> QuickCommand {
         created_at: None,
         use_count: None,
         sort_order: None,
+        extra: Default::default(),
     }
 }
 
@@ -53,11 +53,11 @@ fn execute_and_legacy_modes_execute() {
 #[test]
 fn staged_delivery_reports_broadcast_reach() {
     assert_eq!(
-        quick_command_delivery_status("Login", true, true, 4, 0),
+        quick_command_delivery_status("Login", true, false, true, 4, 0),
         "sent quick command 'Login' to 4 session(s)"
     );
     assert_eq!(
-        quick_command_delivery_status("Login", true, true, 2, 1),
+        quick_command_delivery_status("Login", true, false, true, 2, 1),
         "sent quick command 'Login' to 2 session(s), 1 failed"
     );
 }
@@ -65,17 +65,72 @@ fn staged_delivery_reports_broadcast_reach() {
 #[test]
 fn staged_delivery_keeps_the_single_session_wording() {
     assert_eq!(
-        quick_command_delivery_status("Login", true, false, 1, 0),
+        quick_command_delivery_status("Login", true, false, false, 1, 0),
         "ran quick command 'Login'"
     );
     assert_eq!(
-        quick_command_delivery_status("Login", false, false, 1, 0),
+        quick_command_delivery_status("Login", false, false, false, 1, 0),
         "inserted quick command 'Login'"
     );
     assert_eq!(
-        quick_command_delivery_status("Login", true, false, 0, 1),
+        quick_command_delivery_status("Login", true, true, false, 1, 0),
+        "sent quick command 'Login' in segments"
+    );
+    assert_eq!(
+        quick_command_delivery_status("Login", true, false, false, 0, 1),
         "quick command 'Login' failed on 1 session(s)"
     );
+}
+
+#[test]
+fn segmented_plan_splits_lines_and_applies_interval_only_between_units() {
+    let chunks = super::plan_segmented_quick_command(
+        "one\n\n三\n",
+        zzclawterm_core::QuickCommandSegmentedSend {
+            mode: zzclawterm_core::QuickCommandSegmentedSendMode::Line,
+            interval_ms: 250,
+            ..Default::default()
+        },
+        Some(zzclawterm_transport::SessionKind::Ssh),
+        false,
+    )
+    .unwrap();
+    assert_eq!(
+        chunks
+            .iter()
+            .map(|chunk| chunk.bytes.as_slice())
+            .collect::<Vec<_>>(),
+        [b"one\r".as_slice(), b"\r".as_slice(), "三\r".as_bytes()]
+    );
+    assert_eq!(chunks[0].delay, Duration::ZERO);
+    assert!(
+        chunks[1..]
+            .iter()
+            .all(|chunk| chunk.delay == Duration::from_millis(250))
+    );
+}
+
+#[test]
+fn segmented_plan_preserves_unicode_and_interprets_script_pauses_by_character() {
+    let chunks = super::plan_segmented_quick_command(
+        "中a\\pnext\n",
+        zzclawterm_core::QuickCommandSegmentedSend {
+            mode: zzclawterm_core::QuickCommandSegmentedSendMode::Character,
+            interval_ms: 20,
+            ..Default::default()
+        },
+        Some(zzclawterm_transport::SessionKind::Telnet),
+        false,
+    )
+    .unwrap();
+    assert_eq!(
+        chunks
+            .iter()
+            .flat_map(|chunk| chunk.bytes.clone())
+            .collect::<Vec<_>>(),
+        "中anext\r".as_bytes()
+    );
+    assert_eq!(chunks[2].delay, Duration::from_millis(1020));
 }
 
 struct WireFixture {
@@ -85,40 +140,67 @@ struct WireFixture {
     ids: Vec<String>,
     streams: Vec<TcpStream>,
     _cleanup: TestAppCleanup,
-    _root: TestConfigDir,
+    root: TestConfigDir,
 }
 
 impl WireFixture {
     fn new(count: usize) -> Self {
+        Self::with_telnet(count, true)
+    }
+
+    fn with_telnet(count: usize, raw_tcp: bool) -> Self {
+        Self::with_carrier(count, raw_tcp, false)
+    }
+
+    fn with_carrier(count: usize, raw_tcp: bool, serial_receiver: bool) -> Self {
         let root = TestConfigDir::new("zzclawterm-staged-quick-command");
         let mut cx = TestAppContext::single();
         let cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "fixture");
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let port = listener.local_addr().unwrap().port();
-        let (manager, ids) = cx.update_entity(&app, |app, _| {
-            let manager = app.session.manager_handle();
-            let metadata = app.session.metadata("fixture").unwrap().clone();
-            let mut ids = Vec::new();
-            for _ in 0..count {
-                let config = TelnetSessionConfig {
-                    host: "127.0.0.1".into(),
-                    port,
-                    raw_tcp: true,
-                    ..TelnetSessionConfig::default()
-                };
-                let info = manager.create_telnet_session(config.clone()).unwrap();
-                let mut metadata = metadata.clone();
-                metadata.launch_config = SessionLaunchConfig::Telnet(config);
-                app.session.register_session_metadata(&info.id, metadata);
-                app.terminal
-                    .seed_session_view(info.id.clone(), String::new(), "UTF-8");
-                ids.push(info.id);
-            }
-            app.session.metadata_mut("fixture").unwrap().disconnected = true;
-            app.session.select_active_session(&ids[0]);
-            (manager, ids)
-        });
+        let (manager, ids) =
+            cx.update_entity(&app, |app, _| {
+                let manager = app.session.manager_handle();
+                let metadata = app.session.metadata("fixture").unwrap().clone();
+                let mut ids = Vec::new();
+                for index in 0..count {
+                    let config = TelnetSessionConfig {
+                        host: "127.0.0.1".into(),
+                        port,
+                        raw_tcp,
+                        send_naws: false,
+                        send_sga: false,
+                        enter_mode: if !raw_tcp || (serial_receiver && index == 1) {
+                            zzclawterm_transport::TelnetEnterMode::Crlf
+                        } else {
+                            zzclawterm_transport::TelnetEnterMode::Cr
+                        },
+                        ..TelnetSessionConfig::default()
+                    };
+                    let info = manager.create_telnet_session(config.clone()).unwrap();
+                    let mut metadata = metadata.clone();
+                    // Raw TCP is an observable carrier; model the Telnet shell whose
+                    // submit rules these tests exercise, independently of the carrier.
+                    metadata.launch_config = if serial_receiver && index == 1 {
+                        SessionLaunchConfig::Serial(
+                            zzclawterm_transport::SerialSessionConfig::default(),
+                        )
+                    } else {
+                        SessionLaunchConfig::Telnet(TelnetSessionConfig {
+                            raw_tcp: false,
+                            ..config
+                        })
+                    };
+                    app.session.register_session_metadata(&info.id, metadata);
+                    app.terminal
+                        .seed_session_view(info.id.clone(), String::new(), "UTF-8");
+                    ids.push(info.id);
+                }
+                app.session.metadata_mut("fixture").unwrap().disconnected = true;
+                app.session.select_active_session(&ids[0]);
+                (manager, ids)
+            });
         let streams = (0..count)
             .map(|_| {
                 let (stream, _) = listener.accept().unwrap();
@@ -135,7 +217,7 @@ impl WireFixture {
             ids,
             streams,
             _cleanup: cleanup,
-            _root: root,
+            root,
         }
     }
 
@@ -170,20 +252,21 @@ impl WireFixture {
         assert_eq!(actual, expected);
     }
 
-    fn open_file_manager(&mut self) {
-        self.cx.executor().allow_parking();
-        self.cx.update_entity(&self.app, |app, cx| {
-            let path = self._root.path().to_string_lossy().into_owned();
-            app.open_file_manager_tab(
-                Some(FileManagerSeed {
-                    left: PaneEndpoint::Local,
-                    left_path: Some(zzclawterm_files::sftp::RemoteFilePath::new(path.clone())),
-                    right: PaneEndpoint::Local,
-                    right_path: Some(zzclawterm_files::sftp::RemoteFilePath::new(path)),
-                }),
-                cx,
-            );
+    fn assert_wire_lines(&mut self, index: usize, lines: &[&str]) {
+        self.cx.update_entity(&self.app, |app, _| {
+            app.write_session_protocol_response(&self.ids[index], b"END")
+                .unwrap();
         });
+        let length: usize = lines.iter().map(|line| line.len() + 1).sum();
+        let mut actual = vec![0; length + 3];
+        self.streams[index].read_exact(&mut actual).unwrap();
+        assert_eq!(&actual[length..], b"END");
+        let text = std::str::from_utf8(&actual[..length]).unwrap();
+        let mut actual_lines: Vec<_> = text.split_terminator('\r').collect();
+        let mut expected = lines.to_vec();
+        actual_lines.sort_unstable();
+        expected.sort_unstable();
+        assert_eq!(actual_lines, expected);
     }
 
     fn open_editor(&mut self) {
@@ -196,6 +279,27 @@ impl WireFixture {
             let id = document.id.clone();
             app.transfer.open_editor_tab(document);
             app.open_workspace_editor_tab(&id, cx);
+        });
+    }
+
+    fn open_file_manager(&mut self) {
+        self.cx.executor().allow_parking();
+        self.cx.update_entity(&self.app, |app, cx| {
+            let path = self.root.path().to_string_lossy().into_owned();
+            app.open_file_manager_tab(
+                Some(FileManagerSeed {
+                    left: PaneEndpoint::Local,
+                    left_path: Some(zzclawterm_files::sftp::RemoteFilePath::new(path.clone())),
+                    right: PaneEndpoint::Local,
+                    right_path: Some(zzclawterm_files::sftp::RemoteFilePath::new(path)),
+                }),
+                cx,
+            );
+            assert!(matches!(
+                WorkspaceTabId::from_layout_key(&app.active_workspace_tab().unwrap()),
+                WorkspaceTabId::FileManager(_)
+            ));
+            assert_eq!(app.session.active_id(), Some(self.ids[0].as_str()));
         });
     }
 }
@@ -271,6 +375,106 @@ fn disabling_literal_mode_restores_variable_prompts_and_escape_processing() {
     fixture.assert_wire(0, b"prod\t");
     fixture.advance();
     fixture.assert_wire(0, b"next");
+}
+
+#[test]
+fn segmented_lines_preserve_variable_paths_and_reach_all_targets_with_intervals() {
+    let mut fixture = WireFixture::new(2);
+    fixture.cx.update_entity(&fixture.app, |app, cx| {
+        let mut command = command_with_execution_mode(Some("append"));
+        command.command = "cd {{path}}\nnext".into();
+        command.segmented_send = Some(zzclawterm_core::QuickCommandSegmentedSend {
+            mode: zzclawterm_core::QuickCommandSegmentedSendMode::Line,
+            interval_ms: 1_000,
+            ..Default::default()
+        });
+        app.commands
+            .replace_quick_command_catalog(vec![command], Vec::new());
+        app.apply_quick_command_by_id("command-1", true, cx);
+        assert!(app.commands.quick_variable_prompt().is_some());
+        app.commands.set_quick_variable_value(0, "C:\\temp".into());
+        app.submit_quick_command_variable_prompt(cx);
+    });
+    fixture.cx.run_until_parked();
+    for index in 0..2 {
+        fixture.assert_wire(index, b"cd C:\\temp\r");
+    }
+    fixture.advance();
+    for index in 0..2 {
+        fixture.assert_wire(index, b"next\r");
+    }
+}
+
+#[test]
+fn segmented_raw_characters_preserve_unicode_and_pause_escape_literally() {
+    let mut fixture = WireFixture::new(1);
+    fixture.cx.update_entity(&fixture.app, |app, cx| {
+        let mut command = command_with_execution_mode(Some("append"));
+        command.command = "中\\p".into();
+        command.raw_send = Some(true);
+        command.segmented_send = Some(zzclawterm_core::QuickCommandSegmentedSend {
+            mode: zzclawterm_core::QuickCommandSegmentedSendMode::Character,
+            interval_ms: 1_000,
+            ..Default::default()
+        });
+        app.commands
+            .replace_quick_command_catalog(vec![command], Vec::new());
+        app.apply_quick_command_by_id("command-1", false, cx);
+        assert!(app.commands.quick_variable_prompt().is_none());
+    });
+    fixture.cx.run_until_parked();
+    fixture.assert_wire(0, "中".as_bytes());
+    fixture.advance();
+    fixture.assert_wire(0, b"\\");
+    fixture.advance();
+    fixture.assert_wire(0, b"p");
+}
+
+#[test]
+fn segmented_literal_plan_preserves_actual_line_feed_by_character() {
+    let chunks = super::plan_segmented_quick_command(
+        "a\nb",
+        zzclawterm_core::QuickCommandSegmentedSend {
+            mode: zzclawterm_core::QuickCommandSegmentedSendMode::Character,
+            interval_ms: 20,
+            ..Default::default()
+        },
+        Some(zzclawterm_transport::SessionKind::Ssh),
+        true,
+    )
+    .unwrap();
+    assert_eq!(
+        chunks
+            .iter()
+            .map(|chunk| chunk.bytes.as_slice())
+            .collect::<Vec<_>>(),
+        [b"a".as_slice(), b"\n".as_slice(), b"b".as_slice()]
+    );
+}
+
+#[test]
+fn segmented_lines_stop_after_competing_terminal_input() {
+    let mut fixture = WireFixture::new(1);
+    fixture.cx.update_entity(&fixture.app, |app, cx| {
+        let mut command = command_with_execution_mode(Some("append"));
+        command.command = "one\ntwo\nthree".into();
+        command.segmented_send = Some(zzclawterm_core::QuickCommandSegmentedSend {
+            mode: zzclawterm_core::QuickCommandSegmentedSendMode::Line,
+            interval_ms: 1_000,
+            ..Default::default()
+        });
+        app.commands
+            .replace_quick_command_catalog(vec![command], Vec::new());
+        app.apply_quick_command_by_id("command-1", false, cx);
+    });
+    fixture.cx.run_until_parked();
+    fixture.assert_wire(0, b"one\r");
+    fixture.cx.update_entity(&fixture.app, |app, cx| {
+        assert!(app.send_terminal_input(b"manual".to_vec(), cx));
+    });
+    fixture.advance();
+    fixture.advance();
+    fixture.assert_wire(0, b"manual");
 }
 
 #[test]
@@ -375,6 +579,22 @@ fn staged_quick_command_cancellation_only_affects_competing_sync_target() {
         }
     });
     fixture.send(r"echo foo\pbar");
+    // The UI time budget can yield between targets. Cancel only after both
+    // initial chunks have been sent, while still inside the one-second pause.
+    for tick in 0..100 {
+        if fixture
+            .cx
+            .read(|cx| fixture.app.read(cx).commands.staged_send_progress() == Some(2))
+        {
+            break;
+        }
+        assert!(tick < 99, "initial chunks did not reach both targets");
+        fixture
+            .cx
+            .executor()
+            .advance_clock(Duration::from_millis(1));
+        fixture.cx.run_until_parked();
+    }
     fixture.cx.update_entity(&fixture.app, |app, _| {
         app.write_session_sensitive_input(&fixture.ids[1], b"manual")
             .unwrap();
@@ -600,6 +820,7 @@ fn helper_backed_and_disconnected_sessions_are_never_terminal_sync_targets() {
                 display: Default::default(),
                 clipboard: Default::default(),
                 reconnect: Default::default(),
+                redirection: Default::default(),
             });
         app.session
             .metadata_mut(&fixture.ids[2])
@@ -627,5 +848,757 @@ fn helper_backed_and_disconnected_sessions_are_never_terminal_sync_targets() {
         app.set_sessions_receive_sync_input(&fixture.ids, false, cx);
         assert!(app.sync_input.target_allowed(&fixture.ids[1]));
         assert!(app.sync_input.target_allowed(&fixture.ids[2]));
+    });
+}
+
+#[test]
+fn segmented_raw_lines_keep_mixed_endings_and_do_not_submit_the_final_line() {
+    let mut fixture = WireFixture::new(1);
+    fixture.cx.update_entity(&fixture.app, |app, cx| {
+        let mut command = command_with_execution_mode(Some("append"));
+        command.command = "first\r\nsecond\nlast".into();
+        command.raw_send = Some(true);
+        command.segmented_send = Some(zzclawterm_core::QuickCommandSegmentedSend {
+            interval_ms: 0,
+            ..Default::default()
+        });
+        app.commands
+            .replace_quick_command_catalog(vec![command], Vec::new());
+        app.apply_quick_command_by_id("command-1", false, cx);
+    });
+    fixture.cx.run_until_parked();
+    fixture.assert_wire(0, b"first\r\nsecond\nlast");
+}
+
+#[test]
+fn zero_interval_long_script_yields_before_completion_and_stops_on_competing_input() {
+    let mut fixture = WireFixture::new(1);
+    fixture.cx.update_entity(&fixture.app, |app, cx| {
+        let mut command = command_with_execution_mode(Some("append"));
+        command.command = "x".repeat(100_000);
+        command.raw_send = Some(true);
+        command.segmented_send = Some(zzclawterm_core::QuickCommandSegmentedSend {
+            mode: zzclawterm_core::QuickCommandSegmentedSendMode::Character,
+            interval_ms: 0,
+            ..Default::default()
+        });
+        app.commands
+            .replace_quick_command_catalog(vec![command], Vec::new());
+        app.apply_quick_command_by_id("command-1", false, cx);
+    });
+    fixture.cx.run_until_parked();
+    fixture.cx.update_entity(&fixture.app, |app, cx| {
+        assert!(app.commands.staged_send_progress().is_some());
+        assert!(app.send_terminal_input(b"manual".to_vec(), cx));
+    });
+    fixture.cx.run_until_parked();
+    fixture.advance();
+    let mut wire = vec![b'x'; 16 * 1024];
+    wire.extend_from_slice(b"manual");
+    fixture.assert_wire(0, &wire);
+    fixture.cx.update_entity(&fixture.app, |app, _| {
+        assert!(app.commands.staged_send_progress().is_none())
+    });
+}
+
+#[test]
+fn explicit_stop_wakes_a_sixty_second_delay_without_advancing_the_clock() {
+    let mut fixture = WireFixture::new(1);
+    fixture.cx.update_entity(&fixture.app, |app, cx| {
+        let mut command = command_with_execution_mode(Some("append"));
+        command.command = "one\ntwo".into();
+        command.segmented_send = Some(zzclawterm_core::QuickCommandSegmentedSend {
+            interval_ms: 60_000,
+            ..Default::default()
+        });
+        app.commands
+            .replace_quick_command_catalog(vec![command], Vec::new());
+        app.apply_quick_command_by_id("command-1", false, cx);
+    });
+    fixture.cx.run_until_parked();
+    fixture.assert_wire(0, b"one\r");
+    fixture
+        .cx
+        .update_entity(&fixture.app, |app, cx| app.stop_quick_command_sends(cx));
+    fixture.cx.run_until_parked();
+    fixture.cx.update_entity(&fixture.app, |app, _| {
+        assert!(app.commands.staged_send_progress().is_none())
+    });
+    fixture.cx.executor().advance_clock(Duration::from_secs(61));
+    fixture.cx.run_until_parked();
+    fixture.assert_wire(0, b"");
+}
+
+#[test]
+fn segmented_targets_apply_each_protocol_line_ending() {
+    let send = zzclawterm_core::QuickCommandSegmentedSend::default();
+    let bytes = |kind| {
+        super::plan_segmented_quick_command("AT\nATI", send.clone(), Some(kind), false)
+            .unwrap()
+            .into_iter()
+            .flat_map(|chunk| chunk.bytes)
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(bytes(zzclawterm_transport::SessionKind::Ssh), b"AT\rATI\r");
+    assert_eq!(
+        bytes(zzclawterm_transport::SessionKind::Serial),
+        b"AT\r\nATI\r\n"
+    );
+}
+
+#[test]
+fn unsupported_segmented_record_is_not_sent_and_keeps_its_payload() {
+    let mut fixture = WireFixture::new(1);
+    fixture.cx.update_entity(&fixture.app, |app, cx| {
+        let command: QuickCommand = serde_json::from_value(serde_json::json!({"id":"future", "label":"Future", "command":"never", "execution_mode":"execute", "segmented_send":{"version":2,"mode":"future","interval_ms":1}})).unwrap();
+        app.commands.replace_quick_command_catalog(vec![command], Vec::new()); app.apply_quick_command_by_id("future", false, cx);
+        assert!(app.commands.staged_send_progress().is_none());
+    });
+    fixture.cx.run_until_parked();
+    fixture.assert_wire(0, b"");
+}
+
+#[test]
+fn command_send_infinite_zero_interval_yields_and_stops_immediately() {
+    let mut fixture = WireFixture::new(1);
+    fixture.cx.update_entity(&fixture.app, |app, cx| {
+        app.send_command.apply_draft("tick".into());
+        app.send_command.apply_control_input(
+            crate::send_command::SendCommandControlFocus::Count,
+            "∞".into(),
+        );
+        app.send_command.apply_control_input(
+            crate::send_command::SendCommandControlFocus::Interval,
+            "0".into(),
+        );
+        app.send_bottom_command(false, cx);
+    });
+    fixture.cx.run_until_parked();
+    fixture.assert_wire(0, b"tick\r");
+    fixture.cx.update_entity(&fixture.app, |app, cx| {
+        assert!(app.send_command.is_sending());
+        app.stop_send_command(cx);
+    });
+    fixture.cx.run_until_parked();
+    fixture.cx.update_entity(&fixture.app, |app, _| {
+        assert!(!app.send_command.is_sending())
+    });
+    fixture.advance();
+    fixture.assert_wire(0, b"");
+}
+
+#[test]
+fn command_send_hex_keeps_non_utf8_bytes_without_text_encoding() {
+    let mut fixture = WireFixture::new(1);
+    fixture.cx.update_entity(&fixture.app, |app, cx| {
+        app.send_command
+            .set_data_type(crate::send_command::SendCommandDataType::Hex);
+        let hex = app.send_command.presentation(cx).hex;
+        hex.update(cx, |hex, cx| hex.set_bytes(vec![0xff, 0x0a, 0x00], cx));
+        app.send_command.apply_control_input(
+            crate::send_command::SendCommandControlFocus::Interval,
+            "0".into(),
+        );
+        app.send_bottom_command(false, cx);
+    });
+    fixture.cx.run_until_parked();
+    fixture.assert_wire(0, &[0xff, 0x0a, 0x00]);
+}
+
+#[test]
+fn command_send_selected_targets_ignore_sync_receive_and_stay_pinned_across_rounds() {
+    use crate::send_command::{SendCommandControlFocus, SendCommandSelection, SendCommandTarget};
+    let mut fixture = WireFixture::new(3);
+    let ids = fixture.ids.clone();
+    fixture.cx.update_entity(&fixture.app, |app, cx| {
+        let mut selection = SendCommandSelection::default();
+        for id in &ids[1..] {
+            selection.toggle(id.clone(), zzclawterm_transport::SessionKind::Telnet);
+            app.sync_input.set_session_receives_input(id, false);
+        }
+        app.sync_input.toggle_broadcast_to_all();
+        app.set_send_command_target(SendCommandTarget::Sessions(selection), cx);
+        app.send_command.apply_draft("chosen".into());
+        app.send_command
+            .apply_control_input(SendCommandControlFocus::Count, "2".into());
+        app.send_bottom_command(false, cx);
+    });
+    fixture.cx.run_until_parked();
+    fixture.assert_wire(0, b"");
+    fixture.assert_wire(1, b"chosen\r");
+    fixture.assert_wire(2, b"chosen\r");
+    fixture.cx.update_entity(&fixture.app, |app, cx| {
+        app.session.select_active_session(&ids[2]);
+        let metadata = app.session.metadata(&ids[0]).unwrap().clone();
+        app.session
+            .register_session_metadata("new-unselected-session", metadata);
+        // UI mutations cannot replace an in-flight selection.
+        app.set_send_command_target(SendCommandTarget::Current, cx);
+        app.send_command
+            .toggle_target_session(ids[1].clone(), zzclawterm_transport::SessionKind::Telnet);
+        assert_eq!(app.send_command_target_session_ids(), ids[1..]);
+    });
+    fixture.advance();
+    fixture.assert_wire(0, b"");
+    fixture.assert_wire(1, b"chosen\r");
+    fixture.assert_wire(2, b"chosen\r");
+}
+
+#[test]
+fn command_send_selection_filters_stale_targets_without_falling_back_to_current() {
+    use crate::send_command::{SendCommandSelection, SendCommandTarget};
+    let mut fixture = WireFixture::new(2);
+    let ids = fixture.ids.clone();
+    fixture.cx.update_entity(&fixture.app, |app, cx| {
+        let mut selection = SendCommandSelection::default();
+        selection.toggle(
+            "closed-session".into(),
+            zzclawterm_transport::SessionKind::Ssh,
+        );
+        selection.toggle(ids[1].clone(), zzclawterm_transport::SessionKind::Telnet);
+        app.set_send_command_target(SendCommandTarget::Sessions(selection), cx);
+        app.send_command.apply_draft("only-live".into());
+        assert_eq!(app.send_command_target_session_ids(), [ids[1].clone()]);
+        app.send_bottom_command(false, cx);
+    });
+    fixture.cx.run_until_parked();
+    fixture.assert_wire(0, b"");
+    fixture.assert_wire(1, b"only-live\r");
+    fixture.cx.update_entity(&fixture.app, |app, cx| {
+        app.session.metadata_mut(&ids[1]).unwrap().disconnected = true;
+        assert!(app.send_command_target_session_ids().is_empty());
+        app.send_bottom_command(false, cx);
+        assert!(!app.send_command.is_sending());
+    });
+    fixture.cx.run_until_parked();
+    fixture.assert_wire(0, b"");
+    fixture.assert_wire(1, b"");
+}
+
+#[test]
+fn command_send_selection_excludes_sftp_only_and_moved_sessions() {
+    use crate::send_command::{SendCommandSelection, SendCommandTarget};
+    use zzclawterm_core::models::ssh_runtime::SshRuntimeMode;
+    let mut fixture = WireFixture::new(2);
+    let ids = fixture.ids.clone();
+    fixture.cx.update_entity(&fixture.app, |app, cx| {
+        let mut selection = SendCommandSelection::default();
+        for id in &ids {
+            selection.toggle(id.clone(), zzclawterm_transport::SessionKind::Telnet);
+        }
+        app.set_send_command_target(SendCommandTarget::Sessions(selection), cx);
+        app.session
+            .metadata_mut(&ids[0])
+            .unwrap()
+            .confirmed_ssh_runtime_mode = Some(SshRuntimeMode::Sftp);
+        app.session.remove_session_catalog(&ids[1]);
+        assert!(!app.send_command_session_available(&ids[0]));
+        assert!(!app.send_command_session_available(&ids[1]));
+        assert!(app.send_command_target_session_ids().is_empty());
+        app.send_command.apply_draft("never".into());
+        app.send_bottom_command(false, cx);
+        assert!(!app.send_command.is_sending());
+    });
+}
+
+#[test]
+fn command_send_disconnected_selected_target_does_not_rejoin_later_rounds() {
+    use crate::send_command::{SendCommandControlFocus, SendCommandSelection, SendCommandTarget};
+    let mut fixture = WireFixture::new(2);
+    let ids = fixture.ids.clone();
+    fixture.cx.update_entity(&fixture.app, |app, cx| {
+        let mut selection = SendCommandSelection::default();
+        for id in &ids {
+            selection.toggle(id.clone(), zzclawterm_transport::SessionKind::Telnet);
+        }
+        app.set_send_command_target(SendCommandTarget::Sessions(selection), cx);
+        app.send_command.apply_draft("round".into());
+        app.send_command
+            .apply_control_input(SendCommandControlFocus::Count, "3".into());
+        app.send_bottom_command(false, cx);
+    });
+    fixture.cx.run_until_parked();
+    fixture.assert_wire(0, b"round\r");
+    fixture.assert_wire(1, b"round\r");
+    fixture.cx.update_entity(&fixture.app, |app, _| {
+        app.session.metadata_mut(&ids[1]).unwrap().disconnected = true;
+    });
+    fixture.advance();
+    fixture.assert_wire(0, b"round\r");
+    fixture.assert_wire(1, b"");
+    fixture.cx.update_entity(&fixture.app, |app, _| {
+        app.session.metadata_mut(&ids[1]).unwrap().disconnected = false;
+    });
+    fixture.advance();
+    fixture.assert_wire(0, b"round\r");
+    fixture.assert_wire(1, b"");
+}
+
+#[test]
+fn command_send_serial_selection_keeps_serial_presentation_after_focus_changes() {
+    use crate::send_command::{SendCommandSelection, SendCommandTarget};
+    let mut fixture = WireFixture::with_carrier(2, true, true);
+    let ids = fixture.ids.clone();
+    fixture.cx.update_entity(&fixture.app, |app, cx| {
+        let mut selection = SendCommandSelection::default();
+        selection.toggle(ids[1].clone(), zzclawterm_transport::SessionKind::Serial);
+        app.set_send_command_target(SendCommandTarget::Sessions(selection), cx);
+        app.session.select_active_session(&ids[0]);
+        assert!(app.send_command_has_configurable_line_ending());
+        assert_eq!(app.send_command_target_session_ids(), [ids[1].clone()]);
+        app.send_command.apply_draft("AT".into());
+        app.send_bottom_command(false, cx);
+    });
+    fixture.cx.run_until_parked();
+    fixture.assert_wire(0, b"");
+    fixture.assert_wire(1, b"AT\r\n");
+}
+
+#[test]
+fn command_send_selected_hex_preserves_bytes_and_stops_on_lock_or_cancel() {
+    use crate::send_command::{
+        SendCommandControlFocus, SendCommandDataType, SendCommandSelection, SendCommandTarget,
+    };
+    for lock in [false, true] {
+        let mut fixture = WireFixture::new(2);
+        let id = fixture.ids[1].clone();
+        fixture.cx.update_entity(&fixture.app, |app, cx| {
+            let mut selection = SendCommandSelection::default();
+            selection.toggle(id.clone(), zzclawterm_transport::SessionKind::Telnet);
+            app.set_send_command_target(SendCommandTarget::Sessions(selection), cx);
+            app.send_command.set_data_type(SendCommandDataType::Hex);
+            app.send_command
+                .presentation(cx)
+                .hex
+                .update(cx, |hex, cx| hex.set_bytes(vec![0xff, 0, 0xfe], cx));
+            app.send_command
+                .apply_control_input(SendCommandControlFocus::Interval, "1".into());
+            app.send_bottom_command(false, cx);
+        });
+        fixture.cx.run_until_parked();
+        fixture.assert_wire(0, b"");
+        fixture.assert_wire(1, &[0xff]);
+        fixture.cx.update_entity(&fixture.app, |app, cx| {
+            if lock {
+                app.security.activate_screen_lock(String::new());
+            } else {
+                app.stop_send_command(cx);
+            }
+        });
+        fixture.advance();
+        fixture.assert_wire(0, b"");
+        fixture.assert_wire(1, b"");
+        fixture.cx.update_entity(&fixture.app, |app, _| {
+            assert!(!app.send_command.is_sending())
+        });
+    }
+}
+
+#[test]
+fn mixed_protocol_broadcast_plans_each_target_independently() {
+    let mut fixture = WireFixture::with_carrier(2, true, true);
+    fixture.cx.update_entity(&fixture.app, |app, cx| {
+        let mut command = command_with_execution_mode(Some("append"));
+        command.command = "AT\nATI".into();
+        command.segmented_send = Some(zzclawterm_core::QuickCommandSegmentedSend {
+            interval_ms: 0,
+            ..Default::default()
+        });
+        app.commands
+            .replace_quick_command_catalog(vec![command], Vec::new());
+        app.apply_quick_command_by_id("command-1", true, cx);
+    });
+    fixture.cx.run_until_parked();
+    fixture.assert_wire(0, b"AT\rATI\r");
+    fixture.assert_wire(1, b"AT\r\nATI\r\n");
+}
+
+#[test]
+fn segmented_literal_line_feed_bypasses_real_telnet_enter_rewriting() {
+    let mut fixture = WireFixture::with_telnet(1, false);
+    fixture.cx.update_entity(&fixture.app, |app, cx| {
+        let mut command = command_with_execution_mode(Some("append"));
+        command.command = "a\nb".into();
+        command.raw_send = Some(true);
+        command.segmented_send = Some(zzclawterm_core::QuickCommandSegmentedSend {
+            interval_ms: 0,
+            ..Default::default()
+        });
+        app.commands
+            .replace_quick_command_catalog(vec![command], Vec::new());
+        app.apply_quick_command_by_id("command-1", false, cx);
+    });
+    fixture.cx.run_until_parked();
+    fixture.assert_wire(0, b"a\nb");
+}
+
+#[test]
+fn command_send_mixed_targets_keep_per_target_encoding_line_endings_and_hex() {
+    use crate::send_command::{
+        SendCommandControlFocus, SendCommandDataType, SendCommandSelection, SendCommandTarget,
+    };
+    use zzclawterm_transport::SessionKind;
+    let mut fixture = WireFixture::with_carrier(2, true, true);
+    let ids = fixture.ids.clone();
+    fixture.cx.update_entity(&fixture.app, |app, cx| {
+        let mut serial = app.session.metadata(&ids[1]).unwrap().clone();
+        let SessionLaunchConfig::Serial(config) = &mut serial.launch_config else {
+            panic!("serial fixture");
+        };
+        config.encoding = "GBK".into();
+        app.session.register_session_metadata(&ids[1], serial);
+        app.terminal
+            .seed_session_view(ids[1].clone(), String::new(), "GBK");
+        let mut selected = SendCommandSelection::default();
+        selected.toggle(ids[0].clone(), SessionKind::Telnet);
+        selected.toggle(ids[1].clone(), SessionKind::Serial);
+        app.set_send_command_target(SendCommandTarget::Sessions(selected), cx);
+        app.send_command.apply_draft("中".into());
+        app.send_command
+            .apply_control_input(SendCommandControlFocus::Interval, "0".into());
+        app.send_command
+            .apply_control_input(SendCommandControlFocus::Count, "2".into());
+        assert_eq!(app.send_command_target_session_ids(), ids);
+        assert!(app.send_command_has_configurable_line_ending());
+        let stats = app.send_command_target_statistics(cx).unwrap();
+        assert_eq!((stats.units, stats.bytes), (2, 9));
+        app.send_bottom_command(false, cx);
+    });
+    fixture.cx.run_until_parked();
+    fixture.advance();
+    fixture.assert_wire(0, "中\r中\r".as_bytes());
+    fixture.assert_wire(1, &[0xd6, 0xd0, 13, 10, 0xd6, 0xd0, 13, 10]);
+    fixture.cx.update_entity(&fixture.app, |app, cx| {
+        assert!(!app.send_command.is_sending());
+        app.send_command.set_data_type(SendCommandDataType::Hex);
+        app.send_command
+            .apply_control_input(SendCommandControlFocus::Interval, "0".into());
+        app.send_command
+            .apply_control_input(SendCommandControlFocus::Count, "1".into());
+        app.send_command
+            .presentation(cx)
+            .hex
+            .update(cx, |hex, cx| hex.set_bytes(vec![0xff, 0x00, 0x0a], cx));
+        app.send_bottom_command(false, cx);
+    });
+    fixture.cx.run_until_parked();
+    for index in 0..2 {
+        fixture.assert_wire(index, &[0xff, 0x00, 0x0a]);
+    }
+}
+
+#[test]
+fn command_send_all_and_group_targets_include_serial_without_active_protocol_filter() {
+    use crate::send_command::{SendCommandControlFocus, SendCommandTarget};
+    for grouped in [false, true] {
+        let mut fixture = WireFixture::with_carrier(3, true, true);
+        let ids = fixture.ids.clone();
+        fixture.cx.update_entity(&fixture.app, |app, cx| {
+            let target = if grouped {
+                app.sync_input.create_group();
+                for id in &ids {
+                    app.sync_input.toggle_selected_session(id.clone());
+                }
+                app.sync_input
+                    .toggle_selected_session_paused(ids[2].clone());
+                let group = app.sync_input.groups()[0].id.clone();
+                let options = app.send_command_group_target_options();
+                assert_eq!(options[0].2, 2);
+                SendCommandTarget::Group(group)
+            } else {
+                SendCommandTarget::AllSessions
+            };
+            app.set_send_command_target(target, cx);
+            let expected = if grouped { &ids[..2] } else { &ids[..] };
+            for active in [ids[0].as_str(), ids[1].as_str(), "fixture"] {
+                app.session.select_active_session(active);
+                assert_eq!(app.send_command_target_session_ids(), expected);
+            }
+            app.send_command.apply_draft("AT".into());
+            app.send_command
+                .apply_control_input(SendCommandControlFocus::Interval, "0".into());
+            app.send_bottom_command(false, cx);
+        });
+        // A broadcast can exhaust the UI time slice between targets and yield
+        // to a timer. Drive that timer before enqueueing the wire end markers.
+        for _ in 0..100 {
+            fixture.cx.run_until_parked();
+            if !fixture
+                .app
+                .read_with(&fixture.cx, |app, _| app.send_command.is_sending())
+            {
+                break;
+            }
+            fixture
+                .cx
+                .executor()
+                .advance_clock(Duration::from_millis(5));
+        }
+        assert!(
+            !fixture
+                .app
+                .read_with(&fixture.cx, |app, _| app.send_command.is_sending())
+        );
+        fixture.assert_wire(0, b"AT\r");
+        fixture.assert_wire(1, b"AT\r\n");
+        fixture.assert_wire(2, if grouped { b"" } else { b"AT\r" });
+    }
+}
+
+#[test]
+fn command_send_tab_switch_preserves_wire_target_and_clears_only_source() {
+    let mut fixture = WireFixture::new(2);
+    let ids = fixture.ids.clone();
+    let (source, other) = fixture.cx.update_entity(&fixture.app, |app, cx| {
+        app.settings.set_send_command_clear_after_send(true);
+        let source = app.send_command.active_id();
+        app.send_command.apply_draft("first\nsecond".into());
+        app.send_bottom_command(false, cx);
+        let other = app.send_command.add_tab(cx);
+        app.send_command.apply_draft("keep me".into());
+        app.session.select_active_session(&ids[1]);
+        (source, other)
+    });
+    fixture.cx.run_until_parked();
+    fixture.assert_wire(0, b"first\r");
+    fixture.assert_wire(1, b"");
+    fixture.advance();
+    fixture.assert_wire(0, b"second\r");
+    fixture.assert_wire(1, b"");
+    fixture.cx.update_entity(&fixture.app, |app, cx| {
+        assert!(!app.send_command.is_sending());
+        assert_eq!(app.send_command.active_id(), other);
+        assert_eq!(app.send_command.presentation(cx).draft, "keep me");
+        app.send_command.switch_tab(source);
+        assert_eq!(app.send_command.presentation(cx).draft, "");
+    });
+}
+
+#[test]
+fn command_send_stop_only_affects_active_tab_and_keeps_run_owned_until_cleanup() {
+    let mut fixture = WireFixture::new(1);
+    let source = fixture.cx.update_entity(&fixture.app, |app, cx| {
+        let source = app.send_command.active_id();
+        app.send_command.apply_draft("tick".into());
+        app.send_command.apply_control_input(
+            crate::send_command::SendCommandControlFocus::Count,
+            "∞".into(),
+        );
+        app.send_bottom_command(false, cx);
+        app.send_command.add_tab(cx);
+        source
+    });
+    fixture.cx.run_until_parked();
+    fixture.assert_wire(0, b"tick\r");
+    fixture.cx.update_entity(&fixture.app, |app, cx| {
+        assert!(!app.send_command.can_close_tabs(&[source]));
+        app.stop_send_command(cx);
+        assert!(app.send_command.tab_is_sending(source));
+        app.send_command.switch_tab(source);
+        app.stop_send_command(cx);
+        assert!(app.send_command.is_sending());
+        assert!(!app.send_command.can_close_tabs(&[source]));
+    });
+    fixture.cx.run_until_parked();
+    fixture.cx.update_entity(&fixture.app, |app, _| {
+        assert!(!app.send_command.is_sending());
+        assert!(app.send_command.can_close_tabs(&[source]));
+    });
+    fixture.advance();
+    fixture.assert_wire(0, b"");
+}
+
+#[test]
+fn command_send_concurrent_tabs_deliver_to_same_or_different_targets_and_clear_independently() {
+    for same_target in [false, true] {
+        let mut fixture = WireFixture::new(2);
+        let ids = fixture.ids.clone();
+        let (first, second) = fixture.cx.update_entity(&fixture.app, |app, cx| {
+            app.settings.set_send_command_clear_after_send(true);
+            let first = app.send_command.active_id();
+            app.send_command.apply_draft("a1\na2".into());
+            app.send_bottom_command(false, cx);
+            let second = app.send_command.add_tab(cx);
+            if !same_target {
+                app.session.select_active_session(&ids[1]);
+            }
+            app.send_command.apply_draft("b1\nb2\nb3".into());
+            app.send_bottom_command(false, cx);
+            assert!(app.send_command.tab_is_sending(first));
+            assert!(app.send_command.tab_is_sending(second));
+            // Neither the visible editor nor subsequent terminal focus routes callbacks.
+            app.send_command.switch_tab(first);
+            app.session.select_active_session(&ids[1]);
+            (first, second)
+        });
+        fixture.cx.run_until_parked();
+        if same_target {
+            fixture.assert_wire_lines(0, &["a1", "b1"]);
+            fixture.assert_wire(1, b"");
+        } else {
+            fixture.assert_wire(0, b"a1\r");
+            fixture.assert_wire(1, b"b1\r");
+        }
+        fixture.advance();
+        if same_target {
+            fixture.assert_wire_lines(0, &["a2", "b2"]);
+        } else {
+            fixture.assert_wire(0, b"a2\r");
+            fixture.assert_wire(1, b"b2\r");
+        }
+        fixture.cx.update_entity(&fixture.app, |app, cx| {
+            assert!(!app.send_command.tab_is_sending(first));
+            assert!(app.send_command.tab_is_sending(second));
+            assert!(app.send_command.presentation(cx).draft.is_empty());
+            app.send_command.switch_tab(second);
+            let presentation = app.send_command.presentation(cx);
+            assert_eq!(presentation.draft, "b1\nb2\nb3");
+            assert_eq!(presentation.completed, 2);
+            assert_eq!(presentation.total, 3);
+        });
+        fixture.advance();
+        fixture.assert_wire(if same_target { 0 } else { 1 }, b"b3\r");
+        fixture.cx.update_entity(&fixture.app, |app, cx| {
+            assert!(!app.send_command.is_sending());
+            assert!(app.send_command.presentation(cx).draft.is_empty());
+        });
+    }
+}
+
+#[test]
+fn command_send_concurrent_overlapping_targets_stop_only_the_selected_run() {
+    use crate::send_command::{SendCommandControlFocus, SendCommandSelection, SendCommandTarget};
+    let mut fixture = WireFixture::new(3);
+    let ids = fixture.ids.clone();
+    let (first, second) = fixture.cx.update_entity(&fixture.app, |app, cx| {
+        let first = app.send_command.active_id();
+        for (index, targets) in [[0, 1], [1, 2]].into_iter().enumerate() {
+            if index == 1 {
+                app.send_command.add_tab(cx);
+            }
+            app.send_command
+                .set_target(SendCommandTarget::Sessions(SendCommandSelection::default()));
+            for target in targets {
+                app.send_command.toggle_target_session(
+                    ids[target].clone(),
+                    zzclawterm_transport::SessionKind::RawTcp,
+                );
+            }
+            app.send_command
+                .apply_control_input(SendCommandControlFocus::Count, "∞".into());
+            app.send_command.apply_control_input(
+                SendCommandControlFocus::Interval,
+                if index == 0 { "60" } else { "1" }.into(),
+            );
+            app.send_command
+                .apply_draft(if index == 0 { "a" } else { "b" }.into());
+            app.send_bottom_command(false, cx);
+        }
+        (first, app.send_command.active_id())
+    });
+    fixture.cx.run_until_parked();
+    fixture.assert_wire(0, b"a\r");
+    fixture.assert_wire_lines(1, &["a", "b"]);
+    fixture.assert_wire(2, b"b\r");
+    fixture.cx.update_entity(&fixture.app, |app, cx| {
+        app.send_command.switch_tab(first);
+        // Same shortcut as starting: it cancels only the current tab.
+        app.send_bottom_command(false, cx);
+        assert!(!app.send_command.can_close_tabs(&[first]));
+    });
+    fixture.cx.run_until_parked();
+    fixture.cx.update_entity(&fixture.app, |app, _| {
+        assert!(app.send_command.can_close_tabs(&[first]));
+        assert!(!app.send_command.can_close_tabs(&[second]));
+        assert!(app.send_command.tab_is_sending(second));
+    });
+    fixture.advance();
+    fixture.assert_wire(0, b"");
+    fixture.assert_wire(1, b"b\r");
+    fixture.assert_wire(2, b"b\r");
+    fixture.cx.update_entity(&fixture.app, |app, cx| {
+        app.send_command.switch_tab(second);
+        app.stop_send_command(cx);
+    });
+    fixture.cx.run_until_parked();
+    fixture.cx.update_entity(&fixture.app, |app, _| {
+        assert!(!app.send_command.is_sending())
+    });
+}
+
+#[test]
+fn command_send_competing_input_or_disconnect_interrupts_all_shared_runs() {
+    for disconnect in [false, true] {
+        let mut fixture = WireFixture::new(1);
+        fixture.cx.update_entity(&fixture.app, |app, cx| {
+            for index in 0..2 {
+                if index > 0 {
+                    app.send_command.add_tab(cx);
+                }
+                app.send_command.apply_draft("first\nlast".into());
+                app.send_bottom_command(false, cx);
+            }
+        });
+        fixture.cx.run_until_parked();
+        fixture.assert_wire(0, b"first\rfirst\r");
+        fixture.cx.update_entity(&fixture.app, |app, cx| {
+            if disconnect {
+                app.mark_session_disconnected(&fixture.ids[0], cx);
+            } else {
+                assert!(app.send_terminal_input(b"manual".to_vec(), cx));
+            }
+        });
+        fixture.cx.run_until_parked();
+        fixture.cx.update_entity(&fixture.app, |app, _| {
+            assert!(!app.send_command.is_sending())
+        });
+        if !disconnect {
+            fixture.advance();
+            fixture.assert_wire(0, b"manual");
+        }
+    }
+}
+
+#[test]
+fn command_send_concurrent_hex_runs_yield_and_cancel_without_starving_the_peer() {
+    use crate::send_command::{SendCommandControlFocus, SendCommandDataType, SendCommandMode};
+    let mut fixture = WireFixture::new(1);
+    let (first, second) = fixture.cx.update_entity(&fixture.app, |app, cx| {
+        let first = app.send_command.active_id();
+        for index in 0..2 {
+            if index > 0 {
+                app.send_command.add_tab(cx);
+            }
+            app.send_command.set_data_type(SendCommandDataType::Hex);
+            app.send_command.set_mode(SendCommandMode::Byte);
+            app.send_command
+                .apply_control_input(SendCommandControlFocus::Interval, "0".into());
+            app.send_command
+                .presentation(cx)
+                .hex
+                .update(cx, |hex, cx| hex.set_bytes(vec![b'x'; 48 * 1024], cx));
+            app.send_bottom_command(false, cx);
+        }
+        (first, app.send_command.active_id())
+    });
+    fixture.cx.run_until_parked();
+    fixture.assert_wire(0, &vec![b'x'; 32 * 1024]);
+    fixture.cx.update_entity(&fixture.app, |app, cx| {
+        assert_eq!(app.send_command.presentation(cx).completed, 16 * 1024);
+        app.send_command.switch_tab(first);
+        assert_eq!(app.send_command.presentation(cx).completed, 16 * 1024);
+        app.stop_send_command(cx);
+    });
+    fixture.cx.run_until_parked();
+    // Advancing the clock can service multiple ready batches. Check the complete
+    // remainder rather than assuming one write per clock advance.
+    fixture.advance();
+    fixture.advance();
+    fixture.assert_wire(0, &vec![b'x'; 32 * 1024]);
+    fixture.cx.update_entity(&fixture.app, |app, cx| {
+        assert!(!app.send_command.is_sending());
+        assert_eq!(app.send_command.presentation(cx).completed, 16 * 1024);
+        app.send_command.switch_tab(second);
+        assert_eq!(app.send_command.presentation(cx).completed, 48 * 1024);
     });
 }

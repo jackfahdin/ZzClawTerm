@@ -335,6 +335,15 @@ fn rendered_terminal_wrapping_grid_bounds(
     show_markers: bool,
     mode: zzclawterm_core::models::settings::TerminalWrapMode,
 ) -> gpui::Bounds<gpui::Pixels> {
+    rendered_terminal_grid_with_command_rail(show_line_numbers, show_markers, mode, true)
+}
+
+fn rendered_terminal_grid_with_command_rail(
+    show_line_numbers: bool,
+    show_markers: bool,
+    mode: zzclawterm_core::models::settings::TerminalWrapMode,
+    show_command_blocks: bool,
+) -> gpui::Bounds<gpui::Pixels> {
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let surface = cx.new(|_| TerminalSurface::new("session"));
@@ -346,6 +355,7 @@ fn rendered_terminal_wrapping_grid_bounds(
     let rows = snapshot.row_count();
     let history = snapshot.history;
     cx.update_entity(&surface, |surface, _cx| {
+        surface.show_command_blocks = show_command_blocks;
         surface.show_line_numbers = show_line_numbers;
         surface.show_wrap_markers = show_markers;
         surface.wrap_mode = mode;
@@ -579,11 +589,34 @@ fn painted_hit_test_grid_bounds_match_the_rendered_grid_layout() {
 }
 
 #[test]
+fn hidden_command_rail_reclaims_rendered_width_in_both_wrap_modes() {
+    use zzclawterm_core::models::settings::TerminalWrapMode;
+    for mode in [TerminalWrapMode::Character, TerminalWrapMode::None] {
+        for numbers in [false, true] {
+            let shown = rendered_terminal_grid_with_command_rail(numbers, false, mode, true);
+            let hidden = rendered_terminal_grid_with_command_rail(numbers, false, mode, false);
+            assert_eq!(shown.left() - hidden.left(), px(19.0));
+            assert_eq!(hidden.size.width - shown.size.width, px(19.0));
+            assert_eq!(hidden.right(), shown.right());
+            if !numbers {
+                assert_eq!(hidden.left(), px(0.0));
+            }
+        }
+    }
+}
+
+#[test]
 fn painted_hit_test_grid_bounds_start_after_the_rendered_gutter() {
     let snapshot = TerminalScreen::default().viewport_snapshot(0);
-    let expected_gutter =
-        terminal_gutter_metrics(8.0, false, 10, true, terminal_line_number_digits(&snapshot))
-            .total_width();
+    let expected_gutter = terminal_gutter_metrics(
+        8.0,
+        false,
+        10,
+        true,
+        terminal_line_number_digits(&snapshot),
+        true,
+    )
+    .total_width();
     let grid_bounds = rendered_terminal_grid_bounds(true);
 
     assert_eq!(grid_bounds.origin, point(px(expected_gutter), px(0.0)));
@@ -2839,6 +2872,163 @@ fn local_surface_wheel_respects_protocol_scroll_modes() {
 }
 
 #[test]
+fn alternate_scroll_draft_routes_surface_wheel_after_toggle_and_cancel() {
+    use crate::features::test_support::app_with_visible_local_session;
+    use crate::test_support::TestConfigDir;
+
+    let root = TestConfigDir::new("zzclawterm-alternate-scroll-surface-draft");
+    let mut cx = TestAppContext::single();
+    let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
+    let session_id = "alternate-scroll";
+    let app = app_with_visible_local_session(&mut cx, root.path(), session_id);
+    let surface = cx.update_entity(&app, |app, cx| {
+        app.terminal.seed_session_view(
+            session_id.to_string(),
+            terminal_test_output_lines(80),
+            "UTF-8",
+        );
+        app.terminal
+            .view
+            .views
+            .get_mut(session_id)
+            .unwrap()
+            .protocol_state = TerminalProtocolState {
+            alternate_screen: true,
+            alternate_scroll: true,
+            ..TerminalProtocolState::default()
+        };
+        app.begin_settings_draft(cx);
+        app.ensure_terminal_surface(session_id, cx)
+    });
+
+    assert_alternate_scroll_surface_wheel(&mut cx, &app, &surface, false);
+    for local in [true, false, true] {
+        cx.update_entity(&app, |app, cx| app.toggle_interaction_alternate_scroll(cx));
+        // No output or paint refresh between changing the draft and scrolling.
+        assert_alternate_scroll_surface_wheel(&mut cx, &app, &surface, local);
+    }
+    cx.update_entity(&app, |app, cx| app.cancel_settings(cx));
+    assert_alternate_scroll_surface_wheel(&mut cx, &app, &surface, false);
+
+    // The application's negotiated DECSET 1007 state survives all draft edits.
+    cx.read_entity(&app, |app, _| {
+        assert!(
+            app.terminal.view.views[session_id]
+                .protocol_state
+                .alternate_scroll
+        );
+        assert!(app.settings.summary().interaction_alternate_scroll);
+    });
+
+    // Remote mouse reporting retains priority, regardless of the preference.
+    cx.update_entity(&app, |app, cx| {
+        app.begin_settings_draft(cx);
+        app.terminal
+            .view
+            .views
+            .get_mut(session_id)
+            .unwrap()
+            .protocol_state
+            .mouse_reporting = true;
+    });
+    assert_alternate_scroll_surface_wheel(&mut cx, &app, &surface, false);
+    cx.update_entity(&app, |app, cx| app.toggle_interaction_alternate_scroll(cx));
+    assert_alternate_scroll_surface_wheel(&mut cx, &app, &surface, false);
+
+    // Enabling the preference must not override the remote's DECRST 1007.
+    cx.update_entity(&app, |app, cx| {
+        app.cancel_settings(cx);
+        let protocol = &mut app
+            .terminal
+            .view
+            .views
+            .get_mut(session_id)
+            .unwrap()
+            .protocol_state;
+        protocol.mouse_reporting = false;
+        protocol.alternate_scroll = false;
+    });
+    assert_alternate_scroll_surface_wheel(&mut cx, &app, &surface, true);
+
+    cx.update_entity(&app, |app, _| {
+        app.terminal
+            .view
+            .views
+            .get_mut(session_id)
+            .unwrap()
+            .protocol_state
+            .alternate_scroll = true;
+    });
+    for enabled in [false, true] {
+        cx.update_entity(&app, |app, cx| {
+            app.begin_settings_draft(cx);
+            app.toggle_interaction_alternate_scroll(cx);
+            app.apply_settings_draft(false, cx);
+        });
+        let deadline = Instant::now() + Duration::from_secs(10);
+        loop {
+            cx.run_until_parked();
+            if cx.read_entity(&app, |app, _| !app.settings_draft_dirty()) {
+                break;
+            }
+            assert!(
+                Instant::now() < deadline,
+                "alternate scroll save did not finish"
+            );
+            std::thread::sleep(Duration::from_millis(1));
+        }
+        assert_alternate_scroll_surface_wheel(&mut cx, &app, &surface, !enabled);
+        cx.update_entity(&app, |app, cx| {
+            let saved = app
+                .store_blocking_client()
+                .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
+                    store.load_app_settings_summary()
+                })
+                .unwrap();
+            assert_eq!(saved.interaction_alternate_scroll, enabled);
+            app.begin_settings_draft(cx);
+            app.toggle_interaction_alternate_scroll(cx);
+        });
+        assert_alternate_scroll_surface_wheel(&mut cx, &app, &surface, enabled);
+        cx.update_entity(&app, |app, cx| app.cancel_settings(cx));
+        assert_alternate_scroll_surface_wheel(&mut cx, &app, &surface, !enabled);
+    }
+}
+
+fn assert_alternate_scroll_surface_wheel(
+    cx: &mut TestAppContext,
+    app: &Entity<ZzClawTermApp>,
+    surface: &Entity<TerminalSurface>,
+    local: bool,
+) {
+    let expected_protocol = cx.read_entity(app, |app, _| {
+        assert_eq!(
+            app.terminal_local_scroll_enabled_for_session("alternate-scroll"),
+            local
+        );
+        app.terminal_protocol_state_for_session("alternate-scroll")
+    });
+    cx.update_entity(surface, |surface, cx| {
+        // Retained history makes the immediate local route observable; protocol
+        // handling must leave it untouched until the surface lease is released.
+        surface.scroll_offset = 0;
+        surface.scroll_residual_lines = 0.0;
+        surface.scrollback_len = 10;
+        surface.handle_scroll_wheel(
+            &ScrollEvent {
+                position: point(px(8.), px(8.)),
+                delta: ScrollDelta::Lines(point(0., 1.)),
+                ..ScrollEvent::default()
+            },
+            cx,
+        );
+        assert_eq!(surface.protocol_state, expected_protocol);
+        assert_eq!(surface.scroll_offset > 0, local);
+    });
+    cx.run_until_parked();
+}
+
+#[test]
 fn protocol_scroll_wheel_defers_parent_update_until_surface_lease_is_released() {
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
@@ -4818,4 +5008,487 @@ fn highlight_requests_distinguish_fold_gaps_with_the_same_outer_window() {
         ));
     }
     assert_ne!(keys[0], keys[1]);
+}
+
+#[test]
+fn session_keyword_rules_overlay_global_without_mutating_global() {
+    use super::terminal_keyword_rules_with_session;
+    use zzclawterm_core::{KeywordHighlightRule, ResolvedKeywordHighlightRule};
+
+    let global = Arc::new(vec![ResolvedKeywordHighlightRule {
+        id: "kh-shared".into(),
+        name: "Shared".into(),
+        patterns: vec!["error".into()],
+        color: "#111111".into(),
+        enabled: true,
+    }]);
+    let session = vec![
+        KeywordHighlightRule {
+            id: "kh-shared".into(),
+            name: "Session override".into(),
+            patterns: vec!["error".into()],
+            color_dark: "#ff0000".into(),
+            color_light: "#aa0000".into(),
+            enabled: true,
+        },
+        KeywordHighlightRule {
+            id: "kh-session-only".into(),
+            name: "Session only".into(),
+            patterns: vec!["warn".into()],
+            color_dark: "#00ff00".into(),
+            color_light: "#00aa00".into(),
+            enabled: true,
+        },
+    ];
+
+    let merged = terminal_keyword_rules_with_session(&global, &session, true);
+    assert_eq!(merged.len(), 2);
+    assert_eq!(merged[0].color, "#ff0000", "session rule wins on same id");
+    assert_eq!(merged[1].color, "#00ff00", "session-only rule appended");
+    // Global rules must not be mutated by the overlay.
+    assert_eq!(global[0].color, "#111111");
+
+    let light = terminal_keyword_rules_with_session(&global, &session, false);
+    assert_eq!(light[0].color, "#aa0000");
+
+    let no_session = terminal_keyword_rules_with_session(&global, &[], true);
+    assert!(
+        Arc::ptr_eq(&no_session, &global),
+        "empty session reuses the Arc"
+    );
+}
+
+#[test]
+fn regression_deleting_session_rule_removes_effective_rule_immediately() {
+    let mut cx = TestAppContext::single();
+    let surface = cx.new(|_| TerminalSurface::new("review"));
+    surface.update(&mut cx, |surface, cx| {
+        let global = zzclawterm_core::ResolvedKeywordHighlightRule {
+            id: "global".into(),
+            name: "global".into(),
+            patterns: vec!["global".into()],
+            color: "#111111".into(),
+            enabled: true,
+        };
+        surface.set_decorations_and_keywords(Vec::new(), Arc::new(vec![global]), false, "block");
+        surface.set_session_keyword_rules(
+            vec![zzclawterm_core::KeywordHighlightRule {
+                id: "session".into(),
+                name: "session".into(),
+                patterns: vec!["session".into()],
+                color_dark: "#222222".into(),
+                color_light: "#333333".into(),
+                enabled: true,
+            }],
+            cx,
+        );
+        assert_eq!(surface.keyword_rules.len(), 2);
+        surface.set_session_keyword_rules(Vec::new(), cx);
+        assert_eq!(
+            surface.keyword_rules.len(),
+            1,
+            "deleted session rule must not remain cached"
+        );
+    });
+}
+
+#[test]
+fn regression_session_rules_reuse_effective_cache_and_restore_global_override() {
+    let mut cx = TestAppContext::single();
+    let surface = cx.new(|_| TerminalSurface::new("cache"));
+    surface.update(&mut cx, |surface, cx| {
+        let global = Arc::new(vec![zzclawterm_core::ResolvedKeywordHighlightRule {
+            id: "same".into(),
+            name: "global".into(),
+            patterns: vec!["global".into()],
+            color: "#112233".into(),
+            enabled: true,
+        }]);
+        surface.set_decorations_and_keywords(Vec::new(), global.clone(), false, "block");
+        surface.set_session_keyword_rules(
+            vec![zzclawterm_core::KeywordHighlightRule {
+                id: "same".into(),
+                name: "override".into(),
+                patterns: vec!["session".into()],
+                color_dark: "#334455".into(),
+                color_light: "#556677".into(),
+                enabled: false,
+            }],
+            cx,
+        );
+        let cached = surface.keyword_rules.clone();
+        for _ in 0..100 {
+            surface.set_decorations_and_keywords(Vec::new(), global.clone(), false, "block");
+            assert!(Arc::ptr_eq(&cached, &surface.keyword_rules));
+        }
+        assert!(!surface.keyword_rules[0].enabled);
+        surface.set_session_keyword_rules(Vec::new(), cx);
+        assert!(Arc::ptr_eq(&global, &surface.keyword_rules));
+        assert_eq!(surface.keyword_rules[0].name, "global");
+    });
+}
+
+#[test]
+#[ignore = "manual performance probe; records synthetic merge and cached synchronization timings"]
+fn keyword_rule_cache_cost_probe() {
+    let mut cx = TestAppContext::single();
+    for count in [0, 20, 200, 1000] {
+        let global = Arc::new(
+            (0..count)
+                .map(|index| zzclawterm_core::ResolvedKeywordHighlightRule {
+                    id: format!("g{index}"),
+                    name: format!("rule {index}"),
+                    patterns: vec![format!("PATTERN_{index}")],
+                    color: "#123456".into(),
+                    enabled: true,
+                })
+                .collect::<Vec<_>>(),
+        );
+        let session = (0..count)
+            .map(|index| zzclawterm_core::KeywordHighlightRule {
+                id: format!("s{index}"),
+                name: format!("rule {index}"),
+                patterns: vec![format!("SESSION_{index}")],
+                color_dark: "#234567".into(),
+                color_light: "#345678".into(),
+                enabled: true,
+            })
+            .collect::<Vec<_>>();
+        for panes in [1, 4, 8] {
+            let surfaces = (0..panes)
+                .map(|_| cx.new(|_| TerminalSurface::new("cost-probe")))
+                .collect::<Vec<_>>();
+            for surface in &surfaces {
+                surface.update(&mut cx, |surface, cx| {
+                    surface.set_decorations_and_keywords(
+                        Vec::new(),
+                        global.clone(),
+                        false,
+                        "block",
+                    );
+                    surface.set_session_keyword_rules(session.clone(), cx);
+                });
+            }
+            let start = Instant::now();
+            for _ in 0..100 {
+                for _ in 0..panes {
+                    let mut old = global.as_ref().clone();
+                    for rule in &session {
+                        let resolved = zzclawterm_core::ResolvedKeywordHighlightRule {
+                            id: rule.id.clone(),
+                            name: rule.name.clone(),
+                            patterns: rule.patterns.clone(),
+                            color: rule.color_dark.clone(),
+                            enabled: rule.enabled,
+                        };
+                        if let Some(existing) = old.iter_mut().find(|r| r.id == rule.id) {
+                            *existing = resolved;
+                        } else {
+                            old.push(resolved);
+                        }
+                    }
+                    std::hint::black_box(old);
+                }
+            }
+            let old_us = start.elapsed().as_micros();
+            let start = Instant::now();
+            for _ in 0..100 {
+                for surface in &surfaces {
+                    surface.update(&mut cx, |surface, _| {
+                        std::hint::black_box(surface.set_decorations_and_keywords(
+                            Vec::new(),
+                            global.clone(),
+                            false,
+                            "block",
+                        ));
+                    });
+                }
+            }
+            println!(
+                "rule_cache count={count} panes={panes} iterations=100 old_merge_us={old_us} cached_sync_us={}",
+                start.elapsed().as_micros()
+            );
+        }
+    }
+}
+
+#[test]
+fn reading_highlight_master_switch_cancels_session_rules_and_restores_them() {
+    let mut cx = TestAppContext::single();
+    let surface = cx.new(|_| TerminalSurface::new("master"));
+    surface.update(&mut cx, |surface, cx| {
+        let rules = Arc::new(vec![zzclawterm_core::KeywordHighlightRule {
+            id: "temporary".into(),
+            patterns: vec!["ERROR".into()],
+            enabled: true,
+            color_dark: "#ff0000".into(),
+            color_light: "#0000ff".into(),
+            ..Default::default()
+        }]);
+        surface.set_keyword_highlight_source(true, rules.clone(), cx);
+        assert_eq!(surface.keyword_rules.len(), 1);
+        let enabled_epoch = surface
+            .keyword_highlight_cancel_epoch
+            .load(std::sync::atomic::Ordering::Acquire);
+        surface.set_keyword_highlight_source(false, rules.clone(), cx);
+        assert!(surface.keyword_rules.is_empty());
+        assert!(surface.keyword_highlights.is_none());
+        assert!(surface.keyword_highlight_deferred_task.is_none());
+        assert!(
+            surface
+                .keyword_highlight_cancel_epoch
+                .load(std::sync::atomic::Ordering::Acquire)
+                > enabled_epoch
+        );
+        surface.schedule_keyword_highlights(true, true, cx);
+        assert!(surface.keyword_highlight_task.is_none());
+        surface.set_keyword_highlight_source(true, rules, cx);
+        assert_eq!(surface.keyword_rules[0].id, "temporary");
+        surface.set_keyword_highlight_source(true, Arc::new(Vec::new()), cx);
+        assert!(surface.keyword_rules.is_empty());
+    });
+}
+
+#[test]
+fn reading_master_switch_rejects_in_flight_results_and_can_restart() {
+    let mut cx = TestAppContext::single();
+    let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
+    let surface = cx.new(|_| TerminalSurface::new("master-worker"));
+    let rules = Arc::new(vec![zzclawterm_core::KeywordHighlightRule {
+        id: "temporary".into(),
+        patterns: vec!["ERROR".into()],
+        enabled: true,
+        color_dark: "#ff0000".into(),
+        color_light: "#0000ff".into(),
+        ..Default::default()
+    }]);
+    surface.update(&mut cx, |surface, cx| {
+        let mut screen = TerminalScreen::new(80, 4);
+        screen.advance(b"ERROR pending");
+        install_keyword_test_frame(surface, Arc::new(screen.snapshot()));
+        surface.set_keyword_highlight_source(true, rules.clone(), cx);
+        assert!(surface.keyword_highlight_task.is_some());
+        surface.set_keyword_highlight_source(false, rules.clone(), cx);
+    });
+    cx.run_until_parked();
+    surface.update(&mut cx, |surface, cx| {
+        assert!(surface.keyword_highlights.is_none());
+        assert!(surface.keyword_highlight_task.is_none());
+        surface.set_keyword_highlight_source(true, rules, cx);
+    });
+    cx.run_until_parked();
+    surface.read_with(&cx, |surface, _| {
+        assert!(surface.keyword_highlight_task.is_none());
+        let snapshot = surface.snapshot.as_ref().unwrap();
+        assert!(
+            surface
+                .keyword_highlights
+                .as_ref()
+                .unwrap()
+                .matches_snapshot_rows(snapshot, surface.palette, 0..snapshot.row_count())
+        );
+    });
+}
+
+#[test]
+fn reading_highlight_fingerprint_is_reused_until_rules_or_match_config_change() {
+    let mut cx = TestAppContext::single();
+    let surface = cx.new(|_| TerminalSurface::new("fingerprint"));
+    surface.update(&mut cx, |surface, cx| {
+        let rules = Arc::new(vec![zzclawterm_core::KeywordHighlightRule {
+            id: "temporary".into(),
+            patterns: vec!["ERROR".into()],
+            enabled: true,
+            ..Default::default()
+        }]);
+        surface.set_keyword_highlight_source(true, rules.clone(), cx);
+        let original = surface.cached_keyword_config_key();
+        for _ in 0..100 {
+            assert!(!surface.set_keyword_highlight_source(true, rules.clone(), cx));
+            assert_eq!(surface.cached_keyword_config_key(), original);
+        }
+        assert_eq!(surface.keyword_config_key_computations, 1);
+        surface.set_line_roles(!surface.line_roles, cx);
+        assert_ne!(surface.cached_keyword_config_key(), original);
+        assert_eq!(surface.keyword_config_key_computations, 2);
+        surface.set_keyword_highlight_source(false, rules, cx);
+        assert_ne!(surface.cached_keyword_config_key(), original);
+        assert_eq!(surface.keyword_config_key_computations, 3);
+    });
+}
+
+#[test]
+#[ignore = "manual rule fingerprint cost probe"]
+fn reading_highlight_fingerprint_cost_probe() {
+    let mut cx = TestAppContext::single();
+    for count in [20, 200, 1000, 10000] {
+        let surface = cx.new(|_| TerminalSurface::new("fingerprint-cost"));
+        surface.update(&mut cx, |surface, cx| {
+            let rules = (0..count)
+                .map(|index| zzclawterm_core::KeywordHighlightRule {
+                    id: format!("s{index}"),
+                    name: format!("Rule {index}"),
+                    patterns: vec![
+                        format!("prefix_{index}_{}", "x".repeat(64)),
+                        format!("another_{index}"),
+                    ],
+                    color_dark: "#123456".into(),
+                    color_light: "#654321".into(),
+                    enabled: true,
+                })
+                .collect();
+            surface.set_session_keyword_rules(rules, cx);
+            let config = surface.keyword_highlight_config();
+            let expected =
+                zzclawterm_terminal_gpui::keywords::terminal_keyword_highlight_config_key(
+                    &surface.keyword_rules,
+                    config,
+                );
+            assert_eq!(surface.cached_keyword_config_key(), expected);
+            let start = Instant::now();
+            for _ in 0..1000 {
+                std::hint::black_box(
+                    zzclawterm_terminal_gpui::keywords::terminal_keyword_highlight_config_key(
+                        std::hint::black_box(&surface.keyword_rules),
+                        config,
+                    ),
+                );
+            }
+            let uncached_ns = start.elapsed().as_nanos() / 1000;
+            let start = Instant::now();
+            for _ in 0..100000 {
+                std::hint::black_box(
+                    std::hint::black_box(&mut *surface).cached_keyword_config_key(),
+                );
+            }
+            let cached_ns = start.elapsed().as_nanos() / 100000;
+            println!(
+                "fingerprint_cost rules={count} uncached_ns={uncached_ns} cached_ns={cached_ns}"
+            );
+            assert_eq!(surface.keyword_config_key_computations, 1);
+        });
+    }
+}
+
+#[test]
+fn repeated_tab_close_releases_parser_surface_and_snapshot_owners() {
+    use crate::features::test_support::app_with_visible_local_session;
+    use crate::models::TerminalFrameEvent;
+    use crate::test_support::TestConfigDir;
+
+    let root = TestConfigDir::new("zzclawterm-1348-desktop-lifetime");
+    let mut cx = TestAppContext::single();
+    let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
+    let app = app_with_visible_local_session(&mut cx, root.path(), "fixture");
+    let (template, pipeline) = app.update(&mut cx, |app, cx| {
+        let mut metadata = app.session.metadata("fixture").unwrap().clone();
+        metadata.disconnected = true;
+        app.session.mark_session_disconnected("fixture");
+        app.close_session("fixture".into(), cx);
+        (metadata, app.terminal.view.frame_pipeline.clone())
+    });
+    let payload =
+        b"synthetic terminal output 0123456789 abcdefghijklmnopqrstuvwxyz\r\n".repeat(10000);
+    for round in 0..20 {
+        let ids: Vec<_> = (0..2).map(|tab| format!("ui-{round}-{tab}")).collect();
+        app.update(&mut cx, |app, cx| {
+            for id in &ids {
+                app.session.register_session_metadata(id, template.clone());
+                app.session.select_active_session(id);
+                app.terminal
+                    .seed_session_view(id.clone(), String::new(), "UTF-8");
+                app.ensure_terminal_surface(id, cx);
+            }
+        });
+        pipeline.set_snapshot_priority(ids.clone());
+        for id in &ids {
+            pipeline.ensure_session(id, "UTF-8", 5000);
+            pipeline.resize_session(id, 160, 48);
+            pipeline.submit_output(id, payload.clone(), "UTF-8", 5000);
+        }
+        pipeline.finish_pending_output().unwrap();
+        let events = pipeline.take_events_for_transfer(&ids);
+        let frames: Vec<_> = ids
+            .iter()
+            .map(|id| {
+                events
+                    .iter()
+                    .filter_map(|event| match event {
+                        TerminalFrameEvent::Output(frame) if frame.session_id == *id => {
+                            frame.snapshot.clone()
+                        }
+                        _ => None,
+                    })
+                    .next_back()
+                    .expect("frame snapshot")
+            })
+            .collect();
+        drop(events);
+        let observations = app.update(&mut cx, |app, cx| {
+            ids.iter()
+                .zip(frames)
+                .map(|(id, snapshot)| {
+                    let surface = app.ensure_terminal_surface(id, cx);
+                    app.terminal.view.views.get_mut(id).unwrap().frame_snapshot =
+                        Some(snapshot.clone());
+                    let snapshot_weak = Arc::downgrade(&snapshot);
+                    let row_weak = Arc::downgrade(&snapshot.row_data[0]);
+                    let layout_weak = surface.update(cx, |surface, _| {
+                        surface.apply_frame_snapshot(TerminalSurfaceFrameSnapshot::new(
+                            snapshot.clone(),
+                            TerminalScrollVisualState {
+                                session_id: id.clone(),
+                                history: snapshot.history,
+                                scroll_offset: 0,
+                                scroll_residual_lines: 0.0,
+                                display_offset: 0,
+                                scrollback_len: snapshot.scrollback_len,
+                                viewport_rows: snapshot.viewport_rows,
+                                has_new_while_scrolled: false,
+                                performance_overlay: None,
+                                skipped_output_chars: 0,
+                            },
+                        ));
+                        Arc::downgrade(&surface.layout_cache)
+                    });
+                    (surface.downgrade(), snapshot_weak, row_weak, layout_weak)
+                })
+                .collect::<Vec<_>>()
+        });
+        app.update(&mut cx, |app, cx| {
+            for id in &ids {
+                app.close_session(id.clone(), cx);
+            }
+            assert!(app.terminal.view.views.is_empty());
+            assert!(app.terminal.view.surfaces.is_empty());
+            assert!(app.session.ordered_sessions().is_empty());
+        });
+        pipeline.finish_pending_output().unwrap();
+        app.update(&mut cx, |app, cx| {
+            while pipeline.queued_event_count() > 0
+                || !app.terminal.view.pending_frame_events.is_empty()
+            {
+                app.drain_terminal_frame_events(cx);
+            }
+        });
+        cx.run_until_parked();
+        for (surface, snapshot, row, layout) in observations {
+            assert!(
+                surface.upgrade().is_none(),
+                "surface survived round {round}"
+            );
+            assert_eq!(
+                (
+                    snapshot.strong_count(),
+                    row.strong_count(),
+                    layout.strong_count()
+                ),
+                (0, 0, 0),
+                "view payload survived round {round}"
+            );
+        }
+        for id in ids {
+            assert!(pipeline.take_session_for_transfer(id).unwrap().is_none());
+        }
+    }
 }

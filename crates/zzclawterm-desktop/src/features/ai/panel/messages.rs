@@ -1,21 +1,20 @@
 use std::collections::HashSet;
+use zzclawterm_ui::notification::{ZzClawNotificationKind, ZzClawNotificationWindowExt as _};
 
-use gpui::{
-    AnyElement, App, ClickEvent, Context, FontWeight, IntoElement, SharedString, Window, div,
-    prelude::*, px, relative, rgb,
-};
+use gpui::{AnyElement, ClipboardItem, Context, FontWeight, IntoElement, div, prelude::*, px, rgb};
 use rust_i18n::t;
 use zzclawterm_core::ai::{AiAgentStepStatus, AiCommandCard, AiMessage, AiMessageRole, RiskLevel};
-use zzclawterm_ui::chat::{ZzClawDisclosure, ZzClawShimmerText, running_indicator};
+use zzclawterm_ui::chat::{ZzClawShimmerText, running_indicator};
 use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant};
 
 use crate::features::ai::is_agent_command_card;
-use crate::features::ai::panel::components::{agent_kind_display_name, ai_command_target_label};
+use crate::features::ai::panel::components::ai_command_target_label;
 use crate::features::ai::panel::texts::TextOwner;
 use crate::features::ai::panel::tool_call::{AiToolCallView, tool_call_title};
 use crate::features::ai::panel::transcript::AiTranscriptRow;
 use crate::features::ai::panel::{AiAgentStepPresentation, AiPanel, AiPanelSnapshot};
 use crate::features::ai::presentation::{AiAgentStepKind, AiCommandPhase, AiResponsePhase};
+use crate::features::formatting::format_ai_message_time;
 use crate::features::runtime_jobs::AiAgentStepView;
 use crate::features::shell::gpui_code_font_family;
 
@@ -121,7 +120,7 @@ impl AiPanelSnapshot {
                         let owns_source = step.source_message_id.as_deref() == Some(message_id);
                         let fallback = self.step_is_active(step.step_index)
                             && self.streaming_assistant_id.as_deref() == Some(message_id)
-                            && step.source_message_id.as_deref().is_none_or(|id| {
+                            && !step.source_message_id.as_deref().is_some_and(|id| {
                                 self.messages.iter().any(|message| message.id == id)
                             });
                         if !owns_source && !fallback {
@@ -183,119 +182,8 @@ impl AiPanelSnapshot {
     }
 }
 
-pub(super) fn disclosure(
-    id: String,
-    label: impl Into<SharedString>,
-    open: bool,
-    on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
-) -> AnyElement {
-    let selector = id.clone();
-    let content_selector = format!("{id}-content");
-    div()
-        .debug_selector(move || selector.clone())
-        .flex()
-        .justify_start()
-        .items_center()
-        .child(
-            div()
-                .flex_none()
-                .debug_selector(move || content_selector.clone())
-                .child(ZzClawDisclosure::new(id, label, open).on_click(on_click)),
-        )
-        .into_any_element()
-}
-
-fn secondary(
-    id: String,
-    label: impl Into<SharedString>,
-    variant: ZzClawButtonVariant,
-    on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
-) -> AnyElement {
-    let selector = id.clone();
-    div()
-        .debug_selector(move || selector.clone())
-        .child(
-            ZzClawButton::new(id, label)
-                .small()
-                .compact()
-                .height(px(24.))
-                .variant(variant)
-                .on_click(on_click),
-        )
-        .into_any_element()
-}
-
-fn thinking_indicator(id: &str, label: impl Into<SharedString>) -> AnyElement {
-    let selector = format!("ai-thinking-{id}");
-    div()
-        .debug_selector({
-            let selector = selector.clone();
-            move || selector.clone()
-        })
-        .child(
-            ZzClawShimmerText::new(label)
-                .text_size(px(11.))
-                .line_height(px(16.))
-                .id(selector)
-                .duration(std::time::Duration::from_secs(2)),
-        )
-        .into_any_element()
-}
-
-/// Bounded, Unicode-safe text for previews; the original payload remains expandable.
-pub(super) fn text_preview(text: &str, lines: usize, characters: usize) -> String {
-    let joined = text.lines().take(lines).collect::<Vec<_>>().join("\n");
-    let preview: String = joined.chars().take(characters).collect();
-    if preview.len() < text.trim_end().len() {
-        format!("{preview}…")
-    } else {
-        preview
-    }
-}
-
-pub(super) fn command_heading(card: &AiCommandCard) -> String {
-    if !matches!(card.title.trim(), "" | "Agent Command") {
-        return card.title.clone();
-    }
-    let explanation = card.explanation.trim();
-    if explanation.is_empty() {
-        return t!("ai.terminalCommand").to_string();
-    }
-    let clause = explanation
-        .split(['\n', '，', '。', ',', ';', '；'])
-        .next()
-        .unwrap_or(explanation);
-    text_preview(clause, 1, 80)
-}
-
-fn step_heading(step: &AiAgentStepView) -> String {
-    match step.kind {
-        AiAgentStepKind::Planning => t!("ai.thinking").to_string(),
-        AiAgentStepKind::ToolProgress => {
-            let name = step
-                .title
-                .trim()
-                .strip_prefix("Tool ")
-                .unwrap_or(step.title.trim());
-            let key = match name {
-                "get_environment" => "ai.activityEnvironment",
-                "session_get" => "ai.activitySession",
-                "terminal_execute" | "execute_command" => "ai.terminalCommand",
-                "terminal_recent_output" => "ai.activityTerminalOutput",
-                "sftp_list" => "ai.activityListFiles",
-                "sftp_stat" => "ai.activityFileInfo",
-                "sftp_read_text" => "ai.activityReadFile",
-                "tool_output_read" => "ai.activityToolOutput",
-                "request_user_input" => "ai.harness.waitingForUser",
-                "update_plan" => "ai.harness.plan",
-                _ if step.status == AiAgentStepStatus::Tool => "ai.preparingNextCommand",
-                _ => "ai.workingOnStep",
-            };
-            t!(key).to_string()
-        }
-        _ => step.title.clone(),
-    }
-}
+pub(super) use zzclawterm_ai_gpui::messages::{command_heading, disclosure, text_preview};
+use zzclawterm_ai_gpui::messages::{secondary, step_heading};
 
 impl AiPanel {
     pub(super) fn ai_message_bubble(
@@ -326,41 +214,12 @@ impl AiPanel {
         snapshot: &AiPanelSnapshot,
         live: bool,
     ) -> AnyElement {
-        let palette = snapshot.chrome.palette;
-        let name = agent_kind_display_name(&snapshot.agent_kind);
-        let title = if snapshot.agent_mode {
-            format!("{name} {}", t!("ai.modeAgent"))
-        } else {
-            name.to_string()
-        };
-        let status = if live {
-            t!("ai.activity.running")
-        } else {
-            t!("ai.activity.completed")
-        };
-        div()
-            .debug_selector(|| "ai-agent-turn".to_string())
-            .flex()
-            .items_center()
-            .gap_2()
-            .child(
-                div()
-                    .text_size(px(12.))
-                    .font_weight(FontWeight(600.))
-                    .text_color(rgb(palette.text))
-                    .child(title),
-            )
-            .child(
-                div()
-                    .text_size(px(11.))
-                    .text_color(rgb(if live {
-                        palette.link
-                    } else {
-                        palette.text_muted
-                    }))
-                    .child(status),
-            )
-            .into_any_element()
+        zzclawterm_ai_gpui::messages::agent_turn_header(
+            snapshot.chrome.palette,
+            &snapshot.agent_label,
+            snapshot.agent_mode,
+            live,
+        )
     }
 
     pub(super) fn ai_final_message(
@@ -398,180 +257,80 @@ impl AiPanel {
             .map(|content| content.display.as_str())
             .unwrap_or_default();
         let reasoning = prepared.and_then(|content| content.reasoning.as_deref());
-        let mut body = div()
-            .id(SharedString::from(format!("ai-msg-{}", message.id)))
-            .debug_selector({
-                let id = message.id.clone();
-                move || format!("ai-message-{id}")
-            })
-            .min_w_0()
-            .when(!is_user, |body| body.w_full())
-            .flex()
-            .flex_col()
-            .gap_2()
-            .text_size(px(12.))
-            .line_height(px(18.))
-            .text_color(rgb(palette.text))
-            .when(is_user, |body| {
-                body.max_w(relative(0.85))
-                    .rounded_md()
-                    .border_1()
-                    .border_color(rgb(palette.border))
-                    .bg(rgb(palette.hover))
-                    .p_2()
-            });
-        if !is_user && !activity && !final_answer {
-            body = body.child(self.ai_agent_turn_header(snapshot, streaming && snapshot.running));
-        }
-        if activity {
-            if let Some(_reasoning) = reasoning.filter(|text| {
+        let show_thought = if activity {
+            reasoning.is_some_and(|text| {
                 text.trim() != display.trim()
                     && !message
                         .command_cards
                         .iter()
                         .any(|card| card.explanation.trim() == text.trim())
-            }) {
-                let open = snapshot.activity_thought_open(&message.id);
-                let id = message.id.clone();
-                body = body.child(
-                    div()
-                        .flex()
-                        .items_center()
-                        .gap_1()
-                        .text_color(rgb(palette.text_muted))
-                        .child(disclosure(
-                            format!("ai-thought-toggle-{id}"),
-                            t!("ai.thoughtProcess"),
-                            open,
-                            cx.listener(move |panel, _, _, cx| {
-                                let id = id.clone();
-                                panel.with_app(cx, move |app, cx| {
-                                    app.ai.toggle_message_thought(id);
-                                    app.defer_ai_panel_snapshot_flush(cx);
-                                });
-                            }),
-                        ))
-                        .when(thinking, |header| {
-                            header.child(thinking_indicator(&message.id, activity_label.clone()))
-                        }),
-                );
-                if open {
-                    body = body.child(
-                        div()
-                            .min_w_0()
-                            .w_full()
-                            .text_color(rgb(palette.text_muted))
-                            .child(self.selectable_text(
-                                TextOwner::Message(message.id.clone()),
-                                "thought",
-                                false,
-                                cx,
-                            )),
-                    );
+            })
+        } else {
+            reasoning.is_some() && !final_answer
+        };
+        let thought_open = if activity {
+            snapshot.activity_thought_open(&message.id)
+        } else {
+            snapshot.expanded_message_thoughts.contains(&message.id)
+        };
+        let show_answer =
+            zzclawterm_ai_gpui::messages::show_message_answer(message, display, reasoning_only);
+        let thought = (show_thought && thought_open).then(|| {
+            self.selectable_text(TextOwner::Message(message.id.clone()), "thought", false, cx)
+        });
+        let answer = show_answer.then(|| {
+            self.selectable_text(
+                TextOwner::Message(message.id.clone()),
+                "answer",
+                !is_user,
+                cx,
+            )
+        });
+        let mut details = Vec::new();
+        if !reasoning_only {
+            // The final row owns cards and steps; the adjacent reasoning row must not repeat them.
+            let mut shown = HashSet::new();
+            for card in &message.command_cards {
+                if shown.insert(&card.id)
+                    && snapshot.card_owner(&card.id) == Some(message.id.as_str())
+                {
+                    details.push(if activity {
+                        self.ai_execution_command_view(snapshot, card.clone(), cx)
+                    } else {
+                        self.ai_command_card_view(snapshot, card.clone(), cx)
+                    });
                 }
             }
-        } else if let Some(_reasoning) = reasoning.filter(|_| !final_answer) {
-            let open = snapshot.expanded_message_thoughts.contains(&message.id);
-            let id = message.id.clone();
-            let header = disclosure(
-                format!("ai-thought-toggle-{id}"),
-                t!("ai.thoughtProcess"),
-                open,
-                cx.listener(move |panel, _, _, cx| {
-                    let id = id.clone();
-                    panel.with_app(cx, move |app, cx| {
-                        app.ai.toggle_message_thought(id);
-                        app.defer_ai_panel_snapshot_flush(cx);
-                    });
-                }),
-            );
-            body = body.child(
-                div()
-                    .flex()
-                    .items_center()
-                    .gap_1()
-                    .text_color(rgb(palette.text_muted))
-                    .child(header)
-                    .when(thinking, |header| {
-                        header.child(thinking_indicator(&message.id, activity_label.clone()))
-                    }),
-            );
-            if open {
-                body = body.child(
-                    div()
-                        .min_w_0()
-                        .w_full()
-                        .text_color(rgb(palette.text_muted))
-                        .child(self.selectable_text(
-                            TextOwner::Message(message.id.clone()),
-                            "thought",
-                            false,
-                            cx,
-                        )),
-                );
+            for step in snapshot.message_steps(&message.id) {
+                details.push(self.ai_agent_step_card_inner(snapshot, step.clone(), activity, cx));
             }
-        } else if thinking {
-            body = body.child(
-                div()
-                    .text_color(rgb(palette.text_muted))
-                    .child(thinking_indicator(&message.id, activity_label.clone())),
-            );
         }
-        // Native calls project the same explanation into both payloads. Suppress only
-        // an exact duplicate in presentation, retaining saved text and legacy notes.
-        let duplicate_explanation = !is_user
-            && !message.command_cards.is_empty()
-            && message.command_cards.iter().all(|card| {
-                !card.explanation.trim().is_empty() && card.explanation.trim() == display.trim()
-            });
-        if !reasoning_only && !display.is_empty() && !duplicate_explanation {
-            body = body.child(if is_user {
-                self.selectable_text(TextOwner::Message(message.id.clone()), "answer", false, cx)
-            } else {
-                div()
-                    .debug_selector({
-                        let id = message.id.clone();
-                        move || format!("ai-answer-{id}")
-                    })
-                    .min_w_0()
-                    .w_full()
-                    .child(self.selectable_text(
-                        TextOwner::Message(message.id.clone()),
-                        "answer",
-                        true,
-                        cx,
-                    ))
-                    .into_any_element()
-            });
-        }
-        let mut shown = HashSet::new();
-        for card in &message.command_cards {
-            if shown.insert(&card.id) && snapshot.card_owner(&card.id) == Some(message.id.as_str())
-            {
-                body = body.child(if activity {
-                    self.ai_execution_command_view(snapshot, card.clone(), cx)
-                } else {
-                    self.ai_command_card_view(snapshot, card.clone(), cx)
+        let id = message.id.clone();
+        zzclawterm_ai_gpui::messages::message_bubble(
+            zzclawterm_ai_gpui::messages::MessageBubble {
+                id: message.id.clone(),
+                palette,
+                is_user,
+                activity,
+                show_thought,
+                thought_open,
+                thinking: thinking.then(|| activity_label.into()),
+                header: (!is_user && !activity && !final_answer)
+                    .then(|| self.ai_agent_turn_header(snapshot, streaming && snapshot.running)),
+                thought,
+                answer,
+                details,
+                copy_text: show_answer.then(|| display.to_string()),
+                timestamp: format_ai_message_time(&message.created_at),
+            },
+            cx.listener(move |panel, _, _, cx| {
+                let id = id.clone();
+                panel.with_app(cx, move |app, cx| {
+                    app.ai.toggle_message_thought(id);
+                    app.defer_ai_panel_snapshot_flush(cx);
                 });
-            }
-        }
-        for step in snapshot.message_steps(&message.id) {
-            body = body.child(self.ai_agent_step_card_inner(snapshot, step.clone(), activity, cx));
-        }
-        if is_user {
-            // The transcript already leaves 8px under every row. A user bubble
-            // needs a little more air so it separates from the turns around it.
-            return div()
-                .w_full()
-                .min_w_0()
-                .pt(px(6.))
-                .pb(px(6.))
-                .flex()
-                .justify_end()
-                .child(body)
-                .into_any_element();
-        }
-        body.into_any_element()
+            }),
+        )
     }
 
     pub(super) fn ai_agent_step_card(
@@ -1254,11 +1013,14 @@ impl AiPanel {
             format!("ai-command-copy-{key}"),
             t!("ai.copyCommand"),
             ZzClawButtonVariant::Ghost,
-            cx.listener(move |panel, _, _, cx| {
-                let command = command.clone();
-                panel.with_app(cx, move |app, cx| {
-                    app.copy_text_with_feedback("copy-ai-command", command, cx);
-                });
+            cx.listener(move |_, _, window, cx| {
+                cx.write_to_clipboard(ClipboardItem::new_string(command.clone()));
+                window.notify_operation(
+                    "copy-ai-command",
+                    ZzClawNotificationKind::Success,
+                    t!("common.copied").to_string(),
+                    cx,
+                );
             }),
         ));
         if phase.offers_reuse() {

@@ -34,6 +34,14 @@ For the Windows portable edition, extract the zip and run `ZzClawTerm.exe`; conf
 
 An installed Tauri release can use its existing signed updater once to migrate to the GPUI installer. The old Tauri portable updater only accepts one application executable and cannot carry the RDP/VNC helper processes required by GPUI. Download the complete GPUI portable zip, copy the old `data/` directory into the new directory, and do not replace only `ZzClawTerm.exe`.
 
+### Install native components on demand
+
+The main package includes the application and MCP helper. Install SPICE, RDP Builtin, VNC, and Android from the Plugins panel as needed; the Android component includes ADB, the screen helper, and FFmpeg. The first connection asks before downloading, then resumes if the connection request is still valid. Windows Native RDP uses the system component and does not require RDP Builtin.
+
+The Plugins panel supports download progress, cancellation, enabling/disabling, uninstalling, and importing officially signed component ZIPs. For offline installation, enter the ZIP path in the package path field and click the component's import button. Components must support the application's version and target platform. Compatible installed versions remain available after application upgrades; component updates are manual.
+
+When migrating an old portable package to the slim layout, quit the application and back up the complete `data/` directory. Extract the slim package into a new directory and copy the complete `data/` directory into it, leaving old helpers and runtime libraries behind. Reinstall components when first needed. Later slim-package upgrades preserve components and user data.
+
 ### macOS
 
 Download the `.dmg` installer from the [GitHub repository](https://github.com/jackfahdin/ZzClawTerm) or [Releases](https://github.com/jackfahdin/ZzClawTerm/releases), then drag ZzClawTerm into `/Applications`.

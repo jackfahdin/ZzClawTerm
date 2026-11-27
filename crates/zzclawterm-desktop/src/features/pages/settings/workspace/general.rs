@@ -82,7 +82,7 @@ impl SettingsPanel {
                     .child(settings_form_row(
                         palette,
                         t!("settings.headerStatus"),
-                        Some(SharedString::from(t!("settings.headerStatusDesc"))),
+                        None,
                         self.settings_select_control(
                             "settings.general.header-status",
                             std::iter::once(ZzClawSelectOption::new(
@@ -132,14 +132,30 @@ impl SettingsPanel {
                                 this.toggle_confirm_on_close(cx);
                             }),
                         ),
+                    ))
+                    .child(settings_form_row(
+                        palette,
+                        t!("settings.openNewConnectionAfterSave"),
+                        Some(SharedString::from(t!(
+                            "settings.openNewConnectionAfterSaveDesc"
+                        ))),
+                        settings_switch(
+                            palette,
+                            "general-open-new-connection-after-save",
+                            self.settings.summary().open_new_connection_after_save,
+                            cx.listener(|this, _, _, cx| {
+                                this.toggle_open_new_connection_after_save(cx);
+                            }),
+                        ),
                     )),
             ))
+            .child(self.connection_types_settings_section(cx))
             .child(self.startup_settings_section(cx))
             .child(self.data_directory_section(cx))
             .child(settings_form_section(
                 palette,
                 Some(t!("settings.diagnostics")),
-                Some(t!("settings.diagnosticsDesc")),
+                None,
                 div()
                     .flex()
                     .flex_col()
@@ -147,7 +163,7 @@ impl SettingsPanel {
                     .child(settings_form_row(
                         palette,
                         t!("settings.logLevel"),
-                        Some(SharedString::from(t!("settings.logLevelDesc"))),
+                        None,
                         self.settings_select_control(
                             "settings.general.diagnostics-level",
                             vec![

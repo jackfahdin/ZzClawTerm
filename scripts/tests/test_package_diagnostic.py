@@ -39,8 +39,17 @@ def source_files(revision: str | None = None) -> list[str]:
 
 def populate(source: Path, revision: str | None = None) -> None:
     for name in source_files(revision):
-        data = ((ROOT / name).read_bytes() if revision is None else subprocess.check_output(
-            ["git", "show", f"{revision}:{name}"], cwd=ROOT))
+        if revision is None:
+            data = (ROOT / name).read_bytes()
+        else:
+            try:
+                data = subprocess.check_output(
+                    ["git", "show", f"{revision}:{name}"], cwd=ROOT, stderr=subprocess.DEVNULL
+                )
+            except subprocess.CalledProcessError:
+                data = subprocess.check_output(
+                    ["git", "show", f"{revision}:{name.replace('zzclawterm', 'nyaterm')}"], cwd=ROOT
+                )
         path = source / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data)

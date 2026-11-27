@@ -3,15 +3,14 @@ use crate::features::runtime_jobs::StatsJobResult;
 use futures::channel::mpsc::UnboundedReceiver;
 use std::collections::HashMap;
 use std::sync::Arc;
-use std::time::{Duration, Instant};
-use zzclawterm_remote_ops::stats::{
-    CpuUsageSource, NetworkSummaryInfo, RemoteStats, RemoteStatsSampler,
-};
+use std::time::Instant;
+pub(in crate::features) use zzclawterm_remote_monitor_gpui::presentation::StatsPresentationState;
+use zzclawterm_remote_ops::stats::{CpuUsageSource, RemoteStats, RemoteStatsSampler};
 
 mod network;
 #[cfg(test)]
 use network::NetworkHistorySample;
-use network::{NetworkChart, NetworkSessionState};
+use network::NetworkSessionState;
 
 pub(in crate::features) enum StatsApplyOutcome {
     Ignored,
@@ -35,6 +34,7 @@ pub(super) struct StatsPaneState {
     job: RemoteJobState<StatsJobResult>,
     status: String,
     cpu_expanded: bool,
+    memory_expanded: bool,
     manual_job_id: Option<u64>,
     warmup_retry_pending: bool,
     warmup_retry_attempted: bool,
@@ -55,43 +55,6 @@ struct IconProbe {
     pending_job: Option<u64>,
     retry_after: Option<Instant>,
     finished: bool,
-}
-
-#[derive(Clone)]
-pub(in crate::features) struct StatsPresentationState {
-    pub data: Option<Arc<RemoteStats>>,
-    pub network_chart: Arc<NetworkChart>,
-    pub network_interfaces_expanded: bool,
-    pub last_success_at: Option<Instant>,
-    #[cfg(test)]
-    pub network_history: Arc<[NetworkHistorySample]>,
-    pub selected_network_interface: Option<String>,
-    pub cpu_expanded: bool,
-    pub pending: bool,
-    pub error: bool,
-    pub consecutive_refresh_failures: u8,
-}
-
-impl StatsPresentationState {
-    pub(in crate::features) fn stale(&self, now: Instant, interval: Duration) -> bool {
-        self.error
-            || self.last_success_at.is_some_and(|at| {
-                now.saturating_duration_since(at)
-                    > zzclawterm_remote_ops::stats::network_stale_after(interval)
-            })
-    }
-
-    pub(in crate::features) fn network_traffic(&self) -> Option<NetworkSummaryInfo> {
-        let stats = self.data.as_ref()?;
-        match self.selected_network_interface.as_deref() {
-            Some(nic) => stats
-                .networks
-                .iter()
-                .find(|network| network.nic == nic)
-                .and_then(|network| network.traffic()),
-            None => stats.network_traffic(),
-        }
-    }
 }
 
 impl StatsPaneState {
@@ -197,7 +160,7 @@ impl StatsPaneState {
     }
 
     #[cfg(test)]
-    fn active_network_history(&self) -> Arc<[NetworkHistorySample]> {
+    pub(super) fn active_network_history(&self) -> Arc<[NetworkHistorySample]> {
         self.active_session_id
             .as_deref()
             .and_then(|session_id| self.network_sessions.get(session_id))
@@ -340,6 +303,11 @@ impl StatsPaneState {
         self.touch();
     }
 
+    pub(super) fn toggle_memory_expanded(&mut self) {
+        self.memory_expanded = !self.memory_expanded;
+        self.touch();
+    }
+
     pub(super) fn reset_for_session_switch(&mut self) {
         self.job.reset_for_session_switch();
         self.manual_job_id = None;
@@ -359,6 +327,7 @@ impl StatsPaneState {
             job: RemoteJobState::new(),
             status: "start an SSH session to inspect remote stats".to_string(),
             cpu_expanded: false,
+            memory_expanded: false,
             manual_job_id: None,
             warmup_retry_pending: false,
             warmup_retry_attempted: false,
@@ -409,14 +378,13 @@ impl StatsPaneState {
                 .as_deref()
                 .and_then(|id| self.snapshots.get(id))
                 .cloned(),
-            #[cfg(test)]
-            network_history: self.active_network_history(),
             selected_network_interface: self
                 .active_session_id
                 .as_ref()
                 .and_then(|id| self.selected_network_interfaces.get(id))
                 .cloned(),
             cpu_expanded: self.cpu_expanded,
+            memory_expanded: self.memory_expanded,
             pending: self.is_pending(),
             error: failures > 0,
             consecutive_refresh_failures: failures,
@@ -768,15 +736,15 @@ mod tests {
                 tx_bytes_per_sec: 200.,
             }
         );
-        assert_eq!(presentation.network_history[0].traffic(interface), None);
+        assert_eq!(state.active_network_history()[0].traffic(interface), None);
         assert_eq!(
-            presentation.network_history[1].traffic(interface),
+            state.active_network_history()[1].traffic(interface),
             presentation.network_traffic()
         );
-        assert!(presentation.network_history[0].sampled_at >= started);
+        assert!(state.active_network_history()[0].sampled_at >= started);
         assert!(
-            presentation.network_history[1].sampled_at
-                >= presentation.network_history[0].sampled_at
+            state.active_network_history()[1].sampled_at
+                >= state.active_network_history()[0].sampled_at
         );
         let revision = state.revision();
         assert!(!state.select_network_interface("a", Some("eth1")));
@@ -831,7 +799,7 @@ mod tests {
         state.clear_stats_sample("a");
         let presentation = state.stats_presentation();
         assert!(presentation.selected_network_interface.is_none());
-        assert!(presentation.network_history.is_empty());
+        assert!(state.active_network_history().is_empty());
         state.apply_data("a", stats(&[("eth1", 50., 60.)]));
         assert!(
             state
@@ -862,7 +830,7 @@ mod tests {
             50.
         );
         assert!(
-            presentation.network_history[1]
+            state.active_network_history()[1]
                 .traffic(Some("eth1"))
                 .is_none()
         );

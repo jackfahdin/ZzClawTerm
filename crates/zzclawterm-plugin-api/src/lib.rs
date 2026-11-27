@@ -1,4 +1,24 @@
 //! Plugin ABI constants and optional guest SDK, derived from the host's WIT.
+pub mod protocol;
+
+#[cfg(feature = "guest")]
+pub mod host {
+    use crate::protocol::{HostRequest, TaskEvent};
+
+    pub fn submit(request: &HostRequest) -> Result<u64, String> {
+        let bytes = serde_json::to_vec(request).map_err(|_| "Cannot encode host request")?;
+        crate::bindings::nyaterm::plugin::host::submit(&bytes)
+    }
+
+    pub fn poll(task: u64) -> Result<TaskEvent, String> {
+        let bytes = crate::bindings::nyaterm::plugin::host::poll(task)?;
+        serde_json::from_slice(&bytes).map_err(|_| "Invalid host response".into())
+    }
+
+    pub fn cancel(task: u64) -> Result<(), String> {
+        crate::bindings::nyaterm::plugin::host::cancel(task)
+    }
+}
 pub mod abi {
     include!(concat!(env!("OUT_DIR"), "/abi_version.rs"));
 }
@@ -9,7 +29,7 @@ pub mod bindings {
 }
 
 #[cfg(feature = "guest")]
-pub use bindings::zzclawterm::plugin::types::{
+pub use bindings::nyaterm::plugin::types::{
     ActionInput, ActionResult, Argument, CommandDraft, ErrorKind, Identity, PluginError, Value,
     Version,
 };
@@ -27,6 +47,7 @@ pub trait Plugin: Default {
         Ok(())
     }
     fn invoke(&mut self, input: ActionInput) -> Result<ActionResult, PluginError>;
+    fn task_ready(&mut self, _task: u64) {}
     fn shutdown(&mut self) {}
 }
 
@@ -37,7 +58,7 @@ macro_rules! register_plugin {
     ($plugin:ty) => {
         #[cfg(target_arch = "wasm32")]
         #[used]
-        #[unsafe(link_section = "zzclawterm:plugin-api")]
+        #[unsafe(link_section = "nyaterm:plugin-api")]
         static ZZCLAWTERM_PLUGIN_API_VERSION: [u8; $crate::abi::API_VERSION_BYTES.len()] =
             $crate::abi::API_VERSION_BYTES;
 
@@ -54,6 +75,7 @@ macro_rules! register_plugin {
                 ZZCLAWTERM_PLUGIN.with(|p| $crate::Plugin::invoke(&mut *p.borrow_mut(), input))
             }
             fn shutdown() { ZZCLAWTERM_PLUGIN.with(|p| $crate::Plugin::shutdown(&mut *p.borrow_mut())); }
+            fn task_ready(task: u64) { ZZCLAWTERM_PLUGIN.with(|p| $crate::Plugin::task_ready(&mut *p.borrow_mut(), task)); }
         }
         $crate::bindings::export!(ZzClawTermGuest with_types_in $crate::bindings);
     };
@@ -65,7 +87,7 @@ mod tests {
 
     #[test]
     fn sdk_version_and_marker_match_the_wit_package() {
-        let declaration = format!("package zzclawterm:plugin@{};", abi::API_VERSION_TEXT);
+        let declaration = format!("package nyaterm:plugin@{};", abi::API_VERSION_TEXT);
         assert!(
             include_str!("../wit/plugin.wit")
                 .lines()

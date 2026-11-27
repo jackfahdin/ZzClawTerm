@@ -134,7 +134,33 @@ pub fn action_button_enabled(
         .when(enabled, |this| this.on_click(on_click))
 }
 
+/// Linear completion progress bar (`0.0..=1.0`) for downloads and tasks.
 pub fn progress_bar(palette: ThemePalette, ratio: f64) -> impl IntoElement {
+    let clamped = ratio.clamp(0., 1.) as f32;
+    styled_progress_bar(palette, ratio, completion_progress_color(palette, clamped))
+}
+
+/// Resource utilization meter (`0.0..=1.0`) with warning and critical load thresholds.
+pub fn resource_progress_bar(palette: ThemePalette, ratio: f64) -> impl IntoElement {
+    let clamped = ratio.clamp(0., 1.) as f32;
+    styled_progress_bar(palette, ratio, resource_progress_color(palette, clamped))
+}
+
+fn completion_progress_color(palette: ThemePalette, _ratio: f32) -> u32 {
+    palette.primary
+}
+
+fn resource_progress_color(palette: ThemePalette, ratio: f32) -> u32 {
+    if ratio >= 0.9_f32 {
+        0xfb7185
+    } else if ratio >= 0.7_f32 {
+        palette.warning
+    } else {
+        palette.primary
+    }
+}
+
+fn styled_progress_bar(palette: ThemePalette, ratio: f64, fill: u32) -> gpui::Div {
     let ratio = ratio.clamp(0., 1.) as f32;
     div()
         .h(px(5.))
@@ -147,13 +173,7 @@ pub fn progress_bar(palette: ThemePalette, ratio: f64) -> impl IntoElement {
                 .h(px(5.))
                 .w(gpui::relative(ratio))
                 .rounded_sm()
-                .bg(if ratio >= 0.9_f32 {
-                    rgb(0xfb7185)
-                } else if ratio >= 0.7_f32 {
-                    rgb(palette.warning)
-                } else {
-                    rgb(palette.primary)
-                }),
+                .bg(rgb(fill)),
         )
 }
 
@@ -161,6 +181,38 @@ pub fn menu_item(
     palette: ThemePalette,
     id: impl Into<String>,
     label: impl Into<String>,
+    icon_path: Option<&'static str>,
+    enabled: bool,
+    on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
+) -> impl IntoElement {
+    menu_item_with_shortcut_inner(palette, id, label, None, icon_path, enabled, on_click)
+}
+
+pub fn menu_item_with_shortcut(
+    palette: ThemePalette,
+    id: impl Into<String>,
+    label: impl Into<String>,
+    shortcut: impl Into<String>,
+    icon_path: Option<&'static str>,
+    enabled: bool,
+    on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
+) -> impl IntoElement {
+    menu_item_with_shortcut_inner(
+        palette,
+        id,
+        label,
+        Some(shortcut.into()),
+        icon_path,
+        enabled,
+        on_click,
+    )
+}
+
+fn menu_item_with_shortcut_inner(
+    palette: ThemePalette,
+    id: impl Into<String>,
+    label: impl Into<String>,
+    shortcut: Option<String>,
     icon_path: Option<&'static str>,
     enabled: bool,
     on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
@@ -199,6 +251,16 @@ pub fn menu_item(
             )
         })
         .child(div().min_w_0().flex_1().child(label))
+        .when_some(shortcut, |this, shortcut| {
+            this.child(
+                div()
+                    .flex_none()
+                    .pl_1()
+                    .text_xs()
+                    .text_color(icon_color)
+                    .child(shortcut),
+            )
+        })
 }
 
 pub fn menu_separator(palette: ThemePalette) -> impl IntoElement {
@@ -297,12 +359,94 @@ fn panel_header_shell(
         })
 }
 
+pub fn number_input_box_from_state(
+    id: SharedString,
+    palette: crate::ThemePalette,
+    field: Entity<ZzClawNumberInputState>,
+) -> impl IntoElement {
+    div()
+        .id(id)
+        // The form or toolbar owns the width, just as for text inputs and selects.
+        .w_full()
+        .h(px(NYA_FORM_CONTROL_HEIGHT_PX))
+        .min_w_0()
+        .flex()
+        .items_center()
+        .child(
+            div()
+                .min_w_0()
+                .flex_1()
+                .text_xs()
+                .text_color(rgb(palette.text))
+                .child(ZzClawNumberInput::new(&field)),
+        )
+}
+
+pub fn format_file_size(size: Option<u64>) -> String {
+    let Some(size) = size else {
+        return String::new();
+    };
+    if size >= 1024 * 1024 {
+        format!("{:.1} MiB", size as f64 / 1024. / 1024.)
+    } else if size >= 1024 {
+        format!("{:.1} KiB", size as f64 / 1024.)
+    } else {
+        format!("{size} B")
+    }
+}
+
+pub fn gpui_code_font_family() -> &'static str {
+    if cfg!(target_os = "windows") {
+        "Consolas"
+    } else {
+        "JetBrains Mono"
+    }
+}
+
+pub fn compact_id(value: &str) -> String {
+    let trimmed = value.trim();
+    if trimmed.chars().count() <= 12 {
+        trimmed.to_string()
+    } else {
+        let prefix: String = trimmed.chars().take(8).collect();
+        let suffix: String = trimmed
+            .chars()
+            .rev()
+            .take(4)
+            .collect::<Vec<_>>()
+            .into_iter()
+            .rev()
+            .collect();
+        format!("{prefix}..{suffix}")
+    }
+}
+
+use crate::{NYA_FORM_CONTROL_HEIGHT_PX, ZzClawNumberInput, ZzClawNumberInputState};
+use gpui::Entity;
+
 #[cfg(test)]
 mod tests {
-    use super::{menu_item, menu_separator};
+    use super::{
+        completion_progress_color, menu_item, menu_item_with_shortcut, menu_separator,
+        progress_bar, resource_progress_bar, resource_progress_color,
+    };
     use crate::theme::theme_palette;
     use gpui::{Context, IntoElement, Render, TestAppContext, Window, div, prelude::*, px};
     use std::{cell::Cell, rc::Rc};
+
+    #[test]
+    fn completion_and_resource_progress_colors_follow_distinct_semantics() {
+        let palette = theme_palette("github-dark");
+        for ratio in [0.0, 0.69, 0.70, 0.89, 0.90, 1.0] {
+            assert_eq!(completion_progress_color(palette, ratio), palette.primary);
+        }
+        assert_eq!(resource_progress_color(palette, 0.0), palette.primary);
+        assert_eq!(resource_progress_color(palette, 0.69), palette.primary);
+        assert_eq!(resource_progress_color(palette, 0.70), palette.warning);
+        assert_eq!(resource_progress_color(palette, 0.89), palette.warning);
+        assert_eq!(resource_progress_color(palette, 0.90), 0xfb7185);
+        assert_eq!(resource_progress_color(palette, 1.0), 0xfb7185);
+    }
 
     struct MenuFixture(Rc<Cell<usize>>);
     impl Render for MenuFixture {
@@ -318,7 +462,19 @@ mod tests {
                     clicks.set(clicks.get() + 1)
                 }));
             }
-            menu.child(menu_separator(palette))
+            let shortcut_clicks = self.0.clone();
+            menu.child(menu_item_with_shortcut(
+                palette,
+                "shortcut",
+                "Shortcut",
+                "Ctrl+Shift+Alt+F11",
+                None,
+                true,
+                move |_, _, _| shortcut_clicks.set(shortcut_clicks.get() + 1),
+            ))
+            .child(menu_separator(palette))
+            .child(progress_bar(palette, 0.95))
+            .child(resource_progress_bar(palette, 0.95))
         }
     }
 

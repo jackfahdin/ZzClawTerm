@@ -59,6 +59,53 @@ pub(super) fn backspace_select_options() -> Vec<ZzClawSelectOption> {
     choice_options(options::backspace_choices(""))
 }
 
+pub(super) fn android_quality_select_options() -> Vec<ZzClawSelectOption> {
+    zzclawterm_core::models::android::ScreenQualityPreset::ALL
+        .into_iter()
+        .map(|preset| {
+            let value = match preset {
+                zzclawterm_core::models::android::ScreenQualityPreset::Smooth => "smooth",
+                zzclawterm_core::models::android::ScreenQualityPreset::Balanced => "balanced",
+                zzclawterm_core::models::android::ScreenQualityPreset::Sharp => "sharp",
+            };
+            ZzClawSelectOption::new(value, t!(preset.label_key()))
+        })
+        .collect()
+}
+
+pub(super) fn android_orientation_select_options() -> Vec<ZzClawSelectOption> {
+    zzclawterm_core::models::android::CaptureOrientation::ALL
+        .into_iter()
+        .map(|orientation| {
+            ZzClawSelectOption::new(orientation.server_value(), t!(orientation.label_key()))
+        })
+        .collect()
+}
+
+pub(super) fn ftp_passive_select_options(selected: &str) -> Vec<ZzClawSelectOption> {
+    choice_options(options::ftp_passive_mode_choices(selected))
+}
+
+pub(super) fn ftp_security_select_options(selected: &str) -> Vec<ZzClawSelectOption> {
+    choice_options(options::ftp_security_mode_choices(selected))
+}
+
+pub(super) fn ftp_tls_select_options(selected: &str) -> Vec<ZzClawSelectOption> {
+    choice_options(options::ftp_tls_version_choices(selected))
+}
+
+pub(super) fn ftp_filename_encoding_select_options(selected: &str) -> Vec<ZzClawSelectOption> {
+    choice_options(options::ftp_filename_encoding_choices(selected))
+}
+
+pub(super) fn ftp_filename_encoding_mode_select_options() -> Vec<ZzClawSelectOption> {
+    vec![
+        ZzClawSelectOption::new("auto", t!("dialog.filenameEncodingAuto")),
+        ZzClawSelectOption::new("utf8", t!("dialog.filenameEncodingForceUtf8")),
+        ZzClawSelectOption::new("custom", t!("dialog.filenameEncodingCustom")),
+    ]
+}
+
 pub(super) fn ssh_profile_select_options() -> Vec<ZzClawSelectOption> {
     choice_options(options::ssh_profile_choices(
         zzclawterm_core::SshProfile::Standard,
@@ -103,7 +150,7 @@ pub(super) fn account_select_options(
 ) -> Vec<ZzClawSelectOption> {
     let selected = (!selected.trim().is_empty()).then_some(selected);
     let choices = match kind {
-        Some(ConnectionBatchKind::Rdp | ConnectionBatchKind::Vnc) => {
+        Some(ConnectionBatchKind::Rdp | ConnectionBatchKind::Vnc | ConnectionBatchKind::Spice) => {
             options::password_choices(passwords, selected, selected.is_none(), selected)
         }
         _ => options::account_choices(passwords, selected, selected.is_none(), selected),
@@ -180,6 +227,10 @@ pub(super) fn rdp_display_mode_select_options(selected: &str) -> Vec<ZzClawSelec
     choice_options(options::rdp_display_mode_choices(selected))
 }
 
+pub(super) fn rdp_audio_select_options(selected: &str) -> Vec<ZzClawSelectOption> {
+    choice_options(options::rdp_audio_choices(selected))
+}
+
 pub(super) fn vnc_scale_select_options(selected: &str) -> Vec<ZzClawSelectOption> {
     choice_options(options::vnc_scale_choices(selected))
 }
@@ -231,23 +282,36 @@ pub(super) fn batch_kind_label(kind: ConnectionBatchKind) -> SharedString {
         ConnectionBatchKind::Telnet => "Telnet".into(),
         ConnectionBatchKind::Rdp => "RDP".into(),
         ConnectionBatchKind::Vnc => "VNC".into(),
+        ConnectionBatchKind::Spice => "SPICE".into(),
         ConnectionBatchKind::Adb => "Android".into(),
         ConnectionBatchKind::LocalTerminal => t!("dialog.localTerminal").into(),
         ConnectionBatchKind::Serial => t!("dialog.serial").into(),
+        ConnectionBatchKind::Ftp => "FTP".into(),
     }
 }
 pub(super) fn scope_select_options(draft: &AssetBatchEditDraft) -> Vec<ZzClawSelectOption> {
-    let mut options = vec![ZzClawSelectOption::new(
+    std::iter::once(ZzClawSelectOption::new(
         "common",
-        t!("assets.batch.commonScope", count = draft.ids().len()),
-    )];
-    options.extend(draft.counts().iter().map(|(kind, count)| {
-        ZzClawSelectOption::new(
-            batch_kind_value(*kind),
-            format!("{} ({count})", batch_kind_label(*kind)),
-        )
-    }));
-    options
+        t!("assets.batch.scopeCommon"),
+    ))
+    .chain(
+        crate::models::ConnectionKindTab::ALL
+            .into_iter()
+            .map(|tab| {
+                let count = draft
+                    .counts()
+                    .iter()
+                    .find(|(kind, _)| *kind == tab.batch_kind())
+                    .map(|(_, count)| *count)
+                    .unwrap_or(0);
+                ZzClawSelectOption::new(
+                    batch_kind_value(tab.batch_kind()),
+                    format!("{} ({count})", tab.label()),
+                )
+                .disabled(count == 0)
+            }),
+    )
+    .collect()
 }
 
 pub(super) fn default_icon_value() -> Option<String> {

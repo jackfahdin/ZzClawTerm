@@ -6,6 +6,7 @@ actions!(
     zzclawterm_shortcuts,
     [
         TerminalCopy,
+        TerminalCopyOrInterrupt,
         TerminalPaste,
         TerminalPasteSelected,
         TerminalFind,
@@ -15,6 +16,7 @@ actions!(
         TerminalCommandNext,
         TerminalCommandSelect,
         TerminalSelectAll,
+        TerminalLocalMode,
         ManageSyncGroups,
         ShowCommandSuggestions,
         ToggleRecording,
@@ -36,6 +38,7 @@ actions!(
         ToggleRightSidebar,
         TogglePaneFocus,
         ToggleNativeFullscreen,
+        ToggleRdpFullscreen,
         ZoomIn,
         ZoomOut,
         ResetZoom,

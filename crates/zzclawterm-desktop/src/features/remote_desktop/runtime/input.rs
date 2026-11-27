@@ -55,7 +55,7 @@ impl ZzClawTermApp {
             return;
         }
         let focus_in = cx.on_focus_in(&self.remote_desktop.focus, window, |this, window, _cx| {
-            if let Some(session_id) = this.session.active_id_owned()
+            if let Some(session_id) = this.remote_desktop_input_session(window).map(str::to_owned)
                 && this.remote_desktop.is_session(&session_id)
             {
                 #[cfg(windows)]
@@ -79,13 +79,17 @@ impl ZzClawTermApp {
         let focus_out = cx.on_focus_out(
             &self.remote_desktop.focus,
             window,
-            |this, _event, _window, _cx| {
+            |this, _event, window, _cx| {
+                this.release_spice_pointer(window);
                 crate::features::remote_desktop::keyboard_capture::set_keyboard_capture(
                     this.remote_desktop.manager.clone(),
                     this.remote_desktop.vnc_manager.clone(),
+                    this.remote_desktop.spice_manager.clone(),
                     None,
                 );
-                if let Some(session_id) = this.session.active_id_owned() {
+                if let Some(session_id) =
+                    this.remote_desktop_input_session(window).map(str::to_owned)
+                {
                     this.release_remote_keys(&session_id);
                 }
             },
@@ -94,6 +98,29 @@ impl ZzClawTermApp {
     }
 
     pub(in crate::features) fn release_remote_keys(&mut self, session_id: &str) {
+        if self.is_spice_session(session_id) {
+            if let Some(capture) = self.remote_desktop.spice_pointer_capture.as_mut()
+                && capture.session_id == session_id
+            {
+                capture.release_requested = true;
+            }
+            let _ = self.remote_desktop.spice_manager.send(
+                session_id,
+                zzclawterm_remote_desktop::spice::protocol::SpiceControl::Input {
+                    events: vec![
+                        zzclawterm_remote_desktop::spice::protocol::SpiceInput::ReleaseAll,
+                    ],
+                },
+            );
+            if let Some(session) = self.remote_desktop.sessions.get_mut(session_id) {
+                session.keys = Default::default();
+                session.modifiers = Default::default();
+                session.last_pointer = None;
+                session.wheel_remainder_x = 0.0;
+                session.wheel_remainder_y = 0.0;
+            }
+            return;
+        }
         if self.session.metadata(session_id).is_some_and(|metadata| {
             matches!(
                 metadata.launch_config,
@@ -129,38 +156,60 @@ impl ZzClawTermApp {
     }
 
     pub(super) fn sync_rdp_keyboard_capture(&self, window: &Window) {
-        let target = self.session.active_id().and_then(|session_id| {
-            let is_vnc = self.session.metadata(session_id).is_some_and(|metadata| {
-                matches!(
-                    metadata.launch_config,
-                    crate::models::SessionLaunchConfig::Vnc(_)
-                )
+        let target = self
+            .remote_desktop_input_session(window)
+            .and_then(|session_id| {
+                use crate::features::remote_desktop::keyboard_capture::CaptureProtocol;
+                let is_spice = self.is_spice_session(session_id);
+                if is_spice && !self.spice_input_enabled(session_id) {
+                    return None;
+                }
+                if self.spice_relative_input(session_id) && !self.spice_pointer_owned(session_id) {
+                    return None;
+                }
+                let is_vnc = self.session.metadata(session_id).is_some_and(|metadata| {
+                    matches!(
+                        metadata.launch_config,
+                        crate::models::SessionLaunchConfig::Vnc(_)
+                    )
+                });
+                (window.is_window_active()
+                    && self.remote_desktop.focus.is_focused(window)
+                    && self
+                        .remote_desktop
+                        .sessions
+                        .get(session_id)
+                        .is_some_and(|session| {
+                            // The Microsoft control owns keyboard input; the global
+                            // capture hook would swallow those keys and send them to a
+                            // helper session that does not exist.
+                            #[cfg(windows)]
+                            if session.native_rdp.is_some() || session.native_rdp_config.is_some() {
+                                return false;
+                            }
+                            matches!(session.state, RemoteDesktopViewState::Connected)
+                                && (is_vnc
+                                    || session.viewport.is_some_and(|bounds| {
+                                        bounds.contains(&window.mouse_position())
+                                    }))
+                        }))
+                .then(|| {
+                    (
+                        session_id.to_string(),
+                        if is_spice {
+                            CaptureProtocol::Spice
+                        } else if is_vnc {
+                            CaptureProtocol::Vnc
+                        } else {
+                            CaptureProtocol::Rdp
+                        },
+                    )
+                })
             });
-            (window.is_window_active()
-                && self.remote_desktop.focus.is_focused(window)
-                && self
-                    .remote_desktop
-                    .sessions
-                    .get(session_id)
-                    .is_some_and(|session| {
-                        // The Microsoft control owns keyboard input; the global
-                        // capture hook would swallow those keys and send them to a
-                        // helper session that does not exist.
-                        #[cfg(windows)]
-                        if session.native_rdp.is_some() || session.native_rdp_config.is_some() {
-                            return false;
-                        }
-                        matches!(session.state, RemoteDesktopViewState::Connected)
-                            && (is_vnc
-                                || session.viewport.is_some_and(|bounds| {
-                                    bounds.contains(&window.mouse_position())
-                                }))
-                    }))
-            .then(|| (session_id.to_string(), is_vnc))
-        });
         crate::features::remote_desktop::keyboard_capture::set_keyboard_capture(
             self.remote_desktop.manager.clone(),
             self.remote_desktop.vnc_manager.clone(),
+            self.remote_desktop.spice_manager.clone(),
             target,
         );
     }
@@ -172,6 +221,11 @@ impl ZzClawTermApp {
     ) -> bool {
         if text.is_empty() {
             return true;
+        }
+        if self.is_spice_session(session_id) {
+            self.shell
+                .set_status(rust_i18n::t!("spice.guestImeNotice").to_string());
+            return false;
         }
         if !self
             .remote_desktop
@@ -287,10 +341,7 @@ impl ZzClawTermApp {
         else {
             return false;
         };
-        self.remote_desktop
-            .manager
-            .send_input(session_id, vec![event])
-            .is_ok()
+        self.send_remote_scancodes(session_id, vec![event])
     }
 
     pub(in crate::features) fn send_rdp_key_up(&mut self, session_id: &str, key: &str) -> bool {
@@ -310,10 +361,7 @@ impl ZzClawTermApp {
         else {
             return false;
         };
-        self.remote_desktop
-            .manager
-            .send_input(session_id, vec![event])
-            .is_ok()
+        self.send_remote_scancodes(session_id, vec![event])
     }
 
     pub(in crate::features) fn send_remote_modifier_state(
@@ -337,6 +385,9 @@ impl ZzClawTermApp {
                 crate::models::SessionLaunchConfig::Vnc(_)
             )
         });
+        if self.is_spice_session(session_id) && !self.spice_input_enabled(session_id) {
+            return false;
+        }
         if is_vnc && !self.vnc_input_enabled(session_id) {
             return false;
         }
@@ -383,12 +434,7 @@ impl ZzClawTermApp {
                 }
             })
             .collect::<Vec<_>>();
-        !events.is_empty()
-            && self
-                .remote_desktop
-                .manager
-                .send_input(session_id, events)
-                .is_ok()
+        !events.is_empty() && self.send_remote_scancodes(session_id, events)
     }
 
     pub(in crate::features) fn rdp_secure_attention_available(&self, session_id: &str) -> bool {
@@ -433,7 +479,11 @@ impl ZzClawTermApp {
         position: gpui::Point<gpui::Pixels>,
         button: Option<RemotePointerButton>,
         pressed: bool,
+        cx: &mut Context<Self>,
     ) -> bool {
+        if self.is_spice_session(session_id) {
+            return self.send_spice_pointer(session_id, position, button, pressed);
+        }
         if self.session.metadata(session_id).is_some_and(|metadata| {
             matches!(
                 metadata.launch_config,
@@ -477,6 +527,10 @@ impl ZzClawTermApp {
                     &mut session.cursor_position,
                     remote,
                 );
+                // A trailing move must not sit in `pending_pointer` until the
+                // next 100 ms maintenance tick. Schedule a dedicated short
+                // timer that releases it in roughly one send interval.
+                self.schedule_pointer_flush(cx);
                 return true;
             }
         }
@@ -600,12 +654,18 @@ impl ZzClawTermApp {
         delta_lines_x: f32,
         delta_lines_y: f32,
     ) -> bool {
+        if self.is_spice_session(session_id) {
+            return self.send_spice_wheel(session_id, delta_lines_x, delta_lines_y);
+        }
         let is_vnc = self.session.metadata(session_id).is_some_and(|metadata| {
             matches!(
                 metadata.launch_config,
                 crate::models::SessionLaunchConfig::Vnc(_)
             )
         });
+        if self.is_spice_session(session_id) && !self.spice_input_enabled(session_id) {
+            return false;
+        }
         if is_vnc && !self.vnc_input_enabled(session_id) {
             return false;
         }
@@ -712,23 +772,21 @@ impl ZzClawTermApp {
     }
 
     pub(super) fn flush_pending_remote_cursor_repaint(&mut self, cx: &mut Context<Self>) {
-        let Some(session_id) = self.session.active_id_owned() else {
-            return;
-        };
-        let pending = self
+        let sessions = self
             .remote_desktop
             .sessions
-            .get(&session_id)
-            .is_some_and(|session| session.cursor_repaint_pending);
-        if !pending {
-            return;
-        }
+            .iter()
+            .filter(|(_, session)| session.cursor_repaint_pending)
+            .map(|(id, _)| id.clone())
+            .collect::<Vec<_>>();
         let software_renderer = crate::platform::is_software_renderer(self.shell.renderer());
-        self.repaint_remote_cursor(
-            &session_id,
-            remote_cursor_repaint_interval(software_renderer),
-            cx,
-        );
+        for session_id in sessions {
+            self.repaint_remote_cursor(
+                &session_id,
+                remote_cursor_repaint_interval(software_renderer),
+                cx,
+            );
+        }
     }
 
     fn repaint_remote_cursor(
@@ -737,7 +795,9 @@ impl ZzClawTermApp {
         interval: Duration,
         cx: &mut Context<Self>,
     ) {
-        if self.session.active_id() != Some(session_id) {
+        if self.session.active_id() != Some(session_id)
+            && !self.is_remote_desktop_detached_fullscreen(session_id)
+        {
             if let Some(session) = self.remote_desktop.sessions.get_mut(session_id) {
                 session.cursor_repaint_pending = false;
             }
@@ -759,6 +819,29 @@ impl ZzClawTermApp {
         if let Some(surface) = self.remote_desktop.surfaces.get(session_id) {
             surface.update(cx, |_, cx| cx.notify());
         }
+    }
+
+    /// Schedule a one-shot short timer to release a coalesced pointer move.
+    ///
+    /// The 100 ms maintenance clock is deliberately coarse; waiting for it to
+    /// flush the last move of a gesture made the remote cursor visibly lag.
+    /// One task at a time is armed, so a high-rate move burst collapses into a
+    /// single wake that sends the newest position after one send interval.
+    pub(super) fn schedule_pointer_flush(&mut self, cx: &mut Context<Self>) {
+        if self.remote_desktop.pointer_flush_scheduled
+            || !self.remote_desktop.pointer_flush_is_pending()
+        {
+            return;
+        }
+        self.remote_desktop.pointer_flush_scheduled = true;
+        cx.spawn(async move |this, cx| {
+            cx.background_executor().timer(POINTER_MOVE_INTERVAL).await;
+            let _ = this.update(cx, |this, _| {
+                this.remote_desktop.pointer_flush_scheduled = false;
+                this.drive_rdp_pointer_flush();
+            });
+        })
+        .detach();
     }
 
     pub(super) fn drive_rdp_pointer_flush(&mut self) {

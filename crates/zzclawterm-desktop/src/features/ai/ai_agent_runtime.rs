@@ -254,6 +254,7 @@ impl ZzClawTermApp {
                 | SessionKind::Serial
                 | SessionKind::Rdp
                 | SessionKind::Vnc => AiExecutionProfile::SendOnly,
+                SessionKind::Ftp | SessionKind::Spice => AiExecutionProfile::Disabled,
             })
             .unwrap_or(AiExecutionProfile::SendOnly)
     }

@@ -84,7 +84,6 @@ pub(in crate::features) struct OverlayFlags {
 }
 
 impl OverlayFlags {
-    #[cfg(any(windows, test))]
     pub(in crate::features) fn obscures_native_surface(self) -> bool {
         self.blocks_workspace_focus()
     }
@@ -180,14 +179,16 @@ impl ZzClawTermApp {
         text: String,
         cx: &mut Context<Self>,
     ) -> bool {
-        // Preserve whitespace and never include clipboard contents in feedback.
-        let copied = !text.is_empty();
+        use rust_i18n::t;
+
         let feedback = copy_feedback(
             &text,
             self.settings
                 .summary()
                 .interaction_copy_success_notification,
         );
+        // Preserve whitespace and never include clipboard contents in feedback.
+        let copied = !text.is_empty();
         if copied {
             cx.write_to_clipboard(gpui::ClipboardItem::new_string(text));
         }
@@ -296,6 +297,7 @@ impl ZzClawTermApp {
             self.shell.remember_main_window(handle);
         }
         self.sync_native_window_material(cx);
+        self.observe_system_appearance(window, cx);
         self.sync_component_theme(cx);
         // The connections panel renders from a snapshot, so it needs one before its
         // first paint. Later ones come from store replies and panel interactions.
@@ -348,7 +350,6 @@ impl ZzClawTermApp {
         // point.
         self.ensure_pending_focus_clock(cx);
         self.ensure_post_start_work_clock(cx);
-        self.maybe_autostart_x11_server();
         self.resume_startup_restore_if_unlocked(window, cx);
 
         self.observe_startup_restore_focus_activation(window, cx);
@@ -357,26 +358,17 @@ impl ZzClawTermApp {
         self.ensure_rdp_focus_reporting(window, cx);
     }
 
-    fn root_chrome(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Stateful<Div> {
-        self.ensure_paint_theme_caches();
-        let palette = self.theme_palette();
-        let wallpaper = self.shell.wallpaper_asset().cloned();
-        let wallpaper_opacity =
-            (self.settings.summary().background_image_opacity.min(100) as f32) / 100.0;
-        let wallpaper_fit = self.settings.summary().background_image_fit.clone();
-        let root = div()
-            .id(SharedString::from("zzclawterm-root"))
-            .key_context(crate::shortcuts::WORKSPACE_KEY_CONTEXT)
-            .size_full()
-            .relative()
-            .bg(self.shell_background().root_color(palette.bg))
-            .text_color(rgb(palette.text))
-            .font(self.gpui_ui_font().font())
-            .text_size(px(self.settings.summary().ui_font_size.clamp(12, 24) as f32))
-            .child(self.session_tab_drag_listener_layer(cx))
-            .capture_key_down(cx.listener(|this, event: &KeyDownEvent, window, cx| {
+    /// Occluding panels also hide the root hitbox. Share pointer lifecycle
+    /// handlers so drags still update and finish over an open panel.
+    fn workspace_pointer_boundary(
+        &self,
+        id: &'static str,
+        cx: &mut Context<Self>,
+    ) -> Stateful<Div> {
+        div()
+            .id(id)
+            .capture_key_down(cx.listener(|this, event: &KeyDownEvent, _, cx| {
                 this.update_action_link_modifiers(event.keystroke.modifiers, cx);
-                this.cancel_internal_drag_on_escape(event, window, cx);
             }))
             .capture_key_up(cx.listener(|this, event: &KeyUpEvent, _, cx| {
                 this.update_action_link_modifiers(event.keystroke.modifiers, cx);
@@ -402,12 +394,6 @@ impl ZzClawTermApp {
                 this.mark_user_activity();
             }))
             .on_mouse_down(
-                MouseButton::Left,
-                cx.listener(|this, _, window, cx| {
-                    this.dismiss_workspace_menus_on_left_press(window, cx);
-                }),
-            )
-            .on_mouse_down(
                 MouseButton::Right,
                 cx.listener(|this, _, _, cx| {
                     if this.dismiss_transfer_rename_if_open(cx) {
@@ -416,11 +402,6 @@ impl ZzClawTermApp {
                     }
                 }),
             )
-            .on_key_down(cx.listener(|this, event: &KeyDownEvent, window, cx| {
-                if this.handle_global_shortcut(event, window, cx) {
-                    cx.stop_propagation();
-                }
-            }))
             .on_mouse_move(cx.listener(|this, event: &MouseMoveEvent, _, cx| {
                 this.shell
                     .panels
@@ -437,6 +418,9 @@ impl ZzClawTermApp {
                     this.update_workspace_split_resize(event, cx);
                 }
                 if this.maybe_send_terminal_any_motion_report(event, cx) {
+                    return;
+                }
+                if this.update_terminal_local_mode_selection_drag(event, cx) {
                     return;
                 }
                 this.update_terminal_selection_drag(event, cx);
@@ -456,10 +440,28 @@ impl ZzClawTermApp {
                     this.finish_bottom_panel_resize(cx);
                     this.finish_panel_stack_resize(cx);
                     this.finish_workspace_split_resize(cx);
-                    this.finish_terminal_selection(event, cx);
+                    if !this.finish_terminal_local_mode_selection(event, cx) {
+                        this.finish_terminal_selection(event, cx);
+                    }
                     this.finish_terminal_scrollbar_drag(cx);
                     this.clear_terminal_window_drop(cx);
                     this.clear_session_tab_drag(cx);
+                }),
+            )
+            .on_mouse_up(
+                MouseButton::Right,
+                cx.listener(|this, event: &MouseUpEvent, _, cx| {
+                    if this.finish_terminal_mouse_report(event, cx) {
+                        cx.stop_propagation();
+                    }
+                }),
+            )
+            .on_mouse_up(
+                MouseButton::Middle,
+                cx.listener(|this, event: &MouseUpEvent, _, cx| {
+                    if this.finish_terminal_mouse_report(event, cx) {
+                        cx.stop_propagation();
+                    }
                 }),
             )
             .on_mouse_up(
@@ -480,22 +482,40 @@ impl ZzClawTermApp {
                     }
                 }),
             )
-            .on_mouse_up(
-                MouseButton::Right,
-                cx.listener(|this, event: &MouseUpEvent, _, cx| {
-                    if this.finish_terminal_mouse_report(event, cx) {
-                        cx.stop_propagation();
-                    }
+    }
+
+    fn root_chrome(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Stateful<Div> {
+        self.ensure_paint_theme_caches();
+        let palette = self.theme_palette();
+        let wallpaper = self.shell.wallpaper_asset().cloned();
+        let wallpaper_opacity =
+            (self.settings.summary().background_image_opacity.min(100) as f32) / 100.0;
+        let wallpaper_fit = self.settings.summary().background_image_fit.clone();
+        let root = self
+            .workspace_pointer_boundary("zzclawterm-root", cx)
+            .key_context(crate::shortcuts::WORKSPACE_KEY_CONTEXT)
+            .size_full()
+            .relative()
+            .bg(self.shell_background().root_color(palette.bg))
+            .text_color(rgb(palette.text))
+            .font(self.gpui_ui_font().font())
+            .text_size(px(self.settings.summary().ui_font_size.clamp(12, 24) as f32))
+            .child(self.session_tab_drag_listener_layer(cx))
+            .child(self.spice_pointer_listener_layer(cx))
+            .capture_key_down(cx.listener(|this, event: &KeyDownEvent, window, cx| {
+                this.cancel_internal_drag_on_escape(event, window, cx);
+            }))
+            .on_mouse_down(
+                MouseButton::Left,
+                cx.listener(|this, _, window, cx| {
+                    this.dismiss_workspace_menus_on_left_press(window, cx);
                 }),
             )
-            .on_mouse_up(
-                MouseButton::Middle,
-                cx.listener(|this, event: &MouseUpEvent, _, cx| {
-                    if this.finish_terminal_mouse_report(event, cx) {
-                        cx.stop_propagation();
-                    }
-                }),
-            )
+            .on_key_down(cx.listener(|this, event: &KeyDownEvent, window, cx| {
+                if this.handle_global_shortcut(event, window, cx) {
+                    cx.stop_propagation();
+                }
+            }))
             .when_some(wallpaper, |this, wallpaper| {
                 if wallpaper_fit == "tile" {
                     let image = wallpaper.image().clone();
@@ -646,8 +666,9 @@ impl ZzClawTermApp {
 
             if let Some(panel) = left_floating {
                 let width = self.shell.left_panel_width();
-                let panel = div()
-                    .id("floating-left-panel")
+                let panel = self
+                    .workspace_pointer_boundary("floating-left-panel", cx)
+                    .occlude()
                     .debug_selector(|| "floating-left-panel".into())
                     .absolute()
                     .top_0()
@@ -673,8 +694,9 @@ impl ZzClawTermApp {
 
             if let Some(panel) = right_floating {
                 let width = self.shell.right_panel_width();
-                let panel = div()
-                    .id("floating-right-panel")
+                let panel = self
+                    .workspace_pointer_boundary("floating-right-panel", cx)
+                    .occlude()
                     .debug_selector(|| "floating-right-panel".into())
                     .absolute()
                     .top_0()
@@ -1339,11 +1361,15 @@ impl ZzClawTermApp {
 /// owner scene instead would leave it behind the child window: invisible, and
 /// with every click inside the RDP rectangle going to the remote session.
 fn floating_panel_layer(present_above_native: bool, panel: AnyElement) -> AnyElement {
-    if present_above_native {
+    // Main-surface dividers are deferred at priority 0 and registered first.
+    // Keep that priority: this panel paints after them, its nested resize handle
+    // paints after the panel, and app overlays at priority 1 remain above both.
+    let panel = if present_above_native {
         zzclawterm_ui::nya_region_overlay(panel).into_any_element()
     } else {
         panel
-    }
+    };
+    deferred(panel).into_any_element()
 }
 
 fn wallpaper_tile_grid(viewport: (f32, f32), tile: (f32, f32)) -> (usize, usize) {
@@ -1376,6 +1402,7 @@ fn fit_wallpaper_tile_size(viewport: (f32, f32), intrinsic: (f32, f32)) -> (f32,
 
 impl Render for ZzClawTermApp {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        self.reconcile_spice_pointer(window, cx);
         self.sync_android_visibility(cx);
         for texture in self.android.retired_textures.drain(..) {
             texture.remove(window);
@@ -1569,7 +1596,6 @@ mod tests {
         use crate::features::test_support::app_with_visible_local_session;
         use crate::models::{TransferBrowserUploadMenuState, TransferExternalSyncPromptState};
         use zzclawterm_core::test_support::TestTempDir;
-
         let root = TestTempDir::new("zzclawterm-overlay-snapshot");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);

@@ -155,7 +155,7 @@ mod tests {
         )
         .unwrap()
         .unwrap();
-        let invoke = |service: &zzclawterm_plugin_host::service::PluginService| {
+        let invoke = |service: &std::sync::Arc<zzclawterm_plugin_host::service::PluginService>| {
             let reply = block_on(
                 service
                     .submit(PluginOperation::Invoke {

@@ -1,0 +1,21 @@
+[package]
+name = "zzclawterm-file-browser-gpui"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+gpui.workspace = true
+zzclawterm-core.workspace = true
+zzclawterm-ui.workspace = true
+zzclawterm-i18n.workspace = true
+zzclawterm-files.workspace = true
+zzclawterm-preview.workspace = true
+rust-i18n.workspace = true
+
+time.workspace = true
+
+[dev-dependencies]
+gpui = { workspace = true, features = ["test-support"] }

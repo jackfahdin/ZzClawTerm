@@ -21,7 +21,7 @@ impl ZzClawTermApp {
         let duplicate_policy = self.transfer.duplicate_policy();
         let duplicate_resolver = (duplicate_policy == SftpDuplicatePolicy::Ask)
             .then(|| self.session.prompt_duplicate_broker() as Arc<dyn SftpDuplicateResolver>);
-        SftpPathTransferOptions::new(
+        crate::features::transfers::transfer_options::path_options(
             duplicate_policy,
             duplicate_resolver,
             self.sftp_transfer_options(),
@@ -433,7 +433,17 @@ impl ZzClawTermApp {
     pub(in crate::features) fn retry_transfer_job(
         &mut self,
         job_id: String,
-        _window: &mut Window,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.retry_transfer_job_after_confirmation(job_id, false, window, cx);
+    }
+
+    fn retry_transfer_job_after_confirmation(
+        &mut self,
+        job_id: String,
+        restart_confirmed: bool,
+        window: &mut Window,
         cx: &mut Context<Self>,
     ) {
         if self.retry_file_operation(&job_id, cx) {
@@ -532,6 +542,25 @@ impl ZzClawTermApp {
             return;
         }
 
+        let restart_required = self.transfer.upload_restart_required(&job_id);
+        if restart_required && !restart_confirmed {
+            self.open_confirm_dialog(
+                (
+                    t!("fileTransfer.restartUploadTitle").to_string(),
+                    t!("fileTransfer.restartUploadDesc").to_string(),
+                    t!("fileTransfer.restartUpload").to_string(),
+                    false,
+                    move |app, window, cx| {
+                        app.retry_transfer_job_after_confirmation(job_id.clone(), true, window, cx);
+                        true
+                    },
+                ),
+                window,
+                cx,
+            );
+            return;
+        }
+
         match kind {
             TransferJobKind::Download {
                 remote_path,
@@ -550,7 +579,7 @@ impl ZzClawTermApp {
                     });
                 let path_options = self.transfer.transfer_job_retry_path_options(
                     &job_id,
-                    SftpPathTransferOptions::new(
+                    crate::features::transfers::transfer_options::path_options(
                         duplicate_policy,
                         duplicate_resolver,
                         transfer_options,
@@ -642,14 +671,22 @@ impl ZzClawTermApp {
                     (duplicate_policy == SftpDuplicatePolicy::Ask).then(|| {
                         self.session.prompt_duplicate_broker() as Arc<dyn SftpDuplicateResolver>
                     });
-                let path_options = self.transfer.transfer_job_retry_path_options(
-                    &job_id,
-                    SftpPathTransferOptions::new(
-                        duplicate_policy,
-                        duplicate_resolver,
+                let path_options = if restart_required {
+                    self.transfer.restart_upload_path_options(
+                        &job_id,
+                        self.session.prompt_duplicate_broker() as Arc<dyn SftpDuplicateResolver>,
                         transfer_options,
-                    ),
-                );
+                    )
+                } else {
+                    self.transfer.transfer_job_retry_path_options(
+                        &job_id,
+                        crate::features::transfers::transfer_options::path_options(
+                            duplicate_policy,
+                            duplicate_resolver,
+                            transfer_options,
+                        ),
+                    )
+                };
                 let control = SftpTransferControl::new();
                 let job = self
                     .transfer

@@ -4,11 +4,8 @@ use super::interaction::{
 use crate::features::file_manager::layout::{COLUMNS, column_key};
 use crate::features::file_manager::pane::PaneId;
 use crate::features::file_manager::workspace::FileManagerWorkspace;
-use crate::features::formatting::format_permissions_octal;
-use crate::features::pages::transfers::{format_browser_file_size, format_sftp_modified};
 use crate::features::transfers::file_open::FileOpenMode;
 use crate::features::transfers::file_operations::FileTransferOperation;
-use crate::features::view_widgets::transfer_entry_icon;
 use crate::theme::ThemePalette;
 use gpui::{
     AnyElement, Context, CursorStyle, DragMoveEvent, IntoElement, MouseButton, MouseDownEvent,
@@ -18,12 +15,10 @@ use rust_i18n::t;
 use std::cell::Cell;
 use std::rc::Rc;
 use std::sync::Arc;
-use zzclawterm_files::file_browser::listing::FileBrowserSortColumn;
-use zzclawterm_files::file_browser::listing::FileBrowserSortDirection;
+use zzclawterm_files::file_browser::listing::{FileBrowserSortColumn, FileBrowserSortDirection};
 use zzclawterm_files::sftp::SftpFileEntry;
 use zzclawterm_ui::{
-    ZzClawContextMenu, ZzClawHorizontalScrollbar, ZzClawMenuItem, ZzClawTooltip,
-    ZzClawUniformListScrollbar,
+    ZzClawContextMenu, ZzClawHorizontalScrollbar, ZzClawMenuItem, ZzClawUniformListScrollbar,
 };
 
 impl FileManagerWorkspace {
@@ -476,67 +471,12 @@ impl FileManagerWorkspace {
                     payload: payload.clone(),
                 })
             });
-        for &(column, width) in columns {
-            let text = match column {
-                FileBrowserSortColumn::Name => entry.name.clone(),
-                FileBrowserSortColumn::Size => {
-                    if entry.is_directory() {
-                        "—".into()
-                    } else {
-                        format_browser_file_size(entry.size)
-                    }
-                }
-                FileBrowserSortColumn::Modified => format_sftp_modified(entry.modified_at),
-                FileBrowserSortColumn::Permissions => entry
-                    .permissions
-                    .map(format_permissions_octal)
-                    .unwrap_or_else(|| "—".into()),
-                FileBrowserSortColumn::Owner => entry.owner.clone(),
-                FileBrowserSortColumn::Group => entry.group.clone(),
-            };
-            let mut cell = div()
-                .w(width)
-                .flex_none()
-                .min_w_0()
-                .h_full()
-                .flex()
-                .items_center()
-                .px_2()
-                .text_xs()
-                .overflow_hidden();
-            if column == FileBrowserSortColumn::Name {
-                let tooltip = entry.name.clone();
-                cell = cell
-                    .gap_2()
-                    .child(transfer_entry_icon(
-                        palette,
-                        &entry.name,
-                        entry.is_directory(),
-                        false,
-                        false,
-                    ))
-                    .child(
-                        div()
-                            .id(SharedString::from(format!(
-                                "fm-name-{}-{}",
-                                pane.as_str(),
-                                entry.identity_key()
-                            )))
-                            .min_w_0()
-                            .truncate()
-                            .child(text)
-                            .tooltip(move |window, cx| {
-                                ZzClawTooltip::new(tooltip.clone()).build(window, cx)
-                            }),
-                    );
-            } else {
-                if column == FileBrowserSortColumn::Size {
-                    cell = cell.justify_end();
-                }
-                cell = cell.child(div().min_w_0().truncate().child(text));
-            }
-            row = row.child(cell);
-        }
+        row = row.children(zzclawterm_file_browser_gpui::table::entry_cells(
+            palette,
+            pane.as_str(),
+            &entry,
+            columns,
+        ));
         let drop_directory = entry.remote_path();
         let external_directory = drop_directory.clone();
         let external_is_directory = entry.is_directory();

@@ -31,18 +31,19 @@ use crate::features::{
     session::AgentPromptBroker, session::CredentialPromptBroker, session::HostKeyPromptBroker,
     session::NativeOtpProvider, session::SavedConnectionStartOptions,
 };
-use crate::models::SessionLaunchConfig;
+use crate::models::{FtpSessionConfig, SessionLaunchConfig};
 
 fn session_start_focus_target(config: &ConnectionType) -> SessionStartFocusTarget {
     match config {
-        ConnectionType::Rdp { .. } | ConnectionType::Vnc { .. } => {
+        ConnectionType::Rdp { .. } | ConnectionType::Vnc { .. } | ConnectionType::Spice { .. } => {
             SessionStartFocusTarget::RemoteDesktop
         }
         ConnectionType::Adb { .. }
         | ConnectionType::Ssh { .. }
         | ConnectionType::LocalTerminal { .. }
         | ConnectionType::Telnet { .. }
-        | ConnectionType::Serial { .. } => SessionStartFocusTarget::Terminal,
+        | ConnectionType::Serial { .. }
+        | ConnectionType::Ftp { .. } => SessionStartFocusTarget::Terminal,
     }
 }
 
@@ -71,6 +72,80 @@ pub(in crate::features) struct SshSessionConfigBuildContext {
 }
 
 impl SshSessionConfigBuildContext {
+    pub(in crate::features) fn prepare_spice_routes(
+        &self,
+        connection: &SavedConnection,
+        config: &mut zzclawterm_remote_desktop::spice::protocol::SpiceSessionConfig,
+    ) -> Result<Vec<Arc<zzclawterm_transport::network_route::NetworkRoute>>, String> {
+        use zzclawterm_transport::network_route::{NetworkRoute, NetworkRouteConfig};
+        self.attempt.check()?;
+        if !connection
+            .network
+            .as_ref()
+            .is_some_and(|n| n.proxy_id.is_some() || n.proxy_jump_id.is_some())
+        {
+            return Ok(Vec::new());
+        }
+        let jump = load_proxy_jump_config_with_context(self, connection, &mut Vec::new())?
+            .map(|jump| *jump);
+        let proxy = if jump.is_none() {
+            load_proxy_config_with_context(self, connection)?
+        } else {
+            None
+        };
+        let endpoint = &config.endpoint;
+        let proxy_target = endpoint
+            .proxy
+            .as_ref()
+            .map(|value| {
+                let url =
+                    url::Url::parse(value.expose_secret()).map_err(|_| "invalid SPICE proxy")?;
+                Ok::<_, &str>((
+                    url.host_str().ok_or("missing SPICE proxy host")?.to_owned(),
+                    url.port_or_known_default()
+                        .ok_or("missing SPICE proxy port")?,
+                ))
+            })
+            .transpose()?;
+        let mut routes: Vec<Arc<NetworkRoute>> = Vec::new();
+        let mut destinations = Vec::new();
+        for (enabled_port, relay) in [
+            (
+                endpoint
+                    .port
+                    .filter(|_| !config.settings.security.require_tls),
+                &mut config.tcp_relay,
+            ),
+            (endpoint.tls_port, &mut config.tls_relay),
+        ] {
+            let Some(port) = enabled_port else {
+                continue;
+            };
+            let destination = proxy_target
+                .clone()
+                .unwrap_or_else(|| (endpoint.host.expose_secret().to_owned(), port));
+            self.attempt.check()?;
+            let index = if let Some(index) = destinations.iter().position(|d| d == &destination) {
+                index
+            } else {
+                routes.push(
+                    NetworkRoute::start(NetworkRouteConfig {
+                        host: destination.0.clone(),
+                        port: destination.1,
+                        jump: jump.clone(),
+                        proxy: proxy.clone(),
+                    })
+                    .map_err(|_| "could not prepare SPICE route")?,
+                );
+                destinations.push(destination);
+                routes.len() - 1
+            };
+            *relay = Some(routes[index].endpoint.clone().into());
+        }
+        self.attempt.check()?;
+        Ok(routes)
+    }
+
     pub(in crate::features) fn build_config(
         &self,
         connection: &SavedConnection,
@@ -353,16 +428,15 @@ impl ZzClawTermApp {
                 return;
             }
         }
-        if matches!(connection.config, ConnectionType::Telnet { .. })
-            && connection.auth.as_ref().is_some_and(|auth| {
-                auth.mode == "password"
-                    && auth.password_source
-                        == Some(
-                            zzclawterm_core::models::credentials::ConnectionPasswordSource::Account,
-                        )
-                    && auth.saved_account_id().is_none()
-            })
-        {
+        if matches!(
+            connection.config,
+            ConnectionType::Telnet { .. } | ConnectionType::Ftp { .. }
+        ) && connection.auth.as_ref().is_some_and(|auth| {
+            auth.mode == "password"
+                && auth.password_source
+                    == Some(zzclawterm_core::models::credentials::ConnectionPasswordSource::Account)
+                && auth.saved_account_id().is_none()
+        }) {
             let message = account_auth_error_message(
                 zzclawterm_core::models::credentials::AccountAuthError::MissingAccount,
             );
@@ -376,15 +450,27 @@ impl ZzClawTermApp {
             return;
         }
         if let Some(password_id) = saved_connection_password_id(&connection) {
-            let telnet_auth = matches!(connection.config, ConnectionType::Telnet { .. })
-                .then(|| connection.auth.clone().unwrap_or_default());
+            let telnet_auth = matches!(
+                connection.config,
+                ConnectionType::Telnet { .. } | ConnectionType::Ftp { .. }
+            )
+            .then(|| connection.auth.clone().unwrap_or_default());
+            // FTP connection-scoped passwords are encrypted password records,
+            // not saved accounts, so they must be loaded by their own id.
+            let ftp_direct_password = matches!(connection.config, ConnectionType::Ftp { .. })
+                && connection
+                    .auth
+                    .as_ref()
+                    .is_some_and(|auth| !auth.uses_account_password());
             let connection_name = connection.name.clone();
             self.shell
                 .set_status(format!("loading saved credentials for {connection_name}"));
             self.submit_store_request(
                 0,
                 store_request(StoreDomain::Security, move |store| {
-                    if let Some(auth) = telnet_auth {
+                    if ftp_direct_password {
+                        store.load_decrypted_password_by_id(&password_id)
+                    } else if let Some(auth) = telnet_auth {
                         store.load_account_for_auth(&auth)
                     } else {
                         store.load_decrypted_password_by_id(&password_id)
@@ -395,7 +481,17 @@ impl ZzClawTermApp {
                     let mut connection = connection;
                     let password = match event.outcome {
                         Ok(Some(entry)) => {
-                            if let ConnectionType::Telnet { username, .. } = &mut connection.config {
+                            if ftp_direct_password {
+                                // Vault passwords are entry-scoped; FTP keeps its
+                                // configured username and only takes the secret.
+                                if let Some(auth) = connection.auth.as_mut() {
+                                    auth.password = entry.password.clone();
+                                    auth.has_password = false;
+                                }
+                                entry.password.filter(|password| !password.trim().is_empty())
+                            } else if let ConnectionType::Telnet { username, .. }
+                            | ConnectionType::Ftp { username, .. } = &mut connection.config
+                            {
                                 let auth = connection.auth.clone().unwrap_or_default();
                                 match auth.resolve_account_auth(username, Some(&entry)) {
                                     Ok((account_username, password)) => {
@@ -422,8 +518,9 @@ impl ZzClawTermApp {
                                     }
                                 }
                                 return;
+                            } else {
+                                entry.password.filter(|password| !password.trim().is_empty())
                             }
-                            entry.password.filter(|password| !password.trim().is_empty())
                         },
                         Ok(None) => {
                             this.fail_start_preparation(&options, "saved password was not found".to_string(), cx);
@@ -537,6 +634,95 @@ impl ZzClawTermApp {
         match connection.config.clone() {
             ConnectionType::Adb { .. } => {
                 unreachable!("Android start is routed before credential resolution")
+            }
+            ConnectionType::Ftp {
+                host,
+                port,
+                username,
+                initial_directory,
+                local_initial_directory,
+                passive_mode,
+                ftp_filename_encoding_mode,
+                ftp_filename_encoding,
+                ftp_ascii_mode,
+                ftp_security_mode,
+                ftp_tls_version,
+                connect_timeout_ms,
+            } => {
+                let auth = connection.auth.clone().unwrap_or_default();
+                let login = if auth.mode == "none" {
+                    zzclawterm_files::ftp::FtpLogin::anonymous(username.clone())
+                } else {
+                    match inline_connection_password(connection.auth.as_ref()) {
+                        Some(password) => {
+                            zzclawterm_files::ftp::FtpLogin::password(username.clone(), password)
+                        }
+                        None => {
+                            let message = rust_i18n::t!("dialog.ftpPasswordRequired").to_string();
+                            self.fail_start_preparation(&options, message.clone(), cx);
+                            self.complete_mcp_session_open_failure(
+                                options.mcp_open_operation_id.as_deref().unwrap_or(""),
+                                &message,
+                            );
+                            self.shell.set_status(message);
+                            cx.notify();
+                            return;
+                        }
+                    }
+                };
+                let (security_mode, tls_version) = match (
+                    zzclawterm_files::ftp::FtpSecurityMode::parse(&ftp_security_mode),
+                    zzclawterm_files::ftp::FtpTlsVersion::parse(&ftp_tls_version),
+                ) {
+                    (Ok(security), Ok(tls)) => (security, tls),
+                    _ => {
+                        let message = crate::features::ftp::labels::error_message(
+                            &zzclawterm_files::ftp::FtpError::UnsupportedSettings,
+                        );
+                        self.fail_start_preparation(&options, message.clone(), cx);
+                        self.complete_mcp_session_open_failure(
+                            options.mcp_open_operation_id.as_deref().unwrap_or(""),
+                            &message,
+                        );
+                        self.shell.set_status(message);
+                        cx.notify();
+                        return;
+                    }
+                };
+                let config = FtpSessionConfig {
+                    name: connection.name.clone(),
+                    host: host.clone(),
+                    port,
+                    username: username.trim().to_string(),
+                    initial_directory: initial_directory.clone(),
+                    local_initial_directory: local_initial_directory.clone(),
+                    config: zzclawterm_files::ftp::FtpConfig {
+                        host,
+                        port,
+                        initial_directory,
+                        connect_timeout: std::time::Duration::from_millis(
+                            connect_timeout_ms.clamp(1_000, 120_000),
+                        ),
+                        passive_mode: zzclawterm_files::ftp::FtpPassiveMode::parse(&passive_mode),
+                        filename_encoding_mode:
+                            zzclawterm_files::ftp::FtpFilenameEncodingMode::parse(
+                                &ftp_filename_encoding_mode,
+                            ),
+                        filename_encoding: ftp_filename_encoding,
+                        ascii_mode: ftp_ascii_mode,
+                        security_mode,
+                        tls_version,
+                    },
+                    login,
+                };
+                self.begin_background_session_start(
+                    connection.name,
+                    SessionLaunchConfig::Ftp(config),
+                    Some(connection.id),
+                    AiExecutionProfile::Disabled,
+                    options,
+                    cx,
+                );
             }
             ConnectionType::LocalTerminal {
                 shell_path,
@@ -724,7 +910,9 @@ impl ZzClawTermApp {
                     cx,
                 );
             }
-            ConnectionType::Rdp { .. } | ConnectionType::Vnc { .. } => {
+            ConnectionType::Rdp { .. }
+            | ConnectionType::Vnc { .. }
+            | ConnectionType::Spice { .. } => {
                 let relay = route.as_ref().map(|route| route.endpoint.clone());
                 let config = match self.saved_remote_desktop_launch_config(&connection, relay) {
                     Ok(config) => config,
@@ -746,6 +934,13 @@ impl ZzClawTermApp {
                 let session_id = match &config {
                     SessionLaunchConfig::Rdp(config) => self.schedule_rdp_runtime(
                         config.clone(),
+                        request_id.to_string(),
+                        pending.attempt.clone(),
+                        cx,
+                    ),
+                    SessionLaunchConfig::Spice(config) => self.schedule_spice_runtime(
+                        config.clone(),
+                        connection.clone(),
                         request_id.to_string(),
                         pending.attempt.clone(),
                         cx,
@@ -800,6 +995,35 @@ impl ZzClawTermApp {
         relay: Option<zzclawterm_core::connection_route::RelayEndpoint>,
     ) -> Result<SessionLaunchConfig, String> {
         match connection.config.clone() {
+            ConnectionType::Spice {
+                endpoint,
+                username,
+                settings,
+            } => {
+                if relay.is_some() {
+                    return Err("SPICE requires separate routes for TCP and TLS".into());
+                }
+                let session = zzclawterm_remote_desktop::spice::protocol::SpiceSessionConfig {
+                    session_id: zzclawterm_core::uuid(),
+                    endpoint: endpoint.into(),
+                    username: username.into(),
+                    password: inline_connection_password(connection.auth.as_ref())
+                        .unwrap_or_default()
+                        .into(),
+                    settings: settings.into(),
+                    credential_lifetime:
+                        zzclawterm_remote_desktop::spice::protocol::SpiceCredentialLifetime::Saved,
+                    tcp_relay: None,
+                    tls_relay: None,
+                };
+                session.validate().map_err(str::to_owned)?;
+                Ok(SessionLaunchConfig::Spice(
+                    crate::models::session::SpiceLaunchConfig {
+                        name: connection.name.clone(),
+                        session,
+                    },
+                ))
+            }
             ConnectionType::Rdp {
                 host,
                 port,
@@ -809,11 +1033,12 @@ impl ZzClawTermApp {
                 security,
                 display,
                 clipboard,
+                redirection,
                 reconnect,
             } => {
                 let backend = parse_rdp_backend(&backend).map_err(|error| error.to_string())?;
                 let mut config = RdpSessionConfig {
-                    relay,
+                    relay: relay.map(Into::into),
                     backend,
                     windows_authentication: security.windows_authentication.clone(),
                     name: connection.name.clone(),
@@ -821,7 +1046,7 @@ impl ZzClawTermApp {
                     port,
                     username,
                     domain,
-                    password: inline_connection_password(connection.auth.as_ref()),
+                    password: inline_connection_password(connection.auth.as_ref()).map(Into::into),
                     use_nla: security.use_nla,
                     certificate_policy: parse_rdp_certificate_policy(&security.certificate_policy),
                     administrative_session: security.administrative_session,
@@ -833,6 +1058,7 @@ impl ZzClawTermApp {
                         enabled: reconnect.enabled,
                         max_attempts: reconnect.max_attempts,
                     },
+                    redirection: (&redirection).into(),
                 };
                 config.normalize_backend_settings();
                 Ok(SessionLaunchConfig::Rdp(config))
@@ -850,11 +1076,11 @@ impl ZzClawTermApp {
             } => {
                 let config = VncSessionConfig {
                     username: username.clone(),
-                    relay,
+                    relay: relay.map(Into::into),
                     name: connection.name.clone(),
                     host,
                     port,
-                    password: inline_connection_password(connection.auth.as_ref()),
+                    password: inline_connection_password(connection.auth.as_ref()).map(Into::into),
                     security: VncSecurityConfig {
                         mode: parse_vnc_security_mode(&security.mode),
                     },
@@ -1442,9 +1668,16 @@ fn saved_connection_password_id(connection: &SavedConnection) -> Option<String> 
             .saved_account_id()
             .map(str::to_string);
     }
+    if matches!(connection.config, ConnectionType::Ftp { .. }) {
+        return stored_connection_password_id(connection.auth.as_ref());
+    }
     if !matches!(
         &connection.config,
-        ConnectionType::Telnet { .. } | ConnectionType::Rdp { .. } | ConnectionType::Vnc { .. }
+        ConnectionType::Telnet { .. }
+            | ConnectionType::Rdp { .. }
+            | ConnectionType::Vnc { .. }
+            | ConnectionType::Spice { .. }
+            | ConnectionType::Ftp { .. }
     ) {
         return None;
     }
@@ -1652,8 +1885,8 @@ mod tests {
     use super::{
         SessionStartFocusTarget, SshSessionConfigBuildContext,
         build_ssh_session_config_with_context, inline_connection_password,
-        load_ssh_connection_password_with_context, session_start_focus_target,
-        stored_connection_password_id,
+        load_ssh_connection_password_with_context, saved_connection_password_id,
+        session_start_focus_target, stored_connection_password_id,
     };
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
     use crate::features::{
@@ -2023,6 +2256,76 @@ mod tests {
                 assert_eq!(jump.allow_none_auth, mode == "none");
             }
         }
+    }
+
+    #[test]
+    fn ftp_saved_password_ids_load_connection_and_account_credentials() {
+        use zzclawterm_core::models::credentials::ConnectionPasswordSource;
+
+        let connection = |auth: ConnectionAuth| SavedConnection {
+            extensions: Default::default(),
+            tags: Vec::new(),
+            id: "ftp-1".to_string(),
+            name: "FTP".to_string(),
+            config: ConnectionType::Ftp {
+                host: "example.com".to_string(),
+                port: 21,
+                username: "user".to_string(),
+                initial_directory: String::new(),
+                local_initial_directory: String::new(),
+                passive_mode: "auto".to_string(),
+                ftp_filename_encoding_mode: "auto".to_string(),
+                ftp_filename_encoding: "UTF-8".to_string(),
+                ftp_ascii_mode: false,
+                ftp_security_mode: "none".to_string(),
+                ftp_tls_version: "auto".to_string(),
+                connect_timeout_ms: 15_000,
+            },
+            group_id: None,
+            description: None,
+            tree_order: None,
+            sort_order: 0,
+            icon: None,
+            icon_auto_detect: None,
+            auth: Some(auth),
+            recording: None,
+            ssh_algorithms: None,
+            allow_short_rsa_host_keys: false,
+            ssh_compatibility_mode: false,
+            ssh_profile: Default::default(),
+            terminal_type: None,
+            sftp: Default::default(),
+            network: None,
+            post_login: None,
+            asset: None,
+            created_at_ms: None,
+            updated_at_ms: None,
+            last_used_at_ms: None,
+        };
+
+        let direct = connection(ConnectionAuth {
+            mode: "password".to_string(),
+            password_id: Some("connection-password".to_string()),
+            password_source: Some(ConnectionPasswordSource::Connection),
+            has_password: true,
+            ..ConnectionAuth::default()
+        });
+        assert_eq!(
+            saved_connection_password_id(&direct).as_deref(),
+            Some("connection-password")
+        );
+
+        let account = connection(ConnectionAuth {
+            mode: "password".to_string(),
+            account_id: Some("account-password".to_string()),
+            password_id: Some("account-password".to_string()),
+            password_source: Some(ConnectionPasswordSource::Account),
+            ..ConnectionAuth::default()
+        });
+        assert_eq!(
+            saved_connection_password_id(&account).as_deref(),
+            Some("account-password")
+        );
     }
 
     #[test]

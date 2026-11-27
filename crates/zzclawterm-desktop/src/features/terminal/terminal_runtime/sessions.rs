@@ -159,6 +159,7 @@ impl ZzClawTermApp {
             self.notify_locked_tab_close_blocked(cx);
             return;
         }
+        self.extension_session_event(&session_id, false, cx);
         let preferred_next = self.shell.terminal_window_tree().and_then(|mut root| {
             let group = root.leaf_for_tab(&session_id).map(str::to_string)?;
             let groups = root.leaf_ids();
@@ -209,7 +210,14 @@ impl ZzClawTermApp {
             ) {
                 Ok(())
             } else if self.remote_desktop.is_session(close_id) {
-                self.close_remote_desktop_runtime(close_id)
+                self.close_remote_desktop_runtime(close_id, cx)
+            } else if self
+                .session
+                .session_info(close_id)
+                .is_some_and(|info| info.kind == zzclawterm_transport::SessionKind::Ftp)
+            {
+                // FTP view sessions own no SessionManager channel.
+                Ok(())
             } else {
                 self.session
                     .manager()
@@ -338,7 +346,7 @@ impl ZzClawTermApp {
         let was_active = self.session.active_id() == Some(pane_id.as_str());
         let disconnected = self.session.is_disconnected(&pane_id);
         let close_result = if self.remote_desktop.is_session(&pane_id) {
-            self.close_remote_desktop_runtime(&pane_id)
+            self.close_remote_desktop_runtime(&pane_id, cx)
         } else {
             self.session
                 .manager()

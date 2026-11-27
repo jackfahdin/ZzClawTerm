@@ -61,7 +61,8 @@ impl ZzClawTermApp {
         let Some(id) = self.session.active_id() else {
             return false;
         };
-        !self.security.screen_locked()
+        self.settings.summary().interaction_free_type_enabled
+            && !self.security.screen_locked()
             && !self.session.is_disconnected(id)
             && !self.active_terminal_uses_alternate_screen()
             && !self.terminal_protocol_state_for_session(id).mouse_reporting
@@ -368,6 +369,13 @@ impl ZzClawTermApp {
     }
 
     pub(in crate::features) fn commit_terminal_text(&mut self, text: &str, cx: &mut Context<Self>) {
+        if self
+            .terminal
+            .local_mode
+            .is_active_for(self.session.active_id())
+        {
+            return;
+        }
         if text.is_empty() {
             return;
         }

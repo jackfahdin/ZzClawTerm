@@ -9,6 +9,7 @@ mod helper_start;
 mod input;
 mod lifecycle;
 mod resize;
+mod spice;
 mod start;
 #[cfg(test)]
 mod tests;
@@ -19,7 +20,7 @@ pub(super) use errors::format_remote_desktop_error;
 #[cfg(test)]
 use events::MAINTENANCE_INTERVAL;
 #[cfg(test)]
-use events::remote_desktop_drain_delay;
+use events::remote_desktop_frame_interval;
 #[cfg(test)]
 use events::remote_desktop_periodic_delay;
 #[cfg(test)]
@@ -66,3 +67,6 @@ use lifecycle::vnc_auth_failure_accepts_password_prompt;
 use lifecycle::vnc_retry_requires_password;
 #[cfg(windows)]
 pub(super) use resize::fit_window_display_metrics;
+
+#[cfg(test)]
+mod fullscreen_tests;

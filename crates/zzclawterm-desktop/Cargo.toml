@@ -7,6 +7,13 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
+zzclawterm-remote-monitor-gpui.workspace = true
+zzclawterm-connections-gpui.workspace = true
+zzclawterm-file-browser-gpui.workspace = true
+zzclawterm-ai-gpui.workspace = true
+zzclawterm-notes-gpui.workspace = true
+zzclawterm-host-tools-gpui.workspace = true
+zzclawterm-executor.workspace = true
 zzclawterm-completion-runtime.workspace = true
 zzclawterm-i18n.workspace = true
 tempfile.workspace = true
@@ -48,6 +55,7 @@ serde.workspace = true
 serde_json.workspace = true
 semver.workspace = true
 sha2.workspace = true
+same-file.workspace = true
 time.workspace = true
 tokio = { workspace = true, features = ["net"] }
 tokio-util = { workspace = true, features = ["rt"] }
@@ -60,6 +68,8 @@ zip.workspace = true
 zeroize.workspace = true
 
 [dev-dependencies]
+zzclawterm-remote-monitor-gpui = { workspace = true, features = ["test-support"] }
+zzclawterm-host-tools-gpui = { workspace = true, features = ["test-support"] }
 zzclawterm-terminal-runtime = { workspace = true, features = ["test-support"] }
 russh.workspace = true
 zzclawterm-recording = { workspace = true, features = ["test-support"] }

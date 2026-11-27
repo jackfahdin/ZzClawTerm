@@ -138,6 +138,7 @@ pub(in crate::features) struct TransferBrowserView<'a> {
     pub home_dir_pending: bool,
     pub path_draft: &'a String,
     pub path_editing: bool,
+    pub completion: &'a crate::features::path_completion::PathCompletionState,
     pub entries: &'a Arc<Vec<SftpFileEntry>>,
     pub loading: bool,
     pub error: &'a Option<String>,
@@ -173,6 +174,7 @@ pub(super) struct TransferBrowserState {
     pub(super) home_dir_pending: bool,
     pub(super) path_draft: String,
     pub(super) path_editing: bool,
+    pub(super) completion: crate::features::path_completion::PathCompletionState,
     /// Shared, and always replaced whole.
     ///
     /// The browser listing is swapped in and out of caches and navigation snapshots,
@@ -400,6 +402,7 @@ impl TransferFeatureState {
                 home_dir_pending: false,
                 path_draft: String::new(),
                 path_editing: false,
+                completion: Default::default(),
                 entries: Arc::new(Vec::new()),
                 loading: false,
                 error: None,
@@ -672,6 +675,35 @@ impl TransferFeatureState {
         self.path_options_by_job
             .get(job_id)
             .is_some_and(|context| context.options.is_promised_download())
+    }
+
+    pub(in crate::features) fn upload_restart_required(&self, job_id: &str) -> bool {
+        self.queue.job(job_id).is_some_and(|job| {
+            matches!(job.kind, crate::models::TransferJobKind::Upload { .. })
+                && matches!(
+                    job.status,
+                    TransferJobStatus::Failed | TransferJobStatus::Cancelled
+                )
+        }) && self
+            .path_options_by_job
+            .get(job_id)
+            .is_some_and(|context| context.options.upload_restart_required())
+    }
+
+    pub(in crate::features) fn restart_upload_path_options(
+        &mut self,
+        job_id: &str,
+        resolver: Arc<dyn zzclawterm_files::sftp_transfer_types::SftpDuplicateResolver>,
+        transfer: zzclawterm_files::sftp_transfer_types::SftpTransferOptions,
+    ) -> SftpPathTransferOptions {
+        let context = self
+            .path_options_by_job
+            .get_mut(job_id)
+            .expect("restart requires retained upload options");
+        context.options = context.options.restart_upload(resolver, transfer);
+        context
+            .options
+            .with_transfer_options(context.options.transfer_options().clone())
     }
 
     /// 已有任务沿用原策略和 Ask 决定，只接受当前的执行参数；旧任务才使用回退值。

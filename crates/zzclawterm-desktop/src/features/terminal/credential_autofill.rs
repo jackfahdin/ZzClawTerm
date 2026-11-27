@@ -1,14 +1,16 @@
+use super::assist_state::CredentialPromptInstance;
 use super::command_suggestions::{
     SUGGESTION_OVERLAY_FOOTER_HEIGHT, SUGGESTION_OVERLAY_HEADER_HEIGHT,
     suggestion_overlay_desired_height,
 };
 use crate::features::ZzClawTermApp;
-use crate::models::credential_autofill_target_display_name;
+use crate::features::runtime_jobs::await_blocking_job;
 use crate::models::{
-    ConnectionPasswordTarget, CredentialAutofillAction, CredentialAutofillMatchEvent,
-    CredentialAutofillMatchRequest, CredentialAutofillMatchRequestKey, CredentialAutofillTarget,
-    CredentialSuggestionState, PendingCredentialAutofill, credential_autofill_action,
+    CredentialAutofillAction, CredentialAutofillMatchEvent, CredentialAutofillMatchRequest,
+    CredentialAutofillMatchRequestKey, CredentialAutofillTarget, CredentialSuggestionState,
+    PendingCredentialAutofill, credential_autofill_action, otp_prompt_target,
 };
+use crate::models::{credential_autofill_target_display_name, credential_autofill_target_subtitle};
 use futures::StreamExt as _;
 use gpui::{
     Context, FontWeight, IntoElement, KeyDownEvent, SharedString, div, prelude::*, px, rgb, rgba,
@@ -17,11 +19,8 @@ use gpui::{
 use rust_i18n::t;
 use std::time::{SystemTime, UNIX_EPOCH};
 use zzclawterm_core::credential_autofill::matching::detect_live_prompt_kind as credential_autofill_detect_prompt_kind;
-use zzclawterm_core::{
-    ConnectionAuth, CredentialPromptKind, SavedConnection, SecretString, TerminalInputState,
-    credential_password_prompt_targets_user, credential_prompt_requests_password, truncate_preview,
-};
-use zzclawterm_store::{ConnectionStore, StorageError, StoreDomain, store_request};
+use zzclawterm_core::{CredentialPromptKind, TerminalInputState, truncate_preview};
+use zzclawterm_store::{StoreDomain, store_request};
 use zzclawterm_terminal::TerminalSnapshot;
 use zzclawterm_ui::ZzClawScrollable;
 
@@ -30,6 +29,33 @@ const PENDING_PASSWORD_TTL_MS: u64 = 60_000;
 const CREDENTIAL_PROMPT_INPUT_TTL_MS: u64 = 120_000;
 
 impl ZzClawTermApp {
+    fn credential_prompt_targets(&self) -> Vec<CredentialAutofillTarget> {
+        self.security
+            .credentials()
+            .iter()
+            .cloned()
+            .map(CredentialAutofillTarget::Vault)
+            .chain(
+                self.security
+                    .otp_entries()
+                    .iter()
+                    .filter_map(otp_prompt_target),
+            )
+            .collect()
+    }
+
+    fn detect_configured_credential_prompt(
+        &mut self,
+        prompt: &str,
+    ) -> Option<CredentialPromptKind> {
+        let targets = self.credential_prompt_targets();
+        self.terminal
+            .assist
+            .credential_prompt_classifier
+            .detect_custom_prompt_kind(prompt, &targets)
+            .or_else(|| credential_autofill_detect_prompt_kind(prompt))
+    }
+
     pub(in crate::features) fn now_unix_ms() -> u64 {
         SystemTime::now()
             .duration_since(UNIX_EPOCH)
@@ -98,7 +124,6 @@ impl ZzClawTermApp {
         kind: CredentialPromptKind,
         matches: Vec<CredentialAutofillTarget>,
         prompt_text: String,
-        precise: bool,
         cx: &mut Context<Self>,
     ) {
         if !self.credential_autofill_enabled() || matches.is_empty() {
@@ -108,7 +133,7 @@ impl ZzClawTermApp {
             return;
         };
         self.dismiss_command_suggestions(cx);
-        let selected_index = (precise && matches.len() == 1).then_some(0);
+        let selected_index = (matches.len() == 1).then_some(0);
         self.terminal.assist.credential_suggestions = Some(CredentialSuggestionState {
             session_id,
             kind,
@@ -138,18 +163,7 @@ impl ZzClawTermApp {
             }
             return had_panel;
         }
-        // Common idle path: no credentials, no detection, no match pipeline reply.
-        if self
-            .terminal
-            .assist
-            .credential_autofill_pending_request
-            .is_none()
-            && !self.terminal.assist.credential_autofill_detection_pending
-            && !self.has_credential_autofill_candidates()
-            && self.terminal.assist.credential_autofill_pending.is_none()
-        {
-            return false;
-        }
+        // Prompt detection also protects manual input, even with an empty vault.
         // Replies arrive on `start_credential_autofill_match_drain`; what is
         // left here is snapshot-driven detection.
         let mut root_overlay_dirty = false;
@@ -172,8 +186,6 @@ impl ZzClawTermApp {
             .is_some();
         if credential_autofill_snapshot_detection_can_run(
             self.session.active_id(),
-            self.has_credential_autofill_candidates()
-                || self.terminal.assist.credential_autofill_pending.is_some(),
             runtime_backlog,
             match_request_pending,
         ) {
@@ -208,16 +220,33 @@ impl ZzClawTermApp {
         let Some(session_id) = self.session.active_id_owned() else {
             return false;
         };
-        let view = self.terminal.view.views.get(&session_id);
-        // Missing frames are not evidence that a no-echo prompt ended.
-        let Some(row) = view
-            .and_then(|view| view.frame_snapshot.as_deref())
-            .and_then(credential_autofill_prompt_row_from_snapshot)
+        let Some(snapshot) = self
+            .terminal
+            .view
+            .views
+            .get(&session_id)
+            .and_then(|view| view.frame_snapshot.clone())
         else {
             return false;
         };
-        let instance = Some((row.line_id, row.revision));
-        let prompt_text = credential_autofill_prompt_text_from_visible(&row.text);
+        // Missing frames are not evidence that a no-echo prompt ended.
+        let Some(row) = credential_autofill_prompt_row_from_snapshot(&snapshot) else {
+            return false;
+        };
+        let label = credential_autofill_label_row_from_snapshot(&snapshot, |text| {
+            let targets = self.credential_prompt_targets();
+            self.terminal
+                .assist
+                .credential_prompt_classifier
+                .detect_custom_prompt_kind(text, &targets)
+                .is_some()
+        })
+        .unwrap_or(row);
+        let instance = Some(CredentialPromptInstance {
+            input: (row.line_id, row.revision),
+            label: (label.line_id, label.revision),
+        });
+        let prompt_text = credential_autofill_prompt_text_from_visible(&label.text);
         let dirty = self
             .terminal
             .assist
@@ -259,7 +288,7 @@ impl ZzClawTermApp {
         {
             return false;
         }
-        let detected_prompt_kind = credential_autofill_detect_prompt_kind(&prompt_text);
+        let detected_prompt_kind = self.detect_configured_credential_prompt(&prompt_text);
         if detected_prompt_kind.is_none()
             && self.terminal.assist.credential_autofill_pending.is_none()
         {
@@ -319,26 +348,14 @@ impl ZzClawTermApp {
         if prompt_text.is_empty() {
             return false;
         }
-        let Some(prompt_kind) = credential_autofill_detect_prompt_kind(&prompt_text) else {
+        let Some(prompt_kind) = self.detect_configured_credential_prompt(&prompt_text) else {
             return false;
         };
         let current_line = prompt_text.trim().to_string();
         let Some(active_session_id) = self.session.active_id_owned() else {
             return false;
         };
-        let mut credentials: Vec<CredentialAutofillTarget> = self
-            .security
-            .credentials()
-            .iter()
-            .cloned()
-            .map(CredentialAutofillTarget::Vault)
-            .collect();
-        if prompt_kind == CredentialPromptKind::Password
-            && let Some(connection_credential) =
-                self.credential_autofill_connection_password(&prompt_text)
-        {
-            credentials.insert(0, connection_credential);
-        }
+        let credentials = self.credential_prompt_targets();
         if credentials.is_empty() {
             return false;
         }
@@ -386,86 +403,6 @@ impl ZzClawTermApp {
                 pending: self.terminal.assist.credential_autofill_pending.clone(),
             });
         true
-    }
-
-    /// Whether the credential autofill has anything to offer: vault credentials
-    /// from the security catalog, or the active session's saved connection
-    /// password. Kept cheap because detection ticks call it on idle frames.
-    fn has_credential_autofill_candidates(&self) -> bool {
-        if !self
-            .settings
-            .summary()
-            .interaction_credential_autofill_enabled
-        {
-            return false;
-        }
-        if !self.security.credentials().is_empty() {
-            return true;
-        }
-        self.active_connection_login_username().is_some()
-            && self
-                .active_connection_auth()
-                .is_some_and(connection_has_resolvable_password)
-    }
-
-    /// The account the active session actually logs in as. Saved-account auth
-    /// can override the catalog connection's username at connect time, so a
-    /// prompt like `[sudo] password for root:` is compared against this, not
-    /// against the stored connection config.
-    fn active_connection_login_username(&self) -> Option<&str> {
-        let metadata = self.session.metadata(self.session.active_id()?)?;
-        metadata.launch_config.login_username()
-    }
-
-    fn active_connection_auth(&self) -> Option<&ConnectionAuth> {
-        self.active_connection()?.auth.as_ref()
-    }
-
-    /// The catalog connection the active session was started from, if any.
-    fn active_connection(&self) -> Option<&SavedConnection> {
-        let metadata = self.session.metadata(self.session.active_id()?)?;
-        let connection_id = metadata.source_connection_id.as_deref()?;
-        self.connection_state.connection_by_id(connection_id)
-    }
-
-    /// Synthesize a candidate for the active session's saved connection
-    /// password. Only shell login types (SSH, Telnet) with a named login user
-    /// and a resolvable password source qualify; RDP/VNC/Serial/Local do not.
-    /// The connection password is only ever a suggestion: it is sent when the
-    /// user picks it from the panel, never because the prompt appeared.
-    fn credential_autofill_connection_password(
-        &self,
-        prompt_text: &str,
-    ) -> Option<CredentialAutofillTarget> {
-        // A login password answers a password prompt only. `Password` prompt
-        // kind also covers PIN/OTP/verification/MFA challenges, which a saved
-        // credential may be configured for but a connection password is not an
-        // answer to.
-        if !credential_prompt_requests_password(prompt_text) {
-            return None;
-        }
-        let username = self.active_connection_login_username()?.to_string();
-        let auth = self.active_connection_auth()?;
-        if !connection_has_resolvable_password(auth) {
-            return None;
-        }
-        // A login secret is only offered to a prompt that names the account
-        // this session logs in as, such as `[sudo] password for root:`. A bare
-        // `Password:` or `Enter password:` belongs to whatever program printed
-        // it -- mysql, redis, `su -` -- and has no relation to the SSH login
-        // password, so offering the saved secret there is misleading and hands
-        // a remote process a way to phish it.
-        if !credential_password_prompt_targets_user(prompt_text, &username) {
-            return None;
-        }
-        let connection = self.active_connection()?;
-        Some(CredentialAutofillTarget::ConnectionPassword(
-            ConnectionPasswordTarget {
-                connection_id: connection.id.clone(),
-                connection_name: connection.name.clone(),
-                username,
-            },
-        ))
     }
 
     /// Deliver credential-autofill match replies as they arrive.
@@ -574,17 +511,14 @@ impl ZzClawTermApp {
                 kind,
                 matches,
                 clear_pending,
-                precise,
             } => {
                 if clear_pending {
                     self.terminal.assist.credential_autofill_pending = None;
                 }
-                // Nothing is sent here. The connection password is a saved
-                // secret and the prompt that surfaced it is remote-controlled
-                // output, so it is only ever offered: `show_credential_panel`
-                // puts it in the list and `select_credential_suggestion` is the
-                // single place that fills it, behind a user action.
-                self.show_credential_panel(kind, matches, event.key.prompt_text, precise, cx);
+                // Nothing is sent here: a suggestion is an offer, and
+                // `select_credential_suggestion` is the single place that fills
+                // one, behind a user action.
+                self.show_credential_panel(kind, matches, event.key.prompt_text, cx);
                 true
             }
             CredentialAutofillAction::None { clear_pending } => {
@@ -627,6 +561,19 @@ impl ZzClawTermApp {
             self.activate_session_id_with_surface_sync(session_id, cx);
         }
         let generation = self.terminal.assist.credential_autofill_generation;
+        // A click may race the detection tick. Never renew authorization if
+        // the frame has already moved beyond the offered prompt.
+        self.sync_credential_autofill_from_active_snapshot(cx);
+        if !self
+            .terminal
+            .assist
+            .credential_fill_is_current(self.credential_autofill_enabled(), generation)
+        {
+            self.shell
+                .set_status("credential fill cancelled because the prompt changed");
+            cx.notify();
+            return;
+        }
         let credential_name = credential_autofill_target_display_name(target);
         match (kind, target) {
             (CredentialPromptKind::Username, CredentialAutofillTarget::Vault(credential)) => {
@@ -637,77 +584,8 @@ impl ZzClawTermApp {
                         .set_status(format!("filled username from '{credential_name}'"));
                 }
             }
-            // Username prompts never offer the connection password.
-            (CredentialPromptKind::Username, CredentialAutofillTarget::ConnectionPassword(_)) => {}
-            (
-                CredentialPromptKind::Password,
-                CredentialAutofillTarget::ConnectionPassword(target),
-            ) => {
-                let connection_id = target.connection_id.clone();
-                let closure_name = credential_name.clone();
-                let session_id = session_id.to_string();
-                let submitted = self.submit_store_request(
-                    0,
-                    store_request(StoreDomain::Security, move |store| {
-                        resolve_connection_password_from_store(store, &connection_id)
-                    }),
-                    move |this, event, cx| {
-                        if !this.terminal.assist.credential_fill_is_current(
-                            this.credential_autofill_enabled(),
-                            generation,
-                        ) {
-                            return;
-                        }
-                        if this.session.active_id() != Some(session_id.as_str()) {
-                            this.shell.set_status(
-                                "credential fill cancelled because the active session changed"
-                                    .to_string(),
-                            );
-                            cx.notify();
-                            return;
-                        }
-                        if this.session.is_disconnected(&session_id) {
-                            this.shell.set_status(
-                                "session disconnected - reconnect before filling credentials"
-                                    .to_string(),
-                            );
-                            cx.notify();
-                            return;
-                        }
-                        match event.outcome {
-                            Ok(ConnectionPasswordResolve::Resolved(mut password)) => {
-                                password.expose_secret_mut().push('\r');
-                                if this
-                                    .send_credential_input(password.into_secret().into_bytes(), cx)
-                                {
-                                    this.shell.set_status(format!(
-                                        "filled password from '{closure_name}'"
-                                    ));
-                                }
-                            }
-                            Ok(ConnectionPasswordResolve::MissingConnection) => {
-                                this.shell.set_status(format!(
-                                    "connection for '{closure_name}' was not found"
-                                ));
-                            }
-                            Ok(ConnectionPasswordResolve::MissingPassword) => {
-                                this.shell.set_status(format!(
-                                    "connection '{closure_name}' has no saved password"
-                                ));
-                            }
-                            Err(error) => this.shell.set_status(format!(
-                                "failed to load connection password '{closure_name}': {error}"
-                            )),
-                        }
-                        cx.notify();
-                    },
-                    cx,
-                );
-                if submitted {
-                    self.shell
-                        .set_status(format!("loading password from '{credential_name}'"));
-                }
-            }
+            // The matcher never offers an OTP entry for a username prompt.
+            (CredentialPromptKind::Username, CredentialAutofillTarget::Otp(_)) => {}
             (CredentialPromptKind::Password, CredentialAutofillTarget::Vault(credential)) => {
                 let credential_id = credential.id.clone();
                 let closure_name = credential_name.clone();
@@ -718,10 +596,14 @@ impl ZzClawTermApp {
                         store.load_decrypted_credential_by_id(&credential_id)
                     }),
                     move |this, event, cx| {
+                        this.sync_credential_autofill_from_active_snapshot(cx);
                         if !this.terminal.assist.credential_fill_is_current(
                             this.credential_autofill_enabled(),
                             generation,
                         ) {
+                            this.shell
+                                .set_status("credential fill cancelled because the prompt changed");
+                            cx.notify();
                             return;
                         }
                         if this.session.active_id() != Some(session_id.as_str()) {
@@ -776,13 +658,88 @@ impl ZzClawTermApp {
                         .set_status(format!("loading password from '{credential_name}'"));
                 }
             }
+            (CredentialPromptKind::Password, CredentialAutofillTarget::Otp(otp)) => {
+                let otp_id = otp.id.clone();
+                let session_id = session_id.to_string();
+                let provider = self.session.otp_provider();
+                let submit = move |this: &mut Self| {
+                    let provider = provider.clone();
+                    let otp_id = otp_id.clone();
+                    this.blocking_jobs
+                        .submit_task("credential-autofill-otp", move |_| {
+                            provider.preview_otp_code(&otp_id)
+                        })
+                };
+                let mut task = submit(self);
+                self.shell
+                    .set_status(format!("generating code from '{credential_name}'"));
+                cx.spawn(async move |this, cx| {
+                    // Refresh an expired TOTP without renewing the original
+                    // authorization. HOTP consumes a counter and never retries.
+                    for attempt in 0..3 {
+                        let result = await_blocking_job(task).await.and_then(|result| result);
+                        let retry = this.update(cx, |this, cx| {
+                            this.sync_credential_autofill_from_active_snapshot(cx);
+                            if !this.terminal.assist.credential_fill_is_current(
+                                this.credential_autofill_enabled(),
+                                generation,
+                            ) || this.session.active_id() != Some(session_id.as_str())
+                                || this.session.is_disconnected(&session_id)
+                            {
+                                this.shell.set_status(
+                                    "credential fill cancelled because the prompt or session changed",
+                                );
+                                cx.notify();
+                                return None;
+                            }
+                            match result {
+                                Ok(Some(preview)) => {
+                                    if !preview.is_current_at(Self::now_unix_ms() / 1000) {
+                                        if attempt < 2 {
+                                            return Some(submit(this));
+                                        }
+                                        this.shell.set_status(
+                                            "OTP code expired before it could be sent; select the entry again"
+                                                .to_string(),
+                                        );
+                                        this.terminal.assist.credential_autofill_recent = None;
+                                        this.terminal.assist.credential_autofill_detection_pending = true;
+                                        cx.notify();
+                                        return None;
+                                    }
+                                    let mut payload = preview.code.into_bytes();
+                                    payload.push(b'\r');
+                                    if this.send_credential_input(payload, cx) {
+                                        this.shell.set_status(format!(
+                                            "filled code from '{credential_name}'"
+                                        ));
+                                    }
+                                }
+                                Ok(None) => this.shell.set_status(format!(
+                                    "OTP entry '{credential_name}' was not found"
+                                )),
+                                Err(error) => this.shell.set_status(format!(
+                                    "failed to generate code from '{credential_name}': {error}"
+                                )),
+                            }
+                            cx.notify();
+                            None
+                        }).ok().flatten();
+                        let Some(next) = retry else {
+                            break;
+                        };
+                        task = next;
+                    }
+                })
+                .detach();
+            }
         }
         cx.notify();
     }
 
     /// Fills the highlighted suggestion. Returns false when the panel has no
-    /// selection (the unfiltered fallback list), so the caller can let Enter
-    /// reach the terminal instead of submitting an unchosen password.
+    /// selection, so the caller can let Enter reach the terminal instead of
+    /// submitting an unchosen password.
     pub(in crate::features) fn apply_selected_credential_suggestion(
         &mut self,
         cx: &mut Context<Self>,
@@ -811,6 +768,7 @@ impl ZzClawTermApp {
         if !self.credential_autofill_enabled() {
             return;
         }
+        self.sync_credential_autofill_from_active_snapshot(cx);
         let Some(state) = self.terminal.assist.credential_suggestions.clone() else {
             return;
         };
@@ -821,19 +779,15 @@ impl ZzClawTermApp {
         self.terminal.assist.credential_autofill_sending = true;
         self.send_credential_value(&target, state.kind, &state.session_id, cx);
         if was_username {
-            match &target {
-                CredentialAutofillTarget::Vault(credential) => {
-                    self.terminal.assist.credential_autofill_pending =
-                        Some(PendingCredentialAutofill {
-                            session_id: state.session_id.clone(),
-                            credential_id: credential.id.clone(),
-                            expires_at_ms: Self::now_unix_ms()
-                                .saturating_add(PENDING_PASSWORD_TTL_MS),
-                        });
-                }
-                CredentialAutofillTarget::ConnectionPassword(_) => {
-                    self.terminal.assist.credential_autofill_pending = None;
-                }
+            // Only a username suggestion enters the pending password flow, and
+            // the matcher never offers an OTP entry for a username prompt.
+            if let CredentialAutofillTarget::Vault(credential) = &target {
+                self.terminal.assist.credential_autofill_pending =
+                    Some(PendingCredentialAutofill {
+                        session_id: state.session_id.clone(),
+                        credential_id: credential.id.clone(),
+                        expires_at_ms: Self::now_unix_ms().saturating_add(PENDING_PASSWORD_TTL_MS),
+                    });
             }
         } else {
             self.terminal.assist.credential_autofill_pending = None;
@@ -1023,18 +977,42 @@ impl ZzClawTermApp {
                             .flex_col()
                             .child(
                                 div()
-                                    .text_size(px(12.))
-                                    .text_color(rgb(palette.text))
-                                    .child(truncate_preview(
-                                        &credential_autofill_target_display_name(credential),
-                                        36,
-                                    )),
+                                    .flex()
+                                    .items_center()
+                                    .gap_1()
+                                    .child(
+                                        div()
+                                            .min_w_0()
+                                            .text_size(px(12.))
+                                            .text_color(rgb(palette.text))
+                                            .child(truncate_preview(
+                                                &credential_autofill_target_display_name(
+                                                    credential,
+                                                ),
+                                                36,
+                                            )),
+                                    )
+                                    .when(credential.is_otp(), |row| {
+                                        row.child(
+                                            div()
+                                                .flex_none()
+                                                .px(px(4.))
+                                                .rounded(px(3.))
+                                                .bg(rgb(palette.hover))
+                                                .text_size(px(9.))
+                                                .text_color(rgb(palette.accent))
+                                                .child(t!("credentialAutofill.otpBadge")),
+                                        )
+                                    }),
                             )
                             .child(
                                 div()
                                     .text_size(px(10.))
                                     .text_color(rgb(palette.text_dimmed))
-                                    .child(truncate_preview(credential.username(), 40)),
+                                    .child(truncate_preview(
+                                        credential_autofill_target_subtitle(credential),
+                                        40,
+                                    )),
                             ),
                     ),
             );
@@ -1108,80 +1086,6 @@ impl ZzClawTermApp {
     }
 }
 
-/// Whether the connection has a password that can be resolved at fill time.
-/// Mirrors the source rule in `resolve_connection_password_from_store` and
-/// `ConnectionAuth::uses_account_password`, so a candidate
-/// is only offered when a store request can actually return a secret: an
-/// account reference counts only when the account supplies the password
-/// (`password_source == Account`, or the legacy shape with no inline
-/// password). A connection-owned password is a stored ciphertext the catalog
-/// keeps with `has_password = true` or a hydrated plaintext, so neither
-/// `has_password` nor the ciphertext value is a password to send. The
-/// vault-locked case simply fails later with `MissingPassword`.
-fn connection_has_resolvable_password(auth: &ConnectionAuth) -> bool {
-    if auth.mode != "password" {
-        return false;
-    }
-    if auth.uses_account_password() {
-        return auth.saved_account_id().is_some();
-    }
-    auth.has_password || connection_auth_inline_password(auth).is_some()
-}
-
-/// Plaintext connection password carried inside the connection document after
-/// hydration. A stored ciphertext or a locked password returns None.
-fn connection_auth_inline_password(auth: &ConnectionAuth) -> Option<SecretString> {
-    if auth.mode == "none" {
-        return None;
-    }
-    auth.password
-        .as_deref()
-        .filter(|value| !value.trim().is_empty())
-        .filter(|_| !auth.has_password)
-        .map(SecretString::from)
-}
-
-enum ConnectionPasswordResolve {
-    MissingConnection,
-    MissingPassword,
-    Resolved(SecretString),
-}
-
-/// Resolve the plaintext password backing the connection-password candidate.
-/// Connection-stored passwords are hydrated by `get_connection`; account-
-/// referenced passwords are decrypted on demand. Used inside a store request,
-/// so no GPUI types cross the background boundary.
-fn resolve_connection_password_from_store(
-    store: &ConnectionStore,
-    connection_id: &str,
-) -> Result<ConnectionPasswordResolve, StorageError> {
-    let Some(connection) = store.get_connection(connection_id)? else {
-        return Ok(ConnectionPasswordResolve::MissingConnection);
-    };
-    let Some(auth) = connection.auth.as_ref() else {
-        return Ok(ConnectionPasswordResolve::MissingPassword);
-    };
-    if auth.mode != "password" {
-        return Ok(ConnectionPasswordResolve::MissingPassword);
-    }
-    if auth.uses_account_password() {
-        let account = store.load_account_for_auth(auth)?;
-        return Ok(
-            match account
-                .and_then(|account| account.password)
-                .filter(|value| !value.trim().is_empty())
-            {
-                Some(password) => ConnectionPasswordResolve::Resolved(password),
-                None => ConnectionPasswordResolve::MissingPassword,
-            },
-        );
-    }
-    Ok(match connection_auth_inline_password(auth) {
-        Some(password) => ConnectionPasswordResolve::Resolved(password),
-        None => ConnectionPasswordResolve::MissingPassword,
-    })
-}
-
 /// Move the panel highlight by one row, treating `None` as "no selection".
 /// Stepping past either end returns to no selection, so an unchosen list keeps
 /// requiring an explicit pick. Mirrors the command-suggestion panel.
@@ -1212,14 +1116,10 @@ fn credential_suggestion_step_selection(
 
 fn credential_autofill_snapshot_detection_can_run(
     active_session_id: Option<&str>,
-    has_credentials_or_pending: bool,
     backlog: CredentialAutofillRuntimeBacklog,
     match_request_pending: bool,
 ) -> bool {
-    active_session_id.is_some()
-        && has_credentials_or_pending
-        && backlog.is_empty()
-        && !match_request_pending
+    active_session_id.is_some() && backlog.is_empty() && !match_request_pending
 }
 
 fn credential_autofill_pending_detection_can_run(
@@ -1280,6 +1180,32 @@ fn credential_autofill_prompt_row_from_snapshot(
         .map(AsRef::as_ref)
 }
 
+/// A TUI label can sit above an empty input field. Only explicit patterns may
+/// use this neighborhood; ordinary prompt heuristics remain cursor-line only.
+/// Stop at the first nonempty row so unrelated output cannot be skipped over.
+fn credential_autofill_label_row_from_snapshot(
+    snapshot: &TerminalSnapshot,
+    mut matches_custom: impl FnMut(&str) -> bool,
+) -> Option<&zzclawterm_terminal::TerminalSnapshotRow> {
+    let cursor = snapshot.cursor.row;
+    if cursor == usize::MAX || snapshot.display_offset != 0 {
+        return None;
+    }
+    let input = snapshot.row(cursor)?;
+    if !input.text.trim().is_empty() {
+        return None;
+    }
+    let visible_start = snapshot.row_count().saturating_sub(snapshot.viewport_rows);
+    for index in (cursor.saturating_sub(2).max(visible_start)..cursor).rev() {
+        let row = snapshot.row(index)?;
+        let text = credential_autofill_prompt_text_from_visible(&row.text);
+        if !text.is_empty() {
+            return matches_custom(&text).then_some(row);
+        }
+    }
+    None
+}
+
 #[cfg(test)]
 fn credential_autofill_prompt_line_from_viewport(
     lines: &[String],
@@ -1332,20 +1258,18 @@ fn credential_autofill_prompt_text_from_visible(output: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::{
-        CREDENTIAL_AUTOFILL_INPUT_TAIL_LIMIT, ConnectionPasswordResolve,
-        CredentialAutofillRuntimeBacklog, connection_auth_inline_password,
-        connection_has_resolvable_password, credential_autofill_detect_prompt_kind,
-        credential_autofill_detection_should_run_this_tick,
+        CREDENTIAL_AUTOFILL_INPUT_TAIL_LIMIT, CredentialAutofillRuntimeBacklog,
+        credential_autofill_detect_prompt_kind, credential_autofill_detection_should_run_this_tick,
         credential_autofill_pending_detection_can_run,
         credential_autofill_prompt_line_from_viewport,
         credential_autofill_prompt_text_from_visible,
         credential_autofill_snapshot_detection_can_run, credential_autofill_visible_tail,
-        credential_suggestion_step_selection, resolve_connection_password_from_store,
+        credential_suggestion_step_selection,
     };
     use crate::features::ZzClawTermApp;
     use crate::features::test_support::app_with_visible_local_session;
     use crate::models::credential_autofill_target_display_name;
-    use crate::models::{ConnectionPasswordTarget, CredentialAutofillTarget, SessionLaunchConfig};
+    use crate::models::{CredentialAutofillTarget, SessionLaunchConfig};
     use crate::test_support::TestConfigDir;
     use gpui::{AppContext as _, TestAppContext};
 
@@ -1439,28 +1363,19 @@ mod tests {
     }
 
     #[test]
-    fn credential_autofill_snapshot_detection_requires_active_session_and_credentials() {
+    fn credential_autofill_snapshot_detection_requires_active_session_and_no_pending_match() {
         assert!(credential_autofill_snapshot_detection_can_run(
             Some("active"),
-            true,
             backlog(0, 0, 0, 0, 0),
             false
         ));
         assert!(!credential_autofill_snapshot_detection_can_run(
             None,
-            true,
             backlog(0, 0, 0, 0, 0),
             false
         ));
         assert!(!credential_autofill_snapshot_detection_can_run(
             Some("active"),
-            false,
-            backlog(0, 0, 0, 0, 0),
-            false
-        ));
-        assert!(!credential_autofill_snapshot_detection_can_run(
-            Some("active"),
-            true,
             backlog(0, 0, 0, 0, 0),
             true
         ));
@@ -1470,31 +1385,26 @@ mod tests {
     fn credential_autofill_snapshot_detection_waits_for_all_backlogs() {
         assert!(!credential_autofill_snapshot_detection_can_run(
             Some("active"),
-            true,
             backlog(1, 0, 0, 0, 0),
             false
         ));
         assert!(!credential_autofill_snapshot_detection_can_run(
             Some("active"),
-            true,
             backlog(0, 1, 0, 0, 0),
             false
         ));
         assert!(!credential_autofill_snapshot_detection_can_run(
             Some("active"),
-            true,
             backlog(0, 0, 1, 0, 0),
             false
         ));
         assert!(!credential_autofill_snapshot_detection_can_run(
             Some("active"),
-            true,
             backlog(0, 0, 0, 1, 0),
             false
         ));
         assert!(!credential_autofill_snapshot_detection_can_run(
             Some("active"),
-            true,
             backlog(0, 0, 0, 0, 1),
             false
         ));
@@ -1634,421 +1544,6 @@ mod tests {
         );
     }
 
-    #[test]
-    fn connection_auth_inline_password_accepts_only_hydrated_plaintext() {
-        use zzclawterm_core::{ConnectionAuth, SecretString};
-        let inline = ConnectionAuth {
-            mode: "password".into(),
-            password: Some(SecretString::from("secret")),
-            has_password: false,
-            ..Default::default()
-        };
-        assert!(
-            connection_auth_inline_password(&inline)
-                .expect("inline password")
-                .expose_secret()
-                == "secret"
-        );
-        let locked = ConnectionAuth {
-            mode: "password".into(),
-            password: Some(SecretString::from("ciphertext")),
-            has_password: true,
-            ..Default::default()
-        };
-        assert!(connection_auth_inline_password(&locked).is_none());
-        let none = ConnectionAuth {
-            mode: "none".into(),
-            ..Default::default()
-        };
-        assert!(connection_auth_inline_password(&none).is_none());
-    }
-
-    #[test]
-    fn connection_has_resolvable_password_reads_catalog_shape() {
-        use zzclawterm_core::{ConnectionAuth, SecretString};
-        // Catalog (unhydrated): ciphertext inline with has_password = true.
-        let catalog_inline = ConnectionAuth {
-            mode: "password".into(),
-            password: Some(SecretString::from("ciphertext")),
-            has_password: true,
-            ..Default::default()
-        };
-        assert!(connection_has_resolvable_password(&catalog_inline));
-        // Hydrated: plaintext inline.
-        let hydrated = ConnectionAuth {
-            mode: "password".into(),
-            password: Some(SecretString::from("secret")),
-            has_password: false,
-            ..Default::default()
-        };
-        assert!(connection_has_resolvable_password(&hydrated));
-        // Account reference.
-        let account_ref = ConnectionAuth {
-            mode: "password".into(),
-            account_id: Some("account-1".into()),
-            ..Default::default()
-        };
-        assert!(connection_has_resolvable_password(&account_ref));
-        // No password at all.
-        let empty = ConnectionAuth {
-            mode: "password".into(),
-            ..Default::default()
-        };
-        assert!(!connection_has_resolvable_password(&empty));
-        // Key-only auth.
-        let key_only = ConnectionAuth {
-            mode: "publickey".into(),
-            password: Some(SecretString::from("unused")),
-            ..Default::default()
-        };
-        assert!(!connection_has_resolvable_password(&key_only));
-    }
-
-    #[test]
-    fn connection_has_resolvable_password_follows_password_source() {
-        use zzclawterm_core::{ConnectionAuth, ConnectionPasswordSource, SecretString};
-        // The account is only the password when the source says so, so a
-        // connection that owns its password must not be offered a candidate
-        // that resolves to MissingPassword at fill time.
-        let account_reference_only = ConnectionAuth {
-            mode: "password".into(),
-            account_id: Some("account-1".into()),
-            password_source: Some(ConnectionPasswordSource::Connection),
-            ..Default::default()
-        };
-        assert!(!connection_has_resolvable_password(&account_reference_only));
-
-        // ... but its own stored ciphertext is still a resolvable password.
-        let connection_owned = ConnectionAuth {
-            mode: "password".into(),
-            account_id: Some("account-1".into()),
-            password_source: Some(ConnectionPasswordSource::Connection),
-            password: Some(SecretString::from("ciphertext")),
-            has_password: true,
-            ..Default::default()
-        };
-        assert!(connection_has_resolvable_password(&connection_owned));
-
-        // Account source without a saved account cannot be resolved.
-        let account_source_without_account = ConnectionAuth {
-            mode: "password".into(),
-            password_source: Some(ConnectionPasswordSource::Account),
-            ..Default::default()
-        };
-        assert!(!connection_has_resolvable_password(
-            &account_source_without_account
-        ));
-    }
-
-    /// Covers the store half of the fill path against a real database: the
-    /// candidate gate above only inspects the catalog shape, so this pins that a
-    /// connection which is offered actually resolves to the plaintext the
-    /// terminal would receive, and that the payload is exactly the secret plus a
-    /// carriage return.
-    #[test]
-    fn connection_password_resolves_from_store_to_the_terminal_payload() {
-        use zzclawterm_core::{ConnectionAuth, ConnectionPasswordSource, SecretString};
-        use zzclawterm_store::ConnectionStore;
-
-        let root = crate::test_support::TestConfigDir::new("zzclawterm-connection-password-fill");
-        let store = ConnectionStore::open(root.path().join("config")).expect("test store");
-        let connection = ssh_connection(
-            "root",
-            Some(ConnectionAuth {
-                mode: "password".into(),
-                password_source: Some(ConnectionPasswordSource::Connection),
-                // Hydrated shape: plaintext inline, catalog flag cleared.
-                password: Some(SecretString::from("s3cret")),
-                has_password: false,
-                ..Default::default()
-            }),
-        );
-        assert!(connection_has_resolvable_password(
-            connection.auth.as_ref().expect("auth")
-        ));
-        store.save_connection(&connection).expect("save connection");
-
-        let outcome = resolve_connection_password_from_store(&store, "conn-1")
-            .expect("resolve should not error");
-        let ConnectionPasswordResolve::Resolved(mut password) = outcome else {
-            panic!("hydrated inline password should resolve");
-        };
-        password.expose_secret_mut().push('\r');
-        assert!(password.into_secret().into_bytes() == b"s3cret\r");
-
-        let missing = resolve_connection_password_from_store(&store, "nope")
-            .expect("resolve should not error");
-        assert!(matches!(
-            missing,
-            ConnectionPasswordResolve::MissingConnection
-        ));
-    }
-
-    fn assert_resolved_password(store: &zzclawterm_store::ConnectionStore, expected: &str) {
-        let outcome = resolve_connection_password_from_store(store, "conn-1")
-            .expect("resolve should not error");
-        assert!(
-            matches!(outcome, ConnectionPasswordResolve::Resolved(password) if password.expose_secret() == expected)
-        );
-    }
-
-    fn save_test_account(store: &zzclawterm_store::ConnectionStore, password: Option<&str>) {
-        use zzclawterm_core::models::credentials::SavedPassword;
-
-        store
-            .save_password(SavedPassword {
-                sort_order: 0,
-                id: "account-1".into(),
-                name: "Login account".into(),
-                username: "root".into(),
-                password: password.map(Into::into),
-                has_password: false,
-            })
-            .expect("save account");
-    }
-
-    #[test]
-    fn account_source_uses_account_password_despite_stale_connection_record() {
-        use zzclawterm_core::SecretString;
-        use zzclawterm_store::ConnectionStore;
-
-        let root = TestConfigDir::new("zzclawterm-account-source-stale-connection");
-        let store = ConnectionStore::open(root.path().join("config")).expect("test store");
-        save_test_account(&store, Some("account-secret"));
-        let mut auth = account_password_auth();
-        auth.password = Some(SecretString::from("stale-connection-secret"));
-        store
-            .save_connection(&ssh_connection("root", Some(auth)))
-            .expect("save connection with stale password");
-
-        let loaded = store.get_connection("conn-1").unwrap().unwrap();
-        let hydrated_auth = loaded.auth.as_ref().unwrap();
-        assert!(hydrated_auth.uses_account_password());
-        assert!(connection_has_resolvable_password(hydrated_auth));
-        assert_resolved_password(&store, "account-secret");
-    }
-
-    #[test]
-    fn connection_source_never_uses_saved_account_password() {
-        use zzclawterm_core::SecretString;
-        use zzclawterm_store::ConnectionStore;
-
-        let root = TestConfigDir::new("zzclawterm-connection-source-with-account");
-        let store = ConnectionStore::open(root.path().join("config")).expect("test store");
-        save_test_account(&store, Some("account-secret"));
-        let auth = ConnectionAuth {
-            mode: "password".into(),
-            account_id: Some("account-1".into()),
-            password_source: Some(ConnectionPasswordSource::Connection),
-            password: Some(SecretString::from("connection-secret")),
-            ..Default::default()
-        };
-        store
-            .save_connection(&ssh_connection("root", Some(auth)))
-            .expect("save connection");
-        let loaded = store.get_connection("conn-1").unwrap().unwrap();
-        assert!(connection_has_resolvable_password(
-            loaded.auth.as_ref().unwrap()
-        ));
-        assert_resolved_password(&store, "connection-secret");
-
-        let without_connection_password = ConnectionAuth {
-            password: None,
-            ..loaded.auth.unwrap()
-        };
-        store
-            .save_connection(&ssh_connection("root", Some(without_connection_password)))
-            .expect("remove connection password");
-        let loaded = store.get_connection("conn-1").unwrap().unwrap();
-        assert!(!connection_has_resolvable_password(
-            loaded.auth.as_ref().unwrap()
-        ));
-        assert!(matches!(
-            resolve_connection_password_from_store(&store, "conn-1").unwrap(),
-            ConnectionPasswordResolve::MissingPassword
-        ));
-    }
-
-    #[test]
-    fn non_password_auth_never_resolves_connection_password() {
-        use zzclawterm_core::SecretString;
-        use zzclawterm_store::ConnectionStore;
-
-        let root = TestConfigDir::new("zzclawterm-non-password-auth");
-        let store = ConnectionStore::open(root.path().join("config")).expect("test store");
-        let auth = ConnectionAuth {
-            mode: "publickey".into(),
-            password_source: Some(ConnectionPasswordSource::Connection),
-            password: Some(SecretString::from("unused-secret")),
-            ..Default::default()
-        };
-        store
-            .save_connection(&ssh_connection("root", Some(auth)))
-            .expect("save connection");
-        let loaded = store.get_connection("conn-1").unwrap().unwrap();
-        assert!(!connection_has_resolvable_password(
-            loaded.auth.as_ref().unwrap()
-        ));
-        assert!(matches!(
-            resolve_connection_password_from_store(&store, "conn-1").unwrap(),
-            ConnectionPasswordResolve::MissingPassword
-        ));
-    }
-
-    #[test]
-    fn legacy_password_source_follows_hydrated_auth_rule() {
-        use zzclawterm_core::SecretString;
-        use zzclawterm_store::ConnectionStore;
-
-        let root = TestConfigDir::new("zzclawterm-legacy-password-source");
-        let store = ConnectionStore::open(root.path().join("config")).expect("test store");
-        save_test_account(&store, Some("account-secret"));
-        let mut auth = ConnectionAuth {
-            mode: "password".into(),
-            password_id: Some("account-1".into()),
-            ..Default::default()
-        };
-        store
-            .save_connection(&ssh_connection("root", Some(auth.clone())))
-            .expect("save legacy account reference");
-        let loaded = store.get_connection("conn-1").unwrap().unwrap();
-        assert!(loaded.auth.as_ref().unwrap().uses_account_password());
-        assert!(connection_has_resolvable_password(
-            loaded.auth.as_ref().unwrap()
-        ));
-        assert_resolved_password(&store, "account-secret");
-
-        auth.password = Some(SecretString::from("connection-secret"));
-        store
-            .save_connection(&ssh_connection("root", Some(auth)))
-            .expect("save legacy inline password");
-        let loaded = store.get_connection("conn-1").unwrap().unwrap();
-        assert!(!loaded.auth.as_ref().unwrap().uses_account_password());
-        assert!(connection_has_resolvable_password(
-            loaded.auth.as_ref().unwrap()
-        ));
-        assert_resolved_password(&store, "connection-secret");
-    }
-
-    #[test]
-    fn account_source_does_not_fall_back_to_stale_connection_password() {
-        use zzclawterm_core::SecretString;
-        use zzclawterm_store::ConnectionStore;
-
-        let root = TestConfigDir::new("zzclawterm-account-source-unavailable");
-        let store = ConnectionStore::open(root.path().join("config")).expect("test store");
-        let mut auth = account_password_auth();
-        auth.password = Some(SecretString::from("stale-connection-secret"));
-        store
-            .save_connection(&ssh_connection("root", Some(auth)))
-            .expect("save connection with stale password");
-        let loaded = store.get_connection("conn-1").unwrap().unwrap();
-        assert!(connection_has_resolvable_password(
-            loaded.auth.as_ref().unwrap()
-        ));
-
-        assert!(matches!(
-            resolve_connection_password_from_store(&store, "conn-1").unwrap(),
-            ConnectionPasswordResolve::MissingPassword
-        ));
-        save_test_account(&store, None);
-        assert!(matches!(
-            resolve_connection_password_from_store(&store, "conn-1").unwrap(),
-            ConnectionPasswordResolve::MissingPassword
-        ));
-    }
-
-    #[test]
-    fn account_source_decryption_error_does_not_use_stale_connection_password() {
-        use redb::{Database, TableDefinition};
-        use zzclawterm_core::SecretString;
-        use zzclawterm_core::models::credentials::SavedPassword;
-        use zzclawterm_store::ConnectionStore;
-
-        let root = TestConfigDir::new("zzclawterm-account-source-corrupt");
-        let store = ConnectionStore::open(root.path().join("config")).expect("test store");
-        save_test_account(&store, Some("account-secret"));
-        let mut auth = account_password_auth();
-        auth.password = Some(SecretString::from("stale-connection-secret"));
-        store
-            .save_connection(&ssh_connection("root", Some(auth)))
-            .expect("save connection with stale password");
-        let db_path = store.db_path().to_path_buf();
-        drop(store);
-
-        let db = Database::open(db_path).expect("open test database");
-        let txn = db.begin_write().expect("write test database");
-        let mut table = txn
-            .open_table(TableDefinition::<&str, &[u8]>::new("credentials"))
-            .expect("credentials table");
-        let corrupt = SavedPassword {
-            sort_order: 0,
-            id: "account-1".into(),
-            name: "Login account".into(),
-            username: "root".into(),
-            password: Some(SecretString::from("invalid-ciphertext")),
-            has_password: true,
-        };
-        let raw = serde_json::to_vec(&corrupt).expect("serialize corrupt account");
-        table
-            .insert("credentials/password/account-1", raw.as_slice())
-            .expect("replace account ciphertext");
-        drop(table);
-        txn.commit().expect("commit corrupt account");
-        drop(db);
-
-        let store = ConnectionStore::open(root.path().join("config")).expect("reopen test store");
-        let loaded = store.get_connection("conn-1").unwrap().unwrap();
-        assert!(connection_has_resolvable_password(
-            loaded.auth.as_ref().unwrap()
-        ));
-        assert!(resolve_connection_password_from_store(&store, "conn-1").is_err());
-    }
-
-    #[test]
-    fn account_source_locked_vault_does_not_use_stale_connection_password() {
-        use redb::{Database, TableDefinition};
-        use zzclawterm_core::SecretString;
-        use zzclawterm_store::ConnectionStore;
-
-        let root = TestConfigDir::new("zzclawterm-account-source-locked");
-        let store = ConnectionStore::open(root.path().join("config")).expect("test store");
-        save_test_account(&store, Some("account-secret"));
-        let mut auth = account_password_auth();
-        auth.password = Some(SecretString::from("stale-connection-secret"));
-        store
-            .save_connection(&ssh_connection("root", Some(auth)))
-            .expect("save connection with stale password");
-        let db_path = store.db_path().to_path_buf();
-        drop(store);
-
-        let db = Database::open(db_path).expect("open test database");
-        let txn = db.begin_write().expect("write test database");
-        let mut table = txn
-            .open_table(TableDefinition::<&str, &str>::new("meta"))
-            .expect("meta table");
-        table
-            .remove("security/master_key")
-            .expect("remove master key");
-        drop(table);
-        let mut legacy_table = txn
-            .open_table(TableDefinition::<&str, &str>::new("text_docs"))
-            .expect("legacy text table");
-        legacy_table
-            .remove("master.key")
-            .expect("remove legacy master key");
-        drop(legacy_table);
-        txn.commit().expect("commit locked vault");
-        drop(db);
-
-        let store = ConnectionStore::open(root.path().join("config")).expect("reopen test store");
-        let loaded = store.get_connection("conn-1").unwrap().unwrap();
-        assert!(connection_has_resolvable_password(
-            loaded.auth.as_ref().unwrap()
-        ));
-        assert!(resolve_connection_password_from_store(&store, "conn-1").is_err());
-    }
-
     const SESSION_ID: &str = "credential-autofill-session";
 
     fn ssh_connection(username: &str, auth: Option<ConnectionAuth>) -> SavedConnection {
@@ -2132,139 +1627,65 @@ mod tests {
         app
     }
 
-    fn connection_password_candidate(
-        app: &gpui::Entity<ZzClawTermApp>,
-        cx: &mut TestAppContext,
-        prompt: &str,
-    ) -> Option<ConnectionPasswordTarget> {
-        let mut candidate = None;
-        cx.update_entity(app, |app, _| {
-            candidate = match app.credential_autofill_connection_password(prompt) {
-                Some(CredentialAutofillTarget::ConnectionPassword(target)) => Some(target),
-                Some(other) => panic!("unexpected candidate: {other:?}"),
-                None => None,
-            };
-        });
-        candidate
-    }
-
     #[test]
-    fn connection_password_candidate_matches_the_effective_session_user() {
-        let root = TestConfigDir::new("zzclawterm-credential-autofill-user");
-        let mut cx = TestAppContext::single();
-        let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
-        // The catalog says `dev`; the saved account resolved the session to `root`.
-        let app = app_with_account_backed_session(
-            &mut cx,
-            &root,
-            ssh_connection("dev", Some(account_password_auth())),
-            "root",
-        );
-
-        let candidate = connection_password_candidate(&app, &mut cx, "[sudo] password for root:")
-            .expect("the session's own account is offered");
-        assert_eq!(candidate.connection_id, "conn-1");
-        assert_eq!(candidate.connection_name, "prod");
-        assert_eq!(candidate.username, "root");
-        assert!(
-            connection_password_candidate(&app, &mut cx, "[sudo] password for dev:").is_none(),
-            "the catalog username is not who the session logs in as"
-        );
-    }
-
-    #[test]
-    fn connection_password_candidate_is_refused_for_otp_style_prompts() {
-        let root = TestConfigDir::new("zzclawterm-credential-autofill-otp");
-        let mut cx = TestAppContext::single();
-        let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
-        let app = app_with_account_backed_session(
-            &mut cx,
-            &root,
-            ssh_connection("dev", Some(account_password_auth())),
-            "dev",
-        );
-
-        for prompt in [
-            "Verification code:",
-            "Enter PIN for dev:",
-            "OTP:",
-            "MFA code:",
-            "验证码：",
-        ] {
-            assert!(
-                connection_password_candidate(&app, &mut cx, prompt).is_none(),
-                "{prompt} must not offer a connection password"
+    fn empty_vault_protects_manual_password_input_without_candidates() {
+        for saved_password in [true, false] {
+            let root = TestConfigDir::new("zzclawterm-empty-vault-input-protection");
+            let mut cx = TestAppContext::single();
+            let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
+            let auth = saved_password.then(|| ConnectionAuth {
+                mode: "password".into(),
+                password_source: Some(ConnectionPasswordSource::Connection),
+                password: Some(zzclawterm_core::SecretString::from("connection-fixture")),
+                ..Default::default()
+            });
+            let app = app_with_account_backed_session(
+                &mut cx,
+                &root,
+                ssh_connection("root", auth),
+                "root",
             );
+            cx.update_entity(&app, |app, cx| {
+                assert!(app.credential_autofill_enabled());
+                assert!(app.security.credentials().is_empty());
+                app.terminal.seed_session_view(
+                    SESSION_ID.into(),
+                    "[sudo] password for root: ".into(),
+                    "UTF-8",
+                );
+                let view = app.terminal.view.views.get_mut(SESSION_ID).unwrap();
+                view.frame_snapshot = Some(std::sync::Arc::new(view.screen.viewport_snapshot(0)));
+                // Exercise the production scheduler, including its idle fast path.
+                app.drain_pending_credential_autofill_detection(cx);
+                app.drain_pending_credential_autofill_detection(cx);
+                assert!(app.is_credential_prompt_input_mode());
+                assert!(app.terminal.assist.credential_suggestions.is_none());
+                assert!(
+                    app.terminal
+                        .assist
+                        .credential_autofill_pending_request
+                        .is_none()
+                );
+                app.note_shell_editing_input(b"manual-password-fixture", cx);
+                app.note_command_suggestion_input(b"manual-password-fixture", cx);
+                assert!(app.terminal.editing.predicted_input().value.is_empty());
+                assert!(app.terminal.editing.assist_input().value.is_empty());
+
+                app.terminal.seed_session_view(
+                    SESSION_ID.into(),
+                    "[sudo] password for root: \r\nroot@host:~# ".into(),
+                    "UTF-8",
+                );
+                let view = app.terminal.view.views.get_mut(SESSION_ID).unwrap();
+                view.frame_snapshot = Some(std::sync::Arc::new(view.screen.viewport_snapshot(0)));
+                app.drain_pending_credential_autofill_detection(cx);
+                assert!(!app.is_credential_prompt_input_mode());
+                app.note_shell_editing_input(b"ls", cx);
+                app.note_command_suggestion_input(b"ls", cx);
+                assert_eq!(app.terminal.editing.predicted_input().value, "ls");
+                assert_eq!(app.terminal.editing.assist_input().value, "ls");
+            });
         }
-        assert!(
-            connection_password_candidate(&app, &mut cx, "Password:").is_none(),
-            "a bare prompt belongs to whatever program printed it, not the login"
-        );
-        assert!(
-            connection_password_candidate(&app, &mut cx, "[sudo] password for dev:").is_some(),
-            "a prompt naming the session user still offers the connection password"
-        );
-    }
-
-    #[test]
-    fn connection_password_candidate_is_refused_for_bare_in_session_prompts() {
-        // mysql/redis print `Enter password:` and `su -` prints `Password:`;
-        // none of them name the SSH login user, so the saved secret is not an
-        // answer to them.
-        let root = TestConfigDir::new("zzclawterm-credential-autofill-bare");
-        let mut cx = TestAppContext::single();
-        let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
-        let app = app_with_account_backed_session(
-            &mut cx,
-            &root,
-            ssh_connection("dev", Some(account_password_auth())),
-            "root",
-        );
-
-        for prompt in [
-            "Password:",
-            "Enter password: ",
-            "su: Password: ",
-            "请输入密码：",
-        ] {
-            assert!(
-                connection_password_candidate(&app, &mut cx, prompt).is_none(),
-                "{prompt} must not offer the SSH connection password"
-            );
-        }
-        assert!(
-            connection_password_candidate(&app, &mut cx, "[sudo] password for root:").is_some(),
-            "the session's own login user is still offered"
-        );
-        assert!(
-            connection_password_candidate(&app, &mut cx, "[sudo] password for postgres:").is_none(),
-            "a different account is not the login user"
-        );
-    }
-
-    #[test]
-    fn connection_password_candidate_requires_a_resolvable_password_source() {
-        let root = TestConfigDir::new("zzclawterm-credential-autofill-source");
-        let mut cx = TestAppContext::single();
-        let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
-        // The connection owns its password, so the account reference is not one.
-        let connection_owned_without_password = ConnectionAuth {
-            mode: "password".into(),
-            account_id: Some("account-1".into()),
-            password_source: Some(ConnectionPasswordSource::Connection),
-            ..Default::default()
-        };
-        let app = app_with_account_backed_session(
-            &mut cx,
-            &root,
-            ssh_connection("dev", Some(connection_owned_without_password)),
-            "dev",
-        );
-
-        assert!(
-            connection_password_candidate(&app, &mut cx, "[sudo] password for dev:").is_none(),
-            "an account reference is not a password when the connection owns it"
-        );
     }
 
     #[test]
@@ -2300,18 +1721,218 @@ mod tests {
     }
 
     #[test]
-    fn only_a_unique_precise_match_is_preselected() {
+    fn localized_prompts_protect_input_and_recording_then_release_the_shell() {
+        let root = TestConfigDir::new("zzclawterm-localized-prompt");
+        let mut cx = TestAppContext::single();
+        let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
+        let app = app_with_visible_local_session(&mut cx, root.path(), "s1");
+        cx.update_entity(&app, |app, cx| {
+            for (prompt, sensitive) in [
+                ("[sudo] Mot\u{a0}de\u{202f}passe de alice :", true),
+                ("$ ", false),
+                ("Parola da cercare:", false),
+                ("Utilisateur connecté:", false),
+                ("Benutzer online:", false),
+                ("Usuario actual:", false),
+                ("Utente corrente:", false),
+                ("Sifre:", true),
+                ("$ ", false),
+            ] {
+                let view = app.terminal.view.views.get_mut("s1").unwrap();
+                view.screen
+                    .advance(format!("\x1b[2J\x1b[H{prompt}").as_bytes());
+                view.frame_snapshot = Some(std::sync::Arc::new(view.screen.viewport_snapshot(0)));
+                // Before output observation, recording falls back to the frame.
+                if !app.recording.has_observed_prompt("s1") {
+                    assert_eq!(app.recording_input_is_sensitive("s1"), sensitive);
+                }
+                app.sync_credential_autofill_from_active_snapshot(cx);
+                assert_eq!(app.is_credential_prompt_input_mode(), sensitive, "{prompt}");
+                app.observe_recording_prompt_output("s1", &format!("\r\n{prompt}"));
+                assert_eq!(
+                    app.recording_input_is_sensitive("s1"),
+                    sensitive,
+                    "{prompt}"
+                );
+                assert!(!app.recording_input_is_sensitive("other"));
+            }
+        });
+    }
+
+    #[test]
+    fn localized_prompt_pending_fill_requires_the_selected_pattern_and_session() {
+        use zzclawterm_core::credential_autofill::matching::{
+            CredentialAutofillMatchRequest, CredentialAutofillMatchRequestKey,
+            CredentialAutofillMatcher, PendingCredentialAutofill,
+        };
+        let root = TestConfigDir::new("zzclawterm-localized-pending");
+        let mut cx = TestAppContext::single();
+        let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
+        let app = app_with_visible_local_session(&mut cx, root.path(), "s1");
+        cx.update_entity(&app, |app, _| {
+            let CredentialAutofillTarget::Vault(mut credential) =
+                test_credential_target("selected")
+            else {
+                unreachable!();
+            };
+            credential.password_prompt_regex = Some("Mot".into());
+            app.security
+                .replace_catalog(vec![], vec![], vec![], vec![credential]);
+            let mut matcher = CredentialAutofillMatcher::default();
+            for (prompt, session, sends) in [
+                ("[sudo] Mot de passe de alice\u{202f}:", "s1", true),
+                ("[sudo] Mot de passe de alice\u{202f}:", "other", false),
+                ("Password:", "s1", false),
+            ] {
+                let kind = app.detect_configured_credential_prompt(prompt).unwrap();
+                let outcome = matcher.evaluate(CredentialAutofillMatchRequest {
+                    key: CredentialAutofillMatchRequestKey {
+                        request_id: 1,
+                        session_id: "s1".into(),
+                        prompt_text: prompt.into(),
+                    },
+                    current_line: prompt.into(),
+                    prompt_kind: kind,
+                    credentials: app.credential_prompt_targets(),
+                    pending: Some(PendingCredentialAutofill {
+                        session_id: session.into(),
+                        credential_id: "selected".into(),
+                        expires_at_ms: u64::MAX,
+                    }),
+                });
+                assert_eq!(
+                    matches!(
+                        crate::models::credential_autofill_action(&outcome),
+                        crate::models::CredentialAutofillAction::Send { .. }
+                    ),
+                    sends
+                );
+            }
+            // An explicit username pattern still takes priority over the built-in password rule.
+            let CredentialAutofillTarget::Vault(mut credential) = test_credential_target("custom")
+            else {
+                unreachable!();
+            };
+            credential.username_prompt_regex = Some("^Mot de passe:$".into());
+            app.security
+                .replace_catalog(vec![], vec![], vec![], vec![credential]);
+            assert_eq!(
+                app.detect_configured_credential_prompt("Mot de passe:"),
+                Some(CredentialPromptKind::Username)
+            );
+        });
+    }
+
+    #[test]
+    fn gateshell_label_above_input_is_detected_and_stale_fills_are_revoked() {
+        let root = TestConfigDir::new("zzclawterm-gateshell-prompt");
+        let mut cx = TestAppContext::single();
+        let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
+        let app = app_with_visible_local_session(&mut cx, root.path(), "s1");
+        cx.update_entity(&app, |app, cx| {
+            let CredentialAutofillTarget::Vault(mut credential) = test_credential_target("gate")
+            else {
+                unreachable!();
+            };
+            credential.username_prompt_regex = Some(r"<<\s*USERNAME\s*>>".into());
+            credential.password_prompt_regex = Some(r"<<\s*PASSWORD\s*>>".into());
+            app.security
+                .replace_catalog(vec![], vec![], vec![], vec![credential]);
+            for (label, kind) in [
+                ("USERNAME", CredentialPromptKind::Username),
+                ("PASSWORD", CredentialPromptKind::Password),
+            ] {
+                let view = app.terminal.view.views.get_mut("s1").unwrap();
+                view.screen.resize(80, 24);
+                view.screen.advance(
+                    format!(
+                        "\x1b[2J\x1b[H----<< {label} >>----\r\n\r\npress CTRL-C close\x1b[2;1H"
+                    )
+                    .as_bytes(),
+                );
+                view.frame_snapshot = Some(std::sync::Arc::new(view.screen.viewport_snapshot(0)));
+                app.sync_credential_autofill_from_active_snapshot(cx);
+                assert_eq!(
+                    app.terminal.assist.credential_autofill_buffer,
+                    format!("----<< {label} >>----")
+                );
+                assert!(app.is_credential_prompt_input_mode());
+                assert!(app.detect_credential_prompt(cx));
+                let key = app
+                    .terminal
+                    .assist
+                    .credential_autofill_pending_request
+                    .clone()
+                    .unwrap();
+                assert_eq!(
+                    app.detect_configured_credential_prompt(&key.prompt_text),
+                    Some(kind)
+                );
+                let generation = app.terminal.assist.credential_autofill_generation;
+                // The label remains visible, but a shell now owns the input row.
+                let view = app.terminal.view.views.get_mut("s1").unwrap();
+                view.screen.advance(b"$ ");
+                view.frame_snapshot = Some(std::sync::Arc::new(view.screen.viewport_snapshot(0)));
+                app.sync_credential_autofill_from_active_snapshot(cx);
+                assert!(
+                    !app.terminal
+                        .assist
+                        .credential_fill_is_current(true, generation)
+                );
+                assert!(
+                    app.terminal
+                        .assist
+                        .credential_autofill_pending_request
+                        .is_none()
+                );
+                assert!(!app.is_credential_prompt_input_mode());
+            }
+        });
+    }
+
+    #[test]
+    fn tui_label_search_is_bounded_and_never_skips_unrelated_text() {
+        let root = TestConfigDir::new("zzclawterm-gateshell-bounds");
+        let mut cx = TestAppContext::single();
+        let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
+        let app = app_with_visible_local_session(&mut cx, root.path(), "s1");
+        cx.update_entity(&app, |app, _| {
+            for (screen, expected) in [
+                ("<< USERNAME >>\r\n", true),
+                ("<< USERNAME >>\r\n\r\n", true),
+                ("<< USERNAME >>\r\n\r\n\r\n", false),
+                ("<< USERNAME >>\r\nother output\r\n", false),
+                ("<< USERNAME >>\r\n$ ", false),
+                ("\r\n<< USERNAME >>\x1b[1;1H", false),
+            ] {
+                let view = app.terminal.view.views.get_mut("s1").unwrap();
+                view.screen.resize(80, 24);
+                view.screen
+                    .advance(format!("\x1b[2J\x1b[H{screen}").as_bytes());
+                let mut snapshot = view.screen.viewport_snapshot(0);
+                assert_eq!(
+                    super::credential_autofill_label_row_from_snapshot(&snapshot, |text| text
+                        == "<< USERNAME >>")
+                    .is_some(),
+                    expected
+                );
+                snapshot.cursor.row = usize::MAX;
+                assert!(
+                    super::credential_autofill_label_row_from_snapshot(&snapshot, |_| true)
+                        .is_none()
+                );
+            }
+        });
+    }
+
+    #[test]
+    fn only_a_unique_match_is_preselected() {
         let root = TestConfigDir::new("zzclawterm-credential-selection");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), SESSION_ID);
         cx.update_entity(&app, |app, cx| {
-            for (precise, count, expected) in [
-                (true, 1, Some(0)),
-                (true, 2, None),
-                (false, 1, None),
-                (false, 2, None),
-            ] {
+            for (count, expected) in [(1, Some(0)), (2, None)] {
                 let targets = (0..count)
                     .map(|index| test_credential_target(&format!("c{index}")))
                     .collect();
@@ -2319,7 +1940,6 @@ mod tests {
                     CredentialPromptKind::Password,
                     targets,
                     "Password:".into(),
-                    precise,
                     cx,
                 );
                 assert_eq!(
@@ -2351,7 +1971,6 @@ mod tests {
                 CredentialPromptKind::Username,
                 vec![target.clone()],
                 "Username:".into(),
-                true,
                 cx,
             );
             app.select_credential_suggestion(target, cx);
@@ -2436,7 +2055,6 @@ mod tests {
                         kind: CredentialPromptKind::Password,
                         matches: vec![test_credential_target("c1")],
                         clear_pending: true,
-                        precise: true
                     },
                 },
                 cx
@@ -2449,7 +2067,7 @@ mod tests {
         use std::io::Read;
         use std::net::TcpListener;
         use std::time::{Duration, Instant};
-        use zzclawterm_core::SecretString;
+        use zzclawterm_core::{OtpEntry, SecretString};
         use zzclawterm_recording::recording::{
             ExistingFileBehavior, RecordingContext, RecordingMode, RecordingProfile,
             RecordingRotationPolicy,
@@ -2459,13 +2077,27 @@ mod tests {
 
         let root = TestConfigDir::new("zzclawterm-credential-sensitive-wire");
         let store = ConnectionStore::open(root.path().join("config")).unwrap();
-        let mut vault = match test_credential_target("vault") {
-            CredentialAutofillTarget::Vault(credential) => credential,
-            CredentialAutofillTarget::ConnectionPassword(_) => unreachable!(),
+        let CredentialAutofillTarget::Vault(mut vault) = test_credential_target("vault") else {
+            panic!("test target must be a vault credential");
         };
         vault.username = "fixture-user".into();
         vault.password = Some(SecretString::from("vault-fixture"));
         store.save_credential(vault.clone()).unwrap();
+        let otp = OtpEntry {
+            id: "otp-fixture".into(),
+            otp_type: "hotp".into(),
+            issuer: "fixture".into(),
+            username: "fixture-user".into(),
+            prompt_regex: Some("Verification code:".into()),
+            secret: Some(SecretString::from("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ")),
+            algorithm: "SHA1".into(),
+            digits: 6,
+            period: 30,
+            counter: 0,
+            has_secret: true,
+        };
+        store.save_otp_entry(otp.clone()).unwrap();
+        let otp_target = crate::models::otp_prompt_target(&otp).unwrap();
         let connection = ssh_connection(
             "fixture-user",
             Some(ConnectionAuth {
@@ -2549,21 +2181,17 @@ mod tests {
                 .unwrap();
         }
         let vault_target = CredentialAutofillTarget::Vault(vault);
-        let connection_target =
-            CredentialAutofillTarget::ConnectionPassword(ConnectionPasswordTarget {
-                connection_id: connection.id,
-                connection_name: connection.name,
-                username: "fixture-user".into(),
-            });
         for (kind, target) in [
             (CredentialPromptKind::Username, &vault_target),
             (CredentialPromptKind::Password, &vault_target),
-            (CredentialPromptKind::Password, &connection_target),
+            (CredentialPromptKind::Password, &otp_target),
         ] {
             let expected_status = format!(
                 "filled {} from '{}'",
                 if kind == CredentialPromptKind::Username {
                     "username"
+                } else if target.is_otp() {
+                    "code"
                 } else {
                     "password"
                 },
@@ -2594,6 +2222,59 @@ mod tests {
                 assert!(!app.terminal.assist.credential_prompt_awaiting_output);
             });
         }
+        // A stale click must not send a username or authorize a later password.
+        for (kind, target, prompt) in [
+            (CredentialPromptKind::Username, &vault_target, "Username:"),
+            (
+                CredentialPromptKind::Password,
+                &otp_target,
+                "Verification code:",
+            ),
+        ] {
+            cx.update_entity(&app, |app, cx| {
+                let view = app.terminal.view.views.get_mut(&ids[0]).unwrap();
+                view.screen.advance(format!("\r\n{prompt} ").as_bytes());
+                view.frame_snapshot = Some(std::sync::Arc::new(view.screen.viewport_snapshot(0)));
+                app.sync_credential_autofill_from_active_snapshot(cx);
+                app.show_credential_panel(kind, vec![target.clone()], prompt.into(), cx);
+                let view = app.terminal.view.views.get_mut(&ids[0]).unwrap();
+                view.screen.advance(b"\r\n$ ");
+                view.frame_snapshot = Some(std::sync::Arc::new(view.screen.viewport_snapshot(0)));
+                app.select_credential_suggestion(target.clone(), cx);
+                assert!(app.terminal.assist.credential_suggestions.is_none());
+                assert!(app.terminal.assist.credential_autofill_pending.is_none());
+            });
+        }
+        // Finish the prompt before the asynchronous result can apply. Do not
+        // run a detection tick: the fill callback must check the latest frame.
+        for target in [&vault_target, &otp_target] {
+            cx.update_entity(&app, |app, cx| {
+                let view = app.terminal.view.views.get_mut(&ids[0]).unwrap();
+                view.screen.advance(b"\r\nVerification code: ");
+                view.frame_snapshot = Some(std::sync::Arc::new(view.screen.viewport_snapshot(0)));
+                app.sync_credential_autofill_from_active_snapshot(cx);
+                app.send_credential_value(target, CredentialPromptKind::Password, &ids[0], cx);
+                let view = app.terminal.view.views.get_mut(&ids[0]).unwrap();
+                view.screen.advance(b"\r\n$ ");
+                view.frame_snapshot = Some(std::sync::Arc::new(view.screen.viewport_snapshot(0)));
+            });
+            let deadline = Instant::now() + Duration::from_secs(5);
+            loop {
+                cx.run_until_parked();
+                if cx.update_entity(&app, |app, _| {
+                    app.shell
+                        .status()
+                        .starts_with("credential fill cancelled because")
+                }) {
+                    break;
+                }
+                assert!(
+                    Instant::now() < deadline,
+                    "stale fill callback did not complete"
+                );
+                std::thread::sleep(Duration::from_millis(10));
+            }
+        }
         cx.update_entity(&app, |app, _| {
             for id in &ids {
                 assert!(
@@ -2622,7 +2303,7 @@ mod tests {
                 .is_empty()
         );
         for (stream, expected) in streams.iter_mut().zip([
-            b"fixture-user\rvault-fixture\rconnection-fixture\rEND".as_slice(),
+            b"fixture-user\rvault-fixture\r755224\rEND".as_slice(),
             b"END".as_slice(),
         ]) {
             let mut received = vec![0; expected.len()];

@@ -73,6 +73,7 @@ impl ZzClawTermApp {
         let find_sc = shortcut("terminal.find", "Ctrl+Shift+F");
         let clear_sc = shortcut("terminal.clear", "Ctrl+L");
         let select_all_sc = shortcut("terminal.selectAll", "Ctrl+Shift+A");
+        let local_mode_sc = shortcut("terminal.localMode", "Ctrl+Enter");
         let recording_sc = shortcut("terminal.recording.toggle", "Ctrl+Shift+R");
         let mut items = Vec::new();
 
@@ -240,7 +241,7 @@ impl ZzClawTermApp {
         }
         let clear_screen_session_id = session_id.clone();
         let clear_all_session_id = session_id.clone();
-        let select_all_session_id = session_id;
+        let select_all_session_id = session_id.clone();
         items.extend([
             ZzClawMenuItem::separator(),
             ZzClawMenuItem::action(t!("terminalCtx.clearScreen"))
@@ -260,6 +261,30 @@ impl ZzClawTermApp {
             ZzClawMenuItem::submenu(t!("terminalCtx.recordingLogs"), recording_items)
                 .icon("icons/session/record.svg"),
             ZzClawMenuItem::separator(),
+            ZzClawMenuItem::action(t!("terminalCtx.keywordHighlight"))
+                .icon("icons/menu/palette.svg")
+                .on_click(cx.listener({
+                    let popup_session_id = select_all_session_id.clone();
+                    let popup_selected = selected.clone();
+                    move |this, _, _, cx| {
+                        this.open_keyword_highlight_popup(
+                            popup_session_id.clone(),
+                            popup_selected.clone(),
+                            cx,
+                        );
+                    }
+                })),
+            ZzClawMenuItem::action(t!("settings.shortcutLabels.localMode"))
+                .icon("icons/mouse.svg")
+                .shortcut(local_mode_sc)
+                .on_click(cx.listener({
+                    let local_mode_session_id = select_all_session_id.clone();
+                    move |this, _, _, cx| {
+                        this.activate_workspace_pane(local_mode_session_id.clone(), cx);
+                        this.toggle_terminal_local_mode(cx);
+                    }
+                })),
+            ZzClawMenuItem::separator(),
             ZzClawMenuItem::action(t!("terminalCtx.selectAll"))
                 .icon("icons/menu/select-all.svg")
                 .shortcut(select_all_sc)
@@ -268,6 +293,11 @@ impl ZzClawTermApp {
                     this.select_all_terminal(cx);
                 })),
         ]);
+        let extensions = self.extension_context_menu(&session_id, &selected, false, cx);
+        if !extensions.is_empty() {
+            items.push(ZzClawMenuItem::separator());
+            items.extend(extensions);
+        }
         items
     }
 
@@ -593,6 +623,9 @@ mod tests {
                 "",
                 "Recording Logs",
                 "",
+                "Keyword Highlight...",
+                "Toggle local mode",
+                "",
                 "Select All",
             ]
         );
@@ -606,6 +639,9 @@ mod tests {
                 "Clear All",
                 "",
                 "Recording Logs",
+                "",
+                "Keyword Highlight...",
+                "Toggle local mode",
                 "",
                 "Select All",
             ]

@@ -225,7 +225,7 @@ impl SettingsPanel {
                 self.settings_select_field(
                     "settings.interaction.default-encoding",
                     t!("settings.defaultEncoding"),
-                    Some(SharedString::from(t!("settings.defaultEncodingDesc"))),
+                    None,
                     (
                         zzclawterm_core::character_encoding::CharacterEncoding::ALL
                             .into_iter()
@@ -257,6 +257,24 @@ impl SettingsPanel {
                             action_links_enabled,
                             cx.listener(|this, _, _, cx| {
                                 this.toggle_terminal_action_links(cx);
+                            }),
+                        ),
+                    ))
+                    .child(settings_form_row(
+                        palette,
+                        t!("settings.actionLinksInsertCommands"),
+                        Some(SharedString::from(t!(
+                            "settings.actionLinksInsertCommandsDesc"
+                        ))),
+                        settings_switch_with_enabled(
+                            palette,
+                            "terminal-action-links-insert-commands",
+                            self.settings
+                                .summary()
+                                .terminal_action_links_insert_commands,
+                            action_links_enabled,
+                            cx.listener(|this, _, _, cx| {
+                                this.toggle_terminal_action_links_insert_commands(cx);
                             }),
                         ),
                     ))

@@ -136,6 +136,9 @@ pub(in crate::features) struct SettingsPresentation {
     pub(in crate::features) summary: Arc<AppSettingsSummary>,
     pub(in crate::features) startup_options: Arc<[ZzClawSelectOption]>,
     pub(in crate::features) theme_options: Arc<[(String, String)]>,
+    pub(in crate::features) system_appearance:
+        zzclawterm_core::themes::appearance::SystemAppearance,
+    pub(in crate::features) effective_theme: SharedString,
     pub(in crate::features) theme_diagnostics: Arc<[String]>,
     pub(in crate::features) theme_designer:
         crate::features::settings::theme_designer::ThemeDesignerState,
@@ -170,6 +173,8 @@ impl SettingsPresentation {
             summary: Arc::new(AppSettingsSummary::default()),
             startup_options: Arc::from([]),
             theme_options: zzclawterm_ui::available_themes(&Default::default()).into(),
+            system_appearance: Default::default(),
+            effective_theme: "github-dark".into(),
             theme_diagnostics: Arc::from([]),
             theme_designer: Default::default(),
             keyword_config: Arc::new(KeywordHighlightConfig::default()),
@@ -557,6 +562,9 @@ pub(in crate::features) struct SettingsPanel {
     slider_subscriptions: Vec<Subscription>,
     pub(in crate::features::pages::settings) theme_picker_controls:
         super::workspace::theme_designer::ThemePickerControls,
+    pub(in crate::features::pages::settings) connection_type_drop_target:
+        Option<super::workspace::connection_types::ConnectionTypeDropTarget>,
+    pub(in crate::features::pages::settings) connection_type_drop_clock_armed: bool,
     selects: SelectRegistry,
     select_subscriptions: Vec<Subscription>,
     ui_font_select_options: FontSelectOptionCache,
@@ -569,30 +577,6 @@ pub(in crate::features) struct SettingsPanel {
 
 impl SettingsPanel {
     pub(in crate::features) fn new(app: WeakEntity<ZzClawTermApp>, cx: &mut Context<Self>) -> Self {
-        if cfg!(windows) {
-            cx.spawn(async move |this, cx| {
-                let mut last_status = zzclawterm_transport::managed_x11_status();
-                loop {
-                    cx.background_executor()
-                        .timer(std::time::Duration::from_secs(1))
-                        .await;
-                    let status = zzclawterm_transport::managed_x11_status();
-                    let changed = status != last_status;
-                    last_status = status;
-                    if this
-                        .update(cx, |panel, cx| {
-                            if changed {
-                                panel.with_app(cx, |_, _| ());
-                            }
-                        })
-                        .is_err()
-                    {
-                        break;
-                    }
-                }
-            })
-            .detach();
-        }
         let image_opacity_slider = cx.new(|_| ZzClawSliderState::new().default_value(100.));
         let content_opacity_slider = cx.new(|_| ZzClawSliderState::new().default_value(82.));
         let window_opacity_slider = cx.new(|_| ZzClawSliderState::new().default_value(20.));
@@ -663,6 +647,8 @@ impl SettingsPanel {
                 window_subscription,
             ],
             theme_picker_controls: Default::default(),
+            connection_type_drop_target: None,
+            connection_type_drop_clock_armed: false,
             selects: SelectRegistry::default(),
             select_subscriptions: Vec::new(),
             ui_font_select_options: FontSelectOptionCache::empty(),
@@ -1742,14 +1728,6 @@ impl SettingsPanel {
         self.with_app(cx, |app, cx| app.toggle_ai_model_enabled(model_id, cx));
     }
 
-    pub(in crate::features) fn start_codex_login(
-        &mut self,
-        device_code: bool,
-        cx: &mut Context<Self>,
-    ) {
-        self.with_app(cx, |app, cx| app.start_codex_login(device_code, cx));
-    }
-
     pub(in crate::features) fn copy_external_mcp_config(
         &mut self,
         client: &'static str,
@@ -2010,26 +1988,16 @@ forward_app_action!(
     confirm_keybinding_recording,
     copy_github_gist_user_code,
     refresh_ai_agents,
-    refresh_codex_account,
-    refresh_claude_account,
-    cancel_codex_login,
-    logout_codex,
-    copy_codex_device_code,
     open_github_gist_verification_url,
     prompt_background_image,
     prompt_diagnostics_export,
     prompt_keyword_highlight_import,
-    prompt_x11_server_path,
     reset_all_keybindings,
-    reset_remote_monitoring_intervals,
+    reset_remote_monitoring,
     reveal_log_dir,
     run_provider_cloud_sync_test,
     start_github_gist_auth,
     toggle_ai_allow_save_command,
-    toggle_ai_claude_enabled,
-    toggle_ai_claude_mcp_integration,
-    toggle_ai_codex_enabled,
-    toggle_ai_codex_mcp_integration,
     toggle_ai_enabled,
     toggle_ai_mcp_enabled,
     toggle_ai_record_history,
@@ -2044,14 +2012,17 @@ forward_app_action!(
     toggle_credential_autofill,
     toggle_cursor_blink,
     toggle_bold_default_foreground,
+    toggle_interaction_alternate_scroll,
+    toggle_disable_alternate_screen,
     toggle_interaction_copy_on_select,
-    toggle_interaction_copy_success_notification,
+    toggle_interaction_free_type,
     toggle_mouse_events_require_alt,
     toggle_keyword_highlights,
     toggle_line_role_highlights,
     toggle_minimize_to_tray,
     toggle_multi_line_paste_dialog,
     toggle_osc52_clipboard_write,
+    toggle_open_new_connection_after_save,
     toggle_paste_image_as_path,
     toggle_recording_auto_start,
     toggle_recording_binary_transfer_payloads,
@@ -2066,6 +2037,7 @@ forward_app_action!(
     toggle_remote_stats_show_users,
     toggle_startup_restore_window_layout,
     toggle_terminal_action_links,
+    toggle_terminal_action_links_insert_commands,
     toggle_terminal_reconnect_restore_cwd,
     toggle_terminal_serial_reconnect_send_enter,
     toggle_terminal_zebra_stripes,
@@ -2073,13 +2045,9 @@ forward_app_action!(
     toggle_terminal_zoom_enabled,
     toggle_file_manager_auto_collapse,
     toggle_transfer_ask_save_location,
+    toggle_transfer_external_editor_auto_upload,
     toggle_transfer_preserve_timestamps,
     toggle_transfer_resume_broken,
-    toggle_x11_server_autostart,
-    toggle_x11_server_tray_icon,
-    toggle_x11_server_clipboard,
-    toggle_x11_server_primary,
-    toggle_x11_server_opengl,
 );
 
 #[cfg(test)]
@@ -2242,8 +2210,8 @@ mod tests {
             ),
             (
                 SettingsTab::AiAgents,
-                "ai-agent-thread-field",
-                "ai-agent-model-field",
+                "acp-profile-field-builtin-codex-name",
+                "acp-profile-field-builtin-codex-strategy",
             ),
         ] {
             vcx.update(|_, cx| {
@@ -2407,6 +2375,52 @@ mod tests {
             .expect("settings footer button is drawn");
         vcx.simulate_click(bounds.center(), Modifiers::default());
         draw(app, vcx);
+    }
+
+    #[test]
+    fn system_theme_mode_controls_update_cached_settings_and_can_return_to_manual() {
+        use zzclawterm_core::themes::appearance::{SystemAppearance, ThemeMode};
+        let dir = TestConfigDir::new("zzclawterm-system-theme-controls");
+        let mut cx = TestAppContext::single();
+        let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
+        let (app, vcx) = hosted(&mut cx, dir.path());
+        vcx.update(|_, cx| {
+            app.update(cx, |app, cx| {
+                app.focus_settings_tab(SettingsTab::Appearance, cx)
+            });
+        });
+        draw(&app, vcx);
+        let tabs = vcx
+            .debug_bounds("appearance-theme-mode")
+            .expect("theme mode segmented tabs");
+        let mut system = tabs.center();
+        system.x += tabs.size.width / 4.;
+        vcx.simulate_click(system, Modifiers::default());
+        draw(&app, vcx);
+        vcx.update(|_, cx| {
+            app.update(cx, |app, cx| {
+                assert_eq!(app.settings.summary().theme_mode, ThemeMode::System);
+                app.system_appearance_changed(SystemAppearance::Light, cx);
+                app.flush_settings_panel_snapshots(cx);
+                let snapshot = app.settings_panel.read(cx).snapshot.as_ref().unwrap();
+                assert_eq!(snapshot.settings.effective_theme, "github-light");
+                assert_eq!(snapshot.chrome.palette, app.theme_palette());
+            });
+        });
+        draw(&app, vcx);
+        let tabs = vcx
+            .debug_bounds("appearance-theme-mode")
+            .expect("theme mode segmented tabs");
+        let mut manual = tabs.center();
+        manual.x -= tabs.size.width / 4.;
+        vcx.simulate_click(manual, Modifiers::default());
+        draw(&app, vcx);
+        vcx.update(|_, cx| {
+            assert_eq!(
+                app.read(cx).settings.summary().theme_mode,
+                ThemeMode::Manual
+            )
+        });
     }
 
     #[test]

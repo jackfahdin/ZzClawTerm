@@ -1,7 +1,7 @@
-use std::sync::{
-    Arc,
-    atomic::{AtomicUsize, Ordering},
-};
+use crate::features::commands::staged::{StagedCommandHistory, StagedQuickCommandTarget};
+use crate::features::terminal::terminal_runtime::StagedCommandInput;
+use futures::{FutureExt as _, StreamExt as _};
+use std::sync::atomic::Ordering;
 use std::time::Duration;
 
 use gpui::{Context, KeyDownEvent};
@@ -10,7 +10,7 @@ use zzclawterm_transport::SessionKind;
 use crate::features::ZzClawTermApp;
 use crate::send_command::{
     SendCommandControlFocus, SendCommandDataType, SendCommandLineEnding, SendCommandMode,
-    SendCommandTarget,
+    SendCommandTarget, is_send_command_session_kind,
 };
 
 impl ZzClawTermApp {
@@ -33,6 +33,11 @@ impl ZzClawTermApp {
         text: String,
         cx: &mut Context<Self>,
     ) {
+        let Some((tab_id, control_id)) =
+            crate::features::panels::SendCommandTabId::parse_input(control_id)
+        else {
+            return;
+        };
         let Some(control) = (match control_id {
             "count" => Some(SendCommandControlFocus::Count),
             "interval" => Some(SendCommandControlFocus::Interval),
@@ -41,16 +46,14 @@ impl ZzClawTermApp {
             return;
         };
         let filtered = normalize_send_command_control_input(control, &text);
-        if !self
+        let Some(value) = self
             .send_command
-            .apply_control_input(control, filtered.clone())
-        {
-            let value = self.send_command.synced_control_input(control);
-            self.reset_text_input(&format!("send-command.{control_id}"), &value, cx);
+            .apply_tab_control(tab_id, control, filtered)
+        else {
             return;
-        }
-        if filtered != text {
-            self.reset_text_input(&format!("send-command.{control_id}"), &filtered, cx);
+        };
+        if value != text {
+            self.reset_text_input(&tab_id.input_id(control_id), &value, cx);
         }
         cx.notify();
     }
@@ -74,7 +77,7 @@ impl ZzClawTermApp {
             "l" if accel => {
                 self.send_command.clear_draft(cx);
                 if self.send_command.presentation(cx).data_type == SendCommandDataType::Text {
-                    self.reset_text_input("send-command.draft", "", cx);
+                    self.reset_text_input(&self.send_command.input_id("draft"), "", cx);
                 }
                 cx.notify();
             }
@@ -84,6 +87,7 @@ impl ZzClawTermApp {
     }
 
     /// Textarea edits belong only to the text draft; Hex edits its own bytes.
+    #[cfg(test)]
     pub(in crate::features) fn apply_send_command_draft(
         &mut self,
         text: String,
@@ -98,171 +102,195 @@ impl ZzClawTermApp {
         append_enter: bool,
         cx: &mut Context<Self>,
     ) {
-        if self.send_command.is_sending() {
+        if self.send_command.active_is_sending() {
             self.stop_send_command(cx);
             return;
         }
+        let tab_id = self.send_command.active_id();
 
-        let session_kind = self.active_session_kind();
         let draft = self.send_command.draft_for_send(append_enter, cx);
-        let units = match self.build_send_command_units(&draft, session_kind, cx) {
-            Ok(units) => units,
-            Err(message) => {
-                self.shell.set_status(message);
-                cx.notify();
-                return;
-            }
-        };
-        if units.is_empty() {
-            self.shell.set_status("command send is empty".to_string());
-            cx.notify();
-            return;
-        }
-        let target_session_ids = self.send_command_target_session_ids();
-        if target_session_ids.is_empty() {
-            if matches!(self.send_command.target(), SendCommandTarget::Current)
-                && self
-                    .session
-                    .active_id()
-                    .is_some_and(|session_id| self.session.is_disconnected(session_id))
-            {
-                self.shell
-                    .set_status("session disconnected — reconnect before sending".to_string());
-                cx.notify();
-                return;
-            }
+        let ids = self.send_command_target_session_ids();
+        if ids.is_empty() {
             self.shell
-                .set_status("start a session before sending".to_string());
+                .set_status("start a connected terminal session before sending");
             cx.notify();
             return;
         }
-
-        let units_per_round = units.len() as u32;
-        let sent_draft = self.send_command.presentation(cx).draft;
-        let clear_after_send = self.settings.summary().ui_serial_send_clear_after_send;
-        let failed_writes = Arc::new(AtomicUsize::new(0));
-        let run = self.send_command.begin_send(units_per_round);
-        let cancel = run.cancel;
-        let infinite = run.infinite;
-        let rounds = run.rounds;
-        let interval = run.interval_seconds;
-        let raw_units = run.raw_units;
-        self.shell.set_status(if infinite {
-            format!("sending {units_per_round} unit(s) × ∞")
-        } else {
-            format!("sending {units_per_round} unit(s) × {rounds}")
-        });
-        cx.notify();
-
-        cx.spawn(async move |this, cx| {
-            let mut first = true;
-            let mut aborted = false;
-            let mut round = 0u32;
-            let failed_writes_for_send = failed_writes.clone();
-            'outer: loop {
-                if !infinite && round >= rounds {
-                    break;
+        let mut plans = Vec::new();
+        for id in &ids {
+            let kind = self.session.session_info(id).map(|session| session.kind);
+            match self.send_command.build_plan(&draft, kind, cx) {
+                Ok(plan) => plans.push((id.clone(), plan)),
+                Err(error) => {
+                    self.shell.set_status(error);
+                    cx.notify();
+                    return;
                 }
-                if cancel.load(Ordering::SeqCst) {
+            }
+        }
+        let units_per_round: u64 = plans.iter().map(|(_, plan)| plan.unit_count()).sum();
+        if units_per_round == 0 {
+            self.shell.set_status("command send is empty");
+            cx.notify();
+            return;
+        }
+        let sent_draft = self.send_command.draft_for_send(false, cx);
+        let clear_after_send = self.settings.summary().ui_serial_send_clear_after_send;
+        let run = self
+            .send_command
+            .begin_send(units_per_round.min(u32::MAX as u64) as u32);
+        let run_id = self.commands.staged.begin_shared(&ids);
+        self.commands.staged.hide_run(run_id);
+        self.send_command.set_run_id(run_id);
+        let mut wake = self.commands.staged.take_wake_receiver(run_id);
+        let input = if run.raw_units {
+            StagedCommandInput::Bytes
+        } else {
+            StagedCommandInput::Text
+        };
+        let current = matches!(
+            self.send_command.target(),
+            SendCommandTarget::Current | SendCommandTarget::Sessions(_)
+        );
+        let skipped = match self.send_command.target() {
+            SendCommandTarget::Sessions(selection) => {
+                selection.ids().len().saturating_sub(ids.len())
+            }
+            _ => 0,
+        };
+        let interval = Duration::from_secs_f64(run.interval_seconds);
+        self.shell.set_status(format!(
+            "sending {units_per_round} unit(s), {skipped} unavailable target(s) skipped"
+        ));
+        cx.notify();
+        cx.spawn(async move |this, cx| {
+            let mut plans = plans;
+            let mut round = 0u32;
+            let mut interrupted_any = false;
+            let mut aborted = false;
+            let mut failed = 0usize;
+            'rounds: loop {
+                if run.cancel.load(Ordering::Acquire) {
                     aborted = true;
                     break;
                 }
+                if !run.infinite && round >= run.rounds {
+                    break;
+                }
                 round = round.saturating_add(1);
+                let now = cx.background_executor().now();
+                let mut targets = plans
+                    .iter()
+                    .map(|(id, plan)| {
+                        let mut plan = plan.clone();
+                        let pending = plan.next_batch(16 * 1024);
+                        StagedQuickCommandTarget {
+                            source_session_id: current.then(|| id.clone()),
+                            session_id: id.clone(),
+                            history: StagedCommandHistory::default(),
+                            plan,
+                            pending,
+                            ready_at: now + if round > 1 { interval } else { Duration::ZERO },
+                            finished: false,
+                        }
+                    })
+                    .collect::<Vec<_>>();
                 let _ = this.update(cx, |this, cx| {
-                    this.send_command.set_progress_round(round);
+                    if !this.send_command.matches_run(tab_id, run_id) { return; }
+                    this.send_command.set_progress_round(tab_id, run_id, round);
                     cx.notify();
                 });
-                for unit in &units {
-                    if cancel.load(Ordering::SeqCst) {
+                loop {
+                    if run.cancel.load(Ordering::Acquire) {
                         aborted = true;
-                        break 'outer;
+                        break 'rounds;
                     }
-                    if !first && interval > 0.0 {
-                        cx.background_executor().timer(Duration::from_secs_f64(interval)).await;
-                        if cancel.load(Ordering::SeqCst) {
-                            aborted = true;
-                            break 'outer;
+                    let Ok((done, interrupted, wait, progress)) = this.update(cx, |this, cx| {
+                        if !this.send_command.matches_run(tab_id, run_id) {
+                            return (true, true, Duration::ZERO, 0);
                         }
+                        let result =
+                            this.poll_quick_command_targets(&mut targets, run_id, input, false, cx);
+                        this.send_command.complete_progress_units(tab_id, run_id, result.3);
+                        if result.3 > 0 {
+                            cx.notify();
+                        }
+                        result
+                    }) else {
+                        return;
+                    };
+                    let _ = progress;
+                    interrupted_any |= interrupted;
+                    if done {
+                        break;
                     }
-                    first = false;
-                    let unit = unit.clone();
-                    let targets = target_session_ids.clone();
-                    let failed_writes = failed_writes_for_send.clone();
-                    let _ = this.update(cx, |this, cx| {
-                        for session_id in &targets {
-                            let sent = if raw_units {
-                                this.send_terminal_raw_input_to_session(
-                                    session_id.clone(),
-                                    unit.clone(),
-                                    cx,
-                                )
-                            } else {
-                                this.send_terminal_input_to_session(
-                                    session_id.clone(),
-                                    unit.clone(),
-                                    cx,
-                                )
-                            };
-                            if !sent {
-                                failed_writes.fetch_add(1, Ordering::SeqCst);
-                            }
-                        }
-                        this.send_command.complete_progress_unit();
-                        cx.notify();
-                    });
+                    let timer = cx
+                        .background_executor()
+                        .timer(wait.max(Duration::from_millis(1)))
+                        .fuse();
+                    let notification = wake.next().fuse();
+                    futures::pin_mut!(timer, notification);
+                    futures::select_biased! { _ = notification => {}, _ = timer => {} }
+                }
+                failed += targets
+                    .iter()
+                    .filter(|target| target.pending.is_some())
+                    .count();
+                plans.retain(|(id, _)| {
+                    targets
+                        .iter()
+                        .any(|target| &target.session_id == id && target.pending.is_none())
+                });
+                if plans.is_empty() {
+                    aborted |= interrupted_any;
+                    break;
+                }
+                if !run.infinite && round >= run.rounds {
+                    break;
+                }
+                if interval.is_zero() {
+                    let timer = cx
+                        .background_executor()
+                        .timer(Duration::from_millis(1))
+                        .fuse();
+                    let notification = wake.next().fuse();
+                    futures::pin_mut!(timer, notification);
+                    futures::select_biased! { _ = notification => {}, _ = timer => {} }
                 }
             }
             let _ = this.update(cx, |this, cx| {
-                let progress = this.send_command.finish_send();
-                let failed_writes = failed_writes.load(Ordering::SeqCst);
-                if this.send_command.clear_sent_draft(
+                for id in &ids {
+                    this.commands.staged.finish(id, run_id);
+                }
+                this.commands.staged.end_run(run_id);
+                aborted |= interrupted_any;
+                if !this.send_command.matches_run(tab_id, run_id) { return; }
+                let Some(progress) = this.send_command.progress_result(tab_id, run_id) else { return; };
+                if this.send_command.clear_sent_tab(
+                    tab_id, run_id,
                     clear_after_send,
-                    !aborted && !cancel.load(Ordering::SeqCst) && !infinite && failed_writes == 0
+                    !aborted
+                        && failed == 0
+                        && skipped == 0
+                        && !run.infinite
+                        && !run.cancel.load(Ordering::Acquire)
                         && progress.completed == progress.total,
                     &sent_draft,
                     cx,
-                ) && this.send_command.presentation(cx).data_type == SendCommandDataType::Text {
-                    this.reset_text_input("send-command.draft", "", cx);
+                ) && !run.raw_units {
+                    this.reset_text_input(&tab_id.input_id("draft"), "", cx);
                 }
-                if aborted {
-                    this.shell.set_status(if infinite {
-                        format!(
-                            "command send stopped at {} unit(s) · round {}",
-                            progress.completed, progress.round
-                        )
+                this.send_command.finish_send(tab_id, run_id);
+                this.shell
+                    .set_status(if run.cancel.load(Ordering::Acquire) {
+                        format!("command send stopped at {} unit(s)", progress.completed)
+                    } else if failed > 0 {
+                        format!("command send failed on {failed} target(s), {skipped} unavailable target(s) skipped")
+                    } else if aborted {
+                        format!("command send stopped at {} unit(s)", progress.completed)
                     } else {
-                        format!(
-                            "command send stopped at {}/{}",
-                            progress.completed, progress.total
-                        )
+                        format!("command send completed: {round} round(s), {skipped} unavailable target(s) skipped")
                     });
-                    if failed_writes > 0 {
-                        this.shell.set_status(format!(
-                            "{}, {failed_writes} failed write(s)",
-                            this.shell.status()
-                        ));
-                    }
-                } else if infinite {
-                    this.shell.set_status(if failed_writes == 0 {
-                        format!(
-                            "command send completed: {} unit(s)",
-                            progress.completed
-                        )
-                    } else {
-                        format!(
-                            "command send completed: {} unit(s), {failed_writes} failed write(s)",
-                            progress.completed
-                        )
-                    });
-                } else {
-                    this.shell.set_status(if failed_writes == 0 {
-                        format!("command send completed: {rounds} round(s)")
-                    } else {
-                        format!(
-                            "command send completed: {rounds} round(s), {failed_writes} failed write(s)"
-                        )
-                    });
-                }
                 cx.notify();
             });
         })
@@ -271,9 +299,28 @@ impl ZzClawTermApp {
 
     pub(in crate::features) fn stop_send_command(&mut self, cx: &mut Context<Self>) {
         if self.send_command.request_cancel() {
+            if let Some(run_id) = self.send_command.run_id() {
+                self.commands.staged.cancel_run(run_id);
+            }
             self.shell.set_status("stopping command send…".to_string());
             cx.notify();
         }
+    }
+
+    pub(in crate::features) fn send_command_session_supported(&self, id: &str) -> bool {
+        self.session.metadata(id).is_some_and(|metadata| {
+            metadata.ssh_runtime_mode()
+                != Some(zzclawterm_core::models::ssh_runtime::SshRuntimeMode::Sftp)
+        }) && self
+            .session
+            .session_info(id)
+            .is_some_and(|session| is_send_command_session_kind(session.kind))
+    }
+
+    pub(in crate::features) fn send_command_session_available(&self, id: &str) -> bool {
+        self.send_command_session_supported(id)
+            && !self.session.is_disconnected(id)
+            && !self.session.start_reconnect_is_pending(id)
     }
 
     pub(in crate::features) fn send_command_target_session_ids(&self) -> Vec<String> {
@@ -282,24 +329,12 @@ impl ZzClawTermApp {
             .session
             .ordered_sessions()
             .into_iter()
-            .filter(|session| {
-                !self.session.is_disconnected(&session.id)
-                    && !matches!(session.kind, SessionKind::Rdp | SessionKind::Vnc)
-            })
+            .filter(|session| self.send_command_session_available(&session.id))
             .collect::<Vec<_>>();
         let live_session_ids = sessions
             .iter()
             .map(|session| session.id.as_str())
             .collect::<std::collections::HashSet<_>>();
-        let active_kind = self.active_session_kind();
-        let is_compatible = |kind: SessionKind| -> bool {
-            match active_kind {
-                Some(SessionKind::Serial) => matches!(kind, SessionKind::Serial),
-                Some(SessionKind::Rdp | SessionKind::Vnc) => false,
-                Some(_) => !matches!(kind, SessionKind::Serial),
-                None => true,
-            }
-        };
         match self.send_command.target() {
             SendCommandTarget::Current => self
                 .session
@@ -308,16 +343,14 @@ impl ZzClawTermApp {
                 .map(ToOwned::to_owned)
                 .into_iter()
                 .collect(),
-            SendCommandTarget::AllCompatible => {
-                if active_kind.is_none() {
-                    return Vec::new();
-                }
-                sessions
-                    .into_iter()
-                    .filter(|session| is_compatible(session.kind))
-                    .map(|session| session.id)
-                    .collect()
+            SendCommandTarget::AllSessions => {
+                sessions.into_iter().map(|session| session.id).collect()
             }
+            SendCommandTarget::Sessions(selection) => sessions
+                .into_iter()
+                .filter(|session| selection.contains(&session.id))
+                .map(|session| session.id)
+                .collect(),
             SendCommandTarget::Group(group_id) => {
                 let Some(group) = self
                     .sync_input
@@ -335,20 +368,11 @@ impl ZzClawTermApp {
                     .iter()
                     .map(String::as_str)
                     .collect();
-                let session_kind_by_id: std::collections::HashMap<&str, SessionKind> = sessions
-                    .iter()
-                    .map(|session| (session.id.as_str(), session.kind))
-                    .collect();
                 group
                     .session_ids
                     .iter()
                     .filter(|session_id| !paused.contains(session_id.as_str()))
-                    .filter(|session_id| {
-                        session_kind_by_id
-                            .get(session_id.as_str())
-                            .copied()
-                            .is_some_and(is_compatible)
-                    })
+                    .filter(|session_id| live_session_ids.contains(session_id.as_str()))
                     .cloned()
                     .collect()
             }
@@ -362,24 +386,10 @@ impl ZzClawTermApp {
             .session
             .ordered_sessions()
             .into_iter()
-            .filter(|session| {
-                !self.session.is_disconnected(&session.id)
-                    && !matches!(session.kind, SessionKind::Rdp | SessionKind::Vnc)
-            })
+            .filter(|session| self.send_command_session_available(&session.id))
             .collect::<Vec<_>>();
-        let active_kind = self.active_session_kind();
-        let is_compatible = |kind: SessionKind| -> bool {
-            match active_kind {
-                Some(SessionKind::Serial) => matches!(kind, SessionKind::Serial),
-                Some(SessionKind::Rdp | SessionKind::Vnc) => false,
-                Some(_) => !matches!(kind, SessionKind::Serial),
-                None => true,
-            }
-        };
-        let session_kind_by_id: std::collections::HashMap<&str, SessionKind> = sessions
-            .iter()
-            .map(|session| (session.id.as_str(), session.kind))
-            .collect();
+        let live_session_ids: std::collections::HashSet<&str> =
+            sessions.iter().map(|session| session.id.as_str()).collect();
         self.sync_input
             .groups()
             .iter()
@@ -394,12 +404,7 @@ impl ZzClawTermApp {
                     .session_ids
                     .iter()
                     .filter(|session_id| !paused.contains(session_id.as_str()))
-                    .filter(|session_id| {
-                        session_kind_by_id
-                            .get(session_id.as_str())
-                            .copied()
-                            .is_some_and(is_compatible)
-                    })
+                    .filter(|session_id| live_session_ids.contains(session_id.as_str()))
                     .count();
                 if count == 0 {
                     None
@@ -420,7 +425,8 @@ impl ZzClawTermApp {
         }
         let label = match self.send_command.target() {
             SendCommandTarget::Current => "Current".to_string(),
-            SendCommandTarget::AllCompatible => "All compatible".to_string(),
+            SendCommandTarget::AllSessions => "All sessions".to_string(),
+            SendCommandTarget::Sessions(selection) => format!("{} selected", selection.ids().len()),
             SendCommandTarget::Group(id) => self
                 .sync_input
                 .groups()
@@ -434,23 +440,33 @@ impl ZzClawTermApp {
         cx.notify();
     }
 
-    pub(in crate::features) fn build_send_command_units(
-        &self,
-        draft: &str,
-        session_kind: Option<SessionKind>,
-        cx: &gpui::App,
-    ) -> Result<Vec<Vec<u8>>, String> {
-        self.send_command.build_units(draft, session_kind, cx)
+    pub(in crate::features) fn send_command_has_configurable_line_ending(&self) -> bool {
+        self.send_command_target_session_ids().iter().any(|id| {
+            self.session.session_info(id).is_some_and(|session| {
+                matches!(
+                    session.kind,
+                    SessionKind::Serial | SessionKind::RawTcp | SessionKind::AdbShell
+                )
+            })
+        })
     }
 
-    pub(in crate::features) fn active_session_kind(&self) -> Option<SessionKind> {
-        let active_id = self.session.active_id()?;
-        if self.session.is_disconnected(active_id) {
-            return None;
+    pub(in crate::features) fn send_command_target_statistics(
+        &self,
+        cx: &gpui::App,
+    ) -> Result<zzclawterm_core::send_command::SendCommandStatistics, String> {
+        let ids = self.send_command_target_session_ids();
+        if ids.is_empty() {
+            return self.send_command.payload_statistics(None, cx);
         }
-        self.session
-            .session_info(active_id)
-            .map(|session| session.kind)
+        let mut total = zzclawterm_core::send_command::SendCommandStatistics { units: 0, bytes: 0 };
+        for id in ids {
+            let kind = self.session.session_info(&id).map(|session| session.kind);
+            let stats = self.send_command.payload_statistics(kind, cx)?;
+            total.units = total.units.saturating_add(stats.units);
+            total.bytes = total.bytes.saturating_add(stats.bytes);
+        }
+        Ok(total)
     }
 
     pub(in crate::features) fn set_send_command_data_type(
@@ -461,7 +477,7 @@ impl ZzClawTermApp {
         let Some(interval) = self.send_command.set_data_type(data_type) else {
             return;
         };
-        self.reset_text_input("send-command.interval", &interval, cx);
+        self.reset_text_input(&self.send_command.input_id("interval"), &interval, cx);
         self.shell.set_status(format!(
             "command send data: {}",
             match data_type {
@@ -480,7 +496,7 @@ impl ZzClawTermApp {
         let Some(interval) = self.send_command.set_mode(mode) else {
             return;
         };
-        self.reset_text_input("send-command.interval", &interval, cx);
+        self.reset_text_input(&self.send_command.input_id("interval"), &interval, cx);
         cx.notify();
     }
 

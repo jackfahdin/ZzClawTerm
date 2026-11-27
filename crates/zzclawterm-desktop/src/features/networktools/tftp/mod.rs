@@ -16,7 +16,7 @@ use zzclawterm_ui::notification::ZzClawNotificationKind;
 
 use crate::features::ZzClawTermApp;
 use crate::features::networktools::common::ids;
-use crate::features::networktools::runtime::RuntimeCommand;
+use zzclawterm_transport::networktools::runtime::RuntimeCommand;
 
 const KIND: NetworkToolKind = NetworkToolKind::Tftp;
 

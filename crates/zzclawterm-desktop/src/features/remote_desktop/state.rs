@@ -1,7 +1,8 @@
 pub(super) mod frame_source;
 pub(super) mod resize;
+pub(super) mod spice;
 use frame_source::RemoteDesktopFrameSource;
-use zzclawterm_remote_desktop::presentation::VncPresentationConfig;
+use zzclawterm_remote_desktop::presentation::{RdpPresentationConfig, VncPresentationConfig};
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -9,7 +10,10 @@ use std::time::Instant;
 
 use crate::models::event_wake::{ANY_INTEREST, EventWake};
 use futures::channel::mpsc::UnboundedReceiver;
-use gpui::{Bounds, DynamicTexture, FocusHandle, Pixels, Subscription};
+use gpui::{
+    AnyWindowHandle, App, AppContext as _, Bounds, DynamicTexture, FocusHandle, Pixels,
+    Subscription, Window,
+};
 use zzclawterm_remote_desktop::{
     CertificatePromptReason, ClipboardTracker, CursorPosition, CursorShape, KeyMapper,
     RdpCapability, RdpCertificateRequest, RdpDisplayMetrics, RdpError, RdpErrorKind,
@@ -23,27 +27,64 @@ pub(in crate::features) struct RemoteDesktopFeatureState {
         HashMap<String, Arc<zzclawterm_transport::network_route::NetworkRoute>>,
     pub(super) manager: Arc<RdpSessionManager>,
     pub(super) vnc_manager: Arc<VncSessionManager>,
+    pub(super) spice_manager: Arc<zzclawterm_remote_desktop::spice::session::SpiceSessionManager>,
+    pub(super) spice_routes:
+        HashMap<String, Vec<Arc<zzclawterm_transport::network_route::NetworkRoute>>>,
     pub(super) sessions: HashMap<String, RemoteDesktopSessionState>,
     pub(super) focus: FocusHandle,
     pub(in crate::features) restore_pending: Option<String>,
     pub(super) inputs: HashMap<String, gpui::Entity<super::input::RemoteDesktopInput>>,
     pub(super) surfaces: HashMap<String, gpui::Entity<super::surface::RemoteDesktopSurface>>,
+    /// Session currently shown fullscreen. Kept here so Ctrl+Shift+Alt+F11,
+    /// the session menu and window close all unwind the same state instead of
+    /// leaving stale fullscreen state behind.
+    pub(super) fullscreen_session: Option<String>,
+    /// Handle of the detached fullscreen window hosting `fullscreen_session`.
+    /// `None` while the session renders in the normal workspace pane.
+    pub(super) fullscreen_window: Option<zzclawterm_ui::ZzClawWindowHandle>,
     pub(super) drain_cursor: usize,
     pub(super) last_clipboard_poll: Option<Instant>,
     pub(super) metrics_enabled: bool,
     pub(super) metrics_last_report: Instant,
     pub(super) metrics_control_events: usize,
     pub(super) metrics_frame_updates: usize,
-    pub(super) pending_texture_removals: Vec<DynamicTexture>,
+    pub(super) pending_texture_removals: Vec<PendingTextureRemoval>,
     pub(super) focus_subscriptions: Vec<Subscription>,
+    pub(super) spice_pointer_capture: Option<spice::SpicePointerCapture>,
     /// Signalled by both session managers after they enqueue. Taken once by
     /// `ZzClawTermApp::start_remote_desktop_event_drain`.
     wake: EventWake,
     wake_rx: Option<UnboundedReceiver<()>>,
     /// True while the periodic-maintenance clock task is alive.
     periodic_clock_armed: bool,
+    /// True while a one-shot short timer is scheduled to flush a coalesced
+    /// pointer move. Separates pointer responsiveness from the 100 ms
+    /// maintenance cadence so a trailing move never waits a full tick.
+    pub(super) pointer_flush_scheduled: bool,
     #[cfg(windows)]
     pub(super) native_shutting_down: bool,
+}
+
+/// A texture must be released from the atlas that allocated it, even after
+/// its session moves to another window or is removed.
+pub(super) struct PendingTextureRemoval {
+    pub(super) owner: Option<AnyWindowHandle>,
+    pub(super) texture: DynamicTexture,
+}
+
+impl PendingTextureRemoval {
+    pub(super) fn remove(self, window: &mut Window, cx: &mut App) {
+        if let Some(owner) = self.owner.filter(|owner| *owner != window.window_handle()) {
+            cx.defer(move |cx| {
+                // Closing a window already drops its atlas.
+                let _ = cx.update_window(owner, |_, window, _| {
+                    window.remove_dynamic_texture(self.texture);
+                });
+            });
+        } else {
+            window.remove_dynamic_texture(self.texture);
+        }
+    }
 }
 
 #[derive(Clone)]
@@ -59,18 +100,14 @@ pub(super) struct RemoteModifierState {
 }
 
 pub(super) struct RemoteDesktopSessionState {
+    pub(super) spice: Option<spice::SpiceViewState>,
     pub(super) start_token: String,
     pub(super) start_attempt: zzclawterm_transport::connection_attempt::ConnectionAttempt,
     pub(super) state: RemoteDesktopViewState,
     pub(super) framebuffer: Option<RemoteDesktopFrameSource>,
     pub(super) texture: Option<DynamicTexture>,
+    pub(super) texture_window: Option<AnyWindowHandle>,
     pub(super) texture_dirty: bool,
-    /// Scratch buffer for packing dirty rectangles before texture uploads.
-    ///
-    /// Capacity survives between frames so steady-state uploads allocate
-    /// nothing; without it every rectangle allocated a fresh multi-megabyte
-    /// staging buffer in the upload path.
-    pub(super) upload_staging: Vec<u8>,
     pub(super) uploads_stopped: bool,
     pub(super) cursor_shape: Option<CursorShape>,
     pub(super) cursor_position: CursorPosition,
@@ -121,13 +158,14 @@ pub(super) struct RemoteDesktopSessionState {
 impl Default for RemoteDesktopSessionState {
     fn default() -> Self {
         Self {
+            spice: None,
             start_token: zzclawterm_core::uuid(),
             start_attempt: Default::default(),
             state: RemoteDesktopViewState::Connecting,
             framebuffer: None,
             texture: None,
+            texture_window: None,
             texture_dirty: false,
-            upload_staging: Vec::new(),
             uploads_stopped: false,
             cursor_shape: None,
             cursor_position: CursorPosition::default(),
@@ -168,6 +206,19 @@ impl Default for RemoteDesktopSessionState {
 }
 
 impl RemoteDesktopFeatureState {
+    pub(in crate::features) fn take_spice_shutdown(&mut self) -> impl FnOnce() + Send + 'static {
+        for session in self.sessions.values_mut().filter(|s| s.spice.is_some()) {
+            session.start_attempt.cancel();
+            session.reconnect_at = None;
+        }
+        let manager = self.spice_manager.clone();
+        let routes = std::mem::take(&mut self.spice_routes);
+        move || {
+            manager.shutdown();
+            drop(routes);
+        }
+    }
+
     #[cfg(windows)]
     pub(in crate::features) fn take_native_hosts_for_shutdown(
         &mut self,
@@ -189,16 +240,42 @@ impl RemoteDesktopFeatureState {
             .collect()
     }
 
+    pub(super) fn invalidate_session_textures(&mut self, session_id: &str) {
+        if let Some(session) = self.sessions.get_mut(session_id) {
+            for texture in [session.texture.take(), session.cursor_texture.take()]
+                .into_iter()
+                .flatten()
+            {
+                self.pending_texture_removals.push(PendingTextureRemoval {
+                    owner: session.texture_window,
+                    texture,
+                });
+            }
+            session.texture_window = None;
+            session.texture_dirty = session.framebuffer.is_some();
+        }
+        self.wake.signal(ANY_INTEREST);
+    }
+
     pub(in crate::features) fn release_inactive_textures(&mut self, active: &str) {
         for (id, session) in &mut self.sessions {
-            if id == active {
+            if id == active
+                || (self.fullscreen_window.is_some()
+                    && self.fullscreen_session.as_deref() == Some(id.as_str()))
+            {
                 continue;
             }
             if let Some(texture) = session.texture.take() {
-                self.pending_texture_removals.push(texture);
+                self.pending_texture_removals.push(PendingTextureRemoval {
+                    owner: session.texture_window,
+                    texture,
+                });
             }
             if let Some(texture) = session.cursor_texture.take() {
-                self.pending_texture_removals.push(texture);
+                self.pending_texture_removals.push(PendingTextureRemoval {
+                    owner: session.texture_window,
+                    texture,
+                });
             }
             session.cursor_repaint_pending = false;
             #[cfg(windows)]
@@ -206,6 +283,8 @@ impl RemoteDesktopFeatureState {
                 native.set_visible(false);
             }
             session.texture_dirty = session.framebuffer.is_some();
+            self.manager
+                .set_presentation_visible(id, false, RdpPresentationConfig::default());
             self.vnc_manager
                 .set_presentation_visible(id, false, VncPresentationConfig::default());
         }
@@ -218,6 +297,7 @@ impl RemoteDesktopFeatureState {
         !self.helper_launches.is_empty()
             || self.restore_pending.is_some()
             || !self.routes.is_empty()
+            || !self.spice_routes.is_empty()
             || self.sessions.iter().any(|(id, session)| {
                 let pending = session.deferred_start.is_some()
                     || session.reconnect_at.is_some()
@@ -239,6 +319,7 @@ impl RemoteDesktopFeatureState {
                     // close_detached; until then it still owns backend resources.
                     || self.manager.state(id).is_some()
                     || self.vnc_manager.state(id).is_some()
+                    || self.spice_manager.contains(id)
             })
     }
 
@@ -262,7 +343,9 @@ impl RemoteDesktopFeatureState {
 
     pub(in crate::features) fn new(focus: FocusHandle) -> Self {
         let (wake, wake_rx) = EventWake::new();
-        let manager = Arc::new(RdpSessionManager::new());
+        let manager = Arc::new(RdpSessionManager::with_presentation_pipeline(
+            RdpPresentationConfig::default(),
+        ));
         let vnc_manager = Arc::new(VncSessionManager::with_presentation_pipeline(
             VncPresentationConfig::default(),
         ));
@@ -277,7 +360,17 @@ impl RemoteDesktopFeatureState {
         vnc_manager.set_queue_waker(Arc::new(move || {
             vnc_wake.signal(ANY_INTEREST);
         }));
+        let spice_manager = Arc::new(
+            zzclawterm_remote_desktop::spice::session::SpiceSessionManager::with_presentation_pipeline(
+            ),
+        );
+        let spice_wake = wake.clone();
+        spice_manager.set_queue_waker(Arc::new(move || {
+            spice_wake.signal(ANY_INTEREST);
+        }));
         Self {
+            spice_manager,
+            spice_routes: HashMap::new(),
             helper_launches: HashMap::new(),
             routes: HashMap::new(),
             manager,
@@ -287,6 +380,8 @@ impl RemoteDesktopFeatureState {
             restore_pending: None,
             inputs: HashMap::new(),
             surfaces: HashMap::new(),
+            fullscreen_session: None,
+            fullscreen_window: None,
             drain_cursor: 0,
             last_clipboard_poll: None,
             metrics_enabled: std::env::var("ZZCLAWTERM_RDP_METRICS").as_deref() == Ok("1"),
@@ -295,9 +390,11 @@ impl RemoteDesktopFeatureState {
             metrics_frame_updates: 0,
             pending_texture_removals: Vec::new(),
             focus_subscriptions: Vec::new(),
+            spice_pointer_capture: None,
             wake,
             wake_rx: Some(wake_rx),
             periodic_clock_armed: false,
+            pointer_flush_scheduled: false,
             #[cfg(windows)]
             native_shutting_down: false,
         }
@@ -426,13 +523,26 @@ impl RemoteDesktopFeatureState {
         self.inputs.remove(session_id);
         self.surfaces.remove(session_id);
         self.routes.remove(session_id);
+        if self.fullscreen_session.as_deref() == Some(session_id) {
+            // State is cleared here; the detached window's root observes this
+            // and removes itself on its next frame.
+            self.fullscreen_session = None;
+            self.fullscreen_window = None;
+        }
+        self.spice_routes.remove(session_id);
         if let Some(mut session) = self.sessions.remove(session_id) {
             session.start_attempt.cancel();
             if let Some(texture) = session.texture.take() {
-                self.pending_texture_removals.push(texture);
+                self.pending_texture_removals.push(PendingTextureRemoval {
+                    owner: session.texture_window,
+                    texture,
+                });
             }
             if let Some(texture) = session.cursor_texture.take() {
-                self.pending_texture_removals.push(texture);
+                self.pending_texture_removals.push(PendingTextureRemoval {
+                    owner: session.texture_window,
+                    texture,
+                });
             }
         }
         // Resource disposal must run even when the last helper is already gone.
@@ -546,6 +656,23 @@ mod tests {
     }
 
     #[test]
+    fn remove_session_clears_fullscreen_state_for_that_session_only() {
+        let cx = gpui::TestAppContext::single();
+        let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
+        let focus = cx.update(|cx| cx.focus_handle());
+        let mut state = RemoteDesktopFeatureState::new(focus);
+        state.fullscreen_session = Some("rdp-a".to_string());
+
+        // Removing a different session must not affect the fullscreen owner.
+        state.remove_session("rdp-b");
+        assert_eq!(state.fullscreen_session.as_deref(), Some("rdp-a"));
+
+        // Removing the owner clears the bookkeeping so no stale id lingers.
+        state.remove_session("rdp-a");
+        assert_eq!(state.fullscreen_session, None);
+    }
+
+    #[test]
     fn failed_session_transition_clears_transient_protocol_state() {
         let cx = gpui::TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
@@ -638,6 +765,7 @@ mod tests {
             display: RdpDisplayConfig::default(),
             clipboard: RdpClipboardConfig::default(),
             reconnect: RdpReconnectConfig::default(),
+            redirection: Default::default(),
         });
         let config = session.native_rdp_config.as_ref().unwrap().clone();
         assert!(state.native_presentation_needed(), "pending native config");

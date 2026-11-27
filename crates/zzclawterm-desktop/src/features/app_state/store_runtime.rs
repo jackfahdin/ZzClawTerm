@@ -157,6 +157,13 @@ impl ZzClawTermApp {
         self.ai.invalidate_provider_jobs();
         self.ai.cancel_all_chats_and_agents();
         let agent_worker = self.ai.shutdown_agent_management_worker();
+        self.transfer.path_completion_mut().reset();
+        for workspace in self.file_manager.all_workspaces() {
+            workspace.update(cx, |workspace, _| {
+                workspace.left.completion.reset();
+                workspace.right.completion.reset();
+            });
+        }
         let stop_jobs = self.blocking_jobs.begin_shutdown();
         let stop_transfers = self.transfer.begin_bulk_shutdown();
         let ssh_connections = self.session.ssh_connection_pool();
@@ -165,6 +172,7 @@ impl ZzClawTermApp {
         // a no-op off Windows or when the server was reused, never spawned.
         zzclawterm_transport::shutdown_managed_x11_server();
         self.shutdown_remote_desktop_workers();
+        let spice_shutdown = self.remote_desktop.take_spice_shutdown();
         self.android.shutdown();
         #[cfg(windows)]
         let native_hosts = self.remote_desktop.take_native_hosts_for_shutdown();
@@ -221,6 +229,7 @@ impl ZzClawTermApp {
                 }
                 mcp_shutdown();
                 stop_jobs();
+                spice_shutdown();
                 stop_transfers();
                 ssh_connections.finish_disconnects();
             })
@@ -394,7 +403,10 @@ impl ZzClawTermApp {
                             store.save_appearance_settings(&snapshot.settings)?;
                         }
                         SettingsPersistenceDomain::UiLayout => {
-                            store.save_ui_layout_settings(&snapshot.settings)?;
+                            store.save_workspace_layout_settings(&snapshot.settings)?;
+                        }
+                        SettingsPersistenceDomain::HeaderStatus => {
+                            store.save_header_status_settings(&snapshot.settings)?;
                         }
                         SettingsPersistenceDomain::Keybindings => {
                             store.save_keybindings(&snapshot.settings.keybindings)?;

@@ -16,14 +16,15 @@ use zzclawterm_terminal::selection::{
     TerminalSelectionMode, expand_selection_range,
 };
 use zzclawterm_terminal::{
-    TerminalLineId, TerminalSnapshot, terminal_cell_count, terminal_char_cell_width,
-    terminal_is_zero_width_mark,
+    GraphicsSourceRect, TerminalLineId, TerminalSnapshot, terminal_cell_count,
+    terminal_char_cell_width, terminal_is_zero_width_mark,
 };
 
 use crate::contrast::{
     TerminalContrastCache, TerminalContrastOverlays, apply_contrast, contrast_excluded,
     normalize_ratio,
 };
+use crate::decorations::terminal_snapshot_absolute_range;
 use crate::glyphs::{
     CellGlyph, CellGlyphPaintPlan, is_cell_glyph, push_cell_background, push_cell_glyphs,
 };
@@ -416,6 +417,7 @@ pub struct ZzClawTerminalElement {
     keyword_highlights: Option<Arc<TerminalKeywordHighlightSnapshot>>,
     decorations: Arc<[TerminalLineDecorations]>,
     selection: Option<TerminalGridSelection>,
+    local_mode_cursor: Option<TerminalBufferCellPos>,
     layout_cache: Option<Arc<Mutex<ZzClawTerminalLayoutCache>>>,
     show_cursor: bool,
     cursor_style: String,
@@ -455,7 +457,29 @@ struct TerminalStrikethroughPaint {
 
 pub struct TerminalImagePaint {
     bounds: Bounds<Pixels>,
+    image_bounds: Bounds<Pixels>,
     image: std::sync::Arc<gpui::RenderImage>,
+}
+
+fn terminal_image_bounds(
+    bounds: Bounds<Pixels>,
+    image: &gpui::RenderImage,
+    source: Option<GraphicsSourceRect>,
+) -> Bounds<Pixels> {
+    let Some(source) = source else { return bounds };
+    let width_per_pixel = bounds.size.width / source.width as f32;
+    let height_per_pixel = bounds.size.height / source.height as f32;
+    let raster = image.size(0);
+    Bounds::new(
+        point(
+            bounds.origin.x - width_per_pixel * source.x as f32,
+            bounds.origin.y - height_per_pixel * source.y as f32,
+        ),
+        size(
+            width_per_pixel * u32::from(raster.width) as f32,
+            height_per_pixel * u32::from(raster.height) as f32,
+        ),
+    )
 }
 
 pub struct TerminalCursorGlyphPaint {
@@ -517,6 +541,7 @@ impl ZzClawTerminalElement {
             keyword_highlights: None,
             decorations: decorations.into(),
             selection: None,
+            local_mode_cursor: None,
             layout_cache: None,
             show_cursor,
             cursor_style: cursor_style.into(),
@@ -586,6 +611,11 @@ impl ZzClawTerminalElement {
 
     pub fn with_selection(mut self, selection: Option<TerminalGridSelection>) -> Self {
         self.selection = selection;
+        self
+    }
+
+    pub fn with_local_mode_cursor(mut self, cursor: Option<TerminalBufferCellPos>) -> Self {
+        self.local_mode_cursor = cursor;
         self
     }
 
@@ -2348,6 +2378,7 @@ impl Element for ZzClawTerminalElement {
 
         // Graphics protocol placements (Kitty / iTerm2 / Sixel).
         // Kitty z>0 places above text; everything else stays under the glyph layer.
+        let mut decoded_images = HashMap::new();
         for image in &self.snapshot.images {
             if image.width_cells == 0 || image.height_cells == 0 {
                 continue;
@@ -2376,18 +2407,22 @@ impl Element for ZzClawTerminalElement {
             let w = px(image.image_width_cells as f32 * cell_w);
             let h = px(image.image_height_cells as f32 * cell_h);
             let rect = Bounds::new(point(x, y), size(w, h));
-            match crate::images::cached_render_image_in_window(
-                image.id,
-                image.content_id,
-                Arc::clone(&image.data),
-                &image_residents[&image.content_id],
-                window,
-                cx,
-            ) {
+            let decoded = decoded_images.entry(image.content_id).or_insert_with(|| {
+                crate::images::cached_render_image_in_window(
+                    image.id,
+                    image.content_id,
+                    Arc::clone(&image.data),
+                    &image_residents[&image.content_id],
+                    window,
+                    cx,
+                )
+            });
+            match decoded {
                 crate::images::CachedRenderImage::Ready(decoded) => {
                     let paint = TerminalImagePaint {
                         bounds: rect,
-                        image: decoded,
+                        image_bounds: terminal_image_bounds(rect, decoded, image.source_rect),
+                        image: Arc::clone(decoded),
                     };
                     if image.above_text {
                         plan.images_above.push(paint);
@@ -2420,56 +2455,83 @@ impl Element for ZzClawTerminalElement {
             }
         }
 
-        let cursor_geometry = self.unwrapped.as_ref().and_then(|layout| {
-            layout.display_position(self.snapshot.cursor.row, self.snapshot.cursor.col)
-        });
-        let cursor_in_view = if self.unwrapped.is_some() {
+        // Local Mode moves the caret away from the PTY cursor; reuse the exact
+        // same cursor_style/terminal_cursor paint path so configured shape,
+        // colour and reverse-glyph behaviour all carry over.
+        let (absolute_start, _) = terminal_snapshot_absolute_range(&self.snapshot);
+        let (cursor_row, cursor_col) = self.local_mode_cursor.map_or(
+            (self.snapshot.cursor.row, self.snapshot.cursor.col),
+            |position| {
+                if position.line >= absolute_start
+                    && position.line < absolute_start.saturating_add(self.snapshot.row_count())
+                {
+                    (position.line - absolute_start, position.col)
+                } else {
+                    (usize::MAX, 0)
+                }
+            },
+        );
+        let cursor_geometry = self
+            .unwrapped
+            .as_ref()
+            .and_then(|layout| layout.display_position(cursor_row, cursor_col));
+        let cursor_in_view = if self.unwrapped.is_some() && self.local_mode_cursor.is_none() {
             cursor_geometry.is_some_and(|(_, col)| col >= -1.0 && col < self.snapshot.cols as f32)
         } else {
-            self.snapshot.cursor.row >= visible_row_start
-                && self.snapshot.cursor.row < visible_row_end
+            cursor_row >= visible_row_start && cursor_row < visible_row_end
         };
         let cursor_paint_geometry = if let Some((display_row, display_col)) = cursor_geometry {
             TerminalPaintGeometry {
                 bounds: Bounds::new(
                     point(
-                        bounds.left()
-                            + px((display_col - self.snapshot.cursor.col as f32) * cell_w),
+                        bounds.left() + px((display_col - cursor_col as f32) * cell_w),
                         bounds.top(),
                     ),
                     bounds.size,
                 ),
-                visual_y_offset: (display_row as f32 - self.snapshot.cursor.row as f32) * cell_h,
+                visual_y_offset: (display_row as f32 - cursor_row as f32) * cell_h,
                 cell_width: cell_w,
                 cell_height: cell_h,
             }
         } else {
             paint_geometry
         };
-        if self.show_cursor
-            && self.snapshot.cursor.row < self.snapshot.row_count()
-            && self.snapshot.cursor.col < self.snapshot.cols.max(1)
+        if (self.show_cursor || self.local_mode_cursor.is_some())
+            && cursor_row < self.snapshot.row_count()
+            && (cursor_col < self.snapshot.cols.max(1)
+                || (self.local_mode_cursor.is_some() && cursor_col == self.snapshot.cols))
             && cursor_in_view
         {
             let left = (f32::from(cursor_paint_geometry.bounds.left())
-                + self.snapshot.cursor.col as f32 * cell_w)
+                + cursor_col as f32 * cell_w)
                 .floor();
             let top = (f32::from(bounds.top())
                 + cursor_paint_geometry.visual_y_offset
-                + self.snapshot.cursor.row as f32 * cell_h)
+                + cursor_row as f32 * cell_h)
                 .floor();
             let right = (f32::from(cursor_paint_geometry.bounds.left())
-                + (self.snapshot.cursor.col + 1) as f32 * cell_w)
+                + (cursor_col + 1) as f32 * cell_w)
                 .ceil();
             let bottom = (f32::from(bounds.top())
                 + cursor_paint_geometry.visual_y_offset
-                + (self.snapshot.cursor.row + 1) as f32 * cell_h)
+                + (cursor_row + 1) as f32 * cell_h)
                 .ceil();
-            let x = px(left);
+            let x = px(
+                if self.local_mode_cursor.is_some() && cursor_col == self.snapshot.cols {
+                    left - 2.
+                } else {
+                    left
+                },
+            );
             let y = px(top);
             let width = (right - left).max(1.);
             let height = (bottom - top).max(1.);
-            let cursor_bounds = match self.cursor_style.as_str() {
+            let style = if self.local_mode_cursor.is_some() {
+                "bar"
+            } else {
+                self.cursor_style.as_str()
+            };
+            let cursor_bounds = match style {
                 "bar" => Bounds::new(point(x, y), size(px(2.), px(height))),
                 "underline" => {
                     Bounds::new(point(x, px((bottom - 2.).floor())), size(px(width), px(2.)))
@@ -2477,22 +2539,22 @@ impl Element for ZzClawTerminalElement {
                 _ => Bounds::new(point(x, y), size(px(width), px(height))),
             };
             plan.cursor_background = Some(fill(cursor_bounds, rgb(self.palette.terminal_cursor)));
-            if self.cursor_style.as_str() != "bar"
-                && self.cursor_style.as_str() != "underline"
+            if style != "bar"
+                && style != "underline"
                 && !terminal_cursor_cell_hidden(&self.snapshot)
             {
-                let cursor_line = self.snapshot.line(self.snapshot.cursor.row).unwrap_or("");
-                let cursor_text = terminal_cell_text_at_col(cursor_line, self.snapshot.cursor.col);
+                let cursor_line = self.snapshot.line(cursor_row).unwrap_or("");
+                let cursor_text = terminal_cell_text_at_col(cursor_line, cursor_col);
                 if let Some(ch) =
                     cursor_cell_glyph(&cursor_text).filter(|_| self.cell_glyph_rendering_enabled())
                 {
                     push_cell_glyphs(
                         &[CellGlyph {
-                            col: self.snapshot.cursor.col,
+                            col: cursor_col,
                             ch,
                             color: self.palette.terminal_bg,
                         }],
-                        self.snapshot.cursor.row,
+                        cursor_row,
                         cursor_paint_geometry,
                         scale_factor,
                         &mut plan.cursor_cell_glyphs,
@@ -2705,7 +2767,7 @@ impl Element for ZzClawTerminalElement {
                 paint_outside(exclusion, image.bounds, window, cx, |window, _| {
                     let _ = window.paint_image(
                         image.bounds,
-                        image.bounds,
+                        image.image_bounds,
                         gpui::Corners::default(),
                         image.image.clone(),
                         0,
@@ -2761,7 +2823,7 @@ impl Element for ZzClawTerminalElement {
                 paint_outside(exclusion, image.bounds, window, cx, |window, _| {
                     let _ = window.paint_image(
                         image.bounds,
-                        image.bounds,
+                        image.image_bounds,
                         gpui::Corners::default(),
                         image.image.clone(),
                         0,

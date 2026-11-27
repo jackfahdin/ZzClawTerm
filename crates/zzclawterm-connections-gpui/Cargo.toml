@@ -1,0 +1,19 @@
+[package]
+name = "zzclawterm-connections-gpui"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+gpui.workspace = true
+zzclawterm-core.workspace = true
+zzclawterm-ui.workspace = true
+zzclawterm-i18n.workspace = true
+
+rust-i18n.workspace = true
+
+[dev-dependencies]
+gpui = { workspace = true, features = ["test-support"] }
+serde_json.workspace = true

@@ -353,6 +353,9 @@ impl ZzClawTermApp {
         session_id: &str,
         cx: &mut Context<Self>,
     ) {
+        if self.terminal_local_mode_session() == Some(session_id) {
+            self.exit_terminal_local_mode(cx);
+        }
         self.terminal.cancel_serial_reconnect_enter(session_id);
         // A tmux host closing takes its virtual pane sessions with it —
         self.android.close_view(session_id);
@@ -385,6 +388,7 @@ impl ZzClawTermApp {
         // If this leaf was a tab root, drop its pane tree (prune will rekey survivors).
         self.shell.remove_workspace_session(session_id);
         self.file_manager.remove_sftp_session(session_id);
+        self.ftp.remove_session(session_id);
         self.session.remove_session_catalog(session_id);
         self.session.clear_event_bridge_session(session_id);
         self.terminal.remove_frame_session(session_id);
@@ -403,5 +407,7 @@ impl ZzClawTermApp {
         if self.session.restore_is_complete() {
             self.persist_open_tabs();
         }
+        // The closed session may have been the last discovery consumer.
+        self.sync_android_discovery();
     }
 }

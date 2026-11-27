@@ -1,3 +1,7 @@
+> Android helper implementation, scrcpy assets and release tooling now belong to
+> `nyaterm-plugins/native`. See [independent component maintenance](../../NATIVE_COMPONENTS.md).
+> Build/preparation commands below describe the helper workspace, not this app workspace.
+
 # Native Android connections
 
 Saved Android connections open a terminal. Files use the existing sidebar and
@@ -32,7 +36,7 @@ maximum FPS (1–120), and bit rate (0.1–100 Mbps in the UI, still stored as
 100000–100000000 bits/s). Defaults are
 1280 pixels, 30 FPS and 8000000 bits/s. Screen sessions always enable the scrcpy
 control channel; there is no read-only mode. Desktop localizes Android labels,
-status codes and typed backend errors in all six supported languages.
+status codes and typed backend errors in all seven supported languages.
 
 ## Transfer and runtime guarantees
 
@@ -78,7 +82,7 @@ worker wakes directly on frames, credit, visibility or refresh; restoring a stat
 screen or moving it to another window does not require new media. Decoded frames
 are shared immutably without deep copies. Both sides retain at most two idle pixel
 buffers and return frame credit with recycled storage after upload or discard.
-App and helper must be built and packaged together. A transferred tab recreates focus, event wakes and GPU textures
+App and helper are independently versioned and packaged; IPC compatibility is required. A transferred tab recreates focus, event wakes and GPU textures
 in its destination window. Different valid leases for the same saved connection reject
 the move before attachment so the source can roll back atomically.
 
@@ -91,8 +95,16 @@ Release packages include ADB, its companions, the Android helper and LGPL dynami
 FFmpeg libraries. `android.adb_path` is a device-local setting that overrides the
 bundled executable; an invalid explicit path is an error. Debug builds can use
 PATH or SDK discovery when the bundle is absent. Existing compatible ADB servers
-are reused; ZzClawTerm does not kill shared servers or delete ADB keys. Device
-authorization and operating-system USB drivers/permissions remain necessary.
+are reused. When no server is reachable, ZzClawTerm starts the configured ADB in
+foreground mode on the existing default port (5037), retaining its process handle.
+After all workspace users stop, application exit cancels discovery and terminates
+only the foreground processes it owns, with a bounded background cleanup. A server
+started by another tool, including one replacing an earlier ZzClawTerm server at the
+same port, is left running. Shell and batch wrappers, and executables that exit
+instead of supporting foreground mode, retain the `start-server` compatibility
+path; those detached servers are left running because ZzClawTerm cannot establish
+process ownership. ZzClawTerm does not delete ADB keys. Device authorization and
+operating-system USB drivers/permissions remain necessary.
 
 Pinned sources and SHA-256 values are in
 [`android-package.json`](../../scripts/release/android-package.json):
@@ -104,7 +116,7 @@ official macOS ADB is universal.
 Run `python3 scripts/release/prepare_android.py` from the repository root and
 export its reported `FFMPEG_DIR` before Cargo commands. Build
 `zzclawterm-android-helper` beside `zzclawterm`. `ZZCLAWTERM_ANDROID_HELPER` overrides the
-helper path. `package_native.py` prepares and packages the same dependencies.
+helper path. The independent repository native/scripts/release/components.py prepares and packages these dependencies.
 FFmpeg builds require a C compiler, make, pkg-config and libclang; Windows uses
 MSVC and MSYS2 sh/make. Linux ARM64 additionally uses cmake, Ninja and the libraries
 listed in the release workflow.
@@ -117,7 +129,7 @@ H.264 decoding/parsing and BGRA scaling. The pinned ffmpeg-next 8.1.0 needs its
 format feature because of unconditional imports; avformat contains no demuxers
 or protocols. Packages include dependency notices, licenses, source URLs,
 checksums and configure parameters. Dynamic libraries can be replaced/relinked.
-See [scrcpy notices](assets/NOTICE.md) and [license](assets/LICENSE.scrcpy).
+scrcpy notices and license are maintained alongside the helper assets in nyaterm-plugins/native/crates/zzclawterm-android-helper/assets.
 
 ## Input and compatibility
 
@@ -138,6 +150,23 @@ Fit clears pan; middle-button drag pans and Ctrl/Cmd + wheel zooms around the
 pointer. Ordinary wheel and left-button gestures control the device. Image and
 input coordinates use the same clipped transform; pan is constrained to the image.
 Each split screen owns its focus and releases held input independently.
+
+Hold a modifier before pressing the left mouse button to simulate two fingers:
+
+| Modifier + left drag | Device gesture |
+| --- | --- |
+| Ctrl | Pinch/rotate, with the second finger mirrored through the capture center |
+| Shift | Vertical two-finger slide, mirrored across the vertical center line |
+| Ctrl + Shift | Horizontal two-finger slide, mirrored across the horizontal center line |
+
+The gesture is latched on press until release, even if modifiers change mid-drag.
+These gestures change content inside apps that support them; Ctrl/Cmd + wheel
+still changes only ZzClawTerm's local image scale. Cmd alone does not simulate Ctrl.
+Moving outside the visible image, losing focus, hiding the screen, changing its
+geometry or local transform, or an input failure ends the gesture. Press again
+to start a new one. All active fingers are released together on interruption.
+The application and Android helper must both use IPC version 6; older helpers
+are rejected by the existing version handshake. Saved settings are unchanged.
 
 Unicode uses explicit paste or the device input method. Host IME does not
 automatically replace the device clipboard. A clipboard acknowledgement proves

@@ -1,13 +1,16 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use gpui::{AnyElement, Context, IntoElement, Subscription, div, prelude::*, px};
+use gpui::{AnyElement, Context, IntoElement, Subscription, div, prelude::*, px, rgb};
 use rust_i18n::t;
 use zzclawterm_core::AiMessageRole;
+use zzclawterm_ui::notification::{ZzClawNotificationKind, ZzClawNotificationWindowExt as _};
 use zzclawterm_ui::text::{
     ZzClawSelectableCode, ZzClawTextFormat, ZzClawTextScope, ZzClawTextState, ZzClawTextStyle,
 };
-use zzclawterm_ui::{ZzClawContextMenu, ZzClawMarkdown, ZzClawMenuItem, ZzClawSelectableText};
+use zzclawterm_ui::{
+    ZzClawContextMenu, ZzClawIconButton, ZzClawMarkdown, ZzClawMenuItem, ZzClawSelectableText,
+};
 
 use super::components::ai_command_target_label;
 use super::messages::{command_heading, localized_risk, text_preview};
@@ -397,6 +400,57 @@ impl AiPanel {
             .into_any_element(),
             ZzClawTextFormat::Markdown => ZzClawMarkdown::from_state(&entry.state)
                 .style(style)
+                .code_block_actions(move |block, _, _| {
+                    let code = block.code().to_string();
+                    let lang = block
+                        .lang()
+                        .map(|lang| lang.trim().to_string())
+                        .filter(|lang| !lang.is_empty());
+                    div()
+                        .debug_selector(|| "ai-code-block-actions".to_string())
+                        .flex()
+                        .items_center()
+                        .gap_2()
+                        .pl_1()
+                        .when_some(lang, |element, lang| {
+                            element.child(
+                                div()
+                                    .relative()
+                                    // Same optical-center nudge as the message footer.
+                                    .top(px(2.))
+                                    .text_size(px(10.))
+                                    .line_height(px(20.))
+                                    .text_color(rgb(palette.text).opacity(0.8))
+                                    .child(lang),
+                            )
+                        })
+                        .child(
+                            div()
+                                .debug_selector({
+                                    let start =
+                                        block.span.map(|span| span.start).unwrap_or_default();
+                                    move || format!("ai-code-copy-{start}")
+                                })
+                                .child(
+                                    ZzClawIconButton::new("copy", "icons/copy.svg")
+                                        .icon_size(px(12.))
+                                        .size(px(20.))
+                                        .color(rgb(palette.text).opacity(0.8))
+                                        .tooltip(t!("ai.copyCode"))
+                                        .on_click(move |_, window, cx| {
+                                            cx.write_to_clipboard(gpui::ClipboardItem::new_string(
+                                                code.clone(),
+                                            ));
+                                            window.notify_operation(
+                                                "copy-ai-code-block",
+                                                ZzClawNotificationKind::Success,
+                                                t!("common.copied").to_string(),
+                                                cx,
+                                            );
+                                        }),
+                                ),
+                        )
+                })
                 .into_any_element(),
             ZzClawTextFormat::Plain => ZzClawSelectableText::from_state(&entry.state)
                 .style(style)
@@ -425,7 +479,6 @@ impl AiPanel {
             let quote = selected.clone();
             let copy = selected;
             let quote_panel = panel.clone();
-            let copy_panel = panel.clone();
             let quote_context = context.clone();
             vec![
                 ZzClawMenuItem::action(t!("ai.quote"))
@@ -447,12 +500,7 @@ impl AiPanel {
                     .icon("icons/copy.svg")
                     .disabled(copy.is_empty())
                     .on_click(move |_, _, cx| {
-                        let text = copy.clone();
-                        let _ = copy_panel.update(cx, |panel, cx| {
-                            panel.with_app(cx, move |app, cx| {
-                                app.copy_text_with_feedback("copy-ai-text", text, cx);
-                            });
-                        });
+                        cx.write_to_clipboard(gpui::ClipboardItem::new_string(copy.clone()));
                     }),
             ]
         })

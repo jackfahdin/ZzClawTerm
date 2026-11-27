@@ -7,7 +7,7 @@
 use std::collections::{HashMap, VecDeque};
 use std::sync::Arc;
 use std::time::Instant;
-use zzclawterm_terminal::selection::TerminalSelectionEndpoint;
+use zzclawterm_terminal::selection::{TerminalBufferCellPos, TerminalSelectionEndpoint};
 
 use gpui::{Entity, FocusHandle, Subscription, Task};
 use zzclawterm_core::ResolvedKeywordHighlightRule;
@@ -18,6 +18,7 @@ use super::assist_state::TerminalAssistState;
 use super::command_suggestions::paste::SuggestionPasteContext;
 use super::editing_state::TerminalEditingState;
 use super::ime_state::TerminalImeState;
+use super::keyword_highlight_popup::KeywordHighlightPopupState;
 use super::terminal_surface::TerminalScrollbarDragState;
 use super::terminal_surface_entity::TerminalSurface;
 use crate::features::{FontResolutionStatus, terminal::ResolvedAppearanceFont};
@@ -38,6 +39,30 @@ pub(in crate::features) struct TerminalFeatureState {
     pub(super) layout: TerminalLayoutState,
     pub(super) menus: TerminalMenuState,
     pub(super) paint: TerminalPaintCacheState,
+    pub(super) keyword_popup: KeywordHighlightPopupState,
+    pub(super) local_mode: TerminalLocalModeState,
+}
+
+/// Keyboard-driven local selection mode.
+///
+/// Only one focused session can be in local mode at a time. The cursor is an
+/// absolute-buffer position; the mouse selection state remains the single
+/// source of truth for copied text and painted selection.
+pub(super) struct TerminalLocalModeState {
+    pub(super) session_id: Option<String>,
+    pub(super) cursor: TerminalBufferCellPos,
+    pub(super) anchor: Option<TerminalBufferCellPos>,
+    pub(super) history: zzclawterm_terminal::TerminalHistoryState,
+    pub(super) preferred_col: usize,
+    pub(super) pending_end: bool,
+}
+
+impl TerminalLocalModeState {
+    pub(super) fn is_active_for(&self, session_id: Option<&str>) -> bool {
+        self.session_id
+            .as_deref()
+            .is_some_and(|active| Some(active) == session_id)
+    }
 }
 
 /// Focus handles the terminal feature needs at construction time.
@@ -544,6 +569,15 @@ impl TerminalFeatureState {
             paint: TerminalPaintCacheState {
                 cached_keyword_highlight_rules: None,
             },
+            keyword_popup: KeywordHighlightPopupState::default(),
+            local_mode: TerminalLocalModeState {
+                session_id: None,
+                cursor: TerminalBufferCellPos::new(0, 0),
+                anchor: None,
+                history: Default::default(),
+                preferred_col: 0,
+                pending_end: false,
+            },
         }
     }
 
@@ -615,12 +649,10 @@ impl TerminalFeatureState {
 
     pub(in crate::features) fn clear_activation_interaction(&mut self) -> bool {
         self.selection.click_anchor = None;
-        let action_link_hover_changed = self.menus.action_link_hover.set_matched(false);
         let had_interaction = self.selection.selection.take().is_some()
             || self.selection.dragging
             || self.menus.action_link_menu.is_some()
-            || self.menus.action_link_tooltip.is_some()
-            || action_link_hover_changed;
+            || self.menus.action_link_tooltip.is_some();
         self.selection.text.invalidate();
         self.selection.source_history = None;
         self.selection.dragging = false;
@@ -788,14 +820,11 @@ impl TerminalPasteReviewState {
 
 #[cfg(test)]
 mod tests {
-    use gpui::{Bounds, Modifiers, TestAppContext, point, px, size};
+    use gpui::{Bounds, TestAppContext, point, px, size};
     use zzclawterm_core::command_suggestion_suppression::CommandSuggestionSuppression;
     use zzclawterm_terminal::{TerminalOutputDecoder, TerminalScreen};
 
-    use super::{
-        LostTerminalSelectionRecovery, TerminalActionLinkHoverState, TerminalFeatureFocus,
-        TerminalFeatureState,
-    };
+    use super::{LostTerminalSelectionRecovery, TerminalFeatureFocus, TerminalFeatureState};
     use crate::models::TerminalFramePipeline;
 
     fn terminal_state() -> TerminalFeatureState {
@@ -817,31 +846,13 @@ mod tests {
     }
 
     #[test]
-    fn action_link_pointer_requires_match_and_modifier() {
-        let mut hover = TerminalActionLinkHoverState::default();
-        assert!(!hover.cursor_pointer(false));
-
-        hover.set_matched(true);
-        assert!(!hover.cursor_pointer(false));
-        for modifiers in [Modifiers::control(), Modifiers::command(), Modifiers::alt()] {
-            assert!(hover.set_modifiers(modifiers));
-            assert!(hover.cursor_pointer(false));
-            assert!(hover.set_modifiers(Modifiers::default()));
-            assert!(!hover.cursor_pointer(false));
-        }
-
-        hover.set_matched(false);
-        assert!(!hover.cursor_pointer(false));
-    }
-
-    #[test]
-    fn action_link_pointer_yields_to_selection_drag() {
-        let mut hover = TerminalActionLinkHoverState::default();
-        hover.set_matched(true);
-        hover.set_modifiers(Modifiers::control());
-
-        assert!(hover.cursor_pointer(false));
-        assert!(!hover.cursor_pointer(true));
+    fn local_mode_state_tracks_the_active_session() {
+        let mut state = terminal_state();
+        assert!(!state.local_mode.is_active_for(Some("s1")));
+        state.local_mode.session_id = Some("s1".to_string());
+        assert!(state.local_mode.is_active_for(Some("s1")));
+        assert!(!state.local_mode.is_active_for(Some("s2")));
+        assert!(!state.local_mode.is_active_for(None));
     }
 
     #[test]
@@ -861,11 +872,6 @@ mod tests {
         let mut state = terminal_state();
         state.selection.click_anchor = Some(crate::models::TerminalBufferCellPos::new(4, 2).into());
         state.selection.dragging = true;
-        state.menus.action_link_hover.set_matched(true);
-        state
-            .menus
-            .action_link_hover
-            .set_modifiers(Modifiers::control());
         state.menus.action_link_hover_pending = Some((
             "https://example.com".to_string(),
             1,
@@ -891,7 +897,6 @@ mod tests {
         assert!(state.selection.click_anchor.is_none());
         assert!(!state.selection.dragging);
         assert!(!state.action_link_hover_is_pending());
-        assert!(!state.menus.action_link_hover.cursor_pointer(false));
         assert!(!state.clear_activation_interaction());
     }
 

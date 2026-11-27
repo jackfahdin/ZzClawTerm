@@ -8,9 +8,7 @@ use super::ZzClawTermApp;
 use super::ai::AiFullAccessSetting;
 use crate::features::shell::TabMouseActionTarget;
 use crate::models::{ConnectionEditorSelect, HeaderStatusMode};
-use crate::send_command::{
-    SendCommandDataType, SendCommandLineEnding, SendCommandMode, SendCommandTarget,
-};
+use crate::send_command::{SendCommandLineEnding, SendCommandMode};
 use crate::temporary_ssh_link::TemporaryLinkProtocol;
 use gpui::{
     App, AppContext, Context, Entity, InteractiveElement as _, IntoElement, ParentElement as _,
@@ -66,6 +64,24 @@ impl SelectRegistry {
 }
 
 impl ZzClawTermApp {
+    pub(in crate::features) fn dismiss_send_command_selects(
+        &mut self,
+        prefix: &str,
+        cx: &mut Context<Self>,
+    ) {
+        for (id, field) in &self.selects.fields {
+            if id.starts_with(prefix) {
+                field.update(cx, |field, cx| field.dismiss_menu(cx));
+            }
+        }
+    }
+    pub(in crate::features) fn forget_send_command_selects(&mut self, prefix: &str) {
+        self.selects.fields.retain(|id, _| !id.starts_with(prefix));
+        self.selects
+            .subscriptions
+            .retain(|id, _| !id.starts_with(prefix));
+    }
+
     pub(in crate::features) fn dismiss_connection_editor_menus(&mut self, cx: &mut Context<Self>) {
         let fields = self
             .selects
@@ -283,16 +299,9 @@ impl ZzClawTermApp {
             return;
         }
         if id == "connection-editor-kind" {
-            if let Some(kind) = [
-                crate::models::ConnectionKindTab::Ssh,
-                crate::models::ConnectionKindTab::Local,
-                crate::models::ConnectionKindTab::Telnet,
-                crate::models::ConnectionKindTab::Serial,
-                crate::models::ConnectionKindTab::Rdp,
-                crate::models::ConnectionKindTab::Vnc,
-            ]
-            .into_iter()
-            .find(|kind| kind.label() == value)
+            if let Some(kind) = crate::models::ConnectionKindTab::ALL
+                .into_iter()
+                .find(|kind| kind.persistence_id() == value)
             {
                 self.set_connection_editor_kind(kind, cx);
             }
@@ -311,9 +320,47 @@ impl ZzClawTermApp {
             self.set_ai_provider_protocol(credential_id.to_string(), value.to_string(), cx);
             return;
         }
+        if let Some((tab_id, control)) = crate::features::panels::SendCommandTabId::parse_input(id)
+        {
+            if self.send_command.active_id() != tab_id {
+                return;
+            }
+            match control {
+                "mode-select" => self.set_send_command_mode(
+                    match value {
+                        "byte" => SendCommandMode::Byte,
+                        "packet" => SendCommandMode::Packet,
+                        "character" => SendCommandMode::Character,
+                        _ => SendCommandMode::Line,
+                    },
+                    cx,
+                ),
+                "eol-select" => self.set_send_command_line_ending(
+                    match value {
+                        "none" => SendCommandLineEnding::None,
+                        "cr" => SendCommandLineEnding::Cr,
+                        "lf" => SendCommandLineEnding::Lf,
+                        _ => SendCommandLineEnding::Crlf,
+                    },
+                    cx,
+                ),
+                _ => {}
+            }
+            return;
+        }
         match id {
             "remote.stats.network" => self.select_stats_network_interface(value, cx),
             "appearance-ui-theme" => self.update_appearance_theme(value, cx),
+            "appearance-light-theme" => self.update_system_theme(
+                zzclawterm_core::themes::appearance::SystemAppearance::Light,
+                value,
+                cx,
+            ),
+            "appearance-dark-theme" => self.update_system_theme(
+                zzclawterm_core::themes::appearance::SystemAppearance::Dark,
+                value,
+                cx,
+            ),
             "appearance-terminal-theme" => {
                 self.set_terminal_theme((value != FOLLOW_UI_THEME_VALUE).then_some(value), cx)
             }
@@ -466,41 +513,6 @@ impl ZzClawTermApp {
                 (value != NO_SELECTION_VALUE).then(|| value.to_string()),
                 cx,
             ),
-            "bottom-command-data-select" => {
-                let data_type = match value {
-                    "hex" => SendCommandDataType::Hex,
-                    _ => SendCommandDataType::Text,
-                };
-                self.set_send_command_data_type(data_type, cx);
-            }
-            "bottom-command-mode-select" => {
-                let mode = match value {
-                    "byte" => SendCommandMode::Byte,
-                    "packet" => SendCommandMode::Packet,
-                    "character" => SendCommandMode::Character,
-                    _ => SendCommandMode::Line,
-                };
-                self.set_send_command_mode(mode, cx);
-            }
-            "bottom-command-target-select" => {
-                let target = match value {
-                    "all" => SendCommandTarget::AllCompatible,
-                    value if value.starts_with("group:") => {
-                        SendCommandTarget::Group(value[6..].to_string())
-                    }
-                    _ => SendCommandTarget::Current,
-                };
-                self.set_send_command_target(target, cx);
-            }
-            "bottom-command-eol-select" => {
-                let line_ending = match value {
-                    "none" => SendCommandLineEnding::None,
-                    "cr" => SendCommandLineEnding::Cr,
-                    "lf" => SendCommandLineEnding::Lf,
-                    _ => SendCommandLineEnding::Crlf,
-                };
-                self.set_send_command_line_ending(line_ending, cx);
-            }
             "temporary-link-protocol" => {
                 let protocol = match value {
                     "telnet" => TemporaryLinkProtocol::Telnet,
@@ -541,7 +553,8 @@ impl ZzClawTermApp {
                 let kind = match value {
                     "codex" => AiAgentKind::Codex,
                     "claude_code" => AiAgentKind::ClaudeCode,
-                    _ => AiAgentKind::Zzclawterm,
+                    "zzclawterm" => AiAgentKind::Zzclawterm,
+                    id => AiAgentKind::Acp(id.to_owned()),
                 };
                 self.set_ai_default_agent(kind, cx);
             }
@@ -610,6 +623,22 @@ impl ZzClawTermApp {
                 }
                 _ => {}
             },
+            "quick-command-editor-execution-mode" => {
+                let mode = match value {
+                    "append" => "append",
+                    "segmented" => "segmented",
+                    _ => "execute",
+                };
+                self.set_quick_command_editor_execution_mode(mode, cx);
+            }
+            "quick-command-editor-segmented-mode" => {
+                let mode = if value == "character" {
+                    zzclawterm_core::QuickCommandSegmentedSendMode::Character
+                } else {
+                    zzclawterm_core::QuickCommandSegmentedSendMode::Line
+                };
+                self.set_quick_command_editor_segmented_mode(mode, cx);
+            }
             id if id.starts_with("quick-command.variable.") => {
                 if let Some(index) = id
                     .strip_prefix("quick-command.variable.")
@@ -656,6 +685,7 @@ impl ZzClawTermApp {
                         ConnectionEditorSelect::RdpCertificatePolicy
                     }
                     "connection-editor-rdp-display-mode" => ConnectionEditorSelect::RdpDisplayMode,
+                    "connection-editor-rdp-audio" => ConnectionEditorSelect::RdpAudio,
                     "connection-editor-vnc-security-mode" => {
                         ConnectionEditorSelect::VncSecurityMode
                     }
@@ -671,6 +701,17 @@ impl ZzClawTermApp {
                     "connection-editor-parity" => ConnectionEditorSelect::Parity,
                     "connection-editor-flow-control" => ConnectionEditorSelect::FlowControl,
                     "connection-editor-stop-bits" => ConnectionEditorSelect::StopBits,
+                    "connection-editor-ftp-passive-mode" => ConnectionEditorSelect::FtpPassiveMode,
+                    "connection-editor-ftp-filename-encoding-mode" => {
+                        ConnectionEditorSelect::FtpFilenameEncodingMode
+                    }
+                    "connection-editor-ftp-filename-encoding" => {
+                        ConnectionEditorSelect::FtpFilenameEncoding
+                    }
+                    "connection-editor-ftp-security-mode" => {
+                        ConnectionEditorSelect::FtpSecurityMode
+                    }
+                    "connection-editor-ftp-tls-version" => ConnectionEditorSelect::FtpTlsVersion,
                     _ => return,
                 };
                 if select == ConnectionEditorSelect::Group

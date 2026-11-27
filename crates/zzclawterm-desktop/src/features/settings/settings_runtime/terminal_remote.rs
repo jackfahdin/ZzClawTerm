@@ -331,6 +331,13 @@ impl ZzClawTermApp {
         self.save_terminal_settings(cx);
     }
 
+    pub(in crate::features) fn toggle_terminal_command_blocks(&mut self, cx: &mut Context<Self>) {
+        let enabled = !self.settings.summary().terminal_show_command_blocks;
+        self.settings.set_terminal_command_blocks(enabled);
+        self.apply_terminal_command_blocks_setting(cx);
+        self.save_terminal_settings(cx);
+    }
+
     pub(in crate::features) fn toggle_terminal_line_numbers(&mut self, cx: &mut Context<Self>) {
         self.settings.toggle_terminal_line_numbers();
         self.save_terminal_settings(cx);
@@ -448,21 +455,11 @@ impl ZzClawTermApp {
         self.save_terminal_settings(cx);
     }
 
-    pub(in crate::features) fn reset_remote_monitoring_intervals(
-        &mut self,
-        cx: &mut Context<Self>,
-    ) {
-        let defaults = zzclawterm_core::AppSettingsSummary::default();
-        self.settings
-            .set_remote_stats_interval(defaults.ui_remote_stats_interval);
-        self.settings
-            .set_gpu_monitor_interval(defaults.ui_gpu_monitor_interval);
-        self.settings
-            .set_ascend_npu_monitor_interval(defaults.ui_ascend_npu_monitor_interval);
-        self.settings
-            .set_process_manager_interval(defaults.ui_process_manager_interval);
-        self.settings
-            .set_docker_manager_interval(defaults.ui_docker_manager_interval);
+    pub(in crate::features) fn reset_remote_monitoring(&mut self, cx: &mut Context<Self>) {
+        let users_changed = self.settings.reset_remote_monitoring();
+        if users_changed {
+            self.remote_stats_users_setting_changed(cx);
+        }
         self.sync_remote_monitoring_inputs(cx);
         self.save_terminal_settings(cx);
     }

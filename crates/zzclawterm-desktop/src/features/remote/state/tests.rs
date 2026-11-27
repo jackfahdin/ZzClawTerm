@@ -419,9 +419,26 @@ fn process_owner_reduces_matching_and_stale_job_events() {
 }
 
 #[test]
+fn memory_details_toggle_survives_refresh_and_publishes_each_change() {
+    let mut state = RemoteOpsFeatureState::new(RemoteOpsFeatureFocus {});
+    assert!(!state.stats_presentation().memory_expanded);
+    let revision = state.stats_revision();
+    state.toggle_stats_memory_expanded();
+    assert!(state.stats_presentation().memory_expanded);
+    assert!(state.stats_revision() > revision);
+    state.apply_stats(RemoteStats::default());
+    assert!(state.stats_presentation().memory_expanded);
+    let revision = state.stats_revision();
+    state.toggle_stats_memory_expanded();
+    assert!(!state.stats_presentation().memory_expanded);
+    assert!(state.stats_revision() > revision);
+}
+
+#[test]
 fn stats_owner_resets_session_runtime_without_losing_expansion_preference() {
     let mut state = RemoteOpsFeatureState::new(RemoteOpsFeatureFocus {});
     state.toggle_stats_cpu_expanded();
+    state.toggle_stats_memory_expanded();
     state.begin_stats_job("session-a".to_string(), false);
 
     state.reset_for_session_switch();
@@ -430,6 +447,7 @@ fn stats_owner_resets_session_runtime_without_losing_expansion_preference() {
     assert!(!presentation.pending);
     assert!(presentation.data.is_none());
     assert!(presentation.cpu_expanded);
+    assert!(presentation.memory_expanded);
     assert_eq!(
         state.stats_status(),
         "start an SSH session to inspect remote stats"
@@ -540,7 +558,7 @@ fn stats_network_history_is_bounded_isolated_and_cleaned_up() {
             StatsApplyOutcome::Applied { .. }
         ));
     }
-    let history = state.stats_presentation().network_history;
+    let history = state.stats.active_network_history();
     assert_eq!(history.len(), 256);
     assert_eq!(history[0].rx_bytes_per_sec, 1.0);
     assert_eq!(history[255].interfaces["eth0"], (256.0, 512.0));
@@ -570,7 +588,7 @@ fn stats_network_history_is_bounded_isolated_and_cleaned_up() {
         100.0
     );
     assert_eq!(
-        state.stats_presentation().network_history[0].rx_bytes_per_sec,
+        state.stats.active_network_history()[0].rx_bytes_per_sec,
         100.0
     );
     state.reset_for_session_switch();
@@ -584,7 +602,7 @@ fn stats_network_history_is_bounded_isolated_and_cleaned_up() {
             .rx_bytes_per_sec,
         256.0
     );
-    assert_eq!(state.stats_presentation().network_history.len(), 256);
+    assert_eq!(state.stats.active_network_history().len(), 256);
 
     let stale = state.begin_stats_job("session-a".to_string(), false);
     state.clear_stats_sample("session-a");
@@ -603,7 +621,7 @@ fn stats_network_history_is_bounded_isolated_and_cleaned_up() {
     ));
     state.activate_stats_session("session-a");
     assert!(state.stats_presentation().data.is_none());
-    assert!(state.stats_presentation().network_history.is_empty());
+    assert!(state.stats.active_network_history().is_empty());
 }
 
 #[test]
@@ -906,6 +924,10 @@ fn presentation_mutations_bump_only_their_own_pane_revision() {
         (
             "toggle_stats_cpu_expanded",
             &|state: &mut RemoteOpsFeatureState| state.toggle_stats_cpu_expanded(),
+        ),
+        (
+            "toggle_stats_memory_expanded",
+            &|state: &mut RemoteOpsFeatureState| state.toggle_stats_memory_expanded(),
         ),
         (
             "record_stats_refresh_failure",

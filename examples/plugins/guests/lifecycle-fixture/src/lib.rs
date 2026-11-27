@@ -3,6 +3,7 @@ use zzclawterm_plugin_api::{ActionInput, ActionResult, Identity, Plugin, PluginE
 #[derive(Default)]
 struct Fixture {
     calls: u32,
+    task: Option<u64>,
 }
 
 impl Plugin for Fixture {
@@ -20,6 +21,36 @@ impl Plugin for Fixture {
 
     fn invoke(&mut self, input: ActionInput) -> Result<ActionResult, PluginError> {
         match input.action.as_str() {
+            "host-submit" => {
+                self.task = Some(
+                    zzclawterm_plugin_api::host::submit(
+                        &zzclawterm_plugin_api::protocol::HostRequest::StorageWrite {
+                            key: "probe".into(),
+                            bytes: b"sdk-host-round-trip".to_vec(),
+                        },
+                    )
+                    .map_err(|_| PluginError {
+                        kind: zzclawterm_plugin_api::ErrorKind::Failed,
+                        message: "submit failed".into(),
+                    })?,
+                );
+                Ok(ActionResult::Text("submitted".into()))
+            }
+            "host-poll" => {
+                let task = self.task.unwrap();
+                let result = zzclawterm_plugin_api::host::poll(task).map_err(|_| PluginError {
+                    kind: zzclawterm_plugin_api::ErrorKind::Failed,
+                    message: "poll failed".into(),
+                })?;
+                Ok(ActionResult::Text(
+                    match result {
+                        zzclawterm_plugin_api::protocol::TaskEvent::Completed { .. } => "complete",
+                        zzclawterm_plugin_api::protocol::TaskEvent::Pending => "pending",
+                        _ => "failed",
+                    }
+                    .into(),
+                ))
+            }
             "loop" => loop {
                 std::hint::black_box(&mut self.calls);
             },

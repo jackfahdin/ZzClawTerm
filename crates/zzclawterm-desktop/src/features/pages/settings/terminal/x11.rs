@@ -267,6 +267,32 @@ impl SettingsPanel {
     }
 }
 
+impl SettingsPanel {
+    pub(in crate::features) fn toggle_x11_server_autostart(&mut self, cx: &mut Context<Self>) {
+        self.with_app(cx, |app, cx| app.toggle_x11_server_autostart(cx));
+    }
+
+    pub(in crate::features) fn prompt_x11_server_path(&mut self, cx: &mut Context<Self>) {
+        self.with_app(cx, |app, cx| app.prompt_x11_server_path(cx));
+    }
+
+    pub(in crate::features) fn toggle_x11_server_tray_icon(&mut self, cx: &mut Context<Self>) {
+        self.with_app(cx, |app, cx| app.toggle_x11_server_tray_icon(cx));
+    }
+
+    pub(in crate::features) fn toggle_x11_server_clipboard(&mut self, cx: &mut Context<Self>) {
+        self.with_app(cx, |app, cx| app.toggle_x11_server_clipboard(cx));
+    }
+
+    pub(in crate::features) fn toggle_x11_server_primary(&mut self, cx: &mut Context<Self>) {
+        self.with_app(cx, |app, cx| app.toggle_x11_server_primary(cx));
+    }
+
+    pub(in crate::features) fn toggle_x11_server_opengl(&mut self, cx: &mut Context<Self>) {
+        self.with_app(cx, |app, cx| app.toggle_x11_server_opengl(cx));
+    }
+}
+
 /// Managed X server status: a large tinted icon (running = accent color, not
 /// running = muted) carrying the details in a hover tooltip. Off Windows the
 /// system X server serves forwarding, so a hint is shown instead.

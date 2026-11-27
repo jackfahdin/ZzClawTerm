@@ -58,6 +58,7 @@ fn secret_bearing_model_debug_output_is_redacted() {
                 otp_type: "totp".to_string(),
                 issuer: "ZzClawTerm".to_string(),
                 username: "tester".to_string(),
+                prompt_regex: None,
                 secret: Some(secret.to_string().into()),
                 algorithm: "SHA1".to_string(),
                 digits: 6,
@@ -243,7 +244,7 @@ fn rdp_connection_defaults_and_endpoint_match_tauri_shape() {
     assert_eq!(display.color_depth, 32);
     // Written before these keys existed: absent must mean the current default,
     // not a failed read and not a silently off capability.
-    // The unavailable EGFX path stays off for legacy connections.
+    // Legacy connections keep their original opt-in default.
     assert!(!display.graphics_pipeline);
     assert!(display.display_wallpaper);
     assert!(display.display_themes);
@@ -847,6 +848,7 @@ fn quick_command(id: &str, category: Option<&str>, pinned: bool, order: i32) -> 
         icon_tag: None,
         pinned: pinned.then_some(true),
         execution_mode: None,
+        segmented_send: None,
         raw_send: None,
         source: None,
         risk_level: None,
@@ -854,6 +856,7 @@ fn quick_command(id: &str, category: Option<&str>, pinned: bool, order: i32) -> 
         created_at: None,
         use_count: None,
         sort_order: Some(order),
+        extra: Default::default(),
     }
 }
 
@@ -1637,4 +1640,63 @@ fn short_rsa_opt_in_defaults_off_and_clears_without_resurrecting_extensions() {
             .unwrap()
             .allow_short_rsa_host_keys
     );
+}
+
+#[test]
+fn ftp_ascii_and_tls_settings_default_and_round_trip() {
+    let legacy = serde_json::json!({
+        "name":"Legacy FTP", "type":"ftp", "host":"ftp.example.test", "port":21
+    });
+    let connection: SavedConnection = serde_json::from_value(legacy).unwrap();
+    let ConnectionType::Ftp {
+        ftp_ascii_mode,
+        ftp_security_mode,
+        ftp_tls_version,
+        ..
+    } = &connection.config
+    else {
+        panic!("expected FTP connection");
+    };
+    assert!(!ftp_ascii_mode);
+    assert_eq!(ftp_security_mode, "none");
+    assert_eq!(ftp_tls_version, "auto");
+    let encoded = serde_json::to_value(&connection).unwrap();
+    for key in ["ftp_ascii_mode", "ftp_security_mode", "ftp_tls_version"] {
+        assert!(
+            encoded.get(key).is_none(),
+            "default value must not be serialized: {key}"
+        );
+    }
+
+    for (ascii, security, tls) in [
+        (true, "none", "auto"),
+        (false, "explicit", "tls12"),
+        (true, "explicit", "tls13"),
+        (false, "explicit", "ssl3"),
+        (false, "implicit", "tls12"),
+        (true, "implicit", "auto"),
+    ] {
+        let mut document = serde_json::to_value(&connection).unwrap();
+        document["ftp_ascii_mode"] = ascii.into();
+        document["ftp_security_mode"] = security.into();
+        document["ftp_tls_version"] = tls.into();
+        let decoded: SavedConnection = serde_json::from_value(document).unwrap();
+        let ConnectionType::Ftp {
+            ftp_ascii_mode,
+            ftp_security_mode,
+            ftp_tls_version,
+            ..
+        } = &decoded.config
+        else {
+            panic!("expected FTP connection");
+        };
+        assert_eq!(*ftp_ascii_mode, ascii);
+        assert_eq!(ftp_security_mode, security);
+        assert_eq!(ftp_tls_version, tls);
+        assert_eq!(
+            serde_json::from_value::<SavedConnection>(serde_json::to_value(&decoded).unwrap())
+                .unwrap(),
+            decoded
+        );
+    }
 }

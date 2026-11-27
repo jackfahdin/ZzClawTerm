@@ -46,6 +46,7 @@ impl ZzClawTermApp {
                 | TitleMenuCommand::TerminalPaste
                 | TitleMenuCommand::TerminalFind
                 | TitleMenuCommand::TerminalSelectAll
+                | TitleMenuCommand::TerminalLocalMode
         ))
     }
 
@@ -71,6 +72,7 @@ impl ZzClawTermApp {
                     | TitleMenuCommand::TerminalFind
                     | TitleMenuCommand::TerminalSelectAll
                     | TitleMenuCommand::TerminalClear
+                    | TitleMenuCommand::TerminalLocalMode
                     | TitleMenuCommand::ToggleBroadcast => return,
                     _ => {}
                 }
@@ -88,7 +90,9 @@ impl ZzClawTermApp {
                         }
                         return;
                     }
-                    TitleMenuCommand::TerminalClear | TitleMenuCommand::ToggleBroadcast => return,
+                    TitleMenuCommand::TerminalClear
+                    | TitleMenuCommand::TerminalLocalMode
+                    | TitleMenuCommand::ToggleBroadcast => return,
                     TitleMenuCommand::ZoomIn => {
                         self.adjust_transfer_internal_editor_font_size(1, cx);
                         return;
@@ -136,6 +140,7 @@ impl ZzClawTermApp {
             TitleMenuCommand::ToggleTerminalZoom => self.toggle_terminal_zoom_enabled(cx),
             TitleMenuCommand::ToggleBroadcast => self.toggle_broadcast_to_all(cx),
             TitleMenuCommand::TerminalClear => self.send_terminal_clear_screen(cx),
+            TitleMenuCommand::TerminalLocalMode => self.toggle_terminal_local_mode(cx),
             TitleMenuCommand::RefitTerminals => {
                 self.resize_all_known_terminal_surfaces_for_menu(cx)
             }
@@ -148,6 +153,9 @@ impl ZzClawTermApp {
             TitleMenuCommand::ViewLogs => self.reveal_log_dir(cx),
             TitleMenuCommand::About => self.open_about(window, cx),
             TitleMenuCommand::SetTheme(theme) => self.update_appearance_theme(theme, cx),
+            TitleMenuCommand::FollowSystemTheme => {
+                self.update_theme_mode(zzclawterm_core::themes::appearance::ThemeMode::System, cx)
+            }
             TitleMenuCommand::SetTerminalTheme(theme) => {
                 self.set_terminal_theme(theme.as_deref(), cx)
             }
@@ -175,6 +183,7 @@ impl ZzClawTermApp {
             }
             TitleMenuCommand::TogglePadding => self.toggle_terminal_workspace_padding(cx),
             TitleMenuCommand::ToggleWrapMarkers => self.toggle_terminal_wrap_markers(cx),
+            TitleMenuCommand::ToggleCommandBlocks => self.toggle_terminal_command_blocks(cx),
             TitleMenuCommand::ToggleLineNumbers => self.toggle_terminal_line_numbers(cx),
             TitleMenuCommand::ToggleTimestamps => self.toggle_terminal_timestamps(cx),
             TitleMenuCommand::SmartSplit(mode) => self.apply_smart_split(*mode, cx),
@@ -389,6 +398,10 @@ impl ZzClawTermApp {
                 .checked(self.sync_input.broadcast_to_all())
                 .command(TitleMenuCommand::ToggleBroadcast),
             TitleMenuDefinition::separator(),
+            TitleMenuDefinition::action(t!("settings.shortcutLabels.localMode"))
+                .icon("icons/mouse.svg")
+                .shortcut(self.display_shortcut_for("terminal.localMode", "Ctrl+Enter"))
+                .command(TitleMenuCommand::TerminalLocalMode),
             TitleMenuDefinition::action(t!("menu.clearTerminal"))
                 .icon("icons/fe/delete.svg")
                 .shortcut(self.display_shortcut_for("terminal.clear", "Ctrl+L"))
@@ -455,18 +468,28 @@ impl ZzClawTermApp {
 
     fn title_theme_menu_items(&self, _cx: &App) -> Vec<TitleMenuDefinition> {
         let current = self.settings.summary().theme.as_str();
-        self.settings
-            .theme_options()
-            .iter()
-            .cloned()
-            .map(|(theme, name)| {
-                let selected =
-                    current == theme || (current == "catppuccin" && theme == "catppuccin-mocha");
-                TitleMenuDefinition::action(name)
-                    .checked(selected)
-                    .command(TitleMenuCommand::SetTheme(theme.to_string()))
-            })
-            .collect()
+        let system = self.settings.summary().theme_mode
+            == zzclawterm_core::themes::appearance::ThemeMode::System;
+        let mut items = vec![
+            TitleMenuDefinition::action(t!("settings.themeModeSystem"))
+                .checked(system)
+                .command(TitleMenuCommand::FollowSystemTheme),
+            TitleMenuDefinition::separator(),
+        ];
+        items.extend(
+            self.settings
+                .theme_options()
+                .iter()
+                .cloned()
+                .map(|(theme, name)| {
+                    let selected = current == theme
+                        || (current == "catppuccin" && theme == "catppuccin-mocha");
+                    TitleMenuDefinition::action(name)
+                        .checked(!system && selected)
+                        .command(TitleMenuCommand::SetTheme(theme.to_string()))
+                }),
+        );
+        items
     }
 
     fn title_terminal_theme_menu_items(
@@ -602,6 +625,9 @@ impl ZzClawTermApp {
             TitleMenuDefinition::action(t!("settings.showWrapMarkers"))
                 .checked(self.settings.summary().terminal_show_wrap_markers)
                 .command(TitleMenuCommand::ToggleWrapMarkers),
+            TitleMenuDefinition::action(t!("settings.showCommandBlocks"))
+                .checked(self.settings.summary().terminal_show_command_blocks)
+                .command(TitleMenuCommand::ToggleCommandBlocks),
             TitleMenuDefinition::action(t!("settings.showLineNumbers"))
                 .checked(self.settings.summary().terminal_show_line_numbers)
                 .command(TitleMenuCommand::ToggleLineNumbers),
@@ -840,6 +866,7 @@ mod tests {
         let app = menu_app(&mut cx);
         cx.update_entity(&app, |app, cx| {
             let mut settings = app.settings.summary().clone();
+            settings.terminal_show_command_blocks = false;
             settings.terminal_show_workspace_padding = false;
             settings.terminal_show_wrap_markers = false;
             settings.terminal_show_line_numbers = false;
@@ -850,6 +877,7 @@ mod tests {
         let commands = [
             TitleMenuCommand::TogglePadding,
             TitleMenuCommand::ToggleWrapMarkers,
+            TitleMenuCommand::ToggleCommandBlocks,
             TitleMenuCommand::ToggleLineNumbers,
             TitleMenuCommand::ToggleTimestamps,
         ];
@@ -870,6 +898,7 @@ mod tests {
                         }));
                     }
                     let settings = app.settings.summary();
+                    assert!(settings.terminal_show_command_blocks);
                     assert!(settings.terminal_show_workspace_padding);
                     assert!(settings.terminal_show_wrap_markers);
                     assert!(settings.terminal_show_line_numbers);
@@ -991,7 +1020,7 @@ mod tests {
                 )),
             });
         });
-        let check_labels = ["en", "zh-CN", "zh-TW", "ja", "ko", "fr"]
+        let check_labels = ["en", "zh-CN", "zh-TW", "ja", "ko", "fr", "pt-BR"]
             .map(|locale| rust_i18n::t!("menu.checkForUpdates", locale = locale).to_string());
         let (item, color) = cx.update_entity(&app, |app, cx| {
             let item = app
@@ -1018,7 +1047,7 @@ mod tests {
                 return;
             }
         };
-        let statuses = ["en", "zh-CN", "zh-TW", "ja", "ko", "fr"]
+        let statuses = ["en", "zh-CN", "zh-TW", "ja", "ko", "fr", "pt-BR"]
             .map(|locale| rust_i18n::t!("updater.hasNewVersion", locale = locale).to_string());
         assert!(check_labels.iter().any(|label| label == item.test_label()));
         assert_eq!(
@@ -1090,6 +1119,7 @@ mod tests {
         assert!(labels.contains(&"Unsplit"));
         assert!(labels.contains(&"Sync Input"));
         assert!(labels.contains(&"Broadcast All"));
+        assert!(labels.contains(&"Toggle local mode"));
         assert!(labels.contains(&"Clear Terminal"));
         assert!(labels.contains(&"Refit Terminal Size"));
 
@@ -1132,11 +1162,17 @@ mod tests {
             vec![
                 "Show Padding",
                 "Show wrap markers",
+                "Show command block rail",
                 "Line Numbers",
                 "Show Timestamps"
             ]
         );
-        assert!(submenu.iter().all(|item| !item.test_presentation().4));
+        for item in submenu {
+            assert_eq!(
+                item.test_presentation().4,
+                item.test_label() == "Show command block rail"
+            );
+        }
     }
 
     #[test]

@@ -10,7 +10,6 @@
 
 mod common;
 mod panel;
-mod runtime;
 mod state;
 mod tftp;
 mod window;
@@ -24,9 +23,9 @@ use zzclawterm_transport::networktools::{
 };
 use zzclawterm_ui::notification::ZzClawNotificationKind;
 
-use self::runtime::RuntimeCommand;
 use crate::features::ZzClawTermApp;
 use crate::features::networktools::common::ids;
+use zzclawterm_transport::networktools::runtime::RuntimeCommand;
 
 pub(in crate::features) use state::NetworkToolsFeatureState;
 

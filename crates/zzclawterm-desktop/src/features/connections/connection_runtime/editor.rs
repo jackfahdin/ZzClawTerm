@@ -85,23 +85,6 @@ fn save_editor_connection(
 mod tests;
 
 impl ZzClawTermApp {
-    pub(in crate::features) fn connection_editor_validation_error(
-        &self,
-        editor: &ConnectionEditorState,
-    ) -> Option<String> {
-        // Default session settings have no identity fields, so validation uses
-        // the lenient defaults builder instead of the strict connection one.
-        let built = if editor.defaults_mode {
-            build_default_session_settings(editor).map(|_| ())
-        } else {
-            build_saved_connection_from_editor(editor).map(|_| ())
-        };
-        built
-            .and_then(|_| validate_editor_account(editor, self.security.passwords()))
-            .err()
-            .map(|error| self.connection_editor_validation_message(&error))
-    }
-
     fn connection_editor_validation_message(
         &self,
         error: &ConnectionEditorValidationError,
@@ -131,6 +114,10 @@ impl ZzClawTermApp {
                 t!("android.errors.directoryInvalid").into()
             }
             ConnectionEditorValidationError::HostRequired => t!("dialog.hostRequired").into(),
+            ConnectionEditorValidationError::SpiceInvalid(reason) => {
+                let key = format!("spice.validation.{reason}");
+                t!(&key).to_string()
+            }
             ConnectionEditorValidationError::PortInvalid => t!("dialog.portInvalid").into(),
             ConnectionEditorValidationError::TelnetKeepAliveIntervalInvalid => {
                 t!("dialog.telnetKeepAliveIntervalInvalid").into()
@@ -187,6 +174,27 @@ impl ZzClawTermApp {
                 "dialog.sftpShellDetectionTimeoutInvalid",
                 min = "100",
                 max = "60000"
+            )
+            .into(),
+            ConnectionEditorValidationError::FtpAuthModeUnsupported => {
+                t!("dialog.ftpAuthModeUnsupported").into()
+            }
+            ConnectionEditorValidationError::FtpPassiveModeInvalid => {
+                t!("dialog.ftpPassiveModeInvalid").into()
+            }
+            ConnectionEditorValidationError::FtpFilenameEncodingInvalid => {
+                t!("dialog.ftpFilenameEncodingInvalid").into()
+            }
+            ConnectionEditorValidationError::FtpSecurityModeInvalid => {
+                t!("dialog.ftpSecurityModeInvalid").into()
+            }
+            ConnectionEditorValidationError::FtpTlsVersionInvalid => {
+                t!("dialog.ftpTlsVersionInvalid").into()
+            }
+            ConnectionEditorValidationError::FtpConnectTimeoutInvalid => t!(
+                "dialog.ftpConnectTimeoutInvalid",
+                min = "1000",
+                max = "120000"
             )
             .into(),
             ConnectionEditorValidationError::SshAgentEndpoint(error)
@@ -258,10 +266,20 @@ impl ZzClawTermApp {
             username: "root".to_string(),
             domain: String::new(),
             auth_mode: "password".to_string(),
+            ftp_initial_directory: String::new(),
+            ftp_local_initial_directory: String::new(),
+            ftp_passive_mode: "auto".to_string(),
+            ftp_filename_encoding_mode: "auto".to_string(),
+            ftp_filename_encoding: "UTF-8".to_string(),
+            ftp_ascii_mode: false,
+            ftp_security_mode: "none".to_string(),
+            ftp_tls_version: "auto".to_string(),
+            ftp_connect_timeout_ms: "15000".to_string(),
             rdp_backend: "builtin".to_string(),
             rdp_security: RdpSecuritySettings::default(),
             rdp_display: RdpDisplaySettings::default(),
             rdp_clipboard: RdpClipboardSettings::default(),
+            rdp_redirection: zzclawterm_core::RdpRedirectionSettings::default(),
             rdp_reconnect: RdpReconnectSettings::default(),
 
             vnc_security: VncSecuritySettings::default(),
@@ -270,6 +288,7 @@ impl ZzClawTermApp {
             vnc_reconnect: VncReconnectSettings::default(),
             vnc_shared: true,
             vnc_view_only: false,
+            spice: Default::default(),
             password_source: ConnectionEditorPasswordSource::Ask,
             password_id: None,
             account_id: None,
@@ -363,6 +382,43 @@ impl ZzClawTermApp {
         }
     }
 
+    /// Resolve whether saving the editor should start the connection.
+    ///
+    /// Explicit entry points (for example the command palette's "create and
+    /// connect") still win, and editing an existing connection never opens it
+    /// just because the preference is on.
+    pub(in crate::features) fn connection_editor_connect_after_save(
+        &self,
+        connection_id: Option<&str>,
+        requested: bool,
+    ) -> bool {
+        requested
+            || (connection_id.is_none() && self.settings.summary().open_new_connection_after_save)
+    }
+
+    fn new_preferred_connection_editor_state(
+        &mut self,
+        parent_group_id: Option<String>,
+        connect_after_save: bool,
+        cx: &gpui::App,
+    ) -> ConnectionEditorState {
+        let kind = ConnectionKindTab::editor_types(
+            &self.settings.summary().connection_type_layout,
+            false,
+            &[],
+        )
+        .first()
+        .copied()
+        .unwrap_or(ConnectionKindTab::Ssh);
+        let base = self.new_connection_editor_state(parent_group_id, connect_after_save);
+        let mut editor =
+            crate::features::connections::state::ConnectionFeatureState::prepare_editor_kind(
+                base, kind,
+            );
+        self.apply_default_session_settings(&mut editor, cx);
+        editor
+    }
+
     pub(in crate::features) fn open_connection_editor(
         &mut self,
         connection_id: Option<String>,
@@ -372,6 +428,8 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         self.refresh_connection_auth_catalog(cx);
+        let connect_after_save =
+            self.connection_editor_connect_after_save(connection_id.as_deref(), connect_after_save);
         let editor = if let Some(connection_id) = connection_id {
             let Some(connection) = self
                 .connection_state
@@ -387,9 +445,7 @@ impl ZzClawTermApp {
             };
             connection_editor_from_saved(connection, connect_after_save)
         } else {
-            let mut editor = self.new_connection_editor_state(parent_group_id, connect_after_save);
-            self.apply_default_session_settings(&mut editor, cx);
-            editor
+            self.new_preferred_connection_editor_state(parent_group_id, connect_after_save, cx)
         };
 
         if editor.kind == ConnectionKindTab::Adb {
@@ -434,6 +490,8 @@ impl ZzClawTermApp {
         }
         self.connection_state.close_editor();
         self.connection_state.clear_editor_fields();
+        // The tab was what kept discovery (and our adb server) alive.
+        self.sync_android_discovery();
         self.shell
             .set_status(t!("dialog.connectionEditorClosed").to_string());
         cx.notify();
@@ -1179,13 +1237,18 @@ impl ZzClawTermApp {
                 ConnectionKindTab::Serial => &t!("dialog.serial"),
                 ConnectionKindTab::Rdp => "RDP",
                 ConnectionKindTab::Vnc => "VNC",
+                ConnectionKindTab::Spice => "SPICE",
                 ConnectionKindTab::Adb => "Android",
+                ConnectionKindTab::Ftp => "FTP",
             };
             self.shell
                 .set_status(t!("dialog.connectionTypeChanged", "type" => kind_label));
         }
         if kind == ConnectionKindTab::Adb {
             self.prepare_android_tracker(cx);
+        } else {
+            // Leaving the Android tab releases the device list's adb server.
+            self.sync_android_discovery();
         }
         cx.notify();
     }
@@ -1264,6 +1327,49 @@ impl ZzClawTermApp {
                     );
                     this.shell
                         .set_status(t!("dialog.workingDirectorySelected", path = path).to_string());
+                } else {
+                    this.shell.set_status(cancelled_status);
+                }
+                cx.notify();
+            });
+        })
+        .detach();
+        cx.notify();
+    }
+
+    pub(in crate::features) fn prompt_connection_editor_custom_drive_path(
+        &mut self,
+        cx: &mut Context<Self>,
+    ) {
+        let options = PathPromptOptions {
+            files: false,
+            directories: true,
+            multiple: false,
+            prompt: Some(SharedString::from(
+                t!("dialog.rdpCustomDrivePickPrompt").to_string(),
+            )),
+        };
+        let cancelled_status = t!("dialog.rdpCustomDriveSelectionCancelled").to_string();
+        let receiver = cx.prompt_for_paths(options);
+        self.shell
+            .set_status(t!("dialog.rdpCustomDriveSelecting").to_string());
+        cx.spawn(async move |this, cx| {
+            let selected = match receiver.await {
+                Ok(Ok(Some(paths))) => paths.into_iter().next(),
+                _ => None,
+            };
+            let _ = this.update(cx, |this, cx| {
+                if let Some(path) = selected {
+                    let path = path.display().to_string();
+                    this.connection_state
+                        .apply_editor_custom_drive_path(path.clone());
+                    this.connection_state.reset_editor_field(
+                        ConnectionEditorField::RdpCustomDrivePath,
+                        &path,
+                        cx,
+                    );
+                    this.shell
+                        .set_status(t!("dialog.rdpCustomDriveSelected", path = path).to_string());
                 } else {
                     this.shell.set_status(cancelled_status);
                 }

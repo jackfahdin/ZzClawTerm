@@ -5,6 +5,7 @@ use zzclawterm_ui::{
     ZzClawTooltip,
 };
 
+use super::super::send_command_compact_tip;
 use super::state::{SendCommandBarViewState, SendCommandDensity};
 use crate::features::ZzClawTermApp;
 use crate::send_command::SendCommandDataType;
@@ -15,8 +16,15 @@ impl ZzClawTermApp {
         state: &SendCommandBarViewState,
         cx: &mut Context<Self>,
     ) -> gpui::AnyElement {
+        let tab_id = state.send.tab_id;
         let palette = state.palette;
-        let compact = state.density == SendCommandDensity::Compact;
+        let active_sending = state.is_sending;
+        let displayed_run = self.send_command.run_id();
+        let tabs = self.send_command_tabs(state, cx);
+        let compact = matches!(
+            state.density,
+            SendCommandDensity::Compact | SendCommandDensity::Minimal
+        );
         let text_mode = state.send.data_type == SendCommandDataType::Text;
         let hex = state.send.hex.clone();
         let valid_utf8 = hex.read(cx).document().pending_nibble().is_none()
@@ -24,10 +32,17 @@ impl ZzClawTermApp {
         let conversion = if text_mode {
             ZzClawMenuItem::action(t!("serialSend.convertToHex"))
                 .disabled(state.is_sending)
-                .on_click(cx.listener(|this, _, window, cx| {
+                .on_click(cx.listener(move |this, _, window, cx| {
+                    if this.send_command.active_id() != tab_id {
+                        return;
+                    }
                     if this.send_command.convert_to_hex(cx) {
                         let state = this.send_command.presentation(cx);
-                        this.reset_text_input("send-command.interval", &state.interval_input, cx);
+                        this.reset_text_input(
+                            &this.send_command.input_id("interval"),
+                            &state.interval_input,
+                            cx,
+                        );
                         window.focus(&state.hex.read(cx).focus_handle(cx), cx);
                         cx.notify();
                     }
@@ -35,12 +50,27 @@ impl ZzClawTermApp {
         } else {
             ZzClawMenuItem::action(t!("serialSend.decodeUtf8"))
                 .disabled(state.is_sending || !valid_utf8)
-                .on_click(cx.listener(|this, _, window, cx| {
+                .on_click(cx.listener(move |this, _, window, cx| {
+                    if this.send_command.active_id() != tab_id {
+                        return;
+                    }
                     if this.send_command.decode_utf8(cx).is_ok() {
                         let state = this.send_command.presentation(cx);
-                        this.reset_text_input("send-command.draft", &state.draft, cx);
-                        this.reset_text_input("send-command.interval", &state.interval_input, cx);
-                        this.focus_text_input_if_present("send-command.draft", window, cx);
+                        this.reset_text_input(
+                            &this.send_command.input_id("draft"),
+                            &state.draft,
+                            cx,
+                        );
+                        this.reset_text_input(
+                            &this.send_command.input_id("interval"),
+                            &state.interval_input,
+                            cx,
+                        );
+                        this.focus_text_input_if_present(
+                            &this.send_command.input_id("draft"),
+                            window,
+                            cx,
+                        );
                         cx.notify();
                     }
                 }))
@@ -49,7 +79,10 @@ impl ZzClawTermApp {
         if !text_mode {
             menu.push(
                 ZzClawMenuItem::action(t!("serialSend.pasteUtf8")).on_click(cx.listener(
-                    move |_, _, window, cx| {
+                    move |this, _, window, cx| {
+                        if this.send_command.active_id() != tab_id {
+                            return;
+                        }
                         if let Some(text) = cx.read_from_clipboard().and_then(|item| item.text()) {
                             hex.update(cx, |hex, cx| hex.insert_bytes(text.as_bytes(), cx));
                         }
@@ -65,10 +98,13 @@ impl ZzClawTermApp {
                 } else {
                     "Ctrl+L"
                 })
-                .on_click(cx.listener(|this, _, _, cx| {
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    if this.send_command.active_id() != tab_id {
+                        return;
+                    }
                     this.send_command.clear_draft(cx);
                     if this.send_command.presentation(cx).data_type == SendCommandDataType::Text {
-                        this.reset_text_input("send-command.draft", "", cx);
+                        this.reset_text_input(&this.send_command.input_id("draft"), "", cx);
                     }
                     cx.notify();
                 })),
@@ -83,23 +119,42 @@ impl ZzClawTermApp {
             .flex()
             .items_center()
             .gap_2()
-            .child(
-                div()
-                    .min_w_0()
-                    .flex_1()
-                    .overflow_hidden()
-                    .text_size(px(11.))
-                    .text_color(rgb(if state.validation_error {
-                        palette.danger
-                    } else {
-                        palette.text_muted
-                    }))
-                    .child(if state.is_sending {
-                        state.progress_label.clone()
-                    } else {
-                        state.status.clone()
-                    }),
+            .child(tabs)
+            .when(
+                !compact && self.send_command.tab_labels().len() > 1,
+                |footer| {
+                    footer.child(
+                        div()
+                            .w(px(1.))
+                            .h(px(14.))
+                            .flex_none()
+                            .bg(rgb(palette.border)),
+                    )
+                },
             )
+            .when(
+                compact && self.send_command.tab_labels().len() == 1,
+                |footer| footer.child(div().flex_1()),
+            )
+            .when(!compact, |footer| {
+                footer.child(
+                    div()
+                        .min_w_0()
+                        .flex_1()
+                        .overflow_hidden()
+                        .text_size(px(11.))
+                        .text_color(rgb(if state.validation_error {
+                            palette.danger
+                        } else {
+                            palette.text_muted
+                        }))
+                        .child(if state.is_sending {
+                            state.progress_label.clone()
+                        } else {
+                            state.status.clone()
+                        }),
+                )
+            })
             .when(
                 state.is_sending && !compact && state.send.rounds > 0,
                 |footer| {
@@ -118,18 +173,23 @@ impl ZzClawTermApp {
                     )
                 },
             )
-            .child(
-                ZzClawDropdownMenu::new("send-command.tools")
+            .child(send_command_compact_tip(
+                tab_id.input_id("tools-tip"),
+                t!("serialSend.payloadActions"),
+                ZzClawDropdownMenu::new(tab_id.input_id("tools"))
                     .icon("icons/session/more.svg")
-                    .tooltip(t!("serialSend.payloadActions"))
                     .items(menu),
-            )
+            ))
             .child(
                 div()
                     .id("send-command.clear-after-send-help")
                     .flex_none()
-                    .tooltip(|window, cx| {
-                        ZzClawTooltip::new(t!("serialSend.clearAfterSend")).build(window, cx)
+                    .when(compact, |el| {
+                        el.tooltip(|window, cx| {
+                            ZzClawTooltip::new(t!("serialSend.clearAfterSend"))
+                                .compact()
+                                .build(window, cx)
+                        })
                     })
                     .child(
                         ZzClawCheckbox::new("send-command.clear-after-send")
@@ -139,47 +199,60 @@ impl ZzClawTermApp {
                                 t!("serialSend.clearAfterSend")
                             })
                             .checked(self.settings.summary().ui_serial_send_clear_after_send)
-                            .disabled(state.is_sending)
-                            .on_click(cx.listener(|this, enabled: &bool, _, cx| {
+                            .disabled(self.send_command.is_sending())
+                            .on_click(cx.listener(move |this, enabled: &bool, _, cx| {
+                                if this.send_command.active_id() != tab_id {
+                                    return;
+                                }
                                 this.set_send_command_clear_after_send(*enabled, cx)
                             })),
                     ),
             )
             .child(
-                div()
-                    .debug_selector(|| "bottom-command-send".into())
-                    .flex_none()
-                    .child(
-                        ZzClawButton::new(
-                            "bottom-command-send",
-                            match (compact, state.is_sending) {
-                                (true, _) => String::new(),
-                                (false, true) => t!("serialSend.stop").to_string(),
-                                (false, false) => t!("serialSend.send").to_string(),
-                            },
-                        )
-                        .icon(if state.is_sending {
-                            "icons/session/stop.svg"
-                        } else {
-                            "icons/send.svg"
-                        })
-                        .variant(if state.is_sending {
-                            ZzClawButtonVariant::Danger
-                        } else {
-                            ZzClawButtonVariant::Primary
-                        })
-                        .small()
-                        .height(px(26.))
-                        .disabled(state.send_disabled)
-                        .tooltip(state.action_hint.clone())
-                        .on_click(cx.listener(|this, _, _, cx| {
-                            if this.send_command.is_sending() {
-                                this.stop_send_command(cx);
-                            } else {
-                                this.send_bottom_command(false, cx);
+                send_command_compact_tip(
+                    "bottom-command-send-tip",
+                    state.action_hint.clone(),
+                    ZzClawButton::new(
+                        "bottom-command-send",
+                        match (compact, active_sending) {
+                            (true, _) => String::new(),
+                            (false, true) => t!("serialSend.stop").to_string(),
+                            (false, false) if state.is_broadcast && state.target_count > 1 => {
+                                format!("{} ({})", t!("serialSend.send"), state.target_count)
                             }
-                        })),
-                    ),
+                            (false, false) => t!("serialSend.send").to_string(),
+                        },
+                    )
+                    .icon(if active_sending {
+                        "icons/session/stop.svg"
+                    } else {
+                        "icons/send.svg"
+                    })
+                    .variant(if active_sending {
+                        ZzClawButtonVariant::Danger
+                    } else {
+                        ZzClawButtonVariant::Primary
+                    })
+                    .small()
+                    .height(px(26.))
+                    .disabled(state.send_disabled)
+                    .accessibility_label(state.action_hint.clone())
+                    .on_click(cx.listener(move |this, _, _, cx| {
+                        if this.send_command.active_id() != tab_id {
+                            return;
+                        }
+                        // A queued click on a Send button must not turn into
+                        // a Stop action after a run starts on another event.
+                        if let Some(run_id) = displayed_run {
+                            if this.send_command.run_id() == Some(run_id) {
+                                this.stop_send_command(cx);
+                            }
+                        } else if !this.send_command.active_is_sending() {
+                            this.send_bottom_command(false, cx);
+                        }
+                    })),
+                )
+                .debug_selector(|| "bottom-command-send".into()),
             )
             .into_any_element()
     }

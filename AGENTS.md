@@ -22,6 +22,33 @@ must include explicit conversion logic and tests.
 * `crates/zzclawterm-desktop`: GPUI application composition, `AppShell`,
   `ZzClawTermApp`, feature state, views, platform adapters, background-job
   coordination, service adapters, and GPUI Entity stores.
+* Presentation crates depend on core, ui and i18n, never desktop, store,
+  transport, gpui-kit or another presentation crate, including tests:
+  * `zzclawterm-remote-monitor-gpui`: Stats/GPU/NPU/Processes/Docker panel entities,
+    immutable projections, chart geometry and polling clocks. May also depend
+    on remote-ops. Desktop owns refresh jobs, caches, host-token validation
+    against the current session and SSH lease, and deferred snapshot delivery.
+  * `zzclawterm-file-browser-gpui`: file cells, path projections, transfer queue
+    presentation and preview components. May also depend on files and preview.
+    Desktop owns panes, navigation, frozen operation targets and transfer jobs.
+  * `zzclawterm-ai-gpui`: AI presentation contracts, layout, message/tool components
+    and approval cards. May also depend on mcp-protocol for tool names. Desktop
+    owns execution, approval validation, transcript scheduling and input entities.
+  * `zzclawterm-notes-gpui`: note tree rows and editor presentation/formatting.
+    Desktop owns document/input entities, 800ms autosave, conflicts and closing.
+  * `zzclawterm-connections-gpui`: connection details and shared connection/batch
+    editor presentation. Desktop owns drafts, credentials, discovery and saving.
+  The default-off remote-monitor `test-support` feature exposes only fixtures
+  and observations needed by desktop integration tests.
+* `crates/zzclawterm-executor`: UI-independent bounded blocking executor, cancellation,
+  task results, metrics and worker shutdown. No workspace or GPUI dependencies,
+  including tests. Desktop owns executor instances, scheduling and shutdown coordination.
+* `crates/zzclawterm-host-tools-gpui`: Ports/Services panel entities, presentation,
+  filtering, refresh clocks and task application. May depend on core, executor,
+  i18n, remote-ops and ui; never desktop, store or gpui-kit directly, including tests.
+  Desktop resolves hosts and SSH leases, pushes appearance and visibility, and
+  presents confirmation requests. Its default-off `test-support` exposes only
+  controlled fixtures and observations for integration tests.
 * `crates/zzclawterm-i18n`: shared translation catalogs, locale normalization and
   one-time preload. No workspace dependencies, including tests. Desktop retains
   language settings and component-label updates, using the public rust-i18n
@@ -70,7 +97,7 @@ must include explicit conversion logic and tests.
   ownership and shutdown scheduling. Transferred frame sessions are opaque;
   its default-off `test-support` feature exposes only integration fixtures.
 * `crates/zzclawterm-terminal-gpui`: GPUI-specific terminal layout, input,
-  highlighting, images, and painting. Its `scrollbar`, `decorations` and `ime`
+  highlighting, images, and painting. Its `scrollbar`, `decorations`, `gutter` and `ime`
   modules own reusable presentation; desktop retains drag/session routing,
   action-link cache selection and composition editing state.
 * `crates/zzclawterm-transport`: local PTY, SSH authentication and channels, Telnet,
@@ -114,15 +141,11 @@ must include explicit conversion logic and tests.
   tracker, native Shell v2 and Sync channels, bounded Android helper IPC and
   screen process supervision. It may depend on core, but not GPUI, desktop,
   store, transport, files, or decoder libraries.
-* `crates/zzclawterm-android-helper`: isolated scrcpy protocol, H.264 decoding,
-  BGRA conversion and Android input enforcement. Only this helper links FFmpeg.
-* `crates/zzclawterm-rdp-helper`: isolated IronRDP helper process that communicates
-  with the application through the typed IPC protocol in
-  `zzclawterm-remote-desktop`.
-* `crates/zzclawterm-vnc-helper`: isolated VNC helper process using the same IPC
-  protocol. It owns the forked `vnc-rs` decoders, the VNC reconnect ladder, and
-  the server-facing policy gates (`view_only`, `shared`, clipboard enablement).
-  Those gates must stay enforced here, not only in the application.
+* Android, RDP, VNC and SPICE helpers live in the independent
+  `jackfahdin/nyaterm-plugins` repository under `native/crates/`. The application
+  consumes `zzclawterm-native-protocol` at an exact Git revision. Decoder dependencies,
+  scrcpy resources, helper versions and native component releases belong there.
+  The VNC helper must continue enforcing view-only/shared/clipboard policy.
 * `crates/zzclawterm-windows-rdp`: explicitly selected Windows Native RDP system
   component exception. Thread-bound ActiveX/ATL host and staged controller;
   COM runs on the creating UI/STA thread outside all GPUI borrows. No GPUI
@@ -135,16 +158,19 @@ must include explicit conversion logic and tests.
 * Third-party dependencies that ZzClawTerm patches are not vendored. Each is a
   patch series on a fork under <https://github.com/jackfahdin> on branch
   `nyaterm` (forked from the original series under
-  <https://github.com/nyakang>). All eleven forks are consumed from GitHub at a
-  revision pinned in the root `Cargo.toml`: `alacritty` (`alacritty_terminal`),
-  `gpui-kit`, `IronRDP` (`ironrdp-client`, `ironrdp-connector`), `picky-rs`
-  (Picky and its ASN.1 crates), `portable-pty`, `russh`, `russh-sftp`, `sspi-rs`,
-  `vnc-rs`, `zed` (`gpui`, `gpui_platform`), and `zmodem2`.
+  <https://github.com/nyakang>), consumed at a revision pinned by its owning
+  repository. The root `Cargo.toml` pins `alacritty` (`alacritty_terminal`),
+  `gpui-kit`, `nyaterm-plugins`, `portable-pty`, `russh`, `russh-sftp`,
+  `suppaftp`, `zed` (`gpui`, `gpui_platform`), and `zmodem2`. The independent
+  native-component workspace pins `IronRDP` (`ironrdp-client`,
+  `ironrdp-connector`), `picky-rs` (Picky and its ASN.1 crates), `sspi-rs`, and
+  `vnc-rs` for its helper builds.
   <https://gitcode.com/JackfahdinImport> is only a mirror for faster access in
   mainland China. Each branch carries a `ZZCLAWTERM.md` recording its base
   revision, its patches, and how they were validated.
 * `temp/vendor/`: untracked, read-only copies of those sources, kept only so
-  they can be read locally. Nothing under `temp/` is compiled. **Editing
+  they can be read locally. Reference copies under `temp/vendor/` are not compiled.
+  `temp/nyaterm-plugins` is a separate Git checkout with its own build. **Editing
   anything there has no effect on the build and produces no error** — change
   the fork branch instead.
 
@@ -281,6 +307,10 @@ Before changing these areas:
 * Preserve table names, keys, serialized field names, document keys,
   encryption prefixes, master-key wrapping, backup formats, and fallback
   decryption behavior unless the change explicitly updates the data contract.
+* Keep the plugin v2 WIT package `nyaterm:plugin` and Wasm custom section
+  `nyaterm:plugin-api` unchanged; they are ABI identifiers, not brand strings.
+* Keep writing the `ZZCT` graphics raster magic and read both `ZZCT` and the
+  upstream `NYAR` alias; do not replace either magic with a new brand string.
 * Test both new-data round trips and loading representative data written by
   supported ZzClawTerm versions.
 * Do not silently discard unknown or unsupported fields.
@@ -322,24 +352,22 @@ Use package-specific checks while iterating:
 * `cargo test -p <crate-name>`
 * `cargo run -p zzclawterm-app --bin zzclawterm`
 
-Builtin/IronRDP, VNC and Android screen run in helper processes that the application resolves
-beside its own executable. Windows Native RDP is the explicitly selected
-in-process system-component exception and requires MSVC with ATL when building.
-`cargo run -p zzclawterm-app --bin zzclawterm` builds only the application, so build the
-helpers into the same target directory first or the helper backends fail with
-`HelperMissing`:
+SPICE, Builtin/IronRDP, VNC and Android run in isolated, independently released
+helpers acquired through `zzclawterm-plugin-host`. Windows Native RDP remains the
+explicit in-process MSVC/ATL system-component exception.
 
-* `python3 scripts/release/prepare_android.py` (export its reported `FFMPEG_DIR`)
-* `cargo build -p zzclawterm-rdp-helper -p zzclawterm-vnc-helper -p zzclawterm-android-helper`
+`cargo run -p zzclawterm-app --bin zzclawterm` and the workspace default build compile
+only application-owned crates. Install native components from Plugins or build
+in `temp/nyaterm-plugins/native` and set `ZZCLAWTERM_RDP_HELPER`,
+`ZZCLAWTERM_VNC_HELPER`, `ZZCLAWTERM_SPICE_HELPER` or `ZZCLAWTERM_ANDROID_HELPER`.
+Debug builds also look beside the application executable. Android requires its
+ADB/FFmpeg resources; use the independent repository's packaging instructions.
 
-A bare `cargo build` or `cargo check` covers the app and helpers: they are the workspace
-`default-members`. `ZZCLAWTERM_RDP_HELPER` and `ZZCLAWTERM_VNC_HELPER` override the
-lookup with an explicit path; `ZZCLAWTERM_ANDROID_HELPER` does the same for Android.
-See `crates/zzclawterm-android/README.md` for pinned dependencies and acceptance probes.
-`scripts/release/package_native.py` is what puts the
-helpers next to the application in release packages; its `HELPER_BINS` list must
-name every helper. Windows packages may additionally bundle the VcXsrv X server
-(GPLv3, resolved from `ZZCLAWTERM_VCXSRV_DIST` or `vendor/vcxsrv/`, never
+`scripts/release/package_native.py` produces application packages with MCP only.
+Component publication uses the independent repository's protected signing pipeline
+and signed `native/v1/index.json`. Updates are manual; compatible installed
+versions survive app upgrades. Windows packages may additionally bundle the VcXsrv
+X server (GPLv3, resolved from `ZZCLAWTERM_VCXSRV_DIST` or `vendor/vcxsrv/`, never
 committed) as a `vcxsrv/` directory beside the executable, with a `NOTICE.txt`
 recording its license and source.
 
@@ -377,6 +405,12 @@ type-only splits that leave coupling behind.
 ## Testing Guidelines
 
 Add tests beside the behavior being changed.
+
+* Blocking executor queue, cancellation, panic and shutdown tests belong in
+  `zzclawterm-executor`; application shutdown integration remains in desktop.
+* Ports/Services panel state, jobs and rendering tests belong in
+  `zzclawterm-host-tools-gpui`; application navigation, host resolution and
+  confirmation-dialog integration tests remain in desktop.
 
 * Frame queue, search worker, ingress routing, recording order and shutdown tests
   belong in `zzclawterm-terminal-runtime`; GPUI event-application tests stay in desktop.
@@ -418,16 +452,3 @@ Pull requests should include:
 * commands and platforms tested;
 * explicit notes for persistence, credentials, data compatibility, or forked
   dependency changes, including the fork branch and revision a bump moves to.
-
-## Changelog
-
-`CHANGELOG.md` at the repository root is the single source of truth for release
-notes. Every version-bump commit must add a `## [X.Y.Z] - YYYY-MM-DD` section
-for the version being released, written in Chinese, grouped into
-「新增 / 变更 / 修复」subsections that describe user-visible behavior rather
-than restating commit subjects. The Release workflow injects the section
-matching the tag into the GitHub release body ahead of the auto-generated
-commit list; when no section matches, the release falls back to auto-generated
-notes only. Append the same entries (English and zh-CN) to
-`docs-site/src/data/changelogData.ts` at release time. Versions published
-before this convention (0.0.1 – 0.1.1) are not backfilled.

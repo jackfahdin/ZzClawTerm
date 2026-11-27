@@ -232,7 +232,7 @@ fn saved_config(name: &str) -> Result<RdpSessionConfig> {
         port,
         username,
         domain,
-        password,
+        password: password.map(Into::into),
         use_nla: security.use_nla,
         certificate_policy: parse_rdp_certificate_policy(&security.certificate_policy),
         administrative_session: security.administrative_session,
@@ -244,6 +244,7 @@ fn saved_config(name: &str) -> Result<RdpSessionConfig> {
             enabled: reconnect.enabled,
             max_attempts: reconnect.max_attempts,
         },
+        redirection: Default::default(),
     };
     config.normalize_backend_settings();
     config.backend.validate_config(&config)?;

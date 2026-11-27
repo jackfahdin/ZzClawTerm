@@ -150,22 +150,12 @@ impl ZzClawTermApp {
                 ..Default::default()
             },
         };
-        let external_agent = matches!(
-            request.agent_kind,
-            AiAgentKind::Codex | AiAgentKind::ClaudeCode
-        );
-        let tool_integration_enabled = match request.agent_kind {
-            AiAgentKind::Codex => {
-                settings.codex.tool_integration_mode.as_deref() == Some("zzclawterm_mcp")
-            }
-            AiAgentKind::ClaudeCode => {
-                settings.claude_code.tool_integration_mode.as_deref() == Some("zzclawterm_mcp")
-            }
-            AiAgentKind::Zzclawterm => true,
-        };
-        if external_agent && !tool_integration_enabled {
+        let external_agent = request.agent_kind != AiAgentKind::Zzclawterm;
+        if external_agent
+            && !zzclawterm_core::ai::external_agents::is_enabled(&settings, &request.agent_kind)
+        {
             self.ai.reject_chat_start(
-                "External agents require strict ZzClawTerm MCP tool integration",
+                "External Agent is disabled or its strategy is unsupported",
                 true,
             );
             self.defer_ai_panel_snapshot_flush(cx);

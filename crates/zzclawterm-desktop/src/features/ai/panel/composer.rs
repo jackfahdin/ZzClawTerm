@@ -11,7 +11,7 @@ use zzclawterm_ui::{
     ZzClawMenuItem, ZzClawScrollable, ZzClawSearchInput,
 };
 
-use super::components::{agent_kind_display_name, ai_send_button, execution_mode_label};
+use super::components::{ai_send_button, execution_mode_label};
 use super::layout::{COMPOSER_GAP, COMPOSER_HEIGHT_MAX, COMPOSER_PADDING};
 use super::{AI_COMPOSER_RESIZE_HANDLE_ID, AiPanel, AiPanelSnapshot, ai_agent_status_badge};
 use crate::features::view_widgets::{APP_OVERLAY_PRIORITY, horizontal_resize_handle_borderless};
@@ -83,38 +83,12 @@ impl AiPanel {
                 row.child(self.ai_execution_mode_chip(snapshot, cx))
             })
             .child(ai_send_button(palette, snapshot.running, send_disabled, cx));
-        let footer = if compact {
-            div()
-                .debug_selector(|| "ai-composer-controls".to_string())
-                .w_full()
-                .min_w_0()
-                .flex()
-                .flex_col()
-                .gap_1()
-                .child(mode_controls)
-                .child(
-                    div()
-                        .w_full()
-                        .min_w_0()
-                        .flex()
-                        .items_center()
-                        .gap_1()
-                        .child(model_control)
-                        .child(trailing),
-                )
-        } else {
-            div()
-                .debug_selector(|| "ai-composer-controls".to_string())
-                .w_full()
-                .min_w_0()
-                .flex()
-                .items_center()
-                .gap_1()
-                .child(mode_controls)
-                .child(model_control)
-                .child(trailing)
-        }
-        .flex_none();
+        let footer = zzclawterm_ai_gpui::composer::controls(
+            compact,
+            mode_controls.into_any_element(),
+            model_control,
+            trailing.into_any_element(),
+        );
 
         let prompt_index = usize::from(snapshot.quoted_text.is_some())
             + usize::from(!snapshot.target_sessions.is_empty());
@@ -367,16 +341,13 @@ impl AiPanel {
         cx: &mut Context<Self>,
     ) -> AnyElement {
         let palette = snapshot.chrome.palette;
-        let kinds = [
-            (AiAgentKind::Zzclawterm, true),
-            (AiAgentKind::Codex, snapshot.codex_enabled),
-            (AiAgentKind::ClaudeCode, snapshot.claude_code_enabled),
-        ];
-        let items = kinds
+        let items = snapshot
+            .agent_choices
+            .clone()
             .into_iter()
-            .map(|(kind, enabled)| {
-                let selected = snapshot.agent_kind == kind;
-                let name = agent_kind_display_name(&kind);
+            .map(|(kind, name, enabled)| {
+                let selected =
+                    zzclawterm_core::ai::external_agents::same_agent(&snapshot.agent_kind, &kind);
                 let label = if enabled {
                     name.to_string()
                 } else {
@@ -422,7 +393,7 @@ impl AiPanel {
                                     .flex_1()
                                     .text_size(px(11.))
                                     .text_ellipsis()
-                                    .child(agent_kind_display_name(&snapshot.agent_kind)),
+                                    .child(snapshot.agent_label.clone()),
                             )
                             .child(
                                 svg()

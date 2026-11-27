@@ -20,7 +20,7 @@ use zzclawterm_transport::networktools::{
 use zzclawterm_ui::{ChildWindowSlot, ZzClawWindowHandle};
 
 use super::common::form::BindOption;
-use super::runtime::{
+use zzclawterm_transport::networktools::runtime::{
     NetworkToolsRuntime, RuntimeCommand, RuntimeResult, RuntimeSnapshot, ServiceSnapshot,
 };
 

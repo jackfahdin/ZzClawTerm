@@ -27,6 +27,8 @@ pub enum SessionKind {
     Serial,
     Rdp,
     Vnc,
+    Spice,
+    Ftp,
 }
 
 // `Eq` is impossible: `TmuxState` carries `f64` layout ratios.

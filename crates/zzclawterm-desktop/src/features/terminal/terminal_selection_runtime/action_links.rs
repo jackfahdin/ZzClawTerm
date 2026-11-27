@@ -370,6 +370,11 @@ impl ZzClawTermApp {
         &self,
         position: Point<Pixels>,
     ) -> Option<Option<String>> {
+        // Root-level hover and mouse reporting use coordinates rather than GPUI
+        // hitboxes, so they must respect the floating panels' input boundary.
+        if self.position_inside_floating_panel(position) {
+            return None;
+        }
         // Bounds survive tab/page switches. Only the authoritative visible set
         // may participate in root-level hover and mouse-report hit-testing.
         let visible_session_ids = self.visible_terminal_session_ids();
@@ -594,7 +599,15 @@ impl ZzClawTermApp {
         }
         match target {
             ActionLinkTarget::ExecuteCommand(command) => {
-                self.execute_action_link_command(command, cx)
+                if self
+                    .settings
+                    .summary()
+                    .terminal_action_links_insert_commands
+                {
+                    self.insert_action_link_command(command, cx)
+                } else {
+                    self.execute_action_link_command(command, cx)
+                }
             }
             ActionLinkTarget::OpenUrl(url) => self.open_external_url_for_ui(&url, cx),
             ActionLinkTarget::CopyText(text) => {
@@ -661,6 +674,9 @@ fn terminal_bounds_contains(bounds: Bounds<Pixels>, position: Point<Pixels>) -> 
 
 #[cfg(test)]
 mod mac_tests;
+
+#[cfg(test)]
+mod command_tests;
 
 #[cfg(test)]
 mod tests {

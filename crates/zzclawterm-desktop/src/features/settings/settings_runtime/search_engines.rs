@@ -185,6 +185,14 @@ impl ZzClawTermApp {
         self.save_terminal_settings(cx);
     }
 
+    pub(in crate::features) fn toggle_terminal_action_links_insert_commands(
+        &mut self,
+        cx: &mut Context<Self>,
+    ) {
+        self.settings.toggle_terminal_action_links_insert_commands();
+        self.save_terminal_settings(cx);
+    }
+
     pub(in crate::features) fn toggle_terminal_action_links_matcher(
         &mut self,
         which: &'static str,
@@ -201,51 +209,48 @@ impl ZzClawTermApp {
         command: String,
         cx: &mut Context<Self>,
     ) {
-        if self.active_terminal_uses_alternate_screen() {
-            self.shell
-                .set_status("interactive program active; action link command not sent".to_string());
-            cx.notify();
-            return;
-        }
-        let blocked_status = match self.terminal.action_link_input() {
-            None => Some("terminal input state is unavailable; action link command not sent"),
-            Some((input, phase))
-                if phase != zzclawterm_core::terminal::editing::EditPhase::Ready
-                    || input.desynced
-                    || input.line_rewrite_required
-                    || input.multiline
-                    || input.paste_mode
-                    || input.cursor > input.value.len()
-                    || !input.value.is_char_boundary(input.cursor) =>
-            {
-                Some("terminal input state is unavailable; action link command not sent")
-            }
-            Some((input, _)) if !input.value.is_empty() => {
-                Some("terminal input is not empty; action link command not sent")
-            }
-            Some(_) => None,
-        };
-        if let Some(status) = blocked_status {
-            self.shell.set_status(status.to_string());
-            cx.notify();
-            return;
-        }
         let bytes = action_link_command_bytes(command);
-        let Some(session_id) = self.session.active_id_owned() else {
-            return;
-        };
-        if self.send_terminal_input_to_session(session_id, bytes.clone(), cx) {
-            let candidate = self.prepare_command_navigation_input(&bytes);
-            self.note_shell_editing_input_with_navigation(&bytes, candidate, cx);
+        if self.send_terminal_input(bytes, cx) {
             self.shell
-                .set_status("action link command filled; press Enter to execute".to_string());
+                .set_status("action link command sent".to_string());
+            cx.notify();
+        }
+    }
+
+    /// Insert an action-link command for review without submitting it.
+    pub(in crate::features) fn insert_action_link_command(
+        &mut self,
+        command: String,
+        cx: &mut Context<Self>,
+    ) {
+        let bytes = action_link_insert_bytes(command);
+        if bytes.is_empty() {
+            return;
+        }
+        if self.send_terminal_input(bytes, cx) {
+            self.shell
+                .set_status("action link command inserted".to_string());
             cx.notify();
         }
     }
 }
 
-/// Action links only fill the editor; the user submits the command explicitly.
+/// A line submission is `\r`, not `\n`.
+///
+/// POSIX shells accept either because the tty maps CR to NL, but PSReadLine
+/// treats a bare LF as "insert a newline" and continues on `>>`, and the
+/// Windows console input buffer only commits a line on CR.
 fn action_link_command_bytes(command: String) -> Vec<u8> {
+    let mut bytes = command.into_bytes();
+    while matches!(bytes.last(), Some(b'\r' | b'\n')) {
+        bytes.pop();
+    }
+    bytes.push(b'\r');
+    bytes
+}
+
+/// Insertion keeps the command editable: strip any line ending and add none.
+fn action_link_insert_bytes(command: String) -> Vec<u8> {
     let mut bytes = command.into_bytes();
     while matches!(bytes.last(), Some(b'\r' | b'\n')) {
         bytes.pop();
@@ -255,13 +260,27 @@ fn action_link_command_bytes(command: String) -> Vec<u8> {
 
 #[cfg(test)]
 mod tests {
-    use super::action_link_command_bytes;
+    use super::{action_link_command_bytes, action_link_insert_bytes};
 
     #[test]
-    fn action_link_commands_fill_without_submitting() {
+    fn action_link_commands_submit_with_a_carriage_return() {
         for command in ["ping 172.22.222.149", "ping 172.22.222.149\r\n"] {
             let bytes = action_link_command_bytes(command.to_string());
-            assert_eq!(bytes, b"ping 172.22.222.149");
+            assert_eq!(bytes.last(), Some(&b'\r'));
+            assert!(!bytes[..bytes.len() - 1].contains(&b'\r'));
+            assert!(!bytes[..bytes.len() - 1].contains(&b'\n'));
+            assert_eq!(&bytes[..bytes.len() - 1], b"ping 172.22.222.149");
         }
+    }
+
+    #[test]
+    fn action_link_insert_commands_strip_the_line_ending() {
+        for command in ["ping 172.22.222.149", "ping 172.22.222.149\r\n"] {
+            assert_eq!(
+                action_link_insert_bytes(command.to_string()),
+                b"ping 172.22.222.149"
+            );
+        }
+        assert!(action_link_insert_bytes(String::new()).is_empty());
     }
 }

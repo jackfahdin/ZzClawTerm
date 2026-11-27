@@ -76,10 +76,10 @@ pub(crate) fn android_session_config_for_test(
             transport_id: Some(7),
             generation: 1,
         },
-        client: zzclawterm_android::adb::client::AdbClient {
-            executable: "unused".into(),
-            server: "127.0.0.1:1".parse().unwrap(),
-        },
+        client: zzclawterm_android::adb::client::AdbClient::new(
+            "unused".into(),
+            "127.0.0.1:1".parse().unwrap(),
+        ),
         cols: 80,
         rows: 24,
     }
@@ -167,6 +167,13 @@ fn app_with_visible_session(
     };
     let app = cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx));
     cx.update_entity(&app, |app, _| {
+        // Session lifecycle fixtures model an already acquired component. The
+        // nonexistent helper prevents network/process work if a job escapes its gate.
+        app.plugins.native_launch_fixture = Some(zzclawterm_core::plugins::native::NativeLaunch {
+            executable: root.join("fixture-helper-does-not-exist"),
+            root: root.to_path_buf(),
+            lease: std::sync::Arc::new(()),
+        });
         let mut summary = app.settings.summary().clone();
         summary.cursor_blink = true;
         app.settings.replace_summary(summary);

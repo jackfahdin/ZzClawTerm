@@ -1,4 +1,5 @@
 use rust_i18n::t;
+pub(in crate::features) use zzclawterm_ui::presentation::gpui_code_font_family;
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -29,6 +30,8 @@ impl ZzClawTermApp {
         settings: AppSettingsSummary,
         cx: &mut Context<Self>,
     ) {
+        let command_blocks_changed = self.settings.summary().terminal_show_command_blocks
+            != settings.terminal_show_command_blocks;
         let users_changed = self.settings.summary().ui_remote_stats_show_users
             != settings.ui_remote_stats_show_users;
         let terminal_font_changed = {
@@ -47,6 +50,11 @@ impl ZzClawTermApp {
             settings.diagnostics_retention_days,
         );
         self.settings.replace_summary(settings);
+        self.sync_terminal_screen_policy();
+        self.sync_terminal_free_type_policy();
+        if command_blocks_changed {
+            self.apply_terminal_command_blocks_setting(cx);
+        }
         // Settings reload and draft cancellation must update existing surfaces,
         // which cache this flag independently of their compiled rule list.
         self.terminal
@@ -440,6 +448,7 @@ impl ZzClawTermApp {
     ) {
         // Background sessions must answer with the new theme even when no pane is visible.
         self.sync_terminal_color_palette();
+        self.refresh_terminal_keyword_sources(cx);
         let ids = self
             .visible_terminal_session_ids()
             .into_iter()
@@ -462,20 +471,8 @@ impl ZzClawTermApp {
             theme
         };
         self.settings.set_appearance_theme(theme.to_string());
-        self.sync_component_theme(cx);
+        self.refresh_applied_theme(cx);
         self.save_appearance_settings(cx);
-        // The side panels (connections, remote monitor, transfers, AI) render
-        // from snapshots whose key embeds the panel chrome -- palette included.
-        // Their flush boundaries are interactions, input subscriptions, store
-        // replies, session switches, and their own clocks; a theme change is
-        // not one of them, so the panels kept painting the old palette until
-        // the next poll or relayout, surfacing as "the sidebars only follow
-        // after Apply". Queue their flushes so the chrome follows the theme
-        // immediately; each is a key comparison when nothing else moved.
-        self.defer_connection_panel_snapshot_flush(cx);
-        self.defer_remote_panel_snapshot_flush(cx);
-        self.defer_transfer_panel_snapshot_flush(cx);
-        self.defer_ai_panel_snapshot_flush(cx);
     }
 
     pub(in crate::features) fn update_terminal_font_family(
@@ -1028,14 +1025,6 @@ pub(in crate::features) fn gpui_terminal_font_fallback() -> &'static str {
         "Consolas"
     } else {
         "monospace"
-    }
-}
-
-pub(in crate::features) fn gpui_code_font_family() -> &'static str {
-    if cfg!(target_os = "windows") {
-        "Consolas"
-    } else {
-        "JetBrains Mono"
     }
 }
 

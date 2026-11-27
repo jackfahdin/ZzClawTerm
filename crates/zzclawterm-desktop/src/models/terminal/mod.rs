@@ -1,5 +1,6 @@
 //! Application terminal state and frame-worker facade.
 pub(crate) mod command_blocks;
+pub(crate) mod keyword_highlights;
 
 use crate::terminal::terminal_screen_from_output;
 use std::collections::{HashMap, HashSet};
@@ -115,6 +116,7 @@ pub(crate) fn append_terminal_ui_output_tail(output: &mut String, text: &str) {
 }
 
 pub(crate) struct TerminalViewState {
+    pub(crate) keyword_highlights: keyword_highlights::TerminalSessionHighlightState,
     pub(crate) command_blocks: command_blocks::TerminalCommandBlockState,
     /// Bounded tail of decoded session output, control sequences included.
     /// Kept current for every session whatever its visibility or render mode:
@@ -160,6 +162,9 @@ pub(crate) struct TerminalViewState {
     pub(crate) has_unread: bool,
     /// Viewport offset from the live bottom (0 = follow output).
     pub(crate) scroll_offset: usize,
+    /// Local Mode freezes the current absolute view even when the user entered
+    /// while following output (scroll_offset == 0).
+    pub(crate) local_mode_scroll_locked: bool,
     /// True when output arrived while scrolled into history (FAB "New" affordance).
     pub(crate) has_new_while_scrolled: bool,
     pub(crate) performance_mode: TerminalPerformanceMode,
@@ -193,6 +198,7 @@ pub(crate) struct TerminalFrameParts<'a> {
 impl TerminalViewState {
     pub(crate) fn new() -> Self {
         Self {
+            keyword_highlights: Default::default(),
             command_blocks: Default::default(),
             output: String::new(),
             screen: TerminalScreen::default(),
@@ -226,6 +232,7 @@ impl TerminalViewState {
             render_cache: TerminalRenderCache::default(),
             has_unread: false,
             scroll_offset: 0,
+            local_mode_scroll_locked: false,
             has_new_while_scrolled: false,
             performance_mode: TerminalPerformanceMode::Normal,
             performance_overlay: None,
@@ -248,6 +255,7 @@ impl TerminalViewState {
         let screen = terminal_screen_from_output(&output);
         let protocol_state = TerminalProtocolState::from_screen(&screen);
         Self {
+            keyword_highlights: Default::default(),
             command_blocks: Default::default(),
             output,
             screen,
@@ -281,6 +289,7 @@ impl TerminalViewState {
             render_cache: TerminalRenderCache::default(),
             has_unread: false,
             scroll_offset: 0,
+            local_mode_scroll_locked: false,
             has_new_while_scrolled: false,
             performance_mode: TerminalPerformanceMode::Normal,
             performance_overlay: None,
@@ -368,7 +377,13 @@ impl TerminalViewState {
                 self.clear_scrollback_query_caches();
             }
         }
-        self.scroll_offset = current.reanchor_offset(previous, self.scroll_offset);
+        self.scroll_offset = if self.local_mode_scroll_locked {
+            self.scroll_offset
+                .saturating_add(scrolled.unwrap_or(0))
+                .min(current.scrollback_len)
+        } else {
+            current.reanchor_offset(previous, self.scroll_offset)
+        };
         if self.scroll_offset > 0 && scrolled.is_some_and(|rows| rows > 0) {
             self.has_new_while_scrolled = true;
         }

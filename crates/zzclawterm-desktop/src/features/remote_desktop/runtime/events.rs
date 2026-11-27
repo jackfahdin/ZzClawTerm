@@ -26,24 +26,9 @@ pub(super) const MAINTENANCE_INTERVAL: Duration = Duration::from_millis(100);
 
 pub(super) const METRICS_REPORT_INTERVAL: Duration = Duration::from_secs(5);
 
-/// Frame deltas stay ordered, so a full queue must still be drained; entering
-/// the UI every millisecond only moved the same work earlier and uploaded every
-/// intermediate dirty update.
-const HARDWARE_FRAME_DRAIN_INTERVAL: Duration = Duration::from_millis(16);
-
-/// WARP composites the whole window on the CPU, so 60 Hz spends most of the
-/// frame budget presenting rather than delivering new desktop pixels.
-const SOFTWARE_FRAME_DRAIN_INTERVAL: Duration = Duration::from_millis(33);
-
-const MIN_DRAIN_YIELD: Duration = Duration::from_millis(1);
-
-pub(super) fn remote_desktop_drain_delay(elapsed: Duration, software_renderer: bool) -> Duration {
-    let interval = if software_renderer {
-        SOFTWARE_FRAME_DRAIN_INTERVAL
-    } else {
-        HARDWARE_FRAME_DRAIN_INTERVAL
-    };
-    interval.saturating_sub(elapsed).max(MIN_DRAIN_YIELD)
+/// Background compositors publish at the renderer's sustainable cadence.
+pub(super) fn remote_desktop_frame_interval(software_renderer: bool) -> Duration {
+    Duration::from_millis(if software_renderer { 33 } else { 16 })
 }
 
 impl ZzClawTermApp {
@@ -55,43 +40,39 @@ impl ZzClawTermApp {
     /// interval, but that still left 50ms idle / 16ms under pressure, so a helper
     /// delivering 60fps was sampled at 20-60fps.
     ///
-    /// Frame deltas stay ordered in bounded queues; only the wake signal is a
-    /// channel (see `models::event_wake`). `update_in` rather
-    /// than `update` because applying a frame needs the `Window` for its dynamic
-    /// texture.
+    /// Background workers compose ordered pixels independently of these UI
+    /// updates. Only controls, cursors and immutable presentations reach the UI;
+    /// the wake channel carries no pixel data.
     pub(in crate::features) fn start_remote_desktop_event_drain(&mut self, cx: &mut Context<Self>) {
         let Some(mut wake_rx) = self.remote_desktop.take_wake_receiver() else {
             return;
         };
         cx.spawn(async move |this, cx| {
             loop {
-                let drain_started_at = Instant::now();
                 // Arm before draining, so a frame enqueued in between still
                 // signals rather than waiting for the next one.
-                let drained =
-                    ZzClawTermApp::update_in_main_window(&this, cx, |this, window, cx| {
-                        this.remote_desktop.arm_event_wake();
+                let _ = this.update(cx, |this, _| this.remote_desktop.arm_event_wake());
+                let drained = ZzClawTermApp::update_in_remote_desktop_windows(
+                    &this,
+                    cx,
+                    |this, window, cx| {
                         // Any event means a session exists; the periodic clock is scoped
                         // to that, and every reconnect is scheduled from an event handler.
                         this.ensure_remote_desktop_periodic_clock(cx);
-                        let drained = this.drain_remote_desktop_queues(window, cx);
-                        let software_renderer =
-                            crate::platform::is_software_renderer(this.shell.renderer());
-                        (drained, software_renderer)
-                    });
+                        this.drain_remote_desktop_queues(window, cx)
+                    },
+                );
                 match drained {
                     Err(_) => break,
-                    // A frame can arrive while the previous one is being applied.
-                    // Keep ordered deltas queued until the next display-frame slot.
-                    Ok((true, software_renderer)) => {
-                        let delay = remote_desktop_drain_delay(
-                            drain_started_at.elapsed(),
-                            software_renderer,
-                        );
-                        cx.background_executor().timer(delay).await;
+                    Ok(results) if results.iter().any(|dirty| *dirty) => {
+                        // Pixel publication is already paced in the workers.
+                        // Yield between control batches without imposing another frame delay.
+                        cx.background_executor()
+                            .timer(Duration::from_millis(1))
+                            .await;
                         continue;
                     }
-                    Ok((false, _)) => {}
+                    Ok(_) => {}
                 }
                 if wake_rx.next().await.is_none() {
                     break;
@@ -107,14 +88,22 @@ impl ZzClawTermApp {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> bool {
-        self.sync_vnc_presentation_visibility(window);
+        self.sync_remote_presentation_visibility(window);
+        if self
+            .remote_desktop
+            .fullscreen_window
+            .is_none_or(|host| host.window_id() != window.window_handle().window_id())
+        {
+            self.sync_spice_presentation_visibility(window);
+        }
         for texture in self.remote_desktop.pending_texture_removals.drain(..) {
-            window.remove_dynamic_texture(texture);
+            texture.remove(window, cx);
         }
         let mut ids = self
             .remote_desktop
             .sessions
             .keys()
+            .filter(|id| self.remote_desktop_session_in_window(id, window))
             .cloned()
             .collect::<Vec<_>>();
         ids.sort_unstable();
@@ -127,7 +116,15 @@ impl ZzClawTermApp {
         let mut root_dirty = false;
         for session_id in ids {
             self.remote_desktop.drain_cursor = self.remote_desktop.drain_cursor.wrapping_add(1);
+            let spice_dirty = self.drain_spice_events(&session_id, window, cx);
+            if spice_dirty {
+                dirty = true;
+                if let Some(surface) = self.remote_desktop.surfaces.get(&session_id) {
+                    surface.update(cx, |_, cx| cx.notify());
+                }
+            }
             let drain = self.remote_desktop.manager.drain_batch(&session_id);
+            let rdp_presentation = self.remote_desktop.manager.take_presentation(&session_id);
             let vnc_drain = self.remote_desktop.vnc_manager.drain_batch(&session_id);
             let presentation = self
                 .remote_desktop
@@ -136,16 +133,21 @@ impl ZzClawTermApp {
             if drain.control.is_empty()
                 && drain.frames.is_empty()
                 && drain.cursors.is_empty()
+                && rdp_presentation.is_none()
                 && vnc_drain.control.is_empty()
                 && vnc_drain.frames.is_empty()
                 && vnc_drain.cursors.is_empty()
                 && presentation.is_none()
             {
+                if started.elapsed() >= Duration::from_millis(4) {
+                    break;
+                }
                 continue;
             }
             if self.remote_desktop.metrics_enabled {
                 self.remote_desktop.metrics_control_events += drain.control.len();
-                self.remote_desktop.metrics_frame_updates += drain.frames.len();
+                self.remote_desktop.metrics_frame_updates +=
+                    usize::from(rdp_presentation.is_some());
                 self.remote_desktop.metrics_control_events += vnc_drain.control.len();
                 self.remote_desktop.metrics_control_events += vnc_drain.cursors.len();
                 self.remote_desktop.metrics_frame_updates += vnc_drain.frames.len();
@@ -162,7 +164,9 @@ impl ZzClawTermApp {
                 self.apply_rdp_control_event(&session_id, event, window, cx);
             }
             self.apply_remote_cursor_batch(&session_id, drain.cursors, window);
-            self.apply_rdp_frame_batch(&session_id, drain.frames, window);
+            if let Some(presentation) = rdp_presentation {
+                self.apply_rdp_presentation(&session_id, presentation, window);
+            }
             for event in vnc_drain.control {
                 self.apply_vnc_control_event(&session_id, event, window, cx);
             }
@@ -176,7 +180,7 @@ impl ZzClawTermApp {
                     .sessions
                     .get(&session_id)
                     .map(|session| session.state);
-            if self.session.active_id() == Some(session_id.as_str())
+            if self.remote_desktop_session_visible(&session_id, window)
                 && let Some(surface) = self.remote_desktop.surfaces.get(&session_id)
             {
                 surface.update(cx, |_, cx| cx.notify());
@@ -240,27 +244,29 @@ impl ZzClawTermApp {
             loop {
                 let Ok(delay) = this.update(cx, |this, _| {
                     let cursor_repaint_pending = this
-                        .session
-                        .active_id()
-                        .and_then(|session_id| this.remote_desktop.sessions.get(session_id))
-                        .is_some_and(|session| session.cursor_repaint_pending);
-                    remote_desktop_periodic_delay(
-                        this.remote_desktop.pointer_flush_is_pending(),
-                        cursor_repaint_pending,
-                    )
+                        .remote_desktop
+                        .sessions
+                        .values()
+                        .any(|session| session.cursor_repaint_pending);
+                    // Pointer flushes now have their own one-shot short timer.
+                    // Keeping them off this clock stops a move burst from
+                    // running the whole maintenance pass at 125 Hz.
+                    remote_desktop_periodic_delay(false, cursor_repaint_pending)
                 }) else {
                     break;
                 };
                 cx.background_executor().timer(delay).await;
                 // `update_in`: keyboard-capture sync needs the window.
-                let Ok(keep_running) =
-                    ZzClawTermApp::update_in_main_window(&this, cx, |this, window, cx| {
+                let Ok(keep_running) = ZzClawTermApp::update_in_remote_desktop_windows(
+                    &this,
+                    cx,
+                    |this, window, cx| {
                         if this.drive_remote_desktop_periodic(window, cx) {
                             cx.notify();
                         }
                         this.remote_desktop.has_sessions()
-                    })
-                else {
+                    },
+                ) else {
                     break;
                 };
                 #[cfg(windows)]
@@ -304,7 +310,7 @@ impl ZzClawTermApp {
                         );
                     }
                 }
-                if !keep_running {
+                if !keep_running.into_iter().any(|running| running) {
                     #[cfg(windows)]
                     if zzclawterm_windows_rdp::retired_count() != 0 {
                         continue;
@@ -337,6 +343,15 @@ impl ZzClawTermApp {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> bool {
+        // Native children, reconnects and job scheduling remain on the main
+        // window. Only input/clipboard work follows the focused detached view.
+        if self
+            .remote_desktop
+            .fullscreen_window
+            .is_some_and(|host| host.window_id() == window.window_handle().window_id())
+        {
+            return self.drive_remote_desktop_window_input(window, cx);
+        }
         for (id, session) in &self.remote_desktop.sessions {
             if session.uploads_stopped
                 || matches!(
@@ -346,6 +361,7 @@ impl ZzClawTermApp {
             {
                 let _ = self.remote_desktop.manager.close_detached(id);
                 let _ = self.remote_desktop.vnc_manager.close_detached(id);
+                let _ = self.remote_desktop.spice_manager.close_detached(id);
             }
         }
         self.drive_rdp_pointer_flush();
@@ -362,12 +378,30 @@ impl ZzClawTermApp {
         let mut dirty = false;
         dirty |= self.drive_deferred_rdp_starts(cx);
         dirty |= self.drive_rdp_resize_debounce();
+        self.drive_spice_resize();
         dirty |= self.drive_rdp_reconnects(cx);
         self.settle_remote_desktop_restore(cx);
-        self.sync_rdp_keyboard_capture(window);
-        dirty |= self.poll_active_rdp_clipboard(cx);
+        dirty |= self.drive_remote_desktop_window_input(window, cx);
         self.report_rdp_metrics();
         dirty
+    }
+
+    fn drive_remote_desktop_window_input(
+        &mut self,
+        window: &Window,
+        cx: &mut Context<Self>,
+    ) -> bool {
+        if cx
+            .active_window()
+            .is_some_and(|active| active != window.window_handle())
+        {
+            return false;
+        }
+        self.sync_rdp_keyboard_capture(window);
+        if !window.is_window_active() {
+            return false;
+        }
+        self.poll_active_rdp_clipboard(window, cx)
     }
 
     pub(super) fn apply_vnc_control_event(
@@ -449,7 +483,11 @@ impl ZzClawTermApp {
             }
             VncRuntimeEvent::Frame { .. } => {}
             VncRuntimeEvent::Clipboard { text, .. } => {
-                if self.session.active_id() == Some(session_id) {
+                if self.remote_desktop_input_session(window) == Some(session_id)
+                    && cx
+                        .active_window()
+                        .is_none_or(|active| active == window.window_handle())
+                {
                     cx.write_to_clipboard(ClipboardItem::new_string(text));
                 }
             }
@@ -520,10 +558,38 @@ impl ZzClawTermApp {
         {
             return;
         }
+        let mut presentation =
+            zzclawterm_remote_desktop::presentation::RemotePresentationMetrics::default();
+        for id in self.remote_desktop.sessions.keys() {
+            if let Some(metrics) = self.remote_desktop.manager.presentation_metrics(id) {
+                presentation.rectangles += metrics.rectangles;
+                presentation.completed_updates += metrics.completed_updates;
+                presentation.publications += metrics.publications;
+                presentation.replaced_publications += metrics.replaced_publications;
+                presentation.packed_bytes += metrics.packed_bytes;
+                presentation.compose_nanoseconds = presentation
+                    .compose_nanoseconds
+                    .saturating_add(metrics.compose_nanoseconds);
+                presentation.ingress_items_high_water += metrics.ingress_items_high_water;
+                presentation.ingress_bytes_high_water += metrics.ingress_bytes_high_water;
+                presentation.ingress_blocked_nanoseconds = presentation
+                    .ingress_blocked_nanoseconds
+                    .saturating_add(metrics.ingress_blocked_nanoseconds);
+            }
+        }
         tracing::debug!(
             active_sessions = self.remote_desktop.sessions.len(),
             control_events = self.remote_desktop.metrics_control_events,
             frame_updates = self.remote_desktop.metrics_frame_updates,
+            rdp_rectangles = presentation.rectangles,
+            rdp_completed_updates = presentation.completed_updates,
+            rdp_publications = presentation.publications,
+            rdp_replaced_publications = presentation.replaced_publications,
+            rdp_packed_bytes = presentation.packed_bytes,
+            rdp_compose_ns = presentation.compose_nanoseconds,
+            rdp_ingress_items_high_water = presentation.ingress_items_high_water,
+            rdp_ingress_bytes_high_water = presentation.ingress_bytes_high_water,
+            rdp_ingress_blocked_ns = presentation.ingress_blocked_nanoseconds,
             "RDP runtime metrics"
         );
         self.remote_desktop.metrics_last_report = now;
@@ -601,7 +667,11 @@ impl ZzClawTermApp {
                 self.apply_remote_cursor_batch(session_id, vec![event], window);
             }
             RdpRuntimeEvent::Clipboard { text, .. } => {
-                if self.session.active_id() != Some(session_id) {
+                if self.remote_desktop_input_session(window) != Some(session_id)
+                    || cx
+                        .active_window()
+                        .is_some_and(|active| active != window.window_handle())
+                {
                     return;
                 }
                 let accepted = self

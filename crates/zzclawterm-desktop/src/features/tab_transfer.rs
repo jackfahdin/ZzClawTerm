@@ -209,9 +209,21 @@ impl ZzClawTermApp {
         if session_ids.iter().any(|session_id| {
             self.session
                 .session_info(session_id)
-                .is_some_and(|session| matches!(session.kind, SessionKind::Rdp | SessionKind::Vnc))
+                .is_some_and(|session| {
+                    matches!(
+                        session.kind,
+                        SessionKind::Rdp | SessionKind::Vnc | SessionKind::Spice
+                    )
+                })
         }) {
-            return Err("RDP and VNC tabs cannot be moved while connected yet".to_string());
+            return Err("Remote desktop tabs cannot be moved between windows yet".to_string());
+        }
+        if session_ids.iter().any(|session_id| {
+            self.session
+                .session_info(session_id)
+                .is_some_and(|session| session.kind == SessionKind::Ftp)
+        }) {
+            return Err("FTP tabs cannot be moved between windows yet".to_string());
         }
         if session_ids
             .iter()
@@ -254,6 +266,12 @@ impl ZzClawTermApp {
                 return Err(error.to_string());
             }
         };
+        if self
+            .terminal_local_mode_session()
+            .is_some_and(|owner| session_ids.iter().any(|id| id == owner))
+        {
+            self.exit_terminal_local_mode(cx);
+        }
         let terminal = self.terminal.detach_sessions_for_transfer(frames);
         let transfer = self.transfer.detach_sessions_for_transfer(&session_ids);
         let android = self

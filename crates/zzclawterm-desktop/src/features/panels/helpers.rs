@@ -4,7 +4,7 @@ use zzclawterm_ui::icons::quick_command_icon;
 use gpui::{Context, IntoElement, SharedString, div, prelude::*, px, rgb, svg};
 use rust_i18n::t;
 use zzclawterm_core::{QuickCommand, QuickCommandCategory, quick_command_category_sibling_order};
-use zzclawterm_ui::ZzClawSwitch;
+use zzclawterm_ui::{ZzClawSwitch, ZzClawTooltip};
 
 use crate::features::{
     ZzClawTermApp, commands::quick_command_category_label, text_inputs::TextInputSetup,
@@ -294,6 +294,7 @@ pub(in crate::features::panels) fn quick_command_editor_script_field(
     app: &mut ZzClawTermApp,
     spec: QuickCommandEditorFieldSpec,
     raw_send: bool,
+    syntax_help: Option<SharedString>,
     cx: &mut Context<ZzClawTermApp>,
 ) -> gpui::AnyElement {
     let toggle = div()
@@ -304,6 +305,14 @@ pub(in crate::features::panels) fn quick_command_editor_script_field(
         .gap_2()
         .text_xs()
         .text_color(rgb(app.theme_palette().text_muted))
+        .when_some(syntax_help, |this, help| {
+            this.child(
+                div()
+                    .id("quick-command-syntax-help")
+                    .child(svg().size(px(14.)).path("icons/menu/info.svg"))
+                    .tooltip(move |window, cx| ZzClawTooltip::new(help.clone()).build(window, cx)),
+            )
+        })
         .child(t!("quickCommands.rawSend"))
         .child(
             ZzClawSwitch::new("quick-command-editor-raw-send")
@@ -403,6 +412,7 @@ pub(in crate::features::panels) fn quick_command_editor_field_key(
         QuickCommandEditorField::Command => "command",
         QuickCommandEditorField::Category => "category",
         QuickCommandEditorField::Description => "description",
+        QuickCommandEditorField::SegmentedInterval => "segmented-interval",
     }
 }
 

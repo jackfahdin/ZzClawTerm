@@ -1362,6 +1362,13 @@ fn set_connection_editor_kind_updates_default_ports_and_clears_error() {
     assert_eq!(editor.port, "23");
     assert_eq!(editor.focused_field, ConnectionEditorField::Name);
     assert_eq!(editor.error, None);
+
+    let mut draft = Some(editor);
+    assert!(set_connection_editor_kind(
+        &mut draft,
+        ConnectionKindTab::Ftp
+    ));
+    assert_eq!(draft.as_ref().unwrap().port, "21");
 }
 
 #[test]
@@ -1916,6 +1923,11 @@ fn connection_path_pickers_update_existing_inputs_and_preserve_them_on_cancel() 
             true,
             ZzClawTermApp::prompt_connection_editor_working_dir as PathPicker,
         ),
+        (
+            ConnectionEditorField::RdpCustomDrivePath,
+            true,
+            ZzClawTermApp::prompt_connection_editor_custom_drive_path as PathPicker,
+        ),
     ] {
         let input = cx.update_entity(&app, |app, _| {
             app.connection_state.editor_fields()[&field].clone()
@@ -1936,6 +1948,9 @@ fn connection_path_pickers_update_existing_inputs_and_preserve_them_on_cancel() 
                 let value = match field {
                     ConnectionEditorField::ShellPath => draft.shell_path,
                     ConnectionEditorField::WorkingDir => draft.working_dir,
+                    ConnectionEditorField::RdpCustomDrivePath => {
+                        draft.rdp_redirection.custom_drive_path.clone()
+                    }
                     _ => unreachable!(),
                 };
                 assert_eq!(value, selected.display().to_string());
@@ -2444,10 +2459,20 @@ fn connection_editor_state_with_secret_draft() -> ConnectionEditorState {
         username: "root".to_string(),
         domain: String::new(),
         auth_mode: "password".to_string(),
+        ftp_initial_directory: String::new(),
+        ftp_local_initial_directory: String::new(),
+        ftp_passive_mode: "auto".to_string(),
+        ftp_filename_encoding_mode: "auto".to_string(),
+        ftp_filename_encoding: "UTF-8".to_string(),
+        ftp_ascii_mode: false,
+        ftp_security_mode: "none".to_string(),
+        ftp_tls_version: "auto".to_string(),
+        ftp_connect_timeout_ms: "15000".to_string(),
         rdp_backend: "builtin".to_string(),
         rdp_security: Default::default(),
         rdp_display: Default::default(),
         rdp_clipboard: Default::default(),
+        rdp_redirection: Default::default(),
         rdp_reconnect: Default::default(),
 
         vnc_security: Default::default(),
@@ -2456,6 +2481,7 @@ fn connection_editor_state_with_secret_draft() -> ConnectionEditorState {
         vnc_reconnect: Default::default(),
         vnc_shared: true,
         vnc_view_only: false,
+        spice: Default::default(),
         password_source: ConnectionEditorPasswordSource::Direct,
         password_id: None,
         account_id: None,
@@ -2763,6 +2789,91 @@ fn mstsc_backend_selection_and_switching_preserve_other_rdp_settings() {
     assert_eq!(draft.rdp_display, display);
     assert_eq!(draft.rdp_reconnect, reconnect);
     assert!(draft.password == password);
+}
+
+#[test]
+fn rdp_graphics_switch_preserves_display_settings_and_saved_request() {
+    let mut editor = connection_editor_state_with_secret_draft();
+    editor.kind = ConnectionKindTab::Rdp;
+    assert!(!editor.rdp_display.graphics_pipeline);
+    let original = editor.rdp_display.clone();
+    let mut draft = Some(editor);
+    assert!(toggle_connection_editor_flag(
+        &mut draft,
+        ConnectionEditorToggle::RdpGraphicsPipeline
+    ));
+    let enabled = draft.as_ref().unwrap().rdp_display.clone();
+    assert!(enabled.graphics_pipeline);
+    let saved = serde_json::to_value(&enabled).unwrap();
+    let loaded: zzclawterm_core::RdpDisplaySettings = serde_json::from_value(saved).unwrap();
+    assert_eq!(loaded, enabled);
+    assert!(toggle_connection_editor_flag(
+        &mut draft,
+        ConnectionEditorToggle::RdpGraphicsPipeline
+    ));
+    assert_eq!(draft.unwrap().rdp_display, original);
+}
+
+#[test]
+fn rdp_local_resource_switches_update_draft_and_clipboard_mode() {
+    let mut editor = connection_editor_state_with_secret_draft();
+    editor.kind = ConnectionKindTab::Rdp;
+    let mut draft = Some(editor);
+
+    for flag in [
+        ConnectionEditorToggle::RdpRedirectDrives,
+        ConnectionEditorToggle::RdpRedirectPrinters,
+        ConnectionEditorToggle::RdpRedirectPorts,
+        ConnectionEditorToggle::RdpRedirectSmartcards,
+        ConnectionEditorToggle::RdpRedirectMicrophone,
+    ] {
+        assert!(toggle_connection_editor_flag(&mut draft, flag));
+    }
+    let editor = draft.as_ref().expect("draft remains open");
+    assert!(editor.rdp_redirection.drives);
+    assert!(editor.rdp_redirection.printers);
+    assert!(editor.rdp_redirection.ports);
+    assert!(editor.rdp_redirection.smartcards);
+    assert!(editor.rdp_redirection.microphone);
+    assert!(
+        editor.rdp_redirection.clipboard,
+        "clipboard stays on by default"
+    );
+
+    assert!(toggle_connection_editor_flag(
+        &mut draft,
+        ConnectionEditorToggle::RdpRedirectClipboard
+    ));
+    let editor = draft.as_ref().expect("draft remains open");
+    assert!(!editor.rdp_redirection.clipboard);
+    assert_eq!(editor.rdp_clipboard.mode, "disabled");
+
+    assert!(toggle_connection_editor_flag(
+        &mut draft,
+        ConnectionEditorToggle::RdpRedirectClipboard
+    ));
+    let editor = draft.as_ref().expect("draft remains open");
+    assert!(editor.rdp_redirection.clipboard);
+    assert_eq!(editor.rdp_clipboard.mode, "text-and-files");
+
+    // The custom-directory checkbox clears a configured path on toggle-off.
+    draft
+        .as_mut()
+        .expect("draft remains open")
+        .rdp_redirection
+        .custom_drive_path = "a custom directory".into();
+    assert!(toggle_connection_editor_flag(
+        &mut draft,
+        ConnectionEditorToggle::RdpCustomDriveToggled
+    ));
+    assert!(
+        draft
+            .as_ref()
+            .expect("draft remains open")
+            .rdp_redirection
+            .custom_drive_path
+            .is_empty()
+    );
 }
 
 #[test]

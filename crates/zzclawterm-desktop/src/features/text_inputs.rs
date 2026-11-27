@@ -12,6 +12,7 @@
 //! edits arrive as one event with the id attached.
 
 use std::collections::HashMap;
+pub(in crate::features) use zzclawterm_ui::presentation::number_input_box_from_state;
 
 use gpui::{
     App, AppContext, BoxShadow, Context, Entity, InteractiveElement as _, IntoElement,
@@ -20,8 +21,8 @@ use gpui::{
 };
 use zzclawterm_ui::{
     NYA_FORM_CONTROL_HEIGHT_PX, ZzClawInput, ZzClawInputEvent, ZzClawInputKind, ZzClawInputShell,
-    ZzClawInputState, ZzClawNumberInput, ZzClawNumberInputEvent, ZzClawNumberInputOptions,
-    ZzClawNumberInputState, ZzClawSearchInput,
+    ZzClawInputState, ZzClawNumberInputEvent, ZzClawNumberInputOptions, ZzClawNumberInputState,
+    ZzClawSearchInput,
 };
 
 use super::ZzClawTermApp;
@@ -153,6 +154,18 @@ pub(in crate::features) struct TextInputRegistry {
 }
 
 impl ZzClawTermApp {
+    pub(in crate::features) fn retain_acp_inputs(
+        &mut self,
+        valid: &std::collections::HashSet<String>,
+    ) {
+        self.text_inputs
+            .fields
+            .retain(|id, _| !id.starts_with("ai.agent.") || valid.contains(id.as_ref()));
+        self.text_inputs
+            .subscriptions
+            .retain(|id, _| !id.starts_with("ai.agent.") || valid.contains(id.as_ref()));
+    }
+
     /// Navigation and locking hide values without discarding unsaved drafts.
     pub(in crate::features) fn hide_secret_inputs(&mut self, cx: &mut Context<Self>) {
         self.hide_ai_provider_secret(cx);
@@ -289,6 +302,10 @@ impl ZzClawTermApp {
                         }
                     }
                     ZzClawInputEvent::Blurred(_) => {
+                        if subscription_id.as_ref() == "transfer.browser.path" {
+                            app.transfer.path_completion_mut().hide();
+                            app.defer_transfer_panel_snapshot_flush(cx);
+                        }
                         if let Some(host) = subscription_id.strip_prefix("tmux.command.") {
                             app.on_tmux_command_blurred(host, cx);
                         }
@@ -558,10 +575,18 @@ impl ZzClawTermApp {
             self.apply_quick_command_category_rename(text, cx);
         } else if id.as_ref() == "quick-command.category-create" {
             self.apply_quick_command_category_create(text, cx);
-        } else if id.as_ref() == "send-command.draft" {
-            self.apply_send_command_draft(text, cx);
-        } else if let Some(control) = id.strip_prefix("send-command.") {
-            self.apply_send_command_control_input(control, text, cx);
+        } else if let Some((tab_id, control)) =
+            crate::features::panels::SendCommandTabId::parse_input(&id)
+        {
+            if control == "draft" {
+                if self.send_command.apply_tab_draft(tab_id, text)
+                    && self.send_command.active_id() == tab_id
+                {
+                    cx.notify();
+                }
+            } else {
+                self.apply_send_command_control_input(&id, text, cx);
+            }
         } else if let Some(field) = id.strip_prefix("security.editor.") {
             self.apply_security_editor_input(field, text, cx);
         } else if id.starts_with("ai.agent-answer.") {
@@ -620,6 +645,8 @@ impl ZzClawTermApp {
             self.apply_ai_action_input(field_id, text, cx);
         } else if let Some(group_key) = id.strip_prefix("ai.settings.manual-model.") {
             self.apply_ai_manual_model_input(group_key, text, cx);
+        } else if let Some(rest) = id.strip_prefix("ai.agent.") {
+            self.apply_acp_profile_input(rest, text, cx);
         } else if let Some(rest) = id.strip_prefix("ai.credential.") {
             self.apply_ai_credential_input(rest, text, cx);
         } else if let Some(field) = id
@@ -655,8 +682,6 @@ impl ZzClawTermApp {
             self.apply_interaction_word_separators(text, cx);
         } else if id.as_ref() == "settings.terminal.x11-display" {
             self.apply_terminal_x11_display(text, cx);
-        } else if id.as_ref() == "settings.terminal.x11-server-path" {
-            self.apply_terminal_x11_server_path(text, cx);
         } else if id.as_ref() == "settings.android.adb-path" {
             self.apply_android_adb_path(text, cx);
         } else if id.as_ref() == "settings.terminal.timestamp-format" {
@@ -833,34 +858,6 @@ fn parse_u64_input(text: &str) -> Option<u64> {
     text.trim().parse::<u64>().ok()
 }
 
-/// The number-input box, built from a state entity the caller already holds.
-///
-/// Split out of `number_input_box` so a panel rendering from a snapshot can build the box
-/// without reaching for the app -- the app creates the entity at flush time and hands the
-/// handle over.
-pub(in crate::features) fn number_input_box_from_state(
-    id: SharedString,
-    palette: crate::theme::ThemePalette,
-    field: Entity<ZzClawNumberInputState>,
-) -> impl IntoElement {
-    div()
-        .id(id)
-        // The form or toolbar owns the width, just as for text inputs and selects.
-        .w_full()
-        .h(px(NYA_FORM_CONTROL_HEIGHT_PX))
-        .min_w_0()
-        .flex()
-        .items_center()
-        .child(
-            div()
-                .min_w_0()
-                .flex_1()
-                .text_xs()
-                .text_color(rgb(palette.text))
-                .child(ZzClawNumberInput::new(&field)),
-        )
-}
-
 #[cfg(test)]
 mod tests {
     use gpui::{
@@ -983,6 +980,7 @@ mod tests {
     #[test]
     fn ai_secret_toggle_reveals_current_draft_and_restores_it_when_hidden() {
         use crate::features::test_support::app_with_visible_local_session;
+        use gpui::TestAppContext;
         use zzclawterm_core::{ai::AiProviderKind, test_support::TestTempDir};
         let root = TestTempDir::new("zzclawterm-ai-secret-draft-toggle");
         let mut cx = TestAppContext::single();
@@ -1013,6 +1011,7 @@ mod tests {
     #[test]
     fn header_secret_toggle_and_provider_switch_preserve_only_the_owning_draft() {
         use crate::features::test_support::app_with_visible_local_session;
+        use gpui::TestAppContext;
         use zzclawterm_core::test_support::TestTempDir;
         let root = TestTempDir::new("zzclawterm-header-secret-lifecycle");
         let mut cx = TestAppContext::single();

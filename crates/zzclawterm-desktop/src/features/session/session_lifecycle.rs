@@ -72,7 +72,7 @@ impl ZzClawTermApp {
 
         match metadata.launch_config_for_restart() {
             SessionLaunchConfig::AdbShell(config) => {
-                self.open_android_view(
+                self.request_android_view(
                     config,
                     zzclawterm_core::models::android::AndroidViewKind::Shell,
                     SavedConnectionStartOptions {
@@ -92,7 +92,7 @@ impl ZzClawTermApp {
                     }
                     _ => zzclawterm_core::models::android::AndroidViewKind::Screen,
                 };
-                self.open_android_view(
+                self.request_android_view(
                     config,
                     kind,
                     SavedConnectionStartOptions {
@@ -174,12 +174,30 @@ impl ZzClawTermApp {
                     cx,
                 );
             }
-            SessionLaunchConfig::Rdp(_) | SessionLaunchConfig::Vnc(_) => {
+            SessionLaunchConfig::Rdp(_)
+            | SessionLaunchConfig::Vnc(_)
+            | SessionLaunchConfig::Spice(_) => {
                 self.shell
                     .set_status("remote desktop duplication is not available".to_string());
                 self.shell.show_workspace();
                 cx.notify();
                 return;
+            }
+            SessionLaunchConfig::Ftp(config) => {
+                self.begin_background_session_start(
+                    format!("{} duplicate", config.name),
+                    SessionLaunchConfig::Ftp(config),
+                    metadata.source_connection_id.clone(),
+                    metadata.ai_execution_profile,
+                    SavedConnectionStartOptions {
+                        custom_name,
+                        tab_color: custom_color,
+                        after_session_id: Some(source_session_id),
+                        workspace_split: workspace_split.clone(),
+                        ..Default::default()
+                    },
+                    cx,
+                );
             }
         }
         self.shell.show_workspace();
@@ -310,7 +328,14 @@ impl ZzClawTermApp {
             self.android.release_inputs(&session_id);
             self.android.stop_screen(&session_id);
         } else if self.remote_desktop.is_session(&session_id) {
-            let _ = self.close_remote_desktop_runtime(&session_id);
+            let _ = self.close_remote_desktop_runtime(&session_id, cx);
+        } else if self
+            .session
+            .session_info(&session_id)
+            .is_some_and(|info| info.kind == zzclawterm_transport::SessionKind::Ftp)
+        {
+            // Close sockets even while background jobs retain the service.
+            self.ftp.remove_session(&session_id);
         } else if let Err(error) = self.session.manager().close_detached(&session_id) {
             self.session.finish_busy_action(&session_id);
             self.shell.set_status(format!(
@@ -358,6 +383,9 @@ impl ZzClawTermApp {
         };
         if update.already_disconnected {
             return;
+        }
+        if self.android.kind(session_id).is_some() {
+            self.sync_android_discovery();
         }
         self.close_terminal_executions_for_session(session_id, cx);
         if self
@@ -411,6 +439,9 @@ impl ZzClawTermApp {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        if self.terminal_local_mode_session() == Some(session_id.as_str()) {
+            self.exit_terminal_local_mode(cx);
+        }
         self.terminal.cancel_serial_reconnect_enter(&session_id);
         if self.session.session_is_busy(&session_id) {
             self.shell
@@ -470,7 +501,9 @@ impl ZzClawTermApp {
         };
         if matches!(
             metadata.launch_config,
-            SessionLaunchConfig::Rdp(_) | SessionLaunchConfig::Vnc(_)
+            SessionLaunchConfig::Rdp(_)
+                | SessionLaunchConfig::Vnc(_)
+                | SessionLaunchConfig::Spice(_)
         ) {
             self.retry_rdp_runtime(&session_id, cx);
             return;
@@ -545,7 +578,7 @@ impl ZzClawTermApp {
 
         // Close live backend if still present.
         if self.remote_desktop.is_session(&old_id) {
-            let _ = self.close_remote_desktop_runtime(&old_id);
+            let _ = self.close_remote_desktop_runtime(&old_id, cx);
         } else {
             let _ = self.session.manager().close(&old_id);
         }
@@ -698,10 +731,29 @@ impl ZzClawTermApp {
                     cx,
                 );
             }
-            SessionLaunchConfig::Rdp(_) | SessionLaunchConfig::Vnc(_) => {
+            SessionLaunchConfig::Rdp(_)
+            | SessionLaunchConfig::Vnc(_)
+            | SessionLaunchConfig::Spice(_) => {
                 self.session.finish_busy_action(&old_id);
                 self.shell
                     .set_status("Use Retry in the remote desktop view to reconnect".to_string());
+            }
+            SessionLaunchConfig::Ftp(config) => {
+                self.begin_background_session_start(
+                    format!("{} reconnect", config.name),
+                    SessionLaunchConfig::Ftp(config),
+                    source_connection_id,
+                    ai_execution_profile,
+                    SavedConnectionStartOptions {
+                        custom_name,
+                        tab_color: custom_color,
+                        locked,
+                        insert_index: Some(source_index),
+                        reconnect_session_id: Some(old_id.clone()),
+                        ..Default::default()
+                    },
+                    cx,
+                );
             }
         }
         // Tauri clears busy when reconnect action returns (even if SSH still connecting).

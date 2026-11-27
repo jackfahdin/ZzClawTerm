@@ -11,6 +11,15 @@ use crate::theme::ThemePalette;
 use super::super::{settings_form_row, settings_form_section, settings_switch};
 
 impl SettingsPanel {
+    pub(in crate::features) fn toggle_interaction_copy_success_notification(
+        &mut self,
+        cx: &mut Context<Self>,
+    ) {
+        self.with_app(cx, |app, cx| {
+            app.toggle_interaction_copy_success_notification(cx)
+        });
+    }
+
     pub(in crate::features) fn interaction_settings_section(
         &mut self,
         cx: &mut Context<Self>,
@@ -94,6 +103,19 @@ impl SettingsPanel {
                     ))
                     .child(settings_form_row(
                         palette,
+                        t!("settings.freeTypeMode"),
+                        Some(SharedString::from(t!("settings.freeTypeModeDesc"))),
+                        settings_switch(
+                            palette,
+                            "interaction-free-type",
+                            self.settings.summary().interaction_free_type_enabled,
+                            cx.listener(|this, _, _, cx| {
+                                this.toggle_interaction_free_type(cx);
+                            }),
+                        ),
+                    ))
+                    .child(settings_form_row(
+                        palette,
                         t!("settings.allowOsc52ClipboardWrite"),
                         Some(SharedString::from(t!(
                             "settings.allowOsc52ClipboardWriteDesc"
@@ -146,6 +168,32 @@ impl SettingsPanel {
                             "interaction-mouse-requires-alt",
                             self.settings.summary().interaction_mouse_events_require_alt,
                             cx.listener(|this, _, _, cx| this.toggle_mouse_events_require_alt(cx)),
+                        ),
+                    ))
+                    .child(settings_form_row(
+                        palette,
+                        t!("settings.disableAlternateScreen"),
+                        Some(SharedString::from(t!(
+                            "settings.disableAlternateScreenDesc"
+                        ))),
+                        settings_switch(
+                            palette,
+                            "interaction-disable-alternate-screen",
+                            self.settings.summary().interaction_disable_alternate_screen,
+                            cx.listener(|this, _, _, cx| this.toggle_disable_alternate_screen(cx)),
+                        ),
+                    ))
+                    .child(settings_form_row(
+                        palette,
+                        t!("settings.alternateScroll"),
+                        Some(SharedString::from(t!("settings.alternateScrollDesc"))),
+                        settings_switch(
+                            palette,
+                            "interaction-alternate-scroll",
+                            self.settings.summary().interaction_alternate_scroll,
+                            cx.listener(|this, _, _, cx| {
+                                this.toggle_interaction_alternate_scroll(cx)
+                            }),
                         ),
                     )),
             ))

@@ -21,6 +21,7 @@ mod menu;
 mod native_overlay;
 pub mod notification;
 mod number_input;
+pub mod overlay;
 pub mod plot;
 mod popover;
 pub mod presentation;
@@ -73,8 +74,9 @@ pub use gpui_kit::component::slider::{
 pub use gpui_kit::component::tag::Tag as ZzClawTag;
 pub use hover_card::ZzClawHoverCard;
 pub use input::{
-    ZzClawInput, ZzClawInputEvent, ZzClawInputKind, ZzClawInputLabels, ZzClawInputShell,
-    ZzClawInputState, ZzClawSearchInput, ZzClawTextArea, set_nya_input_label_provider,
+    ZzClawInput, ZzClawInputEvent, ZzClawInputKind, ZzClawInputLabels, ZzClawInputPositionChanged,
+    ZzClawInputShell, ZzClawInputState, ZzClawSearchInput, ZzClawTextArea,
+    set_nya_input_label_provider,
 };
 pub use markdown::ZzClawMarkdown;
 pub use menu::{
@@ -88,9 +90,10 @@ pub use number_input::{
     ZzClawNumberInput, ZzClawNumberInputEvent, ZzClawNumberInputOptions, ZzClawNumberInputState,
     ZzClawNumberStep,
 };
-pub use popover::{ZzClawPopover, ZzClawPopoverAlign, ZzClawPopoverPlacement};
+pub use popover::{ZzClawPopover, ZzClawPopoverAlign, ZzClawPopoverGroup, ZzClawPopoverPlacement};
 pub use root::{
-    ZzClawRoot, ZzClawWindowHandle, init_components, set_zzclaw_root_transparent, zzclaw_root,
+    ZzClawRoot, ZzClawWindowHandle, init_components, set_zzclaw_root_transparent,
+    set_zzclaw_root_transparent as set_nya_root_transparent, zzclaw_root, zzclaw_root as nya_root,
 };
 pub use selectable_text::ZzClawSelectableText;
 pub use selection::{

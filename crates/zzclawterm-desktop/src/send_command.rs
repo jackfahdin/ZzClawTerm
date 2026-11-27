@@ -3,74 +3,55 @@ use zzclawterm_transport::SessionKind;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum SendCommandTarget {
     Current,
-    AllCompatible,
+    AllSessions,
     Group(String),
+    Sessions(SendCommandSelection),
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum SendCommandDataType {
-    Text,
-    Hex,
+/// Explicit targets stay fixed when the active tab changes.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub(crate) struct SendCommandSelection {
+    ids: Vec<String>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum SendCommandMode {
-    Line,
-    Character,
-    Packet,
-    Byte,
+pub(crate) fn is_send_command_session_kind(kind: SessionKind) -> bool {
+    matches!(
+        kind,
+        SessionKind::Serial
+            | SessionKind::LocalPty
+            | SessionKind::Ssh
+            | SessionKind::Telnet
+            | SessionKind::RawTcp
+            | SessionKind::AdbShell
+    )
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum SendCommandLineEnding {
-    None,
-    Cr,
-    Lf,
-    Crlf,
+impl SendCommandSelection {
+    pub(crate) fn ids(&self) -> &[String] {
+        &self.ids
+    }
+    pub(crate) fn contains(&self, id: &str) -> bool {
+        self.ids.iter().any(|selected| selected == id)
+    }
+    pub(crate) fn toggle(&mut self, id: String, kind: SessionKind) {
+        if self.contains(&id) {
+            self.ids.retain(|selected| selected != &id);
+        } else if is_send_command_session_kind(kind) {
+            self.ids.push(id);
+        }
+    }
 }
 
+pub(crate) use zzclawterm_core::send_command::{
+    SendCommandDataType, SendCommandLineEnding, SendCommandMode,
+};
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum SendCommandControlFocus {
     Count,
     Interval,
 }
 
-impl SendCommandLineEnding {
-    fn as_str(self) -> &'static str {
-        match self {
-            SendCommandLineEnding::None => "",
-            SendCommandLineEnding::Cr => "\r",
-            SendCommandLineEnding::Lf => "\n",
-            SendCommandLineEnding::Crlf => "\r\n",
-        }
-    }
-}
-
-fn normalize_send_command_text(value: &str) -> String {
-    value.replace("\r\n", "\n").replace('\r', "\n")
-}
-
-pub(crate) fn parse_send_command_hex(value: &str) -> Result<Vec<u8>, String> {
-    let cleaned: String = value.chars().filter(|ch| !ch.is_whitespace()).collect();
-    if cleaned.is_empty() {
-        return Ok(Vec::new());
-    }
-    if !cleaned.len().is_multiple_of(2) {
-        return Err("invalid hex input: odd number of digits".to_string());
-    }
-    if !cleaned.chars().all(|ch| ch.is_ascii_hexdigit()) {
-        return Err("invalid hex input: use 0-9 and A-F".to_string());
-    }
-
-    let mut bytes = Vec::with_capacity(cleaned.len() / 2);
-    for index in (0..cleaned.len()).step_by(2) {
-        let byte = u8::from_str_radix(&cleaned[index..index + 2], 16)
-            .map_err(|error| format!("invalid hex input: {error}"))?;
-        bytes.push(byte);
-    }
-    Ok(bytes)
-}
-
+#[cfg(test)]
 pub(crate) fn build_send_command_units_for(
     draft: &str,
     data_type: SendCommandDataType,
@@ -78,61 +59,71 @@ pub(crate) fn build_send_command_units_for(
     line_ending: SendCommandLineEnding,
     session_kind: Option<SessionKind>,
 ) -> Result<Vec<Vec<u8>>, String> {
-    match data_type {
-        SendCommandDataType::Hex => {
-            let bytes = parse_send_command_hex(draft)?;
-            if bytes.is_empty() {
-                return Ok(Vec::new());
-            }
-            if mode == SendCommandMode::Byte {
-                Ok(bytes.into_iter().map(|byte| vec![byte]).collect())
-            } else {
-                Ok(vec![bytes])
-            }
-        }
-        SendCommandDataType::Text => {
-            if draft.is_empty() {
-                return Ok(Vec::new());
-            }
-            let shell_target = matches!(
-                session_kind,
-                Some(SessionKind::LocalPty | SessionKind::Ssh | SessionKind::Telnet) | None
-            );
-            let normalized = normalize_send_command_text(draft);
-            if mode == SendCommandMode::Character {
-                return Ok(normalized
-                    .chars()
-                    .map(|ch| {
-                        if shell_target && ch == '\n' {
-                            b"\r".to_vec()
-                        } else {
-                            ch.to_string().into_bytes()
-                        }
-                    })
-                    .collect());
-            }
+    use zzclawterm_core::send_command::{SendCommandPlan, TextInterpretation};
+    let plan = match data_type {
+        SendCommandDataType::Hex => SendCommandPlan::hex(draft, mode, std::time::Duration::ZERO)?,
+        SendCommandDataType::Text => SendCommandPlan::text(
+            draft,
+            mode,
+            target_line_ending(session_kind, line_ending),
+            TextInterpretation::Plain,
+            std::time::Duration::ZERO,
+        ),
+    };
+    Ok(plan.map(|chunk| chunk.bytes).collect())
+}
 
-            let line_ending = if shell_target {
-                "\r"
-            } else {
-                line_ending.as_str()
-            };
-            Ok(normalized
-                .split('\n')
-                .map(|line| format!("{line}{line_ending}").into_bytes())
-                .collect())
-        }
+pub(crate) fn target_line_ending(
+    session_kind: Option<SessionKind>,
+    configured: SendCommandLineEnding,
+) -> SendCommandLineEnding {
+    if matches!(
+        session_kind,
+        Some(SessionKind::LocalPty | SessionKind::Ssh | SessionKind::Telnet) | None
+    ) {
+        SendCommandLineEnding::Cr
+    } else {
+        configured
     }
 }
 
 #[cfg(test)]
 mod tests {
+    use zzclawterm_core::send_command::parse_send_command_hex;
     use zzclawterm_transport::SessionKind;
 
     use super::{
         SendCommandDataType, SendCommandLineEnding, SendCommandMode, build_send_command_units_for,
-        parse_send_command_hex,
     };
+
+    #[test]
+    fn explicit_selection_allows_mixed_protocols_and_removes_targets_independently() {
+        use super::SendCommandSelection;
+        let mut selection = SendCommandSelection::default();
+        selection.toggle("ssh".into(), SessionKind::Ssh);
+        selection.toggle("serial".into(), SessionKind::Serial);
+        selection.toggle("local".into(), SessionKind::LocalPty);
+        assert_eq!(selection.ids(), ["ssh", "serial", "local"]);
+        selection.toggle("serial".into(), SessionKind::Serial);
+        assert_eq!(selection.ids(), ["ssh", "local"]);
+    }
+
+    #[test]
+    fn explicit_selection_rejects_non_terminal_sessions() {
+        use super::SendCommandSelection;
+        let mut selection = SendCommandSelection::default();
+        for kind in [
+            SessionKind::Rdp,
+            SessionKind::Vnc,
+            SessionKind::Spice,
+            SessionKind::AdbFiles,
+            SessionKind::AdbScreen,
+            SessionKind::Ftp,
+        ] {
+            selection.toggle("not-a-terminal".into(), kind);
+        }
+        assert!(selection.ids().is_empty());
+    }
 
     #[test]
     fn parses_hex_send_input_with_spacing() {

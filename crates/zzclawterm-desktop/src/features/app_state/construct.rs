@@ -234,7 +234,13 @@ impl ZzClawTermApp {
             tracing::warn!(%error, "terminal encoding configuration rejected");
         }
         let terminal_frame_pipeline = TerminalFramePipeline::spawn(recording_writer.clone());
-        let terminal_colors = SettingsFeatureState::resolve_terminal_color_palette(&settings);
+        // Install host policy before the bridge can enqueue the first output.
+        terminal_frame_pipeline
+            .set_ignore_alternate_screen(settings.interaction_disable_alternate_screen);
+        let system_appearance =
+            crate::features::shell::system_theme::system_appearance(cx.window_appearance());
+        let terminal_colors =
+            SettingsFeatureState::resolve_terminal_color_palette(&settings, system_appearance);
         terminal_screen.set_color_palette(terminal_colors);
         // Configure the worker before the bridge can enqueue the first color query.
         terminal_frame_pipeline.set_color_palette(terminal_colors);
@@ -398,6 +404,7 @@ impl ZzClawTermApp {
             networktools,
             remote_desktop: RemoteDesktopFeatureState::new(cx.focus_handle()),
             android: crate::features::android::AndroidFeatureState::new(android_devices),
+            ftp: crate::features::ftp::FtpFeatureState::default(),
             translation: TranslationFeatureState::new(translation_settings),
             update,
             cloud_sync: {
@@ -449,6 +456,7 @@ impl ZzClawTermApp {
             sync_input: SyncInputFeatureState::new(cx.focus_handle()),
             settings: SettingsFeatureState::new(
                 SettingsFeatureInit {
+                    system_appearance,
                     summary: settings,
                     keyword_config: keyword_highlights,
                     store_path: store_status.0,

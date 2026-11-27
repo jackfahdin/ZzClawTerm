@@ -11,7 +11,7 @@ if [[ "$(uname -m)" != x86_64 ]]; then
 fi
 echo '== Executables and system libraries (default GPU path) =='
 private_libs="$PWD/opengl/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-for binary in zzclawterm zzclawterm-mcp zzclawterm-rdp-helper zzclawterm-vnc-helper zzclawterm-android-helper adb/adb; do
+for binary in zzclawterm zzclawterm-mcp; do
   if [[ ! -x "$binary" ]]; then echo "ERROR: missing executable: $binary"; failed=1; continue; fi
   output="$(LC_ALL=C ldd -r "./$binary" 2>&1)"
   status=$?
@@ -20,6 +20,7 @@ for binary in zzclawterm zzclawterm-mcp zzclawterm-rdp-helper zzclawterm-vnc-hel
     failed=1
   fi
 done
+echo 'Protocol helpers are installed and verified through Plugins when first used.'
 echo '== Bundled OpenGL (explicit CPU fallback) =='
 if [[ ! -f opengl/lib/libEGL.so.1 || ! -f opengl/lib/libEGL_zzclawterm.so.1 ]]; then
   echo 'ERROR: incomplete private OpenGL runtime.'; failed=1

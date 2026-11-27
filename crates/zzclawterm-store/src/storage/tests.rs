@@ -1,21 +1,144 @@
-use crate::LoadBootstrap;
-use crate::storage::ThemeCommitOutcome;
 mod startup;
 
 use aes_gcm::{Aes256Gcm, Key, KeyInit, aead::Aead};
 use base64::{Engine, engine::general_purpose::STANDARD as B64};
-use zzclawterm_core::models::window_decoration::WindowDecoration;
-use zzclawterm_core::models::window_material::WindowMaterial;
 use zzclawterm_core::test_support::TestTempDir;
-use zzclawterm_core::themes::management::{ThemeApplyTarget, ThemeMutation, ThemeSettings};
 use zzclawterm_core::{
     AccountAuthError, AiExecutionProfile, AssetAccelerator, AssetAcceleratorType, AssetDeviceType,
     AssetMetadata, CloudSyncSettings, CloudSyncState, CommandHistoryEntry, ConnectionAuth,
-    ConnectionPasswordSource, ConnectionType, ExistingFileBehavior, InternalEditorDisplay,
-    MainWindowBounds, MainWindowState, OtpEntry, PortableSnapshotKind, RecordingMode,
-    RecordingRotationPolicy, SavedCredential, SavedPassword, SearchEngineConfig, SshKey,
-    TerminalRightClickAction, export_quick_commands_json,
+    ConnectionType, ExistingFileBehavior, InternalEditorDisplay, MainWindowBounds, MainWindowState,
+    OtpEntry, PortableSnapshotKind, RecordingMode, RecordingRotationPolicy, SavedCredential,
+    SearchEngineConfig, SshKey, TerminalRightClickAction, export_quick_commands_json,
 };
+
+#[test]
+fn system_theme_preferences_load_legacy_settings_and_round_trip_future_modes() {
+    use zzclawterm_core::themes::appearance::ThemeMode;
+    let dir = unique_temp_dir("system-theme-compatibility");
+    let store = ConnectionStore::open(&dir).unwrap();
+    store
+        .save_settings_value(&serde_json::json!({"appearance":{"theme":"nord", "future":42}}))
+        .unwrap();
+    let mut settings = store.load_app_settings_summary().unwrap();
+    assert_eq!(settings.theme_mode, ThemeMode::Manual);
+    assert_eq!(settings.theme, "nord");
+    assert_eq!(settings.light_theme, "github-light");
+    assert_eq!(settings.dark_theme, "github-dark");
+    settings.theme_mode = ThemeMode::System;
+    settings.light_theme = "nord-light".into();
+    settings.dark_theme = "dracula".into();
+    let saved = store.save_appearance_settings(&settings).unwrap();
+    assert_eq!(saved.theme_mode, ThemeMode::System);
+    assert_eq!(saved.light_theme, "nord-light");
+    assert_eq!(saved.dark_theme, "dracula");
+    assert_eq!(saved.theme, "nord");
+    settings.theme_mode = ThemeMode::Unknown("scheduled".into());
+    store.save_appearance_settings(&settings).unwrap();
+    let mut reloaded = store.load_app_settings_summary().unwrap();
+    reloaded.ui_font_size += 1;
+    store.save_appearance_settings(&reloaded).unwrap();
+    let raw = store.load_settings_value().unwrap();
+    assert_eq!(raw["appearance"]["theme_mode"], "scheduled");
+    assert_eq!(raw["appearance"]["future"], 42);
+}
+
+#[test]
+fn malformed_system_theme_preferences_cannot_be_overwritten_by_unrelated_saves() {
+    let dir = unique_temp_dir("system-theme-malformed");
+    let store = ConnectionStore::open(&dir).unwrap();
+    let settings = store.load_app_settings_summary().unwrap();
+    for field in ["theme_mode", "light_theme", "dark_theme"] {
+        let raw = serde_json::json!({"appearance":{field:{"future":true}}});
+        store.save_settings_value(&raw).unwrap();
+        assert!(store.load_app_settings_summary().is_err());
+        assert!(store.save_appearance_settings(&settings).is_err());
+        assert_eq!(store.load_settings_value().unwrap(), raw);
+    }
+}
+
+#[test]
+fn theme_only_commits_preserve_system_pairs_and_detect_concurrent_preference_changes() {
+    use crate::storage::ThemeCommitOutcome;
+    use zzclawterm_core::themes::appearance::ThemeMode;
+    use zzclawterm_core::themes::management::{ThemeApplyTarget, ThemeMutation, ThemeSettings};
+    let dir = unique_temp_dir("system-theme-commits");
+    let store = ConnectionStore::open(&dir).unwrap();
+    let mut settings = store.load_app_settings_summary().unwrap();
+    settings.theme_mode = ThemeMode::System;
+    settings.light_theme = "nord-light".into();
+    settings.dark_theme = "nord".into();
+    settings = store.save_appearance_settings(&settings).unwrap();
+    let apply = |target| ThemeMutation::Apply {
+        id: "dracula".into(),
+        target,
+    };
+    let ThemeCommitOutcome::Committed(commit) = store
+        .commit_theme_mutation(
+            &ThemeSettings::from(&settings),
+            &apply(ThemeApplyTarget::Terminal),
+        )
+        .unwrap()
+    else {
+        panic!("unexpected conflict")
+    };
+    assert_eq!(commit.settings.mode, ThemeMode::System);
+    let ThemeCommitOutcome::Committed(commit) = store
+        .commit_theme_mutation(&commit.settings, &apply(ThemeApplyTarget::Ui))
+        .unwrap()
+    else {
+        panic!("unexpected conflict")
+    };
+    assert_eq!(commit.settings.mode, ThemeMode::Manual);
+    assert_eq!(commit.settings.light, "nord-light");
+    assert_eq!(commit.settings.dark, "nord");
+    let mut concurrent = store.load_app_settings_summary().unwrap();
+    concurrent.light_theme = "github-light".into();
+    store.save_appearance_settings(&concurrent).unwrap();
+    assert!(matches!(
+        store
+            .commit_theme_mutation(&commit.settings, &apply(ThemeApplyTarget::Ui))
+            .unwrap(),
+        ThemeCommitOutcome::Conflict
+    ));
+    assert_eq!(
+        store.load_app_settings_summary().unwrap().light_theme,
+        "github-light"
+    );
+}
+
+#[test]
+fn system_theme_preferences_survive_portable_and_native_backups() {
+    use zzclawterm_core::themes::appearance::ThemeMode;
+    let source_dir = unique_temp_dir("system-theme-source");
+    let portable_dir = unique_temp_dir("system-theme-portable");
+    let native_dir = unique_temp_dir("system-theme-native");
+    let backup_dir = unique_temp_dir("system-theme-backup");
+    let backup_path = backup_dir.join("settings.redb");
+    let source = ConnectionStore::open(&source_dir).unwrap();
+    let mut settings = source.load_app_settings_summary().unwrap();
+    settings.theme_mode = ThemeMode::System;
+    settings.light_theme = "nord-light".into();
+    settings.dark_theme = "nord".into();
+    source.save_appearance_settings(&settings).unwrap();
+    let mut snapshot = source
+        .build_raw_portable_snapshot(PortableSnapshotKind::Backup, "device", "test")
+        .unwrap();
+    snapshot.recalculate_hash().unwrap();
+    let target = ConnectionStore::open(&portable_dir).unwrap();
+    target.apply_raw_portable_snapshot(&snapshot).unwrap();
+    let assert_preferences = |store: &ConnectionStore| {
+        let restored = store.load_app_settings_summary().unwrap();
+        assert_eq!(restored.theme_mode, ThemeMode::System);
+        assert_eq!(restored.light_theme, "nord-light");
+        assert_eq!(restored.dark_theme, "nord");
+        assert_eq!(restored.theme, "github-dark");
+    };
+    assert_preferences(&target);
+    drop(source);
+    ConnectionStore::export_config_database(&source_dir, None, &backup_path).unwrap();
+    ConnectionStore::import_config_database(&native_dir, None, &backup_path).unwrap();
+    assert_preferences(&ConnectionStore::open(&native_dir).unwrap());
+}
 
 #[test]
 fn theme_commits_are_atomic_and_preserve_unrelated_settings_and_unknown_fields() {
@@ -93,6 +216,8 @@ fn theme_commits_are_atomic_and_preserve_unrelated_settings_and_unknown_fields()
 
 #[test]
 fn applying_themes_preserves_an_unsupported_catalog_and_concurrent_unrelated_edits() {
+    use crate::storage::ThemeCommitOutcome;
+    use zzclawterm_core::themes::management::{ThemeApplyTarget, ThemeMutation, ThemeSettings};
     let dir = unique_temp_dir("theme-only-future");
     let store = ConnectionStore::open(&dir).unwrap();
     let future = serde_json::json!({"format": 99});
@@ -216,6 +341,8 @@ fn settings_migrate_right_click_and_lock_keys_without_losing_unknown_fields() {
         .save_settings_value(&raw)
         .expect("seed mixed settings");
     let mixed = store.load_app_settings_summary().expect("load mixed");
+    // Data written before the setting existed keeps the xterm-compatible wheel.
+    assert!(mixed.interaction_alternate_scroll);
     assert_eq!(
         mixed.interaction_terminal_right_click_action,
         TerminalRightClickAction::None
@@ -226,6 +353,7 @@ fn settings_migrate_right_click_and_lock_keys_without_losing_unknown_fields() {
     let mut updated = mixed;
     updated.interaction_terminal_right_click_action = TerminalRightClickAction::Menu;
     updated.interaction_mouse_events_require_alt = true;
+    updated.interaction_alternate_scroll = false;
     updated.enable_startup_lock = true;
     updated.enable_idle_lock = false;
     updated.transfer_internal_editor_display = InternalEditorDisplay::Workspace;
@@ -243,6 +371,7 @@ fn settings_migrate_right_click_and_lock_keys_without_losing_unknown_fields() {
         TerminalRightClickAction::Menu
     );
     assert!(saved.interaction_mouse_events_require_alt);
+    assert!(!saved.interaction_alternate_scroll);
     assert!(saved.enable_startup_lock);
     assert!(!saved.enable_idle_lock);
     assert_eq!(
@@ -460,6 +589,7 @@ fn accounts_preserve_masking_legacy_references_and_portable_snapshot_contracts()
 
 #[test]
 fn connection_source_reads_account_username_without_decrypting_corrupt_password() {
+    use zzclawterm_core::models::credentials::{ConnectionPasswordSource, SavedPassword};
     let dir = unique_temp_dir("account-metadata-only");
     let store = ConnectionStore::open(&dir).unwrap();
     let txn = store.db.begin_write().unwrap();
@@ -824,7 +954,7 @@ fn exports_and_imports_portable_snapshot() {
     let source_dir = unique_temp_dir("portable-source");
     let target_dir = unique_temp_dir("portable-target");
     let snapshot_dir = unique_temp_dir("portable-output");
-    let snapshot_path = snapshot_dir.join("zzclawterm.zz");
+    let snapshot_path = snapshot_dir.join("zzclawterm.nya");
 
     let source_store = ConnectionStore::open(&source_dir).expect("source store");
     source_store
@@ -1119,7 +1249,7 @@ fn encrypted_portable_snapshot_requires_master_password() {
     let target_dir = unique_temp_dir("portable-encrypted-target");
     let wrong_target_dir = unique_temp_dir("portable-encrypted-wrong-target");
     let snapshot_dir = unique_temp_dir("portable-encrypted-output");
-    let snapshot_path = snapshot_dir.join("zzclawterm.zz");
+    let snapshot_path = snapshot_dir.join("zzclawterm.nya");
 
     let source_store = ConnectionStore::open(&source_dir).expect("source store");
     source_store
@@ -1298,7 +1428,7 @@ fn backup_import_disables_sync_only_when_the_target_has_no_master_password() {
             let mut settings = source.load_settings_value().unwrap();
             settings["cloud_sync"]["future_cloud_field"] = serde_json::json!({"retain": true});
             source.save_settings_value(&settings).unwrap();
-            let path = source_dir.path().join("backup.zz");
+            let path = source_dir.path().join("backup.nya");
             if legacy {
                 let mut snapshot = source
                     .build_raw_portable_snapshot(PortableSnapshotKind::Backup, "source", "1.2.10")
@@ -1445,7 +1575,7 @@ fn legacy_tauri_snapshot_reencrypts_settings_and_rewraps_master_key() {
 
     let source_dir = unique_temp_dir("legacy-tauri-portable-source");
     let snapshot_dir = unique_temp_dir("legacy-tauri-portable-output");
-    let snapshot_path = snapshot_dir.join("legacy.zz");
+    let snapshot_path = snapshot_dir.join("legacy.nya");
     let source = ConnectionStore::open(&source_dir).expect("source store");
     source
         .save_master_password(Some(SNAPSHOT_PASSWORD))
@@ -1875,7 +2005,7 @@ fn cloud_pull_rejects_invalid_local_secrets_without_overwriting_database() {
 
 #[test]
 fn cloud_pull_store_worker_flushes_and_reopens_with_local_provider_secrets() {
-    use crate::runtime::{FlushBarrier, StoreConfig, StoreRuntime};
+    use crate::runtime::{FlushBarrier, LoadBootstrap, StoreConfig, StoreRuntime};
     use zzclawterm_core::{CloudLocalStore, LocalCloudSyncOptions};
 
     let source_dir = unique_temp_dir("worker-cloud-source");
@@ -2071,7 +2201,7 @@ fn encrypted_backup_opens_with_its_own_password_without_a_source_master_password
         ..Default::default()
     });
     source.save_connection(&saved).unwrap();
-    let backup_path = source_dir.join("encrypted.zz");
+    let backup_path = source_dir.join("encrypted.nya");
     source
         .export_encrypted_portable_snapshot_from_open_store(
             &backup_path,
@@ -2119,7 +2249,7 @@ fn encrypted_backup_import_reencrypts_retained_standalone_cloud_settings() {
     let mut imported = CloudSyncSettings::default();
     imported.webdav.password = Some("imported-webdav".into());
     source.save_cloud_sync_settings(imported.clone()).unwrap();
-    let backup_path = source_dir.join("encrypted.zz");
+    let backup_path = source_dir.join("encrypted.nya");
     source
         .export_encrypted_portable_snapshot_from_open_store(
             &backup_path,
@@ -2658,6 +2788,7 @@ fn load_decrypted_otp_entry_reads_legacy_otp_store() {
         otp_type: "totp".to_string(),
         issuer: "Example".to_string(),
         username: "deploy".to_string(),
+        prompt_regex: None,
         secret: Some(encrypt_for_test(b"JBSWY3DPEHPK3PXP", &master_key).into()),
         algorithm: "SHA1".to_string(),
         digits: 6,
@@ -2671,11 +2802,13 @@ fn load_decrypted_otp_entry_reads_legacy_otp_store() {
             .expect("meta")
             .insert(META_MASTER_KEY, master_key_token.as_str())
             .expect("insert master");
+        let mut legacy = serde_json::to_value(&entry).expect("legacy entry");
+        legacy.as_object_mut().unwrap().remove("prompt_regex");
         write_json_in_txn(
             &txn,
             OTP_ACCOUNTS_TABLE,
             &entity_key(OTP_PREFIX, "otp-1"),
-            &entry,
+            &legacy,
         )
         .expect("write otp");
         txn.commit().expect("commit");
@@ -2690,12 +2823,26 @@ fn load_decrypted_otp_entry_reads_legacy_otp_store() {
         .expect("entry");
     assert_eq!(decrypted.secret.as_deref(), Some("JBSWY3DPEHPK3PXP"));
     assert_eq!(decrypted.period, 30);
+    assert_eq!(decrypted.prompt_regex, None);
+    let pattern = "(?i)Verification code:";
+    let mut updated = listed[0].clone();
+    updated.prompt_regex = Some(pattern.into());
+    // An editor update without a replacement secret must retain the old secret.
+    updated.secret = None;
+    store.save_otp_entry(updated).expect("update pattern");
+    let updated = store
+        .load_decrypted_otp_entry_by_id("otp-1")
+        .unwrap()
+        .unwrap();
+    assert_eq!(updated.prompt_regex.as_deref(), Some(pattern));
+    assert_eq!(updated.secret.as_deref(), Some("JBSWY3DPEHPK3PXP"));
     store.increment_otp_counter("otp-1").expect("increment");
     let incremented = store
         .load_otp_entry_by_id("otp-1")
         .expect("load incremented")
         .expect("entry");
     assert_eq!(incremented.counter, 1);
+    assert_eq!(incremented.prompt_regex.as_deref(), Some(pattern));
 
     std::fs::remove_dir_all(dir).ok();
 }
@@ -3181,6 +3328,7 @@ fn window_material_defaults_ignore_legacy_preferences_and_preserve_unknown_field
 
 #[test]
 fn native_window_material_is_restored_from_backup_and_preserved_during_sync() {
+    use zzclawterm_core::models::window_material::WindowMaterial;
     use zzclawterm_core::portable_snapshot::PortableSnapshotKind;
     let dir = unique_temp_dir("native-material-snapshots");
     let store = ConnectionStore::open(&dir).unwrap();
@@ -3255,6 +3403,9 @@ fn window_decorations_default_and_roundtrip_without_discarding_future_data() {
 
 #[test]
 fn window_decorations_restore_from_backups_and_remain_local_during_sync() {
+    use zzclawterm_core::models::window_decoration::WindowDecoration;
+    use zzclawterm_core::portable_snapshot::PortableSnapshotKind;
+
     let dir = unique_temp_dir("window-decorations-snapshots");
     let store = ConnectionStore::open(&dir).unwrap();
     let mut settings = store.load_app_settings_summary().unwrap();
@@ -3345,6 +3496,63 @@ fn save_empty_search_engine_list_roundtrip() {
 }
 
 #[test]
+fn connection_type_layout_roundtrip_preserves_future_preferences_and_old_defaults() {
+    let dir = unique_temp_dir("settings-connection-types");
+    let store = ConnectionStore::open(&dir).unwrap();
+    let baseline = store.load_app_settings_summary().unwrap();
+    assert_eq!(baseline.connection_type_layout, Default::default());
+    let mut raw = store.load_settings_value().unwrap();
+    let layout = serde_json::json!({
+        "order": ["vnc", "spice", "ssh", "vnc"],
+        "hidden": ["telnet", "spice"], "future": {"mode": 3}
+    });
+    set_nested_json_value(
+        &mut raw,
+        &["general", "connection_type_layout"],
+        layout.clone(),
+    );
+    store.save_settings_value(&raw).unwrap();
+    let mut summary = store.load_app_settings_summary().unwrap();
+    summary.confirm_on_close = !summary.confirm_on_close;
+    let saved = store.save_general_settings(&summary).unwrap();
+    assert_eq!(saved.connection_type_layout, summary.connection_type_layout);
+    assert_eq!(
+        store.load_settings_value().unwrap()["general"]["connection_type_layout"],
+        layout
+    );
+    summary
+        .connection_type_layout
+        .move_relative(&["ssh", "telnet", "vnc", "ftp"], "ftp", false);
+    summary
+        .connection_type_layout
+        .set_visible(&["ssh", "telnet", "vnc", "ftp"], "ssh", false);
+    let saved = store.save_general_settings(&summary).unwrap();
+    assert_eq!(
+        saved
+            .connection_type_layout
+            .visible(&["ssh", "telnet", "vnc", "ftp"]),
+        ["vnc", "ftp"]
+    );
+    assert_eq!(
+        saved.connection_type_layout.extensions["future"],
+        serde_json::json!({"mode": 3})
+    );
+
+    // A malformed known field must not be silently replaced by an unrelated save.
+    set_nested_json_value(
+        &mut raw,
+        &["general", "connection_type_layout"],
+        serde_json::json!({"order": 42}),
+    );
+    store.save_settings_value(&raw).unwrap();
+    assert!(store.load_app_settings_summary().is_err());
+    assert!(store.save_general_settings(&summary).is_err());
+    assert_eq!(store.load_settings_value().unwrap(), raw);
+    drop(store);
+    std::fs::remove_dir_all(dir).ok();
+}
+
+#[test]
 fn save_general_and_diagnostics_settings_roundtrip() {
     let dir = unique_temp_dir("settings-general-diag");
     let store = ConnectionStore::open(&dir).expect("store");
@@ -3353,12 +3561,14 @@ fn save_general_and_diagnostics_settings_roundtrip() {
     summary.startup_restore_window_layout = false;
     summary.minimize_to_tray = true;
     summary.confirm_on_close = false;
+    summary.open_new_connection_after_save = true;
     summary.language = "zh-CN".to_string();
     let saved = store.save_general_settings(&summary).expect("save general");
     assert!(saved.startup_mode.restores_last_session());
     assert!(!saved.startup_restore_window_layout);
     assert!(saved.minimize_to_tray);
     assert!(!saved.confirm_on_close);
+    assert!(saved.open_new_connection_after_save);
     assert_eq!(saved.language, "zh-CN");
 
     summary = saved;
@@ -3375,6 +3585,10 @@ fn save_general_and_diagnostics_settings_roundtrip() {
     let raw = store.load_settings_value().expect("raw");
     assert_eq!(
         raw["general"]["minimize_to_tray"],
+        serde_json::Value::Bool(true)
+    );
+    assert_eq!(
+        raw["general"]["open_new_connection_after_save"],
         serde_json::Value::Bool(true)
     );
     assert_eq!(
@@ -3404,6 +3618,83 @@ fn save_general_and_diagnostics_settings_roundtrip() {
         zzclawterm_core::diagnostics::MIN_LOG_SHARD_BYTES
     );
 
+    std::fs::remove_dir_all(dir).ok();
+}
+
+#[test]
+fn save_general_settings_preserves_every_shipped_ui_language() {
+    let dir = unique_temp_dir("settings-ui-language-roundtrip");
+    let store = ConnectionStore::open(&dir).expect("store");
+    let mut summary = store.load_app_settings_summary().expect("load");
+
+    for language in ["en", "zh-CN", "zh-TW", "ja", "ko", "fr", "pt-BR"] {
+        summary.language = language.to_string();
+        let saved = store.save_general_settings(&summary).expect("save general");
+        assert_eq!(saved.language, language, "saved summary for {language}");
+        let raw = store.load_settings_value().expect("raw");
+        assert_eq!(
+            raw["ui"]["language"],
+            serde_json::Value::String(language.into()),
+            "persisted ui.language for {language}"
+        );
+    }
+
+    // Legacy aliases stay untouched in storage; the UI resolves them on read.
+    summary.language = "pt_BR".to_string();
+    let saved = store.save_general_settings(&summary).expect("save alias");
+    assert_eq!(saved.language, "pt_BR");
+    assert_eq!(
+        store.load_settings_value().expect("raw")["ui"]["language"],
+        serde_json::Value::String("pt_BR".into())
+    );
+
+    summary.language = "  ".to_string();
+    let saved = store
+        .save_general_settings(&summary)
+        .expect("save blank language");
+    assert_eq!(saved.language, "en");
+    drop(store);
+    std::fs::remove_dir_all(dir).ok();
+}
+
+#[test]
+fn header_and_workspace_layout_writes_preserve_each_others_fields_and_legacy_extensions() {
+    let dir = unique_temp_dir("settings-header-layout-ownership");
+    let store = ConnectionStore::open(&dir).expect("store");
+    let legacy = serde_json::json!({
+        "ui": {"left_width": 381, "header_status_mode": "host", "header_status_visible": false,
+            "activity_bar_layout": {"left_top": ["connections"], "future": 42},
+            "future_layout": {"enabled": true}},
+        "appearance": {"panel_multi_open": true, "future": "retained"},
+        "future": [1, 2, 3]
+    });
+    store.save_settings_value(&legacy).unwrap();
+    let mut draft = store.load_app_settings_summary().unwrap();
+    draft.ui_left_panel_width = 444;
+    draft.ui_header_status_mode = "datetime".into();
+    draft.ui_header_status_visible = true;
+    store.save_header_status_settings(&draft).unwrap();
+    let mut expected = legacy;
+    expected["ui"]["header_status_mode"] = serde_json::json!("datetime");
+    expected["ui"]["header_status_visible"] = serde_json::json!(true);
+    assert_eq!(store.load_settings_value().unwrap(), expected);
+
+    // A queued layout snapshot can outlive Apply/Cancel. Its header is never written.
+    draft.ui_header_status_mode = "host".into();
+    draft.ui_header_status_visible = false;
+    let saved = store.save_workspace_layout_settings(&draft).unwrap();
+    assert_eq!(saved.ui_left_panel_width, 444);
+    assert_eq!(saved.ui_header_status_mode, "datetime");
+    assert!(saved.ui_header_status_visible);
+    let raw = store.load_settings_value().unwrap();
+    assert_eq!(raw["ui"]["activity_bar_layout"]["future"], 42);
+    assert_eq!(raw["ui"]["future_layout"], expected["ui"]["future_layout"]);
+    assert_eq!(raw["appearance"]["future"], "retained");
+    assert_eq!(raw["future"], expected["future"]);
+    drop(store);
+    let reopened = ConnectionStore::open(&dir).unwrap();
+    assert_eq!(reopened.load_app_settings_summary().unwrap(), saved);
+    drop(reopened);
     std::fs::remove_dir_all(dir).ok();
 }
 
@@ -3502,6 +3793,7 @@ fn mac_matcher_loads_legacy_defaults_and_round_trips_without_losing_unknown_opti
         let summary = store.load_app_settings_summary().unwrap();
         assert!(summary.terminal_action_links_matchers.mac);
         assert!(!summary.terminal_action_links_enabled);
+        assert!(!summary.terminal_action_links_insert_commands);
     }
     store.save_settings_value(&serde_json::json!({"terminal": {
         "future_terminal_option": "keep",
@@ -3524,6 +3816,13 @@ fn mac_matcher_loads_legacy_defaults_and_round_trips_without_losing_unknown_opti
             serde_json::json!({"enabled": true})
         );
         assert_eq!(raw["terminal"]["future_terminal_option"], "keep");
+    }
+    for insert in [true, false] {
+        summary.terminal_action_links_insert_commands = insert;
+        let loaded = store.save_terminal_settings(&summary).unwrap();
+        assert_eq!(loaded.terminal_action_links_insert_commands, insert);
+        let raw = store.load_settings_value().unwrap();
+        assert_eq!(raw["terminal"]["action_links_insert_commands"], insert);
     }
     drop(store);
     std::fs::remove_dir_all(dir).unwrap();
@@ -3825,43 +4124,32 @@ fn header_status_settings_roundtrip_and_preserve_unknown_ui_fields() {
 }
 
 #[test]
-fn word_separators_preserve_empty_and_whitespace_through_saves_and_reopen() {
-    for separators in [" /_", "", " \t"] {
-        let dir = unique_temp_dir("word-separators");
-        let store = ConnectionStore::open(&dir).unwrap();
-        let defaults = store.load_app_settings_summary().unwrap();
-        assert!(!defaults.interaction_word_separators.is_empty());
-        store
-            .save_settings_value(&serde_json::json!({
-                "interaction": {
-                    "word_separators": separators,
-                    "right_click_paste": true,
-                    "future_setting": {"keep": true}
-                }
-            }))
-            .unwrap();
-        let settings = store.load_app_settings_summary().unwrap();
-        assert_eq!(settings.interaction_word_separators, separators);
+fn free_type_legacy_default_and_round_trip_preserve_unknown_settings() {
+    let dir = unique_temp_dir("free-type-settings");
+    let store = ConnectionStore::open(&dir).unwrap();
+    store
+        .save_settings_value(&serde_json::json!({
+            "interaction": {"future_option": {"enabled": true}},
+            "future_section": {"value": 42}
+        }))
+        .unwrap();
+    let mut settings = store.load_app_settings_summary().unwrap();
+    assert!(settings.interaction_free_type_enabled);
+    for enabled in [false, true] {
+        settings.interaction_free_type_enabled = enabled;
         let saved = store.save_interaction_settings(&settings).unwrap();
-        assert_eq!(saved.interaction_word_separators, separators);
-        let raw = store.load_settings_value().unwrap();
-        assert_eq!(raw["interaction"]["word_separators"], separators);
-        assert_eq!(raw["interaction"]["right_click_paste"], true);
+        assert_eq!(saved.interaction_free_type_enabled, enabled);
         assert_eq!(
-            raw["interaction"]["future_setting"],
-            serde_json::json!({"keep": true})
-        );
-        drop(store);
-        let reopened = ConnectionStore::open(&dir).unwrap();
-        assert_eq!(
-            reopened
+            store
                 .load_app_settings_summary()
                 .unwrap()
-                .interaction_word_separators,
-            separators
+                .interaction_free_type_enabled,
+            enabled
         );
-        drop(reopened);
-        std::fs::remove_dir_all(dir).ok();
+        let raw = store.load_settings_value().unwrap();
+        assert_eq!(raw["interaction"]["free_type_enabled"], enabled);
+        assert_eq!(raw["interaction"]["future_option"]["enabled"], true);
+        assert_eq!(raw["future_section"]["value"], 42);
     }
 }
 
@@ -3955,8 +4243,6 @@ fn app_settings_summary_reads_and_updates_host_key_policy() {
         },
         "terminal": {
             "x11_display": "localhost:1",
-            "x11_server_options": {"future_option": "keep"},
-            "x11_server_on_demand": false,
             "scrollback_lines": 8000,
             "keep_alive_mode": "strict",
             "keep_alive_interval": 45,
@@ -4031,15 +4317,6 @@ fn app_settings_summary_reads_and_updates_host_key_policy() {
     assert_eq!(summary.terminal_font_family, "Iosevka");
     assert_eq!(summary.terminal_font_size, 14);
     assert_eq!(summary.x11_display, "localhost:1");
-    // The retired on-demand key is kept as a load/save passthrough so it
-    // never vanishes from existing settings files.
-    assert!(!summary.x11_server_on_demand);
-    // The fixture predates the tray-icon key; it must default on.
-    assert!(summary.x11_server_tray_icon);
-    assert_eq!(
-        summary.x11_server_options,
-        zzclawterm_core::models::settings::x11::X11ServerOptions::default()
-    );
     assert_eq!(summary.terminal_scrollback_lines, 8000);
     assert_eq!(summary.terminal_keep_alive_mode, "strict");
     assert_eq!(summary.terminal_keep_alive_interval, 45);
@@ -4102,14 +4379,15 @@ fn app_settings_summary_reads_and_updates_host_key_policy() {
             .contains_key("conn-empty")
     );
     assert!(summary.interaction_copy_on_select);
-    // The stored fixture predates copy-feedback configuration and must default on.
-    assert!(summary.interaction_copy_success_notification);
     assert!(summary.interaction_right_click_paste);
     assert!(summary.interaction_allow_osc52_clipboard_write);
     assert!(!summary.interaction_terminal_zoom_enabled);
     assert!(!summary.interaction_command_suggestions_enabled);
     // The stored fixture predates the field, so it must default on.
     assert!(summary.interaction_credential_autofill_enabled);
+    // The new connection switch is opt-in: the fixture keeps saving without
+    // opening.
+    assert!(!summary.open_new_connection_after_save);
     assert_eq!(summary.interaction_command_suggestion_min_chars, 3);
     assert_eq!(summary.interaction_command_suggestion_max_chars, 80);
     assert_eq!(summary.interaction_word_separators, " .,:");
@@ -4126,6 +4404,7 @@ fn app_settings_summary_reads_and_updates_host_key_policy() {
     assert_eq!(summary.host_key_policy, "strict");
     assert_eq!(summary.transfer_download_path, "/tmp/downloads");
     assert!(summary.transfer_ask_save_location);
+    assert!(!summary.transfer_external_editor_auto_upload);
     assert_eq!(summary.transfer_duplicate_strategy, "rename");
     assert_eq!(summary.transfer_editor_type, "internal");
     assert_eq!(summary.transfer_internal_editor_font_size, 17);
@@ -4199,39 +4478,12 @@ fn app_settings_summary_reads_and_updates_host_key_policy() {
     let mut terminal_update = summary.clone();
     terminal_update.terminal_show_line_numbers = false;
     terminal_update.terminal_reconnect_restore_cwd = false;
-    terminal_update.x11_server_tray_icon = false;
-    terminal_update.x11_server_options = zzclawterm_core::models::settings::x11::X11ServerOptions {
-        clipboard: false,
-        primary: false,
-        native_opengl: false,
-        dpi: 144,
-    };
     store
         .save_terminal_settings(&terminal_update)
         .expect("save terminal settings");
-    let reloaded = store
-        .load_app_settings_summary()
-        .expect("reload terminal options");
-    assert_eq!(
-        reloaded.x11_server_options,
-        terminal_update.x11_server_options
-    );
-    assert_eq!(
-        store.load_settings_value().unwrap()["terminal"]["x11_server_options"]["future_option"],
-        "keep"
-    );
     let stored = store
         .load_settings_value()
         .expect("stored terminal settings");
-    assert_eq!(
-        json_path(&stored, &["terminal", "x11_server_tray_icon"]).and_then(|value| value.as_bool()),
-        Some(false)
-    );
-    assert_eq!(
-        json_path(&stored, &["terminal", "x11_server_on_demand"]).and_then(|value| value.as_bool()),
-        Some(false),
-        "the retired on-demand key must round-trip unchanged through unrelated saves"
-    );
     assert_eq!(
         json_path(&stored, &["terminal", "show_timestamp_milliseconds"])
             .and_then(|value| value.as_bool()),
@@ -4247,6 +4499,7 @@ fn app_settings_summary_reads_and_updates_host_key_policy() {
     let mut transfer_update = summary.clone();
     transfer_update.transfer_download_path = "/var/tmp/downloads".to_string();
     transfer_update.transfer_ask_save_location = false;
+    transfer_update.transfer_external_editor_auto_upload = true;
     transfer_update.transfer_duplicate_strategy = "overwrite".to_string();
     transfer_update.transfer_editor_type = "external".to_string();
     transfer_update.transfer_internal_editor_font_size = 19;
@@ -4263,6 +4516,7 @@ fn app_settings_summary_reads_and_updates_host_key_policy() {
         .expect("save transfer settings");
     assert_eq!(updated.transfer_download_path, "/var/tmp/downloads");
     assert!(!updated.transfer_ask_save_location);
+    assert!(updated.transfer_external_editor_auto_upload);
     assert_eq!(updated.transfer_duplicate_strategy, "overwrite");
     assert_eq!(updated.transfer_editor_type, "external");
     assert_eq!(updated.transfer_internal_editor_font_size, 19);
@@ -4617,7 +4871,6 @@ fn app_settings_summary_reads_and_updates_host_key_policy() {
     interaction_update.interaction_allow_osc52_clipboard_write = false;
     interaction_update.interaction_terminal_zoom_enabled = true;
     interaction_update.interaction_credential_autofill_enabled = false;
-    interaction_update.interaction_copy_success_notification = false;
     interaction_update.interaction_alt_as_meta = false;
     interaction_update.interaction_tab_double_click_action = "reconnect_session".to_string();
     interaction_update.interaction_default_encoding = "utf-8".to_string();
@@ -4625,7 +4878,6 @@ fn app_settings_summary_reads_and_updates_host_key_policy() {
         .save_interaction_settings(&interaction_update)
         .expect("save interaction settings");
     assert!(!saved_interaction.interaction_right_click_paste);
-    assert!(!saved_interaction.interaction_copy_success_notification);
     assert_eq!(
         saved_interaction.interaction_command_suggestion_min_chars,
         4
@@ -6405,7 +6657,7 @@ fn ai_settings_loads_and_normalizes_legacy_embedded_settings() {
     store.save_settings_value(&raw).expect("save raw settings");
 
     let loaded = store.load_ai_settings().expect("load ai");
-    assert_eq!(loaded.schema_version, 7);
+    assert_eq!(loaded.schema_version, 8);
     assert_eq!(loaded.active_profile_id, "ollama");
     assert_eq!(loaded.default_model_id.as_deref(), Some("ollama:llama3"));
     assert!(!loaded.provider_credentials.is_empty());
@@ -6465,7 +6717,7 @@ fn ai_settings_v6_preserves_unknown_fields_and_drops_explicitly_deprecated_field
     store.save_settings_value(&raw).expect("seed settings");
 
     let mut loaded = store.load_ai_settings().expect("load settings");
-    assert_eq!(loaded.schema_version, 7);
+    assert_eq!(loaded.schema_version, 8);
     assert_eq!(
         loaded.external_mcp.terminal_display_mode,
         zzclawterm_core::McpTerminalDisplayMode::Inline
@@ -6544,6 +6796,7 @@ fn quick_commands_round_trip_and_upsert_preserves_created_use_count() {
                 icon_tag: Some("terminal".to_string()),
                 pinned: Some(false),
                 execution_mode: Some("append".to_string()),
+                segmented_send: None,
                 raw_send: None,
                 source: Some("ai".to_string()),
                 risk_level: Some(zzclawterm_core::RiskLevel::Low),
@@ -6551,6 +6804,7 @@ fn quick_commands_round_trip_and_upsert_preserves_created_use_count() {
                 created_at: Some(111),
                 use_count: Some(7),
                 sort_order: Some(3),
+                extra: Default::default(),
             },
             Some(QuickCommandCategory {
                 id: "cat-shell".to_string(),
@@ -6577,6 +6831,7 @@ fn quick_commands_round_trip_and_upsert_preserves_created_use_count() {
                 icon_tag: Some("terminal".to_string()),
                 pinned: Some(true),
                 execution_mode: Some("append".to_string()),
+                segmented_send: None,
                 raw_send: None,
                 source: Some("manual".to_string()),
                 risk_level: Some(zzclawterm_core::RiskLevel::Medium),
@@ -6584,6 +6839,7 @@ fn quick_commands_round_trip_and_upsert_preserves_created_use_count() {
                 created_at: Some(999),
                 use_count: Some(99),
                 sort_order: Some(3),
+                extra: Default::default(),
             },
             Some(QuickCommandCategory {
                 id: "cat-shell".to_string(),
@@ -6621,14 +6877,15 @@ fn quick_commands_round_trip_and_upsert_preserves_created_use_count() {
 }
 
 #[test]
-fn quick_command_literal_mode_survives_storage_backup_and_sync_with_legacy_commands() {
-    let dir = unique_temp_dir("quick-command-literal");
+fn quick_command_options_survive_storage_backup_and_sync_with_legacy_commands() {
+    let dir = unique_temp_dir("quick-command-options");
     let store = ConnectionStore::open(&dir).unwrap();
     let config: QuickCommandsConfig = serde_json::from_value(serde_json::json!({
         "commands": [
             {"id":"legacy", "label":"Legacy", "command":"pwd"},
             {"id":"null", "label":"Null", "command":"pwd", "raw_send":null},
-            {"id":"literal", "label":"Literal", "command":"  {{变量}} C:\\temp\\p\n下一行  ", "raw_send":true}
+            {"id":"literal", "label":"Literal", "command":"  {{变量}} C:\\temp\\p\n下一行  ", "raw_send":true},
+            {"id":"segmented", "label":"Segmented", "command":"one\ntwo", "execution_mode":"append", "segmented_send":{"mode":"character","interval_ms":20}}
         ]
     })).unwrap();
     // Seed the legacy document as written by older versions, before a typed save.
@@ -6687,6 +6944,7 @@ fn quick_commands_export_matches_tauri_json_shape() {
             icon_tag: Some("terminal".to_string()),
             pinned: Some(true),
             execution_mode: Some("append".to_string()),
+            segmented_send: None,
             raw_send: None,
             source: Some("manual".to_string()),
             risk_level: Some(zzclawterm_core::RiskLevel::Low),
@@ -6694,6 +6952,7 @@ fn quick_commands_export_matches_tauri_json_shape() {
             created_at: Some(111),
             use_count: Some(7),
             sort_order: Some(3),
+            extra: Default::default(),
         }],
     })
     .expect("export serializes");
@@ -8562,7 +8821,7 @@ fn editing_keywords_preserves_both_values_of_the_retired_soft_wrap_setting() {
 fn tauri_ai_extensions_follow_account_and_model_ids_through_reorder_delete_and_backup() {
     let dir = unique_temp_dir("ai-tauri-fields");
     let restore_dir = unique_temp_dir("ai-tauri-restore");
-    let backup = dir.join("tauri-ai.zz");
+    let backup = dir.join("tauri-ai.nya");
     let store = ConnectionStore::open(&dir).unwrap();
     let mut raw = default_settings_value();
     raw["ai"] = serde_json::json!({
@@ -8796,7 +9055,7 @@ fn recording_input_opt_in_preserves_legacy_unknown_fields_sync_and_backup() {
     }
     drop(source);
     let backup_dir = unique_temp_dir("recording-settings-backup");
-    let backup_path = backup_dir.join("recording.zz");
+    let backup_path = backup_dir.join("recording.nya");
     let restore_dir = unique_temp_dir("recording-settings-restore");
     ConnectionStore::export_config_database(&source_dir, None, &backup_path).unwrap();
     ConnectionStore::import_config_database(&restore_dir, None, &backup_path).unwrap();
@@ -9038,6 +9297,59 @@ fn serial_reconnect_enter_defaults_off_and_preserves_saved_values_and_unknown_fi
             .load_app_settings_summary()
             .unwrap()
             .terminal_serial_reconnect_send_enter
+    );
+}
+
+#[test]
+fn terminal_command_rail_settings_preserve_legacy_and_unknown_data() {
+    let dir = unique_temp_dir("terminal-command-rail-settings");
+    {
+        let store = ConnectionStore::open(&dir).unwrap();
+        store
+            .save_settings_value(&serde_json::json!({"terminal": {"future": 42}}))
+            .unwrap();
+        let mut settings = store.load_app_settings_summary().unwrap();
+        assert!(settings.terminal_show_command_blocks);
+        for enabled in [false, true, false] {
+            settings.terminal_show_command_blocks = enabled;
+            store.save_terminal_settings(&settings).unwrap();
+            assert_eq!(
+                store
+                    .load_app_settings_summary()
+                    .unwrap()
+                    .terminal_show_command_blocks,
+                enabled
+            );
+            assert_eq!(
+                store.load_settings_value().unwrap()["terminal"]["future"],
+                42
+            );
+        }
+    }
+    let store = ConnectionStore::open(&dir).unwrap();
+    assert!(
+        !store
+            .load_app_settings_summary()
+            .unwrap()
+            .terminal_show_command_blocks
+    );
+    store.save_settings_value(&serde_json::json!({"terminal": {"show_command_blocks": {"future": true}, "other": 42}})).unwrap();
+    let mut fallback = store.load_app_settings_summary().unwrap();
+    assert!(fallback.terminal_show_command_blocks);
+    store.save_terminal_settings(&fallback).unwrap();
+    assert_eq!(
+        store.load_settings_value().unwrap()["terminal"]["show_command_blocks"],
+        serde_json::json!({"future": true})
+    );
+    fallback.terminal_show_command_blocks = false;
+    store.save_terminal_settings(&fallback).unwrap();
+    assert_eq!(
+        store.load_settings_value().unwrap()["terminal"]["show_command_blocks"],
+        false
+    );
+    assert_eq!(
+        store.load_settings_value().unwrap()["terminal"]["other"],
+        42
     );
 }
 
@@ -9694,6 +10006,51 @@ fn successfully_repaired_database_is_validated_and_keeps_saved_connections() {
 }
 
 #[test]
+fn quick_command_future_settings_survive_usage_updates_and_backups() {
+    let dir = unique_temp_dir("quick-command-future-settings");
+    let store = ConnectionStore::open(&dir).unwrap();
+    let source = serde_json::json!({"commands":[{"id":"future","label":"Future","command":"never","execution_mode":"append","segmented_send":{"version":2,"mode":"future","interval_ms":1,"extension":{"keep":true}},"future_property":{"keep":true}},{"id":"ordinary","label":"Ordinary","command":"pwd"}],"categories":[]});
+    let config: QuickCommandsConfig = serde_json::from_value(source.clone()).unwrap();
+    store.save_quick_commands(config).unwrap();
+    store.increment_quick_command_use_count("ordinary").unwrap();
+    let value = serde_json::to_value(store.load_quick_commands().unwrap()).unwrap();
+    assert_eq!(
+        value["commands"][0]["segmented_send"],
+        source["commands"][0]["segmented_send"]
+    );
+    assert_eq!(
+        value["commands"][0]["future_property"],
+        source["commands"][0]["future_property"]
+    );
+    for kind in [
+        zzclawterm_core::portable_snapshot::PortableSnapshotKind::Backup,
+        zzclawterm_core::portable_snapshot::PortableSnapshotKind::Sync,
+    ] {
+        let mut snapshot = store
+            .build_raw_portable_snapshot(kind, "future-test", "2.0.6")
+            .unwrap();
+        snapshot.recalculate_hash().unwrap();
+        let encoded = crate::portable_codec::encode_raw_portable_snapshot(&snapshot).unwrap();
+        let decoded = crate::portable_codec::decode_raw_portable_snapshot(&encoded).unwrap();
+        store
+            .save_quick_commands(QuickCommandsConfig::default())
+            .unwrap();
+        store.apply_raw_portable_snapshot(&decoded).unwrap();
+        let restored = serde_json::to_value(store.load_quick_commands().unwrap()).unwrap();
+        assert_eq!(
+            restored["commands"][0]["segmented_send"],
+            source["commands"][0]["segmented_send"]
+        );
+        assert_eq!(
+            restored["commands"][0]["future_property"],
+            source["commands"][0]["future_property"]
+        );
+    }
+    drop(store);
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
 fn networktools_settings_round_trip_preserves_unknown_subtree_keys() {
     let dir = unique_temp_dir("networktools-settings");
     let store = ConnectionStore::open(&dir).unwrap();
@@ -9768,4 +10125,151 @@ fn unsupported_networktools_documents_are_not_replaced_when_saving_defaults() {
         );
         assert_eq!(store.load_settings_value().unwrap(), raw);
     }
+}
+
+#[test]
+fn acp_profiles_encrypt_environment_and_preserve_backup_sync_and_future_fields() {
+    use zzclawterm_core::ai::external_agents::{AgentEnvironmentVariable, ExternalAgentProfile};
+    let dir = unique_temp_dir("acp-profile-secrets");
+    let store = ConnectionStore::open(&dir).unwrap();
+    let mut profile = ExternalAgentProfile::new("fixture-agent".into(), "future-strategy");
+    profile
+        .extra
+        .insert("future_option".into(), serde_json::json!({"version":9}));
+    profile.environment.push(AgentEnvironmentVariable {
+        id: "token-row".into(),
+        name: "AUTH_TOKEN".into(),
+        value: "acp-secret-fixture".into(),
+    });
+    let settings = AiSettings {
+        external_agents: Some(vec![profile]),
+        ..Default::default()
+    };
+    let saved = store.save_ai_settings(settings).unwrap();
+    assert!(
+        !store
+            .load_settings_value()
+            .unwrap()
+            .to_string()
+            .contains("acp-secret-fixture")
+    );
+    assert_eq!(store.load_ai_settings().unwrap(), saved);
+    assert_eq!(
+        store
+            .save_ai_settings(zzclawterm_core::mask_ai_settings(saved.clone()))
+            .unwrap(),
+        saved
+    );
+    let restored_dir = unique_temp_dir("acp-profile-restore");
+    let restored = ConnectionStore::open(&restored_dir).unwrap();
+    for kind in [PortableSnapshotKind::Backup, PortableSnapshotKind::Sync] {
+        let mut snapshot = store
+            .build_raw_portable_snapshot(kind, "fixture", "2.0.0")
+            .unwrap();
+        snapshot.recalculate_hash().unwrap();
+        assert!(!snapshot.entities["settings"].contains("acp-secret-fixture"));
+        restored.apply_raw_portable_snapshot(&snapshot).unwrap();
+        assert_eq!(restored.load_ai_settings().unwrap(), saved);
+    }
+    let mut invalid = saved.clone();
+    invalid.external_agents.as_mut().unwrap()[0].environment[0].name = "INVALID=NAME".into();
+    assert!(store.save_ai_settings(invalid).is_err());
+    assert_eq!(store.load_ai_settings().unwrap(), saved);
+    let mut masked = zzclawterm_core::mask_ai_settings(saved.clone());
+    masked.external_agents.as_mut().unwrap()[0].environment[0].id = "replacement".into();
+    let cleared = store.save_ai_settings(masked).unwrap();
+    assert!(
+        cleared.external_agents.unwrap()[0].environment[0]
+            .value
+            .is_empty()
+    );
+    store.save_ai_settings(saved.clone()).unwrap();
+    let mut corrupted = store.load_settings_value().unwrap();
+    corrupted["ai"]["external_agents"][0]["environment"][0]["value"] =
+        serde_json::json!("enc:v1:corrupt-fixture");
+    store.save_settings_value(&corrupted).unwrap();
+    assert!(store.load_ai_settings().is_err());
+    assert!(store.save_ai_settings(saved).is_err());
+    assert_eq!(store.load_settings_value().unwrap(), corrupted);
+}
+
+#[test]
+fn removed_acp_profiles_are_not_resurrected_by_legacy_enabled_flags() {
+    let dir = unique_temp_dir("acp-profile-removal");
+    let store = ConnectionStore::open(&dir).unwrap();
+    let mut settings = AiSettings::default();
+    settings.codex.enabled = true;
+    settings.external_agents = Some(vec![]);
+    store.save_ai_settings(settings).unwrap();
+    assert_eq!(
+        store.load_ai_settings().unwrap().external_agents,
+        Some(vec![])
+    );
+}
+
+#[test]
+fn settings_alternate_screen_policy_is_independent_and_preserves_legacy_documents() {
+    let dir = unique_temp_dir("settings-alternate-screen-policy");
+    let store = ConnectionStore::open(&dir).unwrap();
+    for alternate_scroll in [false, true] {
+        store
+            .save_settings_value(&serde_json::json!({
+                "interaction": {
+                    "alternate_scroll": alternate_scroll,
+                    "future_option": { "keep": 42 }
+                }
+            }))
+            .unwrap();
+        let mut settings = store.load_app_settings_summary().unwrap();
+        assert_eq!(settings.interaction_alternate_scroll, alternate_scroll);
+        assert!(!settings.interaction_disable_alternate_screen);
+        for disabled in [true, false] {
+            settings.interaction_disable_alternate_screen = disabled;
+            let saved = store.save_interaction_settings(&settings).unwrap();
+            assert_eq!(saved.interaction_alternate_scroll, alternate_scroll);
+            assert_eq!(saved.interaction_disable_alternate_screen, disabled);
+            let raw = store.load_settings_value().unwrap();
+            assert_eq!(raw["interaction"]["disable_alternate_screen"], disabled);
+            assert_eq!(raw["interaction"]["future_option"]["keep"], 42);
+        }
+    }
+    drop(store);
+    std::fs::remove_dir_all(dir).ok();
+}
+
+#[test]
+fn external_editor_auto_upload_defaults_off_and_survives_reopening() {
+    let dir = unique_temp_dir("external-editor-auto-upload");
+    {
+        let store = ConnectionStore::open(&dir).unwrap();
+        store
+            .save_settings_value(&serde_json::json!({
+                "transfer": {"default_editor": "code --wait", "future_option": [1, 2]},
+                "future_root": {"preserved": true}
+            }))
+            .unwrap();
+        let mut summary = store.load_app_settings_summary().unwrap();
+        assert!(!summary.transfer_external_editor_auto_upload);
+        summary.transfer_external_editor_auto_upload = true;
+        store.save_transfer_settings(&summary).unwrap();
+    }
+    {
+        let store = ConnectionStore::open(&dir).unwrap();
+        let mut summary = store.load_app_settings_summary().unwrap();
+        assert!(summary.transfer_external_editor_auto_upload);
+        assert_eq!(summary.transfer_default_editor, "code --wait");
+        let raw = store.load_settings_value().unwrap();
+        assert_eq!(raw["transfer"]["external_editor_auto_upload"], true);
+        assert_eq!(raw["transfer"]["future_option"], serde_json::json!([1, 2]));
+        assert_eq!(raw["future_root"]["preserved"], true);
+        summary.transfer_external_editor_auto_upload = false;
+        store.save_transfer_settings(&summary).unwrap();
+    }
+    let store = ConnectionStore::open(&dir).unwrap();
+    assert!(
+        !store
+            .load_app_settings_summary()
+            .unwrap()
+            .transfer_external_editor_auto_upload
+    );
 }

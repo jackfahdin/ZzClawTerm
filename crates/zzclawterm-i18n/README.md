@@ -1,6 +1,6 @@
 # zzclawterm-i18n
 
-Owns ZzClawTerm's six unchanged translation catalogs, legacy locale aliases, stable
+Owns ZzClawTerm's seven unchanged translation catalogs, legacy locale aliases, stable
 picker ordering and one-time preload. It has no workspace or GPUI dependencies.
 
 Call `preload()` before translating on a platform UI thread. The generated

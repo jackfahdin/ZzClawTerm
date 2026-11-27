@@ -34,6 +34,14 @@ Windows 便携版解压后运行 `ZzClawTerm.exe` 即可，配置数据保存在
 
 以前安装的 Tauri 安装版可以通过原有签名更新器迁移一次到 GPUI 安装版。旧 Tauri 便携更新器只允许更新单个主程序，无法携带 GPUI 必需的 RDP/VNC helper；请下载完整的 GPUI 便携 ZIP，并将旧目录中的 `data/` 复制到新目录，不能只替换 `ZzClawTerm.exe`。
 
+### 按需安装原生组件
+
+主安装包仅包含应用和 MCP helper。SPICE、RDP Builtin、VNC、Android 通过现有插件面板按需安装；Android 组件包含 ADB、投屏 helper 和 FFmpeg。首次连接会先询问是否下载，安装完成后继续仍然有效的连接。Windows Native RDP 使用系统组件，无需下载 RDP Builtin。
+
+插件面板支持查看下载进度、取消、启用/禁用、卸载，以及导入官方签名组件 ZIP。离线使用时，在包路径输入框中填写 ZIP 路径，再点击对应组件的导入按钮。组件必须兼容当前应用版本和目标平台。兼容的已安装版本会在应用升级后保留；组件更新由用户手动执行。
+
+旧版便携包首次迁移到精简包时，请先退出应用并备份完整 `data/`，将精简包解压到新目录，再把完整 `data/` 复制过去；不要复制旧 helper 和运行库。首次使用时重新安装组件。后续精简包更新会保留组件和用户数据。
+
 ### macOS
 
 从 [GitHub 仓库](https://github.com/jackfahdin/ZzClawTerm) 的 [Releases](https://github.com/jackfahdin/ZzClawTerm/releases) 下载 `.dmg` 安装包，然后将 ZzClawTerm 拖入 `/Applications`。

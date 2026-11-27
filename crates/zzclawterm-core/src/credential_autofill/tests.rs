@@ -1,8 +1,6 @@
 use super::{
-    CredentialPromptKind, credential_password_prompt_target_user,
-    credential_password_prompt_targets_user, credential_prompt_requests_password,
-    detect_credential_prompt_kind, extract_credential_prompt_text, find_matching_credentials,
-    find_password_only_fallback_credentials, validate_prompt_regex,
+    CredentialPromptKind, detect_credential_prompt_kind, extract_credential_prompt_text,
+    find_matching_credentials, validate_prompt_regex,
 };
 use crate::SavedCredential;
 
@@ -51,7 +49,33 @@ fn detects_username_and_chinese_password_prompts() {
 }
 
 #[test]
-fn matches_custom_regex_and_password_fallback() {
+fn detects_localized_sudo_and_unicode_password_prompts() {
+    let french_nbsp = "[sudo] Mot de passe de xxxx\u{00a0}:";
+    assert_eq!(
+        detect_credential_prompt_kind(french_nbsp),
+        Some(CredentialPromptKind::Password)
+    );
+    assert_eq!(
+        detect_credential_prompt_kind("[sudo] Mot\u{00a0}de\u{00a0}passe de user\u{202f}: "),
+        Some(CredentialPromptKind::Password)
+    );
+    assert_eq!(
+        detect_credential_prompt_kind("[sudo] CONTRASEÑA para alice:"),
+        Some(CredentialPromptKind::Password)
+    );
+    assert_eq!(
+        detect_credential_prompt_kind("[sudo] ПАРОЛЬ для alice:"),
+        Some(CredentialPromptKind::Password)
+    );
+    assert_eq!(
+        detect_credential_prompt_kind("Nom d'utilisateur\u{00a0}: "),
+        Some(CredentialPromptKind::Username)
+    );
+    assert!(super::is_default_password_prompt(french_nbsp));
+}
+
+#[test]
+fn matches_custom_regex_only() {
     let credentials = vec![
         cred("a", "alice", Some("login as"), Some("Password"), true, true),
         cred("b", "bob", None, None, true, true),
@@ -61,9 +85,6 @@ fn matches_custom_regex_and_password_fallback() {
         find_matching_credentials(&credentials, CredentialPromptKind::Password, "Password:");
     assert_eq!(password_matches.len(), 1);
     assert_eq!(password_matches[0].id, "a");
-
-    let fallback = find_password_only_fallback_credentials(&credentials);
-    assert_eq!(fallback.len(), 3);
 
     let username_matches =
         find_matching_credentials(&credentials, CredentialPromptKind::Username, "login as:");
@@ -79,143 +100,100 @@ fn validate_prompt_regex_rejects_empty_and_invalid() {
 }
 
 #[test]
-fn extracts_sudo_password_prompt_target_user() {
-    assert_eq!(
-        credential_password_prompt_target_user("[sudo] password for root:"),
-        Some("root".to_string())
-    );
-    assert_eq!(
-        credential_password_prompt_target_user("Password for alice:"),
-        Some("alice".to_string())
-    );
-    assert_eq!(
-        credential_password_prompt_target_user("Enter password for root@host:"),
-        Some("root@host".to_string())
-    );
-    assert_eq!(
-        credential_password_prompt_target_user("Enter password for user 'root':"),
-        Some("root".to_string())
-    );
-    assert_eq!(
-        credential_password_prompt_target_user("密码（root 的密码）"),
-        None
-    );
-}
-
-#[test]
-fn extracts_chinese_sudo_password_prompt_target_user() {
-    assert_eq!(
-        credential_password_prompt_target_user("用户 root 的密码："),
-        Some("root".to_string())
-    );
-    assert_eq!(
-        credential_password_prompt_target_user("账号 alice 的密码:"),
-        Some("alice".to_string())
-    );
-}
-
-#[test]
-fn plain_password_prompt_has_no_target_user() {
-    assert_eq!(credential_password_prompt_target_user("Password:"), None);
-    assert_eq!(credential_password_prompt_target_user("密码："), None);
-    assert!(!credential_password_prompt_targets_user(
-        "Password:",
-        "root"
-    ));
-}
-
-#[test]
-fn sudo_prompt_matches_only_the_named_user() {
-    assert!(credential_password_prompt_targets_user(
-        "[sudo] password for root:",
-        "root"
-    ));
-    assert!(!credential_password_prompt_targets_user(
-        "[sudo] password for root:",
-        "alice"
-    ));
-    assert!(credential_password_prompt_targets_user(
-        "用户 root 的密码：",
-        "root"
-    ));
-    assert!(!credential_password_prompt_targets_user(
-        "用户 root 的密码：",
-        "alice"
-    ));
-    assert!(credential_password_prompt_targets_user(
-        "Enter password for root@host:",
-        "root"
-    ));
-    assert!(credential_password_prompt_targets_user(
-        "[sudo] password for ROOT:",
-        "root"
-    ));
-    assert!(!credential_password_prompt_targets_user(
-        "[sudo] password for root:",
-        ""
-    ));
-}
-
-#[test]
-fn pin_prompts_name_no_password_target_user() {
-    // A PIN is not the account's login secret, so the prompt must not be read
-    // as asking for root's password.
-    assert_eq!(
-        credential_password_prompt_target_user("Enter PIN for root:"),
-        None
-    );
-    assert!(!credential_password_prompt_targets_user(
-        "Enter PIN for root:",
-        "root"
-    ));
-    assert_eq!(
-        credential_password_prompt_target_user("用户 root 的验证码："),
-        None
-    );
-}
-
-#[test]
-fn connection_password_gate_accepts_only_password_prompts() {
-    assert!(credential_prompt_requests_password(
-        "[sudo] password for root:"
-    ));
-    assert!(credential_prompt_requests_password("Password:"));
-    assert!(credential_prompt_requests_password("Password for alice:"));
-    assert!(credential_prompt_requests_password("Passphrase:"));
-    assert!(credential_prompt_requests_password("密码："));
-    assert!(credential_prompt_requests_password("用户 root 的密码："));
-    // No terminator, so nothing is being asked for yet.
-    assert!(!credential_prompt_requests_password("Password: \n"));
-    assert!(!credential_prompt_requests_password("Password accepted"));
-}
-
-#[test]
-fn connection_password_gate_rejects_otp_and_mfa_prompts() {
-    // `detect_credential_prompt_kind` still reports these as password prompts
-    // so a saved credential configured for them keeps matching; a connection
-    // password must not be offered.
-    for prompt in [
-        "OTP:",
-        "One-time password:",
-        "Verification code:",
-        "Authentication code:",
-        "Enter your PIN:",
-        "Enter PIN for root:",
-        "Passcode:",
-        "2FA code:",
-        "MFA code:",
-        "验证码：",
-        "动态口令：",
-        "动态码：",
-    ] {
-        assert_eq!(
-            detect_credential_prompt_kind(prompt),
+fn builtin_entry_points_share_unicode_word_and_phrase_rules() {
+    use super::is_default_password_prompt;
+    use super::matching::detect_live_prompt_kind;
+    for (prompts, expected) in [
+        (
+            &[
+                "[sudo] Mot\u{a0}de\u{202f}passe de alice :",
+                "MOT DE PASSE :",
+                "CONTRASEÑA:",
+                "ПАРОЛЬ:",
+                "Hasło:",
+                "Şifre:",
+                "Sifre:",
+                "Parolă:",
+                "Frase\u{a0}passe:",
+                "Parola d’ordine:",
+                "Enter password for user:",
+                "Passphrase:",
+                "OTP:",
+                "请输入密码：",
+                "验证码：",
+                "パスワード：",
+                "비밀번호:",
+            ][..],
             Some(CredentialPromptKind::Password),
-            "expected {prompt} to stay a password prompt kind"
-        );
-        assert!(
-            !credential_prompt_requests_password(prompt),
-            "expected {prompt} to refuse a connection password"
-        );
+        ),
+        (
+            &[
+                "Nom d’utilisateur:",
+                "Benutzername:",
+                "Nombre de usuario:",
+                "Nome de usuário:",
+                "Nome utente:",
+                "Имя пользователя:",
+                "Kullanıcı adı:",
+                "Login as:",
+                "User name:",
+                "Account:",
+                "用户名：",
+            ][..],
+            Some(CredentialPromptKind::Username),
+        ),
+        (
+            &[
+                "Parola da cercare:",
+                "Parolamento:",
+                "Utilisateurs:",
+                "Utilisateur connecté:",
+                "Benutzer online:",
+                "Usuario actual:",
+                "Utente corrente:",
+                "Пользователь подключён:",
+                "Kullanıcı:",
+                "Sifreleme:",
+                "парольный:",
+                "épassword:",
+                "passwordé:",
+                "Spinning:",
+                "hotpot:",
+                "enduser:",
+                "myaccount:",
+                "[sudo] Mot de passe de alice",
+                "$ ",
+            ][..],
+            None,
+        ),
+    ] {
+        for prompt in prompts {
+            assert_eq!(detect_live_prompt_kind(prompt), expected, "live: {prompt}");
+            assert_eq!(
+                detect_credential_prompt_kind(prompt),
+                expected,
+                "output: {prompt}"
+            );
+            assert_eq!(
+                is_default_password_prompt(prompt),
+                expected == Some(CredentialPromptKind::Password),
+                "default: {prompt}"
+            );
+        }
     }
+}
+
+#[test]
+fn builtin_entry_points_preserve_their_text_extraction_policies() {
+    use super::matching::detect_live_prompt_kind;
+    assert_eq!(
+        detect_live_prompt_kind("Password:\n"),
+        Some(CredentialPromptKind::Password)
+    );
+    assert_eq!(detect_credential_prompt_kind("Password:\n"), None);
+    assert_eq!(detect_credential_prompt_kind("Password:\r\n$ "), None);
+    assert_eq!(
+        detect_credential_prompt_kind("\x1b[32mMot de passe:\x1b[0m"),
+        Some(CredentialPromptKind::Password)
+    );
 }

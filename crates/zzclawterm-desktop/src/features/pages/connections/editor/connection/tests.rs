@@ -143,6 +143,47 @@ fn draw_editor(app: &Entity<ZzClawTermApp>, vcx: &mut VisualTestContext) {
 }
 
 #[gpui::test]
+fn connection_type_layout_clicks_reordered_tabs_and_keeps_narrow_selection(
+    cx: &mut TestAppContext,
+) {
+    let test_dir = TestConfigDir::new("zzclawterm-connection-type-layout-view");
+    let (app, vcx) = hosted_editor(cx, test_dir.path(), 900., 680., 12.);
+    vcx.update(|_, cx| {
+        app.update(cx, |app, cx| {
+            for kind in ConnectionKindTab::ALL {
+                if !matches!(kind, ConnectionKindTab::Ftp | ConnectionKindTab::Local) {
+                    app.settings.set_connection_type_visible(kind, false);
+                }
+            }
+            while app
+                .settings
+                .move_connection_type(ConnectionKindTab::Ftp, false)
+            {}
+            app.set_connection_editor_kind(ConnectionKindTab::Local, cx);
+        });
+    });
+    draw_editor(&app, vcx);
+    let tabs = vcx.debug_bounds("connection-editor-protocols").unwrap();
+    vcx.simulate_click(
+        point(tabs.left() + tabs.size.width / 4., tabs.top() + px(16.)),
+        Modifiers::default(),
+    );
+    vcx.update(|_, cx| {
+        app.update(cx, |app, cx| {
+            assert_eq!(
+                app.connection_state.active_editor_draft().unwrap().kind,
+                ConnectionKindTab::Ftp
+            );
+            // Render the same draft through the narrow path and observe the shared selection.
+            let draft = app.connection_state.active_editor_draft().unwrap();
+            let _ = app.connection_editor_panel(draft, (640., 680.), cx);
+            let select = app.selects.field(&"connection-editor-kind".into()).unwrap();
+            assert_eq!(select.read(cx).selected_value(), Some("ftp"));
+        });
+    });
+}
+
+#[gpui::test]
 fn telnet_network_page_and_select_focus_work_in_raw_tcp_mode(cx: &mut TestAppContext) {
     use crate::models::ConnectionEditorSection;
     let test_dir = TestConfigDir::new("zzclawterm-telnet-network-editor");
@@ -311,9 +352,17 @@ fn protocol_selectors(kind: ConnectionKindTab) -> (&'static str, &'static str) {
             "connection-editor-rdp-section",
             "connection-editor-rdp-advanced",
         ),
+        ConnectionKindTab::Spice => (
+            "connection-editor-spice-section",
+            "connection-editor-spice-security",
+        ),
         ConnectionKindTab::Vnc => (
             "connection-editor-vnc-section",
             "connection-editor-vnc-advanced",
+        ),
+        ConnectionKindTab::Ftp => (
+            "connection-editor-ftp-section",
+            "connection-editor-ftp-filename-encoding",
         ),
     }
 }
@@ -353,10 +402,20 @@ fn editor(group_id: Option<&str>, pending_group_name: Option<&str>) -> Connectio
         username: String::new(),
         domain: String::new(),
         auth_mode: "password".to_string(),
+        ftp_initial_directory: String::new(),
+        ftp_local_initial_directory: String::new(),
+        ftp_passive_mode: "auto".to_string(),
+        ftp_filename_encoding_mode: "auto".to_string(),
+        ftp_filename_encoding: "UTF-8".to_string(),
+        ftp_ascii_mode: false,
+        ftp_security_mode: "none".to_string(),
+        ftp_tls_version: "auto".to_string(),
+        ftp_connect_timeout_ms: "15000".to_string(),
         rdp_backend: "builtin".to_string(),
         rdp_security: Default::default(),
         rdp_display: Default::default(),
         rdp_clipboard: Default::default(),
+        rdp_redirection: Default::default(),
         rdp_reconnect: Default::default(),
 
         vnc_security: Default::default(),
@@ -365,6 +424,7 @@ fn editor(group_id: Option<&str>, pending_group_name: Option<&str>) -> Connectio
         vnc_reconnect: Default::default(),
         vnc_shared: true,
         vnc_view_only: false,
+        spice: Default::default(),
         password_source: ConnectionEditorPasswordSource::Ask,
         password_id: None,
         account_id: None,
@@ -1527,6 +1587,25 @@ fn account_dropdown_escape_closes_the_menu_before_the_connection_editor(cx: &mut
 }
 
 #[gpui::test]
+fn ftp_passive_mode_select_routes_to_the_editor_draft(cx: &mut TestAppContext) {
+    let test_dir = TestConfigDir::new("zzclawterm-ftp-passive-select");
+    let (app, vcx) = hosted_editor(cx, test_dir.path(), 640., 720., 12.);
+    vcx.update(|_, cx| {
+        app.update(cx, |app, cx| {
+            app.set_connection_editor_kind(ConnectionKindTab::Ftp, cx);
+            app.set_connection_editor_section(crate::models::ConnectionEditorSection::Advanced, cx);
+            app.on_select_changed("connection-editor-ftp-passive-mode", Some("epsv"), cx);
+            let passive_mode = app
+                .connection_state
+                .active_editor_draft()
+                .map(|editor| editor.ftp_passive_mode.clone());
+            assert_eq!(passive_mode.as_deref(), Some("epsv"));
+        });
+    });
+    draw_editor(&app, vcx);
+}
+
+#[gpui::test]
 fn vnc_no_authentication_hides_password_controls_without_losing_the_draft(cx: &mut TestAppContext) {
     let test_dir = TestConfigDir::new("zzclawterm-vnc-auth-draft");
     let (app, vcx) = hosted_editor(cx, test_dir.path(), 640., 720., 12.);
@@ -1736,6 +1815,7 @@ fn connection_editor_categories_fit_wide_and_compact_viewports() {
                 ConnectionKindTab::Serial,
                 ConnectionKindTab::Rdp,
                 ConnectionKindTab::Vnc,
+                ConnectionKindTab::Ftp,
             ] {
                 vcx.update(|_, cx| {
                     app.update(cx, |app, cx| app.set_connection_editor_kind(kind, cx))

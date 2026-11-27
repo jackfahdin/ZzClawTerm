@@ -26,7 +26,9 @@ use super::{
 
 mod input;
 
-pub(in crate::features) use input::TerminalMouseReportRequest;
+pub(in crate::features) use input::{
+    StagedCommandInput, StagedQuickCommandWriteError, TerminalMouseReportRequest,
+};
 #[cfg(test)]
 use input::{
     lost_mouse_report_release_button, mouse_report_allowed_by_alt,
@@ -561,12 +563,24 @@ impl ZzClawTermApp {
         &self,
         session_id: &str,
     ) -> TerminalProtocolState {
-        self.terminal
+        let state = self
+            .terminal
             .view
             .views
             .get(session_id)
             .map(|view| view.protocol_state)
-            .unwrap_or_else(|| TerminalProtocolState::from_screen(&self.terminal.view.screen))
+            .unwrap_or_else(|| TerminalProtocolState::from_screen(&self.terminal.view.screen));
+        self.apply_alternate_scroll_setting(state)
+    }
+
+    /// DECSET 1007 is honoured only while the user keeps the setting on; the
+    /// view's own state keeps tracking the remote's mode untouched.
+    fn apply_alternate_scroll_setting(
+        &self,
+        mut state: TerminalProtocolState,
+    ) -> TerminalProtocolState {
+        state.alternate_scroll &= self.settings.summary().interaction_alternate_scroll;
+        state
     }
 
     pub(in crate::features) fn open_terminal_actions(
@@ -720,8 +734,9 @@ impl ZzClawTermApp {
         session_id: &str,
         cx: &mut Context<Self>,
     ) -> Entity<TerminalSurface> {
-        if let Some(surface) = self.terminal.view.surfaces.get(session_id) {
-            return surface.clone();
+        if let Some(surface) = self.terminal.view.surfaces.get(session_id).cloned() {
+            self.sync_terminal_keyword_source(session_id, &surface, cx);
+            return surface;
         }
         let layout_cache = self
             .terminal
@@ -774,7 +789,54 @@ impl ZzClawTermApp {
             .view
             .surfaces
             .insert(session_id.to_string(), surface.clone());
+        self.sync_terminal_keyword_source(session_id, &surface, cx);
         surface
+    }
+
+    pub(in crate::features) fn sync_terminal_keyword_source(
+        &self,
+        session_id: &str,
+        surface: &Entity<TerminalSurface>,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(view) = self.terminal.view.views.get(session_id) else {
+            return;
+        };
+        let rules = view.keyword_highlights.snapshot();
+        let enabled = self.settings.keyword_config().enabled;
+        surface.update(cx, |surface, cx| {
+            surface.set_keyword_highlight_source(enabled, rules, cx);
+        });
+    }
+
+    pub(in crate::features) fn set_session_keyword_rules(
+        &mut self,
+        session_id: &str,
+        rules: Vec<zzclawterm_core::models::KeywordHighlightRule>,
+        cx: &mut Context<Self>,
+    ) {
+        if let Some(view) = self.terminal.view.views.get_mut(session_id)
+            && view.keyword_highlights.replace(rules)
+        {
+            self.sync_terminal_surface_paint(session_id, cx);
+        }
+    }
+
+    pub(in crate::features) fn session_keyword_rules(
+        &self,
+        session_id: &str,
+    ) -> Option<&[zzclawterm_core::models::KeywordHighlightRule]> {
+        self.terminal
+            .view
+            .views
+            .get(session_id)
+            .map(|view| view.keyword_highlights.rules())
+    }
+
+    pub(in crate::features) fn refresh_terminal_keyword_sources(&self, cx: &mut Context<Self>) {
+        for (id, surface) in &self.terminal.view.surfaces {
+            self.sync_terminal_keyword_source(id, surface, cx);
+        }
     }
 
     pub(in crate::features) fn remove_terminal_surface(&mut self, session_id: &str) {
@@ -800,6 +862,7 @@ impl ZzClawTermApp {
         session_id: &str,
         cx: &mut Context<Self>,
     ) -> bool {
+        self.refresh_terminal_local_mode(session_id, cx);
         if session_id.is_empty() {
             return false;
         }
@@ -855,6 +918,7 @@ impl ZzClawTermApp {
         let bold_weight = self.settings.summary().terminal_font_weight_bold as f32;
         let bold_default_foreground = self.settings.summary().bold_default_foreground;
         let minimum_contrast_ratio = self.settings.terminal_minimum_contrast_ratio();
+        let show_command_blocks = self.settings.summary().terminal_show_command_blocks;
         let show_line_numbers = self.settings.summary().terminal_show_line_numbers;
         let max_line_number_digits = view.max_line_number_digits;
         let show_timestamps = self.settings.summary().terminal_show_timestamps;
@@ -878,7 +942,7 @@ impl ZzClawTermApp {
         let has_new = view.has_new_while_scrolled;
         let performance_overlay = view.performance_overlay;
         let skipped = view.skipped_output_chars;
-        let protocol_state = view.protocol_state;
+        let protocol_state = self.apply_alternate_scroll_setting(view.protocol_state);
         let search_matches = if is_active && !input_latency_active && self.terminal.search.open {
             self.terminal_find_highlights()
         } else {
@@ -953,6 +1017,7 @@ impl ZzClawTermApp {
                 minimum_contrast_ratio,
                 cell_width: cell_w,
                 cell_height: cell_h,
+                show_command_blocks,
                 show_line_numbers,
                 max_line_number_digits,
                 show_timestamps,
@@ -1094,6 +1159,7 @@ impl ZzClawTermApp {
         session_id: &str,
         cx: &mut Context<Self>,
     ) {
+        self.refresh_terminal_local_mode(session_id, cx);
         if session_id.is_empty() {
             return;
         }
@@ -1128,7 +1194,8 @@ impl ZzClawTermApp {
         let has_new = view.map(|v| v.has_new_while_scrolled).unwrap_or(false);
         let performance_overlay = view.and_then(|v| v.performance_overlay);
         let skipped = view.map(|v| v.skipped_output_chars).unwrap_or(0);
-        let protocol_state = view.map(|v| v.protocol_state).unwrap_or_default();
+        let protocol_state =
+            self.apply_alternate_scroll_setting(view.map(|v| v.protocol_state).unwrap_or_default());
         let target_line = view.and_then(|v| v.target_line);
         let command_blocks = view.map(|v| v.command_blocks.clone()).unwrap_or_default();
         let zebra_stripes_enabled = self.settings.summary().terminal_zebra_stripes_enabled;
@@ -1270,6 +1337,7 @@ impl ZzClawTermApp {
         let bold_weight = self.settings.summary().terminal_font_weight_bold as f32;
         let bold_default_foreground = self.settings.summary().bold_default_foreground;
         let minimum_contrast_ratio = self.settings.terminal_minimum_contrast_ratio();
+        let show_command_blocks = self.settings.summary().terminal_show_command_blocks;
         let show_line_numbers = self.settings.summary().terminal_show_line_numbers;
         let max_line_number_digits = view.map_or(1, |view| view.max_line_number_digits);
         let show_timestamps = self.settings.summary().terminal_show_timestamps;
@@ -1340,6 +1408,7 @@ impl ZzClawTermApp {
                     minimum_contrast_ratio,
                     cell_width: cell_w,
                     cell_height: cell_h,
+                    show_command_blocks,
                     show_line_numbers,
                     max_line_number_digits,
                     show_timestamps,
@@ -1615,6 +1684,7 @@ impl ZzClawTermApp {
                 minimum_contrast_ratio,
                 cell_width: cell_w,
                 cell_height: cell_h,
+                show_command_blocks,
                 show_line_numbers,
                 max_line_number_digits,
                 show_timestamps,

@@ -32,7 +32,12 @@ impl Drop for ReleaseGate {
 
 struct Peer {
     gate: Arc<Gate>,
-    channels: Vec<Channel<server::Msg>>,
+}
+
+const LIFECYCLE_OUTPUT_REQUEST: &[u8] = b"lifecycle-output";
+
+fn lifecycle_output() -> Vec<u8> {
+    b"synthetic SSH output 0123456789 abcdefghijklmnopqrstuvwxyz\r\n".repeat(16384)
 }
 
 impl server::Handler for Peer {
@@ -52,7 +57,9 @@ impl server::Handler for Peer {
             self.gate.entered.notify_one();
             self.gate.release.notified().await;
         }
-        self.channels.push(channel);
+        // Handler callbacks consume the messages. Retaining an unread Channel
+        // would fill its bounded duplicate queue and stall the whole connection.
+        drop(channel);
         reply.accept().await;
         Ok(())
     }
@@ -88,6 +95,9 @@ impl server::Handler for Peer {
         if data == b"existing-session-input" {
             self.gate.received.notify_one();
         }
+        if data == LIFECYCLE_OUTPUT_REQUEST {
+            return session.data(channel, lifecycle_output());
+        }
         session.data(channel, data.to_vec())
     }
 }
@@ -105,6 +115,9 @@ async fn server(gate: Arc<Gate>) -> (SshSessionConfig, tokio::task::JoinHandle<(
         let config = Arc::new(server::Config {
             keys: vec![key],
             auth_rejection_time: Duration::ZERO,
+            // Exercise callback-only handling even when one unread message
+            // would backpressure the session before its next request.
+            channel_buffer_size: 1,
             ..Default::default()
         });
         loop {
@@ -112,16 +125,9 @@ async fn server(gate: Arc<Gate>) -> (SshSessionConfig, tokio::task::JoinHandle<(
             let config = config.clone();
             let gate = gate.clone();
             peers.spawn(async move {
-                let peer = server::run_stream(
-                    config,
-                    socket,
-                    Peer {
-                        gate,
-                        channels: Vec::new(),
-                    },
-                )
-                .await
-                .unwrap();
+                let peer = server::run_stream(config, socket, Peer { gate })
+                    .await
+                    .unwrap();
                 let _ = peer.await;
             });
         }
@@ -307,4 +313,138 @@ async fn failed_registration_reaps_the_ready_worker_without_publishing_a_session
             .is_empty()
     );
     peer.abort();
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn ssh_worker_can_release_the_last_multiplex_owner_without_panicking() {
+    let (config, peer) = server(Arc::new(Gate::default())).await;
+    tokio::task::spawn_blocking(move || {
+        let manager = SessionManager::new();
+        let connection = open_ssh_multiplex_handle(config.clone()).unwrap();
+        let runtime = Arc::downgrade(&connection.inner.runtime);
+        let session = manager
+            .create_ssh_session_with_multiplex(config, connection)
+            .unwrap();
+        let Some(crate::session::ManagedSession::Ssh(mut transport)) =
+            manager.sessions.lock().unwrap().remove(&session.id)
+        else {
+            panic!("expected SSH transport");
+        };
+        transport.command_tx.close();
+        // The normal close path discards join errors. Observe the worker here
+        // so a panic while dropping its last runtime owner fails this test.
+        transport.worker_thread.take().unwrap().join().unwrap();
+        assert!(runtime.upgrade().is_none());
+    })
+    .await
+    .unwrap();
+    peer.abort();
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+#[ignore = "real SSH lifecycle stress runs separately in CI on every OS"]
+async fn repeated_detached_close_releases_shared_and_independent_ssh_owners() {
+    use crate::SessionEvent;
+    use std::collections::HashMap;
+    use std::time::Instant;
+    let (config, server_task) = server(Arc::new(Gate::default())).await;
+    tokio::task::spawn_blocking(move || {
+        let manager = SessionManager::new();
+        let payload = lifecycle_output();
+        for shared in [false, true] {
+            for round in 0..20 {
+                let first = open_ssh_multiplex_handle(config.clone()).unwrap();
+                let second = if shared {
+                    first.clone()
+                } else {
+                    open_ssh_multiplex_handle(config.clone()).unwrap()
+                };
+                let connections = [first, second];
+                let observations: Vec<_> = connections
+                    .iter()
+                    .map(|h| {
+                        (
+                            Arc::downgrade(&h.inner),
+                            Arc::downgrade(&h.inner.runtime),
+                            Arc::downgrade(&h.inner.target),
+                        )
+                    })
+                    .collect();
+                let sessions: Vec<_> = connections
+                    .iter()
+                    .map(|h| {
+                        manager
+                            .create_ssh_session_with_multiplex(config.clone(), h.clone())
+                            .unwrap()
+                    })
+                    .collect();
+                for session in &sessions {
+                    // Request server output with a small input. Echoing a MiB
+                    // in both directions can wedge the fixture's SSH flushes
+                    // against smaller OS socket buffers before either side reads.
+                    manager
+                        .write_raw(&session.id, LIFECYCLE_OUTPUT_REQUEST)
+                        .unwrap();
+                }
+                let deadline = Instant::now() + Duration::from_secs(10);
+                let mut received: HashMap<_, Vec<u8>> = sessions
+                    .iter()
+                    .map(|session| (session.id.clone(), Vec::new()))
+                    .collect();
+                while received.values().any(|bytes| bytes.len() < payload.len())
+                    && Instant::now() < deadline
+                {
+                    for event in manager.drain_events(256).unwrap().events {
+                        if let SessionEvent::Output { session_id, data } = event {
+                            received.get_mut(&session_id).unwrap().extend(data);
+                        }
+                    }
+                    if received.values().any(|bytes| bytes.len() < payload.len()) {
+                        std::thread::sleep(Duration::from_millis(1));
+                    }
+                }
+                for bytes in received.values() {
+                    assert!(
+                        bytes == &payload,
+                        "incorrect SSH output in round {round}, shared={shared}: received {} of {} bytes",
+                        bytes.len(),
+                        payload.len()
+                    );
+                }
+                for session in &sessions {
+                    manager.close_detached(&session.id).unwrap();
+                }
+                assert!(manager.list_sessions().unwrap().is_empty());
+                for handle in &connections {
+                    handle.disconnect().unwrap();
+                }
+                drop(connections);
+                let deadline = Instant::now() + Duration::from_secs(10);
+                while observations.iter().any(|(inner, runtime, target)| {
+                    inner.strong_count() != 0
+                        || runtime.strong_count() != 0
+                        || target.strong_count() != 0
+                }) && Instant::now() < deadline
+                {
+                    std::thread::sleep(Duration::from_millis(1));
+                }
+                for (inner, runtime, target) in observations {
+                    assert_eq!(
+                        (
+                            inner.strong_count(),
+                            runtime.strong_count(),
+                            target.strong_count()
+                        ),
+                        (0, 0, 0),
+                        "SSH objects retained in round {round}, shared={shared}"
+                    );
+                }
+                drop(manager.drain_events(256).unwrap());
+            }
+        }
+    })
+    .await
+    .unwrap();
+    server_task.abort();
+    let _ = server_task.await;
 }

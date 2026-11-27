@@ -335,7 +335,7 @@ fn decode_workers() -> &'static DecodeWorkerPool {
     DECODE_WORKERS.get_or_init(DecodeWorkerPool::new)
 }
 
-/// Decode encoded image bytes (NYAR RGBA / PNG/JPEG/GIF/BMP) into a BGRA `RenderImage`.
+/// Decode encoded image bytes (ZZCT/NYAR RGBA or PNG/JPEG/GIF/BMP) into a BGRA `RenderImage`.
 pub fn decode_render_image(data: &[u8]) -> Option<Arc<RenderImage>> {
     if data.is_empty() {
         return None;
@@ -387,10 +387,10 @@ fn decoded_rgba_bytes(width: u32, height: u32) -> Option<u64> {
     (bytes <= MAX_DECODED_IMAGE_BYTES).then_some(bytes)
 }
 
-/// ZzClawTerm intermediate raster container produced by the Sixel decoder:
-/// `NYAR` + width:u32le + height:u32le + RGBA8 pixels.
+/// ZzClawTerm ZZCT or upstream NYAR raster container:
+/// magic + width:u32le + height:u32le + RGBA8 pixels.
 fn unpack_nyar(data: &[u8]) -> Option<(u32, u32, Vec<u8>)> {
-    if data.len() < 12 || &data[..4] != b"ZZCT" {
+    if data.len() < 12 || (&data[..4] != b"ZZCT" && &data[..4] != b"NYAR") {
         return None;
     }
     let width = u32::from_le_bytes(data[4..8].try_into().ok()?);
@@ -512,7 +512,7 @@ fn cached_render_image_poll(placement_id: u64, content_id: u64) -> CachedRenderI
 #[cfg(test)]
 mod tests {
     use gpui::RenderImage;
-    use std::time::{Duration, Instant};
+    use zzclawterm_terminal::TerminalScreen;
 
     use super::{
         CachedRenderImage, DecodeCache, MAX_DECODE_CACHE_ENTRIES, MAX_DECODED_IMAGE_BYTES,
@@ -521,6 +521,7 @@ mod tests {
     };
     use std::sync::Arc;
     use std::sync::Mutex;
+    use std::time::{Duration, Instant};
 
     static TEST_CACHE_LOCK: Mutex<()> = Mutex::new(());
 
@@ -585,7 +586,7 @@ mod tests {
     }
 
     fn tiny_nyar(pixel: [u8; 4]) -> Vec<u8> {
-        let mut data = b"ZZCT".to_vec();
+        let mut data = b"NYAR".to_vec();
         data.extend_from_slice(&1u32.to_le_bytes());
         data.extend_from_slice(&1u32.to_le_bytes());
         data.extend_from_slice(&pixel);
@@ -669,6 +670,27 @@ mod tests {
     }
 
     #[test]
+    fn decodes_chunked_kitty_png_from_terminal_snapshot() {
+        let mut terminal = TerminalScreen::new(20, 8);
+        // A 1x1 PNG with a half-transparent red pixel.
+        terminal.advance(
+            b"\x1b_Ga=T,t=d,f=100,i=42,c=2,r=1,C=1,q=2,m=1;iVBORw0KGgoAAAANSUhEUgAAAAEAAAAB\x1b\\",
+        );
+        assert!(terminal.snapshot().images.is_empty());
+        terminal.advance(b"\x1b_Gm=1;CAYAAAAfFcSJAAAADUlEQVR4nGP4z8DQ\x1b\\");
+        terminal.advance(b"\x1b_Gm=0;AAAEgQGALFXOsAAAAABJRU5ErkJggg==\x1b\\");
+
+        let snapshot = terminal.snapshot();
+        let [placement] = snapshot.images.as_slice() else {
+            panic!("expected one Kitty placement");
+        };
+        let image = decode_render_image(&placement.data).expect("decode Kitty PNG for GPUI");
+        assert_eq!(image.frame_count(), 1);
+        let size = image.size(0);
+        assert_eq!((u32::from(size.width), u32::from(size.height)), (1, 1));
+    }
+
+    #[test]
     fn rejects_png_that_expands_past_decode_budget() {
         let width = 1025;
         let height = 1025;
@@ -682,7 +704,7 @@ mod tests {
 
     #[test]
     fn rejects_nyar_that_expands_past_decode_budget() {
-        let mut data = b"ZZCT".to_vec();
+        let mut data = b"NYAR".to_vec();
         data.extend_from_slice(&1025u32.to_le_bytes());
         data.extend_from_slice(&1025u32.to_le_bytes());
         assert!(decode_render_image(&data).is_none());
@@ -808,12 +830,16 @@ mod tests {
 
     #[test]
     fn decodes_nyar_rgba_from_sixel_path() {
-        // 1x1 blue pixel packed as NYAR.
-        let data = tiny_nyar([0, 0, 255, 255]);
-        let image = decode_render_image(&data).expect("decode nyar");
-        assert_eq!(image.frame_count(), 1);
-        let size = image.size(0);
-        assert_eq!(u32::from(size.width), 1);
-        assert_eq!(u32::from(size.height), 1);
+        for magic in [b"ZZCT", b"NYAR"] {
+            let mut data = magic.to_vec();
+            data.extend_from_slice(&1u32.to_le_bytes());
+            data.extend_from_slice(&1u32.to_le_bytes());
+            data.extend_from_slice(&[0, 0, 255, 255]);
+            let image = decode_render_image(&data).expect("decode nyar");
+            assert_eq!(image.frame_count(), 1);
+            let size = image.size(0);
+            assert_eq!(u32::from(size.width), 1);
+            assert_eq!(u32::from(size.height), 1);
+        }
     }
 }

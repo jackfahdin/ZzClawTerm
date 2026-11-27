@@ -10,6 +10,57 @@ use zzclawterm_core::{
     terminal_mouse_report_should_send, terminal_wire_write_disposition,
 };
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(in crate::features) enum StagedCommandInput {
+    Text,
+    Literal,
+    Bytes,
+}
+
+pub(in crate::features) enum StagedQuickCommandWriteError {
+    Backpressure,
+    ReadingMode,
+    Failed(String),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(in crate::features) enum TerminalInputBlockReason {
+    ReadingMode,
+}
+
+impl From<TerminalInputBlockReason> for String {
+    fn from(_: TerminalInputBlockReason) -> Self {
+        rust_i18n::t!("terminalCtx.localModeStatus").to_string()
+    }
+}
+impl From<TerminalInputBlockReason> for StagedQuickCommandWriteError {
+    fn from(_: TerminalInputBlockReason) -> Self {
+        Self::ReadingMode
+    }
+}
+
+impl From<String> for StagedQuickCommandWriteError {
+    fn from(value: String) -> Self {
+        Self::Failed(value)
+    }
+}
+
+impl From<&str> for StagedQuickCommandWriteError {
+    fn from(value: &str) -> Self {
+        Self::Failed(value.to_string())
+    }
+}
+
+impl StagedQuickCommandWriteError {
+    fn message(self) -> String {
+        match self {
+            Self::Backpressure => "transport input queue is full".into(),
+            Self::ReadingMode => rust_i18n::t!("terminalCtx.localModeStatus").to_string(),
+            Self::Failed(message) => message,
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum MouseReportWriteResult {
     NotHandled,
@@ -85,11 +136,27 @@ pub(super) fn terminal_should_track_command_suggestion_input(
 }
 
 impl ZzClawTermApp {
+    /// Authorize application input before changing editing/recording state.
+    /// Protocol responses use their separate transport path and remain enabled.
+    pub(in crate::features) fn ensure_terminal_input_allowed(
+        &self,
+        session_id: &str,
+    ) -> Result<(), TerminalInputBlockReason> {
+        if self.terminal.local_mode.is_active_for(Some(session_id)) {
+            return Err(TerminalInputBlockReason::ReadingMode);
+        }
+        Ok(())
+    }
+
     pub(in crate::features) fn active_terminal_input_blocked(&self) -> bool {
         self.active_workspace_tab()
             .is_some_and(|key| !crate::models::WorkspaceTabId::from_layout_key(&key).is_session())
             || self.session.start_has_active_pending()
             || self.session.start_has_active_failed()
+            || self
+                .terminal
+                .local_mode
+                .is_active_for(self.session.active_id())
     }
 
     pub(in crate::features) fn send_terminal_input(
@@ -268,6 +335,9 @@ impl ZzClawTermApp {
         track_suggestions: bool,
         cx: &mut Context<Self>,
     ) -> bool {
+        if self.active_terminal_input_blocked() {
+            return false;
+        }
         let input_started_at = Instant::now();
         // Key protocol modes are session-local (application cursor/keypad,
         // Kitty keyboard). Re-encode for each sync peer instead of broadcasting
@@ -526,7 +596,10 @@ impl ZzClawTermApp {
         delta_lines: i32,
         cx: &mut Context<Self>,
     ) -> bool {
-        if delta_lines == 0 || session_id.is_empty() {
+        if delta_lines == 0
+            || session_id.is_empty()
+            || self.terminal.local_mode.is_active_for(Some(session_id))
+        {
             return false;
         }
         if self.session.is_disconnected(session_id) {
@@ -756,7 +829,8 @@ impl ZzClawTermApp {
             motion,
             modifiers,
         } = report;
-        if session_id.is_empty()
+        if self.terminal.local_mode.is_active_for(Some(session_id))
+            || session_id.is_empty()
             || !mouse_report_allowed_by_alt(
                 self.settings.summary().interaction_mouse_events_require_alt,
                 modifiers.alt,
@@ -933,6 +1007,7 @@ impl ZzClawTermApp {
         session_id: &str,
         bytes: &[u8],
     ) -> Result<(), String> {
+        self.ensure_terminal_input_allowed(session_id)?;
         if let Some(state) = self.terminal.editing.sessions.get_mut(session_id) {
             state.suggestion_fill = None;
         }
@@ -947,6 +1022,7 @@ impl ZzClawTermApp {
         session_id: &str,
         bytes: &[u8],
     ) -> Result<(), String> {
+        self.ensure_terminal_input_allowed(session_id)?;
         if let Some(state) = self.terminal.editing.sessions.get_mut(session_id) {
             state.suggestion_fill = None;
         }
@@ -954,17 +1030,46 @@ impl ZzClawTermApp {
         self.write_session_raw_input_recorded(session_id, &encoded)
     }
 
-    /// Only the current script owner may bypass cancellation by competing input.
-    pub(in crate::features) fn write_staged_quick_command_input(
+    /// Registered scripts and shared send runs bypass cancellation by competing input.
+    pub(in crate::features) fn try_write_staged_quick_command_input(
         &mut self,
         session_id: &str,
         bytes: &[u8],
         run_id: u64,
-    ) -> Result<(), String> {
+        input: StagedCommandInput,
+    ) -> Result<(), StagedQuickCommandWriteError> {
+        self.ensure_terminal_input_allowed(session_id)?;
         if !self.commands.owns_staged_quick_command(session_id, run_id) {
             return Err("quick command cancelled by newer input".into());
         }
-        self.write_guarded_terminal_input(session_id, bytes)
+        if let Some(state) = self.terminal.editing.sessions.get_mut(session_id) {
+            state.suggestion_fill = None;
+        }
+        if input != StagedCommandInput::Text {
+            let encoded = if input == StagedCommandInput::Bytes {
+                bytes.to_vec()
+            } else {
+                self.encode_session_outgoing(session_id, bytes)?
+            };
+            self.write_session_raw_input_recorded_guarded_typed(session_id, &encoded)
+        } else {
+            if self
+                .mcp
+                .capabilities
+                .terminal_executions
+                .capturing(session_id)
+                && bytes != b"\x03"
+            {
+                return Err("An automatic command is capturing this terminal".into());
+            }
+            if !bytes.is_empty() {
+                self.mcp
+                    .capabilities
+                    .terminal_executions
+                    .note_manual_takeover(session_id);
+            }
+            self.write_terminal_input_recorded_typed(session_id, bytes, None)
+        }
     }
 
     fn write_guarded_terminal_input(
@@ -972,6 +1077,7 @@ impl ZzClawTermApp {
         session_id: &str,
         bytes: &[u8],
     ) -> Result<(), String> {
+        self.ensure_terminal_input_allowed(session_id)?;
         if self
             .mcp
             .capabilities
@@ -996,6 +1102,7 @@ impl ZzClawTermApp {
         bytes: &[u8],
         command: Option<&str>,
     ) -> Result<(), String> {
+        self.ensure_terminal_input_allowed(session_id)?;
         self.commands.cancel_staged_quick_command(session_id);
         self.write_terminal_input_recorded_impl(session_id, bytes, command)
     }
@@ -1025,8 +1132,19 @@ impl ZzClawTermApp {
         bytes: &[u8],
         command: Option<&str>,
     ) -> Result<(), String> {
+        self.write_terminal_input_recorded_typed(session_id, bytes, command)
+            .map_err(StagedQuickCommandWriteError::message)
+    }
+
+    fn write_terminal_input_recorded_typed(
+        &mut self,
+        session_id: &str,
+        bytes: &[u8],
+        command: Option<&str>,
+    ) -> Result<(), StagedQuickCommandWriteError> {
+        self.ensure_terminal_input_allowed(session_id)?;
         if self.security.screen_locked() {
-            return Err("screen locked".to_string());
+            return Err("screen locked".to_string().into());
         }
         // Charset-encode paste/typed text; pure ASCII CSI/mouse reports pass through.
         if self.recording_input_is_sensitive(session_id) {
@@ -1056,14 +1174,13 @@ impl ZzClawTermApp {
         } else {
             bytes.to_vec()
         };
-        if let Err(error) = self
-            .session
-            .manager()
-            .write(session_id, &encoded)
-            .map_err(|error| self.terminal_session_write_error_text(session_id, error))
-        {
+        if let Err(error) = self.session.manager().write(session_id, &encoded) {
+            if error.is_backpressure() {
+                return Err(StagedQuickCommandWriteError::Backpressure);
+            }
+            let error = self.terminal_session_write_error_text(session_id, error);
             self.record_terminal_session_write_failure(session_id, "input", &error);
-            return Err(error);
+            return Err(error.into());
         }
         if !bytes.is_empty() {
             self.terminal.cancel_serial_reconnect_enter(session_id);
@@ -1125,7 +1242,27 @@ impl ZzClawTermApp {
         session_id: &str,
         bytes: &[u8],
     ) -> Result<(), String> {
+        self.ensure_terminal_input_allowed(session_id)?;
         self.commands.cancel_staged_quick_command(session_id);
+        self.write_session_raw_input_recorded_guarded(session_id, bytes)
+    }
+
+    /// The staged writer has already checked ownership and must not cancel itself.
+    fn write_session_raw_input_recorded_guarded(
+        &mut self,
+        session_id: &str,
+        bytes: &[u8],
+    ) -> Result<(), String> {
+        self.write_session_raw_input_recorded_guarded_typed(session_id, bytes)
+            .map_err(StagedQuickCommandWriteError::message)
+    }
+
+    fn write_session_raw_input_recorded_guarded_typed(
+        &mut self,
+        session_id: &str,
+        bytes: &[u8],
+    ) -> Result<(), StagedQuickCommandWriteError> {
+        self.ensure_terminal_input_allowed(session_id)?;
         if self
             .mcp
             .capabilities
@@ -1142,18 +1279,17 @@ impl ZzClawTermApp {
                 .note_manual_takeover(session_id);
         }
         if self.security.screen_locked() {
-            return Err("screen locked".to_string());
+            return Err("screen locked".to_string().into());
         }
         let disposition = terminal_wire_write_disposition(TerminalWireWriteKind::RawInput);
         debug_assert!(!disposition.encode_session_charset);
-        if let Err(error) = self
-            .session
-            .manager()
-            .write_raw(session_id, bytes)
-            .map_err(|error| self.terminal_session_write_error_text(session_id, error))
-        {
+        if let Err(error) = self.session.manager().write_raw(session_id, bytes) {
+            if error.is_backpressure() {
+                return Err(StagedQuickCommandWriteError::Backpressure);
+            }
+            let error = self.terminal_session_write_error_text(session_id, error);
             self.record_terminal_session_write_failure(session_id, "raw input", &error);
-            return Err(error);
+            return Err(error.into());
         }
         if !bytes.is_empty() {
             self.terminal.cancel_serial_reconnect_enter(session_id);
@@ -1179,6 +1315,7 @@ impl ZzClawTermApp {
         session_id: &str,
         bytes: &[u8],
     ) -> Result<(), String> {
+        self.ensure_terminal_input_allowed(session_id)?;
         self.commands.cancel_staged_quick_command(session_id);
         if self
             .mcp
@@ -1238,7 +1375,9 @@ impl ZzClawTermApp {
             .is_some_and(|session| {
                 !matches!(
                     session.kind,
-                    zzclawterm_transport::SessionKind::Rdp | zzclawterm_transport::SessionKind::Vnc
+                    zzclawterm_transport::SessionKind::Rdp
+                        | zzclawterm_transport::SessionKind::Vnc
+                        | zzclawterm_transport::SessionKind::Spice
                 )
             });
         if !is_terminal {
@@ -1288,6 +1427,7 @@ impl ZzClawTermApp {
         recording_bytes: &[u8],
         literal: bool,
     ) -> Result<(), String> {
+        self.ensure_terminal_input_allowed(session_id)?;
         if let Some(state) = self.terminal.editing.sessions.get_mut(session_id) {
             state.suggestion_fill = None;
         }
@@ -1590,44 +1730,6 @@ impl ZzClawTermApp {
         match self.write_session_input_recorded(&session_id, &bytes) {
             Ok(()) => {
                 self.record_command_history_from_bytes(Some(&session_id), &bytes);
-                let terminal_status_changed =
-                    self.set_terminal_status_if_changed(format!("sent {} byte(s)", bytes.len()));
-                self.arm_terminal_input_wake(cx);
-                if terminal_status_changed {
-                    cx.notify();
-                }
-                true
-            }
-            Err(error) => {
-                if self.set_terminal_status_if_changed(format!("input failed: {error}")) {
-                    cx.notify();
-                }
-                false
-            }
-        }
-    }
-
-    pub(in crate::features) fn send_terminal_raw_input_to_session(
-        &mut self,
-        session_id: String,
-        bytes: Vec<u8>,
-        cx: &mut Context<Self>,
-    ) -> bool {
-        if bytes.is_empty() {
-            return false;
-        }
-        if self.session.is_disconnected(&session_id) {
-            if self.set_terminal_status_if_changed(
-                "session disconnected — reconnect before sending".to_string(),
-            ) {
-                cx.notify();
-            }
-            return false;
-        }
-        self.terminal.view.frame_pipeline.arm_output_event_wake();
-
-        match self.write_session_raw_input_recorded(&session_id, &bytes) {
-            Ok(()) => {
                 let terminal_status_changed =
                     self.set_terminal_status_if_changed(format!("sent {} byte(s)", bytes.len()));
                 self.arm_terminal_input_wake(cx);

@@ -12,7 +12,7 @@ pub(crate) use actions::*;
 pub(crate) const WORKSPACE_KEY_CONTEXT: &str = "ZzClawWorkspace";
 pub(crate) const FILE_EXPLORER_KEY_CONTEXT: &str = "FileExplorer";
 pub(crate) const SAVED_CONNECTIONS_KEY_CONTEXT: &str = "SavedConnections";
-pub(crate) const MODAL_KEY_CONTEXT: &str = "ZzClawModal";
+pub(crate) use zzclawterm_ui::overlay::MODAL_KEY_CONTEXT;
 pub(crate) const SCREEN_LOCKED_KEY_CONTEXT: &str = "ScreenLocked";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -27,6 +27,7 @@ pub(crate) enum ShortcutId {
     TerminalCommandNext,
     TerminalCommandSelect,
     TerminalSelectAll,
+    TerminalLocalMode,
     ManageSyncGroups,
     ShowCommandSuggestions,
     ToggleRecording,
@@ -49,6 +50,7 @@ pub(crate) enum ShortcutId {
     ToggleRightSidebar,
     TogglePaneFocus,
     ToggleNativeFullscreen,
+    ToggleRdpFullscreen,
     ZoomIn,
     ZoomOut,
     ResetZoom,
@@ -75,6 +77,7 @@ impl ShortcutId {
             Self::TerminalCommandNext => "terminal.commandNav.next",
             Self::TerminalCommandSelect => "terminal.commandNav.select",
             Self::TerminalSelectAll => "terminal.selectAll",
+            Self::TerminalLocalMode => "terminal.localMode",
             Self::ManageSyncGroups => "terminal.manageSyncGroups",
             Self::ShowCommandSuggestions => "terminal.showCommandSuggestions",
             Self::ToggleRecording => "terminal.recording.toggle",
@@ -97,6 +100,7 @@ impl ShortcutId {
             Self::ToggleRightSidebar => "view.toggleRightSidebar",
             Self::TogglePaneFocus => "view.togglePaneFocus",
             Self::ToggleNativeFullscreen => "view.toggleNativeFullscreen",
+            Self::ToggleRdpFullscreen => "view.toggleRdpFullscreen",
             Self::ZoomIn => "view.zoomIn",
             Self::ZoomOut => "view.zoomOut",
             Self::ResetZoom => "view.resetZoom",
@@ -385,7 +389,7 @@ macro_rules! shortcut {
     };
 }
 
-pub(crate) const SHORTCUT_REGISTRY: [ShortcutDefinition; 43] = [
+pub(crate) const SHORTCUT_REGISTRY: [ShortcutDefinition; 45] = [
     shortcut!(
         TerminalCopy,
         Terminal,
@@ -495,6 +499,17 @@ pub(crate) const SHORTCUT_REGISTRY: [ShortcutDefinition; 43] = [
         "meta+shift+a",
         Supported,
         "Selects the visible terminal grid."
+    ),
+    shortcut!(
+        TerminalLocalMode,
+        Terminal,
+        "settings.shortcutLabels.localMode",
+        Terminal,
+        ShortcutKind::Direct,
+        "ctrl+enter",
+        "meta+enter",
+        Supported,
+        "Toggles keyboard-driven local selection mode."
     ),
     shortcut!(
         ManageSyncGroups,
@@ -737,6 +752,17 @@ pub(crate) const SHORTCUT_REGISTRY: [ShortcutDefinition; 43] = [
         "ctrl+meta+f",
         Supported,
         "Toggles native fullscreen."
+    ),
+    shortcut!(
+        ToggleRdpFullscreen,
+        View,
+        "settings.shortcutLabels.toggleRdpFullscreen",
+        Workspace,
+        ShortcutKind::Direct,
+        "ctrl+shift+alt+f11",
+        "ctrl+shift+alt+f11",
+        Supported,
+        "Toggles RDP fullscreen."
     ),
     shortcut!(
         ZoomIn,
@@ -1100,7 +1126,14 @@ fn keystroke_matches(event: &Keystroke, binding: &Keystroke) -> bool {
 }
 
 fn gpui_bindings(resolved: &ResolvedKeymap, cx: &App) -> Vec<KeyBinding> {
-    let mut bindings = Vec::new();
+    // Suppress inherited UI Copy without synthesizing a key event. User bindings
+    // are registered after this guard, so a declined Ctrl+C Copy action falls
+    // through to the original terminal KeyDown (including repeat/IME metadata).
+    let mut bindings = vec![KeyBinding::new(
+        "ctrl-c",
+        gpui::NoAction,
+        ShortcutScope::Terminal.context(),
+    )];
     for shortcut in &resolved.shortcuts {
         let definition = SHORTCUT_REGISTRY
             .iter()
@@ -1165,6 +1198,16 @@ fn binding_for_action(
         };
     }
     match id {
+        ShortcutId::TerminalCopy
+            if chord.keystroke().key == "c"
+                && chord.keystroke().modifiers
+                    == (Modifiers {
+                        control: true,
+                        ..Modifiers::default()
+                    }) =>
+        {
+            binding!(TerminalCopyOrInterrupt)
+        }
         ShortcutId::TerminalCopy => binding!(TerminalCopy),
         ShortcutId::TerminalPaste => binding!(TerminalPaste),
         ShortcutId::TerminalPasteSelected => binding!(TerminalPasteSelected),
@@ -1175,6 +1218,7 @@ fn binding_for_action(
         ShortcutId::TerminalCommandNext => binding!(TerminalCommandNext),
         ShortcutId::TerminalCommandSelect => binding!(TerminalCommandSelect),
         ShortcutId::TerminalSelectAll => binding!(TerminalSelectAll),
+        ShortcutId::TerminalLocalMode => binding!(TerminalLocalMode),
         ShortcutId::ManageSyncGroups => binding!(ManageSyncGroups),
         ShortcutId::ShowCommandSuggestions => binding!(ShowCommandSuggestions),
         ShortcutId::ToggleRecording => binding!(ToggleRecording),
@@ -1197,6 +1241,7 @@ fn binding_for_action(
         ShortcutId::ToggleRightSidebar => binding!(ToggleRightSidebar),
         ShortcutId::TogglePaneFocus => binding!(TogglePaneFocus),
         ShortcutId::ToggleNativeFullscreen => binding!(ToggleNativeFullscreen),
+        ShortcutId::ToggleRdpFullscreen => binding!(ToggleRdpFullscreen),
         ShortcutId::ZoomIn => binding!(ZoomIn),
         ShortcutId::ZoomOut => binding!(ZoomOut),
         ShortcutId::ResetZoom => binding!(ResetZoom),
@@ -1479,7 +1524,7 @@ mod tests {
 
     #[test]
     fn registry_is_complete_unique_and_has_valid_platform_defaults() {
-        assert_eq!(SHORTCUT_REGISTRY.len(), 43);
+        assert_eq!(SHORTCUT_REGISTRY.len(), 45);
         let mut ids = HashSet::new();
         for definition in SHORTCUT_REGISTRY {
             assert!(ids.insert(definition.id));
@@ -1496,6 +1541,21 @@ mod tests {
                 Some(definition.id)
             );
         }
+    }
+
+    #[test]
+    fn rdp_fullscreen_shortcut_is_ctrl_shift_alt_f11() {
+        let definition = SHORTCUT_REGISTRY
+            .iter()
+            .find(|definition| definition.id == ShortcutId::ToggleRdpFullscreen)
+            .expect("RDP fullscreen shortcut is registered");
+        assert_eq!(definition.id.as_str(), "view.toggleRdpFullscreen");
+        let binding = definition.default_binding();
+        let keystroke = binding.chords()[0].keystroke();
+        assert_eq!(keystroke.key, "f11");
+        assert!(keystroke.modifiers.control);
+        assert!(keystroke.modifiers.shift);
+        assert!(keystroke.modifiers.alt);
     }
 
     #[gpui::test]
@@ -1607,11 +1667,13 @@ mod tests {
             }
             let mac = definition.default_binding_for(ShortcutPlatform::MacOs);
             assert!(
-                definition.id == ShortcutId::ToggleNativeFullscreen
-                    || mac
-                        .chords()
-                        .iter()
-                        .all(|chord| !chord.keystroke().modifiers.control),
+                matches!(
+                    definition.id,
+                    ShortcutId::ToggleNativeFullscreen | ShortcutId::ToggleRdpFullscreen
+                ) || mac
+                    .chords()
+                    .iter()
+                    .all(|chord| !chord.keystroke().modifiers.control),
                 "{}",
                 definition.id.as_str()
             );
@@ -2088,6 +2150,64 @@ mod tests {
                     .is_empty()
             );
             assert_eq!(resolve_invocation(&resolved, &chord, &contexts), None);
+        }
+    }
+
+    #[gpui::test]
+    fn ctrl_c_copy_fallback_is_exact_and_preserves_nested_input_bindings(
+        cx: &mut gpui::TestAppContext,
+    ) {
+        use super::TerminalCopyOrInterrupt;
+        let terminal_contexts = [
+            KeyContext::parse("Root").unwrap(),
+            KeyContext::parse("Terminal").unwrap(),
+        ];
+        for source in [
+            "ctrl+c",
+            "ctrl+shift+c",
+            "ctrl+alt+c",
+            "meta+c",
+            "fn+ctrl+c",
+        ] {
+            let resolved =
+                ResolvedKeymap::resolve(&HashMap::from([("terminal.copy".into(), source.into())]));
+            let chord = ShortcutBinding::parse(source).unwrap().chords()[0]
+                .keystroke()
+                .clone();
+            let mut bindings = vec![
+                KeyBinding::new("ctrl-c", zzclawterm_ui::ZzClawCopy, Some("Root")),
+                KeyBinding::new("ctrl-c", zzclawterm_ui::ZzClawCopy, Some("Input")),
+            ];
+            bindings.extend(cx.update(|cx| gpui_bindings(&resolved, cx)));
+            let keymap = Keymap::new(bindings);
+            let (actions, pending) =
+                keymap.bindings_for_input(std::slice::from_ref(&chord), &terminal_contexts);
+            assert!(!pending);
+            assert_eq!(actions.len(), 1);
+            if source == "ctrl+c" {
+                assert!(actions[0].action().partial_eq(&TerminalCopyOrInterrupt));
+            } else {
+                assert!(actions[0].action().partial_eq(&TerminalCopy));
+                assert!(
+                    keymap
+                        .bindings_for_input(
+                            &[gpui::Keystroke::parse("ctrl-c").unwrap()],
+                            &terminal_contexts
+                        )
+                        .0
+                        .is_empty()
+                );
+            }
+            let mut contexts = terminal_contexts.to_vec();
+            contexts.push(KeyContext::parse("Input").unwrap());
+            let (actions, _) =
+                keymap.bindings_for_input(&[gpui::Keystroke::parse("ctrl-c").unwrap()], &contexts);
+            assert!(actions[0].action().partial_eq(&zzclawterm_ui::ZzClawCopy));
+            assert!(
+                actions
+                    .iter()
+                    .all(|binding| !binding.action().partial_eq(&TerminalCopyOrInterrupt))
+            );
         }
     }
 
