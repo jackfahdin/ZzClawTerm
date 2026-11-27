@@ -15,6 +15,15 @@ from scripts.ci import test_scripts
 
 
 class NativeTestRunnerTests(unittest.TestCase):
+    def test_windows_msi_suite_requires_windows_and_wix(self):
+        with patch.object(sys, "argv", ["test_scripts", "--suite", "windows-msi"]), \
+                patch.object(sys, "platform", "linux"), \
+                patch.object(test_scripts.shutil, "which", return_value=None), \
+                contextlib.redirect_stderr(io.StringIO()) as output, self.assertRaises(SystemExit) as error:
+            test_scripts.main()
+        self.assertNotEqual(error.exception.code, 0)
+        self.assertIn("windows-msi requires Windows and tools: wix", output.getvalue())
+
     def test_android_ffmpeg_suite_requires_real_windows_build_tools(self):
         with patch.object(sys, "argv", ["test_scripts", "--suite", "android-ffmpeg"]), \
                 patch.object(sys, "platform", "win32"), \

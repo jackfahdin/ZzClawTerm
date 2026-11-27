@@ -137,6 +137,7 @@ class PackageNativeTests(unittest.TestCase):
                     else:
                         self.assertEqual(environment["ZZCLAWTERM_COMPONENT_TARGET"], target)
 
+    @unittest.skipUnless(sys.platform == "win32" and shutil.which("wix"), "requires Windows and WiX 6.0.2")
     def test_portable_packages_match_shared_contract_for_both_architectures(self) -> None:
         for target in ("x86_64-pc-windows-msvc", "aarch64-pc-windows-msvc"):
             with self.subTest(target=target), staged_package(target) as (root, binary, info):
@@ -146,8 +147,6 @@ class PackageNativeTests(unittest.TestCase):
                     actual = {entry.filename for entry in archive.infolist()
                               if not entry.is_dir()}
                 self.assertEqual(actual, package_native.windows_portable.archive_files(target))
-
-    @unittest.skipUnless(shutil.which("makensis"), "NSIS is not installed")
 
     def test_semver_resolves_application_identity(self) -> None:
         for version in ("2.0.0", "2.0.1", "2.1.0", "2.0.0+build-with-hyphen"):
@@ -193,6 +192,7 @@ class PackageNativeTests(unittest.TestCase):
             with tarfile.open(next((root / "dist").glob("*.tar.gz"))) as archive:
                 self.assertFalse(any("/spice/" in name or "/adb/" in name or "-helper" in name for name in archive.getnames()))
 
+    @unittest.skipUnless(sys.platform == "win32" and shutil.which("makensis") and shutil.which("wix"), "requires Windows, NSIS and WiX 6.0.2")
     def test_nsis_base_installer_does_not_own_optional_component_directories(self) -> None:
         with staged_package("x86_64-pc-windows-msvc") as (root, binary, info):
             package_native.create_windows_packages(binary, info, "2.0.0", "2.0.0")
