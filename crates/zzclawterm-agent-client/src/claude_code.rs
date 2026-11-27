@@ -62,9 +62,11 @@ pub fn run_claude_code(
     let mut stdin = child
         .take_stdin()
         .ok_or_else(|| "Claude Code stdin is unavailable".to_string())?;
-    stdin
-        .write_all(invocation.prompt_stdin.as_bytes())
-        .map_err(|error| format!("failed to write Claude Code prompt: {error}"))?;
+    if let Err(error) = stdin.write_all(invocation.prompt_stdin.as_bytes())
+        && error.kind() != std::io::ErrorKind::BrokenPipe
+    {
+        return Err(format!("failed to write Claude Code prompt: {error}"));
+    }
     drop(stdin);
     let stdout = child
         .take_stdout()
@@ -304,7 +306,11 @@ mod tests {
                 assert_eq!(result.external_session_id.as_deref(), Some("claude-resume"));
                 assert!(!format!("{result:?}").contains("claude-resume"));
             } else {
-                assert!(result.unwrap_err().contains("Claude Code exited with"));
+                let error = result.unwrap_err();
+                assert!(
+                    error.contains("Claude Code exited with"),
+                    "unexpected error: {error}"
+                );
             }
         }
     }
