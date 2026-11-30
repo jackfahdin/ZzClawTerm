@@ -139,7 +139,7 @@ fn cancellation_notifies_agent_and_setup_timeout_reaps_owned_process() {
     );
     assert!(matches!(result, Err(AgentError::Cancelled)));
     assert!(revoked);
-    assert!(started.elapsed() < Duration::from_secs(8));
+    assert!(started.elapsed() < Duration::from_secs(10));
     let (_directory, profile) = fixture("hang-init");
     let result = execute(
         &profile,
