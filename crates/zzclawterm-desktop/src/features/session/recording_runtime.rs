@@ -291,7 +291,6 @@ impl ZzClawTermApp {
         text: String,
         cx: &mut Context<Self>,
     ) {
-        self.mark_user_activity();
         self.recording.set_search_draft(text);
         cx.notify();
     }
@@ -485,6 +484,13 @@ fn recording_launch_context(
         SessionLaunchConfig::Local(config) => {
             (config.name.clone(), "local".to_string(), None, None, None)
         }
+        SessionLaunchConfig::Mosh(config) => (
+            config.ssh.name.clone(),
+            "mosh".into(),
+            Some(config.ssh.host.clone()),
+            Some(config.ssh.port),
+            Some(config.ssh.username.clone()),
+        ),
         SessionLaunchConfig::Ssh(config) => (
             config.name.clone(),
             "ssh".to_string(),

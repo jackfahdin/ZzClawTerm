@@ -16,10 +16,10 @@ use crate::protocol::{MAX_HEIGHT, MAX_WIDTH, MIN_HEIGHT, MIN_WIDTH};
 use crate::{
     CursorPosition, CursorShape, CursorVisibility, FRAME_PAYLOAD_LIMIT, PROTOCOL_VERSION,
     PacketType, QueueWaker, RdpCertificateResponse, RdpControlMessage, RdpDisplayMetrics, RdpError,
-    RdpErrorKind, RdpFrameEvent, RdpInputEvent, RdpRuntimeEvent, RdpServerCapabilities,
-    RdpSessionConfig, RdpSessionDrain, RdpSessionState, RemoteCursorEvent, RemotePointerEvent,
-    decode_control, decode_cursor_packet_owned, decode_frame_packet_owned, encode_control,
-    validate_committed_text,
+    RdpErrorKind, RdpFrameEvent, RdpInputEvent, RdpRedirectRequest, RdpRedirectResponse,
+    RdpRuntimeEvent, RdpServerCapabilities, RdpSessionConfig, RdpSessionDrain, RdpSessionState,
+    RemoteCursorEvent, RemotePointerEvent, decode_control, decode_cursor_packet_owned,
+    decode_frame_packet_owned, encode_control, validate_committed_text,
 };
 use zzclawterm_core::runtime::reaper::Reaper;
 
@@ -73,6 +73,10 @@ fn control_byte_cost(event: &RdpRuntimeEvent) -> usize {
                     RemoteCursorEvent::Position(_) | RemoteCursorEvent::Visibility(_) => 32,
                 }
         }
+        RdpRuntimeEvent::ManagedClipboard { session_id, event } => {
+            session_id.len()
+                + serde_json::to_vec(event).map_or(crate::CONTROL_PAYLOAD_LIMIT, |v| v.len())
+        }
         RdpRuntimeEvent::Clipboard {
             session_id, text, ..
         } => session_id.len() + text.len() + 64,
@@ -84,6 +88,13 @@ fn control_byte_cost(event: &RdpRuntimeEvent) -> usize {
                 + progress.id.len()
                 + progress.name.len()
                 + progress.error.as_ref().map_or(0, String::len)
+                + 128
+        }
+        RdpRuntimeEvent::RedirectRequest(request) => {
+            request.session_id.len()
+                + request.request_id.len()
+                + request.host.len()
+                + request.connect_hosts.iter().map(String::len).sum::<usize>()
                 + 128
         }
         RdpRuntimeEvent::CertificateRequest(request) => {
@@ -712,8 +723,10 @@ impl RdpSessionManager {
         let start_result = send_control(
             &record.writer,
             &RdpControlMessage::ClientHello {
+                managed_clipboard: true,
                 version: PROTOCOL_VERSION,
                 frame_update_complete: self.presentation_config.is_some(),
+                server_redirection: true,
             },
         );
         if let Err(error) = start_result {
@@ -901,6 +914,26 @@ impl RdpSessionManager {
         )
     }
 
+    pub fn send_managed_clipboard(
+        &self,
+        session_id: &str,
+        command: crate::clipboard::ClipboardCommand,
+    ) -> Result<(), RdpError> {
+        if !self.confirmed_capabilities(session_id)?.managed_clipboard {
+            return Err(RdpError::new(
+                RdpErrorKind::Unsupported,
+                "Update the RDP component for managed clipboard support",
+            ));
+        }
+        self.send(
+            session_id,
+            RdpControlMessage::ManagedClipboard {
+                session_id: session_id.into(),
+                command,
+            },
+        )
+    }
+
     pub fn set_clipboard_text(&self, session_id: &str, text: String) -> Result<(), RdpError> {
         if text.len() > crate::MAX_CLIPBOARD_TEXT_BYTES {
             return Err(RdpError::new(
@@ -930,6 +963,63 @@ impl RdpSessionManager {
                 transfer_id: transfer_id.to_string(),
             },
         )
+    }
+
+    /// Respond only after the helper advertised coordinated redirection.
+    pub fn respond_redirect(
+        &self,
+        request: &RdpRedirectRequest,
+        response: RdpRedirectResponse,
+    ) -> Result<(), RdpError> {
+        if !self
+            .confirmed_capabilities(&request.session_id)?
+            .server_redirection
+        {
+            return Err(RdpError::new(
+                RdpErrorKind::Unsupported,
+                "RDP helper requires an update to coordinate server redirection",
+            ));
+        }
+        self.send(
+            &request.session_id,
+            RdpControlMessage::RedirectResponse {
+                request: request.clone(),
+                response,
+            },
+        )
+    }
+
+    pub fn certificate_is_pending(&self, session_id: &str, request_id: &str) -> bool {
+        // Keep registry ownership stable, and use the same queue-before-challenge
+        // lock order as the reader. A fatal reader revokes trust before GPUI drains it.
+        let Ok(sessions) = self.sessions.lock() else {
+            return false;
+        };
+        let Some(record) = sessions.get(session_id) else {
+            return false;
+        };
+        let Ok(queue) = record.queue.state.lock() else {
+            return false;
+        };
+        if queue.closed {
+            return false;
+        }
+        let Ok(state) = record.state.lock() else {
+            return false;
+        };
+        if !matches!(
+            *state,
+            RdpSessionState::Connecting
+                | RdpSessionState::Connected
+                | RdpSessionState::Reconnecting
+        ) {
+            return false;
+        }
+        self.pending_certificates.lock().is_ok_and(|pending| {
+            pending
+                .get(request_id)
+                .is_some_and(|owner| owner == session_id)
+        })
     }
 
     pub fn respond_certificate(
@@ -1116,6 +1206,19 @@ struct ReaderStartup {
     config: RdpSessionConfig,
 }
 
+fn disable_legacy_clipboard(
+    config: &mut RdpSessionConfig,
+    capabilities: Option<RdpServerCapabilities>,
+) -> bool {
+    if config.redirection.clipboard && !capabilities.is_some_and(|c| c.managed_clipboard) {
+        config.redirection.clipboard = false;
+        config.normalize_backend_settings();
+        true
+    } else {
+        false
+    }
+}
+
 fn spawn_reader(
     session_id: String,
     mut stdout: std::process::ChildStdout,
@@ -1198,17 +1301,34 @@ fn spawn_reader(
                 };
                 if result.is_ok() && hello_received {
                     queue.heartbeat.hello();
-                    if let Some(config) = pending_config.take()
-                        && let Err(error) = send_control(
+                    if let Some(mut config) = pending_config.take() {
+                        if disable_legacy_clipboard(
+                            &mut config,
+                            capabilities.lock().ok().and_then(|c| *c),
+                        ) {
+                            queue.push_control(RdpRuntimeEvent::Error {
+                            session_id: session_id.clone(),
+                            error: RdpError::new(RdpErrorKind::Clipboard,
+                                "Clipboard disabled for this connection; update the RDP native component in Plugins"),
+                            fatal: false,
+                        });
+                        }
+                        if let Err(error) = send_control(
                             &writer,
                             &RdpControlMessage::Connect {
                                 session_id: session_id.clone(),
                                 config,
                             },
-                        )
-                    {
-                        push_reader_error(&session_id, &queue, &state, error.kind, error.message);
-                        return;
+                        ) {
+                            push_reader_error(
+                                &session_id,
+                                &queue,
+                                &state,
+                                error.kind,
+                                error.message,
+                            );
+                            return;
+                        }
                     }
                 }
                 if let Err(error) = result {
@@ -1326,7 +1446,9 @@ fn handle_control(
         | RdpControlMessage::Input { .. }
         | RdpControlMessage::SecureAttention { .. }
         | RdpControlMessage::Resize { .. }
+        | RdpControlMessage::ManagedClipboard { .. }
         | RdpControlMessage::ClipboardTransferCancel { .. }
+        | RdpControlMessage::RedirectResponse { .. }
         | RdpControlMessage::CertificateResponse { .. }
         | RdpControlMessage::RequestFullFrame { .. }
         | RdpControlMessage::Disconnect { .. } => {
@@ -1373,6 +1495,25 @@ fn handle_control(
                 message,
             });
         }
+        RdpControlMessage::ManagedClipboardEvent {
+            session_id: event_session,
+            event,
+        } if event_session == session_id => {
+            if !capabilities
+                .lock()
+                .ok()
+                .is_some_and(|c| c.is_some_and(|c| c.managed_clipboard))
+            {
+                return Err(RdpError::new(
+                    RdpErrorKind::Protocol,
+                    "Unnegotiated clipboard event",
+                ));
+            }
+            queue.push_control(RdpRuntimeEvent::ManagedClipboard {
+                session_id: session_id.into(),
+                event,
+            });
+        }
         RdpControlMessage::Clipboard {
             session_id: event_session,
             text,
@@ -1392,6 +1533,19 @@ fn handle_control(
                 session_id: session_id.to_string(),
                 progress,
             });
+        }
+        RdpControlMessage::RedirectRequest(request) => {
+            let negotiated = capabilities
+                .lock()
+                .map_err(|_| RdpError::new(RdpErrorKind::Ipc, "RDP capability lock is poisoned"))?
+                .is_some_and(|capabilities| capabilities.server_redirection);
+            if !negotiated || request.session_id != session_id || request.validate().is_err() {
+                return Err(RdpError::new(
+                    RdpErrorKind::Protocol,
+                    "invalid or unnegotiated RDP redirection request",
+                ));
+            }
+            queue.push_control(RdpRuntimeEvent::RedirectRequest(request));
         }
         RdpControlMessage::CertificateRequest(request) => {
             let request_id = request.request_id.clone();
@@ -1428,6 +1582,16 @@ fn handle_control(
             error,
             fatal,
         } if event_session == session_id => {
+            let mut error = error;
+            if error
+                .message
+                .contains("server redirection is not supported over a loopback relay")
+                && !capabilities
+                    .lock()
+                    .is_ok_and(|slot| slot.is_some_and(|value| value.server_redirection))
+            {
+                error.message.push_str("; update the RDP native component in Plugins to enable coordinated server redirection");
+            }
             if fatal {
                 push_reader_error(session_id, queue, state, error.kind, error.message);
                 return Ok(());
@@ -1561,6 +1725,45 @@ mod tests {
     };
 
     #[test]
+    fn legacy_helper_disables_only_ephemeral_clipboard_settings() {
+        let saved = crate::RdpSessionConfig {
+            relay: None,
+            backend: crate::RdpBackend::Builtin,
+            windows_authentication: None,
+            name: "fixture".into(),
+            host: "localhost".into(),
+            port: 3389,
+            username: String::new(),
+            domain: String::new(),
+            password: None,
+            use_nla: true,
+            certificate_policy: Default::default(),
+            administrative_session: false,
+            display: Default::default(),
+            clipboard: Default::default(),
+            redirection: Default::default(),
+            reconnect: Default::default(),
+        };
+        let mut launch = saved.clone();
+        assert!(super::disable_legacy_clipboard(
+            &mut launch,
+            Some(RdpServerCapabilities::default())
+        ));
+        assert!(!launch.redirection.clipboard);
+        assert!(saved.redirection.clipboard);
+        assert_eq!(launch.clipboard.mode, crate::RdpClipboardMode::Disabled);
+        let mut supported = saved;
+        assert!(!super::disable_legacy_clipboard(
+            &mut supported,
+            Some(RdpServerCapabilities {
+                managed_clipboard: true,
+                ..Default::default()
+            })
+        ));
+        assert!(supported.redirection.clipboard);
+    }
+
+    #[test]
     fn pixel_budget_survives_drain_and_releases_on_reset_and_close() {
         let budget = crate::pixel_memory::PixelBudget::test(1024);
         let frame = crate::RemoteFrameEvent::Bitmap {
@@ -1603,6 +1806,54 @@ mod tests {
         let error = crate::ipc::read_packet_inner(&mut wire.as_slice(), Some(&tiny)).unwrap_err();
         assert_eq!(error.kind(), std::io::ErrorKind::OutOfMemory);
         assert_eq!(tiny.used(), 0);
+    }
+
+    #[test]
+    fn failed_reader_revokes_certificate_before_desktop_drains_terminal_event() {
+        let manager = RdpSessionManager::new();
+        let queue = Arc::new(EventQueue::default());
+        let state = Arc::new(Mutex::new(RdpSessionState::Connecting));
+        manager.sessions.lock().unwrap().insert(
+            "s".into(),
+            SessionRecord {
+                presentation_worker: None,
+                _component: None,
+                state: state.clone(),
+                capabilities: Arc::new(Mutex::new(None)),
+                queue: queue.clone(),
+                writer: Arc::new(crate::helper_process::IpcWriter::test_mailbox()),
+                child: Arc::new(Mutex::new(None)),
+                supervisor: None,
+                stderr: None,
+                reader: None,
+            },
+        );
+        manager
+            .pending_certificates
+            .lock()
+            .unwrap()
+            .insert("certificate".into(), "s".into());
+        assert!(manager.certificate_is_pending("s", "certificate"));
+        super::push_reader_error(
+            "s",
+            &queue,
+            &state,
+            crate::RdpErrorKind::Transport,
+            "connection ended".into(),
+        );
+        assert!(
+            manager
+                .pending_certificates
+                .lock()
+                .unwrap()
+                .contains_key("certificate")
+        );
+        // A store job runs this predicate before writing, without waiting for the UI.
+        assert!(!manager.certificate_is_pending("s", "certificate"));
+        assert!(matches!(
+            &queue.drain().control[..],
+            [RdpRuntimeEvent::Error { fatal: true, .. }]
+        ));
     }
 
     #[test]
@@ -1675,15 +1926,105 @@ mod tests {
     }
 
     #[test]
+    fn redirection_requires_negotiation_and_matching_session() {
+        let request = crate::RdpRedirectRequest {
+            session_id: "s".into(),
+            request_id: "redirect".into(),
+            generation: 1,
+            hop: 1,
+            host: "worker.example".into(),
+            connect_hosts: Vec::new(),
+            port: 3389,
+        };
+        let queue = Arc::new(EventQueue::default());
+        let state = Arc::new(Mutex::new(RdpSessionState::Connecting));
+        let capabilities = Arc::new(Mutex::new(Some(RdpServerCapabilities::default())));
+        let pending = Arc::new(Mutex::new(HashMap::new()));
+        assert!(
+            handle_control(
+                "s",
+                RdpControlMessage::RedirectRequest(request.clone()),
+                &queue,
+                &state,
+                &capabilities,
+                &pending,
+                &mut true
+            )
+            .is_err()
+        );
+        capabilities
+            .lock()
+            .unwrap()
+            .as_mut()
+            .unwrap()
+            .server_redirection = true;
+        assert!(
+            handle_control(
+                "another-session",
+                RdpControlMessage::RedirectRequest(request.clone()),
+                &queue,
+                &state,
+                &capabilities,
+                &pending,
+                &mut true
+            )
+            .is_err()
+        );
+        handle_control(
+            "s",
+            RdpControlMessage::RedirectRequest(request.clone()),
+            &queue,
+            &state,
+            &capabilities,
+            &pending,
+            &mut true,
+        )
+        .unwrap();
+        assert!(
+            matches!(&queue.drain().control[..], [crate::RdpRuntimeEvent::RedirectRequest(received)] if received == &request)
+        );
+    }
+
+    #[test]
+    fn legacy_relay_redirection_failure_explains_manual_component_update() {
+        let queue = Arc::new(EventQueue::default());
+        let state = Arc::new(Mutex::new(RdpSessionState::Connecting));
+        let capabilities = Arc::new(Mutex::new(Some(RdpServerCapabilities::default())));
+        let pending = Arc::new(Mutex::new(HashMap::new()));
+        handle_control(
+            "s",
+            RdpControlMessage::Error {
+                session_id: "s".into(),
+                error: crate::RdpError::new(
+                    crate::RdpErrorKind::Transport,
+                    "server redirection is not supported over a loopback relay",
+                ),
+                fatal: false,
+            },
+            &queue,
+            &state,
+            &capabilities,
+            &pending,
+            &mut true,
+        )
+        .unwrap();
+        assert!(
+            matches!(&queue.drain().control[..], [crate::RdpRuntimeEvent::Error { error, .. }] if error.message.contains("update the RDP native component in Plugins"))
+        );
+    }
+
+    #[test]
     fn server_hello_must_be_first_and_records_capabilities_only_once() {
         let queue = Arc::new(EventQueue::default());
         let state = Arc::new(Mutex::new(RdpSessionState::Connecting));
         let capabilities = Arc::new(Mutex::new(None));
         let pending = Arc::new(Mutex::new(HashMap::new()));
         let advertised = RdpServerCapabilities {
+            managed_clipboard: true,
             committed_unicode_text: true,
             secure_attention: true,
             frame_update_complete: false,
+            server_redirection: false,
         };
         let mut hello_received = false;
 
@@ -1757,8 +2098,10 @@ mod tests {
         let error = handle_control(
             "s",
             RdpControlMessage::ClientHello {
+                managed_clipboard: true,
                 version: PROTOCOL_VERSION,
                 frame_update_complete: false,
+                server_redirection: false,
             },
             &queue,
             &state,
@@ -1792,9 +2135,11 @@ mod tests {
         let queue = Arc::new(EventQueue::default());
         let state = Arc::new(Mutex::new(RdpSessionState::Connected));
         let capabilities = Arc::new(Mutex::new(Some(RdpServerCapabilities {
+            managed_clipboard: true,
             committed_unicode_text: true,
             secure_attention: true,
             frame_update_complete: false,
+            server_redirection: false,
         })));
         let pending = Arc::new(Mutex::new(HashMap::new()));
         let mut hello_received = true;
@@ -1816,9 +2161,11 @@ mod tests {
         assert_eq!(
             *capabilities.lock().unwrap(),
             Some(RdpServerCapabilities {
+                managed_clipboard: true,
                 committed_unicode_text: true,
                 secure_attention: true,
                 frame_update_complete: false,
+                server_redirection: false,
             })
         );
         assert!(matches!(

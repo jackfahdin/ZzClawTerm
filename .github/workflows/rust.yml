@@ -138,6 +138,25 @@ jobs:
 
       # Cold PowerShell startup must not compete with thousands of parallel UI
       # and worker tests. Keep real ConPTY execution covered in its own step.
+      - name: Test Windows native directory integration
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $nuVersion = '0.117.0'
+          $nuArchive = Join-Path $env:RUNNER_TEMP 'zzclawterm-nushell.zip'
+          $nuDirectory = Join-Path $env:RUNNER_TEMP 'zzclawterm-nushell'
+          Invoke-WebRequest "https://github.com/nushell/nushell/releases/download/$nuVersion/nu-$nuVersion-x86_64-pc-windows-msvc.zip" -OutFile $nuArchive
+          Expand-Archive -LiteralPath $nuArchive -DestinationPath $nuDirectory -Force
+          $env:ZZCLAWTERM_TEST_NU = (Get-ChildItem $nuDirectory -Recurse -Filter nu.exe | Select-Object -First 1).FullName
+          if (!$env:ZZCLAWTERM_TEST_NU) { throw 'Nushell fixture executable is missing' }
+          cargo test -p zzclawterm-transport --lib local_shell_integration::windows_directory_tests --locked -- --ignored --test-threads=1
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo test -p zzclawterm-transport --lib local_shell_integration::windows::tests --locked -- --ignored --test-threads=1
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $env:ZZCLAWTERM_TEST_PWSH = 'powershell.exe'
+          cargo test -p zzclawterm-transport --lib powershell_script_preserves_custom_prompt_status_and_error_collection --locked -- --ignored --test-threads=1
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
       - name: Test Windows command replacement and submission
         if: runner.os == 'Windows'
         run: >-

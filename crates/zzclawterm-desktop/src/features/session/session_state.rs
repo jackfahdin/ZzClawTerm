@@ -83,6 +83,12 @@ impl ZzClawTermApp {
                     details.push((t!("sessionInfo.workingDir"), dir.display().to_string()));
                 }
             }
+            SessionLaunchConfig::Mosh(config) => {
+                details.push((t!("sessionInfo.launch"), "Mosh".into()));
+                details.push((t!("sessionInfo.host"), config.ssh.host.clone()));
+                details.push((t!("sessionInfo.port"), config.ssh.port.to_string()));
+                details.push((t!("sessionInfo.username"), config.ssh.username.clone()));
+            }
             SessionLaunchConfig::Ssh(config) => {
                 details.push((t!("sessionInfo.launch"), t!("sessionInfo.ssh").to_string()));
                 details.push((t!("sessionInfo.host"), config.host.clone()));
@@ -347,6 +353,9 @@ impl ZzClawTermApp {
         let previous_session_id = self.session.active_id_owned();
         let switching_sessions = previous_session_id.as_deref() != Some(session_id);
         if switching_sessions {
+            if let Some(previous) = previous_session_id.as_deref() {
+                self.revoke_rdp_clipboard(Some(previous), cx);
+            }
             self.close_action_link_menu(cx);
             self.clear_terminal_composition(cx);
             if let Some(previous_id) = previous_session_id.as_deref() {

@@ -18,17 +18,21 @@ pub const MAX_MANIFEST_BYTES: u64 = 1024 * 1024;
 pub const TARGET: &str = env!("ZZCLAWTERM_COMPONENT_TARGET");
 pub const PUBLIC_KEY: &str = "RWSZPSpWBhqvgoiKJDtMwSvT1VUNZFVd4bU6qiNFGMYMAcM91M5b1bSb";
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum NativeComponentId {
     Spice,
     Rdp,
     Vnc,
     Android,
+    X11,
 }
 
 impl NativeComponentId {
-    pub const ALL: [Self; 4] = [Self::Spice, Self::Rdp, Self::Vnc, Self::Android];
+    pub const ALL: [Self; 5] = [Self::Spice, Self::Rdp, Self::Vnc, Self::Android, Self::X11];
+    pub fn supported(self) -> bool {
+        self != Self::X11 || cfg!(all(windows, target_arch = "x86_64"))
+    }
     pub fn ipc_version(self) -> u32 {
         match self {
             Self::Vnc => zzclawterm_native_protocol::protocol::VNC_PROTOCOL_VERSION,
@@ -37,6 +41,7 @@ impl NativeComponentId {
                 zzclawterm_native_protocol::spice::protocol::SPICE_PROTOCOL_VERSION.into()
             }
             Self::Android => zzclawterm_native_protocol::android::ipc::PROTOCOL_VERSION,
+            Self::X11 => zzclawterm_native_protocol::x11::X11_PROTOCOL_VERSION,
         }
     }
     pub fn slug(self) -> &'static str {
@@ -45,6 +50,7 @@ impl NativeComponentId {
             Self::Rdp => "rdp",
             Self::Vnc => "vnc",
             Self::Android => "android",
+            Self::X11 => "x11",
         }
     }
     pub fn plugin_id(self) -> String {
@@ -56,6 +62,7 @@ impl NativeComponentId {
             Self::Rdp => "RDP Builtin",
             Self::Vnc => "VNC",
             Self::Android => "Android",
+            Self::X11 => "X11 Server",
         }
     }
     pub fn helper(self, target: &str) -> String {
@@ -75,6 +82,7 @@ impl NativeComponentId {
             Self::Rdp => "ZZCLAWTERM_RDP_HELPER",
             Self::Vnc => "ZZCLAWTERM_VNC_HELPER",
             Self::Android => "ZZCLAWTERM_ANDROID_HELPER",
+            Self::X11 => "ZZCLAWTERM_X11_HELPER",
         }
     }
 }
@@ -204,6 +212,10 @@ pub enum NativeStatus {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct NativeSnapshot {
+    pub enabled: bool,
+    pub in_use: bool,
+    pub install_path: Option<PathBuf>,
+    pub phase: Option<crate::plugins::management::OperationPhase>,
     pub installed_version: Option<String>,
     pub available_version: Option<String>,
     pub rollback_available: bool,

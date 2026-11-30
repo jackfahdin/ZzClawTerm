@@ -5,12 +5,18 @@ use std::process::{Child, Command};
 
 pub(crate) struct AgentChild {
     child: Child,
+    terminated: bool,
     #[cfg(windows)]
     job: windows::Job,
 }
 
 impl AgentChild {
     pub(crate) fn spawn(command: &mut Command) -> io::Result<Self> {
+        #[cfg(unix)]
+        {
+            use std::os::unix::process::CommandExt as _;
+            command.process_group(0);
+        }
         #[cfg(windows)]
         let job = {
             use std::os::windows::process::CommandExt as _;
@@ -21,7 +27,8 @@ impl AgentChild {
             windows::Job::new()?
         };
         let owner = Self {
-            child: command.spawn()?,
+            child: spawn_child(|| command.spawn())?,
+            terminated: false,
             #[cfg(windows)]
             job,
         };
@@ -38,16 +45,142 @@ impl AgentChild {
     }
 
     pub(crate) fn terminate(&mut self) {
+        if self.terminated {
+            return;
+        }
+        self.terminated = true;
         #[cfg(windows)]
         self.job.terminate();
+        #[cfg(unix)]
+        {
+            // The child created its own process group before executing. Kill descendants
+            // before joining pipe readers, including when the group leader already exited.
+            unsafe { libc::kill(-(self.child.id() as libc::pid_t), libc::SIGKILL) };
+        }
         let _ = self.child.kill();
         let _ = self.child.wait();
     }
 }
 
+fn spawn_child(mut spawn: impl FnMut() -> io::Result<Child>) -> io::Result<Child> {
+    // A concurrent fork can briefly inherit a freshly written executable's
+    // writable descriptor until exec closes it, even after our writer closes.
+    // Retry only ETXTBSY, with a bounded budget; other launch errors are final.
+    #[cfg(unix)]
+    for delay_ms in [10, 20, 40, 80, 160] {
+        match spawn() {
+            Err(error) if error.raw_os_error() == Some(libc::ETXTBSY) => {
+                std::thread::sleep(std::time::Duration::from_millis(delay_ms));
+            }
+            result => return result,
+        }
+    }
+    spawn()
+}
+
 impl Drop for AgentChild {
     fn drop(&mut self) {
         self.terminate();
+    }
+}
+
+#[cfg(all(test, unix))]
+mod unix_tests {
+    use std::io::{BufRead, BufReader, Read};
+    use std::process::{Command, Stdio};
+    use std::time::Duration;
+
+    use super::{AgentChild, spawn_child};
+
+    #[test]
+    fn spawn_does_not_retry_other_launch_errors() {
+        let mut attempts = 0;
+        let error = spawn_child(|| {
+            attempts += 1;
+            Err(std::io::Error::from_raw_os_error(libc::ENOENT))
+        })
+        .unwrap_err();
+        assert_eq!(error.raw_os_error(), Some(libc::ENOENT));
+        assert_eq!(attempts, 1);
+    }
+
+    #[cfg(target_os = "linux")]
+    fn busy_script() -> (
+        zzclawterm_core::test_support::TestTempDir,
+        std::path::PathBuf,
+        std::fs::File,
+    ) {
+        use std::io::Write as _;
+        use std::os::unix::fs::PermissionsExt as _;
+
+        let directory =
+            zzclawterm_core::test_support::TestTempDir::new("zzclawterm-agent-busy-script");
+        std::fs::create_dir_all(directory.path()).unwrap();
+        let path = directory.join("agent");
+        let mut writer = std::fs::File::create(&path).unwrap();
+        writer.write_all(b"#!/bin/sh\nexit 7\n").unwrap();
+        writer
+            .set_permissions(std::fs::Permissions::from_mode(0o700))
+            .unwrap();
+        (directory, path, writer)
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn spawn_recovers_when_an_executable_writer_closes() {
+        let (_directory, path, writer) = busy_script();
+        let mut command = Command::new(path);
+        let mut writer = Some(writer);
+        let mut child = spawn_child(|| {
+            let result = command.spawn();
+            if let Some(writer) = writer.take() {
+                // Release only after the first failed exec, without depending on
+                // another thread being scheduled during the retry budget.
+                assert_eq!(
+                    result.as_ref().unwrap_err().raw_os_error(),
+                    Some(libc::ETXTBSY)
+                );
+                drop(writer);
+            }
+            result
+        })
+        .expect("retry busy executable");
+        assert_eq!(child.wait().unwrap().code(), Some(7));
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn spawn_returns_text_file_busy_when_the_writer_stays_open() {
+        let (_directory, path, _writer) = busy_script();
+        let error = match AgentChild::spawn(&mut Command::new(path)) {
+            Ok(_) => panic!("an executable with an open writer must not start"),
+            Err(error) => error,
+        };
+        assert_eq!(error.raw_os_error(), Some(libc::ETXTBSY));
+    }
+
+    #[test]
+    fn cleanup_closes_descendant_pipes_even_after_the_parent_exits() {
+        let mut command = Command::new("sh");
+        command
+            .args(["-c", "sleep 30 & echo ready"])
+            .stdout(Stdio::piped());
+        let mut child = AgentChild::spawn(&mut command).unwrap();
+        let mut reader = BufReader::new(child.child_mut().stdout.take().unwrap());
+        let mut ready = String::new();
+        reader.read_line(&mut ready).unwrap();
+        assert_eq!(ready.trim(), "ready");
+        child.child_mut().wait().unwrap();
+        let (tx, rx) = std::sync::mpsc::channel();
+        let worker = std::thread::spawn(move || {
+            child.terminate();
+            child.terminate();
+            reader.read_to_end(&mut Vec::new()).unwrap();
+            tx.send(()).unwrap();
+        });
+        rx.recv_timeout(Duration::from_secs(3))
+            .expect("descendants must not hold pipes open");
+        worker.join().unwrap();
     }
 }
 

@@ -1,7 +1,7 @@
 use gpui::prelude::{InteractiveElement, ParentElement, Styled};
 use gpui::{Context, Div, IntoElement, SharedString, div, px, rgb};
 use rust_i18n::t;
-use zzclawterm_ui::ZzClawSwitch;
+use zzclawterm_ui::{ZzClawInputShell, ZzClawSwitch};
 
 use super::super::super::list::{
     ConnectionEditorRenderContext, connection_editor_select, editor_field,
@@ -96,6 +96,7 @@ pub(super) fn section(
         ConnectionEditorSection::Security => {
             content = content
                 .debug_selector(|| "connection-editor-spice-security".to_owned())
+                .gap_4()
                 .child(switch(
                     "spice-tls",
                     t!("spice.requireTls").into(),
@@ -107,20 +108,34 @@ pub(super) fn section(
                     t!("spice.certificateSubject").into(),
                     ConnectionEditorField::SpiceCertificateSubject,
                     cx,
-                ))
-                .child(
-                    div()
-                        .text_xs()
-                        .text_color(rgb(palette.text_muted))
-                        .child(t!("spice.caPem")),
-                );
+                ));
             if let Some(input) = fields.get(&ConnectionEditorField::SpiceCaPem) {
+                let app = cx.weak_entity();
                 content = content.child(
                     div()
                         .w_full()
-                        .h(px(140.))
+                        .min_w_0()
                         .flex_none()
-                        .child(zzclawterm_ui::ZzClawInput::new(input)),
+                        .flex()
+                        .flex_col()
+                        .gap_2()
+                        .child(
+                            div()
+                                .text_xs()
+                                .text_color(rgb(palette.text_muted))
+                                .child(t!("spice.caPemLabel")),
+                        )
+                        .child(
+                            ZzClawInputShell::new("connection-editor-spice-ca-pem", input)
+                                .multi_line()
+                                .height(px(168.))
+                                .tab_navigation()
+                                .on_secondary_enter(move |window, cx| {
+                                    let _ = app.update(cx, |app, cx| {
+                                        app.save_connection_editor(window, cx)
+                                    });
+                                }),
+                        ),
                 );
             }
         }

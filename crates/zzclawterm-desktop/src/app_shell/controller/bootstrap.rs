@@ -43,11 +43,16 @@ impl DesktopController {
         snapshot: BootstrapSnapshot,
         cx: &mut Context<Self>,
     ) {
+        self.x11_service
+            .manager
+            .set_clipboard(snapshot.settings.x11_clipboard);
         if should_enable_startup_screen_lock(
             self.process_state.is_some(),
             snapshot.settings.enable_startup_lock,
         ) {
             self.screen_locked = true;
+            self.idle_lock.reason = super::idle_lock::ScreenLockReason::Startup;
+            self.idle_lock.suspend();
         }
 
         if let Some(process_state) = self.process_state.clone() {
@@ -65,6 +70,7 @@ impl DesktopController {
         }
         let process_state = cx.new(|_| ProcessStateStore::new(snapshot));
         self.process_state = Some(process_state.clone());
+        self.request_idle_lock_refresh(cx);
         crate::window_chrome::request_window_decoration_refresh(cx);
         let workspace_ids = self.windows.keys().copied().collect::<Vec<_>>();
         for workspace_id in workspace_ids {
@@ -121,10 +127,14 @@ impl DesktopController {
             SharedStateDomain::Settings | SharedStateDomain::All
         ) {
             crate::window_chrome::request_window_decoration_refresh(cx);
+            self.request_idle_lock_refresh(cx);
         }
         let Some(process_state) = self.process_state.clone() else {
             return;
         };
+        self.x11_service
+            .manager
+            .set_clipboard(process_state.read(cx).snapshot().settings.x11_clipboard);
         for (id, entry) in &self.windows {
             if Some(*id) == source {
                 continue;

@@ -21,6 +21,7 @@ from functools import lru_cache
 from pathlib import Path
 
 import prepare_conpty
+import linux_appimage
 import linux_icons
 import spice_associations
 import windows_msi
@@ -160,7 +161,7 @@ class PackageIdentity:
 
     @property
     def url_schemes(self) -> tuple[str, ...]:
-        return (self.desktop_id, "ssh", "telnet") if self.desktop_id == "zzclawterm" else (self.desktop_id,)
+        return (self.desktop_id, "ssh", "mosh", "telnet") if self.desktop_id == "zzclawterm" else (self.desktop_id,)
 
     @property
     def macos_bundle_name(self) -> str:
@@ -483,7 +484,7 @@ def find_makensis() -> str:
     raise RuntimeError("makensis not found; install NSIS before packaging Windows")
 
 
-def create_windows_packages_nsis(
+def create_windows_packages(
     binary: Path, info: TargetInfo, version: str, artifact_version: str
 ) -> None:
     identity = release_identity(version)
@@ -692,7 +693,7 @@ def find_iscc() -> str:
     raise RuntimeError("iscc not found; install Inno Setup 7 before packaging Windows")
 
 
-def create_windows_packages(
+def create_windows_packages_inno(
     binary: Path, info: TargetInfo, version: str, artifact_version: str
 ) -> None:
     if includes_windows_msi(artifact_version):
@@ -920,7 +921,8 @@ def create_linux_appimage(
     app_binary = usr_bin / APP_BIN
     shutil.copy2(binary, app_binary)
     make_executable(app_binary)
-    copy_helpers(usr_bin, info.target)
+    helpers = copy_helpers(usr_bin, info.target)
+    linux_appimage.bundle_openssl(appdir, [app_binary, *helpers])
     copy_release_documents(appdir / "usr" / "share" / "doc" / identity.desktop_id, version)
 
     applications = appdir / "usr" / "share" / "applications"
@@ -1103,8 +1105,16 @@ def create_linux_packages(
 
 
 def main() -> None:
-    if len(sys.argv) != 2:
-        raise SystemExit("usage: package_native.py <rust-target>")
+    if len(sys.argv) not in (2, 3):
+        raise SystemExit(
+            "usage: package_native.py <rust-target> [--windows-installer=nsis|inno]"
+        )
+    windows_installer = "nsis"
+    if len(sys.argv) == 3:
+        option = sys.argv[2]
+        if option not in ("--windows-installer=nsis", "--windows-installer=inno"):
+            raise SystemExit(f"unknown option: {option}")
+        windows_installer = option.split("=", 1)[1]
     info = target_info(sys.argv[1])
     expected_version = workspace_version()
     version = validate_version(
@@ -1123,9 +1133,10 @@ def main() -> None:
         create_macos_packages(binary, info, version, artifact_version)
     elif info.os_name == "linux":
         create_linux_packages(binary, info, version, artifact_version)
+    elif windows_installer == "inno":
+        create_windows_packages_inno(binary, info, version, artifact_version)
     else:
         create_windows_packages(binary, info, version, artifact_version)
-
 
     actual = {path.name for path in DIST_DIR.iterdir() if path.is_file()}
     expected = artifact_names(info.target, artifact_version)

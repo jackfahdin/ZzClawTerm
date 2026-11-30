@@ -2,12 +2,7 @@ use rust_i18n::t;
 
 use gpui::{AnyElement, Context, FontWeight, IntoElement, div, prelude::*, px, relative, rgb, svg};
 use zzclawterm_core::NativeUpdateInfo;
-use zzclawterm_core::RuntimeMode;
-use zzclawterm_core::app_identity::AppFlavor;
-use zzclawterm_core::updater::{UpdateRepository, UpdateSource};
-use zzclawterm_ui::{
-    ZzClawButton, ZzClawButtonVariant, ZzClawMarkdown, ZzClawScrollable, ZzClawTabItem, ZzClawTabs,
-};
+use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawMarkdown, ZzClawScrollable};
 
 use crate::features::ZzClawTermApp;
 use crate::features::shell::gpui_code_font_family;
@@ -40,6 +35,16 @@ fn update_dialog_title_key(phase: &UpdatePhase) -> &'static str {
         UpdatePhase::Downloading { .. } => "updater.downloading",
         UpdatePhase::Ready => "updater.readyTitle",
         UpdatePhase::Applying => "updater.installing",
+        #[cfg(target_os = "linux")]
+        UpdatePhase::LinuxInstalling => "updater.packageAuthorizing",
+        #[cfg(target_os = "linux")]
+        UpdatePhase::LinuxPassword | UpdatePhase::LinuxAuthorizationFailed => {
+            "updater.authorizationTitle"
+        }
+        #[cfg(target_os = "linux")]
+        UpdatePhase::LinuxInstallFailed => "updater.couldNotInstall",
+        #[cfg(target_os = "linux")]
+        UpdatePhase::LinuxInstalled => "updater.packageInstalledTitle",
         UpdatePhase::Failed(failure) => failure.title_key(),
         UpdatePhase::Available => "updater.newVersionAvailable",
         UpdatePhase::Idle | UpdatePhase::UpToDate => "updater.upToDate",
@@ -101,17 +106,16 @@ fn format_release_date(raw: &str) -> String {
 impl ZzClawTermApp {
     pub(in crate::features) fn update_dialog_content(
         &mut self,
+        window: &mut gpui::Window,
         cx: &mut Context<Self>,
     ) -> impl IntoElement {
         let palette = self.theme_palette();
-        let (update_info, phase, notes_expanded, source, repository) = {
+        let (update_info, phase, notes_expanded) = {
             let update = self.update.read(cx);
             (
                 update.info().cloned(),
                 update.phase().clone(),
                 update.release_notes_expanded(),
-                update.source(),
-                update.repository(),
             )
         };
         let checking = matches!(phase, UpdatePhase::Checking);
@@ -119,12 +123,19 @@ impl ZzClawTermApp {
         let downloading = matches!(phase, UpdatePhase::Downloading { .. });
         let ready = matches!(phase, UpdatePhase::Ready);
         let applying = matches!(phase, UpdatePhase::Applying);
+        #[cfg(target_os = "linux")]
+        let package_content = self.package_update_content(window, cx);
+        #[cfg(not(target_os = "linux"))]
+        let package_content: Option<AnyElement> = {
+            let _ = window;
+            None
+        };
+        let package_state = package_content.is_some();
         let failure = match &phase {
             UpdatePhase::Failed(failure) => Some(failure.clone()),
             _ => None,
         };
-        let portable = self.runtime.mode() == RuntimeMode::Portable;
-        let can_install = crate::features::update::download::supports_native_install(portable);
+        let can_install = self.update.read(cx).installation.is_some();
         let (_, viewport_h) = self.shell.viewport_size();
         let release_url = update_info
             .as_ref()
@@ -136,7 +147,17 @@ impl ZzClawTermApp {
             .filter(|notes| !notes.trim().is_empty());
         let title = t!(update_dialog_title_key(&phase));
         let actions = update_action_flags(&phase, available, can_install, failure.as_ref());
-        let show_actions = !checking && !downloading && !applying;
+        #[cfg(target_os = "linux")]
+        let actions = UpdateActionFlags {
+            package_install: self
+                .update
+                .read(cx)
+                .installation
+                .as_ref()
+                .is_some_and(|target| zzclawterm_updater::linux::is_system_package(target.package)),
+            ..actions
+        };
+        let show_actions = !checking && !downloading && !applying && !package_state;
         // A lone Close sits on the version row. A separate footer under two
         // lines of text leaves the wide dialog looking empty.
         let inline_close = show_actions && actions.dismiss_only() && update_info.is_some();
@@ -154,7 +175,8 @@ impl ZzClawTermApp {
                 inline_close
                     .then(|| dismiss_button(palette, actions.dismiss_later, cx).into_any_element()),
             ))
-            .when(ready, |this| {
+            .children(package_content)
+            .when(ready && !actions.package_install, |this| {
                 this.child(
                     div()
                         .text_xs()
@@ -179,62 +201,6 @@ impl ZzClawTermApp {
                     viewport_h,
                     cx,
                 ))
-            })
-            .when(AppFlavor::current() == AppFlavor::Stable, |this| {
-                let locked = downloading || ready || applying;
-                let selected_index = match source {
-                    UpdateSource::Auto => 0,
-                    UpdateSource::Gitee => 1,
-                    UpdateSource::GitCode => 2,
-                    UpdateSource::GitHub => 3,
-                };
-                this.child(
-                    div()
-                        .flex()
-                        .flex_col()
-                        .gap_2()
-                        .child(
-                            div()
-                                .text_xs()
-                                .text_color(rgb(palette.text_muted))
-                                .child(t!("updater.source")),
-                        )
-                        .child(
-                            ZzClawTabs::new("update-source")
-                                .items([
-                                    ZzClawTabItem::new(t!("updater.sourceAuto")).disabled(locked),
-                                    ZzClawTabItem::new("Gitee").disabled(locked),
-                                    ZzClawTabItem::new("GitCode").disabled(locked),
-                                    ZzClawTabItem::new("GitHub").disabled(locked),
-                                ])
-                                .selected_index(selected_index)
-                                .on_select(cx.listener(|app, index: &usize, _, cx| {
-                                    let source = match index {
-                                        1 => UpdateSource::Gitee,
-                                        2 => UpdateSource::GitCode,
-                                        3 => UpdateSource::GitHub,
-                                        _ => UpdateSource::Auto,
-                                    };
-                                    app.set_update_source(source, cx);
-                                })),
-                        )
-                        .when(
-                            source == UpdateSource::Auto && repository.is_some(),
-                            |this| {
-                                let label = match repository {
-                                    Some(UpdateRepository::Gitee) => "Gitee",
-                                    Some(UpdateRepository::GitCode) => "GitCode",
-                                    _ => "GitHub",
-                                };
-                                this.child(
-                                    div()
-                                        .text_xs()
-                                        .text_color(rgb(palette.text_muted))
-                                        .child(format!("{}: {label}", t!("updater.activeSource"))),
-                                )
-                            },
-                        ),
-                )
             })
             .when(show_actions && !inline_close, |this| {
                 this.child(update_actions(palette, actions, release_url, cx))
@@ -517,6 +483,7 @@ struct UpdateActionFlags {
     retry_download: bool,
     offer_download: bool,
     offer_install: bool,
+    package_install: bool,
 }
 
 impl UpdateActionFlags {
@@ -554,6 +521,7 @@ fn update_action_flags(
         retry_download,
         offer_download,
         offer_install,
+        package_install: false,
     }
 }
 
@@ -629,7 +597,11 @@ fn update_actions(
             this.child(dialog_action_button(
                 palette,
                 "update-install",
-                t!("updater.installAndRestart"),
+                if actions.package_install {
+                    t!("updater.installUpdate")
+                } else {
+                    t!("updater.installAndRestart")
+                },
                 false,
                 cx.listener(|app, _, window, cx| app.request_native_update_install(window, cx)),
             ))
@@ -733,3 +705,6 @@ mod tests {
         );
     }
 }
+
+#[cfg(target_os = "linux")]
+mod linux;

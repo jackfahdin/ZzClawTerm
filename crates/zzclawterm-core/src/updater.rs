@@ -200,13 +200,18 @@ impl UpdateManifest {
         }
 
         let filename = target.artifact_filename(expected_version, package)?;
+        let downloads_url =
+            format!("https://downloads.zzclawterm.app/releases/v{expected_version}/{filename}");
         let immutable_url = format!(
             "https://github.com/jackfahdin/ZzClawTerm/releases/download/v{expected_version}/{filename}"
         );
         let preview_url = format!(
             "https://github.com/jackfahdin/ZzClawTerm/releases/download/continuous-build/{filename}"
         );
-        if !artifact_url_matches(&artifact.url, &immutable_url, &preview_url) {
+        if !artifact_url_matches(
+            &artifact.url,
+            &[&downloads_url, &immutable_url, &preview_url],
+        ) {
             return Err(UpdaterError::InvalidArtifactUrl);
         }
 
@@ -255,7 +260,7 @@ pub struct SelectedUpdateArtifact {
     pub filename: String,
 }
 
-fn artifact_url_matches(candidate: &str, immutable_url: &str, github_url: &str) -> bool {
+fn artifact_url_matches(candidate: &str, expected_urls: &[&str]) -> bool {
     let Ok(candidate) = Url::parse(candidate) else {
         return false;
     };
@@ -267,7 +272,7 @@ fn artifact_url_matches(candidate: &str, immutable_url: &str, github_url: &str) 
     {
         return false;
     }
-    candidate.as_str() == immutable_url || candidate.as_str() == github_url
+    expected_urls.contains(&candidate.as_str())
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -287,6 +292,9 @@ pub enum UpdateArchitecture {
 pub enum UpdatePackageKind {
     Installed,
     WindowsPortable,
+    LinuxDeb,
+    LinuxDebGlibc231,
+    LinuxRpm,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -326,10 +334,18 @@ impl UpdateTarget {
         };
         let suffix = match package {
             UpdatePackageKind::Installed => "",
+            UpdatePackageKind::LinuxDeb if self.platform == UpdatePlatform::Linux => "-deb",
+            UpdatePackageKind::LinuxRpm if self.platform == UpdatePlatform::Linux => "-rpm",
+            UpdatePackageKind::LinuxDebGlibc231
+                if self.platform == UpdatePlatform::Linux
+                    && self.architecture == UpdateArchitecture::X86_64 =>
+            {
+                "-deb-glibc231"
+            }
             UpdatePackageKind::WindowsPortable if self.platform == UpdatePlatform::Windows => {
                 "-portable"
             }
-            UpdatePackageKind::WindowsPortable => {
+            _ => {
                 return Err(UpdaterError::UnsupportedPackageKind);
             }
         };
@@ -346,6 +362,17 @@ impl UpdateTarget {
             UpdateArchitecture::Aarch64 => "arm64",
         };
         let suffix = match (self.platform, package) {
+            (UpdatePlatform::Linux, UpdatePackageKind::LinuxDeb) => {
+                format!("linux_{architecture}.deb")
+            }
+            (UpdatePlatform::Linux, UpdatePackageKind::LinuxRpm) => {
+                format!("linux_{architecture}.rpm")
+            }
+            (UpdatePlatform::Linux, UpdatePackageKind::LinuxDebGlibc231)
+                if self.architecture == UpdateArchitecture::X86_64 =>
+            {
+                "linux_x64_glibc231.deb".to_string()
+            }
             (UpdatePlatform::Windows, UpdatePackageKind::Installed) => {
                 format!("windows_{architecture}-setup.exe")
             }
@@ -361,6 +388,7 @@ impl UpdateTarget {
             (UpdatePlatform::Linux, UpdatePackageKind::Installed) => {
                 format!("linux_{architecture}.AppImage")
             }
+            _ => return Err(UpdaterError::UnsupportedPackageKind),
         };
         Ok(format!("ZzClawTerm_{version}_{suffix}"))
     }
@@ -804,6 +832,69 @@ mod tests {
         assert!(matches!(
             UpdateTarget::from_rust_target("linux", "riscv64"),
             Err(UpdaterError::UnsupportedArchitecture(_))
+        ));
+    }
+}
+
+#[cfg(test)]
+mod package_update_tests {
+    use super::{
+        UpdateManifest, UpdatePackageKind, UpdateTarget, UpdaterError, parse_current_version,
+    };
+
+    #[test]
+    fn linux_package_formats_select_distinct_signed_artifacts_without_changing_appimage() {
+        let version = parse_current_version("2.0.9").unwrap();
+        let target = UpdateTarget::from_rust_target("linux", "x86_64").unwrap();
+        for (kind, key, filename) in [
+            (
+                UpdatePackageKind::Installed,
+                "linux-x86_64",
+                "ZzClawTerm_2.0.9_linux_x64.AppImage",
+            ),
+            (
+                UpdatePackageKind::LinuxDeb,
+                "linux-x86_64-deb",
+                "ZzClawTerm_2.0.9_linux_x64.deb",
+            ),
+            (
+                UpdatePackageKind::LinuxRpm,
+                "linux-x86_64-rpm",
+                "ZzClawTerm_2.0.9_linux_x64.rpm",
+            ),
+            (
+                UpdatePackageKind::LinuxDebGlibc231,
+                "linux-x86_64-deb-glibc231",
+                "ZzClawTerm_2.0.9_linux_x64_glibc231.deb",
+            ),
+        ] {
+            let json = serde_json::json!({ "version": "2.0.9", "platforms": { key: {
+                "url": format!("https://downloads.zzclawterm.app/releases/v2.0.9/{filename}"), "signature": "signed"
+            }}});
+            let manifest = UpdateManifest::parse(&json.to_string()).unwrap();
+            assert_eq!(
+                manifest
+                    .select_artifact(&version, target, kind)
+                    .unwrap()
+                    .filename,
+                filename
+            );
+            if kind != UpdatePackageKind::Installed {
+                assert!(matches!(
+                    manifest.select_artifact(&version, target, UpdatePackageKind::Installed),
+                    Err(UpdaterError::MissingArtifact(_))
+                ));
+            }
+        }
+        let arm = UpdateTarget::from_rust_target("linux", "aarch64").unwrap();
+        assert!(matches!(
+            arm.manifest_key(UpdatePackageKind::LinuxDebGlibc231),
+            Err(UpdaterError::UnsupportedPackageKind)
+        ));
+        let windows = UpdateTarget::from_rust_target("windows", "x86_64").unwrap();
+        assert!(matches!(
+            windows.manifest_key(UpdatePackageKind::LinuxDeb),
+            Err(UpdaterError::UnsupportedPackageKind)
         ));
     }
 }

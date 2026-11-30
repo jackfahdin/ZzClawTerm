@@ -57,8 +57,11 @@ def staged_package(target: str):
             mock.patch.object(package_native, "helper_binary_paths", return_value=helpers),
             mock.patch.object(package_native, "require_tool", side_effect=lambda name: name),
             mock.patch.object(package_native, "find_iscc", return_value="iscc"),
+            mock.patch.object(package_native, "find_makensis", return_value="makensis"),
+            mock.patch.object(package_native.windows_msi, "find_wix", return_value="wix"),
             mock.patch.object(package_native, "run", side_effect=run),
             mock.patch.object(package_native, "linux_deb_dependencies", return_value="libc6"),
+            mock.patch.object(package_native.linux_appimage, "bundle_openssl"),
             mock.patch.object(package_native, "spice_glibc_requirement", return_value="2.35"),
             mock.patch.object(package_native, "copy_spice_resources", side_effect=stage_spice_fixture),
             mock.patch.object(spice_release, "locked_files", side_effect=fixture_spice_locked_files),
@@ -137,7 +140,6 @@ class PackageNativeTests(unittest.TestCase):
                     else:
                         self.assertEqual(environment["ZZCLAWTERM_COMPONENT_TARGET"], target)
 
-    @unittest.skipUnless(sys.platform == "win32" and shutil.which("wix"), "requires Windows and WiX 6.0.2")
     def test_portable_packages_match_shared_contract_for_both_architectures(self) -> None:
         for target in ("x86_64-pc-windows-msvc", "aarch64-pc-windows-msvc"):
             with self.subTest(target=target), staged_package(target) as (root, binary, info):
@@ -192,7 +194,6 @@ class PackageNativeTests(unittest.TestCase):
             with tarfile.open(next((root / "dist").glob("*.tar.gz"))) as archive:
                 self.assertFalse(any("/spice/" in name or "/adb/" in name or "-helper" in name for name in archive.getnames()))
 
-    @unittest.skipUnless(sys.platform == "win32" and shutil.which("makensis") and shutil.which("wix"), "requires Windows, NSIS and WiX 6.0.2")
     def test_nsis_base_installer_does_not_own_optional_component_directories(self) -> None:
         with staged_package("x86_64-pc-windows-msvc") as (root, binary, info):
             package_native.create_windows_packages(binary, info, "2.0.0", "2.0.0")
@@ -368,7 +369,7 @@ class PackageNativeTests(unittest.TestCase):
             package_native.write_desktop_file(path, "/opt/zzclawterm/zzclawterm")
             desktop = path.read_text(encoding="utf-8")
         self.assertIn("Exec=/opt/zzclawterm/zzclawterm %U\n", desktop)
-        self.assertIn("MimeType=x-scheme-handler/zzclawterm;x-scheme-handler/ssh;x-scheme-handler/telnet;application/x-virt-viewer;\n", desktop)
+        self.assertIn("MimeType=x-scheme-handler/zzclawterm;x-scheme-handler/ssh;x-scheme-handler/mosh;x-scheme-handler/telnet;application/x-virt-viewer;\n", desktop)
 
     def test_deb_dependencies_cover_helper_binaries(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -522,7 +523,7 @@ if __name__ == "__main__":
                 package_native.DIST_DIR.mkdir(parents=True)
                 application = root / "zzclawterm.exe"
                 application.write_bytes(b"MZ")
-                package_native.create_windows_packages(
+                package_native.create_windows_packages_inno(
                     application, info, "0.0.1", "0.0.1"
                 )
         args = run_mock.call_args.args[0]
@@ -700,7 +701,7 @@ if __name__ == "__main__":
                 package_native.DIST_DIR.mkdir(parents=True)
                 application = root / "zzclawterm.exe"
                 application.write_bytes(b"MZ")
-                package_native.create_windows_packages(
+                package_native.create_windows_packages_inno(
                     application, info, "0.0.1", "0.0.1"
                 )
                 staged = package_native.WORK_DIR / "windows-installer" / "vcxsrv"

@@ -1,4 +1,5 @@
 mod startup;
+mod terminal_bell;
 
 use aes_gcm::{Aes256Gcm, Key, KeyInit, aead::Aead};
 use base64::{Engine, engine::general_purpose::STANDARD as B64};
@@ -805,6 +806,7 @@ fn round_trips_sessions_in_redb_compatible_tables() {
                 ai_execution_profile: AiExecutionProfile::Auto,
                 x11_forwarding: false,
                 auth_agent_endpoint: None,
+                auth_agent_policy: Default::default(),
                 agent_forwarding_config: None,
                 legacy_agent_forwarding: None,
                 encoding: String::new(),
@@ -982,6 +984,7 @@ fn exports_and_imports_portable_snapshot() {
                     ai_execution_profile: AiExecutionProfile::Auto,
                     x11_forwarding: true,
                     auth_agent_endpoint: None,
+                    auth_agent_policy: Default::default(),
                     agent_forwarding_config: None,
                     legacy_agent_forwarding: None,
                     encoding: String::new(),
@@ -2584,6 +2587,7 @@ fn load_sessions_decrypts_legacy_connection_password_record() {
             ai_execution_profile: AiExecutionProfile::Auto,
             x11_forwarding: false,
             auth_agent_endpoint: None,
+            auth_agent_policy: Default::default(),
             agent_forwarding_config: None,
             legacy_agent_forwarding: None,
             encoding: String::new(),
@@ -4810,6 +4814,8 @@ fn app_settings_summary_reads_and_updates_host_key_policy() {
     quick_command_update.ui_quick_cmd_view_mode = "list".to_string();
     quick_command_update.ui_quick_cmd_sort_mode = "name".to_string();
     quick_command_update.ui_quick_cmd_selected_category = "category-1".to_string();
+    quick_command_update.ui_quick_cmd_sidebar_expanded_category_ids =
+        vec!["__pinned__".to_string(), "category-1".to_string()];
     let saved_quick_command_ui = store
         .save_quick_command_ui_settings(&quick_command_update)
         .expect("save quick command ui settings");
@@ -4818,6 +4824,10 @@ fn app_settings_summary_reads_and_updates_host_key_policy() {
     assert_eq!(
         saved_quick_command_ui.ui_quick_cmd_selected_category,
         "category-1"
+    );
+    assert_eq!(
+        saved_quick_command_ui.ui_quick_cmd_sidebar_expanded_category_ids,
+        vec!["__pinned__".to_string(), "category-1".to_string()]
     );
     assert_eq!(
         store
@@ -4841,6 +4851,24 @@ fn app_settings_summary_reads_and_updates_host_key_policy() {
         json_path(&stored, &["ui", "quick_cmd_selected_category"]).and_then(|value| value.as_str()),
         Some("category-1")
     );
+    for (raw_mode, normalized) in [
+        ("commandBar", "commandBar"),
+        ("command_bar", "commandBar"),
+        ("sidebar", "sidebar"),
+    ] {
+        quick_command_update.ui_quick_cmd_view_mode = raw_mode.to_string();
+        let saved_mode = store
+            .save_quick_command_ui_settings(&quick_command_update)
+            .expect("save extended quick command view mode");
+        assert_eq!(saved_mode.ui_quick_cmd_view_mode, normalized);
+        assert_eq!(
+            store
+                .load_app_settings_summary()
+                .expect("reload extended quick command view mode")
+                .ui_quick_cmd_view_mode,
+            normalized
+        );
+    }
 
     let mut ui_layout_update = saved_quick_command_ui.clone();
     ui_layout_update.ui_saved_connections_expanded_group_ids =
@@ -7016,6 +7044,7 @@ fn sync_snapshot_strips_device_local_ssh_agent_settings() {
                 ai_execution_profile: AiExecutionProfile::Auto,
                 x11_forwarding: false,
                 auth_agent_endpoint: None,
+                auth_agent_policy: Default::default(),
                 agent_forwarding_config: None,
                 legacy_agent_forwarding: None,
                 encoding: String::new(),
@@ -7737,6 +7766,7 @@ fn ssh_connection_for_asset(id: &str) -> SavedConnection {
             ai_execution_profile: AiExecutionProfile::Auto,
             x11_forwarding: false,
             auth_agent_endpoint: None,
+            auth_agent_policy: Default::default(),
             agent_forwarding_config: None,
             legacy_agent_forwarding: None,
             encoding: String::new(),
@@ -9742,7 +9772,7 @@ fn large_database_bootstrap_and_maintenance_benchmark() {
 }
 
 #[test]
-fn android_connections_and_adb_path_survive_database_reopen() {
+fn android_connections_and_inactive_legacy_settings_survive_database_reopen() {
     let dir = unique_temp_dir("android-compatibility");
     let mut connection: SavedConnection = serde_json::from_value(serde_json::json!({"id":"android-test","name":"Android","type":"adb","device":{"kind":"tcp","host":"example.test","port":5555},"screen":{"max_fps":60,"future":true},"future_root":{"keep":1}})).unwrap();
     {
@@ -9751,8 +9781,26 @@ fn android_connections_and_adb_path_survive_database_reopen() {
         // Saving assigns the existing connection catalog's timestamps.
         connection = store.get_connection("android-test").unwrap().unwrap();
         store
-            .save_settings_value(&serde_json::json!({"android":{"adb_path":"/custom/adb"}}))
+            .save_settings_value(
+                &serde_json::json!({"android":{"adb_path":"/custom/adb","future_option":true}}),
+            )
             .unwrap();
+        // The retired path is no longer exposed or applied, but remains in the
+        // raw document alongside unknown fields for backup compatibility.
+        let mut settings = store.load_app_settings_summary().unwrap();
+        assert!(
+            serde_json::to_value(&settings)
+                .unwrap()
+                .get("android_adb_path")
+                .is_none()
+        );
+        settings.confirm_on_close = !settings.confirm_on_close;
+        assert_eq!(store.save_general_settings(&settings).unwrap(), settings);
+        let legacy_android = serde_json::json!({"adb_path":"/custom/adb","future_option":true});
+        assert_eq!(
+            store.load_settings_value().unwrap()["android"],
+            legacy_android
+        );
         let mut snapshot = store
             .build_raw_portable_snapshot(
                 zzclawterm_core::PortableSnapshotKind::Backup,
@@ -9764,6 +9812,10 @@ fn android_connections_and_adb_path_survive_database_reopen() {
         let target_dir = unique_temp_dir("android-backup-target");
         let target = ConnectionStore::open(&target_dir).unwrap();
         target.apply_raw_portable_snapshot(&snapshot).unwrap();
+        assert_eq!(
+            target.load_settings_value().unwrap()["android"],
+            legacy_android
+        );
         let mut restored = target.get_connection("android-test").unwrap().unwrap();
         // Importing is a catalog write and advances updated_at_ms by design.
         assert!(restored.updated_at_ms >= connection.updated_at_ms);
@@ -9785,6 +9837,27 @@ fn android_connections_and_adb_path_survive_database_reopen() {
         serde_json::to_value(loaded).unwrap(),
         serde_json::to_value(connection).unwrap()
     );
+    drop(store);
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn saving_new_general_settings_does_not_create_an_adb_override() {
+    let dir = unique_temp_dir("settings-without-adb-override");
+    let store = ConnectionStore::open(&dir).unwrap();
+    let mut settings = store.load_app_settings_summary().unwrap();
+    settings.confirm_on_close = !settings.confirm_on_close;
+    assert_eq!(store.save_general_settings(&settings).unwrap(), settings);
+    assert!(
+        store
+            .load_settings_value()
+            .unwrap()
+            .pointer("/android/adb_path")
+            .is_none()
+    );
+    drop(store);
+    let store = ConnectionStore::open(&dir).unwrap();
+    assert_eq!(store.load_app_settings_summary().unwrap(), settings);
     drop(store);
     std::fs::remove_dir_all(dir).unwrap();
 }
@@ -10141,8 +10214,14 @@ fn acp_profiles_encrypt_environment_and_preserve_backup_sync_and_future_fields()
         name: "AUTH_TOKEN".into(),
         value: "acp-secret-fixture".into(),
     });
+    let mut profiles = vec![profile.clone()];
+    for strategy in ["gemini", "opencode", "custom_acp"] {
+        let mut generic = ExternalAgentProfile::new(format!("fixture-{strategy}"), strategy);
+        generic.environment = profile.environment.clone();
+        profiles.push(generic);
+    }
     let settings = AiSettings {
-        external_agents: Some(vec![profile]),
+        external_agents: Some(profiles),
         ..Default::default()
     };
     let saved = store.save_ai_settings(settings).unwrap();
@@ -10272,4 +10351,332 @@ fn external_editor_auto_upload_defaults_off_and_survives_reopening() {
             .unwrap()
             .transfer_external_editor_auto_upload
     );
+}
+
+#[test]
+fn keyword_match_options_and_theme_backgrounds_survive_storage_and_native_backup() {
+    let source_dir = unique_temp_dir("keyword-options-source");
+    let restored_dir = unique_temp_dir("keyword-options-restored");
+    let backup_dir = unique_temp_dir("keyword-options-backup");
+    std::fs::create_dir_all(&backup_dir).unwrap();
+    let backup_path = backup_dir.join("keywords.nya");
+    let config = {
+        let store = ConnectionStore::open(&source_dir).unwrap();
+        let mut config = store.load_keyword_highlights().unwrap();
+        config.rules = vec![zzclawterm_core::KeywordHighlightRule {
+            id: "custom".into(),
+            name: "Custom".into(),
+            patterns: vec!["[literal]".into()],
+            bg_color_dark: "#123456".into(),
+            bg_color_light: "#abcdef".into(),
+            case_sensitive: true,
+            whole_word: true,
+            use_regex: false,
+            ..Default::default()
+        }];
+        store.save_keyword_highlights(&config).unwrap();
+        assert_eq!(store.load_keyword_highlights().unwrap(), config);
+        config
+    };
+    ConnectionStore::export_config_database(&source_dir, None, &backup_path).unwrap();
+    ConnectionStore::import_config_database(&restored_dir, None, &backup_path).unwrap();
+    let restored = ConnectionStore::open(&restored_dir).unwrap();
+    assert_eq!(restored.load_keyword_highlights().unwrap(), config);
+}
+
+#[test]
+fn x11_settings_preserve_legacy_display_and_stay_device_local() {
+    use zzclawterm_core::portable_snapshot::{
+        preserve_device_local_sync_settings, project_sync_settings,
+    };
+    use zzclawterm_core::x11::X11Mode;
+    let dir = unique_temp_dir("x11-settings");
+    let store = ConnectionStore::open(&dir).unwrap();
+    store.save_settings_value(&serde_json::json!({"terminal": {"x11_display": "localhost:7", "future": {"keep": true}}})).unwrap();
+    let mut summary = store.load_app_settings_summary().unwrap();
+    assert_eq!(summary.x11_mode, X11Mode::Auto);
+    assert!(!summary.x11_clipboard);
+    assert_eq!(summary.x11_display, "localhost:7");
+    summary.x11_mode = X11Mode::External;
+    summary.x11_clipboard = true;
+    store.save_terminal_settings(&summary).unwrap();
+    let loaded = store.load_app_settings_summary().unwrap();
+    assert_eq!(loaded.x11_mode, X11Mode::External);
+    assert!(loaded.x11_clipboard);
+    let current = store.load_settings_value().unwrap();
+    assert_eq!(current["terminal"]["future"]["keep"], true);
+    let mut sync = current.clone();
+    project_sync_settings(&mut sync);
+    assert!(sync["terminal"].get("x11_display").is_none());
+    assert!(sync["terminal"].get("x11_mode").is_none());
+    assert!(sync["terminal"].get("x11_clipboard").is_none());
+    preserve_device_local_sync_settings(&mut sync, &current);
+    assert_eq!(sync["terminal"], current["terminal"]);
+}
+
+#[test]
+fn mosh_connections_preserve_extensions_credentials_and_native_backup_compatibility() {
+    let source_dir = unique_temp_dir("mosh-source");
+    let restored_dir = unique_temp_dir("mosh-restored");
+    let portable_dir = unique_temp_dir("mosh-portable");
+    let backup_dir = unique_temp_dir("mosh-backup");
+    let backup_path = backup_dir.join("mosh.nya");
+    let source = ConnectionStore::open(&source_dir).unwrap();
+    let connection: SavedConnection = serde_json::from_value(serde_json::json!({
+        "id":"mosh", "name":"Mosh", "type":"mosh", "host":"example.test", "username":"test",
+        "mosh":{"udp_port_start":60100,"udp_port_end":60105,"future_option":42},
+        "auth":{"mode":"password","password":"fixture-password"}, "future_field":true
+    }))
+    .unwrap();
+    source.save_connection(&connection).unwrap();
+    let loaded = source.get_connection("mosh").unwrap().unwrap();
+    assert!(matches!(loaded.config, ConnectionType::Mosh { .. }));
+    let mut invalid = loaded.clone();
+    if let ConnectionType::Mosh { mosh, .. } = &mut invalid.config {
+        mosh.udp_port_end = 1;
+    }
+    assert!(source.save_connection(&invalid).is_err());
+    assert_eq!(source.get_connection("mosh").unwrap().unwrap(), loaded);
+    let mut snapshot = source
+        .build_raw_portable_snapshot(PortableSnapshotKind::Backup, "fixture", "test")
+        .unwrap();
+    snapshot.recalculate_hash().unwrap();
+    let portable = ConnectionStore::open(&portable_dir).unwrap();
+    portable.apply_raw_portable_snapshot(&snapshot).unwrap();
+    let assert_mosh = |store: &ConnectionStore| {
+        let restored = store.get_connection("mosh").unwrap().unwrap();
+        let value = serde_json::to_value(&restored).unwrap();
+        assert_eq!(value["mosh"]["future_option"], 42);
+        assert_eq!(value["future_field"], true);
+        assert_eq!(value["mosh"]["udp_port_start"], 60100);
+        assert!(restored.auth.unwrap().password.is_some());
+    };
+    assert_mosh(&portable);
+    drop(source);
+    ConnectionStore::export_config_database(&source_dir, None, &backup_path).unwrap();
+    ConnectionStore::import_config_database(&restored_dir, None, &backup_path).unwrap();
+    assert_mosh(&ConnectionStore::open(&restored_dir).unwrap());
+}
+
+#[test]
+fn mcp_client_preferences_round_trip_and_preserve_future_settings() {
+    use zzclawterm_core::ai::mcp_client::McpClient;
+    let dir = unique_temp_dir("mcp-client-preferences");
+    let store = ConnectionStore::open(&dir).unwrap();
+    let mut settings = store.load_ai_settings().unwrap();
+    assert_eq!(settings.external_mcp.stdio_client, McpClient::Codex);
+    assert_eq!(settings.external_mcp.http_client, McpClient::Codex);
+    settings.external_mcp.stdio_client = McpClient::VsCode;
+    settings.external_mcp.http_client = McpClient::Unknown("future-client".into());
+    settings
+        .external_mcp
+        .extra
+        .insert("future".into(), serde_json::json!({"keep":true}));
+    let saved = store.save_ai_settings(settings).unwrap();
+    assert_eq!(
+        store.load_ai_settings().unwrap().external_mcp,
+        saved.external_mcp
+    );
+    let mut masked = zzclawterm_core::mask_ai_settings(saved.clone());
+    masked.external_mcp.stdio_client = McpClient::OpenCode;
+    store.save_ai_settings(masked).unwrap();
+    drop(store);
+    let store = ConnectionStore::open(&dir).unwrap();
+    let loaded = store.load_ai_settings().unwrap();
+    assert_eq!(loaded.external_mcp.stdio_client, McpClient::OpenCode);
+    assert_eq!(
+        loaded.external_mcp.http_client,
+        saved.external_mcp.http_client
+    );
+    assert_eq!(loaded.external_mcp.extra, saved.external_mcp.extra);
+    drop(store);
+    std::fs::remove_dir_all(dir).ok();
+}
+
+#[test]
+fn security_key_reference_survives_encrypted_storage_sync_and_backups() {
+    use ssh_key::{LineEnding, PrivateKey, private::SkEd25519, public};
+    let source_dir = unique_temp_dir("security-key-source");
+    let public_key = public::Ed25519PublicKey([37; 32]);
+    let reference = PrivateKey::from(
+        SkEd25519::new(
+            public::SkEd25519::new(public_key, "ssh:compatibility-fixture"),
+            0x05,
+            vec![17; 32],
+        )
+        .unwrap(),
+    );
+    let encoded = reference
+        .to_openssh(LineEnding::LF)
+        .unwrap()
+        .trim()
+        .to_string();
+    let source = ConnectionStore::open(&source_dir).unwrap();
+    let id = source
+        .save_ssh_key(SshKey {
+            id: "hardware-fixture".into(),
+            sort_order: 0,
+            name: "Hardware fixture".into(),
+            key: Some(encoded.clone().into()),
+            cert: None,
+            passphrase: None,
+            key_file_path: None,
+            cert_file_path: None,
+            has_key_data: false,
+            has_cert_data: false,
+        })
+        .unwrap();
+    let assert_reference = |store: &ConnectionStore| {
+        let key = store.load_decrypted_ssh_key_by_id(&id).unwrap().unwrap();
+        assert_eq!(key.key_data.as_deref(), Some(encoded.as_str()));
+        assert!(key.passphrase.is_none());
+        let parsed = PrivateKey::from_openssh(key.key_data.as_deref().unwrap()).unwrap();
+        assert_eq!(parsed.key_data(), reference.key_data());
+    };
+    assert_reference(&source);
+    for kind in [PortableSnapshotKind::Backup, PortableSnapshotKind::Sync] {
+        let mut snapshot = source
+            .build_raw_portable_snapshot(kind, "device", "test")
+            .unwrap();
+        snapshot.recalculate_hash().unwrap();
+        let target = ConnectionStore::open(unique_temp_dir("security-key-snapshot")).unwrap();
+        target.apply_raw_portable_snapshot(&snapshot).unwrap();
+        assert_reference(&target);
+    }
+    drop(source);
+    assert_reference(&ConnectionStore::open(&source_dir).unwrap());
+    let backup_path = unique_temp_dir("security-key-backup").join("settings.redb");
+    let target_dir = unique_temp_dir("security-key-restored");
+    ConnectionStore::export_config_database(&source_dir, None, &backup_path).unwrap();
+    ConnectionStore::import_config_database(&target_dir, None, &backup_path).unwrap();
+    assert_reference(&ConnectionStore::open(&target_dir).unwrap());
+}
+
+#[test]
+fn login_identity_policy_is_device_local_but_preserved_by_backup_for_ssh_and_mosh() {
+    use zzclawterm_core::models::connection::agent_auth::SshAgentAuthPolicy;
+    for kind in ["ssh", "mosh"] {
+        let dir = unique_temp_dir(&format!("login-policy-{kind}"));
+        let store = ConnectionStore::open(&dir).unwrap();
+        let mut connection: SavedConnection = serde_json::from_value(serde_json::json!({
+            "id":"agent-login", "name":"Agent login", "type":kind, "host":"example.test",
+            "auth":{"mode":"agent"},
+            "auth_agent_policy":{"mode":"allowlist","fingerprints":[format!("SHA256:{}", "A".repeat(43))]}
+        })).unwrap();
+        let original_policy = match &connection.config {
+            ConnectionType::Ssh {
+                auth_agent_policy, ..
+            }
+            | ConnectionType::Mosh {
+                auth_agent_policy, ..
+            } => auth_agent_policy.clone(),
+            _ => unreachable!(),
+        };
+        store.save_connection(&connection).unwrap();
+        let read_policy = || match store.get_connection("agent-login").unwrap().unwrap().config {
+            ConnectionType::Ssh {
+                auth_agent_policy, ..
+            }
+            | ConnectionType::Mosh {
+                auth_agent_policy, ..
+            } => auth_agent_policy,
+            _ => unreachable!(),
+        };
+        assert_eq!(read_policy(), original_policy);
+        let mut sync = store
+            .build_raw_portable_snapshot(
+                zzclawterm_core::PortableSnapshotKind::Sync,
+                "device",
+                "test",
+            )
+            .unwrap();
+        sync.recalculate_hash().unwrap();
+        let portable: SessionsConfig = serde_json::from_str(&sync.entities["sessions"]).unwrap();
+        assert!(
+            serde_json::to_value(&portable.connections[0])
+                .unwrap()
+                .get("auth_agent_policy")
+                .is_none()
+        );
+        let mut backup = store
+            .build_raw_portable_snapshot(
+                zzclawterm_core::PortableSnapshotKind::Backup,
+                "device",
+                "test",
+            )
+            .unwrap();
+        backup.recalculate_hash().unwrap();
+        match &mut connection.config {
+            ConnectionType::Ssh {
+                auth_agent_policy, ..
+            }
+            | ConnectionType::Mosh {
+                auth_agent_policy, ..
+            } => *auth_agent_policy = SshAgentAuthPolicy::All,
+            _ => unreachable!(),
+        }
+        store.save_connection(&connection).unwrap();
+        store.apply_raw_portable_snapshot(&sync).unwrap();
+        assert_eq!(read_policy(), SshAgentAuthPolicy::All);
+        store.apply_raw_portable_snapshot(&backup).unwrap();
+        assert_eq!(read_policy(), original_policy);
+        store.apply_raw_portable_snapshot(&sync).unwrap();
+        assert_eq!(read_policy(), original_policy);
+        // A new device receives no restriction from the source device.
+        store.delete_connection("agent-login").unwrap();
+        store.apply_raw_portable_snapshot(&sync).unwrap();
+        assert_eq!(read_policy(), SshAgentAuthPolicy::All);
+        // Invalid imports must not overwrite an existing valid configuration.
+        let mut sessions: serde_json::Value =
+            serde_json::from_str(&backup.entities["sessions"]).unwrap();
+        sessions["connections"][0]["auth_agent_policy"] =
+            serde_json::json!({"mode":"allowlist","fingerprints":[]});
+        backup
+            .entities
+            .insert("sessions".into(), sessions.to_string());
+        backup.recalculate_hash().unwrap();
+        assert!(store.apply_raw_portable_snapshot(&backup).is_err());
+        assert_eq!(read_policy(), SshAgentAuthPolicy::All);
+        drop(store);
+        std::fs::remove_dir_all(dir).ok();
+    }
+}
+
+#[test]
+fn sm2_known_hosts_preserve_existing_format_and_detect_key_changes() {
+    let dir = unique_temp_dir("sm2-known-hosts");
+    let key = "AAAAA3NtMgAAAANzbTIAAABBBDLEriwfGYEZX5kERmo5yZSP4wu/8mYL4XFaRYkzTHTHvDc2ovT2d5xZvc7ja2khU9Cph3zGKkdAAt8y5SE58KA=";
+    let line = format!("gm.example sm2 {key} fixture");
+    {
+        let store = ConnectionStore::open(&dir).unwrap();
+        store
+            .replace_known_hosts_export("# existing format\nlegacy.example ssh-ed25519 AAAA\n")
+            .unwrap();
+        store.upsert_known_host(&line).unwrap();
+    }
+    let store = ConnectionStore::open(&dir).unwrap();
+    assert_eq!(
+        store.check_known_host("gm.example", "sm2", key).unwrap(),
+        KnownHostCheck::Match
+    );
+    assert_eq!(
+        store
+            .check_known_host("gm.example", "sm2", "changed")
+            .unwrap(),
+        KnownHostCheck::HostSeen
+    );
+    assert_eq!(
+        store
+            .check_known_host("legacy.example", "ssh-ed25519", "AAAA")
+            .unwrap(),
+        KnownHostCheck::Match
+    );
+    let entries = store.list_known_hosts().unwrap();
+    assert_eq!(entries.len(), 1);
+    assert!(entries[0].fingerprint.starts_with("SHA256:"));
+    let exported = store.render_known_hosts_export().unwrap();
+    assert!(exported.contains(&line));
+    assert!(exported.contains("# existing format"));
+    drop(store);
+    std::fs::remove_dir_all(dir).unwrap();
 }

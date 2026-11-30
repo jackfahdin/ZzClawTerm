@@ -64,7 +64,13 @@ pub fn connection_detail_rows(
             copyable_value_detail_row("Android".into(), device.serial()),
             copyable_text_detail_row(t!("android.directory").into_owned(), directory),
         ],
-        zzclawterm_core::ConnectionType::Ssh {
+        zzclawterm_core::ConnectionType::Mosh {
+            host,
+            port,
+            username,
+            ..
+        }
+        | zzclawterm_core::ConnectionType::Ssh {
             host,
             port,
             username,

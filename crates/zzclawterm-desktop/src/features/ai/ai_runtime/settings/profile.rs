@@ -123,6 +123,14 @@ impl ZzClawTermApp {
         kind: AiAgentKind,
         cx: &mut Context<Self>,
     ) {
+        if kind != zzclawterm_core::AiAgentKind::Zzclawterm {
+            let settings = self.ai.pending_settings();
+            if !zzclawterm_core::ai::external_agents::resolve_profile(&settings, &kind)
+                .is_some_and(crate::features::ai::agent_settings::default_selectable)
+            {
+                return;
+            }
+        }
         self.ai.set_settings_default_agent(kind);
         self.persist_ai_settings_now(cx);
     }
@@ -136,7 +144,7 @@ impl ZzClawTermApp {
         if self.ai.request_settings_permission_mode(setting, mode) {
             self.persist_ai_settings_now(cx);
             if setting == AiFullAccessSetting::McpHost {
-                self.reconfigure_mcp_host_and_report();
+                self.reconfigure_mcp_host_and_report(cx);
             }
         }
         cx.notify();
@@ -157,7 +165,7 @@ impl ZzClawTermApp {
         };
         self.persist_ai_settings_now(cx);
         if setting == AiFullAccessSetting::McpHost {
-            self.reconfigure_mcp_host_and_report();
+            self.reconfigure_mcp_host_and_report(cx);
         }
         cx.notify();
     }
@@ -165,7 +173,7 @@ impl ZzClawTermApp {
     pub(in crate::features) fn toggle_ai_mcp_enabled(&mut self, cx: &mut Context<Self>) {
         self.ai.toggle_settings_mcp_enabled();
         self.persist_ai_settings_now(cx);
-        self.reconfigure_mcp_host_and_report();
+        self.reconfigure_mcp_host_and_report(cx);
         cx.notify();
     }
 
@@ -185,7 +193,7 @@ impl ZzClawTermApp {
     ) {
         self.ai.set_settings_mcp_scope(scope);
         self.persist_ai_settings_now(cx);
-        self.reconfigure_mcp_host_and_report();
+        self.reconfigure_mcp_host_and_report(cx);
         cx.notify();
     }
 
@@ -209,7 +217,12 @@ impl ZzClawTermApp {
         cx.notify();
     }
 
-    fn reconfigure_mcp_host_and_report(&mut self) {
+    fn reconfigure_mcp_host_and_report(&mut self, cx: &mut Context<Self>) {
+        self.schedule_http_mcp(false, cx);
+        if self.http_mcp_settings().transport != zzclawterm_core::ai::mcp_http::McpTransport::Stdio
+        {
+            return;
+        }
         if let Err(error) = self.reconfigure_mcp_host() {
             tracing::warn!(error = %error, "MCP Host reconfiguration failed");
             self.ai

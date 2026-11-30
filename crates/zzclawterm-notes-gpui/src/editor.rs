@@ -1,6 +1,8 @@
 use gpui::{App, Entity, IntoElement, SharedString, Window, div, prelude::*, px, rgb};
 use rust_i18n::t;
 use std::rc::Rc;
+use zzclawterm_ui::markdown::{ZzClawMarkdown, ZzClawMarkdownImagePolicy};
+use zzclawterm_ui::text::{ZzClawTextState, ZzClawTextStyle};
 use zzclawterm_ui::{
     ThemePalette, ZzClawDocumentEditor, ZzClawDocumentEditorState, ZzClawDropdownMenu,
     ZzClawMenuItem, ZzClawScrollable as _,
@@ -285,7 +287,7 @@ fn action_button(
 
 pub fn body(
     editor: &Entity<ZzClawDocumentEditorState>,
-    markdown: &str,
+    markdown: &ZzClawTextState,
     mode: NoteViewMode,
     palette: ThemePalette,
 ) -> gpui::AnyElement {
@@ -309,11 +311,13 @@ pub fn body(
                 .min_h_0()
                 .p_4()
                 .overflow_y_scrollbar()
-                .child(zzclawterm_ui::markdown::lightweight::markdown_content_view(
-                    palette,
-                    markdown,
-                    zzclawterm_ui::presentation::gpui_code_font_family().into(),
-                )),
+                .text_size(px(12.))
+                .line_height(px(18.))
+                .child(
+                    ZzClawMarkdown::from_state(markdown)
+                        .style(ZzClawTextStyle::document_preview(palette))
+                        .image_policy(ZzClawMarkdownImagePolicy::HttpsOnly),
+                ),
         );
     }
     body.into_any_element()

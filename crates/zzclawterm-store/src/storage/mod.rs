@@ -1580,6 +1580,12 @@ impl ConnectionStore {
         &self,
         connections: &[SavedConnection],
     ) -> Result<Vec<PreparedConnectionForStorage>, StorageError> {
+        for connection in connections {
+            if let ConnectionType::Mosh { mosh, .. } = &connection.config {
+                mosh.validate()
+                    .map_err(|error| StorageError::InvalidData(error.into()))?;
+            }
+        }
         let crypto = self.credential_crypto()?;
         let master_key_token = if connections
             .iter()
@@ -2135,6 +2141,17 @@ fn save_connection_with_clean_indexes_checked_in_txn(
     // Canonicalize legacy fields before every write so input-only aliases are
     // never silently discarded by unrelated updates.
     migrate_legacy_ssh_agent_settings(&mut connection);
+    if let ConnectionType::Ssh {
+        auth_agent_policy, ..
+    }
+    | ConnectionType::Mosh {
+        auth_agent_policy, ..
+    } = &connection.config
+    {
+        auth_agent_policy.validate().map_err(|error| {
+            StorageError::InvalidData(format!("invalid SSH Agent login policy: {error:?}"))
+        })?;
+    }
     if validate_agent
         && let ConnectionType::Ssh {
             agent_forwarding_config: Some(config),

@@ -2,13 +2,13 @@
 
 use gpui::{
     AnyElement, Context, IntoElement, MouseButton, MouseDownEvent, SharedString, deferred, div,
-    prelude::*, px, rgb, svg,
+    prelude::*, px, rgb,
 };
 use rust_i18n::t;
 use zzclawterm_core::{AgentCommandExecutionMode, AiAgentKind, AiMode};
 use zzclawterm_ui::{
-    ZzClawButton, ZzClawButtonVariant, ZzClawDropdownMenu, ZzClawInputShell, ZzClawMenuAnchor,
-    ZzClawMenuItem, ZzClawScrollable, ZzClawSearchInput,
+    ZzClawButton, ZzClawButtonVariant, ZzClawDropdownMenu, ZzClawIconButton, ZzClawInputShell,
+    ZzClawMenuAnchor, ZzClawMenuItem, ZzClawScrollable, ZzClawSearchInput,
 };
 
 use super::components::{ai_send_button, execution_mode_label};
@@ -22,10 +22,10 @@ impl AiPanel {
     pub(super) fn ai_composer(
         &self,
         snapshot: &AiPanelSnapshot,
+        window: &gpui::Window,
         cx: &mut Context<Self>,
     ) -> AnyElement {
         let palette = snapshot.chrome.palette;
-        let compact = self.layout.is_compact();
         let minimum = snapshot
             .prompt_input
             .read(cx)
@@ -36,6 +36,7 @@ impl AiPanel {
             .is_some_and(|limits| self.composer_layout.context_height + minimum > limits.editable);
         let prompt_input = ZzClawInputShell::new("ai.chat.prompt", &snapshot.prompt_input)
             .multi_line()
+            .bare()
             .height_limits(
                 px(snapshot.composer_min_height),
                 limits.map_or(COMPOSER_HEIGHT_MAX, |limits| limits.prompt),
@@ -60,35 +61,64 @@ impl AiPanel {
 
         let mode_controls = div()
             .min_w_0()
-            .flex_none()
             .flex()
             .items_center()
             .gap_1()
-            .child(self.ai_work_mode_toggle(snapshot, cx))
             .when(snapshot.agent_mode, |row| {
                 row.child(self.ai_agent_kind_selector(snapshot, cx))
-            });
+            })
+            .child(self.ai_work_mode_toggle(snapshot, cx));
         let model_control = if snapshot.external_agent {
             ai_agent_status_badge(snapshot).into_any_element()
         } else {
-            self.ai_model_selector(snapshot, model_search_input, cx)
+            div()
+                .min_w_0()
+                .max_w(px(280.))
+                .flex_1()
+                .flex()
+                .items_center()
+                .child(self.ai_model_selector(snapshot, cx))
+                .when(
+                    snapshot.selected_model_exists && snapshot.reasoning_choices.len() > 1,
+                    |row| row.child(self.ai_reasoning_selector(snapshot, cx)),
+                )
                 .into_any_element()
         };
-        let trailing = div()
+        let leading = div()
             .flex_none()
             .flex()
             .items_center()
             .gap_1()
+            .child(
+                ZzClawIconButton::new("ai-add-context-placeholder", "icons/plus.svg")
+                    .size(px(CONTROL_HEIGHT))
+                    .disabled(true)
+                    .tab_stop(false)
+                    .tooltip(t!("ai.composerComingSoon")),
+            )
             .when(snapshot.agent_mode, |row| {
                 row.child(self.ai_execution_mode_chip(snapshot, cx))
-            })
-            .child(ai_send_button(palette, snapshot.running, send_disabled, cx));
+            });
+        let toolbar_entity = cx.weak_entity();
         let footer = zzclawterm_ai_gpui::composer::controls(
-            compact,
-            mode_controls.into_any_element(),
+            leading.into_any_element(),
             model_control,
-            trailing.into_any_element(),
-        );
+            ai_send_button(palette, snapshot.running, send_disabled, cx).into_any_element(),
+        )
+        .on_children_prepainted(move |bounds, _, cx| {
+            let bounds = bounds
+                .iter()
+                .copied()
+                .reduce(|left, right| left.union(&right));
+            let toolbar_entity = toolbar_entity.clone();
+            cx.defer(move |cx| {
+                if let Some(panel) = toolbar_entity.upgrade() {
+                    panel.update(cx, |panel, _| panel.composer_layout.toolbar_bounds = bounds);
+                }
+            });
+        });
+        let session_controls =
+            zzclawterm_ai_gpui::composer::session_controls(mode_controls.into_any_element());
 
         let prompt_index = usize::from(snapshot.quoted_text.is_some())
             + usize::from(!snapshot.target_sessions.is_empty());
@@ -189,11 +219,27 @@ impl AiPanel {
 
         div()
             .debug_selector(|| "ai-composer".to_string())
+            .on_key_down(
+                cx.listener(|panel, event: &gpui::KeyDownEvent, window, cx| {
+                    if event.keystroke.key == "escape"
+                        && panel.with_app(cx, |app, cx| {
+                            if !app.ai.panel_execution_menu_is_open()
+                                && !app.ai.discovery_menu_is_open()
+                            {
+                                return false;
+                            }
+                            app.ai.close_transient_menus();
+                            app.defer_ai_panel_snapshot_flush(cx);
+                            app.focus_text_input_if_present("ai.chat.prompt", window, cx);
+                            true
+                        })
+                    {
+                        cx.stop_propagation();
+                    }
+                }),
+            )
             .relative()
             .flex_none()
-            .border_t_1()
-            .border_color(rgb(palette.border))
-            .bg(snapshot.chrome.transparent_section_header)
             .p(COMPOSER_PADDING)
             .flex()
             .flex_col()
@@ -203,7 +249,13 @@ impl AiPanel {
                 let Some(panel) = composer_entity.upgrade() else {
                     return;
                 };
-                let footer_height = bounds[1].size.height;
+                // The scrolling body may be shorter than its content. Budget only
+                // fixed chrome, independent of the scroll offset or context size.
+                let footer_height = px(CONTROL_HEIGHT)
+                    + bounds[1].size.height
+                    + COMPOSER_PADDING * 2.
+                    + px(2.)
+                    + COMPOSER_GAP;
                 if panel.read(cx).composer_layout.footer_height == footer_height {
                     return;
                 }
@@ -216,8 +268,34 @@ impl AiPanel {
                     })
                 });
             })
-            .child(editable_viewport)
-            .child(footer)
+            .child(zzclawterm_ai_gpui::composer::card(
+                palette,
+                snapshot
+                    .prompt_input
+                    .read(cx)
+                    .component_focus_handle(cx)
+                    .contains_focused(window, cx),
+                editable_viewport.into_any_element(),
+                footer.into_any_element(),
+            ))
+            .child(session_controls)
+            .when(snapshot.discovery_menu_open, |this| {
+                this.child(
+                    deferred(self.ai_model_menu(
+                        snapshot,
+                        snapshot.selected_model_id.clone(),
+                        model_search_input,
+                        cx,
+                    ))
+                    .with_priority(APP_OVERLAY_PRIORITY),
+                )
+            })
+            .when(snapshot.reasoning_menu_open, |this| {
+                this.child(
+                    deferred(self.ai_reasoning_menu(snapshot, cx))
+                        .with_priority(APP_OVERLAY_PRIORITY),
+                )
+            })
             .when(snapshot.mention_open && scroll_context, |this| {
                 this.child(self.ai_mention_popover(snapshot, cx))
             })
@@ -280,58 +358,52 @@ impl AiPanel {
         snapshot: &AiPanelSnapshot,
         cx: &mut Context<Self>,
     ) -> AnyElement {
-        let palette = snapshot.chrome.palette;
-        let segment = |id: &'static str, label: String, selected: bool, mode: AiMode| {
+        let items = [
+            (AiMode::Ask, t!("ai.modeAsk")),
+            (AiMode::Agent, t!("ai.modeAgent")),
+        ]
+        .into_iter()
+        .map(|(mode, label)| {
             let restore = snapshot.last_agent_kind.clone();
-            div().debug_selector(move || id.to_string()).child(
-                ZzClawButton::new(id, label)
-                    .small()
-                    .compact()
-                    .height(px(CONTROL_HEIGHT - 6.))
-                    .selected(selected)
-                    .variant(if selected {
-                        ZzClawButtonVariant::Secondary
+            let selected = snapshot.agent_mode == (mode == AiMode::Agent);
+            ZzClawMenuItem::action(label)
+                .checked(selected)
+                .on_click(cx.listener(move |panel, _, window, cx| {
+                    let kind = if mode == AiMode::Ask {
+                        AiAgentKind::Zzclawterm
                     } else {
-                        ZzClawButtonVariant::Ghost
-                    })
-                    .on_click(cx.listener(move |panel, _, window, cx| {
-                        let kind = if mode == AiMode::Ask {
-                            AiAgentKind::Zzclawterm
-                        } else {
-                            restore.clone()
-                        };
-                        let mode = mode.clone();
-                        panel.with_app(cx, move |app, cx| {
-                            app.set_ai_run_mode(mode, kind, cx);
-                            app.focus_text_input_if_present("ai.chat.prompt", window, cx);
-                        });
-                    })),
-            )
-        };
+                        restore.clone()
+                    };
+                    panel.with_app(cx, |app, cx| {
+                        app.ai.close_transient_menus();
+                        app.set_ai_run_mode(mode.clone(), kind, cx);
+                        app.focus_text_input_if_present("ai.chat.prompt", window, cx);
+                    });
+                }))
+        })
+        .collect::<Vec<_>>();
         div()
             .debug_selector(|| "ai-work-mode-toggle".to_string())
-            .flex_none()
             .h(px(CONTROL_HEIGHT))
-            .p(px(2.))
-            .flex()
-            .items_center()
-            .gap(px(2.))
-            .rounded_md()
-            .border_1()
-            .border_color(rgb(palette.border))
-            .bg(rgb(palette.input))
-            .child(segment(
-                "ai-work-mode-ask",
-                t!("ai.modeAsk").to_string(),
-                !snapshot.agent_mode,
-                AiMode::Ask,
-            ))
-            .child(segment(
-                "ai-work-mode-agent",
-                t!("ai.modeAgent").to_string(),
-                snapshot.agent_mode,
-                AiMode::Agent,
-            ))
+            .w(px(96.))
+            .flex_none()
+            .child(
+                ZzClawDropdownMenu::new("ai-work-mode-selector")
+                    .select_trigger()
+                    .label(if snapshot.agent_mode {
+                        t!("ai.modeAgent")
+                    } else {
+                        t!("ai.modeAsk")
+                    })
+                    .anchor(ZzClawMenuAnchor::BottomLeft)
+                    .on_trigger(cx.listener(|panel, _, _, cx| {
+                        panel.with_app(cx, |app, cx| {
+                            app.ai.close_transient_menus();
+                            app.defer_ai_panel_snapshot_flush(cx);
+                        });
+                    }))
+                    .items(items),
+            )
             .into_any_element()
     }
 
@@ -340,7 +412,6 @@ impl AiPanel {
         snapshot: &AiPanelSnapshot,
         cx: &mut Context<Self>,
     ) -> AnyElement {
-        let palette = snapshot.chrome.palette;
         let items = snapshot
             .agent_choices
             .clone()
@@ -359,6 +430,7 @@ impl AiPanel {
                     .on_click(cx.listener(move |panel, _, window, cx| {
                         let kind = kind.clone();
                         panel.with_app(cx, move |app, cx| {
+                            app.ai.close_transient_menus();
                             app.set_ai_run_mode(AiMode::Agent, kind, cx);
                             app.focus_text_input_if_present("ai.chat.prompt", window, cx);
                         });
@@ -369,39 +441,21 @@ impl AiPanel {
             .debug_selector(|| "ai-agent-kind-control".to_string())
             .h(px(CONTROL_HEIGHT))
             .min_w_0()
-            .max_w(px(if self.layout.is_compact() { 140. } else { 120. }))
+            .w(px(120.))
             .flex_none()
-            .rounded_md()
-            .border_1()
-            .border_color(rgb(palette.border))
-            .bg(rgb(palette.input_surface()))
             .child(
                 ZzClawDropdownMenu::new("ai-agent-kind-selector")
+                    .select_trigger()
+                    .label(snapshot.agent_label.clone())
                     .anchor(ZzClawMenuAnchor::BottomLeft)
+                    .on_trigger(cx.listener(|panel, _, _, cx| {
+                        panel.with_app(cx, |app, cx| {
+                            app.ai.close_transient_menus();
+                            app.defer_ai_panel_snapshot_flush(cx);
+                        });
+                    }))
                     .min_width(px(180.))
-                    .tooltip(t!("ai.agentKind"))
-                    .content(
-                        div()
-                            .min_w_0()
-                            .flex_1()
-                            .flex()
-                            .items_center()
-                            .gap_1()
-                            .child(
-                                div()
-                                    .min_w_0()
-                                    .flex_1()
-                                    .text_size(px(11.))
-                                    .text_ellipsis()
-                                    .child(snapshot.agent_label.clone()),
-                            )
-                            .child(
-                                svg()
-                                    .size(px(12.))
-                                    .flex_none()
-                                    .path("icons/chevron-down.svg"),
-                            ),
-                    )
+                    .tooltip(format!("{} · {}", t!("ai.agentKind"), snapshot.agent_label))
                     .items(items),
             )
             .into_any_element()
@@ -419,7 +473,7 @@ impl AiPanel {
             AgentCommandExecutionMode::Smart => "icons/ai/exec-smart.svg",
             AgentCommandExecutionMode::ConfirmEach => "icons/ai/exec-confirm.svg",
         };
-        let label = if self.layout.is_compact() {
+        let label = if self.layout.is_compact() && *mode != AgentCommandExecutionMode::Auto {
             String::new()
         } else {
             execution_mode_label(mode)
@@ -437,9 +491,11 @@ impl AiPanel {
                 t!("ai.agentCommandExecutionMode"),
                 execution_mode_label(mode)
             ))
-            .on_click(cx.listener(|panel, _, _, cx| {
+            .on_click(cx.listener(|panel, _, window, cx| {
                 panel.with_app(cx, |app, cx| {
-                    app.ai.toggle_execution_menu();
+                    if !app.ai.toggle_execution_menu() {
+                        app.focus_text_input_if_present("ai.chat.prompt", window, cx);
+                    }
                     app.defer_ai_panel_snapshot_flush(cx);
                 });
             }));

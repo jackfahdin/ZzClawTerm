@@ -245,6 +245,7 @@ impl ZzClawTermApp {
         let connection_id = metadata.and_then(|meta| meta.source_connection_id.clone());
         let session_type = match metadata.map(|meta| &meta.launch_config) {
             Some(SessionLaunchConfig::Ssh(_)) => "SSH",
+            Some(SessionLaunchConfig::Mosh(_)) => "Mosh",
             Some(SessionLaunchConfig::Telnet(_)) => "Telnet",
             Some(SessionLaunchConfig::Serial(_)) => "Serial",
             Some(SessionLaunchConfig::Rdp(_)) => "RDP",
@@ -406,7 +407,6 @@ impl ZzClawTermApp {
         if self.security.screen_locked() {
             return;
         }
-        self.maybe_autostart_x11_server();
         self.try_restore_open_tabs(window, cx);
         self.pump_startup_restore_queue_if_ready(window, cx);
     }
@@ -1392,7 +1392,6 @@ mod tests {
             app.session.remove_session_catalog("existing");
             let mut settings = app.settings.summary().clone();
             settings.startup_mode = StartupMode::Specified;
-            settings.x11_server_autostart = false;
             settings.startup_targets = vec![
                 StartupTarget::connection("missing"),
                 StartupTarget::connection("board"),

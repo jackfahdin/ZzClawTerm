@@ -50,6 +50,12 @@ impl ConnectionEditorValidationError {
                     ),
                 );
             }
+            Self::SshAgentAuthPolicy => {
+                return location(
+                    ConnectionEditorSection::Basic,
+                    ConnectionEditorFocusTarget::Select(ConnectionEditorSelect::Authentication),
+                );
+            }
             Self::SshAgentEndpoint(_) => {
                 let target = match editor.agent_endpoint {
                     zzclawterm_core::SshAgentEndpoint::Environment { .. } => {
@@ -154,6 +160,9 @@ impl ConnectionEditorValidationError {
             _ => {}
         }
         let field = match self {
+            ConnectionEditorValidationError::MoshInvalid(_) => {
+                ConnectionEditorField::MoshServerPath
+            }
             ConnectionEditorValidationError::AndroidDeviceRequired
             | ConnectionEditorValidationError::AndroidHostInvalid
             | ConnectionEditorValidationError::HostRequired
@@ -205,6 +214,7 @@ impl ConnectionEditorValidationError {
             | ConnectionEditorValidationError::RdpRelayUnsupported
             | ConnectionEditorValidationError::AndroidSettings(_)
             | ConnectionEditorValidationError::RdpMstscRelayUnsupported
+            | ConnectionEditorValidationError::SshAgentAuthPolicy
             | ConnectionEditorValidationError::SshAgentEndpoint(_)
             | ConnectionEditorValidationError::SshAgentForwarding { .. }
             | ConnectionEditorValidationError::SshAlgorithms(_)
@@ -224,7 +234,7 @@ impl ConnectionEditorValidationError {
             ConnectionEditorField::Username
                 if matches!(
                     editor.kind,
-                    ConnectionKindTab::Ssh | ConnectionKindTab::Telnet
+                    ConnectionKindTab::Mosh | ConnectionKindTab::Ssh | ConnectionKindTab::Telnet
                 ) && editor.username_source
                     == zzclawterm_core::ConnectionUsernameSource::Account
                     && editor.account_id.is_some() =>
@@ -234,7 +244,7 @@ impl ConnectionEditorValidationError {
             _ if matches!(self, Self::MissingAccount) => ConnectionEditorFocusTarget::Select(
                 if matches!(
                     editor.kind,
-                    ConnectionKindTab::Ssh | ConnectionKindTab::Telnet
+                    ConnectionKindTab::Mosh | ConnectionKindTab::Ssh | ConnectionKindTab::Telnet
                 ) {
                     ConnectionEditorSelect::Account
                 } else {

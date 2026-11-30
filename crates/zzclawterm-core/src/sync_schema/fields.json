@@ -32,6 +32,7 @@
   "ConnectionType": {
     "source": "models/connection.rs",
     "fields": {
+      "mosh": "portable:mosh",
       "host": "portable:endpoint",
       "endpoint": "portable:endpoint",
       "settings": "local",
@@ -42,6 +43,7 @@
       "ai_execution_profile": "portable:terminal",
       "x11_forwarding": "local",
       "auth_agent_endpoint": "local",
+      "auth_agent_policy": "local",
       "agent_forwarding_config": "local",
       "legacy_agent_forwarding": "local",
       "encoding": "portable:terminal",
@@ -365,6 +367,8 @@
       "terminal_font_weight_bold": "conditional:preference",
       "bold_default_foreground": "local",
       "x11_display": "local",
+      "x11_mode": "local",
+      "x11_clipboard": "local",
       "terminal_scrollback_lines": "local",
       "terminal_keep_alive_mode": "local",
       "terminal_keep_alive_interval": "local",
@@ -381,6 +385,7 @@
       "terminal_reconnect_restore_cwd": "local",
       "terminal_serial_reconnect_send_enter": "local",
       "terminal_low_latency_mode": "local",
+      "terminal_bell_enabled": "local",
       "terminal_zebra_stripes_enabled": "local",
       "terminal_zebra_stripes_by_row": "local",
       "terminal_action_links_enabled": "local",
@@ -396,6 +401,7 @@
       "ui_quick_cmd_view_mode": "local",
       "ui_quick_cmd_sort_mode": "local",
       "ui_quick_cmd_selected_category": "local",
+      "ui_quick_cmd_sidebar_expanded_category_ids": "local",
       "ui_saved_connections_sort_mode": "local",
       "ui_saved_connections_expanded_group_ids": "local",
       "ui_start_workspace_mode": "local",
@@ -433,6 +439,7 @@
       "ui_right_open_panels": "local",
       "ui_panel_stack_sizes": "local",
       "interaction_copy_on_select": "local",
+      "interaction_copy_success_notification": "local",
       "interaction_free_type_enabled": "local",
       "interaction_allow_osc52_clipboard_write": "local",
       "interaction_right_click_paste": "local",
@@ -496,14 +503,7 @@
       "enable_idle_lock": "local",
       "idle_lock_minutes": "local",
       "has_master_password": "local",
-      "keybindings": "conditional:keybinding",
-      "android_adb_path": "local",
-      "interaction_copy_success_notification": "local",
-      "x11_server_autostart": "local",
-      "x11_server_on_demand": "local",
-      "x11_server_options": "local",
-      "x11_server_path": "local",
-      "x11_server_tray_icon": "local"
+      "keybindings": "conditional:keybinding"
     }
   },
   "AiSettings": {

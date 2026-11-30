@@ -546,6 +546,14 @@ impl ZzClawTermApp {
                 );
                 icons
             }),
+            (
+                BatchFieldKey::MoshPrediction,
+                vec![
+                    zzclawterm_ui::ZzClawSelectOption::new("adaptive", t!("mosh.adaptive")),
+                    zzclawterm_ui::ZzClawSelectOption::new("always", t!("mosh.always")),
+                    zzclawterm_ui::ZzClawSelectOption::new("never", t!("mosh.never")),
+                ],
+            ),
             (BatchFieldKey::Encoding, options::encoding_select_options()),
             (
                 BatchFieldKey::Backspace,

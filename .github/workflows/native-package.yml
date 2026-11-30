@@ -93,10 +93,9 @@ jobs:
         env:
           TARGET: ${{ matrix.target }}
         run: bash scripts/ci/install-appimagetool.sh "${TARGET}"
-      - name: Install Inno Setup
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: ./scripts/ci/install-innosetup.ps1
+      - name: Test AppImage runtime bundling
+        if: runner.os == 'Linux'
+        run: python -m unittest scripts.tests.test_linux_appimage -v
       - name: Install NSIS
         if: runner.os == 'Windows'
         shell: pwsh
@@ -116,11 +115,6 @@ jobs:
       - name: Prepare bundled ConPTY
         if: runner.os == 'Windows'
         run: python scripts/release/prepare_conpty.py
-      # ZzXsrv publishes only an x64 build; keep ARM64 packages small.
-      - name: Install ZzXsrv for the x64 package
-        if: runner.os == 'Windows' && matrix.target == 'x86_64-pc-windows-msvc'
-        shell: pwsh
-        run: ./scripts/ci/install-vcxsrv.ps1
       - name: Package native application
         if: runner.os != 'Windows'
         shell: bash

@@ -65,6 +65,9 @@ pub fn zzclaw_root(
     gpui_kit::component::Root::new(content, window, cx).font(component_typography(cx).font)
 }
 
+pub use set_zzclaw_root_transparent as set_nya_root_transparent;
+pub use zzclaw_root as nya_root;
+
 pub(crate) fn refresh_zzclaw_root_fonts(font: Font, cx: &mut App) {
     cx.defer(move |cx| {
         for window in cx.windows() {

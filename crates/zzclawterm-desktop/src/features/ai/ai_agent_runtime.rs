@@ -4,6 +4,7 @@ use gpui::Context;
 use zzclawterm_core::network_cli_prompt::{
     resolve_ssh_execution_profile, ssh_allows_background_execution,
 };
+use zzclawterm_core::sql_cli_prompt::resolve_sql_execution_profile;
 use zzclawterm_core::{
     AgentApprovalOutcome, AiAction, AiChatRequest, AiCommandCard, AiExecutionProfile, AiMode,
     AppendAiAuditRequest, CommandObservation, build_observation_message, uuid,
@@ -234,6 +235,28 @@ impl ZzClawTermApp {
                 .map(|metadata| metadata.ai_execution_profile)
                 .unwrap_or(AiExecutionProfile::SendOnly)
         };
+        let configured = if self
+            .session
+            .session_info(session_id)
+            .is_some_and(|session| {
+                matches!(
+                    session.kind,
+                    SessionKind::Ssh
+                        | SessionKind::Mosh
+                        | SessionKind::LocalPty
+                        | SessionKind::Telnet
+                        | SessionKind::RawTcp
+                        | SessionKind::AdbShell
+                        | SessionKind::Serial
+                )
+            }) {
+            resolve_sql_execution_profile(
+                configured,
+                self.terminal_buffer_tail_for_session(session_id),
+            )
+        } else {
+            configured
+        };
         if configured != AiExecutionProfile::Auto {
             return configured;
         }
@@ -241,7 +264,7 @@ impl ZzClawTermApp {
             .session_info(session_id)
             .filter(|_| !self.session.is_disconnected(session_id))
             .map(|session| match session.kind {
-                SessionKind::Ssh => resolve_ssh_execution_profile(
+                SessionKind::Mosh | SessionKind::Ssh => resolve_ssh_execution_profile(
                     configured,
                     self.ssh_session_is_configured_network_device(session_id),
                     self.terminal_buffer_tail_for_session(session_id),
@@ -279,7 +302,7 @@ impl ZzClawTermApp {
             .session
             .session_info(session_id)
             .is_some_and(|session| {
-                session.kind == SessionKind::Ssh
+                matches!(session.kind, SessionKind::Ssh | SessionKind::Mosh)
                     && !ssh_allows_background_execution(
                         profile,
                         self.ssh_session_is_configured_network_device(session_id),

@@ -14,7 +14,8 @@ use super::ai::AiFullAccessSetting;
 use super::terminal::{FULL_SHELL_PAINT_COUNT, terminal_surface_paint_count};
 use super::view_widgets::{
     full_window_input_layer, full_window_overlay_layer, modal_overlay_layer, modal_scrim_is_drawn,
-    passive_overlay_layer, regional_overlay_layer, selectable_overlay_layer,
+    modal_scrim_owns_input, passive_overlay_layer, regional_overlay_layer,
+    selectable_overlay_layer,
 };
 use crate::features::perf::{GpuiPerfContext, record_gpui_perf_sample};
 use crate::features::runtime_jobs::ActivitySide;
@@ -22,7 +23,6 @@ use crate::theme::ThemePalette;
 
 const WALLPAPER_TILE_ELEMENT_LIMIT: usize = 8192;
 const WALLPAPER_TILE_MIN_SIZE: f32 = 8.;
-const SSH_AUTH_PROMPT_PRIORITY: usize = usize::MAX;
 pub(in crate::features) const SSH_AUTH_OVERLAY_PADDING_PX: f32 = 12.;
 
 fn copy_feedback(
@@ -344,7 +344,6 @@ impl ZzClawTermApp {
         self.flush_remote_panel_snapshots(cx);
         self.ensure_cursor_blink_clock(cx);
         self.ensure_header_status_clock(cx);
-        self.ensure_idle_lock_clock(cx);
         // A focus request can only be honoured once its element exists, which is a
         // result of this paint; arming here is both cheap and the earliest correct
         // point.
@@ -389,9 +388,6 @@ impl ZzClawTermApp {
                         this.defer_floating_panel_outside_click(event.position, window, cx);
                     }
                 }
-            }))
-            .on_click(cx.listener(|this, _, _, _| {
-                this.mark_user_activity();
             }))
             .on_mouse_down(
                 MouseButton::Right,
@@ -981,7 +977,7 @@ impl ZzClawTermApp {
                 ))
             })
             .when(overlay.job_menu_open, |this| {
-                this.child(regional_overlay_layer(
+                this.child(full_window_overlay_layer(
                     "transfer-job-menu-input-layer",
                     self.transfer_job_menu_overlay(cx),
                 ))
@@ -1005,7 +1001,7 @@ impl ZzClawTermApp {
                 ))
             })
             .when(overlay.upload_menu_open, |this| {
-                this.child(regional_overlay_layer(
+                this.child(full_window_overlay_layer(
                     "transfer-upload-menu-input-layer",
                     self.transfer_browser_upload_menu_overlay(cx),
                 ))
@@ -1113,27 +1109,36 @@ impl ZzClawTermApp {
             // painted above the lock screen would swallow the pointer input the
             // lock screen needs.
             //
-            // Passive: the platform already blocks input to a modal owner. A modal
-            // layer would make the native-child overlay claim the whole client
-            // area with an owned input popup raised above the dialog itself.
+            // Windows disables the owner HWND and X11/Wayland both set a modal
+            // hint and have GPUI drop input to a blocked parent, so there the
+            // scrim is a passive visual cue: an active layer would also let a
+            // native-child overlay claim the whole client area with an owned
+            // input popup raised above the dialog itself.
+            //
+            // macOS is the exception. Our fork's AppKit modal session is pumped
+            // from a timer while `[NSApp run]` owns the event loop, so GPUI's own
+            // view handlers still dispatch clicks to the owner. There the scrim
+            // must be a real input boundary or the dimmed main window stays
+            // clickable behind the child (see `modal_scrim_owns_input`).
             .when(modal_scrim_is_drawn() && overlay.modal_child_open, |this| {
-                this.child(passive_overlay_layer(self.modal_owner_scrim()))
+                if modal_scrim_owns_input() {
+                    this.child(full_window_overlay_layer(
+                        "modal-owner-scrim-input-layer",
+                        self.modal_owner_scrim(),
+                    ))
+                } else {
+                    this.child(passive_overlay_layer(self.modal_owner_scrim()))
+                }
             })
             .when(overlay.locked, |this| {
                 // The lock screen owns its input boundary so Windows caption
                 // presses can reach the native window procedure and start a drag.
                 this.child(modal_overlay_layer(self.lock_screen_overlay(window, cx)))
             })
-            // Background SSH operations can request credentials while another
-            // overlay is open, so authentication must be the topmost overlay.
+            // Authentication follows app overlays, but component dialogs opened
+            // from it (key editing and unlocking) must retain pointer ownership.
             .when(overlay.ssh_auth_open, |this| {
-                this.child(
-                    deferred(full_window_overlay_layer(
-                        "ssh-auth-prompt-input-layer",
-                        self.ssh_auth_prompt_overlay(cx),
-                    ))
-                    .with_priority(SSH_AUTH_PROMPT_PRIORITY),
-                )
+                this.child(self.ssh_auth_prompt_layer(cx))
             })
     }
 
@@ -1284,15 +1289,25 @@ impl ZzClawTermApp {
 
     /// Dims the main window while a modal child window owns a draft.
     ///
-    /// Deliberately inert: the child window is a `WindowKind::Dialog`, so the
-    /// platform has already stopped input from reaching this window, and a scrim
-    /// that handled clicks would be claiming a job it never gets asked to do.
+    /// The layer that mounts this decides whether it also owns pointer input:
+    /// passive where the platform blocks the owner, active on macOS where the
+    /// timer-pumped AppKit modal session cannot stop GPUI's own event dispatch.
     fn modal_owner_scrim(&self) -> impl IntoElement {
         div()
             .id("modal-owner-scrim")
             .absolute()
             .inset_0()
             .bg(rgba(0x00000066))
+    }
+
+    pub(in crate::features) fn ssh_auth_prompt_layer(
+        &mut self,
+        cx: &mut Context<Self>,
+    ) -> impl IntoElement {
+        full_window_overlay_layer(
+            "ssh-auth-prompt-input-layer",
+            self.ssh_auth_prompt_overlay(cx),
+        )
     }
 
     pub(in crate::features) fn ssh_auth_prompt_overlay(
@@ -1414,12 +1429,6 @@ impl Render for ZzClawTermApp {
         // whatever the last tick recorded. Nothing here notifies *this* entity, so it
         // cannot loop: surfaces are separate entities.
         self.refresh_window_render_inputs(window, cx);
-        // Safety net for the idle screen-lock deadline. Every unlock and every
-        // settings change arms the clock directly; this catches a path added later
-        // that forgets to, because a clock that failed to arm means the screen never
-        // locks. Costs one bool compare when it is already running, and arming
-        // redundantly is harmless -- the clock just re-checks and defers.
-        self.ensure_idle_lock_clock(cx);
         // Each polling panel owns its own refresh clock; this starts the ones that are
         // wanted and stops the rest. `render` because every input it reads -- which
         // panels are on screen, what the header is showing, which panels settings

@@ -20,6 +20,7 @@ mod cells;
 pub mod colors;
 pub mod command_blocks;
 pub mod command_navigation;
+pub mod cwd;
 pub mod display_rows;
 pub mod editing;
 mod encoding;
@@ -30,6 +31,7 @@ pub mod local_mode;
 pub mod logical_lines;
 pub mod navigation;
 pub mod output;
+pub mod prediction;
 pub mod protocol;
 pub mod recording_sanitizer;
 mod reflow_timestamps;
@@ -362,6 +364,8 @@ pub struct TerminalDamageSummary {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TerminalSnapshot {
+    /// Speculative display only; text, history, selection and recording remain confirmed.
+    pub prediction: Option<Arc<prediction::TerminalPrediction>>,
     pub command_blocks: Arc<[command_blocks::CommandBlock]>,
     pub display_rows: Option<Arc<display_rows::TerminalDisplayRows>>,
     pub history: TerminalHistoryState,
@@ -496,6 +500,7 @@ impl TerminalSnapshot {
     ) -> Self {
         let row_data = rows.into();
         Self {
+            prediction: None,
             history: meta.history,
             cols: meta.cols,
             viewport_rows: meta.viewport_rows,
@@ -3819,7 +3824,12 @@ impl ZzClawTermSidecar {
                         self.escaped = false;
                     }
                     buffer.push(byte);
-                    if buffer.len() > 4096 {
+                    let limit = if buffer.starts_with(b"9;9;") {
+                        cwd::MAX_DIRECTORY_PAYLOAD + 4
+                    } else {
+                        4096
+                    };
+                    if buffer.len() > limit {
                         self.osc = None;
                         self.file_context = None;
                     }
@@ -3838,6 +3848,13 @@ impl ZzClawTermSidecar {
     }
 
     fn handle_osc(&mut self, payload: &[u8]) -> Option<ShellBoundaryKind> {
+        if let Some(payload) = payload.strip_prefix(b"9;9;") {
+            if let Some(path) = cwd::parse_windows_directory(payload) {
+                self.cwd = Some(path.clone());
+                self.pending_cwd = Some(path);
+            }
+            return None;
+        }
         let text = String::from_utf8_lossy(payload);
         if text.starts_with("7777;ZzClawTermFileContext;") {
             self.file_context =

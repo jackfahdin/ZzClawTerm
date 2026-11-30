@@ -149,7 +149,7 @@ pub(crate) fn run_if_requested() -> Option<anyhow::Result<()>> {
         let schemes: &[&str] = if zzclawterm_core::app_identity::AppFlavor::current()
             == zzclawterm_core::app_identity::AppFlavor::Stable
         {
-            &["zzclawterm", "ssh", "telnet"]
+            &["zzclawterm", "ssh", "mosh", "telnet"]
         } else {
             &["zzclawterm-preview"]
         };

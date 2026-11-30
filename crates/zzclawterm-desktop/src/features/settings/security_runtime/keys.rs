@@ -183,7 +183,6 @@ impl ZzClawTermApp {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        self.mark_user_activity();
         let keystroke = &event.keystroke;
         if keystroke.modifiers.platform || keystroke.modifiers.alt || keystroke.modifiers.control {
             return;
@@ -283,6 +282,7 @@ impl ZzClawTermApp {
                         this.security
                             .finish_key_editor(format!("SSH key saved ({})", compact_id(&id)));
                         this.shell.set_status("SSH key saved".to_string());
+                        this.session.prompt_restore_credential_focus();
                         close = true;
                     }
                     Err(error) => {
@@ -452,75 +452,6 @@ impl ZzClawTermApp {
         } else {
             self.copy_text_with_feedback("copy-private-key", String::new(), cx);
         }
-    }
-
-    pub(in crate::features) fn copy_security_public_key(
-        &mut self,
-        key_id: String,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
-        if !self.require_security_secrets_unlocked(
-            window,
-            cx,
-            Some(crate::models::SecurityUnlockAction::CopyPublicKey(
-                key_id.clone(),
-            )),
-        ) {
-            return;
-        }
-        let request_id = self.security.begin_public_key_request(key_id.clone());
-        let request_key_id = key_id.clone();
-        let location = SecurityStoreLocation::new(self.store_blocking_client());
-        let scheduler = self.blocking_jobs.clone();
-        let origin_window = Some(window.window_handle());
-        cx.spawn(async move |this, cx| {
-            let task = scheduler.submit_task("ssh-public-key-copy", move |_| {
-                let store = location.open()?;
-                let key = store
-                    .load_decrypted_ssh_key_by_id(&key_id)
-                    .map_err(|error| error.to_string())?
-                    .and_then(|key| key.key_data)
-                    .ok_or_else(|| t!("settings.privateKeyEmpty").to_string())?;
-                zzclawterm_core::ssh_keys::derive_public_key_for_copy(key.expose_secret())
-                    .map_err(|_| t!("securityAuth.publicKeyCopyFailed").to_string())
-            });
-            let result = await_blocking_job(task).await.and_then(|result| result);
-            let _ = this.update(cx, |this, cx| {
-                if !this
-                    .security
-                    .finish_public_key_request(request_id, &request_key_id)
-                    || !this.security.secrets_unlocked()
-                {
-                    return;
-                }
-                match result {
-                    Ok(public) => {
-                        this.copy_text_with_feedback_at(
-                            origin_window,
-                            "copy-public-key",
-                            public,
-                            cx,
-                        );
-                        this.security.set_status(t!("common.copied").to_string());
-                        this.shell.set_status(t!("common.copied").to_string());
-                    }
-                    Err(error) => {
-                        this.security.set_status(error.clone());
-                        this.shell.set_status(error);
-                        this.notify_operation_at(
-                            origin_window,
-                            "copy-public-key",
-                            zzclawterm_ui::notification::ZzClawNotificationKind::Error,
-                            rust_i18n::t!("common.copyFailed").to_string(),
-                            cx,
-                        );
-                    }
-                }
-                cx.notify();
-            });
-        })
-        .detach();
     }
 
     pub(in crate::features) fn close_security_private_key_view(&mut self, cx: &mut Context<Self>) {

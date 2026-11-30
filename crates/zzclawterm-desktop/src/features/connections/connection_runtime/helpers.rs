@@ -21,6 +21,7 @@ use crate::models::{
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) enum ConnectionEditorValidationError {
     HostRequired,
+    MoshInvalid(&'static str),
     SpiceInvalid(&'static str),
     AndroidSettings(zzclawterm_core::models::android::AndroidScreenValidationError),
     AndroidDeviceRequired,
@@ -53,6 +54,7 @@ pub(super) enum ConnectionEditorValidationError {
     FtpTlsVersionInvalid,
     FtpConnectTimeoutInvalid,
     SshAgentEndpoint(SshAgentEndpointValidationError),
+    SshAgentAuthPolicy,
     SshAgentForwarding {
         error: SshAgentEndpointValidationError,
         endpoint_index: Option<usize>,
@@ -99,7 +101,7 @@ pub(super) fn validate_editor_account(
     }
     let identity = matches!(
         editor.kind,
-        ConnectionKindTab::Ssh | ConnectionKindTab::Telnet
+        ConnectionKindTab::Mosh | ConnectionKindTab::Ssh | ConnectionKindTab::Telnet
     );
     let password_active = editor.auth_mode == "password"
         && !(editor.kind == ConnectionKindTab::Vnc && editor.vnc_security.mode == "none");
@@ -118,7 +120,7 @@ pub(super) fn validate_editor_account(
             username: &editor.username,
             username_source: editor.username_source,
             uses_account_identity: identity,
-            ssh: editor.kind == ConnectionKindTab::Ssh,
+            ssh: editor.kind.is_ssh_backed(),
         },
         accounts,
     )
@@ -151,7 +153,10 @@ pub(super) fn connection_editor_from_saved(
     };
     let uses_accounts = matches!(
         connection.config,
-        ConnectionType::Ssh { .. } | ConnectionType::Telnet { .. } | ConnectionType::Ftp { .. }
+        ConnectionType::Mosh { .. }
+            | ConnectionType::Ssh { .. }
+            | ConnectionType::Telnet { .. }
+            | ConnectionType::Ftp { .. }
     );
     let password_source = if uses_accounts && !auth.uses_account_password()
         || !uses_accounts && (auth.password.is_some() || auth.has_password)
@@ -170,6 +175,7 @@ pub(super) fn connection_editor_from_saved(
     };
     let icon_auto_detect = connection.icon_auto_detect_enabled();
     let mut editor = ConnectionEditorState {
+        mosh: Default::default(),
         defaults_mode: false,
         android_usb: false,
         android_screen: Default::default(),
@@ -240,8 +246,7 @@ pub(super) fn connection_editor_from_saved(
             auth.account_id.clone()
         },
         password_id: auth.password_id,
-        password: if (auth.mode == "password"
-            || matches!(connection.config, ConnectionType::Ssh { .. }))
+        password: if (auth.mode == "password" || connection.config.is_ssh_backed())
             && password_source == ConnectionEditorPasswordSource::Direct
             && !auth.has_password
         {
@@ -263,6 +268,8 @@ pub(super) fn connection_editor_from_saved(
         agent_forwarding_config: SshAgentForwardingConfig::default(),
         agent_allow_all_confirmed: false,
         agent_forwarding_endpoint_index: 0,
+        agent_auth_policy: Default::default(),
+        agent_picker_purpose: Default::default(),
         agent_preview: None,
         agent_preview_loading: false,
         backspace_mode: "del".to_string(),
@@ -356,6 +363,27 @@ pub(super) fn connection_editor_from_saved(
             editor.working_dir = directory;
             editor.android_screen = screen;
         }
+        ConnectionType::Mosh {
+            host,
+            port,
+            username,
+            backspace_mode,
+            auth_agent_endpoint,
+            auth_agent_policy,
+            dynamic_tab_title,
+            mosh,
+            ..
+        } => {
+            editor.host = host;
+            editor.port = port.to_string();
+            editor.username = username;
+            editor.backspace_mode = backspace_mode;
+            editor.agent_endpoint = auth_agent_endpoint.unwrap_or_default();
+            editor.agent_auth_policy = auth_agent_policy;
+            editor.dynamic_tab_title = dynamic_tab_title;
+            editor.mosh = mosh.into();
+            editor.encoding = "UTF-8".into();
+        }
         ConnectionType::Ssh {
             host,
             port,
@@ -364,6 +392,7 @@ pub(super) fn connection_editor_from_saved(
             x11_forwarding,
             dynamic_tab_title,
             auth_agent_endpoint,
+            auth_agent_policy,
             agent_forwarding_config,
             encoding,
             ..
@@ -377,6 +406,7 @@ pub(super) fn connection_editor_from_saved(
             // Preserve foreign-platform endpoints so editing unrelated fields
             // on another device does not erase the original Agent settings.
             editor.agent_endpoint = auth_agent_endpoint.unwrap_or_default();
+            editor.agent_auth_policy = auth_agent_policy;
             editor.agent_forwarding_config = agent_forwarding_config.unwrap_or_default();
             editor.agent_allow_all_confirmed = editor.agent_forwarding_config.enabled
                 && matches!(
@@ -584,7 +614,48 @@ fn parse_ssh_algorithm_mode(value: &str) -> SshAlgorithmMode {
 pub(super) fn build_saved_connection_from_editor(
     editor: &ConnectionEditorState,
 ) -> Result<SavedConnection, ConnectionEditorValidationError> {
+    if editor.kind == ConnectionKindTab::Mosh {
+        let settings = editor
+            .mosh
+            .settings()
+            .map_err(ConnectionEditorValidationError::MoshInvalid)?;
+        let mut ssh = editor.clone();
+        ssh.kind = ConnectionKindTab::Ssh;
+        ssh.encoding = "UTF-8".into();
+        ssh.ssh_profile = zzclawterm_core::SshProfile::Standard;
+        ssh.x11_forwarding = false;
+        ssh.agent_forwarding_config = Default::default();
+        ssh.sftp_cwd_follow_mode = "off".into();
+        let mut connection = build_saved_connection_from_editor(&ssh)?;
+        let ConnectionType::Ssh {
+            host,
+            port,
+            username,
+            backspace_mode,
+            ai_execution_profile,
+            auth_agent_endpoint,
+            auth_agent_policy,
+            dynamic_tab_title,
+            ..
+        } = connection.config
+        else {
+            unreachable!()
+        };
+        connection.config = ConnectionType::Mosh {
+            host,
+            port,
+            username,
+            backspace_mode,
+            ai_execution_profile,
+            auth_agent_endpoint,
+            auth_agent_policy,
+            dynamic_tab_title,
+            mosh: settings,
+        };
+        return Ok(connection);
+    }
     let config = match editor.kind {
+        ConnectionKindTab::Mosh => unreachable!("handled above"),
         ConnectionKindTab::Ssh => {
             let host = editor.host.trim().to_string();
             if host.is_empty() {
@@ -609,6 +680,7 @@ pub(super) fn build_saved_connection_from_editor(
                 .to_string(),
                 ai_execution_profile: AiExecutionProfile::Auto,
                 x11_forwarding: editor.x11_forwarding,
+                auth_agent_policy: editor.agent_auth_policy.clone(),
                 auth_agent_endpoint: (editor.auth_mode == "agent"
                     || editor.agent_endpoint != zzclawterm_core::SshAgentEndpoint::default())
                 .then(|| editor.agent_endpoint.clone()),
@@ -944,6 +1016,10 @@ pub(super) fn build_saved_connection_from_editor(
     if editor.kind == ConnectionKindTab::Ssh {
         // Endpoint drafts are used only by Agent authentication or forwarding.
         // Hidden values left after changing auth mode must not block saving.
+        editor
+            .agent_auth_policy
+            .validate()
+            .map_err(|_| ConnectionEditorValidationError::SshAgentAuthPolicy)?;
         if editor.auth_mode == "agent" {
             validate_ssh_agent_endpoint(&editor.agent_endpoint)
                 .map_err(ConnectionEditorValidationError::SshAgentEndpoint)?;
@@ -990,7 +1066,8 @@ pub(super) fn build_saved_connection_from_editor(
 
     let name = if editor.name.trim().is_empty() {
         match &config {
-            ConnectionType::Ssh { host, port, .. }
+            ConnectionType::Mosh { host, port, .. }
+            | ConnectionType::Ssh { host, port, .. }
             | ConnectionType::Telnet { host, port, .. }
             | ConnectionType::Rdp { host, port, .. }
             | ConnectionType::Vnc { host, port, .. }
@@ -1067,13 +1144,19 @@ pub(super) fn build_saved_connection_from_editor(
             Some(ConnectionAuth {
                 account_id: matches!(
                     editor.kind,
-                    ConnectionKindTab::Ssh | ConnectionKindTab::Telnet | ConnectionKindTab::Ftp
+                    ConnectionKindTab::Mosh
+                        | ConnectionKindTab::Ssh
+                        | ConnectionKindTab::Telnet
+                        | ConnectionKindTab::Ftp
                 )
                 .then(|| editor.account_id.clone())
                 .flatten(),
                 password_source: matches!(
                     editor.kind,
-                    ConnectionKindTab::Ssh | ConnectionKindTab::Telnet | ConnectionKindTab::Ftp
+                    ConnectionKindTab::Mosh
+                        | ConnectionKindTab::Ssh
+                        | ConnectionKindTab::Telnet
+                        | ConnectionKindTab::Ftp
                 )
                 .then_some(
                     if (mode == "password" || retain_ssh_credentials)
@@ -1089,7 +1172,10 @@ pub(super) fn build_saved_connection_from_editor(
                     .flatten(),
                 username_source: (matches!(
                     editor.kind,
-                    ConnectionKindTab::Ssh | ConnectionKindTab::Telnet | ConnectionKindTab::Ftp
+                    ConnectionKindTab::Mosh
+                        | ConnectionKindTab::Ssh
+                        | ConnectionKindTab::Telnet
+                        | ConnectionKindTab::Ftp
                 ) && editor
                     .account_id
                     .as_ref()
@@ -1320,6 +1406,7 @@ pub(super) fn apply_session_defaults(
     if defaults.kind != editor.kind {
         return;
     }
+    editor.mosh = defaults.mosh.clone();
     editor.proxy_id = defaults.proxy_id.clone();
     editor.proxy_jump_id = defaults.proxy_jump_id.clone();
     editor.agent_endpoint = defaults.agent_endpoint.clone();
@@ -1727,6 +1814,7 @@ mod tests {
                 ai_execution_profile: AiExecutionProfile::Auto,
                 x11_forwarding: false,
                 auth_agent_endpoint: None,
+                auth_agent_policy: Default::default(),
                 agent_forwarding_config: None,
                 legacy_agent_forwarding: None,
                 encoding: String::new(),
@@ -1927,6 +2015,7 @@ mod tests {
                 ai_execution_profile: AiExecutionProfile::Auto,
                 x11_forwarding: false,
                 auth_agent_endpoint: Some(expected_endpoint.clone()),
+                auth_agent_policy: Default::default(),
                 agent_forwarding_config: Some(zzclawterm_core::SshAgentForwardingConfig {
                     enabled: true,
                     sources: zzclawterm_core::SshAgentForwardingSources {
@@ -1995,6 +2084,7 @@ mod tests {
                 ai_execution_profile: AiExecutionProfile::Auto,
                 x11_forwarding: false,
                 auth_agent_endpoint: Some(SshAgentEndpoint::Auto),
+                auth_agent_policy: Default::default(),
                 agent_forwarding_config: None,
                 legacy_agent_forwarding: None,
                 encoding: String::new(),
@@ -2053,6 +2143,7 @@ mod tests {
                 ai_execution_profile: AiExecutionProfile::Auto,
                 x11_forwarding: false,
                 auth_agent_endpoint: None,
+                auth_agent_policy: Default::default(),
                 agent_forwarding_config: None,
                 legacy_agent_forwarding: None,
                 encoding: "GBK".to_string(),
@@ -3205,5 +3296,46 @@ mod account_edit_tests {
             build_saved_connection_from_editor(&deferred).unwrap().name,
             "Serial"
         );
+    }
+}
+
+#[cfg(test)]
+mod agent_login_policy_tests {
+    use super::{
+        ConnectionEditorValidationError, build_saved_connection_from_editor,
+        connection_editor_from_saved,
+    };
+    use zzclawterm_core::{ConnectionType, SavedConnection};
+
+    #[test]
+    fn ssh_and_mosh_editor_preserve_login_policy_across_auth_mode_changes() {
+        for kind in ["ssh", "mosh"] {
+            let connection: SavedConnection = serde_json::from_value(serde_json::json!({
+                "id":"agent-login", "name":"Agent login", "type":kind, "host":"example.test", "username":"test",
+                "auth":{"mode":"agent"},
+                "auth_agent_policy":{"mode":"allowlist","fingerprints":[format!("SHA256:{}", "A".repeat(43))]}
+            })).unwrap();
+            let mut editor = connection_editor_from_saved(connection, false);
+            let expected = editor.agent_auth_policy.clone();
+            for auth_mode in ["agent", "password", "agent"] {
+                editor.auth_mode = auth_mode.into();
+                let saved = build_saved_connection_from_editor(&editor).unwrap();
+                let ConnectionType::Ssh {
+                    auth_agent_policy, ..
+                } = saved.config.ssh_bootstrap_config()
+                else {
+                    panic!("SSH expected")
+                };
+                assert_eq!(auth_agent_policy, expected);
+            }
+            editor.agent_auth_policy =
+                zzclawterm_core::models::connection::agent_auth::SshAgentAuthPolicy::Allowlist {
+                    fingerprints: Vec::new(),
+                };
+            assert!(matches!(
+                build_saved_connection_from_editor(&editor),
+                Err(ConnectionEditorValidationError::SshAgentAuthPolicy)
+            ));
+        }
     }
 }

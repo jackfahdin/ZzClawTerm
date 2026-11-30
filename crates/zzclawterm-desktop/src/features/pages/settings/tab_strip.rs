@@ -81,7 +81,7 @@ impl ZzClawTermApp {
             } else {
                 rgba(0x00000000)
             })
-            .cursor_pointer()
+            .cursor_default()
             .hover(move |this| this.bg(hover_bg))
             .tooltip(move |window, cx| ZzClawTooltip::new(tooltip.clone()).build(window, cx))
             .on_click(cx.listener(move |app, _, _, cx| app.activate_workspace_tab(&click_key, cx)))

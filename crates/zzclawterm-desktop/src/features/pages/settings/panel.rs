@@ -5,14 +5,15 @@ use crate::features::settings::{
 };
 use crate::features::sync::CloudSyncLiveState;
 use crate::features::text_inputs::number_input_box_from_state;
+use crate::features::translation::state::settings::TranslationSettingsView;
 use crate::features::{
     FontAvailability, FontCatalogKind, FontCatalogLoadState, FontCatalogPresentation,
     FontResolutionStatus, ZzClawTermApp, normalize_font_family,
 };
 use crate::models::{
     AiActionEditorField, AiActionListKind, CloudSyncConflictState, CloudSyncSecretDraft,
-    GithubGistAuthState, KeywordHighlightEditorField, SettingsTab, SnapshotPasswordPromptState,
-    TranslationSecretDraft,
+    GithubGistAuthState, KeywordHighlightEditorField, KeywordMatchOption, SettingsTab,
+    SnapshotPasswordPromptState,
 };
 use crate::theme::ThemePalette;
 use gpui::{
@@ -25,7 +26,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::sync::Arc;
 use zzclawterm_core::{
     AiSettings, AppSettingsSummary, CloudSyncHistoryEntry, CloudSyncSettings, CloudSyncState,
-    KeywordHighlightConfig, TranslationSettings,
+    KeywordHighlightConfig,
 };
 use zzclawterm_ui::{
     NYA_FORM_CONTROL_HEIGHT_PX, ZzClawInputShell, ZzClawNumberInputState, ZzClawSelect,
@@ -53,7 +54,6 @@ pub(in crate::features) enum SettingsSectionPresentation {
     Interaction,
     Keybindings,
     TerminalGeneral,
-    X11,
     RemoteMonitoring,
     Search,
     Translation,
@@ -73,7 +73,7 @@ pub(in crate::features) struct SettingsSnapshot {
     pub settings: SettingsPresentation,
     pub ai: AiSettingsPresentation,
     pub cloud_sync: CloudSyncPresentation,
-    pub translation: TranslationPresentation,
+    pub translation: TranslationSettingsView,
     pub transfer: TransferSettingsPresentation,
     pub text_inputs: HashMap<SharedString, Entity<zzclawterm_ui::ZzClawInputState>>,
     pub number_inputs: HashMap<SharedString, Entity<ZzClawNumberInputState>>,
@@ -124,7 +124,6 @@ impl SettingsSnapshot {
             | SettingsTab::Keybindings
             | SettingsTab::RemoteMonitoring
             | SettingsTab::TerminalGeneral
-            | SettingsTab::X11
             | SettingsTab::Search
             | SettingsTab::Security => self.settings == other.settings,
         }
@@ -147,7 +146,6 @@ pub(in crate::features) struct SettingsPresentation {
     pub(in crate::features) keyword_highlight_presentation: KeywordHighlightPresentationState,
     pub(in crate::features) keybinding_presentation: KeybindingPresentationState,
     pub(in crate::features) master_password: MasterPasswordPresentation,
-    pub(in crate::features) x11_server: X11ServerPresentation,
     pub(in crate::features) font_catalog: FontCatalogPresentation,
     pub(in crate::features) search_engine_focus: gpui::FocusHandle,
     pub(in crate::features) keyword_highlight_focus: gpui::FocusHandle,
@@ -193,7 +191,6 @@ impl SettingsPresentation {
                 search_draft: String::new(),
             },
             master_password: MasterPasswordPresentation::default(),
-            x11_server: X11ServerPresentation::default(),
             font_catalog: FontCatalogPresentation::empty(),
             search_engine_focus: cx.focus_handle(),
             keyword_highlight_focus: cx.focus_handle(),
@@ -217,29 +214,6 @@ impl SettingsPresentation {
 pub(in crate::features) struct MasterPasswordPresentation {
     pub enabled: bool,
     pub draft: zzclawterm_core::SecretString,
-}
-
-/// Live view of the local X server for the X11 settings tab, rebuilt on every
-/// snapshot flush so server state changes repaint the status icon.
-#[derive(Clone, Default, PartialEq, Eq)]
-pub(in crate::features) struct X11ServerPresentation {
-    /// A server was started by us or detected at least once in this process.
-    pub known: bool,
-    pub running: bool,
-    pub display: Option<u16>,
-    pub started_by_us: bool,
-    /// Tray icon preference the running instance was spawned with; `None` for
-    /// an externally provided server.
-    pub tray_icon: Option<bool>,
-    pub options: Option<zzclawterm_core::models::settings::x11::X11ServerOptions>,
-    pub arguments: Option<String>,
-    pub listening_displays: Vec<String>,
-    pub listeners_known: bool,
-    pub starting: bool,
-    pub error: Option<String>,
-    pub action_pending: bool,
-    /// Transient: the path select shows "custom" before a path is typed.
-    pub path_select_custom: bool,
 }
 
 impl SettingsPresentation {
@@ -347,6 +321,8 @@ pub(in crate::features) struct AiSettingsPresentation {
     pub(in crate::features) header_errors:
         Arc<HashMap<(String, String), zzclawterm_core::ai::provider_settings::CustomHeaderError>>,
     pub(in crate::features) agent_management: AgentManagementView,
+    pub(in crate::features) agent_editor: crate::features::ai::agent_settings::AgentEditorView,
+    pub(in crate::features) mcp_activity: crate::features::mcp::activity::McpActivityView,
     pub(in crate::features) background_tasks: crate::features::mcp::tasks::BackgroundTasksView,
 }
 
@@ -359,6 +335,8 @@ impl AiSettingsPresentation {
             credential_draft_key_ids: Arc::new(HashSet::new()),
             header_errors: Arc::new(HashMap::new()),
             agent_management: AgentManagementView::default(),
+            agent_editor: Default::default(),
+            mcp_activity: Default::default(),
             background_tasks: Default::default(),
         }
     }
@@ -450,20 +428,6 @@ impl CloudSyncPresentation {
 }
 
 #[derive(Clone, Default, PartialEq)]
-pub(in crate::features) struct TranslationPresentation {
-    pub(in crate::features) settings: TranslationSettings,
-    pub(in crate::features) secret_draft: TranslationSecretDraft,
-}
-
-impl TranslationPresentation {
-    pub(in crate::features) fn settings_draft_snapshot(
-        &self,
-    ) -> (TranslationSettings, TranslationSecretDraft) {
-        (self.settings.clone(), self.secret_draft.clone())
-    }
-}
-
-#[derive(Clone, Default, PartialEq)]
 pub(in crate::features) struct TransferSettingsPresentation {
     pub(in crate::features) duplicate_policy:
         zzclawterm_files::sftp_transfer_types::SftpDuplicatePolicy,
@@ -524,6 +488,8 @@ impl FontSelectOptionCache {
 pub(in crate::features) struct SettingsPanel {
     focus: FocusHandle,
     content_scroll_handles: HashMap<String, gpui::ScrollHandle>,
+    pub(in crate::features::pages::settings) agent_disclosure_focus:
+        HashMap<(String, &'static str), FocusHandle>,
     pub(in crate::features::pages::settings) pane_width: f32,
     pub(in crate::features::pages::settings) pane_height: f32,
     pub(in crate::features::pages::settings) content_width: f32,
@@ -541,7 +507,8 @@ pub(in crate::features) struct SettingsPanel {
     pub(in crate::features) settings: SettingsPresentation,
     pub(in crate::features) ai: AiSettingsPresentation,
     pub(in crate::features) cloud_sync: CloudSyncPresentation,
-    pub(in crate::features) translation: TranslationPresentation,
+    pub(in crate::features) translation: TranslationSettingsView,
+    pub(super) translation_focus: super::translation::TranslationPanelFocus,
     pub(in crate::features) transfer: TransferSettingsPresentation,
     text_inputs: HashMap<SharedString, Entity<zzclawterm_ui::ZzClawInputState>>,
     number_inputs: HashMap<SharedString, Entity<ZzClawNumberInputState>>,
@@ -562,6 +529,8 @@ pub(in crate::features) struct SettingsPanel {
     slider_subscriptions: Vec<Subscription>,
     pub(in crate::features::pages::settings) theme_picker_controls:
         super::workspace::theme_designer::ThemePickerControls,
+    pub(in crate::features::pages::settings) keyword_color_pickers:
+        super::terminal::keywords::KeywordColorPickerControls,
     pub(in crate::features::pages::settings) connection_type_drop_target:
         Option<super::workspace::connection_types::ConnectionTypeDropTarget>,
     pub(in crate::features::pages::settings) connection_type_drop_clock_armed: bool,
@@ -621,11 +590,13 @@ impl SettingsPanel {
             cloud_sync_conflict_rows_visible: false,
             app,
             focus: cx.focus_handle(),
+            agent_disclosure_focus: HashMap::new(),
             snapshot: None,
             settings: SettingsPresentation::empty(cx),
             ai: AiSettingsPresentation::empty(cx),
             cloud_sync: CloudSyncPresentation::default(),
-            translation: TranslationPresentation::default(),
+            translation: TranslationSettingsView::default(),
+            translation_focus: super::translation::TranslationPanelFocus::default(),
             transfer: TransferSettingsPresentation::default(),
             text_inputs: HashMap::new(),
             number_inputs: HashMap::new(),
@@ -647,6 +618,7 @@ impl SettingsPanel {
                 window_subscription,
             ],
             theme_picker_controls: Default::default(),
+            keyword_color_pickers: Default::default(),
             connection_type_drop_target: None,
             connection_type_drop_clock_armed: false,
             selects: SelectRegistry::default(),
@@ -745,7 +717,9 @@ impl SettingsPanel {
         self.snapshot = Some(snapshot);
         cx.spawn(async move |this, cx| {
             let _ = this.update_in(cx, |panel, window, cx| {
-                panel.sync_theme_picker_controls(window, cx)
+                panel.sync_theme_picker_controls(window, cx);
+                let rules = panel.settings.keyword_config().rules.clone();
+                panel.keyword_color_pickers.sync(&rules, window, cx);
             });
         })
         .detach();
@@ -776,6 +750,16 @@ impl SettingsPanel {
         cx: &Context<Self>,
     ) -> Option<zzclawterm_core::runtime::AppRuntime> {
         self.app.upgrade().map(|app| app.read(cx).runtime.clone())
+    }
+
+    pub(in crate::features::pages::settings) fn http_mcp_view(
+        &self,
+        cx: &gpui::App,
+    ) -> crate::app_shell::HttpMcpView {
+        self.app
+            .upgrade()
+            .map(|app| app.read(cx).http_mcp_view(cx))
+            .unwrap_or_default()
     }
 
     pub(in crate::features::pages::settings) fn mcp_host_status(
@@ -988,6 +972,30 @@ impl SettingsPanel {
         match self.existing_text_input(&id) {
             Some(field) => {
                 let shell = ZzClawInputShell::new(id, &field);
+                if multi_line {
+                    shell.multi_line().into_any_element()
+                } else {
+                    shell.into_any_element()
+                }
+            }
+            None => {
+                debug_assert!(false, "settings text input {id} was never built");
+                div().into_any_element()
+            }
+        }
+    }
+
+    /// The text input for `id`, with the shell configured by the caller.
+    pub(in crate::features) fn existing_text_input_box_with(
+        &self,
+        id: impl Into<SharedString>,
+        multi_line: bool,
+        configure: impl FnOnce(ZzClawInputShell) -> ZzClawInputShell,
+    ) -> AnyElement {
+        let id = id.into();
+        match self.existing_text_input(&id) {
+            Some(field) => {
+                let shell = configure(ZzClawInputShell::new(id, &field));
                 if multi_line {
                     shell.multi_line().into_any_element()
                 } else {
@@ -1310,7 +1318,6 @@ impl SettingsPanel {
             .expanded(snapshot.group_is_expanded("terminal_session"))
             .items([
                 settings_nav_item(SettingsTab::TerminalGeneral),
-                settings_nav_item(SettingsTab::X11),
                 settings_nav_item(SettingsTab::Search),
                 settings_nav_item(SettingsTab::Translation),
                 settings_nav_item(SettingsTab::RemoteMonitoring),
@@ -1345,7 +1352,6 @@ impl SettingsPanel {
             SettingsTab::TerminalGeneral => self
                 .terminal_general_settings_section(cx)
                 .into_any_element(),
-            SettingsTab::X11 => self.terminal_x11_settings_section(cx).into_any_element(),
             SettingsTab::RemoteMonitoring => self
                 .remote_monitoring_settings_section(cx)
                 .into_any_element(),
@@ -1391,7 +1397,7 @@ impl SettingsPanel {
             .justify_between()
             .gap_3()
             .px_5()
-            .py_3()
+            .py_2()
             .border_t_1()
             .border_color(rgb(palette.border))
             .bg(snapshot.chrome.transparent_section_header)
@@ -1408,82 +1414,44 @@ impl SettingsPanel {
             )
             .child(
                 div()
+                    .flex_none()
                     .flex()
                     .items_center()
                     .gap_2()
+                    .child(super::settings_button(
+                        "settings-cancel",
+                        cancel_label,
+                        cx.listener(|panel, _, _, cx| {
+                            panel.with_app(cx, |app, cx| app.cancel_settings(cx));
+                        }),
+                    ))
                     .child(
-                        div()
-                            .id("settings-cancel")
-                            .h(px(28.))
-                            .min_w(px(64.))
-                            .px_4()
-                            .flex()
-                            .items_center()
-                            .justify_center()
-                            .rounded_md()
-                            .border_1()
-                            .border_color(rgb(palette.border))
-                            .text_size(px(11.))
-                            .text_color(rgb(palette.text))
-                            .cursor_pointer()
-                            .hover(move |this| this.bg(rgb(palette.hover)))
-                            .child(cancel_label)
-                            .on_click(cx.listener(|panel, _, _, cx| {
-                                panel.with_app(cx, |app, cx| app.cancel_settings(cx));
-                            })),
+                        div().debug_selector(|| "settings-apply".into()).child(
+                            super::settings_button(
+                                "settings-apply",
+                                apply_label,
+                                cx.listener(|panel, _, _, cx| {
+                                    panel.with_app(cx, |app, cx| {
+                                        app.apply_settings_draft(false, cx);
+                                    });
+                                }),
+                            )
+                            .disabled(apply_disabled),
+                        ),
                     )
                     .child(
-                        div()
-                            .id("settings-apply")
-                            .debug_selector(|| "settings-apply".into())
-                            .h(px(28.))
-                            .min_w(px(64.))
-                            .px_4()
-                            .flex()
-                            .items_center()
-                            .justify_center()
-                            .rounded_md()
-                            .border_1()
-                            .border_color(rgb(palette.border))
-                            .text_size(px(11.))
-                            .text_color(if apply_disabled {
-                                rgb(palette.text_dimmed)
-                            } else {
-                                rgb(palette.text)
-                            })
-                            .when(!apply_disabled, |this| {
-                                this.cursor_pointer()
-                                    .hover(move |this| this.bg(rgb(palette.hover)))
-                                    .on_click(cx.listener(|panel, _, _, cx| {
-                                        panel.with_app(cx, |app, cx| {
-                                            app.apply_settings_draft(false, cx);
-                                        });
-                                    }))
-                            })
-                            .child(apply_label),
-                    )
-                    .child(
-                        div()
-                            .id("settings-confirm")
-                            .debug_selector(|| "settings-confirm".into())
-                            .h(px(28.))
-                            .min_w(px(64.))
-                            .px_4()
-                            .flex()
-                            .items_center()
-                            .justify_center()
-                            .rounded_md()
-                            .bg(rgb(palette.link))
-                            .text_size(px(11.))
-                            .font_weight(FontWeight(600.))
-                            .text_color(rgb(palette.text_on_fill(palette.link)))
-                            .cursor_pointer()
-                            .on_click(cx.listener(|panel, _, _, cx| {
-                                panel.with_app(cx, |app, cx| {
-                                    app.confirm_settings_draft(cx);
-                                });
-                            }))
-                            .child(confirm_label),
+                        div().debug_selector(|| "settings-confirm".into()).child(
+                            super::settings_button(
+                                "settings-confirm",
+                                confirm_label,
+                                cx.listener(|panel, _, _, cx| {
+                                    panel.with_app(cx, |app, cx| {
+                                        app.confirm_settings_draft(cx);
+                                    });
+                                }),
+                            )
+                            .variant(zzclawterm_ui::ZzClawButtonVariant::Primary),
+                        ),
                     ),
             )
     }
@@ -1512,7 +1480,6 @@ fn settings_tab_nav_id(tab: SettingsTab) -> &'static str {
         SettingsTab::Interaction => "settings-tab-interaction",
         SettingsTab::Keybindings => "settings-tab-keybindings",
         SettingsTab::TerminalGeneral => "settings-tab-terminal-general",
-        SettingsTab::X11 => "settings-tab-x11",
         SettingsTab::RemoteMonitoring => "settings-tab-remote-monitoring",
         SettingsTab::Search => "settings-tab-search",
         SettingsTab::Translation => "settings-tab-translation",
@@ -1533,7 +1500,6 @@ fn settings_tab_from_nav_id(id: &str) -> Option<SettingsTab> {
         "settings-tab-interaction" => Some(SettingsTab::Interaction),
         "settings-tab-keybindings" => Some(SettingsTab::Keybindings),
         "settings-tab-terminal-general" => Some(SettingsTab::TerminalGeneral),
-        "settings-tab-x11" => Some(SettingsTab::X11),
         "settings-tab-remote-monitoring" => Some(SettingsTab::RemoteMonitoring),
         "settings-tab-search" => Some(SettingsTab::Search),
         "settings-tab-translation" => Some(SettingsTab::Translation),
@@ -1654,6 +1620,20 @@ impl SettingsPanel {
         self.with_app(cx, |app, cx| app.toggle_keyword_highlight_rule(rule_id, cx));
     }
 
+    /// Toggle one of the matching options of a rule.
+    pub(in crate::features) fn toggle_keyword_highlight_rule_match_option(
+        &mut self,
+        rule_id: String,
+        option: KeywordMatchOption,
+        cx: &mut Context<Self>,
+    ) {
+        self.with_app(cx, |app, _cx| {
+            let _ = app
+                .settings
+                .toggle_keyword_highlight_rule_match_option(&rule_id, option);
+        });
+    }
+
     pub(in crate::features) fn add_keyword_highlight_rule(
         &mut self,
         window: &mut Window,
@@ -1693,18 +1673,6 @@ impl SettingsPanel {
         })
     }
 
-    pub(in crate::features) fn set_keyword_highlight_rule_color(
-        &mut self,
-        rule_id: String,
-        dark: bool,
-        color: &str,
-        cx: &mut Context<Self>,
-    ) {
-        self.with_app(cx, |app, cx| {
-            app.set_keyword_highlight_rule_color(rule_id, dark, color, cx);
-        });
-    }
-
     pub(in crate::features) fn expand_keyword_highlight_rule(
         &mut self,
         rule_id: String,
@@ -1730,7 +1698,7 @@ impl SettingsPanel {
 
     pub(in crate::features) fn copy_external_mcp_config(
         &mut self,
-        client: &'static str,
+        client: &str,
         cx: &mut Context<Self>,
     ) {
         self.with_app(cx, |app, cx| app.copy_external_mcp_config(client, cx));
@@ -2040,7 +2008,9 @@ forward_app_action!(
     toggle_terminal_action_links_insert_commands,
     toggle_terminal_reconnect_restore_cwd,
     toggle_terminal_serial_reconnect_send_enter,
+    toggle_terminal_bell,
     toggle_terminal_zebra_stripes,
+    toggle_x11_clipboard,
     toggle_terminal_zebra_stripes_by_row,
     toggle_terminal_zoom_enabled,
     toggle_file_manager_auto_collapse,
@@ -2092,6 +2062,70 @@ mod tests {
             overlays: cx.new(|_| OverlayStore::default()),
         };
         cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx))
+    }
+
+    #[test]
+    fn agent_executable_picker_updates_draft_and_input_and_ignores_cancelled_or_stale_choices() {
+        let dir = TestConfigDir::new("zzclawterm-agent-path-picker");
+        let mut cx = TestAppContext::single();
+        let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
+        let app = app(&mut cx, dir.path());
+        cx.update_entity(&app, |app, cx| {
+            app.open_page(NavItem::Settings, cx);
+            app.focus_settings_tab(SettingsTab::AiAgents, cx);
+        });
+        let selected = dir.path().join("adapter with spaces.cmd");
+        for response in [Some(vec![selected.clone()]), None] {
+            cx.update_entity(&app, |app, cx| {
+                app.choose_acp_executable("builtin-codex".into(), cx);
+            });
+            cx.simulate_path_prompt_response(|options| {
+                assert!(options.files);
+                assert!(!options.directories && !options.multiple);
+                response
+            });
+            cx.run_until_parked();
+            cx.update_entity(&app, |app, cx| {
+                let pending = app.ai.pending_settings();
+                let profile = zzclawterm_core::ai::external_agents::profiles(&pending)
+                    .iter()
+                    .find(|profile| profile.id == "builtin-codex")
+                    .unwrap();
+                assert_eq!(profile.executable, selected.to_str().unwrap());
+                assert!(app.ai.agent_editor_view().dirty.contains("builtin-codex"));
+                app.flush_settings_panel_snapshots(cx);
+                let panel = app.settings_panel.read(cx);
+                assert_eq!(
+                    panel.text_inputs["ai.agent.builtin-codex.executable"]
+                        .read(cx)
+                        .value(cx),
+                    selected.to_str().unwrap()
+                );
+            });
+        }
+        for action in ["edit", "reset", "delete", "close"] {
+            cx.update_entity(&app, |app, cx| {
+                app.choose_acp_executable("builtin-codex".into(), cx);
+                match action {
+                    "edit" => app.edit_acp_profile(
+                        "builtin-codex",
+                        "executable",
+                        "newer-choice".into(),
+                        cx,
+                    ),
+                    "reset" => app.ai.close_settings_editors(),
+                    "delete" => app.edit_acp_profile("builtin-codex", "delete", String::new(), cx),
+                    "close" => app.cancel_settings(cx),
+                    _ => unreachable!(),
+                }
+            });
+            let expected = app.read_with(&cx, |app, _| app.ai.pending_settings());
+            cx.simulate_path_prompt_response(|_| Some(vec![dir.path().join("late-choice")]));
+            cx.run_until_parked();
+            app.read_with(&cx, |app, _| {
+                assert_eq!(app.ai.pending_settings(), expected)
+            });
+        }
     }
 
     struct MainHost {
@@ -2154,6 +2188,295 @@ mod tests {
         }
     }
 
+    struct McpSetupHost {
+        panel: Entity<SettingsPanel>,
+        width: f32,
+    }
+
+    impl Render for McpSetupHost {
+        fn render(
+            &mut self,
+            _: &mut gpui::Window,
+            cx: &mut gpui::Context<Self>,
+        ) -> impl IntoElement {
+            let body = self.panel.update(cx, |panel, cx| {
+                panel.content_width = self.width;
+                panel.ai.agent_management.mcp_helper_path = Some(std::path::PathBuf::from(
+                    "/a long directory/with Unicode 猫/zzclawterm-mcp",
+                ));
+                panel.ai.mcp_activity.open = true;
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap_3()
+                    .min_w_0()
+                    .child(panel.mcp_setup_content(cx))
+                    .child(panel.mcp_activity_content(cx))
+            });
+            div().w(px(self.width)).child(body)
+        }
+    }
+
+    #[test]
+    fn mcp_setup_and_activity_controls_fit_narrow_settings_panes() {
+        let dir = TestConfigDir::new("zzclawterm-mcp-setup-layout");
+        let mut cx = TestAppContext::single();
+        let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
+        let app = app(&mut cx, dir.path());
+        cx.update_entity(&app, |app, cx| {
+            app.sync_component_theme(cx);
+            app.open_page(NavItem::Settings, cx);
+            app.focus_settings_tab(SettingsTab::AiAgents, cx);
+            app.flush_settings_panel_snapshots(cx);
+        });
+        let panel = cx.update_entity(&app, |app, _| app.settings_panel.clone());
+        let (host, vcx) = cx.add_window_view(|_, _| McpSetupHost { panel, width: 280. });
+        vcx.simulate_resize(gpui::size(px(1200.), px(3000.)));
+        for width in [280., 519., 1050.] {
+            host.update(vcx, |host, cx| {
+                host.width = width;
+                cx.notify();
+            });
+            for _ in 0..3 {
+                vcx.run_until_parked();
+                vcx.update(|window, cx| {
+                    window.refresh();
+                    _ = window.draw(cx);
+                });
+            }
+            for id in [
+                "ai-mcp-client",
+                "ai-mcp-config-preview",
+                "ai-mcp-activity-client",
+                "ai-mcp-activity-target",
+                "ai-mcp-activity-outcome",
+            ] {
+                let bounds = vcx
+                    .debug_bounds(id)
+                    .unwrap_or_else(|| panic!("{id} must be laid out at width {width}"));
+                assert!(bounds.size.width > px(0.), "{id} at {width}");
+                assert!(
+                    bounds.left() >= px(0.) && bounds.right() <= px(width),
+                    "{id} at {width}: {bounds:?}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn translation_settings_fit_narrow_panes_and_only_render_the_expanded_editor() {
+        use crate::models::TranslateInputField;
+
+        let dir = TestConfigDir::new("zzclawterm-translation-settings-layout");
+        let mut cx = TestAppContext::single();
+        let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
+        let app = app(&mut cx, dir.path());
+        app.update(&mut cx, |app, cx| {
+            app.sync_component_theme(cx);
+            app.open_page(NavItem::Settings, cx);
+            app.focus_settings_tab(SettingsTab::Translation, cx);
+            app.flush_settings_panel_snapshots(cx);
+        });
+        let panel = app.read_with(&cx, |app, _| app.settings_panel.clone());
+        let (host, vcx) = cx.add_window_view(|_, _| SettingsBodyHost {
+            panel: panel.clone(),
+            width: 640.,
+        });
+        vcx.simulate_resize(gpui::size(px(1200.), px(3000.)));
+        let draw = |vcx: &mut VisualTestContext| {
+            for _ in 0..3 {
+                vcx.run_until_parked();
+                vcx.update(|window, cx| {
+                    window.refresh();
+                    _ = window.draw(cx);
+                });
+            }
+        };
+        draw(vcx);
+        let provider_ids = [
+            "translation-provider-google",
+            "translation-provider-microsoft",
+            "translation-provider-deepl",
+            "translation-provider-baidu",
+            "translation-provider-ali",
+            "translation-provider-youdao",
+        ];
+        for id in [
+            "translation-editor-deepl",
+            "translation-editor-baidu",
+            "translation-editor-ali",
+            "translation-editor-youdao",
+        ] {
+            assert!(vcx.debug_bounds(id).is_none());
+        }
+        for id in provider_ids {
+            assert!(vcx.debug_bounds(id).is_some());
+        }
+        let expand = vcx.debug_bounds("translation-expand-baidu").unwrap();
+        vcx.simulate_click(expand.center(), Modifiers::default());
+        draw(vcx);
+        let key = format!(
+            "translation.input.{}",
+            TranslateInputField::BaiduAppId.input_key()
+        );
+        let input = panel.read_with(vcx, |panel, _| panel.existing_text_input(&key).unwrap());
+        vcx.update(|window, cx| {
+            input.update(cx, |input, cx| input.focus_with_cursor_at_end(window, cx))
+        });
+        vcx.simulate_input("draft-app-id");
+        draw(vcx);
+        assert!(panel.read_with(vcx, |panel, _| panel.snapshot().unwrap().draft_dirty));
+        let collapse = vcx.debug_bounds("translation-expand-baidu").unwrap();
+        vcx.simulate_click(collapse.center(), Modifiers::default());
+        draw(vcx);
+        assert!(vcx.debug_bounds("translation-editor-baidu").is_none());
+        let keystroke = gpui::Keystroke::parse("space").unwrap();
+        vcx.simulate_event(gpui::KeyDownEvent {
+            keystroke: keystroke.clone(),
+            is_held: false,
+            prefer_character_input: false,
+        });
+        vcx.simulate_event(gpui::KeyUpEvent { keystroke });
+        draw(vcx);
+        assert!(
+            vcx.debug_bounds("translation-editor-baidu").is_some(),
+            "collapse must restore keyboard focus to the disclosure"
+        );
+        assert_eq!(
+            input.read_with(vcx, |input, cx| input.value(cx)),
+            "draft-app-id"
+        );
+        for width in [280., 479., 480., 820., 1100.] {
+            host.update(vcx, |host, cx| {
+                host.width = width;
+                cx.notify();
+            });
+            draw(vcx);
+            let body = vcx.debug_bounds("translation-settings").unwrap();
+            assert_eq!(body.size.width, px(width));
+            assert_eq!(body.left(), px(0.));
+            for id in provider_ids {
+                let row = vcx.debug_bounds(id).unwrap();
+                assert!(
+                    row.left() >= body.left() && row.right() <= body.right(),
+                    "provider at {width}: {row:?}"
+                );
+            }
+            for id in [
+                "translation-field-baidu-app-id",
+                "translation-field-baidu-app-key",
+                "translation-expand-baidu",
+                "translation-expand-deepl",
+                "translation-expand-ali",
+                "translation-expand-youdao",
+            ] {
+                let bounds = vcx.debug_bounds(id).unwrap();
+                assert!(
+                    bounds.size.width > px(0.)
+                        && bounds.left() >= body.left()
+                        && bounds.right() <= body.right(),
+                    "field at {width}: {bounds:?}"
+                );
+            }
+        }
+        let expand = vcx.debug_bounds("translation-expand-deepl").unwrap();
+        vcx.simulate_click(expand.center(), Modifiers::default());
+        draw(vcx);
+        assert!(vcx.debug_bounds("translation-editor-baidu").is_none());
+        assert!(vcx.debug_bounds("translation-editor-deepl").is_some());
+        assert_eq!(
+            input.read_with(vcx, |input, cx| input.value(cx)),
+            "draft-app-id"
+        );
+    }
+
+    #[test]
+    fn agent_cards_keep_switches_independent_and_restore_focus_when_collapsing_inputs() {
+        let dir = TestConfigDir::new("zzclawterm-agent-card-interactions");
+        let mut cx = TestAppContext::single();
+        let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
+        let app = app(&mut cx, dir.path());
+        cx.update_entity(&app, |app, cx| {
+            app.sync_component_theme(cx);
+            app.open_page(NavItem::Settings, cx);
+            app.focus_settings_tab(SettingsTab::AiAgents, cx);
+            app.flush_settings_panel_snapshots(cx);
+        });
+        let panel = cx.update_entity(&app, |app, _| app.settings_panel.clone());
+        let (_, vcx) = cx.add_window_view(|_, _| SettingsBodyHost {
+            panel: panel.clone(),
+            width: 640.,
+        });
+        vcx.simulate_resize(gpui::size(px(900.), px(1100.)));
+        for _ in 0..3 {
+            vcx.run_until_parked();
+            vcx.update(|window, cx| {
+                window.refresh();
+                _ = window.draw(cx);
+            });
+        }
+        assert!(
+            vcx.debug_bounds("acp-profile-field-builtin-codex-name")
+                .is_none()
+        );
+        let toggle = vcx.debug_bounds("acp-enabled-builtin-codex").unwrap();
+        vcx.simulate_click(toggle.center(), Modifiers::default());
+        vcx.run_until_parked();
+        app.read_with(vcx, |app, _| {
+            assert!(
+                !app.ai
+                    .agent_editor_view()
+                    .expanded
+                    .contains("builtin-codex")
+            )
+        });
+        let expand = vcx.debug_bounds("acp-expand-builtin-codex").unwrap();
+        vcx.simulate_click(expand.center(), Modifiers::default());
+        for _ in 0..3 {
+            vcx.run_until_parked();
+            vcx.update(|window, cx| {
+                window.refresh();
+                _ = window.draw(cx);
+            });
+        }
+        assert!(
+            vcx.debug_bounds("acp-profile-field-builtin-codex-name")
+                .is_some()
+        );
+        let input = panel.read_with(vcx, |panel, _| {
+            panel.text_inputs["ai.agent.builtin-codex.name"].clone()
+        });
+        vcx.update(|window, cx| {
+            input.update(cx, |input, cx| input.focus_with_cursor_at_end(window, cx));
+        });
+        vcx.simulate_input(" edited");
+        vcx.run_until_parked();
+        let value = input.read_with(vcx, |input, cx| input.value(cx));
+        let collapse = vcx.debug_bounds("acp-expand-builtin-codex").unwrap();
+        vcx.simulate_click(collapse.center(), Modifiers::default());
+        for _ in 0..3 {
+            vcx.run_until_parked();
+            vcx.update(|window, cx| {
+                window.refresh();
+                _ = window.draw(cx);
+            });
+        }
+        assert!(
+            vcx.debug_bounds("acp-profile-field-builtin-codex-name")
+                .is_none()
+        );
+        vcx.update(|window, cx| {
+            let focus =
+                &panel.read(cx).agent_disclosure_focus[&("builtin-codex".into(), "expanded")];
+            assert!(focus.is_focused(window));
+            assert_eq!(input.read(cx).value(cx), value);
+        });
+        let expand = vcx.debug_bounds("acp-expand-builtin-codex").unwrap();
+        vcx.simulate_click(expand.center(), Modifiers::default());
+        vcx.run_until_parked();
+        assert_eq!(input.read_with(vcx, |input, cx| input.value(cx)), value);
+    }
+
     #[test]
     fn ai_settings_grids_follow_body_width_in_a_large_window() {
         let dir = TestConfigDir::new("zzclawterm-settings-grid-width");
@@ -2202,25 +2525,30 @@ mod tests {
             assert_eq!(first.top() == third.top(), columns == 3);
             assert!(third.right() <= px(width));
         }
-        for (tab, first, second) in [
+        for (tab, first, second, breakpoint) in [
             (
                 SettingsTab::AiGeneral,
                 "ai-general-context-field",
                 "ai-general-timeout-field",
+                1024.,
             ),
             (
                 SettingsTab::AiAgents,
                 "acp-profile-field-builtin-codex-name",
-                "acp-profile-field-builtin-codex-strategy",
+                "acp-profile-field-builtin-codex-model",
+                640.,
             ),
         ] {
             vcx.update(|_, cx| {
                 app.update(cx, |app, cx| {
                     app.focus_settings_tab(tab, cx);
+                    if tab == SettingsTab::AiAgents {
+                        app.edit_acp_profile("builtin-codex", "expanded", String::new(), cx);
+                    }
                     app.flush_settings_panel_snapshots(cx);
                 });
             });
-            for width in [1023., 1024., 519.] {
+            for width in [360., 519., 639., 640., 1023., 1024.] {
                 host.update(vcx, |host, cx| {
                     host.width = width;
                     cx.notify();
@@ -2233,7 +2561,7 @@ mod tests {
                 let second = vcx.debug_bounds(second).unwrap();
                 assert_eq!(
                     first.top() == second.top(),
-                    width >= 1024.,
+                    width >= breakpoint,
                     "{tab:?} at {width}"
                 );
                 assert!(second.right() <= px(width));
@@ -2633,6 +2961,94 @@ mod tests {
             draw(&app, vcx);
             vcx.update(|_, cx| assert!(app.read(cx).settings.summary().ui_highlight_line_roles));
         }
+    }
+
+    /// The pattern box of the settings page carries the same three matching
+    /// options as the session editor, and clicking one changes the rule.
+    #[test]
+    fn keyword_pattern_box_exposes_the_three_matching_options() {
+        struct KeywordRuleHost {
+            panel: Entity<SettingsPanel>,
+        }
+
+        impl Render for KeywordRuleHost {
+            fn render(
+                &mut self,
+                _window: &mut gpui::Window,
+                cx: &mut gpui::Context<Self>,
+            ) -> impl IntoElement {
+                self.panel.update(cx, |panel, cx| {
+                    panel
+                        .keyword_highlights_settings_section(cx)
+                        .into_any_element()
+                })
+            }
+        }
+
+        let dir = TestConfigDir::new("zzclawterm-settings-keyword-match-options");
+        let mut cx = TestAppContext::single();
+        let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
+        let app = app(&mut cx, dir.path());
+        let panel = cx.update_entity(&app, |app, cx| {
+            app.open_page(NavItem::Settings, cx);
+            app.focus_settings_tab(SettingsTab::TerminalGeneral, cx);
+            app.update_appearance_theme("github-dark", cx);
+            app.sync_component_theme(cx);
+            let mut config = app.settings.keyword_config().clone();
+            config.enabled = true;
+            config.rules = vec![zzclawterm_core::KeywordHighlightRule {
+                id: "rule-1".into(),
+                name: "Errors".into(),
+                patterns: vec!["ERROR".into()],
+                ..Default::default()
+            }];
+            app.settings.replace_keyword_config(config);
+            app.request_settings_panel_refresh(cx);
+            app.flush_settings_panel_snapshots(cx);
+            app.settings_panel.clone()
+        });
+        let (_, vcx) = cx.add_window_view(|_, _| KeywordRuleHost { panel });
+        vcx.simulate_resize(gpui::size(px(720.), px(1800.)));
+        draw(&app, vcx);
+
+        // The options only show up once the rule is expanded.
+        vcx.update(|_, cx| {
+            app.update(cx, |app, cx| {
+                app.expand_keyword_highlight_rule("rule-1".into(), cx);
+                app.flush_settings_panel_snapshots(cx);
+            })
+        });
+        draw(&app, vcx);
+
+        let field = vcx
+            .debug_bounds("keyword.highlight.rule-1.patterns")
+            .expect("the pattern box is drawn");
+        for (option, selector) in [
+            ("case-sensitive", "keyword-match-option-case-sensitive"),
+            ("whole-word", "keyword-match-option-whole-word"),
+            ("regex", "keyword-match-option-regex"),
+        ] {
+            let bounds = vcx
+                .debug_bounds(selector)
+                .unwrap_or_else(|| panic!("the {option} option is drawn"));
+            assert!(
+                bounds.right() <= field.right() && bounds.bottom() <= field.bottom(),
+                "the {option} option must sit inside the pattern box"
+            );
+        }
+
+        let toggle = vcx
+            .debug_bounds("keyword-match-option-case-sensitive")
+            .unwrap();
+        vcx.simulate_click(toggle.center(), Modifiers::default());
+        draw(&app, vcx);
+        vcx.update(|_, cx| {
+            let app = app.read(cx);
+            let rule = &app.settings.keyword_config().rules[0];
+            assert!(rule.case_sensitive);
+            assert!(!rule.whole_word);
+            assert!(rule.use_regex);
+        });
     }
 
     #[test]
@@ -3270,5 +3686,151 @@ mod tests {
                 ],
             );
         }
+    }
+}
+
+#[cfg(test)]
+mod native_probe {
+    use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
+    use crate::features::ZzClawTermApp;
+    use crate::features::pages::settings::panel::SettingsPanel;
+    use crate::models::{NavItem, SettingsTab};
+    use crate::test_support::TestConfigDir;
+    use gpui::{
+        App, AppContext as _, Bounds, Entity, InteractiveElement as _, IntoElement,
+        ParentElement as _, Render, Styled as _, WindowBounds, WindowOptions, div, px, size,
+    };
+    use std::time::Duration;
+    use zzclawterm_core::{AppRuntime, RuntimeMode};
+
+    /// Show only the keyword highlight section of the settings page.
+    struct KeywordSectionHost {
+        panel: Entity<SettingsPanel>,
+    }
+
+    impl Render for KeywordSectionHost {
+        fn render(
+            &mut self,
+            _window: &mut gpui::Window,
+            cx: &mut gpui::Context<Self>,
+        ) -> impl IntoElement {
+            let section = self.panel.update(cx, |panel, cx| {
+                panel
+                    .keyword_highlights_settings_section(cx)
+                    .into_any_element()
+            });
+            // The built-in rules fill the page, so the viewport is anchored to
+            // the bottom of the section where the custom rules live.
+            div()
+                .id("keyword-section-viewport")
+                .relative()
+                .h(px(1000.))
+                .overflow_hidden()
+                .child(
+                    div()
+                        .absolute()
+                        .bottom_0()
+                        .left_0()
+                        .right_0()
+                        .child(section),
+                )
+        }
+    }
+
+    /// Render the keyword highlight section of the settings page into a PNG so
+    /// the matching options of the pattern box can be inspected.
+    #[test]
+    #[ignore = "native settings visual fixture; run alone with ZZCLAWTERM_SETTINGS_PROBE_OUTPUT"]
+    fn keyword_highlight_settings_native_probe() {
+        crate::preload_i18n().unwrap();
+        let output = std::env::var("ZZCLAWTERM_SETTINGS_PROBE_OUTPUT").unwrap();
+        let locale =
+            std::env::var("ZZCLAWTERM_SETTINGS_PROBE_LOCALE").unwrap_or_else(|_| "en".to_string());
+        let root = TestConfigDir::new("zzclawterm-settings-keyword-probe");
+        let path = root.path().to_path_buf();
+        gpui_platform::application()
+            // The probe renders with the very asset source the application
+            // uses, so an icon the shell cannot resolve shows up as the blank
+            // button it really is.
+            .with_assets(crate::test_support::ProbeAssets::new())
+            .run(move |cx: &mut App| {
+                let runtime = AppRuntime::from_parts_for_test(
+                    RuntimeMode::Portable,
+                    path.clone(),
+                    path.join("config"),
+                    path.join("logs"),
+                    path.join("cache"),
+                    None,
+                );
+                let stores = UiStoreHandles {
+                    startup_restore: cx.new(|_| StartupRestoreStore::default()),
+                    overlays: cx.new(|_| OverlayStore::default()),
+                };
+                let app = cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx));
+                app.update(cx, |app, cx| {
+                    app.open_page(NavItem::Settings, cx);
+                    app.focus_settings_tab(SettingsTab::TerminalGeneral, cx);
+                    let mut config = app.settings.keyword_config().clone();
+                    config.enabled = true;
+                    config.rules = vec![zzclawterm_core::KeywordHighlightRule {
+                        id: "rule-1".into(),
+                        name: "Errors".into(),
+                        patterns: vec!["ERROR".into(), "WARN".into()],
+                        ..Default::default()
+                    }];
+                    app.settings.replace_keyword_config(config);
+                    app.expand_keyword_highlight_rule("rule-1".into(), cx);
+                    app.request_settings_panel_refresh(cx);
+                    app.flush_settings_panel_snapshots(cx);
+                    app.sync_component_theme(cx);
+                    // The app applies the language of its settings, so the probe
+                    // switches the catalog afterwards.
+                    zzclawterm_i18n::apply_locale(&locale);
+                });
+
+                cx.spawn(async move |cx| {
+                    let app = app.clone();
+                    let window = cx.update(|cx| {
+                        cx.open_window(
+                            WindowOptions {
+                                window_bounds: Some(WindowBounds::Windowed(Bounds::centered(
+                                    None,
+                                    size(px(900.), px(1200.)),
+                                    cx,
+                                ))),
+                                show: true,
+                                focus: false,
+                                ..Default::default()
+                            },
+                            move |window, cx| {
+                                let panel = app.read(cx).settings_panel.clone();
+                                let host = cx.new(|_| KeywordSectionHost { panel });
+                                cx.new(|cx| zzclawterm_ui::nya_root(host, window, cx))
+                            },
+                        )
+                        .unwrap()
+                    });
+                    cx.background_executor()
+                        .timer(Duration::from_millis(600))
+                        .await;
+
+                    let image = cx
+                        .update_window(window.into(), |_, window, _| {
+                            window.render_to_image().unwrap()
+                        })
+                        .unwrap();
+                    let file =
+                        std::path::Path::new(&output).join("settings-keyword-match-options.png");
+                    cx.background_executor()
+                        .spawn(async move {
+                            image.save(file).unwrap();
+                        })
+                        .await;
+
+                    cx.update(|cx| cx.quit());
+                })
+                .detach();
+            });
+        drop(root);
     }
 }

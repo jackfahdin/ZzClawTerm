@@ -1,6 +1,5 @@
 pub mod connection_type_layout;
 pub mod panel_visibility;
-pub mod x11;
 
 /// Display policy only; applications retain control of the terminal's VT modes.
 #[derive(Debug, Clone, Copy, serde::Serialize, serde::Deserialize, PartialEq, Eq, Default)]
@@ -411,8 +410,6 @@ pub enum RecordingRotationPolicy {
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct AppSettingsSummary {
-    #[serde(default)]
-    pub android_adb_path: String,
     pub theme: String,
     #[serde(default)]
     pub theme_mode: crate::themes::appearance::ThemeMode,
@@ -472,26 +469,13 @@ pub struct AppSettingsSummary {
     #[serde(default)]
     pub bold_default_foreground: bool,
     pub x11_display: String,
-    /// Master "Enable X Server" switch: start the managed X Server (VcXsrv)
-    /// at app startup, shut it down on exit, and let the next SSH session
-    /// with X11 forwarding restart it if it died. Default on, MobaXterm-style.
-    #[serde(default = "default_true")]
-    pub x11_server_autostart: bool,
-    /// Retired standalone on-demand switch, folded into `x11_server_autostart`
-    /// as always-on internal behavior. Kept purely as a load/save passthrough
-    /// so the key never disappears from existing settings files.
-    #[serde(default = "default_true")]
-    pub x11_server_on_demand: bool,
-    /// Explicit X Server executable path; empty means auto-discover
-    /// (environment variables, then a `vcxsrv` directory next to the exe).
     #[serde(default)]
-    pub x11_server_path: String,
-    /// Show the managed X Server's tray icon for instances we spawn.
-    #[serde(default = "default_true")]
-    pub x11_server_tray_icon: bool,
+    pub x11_mode: crate::x11::X11Mode,
     #[serde(default)]
-    pub x11_server_options: x11::X11ServerOptions,
+    pub x11_clipboard: bool,
     pub terminal_scrollback_lines: u32,
+    #[serde(default = "default_true")]
+    pub terminal_bell_enabled: bool,
     #[serde(default = "default_terminal_keep_alive_mode")]
     pub terminal_keep_alive_mode: String,
     pub terminal_keep_alive_interval: u32,
@@ -552,6 +536,8 @@ pub struct AppSettingsSummary {
     pub ui_quick_cmd_sort_mode: String,
     #[serde(default = "default_quick_cmd_selected_category")]
     pub ui_quick_cmd_selected_category: String,
+    #[serde(default)]
+    pub ui_quick_cmd_sidebar_expanded_category_ids: Vec<String>,
     #[serde(default = "default_saved_connections_sort_mode")]
     pub ui_saved_connections_sort_mode: String,
     #[serde(default)]
@@ -763,8 +749,37 @@ pub struct KeywordHighlightRule {
     pub color_dark: String,
     #[serde(default = "default_highlight_color_light")]
     pub color_light: String,
+    /// Optional dark-theme highlight background. Empty string means "no
+    /// explicit background" (terminal background or quick-highlight fallback).
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub bg_color_dark: String,
+    /// Optional light-theme highlight background. Empty string means "no
+    /// explicit background".
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub bg_color_light: String,
     #[serde(default = "default_true")]
     pub enabled: bool,
+    /// Match the pattern case sensitively. The default is a case insensitive
+    /// match.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub case_sensitive: bool,
+    /// Only match when the pattern is surrounded by word boundaries.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub whole_word: bool,
+    /// Interpret the pattern as a regular expression. The default keeps the
+    /// historic behaviour where every pattern is a regular expression.
+    #[serde(default = "default_true", skip_serializing_if = "is_true")]
+    pub use_regex: bool,
+}
+
+/// Skip a boolean that still holds its default so configurations written
+/// before an option existed keep their original shape on disk.
+fn is_false(value: &bool) -> bool {
+    !value
+}
+
+fn is_true(value: &bool) -> bool {
+    *value
 }
 
 impl Default for KeywordHighlightRule {
@@ -775,7 +790,12 @@ impl Default for KeywordHighlightRule {
             patterns: Vec::new(),
             color_dark: default_highlight_color_dark(),
             color_light: default_highlight_color_light(),
+            bg_color_dark: String::new(),
+            bg_color_light: String::new(),
             enabled: true,
+            case_sensitive: false,
+            whole_word: false,
+            use_regex: true,
         }
     }
 }
@@ -829,14 +849,11 @@ impl Default for AppSettingsSummary {
             terminal_font_weight: default_terminal_font_weight(),
             terminal_font_weight_bold: default_terminal_font_weight_bold(),
             bold_default_foreground: false,
-            android_adb_path: String::new(),
             x11_display: String::new(),
-            x11_server_autostart: true,
-            x11_server_on_demand: true,
-            x11_server_path: String::new(),
-            x11_server_tray_icon: true,
-            x11_server_options: x11::X11ServerOptions::default(),
+            x11_mode: Default::default(),
+            x11_clipboard: false,
             terminal_scrollback_lines: 5000,
+            terminal_bell_enabled: true,
             terminal_keep_alive_mode: default_terminal_keep_alive_mode(),
             terminal_keep_alive_interval: 30,
             terminal_timestamp_format: default_terminal_timestamp_format(),
@@ -867,6 +884,7 @@ impl Default for AppSettingsSummary {
             ui_quick_cmd_view_mode: default_quick_cmd_view_mode(),
             ui_quick_cmd_sort_mode: default_quick_cmd_sort_mode(),
             ui_quick_cmd_selected_category: default_quick_cmd_selected_category(),
+            ui_quick_cmd_sidebar_expanded_category_ids: Vec::new(),
             ui_saved_connections_sort_mode: default_saved_connections_sort_mode(),
             ui_saved_connections_expanded_group_ids: Vec::new(),
             ui_start_workspace_mode: default_start_workspace_mode(),
@@ -1365,6 +1383,8 @@ mod tests {
 
         let summary: AppSettingsSummary =
             serde_json::from_str(json).expect("legacy summary deserializes");
+        assert!(summary.terminal_bell_enabled);
+        assert!(AppSettingsSummary::default().terminal_bell_enabled);
         assert!(summary.terminal_show_command_blocks);
         assert!(AppSettingsSummary::default().terminal_show_command_blocks);
         assert_eq!(
@@ -1383,17 +1403,6 @@ mod tests {
         assert!(!summary.ui_remote_stats_show_users);
         assert_eq!(summary.transfer_internal_editor_font_size, 13);
         assert!(!summary.transfer_external_editor_auto_upload);
-        // Legacy documents lack the X Server management keys; they must fall
-        // back to autostart-on, on-demand-on and empty (auto-discover) path.
-        assert!(summary.x11_server_autostart);
-        assert!(summary.x11_server_on_demand);
-        assert!(summary.x11_server_path.is_empty());
-        // The tray-icon key joins with a default-on fallback as well.
-        assert!(summary.x11_server_tray_icon);
-        assert_eq!(
-            summary.x11_server_options,
-            super::x11::X11ServerOptions::default()
-        );
         // The credential autofill switch joins the command-suggestion switch in
         // defaulting on, so legacy documents keep the panel enabled.
         assert!(summary.interaction_credential_autofill_enabled);
@@ -1409,6 +1418,22 @@ mod tests {
             crate::diagnostics::DEFAULT_LOG_SHARD_BYTES,
             "legacy documents without a shard size must log into 10 MiB files"
         );
+    }
+
+    #[test]
+    fn terminal_bell_summary_defaults_on_and_round_trips_disabled() {
+        let mut value = serde_json::to_value(AppSettingsSummary::default()).unwrap();
+        assert_eq!(value["terminal_bell_enabled"], true);
+        value
+            .as_object_mut()
+            .unwrap()
+            .remove("terminal_bell_enabled");
+        let mut settings: AppSettingsSummary = serde_json::from_value(value).unwrap();
+        assert!(settings.terminal_bell_enabled);
+        settings.terminal_bell_enabled = false;
+        let restored: AppSettingsSummary =
+            serde_json::from_value(serde_json::to_value(settings).unwrap()).unwrap();
+        assert!(!restored.terminal_bell_enabled);
     }
 
     #[test]
@@ -1508,6 +1533,11 @@ mod tests {
     fn summary_default_start_workspace_and_asset_sort() {
         let summary = AppSettingsSummary::default();
         assert_eq!(summary.ui_quick_cmd_selected_category, "all");
+        assert!(
+            summary
+                .ui_quick_cmd_sidebar_expanded_category_ids
+                .is_empty()
+        );
         assert_eq!(summary.ui_start_workspace_mode, "workbench");
         assert!(summary.ui_asset_sort_key.is_none());
         assert!(summary.ui_asset_sort_direction.is_none());
@@ -1584,6 +1614,11 @@ mod tests {
             .remove("ui_quick_cmd_selected_category");
         let summary: AppSettingsSummary = serde_json::from_value(value).expect("legacy settings");
         assert_eq!(summary.ui_quick_cmd_selected_category, "all");
+        assert!(
+            summary
+                .ui_quick_cmd_sidebar_expanded_category_ids
+                .is_empty()
+        );
     }
 }
 

@@ -6,8 +6,8 @@ use std::{
 };
 
 use gpui::{
-    AnyElement, AppContext as _, Context, Entity, ParentElement as _, Render, Subscription, Window,
-    div,
+    AnyElement, AppContext as _, Context, Entity, IntoElement as _, ParentElement as _, Render,
+    Subscription, Window, div,
 };
 use zzclawterm_ui::{
     ZzClawConfirmDialog, ZzClawDialog, ZzClawDialogFooter, ZzClawDialogHandle,
@@ -95,6 +95,33 @@ impl Render for AppDialogFooter {
 }
 
 impl ZzClawTermApp {
+    pub(in crate::features) fn open_x11_install_dialog(
+        &mut self,
+        message: String,
+        on_choice: impl Fn(zzclawterm_core::x11::X11PreparationChoice) + 'static,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> ZzClawDialogHandle {
+        use zzclawterm_core::x11::X11PreparationChoice;
+        let on_choice = Rc::new(on_choice);
+        let on_cancel = on_choice.clone();
+        self.open_tracked_form_dialog(
+            (
+                t!("x11.installTitle").to_string(),
+                460.,
+                t!("x11.installAction").to_string(),
+                move |_, _, _| div().child(message.clone()).into_any_element(),
+                move |_, _, _| {
+                    on_choice(X11PreparationChoice::Install);
+                    true
+                },
+                move |_, _| on_cancel(X11PreparationChoice::Cancel),
+            ),
+            window,
+            cx,
+        )
+    }
+
     pub(in crate::features) fn open_content_dialog(
         &mut self,
         title: String,

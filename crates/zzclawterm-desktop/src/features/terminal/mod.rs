@@ -4,11 +4,13 @@ use gpui::{App, KeyBinding, actions};
 
 pub(in crate::features) mod ai_execution;
 mod assist_state;
+mod bell;
 mod command_suggestions;
 mod credential_autofill;
 mod editing_payload;
 mod editing_runtime;
 mod editing_state;
+mod history_search;
 mod ime_state;
 mod input_runtime;
 pub(in crate::features) mod keyword_highlight_popup;

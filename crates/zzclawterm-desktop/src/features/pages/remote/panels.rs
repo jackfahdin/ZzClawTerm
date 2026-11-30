@@ -1241,9 +1241,7 @@ mod tests {
                     ssh_multiplex_key: None,
                     source_connection_id: None,
                     ai_execution_profile: zzclawterm_core::AiExecutionProfile::Posix,
-                    launch_config: crate::models::SessionLaunchConfig::Local(
-                        zzclawterm_transport::LocalSessionConfig::default(),
-                    ),
+                    launch_config: crate::models::SessionLaunchConfig::Ssh(Box::default()),
                     disconnected: false,
                 },
             );

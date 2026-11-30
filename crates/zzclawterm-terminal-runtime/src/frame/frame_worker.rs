@@ -37,10 +37,13 @@ use zzclawterm_terminal::{
 };
 
 pub struct TerminalFrameSession {
+    prediction: Option<std::sync::Arc<zzclawterm_terminal::prediction::TerminalPrediction>>,
+    mosh_sequence: u64,
     pub(super) screen: TerminalScreen,
     pub(super) output_decoder: TerminalOutputDecoder,
     pub(super) recording_decoder: TerminalOutputDecoder,
     pub(super) revision: u64,
+    pub(super) layout_generation: super::frame_pipeline::TerminalLayoutGeneration,
     find_viewport: usize,
     /// When false, output frames omit full viewport_snapshot (hidden tabs).
     pub(super) include_live_snapshot: bool,
@@ -58,6 +61,14 @@ impl std::fmt::Debug for TerminalFrameSession {
 }
 
 impl TerminalFrameSession {
+    fn with_prediction(
+        &self,
+        mut snapshot: std::sync::Arc<zzclawterm_terminal::TerminalSnapshot>,
+    ) -> std::sync::Arc<zzclawterm_terminal::TerminalSnapshot> {
+        std::sync::Arc::make_mut(&mut snapshot).prediction = self.prediction.clone();
+        snapshot
+    }
+
     pub(super) fn new(encoding: &str, scrollback_limit: usize) -> Self {
         let mut screen = TerminalScreen::default();
         if let Err(error) = screen.set_encoding(encoding) {
@@ -74,9 +85,12 @@ impl TerminalFrameSession {
         }
         Self {
             screen,
+            prediction: None,
+            mosh_sequence: 0,
             output_decoder,
             recording_decoder,
             revision: 0,
+            layout_generation: Default::default(),
             find_viewport: 0,
             // New sessions start high-priority until UI reports visibility.
             include_live_snapshot: true,
@@ -98,6 +112,8 @@ impl TerminalFrameSession {
     }
 
     pub(super) fn reset_reconnect_stream(&mut self, encoding: &str, scrollback_limit: usize) {
+        self.prediction = None;
+        self.mosh_sequence = 0;
         self.screen.reset_stream_state();
         self.screen.reset_session_input_protocols();
         self.output_decoder.reset_decoder();
@@ -147,9 +163,10 @@ impl TerminalFrameSession {
         let (snapshot, snapshot_duration, snapshot_stats) =
             terminal_frame_snapshot_with_scroll_window_and_stats(&self.screen, 0, false);
         TerminalFrameSnapshotEvent {
+            layout_generation: self.layout_generation,
             session_id,
             offset: 0,
-            snapshot,
+            snapshot: self.with_prediction(snapshot),
             action_links: None,
             revision: self.revision,
             purpose: TerminalFrameSnapshotPurpose::Paint,
@@ -160,7 +177,6 @@ impl TerminalFrameSession {
         }
     }
 
-    #[cfg(test)]
     pub(super) fn process_output(
         &mut self,
         session_id: String,
@@ -219,10 +235,11 @@ impl TerminalFrameSession {
             (None, Duration::ZERO, TerminalSnapshotBuildStats::default())
         };
         TerminalFrameOutputEvent {
+            layout_generation: self.layout_generation,
             session_id,
             visible_text: batch.visible_text,
             recording_text_bytes: batch.recording_text_bytes,
-            snapshot,
+            snapshot: snapshot.map(|value| self.with_prediction(value)),
             action_links: None,
             protocol_state,
             effects: batch.effects,
@@ -278,9 +295,10 @@ impl TerminalFrameSession {
             self.action_link_cache.clone_from(&action_links);
         }
         TerminalFrameSnapshotEvent {
+            layout_generation: self.layout_generation,
             session_id,
             offset: snapshot.display_offset,
-            snapshot,
+            snapshot: self.with_prediction(snapshot),
             action_links,
             revision: self.revision,
             purpose,
@@ -478,6 +496,7 @@ pub(super) fn run_terminal_frame_processor(
     let mut sessions: HashMap<String, TerminalFrameSession> = HashMap::new();
     let mut color_palette = TerminalColorPalette::default();
     let mut logical_line_snapshots = false;
+    let mut layout_generation = super::frame_pipeline::TerminalLayoutGeneration::default();
     let mut ignore_alternate_screen = false;
     let mut rekeyed_old_ids: HashSet<String> = HashSet::new();
     let mut rekeyed_old_order = VecDeque::new();
@@ -560,9 +579,14 @@ pub(super) fn run_terminal_frame_processor(
                 }
             }
 
-            TerminalFrameCommand::SetLogicalLineSnapshots { enabled } => {
+            TerminalFrameCommand::SetLogicalLineSnapshots {
+                enabled,
+                generation,
+            } => {
+                layout_generation = generation;
                 logical_line_snapshots = enabled;
                 for (session_id, session) in &mut sessions {
+                    session.layout_generation = generation;
                     session.screen.set_logical_line_snapshots(enabled);
                     session.revision = session.revision.saturating_add(1);
                     session.action_link_cache = None;
@@ -597,6 +621,7 @@ pub(super) fn run_terminal_frame_processor(
                 session
                     .screen
                     .set_logical_line_snapshots(logical_line_snapshots);
+                session.layout_generation = layout_generation;
                 session
                     .screen
                     .set_ignore_alternate_screen(ignore_alternate_screen);
@@ -629,6 +654,7 @@ pub(super) fn run_terminal_frame_processor(
                 session
                     .screen
                     .set_logical_line_snapshots(logical_line_snapshots);
+                session.layout_generation = layout_generation;
                 session
                     .screen
                     .set_ignore_alternate_screen(ignore_alternate_screen);
@@ -841,6 +867,7 @@ pub(super) fn run_terminal_frame_processor(
                     session
                         .screen
                         .set_logical_line_snapshots(logical_line_snapshots);
+                    session.layout_generation = layout_generation;
                     session
                         .screen
                         .set_ignore_alternate_screen(ignore_alternate_screen);
@@ -849,6 +876,45 @@ pub(super) fn run_terminal_frame_processor(
                     );
                     sessions.insert(session_id, session);
                 }
+            }
+            TerminalFrameCommand::MoshFrame {
+                session_id,
+                frame,
+                scrollback_limit,
+            } => {
+                if rekeyed_old_ids.contains(&session_id) {
+                    continue;
+                }
+                let session = sessions
+                    .entry(session_id.clone())
+                    .or_insert_with(|| TerminalFrameSession::new("UTF-8", scrollback_limit));
+                if frame.sequence <= session.mosh_sequence {
+                    continue;
+                }
+                if let Some(stale) = cancel_selected_occurrence_search_job_for_session(
+                    &mut selected_occurrence_search_jobs,
+                    &session_id,
+                    "selected occurrence search was cancelled by terminal output",
+                ) {
+                    push_event(&event_queue, TerminalFrameEvent::Search(stale));
+                }
+                session.mosh_sequence = frame.sequence;
+                session.screen.set_color_palette(color_palette);
+                session.screen.set_ignore_alternate_screen(false);
+                session.screen.set_logical_line_snapshots(false);
+                session.layout_generation = layout_generation;
+                session.include_live_snapshot =
+                    !priority_initialized || snapshot_priority.contains(&session_id);
+                session.resize(frame.cols, frame.rows);
+                session.prediction = Some(frame.prediction);
+                let event = session.process_output(
+                    session_id,
+                    frame.data,
+                    "UTF-8".into(),
+                    scrollback_limit,
+                    &recording_writer,
+                );
+                push_event(&event_queue, TerminalFrameEvent::Output(event));
             }
             TerminalFrameCommand::ResizeSession {
                 session_id,
@@ -864,6 +930,7 @@ pub(super) fn run_terminal_frame_processor(
                 }
                 if let Some(session) = sessions.get_mut(&session_id) {
                     let started_at = Instant::now();
+                    session.prediction = None;
                     session.resize(cols, rows);
                     let event = session.resized_live_snapshot_event(session_id, started_at);
                     push_event(&event_queue, TerminalFrameEvent::Snapshot(event));
@@ -895,6 +962,7 @@ pub(super) fn run_terminal_frame_processor(
                 session
                     .screen
                     .set_logical_line_snapshots(logical_line_snapshots);
+                session.layout_generation = layout_generation;
                 session
                     .screen
                     .set_ignore_alternate_screen(ignore_alternate_screen);

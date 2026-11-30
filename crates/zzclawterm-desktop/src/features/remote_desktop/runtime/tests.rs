@@ -19,11 +19,97 @@ use super::{
     record_remote_cursor_position_if_sent, remote_committed_text_supported,
     remote_cursor_repaint_interval, remote_desktop_authentication_disabled,
     remote_desktop_frame_interval, remote_desktop_password_id, remote_desktop_periodic_delay,
-    remote_modifier_transitions, remote_state_clears_input, secure_attention_available,
+    remote_modifier_transitions, remote_state_clears_input,
     vnc_auth_failure_accepts_password_prompt, vnc_capabilities_for_state, vnc_input_allowed,
     vnc_keysym_for_key, vnc_retry_requires_password,
 };
 use crate::features::remote_desktop::state::RemoteDesktopSessionState;
+
+#[test]
+fn session_toolbar_remote_actions_follow_runtime_state_and_backend_capabilities() {
+    use crate::features::layout::title_bar::definition::TitleMenuCommand;
+    use crate::features::layout::title_bar::session_toolbar::SessionToolbarAction;
+    use crate::features::test_support::app_with_visible_local_session;
+    use crate::models::SessionLaunchConfig;
+    use crate::test_support::{TestAppCleanup, TestConfigDir};
+
+    let root = TestConfigDir::new("zzclawterm-session-toolbar-remote-states");
+    let mut cx = gpui::TestAppContext::single();
+    let _cleanup = TestAppCleanup::new(&cx);
+    let app = app_with_visible_local_session(&mut cx, root.path(), "remote");
+    app.update(&mut cx, |app, cx| {
+        let fullscreen = TitleMenuCommand::SessionToolbarAction {
+            session_id: "remote".into(),
+            action: SessionToolbarAction::Fullscreen,
+        };
+        let reconnect = TitleMenuCommand::SessionToolbarAction {
+            session_id: "remote".into(),
+            action: SessionToolbarAction::Reconnect,
+        };
+        let vnc = VncSessionConfig {
+            username: String::new(),
+            relay: None,
+            name: "VNC fixture".into(),
+            host: "127.0.0.1".into(),
+            port: 1,
+            password: None,
+            security: Default::default(),
+            display: Default::default(),
+            clipboard: Default::default(),
+            reconnect: Default::default(),
+            shared: true,
+            view_only: true,
+        };
+        for config in [
+            SessionLaunchConfig::Rdp(fit_window_rdp_config("RDP fixture")),
+            SessionLaunchConfig::Vnc(vnc),
+        ] {
+            let is_rdp = matches!(config, SessionLaunchConfig::Rdp(_));
+            app.session.metadata_mut("remote").unwrap().launch_config = config;
+            app.remote_desktop.insert_disconnected("remote".into());
+            for state in [
+                RemoteDesktopViewState::Connecting,
+                RemoteDesktopViewState::Connected,
+                RemoteDesktopViewState::Reconnecting,
+                RemoteDesktopViewState::Disconnecting,
+                RemoteDesktopViewState::Failed,
+                RemoteDesktopViewState::Disconnected,
+            ] {
+                app.remote_desktop.sessions.get_mut("remote").unwrap().state = state;
+                assert_eq!(
+                    app.title_menu_command_enabled(&reconnect, cx),
+                    matches!(
+                        state,
+                        RemoteDesktopViewState::Failed | RemoteDesktopViewState::Disconnected
+                    ),
+                    "{state:?}"
+                );
+                assert_eq!(
+                    app.title_menu_command_enabled(&fullscreen, cx),
+                    is_rdp && state == RemoteDesktopViewState::Connected,
+                    "{state:?}"
+                );
+            }
+            app.remote_desktop
+                .helper_launches
+                .insert("remote".into(), "pending".into());
+            assert!(!app.title_menu_command_enabled(&reconnect, cx));
+            app.remote_desktop.helper_launches.clear();
+            app.remote_desktop.remove_session("remote");
+            assert!(!app.title_menu_command_enabled(&reconnect, cx));
+            assert!(!app.title_menu_command_enabled(&fullscreen, cx));
+        }
+        app.session.metadata_mut("remote").unwrap().launch_config =
+            SessionLaunchConfig::Rdp(fit_window_rdp_config("RDP fixture"));
+        app.remote_desktop.insert_disconnected("remote".into());
+        app.remote_desktop.fullscreen_session = Some("remote".into());
+        assert!(
+            app.title_menu_command_enabled(&fullscreen, cx),
+            "exit fullscreen remains available after a disconnect"
+        );
+        app.remote_desktop.fullscreen_session = None;
+    });
+}
 
 #[test]
 fn saved_rdp_retry_rebuilds_target_and_drops_previous_inline_password() {
@@ -1000,9 +1086,11 @@ fn cancelling_a_pending_retry_keeps_the_error_being_shown() {
 #[test]
 fn committed_text_requires_the_confirmed_protocol_capability() {
     let rdp_supported = RdpServerCapabilities {
+        managed_clipboard: true,
         committed_unicode_text: true,
         secure_attention: false,
         frame_update_complete: false,
+        server_redirection: false,
     };
     let vnc_supported = VncServerCapabilities {
         committed_unicode_keysyms: true,
@@ -1119,40 +1207,6 @@ fn physical_vnc_key_mapping_preserves_shortcut_and_navigation_keys() {
 fn vnc_view_only_is_rejected_before_manager_dispatch() {
     assert!(vnc_input_allowed(false));
     assert!(!vnc_input_allowed(true));
-}
-
-#[test]
-fn secure_attention_requires_rdp_connected_state_and_confirmed_capability() {
-    let supported = Some(RdpServerCapabilities {
-        committed_unicode_text: true,
-        secure_attention: true,
-        frame_update_complete: false,
-    });
-    assert!(secure_attention_available(
-        true,
-        &RemoteDesktopViewState::Connected,
-        supported,
-    ));
-    assert!(!secure_attention_available(
-        false,
-        &RemoteDesktopViewState::Connected,
-        supported,
-    ));
-    assert!(!secure_attention_available(
-        true,
-        &RemoteDesktopViewState::Connecting,
-        supported,
-    ));
-    assert!(!secure_attention_available(
-        true,
-        &RemoteDesktopViewState::Connected,
-        None,
-    ));
-    assert!(!secure_attention_available(
-        true,
-        &RemoteDesktopViewState::Connected,
-        Some(RdpServerCapabilities::default()),
-    ));
 }
 
 #[test]
@@ -1795,5 +1849,48 @@ fn builtin_legacy_clipboard_modes_enable_full_clipboard_before_start_and_retry()
             assert_eq!(deferred.clipboard.mode, RdpClipboardMode::TextAndFiles);
             assert!(app.remote_desktop.manager.state("legacy-builtin").is_none());
         }
+    });
+}
+
+#[test]
+fn temporary_rdp_retry_rejects_a_stale_relay_without_falling_back_to_direct() {
+    use crate::features::test_support::app_with_visible_local_session;
+    use crate::models::SessionLaunchConfig;
+    use crate::test_support::{TestAppCleanup, TestConfigDir};
+
+    let root = TestConfigDir::new("zzclawterm-rdp-stale-route");
+    let mut cx = gpui::TestAppContext::single();
+    let _cleanup = TestAppCleanup::new(&cx);
+    let app = app_with_visible_local_session(&mut cx, root.path(), "rdp");
+    app.update(&mut cx, |app, cx| {
+        let mut config = fit_window_rdp_config("Broker");
+        config.relay = Some(
+            zzclawterm_core::connection_route::RelayEndpoint {
+                address: "127.0.0.1:12345".parse().unwrap(),
+                token: "0123456789abcdef0123456789abcdef".into(),
+            }
+            .into(),
+        );
+        let original_host = config.host.clone();
+        app.session.metadata_mut("rdp").unwrap().launch_config = SessionLaunchConfig::Rdp(config);
+        app.remote_desktop.insert_disconnected("rdp".into());
+        app.restart_rdp_runtime("rdp", true, cx);
+        let session = &app.remote_desktop.sessions["rdp"];
+        assert_eq!(session.state, RemoteDesktopViewState::Failed);
+        assert!(
+            session
+                .error
+                .as_ref()
+                .unwrap()
+                .message
+                .contains("original RDP route")
+        );
+        assert!(app.remote_desktop.manager.state("rdp").is_none());
+        let SessionLaunchConfig::Rdp(config) = &app.session.metadata("rdp").unwrap().launch_config
+        else {
+            panic!("RDP")
+        };
+        assert_eq!(config.host, original_host);
+        assert!(config.relay.is_some());
     });
 }

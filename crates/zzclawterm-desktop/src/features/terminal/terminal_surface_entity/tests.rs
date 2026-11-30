@@ -627,6 +627,78 @@ fn painted_hit_test_grid_bounds_start_after_the_rendered_gutter() {
 }
 
 #[test]
+fn gutter_grid_origin_stays_compact_until_line_100_and_survives_clear_in_both_wrap_modes() {
+    use crate::models::terminal::TerminalViewState;
+    use zzclawterm_core::models::settings::TerminalWrapMode;
+
+    for mode in [TerminalWrapMode::Character, TerminalWrapMode::None] {
+        let mut cx = TestAppContext::single();
+        let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
+        let surface = cx.new(|_| TerminalSurface::new("gutter"));
+        let mut screen = TerminalScreen::new(80, 150);
+        screen.set_logical_line_snapshots(mode == TerminalWrapMode::None);
+        let mut view = TerminalViewState::new();
+        let window = cx.open_window(size(px(400.), px(240.)), {
+            let surface = surface.clone();
+            move |_, _| TerminalSurfaceLayoutTestView {
+                surface,
+                mounted: true,
+            }
+        });
+
+        for (additional_lines, clear, expected_left) in [
+            (9, false, 24.),
+            (53, false, 24.),
+            (37, false, 26.),
+            (0, true, 26.),
+        ] {
+            if clear {
+                screen.clear_except_input();
+                view.clear_presentation_except_input(1, &screen.snapshot());
+            } else {
+                screen.advance(b"x\r\n".repeat(additional_lines).as_slice());
+            }
+            let snapshot = Arc::new(screen.snapshot());
+            view.apply_terminal_live_snapshot_frame(snapshot.clone(), None, 1);
+            cx.update_entity(&surface, |surface, cx| {
+                surface.cell_width = 8.;
+                surface.show_command_blocks = false;
+                surface.show_timestamps = false;
+                surface.show_line_numbers = true;
+                surface.max_line_number_digits = view.max_line_number_digits;
+                surface.wrap_mode = mode;
+                surface.apply_frame_snapshot(TerminalSurfaceFrameSnapshot::new(
+                    snapshot.clone(),
+                    TerminalScrollVisualState {
+                        history: snapshot.history,
+                        session_id: "gutter".into(),
+                        scroll_offset: 0,
+                        scroll_residual_lines: 0.,
+                        display_offset: 0,
+                        scrollback_len: snapshot.scrollback_len,
+                        viewport_rows: snapshot.viewport_rows,
+                        has_new_while_scrolled: false,
+                        performance_overlay: None,
+                        skipped_output_chars: 0,
+                    },
+                ));
+                cx.notify();
+            });
+            cx.update_window(window.into(), |_, window, cx| {
+                window.draw(cx).clear(cx);
+            })
+            .unwrap();
+            cx.run_until_parked();
+            cx.read_entity(&surface, |surface, _| {
+                let geometry = surface.painted_hit_test_geometry.unwrap();
+                let grid = geometry.grid_bounds.unwrap();
+                assert_eq!(grid.left(), px(expected_left));
+            });
+        }
+    }
+}
+
+#[test]
 fn clear_all_paints_input_at_top_and_keeps_host_rows_for_hit_testing() {
     let mut screen = TerminalScreen::new(40, 12);
     screen.advance(b"\x1b[12;1Hroot# draft");
@@ -1324,7 +1396,11 @@ fn keyword_highlight_request_key_tracks_snapshot_and_rules() {
         name: "Alpha".to_string(),
         patterns: vec!["alpha".to_string()],
         color: "#ff0000".to_string(),
+        background: None,
         enabled: true,
+        case_sensitive: false,
+        whole_word: false,
+        use_regex: true,
     }];
     let rules_key = terminal_keyword_rules_key(&rules);
     let rows = 0..snapshot.row_count();
@@ -1612,7 +1688,11 @@ fn keyword_highlight_deferred_task_coalesces_latest_snapshot_under_pressure() {
         name: "Beta".to_string(),
         patterns: vec!["beta".to_string()],
         color: "#ff0000".to_string(),
+        background: None,
         enabled: true,
+        case_sensitive: false,
+        whole_word: false,
+        use_regex: true,
     }]);
 
     cx.update_entity(&surface, |surface, cx| {
@@ -1689,7 +1769,11 @@ fn cancelling_pending_keyword_highlights_keeps_published_highlights() {
         name: "Alpha".to_string(),
         patterns: vec!["alpha".to_string()],
         color: "#ff0000".to_string(),
+        background: None,
         enabled: true,
+        case_sensitive: false,
+        whole_word: false,
+        use_regex: true,
     }];
     let rules = Arc::new(rules);
     let highlighter = Arc::new(compile_terminal_keyword_highlighter(
@@ -1810,7 +1894,11 @@ fn cached_keyword_highlighter_reuses_equal_rule_sets() {
         name: "Alpha".to_string(),
         patterns: vec!["alpha".to_string()],
         color: "#ff0000".to_string(),
+        background: None,
         enabled: true,
+        case_sensitive: false,
+        whole_word: false,
+        use_regex: true,
     }]);
     let equivalent_rules = Arc::new(cached_rules.as_ref().clone());
     assert!(!Arc::ptr_eq(&cached_rules, &equivalent_rules));
@@ -1896,7 +1984,11 @@ fn scroll_without_target_snapshot_preserves_stale_paint_state() {
         name: "test".to_string(),
         patterns: vec!["test".to_string()],
         color: "#ff0000".to_string(),
+        background: None,
         enabled: true,
+        case_sensitive: false,
+        whole_word: false,
+        use_regex: true,
     }]);
     surface.set_decorations_and_keywords(
         vec![TerminalLineDecorations {
@@ -2032,7 +2124,11 @@ fn restored_keyword_rules_report_paint_detail_change_without_new_frame() {
         name: "Alpha".to_string(),
         patterns: vec!["alpha".to_string()],
         color: "#ff0000".to_string(),
+        background: None,
         enabled: true,
+        case_sensitive: false,
+        whole_word: false,
+        use_regex: true,
     }]);
     let decorations = vec![TerminalLineDecorations {
         search_ranges: vec![(1, 5)],
@@ -5020,7 +5116,11 @@ fn session_keyword_rules_overlay_global_without_mutating_global() {
         name: "Shared".into(),
         patterns: vec!["error".into()],
         color: "#111111".into(),
+        background: None,
         enabled: true,
+        case_sensitive: false,
+        whole_word: false,
+        use_regex: true,
     }]);
     let session = vec![
         KeywordHighlightRule {
@@ -5029,7 +5129,12 @@ fn session_keyword_rules_overlay_global_without_mutating_global() {
             patterns: vec!["error".into()],
             color_dark: "#ff0000".into(),
             color_light: "#aa0000".into(),
+            bg_color_dark: String::new(),
+            bg_color_light: String::new(),
             enabled: true,
+            case_sensitive: false,
+            whole_word: false,
+            use_regex: true,
         },
         KeywordHighlightRule {
             id: "kh-session-only".into(),
@@ -5037,7 +5142,12 @@ fn session_keyword_rules_overlay_global_without_mutating_global() {
             patterns: vec!["warn".into()],
             color_dark: "#00ff00".into(),
             color_light: "#00aa00".into(),
+            bg_color_dark: String::new(),
+            bg_color_light: String::new(),
             enabled: true,
+            case_sensitive: false,
+            whole_word: false,
+            use_regex: true,
         },
     ];
 
@@ -5068,7 +5178,11 @@ fn regression_deleting_session_rule_removes_effective_rule_immediately() {
             name: "global".into(),
             patterns: vec!["global".into()],
             color: "#111111".into(),
+            background: None,
             enabled: true,
+            case_sensitive: false,
+            whole_word: false,
+            use_regex: true,
         };
         surface.set_decorations_and_keywords(Vec::new(), Arc::new(vec![global]), false, "block");
         surface.set_session_keyword_rules(
@@ -5078,7 +5192,12 @@ fn regression_deleting_session_rule_removes_effective_rule_immediately() {
                 patterns: vec!["session".into()],
                 color_dark: "#222222".into(),
                 color_light: "#333333".into(),
+                bg_color_dark: String::new(),
+                bg_color_light: String::new(),
                 enabled: true,
+                case_sensitive: false,
+                whole_word: false,
+                use_regex: true,
             }],
             cx,
         );
@@ -5102,7 +5221,11 @@ fn regression_session_rules_reuse_effective_cache_and_restore_global_override() 
             name: "global".into(),
             patterns: vec!["global".into()],
             color: "#112233".into(),
+            background: None,
             enabled: true,
+            case_sensitive: false,
+            whole_word: false,
+            use_regex: true,
         }]);
         surface.set_decorations_and_keywords(Vec::new(), global.clone(), false, "block");
         surface.set_session_keyword_rules(
@@ -5112,7 +5235,12 @@ fn regression_session_rules_reuse_effective_cache_and_restore_global_override() 
                 patterns: vec!["session".into()],
                 color_dark: "#334455".into(),
                 color_light: "#556677".into(),
+                bg_color_dark: String::new(),
+                bg_color_light: String::new(),
                 enabled: false,
+                case_sensitive: false,
+                whole_word: false,
+                use_regex: true,
             }],
             cx,
         );
@@ -5140,7 +5268,11 @@ fn keyword_rule_cache_cost_probe() {
                     name: format!("rule {index}"),
                     patterns: vec![format!("PATTERN_{index}")],
                     color: "#123456".into(),
+                    background: None,
                     enabled: true,
+                    case_sensitive: false,
+                    whole_word: false,
+                    use_regex: true,
                 })
                 .collect::<Vec<_>>(),
         );
@@ -5151,7 +5283,12 @@ fn keyword_rule_cache_cost_probe() {
                 patterns: vec![format!("SESSION_{index}")],
                 color_dark: "#234567".into(),
                 color_light: "#345678".into(),
+                bg_color_dark: String::new(),
+                bg_color_light: String::new(),
                 enabled: true,
+                case_sensitive: false,
+                whole_word: false,
+                use_regex: true,
             })
             .collect::<Vec<_>>();
         for panes in [1, 4, 8] {
@@ -5179,7 +5316,11 @@ fn keyword_rule_cache_cost_probe() {
                             name: rule.name.clone(),
                             patterns: rule.patterns.clone(),
                             color: rule.color_dark.clone(),
+                            background: None,
                             enabled: rule.enabled,
+                            case_sensitive: false,
+                            whole_word: false,
+                            use_regex: true,
                         };
                         if let Some(existing) = old.iter_mut().find(|r| r.id == rule.id) {
                             *existing = resolved;
@@ -5223,6 +5364,8 @@ fn reading_highlight_master_switch_cancels_session_rules_and_restores_them() {
             enabled: true,
             color_dark: "#ff0000".into(),
             color_light: "#0000ff".into(),
+            bg_color_dark: String::new(),
+            bg_color_light: String::new(),
             ..Default::default()
         }]);
         surface.set_keyword_highlight_source(true, rules.clone(), cx);
@@ -5260,6 +5403,8 @@ fn reading_master_switch_rejects_in_flight_results_and_can_restart() {
         enabled: true,
         color_dark: "#ff0000".into(),
         color_light: "#0000ff".into(),
+        bg_color_dark: String::new(),
+        bg_color_light: String::new(),
         ..Default::default()
     }]);
     surface.update(&mut cx, |surface, cx| {
@@ -5334,7 +5479,12 @@ fn reading_highlight_fingerprint_cost_probe() {
                     ],
                     color_dark: "#123456".into(),
                     color_light: "#654321".into(),
+                    bg_color_dark: String::new(),
+                    bg_color_light: String::new(),
                     enabled: true,
+                    case_sensitive: false,
+                    whole_word: false,
+                    use_regex: true,
                 })
                 .collect();
             surface.set_session_keyword_rules(rules, cx);
@@ -5491,4 +5641,54 @@ fn repeated_tab_close_releases_parser_surface_and_snapshot_owners() {
             assert!(pipeline.take_session_for_transfer(id).unwrap().is_none());
         }
     }
+}
+
+#[test]
+fn wrap_transition_keeps_the_old_picture_but_excludes_it_from_scroll_cache_reuse() {
+    let mut surface = TerminalSurface::new("s1");
+    let mut screen = TerminalScreen::new(12, 4);
+    screen.advance(b"abcdefghijklmnopqrstuvwx\r\n");
+    let old = Arc::new(screen.viewport_snapshot(0));
+    let state = TerminalScrollVisualState {
+        history: old.history,
+        session_id: "s1".into(),
+        scroll_offset: 0,
+        scroll_residual_lines: 0.0,
+        display_offset: 0,
+        scrollback_len: old.history.scrollback_len,
+        viewport_rows: 4,
+        has_new_while_scrolled: false,
+        performance_overlay: None,
+        skipped_output_chars: 0,
+    };
+    surface.apply_frame_snapshot(TerminalSurfaceFrameSnapshot::new(
+        old.clone(),
+        state.clone(),
+    ));
+    surface.begin_wrap_layout_change();
+    assert!(Arc::ptr_eq(surface.snapshot.as_ref().unwrap(), &old));
+    assert!(surface.wrap_layout_pending());
+    assert!(!surface.can_handle_scroll_wheel_locally());
+    assert!(
+        surface
+            .snapshot_covering_display_offset(0, 4, old.history.scrollback_len)
+            .is_none()
+    );
+    assert!(
+        surface
+            .retained_snapshot_covering_display_offset(0, 4, old.history.scrollback_len)
+            .is_none()
+    );
+    screen.set_logical_line_snapshots(true);
+    let new = Arc::new(screen.viewport_snapshot(0));
+    surface.apply_frame_snapshot(TerminalSurfaceFrameSnapshot::new(new.clone(), state));
+    assert!(!surface.wrap_layout_pending());
+    assert!(surface.can_handle_scroll_wheel_locally());
+    assert!(Arc::ptr_eq(surface.snapshot.as_ref().unwrap(), &new));
+    assert!(
+        surface
+            .retained_snapshots
+            .iter()
+            .all(|snapshot| snapshot.logical_lines.is_some())
+    );
 }

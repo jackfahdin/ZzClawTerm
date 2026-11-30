@@ -42,8 +42,6 @@ pub(in crate::features) struct SettingsFeatureState {
     persistence: HashMap<SettingsPersistenceDomain, SettingsPersistenceSlot>,
     draft_dirty_domains: HashSet<SettingsPersistenceDomain>,
     panel_refresh_requested: bool,
-    x11_server_action_pending: bool,
-    x11_server_path_select_custom: bool,
 }
 
 pub(in crate::features) struct SettingsFeatureFocus {
@@ -170,8 +168,6 @@ impl SettingsFeatureState {
             persistence: HashMap::new(),
             draft_dirty_domains: HashSet::new(),
             panel_refresh_requested: false,
-            x11_server_action_pending: false,
-            x11_server_path_select_custom: false,
         }
     }
 

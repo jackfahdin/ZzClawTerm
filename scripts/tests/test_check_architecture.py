@@ -20,7 +20,8 @@ class PluginDependencyTests(unittest.TestCase):
                 "zzclawterm-terminal-gpui", "zzclawterm-terminal-runtime",
                 "zzclawterm-i18n", "zzclawterm-completion-runtime",
                 "zzclawterm-files", "zzclawterm-recording", "zzclawterm-remote-ops",
-                "zzclawterm-core", "zzclawterm-android", "zzclawterm-transport", "zzclawterm-terminal", "zzclawterm-store", "zzclawterm-sync",
+                "zzclawterm-core", "zzclawterm-android", "zzclawterm-x11", "zzclawterm-mosh",
+                "zzclawterm-transport", "zzclawterm-terminal", "zzclawterm-store", "zzclawterm-sync",
                 "zzclawterm-remote-desktop", "zzclawterm-desktop", "zzclawterm-plugin-api", "zzclawterm-plugin-host",
                 "zzclawterm-mcp-host", "zzclawterm-agent-client",
                 "zzclawterm-ai-client", "zzclawterm-cloud-storage", "zzclawterm-updater", "zzclawterm-preview", "zzclawterm-translation-client",
@@ -64,7 +65,7 @@ class PluginDependencyTests(unittest.TestCase):
                 [f"crate_boundary: {source} must not depend on zzclawterm-transport"])
 
     def test_catalog_and_completion_dependencies_include_aliased_dev_and_target_entries(self):
-        for source in ["zzclawterm-i18n", "zzclawterm-completion-runtime"]:
+        for source in ["zzclawterm-i18n", "zzclawterm-mosh", "zzclawterm-completion-runtime"]:
             for target in ["zzclawterm-core", "zzclawterm-desktop", "zzclawterm-store", "zzclawterm-ui", "zzclawterm-i18n", "zzclawterm-completion-runtime", "gpui_platform"]:
                 for section in ["dependencies", "dev-dependencies", "build-dependencies", "target.'cfg(windows)'.dev-dependencies"]:
                     with self.subTest(source=source, target=target, section=section):
@@ -136,23 +137,27 @@ class PluginDependencyTests(unittest.TestCase):
                 self.assertEqual(self.check_dependencies("", "", {crate:
                     '[dependencies]\nzzclawterm-core = "1"\nreqwest = "0.13"\ntokio = "1"\n'}), [])
 
-    def test_android_accepts_external_wire_contract_but_rejects_application_dependencies(self):
+    def test_android_and_x11_accept_external_wire_contract_but_reject_application_dependencies(self):
         allowed = {"zzclawterm-core", "zzclawterm-native-protocol"}
+        for source in ["zzclawterm-android", "zzclawterm-x11"]:
+            self.check_native_wire_dependencies(source, allowed)
+
+        self.assertEqual(self.check_dependencies("", "", {"zzclawterm-ai-client":
+            '[dependencies]\nhidden = { package = "zzclawterm-native-protocol", version = "1" }\n'}),
+            ["crate_boundary: zzclawterm-ai-client must not depend on zzclawterm-native-protocol"])
+
+    def check_native_wire_dependencies(self, source, allowed):
         for target in sorted(allowed | {"zzclawterm-desktop", "zzclawterm-transport", "zzclawterm-files",
                                        "zzclawterm-store", "zzclawterm-ui", "gpui-platform"}):
             for section in ["dependencies", "dev-dependencies", "build-dependencies",
                             "target.'cfg(windows)'.dependencies",
                             "target.'cfg(windows)'.dev-dependencies",
                             "target.'cfg(windows)'.build-dependencies"]:
-                with self.subTest(target=target, section=section):
-                    errors = self.check_dependencies("", "", {"zzclawterm-android":
+                with self.subTest(source=source, target=target, section=section):
+                    errors = self.check_dependencies("", "", {source:
                         f'[{section}]\nhidden = {{ package = "{target}", version = "1" }}\n'})
                     self.assertEqual(errors, [] if target in allowed else [
-                        f"crate_boundary: zzclawterm-android must not depend on {target}"])
-
-        self.assertEqual(self.check_dependencies("", "", {"zzclawterm-ai-client":
-            '[dependencies]\nhidden = { package = "zzclawterm-native-protocol", version = "1" }\n'}),
-            ["crate_boundary: zzclawterm-ai-client must not depend on zzclawterm-native-protocol"])
+                        f"crate_boundary: {source} must not depend on {target}"])
 
     def test_native_adapters_reject_all_other_project_crates_in_every_dependency_category(self):
         for source in ["zzclawterm-ai-client", "zzclawterm-cloud-storage", "zzclawterm-updater", "zzclawterm-preview", "zzclawterm-translation-client"]:

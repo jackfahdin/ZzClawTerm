@@ -1,4 +1,5 @@
 pub(super) mod frame_source;
+mod redirection;
 pub(super) mod resize;
 pub(super) mod spice;
 use frame_source::RemoteDesktopFrameSource;
@@ -43,6 +44,7 @@ pub(in crate::features) struct RemoteDesktopFeatureState {
     /// `None` while the session renders in the normal workspace pane.
     pub(super) fullscreen_window: Option<zzclawterm_ui::ZzClawWindowHandle>,
     pub(super) drain_cursor: usize,
+    pub(super) clipboard_worker: Option<super::runtime::clipboard::ClipboardWorker>,
     pub(super) last_clipboard_poll: Option<Instant>,
     pub(super) metrics_enabled: bool,
     pub(super) metrics_last_report: Instant,
@@ -116,6 +118,7 @@ pub(super) struct RemoteDesktopSessionState {
     pub(super) cursor_repaint_pending: bool,
     pub(super) last_cursor_repaint_at: Option<Instant>,
     pub(super) certificate_request: Option<RdpCertificatePrompt>,
+    pub(super) redirection: redirection::RdpRedirectState,
     pub(super) vnc_key_request: Option<(
         zzclawterm_remote_desktop::VncServerKeyRequest,
         Option<String>,
@@ -174,6 +177,7 @@ impl Default for RemoteDesktopSessionState {
             cursor_repaint_pending: false,
             last_cursor_repaint_at: None,
             certificate_request: None,
+            redirection: Default::default(),
             vnc_key_request: None,
             vnc_trust_previous: None,
             error: None,
@@ -384,6 +388,7 @@ impl RemoteDesktopFeatureState {
             fullscreen_window: None,
             drain_cursor: 0,
             last_clipboard_poll: None,
+            clipboard_worker: None,
             metrics_enabled: std::env::var("ZZCLAWTERM_RDP_METRICS").as_deref() == Ok("1"),
             metrics_last_report: Instant::now(),
             metrics_control_events: 0,
@@ -434,11 +439,29 @@ impl RemoteDesktopFeatureState {
         self.sessions.contains_key(session_id)
     }
 
+    pub(in crate::features) fn session_view_state(
+        &self,
+        session_id: &str,
+    ) -> Option<RemoteDesktopViewState> {
+        self.sessions.get(session_id).map(|session| session.state)
+    }
+
+    pub(in crate::features) fn revoke_clipboard(&self, session_id: Option<&str>) {
+        if let Some(worker) = &self.clipboard_worker
+            && (session_id.is_none() || worker.owner().as_deref() == session_id)
+        {
+            worker.set_policy(None, false);
+        }
+    }
+
     pub(in crate::features) fn cancel_clipboard_transfer(
         &self,
         session_id: &str,
         transfer_id: &str,
     ) -> Result<(), RdpError> {
+        if let Some(worker) = &self.clipboard_worker {
+            worker.cancel_pending(session_id);
+        }
         self.manager
             .cancel_clipboard_transfer(session_id, transfer_id)
     }
@@ -468,6 +491,8 @@ impl RemoteDesktopFeatureState {
             session.start_attempt.cancel();
             session.start_attempt = Default::default();
             session.start_token = zzclawterm_core::uuid();
+            session.redirection = Default::default();
+            session.certificate_request = None;
         }
     }
 

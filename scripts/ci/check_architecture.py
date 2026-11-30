@@ -97,6 +97,8 @@ def dependency_errors() -> list[str]:
         "zzclawterm-i18n",
         "zzclawterm-completion-runtime",
         "zzclawterm-android",
+        "zzclawterm-x11",
+        "zzclawterm-mosh",
         "zzclawterm-transport",
         "zzclawterm-files",
         "zzclawterm-recording",
@@ -121,10 +123,12 @@ def dependency_errors() -> list[str]:
     workspace = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))
     workspace_dependencies = workspace["workspace"]["dependencies"]
     for crate, forbidden in (
+        ("zzclawterm-mosh", set()),
         ("zzclawterm-executor", set()),
         ("zzclawterm-i18n", set()),
         ("zzclawterm-completion-runtime", set()),
         ("zzclawterm-android", set()),
+        ("zzclawterm-x11", set()),
         ("zzclawterm-ai-client", set()),
         ("zzclawterm-agent-client", set()),
         ("zzclawterm-mcp-host", set()),
@@ -159,12 +163,12 @@ def dependency_errors() -> list[str]:
                 and package != "zzclawterm-core"
             )
             wrong_adapter_direction = (
-                crate in {"zzclawterm-completion-runtime", "zzclawterm-android", "zzclawterm-agent-client", "zzclawterm-ai-client", "zzclawterm-cloud-storage", "zzclawterm-updater", "zzclawterm-preview", "zzclawterm-translation-client"}
+                crate in {"zzclawterm-completion-runtime", "zzclawterm-android", "zzclawterm-x11", "zzclawterm-agent-client", "zzclawterm-ai-client", "zzclawterm-cloud-storage", "zzclawterm-updater", "zzclawterm-preview", "zzclawterm-translation-client"}
                 and package.startswith("zzclawterm-")
                 and package != "zzclawterm-core"
-                # The shared Android wire contract lives in the independent
+                # The shared Android/X11 wire contracts lives in the independent
                 # helper repository, not in this application's workspace.
-                and not (crate == "zzclawterm-android" and package == "zzclawterm-native-protocol")
+                and not (crate in {"zzclawterm-android", "zzclawterm-x11"} and package == "zzclawterm-native-protocol")
             )
             wrong_mcp_direction = (
                 crate == "zzclawterm-mcp-host"
@@ -176,7 +180,7 @@ def dependency_errors() -> list[str]:
                 and package.startswith("zzclawterm-")
                 and package not in {"zzclawterm-core", "zzclawterm-terminal", "zzclawterm-transport", "zzclawterm-recording"}
             )
-            wrong_leaf_direction = crate in {"zzclawterm-i18n", "zzclawterm-executor"} and package.startswith("zzclawterm-")
+            wrong_leaf_direction = crate in {"zzclawterm-i18n", "zzclawterm-executor", "zzclawterm-mosh"} and package.startswith("zzclawterm-")
             if wrong_leaf_direction or wrong_terminal_runtime_direction or wrong_mcp_direction or wrong_sync_direction or wrong_adapter_direction or package in forbidden or package == "gpui" or package.startswith("gpui-"):
                 errors.append(f"crate_boundary: {crate} must not depend on {package}")
     host_tools = tomllib.loads(

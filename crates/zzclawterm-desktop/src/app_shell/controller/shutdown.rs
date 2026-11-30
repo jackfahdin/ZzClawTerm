@@ -207,6 +207,7 @@ impl DesktopController {
         next_recent: Option<WorkspaceId>,
         cx: &mut Context<Self>,
     ) {
+        self.http_mcp_owner_closed(workspace_id, cx);
         self.tab_drag.close(workspace_id);
         let Some(entry) = self.windows.remove(&workspace_id) else {
             self.closing_workspaces.remove(&workspace_id);
@@ -309,6 +310,9 @@ impl DesktopController {
     }
 
     pub fn request_quit(&mut self, cx: &mut Context<Self>) {
+        if self.update_store.read(cx).system_install_busy() {
+            return;
+        }
         self.request_native_menu_refresh(cx);
         self.tab_drag.cancel();
         if self.process_quitting {
@@ -400,7 +404,10 @@ impl DesktopController {
     }
 
     pub fn request_quit_without_ready(&mut self, cx: &mut Context<Self>) {
-        if !self.begin_process_quit() {
+        if self.update_store.read(cx).system_install_busy() {
+            return;
+        }
+        if !self.begin_process_quit(cx) {
             return;
         }
         let operations = self.sync_operations();
@@ -456,7 +463,7 @@ impl DesktopController {
                         }
                         Err(error) => {
                             store_runtime.resume_after_failed_shutdown();
-                            controller.cancel_process_quit();
+                            controller.cancel_process_quit(cx);
                             if let Some(id) = workspace_id {
                                 controller.report_workspace_close_failure(
                                     id,
@@ -471,7 +478,7 @@ impl DesktopController {
             }
             Err(error) => {
                 store_runtime.resume_after_failed_shutdown();
-                self.cancel_process_quit();
+                self.cancel_process_quit(cx);
                 if let Some(id) = workspace_id {
                     self.report_workspace_close_failure(id, error.to_string(), cx);
                 }
@@ -668,6 +675,8 @@ impl DesktopController {
         else {
             return;
         };
+        self.stop_http_mcp(cx);
+        let http_shutdown = self.http_mcp.previous.take();
         let started_at = std::time::Instant::now();
         tracing::info!(
             pid = std::process::id(),
@@ -687,6 +696,9 @@ impl DesktopController {
         });
         cx.spawn(async move |this, cx| {
             cleanup.await;
+            if let Some(shutdown) = http_shutdown {
+                let _ = shutdown.await;
+            }
             let _ = this.update(cx, |_, cx| {
                 tracing::info!(
                     pid = std::process::id(),

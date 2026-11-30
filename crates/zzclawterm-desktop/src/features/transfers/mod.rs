@@ -9,6 +9,7 @@ pub(in crate::features) mod drag_export;
 mod editor_window;
 pub(in crate::features) mod external_sync_runtime;
 mod external_sync_window;
+pub(in crate::features) mod file_encoding;
 pub(in crate::features) mod file_open;
 pub(in crate::features) mod file_operations;
 pub(in crate::features) mod preview;
@@ -238,18 +239,6 @@ impl ZzClawTermApp {
             Some(id) => self.file_browser_service_for_session(id),
             None => Ok(FileBrowserService::local()),
         }
-    }
-
-    pub(in crate::features) fn transfer_remote_file_service(
-        &mut self,
-        session_id: Option<&str>,
-        config: SshSessionConfig,
-    ) -> anyhow::Result<RemoteFileService> {
-        let session_id = session_id
-            .or_else(|| self.session.active_id())
-            .ok_or_else(|| anyhow::anyhow!("source SSH session is unavailable"))?
-            .to_string();
-        self.remote_file_service_for_session(&session_id, config, FileAccessPurpose::Interactive)
     }
 }
 

@@ -55,6 +55,7 @@ pub(in crate::features) struct CommandFeatureInit {
     pub sort_mode: QuickCommandSortMode,
     pub view_mode: QuickCommandViewMode,
     pub selected_category: String,
+    pub sidebar_expanded_category_ids: Vec<String>,
     pub focus: QuickCommandFeatureFocus,
     pub store: StoreBlockingClient,
     pub scheduler: BlockingJobScheduler,
@@ -78,6 +79,17 @@ fn valid_quick_category(category_id: &str, categories: &[QuickCommandCategory]) 
     }
 }
 
+fn valid_quick_sidebar_expanded_categories(
+    ids: impl IntoIterator<Item = String>,
+    categories: &[QuickCommandCategory],
+) -> std::collections::HashSet<String> {
+    let known: std::collections::HashSet<&str> =
+        categories.iter().map(|cat| cat.id.as_str()).collect();
+    ids.into_iter()
+        .filter(|id| id == "__pinned__" || id == "uncategorized" || known.contains(id.as_str()))
+        .collect()
+}
+
 struct QuickCommandFeatureState {
     list: QuickCommandListState,
     editor: QuickCommandEditorFeatureState,
@@ -97,6 +109,10 @@ impl CommandFeatureState {
     pub(in crate::features) fn new(init: CommandFeatureInit) -> Self {
         let catalog = CommandCatalogState::new(init.commands, init.categories);
         let selected_category = valid_quick_category(&init.selected_category, &catalog.categories);
+        let sidebar_expanded_categories = valid_quick_sidebar_expanded_categories(
+            init.sidebar_expanded_category_ids,
+            &catalog.categories,
+        );
         let runtime = CommandRuntimeState::new(init.store.clone(), init.scheduler);
         let completion = CompletionRuntime::new_with_user_specs(
             init.store,
@@ -109,6 +125,7 @@ impl CommandFeatureState {
                 init.sort_mode,
                 init.view_mode,
                 selected_category,
+                sidebar_expanded_categories,
                 init.focus,
             ),
             history: Arc::from(init.history),
@@ -490,6 +507,216 @@ impl CommandFeatureState {
         &self.quick.list.row_scroll
     }
 
+    pub(in crate::features) fn quick_sidebar_scroll(&self) -> &ScrollHandle {
+        &self.quick.list.sidebar_scroll
+    }
+
+    pub(in crate::features) fn quick_sidebar_expanded_categories(
+        &self,
+    ) -> &std::collections::HashSet<String> {
+        &self.quick.list.sidebar_expanded_categories
+    }
+
+    pub(in crate::features) fn quick_sidebar_expanded_category_ids_sorted(&self) -> Vec<String> {
+        let mut ids: Vec<String> = self
+            .quick
+            .list
+            .sidebar_expanded_categories
+            .iter()
+            .cloned()
+            .collect();
+        ids.sort();
+        ids
+    }
+
+    pub(in crate::features) fn set_quick_sidebar_expanded_categories(
+        &mut self,
+        ids: impl IntoIterator<Item = String>,
+    ) -> bool {
+        let next = valid_quick_sidebar_expanded_categories(ids, &self.catalog.categories);
+        if self.quick.list.sidebar_expanded_categories == next {
+            return false;
+        }
+        self.quick.list.sidebar_expanded_categories = next;
+        true
+    }
+
+    pub(in crate::features) fn toggle_quick_sidebar_category(&mut self, id: String) -> bool {
+        if self.quick.list.sidebar_expanded_categories.remove(&id) {
+            false
+        } else {
+            self.quick.list.sidebar_expanded_categories.insert(id);
+            true
+        }
+    }
+
+    pub(in crate::features) fn expand_quick_sidebar_category(&mut self, id: String) -> bool {
+        let mut changed = false;
+        let mut cursor = Some(id);
+        let mut visited = std::collections::HashSet::new();
+        while let Some(current) = cursor {
+            if !visited.insert(current.clone()) {
+                break;
+            }
+            if current == "__pinned__"
+                || current == "uncategorized"
+                || self.catalog.categories.iter().any(|cat| cat.id == current)
+            {
+                changed |= self
+                    .quick
+                    .list
+                    .sidebar_expanded_categories
+                    .insert(current.clone());
+            }
+            cursor = self
+                .catalog
+                .categories
+                .iter()
+                .find(|cat| cat.id == current)
+                .and_then(|cat| cat.parent_id.clone());
+        }
+        changed
+    }
+
+    pub(in crate::features) fn set_all_quick_sidebar_categories_expanded(
+        &mut self,
+        expanded: bool,
+    ) -> bool {
+        if !expanded {
+            if self.quick.list.sidebar_expanded_categories.is_empty() {
+                return false;
+            }
+            self.quick.list.sidebar_expanded_categories.clear();
+            return true;
+        }
+        let mut next: std::collections::HashSet<String> = self
+            .catalog
+            .categories
+            .iter()
+            .map(|cat| cat.id.clone())
+            .collect();
+        if self
+            .catalog
+            .commands
+            .iter()
+            .any(|cmd| cmd.pinned.unwrap_or_default())
+        {
+            next.insert("__pinned__".to_string());
+        }
+        let known: std::collections::HashSet<&str> = self
+            .catalog
+            .categories
+            .iter()
+            .map(|cat| cat.id.as_str())
+            .collect();
+        if self.catalog.commands.iter().any(|cmd| {
+            cmd.category_id
+                .as_deref()
+                .map(str::trim)
+                .is_none_or(|id| id.is_empty() || !known.contains(id))
+        }) {
+            next.insert("uncategorized".to_string());
+        }
+        if self.quick.list.sidebar_expanded_categories == next {
+            return false;
+        }
+        self.quick.list.sidebar_expanded_categories = next;
+        true
+    }
+
+    pub(in crate::features) fn quick_last_bottom_view_mode(&self) -> QuickCommandViewMode {
+        self.quick.list.last_bottom_view_mode
+    }
+
+    pub(in crate::features) fn quick_command_bar_strip_width(&self) -> Option<gpui::Pixels> {
+        self.quick.list.command_bar_strip_width
+    }
+
+    pub(in crate::features) fn set_quick_command_bar_strip_width(
+        &mut self,
+        width: gpui::Pixels,
+    ) -> bool {
+        let changed = self
+            .quick
+            .list
+            .command_bar_strip_width
+            .is_none_or(|prev| (f32::from(prev) - f32::from(width)).abs() >= 1.0);
+        if changed {
+            self.quick.list.command_bar_strip_width = Some(width);
+        }
+        changed
+    }
+
+    pub(in crate::features) fn quick_command_bar_popup_is_open(&self) -> bool {
+        self.quick.list.command_bar_popup_open
+    }
+
+    pub(in crate::features) fn toggle_quick_command_bar_popup(&mut self) -> bool {
+        let next = !self.quick.list.command_bar_popup_open;
+        self.quick.list.command_bar_popup_open = next;
+        self.quick.list.command_bar_popup_highlight = 0;
+        if next {
+            self.quick.ai.popover_open = false;
+        }
+        next
+    }
+
+    pub(in crate::features) fn close_quick_command_bar_popup(&mut self) -> bool {
+        let changed = self.quick.list.command_bar_popup_open;
+        self.quick.list.command_bar_popup_open = false;
+        self.quick.list.command_bar_popup_highlight = 0;
+        changed
+    }
+
+    pub(in crate::features) fn quick_command_bar_popup_highlight(&self, len: usize) -> usize {
+        if len == 0 {
+            0
+        } else {
+            self.quick.list.command_bar_popup_highlight.min(len - 1)
+        }
+    }
+
+    pub(in crate::features) fn set_quick_command_bar_popup_highlight(
+        &mut self,
+        index: usize,
+        len: usize,
+    ) -> bool {
+        if !self.quick.list.command_bar_popup_open || len == 0 {
+            return false;
+        }
+        let clamped = index.min(len - 1);
+        if self.quick.list.command_bar_popup_highlight == clamped {
+            return false;
+        }
+        self.quick.list.command_bar_popup_highlight = clamped;
+        self.quick
+            .list
+            .command_bar_popup_scroll
+            .scroll_to_item(clamped);
+        true
+    }
+
+    pub(in crate::features) fn move_quick_command_bar_popup_highlight(
+        &mut self,
+        down: bool,
+        len: usize,
+    ) -> bool {
+        if !self.quick.list.command_bar_popup_open || len == 0 {
+            return false;
+        }
+        let current = self.quick_command_bar_popup_highlight(len);
+        let next = if down {
+            (current + 1).min(len - 1)
+        } else {
+            current.saturating_sub(1)
+        };
+        self.set_quick_command_bar_popup_highlight(next, len)
+    }
+
+    pub(in crate::features) fn quick_command_bar_popup_scroll(&self) -> &ScrollHandle {
+        &self.quick.list.command_bar_popup_scroll
+    }
+
     pub(in crate::features) fn quick_selected_category(&self) -> &str {
         &self.quick.list.selected_category
     }
@@ -516,6 +743,7 @@ impl CommandFeatureState {
 
     pub(in crate::features) fn set_quick_search_draft(&mut self, text: String) {
         self.quick.list.search_draft = text;
+        self.quick.list.command_bar_popup_highlight = 0;
     }
 
     pub(in crate::features) fn clear_quick_filters(&mut self) {
@@ -531,6 +759,10 @@ impl CommandFeatureState {
     fn reconcile_quick_category(&mut self) {
         self.quick.list.selected_category =
             valid_quick_category(&self.quick.list.selected_category, &self.catalog.categories);
+        self.quick.list.sidebar_expanded_categories = valid_quick_sidebar_expanded_categories(
+            std::mem::take(&mut self.quick.list.sidebar_expanded_categories),
+            &self.catalog.categories,
+        );
         if self.quick.editor.category_picker_open {
             self.reset_quick_editor_category_highlight();
         }
@@ -538,6 +770,9 @@ impl CommandFeatureState {
 
     pub(in crate::features) fn set_quick_view_mode(&mut self, mode: QuickCommandViewMode) {
         self.close_quick_toolbar_popovers();
+        if mode.is_bottom_panel() {
+            self.quick.list.last_bottom_view_mode = mode;
+        }
         self.quick.list.view_mode = mode;
     }
 
@@ -566,7 +801,7 @@ impl CommandFeatureState {
     }
 
     pub(in crate::features) fn close_quick_toolbar_popovers(&mut self) -> bool {
-        let changed = self.quick.ai.popover_open;
+        let changed = self.quick.ai.popover_open || self.quick.list.command_bar_popup_open;
         self.quick.close_toolbar_popovers();
         changed
     }
@@ -1238,10 +1473,21 @@ struct QuickCommandListState {
     selected_category: String,
     sort_mode: QuickCommandSortMode,
     view_mode: QuickCommandViewMode,
+    last_bottom_view_mode: QuickCommandViewMode,
     drop_target: Option<QuickCommandDropTarget>,
     /// Owned by the panel list so the row scrollbar and the virtualized list
     /// share one scroll position across re-renders.
     row_scroll: UniformListScrollHandle,
+    /// Measured width of the horizontal chip strip in Command Bar mode.
+    command_bar_strip_width: Option<gpui::Pixels>,
+    /// Overflow / search popup state in Command Bar mode.
+    command_bar_popup_open: bool,
+    command_bar_popup_highlight: usize,
+    command_bar_popup_scroll: ScrollHandle,
+    /// Explicitly expanded category ids in Sidebar tree mode; untouched during search.
+    sidebar_expanded_categories: std::collections::HashSet<String>,
+    /// Owned by the sidebar tree so scroll position survives re-renders and switches.
+    sidebar_scroll: ScrollHandle,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -1310,6 +1556,7 @@ impl QuickCommandFeatureState {
         sort_mode: QuickCommandSortMode,
         view_mode: QuickCommandViewMode,
         selected_category: String,
+        sidebar_expanded_categories: std::collections::HashSet<String>,
         focus: QuickCommandFeatureFocus,
     ) -> Self {
         Self {
@@ -1318,8 +1565,19 @@ impl QuickCommandFeatureState {
                 selected_category,
                 sort_mode,
                 view_mode,
+                last_bottom_view_mode: if view_mode.is_bottom_panel() {
+                    view_mode
+                } else {
+                    QuickCommandViewMode::Tile
+                },
                 drop_target: None,
                 row_scroll: UniformListScrollHandle::new(),
+                command_bar_strip_width: None,
+                command_bar_popup_open: false,
+                command_bar_popup_highlight: 0,
+                command_bar_popup_scroll: ScrollHandle::new(),
+                sidebar_expanded_categories,
+                sidebar_scroll: ScrollHandle::new(),
             },
             editor: QuickCommandEditorFeatureState {
                 draft: None,
@@ -1354,9 +1612,11 @@ impl QuickCommandFeatureState {
 }
 
 impl QuickCommandFeatureState {
-    /// Closes the AI toolbar popover before another toolbar action takes over.
+    /// Closes the AI and command-bar toolbar popovers before another action takes over.
     pub(in crate::features) fn close_toolbar_popovers(&mut self) {
         self.ai.popover_open = false;
+        self.list.command_bar_popup_open = false;
+        self.list.command_bar_popup_highlight = 0;
     }
 }
 
@@ -1422,6 +1682,7 @@ mod tests {
             sort_mode: QuickCommandSortMode::Usage,
             view_mode: QuickCommandViewMode::List,
             selected_category: selected_category.to_string(),
+            sidebar_expanded_category_ids: Vec::new(),
             focus: QuickCommandFeatureFocus {
                 editor: focus(),
                 category_trigger: focus(),

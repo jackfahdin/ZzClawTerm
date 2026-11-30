@@ -2,6 +2,7 @@ use crate::file_browser::{FileBrowserService, valid_file_browser_child_name};
 use crate::remote_file::copy_progress::CopyProgress;
 use crate::remote_file::{FileCopyRequest, FileCopySummary, FileTransferEndpoint};
 use crate::sftp::{RemoteFilePath, SftpFileType};
+use crate::sftp_transfer_types::download_targets::{DownloadSource, FileStamp};
 use crate::sftp_transfer_types::{
     SftpDuplicateCacheKey, SftpDuplicateDecision, SftpDuplicatePolicy, SftpDuplicateRequest,
     SftpTransferDirection, SftpTransferProgress,
@@ -107,9 +108,8 @@ pub(crate) fn execute(
     if has_ftp {
         let options = request.options.transfer_options();
         anyhow::ensure!(
-            !options.resume_broken_transfer
-                && !(matches!(request.destination, FileTransferEndpoint::Ftp { .. })
-                    && options.default_file_mode.is_some())
+            !(matches!(request.destination, FileTransferEndpoint::Ftp { .. })
+                && options.default_file_mode.is_some())
                 && !(options.preserve_timestamps
                     && matches!(request.destination, FileTransferEndpoint::Ftp { .. })),
             crate::ftp::FtpError::UnsupportedSettings
@@ -129,7 +129,7 @@ pub(crate) fn execute(
         super::copy_inventory::MAX_ENTRIES,
         |_| wait_request(&request),
     )?;
-    let ascii = [&request.source, &request.destination].iter().any(|endpoint| matches!(endpoint, FileTransferEndpoint::Ftp { service, .. } if service.ascii_mode()));
+    let ascii = !request.options.ftp_binary && [&request.source, &request.destination].iter().any(|endpoint| matches!(endpoint, FileTransferEndpoint::Ftp { service, .. } if service.ascii_mode()));
     progress.set_inventory(
         if ascii { None } else { inventory.bytes },
         inventory.len() as u64,
@@ -448,9 +448,12 @@ fn node(
         anyhow::ensure!(
             request.options.download_runtime()?.reusable(
                 local,
-                &raw,
-                properties.size,
-                properties.modified_at
+                &DownloadSource {
+                    sftp_service_id: None,
+                    path: raw,
+                    size: properties.size,
+                    modified: properties.modified_at,
+                }
             )?,
             crate::file_browser::FileTransferEntryError::SourceChanged
         );
@@ -474,6 +477,7 @@ fn node(
                 local,
                 replace,
                 &request.control,
+                &request.options,
                 progress,
             )?
         }
@@ -484,6 +488,7 @@ fn node(
                 &path.display_path,
                 replace,
                 &request.control,
+                &request.options,
                 progress,
             )?;
             retained_backups.extend(outcome.backup_path);
@@ -595,12 +600,15 @@ fn node(
     if let Some(local) = &promised_local {
         request.options.download_runtime()?.completed(
             local,
-            crate::download_path::FileIdentity::from_path(local)?,
-            source_path
-                .raw_path()?
-                .unwrap_or_else(|| source_path.display_path.as_bytes().to_vec()),
-            properties.size,
-            properties.modified_at,
+            FileStamp::read(local)?,
+            DownloadSource {
+                sftp_service_id: None,
+                path: source_path
+                    .raw_path()?
+                    .unwrap_or_else(|| source_path.display_path.as_bytes().to_vec()),
+                size: properties.size,
+                modified: properties.modified_at,
+            },
         )?;
     }
     progress.finish_item();

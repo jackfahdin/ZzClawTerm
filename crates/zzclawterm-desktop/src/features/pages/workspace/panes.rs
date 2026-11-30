@@ -1,6 +1,7 @@
 use rust_i18n::t;
 
 use gpui::{Context, FontWeight, IntoElement, SharedString, div, prelude::*, px, relative, rgb};
+use zzclawterm_ui::ZzClawButton;
 
 use super::super::super::ZzClawTermApp;
 use crate::features::formatting::short_id;
@@ -73,45 +74,78 @@ impl ZzClawTermApp {
         session_id: String,
         cx: &mut Context<Self>,
     ) -> gpui::AnyElement {
-        let reconnect_pending = self.session.start_reconnect_is_pending(&session_id);
-        if reconnect_pending {
-            return self
-                .workspace_reconnect_pending_state(&session_id)
-                .into_any_element();
-        }
-        if let Some(error) = self
-            .session
-            .start_reconnect_failure(&session_id)
-            .map(str::to_string)
+        if self.is_remote_desktop_detached_fullscreen(&session_id)
+            && let Some(host) = self.remote_desktop_fullscreen_window()
         {
-            return self
-                .workspace_reconnect_failed_state(session_id, error, cx)
+            let palette = self.theme_palette();
+            return div()
+                .size_full()
+                .flex()
+                .flex_col()
+                .items_center()
+                .justify_center()
+                .gap_3()
+                .px_4()
+                .text_center()
+                .text_color(rgb(palette.text_muted))
+                .child(t!("remoteDesktop.showingFullscreen"))
+                .child(
+                    ZzClawButton::new(
+                        format!("rdp-return-from-fullscreen-{session_id}"),
+                        t!("remoteDesktop.exitFullscreen"),
+                    )
+                    .icon("icons/session/exit-fullscreen.svg")
+                    .on_click(cx.listener(move |this, _, _, cx| {
+                        this.exit_remote_desktop_fullscreen_from_window(
+                            &session_id,
+                            host.into(),
+                            cx,
+                        );
+                    })),
+                )
                 .into_any_element();
         }
-        let content = if matches!(
+        let android_view = matches!(
             self.android.kind(&session_id),
             Some(
                 zzclawterm_core::models::android::AndroidViewKind::Files
                     | zzclawterm_core::models::android::AndroidViewKind::Screen
             )
-        ) {
+        );
+        let terminal_view = !android_view
+            && !self.remote_desktop.is_session(&session_id)
+            && !self.session_is_sftp_only(&session_id);
+        let reconnect_pending = self.session.start_reconnect_is_pending(&session_id);
+        if !terminal_view && reconnect_pending {
+            return self
+                .workspace_reconnect_pending_state(&session_id)
+                .into_any_element();
+        }
+        if !terminal_view
+            && let Some(error) = self
+                .session
+                .start_reconnect_failure(&session_id)
+                .map(str::to_string)
+        {
+            return self
+                .workspace_reconnect_failed_state(session_id, error, cx)
+                .into_any_element();
+        }
+        let content = if android_view {
             self.android_view(session_id.clone(), cx)
         } else if self.remote_desktop.is_session(&session_id) {
-            // An IronRDP session in its detached fullscreen window is rendered
-            // there. Rendering it here too would fight over the single viewport
-            // and the window-bound dynamic texture. ActiveX keeps its COM child
-            // on this window, so it still needs the normal view (and viewport)
-            // while the main window is natively fullscreen.
-            if self.is_remote_desktop_detached_fullscreen(&session_id) {
-                div().size_full().into_any_element()
-            } else {
-                self.remote_desktop_view(session_id.clone(), cx)
-            }
+            // Detached fullscreen is handled above, including while reconnecting.
+            // ActiveX remains on this window and still needs its normal viewport.
+            self.remote_desktop_view(session_id.clone(), cx)
         } else if self.session_is_sftp_only(&session_id) {
             self.sftp_session_content(&session_id)
         } else {
-            self.terminal_canvas_for(session_id.clone(), cx)
-                .into_any_element()
+            // Keep the input surface mounted so a failed retry still accepts
+            // Enter and the existing scrollback remains available throughout.
+            let terminal = self
+                .terminal_canvas_for(session_id.clone(), cx)
+                .into_any_element();
+            self.with_terminal_reconnect_status(&session_id, terminal, cx)
         };
         self.with_session_notice_bar(&session_id, content, cx)
     }

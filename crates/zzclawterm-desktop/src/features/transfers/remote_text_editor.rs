@@ -41,7 +41,7 @@ impl RemoteTextEditor {
                     this.synced_content = content.clone();
                     let _ = app_for_events.update(cx, |app, cx| {
                         app.transfer.sync_editor_content(&tab_id, content.clone());
-                        app.mark_user_activity();
+
                         cx.notify();
                     });
                 }
@@ -59,7 +59,7 @@ impl RemoteTextEditor {
             tab_id: tab.id.clone(),
             document,
             synced_content: tab.content.clone(),
-            read_only: tab.loading || tab.saving,
+            read_only: tab.loading || tab.saving || tab.revision.is_none(),
             _subscription: subscription,
         }
     }
@@ -118,7 +118,7 @@ impl RemoteTextEditor {
             }
             self.synced_content = tab.content.clone();
         }
-        let read_only = tab.loading || tab.saving;
+        let read_only = tab.loading || tab.saving || tab.revision.is_none();
         if self.read_only != read_only {
             self.read_only = read_only;
             cx.notify();
@@ -169,16 +169,12 @@ impl Render for RemoteTextEditor {
             document.set_font_size(font_size, cx);
             document.set_font(font.clone(), cx);
         });
-        let activity_app = self.app.clone();
         let save_app = self.app.clone();
         let tab_id = self.tab_id.clone();
         zzclawterm_file_browser_gpui::editor::editor_surface(
             &self.document,
             font,
             font_size,
-            std::rc::Rc::new(move |cx| {
-                let _ = activity_app.update(cx, |app, _| app.mark_user_activity());
-            }),
             move |window, cx| {
                 let _ = save_app.update(cx, |app, cx| {
                     app.save_transfer_editor_tab(&tab_id, false, window, cx)

@@ -30,6 +30,7 @@ impl ZzClawTermApp {
         settings: AppSettingsSummary,
         cx: &mut Context<Self>,
     ) {
+        self.request_idle_lock_refresh(cx);
         let command_blocks_changed = self.settings.summary().terminal_show_command_blocks
             != settings.terminal_show_command_blocks;
         let users_changed = self.settings.summary().ui_remote_stats_show_users
@@ -50,6 +51,7 @@ impl ZzClawTermApp {
             settings.diagnostics_retention_days,
         );
         self.settings.replace_summary(settings);
+        self.sync_terminal_wrap_mode(cx);
         self.sync_terminal_screen_policy();
         self.sync_terminal_free_type_policy();
         if command_blocks_changed {
@@ -79,6 +81,19 @@ impl ZzClawTermApp {
             .ui_quick_cmd_selected_category
             .clone();
         self.commands.select_quick_category(selected);
+        let expanded = self
+            .settings
+            .summary()
+            .ui_quick_cmd_sidebar_expanded_category_ids
+            .clone();
+        self.commands
+            .set_quick_sidebar_expanded_categories(expanded);
+        let configured_view_mode = crate::features::commands::quick_command_view_mode_from_setting(
+            &self.settings.summary().ui_quick_cmd_view_mode,
+        );
+        if self.commands.quick_view_mode() != configured_view_mode {
+            self.set_quick_command_view_mode(configured_view_mode, cx);
+        }
         self.sync_quick_command_selected_category(cx);
         self.sync_component_theme(cx);
         if terminal_font_changed {

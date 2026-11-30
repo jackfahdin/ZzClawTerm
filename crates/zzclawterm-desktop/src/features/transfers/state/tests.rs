@@ -29,6 +29,7 @@ use zzclawterm_files::sftp_transfer_types::{
 
 mod browser_navigation;
 mod delete_jobs;
+mod encoding;
 
 fn transfer_focus(cx: &TestAppContext) -> TransferFeatureFocus {
     cx.update(|cx| TransferFeatureFocus {
@@ -1003,6 +1004,7 @@ fn external_sync_prompt(session_id: Option<&str>, job_id: &str) -> TransferExter
 
 fn editor_tab(session_id: &str, remote_path: &str) -> TransferEditorState {
     TransferEditorState {
+        encoding: Default::default(),
         display: zzclawterm_core::InternalEditorDisplay::Window,
         id: TransferEditorState::tab_id(Some(session_id), remote_path),
         session_id: Some(session_id.to_string()),
@@ -2000,6 +2002,7 @@ fn transfer_editor_keeps_warning_visible_after_successful_save() {
 
 fn preview_tab(session_id: &str, remote_path: &str) -> crate::models::TransferPreviewState {
     crate::models::TransferPreviewState {
+        text_encoding: Default::default(),
         id: crate::models::TransferPreviewState::tab_id_for_remote_path(
             Some(session_id),
             &zzclawterm_files::sftp::RemoteFilePath::new(remote_path),
@@ -2466,4 +2469,19 @@ fn session_close_and_window_shutdown_cancel_queued_work_without_starting_it() {
     assert!(other.is_cancelled());
     assert!(!state.manages_bulk_job("other"));
     assert!(state.admission.shutdown().is_empty());
+}
+
+#[test]
+fn external_editor_saves_coalesce_into_one_followup_per_document() {
+    let cx = TestAppContext::single();
+    let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
+    let mut transfer = transfer_state(&cx);
+    assert!(transfer.begin_external_upload("document-a"));
+    assert!(!transfer.begin_external_upload("document-a"));
+    assert!(!transfer.begin_external_upload("document-a"));
+    assert!(transfer.begin_external_upload("document-b"));
+    assert!(!transfer.finish_external_upload("document-b"));
+    assert!(transfer.finish_external_upload("document-a"));
+    assert!(transfer.begin_external_upload("document-a"));
+    assert!(!transfer.finish_external_upload("document-a"));
 }

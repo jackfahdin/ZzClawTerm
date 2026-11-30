@@ -26,7 +26,9 @@ members = [
     "crates/zzclawterm-mcp",
     "crates/zzclawterm-mcp-host",
     "crates/zzclawterm-mcp-protocol",
+    "crates/zzclawterm-mosh",
     "crates/zzclawterm-otp",
+    "crates/zzclawterm-x11",
     "crates/zzclawterm-plugin-api",
     "crates/zzclawterm-plugin-host",
     "crates/zzclawterm-preview",
@@ -58,7 +60,9 @@ license = "Apache-2.0"
 repository = "https://github.com/jackfahdin/ZzClawTerm"
 
 [workspace.dependencies]
-zzclawterm-native-protocol = { package = "nyaterm-native-protocol", git = "https://github.com/jackfahdin/nyaterm-plugins", rev = "304e35dd7c831378b09a96fbc3af51944eb16fcf" }
+zzclawterm-mosh = { path = "crates/zzclawterm-mosh" }
+zzclawterm-x11 = { path = "crates/zzclawterm-x11" }
+zzclawterm-native-protocol = { package = "nyaterm-native-protocol", git = "https://github.com/jackfahdin/nyaterm-plugins", rev = "da91188890100b17dbff6fc1eca75479aa4de333" }
 agent-client-protocol = { version = "=5.5.1", features = ["unstable_auth_status"] }
 blocking = "1"
 zzclawterm-remote-monitor-gpui = { path = "crates/zzclawterm-remote-monitor-gpui" }
@@ -98,10 +102,11 @@ reqwest = { version = "0.13.5", default-features = false, features = ["json", "q
 same-file = "1"
 tempfile = "3"
 glob = "0.3.4"
-gpui = { version = "=0.2.2", git = "https://github.com/jackfahdin/zed", rev = "474dcb1d85d34c30aceef1900b24e4d27665eee8" }
-gpui-base = { git = "https://github.com/jackfahdin/gpui-kit", rev = "4609fb9b60af31136f7de998a5013564b332bc93" }
-gpui-kit = { git = "https://github.com/jackfahdin/gpui-kit", rev = "4609fb9b60af31136f7de998a5013564b332bc93" }
-gpui_platform = { git = "https://github.com/jackfahdin/zed", rev = "474dcb1d85d34c30aceef1900b24e4d27665eee8" }
+gpui = { version = "=0.2.2", git = "https://github.com/jackfahdin/zed", rev = "f0ab0f17f24c8c119b322ef57b15ecbc628bc4df" }
+gpui-base = { git = "https://github.com/jackfahdin/gpui-kit", rev = "4418731751107806c136ab2e0e432d837b8d3a50" }
+gpui-kit = { git = "https://github.com/jackfahdin/gpui-kit", rev = "4418731751107806c136ab2e0e432d837b8d3a50" }
+gpui-kit-assets = { git = "https://github.com/jackfahdin/gpui-kit", rev = "4418731751107806c136ab2e0e432d837b8d3a50" }
+gpui_platform = { git = "https://github.com/jackfahdin/zed", rev = "f0ab0f17f24c8c119b322ef57b15ecbc628bc4df" }
 # Pure-Rust, `#![forbid(unsafe)]` PDF rasterizer (MIT OR Apache-2.0). Pinned
 # exactly: the crate is pre-1.0 and explicitly experimental, so a caret range
 # could pull in a breaking 0.8 without review. `embed-fonts` bundles the 14
@@ -145,15 +150,15 @@ zzclawterm-transport = { path = "crates/zzclawterm-transport" }
 zzclawterm-ui = { path = "crates/zzclawterm-ui" }
 zzclawterm-updater = { path = "crates/zzclawterm-updater" }
 percent-encoding = "=2.3.2"
-portable-pty = { git = "https://github.com/jackfahdin/portable-pty", rev = "778ca0ce9d0f4d5b4385ca7f68795ba8be5a7617" }
+portable-pty = { git = "https://github.com/jackfahdin/portable-pty", rev = "b7b3b462a798e5045674d8225cb37ba85d040d92" }
 quick-xml = "0.40"
 rand = { version = "0.10", features = ["thread_rng"] }
 redb = "4.1.0"
 regex = "1.11.1"
 rmcp = "=3.1.4"
 rustls = { version = "0.23.43", default-features = false, features = ["aws_lc_rs", "std"] }
-russh = { git = "https://github.com/jackfahdin/russh", rev = "fe7546b82c044ea71e1ad435d685606b71584803", features = ["des", "dsa"] }
-russh-sftp = { git = "https://github.com/jackfahdin/russh-sftp", rev = "2b25207b341ae120f4aee33da00903e13526a873" }
+russh = { git = "https://github.com/jackfahdin/russh", rev = "34b35b8f888ac40db648248caabe4d20fad4fdef", features = ["des", "dsa"] }
+russh-sftp = { git = "https://github.com/jackfahdin/russh-sftp", rev = "2dc1ddef2365d4b77b2025586ce0cc2c72265b53" }
 rusty-leveldb = "4.0"
 rust-embed = { version = "8.11", features = ["include-exclude", "debug-embed"] }
 rust-i18n = "4.2"
@@ -168,7 +173,8 @@ semver = { version = "1", features = ["serde"] }
 sha1 = { version = "0.11", features = ["oid"] }
 sha2 = { version = "0.11", features = ["oid"] }
 signature = "3.0.0-rc.10"
-ssh-key = "=0.7.0-rc.12"
+ssh-key = { version = "=0.7.0-rc.12", features = ["sm2"] }
+pkcs8 = { version = "0.11", features = ["std", "pem", "pkcs5"] }
 thiserror = "2"
 time = { version = "0.3.47", features = ["formatting", "local-offset", "macros", "parsing"] }
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "fs", "process", "io-util"] }
@@ -186,7 +192,7 @@ unicode-segmentation = "1.12"
 uuid = { version = "1", features = ["v4", "serde"] }
 vte = "0.14"
 zeroize = "1"
-zmodem2 = { git = "https://github.com/jackfahdin/zmodem2", rev = "87a80216179f29d90e0b8c06ee5b4a6a0132c763" }
+zmodem2 = { git = "https://github.com/jackfahdin/zmodem2", rev = "54ab0fb6451b0afca0af216267dce3c3ccf0ff97" }
 zed_reqwest = { package = "zed-reqwest", version = "0.12.15-zed", default-features = false, features = [
     "blocking",
     "json",
@@ -230,8 +236,9 @@ debug = "full"
 opt-level = 1
 
 [patch.crates-io]
+ssh-key = { git = "https://github.com/jackfahdin/ssh-key-zzclawterm", rev = "247bb1c34740be552e98482c9eb33c7191718125" }
 suppaftp = { git = "https://github.com/jackfahdin/suppaftp", rev = "8a9882d1f591711cd83fad3ca370b14a44623025" }
-alacritty_terminal = { git = "https://github.com/jackfahdin/alacritty", rev = "8ba985ba617cd6098af83611506d3a1bba200831" }
+alacritty_terminal = { git = "https://github.com/jackfahdin/alacritty", rev = "9ea4d170099ccd27aa15edbfc51af461e432f701" }
 # gpui-kit takes zed-reqwest from git while this workspace uses the
 # published crate; without this both end up in the graph.
 [patch."https://github.com/zed-industries/reqwest.git"]

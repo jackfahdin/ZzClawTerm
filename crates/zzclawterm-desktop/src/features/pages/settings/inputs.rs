@@ -27,12 +27,24 @@ use zzclawterm_core::RecordingRotationPolicy;
 
 use crate::models::{
     AiActionEditorField, AiActionListKind, AiInputField, CloudSyncInputField, SettingsTab,
-    TranslateInputField,
 };
 
 impl ZzClawTermApp {
     /// Rebase existing buffers after a save or rollback without creating inactive inputs.
     pub(in crate::features) fn reset_ai_settings_inputs(&mut self, cx: &mut Context<Self>) {
+        let settings = self.ai.settings_config().external_mcp.clone();
+        for (id, value) in [
+            ("ai.mcp.http-port", settings.http_port.to_string()),
+            (
+                "ai.mcp.http-origins",
+                settings.http_allowed_origins.join("\n"),
+            ),
+        ] {
+            if let Some(input) = self.existing_text_input(id) {
+                input.update(cx, |state, cx| state.set_content_silent(&value, cx));
+            }
+        }
+
         for (id, value, _) in acp_input_values(self.ai.settings_config()) {
             if let Some(input) = self.existing_text_input(&id) {
                 input.update(cx, |state, cx| state.set_content_silent(&value, cx));
@@ -133,19 +145,11 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         match tab {
-            SettingsTab::General => {
-                self.ensure_text_input(
-                    "settings.android.adb-path",
-                    &self.settings.summary().android_adb_path.clone(),
-                    TextInputSetup::placeholder(rust_i18n::t!("android.bundledAdb")),
-                    cx,
-                );
-            }
+            SettingsTab::General => {}
             SettingsTab::Appearance => self.ensure_appearance_inputs(cx),
             SettingsTab::Interaction => self.ensure_interaction_inputs(cx),
             SettingsTab::Keybindings => self.ensure_keybinding_inputs(cx),
             SettingsTab::TerminalGeneral => self.ensure_terminal_inputs(cx),
-            SettingsTab::X11 => self.ensure_x11_inputs(cx),
             SettingsTab::RemoteMonitoring => self.ensure_remote_monitoring_inputs(cx),
             SettingsTab::Search => self.ensure_expanded_search_engine_inputs(cx),
             SettingsTab::Translation => self.ensure_translation_inputs(cx),
@@ -182,10 +186,29 @@ impl ZzClawTermApp {
 
     /// The AI Agents tab owns the external-agent registry inputs.
     pub(in crate::features) fn ensure_ai_agent_inputs(&mut self, cx: &mut Context<Self>) {
-        let values = acp_input_values(self.ai.settings_config());
+        let settings = self.ai.pending_settings().external_mcp;
+        self.ensure_text_input(
+            "ai.mcp.http-port",
+            &settings.http_port.to_string(),
+            TextInputSetup::default(),
+            cx,
+        );
+        self.ensure_text_input(
+            "ai.mcp.http-origins",
+            &settings.http_allowed_origins.join("\n"),
+            TextInputSetup::multi_line("https://client.example"),
+            cx,
+        );
+
+        let values = acp_input_values(&self.ai.pending_settings());
         self.retain_acp_inputs(&values.iter().map(|(id, _, _)| id.clone()).collect());
         for (id, value, secret) in values {
-            self.ensure_text_input(id, &value, secret_input_setup(secret), cx);
+            let setup = if id.ends_with(".model") {
+                TextInputSetup::placeholder(t!("ai.acp.defaultModel"))
+            } else {
+                secret_input_setup(secret)
+            };
+            self.ensure_text_input(id, &value, setup, cx);
         }
     }
 
@@ -193,40 +216,26 @@ impl ZzClawTermApp {
     /// here, so a new `*-api-key` or `*-app-key` variant cannot be added to the enum and
     /// silently seed an unmasked input.
     pub(in crate::features) fn ensure_translation_inputs(&mut self, cx: &mut Context<Self>) {
-        let (settings, secret_draft) = self.translation.settings_draft_snapshot();
-        for (field, value) in [
-            (
-                TranslateInputField::DeeplApiKey,
-                secret_draft.deepl_api_key.expose_secret().to_owned(),
-            ),
-            (
-                TranslateInputField::BaiduAppId,
-                settings.baidu_app_id.clone(),
-            ),
-            (
-                TranslateInputField::BaiduAppKey,
-                secret_draft.baidu_app_key.expose_secret().to_owned(),
-            ),
-            (TranslateInputField::AliAppId, settings.ali_app_id.clone()),
-            (
-                TranslateInputField::AliAppKey,
-                secret_draft.ali_app_key.expose_secret().to_owned(),
-            ),
-            (
-                TranslateInputField::YoudaoAppId,
-                settings.youdao_app_id.clone(),
-            ),
-            (
-                TranslateInputField::YoudaoAppKey,
-                secret_draft.youdao_app_key.expose_secret().to_owned(),
-            ),
-        ] {
+        for (field, value) in self.translation.settings_input_values() {
             self.ensure_text_input(
                 format!("translation.input.{}", field.input_key()),
                 &value,
                 secret_input_setup(field.is_secret()),
                 cx,
             );
+        }
+    }
+
+    pub(in crate::features) fn reset_translation_settings_inputs(
+        &mut self,
+        cx: &mut Context<Self>,
+    ) {
+        for (field, value) in self.translation.settings_input_values() {
+            if let Some(input) =
+                self.existing_text_input(format!("translation.input.{}", field.input_key()))
+            {
+                input.update(cx, |input, cx| input.set_content_silent(&value, cx));
+            }
         }
     }
 
@@ -348,8 +357,7 @@ impl ZzClawTermApp {
         );
     }
 
-    /// The X11 tab owns the display and server-path inputs.
-    fn ensure_x11_inputs(&mut self, cx: &mut Context<Self>) {
+    fn ensure_terminal_inputs(&mut self, cx: &mut Context<Self>) {
         let summary = self.settings.summary().clone();
         self.ensure_text_input(
             "settings.terminal.x11-display",
@@ -357,16 +365,6 @@ impl ZzClawTermApp {
             TextInputSetup::placeholder(t!("settings.x11DisplayPlaceholder")),
             cx,
         );
-        self.ensure_text_input(
-            "settings.terminal.x11-server-path",
-            &summary.x11_server_path,
-            TextInputSetup::placeholder(t!("settings.x11ServerPathPlaceholder")),
-            cx,
-        );
-    }
-
-    fn ensure_terminal_inputs(&mut self, cx: &mut Context<Self>) {
-        let summary = self.settings.summary().clone();
         self.ensure_text_input(
             "settings.terminal.timestamp-format",
             &summary.terminal_timestamp_format,
@@ -860,13 +858,12 @@ fn acp_input_values(settings: &zzclawterm_core::AiSettings) -> Vec<(String, Stri
 
 /// Every tab, so the tests below cannot silently miss one that gets added.
 #[cfg(test)]
-pub(in crate::features::pages::settings) const ALL_SETTINGS_TABS: [SettingsTab; 16] = [
+pub(in crate::features::pages::settings) const ALL_SETTINGS_TABS: [SettingsTab; 15] = [
     SettingsTab::General,
     SettingsTab::Appearance,
     SettingsTab::Interaction,
     SettingsTab::Keybindings,
     SettingsTab::TerminalGeneral,
-    SettingsTab::X11,
     SettingsTab::RemoteMonitoring,
     SettingsTab::Search,
     SettingsTab::Translation,
@@ -1085,6 +1082,15 @@ mod tests {
                 cx,
             );
             app.apply_acp_profile_input("builtin-codex.executable", "edited-codex".into(), cx);
+            assert_eq!(
+                app.ai.settings_config().external_agents,
+                baseline.external_agents
+            );
+            assert_eq!(
+                app.ai.pending_settings().external_agents.as_ref().unwrap()[0].executable,
+                "edited-codex"
+            );
+            assert!(app.settings_draft_dirty());
             app.set_ai_timeout_ms(9000, cx);
             app.cancel_settings(cx);
             assert_eq!(app.ai.settings_config(), &baseline);

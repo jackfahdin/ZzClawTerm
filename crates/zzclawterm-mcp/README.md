@@ -79,3 +79,96 @@ starts an independent interactive session. Jobs and bounded output stay in
 memory; completed jobs expire after ten minutes. Locking the app, revoking MCP
 access or closing the workspace requests bounded shutdown, retaining unknown
 remote state when exit cannot be confirmed.
+
+## Streamable HTTP
+
+In **Settings → AI → Agents → MCP**, select **Streamable HTTP**, set a port (default
+8002), and enable external MCP access. ZzClawTerm starts and supervises the helper.
+The endpoint is `http://127.0.0.1:8002/mcp`; the bind address and path are fixed.
+Use **Copy config** for Codex (TOML), Claude Code, Cursor, or generic HTTP settings.
+Each service start generates a fresh bearer token. After restarting, unlocking,
+changing HTTP/permission settings, or switching the owning window, copy the
+configuration again. Tokens are not stored in application settings or sync data.
+
+There is one HTTP service per application process. **Use this window / Retry**
+selects its owning window and restarts it. Focusing another window does not move
+it. Closing the owner stops the service until a window is explicitly selected.
+The existing current-window/all-sessions scope and approval policy still apply.
+Port conflicts are reported; the service never silently chooses another port.
+
+Browser clients must add their exact origin (scheme, hostname, port) to the
+allowlist, one per line, then apply the HTTP settings. The empty list rejects all
+browser origins; native clients without Origin still authenticate normally.
+Wildcards, opaque `null` origins and URL paths are rejected. Browsers must use a
+fetch-based MCP client supporting Authorization headers, and may ask permission
+for local-network access. CORS exposes the MCP session header. There is no public
+web UI, token endpoint, cookie authentication, or unauthenticated MCP access.
+Remote clients need a separately configured tunnel to this loopback endpoint.
+
+The HTTP service negotiates 2025-03-26, 2025-06-18 and 2025-11-25. It implements
+POST, GET/SSE and DELETE on `/mcp`; OPTIONS only handles authorized-origin
+preflight. 2025-03-26 batches share a response stream without a replay cursor.
+There are limits of 64 HTTP sessions, 64 batch members and 4 MiB per request.
+Sessions expire after ten minutes of inactivity. Disconnecting an SSE stream
+neither cancels nor replays submitted commands. Service restarts invalidate all
+HTTP sessions and credentials.
+Stopping the service cancels its clients' background jobs and pending starts;
+embedded Agent jobs keep their independent credentials and lifetime.
+
+No-argument execution of `zzclawterm-mcp` remains stdio, including embedded Agents.
+The `--transport streamable-http --managed` mode is a private, versioned desktop
+control-pipe interface; it does not read tokens from command-line arguments.
+
+For browser regression testing, install Playwright and its Chromium/Firefox
+browsers outside the repository, build `zzclawterm-mcp`, and run:
+
+```sh
+ZZCLAWTERM_PLAYWRIGHT_MODULE=/path/to/playwright node scripts/tests/mcp_http/browser.cjs /path/to/zzclawterm-mcp
+```
+
+The test runs an isolated mock bridge and temporary local browser origin; it does
+not access a user's ZzClawTerm instance or print credentials.
+
+## Client setup and activity
+
+The MCP settings card provides a client selector, a configuration preview and
+**Copy client configuration**. Select the transport first; stdio and HTTP each
+remember their own client selection after settings are saved. Choosing a client
+changes only the exported configuration, without restarting the service or
+interrupting jobs. Both transports still require ZzClawTerm to be running.
+
+| Client | Format and destination |
+| --- | --- |
+| Codex | TOML in `~/.codex/config.toml`, or `config.toml` under `CODEX_HOME`; both stdio and HTTP use TOML. |
+| Claude Code | Merge the `mcpServers.zzclawterm` entry into a private project `.mcp.json`. |
+| Cursor | Merge into `~/.cursor/mcp.json`. |
+| VS Code | Merge the `servers` entry into the user MCP configuration. |
+| Windsurf | Open MCP configuration from Cascade and merge into `mcp_config.json`. |
+| OpenCode | Merge the `mcp` entry into the user `opencode.json`. |
+| Cherry Studio | Import the JSON in Settings → MCP Servers, then enable `zzclawterm`. |
+| Generic HTTP | Copy the URL and Authorization header to an HTTP MCP client. |
+
+Preserve other servers when merging. HTTP previews show a masked token; only an
+explicit copy action obtains the current credential. Keep exported HTTP configs
+private. Service restarts still rotate the token, so copy again afterwards.
+Unknown saved client names are preserved but cannot be exported until a supported
+client is selected. Missing helpers and unavailable HTTP services disable copying
+and show the reason.
+
+**Recent activity** displays the device's retained MCP audit records, including
+client, connection/session, tool, event, result and duration. Filter by client,
+connection/session or result, with 50 entries per page. Opening the section or
+pressing Refresh loads records in the background; while the section is visible,
+it refreshes every five seconds. Closing it or leaving the page stops refreshes.
+A read failure keeps the last displayed records and permits retrying.
+
+Activity does not expose commands, arguments, terminal output, file contents or
+raw errors, including those present in older audit records. It uses the existing
+audit retention limit, not a new archive. Failures and explicit denials have
+separate labels; registering a job or sending an interrupt is an event, not proof
+of completion. Remote exit confirmation is also shown as a lifecycle event.
+Native AI records are excluded; older MCP records without a source tag remain
+visible when their action starts with `mcp.`.
+
+The permission description stays visible, including a Full Access warning while
+MCP is disabled. Disabling the service does not reset its saved permission mode.

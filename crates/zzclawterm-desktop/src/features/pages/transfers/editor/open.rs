@@ -304,6 +304,7 @@ impl ZzClawTermApp {
             return;
         }
         let tab = TransferEditorState {
+            encoding: Default::default(),
             display: self.settings.summary().transfer_internal_editor_display,
             id: tab_id.clone(),
             session_id: session_id.clone(),
@@ -453,11 +454,6 @@ impl ZzClawTermApp {
             .detach();
             return;
         }
-        let Some(service) = service.remote_service() else {
-            self.shell
-                .set_status("file browser service is unavailable".to_string());
-            return;
-        };
         self.transfer.select_browser_path(entry.path.clone());
         self.transfer.set_remote_path(entry.path.clone());
         let remote_path = entry.path.clone();
@@ -499,6 +495,7 @@ impl ZzClawTermApp {
             finished_tx.clone(),
             move || {
                 let progress_id = id.clone();
+                let target = std::cell::RefCell::new(None);
                 let result = run_external_open(
                     &control,
                     || {
@@ -513,7 +510,7 @@ impl ZzClawTermApp {
                             },
                         });
                         service
-                            .download_remote_file_with_progress_and_control_options(
+                            .download_external_edit(
                                 &remote_file_path,
                                 local_path,
                                 control.clone(),
@@ -525,7 +522,9 @@ impl ZzClawTermApp {
                                     });
                                 },
                             )
-                            .map(|_| ())
+                            .map(|value| {
+                                *target.borrow_mut() = Some(value);
+                            })
                             .map_err(|error| error.to_string())
                     },
                     |local_path| {
@@ -545,6 +544,7 @@ impl ZzClawTermApp {
                         }
                         open_local_path_with_editor(local_path, &default_editor).map(|_| {
                             TransferJobOutput::ExternalOpened {
+                                target: target.borrow_mut().take(),
                                 baseline,
                                 remote_path: remote_path.clone(),
                                 raw_path_token: remote_file_path.raw_path_token.clone(),

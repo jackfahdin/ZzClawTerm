@@ -26,7 +26,12 @@ impl SftpDuplicateResolver for OverwriteRootDirectory {
 }
 
 impl SshHostKeyVerifier for AcceptEphemeralHostKey {
-    fn verify(&self, _host_key: &SshHostKey) -> Result<SshHostKeyDecision, String> {
+    fn verify(&self, host_key: &SshHostKey) -> Result<SshHostKeyDecision, String> {
+        if let Ok(expected) = env::var("ZZCLAWTERM_TEST_SFTP_KEY")
+            && host_key.key_base64 != expected
+        {
+            return Ok(SshHostKeyDecision::Reject("unexpected fixture key".into()));
+        }
         Ok(SshHostKeyDecision::Accept)
     }
 }
@@ -47,9 +52,19 @@ fn test_config() -> SshSessionConfig {
             .expect("ZZCLAWTERM_TEST_SFTP_PORT must be a valid port"),
         host_key_alias: None,
         username: required_env("ZZCLAWTERM_TEST_SFTP_USERNAME"),
-        password: Some(required_env("ZZCLAWTERM_TEST_SFTP_PASSWORD").into()),
-        key_auth: None,
+        password: env::var_os("ZZCLAWTERM_TEST_SFTP_PRIVATE_KEY_FILE")
+            .is_none()
+            .then(|| required_env("ZZCLAWTERM_TEST_SFTP_PASSWORD").into()),
+        key_auth: env::var_os("ZZCLAWTERM_TEST_SFTP_PRIVATE_KEY_FILE").map(|path| {
+            zzclawterm_transport::SshKeyAuthConfig {
+                key_data: fs::read_to_string(path).unwrap().into(),
+                passphrase: env::var_os("ZZCLAWTERM_TEST_SFTP_KEY_PASSWORD_FILE")
+                    .map(|path| fs::read_to_string(path).unwrap().into()),
+                cert_data: None,
+            }
+        }),
         agent_auth: false,
+        agent_auth_policy: Default::default(),
         agent_endpoint: Default::default(),
         agent_forwarding: false,
         agent_forwarding_config: None,
@@ -66,8 +81,21 @@ fn test_config() -> SshSessionConfig {
         term: "xterm-256color".to_string(),
         x11_forwarding: false,
         x11_display: String::new(),
+        x11_provider: None,
+        x11_connection: None,
         encoding: "UTF-8".to_string(),
-        ssh_algorithms: None,
+        ssh_algorithms: env::var_os("ZZCLAWTERM_TEST_SFTP_GM").map(|_| {
+            let gm = &zzclawterm_transport::supported_ssh_algorithms().gm;
+            zzclawterm_transport::SshAlgorithmPreferences {
+                mode: zzclawterm_transport::SshAlgorithmMode::Custom,
+                kex: gm.kex.clone(),
+                ciphers: env::var("ZZCLAWTERM_TEST_SFTP_GM_CIPHER")
+                    .map(|cipher| vec![cipher])
+                    .unwrap_or_else(|_| gm.ciphers.clone()),
+                macs: gm.macs.clone(),
+                host_keys: gm.host_keys.clone(),
+            }
+        }),
         sftp: SftpSettings::default(),
         deferred_pty: true,
         terminal_shell_integration: true,
@@ -80,8 +108,8 @@ fn test_config() -> SshSessionConfig {
         host_key_verifier: Some(Arc::new(AcceptEphemeralHostKey)),
         credential_provider: None::<Arc<dyn SshCredentialProvider>>,
         agent_prompt_provider: None,
+        security_keys: None,
         otp_provider: None::<Arc<dyn SshOtpProvider>>,
-        ..Default::default()
     }
 }
 
@@ -124,6 +152,13 @@ fn sftp_service_round_trips_file_manager_operations() -> anyhow::Result<()> {
         service.upload_file(&local_source, &uploaded_file)?;
         service.download_file(&uploaded_file, &local_download)?;
         anyhow::ensure!(fs::read_to_string(&local_download)? == "uploaded through SFTP\n");
+
+        // Large enough to cross the fixture's 16 KiB rekey limit in both directions.
+        let binary: Vec<u8> = (0..1024 * 1024).map(|index| (index % 251) as u8).collect();
+        fs::write(&local_source, &binary)?;
+        service.upload_file(&local_source, &uploaded_file)?;
+        service.download_file(&uploaded_file, &local_download)?;
+        anyhow::ensure!(fs::read(&local_download)? == binary);
 
         let entries = service.list_dir(&remote_dir)?;
         anyhow::ensure!(entries.iter().any(|entry| entry.name == "file10.txt"));

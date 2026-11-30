@@ -222,46 +222,19 @@ impl SettingsFeatureState {
     pub(in crate::features) fn set_idle_lock_minutes(&mut self, value: u32) {
         self.summary.idle_lock_minutes = value.clamp(0, 1440);
     }
+    pub(in crate::features) fn set_x11_mode(&mut self, mode: zzclawterm_core::x11::X11Mode) {
+        self.summary.x11_mode = mode;
+    }
+    pub(in crate::features) fn toggle_x11_clipboard(&mut self) {
+        self.summary.x11_clipboard = !self.summary.x11_clipboard;
+    }
     pub(in crate::features) fn set_terminal_x11_display(&mut self, text: String) {
         self.summary.x11_display = text;
     }
-    pub(in crate::features) fn set_terminal_x11_server_path(&mut self, text: String) {
-        self.summary.x11_server_path = text;
+    pub(in crate::features) fn toggle_terminal_bell(&mut self) {
+        self.summary.terminal_bell_enabled = !self.summary.terminal_bell_enabled;
     }
-    pub(in crate::features) fn toggle_x11_server_autostart(&mut self) {
-        self.summary.x11_server_autostart = !self.summary.x11_server_autostart;
-    }
-    pub(in crate::features) fn toggle_x11_server_tray_icon(&mut self) {
-        self.summary.x11_server_tray_icon = !self.summary.x11_server_tray_icon;
-    }
-    pub(in crate::features) fn toggle_x11_server_clipboard(&mut self) {
-        self.summary.x11_server_options.clipboard = !self.summary.x11_server_options.clipboard;
-    }
-    pub(in crate::features) fn toggle_x11_server_primary(&mut self) {
-        self.summary.x11_server_options.primary = !self.summary.x11_server_options.primary;
-    }
-    pub(in crate::features) fn toggle_x11_server_opengl(&mut self) {
-        self.summary.x11_server_options.native_opengl =
-            !self.summary.x11_server_options.native_opengl;
-    }
-    pub(in crate::features) fn set_x11_server_dpi(&mut self, dpi: u16) {
-        self.summary.x11_server_options.dpi = dpi;
-    }
-    pub(in crate::features) fn x11_server_path_select_custom(&self) -> bool {
-        self.x11_server_path_select_custom
-    }
-    pub(in crate::features) fn set_x11_server_path_select_custom(&mut self, custom: bool) {
-        self.x11_server_path_select_custom = custom;
-    }
-    pub(in crate::features) fn x11_server_action_pending(&self) -> bool {
-        self.x11_server_action_pending
-    }
-    pub(in crate::features) fn set_x11_server_action_pending(&mut self, pending: bool) {
-        self.x11_server_action_pending = pending;
-    }
-    pub(in crate::features) fn set_android_adb_path(&mut self, text: String) {
-        self.summary.android_adb_path = text;
-    }
+
     pub(in crate::features) fn toggle_terminal_zebra_stripes(&mut self) {
         self.summary.terminal_zebra_stripes_enabled = !self.summary.terminal_zebra_stripes_enabled;
     }
@@ -477,6 +450,12 @@ impl SettingsFeatureState {
     }
     pub(in crate::features) fn set_quick_command_selected_category(&mut self, category: String) {
         self.summary.ui_quick_cmd_selected_category = category;
+    }
+    pub(in crate::features) fn set_quick_command_sidebar_expanded_categories(
+        &mut self,
+        ids: Vec<String>,
+    ) {
+        self.summary.ui_quick_cmd_sidebar_expanded_category_ids = ids;
     }
     pub(in crate::features) fn set_saved_connections_sort_mode(&mut self, mode: String) {
         self.summary.ui_saved_connections_sort_mode = mode;

@@ -62,11 +62,15 @@ must include explicit conversion logic and tests.
   depend on core and mcp-protocol only among workspace crates. Desktop injects
   discovery permissions and owns approval, capability execution, configuration
   paths, generation registration, and ephemeral credential lifetime.
-* `crates/zzclawterm-agent-client`: UI-independent Codex and Claude Code CLI clients,
-  executable discovery, account/version/authentication probes, and owned child
+* `crates/zzclawterm-agent-client`: UI-independent ACP clients for Codex, Claude Code,
+  Gemini CLI, OpenCode and custom agents, executable discovery,
+  account/version/authentication probes, and owned child
   process trees and pipe readers. Only core is allowed as a workspace dependency,
   including tests. Desktop injects MCP helper paths/environment and callbacks,
-  retaining task scheduling, UI state, persistence, and credential guards.
+  retaining task scheduling, UI state, persistence, credential guards and single-use
+  ACP approval state. Generic ACP agents retain their own local tools; Codex and
+  Claude retain their strict execution policies. The default-off `test-support`
+  feature exposes only a deterministic test peer and controlled approval fixtures.
 * `crates/zzclawterm-ai-client`: UI-independent native AI provider HTTP clients,
   request and streaming-response adapters, model discovery, and proxy handling.
   Runtime/task ownership and AI feature orchestration remain in desktop.
@@ -100,7 +104,8 @@ must include explicit conversion logic and tests.
   highlighting, images, and painting. Its `scrollbar`, `decorations`, `gutter` and `ime`
   modules own reusable presentation; desktop retains drag/session routing,
   action-link cache selection and composition editing state.
-* `crates/zzclawterm-transport`: local PTY, SSH authentication and channels, Telnet,
+* `crates/zzclawterm-mosh`: UI-independent authenticated Mosh UDP protocol, state synchronization, framebuffer and prediction engine, adapted from ZzClawMosh. It has no workspace dependencies. Transport owns SSH bootstrap and worker lifetimes; desktop owns auxiliary SSH recovery.
+* `crates/zzclawterm-transport`: local PTY, SSH authentication and channels, Mosh, Telnet,
   Serial, tunnels, session lifecycle, tmux, and transfer-protocol runtime. It
   exposes file-session probe injection and must not depend on the file,
   recording, or remote-operations crates.
@@ -122,8 +127,10 @@ must include explicit conversion logic and tests.
   the three business crates must not depend on each other.
 * `crates/zzclawterm-ui`: shared GPUI theme tokens, the `gpui-kit`
   integration boundary, static icon catalogs/resolvers/rendering, and reusable
-  ZzClawTerm presentation and interaction widgets. `markdown::lightweight` retains the lightweight Markdown renderer
-  separately from `ZzClawMarkdown`; `presentation` owns stateless menu rows and panel
+  ZzClawTerm presentation and interaction widgets. `ZzClawMarkdown` owns shared Markdown
+  presentation; desktop owns persistent preview text states. Notes and file previews
+  use its HTTPS-only image-source policy; other callers retain their existing policy.
+  `presentation` owns stateless menu rows and panel
   headers. `child_window::shell` and `window_chrome` own reusable child-window
   presentation and placement; desktop injects application and platform policies.
 * `crates/zzclawterm-sync`: UI-independent sync protocol and policies. Its
@@ -150,6 +157,13 @@ must include explicit conversion logic and tests.
   component exception. Thread-bound ActiveX/ATL host and staged controller;
   COM runs on the creating UI/STA thread outside all GPUI borrows. No GPUI
   production dependency, no protocol decoder or exposed COM interfaces.
+* `crates/zzclawterm-x11`: UI-independent X11 service discovery, authentication
+  probes and native-helper process supervision. Only core and the pinned native
+  protocol are allowed as workspace dependencies. Desktop owns preparation,
+  prompts and settings; transport owns SSH forwarding and holds opaque runtime
+  leases. Windows managed instances are application-wide, start only after authenticated X11 use,
+  and stop after five minutes without active channels; system/external servers
+  are never stopped by the application.
 * `crates/zzclawterm-otp`: bundled HOTP/TOTP implementation.
 * `crates/zzclawterm-app/assets`: bundled icons and images. Assets under
   `icons/**` are normally tintable and rendered through `svg()` or
@@ -161,10 +175,10 @@ must include explicit conversion logic and tests.
   <https://github.com/nyakang>), consumed at a revision pinned by its owning
   repository. The root `Cargo.toml` pins `alacritty` (`alacritty_terminal`),
   `gpui-kit`, `nyaterm-plugins`, `portable-pty`, `russh`, `russh-sftp`,
-  `suppaftp`, `zed` (`gpui`, `gpui_platform`), and `zmodem2`. The independent
-  native-component workspace pins `IronRDP` (`ironrdp-client`,
-  `ironrdp-connector`), `picky-rs` (Picky and its ASN.1 crates), `sspi-rs`, and
-  `vnc-rs` for its helper builds.
+  `ssh-key` (`RustCrypto/SSH`), `suppaftp`, `zed` (`gpui`, `gpui_platform`),
+  and `zmodem2`. The independent native-component workspace pins `IronRDP`
+  (`ironrdp-client`, `ironrdp-connector`), `picky-rs` (Picky and its ASN.1 crates),
+  `sspi-rs`, and `vnc-rs` for its helper builds.
   <https://gitcode.com/JackfahdinImport> is only a mirror for faster access in
   mainland China. Each branch carries a `ZZCLAWTERM.md` recording its base
   revision, its patches, and how they were validated.

@@ -307,10 +307,7 @@ mod tests {
                 assert!(!format!("{result:?}").contains("claude-resume"));
             } else {
                 let error = result.unwrap_err();
-                assert!(
-                    error.contains("Claude Code exited with"),
-                    "unexpected error: {error}"
-                );
+                assert!(error.contains("Claude Code exited with"), "{error}");
             }
         }
     }

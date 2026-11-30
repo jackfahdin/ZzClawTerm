@@ -368,6 +368,7 @@ fn output_frame_with_sizes(
     skipped_output_bytes: usize,
 ) -> TerminalFrameOutputEvent {
     TerminalFrameOutputEvent {
+        layout_generation: Default::default(),
         session_id: "s1".to_string(),
         visible_text: "x".to_string(),
         recording_text_bytes: 1,
@@ -1351,6 +1352,7 @@ fn the_drain_tasks_frame_interest_mask_covers_every_reply_kind() {
 
     let screen = TerminalScreen::default();
     queue.push(TerminalFrameEvent::Snapshot(TerminalFrameSnapshotEvent {
+        layout_generation: Default::default(),
         session_id: "s1".to_string(),
         offset: 1,
         snapshot: Arc::new(screen.snapshot()),
@@ -1379,6 +1381,7 @@ fn terminal_frame_event_queue_keeps_snapshot_wake_armed_across_output() {
 
     let screen = TerminalScreen::default();
     queue.push(TerminalFrameEvent::Snapshot(TerminalFrameSnapshotEvent {
+        layout_generation: Default::default(),
         session_id: "s1".to_string(),
         offset: 1,
         snapshot: Arc::new(screen.snapshot()),
@@ -3066,6 +3069,7 @@ fn terminal_frame_event_queue_delivers_snapshot_reply_after_critical_pressure() 
         let screen = TerminalScreen::default();
         let outcome =
             producer_queue.push(TerminalFrameEvent::Snapshot(TerminalFrameSnapshotEvent {
+                layout_generation: Default::default(),
                 session_id: "s1".to_string(),
                 offset: 0,
                 snapshot: Arc::new(screen.snapshot()),
@@ -3178,4 +3182,75 @@ fn alternate_screen_policy_changes_are_ordered_with_output() {
         .flatten()
         .collect();
     assert_eq!(replies, b"\x1b[?1049;1$y\x1b[?1049;2$y\x1b[?1049;1$y");
+}
+
+#[test]
+fn mosh_frame_publishes_confirmed_text_with_separate_prediction_and_rejects_old_sequence() {
+    use zzclawterm_terminal::prediction::{PredictedCell, TerminalPrediction, painted_snapshot};
+    use zzclawterm_terminal::{CellStyle, CellText, RenderCell};
+    use zzclawterm_transport::mosh::MoshFrame;
+    let pipeline = TerminalFramePipeline::default();
+    let prediction = Arc::new(TerminalPrediction {
+        cols: 20,
+        rows: 3,
+        cells: vec![PredictedCell {
+            row: 0,
+            col: 0,
+            cell: RenderCell {
+                text: CellText::from("X"),
+                style: CellStyle::default(),
+                width: 1,
+                hyperlink: None,
+            },
+        }],
+        cursor: Some((0, 1)),
+    });
+    pipeline.submit_mosh_frame(
+        "mosh".into(),
+        MoshFrame {
+            sequence: 2,
+            cols: 20,
+            rows: 3,
+            data: b"\x1b[?1049hconfirmed".to_vec(),
+            prediction: prediction.clone(),
+        },
+        100,
+    );
+    pipeline.submit_mosh_frame(
+        "mosh".into(),
+        MoshFrame {
+            sequence: 1,
+            cols: 20,
+            rows: 3,
+            data: b"stale".to_vec(),
+            prediction,
+        },
+        100,
+    );
+    pipeline.finish_pending_output().unwrap();
+    let events = pipeline.take_events_for_transfer(&["mosh".into()]);
+    let frames = events
+        .into_iter()
+        .filter_map(|event| match event {
+            TerminalFrameEvent::Output(frame) => frame.snapshot,
+            _ => None,
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(frames.len(), 1);
+    let snapshot = &frames[0];
+    assert_eq!(snapshot.cols, 20);
+    assert_eq!(snapshot.viewport_rows, 3);
+    assert!(snapshot.row_data[0].text.starts_with("confirmed"));
+    assert!(snapshot.prediction.is_some());
+    assert!(
+        painted_snapshot(snapshot.clone()).row_data[0]
+            .text
+            .starts_with("Xonfirmed")
+    );
+    let all_text = futures::executor::block_on(pipeline.request_all_text("mosh".into()))
+        .unwrap()
+        .unwrap();
+    assert!(all_text.contains("confirmed"));
+    assert!(!all_text.contains('X'));
+    assert!(!all_text.contains("stale"));
 }

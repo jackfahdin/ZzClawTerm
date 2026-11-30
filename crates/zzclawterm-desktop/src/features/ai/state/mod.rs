@@ -5,6 +5,7 @@
 //! agent loop. They were seventy `ai_*` fields on `ZzClawTermApp`, which made it
 //! impossible to see which ones move together.
 
+mod acp;
 pub(in crate::features) mod harness;
 mod presentation;
 mod providers;
@@ -69,6 +70,7 @@ pub(in crate::features) struct AiFeatureInit {
 
 /// Provider settings, model catalog editing and credential drafts.
 struct AiSettingsState {
+    agent_editor: super::agent_settings::AgentSettingsEditor,
     providers: ProviderSettingsView,
     config: AiSettings,
     model_draft: String,
@@ -105,6 +107,7 @@ pub(in crate::features) struct AiSettingsPersistenceCompletion {
 
 /// Composer, in-flight request and the visible transcript.
 struct AiChatState {
+    acp_approvals: Vec<zzclawterm_agent_client::acp::permissions::AgentPermissionRequest>,
     native_task: Option<crate::ai_runtime::AiTask>,
     response_metadata: HashMap<String, zzclawterm_core::ai::completion::AiResponseMetadata>,
     provider_session: Option<Arc<crate::http::ai::AiProviderSession>>,
@@ -155,6 +158,7 @@ impl AiChatState {
         Self {
             tx,
             rx: None,
+            acp_approvals: Vec::new(),
             native_task: None,
             response_metadata: HashMap::new(),
             provider_session: None,
@@ -273,6 +277,7 @@ pub(in crate::features) enum AiSettingsMutation {
 /// Panel chrome: status line, focus routing and the detected-error banner.
 struct AiPanelState {
     execution_menu_open: bool,
+    reasoning_menu_open: bool,
     /// Agent runtime restored when the composer switches from Ask back to
     /// Agent. Ask persists `Zzclawterm` as the default kind, so this choice is
     /// remembered for the process lifetime only.
@@ -370,6 +375,7 @@ impl AiFeatureState {
         let last_agent_kind_seed = default_agent_kind.clone();
         Self {
             settings: AiSettingsState {
+                agent_editor: Default::default(),
                 providers: ProviderSettingsView::default(),
                 config: settings,
                 model_draft,
@@ -388,6 +394,7 @@ impl AiFeatureState {
                 pending_full_access: None,
             },
             chat: AiChatState {
+                acp_approvals: Vec::new(),
                 native_task: None,
                 response_metadata: HashMap::new(),
                 provider_session: None,
@@ -450,6 +457,7 @@ impl AiFeatureState {
             agent_management: AgentManagementState::new(),
             panel: AiPanelState {
                 execution_menu_open: false,
+                reasoning_menu_open: false,
                 last_agent_kind: last_agent_kind_seed,
                 status: "AI settings ready".to_string(),
                 focused_field: AiInputField::Model,
@@ -885,6 +893,7 @@ impl AiFeatureState {
     }
 
     pub(in crate::features) fn begin_chat_job(&mut self) -> AiChatLaunch {
+        self.clear_acp_approvals();
         self.visible_scope_epoch.fetch_add(1, Ordering::AcqRel);
         self.chat.job_id = self.chat.job_id.wrapping_add(1).max(1);
         let cancel = Arc::new(AtomicBool::new(false));
@@ -1039,6 +1048,7 @@ impl AiFeatureState {
             cancel.store(true, Ordering::Relaxed);
         }
         self.chat.job_id = self.chat.job_id.wrapping_add(1).max(1);
+        self.clear_acp_approvals();
         self.chat.pending = false;
         self.chat.response_phase = AiResponsePhase::Ended;
         self.chat.cancel = None;
@@ -1212,6 +1222,7 @@ impl AiFeatureState {
         if job_id != self.chat.job_id || session_id != self.chat.session_id || !self.chat.pending {
             return None;
         }
+        self.clear_acp_approvals();
         self.chat.pending = false;
         self.chat.response_phase = AiResponsePhase::Ended;
         self.chat.cancel = None;
@@ -1570,6 +1581,7 @@ impl AiFeatureState {
         }
         self.discovery.menu_open = false;
         self.panel.execution_menu_open = false;
+        self.panel.reasoning_menu_open = false;
         true
     }
 
@@ -1589,6 +1601,7 @@ impl AiFeatureState {
 
     pub(in crate::features) fn toggle_history(&mut self) -> bool {
         self.panel.execution_menu_open = false;
+        self.panel.reasoning_menu_open = false;
         self.history.open = !self.history.open;
         if self.history.open {
             self.discovery.menu_open = false;
@@ -1837,6 +1850,7 @@ impl AiFeatureState {
             self.discovery.index = selected_index;
             self.history.open = false;
             self.panel.execution_menu_open = false;
+            self.panel.reasoning_menu_open = false;
         } else {
             self.discovery.query.clear();
             self.discovery.index = 0;
@@ -2164,6 +2178,17 @@ impl AiFeatureState {
         self.panel.status = "AI settings edited".to_string();
     }
 
+    pub(in crate::features) fn reasoning_menu_is_open(&self) -> bool {
+        self.panel.reasoning_menu_open
+    }
+
+    pub(in crate::features) fn toggle_reasoning_menu(&mut self) -> bool {
+        let open = !self.panel.reasoning_menu_open;
+        self.close_transient_menus();
+        self.panel.reasoning_menu_open = open;
+        open
+    }
+
     pub(in crate::features) fn panel_execution_menu_is_open(&self) -> bool {
         self.panel.execution_menu_open
     }
@@ -2201,6 +2226,7 @@ impl AiFeatureState {
     pub(in crate::features) fn toggle_execution_menu(&mut self) -> bool {
         self.history.open = false;
         self.history.query.clear();
+        self.panel.reasoning_menu_open = false;
         self.panel.execution_menu_open = !self.panel.execution_menu_open;
         if self.panel.execution_menu_open {
             self.discovery.menu_open = false;
@@ -2248,10 +2274,14 @@ impl AiFeatureState {
         self.history.open = false;
         self.discovery.menu_open = false;
         self.panel.execution_menu_open = false;
+        self.panel.reasoning_menu_open = false;
     }
 
     pub(in crate::features) fn transient_menus_are_open(&self) -> bool {
-        self.history.open || self.discovery.menu_open || self.panel.execution_menu_open
+        self.history.open
+            || self.discovery.menu_open
+            || self.panel.execution_menu_open
+            || self.panel.reasoning_menu_open
     }
 }
 
@@ -2418,6 +2448,7 @@ impl AiFeatureState {
 
         self.panel.detected_error = None;
         self.panel.execution_menu_open = false;
+        self.panel.reasoning_menu_open = false;
         self.panel.status = "new AI chat".to_string();
     }
 }

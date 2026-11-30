@@ -506,7 +506,7 @@ class VerifyNativePackageTests(unittest.TestCase):
                 "Icon=zzclawterm",
                 "StartupWMClass=ZzClawTerm",
                 "Exec=/opt/zzclawterm/zzclawterm %U",
-                "MimeType=x-scheme-handler/zzclawterm;x-scheme-handler/ssh;x-scheme-handler/telnet;application/x-virt-viewer;",
+                "MimeType=x-scheme-handler/zzclawterm;x-scheme-handler/ssh;x-scheme-handler/mosh;x-scheme-handler/telnet;application/x-virt-viewer;",
             )
         )
         verify_native_package.verify_linux_desktop(
@@ -596,7 +596,7 @@ class VerifyNativePackageTests(unittest.TestCase):
         files.update({prefix + name: b"helper" for name in verify_native_package.helper_filenames(target)})
         files["usr/share/applications/zzclawterm.desktop"] = (
             b"[Desktop Entry]\nType=Application\nName=ZzClawTerm\nIcon=zzclawterm\nStartupWMClass=ZzClawTerm\n"
-            b"Exec=/opt/zzclawterm/zzclawterm %U\nMimeType=x-scheme-handler/zzclawterm;x-scheme-handler/ssh;x-scheme-handler/telnet;application/x-virt-viewer;\n"
+            b"Exec=/opt/zzclawterm/zzclawterm %U\nMimeType=x-scheme-handler/zzclawterm;x-scheme-handler/ssh;x-scheme-handler/mosh;x-scheme-handler/telnet;application/x-virt-viewer;\n"
         )
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

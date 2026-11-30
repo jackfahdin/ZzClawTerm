@@ -1,5 +1,5 @@
 use futures::StreamExt as _;
-use gpui::Context;
+use gpui::{Context, PathPromptOptions};
 
 use crate::features::ZzClawTermApp;
 use crate::features::ai::agent_management::AgentCommand;
@@ -12,12 +12,37 @@ impl ZzClawTermApp {
         value: String,
         cx: &mut Context<Self>,
     ) {
+        if matches!(
+            action,
+            "advanced" | "expanded" | "installation-help" | "request-delete" | "cancel-delete"
+        ) {
+            self.ai.agent_editor_action(id, action);
+            self.request_settings_panel_refresh(cx);
+            return;
+        }
         match self.ai.edit_external_profile(id, action, value) {
             Ok(true) => {
-                if !matches!(action, "name" | "add" | "copy") {
-                    self.ai.cancel_external_profile_runs(id);
-                }
                 self.ensure_ai_agent_inputs(cx);
+                if action == "strategy"
+                    && let Some(profile) =
+                        zzclawterm_core::ai::external_agents::profiles(&self.ai.pending_settings())
+                            .iter()
+                            .find(|profile| profile.id == id)
+                            .cloned()
+                {
+                    self.reset_text_input(
+                        &format!("ai.agent.{id}.executable"),
+                        &profile.executable,
+                        cx,
+                    );
+                    self.reset_text_input(
+                        &format!("ai.agent.{id}.args"),
+                        &serde_json::to_string(&profile.args).unwrap_or_default(),
+                        cx,
+                    );
+                    self.reset_text_input(&format!("ai.agent.{id}.config"), "", cx);
+                    self.reset_text_input(&format!("ai.agent.{id}.model"), "", cx);
+                }
                 self.defer_settings_persistence(cx);
                 self.defer_ai_panel_snapshot_flush(cx);
             }
@@ -25,6 +50,44 @@ impl ZzClawTermApp {
             _ => {}
         }
         self.request_settings_panel_refresh(cx);
+    }
+
+    pub(in crate::features) fn choose_acp_executable(
+        &mut self,
+        id: String,
+        cx: &mut Context<Self>,
+    ) {
+        let generation = self.ai.agent_editor_generation();
+        let picker = cx.prompt_for_paths(PathPromptOptions {
+            files: true,
+            directories: false,
+            multiple: false,
+            prompt: Some(rust_i18n::t!("ai.acp.chooseExecutable").into()),
+        });
+        cx.spawn(async move |this, cx| {
+            let Ok(Ok(Some(paths))) = picker.await else {
+                return;
+            };
+            let Some(path) = paths.into_iter().next() else {
+                return;
+            };
+            let _ = this.update(cx, |app, cx| {
+                // Applying, cancelling, closing or editing invalidates an outstanding picker.
+                if !app.shell.has_settings_draft() || app.ai.agent_editor_generation() != generation
+                {
+                    return;
+                }
+                let Some(path) = path.to_str() else {
+                    app.ai
+                        .set_agent_management_error(rust_i18n::t!("ai.acp.invalidProfile").into());
+                    app.request_settings_panel_refresh(cx);
+                    return;
+                };
+                app.edit_acp_profile(&id, "executable", path.into(), cx);
+                app.reset_text_input(&format!("ai.agent.{id}.executable"), path, cx);
+            });
+        })
+        .detach();
     }
 
     pub(in crate::features) fn apply_acp_profile_input(
@@ -39,8 +102,11 @@ impl ZzClawTermApp {
     }
 
     pub(in crate::features) fn inspect_acp_profile(&mut self, id: &str, cx: &mut Context<Self>) {
+        if self.ai.agent_editor_view().errors.contains_key(id) {
+            return;
+        }
         if let Some(profile) =
-            zzclawterm_core::ai::external_agents::profiles(self.ai.settings_config())
+            zzclawterm_core::ai::external_agents::profiles(&self.ai.pending_settings())
                 .iter()
                 .find(|p| p.id == id)
                 .cloned()
@@ -58,7 +124,11 @@ impl ZzClawTermApp {
     pub(in crate::features) fn refresh_ai_agents(&mut self, cx: &mut Context<Self>) {
         self.submit_ai_agent_command(
             AgentCommand::Refresh(
-                zzclawterm_core::ai::external_agents::profiles(self.ai.settings_config()).to_vec(),
+                zzclawterm_core::ai::external_agents::profiles(&self.ai.pending_settings())
+                    .iter()
+                    .filter(|profile| !self.ai.agent_editor_view().errors.contains_key(&profile.id))
+                    .cloned()
+                    .collect(),
             ),
             cx,
         );
@@ -71,7 +141,7 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         if let Some(profile) =
-            zzclawterm_core::ai::external_agents::profiles(self.ai.settings_config())
+            zzclawterm_core::ai::external_agents::profiles(&self.ai.pending_settings())
                 .iter()
                 .find(|p| p.id == id)
                 .cloned()
@@ -94,26 +164,40 @@ impl ZzClawTermApp {
 
     pub(in crate::features) fn copy_external_mcp_config(
         &mut self,
-        client: &'static str,
+        client: &str,
         cx: &mut Context<Self>,
     ) {
-        let result = self
-            .ai
-            .agent_management_view()
-            .mcp_helper_path
-            .as_ref()
-            .ok_or_else(|| "ZzClawTerm MCP helper is unavailable; refresh agent status".to_string())
-            .and_then(|path| {
-                let server = serde_json::json!({ "command": path.to_string_lossy(), "args": [] });
-                let config = match client {
-                    "codex" => serde_json::json!({ "mcp_servers": { "zzclawterm": server } }),
-                    "claude" | "cursor" => {
-                        serde_json::json!({ "mcpServers": { "zzclawterm": server } })
-                    }
-                    _ => return Err("Unsupported MCP client".to_string()),
-                };
-                serde_json::to_string_pretty(&config).map_err(|error| error.to_string())
-            });
+        let result = if self.http_mcp_settings().transport
+            == zzclawterm_core::ai::mcp_http::McpTransport::StreamableHttp
+        {
+            self.desktop_controller
+                .as_ref()
+                .and_then(|controller| controller.upgrade())
+                .ok_or_else(|| "HTTP MCP is unavailable".to_owned())
+                .and_then(|controller| controller.read(cx).http_mcp_config(client))
+        } else if matches!(
+            self.http_mcp_settings().transport,
+            zzclawterm_core::ai::mcp_http::McpTransport::Unknown(_)
+        ) {
+            Err("Unsupported MCP transport".to_owned())
+        } else {
+            self.ai
+                .agent_management_view()
+                .mcp_helper_path
+                .as_ref()
+                .ok_or_else(|| {
+                    "ZzClawTerm MCP helper is unavailable; refresh agent status".to_string()
+                })
+                .and_then(|path| {
+                    zzclawterm_core::ai::mcp_client::client_config(
+                        &zzclawterm_core::ai::mcp_client::McpClient::from(client.to_owned()),
+                        zzclawterm_core::ai::mcp_client::ConfigTransport::Stdio {
+                            command: &path.to_string_lossy(),
+                        },
+                    )
+                    .map_err(str::to_owned)
+                })
+        };
         match result {
             Ok(config) => {
                 self.copy_text_with_feedback("copy-mcp-config", config, cx);
@@ -128,6 +212,20 @@ impl ZzClawTermApp {
                 );
             }
         }
+        self.request_settings_panel_refresh(cx);
+    }
+
+    pub(in crate::features) fn set_mcp_config_client(
+        &mut self,
+        value: &str,
+        cx: &mut Context<Self>,
+    ) {
+        let client = zzclawterm_core::ai::mcp_client::McpClient::from(value.to_owned());
+        if !client.supports(&self.ai.settings_config().external_mcp.transport) {
+            return;
+        }
+        self.ai.set_settings_mcp_client(client);
+        self.persist_ai_settings_now(cx);
         self.request_settings_panel_refresh(cx);
     }
 

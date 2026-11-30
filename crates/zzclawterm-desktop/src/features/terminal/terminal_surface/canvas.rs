@@ -77,7 +77,7 @@ impl ZzClawTermApp {
         if !self.terminal.input.focus.is_focused(window) {
             return;
         }
-        self.mark_user_activity();
+
         if self.handle_terminal_local_mode_key(event, cx) {
             cx.stop_propagation();
             return;
@@ -721,6 +721,7 @@ impl ZzClawTermApp {
         // Menus and terminal chrome inherit the UI typography. Terminal text
         // surfaces set their own font so it cannot leak into popup labels.
         let canvas = div()
+            .debug_selector(|| format!("terminal-canvas-{session_id}"))
             .flex_1()
             .h_full()
             .min_h_0()
@@ -768,7 +769,6 @@ impl ZzClawTermApp {
                             && this.send_terminal_key_release_event(event, cx)
                         {
                             cx.stop_propagation();
-                            this.mark_user_activity();
                         }
                     }))
                     // Empty-workspace bootstrap actions stay available when no session is selected.
@@ -918,6 +918,7 @@ impl ZzClawTermApp {
                                     cx.listener(
                                         move |this, event: &gpui::MouseDownEvent, window, cx| {
                                             this.activate_workspace_pane(session_id.clone(), cx);
+                                            this.clear_terminal_context_word();
                                             window.focus(&this.terminal.input.focus, cx);
                                             if let Some(cell) = this
                                                 .point_to_terminal_cell_for_session(
@@ -951,7 +952,11 @@ impl ZzClawTermApp {
                                                     this.clear_terminal_selection(cx);
                                                 }
                                                 zzclawterm_core::TerminalRightClickAction::Menu => {
-                                                    this.prepare_terminal_context_menu(cx);
+                                                    this.prepare_terminal_context_menu(
+                                                        &session_id,
+                                                        event.position,
+                                                        cx,
+                                                    );
                                                 }
                                                 zzclawterm_core::TerminalRightClickAction::None => {}
                                             }
@@ -1411,6 +1416,7 @@ fn terminal_canvas_session_kind_label(config: &SessionLaunchConfig) -> &'static 
     match config {
         SessionLaunchConfig::Local(_) => "Local",
         SessionLaunchConfig::Ssh(_) => "SSH",
+        SessionLaunchConfig::Mosh(_) => "Mosh",
         SessionLaunchConfig::Telnet(config) if config.raw_tcp => "Raw TCP",
         SessionLaunchConfig::Telnet(_) => "Telnet",
         SessionLaunchConfig::Serial(_) => "Serial",

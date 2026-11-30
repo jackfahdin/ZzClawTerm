@@ -8,6 +8,7 @@ import hashlib
 import json
 import sys
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import package_native
 import artifact_catalog
@@ -33,13 +34,38 @@ UPDATER_ARTIFACTS = {
     "windows-x86_64-nsis": "ZzClawTerm_{version}_windows_x64-setup.exe",
     "windows-aarch64": "ZzClawTerm_{version}_windows_arm64-setup.exe",
     "windows-aarch64-nsis": "ZzClawTerm_{version}_windows_arm64-setup.exe",
+    "windows-x86_64-portable": "ZzClawTerm_{version}_windows_x64_portable.zip",
+    "windows-aarch64-portable": "ZzClawTerm_{version}_windows_arm64_portable.zip",
 }
 
-CHANNEL_MANIFEST_NAMES = ("latest.json", "downloads.json")
+LINUX_PACKAGE_UPDATES = {
+    "linux-x86_64-deb": "ZzClawTerm_{version}_linux_x64.deb",
+    "linux-aarch64-deb": "ZzClawTerm_{version}_linux_arm64.deb",
+    "linux-x86_64-rpm": "ZzClawTerm_{version}_linux_x64.rpm",
+    "linux-aarch64-rpm": "ZzClawTerm_{version}_linux_arm64.rpm",
+}
+FOCAL_PACKAGE_UPDATES = {
+    "linux-x86_64-deb-glibc231": "ZzClawTerm_{version}_linux_x64_glibc231.deb",
+}
 
-# 滚动快照 tag。预览通道的客户端从这个 tag 取 latest.json，具体装哪个版本由
-# 清单里的 version 决定，因此产物 URL 必须走 /releases/download/<tag>/。
-SNAPSHOT_TAG = "continuous-build"
+MSI_ARTIFACTS = {
+    "windows-x86_64-msi": "ZzClawTerm_{version}_windows_x64.msi",
+    "windows-aarch64-msi": "ZzClawTerm_{version}_windows_arm64.msi",
+}
+
+
+def download_artifacts(version: str) -> dict[str, str]:
+    msi = MSI_ARTIFACTS if package_native.includes_windows_msi(version) else {}
+    return {**DOWNLOAD_ARTIFACTS, **msi}
+
+
+def updater_artifacts(version: str, *, include_focal: bool = False) -> dict[str, str]:
+    msi = MSI_ARTIFACTS if package_native.includes_windows_msi(version) else {}
+    return {**UPDATER_ARTIFACTS, **LINUX_PACKAGE_UPDATES, **msi,
+            **(FOCAL_PACKAGE_UPDATES if include_focal else {})}
+
+
+CHANNEL_MANIFEST_NAMES = ("latest.json", "downloads.json")
 
 
 def sha256(path: Path) -> str:
@@ -54,14 +80,27 @@ def expected_artifacts(version: str, *, include_focal: bool = False) -> set[str]
     return artifact_catalog.expected(version, include_focal=include_focal)
 
 
-def updater_artifacts(version: str) -> dict[str, str]:
-    package_native.validate_version(version)
-    return UPDATER_ARTIFACTS
+def canonical_base_url(base_url: str) -> str:
+    parsed = urlsplit(base_url)
+    if (
+        parsed.scheme != "https"
+        or parsed.hostname != "downloads.zzclawterm.app"
+        or parsed.port is not None
+        or parsed.username is not None
+        or parsed.password is not None
+        or parsed.path not in ("", "/")
+        or parsed.query
+        or parsed.fragment
+    ):
+        raise ValueError(
+            "release base URL must be the canonical origin "
+            "https://downloads.zzclawterm.app"
+        )
+    return "https://downloads.zzclawterm.app"
 
 
-def download_artifacts(version: str) -> dict[str, str]:
-    package_native.validate_version(version)
-    return DOWNLOAD_ARTIFACTS
+def artifact_url(base_url: str, tag: str, filename: str) -> str:
+    return f"{canonical_base_url(base_url)}/releases/{tag}/{filename}"
 
 
 def validate_release_manifest(
@@ -74,6 +113,7 @@ def validate_release_manifest(
     integrity_field: str,
 ) -> set[str]:
     version = package_native.validate_version(version)
+    base_url = canonical_base_url(base_url)
     if tag != f"v{version}":
         raise ValueError(f"release tag {tag} does not match version {version}")
     if manifest.get("version") != version:
@@ -81,6 +121,7 @@ def validate_release_manifest(
     platforms = manifest.get("platforms")
     if not isinstance(platforms, dict) or set(platforms) != set(artifacts):
         raise ValueError("release manifest platform table is incomplete")
+
     urls: set[str] = set()
     for platform, template in artifacts.items():
         entry = platforms.get(platform)
@@ -97,14 +138,9 @@ def validate_release_manifest(
     return urls
 
 
-def artifact_url(base_url: str, tag: str, filename: str) -> str:
-    # GitHub Releases asset download URL. `base_url` is the repository URL.
-    return f"{base_url.rstrip('/')}/releases/download/{tag}/{filename}"
-
-
 def channel_manifest_destinations(version: str) -> dict[str, str]:
     version = package_native.validate_version(version)
-    prefix = "channels/preview/" if "-" in version else ""
+    prefix = "channels/preview/" if package_native.parse_version(version).group("pre") else ""
     return {name: f"{prefix}{name}" for name in CHANNEL_MANIFEST_NAMES}
 
 
@@ -119,15 +155,8 @@ def generate(
     include_focal: bool = False,
 ) -> tuple[dict[str, object], dict[str, object]]:
     version = package_native.validate_version(version)
-    if tag == SNAPSHOT_TAG:
-        # 快照 tag 是滚动的，不接受 "tag == v<version>" 这条约束；但只有预发布
-        # 版本号才会被预览通道接受，正式版本号的清单没有客户端会读，还会让更旧的
-        # 预览版本看到一条装不上的更新。
-        if "-" not in version:
-            raise ValueError(
-                f"snapshot manifests require a prerelease version, got {version}"
-            )
-    elif tag != f"v{version}":
+    base_url = canonical_base_url(base_url)
+    if tag != f"v{version}":
         raise ValueError(f"release tag {tag} does not match version {version}")
 
     expected = expected_artifacts(version, include_focal=include_focal)
@@ -142,7 +171,7 @@ def generate(
     (directory / "SHA256SUMS").write_text(checksum_text, encoding="utf-8")
 
     downloads: dict[str, dict[str, str]] = {}
-    for platform, template in DOWNLOAD_ARTIFACTS.items():
+    for platform, template in download_artifacts(version).items():
         filename = template.format(version=version)
         downloads[platform] = {
             "url": artifact_url(base_url, tag, filename),
@@ -151,7 +180,7 @@ def generate(
 
     updater: dict[str, dict[str, str]] = {}
     signature_cache: dict[str, str] = {}
-    for platform, template in UPDATER_ARTIFACTS.items():
+    for platform, template in updater_artifacts(version, include_focal=include_focal).items():
         filename = template.format(version=version)
         if filename not in signature_cache:
             signature_path = directory / f"{filename}.sig"

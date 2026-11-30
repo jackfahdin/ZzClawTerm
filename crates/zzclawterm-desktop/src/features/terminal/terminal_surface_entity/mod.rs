@@ -454,6 +454,7 @@ pub(in crate::features) struct TerminalSurface {
     wheel_zoom: TerminalWheelZoom,
     display_offset: usize,
     scroll_snapshot_pending: bool,
+    wrap_layout_pending: bool,
     scrollback_len: usize,
     viewport_rows: usize,
     has_new_while_scrolled: bool,
@@ -551,6 +552,7 @@ impl TerminalSurface {
             wheel_zoom: TerminalWheelZoom::default(),
             display_offset: 0,
             scroll_snapshot_pending: false,
+            wrap_layout_pending: false,
             scrollback_len: 0,
             viewport_rows: 1,
             has_new_while_scrolled: false,
@@ -660,6 +662,9 @@ impl TerminalSurface {
         viewport_rows: usize,
         scrollback_len: usize,
     ) -> Option<Arc<TerminalSnapshot>> {
+        if self.wrap_layout_pending {
+            return None;
+        }
         self.snapshot
             .as_ref()
             .filter(|snapshot| {
@@ -702,6 +707,9 @@ impl TerminalSurface {
         viewport_rows: usize,
         scrollback_len: usize,
     ) -> Option<Arc<TerminalSnapshot>> {
+        if self.wrap_layout_pending {
+            return None;
+        }
         self.snapshot
             .as_ref()
             .filter(|snapshot| {
@@ -864,10 +872,11 @@ impl TerminalSurface {
         let desired_show_cursor = show_cursor
             && !terminal_visual_scroll_active_for_state(scroll_offset, scroll_residual_lines);
         self.advance_history(history);
-        let retained_rows_should_reset = self
-            .snapshot
-            .as_ref()
-            .is_some_and(|old| old.display_rows != snapshot.display_rows)
+        let retained_rows_should_reset = self.wrap_layout_pending
+            || self.snapshot.as_ref().is_some_and(|old| {
+                old.display_rows != snapshot.display_rows
+                    || old.logical_lines.is_some() != snapshot.logical_lines.is_some()
+            })
             || self.retained_rows_should_reset(
                 snapshot.as_ref(),
                 history,
@@ -897,6 +906,7 @@ impl TerminalSurface {
         {
             return false;
         }
+        self.wrap_layout_pending = false;
         if retained_rows_should_reset {
             self.clear_retained_scroll_state();
         }
@@ -2523,6 +2533,9 @@ impl TerminalSurface {
         &mut self,
         state: TerminalScrollVisualState,
     ) -> bool {
+        if self.wrap_layout_pending {
+            return false;
+        }
         self.advance_history(state.history);
         if state.history.preserves_coordinates_from(self.history)
             && self.has_snapshot_covering_display_offset(
@@ -2752,6 +2765,9 @@ impl TerminalSurface {
     }
 
     fn can_handle_scroll_wheel_locally(&self) -> bool {
+        if self.wrap_layout_pending {
+            return false;
+        }
         self.local_mode_cursor.is_some()
             || (!self.protocol_state.mouse_reporting
                 && self.protocol_state.alternate_scroll_payload(1).is_none())
@@ -3491,23 +3507,41 @@ impl Render for TerminalSurface {
 
         let mut gutter_width = 0.0;
         let gutter = if gutter_enabled {
+            let snapshot_line_number_digits = terminal_line_number_digits(snapshot.as_ref());
+            let line_number_digits = self.max_line_number_digits.max(snapshot_line_number_digits);
             let gutter_metrics = terminal_gutter_metrics(
                 cell_w,
                 self.show_timestamps,
                 terminal_timestamp_format_width_chars(&self.timestamp_format),
                 self.show_line_numbers,
-                self.max_line_number_digits
-                    .max(terminal_line_number_digits(snapshot.as_ref())),
+                line_number_digits,
                 self.show_command_blocks,
             );
             let timestamp_formatter = TerminalTimestampFormatter::new(&self.timestamp_format);
-            let line_number_digits = self
-                .max_line_number_digits
-                .max(terminal_line_number_digits(snapshot.as_ref()));
             let ts_w = gutter_metrics.timestamp_width;
             let ln_w = gutter_metrics.line_number_width;
             let gutter_viewport_width = gutter_metrics.total_width();
             gutter_width = gutter_viewport_width;
+            if terminal_geometry_diagnostics_enabled() {
+                tracing::info!(
+                    diagnostic = "terminal_gutter_geometry",
+                    session_id = %self.session_id,
+                    total_rows = snapshot.total_rows,
+                    snapshot_rows = snapshot.row_count(),
+                    viewport_rows = snapshot.viewport_rows,
+                    display_offset = snapshot.display_offset,
+                    scrollback_len = snapshot.scrollback_len,
+                    snapshot_line_number_digits,
+                    retained_line_number_digits = self.max_line_number_digits,
+                    line_number_digits,
+                    line_number_width = ln_w,
+                    timestamp_width = ts_w,
+                    gutter_width,
+                    cell_width = cell_w,
+                    cols = snapshot.cols,
+                    "terminal gutter geometry"
+                );
+            }
             let abs_start = snapshot
                 .total_rows
                 .saturating_sub(snapshot.display_offset)

@@ -109,6 +109,13 @@ impl ZzClawTermApp {
                         return;
                     }
                 }
+                crate::models::WorkspaceTabId::Plugin(key) => {
+                    if let Some(detail) = self.plugins.details.get(&key) {
+                        let focus = detail.read(cx).focus.clone();
+                        window.focus(&focus, cx);
+                    }
+                    return;
+                }
                 crate::models::WorkspaceTabId::Settings => {
                     let focus = self.settings_panel.read(cx).focus_handle(cx);
                     if !focus.contains_focused(window, cx) {
@@ -154,6 +161,9 @@ impl ZzClawTermApp {
                 active,
                 endpoint: self.session.metadata(&session.id).and_then(|metadata| {
                     match &metadata.launch_config {
+                        SessionLaunchConfig::Mosh(config) => {
+                            Some((config.ssh.host.as_str(), config.ssh.port))
+                        }
                         SessionLaunchConfig::Ssh(config) => {
                             Some((config.host.as_str(), config.port))
                         }
@@ -200,6 +210,15 @@ impl ZzClawTermApp {
                         id: key,
                         title: t!("fileManager.tabTitle").to_string(),
                         subtitle: id,
+                        endpoint: None,
+                    });
+                }
+                crate::models::WorkspaceTabId::Plugin(id) => {
+                    session_items.push(QuickSwitchItem::Session {
+                        active: active_tab.as_deref() == Some(&key),
+                        id: key,
+                        title: id.id(),
+                        subtitle: t!("plugins.title").to_string(),
                         endpoint: None,
                     });
                 }
@@ -346,7 +365,7 @@ impl ZzClawTermApp {
     ) {
         let command_focus = window.focused(cx);
         self.close_quick_switch(cx);
-        self.mark_user_activity();
+
         match item {
             QuickSwitchItem::Extension { contribution, .. } => {
                 self.open_panel(crate::models::NavItem::Plugins, cx);

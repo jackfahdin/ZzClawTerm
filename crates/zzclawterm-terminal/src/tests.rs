@@ -515,6 +515,23 @@ fn osc7_sets_cwd() {
 }
 
 #[test]
+fn windows_directory_reports_are_literal_fragmented_cwd_effects_only() {
+    let mut screen = TerminalScreen::new(40, 3);
+    let input = "\x1b]9;9;\"D:\\中文 空格;100% ! \\\"\x1b\\";
+    for byte in input.as_bytes() {
+        screen.advance(&[*byte]);
+    }
+    assert_eq!(
+        screen.take_effects().cwd.as_deref(),
+        Some("D:\\中文 空格;100% ! \\")
+    );
+    assert!(screen.take_effects().cwd.is_none());
+    screen.advance(b"\x1b]9;9;relative\x07\x1b]9;notification\x07\x1b]9;9;C:\\x\ny\x07");
+    assert!(screen.take_effects().cwd.is_none());
+    assert_eq!(screen.cwd(), Some("D:\\中文 空格;100% ! \\"));
+}
+
+#[test]
 fn take_effects_consumes_cwd_edge() {
     let mut screen = TerminalScreen::new(40, 3);
     screen.advance(b"\x1b]7;file://host/home/user/proj\x07");
@@ -1128,6 +1145,20 @@ fn visual_bell_on_bel() {
     screen.advance(b"hi\x07");
     assert!(screen.take_visual_bell());
     assert!(!screen.take_visual_bell());
+}
+
+#[test]
+fn bell_effect_coalesces_bursts_and_does_not_ring_for_osc_terminators() {
+    let mut screen = TerminalScreen::new(20, 5);
+    screen.advance(b"plain output");
+    assert!(!screen.take_effects().bell);
+    screen.advance(b"\x07\x07\x07");
+    assert!(screen.take_effects().bell);
+    assert!(!screen.take_effects().bell);
+    screen.advance(b"\x1b]2;title\x07\x1b]8;;https://example.com\x07");
+    let effects = screen.take_effects();
+    assert_eq!(effects.title.as_deref(), Some("title"));
+    assert!(!effects.bell);
 }
 
 #[test]

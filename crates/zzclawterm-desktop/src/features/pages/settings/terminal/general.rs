@@ -25,6 +25,9 @@ impl SettingsPanel {
         let encoding = zzclawterm_core::character_encoding::CharacterEncoding::parse(&raw_encoding)
             .map(|encoding| encoding.label().to_string())
             .unwrap_or(raw_encoding);
+        let x11_display_input = self
+            .existing_text_input_box("settings.terminal.x11-display", false)
+            .into_any_element();
         let timestamp_format_input = self
             .existing_text_input_box("settings.terminal.timestamp-format", false)
             .into_any_element();
@@ -51,8 +54,19 @@ impl SettingsPanel {
                     .child(settings_form_row(
                         palette,
                         t!("settings.scrollbackLines"),
-                        Some(SharedString::from(t!("settings.scrollbackLinesDesc"))),
+                        None,
                         self.existing_number_input_box("settings.number.terminal-scrollback-lines"),
+                    ))
+                    .child(settings_form_row(
+                        palette,
+                        t!("settings.terminalBell"),
+                        Some(SharedString::from(t!("settings.terminalBellDesc"))),
+                        settings_switch(
+                            palette,
+                            "terminal-bell",
+                            self.settings.summary().terminal_bell_enabled,
+                            cx.listener(|this, _, _, cx| this.toggle_terminal_bell(cx)),
+                        ),
                     ))
                     .child(settings_form_row(
                         palette,
@@ -89,6 +103,57 @@ impl SettingsPanel {
                     ))
                     .child(settings_form_row(
                         palette,
+                        t!("x11.mode"),
+                        Some(SharedString::from(t!("x11.sharedDescription"))),
+                        self.settings_select_control(
+                            "settings.terminal.x11-mode",
+                            {
+                                let mut modes = vec![
+                                    ZzClawSelectOption::new("auto", t!("x11.auto")),
+                                    ZzClawSelectOption::new("external", t!("x11.external")),
+                                ];
+                                if cfg!(all(windows, target_arch = "x86_64")) {
+                                    modes.push(ZzClawSelectOption::new(
+                                        "managed",
+                                        t!("x11.managed"),
+                                    ));
+                                }
+                                modes
+                            },
+                            self.settings.summary().x11_mode.as_str().to_owned(),
+                            false,
+                            cx,
+                        ),
+                    ))
+                    .when(cfg!(all(windows, target_arch = "x86_64")), |this| {
+                        this.child(settings_form_row(
+                            palette,
+                            t!("x11.clipboard"),
+                            Some(SharedString::from(t!("x11.clipboardDescription"))),
+                            settings_switch(
+                                palette,
+                                "x11-clipboard",
+                                self.settings.summary().x11_clipboard,
+                                cx.listener(|this, _, _, cx| this.toggle_x11_clipboard(cx)),
+                            ),
+                        ))
+                    })
+                    .child(
+                        div()
+                            .flex()
+                            .flex_col()
+                            .gap_2()
+                            .child(terminal_settings_field_meta(
+                                palette,
+                                "settings-x11-display-help",
+                                t!("settings.x11Display"),
+                                t!("settings.x11DisplayDesc"),
+                                t!("settings.x11DisplayHelp"),
+                            ))
+                            .child(div().w_full().max_w(px(520.)).child(x11_display_input)),
+                    )
+                    .child(settings_form_row(
+                        palette,
                         t!("settings.zebraStripes"),
                         Some(SharedString::from(t!("settings.zebraStripesDesc"))),
                         settings_switch(
@@ -110,9 +175,7 @@ impl SettingsPanel {
                                     .child(settings_form_row(
                                         palette,
                                         t!("settings.zebraStripesByRow"),
-                                        Some(SharedString::from(t!(
-                                            "settings.zebraStripesByRowDesc"
-                                        ))),
+                                        None,
                                         settings_switch(
                                             palette,
                                             "terminal-zebra-stripes-by-row",
@@ -207,7 +270,7 @@ impl SettingsPanel {
                     .child(settings_form_row(
                         palette,
                         t!("settings.serialReconnectEnter"),
-                        Some(SharedString::from(t!("settings.serialReconnectEnterDesc"))),
+                        None,
                         settings_switch(
                             palette,
                             "terminal-serial-reconnect-send-enter",

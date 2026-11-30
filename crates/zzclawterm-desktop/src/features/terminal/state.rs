@@ -15,6 +15,7 @@ use zzclawterm_terminal::{TerminalOutputDecoder, TerminalScreen};
 use zzclawterm_ui::ZzClawDocumentEditorState;
 
 use super::assist_state::TerminalAssistState;
+use super::bell::TerminalBellState;
 use super::command_suggestions::paste::SuggestionPasteContext;
 use super::editing_state::TerminalEditingState;
 use super::ime_state::TerminalImeState;
@@ -29,6 +30,7 @@ use crate::models::{
 };
 
 pub(in crate::features) struct TerminalFeatureState {
+    pub(super) bell: TerminalBellState,
     pub(super) search: TerminalSearchState,
     pub(super) view: TerminalViewRuntimeState,
     pub(super) input: TerminalInputState,
@@ -378,10 +380,18 @@ impl TerminalActionLinkHoverState {
     }
 }
 
+/// Word resolved from the right-click position for highlight-only menu entries.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) struct TerminalContextWord {
+    pub(super) session_id: String,
+    pub(super) text: String,
+}
+
 /// Terminal actions overlay and context menu.
 pub(super) struct TerminalMenuState {
     pub(super) actions_open: bool,
     pub(super) actions_focus: FocusHandle,
+    pub(super) context_word: Option<TerminalContextWord>,
     pub(super) action_link_menu: Option<ActionLinkMenuState>,
     pub(super) action_link_menu_generation: u64,
     pub(super) action_link_tooltip: Option<ActionLinkTooltipState>,
@@ -483,6 +493,7 @@ impl TerminalFeatureState {
         focus: TerminalFeatureFocus,
     ) -> Self {
         Self {
+            bell: TerminalBellState::default(),
             search: TerminalSearchState {
                 open: false,
                 query: String::new(),
@@ -559,6 +570,7 @@ impl TerminalFeatureState {
             menus: TerminalMenuState {
                 actions_open: false,
                 actions_focus: focus.actions,
+                context_word: None,
                 action_link_menu: None,
                 action_link_menu_generation: 0,
                 action_link_tooltip: None,
@@ -651,6 +663,7 @@ impl TerminalFeatureState {
         self.selection.click_anchor = None;
         let had_interaction = self.selection.selection.take().is_some()
             || self.selection.dragging
+            || self.menus.context_word.is_some()
             || self.menus.action_link_menu.is_some()
             || self.menus.action_link_tooltip.is_some();
         self.selection.text.invalidate();
@@ -663,6 +676,7 @@ impl TerminalFeatureState {
         self.menus.action_link_menu = None;
         self.menus.action_link_tooltip = None;
         self.menus.action_link_hover_pending = None;
+        self.menus.context_word = None;
         had_interaction
     }
 

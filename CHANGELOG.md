@@ -1,30 +1,115 @@
-# 更新日志
+# Changelog
 
-本项目自发版流程建立本文件起，每次发版前在版本号提交中同步维护对应章节，
-发布工作流会把匹配标签的章节自动注入 GitHub Release 描述（自动生成的提交
-列表附在其后）。章节格式遵循 Keep a Changelog，按「新增 / 变更 / 修复」
-分节；条目面向用户描述行为变化，不照抄提交信息。
+Notable changes are grouped by release tag. Unreleased entries, when present,
+cover changes after the latest tag, v2.0.9. Dates follow tagged commits;
+a tag may exist before its GitHub Release is published.
 
-0.0.2 至 0.1.1 的历史版本未整理，仅保留首个版本说明作为锚点。
+Version 2.x is the native GPUI desktop application. Version 1.x entries describe
+the earlier Tauri/WebView application, including its historical web beta. The
+1.x stable line and 2.0.0 previews were developed in parallel. Earlier entries
+are preserved from the original changelog and may retain historical release dates.
 
-## [Unreleased]
+The documentation site publishes the same releases in English and Simplified Chinese
+in `docs-site/src/data/changelogData.ts`; update both locations when preparing a release.
+
+## [2.0.9] - 2026-11-29
 
 ### Added
 
-- **connections:** Add an "Open new connections after saving" preference so a newly created connection starts as soon as it is saved; editing an existing connection is unaffected.
-- **terminal:** Add an action-link option that inserts command actions into the terminal input line instead of running them. Opening links, copy and paste actions keep their behavior.
-- **credentials:** Suggest OTP entries whose prompt pattern matches and generate the code when picked.
+- **mosh:** Add native Mosh connections with SSH bootstrap, UDP recovery, local prediction, and auxiliary SSH/SFTP services.
+- **remote-desktop:** Add SPICE connections with TCP/TLS, virt-viewer imports, multiple displays, clipboard, file sending, and playback audio.
+- **rdp:** Add local-resource redirection controls and fullscreen sessions, with resource availability depending on the selected backend and platform.
+- **ssh:** Support imported OpenSSH ED25519-SK and ECDSA-SK hardware-key references with FIDO2 PIN and touch prompts.
+- **ssh:** Add an explicit openEuler GM preset for SM2/SM3 and SM4-CTR, optional custom SM4-CBC selection, and SM2 OpenSSH/PKCS#8 key imports.
+- **ssh:** Select allowed SSH Agent login identities separately for each SSH or Mosh connection.
+- **x11:** Add managed Windows X11 components and system XQuartz/Xorg discovery; start the shared managed server on authenticated use and stop it after idle.
+- **ai:** Integrate Codex, Claude Code, Gemini CLI, OpenCode, and custom ACP agents, with setup feedback and approval controls.
+- **mcp:** Add authenticated loopback Streamable HTTP alongside stdio, client configuration helpers, and an activity viewer.
+- **terminal:** Support streamed and cropped Kitty images, system sounds for BEL, and a Free Type setting for mouse cursor positioning and selection-based Shell editing.
+- **commands:** Add a command send bar with independent tabs, selectable target sessions, and clearer synchronized-input controls.
+- **files:** Add path completion, multiple text encodings in editors and previews, FTP external editing, upload restart, and a global external-editor auto-upload preference.
+- **settings:** Configure connection-type visibility and order, test translation-provider connections, and use Brazilian Portuguese UI and AI prompt catalogs.
+- **updates:** Install signed Linux deb/rpm updates through Polkit or sudo authorization and offer restart after successful installation.
 
 ### Changed
 
-- **credentials:** Offer only credentials whose prompt regex matches the prompt; an unmatched password prompt now shows no suggestion instead of every saved credential, and password autofill no longer offers the session's connection password.
+- **plugins:** Move extensions to the v2 manifest and SDK with signed catalog installs and scoped capabilities. Existing v1 directories are retained, but extensions require migration; application credentials, backups, and sync formats remain compatible.
+- **plugins:** Install independently released RDP, VNC, SPICE, and Android components from Plugins, with manual updates, rollback, and compatible versions retained across application upgrades.
+- **ui:** Add a contextual session toolbar, refresh plugin details and resource monitoring, use compact Docker lists, and share Markdown previews between notes and files.
+- **ai:** Streamline agent settings and the composer, separate reasoning controls, and improve selector feedback and theme focus styling.
+- **highlighting:** Add per-rule match options, session-rule priority, theme-specific foreground/background colors, and explicit apply controls while retaining drafts.
 
 ### Fixed
 
-- **credentials:** Keep manual password input out of command tracking when autofill is enabled and the credential vault is empty.
+- **security:** Count input across windows for idle locking and require master-password unlock before editing SSH keys.
+- **terminal:** Preserve output across reconnect failures and session closure, stabilize gutter width, apply wrap changes immediately, and correct alternate-screen scrolling and Kitty image lifecycle.
+- **input:** Recover Linux X11 input methods, track IME caret bounds, recognize localized and custom TUI credential prompts, and restore Free Type after readline history search.
+- **windows:** Synchronize local Shell directories for PowerShell, CMD, and Nushell, improve Shell-specific path quoting, and validate the native-architecture ConPTY host.
+- **files:** Prevent corrupt downloads by resuming only from task-owned checkpoints, improve FTP retry and conflict handling, resolve local/WSL parent paths, and preserve input focus around floating menus.
+- **remote-desktop:** Coordinate RDP redirect trust and target routes, keep clipboard publication session-owned, add mouse-accessible fullscreen exit controls, and make SPICE TLS optional.
+- **ai:** Restore embedded Codex MCP approvals and execution, handle interactive SQL commands, and improve Kimi tool-schema compatibility.
+- **settings:** Preserve workspace layout when applying settings and keep newly shipped UI languages when saving; serialize Android discovery and run the managed ADB server only while needed.
+- **linux:** Restore native package builds and bundle the OpenSSL runtime in AppImages.
 
-- **android:** Restart a stopped ADB server when the device tracker or a shell handshake finds it gone, instead of failing with a generic I/O error until something else starts ADB.
-- **terminal:** Select the first and last visible rows without autoscrolling the view; edge scrolling now starts only outside the text grid.
+### Performance
+
+- **transport:** Accelerate ZMODEM transfers and bound SSH/SFTP worker pools.
+- **remote-desktop:** Compose RDP frame submissions in the background to reduce UI-thread work.
+
+## [2.0.8] - 2026-11-22
+
+### Added
+
+- **ftp:** Add FTP connections with FTPS, ASCII transfer mode, and file browsing.
+- **terminal:** Add a read-only Local Mode with keyboard/mouse selection and frozen output following, toggled with Ctrl+Enter or macOS Command+Enter.
+- **terminal:** Add session keyword-highlight rules and a popup editor, command-block rail visibility, and an option to disable wheel-to-arrow emulation on the alternate screen.
+- **connections:** Add an "Open new connections after saving" preference; editing existing connections does not trigger auto-open.
+- **terminal:** Allow action-link commands to be inserted into the input line instead of executed immediately.
+- **credentials:** Suggest OTP entries whose prompt pattern matches and generate the code when selected.
+- **commands:** Add segmented quick-command sending while preserving literal line feeds and cancellation behavior.
+- **desktop:** Follow system appearance, add mouse-driven two-finger Android gestures, and show AI message copy buttons and timestamps.
+
+### Changed
+
+- **credentials:** Offer only credentials whose prompt regex matches; unmatched prompts show no suggestions, and password autofill no longer offers the session connection password.
+- **connections:** Organize batch editing by protocol, add missing ADB/FTP/SSH fields, and show longer connection descriptions.
+- **architecture:** Extract the bounded blocking executor and host-tools presentation into focused crates.
+
+### Fixed
+
+- **credentials:** Keep manual passwords out of command tracking with an empty vault, reject stale credential fills, and refresh expired OTP codes.
+- **terminal:** Correct Local Mode caret navigation, selection and session highlighting; refresh wheel routing after settings changes and allow Enter to reconnect from failure pages.
+- **ai:** Repair legacy chat snapshots, deduplicate saved assistant messages, and restore keyboard copying.
+- **files:** Harden FTP transfer and session handling; shut down application-owned ADB servers on exit with bounded cleanup.
+- **ui:** Correct floating-panel layering and pointer isolation, center child windows near snapped Windows parents, and allow plain keys in shortcut search.
+
+## [2.0.7] - 2026-11-20
+
+### Added
+
+- **network-tools:** Add a configurable TFTP service with a dedicated service panel.
+- **files:** Open the file manager directly from saved SSH connections, add upload/download shortcuts, and reveal local transfer paths in the system file manager.
+- **terminal:** Infer revocable command blocks from confirmed command echoes and returning prompts when explicit Shell markers are absent.
+- **ssh:** Add an explicit per-connection opt-in for short legacy RSA host keys used by some network devices; keep it disabled by default.
+- **import:** Complete WindTerm session, account, and optional quickbar imports.
+
+### Changed
+
+- **files:** Align file-manager navigation and dual-pane context menus with the file browser, and improve path scrolling and creation-dialog focus.
+- **terminal:** Group display controls in one menu, align search navigation with VS Code, and improve dark-theme highlight colors.
+
+### Fixed
+
+- **storage:** Require confirmation before rebuilding missing or damaged databases in the configured data directory, and preserve network-tool settings.
+- **serial:** Preserve reconnect settings without asking again, report actual disconnects, make wake input opt-in, and keep connect-time prompts in cloud snapshots.
+- **android:** Restart a stopped ADB server on connection failures instead of leaving device discovery or Shell sessions blocked.
+- **terminal:** Keep the first and last visible rows selectable without autoscrolling and retain command suggestions during synchronized input.
+- **ui:** Correct favorites and tab submenu placement, dim the parent for network-tool dialogs, and keep AI inline code readable in dark themes.
+- **network-tools:** Harden TFTP transfers and service shutdown; update TLS dependencies for RustSec advisories.
+
+### Performance
+
+- **remote-desktop:** Compose VNC framebuffer updates off the UI thread.
 
 ## [2.0.6] - 2026-11-17
 
@@ -115,125 +200,6 @@
 
 - **cloud-sync:** Defer replica migration, journal cleanup, and space reclamation until startup is idle.
 
-## [0.2.2] - 2026-11-14
-
-### 新增
-
-- **sync:** 同步上游 main 至 2ae09cc2（283 个提交的净差异），新增原生 Android/ADB 连接、设备 Shell、文件管理与 scrcpy 屏幕操作，并拆分 AI、MCP、云存储和更新器等模块。
-
-### 修复
-
-- **app:** 恢复随包 ConPTY 的应用入口配置，修复文件管理器工作区误接收终端输入，并让按显示行交替条纹在切换后立即刷新。
-- **build:** 更新并同步 GPUI 相关 fork；补齐 ConPTY、发布来源、快捷命令与便携更新测试，修复 updater 在非 Windows 环境的条件编译。
-- **ui:** 修复界面回归用例和更新日志版本归属，并提高 CI 中传输取消测试的调度稳定性。
-
-## [0.2.1] - 2026-11-06
-
-### 新增
-
-- **sync:** 同步上游 ZzClawTerm（219 个提交）：Cloud Sync V4 与 OpenDAL 存储支持、配置替换保护、tmux 集成、命令补全、连接搜索和会话诊断通知等。
-- **settings:** 「工作区 → 交互」新增「复制成功提示」开关（默认开启）；关闭后仍正常复制，但不再显示复制成功弹窗。
-
-### 修复
-
-- **terminal:** 修复命令历史同时从输入提交和终端接受事件记录导致的重复；连续重复执行同一命令仍按实际次数保留。
-- **build:** 便携版与安装版补齐 ConPTY 文件，并修复更新校验；编译期 fork 依赖统一迁移到 Jackfahdin 的 GitHub 仓库，修复镜像缺少锁定提交导致的 CI 失败。
-
-## [0.2.0] - 2026-10-28
-
-> 🎉 上游 ZzClawTerm 已正式将 GPUI 版本纳入 2.0 主线。ZzClawTerm 同步这一主线，以 GPUI 原生架构作为新的技术基线。
-
-### ✨ 新增
-
-- **sync:** 同步上游 main（v2.0.0 及后续修复）：GPUI 主线正式化、AI 自定义请求头、WSL UNC 工作目录浏览、云同步缓存与冲突处理、RDP 剪贴板增强、窗口装饰设置、同步历史格式化等。
-- **terminal:** 快捷动作交互升级：Ctrl/Cmd 或 Alt 悬停显示手型光标；Ctrl/Cmd+右键始终打开终端菜单，即使普通右键设为粘贴。
-
-### 🛠️ 变更
-
-- **terminal:** 快捷动作命令默认仅填入当前会话命令行，不自动执行、不跟随同步输入广播；已有未提交输入或交互程序中不会误发。
-- **docs:** 更新日志页增加章节图标、类型配色、最新版本标识与卡片高亮。
-
-## [0.1.6] - 2026-10-25
-
-### 新增
-
-- **sync:** 同步上游 ZzClawTerm（29 个提交）：连接编辑器保存功能完善、WSL 命令构造与工作目录处理、传输任务批量准入与排队、剪贴板输入处理、终端选择文本管理、AI 请求系统提示上下文、云同步快照 heads 管理、SFTP 目录下载增强、终端执行录制增强、ping 序列计数与数值模式语义高亮、对比度下限调整、Windows 应用版本资源、macOS 应用图标与标题栏双击缩放等。
-- **settings:** X11 增加剪贴板 / PRIMARY 选择、原生 OpenGL、DPI 等启动参数设置；后台查询 Windows IPv4 监听地址，展示可复制的当前及下次启动参数。
-
-### 修复
-
-- **connections:** 本地终端编辑器从下拉选择 shell 预设（PowerShell / 命令提示符 / Bash / WSL / Windows Terminal）后，路径输入框同步显示对应程序，不再停留空白。
-- **connections:** 新建本地终端连接的默认名按所选 shell 派生（预设用本地化名称，自定义路径取文件名去 `.exe`），不再一律叫 "Local Terminal"。
-- **desktop:** 左键点击建议框外部或终端失焦时，正确关闭命令建议弹窗。
-- **ci:** 修复 Gitee Release 查询返回空值导致的同步失败。
-
-## [0.1.5] - 2026-10-21
-
-### 新增
-
-- **sync:** 同步上游 ZzClawTerm（40 个提交）：双栏文件管理器、终端快照逻辑行号管理、WindTerm Dark/Light 主题、设置面板可见性管理与远程监控子页、连接用户名来源处理、会话重试与标签页放置、标签页关闭按钮、内置编辑器字体大小配置、文档语言识别等。
-- **settings:** 新增「设置 → 终端 → X11」子页：状态区以居中 X11 大图标着色显示运行状态（运行中高亮、未运行灰色，悬浮图标查看运行状态、Display、程序路径等详情）；本地 DISPLAY 地址与 X Server 路径配置迁入该页。
-- **settings:** X Server 路径改为下拉选择（「ZzXsrv（默认）」自动探测 /「自定义」），自定义模式提供原生文件浏览按钮，并对路径做有效性校验（须为存在的 vcxsrv.exe，否则阻止应用设置）。
-- **settings:** 新增「显示 X Server 托盘图标」开关（默认开启，关闭时以 `-notrayicon` 启动新实例）；当运行中的托管实例与该开关不一致时，开关下方显示红色「重启 X Server 后生效」警示。
-
-### 变更
-
-- **terminal:** X Server 管理简化为单一总开关「启用 X Server」（MobaXterm 同款语义，默认开启）：随应用启动拉起、退出时联动关闭，运行中若服务器意外退出，下一个勾选 X11 转发的连接会自动兜底拉起；原「连接时按需启动」独立开关移除，降级为内部恒生效行为。
-- **terminal:** 「启用 X Server」总开关立即生效：开启即后台启动 X Server，关闭即停止由本应用拉起的实例（外部服务器不受影响），不再等下次启动。
-- **settings:** 「本地 X11 DISPLAY」说明文案改为明确其语义（SSH X11 转发回连的本地 display，端口 = 6000 + display 号，默认 localhost:0 适用于托管 ZzXsrv）。
-- **ui:** 移除侧边栏按钮的选中指示条。
-
-### 修复
-
-- **desktop:** 右键点击建议框外部或终端失焦时，正确关闭命令建议弹窗。
-- **build:** 随包分发的 ZzXsrv 升级至 21.1.16.2，修复启动 X Server 时 xkbcomp 经 cmd.exe 执行导致的控制台窗口闪烁。
-
-## [0.1.4] - 2026-10-19
-
-### 新增
-
-- **sync:** 同步上游 ZzClawTerm（82 个提交）：自定义主题管理与 CSS 颜色解析、主题编辑器对比度处理、标签页拖动排序与溢出滚动、终端滚轮缩放、Telnet 保活间隔配置、远程桌面按键绑定与上传资源管理、云同步协作取消与损坏快照诊断恢复、传输进度上报、编辑器保存权限保留、Windows Terminal 设置兼容（jsonc-parser）、Alt-as-meta 键处理、滚动历史状态管理等。
-- **build:** 全部 fork 依赖（含新增的 portable-pty）统一指向 GitCode 镜像，不再直接依赖 nyakang 的仓库。
-
-### 修复
-
-- **ui:** 修复连接图标弹层背景透出与列表滚动、标签页与菜单的若干交互问题（随上游同步）。
-
-## [0.1.3] - 2026-10-09
-
-### 新增
-
-- **update:** 新增 Gitee 更新来源，自动模式按 Gitee → GitCode → GitHub 顺序检查更新与下载安装包。
-- **sync:** 同步上游 ZzClawTerm（15 个提交）：快捷命令分类拖拽与「全部」分类落点、终端渲染性能优化（glyph 支持、样式 span 渲染重构）、终端输出 `*`/`**` 空闲 50ms 自动补写、会话文本滚动缓冲限制、连接密码保存/读取保留空白字符、云同步快照密钥解密重构、v1 图标调色板与服务器图标恢复、非 ASCII 字体名渲染修复等。
-
-### 变更
-
-- **ci:** 取消 GitCode/Gitee 的 CI 大附件上传（跨境链路不稳定），仅保留代码与 tag 同步；Release 附件改由本机脚本 `scripts/release/mirror_gitee.py` 在国内网络镜像。
-
-### 修复
-
-- **app:** 单实例激活连接在应答后优雅关闭，避免对端（尤其是 macOS）偶发收不到 ACK。
-
-## [0.1.2] - 2026-10-08
-
-### 新增
-
-- **sync:** 同步上游 ZzClawTerm 至 v2.0.0-preview.5（82 个提交）：V1 插件系统、Hex 编辑器、终端标签页拖拽、传输文件拖拽导入/导出与批量删除、字符编码支持、串口自定义波特率、终端命令导航与关键词语义高亮、快捷命令分类管理、连接资产文件夹折叠等。
-- **terminal:** 连接密码凭据自动填充（填充前需确认），终端输入行 Tab 补全重同步。
-- **ai:** AI 代理 JSON 协议、执行策略与历史管理增强，全局代理设置。
-- **remote-desktop:** RDP 支持 RA2_256 服务器证书校验。
-- **recording:** 会话录制支持 rekeying 与断连处理。
-
-### 变更
-
-- **release:** Release 描述自动附带人工维护的中文更新日志（本文件对应章节）。
-
-## [0.0.1] - 2026-09-08
-
-### 新增
-
-- **release:** ZzClawTerm 首个版本。项目 fork 自 [ZzClawTerm](https://github.com/nyakang/zzclawterm)，在一个工作区中提供 SSH、本地终端、Telnet、串口、RDP、VNC、SFTP、隧道、OTP、AI 辅助以及加密同步与备份。
-
 ## [2.0.3] - 2026-11-08
 
 ### Added
@@ -286,7 +252,7 @@
 ### Fixed
 
 - **tmux:** Bound queued input, preserve focus and undo shortcuts, recover failed takeovers, and reject modem transfers during control-mode takeover.
-- **backup:** Wrap the vault key with the password of an encrypted .zz backup.
+- **backup:** Wrap the vault key with the password of an encrypted .nya backup.
 - **cloud-sync:** Preserve WebDAV methods and bodies across redirects, constrain credential forwarding, and refresh Digest signatures.
 - **settings:** Persist word separators, surface validation blockers, validate theme drafts, and avoid sidebar resize panics and jumps.
 - **commands:** Preserve imported WindTerm multiline commands and backslashes; improve quick-switch name and IP matching.
@@ -1379,7 +1345,7 @@
 - **cloud-sync:** Implement operation timeouts and enhance error handling for storage operations.
 - **cloud-sync:** Add WebDAV Digest authentication support.
 - **cloud-sync:** Implement an automatic retry mechanism for cloud sync operations.
-- **backup:** Update the backup file extension from `.dgfy` to `.zz`.
+- **backup:** Update the backup file extension from `.dgfy` to `.nya`.
 - **header:** Rename the menu label from `New SSH Connection` to `New Session`.
 
 ### Fixed

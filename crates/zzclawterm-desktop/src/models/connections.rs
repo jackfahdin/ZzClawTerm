@@ -1,3 +1,4 @@
+pub(crate) mod mosh;
 pub(crate) mod spice;
 
 use futures::channel::mpsc::UnboundedReceiver;
@@ -112,6 +113,10 @@ pub(crate) enum ConnectionEditorCredentialOverlay {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub(crate) enum ConnectionEditorField {
+    MoshServerPath,
+    MoshUdpHost,
+    MoshPortStart,
+    MoshPortEnd,
     Name,
     NewTag,
     NewGroupName,
@@ -176,7 +181,11 @@ impl ConnectionEditorField {
             Self::AndroidMaxSize | Self::AndroidFps | Self::AndroidBitRate => {
                 ConnectionEditorSection::AndroidScreen
             }
-            Self::Name
+            Self::MoshServerPath
+            | Self::MoshUdpHost
+            | Self::MoshPortStart
+            | Self::MoshPortEnd
+            | Self::Name
             | Self::NewTag
             | Self::NewGroupName
             | Self::Description
@@ -306,6 +315,7 @@ pub(crate) fn serial_session_title(
 
 #[derive(Clone, PartialEq, Eq)]
 pub(crate) struct ConnectionEditorState {
+    pub(crate) mosh: mosh::MoshEditorDraft,
     /// "Default session settings" mode: the same editor surface minus the
     /// basic-info tab, saving reusable parameters instead of a connection.
     pub(crate) defaults_mode: bool,
@@ -377,6 +387,9 @@ pub(crate) struct ConnectionEditorState {
     pub(crate) x11_forwarding: bool,
     pub(crate) dynamic_tab_title: bool,
     pub(crate) agent_endpoint: zzclawterm_core::SshAgentEndpoint,
+    pub(crate) agent_auth_policy:
+        zzclawterm_core::models::connection::agent_auth::SshAgentAuthPolicy,
+    pub(crate) agent_picker_purpose: AgentIdentityPickerPurpose,
     pub(crate) agent_forwarding_config: zzclawterm_core::SshAgentForwardingConfig,
     pub(crate) agent_allow_all_confirmed: bool,
     pub(crate) agent_forwarding_endpoint_index: usize,
@@ -477,7 +490,7 @@ impl ConnectionEditorState {
         self.host = source.host.clone();
         self.username = source.username.clone();
         let standard_port = match source.kind {
-            ConnectionKindTab::Ssh => "22",
+            ConnectionKindTab::Mosh | ConnectionKindTab::Ssh => "22",
             ConnectionKindTab::Telnet => "23",
             ConnectionKindTab::Rdp => "3389",
             ConnectionKindTab::Vnc => "5900",
@@ -1169,4 +1182,12 @@ mod tests {
         assert_eq!(credential_autofill_target_display_name(&target), "GitHub");
         assert_eq!(credential_autofill_target_subtitle(&target), "octocat");
     }
+}
+
+/// The shared identity picker always edits exactly one policy.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub(crate) enum AgentIdentityPickerPurpose {
+    Authentication,
+    #[default]
+    Forwarding,
 }

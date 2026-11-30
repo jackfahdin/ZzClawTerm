@@ -489,6 +489,7 @@ impl ZzClawTermApp {
                 let kind = match session.kind {
                     zzclawterm_transport::SessionKind::LocalPty => "Local",
                     zzclawterm_transport::SessionKind::Ssh => "SSH",
+                    zzclawterm_transport::SessionKind::Mosh => "Mosh",
                     zzclawterm_transport::SessionKind::Telnet => "Telnet",
                     zzclawterm_transport::SessionKind::Serial => "Serial",
                     zzclawterm_transport::SessionKind::RawTcp => "SSH",
@@ -1027,6 +1028,9 @@ impl ZzClawTermApp {
                 }
                 SessionStripTabId::Workspace(crate::models::WorkspaceTabId::FileManager(id)) => {
                     self.file_manager_strip_tab(id, index, index + 1, group_active.as_deref(), cx)
+                }
+                SessionStripTabId::Workspace(crate::models::WorkspaceTabId::Plugin(key)) => {
+                    self.plugin_strip_tab(key, index, group_active.as_deref(), cx)
                 }
                 SessionStripTabId::Workspace(crate::models::WorkspaceTabId::Settings) => {
                     self.settings_strip_tab(index, index + 1, group_active.as_deref(), cx)

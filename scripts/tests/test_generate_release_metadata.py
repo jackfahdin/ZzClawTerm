@@ -12,17 +12,16 @@ RELEASE_SCRIPTS = Path(__file__).resolve().parents[1] / "release"
 sys.path.insert(0, str(RELEASE_SCRIPTS))
 
 import generate_release_metadata  # noqa: E402
-
-BASE_URL = "https://github.com/jackfahdin/ZzClawTerm"
+import verify_release_metadata  # noqa: E402
 
 
 class GenerateReleaseMetadataTests(unittest.TestCase):
-    def make_release(self, directory: Path, version: str = "0.0.1") -> None:
+    def make_release(self, directory: Path, version: str = "2.0.0") -> None:
         for name in generate_release_metadata.expected_artifacts(version):
             (directory / name).write_bytes(f"payload:{name}".encode())
         updater_names = {
             template.format(version=version)
-            for template in generate_release_metadata.UPDATER_ARTIFACTS.values()
+            for template in generate_release_metadata.updater_artifacts(version).values()
         }
         for name in updater_names:
             (directory / f"{name}.sig").write_text(
@@ -35,20 +34,25 @@ class GenerateReleaseMetadataTests(unittest.TestCase):
             self.make_release(directory)
             downloads, updater = generate_release_metadata.generate(
                 directory,
-                version="0.0.1",
-                tag="v0.0.1",
-                base_url=f"{BASE_URL}/",
+                version="2.0.0",
+                tag="v2.0.0",
+                base_url="https://downloads.zzclawterm.app/",
                 notes="release notes",
                 pub_date="2026-08-31T00:00:00Z",
             )
 
-            self.assertEqual(len(downloads["platforms"]), 8)
-            self.assertEqual(len(updater["platforms"]), 8)
-            self.assertNotIn("windows-x86_64-portable", updater["platforms"])
+            self.assertEqual(len(downloads["platforms"]), 10)
+            self.assertEqual(len(updater["platforms"]), 16)
+            for architecture in ("x86_64", "aarch64"):
+                key = f"windows-{architecture}-msi"
+                self.assertTrue(downloads["platforms"][key]["url"].endswith(".msi"))
+                self.assertEqual(downloads["platforms"][key]["url"], updater["platforms"][key]["url"])
+                self.assertTrue(updater["platforms"][key]["signature"].startswith("signature-for-"))
+            self.assertIn("windows-x86_64-portable", updater["platforms"])
             self.assertEqual(
                 downloads["platforms"]["darwin-aarch64"]["url"],
-                f"{BASE_URL}/releases/download/v0.0.1/"
-                "ZzClawTerm_0.0.1_macos_arm64.dmg",
+                "https://downloads.zzclawterm.app/releases/v2.0.0/"
+                "ZzClawTerm_2.0.0_macos_arm64.dmg",
             )
             self.assertEqual(
                 updater["platforms"]["windows-x86_64"],
@@ -60,11 +64,35 @@ class GenerateReleaseMetadataTests(unittest.TestCase):
 
             checksum_lines = (directory / "SHA256SUMS").read_text().splitlines()
             self.assertEqual(checksum_lines, sorted(checksum_lines, key=lambda line: line[66:]))
-            portable = directory / "ZzClawTerm_0.0.1_windows_x64_portable.zip"
+            portable = directory / "ZzClawTerm_2.0.0_windows_x64_portable.zip"
             self.assertIn(
                 f"{hashlib.sha256(portable.read_bytes()).hexdigest()}  {portable.name}",
                 checksum_lines,
             )
+
+    def test_system_packages_are_signed_and_compatibility_has_its_own_entry(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            version = "2.0.9-preview.1"
+            for name in generate_release_metadata.expected_artifacts(version, include_focal=True):
+                (directory / name).write_bytes(b"package")
+            for template in generate_release_metadata.updater_artifacts(version, include_focal=True).values():
+                (directory / (template.format(version=version) + ".sig")).write_text("signature")
+            _, manifest = generate_release_metadata.generate(
+                directory, version=version, tag=f"v{version}", base_url="https://downloads.zzclawterm.app",
+                notes="", pub_date="2026-11-28T00:00:00Z", include_focal=True,
+            )
+            for arch in ("x86_64", "aarch64"):
+                for kind in ("deb", "rpm"):
+                    item = manifest["platforms"][f"linux-{arch}-{kind}"]
+                    self.assertTrue(item["url"].endswith(f".{kind}"))
+                    self.assertEqual(item["signature"], "signature")
+                self.assertTrue(manifest["platforms"][f"linux-{arch}"]["url"].endswith(".AppImage"))
+            self.assertTrue(manifest["platforms"]["linux-x86_64-deb-glibc231"]["url"].endswith("_glibc231.deb"))
+            verify_release_metadata.verify(directory, version=version, tag=f"v{version}", base_url="https://downloads.zzclawterm.app", check_assets=False)
+            (directory / f"ZzClawTerm_{version}_linux_x64.deb.sig").unlink()
+            with self.assertRaisesRegex(RuntimeError, "missing updater signature"):
+                generate_release_metadata.generate(directory, version=version, tag=f"v{version}", base_url="https://downloads.zzclawterm.app", notes="", pub_date="", include_focal=True)
 
     def test_stable_and_prerelease_publish_to_separate_channel_manifests(self) -> None:
         self.assertEqual(
@@ -94,9 +122,9 @@ class GenerateReleaseMetadataTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 generate_release_metadata.generate(
                     directory,
-                    version="0.0.1",
-                    tag="v0.0.2",
-                    base_url=BASE_URL,
+                    version="2.0.0",
+                    tag="v2.0.1",
+                    base_url="https://downloads.zzclawterm.app",
                     notes="",
                     pub_date="2026-08-31T00:00:00Z",
                 )
@@ -104,9 +132,9 @@ class GenerateReleaseMetadataTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "missing updater signature"):
                 generate_release_metadata.generate(
                     directory,
-                    version="0.0.1",
-                    tag="v0.0.1",
-                    base_url=BASE_URL,
+                    version="2.0.0",
+                    tag="v2.0.0",
+                    base_url="https://downloads.zzclawterm.app",
                     notes="",
                     pub_date="2026-08-31T00:00:00Z",
                 )
@@ -114,7 +142,7 @@ class GenerateReleaseMetadataTests(unittest.TestCase):
     def test_rejects_empty_signature_and_keeps_prerelease_urls_versioned(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary)
-            version = "0.1.0-beta.1"
+            version = "2.1.0-beta.1"
             self.make_release(directory, version)
             signature = next(directory.glob("*.sig"))
             signature.write_text("\n", encoding="utf-8")
@@ -123,7 +151,7 @@ class GenerateReleaseMetadataTests(unittest.TestCase):
                     directory,
                     version=version,
                     tag=f"v{version}",
-                    base_url=BASE_URL,
+                    base_url="https://downloads.zzclawterm.app",
                     notes="",
                     pub_date="2026-08-31T00:00:00Z",
                 )
@@ -133,49 +161,100 @@ class GenerateReleaseMetadataTests(unittest.TestCase):
                 directory,
                 version=version,
                 tag=f"v{version}",
-                base_url=BASE_URL,
+                base_url="https://downloads.zzclawterm.app",
                 notes="prerelease",
                 pub_date="2026-08-31T00:00:00Z",
             )
             for manifest in (downloads, updater):
+                self.assertFalse(any(key.endswith("-msi") for key in manifest["platforms"]))
                 for platform in manifest["platforms"].values():
-                    self.assertIn(f"/releases/download/v{version}/", platform["url"])
+                    self.assertIn(f"/releases/v{version}/", platform["url"])
+            self.assertEqual(len(downloads["platforms"]), 8)
+            self.assertEqual(len(updater["platforms"]), 14)
 
-
-    def test_snapshot_manifest_serves_the_preview_channel(self) -> None:
-        with tempfile.TemporaryDirectory() as temporary:
-            directory = Path(temporary)
-            version = "0.1.0-preview.3"
-            self.make_release(directory, version)
-            downloads, updater = generate_release_metadata.generate(
-                directory,
-                version=version,
-                tag=generate_release_metadata.SNAPSHOT_TAG,
-                base_url=BASE_URL,
-                notes="snapshot",
-                pub_date="2026-09-23T00:00:00Z",
-            )
-
-            self.assertEqual(updater["version"], version)
-            for manifest in (downloads, updater):
-                for platform in manifest["platforms"].values():
-                    self.assertIn(
-                        f"/releases/download/{generate_release_metadata.SNAPSHOT_TAG}/",
-                        platform["url"],
+    def test_stable_requires_both_msi_files_and_their_signatures(self) -> None:
+        for suffix, message in ((".msi", "missing release artifacts"),
+                                (".msi.sig", "missing updater signature")):
+            with tempfile.TemporaryDirectory() as temporary:
+                directory = Path(temporary)
+                self.make_release(directory)
+                (directory / f"ZzClawTerm_2.0.0_windows_arm64{suffix}").unlink()
+                with self.subTest(suffix=suffix), self.assertRaisesRegex(RuntimeError, message):
+                    generate_release_metadata.generate(
+                        directory, version="2.0.0", tag="v2.0.0",
+                        base_url="https://downloads.zzclawterm.app", notes="", pub_date="2026-10-26T00:00:00Z",
                     )
 
-    def test_snapshot_manifest_rejects_a_stable_version(self) -> None:
+    def test_build_metadata_hyphens_do_not_select_preview(self) -> None:
+        version = "2.0.0+build-with-hyphen"
+        self.assertEqual(len(generate_release_metadata.download_artifacts(version)), 10)
+        self.assertEqual(len(generate_release_metadata.updater_artifacts(version)), 16)
+        self.assertEqual(generate_release_metadata.channel_manifest_destinations(version)["latest.json"], "latest.json")
+
+    def test_rejects_noncanonical_release_base_urls(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary)
-            self.make_release(directory, "0.1.0")
-            with self.assertRaisesRegex(ValueError, "prerelease version"):
-                generate_release_metadata.generate(
+            self.make_release(directory)
+            for base_url in (
+                "http://downloads.zzclawterm.app",
+                "https://download.zzclawterm.app",
+                "https://downloads.zzclawterm.app/releases",
+                "https://downloads.zzclawterm.app?source=release",
+            ):
+                with self.subTest(base_url=base_url), self.assertRaisesRegex(
+                    ValueError, "canonical origin"
+                ):
+                    generate_release_metadata.generate(
+                        directory,
+                        version="2.0.0",
+                        tag="v2.0.0",
+                        base_url=base_url,
+                        notes="",
+                        pub_date="2026-09-22T00:00:00Z",
+                    )
+
+    def test_verifier_requires_exact_urls_complete_platforms_and_integrity(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            self.make_release(directory)
+            generate_release_metadata.generate(
+                directory,
+                version="2.0.0",
+                tag="v2.0.0",
+                base_url="https://downloads.zzclawterm.app",
+                notes="",
+                pub_date="2026-09-22T00:00:00Z",
+            )
+            urls = verify_release_metadata.verify(
+                directory,
+                version="2.0.0",
+                tag="v2.0.0",
+                base_url="https://downloads.zzclawterm.app",
+                check_assets=False,
+            )
+            expected_urls = {
+                template.format(version="2.0.0")
+                for template in (
+                    list(generate_release_metadata.download_artifacts("2.0.0").values())
+                    + list(generate_release_metadata.updater_artifacts("2.0.0").values())
+                )
+            }
+            self.assertEqual(len(urls), len(expected_urls))
+
+            latest_path = directory / "latest.json"
+            latest = json.loads(latest_path.read_text(encoding="utf-8"))
+            latest["platforms"]["windows-x86_64"]["url"] = (
+                "https://downloads.zzclawterm.app/releases/releases/v2.0.0/"
+                "ZzClawTerm_2.0.0_windows_x64-setup.exe"
+            )
+            latest_path.write_text(json.dumps(latest), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "noncanonical"):
+                verify_release_metadata.verify(
                     directory,
-                    version="0.1.0",
-                    tag=generate_release_metadata.SNAPSHOT_TAG,
-                    base_url=BASE_URL,
-                    notes="",
-                    pub_date="2026-09-23T00:00:00Z",
+                    version="2.0.0",
+                    tag="v2.0.0",
+                    base_url="https://downloads.zzclawterm.app",
+                    check_assets=False,
                 )
 
 

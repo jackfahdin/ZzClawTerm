@@ -8,7 +8,7 @@ use crate::models::SettingsTab;
 use super::panel::{
     AiSettingsPresentation, CloudSyncPresentation, MasterPasswordPresentation, SettingsChrome,
     SettingsPresentation, SettingsSectionPresentation, SettingsSnapshot,
-    TransferSettingsPresentation, TranslationPresentation, X11ServerPresentation,
+    TransferSettingsPresentation,
 };
 
 impl ZzClawTermApp {
@@ -22,6 +22,7 @@ impl ZzClawTermApp {
     }
 
     pub(in crate::features) fn flush_settings_panel_snapshots(&mut self, cx: &mut Context<Self>) {
+        self.reconcile_mcp_activity_visibility(cx);
         self.settings.clear_panel_refresh_request();
         let main = self.build_settings_snapshot();
         self.settings_panel
@@ -67,31 +68,6 @@ impl ZzClawTermApp {
                         draft: master_password.draft.to_owned().into(),
                     }
                 },
-                x11_server: {
-                    // Non-blocking read of the managed-server state; rebuilt
-                    // on every flush so server state changes repaint.
-                    let status = zzclawterm_transport::managed_x11_status();
-                    X11ServerPresentation {
-                        known: status.is_some(),
-                        running: status.as_ref().is_some_and(|status| status.running),
-                        display: status.as_ref().and_then(|status| status.display),
-                        started_by_us: status.as_ref().is_some_and(|status| status.started_by_us),
-                        tray_icon: status.as_ref().and_then(|status| status.tray_icon),
-                        options: status.as_ref().and_then(|status| status.options),
-                        arguments: status.as_ref().and_then(|status| status.arguments.clone()),
-                        listening_displays: status
-                            .as_ref()
-                            .map(|status| status.listening_displays.clone())
-                            .unwrap_or_default(),
-                        listeners_known: status
-                            .as_ref()
-                            .is_some_and(|status| status.listeners_known),
-                        starting: status.as_ref().is_some_and(|status| status.starting),
-                        error: status.as_ref().and_then(|status| status.error.clone()),
-                        action_pending: self.settings.x11_server_action_pending(),
-                        path_select_custom: self.settings.x11_server_path_select_custom(),
-                    }
-                },
                 font_catalog: FontCatalogPresentation::new(
                     self.settings.font_catalog_state(),
                     self.settings.font_catalog_generation(),
@@ -132,7 +108,9 @@ impl ZzClawTermApp {
                         .collect(),
                 ),
                 agent_management: self.ai.agent_management_view().clone(),
+                agent_editor: self.ai.agent_editor_view().clone(),
                 background_tasks: self.background_tasks_view(),
+                mcp_activity: self.mcp.activity.view.clone(),
             },
             cloud_sync: CloudSyncPresentation {
                 v4_preview: self.cloud_sync.v4_summary(),
@@ -147,13 +125,11 @@ impl ZzClawTermApp {
                 conflict: self.cloud_sync.conflict().cloned(),
                 github_auth: self.cloud_sync.github_auth().clone(),
             },
-            translation: {
-                let (settings, secret_draft) = self.translation.settings_draft_snapshot();
-                TranslationPresentation {
-                    settings,
-                    secret_draft,
-                }
-            },
+            translation: self.translation.settings_view(
+                self.shell
+                    .settings_draft_snapshot()
+                    .map(|base| (&base.translation_settings, &base.translation_secret_draft)),
+            ),
             transfer: TransferSettingsPresentation {
                 duplicate_policy: self.transfer.duplicate_policy(),
             },
@@ -178,7 +154,6 @@ impl ZzClawTermApp {
                 SettingsTab::Interaction => SettingsSectionPresentation::Interaction,
                 SettingsTab::Keybindings => SettingsSectionPresentation::Keybindings,
                 SettingsTab::TerminalGeneral => SettingsSectionPresentation::TerminalGeneral,
-                SettingsTab::X11 => SettingsSectionPresentation::X11,
                 SettingsTab::RemoteMonitoring => SettingsSectionPresentation::RemoteMonitoring,
                 SettingsTab::Search => SettingsSectionPresentation::Search,
                 SettingsTab::Translation => SettingsSectionPresentation::Translation,

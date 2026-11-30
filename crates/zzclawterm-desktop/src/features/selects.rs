@@ -292,6 +292,10 @@ impl ZzClawTermApp {
             return;
         }
 
+        if let Some(profile_id) = id.strip_prefix("ai-agent-strategy-") {
+            self.edit_acp_profile(profile_id, "strategy", value.to_owned(), cx);
+            return;
+        }
         if let Some(index) = id.strip_prefix("settings.startup.target.") {
             if let Ok(index) = index.parse::<usize>() {
                 self.set_startup_target(index, value, cx);
@@ -414,15 +418,14 @@ impl ZzClawTermApp {
                 zzclawterm_core::models::settings::TerminalWrapMode::from_compat_value(value),
                 cx,
             ),
+            "settings.terminal.x11-mode" => {
+                self.set_x11_mode(zzclawterm_core::x11::X11Mode::parse(value), cx)
+            }
             "settings.terminal.keep-alive-mode" => match value {
                 "strict" => self.set_terminal_keep_alive_mode("strict", cx),
                 "disabled" => self.set_terminal_keep_alive_mode("disabled", cx),
                 _ => self.set_terminal_keep_alive_mode("compatible", cx),
             },
-            "settings.terminal.x11-server-dpi" => self.set_x11_server_dpi(value, cx),
-            "settings.terminal.x11-server-path-select" => {
-                self.select_terminal_x11_server_path_mode(value, cx)
-            }
             "settings.interaction.default-encoding" => {
                 match zzclawterm_core::character_encoding::CharacterEncoding::parse(value) {
                     Ok(encoding) => self.set_interaction_encoding(encoding.label(), cx),
@@ -517,6 +520,7 @@ impl ZzClawTermApp {
                 let protocol = match value {
                     "telnet" => TemporaryLinkProtocol::Telnet,
                     "serial" => TemporaryLinkProtocol::Serial,
+                    "mosh" => TemporaryLinkProtocol::Mosh,
                     _ => TemporaryLinkProtocol::Ssh,
                 };
                 self.set_temporary_link_protocol(protocol, cx);
@@ -583,6 +587,11 @@ impl ZzClawTermApp {
                     self.request_ai_permission_mode(AiFullAccessSetting::ClaudeCode, mode, cx);
                 }
             }
+            "ai-mcp-activity-client" => self.set_mcp_activity_filter("client", value, cx),
+            "ai-mcp-activity-target" => self.set_mcp_activity_filter("target", value, cx),
+            "ai-mcp-activity-outcome" => self.set_mcp_activity_filter("outcome", value, cx),
+            "ai-mcp-client" => self.set_mcp_config_client(value, cx),
+            "ai-mcp-transport" => self.set_ai_mcp_transport(value, cx),
             "ai-mcp-permission" => {
                 if let Some(mode) = ai_permission_mode(value) {
                     self.request_ai_permission_mode(AiFullAccessSetting::McpHost, mode, cx);

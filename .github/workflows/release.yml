@@ -224,6 +224,9 @@ jobs:
         uses: ./.github/actions/install-linux-deps
       - name: Test workspace
         if: inputs.source_run_id == ''
+        # Match CI's stack allowance for debug tests and catalog initialization.
+        env:
+          RUST_MIN_STACK: '16777216'
         run: cargo test --workspace --locked --no-fail-fast
       - name: Test packaging and release helpers
         if: inputs.source_run_id == ''
@@ -387,6 +390,11 @@ jobs:
             "dist-release/ZzClawTerm_${VERSION}_macos_x64.app.tar.gz"
             "dist-release/ZzClawTerm_${VERSION}_linux_arm64.AppImage"
             "dist-release/ZzClawTerm_${VERSION}_linux_x64.AppImage"
+            "dist-release/ZzClawTerm_${VERSION}_linux_x64.deb"
+            "dist-release/ZzClawTerm_${VERSION}_linux_arm64.deb"
+            "dist-release/ZzClawTerm_${VERSION}_linux_x64.rpm"
+            "dist-release/ZzClawTerm_${VERSION}_linux_arm64.rpm"
+            "dist-release/ZzClawTerm_${VERSION}_linux_x64_glibc231.deb"
             "dist-release/ZzClawTerm_${VERSION}_windows_arm64-setup.exe"
             "dist-release/ZzClawTerm_${VERSION}_windows_x64-setup.exe"
             "dist-release/ZzClawTerm_${VERSION}_windows_arm64_portable.zip"
@@ -404,7 +412,7 @@ jobs:
           unset TAURI_SIGNING_PRIVATE_KEY
           python3 scripts/release/verify_updater_signatures.py \
             --dist dist-release --version "${VERSION}" \
-            --public-key "${RUNNER_TEMP}/zzclawterm-updater.pub"
+            --public-key "${RUNNER_TEMP}/zzclawterm-updater.pub" --include-focal
       - name: Test signature rejection
         run: python3 -m unittest scripts.tests.test_verify_updater_signatures -v
       - name: Generate checksums and manifests

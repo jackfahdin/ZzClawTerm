@@ -47,6 +47,15 @@ impl ZzClawTermApp {
         session_id: String,
         cx: &mut Context<Self>,
     ) -> gpui::AnyElement {
+        self.remote_desktop_view_content_with_local_overlay(session_id, None, cx)
+    }
+
+    pub(super) fn remote_desktop_view_content_with_local_overlay(
+        &mut self,
+        session_id: String,
+        local_overlay: Option<Bounds<Pixels>>,
+        cx: &mut Context<Self>,
+    ) -> gpui::AnyElement {
         let palette = self.theme_palette();
         let temporary_spice = self.session.metadata(&session_id).is_some_and(|metadata| matches!(
             &metadata.launch_config, crate::models::SessionLaunchConfig::Spice(config)
@@ -492,7 +501,6 @@ impl ZzClawTermApp {
                         Some(event.capslock.on),
                     ) {
                         cx.stop_propagation();
-                        this.mark_user_activity();
                     }
                 }),
             )
@@ -505,13 +513,12 @@ impl ZzClawTermApp {
 
                 if this.send_rdp_key_up(&key_up_id, &event.keystroke.key) {
                     cx.stop_propagation();
-                    this.mark_user_activity();
                 }
             }))
             .on_mouse_move(cx.listener(move |this, event: &MouseMoveEvent, _, cx| {
                 if this.send_rdp_pointer(&move_id, event.position, None, false, cx) {
                     cx.stop_propagation();
-                    this.mark_user_activity();
+
                     if remote_cursor_texture_visible {
                         this.request_remote_cursor_repaint(&move_id, cx);
                     }
@@ -523,15 +530,13 @@ impl ZzClawTermApp {
                     window.focus(this.remote_desktop.focus(), cx);
                     this.activate_workspace_pane(left_down_id.clone(), cx);
                     this.capture_spice_pointer(&left_down_id, window, cx);
-                    if this.send_rdp_pointer(
+                    this.send_rdp_pointer(
                         &left_down_id,
                         event.position,
                         Some(RdpPointerButton::Left),
                         true,
                         cx,
-                    ) {
-                        this.mark_user_activity();
-                    }
+                    );
                     cx.stop_propagation();
                 }),
             )
@@ -541,15 +546,13 @@ impl ZzClawTermApp {
                     window.focus(this.remote_desktop.focus(), cx);
                     this.activate_workspace_pane(right_down_id.clone(), cx);
                     this.capture_spice_pointer(&right_down_id, window, cx);
-                    if this.send_rdp_pointer(
+                    this.send_rdp_pointer(
                         &right_down_id,
                         event.position,
                         Some(RdpPointerButton::Right),
                         true,
                         cx,
-                    ) {
-                        this.mark_user_activity();
-                    }
+                    );
                     cx.stop_propagation();
                 }),
             )
@@ -559,103 +562,101 @@ impl ZzClawTermApp {
                     window.focus(this.remote_desktop.focus(), cx);
                     this.activate_workspace_pane(middle_down_id.clone(), cx);
                     this.capture_spice_pointer(&middle_down_id, window, cx);
-                    if this.send_rdp_pointer(
+                    this.send_rdp_pointer(
                         &middle_down_id,
                         event.position,
                         Some(RdpPointerButton::Middle),
                         true,
                         cx,
-                    ) {
-                        this.mark_user_activity();
-                    }
+                    );
                     cx.stop_propagation();
                 }),
             )
             .on_mouse_up(
                 MouseButton::Left,
                 cx.listener(move |this, event: &MouseUpEvent, _, cx| {
-                    if this.send_rdp_pointer(
+                    this.send_rdp_pointer(
                         &left_up_id,
                         event.position,
                         Some(RdpPointerButton::Left),
                         false,
                         cx,
-                    ) {
-                        this.mark_user_activity();
-                    }
+                    );
                     cx.stop_propagation();
                 }),
             )
             .on_mouse_up(
                 MouseButton::Right,
                 cx.listener(move |this, event: &MouseUpEvent, _, cx| {
-                    if this.send_rdp_pointer(
+                    this.send_rdp_pointer(
                         &right_up_id,
                         event.position,
                         Some(RdpPointerButton::Right),
                         false,
                         cx,
-                    ) {
-                        this.mark_user_activity();
-                    }
+                    );
                     cx.stop_propagation();
                 }),
             )
             .on_mouse_up(
                 MouseButton::Middle,
                 cx.listener(move |this, event: &MouseUpEvent, _, cx| {
-                    if this.send_rdp_pointer(
+                    this.send_rdp_pointer(
                         &middle_up_id,
                         event.position,
                         Some(RdpPointerButton::Middle),
                         false,
                         cx,
-                    ) {
-                        this.mark_user_activity();
-                    }
+                    );
                     cx.stop_propagation();
                 }),
             )
             .on_mouse_up_out(
                 MouseButton::Left,
                 cx.listener(move |this, event: &MouseUpEvent, _, cx| {
-                    if this.send_rdp_pointer(
+                    // Outside-release handlers run in capture, before overlay
+                    // buttons. The fullscreen owner releases held inputs when
+                    // entering its toolbar; local clicks must not reach RDP.
+                    if local_overlay.is_some_and(|bounds| bounds.contains(&event.position)) {
+                        return;
+                    }
+                    this.send_rdp_pointer(
                         &left_up_out_id,
                         event.position,
                         Some(RdpPointerButton::Left),
                         false,
                         cx,
-                    ) {
-                        this.mark_user_activity();
-                    }
+                    );
                 }),
             )
             .on_mouse_up_out(
                 MouseButton::Right,
                 cx.listener(move |this, event: &MouseUpEvent, _, cx| {
-                    if this.send_rdp_pointer(
+                    if local_overlay.is_some_and(|bounds| bounds.contains(&event.position)) {
+                        return;
+                    }
+                    this.send_rdp_pointer(
                         &right_up_out_id,
                         event.position,
                         Some(RdpPointerButton::Right),
                         false,
                         cx,
-                    ) {
-                        this.mark_user_activity();
-                    }
+                    );
                 }),
             )
             .on_mouse_up_out(
                 MouseButton::Middle,
                 cx.listener(move |this, event: &MouseUpEvent, _, cx| {
-                    if this.send_rdp_pointer(
+                    if local_overlay.is_some_and(|bounds| bounds.contains(&event.position)) {
+                        return;
+                    }
+                    this.send_rdp_pointer(
                         &middle_up_out_id,
                         event.position,
                         Some(RdpPointerButton::Middle),
                         false,
                         cx,
-                    ) {
-                        this.mark_user_activity();
-                    }
+                    );
                 }),
             )
             .on_mouse_down(
@@ -669,7 +670,6 @@ impl ZzClawTermApp {
                         cx,
                     ) {
                         cx.stop_propagation();
-                        this.mark_user_activity();
                     }
                 }),
             )
@@ -684,7 +684,6 @@ impl ZzClawTermApp {
                         cx,
                     ) {
                         cx.stop_propagation();
-                        this.mark_user_activity();
                     }
                 }),
             )
@@ -699,7 +698,6 @@ impl ZzClawTermApp {
                         cx,
                     ) {
                         cx.stop_propagation();
-                        this.mark_user_activity();
                     }
                 }),
             )
@@ -714,7 +712,6 @@ impl ZzClawTermApp {
                         cx,
                     ) {
                         cx.stop_propagation();
-                        this.mark_user_activity();
                     }
                 }),
             )
@@ -731,7 +728,6 @@ impl ZzClawTermApp {
                     && this.send_remote_wheel(&scroll_id, event.position, delta_x, delta_y)
                 {
                     cx.stop_propagation();
-                    this.mark_user_activity();
                 }
             }))
             .child(canvas)
@@ -785,6 +781,9 @@ impl ZzClawTermApp {
             ),
         };
         let request = prompt.request;
+        let reject_request = request.request_id.clone();
+        let once_request = request.request_id.clone();
+        let remember_request = request.request_id.clone();
         let certificate_detail = format!(
             "{}:{}\nSHA-256 {}\nSubject: {}\nIssuer: {}\nValid: {} to {}",
             request.host,
@@ -834,6 +833,7 @@ impl ZzClawTermApp {
                         cx.listener(move |this, _, _, cx| {
                             this.resolve_rdp_certificate(
                                 &reject_id,
+                                &reject_request,
                                 RdpCertificateResponse::Reject,
                                 cx,
                             );
@@ -848,6 +848,7 @@ impl ZzClawTermApp {
                             cx.listener(move |this, _, _, cx| {
                                 this.resolve_rdp_certificate(
                                     &once_id,
+                                    &once_request,
                                     RdpCertificateResponse::TrustOnce,
                                     cx,
                                 );
@@ -862,6 +863,7 @@ impl ZzClawTermApp {
                         cx.listener(move |this, _, _, cx| {
                             this.resolve_rdp_certificate(
                                 &remember_id,
+                                &remember_request,
                                 RdpCertificateResponse::TrustAndRemember,
                                 cx,
                             );

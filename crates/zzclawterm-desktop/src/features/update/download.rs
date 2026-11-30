@@ -1,7 +1,6 @@
 use crate::features::ZzClawTermApp;
 use gpui::{Context, Window};
 use zzclawterm_transport::connection_attempt::ConnectionAttempt;
-pub(in crate::features) use zzclawterm_updater::download::supports_native_install;
 use zzclawterm_updater::download::{DownloadProgress, download_signed_update};
 
 #[derive(Clone, Debug)]
@@ -33,9 +32,9 @@ impl ZzClawTermApp {
         if !self.cloud_sync.operations.accepting() {
             return;
         }
-        if !supports_native_install(self.runtime.mode() == zzclawterm_core::RuntimeMode::Portable) {
+        let Some(installation) = self.update.read(cx).installation.clone() else {
             return;
-        }
+        };
         let cancel = ConnectionAttempt::default();
         let Some((info, repository, generation, event_tx, source)) =
             self.update.update(cx, |update, cx| {
@@ -55,7 +54,6 @@ impl ZzClawTermApp {
             .cache_dir()
             .join("updates")
             .join(zzclawterm_core::uuid());
-        let portable = self.runtime.mode() == zzclawterm_core::RuntimeMode::Portable;
         let progress_tx = event_tx.clone();
         let result_tx = event_tx.clone();
         let blocking_jobs = self.update.read(cx).blocking_jobs();
@@ -65,7 +63,7 @@ impl ZzClawTermApp {
                 repository,
                 source,
                 &directory,
-                portable,
+                &installation,
                 || cancel.check(),
                 |progress| {
                     let event = match progress {
@@ -154,6 +152,17 @@ impl ZzClawTermApp {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        #[cfg(target_os = "linux")]
+        if matches!(
+            self.update.read(cx).download,
+            DownloadState::Ready(super::install::PreparedUpdate::LinuxPackage(_))
+        ) && !matches!(
+            self.update.read(cx).phase(),
+            super::UpdatePhase::LinuxInstalled
+        ) {
+            self.start_package_install(zzclawterm_updater::linux::Authorization::Polkit, cx);
+            return;
+        }
         if !matches!(self.update.read(cx).download, DownloadState::Ready(_)) {
             return;
         }
@@ -241,7 +250,7 @@ mod tests {
 
         let (_, window_cx) = cx.add_window_view(|window, cx| {
             let content = cx.new(|_| EmptyView);
-            zzclawterm_ui::zzclaw_root(content, window, cx)
+            zzclawterm_ui::nya_root(content, window, cx)
         });
         window_cx.update(|window, cx| {
             app.update(cx, |app, cx| app.request_native_update_install(window, cx));

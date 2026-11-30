@@ -193,7 +193,7 @@ pub(super) fn set_connection_editor_select_value(
         ConnectionEditorSelect::SavedPassword => {
             if matches!(
                 editor.kind,
-                ConnectionKindTab::Ssh | ConnectionKindTab::Telnet
+                ConnectionKindTab::Mosh | ConnectionKindTab::Ssh | ConnectionKindTab::Telnet
             ) {
                 editor.account_id = value;
                 editor.password_id = None;
@@ -235,7 +235,13 @@ pub(super) fn set_connection_editor_select_value(
         }
         ConnectionEditorSelect::SshAlgorithmMode => {
             let mode = value.unwrap_or_else(|| "compatible".to_string());
-            if mode == "custom" {
+            if mode == "gm" {
+                let preset = &zzclawterm_transport::supported_ssh_algorithms().gm;
+                editor.ssh_algorithm_kex.clone_from(&preset.kex);
+                editor.ssh_algorithm_ciphers.clone_from(&preset.ciphers);
+                editor.ssh_algorithm_macs.clone_from(&preset.macs);
+                editor.ssh_algorithm_host_keys.clone_from(&preset.host_keys);
+            } else if mode == "custom" {
                 let defaults = &zzclawterm_transport::supported_ssh_algorithms().compatible;
                 if editor.ssh_algorithm_kex.is_empty() {
                     editor.ssh_algorithm_kex.clone_from(&defaults.kex);
@@ -257,7 +263,8 @@ pub(super) fn set_connection_editor_select_value(
                 editor.ssh_algorithm_macs.clear();
                 editor.ssh_algorithm_host_keys.clear();
             }
-            editor.ssh_algorithm_mode = mode;
+            // "gm" is an editor action, never a persisted algorithm mode.
+            editor.ssh_algorithm_mode = if mode == "gm" { "custom".into() } else { mode };
         }
         ConnectionEditorSelect::SshProfile => {
             editor.ssh_profile = match value.as_deref() {
@@ -617,10 +624,32 @@ pub(super) fn toggle_connection_editor_agent_allowlist_fingerprint(
     let Some(editor) = draft.as_mut() else {
         return false;
     };
-    let zzclawterm_core::SshAgentForwardingPolicy::Allowlist { fingerprints } =
-        &mut editor.agent_forwarding_config.policy
-    else {
-        return false;
+    let limit = match editor.agent_picker_purpose {
+        crate::models::connections::AgentIdentityPickerPurpose::Authentication => {
+            zzclawterm_core::models::connection::agent_auth::MAX_SSH_AGENT_AUTH_IDENTITIES
+        }
+        crate::models::connections::AgentIdentityPickerPurpose::Forwarding => {
+            zzclawterm_core::MAX_SSH_AGENT_FORWARDING_IDENTITIES
+        }
+    };
+    let fingerprints = match editor.agent_picker_purpose {
+        crate::models::connections::AgentIdentityPickerPurpose::Authentication => {
+            let zzclawterm_core::models::connection::agent_auth::SshAgentAuthPolicy::Allowlist {
+                fingerprints,
+            } = &mut editor.agent_auth_policy
+            else {
+                return false;
+            };
+            fingerprints
+        }
+        crate::models::connections::AgentIdentityPickerPurpose::Forwarding => {
+            let zzclawterm_core::SshAgentForwardingPolicy::Allowlist { fingerprints } =
+                &mut editor.agent_forwarding_config.policy
+            else {
+                return false;
+            };
+            fingerprints
+        }
     };
     let fingerprint = fingerprint.trim();
     if fingerprint.is_empty() {
@@ -628,7 +657,7 @@ pub(super) fn toggle_connection_editor_agent_allowlist_fingerprint(
     }
     if let Some(index) = fingerprints.iter().position(|value| value == fingerprint) {
         fingerprints.remove(index);
-    } else if fingerprints.len() < zzclawterm_core::MAX_SSH_AGENT_FORWARDING_IDENTITIES {
+    } else if fingerprints.len() < limit {
         fingerprints.push(fingerprint.to_string());
     } else {
         return false;
@@ -659,7 +688,7 @@ pub(super) fn set_connection_editor_kind(
         editor.focused_field = ConnectionEditorField::Name;
     }
     editor.port = match kind {
-        ConnectionKindTab::Ssh => {
+        ConnectionKindTab::Mosh | ConnectionKindTab::Ssh => {
             if editor.port.trim().is_empty() || editor.port == "23" {
                 "22".to_string()
             } else {
@@ -1123,6 +1152,30 @@ pub(super) fn editor_field_seeds(
 
     vec![
         (
+            ConnectionEditorField::MoshServerPath,
+            draft.mosh.server_path.clone(),
+            false,
+            Literal("mosh-server"),
+        ),
+        (
+            ConnectionEditorField::MoshUdpHost,
+            draft.mosh.udp_host.clone(),
+            false,
+            Empty,
+        ),
+        (
+            ConnectionEditorField::MoshPortStart,
+            draft.mosh.port_start.clone(),
+            false,
+            Literal("60000"),
+        ),
+        (
+            ConnectionEditorField::MoshPortEnd,
+            draft.mosh.port_end.clone(),
+            false,
+            Literal("61000"),
+        ),
+        (
             ConnectionEditorField::AndroidMaxSize,
             draft.android_screen.max_size.to_string(),
             false,
@@ -1397,13 +1450,13 @@ pub(super) fn editor_field_seeds(
             ConnectionEditorField::SpiceCaPem,
             draft.spice.ca_pem.clone(),
             false,
-            Empty,
+            I18n("spice.caPemPlaceholder"),
         ),
         (
             ConnectionEditorField::SpiceCertificateSubject,
             draft.spice.certificate_subject.clone(),
             false,
-            Empty,
+            I18n("spice.certificateSubjectPlaceholder"),
         ),
         (
             ConnectionEditorField::SpiceReconnectAttempts,
@@ -1518,6 +1571,10 @@ pub(super) fn set_connection_editor_field_text(
         ConnectionEditorField::NewTag => draft.new_tag = text,
         ConnectionEditorField::Description => draft.description = text,
         ConnectionEditorField::NewGroupName => draft.new_group_name = text,
+        ConnectionEditorField::MoshServerPath => draft.mosh.server_path = text,
+        ConnectionEditorField::MoshUdpHost => draft.mosh.udp_host = text,
+        ConnectionEditorField::MoshPortStart => draft.mosh.port_start = text,
+        ConnectionEditorField::MoshPortEnd => draft.mosh.port_end = text,
         ConnectionEditorField::Host => draft.host = text,
         ConnectionEditorField::Port => draft.port = text,
         ConnectionEditorField::Username => {
@@ -1527,7 +1584,10 @@ pub(super) fn set_connection_editor_field_text(
                 && draft.account_id.is_some()
                 && matches!(
                     draft.kind,
-                    ConnectionKindTab::Ssh | ConnectionKindTab::Telnet | ConnectionKindTab::Ftp
+                    ConnectionKindTab::Mosh
+                        | ConnectionKindTab::Ssh
+                        | ConnectionKindTab::Telnet
+                        | ConnectionKindTab::Ftp
                 )
             {
                 draft.username_source = zzclawterm_core::ConnectionUsernameSource::Connection;

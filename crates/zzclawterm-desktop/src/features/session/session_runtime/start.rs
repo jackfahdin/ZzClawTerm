@@ -39,6 +39,7 @@ fn session_start_focus_target(config: &ConnectionType) -> SessionStartFocusTarge
             SessionStartFocusTarget::RemoteDesktop
         }
         ConnectionType::Adb { .. }
+        | ConnectionType::Mosh { .. }
         | ConnectionType::Ssh { .. }
         | ConnectionType::LocalTerminal { .. }
         | ConnectionType::Telnet { .. }
@@ -53,13 +54,6 @@ pub(in crate::features) struct SshSessionConfigBuildContext {
     pub(in crate::features) store: StoreBlockingClient,
     pub(in crate::features) host_key_policy: String,
     pub(in crate::features) x11_display: String,
-    /// Mirrors the master "Enable X Server" switch: the session restarts the
-    /// managed X server before X11 forwarding when it has died.
-    pub(in crate::features) x11_server_managed: bool,
-    pub(in crate::features) x11_server_path: String,
-    pub(in crate::features) x11_server_tray_icon: bool,
-    pub(in crate::features) x11_server_options:
-        zzclawterm_core::models::settings::x11::X11ServerOptions,
     pub(in crate::features) default_encoding: String,
     pub(in crate::features) keep_alive_interval_secs: u32,
     pub(in crate::features) keep_alive_mode:
@@ -68,6 +62,8 @@ pub(in crate::features) struct SshSessionConfigBuildContext {
     pub(in crate::features) host_key_prompts: Arc<HostKeyPromptBroker>,
     pub(in crate::features) credential_prompts: Arc<CredentialPromptBroker>,
     pub(in crate::features) agent_prompts: Arc<AgentPromptBroker>,
+    pub(in crate::features) security_keys:
+        Arc<zzclawterm_transport::security_key::SecurityKeyService>,
     pub(in crate::features) otp_provider: Arc<NativeOtpProvider>,
 }
 
@@ -828,7 +824,11 @@ impl ZzClawTermApp {
                     cx,
                 );
             }
-            ConnectionType::Ssh {
+            ConnectionType::Mosh {
+                ai_execution_profile,
+                ..
+            }
+            | ConnectionType::Ssh {
                 ai_execution_profile,
                 ..
             } => {
@@ -1198,6 +1198,12 @@ impl ZzClawTermApp {
             suppress_serial_prompt: _,
             request_id,
         } = options;
+        let is_mosh = matches!(connection.config, ConnectionType::Mosh { .. });
+        let kind = if is_mosh {
+            SessionKind::Mosh
+        } else {
+            SessionKind::Ssh
+        };
         let connection_name = connection.name.clone();
         let source_connection_id = Some(connection.id.clone());
         let geometry_session_hint = after_session_id
@@ -1214,7 +1220,7 @@ impl ZzClawTermApp {
                 requested_ssh_runtime_mode: ssh_runtime_mode,
                 connection_name: connection_name.clone(),
                 launch_config: None,
-                kind: SessionKind::Ssh,
+                kind,
                 ai_execution_profile,
                 custom_name,
                 tab_color,
@@ -1249,36 +1255,80 @@ impl ZzClawTermApp {
                 .for_attempt(build_context.attempt.clone()),
         );
         let request_id_for_worker = request_id.clone();
+        let x11 = self.x11_startup(cx);
         submit_session_start_job(
             &self.blocking_jobs,
             "ssh-session-start",
             request_id_for_worker,
             connection_name,
-            SessionKind::Ssh,
+            kind,
             session_start_tx,
             move || {
+                let mosh_settings = if is_mosh {
+                    let id = connection.id.clone();
+                    let fresh = build_context
+                        .store
+                        .request_fn(zzclawterm_store::StoreDomain::Connections, move |store| {
+                            store.get_connection(&id)
+                        })
+                        .map_err(|error| error.to_string())?;
+                    match fresh.as_ref().unwrap_or(&connection).config.clone() {
+                        ConnectionType::Mosh { mosh, .. } => Some(mosh),
+                        _ => return Err("saved connection protocol changed".into()),
+                    }
+                } else {
+                    None
+                };
                 let mut config = build_ssh_session_config_with_context(
                     &connection,
                     &mut Vec::new(),
                     &build_context,
                 )?;
-                if let Some(mode) = ssh_runtime_mode {
+                if let Some(mode) = ssh_runtime_mode.filter(|_| !is_mosh) {
                     config.runtime_mode = mode;
+                }
+                if is_mosh {
+                    config.runtime_mode =
+                        zzclawterm_core::models::ssh_runtime::SshRuntimeMode::Standard;
                 }
                 config.deferred_pty = true;
                 config.apply_runtime_policy()?;
+                x11.prepare(&mut config)?;
                 if let Some(geometry) = desired_geometry {
                     config.cols = geometry.cols;
                     config.rows = geometry.rows;
                     config.pixel_width = geometry.pixel_width;
                     config.pixel_height = geometry.pixel_height;
                 }
+                if is_mosh {
+                    config.deferred_pty = false;
+                    config.terminal_shell_integration = false;
+                    config.sftp.cwd_follow_mode = zzclawterm_transport::SftpCwdFollowMode::Off;
+                    config.encoding = "UTF-8".into();
+                }
                 let multiplex =
                     open_ssh_multiplex_handle(config.clone()).map_err(|error| error.to_string())?;
                 let connection = ssh_connections.register(multiplex_key, multiplex);
+                if let Some(settings) = mosh_settings {
+                    let mosh = zzclawterm_transport::mosh::MoshSessionConfig {
+                        ssh: config,
+                        settings,
+                    };
+                    let info = session_manager
+                        .create_mosh_session(mosh.clone(), connection.handle())
+                        .map_err(|error| error.to_string())?;
+                    return Ok(SessionStartSuccess::ssh(
+                        Arc::clone(&session_manager),
+                        info,
+                        connection,
+                        Some(SessionLaunchConfig::Mosh(Box::new(mosh))),
+                    ));
+                }
                 let session_info = session_manager
                     .create_ssh_session_with_multiplex(config.clone(), connection.handle())
                     .map_err(|error| error.to_string())?;
+                config.x11_connection = None;
+                config.x11_provider = None;
                 Ok(SessionStartSuccess::ssh(
                     Arc::clone(&session_manager),
                     session_info,
@@ -1303,10 +1353,6 @@ impl ZzClawTermApp {
             store: self.store_blocking_client(),
             host_key_policy: self.settings.summary().host_key_policy.clone(),
             x11_display: self.settings.summary().x11_display.clone(),
-            x11_server_managed: self.settings.summary().x11_server_autostart,
-            x11_server_path: self.settings.summary().x11_server_path.clone(),
-            x11_server_tray_icon: self.settings.summary().x11_server_tray_icon,
-            x11_server_options: self.settings.summary().x11_server_options,
             default_encoding: self.settings.summary().interaction_default_encoding.clone(),
             keep_alive_interval_secs,
             keep_alive_mode: zzclawterm_core::terminal::connection_input::KeepaliveMode::parse(
@@ -1316,6 +1362,7 @@ impl ZzClawTermApp {
             host_key_prompts: self.session.prompts.host_key_broker(),
             credential_prompts: self.session.prompts.credential_broker(),
             agent_prompts: self.session.prompts.agent_broker(),
+            security_keys: self.session.security_keys.clone(),
             otp_provider: self.session.prompts.otp_provider(),
         }
     }
@@ -1368,10 +1415,19 @@ impl ZzClawTermApp {
         if let Err(error) = self
             .blocking_jobs
             .submit_detached("ssh-agent-preview", move |_| {
-                let preview = zzclawterm_transport::preview_identities_blocking(
-                    &runtime_config,
-                    Some(provider),
-                );
+                let preview = match editor.agent_picker_purpose {
+                    crate::models::connections::AgentIdentityPickerPurpose::Authentication => {
+                        zzclawterm_transport::ssh_agent_preview::preview_login_identities_blocking(
+                            &map_login_agent_endpoint(editor.agent_endpoint),
+                        )
+                    }
+                    crate::models::connections::AgentIdentityPickerPurpose::Forwarding => {
+                        zzclawterm_transport::preview_identities_blocking(
+                            &runtime_config,
+                            Some(provider),
+                        )
+                    }
+                };
                 let _ = sender.send(preview);
             })
         {
@@ -1439,10 +1495,11 @@ pub(in crate::features) fn build_ssh_session_config_with_context(
         ai_execution_profile: _,
         x11_forwarding,
         auth_agent_endpoint,
+        auth_agent_policy,
         agent_forwarding_config,
         encoding,
         ..
-    } = connection.config.clone()
+    } = connection.config.ssh_bootstrap_config()
     else {
         return Err("only SSH connections can be used for SSH sessions".to_string());
     };
@@ -1476,23 +1533,10 @@ pub(in crate::features) fn build_ssh_session_config_with_context(
         username,
         password,
         key_auth: key_auth.clone(),
+        security_keys: Some(context.security_keys.clone()),
         agent_auth: auth.mode == "agent",
-        agent_endpoint: match normalize_ssh_agent_endpoint(auth_agent_endpoint.unwrap_or_default())
-        {
-            zzclawterm_core::SshAgentEndpoint::Auto => zzclawterm_transport::SshAgentEndpoint::Auto,
-            zzclawterm_core::SshAgentEndpoint::Environment { variable } => {
-                zzclawterm_transport::SshAgentEndpoint::Environment { variable }
-            }
-            zzclawterm_core::SshAgentEndpoint::UnixSocket { path } => {
-                zzclawterm_transport::SshAgentEndpoint::UnixSocket { path }
-            }
-            zzclawterm_core::SshAgentEndpoint::Pageant => {
-                zzclawterm_transport::SshAgentEndpoint::Pageant
-            }
-            zzclawterm_core::SshAgentEndpoint::WindowsOpenSsh => {
-                zzclawterm_transport::SshAgentEndpoint::WindowsOpenSsh
-            }
-        },
+        agent_auth_policy: auth_agent_policy,
+        agent_endpoint: map_login_agent_endpoint(auth_agent_endpoint.unwrap_or_default()),
         agent_forwarding: agent_forwarding_config
             .as_ref()
             .is_some_and(|config| config.enabled),
@@ -1514,10 +1558,8 @@ pub(in crate::features) fn build_ssh_session_config_with_context(
             .to_string(),
         x11_forwarding,
         x11_display: context.x11_display.clone(),
-        x11_server_managed: context.x11_server_managed,
-        x11_server_path: context.x11_server_path.clone(),
-        x11_server_tray_icon: context.x11_server_tray_icon,
-        x11_server_options: context.x11_server_options,
+        x11_provider: None,
+        x11_connection: None,
         encoding,
         ssh_algorithms: connection
             .ssh_algorithms
@@ -1865,6 +1907,26 @@ mod mstsc_tests;
 #[cfg(test)]
 mod request_tests;
 
+fn map_login_agent_endpoint(
+    endpoint: zzclawterm_core::SshAgentEndpoint,
+) -> zzclawterm_transport::SshAgentEndpoint {
+    match normalize_ssh_agent_endpoint(endpoint) {
+        zzclawterm_core::SshAgentEndpoint::Auto => zzclawterm_transport::SshAgentEndpoint::Auto,
+        zzclawterm_core::SshAgentEndpoint::Environment { variable } => {
+            zzclawterm_transport::SshAgentEndpoint::Environment { variable }
+        }
+        zzclawterm_core::SshAgentEndpoint::UnixSocket { path } => {
+            zzclawterm_transport::SshAgentEndpoint::UnixSocket { path }
+        }
+        zzclawterm_core::SshAgentEndpoint::Pageant => {
+            zzclawterm_transport::SshAgentEndpoint::Pageant
+        }
+        zzclawterm_core::SshAgentEndpoint::WindowsOpenSsh => {
+            zzclawterm_transport::SshAgentEndpoint::WindowsOpenSsh
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use std::path::Path;
@@ -1924,10 +1986,6 @@ mod tests {
             store: store.clone(),
             host_key_policy: "accept".to_string(),
             x11_display: String::new(),
-            x11_server_managed: false,
-            x11_server_path: String::new(),
-            x11_server_tray_icon: true,
-            x11_server_options: Default::default(),
             default_encoding: "UTF-8".to_string(),
             terminal_shell_integration: true,
             keep_alive_interval_secs: 30,
@@ -1935,6 +1993,7 @@ mod tests {
             host_key_prompts: Arc::new(HostKeyPromptBroker::default()),
             credential_prompts: Arc::new(CredentialPromptBroker::default()),
             agent_prompts: Arc::new(AgentPromptBroker::default()),
+            security_keys: Default::default(),
             otp_provider: Arc::new(NativeOtpProvider::new(store)),
         }
     }
@@ -2246,7 +2305,15 @@ mod tests {
                 let parent =
                     build_ssh_session_config_with_context(&parent, &mut Vec::new(), &context)
                         .unwrap();
+                assert!(Arc::ptr_eq(
+                    parent.security_keys.as_ref().unwrap(),
+                    &context.security_keys,
+                ));
                 let jump = parent.proxy_jump.unwrap();
+                assert!(Arc::ptr_eq(
+                    jump.security_keys.as_ref().unwrap(),
+                    &context.security_keys,
+                ));
                 assert_eq!(
                     jump.password.as_deref(),
                     (mode == "password").then_some("fixture-password")
@@ -2329,6 +2396,60 @@ mod tests {
     }
 
     #[test]
+    fn login_identity_policy_is_reloaded_for_ssh_mosh_and_each_jump_host() {
+        use zzclawterm_core::models::connection::agent_auth::SshAgentAuthPolicy;
+        let dir = unique_temp_dir("ssh-login-policy");
+        let context = test_ssh_build_context(dir.path());
+        let jump_policy = SshAgentAuthPolicy::Allowlist {
+            fingerprints: vec![format!("SHA256:{}", "A".repeat(43))],
+        };
+        let target_policy = SshAgentAuthPolicy::Allowlist {
+            fingerprints: vec![format!("SHA256:{}A", "B".repeat(42))],
+        };
+        let jump: SavedConnection = serde_json::from_value(serde_json::json!({
+            "id":"jump-policy", "name":"Jump", "type":"ssh", "host":"jump.example.test", "username":"test",
+            "auth":{"mode":"agent"}, "auth_agent_policy":jump_policy
+        })).unwrap();
+        context
+            .store
+            .request_fn(StoreDomain::Connections, move |store| {
+                store.save_connection(&jump)
+            })
+            .unwrap();
+        for kind in ["ssh", "mosh"] {
+            let saved: SavedConnection = serde_json::from_value(serde_json::json!({
+                "id":"target-policy", "name":"Target", "type":kind, "host":"target.example.test", "username":"test",
+                "auth":{"mode":"agent"}, "auth_agent_policy":target_policy,
+                "network":{"proxy_jump_id":"jump-policy"}
+            })).unwrap();
+            let copy = saved.clone();
+            context
+                .store
+                .request_fn(StoreDomain::Connections, move |store| {
+                    store.save_connection(&copy)
+                })
+                .unwrap();
+            let mut stale = saved;
+            match &mut stale.config {
+                ConnectionType::Ssh {
+                    auth_agent_policy, ..
+                }
+                | ConnectionType::Mosh {
+                    auth_agent_policy, ..
+                } => *auth_agent_policy = SshAgentAuthPolicy::All,
+                _ => unreachable!(),
+            }
+            let config =
+                build_ssh_session_config_with_context(&stale, &mut Vec::new(), &context).unwrap();
+            assert_eq!(config.agent_auth_policy, target_policy);
+            assert!(config.agent_auth);
+            let jump = config.proxy_jump.as_ref().unwrap();
+            assert_eq!(jump.agent_auth_policy, jump_policy);
+            assert!(jump.agent_auth);
+        }
+    }
+
+    #[test]
     fn ssh_session_config_uses_context_keep_alive_interval() {
         let dir = unique_temp_dir("ssh-keepalive");
         let mut context = test_ssh_build_context(dir.path());
@@ -2346,6 +2467,7 @@ mod tests {
                 ai_execution_profile: AiExecutionProfile::Posix,
                 x11_forwarding: false,
                 auth_agent_endpoint: None,
+                auth_agent_policy: Default::default(),
                 agent_forwarding_config: None,
                 legacy_agent_forwarding: None,
                 encoding: String::new(),
@@ -2400,6 +2522,7 @@ mod tests {
                 ai_execution_profile: AiExecutionProfile::Posix,
                 x11_forwarding: false,
                 auth_agent_endpoint: None,
+                auth_agent_policy: Default::default(),
                 agent_forwarding_config: None,
                 legacy_agent_forwarding: None,
                 encoding: String::new(),

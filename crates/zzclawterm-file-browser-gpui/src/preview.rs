@@ -1,6 +1,8 @@
 use gpui::{IntoElement, SharedString, div, img, prelude::*, px, rgb};
 use rust_i18n::t;
 use zzclawterm_preview::delimited::PreviewDelimited;
+use zzclawterm_ui::markdown::{ZzClawMarkdown, ZzClawMarkdownImagePolicy};
+use zzclawterm_ui::text::{ZzClawTextState, ZzClawTextStyle};
 use zzclawterm_ui::{ThemePalette, ZzClawScrollable};
 pub const PDF_MIN_ZOOM: f32 = 0.5;
 pub const PDF_MAX_ZOOM: f32 = 3.0;
@@ -134,17 +136,23 @@ pub fn json_body(
         .into_any_element()
 }
 
-pub fn markdown_body(palette: ThemePalette, text: &str, scroll_id: &str) -> gpui::AnyElement {
+pub fn markdown_body(
+    palette: ThemePalette,
+    text: &ZzClawTextState,
+    scroll_id: &str,
+) -> gpui::AnyElement {
     div()
         .id(SharedString::from(format!("preview-md-{scroll_id}")))
         .size_full()
         .overflow_y_scrollbar()
         .p_4()
-        .child(zzclawterm_ui::markdown::lightweight::markdown_content_view(
-            palette,
-            text,
-            zzclawterm_ui::presentation::gpui_code_font_family().into(),
-        ))
+        .text_size(px(12.))
+        .line_height(px(18.))
+        .child(
+            ZzClawMarkdown::from_state(text)
+                .style(ZzClawTextStyle::document_preview(palette))
+                .image_policy(ZzClawMarkdownImagePolicy::HttpsOnly),
+        )
         .into_any_element()
 }
 

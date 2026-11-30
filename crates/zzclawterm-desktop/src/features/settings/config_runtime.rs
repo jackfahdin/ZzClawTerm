@@ -200,7 +200,6 @@ impl ZzClawTermApp {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> bool {
-        self.mark_user_activity();
         if !self.settings.snapshot_password_prompt_active() {
             return false;
         }
@@ -232,7 +231,7 @@ impl ZzClawTermApp {
         if !self.settings.apply_snapshot_password_input(text) {
             return;
         }
-        self.mark_user_activity();
+
         cx.notify();
     }
 
@@ -651,6 +650,7 @@ impl ZzClawTermApp {
         self.recording
             .set_memory_limit(self.settings.summary().recording_memory_limit_bytes as usize);
         self.ai.replace_settings_config(snapshot.ai_settings, true);
+        self.schedule_http_mcp(false, cx);
         self.sync_ai_drafts_from_active_profile();
         self.settings.rebase_master_password();
         self.cloud_sync
@@ -780,7 +780,9 @@ impl ZzClawTermApp {
         if !settings_blocked
             && matches!(event.domain, SharedStateDomain::Ai | SharedStateDomain::All)
         {
+            let previous_mcp = self.http_mcp_settings();
             self.ai.replace_settings_config(snapshot.ai_settings, true);
+            self.reconcile_mcp_after_shared_settings(&previous_mcp, cx);
             self.sync_ai_drafts_from_active_profile();
         }
         if !settings_blocked

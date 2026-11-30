@@ -1,17 +1,11 @@
 use gpui::{Pixels, ScrollHandle, UniformListScrollHandle, px};
 use std::collections::{HashSet, VecDeque};
-
 use std::path::PathBuf;
-
 use std::sync::Arc;
-
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
-
 use zzclawterm_core::transfer_speed::TransferSpeed;
 use zzclawterm_files::file_browser::listing::FileBrowserSortColumn;
-use zzclawterm_files::remote_file::{
-    RemoteTextDocument, RemoteTextGeneration, RemoteTextWriteResult,
-};
+use zzclawterm_files::remote_file::{RemoteTextGeneration, RemoteTextWriteResult};
 use zzclawterm_files::sftp::{
     SftpFileEntry, SftpFileProperties, SftpRemoteTextFile, SftpTransferControl,
 };
@@ -633,13 +627,14 @@ pub(crate) enum TransferJobOutput {
         tab_id: String,
         remote_path: String,
         generation: RemoteTextGeneration,
-        file: RemoteTextDocument,
+        file: zzclawterm_files::text_document::EncodedTextDocument,
     },
     PreviewLoaded {
         tab_id: String,
         remote_path: String,
         generation: RemoteTextGeneration,
         content: crate::models::PreviewContent,
+        format: Option<zzclawterm_core::file_encoding::FileTextFormat>,
     },
     /// A single lazily-rasterized PDF page finished rendering.
     PdfPageRendered {
@@ -655,10 +650,18 @@ pub(crate) enum TransferJobOutput {
         result: RemoteTextWriteResult,
     },
     ExternalOpened {
+        target: Option<
+            std::sync::Arc<zzclawterm_files::file_browser::external_edit::ExternalEditTarget>,
+        >,
         remote_path: String,
         raw_path_token: Option<String>,
         local_path: PathBuf,
         baseline: zzclawterm_files::local_revision::LocalFileVersion,
+    },
+    ExternalConflict {
+        remote_path: String,
+        raw_path_token: Option<String>,
+        local_path: PathBuf,
     },
     AiFileActionLoaded {
         remote_path: String,

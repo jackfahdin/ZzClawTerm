@@ -26,6 +26,7 @@ KNOWN_CRATES = frozenset({
     "zzclawterm-ai-client", "zzclawterm-cloud-storage", "zzclawterm-updater", "zzclawterm-preview", "zzclawterm-translation-client",
     "zzclawterm-agent-client", "zzclawterm-app", "zzclawterm-core",
     "zzclawterm-android", "zzclawterm-desktop", "zzclawterm-mcp",
+    "zzclawterm-mosh", "zzclawterm-x11",
     "zzclawterm-files", "zzclawterm-recording", "zzclawterm-remote-ops",
     "zzclawterm-mcp-host", "zzclawterm-mcp-protocol", "zzclawterm-otp", "zzclawterm-plugin-api",
     "zzclawterm-plugin-host", "zzclawterm-windows-rdp",
@@ -38,7 +39,7 @@ KNOWN_CRATES = frozenset({
 # Manifest-closure tests guard both sets against dependency drift.
 TMUX_CRATES = frozenset({
     "zzclawterm-transport", "zzclawterm-terminal", "zzclawterm-core", "zzclawterm-android",
-    "zzclawterm-plugin-api", "zzclawterm-mcp-protocol",
+    "zzclawterm-plugin-api", "zzclawterm-mcp-protocol", "zzclawterm-mosh",
 })
 PLUGIN_SDK_CRATES = frozenset({
     "zzclawterm-plugin-api", "zzclawterm-plugin-host", "zzclawterm-core",

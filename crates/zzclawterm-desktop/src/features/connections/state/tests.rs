@@ -2439,6 +2439,7 @@ fn group(id: &str, name: &str, parent_id: Option<&str>, sort_order: i32) -> Grou
 
 fn connection_editor_state_with_secret_draft() -> ConnectionEditorState {
     ConnectionEditorState {
+        mosh: Default::default(),
         defaults_mode: false,
         android_usb: false,
         android_screen: Default::default(),
@@ -2505,6 +2506,8 @@ fn connection_editor_state_with_secret_draft() -> ConnectionEditorState {
         agent_forwarding_config: Default::default(),
         agent_allow_all_confirmed: false,
         agent_forwarding_endpoint_index: 0,
+        agent_auth_policy: Default::default(),
+        agent_picker_purpose: Default::default(),
         agent_preview: None,
         agent_preview_loading: false,
         backspace_mode: "del".to_string(),
@@ -3514,4 +3517,26 @@ fn a_new_rate_preserves_a_new_serial_connection_name() {
     editor.name = "Stepper bench".to_string();
     set_connection_editor_field_text(editor, ConnectionEditorField::BaudRate, "57600".into());
     assert_eq!(editor.name, "Stepper bench");
+}
+
+#[test]
+fn gm_preset_replaces_lists_and_uses_existing_custom_mode() {
+    let mut draft = Some(connection_editor_state_with_secret_draft());
+    assert!(set_connection_editor_select_value(
+        &mut draft,
+        ConnectionEditorSelect::SshAlgorithmMode,
+        Some("gm".into()),
+    ));
+    let editor = draft.as_ref().unwrap();
+    assert_eq!(editor.ssh_algorithm_mode, "custom");
+    assert_eq!(editor.ssh_algorithm_kex, ["sm2-sm3"]);
+    assert_eq!(editor.ssh_algorithm_ciphers, ["sm4-ctr"]);
+    assert_eq!(editor.ssh_algorithm_macs, ["hmac-sm3"]);
+    assert_eq!(editor.ssh_algorithm_host_keys, ["sm2"]);
+    assert!(set_connection_editor_select_value(
+        &mut draft,
+        ConnectionEditorSelect::SshAlgorithmMode,
+        Some("custom".into()),
+    ));
+    assert_eq!(draft.unwrap().ssh_algorithm_kex, ["sm2-sm3"]);
 }

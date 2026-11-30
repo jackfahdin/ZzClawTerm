@@ -230,35 +230,16 @@ impl ConnectionStore {
                 &["appearance", "bold_default_foreground"],
                 false,
             ),
-            android_adb_path: json_string(&value, &["android", "adb_path"], ""),
             x11_display: json_string(&value, &["terminal", "x11_display"], ""),
-            x11_server_autostart: json_bool(&value, &["terminal", "x11_server_autostart"], true),
-            // Retired key, folded into x11_server_autostart. Loaded and written
-            // back unchanged so it never vanishes from existing settings files.
-            x11_server_on_demand: json_bool(&value, &["terminal", "x11_server_on_demand"], true),
-            x11_server_path: json_string(&value, &["terminal", "x11_server_path"], ""),
-            x11_server_tray_icon: json_bool(&value, &["terminal", "x11_server_tray_icon"], true),
-            x11_server_options: zzclawterm_core::models::settings::x11::X11ServerOptions {
-                clipboard: json_bool(
-                    &value,
-                    &["terminal", "x11_server_options", "clipboard"],
-                    true,
-                ),
-                primary: json_bool(&value, &["terminal", "x11_server_options", "primary"], true),
-                native_opengl: json_bool(
-                    &value,
-                    &["terminal", "x11_server_options", "native_opengl"],
-                    true,
-                ),
-                dpi: u16::try_from(json_u32(
-                    &value,
-                    &["terminal", "x11_server_options", "dpi"],
-                    0,
-                ))
-                .unwrap_or(0),
-            },
+            x11_mode: zzclawterm_core::x11::X11Mode::parse(&json_string(
+                &value,
+                &["terminal", "x11_mode"],
+                "auto",
+            )),
+            x11_clipboard: json_bool(&value, &["terminal", "x11_clipboard"], false),
             terminal_scrollback_lines: json_u32(&value, &["terminal", "scrollback_lines"], 5000)
                 .clamp(100, 100_000),
+            terminal_bell_enabled: json_bool(&value, &["terminal", "bell_enabled"], true),
             terminal_keep_alive_mode: normalize_keep_alive_mode(&json_string(
                 &value,
                 &["terminal", "keep_alive_mode"],
@@ -382,6 +363,11 @@ impl ConnectionStore {
                 &value,
                 &["ui", "quick_cmd_selected_category"],
                 "all",
+            ),
+            ui_quick_cmd_sidebar_expanded_category_ids: json_string_vec(
+                &value,
+                &["ui", "quick_cmd_sidebar_expanded_category_ids"],
+                512,
             ),
             ui_saved_connections_sort_mode: normalize_saved_connections_sort_mode(&json_string(
                 &value,
@@ -1096,6 +1082,11 @@ impl ConnectionStore {
             &["ui", "quick_cmd_selected_category"],
             settings.ui_quick_cmd_selected_category.clone(),
         );
+        set_nested_json_value(
+            &mut value,
+            &["ui", "quick_cmd_sidebar_expanded_category_ids"],
+            string_vec_json_value(&settings.ui_quick_cmd_sidebar_expanded_category_ids, 512),
+        );
         self.save_settings_value(&value)?;
         self.load_app_settings_summary()
     }
@@ -1505,6 +1496,16 @@ impl ConnectionStore {
             &["terminal", "x11_display"],
             settings.x11_display.clone(),
         );
+        set_nested_json_string(
+            &mut value,
+            &["terminal", "x11_mode"],
+            settings.x11_mode.as_str().to_owned(),
+        );
+        set_nested_json_bool(
+            &mut value,
+            &["terminal", "x11_clipboard"],
+            settings.x11_clipboard,
+        );
         self.save_settings_value(&value)?;
         self.load_app_settings_summary()
     }
@@ -1514,10 +1515,30 @@ impl ConnectionStore {
         settings: &AppSettingsSummary,
     ) -> Result<AppSettingsSummary, StorageError> {
         let mut value = self.load_settings_value()?;
+        // An unsupported future value must survive unrelated terminal edits.
+        let unsupported_bell =
+            json_path(&value, &["terminal", "bell_enabled"]).is_some_and(|raw| !raw.is_boolean());
+        if !unsupported_bell || !settings.terminal_bell_enabled {
+            set_nested_json_bool(
+                &mut value,
+                &["terminal", "bell_enabled"],
+                settings.terminal_bell_enabled,
+            );
+        }
         set_nested_json_string(
             &mut value,
             &["terminal", "x11_display"],
             settings.x11_display.clone(),
+        );
+        set_nested_json_string(
+            &mut value,
+            &["terminal", "x11_mode"],
+            settings.x11_mode.as_str().to_owned(),
+        );
+        set_nested_json_bool(
+            &mut value,
+            &["terminal", "x11_clipboard"],
+            settings.x11_clipboard,
         );
         set_nested_json_value(
             &mut value,
@@ -1708,11 +1729,6 @@ impl ConnectionStore {
         );
         set_nested_json_value(
             &mut value,
-            &["interaction", "copy_success_notification"],
-            serde_json::Value::Bool(settings.interaction_copy_success_notification),
-        );
-        set_nested_json_value(
-            &mut value,
             &["interaction", "free_type_enabled"],
             serde_json::Value::Bool(settings.interaction_free_type_enabled),
         );
@@ -1829,11 +1845,6 @@ impl ConnectionStore {
         settings: &AppSettingsSummary,
     ) -> Result<AppSettingsSummary, StorageError> {
         let mut value = self.load_settings_value()?;
-        set_nested_json_string(
-            &mut value,
-            &["android", "adb_path"],
-            settings.android_adb_path.clone(),
-        );
         set_nested_json_value(
             &mut value,
             &["general", "startup_mode"],
@@ -2042,12 +2053,18 @@ impl ConnectionStore {
                 serial_send_panel_height: settings.ui_serial_send_height,
                 bottom_panel_mode: if settings.ui_serial_send_visible {
                     "command_send"
-                } else if settings.ui_quick_cmd_visible {
+                } else if settings.ui_quick_cmd_visible
+                    && !matches!(
+                        settings.ui_quick_cmd_view_mode.as_str(),
+                        "commandBar" | "sidebar"
+                    )
+                {
                     "quick_commands"
                 } else {
                     "hidden"
                 }
                 .to_string(),
+                quick_commands_visible: Some(settings.ui_quick_cmd_visible),
                 active_left_panel: settings.ui_active_left_panel,
                 active_right_panel: settings.ui_active_right_panel,
                 left_panel_collapsed: settings.ui_left_panel_collapsed,
@@ -2162,7 +2179,12 @@ impl ConnectionStore {
             set_nested_json_value(
                 &mut value,
                 &["ui", "show_quick_cmd_bar"],
-                serde_json::Value::Bool(workspace.ui.bottom_panel_mode == "quick_commands"),
+                serde_json::Value::Bool(
+                    workspace
+                        .ui
+                        .quick_commands_visible
+                        .unwrap_or_else(|| workspace.ui.bottom_panel_mode == "quick_commands"),
+                ),
             );
             set_nested_json_value(
                 &mut value,
@@ -2713,7 +2735,8 @@ fn normalize_quick_cmd_sort_mode(value: &str) -> String {
 
 fn normalize_quick_cmd_view_mode(value: &str) -> String {
     match value.trim() {
-        "list" | "compact" | "tile" => value.trim().to_string(),
+        "list" | "compact" | "tile" | "commandBar" | "sidebar" => value.trim().to_string(),
+        "command_bar" => "commandBar".to_string(),
         _ => "tile".to_string(),
     }
 }

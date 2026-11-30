@@ -1,13 +1,14 @@
 //! Remote desktop adapters grouped by lifecycle, events, input, framebuffer, trust, resize and clipboard.
 //! Protocol managers and feature state retain their existing single owners.
 
-mod clipboard;
+pub(super) mod clipboard;
 mod errors;
 mod events;
 mod framebuffer;
 mod helper_start;
 mod input;
 mod lifecycle;
+mod redirection;
 mod resize;
 mod spice;
 mod start;
@@ -41,8 +42,6 @@ use input::remote_committed_text_supported;
 use input::remote_cursor_repaint_interval;
 #[cfg(test)]
 use input::remote_modifier_transitions;
-#[cfg(test)]
-use input::secure_attention_available;
 #[cfg(test)]
 use input::vnc_input_allowed;
 #[cfg(test)]

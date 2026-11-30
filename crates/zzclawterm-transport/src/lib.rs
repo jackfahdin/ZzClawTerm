@@ -62,9 +62,11 @@ pub mod adb_shell;
 pub mod connection_attempt;
 #[cfg(windows)]
 pub mod local_conpty;
+pub mod mosh;
 pub mod network_route;
 pub mod networktools;
 pub mod protocol_transfer;
+pub mod security_key;
 pub mod ssh_channel;
 pub mod ssh_services;
 #[cfg(test)]
@@ -82,11 +84,13 @@ pub mod session_notice;
 mod session_types;
 mod ssh_agent;
 mod ssh_agent_broker;
+pub mod ssh_agent_preview;
 mod ssh_algorithms;
 mod ssh_auth;
 #[cfg(test)]
 mod ssh_auth_tests;
 pub mod ssh_authentication;
+pub mod ssh_keys;
 mod ssh_mailbox;
 mod telnet_codec;
 mod telnet_input;
@@ -104,18 +108,12 @@ use telnet_prompts::{has_password_prompt, has_username_prompt};
 mod ssh_shell_integration;
 mod tunnel;
 mod x11;
-pub mod x11_server;
 
 pub use tunnel::{SshTunnelConfig, SshTunnelInfo, SshTunnelManager, SshTunnelMode};
 pub use x11::{
     X11AuthRewriter, X11DisplayTarget, X11ForwardingConfig, effective_x11_display,
     prepare_x11_forwarding, resolve_x11_display_spec, resolve_x11_display_targets,
     rewrite_x11_auth_setup_packet,
-};
-pub use x11_server::{
-    ManagedX11Info, ManagedX11Status, X11ServerError, ensure_x11_server,
-    managed_x11_cookie_for_display, managed_x11_status, resolve_x_server_path,
-    shutdown_managed_x11_server, stop_managed_x11_server,
 };
 pub mod trzsz;
 pub mod xymodem;

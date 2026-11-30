@@ -52,6 +52,7 @@ impl ZzClawTermApp {
             transfer_panel_height: self.transfer.panel_height().round().clamp(60., 600.) as u32,
             serial_send_panel_height: self.shell.command_send_height().round() as u32,
             bottom_panel_mode: bottom_panel_mode.to_string(),
+            quick_commands_visible: Some(self.quick_commands_is_visible()),
             active_left_panel: self
                 .shell
                 .active_left_panel()
@@ -168,9 +169,6 @@ impl ZzClawTermApp {
         let stop_transfers = self.transfer.begin_bulk_shutdown();
         let ssh_connections = self.session.ssh_connection_pool();
         self.remote_desktop.routes.clear();
-        // Kill the VcXsrv we spawned before the sessions it serves disappear;
-        // a no-op off Windows or when the server was reused, never spawned.
-        zzclawterm_transport::shutdown_managed_x11_server();
         self.shutdown_remote_desktop_workers();
         let spice_shutdown = self.remote_desktop.take_spice_shutdown();
         self.android.shutdown();

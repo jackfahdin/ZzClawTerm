@@ -55,16 +55,20 @@ pub use dialog::{
 pub use document_editor::{
     ZzClawDocumentEditor, ZzClawDocumentEditorEvent, ZzClawDocumentEditorState,
 };
+pub use gpui_kit::component::Icon as ZzClawIcon;
 pub use gpui_kit::component::collapsible::Collapsible as ZzClawCollapsible;
 pub use gpui_kit::component::color_picker::{
     ColorPicker as ZzClawColorPicker, ColorPickerEvent as ZzClawColorPickerEvent,
-    ColorPickerState as ZzClawColorPickerState,
+    ColorPickerState as ZzClawColorPickerState, ColorSelect,
 };
 pub use gpui_kit::component::input::{
     Copy as ZzClawCopy, Cut as ZzClawCut, Paste as ZzClawPaste, Redo as ZzClawRedo,
     SelectAll as ZzClawSelectAll, Undo as ZzClawUndo,
 };
 pub use gpui_kit::component::kbd::Kbd as ZzClawKbd;
+pub use gpui_kit::component::list::{
+    List as ZzClawList, ListDelegate as ZzClawListDelegate, ListState as ZzClawListState,
+};
 pub use gpui_kit::component::scroll::ScrollableElement as ZzClawScrollable;
 pub use gpui_kit::component::scroll::ScrollbarAxis as ZzClawScrollbarAxis;
 pub use gpui_kit::component::slider::{
@@ -72,6 +76,8 @@ pub use gpui_kit::component::slider::{
     SliderValue as ZzClawSliderValue,
 };
 pub use gpui_kit::component::tag::Tag as ZzClawTag;
+pub use gpui_kit::component::{IndexPath as ZzClawIndexPath, Selectable as ZzClawSelectable};
+pub use gpui_kit_assets::IconName;
 pub use hover_card::ZzClawHoverCard;
 pub use input::{
     ZzClawInput, ZzClawInputEvent, ZzClawInputKind, ZzClawInputLabels, ZzClawInputPositionChanged,
@@ -92,8 +98,8 @@ pub use number_input::{
 };
 pub use popover::{ZzClawPopover, ZzClawPopoverAlign, ZzClawPopoverGroup, ZzClawPopoverPlacement};
 pub use root::{
-    ZzClawRoot, ZzClawWindowHandle, init_components, set_zzclaw_root_transparent,
-    set_zzclaw_root_transparent as set_nya_root_transparent, zzclaw_root, zzclaw_root as nya_root,
+    ZzClawRoot, ZzClawWindowHandle, init_components, nya_root, set_nya_root_transparent,
+    set_zzclaw_root_transparent, zzclaw_root,
 };
 pub use selectable_text::ZzClawSelectableText;
 pub use selection::{

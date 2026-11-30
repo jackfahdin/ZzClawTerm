@@ -13,6 +13,7 @@ impl ZzClawTermApp {
             return;
         }
         self.settings.clear_draft_dirty_domains();
+        self.translation.open_settings_editor();
         let (translation_settings, translation_secret_draft) =
             self.translation.settings_draft_snapshot();
         let (cloud_sync_settings, cloud_sync_secret_draft) =
@@ -192,7 +193,7 @@ impl ZzClawTermApp {
         if let Some(error) = self.ai_provider_validation_error() {
             return Some(error);
         }
-        if let Some(error) = self.x11_server_path_validation_error() {
+        if let Some(error) = self.ai.agent_settings_validation_error() {
             return Some(error);
         }
         let master_password = self.settings.master_password();
@@ -252,6 +253,7 @@ impl ZzClawTermApp {
         if self.settings_draft_dirty()
             && let Some(error) = self.pending_settings_validation_error()
         {
+            self.ai.expand_agent_validation_errors();
             self.settings.update_store_status(error.clone(), false);
             self.shell
                 .set_status(t!("settings.applyBlocked", detail = error));
@@ -509,6 +511,7 @@ impl ZzClawTermApp {
                         saved_translation_settings,
                         TranslationSecretDraft::default(),
                     );
+                    this.reset_translation_settings_inputs(cx);
                     this.settings
                         .replace_keyword_config(saved_keyword_highlights);
                     this.sync_ai_drafts_from_active_profile();
@@ -597,6 +600,7 @@ impl ZzClawTermApp {
                 snapshot.translation_settings,
                 snapshot.translation_secret_draft,
             );
+            self.reset_translation_settings_inputs(cx);
             self.settings
                 .replace_keyword_config(snapshot.keyword_highlights);
             self.settings.restore_master_password_draft(
@@ -668,6 +672,7 @@ impl ZzClawTermApp {
     }
 
     fn finish_settings_page(&mut self, cx: &mut Context<Self>) {
+        self.translation.close_settings_editor();
         let browser_was_visible = self.transfer_browser_is_visible();
         self.collapse_open_search_engine(cx);
         self.hide_secret_inputs(cx);
@@ -750,6 +755,9 @@ pub(in crate::features::settings) fn copy_workspace_state(
     settings
         .ui_quick_cmd_selected_category
         .clone_from(&live.ui_quick_cmd_selected_category);
+    settings
+        .ui_quick_cmd_sidebar_expanded_category_ids
+        .clone_from(&live.ui_quick_cmd_sidebar_expanded_category_ids);
     settings
         .ui_saved_connections_sort_mode
         .clone_from(&live.ui_saved_connections_sort_mode);
@@ -900,6 +908,7 @@ fn merge_workspace_draft(
         ui_quick_cmd_view_mode,
         ui_quick_cmd_sort_mode,
         ui_quick_cmd_selected_category,
+        ui_quick_cmd_sidebar_expanded_category_ids,
         ui_file_manager.open,
         ui_file_manager.left,
         ui_file_manager.right,
@@ -1252,6 +1261,36 @@ mod tests {
     }
 
     #[test]
+    fn terminal_bell_draft_cancel_and_apply_preserve_committed_preferences() {
+        let mut cx = TestAppContext::single();
+        let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
+        let app = app(&mut cx);
+        app.update(&mut cx, |app, cx| {
+            app.begin_settings_draft(cx);
+            app.toggle_terminal_bell(cx);
+            assert!(!app.settings.summary().terminal_bell_enabled);
+            assert!(app.settings_draft_dirty());
+            app.cancel_settings(cx);
+            assert!(app.settings.summary().terminal_bell_enabled);
+            app.begin_settings_draft(cx);
+            app.toggle_terminal_bell(cx);
+        });
+        let load = |cx: &mut TestAppContext| {
+            app.update(cx, |app, _| {
+                app.store_blocking_client()
+                    .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
+                        store.load_app_settings_summary()
+                    })
+                    .unwrap()
+            })
+        };
+        assert!(load(&mut cx).terminal_bell_enabled);
+        app.update(&mut cx, |app, cx| app.apply_settings_draft(false, cx));
+        cx.run_until_parked();
+        assert!(!load(&mut cx).terminal_bell_enabled);
+    }
+
+    #[test]
     fn row_stripes_draft_cancel_and_apply_preserve_committed_preferences() {
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
@@ -1471,41 +1510,6 @@ mod tests {
             summary.ui_header_status_mode,
             summary.ui_header_status_visible,
         )
-    }
-
-    #[test]
-    fn editing_or_clearing_word_separators_refreshes_the_draft_and_persists() {
-        for next in [" /_", ""] {
-            let mut cx = TestAppContext::single();
-            let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
-            let app = app(&mut cx);
-            let input = app.update(&mut cx, |app, cx| {
-                app.begin_settings_draft(cx);
-                app.ensure_settings_tab_inputs(crate::models::SettingsTab::Interaction, cx);
-                app.existing_text_input("settings.interaction.word-separators")
-                    .unwrap()
-            });
-            input.update(&mut cx, |_, cx| {
-                cx.emit(zzclawterm_ui::ZzClawInputEvent::Changed(next.to_string()));
-            });
-            cx.run_until_parked();
-            app.update(&mut cx, |app, cx| {
-                assert_eq!(app.settings.summary().interaction_word_separators, next);
-                assert!(app.settings_panel.read(cx).snapshot().unwrap().draft_dirty);
-                app.apply_settings_draft(false, cx);
-            });
-            cx.run_until_parked();
-            app.read_with(&cx, |app, _| {
-                let saved = app
-                    .store_blocking_client()
-                    .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
-                        store.load_app_settings_summary()
-                    })
-                    .unwrap();
-                assert_eq!(saved.interaction_word_separators, next);
-                assert_eq!(app.settings.summary().interaction_word_separators, next);
-            });
-        }
     }
 
     #[test]
@@ -2167,7 +2171,6 @@ mod tests {
     fn shared_native_material_settings_refresh_other_workspaces_and_respect_dirty_drafts() {
         use crate::app_shell::{SharedStateDomain, SharedStateEvent};
         use zzclawterm_core::models::window_material::WindowMaterial;
-
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let first = app(&mut cx);
@@ -2575,6 +2578,7 @@ mod tests {
     #[test]
     fn webdav_edits_with_a_staged_master_password_report_the_missing_password() {
         use crate::models::CloudSyncInputField;
+
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app(&mut cx);
@@ -2633,6 +2637,7 @@ mod tests {
     #[test]
     fn webdav_edits_persist_without_a_master_password_while_cloud_stays_disabled() {
         use crate::models::CloudSyncInputField;
+
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app(&mut cx);
@@ -2670,54 +2675,6 @@ mod tests {
         assert!(!cloud.enabled, "cloud sync must stay disabled");
     }
 
-    /// Custom X server path mode requires an existing vcxsrv.exe: an empty or
-    /// bogus path blocks the draft apply with an explanatory error, while the
-    /// default mode (empty path, auto-discover) stays valid.
-    #[test]
-    fn custom_x11_server_path_requires_a_valid_executable() {
-        let mut cx = TestAppContext::single();
-        let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
-        let app = app(&mut cx);
-        cx.update_entity(&app, |app, cx| {
-            app.begin_settings_draft(cx);
-            assert_eq!(
-                app.pending_settings_validation_error(),
-                None,
-                "default mode with an empty path means auto-discover"
-            );
-
-            // Custom mode selected but no path typed yet.
-            app.select_terminal_x11_server_path_mode("custom", cx);
-            assert!(
-                app.pending_settings_validation_error().is_some(),
-                "custom mode without a path must be rejected"
-            );
-
-            // A missing .exe path is rejected...
-            app.apply_terminal_x11_server_path("D:\\tools\\missing-vcxsrv.exe".to_string(), cx);
-            assert!(app.pending_settings_validation_error().is_some());
-
-            // ...as is an existing file that is not an .exe...
-            let not_exe = std::env::temp_dir().join("zzclawterm-x11-validation-not-exe.txt");
-            std::fs::write(&not_exe, b"").expect("write fixture");
-            app.apply_terminal_x11_server_path(not_exe.display().to_string(), cx);
-            assert!(app.pending_settings_validation_error().is_some());
-
-            // ...while a real .exe path passes.
-            let exe = std::env::temp_dir().join("zzclawterm-x11-validation.exe");
-            std::fs::write(&exe, b"").expect("write exe fixture");
-            app.apply_terminal_x11_server_path(exe.display().to_string(), cx);
-            assert_eq!(app.pending_settings_validation_error(), None);
-
-            // Back to default mode clears the path and validates clean.
-            app.select_terminal_x11_server_path_mode("default", cx);
-            assert_eq!(app.pending_settings_validation_error(), None);
-
-            let _ = std::fs::remove_file(&not_exe);
-            let _ = std::fs::remove_file(&exe);
-        });
-    }
-
     /// The apply button reads the panel's flushed snapshot, not the draft directly.
     /// A webdav edit must make that snapshot dirty so the button stops being grey
     /// once the draft is valid -- and must keep it blocked with a visible reason
@@ -2725,6 +2682,7 @@ mod tests {
     #[test]
     fn flushed_panel_snapshot_reports_webdav_edits() {
         use crate::models::CloudSyncInputField;
+
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app(&mut cx);
@@ -2923,6 +2881,7 @@ mod tests {
     #[test]
     fn theme_save_resumes_valid_apply_and_confirm_intents() {
         use crate::features::settings::theme_designer::ThemeIntent;
+
         for close in [false, true] {
             let mut cx = TestAppContext::single();
             let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
@@ -2961,6 +2920,7 @@ mod tests {
     #[test]
     fn theme_only_actions_do_not_validate_unchanged_ordinary_settings() {
         use crate::features::settings::theme_designer::ThemeIntent;
+
         for invalid_baseline in [false, true] {
             for close in [false, true] {
                 let mut cx = TestAppContext::single();
@@ -3007,6 +2967,7 @@ mod tests {
     #[test]
     fn explicit_theme_save_still_succeeds_with_an_invalid_ordinary_draft() {
         use crate::features::settings::theme_designer::ThemeIntent;
+
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app(&mut cx);

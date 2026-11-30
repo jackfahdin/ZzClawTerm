@@ -2,6 +2,7 @@ use super::{normalized_transfer_browser_path, remote_file_name, remote_parent_pa
 use crate::features::ZzClawTermApp;
 use crate::models::{TransferBrowserNavigationSnapshot, TransferBrowserSessionCacheState};
 use gpui::{Context, Window};
+use rust_i18n::t;
 use std::collections::VecDeque;
 use zzclawterm_files::file_browser::navigation::remote_ancestor_selection;
 use zzclawterm_files::file_browser::{FileBrowserBackendKind, file_browser_parent};
@@ -413,6 +414,18 @@ impl ZzClawTermApp {
         &mut self,
         cx: &mut Context<Self>,
     ) {
+        if !self.transfer_browser_auto_sync_cwd_enabled()
+            && let Some(session_id) = self.session.active_id()
+        {
+            let tracking = self.transfer_cwd_tracking(session_id);
+            if !tracking.can_follow() {
+                self.transfer
+                    .set_browser_status(t!(tracking.hint_key()).to_string());
+                self.defer_transfer_panel_snapshot_flush(cx);
+                cx.notify();
+                return;
+            }
+        }
         let Some(connection_id) = self.active_transfer_browser_connection_id() else {
             self.transfer
                 .set_browser_status("Auto CWD requires a saved local or SSH connection");

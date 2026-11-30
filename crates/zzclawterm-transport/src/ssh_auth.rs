@@ -612,6 +612,13 @@ async fn authenticate_ssh_agent_once(
     config: &SshSessionConfig,
     shell_environment: Arc<ShellEnvironmentCache>,
 ) -> Result<client::AuthResult, SshAgentFailure> {
+    config
+        .agent_auth_policy
+        .validate()
+        .map_err(|_| SshAgentFailure {
+            phase: SshAgentPromptPhase::SelectIdentities,
+            error: anyhow::anyhow!("Invalid SSH Agent login identity allowlist"),
+        })?;
     let deadline = Instant::now() + AGENT_CONNECTION_TIMEOUT;
     let mut agent = tokio::time::timeout(
         AGENT_CONNECTION_TIMEOUT,
@@ -644,6 +651,25 @@ async fn authenticate_ssh_agent_once(
         return Err(SshAgentFailure {
             phase: SshAgentPromptPhase::ListIdentities,
             error: anyhow::anyhow!("SSH Agent has no identities"),
+        });
+    }
+    let identities: Vec<_> = identities
+        .into_iter()
+        .filter(|identity| {
+            config.agent_auth_policy.allows(
+                &identity
+                    .public_key()
+                    .fingerprint(russh::keys::HashAlg::Sha256)
+                    .to_string(),
+            )
+        })
+        .collect();
+    if identities.is_empty() {
+        return Err(SshAgentFailure {
+            phase: SshAgentPromptPhase::SelectIdentities,
+            error: anyhow::anyhow!(
+                "None of the selected login identities are available in the current SSH Agent"
+            ),
         });
     }
     for identity in identities {
@@ -707,6 +733,41 @@ async fn authenticate_ssh_key(
     let cert = cert_data
         .map(russh::keys::Certificate::from_openssh)
         .transpose()?;
+    if crate::security_key::is_security_key(&key) {
+        if let Some(cert) = &cert {
+            anyhow::ensure!(
+                cert.public_key() == key.public_key().key_data(),
+                "SSH certificate does not match the security key"
+            );
+        }
+        let service = config
+            .security_keys
+            .clone()
+            .ok_or(crate::security_key::SecurityKeyError::Unavailable)?;
+        let mut signer = crate::security_key::HardwareSigner {
+            config,
+            key: &key,
+            service,
+        };
+        return tokio::time::timeout(Duration::from_secs(300), async {
+            if let Some(cert) = cert {
+                handle
+                    .authenticate_certificate_with(config.username.clone(), cert, None, &mut signer)
+                    .await
+            } else {
+                handle
+                    .authenticate_publickey_with(
+                        config.username.clone(),
+                        key.public_key().clone(),
+                        None,
+                        &mut signer,
+                    )
+                    .await
+            }
+        })
+        .await
+        .map_err(|_| crate::security_key::SecurityKeyError::TimedOut)?;
+    }
     let result = if let Some(cert) = cert {
         tokio::time::timeout(
             Duration::from_secs(30),

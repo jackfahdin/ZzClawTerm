@@ -39,11 +39,7 @@ fn save_editor_connection(
     }
     if password_edit == Some(crate::models::ConnectionPasswordEdit::Keep)
         && let Some(auth) = persisted.auth.as_mut()
-        && (auth.mode == "password"
-            || matches!(
-                persisted.config,
-                zzclawterm_core::ConnectionType::Ssh { .. }
-            ))
+        && (auth.mode == "password" || persisted.config.is_ssh_backed())
     {
         // Locking discards plaintext in the UI. Keep the latest stored secret,
         // including its ciphertext marker, rather than serializing the empty input.
@@ -98,6 +94,7 @@ impl ZzClawTermApp {
             SshAlgorithmListKind::HostKey => t!("dialog.algorithmHostKeys"),
         };
         match error {
+            ConnectionEditorValidationError::MoshInvalid(reason) => (*reason).into(),
             ConnectionEditorValidationError::MissingAccount => {
                 t!("passwordManager.missingAccount").into()
             }
@@ -197,6 +194,9 @@ impl ZzClawTermApp {
                 max = "120000"
             )
             .into(),
+            ConnectionEditorValidationError::SshAgentAuthPolicy => {
+                t!("dialog.sshAgentAuthPolicyInvalid").into()
+            }
             ConnectionEditorValidationError::SshAgentEndpoint(error)
             | ConnectionEditorValidationError::SshAgentForwarding { error, .. } => match error {
                 zzclawterm_core::SshAgentEndpointValidationError::Empty => {
@@ -244,6 +244,7 @@ impl ZzClawTermApp {
         connect_after_save: bool,
     ) -> ConnectionEditorState {
         ConnectionEditorState {
+            mosh: Default::default(),
             defaults_mode: false,
             android_usb: false,
             android_screen: Default::default(),
@@ -312,6 +313,8 @@ impl ZzClawTermApp {
             agent_forwarding_config: zzclawterm_core::SshAgentForwardingConfig::default(),
             agent_allow_all_confirmed: false,
             agent_forwarding_endpoint_index: 0,
+            agent_auth_policy: Default::default(),
+            agent_picker_purpose: Default::default(),
             agent_preview: None,
             agent_preview_loading: false,
             backspace_mode: "del".to_string(),
@@ -666,9 +669,40 @@ impl ZzClawTermApp {
         open: bool,
         cx: &mut Context<Self>,
     ) {
+        if open {
+            self.connection_state.set_editor_agent_picker_purpose(
+                crate::models::connections::AgentIdentityPickerPurpose::Forwarding,
+            );
+        }
         if self
             .connection_state
             .set_editor_agent_identity_picker_open(open)
+        {
+            cx.notify();
+        }
+    }
+
+    pub(in crate::features) fn open_connection_editor_auth_identity_picker(
+        &mut self,
+        cx: &mut Context<Self>,
+    ) {
+        self.connection_state.set_editor_agent_picker_purpose(
+            crate::models::connections::AgentIdentityPickerPurpose::Authentication,
+        );
+        self.connection_state
+            .set_editor_agent_identity_picker_open(true);
+        self.refresh_connection_editor_agent_preview(cx);
+        cx.notify();
+    }
+
+    pub(in crate::features) fn set_connection_editor_agent_auth_restricted(
+        &mut self,
+        restricted: bool,
+        cx: &mut Context<Self>,
+    ) {
+        if self
+            .connection_state
+            .set_editor_agent_auth_restricted(restricted)
         {
             cx.notify();
         }
@@ -819,7 +853,9 @@ impl ZzClawTermApp {
                     .is_some_and(|editor| {
                         matches!(
                             editor.kind,
-                            ConnectionKindTab::Ssh | ConnectionKindTab::Telnet
+                            ConnectionKindTab::Mosh
+                                | ConnectionKindTab::Ssh
+                                | ConnectionKindTab::Telnet
                         )
                     }));
         let previous_account = account_selection.then(|| {
@@ -838,22 +874,6 @@ impl ZzClawTermApp {
         });
         self.connection_state
             .set_editor_select_value(select, value.map(ToOwned::to_owned));
-        if select == ConnectionEditorSelect::Shell {
-            // Picking a shell preset rewrites the draft's shell path; the
-            // input box entity does not follow the draft on its own, so push
-            // the value down like the browse button does.
-            let shell_path = self
-                .connection_state
-                .active_editor_draft()
-                .map(|editor| editor.shell_path.clone());
-            if let Some(shell_path) = shell_path {
-                self.connection_state.reset_editor_field(
-                    ConnectionEditorField::ShellPath,
-                    &shell_path,
-                    cx,
-                );
-            }
-        }
         if let Some((previous_id, previous_username)) = previous_account {
             let selected = value.and_then(|id| {
                 self.security
@@ -923,7 +943,7 @@ impl ZzClawTermApp {
         let editor = self.connection_state.active_editor_draft()?;
         if !matches!(
             editor.kind,
-            ConnectionKindTab::Ssh | ConnectionKindTab::Telnet
+            ConnectionKindTab::Mosh | ConnectionKindTab::Ssh | ConnectionKindTab::Telnet
         ) {
             return None;
         }
@@ -960,7 +980,9 @@ impl ZzClawTermApp {
             return;
         }
         let id = match editor.kind {
-            ConnectionKindTab::Ssh | ConnectionKindTab::Telnet => editor.account_id.clone(),
+            ConnectionKindTab::Mosh | ConnectionKindTab::Ssh | ConnectionKindTab::Telnet => {
+                editor.account_id.clone()
+            }
             _ => editor.password_id.clone(),
         };
         let account = id.as_ref().and_then(|id| {
@@ -1232,6 +1254,7 @@ impl ZzClawTermApp {
             self.connection_state.sync_editor_fields_from_draft(cx);
             let kind_label = match kind {
                 ConnectionKindTab::Ssh => "SSH",
+                ConnectionKindTab::Mosh => "Mosh",
                 ConnectionKindTab::Local => &t!("dialog.localTerminal"),
                 ConnectionKindTab::Telnet => "Telnet",
                 ConnectionKindTab::Serial => &t!("dialog.serial"),
@@ -1418,7 +1441,6 @@ impl ZzClawTermApp {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> bool {
-        self.mark_user_activity();
         let keystroke = &event.keystroke;
         if keystroke.modifiers.alt || keystroke.modifiers.function {
             return false;
@@ -1428,6 +1450,9 @@ impl ZzClawTermApp {
             "escape" => {
                 if self.connection_state.editor_agent_identity_picker_is_open() {
                     self.set_connection_editor_agent_identity_picker_open(false, cx);
+                    self.connection_state
+                        .editor_focus_handle()
+                        .focus(window, cx);
                     return true;
                 }
                 if let Some(overlay) = self.connection_state.editor_credential_overlay() {
@@ -1771,7 +1796,9 @@ impl ZzClawTermApp {
                                         .is_some_and(|editor| {
                                             matches!(
                                                 editor.kind,
-                                                ConnectionKindTab::Ssh | ConnectionKindTab::Telnet
+                                                ConnectionKindTab::Mosh
+                                                    | ConnectionKindTab::Ssh
+                                                    | ConnectionKindTab::Telnet
                                             )
                                         }) {
                                         ConnectionEditorSelect::Account

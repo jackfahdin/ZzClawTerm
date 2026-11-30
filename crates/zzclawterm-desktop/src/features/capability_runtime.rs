@@ -123,6 +123,10 @@ impl CapabilityRuntimeState {
 
     pub(in crate::features) fn expire_mcp_owner(&mut self, owner: &str) {
         self.ledger.forget_expired_owner(owner);
+        // Recovery has expired, rather than merely losing a socket. Stop these
+        // jobs before discarding the owner-to-generation association.
+        self.terminal_executions
+            .request_owner_background_shutdown(owner);
     }
     fn read_output(&mut self, owner: &str, args: OutputReadArgs) -> Result<Value, RpcError> {
         self.outputs
@@ -172,6 +176,8 @@ impl CapabilityRuntimeState {
             .map(|(owner, _)| owner.clone())
             .collect::<Vec<_>>();
         for owner in owners {
+            self.terminal_executions
+                .request_owner_background_shutdown(&owner);
             for request in self.connection_disconnected(&owner) {
                 let _ = request.reply.send(Err(rpc_failure(
                     "cancelled",
@@ -1133,7 +1139,7 @@ impl ZzClawTermApp {
             connected: !metadata.disconnected,
             cwd: self.session.cwd(session_id).map(str::to_string),
             terminal_execution: execution_profile_name(metadata.ai_execution_profile).to_string(),
-            sftp_available: session.kind == SessionKind::Ssh
+            sftp_available: matches!(session.kind, SessionKind::Ssh | SessionKind::Mosh)
                 && metadata.ssh_config.is_some()
                 && !metadata.disconnected,
         })
@@ -1517,6 +1523,7 @@ fn session_kind_name(kind: SessionKind) -> &'static str {
     match kind {
         SessionKind::LocalPty => "local",
         SessionKind::Ssh => "ssh",
+        SessionKind::Mosh => "mosh",
         SessionKind::Telnet => "telnet",
         SessionKind::RawTcp => "raw_tcp",
         SessionKind::Serial => "serial",
@@ -1545,6 +1552,7 @@ pub(in crate::features) fn connection_type_name(
 ) -> Option<&'static str> {
     match connection {
         ConnectionType::Ssh { .. } => Some("ssh"),
+        ConnectionType::Mosh { .. } => Some("mosh"),
         ConnectionType::LocalTerminal { .. } => Some("local_terminal"),
         ConnectionType::Telnet { .. } => Some("telnet"),
         ConnectionType::Serial { .. } => Some("serial"),

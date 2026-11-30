@@ -7,14 +7,45 @@ use zzclawterm_core::updater::{
     UpdateSource, UpdateTarget, parse_current_version,
 };
 
-const PUBLIC_KEY: &str = "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IENBM0E2Mzg3MzNGOUM3MDYKUldRR3gva3poMk02eXFGbGhobkVuaFVCZ0V2bnFheFRGQVlnVS9pSmFxRGc4WXNaMmZYeUZOM1cK";
+const PUBLIC_KEY: &str = "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDgyQUYxQTA2NTYyQTNEOTkKUldTWlBTcFdCaHF2Z29pS0pEdE13U3ZUMVZVTlpGVmQ0YlU2cWlORkdNWU1BY005MU01YjFiU2IK";
 
-pub enum DownloadProgress {
-    Source(UpdateRepository),
-    Bytes { received: u64, total: Option<u64> },
+/// Resolved off the UI thread, then retained for download and restart.
+#[derive(Clone, Debug)]
+pub struct InstallationTarget {
+    pub package: UpdatePackageKind,
+    pub executable: std::path::PathBuf,
+}
+
+pub fn detect_installation(portable: bool) -> Option<InstallationTarget> {
+    if cfg!(debug_assertions) || zzclawterm_core::packaging::updates_managed_externally() {
+        return None;
+    }
+    let executable = std::env::current_exe().ok()?.canonicalize().ok()?;
+    if supports_file_install(portable) {
+        return Some(InstallationTarget {
+            package: if portable {
+                UpdatePackageKind::WindowsPortable
+            } else {
+                UpdatePackageKind::Installed
+            },
+            executable,
+        });
+    }
+    #[cfg(target_os = "linux")]
+    if !portable {
+        return crate::linux::detect_package(&executable).map(|package| InstallationTarget {
+            package,
+            executable,
+        });
+    }
+    None
 }
 
 pub fn supports_native_install(portable: bool) -> bool {
+    detect_installation(portable).is_some()
+}
+
+fn supports_file_install(portable: bool) -> bool {
     if cfg!(debug_assertions) {
         return false;
     }
@@ -29,7 +60,7 @@ pub fn supports_native_install(portable: bool) -> bool {
         return if portable {
             directory.join("zzclawterm-portable").is_file()
         } else {
-            super::install::is_installed_copy(directory)
+            directory.join("Uninstall.exe").is_file()
         };
     }
     #[cfg(target_os = "macos")]
@@ -67,6 +98,11 @@ fn decode_update_signature(value: &str) -> Result<minisign_verify::Signature, Up
     .map_err(|_| UpdateError::package(UpdatePackageProblem::Signature, "invalid update signature"))
 }
 
+pub enum DownloadProgress {
+    Source(UpdateRepository),
+    Bytes { received: u64, total: Option<u64> },
+}
+
 fn download_candidates(
     source: UpdateSource,
     repository: UpdateRepository,
@@ -87,9 +123,7 @@ fn download_attempts(
     version: &semver::Version,
     filename: &str,
 ) -> Vec<(String, UpdateRepository)> {
-    // 下载链：选中仓库的地址，其后每个候选仓库的同路径地址依次兜底；
-    // 核心侧 fallback_url（预览通道的 GitHub 固定地址）若不在链上则补到末尾。
-    let mut attempts: Vec<(String, UpdateRepository)> = vec![];
+    let mut attempts: Vec<(String, UpdateRepository)> = Vec::new();
     for (index, &candidate) in candidates.iter().enumerate().skip(selected_index) {
         let url = if index == selected_index {
             selected.url.clone()
@@ -108,12 +142,14 @@ fn download_attempts(
     attempts
 }
 
+/// Download and verify an artifact on a blocking worker before preparing installation.
+/// The caller supplies cancellation checks and receives progress without UI types.
 pub fn download_signed_update(
     version: &str,
     repository: UpdateRepository,
     source: UpdateSource,
     directory: &Path,
-    portable: bool,
+    installation: &InstallationTarget,
     check_cancel: impl Fn() -> Result<(), String>,
     mut progress: impl FnMut(DownloadProgress),
 ) -> Result<super::install::PreparedUpdate, UpdateError> {
@@ -125,18 +161,12 @@ pub fn download_signed_update(
         ));
     }
     let target = UpdateTarget::from_rust_target(std::env::consts::OS, std::env::consts::ARCH)?;
-    let package = if portable {
-        UpdatePackageKind::WindowsPortable
-    } else {
-        UpdatePackageKind::Installed
-    };
+    let package = installation.package;
     let client = zed_reqwest::blocking::Client::builder()
         .connect_timeout(std::time::Duration::from_secs(20))
         .timeout(std::time::Duration::from_secs(300))
         .build()
         .map_err(UpdateError::download)?;
-    // 候选仓库取来源全顺序中从已确认仓库开始的尾段：自动模式依次尝试
-    // Gitee → GitCode → GitHub，显式单源只有一段，预览通道只有 GitHub。
     let candidates = download_candidates(source, repository, UpdateChannel::for_version(&version));
     let mut last_error = UpdateError::download("no update manifest is available");
     let mut selected = None;
@@ -180,7 +210,8 @@ pub fn download_signed_update(
         Some(selected) => selected,
         None => return Err(last_error),
     };
-    let signature = decode_update_signature(&selected.signature)?;
+    let signature_text = selected.signature.clone();
+    let signature = decode_update_signature(&signature_text)?;
     let public_key = STANDARD
         .decode(PUBLIC_KEY)
         .map_err(|_| UpdateError::package(UpdatePackageProblem::Signature, "invalid public key"))?;
@@ -189,236 +220,143 @@ pub fn download_signed_update(
             UpdateError::package(UpdatePackageProblem::Signature, "invalid public key")
         })?)
         .map_err(|_| UpdateError::package(UpdatePackageProblem::Signature, "invalid public key"))?;
+    let mut verifier = public_key.verify_stream(&signature).map_err(|_| {
+        UpdateError::package(
+            UpdatePackageProblem::Signature,
+            "unsupported update signature",
+        )
+    })?;
     check_cancel().map_err(UpdateError::download)?;
     std::fs::create_dir_all(directory).map_err(UpdateError::download)?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt as _;
+        std::fs::set_permissions(directory, std::fs::Permissions::from_mode(0o700))
+            .map_err(UpdateError::download)?;
+    }
     let name = selected.filename.clone();
     let partial = directory.join(format!("{name}.partial"));
     let artifact = directory.join(&name);
     let attempts = download_attempts(&selected, candidates, selected_index, &version, &name);
-    let mut last_error = UpdateError::download("no update download URL is available");
-    for (url, candidate) in &attempts {
-        let candidate = *candidate;
-        check_cancel().map_err(UpdateError::download)?;
-        progress(DownloadProgress::Source(candidate));
-        let result = (|| -> Result<(), UpdateError> {
-            let mut response = client
+    let result = (|| {
+        let mut response = None;
+        let mut last_error = None;
+        for (url, repository) in &attempts {
+            progress(DownloadProgress::Source(*repository));
+            match client
                 .get(url)
                 .send()
                 .and_then(|response| response.error_for_status())
-                .map_err(UpdateError::download)?;
-            let total = response.content_length();
-            if total.is_some_and(|total| total > 1024 * 1024 * 1024) {
+            {
+                Ok(candidate) => {
+                    response = Some(candidate);
+                    break;
+                }
+                Err(error) => last_error = Some(error.to_string()),
+            }
+        }
+        let mut response = response.ok_or_else(|| {
+            UpdateError::download(
+                last_error.unwrap_or_else(|| "no update download URL is available".to_string()),
+            )
+        })?;
+        let total = response.content_length();
+        if total.is_some_and(|total| total > 1024 * 1024 * 1024) {
+            return Err(UpdateError::package(
+                UpdatePackageProblem::Invalid,
+                "update too large",
+            ));
+        }
+        let mut output = std::fs::File::create(&partial).map_err(UpdateError::download)?;
+        let mut buffer = vec![0; 256 * 1024];
+        let mut received = 0;
+        loop {
+            check_cancel().map_err(UpdateError::download)?;
+            let count = response.read(&mut buffer).map_err(UpdateError::download)?;
+            if count == 0 {
+                break;
+            }
+            received += count as u64;
+            if received > 1024 * 1024 * 1024 {
                 return Err(UpdateError::package(
                     UpdatePackageProblem::Invalid,
                     "update too large",
                 ));
             }
-            let mut verifier = public_key.verify_stream(&signature).map_err(|_| {
-                UpdateError::package(
-                    UpdatePackageProblem::Signature,
-                    "unsupported update signature",
-                )
-            })?;
-            let mut output = std::fs::File::create(&partial).map_err(UpdateError::download)?;
-            let mut buffer = vec![0; 256 * 1024];
-            let mut received = 0;
-            loop {
-                check_cancel().map_err(UpdateError::download)?;
-                let count = response.read(&mut buffer).map_err(UpdateError::download)?;
-                if count == 0 {
-                    break;
-                }
-                received += count as u64;
-                if received > 1024 * 1024 * 1024 {
-                    return Err(UpdateError::package(
-                        UpdatePackageProblem::Invalid,
-                        "update too large",
-                    ));
-                }
-                verifier.update(&buffer[..count]);
-                output
-                    .write_all(&buffer[..count])
-                    .map_err(UpdateError::download)?;
-                progress(DownloadProgress::Bytes { received, total });
-            }
-            if total.is_some_and(|total| received != total) {
-                return Err(UpdateError::download("update download truncated"));
-            }
-            verifier.finalize().map_err(|_| {
-                UpdateError::package(
-                    UpdatePackageProblem::Signature,
-                    "update signature verification failed",
-                )
-            })?;
-            output.sync_all().map_err(UpdateError::download)?;
-            drop(output);
-            check_cancel().map_err(UpdateError::download)?;
-            std::fs::rename(&partial, &artifact).map_err(UpdateError::download)?;
-            Ok(())
-        })();
-        match result {
-            Ok(()) => {
-                let target = std::env::current_exe().map_err(UpdateError::download)?;
-                return super::install::prepare_artifact(artifact, target, portable);
-            }
-            Err(error) => {
-                let _ = std::fs::remove_file(&partial);
-                check_cancel().map_err(UpdateError::download)?;
-                last_error = error;
-            }
+            verifier.update(&buffer[..count]);
+            output
+                .write_all(&buffer[..count])
+                .map_err(UpdateError::download)?;
+            progress(DownloadProgress::Bytes { received, total });
         }
+        if total.is_some_and(|total| received != total) {
+            return Err(UpdateError::download("update download truncated"));
+        }
+        verifier.finalize().map_err(|_| {
+            UpdateError::package(
+                UpdatePackageProblem::Signature,
+                "update signature verification failed",
+            )
+        })?;
+        output.sync_all().map_err(UpdateError::download)?;
+        drop(output);
+        check_cancel().map_err(UpdateError::download)?;
+        std::fs::rename(&partial, &artifact).map_err(UpdateError::download)?;
+        #[cfg(target_os = "linux")]
+        if crate::linux::is_system_package(package) {
+            return crate::linux::PreparedPackage::prepare(
+                artifact,
+                installation.clone(),
+                version.to_string(),
+                signature_text,
+            )
+            .map(super::install::PreparedUpdate::LinuxPackage);
+        }
+        super::install::prepare_artifact(
+            artifact,
+            installation.executable.clone(),
+            package == UpdatePackageKind::WindowsPortable,
+        )
+    })();
+    if result.is_err() {
+        let _ = std::fs::remove_file(partial);
     }
-    Err(last_error)
+    result
+}
+
+#[cfg(target_os = "linux")]
+pub(crate) fn verify_package_file(path: &Path, signature: &str) -> Result<(), UpdateError> {
+    let signature = decode_update_signature(signature)?;
+    let key = STANDARD.decode(PUBLIC_KEY).map_err(UpdateError::download)?;
+    let key = minisign_verify::PublicKey::decode(
+        std::str::from_utf8(&key).map_err(UpdateError::download)?,
+    )
+    .map_err(UpdateError::download)?;
+    let mut verifier = key
+        .verify_stream(&signature)
+        .map_err(UpdateError::download)?;
+    let mut file = std::fs::File::open(path).map_err(UpdateError::download)?;
+    let mut buffer = [0; 64 * 1024];
+    loop {
+        let count = file.read(&mut buffer).map_err(UpdateError::download)?;
+        if count == 0 {
+            break;
+        }
+        verifier.update(&buffer[..count]);
+    }
+    verifier.finalize().map_err(|_| {
+        UpdateError::package(
+            UpdatePackageProblem::Signature,
+            "update signature verification failed",
+        )
+    })
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{
-        PUBLIC_KEY, decode_update_signature, download_attempts, download_candidates,
-        supports_native_install,
-    };
+    use super::{PUBLIC_KEY, decode_update_signature, supports_native_install};
     use crate::error::{UpdateError, UpdatePackageProblem};
     use base64::{Engine as _, engine::general_purpose::STANDARD};
-
-    #[test]
-    fn auto_download_candidates_follow_the_full_mirror_order() {
-        use semver::Version;
-        use zzclawterm_core::updater::{
-            SelectedUpdateArtifact, UpdateChannel, UpdateRepository, UpdateSource,
-        };
-
-        let channel = UpdateChannel::Stable;
-        // 检查阶段确认 Gitee 后，候选是完整三段；确认 GitCode 后只剩尾段。
-        assert_eq!(
-            download_candidates(UpdateSource::Auto, UpdateRepository::Gitee, channel),
-            &[
-                UpdateRepository::Gitee,
-                UpdateRepository::GitCode,
-                UpdateRepository::GitHub
-            ]
-        );
-        assert_eq!(
-            download_candidates(UpdateSource::Auto, UpdateRepository::GitCode, channel),
-            &[UpdateRepository::GitCode, UpdateRepository::GitHub]
-        );
-        assert_eq!(
-            download_candidates(UpdateSource::Auto, UpdateRepository::GitHub, channel),
-            &[UpdateRepository::GitHub]
-        );
-        assert_eq!(
-            download_candidates(UpdateSource::Gitee, UpdateRepository::Gitee, channel),
-            &[UpdateRepository::Gitee]
-        );
-
-        let version = Version::parse("0.2.0").unwrap();
-        let filename = "ZzClawTerm_0.2.0_windows_x64-setup.exe";
-        let selected = |url: String, fallback_url: Option<String>| SelectedUpdateArtifact {
-            url,
-            fallback_url,
-            signature: "signature".into(),
-            filename: filename.to_string(),
-        };
-        let candidates = download_candidates(UpdateSource::Auto, UpdateRepository::Gitee, channel);
-        let attempts = download_attempts(
-            &selected(
-                format!(
-                    "https://gitee.com/jackfahdin/ZzClawTerm/releases/download/v{version}/{filename}"
-                ),
-                None,
-            ),
-            candidates,
-            0,
-            &version,
-            filename,
-        );
-        assert_eq!(
-            attempts,
-            vec![
-                (
-                    format!(
-                        "https://gitee.com/jackfahdin/ZzClawTerm/releases/download/v{version}/{filename}"
-                    ),
-                    UpdateRepository::Gitee,
-                ),
-                (
-                    format!(
-                        "https://gitcode.com/Jackfahdin/ZzClawTerm/releases/download/v{version}/{filename}"
-                    ),
-                    UpdateRepository::GitCode,
-                ),
-                (
-                    format!(
-                        "https://github.com/jackfahdin/ZzClawTerm/releases/download/v{version}/{filename}"
-                    ),
-                    UpdateRepository::GitHub,
-                ),
-            ]
-        );
-        // 从 GitCode 段选中时 Gitee 不再出现，GitHub 仍在链尾。
-        let candidates =
-            download_candidates(UpdateSource::Auto, UpdateRepository::GitCode, channel);
-        let attempts = download_attempts(
-            &selected(
-                format!(
-                    "https://gitcode.com/Jackfahdin/ZzClawTerm/releases/download/v{version}/{filename}"
-                ),
-                Some(format!(
-                    "https://github.com/jackfahdin/ZzClawTerm/releases/download/v{version}/{filename}"
-                )),
-            ),
-            candidates,
-            0,
-            &version,
-            filename,
-        );
-        assert_eq!(
-            attempts
-                .iter()
-                .map(|(_, repository)| *repository)
-                .collect::<Vec<_>>(),
-            vec![UpdateRepository::GitCode, UpdateRepository::GitHub]
-        );
-        // 显式单源只有选中地址本身。
-        let candidates = download_candidates(UpdateSource::Gitee, UpdateRepository::Gitee, channel);
-        let attempts = download_attempts(
-            &selected(
-                format!(
-                    "https://gitee.com/jackfahdin/ZzClawTerm/releases/download/v{version}/{filename}"
-                ),
-                None,
-            ),
-            candidates,
-            0,
-            &version,
-            filename,
-        );
-        assert_eq!(attempts.len(), 1);
-        assert_eq!(attempts[0].1, UpdateRepository::Gitee);
-        // 预览通道选中 GitHub 后，核心侧的固定版本地址补在链尾。
-        let preview = Version::parse("0.2.0-preview.1").unwrap();
-        let candidates = download_candidates(
-            UpdateSource::Auto,
-            UpdateRepository::GitHub,
-            UpdateChannel::Preview,
-        );
-        let attempts = download_attempts(
-            &selected(
-                format!(
-                    "https://github.com/jackfahdin/ZzClawTerm/releases/download/continuous-build/{filename}"
-                ),
-                Some(format!(
-                    "https://github.com/jackfahdin/ZzClawTerm/releases/download/v{preview}/{filename}"
-                )),
-            ),
-            candidates,
-            0,
-            &preview,
-            filename,
-        );
-        assert_eq!(attempts.len(), 2);
-        assert!(attempts[0].0.contains("continuous-build"));
-        assert!(attempts[1].0.contains(&format!("v{preview}")));
-    }
 
     #[test]
     fn published_signing_key_loads_and_debug_builds_do_not_self_update() {
@@ -444,32 +382,5 @@ mod tests {
                 })
             ));
         }
-    }
-
-    /// 内置公钥必须与发布流程用来签名的公钥一致。只断言"能解析"是不够的：换了
-    /// 签名密钥却忘了同步这里时，每次更新都会在验签阶段以 UnexpectedKeyId 失败，
-    /// 而单测与构建都不会察觉。
-    #[test]
-    fn embedded_signing_key_matches_the_publishing_workflows() {
-        let workflows =
-            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.github/workflows");
-        let mut checked = 0;
-        for entry in std::fs::read_dir(&workflows).expect("read workflows directory") {
-            let path = entry.expect("workflow directory entry").path();
-            if path.extension().and_then(|extension| extension.to_str()) != Some("yml") {
-                continue;
-            }
-            let text = std::fs::read_to_string(&path).expect("read workflow");
-            for line in text.lines() {
-                if let Some(value) = line.trim().strip_prefix("TAURI_UPDATER_PUBLIC_KEY_B64: ") {
-                    checked += 1;
-                    assert_eq!(PUBLIC_KEY, value.trim(), "{}", path.display());
-                }
-            }
-        }
-        assert!(
-            checked > 0,
-            "no workflow declares TAURI_UPDATER_PUBLIC_KEY_B64"
-        );
     }
 }

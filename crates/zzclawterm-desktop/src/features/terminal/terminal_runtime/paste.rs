@@ -59,7 +59,7 @@ impl ZzClawTermApp {
             .filter(|session_id| self.remote_desktop.is_session(session_id))
         {
             let _ = self.send_remote_committed_text(&session_id, &text);
-            self.mark_user_activity();
+
             cx.notify();
             return;
         }
@@ -119,13 +119,11 @@ impl ZzClawTermApp {
                 t!("terminal.multiLinePasteTextPlaceholder").to_string(),
             )
         });
-        let subscription =
-            cx.subscribe(&editor, |this, _, event: &ZzClawDocumentEditorEvent, cx| {
-                if matches!(event, ZzClawDocumentEditorEvent::Changed(_)) {
-                    this.mark_user_activity();
-                    cx.notify();
-                }
-            });
+        let subscription = cx.subscribe(&editor, |_, _, event: &ZzClawDocumentEditorEvent, cx| {
+            if matches!(event, ZzClawDocumentEditorEvent::Changed(_)) {
+                cx.notify();
+            }
+        });
         self.terminal.paste.open(editor.clone(), subscription);
         self.shell
             .set_status("multi-line paste confirmation opened".to_string());
@@ -543,7 +541,6 @@ impl ZzClawTermApp {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> bool {
-        self.mark_user_activity();
         match multi_line_paste_shortcut(&event.keystroke) {
             Some(MultiLinePasteShortcut::Cancel) => self.close_multi_line_paste(window, cx),
             Some(MultiLinePasteShortcut::Direct) => self.direct_multi_line_paste(window, cx),
@@ -605,12 +602,12 @@ fn line_by_line_paste_bytes(text: &str) -> Vec<u8> {
 
 #[cfg(test)]
 mod tests {
-    use crate::features::ZzClawTermApp;
     use gpui::{
         Entity, InteractiveElement as _, IntoElement, Keystroke, ParentElement as _, Render,
         Styled as _, TestAppContext, div,
     };
 
+    use crate::features::ZzClawTermApp;
     use crate::features::test_support::app_with_visible_local_session;
     use crate::test_support::TestConfigDir;
 

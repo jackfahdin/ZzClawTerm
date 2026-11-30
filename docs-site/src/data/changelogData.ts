@@ -10,26 +10,137 @@ export type ChangelogRelease = {
 
 const changelogReleasesEn: ChangelogRelease[] = [
   {
-    version: '[0.2.2] - 2026-11-14',
+    version: '[2.0.9] - 2026-11-29',
     sections: [
       {
         title: 'Added',
         items: [
-          '**sync:** Sync upstream main through 2ae09cc2 (283 commits), adding native Android/ADB connections, device shells, file management, scrcpy screen control, and modular AI, MCP, cloud-storage, and updater services.',
+          '**mosh:** Add native Mosh connections with SSH bootstrap, UDP recovery, local prediction, and auxiliary SSH/SFTP services.',
+          '**remote-desktop:** Add SPICE connections with TCP/TLS, virt-viewer imports, multiple displays, clipboard, file sending, and playback audio.',
+          '**rdp:** Add local-resource redirection controls and fullscreen sessions, with resource availability depending on the selected backend and platform.',
+          '**ssh:** Support imported OpenSSH ED25519-SK and ECDSA-SK hardware-key references with FIDO2 PIN and touch prompts.',
+          '**ssh:** Add an explicit openEuler GM preset for SM2/SM3 and SM4-CTR, optional custom SM4-CBC selection, and SM2 OpenSSH/PKCS#8 key imports.',
+          '**ssh:** Select allowed SSH Agent login identities separately for each SSH or Mosh connection.',
+          '**x11:** Add managed Windows X11 components and system XQuartz/Xorg discovery; start the shared managed server on authenticated use and stop it after idle.',
+          '**ai:** Integrate Codex, Claude Code, Gemini CLI, OpenCode, and custom ACP agents, with setup feedback and approval controls.',
+          '**mcp:** Add authenticated loopback Streamable HTTP alongside stdio, client configuration helpers, and an activity viewer.',
+          '**terminal:** Support streamed and cropped Kitty images, system sounds for BEL, and a Free Type setting for mouse cursor positioning and selection-based Shell editing.',
+          '**commands:** Add a command send bar with independent tabs, selectable target sessions, and clearer synchronized-input controls.',
+          '**files:** Add path completion, multiple text encodings in editors and previews, FTP external editing, upload restart, and a global external-editor auto-upload preference.',
+          '**settings:** Configure connection-type visibility and order, test translation-provider connections, and use Brazilian Portuguese UI and AI prompt catalogs.',
+          '**updates:** Install signed Linux deb/rpm updates through Polkit or sudo authorization and offer restart after successful installation.',
+        ],
+      },
+      {
+        title: 'Changed',
+        items: [
+          '**plugins:** Move extensions to the v2 manifest and SDK with signed catalog installs and scoped capabilities. Existing v1 directories are retained, but extensions require migration; application credentials, backups, and sync formats remain compatible.',
+          '**plugins:** Install independently released RDP, VNC, SPICE, and Android components from Plugins, with manual updates, rollback, and compatible versions retained across application upgrades.',
+          '**ui:** Add a contextual session toolbar, refresh plugin details and resource monitoring, use compact Docker lists, and share Markdown previews between notes and files.',
+          '**ai:** Streamline agent settings and the composer, separate reasoning controls, and improve selector feedback and theme focus styling.',
+          '**highlighting:** Add per-rule match options, session-rule priority, theme-specific foreground/background colors, and explicit apply controls while retaining drafts.',
         ],
       },
       {
         title: 'Fixed',
         items: [
-          '**app:** Restore bundled ConPTY entry-point configuration, block terminal input in file-manager workspaces, and refresh row-based zebra stripes immediately.',
-          '**build:** Update GPUI fork pins and restore ConPTY, provenance, quick-command, and portable-update coverage, including updater conditionals on non-Windows hosts.',
-          '**ui:** Correct synchronized interface regressions and changelog ownership, with more scheduling tolerance for transport cancellation tests.',
+          '**security:** Count input across windows for idle locking and require master-password unlock before editing SSH keys.',
+          '**terminal:** Preserve output across reconnect failures and session closure, stabilize gutter width, apply wrap changes immediately, and correct alternate-screen scrolling and Kitty image lifecycle.',
+          '**input:** Recover Linux X11 input methods, track IME caret bounds, recognize localized and custom TUI credential prompts, and restore Free Type after readline history search.',
+          '**windows:** Synchronize local Shell directories for PowerShell, CMD, and Nushell, improve Shell-specific path quoting, and validate the native-architecture ConPTY host.',
+          '**files:** Prevent corrupt downloads by resuming only from task-owned checkpoints, improve FTP retry and conflict handling, resolve local/WSL parent paths, and preserve input focus around floating menus.',
+          '**remote-desktop:** Coordinate RDP redirect trust and target routes, keep clipboard publication session-owned, add mouse-accessible fullscreen exit controls, and make SPICE TLS optional.',
+          '**ai:** Restore embedded Codex MCP approvals and execution, handle interactive SQL commands, and improve Kimi tool-schema compatibility.',
+          '**settings:** Preserve workspace layout when applying settings and keep newly shipped UI languages when saving; serialize Android discovery and run the managed ADB server only while needed.',
+          '**linux:** Restore native package builds and bundle the OpenSSL runtime in AppImages.',
+        ],
+      },
+      {
+        title: 'Performance',
+        items: [
+          '**transport:** Accelerate ZMODEM transfers and bound SSH/SFTP worker pools.',
+          '**remote-desktop:** Compose RDP frame submissions in the background to reduce UI-thread work.',
         ],
       },
     ],
   },
   {
-    version: '[Unreleased]',
+    version: '[2.0.8] - 2026-11-22',
+    sections: [
+      {
+        title: 'Added',
+        items: [
+          '**ftp:** Add FTP connections with FTPS, ASCII transfer mode, and file browsing.',
+          '**terminal:** Add a read-only Local Mode with keyboard/mouse selection and frozen output following, toggled with Ctrl+Enter or macOS Command+Enter.',
+          '**terminal:** Add session keyword-highlight rules and a popup editor, command-block rail visibility, and an option to disable wheel-to-arrow emulation on the alternate screen.',
+          '**connections:** Add an "Open new connections after saving" preference; editing existing connections does not trigger auto-open.',
+          '**terminal:** Allow action-link commands to be inserted into the input line instead of executed immediately.',
+          '**credentials:** Suggest OTP entries whose prompt pattern matches and generate the code when selected.',
+          '**commands:** Add segmented quick-command sending while preserving literal line feeds and cancellation behavior.',
+          '**desktop:** Follow system appearance, add mouse-driven two-finger Android gestures, and show AI message copy buttons and timestamps.',
+        ],
+      },
+      {
+        title: 'Changed',
+        items: [
+          '**credentials:** Offer only credentials whose prompt regex matches; unmatched prompts show no suggestions, and password autofill no longer offers the session connection password.',
+          '**connections:** Organize batch editing by protocol, add missing ADB/FTP/SSH fields, and show longer connection descriptions.',
+          '**architecture:** Extract the bounded blocking executor and host-tools presentation into focused crates.',
+        ],
+      },
+      {
+        title: 'Fixed',
+        items: [
+          '**credentials:** Keep manual passwords out of command tracking with an empty vault, reject stale credential fills, and refresh expired OTP codes.',
+          '**terminal:** Correct Local Mode caret navigation, selection and session highlighting; refresh wheel routing after settings changes and allow Enter to reconnect from failure pages.',
+          '**ai:** Repair legacy chat snapshots, deduplicate saved assistant messages, and restore keyboard copying.',
+          '**files:** Harden FTP transfer and session handling; shut down application-owned ADB servers on exit with bounded cleanup.',
+          '**ui:** Correct floating-panel layering and pointer isolation, center child windows near snapped Windows parents, and allow plain keys in shortcut search.',
+        ],
+      },
+    ],
+  },
+  {
+    version: '[2.0.7] - 2026-11-20',
+    sections: [
+      {
+        title: 'Added',
+        items: [
+          '**network-tools:** Add a configurable TFTP service with a dedicated service panel.',
+          '**files:** Open the file manager directly from saved SSH connections, add upload/download shortcuts, and reveal local transfer paths in the system file manager.',
+          '**terminal:** Infer revocable command blocks from confirmed command echoes and returning prompts when explicit Shell markers are absent.',
+          '**ssh:** Add an explicit per-connection opt-in for short legacy RSA host keys used by some network devices; keep it disabled by default.',
+          '**import:** Complete WindTerm session, account, and optional quickbar imports.',
+        ],
+      },
+      {
+        title: 'Changed',
+        items: [
+          '**files:** Align file-manager navigation and dual-pane context menus with the file browser, and improve path scrolling and creation-dialog focus.',
+          '**terminal:** Group display controls in one menu, align search navigation with VS Code, and improve dark-theme highlight colors.',
+        ],
+      },
+      {
+        title: 'Fixed',
+        items: [
+          '**storage:** Require confirmation before rebuilding missing or damaged databases in the configured data directory, and preserve network-tool settings.',
+          '**serial:** Preserve reconnect settings without asking again, report actual disconnects, make wake input opt-in, and keep connect-time prompts in cloud snapshots.',
+          '**android:** Restart a stopped ADB server on connection failures instead of leaving device discovery or Shell sessions blocked.',
+          '**terminal:** Keep the first and last visible rows selectable without autoscrolling and retain command suggestions during synchronized input.',
+          '**ui:** Correct favorites and tab submenu placement, dim the parent for network-tool dialogs, and keep AI inline code readable in dark themes.',
+          '**network-tools:** Harden TFTP transfers and service shutdown; update TLS dependencies for RustSec advisories.',
+        ],
+      },
+      {
+        title: 'Performance',
+        items: [
+          '**remote-desktop:** Compose VNC framebuffer updates off the UI thread.',
+        ],
+      },
+    ],
+  },
+  {
+    version: '[2.0.6] - 2026-11-17',
     sections: [
       {
         title: 'Added',
@@ -146,25 +257,6 @@ const changelogReleasesEn: ChangelogRelease[] = [
         title: 'Performance',
         items: [
           '**cloud-sync:** Defer replica migration, journal cleanup, and space reclamation until startup is idle.',
-        ],
-      },
-    ],
-  },
-  {
-    version: '[0.2.1] - 2026-11-06',
-    sections: [
-      {
-        title: 'Added',
-        items: [
-          '**sync:** Sync upstream NyaTerm (219 commits): Cloud Sync V4 with OpenDAL, configuration replacement protection, tmux support, completion improvements, connection search, session diagnostics notifications, and more.',
-          '**settings:** Add a toggle for copy success notifications.',
-        ],
-      },
-      {
-        title: 'Fixed',
-        items: [
-          '**desktop:** Fix duplicate command history entries caused by dual-channel recording.',
-          '**build:** Fix ConPTY packaging and portable update verification; move all build-time forks to Jackfahdin GitHub repositories to fix missing pinned revisions in CI.',
         ],
       },
     ],
@@ -2842,26 +2934,137 @@ const changelogReleasesEn: ChangelogRelease[] = [
 
 const changelogReleasesZhCN: ChangelogRelease[] = [
   {
-    version: '[0.2.2] - 2026-11-14',
+    version: '[2.0.9] - 2026-11-29',
     sections: [
       {
         title: '新增',
         items: [
-          '**sync:** 同步上游 main 至 2ae09cc2（283 个提交的净差异），新增原生 Android/ADB 连接、设备 Shell、文件管理与 scrcpy 屏幕操作，并拆分 AI、MCP、云存储和更新器等模块。',
+          '**Mosh:** 新增原生 Mosh 连接，支持 SSH 引导、UDP 恢复、本地输入预测及辅助 SSH/SFTP 服务。',
+          '**远程桌面:** 新增 SPICE 连接，支持 TCP/TLS、virt-viewer 导入、多显示器、剪贴板、文件发送和音频播放。',
+          '**RDP:** 新增本地资源重定向设置和会话全屏，具体资源支持取决于所选后端和平台。',
+          '**SSH:** 支持导入 OpenSSH ED25519-SK 和 ECDSA-SK 硬件密钥引用，并提供 FIDO2 PIN 和触摸提示。',
+          '**SSH:** 新增需主动选择的 openEuler 国密预设，支持 SM2/SM3、SM4-CTR、自定义选择 SM4-CBC，以及 SM2 OpenSSH/PKCS#8 密钥导入。',
+          '**SSH:** 可为每个 SSH 或 Mosh 连接单独选择允许用于登录的 SSH Agent 身份。',
+          '**X11:** 新增 Windows 托管 X11 组件及系统 XQuartz/Xorg 发现；共享托管服务在认证使用时启动，空闲后自动停止。',
+          '**AI:** 集成 Codex、Claude Code、Gemini CLI、OpenCode 及自定义 ACP Agent，提供配置反馈和审批控制。',
+          '**MCP:** 在 stdio 之外新增带认证的本机回环 Streamable HTTP，提供客户端配置辅助和活动查看器。',
+          '**终端:** 支持 Kitty 图像流和裁剪显示、BEL 系统提示音，并新增 Free Type 设置以控制鼠标定位光标和基于选区的 Shell 编辑。',
+          '**命令:** 新增命令发送栏，支持独立标签页、选择目标会话，并改进同步输入控制。',
+          '**文件:** 新增路径补全、编辑器及预览的多编码支持、FTP 外部编辑、重新上传，以及外部编辑器自动上传的全局偏好。',
+          '**设置:** 支持配置连接类型的显示与顺序、测试翻译服务连接，并新增巴西葡萄牙语界面和 AI 提示词。',
+          '**更新:** 支持通过 Polkit 或 sudo 授权安装已签名的 Linux deb/rpm 更新，并在安装成功后提供重启选项。',
+        ],
+      },
+      {
+        title: '变更',
+        items: [
+          '**插件:** 扩展升级为 v2 清单和 SDK，支持签名目录安装及限定范围的能力授权。保留旧 v1 目录，但扩展需要迁移；应用凭据、备份和同步格式保持兼容。',
+          '**插件:** 从插件面板安装独立发布的 RDP、VNC、SPICE 和 Android 组件，支持手动更新、回滚，并在应用升级后保留兼容版本。',
+          '**界面:** 新增会话上下文工具栏，更新插件详情和资源监控，Docker 改用紧凑列表，并统一笔记与文件的 Markdown 预览。',
+          '**AI:** 精简 Agent 设置和输入区，分离推理控制，并改进选择器反馈及主题焦点样式。',
+          '**高亮:** 新增逐规则匹配选项、会话规则优先级、按主题配置的文字和背景颜色，以及保留草稿的显式应用操作。',
         ],
       },
       {
         title: '修复',
         items: [
-          '**app:** 恢复随包 ConPTY 的应用入口配置，阻止文件管理器工作区误接收终端输入，并在切换按显示行交替条纹后立即刷新。',
-          '**build:** 更新并同步 GPUI 相关 fork；补齐 ConPTY、发布来源、快捷命令与便携更新测试，修复 updater 在非 Windows 环境的条件编译。',
-          '**ui:** 修复同步后的界面回归用例和更新日志版本归属，并提高传输取消测试在 CI 中的调度稳定性。',
+          '**安全:** 自动锁定计时纳入跨窗口输入活动，并要求解锁主密码后才能编辑 SSH 密钥。',
+          '**终端:** 在重连失败和会话关闭时保留输出，稳定行号栏宽度，即时应用换行设置，并修复备用屏幕滚动及 Kitty 图像生命周期。',
+          '**输入:** 恢复 Linux X11 输入法并跟踪 IME 光标位置，识别本地化和自定义 TUI 凭据提示，并修复 readline 历史搜索后的 Free Type 恢复。',
+          '**Windows:** 同步 PowerShell、CMD 和 Nushell 本地 Shell 目录，完善各 Shell 的路径引用，并校验原生架构的 ConPTY 宿主。',
+          '**文件:** 仅从任务自身的检查点续传以防止下载损坏，改进 FTP 重试和冲突处理，修复本地/WSL 父路径解析及浮动菜单附近的输入焦点。',
+          '**远程桌面:** 协调 RDP 重定向信任与目标路由，确保剪贴板发布归属于对应会话，提供鼠标可操作的退出全屏控件，并将 SPICE TLS 改为可选。',
+          '**AI:** 修复内嵌 Codex 的 MCP 审批和执行、交互式 SQL 命令处理，以及 Kimi 工具结构兼容性。',
+          '**设置:** 应用设置时保留工作区布局，保存时保留新增界面语言；串行协调 Android 设备发现，仅在需要时运行托管 ADB 服务。',
+          '**Linux:** 修复原生安装包构建，并在 AppImage 中包含 OpenSSL 运行库。',
+        ],
+      },
+      {
+        title: '性能',
+        items: [
+          '**传输:** 加速 ZMODEM 传输，并限制 SSH/SFTP 工作线程池规模。',
+          '**远程桌面:** 在后台合成 RDP 帧提交，减少 UI 线程工作量。',
         ],
       },
     ],
   },
   {
-    version: '[未发布]',
+    version: '[2.0.8] - 2026-11-22',
+    sections: [
+      {
+        title: '新增',
+        items: [
+          '**FTP:** 新增 FTP 连接，支持 FTPS、ASCII 传输模式和文件浏览。',
+          '**终端:** 新增只读本地模式，支持键鼠选区并暂停跟随输出，可用 Ctrl+Enter 或 macOS Command+Enter 切换。',
+          '**终端:** 新增会话关键字高亮规则及弹出编辑器、命令块标记栏显示开关，以及禁用备用屏幕滚轮模拟方向键的选项。',
+          '**连接:** 新增“保存后打开新建连接”偏好；编辑已有连接不会触发自动打开。',
+          '**终端:** 支持将操作链接中的命令插入输入行，而非立即执行。',
+          '**凭据:** 推荐提示模式匹配的 OTP 条目，并在选中时生成验证码。',
+          '**命令:** 新增快捷命令分段发送，保留字面换行和取消行为。',
+          '**桌面:** 支持跟随系统外观、鼠标模拟 Android 双指手势，以及 AI 消息复制按钮和时间戳。',
+        ],
+      },
+      {
+        title: '变更',
+        items: [
+          '**凭据:** 仅推荐提示正则匹配的凭据；未匹配的提示不再显示建议，密码自动填充也不再推荐会话连接密码。',
+          '**连接:** 按协议组织批量编辑，补齐 ADB/FTP/SSH 字段，并显示更长的连接说明。',
+          '**架构:** 将有界阻塞执行器和主机工具界面拆分到专用 crate。',
+        ],
+      },
+      {
+        title: '修复',
+        items: [
+          '**凭据:** 凭据库为空时避免将手动输入的密码记入命令跟踪，拒绝过期的填充请求，并刷新已失效的 OTP 验证码。',
+          '**终端:** 修复本地模式光标导航、选区及会话高亮，设置变更后刷新滚轮路由，并支持在连接失败页按 Enter 重连。',
+          '**AI:** 修复旧聊天快照、已保存助手消息重复及键盘复制。',
+          '**文件:** 加固 FTP 传输和会话处理；退出时在限定时间内清理应用启动的 ADB 服务。',
+          '**界面:** 修复浮动面板层级与指针隔离、Windows 分屏吸附父窗口附近的子窗口居中，以及快捷键搜索中的普通按键输入。',
+        ],
+      },
+    ],
+  },
+  {
+    version: '[2.0.7] - 2026-11-20',
+    sections: [
+      {
+        title: '新增',
+        items: [
+          '**网络工具:** 新增可配置的 TFTP 服务及独立服务面板。',
+          '**文件:** 可从已保存的 SSH 连接直接打开文件管理器，新增上传/下载快捷键，并可在系统文件管理器中定位本地传输路径。',
+          '**终端:** 缺少显式 Shell 标记时，根据已确认的命令回显和返回提示符推断可撤销的命令块。',
+          '**SSH:** 新增逐连接启用旧式短 RSA 主机密钥的选项，以兼容部分网络设备，默认保持关闭。',
+          '**导入:** 完善 WindTerm 会话、账户及可选快捷栏导入。',
+        ],
+      },
+      {
+        title: '变更',
+        items: [
+          '**文件:** 统一文件管理器与文件浏览器的导航及双栏右键菜单，改进路径滚动和新建对话框焦点。',
+          '**终端:** 集中显示控制菜单，对齐 VS Code 的搜索导航，并优化深色主题高亮颜色。',
+        ],
+      },
+      {
+        title: '修复',
+        items: [
+          '**存储:** 在配置的数据目录中重建缺失或损坏的数据库前要求确认，并保留网络工具设置。',
+          '**串口:** 重连时保留设置且不重复询问，报告真实断开，将唤醒输入改为主动启用，并在云快照中保留连接时询问选项。',
+          '**Android:** 连接失败时重启已停止的 ADB 服务，避免设备发现或 Shell 会话持续受阻。',
+          '**终端:** 选择首尾可见行时不再意外滚动，并在同步输入时保留命令建议。',
+          '**界面:** 修复收藏菜单及标签子菜单定位，为网络工具对话框调暗父窗口，并确保深色主题下 AI 行内代码清晰可读。',
+          '**网络工具:** 加固 TFTP 传输和服务关闭，并针对 RustSec 安全公告更新 TLS 依赖。',
+        ],
+      },
+      {
+        title: '性能',
+        items: [
+          '**远程桌面:** 将 VNC 帧缓冲更新合成移至 UI 线程之外。',
+        ],
+      },
+    ],
+  },
+  {
+    version: '[2.0.6] - 2026-11-17',
     sections: [
       {
         title: '新增',
@@ -2978,25 +3181,6 @@ const changelogReleasesZhCN: ChangelogRelease[] = [
         title: '性能',
         items: [
           '**云同步:** 将本地副本迁移、日志清理及空间回收安排在启动后的空闲阶段。',
-        ],
-      },
-    ],
-  },
-  {
-    version: '[0.2.1] - 2026-11-06',
-    sections: [
-      {
-        title: 'Added',
-        items: [
-          '**sync:** Sync upstream NyaTerm (219 commits): Cloud Sync V4 with OpenDAL, configuration replacement protection, tmux support, completion improvements, connection search, session diagnostics notifications, and more.',
-          '**settings:** Add a toggle for copy success notifications.',
-        ],
-      },
-      {
-        title: 'Fixed',
-        items: [
-          '**desktop:** Fix duplicate command history entries caused by dual-channel recording.',
-          '**build:** Fix ConPTY packaging and portable update verification; move all build-time forks to Jackfahdin GitHub repositories to fix missing pinned revisions in CI.',
         ],
       },
     ],
@@ -4806,153 +4990,835 @@ const changelogReleasesZhCN: ChangelogRelease[] = [
       {
         title: '变更',
         items: [
-          '**desktop:** Fix duplicate command history entries caused by dual-channel recording.',
-          '**build:** Fix ConPTY packaging and portable update verification; move all build-time forks to Jackfahdin GitHub repositories to fix missing pinned revisions in CI.',
+          '**file-explorer:** 清理 FileExplorer 组件，移除未使用代码并优化状态管理。',
+          '**upload:** 简化 AutoUploadPage 中的文件上传处理逻辑。',
+          '**highlighting:** 更新深色和浅色规则板中的操作符颜色，以及操作符的正则匹配模式。',
+          '**docs:** 更新更新日志，补充新版本与增强内容。',
+          '**ci:** 更新 Docusaurus 依赖，移除可选的 Umami 配置。',
+        ],
+      },
+    ],
+  },
+
+  {
+    version: '[1.0.0] - 2026-05-06',
+    sections: [
+      {
+        title: '新增',
+        items: [
+          '**terminal-ai:** 在 XTerminal 中新增 AI 输出捕获，并支持基于标记的命令执行输出捕获。',
+          '**connections:** 增强连接管理，加入最近连接跟踪，并补充对应本地化文案。',
+          '**downloads:** 增强下载平台管理，支持架构识别和动态获取发布资产。',
+          '**release:** 新增 Cloudflare R2 发布流程和用于发布资产上传的 GitHub Actions 工作流。',
+          '**branding:** 更新 ZzClawTerm logo SVG，使用新的渐变和眼部镂空遮罩。',
+        ],
+      },
+      {
+        title: '变更',
+        items: [
+          '**shell:** 移除 ShellKind 及相关逻辑中的 PowerShell 支持。',
+          '**branding:** 将文档和代码库中的 Dragonfly 引用替换为 ZzClawTerm。',
+          '**updater:** 更新 Tauri updater endpoint，以改进版本获取流程。',
+          '**deps:** 新增 strip-ansi-escapes 和 vte 依赖，以提升终端输出处理的可靠性。',
+          '**ci:** 清理过期的调试发布工作流。',
+        ],
+      },
+      {
+        title: '修复',
+        items: [
+          '**workflow:** 在发布工作流中下载 GitHub Release 资产。',
+          '**workflow:** 为 build-release 工作流新增 TAG 环境变量。',
+        ],
+      },
+      {
+        title: '文档',
+        items: ['**homepage:** 更新首页在深色和浅色主题下的图片。'],
+      },
+    ],
+  },
+  {
+    version: '[0.9.0] - 2026-04-30',
+    sections: [
+      {
+        title: '新增',
+        items: [
+          '**ai-assistant:** 将 AI Assistant 集成到应用中，支持终端和文件浏览器动作、会话历史搜索、会话分组、复制选择内容以及删除会话。',
+          '**agent:** 新增 agent 模式，支持命令执行、最大步骤和超时设置、命令风险评估、chmod/chown 高风险模式以及带语法高亮的步骤视图。',
+          '**ai-chat:** 增强 AI 聊天流处理，加入会话管理、清理、推理内容、Markdown 支持、结构化输出解析和更完善的日志。',
+          '**storage:** 实现基于 redb 的用户数据存储，并支持 JSON 文档更新、旧数据迁移改进和远程文件读取。',
+          '**macos:** 新增 macOS 配置，并加入平台相关的 Header、子窗口和布局调整。',
+          '**update-dialog:** 在更新对话框中支持以 Markdown 渲染发布说明。',
+        ],
+      },
+      {
+        title: '变更',
+        items: [
+          '**app-layout:** 重构 App 组件，引入新的布局组件，并简化 AppPanelContent 的面板渲染逻辑。',
+          '**ai-settings:** 扩展 AI 模型列表和设置，简化文件大小设置，支持分组模型排序，并补充 AI 本地化内容。',
+          '**ssh-form:** 将 SshForm 重构为用于代理、跳板机和双因素认证设置的标签页结构。',
+          '**ui:** 改进 AIAssistantPanel、ModelCombobox、QuickCommands、操作按钮 tooltip 和思考文本样式。',
+          '**deps:** 新增 react-markdown、remark-gfm、react-syntax-highlighter、browserslist、lightningcss，并更新相关依赖。',
+          '**codebase:** 清理多个模块中的格式、导入顺序和函数签名。',
+        ],
+      },
+      {
+        title: '修复',
+        items: [
+          '**dialogs:** 为 dialog 和 alert dialog 遮罩层增加清理处理。',
+          '**ai-assistant:** 改进 truncate_preview 字符串截断逻辑，并移除文本选择时的 toast 提示。',
+          '**macos:** 修正 macOS 配置文件中的 titleBarStyle 大小写。',
+          '**ssh-form:** 调整 SshForm 格式并整理对话框导入顺序。',
+        ],
+      },
+      {
+        title: '文档',
+        items: ['更新配置存储文档，以说明基于 redb 的数据模型。', '扩展文档，补充 AI Assistant 功能和相关更新。'],
+      },
+    ],
+  },
+  {
+    version: '[0.8.5] - 2026-04-28',
+    sections: [
+      {
+        title: '新增',
+        items: [
+          '**session-sync:** 实现会话同步支持。',
+          '**quick-commands:** 支持在 QuickCommands 中向所有用户发送命令。',
+          '**release:** 新增用于修复 latest.json 和发布 updater 资产的工作流。',
+        ],
+      },
+      {
+        title: '变更',
+        items: [
+          '**ci:** 更新 build-release 工作流、资产修复下载脚本和发布资产上传流程。',
+          '**docs:** 更新首页 URL，并在头部菜单中新增文档页面链接。',
+          '**i18n:** 为英文和中文新增同步分组功能和菜单选项文案。',
+        ],
+      },
+      {
+        title: '修复',
+        items: [
+          '**ci:** 增强 build-release 工作流的缓存清理，新增 libudev-dev 构建依赖，并修复 GITHUB_TOKEN 缩进。',
+          '**updater:** 新增 Tauri updater 签名密钥准备步骤，并改进 updater manifest 生成流程。',
         ],
       },
     ],
   },
   {
-    version: '[0.2.0] - 2026-10-28',
+    version: '[0.8.4] - 2026-04-27',
     sections: [
       {
-        title: 'Added',
+        title: '新增',
         items: [
-          '**sync:** Sync upstream main (v2.0.0 and follow-up fixes): GPUI is now the upstream mainline, with custom AI request headers, WSL UNC working-directory browsing, cloud-sync caching and conflict handling, RDP clipboard improvements, window decoration preferences, sync history formatting, and more.',
-          '**terminal:** Action-link interactions: Ctrl/Cmd or Alt now shows a pointing hand over actionable links; Ctrl/Cmd+right-click always opens the terminal menu, even when right-click is set to paste.',
+          '**ssh:** 实现 HostKeyVerifyManager，用于主机密钥验证和 known_hosts 管理。',
+          '**ssh:** 增强主机密钥验证日志，并加入验证超时机制。',
         ],
       },
       {
-        title: 'Changed',
+        title: '变更',
+        items: ['**i18n:** 为英文和中文语言环境新增 SSH 主机密钥验证提示文案。'],
+      },
+      {
+        title: '修复',
+        items: ['**host-key-verification:** 新增 HostKeyVerifyDialog，并将主机密钥验证处理集成到应用中。'],
+      },
+      {
+        title: '文档',
+        items: ['更新 Docusaurus 配置以处理 broken anchors。'],
+      },
+    ],
+  },
+  {
+    version: '[0.8.3] - 2026-04-27',
+    sections: [
+      {
+        title: '新增',
         items: [
-          '**terminal:** Action-link commands now only fill the current session input line: they no longer execute automatically or fan out through synchronized input, and they are blocked by uncommitted input or interactive programs.',
-          '**docs:** The changelog page gains section icons, type-specific colors, a latest-release badge, and a highlighted latest card.',
+          '**terminal:** 基于 shell integration 状态和终端模式实现命令建议可见性逻辑。',
+          '**file-explorer:** 新增返回上级目录入口，并更新上下文菜单行为以改善导航体验。',
+        ],
+      },
+      {
+        title: '变更',
+        items: ['**resource-monitor:** 增强资源监视器界面，并改进性能指标格式化展示。'],
+      },
+      {
+        title: '文档',
+        items: ['新增 CHANGELOG.md，用于记录 0.8.2 版本的重要变更。'],
+      },
+    ],
+  },
+  {
+    version: '[0.8.2] - 2026-04-23',
+    sections: [
+      {
+        title: '新增',
+        items: [
+          '**tauri:** 添加 Windows 配置文件，并移除未使用的 dragDropEnabled 属性。',
+          '**file-transfer:** 增强文件传输处理以支持目录，包括目录传输的进度跟踪与界面更新。',
+          '**session-management:** 实现按会话维度管理命令历史，包括获取、监听和清理命令历史，以提升使用体验。',
+        ],
+      },
+      {
+        title: '变更',
+        items: [
+          '**i18n:** 为英文和中文语言环境新增文件传输进度跟踪与完成提示文案。',
+          '**header:** 更新窗口控制按钮，采用新图标并改进样式，以提升使用体验。',
+        ],
+      },
+      {
+        title: '修复',
+        items: ['**saved-connections:** 为连接和分组项实现拖放支持，提升交互体验和组织能力。'],
+      },
+      {
+        title: '性能',
+        items: ['**file-explorer:** 通过记忆化和滚动处理增强 FileExplorer 组件，提升性能与使用体验。'],
+      },
+      {
+        title: '文档',
+        items: [
+          '更新 README 和指南，补充 Windows 拖放支持、增强后的文件传输能力以及诊断设置等新特性说明，以提升使用体验。',
+          '**file-transfer:** 优化拖放上传章节，使其在不同语言间更清晰且表述一致。',
         ],
       },
     ],
   },
   {
-    version: '[0.1.6] - 2026-10-25',
+    version: '[0.8.1] - 2026-04-23',
     sections: [
       {
-        title: 'Added',
+        title: '新增',
         items: [
-          '**sync:** Sync upstream NyaTerm (29 commits): connection editor save flow, WSL command construction and working directory handling, bulk admission and queuing for transfer jobs, clipboard input handling, terminal selection text management, AI system-prompt context, cloud sync snapshot heads, SFTP directory downloads, terminal execution recording, ping sequence counters and numeric-pattern semantic highlighting, minimum contrast ratio, Windows application version resources, macOS app icon and title-bar double-click resize, and more.',
-          '**settings:** X11 gains clipboard / PRIMARY selection, native OpenGL, and DPI launch options; Windows IPv4 listen addresses are queried in the background, and copyable current / next-launch arguments are shown.',
+          '**interaction:** 新增命令建议最小字符数限制设置及归一化逻辑，增强用户控制能力。',
+          '**file-explorer:** 在 Windows 上使用 WebView2 实现外部文件拖放支持，增强拖拽交互能力。',
         ],
       },
       {
-        title: 'Fixed',
+        title: '变更',
         items: [
-          '**connections:** Selecting a shell preset in the local terminal editor now fills the path input immediately instead of leaving it blank until save.',
-          '**connections:** New local terminal connections are named after the selected shell (localized preset names; custom paths use the file name without `.exe`) instead of always "Local Terminal".',
-          '**desktop:** Dismiss the command suggestion popup on left-click outside it or when the terminal loses focus.',
-          '**ci:** Handle empty Gitee Release query results that broke release syncing.',
+          '**i18n:** 为英文和中文语言环境新增命令建议最小字符数限制相关文案，增强用户控制能力。',
+          '**file-transfer:** 使用 useMemo 优化 visibleTransfers 的计算，以提升性能与排序表现。',
+          '**terminal:** 用 useTerminalAppSettings 替换 useApp，以改进设置管理并保持终端组件间的一致性。',
+          '**sync-backup:** 将按钮尺寸从 icon-xs 调整为 icon-sm，以提升界面一致性。',
+          '**i18n:** 为英文和中文语言环境新增外部拖放支持提示文案，提升文件上传时的引导体验。',
+        ],
+      },
+      {
+        title: '文档',
+        items: ['增强文档，补充会话导入导出、诊断和托盘支持等新特性说明，以提升清晰度和使用体验。'],
+      },
+    ],
+  },
+  {
+    version: '[0.8.0] - 2026-04-22',
+    sections: [
+      {
+        title: '新增',
+        items: [
+          '**interaction:** 新增命令建议最大字符数限制设置及归一化逻辑，提升对命令建议的控制能力。',
+          '**quit_confirmation:** 实现 QuitConfirmDialog，在退出应用前请求用户确认，避免误关闭并提升使用体验。',
+          '**tray:** 实现托盘功能，包括窗口管理和应用退出命令，提升使用体验。',
+        ],
+      },
+      {
+        title: '变更',
+        items: [
+          '**i18n:** 为英文和中文语言环境新增命令建议最大字符数限制相关文案，提升用户控制能力。',
+          '**syncbackup:** 增强 SyncBackupHistoryPanel，加入新的 UI 组件、改进历史摘要逻辑，并增加额外筛选选项，以提升使用体验。',
+          '**i18n:** 为英文和中文语言环境新增历史记录相关术语，提升清晰度与使用体验。',
+          '**scrollbar:** 为滚动条角落添加透明背景，以提升 UI 一致性。',
+          '**saved-connections:** 更新布局和样式，以提升响应式表现和视觉一致性。',
+          '**settings:** 移除 ChildAppProvider 与 SettingsPage 中的 emit 调用，以简化事件处理。',
         ],
       },
     ],
   },
   {
-    version: '[0.1.5] - 2026-10-21',
+    version: '[0.7.9] - 2026-04-21',
     sections: [
       {
-        title: 'Added',
+        title: '新增',
         items: [
-          '**sync:** Sync upstream NyaTerm (40 commits): dual-pane file manager, logical line numbers for terminal snapshots, WindTerm Dark/Light themes, settings panel visibility management with a remote monitoring tab, per-connection username source handling, session retry with tab placement, tab close buttons, built-in editor font size, document language recognition, and more.',
-          '**settings:** New Settings → Terminal → X11 tab: a centered X11 icon shows the server state (accent while running, gray otherwise; hover for status, display, and path details); local DISPLAY and X server path settings moved here.',
-          '**settings:** X server path becomes a dropdown ("ZzXsrv (default)" auto-discovery / "Custom" with a native browse button), validated to require an existing vcxsrv.exe before settings can be applied.',
-          '**settings:** New "Show X server tray icon" toggle (on by default; launches new instances with `-notrayicon` when off); a red "restart the X server to take effect" hint appears while a running managed instance disagrees with the toggle.',
+          '**terminal:** 通过同步已渲染行中的输入状态并改进命令处理逻辑，增强终端输入处理能力。',
+          '**syncbackup:** 实现 SyncBackup 功能及其管理云同步设置和历史记录的 UI 组件，提升备份管理体验。',
+          '**security:** 新增主密码管理，并改进输入组件的动态状态处理，提升使用体验。',
+          '**syncbackup:** 增加对 S3 endpoint 必填项的校验，并改进草稿设置的界面反馈，提升云同步管理体验。',
+          '**otp:** 在 OtpDialog 中集成 input-otp 组件，改进 OTP 输入处理，并支持动态验证码长度。',
+          '**cloud_sync:** 通过为 401 错误添加专门提示并改进存储错误映射，增强 WebDAV 认证的错误处理。',
+          '**syncbackup:** 增强 SyncBackupHistoryPanel，加入筛选能力、改进状态管理并更新界面，以提升使用体验。',
         ],
       },
       {
-        title: 'Changed',
+        title: '变更',
         items: [
-          '**terminal:** X server management collapses to a single master toggle "Enable X server" (MobaXterm semantics, on by default): started with the app, stopped on exit, and revived automatically by the next X11-forwarded connection if it dies; the separate "start on demand" toggle is removed and is now always-on internal behavior.',
-          '**terminal:** The "Enable X server" toggle takes effect immediately: enabling starts the server in the background, disabling stops instances started by the app (external servers are untouched).',
-          '**settings:** The "Local X11 DISPLAY" description now states its meaning plainly (the local display SSH X11 forwarding connects back to; port = 6000 + display number; the default localhost:0 fits the managed ZzXsrv).',
-          '**ui:** Remove the selection indicator bar from sidebar buttons.',
+          '**terminal:** 移除未使用的输入同步逻辑，并简化命令清洗流程。',
+          '**terminal:** 重命名命令跟踪函数，并增强命令注册逻辑以改进输入处理。',
+          '**i18n:** 更新英文和中文语言文件，为同步与备份功能补充新文案并提升界面体验。',
+          '**settings:** 重构设置页面，采用分类分组、改进滚动处理和动态标签管理，以提升使用体验。',
+          '**i18n:** 更新 zh-CN 语言文件，新增同步与备份历史相关术语，增强筛选选项并优化提示文案。',
         ],
       },
       {
-        title: 'Fixed',
+        title: '修复',
+        items: ['**file-explorer:** 为文件浏览器实现会话缓存，在组件卸载后仍可保持状态，提升导航体验。'],
+      },
+      {
+        title: '文档',
+        items: ['增强同步与备份功能的文档和界面说明，包括详细指南、设置集成，以及跨设备配置与备份管理体验的改进。'],
+      },
+    ],
+  },
+  {
+    version: '[0.7.8] - 2026-04-21',
+    sections: [
+      {
+        title: '新增',
         items: [
-          '**desktop:** Dismiss the command suggestion popup on right-click outside it or when the terminal loses focus.',
-          '**build:** Bundled ZzXsrv updated to 21.1.16.2, fixing the console window flash caused by xkbcomp running through cmd.exe at X server startup.',
+          '**shell:** 实现终端输入的命令清洗，并新增终端命令工具函数。',
+          '**session:** 通过引入 sendSessionInput 函数重构会话输入处理，改进跨组件的命令提交和预览管理。',
+          '**logging:** 引入 console 使用 lint 规则，并增强多个组件中的错误日志结构，以提升诊断能力。',
+          '**keywordhighlight:** 扩展关键词高亮中的错误和控制流模式，提升诊断能力。',
+          '**quickcommands:** 实现 QuickCommandsStore，用于管理快捷命令的内存缓存与持久化，增强命令的写入与获取能力。',
+        ],
+      },
+      {
+        title: '变更',
+        items: ['**observability, watcher, auth:** 对多个函数应用一致的格式和缩进，以提升代码可读性。'],
+      },
+      {
+        title: '性能',
+        items: ['通过为 AppContext、ChildAppProvider 和 TransferProvider 的上下文值使用 useMemo 来优化上下文提供者。'],
+      },
+    ],
+  },
+  {
+    version: '[0.7.7] - 2026-04-15',
+    sections: [
+      {
+        title: '新增',
+        items: [
+          '实现配置导入导出功能，并更新 ImportDialog 和 Header 组件的界面。',
+          '**backup:** 新增带加密和轮换能力的配置导入导出功能。',
+          '**connections:** 新增 OpenGroupConnectionsDialog 组件，并增强连接项交互，支持选择和上下文菜单操作。',
+          '**panel:** 增强 QuickCommands 组件，改进搜索和分类筛选界面。',
+        ],
+      },
+      {
+        title: '变更',
+        items: [
+          '**i18n:** 更新英文和中文翻译，补充配置导入导出功能相关文案。',
+          '**panel:** 更新 ActiveSessions 组件，改进搜索输入框和图标样式。',
+          '**panel:** 调整 SavedConnections 组件中下拉菜单的宽度，以提升界面一致性。',
         ],
       },
     ],
   },
   {
-    version: '[0.1.4] - 2026-10-19',
+    version: '[0.7.6] - 2026-04-15',
     sections: [
       {
-        title: 'Added',
+        title: '新增',
         items: [
-          '**sync:** Sync upstream NyaTerm (82 commits): custom theme management with CSS color parsing, theme editor contrast handling, tab drag reordering and overflow scrolling, terminal wheel zoom, Telnet keep-alive configuration, remote desktop key bindings and upload resource management, cooperative cloud sync cancellation with unreadable-snapshot recovery, transfer progress reporting, editor save permission preservation, Windows Terminal settings compatibility (jsonc-parser), Alt-as-meta handling, scroll history state management, and more.',
-          '**build:** All forked dependencies (including portable-pty) now resolve to GitCode mirrors; no direct nyakang repository references remain.',
+          '**ssh:** 改进 SSH 认证日志，并新增 known host 密钥校验。',
+          '**ssh:** 增强 SSH I/O 循环，加入详细的退出状态和信号日志。',
         ],
       },
       {
-        title: 'Fixed',
+        title: '变更',
+        items: ["向 Cargo.toml 新增 'des' crate 依赖，并更新 Cargo.lock。"],
+      },
+      {
+        title: '修复',
+        items: ['恢复在 pty.rs 中对 SessionOutputCoalescer 的导入，以确保会话输出处理正常。'],
+      },
+      {
+        title: '文档',
         items: [
-          '**ui:** Fix connection icon popover backdrop bleed-through and list scrolling, plus assorted tab and menu interaction issues (via upstream sync).',
+          '更新 README，补充在线搜索、翻译和改进后的 SFTP 文件浏览器等新特性说明。',
+          '增强文档，补充终端特性、文件传输能力和安全增强项（包括翻译支持与改进后的会话管理）的说明。',
         ],
       },
     ],
   },
   {
-    version: '[0.1.3] - 2026-10-09',
+    version: '[0.7.5] - 2026-04-14',
     sections: [
       {
-        title: 'Added',
+        title: '新增',
         items: [
-          '**update:** New Gitee update source; automatic mode checks and downloads in Gitee → GitCode → GitHub order.',
-          '**sync:** Sync upstream NyaTerm (15 commits): quick command category drag-and-drop with the "all" category as drop target, terminal rendering performance (glyph support, styled-span rendering rework), held `*`/`**` flush after 50ms output idle, session text scrollback limit, whitespace preservation for connection passwords, cloud sync snapshot secret decryption rework, restored v1 icon palette and server glyph, non-ASCII font family name rendering fixes, and more.',
-        ],
-      },
-      {
-        title: 'Changed',
-        items: [
-          '**ci:** GitCode/Gitee release attachments are no longer uploaded by CI (unstable cross-border path); only code and tags are mirrored. Attachments are mirrored from a domestic network with `scripts/release/mirror_gitee.py`.',
-        ],
-      },
-      {
-        title: 'Fixed',
-        items: [
-          '**app:** Close single-instance activation connections gracefully after answering so the peer (notably on macOS) reliably receives the ACK.',
+          '**connection:** 增强会话连接处理，改进错误恢复和连接编辑提示。',
+          '**ssh:** 增强 SSH 表单，加入密码管理和本地化更新。',
         ],
       },
     ],
   },
   {
-    version: '[0.1.2] - 2026-10-08',
+    version: '[0.7.4] - 2026-04-14',
     sections: [
       {
-        title: 'Added',
+        title: '新增',
         items: [
-          '**sync:** Sync upstream NyaTerm through v2.0.0-preview.5 (82 commits): V1 plugin system, Hex editor, terminal tab drag, transfer drag-and-drop import/export with batch deletion, character encoding support, custom serial baud rates, terminal command navigation and semantic keyword highlighting, quick command categories, collapsible connection folders, and more.',
-          '**terminal:** Connection password autofill with confirmation, and input line resynchronization for Tab completion.',
-          '**ai:** AI agent JSON protocol, execution policy and history management enhancements, and global proxy settings.',
-          '**remote-desktop:** RA2_256 server trust verification for RDP.',
-          '**recording:** Session recording rekeying and disconnection handling.',
+          '**updater:** 实现更新对话框和后台更新检查功能。',
+          '**header:** 增强头部组件，加入更新检查功能和新图标。',
+          '**terminal:** 为终端组件新增挂起状态处理和输出合并，在高负载下提升性能表现。',
         ],
       },
       {
-        title: 'Changed',
+        title: '变更',
         items: [
-          '**release:** Release notes now automatically include the curated Chinese changelog section.',
+          '向 package.json 和 pnpm-lock.yaml 新增 @tauri-apps/plugin-process 与 @tauri-apps/plugin-updater 依赖。',
+          '清理导入并改进多个组件的格式，以提升可读性。',
+          '**i18n:** 为英文和中文语言环境新增更新器本地化文案，包括更新状态消息。',
+          '**i18n:** 为英文和中文语言环境新增大输出保护相关文案。',
         ],
       },
     ],
   },
   {
-    version: '[0.0.1] - 2026-09-08',
+    version: '[0.7.3] - 2026-04-14',
     sections: [
       {
-        title: 'Added',
+        title: '新增',
         items: [
-          '**release:** First ZzClawTerm release. The project is forked from [ZzClawTerm](https://github.com/nyakang/zzclawterm) and ships with SSH, local shell, Telnet, Serial, RDP, VNC, SFTP, tunnels, OTP, AI assistance, and encrypted sync and backup in one workspace.',
+          '**keywordhighlightpresets:** 扩展成功匹配模式，加入更多关键词以提升匹配效果。',
+          '**connection-management:** 实现连接失败时的错误处理，支持将标签页和窗格标记为失败，同时保持布局完整。',
+          '**file-explorer:** 实现目录历史管理并增强选择处理。',
+          '**file-transfer:** 新增文件传输的暂停、继续和取消功能，并更新相关上下文与界面组件。',
         ],
+      },
+      {
+        title: '变更',
+        items: [
+          '**i18n:** 为英文和中文语言环境新增连接失败提示文案。',
+          '**file-explorer:** 更新选择处理方法并改进上下文菜单交互。',
+          '**i18n:** 更新英文和中文语言环境中的文件传输操作文案，包括取消、暂停、继续和删除。',
+        ],
+      },
+    ],
+  },
+  {
+    version: '[0.7.2] - 2026-04-14',
+    sections: [
+      {
+        title: '新增',
+        items: [
+          '**interaction-settings:** 在 InteractionTab 中新增命令建议开关，并接入应用设置。',
+          '**logging:** 实现 warn 和 error 级别的持久化日志，并新增对应的 Tauri 命令来处理日志写入。',
+          '**file-explorer:** 增强键盘交互，加入删除功能和文件列表焦点管理。',
+          '**sftp:** 增强远程文件操作，加入更详细的日志和权限处理。',
+        ],
+      },
+      {
+        title: '变更',
+        items: [
+          '**file-explorer:** 用本地库替换 invoke 导入，并为删除按钮新增 autoFocus，以提升可访问性。',
+          '**file-explorer:** 在多个对话框组件中统一将 invoke 导入替换为本地库，以保持一致性。',
+          '**i18n:** 为英文和中文语言环境新增命令建议相关文案。',
+        ],
+      },
+      {
+        title: '修复',
+        items: ['**keywordhighlightpresets:** 更新 duration 正则表达式，使其支持简写单位，提升匹配效果。'],
+      },
+      {
+        title: '文档',
+        items: ['更新 CLAUDE.md 和 README.md，澄清文档站点的构建与服务命令，包括按语言环境热更新的选项。'],
+      },
+    ],
+  },
+  {
+    version: '[0.7.1] - 2026-04-13',
+    sections: [
+      {
+        title: '新增',
+        items: [
+          '**clipboard:** 实现 readClipboardText 函数，并更新终端组件以使用它访问剪贴板。',
+          '**demos:** 新增多种演示脚本，用于展示 ZzClawTerm 的终端特性，包括动作链接、文件监听、关键词高亮和结构化输出。',
+          '**activesessions:** 增强 ActiveSessions 组件，加入搜索功能、会话重连/断开操作，并改进会话展示界面。',
+          '**file-explorer:** 重构 DeleteDialog 以处理多文件删除，并改进界面；同时更新 FileExplorer 以支持批量删除操作。',
+          '**resource-monitor:** 实现刷新按钮，并使用 async/await 改进统计信息获取流程；同时增加加载状态管理。',
+          '**modal-management:** 重构模态子窗口处理逻辑，改进焦点强制和状态跟踪；并在 ActiveSessions 组件中加入会话重连和断开功能。',
+          '**activesessions:** 简化 PanelHeader 操作区，移除用于会话数量展示的多余包裹 div。',
+          '**resource-monitor:** 为刷新按钮增加 tooltip，并重命名状态变量以提升可读性。',
+        ],
+      },
+      {
+        title: '变更',
+        items: ['**i18n:** 更新 zh-CN 和 en.json，补充活动会话和文件删除提示文案。'],
+      },
+      {
+        title: '文档',
+        items: [
+          '更新 README 和用户指南，增强对 ZzClawTerm 功能、会话类型和终端能力的说明，并新增工作区布局、安全和网络配置等章节。',
+          '**sidebars:** 更新指南章节，加入会话类型、布局和认证等主题，并重新组织现有条目以提升清晰度。',
+        ],
+      },
+    ],
+  },
+  {
+    version: '[0.7.0] - 2026-04-12',
+    sections: [
+      {
+        title: '新增',
+        items: [
+          '增强终端工作区，加入新的标签页管理和窗格功能。',
+          '**crypto:** 实现主密码包裹密钥加密体系。',
+          '**app:** 在应用启动时恢复主密码的加密状态。',
+          '**config:** 引入 proxy_jump_id 字段和循环依赖校验。',
+          '**ssh:** 通过 direct-tcpip channel 实现多跳 proxy jump 路由。',
+          '**ui:** 在 SSH 会话对话框中集成跳板机配置。',
+          '**shell:** 将串口发送器升级为统一的 shell 命令广播器。',
+          '**explorer:** 将文件浏览器限制为仅在 SSH 会话中使用，并显示不支持提示。',
+          '**tabbar:** 新增带呼吸动画的未读指示器，并扩展 TabBarProps。',
+          '**unreadtracking:** 实现会话未读输出跟踪，并更新 TabWindowsWorkspace 以显示未读标签页 ID。',
+          '**terminal:** 新增 TerminalGutter 组件用于显示行号和时间戳，并将设置中的动作链接默认关闭。',
+        ],
+      },
+      {
+        title: '变更',
+        items: [
+          '**window:** 在 tauri 配置中启用透明窗口背景。',
+          '**ssh:** 将默认 keepalive 间隔从 60 秒降低到 3 秒。',
+          '**config:** 格式化 ui 配置中的元组结构。',
+          '**security:** 将 lock_password 迁移到统一的 master_password 定义。',
+          '**ssh:** 将单一 session handle 解耦为多层 SshConnectionHandles。',
+          '**panel:** 将 QuickCommands 和 SerialSendPanel 迁移到 panel 模块。',
+          '**ui:** 移除旧的全屏快捷键和冗余菜单项。',
+          '**panel:** 调整活动会话数量指示器的格式。',
+          '提交剩余更改。',
+          '**keywordhighlight:** 更新 token 边界处理，消除冲突。',
+          '**i18n:** 为终端设置新增行号和时间戳选项。',
+        ],
+      },
+      {
+        title: '修复',
+        items: [
+          '**otp:** 正确解码 URL 编码中的多字节 UTF-8 字符。',
+          '**ssh:** 防止提示注入脚本污染 shell 历史记录。',
+          '**session:** 在关闭会话期间静默忽略 not-found 错误。',
+          '**terminal:** 在附加到即将终止的会话时抑制错误。',
+          '**terminal:** 当没有活动建议或选择项时，避免错误地关闭建议列表。',
+          '**settings:** 默认禁用终端设置中的关键词高亮和动作链接。',
+        ],
+      },
+      {
+        title: '性能',
+        items: ['仅在成功关闭后再从 UI 中移除工作区标签页。', '使分屏窗口中的会话放置逻辑更加明确。', '减少终端工作区中的不必要重渲染。'],
+      },
+      {
+        title: '文档',
+        items: ['新增 CLAUDE.md，提供开发指南和架构概览。'],
+      },
+    ],
+  },
+  {
+    version: '[0.6.1] - 2026-04-11',
+    sections: [
+      {
+        title: '变更',
+        items: ['更新 sync-version 脚本中的版本同步逻辑。', '将 zzclawterm 依赖版本更新为 0.6.0。'],
+      },
+    ],
+  },
+  {
+    version: '[0.6.0] - 2026-04-11',
+    sections: [
+      {
+        title: '新增',
+        items: [
+          '**proxy:** 新增独立的代理与隧道管理。',
+          '**sftp:** 增强文件传输，支持并发、重试和时间戳。',
+          '**ui:** 实现网络面板和设置重构。',
+          '实现用于安全管理应用设置和验证密码的 Tauri 命令。',
+          '**network:** 增强隧道配置界面。',
+          '新增会话录制和自定义传输偏好设置。',
+          '**ui:** 新增 OtpDialog 以支持双因素认证。',
+          '**core:** 实现与 PendingAuthManager 和命令的 OTP 交互。',
+          '**ui:** 实现 OSC7 CWD 跟踪支持和相关 UI 禁用状态。',
+          '**ui:** 将 OtpDialog 集成到主应用布局中，并支持 i18n。',
+          '**transfer:** 支持从传输底栏打开下载路径。',
+          '**security:** 新增标签页数量显示，并更新 Key/Password 管理页签以显示数量。',
+          '**ssh-form:** 增强 SSH 表单，加入代理和 OTP 配置选项。',
+          '**otp:** 实现 OTP 管理及其与 UI 组件的集成。',
+          '**prettier:** 新增用于 JSON 排序的 Prettier 配置，并更新 i18n 检查脚本。',
+          '**search:** 为 SearchEngine 新增 show_in_menu 属性，并增强 SearchTab，加入可折叠的自定义引擎界面。',
+          '**session:** 按类型启动本地、Telnet 和串口连接。',
+          '**serial:** 在会话编辑器中显示检测到的串口。',
+          '**serial:** 新增底部串口发送面板。',
+        ],
+      },
+      {
+        title: '变更',
+        items: [
+          '**ui:** 引入 shadcn UI 组件。',
+          '**i18n:** 更新网络和传输功能的翻译。',
+          '**translate:** 对 translate API 的模块依赖进行小幅更新。',
+          '格式化会话代理相关导入。',
+          '调整面板头部操作区布局。',
+          '**deps:** 将 russh 升级到 0.60。',
+          '**ui:** 将 saved-connections 对话框目录重命名为 connections。',
+          '**core:** 重组 ssh、runtime 和 import 的模块结构。',
+          '更新内部导入并完成 ssh 模块提取。',
+          '**core:** 采用新的 ssh 和 runtime 模块结构。',
+          '**ui:** 更新 Header 中针对新 connections 目录的导入路径。',
+          '重构命令模块并更新导入路径，以提升组织性。',
+          '**config:** 重命名存储模块并拆分 settings 配置。',
+          '**runtime:** 提取 tauri 启动流程和命令适配器。',
+          '**core:** 提取 history store 并统一 error 导入。',
+          '**session-dialog:** 使新建会话表单具备更好的响应式布局。',
+          '**dialog:** 改进快捷命令和自动上传布局。',
+          '**settings:** 引入响应式设置外壳。',
+          '**settings-search:** 重新布局自定义搜索引擎编辑器。',
+          '**settings-terminal:** 重新布局动作链接和高亮编辑器。',
+          '**panel:** 优化移动端面板和认证页签。',
+          '**core:** 导出 watcher 模块。',
+          '**rust:** 统一后端格式。',
+          '**i18n:** 规范英文排序标签。',
+          '**otp:** 内置本地 hotp 和 totp crate。',
+          '**format:** 移除尾随空白。',
+          '**format:** 去除 translate core 中末尾多余空行。',
+          '**quick-commands:** 清理格式并改进 tooltip 组件结构。',
+          '**resource-monitor:** 改进代码格式和结构，以提升可读性。',
+          '**settings:** 重构设置组件，使用 SettingSection 来提升组织性和可读性。',
+          '重组文件浏览器、认证和 save-connections 组件。',
+          '**connection:** 将已保存连接 schema 规范化为类型化配置块。',
+          '**saved-connections:** 提取带 tooltip 的头部操作按钮。',
+          '**file-explorer:** 在工具栏中复用带 tooltip 的图标按钮。',
+          '**i18n:** 移除已弃用的默认本地 shell 标签。',
+          '**frontend:** 规范面板导入并进行小幅清理。',
+          '**rust:** 隔离导入重排和换行调整。',
+          '**file-explorer:** 为对话框导入增加包裹层以保持一致性。',
+          '引入 FileUploadPage，并更新路由以替换 AutoUploadPage。',
+        ],
+      },
+      {
+        title: '修复',
+        items: [
+          '**ssh:** 使用 Mutex 解决并发访问 SshHandler 的问题。',
+          '**security:** 为临时目录能力增加 app 作用域。',
+          '**ui:** 处理关键词高亮缓存中的 xterm 缓冲区裁剪问题。',
+          '**i18n:** 修正多个 UI 文案的中文翻译。',
+          '**explorer:** 在同步目录之前规范化 cwd 路径。',
+          '**panel:** 将 SecurityAuthPanel 的默认标签从 passwords 调整为 keys。',
+          '**ssh:** 为 PowerShell 的 OSC 集成使用字符转义。',
+          '**select:** 允许触发器内容在窄布局中收缩并截断。',
+          '**session-ui:** 限制仅 SSH 会话显示相关面板，并明确路径同步提示。',
+          '**session-editor:** 在清空表单时重置本地终端默认值。',
+          '**i18n:** 更新串口相关文案，并恢复 serial send 的本地化支持。',
+        ],
+      },
+    ],
+  },
+  {
+    version: '[0.5.0] - 2026-04-07',
+    sections: [
+      {
+        title: '新增',
+        items: [
+          '**window:** 实现子窗口模态管理和遮罩层。',
+          '**auth:** 为 SSH 会话新增托管密码存储。',
+          '**stats:** 为 SSH 会话新增远程资源监视器。',
+          '**sftp:** 新增递归目录传输命令。',
+        ],
+      },
+      {
+        title: '变更',
+        items: ['更新标签页边框和阴影样式。', '**ui:** 采用活动栏布局和自定义窗口 chrome。'],
+      },
+      {
+        title: '修复',
+        items: ['**i18n:** 优化中文语言环境中实验性关键词高亮描述。', '**terminal:** 在断开后重新连接 SSH 标签页。'],
+      },
+    ],
+  },
+  {
+    version: '[0.4.0] - 2026-04-03',
+    sections: [
+      {
+        title: '新增',
+        items: [
+          '实现 ChildWindowRouter，并在支持 i18n 的基础上增强窗口管理。',
+          '增强关键词高亮设置及功能。',
+          '更新交互设置中的分词分隔符，以提升解析效果。',
+          '增强文件传输功能和加载状态管理。',
+          '为 TerminalTab 新增折行关键词高亮设置。',
+          '**session:** 在新建会话表单中新增多协议标签页。',
+          '**file-explorer:** 在子窗口中打开自动上传提示。',
+          '**appearance:** 支持独立终端主题和字体缩放。',
+          '**terminal:** 新增可操作链接和悬浮菜单。',
+        ],
+      },
+      {
+        title: '变更',
+        items: [
+          '更新项目 URL 并增强构建脚本。',
+          "**i18n:** 为英文和中文翻译新增 'Built-in' 字体标签。",
+          '**ui:** 优化标签页外观并刷新连接图标。',
+        ],
+      },
+      {
+        title: '修复',
+        items: ['**app:** 稳定活动标签页状态和终端默认值。', '**keywordhighlight:** 改进内置匹配和单元格映射。', '**build:** 对齐 Vite 类型和路径别名设置。'],
+      },
+      {
+        title: '文档',
+        items: ['新增支持双语的 Docusaurus 文档站点。', '重新设计首页并修复 i18n 问题。'],
+      },
+    ],
+  },
+  {
+    version: '[0.3.5] - 2026-03-09',
+    sections: [
+      {
+        title: '修复',
+        items: ['**keywordhighlight:** 增强日期时间和数字模式，以提升匹配精度。'],
+      },
+    ],
+  },
+  {
+    version: '[0.3.4] - 2026-03-09',
+    sections: [
+      {
+        title: '变更',
+        items: ['**terminal:** 将 kbd 元素替换为 Kbd 组件，以在 CommandSuggestions 和 ContextMenu 中保持一致性。'],
+      },
+    ],
+  },
+  {
+    version: '[0.3.3] - 2026-03-09',
+    sections: [
+      {
+        title: '新增',
+        items: [
+          '**terminal:** 新增关键词高亮功能。',
+          '**connections:** 为连接项上下文菜单新增编辑选项。',
+          '**settings:** 支持跳转到特定设置标签，并在获得焦点时自动刷新 SSH 密钥。',
+          '**shortcuts:** 为终端和 UI 操作实现全局键盘快捷键。',
+        ],
+      },
+      {
+        title: '变更',
+        items: [
+          '同步 Cargo.lock 中的版本，并更新提交文件列表。',
+          '**terminal:** 改进 TabBar 关闭按钮的界面和悬停状态。',
+          '**terminal:** 终端 ref 改用 React.RefObject，替代 MutableRefObject。',
+          '**theme:** 更新 githubLight 和 nordLight 主题下的终端光标颜色。',
+        ],
+      },
+      {
+        title: '修复',
+        items: ['**terminal:** 在硬件加速切换时重新初始化 WebGL addon。', '**ssh:** 防止 OSC 7 注入污染 bash 历史记录。'],
+      },
+    ],
+  },
+  {
+    version: '[0.2.1] - 2026-03-06',
+    sections: [
+      {
+        title: '新增',
+        items: [
+          '**session-management:** 增强会话处理，加入自动连接功能。',
+          '**types:** 为会话管理和 UI 配置新增完整的全局类型。',
+          '**file-explorer:** 新增用于创建文件、文件夹和符号链接的对话框。',
+          '**translate:** 实现 Google Translate 的动态 TKK 生成。',
+          '**file-explorer:** 实现终端路径同步功能。',
+        ],
+      },
+      {
+        title: '变更',
+        items: [
+          '将 themes 和 types 迁移到 lib 目录。',
+          '更新 `.gitignore`，加入更多文件模式。',
+          '更新导入路径并增强翻译设置。',
+          '更新到全局类型的导入路径。',
+          '**icons:** 统一文件图标逻辑并增强图标导入。',
+        ],
+      },
+    ],
+  },
+  {
+    version: '[0.1.5] - 2026-03-06',
+    sections: [
+      {
+        title: '新增',
+        items: [
+          '**ui:** 实现缩放级别持久化和视图设置。',
+          '**ui:** 在关于对话框中加入可点击的首页和问题反馈链接。',
+          '**ui:** 增强头部菜单，加入图标以及新的文档和日志帮助选项。',
+          '**logging:** 增强 tracing 初始化，加入滚动文件 appender，并更新日志权限。',
+          '**window:** 在启动时显示应用窗口，并更新 tauri 配置以允许窗口可见。',
+          '**connections:** 新增用于分组管理 SSH 连接的 SavedConnections 面板。',
+          '**watcher:** 新增文件监听支持和分块文件传输进度跟踪。',
+          '**file-explorer:** 集成自定义对话框和上下文菜单支持。',
+          '**settings:** 实现全局设置对话框和本地化。',
+          '**terminal:** 新增终端上下文菜单工具和搜索栏。',
+          '**security:** 新增锁屏和锁屏密码加密。',
+          '**quick-commands:** 重新设计快捷命令界面，支持图标和变量。',
+          '**file-transfer:** 新增文件属性对话框和传输进度条。',
+          '**settings:** 新增翻译设置以及标签页式的设置/关于体验。',
+          '**translate:** 新增 TranslationTab 和多提供商翻译服务。',
+          '**terminal:** 增强 XTerminal，支持打开 URL 并改进命令历史处理。',
+          '**app:** 引入全局应用上下文，并扩大 i18n 覆盖范围。',
+          '**search:** 新增搜索引擎图标，并改进 SearchTab 的配置界面。',
+          '**import:** 新增从 Xshell、MobaXterm 和 WindTerm 导入会话的功能。',
+          '**ui:** 新增命令面板、popover 和可拖拽面板组件。',
+          '**icons:** 扩展图标系统并更新类型定义。',
+          '**connections:** 增强连接处理、反馈、排序和拖拽能力。',
+          '**config:** 新增锁屏和连接排序模式设置。',
+          '**security:** 实现锁屏开关和空闲检测。',
+          '**suggestions:** 增强命令建议功能，支持多提供商。',
+          '**event-listeners:** 使用事件监听替代轮询，以获取会话和命令历史更新。',
+        ],
+      },
+      {
+        title: '变更',
+        items: [
+          '新增 MIT License 文件。',
+          '**assets:** 更新应用图标和 logo 资源，并移除未使用的 SVG。',
+          '**cleanup:** 更新 tauri 配置并移除未使用资源。',
+          '**i18n:** 在整个应用中集成 i18next。',
+          '**ui:** 将页面标题从 `ZzClawTerm Terminal` 更新为 `ZzClawTerm`。',
+          '更新滚动条样式。',
+          '更新全局 UI、布局可见性和主题配置。',
+          '采用 shadcn/ui 组件。',
+          '将 toast 通知迁移到 sonner，并使用 shadcn 上下文菜单。',
+          '将设置对话框更新为使用开关和标签页界面。',
+          '**i18n:** 更新新组件和功能的本地化文案。',
+          '更新排版、CSS 变量、主题颜色和章节标题。',
+          '更新依赖、共享工具、类型、UI 组件和面板。',
+          '**backend:** 将配置和命令模块拆分为子模块。',
+          '**theme:** 使用 CSS 变量和预设主题重构主题系统。',
+          '**dialog:** 将对话框重组到按领域划分的子目录中。',
+          '**settings:** 为新的配置结构更新设置页签。',
+          '**app:** 刷新 App、contexts、布局和面板组件。',
+          '**i18n:** 为新增的设置和 UI 流程补充语言键。',
+          '**window:** 将对话框迁移为独立子窗口。',
+          '**file-explorer:** 模块化文件树并替换原生对话框。',
+          '**terminal:** 清理格式和多余空白。',
+          '**tracing:** 改进本地时间格式，并移除内联密钥迁移逻辑。',
+          '**dialogs:** 移除 NewSessionDialog、SettingsDialog 和 QuickCommandDialog。',
+          '**components:** 提取设置组件并统一导入路径。',
+          '从仓库中删除生成的构建产物。',
+          '将版本提升到 `0.1.5`，并新增版本同步脚本。',
+        ],
+      },
+      {
+        title: '修复',
+        items: [
+          '修复对话框可访问性警告。',
+          '更新 SearchTab 中翻译键的用法，使设置说明更清晰。',
+          '改进会话处理和界面响应性。',
+          '**settings:** 更新复制和粘贴的默认交互设置。',
+          '**translations:** 移除对话框和组件中翻译键的 fallback 值。',
+        ],
+      },
+      {
+        title: '性能',
+        items: ['**sftp,ssh:** 优化传输速度并新增符号链接支持。'],
+      },
+      {
+        title: '文档',
+        items: ['更新 README，补充关键特性和使用说明。', '移除 README 标语末尾的句号。'],
       },
     ],
   },

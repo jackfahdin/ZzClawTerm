@@ -5,6 +5,30 @@ use zzclawterm_files::file_browser::listing::{FileBrowserSortColumn, FileBrowser
 use zzclawterm_files::remote_file::{RemoteTextGeneration, RemoteTextRevision};
 use zzclawterm_files::sftp::{SftpFileEntry, SftpFileProperties};
 
+/// A projection of session runtime capabilities and its last directory report.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum TransferCwdTracking {
+    Ready,
+    Waiting,
+    Unconfigured,
+    Unavailable,
+}
+
+impl TransferCwdTracking {
+    pub(crate) fn can_follow(self) -> bool {
+        matches!(self, Self::Ready | Self::Waiting)
+    }
+
+    pub(crate) fn hint_key(self) -> &'static str {
+        match self {
+            Self::Ready => "fileExplorer.syncTerminalPath",
+            Self::Waiting => "fileExplorer.cwdNotReported",
+            Self::Unconfigured => "fileExplorer.cwdIntegrationNotInstalled",
+            Self::Unavailable => "fileExplorer.cwdTrackingUnavailable",
+        }
+    }
+}
+
 pub(crate) fn browser_sort_column_label(column: FileBrowserSortColumn) -> &'static str {
     match column {
         FileBrowserSortColumn::Name => "Name",
@@ -212,6 +236,7 @@ pub(crate) struct TransferEditorState {
     pub(crate) raw_path_token: Option<String>,
     pub(crate) name: String,
     pub(crate) content: zzclawterm_ui::document_snapshot::ZzClawDocumentSnapshot,
+    pub(crate) encoding: crate::models::file_encoding::EditorFileEncoding,
     pub(crate) search_query: String,
     pub(crate) active_match: usize,
     pub(crate) revision: Option<RemoteTextRevision>,
@@ -335,6 +360,7 @@ mod tests {
 
     fn editor_tab(session_id: &str, remote_path: &str) -> TransferEditorState {
         TransferEditorState {
+            encoding: Default::default(),
             display: zzclawterm_core::InternalEditorDisplay::Window,
             id: TransferEditorState::tab_id(Some(session_id), remote_path),
             session_id: Some(session_id.to_string()),

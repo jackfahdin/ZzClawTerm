@@ -7,8 +7,10 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
+zzclawterm-mosh.workspace = true
 zzclawterm-android.workspace = true
 anyhow.workspace = true
+p256 = { version = "0.13", features = ["ecdsa"] }
 async-http-proxy.workspace = true
 base64.workspace = true
 dirs.workspace = true
@@ -21,6 +23,7 @@ tempfile.workspace = true
 portable-pty.workspace = true
 regex.workspace = true
 russh.workspace = true
+pkcs8.workspace = true
 serialport.workspace = true
 serde.workspace = true
 serde_json.workspace = true
@@ -29,12 +32,15 @@ thiserror.workspace = true
 tracing.workspace = true
 time.workspace = true
 tokio.workspace = true
-tokio-util.workspace = true
+tokio-util = { workspace = true, features = ["rt"] }
 tokio-socks.workspace = true
 uuid.workspace = true
 zeroize.workspace = true
 zmodem2.workspace = true
 zstd = { version = "0.13", default-features = false }
+
+[target.'cfg(any(target_os = "linux", target_os = "macos"))'.dependencies]
+authenticator = { version = "=0.5.0", default-features = false, features = ["crypto_rust"] }
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
@@ -42,13 +48,10 @@ libc = "0.2"
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.61", features = [
     "Win32_Foundation",
-    "Win32_NetworkManagement_IpHelper",
-    "Win32_NetworkManagement_Ndis",
-    "Win32_Networking_WinSock",
+    "Win32_Networking_WindowsWebServices",
     "Win32_Security",
     "Win32_Security_Authorization",
     "Win32_Storage_FileSystem",
-    "Win32_System_JobObjects",
     "Win32_System_LibraryLoader",
     "Win32_System_Registry",
     "Win32_System_SystemInformation",

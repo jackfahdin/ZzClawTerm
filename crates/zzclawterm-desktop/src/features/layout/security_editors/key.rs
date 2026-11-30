@@ -101,6 +101,12 @@ impl ZzClawTermApp {
             .flex()
             .flex_col()
             .gap_2()
+            .child(
+                div()
+                    .text_xs()
+                    .text_color(rgb(palette.text_muted))
+                    .child(t!("sshAuth.securityKeyImportHelp")),
+            )
             .track_focus(self.security.key_editor_focus())
             .on_key_down(cx.listener(|this, event: &KeyDownEvent, window, cx| {
                 this.handle_security_key_editor_key_down(event, window, cx);
@@ -130,23 +136,28 @@ impl ZzClawTermApp {
                                     .child(t!("securityAuth.privateKey")),
                             )
                             .child(
-                                div().w(px(160.)).child(
-                                    ZzClawTabs::new("security-key-material-mode")
-                                        .items([
-                                            ZzClawTabItem::new(t!("settings.keyInputContentMode"))
+                                div()
+                                    .w(px(160.))
+                                    .debug_selector(|| "security-key-material-mode".to_string())
+                                    .child(
+                                        ZzClawTabs::new("security-key-material-mode")
+                                            .items([
+                                                ZzClawTabItem::new(t!(
+                                                    "settings.keyInputContentMode"
+                                                ))
                                                 .disabled(self.security.editor_busy()),
-                                            ZzClawTabItem::new(t!("settings.keyInputFileMode"))
-                                                .disabled(self.security.editor_busy()),
-                                        ])
-                                        .selected_index(usize::from(!editor.key_content_mode))
-                                        .on_select(cx.listener(|this, index, _, cx| {
-                                            this.toggle_security_key_content_mode(
-                                                false,
-                                                *index == 0,
-                                                cx,
-                                            )
-                                        })),
-                                ),
+                                                ZzClawTabItem::new(t!("settings.keyInputFileMode"))
+                                                    .disabled(self.security.editor_busy()),
+                                            ])
+                                            .selected_index(usize::from(!editor.key_content_mode))
+                                            .on_select(cx.listener(|this, index, _, cx| {
+                                                this.toggle_security_key_content_mode(
+                                                    false,
+                                                    *index == 0,
+                                                    cx,
+                                                )
+                                            })),
+                                    ),
                             ),
                     )
                     .when(editor.key_content_mode, |this| {

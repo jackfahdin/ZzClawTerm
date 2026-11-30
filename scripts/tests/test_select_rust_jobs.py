@@ -46,6 +46,8 @@ class PathSelectionTests(unittest.TestCase):
             ("crates/zzclawterm-remote-ops/src/docker.rs", {"run_rust"}),
             ("crates/zzclawterm-transport/src/tmux/control.rs", {"run_rust", "run_tmux"}),
             ("crates/zzclawterm-transport/src/ssh/worker.rs", {"run_rust", "run_tmux"}),
+            ("crates/zzclawterm-mosh/src/lib.rs", {"run_rust", "run_tmux"}),
+            ("crates/zzclawterm-x11/src/lib.rs", {"run_rust"}),
             ("crates/zzclawterm-terminal/src/lib.rs", {"run_rust", "run_tmux"}),
             ("crates/zzclawterm-terminal-runtime/src/lib.rs", {"run_rust"}),
             ("crates/zzclawterm-core/src/lib.rs", {"run_rust", "run_tmux", "run_plugin_sdk"}),

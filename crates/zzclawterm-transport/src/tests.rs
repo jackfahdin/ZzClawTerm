@@ -1036,25 +1036,25 @@ fn x11_registry_replaces_stale_sender_and_rejects_concurrent_owner() {
     let runtime = tokio::runtime::Runtime::new().expect("runtime");
     runtime.block_on(async {
         let registry = Arc::new(tokio::sync::Mutex::new(None));
-        let (first_tx, first_rx) = tokio_mpsc::unbounded_channel();
+        let (first_tx, first_rx) = tokio_mpsc::channel(64);
 
         register_x11_sender(&registry, "session-a", first_tx)
             .await
             .expect("first registration");
-        let (same_owner_tx, _same_owner_rx) = tokio_mpsc::unbounded_channel();
+        let (same_owner_tx, _same_owner_rx) = tokio_mpsc::channel(64);
         let error = register_x11_sender(&registry, "session-a", same_owner_tx)
             .await
             .expect_err("same live owner should be rejected");
         assert!(error.to_string().contains("already active"));
 
-        let (second_tx, _second_rx) = tokio_mpsc::unbounded_channel();
+        let (second_tx, _second_rx) = tokio_mpsc::channel(64);
         let error = register_x11_sender(&registry, "session-b", second_tx)
             .await
             .expect_err("second live owner should be rejected");
         assert!(error.to_string().contains("already active"));
 
         drop(first_rx);
-        let (replacement_tx, replacement_rx) = tokio_mpsc::unbounded_channel();
+        let (replacement_tx, replacement_rx) = tokio_mpsc::channel(64);
         register_x11_sender(&registry, "session-b", replacement_tx)
             .await
             .expect("stale sender should be replaced");
@@ -3496,7 +3496,7 @@ fn telnet_writer_without_keepalive_blocks_until_close() {
 }
 
 #[test]
-fn telnet_writer_failure_reports_error_and_stops_lifecycle() {
+fn telnet_writer_failure_reports_error_and_exit_and_stops_lifecycle() {
     struct FailingWriter;
     impl Write for FailingWriter {
         fn write(&mut self, _: &[u8]) -> std::io::Result<usize> {
@@ -3523,7 +3523,7 @@ fn telnet_writer_failure_reports_error_and_stops_lifecycle() {
     assert!(writer.telnet_lifecycle.as_ref().unwrap().is_stopped());
     assert!(matches!(
         events.drain(10).events.as_slice(),
-        [SessionEvent::Error { .. }]
+        [SessionEvent::Error { .. }, SessionEvent::Exited { .. }]
     ));
     writer.close();
 }
@@ -3629,6 +3629,75 @@ fn telnet_peer_disconnect_stops_writer_even_before_manager_removes_session() {
             .any(|event| matches!(event, SessionEvent::Exited { .. }))
     );
     manager.close(&info.id).unwrap();
+}
+
+#[cfg(unix)]
+#[test]
+fn telnet_peer_reset_reports_exit_for_telnet_and_raw_tcp() {
+    use std::os::fd::AsRawFd;
+
+    for raw_tcp in [false, true] {
+        let (manager, info, peer) = loopback_telnet_session(raw_tcp, 0);
+        let linger = libc::linger {
+            l_onoff: 1,
+            l_linger: 0,
+        };
+        // Closing with zero linger produces RST rather than the EOF path.
+        assert_eq!(
+            unsafe {
+                libc::setsockopt(
+                    peer.as_raw_fd(),
+                    libc::SOL_SOCKET,
+                    libc::SO_LINGER,
+                    std::ptr::from_ref(&linger).cast(),
+                    std::mem::size_of_val(&linger) as libc::socklen_t,
+                )
+            },
+            0
+        );
+        drop(peer);
+        wait_for_queue_state(
+            || {
+                let sessions = manager.sessions.lock().unwrap();
+                let Some(crate::ManagedSession::Tcp(session)) = sessions.get(&info.id) else {
+                    panic!("TCP session");
+                };
+                session.reader_thread.as_ref().unwrap().is_finished()
+                    && session.writer.worker_thread.as_ref().unwrap().is_finished()
+            },
+            "TCP reader and writer after peer reset",
+        );
+        let events = manager.drain_events(32).unwrap().events;
+        assert!(
+            events
+                .iter()
+                .any(|event| matches!(event, SessionEvent::Error { .. }))
+        );
+        assert_eq!(
+            events
+                .iter()
+                .filter(|event| matches!(event,
+                    SessionEvent::Exited { session_id, .. } if session_id == &info.id
+                ))
+                .count(),
+            1
+        );
+        manager.close(&info.id).unwrap();
+    }
+}
+
+#[test]
+fn telnet_explicit_close_does_not_publish_a_remote_disconnect() {
+    let (manager, info, _peer) = loopback_telnet_session(false, 0);
+    manager.close(&info.id).unwrap();
+    assert!(
+        !manager
+            .drain_events(32)
+            .unwrap()
+            .events
+            .iter()
+            .any(|event| matches!(event, SessionEvent::Exited { .. }))
+    );
 }
 
 #[test]
@@ -4392,4 +4461,58 @@ fn zsh_injection_never_echoes_past_the_ready_marker() {
             "history cleanup echoed past the ready marker for {mode:?}: {visible:?}"
         );
     }
+}
+
+#[test]
+fn gm_algorithms_are_available_only_through_explicit_custom_preferences() {
+    let supported = crate::supported_ssh_algorithms();
+    for defaults in [&supported.compatible, &supported.secure] {
+        assert!(!defaults.kex.iter().any(|name| name == "sm2-sm3"));
+        assert!(
+            !defaults
+                .ciphers
+                .iter()
+                .any(|name| name == "sm4-ctr" || name == "sm4-cbc")
+        );
+        assert!(!defaults.macs.iter().any(|name| name == "hmac-sm3"));
+        assert!(!defaults.host_keys.iter().any(|name| name == "sm2"));
+    }
+    let config = SshSessionConfig {
+        ssh_algorithms: Some(SshAlgorithmPreferences {
+            mode: SshAlgorithmMode::Custom,
+            kex: supported.gm.kex.clone(),
+            ciphers: supported.gm.ciphers.clone(),
+            macs: supported.gm.macs.clone(),
+            host_keys: supported.gm.host_keys.clone(),
+        }),
+        ..Default::default()
+    };
+    let actual = ssh_client_config(&config).unwrap();
+    assert!(actual.preferred.kex.contains(&kex::SM2_SM3));
+    assert_eq!(actual.preferred.cipher.as_ref(), &[cipher::SM4_CTR]);
+    assert_eq!(actual.preferred.mac.as_ref(), &[mac::HMAC_SM3]);
+    assert_eq!(
+        actual.preferred.key.as_ref(),
+        &[russh::keys::Algorithm::Sm2]
+    );
+}
+
+#[test]
+fn sm4_cbc_is_an_explicit_legacy_option_without_changing_gm_preset() {
+    let supported = crate::supported_ssh_algorithms();
+    assert_eq!(supported.gm.ciphers, ["sm4-ctr"]);
+    assert!(
+        supported
+            .ciphers
+            .iter()
+            .any(|option| option.id == "sm4-cbc" && option.risk == SshAlgorithmRisk::Legacy)
+    );
+    let preferences = SshAlgorithmPreferences {
+        mode: SshAlgorithmMode::Custom,
+        kex: supported.gm.kex.clone(),
+        ciphers: vec!["sm4-cbc".into()],
+        macs: supported.gm.macs.clone(),
+        host_keys: supported.gm.host_keys.clone(),
+    };
+    crate::validate_ssh_algorithm_preferences(Some(&preferences)).unwrap();
 }
