@@ -9,7 +9,7 @@ use gpui::{AppContext as _, Entity, TestAppContext};
 use std::io::Read;
 use std::net::{TcpListener, TcpStream};
 use std::sync::Arc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 use zzclawterm_core::QuickCommand;
 use zzclawterm_transport::{SessionManager, TelnetSessionConfig};
 
@@ -273,13 +273,32 @@ impl WireFixture {
         });
     }
 
+    fn read_exact_when_ready(stream: &mut TcpStream, buffer: &mut [u8]) {
+        let deadline = Instant::now() + Duration::from_secs(5);
+        let mut read = 0;
+        while read < buffer.len() {
+            match stream.read(&mut buffer[read..]) {
+                Ok(0) => panic!("connection closed before expected wire bytes"),
+                Ok(count) => read += count,
+                Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => {
+                    assert!(
+                        Instant::now() < deadline,
+                        "timed out waiting for wire bytes"
+                    );
+                    std::thread::sleep(Duration::from_millis(10));
+                }
+                Err(error) => panic!("failed to read wire bytes: {error}"),
+            }
+        }
+    }
+
     fn assert_wire(&mut self, index: usize, expected: &[u8]) {
         self.cx.update_entity(&self.app, |app, _| {
             app.write_session_protocol_response(&self.ids[index], b"END")
                 .unwrap();
         });
         let mut actual = vec![0; expected.len() + 3];
-        self.streams[index].read_exact(&mut actual).unwrap();
+        Self::read_exact_when_ready(&mut self.streams[index], &mut actual);
         let mut expected = expected.to_vec();
         expected.extend_from_slice(b"END");
         assert_eq!(actual, expected);
@@ -292,7 +311,7 @@ impl WireFixture {
         });
         let length: usize = lines.iter().map(|line| line.len() + 1).sum();
         let mut actual = vec![0; length + 3];
-        self.streams[index].read_exact(&mut actual).unwrap();
+        Self::read_exact_when_ready(&mut self.streams[index], &mut actual);
         assert_eq!(&actual[length..], b"END");
         let text = std::str::from_utf8(&actual[..length]).unwrap();
         let mut actual_lines: Vec<_> = text.split_terminator('\r').collect();
