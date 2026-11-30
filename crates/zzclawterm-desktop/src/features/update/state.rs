@@ -167,10 +167,12 @@ impl UpdateStore {
         self.source
     }
 
+    #[cfg(test)]
     pub(in crate::features) fn repository(&self) -> Option<UpdateRepository> {
         self.download_repository.or(self.repository)
     }
 
+    #[cfg(test)]
     pub(in crate::features) fn set_source(&mut self, source: UpdateSource) -> bool {
         if self.source == source
             || matches!(

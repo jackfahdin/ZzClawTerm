@@ -656,6 +656,7 @@ mod tests {
         app.update(cx, |app, _| {
             app.session.mark_session_disconnected("clipboard-session");
         });
+        cx.run_until_parked();
         assert!(source.upgrade().is_none());
     }
 
