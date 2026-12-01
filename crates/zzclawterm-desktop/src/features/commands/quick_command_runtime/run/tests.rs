@@ -301,32 +301,35 @@ impl WireFixture {
     }
 
     fn assert_wire(&mut self, index: usize, expected: &[u8]) {
+        let mut actual = vec![0; expected.len()];
+        self.read_exact_when_ready(index, &mut actual);
+        assert_eq!(actual.as_slice(), expected);
         self.cx.update_entity(&self.app, |app, _| {
             app.write_session_protocol_response(&self.ids[index], b"END")
                 .unwrap();
         });
-        let mut actual = vec![0; expected.len() + 3];
-        self.read_exact_when_ready(index, &mut actual);
-        let mut expected = expected.to_vec();
-        expected.extend_from_slice(b"END");
-        assert_eq!(actual, expected);
+        let mut end = [0; 3];
+        self.read_exact_when_ready(index, &mut end);
+        assert_eq!(&end, b"END");
     }
 
     fn assert_wire_lines(&mut self, index: usize, lines: &[&str]) {
-        self.cx.update_entity(&self.app, |app, _| {
-            app.write_session_protocol_response(&self.ids[index], b"END")
-                .unwrap();
-        });
         let length: usize = lines.iter().map(|line| line.len() + 1).sum();
-        let mut actual = vec![0; length + 3];
+        let mut actual = vec![0; length];
         self.read_exact_when_ready(index, &mut actual);
-        assert_eq!(&actual[length..], b"END");
-        let text = std::str::from_utf8(&actual[..length]).unwrap();
+        let text = std::str::from_utf8(&actual).unwrap();
         let mut actual_lines: Vec<_> = text.split_terminator('\r').collect();
         let mut expected = lines.to_vec();
         actual_lines.sort_unstable();
         expected.sort_unstable();
         assert_eq!(actual_lines, expected);
+        self.cx.update_entity(&self.app, |app, _| {
+            app.write_session_protocol_response(&self.ids[index], b"END")
+                .unwrap();
+        });
+        let mut end = [0; 3];
+        self.read_exact_when_ready(index, &mut end);
+        assert_eq!(&end, b"END");
     }
 
     fn open_editor(&mut self) {
