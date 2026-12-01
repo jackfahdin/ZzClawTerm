@@ -7,6 +7,7 @@ import argparse
 import hashlib
 import json
 import os
+import platform
 import plistlib
 import shutil
 import struct
@@ -464,6 +465,89 @@ def verify_windows_installer_script(content: str, version: str) -> None:
     ]:
         if forbidden in content:
             raise RuntimeError(f"NSIS script targets the other application: {forbidden}")
+
+
+def verify_windows_installer_inno(path: Path, target: str, version: str) -> None:
+    with path.open("rb") as handle:
+        if handle.read(2) != b"MZ":
+            raise RuntimeError(f"{path.name} is not a Windows executable")
+    if sys.platform != "win32":
+        raise RuntimeError(
+            f"{path.name} can only be verified on Windows: the check performs a "
+            "real silent install of the Inno Setup package"
+        )
+    host_arch = platform.machine().lower()
+    host_arch = "arm64" if host_arch in ("arm64", "aarch64") else "x64"
+    target_arch = "arm64" if target.startswith("aarch64-") else "x64"
+    if host_arch != target_arch:
+        print(
+            f"Skipping silent-install verification of {path.name}: "
+            f"{target_arch} installer cannot install on {host_arch} Windows"
+        )
+        return
+    with tempfile.TemporaryDirectory() as directory:
+        installed_dir = Path(directory) / "installed"
+        subprocess.run(
+            [
+                str(path),
+                "/VERYSILENT",
+                "/SUPPRESSMSGBOXES",
+                "/NORESTART",
+                f"/DIR={installed_dir}",
+            ],
+            check=True,
+        )
+        try:
+            installed = [
+                candidate for candidate in installed_dir.rglob("*") if candidate.is_file()
+            ]
+            files = {
+                candidate.relative_to(installed_dir).as_posix(): candidate
+                for candidate in installed
+            }
+            names = {candidate.name for candidate in installed}
+            required = {"ZzClawTerm.exe", "LICENSE", "VERSION", "unins000.exe"}
+            required.update(helper_filenames(target))
+            missing = required - names
+            if missing:
+                raise RuntimeError(
+                    f"{path.name} is missing installed files: {', '.join(sorted(missing))}"
+                )
+            application = installed_dir / "ZzClawTerm.exe"
+            if (installed_dir / "VERSION").read_text(encoding="utf-8").strip() != version:
+                raise RuntimeError(f"{path.name} contains the wrong installed version")
+            verify_native_resources(
+                lambda name: files[name].read_bytes(),
+                target,
+                names=[candidate.relative_to(installed_dir).as_posix() for candidate in installed],
+            )
+            verify_windows_application_binary(application.read_bytes(), path.name)
+            verify_windows_application_version(application, version)
+            conpty_required = [
+                f"conpty/{relative.as_posix()}"
+                for relative in package_native.conpty_files(target)
+            ] + ["conpty/LICENSE.txt"]
+            missing_conpty = set(conpty_required) - files.keys()
+            if missing_conpty:
+                raise RuntimeError(
+                    f"{path.name} is missing ConPTY files: {', '.join(sorted(missing_conpty))}"
+                )
+            verify_conpty_machines(
+                {
+                    relative: pe_machine(
+                        files[f"conpty/{relative.as_posix()}"].read_bytes()
+                    )
+                    for relative in package_native.conpty_files(target)
+                },
+                path.name,
+            )
+        finally:
+            uninstaller = installed_dir / "unins000.exe"
+            if uninstaller.is_file():
+                subprocess.run(
+                    [str(uninstaller), "/VERYSILENT", "/NORESTART"],
+                    check=True,
+                )
 
 
 def verify_windows_installer(path: Path, target: str, version: str) -> None:
@@ -925,7 +1009,11 @@ def verify_rpm(path: Path, target: str, version: str) -> None:
 
 
 def verify_release(
-    dist: Path, target: str, version: str, artifact_version: str | None = None
+    dist: Path,
+    target: str,
+    version: str,
+    artifact_version: str | None = None,
+    windows_installer: str = "inno",
 ) -> dict[str, object]:
     version = package_native.validate_version(version)
     artifact_version = package_native.validate_artifact_version(
@@ -947,7 +1035,13 @@ def verify_release(
     prefix = f"{package_native.APP_NAME}_{artifact_version}_{info.label}"
     if info.os_name == "windows":
         verify_windows_portable(dist / f"{prefix}_portable.zip", target, version)
-        verify_windows_installer(dist / f"{prefix}-setup.exe", target, version)
+        installer = dist / f"{prefix}-setup.exe"
+        if windows_installer == "inno":
+            verify_windows_installer_inno(installer, target, version)
+        elif windows_installer == "nsis":
+            verify_windows_installer(installer, target, version)
+        else:
+            raise ValueError(f"unsupported Windows installer: {windows_installer}")
         if package_native.includes_windows_msi(artifact_version):
             verify_windows_msi(dist / f"{prefix}.msi", target, version)
     elif info.os_name == "macos":
@@ -965,10 +1059,15 @@ def main() -> None:
     parser.add_argument("--target", required=True)
     parser.add_argument("--version", required=True)
     parser.add_argument("--artifact-version")
+    parser.add_argument("--windows-installer", choices=("inno", "nsis"), default="inno")
     parser.add_argument("--dist", type=Path, default=Path("dist"))
     args = parser.parse_args()
     summary = verify_release(
-        args.dist.resolve(), args.target, args.version, args.artifact_version
+        args.dist.resolve(),
+        args.target,
+        args.version,
+        args.artifact_version,
+        args.windows_installer,
     )
     print(
         f"Verified {len(summary['artifacts'])} artifacts for "

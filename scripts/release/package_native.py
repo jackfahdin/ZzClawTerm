@@ -1109,7 +1109,7 @@ def main() -> None:
         raise SystemExit(
             "usage: package_native.py <rust-target> [--windows-installer=nsis|inno]"
         )
-    windows_installer = "nsis"
+    windows_installer = "inno"
     if len(sys.argv) == 3:
         option = sys.argv[2]
         if option not in ("--windows-installer=nsis", "--windows-installer=inno"):

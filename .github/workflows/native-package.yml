@@ -96,10 +96,10 @@ jobs:
       - name: Test AppImage runtime bundling
         if: runner.os == 'Linux'
         run: python -m unittest scripts.tests.test_linux_appimage -v
-      - name: Install NSIS
+      - name: Install Inno Setup
         if: runner.os == 'Windows'
         shell: pwsh
-        run: ./scripts/ci/install-nsis.ps1
+        run: ./scripts/ci/install-innosetup.ps1
       - name: Install .NET for WiX
         if: runner.os == 'Windows' && inputs.release_type == 'release' && !contains(inputs.version, '-')
         uses: actions/setup-dotnet@v4
@@ -141,7 +141,7 @@ jobs:
             throw "Expected Visual Studio MSVC linker, got: $linker"
           }
           Write-Host "Using MSVC linker: $linker"
-          python scripts/release/package_native.py "$env:TARGET"
+          python scripts/release/package_native.py "$env:TARGET" --windows-installer=inno
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Verify native package
         shell: bash
@@ -151,7 +151,7 @@ jobs:
           ARTIFACT_VERSION: ${{ inputs.artifact_version }}
         run: >-
           python scripts/release/verify_native_package.py
-          --target "${TARGET}" --version "${VERSION}"
+          --target "${TARGET}" --version "${VERSION}" --windows-installer=inno
           --artifact-version "${ARTIFACT_VERSION}" --dist dist
       # Run host tests even when the package contains ARM64 executables.
       - name: Configure MSVC for host tests
