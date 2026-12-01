@@ -1075,7 +1075,7 @@ fn command_send_selected_targets_ignore_sync_receive_and_stay_pinned_across_roun
             .apply_control_input(SendCommandControlFocus::Count, "2".into());
         app.send_bottom_command(false, cx);
     });
-    fixture.cx.run_until_parked();
+    fixture.wait_for_send_command_progress(2);
     fixture.assert_wire(0, b"");
     fixture.assert_wire(1, b"chosen\r");
     fixture.assert_wire(2, b"chosen\r");
@@ -1091,6 +1091,7 @@ fn command_send_selected_targets_ignore_sync_receive_and_stay_pinned_across_roun
         assert_eq!(app.send_command_target_session_ids(), ids[1..]);
     });
     fixture.advance();
+    fixture.wait_for_send_command_progress(4);
     fixture.assert_wire(0, b"");
     fixture.assert_wire(1, b"chosen\r");
     fixture.assert_wire(2, b"chosen\r");
