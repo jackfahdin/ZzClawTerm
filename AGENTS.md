@@ -11,6 +11,32 @@ compatibility with existing ZzClawTerm configuration, credentials, backups,
 cloud-sync data, known hosts, and sessions. Any incompatible data-format change
 must include explicit conversion logic and tests.
 
+## Upstream Integration
+
+Review the upstream range before applying it. Classify changes as adopt, adapt, or
+skip instead of copying the upstream tree wholesale:
+
+* Adopt general features, protocol fixes, and their tests after reviewing their
+  interaction with ZzClawTerm customizations.
+* Adapt build, CI, packaging, updater, documentation-site, and dependency changes
+  to this repository's release channels, package identities, supported platforms,
+  and independently versioned releases.
+* Do not replace the root `README.md` with the upstream document. Keep it as one
+  short Chinese README with the NyaTerm fork attribution and the `BUILDING.md`
+  link; selectively update only accurate feature, platform, and installation
+  information. Branding pages, social links, contributor data, and upstream
+  release notes are not generic source changes.
+* Preserve all compatibility identifiers and data contracts listed below. Never
+  use a global brand replacement as an upstream integration strategy.
+* Consume patched dependencies from the corresponding `jackfahdin` fork branches
+  after they integrate the prepared NyaTerm dependency changes. Do not independently
+  replay the original upstream dependency patches in the main repository.
+* Keep `master` linear. Rebase instead of creating merge commits, and never merge
+  duplicate local and remote copies of the same change.
+* Use commit subjects that describe the actual feature or fix. Split unrelated
+  domains into separate commits; put the upstream range in the commit body when
+  traceability is needed, not in place of a meaningful subject.
+
 ## Workspace Structure
 
 * `crates/zzclawterm-app`: executable entry point, bundled assets, logging setup,
