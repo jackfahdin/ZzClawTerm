@@ -273,19 +273,27 @@ impl WireFixture {
         });
     }
 
-    fn read_exact_when_ready(stream: &mut TcpStream, buffer: &mut [u8]) {
+    fn read_exact_when_ready(&mut self, index: usize, buffer: &mut [u8]) {
         let deadline = Instant::now() + Duration::from_secs(5);
         let mut read = 0;
         while read < buffer.len() {
-            match stream.read(&mut buffer[read..]) {
+            let result = self.streams[index].read(&mut buffer[read..]);
+            match result {
                 Ok(0) => panic!("connection closed before expected wire bytes"),
                 Ok(count) => read += count,
-                Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => {
+                Err(error)
+                    if matches!(
+                        error.kind(),
+                        std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut
+                    ) =>
+                {
                     assert!(
                         Instant::now() < deadline,
                         "timed out waiting for wire bytes"
                     );
-                    std::thread::sleep(Duration::from_millis(10));
+                    self.cx.run_until_parked();
+                    self.cx.executor().advance_clock(Duration::from_millis(1));
+                    std::thread::sleep(Duration::from_millis(1));
                 }
                 Err(error) => panic!("failed to read wire bytes: {error}"),
             }
@@ -298,7 +306,7 @@ impl WireFixture {
                 .unwrap();
         });
         let mut actual = vec![0; expected.len() + 3];
-        Self::read_exact_when_ready(&mut self.streams[index], &mut actual);
+        self.read_exact_when_ready(index, &mut actual);
         let mut expected = expected.to_vec();
         expected.extend_from_slice(b"END");
         assert_eq!(actual, expected);
@@ -311,7 +319,7 @@ impl WireFixture {
         });
         let length: usize = lines.iter().map(|line| line.len() + 1).sum();
         let mut actual = vec![0; length + 3];
-        Self::read_exact_when_ready(&mut self.streams[index], &mut actual);
+        self.read_exact_when_ready(index, &mut actual);
         assert_eq!(&actual[length..], b"END");
         let text = std::str::from_utf8(&actual[..length]).unwrap();
         let mut actual_lines: Vec<_> = text.split_terminator('\r').collect();
