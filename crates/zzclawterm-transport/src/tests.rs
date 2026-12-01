@@ -3576,7 +3576,9 @@ fn telnet_session_sends_nops_while_receiving_output_and_stops_on_close() {
             Err(error)
                 if matches!(
                     error.kind(),
-                    std::io::ErrorKind::TimedOut | std::io::ErrorKind::WouldBlock
+                    std::io::ErrorKind::TimedOut
+                        | std::io::ErrorKind::WouldBlock
+                        | std::io::ErrorKind::Interrupted
                 ) => {}
             Err(error) => panic!("{error}"),
         }
@@ -3596,11 +3598,21 @@ fn telnet_disabled_and_raw_tcp_sessions_never_send_nops() {
         let (manager, info, mut peer) = loopback_telnet_session(raw_tcp, interval_secs);
         peer.set_read_timeout(Some(Duration::from_millis(1250)))
             .unwrap();
-        let error = peer.read(&mut [0; 8]).unwrap_err();
-        assert!(matches!(
-            error.kind(),
-            std::io::ErrorKind::TimedOut | std::io::ErrorKind::WouldBlock
-        ));
+        let error = loop {
+            match peer.read(&mut [0; 8]) {
+                Err(error) if error.kind() == std::io::ErrorKind::Interrupted => continue,
+                Err(error) => break error,
+                Ok(0) => panic!("session closed while waiting to prove NOP absence"),
+                Ok(count) => panic!("session sent {count} unexpected bytes"),
+            }
+        };
+        assert!(
+            matches!(
+                error.kind(),
+                std::io::ErrorKind::TimedOut | std::io::ErrorKind::WouldBlock
+            ),
+            "waiting without NOPs failed: {error}"
+        );
         manager.close(&info.id).unwrap();
     }
 }

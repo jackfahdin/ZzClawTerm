@@ -62,7 +62,12 @@ fn shutdown_does_not_wait_on_the_tracker_lock_held_by_startup() {
         assert_eq!(read_request(&mut stream), b"host:version");
         stream.write_all(b"OK").unwrap();
         entered_tx.send(()).unwrap();
-        assert_eq!(stream.read(&mut [0]).unwrap(), 0);
+        match stream.read(&mut [0]) {
+            Ok(0) => {}
+            Err(error) if error.kind() == std::io::ErrorKind::ConnectionReset => {}
+            Ok(count) => panic!("tracker sent {count} unexpected bytes during shutdown"),
+            Err(error) => panic!("tracker shutdown read failed: {error}"),
+        }
     });
     let _lease = shared.lease();
     let startup_service = shared.clone();
