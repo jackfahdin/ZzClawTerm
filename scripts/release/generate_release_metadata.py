@@ -80,27 +80,39 @@ def expected_artifacts(version: str, *, include_focal: bool = False) -> set[str]
     return artifact_catalog.expected(version, include_focal=include_focal)
 
 
+R2_BASE_URL = "https://downloads.zzclawterm.app"
+GITHUB_BASE_URL = "https://github.com/jackfahdin/ZzClawTerm"
+
+
 def canonical_base_url(base_url: str) -> str:
     parsed = urlsplit(base_url)
     if (
         parsed.scheme != "https"
-        or parsed.hostname != "downloads.zzclawterm.app"
         or parsed.port is not None
         or parsed.username is not None
         or parsed.password is not None
-        or parsed.path not in ("", "/")
         or parsed.query
         or parsed.fragment
     ):
-        raise ValueError(
-            "release base URL must be the canonical origin "
-            "https://downloads.zzclawterm.app"
-        )
-    return "https://downloads.zzclawterm.app"
+        raise ValueError("release base URL must use a canonical origin")
+    if parsed.hostname == "downloads.zzclawterm.app" and parsed.path in ("", "/"):
+        return R2_BASE_URL
+    if parsed.hostname == "github.com" and parsed.path in (
+        "/jackfahdin/ZzClawTerm",
+        "/jackfahdin/ZzClawTerm/",
+    ):
+        return GITHUB_BASE_URL
+    raise ValueError(
+        "release base URL must use a canonical origin: "
+        f"{R2_BASE_URL} or {GITHUB_BASE_URL}"
+    )
 
 
 def artifact_url(base_url: str, tag: str, filename: str) -> str:
-    return f"{canonical_base_url(base_url)}/releases/{tag}/{filename}"
+    base_url = canonical_base_url(base_url)
+    if base_url == GITHUB_BASE_URL:
+        return f"{base_url}/releases/download/{tag}/{filename}"
+    return f"{base_url}/releases/{tag}/{filename}"
 
 
 def validate_release_manifest(

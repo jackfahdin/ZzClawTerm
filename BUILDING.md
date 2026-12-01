@@ -174,7 +174,7 @@ cargo build --release --target aarch64-pc-windows-msvc
 
 | 变量 | 必需性 | 说明 |
 |------|--------|------|
-| `ZZCLAWTERM_GITHUB_GIST_CLIENT_ID` | 可选 | GitHub Gist 云同步的 OAuth Client ID。不设置也能正常编译运行，仅 Gist 同步功能在界面中提示当前构建缺少 Client ID。CI 发布流程要求必须配置 |
+| `ZZCLAWTERM_GITHUB_GIST_CLIENT_ID` | 可选 | GitHub Gist 云同步的 OAuth Client ID。不设置也能正常编译、发布和运行，仅 Gist 同步功能在界面中提示当前构建缺少 Client ID |
 
 ---
 

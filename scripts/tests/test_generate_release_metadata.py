@@ -70,6 +70,33 @@ class GenerateReleaseMetadataTests(unittest.TestCase):
                 checksum_lines,
             )
 
+    def test_github_releases_manifest_uses_canonical_asset_download_urls(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            self.make_release(directory)
+            base_url = "https://github.com/jackfahdin/ZzClawTerm/"
+            downloads, updater = generate_release_metadata.generate(
+                directory,
+                version="2.0.0",
+                tag="v2.0.0",
+                base_url=base_url,
+                notes="release notes",
+                pub_date="2026-12-01T00:00:00Z",
+            )
+            expected = (
+                "https://github.com/jackfahdin/ZzClawTerm/releases/download/v2.0.0/"
+                "ZzClawTerm_2.0.0_windows_x64-setup.exe"
+            )
+            self.assertEqual(downloads["platforms"]["windows-x86_64"]["url"], expected)
+            self.assertEqual(updater["platforms"]["windows-x86_64"]["url"], expected)
+            verify_release_metadata.verify(
+                directory,
+                version="2.0.0",
+                tag="v2.0.0",
+                base_url=base_url,
+                check_assets=False,
+            )
+
     def test_system_packages_are_signed_and_compatibility_has_its_own_entry(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary)

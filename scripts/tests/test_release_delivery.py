@@ -73,6 +73,22 @@ class DeliveryTests(unittest.TestCase):
             path.unlink()
         self.info = {"tagName": "v" + self.version, "isDraft": True, "isPrerelease": False, "body": "notes"}
 
+    def use_github_channel(self):
+        for template in generate_release_metadata.updater_artifacts(self.version, include_focal=True).values():
+            name = template.format(version=self.version)
+            (self.dist / f"{name}.sig").write_text("signature", encoding="utf-8")
+        generate_release_metadata.generate(
+            self.dist,
+            version=self.version,
+            tag=f"v{self.version}",
+            base_url="https://github.com/jackfahdin/ZzClawTerm",
+            notes="notes",
+            pub_date="2026-12-01T00:00:00Z",
+            include_focal=True,
+        )
+        for path in self.dist.glob("*.sig"):
+            path.unlink()
+
     def commit(self, **overrides):
         def publish(*args):
             self.info["isDraft"] = False
@@ -106,6 +122,7 @@ class DeliveryTests(unittest.TestCase):
             release_channel.stage(self.store, self.dist, self.version)
 
     def test_github_staging_reads_back_new_assets_and_rejects_different_existing_bytes(self):
+        self.use_github_channel()
         assets = {}
         def gh(*args):
             if args[1] == "upload":
@@ -127,6 +144,47 @@ class DeliveryTests(unittest.TestCase):
             assets["SHA256SUMS"] = b"different"
             with self.assertRaisesRegex(ValueError, "readback differs"):
                 release_channel.stage_github(self.dist, self.version)
+
+    def test_github_publication_stages_assets_before_public_verification(self):
+        self.use_github_channel()
+        assets = {}
+        verified = []
+        expected_assets = {path.name: path.read_bytes() for path in self.dist.iterdir()}
+
+        def gh(*args):
+            if args[1] == "upload":
+                path = Path(args[3])
+                assets[path.name] = path.read_bytes()
+            elif args[1] == "download":
+                name = args[args.index("--pattern") + 1]
+                out = Path(args[args.index("--dir") + 1])
+                (out / name).write_bytes(assets[name])
+            elif args[1] == "edit":
+                self.assertEqual(assets, expected_assets)
+                self.info["isDraft"] = False
+            else:
+                raise AssertionError(args)
+
+        def view(tag):
+            return {**self.info, "assets": [{"name": name} for name in assets]}
+
+        def verify(directory, *, version, tag, base_url, check_assets):
+            self.assertEqual(base_url, "https://github.com/jackfahdin/ZzClawTerm")
+            if check_assets:
+                self.assertFalse(self.info["isDraft"])
+                verified.append(tag)
+
+        with (
+            patch.object(release_channel, "gh", side_effect=gh),
+            patch.object(release_channel, "release", side_effect=view),
+            patch.object(release_receipt, "tag_sha", return_value=self.sha),
+            patch.object(release_channel.verify_release_metadata, "verify", side_effect=verify),
+        ):
+            release_channel.publish_github(self.dist, self.version, source_sha=self.sha)
+            self.assertFalse(self.info["isDraft"])
+            release_channel.publish_github(self.dist, self.version, source_sha=self.sha)
+            self.assertEqual(verified, [f"v{self.version}"] * 2)
+            self.assertEqual(assets, expected_assets)
 
     @unittest.skipUnless(shutil.which("minisign"), "minisign is required for candidate signature integration tests")
     def test_reused_candidate_checks_signatures_for_every_manifest_alias(self):
@@ -158,6 +216,32 @@ class DeliveryTests(unittest.TestCase):
             manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
             with self.assertRaises(subprocess.CalledProcessError):
                 verify_candidate.verify(self.dist, records, version=self.version, source_sha=self.sha, run_id="123")
+
+    def test_reused_github_candidate_validates_the_selected_channel(self):
+        self.use_github_channel()
+        manifest_path = self.dist / "latest.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        for platform in generate_release_metadata.updater_artifacts(
+            self.version, include_focal=True
+        ):
+            manifest["platforms"][platform]["signature"] = base64.b64encode(
+                b"signature"
+            ).decode()
+        manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+        records = self.root / "unused-records"
+        records.mkdir()
+        with (
+            patch.object(release_provenance, "verify_v2"),
+            patch.object(verify_candidate.subprocess, "run"),
+        ):
+            verify_candidate.verify(
+                self.dist,
+                records,
+                version=self.version,
+                source_sha=self.sha,
+                run_id="123",
+                base_url="https://github.com/jackfahdin/ZzClawTerm",
+            )
 
     def test_partial_channel_write_can_resume_and_restore_recorded_absence(self):
         release_channel.backup(self.store, self.dist, self.recovery, self.version)

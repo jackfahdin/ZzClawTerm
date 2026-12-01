@@ -55,7 +55,8 @@ env:
   CARGO_INCREMENTAL: '0'
   ZZCLAWTERM_GITHUB_GIST_CLIENT_ID: ${{ vars.ZZCLAWTERM_GITHUB_GIST_CLIENT_ID }}
   ZZCLAWTERM_EXTENSION_PUBLIC_KEY: ${{ vars.ZZCLAWTERM_EXTENSION_PUBLIC_KEY }}
-  DOWNLOAD_BASE_URL: ${{ vars.R2_PUBLIC_BASE_URL }}
+  # The project website and existing updater manifests use GitHub Releases.
+  DOWNLOAD_BASE_URL: https://github.com/${{ github.repository }}
 
 jobs:
   preflight:
@@ -210,8 +211,7 @@ jobs:
         run: |
           set -euo pipefail
           if [[ -z "${ZZCLAWTERM_GITHUB_GIST_CLIENT_ID:-}" ]]; then
-            echo 'ZZCLAWTERM_GITHUB_GIST_CLIENT_ID repository variable is required' >&2
-            exit 1
+            echo '::warning::ZZCLAWTERM_GITHUB_GIST_CLIENT_ID is not set; the build will ship without GitHub Gist sync'
           fi
 
       - name: Set up Rust
@@ -323,7 +323,7 @@ jobs:
           SOURCE_RUN_ID: ${{ inputs.source_run_id }}
         run: >-
           python scripts/release/verify_candidate.py --version "$VERSION"
-          --source-sha "$SOURCE_SHA" --run-id "$SOURCE_RUN_ID"
+          --source-sha "$SOURCE_SHA" --run-id "$SOURCE_RUN_ID" --base-url "$DOWNLOAD_BASE_URL"
       - name: Verify package provenance
         shell: bash
         env:
@@ -425,7 +425,7 @@ jobs:
           VERSION: ${{ needs.preflight.outputs.version }}
         run: |
           set -euo pipefail
-          [[ -n "${BASE_URL:-}" ]] || { echo 'R2_PUBLIC_BASE_URL repository variable is required' >&2; exit 1; }
+          [[ -n "${BASE_URL:-}" ]] || { echo 'DOWNLOAD_BASE_URL is required' >&2; exit 1; }
           python3 scripts/release/generate_release_metadata.py \
             --dist dist-release --version "${VERSION}" --tag "${TAG}" \
             --base-url "${BASE_URL}" --notes-file release-notes.md --pub-date "${PUB_DATE}" --include-focal
@@ -472,46 +472,12 @@ jobs:
           VERSION: ${{ needs.preflight.outputs.version }}
         run: python scripts/release/release_channel.py stage-github --version "$VERSION"
 
-  r2:
-    name: Stage Cloudflare R2 version assets
+  publish:
+    name: Publish verified GitHub release
     needs: [preflight, release]
     if: >-
       always() && needs.preflight.result == 'success' &&
       needs.release.result == 'success' && needs.preflight.outputs.publish == 'true'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    env:
-      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-      AWS_DEFAULT_REGION: us-east-1
-      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
-      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
-      R2_BUCKET: zzclawterm
-      R2_ENDPOINT: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
-      VERSION: ${{ needs.preflight.outputs.version }}
-    steps:
-      - name: Install component signature verifier
-        run: sudo apt-get update && sudo apt-get install -y minisign
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-          ref: ${{ needs.preflight.outputs.source_sha }}
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - uses: actions/download-artifact@v4
-        with:
-          name: release-candidate
-      - name: Create or verify immutable version assets
-        run: python scripts/release/release_channel.py stage --version "$VERSION"
-
-  publish:
-    name: Commit verified release channel
-    needs: [preflight, release, r2]
-    if: >-
-      always() && needs.preflight.result == 'success' &&
-      needs.release.result == 'success' && needs.r2.result == 'success' &&
-      needs.preflight.outputs.publish == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     concurrency:
@@ -521,13 +487,6 @@ jobs:
       contents: write
     env:
       GH_TOKEN: ${{ github.token }}
-      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-      AWS_DEFAULT_REGION: us-east-1
-      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
-      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
-      R2_BUCKET: zzclawterm
-      R2_ENDPOINT: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
       VERSION: ${{ needs.preflight.outputs.version }}
       SOURCE_SHA: ${{ needs.preflight.outputs.source_sha }}
     steps:
@@ -541,17 +500,8 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: release-candidate
-      - name: Save channel preimage and validate version progression
-        run: python scripts/release/release_channel.py backup --version "$VERSION"
-      - name: Retain preimage before the first channel write
-        uses: actions/upload-artifact@v4
-        with:
-          name: channel-preimage-${{ github.run_attempt }}
-          path: channel-recovery/
-          if-no-files-found: error
-          retention-days: 90
-      - name: Commit channel and publish verified draft
-        run: python scripts/release/release_channel.py commit --version "$VERSION"
+      - name: Publish draft and verify public assets
+        run: python scripts/release/release_channel.py publish-github --version "$VERSION"
       - name: Create published release receipt
         run: >-
           python scripts/release/release_receipt.py create --version "$VERSION"
@@ -571,12 +521,4 @@ jobs:
           path: published-release-tag.txt
           if-no-files-found: error
           overwrite: true
-          retention-days: 90
-      - name: Retain publication progress and recovery journal
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: channel-recovery-${{ github.run_attempt }}
-          path: channel-recovery/
-          if-no-files-found: warn
           retention-days: 90
