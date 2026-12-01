@@ -56,12 +56,14 @@ jobs:
         env:
           ZZCLAWTERM_FOCAL_DEB: '1'
           ZZCLAWTERM_GITHUB_GIST_CLIENT_ID: ${{ vars.ZZCLAWTERM_GITHUB_GIST_CLIENT_ID }}
+          CARGO_BUILD_JOBS: '2'
         run: >-
           docker run --rm --user "$(id -u):$(id -g)"
           -e GITHUB_RUN_ID -e GITHUB_RUN_ATTEMPT
           -e ZZCLAWTERM_FOCAL_DEB
           -e ZZCLAWTERM_GITHUB_GIST_CLIENT_ID
           -e ZZCLAWTERM_EXTENSION_PUBLIC_KEY
+          -e CARGO_BUILD_JOBS
           -v "$PWD:/src" -w /src zzclawterm-focal
       - name: Verify CPU fallback without Vulkan or NVIDIA
         run: >-
