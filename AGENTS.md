@@ -21,6 +21,9 @@ skip instead of copying the upstream tree wholesale:
 * Adapt build, CI, packaging, updater, documentation-site, and dependency changes
   to this repository's release channels, package identities, supported platforms,
   and independently versioned releases.
+* Keep Windows `setup.exe` packaging on Inno Setup 7 and preserve the existing
+  installed-update flow for `unins*.exe`; do not adopt an upstream installer
+  change without an explicit request.
 * Do not replace the root `README.md` with the upstream document. Keep it as one
   short Chinese README with the NyaTerm fork attribution and the `BUILDING.md`
   link; selectively update only accurate feature, platform, and installation

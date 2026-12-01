@@ -291,7 +291,7 @@ Baixe a versão mais recente para sua plataforma em [zzclawterm.app](https://zzc
 
 Na edição portátil do Windows, extraia o ZIP e execute `ZzClawTerm.exe`; os dados ficam no diretório `data/` ao lado. O comando GPUI **Ajuda → Verificar atualizações** usa manifestos assinados e oferece suporte ao download e à instalação de atualizações para os tipos de instalação compatíveis. Instalações via Homebrew e deb/rpm usam seu respectivo gerenciador de pacotes.
 
-**Migrando da 1.x: as instalações portáteis do Windows e as antigas instalações MSI exigem atualização manual.** Antes de tudo, saia do aplicativo e faça backup de todos os dados e chaves. Substitua todo o conteúdo do programa portátil preservando `data/`; no caso do MSI, faça backup, desinstale a versão antiga e instale a versão NSIS. Substituir apenas o executável principal não é suficiente, e não há promessa de migração automática para todos os instaladores legados. Consulte o [guia de migração para 2.0](https://zzclawterm.app/en/docs/getting-started/migration-v2).
+**Migrando da 1.x: as instalações portáteis do Windows e as antigas instalações MSI exigem atualização manual.** Antes de tudo, saia do aplicativo e faça backup de todos os dados e chaves. Substitua todo o conteúdo do programa portátil preservando `data/`; no caso do MSI, faça backup, desinstale a versão antiga e instale a versão Inno Setup. Substituir apenas o executável principal não é suficiente, e não há promessa de migração automática para todos os instaladores legados. Consulte o [guia de migração para 2.0](https://zzclawterm.app/en/docs/getting-started/migration-v2).
 
 ### macOS
 

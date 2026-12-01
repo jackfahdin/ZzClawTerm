@@ -291,7 +291,7 @@ ZzClawTerm 適合每天在伺服器、本機命令、裝置與設定檔之間切
 
 Windows 可攜版解壓縮 ZIP 後即可執行 `ZzClawTerm.exe`，資料儲存在旁邊的 `data/` 目錄。GPUI 的**說明 → 檢查更新**使用已簽署的資訊清單，支援為相容的安裝類型下載並安裝更新。Linux deb／rpm 版本透過系統套件管理員，在 Polkit 或 sudo 授權後安裝已簽署的更新，並提供重新啟動選項；相依套件必須事先安裝。Homebrew 與由外部管理的版本使用各自的套件管理員。
 
-**從 1.x 移轉：Windows 可攜版與舊 MSI 安裝需要手動升級。**請先結束應用程式並備份所有資料與金鑰。可攜版應保留 `data/`，並替換完整的程式檔案；MSI 安裝則應先備份、解除安裝舊版，再安裝 NSIS 版本。只替換主執行檔並不足夠，也不保證所有舊安裝程式都能自動移轉。請參閱 [2.0 移轉指南](https://zzclawterm.app/en/docs/getting-started/migration-v2)。
+**從 1.x 移轉：Windows 可攜版與舊 MSI 安裝需要手動升級。**請先結束應用程式並備份所有資料與金鑰。可攜版應保留 `data/`，並替換完整的程式檔案；MSI 安裝則應先備份、解除安裝舊版，再安裝 Inno Setup 版本。只替換主執行檔並不足夠，也不保證所有舊安裝程式都能自動移轉。請參閱 [2.0 移轉指南](https://zzclawterm.app/en/docs/getting-started/migration-v2)。
 
 ### macOS
 
