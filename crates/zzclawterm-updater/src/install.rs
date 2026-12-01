@@ -103,7 +103,7 @@ pub fn prepare_artifact(
             )));
         }
 
-        if !directory.join("Uninstall.exe").is_file() {
+        if !is_installed_copy(directory) {
             return Err(UpdateError::package(
                 UpdatePackageProblem::Rejected,
                 "this installation must be updated manually",
@@ -746,6 +746,36 @@ mod tests {
             std::fs::write(binaries.join("zzclawterm-mcp"), b"test").unwrap();
             std::fs::write(binaries.join("zzclawterm-android-helper"), b"test").unwrap();
             assert_eq!(staged_macos_bundle(&stage, flavor).unwrap(), bundle);
+        }
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn inno_installed_copy_prepares_windows_update() {
+        let root =
+            zzclawterm_core::test_support::TestTempDir::new("zzclawterm-inno-installed-update");
+        let install = root.join("install");
+        let work = root.join("work");
+        std::fs::create_dir_all(&install).unwrap();
+        std::fs::create_dir_all(&work).unwrap();
+        let executable = install.join("ZzClawTerm.exe");
+        let installer = work.join("ZzClawTerm-setup.exe");
+        std::fs::write(&executable, b"application").unwrap();
+        std::fs::write(install.join("unins000.exe"), b"uninstaller").unwrap();
+        std::fs::write(&installer, b"installer").unwrap();
+
+        let prepared =
+            super::prepare_artifact(installer.clone(), executable.clone(), false).unwrap();
+        match prepared {
+            super::PreparedUpdate::WindowsInstalled {
+                installer: actual_installer,
+                target,
+                ..
+            } => {
+                assert_eq!(actual_installer, installer);
+                assert_eq!(target, executable);
+            }
+            _ => panic!("expected an installed Windows update"),
         }
     }
 

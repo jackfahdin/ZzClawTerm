@@ -7,7 +7,7 @@ use zzclawterm_core::updater::{
     UpdateSource, UpdateTarget, parse_current_version,
 };
 
-const PUBLIC_KEY: &str = "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDgyQUYxQTA2NTYyQTNEOTkKUldTWlBTcFdCaHF2Z29pS0pEdE13U3ZUMVZVTlpGVmQ0YlU2cWlORkdNWU1BY005MU01YjFiU2IK";
+const PUBLIC_KEY: &str = "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IENBM0E2Mzg3MzNGOUM3MDYKUldRR3gva3poMk02eXFGbGhobkVuaFVCZ0V2bnFheFRGQVlnVS9pSmFxRGc4WXNaMmZYeUZOM1cK";
 
 /// Resolved off the UI thread, then retained for download and restart.
 #[derive(Clone, Debug)]
@@ -60,7 +60,7 @@ fn supports_file_install(portable: bool) -> bool {
         return if portable {
             directory.join("zzclawterm-portable").is_file()
         } else {
-            directory.join("Uninstall.exe").is_file()
+            super::install::is_installed_copy(directory)
         };
     }
     #[cfg(target_os = "macos")]
