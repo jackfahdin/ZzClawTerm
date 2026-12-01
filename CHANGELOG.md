@@ -1,16 +1,60 @@
 # Changelog
 
 Notable changes are grouped by release tag. Unreleased entries, when present,
-cover changes after the latest tag, v2.0.9. Dates follow tagged commits;
+cover changes after the latest tag, v0.2.3. Dates follow tagged commits;
 a tag may exist before its GitHub Release is published.
 
-Version 2.x is the native GPUI desktop application. Version 1.x entries describe
+Versions 0.2.x and 2.x describe the native GPUI desktop application. Version 1.x entries describe
 the earlier Tauri/WebView application, including its historical web beta. The
 1.x stable line and 2.0.0 previews were developed in parallel. Earlier entries
 are preserved from the original changelog and may retain historical release dates.
 
 The documentation site publishes the same releases in English and Simplified Chinese
 in `docs-site/src/data/changelogData.ts`; update both locations when preparing a release.
+
+## [0.2.3] - 2026-12-01
+
+### 新增
+
+- **Mosh:** 新增原生 Mosh 连接，支持 SSH 引导、UDP 恢复、本地输入预测及辅助 SSH/SFTP 服务。
+- **远程桌面:** 新增 SPICE 连接，支持 TCP/TLS、virt-viewer 导入、多显示器、剪贴板、文件发送和音频播放。
+- **RDP:** 新增本地资源重定向设置和会话全屏，具体资源支持取决于所选后端和平台。
+- **SSH:** 支持导入 OpenSSH ED25519-SK 和 ECDSA-SK 硬件密钥引用，并提供 FIDO2 PIN 和触摸提示。
+- **SSH:** 新增需主动选择的 openEuler 国密预设，支持 SM2/SM3、SM4-CTR、自定义选择 SM4-CBC，以及 SM2 OpenSSH/PKCS#8 密钥导入。
+- **SSH:** 可为每个 SSH 或 Mosh 连接单独选择允许用于登录的 SSH Agent 身份。
+- **X11:** 新增 Windows 托管 X11 组件及系统 XQuartz/Xorg 发现；共享托管服务在认证使用时启动，空闲后自动停止。
+- **AI:** 集成 Codex、Claude Code、Gemini CLI、OpenCode 及自定义 ACP Agent，提供配置反馈和审批控制。
+- **MCP:** 在 stdio 之外新增带认证的本机回环 Streamable HTTP，提供客户端配置辅助和活动查看器。
+- **终端:** 支持 Kitty 图像流和裁剪显示、BEL 系统提示音，并新增 Free Type 设置以控制鼠标定位光标和基于选区的 Shell 编辑。
+- **命令:** 新增命令发送栏，支持独立标签页、选择目标会话，并改进同步输入控制。
+- **文件:** 新增路径补全、编辑器及预览的多编码支持、FTP 外部编辑、重新上传，以及外部编辑器自动上传的全局偏好。
+- **设置:** 支持配置连接类型的显示与顺序、测试翻译服务连接，并新增巴西葡萄牙语界面和 AI 提示词。
+- **更新:** 支持通过 Polkit 或 sudo 授权安装已签名的 Linux deb/rpm 更新，并在安装成功后提供重启选项。
+
+### 变更
+
+- **插件:** 扩展升级为 v2 清单和 SDK，支持签名目录安装及限定范围的能力授权。保留旧 v1 目录，但扩展需要迁移；现有配置、凭据、备份和同步数据格式保持兼容。
+- **插件:** 从插件面板安装独立发布的 RDP、VNC、SPICE 和 Android 组件，支持手动更新、回滚，并在应用升级后保留兼容版本。
+- **界面:** 新增会话上下文工具栏，更新插件详情和资源监控，Docker 改用紧凑列表，并统一笔记与文件的 Markdown 预览。
+- **AI:** 精简 Agent 设置和输入区，分离推理控制，并改进选择器反馈及主题焦点样式。
+- **高亮:** 新增逐规则匹配选项、会话规则优先级、按主题配置的文字和背景颜色，以及保留草稿的显式应用操作。
+
+### 修复
+
+- **安全:** 自动锁定计时纳入跨窗口输入活动，并要求解锁主密码后才能编辑 SSH 密钥。
+- **终端:** 在重连失败和会话关闭时保留输出，稳定行号栏宽度，即时应用换行设置，并修复备用屏幕滚动及 Kitty 图像生命周期。
+- **输入:** 恢复 Linux X11 输入法并跟踪 IME 光标位置，识别本地化和自定义 TUI 凭据提示，并修复 readline 历史搜索后的 Free Type 恢复。
+- **Windows:** 同步 PowerShell、CMD 和 Nushell 本地 Shell 目录，完善各 Shell 的路径引用，并校验原生架构的 ConPTY 宿主。
+- **文件:** 仅从任务自身的检查点续传以防止下载损坏，改进 FTP 重试和冲突处理，修复本地/WSL 父路径解析及浮动菜单附近的输入焦点。
+- **远程桌面:** 协调 RDP 重定向信任与目标路由，确保剪贴板发布归属于对应会话，提供鼠标可操作的退出全屏控件，并将 SPICE TLS 改为可选。
+- **AI:** 修复内嵌 Codex 的 MCP 审批和执行、交互式 SQL 命令处理，以及 Kimi 工具结构兼容性。
+- **设置:** 应用设置时保留工作区布局，保存时保留新增界面语言；串行协调 Android 设备发现，仅在需要时运行托管 ADB 服务。
+- **Linux:** 修复原生安装包构建，并在 AppImage 中包含 OpenSSL 运行库。
+
+### 性能
+
+- **传输:** 加速 ZMODEM 传输，并限制 SSH/SFTP 工作线程池规模。
+- **远程桌面:** 在后台合成 RDP 帧提交，减少 UI 线程工作量。
 
 ## [2.0.9] - 2026-11-29
 
