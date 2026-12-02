@@ -117,6 +117,8 @@ def publish_github(directory: Path, version: str, *, source_sha: str) -> None:
             "edit",
             tag,
             "--draft=false",
+            "--title",
+            tag,
             f"--prerelease={str(info['isPrerelease']).lower()}",
         )
     if release(tag)["isDraft"]:

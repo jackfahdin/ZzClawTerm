@@ -162,6 +162,7 @@ class DeliveryTests(unittest.TestCase):
             elif args[1] == "edit":
                 self.assertEqual(assets, expected_assets)
                 self.info["isDraft"] = False
+                self.info["name"] = args[args.index("--title") + 1]
             else:
                 raise AssertionError(args)
 
@@ -182,6 +183,7 @@ class DeliveryTests(unittest.TestCase):
         ):
             release_channel.publish_github(self.dist, self.version, source_sha=self.sha)
             self.assertFalse(self.info["isDraft"])
+            self.assertEqual(self.info["name"], f"v{self.version}")
             release_channel.publish_github(self.dist, self.version, source_sha=self.sha)
             self.assertEqual(verified, [f"v{self.version}"] * 2)
             self.assertEqual(assets, expected_assets)
