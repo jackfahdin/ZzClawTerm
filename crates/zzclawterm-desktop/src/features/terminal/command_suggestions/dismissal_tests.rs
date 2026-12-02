@@ -146,7 +146,6 @@ fn left_click_outside_dismisses_suggestions_without_blurring_terminal() {
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
-    let request = open_suggestions(&app, &mut cx);
     let (_, cx) = cx.add_window_view({
         let app = app.clone();
         move |_, cx| SuggestionHost {
@@ -156,6 +155,7 @@ fn left_click_outside_dismisses_suggestions_without_blurring_terminal() {
             left_clicks: 0,
         }
     });
+    let request = open_suggestions(&app, cx);
     cx.update(|window, cx| {
         app.update(cx, |app, cx| {
             app.report_terminal_focus(true, cx);
