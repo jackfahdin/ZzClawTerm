@@ -924,6 +924,7 @@ impl ZzClawTermApp {
             // Snapshot eligibility before closing menus. The same observation
             // can be followed by owner capture, which must preserve this result.
             self.defer_native_floating_panel_outside_press(event.position, window, cx);
+            self.dismiss_command_suggestions(cx);
             self.dismiss_workspace_menus_on_left_press(window, cx);
         } else {
             self.shell.panels.clear_floating_outside_press();

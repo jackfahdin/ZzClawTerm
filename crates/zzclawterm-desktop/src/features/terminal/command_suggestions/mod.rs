@@ -1,5 +1,7 @@
 //! Command completion composition; state and adapters live in focused modules.
 mod diagnostics;
+#[cfg(test)]
+mod dismissal_tests;
 mod fill;
 #[cfg(test)]
 mod fill_tests;

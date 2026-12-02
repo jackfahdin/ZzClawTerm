@@ -36,6 +36,7 @@ const changelogReleasesEn: ChangelogRelease[] = [
         items: [
           '**plugins:** Move extensions to the v2 manifest and SDK with signed catalog installs and scoped capabilities. Existing v1 directories are retained, but extensions require migration; existing configuration, credentials, backups, and sync data formats remain compatible.',
           '**windows:** Restore Inno Setup installers, installed-copy update detection, and update signature verification; 0.2.2 installed copies require a one-time manual upgrade.',
+          '**terminal:** Restore left-click outside dismissal and terminal-blur dismissal for command suggestions while preserving input and focus behavior.',
           '**plugins:** Install independently released RDP, VNC, SPICE, and Android components from Plugins, with manual updates, rollback, and compatible versions retained across application upgrades.',
           '**ui:** Add a contextual session toolbar, refresh plugin details and resource monitoring, use compact Docker lists, and share Markdown previews between notes and files.',
           '**ai:** Streamline agent settings and the composer, separate reasoning controls, and improve selector feedback and theme focus styling.',
@@ -3016,6 +3017,7 @@ const changelogReleasesZhCN: ChangelogRelease[] = [
         items: [
           '**插件:** 扩展升级为 v2 清单和 SDK，支持签名目录安装及限定范围的能力授权。保留旧 v1 目录，但扩展需要迁移；现有配置、凭据、备份和同步数据格式保持兼容。',
           '**Windows:** 安装包恢复使用 Inno Setup，修复安装版更新识别和更新签名校验；0.2.2 安装版需手动升级一次。',
+          '**终端:** 恢复命令建议左键点击框外关闭与终端失焦关闭，并保持输入内容和终端焦点行为。',
           '**插件:** 从插件面板安装独立发布的 RDP、VNC、SPICE 和 Android 组件，支持手动更新、回滚，并在应用升级后保留兼容版本。',
           '**界面:** 新增会话上下文工具栏，更新插件详情和资源监控，Docker 改用紧凑列表，并统一笔记与文件的 Markdown 预览。',
           '**AI:** 精简 Agent 设置和输入区，分离推理控制，并改进选择器反馈及主题焦点样式。',

@@ -3,8 +3,8 @@ use super::state::CommandSuggestionItem;
 use crate::features::ZzClawTermApp;
 use crate::theme::ThemePalette;
 use gpui::{
-    Bounds, Context, FontWeight, IntoElement, Pixels, SharedString, div, prelude::*, px, rgb, rgba,
-    svg,
+    Bounds, Context, FontWeight, IntoElement, MouseButton, MouseDownEvent, Pixels, SharedString,
+    div, prelude::*, px, rgb, rgba, svg,
 };
 use rust_i18n::t;
 use std::collections::HashSet;
@@ -325,6 +325,11 @@ impl ZzClawTermApp {
             .debug_selector(|| "command-suggestions-overlay".into())
             .absolute()
             .occlude()
+            .on_mouse_down_out(cx.listener(|this, event: &MouseDownEvent, _, cx| {
+                if event.button == MouseButton::Left {
+                    this.dismiss_command_suggestions(cx);
+                }
+            }))
             .left(px(placement.x))
             .top(px(placement.y))
             .w(px(placement.width))
