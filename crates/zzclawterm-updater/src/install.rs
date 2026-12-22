@@ -785,7 +785,12 @@ mod tests {
         use super::is_valid_installed_executable;
         use std::path::Path;
 
-        for name in ["ZzClawTerm.exe", "zzclawterm.exe", "ZZCLAWTERM.EXE", "NyAtErM.ExE"] {
+        for name in [
+            "ZzClawTerm.exe",
+            "zzclawterm.exe",
+            "ZZCLAWTERM.EXE",
+            "ZzClAwTeRm.ExE",
+        ] {
             assert!(is_valid_installed_executable(Path::new(name)));
         }
 
