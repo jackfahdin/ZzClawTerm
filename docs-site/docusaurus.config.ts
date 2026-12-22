@@ -5,7 +5,7 @@ import type * as Preset from '@docusaurus/preset-classic';
 const config: Config = {
   title: 'ZzClawTerm',
   tagline: 'A desktop client for SSH-centric operations and mixed terminal workflows.',
-  favicon: 'img/logo.svg',
+  favicon: 'img/zzclawterm.svg',
 
   url: 'https://zzclawterm.app',
   baseUrl: '/',
@@ -79,7 +79,7 @@ const config: Config = {
       title: 'ZzClawTerm',
       logo: {
         alt: 'ZzClawTerm Logo',
-        src: 'img/logo.svg',
+        src: 'img/zzclawterm.svg',
       },
       items: [
         {

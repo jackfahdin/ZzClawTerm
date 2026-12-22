@@ -16,7 +16,7 @@ import styles from './index.module.css';
 
 function HomepageHeader() {
   const {siteConfig} = useDocusaurusContext();
-  const logoUrl = useBaseUrl('/img/logo.svg');
+  const logoUrl = useBaseUrl('/img/zzclawterm.svg');
   const productLight = useBaseUrl('/img/home/product-light.webp');
   const productDark = useBaseUrl('/img/home/product-dark.webp');
 

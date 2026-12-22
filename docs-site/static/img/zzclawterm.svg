@@ -1,40 +1,32 @@
-<svg width="256" height="256" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>ZzClawTerm</title>
   <defs>
-    <linearGradient id="zzclaw-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="var(--grad-from, #06b6d4)" />
-      <stop offset="100%" stop-color="var(--grad-to, #2563eb)" />
+    <linearGradient id="rim" x2="100%" y2="100%">
+      <stop stop-color="#48f5ff"/>
+      <stop offset=".5" stop-color="#0077ff"/>
+      <stop offset="1" stop-color="#334bff"/>
     </linearGradient>
-
-    <!-- Cut out perfectly smooth transparent eyes -->
-    <mask id="eye-cutouts" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
-      <rect x="0" y="0" width="1024" height="1024" fill="white"/>
-      <circle cx="420" cy="558" r="44" fill="black"/>
-      <circle cx="604" cy="558" r="44" fill="black"/>
-    </mask>
+    <linearGradient id="night" x2="70%" y2="100%">
+      <stop stop-color="#0a3273"/>
+      <stop offset=".55" stop-color="#05132f"/>
+      <stop offset="1" stop-color="#092256"/>
+    </linearGradient>
+    <linearGradient id="ice" x2="30%" y2="100%">
+      <stop stop-color="#19dfff"/>
+      <stop offset=".36" stop-color="#f5fdff"/>
+      <stop offset=".64" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#43eaff"/>
+    </linearGradient>
+    <linearGradient id="bolt" x2="0%" y2="100%">
+      <stop stop-color="#49faff"/>
+      <stop offset="1" stop-color="#006aff"/>
+    </linearGradient>
   </defs>
-
-  <rect x="0" y="0" width="1024" height="1024" rx="192" ry="192" fill="url(#zzclaw-gradient)" />
-
-  <path
-    fill="#FFFFFF"
-    mask="url(#eye-cutouts)"
-    d="M512 826
-       C662 826 786 724 808 590
-       C816 541 809 491 788 448
-       C773 417 765 385 765 350
-       C765 307 767 267 753 226
-       C745 202 727 187 704 183
-       C676 178 649 193 620 220
-       L560 278
-       C546 292 529 299 512 299
-       C495 299 478 292 464 278
-       L404 220
-       C375 193 348 178 320 183
-       C297 187 279 202 271 226
-       C257 267 259 307 259 350
-       C259 385 251 417 236 448
-       C215 491 208 541 216 590
-       C238 724 362 826 512 826
-       Z"
-  />
+  <rect width="1024" height="1024" rx="192" fill="url(#rim)"/>
+  <rect x="24" y="24" width="976" height="976" rx="171" fill="url(#night)"/>
+  <g id="mark">
+    <path fill="url(#ice)" d="M112 368 188 263Q220 218 280 218H506L815 110 714 218H866L403 694H744Q823 694 912 644L836 749Q804 794 744 794H518L209 902 310 794H158L621 318H280Q201 318 112 368Z"/>
+    <path fill="#4cefff" d="M118 437 155 392 261 478 155 564 118 519 170 478Z M228 526H307V581H228Z"/>
+    <path fill="url(#bolt)" d="M562 617 883 361 826 454H893Z"/>
+  </g>
 </svg>
