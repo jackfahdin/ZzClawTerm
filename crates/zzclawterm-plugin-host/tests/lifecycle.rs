@@ -9,7 +9,7 @@ use zzclawterm_core::test_support::TestTempDir;
 use zzclawterm_plugin_host::manager::PluginManager;
 use zzclawterm_plugin_host::runtime::{RuntimeLimits, validate_api_marker};
 
-const HOST: &str = "2.0.0-preview.4";
+const HOST: &str = env!("CARGO_PKG_VERSION");
 const FIXTURE: &[u8] = include_bytes!("fixtures/lifecycle.wasm");
 
 fn root() -> TestTempDir {
@@ -24,7 +24,7 @@ fn fixture(root: &Path, id: &str) -> std::path::PathBuf {
     let source = root.join(id);
     fs::create_dir_all(&source).unwrap();
     let mut manifest = format!(
-        "schema_version = 2\nid = \"{id}\"\nname = \"Lifecycle fixture\"\nversion = \"1.0.0\"\nauthors = []\ndescription = \"SDK-built fixture\"\nhost_version = \">=2.0.0-preview.4\"\napi_version = \"2.0.0\"\ncomponent = \"plugin.wasm\"\n"
+        "schema_version = 2\nid = \"{id}\"\nname = \"Lifecycle fixture\"\nversion = \"1.0.0\"\nauthors = []\ndescription = \"SDK-built fixture\"\nhost_version = \">=0.3.0\"\napi_version = \"2.0.0\"\ncomponent = \"plugin.wasm\"\n"
     );
     for action in ["count", "loop", "memory", "trap", "oversize", "controls"] {
         manifest.push_str(&format!("\n[[actions]]\nid = \"{action}\"\nname = \"{action}\"\ndescription = \"fixture\"\nresult = \"text\"\n"));

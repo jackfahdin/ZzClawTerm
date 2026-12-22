@@ -1,14 +1,14 @@
 {
   "version": "1.0.0",
-  "host_version": ">=2.0.8",
+  "host_version": ">=0.3.0",
   "api_version": "2.0.0",
   "capabilities": [
     "network"
   ],
   "artifact": {
     "url": "https://example.com/1.0.0.zip",
-    "sha256": "954e89d2beef139d2dd09a9c68f97bb3f183f92f987960edb7763013b8af9c2f",
-    "size": 421,
-    "signature": "untrusted comment: test-only fixture\nRUR0ZXN0b25seXX/ov/CbsEkFZSqc57voKUvHJvyRu8U3aHPU9B9xlcWkVylCtwppq/HAy4G1wuCp9441Rh5xbQW3IiTudeaqQ8=\ntrusted comment: fixture\ngeTSSStAW72x0c+bpFKJ+Xy6Xq0JPnHaw12U+5Y1ulLCdTWF+THMIFt/4vJ/FPCQhFj7PA/t/IfEAacgXdNkBA==\n"
+    "sha256": "3da62e978be2aa0ef27bd33e50d3b4d2e42ad4c1a30ca3361ba2c8b8446e897e",
+    "size": 420,
+    "signature": "untrusted comment: test-only fixture\nRUQKqzFO/cvA2OE6/CEOfdCT2PMLCSfdNagksAz1HfefzZnR8nQa7eq11rtk7miLY6c0orjspHvy0ny+7dv2/8JYd4R1H/Zq1ws=\ntrusted comment: fixture\nuxcbFkFGGoWZlsnbbnCF8kKfX+QenTxf5BkI9A/bff+TYdKvHwQ5T1QqB5GUh/eaAI2WJgox1S1WcfdKTypJCw==\n"
   }
 }

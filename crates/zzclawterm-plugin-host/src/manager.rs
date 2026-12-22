@@ -635,7 +635,7 @@ mod tests {
         let root = TestTempDir::new("zzclawterm-preparation-revision");
         let source = root.join("source");
         fs::create_dir_all(&source).unwrap();
-        fs::write(source.join("plugin.toml"), "schema_version = 2\nid = \"fixture\"\nname = \"Fixture\"\nversion = \"1.0.0\"\nauthors = []\ndescription = \"Fixture\"\nhost_version = \">=2.0.0-preview.4\"\napi_version = \"2.0.0\"\ncomponent = \"plugin.wasm\"\n[[actions]]\nid = \"count\"\nname = \"Count\"\ndescription = \"Count\"\nresult = \"text\"\n").unwrap();
+        fs::write(source.join("plugin.toml"), "schema_version = 2\nid = \"fixture\"\nname = \"Fixture\"\nversion = \"1.0.0\"\nauthors = []\ndescription = \"Fixture\"\nhost_version = \">=0.3.0\"\napi_version = \"2.0.0\"\ncomponent = \"plugin.wasm\"\n[[actions]]\nid = \"count\"\nname = \"Count\"\ndescription = \"Count\"\nresult = \"text\"\n").unwrap();
         fs::write(
             source.join("plugin.wasm"),
             include_bytes!("../tests/fixtures/lifecycle.wasm"),
@@ -644,7 +644,7 @@ mod tests {
         let host_root = root.join("host");
         let mut manager = PluginManager::open(
             host_root.clone(),
-            "2.0.0-preview.4",
+            env!("CARGO_PKG_VERSION"),
             RuntimeLimits::default(),
         )
         .unwrap();
@@ -662,8 +662,12 @@ mod tests {
         );
         assert!(manager.snapshot() == current);
         drop(manager);
-        let manager =
-            PluginManager::open(host_root, "2.0.0-preview.4", RuntimeLimits::default()).unwrap();
+        let manager = PluginManager::open(
+            host_root,
+            env!("CARGO_PKG_VERSION"),
+            RuntimeLimits::default(),
+        )
+        .unwrap();
         assert!(!manager.snapshot().plugins[0].enabled);
     }
 
@@ -685,7 +689,7 @@ mod tests {
         .unwrap();
         let mut manager = PluginManager::open(
             root.join("host"),
-            "2.0.0-preview.4",
+            env!("CARGO_PKG_VERSION"),
             RuntimeLimits {
                 queue_capacity: 0,
                 ..RuntimeLimits::default()

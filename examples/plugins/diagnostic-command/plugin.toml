@@ -4,7 +4,7 @@ name = "Diagnostic command generator"
 version = "1.0.0"
 authors = ["ZzClawTerm"]
 description = "Stateful Rust/Wasm command drafts"
-host_version = ">=2.0.0-preview.4"
+host_version = ">=0.3.0"
 api_version = "2.0.0"
 component = "plugin.wasm"
 

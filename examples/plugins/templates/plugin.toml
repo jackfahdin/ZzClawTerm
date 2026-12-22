@@ -4,7 +4,7 @@ name = "Shell diagnostic templates"
 version = "1.0.0"
 authors = ["ZzClawTerm"]
 description = "Declarative drafts; no Rust or Wasm required"
-host_version = ">=2.0.0-preview.4"
+host_version = ">=0.3.0"
 api_version = "2.0.0"
 
 [[actions]]

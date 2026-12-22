@@ -5,7 +5,7 @@ version = "1.0.0"
 publisher = "example"
 authors = ["ZzClawTerm"]
 description = "Upload a file and run an independent SSH deployment task."
-host_version = ">=2.0.8"
+host_version = ">=0.3.0"
 api_version = "2.0.0"
 component = "plugin.wasm"
 capabilities = ["ui", "remote_files_write", "local_files_read", "remote_execute"]
