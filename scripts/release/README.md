@@ -81,11 +81,11 @@ addresses reliably.
 ## Windows crash diagnostic builds (#1065)
 
 Run from an x64 MSVC developer shell on Windows, with Python 3.11+, Git, and
-the original compiler installed:
+the selected compiler installed:
 
 ```powershell
-rustup toolchain install 1.99.1 --profile minimal --component rustfmt
-python scripts/release/package_diagnostic.py --source-ref v2.0.1 --toolchain 1.99.1 --id issue1065-test1
+rustup toolchain install 1.100.1 --profile minimal --component rustfmt
+python scripts/release/package_diagnostic.py --source-ref HEAD --toolchain 1.100.1 --id issue1065-test1
 ```
 
 The manual `Windows Diagnostic` workflow runs the same command and retains its
@@ -98,9 +98,9 @@ The builder checks out the exact application revision in
 `target/diagnostic-build/<id>/source`. It adds a narrowly scoped diagnostic
 overlay there, leaving ordinary builds and release packaging untouched. Unknown
 source layouts fail before applying any edits. The original dependency revisions,
-lockfile and version remain frozen. In particular, v2.0.1's packaging includes
-its ActiveX helper, even though current releases use a different architecture.
-Rust 1.99.1's `58cf8f9c3` compiler matches the reports in #1065.
+lockfile and version remain frozen. The default ref is HEAD. The selected
+revision must include the shared Windows portable JSON contract; the diagnostic
+builder packages exactly the helpers listed in that contract.
 
 Release optimization is retained, with full debuginfo and no symbol stripping for
 the application and dependencies. Every Rust executable ships with its matching

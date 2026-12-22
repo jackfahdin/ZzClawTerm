@@ -6,11 +6,11 @@ on:
       source_ref:
         description: Frozen application source ref
         required: true
-        default: v2.0.1
+        default: HEAD
       toolchain:
-        description: Rust toolchain (1.99.1 matches issue 1065)
+        description: Rust toolchain for the selected revision
         required: true
-        default: '1.99.1'
+        default: '1.100.1'
 
 permissions:
   contents: read

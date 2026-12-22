@@ -50,16 +50,7 @@ def sha256(path: Path) -> str:
 
 def portable_contract(source: Path) -> dict:
     contract = source / "crates/zzclawterm-core/src/packaging/windows-portable.json"
-    if contract.is_file():
-        return json.loads(contract.read_text(encoding="utf-8"))
-    # v2.0.1 predates the shared JSON contract. Ask its own packaging module
-    # instead of silently using today's helper list (it included ActiveX).
-    return json.loads(output([sys.executable, "-c",
-        "import sys,json; sys.path.insert(0, 'scripts/release'); import package_native as p; "
-        f"t={TARGET!r}; "
-        "print(json.dumps(dict(root='ZzClawTerm-portable', marker=p.PORTABLE_MARKER, "
-        "data_placeholder='data/.keep', helper_files=[n+'.exe' for n in p.helper_bins(t)], "
-        "conpty_files={t: ['conpty/'+n.as_posix() for n in p.conpty_files(t)]})))"], source))
+    return json.loads(contract.read_text(encoding="utf-8"))
 
 
 def cargo_pdb_path(executable: Path) -> Path:
@@ -181,8 +172,8 @@ def package(source: Path, build: Path, destination: Path, metadata: dict) -> Pat
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source-ref", default="v2.0.1", help="frozen source ref (default: v2.0.1)")
-    parser.add_argument("--toolchain", default="1.99.1", help="installed Rust toolchain (default: 1.99.1)")
+    parser.add_argument("--source-ref", default="HEAD", help="frozen source ref (default: HEAD)")
+    parser.add_argument("--toolchain", default="1.100.1", help="installed Rust toolchain (default: 1.100.1)")
     parser.add_argument("--id", default="issue1065-" + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ"))
     parser.add_argument("--prepare-only", action="store_true", help="prepare source and patch without compiling")
     parser.add_argument("--resume", action="store_true", help="resume a prepared build with the same ID/ref/toolchain")

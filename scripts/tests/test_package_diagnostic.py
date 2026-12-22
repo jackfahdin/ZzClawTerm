@@ -25,46 +25,38 @@ SOURCE_FILES = [
     "crates/zzclawterm-desktop/src/features/connections/connection_runtime/editor.rs",
     "crates/zzclawterm-desktop/src/features/connections/connection_runtime/window.rs",
     "crates/zzclawterm-desktop/src/features/session/session_runtime/background.rs",
-    "crates/zzclawterm-transport/src/lib.rs",
+    "crates/zzclawterm-transport/src/session.rs",
     "crates/zzclawterm-terminal-gpui/src/element/mod.rs",
 ]
 
 
-def source_files(revision: str | None = None) -> list[str]:
-    if revision is not None:
-        return SOURCE_FILES
-    return [name.replace("crates/zzclawterm-transport/src/lib.rs", "crates/zzclawterm-transport/src/session.rs")
-            for name in SOURCE_FILES]
-
-
-def populate(source: Path, revision: str | None = None) -> None:
-    for name in source_files(revision):
-        data = ((ROOT / name).read_bytes() if revision is None else subprocess.check_output(
-            ["git", "show", f"{revision}:{name}"], cwd=ROOT))
+def populate(source: Path) -> None:
+    for name in SOURCE_FILES:
+        data = (ROOT / name).read_bytes()
         path = source / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data)
 
 
 class DiagnosticSourceTests(unittest.TestCase):
-    def test_overlay_supports_original_release_and_current_source_without_manifest_changes(self) -> None:
-        for revision in ["v2.0.1", None]:
-            with self.subTest(revision=revision), tempfile.TemporaryDirectory() as directory:
-                source = Path(directory)
-                populate(source, revision)
-                changed = diagnostic_source.apply_overlay(source)
-                self.assertEqual(set(changed), set(source_files(revision)) | {
-                    "crates/zzclawterm-core/src/diagnostic_probe.rs",
-                    "crates/zzclawterm-app/src/diagnostic_build.rs",
-                })
-                element = (source / "crates/zzclawterm-terminal-gpui/src/element/mod.rs").read_text(encoding="utf-8")
-                self.assertEqual(element.count("Stage::TerminalShape);"), 3)
-                self.assertEqual(element.count("Stage::TerminalShaped);"), 3)
-                main = (source / "crates/zzclawterm-app/src/main.rs").read_text(encoding="utf-8")
-                self.assertLess(main.index("run_self_test_if_requested"), main.index("AppRuntime::resolve"))
-                # Unknown revisions and accidental double application fail closed.
-                with self.assertRaises(ValueError):
-                    diagnostic_source.apply_overlay(source)
+    def test_overlay_supports_current_source_without_manifest_changes(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory)
+            populate(source)
+            changed = diagnostic_source.apply_overlay(source)
+            self.assertEqual(set(changed), set(SOURCE_FILES) | {
+                "crates/zzclawterm-core/src/diagnostic_probe.rs",
+                "crates/zzclawterm-app/src/diagnostic_build.rs",
+            })
+            element = (source / "crates/zzclawterm-terminal-gpui/src/element/mod.rs").read_text(encoding="utf-8")
+            self.assertEqual(element.count("Stage::TerminalShape);"), 3)
+            self.assertEqual(element.count("Stage::TerminalShaped);"), 3)
+            main = (source / "crates/zzclawterm-app/src/main.rs").read_text(encoding="utf-8")
+            self.assertLess(main.index("run_self_test_if_requested"), main.index("AppRuntime::resolve"))
+            # Unknown revisions and accidental double application fail closed.
+            with self.assertRaises(ValueError):
+                diagnostic_source.apply_overlay(source)
+
 
     def test_unknown_anchor_leaves_all_source_files_untouched(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -72,10 +64,10 @@ class DiagnosticSourceTests(unittest.TestCase):
             populate(source)
             file = source / SOURCE_FILES[-1]
             file.write_text(file.read_text(encoding="utf-8").replace("fn prepaint(", "fn renamed_prepaint("), encoding="utf-8")
-            before = {name: (source / name).read_bytes() for name in source_files()}
+            before = {name: (source / name).read_bytes() for name in SOURCE_FILES}
             with self.assertRaisesRegex(ValueError, "prepaint"):
                 diagnostic_source.apply_overlay(source)
-            self.assertEqual(before, {name: (source / name).read_bytes() for name in source_files()})
+            self.assertEqual(before, {name: (source / name).read_bytes() for name in SOURCE_FILES})
             self.assertFalse((source / "crates/zzclawterm-core/src/diagnostic_probe.rs").exists())
 
     def test_missing_or_duplicate_pty_implementation_leaves_sources_untouched(self) -> None:
@@ -93,17 +85,18 @@ class DiagnosticSourceTests(unittest.TestCase):
                     diagnostic_source.apply_overlay(source)
                 self.assertEqual(before, {path: path.read_bytes() for path in source.rglob("*.rs")})
 
-    def test_original_release_uses_its_own_helper_list_including_activex(self) -> None:
+    def test_diagnostic_uses_selected_source_portable_contract(self) -> None:
+        contract = package_diagnostic.portable_contract(ROOT)
+        self.assertEqual(contract["helper_files"], ["zzclawterm-mcp.exe"])
+        self.assertIn("conpty/x64/arm64/OpenConsole.exe", contract["conpty_files"][package_diagnostic.TARGET])
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory)
-            for name in ["package_native.py", "prepare_conpty.py", "windows_msi.py"]:
-                path = source / "scripts/release" / name
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_bytes(subprocess.check_output(
-                    ["git", "show", f"v2.0.1:scripts/release/{name}"], cwd=ROOT))
-            contract = package_diagnostic.portable_contract(source)
-            self.assertIn("zzclawterm-activex-helper.exe", contract["helper_files"])
-            self.assertIn("conpty/x64/arm64/OpenConsole.exe", contract["conpty_files"][package_diagnostic.TARGET])
+            with self.assertRaises(FileNotFoundError):
+                package_diagnostic.portable_contract(source)
+            manifest = source / "crates/zzclawterm-core/src/packaging/windows-portable.json"
+            manifest.parent.mkdir(parents=True)
+            manifest.write_text('{"helper_files": ["fixture.exe"]}', encoding="utf-8")
+            self.assertEqual(package_diagnostic.portable_contract(source)["helper_files"], ["fixture.exe"])
 
     def test_build_flags_override_inherited_symbol_stripping_for_dependencies(self) -> None:
         with patch.dict(os.environ, {"RUSTFLAGS": "-C strip=symbols", "CARGO_ENCODED_RUSTFLAGS": "-C\x1fdebuginfo=0"}):
