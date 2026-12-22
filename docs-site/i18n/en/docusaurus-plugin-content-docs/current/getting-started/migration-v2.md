@@ -26,11 +26,11 @@ Automatic MSI-to-NSIS migration is not promised, and an EXE must not be treated 
 
 ## macOS and Linux
 
-For a manually installed macOS application, quit and replace `/Applications/ZzClawTerm.app`, retaining the user data directory. Homebrew users should run `brew upgrade --cask zzclawterm`.
+For a manually installed macOS application, quit and replace `/Applications/ZzClawTerm.app`, retaining the user data directory.
 
 On Linux, quit before replacing an AppImage with one for the same architecture and preserve its executable permission. For deb/rpm installations, update the complete package using the appropriate package manager rather than replacing individual managed files.
 
-GPUI checks signed update manifests and offers download and installation actions for supported Windows NSIS/portable installations, manually installed macOS bundles, and Linux AppImages. Homebrew, deb/rpm, and unrecognized installations use their package manager or manual updates.
+GPUI checks signed update manifests and offers download and installation actions for supported Windows NSIS/portable installations, manually installed macOS bundles, and Linux AppImages. deb/rpm, and unrecognized installations use their package manager or manual updates.
 
 ## Move from Preview to Stable
 

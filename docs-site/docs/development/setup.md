@@ -160,11 +160,11 @@ ZZCLAWTERM_PACKAGE_MANAGER=nix cargo build -p zzclawterm-app --release --locked
 
 该值在编译期写入二进制：应用跳过启动静默更新检查，隐藏标题栏与托盘中的应用内更新入口，并在“关于”窗口的支持信息里显示包管理器名称。未设置时行为与普通构建完全一致，开发构建应保持未设置；Cargo 会随该变量的变化重编相关 crate，不需要额外的 build script。
 
-该变量只对源码构建的包有意义。AUR 与 Homebrew cask 由发布产物（`.deb` / `.dmg`）重打包，更新仍由应用自身负责，无需设置。
+该变量只对源码构建的包有意义。
 
-正式标签在验包后发布 GitHub Release 和 R2 版本目录，再触发 Gitee、AUR 与 Homebrew。官网读取 `downloads.json`；签名的 `latest.json` 只用于让已安装的旧 Tauri 版本迁移到 GPUI。稳定版更新 R2 根目录清单；预发布更新 `channels/preview/` 清单。所有 Release 和完整签名演练还会构建并验证 glibc 2.31 兼容包，作为独立附件上传 GitHub 和 R2；它们继续采用手动升级策略。手动运行 `Main Snapshot` 会覆盖 `main-snapshot` prerelease，不发布到外部分发渠道。
+正式标签在验包后发布 GitHub Release 和 R2 版本目录，再触发 Gitee 和已配置的 Nix 更新。官网读取 `downloads.json`；应用通过签名的 `latest.json` 检查更新。稳定版更新 R2 根目录清单；预发布更新 `channels/preview/` 清单。所有 Release 和完整签名演练还会构建并验证 glibc 2.31 兼容包，作为独立附件上传 GitHub 和 R2；它们继续采用手动升级策略。手动运行 `Main Snapshot` 会覆盖 `main-snapshot` prerelease，不发布到外部分发渠道。
 
-Release workflow 需要 `ZZCLAWTERM_GITHUB_GIST_CLIENT_ID`、Gitee/R2 Variables，以及 Tauri updater、R2、Gitee、AUR、Homebrew 对应的 Secrets。相关发布步骤缺少配置时会失败，不会生成缺功能或只发布一部分渠道的正式包。
+Release workflow 需要 `ZZCLAWTERM_GITHUB_GIST_CLIENT_ID`、Gitee/R2 Variables，以及 更新签名、R2、Gitee 对应的 Secrets。Nix 分发需要配置 `NIX_UPDATE_REPO` 和 `NIX_UPDATE_TOKEN`。相关发布步骤缺少配置时会失败，不会生成缺功能或只发布一部分渠道的正式包。
 
 ### 原生工具与手工验收边界
 

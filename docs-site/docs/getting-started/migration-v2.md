@@ -26,11 +26,11 @@ MSI 到 NSIS 不承诺自动迁移，也不能把 EXE 当作 MSI 更新包运行
 
 ## macOS 与 Linux
 
-macOS 手动安装的用户退出应用后替换 `/Applications/ZzClawTerm.app`，保留用户数据目录。Homebrew 用户使用 `brew upgrade --cask zzclawterm`。
+macOS 手动安装的用户退出应用后替换 `/Applications/ZzClawTerm.app`，保留用户数据目录。
 
 Linux AppImage 用户退出后替换同架构 AppImage 并保留可执行权限。deb/rpm 用户使用对应包管理器更新完整软件包，避免手动替换包管理器拥有的单个文件。
 
-GPUI 的内置更新通过签名清单检查版本，并提供下载及安装操作；适用于受支持的 Windows NSIS/便携版、macOS 手动安装的应用包和 Linux AppImage。Homebrew、deb/rpm 及无法识别的安装方式使用包管理器或手动更新。
+GPUI 的内置更新通过签名清单检查版本，并提供下载及安装操作；适用于受支持的 Windows NSIS/便携版、macOS 手动安装的应用包和 Linux AppImage。deb/rpm 及无法识别的安装方式使用包管理器或手动更新。
 
 ## Preview 转为 Stable
 

@@ -169,13 +169,11 @@ information. Leaving it unset keeps the ordinary build behaviour; development
 builds should not set it. Cargo rebuilds the affected crates when the variable
 changes, so no build script is required.
 
-The variable only applies to packages built from source. AUR and the Homebrew
-cask repack the published `.deb` / `.dmg` artifacts, so the application still
-owns their updates and they must not set it.
+The variable only applies to packages built from source.
 
-After validation, a version tag publishes GitHub Release and versioned R2 assets, then triggers Gitee and Nix. The website reads `downloads.json`; signed `latest.json` exists only to migrate installed Tauri releases to GPUI. Stable releases update the root R2 manifests; prereleases update `channels/preview/`. Every Release and full signing rehearsal also builds and verifies glibc 2.31 compatibility packages, uploaded as separate GitHub and R2 assets and upgraded manually. A manual `Main Snapshot` run overwrites the `main-snapshot` prerelease without publishing to downstream channels.
+After validation, a version tag publishes GitHub Release and versioned R2 assets, then triggers Gitee and, when configured, Nix. The website reads `downloads.json`; the app uses signed `latest.json` to check for updates. Stable releases update the root R2 manifests; prereleases update `channels/preview/`. Every Release and full signing rehearsal also builds and verifies glibc 2.31 compatibility packages, uploaded as separate GitHub and R2 assets and upgraded manually. A manual `Main Snapshot` run overwrites the `main-snapshot` prerelease without publishing to downstream channels.
 
-The Release workflow requires `ZZCLAWTERM_GITHUB_GIST_CLIENT_ID`, the Gitee/R2 repository variables, and the updater, R2, Gitee, and Nix secrets named in the workflows. Missing configuration fails the relevant release step instead of producing an incomplete official release.
+The Release workflow requires `ZZCLAWTERM_GITHUB_GIST_CLIENT_ID`, the Gitee/R2 repository variables, and the updater, R2 and Gitee secrets named in the workflows. Nix dispatch requires `NIX_UPDATE_REPO` and `NIX_UPDATE_TOKEN`. Missing configuration fails the relevant release step instead of producing an incomplete official release.
 
 ### Native tools and the manual-acceptance boundary
 
