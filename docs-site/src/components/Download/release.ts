@@ -40,39 +40,40 @@ export const packageKeys: PackageKey[] = [
   'linux-aarch64',
 ];
 
-const downloadOrigin = 'https://downloads.zzclawterm.app';
+const latestReleaseApi = 'https://api.github.com/repos/jackfahdin/ZzClawTerm/releases/latest';
 
-// downloads.json is intentionally separate from latest.json. The latter remains a
-// signed Tauri updater bridge for installed pre-GPUI releases.
-const manifestUrl = `${downloadOrigin}/downloads.json`;
-
-// Published with every release next to the manifest packages, but not listed in downloads.json.
-const linuxPackageFiles: Record<LinuxPackageKey, string> = {
+const packageFiles: Record<PackageKey | LinuxPackageKey, string> = {
+  'windows-x86_64': 'windows_x64-setup.exe',
+  'windows-aarch64': 'windows_arm64-setup.exe',
+  'windows-x86_64-msi': 'windows_x64.msi',
+  'windows-aarch64-msi': 'windows_arm64.msi',
+  'windows-x86_64-portable': 'windows_x64_portable.zip',
+  'windows-aarch64-portable': 'windows_arm64_portable.zip',
+  'darwin-x86_64': 'macos_x64.dmg',
+  'darwin-aarch64': 'macos_arm64.dmg',
+  'linux-x86_64': 'linux_x64.AppImage',
+  'linux-aarch64': 'linux_arm64.AppImage',
   'linux-x86_64-deb': 'linux_x64.deb',
   'linux-aarch64-deb': 'linux_arm64.deb',
   'linux-x86_64-rpm': 'linux_x64.rpm',
   'linux-aarch64-rpm': 'linux_arm64.rpm',
 };
 
-// The manifest is fetched without a signature check, so it is reduced to
-// validated display values and links are kept only for the official host.
 function parseRelease(document: unknown): LatestRelease {
-  const {version, pub_date: date, platforms} = (document ?? {}) as Record<string, unknown>;
-  if (typeof version !== 'string' || !/^\d+\.\d+\.\d+$/.test(version)) {
-    throw new Error('Download manifest has no valid version');
+  const {tag_name: tag, published_at: date, assets} = (document ?? {}) as Record<string, unknown>;
+  if (typeof tag !== 'string' || !/^v\d+\.\d+\.\d+$/.test(tag) || !Array.isArray(assets)) {
+    throw new Error('Invalid GitHub release');
   }
 
+  const version = tag.slice(1);
+  const directory = `${releasesUrl}/download/${tag}`;
+  const names = new Set(assets.map((asset) => asset?.name));
   const packages: LatestRelease['packages'] = {};
-  for (const key of packageKeys) {
-    const {url} = ((platforms as Record<string, unknown> | null)?.[key] ?? {}) as Record<string, unknown>;
-    if (typeof url === 'string' && url.startsWith(`${downloadOrigin}/`)) {
-      packages[key] = url;
+  for (const [key, file] of Object.entries(packageFiles)) {
+    const name = `ZzClawTerm_${version}_${file}`;
+    if (names.has(name)) {
+      packages[key as PackageKey | LinuxPackageKey] = `${directory}/${name}`;
     }
-  }
-
-  const directory = `${downloadOrigin}/releases/v${version}`;
-  for (const [key, file] of Object.entries(linuxPackageFiles)) {
-    packages[key as LinuxPackageKey] = `${directory}/ZzClawTerm_${version}_${file}`;
   }
 
   return {
@@ -89,10 +90,10 @@ export function useLatestRelease(): Remote<LatestRelease> {
   useEffect(() => {
     const controller = new AbortController();
 
-    fetch(manifestUrl, {signal: controller.signal})
+    fetch(latestReleaseApi, {signal: controller.signal})
       .then((response) => {
         if (!response.ok) {
-          throw new Error(`Failed to fetch latest download manifest: ${response.status}`);
+          throw new Error(`Failed to fetch latest GitHub release: ${response.status}`);
         }
 
         return response.json() as Promise<unknown>;
@@ -105,7 +106,7 @@ export function useLatestRelease(): Remote<LatestRelease> {
           return;
         }
 
-        console.warn('Failed to load latest download manifest.', error);
+        console.warn('Failed to load latest GitHub release.', error);
         setRelease({status: 'failed'});
       });
 
