@@ -975,7 +975,7 @@ fn exports_and_imports_portable_snapshot() {
     let source_dir = unique_temp_dir("portable-source");
     let target_dir = unique_temp_dir("portable-target");
     let snapshot_dir = unique_temp_dir("portable-output");
-    let snapshot_path = snapshot_dir.join("zzclawterm.nya");
+    let snapshot_path = snapshot_dir.join("zzclawterm.zz");
 
     let source_store = ConnectionStore::open(&source_dir).expect("source store");
     source_store
@@ -1272,7 +1272,7 @@ fn sync_snapshot_preserves_local_secrets_history_device_settings_and_unknown_fie
 fn prepared_import_rejects_non_files_oversize_cancelled_and_corrupt_sources() {
     let dir = TestTempDir::new("zzclawterm-import-read");
     std::fs::create_dir_all(dir.path()).unwrap();
-    let path = dir.path().join("backup.nya");
+    let path = dir.path().join("backup.zz");
     let read = |path, cancelled| {
         crate::PreparedPortableImport::read(path, "fixture".to_string().into(), || cancelled)
     };
@@ -1304,7 +1304,7 @@ fn encrypted_portable_snapshot_requires_master_password() {
     let target_dir = unique_temp_dir("portable-encrypted-target");
     let wrong_target_dir = unique_temp_dir("portable-encrypted-wrong-target");
     let snapshot_dir = unique_temp_dir("portable-encrypted-output");
-    let snapshot_path = snapshot_dir.join("zzclawterm.nya");
+    let snapshot_path = snapshot_dir.join("zzclawterm.zz");
 
     let source_store = ConnectionStore::open(&source_dir).expect("source store");
     source_store
@@ -1442,7 +1442,7 @@ fn encrypted_portable_snapshot_requires_master_password() {
         safety_backup_path
             .extension()
             .and_then(std::ffi::OsStr::to_str),
-        Some("nya")
+        Some("zz")
     );
     let safety_snapshot = crate::decode_encrypted_raw_portable_snapshot(
         &std::fs::read(&safety_backup_path).expect("read safety backup"),
@@ -1492,7 +1492,7 @@ fn backup_import_disables_sync_only_when_the_target_has_no_master_password() {
             let mut settings = source.load_settings_value().unwrap();
             settings["cloud_sync"]["future_cloud_field"] = serde_json::json!({"retain": true});
             source.save_settings_value(&settings).unwrap();
-            let path = source_dir.path().join("backup.nya");
+            let path = source_dir.path().join("backup.zz");
             if legacy {
                 let mut snapshot = source
                     .build_raw_portable_snapshot(PortableSnapshotKind::Backup, "source", "1.2.10")
@@ -1639,7 +1639,7 @@ fn legacy_tauri_snapshot_reencrypts_settings_and_rewraps_master_key() {
 
     let source_dir = unique_temp_dir("legacy-tauri-portable-source");
     let snapshot_dir = unique_temp_dir("legacy-tauri-portable-output");
-    let snapshot_path = snapshot_dir.join("legacy.nya");
+    let snapshot_path = snapshot_dir.join("legacy.zz");
     let source = ConnectionStore::open(&source_dir).expect("source store");
     source
         .save_master_password(Some(SNAPSHOT_PASSWORD))
@@ -2265,7 +2265,7 @@ fn encrypted_backup_opens_with_its_own_password_without_a_source_master_password
         ..Default::default()
     });
     source.save_connection(&saved).unwrap();
-    let backup_path = source_dir.join("encrypted.nya");
+    let backup_path = source_dir.join("encrypted.zz");
     source
         .export_encrypted_portable_snapshot_from_open_store(
             &backup_path,
@@ -2313,7 +2313,7 @@ fn encrypted_backup_import_reencrypts_retained_standalone_cloud_settings() {
     let mut imported = CloudSyncSettings::default();
     imported.webdav.password = Some("imported-webdav".into());
     source.save_cloud_sync_settings(imported.clone()).unwrap();
-    let backup_path = source_dir.join("encrypted.nya");
+    let backup_path = source_dir.join("encrypted.zz");
     source
         .export_encrypted_portable_snapshot_from_open_store(
             &backup_path,
@@ -8973,7 +8973,7 @@ fn editing_keywords_preserves_both_values_of_the_retired_soft_wrap_setting() {
 fn tauri_ai_extensions_follow_account_and_model_ids_through_reorder_delete_and_backup() {
     let dir = unique_temp_dir("ai-tauri-fields");
     let restore_dir = unique_temp_dir("ai-tauri-restore");
-    let backup = dir.join("tauri-ai.nya");
+    let backup = dir.join("tauri-ai.zz");
     let store = ConnectionStore::open(&dir).unwrap();
     let mut raw = default_settings_value();
     raw["ai"] = serde_json::json!({
@@ -9203,7 +9203,7 @@ fn recording_input_opt_in_preserves_legacy_unknown_fields_sync_and_backup() {
     }
     drop(source);
     let backup_dir = unique_temp_dir("recording-settings-backup");
-    let backup_path = backup_dir.join("recording.nya");
+    let backup_path = backup_dir.join("recording.zz");
     let restore_dir = unique_temp_dir("recording-settings-restore");
     ConnectionStore::export_config_database(&source_dir, None, &backup_path).unwrap();
     ConnectionStore::import_config_database(&restore_dir, None, &backup_path).unwrap();
@@ -10093,7 +10093,7 @@ fn short_rsa_opt_in_survives_portable_backup_and_clears_after_restore() {
     let root = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-short-rsa-backup");
     let source = root.join("source");
     let target = root.join("restored");
-    let backup = root.join("backup.nya");
+    let backup = root.join("backup.zz");
     let mut connection: SavedConnection = serde_json::from_value(serde_json::json!({
         "id":"legacy", "name":"legacy", "type":"ssh", "host":"example.invalid", "ssh_profile":"network_device",
         "allow_short_rsa_host_keys":true, "future_field":{"v":7}
@@ -10503,7 +10503,7 @@ fn keyword_match_options_and_theme_backgrounds_survive_storage_and_native_backup
     let restored_dir = unique_temp_dir("keyword-options-restored");
     let backup_dir = unique_temp_dir("keyword-options-backup");
     std::fs::create_dir_all(&backup_dir).unwrap();
-    let backup_path = backup_dir.join("keywords.nya");
+    let backup_path = backup_dir.join("keywords.zz");
     let config = {
         let store = ConnectionStore::open(&source_dir).unwrap();
         let mut config = store.load_keyword_highlights().unwrap();
@@ -10564,7 +10564,7 @@ fn mosh_connections_preserve_extensions_credentials_and_native_backup_compatibil
     let restored_dir = unique_temp_dir("mosh-restored");
     let portable_dir = unique_temp_dir("mosh-portable");
     let backup_dir = unique_temp_dir("mosh-backup");
-    let backup_path = backup_dir.join("mosh.nya");
+    let backup_path = backup_dir.join("mosh.zz");
     let source = ConnectionStore::open(&source_dir).unwrap();
     let connection: SavedConnection = serde_json::from_value(serde_json::json!({
         "id":"mosh", "name":"Mosh", "type":"mosh", "host":"example.test", "username":"test",
@@ -10838,7 +10838,7 @@ fn et_connections_preserve_extensions_credentials_and_native_backup_compatibilit
     let restored_dir = unique_temp_dir("et-restored");
     let portable_dir = unique_temp_dir("et-portable");
     let backup_dir = unique_temp_dir("et-backup");
-    let backup_path = backup_dir.join("et.nya");
+    let backup_path = backup_dir.join("et.zz");
     let source = ConnectionStore::open(&source_dir).unwrap();
     let connection: SavedConnection = serde_json::from_value(serde_json::json!({
         "id":"et", "name":"Et", "type":"et", "host":"example.test", "username":"test",

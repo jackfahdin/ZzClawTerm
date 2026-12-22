@@ -106,7 +106,7 @@ zzclawterm-terminal-gpui layout, input, and painting
 
 `zzclawterm-store` executes database work through a dedicated `StoreRuntime`; the desktop submits typed requests through its UI or blocking clients. GPUI views never access redb directly.
 
-Schema-neutral contracts such as configuration models, backup formats, cloud-sync documents, and encryption policies live in `zzclawterm-core`. Database implementation and legacy-data readers live in `zzclawterm-store`. Existing table names, keys, field names, encryption prefixes, `.nya` backups, and Dragonfly fallbacks are compatibility boundaries.
+Schema-neutral contracts such as configuration models, backup formats, cloud-sync documents, and encryption policies live in `zzclawterm-core`. Database implementation and legacy-data readers live in `zzclawterm-store`. Existing table names, keys, field names, encryption prefixes, `.zz` backups, and Dragonfly fallbacks are compatibility boundaries.
 
 ## RDP / VNC process isolation
 

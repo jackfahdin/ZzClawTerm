@@ -81,7 +81,7 @@ mod tests {
                 ("/", vec!["/"]),
                 ("/root", vec!["/", "root"]),
                 ("/root/", vec!["/", "root"]),
-                ("/home/nya/work", vec!["/", "home", "nya", "work"]),
+                ("/home/zzclaw/work", vec!["/", "home", "zzclaw", "work"]),
             ] {
                 let segments = breadcrumbs(kind, &RemoteFilePath::new(path));
                 assert_eq!(
@@ -139,7 +139,7 @@ mod tests {
     #[test]
     fn local_breadcrumbs_keep_drive_and_unc_roots() {
         for (path, root) in [
-            (r"C:\Users\nya", r"C:\"),
+            (r"C:\Users\zzclaw", r"C:\"),
             (r"\\server\share\folder", r"\\server\share\"),
         ] {
             let segments = breadcrumbs(FileBrowserBackendKind::Local, &RemoteFilePath::new(path));

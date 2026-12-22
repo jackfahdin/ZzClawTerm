@@ -260,7 +260,7 @@ mod tests {
         );
         drop(target);
         drop(store);
-        let backup = directory.join("mixed.nya");
+        let backup = directory.join("mixed.zz");
         ConnectionStore::export_config_database(&directory, None, &backup).unwrap();
         ConnectionStore::import_config_database(&native_dir, None, &backup).unwrap();
         let target = ConnectionStore::open(&native_dir).unwrap();

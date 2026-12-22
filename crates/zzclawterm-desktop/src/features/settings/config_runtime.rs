@@ -19,8 +19,8 @@ use std::sync::Arc;
 
 fn snapshot_password_status(kind: SnapshotPasswordPromptKind) -> std::borrow::Cow<'static, str> {
     match kind {
-        SnapshotPasswordPromptKind::Export => t!("settings.nyaExportPassword"),
-        SnapshotPasswordPromptKind::Import => t!("settings.nyaImportPassword"),
+        SnapshotPasswordPromptKind::Export => t!("settings.zzclawExportPassword"),
+        SnapshotPasswordPromptKind::Import => t!("settings.zzclawImportPassword"),
     }
 }
 
@@ -92,7 +92,7 @@ impl ZzClawTermApp {
         let field = self.text_input("snapshot-password.value", "", TextInputSetup::masked(), cx);
         self.shell.set_status(snapshot_password_status(kind));
         self.settings
-            .set_store_message(t!("settings.nyaAwaitingPassword"));
+            .set_store_message(t!("settings.zzclawAwaitingPassword"));
         let title = t!(snapshot_password_prompt_title_key(kind));
         let generation = self.settings.snapshot_generation();
         let dialog = self.open_cancellable_form_dialog(
@@ -191,7 +191,7 @@ impl ZzClawTermApp {
         };
         let password: zzclawterm_core::SecretString = state.value.trim().to_owned().into();
         if password.is_empty() {
-            let message = t!("settings.nyaPasswordRequired").to_string();
+            let message = t!("settings.zzclawPasswordRequired").to_string();
             self.settings.restore_snapshot_password_prompt(state.kind);
             self.settings.fail_snapshot_validation(message.clone());
             self.reset_text_input("snapshot-password.value", "", cx);
@@ -223,7 +223,7 @@ impl ZzClawTermApp {
                         });
                 let Ok(job) = &task else {
                     self.settings
-                        .fail_snapshot_validation(t!("settings.nyaImportFailed").to_string());
+                        .fail_snapshot_validation(t!("settings.zzclawImportFailed").to_string());
                     cx.notify();
                     return false;
                 };
@@ -255,7 +255,7 @@ impl ZzClawTermApp {
                                 Err(error) => {
                                     app.settings.fail_snapshot_validation(format!(
                                         "{}: {error}",
-                                        t!("settings.nyaImportFailed")
+                                        t!("settings.zzclawImportFailed")
                                     ));
                                     let field = app.text_input(
                                         "snapshot-password.value",
@@ -299,7 +299,7 @@ impl ZzClawTermApp {
                     app.start_encrypted_portable_snapshot_import(prepared.clone(), cx)
                 },
                 move |app, cx| {
-                    app.shell.set_status(t!("settings.nyaImportCancelled"));
+                    app.shell.set_status(t!("settings.zzclawImportCancelled"));
                     app.settings
                         .set_store_message(t!("settings.configPathPickerClosed"));
                     cx.notify();
@@ -317,8 +317,8 @@ impl ZzClawTermApp {
         self.forget_text_inputs("snapshot-password.");
         self.settings.end_snapshot_dialog();
         self.shell.set_status(match state.kind {
-            SnapshotPasswordPromptKind::Export => t!("settings.nyaExportCancelled"),
-            SnapshotPasswordPromptKind::Import => t!("settings.nyaImportCancelled"),
+            SnapshotPasswordPromptKind::Export => t!("settings.zzclawExportCancelled"),
+            SnapshotPasswordPromptKind::Import => t!("settings.zzclawImportCancelled"),
         });
         self.settings
             .set_store_message(t!("settings.configPathPickerClosed"));
@@ -386,20 +386,20 @@ impl ZzClawTermApp {
             return;
         }
         let directory = self.runtime.config_dir().to_path_buf();
-        let receiver = cx.prompt_for_new_path(&directory, Some("zzclawterm-encrypted.nya"));
+        let receiver = cx.prompt_for_new_path(&directory, Some("zzclawterm-encrypted.zz"));
         let store = self.store_blocking_client();
         let scheduler = self.blocking_jobs.clone();
         self.shell
-            .set_status(t!("settings.nyaSelectingDestination"));
+            .set_status(t!("settings.zzclawSelectingDestination"));
         self.settings
-            .set_store_message(t!("settings.nyaSelectingDestination"));
+            .set_store_message(t!("settings.zzclawSelectingDestination"));
         self.request_settings_panel_refresh(cx);
         cx.spawn(async move |this, cx| {
             let result = match receiver.await {
                 Ok(Ok(Some(path))) => {
                     let _ = this.update(cx, |this, cx| {
                         this.settings
-                            .update_store_status(t!("settings.nyaExporting").to_string(), false);
+                            .update_store_status(t!("settings.zzclawExporting").to_string(), false);
                         this.request_settings_panel_refresh(cx);
                     });
                     tracing::info!(operation = "portable_snapshot_export", "started");
@@ -454,14 +454,14 @@ impl ZzClawTermApp {
             files: true,
             directories: false,
             multiple: false,
-            prompt: Some(SharedString::from("Select encrypted .nya snapshot")),
+            prompt: Some(SharedString::from("Select encrypted .zz snapshot")),
         };
         let receiver = cx.prompt_for_paths(options);
         let origin = window.window_handle();
         let generation = self.settings.snapshot_generation();
-        self.shell.set_status(t!("settings.nyaSelectingSnapshot"));
+        self.shell.set_status(t!("settings.zzclawSelectingSnapshot"));
         self.settings
-            .set_store_message(t!("settings.nyaSelectingSnapshot"));
+            .set_store_message(t!("settings.zzclawSelectingSnapshot"));
         self.request_settings_panel_refresh(cx);
         cx.spawn(async move |this, cx| {
             let selection = match receiver.await {
@@ -536,7 +536,7 @@ impl ZzClawTermApp {
         let store = self.store_blocking_client();
         let scheduler = self.blocking_jobs.clone();
         self.settings
-            .update_store_status(t!("settings.nyaImporting").to_string(), false);
+            .update_store_status(t!("settings.zzclawImporting").to_string(), false);
         self.request_settings_panel_refresh(cx);
         tracing::info!(operation = "portable_snapshot_import", "started");
         let task = scheduler.submit_task("portable-snapshot-import", move |_| {
@@ -598,14 +598,14 @@ impl ZzClawTermApp {
                     bytes = info.bytes,
                     "completed"
                 );
-                let message = t!("settings.nyaExportedCount", count = info.bytes).to_string();
+                let message = t!("settings.zzclawExportedCount", count = info.bytes).to_string();
                 self.settings.replace_store_status(
                     info.database_path.display().to_string(),
                     message,
                     true,
                 );
                 self.shell.set_status(t!(
-                    "settings.nyaExportedTo",
+                    "settings.zzclawExportedTo",
                     path = info.backup_path.display().to_string()
                 ));
             }
@@ -623,7 +623,7 @@ impl ZzClawTermApp {
                         format!(
                             "; {}",
                             t!(
-                                "settings.nyaPreviousDbSavedTo",
+                                "settings.zzclawPreviousDbSavedTo",
                                 path = path.display().to_string()
                             )
                         )
@@ -631,12 +631,12 @@ impl ZzClawTermApp {
                     .unwrap_or_default();
                 let message = format!(
                     "{}{}",
-                    t!("settings.nyaImportedCount", count = info.bytes),
+                    t!("settings.zzclawImportedCount", count = info.bytes),
                     safety
                 );
                 self.refresh_store_after_portable_import(message, cx);
                 self.shell.set_status(t!(
-                    "settings.nyaImportedFrom",
+                    "settings.zzclawImportedFrom",
                     path = info.backup_path.display().to_string()
                 ));
             }
@@ -644,10 +644,10 @@ impl ZzClawTermApp {
                 tracing::info!(operation = ?kind, "portable snapshot picker cancelled");
                 self.shell.set_status(match kind {
                     ConfigPathPromptKind::EncryptedPortableExport => {
-                        t!("settings.nyaExportCancelled")
+                        t!("settings.zzclawExportCancelled")
                     }
                     ConfigPathPromptKind::EncryptedPortableImport => {
-                        t!("settings.nyaImportCancelled")
+                        t!("settings.zzclawImportCancelled")
                     }
                 });
                 self.settings
@@ -657,10 +657,10 @@ impl ZzClawTermApp {
                 tracing::warn!(operation = ?kind, error = %error, "portable snapshot operation failed");
                 self.shell.set_status(match kind {
                     ConfigPathPromptKind::EncryptedPortableExport => {
-                        format!("{}: {error}", t!("settings.nyaExportFailed"))
+                        format!("{}: {error}", t!("settings.zzclawExportFailed"))
                     }
                     ConfigPathPromptKind::EncryptedPortableImport => {
-                        format!("{}: {error}", t!("settings.nyaImportFailed"))
+                        format!("{}: {error}", t!("settings.zzclawImportFailed"))
                     }
                 });
                 self.settings
@@ -1048,7 +1048,7 @@ mod tests {
             });
         });
 
-        let path = PathBuf::from("C:/backups/config.nya");
+        let path = PathBuf::from("C:/backups/config.zz");
         cx.simulate_path_prompt_response(|options| {
             assert!(options.files);
             assert!(!options.directories);
@@ -1092,7 +1092,7 @@ mod tests {
                 }
             });
         });
-        cx.simulate_path_prompt_response(|_| Some(vec![PathBuf::from("backup.nya")]));
+        cx.simulate_path_prompt_response(|_| Some(vec![PathBuf::from("backup.zz")]));
         cx.run_until_parked();
         cx.update(|window, cx| {
             app.update(cx, |app, cx| {
@@ -1139,7 +1139,7 @@ mod tests {
         let (_, cx) =
             cx.add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(fixture, window, cx));
         let path =
-            (kind == SnapshotPasswordPromptKind::Import).then(|| dir.path().join("backup.nya"));
+            (kind == SnapshotPasswordPromptKind::Import).then(|| dir.path().join("backup.zz"));
         cx.update(|window, cx| {
             app.update(cx, |app, cx| match kind {
                 SnapshotPasswordPromptKind::Import => {
@@ -1166,7 +1166,7 @@ mod tests {
                 assert!(app.settings.snapshot_password_prompt_active());
                 assert!(!app.settings.snapshot_validating());
                 assert_eq!(app.settings.pending_portable_import_path(), path);
-                let required = rust_i18n::t!("settings.nyaPasswordRequired");
+                let required = rust_i18n::t!("settings.zzclawPasswordRequired");
                 assert_eq!(
                     app.settings.snapshot_validation_error(),
                     Some(required.as_ref())
@@ -1213,7 +1213,7 @@ mod tests {
         let fixture = cx.new(|_| Host);
         let (_, cx) =
             cx.add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx));
-        let path = dir.path().join("backup.nya");
+        let path = dir.path().join("backup.zz");
         let mut snapshot = zzclawterm_core::RawPortableSnapshot::backup("test", "1");
         snapshot.recalculate_hash().unwrap();
         let bytes =

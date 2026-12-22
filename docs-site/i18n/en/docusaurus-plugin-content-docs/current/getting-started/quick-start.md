@@ -40,7 +40,7 @@ If you already maintain many hosts in another client, you do not need to rebuild
 The two paths serve different goals:
 
 - Migrating a **connection inventory**: start from the import entry in the **Saved Connections** panel
-- Restoring a **complete ZzClawTerm environment**: use a `.nya` encrypted backup, which requires a master password first
+- Restoring a **complete ZzClawTerm environment**: use a `.zz` encrypted backup, which requires a master password first
 
 ## Step 4: Understand the workspace
 

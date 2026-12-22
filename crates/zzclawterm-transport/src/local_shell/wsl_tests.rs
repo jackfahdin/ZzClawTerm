@@ -32,12 +32,12 @@ fn wsl_defaults_to_home_for_missing_or_empty_working_directory() {
 fn wsl_passes_guest_and_windows_paths_before_user_args_without_local_validation() {
     for dir in [
         "~",
-        "/home/nya",
+        "/home/zzclaw",
         "/home/用户/my project",
         r"C:\Projects\my project",
     ] {
-        let command = wsl_shell(&["-d", "Ubuntu", "-u", "nya"]).command(Some(Path::new(dir)));
-        let expected: Vec<OsString> = ["wsl.exe", "--cd", dir, "-d", "Ubuntu", "-u", "nya"]
+        let command = wsl_shell(&["-d", "Ubuntu", "-u", "zzclaw"]).command(Some(Path::new(dir)));
+        let expected: Vec<OsString> = ["wsl.exe", "--cd", dir, "-d", "Ubuntu", "-u", "zzclaw"]
             .into_iter()
             .map(Into::into)
             .collect();

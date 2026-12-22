@@ -6,9 +6,9 @@ The basic sync scope includes connections and groups, connection icons, proxies 
 
 The settings page no longer shows the version introduction or mode selector. Snapshot mode remains the default. Existing field-merge configurations retain their mode and support Local Directory, WebDAV, S3, Google Drive, OneDrive and Aliyun Drive. Click Push Now or Pull Now to prepare a preview, review and resolve conflicts in Conflict Handling, then click Confirm, apply and publish to synchronize. Independent fields merge automatically; conflicting fields and concurrent deletion/editing retain candidates for local resolution. Missing local credentials or changes redirecting an existing secret defer the affected fields.
 
-New field publications use schema 5 under `sync/v5/`. New sync snapshots use Sync schema 4; full `.nya` backups retain schema 3 and their complete data contract. All participating devices must upgrade. The first field confirmation creates and verifies an encrypted `cloud-sync-v3-safety-<id>.nya` backup. Old cloud publications and local replicas remain migration inputs; old scope settings remain readable but do not control sync. Only core values enter new publications, while causal references, core conflicts and deletions remain intact. Old pending payloads are retained and never retried in the new space. Later legacy writes require a manual import preview.
+New field publications use schema 5 under `sync/v5/`. New sync snapshots use Sync schema 4; full `.zz` backups retain schema 3 and their complete data contract. All participating devices must upgrade. The first field confirmation creates and verifies an encrypted `cloud-sync-v3-safety-<id>.zz` backup. Old cloud publications and local replicas remain migration inputs; old scope settings remain readable but do not control sync. Only core values enter new publications, while causal references, core conflicts and deletions remain intact. Old pending payloads are retained and never retried in the new space. Later legacy writes require a manual import preview.
 
-Apply and publication retain the existing workflow: business changes commit atomically, then immutable ciphertext is published and read back. Failure retains a pending publication for exact-byte retry. Password changes publish and verify a new `rotation-<id>` subspace before switching the local password and namespace. Other devices must use the new password and namespace. `.nya` backup/restore continues to include credentials, secrets and settings independently of cloud sync.
+Apply and publication retain the existing workflow: business changes commit atomically, then immutable ciphertext is published and read back. Failure retains a pending publication for exact-byte retry. Password changes publish and verify a new `rotation-<id>` subspace before switching the local password and namespace. Other devices must use the new password and namespace. `.zz` backup/restore continues to include credentials, secrets and settings independently of cloud sync.
 
 The sections below describe snapshot mode and provider setup.
 
@@ -23,7 +23,7 @@ Remote storage uses immutable snapshots and independent device commits:
 
 Simultaneous device uploads preserve both commits. A subsequent check detects concurrent branches and asks you to choose local or cloud explicitly. Providers with delayed visibility may reveal the conflict on a later check. Causal records, rather than device wall clocks, determine which changes supersede others.
 
-Local `.nya` export / import remains the backup and migration path. Maintenance retains referenced device snapshots, unresolved branches, and staged uploads while collecting eligible older snapshots. It does not delete existing `backups/` objects. Retained sync snapshots do not replace independent backups.
+Local `.zz` export / import remains the backup and migration path. Maintenance retains referenced device snapshots, unresolved branches, and staged uploads while collecting eligible older snapshots. It does not delete existing `backups/` objects. Retained sync snapshots do not replace independent backups.
 
 ZzClawTerm currently supports these remote storage provider types:
 
@@ -41,7 +41,7 @@ Before using **Settings → Cloud Sync**, you must first set a **Master Password
 
 New encrypted snapshots use Argon2id with a random salt and AES-256-GCM. The version header, KDF parameters, salt, and nonce are authenticated along with the payload.
 
-Existing ZzClawTerm and Dragonfly ciphertext remains readable. The next actual upload or explicit overwrite writes the new envelope; an unchanged-content check does not rewrite old ciphertext. Upgrade every participating device before publishing new-format snapshots: older clients cannot decrypt them or participate in the new concurrency protocol. Keep a local `.nya` backup before upgrading.
+Existing ZzClawTerm and Dragonfly ciphertext remains readable. The next actual upload or explicit overwrite writes the new envelope; an unchanged-content check does not rewrite old ciphertext. Upgrade every participating device before publishing new-format snapshots: older clients cannot decrypt them or participate in the new concurrency protocol. Keep a local `.zz` backup before upgrading.
 
 An old sync baseline cannot prove that all entities are unchanged. The first check after upgrade can therefore require explicit conflict resolution, protecting VNC trust records and extension data omitted by the historical change hash.
 
@@ -264,7 +264,7 @@ Device commits and causal records preserve concurrent branches. Explicitly choos
 
 Both modes sync connections and groups, connection icons, proxies and groups, tunnels and groups, quick commands and categories, notes and folders, and custom themes.
 
-Passwords, private keys, OTP, AI configuration and keys, trusted hosts, appearance preferences, history, device paths and window state remain local by default. Enable **Keybindings (separate for each platform)** to sync custom and disabled shortcuts between devices on the same platform. Selecting a theme remains local even though custom theme definitions sync. Use a full encrypted `.nya` backup to migrate secrets and application settings.
+Passwords, private keys, OTP, AI configuration and keys, trusted hosts, appearance preferences, history, device paths and window state remain local by default. Enable **Keybindings (separate for each platform)** to sync custom and disabled shortcuts between devices on the same platform. Selecting a theme remains local even though custom theme definitions sync. Use a full encrypted `.zz` backup to migrate secrets and application settings.
 
 ## Recommended first-time setup order
 
@@ -294,7 +294,7 @@ If your main question is "what happened recently?", start with the workspace **C
 
 :::tip Practical advice
 - When connecting a new provider for the first time, run **Test Connection** before enabling automatic strategies.
-- Before making large changes to connections, OTP, or quick commands, use local `.nya` export if you need a rollback point.
+- Before making large changes to connections, OTP, or quick commands, use local `.zz` export if you need a rollback point.
 - If you switch between devices often, keep a clear device-name convention and a predictable remote-namespace strategy.
 :::
 

@@ -135,7 +135,7 @@ mod tests {
         }
         drop(store);
 
-        let portable = dir.join("backup.nya");
+        let portable = dir.join("backup.zz");
         ConnectionStore::export_portable_snapshot(&config, None, &portable, "device", "test")
             .unwrap();
         let decoded = decode_raw_portable_snapshot(&fs::read(portable).unwrap()).unwrap();

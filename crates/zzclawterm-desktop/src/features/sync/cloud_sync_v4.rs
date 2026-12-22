@@ -825,10 +825,10 @@ pub(super) fn apply_and_publish(
         });
     }
     if preview.migration {
-        // Verify the independent .nya safety backup before applying migration.
+        // Verify the independent .zz safety backup before applying migration.
         let file = options
             .config_dir
-            .join(format!("cloud-sync-v3-safety-{}.nya", Uuid::new_v4()));
+            .join(format!("cloud-sync-v3-safety-{}.zz", Uuid::new_v4()));
         store
             .export_verified_v4_safety_backup(file, options.master_password.clone())
             .map_err(|error| match error {

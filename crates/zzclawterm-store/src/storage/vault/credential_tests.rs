@@ -237,7 +237,7 @@ fn credential_group_backup_preserves_members_extensions_and_dangling_references(
     group.name = "Edited group".into();
     store.save_credential(group).unwrap();
     assert_eq!(raw(&store)["future_extension"], json!({"keep":true}));
-    let backup = dir.path().join("group.nya");
+    let backup = dir.path().join("group.zz");
     store
         .export_encrypted_portable_snapshot_from_open_store(
             &backup,
@@ -390,7 +390,7 @@ fn credential_reference_backup_round_trip_and_fixed_sync_exclusion() {
     let store = ConnectionStore::open(dir.path().join("source")).unwrap();
     account(&store);
     store.save_credential(credential()).unwrap();
-    let backup = dir.path().join("backup.nya");
+    let backup = dir.path().join("backup.zz");
     store
         .export_encrypted_portable_snapshot_from_open_store(
             &backup,
@@ -430,7 +430,7 @@ fn credential_reference_backup_round_trip_and_fixed_sync_exclusion() {
             .all(|key| !key.contains("credential") && !key.contains("password"))
     );
     restored.delete_password("a").unwrap();
-    let backup = dir.path().join("missing.nya");
+    let backup = dir.path().join("missing.zz");
     restored
         .export_encrypted_portable_snapshot_from_open_store(
             &backup,

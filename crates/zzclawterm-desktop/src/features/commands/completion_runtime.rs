@@ -302,7 +302,7 @@ mod tests {
                 .any(|item| item.insert_text == "curl https://www.baidu.com")
         );
         assert!(!search(&second, "curl h").candidates.is_empty());
-        let backup_path = dir.path().join("fixture-backup.nya");
+        let backup_path = dir.path().join("fixture-backup.zz");
         let export_path = backup_path.clone();
         store
             .request_fn(StoreDomain::Commands, move |db| {

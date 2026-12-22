@@ -349,7 +349,7 @@ above.
 ## Persistence and Compatibility
 
 Changes involving redb, credentials, known hosts, OTP, cloud sync, portable
-snapshots, `.nya` backups, AI or translation secrets, and application settings
+snapshots, `.zz` backups, AI or translation secrets, and application settings
 are compatibility-sensitive.
 
 Before changing these areas:
@@ -365,7 +365,7 @@ Before changing these areas:
 
 `zzclawterm-store/src/storage/mod.rs` owns the database implementation, with
 domain-specific modules under `zzclawterm-store/src/storage/`. Treat existing
-redb data, `.nya` backups, master-key wrapping, encrypted payload formats, and
+redb data, `.zz` backups, master-key wrapping, encrypted payload formats, and
 text-document fallbacks as public compatibility contracts.
 
 ## Security Rules

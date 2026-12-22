@@ -98,7 +98,7 @@ Use **Settings → Keybindings** to assign multiple key combinations to the same
 
 **Switch to tab 1-9** is a template shortcut: record it by pressing your modifiers plus the digit `1`, and it expands to `1` through `9` at runtime.
 
-Click **Apply** at the bottom of Settings to save changes. Full `.nya` backups preserve custom combinations and disabled shortcuts. Enable **Keybindings (separate for each platform)** to sync these settings between devices on the same platform.
+Click **Apply** at the bottom of Settings to save changes. Full `.zz` backups preserve custom combinations and disabled shortcuts. Enable **Keybindings (separate for each platform)** to sync these settings between devices on the same platform.
 
 ## Practical advice
 

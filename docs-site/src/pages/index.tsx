@@ -274,7 +274,7 @@ function FaqSection() {
       question: translate({message: '忘记主密码怎么办？'}),
       answer: (
         <Translate>
-          目前没有内建的找回主密码流程。无法提供正确密码时，受主密码保护的敏感配置将无法按原方式继续使用，锁屏解锁、云同步和 .nya 配置导入导出也会受影响。
+          目前没有内建的找回主密码流程。无法提供正确密码时，受主密码保护的敏感配置将无法按原方式继续使用，锁屏解锁、云同步和 .zz 配置导入导出也会受影响。
         </Translate>
       ),
       link: {to: '/docs/guide/security', label: translate({message: '安全说明'})},
@@ -390,7 +390,7 @@ export default function Home(): React.ReactElement {
       bullets: [
         translate({message: '支持 WebDAV 和 S3 兼容存储'}),
         translate({message: '使用主密码保护同步和备份数据'}),
-        translate({message: '支持 `.nya` 导入导出，并处理远端与本地版本冲突'}),
+        translate({message: '支持 `.zz` 导入导出，并处理远端与本地版本冲突'}),
       ],
       lightImage: '/img/home/sync-light.png',
       darkImage: '/img/home/sync-dark.png',

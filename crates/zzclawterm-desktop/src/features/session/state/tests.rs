@@ -1170,7 +1170,7 @@ fn credential_prompt_state(id: &str) -> CredentialPromptState {
         prompt: SshCredentialPrompt {
             host: "example.test".to_string(),
             port: 22,
-            username: "nya".to_string(),
+            username: "zzclaw".to_string(),
             connection_name: "example".to_string(),
             kind: SshCredentialPromptKind::Password,
             reason: SshCredentialPromptReason::MissingPassword,
@@ -1296,7 +1296,7 @@ fn mismatched_agent_resolution_preserves_active_prompt() {
         .begin_prompt(&SshAgentPrompt {
             host: "example.test".to_string(),
             port: 22,
-            username: "nya".to_string(),
+            username: "zzclaw".to_string(),
             connection_name: "example".to_string(),
             phase: SshAgentPromptPhase::Sign,
             attempt: 1,
@@ -1307,7 +1307,7 @@ fn mismatched_agent_resolution_preserves_active_prompt() {
         .activate_next_agent()
         .expect("activate agent prompt");
 
-    assert_eq!(target, "nya@example.test:22");
+    assert_eq!(target, "zzclaw@example.test:22");
     assert!(matches!(
         prompts.take_agent_resolution("agent-other"),
         PromptResolution::Changed
@@ -1317,7 +1317,7 @@ fn mismatched_agent_resolution_preserves_active_prompt() {
             .active_agent()
             .expect("mismatched resolution must preserve the prompt")
             .target(),
-        "nya@example.test:22"
+        "zzclaw@example.test:22"
     );
 
     let active_id = prompts
@@ -1401,7 +1401,7 @@ fn totp_prompt_for_test(period: u64) -> KeyboardInteractivePromptState {
             password_change: false,
             host: "example.test".to_string(),
             port: 22,
-            username: "nya".to_string(),
+            username: "zzclaw".to_string(),
             connection_name: "example".to_string(),
             name: "verification".to_string(),
             instructions: String::new(),
@@ -1437,7 +1437,7 @@ fn otp_missing_entry_preserves_manual_timing_but_clears_refresh_timing() {
             password_change: false,
             host: "example.test".to_string(),
             port: 22,
-            username: "nya".to_string(),
+            username: "zzclaw".to_string(),
             connection_name: "example".to_string(),
             name: "verification".to_string(),
             instructions: String::new(),
@@ -1956,7 +1956,7 @@ fn session_catalog_owns_presentation_and_active_history_queries() {
     let mut metadata = session_metadata("fallback", None);
     let ssh = SshSessionConfig {
         name: "catalog name".to_string(),
-        username: "nya".to_string(),
+        username: "zzclaw".to_string(),
         host: "example.test".to_string(),
         port: 2222,
         ..SshSessionConfig::default()
@@ -1981,7 +1981,7 @@ fn session_catalog_owns_presentation_and_active_history_queries() {
     );
     assert_eq!(
         sessions.endpoint("session-a").as_deref(),
-        Some("nya@example.test:2222")
+        Some("zzclaw@example.test:2222")
     );
     assert_eq!(
         sessions.ssh_host("session-a").as_deref(),
@@ -1989,7 +1989,7 @@ fn session_catalog_owns_presentation_and_active_history_queries() {
     );
     assert_eq!(
         sessions.ssh_address("session-a").as_deref(),
-        Some("ssh -p 2222 nya@example.test")
+        Some("ssh -p 2222 zzclaw@example.test")
     );
     assert!(sessions.is_disconnected("session-a"));
 
@@ -1997,8 +1997,8 @@ fn session_catalog_owns_presentation_and_active_history_queries() {
     assert_eq!(
         sessions.tab_tooltip_lines("session-a"),
         [
-            "nya@example.test:2222",
-            "ssh -p 2222 nya@example.test",
+            "zzclaw@example.test:2222",
+            "ssh -p 2222 zzclaw@example.test",
             "Disconnected — press Enter to reconnect",
             "cwd /srv/app",
         ]

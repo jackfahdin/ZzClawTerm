@@ -97,7 +97,7 @@ O ZzClawTerm foi criado para quem passa o dia alternando entre servidores, coman
 - **Foco no workspace** — mantenha terminais relacionados juntos com abas, painéis divididos, painéis laterais e janelas filhas
 - **Operações remotas no contexto** — navegue arquivos SFTP, acompanhe caminhos do terminal, execute transferências e edite arquivos remotos sem sair da sessão
 - **Fluxos conscientes de segurança** — gerencie credenciais, chaves, hosts conhecidos, OTP, tela de bloqueio e armazenamento protegido por senha mestra
-- **Configuração portátil** — importe de ferramentas existentes, exporte backups `.nya` criptografados e sincronize snapshots criptografados via WebDAV ou armazenamento compatível com S3
+- **Configuração portátil** — importe de ferramentas existentes, exporte backups `.zz` criptografados e sincronize snapshots criptografados via WebDAV ou armazenamento compatível com S3
 - **IA onde é útil** — gere comandos, inspecione a saída e execute ações aprovadas multietapa a partir do contexto do terminal ativo
 
 ---
@@ -169,7 +169,7 @@ O ZzClawTerm foi criado para quem passa o dia alternando entre servidores, coman
 - Verificações de sincronização na inicialização, autoenvio com debounce após alterações locais compatíveis, atualizações detalhadas de status e retenção de backups agendados
 - Ações manuais de teste / envio / recebimento / backup, restauração de backup remoto e resolução de conflitos no nível de snapshot
 - Importação de sessões de Xshell, MobaXterm, WindTerm e definições JSON do ZzClawTerm
-- Importação/exportação `.nya` criptografada de todo o aplicativo para configuração portátil do ZzClawTerm
+- Importação/exportação `.zz` criptografada de todo o aplicativo para configuração portátil do ZzClawTerm
 
 ---
 

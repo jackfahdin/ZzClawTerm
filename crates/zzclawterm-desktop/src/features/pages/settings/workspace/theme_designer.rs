@@ -1425,7 +1425,7 @@ fn theme_preview(p: ThemePalette, name: &str) -> AnyElement {
         .child(
             div()
                 .flex()
-                .child(div().text_color(ansi(2)).child("nya@term"))
+                .child(div().text_color(ansi(2)).child("zzclaw@term"))
                 .child(":")
                 .child(div().text_color(ansi(4)).child("~/project"))
                 .child("$ ls"),

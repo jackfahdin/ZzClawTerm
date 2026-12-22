@@ -64,7 +64,7 @@ If you prefer to build ZzClawTerm yourself, see [Development Setup](../developme
 
 If you maintained sessions in another client, you can import from Xshell, MobaXterm, WindTerm, SecureCRT, FinalShell, Termius, or ZzClawTerm / Electerm JSON after installing. The full format list and import caveats are in [SSH Connections → Importing sessions from other clients](../guide/ssh-connection#import-sessions-from-other-clients).
 
-To restore a complete ZzClawTerm environment, use a `.nya` encrypted configuration backup rather than session import — it restores more than the connection list. `.nya` import and export require a master password set in **Settings → Security** first, and importing usually needs an application restart.
+To restore a complete ZzClawTerm environment, use a `.zz` encrypted configuration backup rather than session import — it restores more than the connection list. `.zz` import and export require a master password set in **Settings → Security** first, and importing usually needs an application restart.
 
 ## Next steps
 

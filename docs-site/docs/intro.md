@@ -84,7 +84,7 @@ ZzClawTerm 当前支持六类会话：
 - 支持 SOCKS5、HTTP、ProxyCommand、跳板机链路校验、本地 / 远程 / 动态隧道和 SSH X11 转发
 - 锁屏、主密码与空闲应用锁定能力
 - 支持导入 **Xshell / MobaXterm / WindTerm / SecureCRT / FinalShell / Termius** 会话，以及 ZzClawTerm/Electerm JSON
-- 支持导入 / 导出 ZzClawTerm 自身的加密 `.nya` 配置备份
+- 支持导入 / 导出 ZzClawTerm 自身的加密 `.zz` 配置备份
 - 可打开日志目录并导出诊断包，便于问题排查与支持协作
 
 ### 云同步

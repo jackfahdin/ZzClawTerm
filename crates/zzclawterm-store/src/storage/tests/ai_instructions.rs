@@ -100,7 +100,7 @@ fn agent_custom_instructions_restore_from_backup_and_stay_local_during_cloud_syn
             let encoded =
                 crate::encode_encrypted_raw_portable_snapshot(&snapshot, password).unwrap();
             if kind == PortableSnapshotKind::Backup {
-                let path = source_dir.join("instructions.nya");
+                let path = source_dir.join("instructions.zz");
                 std::fs::write(&path, encoded).unwrap();
                 backup
                     .import_encrypted_portable_snapshot_into_open_store(&path, password)

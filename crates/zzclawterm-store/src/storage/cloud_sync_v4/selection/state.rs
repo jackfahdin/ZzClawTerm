@@ -546,7 +546,7 @@ mod tests {
         ]);
         source.save_keybindings(&bindings).unwrap();
 
-        let backup = dir.join("shortcuts.nya");
+        let backup = dir.join("shortcuts.zz");
         source
             .export_encrypted_portable_snapshot_from_open_store(
                 &backup, "source", "fixture", "password",

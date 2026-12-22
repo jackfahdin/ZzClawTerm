@@ -1029,9 +1029,9 @@ mod tests {
             );
         }
         drop(store);
-        let archive = dir.join("fixture.nya");
+        let archive = dir.join("fixture.zz");
         ConnectionStore::export_config_database(&dir, None, &archive).unwrap();
-        let target_dir = TestTempDir::new("zzclawterm-pkcs8-nya");
+        let target_dir = TestTempDir::new("zzclawterm-pkcs8-zzclaw");
         ConnectionStore::import_config_database(&target_dir, None, &archive).unwrap();
         let target = ConnectionStore::open(&target_dir).unwrap();
         assert_eq!(
@@ -1190,7 +1190,7 @@ mod tests {
     }
 
     #[test]
-    fn account_and_key_order_survives_reopen_sync_snapshots_and_nya_backup() {
+    fn account_and_key_order_survives_reopen_sync_snapshots_and_zzclaw_backup() {
         let source_dir = TestTempDir::new("zzclawterm-vault-order-source");
         let store = ConnectionStore::open(&source_dir).unwrap();
         seed_encrypted_accounts_and_keys(&store);
@@ -1215,7 +1215,7 @@ mod tests {
         drop(store);
         let output_dir = TestTempDir::new("zzclawterm-vault-order-backup");
         std::fs::create_dir_all(&output_dir).unwrap();
-        let backup = output_dir.join("vault.nya");
+        let backup = output_dir.join("vault.zz");
         let target_dir = TestTempDir::new("zzclawterm-vault-order-restored");
         ConnectionStore::export_config_database(&source_dir, None, &backup).unwrap();
         ConnectionStore::import_config_database(&target_dir, None, &backup).unwrap();

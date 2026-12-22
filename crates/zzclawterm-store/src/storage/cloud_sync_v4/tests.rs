@@ -59,7 +59,7 @@ fn ssh_password_and_key_coexist_encrypted_and_survive_backup_and_sync() {
         assert_eq!(expected.auth, saved.auth);
 
         let backup_dir = TestTempDir::new("zzclawterm-ssh-coexisting-backup");
-        let backup = backup_dir.path().join("connections.nya");
+        let backup = backup_dir.path().join("connections.zz");
         store
             .export_encrypted_portable_snapshot_from_open_store(
                 &backup, "source", "fixture", "password",
@@ -1862,7 +1862,7 @@ fn missing_authentication_reference_is_deferred_then_applied_when_available() {
 }
 
 #[test]
-fn migration_safety_backup_is_read_only_and_restores_with_the_existing_nya_reader() {
+fn migration_safety_backup_is_read_only_and_restores_with_the_existing_zzclaw_reader() {
     let source_dir = TestTempDir::new("zzclawterm-v4-safety-source");
     let target_dir = TestTempDir::new("zzclawterm-v4-safety-target");
     let source = ConnectionStore::open(source_dir.path()).unwrap();
@@ -1879,7 +1879,7 @@ fn migration_safety_backup_is_read_only_and_restores_with_the_existing_nya_reade
     let before = source
         .load_v4_view("destination", "password", &SyncScope::default())
         .unwrap();
-    let file = source_dir.path().join("safety.nya");
+    let file = source_dir.path().join("safety.zz");
     source.export_v4_safety_backup(&file, "password").unwrap();
     let after = source
         .load_v4_view("destination", "password", &SyncScope::default())
@@ -1957,7 +1957,7 @@ fn ssh_compatibility_mode_survives_database_json_backup_and_cloud_sync_round_tri
         );
 
         let backup_dir = TestTempDir::new("zzclawterm-ssh-compatibility-backup");
-        let backup = backup_dir.path().join("connections.nya");
+        let backup = backup_dir.path().join("connections.zz");
         store
             .export_encrypted_portable_snapshot_from_open_store(
                 &backup, "source", "fixture", "password",

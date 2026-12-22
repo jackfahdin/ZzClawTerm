@@ -508,10 +508,10 @@ fn settings_owner_tracks_pending_portable_import_path() {
     let mut state = settings_state();
     assert!(state.pending_portable_import_path().is_none());
 
-    state.set_pending_portable_import_path(PathBuf::from("C:/backups/config.nya"));
+    state.set_pending_portable_import_path(PathBuf::from("C:/backups/config.zz"));
     assert_eq!(
         state.pending_portable_import_path(),
-        Some(PathBuf::from("C:/backups/config.nya"))
+        Some(PathBuf::from("C:/backups/config.zz"))
     );
 
     state.end_snapshot_dialog();

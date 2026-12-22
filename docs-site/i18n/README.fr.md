@@ -97,7 +97,7 @@ ZzClawTerm s'adresse aux personnes qui passent toute la journée des serveurs au
 - **Un espace de travail organisé** — regroupez les terminaux liés grâce aux onglets, volets divisés, panneaux latéraux et fenêtres secondaires
 - **Des opérations distantes dans leur contexte** — parcourez les fichiers SFTP, suivez les chemins du terminal, transférez et modifiez des fichiers distants sans quitter la session
 - **Des usages attentifs à la sécurité** — gérez identifiants, clés, hôtes connus, OTP, verrouillage de l'écran et stockage protégé par un mot de passe principal
-- **Une configuration portable** — importez depuis vos outils existants, exportez des sauvegardes `.nya` chiffrées et synchronisez des instantanés chiffrés via WebDAV ou un stockage compatible S3
+- **Une configuration portable** — importez depuis vos outils existants, exportez des sauvegardes `.zz` chiffrées et synchronisez des instantanés chiffrés via WebDAV ou un stockage compatible S3
 - **L'IA là où elle est utile** — générez des commandes, examinez les sorties et exécutez des actions approuvées en plusieurs étapes à partir du contexte du terminal actif
 
 ---
@@ -169,7 +169,7 @@ ZzClawTerm s'adresse aux personnes qui passent toute la journée des serveurs au
 - Vérification de la synchronisation au démarrage, envoi automatique temporisé après les modifications locales prises en charge, suivi détaillé de l'état et politique de conservation des sauvegardes planifiées
 - Actions manuelles de test, d'envoi, de récupération et de sauvegarde, restauration de sauvegardes distantes et résolution des conflits au niveau des instantanés
 - Import de sessions depuis Xshell, MobaXterm, WindTerm et les définitions JSON de ZzClawTerm
-- Import/export chiffré de l'ensemble de l'application au format `.nya` pour une configuration ZzClawTerm portable
+- Import/export chiffré de l'ensemble de l'application au format `.zz` pour une configuration ZzClawTerm portable
 
 ---
 

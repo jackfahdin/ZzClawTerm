@@ -22,7 +22,7 @@ SSH transport encryption and encryption of a private-key file are separate
 capabilities. Supporting SSH `sm4-cbc` does not add that cipher to PKCS#8 PBES2.
 
 DER file import checks the container and normalizes it to PEM without decrypting
-it. Stored credential fields, master-key wrapping, `.nya` backups and sync
+it. Stored credential fields, master-key wrapping, `.zz` backups and sync
 formats are unchanged. Existing OpenSSH key imports remain supported.
 PKCS#8 public-key copying uses a saved passphrase when present, or prompts for
 a temporary passphrase. Temporary input is not saved. OpenSSH public sections

@@ -60,7 +60,7 @@ fn encrypted_backup_restores_legacy_layout_and_profiles_through_refresh_and_rest
             ui.layout_profiles = Some(profiles);
         }
         source.save_workspace_restore_manifest(&manifest).unwrap();
-        let backup = source_root.join("layout.nya");
+        let backup = source_root.join("layout.zz");
         source
             .export_encrypted_portable_snapshot_from_open_store(
                 &backup,

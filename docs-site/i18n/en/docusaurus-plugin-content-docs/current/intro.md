@@ -77,7 +77,7 @@ ZzClawTerm currently supports six session types:
 - SOCKS5, HTTP, ProxyCommand, validated jump-host chains, local / remote / dynamic tunnels, and SSH X11 forwarding
 - Screen lock, master password, and idle app lock support
 - Import **Xshell / MobaXterm / WindTerm / SecureCRT / FinalShell / Termius** sessions, plus ZzClawTerm/Electerm JSON
-- Encrypted `.nya` import / export for ZzClawTerm configuration backups
+- Encrypted `.zz` import / export for ZzClawTerm configuration backups
 - Open log folders and export diagnostic bundles for troubleshooting and support
 
 ### Cloud Sync

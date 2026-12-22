@@ -66,7 +66,7 @@ mod tests {
             portable_key_path: None,
         })
         .unwrap();
-        let file = root.join("safety.nya");
+        let file = root.join("safety.zz");
         runtime
             .blocking_client()
             .export_verified_v4_safety_backup(file.clone(), SecretString::new("fixture-password"))
@@ -83,7 +83,7 @@ mod tests {
             Err(VerifiedBackupError::Decode(_))
         ));
         assert!(matches!(
-            verify_file(&root.join("missing.nya"), "fixture-password"),
+            verify_file(&root.join("missing.zz"), "fixture-password"),
             Err(VerifiedBackupError::Sync(_))
         ));
     }

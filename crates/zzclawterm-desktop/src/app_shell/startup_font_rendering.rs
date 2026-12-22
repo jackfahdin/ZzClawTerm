@@ -83,7 +83,7 @@ mod tests {
         let root = TestConfigDir::new("zzclawterm-font-rendering-restore");
         let startup = startup(&root);
         let runtime = startup.store_runtime.as_ref().unwrap();
-        let backup = root.join("font-rendering.nya");
+        let backup = root.join("font-rendering.zz");
         runtime
             .blocking_client()
             .request_fn(StoreDomain::Settings, move |store| {

@@ -100,7 +100,7 @@ zzclawterm-terminal-gpui layout, input and painting
 
 `zzclawterm-store` 通过专用 `StoreRuntime` 执行数据库工作，桌面层使用 UI client 或 blocking client 提交有类型的请求。GPUI 视图不直接访问 redb。
 
-配置模型、备份格式、云同步文档和加密策略等 schema-neutral 合约位于 `zzclawterm-core`。数据库实现与旧数据读取位于 `zzclawterm-store`。现有 table 名、key、字段名、加密前缀、`.nya` 备份和 Dragonfly fallback 都属于兼容性边界。
+配置模型、备份格式、云同步文档和加密策略等 schema-neutral 合约位于 `zzclawterm-core`。数据库实现与旧数据读取位于 `zzclawterm-store`。现有 table 名、key、字段名、加密前缀、`.zz` 备份和 Dragonfly fallback 都属于兼容性边界。
 
 ## RDP / VNC 的进程隔离
 

@@ -671,7 +671,7 @@ pub(super) fn apply_and_publish(
         store
             .export_verified_v4_safety_backup(
                 options.config_dir.join(format!(
-                    "cloud-sync-selection-safety-{}.nya",
+                    "cloud-sync-selection-safety-{}.zz",
                     Uuid::new_v4()
                 )),
                 options.master_password.clone(),

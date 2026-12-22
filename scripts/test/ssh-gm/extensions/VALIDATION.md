@@ -20,7 +20,7 @@ passphrase exists. The ssh-key revision remains
 | Terminal and shared exec | Passed across rekey |
 | SFTP file-manager operations | Passed with encrypted PKCS#8 authentication and password fallback disabled, including byte-exact 1 MiB upload/download |
 | Existing ordinary SSH and SM4-CTR fixture regression | Passed, including SFTP |
-| Storage compatibility | DER normalization, rejected replacement preserving the old key, backup/sync snapshots and `.nya` restoration passed |
+| Storage compatibility | DER normalization, rejected replacement preserving the old key, backup/sync snapshots and `.zz` restoration passed |
 | Public-key copy UI | Masking, decryption retry, success, cancellation, locking and superseded-result guards passed |
 
 Commands and local reports (reports are generated under ignored `target/`):

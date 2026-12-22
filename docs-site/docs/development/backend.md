@@ -51,7 +51,7 @@ wire bytes 由 transport 送入 `zzclawterm-terminal`。该 crate 维护网格�
 - 现有 redb table 名、key 和文档 key
 - 序列化字段名及未知字段处理
 - 主密钥 wrapping、加密前缀和 fallback 解密
-- `.nya` 备份、portable snapshot 和 Dragonfly 兼容读取
+- `.zz` 备份、portable snapshot 和 Dragonfly 兼容读取
 - 验证成功前不覆盖用户现有数据
 
 纯兼容模型和策略属于 `zzclawterm-core`；数据库 transaction、文件 I/O 和兼容 reader 属于 `zzclawterm-store`。

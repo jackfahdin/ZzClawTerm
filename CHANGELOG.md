@@ -211,7 +211,7 @@ preparing a release and keep their releases and sections in step.
 - **RDP:** Restore the selected RDP backend from default session settings.
 - **remote desktop:** Treat clipboard file-list errors as no files on non-Windows systems and require readable text for Linux clipboard fallback.
 - **files:** Show inline rename immediately on F2 without requiring pointer movement; preserve dragged column widths and highlight file-manager dividers.
-- **backup:** Select the .nya file before prompting for its password, cancel stale restore prompts, and restore the authenticated snapshot without reopening its original path.
+- **backup:** Select the .zz file before prompting for its password, cancel stale restore prompts, and restore the authenticated snapshot without reopening its original path.
 
 ### Changed
 
@@ -570,7 +570,7 @@ preparing a release and keep their releases and sections in step.
 ### Fixed
 
 - **tmux:** Bound queued input, preserve focus and undo shortcuts, recover failed takeovers, and reject modem transfers during control-mode takeover.
-- **backup:** Wrap the vault key with the password of an encrypted .nya backup.
+- **backup:** Wrap the vault key with the password of an encrypted .zz backup.
 - **cloud-sync:** Preserve WebDAV methods and bodies across redirects, constrain credential forwarding, and refresh Digest signatures.
 - **settings:** Persist word separators, surface validation blockers, validate theme drafts, and avoid sidebar resize panics and jumps.
 - **commands:** Preserve imported WindTerm multiline commands and backslashes; improve quick-switch name and IP matching.
@@ -1663,7 +1663,7 @@ preparing a release and keep their releases and sections in step.
 - **cloud-sync:** Implement operation timeouts and enhance error handling for storage operations.
 - **cloud-sync:** Add WebDAV Digest authentication support.
 - **cloud-sync:** Implement an automatic retry mechanism for cloud sync operations.
-- **backup:** Update the backup file extension from `.dgfy` to `.nya`.
+- **backup:** Update the backup file extension from `.dgfy` to `.zz`.
 - **header:** Rename the menu label from `New SSH Connection` to `New Session`.
 
 ### Fixed

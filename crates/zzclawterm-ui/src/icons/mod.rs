@@ -7,7 +7,7 @@
 //! The tables are a port of the pre-GPUI `src/components/icons.tsx`. Their keys
 //! are **persisted user data** — `SavedConnection::icon` and
 //! `QuickCommand::icon_tag` are free-form strings written by both the old and the
-//! new app and carried in `.nya` backups — so keys may be added but never
+//! new app and carried in `.zz` backups — so keys may be added but never
 //! repurposed or removed.
 
 mod aliases;

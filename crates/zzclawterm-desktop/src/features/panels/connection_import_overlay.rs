@@ -431,7 +431,7 @@ impl ZzClawTermApp {
                                             .text_xs()
                                             .font_weight(FontWeight(600.))
                                             .text_color(rgb(palette.text))
-                                            .child("ZzClawTerm (.nya)"),
+                                            .child("ZzClawTerm (.zz)"),
                                     )
                                     .child(
                                         div()

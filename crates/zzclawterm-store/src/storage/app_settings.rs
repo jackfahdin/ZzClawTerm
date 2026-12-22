@@ -3329,7 +3329,7 @@ mod local_shell_tests {
         let source = TestTempDir::new("zzclawterm-shell-settings");
         let target = TestTempDir::new("zzclawterm-shell-restored");
         let backup = TestTempDir::new("zzclawterm-shell-backup");
-        let path = backup.path().join("settings.nya");
+        let path = backup.path().join("settings.zz");
         {
             let store = ConnectionStore::open(source.path()).unwrap();
             store

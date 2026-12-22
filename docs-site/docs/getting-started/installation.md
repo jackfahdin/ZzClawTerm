@@ -64,7 +64,7 @@ sudo xattr -cr /Applications/ZzClawTerm.app
 
 在其他客户端维护过会话时，安装后可以直接导入 Xshell、MobaXterm、WindTerm、SecureCRT、FinalShell、Termius 或 ZzClawTerm / Electerm JSON。完整格式清单和导入注意事项见 [SSH 连接管理 → 导入其他客户端的会话](../guide/ssh-connection#导入其他客户端的会话)。
 
-要完整恢复一个 ZzClawTerm 环境，用 `.nya` 加密配置备份而不是会话导入——它恢复的不只是连接列表。`.nya` 导入 / 导出需要先在 **设置 → 安全** 设置主密码，导入后通常需要重启应用。
+要完整恢复一个 ZzClawTerm 环境，用 `.zz` 加密配置备份而不是会话导入——它恢复的不只是连接列表。`.zz` 导入 / 导出需要先在 **设置 → 安全** 设置主密码，导入后通常需要重启应用。
 
 ## 下一步
 

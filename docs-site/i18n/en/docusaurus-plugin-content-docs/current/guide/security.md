@@ -88,7 +88,7 @@ Data protection for sync and backups:
 - ZzClawTerm uploads **encrypted portable snapshots**
 - In snapshot mode, pulling overwrites local data within the sync scope; credentials and device appearance preferences stay local
 
-Cloud Sync synchronizes portable configuration across devices. Devices with field merging enabled can resolve conflicts by field. Use local `.nya` exports for full backups and migration.
+Cloud Sync synchronizes portable configuration across devices. Devices with field merging enabled can resolve conflicts by field. Use local `.zz` exports for full backups and migration.
 
 For the complete setup and workflow details, see [Cloud Sync](./sync-and-backup).
 
@@ -132,7 +132,7 @@ If host identity validation matters in your environment, prefer **Prompt** or **
 
 In installed mode, the main local data file is normally `~/.zzclawterm/zzclawterm.redb`. Portable mode stores configuration under the adjacent `data/config/` directory. Legacy Dragonfly data is handled through compatibility fallbacks for old encryption prefixes and storage documents.
 
-The **Export Configuration** action creates an encrypted `.nya` backup for migration or offline storage. The **Export Diagnostics** action is intended for troubleshooting and packages recent logs and runtime summaries; review diagnostic contents before sharing them.
+The **Export Configuration** action creates an encrypted `.zz` backup for migration or offline storage. The **Export Diagnostics** action is intended for troubleshooting and packages recent logs and runtime summaries; review diagnostic contents before sharing them.
 
 ## Practical security advice
 

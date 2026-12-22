@@ -80,12 +80,12 @@ mod tests {
     #[test]
     fn drive_paths_use_the_target_shell_namespace() {
         for (style, expected) in [
-            (LocalShellPathStyle::Wsl, "/mnt/e/Projects/Rust/nya term"),
-            (LocalShellPathStyle::Msys, "/e/Projects/Rust/nya term"),
-            (LocalShellPathStyle::Native, r"E:\Projects\Rust\nya term"),
+            (LocalShellPathStyle::Wsl, "/mnt/e/Projects/Rust/zzclaw term"),
+            (LocalShellPathStyle::Msys, "/e/Projects/Rust/zzclaw term"),
+            (LocalShellPathStyle::Native, r"E:\Projects\Rust\zzclaw term"),
         ] {
             assert_eq!(
-                local_browser_path_to_shell_path(style, r"E:\Projects\Rust\nya term", None),
+                local_browser_path_to_shell_path(style, r"E:\Projects\Rust\zzclaw term", None),
                 Some(expected.into())
             );
         }

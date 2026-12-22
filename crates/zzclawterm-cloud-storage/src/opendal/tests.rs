@@ -853,7 +853,7 @@ fn a_reset_on_the_first_listing_is_retried_instead_of_failing_the_sync() {
             format!(
                 "<ListBucketResult xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\
                  <IsTruncated>false</IsTruncated>\
-                 <Contents><Key>{prefix}a.nya</Key><Size>3</Size><ETag>etag</ETag>\
+                 <Contents><Key>{prefix}a.zz</Key><Size>3</Size><ETag>etag</ETag>\
                  <LastModified>2026-11-04T00:00:00Z</LastModified></Contents>\
                  </ListBucketResult>"
             ),
@@ -861,7 +861,7 @@ fn a_reset_on_the_first_listing_is_retried_instead_of_failing_the_sync() {
     });
     let remote = NativeS3Remote::new(&server.s3()).unwrap();
     let files = remote.list_files("sync/v5/registry").unwrap();
-    assert_eq!(files, vec!["sync/v5/registry/a.nya".to_string()]);
+    assert_eq!(files, vec!["sync/v5/registry/a.zz".to_string()]);
     assert_eq!(
         attempts.load(Ordering::SeqCst),
         2,

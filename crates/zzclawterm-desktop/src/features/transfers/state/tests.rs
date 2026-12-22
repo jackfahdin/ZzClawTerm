@@ -811,7 +811,7 @@ fn transfer_session_id_migration_preserves_reconnected_sftp_state() {
         entries: Arc::new(vec![file_entry("/srv/app.txt")]),
         current_path: "/srv".to_string(),
         current_raw_path_token: None,
-        home_dir: "/home/nya".to_string(),
+        home_dir: "/home/zzclaw".to_string(),
         history: VecDeque::from(["/srv".to_string()]),
         history_index: 0,
         visited_history: VecDeque::from(["/srv".to_string()]),

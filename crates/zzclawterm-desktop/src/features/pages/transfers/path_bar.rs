@@ -1127,7 +1127,7 @@ mod tests {
 
     #[test]
     fn breadcrumbs_show_filesystem_root_inside_home() {
-        let segments = build_transfer_browser_breadcrumbs("/home/nya/work/src", "/home/nya");
+        let segments = build_transfer_browser_breadcrumbs("/home/zzclaw/work/src", "/home/zzclaw");
         let labels = segments
             .iter()
             .map(|segment| segment.label.as_str())
@@ -1137,22 +1137,22 @@ mod tests {
             .map(|segment| segment.path.as_str())
             .collect::<Vec<_>>();
 
-        assert_eq!(labels, vec!["/", "home", "nya", "work", "src"]);
+        assert_eq!(labels, vec!["/", "home", "zzclaw", "work", "src"]);
         assert_eq!(
             paths,
             vec![
                 "/",
                 "/home",
-                "/home/nya",
-                "/home/nya/work",
-                "/home/nya/work/src"
+                "/home/zzclaw",
+                "/home/zzclaw/work",
+                "/home/zzclaw/work/src"
             ]
         );
     }
 
     #[test]
     fn breadcrumbs_use_filesystem_root_outside_home() {
-        let segments = build_transfer_browser_breadcrumbs("/var/log", "/home/nya");
+        let segments = build_transfer_browser_breadcrumbs("/var/log", "/home/zzclaw");
         let values = segments
             .into_iter()
             .map(|segment| (segment.label, segment.path))
@@ -1225,7 +1225,7 @@ mod tests {
 
     #[test]
     fn larger_ui_fonts_collapse_more_segments_at_the_same_panel_width() {
-        let segments = build_transfer_browser_breadcrumbs("/home/nya/work/src", "");
+        let segments = build_transfer_browser_breadcrumbs("/home/zzclaw/work/src", "");
         let (small_visible, small_overflow) = collapse_transfer_browser_breadcrumbs(
             &segments,
             220.,

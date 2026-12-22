@@ -431,17 +431,17 @@ mod tests {
     fn paths_keep_target_separators_home_relative_and_link_parent_semantics() {
         let current = RemoteFilePath::new("/work/link");
         let resolve = |s| {
-            resolve_input(s, &current, "/home/nya", None, PathStyle::POSIX, |s| {
+            resolve_input(s, &current, "/home/zzclaw", None, PathStyle::POSIX, |s| {
                 Ok(s.as_bytes().to_vec())
             })
             .unwrap()
             .display_path
         };
         assert_eq!(resolve("../src"), "/work/link/../src");
-        assert_eq!(resolve("~/文 件"), "/home/nya/文 件");
+        assert_eq!(resolve("~/文 件"), "/home/zzclaw/文 件");
         assert_eq!(resolve("~\\folder"), "/work/link/~\\folder");
         assert_eq!(resolve(" /tmp/logs \t\r\n"), "/tmp/logs");
-        assert_eq!(resolve("\t~/文 件 "), "/home/nya/文 件");
+        assert_eq!(resolve("\t~/文 件 "), "/home/zzclaw/文 件");
         assert_eq!(
             query_parts("/home/alice/", PathStyle::POSIX),
             ("/home/alice/", "")
@@ -468,7 +468,7 @@ mod tests {
             windows: true,
             ignore_case: true,
         };
-        let current = RemoteFilePath::new(r"C:\Users\nya");
+        let current = RemoteFilePath::new(r"C:\Users\zzclaw");
         for path in [
             r"D:\",
             r"D:\中文 folder",
@@ -495,7 +495,7 @@ mod tests {
             )
             .unwrap()
             .display_path,
-            r"C:\Users\nya\中文 folder"
+            r"C:\Users\zzclaw\中文 folder"
         );
         assert!(style.matches("Trusted", "t"));
         assert!(!PathStyle::POSIX.matches("Trusted", "t"));

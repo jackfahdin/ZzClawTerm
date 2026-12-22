@@ -724,7 +724,7 @@ mod tests {
             });
         });
         draw(cx);
-        let path = std::path::PathBuf::from("C:/backups/config.nya");
+        let path = std::path::PathBuf::from("C:/backups/config.zz");
         cx.simulate_path_prompt_response(move |_| Some(vec![path.clone()]));
         draw(cx);
         assert!(
@@ -735,7 +735,7 @@ mod tests {
             assert!(app.read(cx).settings.snapshot_password_prompt_active());
             assert_eq!(
                 app.read(cx).settings.pending_portable_import_path(),
-                Some(std::path::PathBuf::from("C:/backups/config.nya"))
+                Some(std::path::PathBuf::from("C:/backups/config.zz"))
             );
         });
     }

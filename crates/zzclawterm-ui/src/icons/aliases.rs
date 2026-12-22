@@ -1,7 +1,7 @@
 //! Key normalization for stored connection icons.
 //!
 //! Icon keys reach us from three places that spell things differently: the app's
-//! own picker (canonical), `.nya` backups written by the old app, and session
+//! own picker (canonical), `.zz` backups written by the old app, and session
 //! imports from Xshell / MobaXterm / WindTerm (which is where `Ubuntu.svg`,
 //! `kali_linux` and `pwsh` come from). Aliasing is deliberately a *read-time*
 //! concern — stored values are never rewritten, so a file that round-trips

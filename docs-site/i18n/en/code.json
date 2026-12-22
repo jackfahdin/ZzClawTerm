@@ -146,8 +146,8 @@
   "使用主密码保护同步和备份数据": {
     "message": "Protect cloud sync data with a master password"
   },
-  "支持 `.nya` 导入导出，并处理远端与本地版本冲突": {
-    "message": "Supports `.nya` import/export and handles version conflicts between remote and local data"
+  "支持 `.zz` 导入导出，并处理远端与本地版本冲突": {
+    "message": "Supports `.zz` import/export and handles version conflicts between remote and local data"
   },
   "更新日志": {
     "message": "Changelog"
@@ -260,8 +260,8 @@
   "忘记主密码怎么办？": {
     "message": "What if I forget the master password?"
   },
-  "目前没有内建的找回主密码流程。无法提供正确密码时，受主密码保护的敏感配置将无法按原方式继续使用，锁屏解锁、云同步和 .nya 配置导入导出也会受影响。": {
-    "message": "There is currently no built-in way to recover a master password. Without the correct password, sensitive configuration protected by it can no longer be used as before, and lock-screen unlock, cloud sync, and .nya import and export are affected as well."
+  "目前没有内建的找回主密码流程。无法提供正确密码时，受主密码保护的敏感配置将无法按原方式继续使用，锁屏解锁、云同步和 .zz 配置导入导出也会受影响。": {
+    "message": "There is currently no built-in way to recover a master password. Without the correct password, sensitive configuration protected by it can no longer be used as before, and lock-screen unlock, cloud sync, and .zz import and export are affected as well."
   },
   "安全说明": {
     "message": "Security"

@@ -225,10 +225,10 @@ mod tests {
 
     #[test]
     fn wt_wsl_profile_applies_working_directory_after_resolving_the_alias() {
-        for (dir, expected) in [(None, "~"), (Some("/home/nya"), "/home/nya")] {
+        for (dir, expected) in [(None, "~"), (Some("/home/zzclaw"), "/home/zzclaw")] {
             let config = LocalSessionConfig {
                 shell_path: Some("wt.exe".to_string()),
-                shell_args: vec!["-u".to_string(), "nya".to_string()],
+                shell_args: vec!["-u".to_string(), "zzclaw".to_string()],
                 working_dir: dir.map(Into::into),
                 ..Default::default()
             };
@@ -236,7 +236,7 @@ mod tests {
                 shell_from_commandline("wsl.exe -d Ubuntu", args).unwrap()
             });
             let command = shell.command(config.working_dir.as_deref());
-            let expected: Vec<std::ffi::OsString> = ["--cd", expected, "-d", "Ubuntu", "-u", "nya"]
+            let expected: Vec<std::ffi::OsString> = ["--cd", expected, "-d", "Ubuntu", "-u", "zzclaw"]
                 .into_iter()
                 .map(Into::into)
                 .collect();

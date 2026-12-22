@@ -49,7 +49,7 @@ Database implementation is grouped under `zzclawterm-store/src/storage/`. Storag
 - Existing redb table names, keys, and document keys
 - Serialized field names and unknown-field handling
 - Master-key wrapping, encryption prefixes, and fallback decryption
-- `.nya` backups, portable snapshots, and Dragonfly compatibility readers
+- `.zz` backups, portable snapshots, and Dragonfly compatibility readers
 - Existing user data until replacement data has passed validation
 
 Pure compatibility models and policies belong in `zzclawterm-core`; database transactions, file I/O, and compatibility readers belong in `zzclawterm-store`.

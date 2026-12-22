@@ -6,7 +6,7 @@ ZzClawTerm 2.0 uses a native GPUI desktop interface. Choose a package matching y
 
 Quit ZzClawTerm completely, then copy the entire data directory and related key files to a separate location. Stable installed builds normally use `.zzclawterm/` in your user directory; portable builds use `data/` beside the program. Backing up the entire portable directory also preserves programs, markers, and key files. Keep your original installer.
 
-If you have a master password, also export an encrypted `.nya` backup. An exported backup does not replace a complete directory copy made while the application is closed. Do not attach keys, credentials, or real user data to issue reports.
+If you have a master password, also export an encrypted `.zz` backup. An exported backup does not replace a complete directory copy made while the application is closed. Do not attach keys, credentials, or real user data to issue reports.
 
 ## Windows portable builds
 
@@ -34,7 +34,7 @@ GPUI checks signed update manifests and offers download and installation actions
 
 ## Move from Preview to Stable
 
-Preview and Stable use separate application identities and data directories (`.zzclawterm-preview/` and `.zzclawterm/`). Set a master password in Preview and export a `.nya` backup. Install Stable, restore that backup, restart, and verify it. Do not merge the two data directories or assume Preview will switch to the stable channel automatically.
+Preview and Stable use separate application identities and data directories (`.zzclawterm-preview/` and `.zzclawterm/`). Set a master password in Preview and export a `.zz` backup. Install Stable, restore that backup, restart, and verify it. Do not merge the two data directories or assume Preview will switch to the stable channel automatically.
 
 ## Verify and recover
 

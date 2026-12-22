@@ -124,7 +124,7 @@ impl ConnectionStore {
         current.recalculate_hash()?;
         let bytes = encode_raw_portable_snapshot(&current)?;
         let safety_backup_path = config_dir.join(format!(
-            "zzclawterm.cloud-sync-backup-{}.nya",
+            "zzclawterm.cloud-sync-backup-{}.zz",
             current_time_ms()
         ));
         ensure_parent_dir(&safety_backup_path)?;
@@ -294,7 +294,7 @@ impl ConnectionStore {
         let encoded = encode_encrypted_raw_portable_snapshot(&snapshot, master_password)?;
         write_portable_snapshot_file(database_path, output_path, &encoded)
     }
-    /// An encrypted `.nya` is opened with the file password alone, so the vault key
+    /// An encrypted `.zz` is opened with the file password alone, so the vault key
     /// inside must be wrapped by that password. Left as stored it is wrapped by the
     /// master password or the device key, and the import can only unwrap it when the
     /// file password happens to equal the master password.
@@ -321,7 +321,7 @@ impl ConnectionStore {
         );
         Ok(())
     }
-    /// Independent .nya backup for V4 confirmation. Unlike the ordinary legacy
+    /// Independent .zz backup for V4 confirmation. Unlike the ordinary legacy
     /// reader, this does not migrate icons or credentials while taking it.
     pub fn export_v4_safety_backup(
         &self,
@@ -430,7 +430,7 @@ impl ConnectionStore {
             StorageError::InvalidData("configuration database has no parent directory".to_string())
         })?;
         let safety_backup_path = config_dir.join(format!(
-            "zzclawterm.portable-import-backup-{}.nya",
+            "zzclawterm.portable-import-backup-{}.zz",
             current_time_ms()
         ));
         ensure_parent_dir(&safety_backup_path)?;
@@ -635,7 +635,7 @@ impl ConnectionStore {
                 )?);
             }
         }
-        // Released .nya readers expect this field in plaintext inside the
+        // Released .zz readers expect this field in plaintext inside the
         // independently encrypted backup envelope. Retain that contract and
         // every unknown proxy property, regardless of the local storage codec.
         Ok(records)
