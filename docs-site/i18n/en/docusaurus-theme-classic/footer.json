@@ -45,6 +45,6 @@
     "message": "FAQ"
   },
   "copyright": {
-    "message": "Copyright © {year} NyaKang. Built with Docusaurus."
+    "message": "Copyright © {year} ZzClawTerm contributors. Built with Docusaurus."
   }
 }

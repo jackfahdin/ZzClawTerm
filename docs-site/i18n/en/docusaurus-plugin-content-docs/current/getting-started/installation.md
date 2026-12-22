@@ -20,7 +20,7 @@ ZzClawTerm is a desktop client, not a terminal multiplexer, so it is not applica
 
 ### From releases
 
-Visit the [Releases](https://github.com/nyakang/zzclawterm/releases) page and download the installer for your OS:
+Visit the [Releases](https://github.com/jackfahdin/ZzClawTerm/releases) page and download the installer for your OS:
 
 | Platform | Format |
 |----------|--------|
@@ -42,13 +42,7 @@ When migrating an old portable package to the slim layout, quit the application 
 
 ### macOS
 
-macOS users can install ZzClawTerm with Homebrew:
-
-```bash
-brew install nyakang/zzclawterm/zzclawterm
-```
-
-This uses the [`nyakang/homebrew-zzclawterm`](https://github.com/nyakang/homebrew-zzclawterm) tap and installs the `zzclawterm` cask. You can also download the `.dmg` installer from [zzclawterm.app](https://zzclawterm.app) or [Releases](https://github.com/nyakang/zzclawterm/releases), then drag ZzClawTerm into `/Applications`.
+Download the `.dmg` from [Releases](https://github.com/jackfahdin/ZzClawTerm/releases) and drag ZzClawTerm to `/Applications`.
 
 ZzClawTerm is currently not signed with an Apple Developer certificate. If macOS reports that the app is damaged or cannot be opened after installation, remove the quarantine attribute and open it again:
 

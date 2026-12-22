@@ -318,7 +318,7 @@ function TestimonialSection() {
       <div className="container">
         <div className={styles.sectionHeading}>
           <Heading as="h2" className={styles.sectionTitle}>
-            <Translate>他们这么说</Translate>
+            <Translate>上游项目 NyaTerm 的用户反馈</Translate>
           </Heading>
         </div>
 

@@ -9,7 +9,7 @@ import type {ChangelogRelease} from '@site/src/plugins/changelog';
 
 import styles from './styles.module.css';
 
-const repositoryUrl = 'https://github.com/nyakang/zzclawterm';
+const repositoryUrl = 'https://github.com/jackfahdin/ZzClawTerm';
 
 type ReleaseView = ChangelogRelease & {
   id: string;

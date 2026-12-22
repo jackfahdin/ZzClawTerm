@@ -5,10 +5,6 @@
 <h1 align="center">ZzClawTerm</h1>
 
 <p align="center">
-  <em>/ˈnjaː tɜːrm/</em>
-</p>
-
-<p align="center">
   <strong>GPUI로 만든 현대적인 네이티브 원격 터미널 작업 공간.</strong><br/>
   <a href="https://zzclawterm.app"><strong>zzclawterm.app</strong></a> ·
   <a href="https://zzclawterm.app/en/docs/"><strong>문서</strong></a>
@@ -19,23 +15,9 @@
 </p>
 
 <p align="center">
-  <a href="https://discord.gg/Tgb9ugMKdM" target="_blank"><img src="https://dcbadge.limes.pink/api/server/Tgb9ugMKdM" alt="Discord" /></a>
+  <a href="https://zzclawterm.app"><img alt="버전" src="https://img.shields.io/github/v/release/jackfahdin/ZzClawTerm?style=flat-square&logo=github&color=0EA5E9&labelColor=334155"></a>
   &nbsp;
-  <a href="https://docs.qq.com/doc/DYW5TUkZnakxOWUFW" target="_blank"><img src="https://img.shields.io/badge/WeChatGroup-Join-07C160?style=for-the-badge&logo=wechat&logoColor=white" alt="WeChat 그룹" /></a>
-  <a href="https://linux.do" target="_blank" rel="noopener noreferrer">
-    <img src="https://img.shields.io/badge/LINUX%20DO-Forum-F0B003?style=for-the-badge&logo=discourse&logoColor=white" alt="LINUX DO" />
-  </a>
-  <br/>
-  <a href="https://trendshift.io/repositories/33326?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-33326" target="_blank" rel="noopener noreferrer">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://trendshift.io/api/badge/repositories/33326?theme=dark"/>
-      <img src="https://trendshift.io/api/badge/repositories/33326" alt="nyakang%2Fzzclawterm | Trendshift" width="250" height="55"/>
-    </picture>
-  </a>
-  <br/>
-  <a href="https://zzclawterm.app"><img alt="버전" src="https://img.shields.io/github/v/release/nyakang/zzclawterm?style=flat-square&logo=github&color=0EA5E9&labelColor=334155"></a>
-  &nbsp;
-  <a href="https://github.com/nyakang/zzclawterm/releases"><img alt="GitHub 다운로드 수" src="https://img.shields.io/github/downloads/nyakang/zzclawterm/total?style=flat-square&logo=github&color=0EA5E9&label=Downloads&labelColor=334155"></a>
+  <a href="https://github.com/jackfahdin/ZzClawTerm/releases"><img alt="GitHub 다운로드 수" src="https://img.shields.io/github/downloads/jackfahdin/ZzClawTerm/total?style=flat-square&logo=github&color=0EA5E9&label=Downloads&labelColor=334155"></a>
   &nbsp;
   <a href="#"><img alt="플랫폼" src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-0EA5E9?style=flat-square&logo=linux&labelColor=334155"></a>
   &nbsp;
@@ -266,7 +248,7 @@ WebDAV 또는 S3 호환 저장소를 통해 암호화된 이동식 설정 스냅
 시스템/GPU 우선 실행기, 명시적으로 선택하는 전용 CPU OpenGL 대체 모드가 포함됩니다.
 대상 시스템에는 정상적으로 작동하는 X11 세션이 필요합니다.
 
-[zzclawterm.app](https://zzclawterm.app) 또는 [Releases](https://github.com/nyakang/zzclawterm/releases) 페이지에서 설치 프로그램을 다운로드하세요.
+[zzclawterm.app](https://zzclawterm.app) 또는 [Releases](https://github.com/jackfahdin/ZzClawTerm/releases) 페이지에서 설치 프로그램을 다운로드하세요.
 
 ---
 
@@ -287,7 +269,7 @@ WebDAV 또는 S3 호환 저장소를 통해 암호화된 이동식 설정 스냅
 
 ## 다운로드
 
-[zzclawterm.app](https://zzclawterm.app) 또는 [Releases](https://github.com/nyakang/zzclawterm/releases)에서 사용 중인 플랫폼에 맞는 최신 빌드를 다운로드하세요.
+[zzclawterm.app](https://zzclawterm.app) 또는 [Releases](https://github.com/jackfahdin/ZzClawTerm/releases)에서 사용 중인 플랫폼에 맞는 최신 빌드를 다운로드하세요.
 
 | 플랫폼 | 형식 |
 |----------|--------|
@@ -299,49 +281,6 @@ Windows 포터블 버전은 ZIP 파일의 압축을 풀고 `ZzClawTerm.exe`를 �
 
 **1.x에서 마이그레이션: Windows 포터블 버전과 기존 MSI 설치는 수동 업그레이드가 필요합니다.** 먼저 앱을 종료하고 모든 데이터와 키를 백업하세요. 포터블 버전은 `data/`를 유지한 채 프로그램 파일 전체를 교체하세요. MSI 버전은 백업 후 기존 버전을 제거하고 NSIS 버전을 설치하세요. 주 실행 파일만 교체해서는 충분하지 않으며 모든 구형 설치 프로그램의 자동 마이그레이션을 보장하지 않습니다. [2.0 마이그레이션 가이드](https://zzclawterm.app/en/docs/getting-started/migration-v2)를 참고하세요.
 
-### macOS
-
-macOS에서는 Homebrew로 ZzClawTerm을 설치할 수 있습니다:
-
-```bash
-brew install nyakang/zzclawterm/zzclawterm
-```
-
-이 명령은 [`nyakang/homebrew-zzclawterm`](https://github.com/nyakang/homebrew-zzclawterm) tap을 사용해 `zzclawterm` cask를 설치합니다. [zzclawterm.app](https://zzclawterm.app) 또는 [Releases](https://github.com/nyakang/zzclawterm/releases)에서 `.dmg` 설치 프로그램을 다운로드한 뒤 ZzClawTerm을 `/Applications`로 드래그할 수도 있습니다.
-
-ZzClawTerm은 현재 Apple Developer 인증서로 서명되어 있지 않습니다. 설치 후 macOS에서 앱이 손상되었거나 열 수 없다는 메시지가 나타나면 격리 속성을 제거한 뒤 다시 여세요:
-
-```bash
-sudo xattr -cr /Applications/ZzClawTerm.app
-```
-
-### Arch Linux / AUR
-
-Arch Linux에서는 AUR에서 ZzClawTerm을 설치할 수 있습니다:
-
-```bash
-yay -S zzclawterm-bin
-```
-
-또는 `paru`를 사용하세요:
-
-```bash
-paru -S zzclawterm-bin
-```
-
-AUR 저장소에서 직접 빌드할 수도 있습니다:
-
-```bash
-git clone https://aur.archlinux.org/zzclawterm-bin.git
-cd zzclawterm-bin
-makepkg -si
-```
-
-AUR 패키지: [`zzclawterm-bin`](https://aur.archlinux.org/packages/zzclawterm-bin)
-
-> `zzclawterm-bin`은 커뮤니티에서 유지 관리하는 AUR 바이너리 패키지입니다. AUR 패키지가 아직 최신 릴리스를 반영하지 않았다면 [Releases](https://github.com/nyakang/zzclawterm/releases)에서 공식 패키지를 다운로드하세요.
-
-
 ## 개발 준비 사항
 
 - [rustup](https://rustup.rs/)을 통해 설치한 Rust 안정 버전
@@ -350,8 +289,8 @@ AUR 패키지: [`zzclawterm-bin`](https://aur.archlinux.org/packages/zzclawterm-
 ## 개발
 
 ```bash
-git clone https://github.com/nyakang/zzclawterm.git
-cd zzclawterm
+git clone https://github.com/jackfahdin/ZzClawTerm.git
+cd ZzClawTerm
 cargo run -p zzclawterm-app --bin zzclawterm
 ```
 
@@ -401,21 +340,7 @@ ZzClawTerm이 일상적인 개발, 운영 또는 원격 터미널 작업에 도�
 <a name="contributors"></a>
 # 기여자
 
-<a href="https://github.com/nyakang/zzclawterm/graphs/contributors">
-  <img src="https://contrib-wall.coderkang.workers.dev/image?snapshot=EEZNlyhjBOrARLki-MUhXqKk&amp;sealed_token=eyJ2IjoxLCJ0eXBlIjoic25hcHNob3QiLCJzbmFwc2hvdCI6IkVFWk5seWhqQk9yQVJMa2ktTVVoWHFLayIsImV4cCI6MTgxNTAzNjQ0NH0.UwegiwfiT3KSKQ17n5ivt24EFwAtoaHZGRwx97t0ODA&amp;sealed_github_token=A6pS93BW-53hz_Cs.8rPY0yM6koNS_UowTbu8qkWzmPLRco8HJRJO2_yp5MZH9yz9o1Ob2g5MUL4aLFK24gjbDexjdErw6eR72ruRbNcsFciYuM4DghLZJgi9V5D9f1-_xFT-sGYK6ibc1A4aWz8EyvFIQo0byPAXv-d410cJmhwsH-bqc963L8J-z0kU6oIi-2zCSszxllze23WmJsWnTJBFUBrQbllg5cLwuHm6q-BMkjoVxChLdOMVwEs" alt="기여자" />
-</a>
-
----
-
-## Star 기록
-
-<a href="https://www.star-history.com/?repos=nyakang%2Fzzclawterm&type=date&legend=top-left">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=nyakang/zzclawterm&type=date&theme=dark&legend=top-left&sealed_token=B9FcRzP_4KoFVgTzgY_L9J4F1huRnhx9N962VMQBHjFsF-VtiApJNnKYWg5IaJDZtDm7iCd3epIU3uEZTSG2XVoU8jVssH-ge-gPjPGq5cRz9xtF2N_piA" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=nyakang/zzclawterm&type=date&legend=top-left&sealed_token=B9FcRzP_4KoFVgTzgY_L9J4F1huRnhx9N962VMQBHjFsF-VtiApJNnKYWg5IaJDZtDm7iCd3epIU3uEZTSG2XVoU8jVssH-ge-gPjPGq5cRz9xtF2N_piA" />
-   <img alt="Star 기록 차트" src="https://api.star-history.com/chart?repos=nyakang/zzclawterm&type=date&legend=top-left&sealed_token=B9FcRzP_4KoFVgTzgY_L9J4F1huRnhx9N962VMQBHjFsF-VtiApJNnKYWg5IaJDZtDm7iCd3epIU3uEZTSG2XVoU8jVssH-ge-gPjPGq5cRz9xtF2N_piA" />
- </picture>
-</a>
+[GitHub](https://github.com/jackfahdin/ZzClawTerm/graphs/contributors)
 
 ---
 

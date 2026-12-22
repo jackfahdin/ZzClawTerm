@@ -197,9 +197,7 @@ export default function Download(): React.ReactElement {
         {key: 'darwin-x86_64', extension: '.dmg', kind: diskImage, arch: 'Intel'},
       ],
       notes: [
-        <Translate key="homebrew" values={{command: <Command>brew install nyakang/zzclawterm/zzclawterm</Command>}}>
-          {'macOS 12 及以上。也可以用 Homebrew 安装：{command}'}
-        </Translate>,
+        <Translate key="macos">macOS 12 及以上。</Translate>,
       ],
       warning: (
         <Translate values={{command: <Command>sudo xattr -cr /Applications/ZzClawTerm.app</Command>}}>
@@ -229,13 +227,8 @@ export default function Download(): React.ReactElement {
                 <Translate>glibc 2.31 兼容包</Translate>
               </Link>
             ),
-            aur: (
-              <Link to="https://aur.archlinux.org/packages/zzclawterm-bin">
-                <code>zzclawterm-bin</code>
-              </Link>
-            ),
           }}>
-          {'Ubuntu 20.04 请使用 {compat}；Arch Linux 可以从 AUR 安装 {aur}。'}
+          {'Ubuntu 20.04 请使用 {compat}。'}
         </Translate>,
       ],
     },

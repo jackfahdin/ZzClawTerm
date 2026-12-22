@@ -24,7 +24,7 @@ export type LatestRelease = {
 
 export type Remote<T> = {status: 'loading'} | {status: 'failed'} | {status: 'ready'; data: T};
 
-export const releasesUrl = 'https://github.com/nyakang/zzclawterm/releases';
+export const releasesUrl = 'https://github.com/jackfahdin/ZzClawTerm/releases';
 export const latestReleaseUrl = `${releasesUrl}/latest`;
 
 export const packageKeys: PackageKey[] = [

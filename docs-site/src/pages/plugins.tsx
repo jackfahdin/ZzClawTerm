@@ -18,8 +18,8 @@ const nativeIndexUrls = [
   `${downloadOrigin}/native/v1/mtp/index.json`,
 ];
 const extensionCatalogUrl =
-  'https://raw.githubusercontent.com/nyakang/zzclawterm-plugins/main/public/v2/plugins.json';
-const pluginRepositoryUrl = 'https://github.com/nyakang/zzclawterm-plugins';
+  'https://raw.githubusercontent.com/jackfahdinfork/zzclawterm-plugins/main/public/v2/plugins.json';
+const pluginRepositoryUrl = 'https://github.com/jackfahdinfork/zzclawterm-plugins';
 
 type Platform = 'Windows' | 'macOS' | 'Linux';
 
@@ -786,7 +786,7 @@ export default function PluginsPage(): React.ReactElement {
               </p>
               <ul className={styles.links}>
                 <li>
-                  <Link href={pluginRepositoryUrl}>nyakang/zzclawterm-plugins</Link>
+                  <Link href={pluginRepositoryUrl}>jackfahdinfork/zzclawterm-plugins</Link>
                 </li>
                 <li>
                   <Link href={`${pluginRepositoryUrl}/blob/main/SECURITY.md`}>

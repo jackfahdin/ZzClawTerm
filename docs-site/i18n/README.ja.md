@@ -5,10 +5,6 @@
 <h1 align="center">ZzClawTerm</h1>
 
 <p align="center">
-  <em>/ˈnjaː tɜːrm/</em>
-</p>
-
-<p align="center">
   <strong>GPUI で構築された、モダンでネイティブなリモートターミナルワークスペース。</strong><br/>
   <a href="https://zzclawterm.app"><strong>zzclawterm.app</strong></a> ·
   <a href="https://zzclawterm.app/en/docs/"><strong>ドキュメント</strong></a>
@@ -19,23 +15,9 @@
 </p>
 
 <p align="center">
-  <a href="https://discord.gg/Tgb9ugMKdM" target="_blank"><img src="https://dcbadge.limes.pink/api/server/Tgb9ugMKdM" alt="Discord" /></a>
+  <a href="https://zzclawterm.app"><img alt="バージョン" src="https://img.shields.io/github/v/release/jackfahdin/ZzClawTerm?style=flat-square&logo=github&color=0EA5E9&labelColor=334155"></a>
   &nbsp;
-  <a href="https://docs.qq.com/doc/DYW5TUkZnakxOWUFW" target="_blank"><img src="https://img.shields.io/badge/WeChatGroup-Join-07C160?style=for-the-badge&logo=wechat&logoColor=white" alt="WeChat グループ" /></a>
-  <a href="https://linux.do" target="_blank" rel="noopener noreferrer">
-    <img src="https://img.shields.io/badge/LINUX%20DO-Forum-F0B003?style=for-the-badge&logo=discourse&logoColor=white" alt="LINUX DO" />
-  </a>
-  <br/>
-  <a href="https://trendshift.io/repositories/33326?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-33326" target="_blank" rel="noopener noreferrer">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://trendshift.io/api/badge/repositories/33326?theme=dark"/>
-      <img src="https://trendshift.io/api/badge/repositories/33326" alt="nyakang%2Fzzclawterm | Trendshift" width="250" height="55"/>
-    </picture>
-  </a>
-  <br/>
-  <a href="https://zzclawterm.app"><img alt="バージョン" src="https://img.shields.io/github/v/release/nyakang/zzclawterm?style=flat-square&logo=github&color=0EA5E9&labelColor=334155"></a>
-  &nbsp;
-  <a href="https://github.com/nyakang/zzclawterm/releases"><img alt="GitHub ダウンロード数" src="https://img.shields.io/github/downloads/nyakang/zzclawterm/total?style=flat-square&logo=github&color=0EA5E9&label=Downloads&labelColor=334155"></a>
+  <a href="https://github.com/jackfahdin/ZzClawTerm/releases"><img alt="GitHub ダウンロード数" src="https://img.shields.io/github/downloads/jackfahdin/ZzClawTerm/total?style=flat-square&logo=github&color=0EA5E9&label=Downloads&labelColor=334155"></a>
   &nbsp;
   <a href="#"><img alt="プラットフォーム" src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-0EA5E9?style=flat-square&logo=linux&labelColor=334155"></a>
   &nbsp;
@@ -266,7 +248,7 @@ WebDAV や S3 互換ストレージを使って、暗号化されたポータブ
 システム／GPU を優先するランチャー、明示的に選択する専用 CPU OpenGL フォールバックが含まれます。
 対象マシンには正常に動作する X11 セッションが必要です。
 
-インストーラーは [zzclawterm.app](https://zzclawterm.app) または [Releases](https://github.com/nyakang/zzclawterm/releases) ページからダウンロードできます。
+インストーラーは [zzclawterm.app](https://zzclawterm.app) または [Releases](https://github.com/jackfahdin/ZzClawTerm/releases) ページからダウンロードできます。
 
 ---
 
@@ -287,7 +269,7 @@ WebDAV や S3 互換ストレージを使って、暗号化されたポータブ
 
 ## ダウンロード
 
-お使いのプラットフォーム向けの最新版を [zzclawterm.app](https://zzclawterm.app) または [Releases](https://github.com/nyakang/zzclawterm/releases) からダウンロードしてください。
+お使いのプラットフォーム向けの最新版を [zzclawterm.app](https://zzclawterm.app) または [Releases](https://github.com/jackfahdin/ZzClawTerm/releases) からダウンロードしてください。
 
 | プラットフォーム | 形式 |
 |----------|--------|
@@ -299,49 +281,6 @@ Windows ポータブル版は ZIP を展開し、`ZzClawTerm.exe` を実行し�
 
 **1.x からの移行：Windows ポータブル版と旧 MSI 版は手動アップグレードが必要です。**まずアプリを終了し、すべてのデータと鍵をバックアップしてください。ポータブル版は `data/` を残してプログラム一式を置き換えます。MSI 版はバックアップ後に旧版をアンインストールし、NSIS 版をインストールしてください。メインの実行ファイルだけを置き換えても不十分です。すべての旧インストーラーについて自動移行を保証するものではありません。[2.0 移行ガイド](https://zzclawterm.app/en/docs/getting-started/migration-v2)を参照してください。
 
-### macOS
-
-macOS では Homebrew で ZzClawTerm をインストールできます：
-
-```bash
-brew install nyakang/zzclawterm/zzclawterm
-```
-
-このコマンドは [`nyakang/homebrew-zzclawterm`](https://github.com/nyakang/homebrew-zzclawterm) tap を使い、`zzclawterm` cask をインストールします。[zzclawterm.app](https://zzclawterm.app) または [Releases](https://github.com/nyakang/zzclawterm/releases) から `.dmg` インストーラーをダウンロードし、ZzClawTerm を `/Applications` にドラッグすることもできます。
-
-ZzClawTerm は現在、Apple Developer 証明書で署名されていません。インストール後に macOS がアプリの破損や起動不可を報告した場合は、隔離属性を削除してから再度開いてください：
-
-```bash
-sudo xattr -cr /Applications/ZzClawTerm.app
-```
-
-### Arch Linux / AUR
-
-Arch Linux では AUR から ZzClawTerm をインストールできます：
-
-```bash
-yay -S zzclawterm-bin
-```
-
-または `paru` を使用します：
-
-```bash
-paru -S zzclawterm-bin
-```
-
-AUR リポジトリから手動でビルドすることもできます：
-
-```bash
-git clone https://aur.archlinux.org/zzclawterm-bin.git
-cd zzclawterm-bin
-makepkg -si
-```
-
-AUR パッケージ：[`zzclawterm-bin`](https://aur.archlinux.org/packages/zzclawterm-bin)
-
-> `zzclawterm-bin` はコミュニティが管理する AUR のバイナリパッケージです。AUR パッケージが最新版に追いついていない場合は、[Releases](https://github.com/nyakang/zzclawterm/releases) から公式パッケージをダウンロードしてください。
-
-
 ## 開発に必要なもの
 
 - [rustup](https://rustup.rs/) でインストールした Rust stable
@@ -350,8 +289,8 @@ AUR パッケージ：[`zzclawterm-bin`](https://aur.archlinux.org/packages/zzcl
 ## 開発
 
 ```bash
-git clone https://github.com/nyakang/zzclawterm.git
-cd zzclawterm
+git clone https://github.com/jackfahdin/ZzClawTerm.git
+cd ZzClawTerm
 cargo run -p zzclawterm-app --bin zzclawterm
 ```
 
@@ -401,21 +340,7 @@ ZzClawTerm が日々の開発、運用、リモートターミナル作業に役
 <a name="contributors"></a>
 # コントリビューター
 
-<a href="https://github.com/nyakang/zzclawterm/graphs/contributors">
-  <img src="https://contrib-wall.coderkang.workers.dev/image?snapshot=EEZNlyhjBOrARLki-MUhXqKk&amp;sealed_token=eyJ2IjoxLCJ0eXBlIjoic25hcHNob3QiLCJzbmFwc2hvdCI6IkVFWk5seWhqQk9yQVJMa2ktTVVoWHFLayIsImV4cCI6MTgxNTAzNjQ0NH0.UwegiwfiT3KSKQ17n5ivt24EFwAtoaHZGRwx97t0ODA&amp;sealed_github_token=A6pS93BW-53hz_Cs.8rPY0yM6koNS_UowTbu8qkWzmPLRco8HJRJO2_yp5MZH9yz9o1Ob2g5MUL4aLFK24gjbDexjdErw6eR72ruRbNcsFciYuM4DghLZJgi9V5D9f1-_xFT-sGYK6ibc1A4aWz8EyvFIQo0byPAXv-d410cJmhwsH-bqc963L8J-z0kU6oIi-2zCSszxllze23WmJsWnTJBFUBrQbllg5cLwuHm6q-BMkjoVxChLdOMVwEs" alt="コントリビューター" />
-</a>
-
----
-
-## Star 履歴
-
-<a href="https://www.star-history.com/?repos=nyakang%2Fzzclawterm&type=date&legend=top-left">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=nyakang/zzclawterm&type=date&theme=dark&legend=top-left&sealed_token=B9FcRzP_4KoFVgTzgY_L9J4F1huRnhx9N962VMQBHjFsF-VtiApJNnKYWg5IaJDZtDm7iCd3epIU3uEZTSG2XVoU8jVssH-ge-gPjPGq5cRz9xtF2N_piA" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=nyakang/zzclawterm&type=date&legend=top-left&sealed_token=B9FcRzP_4KoFVgTzgY_L9J4F1huRnhx9N962VMQBHjFsF-VtiApJNnKYWg5IaJDZtDm7iCd3epIU3uEZTSG2XVoU8jVssH-ge-gPjPGq5cRz9xtF2N_piA" />
-   <img alt="Star 履歴グラフ" src="https://api.star-history.com/chart?repos=nyakang/zzclawterm&type=date&legend=top-left&sealed_token=B9FcRzP_4KoFVgTzgY_L9J4F1huRnhx9N962VMQBHjFsF-VtiApJNnKYWg5IaJDZtDm7iCd3epIU3uEZTSG2XVoU8jVssH-ge-gPjPGq5cRz9xtF2N_piA" />
- </picture>
-</a>
+[GitHub](https://github.com/jackfahdin/ZzClawTerm/graphs/contributors)
 
 ---
 

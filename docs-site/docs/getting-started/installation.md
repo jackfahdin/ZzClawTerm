@@ -20,7 +20,7 @@ ZzClawTerm 是桌面客户端而不是终端复用器，在纯 SSH 的无头服�
 
 ### 从发布页面下载
 
-前往 [Releases](https://github.com/nyakang/zzclawterm/releases) 页面，按操作系统下载安装包：
+前往 [Releases](https://github.com/jackfahdin/ZzClawTerm/releases) 页面，按操作系统下载安装包：
 
 | 平台 | 安装包格式 |
 |------|-----------|
@@ -42,13 +42,7 @@ Windows 便携版解压后运行 `ZzClawTerm.exe`，数据保存在旁边的 `da
 
 ### macOS
 
-macOS 用户可以通过 Homebrew 安装 ZzClawTerm：
-
-```bash
-brew install nyakang/zzclawterm/zzclawterm
-```
-
-该命令会使用 [`nyakang/homebrew-zzclawterm`](https://github.com/nyakang/homebrew-zzclawterm) tap，并安装 `zzclawterm` cask。也可以从 [zzclawterm.app](https://zzclawterm.app) 或 [Releases](https://github.com/nyakang/zzclawterm/releases) 下载 `.dmg` 安装包，然后将 ZzClawTerm 拖入 `/Applications`。
+从 [Releases](https://github.com/jackfahdin/ZzClawTerm/releases) 下载 `.dmg`，将 ZzClawTerm 拖入 `/Applications`。
 
 ZzClawTerm 目前还没有使用 Apple Developer 证书签名。安装后如果 macOS 提示应用已损坏或无法打开，可以移除 quarantine 属性后再打开：
 

@@ -10,8 +10,8 @@ const config: Config = {
   url: 'https://zzclawterm.app',
   baseUrl: '/',
 
-  organizationName: 'NyaKang',
-  projectName: 'zzclawterm',
+  organizationName: 'jackfahdin',
+  projectName: 'ZzClawTerm',
 
   onBrokenLinks: 'throw',
   onBrokenAnchors: 'ignore',
@@ -43,7 +43,7 @@ const config: Config = {
       {
         docs: {
           sidebarPath: './sidebars.ts',
-          editUrl: 'https://github.com/nyakang/zzclawterm/edit/main/docs-site/',
+          editUrl: 'https://github.com/jackfahdin/ZzClawTerm/edit/master/docs-site/',
         },
         blog: false,
         theme: {
@@ -118,7 +118,7 @@ const config: Config = {
           position: 'right',
         },
         {
-          href: 'https://github.com/nyakang/zzclawterm',
+          href: 'https://github.com/jackfahdin/ZzClawTerm',
           label: 'GitHub',
           position: 'right',
         },
@@ -174,11 +174,11 @@ const config: Config = {
           items: [
             {
               label: 'GitHub',
-              href: 'https://github.com/nyakang/zzclawterm',
+              href: 'https://github.com/jackfahdin/ZzClawTerm',
             },
             {
               label: '问题反馈',
-              href: 'https://github.com/nyakang/zzclawterm/issues',
+              href: 'https://github.com/jackfahdin/ZzClawTerm/issues',
             },
             {
               label: '贡献指南',
@@ -191,7 +191,7 @@ const config: Config = {
           ],
         },
       ],
-      copyright: `Copyright &copy; ${new Date().getFullYear()} NyaKang. Built with Docusaurus.`,
+      copyright: `Copyright &copy; ${new Date().getFullYear()} ZzClawTerm contributors. Built with Docusaurus.`,
     },
     prism: {
       theme: prismThemes.github,

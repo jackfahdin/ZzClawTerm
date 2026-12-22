@@ -4,9 +4,7 @@
 
 <h1 align="center">ZzClawTerm</h1>
 
-<p align="center">
-  <em>/ˈnjaː tɜːrm/</em>
-</p>
+ZzClawTerm 基于 [NyaTerm v2.1.7](https://github.com/nyakang/nyaterm/tree/v2.1.7) 独立开发。
 
 <p align="center">
   <strong>A modern native remote terminal workspace built with GPUI.</strong><br/>
@@ -19,23 +17,9 @@
 </p>
 
 <p align="center">
-  <a href="https://discord.gg/Tgb9ugMKdM" target="_blank"><img src="https://dcbadge.limes.pink/api/server/Tgb9ugMKdM" alt="Discord" /></a>
+  <a href="https://zzclawterm.app"><img alt="Version" src="https://img.shields.io/github/v/release/jackfahdin/ZzClawTerm?style=flat-square&logo=github&color=0EA5E9&labelColor=334155"></a>
   &nbsp;
-  <a href="https://docs.qq.com/doc/DYW5TUkZnakxOWUFW" target="_blank"><img src="https://img.shields.io/badge/WeChatGroup-Join-07C160?style=for-the-badge&logo=wechat&logoColor=white" alt="WeChatGroup" /></a>
-  <a href="https://linux.do" target="_blank" rel="noopener noreferrer">
-    <img src="https://img.shields.io/badge/LINUX%20DO-Forum-F0B003?style=for-the-badge&logo=discourse&logoColor=white" alt="LINUX DO" />
-  </a>
-  <br/>
-  <a href="https://trendshift.io/repositories/33326?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-33326" target="_blank" rel="noopener noreferrer">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://trendshift.io/api/badge/repositories/33326?theme=dark"/>
-      <img src="https://trendshift.io/api/badge/repositories/33326" alt="nyakang%2Fzzclawterm | Trendshift" width="250" height="55"/>
-    </picture>
-  </a>
-  <br/>
-  <a href="https://zzclawterm.app"><img alt="Version" src="https://img.shields.io/github/v/release/nyakang/zzclawterm?style=flat-square&logo=github&color=0EA5E9&labelColor=334155"></a>
-  &nbsp;
-  <a href="https://github.com/nyakang/zzclawterm/releases"><img alt="GitHub downloads" src="https://img.shields.io/github/downloads/nyakang/zzclawterm/total?style=flat-square&logo=github&color=0EA5E9&label=Downloads&labelColor=334155"></a>
+  <a href="https://github.com/jackfahdin/ZzClawTerm/releases"><img alt="GitHub downloads" src="https://img.shields.io/github/downloads/jackfahdin/ZzClawTerm/total?style=flat-square&logo=github&color=0EA5E9&label=Downloads&labelColor=334155"></a>
   &nbsp;
   <a href="#"><img alt="Platform" src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-0EA5E9?style=flat-square&logo=linux&labelColor=334155"></a>
   &nbsp;
@@ -266,7 +250,7 @@ a newer glibc. The compatibility build includes all runtime helpers, an ABI
 report, a system/GPU-first launcher and an explicit private CPU OpenGL fallback;
 the target needs a working X11 session.
 
-Download installers from [zzclawterm.app](https://zzclawterm.app) or the [Releases](https://github.com/nyakang/zzclawterm/releases) page.
+Download installers from [zzclawterm.app](https://zzclawterm.app) or the [Releases](https://github.com/jackfahdin/ZzClawTerm/releases) page.
 
 ---
 
@@ -287,7 +271,7 @@ Download installers from [zzclawterm.app](https://zzclawterm.app) or the [Releas
 
 ## Download
 
-Download the latest build for your platform from [zzclawterm.app](https://zzclawterm.app) or [Releases](https://github.com/nyakang/zzclawterm/releases).
+Download the latest build for your platform from [zzclawterm.app](https://zzclawterm.app) or [Releases](https://github.com/jackfahdin/ZzClawTerm/releases).
 
 | Platform | Format |
 |----------|--------|
@@ -299,49 +283,6 @@ For the Windows portable edition, extract the ZIP and run `ZzClawTerm.exe`; data
 
 **Migrating from 1.x: Windows portable and old MSI installations require manual upgrades.** Quit and back up all data and keys first. Replace the complete portable program payload while preserving `data/`; for MSI, back up, uninstall the old version, and install NSIS. Replacing only the main executable is insufficient, and automatic migration is not promised for all legacy installers. See the [2.0 migration guide](https://zzclawterm.app/en/docs/getting-started/migration-v2).
 
-### macOS
-
-macOS users can install ZzClawTerm with Homebrew:
-
-```bash
-brew install nyakang/zzclawterm/zzclawterm
-```
-
-This uses the [`nyakang/homebrew-zzclawterm`](https://github.com/nyakang/homebrew-zzclawterm) tap and installs the `zzclawterm` cask. You can also download the `.dmg` installer from [zzclawterm.app](https://zzclawterm.app) or [Releases](https://github.com/nyakang/zzclawterm/releases), then drag ZzClawTerm into `/Applications`.
-
-ZzClawTerm is currently not signed with an Apple Developer certificate. If macOS reports that the app is damaged or cannot be opened after installation, remove the quarantine attribute and open it again:
-
-```bash
-sudo xattr -cr /Applications/ZzClawTerm.app
-```
-
-### Arch Linux / AUR
-
-Arch Linux users can install ZzClawTerm from the AUR:
-
-```bash
-yay -S zzclawterm-bin
-```
-
-Or with `paru`:
-
-```bash
-paru -S zzclawterm-bin
-```
-
-You can also build it manually from the AUR repository:
-
-```bash
-git clone https://aur.archlinux.org/zzclawterm-bin.git
-cd zzclawterm-bin
-makepkg -si
-```
-
-AUR package: [`zzclawterm-bin`](https://aur.archlinux.org/packages/zzclawterm-bin)
-
-> `zzclawterm-bin` is a community-maintained binary AUR package. If the AUR package has not yet caught up with the latest release, download the official package from [Releases](https://github.com/nyakang/zzclawterm/releases).
-
-
 ## Prerequisites for Development
 
 - Rust stable via [rustup](https://rustup.rs/)
@@ -350,8 +291,8 @@ AUR package: [`zzclawterm-bin`](https://aur.archlinux.org/packages/zzclawterm-bi
 ## Development
 
 ```bash
-git clone https://github.com/nyakang/zzclawterm.git
-cd zzclawterm
+git clone https://github.com/jackfahdin/ZzClawTerm.git
+cd ZzClawTerm
 cargo run -p zzclawterm-app --bin zzclawterm
 ```
 
@@ -399,21 +340,7 @@ If ZzClawTerm helps your daily development, operations, or remote terminal workf
 <a name="contributors"></a>
 # Contributors
 
-<a href="https://github.com/nyakang/zzclawterm/graphs/contributors">
-  <img src="https://contrib-wall.coderkang.workers.dev/image?snapshot=EEZNlyhjBOrARLki-MUhXqKk&amp;sealed_token=eyJ2IjoxLCJ0eXBlIjoic25hcHNob3QiLCJzbmFwc2hvdCI6IkVFWk5seWhqQk9yQVJMa2ktTVVoWHFLayIsImV4cCI6MTgxNTAzNjQ0NH0.UwegiwfiT3KSKQ17n5ivt24EFwAtoaHZGRwx97t0ODA&amp;sealed_github_token=A6pS93BW-53hz_Cs.8rPY0yM6koNS_UowTbu8qkWzmPLRco8HJRJO2_yp5MZH9yz9o1Ob2g5MUL4aLFK24gjbDexjdErw6eR72ruRbNcsFciYuM4DghLZJgi9V5D9f1-_xFT-sGYK6ibc1A4aWz8EyvFIQo0byPAXv-d410cJmhwsH-bqc963L8J-z0kU6oIi-2zCSszxllze23WmJsWnTJBFUBrQbllg5cLwuHm6q-BMkjoVxChLdOMVwEs" alt="Contributors" />
-</a>
-
----
-
-## Star History
-
-<a href="https://www.star-history.com/?repos=nyakang%2Fzzclawterm&type=date&legend=top-left">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=nyakang/zzclawterm&type=date&theme=dark&legend=top-left&sealed_token=B9FcRzP_4KoFVgTzgY_L9J4F1huRnhx9N962VMQBHjFsF-VtiApJNnKYWg5IaJDZtDm7iCd3epIU3uEZTSG2XVoU8jVssH-ge-gPjPGq5cRz9xtF2N_piA" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=nyakang/zzclawterm&type=date&legend=top-left&sealed_token=B9FcRzP_4KoFVgTzgY_L9J4F1huRnhx9N962VMQBHjFsF-VtiApJNnKYWg5IaJDZtDm7iCd3epIU3uEZTSG2XVoU8jVssH-ge-gPjPGq5cRz9xtF2N_piA" />
-   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=nyakang/zzclawterm&type=date&legend=top-left&sealed_token=B9FcRzP_4KoFVgTzgY_L9J4F1huRnhx9N962VMQBHjFsF-VtiApJNnKYWg5IaJDZtDm7iCd3epIU3uEZTSG2XVoU8jVssH-ge-gPjPGq5cRz9xtF2N_piA" />
- </picture>
-</a>
+[GitHub](https://github.com/jackfahdin/ZzClawTerm/graphs/contributors)
 
 ---
 

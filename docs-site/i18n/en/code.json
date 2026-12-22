@@ -59,8 +59,8 @@
   "功能展示": {
     "message": "Feature showcase"
   },
-  "他们这么说": {
-    "message": "What users say"
+  "上游项目 NyaTerm 的用户反馈": {
+    "message": "Feedback on the upstream project, NyaTerm"
   },
   "工作区": {
     "message": "Workspace"
@@ -539,8 +539,8 @@
   "从 1.x 升级前，请先阅读 {guide}。": {
     "message": "Before upgrading from 1.x, read the {guide}."
   },
-  "macOS 12 及以上。也可以用 Homebrew 安装：{command}": {
-    "message": "macOS 12 or later. Also available through Homebrew: {command}"
+  "macOS 12 及以上。": {
+    "message": "macOS 12 or later."
   },
   "应用尚未使用 Apple 开发者证书签名。如果系统提示已损坏或无法打开，请执行 {command}": {
     "message": "The app is not yet signed with an Apple Developer certificate. If macOS reports it as damaged or refuses to open it, run {command}"
@@ -551,8 +551,8 @@
   "glibc 2.31 兼容包": {
     "message": "glibc 2.31 compatibility packages"
   },
-  "Ubuntu 20.04 请使用 {compat}；Arch Linux 可以从 AUR 安装 {aur}。": {
-    "message": "On Ubuntu 20.04, use the {compat}. Arch Linux users can install {aur} from the AUR."
+  "Ubuntu 20.04 请使用 {compat}。": {
+    "message": "On Ubuntu 20.04, use the {compat}."
   },
   "下载适用于 Windows、macOS 和 Linux 的 ZzClawTerm 安装包": {
     "message": "Download ZzClawTerm packages for Windows, macOS and Linux"
