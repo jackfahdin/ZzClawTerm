@@ -2,13 +2,13 @@ use crate::details::ConnectionDetailRow;
 use gpui::{
     ClipboardItem, IntoElement, RenderOnce, SharedString, Window, div, prelude::*, px, rgb,
 };
-use zzclawterm_ui::NyaIconButton;
-use zzclawterm_ui::notification::{NyaNotificationKind, NyaNotificationWindowExt as _};
+use zzclawterm_ui::ZzClawIconButton;
+use zzclawterm_ui::notification::{ZzClawNotificationKind, ZzClawNotificationWindowExt as _};
 use rust_i18n::t;
 use std::sync::Arc;
 /// Interactive label/value card shown after hovering a saved connection.
 ///
-/// `NyaHoverCard` keeps this content open while the pointer crosses from the
+/// `ZzClawHoverCard` keeps this content open while the pointer crosses from the
 /// connection name, so copy buttons remain reachable just like Tauri's
 /// hoverable TooltipContent.
 #[derive(IntoElement)]
@@ -72,7 +72,7 @@ impl RenderOnce for ConnectionDetailsHoverCard {
                     .items_center()
                     .justify_center()
                     .child(
-                        NyaIconButton::new(format!("{copy_id}-button"), "icons/copy.svg")
+                        ZzClawIconButton::new(format!("{copy_id}-button"), "icons/copy.svg")
                             .icon_size(px(12.))
                             .tooltip(t!("savedConnections.copy").to_string())
                             .on_click(move |_, window, cx| {
@@ -82,7 +82,7 @@ impl RenderOnce for ConnectionDetailsHoverCard {
                                 ));
                                 window.notify_operation(
                                     "copy-connection-detail",
-                                    NyaNotificationKind::Success,
+                                    ZzClawNotificationKind::Success,
                                     t!("common.copied").to_string(),
                                     cx,
                                 );
@@ -103,7 +103,7 @@ impl RenderOnce for ConnectionDetailsHoverCard {
                     .items_center()
                     .justify_center()
                     .child(
-                        NyaIconButton::new(format!("{share_id}-button"), "icons/share.svg")
+                        ZzClawIconButton::new(format!("{share_id}-button"), "icons/share.svg")
                             .icon_size(px(12.))
                             .size(px(20.))
                             .tooltip(t!("savedConnections.share").to_string())
@@ -114,7 +114,7 @@ impl RenderOnce for ConnectionDetailsHoverCard {
                                 ));
                                 window.notify_operation(
                                     "share-connection-detail",
-                                    NyaNotificationKind::Success,
+                                    ZzClawNotificationKind::Success,
                                     t!("common.copied").to_string(),
                                     cx,
                                 );
@@ -175,7 +175,7 @@ mod hover_card_tests {
         Keystroke, Modifiers, ParentElement as _, Render, StatefulInteractiveElement as _,
         Styled as _, TestAppContext, Window, div, prelude::FluentBuilder as _, px,
     };
-    use zzclawterm_ui::{NyaHoverCard, NyaPopoverAlign, NyaPopoverPlacement};
+    use zzclawterm_ui::{ZzClawHoverCard, ZzClawPopoverAlign, ZzClawPopoverPlacement};
 
     use zzclawterm_ui::{apply_component_theme, theme_palette};
 
@@ -220,7 +220,7 @@ mod hover_card_tests {
                 .when(self.at_right_edge, |this| this.justify_end())
                 .on_click(move |_, _, _| parent_clicks.set(parent_clicks.get() + 1))
                 .child(
-                    NyaHoverCard::new(
+                    ZzClawHoverCard::new(
                         "connection-details-hover-card-test",
                         div()
                             .debug_selector(|| "connection-details-hover-card-trigger-test".into())
@@ -232,8 +232,8 @@ mod hover_card_tests {
                             theme_palette("github-dark"),
                         ),
                     )
-                    .placement(NyaPopoverPlacement::Right)
-                    .align(NyaPopoverAlign::Center)
+                    .placement(ZzClawPopoverPlacement::Right)
+                    .align(ZzClawPopoverAlign::Center)
                     .offset(px(6.))
                     .appearance(false)
                     .open_delay(Duration::from_millis(10))

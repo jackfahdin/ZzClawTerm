@@ -1,7 +1,7 @@
 use gpui::{App, Entity, IntoElement, Window, div, prelude::*, px};
-use zzclawterm_ui::{NyaDocumentEditor, NyaDocumentEditorState};
+use zzclawterm_ui::{ZzClawDocumentEditor, ZzClawDocumentEditorState};
 pub fn editor_surface(
-    document: &Entity<NyaDocumentEditorState>,
+    document: &Entity<ZzClawDocumentEditorState>,
     font: gpui::Font,
     font_size: f32,
     on_save: impl Fn(&mut Window, &mut App) + 'static,
@@ -19,6 +19,6 @@ pub fn editor_surface(
                 cx.stop_propagation();
             }
         })
-        .child(NyaDocumentEditor::new(document))
+        .child(ZzClawDocumentEditor::new(document))
         .into_any_element()
 }

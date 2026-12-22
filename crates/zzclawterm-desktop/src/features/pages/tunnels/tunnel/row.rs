@@ -11,7 +11,7 @@ use crate::features::{
 use crate::widgets::status_pill;
 use zzclawterm_core::{TunnelConfig, truncate_preview};
 use zzclawterm_transport::{SshTunnelInfo, SshTunnelStatus};
-use zzclawterm_ui::NyaSwitch;
+use zzclawterm_ui::ZzClawSwitch;
 
 pub(in crate::features::pages::tunnels) struct TunnelNetworkRow<'a> {
     pub tunnel: &'a TunnelConfig,
@@ -169,7 +169,7 @@ fn network_switch_button(
     on: bool,
     on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
 ) -> impl IntoElement {
-    NyaSwitch::new(id.into())
+    ZzClawSwitch::new(id.into())
         .checked(on)
         .on_click(move |_, window, cx| {
             on_click(&ClickEvent::default(), window, cx);

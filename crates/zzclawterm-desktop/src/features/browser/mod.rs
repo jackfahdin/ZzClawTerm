@@ -26,7 +26,7 @@ use std::time::Instant;
 use futures::channel::mpsc::UnboundedReceiver;
 use gpui::Entity;
 use zzclawterm_core::runtime::wake::{ANY_INTEREST, EventWake};
-use zzclawterm_ui::NyaInputState;
+use zzclawterm_ui::ZzClawInputState;
 
 use zzclawterm_browser::{
     BrowserCommand, BrowserEvent, BrowserHelper, DEFAULT_HEARTBEAT, PhysicalRect, SurfaceState,
@@ -147,12 +147,12 @@ pub(crate) struct BrowserTab {
     pub zoom_milli: u32,
     /// Address bar text box, owned by the tab so focus and caret survive a
     /// repaint. `None` only before the tab was given a window context.
-    pub address: Option<Entity<NyaInputState>>,
+    pub address: Option<Entity<ZzClawInputState>>,
     /// What the address box currently shows. Compared against `url` so an
     /// incoming address update can fill the box without fighting the caret.
     pub address_shown: String,
     /// Find bar text box, created the first time the bar is shown.
-    pub find_input: Option<Entity<NyaInputState>>,
+    pub find_input: Option<Entity<ZzClawInputState>>,
     /// Whether the find bar is open.
     pub find_visible: bool,
     /// Last query searched in this page, so reopening the bar keeps it.

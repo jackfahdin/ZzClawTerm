@@ -26,9 +26,9 @@ use zzclawterm_core::KeywordHighlightRule;
 use zzclawterm_core::regex_engine::RegexEnginePolicy;
 use zzclawterm_terminal_gpui::keywords::validation::KeywordPatternDiagnostic;
 use zzclawterm_ui::{
-    ChildWindowSlot, ColorSelect, IconName, NyaButton, NyaButtonVariant, NyaColorPickerEvent,
-    NyaColorPickerState, NyaIcon, NyaInputEvent, NyaInputShell, NyaInputState, NyaList,
-    NyaListState as ListState, NyaScrollable, NyaTooltip, NyaWindowHandle, activate_child_window,
+    ChildWindowSlot, ColorSelect, IconName, ZzClawButton, ZzClawButtonVariant, ZzClawColorPickerEvent,
+    ZzClawColorPickerState, ZzClawIcon, ZzClawInputEvent, ZzClawInputShell, ZzClawInputState, ZzClawList,
+    ZzClawListState as ListState, ZzClawScrollable, ZzClawTooltip, ZzClawWindowHandle, activate_child_window,
     nya_root,
 };
 use rust_i18n::t;
@@ -54,7 +54,7 @@ pub(super) enum RuleScope {
 /// `{rule_id}:{field}` so a control survives refreshes for the same rule.
 #[derive(Default)]
 struct PopupColorPickerControls {
-    fields: HashMap<String, (Entity<NyaColorPickerState>, Subscription, String)>,
+    fields: HashMap<String, (Entity<ZzClawColorPickerState>, Subscription, String)>,
 }
 
 impl PopupColorPickerControls {
@@ -108,7 +108,7 @@ impl PopupColorPickerControls {
                     continue;
                 }
                 let picker = cx.new(|cx| {
-                    let mut state = NyaColorPickerState::new(window, cx);
+                    let mut state = ZzClawColorPickerState::new(window, cx);
                     if let Some(bytes) = zzclawterm_core::themes::parse_color(&value) {
                         state = state.default_value(rgba(u32::from_be_bytes(bytes)));
                     }
@@ -116,7 +116,7 @@ impl PopupColorPickerControls {
                 });
                 let rule_id = rule.id.clone();
                 let subscription = cx.subscribe(&picker, move |this, _, event, cx| {
-                    let NyaColorPickerEvent::Change(color) = event;
+                    let ZzClawColorPickerEvent::Change(color) = event;
                     let value = match color {
                         Some(color) => {
                             let c = gpui::Rgba::from(*color);
@@ -147,7 +147,7 @@ impl PopupColorPickerControls {
     }
 
     fn apply_value(
-        picker: &Entity<NyaColorPickerState>,
+        picker: &Entity<ZzClawColorPickerState>,
         value: &str,
         window: &mut Window,
         cx: &mut Context<KeywordHighlightWindow>,
@@ -165,7 +165,7 @@ impl PopupColorPickerControls {
         &self,
         rule_id: &str,
         field: KeywordHighlightEditorField,
-    ) -> Option<&Entity<NyaColorPickerState>> {
+    ) -> Option<&Entity<ZzClawColorPickerState>> {
         self.fields
             .get(&Self::control_key(rule_id, field))
             .map(|(picker, _, _)| picker)
@@ -280,7 +280,7 @@ fn open_editor(app: Entity<ZzClawTermApp>, session_id: String, prefill: String, 
     let parent = app.read(cx).shell.main_window();
     let options = child_window_options(&spec, parent, cx);
     let view_app = app.clone();
-    let result: anyhow::Result<NyaWindowHandle> =
+    let result: anyhow::Result<ZzClawWindowHandle> =
         cx.open_window_sync(options, move |window, cx| {
             if let Some(parent) = parent {
                 zzclawterm_ui::sizing::inherit_window_metrics(parent.into(), window, cx);
@@ -344,7 +344,7 @@ struct KeywordHighlightWindow {
     list: Option<Entity<ListState<KeywordListDelegate>>>,
     selected: Option<String>,
     indexes: [RuleDraftIndex; 2],
-    inputs: Vec<Entity<NyaInputState>>,
+    inputs: Vec<Entity<ZzClawInputState>>,
     color_pickers: PopupColorPickerControls,
     detail_scroll: ScrollHandle,
     focus: FocusHandle,
@@ -387,7 +387,7 @@ impl KeywordHighlightWindow {
         let inputs = (0..2)
             .map(|index| {
                 cx.new(|cx| {
-                    let input = NyaInputState::new(cx, String::new());
+                    let input = ZzClawInputState::new(cx, String::new());
                     if index == 1 {
                         input.multi_line(Some(4))
                     } else {
@@ -399,7 +399,7 @@ impl KeywordHighlightWindow {
         let mut subscriptions = Vec::new();
         for (index, input) in inputs.iter().enumerate() {
             subscriptions.push(cx.subscribe(input, move |this, _, event, cx| {
-                if let NyaInputEvent::Changed(text) = event {
+                if let ZzClawInputEvent::Changed(text) = event {
                     this.edit_field(index, text.clone(), cx);
                 }
             }));
@@ -1540,7 +1540,7 @@ impl KeywordHighlightWindow {
                         .text_color(rgb(palette.text_muted))
                         .child(t!("settings.keywordHighlightRuleName")),
                 )
-                .child(NyaInputShell::new("keyword-field-0", &self.inputs[0]).height(px(32.))),
+                .child(ZzClawInputShell::new("keyword-field-0", &self.inputs[0]).height(px(32.))),
         );
         form = form.child(
             div()
@@ -1568,7 +1568,7 @@ impl KeywordHighlightWindow {
                 })
                 .child({
                     let editor = cx.entity().downgrade();
-                    let mut patterns = NyaInputShell::new("keyword-field-1", &self.inputs[1])
+                    let mut patterns = ZzClawInputShell::new("keyword-field-1", &self.inputs[1])
                         .multi_line()
                         .height(px(104.))
                         .bottom_right(keyword_match_option_toggles(
@@ -1764,8 +1764,8 @@ impl Render for KeywordHighlightWindow {
         let mut footer_leading = div().flex().items_center().gap_3().flex_1().min_w_0();
         if !wide && self.detail {
             footer_leading = footer_leading.child(
-                NyaButton::new("keyword-back", t!("common.back"))
-                    .variant(NyaButtonVariant::Ghost)
+                ZzClawButton::new("keyword-back", t!("common.back"))
+                    .variant(ZzClawButtonVariant::Ghost)
                     .on_click(cx.listener(|this, _, _, cx| {
                         this.detail = false;
                         cx.notify();
@@ -1774,7 +1774,7 @@ impl Render for KeywordHighlightWindow {
         }
         if (self.error.is_some() || self.session_error().is_some()) && !self.saving {
             footer_leading = footer_leading.child(
-                NyaButton::new("keyword-reload", t!("terminalCtx.ruleReload"))
+                ZzClawButton::new("keyword-reload", t!("terminalCtx.ruleReload"))
                     .on_click(cx.listener(|this, _, _, cx| this.reload(cx))),
             );
         }
@@ -1894,7 +1894,7 @@ impl KeywordHighlightWindow {
             return div().into_any_element();
         };
         let palette = self.palette;
-        NyaList::new(list)
+        ZzClawList::new(list)
             .search_placeholder(t!("terminalCtx.ruleSearch"))
             .h_full()
             .min_h_0()
@@ -1999,11 +1999,11 @@ fn popup_footer_button(
     disabled: bool,
     on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
 ) -> impl IntoElement {
-    NyaButton::new(id, label)
+    ZzClawButton::new(id, label)
         .variant(if primary {
-            NyaButtonVariant::Primary
+            ZzClawButtonVariant::Primary
         } else {
-            NyaButtonVariant::Secondary
+            ZzClawButtonVariant::Secondary
         })
         .height(px(32.))
         .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
@@ -2048,7 +2048,7 @@ fn pattern_error_notice(
         .text_color(rgb(palette.danger))
         .tooltip(move |window, cx| {
             let text = error.clone();
-            NyaTooltip::element(move |_, _| {
+            ZzClawTooltip::element(move |_, _| {
                 div()
                     .max_w(px(320.))
                     .whitespace_normal()
@@ -2082,7 +2082,7 @@ fn pattern_engine_badge(
         .text_color(rgb(palette.text_muted))
         .tooltip(move |window, cx| {
             let text = hint.clone();
-            NyaTooltip::element(move |_, _| {
+            ZzClawTooltip::element(move |_, _| {
                 div()
                     .max_w(px(280.))
                     .whitespace_normal()
@@ -2118,9 +2118,9 @@ fn unsaved_changes_notice(
         .text_color(rgb(palette.warning))
         .cursor_pointer()
         .hover(move |this| this.bg(rgba((palette.warning << 8) | 0x33)))
-        .tooltip(move |window, cx| NyaTooltip::new(tooltip.clone()).build(window, cx))
+        .tooltip(move |window, cx| ZzClawTooltip::new(tooltip.clone()).build(window, cx))
         .child(
-            NyaIcon::new(IconName::CircleAlert)
+            ZzClawIcon::new(IconName::CircleAlert)
                 .size(px(13.))
                 .text_color(rgb(palette.warning)),
         )
@@ -2158,8 +2158,8 @@ fn popup_icon_button(
         .justify_center()
         .rounded_sm()
         .text_color(rgb(idle))
-        .child(NyaIcon::new(icon).size(px(14.)).text_color(rgb(idle)))
-        .tooltip(move |window, cx| NyaTooltip::new(tooltip.clone()).build(window, cx))
+        .child(ZzClawIcon::new(icon).size(px(14.)).text_color(rgb(idle)))
+        .tooltip(move |window, cx| ZzClawTooltip::new(tooltip.clone()).build(window, cx))
         .when(enabled, |this| {
             this.cursor_pointer()
                 .hover(move |this| this.bg(hover_bg))
@@ -2185,7 +2185,7 @@ fn rule_hints_help(palette: ThemePalette) -> impl IntoElement {
         .cursor_pointer()
         .hover(move |this| this.bg(hover_bg))
         .tooltip(move |window, cx| {
-            NyaTooltip::element(move |_, _| {
+            ZzClawTooltip::element(move |_, _| {
                 div()
                     .flex()
                     .flex_col()
@@ -2199,7 +2199,7 @@ fn rule_hints_help(palette: ThemePalette) -> impl IntoElement {
             .build(window, cx)
         })
         .child(
-            NyaIcon::new(IconName::CircleQuestionMark)
+            ZzClawIcon::new(IconName::CircleQuestionMark)
                 .size(px(16.))
                 .text_color(rgb(idle)),
         )
@@ -2823,7 +2823,7 @@ mod tests {
             true,
         );
 
-        let ix = zzclawterm_ui::NyaIndexPath::new(0).section(super::list::SESSION_SECTION);
+        let ix = zzclawterm_ui::ZzClawIndexPath::new(0).section(super::list::SESSION_SECTION);
         // Nothing is being dragged, so there is no pending drop.
         assert!(delegate.pending_drop(ix).is_none());
 
@@ -3121,7 +3121,7 @@ mod native_probe {
                             };
                             list.update(cx, |list, cx| {
                                 list.delegate_mut().update_drop_target(
-                                    zzclawterm_ui::NyaIndexPath::new(0)
+                                    zzclawterm_ui::ZzClawIndexPath::new(0)
                                         .section(super::list::SESSION_SECTION),
                                     Some(super::list::DropPosition::After),
                                 );

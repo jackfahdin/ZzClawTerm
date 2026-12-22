@@ -16,7 +16,7 @@ use gpui::{
     uniform_list,
 };
 use zzclawterm_transport::ping::PingResult;
-use zzclawterm_ui::{NyaContextMenu, NyaMenuItem, NyaScrollable, NyaTooltip, ThemePalette};
+use zzclawterm_ui::{ZzClawContextMenu, ZzClawMenuItem, ZzClawScrollable, ZzClawTooltip, ThemePalette};
 use rust_i18n::t;
 
 /// 5 档 cell 状态
@@ -214,7 +214,7 @@ fn ping_cell(
         .justify_center()
         .child(ip.to_string());
     if let Some(tooltip) = cell_tooltip(result) {
-        cell = cell.tooltip(move |window, cx| NyaTooltip::new(tooltip.clone()).build(window, cx));
+        cell = cell.tooltip(move |window, cx| ZzClawTooltip::new(tooltip.clone()).build(window, cx));
     }
 
     // Only a host that answered is worth scanning; a pending or timed out cell
@@ -227,12 +227,12 @@ fn ping_cell(
     let ports_ip = ip.to_string();
     let ports_action = actions.port_scan.clone();
     let items = vec![
-        NyaMenuItem::action(t!("networktools.ping.menu.networkScan").to_string())
+        ZzClawMenuItem::action(t!("networktools.ping.menu.networkScan").to_string())
             .on_click(move |_, _, cx| scan_action(scan_ip.clone(), cx)),
-        NyaMenuItem::action(t!("networktools.ping.menu.portScan").to_string())
+        ZzClawMenuItem::action(t!("networktools.ping.menu.portScan").to_string())
             .on_click(move |_, _, cx| ports_action(ports_ip.clone(), cx)),
     ];
-    NyaContextMenu::new(cell, items).into_any_element()
+    ZzClawContextMenu::new(cell, items).into_any_element()
 }
 
 /// Render the grid for `targets`. Results are read from the application state

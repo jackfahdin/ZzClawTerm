@@ -3,7 +3,7 @@ use crate::features::file_manager::pane::{PaneEndpoint, PaneId};
 use crate::features::file_manager::workspace::FileManagerWorkspace;
 use crate::theme::ThemePalette;
 use gpui::{AnyElement, Context, IntoElement, div, prelude::*, px, rgb};
-use zzclawterm_ui::{NyaDropdownMenu, NyaMenuItem, NyaSearchInput};
+use zzclawterm_ui::{ZzClawDropdownMenu, ZzClawMenuItem, ZzClawSearchInput};
 use rust_i18n::t;
 
 impl FileManagerWorkspace {
@@ -23,7 +23,7 @@ impl FileManagerWorkspace {
         let items = choices
             .into_iter()
             .map(|(choice, label)| {
-                NyaMenuItem::action(label)
+                ZzClawMenuItem::action(label)
                     .checked(choice == endpoint)
                     .on_click(cx.listener(move |this, _, window, cx| {
                         let id = this.id.clone();
@@ -35,7 +35,7 @@ impl FileManagerWorkspace {
                     }))
             })
             .collect::<Vec<_>>();
-        let source_menu = NyaDropdownMenu::new(format!("fm-source-{}-{}", self.id, pane.as_str()))
+        let source_menu = ZzClawDropdownMenu::new(format!("fm-source-{}-{}", self.id, pane.as_str()))
             .select_trigger()
             .tooltip(source.clone())
             .label(source)
@@ -218,7 +218,7 @@ impl FileManagerWorkspace {
                     );
                     toolbar.child(zzclawterm_ui::file_navigation::search_overlay(
                         palette,
-                        NyaSearchInput::new(
+                        ZzClawSearchInput::new(
                             format!("fm-search-input-{}", pane.as_str()),
                             &self.inputs(pane).search,
                         )

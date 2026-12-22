@@ -1,5 +1,5 @@
 use gpui::{Context, IntoElement, Window};
-use zzclawterm_ui::NyaDialogWindowExt as _;
+use zzclawterm_ui::ZzClawDialogWindowExt as _;
 
 use super::UpdateCheckKind;
 use crate::features::ZzClawTermApp;

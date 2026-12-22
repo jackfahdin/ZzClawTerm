@@ -28,7 +28,7 @@ use chrome::ShellChromeState;
 use diagnostics::ShellDiagnosticState;
 use gpui::{AnyView, ScrollHandle};
 use navigation::{ShellNavigationState, ShellSettingsNavigationState};
-use zzclawterm_ui::NyaWindowHandle;
+use zzclawterm_ui::ZzClawWindowHandle;
 use panels::ShellPanelState;
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
@@ -56,7 +56,7 @@ pub(in crate::features) struct ShellFeatureState {
     /// `cx.active_window()` is whatever the platform focused, which is the wrong
     /// answer when a child window opens from a background event. Child windows
     /// need this one to pick the display and the placement to open on.
-    main_window: Option<NyaWindowHandle>,
+    main_window: Option<ZzClawWindowHandle>,
     tab_strip_motion: HashMap<Option<String>, Rc<RefCell<super::tab_reorder::TabReorderMotion>>>,
     tab_strip_views: HashMap<Option<String>, AnyView>,
 }
@@ -189,7 +189,7 @@ impl ShellFeatureState {
     }
 
     /// The window `ZzClawTermApp` renders in, once the first frame has run.
-    pub(in crate::features) fn main_window(&self) -> Option<NyaWindowHandle> {
+    pub(in crate::features) fn main_window(&self) -> Option<ZzClawWindowHandle> {
         self.main_window
     }
 
@@ -197,7 +197,7 @@ impl ShellFeatureState {
     ///
     /// Only ever set once: `ZzClawTermApp` renders in exactly one window, and a
     /// child window's root is a different view type so it cannot land here.
-    pub(in crate::features) fn remember_main_window(&mut self, handle: NyaWindowHandle) {
+    pub(in crate::features) fn remember_main_window(&mut self, handle: ZzClawWindowHandle) {
         if self.main_window.is_none() {
             self.main_window = Some(handle);
         }

@@ -15,7 +15,7 @@ use gpui::{
     EntityId, FontWeight, IntoElement, Pixels, Point, SharedString, SpringAnimation, SpringConfig,
     SpringPlayback, WeakEntity, Window, canvas, deferred, div, prelude::*, px, rgb,
 };
-use zzclawterm_ui::{NyaSelectOption, NyaTooltip, icons::mono_icon};
+use zzclawterm_ui::{ZzClawSelectOption, ZzClawTooltip, icons::mono_icon};
 
 use crate::features::settings::spacing::TerminalSpacing;
 use crate::features::{
@@ -40,7 +40,7 @@ struct AppearanceFontStackPresentation {
     fonts: Arc<[String]>,
     layout: Rc<Cell<Option<FontStackLayout>>>,
     normalized_options: Arc<HashMap<String, String>>,
-    select_options: Arc<[NyaSelectOption]>,
+    select_options: Arc<[ZzClawSelectOption]>,
     primary_label: String,
     fallback_label: String,
     remove_label: String,
@@ -469,7 +469,7 @@ impl SettingsPanel {
                                 .gap_2()
                                 .child(
                                     div().flex_1().min_w_0().child(
-                                        zzclawterm_ui::NyaSlider::new(slider)
+                                        zzclawterm_ui::ZzClawSlider::new(slider)
                                             .accessibility_label(label.clone())
                                             .tab_stop(true)
                                             .w_full(),
@@ -482,7 +482,7 @@ impl SettingsPanel {
                                         .child(self.existing_number_input_box(field.input_id())),
                                 )
                                 .child(
-                                    zzclawterm_ui::NyaButton::new(format!("reset-{key}"), "")
+                                    zzclawterm_ui::ZzClawButton::new(format!("reset-{key}"), "")
                                         .form_control()
                                         .icon("icons/fe/refresh.svg")
                                         .tooltip(t!("settings.resetSpacing"))
@@ -950,13 +950,13 @@ impl SettingsPanel {
         };
         let mut options = Vec::new();
         if terminal {
-            options.push(NyaSelectOption::new(
+            options.push(ZzClawSelectOption::new(
                 FOLLOW_UI_THEME_VALUE,
                 t!("settings.followUiTheme"),
             ));
         }
         for (theme_id, name) in self.settings.theme_options.iter().cloned() {
-            options.push(NyaSelectOption::new(theme_id, name));
+            options.push(ZzClawSelectOption::new(theme_id, name));
         }
         let selected = current
             .map(|theme| {
@@ -989,7 +989,7 @@ impl SettingsPanel {
         };
         let options = ["1", "3", "4.5", "7", "21"]
             .into_iter()
-            .map(|ratio| NyaSelectOption::new(ratio, label_for(ratio)))
+            .map(|ratio| ZzClawSelectOption::new(ratio, label_for(ratio)))
             .collect();
         self.select_control(id, options, Some(current.to_string()), false, cx)
     }
@@ -1014,7 +1014,7 @@ impl SettingsPanel {
         };
         let options = ["cover", "contain", "stretch", "tile"]
             .into_iter()
-            .map(|fit| NyaSelectOption::new(fit, label_for(fit)))
+            .map(|fit| ZzClawSelectOption::new(fit, label_for(fit)))
             .collect();
         self.select_control(id, options, Some(current.to_string()), !enabled, cx)
     }
@@ -1044,7 +1044,7 @@ impl SettingsPanel {
         };
         let options = [300_u16, 400, 500, 600, 700, 800]
             .into_iter()
-            .map(|weight| NyaSelectOption::new(weight.to_string(), label_for(weight)))
+            .map(|weight| ZzClawSelectOption::new(weight.to_string(), label_for(weight)))
             .collect();
         let selected = match current {
             300 => 300,
@@ -1071,7 +1071,7 @@ impl SettingsPanel {
         };
         let options = ["block", "underline", "bar"]
             .into_iter()
-            .map(|style| NyaSelectOption::new(style, label_for(style)))
+            .map(|style| ZzClawSelectOption::new(style, label_for(style)))
             .collect();
         self.settings_choice_control(id, options, current, cx)
     }
@@ -1119,7 +1119,7 @@ fn appearance_icon_text_button(
     label: impl Into<SharedString>,
     on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
 ) -> impl IntoElement {
-    zzclawterm_ui::NyaButton::new(id, label)
+    zzclawterm_ui::ZzClawButton::new(id, label)
         .form_control()
         .icon(icon_path)
         .text_color(rgb(if icon_path == "icons/fe/delete.svg" {
@@ -1166,7 +1166,7 @@ fn appearance_font_drag_handle(
         } else {
             CursorStyle::OpenHand
         })
-        .tooltip(move |window, cx| NyaTooltip::new(tooltip.clone()).build(window, cx))
+        .tooltip(move |window, cx| ZzClawTooltip::new(tooltip.clone()).build(window, cx))
         .on_drag(drag, move |drag, _, window, cx| {
             window.defer(cx, |window, cx| {
                 cx.set_active_drag_cursor_style(CursorStyle::ClosedHand, window);
@@ -1230,7 +1230,7 @@ fn appearance_icon_button(
     tooltip: impl Into<SharedString>,
     on_click: AppearanceClickHandler,
 ) -> impl IntoElement {
-    zzclawterm_ui::NyaButton::new(id, "")
+    zzclawterm_ui::ZzClawButton::new(id, "")
         .form_control()
         .icon(icon_path)
         .text_color(rgb(palette.danger))

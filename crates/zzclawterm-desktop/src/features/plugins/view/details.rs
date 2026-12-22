@@ -2,7 +2,7 @@ use gpui::{
     Context, Div, FontWeight, InteractiveElement, IntoElement, ParentElement, Styled, div, px, rgb,
 };
 use zzclawterm_core::plugins::management::PluginKey;
-use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaScrollable, NyaTabItem, NyaTabs, NyaTabsVariant};
+use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawScrollable, ZzClawTabItem, ZzClawTabs, ZzClawTabsVariant};
 use rust_i18n::t;
 
 use crate::features::plugins::projection::entries;
@@ -30,15 +30,15 @@ impl PluginPanel {
         let plugin = snapshot.plugins.iter().find(|plugin| plugin.id == key.id());
         let has_tools = matches!(key, PluginKey::Wasm(_)) && entry.installed;
         let detail_tab = self.detail_tab.min(if has_tools { 3 } else { 1 });
-        let mut tabs = NyaTabs::new("plugin-detail-tabs")
-            .variant(NyaTabsVariant::Underline)
+        let mut tabs = ZzClawTabs::new("plugin-detail-tabs")
+            .variant(ZzClawTabsVariant::Underline)
             .selected_index(detail_tab)
-            .item(NyaTabItem::new(t!("plugins.overview")))
-            .item(NyaTabItem::new(t!("plugins.information")));
+            .item(ZzClawTabItem::new(t!("plugins.overview")))
+            .item(ZzClawTabItem::new(t!("plugins.information")));
         if has_tools {
             tabs = tabs
-                .item(NyaTabItem::new(t!("plugins.permissionsSection")))
-                .item(NyaTabItem::new(t!("plugins.tools")));
+                .item(ZzClawTabItem::new(t!("plugins.permissionsSection")))
+                .item(ZzClawTabItem::new(t!("plugins.tools")));
         }
         tabs = tabs.on_select(cx.listener(|this, index: &usize, _, cx| {
             this.detail_tab = *index;
@@ -54,9 +54,9 @@ impl PluginPanel {
             if entry.enabled {
                 let key = key.clone();
                 actions = actions.child(
-                    NyaButton::new("detail-disable", t!("plugins.disable"))
+                    ZzClawButton::new("detail-disable", t!("plugins.disable"))
                         .small()
-                        .variant(NyaButtonVariant::Secondary)
+                        .variant(ZzClawButtonVariant::Secondary)
                         .disabled(self.process.read(cx).job_busy("\0global"))
                         .on_click(
                             cx.listener(move |this, _, _, cx| this.toggle_entry(&key, false, cx)),
@@ -65,9 +65,9 @@ impl PluginPanel {
             }
             let key = key.clone();
             actions = actions.child(
-                NyaButton::new("detail-uninstall", t!("plugins.uninstall"))
+                ZzClawButton::new("detail-uninstall", t!("plugins.uninstall"))
                     .small()
-                    .variant(NyaButtonVariant::Ghost)
+                    .variant(ZzClawButtonVariant::Ghost)
                     .disabled(self.process.read(cx).job_busy("\0global"))
                     .on_click(cx.listener(move |this, _, _, cx| {
                         this.manage(

@@ -1,6 +1,6 @@
 //! Application window options; shell widgets and placement live in zzclawterm-ui.
 use gpui::{App, WindowOptions};
-use zzclawterm_ui::NyaWindowHandle;
+use zzclawterm_ui::ZzClawWindowHandle;
 pub(in crate::features) use zzclawterm_ui::child_window::shell::{
     ChildWindowChrome, ChildWindowCloseHandler, ChildWindowSpec, child_window_root,
     focus_child_window_shell_if_idle, init_key_bindings, modal_scrim_is_drawn,
@@ -8,7 +8,7 @@ pub(in crate::features) use zzclawterm_ui::child_window::shell::{
 };
 pub(in crate::features) fn child_window_options(
     spec: &ChildWindowSpec,
-    parent: Option<NyaWindowHandle>,
+    parent: Option<ZzClawWindowHandle>,
     cx: &mut App,
 ) -> WindowOptions {
     let decorations = if cfg!(target_os = "linux") {

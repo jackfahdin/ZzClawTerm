@@ -3,7 +3,7 @@ use std::hash::{Hash, Hasher};
 use gpui::{
     AnyElement, AnyView, App, Context, IntoElement, SharedString, Window, div, prelude::*, px, rgb,
 };
-use zzclawterm_ui::{NyaCheckbox, NyaScrollable as _, NyaTooltip};
+use zzclawterm_ui::{ZzClawCheckbox, ZzClawScrollable as _, ZzClawTooltip};
 use rust_i18n::t;
 
 use crate::features::pages::settings::panel::SettingsPanel;
@@ -75,7 +75,7 @@ fn truncated(label: &str, max: usize) -> String {
 /// extremely wide line.
 fn full_text_tooltip(text: String) -> impl Fn(&mut Window, &mut App) -> AnyView + 'static {
     move |window, cx| {
-        NyaTooltip::element({
+        ZzClawTooltip::element({
             let text = text.clone();
             move |_, _| {
                 div()
@@ -102,7 +102,7 @@ fn group_fields_tooltip(
 ) -> impl Fn(&mut Window, &mut App) -> AnyView + 'static {
     move |window, cx| {
         let (listed, remaining) = group_tooltip_fields(&fields);
-        NyaTooltip::element(move |_, _| {
+        ZzClawTooltip::element(move |_, _| {
             let mut column = div().flex().flex_col().gap_1().max_w(px(TOOLTIP_MAX_WIDTH));
             for field in &listed {
                 column = column.child(
@@ -203,7 +203,7 @@ impl SettingsPanel {
 
             let mut toolbar = div().flex().flex_wrap().items_center().gap_2();
             toolbar = toolbar.child(
-                NyaCheckbox::new("sync-conflict-select-all")
+                ZzClawCheckbox::new("sync-conflict-select-all")
                     .label(t!("settings.syncConflictSelectAll"))
                     .checked(all_selected)
                     .indeterminate(selected_count > 0 && !all_selected)
@@ -319,7 +319,7 @@ impl SettingsPanel {
                             .items_center()
                             .gap_2()
                             .child(
-                                NyaCheckbox::new(format!("sync-conflict-group-{group_index}"))
+                                ZzClawCheckbox::new(format!("sync-conflict-group-{group_index}"))
                                     .label(t!("settings.syncConflictSelectGroup"))
                                     .checked(all_members)
                                     .on_click(cx.listener(move |this, checked: &bool, _, cx| {
@@ -434,7 +434,7 @@ impl SettingsPanel {
                             .items_center()
                             .gap_2()
                             .child(
-                                NyaCheckbox::new(format!("sync-conflict-row-{index}"))
+                                ZzClawCheckbox::new(format!("sync-conflict-row-{index}"))
                                     .checked(selection.contains(&index))
                                     .on_click(cx.listener(move |this, checked: &bool, _, cx| {
                                         if *checked {

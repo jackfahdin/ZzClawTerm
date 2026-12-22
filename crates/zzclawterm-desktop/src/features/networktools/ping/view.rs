@@ -12,8 +12,8 @@ use gpui::{
 use zzclawterm_transport::ping::{PingSweepConfig, TargetParseError, parse_targets};
 use zzclawterm_ui::child_window::shell::ChildWindowSpec;
 use zzclawterm_ui::{
-    NyaButton, NyaButtonVariant, NyaDropdownMenu, NyaInputShell, NyaInputState, NyaMenuAnchor,
-    NyaMenuItem, NyaNumberInput, NyaNumberInputOptions, NyaNumberInputState, NyaSwitch,
+    ZzClawButton, ZzClawButtonVariant, ZzClawDropdownMenu, ZzClawInputShell, ZzClawInputState, ZzClawMenuAnchor,
+    ZzClawMenuItem, ZzClawNumberInput, ZzClawNumberInputOptions, ZzClawNumberInputState, ZzClawSwitch,
     activate_child_window, nya_root,
 };
 use rust_i18n::t;
@@ -34,8 +34,8 @@ fn rgb_hex(n: u32) -> Hsla {
     Hsla::from(rgb(n))
 }
 
-fn number_options(min: u32, max: u32) -> NyaNumberInputOptions {
-    NyaNumberInputOptions::default()
+fn number_options(min: u32, max: u32) -> ZzClawNumberInputOptions {
+    ZzClawNumberInputOptions::default()
         .range(f64::from(min), f64::from(max))
         .step(1.0)
 }
@@ -76,12 +76,12 @@ impl LocalIpOption {
 /// Drawer inputs. The number fields are drafts: they are read and clamped into
 /// the transport config only when a scan starts.
 struct PingDrawer {
-    form: Entity<NyaInputState>,
-    count: Entity<NyaNumberInputState>,
-    interval: Entity<NyaNumberInputState>,
-    timeout: Entity<NyaNumberInputState>,
-    concurrency: Entity<NyaNumberInputState>,
-    packet_size: Entity<NyaNumberInputState>,
+    form: Entity<ZzClawInputState>,
+    count: Entity<ZzClawNumberInputState>,
+    interval: Entity<ZzClawNumberInputState>,
+    timeout: Entity<ZzClawNumberInputState>,
+    concurrency: Entity<ZzClawNumberInputState>,
+    packet_size: Entity<ZzClawNumberInputState>,
     /// Local IPv4 addresses, snapshotted off the UI thread on open.
     local_ips: Option<Vec<LocalIpOption>>,
 }
@@ -169,13 +169,13 @@ impl PingWindow {
             .sanitized();
         let placeholder = t!("networktools.ping.drawer.formTarget").to_string();
         let form = cx.new(|cx| {
-            NyaInputState::new(cx, "")
+            ZzClawInputState::new(cx, "")
                 .multi_line(Some(6))
                 .placeholder(placeholder)
         });
-        let number = |value: u64, options: NyaNumberInputOptions, cx: &mut Context<Self>| {
+        let number = |value: u64, options: ZzClawNumberInputOptions, cx: &mut Context<Self>| {
             let seed = value.to_string();
-            cx.new(|cx| NyaNumberInputState::new(cx, seed, options))
+            cx.new(|cx| ZzClawNumberInputState::new(cx, seed, options))
         };
         let count = number(
             u64::from(config.count),
@@ -248,7 +248,7 @@ impl PingWindow {
         let Some(drawer) = self.drawer.as_ref() else {
             return stored.sanitized();
         };
-        let read = |state: &Entity<NyaNumberInputState>, fallback: u64| {
+        let read = |state: &Entity<ZzClawNumberInputState>, fallback: u64| {
             state
                 .read(cx)
                 .value(cx)
@@ -348,7 +348,7 @@ impl Focusable for PingWindow {
 
 fn param_field(
     label: String,
-    state: &Entity<NyaNumberInputState>,
+    state: &Entity<ZzClawNumberInputState>,
     muted: Hsla,
 ) -> impl IntoElement {
     div()
@@ -362,7 +362,7 @@ fn param_field(
                 .text_color(muted)
                 .child(label),
         )
-        .child(NyaNumberInput::new(state))
+        .child(ZzClawNumberInput::new(state))
 }
 
 /// Usable local IPv4 addresses: interfaces that can carry traffic, excluding
@@ -432,11 +432,11 @@ impl Render for PingWindow {
 
         // ---- Handler: open drawer ----
         let se = self_entity.clone();
-        let btn_add = NyaButton::new(
+        let btn_add = ZzClawButton::new(
             "ping-add-drawer",
             t!("networktools.ping.header.addSubnet").to_string(),
         )
-        .variant(NyaButtonVariant::Primary)
+        .variant(ZzClawButtonVariant::Primary)
         .on_click(move |_, _, cx| {
             se.update(cx, |this, cx| {
                 this.open_drawer(cx);
@@ -452,11 +452,11 @@ impl Render for PingWindow {
         } else {
             t!("networktools.ping.header.start")
         };
-        let btn_start = NyaButton::new("ping-start-stop", start_label.to_string())
+        let btn_start = ZzClawButton::new("ping-start-stop", start_label.to_string())
             .variant(if running {
-                NyaButtonVariant::Danger
+                ZzClawButtonVariant::Danger
             } else {
-                NyaButtonVariant::Primary
+                ZzClawButtonVariant::Primary
             })
             .disabled(!running && targets.is_empty())
             .on_click(move |_, _, cx| {
@@ -474,7 +474,7 @@ impl Render for PingWindow {
 
         // ---- Handler: toggle continuous ----
         let ae_sw = app_entity.clone();
-        let sw_cont = NyaSwitch::new("ping-continuous")
+        let sw_cont = ZzClawSwitch::new("ping-continuous")
             .checked(continuous)
             .tooltip(t!("networktools.ping.header.continuous").to_string())
             .on_click(move |_nv, _, cx| {
@@ -586,7 +586,7 @@ impl Render for PingWindow {
             let fs = drawer.form.clone();
 
             // One entry per adapter address; picking one appends just that IP.
-            let insert_items: Vec<NyaMenuItem> = drawer
+            let insert_items: Vec<ZzClawMenuItem> = drawer
                 .local_ips
                 .as_ref()
                 .map(|options| {
@@ -595,7 +595,7 @@ impl Render for PingWindow {
                         .map(|option| {
                             let target = option.network_target();
                             let this = self_entity.clone();
-                            NyaMenuItem::action(option.interface.clone())
+                            ZzClawMenuItem::action(option.interface.clone())
                                 .tooltip(target.clone())
                                 .on_click(move |_, _, cx| {
                                     this.update(cx, |this, cx| this.insert_target(&target, cx));
@@ -605,10 +605,10 @@ impl Render for PingWindow {
                 })
                 .unwrap_or_default();
             let has_local_ips = !insert_items.is_empty();
-            let btn_insert_ips = NyaDropdownMenu::new("ping-insert-local-ips")
+            let btn_insert_ips = ZzClawDropdownMenu::new("ping-insert-local-ips")
                 .label(t!("networktools.ping.drawer.insertLocalIps").to_string())
-                .anchor(NyaMenuAnchor::BottomLeft)
-                .variant(NyaButtonVariant::Secondary)
+                .anchor(ZzClawMenuAnchor::BottomLeft)
+                .variant(ZzClawButtonVariant::Secondary)
                 .regular_size()
                 .disabled(!has_local_ips)
                 .items(insert_items);
@@ -635,7 +635,7 @@ impl Render for PingWindow {
                         .blur_radius(px(20.)),
                 ])
                 .child(
-                    NyaInputShell::new("ping-form-targets", &fs)
+                    ZzClawInputShell::new("ping-form-targets", &fs)
                         .multi_line()
                         .height(px(DRAWER_INPUT_HEIGHT)),
                 )
@@ -685,21 +685,21 @@ impl Render for PingWindow {
                         .items_center()
                         .gap(px(8.0))
                         .child(
-                            NyaButton::new(
+                            ZzClawButton::new(
                                 "ping-form-start",
                                 t!("networktools.ping.drawer.start").to_string(),
                             )
-                            .variant(NyaButtonVariant::Primary)
+                            .variant(ZzClawButtonVariant::Primary)
                             .on_click(move |_, _, cx| {
                                 se_start.update(cx, |this, cx| this.start_from_drawer(false, cx));
                             }),
                         )
                         .child(
-                            NyaButton::new(
+                            ZzClawButton::new(
                                 "ping-form-cancel",
                                 t!("networktools.ping.drawer.cancel").to_string(),
                             )
-                            .variant(NyaButtonVariant::Secondary)
+                            .variant(ZzClawButtonVariant::Secondary)
                             .on_click(move |_, _, cx| {
                                 se_cancel.update(cx, |this, cx| this.close_drawer(cx));
                             }),

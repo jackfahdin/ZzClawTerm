@@ -1,7 +1,7 @@
 //! Menu presentation with frozen targets. The host revalidates them on activation.
 use gpui::{App, ClickEvent, Window};
 use zzclawterm_core::{ConnectionType, Group, SavedConnection};
-use zzclawterm_ui::NyaMenuItem;
+use zzclawterm_ui::ZzClawMenuItem;
 use rust_i18n::t;
 use std::rc::Rc;
 
@@ -48,10 +48,10 @@ impl ConnectionMenus {
         let handler = self.handler.clone();
         move |_, window, cx| handler(action.clone(), window, cx)
     }
-    fn connection_move_to_group_menu_items(&mut self, move_ids: Vec<String>) -> Vec<NyaMenuItem> {
+    fn connection_move_to_group_menu_items(&mut self, move_ids: Vec<String>) -> Vec<ZzClawMenuItem> {
         let ungrouped_ids = move_ids.clone();
         let mut items = vec![
-            NyaMenuItem::action(t!("savedConnections.ungroupedConnections"))
+            ZzClawMenuItem::action(t!("savedConnections.ungroupedConnections"))
                 .icon("icons/conn/connect.svg")
                 .on_click(self.listener(ConnectionMenuAction::MoveToGroup {
                     ids: ungrouped_ids.clone(),
@@ -61,14 +61,14 @@ impl ConnectionMenus {
 
         let groups = self.groups.clone();
         if !groups.is_empty() {
-            items.push(NyaMenuItem::separator());
+            items.push(ZzClawMenuItem::separator());
         }
         for (group, depth) in groups {
             let group_id = group.id.clone();
             let ids = move_ids.clone();
             let label = format!("{:indent$}{}", "", group.name, indent = depth * 2);
             items.push(
-                NyaMenuItem::action(label)
+                ZzClawMenuItem::action(label)
                     .icon("icons/conn/folder.svg")
                     .on_click(self.listener(ConnectionMenuAction::MoveToGroup {
                         ids: ids.clone(),
@@ -84,7 +84,7 @@ impl ConnectionMenus {
         connection: &SavedConnection,
         target_ids: Vec<String>,
         clear_selection_after_copy: bool,
-    ) -> Vec<NyaMenuItem> {
+    ) -> Vec<ZzClawMenuItem> {
         let connection_id = connection.id.clone();
         let selected_count = target_ids.len();
         let file_manager_enabled = (selected_count == 1
@@ -111,7 +111,7 @@ impl ConnectionMenus {
         let move_items = self.connection_move_to_group_menu_items(target_ids.clone());
 
         let mut items = vec![
-            NyaMenuItem::action(connect_label)
+            ZzClawMenuItem::action(connect_label)
                 .icon("icons/conn/connect.svg")
                 .on_click(self.listener(ConnectionMenuAction::Connect(connect_ids.clone()))),
         ];
@@ -122,7 +122,7 @@ impl ConnectionMenus {
                 t!("savedConnections.openFileManagerSftpDisabled")
             };
             items.push(
-                NyaMenuItem::action(label)
+                ZzClawMenuItem::action(label)
                     .icon("icons/file-manager.svg")
                     .disabled(!enabled)
                     .on_click(
@@ -131,23 +131,23 @@ impl ConnectionMenus {
             );
         }
         items.extend([
-            NyaMenuItem::action(t!("savedConnections.edit"))
+            ZzClawMenuItem::action(t!("savedConnections.edit"))
                 .icon("icons/net/edit.svg")
                 .on_click(self.listener(ConnectionMenuAction::Edit(edit_id.clone()))),
-            NyaMenuItem::separator(),
-            NyaMenuItem::action(t!("savedConnections.rename"))
+            ZzClawMenuItem::separator(),
+            ZzClawMenuItem::action(t!("savedConnections.rename"))
                 .icon("icons/session/rename.svg")
                 .on_click(self.listener(ConnectionMenuAction::Edit(rename_id.clone()))),
-            NyaMenuItem::action(copy_label)
+            ZzClawMenuItem::action(copy_label)
                 .icon("icons/copy.svg")
                 .on_click(self.listener(ConnectionMenuAction::Copy {
                     ids: copy_ids.clone(),
                     clear_selection: clear_selection_after_copy,
                 })),
-            NyaMenuItem::submenu(t!("savedConnections.moveToGroup"), move_items)
+            ZzClawMenuItem::submenu(t!("savedConnections.moveToGroup"), move_items)
                 .icon("icons/net/move.svg"),
-            NyaMenuItem::separator(),
-            NyaMenuItem::action(t!("savedConnections.delete"))
+            ZzClawMenuItem::separator(),
+            ZzClawMenuItem::action(t!("savedConnections.delete"))
                 .icon("icons/net/delete.svg")
                 .danger()
                 .on_click(self.listener(ConnectionMenuAction::Delete(target_ids.clone()))),
@@ -159,7 +159,7 @@ impl ConnectionMenus {
         &mut self,
         group_id: String,
         total_in_group: usize,
-    ) -> Vec<NyaMenuItem> {
+    ) -> Vec<ZzClawMenuItem> {
         let group_id_new = group_id.clone();
         let group_id_folder = group_id.clone();
         let group_id_open = group_id.clone();
@@ -167,12 +167,12 @@ impl ConnectionMenus {
         let group_id_delete = group_id.clone();
 
         let mut items = vec![
-            NyaMenuItem::action(t!("savedConnections.newConnection"))
+            ZzClawMenuItem::action(t!("savedConnections.newConnection"))
                 .icon("icons/conn/add.svg")
                 .on_click(self.listener(ConnectionMenuAction::NewConnection(Some(
                     group_id_new.clone(),
                 )))),
-            NyaMenuItem::action(t!("savedConnections.newFolder"))
+            ZzClawMenuItem::action(t!("savedConnections.newFolder"))
                 .icon("icons/fe/new-folder.svg")
                 .on_click(self.listener(ConnectionMenuAction::EditGroup {
                     id: None,
@@ -181,8 +181,8 @@ impl ConnectionMenus {
         ];
         if total_in_group > 0 {
             items.extend([
-                NyaMenuItem::separator(),
-                NyaMenuItem::action(t!("savedConnections.openAllConnections"))
+                ZzClawMenuItem::separator(),
+                ZzClawMenuItem::action(t!("savedConnections.openAllConnections"))
                     .icon("icons/fe/forward.svg")
                     .on_click(
                         self.listener(ConnectionMenuAction::OpenGroup(group_id_open.clone())),
@@ -190,14 +190,14 @@ impl ConnectionMenus {
             ]);
         }
         items.extend([
-            NyaMenuItem::separator(),
-            NyaMenuItem::action(t!("savedConnections.renameFolder"))
+            ZzClawMenuItem::separator(),
+            ZzClawMenuItem::action(t!("savedConnections.renameFolder"))
                 .icon("icons/session/rename.svg")
                 .on_click(self.listener(ConnectionMenuAction::EditGroup {
                     id: Some(group_id_edit.clone()),
                     parent: None,
                 })),
-            NyaMenuItem::action(t!("savedConnections.deleteFolder"))
+            ZzClawMenuItem::action(t!("savedConnections.deleteFolder"))
                 .icon("icons/net/delete.svg")
                 .danger()
                 .on_click(
@@ -207,7 +207,7 @@ impl ConnectionMenus {
         items
     }
 
-    fn connection_selected_menu_items(&mut self, selected: Vec<String>) -> Vec<NyaMenuItem> {
+    fn connection_selected_menu_items(&mut self, selected: Vec<String>) -> Vec<ZzClawMenuItem> {
         let selected_count = selected.len();
         let move_ids = selected;
         let connect_label = if selected_count > 1 {
@@ -224,18 +224,18 @@ impl ConnectionMenus {
         let move_items = self.connection_move_to_group_menu_items(move_ids);
 
         vec![
-            NyaMenuItem::action(connect_label)
+            ZzClawMenuItem::action(connect_label)
                 .icon("icons/conn/connect.svg")
                 .on_click(self.listener(ConnectionMenuAction::Connect(connect_ids.clone()))),
-            NyaMenuItem::action(t!("savedConnections.copySelected"))
+            ZzClawMenuItem::action(t!("savedConnections.copySelected"))
                 .icon("icons/copy.svg")
                 .on_click(self.listener(ConnectionMenuAction::Copy {
                     ids: copy_ids.clone(),
                     clear_selection: true,
                 })),
-            NyaMenuItem::submenu(t!("savedConnections.moveToGroup"), move_items)
+            ZzClawMenuItem::submenu(t!("savedConnections.moveToGroup"), move_items)
                 .icon("icons/net/move.svg"),
-            NyaMenuItem::action(t!("savedConnections.delete"))
+            ZzClawMenuItem::action(t!("savedConnections.delete"))
                 .icon("icons/net/delete.svg")
                 .danger()
                 .on_click(self.listener(ConnectionMenuAction::Delete(delete_ids.clone()))),
@@ -245,26 +245,26 @@ impl ConnectionMenus {
     pub fn connection_list_context_menu_items(
         &mut self,
         selected: Vec<String>,
-    ) -> Vec<NyaMenuItem> {
+    ) -> Vec<ZzClawMenuItem> {
         let mut items = if selected.is_empty() {
             Vec::new()
         } else {
             let mut items = self.connection_selected_menu_items(selected);
-            items.push(NyaMenuItem::separator());
+            items.push(ZzClawMenuItem::separator());
             items
         };
         items.extend([
-            NyaMenuItem::action(t!("savedConnections.newConnection"))
+            ZzClawMenuItem::action(t!("savedConnections.newConnection"))
                 .icon("icons/conn/add.svg")
                 .on_click(self.listener(ConnectionMenuAction::NewConnection(None))),
-            NyaMenuItem::action(t!("savedConnections.newFolder"))
+            ZzClawMenuItem::action(t!("savedConnections.newFolder"))
                 .icon("icons/fe/new-folder.svg")
                 .on_click(self.listener(ConnectionMenuAction::EditGroup {
                     id: None,
                     parent: None,
                 })),
-            NyaMenuItem::separator(),
-            NyaMenuItem::action(t!("settings.importConfig"))
+            ZzClawMenuItem::separator(),
+            ZzClawMenuItem::action(t!("settings.importConfig"))
                 .icon("icons/import.svg")
                 .on_click(self.listener(ConnectionMenuAction::Import)),
         ]);
@@ -275,7 +275,7 @@ impl ConnectionMenus {
         &mut self,
         selected: Vec<String>,
         has_connections: bool,
-    ) -> Vec<NyaMenuItem> {
+    ) -> Vec<ZzClawMenuItem> {
         self.connection_more_menu_items_with_toolbar(selected, has_connections, Vec::new(), None)
     }
 
@@ -283,44 +283,44 @@ impl ConnectionMenus {
         &mut self,
         selected: Vec<String>,
         has_connections: bool,
-        toolbar: Vec<NyaMenuItem>,
-        customize: Option<NyaMenuItem>,
-    ) -> Vec<NyaMenuItem> {
+        toolbar: Vec<ZzClawMenuItem>,
+        customize: Option<ZzClawMenuItem>,
+    ) -> Vec<ZzClawMenuItem> {
         let mut items = toolbar;
         if !items.is_empty() {
-            items.push(NyaMenuItem::separator());
+            items.push(ZzClawMenuItem::separator());
         }
         if !&self.groups.is_empty() {
             items.extend([
-                NyaMenuItem::action(t!("savedConnections.expandAllFolders"))
+                ZzClawMenuItem::action(t!("savedConnections.expandAllFolders"))
                     .icon("icons/conn/unfold-more.svg")
                     .on_click(self.listener(ConnectionMenuAction::ExpandAll(true))),
-                NyaMenuItem::action(t!("savedConnections.collapseAllFolders"))
+                ZzClawMenuItem::action(t!("savedConnections.collapseAllFolders"))
                     .icon("icons/conn/unfold-less.svg")
                     .on_click(self.listener(ConnectionMenuAction::ExpandAll(false))),
-                NyaMenuItem::separator(),
+                ZzClawMenuItem::separator(),
             ]);
         }
         items.extend([
-            NyaMenuItem::action(t!("settings.exportConfig"))
+            ZzClawMenuItem::action(t!("settings.exportConfig"))
                 .icon("icons/menu/export.svg")
                 .on_click(self.listener(ConnectionMenuAction::Export)),
-            NyaMenuItem::action(t!("settings.importConfig"))
+            ZzClawMenuItem::action(t!("settings.importConfig"))
                 .icon("icons/import.svg")
                 .on_click(self.listener(ConnectionMenuAction::Import)),
         ]);
         if !selected.is_empty() {
-            items.push(NyaMenuItem::separator());
+            items.push(ZzClawMenuItem::separator());
             items.extend(self.connection_selected_menu_items(selected));
         }
         if let Some(customize) = customize {
-            items.push(NyaMenuItem::separator());
+            items.push(ZzClawMenuItem::separator());
             items.push(customize);
         }
         if has_connections {
             items.extend([
-                NyaMenuItem::separator(),
-                NyaMenuItem::action(t!("savedConnections.clearAll"))
+                ZzClawMenuItem::separator(),
+                ZzClawMenuItem::action(t!("savedConnections.clearAll"))
                     .icon("icons/transfer/clear-all.svg")
                     .danger()
                     .on_click(self.listener(ConnectionMenuAction::ClearAll)),

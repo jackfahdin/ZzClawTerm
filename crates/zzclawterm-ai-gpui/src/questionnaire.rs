@@ -1,15 +1,15 @@
 use std::rc::Rc;
 
 use gpui::{App, Entity, FontWeight, IntoElement, Window, div, prelude::*, rgb};
-use zzclawterm_ui::questionnaire::{NyaQuestionnaire, NyaQuestionnaireLabels, NyaQuestionnaireState};
-use zzclawterm_ui::{NyaButton, NyaButtonVariant, ThemePalette};
+use zzclawterm_ui::questionnaire::{ZzClawQuestionnaire, ZzClawQuestionnaireLabels, ZzClawQuestionnaireState};
+use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ThemePalette};
 use rust_i18n::t;
 
 pub type CancelQuestionnaireHandler = Rc<dyn Fn(&mut Window, &mut App)>;
 
 pub fn native_questionnaire_card(
     palette: ThemePalette,
-    state: &Entity<NyaQuestionnaireState>,
+    state: &Entity<ZzClawQuestionnaireState>,
     on_cancel: CancelQuestionnaireHandler,
 ) -> impl IntoElement {
     div()
@@ -33,17 +33,17 @@ pub fn native_questionnaire_card(
                 .child(t!("ai.harness.waitingForUser")),
         )
         .child(
-            NyaQuestionnaire::new(state)
-                .labels(NyaQuestionnaireLabels {
+            ZzClawQuestionnaire::new(state)
+                .labels(ZzClawQuestionnaireLabels {
                     previous: t!("common.previous").into(),
                     next: t!("common.next").into(),
                     submit: t!("ai.harness.submitAnswers").into(),
                     required: t!("ai.harness.answerPlaceholder").into(),
                 })
                 .child(
-                    NyaButton::new("agent-answer-cancel", t!("ai.harness.cancelRun"))
+                    ZzClawButton::new("agent-answer-cancel", t!("ai.harness.cancelRun"))
                         .small()
-                        .variant(NyaButtonVariant::Ghost)
+                        .variant(ZzClawButtonVariant::Ghost)
                         .on_click(move |_, window, cx| on_cancel(window, cx)),
                 ),
         )

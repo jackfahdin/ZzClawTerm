@@ -11,7 +11,7 @@ use crate::features::formatting::{
 use crate::features::sync::SyncHistoryFilter;
 use crate::features::view_widgets::{cloud_sync_history_row, dialog_action_button};
 use crate::widgets::small_button;
-use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaScrollable, NyaTabItem, NyaTabs, NyaTabsVariant};
+use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawScrollable, ZzClawTabItem, ZzClawTabs, ZzClawTabsVariant};
 
 impl ZzClawTermApp {
     pub(in crate::features) fn sync_backup_history_panel(
@@ -67,7 +67,7 @@ impl ZzClawTermApp {
                 div()
                     .w_full()
                     .h(px(self.effective_ui_metrics().form_control_height()))
-                    .child(zzclawterm_ui::NyaSelect::new(&select)),
+                    .child(zzclawterm_ui::ZzClawSelect::new(&select)),
             )
         });
 
@@ -119,13 +119,13 @@ impl ZzClawTermApp {
             .py_2()
             .flex_none()
             .child(
-                NyaTabs::new("sync-history-filters")
-                    .variant(NyaTabsVariant::Segmented)
+                ZzClawTabs::new("sync-history-filters")
+                    .variant(ZzClawTabsVariant::Segmented)
                     .selected_index(selected_index)
                     .items(
                         filter_options
                             .iter()
-                            .map(|(_, label)| NyaTabItem::new(label.clone())),
+                            .map(|(_, label)| ZzClawTabItem::new(label.clone())),
                     )
                     .on_select(cx.listener(move |this, index: &usize, window, cx| {
                         if let Some((value, _)) = filter_options.get(*index) {
@@ -192,11 +192,11 @@ impl ZzClawTermApp {
             if matching_count > limit {
                 rows = rows.child(
                     div().p_2().child(
-                        NyaButton::new(
+                        ZzClawButton::new(
                             "sync-history-show-more",
                             t!("settings.syncHistory.showMore"),
                         )
-                        .variant(NyaButtonVariant::Ghost)
+                        .variant(ZzClawButtonVariant::Ghost)
                         .small()
                         .full_width()
                         .on_click(cx.listener(|this, _, _, cx| {
@@ -501,7 +501,7 @@ mod tests {
     use zzclawterm_core::cloud_sync::{CloudSyncSettings, SYNC_CURRENT_FILE};
     use zzclawterm_core::{AppRuntime, RuntimeMode};
     use zzclawterm_store::ConnectionStore;
-    use zzclawterm_ui::{NyaDialogWindowExt, nya_root};
+    use zzclawterm_ui::{ZzClawDialogWindowExt, nya_root};
 
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
     use crate::features::ZzClawTermApp;

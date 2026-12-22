@@ -8,7 +8,7 @@ use gpui::{
     StatefulInteractiveElement as _, Styled as _, TestAppContext, TouchPhase, VisualTestContext,
     Window, div, point, prelude::FluentBuilder as _, px,
 };
-use zzclawterm_ui::{NyaScrollable, NyaTooltip, overlay::full_window_overlay_layer};
+use zzclawterm_ui::{ZzClawScrollable, ZzClawTooltip, overlay::full_window_overlay_layer};
 
 use super::menu_input_boundary;
 
@@ -239,7 +239,7 @@ impl Render for TooltipMenuFixture {
                         .h(px(30.))
                         .tooltip(move |window, cx| {
                             built.set(built.get() + 1);
-                            NyaTooltip::new("scope hint").build(window, cx)
+                            ZzClawTooltip::new("scope hint").build(window, cx)
                         }),
                 ),
         ))

@@ -5,8 +5,8 @@ use gpui::{
     Window, div, prelude::*, px, rgb, rgba,
 };
 use zzclawterm_core::truncate_preview;
-use zzclawterm_ui::tab_close::NyaTabCloseButton;
-use zzclawterm_ui::{NyaScrollable, NyaTooltip};
+use zzclawterm_ui::tab_close::ZzClawTabCloseButton;
+use zzclawterm_ui::{ZzClawScrollable, ZzClawTooltip};
 
 use crate::features::ZzClawTermApp;
 use crate::models::TransferExternalSyncPromptState;
@@ -277,13 +277,13 @@ impl ZzClawTermApp {
                     .text_xs()
                     .bg(rgb(if active { palette.bg } else { palette.surface }))
                     .hover(move |style| style.bg(rgb(palette.hover)))
-                    .tooltip(move |window, cx| NyaTooltip::new(path.clone()).build(window, cx))
+                    .tooltip(move |window, cx| ZzClawTooltip::new(path.clone()).build(window, cx))
                     .on_click(
                         cx.listener(move |app, _, _, cx| app.activate_transfer_editor_tab(&id, cx)),
                     )
                     .child(document.name.clone())
                     .child(
-                        NyaTabCloseButton::new(
+                        ZzClawTabCloseButton::new(
                             format!("editor-window-tab-close-{close_id}"),
                             tab_group,
                             palette,

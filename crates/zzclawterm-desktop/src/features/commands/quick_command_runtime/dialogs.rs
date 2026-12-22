@@ -3,7 +3,7 @@ use rust_i18n::t;
 use gpui::{Context, ParentElement as _, Window, div};
 use zzclawterm_core::{QuickCommandCategory, uuid};
 use zzclawterm_store::StoreDomain;
-use zzclawterm_ui::{NyaConfirmDialog, NyaDialogFooter, NyaDialogWindowExt};
+use zzclawterm_ui::{ZzClawConfirmDialog, ZzClawDialogFooter, ZzClawDialogWindowExt};
 
 use crate::features::ZzClawTermApp;
 use crate::models::{
@@ -246,9 +246,9 @@ impl ZzClawTermApp {
             let confirm_app = app.clone();
             let command_id = command_id.clone();
             let command_label = command_label.clone();
-            NyaConfirmDialog::new(
+            ZzClawConfirmDialog::new(
                 dialog.title(title.clone()).width(384.),
-                NyaDialogFooter::new(cancel_label.clone(), delete_label.clone()).danger(),
+                ZzClawDialogFooter::new(cancel_label.clone(), delete_label.clone()).danger(),
             )
             .content(div().child(message.clone()))
             .on_confirm(move |_, _, cx| {

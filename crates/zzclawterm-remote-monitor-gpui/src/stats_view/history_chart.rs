@@ -1,7 +1,7 @@
 use super::{format_resource_percent, usage_color};
 use gpui::{FontWeight, IntoElement, div, prelude::*, px, rgb};
 use zzclawterm_ui::ThemePalette;
-use zzclawterm_ui::plot::{NyaLinePlot, NyaLinePoint, NyaLineSeries};
+use zzclawterm_ui::plot::{ZzClawLinePlot, ZzClawLinePoint, ZzClawLineSeries};
 use zzclawterm_ui::presentation::gpui_code_font_family;
 use rust_i18n::t;
 use std::sync::Arc;
@@ -39,14 +39,14 @@ pub(super) fn percent_chart(
     palette: ThemePalette,
     axis: TimeAxis,
     id: &'static str,
-    points: &Arc<[NyaLinePoint]>,
+    points: &Arc<[ZzClawLinePoint]>,
     current: Option<f64>,
     detail: impl IntoElement,
     color: u32,
 ) -> gpui::Div {
-    let plot = NyaLinePlot::new(
+    let plot = ZzClawLinePlot::new(
         id,
-        vec![NyaLineSeries {
+        vec![ZzClawLineSeries {
             points: points.clone(),
             color: rgb(color).into(),
         }],
@@ -96,9 +96,9 @@ pub(super) fn chart_frame(
     palette: ThemePalette,
     axis: TimeAxis,
     id: &'static str,
-    plot: NyaLinePlot,
+    plot: ZzClawLinePlot,
     labels: [String; 3],
-    points: &[NyaLinePoint],
+    points: &[ZzClawLinePoint],
 ) -> gpui::Div {
     // Two isolated points separated by a failed sample cannot draw a segment.
     let has_line = points.windows(2).any(|pair| {
@@ -162,7 +162,7 @@ pub(super) fn chart_frame(
             div()
                 .w_full()
                 // Match the frame's border and axis column; the inner padding
-                // matches NyaLinePlot's four-pixel paint inset.
+                // matches ZzClawLinePlot's four-pixel paint inset.
                 .px(px(1.))
                 .flex()
                 .gap(px(4.))

@@ -12,30 +12,30 @@ use gpui_kit::component::plot::{
 };
 
 #[derive(Clone, Copy)]
-pub struct NyaLinePoint {
+pub struct ZzClawLinePoint {
     pub x: f64,
     /// Missing values break the line instead of implying zero traffic or
     /// connecting across an interval in which the interface did not exist.
     pub value: Option<f64>,
 }
 
-pub struct NyaLineSeries {
-    pub points: Arc<[NyaLinePoint]>,
+pub struct ZzClawLineSeries {
+    pub points: Arc<[ZzClawLinePoint]>,
     pub color: Hsla,
 }
 
 /// Nonnegative series sharing a time domain and a zero-based value domain.
 #[derive(IntoPlot)]
-pub struct NyaLinePlot {
+pub struct ZzClawLinePlot {
     id: ElementId,
-    series: Vec<NyaLineSeries>,
+    series: Vec<ZzClawLineSeries>,
     grid_color: Hsla,
     x_domain: [f64; 2],
     max_value: f64,
 }
 
-impl NyaLinePlot {
-    pub fn new(id: impl Into<ElementId>, series: Vec<NyaLineSeries>, grid_color: Hsla) -> Self {
+impl ZzClawLinePlot {
+    pub fn new(id: impl Into<ElementId>, series: Vec<ZzClawLineSeries>, grid_color: Hsla) -> Self {
         let mut x_min = f64::INFINITY;
         let mut x_max = f64::NEG_INFINITY;
         let mut max_value = 1.0_f64;
@@ -96,7 +96,7 @@ impl NyaLinePlot {
     }
 }
 
-impl Plot for NyaLinePlot {
+impl Plot for ZzClawLinePlot {
     fn id(&self) -> Option<ElementId> {
         Some(self.id.clone())
     }
@@ -152,14 +152,14 @@ impl Plot for NyaLinePlot {
 }
 
 #[derive(IntoPlot)]
-pub struct NyaRingGauge {
+pub struct ZzClawRingGauge {
     id: ElementId,
     ratio: f32,
     track: Hsla,
     accent: Hsla,
 }
 
-impl NyaRingGauge {
+impl ZzClawRingGauge {
     pub fn new(id: impl Into<ElementId>, ratio: f64, track: Hsla, accent: Hsla) -> Self {
         Self {
             id: id.into(),
@@ -174,7 +174,7 @@ impl NyaRingGauge {
     }
 }
 
-impl Plot for NyaRingGauge {
+impl Plot for ZzClawRingGauge {
     fn id(&self) -> Option<ElementId> {
         Some(self.id.clone())
     }
@@ -212,20 +212,20 @@ impl Plot for NyaRingGauge {
 
 #[cfg(test)]
 mod tests {
-    use super::{NyaLinePlot, NyaLinePoint, NyaLineSeries};
+    use super::{ZzClawLinePlot, ZzClawLinePoint, ZzClawLineSeries};
     use gpui::rgb;
 
-    fn plot() -> NyaLinePlot {
-        NyaLinePlot::new(
+    fn plot() -> ZzClawLinePlot {
+        ZzClawLinePlot::new(
             "test",
-            vec![NyaLineSeries {
+            vec![ZzClawLineSeries {
                 color: rgb(0x3b82f6).into(),
                 points: vec![
-                    NyaLinePoint {
+                    ZzClawLinePoint {
                         x: -3.,
                         value: Some(40.),
                     },
-                    NyaLinePoint {
+                    ZzClawLinePoint {
                         x: 0.,
                         value: Some(80.),
                     },

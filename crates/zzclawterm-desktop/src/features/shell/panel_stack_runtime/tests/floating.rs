@@ -10,7 +10,7 @@ use gpui::{
 };
 use zzclawterm_core::{AiModelConfigItem, AiModelSource, AiProviderKind};
 use zzclawterm_transport::TelnetSessionConfig;
-use zzclawterm_ui::{NyaDialogWindowExt as _, nya_popup_is_active};
+use zzclawterm_ui::{ZzClawDialogWindowExt as _, nya_popup_is_active};
 
 use crate::features::ZzClawTermApp;
 use crate::features::shell::state::NewSessionMenuAnchor;

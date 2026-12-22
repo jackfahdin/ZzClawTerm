@@ -3,7 +3,7 @@ use crate::features::pages::settings::settings_preference_rows;
 use rust_i18n::t;
 
 use gpui::{Context, IntoElement, SharedString, prelude::*};
-use zzclawterm_ui::NyaSelectOption;
+use zzclawterm_ui::ZzClawSelectOption;
 
 use crate::features::pages::settings::panel::SettingsPanel;
 
@@ -36,8 +36,8 @@ impl SettingsPanel {
                     self.settings_select_control(
                         "settings.transfer.editor-type",
                         vec![
-                            NyaSelectOption::new("external", t!("settings.editorTypeExternal")),
-                            NyaSelectOption::new("internal", t!("settings.editorTypeInternal")),
+                            ZzClawSelectOption::new("external", t!("settings.editorTypeExternal")),
+                            ZzClawSelectOption::new("internal", t!("settings.editorTypeInternal")),
                         ],
                         selected_editor_type,
                         false,
@@ -58,11 +58,11 @@ impl SettingsPanel {
                         self.settings_select_control(
                             "settings.transfer.internal-editor-display",
                             vec![
-                                NyaSelectOption::new(
+                                ZzClawSelectOption::new(
                                     "workspace",
                                     t!("settings.internalEditorWorkspace"),
                                 ),
-                                NyaSelectOption::new("window", t!("settings.internalEditorWindow")),
+                                ZzClawSelectOption::new("window", t!("settings.internalEditorWindow")),
                             ],
                             self.settings
                                 .summary()
@@ -101,7 +101,7 @@ impl SettingsPanel {
                         settings_input_action_control(
                             260.,
                             default_editor_input,
-                            zzclawterm_ui::NyaButton::new(
+                            zzclawterm_ui::ZzClawButton::new(
                                 "settings-transfer-editor-browse",
                                 t!("settings.browse"),
                             )

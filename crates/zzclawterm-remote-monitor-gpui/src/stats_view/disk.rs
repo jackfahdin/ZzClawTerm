@@ -15,14 +15,14 @@ use crate::panels::RemoteMonitorPanel;
 use crate::presentation::StatsPresentationState;
 use gpui::Entity;
 use zzclawterm_core::truncate_preview;
-use zzclawterm_ui::{NYA_FORM_CONTROL_HEIGHT_PX, NyaCollapsible, NyaSelect, NyaSelectState};
+use zzclawterm_ui::{NYA_FORM_CONTROL_HEIGHT_PX, ZzClawCollapsible, ZzClawSelect, ZzClawSelectState};
 
 pub(super) fn card(
     palette: ThemePalette,
     stats: &RemoteStats,
     state: &StatsPresentationState,
     axis: TimeAxis,
-    select: &Entity<NyaSelectState>,
+    select: &Entity<ZzClawSelectState>,
     cx: &mut Context<RemoteMonitorPanel>,
 ) -> gpui::Div {
     let title = t!("resourceMonitor.disk").to_string();
@@ -34,7 +34,7 @@ pub(super) fn card(
         .w(px(120.))
         .min_w_0()
         .h(px(NYA_FORM_CONTROL_HEIGHT_PX))
-        .child(NyaSelect::new(select).appearance(false))
+        .child(ZzClawSelect::new(select).appearance(false))
         .into_any_element();
     let chart = percent_chart(
         palette,
@@ -50,7 +50,7 @@ pub(super) fn card(
         ),
         palette.accent,
     );
-    let details = NyaCollapsible::new()
+    let details = ZzClawCollapsible::new()
         .open(state.disks_expanded)
         .w_full()
         .gap_1()

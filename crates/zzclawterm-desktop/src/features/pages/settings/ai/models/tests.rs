@@ -6,7 +6,7 @@ use gpui::{
     prelude::*, px, size,
 };
 use zzclawterm_core::ai::{AiBackendKind, AiModelConfigItem, AiModelSource};
-use zzclawterm_ui::{NyaIconButton, NyaScrollable as _, NyaSwitch, init_components, theme_palette};
+use zzclawterm_ui::{ZzClawIconButton, ZzClawScrollable as _, ZzClawSwitch, init_components, theme_palette};
 
 use super::{model_row, status_dot};
 use crate::features::ai::ConnectionStatus;
@@ -56,7 +56,7 @@ impl Render for ModelRowsFixture {
                 let clicked_key = key.clone();
                 actions = actions.child(
                     div().flex_none().debug_selector(move || key.clone()).child(
-                        NyaIconButton::new(format!("{action}-{id}"), "icons/settings/link.svg")
+                        ZzClawIconButton::new(format!("{action}-{id}"), "icons/settings/link.svg")
                             .on_click(move |_, _, _| clicks.borrow_mut().push(clicked_key.clone())),
                     ),
                 );
@@ -66,7 +66,7 @@ impl Render for ModelRowsFixture {
             let clicked_key = key.clone();
             actions = actions.child(
                 div().flex_none().debug_selector(move || key.clone()).child(
-                    NyaSwitch::new(format!("toggle-{id}"))
+                    ZzClawSwitch::new(format!("toggle-{id}"))
                         .checked(true)
                         .on_click(move |_, _, _| clicks.borrow_mut().push(clicked_key.clone())),
                 ),

@@ -6,8 +6,8 @@ use gpui::{
     AppContext as _, Context, InteractiveElement as _, IntoElement, ParentElement as _, Render,
     Styled as _, TestAppContext, Window, div, px,
 };
-use zzclawterm_ui::markdown::NyaMarkdown;
-use zzclawterm_ui::text::{NyaTextFormat, NyaTextState, NyaTextStyle};
+use zzclawterm_ui::markdown::ZzClawMarkdown;
+use zzclawterm_ui::text::{ZzClawTextFormat, ZzClawTextState, ZzClawTextStyle};
 use zzclawterm_ui::{nya_root, theme_palette};
 use std::sync::{Arc, Mutex};
 
@@ -36,7 +36,7 @@ fn execution_context_is_hidden_for_prose_and_non_executable_examples() {
 fn unavailable_default_keeps_temporary_run_and_insert_actions(cx: &mut TestAppContext) {
     cx.update(zzclawterm_ui::init_components);
     let fixture = cx.new(|cx| CodeFixture {
-        text: NyaTextState::new(NyaTextFormat::Markdown, "", cx),
+        text: ZzClawTextState::new(ZzClawTextFormat::Markdown, "", cx),
         width: 240.,
         theme: "github-dark",
         view: RunbookView::default(),
@@ -129,7 +129,7 @@ fn python_tooltip_uses_the_selected_shell_and_preserves_target_details() {
 }
 
 struct CodeFixture {
-    text: NyaTextState,
+    text: ZzClawTextState,
     width: f32,
     theme: &'static str,
     view: RunbookView,
@@ -143,8 +143,8 @@ impl Render for CodeFixture {
             .debug_selector(|| "note-code-document".into())
             .w(px(self.width))
             .child(
-                NyaMarkdown::from_state(&self.text)
-                    .style(NyaTextStyle::note_runbook(palette))
+                ZzClawMarkdown::from_state(&self.text)
+                    .style(ZzClawTextStyle::note_runbook(palette))
                     .code_block_presenter(actions),
             )
     }
@@ -154,8 +154,8 @@ impl Render for CodeFixture {
 fn code_actions_have_their_own_lane_at_narrow_and_wide_widths(cx: &mut TestAppContext) {
     cx.update(zzclawterm_ui::init_components);
     let fixture = cx.new(|cx| CodeFixture {
-        text: NyaTextState::new(
-            NyaTextFormat::Markdown,
+        text: ZzClawTextState::new(
+            ZzClawTextFormat::Markdown,
             "```bash\necho first\necho second\n```",
             cx,
         ),
@@ -199,8 +199,8 @@ fn command_icons_execute_exact_groups_and_body_selection_never_runs(cx: &mut Tes
     let received = sent.clone();
     let code = "docker pull nginx\ndocker run -d \\\n  --name nginx \\\n  nginx:latest\ndocker ps";
     let fixture = cx.new(|cx| CodeFixture {
-        text: NyaTextState::new(
-            NyaTextFormat::Markdown,
+        text: ZzClawTextState::new(
+            ZzClawTextFormat::Markdown,
             &format!("```bash\n{code}\n```"),
             cx,
         ),
@@ -301,7 +301,7 @@ fn command_icons_execute_exact_groups_and_body_selection_never_runs(cx: &mut Tes
 fn complex_and_other_language_blocks_keep_header_without_command_buttons(cx: &mut TestAppContext) {
     cx.update(zzclawterm_ui::init_components);
     let fixture = cx.new(|cx| CodeFixture {
-        text: NyaTextState::new(NyaTextFormat::Markdown, "", cx),
+        text: ZzClawTextState::new(ZzClawTextFormat::Markdown, "", cx),
         width: 300.,
         theme: "github-dark",
         view: RunbookView::default(),

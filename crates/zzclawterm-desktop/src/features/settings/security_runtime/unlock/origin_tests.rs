@@ -6,7 +6,7 @@ use gpui::{
     VisualTestContext, Window, div,
 };
 use zzclawterm_core::{SavedConnection, test_support::TestTempDir};
-use zzclawterm_ui::{NyaDialogWindowExt as _, nya_root};
+use zzclawterm_ui::{ZzClawDialogWindowExt as _, nya_root};
 
 use crate::features::ZzClawTermApp;
 use crate::features::test_support::app_with_visible_local_session;

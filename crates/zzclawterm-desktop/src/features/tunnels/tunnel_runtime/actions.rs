@@ -489,7 +489,7 @@ impl ZzClawTermApp {
                 if !owned_by_batch {
                     self.notify_background_operation(
                         "tunnel-failed",
-                        zzclawterm_ui::notification::NyaNotificationKind::Error,
+                        zzclawterm_ui::notification::ZzClawNotificationKind::Error,
                         format!("{tunnel_id}: {error}"),
                         cx,
                     );

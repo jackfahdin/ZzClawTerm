@@ -15,7 +15,7 @@ use gpui::{AnyWindowHandle, Entity, FocusHandle, Subscription};
 use zzclawterm_core::models::credentials::CredentialCandidateKey;
 use zzclawterm_core::{OtpEntry, SavedCredential, SavedPassword, SecretString, SshKey};
 use zzclawterm_store::KnownHostEntry;
-use zzclawterm_ui::{NyaDialogHandle, NyaInputState};
+use zzclawterm_ui::{ZzClawDialogHandle, ZzClawInputState};
 
 use crate::models::{
     SecurityAuthTab, SecurityCredentialEditorState, SecurityDropTarget, SecurityKeyEditorState,
@@ -48,10 +48,10 @@ pub(in crate::features) struct PublicKeyCopyPrompt {
     pub request_id: u64,
     pub key_id: String,
     pub revision: u64,
-    pub input: Entity<NyaInputState>,
+    pub input: Entity<ZzClawInputState>,
     pub error: Option<String>,
     pub busy: bool,
-    pub dialog: Option<NyaDialogHandle>,
+    pub dialog: Option<ZzClawDialogHandle>,
 }
 
 #[derive(Default)]
@@ -177,7 +177,7 @@ struct SecurityUnlockState {
     busy: bool,
     generation: u64,
     window: Option<AnyWindowHandle>,
-    dialog: Option<NyaDialogHandle>,
+    dialog: Option<ZzClawDialogHandle>,
 }
 
 /// Whole-application idle/manual lock screen.
@@ -464,11 +464,11 @@ impl SecurityFeatureState {
         self.unlock.generation
     }
 
-    pub(in crate::features) fn bind_unlock_dialog(&mut self, dialog: NyaDialogHandle) {
+    pub(in crate::features) fn bind_unlock_dialog(&mut self, dialog: ZzClawDialogHandle) {
         self.unlock.dialog = Some(dialog);
     }
 
-    pub(in crate::features) fn unlock_dialog(&self) -> Option<NyaDialogHandle> {
+    pub(in crate::features) fn unlock_dialog(&self) -> Option<ZzClawDialogHandle> {
         self.unlock.dialog.clone()
     }
 
@@ -979,7 +979,7 @@ impl SecurityFeatureState {
         request_id: u64,
         key_id: String,
         revision: u64,
-        input: Entity<NyaInputState>,
+        input: Entity<ZzClawInputState>,
         error: Option<String>,
     ) {
         self.public_key_prompt = Some(PublicKeyCopyPrompt {

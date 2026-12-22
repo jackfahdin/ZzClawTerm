@@ -1,5 +1,5 @@
 use gpui::{AppContext as _, Context, Window};
-use zzclawterm_ui::{NyaDialogWindowExt as _, activate_child_window};
+use zzclawterm_ui::{ZzClawDialogWindowExt as _, activate_child_window};
 
 use super::{AutomationPage, InputPresentation, MacroPromptIdentity, window::open_window};
 use crate::features::ZzClawTermApp;

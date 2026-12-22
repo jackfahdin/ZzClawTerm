@@ -3,7 +3,7 @@ use crate::panels::RemoteMonitorPanel;
 use crate::presentation::DockerPresentationState;
 use gpui::{App, Context, IntoElement, Window, div, prelude::*, px};
 use zzclawterm_remote_ops::docker::runtime::{ContainerEngine, ContainerSelection};
-use zzclawterm_ui::{NyaButton, NyaTabItem, NyaTabs};
+use zzclawterm_ui::{ZzClawButton, ZzClawTabItem, ZzClawTabs};
 use rust_i18n::t;
 
 impl ContainerInteractionToken {
@@ -53,12 +53,12 @@ pub(crate) fn environment_bar(
         .gap(px(4.))
         .child(
             div().w_full().h(px(metrics.form_control_height())).child(
-                NyaTabs::new("container-engine")
+                ZzClawTabs::new("container-engine")
                     .metrics(metrics)
                     .items([
-                        NyaTabItem::new(t!("containerManager.automatic").to_string()),
-                        NyaTabItem::new("Docker"),
-                        NyaTabItem::new("Podman"),
+                        ZzClawTabItem::new(t!("containerManager.automatic").to_string()),
+                        ZzClawTabItem::new("Docker"),
+                        ZzClawTabItem::new("Podman"),
                     ])
                     .selected_index(selected)
                     .on_select(guard.listener(cx, move |panel, index: &usize, _, cx| {
@@ -74,11 +74,11 @@ pub(crate) fn environment_bar(
     if sudo_visible {
         bar = bar.child(
             div().w_full().h(px(metrics.form_control_height())).child(
-                NyaTabs::new("container-identity")
+                ZzClawTabs::new("container-identity")
                     .metrics(metrics)
                     .items([
-                        NyaTabItem::new(t!("containerManager.currentUser").to_string()),
-                        NyaTabItem::new("sudo root"),
+                        ZzClawTabItem::new(t!("containerManager.currentUser").to_string()),
+                        ZzClawTabItem::new("sudo root"),
                     ])
                     .selected_index(identity_index)
                     .on_select(guard.listener(cx, |panel, index: &usize, _, cx| {
@@ -106,7 +106,7 @@ pub(crate) fn environment_bar(
     }
     if state.authorization_required {
         bar = bar.child(
-            NyaButton::new(
+            ZzClawButton::new(
                 "container-authorize",
                 t!("containerManager.authorize").to_string(),
             )

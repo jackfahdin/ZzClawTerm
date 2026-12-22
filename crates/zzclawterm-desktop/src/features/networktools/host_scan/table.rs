@@ -18,7 +18,7 @@ use zzclawterm_core::models::connection_batch::ConnectionBatchKind;
 use zzclawterm_core::models::host_scan::host_scan_ports;
 use zzclawterm_transport::tcp_probe::PortState;
 use zzclawterm_ui::icons::connection_spinner;
-use zzclawterm_ui::{NyaTooltip, ThemePalette};
+use zzclawterm_ui::{ZzClawTooltip, ThemePalette};
 use rust_i18n::t;
 
 use crate::features::networktools::host_scan::open_target::HostScanTarget;
@@ -178,7 +178,7 @@ fn text_cell_with_tooltip(
         .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
         .text_color(rgb(palette.text))
         .truncate()
-        .tooltip(move |window, cx| NyaTooltip::new(tooltip.clone()).build(window, cx))
+        .tooltip(move |window, cx| ZzClawTooltip::new(tooltip.clone()).build(window, cx))
         .child(value)
         .into_any_element()
 }
@@ -203,7 +203,7 @@ fn unknown_cell(
         .child("—");
     match tooltip {
         Some(tooltip) => cell
-            .tooltip(move |window, cx| NyaTooltip::new(tooltip.clone()).build(window, cx))
+            .tooltip(move |window, cx| ZzClawTooltip::new(tooltip.clone()).build(window, cx))
             .into_any_element(),
         None => cell.into_any_element(),
     }
@@ -243,7 +243,7 @@ fn pending_cell(id: (&'static str, usize), width: f32, palette: ThemePalette) ->
         .flex()
         .items_center()
         .tooltip(|window, cx| {
-            NyaTooltip::new(t!("networktools.hostScan.cell.pending").to_string()).build(window, cx)
+            ZzClawTooltip::new(t!("networktools.hostScan.cell.pending").to_string()).build(window, cx)
         })
         .child(connection_spinner(
             SharedString::from(format!("host-scan-pending-{}-{}", id.0, id.1)),
@@ -287,7 +287,7 @@ fn protocol_cell(
                 .items_center()
                 .justify_center()
                 .cursor_pointer()
-                .tooltip(move |window, cx| NyaTooltip::new(tooltip.clone()).build(window, cx))
+                .tooltip(move |window, cx| ZzClawTooltip::new(tooltip.clone()).build(window, cx))
                 .on_click(move |_, _, cx| {
                     (actions.add_connection)(target.clone(), cx);
                 })
@@ -308,7 +308,7 @@ fn protocol_cell(
             .items_center()
             .justify_center()
             .tooltip(|window, cx| {
-                NyaTooltip::new(t!("networktools.hostScan.cell.closed").to_string())
+                ZzClawTooltip::new(t!("networktools.hostScan.cell.closed").to_string())
                     .build(window, cx)
             })
             .child(
@@ -329,7 +329,7 @@ fn protocol_cell(
             .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
             .text_color(rgb(palette.text_dimmed))
             .tooltip(|window, cx| {
-                NyaTooltip::new(t!("networktools.hostScan.cell.filtered").to_string())
+                ZzClawTooltip::new(t!("networktools.hostScan.cell.filtered").to_string())
                     .build(window, cx)
             })
             .child("—")

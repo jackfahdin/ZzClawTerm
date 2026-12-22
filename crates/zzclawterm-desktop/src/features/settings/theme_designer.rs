@@ -237,7 +237,7 @@ impl ZzClawTermApp {
                     let app = cx.entity();
                     cx.defer(move |cx| {
                         // The next gate may open an ordinary-settings dialog,
-                        // which updates NyaRoot itself. Do not lease the root.
+                        // which updates ZzClawRoot itself. Do not lease the root.
                         let _ = gpui::AnyWindowHandle::from(handle).update(cx, |_, window, cx| {
                             app.update(cx, |app, cx| {
                                 app.handle_window_close_request_with_count(count, window, cx)

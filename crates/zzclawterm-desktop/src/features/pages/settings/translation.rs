@@ -3,7 +3,7 @@ use crate::features::pages::settings::settings_preference_section;
 use std::collections::HashMap;
 
 use gpui::{Context, FocusHandle, FontWeight, IntoElement, div, prelude::*, px, rgb, rgba};
-use zzclawterm_ui::{NyaButton, NyaDropdownMenu, NyaMenuItem, NyaSelectOption};
+use zzclawterm_ui::{ZzClawButton, ZzClawDropdownMenu, ZzClawMenuItem, ZzClawSelectOption};
 use rust_i18n::t;
 
 use crate::features::pages::settings::panel::SettingsPanel;
@@ -33,7 +33,7 @@ impl SettingsPanel {
             "settings.translation.target-language",
             translation_target_languages()
                 .iter()
-                .map(|(code, label)| NyaSelectOption::new(*code, *label))
+                .map(|(code, label)| ZzClawSelectOption::new(*code, *label))
                 .collect(),
             Some(view.target_language.clone()),
             false,
@@ -130,7 +130,7 @@ impl SettingsPanel {
                 div()
                     .debug_selector(move || format!("translation-expand-{id}"))
                     .child(
-                        NyaButton::new(
+                        ZzClawButton::new(
                             format!("translation-expand-{id}"),
                             t!(if expanded {
                                 "translationPreferences.collapse"
@@ -156,7 +156,7 @@ impl SettingsPanel {
             let test_panel = cx.entity().downgrade();
             let clear_panel = cx.entity().downgrade();
             let mut items = vec![
-                NyaMenuItem::action(t!("translationPreferences.testConnection"))
+                ZzClawMenuItem::action(t!("translationPreferences.testConnection"))
                     .disabled(test_disabled)
                     .on_click(move |_, _, cx| {
                         let _ = test_panel.update(cx, |panel, cx| {
@@ -168,18 +168,18 @@ impl SettingsPanel {
             ];
             if view.has_secret {
                 items.extend([
-                    NyaMenuItem::separator(),
-                    NyaMenuItem::action(t!("translationPreferences.clearCredentials"))
+                    ZzClawMenuItem::separator(),
+                    ZzClawMenuItem::action(t!("translationPreferences.clearCredentials"))
                         .danger()
                         .on_click(move |_, _, cx| {
                             let _ = clear_panel
                                 .update(cx, |panel, cx| panel.clear_translation_secret(id, cx));
                         }),
-                    NyaMenuItem::label(t!("translationPreferences.clearHint")),
+                    ZzClawMenuItem::label(t!("translationPreferences.clearHint")),
                 ]);
             }
             actions = actions.child(
-                NyaDropdownMenu::new(format!("translation-more-{id}"))
+                ZzClawDropdownMenu::new(format!("translation-more-{id}"))
                     .icon("icons/conn/more.svg")
                     .tooltip(t!("translationPreferences.more"))
                     .min_width(px(280.))
@@ -333,7 +333,7 @@ impl SettingsPanel {
                                 div()
                                     .debug_selector(move || format!("translation-test-{id}"))
                                     .child(
-                                        NyaButton::new(
+                                        ZzClawButton::new(
                                             format!("translation-test-{id}"),
                                             t!("translationPreferences.testConnection"),
                                         )

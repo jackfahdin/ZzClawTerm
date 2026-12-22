@@ -1,6 +1,6 @@
 use gpui::{Context, FontWeight, MouseButton, SharedString, div, prelude::*, px, rgb, rgba, svg};
-use zzclawterm_ui::NyaTooltip;
-use zzclawterm_ui::tab_close::NyaTabCloseButton;
+use zzclawterm_ui::ZzClawTooltip;
+use zzclawterm_ui::tab_close::ZzClawTabCloseButton;
 use rust_i18n::t;
 
 use crate::features::ZzClawTermApp;
@@ -169,7 +169,7 @@ impl ZzClawTermApp {
             })
             .cursor_default()
             .hover(move |this| this.bg(hover_bg))
-            .tooltip(move |window, cx| NyaTooltip::new(title.clone()).build(window, cx))
+            .tooltip(move |window, cx| ZzClawTooltip::new(title.clone()).build(window, cx))
             .on_click(cx.listener(move |app, _, _, cx| app.activate_workspace_tab(&click_key, cx)))
             .on_mouse_down(
                 MouseButton::Middle,
@@ -259,7 +259,7 @@ impl ZzClawTermApp {
                     .child(t!("assets.title")),
             )
             .child(
-                NyaTabCloseButton::new("assets-tab-close", tab_group, palette, t!("common.close"))
+                ZzClawTabCloseButton::new("assets-tab-close", tab_group, palette, t!("common.close"))
                     .active(selected)
                     .on_click(cx.listener(move |app, _, _, cx| {
                         app.request_workspace_tabs_close(vec![close_key.clone()], None, cx);

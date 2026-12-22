@@ -7,7 +7,7 @@ use zzclawterm_core::{
 };
 use zzclawterm_store::{StoreDomain, store_request};
 use zzclawterm_transport::SessionKind;
-use zzclawterm_ui::NyaDialogWindowExt as _;
+use zzclawterm_ui::ZzClawDialogWindowExt as _;
 
 use crate::features::{ZzClawTermApp, runtime_jobs::await_blocking_job, text_inputs::TextInputSetup};
 use crate::models::DiagnosticsPathPromptResult;

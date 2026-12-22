@@ -12,7 +12,7 @@ use zzclawterm_core::activation::{
 };
 use zzclawterm_core::models::ssh_runtime::SshRuntimeMode;
 use zzclawterm_core::{ConnectionType, SavedConnection};
-use zzclawterm_ui::NyaDialogWindowExt as _;
+use zzclawterm_ui::ZzClawDialogWindowExt as _;
 
 use super::ZzClawTermApp;
 use super::session::{SavedConnectionStartOptions, SessionStartFocusTarget};
@@ -58,7 +58,7 @@ impl ZzClawTermApp {
             self.shell.set_status(message.clone());
             self.notify_background_operation(
                 "external-open-errors",
-                zzclawterm_ui::notification::NyaNotificationKind::Error,
+                zzclawterm_ui::notification::ZzClawNotificationKind::Error,
                 message,
                 cx,
             );

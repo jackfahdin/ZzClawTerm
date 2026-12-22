@@ -18,7 +18,7 @@ use zzclawterm_connections_gpui::models::ConnectionKindTab;
 use zzclawterm_core::models::connection_batch::ConnectionBatchKind;
 use zzclawterm_core::models::host_scan::connection_kind_for_host_scan_port;
 use zzclawterm_transport::tcp_probe::PortState;
-use zzclawterm_ui::{NyaTooltip, ThemePalette};
+use zzclawterm_ui::{ZzClawTooltip, ThemePalette};
 use rust_i18n::t;
 
 use crate::features::networktools::host_scan::open_target::HostScanTarget;
@@ -177,7 +177,7 @@ fn state_cell(
             };
             let actions = actions.clone();
             cell.cursor_pointer()
-                .tooltip(move |window, cx| NyaTooltip::new(tooltip.clone()).build(window, cx))
+                .tooltip(move |window, cx| ZzClawTooltip::new(tooltip.clone()).build(window, cx))
                 .on_click(move |_, _, cx| {
                     (actions.open_target)(target.clone(), cx);
                 })

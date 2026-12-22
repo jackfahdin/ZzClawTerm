@@ -10,8 +10,8 @@ use zzclawterm_core::{
     AgentCommandExecutionMode, AiAgentKind, AiCommandCard, AiMessage, AiModelConfigItem,
     AiProviderKind, AiReasoningEffort, AiSession, AiSessionScopeType, truncate_preview,
 };
-use zzclawterm_ui::chat::{NyaMessageScroller, NyaMessageScrollerState};
-use zzclawterm_ui::{NyaScrollable, NyaSearchInput, NyaTooltip};
+use zzclawterm_ui::chat::{ZzClawMessageScroller, ZzClawMessageScrollerState};
+use zzclawterm_ui::{ZzClawScrollable, ZzClawSearchInput, ZzClawTooltip};
 
 use crate::features::ZzClawTermApp;
 use crate::features::capability_runtime::approvals::NativeCapabilityApproval;
@@ -90,7 +90,7 @@ pub(in crate::features) struct AiPanelSnapshot {
     pub native_run: Option<super::state::harness::NativeRunView>,
     pub native_approvals: Arc<[NativeCapabilityApproval]>,
     pub acp_approvals: Arc<[zzclawterm_core::ai::external_agents::AcpPermissionView]>,
-    pub native_questionnaire: Option<Entity<zzclawterm_ui::questionnaire::NyaQuestionnaireState>>,
+    pub native_questionnaire: Option<Entity<zzclawterm_ui::questionnaire::ZzClawQuestionnaireState>>,
     pub chrome: AiPanelChrome,
     pub ui_font_family: SharedString,
     pub enabled: bool,
@@ -114,14 +114,14 @@ pub(in crate::features) struct AiPanelSnapshot {
     pub prompt_draft: String,
     pub attachments: Arc<[super::state::attachments::DraftAttachment]>,
     pub attachments_ready: bool,
-    pub prompt_input: Entity<zzclawterm_ui::NyaInputState>,
+    pub prompt_input: Entity<zzclawterm_ui::ZzClawInputState>,
     /// Manual height floor dragged in from the composer's top edge; `0` is the
     /// content-driven default.
     pub composer_min_height: f32,
     pub composer_resizing: bool,
     pub composer_handle_active: bool,
-    pub model_search_input: Option<Entity<zzclawterm_ui::NyaInputState>>,
-    pub history_search_input: Option<Entity<zzclawterm_ui::NyaInputState>>,
+    pub model_search_input: Option<Entity<zzclawterm_ui::ZzClawInputState>>,
+    pub history_search_input: Option<Entity<zzclawterm_ui::ZzClawInputState>>,
     pub file_action_ready: bool,
     pub messages: Arc<[Arc<AiMessage>]>,
     pub streaming_assistant_id: Option<String>,
@@ -172,7 +172,7 @@ pub(in crate::features) struct AiHeaderPresentation {
 pub(in crate::features) struct AiPanel {
     app: WeakEntity<ZzClawTermApp>,
     snapshot: Option<AiPanelSnapshot>,
-    transcript_scroll: Entity<NyaMessageScrollerState>,
+    transcript_scroll: Entity<ZzClawMessageScrollerState>,
     transcript_rows: Arc<[AiTranscriptRow]>,
     transcript_text_style: Option<(gpui::TextStyle, gpui::Pixels, String)>,
     command_syntax: command_syntax::CommandSyntaxCache,
@@ -185,7 +185,7 @@ pub(in crate::features) struct AiPanel {
     focused_question: Option<(
         String,
         String,
-        Entity<zzclawterm_ui::questionnaire::NyaQuestionnaireState>,
+        Entity<zzclawterm_ui::questionnaire::ZzClawQuestionnaireState>,
     )>,
     layout: AiPanelLayout,
     composer_layout: AiComposerLayout,
@@ -238,7 +238,7 @@ impl AiPanel {
     }
 
     pub(in crate::features) fn new(app: WeakEntity<ZzClawTermApp>, cx: &mut Context<Self>) -> Self {
-        let transcript_scroll = cx.new(|cx| NyaMessageScrollerState::new(0, cx));
+        let transcript_scroll = cx.new(|cx| ZzClawMessageScrollerState::new(0, cx));
         cx.observe(&transcript_scroll, |_, _, cx| cx.notify())
             .detach();
         Self {
@@ -848,8 +848,8 @@ impl AiPanel {
                 .rounded_md()
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
-                    zzclawterm_ui::NyaButton::new("ai-model-selector", "")
-                        .variant(zzclawterm_ui::NyaButtonVariant::Ghost)
+                    zzclawterm_ui::ZzClawButton::new("ai-model-selector", "")
+                        .variant(zzclawterm_ui::ZzClawButtonVariant::Ghost)
                         .small()
                         .height(px(28.))
                         .compact()
@@ -1091,7 +1091,7 @@ impl AiPanel {
         self.texts
             .scope
             .retain_selection(
-                NyaMessageScroller::new(
+                ZzClawMessageScroller::new(
                     "ai-transcript",
                     self.transcript_scroll.clone(),
                     move |index, _, cx| {
@@ -1389,7 +1389,7 @@ impl AiPanel {
                                     .text_color(rgb(palette.text_muted)),
                             )
                             .tooltip(|window, cx| {
-                                NyaTooltip::new(t!("ai.backgroundAgentExecutionHelp"))
+                                ZzClawTooltip::new(t!("ai.backgroundAgentExecutionHelp"))
                                     .build(window, cx)
                             }),
                     )
@@ -1535,7 +1535,7 @@ impl AiPanel {
             grouped[group].1.push(session);
         }
         let mut search_input = snapshot.history_search_input.as_ref().map(|field| {
-            NyaSearchInput::new("ai-history-search", field)
+            ZzClawSearchInput::new("ai-history-search", field)
                 .metrics(snapshot.chrome.metrics)
                 .on_key_down(
                     cx.listener(|panel, event: &gpui::KeyDownEvent, window, cx| {
@@ -1815,7 +1815,7 @@ impl AiPanel {
                 |this| {
                     this.child(
                         div().px_2().py_1().child(
-                            zzclawterm_ui::NyaButton::new(
+                            zzclawterm_ui::ZzClawButton::new(
                                 "ai-new-from-history",
                                 t!("ai.acp.newFromHistory"),
                             )

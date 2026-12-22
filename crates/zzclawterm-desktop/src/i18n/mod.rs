@@ -5,7 +5,7 @@ pub(crate) use zzclawterm_i18n::{
 pub(crate) fn configure_input_labels(cx: &mut gpui::App) {
     zzclawterm_ui::set_nya_input_label_provider(
         || {
-            zzclawterm_ui::NyaInputLabels::new(
+            zzclawterm_ui::ZzClawInputLabels::new(
                 rust_i18n::t!("input.showSecret"),
                 rust_i18n::t!("input.hideSecret"),
             )
@@ -13,12 +13,12 @@ pub(crate) fn configure_input_labels(cx: &mut gpui::App) {
         cx,
     );
 }
-pub(crate) fn language_options() -> Vec<zzclawterm_ui::NyaSelectOption> {
+pub(crate) fn language_options() -> Vec<zzclawterm_ui::ZzClawSelectOption> {
     available_locales()
         .into_iter()
         .map(|locale| {
             let label = locale_display_name(&locale);
-            zzclawterm_ui::NyaSelectOption::new(locale.into_owned(), label)
+            zzclawterm_ui::ZzClawSelectOption::new(locale.into_owned(), label)
         })
         .collect()
 }

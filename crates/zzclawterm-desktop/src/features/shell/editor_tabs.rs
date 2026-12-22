@@ -3,8 +3,8 @@ use crate::models::{NavItem, WorkspaceTabId};
 use gpui::{AppContext as _, Context, Window, div, prelude::*};
 use zzclawterm_core::InternalEditorDisplay;
 use zzclawterm_files::remote_file::RemoteTextGeneration;
-use zzclawterm_ui::document_snapshot::NyaDocumentSnapshot;
-use zzclawterm_ui::{NyaButton, NyaDialogWindowExt};
+use zzclawterm_ui::document_snapshot::ZzClawDocumentSnapshot;
+use zzclawterm_ui::{ZzClawButton, ZzClawDialogWindowExt};
 use rust_i18n::t;
 use std::collections::HashMap;
 
@@ -18,7 +18,7 @@ pub(in crate::features) struct PendingWorkspaceClose {
 
 pub(in crate::features) struct EditorCloseApproval {
     generation: RemoteTextGeneration,
-    content: NyaDocumentSnapshot,
+    content: ZzClawDocumentSnapshot,
 }
 
 impl EditorCloseApproval {
@@ -506,7 +506,7 @@ impl ZzClawTermApp {
                                 .justify_end()
                                 .gap_2()
                                 .child(
-                                    NyaButton::new(
+                                    ZzClawButton::new(
                                         "editor-close-cancel",
                                         t!("common.cancel").to_string(),
                                     )
@@ -521,7 +521,7 @@ impl ZzClawTermApp {
                                     ),
                                 )
                                 .child(
-                                    NyaButton::new(
+                                    ZzClawButton::new(
                                         "editor-close-discard",
                                         t!("fileEditor.discard").to_string(),
                                     )
@@ -543,7 +543,7 @@ impl ZzClawTermApp {
                                     ),
                                 )
                                 .child(
-                                    NyaButton::new(
+                                    ZzClawButton::new(
                                         "editor-close-save",
                                         t!("fileEditor.saveAndClose").to_string(),
                                     )
@@ -723,7 +723,7 @@ mod tests {
     };
     use zzclawterm_core::{InternalEditorDisplay, test_support::TestTempDir};
     use zzclawterm_files::remote_file::RemoteTextWriteResult;
-    use zzclawterm_ui::NyaDialogWindowExt as _;
+    use zzclawterm_ui::ZzClawDialogWindowExt as _;
 
     struct EditorCloseHost {
         app: Entity<ZzClawTermApp>,

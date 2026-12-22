@@ -1,6 +1,6 @@
 //! Stateless layout editor. The host owns preferences, validation and persistence.
 use crate::icons::mono_icon;
-use crate::{NyaButton, NyaButtonVariant, NyaIconButton, NyaSwitch, ThemePalette};
+use crate::{ZzClawButton, ZzClawButtonVariant, ZzClawIconButton, ZzClawSwitch, ThemePalette};
 use gpui::{
     App, Context, IntoElement, Point, Render, SharedString, Window, div, prelude::*, px, rgb, rgba,
 };
@@ -84,8 +84,8 @@ pub fn layout_editor(
                         .ml_auto()
                         .debug_selector(move || format!("{scope}-reset"))
                         .child(
-                            NyaButton::new(format!("{scope}-reset"), labels.reset)
-                                .variant(NyaButtonVariant::Ghost)
+                            ZzClawButton::new(format!("{scope}-reset"), labels.reset)
+                                .variant(ZzClawButtonVariant::Ghost)
                                 .small()
                                 .disabled(is_default)
                                 .on_click(move |_, window, cx| {
@@ -201,7 +201,7 @@ pub fn layout_editor(
                             div()
                                 .debug_selector(move || format!("{scope}-{direction}-{id}"))
                                 .child(
-                                    NyaIconButton::new(format!("{scope}-{direction}-{id}"), icon)
+                                    ZzClawIconButton::new(format!("{scope}-{direction}-{id}"), icon)
                                         .size(px(26.))
                                         .icon_size(px(15.))
                                         .color(rgb(palette.text_muted))
@@ -225,7 +225,7 @@ pub fn layout_editor(
                             div()
                                 .debug_selector(move || format!("{scope}-visible-{id}"))
                                 .child(
-                                    NyaSwitch::new(format!("{scope}-visible-{id}"))
+                                    ZzClawSwitch::new(format!("{scope}-visible-{id}"))
                                         .checked(row.visible)
                                         .tooltip(labels.visibility.clone())
                                         .on_click(move |_, window, cx| {

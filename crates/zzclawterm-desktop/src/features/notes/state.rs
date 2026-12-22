@@ -6,7 +6,7 @@ use zzclawterm_core::{
     DeleteNoteNodeResult, NoteFolder, NoteNodeChange, NoteNodeKind, NoteSummary, NoteTreePayload,
     NotesUiState,
 };
-use zzclawterm_ui::NyaWindowHandle;
+use zzclawterm_ui::ZzClawWindowHandle;
 
 pub(in crate::features) use zzclawterm_notes_gpui::tree::NoteTreeRow;
 use zzclawterm_notes_gpui::tree::visible_note_rows;
@@ -21,7 +21,7 @@ pub(in crate::features) struct NotesFeatureState {
     loading: bool,
     error: Option<String>,
     generation: u64,
-    pub(super) editor_windows: HashMap<String, NyaWindowHandle>,
+    pub(super) editor_windows: HashMap<String, ZzClawWindowHandle>,
     pending_editor_windows: HashSet<String>,
     pub(super) editor_views: HashMap<String, Entity<NoteEditor>>,
     export_request: u64,
@@ -400,7 +400,7 @@ impl NotesFeatureState {
         !self.editor_views.is_empty() || !self.pending_editor_windows.is_empty()
     }
 
-    pub fn editor_window(&self, note_id: &str) -> Option<NyaWindowHandle> {
+    pub fn editor_window(&self, note_id: &str) -> Option<ZzClawWindowHandle> {
         self.editor_windows.get(note_id).copied()
     }
 
@@ -408,7 +408,7 @@ impl NotesFeatureState {
         !self.shutting_down && self.pending_editor_windows.insert(note_id.to_string())
     }
 
-    pub fn finish_editor_window(&mut self, note_id: String, handle: Option<NyaWindowHandle>) {
+    pub fn finish_editor_window(&mut self, note_id: String, handle: Option<ZzClawWindowHandle>) {
         self.pending_editor_windows.remove(&note_id);
         if let Some(handle) = handle {
             self.editor_windows.insert(note_id, handle);
@@ -421,7 +421,7 @@ impl NotesFeatureState {
         self.editor_windows.remove(note_id);
     }
 
-    pub fn take_editor_window(&mut self, note_id: &str) -> Option<NyaWindowHandle> {
+    pub fn take_editor_window(&mut self, note_id: &str) -> Option<ZzClawWindowHandle> {
         self.editor_views.remove(note_id);
         self.pending_editor_windows.remove(note_id);
         self.editor_windows.remove(note_id)

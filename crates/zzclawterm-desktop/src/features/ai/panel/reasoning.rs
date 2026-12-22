@@ -7,8 +7,8 @@ use gpui::{
 };
 use zzclawterm_core::AiReasoningEffort;
 use zzclawterm_ui::{
-    NyaButton, NyaButtonVariant, NyaIconButton, NyaSlider, NyaSliderEvent, NyaSliderState,
-    NyaSliderValue,
+    ZzClawButton, ZzClawButtonVariant, ZzClawIconButton, ZzClawSlider, ZzClawSliderEvent, ZzClawSliderState,
+    ZzClawSliderValue,
 };
 use rust_i18n::t;
 
@@ -41,7 +41,7 @@ impl ZzClawTermApp {
 }
 
 pub(super) struct ReasoningSlider {
-    state: Entity<NyaSliderState>,
+    state: Entity<ZzClawSliderState>,
     focus: FocusHandle,
     choices: Arc<[AiReasoningEffort]>,
     committed: AiReasoningEffort,
@@ -77,7 +77,7 @@ impl AiPanel {
         if let Some(slider) = &mut self.reasoning_slider
             && slider.choices == snapshot.reasoning_choices
             && slider.model_id == snapshot.selected_model_id
-            && slider.state.read(cx).value() == NyaSliderValue::Single(index as f32)
+            && slider.state.read(cx).value() == ZzClawSliderValue::Single(index as f32)
         {
             // Keep the thumb's keyboard focus when committing its preview.
             slider.committed = snapshot.reasoning_effort.clone();
@@ -85,14 +85,14 @@ impl AiPanel {
         }
         let choices = snapshot.reasoning_choices.clone();
         let state = cx.new(|_| {
-            NyaSliderState::new()
+            ZzClawSliderState::new()
                 .min(0.)
                 .max((choices.len() - 1) as f32)
                 .step(1.)
                 .default_value(index as f32)
         });
         let subscription = cx.subscribe(&state, |panel, _, event, cx| {
-            if let NyaSliderEvent::Release(NyaSliderValue::Single(value)) = event {
+            if let ZzClawSliderEvent::Release(ZzClawSliderValue::Single(value)) = event {
                 let effort = panel
                     .reasoning_slider
                     .as_ref()
@@ -139,7 +139,7 @@ impl AiPanel {
             .flex_none()
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
             .child(
-                NyaButton::new(
+                ZzClawButton::new(
                     "ai-reasoning-selector",
                     format!(
                         "{} · {}",
@@ -155,7 +155,7 @@ impl AiPanel {
                         .flex_none()
                         .path("icons/menu/chevron-right.svg"),
                 )
-                .variant(NyaButtonVariant::Ghost)
+                .variant(ZzClawButtonVariant::Ghost)
                 .small()
                 .compact()
                 .height(px(28.))
@@ -192,7 +192,7 @@ impl AiPanel {
         let Some(slider) = &self.reasoning_slider else {
             return div().into_any_element();
         };
-        let NyaSliderValue::Single(value) = slider.state.read(cx).value() else {
+        let ZzClawSliderValue::Single(value) = slider.state.read(cx).value() else {
             return div().into_any_element();
         };
         let current = slider
@@ -240,7 +240,7 @@ impl AiPanel {
                         }
                         "left" | "right" | "up" | "down" | "home" | "end" => {
                             if let Some(slider) = &panel.reasoning_slider {
-                                let NyaSliderValue::Single(value) = slider.state.read(cx).value()
+                                let ZzClawSliderValue::Single(value) = slider.state.read(cx).value()
                                 else {
                                     return;
                                 };
@@ -271,7 +271,7 @@ impl AiPanel {
                 div()
                     .debug_selector(|| "ai-reasoning-back".to_string())
                     .child(
-                        NyaIconButton::new("ai-reasoning-back", "icons/fe/arrow-left.svg")
+                        ZzClawIconButton::new("ai-reasoning-back", "icons/fe/arrow-left.svg")
                             .size(px(28.))
                             .tooltip(t!("ai.models"))
                             .on_click(cx.listener(|panel, _, window, cx| {
@@ -283,7 +283,7 @@ impl AiPanel {
                 div()
                     .debug_selector(|| "ai-reasoning-reset-control".to_string())
                     .child(
-                        NyaIconButton::new("ai-reasoning-reset", "icons/menu/reset.svg")
+                        ZzClawIconButton::new("ai-reasoning-reset", "icons/menu/reset.svg")
                             .size(px(28.))
                             .tooltip(t!("ai.resetReasoningAuto"))
                             .on_click(cx.listener(|panel, _, _, cx| {
@@ -293,7 +293,7 @@ impl AiPanel {
                             })),
                     )
                     .into_any_element(),
-                NyaSlider::new(&slider.state)
+                ZzClawSlider::new(&slider.state)
                     .accessibility_label(t!("ai.reasoningIntensity"))
                     .w_full()
                     .into_any_element(),

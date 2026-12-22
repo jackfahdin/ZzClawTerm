@@ -3,7 +3,7 @@ use rust_i18n::t;
 use gpui::{
     Context, FontWeight, IntoElement, KeyDownEvent, SharedString, div, prelude::*, px, rgb, rgba,
 };
-use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaDocumentEditor};
+use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawDocumentEditor};
 
 use crate::features::ZzClawTermApp;
 use crate::models::normalize_paste_newlines;
@@ -112,7 +112,7 @@ impl ZzClawTermApp {
                                 rgb(0x7f1d1d)
                             })
                             .bg(rgb(palette.input_surface()))
-                            .child(NyaDocumentEditor::new(&editor)),
+                            .child(ZzClawDocumentEditor::new(&editor)),
                     )
                     .child(
                         div()
@@ -123,11 +123,11 @@ impl ZzClawTermApp {
                             .gap_2()
                             .when(history_review, |row| {
                                 row.child(
-                                    NyaButton::new(
+                                    ZzClawButton::new(
                                         "history-review-copy",
                                         t!("common.copyToClipboard"),
                                     )
-                                    .variant(NyaButtonVariant::Secondary)
+                                    .variant(ZzClawButtonVariant::Secondary)
                                     .small()
                                     .compact()
                                     .on_click(
@@ -136,8 +136,8 @@ impl ZzClawTermApp {
                                 )
                             })
                             .child(
-                                NyaButton::new("multi-line-paste-cancel", t!("common.cancel"))
-                                    .variant(NyaButtonVariant::Secondary)
+                                ZzClawButton::new("multi-line-paste-cancel", t!("common.cancel"))
+                                    .variant(ZzClawButtonVariant::Secondary)
                                     .small()
                                     .compact()
                                     .on_click(cx.listener(|this, _, window, cx| {
@@ -145,7 +145,7 @@ impl ZzClawTermApp {
                                     })),
                             )
                             .child(
-                                NyaButton::new(
+                                ZzClawButton::new(
                                     "multi-line-paste-direct",
                                     if history_review {
                                         t!("panel.historyFill")
@@ -153,7 +153,7 @@ impl ZzClawTermApp {
                                         t!("terminal.multiLinePasteDirect")
                                     },
                                 )
-                                .variant(NyaButtonVariant::Primary)
+                                .variant(ZzClawButtonVariant::Primary)
                                 .autofocus()
                                 .small()
                                 .compact()
@@ -166,11 +166,11 @@ impl ZzClawTermApp {
                             )
                             .when(!history_review, |row| {
                                 row.child(
-                                    NyaButton::new(
+                                    ZzClawButton::new(
                                         "multi-line-paste-line",
                                         t!("terminal.multiLinePasteSendLineByLine"),
                                     )
-                                    .variant(NyaButtonVariant::Secondary)
+                                    .variant(ZzClawButtonVariant::Secondary)
                                     .small()
                                     .compact()
                                     .disabled(!can_send)

@@ -3,7 +3,7 @@ use std::borrow::Cow;
 
 use gpui::{Context, IntoElement, SharedString, div, prelude::*, px, rgb, svg};
 use zzclawterm_core::{QuickCommand, QuickCommandCategory, quick_command_category_sibling_order};
-use zzclawterm_ui::{NyaSwitch, NyaTooltip};
+use zzclawterm_ui::{ZzClawSwitch, ZzClawTooltip};
 use rust_i18n::t;
 
 use crate::features::{
@@ -310,12 +310,12 @@ pub(in crate::features::panels) fn quick_command_editor_script_field(
                 div()
                     .id("quick-command-syntax-help")
                     .child(svg().size(px(14.)).path("icons/menu/info.svg"))
-                    .tooltip(move |window, cx| NyaTooltip::new(help.clone()).build(window, cx)),
+                    .tooltip(move |window, cx| ZzClawTooltip::new(help.clone()).build(window, cx)),
             )
         })
         .child(t!("quickCommands.rawSend"))
         .child(
-            NyaSwitch::new("quick-command-editor-raw-send")
+            ZzClawSwitch::new("quick-command-editor-raw-send")
                 .checked(raw_send)
                 .on_click(cx.listener(|this, _, _, cx| {
                     this.toggle_quick_command_editor_raw_send(cx);

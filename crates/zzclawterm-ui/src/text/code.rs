@@ -1,21 +1,21 @@
 use gpui::{IntoElement, RenderOnce};
 
-use crate::text::{NyaCodeHighlights, NyaTextState, NyaTextStyle};
+use crate::text::{ZzClawCodeHighlights, ZzClawTextState, ZzClawTextStyle};
 
 /// Selectable code whose syntax has already been parsed by a background job.
 #[derive(IntoElement)]
-pub struct NyaSelectableCode {
-    state: NyaTextState,
-    style: NyaTextStyle,
-    highlights: NyaCodeHighlights,
+pub struct ZzClawSelectableCode {
+    state: ZzClawTextState,
+    style: ZzClawTextStyle,
+    highlights: ZzClawCodeHighlights,
     max_lines: Option<usize>,
 }
 
-impl NyaSelectableCode {
+impl ZzClawSelectableCode {
     pub fn from_state(
-        state: &NyaTextState,
-        style: NyaTextStyle,
-        highlights: NyaCodeHighlights,
+        state: &ZzClawTextState,
+        style: ZzClawTextStyle,
+        highlights: ZzClawCodeHighlights,
     ) -> Self {
         Self {
             state: state.clone(),
@@ -32,7 +32,7 @@ impl NyaSelectableCode {
     }
 }
 
-impl RenderOnce for NyaSelectableCode {
+impl RenderOnce for ZzClawSelectableCode {
     fn render(self, window: &mut gpui::Window, cx: &mut gpui::App) -> impl IntoElement {
         let style = self.style.raw_code(window);
         self.state.set_code_highlights(self.highlights);

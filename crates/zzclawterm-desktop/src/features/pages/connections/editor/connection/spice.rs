@@ -1,6 +1,6 @@
 use gpui::prelude::{InteractiveElement, ParentElement, Styled};
 use gpui::{Context, Div, IntoElement, SharedString, div, px, rgb};
-use zzclawterm_ui::{NyaInputShell, NyaSwitch};
+use zzclawterm_ui::{ZzClawInputShell, ZzClawSwitch};
 use rust_i18n::t;
 
 use super::super::super::list::{
@@ -126,7 +126,7 @@ pub(super) fn section(
                                 .child(t!("spice.caPemLabel")),
                         )
                         .child(
-                            NyaInputShell::new("connection-editor-spice-ca-pem", input)
+                            ZzClawInputShell::new("connection-editor-spice-ca-pem", input)
                                 .multi_line()
                                 .height(px(168.))
                                 .tab_navigation()
@@ -224,7 +224,7 @@ fn switch(
         .gap_3()
         .child(div().flex_1().text_sm().child(label))
         .child(
-            NyaSwitch::new(id)
+            ZzClawSwitch::new(id)
                 .checked(checked)
                 .on_click(cx.listener(move |this, _, _, cx| {
                     this.toggle_connection_editor_flag(flag, cx);

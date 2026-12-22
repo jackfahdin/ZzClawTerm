@@ -21,7 +21,7 @@ use zzclawterm_core::{
     McpTerminalDisplayMode, RecordingMode, RecordingRotationPolicy, RiskLevel,
 };
 use zzclawterm_files::sftp_transfer_types::SftpDuplicatePolicy;
-use zzclawterm_ui::{NyaSelect, NyaSelectEvent, NyaSelectOption, NyaSelectState};
+use zzclawterm_ui::{ZzClawSelect, ZzClawSelectEvent, ZzClawSelectOption, ZzClawSelectState};
 use std::collections::HashMap;
 
 pub(in crate::features) const FOLLOW_UI_THEME_VALUE: &str = "__nya_follow_ui_theme__";
@@ -41,19 +41,19 @@ fn ai_permission_mode(value: &str) -> Option<AiPermissionMode> {
 
 #[derive(Default)]
 pub(in crate::features) struct SelectRegistry {
-    fields: HashMap<SharedString, Entity<NyaSelectState>>,
+    fields: HashMap<SharedString, Entity<ZzClawSelectState>>,
     subscriptions: HashMap<SharedString, Subscription>,
 }
 
 impl SelectRegistry {
-    pub(in crate::features) fn field(&self, id: &SharedString) -> Option<Entity<NyaSelectState>> {
+    pub(in crate::features) fn field(&self, id: &SharedString) -> Option<Entity<ZzClawSelectState>> {
         self.fields.get(id).cloned()
     }
 
     pub(in crate::features) fn insert_field(
         &mut self,
         id: SharedString,
-        field: Entity<NyaSelectState>,
+        field: Entity<ZzClawSelectState>,
     ) {
         self.fields.insert(id, field);
     }
@@ -96,11 +96,11 @@ impl ZzClawTermApp {
     pub(in crate::features) fn select_entity<I>(
         &mut self,
         id: I,
-        options: Vec<NyaSelectOption>,
+        options: Vec<ZzClawSelectOption>,
         selected_value: Option<String>,
         disabled: bool,
         cx: &mut Context<Self>,
-    ) -> Entity<NyaSelectState>
+    ) -> Entity<ZzClawSelectState>
     where
         I: Into<SharedString>,
     {
@@ -109,14 +109,14 @@ impl ZzClawTermApp {
             select.clone()
         } else {
             let select = cx.new(|cx| {
-                NyaSelectState::new(cx, options.clone(), selected_value.clone()).disabled(disabled)
+                ZzClawSelectState::new(cx, options.clone(), selected_value.clone()).disabled(disabled)
             });
             let subscription_id = id.clone();
             let subscription =
                 cx.subscribe(
                     &select,
                     move |app: &mut ZzClawTermApp, _, event, cx| match event {
-                        NyaSelectEvent::Changed(value) => {
+                        ZzClawSelectEvent::Changed(value) => {
                             app.on_select_changed(&subscription_id, value.as_deref(), cx);
                         }
                     },
@@ -198,7 +198,7 @@ impl ZzClawTermApp {
     pub(in crate::features) fn form_select_control<I>(
         &mut self,
         id: I,
-        options: Vec<NyaSelectOption>,
+        options: Vec<ZzClawSelectOption>,
         selected_value: Option<String>,
         disabled: bool,
         cx: &mut Context<Self>,
@@ -212,7 +212,7 @@ impl ZzClawTermApp {
     pub(in crate::features) fn form_select_control_with_search<I>(
         &mut self,
         id: I,
-        options: Vec<NyaSelectOption>,
+        options: Vec<ZzClawSelectOption>,
         selected_value: Option<String>,
         disabled: bool,
         search_placeholder: Option<SharedString>,
@@ -233,7 +233,7 @@ impl ZzClawTermApp {
             .id(id)
             .w_full()
             .h(px(self.effective_ui_metrics().form_control_height()))
-            .child(NyaSelect::new(&select))
+            .child(ZzClawSelect::new(&select))
     }
 
     pub(in crate::features) fn on_select_changed(

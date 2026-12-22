@@ -109,7 +109,7 @@ impl ZzClawTermApp {
                     .text_color(rgb(palette.text_muted))
                     .child(t!(description_key)),
             )
-            .child(zzclawterm_ui::NyaInputShell::new(
+            .child(zzclawterm_ui::ZzClawInputShell::new(
                 "security-unlock-input",
                 &field,
             ))
@@ -150,7 +150,7 @@ impl ZzClawTermApp {
                     .child(t!("securityAuth.publicKeyPassphraseDescription")),
             )
             .child(
-                zzclawterm_ui::NyaInputShell::new("public-key-passphrase", &prompt.input)
+                zzclawterm_ui::ZzClawInputShell::new("public-key-passphrase", &prompt.input)
                     .on_plain_enter(move |window, cx| {
                         let _ = app.update(cx, |app, cx| {
                             if app

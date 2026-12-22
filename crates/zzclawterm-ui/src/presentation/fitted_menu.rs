@@ -5,7 +5,7 @@ use gpui::{
 
 use super::menu_item_body;
 use crate::typography::{UI_COMPACT_REMS, resolve_rems};
-use crate::{NyaTooltip, ThemePalette};
+use crate::{ZzClawTooltip, ThemePalette};
 
 pub(super) const ITEM_TEXT: Rems = UI_COMPACT_REMS;
 pub(super) const ITEM_ICON: Pixels = px(16.);
@@ -127,7 +127,7 @@ impl<'a> FittedMenuRows<'a> {
                 )
             })
             .when(required > self.max_width, |row| {
-                row.tooltip(move |window, cx| NyaTooltip::new(label.clone()).build(window, cx))
+                row.tooltip(move |window, cx| ZzClawTooltip::new(label.clone()).build(window, cx))
             })
     }
 }

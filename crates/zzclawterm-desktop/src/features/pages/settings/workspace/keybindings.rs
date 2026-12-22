@@ -1,7 +1,7 @@
 use rust_i18n::t;
 
 use gpui::{Context, FontWeight, IntoElement, KeyDownEvent, div, prelude::*, px, rgb};
-use zzclawterm_ui::{NyaButtonVariant, NyaKbd, NyaSearchInput};
+use zzclawterm_ui::{ZzClawButtonVariant, ZzClawKbd, ZzClawSearchInput};
 
 use crate::features::pages::settings::panel::SettingsPanel;
 use crate::features::pages::settings::settings_button;
@@ -55,7 +55,7 @@ impl SettingsPanel {
                     .gap_3()
                     .child(
                         div().min_w_0().flex_1().child(
-                            NyaSearchInput::new("settings-keybindings-search", &search_field)
+                            ZzClawSearchInput::new("settings-keybindings-search", &search_field)
                                 .on_key_down(cx.listener(|this, event: &KeyDownEvent, _, cx| {
                                     if event.keystroke.key == "escape" {
                                         cx.stop_propagation();
@@ -243,7 +243,7 @@ impl SettingsPanel {
                     );
                 }
                 key_display = key_display.child(
-                    NyaKbd::new(stroke)
+                    ZzClawKbd::new(stroke)
                         .outline()
                         .border_color(key_border)
                         .text_color(key_color),
@@ -377,7 +377,7 @@ impl SettingsPanel {
                                     );
                                 }),
                             )
-                            .variant(NyaButtonVariant::Ghost),
+                            .variant(ZzClawButtonVariant::Ghost),
                         )
                         .child(
                             settings_button(
@@ -392,7 +392,7 @@ impl SettingsPanel {
                                     );
                                 }),
                             )
-                            .variant(NyaButtonVariant::Ghost)
+                            .variant(ZzClawButtonVariant::Ghost)
                             .disabled(invalid_override),
                         )
                     })

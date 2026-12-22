@@ -1,7 +1,7 @@
 use gpui::{Context, FontWeight, IntoElement, MouseButton, SharedString, div, prelude::*, px, rgb};
 use zzclawterm_core::mac_address::{MacAddressCase, MacAddressFormat};
 use zzclawterm_core::truncate_preview;
-use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaScrollable, NyaTooltip};
+use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawScrollable, ZzClawTooltip};
 
 use crate::action_links::ActionLinkTarget;
 use crate::features::ZzClawTermApp;
@@ -137,13 +137,13 @@ impl ZzClawTermApp {
                 let upper_origin = menu.clone();
                 let upper_hint = format!("{} {}", upper.label, upper_target.text());
                 let upper_selector = format!("action-link-menu-{}", upper.id);
-                let upper_button = NyaButton::new(
+                let upper_button = ZzClawButton::new(
                     SharedString::from(upper_selector.clone()),
                     SharedString::from(sample),
                 )
                 .small()
                 .compact()
-                .variant(NyaButtonVariant::Ghost)
+                .variant(ZzClawButtonVariant::Ghost)
                 .width(px(MAC_SAMPLE_WIDTH))
                 .label_left()
                 .cursor_pointer()
@@ -168,10 +168,10 @@ impl ZzClawTermApp {
                 let lower_selector = format!("action-link-menu-{}", lower.id);
                 // The chip carries a copy icon so a lone `aa` is not mistaken for
                 // a case toggle; the hint names the exact lowercase string.
-                let lower_button = NyaButton::new(SharedString::from(lower_selector.clone()), "aa")
+                let lower_button = ZzClawButton::new(SharedString::from(lower_selector.clone()), "aa")
                     .small()
                     .compact()
-                    .variant(NyaButtonVariant::Ghost)
+                    .variant(ZzClawButtonVariant::Ghost)
                     .icon("icons/copy.svg")
                     .cursor_pointer()
                     .font_family(mono)
@@ -243,7 +243,7 @@ impl ZzClawTermApp {
                 .when_some(command_preview, |row, command| {
                     row.tooltip(move |window, cx| {
                         let command = command.clone();
-                        NyaTooltip::element(move |window, _| {
+                        ZzClawTooltip::element(move |window, _| {
                             div()
                                 .max_w(px(
                                     (f32::from(window.viewport_size().width) - 48.).clamp(0., 420.)

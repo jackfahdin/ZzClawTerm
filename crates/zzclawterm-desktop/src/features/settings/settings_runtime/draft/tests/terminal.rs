@@ -229,7 +229,7 @@ fn scrollback_number_input_retains_business_bounds_and_draft_rollback() {
         ("∞", 0),
     ] {
         input.update(&mut cx, |_, cx| {
-            cx.emit(zzclawterm_ui::NyaNumberInputEvent::Changed(text.into()));
+            cx.emit(zzclawterm_ui::ZzClawNumberInputEvent::Changed(text.into()));
         });
         cx.run_until_parked();
         assert_eq!(
@@ -306,7 +306,7 @@ fn local_shell_draft_validates_rolls_back_and_only_launches_committed_settings()
         )
     });
     args.update(&mut cx, |_, cx| {
-        cx.emit(zzclawterm_ui::NyaInputEvent::Changed("\"unterminated".into()))
+        cx.emit(zzclawterm_ui::ZzClawInputEvent::Changed("\"unterminated".into()))
     });
     cx.run_until_parked();
     app.update(&mut cx, |app, cx| {
@@ -325,10 +325,10 @@ fn local_shell_draft_validates_rolls_back_and_only_launches_committed_settings()
         app.begin_settings_draft(cx);
     });
     path.update(&mut cx, |_, cx| {
-        cx.emit(zzclawterm_ui::NyaInputEvent::Changed("wsl.exe".into()))
+        cx.emit(zzclawterm_ui::ZzClawInputEvent::Changed("wsl.exe".into()))
     });
     args.update(&mut cx, |_, cx| {
-        cx.emit(zzclawterm_ui::NyaInputEvent::Changed(
+        cx.emit(zzclawterm_ui::ZzClawInputEvent::Changed(
             r#"-d "Ubuntu Dev""#.into(),
         ))
     });

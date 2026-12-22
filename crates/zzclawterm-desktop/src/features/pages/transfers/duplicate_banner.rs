@@ -14,7 +14,7 @@ use gpui::{
     Context, FocusHandle, IntoElement, Render, Subscription, Window, div, prelude::*, px, rgb,
 };
 use zzclawterm_files::sftp_transfer_types::SftpDuplicateDecision;
-use zzclawterm_ui::{NyaDialogWindowExt as _, NyaDropdownMenu, NyaMenuItem};
+use zzclawterm_ui::{ZzClawDialogWindowExt as _, ZzClawDropdownMenu, ZzClawMenuItem};
 use rust_i18n::t;
 
 struct DuplicatePromptDialogContent {
@@ -140,14 +140,14 @@ impl Render for DuplicatePromptDialogContent {
                     div()
                         .debug_selector(|| "duplicate-overwrite-menu".to_string())
                         .child(
-                            NyaDropdownMenu::new("duplicate-overwrite-menu")
+                            ZzClawDropdownMenu::new("duplicate-overwrite-menu")
                                 .label("▾")
                                 .tooltip(
                                     t!("fileTransfer.duplicateOverwriteAllForTask").to_string(),
                                 )
                                 .min_width(px(260.))
                                 .items([
-                                    NyaMenuItem::action(
+                                    ZzClawMenuItem::action(
                                         t!("fileTransfer.duplicateOverwriteAllForTask").to_string(),
                                     )
                                     .on_click(
@@ -165,7 +165,7 @@ impl Render for DuplicatePromptDialogContent {
                                             window.close_nya_dialog(cx);
                                         },
                                     ),
-                                    NyaMenuItem::label(
+                                    ZzClawMenuItem::label(
                                         t!("fileTransfer.duplicateOverwriteAllForTaskDesc")
                                             .to_string(),
                                     ),

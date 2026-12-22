@@ -5,14 +5,14 @@ use crate::features::formatting::format_permissions_octal;
 use crate::features::runtime_jobs::await_blocking_job;
 use gpui::{Context, Window};
 use zzclawterm_files::sftp::{RemoteFilePath, SftpAttributeUpdate, SftpFileProperties};
-use zzclawterm_ui::{NyaDialogHandle, NyaDialogWindowExt};
+use zzclawterm_ui::{ZzClawDialogHandle, ZzClawDialogWindowExt};
 use rust_i18n::t;
 
 /// A property dialog keeps its source even when the active pane/session changes.
 #[derive(Clone)]
 pub(in crate::features) struct FileManagerPropertiesTarget {
     pub request_id: String,
-    pub dialog: Option<NyaDialogHandle>,
+    pub dialog: Option<ZzClawDialogHandle>,
     pub manager_id: String,
     pub pane: PaneId,
     pub endpoint: PaneEndpoint,
@@ -65,7 +65,7 @@ impl ZzClawTermApp {
         target
             .dialog
             .as_ref()
-            .is_none_or(NyaDialogHandle::is_active)
+            .is_none_or(ZzClawDialogHandle::is_active)
             && target.access_generation
                 == target
                     .endpoint

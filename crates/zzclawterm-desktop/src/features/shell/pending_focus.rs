@@ -14,7 +14,7 @@
 use std::time::Duration;
 
 use gpui::{Context, Window};
-use zzclawterm_ui::NyaDialogWindowExt as _;
+use zzclawterm_ui::ZzClawDialogWindowExt as _;
 
 use crate::features::ZzClawTermApp;
 

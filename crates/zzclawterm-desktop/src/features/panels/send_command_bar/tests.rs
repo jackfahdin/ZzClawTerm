@@ -774,7 +774,7 @@ fn command_send_tab_text_editors_retain_independent_undo_history() {
 
 #[test]
 fn command_send_tabs_confirm_discard_and_rename_with_enter_or_escape() {
-    use zzclawterm_ui::NyaDialogWindowExt as _;
+    use zzclawterm_ui::ZzClawDialogWindowExt as _;
     let mut cx = TestAppContext::single();
     cx.update(|cx| cx.set_reduce_motion(true));
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);

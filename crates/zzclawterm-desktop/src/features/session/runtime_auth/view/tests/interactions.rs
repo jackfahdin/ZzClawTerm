@@ -3,7 +3,7 @@ use std::time::{Duration, Instant};
 
 use gpui::{Entity, TestAppContext, VisualTestContext, point, px};
 use zzclawterm_core::SshKey;
-use zzclawterm_ui::NyaDialogWindowExt as _;
+use zzclawterm_ui::ZzClawDialogWindowExt as _;
 
 use super::{authentication, bounds, draw, hosted};
 use crate::features::ZzClawTermApp;

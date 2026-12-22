@@ -10,7 +10,7 @@ use zzclawterm_file_browser_gpui::transfer_view::tree::{
 };
 use zzclawterm_files::file_browser::{FileBrowserBackendKind, file_browser_path_eq};
 use zzclawterm_files::sftp::SftpFileType;
-use zzclawterm_ui::{NyaContextMenu, NyaUniformListScrollbar};
+use zzclawterm_ui::{ZzClawContextMenu, ZzClawUniformListScrollbar};
 
 pub(super) fn transfer_tree_view(
     panel: &TransferPanel,
@@ -40,7 +40,7 @@ pub(super) fn transfer_tree_view(
             });
         }))
         .child(
-            NyaContextMenu::new_dynamic(
+            ZzClawContextMenu::new_dynamic(
                 div()
                     .id("transfer-tree-viewport")
                     .debug_selector(|| "transfer-tree-viewport".to_string())
@@ -104,7 +104,7 @@ pub(super) fn transfer_tree_view(
                                         .then(|| rename_field.clone())
                                         .flatten()
                                         .map(|field| {
-                                            zzclawterm_ui::NyaInputShell::new(
+                                            zzclawterm_ui::ZzClawInputShell::new(
                                                 SharedString::from(format!(
                                                     "transfer.tree.rename.{}",
                                                     row.key
@@ -138,7 +138,7 @@ pub(super) fn transfer_tree_view(
                     div()
                         .absolute()
                         .inset_0()
-                        .child(NyaUniformListScrollbar::new(
+                        .child(ZzClawUniformListScrollbar::new(
                             "transfer-tree-scrollbar",
                             &scroll,
                         )),

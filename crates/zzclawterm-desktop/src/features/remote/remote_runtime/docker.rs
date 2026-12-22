@@ -101,13 +101,13 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         use gpui::{IntoElement, Styled, div, prelude::*, px};
-        use zzclawterm_ui::{NyaInput, NyaInputState};
+        use zzclawterm_ui::{ZzClawInput, ZzClawInputState};
         if !self.remote_ops.docker_presentation().authorization_required {
             return;
         }
         let generation = self.remote_ops.container_generation();
         let identity = self.host_interaction_identity(cx);
-        let input = cx.new(|cx| NyaInputState::new(cx, "").masked(true));
+        let input = cx.new(|cx| ZzClawInputState::new(cx, "").masked(true));
         let render_input = input.clone();
         let submit_input = input.clone();
         let cancel_input = input.clone();
@@ -120,7 +120,7 @@ impl ZzClawTermApp {
                     div()
                         .w_full()
                         .h(px(36.))
-                        .child(NyaInput::new(&render_input))
+                        .child(ZzClawInput::new(&render_input))
                         .into_any_element()
                 },
                 move |app, _, cx| {

@@ -13,8 +13,8 @@ use zzclawterm_remote_ops::remote_process::{PROCESS_LIST_UNSUPPORTED_ERROR, Remo
 use zzclawterm_ui::empty_panel_with_icon;
 use zzclawterm_ui::presentation::number_input_box_from_state;
 use zzclawterm_ui::{
-    NyaButton, NyaInputState, NyaNumberInputState, NyaScrollable, NyaSearchInput, NyaSelect,
-    NyaSelectState,
+    ZzClawButton, ZzClawInputState, ZzClawNumberInputState, ZzClawScrollable, ZzClawSearchInput, ZzClawSelect,
+    ZzClawSelectState,
 };
 use rust_i18n::t;
 use std::borrow::Cow;
@@ -34,16 +34,16 @@ pub(crate) fn processes_panel(
     process_state: ProcessPresentationState,
     filtered_processes: Arc<[RemoteProcess]>,
     panel_width: f32,
-    search: Entity<NyaInputState>,
-    nice: Option<Entity<NyaNumberInputState>>,
-    sort: Entity<NyaSelectState>,
+    search: Entity<ZzClawInputState>,
+    nice: Option<Entity<ZzClawNumberInputState>>,
+    sort: Entity<ZzClawSelectState>,
     process_list: ListState,
     cx: &mut Context<RemoteMonitorPanel>,
 ) -> gpui::AnyElement {
     let palette = chrome.palette;
     // Built from the handle the snapshot carries. Reading that entity here is wanted:
     // typing notifies it, which invalidates this panel and nothing else.
-    let process_search_input = NyaSearchInput::new("remote.process.filter", &search)
+    let process_search_input = ZzClawSearchInput::new("remote.process.filter", &search)
         .metrics(chrome.metrics)
         .into_any_element();
     if !has_session {
@@ -297,10 +297,10 @@ pub(crate) fn processes_panel(
                 .flex_1()
                 .min_w_0()
                 .h_full()
-                .child(NyaSelect::new(&sort).metrics(chrome.metrics)),
+                .child(ZzClawSelect::new(&sort).metrics(chrome.metrics)),
         )
         .child(
-            NyaButton::new(
+            ZzClawButton::new(
                 "process-sort-direction",
                 process_state.sort_direction.marker(),
             )

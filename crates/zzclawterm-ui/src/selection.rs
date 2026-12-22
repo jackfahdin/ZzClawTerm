@@ -15,12 +15,12 @@ use gpui_kit::component::{
     switch::Switch,
 };
 
-type NyaToggleHandler = Box<dyn Fn(&bool, &mut Window, &mut App)>;
-type NyaIndexSelectHandler = Box<dyn Fn(&usize, &mut Window, &mut App)>;
-type NyaSelectOpenHandler = Box<dyn Fn(&mut Window, &mut App)>;
+type ZzClawToggleHandler = Box<dyn Fn(&bool, &mut Window, &mut App)>;
+type ZzClawIndexSelectHandler = Box<dyn Fn(&usize, &mut Window, &mut App)>;
+type ZzClawSelectOpenHandler = Box<dyn Fn(&mut Window, &mut App)>;
 
 #[derive(Default)]
-struct SelectPopupRegistry(HashMap<gpui::WindowId, Vec<gpui::WeakEntity<NyaSelectState>>>);
+struct SelectPopupRegistry(HashMap<gpui::WindowId, Vec<gpui::WeakEntity<ZzClawSelectState>>>);
 
 impl gpui::Global for SelectPopupRegistry {}
 
@@ -42,15 +42,15 @@ pub(crate) fn select_popup_is_active(window: &Window, cx: &mut App) -> bool {
 }
 
 #[derive(IntoElement)]
-pub struct NyaSwitch {
+pub struct ZzClawSwitch {
     id: SharedString,
     checked: bool,
     disabled: bool,
     tooltip: Option<SharedString>,
-    on_click: Option<NyaToggleHandler>,
+    on_click: Option<ZzClawToggleHandler>,
 }
 
-impl NyaSwitch {
+impl ZzClawSwitch {
     pub fn new(id: impl Into<SharedString>) -> Self {
         Self {
             id: id.into(),
@@ -82,7 +82,7 @@ impl NyaSwitch {
     }
 }
 
-impl RenderOnce for NyaSwitch {
+impl RenderOnce for ZzClawSwitch {
     fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {
         let mut switch = Switch::new(self.id).checked(self.checked).small();
         if let Some(tooltip) = self.tooltip {
@@ -96,12 +96,12 @@ impl RenderOnce for NyaSwitch {
 }
 
 struct CheckboxFocusObserver {
-    handler: std::rc::Rc<std::cell::RefCell<Option<NyaToggleHandler>>>,
+    handler: std::rc::Rc<std::cell::RefCell<Option<ZzClawToggleHandler>>>,
     _subscriptions: Vec<Subscription>,
 }
 
 #[derive(IntoElement)]
-pub struct NyaCheckbox {
+pub struct ZzClawCheckbox {
     id: SharedString,
     label: Option<SharedString>,
     accessibility_label: Option<SharedString>,
@@ -111,11 +111,11 @@ pub struct NyaCheckbox {
     menu_row: bool,
     indeterminate: bool,
     disabled: bool,
-    on_click: Option<NyaToggleHandler>,
-    on_focus_change: Option<NyaToggleHandler>,
+    on_click: Option<ZzClawToggleHandler>,
+    on_focus_change: Option<ZzClawToggleHandler>,
 }
 
-impl NyaCheckbox {
+impl ZzClawCheckbox {
     pub fn new(id: impl Into<SharedString>) -> Self {
         Self {
             id: id.into(),
@@ -192,7 +192,7 @@ impl NyaCheckbox {
     }
 }
 
-impl RenderOnce for NyaCheckbox {
+impl RenderOnce for ZzClawCheckbox {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         use gpui_kit::component::{ActiveTheme as _, Icon, IconName, ThemeStyled as _};
         let state = if self.indeterminate {
@@ -230,7 +230,7 @@ impl RenderOnce for NyaCheckbox {
                 cx,
                 |window, cx| {
                     let handler =
-                        std::rc::Rc::new(std::cell::RefCell::new(None::<NyaToggleHandler>));
+                        std::rc::Rc::new(std::cell::RefCell::new(None::<ZzClawToggleHandler>));
                     let on_focus = handler.clone();
                     let on_blur = handler.clone();
                     let subscriptions = vec![
@@ -365,16 +365,16 @@ impl RenderOnce for NyaCheckbox {
 }
 
 #[derive(IntoElement)]
-pub struct NyaRadioGroup {
+pub struct ZzClawRadioGroup {
     id: SharedString,
     items: Vec<SharedString>,
     selected_index: Option<usize>,
     horizontal: bool,
     disabled: bool,
-    on_select: Option<NyaIndexSelectHandler>,
+    on_select: Option<ZzClawIndexSelectHandler>,
 }
 
-impl NyaRadioGroup {
+impl ZzClawRadioGroup {
     pub fn new(id: impl Into<SharedString>) -> Self {
         Self {
             id: id.into(),
@@ -412,7 +412,7 @@ impl NyaRadioGroup {
     }
 }
 
-impl RenderOnce for NyaRadioGroup {
+impl RenderOnce for ZzClawRadioGroup {
     fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {
         let mut group = if self.horizontal {
             RadioGroup::horizontal(self.id)
@@ -430,7 +430,7 @@ impl RenderOnce for NyaRadioGroup {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct NyaSelectOption {
+pub struct ZzClawSelectOption {
     value: String,
     label: SharedString,
     search_text: Option<SharedString>,
@@ -439,7 +439,7 @@ pub struct NyaSelectOption {
     disabled: bool,
 }
 
-impl NyaSelectOption {
+impl ZzClawSelectOption {
     pub fn new(value: impl Into<String>, label: impl Into<SharedString>) -> Self {
         Self {
             value: value.into(),
@@ -483,7 +483,7 @@ impl NyaSelectOption {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
-struct NyaSelectItem {
+struct ZzClawSelectItem {
     value: String,
     label: SharedString,
     search_text: Option<SharedString>,
@@ -492,7 +492,7 @@ struct NyaSelectItem {
     disabled: bool,
 }
 
-impl NyaSelectItem {
+impl ZzClawSelectItem {
     fn subtitle_title(&self) -> Option<AnyElement> {
         let subtitle = self.subtitle.clone()?;
         Some(
@@ -525,7 +525,7 @@ impl NyaSelectItem {
     }
 }
 
-impl gpui_kit::component::select::SelectItem for NyaSelectItem {
+impl gpui_kit::component::select::SelectItem for ZzClawSelectItem {
     fn disabled(&self) -> bool {
         self.disabled
     }
@@ -590,13 +590,13 @@ impl gpui_kit::component::select::SelectItem for NyaSelectItem {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub enum NyaSelectEvent {
+pub enum ZzClawSelectEvent {
     Changed(Option<String>),
 }
 
-pub struct NyaSelectState {
-    state: Option<Entity<SelectState<SearchableVec<NyaSelectItem>>>>,
-    options: Arc<[NyaSelectOption]>,
+pub struct ZzClawSelectState {
+    state: Option<Entity<SelectState<SearchableVec<ZzClawSelectItem>>>>,
+    options: Arc<[ZzClawSelectOption]>,
     selected_value: Option<String>,
     placeholder: SharedString,
     search_placeholder: Option<SharedString>,
@@ -609,10 +609,10 @@ pub struct NyaSelectState {
     subscription: Option<Subscription>,
 }
 
-impl NyaSelectState {
+impl ZzClawSelectState {
     pub fn new(
         cx: &mut Context<Self>,
-        options: impl Into<Vec<NyaSelectOption>>,
+        options: impl Into<Vec<ZzClawSelectOption>>,
         selected_value: Option<String>,
     ) -> Self {
         Self::new_shared(cx, options.into().into(), selected_value)
@@ -621,7 +621,7 @@ impl NyaSelectState {
     /// Creates a select state from an immutable catalog shared by sibling controls.
     pub fn new_shared(
         cx: &mut Context<Self>,
-        options: Arc<[NyaSelectOption]>,
+        options: Arc<[ZzClawSelectOption]>,
         selected_value: Option<String>,
     ) -> Self {
         Self {
@@ -666,7 +666,7 @@ impl NyaSelectState {
 
     pub fn set_options(
         &mut self,
-        options: impl Into<Vec<NyaSelectOption>>,
+        options: impl Into<Vec<ZzClawSelectOption>>,
         cx: &mut Context<Self>,
     ) {
         let options = options.into();
@@ -682,7 +682,7 @@ impl NyaSelectState {
     ///
     /// Pointer equality makes the steady-state render path constant-time. A content comparison
     /// remains for callers that rebuild an equivalent `Arc` instead of retaining the shared one.
-    pub fn set_options_shared(&mut self, options: Arc<[NyaSelectOption]>, cx: &mut Context<Self>) {
+    pub fn set_options_shared(&mut self, options: Arc<[ZzClawSelectOption]>, cx: &mut Context<Self>) {
         if !Arc::ptr_eq(&self.options, &options) && self.options.as_ref() != options.as_ref() {
             self.options = options;
             self.options_dirty = self.state.is_some();
@@ -769,10 +769,10 @@ impl NyaSelectState {
         focus != *trigger_focus && focus.is_focused(window)
     }
 
-    fn items(&self) -> Vec<NyaSelectItem> {
+    fn items(&self) -> Vec<ZzClawSelectItem> {
         self.options
             .iter()
-            .map(|option| NyaSelectItem {
+            .map(|option| ZzClawSelectItem {
                 value: option.value.clone(),
                 label: option.label.clone(),
                 search_text: option.search_text.clone(),
@@ -820,7 +820,7 @@ impl NyaSelectState {
         &mut self,
         window: &mut Window,
         cx: &mut Context<Self>,
-    ) -> Entity<SelectState<SearchableVec<NyaSelectItem>>> {
+    ) -> Entity<SelectState<SearchableVec<ZzClawSelectItem>>> {
         let weak = cx.entity().downgrade();
         let entries = cx
             .default_global::<SelectPopupRegistry>()
@@ -843,12 +843,12 @@ impl NyaSelectState {
         self.trigger_focus = Some(state.read(cx).focus_handle(cx));
         let subscription = cx.subscribe(
             &state,
-            |this: &mut Self, _, event: &SelectEvent<SearchableVec<NyaSelectItem>>, cx| match event
+            |this: &mut Self, _, event: &SelectEvent<SearchableVec<ZzClawSelectItem>>, cx| match event
             {
                 SelectEvent::Confirm(value) => {
                     this.selected_value = value.clone();
                     this.selected_dirty = false;
-                    cx.emit(NyaSelectEvent::Changed(value.clone()));
+                    cx.emit(ZzClawSelectEvent::Changed(value.clone()));
                 }
             },
         );
@@ -859,15 +859,15 @@ impl NyaSelectState {
     }
 }
 
-impl EventEmitter<NyaSelectEvent> for NyaSelectState {}
+impl EventEmitter<ZzClawSelectEvent> for ZzClawSelectState {}
 
-impl Focusable for NyaSelectState {
+impl Focusable for ZzClawSelectState {
     fn focus_handle(&self, cx: &App) -> FocusHandle {
-        NyaSelectState::focus_handle(self, cx)
+        ZzClawSelectState::focus_handle(self, cx)
     }
 }
 
-impl Render for NyaSelectState {
+impl Render for ZzClawSelectState {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let state = self.ensure_component(window, cx);
         self.sync_component(window, cx);
@@ -888,16 +888,16 @@ impl Render for NyaSelectState {
 }
 
 #[derive(IntoElement)]
-pub struct NyaSelect {
+pub struct ZzClawSelect {
     metrics: Option<UiMetrics>,
-    state: Entity<NyaSelectState>,
+    state: Entity<ZzClawSelectState>,
     appearance: bool,
     placeholder_content: Option<AnyElement>,
-    on_open: Option<NyaSelectOpenHandler>,
+    on_open: Option<ZzClawSelectOpenHandler>,
 }
 
-impl NyaSelect {
-    pub fn new(state: &Entity<NyaSelectState>) -> Self {
+impl ZzClawSelect {
+    pub fn new(state: &Entity<ZzClawSelectState>) -> Self {
         Self {
             state: state.clone(),
             metrics: None,
@@ -929,7 +929,7 @@ impl NyaSelect {
     }
 }
 
-impl RenderOnce for NyaSelect {
+impl RenderOnce for ZzClawSelect {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let Self {
             metrics,
@@ -1011,7 +1011,7 @@ mod tests {
 
     use gpui::{AppContext as _, TestAppContext};
 
-    use super::{NyaSelectOption, NyaSelectState};
+    use super::{ZzClawSelectOption, ZzClawSelectState};
     use crate::sizing::{NYA_FORM_CONTROL_HEIGHT_PX, form_control_size};
     use gpui_kit::component::select::SelectItem as _;
 
@@ -1033,7 +1033,7 @@ mod tests {
                 .w(px(200.))
                 .h(px(32.))
                 .child(
-                    super::NyaCheckbox::new("mixed-checkbox")
+                    super::ZzClawCheckbox::new("mixed-checkbox")
                         .label("All")
                         .checked(self.checked)
                         .indeterminate(self.mixed)
@@ -1106,7 +1106,7 @@ mod tests {
         use gpui::{point, px};
         cx.update(gpui_kit::init);
         let (select, first) = cx.add_window_view(|_, cx| {
-            NyaSelectState::new(cx, vec![NyaSelectOption::new("one", "One")], None)
+            ZzClawSelectState::new(cx, vec![ZzClawSelectOption::new("one", "One")], None)
         });
         first.run_until_parked();
         first.update(|window, cx| {
@@ -1158,11 +1158,11 @@ mod tests {
     fn selected_value_tracks_pre_render_updates() {
         let mut cx = TestAppContext::single();
         let select = cx.new(|cx| {
-            NyaSelectState::new(
+            ZzClawSelectState::new(
                 cx,
                 vec![
-                    NyaSelectOption::new("light", "Light"),
-                    NyaSelectOption::new("dark", "Dark"),
+                    ZzClawSelectOption::new("light", "Light"),
+                    ZzClawSelectOption::new("dark", "Dark"),
                 ],
                 Some("light".to_string()),
             )
@@ -1189,13 +1189,13 @@ mod tests {
     #[test]
     fn shared_options_keep_the_same_catalog_arc() {
         let mut cx = TestAppContext::single();
-        let options: Arc<[NyaSelectOption]> = vec![
-            NyaSelectOption::new("light", "Light"),
-            NyaSelectOption::new("dark", "Dark"),
+        let options: Arc<[ZzClawSelectOption]> = vec![
+            ZzClawSelectOption::new("light", "Light"),
+            ZzClawSelectOption::new("dark", "Dark"),
         ]
         .into();
         let select = cx.new(|cx| {
-            NyaSelectState::new_shared(cx, Arc::clone(&options), Some("light".to_string()))
+            ZzClawSelectState::new_shared(cx, Arc::clone(&options), Some("light".to_string()))
         });
 
         select.update(&mut cx, |select, cx| {
@@ -1211,11 +1211,11 @@ mod tests {
         let cx = cx.add_empty_window();
         cx.update(|window, cx| {
             let select = cx.new(|cx| {
-                NyaSelectState::new(
+                ZzClawSelectState::new(
                     cx,
                     vec![
-                        NyaSelectOption::new("light", "Light"),
-                        NyaSelectOption::new("dark", "Dark"),
+                        ZzClawSelectOption::new("light", "Light"),
+                        ZzClawSelectOption::new("dark", "Dark"),
                     ],
                     Some("light".to_string()),
                 )
@@ -1247,8 +1247,8 @@ mod tests {
     fn font_names_use_ui_titles_regardless_of_their_script() {
         let mut cx = TestAppContext::single();
         let options = ["Inter", "宋体", "微软雅黑"]
-            .map(|family| NyaSelectOption::new(family, family).font_family(family));
-        let select = cx.new(|cx| NyaSelectState::new(cx, options.to_vec(), None));
+            .map(|family| ZzClawSelectOption::new(family, family).font_family(family));
+        let select = cx.new(|cx| ZzClawSelectState::new(cx, options.to_vec(), None));
         let items = cx.read_entity(&select, |select, _| select.items());
         for item in items {
             assert_eq!(item.title().as_ref(), item.value());

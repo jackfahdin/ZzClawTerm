@@ -1,7 +1,7 @@
 use crate::features::pages::settings::panel::SettingsPanel;
 use gpui::{Context, IntoElement, div, prelude::*, px, rgb};
 use zzclawterm_mcp_protocol::{TerminalJobStatus, TerminalProcessState};
-use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaScrollable};
+use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawScrollable};
 use rust_i18n::t;
 
 fn status_label(status: TerminalJobStatus) -> String {
@@ -50,9 +50,9 @@ impl SettingsPanel {
         let view = self.ai.background_tasks.clone();
         let mut body = div().flex().flex_col().gap_3().child(
             div().flex().justify_end().child(
-                NyaButton::new("mcp-background-tasks", t!("ai.mcp.tasks.title"))
+                ZzClawButton::new("mcp-background-tasks", t!("ai.mcp.tasks.title"))
                     .form_control()
-                    .variant(NyaButtonVariant::Ghost)
+                    .variant(ZzClawButtonVariant::Ghost)
                     .on_click(cx.listener(|panel, _, _, cx| {
                         panel.with_app(cx, |app, cx| app.toggle_background_tasks(cx));
                     })),
@@ -81,7 +81,7 @@ impl SettingsPanel {
                     .flex_col()
                     .gap_1()
                     .child(
-                        NyaButton::new(
+                        ZzClawButton::new(
                             format!("mcp-job-{}", job.id),
                             format!("{} · {}", job.host, status_label(job.status)),
                         )
@@ -112,7 +112,7 @@ impl SettingsPanel {
                 .flex()
                 .gap_2()
                 .child(
-                    NyaButton::new("mcp-job-stop", t!("ai.mcp.tasks.stop"))
+                    ZzClawButton::new("mcp-job-stop", t!("ai.mcp.tasks.stop"))
                         .form_control()
                         .disabled(!detail.can_stop)
                         .on_click(cx.listener(move |panel, _, _, cx| {
@@ -122,7 +122,7 @@ impl SettingsPanel {
                         })),
                 )
                 .child(
-                    NyaButton::new("mcp-job-open-terminal", t!("ai.mcp.tasks.openTerminal"))
+                    ZzClawButton::new("mcp-job-open-terminal", t!("ai.mcp.tasks.openTerminal"))
                         .form_control()
                         .on_click(cx.listener(move |panel, _, window, cx| {
                             panel.with_app(cx, |app, cx| {

@@ -9,7 +9,7 @@ use std::sync::Arc;
 
 use gpui::{Context, Entity, FocusHandle, IntoElement, Render, Rgba, Window};
 use zzclawterm_core::SavedConnection;
-use zzclawterm_ui::NyaInputState;
+use zzclawterm_ui::ZzClawInputState;
 
 use crate::panel::actions::{
     ConnectionMenuProvider, ConnectionPanelAction, ConnectionPanelHandler,
@@ -147,8 +147,8 @@ pub struct ConnectionListSnapshot {
     pub hovered_group: Option<String>,
     pub drop_target: Option<ConnectionDropTarget>,
     pub group_editor: Option<ConnectionGroupEditorState>,
-    pub group_editor_field: Option<Entity<NyaInputState>>,
-    pub search_field: Entity<NyaInputState>,
+    pub group_editor_field: Option<Entity<ZzClawInputState>>,
+    pub search_field: Entity<ZzClawInputState>,
     #[cfg_attr(not(test), allow(dead_code))]
     pub search_is_empty: bool,
     pub search_expanded: bool,

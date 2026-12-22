@@ -1,5 +1,5 @@
 use gpui::{App, Context, FontWeight, Keystroke, SharedString, Window, div, prelude::*, px, rgb};
-use zzclawterm_ui::{NyaDialogWindowExt, NyaIconButton, NyaSearchInput};
+use zzclawterm_ui::{ZzClawDialogWindowExt, ZzClawIconButton, ZzClawSearchInput};
 use rust_i18n::t;
 
 use crate::features::{ZzClawTermApp, text_inputs::TextInputSetup};
@@ -105,11 +105,11 @@ impl ZzClawTermApp {
             .gap_1();
         if let Some(field) = self.existing_text_input(SEARCH_ID) {
             let app = cx.entity();
-            let input = NyaSearchInput::new(SEARCH_ID, &field)
+            let input = ZzClawSearchInput::new(SEARCH_ID, &field)
                 .metrics(self.effective_ui_metrics())
                 .compact()
                 .trailing(
-                    NyaIconButton::new("security-search-close", "icons/close.svg")
+                    ZzClawIconButton::new("security-search-close", "icons/close.svg")
                         .size(px(16.))
                         .icon_size(px(10.))
                         .tooltip(t!("common.close"))
@@ -134,7 +134,7 @@ impl ZzClawTermApp {
                         .child(title(tab)),
                 )
                 .child(
-                    NyaIconButton::new("security-search", "icons/fe/search.svg")
+                    ZzClawIconButton::new("security-search", "icons/fe/search.svg")
                         .tooltip(placeholder(tab))
                         .on_click(cx.listener(|this, _, window, cx| {
                             this.focus_security_search(window, cx)
@@ -143,7 +143,7 @@ impl ZzClawTermApp {
         }
         match tab {
             SecurityAuthTab::Keys => bar.child(
-                NyaIconButton::new("security-add-key", "icons/plus.svg")
+                ZzClawIconButton::new("security-add-key", "icons/plus.svg")
                     .tooltip(t!("securityAuth.addKey"))
                     .disabled(self.security.key_editor().is_some())
                     .on_click(cx.listener(|this, _, window, cx| {
@@ -151,7 +151,7 @@ impl ZzClawTermApp {
                     })),
             ),
             SecurityAuthTab::Passwords => bar.child(
-                NyaIconButton::new("security-add-password", "icons/plus.svg")
+                ZzClawIconButton::new("security-add-password", "icons/plus.svg")
                     .tooltip(t!("passwordManager.add"))
                     .disabled(self.security.password_editor().is_some())
                     .on_click(cx.listener(|this, _, window, cx| {
@@ -159,7 +159,7 @@ impl ZzClawTermApp {
                     })),
             ),
             SecurityAuthTab::Credentials => bar.child(
-                NyaIconButton::new("security-add-credential", "icons/plus.svg")
+                ZzClawIconButton::new("security-add-credential", "icons/plus.svg")
                     .tooltip(t!("credentialManager.add"))
                     .disabled(self.security.credential_editor().is_some())
                     .on_click(cx.listener(|this, _, window, cx| {
@@ -170,7 +170,7 @@ impl ZzClawTermApp {
                 let importing = self.security.otp_qr_importing();
                 let disabled = importing || self.security.otp_editor().is_some();
                 bar.child(
-                    NyaIconButton::new("security-otp-scan-qr", "icons/qr.svg")
+                    ZzClawIconButton::new("security-otp-scan-qr", "icons/qr.svg")
                         .tooltip(if importing {
                             t!("otpManager.scanningQr")
                         } else {
@@ -182,7 +182,7 @@ impl ZzClawTermApp {
                         })),
                 )
                 .child(
-                    NyaIconButton::new("security-add-otp", "icons/plus.svg")
+                    ZzClawIconButton::new("security-add-otp", "icons/plus.svg")
                         .tooltip(t!("otpManager.add"))
                         .disabled(disabled)
                         .on_click(cx.listener(|this, _, window, cx| {
@@ -194,7 +194,7 @@ impl ZzClawTermApp {
                 let disabled =
                     self.security.known_hosts_loading() || self.security.known_hosts_busy();
                 bar.child(
-                    NyaIconButton::new("security-known-hosts-refresh", "icons/fe/refresh.svg")
+                    ZzClawIconButton::new("security-known-hosts-refresh", "icons/fe/refresh.svg")
                         .tooltip(t!("common.refresh"))
                         .disabled(disabled)
                         .on_click(
@@ -202,7 +202,7 @@ impl ZzClawTermApp {
                         ),
                 )
                 .child(
-                    NyaIconButton::new("security-known-hosts-clear", "icons/delete.svg")
+                    ZzClawIconButton::new("security-known-hosts-clear", "icons/delete.svg")
                         .tooltip(t!("securityAuth.clearKnownHosts"))
                         .disabled(disabled)
                         .on_click(cx.listener(|this, _, window, cx| {

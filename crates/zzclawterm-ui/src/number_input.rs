@@ -14,20 +14,20 @@ use crate::sizing::form_control_size;
 use crate::theme_bridge::input_surface_color;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum NyaNumberStep {
+pub enum ZzClawNumberStep {
     Decrement,
     Increment,
 }
 
 #[derive(Clone, Debug, PartialEq)]
-pub enum NyaNumberInputEvent {
+pub enum ZzClawNumberInputEvent {
     Changed(String),
     Submitted(String),
-    Stepped(NyaNumberStep),
+    Stepped(ZzClawNumberStep),
 }
 
 #[derive(Clone, Debug)]
-pub struct NyaNumberInputOptions {
+pub struct ZzClawNumberInputOptions {
     pub min: f64,
     pub max: f64,
     pub step: f64,
@@ -38,7 +38,7 @@ pub struct NyaNumberInputOptions {
     pub suffix: Option<SharedString>,
 }
 
-impl Default for NyaNumberInputOptions {
+impl Default for ZzClawNumberInputOptions {
     fn default() -> Self {
         Self {
             min: f64::MIN,
@@ -53,7 +53,7 @@ impl Default for NyaNumberInputOptions {
     }
 }
 
-impl NyaNumberInputOptions {
+impl ZzClawNumberInputOptions {
     pub fn range(mut self, min: f64, max: f64) -> Self {
         self.min = min;
         self.max = max;
@@ -132,23 +132,23 @@ impl NyaNumberInputOptions {
     }
 }
 
-pub struct NyaNumberInputState {
+pub struct ZzClawNumberInputState {
     state: Option<Entity<InputState>>,
     seed: SharedString,
     pending_value: Option<SharedString>,
     silent_value: Option<SharedString>,
     placeholder: SharedString,
-    options: NyaNumberInputOptions,
+    options: ZzClawNumberInputOptions,
     focus: FocusHandle,
     focused: bool,
     subscriptions: Vec<Subscription>,
 }
 
-impl NyaNumberInputState {
+impl ZzClawNumberInputState {
     pub fn new(
         cx: &mut Context<Self>,
         seed: impl Into<SharedString>,
-        options: NyaNumberInputOptions,
+        options: ZzClawNumberInputOptions,
     ) -> Self {
         Self {
             state: None,
@@ -274,15 +274,15 @@ impl NyaNumberInputState {
                     }
                     let NumberInputEvent::Step(action) = event;
                     let step = match action {
-                        StepAction::Decrement => NyaNumberStep::Decrement,
-                        StepAction::Increment => NyaNumberStep::Increment,
+                        StepAction::Decrement => ZzClawNumberStep::Decrement,
+                        StepAction::Increment => ZzClawNumberStep::Increment,
                     };
                     let next = this.stepped_value(input.read(cx).value().as_ref(), step);
                     input.update(cx, |input, cx| {
                         input.set_value(SharedString::from(next.clone()), window, cx);
                     });
-                    cx.emit(NyaNumberInputEvent::Stepped(step));
-                    cx.emit(NyaNumberInputEvent::Changed(next));
+                    cx.emit(ZzClawNumberInputEvent::Stepped(step));
+                    cx.emit(ZzClawNumberInputEvent::Changed(next));
                 },
             ),
             cx.subscribe_in(
@@ -298,7 +298,7 @@ impl NyaNumberInputState {
                         {
                             return;
                         }
-                        cx.emit(NyaNumberInputEvent::Changed(value));
+                        cx.emit(ZzClawNumberInputEvent::Changed(value));
                     }
                     // Same contract as `forward_input_event` in input.rs:
                     // `Shift+Enter` is the newline gesture, not a submit.
@@ -307,7 +307,7 @@ impl NyaNumberInputState {
                         input.update(cx, |input, cx| {
                             input.set_value(SharedString::from(committed.clone()), window, cx);
                         });
-                        cx.emit(NyaNumberInputEvent::Submitted(committed));
+                        cx.emit(ZzClawNumberInputEvent::Submitted(committed));
                     }
                     InputEvent::PressEnter { .. } => {}
                     InputEvent::Blur if this.options.allow_infinity => {
@@ -318,7 +318,7 @@ impl NyaNumberInputState {
                             input.update(cx, |input, cx| {
                                 input.set_value(SharedString::from(committed.clone()), window, cx);
                             });
-                            cx.emit(NyaNumberInputEvent::Changed(committed));
+                            cx.emit(ZzClawNumberInputEvent::Changed(committed));
                         }
                     }
                     InputEvent::Focus | InputEvent::Blur => {}
@@ -329,7 +329,7 @@ impl NyaNumberInputState {
         state
     }
 
-    fn stepped_value(&self, text: &str, direction: NyaNumberStep) -> String {
+    fn stepped_value(&self, text: &str, direction: ZzClawNumberStep) -> String {
         stepped_number_text(text, direction, &self.options)
     }
 
@@ -338,15 +338,15 @@ impl NyaNumberInputState {
     }
 }
 
-impl EventEmitter<NyaNumberInputEvent> for NyaNumberInputState {}
+impl EventEmitter<ZzClawNumberInputEvent> for ZzClawNumberInputState {}
 
-impl Focusable for NyaNumberInputState {
+impl Focusable for ZzClawNumberInputState {
     fn focus_handle(&self, cx: &App) -> FocusHandle {
         self.component_focus_handle(cx)
     }
 }
 
-impl Render for NyaNumberInputState {
+impl Render for ZzClawNumberInputState {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let state = self.ensure_component(window, cx);
         let component_focus = state.read(cx).focus_handle(cx);
@@ -371,14 +371,14 @@ impl Render for NyaNumberInputState {
 }
 
 #[derive(IntoElement)]
-pub struct NyaNumberInput {
+pub struct ZzClawNumberInput {
     metrics: Option<crate::sizing::UiMetrics>,
-    state: Entity<NyaNumberInputState>,
+    state: Entity<ZzClawNumberInputState>,
     appearance: bool,
 }
 
-impl NyaNumberInput {
-    pub fn new(state: &Entity<NyaNumberInputState>) -> Self {
+impl ZzClawNumberInput {
+    pub fn new(state: &Entity<ZzClawNumberInputState>) -> Self {
         Self {
             metrics: None,
             state: state.clone(),
@@ -397,7 +397,7 @@ impl NyaNumberInput {
     }
 }
 
-impl RenderOnce for NyaNumberInput {
+impl RenderOnce for ZzClawNumberInput {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let metrics = self
             .metrics
@@ -446,19 +446,19 @@ fn text_affix(text: SharedString) -> impl IntoElement {
 
 fn stepped_number_text(
     text: &str,
-    direction: NyaNumberStep,
-    options: &NyaNumberInputOptions,
+    direction: ZzClawNumberStep,
+    options: &ZzClawNumberInputOptions,
 ) -> String {
     if options.allow_infinity && is_infinity_text(text) {
         return match direction {
-            NyaNumberStep::Decrement => "∞".to_string(),
-            NyaNumberStep::Increment => format_number(options.min.max(1.0), options),
+            ZzClawNumberStep::Decrement => "∞".to_string(),
+            ZzClawNumberStep::Increment => format_number(options.min.max(1.0), options),
         };
     }
 
     let delta = match direction {
-        NyaNumberStep::Decrement => -options.step.abs(),
-        NyaNumberStep::Increment => options.step.abs(),
+        ZzClawNumberStep::Decrement => -options.step.abs(),
+        ZzClawNumberStep::Increment => options.step.abs(),
     };
     let current = text.trim().parse::<f64>().unwrap_or({
         if delta > 0.0 {
@@ -474,7 +474,7 @@ fn stepped_number_text(
     format_number(next.clamp(options.min, options.max), options)
 }
 
-fn committed_number_text(text: &str, options: &NyaNumberInputOptions) -> String {
+fn committed_number_text(text: &str, options: &ZzClawNumberInputOptions) -> String {
     if options.allow_infinity && is_infinity_text(text) {
         return "∞".to_string();
     }
@@ -491,7 +491,7 @@ fn is_infinity_text(text: &str) -> bool {
     text == "∞" || text.eq_ignore_ascii_case("inf")
 }
 
-fn format_number(value: f64, options: &NyaNumberInputOptions) -> String {
+fn format_number(value: f64, options: &ZzClawNumberInputOptions) -> String {
     if let Some(decimal_places) = options.decimal_places {
         return format!("{value:.decimal_places$}");
     }
@@ -514,13 +514,13 @@ mod tests {
     use gpui_kit::component::input::{Paste, SelectAll};
 
     use super::{
-        NyaNumberInput, NyaNumberInputEvent, NyaNumberInputOptions, NyaNumberInputState,
-        NyaNumberStep, committed_number_text, stepped_number_text,
+        ZzClawNumberInput, ZzClawNumberInputEvent, ZzClawNumberInputOptions, ZzClawNumberInputState,
+        ZzClawNumberStep, committed_number_text, stepped_number_text,
     };
     use crate::sizing::{NYA_FORM_CONTROL_HEIGHT_PX, form_control_size};
 
     struct NumberBehaviorFixture {
-        field: gpui::Entity<NyaNumberInputState>,
+        field: gpui::Entity<ZzClawNumberInputState>,
     }
 
     impl Render for NumberBehaviorFixture {
@@ -532,18 +532,18 @@ mod tests {
             div()
                 .w(px(220.))
                 .h(px(32.))
-                .child(NyaNumberInput::new(&self.field))
+                .child(ZzClawNumberInput::new(&self.field))
         }
     }
 
     fn number_fixture<'a>(
         cx: &'a mut TestAppContext,
         value: &str,
-        options: NyaNumberInputOptions,
-    ) -> (gpui::Entity<NyaNumberInputState>, &'a mut VisualTestContext) {
+        options: ZzClawNumberInputOptions,
+    ) -> (gpui::Entity<ZzClawNumberInputState>, &'a mut VisualTestContext) {
         cx.update(gpui_kit::init);
         let (fixture, cx) = cx.add_window_view(|_, cx| NumberBehaviorFixture {
-            field: cx.new(|cx| NyaNumberInputState::new(cx, value.to_string(), options)),
+            field: cx.new(|cx| ZzClawNumberInputState::new(cx, value.to_string(), options)),
         });
         let field = fixture.read_with(cx, |fixture, _| fixture.field.clone());
         cx.update(|window, cx| {
@@ -562,7 +562,7 @@ mod tests {
         let (field, cx) = number_fixture(
             cx,
             "10000",
-            NyaNumberInputOptions::default()
+            ZzClawNumberInputOptions::default()
                 .range(100., 100_000.)
                 .step(100.)
                 .decimal_places(0),
@@ -600,7 +600,7 @@ mod tests {
         let (field, cx) = number_fixture(
             cx,
             "500",
-            NyaNumberInputOptions::default()
+            ZzClawNumberInputOptions::default()
                 .range(100., 100_000.)
                 .step(100.),
         );
@@ -615,14 +615,14 @@ mod tests {
         cx.run_until_parked();
         assert_eq!(
             *events.borrow(),
-            [NyaNumberInputEvent::Changed("600".into())]
+            [ZzClawNumberInputEvent::Changed("600".into())]
         );
         events.borrow_mut().clear();
         cx.simulate_click(point(px(204.), px(16.)), Modifiers::default());
         cx.run_until_parked();
         assert_eq!(
             *events.borrow(),
-            [NyaNumberInputEvent::Changed("700".into())]
+            [ZzClawNumberInputEvent::Changed("700".into())]
         );
         for (value, key, expected) in [
             ("99999", "up", "100000"),
@@ -652,7 +652,7 @@ mod tests {
         let (field, cx) = number_fixture(
             cx,
             "",
-            NyaNumberInputOptions::default()
+            ZzClawNumberInputOptions::default()
                 .range(100., 100_000.)
                 .step(100.)
                 .decimal_places(0),
@@ -705,7 +705,7 @@ mod tests {
 
     #[test]
     fn number_drafts_allow_signed_and_decimal_prefixes_within_the_text_budget() {
-        let signed = NyaNumberInputOptions::default()
+        let signed = ZzClawNumberInputOptions::default()
             .range(-20., 19.)
             .decimal_places(0);
         for text in ["", "-", "-1", "-20", "0", "19"] {
@@ -714,7 +714,7 @@ mod tests {
         for text in ["-21", "20", "000", "1.2", "1e1"] {
             assert!(!signed.accepts_draft(text), "{text}");
         }
-        let decimal = NyaNumberInputOptions::default()
+        let decimal = ZzClawNumberInputOptions::default()
             .range(0., 60.)
             .decimal_places(2);
         for text in ["", ".", ".2", "0.25", "60.00"] {
@@ -730,7 +730,7 @@ mod tests {
         let (field, cx) = number_fixture(
             cx,
             "999999",
-            NyaNumberInputOptions::default()
+            ZzClawNumberInputOptions::default()
                 .range(100., 100_000.)
                 .step(100.),
         );
@@ -767,22 +767,22 @@ mod tests {
             cx.run_until_parked();
             assert_eq!(field.read_with(cx, |field, cx| field.value(cx)), expected);
             let expected_event = if enter {
-                NyaNumberInputEvent::Submitted(expected.into())
+                ZzClawNumberInputEvent::Submitted(expected.into())
             } else {
-                NyaNumberInputEvent::Changed(expected.into())
+                ZzClawNumberInputEvent::Changed(expected.into())
             };
             assert_eq!(events.borrow()[0], expected_event);
             assert!(events.borrow().iter().all(|event| match event {
-                NyaNumberInputEvent::Changed(value) | NyaNumberInputEvent::Submitted(value) =>
+                ZzClawNumberInputEvent::Changed(value) | ZzClawNumberInputEvent::Submitted(value) =>
                     value == expected,
-                NyaNumberInputEvent::Stepped(_) => false,
+                ZzClawNumberInputEvent::Stepped(_) => false,
             }));
         }
     }
 
     #[gpui::test]
     fn shift_enter_does_not_submit(cx: &mut TestAppContext) {
-        let (field, cx) = number_fixture(cx, "100", NyaNumberInputOptions::default());
+        let (field, cx) = number_fixture(cx, "100", ZzClawNumberInputOptions::default());
         let events = Rc::new(RefCell::new(Vec::new()));
         let _subscription = cx.update(|_, cx| {
             let events = events.clone();
@@ -797,7 +797,7 @@ mod tests {
             events
                 .borrow()
                 .iter()
-                .all(|event| !matches!(event, NyaNumberInputEvent::Submitted(_))),
+                .all(|event| !matches!(event, ZzClawNumberInputEvent::Submitted(_))),
             "shift-enter must not submit"
         );
 
@@ -807,7 +807,7 @@ mod tests {
             events
                 .borrow()
                 .iter()
-                .any(|event| matches!(event, NyaNumberInputEvent::Submitted(_)))
+                .any(|event| matches!(event, ZzClawNumberInputEvent::Submitted(_)))
         );
     }
 
@@ -816,7 +816,7 @@ mod tests {
         let (field, cx) = number_fixture(
             cx,
             "1",
-            NyaNumberInputOptions::default()
+            ZzClawNumberInputOptions::default()
                 .range(1., 9999.)
                 .allow_infinity(true),
         );
@@ -833,7 +833,7 @@ mod tests {
         let (field, cx) = number_fixture(
             cx,
             "1",
-            NyaNumberInputOptions::default()
+            ZzClawNumberInputOptions::default()
                 .range(1., 9999.)
                 .allow_infinity(true),
         );
@@ -874,7 +874,7 @@ mod tests {
         let (field, cx) = number_fixture(
             cx,
             "1.00",
-            NyaNumberInputOptions::default()
+            ZzClawNumberInputOptions::default()
                 .range(0., 60.)
                 .step(0.25)
                 .decimal_places(2),
@@ -888,8 +888,8 @@ mod tests {
     }
 
     struct NumberLayoutFixture {
-        count: gpui::Entity<NyaNumberInputState>,
-        interval: gpui::Entity<NyaNumberInputState>,
+        count: gpui::Entity<ZzClawNumberInputState>,
+        interval: gpui::Entity<ZzClawNumberInputState>,
     }
 
     impl Render for NumberLayoutFixture {
@@ -903,12 +903,12 @@ mod tests {
                     .w(px(128.))
                     .h(px(32.))
                     .flex_none()
-                    .child(NyaNumberInput::new(&self.count).appearance(false)),
+                    .child(ZzClawNumberInput::new(&self.count).appearance(false)),
                 div()
                     .w(px(160.))
                     .h(px(32.))
                     .flex_none()
-                    .child(NyaNumberInput::new(&self.interval).appearance(false)),
+                    .child(ZzClawNumberInput::new(&self.interval).appearance(false)),
             ])
         }
     }
@@ -920,19 +920,19 @@ mod tests {
         cx.update(gpui_kit::init);
         let (fixture, cx) = cx.add_window_view(|_, cx| NumberLayoutFixture {
             count: cx.new(|cx| {
-                NyaNumberInputState::new(
+                ZzClawNumberInputState::new(
                     cx,
                     "9999",
-                    NyaNumberInputOptions::default()
+                    ZzClawNumberInputOptions::default()
                         .range(1., 9999.)
                         .allow_infinity(true),
                 )
             }),
             interval: cx.new(|cx| {
-                NyaNumberInputState::new(
+                ZzClawNumberInputState::new(
                     cx,
                     "60.00",
-                    NyaNumberInputOptions::default()
+                    ZzClawNumberInputOptions::default()
                         .range(0., 60.)
                         .decimal_places(2)
                         .suffix("s"),
@@ -960,39 +960,39 @@ mod tests {
 
     #[test]
     fn stepped_number_increments_decrements_and_clamps() {
-        let options = NyaNumberInputOptions::default().range(1.0, 10.0).step(2.0);
+        let options = ZzClawNumberInputOptions::default().range(1.0, 10.0).step(2.0);
 
         assert_eq!(
-            stepped_number_text("3", NyaNumberStep::Increment, &options),
+            stepped_number_text("3", ZzClawNumberStep::Increment, &options),
             "5"
         );
         assert_eq!(
-            stepped_number_text("10", NyaNumberStep::Increment, &options),
+            stepped_number_text("10", ZzClawNumberStep::Increment, &options),
             "10"
         );
         assert_eq!(
-            stepped_number_text("1", NyaNumberStep::Decrement, &options),
+            stepped_number_text("1", ZzClawNumberStep::Decrement, &options),
             "1"
         );
     }
 
     #[test]
     fn stepped_number_starts_from_bounds_for_invalid_text() {
-        let options = NyaNumberInputOptions::default().range(1.0, 10.0).step(2.0);
+        let options = ZzClawNumberInputOptions::default().range(1.0, 10.0).step(2.0);
 
         assert_eq!(
-            stepped_number_text("", NyaNumberStep::Increment, &options),
+            stepped_number_text("", ZzClawNumberStep::Increment, &options),
             "1"
         );
         assert_eq!(
-            stepped_number_text("nope", NyaNumberStep::Decrement, &options),
+            stepped_number_text("nope", ZzClawNumberStep::Decrement, &options),
             "10"
         );
     }
 
     #[test]
     fn committed_number_allows_empty_and_invalid_draft_text() {
-        let options = NyaNumberInputOptions::default().range(1.0, 10.0).step(2.0);
+        let options = ZzClawNumberInputOptions::default().range(1.0, 10.0).step(2.0);
 
         assert_eq!(committed_number_text("", &options), "");
         assert_eq!(committed_number_text("nope", &options), "nope");
@@ -1001,13 +1001,13 @@ mod tests {
 
     #[test]
     fn stepped_number_preserves_decimal_places() {
-        let options = NyaNumberInputOptions::default()
+        let options = ZzClawNumberInputOptions::default()
             .range(0.0, 60.0)
             .step(0.25)
             .decimal_places(2);
 
         assert_eq!(
-            stepped_number_text("1.00", NyaNumberStep::Increment, &options),
+            stepped_number_text("1.00", ZzClawNumberStep::Increment, &options),
             "1.25"
         );
         assert_eq!(committed_number_text("999", &options), "60.00");
@@ -1015,16 +1015,16 @@ mod tests {
 
     #[test]
     fn stepped_number_supports_infinity_cycle() {
-        let options = NyaNumberInputOptions::default()
+        let options = ZzClawNumberInputOptions::default()
             .range(1.0, 9999.0)
             .allow_infinity(true);
 
         assert_eq!(
-            stepped_number_text("1", NyaNumberStep::Decrement, &options),
+            stepped_number_text("1", ZzClawNumberStep::Decrement, &options),
             "∞"
         );
         assert_eq!(
-            stepped_number_text("∞", NyaNumberStep::Increment, &options),
+            stepped_number_text("∞", ZzClawNumberStep::Increment, &options),
             "1"
         );
         assert_eq!(committed_number_text("inf", &options), "∞");
@@ -1040,7 +1040,7 @@ mod tests {
     fn number_input_state_exposes_seed_value_before_render() {
         let mut cx = TestAppContext::single();
         let input =
-            cx.new(|cx| NyaNumberInputState::new(cx, "64", NyaNumberInputOptions::default()));
+            cx.new(|cx| ZzClawNumberInputState::new(cx, "64", ZzClawNumberInputOptions::default()));
 
         assert_eq!(cx.read_entity(&input, |input, cx| input.value(cx)), "64");
     }

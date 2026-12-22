@@ -1,6 +1,6 @@
 use gpui::{App, ClickEvent, IntoElement, SharedString, Window, div, prelude::*, px, rgb, svg};
 
-use zzclawterm_ui::NyaTooltip;
+use zzclawterm_ui::ZzClawTooltip;
 use zzclawterm_ui::ThemePalette;
 
 pub(crate) fn usage_color(palette: ThemePalette, ratio: f64) -> gpui::Hsla {
@@ -44,7 +44,7 @@ pub(crate) fn compact_remote_svg_button(
             this.bg(rgb(palette.surface_elevated))
                 .text_color(rgb(palette.text))
         })
-        .tooltip(move |window, cx| NyaTooltip::new(tooltip.clone()).build(window, cx))
+        .tooltip(move |window, cx| ZzClawTooltip::new(tooltip.clone()).build(window, cx))
         .child(
             svg()
                 .size(px(16.))

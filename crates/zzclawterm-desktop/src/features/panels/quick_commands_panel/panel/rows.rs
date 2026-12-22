@@ -7,7 +7,7 @@ use gpui::{
     SharedString, div, prelude::*, px, relative, rgb, rgba,
 };
 use zzclawterm_core::QuickCommand;
-use zzclawterm_ui::{NyaHoverCard, NyaMenuItem, NyaPopoverPlacement};
+use zzclawterm_ui::{ZzClawHoverCard, ZzClawMenuItem, ZzClawPopoverPlacement};
 
 use super::super::super::{
     quick_command_icon_mark, quick_command_pin_mark, quick_command_single_line,
@@ -132,7 +132,7 @@ impl ZzClawTermApp {
                         );
                     // GPUI tooltips use a passive native overlay; interactive copy and scroll
                     // controls must live in the hover card popup instead.
-                    NyaHoverCard::new(
+                    ZzClawHoverCard::new(
                         format!("quick-command-hover-{command_id}"),
                         trigger,
                         quick_command_hover_card(
@@ -143,7 +143,7 @@ impl ZzClawTermApp {
                             cx.entity().downgrade(),
                         ),
                     )
-                    .placement(NyaPopoverPlacement::Top)
+                    .placement(ZzClawPopoverPlacement::Top)
                     .appearance(false)
                     .into_any_element()
                 }
@@ -499,11 +499,11 @@ impl ZzClawTermApp {
         &self,
         command_id: Option<String>,
         cx: &mut Context<Self>,
-    ) -> Vec<NyaMenuItem> {
+    ) -> Vec<ZzClawMenuItem> {
         match command_id {
             Some(command_id) => self.quick_command_row_menu_items(command_id, cx),
             None => vec![
-                NyaMenuItem::action(t!("quickCommands.addCommand"))
+                ZzClawMenuItem::action(t!("quickCommands.addCommand"))
                     .icon("icons/conn/terminal.svg")
                     .on_click(cx.listener(|this, _, window, cx| {
                         this.open_new_quick_command_editor(window, cx);
@@ -516,7 +516,7 @@ impl ZzClawTermApp {
         &self,
         command_id: String,
         cx: &mut Context<Self>,
-    ) -> Vec<NyaMenuItem> {
+    ) -> Vec<ZzClawMenuItem> {
         let edit_command_id = command_id.clone();
         let duplicate_command_id = command_id.clone();
         let copy_command_id = command_id.clone();
@@ -524,17 +524,17 @@ impl ZzClawTermApp {
         let delete_command_id = command_id;
         let send_to_all_disabled = self.session.live_session_count() == 0;
         let mut items = vec![
-            NyaMenuItem::action(t!("quickCommands.edit"))
+            ZzClawMenuItem::action(t!("quickCommands.edit"))
                 .icon("icons/net/edit.svg")
                 .on_click(cx.listener(move |this, _, window, cx| {
                     this.open_edit_quick_command_editor(edit_command_id.clone(), window, cx);
                 })),
-            NyaMenuItem::action(t!("quickCommands.duplicate"))
+            ZzClawMenuItem::action(t!("quickCommands.duplicate"))
                 .icon("icons/copy.svg")
                 .on_click(cx.listener(move |this, _, _, cx| {
                     this.duplicate_quick_command(duplicate_command_id.clone(), cx);
                 })),
-            NyaMenuItem::action(t!("quickCommands.copyCommand"))
+            ZzClawMenuItem::action(t!("quickCommands.copyCommand"))
                 .icon("icons/copy.svg")
                 .on_click(cx.listener(move |this, _, _, cx| {
                     if let Some(command) = this
@@ -546,7 +546,7 @@ impl ZzClawTermApp {
                         this.copy_quick_command_text(command.command.clone(), cx);
                     }
                 })),
-            NyaMenuItem::action(t!("quickCommands.sendToAll"))
+            ZzClawMenuItem::action(t!("quickCommands.sendToAll"))
                 .icon("icons/menu/broadcast.svg")
                 .disabled(send_to_all_disabled)
                 .on_click(cx.listener(move |this, _, _, cx| {
@@ -554,8 +554,8 @@ impl ZzClawTermApp {
                 })),
         ];
         items.extend([
-            NyaMenuItem::separator(),
-            NyaMenuItem::action(t!("common.delete"))
+            ZzClawMenuItem::separator(),
+            ZzClawMenuItem::action(t!("common.delete"))
                 .icon("icons/settings/trash.svg")
                 .danger()
                 .on_click(cx.listener(move |this, _, window, cx| {
@@ -569,11 +569,11 @@ impl ZzClawTermApp {
         &self,
         command_id: Option<String>,
         cx: &mut Context<Self>,
-    ) -> Vec<NyaMenuItem> {
+    ) -> Vec<ZzClawMenuItem> {
         match command_id {
             Some(command_id) => self.quick_command_extended_menu_items(command_id, cx),
             None => vec![
-                NyaMenuItem::action(t!("quickCommands.addCommand"))
+                ZzClawMenuItem::action(t!("quickCommands.addCommand"))
                     .icon("icons/conn/terminal.svg")
                     .on_click(cx.listener(|this, _, window, cx| {
                         this.open_new_quick_command_editor(window, cx);
@@ -589,7 +589,7 @@ impl ZzClawTermApp {
         &self,
         command_id: String,
         cx: &mut Context<Self>,
-    ) -> Vec<NyaMenuItem> {
+    ) -> Vec<ZzClawMenuItem> {
         let command = self
             .commands
             .quick_commands()
@@ -612,7 +612,7 @@ impl ZzClawTermApp {
         let mut category_items = Vec::new();
         let uncategorized_command_id = command_id.clone();
         category_items.push(
-            NyaMenuItem::action(t!("quickCommands.uncategorized"))
+            ZzClawMenuItem::action(t!("quickCommands.uncategorized"))
                 .checked(current_category_id.is_none())
                 .on_click(cx.listener(move |this, _, _, cx| {
                     this.move_quick_command_category_from_menu(
@@ -629,7 +629,7 @@ impl ZzClawTermApp {
             let move_command_id = command_id.clone();
             let checked = current_category_id.as_deref() == Some(category.id.as_str());
             category_items.push(
-                NyaMenuItem::action(category.name.clone())
+                ZzClawMenuItem::action(category.name.clone())
                     .checked(checked)
                     .label_indent(px(depth as f32 * 12.))
                     .on_click(cx.listener(move |this, _, _, cx| {
@@ -643,17 +643,17 @@ impl ZzClawTermApp {
         }
 
         vec![
-            NyaMenuItem::action(t!("quickCommands.edit"))
+            ZzClawMenuItem::action(t!("quickCommands.edit"))
                 .icon("icons/net/edit.svg")
                 .on_click(cx.listener(move |this, _, window, cx| {
                     this.open_edit_quick_command_editor(edit_command_id.clone(), window, cx);
                 })),
-            NyaMenuItem::action(t!("quickCommands.duplicate"))
+            ZzClawMenuItem::action(t!("quickCommands.duplicate"))
                 .icon("icons/copy.svg")
                 .on_click(cx.listener(move |this, _, _, cx| {
                     this.duplicate_quick_command(duplicate_command_id.clone(), cx);
                 })),
-            NyaMenuItem::action(if is_pinned {
+            ZzClawMenuItem::action(if is_pinned {
                 t!("quickCommands.unpin")
             } else {
                 t!("quickCommands.pin")
@@ -662,12 +662,12 @@ impl ZzClawTermApp {
             .on_click(cx.listener(move |this, _, _, cx| {
                 this.toggle_quick_command_pinned(pin_command_id.clone(), cx);
             })),
-            NyaMenuItem::submenu(t!("quickCommands.moveToCategory"), category_items)
+            ZzClawMenuItem::submenu(t!("quickCommands.moveToCategory"), category_items)
                 .icon("icons/conn/folder.svg")
                 .submenu_min_width(px(168.))
                 .submenu_max_height(px(280.))
                 .submenu_scrollable(true),
-            NyaMenuItem::action(t!("quickCommands.copyCommand"))
+            ZzClawMenuItem::action(t!("quickCommands.copyCommand"))
                 .icon("icons/copy.svg")
                 .on_click(cx.listener(move |this, _, _, cx| {
                     if let Some(command) = this
@@ -679,14 +679,14 @@ impl ZzClawTermApp {
                         this.copy_quick_command_text(command.command.clone(), cx);
                     }
                 })),
-            NyaMenuItem::action(t!("quickCommands.sendToAll"))
+            ZzClawMenuItem::action(t!("quickCommands.sendToAll"))
                 .icon("icons/menu/broadcast.svg")
                 .disabled(send_to_all_disabled)
                 .on_click(cx.listener(move |this, _, _, cx| {
                     this.send_quick_command_to_all_by_id(all_command_id.clone(), cx);
                 })),
-            NyaMenuItem::separator(),
-            NyaMenuItem::action(t!("common.delete"))
+            ZzClawMenuItem::separator(),
+            ZzClawMenuItem::action(t!("common.delete"))
                 .icon("icons/settings/trash.svg")
                 .danger()
                 .on_click(cx.listener(move |this, _, window, cx| {

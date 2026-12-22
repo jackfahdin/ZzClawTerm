@@ -239,7 +239,7 @@ impl AiPanel {
                     && snapshot.agent_kind == zzclawterm_core::AiAgentKind::ZzClawTerm)
                     .then(|| {
                         let answer = message.id.clone();
-                        zzclawterm_ui::NyaDropdownMenu::new(format!("extract-{answer}"))
+                        zzclawterm_ui::ZzClawDropdownMenu::new(format!("extract-{answer}"))
                             .icon("icons/menu/book.svg")
                             .tooltip(t!("skills.library"))
                             .items(
@@ -247,7 +247,7 @@ impl AiPanel {
                                     .into_iter()
                                     .map(|note| {
                                         let answer = answer.clone();
-                                        zzclawterm_ui::NyaMenuItem::action(t!(if note {
+                                        zzclawterm_ui::ZzClawMenuItem::action(t!(if note {
                                             "skills.summarize"
                                         } else {
                                             "skills.generate"

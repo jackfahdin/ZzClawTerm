@@ -1,6 +1,6 @@
 use gpui::{Context, IntoElement, div, prelude::*, px};
 use zzclawterm_core::models::workspace_layout::BaseLayoutMode;
-use zzclawterm_ui::{NyaButton, NyaDropdownMenu, NyaMenuItem};
+use zzclawterm_ui::{ZzClawButton, ZzClawDropdownMenu, ZzClawMenuItem};
 use rust_i18n::t;
 
 use crate::features::ZzClawTermApp;
@@ -23,7 +23,7 @@ impl ZzClawTermApp {
                         .flex()
                         .debug_selector(|| "workspace-tools-control".into())
                         .child(
-                            NyaDropdownMenu::new("workspace-tools-menu")
+                            ZzClawDropdownMenu::new("workspace-tools-menu")
                                 .icon("icons/menu/menu.svg")
                                 .tooltip(t!("workspaceLayout.tools"))
                                 .items(self.workspace_tools_menu_items(cx)),
@@ -32,7 +32,7 @@ impl ZzClawTermApp {
             })
             .when(self.sync_input.input_selection_active(), |this| {
                 this.child(
-                    NyaButton::new("workspace-broadcast-status", "")
+                    ZzClawButton::new("workspace-broadcast-status", "")
                         .icon("icons/session/sync-input.svg")
                         .tooltip(t!("syncGroup.broadcastActive"))
                         .metrics(metrics)
@@ -47,7 +47,7 @@ impl ZzClawTermApp {
                     .is_some_and(|id| self.recording.is_recording(id)),
                 |this| {
                     this.child(
-                        NyaButton::new("workspace-recording-status", "")
+                        ZzClawButton::new("workspace-recording-status", "")
                             .icon("icons/record.svg")
                             .tooltip(t!("recording.panelTitle"))
                             .metrics(metrics)
@@ -63,7 +63,7 @@ impl ZzClawTermApp {
             )
     }
 
-    fn workspace_tools_menu_items(&self, cx: &mut Context<Self>) -> Vec<NyaMenuItem> {
+    fn workspace_tools_menu_items(&self, cx: &mut Context<Self>) -> Vec<ZzClawMenuItem> {
         let mut tools = Vec::new();
         if self.workspace_focus_active() {
             let mut entries = std::collections::HashSet::new();
@@ -87,14 +87,14 @@ impl ZzClawTermApp {
                     .i18n_key()
                     .map(|key| t!(key).to_string())
                     .unwrap_or_else(|| entry.label().into());
-                tools.push(NyaMenuItem::action(label).icon(entry.icon_path()).on_click(
+                tools.push(ZzClawMenuItem::action(label).icon(entry.icon_path()).on_click(
                     cx.listener(move |this, _, window, cx| {
                         this.activate_activity_entry(entry, window, cx);
                     }),
                 ));
             }
             if !tools.is_empty() {
-                tools.push(NyaMenuItem::separator());
+                tools.push(ZzClawMenuItem::separator());
             }
         }
         for menu in [
@@ -109,7 +109,7 @@ impl ZzClawTermApp {
                 TitleMenu::Terminal => t!("menu.terminal"),
                 TitleMenu::Help => t!("menu.help"),
             };
-            tools.push(NyaMenuItem::submenu(label, self.title_menu_items(menu, cx)));
+            tools.push(ZzClawMenuItem::submenu(label, self.title_menu_items(menu, cx)));
         }
         tools
     }
@@ -122,7 +122,7 @@ impl ZzClawTermApp {
             .items_center()
             .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| cx.stop_propagation())
             .child(
-                NyaDropdownMenu::new("workspace-layout-menu")
+                ZzClawDropdownMenu::new("workspace-layout-menu")
                     .icon("icons/menu/panels-top-left.svg")
                     .tooltip(t!("workspaceLayout.title"))
                     .items(self.workspace_layout_menu_items(cx))
@@ -139,7 +139,7 @@ impl ZzClawTermApp {
 mod tests {
     use gpui::TestAppContext;
     use zzclawterm_core::models::workspace_layout::BaseLayoutMode;
-    use zzclawterm_ui::NyaMenuItem;
+    use zzclawterm_ui::ZzClawMenuItem;
     use rust_i18n::t;
 
     use crate::features::test_support::app_with_visible_local_session;
@@ -176,7 +176,7 @@ mod tests {
                 assert_eq!(
                     items[submenu_start..]
                         .iter()
-                        .map(NyaMenuItem::test_label)
+                        .map(ZzClawMenuItem::test_label)
                         .collect::<Vec<_>>(),
                     expected_menus
                 );
@@ -189,7 +189,7 @@ mod tests {
                     assert_eq!(
                         items
                             .iter()
-                            .map(NyaMenuItem::test_label)
+                            .map(ZzClawMenuItem::test_label)
                             .collect::<Vec<_>>(),
                         expected_menus
                     );

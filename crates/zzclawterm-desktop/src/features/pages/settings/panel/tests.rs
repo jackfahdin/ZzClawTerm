@@ -733,7 +733,7 @@ fn settings_footer_wraps_validation_and_keeps_actions_inside_narrow_panes() {
 #[test]
 fn terminal_spacing_controls_resize_the_grid_and_cancel_restores_both_dimensions() {
     use crate::features::settings::spacing::TerminalSpacing;
-    use zzclawterm_ui::{NyaNumberInputEvent, NyaSliderEvent, NyaSliderValue};
+    use zzclawterm_ui::{ZzClawNumberInputEvent, ZzClawSliderEvent, ZzClawSliderValue};
 
     let dir = TestConfigDir::new("zzclawterm-terminal-spacing");
     let mut cx = TestAppContext::single();
@@ -755,10 +755,10 @@ fn terminal_spacing_controls_resize_the_grid_and_cancel_restores_both_dimensions
         )
     });
     slider.update(&mut cx, |_, cx| {
-        cx.emit(NyaSliderEvent::Change(NyaSliderValue::Single(1.2)))
+        cx.emit(ZzClawSliderEvent::Change(ZzClawSliderValue::Single(1.2)))
     });
     input.update(&mut cx, |_, cx| {
-        cx.emit(NyaNumberInputEvent::Changed("-0.5".into()))
+        cx.emit(ZzClawNumberInputEvent::Changed("-0.5".into()))
     });
     app.update(&mut cx, |app, cx| {
         assert_eq!(app.settings.summary().terminal_line_height_percent, 120);
@@ -990,7 +990,7 @@ fn system_theme_mode_controls_update_cached_settings_and_can_return_to_manual() 
                     .unwrap()
             });
             select.update(vcx, |_, cx| {
-                cx.emit(zzclawterm_ui::NyaSelectEvent::Changed(Some(
+                cx.emit(zzclawterm_ui::ZzClawSelectEvent::Changed(Some(
                     if system { "system" } else { "manual" }.into(),
                 )))
             });
@@ -1101,7 +1101,7 @@ fn settings_segmented_choice_and_select_fallback_share_draft_and_cancel() {
     let panel = app.read_with(vcx, |app, _| app.settings_panel.clone());
     let select = panel.read_with(vcx, |panel, _| panel.selects.field(&id.into()).unwrap());
     select.update(vcx, |_, cx| {
-        cx.emit(zzclawterm_ui::NyaSelectEvent::Changed(Some("none".into())))
+        cx.emit(zzclawterm_ui::ZzClawSelectEvent::Changed(Some("none".into())))
     });
     for _ in 0..3 {
         draw(&app, vcx);

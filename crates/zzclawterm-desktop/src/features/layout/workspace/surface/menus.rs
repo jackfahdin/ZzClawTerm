@@ -1,6 +1,6 @@
 use rust_i18n::t;
 
-use zzclawterm_ui::{NyaPopover, NyaPopoverAlign, NyaPopoverPlacement, NyaScrollArea};
+use zzclawterm_ui::{ZzClawPopover, ZzClawPopoverAlign, ZzClawPopoverPlacement, ZzClawScrollArea};
 use std::collections::{HashMap, HashSet};
 
 use gpui::{
@@ -203,7 +203,7 @@ impl ZzClawTermApp {
         let active_id = self
             .selected_session_strip_tab(&group.map(str::to_string))
             .map(|id| id.layout_key());
-        // The list scrolls inside a `NyaScrollArea`, whose `max_h` sits on the
+        // The list scrolls inside a `ZzClawScrollArea`, whose `max_h` sits on the
         // scroll container itself. The previous `overflow_y_scrollbar()` wrapper
         // moves the cap onto an outer root and makes the inner scroll area
         // `size_full()`; under the popover's auto-sized content that resolves to
@@ -562,7 +562,7 @@ impl ZzClawTermApp {
             )
             .child(div().h(px(1.)).bg(rgb(palette.border)))
             .child(
-                NyaScrollArea::new("open-tabs-menu-scroll")
+                ZzClawScrollArea::new("open-tabs-menu-scroll")
                     .max_h(px(320.))
                     .child(list),
             )
@@ -640,13 +640,13 @@ impl ZzClawTermApp {
                     .text_color(rgb(palette.text_dimmed)),
             );
         let app = cx.weak_entity();
-        let all_sessions_popover = NyaPopover::new(
+        let all_sessions_popover = ZzClawPopover::new(
             SharedString::from(format!("new-session-all-sessions-popover-{menu_id_suffix}")),
             all_sessions_trigger,
             all_sessions_content,
         )
-        .placement(NyaPopoverPlacement::Right)
-        .align(NyaPopoverAlign::Start)
+        .placement(ZzClawPopoverPlacement::Right)
+        .align(ZzClawPopoverAlign::Start)
         .offset(px(4.))
         .appearance(false)
         .overlay_closable(group_menu_path_empty)
@@ -792,7 +792,7 @@ impl ZzClawTermApp {
                 cx.listener(|_, _, _, cx| cx.stop_propagation()),
             )
             .child(
-                NyaScrollArea::new(SharedString::from(format!(
+                ZzClawScrollArea::new(SharedString::from(format!(
                     "workspace-new-session-dropdown-scroll-{menu_id_suffix}"
                 )))
                 .max_h(px(menu_max_height))
@@ -863,15 +863,15 @@ impl ZzClawTermApp {
                 let popover_group_id = group_id.clone();
                 let app = cx.weak_entity();
                 menu = menu.child(
-                    NyaPopover::new(
+                    ZzClawPopover::new(
                         SharedString::from(format!(
                             "new-session-group-popover-{menu_id_suffix}-{depth}-{group_id}"
                         )),
                         row,
                         child_menu,
                     )
-                    .placement(NyaPopoverPlacement::Right)
-                    .align(NyaPopoverAlign::Start)
+                    .placement(ZzClawPopoverPlacement::Right)
+                    .align(ZzClawPopoverAlign::Start)
                     .offset(px(4.))
                     .appearance(false)
                     .overlay_closable(!has_open_descendant)
@@ -914,7 +914,7 @@ impl ZzClawTermApp {
             .shadow_lg()
             .overflow_hidden()
             .child(
-                NyaScrollArea::new(SharedString::from(format!(
+                ZzClawScrollArea::new(SharedString::from(format!(
                     "new-session-all-sessions-scroll-{menu_id_suffix}-{depth}"
                 )))
                 .max_h(px(submenu_max_height))

@@ -3,7 +3,7 @@ use crate::features::pages::settings::settings_preference_rows;
 use crate::features::pages::settings::settings_preference_toggle_row;
 use gpui::{Context, IntoElement, SharedString, div, prelude::*};
 use zzclawterm_core::AppSettingsSummary;
-use zzclawterm_ui::{NyaButton, NyaButtonVariant};
+use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant};
 use rust_i18n::t;
 
 use super::super::{
@@ -31,12 +31,12 @@ impl SettingsPanel {
         let reset_action = div()
             .debug_selector(|| "remote-monitoring-reset".to_string())
             .child(
-                NyaButton::new(
+                ZzClawButton::new(
                     "remote-monitoring-reset",
                     t!("settings.remoteMonitoringReset"),
                 )
                 .form_control()
-                .variant(NyaButtonVariant::Ghost)
+                .variant(ZzClawButtonVariant::Ghost)
                 .disabled(is_default)
                 .on_click(cx.listener(|this, _, _, cx| this.reset_remote_monitoring(cx))),
             )

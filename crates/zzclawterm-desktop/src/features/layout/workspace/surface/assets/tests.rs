@@ -10,7 +10,7 @@ use zzclawterm_core::{
     test_support::TestTempDir,
 };
 use zzclawterm_store::{StoreDomain, store_mutation};
-use zzclawterm_ui::{NyaDialogWindowExt as _, NyaInputEvent, nya_root};
+use zzclawterm_ui::{ZzClawDialogWindowExt as _, ZzClawInputEvent, nya_root};
 
 use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
 use crate::features::ZzClawTermApp;
@@ -280,7 +280,7 @@ fn asset_context_targets_follow_rows_fixed_actions_sort_and_search_and_reset_on_
             app.start_workspace.cycle_sort(AssetSortKey::Name);
             app.start_workspace.cycle_sort(AssetSortKey::Name);
             app.start_workspace.search_field().update(cx, |_, cx| {
-                cx.emit(NyaInputEvent::Changed("second".into()));
+                cx.emit(ZzClawInputEvent::Changed("second".into()));
             });
             cx.notify();
         });
@@ -618,7 +618,7 @@ fn asset_menu_delete_includes_selection_hidden_by_search_and_cancel_preserves_it
             app.toggle_asset_selection("first", cx);
             app.toggle_asset_selection("second", cx);
             app.start_workspace.search_field().update(cx, |_, cx| {
-                cx.emit(NyaInputEvent::Changed("second".into()));
+                cx.emit(ZzClawInputEvent::Changed("second".into()));
             });
             cx.notify();
         });
@@ -1022,7 +1022,7 @@ fn batch_text_events_update_apply_state_and_undo_removes_patch() {
             ))
             .unwrap();
         input.update(cx, |_, cx| {
-            cx.emit(NyaInputEvent::Changed("description".into()))
+            cx.emit(ZzClawInputEvent::Changed("description".into()))
         });
     });
     cx.run_until_parked();
@@ -1046,7 +1046,7 @@ fn batch_text_events_update_apply_state_and_undo_removes_patch() {
             // This offscreen field has not mounted its component yet. Queue its
             // content and send the user-edit event explicitly, as for description.
             state.set_content("  replacement  ", cx);
-            cx.emit(NyaInputEvent::Changed("  replacement  ".into()));
+            cx.emit(ZzClawInputEvent::Changed("  replacement  ".into()));
         });
         input
     });
@@ -1281,7 +1281,7 @@ fn asset_port_column_sits_between_address_and_connection_time_and_supports_sort_
         assert!(app.start_workspace.finish_column_resize());
 
         app.start_workspace.search_field().update(cx, |_, cx| {
-            cx.emit(NyaInputEvent::Changed("2222".into()));
+            cx.emit(ZzClawInputEvent::Changed("2222".into()));
         });
         cx.notify();
     });

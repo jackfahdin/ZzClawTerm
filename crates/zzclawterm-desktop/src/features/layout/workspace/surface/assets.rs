@@ -12,8 +12,8 @@ use zzclawterm_core::{
     format_cpu_summary, format_disk_summary,
 };
 use zzclawterm_ui::{
-    NyaButton, NyaButtonVariant, NyaCheckbox, NyaContextMenu, NyaHorizontalScrollbar,
-    NyaIconButton, NyaScrollable, NyaSearchInput, NyaSelect, NyaUniformListScrollbar, ThemePalette,
+    ZzClawButton, ZzClawButtonVariant, ZzClawCheckbox, ZzClawContextMenu, ZzClawHorizontalScrollbar,
+    ZzClawIconButton, ZzClawScrollable, ZzClawSearchInput, ZzClawSelect, ZzClawUniformListScrollbar, ThemePalette,
 };
 use rust_i18n::t;
 
@@ -324,7 +324,7 @@ fn asset_action_button(
         .border_1()
         .border_color(rgb(border))
         .child(
-            NyaIconButton::new(id, icon_path)
+            ZzClawIconButton::new(id, icon_path)
                 .icon_size(px(15.))
                 .tooltip(tooltip)
                 .on_click(move |event, window, cx| {
@@ -416,7 +416,7 @@ impl ZzClawTermApp {
             .items_center()
             .justify_center()
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-            .child(NyaCheckbox::new(id).checked(checked).on_click(cx.listener(
+            .child(ZzClawCheckbox::new(id).checked(checked).on_click(cx.listener(
                 move |this, _: &bool, _, cx| {
                     cx.stop_propagation();
                     this.toggle_asset_selection(&target, cx);
@@ -450,7 +450,7 @@ impl ZzClawTermApp {
             .when(header, |this| this.w(px(ASSET_SELECT_COLUMN_WIDTH)))
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
             .child(
-                NyaCheckbox::new(if header {
+                ZzClawCheckbox::new(if header {
                     "asset-select-all-header"
                 } else {
                     "asset-select-all"
@@ -527,7 +527,7 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) -> AnyElement {
         let app = cx.weak_entity();
-        NyaContextMenu::new_dynamic(
+        ZzClawContextMenu::new_dynamic(
             container.capture_any_mouse_down(cx.listener(|this, event: &MouseDownEvent, _, _| {
                 if event.button == MouseButton::Right {
                     this.start_workspace.set_context_connection_id(None);
@@ -749,7 +749,7 @@ impl ZzClawTermApp {
                         div()
                             .h(px(36.))
                             .w_full()
-                            .child(NyaSearchInput::new("asset-workspace-search", &search)),
+                            .child(ZzClawSearchInput::new("asset-workspace-search", &search)),
                     )
                     .child(
                         div()
@@ -790,7 +790,7 @@ impl ZzClawTermApp {
                     .flex()
                     .items_center()
                     .gap_3()
-                    .child(div().w(px(280.)).child(NyaSelect::new(&group_select)))
+                    .child(div().w(px(280.)).child(ZzClawSelect::new(&group_select)))
                     .child(self.asset_breadcrumb())
                     .child(
                         div()
@@ -821,12 +821,12 @@ impl ZzClawTermApp {
                                                 )),
                                         )
                                         .child(
-                                            NyaButton::new(
+                                            ZzClawButton::new(
                                                 "asset-batch-edit",
                                                 t!("assets.batchEdit"),
                                             )
                                             .small()
-                                            .variant(NyaButtonVariant::Primary)
+                                            .variant(ZzClawButtonVariant::Primary)
                                             .on_click(
                                                 cx.listener(|this, _, window, cx| {
                                                     this.open_asset_batch_edit(window, cx);
@@ -834,7 +834,7 @@ impl ZzClawTermApp {
                                             ),
                                         )
                                         .child(
-                                            NyaButton::new(
+                                            ZzClawButton::new(
                                                 "asset-select-clear",
                                                 t!("assets.clearSelection"),
                                             )
@@ -913,7 +913,7 @@ impl ZzClawTermApp {
             Some(AssetFilterKey::Tag(tag)) => format!("tag-{tag}"),
             None => "all".to_string(),
         };
-        zzclawterm_ui::NyaButton::new(format!("asset-filter-{id}"), label)
+        zzclawterm_ui::ZzClawButton::new(format!("asset-filter-{id}"), label)
             .small()
             .selected(active)
             .on_click(cx.listener(move |this, _, _, cx| {
@@ -1143,7 +1143,7 @@ impl ZzClawTermApp {
                         .left_0()
                         .right(px(ASSET_SCROLLBAR_TRACK_WIDTH))
                         .bottom_0()
-                        .child(NyaHorizontalScrollbar::new(
+                        .child(ZzClawHorizontalScrollbar::new(
                             "asset-table-horizontal-scrollbar",
                             &horizontal_scroll,
                         )),
@@ -1155,7 +1155,7 @@ impl ZzClawTermApp {
                         .left_0()
                         .right_0()
                         .bottom_0()
-                        .child(NyaUniformListScrollbar::new(
+                        .child(ZzClawUniformListScrollbar::new(
                             "asset-table-vertical-scrollbar",
                             &scroll,
                         )),

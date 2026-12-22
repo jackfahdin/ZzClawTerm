@@ -1,7 +1,7 @@
 use std::borrow::Cow;
 
 use gpui::{IntoElement, SharedString, div, prelude::*, px, rgb, rgba, svg};
-use zzclawterm_ui::{NyaDropdownMenu, NyaMenuItem};
+use zzclawterm_ui::{ZzClawDropdownMenu, ZzClawMenuItem};
 
 pub(super) struct QuickCommandRowPresentation<'a> {
     pub command_id: &'a str,
@@ -15,7 +15,7 @@ pub(super) struct QuickCommandRowPresentation<'a> {
 pub(super) struct QuickCommandRowHandlers<OnRun, OnDetails> {
     pub on_run: OnRun,
     pub on_details: OnDetails,
-    pub menu_items: Vec<NyaMenuItem>,
+    pub menu_items: Vec<ZzClawMenuItem>,
 }
 
 pub(super) fn quick_command_row_actions<OnRun, OnDetails>(
@@ -64,7 +64,7 @@ where
             on_details,
         ))
         .child(
-            NyaDropdownMenu::new(format!("quick-command-more-{command_id}"))
+            ZzClawDropdownMenu::new(format!("quick-command-more-{command_id}"))
                 .icon("icons/session/more.svg")
                 .icon_size(px(14.))
                 .min_width(px(148.))

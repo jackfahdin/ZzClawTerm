@@ -297,7 +297,7 @@ impl ZzClawTermApp {
                         if job.status == TransferJobStatus::Failed {
                             self.notify_background_operation(
                                 "file-operation-error",
-                                zzclawterm_ui::notification::NyaNotificationKind::Error,
+                                zzclawterm_ui::notification::ZzClawNotificationKind::Error,
                                 t!("common.operationFailed").to_string(),
                                 cx,
                             );

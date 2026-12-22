@@ -5,7 +5,7 @@ use gpui::{
 };
 use zzclawterm_core::{AppRuntime, QuickCommandCategory, QuickCommandsConfig, RuntimeMode};
 use zzclawterm_store::StoreDomain;
-use zzclawterm_ui::{NyaInputState, nya_root};
+use zzclawterm_ui::{ZzClawInputState, nya_root};
 
 use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
 use crate::features::ZzClawTermApp;
@@ -96,7 +96,7 @@ fn draw(cx: &mut VisualTestContext) {
     cx.run_until_parked();
 }
 
-fn open_picker(app: &Entity<ZzClawTermApp>, cx: &mut VisualTestContext) -> Entity<NyaInputState> {
+fn open_picker(app: &Entity<ZzClawTermApp>, cx: &mut VisualTestContext) -> Entity<ZzClawInputState> {
     draw(cx);
     let trigger = cx
         .debug_bounds("quick-command-editor-category-trigger")

@@ -311,7 +311,7 @@ impl ZzClawTermApp {
                 if !self.minimize_to_system_tray(window, cx) {
                     self.notify_operation(
                         "tray-unavailable",
-                        zzclawterm_ui::notification::NyaNotificationKind::Warning,
+                        zzclawterm_ui::notification::ZzClawNotificationKind::Warning,
                         rust_i18n::t!("tray.unavailable").to_string(),
                         cx,
                     );

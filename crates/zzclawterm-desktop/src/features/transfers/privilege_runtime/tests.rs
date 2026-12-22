@@ -9,7 +9,7 @@ use gpui::{
     Window, div,
 };
 use zzclawterm_core::test_support::TestTempDir;
-use zzclawterm_ui::{NyaDialogWindowExt as _, NyaInputShell, NyaInputState, nya_root};
+use zzclawterm_ui::{ZzClawDialogWindowExt as _, ZzClawInputShell, ZzClawInputState, nya_root};
 
 struct Host;
 impl Render for Host {
@@ -58,7 +58,7 @@ fn cancelling_sudo_prompt_clears_password_and_restores_the_underlying_field(
     let connection = connection();
     let (app, cx) = hosted(cx, root.path(), &connection);
     let original = cx.update(|window, cx| {
-        let field = cx.new(|cx| NyaInputState::new(cx, "unsaved draft"));
+        let field = cx.new(|cx| ZzClawInputState::new(cx, "unsaved draft"));
         let input = field.clone();
         app.update(cx, |app, cx| {
             app.open_form_dialog(
@@ -66,7 +66,7 @@ fn cancelling_sudo_prompt_clears_password_and_restores_the_underlying_field(
                     "Editor".into(),
                     400.,
                     "Save".into(),
-                    move |_, _, _| NyaInputShell::new("sudo-original", &input).into_any_element(),
+                    move |_, _, _| ZzClawInputShell::new("sudo-original", &input).into_any_element(),
                     |_, _, _| false,
                     |_, _| {},
                 ),

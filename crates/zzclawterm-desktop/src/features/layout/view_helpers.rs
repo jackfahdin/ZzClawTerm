@@ -1,6 +1,6 @@
 use gpui::{FontWeight, IntoElement, SharedString, div, prelude::*, px, rgb, svg};
 use zzclawterm_transport::SessionKind;
-use zzclawterm_ui::NyaNumberInputOptions;
+use zzclawterm_ui::ZzClawNumberInputOptions;
 
 use crate::features::ZzClawTermApp;
 
@@ -32,7 +32,7 @@ pub(super) fn security_number_editor_field(
     id: &'static str,
     label: impl Into<SharedString>,
     value: String,
-    setup: NyaNumberInputOptions,
+    setup: ZzClawNumberInputOptions,
     cx: &mut gpui::Context<ZzClawTermApp>,
 ) -> gpui::AnyElement {
     let label: SharedString = label.into();
@@ -138,7 +138,7 @@ pub(super) fn session_action_svg_button(
                     this.group_hover(id, move |this| this.text_color(rgb(palette.text)))
                 }),
         )
-        .tooltip(move |window, cx| zzclawterm_ui::NyaTooltip::new(tooltip.clone()).build(window, cx))
+        .tooltip(move |window, cx| zzclawterm_ui::ZzClawTooltip::new(tooltip.clone()).build(window, cx))
         .on_click(move |event, window, cx| {
             if enabled {
                 on_click(event, window, cx);

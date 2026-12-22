@@ -47,7 +47,7 @@ use gpui::{
 };
 use zzclawterm_core::{SavedConnection, truncate_preview};
 use zzclawterm_ui::{
-    NyaInput, NyaPopover, NyaScrollable, NyaSelectOption, NyaSelectState, NyaSwitch, NyaTooltip,
+    ZzClawInput, ZzClawPopover, ZzClawScrollable, ZzClawSelectOption, ZzClawSelectState, ZzClawSwitch, ZzClawTooltip,
 };
 
 use self::browser::connection_editor_browser_section;
@@ -106,7 +106,7 @@ impl ZzClawTermApp {
         choices: &[ConnectionEditorChoice],
         placeholder: impl Into<SharedString>,
         cx: &mut Context<Self>,
-    ) -> Entity<NyaSelectState> {
+    ) -> Entity<ZzClawSelectState> {
         let options = Self::connection_editor_select_options(choices);
         let selected_value = choices.iter().find(|choice| choice.selected).map(|choice| {
             choice
@@ -133,11 +133,11 @@ impl ZzClawTermApp {
 
     fn connection_editor_select_options(
         choices: &[ConnectionEditorChoice],
-    ) -> Vec<NyaSelectOption> {
+    ) -> Vec<ZzClawSelectOption> {
         choices
             .iter()
             .map(|choice| {
-                let mut option = NyaSelectOption::new(
+                let mut option = ZzClawSelectOption::new(
                     choice
                         .value
                         .clone()
@@ -794,7 +794,7 @@ impl ZzClawTermApp {
             "connection-editor-kind",
             protocol_kinds
                 .iter()
-                .map(|kind| NyaSelectOption::new(kind.persistence_id(), kind.display_label()))
+                .map(|kind| ZzClawSelectOption::new(kind.persistence_id(), kind.display_label()))
                 .collect(),
             Some(editor.kind.persistence_id().to_string()),
             false,
@@ -912,7 +912,7 @@ impl ZzClawTermApp {
                         this.debug_selector(|| "connection-editor-custom-icon-first".to_string())
                     })
                     .tooltip(move |window, cx| {
-                        NyaTooltip::new(record.name.clone()).build(window, cx)
+                        ZzClawTooltip::new(record.name.clone()).build(window, cx)
                     })
                     .child(
                         div()
@@ -975,14 +975,14 @@ impl ZzClawTermApp {
                     .child(icon_grid),
             )
             .child(
-                zzclawterm_ui::NyaButton::new("import-custom-icon", t!("dialog.importCustomIcon"))
+                zzclawterm_ui::ZzClawButton::new("import-custom-icon", t!("dialog.importCustomIcon"))
                     .on_click(cx.listener(|app, _, window, cx| {
                         app.import_connection_custom_icon(window, cx)
                     })),
             )
             .when_some(custom_selected, |this, id| {
                 this.child(
-                    zzclawterm_ui::NyaButton::new("delete-custom-icon", t!("dialog.deleteCustomIcon"))
+                    zzclawterm_ui::ZzClawButton::new("delete-custom-icon", t!("dialog.deleteCustomIcon"))
                         .on_click(cx.listener(move |app, _, _, cx| {
                             app.delete_connection_custom_icon(id.clone(), cx)
                         })),
@@ -1014,7 +1014,7 @@ impl ZzClawTermApp {
                         .when(!icon_auto_detect_enabled, |this| {
                             let tooltip = icon_auto_detect_hint.clone();
                             this.tooltip(move |window, cx| {
-                                NyaTooltip::new(tooltip.clone()).build(window, cx)
+                                ZzClawTooltip::new(tooltip.clone()).build(window, cx)
                             })
                         })
                         .child(
@@ -1036,7 +1036,7 @@ impl ZzClawTermApp {
                                 ),
                         )
                         .child(
-                            NyaSwitch::new("connection-editor-icon-auto-detect-switch")
+                            ZzClawSwitch::new("connection-editor-icon-auto-detect-switch")
                                 .checked(icon_auto_detect)
                                 .disabled(!icon_auto_detect_enabled),
                         ),
@@ -1054,7 +1054,7 @@ impl ZzClawTermApp {
                     .child(icon_label),
             )
             .child(
-                NyaPopover::new(
+                ZzClawPopover::new(
                     "connection-editor-icon-popover",
                     icon_picker_trigger,
                     icon_picker_content,
@@ -1297,7 +1297,7 @@ fn connection_description_field(
                         window.focus(&handle, cx);
                     })
                 })
-                .children(entity.map(NyaInput::new)),
+                .children(entity.map(ZzClawInput::new)),
         )
 }
 

@@ -3,7 +3,7 @@ use std::ops::Range;
 use gpui::{App, Hsla};
 use gpui_base::text::{RangeHighlight, RenderedText};
 
-use super::{NyaTextFormat, NyaTextState, document_content};
+use super::{ZzClawTextFormat, ZzClawTextState, document_content};
 
 pub(super) struct RetainedRange {
     source: String,
@@ -15,7 +15,7 @@ pub(super) struct AppliedRange {
     color: Hsla,
 }
 
-impl NyaTextState {
+impl ZzClawTextState {
     /// The parser replaces a changed tail block, including its native inline
     /// selection. Retain source byte endpoints until the next pointer gesture.
     pub(super) fn retain_current_selection(&self, previous: &str, next: &str, cx: &App) {
@@ -31,7 +31,7 @@ impl NyaTextState {
         let document = state.rendered_text();
         let source = document_content(self.format, document.source());
         if let Some(mut range) = state.selected_source_range() {
-            if self.format != NyaTextFormat::Markdown {
+            if self.format != ZzClawTextFormat::Markdown {
                 let prefix = document.source().len() - source.len();
                 range.start = range.start.saturating_sub(prefix);
                 range.end = range.end.saturating_sub(prefix);
@@ -60,7 +60,7 @@ impl NyaTextState {
         {
             return Some(String::new());
         }
-        Some(if self.format == NyaTextFormat::Markdown {
+        Some(if self.format == ZzClawTextFormat::Markdown {
             let selected = document
                 .range_for_source(retained.range.clone())
                 .and_then(|range| document.as_str().get(range))

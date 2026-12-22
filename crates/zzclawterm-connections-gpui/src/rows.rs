@@ -6,7 +6,7 @@ use crate::{
 use gpui::{
     AnyElement, Div, FontWeight, SharedString, Stateful, div, prelude::*, px, relative, rgb, rgba,
 };
-use zzclawterm_ui::{NyaHoverCard, NyaPopoverAlign, NyaPopoverPlacement, ThemePalette};
+use zzclawterm_ui::{ZzClawHoverCard, ZzClawPopoverAlign, ZzClawPopoverPlacement, ThemePalette};
 use std::{sync::Arc, time::Duration};
 
 pub const CONNECTION_LIST_ROW_HEIGHT_PX: f32 = 34.;
@@ -86,7 +86,7 @@ pub fn saved_connection_row_with_metrics(
         // Match Tauri's hoverable TooltipContent with a real HoverCard: the
         // pointer can cross into the card and click host/port/user copy buttons.
         .child(
-            NyaHoverCard::new(
+            ZzClawHoverCard::new(
                 format!("connection-details-hover-card-{}", view.id),
                 div()
                     .id(SharedString::from(name_selector.clone()))
@@ -126,8 +126,8 @@ pub fn saved_connection_row_with_metrics(
             // Use the visible list edges, independent of name width, nesting
             // and horizontal scrolling. Side placement flips at window edges.
             .horizontal_viewport(hover_viewport)
-            .placement(NyaPopoverPlacement::Right)
-            .align(NyaPopoverAlign::Center)
+            .placement(ZzClawPopoverPlacement::Right)
+            .align(ZzClawPopoverAlign::Center)
             // The scroll viewport excludes the list shell padding.
             .offset(px(CONNECTION_LIST_PADDING_PX + 6.))
             .open_delay(Duration::from_millis(350))

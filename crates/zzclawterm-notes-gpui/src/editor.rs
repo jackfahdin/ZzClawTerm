@@ -1,11 +1,11 @@
 use gpui::{App, Entity, IntoElement, SharedString, Window, div, prelude::*, px, rgb};
 use zzclawterm_ui::icons::mono_icon;
-use zzclawterm_ui::markdown::{NyaMarkdown, NyaMarkdownImagePolicy};
+use zzclawterm_ui::markdown::{ZzClawMarkdown, ZzClawMarkdownImagePolicy};
 use zzclawterm_ui::sizing::UiMetrics;
-use zzclawterm_ui::text::{NyaTextState, NyaTextStyle};
+use zzclawterm_ui::text::{ZzClawTextState, ZzClawTextStyle};
 use zzclawterm_ui::{
-    NyaButton, NyaButtonVariant, NyaDocumentEditor, NyaDocumentEditorState, NyaDropdownMenu,
-    NyaIconButton, NyaMenuItem, NyaScrollable as _, NyaTabItem, NyaTabs, NyaTooltip, ThemePalette,
+    ZzClawButton, ZzClawButtonVariant, ZzClawDocumentEditor, ZzClawDocumentEditorState, ZzClawDropdownMenu,
+    ZzClawIconButton, ZzClawMenuItem, ZzClawScrollable as _, ZzClawTabItem, ZzClawTabs, ZzClawTooltip, ThemePalette,
 };
 use rust_i18n::t;
 use std::rc::Rc;
@@ -130,11 +130,11 @@ fn format_item(
     command: MarkdownCommand,
     view: &NoteToolbarView,
     handler: &EditorActionHandler,
-) -> NyaMenuItem {
+) -> ZzClawMenuItem {
     let (_, label, icon) = command_metadata(command);
     let state = view.formatting.state(command);
     let handler = handler.clone();
-    NyaMenuItem::action(if state == FormatState::Mixed {
+    ZzClawMenuItem::action(if state == FormatState::Mixed {
         format!("{} · {}", t!(label), t!("notes.formatMixed"))
     } else {
         t!(label).to_string()
@@ -153,14 +153,14 @@ fn format_tooltip(label: &str, state: FormatState) -> String {
     }
 }
 
-fn heading_items(view: &NoteToolbarView, handler: &EditorActionHandler) -> Vec<NyaMenuItem> {
+fn heading_items(view: &NoteToolbarView, handler: &EditorActionHandler) -> Vec<ZzClawMenuItem> {
     let mut items = vec![format_item(MarkdownCommand::Paragraph, view, handler)];
     for level in 1..=6 {
         let command = MarkdownCommand::Heading(level);
         let state = view.formatting.state(command);
         let handler = handler.clone();
         items.push(
-            NyaMenuItem::action(t!("notes.headingLevel", level = level))
+            ZzClawMenuItem::action(t!("notes.headingLevel", level = level))
                 .checked(state == FormatState::On)
                 .disabled(state == FormatState::Unavailable)
                 .on_click(move |_, w, cx| handler(EditorAction::Format(command), w, cx)),
@@ -169,7 +169,7 @@ fn heading_items(view: &NoteToolbarView, handler: &EditorActionHandler) -> Vec<N
     items
 }
 
-fn language_items(view: &NoteToolbarView, handler: &EditorActionHandler) -> Vec<NyaMenuItem> {
+fn language_items(view: &NoteToolbarView, handler: &EditorActionHandler) -> Vec<ZzClawMenuItem> {
     [
         ("Plain text", "text"),
         ("Shell (sh)", "shell"),
@@ -190,7 +190,7 @@ fn language_items(view: &NoteToolbarView, handler: &EditorActionHandler) -> Vec<
         let command = MarkdownCommand::CodeBlock(language);
         let state = view.formatting.state(command);
         let handler = handler.clone();
-        NyaMenuItem::action(if language == "text" {
+        ZzClawMenuItem::action(if language == "text" {
             t!("notes.plainText").to_string()
         } else {
             label.to_string()
@@ -201,7 +201,7 @@ fn language_items(view: &NoteToolbarView, handler: &EditorActionHandler) -> Vec<
     .collect()
 }
 
-fn layout_items(view: &NoteToolbarView, handler: &EditorActionHandler) -> Vec<NyaMenuItem> {
+fn layout_items(view: &NoteToolbarView, handler: &EditorActionHandler) -> Vec<ZzClawMenuItem> {
     [
         (
             "notes.outline",
@@ -225,7 +225,7 @@ fn layout_items(view: &NoteToolbarView, handler: &EditorActionHandler) -> Vec<Ny
     .into_iter()
     .map(|(label, action, checked, disabled)| {
         let handler = handler.clone();
-        NyaMenuItem::action(t!(label))
+        ZzClawMenuItem::action(t!(label))
             .checked(checked)
             .disabled(disabled)
             .on_click(move |_, w, cx| handler(action, w, cx))
@@ -269,14 +269,14 @@ pub fn toolbar_with_metrics(
         if view.layout == ToolbarLayout::Narrow {
             let handler = handler.clone();
             overflow.push(
-                NyaMenuItem::action(t!(label))
+                ZzClawMenuItem::action(t!(label))
                     .icon(icon)
                     .disabled(preview || !enabled)
                     .on_click(move |_, w, cx| handler(action, w, cx)),
             );
         } else {
             bar = bar.child(
-                NyaIconButton::new(id, icon)
+                ZzClawIconButton::new(id, icon)
                     .metrics(metrics)
                     .size(px(metrics.panel_action_size()))
                     .icon_size(px(16.))
@@ -290,15 +290,15 @@ pub fn toolbar_with_metrics(
         bar = bar.child(toolbar_separator(palette));
     }
     if view.layout == ToolbarLayout::Narrow {
-        overflow.push(NyaMenuItem::separator());
-        overflow.push(NyaMenuItem::submenu(
+        overflow.push(ZzClawMenuItem::separator());
+        overflow.push(ZzClawMenuItem::submenu(
             t!("notes.formatHeading"),
             heading_items(view, &handler),
         ));
     } else {
         bar = bar.child(
             div().w(px(40.)).flex_shrink_0().child(
-                NyaDropdownMenu::new("note-format-heading")
+                ZzClawDropdownMenu::new("note-format-heading")
                     .disabled(preview)
                     .label(
                         view.formatting
@@ -342,9 +342,9 @@ pub fn toolbar_with_metrics(
             let (id, label, icon) = command_metadata(command);
             let state = view.formatting.state(command);
             bar = bar.child(
-                NyaButton::new(format!("note-format-{id}"), "")
+                ZzClawButton::new(format!("note-format-{id}"), "")
                     .icon(icon)
-                    .variant(NyaButtonVariant::Ghost)
+                    .variant(ZzClawButtonVariant::Ghost)
                     .compact()
                     .metrics(metrics)
                     .width(px(metrics.panel_action_size()))
@@ -361,7 +361,7 @@ pub fn toolbar_with_metrics(
     if view.layout == ToolbarLayout::Wide {
         bar = bar
             .child(
-                NyaIconButton::new("note-format-link", "icons/settings/link.svg")
+                ZzClawIconButton::new("note-format-link", "icons/settings/link.svg")
                     .metrics(metrics)
                     .size(px(metrics.panel_action_size()))
                     .icon_size(px(16.))
@@ -375,7 +375,7 @@ pub fn toolbar_with_metrics(
             )
             .child(
                 div().w(px(28.)).flex_shrink_0().child(
-                    NyaDropdownMenu::new("note-format-code-block")
+                    ZzClawDropdownMenu::new("note-format-code-block")
                         .disabled(preview)
                         .icon("icons/notes/code-block.svg")
                         .icon_size(px(16.))
@@ -387,19 +387,19 @@ pub fn toolbar_with_metrics(
     } else {
         let link = handler.clone();
         overflow.push(
-            NyaMenuItem::action(t!("notes.linkDialogTitle"))
+            ZzClawMenuItem::action(t!("notes.linkDialogTitle"))
                 .icon("icons/settings/link.svg")
                 .disabled(view.formatting.state(MarkdownCommand::Bold) == FormatState::Unavailable)
                 .on_click(move |_, w, cx| link(EditorAction::Link, w, cx)),
         );
-        overflow.push(NyaMenuItem::submenu(
+        overflow.push(ZzClawMenuItem::submenu(
             t!("notes.codeBlockLanguage"),
             language_items(view, &handler),
         ));
     }
     bar = bar.child(
         div().w(px(28.)).flex_shrink_0().child(
-            NyaDropdownMenu::new("note-format-more")
+            ZzClawDropdownMenu::new("note-format-more")
                 .disabled(preview)
                 .icon("icons/conn/more.svg")
                 .icon_size(px(16.))
@@ -423,13 +423,13 @@ pub fn toolbar_with_metrics(
     let mode_handler = handler.clone();
     bar = bar.child(
         div().w(px(96.)).flex_shrink_0().child(
-            NyaTabs::new("note-view-modes")
+            ZzClawTabs::new("note-view-modes")
                 .metrics(metrics)
                 .fit_width(px(96.))
                 .items(
                     modes
                         .into_iter()
-                        .map(|(label, icon, _)| NyaTabItem::new(t!(label)).icon(icon)),
+                        .map(|(label, icon, _)| ZzClawTabItem::new(t!(label)).icon(icon)),
                 )
                 .selected_index(match view.mode {
                     NoteViewMode::Source => 0,
@@ -471,7 +471,7 @@ pub fn toolbar_with_metrics(
             ),
         ] {
             bar = bar.child(
-                NyaIconButton::new(id, icon)
+                ZzClawIconButton::new(id, icon)
                     .metrics(metrics)
                     .size(px(metrics.panel_action_size()))
                     .icon_size(px(16.))
@@ -489,7 +489,7 @@ pub fn toolbar_with_metrics(
     }
     bar.child(
         div().w(px(28.)).flex_shrink_0().child(
-            NyaDropdownMenu::new("note-layout")
+            ZzClawDropdownMenu::new("note-layout")
                 .icon("icons/notes/layout.svg")
                 .icon_size(px(16.))
                 .tooltip(t!("notes.layout"))
@@ -541,7 +541,7 @@ pub fn save_status(status: SaveStatus, palette: ThemePalette, compact: bool) -> 
         .when(!compact, |row| {
             row.child(div().min_w_0().truncate().child(text))
         })
-        .tooltip(move |window, cx| NyaTooltip::new(tooltip.clone()).build(window, cx))
+        .tooltip(move |window, cx| ZzClawTooltip::new(tooltip.clone()).build(window, cx))
         .into_any_element()
 }
 
@@ -622,15 +622,15 @@ fn action_button(
     handler: impl Fn(&gpui::ClickEvent, &mut Window, &mut App) + 'static,
 ) -> gpui::AnyElement {
     let _ = palette;
-    NyaButton::new(id, label)
+    ZzClawButton::new(id, label)
         .small()
         .on_click(handler)
         .into_any_element()
 }
 
 pub fn body(
-    editor: &Entity<NyaDocumentEditorState>,
-    markdown: &NyaTextState,
+    editor: &Entity<ZzClawDocumentEditorState>,
+    markdown: &ZzClawTextState,
     mode: NoteViewMode,
     palette: ThemePalette,
 ) -> gpui::AnyElement {
@@ -638,11 +638,11 @@ pub fn body(
 }
 
 pub fn body_with_actions(
-    editor: &Entity<NyaDocumentEditorState>,
-    markdown: &NyaTextState,
+    editor: &Entity<ZzClawDocumentEditorState>,
+    markdown: &ZzClawTextState,
     mode: NoteViewMode,
     palette: ThemePalette,
-    actions: Option<zzclawterm_ui::text::NyaCodeBlockPresenter>,
+    actions: Option<zzclawterm_ui::text::ZzClawCodeBlockPresenter>,
 ) -> gpui::AnyElement {
     body_with_layout(
         editor,
@@ -661,10 +661,10 @@ pub struct NoteBodyLayout {
     pub preview_scroll: Option<gpui::ScrollHandle>,
     pub source_layout: Option<(
         u64,
-        zzclawterm_ui::markdown::navigation::NyaMarkdownLayoutHandler,
+        zzclawterm_ui::markdown::navigation::ZzClawMarkdownLayoutHandler,
     )>,
     pub surface_input: Option<NoteSurfaceInputHandler>,
-    pub fragment_handler: Option<zzclawterm_ui::markdown::navigation::NyaMarkdownFragmentHandler>,
+    pub fragment_handler: Option<zzclawterm_ui::markdown::navigation::ZzClawMarkdownFragmentHandler>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -690,11 +690,11 @@ impl Default for NoteBodyLayout {
 }
 
 pub fn body_with_layout(
-    editor: &Entity<NyaDocumentEditorState>,
-    markdown: &NyaTextState,
+    editor: &Entity<ZzClawDocumentEditorState>,
+    markdown: &ZzClawTextState,
     mode: NoteViewMode,
     palette: ThemePalette,
-    actions: Option<zzclawterm_ui::text::NyaCodeBlockPresenter>,
+    actions: Option<zzclawterm_ui::text::ZzClawCodeBlockPresenter>,
     layout: NoteBodyLayout,
 ) -> gpui::AnyElement {
     let fraction = if layout.source_fraction.is_finite() {
@@ -719,7 +719,7 @@ pub fn body_with_layout(
                 .when_some(layout.surface_input.clone(), |element, handler| {
                     surface_input_handlers(element, EditorPane::Source, handler)
                 })
-                .child(NyaDocumentEditor::new(editor)),
+                .child(ZzClawDocumentEditor::new(editor)),
         );
     }
     if mode == NoteViewMode::Split {
@@ -733,13 +733,13 @@ pub fn body_with_layout(
         }));
     }
     if matches!(mode, NoteViewMode::Preview | NoteViewMode::Split) {
-        let content = NyaMarkdown::from_state(markdown)
+        let content = ZzClawMarkdown::from_state(markdown)
             .style(if actions.is_some() {
-                NyaTextStyle::note_runbook(palette)
+                ZzClawTextStyle::note_runbook(palette)
             } else {
-                NyaTextStyle::note_preview(palette)
+                ZzClawTextStyle::note_preview(palette)
             })
-            .image_policy(NyaMarkdownImagePolicy::HttpsOnly)
+            .image_policy(ZzClawMarkdownImagePolicy::HttpsOnly)
             .when_some(actions, |view, actions| view.code_block_presenter(actions))
             .when_some(layout.source_layout, |view, (id, handler)| {
                 view.source_layout_handler(id, handler)

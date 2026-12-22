@@ -18,13 +18,13 @@ pub mod confirmation;
 #[cfg(test)]
 mod tests;
 
-pub struct NyaDialog {
+pub struct ZzClawDialog {
     inner: Dialog,
 }
 
 /// A weak identity whose logical lifetime ends when the component closes it.
 #[derive(Clone)]
-pub struct NyaDialogHandle {
+pub struct ZzClawDialogHandle {
     window: WindowId,
     marker: Weak<()>,
     lifecycle: DialogHandle,
@@ -35,7 +35,7 @@ struct DialogIdentities(HashMap<WindowId, Vec<(Weak<()>, DialogHandle)>>);
 
 impl Global for DialogIdentities {}
 
-impl NyaDialogHandle {
+impl ZzClawDialogHandle {
     pub fn is_active(&self) -> bool {
         self.lifecycle.is_active() && self.marker.strong_count() > 0
     }
@@ -57,7 +57,7 @@ impl NyaDialogHandle {
     }
 }
 
-impl NyaDialog {
+impl ZzClawDialog {
     fn from_component(inner: Dialog) -> Self {
         Self { inner }
     }
@@ -113,7 +113,7 @@ impl NyaDialog {
         self
     }
 
-    pub fn confirm(mut self, footer: NyaDialogFooter) -> Self {
+    pub fn confirm(mut self, footer: ZzClawDialogFooter) -> Self {
         self.inner = self
             .inner
             .button_props(footer.button_props())
@@ -125,7 +125,7 @@ impl NyaDialog {
     /// element to render their current disabled/loading state.
     pub fn confirm_with_footer(
         mut self,
-        footer: NyaDialogFooter,
+        footer: ZzClawDialogFooter,
         footer_element: impl IntoElement,
     ) -> Self {
         self.inner = self
@@ -176,12 +176,12 @@ impl NyaDialog {
     }
 }
 
-pub struct NyaConfirmDialog {
-    dialog: NyaDialog,
+pub struct ZzClawConfirmDialog {
+    dialog: ZzClawDialog,
 }
 
-impl NyaConfirmDialog {
-    pub fn new(dialog: NyaDialog, footer: NyaDialogFooter) -> Self {
+impl ZzClawConfirmDialog {
+    pub fn new(dialog: ZzClawDialog, footer: ZzClawDialogFooter) -> Self {
         Self {
             dialog: dialog.confirm(footer),
         }
@@ -208,13 +208,13 @@ impl NyaConfirmDialog {
         self
     }
 
-    pub fn into_dialog(self) -> NyaDialog {
+    pub fn into_dialog(self) -> ZzClawDialog {
         self.dialog
     }
 }
 
 #[derive(IntoElement)]
-pub struct NyaDialogFooter {
+pub struct ZzClawDialogFooter {
     cancel_label: SharedString,
     action_label: SharedString,
     leading_actions: Vec<gpui::AnyElement>,
@@ -226,7 +226,7 @@ pub struct NyaDialogFooter {
     focus_action: bool,
 }
 
-impl NyaDialogFooter {
+impl ZzClawDialogFooter {
     pub fn new(
         cancel_label: impl Into<SharedString>,
         action_label: impl Into<SharedString>,
@@ -295,7 +295,7 @@ impl NyaDialogFooter {
     }
 }
 
-impl RenderOnce for NyaDialogFooter {
+impl RenderOnce for ZzClawDialogFooter {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let action_variant = if self.danger {
             ButtonVariant::Danger
@@ -390,42 +390,42 @@ fn nya_dialog_action_footer(
     })
 }
 
-pub trait NyaDialogWindowExt {
+pub trait ZzClawDialogWindowExt {
     fn open_nya_dialog<F>(&mut self, cx: &mut App, build: F)
     where
-        F: Fn(NyaDialog, &mut Window, &mut App) -> NyaDialog + 'static;
+        F: Fn(ZzClawDialog, &mut Window, &mut App) -> ZzClawDialog + 'static;
 
-    fn open_tracked_nya_dialog<F>(&mut self, cx: &mut App, build: F) -> NyaDialogHandle
+    fn open_tracked_nya_dialog<F>(&mut self, cx: &mut App, build: F) -> ZzClawDialogHandle
     where
-        F: Fn(NyaDialog, &mut Window, &mut App) -> NyaDialog + 'static;
+        F: Fn(ZzClawDialog, &mut Window, &mut App) -> ZzClawDialog + 'static;
 
     fn has_active_nya_dialog(&mut self, cx: &mut App) -> bool;
     fn close_nya_dialog(&mut self, cx: &mut App);
     fn close_all_nya_dialogs(&mut self, cx: &mut App);
 }
 
-impl NyaDialogWindowExt for Window {
+impl ZzClawDialogWindowExt for Window {
     fn open_nya_dialog<F>(&mut self, cx: &mut App, build: F)
     where
-        F: Fn(NyaDialog, &mut Window, &mut App) -> NyaDialog + 'static,
+        F: Fn(ZzClawDialog, &mut Window, &mut App) -> ZzClawDialog + 'static,
     {
         self.open_tracked_nya_dialog(cx, build);
     }
 
-    fn open_tracked_nya_dialog<F>(&mut self, cx: &mut App, build: F) -> NyaDialogHandle
+    fn open_tracked_nya_dialog<F>(&mut self, cx: &mut App, build: F) -> ZzClawDialogHandle
     where
-        F: Fn(NyaDialog, &mut Window, &mut App) -> NyaDialog + 'static,
+        F: Fn(ZzClawDialog, &mut Window, &mut App) -> ZzClawDialog + 'static,
     {
         let marker = Rc::new(());
         let weak = Rc::downgrade(&marker);
         let lifecycle = self.open_tracked_dialog(cx, move |dialog, window, cx| {
             let _lifetime = &marker;
-            build(NyaDialog::from_component(dialog), window, cx)
+            build(ZzClawDialog::from_component(dialog), window, cx)
                 .into_component()
                 .font(crate::theme_bridge::component_typography(cx).font)
                 .shadow(gpui_base::Theme::global(cx).tokens.shadow.lg)
         });
-        let handle = NyaDialogHandle {
+        let handle = ZzClawDialogHandle {
             window: self.window_handle().window_id(),
             marker: weak,
             lifecycle,
@@ -448,7 +448,7 @@ impl NyaDialogWindowExt for Window {
         // that was not built with `nya_root` panics rather than answering. A
         // window with no component root has no dialog, which is the answer every
         // caller wants.
-        if self.root::<crate::root::NyaRoot>().flatten().is_none() {
+        if self.root::<crate::root::ZzClawRoot>().flatten().is_none() {
             return false;
         }
         self.has_active_dialog(cx)

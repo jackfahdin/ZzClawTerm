@@ -4,7 +4,7 @@ use gpui::{Context, IntoElement, UniformListScrollHandle, div, prelude::*, px};
 
 use gpui::Entity;
 use zzclawterm_core::truncate_preview;
-use zzclawterm_ui::{NyaInputState, NyaSearchInput};
+use zzclawterm_ui::{ZzClawInputState, ZzClawSearchInput};
 
 use super::panels::{PanelChrome, RemoteMonitorPanel};
 use crate::models::DockerTab;
@@ -31,7 +31,7 @@ fn docker_body(
     filtered: DockerDerivedItems,
     active_tab: DockerTab,
     panel_width: f32,
-    search: Entity<NyaInputState>,
+    search: Entity<ZzClawInputState>,
     container_scroll: UniformListScrollHandle,
     resource_scroll: UniformListScrollHandle,
     cx: &mut Context<RemoteMonitorPanel>,
@@ -42,7 +42,7 @@ fn docker_body(
     // box needs it mutably.
     // Built from the handle the snapshot carries. Reading that entity here is wanted:
     // typing notifies it, which invalidates this panel and nothing else.
-    let docker_search_input = NyaSearchInput::new("remote.docker.filter", &search)
+    let docker_search_input = ZzClawSearchInput::new("remote.docker.filter", &search)
         .metrics(chrome.metrics)
         .into_any_element();
     if !has_session {
@@ -231,7 +231,7 @@ pub(crate) fn docker_panel(
     filtered: DockerDerivedItems,
     active_tab: DockerTab,
     panel_width: f32,
-    search: Entity<NyaInputState>,
+    search: Entity<ZzClawInputState>,
     container_scroll: UniformListScrollHandle,
     resource_scroll: UniformListScrollHandle,
     host: crate::actions::HostInteractionToken,

@@ -649,7 +649,7 @@ impl ZzClawTermApp {
                 .set_status("active session name is unavailable".to_string());
             self.notify_operation(
                 "copy-session-name",
-                zzclawterm_ui::notification::NyaNotificationKind::Warning,
+                zzclawterm_ui::notification::ZzClawNotificationKind::Warning,
                 rust_i18n::t!("common.nothingToCopy").to_string(),
                 cx,
             );
@@ -667,7 +667,7 @@ impl ZzClawTermApp {
                 .set_status("no active SSH host to copy".to_string());
             self.notify_operation(
                 "copy-session-host",
-                zzclawterm_ui::notification::NyaNotificationKind::Warning,
+                zzclawterm_ui::notification::ZzClawNotificationKind::Warning,
                 rust_i18n::t!("common.nothingToCopy").to_string(),
                 cx,
             );
@@ -679,7 +679,7 @@ impl ZzClawTermApp {
                 .set_status("active session is not SSH".to_string());
             self.notify_operation(
                 "copy-session-host",
-                zzclawterm_ui::notification::NyaNotificationKind::Warning,
+                zzclawterm_ui::notification::ZzClawNotificationKind::Warning,
                 rust_i18n::t!("common.nothingToCopy").to_string(),
                 cx,
             );
@@ -722,7 +722,7 @@ impl ZzClawTermApp {
                 .set_status("no active session info to copy".to_string());
             self.notify_operation(
                 "copy-session-info",
-                zzclawterm_ui::notification::NyaNotificationKind::Warning,
+                zzclawterm_ui::notification::ZzClawNotificationKind::Warning,
                 rust_i18n::t!("common.nothingToCopy").to_string(),
                 cx,
             );

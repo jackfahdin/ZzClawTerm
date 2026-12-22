@@ -310,7 +310,7 @@ fn internal_editor_font_number_input_routes_valid_edits_and_ignores_invalid_text
     });
     for (text, expected) in [("20", 20), ("invalid", 20), ("0", 8), ("65535", 72)] {
         input.update(&mut cx, |_, cx| {
-            cx.emit(zzclawterm_ui::NyaNumberInputEvent::Changed(text.into()))
+            cx.emit(zzclawterm_ui::ZzClawNumberInputEvent::Changed(text.into()))
         });
         cx.run_until_parked();
         assert_eq!(
@@ -418,7 +418,7 @@ fn editing_or_clearing_external_editor_refreshes_the_draft_and_persists() {
                 .unwrap()
         });
         cx.update_entity(&input, |_, cx| {
-            cx.emit(zzclawterm_ui::NyaInputEvent::Changed(next.to_string()));
+            cx.emit(zzclawterm_ui::ZzClawInputEvent::Changed(next.to_string()));
         });
         cx.run_until_parked();
         cx.update_entity(&app, |app, cx| {

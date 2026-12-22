@@ -6,7 +6,7 @@ use gpui::{
     AnyElement, AppContext as _, Context, IntoElement, ParentElement as _, Styled as _, div,
     prelude::FluentBuilder as _, px,
 };
-use zzclawterm_ui::{NyaInput, NyaInputKind, NyaInputState, NyaScrollable};
+use zzclawterm_ui::{ZzClawInput, ZzClawInputKind, ZzClawInputState, ZzClawScrollable};
 use zzclawterm_updater::linux::Authorization;
 use rust_i18n::t;
 
@@ -34,7 +34,7 @@ impl ZzClawTermApp {
                 store
                     .password_input
                     .get_or_insert_with(|| {
-                        cx.new(|cx| NyaInputState::new(cx, "").kind(NyaInputKind::Password))
+                        cx.new(|cx| ZzClawInputState::new(cx, "").kind(ZzClawInputKind::Password))
                     })
                     .clone()
             }))
@@ -48,7 +48,7 @@ impl ZzClawTermApp {
                 input.update(cx, |input, cx| input.focus_with_cursor_at_end(window, cx));
             }
             content = content.child(div().w_full().h(px(34.)).child(
-                NyaInput::new(&input).on_enter(move |_, _, cx| {
+                ZzClawInput::new(&input).on_enter(move |_, _, cx| {
                     let _ = app.update(cx, |app, cx| app.submit_update_password(cx));
                 }),
             ));

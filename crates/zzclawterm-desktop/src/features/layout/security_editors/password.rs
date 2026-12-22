@@ -1,6 +1,6 @@
 use gpui::{Context, FontWeight, IntoElement, KeyDownEvent, div, prelude::*, px, rgb};
 use zzclawterm_core::models::credentials::PasswordUpdate;
-use zzclawterm_ui::{NyaDropdownMenu, NyaInputShell, NyaMenuItem};
+use zzclawterm_ui::{ZzClawDropdownMenu, ZzClawInputShell, ZzClawMenuItem};
 use rust_i18n::t;
 
 use crate::features::{ZzClawTermApp, text_inputs::TextInputSetup};
@@ -64,13 +64,13 @@ impl ZzClawTermApp {
             } else {
                 header.child(
                     div().flex_none().max_w_full().child(
-                        NyaDropdownMenu::new("account-references")
+                        ZzClawDropdownMenu::new("account-references")
                             .content(reference_text)
                             .tooltip(t!("authForm.references", count = names.len()))
                             .max_width(px(360.))
                             .max_height(px(240.))
                             .scrollable(true)
-                            .items(names.into_iter().map(NyaMenuItem::label)),
+                            .items(names.into_iter().map(ZzClawMenuItem::label)),
                     ),
                 )
             };
@@ -163,7 +163,7 @@ impl ZzClawTermApp {
                         .w_full()
                         .h(px(self.effective_ui_metrics().form_control_height()))
                         .child(
-                            NyaInputShell::new("account-password-input", &input)
+                            ZzClawInputShell::new("account-password-input", &input)
                                 .height(px(self.effective_ui_metrics().form_control_height()))
                                 .metrics(self.effective_ui_metrics())
                                 .on_mask_toggle(cx.listener(|this, _, window, cx| {

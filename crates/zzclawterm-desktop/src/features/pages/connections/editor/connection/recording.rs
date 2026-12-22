@@ -5,7 +5,7 @@ use gpui::{
     prelude::{FluentBuilder, ParentElement, Styled},
     rgb,
 };
-use zzclawterm_ui::NyaSwitch;
+use zzclawterm_ui::ZzClawSwitch;
 
 use crate::features::{ZzClawTermApp, connections::ConnectionEditorToggle};
 use crate::models::ConnectionEditorSelect;
@@ -74,7 +74,7 @@ pub(super) fn connection_editor_recording_section(
                                 .child(t!("dialog.recordingUseGlobal")),
                         )
                         .child(
-                            NyaSwitch::new("connection-recording-use-global")
+                            ZzClawSwitch::new("connection-recording-use-global")
                                 .checked(use_global)
                                 .on_click(cx.listener(|this, _, _, cx| {
                                     this.toggle_connection_editor_flag(
@@ -111,7 +111,7 @@ pub(super) fn connection_editor_recording_section(
                             ),
                     )
                     .child(
-                        NyaSwitch::new("connection-recording-auto-start")
+                        ZzClawSwitch::new("connection-recording-auto-start")
                             .checked(auto_start)
                             .on_click(cx.listener(|this, _, _, cx| {
                                 this.toggle_connection_editor_flag(

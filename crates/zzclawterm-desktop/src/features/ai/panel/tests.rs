@@ -25,7 +25,7 @@ use zzclawterm_core::{
     AgentCommandExecutionMode, AiAgentKind, AiCommandCard, AiMessage, AiMessageRole, AiMode,
     AiModelConfigItem, AiModelSource, AiProviderKind, AiSettings, AppRuntime, RuntimeMode,
 };
-use zzclawterm_ui::NyaInputEvent;
+use zzclawterm_ui::ZzClawInputEvent;
 
 use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
 use crate::features::{ZzClawTermApp, runtime_jobs::AiChatJobOutput};
@@ -470,7 +470,7 @@ fn prompt_subscription_refreshes_snapshot_before_next_paint() {
 
     vcx.update(|_, cx| {
         prompt_input.update(cx, |_, cx| {
-            cx.emit(NyaInputEvent::Changed("explain status".to_string()));
+            cx.emit(ZzClawInputEvent::Changed("explain status".to_string()));
         });
         assert_eq!(
             app.read(cx)
@@ -812,7 +812,7 @@ fn enter_while_running_keeps_the_draft_and_starts_nothing() {
     });
     vcx.update(|_, cx| {
         prompt_input.update(cx, |_, cx| {
-            cx.emit(NyaInputEvent::Submitted("follow-up".to_string()));
+            cx.emit(ZzClawInputEvent::Submitted("follow-up".to_string()));
         });
     });
     compact_draw(&app, vcx);

@@ -1,6 +1,6 @@
 use gpui::{Context, IntoElement, div, prelude::*, px, rgb, svg};
 use zzclawterm_core::models::workspace_layout::BaseLayoutMode;
-use zzclawterm_ui::{NyaButton, NyaSelectOption};
+use zzclawterm_ui::{ZzClawButton, ZzClawSelectOption};
 use rust_i18n::t;
 
 use crate::features::pages::settings::global_search::item as settings_search_item;
@@ -59,7 +59,7 @@ impl SettingsPanel {
                     .gap_2()
                     .child(
                         div().w_full().debug_selector(move || id.into()).child(
-                            NyaButton::new(id, title.clone())
+                            ZzClawButton::new(id, title.clone())
                                 .full_width()
                                 .height(px(112.))
                                 .selected(selected)
@@ -123,10 +123,10 @@ impl SettingsPanel {
                 "workspace-layout-activity",
                 "workspaceLayout.activityBars",
                 vec![
-                    NyaSelectOption::new("auto", t!("workspaceLayout.followMode")),
-                    NyaSelectOption::new("both", t!("workspaceLayout.bothSides")),
-                    NyaSelectOption::new("left", t!("workspaceLayout.leftSide")),
-                    NyaSelectOption::new("right", t!("workspaceLayout.rightSide")),
+                    ZzClawSelectOption::new("auto", t!("workspaceLayout.followMode")),
+                    ZzClawSelectOption::new("both", t!("workspaceLayout.bothSides")),
+                    ZzClawSelectOption::new("left", t!("workspaceLayout.leftSide")),
+                    ZzClawSelectOption::new("right", t!("workspaceLayout.rightSide")),
                 ],
                 selected.overrides.activity_bars.as_str(),
             ),
@@ -134,9 +134,9 @@ impl SettingsPanel {
                 "workspace-layout-titlebar",
                 "workspaceLayout.titleBar",
                 vec![
-                    NyaSelectOption::new("auto", t!("workspaceLayout.followMode")),
-                    NyaSelectOption::new("separate", t!("workspaceLayout.separate")),
-                    NyaSelectOption::new("integrated", t!("workspaceLayout.integrated")),
+                    ZzClawSelectOption::new("auto", t!("workspaceLayout.followMode")),
+                    ZzClawSelectOption::new("separate", t!("workspaceLayout.separate")),
+                    ZzClawSelectOption::new("integrated", t!("workspaceLayout.integrated")),
                 ],
                 selected.overrides.title_bar.as_str(),
             ),
@@ -144,8 +144,8 @@ impl SettingsPanel {
                 "workspace-layout-panels",
                 "workspaceLayout.panels",
                 vec![
-                    NyaSelectOption::new("docked", t!("workspaceLayout.docked")),
-                    NyaSelectOption::new("floating", t!("workspaceLayout.floating")),
+                    ZzClawSelectOption::new("docked", t!("workspaceLayout.docked")),
+                    ZzClawSelectOption::new("floating", t!("workspaceLayout.floating")),
                 ],
                 selected.panel_open_mode.as_str(),
             ),
@@ -153,9 +153,9 @@ impl SettingsPanel {
                 "workspace-layout-bottom",
                 "workspaceLayout.bottomPanel",
                 vec![
-                    NyaSelectOption::new("auto", t!("workspaceLayout.followMode")),
-                    NyaSelectOption::new("visible", t!("workspaceLayout.visible")),
-                    NyaSelectOption::new("hidden", t!("workspaceLayout.hidden")),
+                    ZzClawSelectOption::new("auto", t!("workspaceLayout.followMode")),
+                    ZzClawSelectOption::new("visible", t!("workspaceLayout.visible")),
+                    ZzClawSelectOption::new("hidden", t!("workspaceLayout.hidden")),
                 ],
                 selected.overrides.bottom_panel.as_str(),
             ),
@@ -188,7 +188,7 @@ impl SettingsPanel {
                     .child(rows)
                     .child(
                         div().flex().justify_end().child(
-                            NyaButton::new("workspace-layout-reset", t!("workspaceLayout.reset"))
+                            ZzClawButton::new("workspace-layout-reset", t!("workspaceLayout.reset"))
                                 .form_control()
                                 .on_click(cx.listener(|panel, _, _, cx| {
                                     panel.with_app(cx, |app, cx| {

@@ -1,7 +1,7 @@
 use gpui::{Context, ParentElement as _, Window, div, prelude::*};
 use zzclawterm_core::{NoteDocument, NoteNodeKind, NoteSummary};
 use zzclawterm_store::{StoreDomain, store_request};
-use zzclawterm_ui::{NyaConfirmDialog, NyaDialogFooter, NyaDialogWindowExt as _};
+use zzclawterm_ui::{ZzClawConfirmDialog, ZzClawDialogFooter, ZzClawDialogWindowExt as _};
 
 use crate::{
     features::{ZzClawTermApp, notes::NotesCatalogEvent},
@@ -282,7 +282,7 @@ impl ZzClawTermApp {
         window.open_nya_dialog(cx, move |dialog, _, _| {
             let confirm_app = app.clone();
             let confirm_node_id = node_id.clone();
-            NyaConfirmDialog::new(
+            ZzClawConfirmDialog::new(
                 dialog
                     .title(
                         div()
@@ -290,7 +290,7 @@ impl ZzClawTermApp {
                             .child(rust_i18n::t!("notes.deleteTitle").to_string()),
                     )
                     .width(420.),
-                NyaDialogFooter::new(
+                ZzClawDialogFooter::new(
                     rust_i18n::t!("common.cancel").to_string(),
                     rust_i18n::t!("common.delete").to_string(),
                 )

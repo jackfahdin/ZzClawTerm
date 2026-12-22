@@ -6,7 +6,7 @@
 use crate::models::KeywordMatchOption;
 use crate::theme::ThemePalette;
 use gpui::{App, ClickEvent, IntoElement, SharedString, Window, div, prelude::*, px, rgb, rgba};
-use zzclawterm_ui::{IconName, NyaIcon, NyaTooltip};
+use zzclawterm_ui::{IconName, ZzClawIcon, ZzClawTooltip};
 use rust_i18n::t;
 use std::rc::Rc;
 
@@ -90,8 +90,8 @@ fn option_button(
         .rounded_sm()
         .bg(background)
         .text_color(rgb(color))
-        .child(NyaIcon::new(icon).size(px(13.)).text_color(rgb(color)))
-        .tooltip(move |window, cx| NyaTooltip::new(tooltip.clone()).build(window, cx))
+        .child(ZzClawIcon::new(icon).size(px(13.)).text_color(rgb(color)))
+        .tooltip(move |window, cx| ZzClawTooltip::new(tooltip.clone()).build(window, cx))
         .cursor_pointer()
         .hover(move |this| this.bg(rgba((palette.hover << 8) | 0x40)))
         .on_click(move |_event: &ClickEvent, window, cx| {

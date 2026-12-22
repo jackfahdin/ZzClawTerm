@@ -1,8 +1,8 @@
 //! Preview chrome consumes display metadata and sends actions to the workspace owner.
 use gpui::{App, IntoElement, SharedString, Window, div, prelude::*, px, rgb, svg};
 use zzclawterm_core::file_encoding::{FileEncoding, FileReadEncoding, FileTextFormat};
-use zzclawterm_ui::{NyaDropdownMenu, NyaMenuItem};
-use zzclawterm_ui::{NyaScrollable as _, NyaTooltip, ThemePalette};
+use zzclawterm_ui::{ZzClawDropdownMenu, ZzClawMenuItem};
+use zzclawterm_ui::{ZzClawScrollable as _, ZzClawTooltip, ThemePalette};
 use rust_i18n::t;
 use std::rc::Rc;
 
@@ -202,7 +202,7 @@ impl PreviewControls {
         if let Some(encoding) = encoding {
             let handler = self.handler.clone();
             toolbar = toolbar.child(
-                NyaDropdownMenu::new("preview-file-encoding")
+                ZzClawDropdownMenu::new("preview-file-encoding")
                     .label(
                         encoding
                             .format
@@ -225,7 +225,7 @@ impl PreviewControls {
                                     }
                                 };
                                 let handler = handler.clone();
-                                NyaMenuItem::action(label)
+                                ZzClawMenuItem::action(label)
                                     .checked(encoding.selection == selection)
                                     .on_click(move |_, window, cx| {
                                         handler(PreviewAction::Encoding(selection), window, cx)
@@ -345,7 +345,7 @@ impl PreviewControls {
             .hover(|this| this.bg(rgb(palette.surface_elevated)))
             .tooltip({
                 let tooltip = tooltip.clone();
-                move |window, cx| NyaTooltip::new(tooltip.clone()).build(window, cx)
+                move |window, cx| ZzClawTooltip::new(tooltip.clone()).build(window, cx)
             })
             .on_mouse_down(gpui::MouseButton::Left, move |_, window, cx| {
                 handler(action.clone(), window, cx)

@@ -9,7 +9,7 @@ use gpui::{
     px, rgb,
 };
 use zzclawterm_core::WindtermOneKeyConfigState;
-use zzclawterm_ui::{NyaScrollable, NyaSwitch};
+use zzclawterm_ui::{ZzClawScrollable, ZzClawSwitch};
 
 use crate::features::ZzClawTermApp;
 use crate::features::connections::WindtermAccountDraft;
@@ -314,7 +314,7 @@ impl ZzClawTermApp {
                             .child(t!("savedConnections.windtermAccountsSkip")),
                     )
                     .child(
-                        NyaSwitch::new(format!("windterm-account.{uuid}.skip"))
+                        ZzClawSwitch::new(format!("windterm-account.{uuid}.skip"))
                             .checked(skip)
                             .on_click(cx.listener(move |app, _, _, cx| {
                                 app.set_windterm_account_skip(&uuid, !skip, cx);

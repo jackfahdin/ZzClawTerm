@@ -1,7 +1,7 @@
 use crate::features::ZzClawTermApp;
 use gpui::{Context, IntoElement, Window, div, prelude::*, px, rgb};
 use zzclawterm_android::ipc::Control;
-use zzclawterm_ui::{NyaDropdownMenu, NyaIconButton, NyaMenuItem};
+use zzclawterm_ui::{ZzClawDropdownMenu, ZzClawIconButton, ZzClawMenuItem};
 use rust_i18n::t;
 
 #[derive(Clone, Copy)]
@@ -126,7 +126,7 @@ impl ZzClawTermApp {
             });
             if narrow && (3..7).contains(&index) {
                 menu.push(
-                    NyaMenuItem::action(t!(label))
+                    ZzClawMenuItem::action(t!(label))
                         .icon(icon)
                         .disabled(!connected)
                         .on_click(handler),
@@ -142,7 +142,7 @@ impl ZzClawTermApp {
                     );
                 }
                 toolbar = toolbar.child(
-                    NyaIconButton::new(format!("android-{name}-{id}"), icon)
+                    ZzClawIconButton::new(format!("android-{name}-{id}"), icon)
                         .size(px(30.))
                         .icon_size(px(18.))
                         .tooltip(if matches!(action, Action::Paste) {
@@ -157,7 +157,7 @@ impl ZzClawTermApp {
         }
         let target = id.to_owned();
         toolbar = toolbar.child(div().flex_1()).child(
-            NyaIconButton::new(format!("android-settings-{id}"), "icons/settings.svg")
+            ZzClawIconButton::new(format!("android-settings-{id}"), "icons/settings.svg")
                 .size(px(30.))
                 .icon_size(px(18.))
                 .tooltip(t!("android.screenSettings"))
@@ -174,17 +174,17 @@ impl ZzClawTermApp {
         ] {
             let target = id.to_owned();
             menu.push(
-                NyaMenuItem::action(t!(label))
+                ZzClawMenuItem::action(t!(label))
                     .disabled(!connected)
                     .on_click(cx.listener(move |app, _, window, cx| {
                         app.android_toolbar_action(&target, action, window, cx)
                     })),
             );
         }
-        menu.push(NyaMenuItem::separator());
+        menu.push(ZzClawMenuItem::separator());
         let target = id.to_owned();
         menu.push(
-            NyaMenuItem::action(t!("android.reconnect")).on_click(cx.listener(
+            ZzClawMenuItem::action(t!("android.reconnect")).on_click(cx.listener(
                 move |app, _, window, cx| {
                     app.android_toolbar_action(&target, Action::Reconnect, window, cx)
                 },
@@ -192,7 +192,7 @@ impl ZzClawTermApp {
         );
         let target = id.to_owned();
         toolbar = toolbar.child(
-            NyaDropdownMenu::new(format!("android-more-{id}"))
+            ZzClawDropdownMenu::new(format!("android-more-{id}"))
                 .icon("icons/session/more.svg")
                 .icon_size(px(18.))
                 .tooltip(t!("android.more"))
@@ -206,7 +206,7 @@ impl ZzClawTermApp {
         if screen.error.is_some() {
             let target = id.to_owned();
             toolbar = toolbar.child(
-                NyaIconButton::new(format!("android-reconnect-{id}"), "icons/fe/refresh.svg")
+                ZzClawIconButton::new(format!("android-reconnect-{id}"), "icons/fe/refresh.svg")
                     .size(px(30.))
                     .icon_size(px(18.))
                     .tooltip(t!("android.reconnect"))

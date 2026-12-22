@@ -6,7 +6,7 @@ use rust_i18n::t;
 use gpui::{Context, IntoElement, SharedString, div, prelude::*, px, rgb, svg};
 use zzclawterm_core::{ExistingFileBehavior, RecordingMode, RecordingRotationPolicy};
 use zzclawterm_ui::presentation::forms::caption_with_help;
-use zzclawterm_ui::{NyaSelectOption, NyaTooltip};
+use zzclawterm_ui::{ZzClawSelectOption, ZzClawTooltip};
 
 use crate::features::pages::settings::panel::SettingsPanel;
 
@@ -67,11 +67,11 @@ impl SettingsPanel {
                             self.settings_select_control(
                                 "settings.recording.default-mode",
                                 vec![
-                                    NyaSelectOption::new(
+                                    ZzClawSelectOption::new(
                                         "transcript",
                                         t!("settings.recordingModeTranscript"),
                                     ),
-                                    NyaSelectOption::new("raw", t!("settings.recordingModeRaw")),
+                                    ZzClawSelectOption::new("raw", t!("settings.recordingModeRaw")),
                                 ],
                                 mode_value,
                                 false,
@@ -91,7 +91,7 @@ impl SettingsPanel {
                             settings_input_action_control(
                                 260.,
                                 recording_path_input,
-                                zzclawterm_ui::NyaButton::new(
+                                zzclawterm_ui::ZzClawButton::new(
                                     "settings-recording-path-browse",
                                     t!("settings.browse"),
                                 )
@@ -189,7 +189,7 @@ impl SettingsPanel {
                                                 .text_color(rgb(palette.text_dimmed)),
                                         )
                                         .tooltip(|window, cx| {
-                                            NyaTooltip::new(t!(
+                                            ZzClawTooltip::new(t!(
                                                 "settings.recordingIncludeInputHelp"
                                             ))
                                             .build(window, cx)
@@ -255,15 +255,15 @@ impl SettingsPanel {
                             self.settings_select_control(
                                 "settings.recording.rotation",
                                 vec![
-                                    NyaSelectOption::new(
+                                    ZzClawSelectOption::new(
                                         "session",
                                         t!("settings.recordingRotationSession"),
                                     ),
-                                    NyaSelectOption::new(
+                                    ZzClawSelectOption::new(
                                         "daily",
                                         t!("settings.recordingRotationDaily"),
                                     ),
-                                    NyaSelectOption::new(
+                                    ZzClawSelectOption::new(
                                         "size",
                                         t!("settings.recordingRotationSize"),
                                     ),
@@ -308,15 +308,15 @@ impl SettingsPanel {
                             self.settings_select_control(
                                 "settings.recording.existing-file",
                                 vec![
-                                    NyaSelectOption::new(
+                                    ZzClawSelectOption::new(
                                         "unique",
                                         t!("settings.recordingExistingUnique"),
                                     ),
-                                    NyaSelectOption::new(
+                                    ZzClawSelectOption::new(
                                         "append",
                                         t!("settings.recordingExistingAppend"),
                                     ),
-                                    NyaSelectOption::new(
+                                    ZzClawSelectOption::new(
                                         "overwrite",
                                         t!("settings.recordingExistingOverwrite"),
                                     ),

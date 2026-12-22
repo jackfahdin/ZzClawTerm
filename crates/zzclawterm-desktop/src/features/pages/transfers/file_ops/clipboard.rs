@@ -128,7 +128,7 @@ impl ZzClawTermApp {
         self.notify_operation_at(
             cx.active_window(),
             "file-clipboard",
-            zzclawterm_ui::notification::NyaNotificationKind::Success,
+            zzclawterm_ui::notification::ZzClawNotificationKind::Success,
             t!("common.operationSucceeded").to_string(),
             cx,
         );
@@ -175,7 +175,7 @@ impl ZzClawTermApp {
                 self.notify_operation_at(
                     cx.active_window(),
                     "file-clipboard",
-                    zzclawterm_ui::notification::NyaNotificationKind::Warning,
+                    zzclawterm_ui::notification::ZzClawNotificationKind::Warning,
                     t!("fileExplorer.clipboardEmpty").to_string(),
                     cx,
                 );
@@ -196,7 +196,7 @@ impl ZzClawTermApp {
             self.notify_operation_at(
                 cx.active_window(),
                 "file-clipboard",
-                zzclawterm_ui::notification::NyaNotificationKind::Warning,
+                zzclawterm_ui::notification::ZzClawNotificationKind::Warning,
                 t!("fileExplorer.clipboardMoving").to_string(),
                 cx,
             );

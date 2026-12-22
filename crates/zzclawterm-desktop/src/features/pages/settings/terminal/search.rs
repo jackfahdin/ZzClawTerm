@@ -12,7 +12,7 @@ use crate::features::pages::settings::panel::SettingsPanel;
 use crate::features::settings::SearchEngineMenu;
 use crate::features::view_widgets::mono_icon;
 use crate::theme::ThemePalette;
-use zzclawterm_ui::{NyaDropdownMenu, NyaMenuAnchor, NyaMenuItem, NyaTooltip};
+use zzclawterm_ui::{ZzClawDropdownMenu, ZzClawMenuAnchor, ZzClawMenuItem, ZzClawTooltip};
 
 use super::super::settings_switch;
 
@@ -151,7 +151,7 @@ impl SettingsPanel {
                                                     .cursor_pointer()
                                                     .hover(|this| this.bg(rgb(palette.hover)))
                                                     .tooltip(move |window, cx| {
-                                                        NyaTooltip::new(select_icon_label.clone())
+                                                        ZzClawTooltip::new(select_icon_label.clone())
                                                             .build(window, cx)
                                                     })
                                                     .child(match icon_def {
@@ -241,7 +241,7 @@ impl SettingsPanel {
                                                                 "settings-search-engine-menu-tip-{index}"
                                                             )))
                                                             .tooltip(move |window, cx| {
-                                                                NyaTooltip::new(show_menu_label.clone())
+                                                                ZzClawTooltip::new(show_menu_label.clone())
                                                                     .build(window, cx)
                                                             })
                                                             .child(settings_switch(
@@ -260,13 +260,13 @@ impl SettingsPanel {
                                                             )),
                                                     )
                                                     .child(
-                                                        NyaDropdownMenu::new(format!(
+                                                        ZzClawDropdownMenu::new(format!(
                                                             "settings-search-engine-actions-{index}"
                                                         ))
                                                         .icon("icons/session/more.svg")
                                                         .icon_size(px(15.))
                                                         .tooltip(actions_label)
-                                                        .anchor(NyaMenuAnchor::TopRight)
+                                                        .anchor(ZzClawMenuAnchor::TopRight)
                                                         .min_width(px(144.))
                                                         .max_width(px(144.))
                                                         .items_dynamic(move |_, _| {
@@ -274,7 +274,7 @@ impl SettingsPanel {
                                                             let test_panel = actions_panel.clone();
                                                             let delete_panel = actions_panel.clone();
                                                             vec![
-                                                                NyaMenuItem::action(t!(
+                                                                ZzClawMenuItem::action(t!(
                                                                     "common.edit"
                                                                 ))
                                                                 .icon("icons/net/edit.svg")
@@ -289,7 +289,7 @@ impl SettingsPanel {
                                                                         },
                                                                     );
                                                                 }),
-                                                                NyaMenuItem::action(t!(
+                                                                ZzClawMenuItem::action(t!(
                                                                     "settings.testSearchEngine"
                                                                 ))
                                                                 .icon("icons/fe/forward.svg")
@@ -308,8 +308,8 @@ impl SettingsPanel {
                                                                         },
                                                                     );
                                                                 }),
-                                                                NyaMenuItem::separator(),
-                                                                NyaMenuItem::action(t!(
+                                                                ZzClawMenuItem::separator(),
+                                                                ZzClawMenuItem::action(t!(
                                                                     "common.delete"
                                                                 ))
                                                                 .icon("icons/fe/delete.svg")
@@ -479,7 +479,7 @@ fn search_engine_icon_choice(
         .justify_center()
         .cursor_pointer()
         .hover(|this| this.bg(rgb(palette.hover)))
-        .tooltip(move |window, cx| NyaTooltip::new(tooltip.clone()).build(window, cx))
+        .tooltip(move |window, cx| ZzClawTooltip::new(tooltip.clone()).build(window, cx))
         .child(mono_icon(icon_path, rgb(color).into(), 15.))
         .on_click(on_click)
 }
@@ -512,13 +512,13 @@ fn search_engine_text_button(
     enabled: bool,
     on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
 ) -> impl IntoElement {
-    zzclawterm_ui::NyaButton::new(id.into(), label)
+    zzclawterm_ui::ZzClawButton::new(id.into(), label)
         .form_control()
         .icon(icon_path)
         .variant(if destructive {
-            zzclawterm_ui::NyaButtonVariant::Danger
+            zzclawterm_ui::ZzClawButtonVariant::Danger
         } else {
-            zzclawterm_ui::NyaButtonVariant::Secondary
+            zzclawterm_ui::ZzClawButtonVariant::Secondary
         })
         .disabled(!enabled)
         .on_click(on_click)

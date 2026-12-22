@@ -63,7 +63,7 @@ mod tests {
         AppContext as _, Context, IntoElement, Modifiers, Render, TestAppContext, Window, div,
     };
     use zzclawterm_core::test_support::TestTempDir;
-    use zzclawterm_ui::NyaDialogWindowExt as _;
+    use zzclawterm_ui::ZzClawDialogWindowExt as _;
 
     use crate::features::AppLifecycleEvent;
     use crate::features::settings::theme_designer::ThemeIntent;

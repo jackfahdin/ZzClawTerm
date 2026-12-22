@@ -6,7 +6,7 @@ use gpui::{
     App, AppContext, Context, Entity, FocusHandle, IntoElement, Render, Subscription, Window, div,
     prelude::*, px, rgb,
 };
-use zzclawterm_ui::{NyaRoot, NyaWindowHandle, nya_root};
+use zzclawterm_ui::{ZzClawRoot, ZzClawWindowHandle, nya_root};
 
 use crate::features::{
     ZzClawTermApp,
@@ -38,7 +38,7 @@ impl RemoteFileEditorWindow {
 impl Render for RemoteFileEditorWindow {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         if !self.app.read(cx).transfer.has_window_editor_documents() {
-            let handle = window.window_handle().downcast::<NyaRoot>();
+            let handle = window.window_handle().downcast::<ZzClawRoot>();
             self.app.update(cx, |app, cx| {
                 if handle.is_some_and(|handle| app.transfer.clear_editor_window_if(handle)) {
                     cx.notify();
@@ -83,7 +83,7 @@ impl Render for RemoteFileEditorWindow {
         let close_app = self.app.clone();
         let on_close: ChildWindowCloseHandler =
             Rc::new(move |window: &mut Window, cx: &mut App| {
-                let handle = window.window_handle().downcast::<NyaRoot>();
+                let handle = window.window_handle().downcast::<ZzClawRoot>();
                 let should_close = close_app.update(cx, |app, cx| {
                     app.close_transfer_editor(cx);
                     let should_close = !app.transfer.has_window_editor_documents();
@@ -171,13 +171,13 @@ fn open_remote_file_editor_window_now_from_app(app: Entity<ZzClawTermApp>, cx: &
     let options = child_window_options(&spec, parent, cx);
     let close_app = app.clone();
     let view_app = app.clone();
-    let result: anyhow::Result<NyaWindowHandle> =
+    let result: anyhow::Result<ZzClawWindowHandle> =
         cx.open_window_sync(options, move |window, cx| {
             if let Some(parent) = parent {
                 zzclawterm_ui::sizing::inherit_window_metrics(parent.into(), window, cx);
             }
             window.on_window_should_close(cx, move |window, cx| {
-                let handle = window.window_handle().downcast::<NyaRoot>();
+                let handle = window.window_handle().downcast::<ZzClawRoot>();
                 close_app.update(cx, |app, cx| {
                     app.close_transfer_editor(cx);
                     let should_close = !app.transfer.has_window_editor_documents();

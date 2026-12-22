@@ -496,7 +496,7 @@ impl ZzClawTermApp {
             }
             self.notify_operation(
                 "tray-unavailable",
-                zzclawterm_ui::notification::NyaNotificationKind::Warning,
+                zzclawterm_ui::notification::ZzClawNotificationKind::Warning,
                 rust_i18n::t!("tray.unavailable").to_string(),
                 cx,
             );
@@ -522,7 +522,7 @@ impl ZzClawTermApp {
         if self.update.read(cx).system_install_busy() {
             self.notify_operation(
                 "update-in-progress",
-                zzclawterm_ui::notification::NyaNotificationKind::Warning,
+                zzclawterm_ui::notification::ZzClawNotificationKind::Warning,
                 rust_i18n::t!("updater.waitForInstall").to_string(),
                 cx,
             );

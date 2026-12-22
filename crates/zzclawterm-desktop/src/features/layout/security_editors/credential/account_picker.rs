@@ -1,8 +1,8 @@
 use gpui::{Context, KeyDownEvent, div, prelude::*, px, rgb};
 use zzclawterm_core::models::credentials::CredentialAuthSource;
 use zzclawterm_ui::{
-    NyaButton, NyaCheckbox, NyaInput, NyaPopover, NyaPopoverAlign, NyaPopoverPlacement,
-    NyaScrollable,
+    ZzClawButton, ZzClawCheckbox, ZzClawInput, ZzClawPopover, ZzClawPopoverAlign, ZzClawPopoverPlacement,
+    ZzClawScrollable,
 };
 use rust_i18n::t;
 
@@ -42,7 +42,7 @@ impl ZzClawTermApp {
             count += 1;
             let id = account.id.clone();
             let selector = format!("credential-account-row-{id}");
-            let checkbox = NyaCheckbox::new(format!("credential-account-{id}"))
+            let checkbox = ZzClawCheckbox::new(format!("credential-account-{id}"))
                 .menu_row()
                 .label(format!("{} · {}", account.name, account.username))
                 .checked(editor.account_ids.contains(&id))
@@ -70,7 +70,7 @@ impl ZzClawTermApp {
             count += 1;
             let id = id.clone();
             let selector = format!("credential-account-row-{id}");
-            let checkbox = NyaCheckbox::new(format!("credential-account-missing-{id}"))
+            let checkbox = ZzClawCheckbox::new(format!("credential-account-missing-{id}"))
                 .menu_row()
                 .label(format!(
                     "{} · {}",
@@ -120,7 +120,7 @@ impl ZzClawTermApp {
                     .w_full()
                     .h(px(self.effective_ui_metrics().form_control_height()))
                     .child(
-                        NyaInput::new(&search).text_size(zzclawterm_ui::typography::UI_COMPACT_REMS),
+                        ZzClawInput::new(&search).text_size(zzclawterm_ui::typography::UI_COMPACT_REMS),
                     ),
             )
             .child(div().max_h(px(240.)).overflow_y_scrollbar().child(rows));
@@ -129,7 +129,7 @@ impl ZzClawTermApp {
             count = editor.account_ids.len()
         )
         .to_string();
-        let trigger = NyaButton::new("credential-accounts-trigger", summary)
+        let trigger = ZzClawButton::new("credential-accounts-trigger", summary)
             .input_surface()
             .full_width()
             .label_left()
@@ -158,9 +158,9 @@ impl ZzClawTermApp {
                     .child(t!("credentialManager.linkedAccounts")),
             )
             .child(
-                NyaPopover::new("credential-accounts-popover", trigger, content)
-                    .placement(NyaPopoverPlacement::Bottom)
-                    .align(NyaPopoverAlign::Start)
+                ZzClawPopover::new("credential-accounts-popover", trigger, content)
+                    .placement(ZzClawPopoverPlacement::Bottom)
+                    .align(ZzClawPopoverAlign::Start)
                     .trigger_click(false)
                     .open(editor.account_picker_open)
                     .on_open_change(cx.listener(|this, open, window, cx| {

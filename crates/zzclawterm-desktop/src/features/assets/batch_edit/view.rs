@@ -8,8 +8,8 @@ use crate::features::ZzClawTermApp;
 use crate::features::assets::BatchEditMode;
 use gpui::{AnyElement, Context, IntoElement, SharedString, div, prelude::*, px, rgb};
 use zzclawterm_ui::{
-    NyaButton, NyaButtonVariant, NyaCheckbox, NyaInputShell, NyaScrollable, NyaSelect, NyaTabItem,
-    NyaTabs,
+    ZzClawButton, ZzClawButtonVariant, ZzClawCheckbox, ZzClawInputShell, ZzClawScrollable, ZzClawSelect, ZzClawTabItem,
+    ZzClawTabs,
 };
 use rust_i18n::t;
 
@@ -36,15 +36,15 @@ impl ZzClawTermApp {
                     .find(|(kind, _)| *kind == tab.batch_kind())
                     .map(|(_, count)| *count)
                     .unwrap_or(0);
-                NyaTabItem::new(format!("{} ({count})", tab.label())).disabled(count == 0)
+                ZzClawTabItem::new(format!("{} ({count})", tab.label())).disabled(count == 0)
             })
             .collect::<Vec<_>>();
         tabs.insert(
             0,
-            NyaTabItem::new(t!("assets.batch.scopeCommon").to_string()),
+            ZzClawTabItem::new(t!("assets.batch.scopeCommon").to_string()),
         );
         let kind_control = if viewport.0 >= 760. {
-            NyaTabs::new("asset-batch-scopes")
+            ZzClawTabs::new("asset-batch-scopes")
                 .items(tabs)
                 .selected_index(selected)
                 .full_width(true)
@@ -65,7 +65,7 @@ impl ZzClawTermApp {
                         .field(&SharedString::from(format!(
                             "{ASSET_BATCH_SELECT_PREFIX}kind"
                         )))
-                        .map(|entity| NyaSelect::new(&entity)),
+                        .map(|entity| ZzClawSelect::new(&entity)),
                 )
                 .into_any_element()
         };
@@ -127,11 +127,11 @@ impl ZzClawTermApp {
             ));
         }
         let nav = nav.children(sections.iter().copied().map(|section| {
-            NyaButton::new(
+            ZzClawButton::new(
                 format!("asset-batch-section-{}", section.id()),
                 section.label().to_string(),
             )
-            .variant(NyaButtonVariant::Ghost)
+            .variant(ZzClawButtonVariant::Ghost)
             .full_width()
             .height(px(40.))
             .label_left()
@@ -297,12 +297,12 @@ impl ZzClawTermApp {
                     .gap_2()
                     .child(
                         div().flex_1().min_w(px(160.)).child(
-                            NyaButton::new(
+                            ZzClawButton::new(
                                 "asset-batch-impact",
                                 format!("{} {summary}", if expanded { "▾" } else { "▸" }),
                             )
                             .tooltip(summary)
-                            .variant(NyaButtonVariant::Ghost)
+                            .variant(ZzClawButtonVariant::Ghost)
                             .on_click(cx.listener(|this, _, _, cx| {
                                 this.start_workspace.asset_batch_mut().toggle_summary();
                                 cx.notify();
@@ -310,15 +310,15 @@ impl ZzClawTermApp {
                         ),
                     )
                     .child(
-                        NyaButton::new("asset-batch-cancel", t!("common.cancel"))
-                            .variant(NyaButtonVariant::Secondary)
+                        ZzClawButton::new("asset-batch-cancel", t!("common.cancel"))
+                            .variant(ZzClawButtonVariant::Secondary)
                             .on_click(
                                 cx.listener(|this, _, _, cx| this.close_asset_batch_edit(cx)),
                             ),
                     )
                     .child(
-                        NyaButton::new("asset-batch-save", t!("common.save"))
-                            .variant(NyaButtonVariant::Primary)
+                        ZzClawButton::new("asset-batch-save", t!("common.save"))
+                            .variant(ZzClawButtonVariant::Primary)
                             .disabled(apply_disabled)
                             .on_click(cx.listener(|this, _, _, cx| this.save_asset_batch_edit(cx))),
                     ),
@@ -397,7 +397,7 @@ impl ZzClawTermApp {
                     .items_center()
                     .gap_2()
                     .child(
-                        NyaCheckbox::new(SharedString::from(format!(
+                        ZzClawCheckbox::new(SharedString::from(format!(
                             "asset-batch-bool-{}",
                             field.key()
                         )))
@@ -431,7 +431,7 @@ impl ZzClawTermApp {
                     .children(
                         self.selects
                             .field(&crate::features::assets::batch_edit::field_policy::batch_field_select_id(field))
-                            .map(|entity| NyaSelect::new(&entity)),
+                            .map(|entity| ZzClawSelect::new(&entity)),
                     )
                     .into_any_element()
             } else if field == BatchFieldKey::RdpCustomDrivePath {
@@ -445,7 +445,7 @@ impl ZzClawTermApp {
                     .w_full()
                     .h(px(32.))
                     .child(
-                        NyaButton::new(
+                        ZzClawButton::new(
                             SharedString::from(format!("asset-batch-picker-{}", field.key())),
                             display,
                         )
@@ -473,7 +473,7 @@ impl ZzClawTermApp {
                     .children(
                         self.existing_text_input(crate::features::assets::batch_edit::field_policy::batch_field_text_input_id(field))
                             .map(|entity| {
-                                let shell = NyaInputShell::new(crate::features::assets::batch_edit::field_policy::batch_field_text_input_id(field), &entity)
+                                let shell = ZzClawInputShell::new(crate::features::assets::batch_edit::field_policy::batch_field_text_input_id(field), &entity)
                                     .height(px(if multi_line { 80. } else { 32. }));
                                 if multi_line {
                                     shell.multi_line()
@@ -524,8 +524,8 @@ impl ZzClawTermApp {
             }
         });
         let action_button = |id: String, label: String| {
-            NyaButton::new(id, label)
-                .variant(NyaButtonVariant::Ghost)
+            ZzClawButton::new(id, label)
+                .variant(ZzClawButtonVariant::Ghost)
                 .height(px(22.))
                 .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
         };

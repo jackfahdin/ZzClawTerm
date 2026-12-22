@@ -4,13 +4,13 @@ use gpui::{
 };
 use zzclawterm_core::hex_document::{HexCopyFormat, HexCursor, HexNibble};
 
-use super::NyaHexEditorState;
-use crate::{NyaContextMenu, NyaMenuItem, NyaScrollable as _, ThemePalette};
+use super::ZzClawHexEditorState;
+use crate::{ZzClawContextMenu, ZzClawMenuItem, ZzClawScrollable as _, ThemePalette};
 
 #[derive(IntoElement)]
-pub struct NyaHexEditor {
+pub struct ZzClawHexEditor {
     id: gpui::SharedString,
-    state: Entity<NyaHexEditorState>,
+    state: Entity<ZzClawHexEditorState>,
     palette: ThemePalette,
     compact: bool,
     placeholder: Option<gpui::SharedString>,
@@ -27,8 +27,8 @@ fn hex_column_width(per_row: usize) -> f32 {
     groups * (4. * CELL_WIDTH + 3. * CELL_GAP) + (groups - 1.) * GROUP_GAP
 }
 
-impl NyaHexEditor {
-    pub fn new(state: &Entity<NyaHexEditorState>, palette: ThemePalette) -> Self {
+impl ZzClawHexEditor {
+    pub fn new(state: &Entity<ZzClawHexEditorState>, palette: ThemePalette) -> Self {
         Self {
             id: format!("hex-editor-{:?}", state.entity_id()).into(),
             state: state.clone(),
@@ -69,7 +69,7 @@ impl NyaHexEditor {
     }
 }
 
-impl RenderOnce for NyaHexEditor {
+impl RenderOnce for ZzClawHexEditor {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let state = &self.state;
         let palette = self.palette;
@@ -122,7 +122,7 @@ impl RenderOnce for NyaHexEditor {
             .id(self.id)
             .debug_selector(move || selector.clone())
             .track_focus(&focus)
-            .key_context("NyaHexEditor")
+            .key_context("ZzClawHexEditor")
             .relative()
             .flex_1()
             .min_h_0()
@@ -220,7 +220,7 @@ impl RenderOnce for NyaHexEditor {
         .enumerate()
         {
             let state = state.clone();
-            items.push(NyaMenuItem::action(self.labels[index].clone()).on_click(
+            items.push(ZzClawMenuItem::action(self.labels[index].clone()).on_click(
                 move |_, window, cx| {
                     state.update(cx, |state, cx| state.copy(format, cx));
                     window.focus(&state.read(cx).focus_handle(cx), cx);
@@ -229,7 +229,7 @@ impl RenderOnce for NyaHexEditor {
         }
         let paste_state = state.clone();
         items.push(
-            NyaMenuItem::action(self.labels[5].clone()).on_click(move |_, window, cx| {
+            ZzClawMenuItem::action(self.labels[5].clone()).on_click(move |_, window, cx| {
                 if let Some(text) = cx.read_from_clipboard().and_then(|item| item.text()) {
                     paste_state.update(cx, |state, cx| state.paste(&text, cx));
                 }
@@ -238,12 +238,12 @@ impl RenderOnce for NyaHexEditor {
         );
         let select_state = state.clone();
         items.push(
-            NyaMenuItem::action(self.labels[6].clone()).on_click(move |_, window, cx| {
+            ZzClawMenuItem::action(self.labels[6].clone()).on_click(move |_, window, cx| {
                 select_state.update(cx, |state, cx| state.select_all(cx));
                 window.focus(&select_state.read(cx).focus_handle(cx), cx);
             }),
         );
-        NyaContextMenu::new(editor, items)
+        ZzClawContextMenu::new(editor, items)
     }
 }
 
@@ -256,7 +256,7 @@ struct HexRowLayout {
 }
 
 fn hex_row(
-    state: &Entity<NyaHexEditorState>,
+    state: &Entity<ZzClawHexEditorState>,
     row: usize,
     layout: &HexRowLayout,
     placeholder: Option<&gpui::SharedString>,

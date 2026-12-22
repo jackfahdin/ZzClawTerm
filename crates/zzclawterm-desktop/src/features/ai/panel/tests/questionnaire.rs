@@ -3,7 +3,7 @@ use std::time::Duration;
 use gpui::{Entity, TestAppContext, VisualTestContext};
 use zzclawterm_core::AiMode;
 use zzclawterm_core::ai::harness::{AgentRunStatus, AgentToolRegistry};
-use zzclawterm_ui::questionnaire::{NyaQuestionnaireEvent, NyaQuestionnaireState};
+use zzclawterm_ui::questionnaire::{ZzClawQuestionnaireEvent, ZzClawQuestionnaireState};
 use serde_json::{Value, json};
 
 use super::{compact_draw, sized_host};
@@ -14,7 +14,7 @@ fn ask(
     app: &Entity<ZzClawTermApp>,
     vcx: &mut VisualTestContext,
     questions: Value,
-) -> (String, String, Entity<NyaQuestionnaireState>) {
+) -> (String, String, Entity<ZzClawQuestionnaireState>) {
     let result = vcx.update(|_, cx| {
         app.update(cx, |app, cx| {
             // Keep the synthetic model job pending so submitting cannot start a provider.
@@ -197,7 +197,7 @@ fn questionnaire_draft_survives_scope_switch_and_stale_events_cannot_answer_or_r
             app.flush_ai_panel_snapshot(cx);
         });
         questionnaire.update(cx, |_, cx| {
-            cx.emit(NyaQuestionnaireEvent::Submitted(vec![(
+            cx.emit(ZzClawQuestionnaireEvent::Submitted(vec![(
                 "target".into(),
                 "stale answer".into(),
             )]));
@@ -233,7 +233,7 @@ fn questionnaire_draft_survives_scope_switch_and_stale_events_cannot_answer_or_r
     vcx.update(|_, cx| {
         app.update(cx, |app, cx| app.cancel_ai_chat(cx));
         questionnaire.update(cx, |_, cx| {
-            cx.emit(NyaQuestionnaireEvent::Submitted(vec![(
+            cx.emit(ZzClawQuestionnaireEvent::Submitted(vec![(
                 "target".into(),
                 "stale answer".into(),
             )]));

@@ -8,7 +8,7 @@ use gpui::{
 use zzclawterm_files::sftp::{SftpFileEntry, SftpFileType};
 use zzclawterm_ui::icons::transfer_entry_icon;
 use zzclawterm_ui::presentation::gpui_code_font_family;
-use zzclawterm_ui::{NyaHoverCard, ThemePalette};
+use zzclawterm_ui::{ZzClawHoverCard, ThemePalette};
 use std::collections::HashSet;
 
 pub struct EntryPresentation<'a> {
@@ -389,7 +389,7 @@ pub fn transfer_browser_entry_row<H: BrowserViewHost>(
                 })
                 .when(!is_renaming, |this| {
                     this.child(
-                        NyaHoverCard::new(
+                        ZzClawHoverCard::new(
                             format!("transfer-browser-entry-detail-{name_click_path}"),
                             div()
                                 .id(SharedString::from(format!(

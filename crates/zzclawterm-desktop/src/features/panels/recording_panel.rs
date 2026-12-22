@@ -8,7 +8,7 @@ use gpui::{
 };
 use zzclawterm_recording::recording::{RecordingMode, RecordingStatus, RecordingStatusState};
 use zzclawterm_transport::SessionInfo;
-use zzclawterm_ui::{NyaDropdownMenu, NyaMenuItem, NyaScrollable, NyaSearchInput};
+use zzclawterm_ui::{ZzClawDropdownMenu, ZzClawMenuItem, ZzClawScrollable, ZzClawSearchInput};
 use rust_i18n::t;
 use std::sync::Arc;
 use std::time::Instant;
@@ -168,7 +168,7 @@ impl ZzClawTermApp {
                     .items_center()
                     .gap_2()
                     .child(div().relative().flex_1().min_w_0().child(
-                        NyaSearchInput::new("recording-session-search", &search_field).on_key_down(
+                        ZzClawSearchInput::new("recording-session-search", &search_field).on_key_down(
                             cx.listener(|this, event: &KeyDownEvent, _, cx| {
                                 if event.keystroke.key == "escape" {
                                     cx.stop_propagation();
@@ -302,7 +302,7 @@ impl ZzClawTermApp {
                     }))
                     .when(is_recording, |this| {
                         this.tooltip(move |window, cx| {
-                            zzclawterm_ui::NyaTooltip::new(status_label.clone()).build(window, cx)
+                            zzclawterm_ui::ZzClawTooltip::new(status_label.clone()).build(window, cx)
                         })
                     }),
             )
@@ -397,7 +397,7 @@ impl ZzClawTermApp {
                         }),
                     ))
                     .child(
-                        NyaDropdownMenu::new(format!("recording-session-more-{session_id}"))
+                        ZzClawDropdownMenu::new(format!("recording-session-more-{session_id}"))
                             .icon("icons/session/more.svg")
                             .icon_size(px(16.))
                             .disabled(is_busy)
@@ -416,13 +416,13 @@ impl ZzClawTermApp {
         &self,
         session_id: &str,
         cx: &mut Context<Self>,
-    ) -> Vec<NyaMenuItem> {
+    ) -> Vec<ZzClawMenuItem> {
         let mut items = Vec::new();
         if let Some(status) = self.recording.status(session_id) {
             let open_path = status.file_path.clone();
             let reveal_path = status.file_path;
             items.push(
-                NyaMenuItem::action(t!("recording.openLog"))
+                ZzClawMenuItem::action(t!("recording.openLog"))
                     .icon("icons/file/description.svg")
                     .disabled(open_path.is_none())
                     .on_click(cx.listener(move |this, _, _, cx| {
@@ -434,7 +434,7 @@ impl ZzClawTermApp {
                     })),
             );
             items.push(
-                NyaMenuItem::action(t!("recording.showInFolder"))
+                ZzClawMenuItem::action(t!("recording.showInFolder"))
                     .icon("icons/session/folder-open.svg")
                     .disabled(reveal_path.is_none())
                     .on_click(cx.listener(move |this, _, _, cx| {
@@ -460,7 +460,7 @@ impl ZzClawTermApp {
                 ),
             ] {
                 let session_id = session_id.to_string();
-                items.push(NyaMenuItem::action(label).icon(icon).on_click(cx.listener(
+                items.push(ZzClawMenuItem::action(label).icon(icon).on_click(cx.listener(
                     move |this, _, _, cx| {
                         cx.stop_propagation();
                         this.start_recording_for_session(&session_id, mode, cx);
@@ -470,8 +470,8 @@ impl ZzClawTermApp {
         }
         let save_session_id = session_id.to_string();
         items.extend([
-            NyaMenuItem::separator(),
-            NyaMenuItem::action(t!("recording.saveTranscript"))
+            ZzClawMenuItem::separator(),
+            ZzClawMenuItem::action(t!("recording.saveTranscript"))
                 .icon("icons/session/save.svg")
                 .on_click(cx.listener(move |this, _, _, cx| {
                     cx.stop_propagation();
@@ -542,7 +542,7 @@ fn recording_text_line(id: String, text: String, color: u32) -> gpui::Stateful<g
         .child(recording_single_line(&text))
         .when(!text.is_empty(), |this| {
             this.tooltip(move |window, cx| {
-                zzclawterm_ui::NyaTooltip::new(text.clone()).build(window, cx)
+                zzclawterm_ui::ZzClawTooltip::new(text.clone()).build(window, cx)
             })
         })
 }
@@ -583,7 +583,7 @@ fn recording_action_svg_button(
                 .path(icon_path)
                 .text_color(color),
         )
-        .tooltip(move |window, cx| zzclawterm_ui::NyaTooltip::new(tooltip.clone()).build(window, cx))
+        .tooltip(move |window, cx| zzclawterm_ui::ZzClawTooltip::new(tooltip.clone()).build(window, cx))
         .on_click(move |event, window, cx| {
             if enabled {
                 on_click(event, window, cx);

@@ -1,4 +1,4 @@
-use crate::button::{NyaButton, NyaButtonVariant, NyaIconButton};
+use crate::button::{ZzClawButton, ZzClawButtonVariant, ZzClawIconButton};
 use crate::theme::ThemePalette;
 use gpui::{
     AnyElement, App, ClickEvent, FontWeight, Hsla, IntoElement, Pixels, RenderOnce, ScrollHandle,
@@ -7,13 +7,13 @@ use gpui::{
 use gpui_kit::component::scroll::Scrollbar;
 
 #[derive(IntoElement)]
-pub struct NyaScrollArea {
+pub struct ZzClawScrollArea {
     id: SharedString,
     max_height: Option<Pixels>,
     children: Vec<AnyElement>,
 }
 
-impl NyaScrollArea {
+impl ZzClawScrollArea {
     pub fn new(id: impl Into<SharedString>) -> Self {
         Self {
             id: id.into(),
@@ -33,7 +33,7 @@ impl NyaScrollArea {
     }
 }
 
-impl RenderOnce for NyaScrollArea {
+impl RenderOnce for ZzClawScrollArea {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let id = self.id;
         let scroll_id = SharedString::from(format!("{}/scroll", id.as_ref()));
@@ -84,12 +84,12 @@ impl RenderOnce for NyaScrollArea {
 
 /// A component-themed vertical scrollbar for GPUI's virtualized uniform list.
 #[derive(IntoElement)]
-pub struct NyaUniformListScrollbar {
+pub struct ZzClawUniformListScrollbar {
     id: SharedString,
     handle: UniformListScrollHandle,
 }
 
-impl NyaUniformListScrollbar {
+impl ZzClawUniformListScrollbar {
     pub fn new(id: impl Into<SharedString>, handle: &UniformListScrollHandle) -> Self {
         Self {
             id: id.into(),
@@ -100,12 +100,12 @@ impl NyaUniformListScrollbar {
 
 /// A component-themed horizontal scrollbar for a GPUI scroll container.
 #[derive(IntoElement)]
-pub struct NyaHorizontalScrollbar {
+pub struct ZzClawHorizontalScrollbar {
     id: SharedString,
     handle: ScrollHandle,
 }
 
-impl NyaHorizontalScrollbar {
+impl ZzClawHorizontalScrollbar {
     /// Height to reserve when the scrollbar must not cover content.
     pub fn height() -> Pixels {
         Scrollbar::width()
@@ -119,7 +119,7 @@ impl NyaHorizontalScrollbar {
     }
 }
 
-impl RenderOnce for NyaHorizontalScrollbar {
+impl RenderOnce for ZzClawHorizontalScrollbar {
     fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {
         Scrollbar::horizontal(&self.handle)
             .id(self.id)
@@ -127,7 +127,7 @@ impl RenderOnce for NyaHorizontalScrollbar {
     }
 }
 
-impl RenderOnce for NyaUniformListScrollbar {
+impl RenderOnce for ZzClawUniformListScrollbar {
     fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {
         Scrollbar::vertical(&self.handle)
             .id(self.id)
@@ -242,8 +242,8 @@ pub fn small_button(
     label: impl Into<SharedString>,
     on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
 ) -> impl IntoElement {
-    NyaButton::new(id.into(), label.into())
-        .variant(NyaButtonVariant::Secondary)
+    ZzClawButton::new(id.into(), label.into())
+        .variant(ZzClawButtonVariant::Secondary)
         .small()
         .compact()
         .on_click(on_click)
@@ -256,8 +256,8 @@ pub fn mode_button(
     _palette: ThemePalette,
     on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
 ) -> impl IntoElement {
-    NyaButton::new(id.into(), label.into())
-        .variant(NyaButtonVariant::Ghost)
+    ZzClawButton::new(id.into(), label.into())
+        .variant(ZzClawButtonVariant::Ghost)
         .selected(active)
         .small()
         .compact()
@@ -272,7 +272,7 @@ pub fn svg_icon_button(
     _palette: ThemePalette,
     on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
 ) -> impl IntoElement {
-    NyaIconButton::new(id.into(), icon_path)
+    ZzClawIconButton::new(id.into(), icon_path)
         .icon_size(px(icon_size))
         .tooltip(tooltip)
         .on_click(on_click)
@@ -280,7 +280,7 @@ pub fn svg_icon_button(
 
 #[cfg(test)]
 mod tests {
-    use super::{NyaHorizontalScrollbar, NyaScrollArea};
+    use super::{ZzClawHorizontalScrollbar, ZzClawScrollArea};
     use gpui::{
         Context, Render, ScrollDelta, ScrollEvent, ScrollHandle, TestAppContext, VisualTestContext,
         Window, div, point, prelude::*, px,
@@ -318,7 +318,7 @@ mod tests {
                         .inset_0()
                         .right(px(16.))
                         .debug_selector(|| "horizontal-scrollbar-layer".to_string())
-                        .child(NyaHorizontalScrollbar::new(
+                        .child(ZzClawHorizontalScrollbar::new(
                             "horizontal-scrollbar",
                             &self.scroll,
                         )),
@@ -331,7 +331,7 @@ mod tests {
             div()
                 .w(px(120.))
                 .child(
-                    NyaScrollArea::new("max-height-scroll-area")
+                    ZzClawScrollArea::new("max-height-scroll-area")
                         .max_h(px(60.))
                         .child(row("first-scroll-row"))
                         .child(row("middle-scroll-row"))

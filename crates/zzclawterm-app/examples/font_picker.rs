@@ -8,11 +8,11 @@ use gpui::{
 };
 use zzclawterm_app::assets::ZzClawTermAssets;
 use zzclawterm_ui::{
-    NyaSelect, NyaSelectOption, NyaSelectState, apply_component_theme, nya_root, theme_palette,
+    ZzClawSelect, ZzClawSelectOption, ZzClawSelectState, apply_component_theme, nya_root, theme_palette,
 };
 
 struct FontPicker {
-    select: Entity<NyaSelectState>,
+    select: Entity<ZzClawSelectState>,
 }
 
 impl Render for FontPicker {
@@ -29,7 +29,7 @@ impl Render for FontPicker {
                 div()
                     .w(px(480.))
                     .h(px(32.))
-                    .child(NyaSelect::new(&self.select)),
+                    .child(ZzClawSelect::new(&self.select)),
             )
             .child(
                 div()
@@ -85,7 +85,7 @@ fn main() {
                 |window, cx| {
                     let view = cx.new(|cx| FontPicker {
                         select: cx.new(|cx| {
-                            NyaSelectState::new(
+                            ZzClawSelectState::new(
                                 cx,
                                 [
                                     "Arial",
@@ -95,7 +95,7 @@ fn main() {
                                     "Microsoft Himalaya",
                                 ]
                                 .map(|family| {
-                                    NyaSelectOption::new(family, family).font_family(family)
+                                    ZzClawSelectOption::new(family, family).font_family(family)
                                 })
                                 .to_vec(),
                                 Some("宋体".to_string()),

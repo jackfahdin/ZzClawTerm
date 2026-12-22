@@ -1,6 +1,6 @@
 use gpui::{Context, Focusable as _, IntoElement, div, prelude::*, px, rgb};
 use zzclawterm_ui::{
-    NyaButton, NyaButtonVariant, NyaCheckbox, NyaDropdownMenu, NyaMenuItem, NyaTooltip,
+    ZzClawButton, ZzClawButtonVariant, ZzClawCheckbox, ZzClawDropdownMenu, ZzClawMenuItem, ZzClawTooltip,
 };
 use rust_i18n::t;
 
@@ -14,14 +14,14 @@ impl ZzClawTermApp {
         &self,
         state: &SendCommandBarViewState,
         cx: &mut Context<Self>,
-    ) -> Vec<NyaMenuItem> {
+    ) -> Vec<ZzClawMenuItem> {
         let tab_id = state.send.tab_id;
         let text_mode = state.send.data_type == SendCommandDataType::Text;
         let hex = state.send.hex.clone();
         let valid_utf8 = hex.read(cx).document().pending_nibble().is_none()
             && std::str::from_utf8(hex.read(cx).document().bytes()).is_ok();
         let conversion = if text_mode {
-            NyaMenuItem::action(t!("serialSend.convertToHex"))
+            ZzClawMenuItem::action(t!("serialSend.convertToHex"))
                 .disabled(state.is_sending)
                 .on_click(cx.listener(move |this, _, window, cx| {
                     if this.send_command.active_id() != tab_id {
@@ -39,7 +39,7 @@ impl ZzClawTermApp {
                     }
                 }))
         } else {
-            NyaMenuItem::action(t!("serialSend.decodeUtf8"))
+            ZzClawMenuItem::action(t!("serialSend.decodeUtf8"))
                 .disabled(state.is_sending || !valid_utf8)
                 .on_click(cx.listener(move |this, _, window, cx| {
                     if this.send_command.active_id() != tab_id {
@@ -70,7 +70,7 @@ impl ZzClawTermApp {
         if text_mode {
             let interpret_escapes = state.send.interpret_escapes;
             menu.push(
-                NyaMenuItem::action(t!("dialog.interpretEscapes"))
+                ZzClawMenuItem::action(t!("dialog.interpretEscapes"))
                     .checked(interpret_escapes)
                     .tooltip(t!("dialog.escapeHint"))
                     .disabled(state.is_sending)
@@ -83,7 +83,7 @@ impl ZzClawTermApp {
             );
         } else {
             menu.push(
-                NyaMenuItem::action(t!("serialSend.pasteUtf8")).on_click(cx.listener(
+                ZzClawMenuItem::action(t!("serialSend.pasteUtf8")).on_click(cx.listener(
                     move |this, _, window, cx| {
                         if this.send_command.active_id() != tab_id {
                             return;
@@ -97,7 +97,7 @@ impl ZzClawTermApp {
             );
         }
         menu.push(
-            NyaMenuItem::action(t!("serialSend.clearPayload"))
+            ZzClawMenuItem::action(t!("serialSend.clearPayload"))
                 .shortcut(if cfg!(target_os = "macos") {
                     "Cmd+L"
                 } else {
@@ -180,11 +180,11 @@ impl ZzClawTermApp {
                                 &state.status
                             }
                         );
-                        move |window, cx| NyaTooltip::new(tip.clone()).build(window, cx)
+                        move |window, cx| ZzClawTooltip::new(tip.clone()).build(window, cx)
                     })
                     .child(
-                        NyaButton::new("send-command.inspect-targets", target_label)
-                            .variant(NyaButtonVariant::Ghost)
+                        ZzClawButton::new("send-command.inspect-targets", target_label)
+                            .variant(ZzClawButtonVariant::Ghost)
                             .text_color(rgb(if state.validation_error {
                                 palette.danger
                             } else {
@@ -225,7 +225,7 @@ impl ZzClawTermApp {
             .child(send_command_compact_tip(
                 tab_id.input_id("tools-tip"),
                 t!("serialSend.payloadActions"),
-                NyaDropdownMenu::new(tab_id.input_id("tools"))
+                ZzClawDropdownMenu::new(tab_id.input_id("tools"))
                     .icon("icons/session/more.svg")
                     .items(menu),
             ))
@@ -235,13 +235,13 @@ impl ZzClawTermApp {
                     .flex_none()
                     .when(compact, |el| {
                         el.tooltip(|window, cx| {
-                            NyaTooltip::new(t!("serialSend.clearAfterSend"))
+                            ZzClawTooltip::new(t!("serialSend.clearAfterSend"))
                                 .compact()
                                 .build(window, cx)
                         })
                     })
                     .child(
-                        NyaCheckbox::new("send-command.clear-after-send")
+                        ZzClawCheckbox::new("send-command.clear-after-send")
                             .label(if compact {
                                 "".into()
                             } else {
@@ -261,7 +261,7 @@ impl ZzClawTermApp {
                 send_command_compact_tip(
                     "bottom-command-send-tip",
                     state.action_hint.clone(),
-                    NyaButton::new(
+                    ZzClawButton::new(
                         "bottom-command-send",
                         match (compact, active_sending) {
                             (true, _) => String::new(),
@@ -278,9 +278,9 @@ impl ZzClawTermApp {
                         "icons/send.svg"
                     })
                     .variant(if active_sending {
-                        NyaButtonVariant::Danger
+                        ZzClawButtonVariant::Danger
                     } else {
-                        NyaButtonVariant::Primary
+                        ZzClawButtonVariant::Primary
                     })
                     .small()
                     .height(px(26.))

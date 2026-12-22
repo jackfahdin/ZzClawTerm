@@ -15,7 +15,7 @@ use gpui::{
 };
 use zzclawterm_core::WorkspaceId;
 use zzclawterm_ui::presentation::FittedMenuRows;
-use zzclawterm_ui::{NyaPopover, NyaPopoverAlign, NyaPopoverPlacement, NyaScrollable};
+use zzclawterm_ui::{ZzClawPopover, ZzClawPopoverAlign, ZzClawPopoverPlacement, ZzClawScrollable};
 
 use super::super::TAB_PRESET_COLORS;
 
@@ -214,7 +214,7 @@ impl ZzClawTermApp {
                     .tooltip({
                         let label = name.to_string();
                         move |window, cx| {
-                            zzclawterm_ui::NyaTooltip::new(label.clone()).build(window, cx)
+                            zzclawterm_ui::ZzClawTooltip::new(label.clone()).build(window, cx)
                         }
                     })
                     .on_click(cx.listener(move |this, _, _, cx| {
@@ -1000,9 +1000,9 @@ fn tab_actions_submenu_host(
 ) -> AnyElement {
     let trigger = trigger.into_any_element();
     let hosted = if let Some(content) = content {
-        NyaPopover::new(id, trigger, content)
-            .placement(NyaPopoverPlacement::Right)
-            .align(NyaPopoverAlign::Start)
+        ZzClawPopover::new(id, trigger, content)
+            .placement(ZzClawPopoverPlacement::Right)
+            .align(ZzClawPopoverAlign::Start)
             .offset(px(4.))
             .appearance(false)
             .overlay_closable(false)

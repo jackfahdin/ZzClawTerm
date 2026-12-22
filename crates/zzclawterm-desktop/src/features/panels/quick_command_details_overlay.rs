@@ -1,7 +1,7 @@
 use rust_i18n::t;
 
 use gpui::{Context, IntoElement, KeyDownEvent, SharedString, div, prelude::*, px, rgb, rgba, svg};
-use zzclawterm_ui::NyaTooltip;
+use zzclawterm_ui::ZzClawTooltip;
 
 use super::quick_commands_panel::{
     QuickCommandCardContent, QuickCommandCardExecutionMode, quick_command_detail_card,
@@ -57,7 +57,7 @@ impl ZzClawTermApp {
                     .path("icons/copy.svg")
                     .text_color(rgb(palette.text_muted)),
             )
-            .tooltip(move |window, cx| NyaTooltip::new(copy_label.clone()).build(window, cx))
+            .tooltip(move |window, cx| ZzClawTooltip::new(copy_label.clone()).build(window, cx))
             .on_click(cx.listener(move |this, _, _, cx| {
                 cx.stop_propagation();
                 this.copy_quick_command_text(copy_text.clone(), cx);

@@ -5,7 +5,7 @@ use gpui::{
     Context, IntoElement as _, ParentElement as _, PathPromptOptions, Styled as _, Window, div,
 };
 use zzclawterm_core::activation::{ExternalConnectionRequest, RawActivationArg};
-use zzclawterm_ui::{NyaScrollable as _, NyaSwitch};
+use zzclawterm_ui::{ZzClawScrollable as _, ZzClawSwitch};
 
 use super::spice_file::ImportedSpiceFile;
 use super::state::ExternalDialog;
@@ -165,7 +165,7 @@ impl ZzClawTermApp {
                                 .gap_3()
                                 .child(rust_i18n::t!("spice.fullscreen").to_string())
                                 .child(
-                                    NyaSwitch::new("spice-import-fullscreen")
+                                    ZzClawSwitch::new("spice-import-fullscreen")
                                         .checked(*fullscreen)
                                         .on_click(cx.listener(|app, _, _, cx| {
                                             if let Some(ExternalDialog::Spice {
@@ -185,7 +185,7 @@ impl ZzClawTermApp {
                                 .gap_3()
                                 .child(rust_i18n::t!("spice.deleteSource").to_string())
                                 .child(
-                                    NyaSwitch::new("spice-import-delete")
+                                    ZzClawSwitch::new("spice-import-delete")
                                         .checked(*delete_source)
                                         .disabled(!ImportedSpiceFile::source_deletion_supported())
                                         .on_click(cx.listener(|app, _, _, cx| {

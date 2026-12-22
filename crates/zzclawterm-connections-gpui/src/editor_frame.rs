@@ -5,7 +5,7 @@ use gpui::{
     px, rgb, rgba,
 };
 use zzclawterm_ui::{
-    NyaButton, NyaButtonVariant, NyaScrollable, NyaSelect, NyaSelectState, NyaTabItem, NyaTabs,
+    ZzClawButton, ZzClawButtonVariant, ZzClawScrollable, ZzClawSelect, ZzClawSelectState, ZzClawTabItem, ZzClawTabs,
 };
 use rust_i18n::t;
 
@@ -82,7 +82,7 @@ pub struct ConnectionEditorFrame {
     pub height: f32,
     pub wide: bool,
     pub navigation_width: f32,
-    pub protocol_select: Entity<NyaSelectState>,
+    pub protocol_select: Entity<ZzClawSelectState>,
     pub protocol_kinds: Vec<ConnectionKindTab>,
     pub validation_error: Option<String>,
     pub test_disabled_reason: Option<String>,
@@ -133,11 +133,11 @@ pub fn connection_editor_frame<H: EditorFrameHost>(
             }
         }))
         .children(sections.iter().copied().map(|section| {
-            NyaButton::new(
+            ZzClawButton::new(
                 format!("connection-editor-nav-{}", section.id()),
                 section.label(),
             )
-            .variant(NyaButtonVariant::Ghost)
+            .variant(ZzClawButtonVariant::Ghost)
             .full_width()
             .height(px(40.))
             .label_left()
@@ -199,11 +199,11 @@ pub fn connection_editor_frame<H: EditorFrameHost>(
                         .pb_3()
                         .when(wide, |this| {
                             this.child(
-                                NyaTabs::new("connection-kind-tabs")
+                                ZzClawTabs::new("connection-kind-tabs")
                                     .items(
                                         protocol_kinds
                                             .iter()
-                                            .map(|kind| NyaTabItem::new(kind.display_label())),
+                                            .map(|kind| ZzClawTabItem::new(kind.display_label())),
                                     )
                                     .selected_index(
                                         protocol_kinds
@@ -223,7 +223,7 @@ pub fn connection_editor_frame<H: EditorFrameHost>(
                                 div()
                                     .w_full()
                                     .flex_shrink_0()
-                                    .child(NyaSelect::new(&protocol_select)),
+                                    .child(ZzClawSelect::new(&protocol_select)),
                             )
                         }),
                 ),
@@ -337,12 +337,12 @@ fn connection_editor_footer_button(
         disabled_tooltip,
         loading,
     } = options;
-    let mut button = zzclawterm_ui::NyaButton::new(id, label)
+    let mut button = zzclawterm_ui::ZzClawButton::new(id, label)
         .height(px(36.))
         .variant(if primary {
-            zzclawterm_ui::NyaButtonVariant::Primary
+            zzclawterm_ui::ZzClawButtonVariant::Primary
         } else {
-            zzclawterm_ui::NyaButtonVariant::Secondary
+            zzclawterm_ui::ZzClawButtonVariant::Secondary
         })
         .disabled(!enabled || loading)
         .loading(loading)

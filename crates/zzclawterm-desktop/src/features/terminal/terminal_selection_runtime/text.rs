@@ -1,5 +1,5 @@
 use gpui::{ClipboardItem, Context};
-use zzclawterm_ui::notification::NyaNotificationKind;
+use zzclawterm_ui::notification::ZzClawNotificationKind;
 
 use crate::features::ZzClawTermApp;
 use crate::features::terminal::state::TerminalSelectionTextStatus;
@@ -282,7 +282,7 @@ impl ZzClawTermApp {
                 if feedback {
                     self.notify_operation(
                         "copy-terminal-selection",
-                        NyaNotificationKind::Success,
+                        ZzClawNotificationKind::Success,
                         rust_i18n::t!("common.copied").to_string(),
                         cx,
                     );
@@ -299,7 +299,7 @@ impl ZzClawTermApp {
                 if feedback {
                     self.notify_operation(
                         "copy-terminal-selection",
-                        NyaNotificationKind::Error,
+                        ZzClawNotificationKind::Error,
                         rust_i18n::t!("common.copyFailed").to_string(),
                         cx,
                     );

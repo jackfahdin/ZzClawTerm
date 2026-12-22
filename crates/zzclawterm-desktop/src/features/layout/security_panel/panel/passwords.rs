@@ -130,7 +130,7 @@ impl ZzClawTermApp {
                                                             .is_some_and(|v| !v.is_empty()),
                                                         |this| {
                                                             this.child(
-                                                                zzclawterm_ui::NyaIconButton::new(
+                                                                zzclawterm_ui::ZzClawIconButton::new(
                                                                     format!("security-pw-copy-{id}"),
                                                                     "icons/copy.svg",
                                                                 )
@@ -159,7 +159,7 @@ impl ZzClawTermApp {
                                 .items_center()
                                 .gap_1()
                                 .child(
-                                    zzclawterm_ui::NyaIconButton::new(
+                                    zzclawterm_ui::ZzClawIconButton::new(
                                         format!("security-pw-send-{id}"),
                                         "icons/play.svg",
                                     )
@@ -175,7 +175,7 @@ impl ZzClawTermApp {
                                     )),
                                 )
                                 .child(
-                                    zzclawterm_ui::NyaIconButton::new(
+                                    zzclawterm_ui::ZzClawIconButton::new(
                                         format!("security-pw-show-{id}"),
                                         if is_revealed {
                                             "icons/eye-off.svg"
@@ -199,7 +199,7 @@ impl ZzClawTermApp {
                                     )),
                                 )
                                 .child(
-                                    zzclawterm_ui::NyaIconButton::new(
+                                    zzclawterm_ui::ZzClawIconButton::new(
                                         format!("security-pw-edit-{id}"),
                                         "icons/edit.svg",
                                     )
@@ -215,7 +215,7 @@ impl ZzClawTermApp {
                                     )),
                                 )
                                 .child(
-                                    zzclawterm_ui::NyaIconButton::new(
+                                    zzclawterm_ui::ZzClawIconButton::new(
                                         format!("security-pw-del-{id}"),
                                         "icons/delete.svg",
                                     )
@@ -235,11 +235,11 @@ impl ZzClawTermApp {
                 );
                 let app = cx.weak_entity();
                 let account_id = entry.id.clone();
-                rows = rows.child(zzclawterm_ui::NyaContextMenu::new_dynamic(row, move |_, _| {
+                rows = rows.child(zzclawterm_ui::ZzClawContextMenu::new_dynamic(row, move |_, _| {
                     let app = app.clone();
                     let account_id = account_id.clone();
                     vec![
-                        zzclawterm_ui::NyaMenuItem::action(
+                        zzclawterm_ui::ZzClawMenuItem::action(
                             t!("credentialManager.createLinked").to_string(),
                         )
                         .on_click(move |_, window, cx| {

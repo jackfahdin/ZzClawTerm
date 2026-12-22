@@ -3,15 +3,15 @@ use gpui::{App, IntoElement, Window, div, prelude::*, px, rgb};
 use zzclawterm_core::terminal::script::{ScriptEnvironment, ScriptLanguage};
 use zzclawterm_ui::icons::mono_icon;
 use zzclawterm_ui::text::{
-    NyaCodeBlockActions, NyaCodeBlockDecoration, NyaCodeBlockPresentation, NyaCodeBlockPresenter,
+    ZzClawCodeBlockActions, ZzClawCodeBlockDecoration, ZzClawCodeBlockPresentation, ZzClawCodeBlockPresenter,
 };
 use std::ops::Range;
 
 pub type CommandGrouping =
     Arc<dyn Fn(ScriptLanguage, &str) -> Option<Vec<Range<usize>>> + Send + Sync>;
 use zzclawterm_ui::{
-    NyaButton, NyaButtonVariant, NyaDropdownMenu, NyaIconButton, NyaMenuItem, NyaScrollable as _,
-    NyaTooltip, ThemePalette,
+    ZzClawButton, ZzClawButtonVariant, ZzClawDropdownMenu, ZzClawIconButton, ZzClawMenuItem, ZzClawScrollable as _,
+    ZzClawTooltip, ThemePalette,
 };
 use rust_i18n::t;
 use std::sync::Arc;
@@ -162,7 +162,7 @@ pub fn target_selector(
         .w(px(if compact { 44. } else { 160. }))
         .flex_shrink_0()
         .child(
-            NyaDropdownMenu::new("note-target")
+            ZzClawDropdownMenu::new("note-target")
                 .content(content)
                 .tooltip(tooltip)
                 .max_width(px(480.))
@@ -180,14 +180,14 @@ pub fn target_selector(
         .into_any_element()
 }
 
-fn target_items(view: &RunbookView, handler: &RunbookHandler) -> Vec<NyaMenuItem> {
+fn target_items(view: &RunbookView, handler: &RunbookHandler) -> Vec<ZzClawMenuItem> {
     let mut items: Vec<_> = view
         .targets
         .iter()
         .map(|target| {
             let handler = handler.clone();
             let key = target.key.clone();
-            NyaMenuItem::action(target.label.clone())
+            ZzClawMenuItem::action(target.label.clone())
                 .checked(view.selected_key.as_ref() == Some(&key))
                 .on_click(move |_, window, cx| {
                     handler(RunbookAction::Select(key.clone()), window, cx)
@@ -196,11 +196,11 @@ fn target_items(view: &RunbookView, handler: &RunbookHandler) -> Vec<NyaMenuItem
         .collect();
     if view.selected_key.is_some() {
         if !items.is_empty() {
-            items.push(NyaMenuItem::separator());
+            items.push(ZzClawMenuItem::separator());
         }
         let handler = handler.clone();
         items.push(
-            NyaMenuItem::action(t!("notes.runClearTarget"))
+            ZzClawMenuItem::action(t!("notes.runClearTarget"))
                 .disabled(view.pending.is_some())
                 .on_click(move |_, window, cx| handler(RunbookAction::ClearTarget, window, cx)),
         );
@@ -246,13 +246,13 @@ pub fn controls(
                         .truncate()
                         .child(format!("{}: {}", t!("notes.runTarget"), review.target))
                         .tooltip(move |window, cx| {
-                            NyaTooltip::new(target_details.clone()).build(window, cx)
+                            ZzClawTooltip::new(target_details.clone()).build(window, cx)
                         }),
                 )
                 .child(review.reason.clone())
                 .child(t!("notes.runChildShell").to_string())
                 .child(
-                    NyaDropdownMenu::new("note-run-environment")
+                    ZzClawDropdownMenu::new("note-run-environment")
                         .label(label)
                         .items(
                             [
@@ -264,7 +264,7 @@ pub fn controls(
                             .into_iter()
                             .map(|env| {
                                 let handler = environment.clone();
-                                NyaMenuItem::action(environment_label(env)).on_click(
+                                ZzClawMenuItem::action(environment_label(env)).on_click(
                                     move |_, window, cx| {
                                         handler(RunbookAction::Environment(env), window, cx)
                                     },
@@ -290,12 +290,12 @@ pub fn controls(
                         .flex()
                         .gap_2()
                         .child(
-                            NyaButton::new("note-run-cancel", t!("common.cancel"))
+                            ZzClawButton::new("note-run-cancel", t!("common.cancel"))
                                 .small()
                                 .on_click(move |_, w, cx| cancel(RunbookAction::Cancel, w, cx)),
                         )
                         .child(
-                            NyaButton::new("note-run-confirm", t!("notes.runConfirm"))
+                            ZzClawButton::new("note-run-confirm", t!("notes.runConfirm"))
                                 .small()
                                 .disabled(review.interpreter.is_none())
                                 .on_click(move |_, w, cx| confirm(RunbookAction::Confirm, w, cx)),
@@ -322,13 +322,13 @@ pub fn controls(
                         .truncate()
                         .child(feedback.clone())
                         .tooltip(move |window, cx| {
-                            NyaTooltip::new(tooltip.clone()).build(window, cx)
+                            ZzClawTooltip::new(tooltip.clone()).build(window, cx)
                         }),
                 )
                 .when(view.can_visit, |row| {
                     row.child(
                         div().flex_shrink_0().child(
-                            NyaButton::new("note-visit-terminal", t!("notes.runVisit"))
+                            ZzClawButton::new("note-visit-terminal", t!("notes.runVisit"))
                                 .small()
                                 .on_click(move |_, w, cx| handler(RunbookAction::Visit, w, cx)),
                         ),
@@ -356,11 +356,11 @@ fn action_item(
     insert: bool,
     enabled: bool,
     handler: &RunbookHandler,
-) -> NyaMenuItem {
+) -> ZzClawMenuItem {
     let handler = handler.clone();
     let code = code.to_string();
     let language = language.to_string();
-    NyaMenuItem::action(label)
+    ZzClawMenuItem::action(label)
         .disabled(!enabled)
         .on_click(move |_, w, cx| {
             handler(
@@ -381,11 +381,11 @@ fn run_menu(
     code: &str,
     language: &str,
     handler: &RunbookHandler,
-) -> Vec<NyaMenuItem> {
+) -> Vec<ZzClawMenuItem> {
     let multiline = code.contains(['\r', '\n', '\t']);
     let idle = view.pending.is_none();
     let mut items = vec![
-        NyaMenuItem::label(format!(
+        ZzClawMenuItem::label(format!(
             "{} · {}",
             t!("notes.runTarget"),
             view.selected_label
@@ -417,7 +417,7 @@ fn run_menu(
         .filter(|target| Some(&target.key) != view.selected_key.as_ref())
         .collect();
     if !others.is_empty() {
-        items.push(NyaMenuItem::separator());
+        items.push(ZzClawMenuItem::separator());
         for (label, insert) in [
             ("notes.runOtherTarget", false),
             ("notes.insertOtherTarget", true),
@@ -442,7 +442,7 @@ fn run_menu(
                 })
                 .collect();
             items.push(
-                NyaMenuItem::submenu(t!(label), targets)
+                ZzClawMenuItem::submenu(t!(label), targets)
                     .submenu_max_height(px(320.))
                     .submenu_scrollable(true),
             );
@@ -482,7 +482,7 @@ fn code_actions(
     view: RunbookView,
     handler: RunbookHandler,
     palette: ThemePalette,
-) -> NyaCodeBlockActions {
+) -> ZzClawCodeBlockActions {
     Arc::new(move |block, window, _| {
         let code = block.code().to_string();
         let language = block
@@ -526,9 +526,9 @@ fn code_actions(
                         div()
                             .debug_selector(move || format!("note-run-all-{span}"))
                             .child(
-                                NyaButton::new(format!("note-run-{span}"), t!("notes.runAll"))
+                                ZzClawButton::new(format!("note-run-{span}"), t!("notes.runAll"))
                                     .icon("icons/play.svg")
-                                    .variant(NyaButtonVariant::Ghost)
+                                    .variant(ZzClawButtonVariant::Ghost)
                                     .compact()
                                     .height(px(22.))
                                     .radius(px(3.))
@@ -552,7 +552,7 @@ fn code_actions(
                     )
                     .child(
                         div().w(px(24.)).child(
-                            NyaDropdownMenu::new(format!("note-run-target-{span}"))
+                            ZzClawDropdownMenu::new(format!("note-run-target-{span}"))
                                 .icon("icons/chevron-down.svg")
                                 .icon_size(px(12.))
                                 .tooltip(t!("notes.runTo"))
@@ -570,7 +570,7 @@ fn code_actions(
             );
         }
         row.child(
-            NyaIconButton::new(format!("note-copy-{span}"), "icons/copy.svg")
+            ZzClawIconButton::new(format!("note-copy-{span}"), "icons/copy.svg")
                 .size(px(24.))
                 .icon_size(px(14.))
                 .color(rgb(palette.text_muted))
@@ -588,7 +588,7 @@ pub fn code_presentation(
     view: RunbookView,
     handler: RunbookHandler,
     palette: ThemePalette,
-) -> NyaCodeBlockPresenter {
+) -> ZzClawCodeBlockPresenter {
     let header = code_actions(view.clone(), handler.clone(), palette);
     Arc::new(move |block, window, cx| {
         let code = block.code();
@@ -617,7 +617,7 @@ pub fn code_presentation(
                 let language = language.to_string();
                 let target = view.selected_key.clone();
                 let tooltip = run_tooltip(&view, &language);
-                NyaCodeBlockDecoration::new(
+                ZzClawCodeBlockDecoration::new(
                     range.clone(),
                     div()
                         .id(format!("note-command-{span}-{start}"))
@@ -640,7 +640,7 @@ pub fn code_presentation(
                                 .flex_col()
                                 .items_center()
                                 .child(
-                                    NyaIconButton::new(
+                                    ZzClawIconButton::new(
                                         format!("note-command-run-{span}-{start}"),
                                         "icons/play.svg",
                                     )
@@ -702,7 +702,7 @@ pub fn code_presentation(
             })
             .collect();
         Some(
-            NyaCodeBlockPresentation::new()
+            ZzClawCodeBlockPresentation::new()
                 .with_header(header(block, window, cx))
                 .with_gutter_width(px(if groups.is_empty() { 0. } else { 28. }))
                 .with_decorations(decorations),

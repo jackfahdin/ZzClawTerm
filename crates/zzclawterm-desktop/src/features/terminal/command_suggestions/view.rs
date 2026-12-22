@@ -10,7 +10,7 @@ use zzclawterm_core::completion::types::{
     CandidateKind, CandidateSource, CompletionCandidate, CompletionMode,
 };
 use zzclawterm_core::truncate_preview;
-use zzclawterm_ui::{NyaScrollable, NyaTooltip};
+use zzclawterm_ui::{ZzClawScrollable, ZzClawTooltip};
 use rust_i18n::t;
 use std::collections::HashSet;
 pub(in crate::features) const SUGGESTION_OVERLAY_HEADER_HEIGHT: f32 = 24.0;
@@ -257,7 +257,7 @@ impl ZzClawTermApp {
                     } else {
                         full_command.clone()
                     };
-                    NyaTooltip::new(label).build(window, cx)
+                    ZzClawTooltip::new(label).build(window, cx)
                 });
             }
             if is_history {

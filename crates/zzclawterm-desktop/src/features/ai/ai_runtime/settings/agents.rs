@@ -205,7 +205,7 @@ impl ZzClawTermApp {
                 self.ai.set_agent_management_error(error);
                 self.notify_operation(
                     "copy-mcp-config",
-                    zzclawterm_ui::notification::NyaNotificationKind::Error,
+                    zzclawterm_ui::notification::ZzClawNotificationKind::Error,
                     rust_i18n::t!("common.copyFailed").to_string(),
                     cx,
                 );

@@ -11,7 +11,7 @@ use gpui::AppContext as _;
 use zzclawterm_core::command_draft::DraftProvenance;
 use zzclawterm_core::hex_document::{HexCopyFormat, format_hex};
 use zzclawterm_core::send_command::TextSendStatistics;
-use zzclawterm_ui::hex_editor::NyaHexEditorState;
+use zzclawterm_ui::hex_editor::ZzClawHexEditorState;
 
 impl SendCommandTab {
     pub(super) fn new(id: SendCommandTabId, cx: &mut App) -> Self {
@@ -24,7 +24,7 @@ impl SendCommandTab {
                 text_statistics: TextSendStatistics::default(),
                 script_statistics: Default::default(),
                 provenance: DraftProvenance::default(),
-                hex: cx.new(NyaHexEditorState::new),
+                hex: cx.new(ZzClawHexEditorState::new),
             },
             options: SendCommandOptionsState {
                 data_type: SendCommandDataType::Text,

@@ -4,7 +4,7 @@ use gpui::{Context, Entity, Window};
 use zzclawterm_core::file_encoding::{
     FileEncoding, FileEncodingError, FileReadEncoding, FileTextFormat,
 };
-use zzclawterm_ui::{NyaDropdownMenu, NyaMenuItem};
+use zzclawterm_ui::{ZzClawDropdownMenu, ZzClawMenuItem};
 use rust_i18n::t;
 
 pub(in crate::features) fn encoding_error_message(error: &anyhow::Error) -> String {
@@ -28,7 +28,7 @@ pub(in crate::features) fn encoding_error_message(error: &anyhow::Error) -> Stri
 pub(super) fn editor_encoding_menu(
     app: Entity<ZzClawTermApp>,
     document: &TransferEditorState,
-) -> NyaDropdownMenu {
+) -> ZzClawDropdownMenu {
     let label = if document.revision.is_none() {
         t!("fileEncoding.choose").to_string()
     } else if document.encoding.target != document.encoding.original {
@@ -41,7 +41,7 @@ pub(super) fn editor_encoding_menu(
         document.encoding.target.label()
     };
     let id = document.id.clone();
-    NyaDropdownMenu::new("editor-file-encoding")
+    ZzClawDropdownMenu::new("editor-file-encoding")
         .label(label)
         .disabled(document.loading || document.saving)
         .items_dynamic(move |_, cx| {
@@ -61,7 +61,7 @@ pub(super) fn editor_encoding_menu(
                     };
                     let app = app.clone();
                     let id = id.clone();
-                    NyaMenuItem::action(label)
+                    ZzClawMenuItem::action(label)
                         .checked(document.encoding.read == selection)
                         .on_click(move |_, window, cx| {
                             app.update(cx, |app, cx| {
@@ -74,7 +74,7 @@ pub(super) fn editor_encoding_menu(
                 .map(|format| {
                     let app = app.clone();
                     let id = id.clone();
-                    NyaMenuItem::action(format.label())
+                    ZzClawMenuItem::action(format.label())
                         .checked(document.encoding.target == format)
                         .disabled(
                             document.revision.is_none()
@@ -90,8 +90,8 @@ pub(super) fn editor_encoding_menu(
                 })
                 .collect();
             vec![
-                NyaMenuItem::submenu(t!("fileEncoding.reopen").to_string(), reopen),
-                NyaMenuItem::submenu(t!("fileEncoding.convert").to_string(), convert),
+                ZzClawMenuItem::submenu(t!("fileEncoding.reopen").to_string(), reopen),
+                ZzClawMenuItem::submenu(t!("fileEncoding.convert").to_string(), convert),
             ]
         })
 }

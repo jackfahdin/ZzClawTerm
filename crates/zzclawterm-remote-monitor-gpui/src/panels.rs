@@ -17,7 +17,7 @@ use zzclawterm_remote_ops::gpu::RemoteGpuProcess;
 use zzclawterm_remote_ops::process_control::ProcessControlCapabilities;
 use zzclawterm_remote_ops::remote_process::RemoteProcess;
 use zzclawterm_ui::ThemePalette;
-use zzclawterm_ui::{NyaInputState, NyaNumberInputState, NyaSelectState};
+use zzclawterm_ui::{ZzClawInputState, ZzClawNumberInputState, ZzClawSelectState};
 use rust_i18n::t;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -112,8 +112,8 @@ pub struct RemoteMonitorKey {
 pub enum RemoteMonitorData {
     Stats {
         state: StatsPresentationState,
-        network_select: Entity<NyaSelectState>,
-        disk_select: Entity<NyaSelectState>,
+        network_select: Entity<ZzClawSelectState>,
+        disk_select: Entity<ZzClawSelectState>,
     },
     Gpu {
         state: GpuPresentationState,
@@ -122,20 +122,20 @@ pub enum RemoteMonitorData {
         /// over so the panel can build the element without asking for it. Reading this
         /// entity during render is *wanted*: typing notifies it, which invalidates this
         /// panel and nothing else.
-        search: Entity<NyaInputState>,
+        search: Entity<ZzClawInputState>,
     },
     Npu {
         state: NpuPresentationState,
         processes: Arc<[RemoteNpuProcess]>,
-        search: Entity<NyaInputState>,
+        search: Entity<ZzClawInputState>,
     },
     Processes {
         state: ProcessPresentationState,
         processes: Arc<[RemoteProcess]>,
-        search: Entity<NyaInputState>,
+        search: Entity<ZzClawInputState>,
         /// Only built while a process is selected, and keyed per pid.
-        nice: Option<Entity<NyaNumberInputState>>,
-        sort: Entity<NyaSelectState>,
+        nice: Option<Entity<ZzClawNumberInputState>>,
+        sort: Entity<ZzClawSelectState>,
     },
     /// Boxed because it is far the largest variant -- `DockerPresentationState` alone
     /// carries fourteen fields including an inline `Option<DockerContainerDetails>` -- and
@@ -149,7 +149,7 @@ pub struct DockerSnapshot {
     /// The filtered list for the effective tab; every variant is already `Arc`-backed.
     pub derived: DockerDerivedItems,
     pub effective_tab: DockerTab,
-    pub search: Entity<NyaInputState>,
+    pub search: Entity<ZzClawInputState>,
 }
 
 /// One remote polling panel.

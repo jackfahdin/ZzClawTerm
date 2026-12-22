@@ -838,7 +838,7 @@ impl ZzClawTermApp {
                     } else {
                         "zmodem-download-complete"
                     },
-                    zzclawterm_ui::notification::NyaNotificationKind::Success,
+                    zzclawterm_ui::notification::ZzClawNotificationKind::Success,
                     rust_i18n::t!("zmodem.complete").to_string(),
                     cx,
                 );
@@ -874,7 +874,7 @@ impl ZzClawTermApp {
                     self.shell.set_status(format!("ZMODEM failed: {reason}"));
                     self.notify_background_operation(
                         "zmodem-transfer-failed",
-                        zzclawterm_ui::notification::NyaNotificationKind::Error,
+                        zzclawterm_ui::notification::ZzClawNotificationKind::Error,
                         rust_i18n::t!("zmodem.failed", reason = reason.as_str()).to_string(),
                         cx,
                     );

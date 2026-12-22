@@ -34,7 +34,7 @@ use zzclawterm_executor::blocking::{BlockingJobScheduler, JobCancellationHandle}
 use zzclawterm_remote_ops::host::{Elevation, HostOs, HostTarget, looks_like_permission_error};
 use zzclawterm_remote_ops::ports::{PortEntry, PortsSnapshot, ProcessDetails};
 use zzclawterm_remote_ops::services::{ServiceAction, ServiceBackend, ServiceEntry, ServicesSnapshot};
-use zzclawterm_ui::{NyaInputEvent, NyaInputKind, NyaInputState, NyaSelectEvent, NyaSelectState};
+use zzclawterm_ui::{ZzClawInputEvent, ZzClawInputKind, ZzClawInputState, ZzClawSelectEvent, ZzClawSelectState};
 use rust_i18n::t;
 use state::{PortRow, PortsView, ServicesView, derive_ports, derive_services};
 use std::collections::HashMap;
@@ -141,8 +141,8 @@ pub struct HostToolsPanel {
     executor: Arc<dyn HostToolsExecutor>,
     last_refresh: Option<Instant>,
 
-    search: Entity<NyaInputState>,
-    sort_select: Entity<NyaSelectState>,
+    search: Entity<ZzClawInputState>,
+    sort_select: Entity<ZzClawSelectState>,
     query: String,
     /// Rows have variable height: a selected row expands in place.
     list: ListState,
@@ -168,7 +168,7 @@ pub struct HostToolsPanel {
     elevated: bool,
     sudo_password: Option<SecretString>,
     sudo_prompt: Option<SharedString>,
-    sudo_input: Entity<NyaInputState>,
+    sudo_input: Entity<ZzClawInputState>,
     pending_action: Option<(u64, PendingAction)>,
 
     _subscriptions: Vec<Subscription>,
@@ -206,27 +206,27 @@ impl HostToolsPanel {
             HostToolKind::Services => t!("hostTools.searchServices"),
         }
         .to_string();
-        let search = cx.new(|cx| NyaInputState::new(cx, "").placeholder(placeholder));
+        let search = cx.new(|cx| ZzClawInputState::new(cx, "").placeholder(placeholder));
         let sudo_input = cx.new(|cx| {
-            NyaInputState::new(cx, "")
+            ZzClawInputState::new(cx, "")
                 .placeholder(t!("hostTools.sudoPassword").to_string())
-                .kind(NyaInputKind::Secret)
+                .kind(ZzClawInputKind::Secret)
                 .masked(true)
                 .submit_on_enter(true)
         });
         let search_subscription = cx.subscribe(&search, |this, _, event, cx| {
-            if let NyaInputEvent::Changed(text) | NyaInputEvent::Submitted(text) = event {
+            if let ZzClawInputEvent::Changed(text) | ZzClawInputEvent::Submitted(text) = event {
                 this.set_query(text.clone(), cx);
             }
         });
         let sudo_subscription = cx.subscribe(&sudo_input, |this, _, event, cx| {
-            if let NyaInputEvent::Submitted(_) = event {
+            if let ZzClawInputEvent::Submitted(_) = event {
                 this.submit_sudo(cx);
             }
         });
-        let sort_select = cx.new(|cx| NyaSelectState::new(cx, Vec::new(), None));
+        let sort_select = cx.new(|cx| ZzClawSelectState::new(cx, Vec::new(), None));
         let sort_subscription = cx.subscribe(&sort_select, |this, _, event, cx| {
-            let NyaSelectEvent::Changed(Some(value)) = event else {
+            let ZzClawSelectEvent::Changed(Some(value)) = event else {
                 return;
             };
             let Ok(index) = value.parse::<usize>() else {

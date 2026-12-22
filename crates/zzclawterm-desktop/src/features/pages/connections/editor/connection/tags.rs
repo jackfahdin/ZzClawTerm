@@ -1,5 +1,5 @@
 use gpui::{Context, IntoElement, div, prelude::*, px, rgb};
-use zzclawterm_ui::{NyaIconButton, NyaInput, NyaTag};
+use zzclawterm_ui::{ZzClawIconButton, ZzClawInput, ZzClawTag};
 use rust_i18n::t;
 
 use crate::features::ZzClawTermApp;
@@ -45,7 +45,7 @@ pub(super) fn connection_tags_field(
         let remove = tag.clone();
         let input_focus = handle.clone();
         tags = tags.child(
-            NyaTag::secondary()
+            ZzClawTag::secondary()
                 .max_w(px(192.))
                 .min_w_0()
                 .h(px(24.))
@@ -60,7 +60,7 @@ pub(super) fn connection_tags_field(
                         .child(tag.clone()),
                 )
                 .child(
-                    NyaIconButton::new(format!("connection-remove-tag-{index}"), "icons/close.svg")
+                    ZzClawIconButton::new(format!("connection-remove-tag-{index}"), "icons/close.svg")
                         .size(px(16.))
                         .icon_size(px(10.))
                         .tooltip(t!("dialog.removeTag", tag = tag))
@@ -79,7 +79,7 @@ pub(super) fn connection_tags_field(
             .min_w(px(80.))
             .flex_1()
             .text_color(rgb(palette.text))
-            .child(NyaInput::new(field))
+            .child(ZzClawInput::new(field))
     }));
     div()
         .flex()

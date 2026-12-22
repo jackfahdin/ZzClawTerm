@@ -5,7 +5,7 @@ use gpui::{
     App, AppContext as _, Context, Entity, FocusHandle, IntoElement, Render, Subscription, Window,
     div, prelude::*, rgb,
 };
-use zzclawterm_ui::{NyaDocumentEditor, NyaDocumentEditorState, NyaWindowHandle, nya_root};
+use zzclawterm_ui::{ZzClawDocumentEditor, ZzClawDocumentEditorState, ZzClawWindowHandle, nya_root};
 use rust_i18n::t;
 
 use crate::features::{
@@ -18,7 +18,7 @@ use crate::features::{
 
 struct RunSourceWindow {
     app: Entity<ZzClawTermApp>,
-    source: Entity<NyaDocumentEditorState>,
+    source: Entity<ZzClawDocumentEditorState>,
     title: String,
     focus: FocusHandle,
     chrome: ChildWindowChrome,
@@ -60,7 +60,7 @@ impl Render for RunSourceWindow {
                     .flex_1()
                     .min_h_0()
                     .min_w_0()
-                    .child(NyaDocumentEditor::new(&self.source)),
+                    .child(ZzClawDocumentEditor::new(&self.source)),
             )
             .into_any_element()
     }
@@ -116,7 +116,7 @@ impl ZzClawTermApp {
             let options = child_window_options(&spec, parent, cx);
             let view_app = app.clone();
             let close_app = app.clone();
-            let result: anyhow::Result<NyaWindowHandle> =
+            let result: anyhow::Result<ZzClawWindowHandle> =
                 cx.open_window_sync(options, move |window, cx| {
                     if let Some(parent) = parent {
                         zzclawterm_ui::sizing::inherit_window_metrics(parent.into(), window, cx);
@@ -157,7 +157,7 @@ impl ZzClawTermApp {
 
 #[derive(Clone)]
 struct SourceReturnFocus {
-    parent: Option<NyaWindowHandle>,
+    parent: Option<ZzClawWindowHandle>,
     focus: Option<FocusHandle>,
 }
 
@@ -222,9 +222,9 @@ fn source_editor(
     column: usize,
     window: &mut Window,
     cx: &mut App,
-) -> Entity<NyaDocumentEditorState> {
+) -> Entity<ZzClawDocumentEditorState> {
     cx.new(|cx| {
-        let mut editor = NyaDocumentEditorState::new_source(window, cx, source.to_owned(), "plain");
+        let mut editor = ZzClawDocumentEditorState::new_source(window, cx, source.to_owned(), "plain");
         editor.set_read_only(true, cx);
         editor.set_language_support(
             "nyascript",

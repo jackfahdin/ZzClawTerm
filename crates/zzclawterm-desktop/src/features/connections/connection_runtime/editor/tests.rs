@@ -733,7 +733,7 @@ fn saving_defaults_with_inactive_agent_all_opens_confirmation_before_submitting(
     use crate::features::test_support::app_with_visible_local_session;
     use crate::test_support::TestAppCleanup;
     use gpui::TestAppContext;
-    use zzclawterm_ui::NyaDialogWindowExt as _;
+    use zzclawterm_ui::ZzClawDialogWindowExt as _;
     let root = TestTempDir::new("zzclawterm-default-agent-confirmation");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);

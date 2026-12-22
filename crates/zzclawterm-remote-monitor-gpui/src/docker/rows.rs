@@ -1,13 +1,13 @@
 use gpui::{App, ClickEvent, Div, Hsla, SharedString, Window, div, prelude::*, px, rgb};
-use zzclawterm_ui::{NyaIconButton, NyaTooltip, ThemePalette};
+use zzclawterm_ui::{ZzClawIconButton, ZzClawTooltip, ThemePalette};
 
 pub(super) fn docker_row_action(
     id: impl Into<SharedString>,
     icon: &'static str,
     tooltip: impl Into<SharedString>,
     on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
-) -> NyaIconButton {
-    NyaIconButton::new(id, icon)
+) -> ZzClawIconButton {
+    ZzClawIconButton::new(id, icon)
         .size(px(24.))
         .icon_size(px(14.))
         .tooltip(tooltip)
@@ -68,7 +68,7 @@ pub(super) fn docker_row_text(
                 .font_weight(gpui::FontWeight(600.))
                 .text_color(rgb(palette.text))
                 .truncate()
-                .tooltip(move |window, cx| NyaTooltip::new(title_tooltip.clone()).build(window, cx))
+                .tooltip(move |window, cx| ZzClawTooltip::new(title_tooltip.clone()).build(window, cx))
                 .child(title),
         )
         .child(
@@ -80,7 +80,7 @@ pub(super) fn docker_row_text(
                 .text_color(rgb(palette.text_dimmed))
                 .truncate()
                 .tooltip(move |window, cx| {
-                    NyaTooltip::new(detail_tooltip.clone()).build(window, cx)
+                    ZzClawTooltip::new(detail_tooltip.clone()).build(window, cx)
                 })
                 .child(detail),
         )
@@ -99,7 +99,7 @@ pub(super) fn docker_status_dot(
         .flex_none()
         .flex()
         .items_center()
-        .tooltip(move |window, cx| NyaTooltip::new(label.clone()).build(window, cx))
+        .tooltip(move |window, cx| ZzClawTooltip::new(label.clone()).build(window, cx))
         .child(
             div()
                 .size(px(6.))

@@ -1,23 +1,23 @@
 use super::pane::PaneId;
 use super::workspace::FileManagerWorkspace;
 use gpui::{App, AppContext as _, Context, Entity, Window};
-use zzclawterm_ui::{NyaInputEvent, NyaInputState};
+use zzclawterm_ui::{ZzClawInputEvent, ZzClawInputState};
 
 pub(super) struct FileManagerPaneInputs {
-    pub path: Entity<NyaInputState>,
-    pub search: Entity<NyaInputState>,
+    pub path: Entity<ZzClawInputState>,
+    pub search: Entity<ZzClawInputState>,
 }
 
 impl FileManagerPaneInputs {
     pub(super) fn new(cx: &mut Context<FileManagerWorkspace>) -> Self {
         Self {
             path: cx.new(|cx| {
-                NyaInputState::new(cx, "")
+                ZzClawInputState::new(cx, "")
                     .submit_on_enter(true)
                     .track_position()
             }),
             search: cx.new(|cx| {
-                NyaInputState::new(cx, "")
+                ZzClawInputState::new(cx, "")
                     .placeholder(rust_i18n::t!("fileExplorer.searchPlaceholder"))
             }),
         }
@@ -31,14 +31,14 @@ impl FileManagerWorkspace {
             self.input_subscriptions.push(cx.subscribe(
                 &path,
                 move |this, _, event, cx| match event {
-                    NyaInputEvent::Changed(_) => {
+                    ZzClawInputEvent::Changed(_) => {
                         if this.pane(pane).path_editing {
                             this.pane_mut(pane).completion.changed();
                             this.refresh_path_completion(pane, cx);
                         }
                     }
-                    NyaInputEvent::Submitted(_) => this.submit_path_edit(pane, cx),
-                    NyaInputEvent::Blurred(_) => {
+                    ZzClawInputEvent::Submitted(_) => this.submit_path_edit(pane, cx),
+                    ZzClawInputEvent::Blurred(_) => {
                         this.pane_mut(pane).completion.hide();
                         cx.notify();
                     }
@@ -46,7 +46,7 @@ impl FileManagerWorkspace {
             ));
             self.input_subscriptions.push(cx.subscribe(
                 &path,
-                move |this, _, event: &zzclawterm_ui::NyaInputPositionChanged, cx| {
+                move |this, _, event: &zzclawterm_ui::ZzClawInputPositionChanged, cx| {
                     if !this.pane(pane).path_editing {
                         return;
                     }
@@ -62,7 +62,7 @@ impl FileManagerWorkspace {
             let search = self.inputs(pane).search.clone();
             self.input_subscriptions
                 .push(cx.subscribe(&search, move |this, _, event, cx| {
-                    if let NyaInputEvent::Changed(value) = event {
+                    if let ZzClawInputEvent::Changed(value) = event {
                         let state = this.pane_mut(pane);
                         if state.search != *value {
                             state.search = value.clone();

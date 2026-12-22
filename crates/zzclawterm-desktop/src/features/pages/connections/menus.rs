@@ -4,7 +4,7 @@ use crate::models::ConnectionListContextTarget;
 use gpui::{Context, Window};
 use zzclawterm_connections_gpui::panel::menus::{ConnectionMenuAction as A, ConnectionMenus};
 use zzclawterm_core::SavedConnection;
-use zzclawterm_ui::{NyaDialogWindowExt as _, NyaMenuItem};
+use zzclawterm_ui::{ZzClawDialogWindowExt as _, ZzClawMenuItem};
 use std::rc::Rc;
 
 impl ZzClawTermApp {
@@ -66,7 +66,7 @@ impl ZzClawTermApp {
         ids: Vec<String>,
         clear_selection: bool,
         cx: &mut Context<Self>,
-    ) -> Vec<NyaMenuItem> {
+    ) -> Vec<ZzClawMenuItem> {
         let Some(connection) = self
             .connection_state
             .connection_by_id(&connection_id)
@@ -83,7 +83,7 @@ impl ZzClawTermApp {
         &mut self,
         id: String,
         cx: &mut Context<Self>,
-    ) -> Vec<NyaMenuItem> {
+    ) -> Vec<ZzClawMenuItem> {
         let count = self
             .connection_state
             .saved_connections_in_group_tree(&id)
@@ -101,7 +101,7 @@ impl ZzClawTermApp {
     pub(in crate::features::pages::connections) fn connection_list_context_menu_items(
         &mut self,
         cx: &mut Context<Self>,
-    ) -> Vec<NyaMenuItem> {
+    ) -> Vec<ZzClawMenuItem> {
         let ids = self.selected_connection_menu_ids();
         self.connection_menu_builder(cx)
             .connection_list_context_menu_items(ids)
@@ -109,7 +109,7 @@ impl ZzClawTermApp {
     pub(in crate::features::pages::connections) fn connection_more_menu_items(
         &mut self,
         cx: &mut Context<Self>,
-    ) -> Vec<NyaMenuItem> {
+    ) -> Vec<ZzClawMenuItem> {
         let ids = self.selected_connection_menu_ids();
         let has_connections = !self.connection_state.connections().is_empty();
         use zzclawterm_connections_gpui::panel::actions::ConnectionPanelAction as A;
@@ -143,7 +143,7 @@ impl ZzClawTermApp {
                     "new_folder" => ("savedConnections.newFolder", "icons/fe/new-folder.svg"),
                     _ => ("savedConnections.newConnection", "icons/conn/add.svg"),
                 };
-                NyaMenuItem::action(rust_i18n::t!(label))
+                ZzClawMenuItem::action(rust_i18n::t!(label))
                     .icon(icon)
                     .on_click(cx.listener(move |app, _, window, cx| {
                         let action = match id {
@@ -157,7 +157,7 @@ impl ZzClawTermApp {
                     }))
             })
             .collect();
-        let customize = NyaMenuItem::action(rust_i18n::t!("settings.customizeActions"))
+        let customize = ZzClawMenuItem::action(rust_i18n::t!("settings.customizeActions"))
             .icon("icons/settings.svg")
             .on_click(
                 cx.listener(move |app, _, _, cx| app.open_action_layout_settings(surface, cx)),
@@ -169,7 +169,7 @@ impl ZzClawTermApp {
         &mut self,
         connection: SavedConnection,
         cx: &mut Context<Self>,
-    ) -> Vec<NyaMenuItem> {
+    ) -> Vec<ZzClawMenuItem> {
         let selected = self.connection_state.selected_connections();
         let target_ids = if selected.len() > 1
             && self
@@ -188,14 +188,14 @@ impl ZzClawTermApp {
         connection_id: String,
         target_ids: Vec<String>,
         cx: &mut Context<Self>,
-    ) -> Vec<NyaMenuItem> {
+    ) -> Vec<ZzClawMenuItem> {
         self.build_connection_target_menu_items(connection_id, target_ids, false, cx)
     }
 
     pub(in crate::features::pages::connections) fn connection_list_target_context_menu_items(
         &mut self,
         cx: &mut Context<Self>,
-    ) -> Vec<NyaMenuItem> {
+    ) -> Vec<ZzClawMenuItem> {
         match self.connection_state.list_context_target().clone() {
             ConnectionListContextTarget::List => self.connection_list_context_menu_items(cx),
             ConnectionListContextTarget::Group(group_id) => {
@@ -220,7 +220,7 @@ impl ZzClawTermApp {
 mod tests {
     use gpui::{AppContext as _, TestAppContext};
     use zzclawterm_core::{AppRuntime, RuntimeMode, SavedConnection, test_support::TestTempDir};
-    use zzclawterm_ui::NyaMenuItem;
+    use zzclawterm_ui::ZzClawMenuItem;
 
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
     use crate::features::ZzClawTermApp;
@@ -257,7 +257,7 @@ mod tests {
                 },
             );
             let items = app.connection_more_menu_items(cx);
-            let labels: Vec<_> = items.iter().map(NyaMenuItem::test_label).collect();
+            let labels: Vec<_> = items.iter().map(ZzClawMenuItem::test_label).collect();
             assert_eq!(labels[0], rust_i18n::t!("savedConnections.newConnection"));
             for key in [
                 "savedConnections.newConnection",
@@ -394,7 +394,7 @@ mod tests {
                 .select_list_connection("first".into(), &ids, false, false);
             app.connection_state
                 .select_list_connection("second".into(), &ids, true, false);
-            let menu_labels = |items: &[NyaMenuItem]| {
+            let menu_labels = |items: &[ZzClawMenuItem]| {
                 items
                     .iter()
                     .map(|item| item.test_label().to_string())

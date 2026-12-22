@@ -1,7 +1,7 @@
 use rust_i18n::t;
 
 use gpui::{AppContext as _, Context, Focusable as _, Window};
-use zzclawterm_ui::NyaCommandState;
+use zzclawterm_ui::ZzClawCommandState;
 
 use crate::entities::{OverlayStore, QuickSwitchState};
 use crate::features::{ZzClawTermApp, formatting::session_kind_label, formatting::short_id};
@@ -61,7 +61,7 @@ impl ZzClawTermApp {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        let command_state = cx.new(|cx| NyaCommandState::new(window, cx));
+        let command_state = cx.new(|cx| ZzClawCommandState::new(window, cx));
         let view = self.new_quick_switch_view(command_state.clone(), cx);
         self.update_quick_switch_state(cx, |store| {
             store.open_quick_switch(command_state.clone());

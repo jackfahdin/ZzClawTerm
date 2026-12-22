@@ -5,7 +5,7 @@ use gpui::{
     ParentElement as _, SharedString, Styled as _, div, prelude::*, px, rgb, rgba,
 };
 use zzclawterm_core::truncate_preview;
-use zzclawterm_ui::{NyaNumberInputOptions, NyaScrollable as _, NyaSelectableText};
+use zzclawterm_ui::{ZzClawNumberInputOptions, ZzClawScrollable as _, ZzClawSelectableText};
 
 use crate::features::{ZzClawTermApp, text_inputs::TextInputSetup};
 use crate::widgets::small_button;
@@ -215,7 +215,7 @@ impl ZzClawTermApp {
                             .text_sm()
                             .font_weight(FontWeight::SEMIBOLD)
                             .text_color(rgb(palette.text))
-                            .child(NyaSelectableText::new(
+                            .child(ZzClawSelectableText::new(
                                 SharedString::from(format!("session-info-section-{index}")),
                                 label.to_string(),
                             )),
@@ -230,7 +230,7 @@ impl ZzClawTermApp {
                             .text_xs()
                             .debug_selector(move || format!("session-info-row-{index}"))
                             .child(div().flex_none().text_color(rgb(palette.text_muted)).child(
-                                NyaSelectableText::new(
+                                ZzClawSelectableText::new(
                                     SharedString::from(format!("session-info-label-{index}")),
                                     label.to_string(),
                                 ),
@@ -240,7 +240,7 @@ impl ZzClawTermApp {
                                     .min_w_0()
                                     .flex_1()
                                     .text_color(rgb(palette.text))
-                                    .child(NyaSelectableText::new(
+                                    .child(ZzClawSelectableText::new(
                                         SharedString::from(format!("session-info-value-{index}")),
                                         value.clone(),
                                     )),
@@ -498,7 +498,7 @@ impl ZzClawTermApp {
                             self.number_input_box(
                                 "session.number.startup-delay",
                                 delay_ms.to_string().as_str(),
-                                NyaNumberInputOptions::default()
+                                ZzClawNumberInputOptions::default()
                                     .range(0.0, 60_000.0)
                                     .step(100.0)
                                     .suffix("ms"),

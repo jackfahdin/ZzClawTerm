@@ -11,7 +11,7 @@ use gpui::{
     rgb,
 };
 use zzclawterm_browser::{BrowserCommand, PhysicalRect};
-use zzclawterm_ui::{NyaButton, NyaContextMenu, NyaIconButton, NyaInput, NyaMenuItem, NyaTooltip};
+use zzclawterm_ui::{ZzClawButton, ZzClawContextMenu, ZzClawIconButton, ZzClawInput, ZzClawMenuItem, ZzClawTooltip};
 use rust_i18n::t;
 
 use crate::features::ZzClawTermApp;
@@ -195,7 +195,7 @@ impl ZzClawTermApp {
                                 .when(authentication_error, |row| {
                                     let external_id = id.to_string();
                                     row.child(
-                                        NyaButton::new(
+                                        ZzClawButton::new(
                                             format!("browser-external-error-{id}"),
                                             t!("browser.openExternal"),
                                         )
@@ -212,7 +212,7 @@ impl ZzClawTermApp {
                                     // here rather than only in the editor.
                                     let trust_id = id.to_string();
                                     row.child(
-                                        NyaButton::new(
+                                        ZzClawButton::new(
                                             format!("browser-trust-{id}"),
                                             t!("browser.trustCertificateOnce"),
                                         )
@@ -224,7 +224,7 @@ impl ZzClawTermApp {
                                     )
                                 })
                                 .child(
-                                    NyaIconButton::new(
+                                    ZzClawIconButton::new(
                                         format!("browser-retry-{id}"),
                                         "icons/fe/refresh.svg",
                                     )
@@ -303,7 +303,7 @@ impl ZzClawTermApp {
             let id_owned = id.to_string();
             let command = command.clone();
             toolbar = toolbar.child(
-                NyaIconButton::new(format!("browser-{suffix}-{id}"), icon)
+                ZzClawIconButton::new(format!("browser-{suffix}-{id}"), icon)
                     .size(px(26.))
                     .icon_size(px(15.))
                     .tooltip(tooltip)
@@ -332,7 +332,7 @@ impl ZzClawTermApp {
             ("icons/fe/refresh.svg", t!("browser.reload"))
         };
         toolbar = toolbar.child(
-            NyaIconButton::new(format!("browser-reload-{id}"), reload_icon)
+            ZzClawIconButton::new(format!("browser-reload-{id}"), reload_icon)
                 .size(px(26.))
                 .icon_size(px(15.))
                 .tooltip(reload_tooltip)
@@ -365,7 +365,7 @@ impl ZzClawTermApp {
                 .capture_any_mouse_down(cx.listener(|_, _, window, _| {
                     crate::features::browser::focus_browser_chrome(window);
                 }))
-                .child(NyaInput::new(&address))
+                .child(ZzClawInput::new(&address))
                 .into_any_element(),
             None => div()
                 .flex_1()
@@ -389,7 +389,7 @@ impl ZzClawTermApp {
         let find_id = id.to_string();
         let find_active = self.browser.get(id).is_some_and(|tab| tab.find_visible);
         toolbar = toolbar.child(
-            NyaIconButton::new(format!("browser-find-{id}"), "icons/fe/search.svg")
+            ZzClawIconButton::new(format!("browser-find-{id}"), "icons/fe/search.svg")
                 .size(px(26.))
                 .icon_size(px(14.))
                 .tooltip(t!("browser.find"))
@@ -403,7 +403,7 @@ impl ZzClawTermApp {
 
         let id_owned = id.to_string();
         toolbar = toolbar.child(
-            NyaIconButton::new(format!("browser-external-{id}"), "icons/session/unplug.svg")
+            ZzClawIconButton::new(format!("browser-external-{id}"), "icons/session/unplug.svg")
                 .size(px(26.))
                 .icon_size(px(15.))
                 .tooltip(t!("browser.openExternal"))
@@ -466,7 +466,7 @@ impl ZzClawTermApp {
                     .cursor_pointer()
                     .hover(move |this| this.bg(rgb(palette.hover)))
                     .tooltip(move |window, cx| {
-                        NyaTooltip::new(t!("browser.zoomReset")).build(window, cx)
+                        ZzClawTooltip::new(t!("browser.zoomReset")).build(window, cx)
                     })
                     .on_click(cx.listener(move |app, _, _, cx| {
                         app.zoom_browser_tab(&zoom_reset, 0, cx);
@@ -517,7 +517,7 @@ impl ZzClawTermApp {
         }
         button
             .hover(move |this| this.bg(rgb(hover)))
-            .tooltip(move |window, cx| NyaTooltip::new(tooltip.clone()).build(window, cx))
+            .tooltip(move |window, cx| ZzClawTooltip::new(tooltip.clone()).build(window, cx))
             .on_click(cx.listener(move |app, _, _, cx| {
                 if enabled {
                     action(app, cx);
@@ -548,9 +548,9 @@ impl ZzClawTermApp {
             }))
             .cursor_pointer()
             .hover(move |this| this.bg(rgb(palette.hover)))
-            .tooltip(move |window, cx| NyaTooltip::new(t!("browser.usageHint")).build(window, cx))
+            .tooltip(move |window, cx| ZzClawTooltip::new(t!("browser.usageHint")).build(window, cx))
             .child(format!("{}/{}", usage.live, usage.budget));
-        NyaContextMenu::new_dynamic(badge, move |_, cx| {
+        ZzClawContextMenu::new_dynamic(badge, move |_, cx| {
             let Some(app) = app.upgrade() else {
                 return Vec::new();
             };
@@ -572,7 +572,7 @@ impl ZzClawTermApp {
                     .collect();
                 (items, app.browser.usage())
             };
-            let mut menu = vec![NyaMenuItem::label(format!(
+            let mut menu = vec![ZzClawMenuItem::label(format!(
                 "{} · ~{} MB / {}",
                 t!("browser.usageSummary", live = total.live, open = total.open),
                 total.estimated_mb,
@@ -580,7 +580,7 @@ impl ZzClawTermApp {
             ))];
             menu.extend(items.into_iter().map(|(id, label)| {
                 let app = app.downgrade();
-                NyaMenuItem::action(label).on_click(move |_, _, cx| {
+                ZzClawMenuItem::action(label).on_click(move |_, _, cx| {
                     let key = WorkspaceTabId::Browser(id.clone()).layout_key();
                     let app = app.clone();
                     cx.defer(move |cx| {
@@ -623,7 +623,7 @@ impl ZzClawTermApp {
                     .capture_any_mouse_down(cx.listener(|_, _, window, _| {
                         crate::features::browser::focus_browser_chrome(window);
                     }))
-                    .child(NyaInput::new(&find)),
+                    .child(ZzClawInput::new(&find)),
             );
         }
         if let Some(found) = found {
@@ -643,7 +643,7 @@ impl ZzClawTermApp {
             );
         }
         row.child(
-            NyaIconButton::new(format!("browser-find-prev-{id}"), "icons/fe/arrow-left.svg")
+            ZzClawIconButton::new(format!("browser-find-prev-{id}"), "icons/fe/arrow-left.svg")
                 .size(px(22.))
                 .icon_size(px(12.))
                 .tooltip(t!("browser.findPrevious"))
@@ -657,7 +657,7 @@ impl ZzClawTermApp {
                 })),
         )
         .child(
-            NyaIconButton::new(
+            ZzClawIconButton::new(
                 format!("browser-find-next-{id}"),
                 "icons/fe/arrow-right.svg",
             )
@@ -674,7 +674,7 @@ impl ZzClawTermApp {
             })),
         )
         .child(
-            NyaIconButton::new(format!("browser-find-close-{id}"), "icons/fe/delete.svg")
+            ZzClawIconButton::new(format!("browser-find-close-{id}"), "icons/fe/delete.svg")
                 .size(px(22.))
                 .icon_size(px(12.))
                 .tooltip(t!("common.close"))

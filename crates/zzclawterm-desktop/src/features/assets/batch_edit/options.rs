@@ -7,10 +7,10 @@ use zzclawterm_core::{
     ConnectionBatchKind, Group, OtpEntry, ProxyConfig, RecordingMode, SavedConnection,
     SavedPassword, SshAgentEndpoint, SshAgentForwardingPolicy, SshKey,
 };
-use zzclawterm_ui::NyaSelectOption;
+use zzclawterm_ui::ZzClawSelectOption;
 use zzclawterm_ui::icons::{CONNECTION_ICON_OPTIONS, DEFAULT_CONNECTION_ICON};
 use rust_i18n::t;
-fn choice_options(choices: Vec<ConnectionEditorChoice>) -> Vec<NyaSelectOption> {
+fn choice_options(choices: Vec<ConnectionEditorChoice>) -> Vec<ZzClawSelectOption> {
     choices
         .into_iter()
         .filter_map(|choice| {
@@ -18,7 +18,7 @@ fn choice_options(choices: Vec<ConnectionEditorChoice>) -> Vec<NyaSelectOption> 
             if value.is_empty() {
                 return None;
             }
-            let mut option = NyaSelectOption::new(value, choice.label);
+            let mut option = ZzClawSelectOption::new(value, choice.label);
             if let Some(search_text) = choice.search_text {
                 option = option.search_text(search_text);
             }
@@ -30,35 +30,35 @@ fn choice_options(choices: Vec<ConnectionEditorChoice>) -> Vec<NyaSelectOption> 
         .collect()
 }
 
-pub(super) fn group_select_options(groups: &[Group]) -> Vec<NyaSelectOption> {
+pub(super) fn group_select_options(groups: &[Group]) -> Vec<ZzClawSelectOption> {
     let root = t!("assets.title").to_string();
-    let mut options = vec![NyaSelectOption::new("", root.clone())];
+    let mut options = vec![ZzClawSelectOption::new("", root.clone())];
     options.extend(
         zzclawterm_core::build_group_options(groups, &root)
             .into_iter()
             .map(|option| {
-                NyaSelectOption::new(option.group.id, option.path).search_text(option.search_text)
+                ZzClawSelectOption::new(option.group.id, option.path).search_text(option.search_text)
             }),
     );
     options
 }
 
-pub(super) fn icon_select_options() -> Vec<NyaSelectOption> {
+pub(super) fn icon_select_options() -> Vec<ZzClawSelectOption> {
     CONNECTION_ICON_OPTIONS
         .iter()
-        .map(|icon| NyaSelectOption::new(*icon, *icon))
+        .map(|icon| ZzClawSelectOption::new(*icon, *icon))
         .collect()
 }
 
-pub(super) fn encoding_select_options() -> Vec<NyaSelectOption> {
+pub(super) fn encoding_select_options() -> Vec<ZzClawSelectOption> {
     choice_options(options::encoding_choices(""))
 }
 
-pub(super) fn backspace_select_options() -> Vec<NyaSelectOption> {
+pub(super) fn backspace_select_options() -> Vec<ZzClawSelectOption> {
     choice_options(options::backspace_choices(""))
 }
 
-pub(super) fn android_quality_select_options() -> Vec<NyaSelectOption> {
+pub(super) fn android_quality_select_options() -> Vec<ZzClawSelectOption> {
     zzclawterm_core::models::android::ScreenQualityPreset::ALL
         .into_iter()
         .map(|preset| {
@@ -67,45 +67,45 @@ pub(super) fn android_quality_select_options() -> Vec<NyaSelectOption> {
                 zzclawterm_core::models::android::ScreenQualityPreset::Balanced => "balanced",
                 zzclawterm_core::models::android::ScreenQualityPreset::Sharp => "sharp",
             };
-            NyaSelectOption::new(value, t!(preset.label_key()))
+            ZzClawSelectOption::new(value, t!(preset.label_key()))
         })
         .collect()
 }
 
-pub(super) fn android_orientation_select_options() -> Vec<NyaSelectOption> {
+pub(super) fn android_orientation_select_options() -> Vec<ZzClawSelectOption> {
     zzclawterm_core::models::android::CaptureOrientation::ALL
         .into_iter()
         .map(|orientation| {
-            NyaSelectOption::new(orientation.server_value(), t!(orientation.label_key()))
+            ZzClawSelectOption::new(orientation.server_value(), t!(orientation.label_key()))
         })
         .collect()
 }
 
-pub(super) fn ftp_passive_select_options(selected: &str) -> Vec<NyaSelectOption> {
+pub(super) fn ftp_passive_select_options(selected: &str) -> Vec<ZzClawSelectOption> {
     choice_options(options::ftp_passive_mode_choices(selected))
 }
 
-pub(super) fn ftp_security_select_options(selected: &str) -> Vec<NyaSelectOption> {
+pub(super) fn ftp_security_select_options(selected: &str) -> Vec<ZzClawSelectOption> {
     choice_options(options::ftp_security_mode_choices(selected))
 }
 
-pub(super) fn ftp_tls_select_options(selected: &str) -> Vec<NyaSelectOption> {
+pub(super) fn ftp_tls_select_options(selected: &str) -> Vec<ZzClawSelectOption> {
     choice_options(options::ftp_tls_version_choices(selected))
 }
 
-pub(super) fn ftp_filename_encoding_select_options(selected: &str) -> Vec<NyaSelectOption> {
+pub(super) fn ftp_filename_encoding_select_options(selected: &str) -> Vec<ZzClawSelectOption> {
     choice_options(options::ftp_filename_encoding_choices(selected))
 }
 
-pub(super) fn ftp_filename_encoding_mode_select_options() -> Vec<NyaSelectOption> {
+pub(super) fn ftp_filename_encoding_mode_select_options() -> Vec<ZzClawSelectOption> {
     vec![
-        NyaSelectOption::new("auto", t!("dialog.filenameEncodingAuto")),
-        NyaSelectOption::new("utf8", t!("dialog.filenameEncodingForceUtf8")),
-        NyaSelectOption::new("custom", t!("dialog.filenameEncodingCustom")),
+        ZzClawSelectOption::new("auto", t!("dialog.filenameEncodingAuto")),
+        ZzClawSelectOption::new("utf8", t!("dialog.filenameEncodingForceUtf8")),
+        ZzClawSelectOption::new("custom", t!("dialog.filenameEncodingCustom")),
     ]
 }
 
-pub(super) fn ssh_profile_select_options() -> Vec<NyaSelectOption> {
+pub(super) fn ssh_profile_select_options() -> Vec<ZzClawSelectOption> {
     choice_options(options::ssh_profile_choices(
         zzclawterm_core::SshProfile::Standard,
     ))
@@ -113,32 +113,32 @@ pub(super) fn ssh_profile_select_options() -> Vec<NyaSelectOption> {
 
 pub(super) fn terminal_type_select_options(
     profile: zzclawterm_core::SshProfile,
-) -> Vec<NyaSelectOption> {
+) -> Vec<ZzClawSelectOption> {
     choice_options(options::ssh_terminal_type_choices(profile, None))
 }
 
-pub(super) fn sftp_cwd_follow_select_options() -> Vec<NyaSelectOption> {
+pub(super) fn sftp_cwd_follow_select_options() -> Vec<ZzClawSelectOption> {
     choice_options(options::sftp_cwd_follow_choices(""))
 }
 
-pub(super) fn sftp_filename_encoding_select_options() -> Vec<NyaSelectOption> {
+pub(super) fn sftp_filename_encoding_select_options() -> Vec<ZzClawSelectOption> {
     choice_options(options::sftp_filename_encoding_choices(""))
 }
 
-pub(super) fn sftp_pipeline_depth_select_options(selected: &str) -> Vec<NyaSelectOption> {
+pub(super) fn sftp_pipeline_depth_select_options(selected: &str) -> Vec<ZzClawSelectOption> {
     let depth = selected.trim().parse::<u32>().ok();
     choice_options(options::sftp_pipeline_depth_choices(depth))
 }
 
-pub(super) fn ssh_algorithm_mode_select_options() -> Vec<NyaSelectOption> {
+pub(super) fn ssh_algorithm_mode_select_options() -> Vec<ZzClawSelectOption> {
     choice_options(options::ssh_algorithm_mode_choices(""))
 }
 
-pub(super) fn rdp_certificate_policy_select_options() -> Vec<NyaSelectOption> {
+pub(super) fn rdp_certificate_policy_select_options() -> Vec<ZzClawSelectOption> {
     choice_options(options::rdp_certificate_policy_choices("prompt"))
 }
 
-pub(super) fn vnc_security_select_options() -> Vec<NyaSelectOption> {
+pub(super) fn vnc_security_select_options() -> Vec<ZzClawSelectOption> {
     choice_options(options::vnc_security_choices("auto"))
 }
 
@@ -146,7 +146,7 @@ pub(super) fn account_select_options(
     passwords: &[SavedPassword],
     kind: Option<ConnectionBatchKind>,
     selected: &str,
-) -> Vec<NyaSelectOption> {
+) -> Vec<ZzClawSelectOption> {
     let selected = (!selected.trim().is_empty()).then_some(selected);
     let choices = match kind {
         Some(ConnectionBatchKind::Rdp | ConnectionBatchKind::Vnc | ConnectionBatchKind::Spice) => {
@@ -157,12 +157,12 @@ pub(super) fn account_select_options(
     choice_options(choices)
 }
 
-pub(super) fn key_select_options(keys: &[SshKey], selected: &str) -> Vec<NyaSelectOption> {
+pub(super) fn key_select_options(keys: &[SshKey], selected: &str) -> Vec<ZzClawSelectOption> {
     let selected = (!selected.trim().is_empty()).then_some(selected);
     choice_options(options::ssh_key_choices(keys, selected))
 }
 
-pub(super) fn otp_select_options(entries: &[OtpEntry], selected: &str) -> Vec<NyaSelectOption> {
+pub(super) fn otp_select_options(entries: &[OtpEntry], selected: &str) -> Vec<ZzClawSelectOption> {
     let selected = (!selected.trim().is_empty()).then_some(selected);
     choice_options(options::otp_choices(entries, selected))
 }
@@ -170,7 +170,7 @@ pub(super) fn otp_select_options(entries: &[OtpEntry], selected: &str) -> Vec<Ny
 pub(super) fn proxy_select_options(
     proxies: &[ProxyConfig],
     selected: &str,
-) -> Vec<NyaSelectOption> {
+) -> Vec<ZzClawSelectOption> {
     let selected = (!selected.trim().is_empty()).then_some(selected);
     choice_options(options::proxy_choices(proxies, selected))
 }
@@ -180,7 +180,7 @@ pub(super) fn proxy_jump_select_options(
     groups: &[Group],
     selected: &str,
     selected_ids: &[String],
-) -> Vec<NyaSelectOption> {
+) -> Vec<ZzClawSelectOption> {
     let selected = (!selected.trim().is_empty()).then_some(selected);
     let mut choices = options::proxy_jump_choices(connections, groups, None, selected);
     choices.retain(|choice| {
@@ -192,7 +192,7 @@ pub(super) fn proxy_jump_select_options(
     choice_options(choices)
 }
 
-pub(super) fn ssh_agent_endpoint_select_options(selected: &str) -> Vec<NyaSelectOption> {
+pub(super) fn ssh_agent_endpoint_select_options(selected: &str) -> Vec<ZzClawSelectOption> {
     let endpoint = match selected {
         "environment" => SshAgentEndpoint::Environment {
             variable: String::new(),
@@ -207,7 +207,7 @@ pub(super) fn ssh_agent_endpoint_select_options(selected: &str) -> Vec<NyaSelect
     choice_options(options::ssh_agent_endpoint_choices(&endpoint))
 }
 
-pub(super) fn ssh_agent_policy_select_options(selected: &str) -> Vec<NyaSelectOption> {
+pub(super) fn ssh_agent_policy_select_options(selected: &str) -> Vec<ZzClawSelectOption> {
     let policy = if selected == "all" {
         SshAgentForwardingPolicy::All
     } else {
@@ -218,23 +218,23 @@ pub(super) fn ssh_agent_policy_select_options(selected: &str) -> Vec<NyaSelectOp
     choice_options(options::ssh_agent_forwarding_policy_choices(&policy))
 }
 
-pub(super) fn rdp_backend_select_options(selected: &str) -> Vec<NyaSelectOption> {
+pub(super) fn rdp_backend_select_options(selected: &str) -> Vec<ZzClawSelectOption> {
     choice_options(options::rdp_backend_choices(selected, selected == "mstsc"))
 }
 
-pub(super) fn rdp_display_mode_select_options(selected: &str) -> Vec<NyaSelectOption> {
+pub(super) fn rdp_display_mode_select_options(selected: &str) -> Vec<ZzClawSelectOption> {
     choice_options(options::rdp_display_mode_choices(selected))
 }
 
-pub(super) fn rdp_audio_select_options(selected: &str) -> Vec<NyaSelectOption> {
+pub(super) fn rdp_audio_select_options(selected: &str) -> Vec<ZzClawSelectOption> {
     choice_options(options::rdp_audio_choices(selected))
 }
 
-pub(super) fn vnc_scale_select_options(selected: &str) -> Vec<NyaSelectOption> {
+pub(super) fn vnc_scale_select_options(selected: &str) -> Vec<ZzClawSelectOption> {
     choice_options(options::vnc_scale_choices(selected))
 }
 
-pub(super) fn recording_mode_select_options(selected: &str) -> Vec<NyaSelectOption> {
+pub(super) fn recording_mode_select_options(selected: &str) -> Vec<ZzClawSelectOption> {
     let mode = if selected == "raw" {
         RecordingMode::Raw
     } else {
@@ -247,31 +247,31 @@ pub(super) fn serial_port_select_options(
     ports: &[zzclawterm_transport::SerialPortInfo],
     in_use: &std::collections::HashSet<String>,
     selected: &str,
-) -> Vec<NyaSelectOption> {
+) -> Vec<ZzClawSelectOption> {
     choice_options(options::serial_port_choices(ports, in_use, selected))
 }
 
-pub(super) fn baud_rate_select_options(selected: &str) -> Vec<NyaSelectOption> {
+pub(super) fn baud_rate_select_options(selected: &str) -> Vec<ZzClawSelectOption> {
     choice_options(options::baud_rate_choices(selected))
 }
 
-pub(super) fn data_bits_select_options(selected: &str) -> Vec<NyaSelectOption> {
+pub(super) fn data_bits_select_options(selected: &str) -> Vec<ZzClawSelectOption> {
     choice_options(options::data_bits_choices(selected))
 }
 
-pub(super) fn parity_select_options(selected: &str) -> Vec<NyaSelectOption> {
+pub(super) fn parity_select_options(selected: &str) -> Vec<ZzClawSelectOption> {
     choice_options(options::parity_choices(selected))
 }
 
-pub(super) fn stop_bits_select_options(selected: &str) -> Vec<NyaSelectOption> {
+pub(super) fn stop_bits_select_options(selected: &str) -> Vec<ZzClawSelectOption> {
     choice_options(options::stop_bits_choices(selected))
 }
 
-pub(super) fn flow_control_select_options(selected: &str) -> Vec<NyaSelectOption> {
+pub(super) fn flow_control_select_options(selected: &str) -> Vec<ZzClawSelectOption> {
     choice_options(options::flow_control_choices(selected))
 }
 
-pub(super) fn telnet_enter_select_options(selected: &str) -> Vec<NyaSelectOption> {
+pub(super) fn telnet_enter_select_options(selected: &str) -> Vec<ZzClawSelectOption> {
     choice_options(options::telnet_enter_choices(selected))
 }
 
@@ -291,8 +291,8 @@ pub(super) fn batch_kind_label(kind: ConnectionBatchKind) -> SharedString {
         ConnectionBatchKind::Browser => "Browser".into(),
     }
 }
-pub(super) fn scope_select_options(draft: &AssetBatchEditDraft) -> Vec<NyaSelectOption> {
-    std::iter::once(NyaSelectOption::new(
+pub(super) fn scope_select_options(draft: &AssetBatchEditDraft) -> Vec<ZzClawSelectOption> {
+    std::iter::once(ZzClawSelectOption::new(
         "common",
         t!("assets.batch.scopeCommon"),
     ))
@@ -303,7 +303,7 @@ pub(super) fn scope_select_options(draft: &AssetBatchEditDraft) -> Vec<NyaSelect
             .find(|(kind, _)| *kind == tab.batch_kind())
             .map(|(_, count)| *count)
             .unwrap_or(0);
-        NyaSelectOption::new(
+        ZzClawSelectOption::new(
             batch_kind_value(tab.batch_kind()),
             format!("{} ({count})", tab.label()),
         )

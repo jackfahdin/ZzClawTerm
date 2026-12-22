@@ -8,7 +8,7 @@ use gpui::{
 };
 use zzclawterm_core::truncate_preview;
 use zzclawterm_ui::{
-    NyaCommand, NyaCommandItem, command_row_highlight_index, command_row_selection_wash,
+    ZzClawCommand, ZzClawCommandItem, command_row_highlight_index, command_row_selection_wash,
 };
 
 use crate::features::ZzClawTermApp;
@@ -25,7 +25,7 @@ enum QuickSwitchBadge {
 
 struct QuickSwitchView {
     app: gpui::WeakEntity<ZzClawTermApp>,
-    command: Entity<zzclawterm_ui::NyaCommandState>,
+    command: Entity<zzclawterm_ui::ZzClawCommandState>,
     _observations: Vec<gpui::Subscription>,
     dirty: bool,
     connection_revision: Option<u64>,
@@ -44,7 +44,7 @@ struct QuickSwitchView {
 impl ZzClawTermApp {
     pub(in crate::features) fn new_quick_switch_view(
         &self,
-        command: Entity<zzclawterm_ui::NyaCommandState>,
+        command: Entity<zzclawterm_ui::ZzClawCommandState>,
         cx: &mut Context<Self>,
     ) -> gpui::AnyView {
         let app = cx.entity();
@@ -193,7 +193,7 @@ impl Render for QuickSwitchView {
                     | QuickSwitchItem::Extension { .. } => QuickSwitchBadge::None,
                 };
                 let row_title = title.clone();
-                NyaCommandItem::new()
+                ZzClawCommandItem::new()
                     .label(title)
                     .keywords([search_text])
                     .child(move |window, _| {
@@ -269,7 +269,7 @@ impl Render for QuickSwitchView {
             t!("sessionQuickSwitcher.noMatches")
         };
 
-        let command = NyaCommand::new(&command_state)
+        let command = ZzClawCommand::new(&command_state)
             .items(command_items)
             .filterable(false)
             .bordered(false)
@@ -407,7 +407,7 @@ mod tests {
         AppContext as _, Context, Entity, IntoElement, Render, TestAppContext, Window, div,
         prelude::*, px,
     };
-    use zzclawterm_ui::{NyaCommandIndex, NyaCommandState};
+    use zzclawterm_ui::{ZzClawCommandIndex, ZzClawCommandState};
 
     struct Host(Entity<QuickSwitchView>);
     impl Render for Host {
@@ -424,7 +424,7 @@ mod tests {
         let app = app_with_visible_local_session(&mut cx, root.path(), "local");
         app.update(&mut cx, |app, cx| app.sync_component_theme(cx));
         let (host, vcx) = cx.add_window_view(|window, cx| {
-            let command = cx.new(|cx| NyaCommandState::new(window, cx));
+            let command = cx.new(|cx| ZzClawCommandState::new(window, cx));
             let view = app.update(cx, |app, cx| app.new_quick_switch_view(command, cx));
             Host(view.downcast::<QuickSwitchView>().ok().unwrap())
         });
@@ -457,7 +457,7 @@ mod tests {
                 let command = view.read(cx).command.clone();
                 command.update(cx, |command, cx| {
                     command.set_selected_index(
-                        Some(NyaCommandIndex {
+                        Some(ZzClawCommandIndex {
                             section: 0,
                             row: index,
                         }),

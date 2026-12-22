@@ -1,7 +1,7 @@
 use gpui::{
     AnyElement, Context, IntoElement, MouseButton, SharedString, div, prelude::*, px, rgb, svg,
 };
-use zzclawterm_ui::{NyaContextMenu, NyaIconButton, NyaMenuItem};
+use zzclawterm_ui::{ZzClawContextMenu, ZzClawIconButton, ZzClawMenuItem};
 use rust_i18n::t;
 
 use crate::features::ZzClawTermApp;
@@ -217,7 +217,7 @@ impl ZzClawTermApp {
             .on_mouse_down(MouseButton::Right, |_, _, cx| cx.stop_propagation())
             .on_click(|_, _, cx| cx.stop_propagation())
             .child(
-                NyaIconButton::new(format!("session-tab-sync-receive-box-{root}"), icon)
+                ZzClawIconButton::new(format!("session-tab-sync-receive-box-{root}"), icon)
                     .size(px(24.))
                     .radius(px(4.))
                     .content(glyph)
@@ -242,7 +242,7 @@ impl ZzClawTermApp {
                     })),
             );
         let app = cx.weak_entity();
-        NyaContextMenu::new_dynamic(button, move |_, cx| {
+        ZzClawContextMenu::new_dynamic(button, move |_, cx| {
             app.update(cx, |app, cx| app.sync_tab_menu(&root, cx))
                 .unwrap_or_default()
         })
@@ -256,7 +256,7 @@ impl ZzClawTermApp {
         action: SyncTabAction,
         label: String,
         cx: &Context<Self>,
-    ) -> NyaMenuItem {
+    ) -> ZzClawMenuItem {
         let target = SyncTabTarget {
             root: scope.0.to_string(),
             ids: scope.1,
@@ -268,7 +268,7 @@ impl ZzClawTermApp {
                 .map(|group| group.id.clone()),
         };
         let app = cx.weak_entity();
-        NyaMenuItem::action(label).on_click(move |_, _, cx| {
+        ZzClawMenuItem::action(label).on_click(move |_, _, cx| {
             let _ = app.update(cx, |app, cx| {
                 app.apply_sync_tab_action(&target, &action, cx)
             });
@@ -330,7 +330,7 @@ impl ZzClawTermApp {
         root: &str,
         pane: &TabSyncPane,
         cx: &Context<Self>,
-    ) -> Vec<NyaMenuItem> {
+    ) -> Vec<ZzClawMenuItem> {
         let Some(group) = pane.groups.iter().find(|group| group.enabled) else {
             return vec![self.sync_tab_action_item(
                 (root, vec![pane.id.clone()]),
@@ -341,7 +341,7 @@ impl ZzClawTermApp {
             )];
         };
         vec![
-            NyaMenuItem::label(group.name.clone())
+            ZzClawMenuItem::label(group.name.clone())
                 .icon(SYNC_ICON)
                 .icon_color(group.color),
             self.sync_tab_action_item(
@@ -371,7 +371,7 @@ impl ZzClawTermApp {
         ]
     }
 
-    fn sync_tab_menu(&self, root: &str, cx: &Context<Self>) -> Vec<NyaMenuItem> {
+    fn sync_tab_menu(&self, root: &str, cx: &Context<Self>) -> Vec<ZzClawMenuItem> {
         let ids = self.sync_tab_terminal_ids(root);
         let Some(state) = self.sync_input.tab_sync_state(&ids) else {
             return Vec::new();
@@ -394,7 +394,7 @@ impl ZzClawTermApp {
         if state.broadcast {
             items.insert(
                 0,
-                NyaMenuItem::label(t!("menu.broadcastToAll").to_string())
+                ZzClawMenuItem::label(t!("menu.broadcastToAll").to_string())
                     .icon(SYNC_ICON)
                     .icon_color(self.theme_palette().link),
             );
@@ -402,7 +402,7 @@ impl ZzClawTermApp {
             items.extend(self.sync_tab_pane_menu(root, &state.panes[0], cx));
         } else {
             for (index, pane) in state.panes.iter().enumerate() {
-                items.push(NyaMenuItem::submenu(
+                items.push(ZzClawMenuItem::submenu(
                     t!(
                         "syncTab.pane",
                         index = index + 1,
@@ -413,10 +413,10 @@ impl ZzClawTermApp {
                 ));
             }
         }
-        items.push(NyaMenuItem::separator());
+        items.push(ZzClawMenuItem::separator());
         let app = cx.weak_entity();
         items.push(
-            NyaMenuItem::action(t!("syncTab.manage").to_string()).on_click(move |_, window, cx| {
+            ZzClawMenuItem::action(t!("syncTab.manage").to_string()).on_click(move |_, window, cx| {
                 let _ = app.update(cx, |app, cx| app.open_sync_groups(window, cx));
             }),
         );

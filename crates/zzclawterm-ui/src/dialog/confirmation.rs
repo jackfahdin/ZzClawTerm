@@ -6,7 +6,7 @@ use gpui::{
 };
 use gpui_kit::component::ActiveTheme as _;
 
-use crate::tooltip::NyaTooltip;
+use crate::tooltip::ZzClawTooltip;
 use crate::typography::{UI_BODY_REMS, UI_COMPACT_REMS};
 
 #[derive(Clone, IntoElement)]
@@ -126,7 +126,7 @@ impl RenderOnce for ConfirmationBody {
                                 .text_ellipsis_middle()
                                 .child(value)
                                 .tooltip(move |window, cx| {
-                                    NyaTooltip::new(full_value.clone()).build(window, cx)
+                                    ZzClawTooltip::new(full_value.clone()).build(window, cx)
                                 }),
                         ),
                 );

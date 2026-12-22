@@ -6,8 +6,8 @@ use gpui::{
 };
 use zzclawterm_core::{AgentCommandExecutionMode, AiAgentKind, AiMode};
 use zzclawterm_ui::{
-    NyaButton, NyaButtonVariant, NyaDropdownMenu, NyaInputShell, NyaMenuAnchor, NyaMenuItem,
-    NyaScrollable, NyaSearchInput, NyaTabItem, NyaTabs,
+    ZzClawButton, ZzClawButtonVariant, ZzClawDropdownMenu, ZzClawInputShell, ZzClawMenuAnchor, ZzClawMenuItem,
+    ZzClawScrollable, ZzClawSearchInput, ZzClawTabItem, ZzClawTabs,
 };
 use rust_i18n::t;
 
@@ -41,7 +41,7 @@ impl AiPanel {
         let scroll_context = limits
             .is_some_and(|limits| self.composer_layout.context_height + minimum > limits.editable);
         let paste_panel = cx.weak_entity();
-        let prompt_input = NyaInputShell::new("ai.chat.prompt", &snapshot.prompt_input)
+        let prompt_input = ZzClawInputShell::new("ai.chat.prompt", &snapshot.prompt_input)
             .metrics(metrics)
             .multi_line()
             .on_paste(move |_, cx| {
@@ -88,7 +88,7 @@ impl AiPanel {
             )
             .into_any_element();
         let model_search_input = snapshot.model_search_input.as_ref().map(|field| {
-            NyaSearchInput::new("ai-model-search", field)
+            ZzClawSearchInput::new("ai-model-search", field)
                 .metrics(metrics)
                 .into_any_element()
         });
@@ -110,11 +110,11 @@ impl AiPanel {
         } else {
             self.ai_model_selector(snapshot, cx).into_any_element()
         };
-        let attachment = NyaDropdownMenu::new("ai-add-attachment")
+        let attachment = ZzClawDropdownMenu::new("ai-add-attachment")
             .icon("icons/plus.svg")
             .tooltip(t!("ai.attachFile"))
             .disabled(composer_disabled || snapshot.running)
-            .anchor(NyaMenuAnchor::BottomLeft)
+            .anchor(ZzClawMenuAnchor::BottomLeft)
             .on_trigger(cx.listener(|panel, _, _, cx| {
                 panel.with_app(cx, |app, _| app.ai.close_transient_menus());
             }))
@@ -122,7 +122,7 @@ impl AiPanel {
                 [false, true]
                     .into_iter()
                     .map(|images| {
-                        NyaMenuItem::action(if images {
+                        ZzClawMenuItem::action(if images {
                             t!("ai.attachImage")
                         } else {
                             t!("ai.attachFile")
@@ -135,12 +135,12 @@ impl AiPanel {
                     .collect::<Vec<_>>(),
             )
             .into_any_element();
-        let mention = NyaButton::new("ai-mention-session", "@")
+        let mention = ZzClawButton::new("ai-mention-session", "@")
             .small()
             .compact()
             .height(px(control_height))
             .width(px(control_height))
-            .variant(NyaButtonVariant::Ghost)
+            .variant(ZzClawButtonVariant::Ghost)
             .tooltip(t!("ai.context.addTarget"))
             .disabled(composer_disabled || snapshot.running)
             .on_click(cx.listener(|panel, _, window, cx| {
@@ -459,10 +459,10 @@ impl AiPanel {
     ) -> AnyElement {
         let metrics = snapshot.chrome.metrics;
         let restore = snapshot.last_agent_kind.clone();
-        let tabs = NyaTabs::new("ai-work-mode-selector")
+        let tabs = ZzClawTabs::new("ai-work-mode-selector")
             .metrics(metrics)
-            .item(NyaTabItem::new(t!("ai.modeAsk")))
-            .item(NyaTabItem::new(t!("ai.modeAgent")))
+            .item(ZzClawTabItem::new(t!("ai.modeAsk")))
+            .item(ZzClawTabItem::new(t!("ai.modeAgent")))
             .selected_index(usize::from(snapshot.agent_mode))
             .on_select(cx.listener(move |panel, index: &usize, window, cx| {
                 panel.with_app(cx, |app, cx| {
@@ -523,7 +523,7 @@ impl AiPanel {
                 } else {
                     format!("{name} · {}", t!("ai.agentKindDisabled"))
                 };
-                NyaMenuItem::action(label)
+                ZzClawMenuItem::action(label)
                     .checked(selected)
                     .disabled(!enabled)
                     .on_click(cx.listener(move |panel, _, window, cx| {
@@ -536,11 +536,11 @@ impl AiPanel {
                     }))
             })
             .collect::<Vec<_>>();
-        let menu = NyaDropdownMenu::new("ai-agent-kind-selector");
+        let menu = ZzClawDropdownMenu::new("ai-agent-kind-selector");
         let menu = if width.is_some() {
             menu.select_trigger().label(snapshot.agent_label.clone())
         } else {
-            menu.variant(NyaButtonVariant::Ghost)
+            menu.variant(ZzClawButtonVariant::Ghost)
                 .icon("icons/chevron-down.svg")
         };
         div()
@@ -550,7 +550,7 @@ impl AiPanel {
             .w(width.unwrap_or(px(control_height)))
             .flex_none()
             .child(
-                menu.anchor(NyaMenuAnchor::BottomLeft)
+                menu.anchor(ZzClawMenuAnchor::BottomLeft)
                     .on_trigger(cx.listener(|panel, _, _, cx| {
                         panel.with_app(cx, |app, cx| {
                             app.ai.close_transient_menus();
@@ -589,14 +589,14 @@ impl AiPanel {
         } else {
             full_label.clone()
         };
-        let mut button = NyaButton::new("ai-execution-mode-chip", label)
+        let mut button = ZzClawButton::new("ai-execution-mode-chip", label)
             .metrics(snapshot.chrome.metrics)
             .small()
             .compact()
             .height(px(control_height))
             .icon(icon)
             .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
-            .variant(NyaButtonVariant::Ghost)
+            .variant(ZzClawButtonVariant::Ghost)
             .selected(snapshot.execution_menu_open)
             .disabled(snapshot.running)
             .tooltip(format!(

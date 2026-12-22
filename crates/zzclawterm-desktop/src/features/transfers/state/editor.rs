@@ -9,8 +9,8 @@ use zzclawterm_files::remote_file::RemoteTextRevision;
 use zzclawterm_files::remote_file::{RemoteTextDocument, RemoteTextGeneration, RemoteTextWriteResult};
 #[cfg(test)]
 use zzclawterm_files::sftp::SftpWriteTextResult;
-use zzclawterm_ui::document_snapshot::NyaDocumentSnapshot;
-use zzclawterm_ui::{ChildWindowSlot, NyaWindowHandle};
+use zzclawterm_ui::document_snapshot::ZzClawDocumentSnapshot;
+use zzclawterm_ui::{ChildWindowSlot, ZzClawWindowHandle};
 
 #[cfg(test)]
 use super::{
@@ -656,7 +656,7 @@ impl TransferFeatureState {
     pub(in crate::features) fn sync_editor_content(
         &mut self,
         tab_id: &str,
-        content: impl Into<NyaDocumentSnapshot>,
+        content: impl Into<ZzClawDocumentSnapshot>,
     ) -> bool {
         let Some(workspace) = self.editor.workspace.as_mut() else {
             return false;
@@ -687,7 +687,7 @@ impl TransferFeatureState {
         true
     }
 
-    pub(in crate::features) fn editor_window(&self) -> Option<NyaWindowHandle> {
+    pub(in crate::features) fn editor_window(&self) -> Option<ZzClawWindowHandle> {
         self.editor.window.handle()
     }
 
@@ -705,14 +705,14 @@ impl TransferFeatureState {
 
     pub(in crate::features::transfers) fn finish_editor_window_open(
         &mut self,
-        handle: NyaWindowHandle,
+        handle: ZzClawWindowHandle,
     ) {
         self.editor.window.finish_open(handle);
     }
 
     pub(in crate::features::transfers) fn finish_editor_window_activation(
         &mut self,
-        handle: NyaWindowHandle,
+        handle: ZzClawWindowHandle,
         activated: bool,
     ) -> bool {
         self.editor.window.cancel_open();
@@ -730,7 +730,7 @@ impl TransferFeatureState {
 
     pub(in crate::features::transfers) fn clear_editor_window_if(
         &mut self,
-        handle: NyaWindowHandle,
+        handle: ZzClawWindowHandle,
     ) -> bool {
         self.editor.window.clear_if(handle)
     }

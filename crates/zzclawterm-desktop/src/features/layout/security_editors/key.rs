@@ -1,8 +1,8 @@
 use gpui::{AnyElement, Context, FontWeight, IntoElement, KeyDownEvent, div, prelude::*, px, rgb};
 use zzclawterm_transport::ssh_keys::{SshKeyAlgorithm, SshPrivateKeyFormat};
 use zzclawterm_ui::{
-    NyaButton, NyaButtonVariant, NyaCheckbox, NyaDialogFooter, NyaInputKind, NyaScrollable,
-    NyaSelectableText, NyaTabItem, NyaTabs,
+    ZzClawButton, ZzClawButtonVariant, ZzClawCheckbox, ZzClawDialogFooter, ZzClawInputKind, ZzClawScrollable,
+    ZzClawSelectableText, ZzClawTabItem, ZzClawTabs,
 };
 use rust_i18n::t;
 
@@ -52,7 +52,7 @@ impl ZzClawTermApp {
                             .child(t!("settings.privateKey")),
                     )
                     .child(
-                        zzclawterm_ui::NyaIconButton::new(
+                        zzclawterm_ui::ZzClawIconButton::new(
                             "security-private-key-copy",
                             "icons/copy.svg",
                         )
@@ -84,7 +84,7 @@ impl ZzClawTermApp {
                             if let Some(error) = error {
                                 this.child(error)
                             } else {
-                                this.child(NyaSelectableText::new(
+                                this.child(ZzClawSelectableText::new(
                                     "security-private-key-selectable-content",
                                     value,
                                 ))
@@ -124,10 +124,10 @@ impl ZzClawTermApp {
             } else {
                 t!("securityAuth.done")
             };
-            NyaDialogFooter::new(t!("common.close").to_string(), primary_label.to_string())
+            ZzClawDialogFooter::new(t!("common.close").to_string(), primary_label.to_string())
                 .show_cancel(false)
                 .leading_action(
-                    NyaButton::new("ssh-export-public", t!("securityAuth.exportPublic"))
+                    ZzClawButton::new("ssh-export-public", t!("securityAuth.exportPublic"))
                         .height(px(34.))
                         .disabled(busy)
                         .on_click(cx.listener(|app, _, window, cx| {
@@ -135,7 +135,7 @@ impl ZzClawTermApp {
                         })),
                 )
                 .leading_action(
-                    NyaButton::new("ssh-export-private", t!("securityAuth.exportPrivate"))
+                    ZzClawButton::new("ssh-export-private", t!("securityAuth.exportPrivate"))
                         .height(px(34.))
                         .disabled(busy)
                         .on_click(cx.listener(|app, _, window, cx| {
@@ -156,7 +156,7 @@ impl ZzClawTermApp {
             } else {
                 t!("common.save")
             };
-            NyaDialogFooter::new(t!("common.cancel").to_string(), action_label.to_string())
+            ZzClawDialogFooter::new(t!("common.cancel").to_string(), action_label.to_string())
                 .disabled(busy)
                 .action_disabled(busy)
                 .loading(busy)
@@ -192,11 +192,11 @@ impl ZzClawTermApp {
                         .w(px(160.))
                         .debug_selector(|| "security-key-material-mode".to_string())
                         .child(
-                            NyaTabs::new("security-key-material-mode")
+                            ZzClawTabs::new("security-key-material-mode")
                                 .items([
-                                    NyaTabItem::new(t!("settings.keyInputContentMode"))
+                                    ZzClawTabItem::new(t!("settings.keyInputContentMode"))
                                         .disabled(busy),
-                                    NyaTabItem::new(t!("settings.keyInputFileMode")).disabled(busy),
+                                    ZzClawTabItem::new(t!("settings.keyInputFileMode")).disabled(busy),
                                 ])
                                 .selected_index(selected)
                                 .on_select(cx.listener(|this, index, _, cx| {
@@ -230,11 +230,11 @@ impl ZzClawTermApp {
                         .w_full()
                         .debug_selector(|| "security-key-material-mode".to_string())
                         .child(
-                            NyaTabs::new("security-key-material-mode")
+                            ZzClawTabs::new("security-key-material-mode")
                                 .items([
-                                    NyaTabItem::new(t!("securityAuth.sourcePaste")).disabled(busy),
-                                    NyaTabItem::new(t!("securityAuth.sourceFile")).disabled(busy),
-                                    NyaTabItem::new(t!("securityAuth.sourceGenerate"))
+                                    ZzClawTabItem::new(t!("securityAuth.sourcePaste")).disabled(busy),
+                                    ZzClawTabItem::new(t!("securityAuth.sourceFile")).disabled(busy),
+                                    ZzClawTabItem::new(t!("securityAuth.sourceGenerate"))
                                         .disabled(busy),
                                 ])
                                 .selected_index(selected)
@@ -299,10 +299,10 @@ impl ZzClawTermApp {
                                 .gap_2()
                                 .child(
                                     div().min_w_0().flex_1().child(
-                                        NyaTabs::new("ssh-algorithm")
+                                        ZzClawTabs::new("ssh-algorithm")
                                             .items(
                                                 ["Ed25519", "RSA"].map(|label| {
-                                                    NyaTabItem::new(label).disabled(busy)
+                                                    ZzClawTabItem::new(label).disabled(busy)
                                                 }),
                                             )
                                             .selected_index(usize::from(rsa))
@@ -319,9 +319,9 @@ impl ZzClawTermApp {
                                 .when(rsa, |row| {
                                     row.child(
                                         div().w(px(160.)).child(
-                                            NyaTabs::new("ssh-bits")
+                                            ZzClawTabs::new("ssh-bits")
                                                 .items(["3072", "4096"].map(|label| {
-                                                    NyaTabItem::new(label).disabled(busy)
+                                                    ZzClawTabItem::new(label).disabled(busy)
                                                 }))
                                                 .selected_index(usize::from(
                                                     editor.algorithm == SshKeyAlgorithm::Rsa4096,
@@ -365,7 +365,7 @@ impl ZzClawTermApp {
                         cx,
                     ))
                     .child(
-                        NyaCheckbox::new("ssh-remember")
+                        ZzClawCheckbox::new("ssh-remember")
                             .label(t!("securityAuth.rememberKeyPassword"))
                             .checked(editor.remember_passphrase)
                             .disabled(busy)
@@ -375,7 +375,7 @@ impl ZzClawTermApp {
                     )
                 })
                 .child(
-                    NyaCheckbox::new("ssh-file")
+                    ZzClawCheckbox::new("ssh-file")
                         .label(t!("securityAuth.alsoSaveKey"))
                         .checked(editor.save_file)
                         .disabled(busy)
@@ -401,10 +401,10 @@ impl ZzClawTermApp {
                                     .child(t!("securityAuth.privateFormat")),
                             )
                             .child(
-                                NyaTabs::new("ssh-format")
+                                ZzClawTabs::new("ssh-format")
                                     .items(
                                         formats.iter().map(|(_, label)| {
-                                            NyaTabItem::new(*label).disabled(busy)
+                                            ZzClawTabItem::new(*label).disabled(busy)
                                         }),
                                     )
                                     .selected_index(format_index)
@@ -439,7 +439,7 @@ impl ZzClawTermApp {
                                 TextInputSetup {
                                     placeholder: t!("settings.keyContentPlaceholder").into(),
                                     masked: false,
-                                    kind: NyaInputKind::Text,
+                                    kind: ZzClawInputKind::Text,
                                     multi_line: true,
                                     submit_on_enter: false,
                                     code: false,
@@ -464,7 +464,7 @@ impl ZzClawTermApp {
                                         cx,
                                     )))
                                     .child(
-                                        NyaButton::new(
+                                        ZzClawButton::new(
                                             "security-key-browse",
                                             t!("securityAuth.browse"),
                                         )
@@ -516,13 +516,13 @@ impl ZzClawTermApp {
                                             .gap_1p5()
                                             .child(
                                                 div().w(px(160.)).child(
-                                                    NyaTabs::new("security-cert-material-mode")
+                                                    ZzClawTabs::new("security-cert-material-mode")
                                                         .items([
-                                                            NyaTabItem::new(t!(
+                                                            ZzClawTabItem::new(t!(
                                                                 "settings.keyInputContentMode"
                                                             ))
                                                             .disabled(busy),
-                                                            NyaTabItem::new(t!(
+                                                            ZzClawTabItem::new(t!(
                                                                 "settings.keyInputFileMode"
                                                             ))
                                                             .disabled(busy),
@@ -542,12 +542,12 @@ impl ZzClawTermApp {
                                             )
                                             .when(can_collapse_cert, |row| {
                                                 row.child(
-                                                    NyaButton::new(
+                                                    ZzClawButton::new(
                                                         "security-key-remove-cert",
                                                         t!("securityAuth.removeCertificate"),
                                                     )
                                                     .small()
-                                                    .variant(NyaButtonVariant::Ghost)
+                                                    .variant(ZzClawButtonVariant::Ghost)
                                                     .disabled(busy)
                                                     .on_click(cx.listener(|this, _, _, cx| {
                                                         this.toggle_security_key_certificate(cx);
@@ -565,7 +565,7 @@ impl ZzClawTermApp {
                                     TextInputSetup {
                                         placeholder: t!("settings.certContentPlaceholder").into(),
                                         masked: false,
-                                        kind: NyaInputKind::Text,
+                                        kind: ZzClawInputKind::Text,
                                         multi_line: true,
                                         submit_on_enter: false,
                                         code: false,
@@ -592,7 +592,7 @@ impl ZzClawTermApp {
                                             ),
                                         ))
                                         .child(
-                                            NyaButton::new(
+                                            ZzClawButton::new(
                                                 "security-cert-browse",
                                                 t!("securityAuth.browse"),
                                             )
@@ -685,7 +685,7 @@ impl ZzClawTermApp {
                             .font_family(crate::features::shell::gpui_code_font_family())
                             .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                             .text_color(rgb(palette.text_muted))
-                            .child(NyaSelectableText::new(
+                            .child(ZzClawSelectableText::new(
                                 "ssh-fingerprint",
                                 summary.fingerprint,
                             )),
@@ -709,7 +709,7 @@ impl ZzClawTermApp {
                                     .child(t!("securityAuth.publicKey")),
                             )
                             .child(
-                                NyaButton::new("ssh-copy", t!("securityAuth.copyPublicKey"))
+                                ZzClawButton::new("ssh-copy", t!("securityAuth.copyPublicKey"))
                                     .small()
                                     .icon("icons/copy.svg")
                                     .on_click(cx.listener(move |app, _, window, cx| {
@@ -735,7 +735,7 @@ impl ZzClawTermApp {
                             .font_family(crate::features::shell::gpui_code_font_family())
                             .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                             .text_color(rgb(palette.text))
-                            .child(NyaSelectableText::new("ssh-public", summary.public_key)),
+                            .child(ZzClawSelectableText::new("ssh-public", summary.public_key)),
                     ),
             )
             .child(
@@ -750,10 +750,10 @@ impl ZzClawTermApp {
                             .child(t!("securityAuth.privateFormat")),
                     )
                     .child(
-                        NyaTabs::new("ssh-format")
+                        ZzClawTabs::new("ssh-format")
                             .items(
                                 formats.iter().map(|(_, label)| {
-                                    NyaTabItem::new(label.clone()).disabled(busy)
+                                    ZzClawTabItem::new(label.clone()).disabled(busy)
                                 }),
                             )
                             .selected_index(format_index)

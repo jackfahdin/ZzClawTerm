@@ -6,7 +6,7 @@ use gpui::{
 };
 use zzclawterm_android::adb::client::DeviceStatus;
 use zzclawterm_core::temporary_connection::parse_temporary_adb_link;
-use zzclawterm_ui::NyaSelectOption;
+use zzclawterm_ui::ZzClawSelectOption;
 
 use crate::features::android::labels::device_status_label;
 use crate::features::{ZzClawTermApp, text_inputs::TextInputSetup};
@@ -49,12 +49,12 @@ impl ZzClawTermApp {
                     .child(div().w(px(128.)).child(self.form_select_control(
                         "temporary-link-protocol",
                         vec![
-                            NyaSelectOption::new("mosh", "Mosh"),
-                            NyaSelectOption::new("et", "ET"),
-                            NyaSelectOption::new("ssh", t!("temporarySsh.protocolSsh")),
-                            NyaSelectOption::new("telnet", t!("temporarySsh.protocolTelnet")),
-                            NyaSelectOption::new("serial", t!("temporarySsh.protocolSerial")),
-                            NyaSelectOption::new("adb", "ADB"),
+                            ZzClawSelectOption::new("mosh", "Mosh"),
+                            ZzClawSelectOption::new("et", "ET"),
+                            ZzClawSelectOption::new("ssh", t!("temporarySsh.protocolSsh")),
+                            ZzClawSelectOption::new("telnet", t!("temporarySsh.protocolTelnet")),
+                            ZzClawSelectOption::new("serial", t!("temporarySsh.protocolSerial")),
+                            ZzClawSelectOption::new("adb", "ADB"),
                         ],
                         Some(protocol.as_str().to_string()),
                         false,
@@ -99,7 +99,7 @@ impl ZzClawTermApp {
                                         }
                                         None => port.port_name.clone(),
                                     };
-                                    NyaSelectOption::new(port.port_name.clone(), label)
+                                    ZzClawSelectOption::new(port.port_name.clone(), label)
                                         .disabled(self.serial_port_in_use(&port.port_name))
                                 })
                                 .collect::<Vec<_>>();
@@ -147,7 +147,7 @@ impl ZzClawTermApp {
                                 Some(model) => format!("{model} · {} · {status}", device.serial),
                                 None => format!("{} · {status}", device.serial),
                             };
-                            NyaSelectOption::new(device.serial, label)
+                            ZzClawSelectOption::new(device.serial, label)
                                 .disabled(device.status != DeviceStatus::Online)
                         })
                         .collect();

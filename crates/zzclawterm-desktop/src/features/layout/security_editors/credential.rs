@@ -7,7 +7,7 @@ use std::borrow::Cow;
 use gpui::{Context, IntoElement, KeyDownEvent, div, prelude::*, rgb};
 use zzclawterm_core::models::credentials::CredentialAuthSource;
 use zzclawterm_core::validate_prompt_regex;
-use zzclawterm_ui::NyaSelectOption;
+use zzclawterm_ui::ZzClawSelectOption;
 
 use crate::features::{ZzClawTermApp, text_inputs::TextInputSetup};
 use crate::models::SecurityCredentialEditorState;
@@ -33,8 +33,8 @@ impl ZzClawTermApp {
         let password_regex_valid = editor.password_prompt_regex.trim().is_empty()
             || validate_prompt_regex(&editor.password_prompt_regex);
         let source_options = vec![
-            NyaSelectOption::new("direct", t!("credentialManager.sourceDirect").to_string()),
-            NyaSelectOption::new("account", t!("credentialManager.sourceAccount").to_string()),
+            ZzClawSelectOption::new("direct", t!("credentialManager.sourceDirect").to_string()),
+            ZzClawSelectOption::new("account", t!("credentialManager.sourceAccount").to_string()),
         ];
         let source_value = match &editor.auth_source {
             CredentialAuthSource::Direct => "direct",
@@ -62,7 +62,7 @@ impl ZzClawTermApp {
                     TextInputSetup {
                         placeholder: password_placeholder.into(),
                         masked: true,
-                        kind: zzclawterm_ui::NyaInputKind::NewPassword,
+                        kind: zzclawterm_ui::ZzClawInputKind::NewPassword,
                         multi_line: false,
                         submit_on_enter: false,
                         code: false,
@@ -88,7 +88,7 @@ impl ZzClawTermApp {
                     .gap_2()
                     .child(div().flex_1().child(t!("credentialManager.enabled")))
                     .child(
-                        zzclawterm_ui::NyaSwitch::new("security-cred-enabled")
+                        zzclawterm_ui::ZzClawSwitch::new("security-cred-enabled")
                             .checked(editor.enabled)
                             .disabled(self.security.editor_busy())
                             .tooltip(t!("credentialManager.enabled"))

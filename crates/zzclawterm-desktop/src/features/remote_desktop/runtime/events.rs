@@ -13,7 +13,7 @@ use zzclawterm_remote_desktop::{
     VncRuntimeEvent, VncServerCapabilities, VncSessionState,
 };
 use zzclawterm_store::StoreDomain;
-use zzclawterm_ui::NyaDialogWindowExt as _;
+use zzclawterm_ui::ZzClawDialogWindowExt as _;
 use std::time::{Duration, Instant};
 
 /// Cadence for remote-desktop maintenance when no pointer move is waiting.

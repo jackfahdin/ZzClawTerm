@@ -4,8 +4,8 @@ use gpui::{
 };
 use zzclawterm_core::truncate_preview;
 use zzclawterm_ui::{
-    NyaButton, NyaButtonVariant, NyaContextMenu, NyaDialogWindowExt as _, NyaDropdownMenu,
-    NyaMenuItem, NyaTooltip,
+    ZzClawButton, ZzClawButtonVariant, ZzClawContextMenu, ZzClawDialogWindowExt as _, ZzClawDropdownMenu,
+    ZzClawMenuItem, ZzClawTooltip,
 };
 use rust_i18n::t;
 
@@ -119,7 +119,7 @@ impl ZzClawTermApp {
                     div()
                         .w_full()
                         .h(px(32.))
-                        .child(zzclawterm_ui::NyaInput::new(&render_input).on_enter(
+                        .child(zzclawterm_ui::ZzClawInput::new(&render_input).on_enter(
                             move |_, window, cx| {
                                 let _ = app.update(cx, |app, cx| {
                                     let name = input.read(cx).value(cx);
@@ -149,7 +149,7 @@ impl ZzClawTermApp {
         window.focus(&input.read(cx).focus_handle(), cx);
     }
 
-    fn send_tab_menu(&self, id: SendCommandTabId, cx: &mut Context<Self>) -> Vec<NyaMenuItem> {
+    fn send_tab_menu(&self, id: SendCommandTabId, cx: &mut Context<Self>) -> Vec<ZzClawMenuItem> {
         let others = self
             .send_command
             .tab_labels()
@@ -160,23 +160,23 @@ impl ZzClawTermApp {
         let close = self.send_command.can_close_tabs(&[id]);
         let close_others = self.send_command.can_close_tabs(&others);
         vec![
-            NyaMenuItem::action(t!("serialSend.tabs.rename")).on_click(
+            ZzClawMenuItem::action(t!("serialSend.tabs.rename")).on_click(
                 cx.listener(move |app, _, window, cx| app.rename_send_tab(id, window, cx)),
             ),
-            NyaMenuItem::action(t!("serialSend.tabs.duplicate")).on_click(cx.listener(
+            ZzClawMenuItem::action(t!("serialSend.tabs.duplicate")).on_click(cx.listener(
                 move |app, _, window, cx| {
                     if let Some(new_id) = app.send_command.duplicate_tab(id, cx) {
                         app.select_send_tab(new_id, window, cx);
                     }
                 },
             )),
-            NyaMenuItem::separator(),
-            NyaMenuItem::action(t!("serialSend.tabs.close"))
+            ZzClawMenuItem::separator(),
+            ZzClawMenuItem::action(t!("serialSend.tabs.close"))
                 .disabled(!close)
                 .on_click(cx.listener(move |app, _, window, cx| {
                     app.request_close_send_tabs(vec![id], window, cx)
                 })),
-            NyaMenuItem::action(t!("serialSend.tabs.closeOthers"))
+            ZzClawMenuItem::action(t!("serialSend.tabs.closeOthers"))
                 .disabled(!close_others)
                 .on_click(cx.listener(move |app, _, window, cx| {
                     app.request_close_send_tabs(others.clone(), window, cx)
@@ -204,7 +204,7 @@ impl ZzClawTermApp {
             let display_name = display_send_tab_name(name);
             let is_tab_sending = self.send_command.tab_is_sending(id);
             items.push(
-                NyaMenuItem::action(if is_tab_sending {
+                ZzClawMenuItem::action(if is_tab_sending {
                     format!("● {display_name}")
                 } else {
                     display_name.clone()
@@ -260,7 +260,7 @@ impl ZzClawTermApp {
                         .hover(move |style| style.bg(hover_bg))
                 })
                 .tooltip(move |window, cx| {
-                    NyaTooltip::new(tab_tip.clone()).compact().build(window, cx)
+                    ZzClawTooltip::new(tab_tip.clone()).compact().build(window, cx)
                 })
                 .on_mouse_down(
                     MouseButton::Middle,
@@ -322,7 +322,7 @@ impl ZzClawTermApp {
                             close.hover(move |style| style.bg(hover_bg))
                         })
                         .tooltip(move |window, cx| {
-                            NyaTooltip::new(close_tip.clone())
+                            ZzClawTooltip::new(close_tip.clone())
                                 .compact()
                                 .build(window, cx)
                         })
@@ -347,7 +347,7 @@ impl ZzClawTermApp {
                 );
             let app = cx.weak_entity();
             rows.push(
-                NyaContextMenu::new_dynamic(row, move |_, cx| {
+                ZzClawContextMenu::new_dynamic(row, move |_, cx| {
                     app.update(cx, |app, cx| app.send_tab_menu(id, cx))
                         .unwrap_or_default()
                 })
@@ -455,7 +455,7 @@ impl ZzClawTermApp {
                     send_command_compact_tip(
                         "send-command.all-tabs-tip",
                         t!("serialSend.tabs.all"),
-                        NyaDropdownMenu::new("send-command.all-tabs")
+                        ZzClawDropdownMenu::new("send-command.all-tabs")
                             .icon("icons/chevron-down.svg")
                             .max_height(px(320.))
                             .scrollable(true)
@@ -469,9 +469,9 @@ impl ZzClawTermApp {
                 send_command_compact_tip(
                     "send-command.add-tab-tip",
                     t!("serialSend.tabs.add"),
-                    NyaButton::new("send-command.add-tab", "")
+                    ZzClawButton::new("send-command.add-tab", "")
                         .icon("icons/conn/add.svg")
-                        .variant(NyaButtonVariant::Ghost)
+                        .variant(ZzClawButtonVariant::Ghost)
                         .small()
                         .height(px(26.))
                         .accessibility_label(t!("serialSend.tabs.add"))

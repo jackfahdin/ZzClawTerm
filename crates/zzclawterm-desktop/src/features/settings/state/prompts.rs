@@ -6,7 +6,7 @@ use crate::models::{
     SnapshotPasswordPromptKind, SnapshotPasswordPromptState,
 };
 use zzclawterm_executor::blocking::JobCancellationHandle;
-use zzclawterm_ui::NyaDialogHandle;
+use zzclawterm_ui::ZzClawDialogHandle;
 use std::path::PathBuf;
 
 #[derive(Default)]
@@ -17,7 +17,7 @@ pub(super) struct SettingsPromptState {
     pub(super) snapshot_password: Option<SnapshotPasswordPromptState>,
     pub(super) pending_portable_import: Option<PathBuf>,
     snapshot_generation: u64,
-    password_dialog: Option<NyaDialogHandle>,
+    password_dialog: Option<ZzClawDialogHandle>,
     validation: Option<JobCancellationHandle>,
     validation_error: Option<String>,
     pub(super) quit_session_count: Option<usize>,
@@ -51,10 +51,10 @@ impl SettingsFeatureState {
     pub(in crate::features) fn snapshot_generation(&self) -> u64 {
         self.prompts.snapshot_generation
     }
-    pub(in crate::features) fn track_snapshot_dialog(&mut self, handle: NyaDialogHandle) {
+    pub(in crate::features) fn track_snapshot_dialog(&mut self, handle: ZzClawDialogHandle) {
         self.prompts.password_dialog = Some(handle);
     }
-    pub(in crate::features) fn snapshot_dialog(&self) -> Option<&NyaDialogHandle> {
+    pub(in crate::features) fn snapshot_dialog(&self) -> Option<&ZzClawDialogHandle> {
         self.prompts.password_dialog.as_ref()
     }
     pub(in crate::features) fn start_snapshot_validation(&mut self, handle: JobCancellationHandle) {

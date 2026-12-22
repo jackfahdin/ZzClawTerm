@@ -101,7 +101,7 @@ impl ZzClawTermApp {
                         this.notify_operation_at(
                             origin_window,
                             "known-host-delete",
-                            zzclawterm_ui::notification::NyaNotificationKind::Success,
+                            zzclawterm_ui::notification::ZzClawNotificationKind::Success,
                             t!("securityAuth.knownHostDeleted").to_string(),
                             cx,
                         );
@@ -113,7 +113,7 @@ impl ZzClawTermApp {
                         this.notify_operation_at(
                             origin_window,
                             "known-host-delete",
-                            zzclawterm_ui::notification::NyaNotificationKind::Error,
+                            zzclawterm_ui::notification::ZzClawNotificationKind::Error,
                             t!("common.operationFailed").to_string(),
                             cx,
                         );
@@ -176,7 +176,7 @@ impl ZzClawTermApp {
                         this.notify_operation_at(
                             origin_window,
                             "known-hosts-clear",
-                            zzclawterm_ui::notification::NyaNotificationKind::Success,
+                            zzclawterm_ui::notification::ZzClawNotificationKind::Success,
                             t!("securityAuth.knownHostsCleared").to_string(),
                             cx,
                         );
@@ -188,7 +188,7 @@ impl ZzClawTermApp {
                         this.notify_operation_at(
                             origin_window,
                             "known-hosts-clear",
-                            zzclawterm_ui::notification::NyaNotificationKind::Error,
+                            zzclawterm_ui::notification::ZzClawNotificationKind::Error,
                             t!("common.operationFailed").to_string(),
                             cx,
                         );

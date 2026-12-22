@@ -167,7 +167,7 @@ impl ZzClawTermApp {
                         this.security.set_status(message.clone());
                         this.notify_operation(
                             "ssh-auth-save",
-                            zzclawterm_ui::notification::NyaNotificationKind::Warning,
+                            zzclawterm_ui::notification::ZzClawNotificationKind::Warning,
                             message,
                             cx,
                         );

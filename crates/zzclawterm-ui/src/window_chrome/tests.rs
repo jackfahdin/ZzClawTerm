@@ -16,7 +16,7 @@ use crate::window_chrome::{
     TitleDragBehavior, TitleDragEvent, TitleDragState, child_window_control_button,
     title_drag_region, window_control_button,
 };
-use crate::{NyaDropdownMenu, NyaInput, NyaInputState, NyaMenuItem};
+use crate::{ZzClawDropdownMenu, ZzClawInput, ZzClawInputState, ZzClawMenuItem};
 
 #[test]
 fn title_drag_requires_more_than_four_pixels_and_starts_once() {
@@ -344,7 +344,7 @@ fn pointer_cancel_disarms_drag_and_double_click_dispatches_once(cx: &mut TestApp
 }
 
 struct InteractiveFixture {
-    input: Entity<NyaInputState>,
+    input: Entity<ZzClawInputState>,
     events: Rc<RefCell<Vec<TitleDragEvent>>>,
     menu_opens: Rc<RefCell<usize>>,
 }
@@ -367,7 +367,7 @@ impl Render for InteractiveFixture {
                 .w(px(120.))
                 .h(px(40.))
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-                .child(NyaInput::new(&self.input)),
+                .child(ZzClawInput::new(&self.input)),
         )
         .child(
             div()
@@ -376,11 +376,11 @@ impl Render for InteractiveFixture {
                 .h(px(40.))
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
-                    NyaDropdownMenu::new("title-test-menu")
+                    ZzClawDropdownMenu::new("title-test-menu")
                         .label("Menu")
                         .items_dynamic(move |_, _| {
                             *menu_opens.borrow_mut() += 1;
-                            vec![NyaMenuItem::action("Example")]
+                            vec![ZzClawMenuItem::action("Example")]
                         }),
                 ),
         )
@@ -390,7 +390,7 @@ impl Render for InteractiveFixture {
 #[gpui::test]
 fn title_input_keeps_focus_and_menu_opens_without_arming_drag(cx: &mut TestAppContext) {
     cx.update(gpui_kit::init);
-    let input = cx.new(|cx| NyaInputState::new(cx, ""));
+    let input = cx.new(|cx| ZzClawInputState::new(cx, ""));
     let events = Rc::new(RefCell::new(Vec::new()));
     let fixture_input = input.clone();
     let log = events.clone();

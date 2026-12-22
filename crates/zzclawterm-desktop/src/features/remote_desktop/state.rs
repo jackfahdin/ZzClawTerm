@@ -47,7 +47,7 @@ pub(in crate::features) struct RemoteDesktopFeatureState {
     pub(super) fullscreen_session: Option<String>,
     /// Handle of the detached fullscreen window hosting `fullscreen_session`.
     /// `None` while the session renders in the normal workspace pane.
-    pub(super) fullscreen_window: Option<zzclawterm_ui::NyaWindowHandle>,
+    pub(super) fullscreen_window: Option<zzclawterm_ui::ZzClawWindowHandle>,
     pub(super) drain_cursor: usize,
     pub(super) clipboard_worker: Option<super::runtime::clipboard::ClipboardWorker>,
     pub(super) last_clipboard_poll: Option<Instant>,

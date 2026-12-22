@@ -1,7 +1,7 @@
 use gpui::{AnyElement, Context, IntoElement, SharedString, Window, div, prelude::*, px, rgb};
 use zzclawterm_automation_runtime::syntax::{BindingKind, DiagnosticSeverity};
 use zzclawterm_ui::{
-    NyaButton, NyaButtonVariant, NyaCheckbox, NyaDocumentEditor, NyaScrollable, NyaSelectOption,
+    ZzClawButton, ZzClawButtonVariant, ZzClawCheckbox, ZzClawDocumentEditor, ZzClawScrollable, ZzClawSelectOption,
 };
 use rust_i18n::t;
 
@@ -54,7 +54,7 @@ impl ZzClawTermApp {
         .filter(|status| !status.is_empty())
         .collect::<Vec<_>>()
         .join(" · ");
-        let categories = std::iter::once(NyaSelectOption::new(
+        let categories = std::iter::once(ZzClawSelectOption::new(
             "uncategorized",
             t!("quickCommands.uncategorized"),
         ))
@@ -62,7 +62,7 @@ impl ZzClawTermApp {
             self.commands
                 .quick_command_categories()
                 .iter()
-                .map(|c| NyaSelectOption::new(c.id.clone(), c.name.clone())),
+                .map(|c| ZzClawSelectOption::new(c.id.clone(), c.name.clone())),
         )
         .collect();
         let name_input = self.text_input_box(
@@ -175,7 +175,7 @@ impl ZzClawTermApp {
                             .flex_1()
                             .min_h_0()
                             .min_w_0()
-                            .child(NyaDocumentEditor::new(&source)),
+                            .child(ZzClawDocumentEditor::new(&source)),
                     ),
             )
             .when(!diagnostics.is_empty(), |view| {
@@ -190,7 +190,7 @@ impl ZzClawTermApp {
                             diagnostics.into_iter().enumerate().map(|(index, d)| {
                                 let source = source.clone();
                                 let warning = d.severity == DiagnosticSeverity::Warning;
-                                NyaButton::new(
+                                ZzClawButton::new(
                                     format!("script-diagnostic-{index}"),
                                     format!(
                                         "{} · {}:{}  {}",
@@ -204,7 +204,7 @@ impl ZzClawTermApp {
                                         d.message
                                     ),
                                 )
-                                .variant(NyaButtonVariant::Ghost)
+                                .variant(ZzClawButtonVariant::Ghost)
                                 .rich_label(
                                     div()
                                         .text_color(rgb(if warning {
@@ -233,9 +233,9 @@ impl ZzClawTermApp {
                     .p_4()
                     .flex_shrink_0()
                     .child(
-                        NyaButton::new("script-back", t!("macro.back"))
+                        ZzClawButton::new("script-back", t!("macro.back"))
                             .icon("icons/fe/arrow-left.svg")
-                            .variant(NyaButtonVariant::Ghost)
+                            .variant(ZzClawButtonVariant::Ghost)
                             .on_click(
                                 cx.listener(|this, _, _, cx| this.show_automation_library(cx)),
                             ),
@@ -259,15 +259,15 @@ impl ZzClawTermApp {
                             }),
                     )
                     .child(
-                        NyaButton::new("script-check", t!("script.check"))
+                        ZzClawButton::new("script-check", t!("script.check"))
                             .icon("icons/check.svg")
-                            .variant(NyaButtonVariant::Ghost)
+                            .variant(ZzClawButtonVariant::Ghost)
                             .on_click(
                                 cx.listener(|this, _, _, cx| this.check_script_editor(false, cx)),
                             ),
                     )
                     .child(
-                        NyaButton::new("script-run", t!("macro.run"))
+                        ZzClawButton::new("script-run", t!("macro.run"))
                             .icon("icons/play.svg")
                             .disabled(name.trim().is_empty())
                             .on_click(
@@ -275,9 +275,9 @@ impl ZzClawTermApp {
                             ),
                     )
                     .child(
-                        NyaButton::new("script-save", t!("macro.save"))
+                        ZzClawButton::new("script-save", t!("macro.save"))
                             .icon("icons/session/save.svg")
-                            .variant(NyaButtonVariant::Primary)
+                            .variant(ZzClawButtonVariant::Primary)
                             .loading(saving)
                             .disabled(saving || name.trim().is_empty())
                             .on_click(cx.listener(|this, _, _, cx| this.save_terminal_script(cx))),
@@ -345,7 +345,7 @@ impl ZzClawTermApp {
         }
         if has_batch_target {
             form = form.child(
-                NyaCheckbox::new("script-batch-mode")
+                ZzClawCheckbox::new("script-batch-mode")
                     .label(t!("script.batch"))
                     .checked(batch)
                     .on_click(cx.listener(|this, checked, _, cx| {
@@ -399,7 +399,7 @@ impl ZzClawTermApp {
                     count += 1;
                     choices = choices.child(
                         div().px_2().py_1().child(
-                            NyaCheckbox::new(format!("script-batch-{index}-{choice}"))
+                            ZzClawCheckbox::new(format!("script-batch-{index}-{choice}"))
                                 .label(label)
                                 .checked(selected_many.contains(&choice))
                                 .on_click(cx.listener(move |this, checked, _, cx| {
@@ -447,7 +447,7 @@ impl ZzClawTermApp {
                         labels
                             .into_iter()
                             .enumerate()
-                            .map(|(index, label)| NyaSelectOption::new(index.to_string(), label))
+                            .map(|(index, label)| ZzClawSelectOption::new(index.to_string(), label))
                             .collect(),
                         selected.map(|i| i.to_string()),
                         false,
@@ -506,16 +506,16 @@ impl ZzClawTermApp {
                             .child(status),
                     )
                     .child(
-                        NyaButton::new("script-bind-cancel", t!("macro.cancel"))
-                            .variant(NyaButtonVariant::Ghost)
+                        ZzClawButton::new("script-bind-cancel", t!("macro.cancel"))
+                            .variant(ZzClawButtonVariant::Ghost)
                             .on_click(cx.listener(|this, _, _, cx| {
                                 this.cancel_automation_prompt(cx);
                             })),
                     )
                     .child(
-                        NyaButton::new("script-bind-run", t!("macro.run"))
+                        ZzClawButton::new("script-bind-run", t!("macro.run"))
                             .icon("icons/play.svg")
-                            .variant(NyaButtonVariant::Primary)
+                            .variant(ZzClawButtonVariant::Primary)
                             .disabled(!valid)
                             .on_click(
                                 cx.listener(|this, _, _, cx| this.submit_script_bindings(cx)),
@@ -546,9 +546,9 @@ impl ZzClawTermApp {
             .border_b_1()
             .border_color(rgb(palette.border))
             .child(
-                NyaButton::new("script-runs-back", t!("macro.back"))
+                ZzClawButton::new("script-runs-back", t!("macro.back"))
                     .icon("icons/fe/arrow-left.svg")
-                    .variant(NyaButtonVariant::Ghost)
+                    .variant(ZzClawButtonVariant::Ghost)
                     .on_click(cx.listener(|this, _, _, cx| this.show_automation_library(cx))),
             )
             .child(
@@ -580,8 +580,8 @@ impl ZzClawTermApp {
             )));
         }
         header = header.child(
-            NyaButton::new("script-stop-all", t!("script.stopAll"))
-                .variant(NyaButtonVariant::Danger)
+            ZzClawButton::new("script-stop-all", t!("script.stopAll"))
+                .variant(ZzClawButtonVariant::Danger)
                 .disabled(!has_active)
                 .on_click(cx.listener(|this, _, _, cx| this.stop_all_terminal_scripts(cx))),
         );
@@ -652,12 +652,12 @@ impl ZzClawTermApp {
                             .child(format!("{} {}", t!("script.line"), run.step)),
                     );
                 rows = rows.child(
-                    NyaButton::new(format!("script-run-{id}"), run.document_name.clone())
+                    ZzClawButton::new(format!("script-run-{id}"), run.document_name.clone())
                         .rich_label(label)
                         .full_width()
                         .height(px(88.))
                         .label_left()
-                        .variant(NyaButtonVariant::Ghost)
+                        .variant(ZzClawButtonVariant::Ghost)
                         .selected(active)
                         .on_click(cx.listener(move |this, _, _, cx| {
                             this.commands.scripts.ui.selected_run = Some(id);
@@ -700,7 +700,7 @@ impl ZzClawTermApp {
                 if !run.finished {
                     details_header = details_header
                         .child(
-                            NyaButton::new(
+                            ZzClawButton::new(
                                 "script-selected-pause",
                                 if paused {
                                     t!("macro.resume")
@@ -708,7 +708,7 @@ impl ZzClawTermApp {
                                     t!("macro.pause")
                                 },
                             )
-                            .variant(NyaButtonVariant::Ghost)
+                            .variant(ZzClawButtonVariant::Ghost)
                             .icon(if paused {
                                 "icons/play.svg"
                             } else {
@@ -719,8 +719,8 @@ impl ZzClawTermApp {
                             )),
                         )
                         .child(
-                            NyaButton::new("script-selected-stop", t!("macro.stop"))
-                                .variant(NyaButtonVariant::Danger)
+                            ZzClawButton::new("script-selected-stop", t!("macro.stop"))
+                                .variant(ZzClawButtonVariant::Danger)
                                 .icon("icons/stop.svg")
                                 .on_click(cx.listener(move |this, _, _, cx| {
                                     this.stop_terminal_script(id, cx)
@@ -729,23 +729,23 @@ impl ZzClawTermApp {
                 }
                 details_header = details_header
                     .child(
-                        NyaButton::new("script-view-source", t!("script.viewSource"))
-                            .variant(NyaButtonVariant::Ghost)
+                        ZzClawButton::new("script-view-source", t!("script.viewSource"))
+                            .variant(ZzClawButtonVariant::Ghost)
                             .on_click(cx.listener(move |this, _, _, cx| {
                                 this.open_script_run_source(id, 1, 1, cx)
                             })),
                     )
                     .child(
-                        NyaButton::new("script-export-report", t!("script.exportReport"))
-                            .variant(NyaButtonVariant::Ghost)
+                        ZzClawButton::new("script-export-report", t!("script.exportReport"))
+                            .variant(ZzClawButtonVariant::Ghost)
                             .icon("icons/fe/download.svg")
                             .on_click(cx.listener(move |this, _, _, cx| {
                                 this.export_script_run_report(id, cx)
                             })),
                     )
                     .child(
-                        NyaButton::new("script-export-log", t!("script.exportLog"))
-                            .variant(NyaButtonVariant::Ghost)
+                        ZzClawButton::new("script-export-log", t!("script.exportLog"))
+                            .variant(ZzClawButtonVariant::Ghost)
                             .icon("icons/fe/download.svg")
                             .on_click(cx.listener(move |this, _, _, cx| {
                                 this.export_script_run_log(id, cx)
@@ -761,8 +761,8 @@ impl ZzClawTermApp {
                     .text_xs()
                     .text_color(rgb(palette.text_muted))
                     .child(
-                        NyaButton::new("script-task-all", t!("script.allTasks"))
-                            .variant(NyaButtonVariant::Ghost)
+                        ZzClawButton::new("script-task-all", t!("script.allTasks"))
+                            .variant(ZzClawButtonVariant::Ghost)
                             .selected(selected_task.is_none())
                             .on_click(cx.listener(move |this, _, _, cx| {
                                 if let Some(run) = this
@@ -799,8 +799,8 @@ impl ZzClawTermApp {
                         },
                     );
                     tasks = tasks.child(
-                        NyaButton::new(format!("script-task-filter-{task_id}"), label)
-                            .variant(NyaButtonVariant::Ghost)
+                        ZzClawButton::new(format!("script-task-filter-{task_id}"), label)
+                            .variant(ZzClawButtonVariant::Ghost)
                             .selected(selected_task == Some(task_id))
                             .on_click(cx.listener(move |this, _, _, cx| {
                                 if let Some(run) = this

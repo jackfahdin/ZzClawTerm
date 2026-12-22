@@ -17,10 +17,10 @@ use zzclawterm_plugin_host::manager::{
     CatalogSnapshot, Contribution, InvocationLease, PluginSnapshot,
 };
 use zzclawterm_plugin_host::service::{OperationReply, PluginOperation};
-use zzclawterm_ui::notification::{NyaNotificationKind, NyaNotificationWindowExt as _};
+use zzclawterm_ui::notification::{ZzClawNotificationKind, ZzClawNotificationWindowExt as _};
 use zzclawterm_ui::presentation::progress_bar;
 use zzclawterm_ui::{
-    NyaButton, NyaButtonVariant, NyaInput, NyaInputEvent, NyaInputState, NyaScrollable,
+    ZzClawButton, ZzClawButtonVariant, ZzClawInput, ZzClawInputEvent, ZzClawInputState, ZzClawScrollable,
 };
 use rust_i18n::t;
 
@@ -29,7 +29,7 @@ struct ParameterInput {
     name: String,
     kind: ParameterKind,
     required: bool,
-    input: Entity<NyaInputState>,
+    input: Entity<ZzClawInputState>,
 }
 struct Preview {
     plugin_id: String,
@@ -50,15 +50,15 @@ pub(in crate::features) struct PluginPanel {
     pub(super) detail_tab: usize,
     pub(in crate::features) focus: gpui::FocusHandle,
     pub(super) process: Entity<PluginProcess>,
-    search: Entity<NyaInputState>,
+    search: Entity<ZzClawInputState>,
     pub(super) discover: bool,
     pub(super) tool_panels:
         std::collections::BTreeMap<(String, String), super::tool_panel::ToolPanel>,
     developer_tools: bool,
-    permission_scope: Entity<NyaInputState>,
+    permission_scope: Entity<ZzClawInputState>,
     selected_permission: Option<(String, String, u64)>,
-    text: Entity<NyaInputState>,
-    output: Entity<NyaInputState>,
+    text: Entity<ZzClawInputState>,
+    output: Entity<ZzClawInputState>,
     parameters: Vec<ParameterInput>,
     selected: Option<Contribution>,
     preview: Option<Preview>,
@@ -167,9 +167,9 @@ impl PluginPanel {
             }
             cx.notify();
         });
-        let search = cx.new(|cx| NyaInputState::new(cx, "").placeholder(t!("plugins.search")));
+        let search = cx.new(|cx| ZzClawInputState::new(cx, "").placeholder(t!("plugins.search")));
         let search_subscription = cx.subscribe(&search, |_, _, event, cx| {
-            if matches!(event, NyaInputEvent::Changed(_)) {
+            if matches!(event, ZzClawInputEvent::Changed(_)) {
                 cx.notify();
             }
         });
@@ -184,16 +184,16 @@ impl PluginPanel {
             developer_tools: false,
             selected_permission: None,
             permission_scope: cx
-                .new(|cx| NyaInputState::new(cx, "").placeholder(t!("plugins.permissionScope"))),
+                .new(|cx| ZzClawInputState::new(cx, "").placeholder(t!("plugins.permissionScope"))),
             search,
 
             text: cx.new(|cx| {
-                NyaInputState::new(cx, "")
+                ZzClawInputState::new(cx, "")
                     .multi_line(Some(6))
                     .max_chars(Some(MAX_TEXT_BYTES))
             }),
             output: cx.new(|cx| {
-                NyaInputState::new(cx, "")
+                ZzClawInputState::new(cx, "")
                     .multi_line(Some(6))
                     .max_chars(Some(MAX_TEXT_BYTES))
             }),
@@ -224,7 +224,7 @@ impl PluginPanel {
                 app.notify_operation_at(
                     target.or_else(|| app.shell.main_window().map(Into::into)),
                     "plugin-operation-error",
-                    NyaNotificationKind::Error,
+                    ZzClawNotificationKind::Error,
                     message,
                     cx,
                 );
@@ -283,7 +283,7 @@ impl PluginPanel {
                 kind: parameter.kind,
                 required: parameter.required,
                 input: cx.new(|cx| {
-                    NyaInputState::new(cx, parameter.default.clone().unwrap_or_default())
+                    ZzClawInputState::new(cx, parameter.default.clone().unwrap_or_default())
                         .max_chars(Some(MAX_TEXT_BYTES))
                 }),
             })
@@ -667,7 +667,7 @@ impl PluginPanel {
             for contribution in plugin_contributions {
                 let selected = contribution.clone();
                 actions_group = actions_group.child(
-                    NyaButton::new(
+                    ZzClawButton::new(
                         format!("plugins-action-{}", contribution.id),
                         contribution.action.name.clone(),
                     )
@@ -723,10 +723,10 @@ impl PluginPanel {
                         )
                         .child({
                             let revoke_id = plugin.id.clone();
-                            NyaButton::new(format!("revoke-{}", plugin.id), t!("plugins.revoke"))
+                            ZzClawButton::new(format!("revoke-{}", plugin.id), t!("plugins.revoke"))
                                 .small()
                                 .compact()
-                                .variant(NyaButtonVariant::Ghost)
+                                .variant(ZzClawButtonVariant::Ghost)
                                 .disabled(self.busy(cx))
                                 .on_click(cx.listener(move |this, _, _, cx| {
                                     this.operation(
@@ -769,11 +769,11 @@ impl PluginPanel {
                         )
                     };
                     perm_group = perm_group.child(
-                        NyaButton::new(format!("request-{id}-{index}"), label)
+                        ZzClawButton::new(format!("request-{id}-{index}"), label)
                             .small()
                             .full_width()
                             .label_left()
-                            .variant(NyaButtonVariant::Primary)
+                            .variant(ZzClawButtonVariant::Primary)
                             .disabled(self.busy(cx))
                             .on_click(cx.listener(move |this, _, _, cx| {
                                 this.operation(
@@ -802,7 +802,7 @@ impl PluginPanel {
                                 sel_id == &id && sel_cap == &capability
                             });
                     chips = chips.child(
-                        NyaButton::new(
+                        ZzClawButton::new(
                             format!("grant-{id}-{capability}"),
                             capability_label(&capability),
                         )
@@ -847,7 +847,7 @@ impl PluginPanel {
                             div()
                                 .w_full()
                                 .h(px(30.))
-                                .child(NyaInput::new(&self.permission_scope)),
+                                .child(ZzClawInput::new(&self.permission_scope)),
                         )
                         .child(
                             div()
@@ -856,10 +856,10 @@ impl PluginPanel {
                                 .gap_1()
                                 .child(
                                     div().flex_1().min_w_0().child(
-                                        NyaButton::new("extension-grant", t!("plugins.grant"))
+                                        ZzClawButton::new("extension-grant", t!("plugins.grant"))
                                             .small()
                                             .full_width()
-                                            .variant(NyaButtonVariant::Primary)
+                                            .variant(ZzClawButtonVariant::Primary)
                                             .disabled(self.busy(cx))
                                             .on_click(cx.listener(move |this, _, _, cx| {
                                                 let scope = this
@@ -881,10 +881,10 @@ impl PluginPanel {
                                     ),
                                 )
                                 .child(
-                                    NyaButton::new("extension-grant-cancel", t!("common.cancel"))
+                                    ZzClawButton::new("extension-grant-cancel", t!("common.cancel"))
                                         .small()
                                         .compact()
-                                        .variant(NyaButtonVariant::Ghost)
+                                        .variant(ZzClawButtonVariant::Ghost)
                                         .on_click(cx.listener(|this, _, _, cx| {
                                             this.selected_permission = None;
                                             cx.notify();
@@ -1037,7 +1037,7 @@ impl PluginPanel {
                                         .text_color(rgb(palette.text_muted))
                                         .child(label.clone()),
                                 )
-                                .child(div().w_full().h(px(32.)).child(NyaInput::new(input)));
+                                .child(div().w_full().h(px(32.)).child(ZzClawInput::new(input)));
                         }
                     }
                     PanelElement::Progress {
@@ -1077,7 +1077,7 @@ impl PluginPanel {
                         let inputs = panel.inputs.clone();
                         let session = panel.session.clone();
                         view = view.child(
-                            NyaButton::new(
+                            ZzClawButton::new(
                                 format!("panel-{owner}-{panel_id}-{index}"),
                                 label.clone(),
                             )
@@ -1146,11 +1146,11 @@ impl PluginPanel {
                     .flex()
                     .items_center()
                     .child(
-                        NyaButton::new("plugins-back-to-list-btn", t!("plugins.backToList"))
+                        ZzClawButton::new("plugins-back-to-list-btn", t!("plugins.backToList"))
                             .icon("icons/fe/back.svg")
                             .small()
                             .compact()
-                            .variant(NyaButtonVariant::Ghost)
+                            .variant(ZzClawButtonVariant::Ghost)
                             .disabled(self.busy(cx) && !self.can_cancel())
                             .on_click(cx.listener(|this, _, _, cx| this.close_workbench(cx))),
                     ),
@@ -1235,7 +1235,7 @@ impl PluginPanel {
                             .w_full()
                             .flex_none()
                             .h(px(32.))
-                            .child(NyaInput::new(&parameter.input)),
+                            .child(ZzClawInput::new(&parameter.input)),
                     );
             }
             if selected.action.result == ResultKind::Text {
@@ -1251,17 +1251,17 @@ impl PluginPanel {
                             .w_full()
                             .flex_none()
                             .h(px(110.))
-                            .child(NyaInput::new(&self.text)),
+                            .child(ZzClawInput::new(&self.text)),
                     );
             }
             let mut action_row = div().flex_none().flex().items_center().gap_1().child(
                 div().flex_1().min_w_0().child(
-                    NyaButton::new("plugins-invoke", t!("plugins.invoke"))
+                    ZzClawButton::new("plugins-invoke", t!("plugins.invoke"))
                         .icon("icons/play.svg")
                         .small()
                         .full_width()
                         .tooltip(t!("plugins.invoke"))
-                        .variant(NyaButtonVariant::Primary)
+                        .variant(ZzClawButtonVariant::Primary)
                         .loading(self.can_cancel())
                         .disabled(self.busy(cx))
                         .on_click(cx.listener(|this, _, _, cx| this.invoke(cx))),
@@ -1269,7 +1269,7 @@ impl PluginPanel {
             );
             if self.can_cancel() {
                 action_row = action_row.child(
-                    NyaButton::new("plugins-cancel", t!("plugins.cancel"))
+                    ZzClawButton::new("plugins-cancel", t!("plugins.cancel"))
                         .small()
                         .compact()
                         .on_click(cx.listener(|this, _, _, cx| this.cancel(cx))),
@@ -1307,11 +1307,11 @@ impl PluginPanel {
                                 .child(preview.title.clone()),
                         )
                         .child(
-                            NyaButton::new("plugins-copy", "")
+                            ZzClawButton::new("plugins-copy", "")
                                 .icon("icons/copy.svg")
                                 .small()
                                 .compact()
-                                .variant(NyaButtonVariant::Ghost)
+                                .variant(ZzClawButtonVariant::Ghost)
                                 .tooltip(t!("plugins.copy"))
                                 .on_click(cx.listener(|this, _, window, cx| {
                                     let value = this.output.read(cx).value(cx);
@@ -1324,9 +1324,9 @@ impl PluginPanel {
                                     window.notify_operation(
                                         "copy-plugin-result",
                                         if copied {
-                                            NyaNotificationKind::Success
+                                            ZzClawNotificationKind::Success
                                         } else {
-                                            NyaNotificationKind::Warning
+                                            ZzClawNotificationKind::Warning
                                         },
                                         t!(if copied {
                                             "common.copied"
@@ -1344,7 +1344,7 @@ impl PluginPanel {
                         .w_full()
                         .flex_none()
                         .h(px(150.))
-                        .child(NyaInput::new(&self.output)),
+                        .child(ZzClawInput::new(&self.output)),
                 );
             if preview.kind == ResultKind::Command {
                 result = result.child(
@@ -1353,15 +1353,15 @@ impl PluginPanel {
                         .flex_col()
                         .gap_1()
                         .child(
-                            NyaButton::new("plugins-fill", t!("plugins.fill"))
+                            ZzClawButton::new("plugins-fill", t!("plugins.fill"))
                                 .small()
                                 .full_width()
-                                .variant(NyaButtonVariant::Primary)
+                                .variant(ZzClawButtonVariant::Primary)
                                 .tooltip(t!("plugins.fill"))
                                 .on_click(cx.listener(|this, _, _, cx| this.fill(false, cx))),
                         )
                         .child(
-                            NyaButton::new("plugins-replace", t!("plugins.replace"))
+                            ZzClawButton::new("plugins-replace", t!("plugins.replace"))
                                 .small()
                                 .full_width()
                                 .tooltip(t!("plugins.replace"))
@@ -1370,7 +1370,7 @@ impl PluginPanel {
                 );
             } else {
                 result = result.child(
-                    NyaButton::new("plugins-reuse", t!("plugins.reuse"))
+                    ZzClawButton::new("plugins-reuse", t!("plugins.reuse"))
                         .small()
                         .full_width()
                         .tooltip(t!("plugins.reuse"))

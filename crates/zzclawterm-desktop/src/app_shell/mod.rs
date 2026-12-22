@@ -41,7 +41,7 @@ use zzclawterm_core::{
     export_diagnostics_archive,
 };
 use zzclawterm_store::{FlushBarrier, StoreOperationError, StoreRuntime, StoreSubmitError, StoreTask};
-use zzclawterm_ui::{NyaAppMenu, NyaAppMenuBar, NyaButton, NyaButtonVariant};
+use zzclawterm_ui::{ZzClawAppMenu, ZzClawAppMenuBar, ZzClawButton, ZzClawButtonVariant};
 use rust_i18n::t;
 
 use crate::{
@@ -1151,11 +1151,11 @@ impl AppShell {
                                     .flex_wrap()
                                     .gap_2()
                                     .child(
-                                        NyaButton::new(
+                                        ZzClawButton::new(
                                             "recovery-retry",
                                             t!("common.retry").into_owned(),
                                         )
-                                        .variant(NyaButtonVariant::Primary)
+                                        .variant(ZzClawButtonVariant::Primary)
                                         .on_click(
                                             cx.listener(|this, _, window, cx| {
                                                 this.retry_bootstrap(window, cx);
@@ -1163,7 +1163,7 @@ impl AppShell {
                                         ),
                                     )
                                     .child(
-                                        NyaButton::new(
+                                        ZzClawButton::new(
                                             "recovery-open-config",
                                             t!("appShell.openConfigDirectory").into_owned(),
                                         )
@@ -1174,7 +1174,7 @@ impl AppShell {
                                         ),
                                     )
                                     .child(
-                                        NyaButton::new(
+                                        ZzClawButton::new(
                                             "recovery-export-diagnostics",
                                             t!("settings.exportDiagnostics").into_owned(),
                                         )
@@ -1185,11 +1185,11 @@ impl AppShell {
                                         ),
                                     )
                                     .child(
-                                        NyaButton::new(
+                                        ZzClawButton::new(
                                             "recovery-quit",
                                             t!("settings.dataDirectoryRecoveryQuit").into_owned(),
                                         )
-                                        .variant(NyaButtonVariant::Danger)
+                                        .variant(ZzClawButtonVariant::Danger)
                                         .on_click(
                                             cx.listener(|this, _, _, cx| {
                                                 this.controller.update(cx, |controller, cx| {
@@ -1283,20 +1283,20 @@ impl AppShell {
                                 .flex()
                                 .gap_2()
                                 .child(
-                                    NyaButton::new("shutdown-retry", "Retry")
-                                        .variant(NyaButtonVariant::Primary)
+                                    ZzClawButton::new("shutdown-retry", "Retry")
+                                        .variant(ZzClawButtonVariant::Primary)
                                         .on_click(cx.listener(|this, _, window, cx| {
                                             this.retry_close(window, cx);
                                         })),
                                 )
-                                .child(NyaButton::new("shutdown-return", "Return to App").on_click(
+                                .child(ZzClawButton::new("shutdown-return", "Return to App").on_click(
                                     cx.listener(|this, _, _, cx| {
                                         this.return_to_app_after_flush_failure(cx);
                                     }),
                                 ))
                                 .child(
-                                    NyaButton::new("shutdown-force", "Force Quit")
-                                        .variant(NyaButtonVariant::Danger)
+                                    ZzClawButton::new("shutdown-force", "Force Quit")
+                                        .variant(ZzClawButtonVariant::Danger)
                                         .on_click(cx.listener(|this, _, _, cx| {
                                             this.quit_after_worker_shutdown(false, cx);
                                         })),
@@ -1312,7 +1312,7 @@ impl AppShell {
 fn build_title_menu_bar(
     app: WeakEntity<ZzClawTermApp>,
     cx: &mut Context<AppShell>,
-) -> Entity<NyaAppMenuBar> {
+) -> Entity<ZzClawAppMenuBar> {
     use crate::models::TitleMenu;
 
     let menus = [
@@ -1326,7 +1326,7 @@ fn build_title_menu_bar(
         let label_app = app.clone();
         let items_app = app.clone();
         let open_app = app.clone();
-        let mut entry = NyaAppMenu::new(
+        let mut entry = ZzClawAppMenu::new(
             menu.label(),
             move |cx| {
                 label_app
@@ -1360,7 +1360,7 @@ fn build_title_menu_bar(
         entry
     })
     .collect::<Vec<_>>();
-    NyaAppMenuBar::new(menus, cx)
+    ZzClawAppMenuBar::new(menus, cx)
 }
 
 impl Render for AppShell {

@@ -1,5 +1,5 @@
 use gpui::{IntoElement, SharedString, Stateful, div, prelude::*, px};
-use zzclawterm_ui::NyaTooltip;
+use zzclawterm_ui::ZzClawTooltip;
 
 pub(super) fn send_command_control_group(
     _palette: crate::theme::ThemePalette,
@@ -13,7 +13,7 @@ pub(super) fn send_command_control_group(
         .flex_none()
         .flex()
         .items_center()
-        .tooltip(move |window, cx| NyaTooltip::new(label.clone()).compact().build(window, cx))
+        .tooltip(move |window, cx| ZzClawTooltip::new(label.clone()).compact().build(window, cx))
         .child(content)
 }
 
@@ -28,6 +28,6 @@ pub(super) fn send_command_compact_tip(
         .flex_none()
         .flex()
         .items_center()
-        .tooltip(move |window, cx| NyaTooltip::new(label.clone()).compact().build(window, cx))
+        .tooltip(move |window, cx| ZzClawTooltip::new(label.clone()).compact().build(window, cx))
         .child(content)
 }

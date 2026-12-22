@@ -2,7 +2,7 @@ use crate::features::plugins::view::PluginPanel;
 use gpui::{AppContext, Context, Entity};
 use zzclawterm_core::plugins::extension::{PanelElement, SessionHandle};
 use zzclawterm_core::plugins::{ErrorCode, PluginError, PluginResult, validate_id};
-use zzclawterm_ui::NyaInputState;
+use zzclawterm_ui::ZzClawInputState;
 use std::collections::BTreeMap;
 
 pub(super) struct ToolPanel {
@@ -10,7 +10,7 @@ pub(super) struct ToolPanel {
     pub revision: u64,
     pub title: String,
     pub elements: Vec<PanelElement>,
-    pub inputs: BTreeMap<String, Entity<NyaInputState>>,
+    pub inputs: BTreeMap<String, Entity<ZzClawInputState>>,
 }
 
 impl PluginPanel {
@@ -99,7 +99,7 @@ impl PluginPanel {
         for element in &elements {
             if let PanelElement::Input { id, value, .. } = element {
                 inputs.entry(id.clone()).or_insert_with(|| {
-                    cx.new(|cx| NyaInputState::new(cx, value.clone()).max_chars(Some(32768)))
+                    cx.new(|cx| ZzClawInputState::new(cx, value.clone()).max_chars(Some(32768)))
                 });
             }
         }

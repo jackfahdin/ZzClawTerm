@@ -429,7 +429,7 @@ fn panel_header_icon_button_body(
         .when(!enabled, |this| this.opacity(0.45))
         .when(!tooltip.is_empty(), |this| {
             this.tooltip(move |window, cx| {
-                crate::NyaTooltip::new(tooltip.clone()).build(window, cx)
+                crate::ZzClawTooltip::new(tooltip.clone()).build(window, cx)
             })
         })
         .child(
@@ -621,7 +621,7 @@ fn panel_header_shell(
 pub fn number_input_box_from_state(
     id: SharedString,
     palette: crate::ThemePalette,
-    field: Entity<NyaNumberInputState>,
+    field: Entity<ZzClawNumberInputState>,
 ) -> impl IntoElement {
     number_input_box_from_state_with_metrics(id, palette, field, UiMetrics::default())
 }
@@ -629,7 +629,7 @@ pub fn number_input_box_from_state(
 pub fn number_input_box_from_state_with_metrics(
     id: SharedString,
     palette: crate::ThemePalette,
-    field: Entity<NyaNumberInputState>,
+    field: Entity<ZzClawNumberInputState>,
     metrics: UiMetrics,
 ) -> impl IntoElement {
     div()
@@ -646,7 +646,7 @@ pub fn number_input_box_from_state_with_metrics(
                 .flex_1()
                 .text_xs()
                 .text_color(rgb(palette.text))
-                .child(NyaNumberInput::new(&field).metrics(metrics)),
+                .child(ZzClawNumberInput::new(&field).metrics(metrics)),
         )
 }
 
@@ -689,7 +689,7 @@ pub fn compact_id(value: &str) -> String {
     }
 }
 
-use crate::{NyaNumberInput, NyaNumberInputState};
+use crate::{ZzClawNumberInput, ZzClawNumberInputState};
 use gpui::Entity;
 
 #[cfg(test)]

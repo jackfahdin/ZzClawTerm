@@ -45,76 +45,76 @@ pub mod typography;
 mod widgets;
 pub mod window_chrome;
 
-pub use app_menu_bar::{NyaAppMenu, NyaAppMenuBar};
-pub use button::{NyaButton, NyaButtonVariant, NyaIconButton};
+pub use app_menu_bar::{ZzClawAppMenu, ZzClawAppMenuBar};
+pub use button::{ZzClawButton, ZzClawButtonVariant, ZzClawIconButton};
 pub use child_window::{ChildWindowSlot, activate_child_window};
 pub use command::{
-    NyaCommand, NyaCommandIndex, NyaCommandItem, NyaCommandState, command_row_highlight_index,
+    ZzClawCommand, ZzClawCommandIndex, ZzClawCommandItem, ZzClawCommandState, command_row_highlight_index,
     command_row_selection_wash,
 };
-pub use compact_menu::NyaCompactMenuRow;
+pub use compact_menu::ZzClawCompactMenuRow;
 pub use dialog::{
-    NyaConfirmDialog, NyaDialog, NyaDialogFooter, NyaDialogHandle, NyaDialogWindowExt,
+    ZzClawConfirmDialog, ZzClawDialog, ZzClawDialogFooter, ZzClawDialogHandle, ZzClawDialogWindowExt,
 };
-pub use document_editor::{NyaDocumentEditor, NyaDocumentEditorEvent, NyaDocumentEditorState};
-pub use gpui_kit::component::FocusTrapElement as NyaFocusTrap;
-pub use gpui_kit::component::Icon as NyaIcon;
-pub use gpui_kit::component::collapsible::Collapsible as NyaCollapsible;
+pub use document_editor::{ZzClawDocumentEditor, ZzClawDocumentEditorEvent, ZzClawDocumentEditorState};
+pub use gpui_kit::component::FocusTrapElement as ZzClawFocusTrap;
+pub use gpui_kit::component::Icon as ZzClawIcon;
+pub use gpui_kit::component::collapsible::Collapsible as ZzClawCollapsible;
 pub use gpui_kit::component::color_picker::{
-    ColorPicker as NyaColorPicker, ColorPickerEvent as NyaColorPickerEvent,
-    ColorPickerState as NyaColorPickerState, ColorSelect,
+    ColorPicker as ZzClawColorPicker, ColorPickerEvent as ZzClawColorPickerEvent,
+    ColorPickerState as ZzClawColorPickerState, ColorSelect,
 };
 pub use gpui_kit::component::input::{
-    Copy as NyaCopy, Cut as NyaCut, Paste as NyaPaste, Redo as NyaRedo, SelectAll as NyaSelectAll,
-    Undo as NyaUndo,
+    Copy as ZzClawCopy, Cut as ZzClawCut, Paste as ZzClawPaste, Redo as ZzClawRedo, SelectAll as ZzClawSelectAll,
+    Undo as ZzClawUndo,
 };
-pub use gpui_kit::component::kbd::Kbd as NyaKbd;
+pub use gpui_kit::component::kbd::Kbd as ZzClawKbd;
 pub use gpui_kit::component::list::{
-    List as NyaList, ListDelegate as NyaListDelegate, ListState as NyaListState,
+    List as ZzClawList, ListDelegate as ZzClawListDelegate, ListState as ZzClawListState,
 };
-pub use gpui_kit::component::scroll::ScrollableElement as NyaScrollable;
-pub use gpui_kit::component::scroll::ScrollbarAxis as NyaScrollbarAxis;
+pub use gpui_kit::component::scroll::ScrollableElement as ZzClawScrollable;
+pub use gpui_kit::component::scroll::ScrollbarAxis as ZzClawScrollbarAxis;
 pub use gpui_kit::component::slider::{
-    Slider as NyaSlider, SliderEvent as NyaSliderEvent, SliderState as NyaSliderState,
-    SliderValue as NyaSliderValue,
+    Slider as ZzClawSlider, SliderEvent as ZzClawSliderEvent, SliderState as ZzClawSliderState,
+    SliderValue as ZzClawSliderValue,
 };
-pub use gpui_kit::component::tag::Tag as NyaTag;
-pub use gpui_kit::component::{IndexPath as NyaIndexPath, Selectable as NyaSelectable};
+pub use gpui_kit::component::tag::Tag as ZzClawTag;
+pub use gpui_kit::component::{IndexPath as ZzClawIndexPath, Selectable as ZzClawSelectable};
 pub use gpui_kit_assets::IconName;
-pub use hover_card::NyaHoverCard;
+pub use hover_card::ZzClawHoverCard;
 pub use input::{
-    NyaInput, NyaInputEvent, NyaInputKind, NyaInputLabels, NyaInputPositionChanged, NyaInputShell,
-    NyaInputState, NyaSearchInput, NyaTextArea, set_nya_input_label_provider,
+    ZzClawInput, ZzClawInputEvent, ZzClawInputKind, ZzClawInputLabels, ZzClawInputPositionChanged, ZzClawInputShell,
+    ZzClawInputState, ZzClawSearchInput, ZzClawTextArea, set_nya_input_label_provider,
 };
-pub use markdown::NyaMarkdown;
+pub use markdown::ZzClawMarkdown;
 pub use menu::{
-    NyaContextMenu, NyaDropdownMenu, NyaMenuAnchor, NyaMenuItem, nya_popup_is_active,
+    ZzClawContextMenu, ZzClawDropdownMenu, ZzClawMenuAnchor, ZzClawMenuItem, nya_popup_is_active,
     nya_popup_menu_is_active,
 };
 pub use native_overlay::{
     enable_native_child_overlays, nya_modal_overlay, nya_passive_overlay, nya_region_overlay,
 };
 pub use number_input::{
-    NyaNumberInput, NyaNumberInputEvent, NyaNumberInputOptions, NyaNumberInputState, NyaNumberStep,
+    ZzClawNumberInput, ZzClawNumberInputEvent, ZzClawNumberInputOptions, ZzClawNumberInputState, ZzClawNumberStep,
 };
-pub use popover::{NyaPopover, NyaPopoverAlign, NyaPopoverGroup, NyaPopoverPlacement};
-pub use root::{NyaRoot, NyaWindowHandle, init_components, nya_root, set_nya_root_transparent};
-pub use selectable_text::NyaSelectableText;
+pub use popover::{ZzClawPopover, ZzClawPopoverAlign, ZzClawPopoverGroup, ZzClawPopoverPlacement};
+pub use root::{ZzClawRoot, ZzClawWindowHandle, init_components, nya_root, set_nya_root_transparent};
+pub use selectable_text::ZzClawSelectableText;
 pub use selection::{
-    NyaCheckbox, NyaRadioGroup, NyaSelect, NyaSelectEvent, NyaSelectOption, NyaSelectState,
-    NyaSwitch,
+    ZzClawCheckbox, ZzClawRadioGroup, ZzClawSelect, ZzClawSelectEvent, ZzClawSelectOption, ZzClawSelectState,
+    ZzClawSwitch,
 };
-pub use settings::{NyaSettingsLayout, NyaSettingsNavGroup, NyaSettingsNavItem};
+pub use settings::{ZzClawSettingsLayout, ZzClawSettingsNavGroup, ZzClawSettingsNavItem};
 pub use sizing::NYA_FORM_CONTROL_HEIGHT_PX;
-pub use tabs::{NyaTabItem, NyaTabs, NyaTabsVariant};
+pub use tabs::{ZzClawTabItem, ZzClawTabs, ZzClawTabsVariant};
 pub use theme::{
     APPEARANCE_THEME_IDS, ThemePalette, appearance_theme_label, available_themes,
     palette_from_theme, resolve_theme_palette, theme_palette,
 };
 pub use theme_bridge::apply_component_theme;
-pub use tooltip::NyaTooltip;
+pub use tooltip::ZzClawTooltip;
 pub use widgets::{
-    NyaHorizontalScrollbar, NyaScrollArea, NyaUniformListScrollbar, capability_line, empty_panel,
+    ZzClawHorizontalScrollbar, ZzClawScrollArea, ZzClawUniformListScrollbar, capability_line, empty_panel,
     empty_panel_with_icon, mode_button, section_header, small_button, status_pill, svg_icon_button,
 };
 

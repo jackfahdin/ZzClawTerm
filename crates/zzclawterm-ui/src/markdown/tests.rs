@@ -3,10 +3,10 @@ use gpui::{
     Styled as _, Subscription, TestAppContext, Window, div, px,
 };
 
-use crate::NyaScrollable as _;
-use crate::markdown::{NyaMarkdown, NyaMarkdownImagePolicy};
+use crate::ZzClawScrollable as _;
+use crate::markdown::{ZzClawMarkdown, ZzClawMarkdownImagePolicy};
 use crate::root::nya_root;
-use crate::text::{NyaTextFormat, NyaTextState, NyaTextStyle};
+use crate::text::{ZzClawTextFormat, ZzClawTextState, ZzClawTextStyle};
 use crate::theme::theme_palette;
 
 const DOCUMENT: &str = "# 标题\n\nHello **bold** and `code` and [link](https://example.invalid).\n\n- bullet\n- [x] done\n\n1. numbered\n\n> quote line 1\n> quote line 2\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n| short |\n\n```rust\nlet x = 1;\n```\n\n---";
@@ -15,8 +15,8 @@ const DOCUMENT: &str = "# 标题\n\nHello **bold** and `code` and [link](https:/
 fn navigation_rejects_retired_source_and_disambiguates_heading_fragments(cx: &mut TestAppContext) {
     cx.update(gpui_kit::init);
     let text = cx.update(|cx| {
-        let text = NyaTextState::new(
-            NyaTextFormat::Markdown,
+        let text = ZzClawTextState::new(
+            ZzClawTextFormat::Markdown,
             "# 中文 标题\n\n# 中文 标题\n\n# 中文 标题-1",
             cx,
         );
@@ -52,7 +52,7 @@ fn navigation_rejects_retired_source_and_disambiguates_heading_fragments(cx: &mu
 }
 
 struct PreviewFixture {
-    text: NyaTextState,
+    text: ZzClawTextState,
     visible: bool,
     commits: usize,
     _subscription: Subscription,
@@ -60,7 +60,7 @@ struct PreviewFixture {
 
 impl PreviewFixture {
     fn new(source: &str, cx: &mut Context<Self>) -> Self {
-        let text = NyaTextState::new(NyaTextFormat::Markdown, source, cx);
+        let text = ZzClawTextState::new(ZzClawTextFormat::Markdown, source, cx);
         let subscription = text.observe_layout(cx, |this, cx| {
             this.commits += 1;
             cx.notify();
@@ -85,9 +85,9 @@ impl Render for PreviewFixture {
                     .text_size(px(12.))
                     .line_height(px(18.))
                     .child(
-                        NyaMarkdown::from_state(&self.text)
-                            .style(NyaTextStyle::document_preview(theme_palette("github-dark")))
-                            .image_policy(NyaMarkdownImagePolicy::HttpsOnly),
+                        ZzClawMarkdown::from_state(&self.text)
+                            .style(ZzClawTextStyle::document_preview(theme_palette("github-dark")))
+                            .image_policy(ZzClawMarkdownImagePolicy::HttpsOnly),
                     ),
             );
         }

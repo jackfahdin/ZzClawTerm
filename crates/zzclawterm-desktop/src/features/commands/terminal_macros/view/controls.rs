@@ -1,6 +1,6 @@
 use gpui::{AnyElement, Context, IntoElement, div, prelude::*, px, rgb};
 use zzclawterm_core::terminal_macro::runner::PauseReason;
-use zzclawterm_ui::NyaButtonVariant;
+use zzclawterm_ui::ZzClawButtonVariant;
 use rust_i18n::t;
 
 use super::button;
@@ -47,12 +47,12 @@ impl ZzClawTermApp {
                                 t!("macro.pause")
                             },
                         )
-                        .variant(NyaButtonVariant::Ghost)
+                        .variant(ZzClawButtonVariant::Ghost)
                         .on_click(cx.listener(|this, _, _, cx| this.toggle_macro_pause(cx))),
                     )
                     .child(
                         button("macro-record-sensitive", t!("macro.sensitiveNext"))
-                            .variant(NyaButtonVariant::Ghost)
+                            .variant(ZzClawButtonVariant::Ghost)
                             .selected(sensitive_next)
                             .on_click(cx.listener(|this, _, _, cx| {
                                 if let Some(recording) = &mut this.commands.macros.recording {
@@ -64,7 +64,7 @@ impl ZzClawTermApp {
                     )
                     .child(
                         button("macro-record-stop", t!("macro.stop"))
-                            .variant(NyaButtonVariant::Danger)
+                            .variant(ZzClawButtonVariant::Danger)
                             .on_click(cx.listener(|this, _, _, cx| this.stop_macro_recording(cx))),
                     ),
             );
@@ -90,17 +90,17 @@ impl ZzClawTermApp {
                                 t!("macro.pause")
                             },
                         )
-                        .variant(NyaButtonVariant::Ghost)
+                        .variant(ZzClawButtonVariant::Ghost)
                         .on_click(cx.listener(|this, _, _, cx| this.toggle_macro_pause(cx))),
                     )
                     .child(
                         button("macro-run-skip", t!("macro.skipWait"))
-                            .variant(NyaButtonVariant::Ghost)
+                            .variant(ZzClawButtonVariant::Ghost)
                             .on_click(cx.listener(|this, _, _, cx| this.skip_macro_wait(cx))),
                     )
                     .child(
                         button("macro-run-stop", t!("macro.stop"))
-                            .variant(NyaButtonVariant::Danger)
+                            .variant(ZzClawButtonVariant::Danger)
                             .on_click(cx.listener(|this, _, _, cx| this.stop_macro_run(cx))),
                     ),
             );
@@ -131,7 +131,7 @@ impl ZzClawTermApp {
                     .child(t!("automation.activeScripts", count = running_scripts))
                     .child(
                         button("automation-active-runs", t!("script.runs"))
-                            .variant(NyaButtonVariant::Ghost)
+                            .variant(ZzClawButtonVariant::Ghost)
                             .on_click(cx.listener(|this, _, _, cx| this.open_terminal_scripts(cx))),
                     ),
             );

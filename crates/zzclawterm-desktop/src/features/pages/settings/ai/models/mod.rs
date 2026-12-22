@@ -15,7 +15,7 @@ use zzclawterm_core::ai::provider_settings::{
     provider_requires_api_key,
 };
 use zzclawterm_core::ai::{AiModelSource, AiProviderKind};
-use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaIconButton, NyaSelectOption, NyaTooltip};
+use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawIconButton, ZzClawSelectOption, ZzClawTooltip};
 use rust_i18n::t;
 
 #[cfg(test)]
@@ -49,7 +49,7 @@ impl SettingsPanel {
             .items_center()
             .gap_2()
             .child(
-                NyaIconButton::new("ai-provider-refresh", "icons/fe/refresh.svg")
+                ZzClawIconButton::new("ai-provider-refresh", "icons/fe/refresh.svg")
                     .form_control()
                     .tooltip(t!("ai.refreshProviders"))
                     .disabled(testing || credentials.is_empty())
@@ -58,7 +58,7 @@ impl SettingsPanel {
                     })),
             )
             .child(
-                NyaButton::new("ai-provider-add", t!("ai.addProvider"))
+                ZzClawButton::new("ai-provider-add", t!("ai.addProvider"))
                     .form_control()
                     .icon("icons/settings/plus.svg")
                     .selected(view.choices_open)
@@ -112,8 +112,8 @@ impl SettingsPanel {
                     .bg(rgb(palette.surface))
                     .overflow_hidden()
                     .child(
-                        NyaButton::new(format!("ai-provider-{id}"), "")
-                            .variant(NyaButtonVariant::Ghost)
+                        ZzClawButton::new(format!("ai-provider-{id}"), "")
+                            .variant(ZzClawButtonVariant::Ghost)
                             .height(px(56.))
                             .full_width()
                             .selected(is_selected)
@@ -202,7 +202,7 @@ impl SettingsPanel {
                     provider_label(&kind).to_string()
                 };
                 picker = picker.child(
-                    NyaButton::new(format!("ai-provider-preset-{kind:?}"), label)
+                    ZzClawButton::new(format!("ai-provider-preset-{kind:?}"), label)
                         .form_control()
                         .on_click(cx.listener(move |panel, _, _, cx| {
                             panel.with_app(cx, |app, cx| {
@@ -251,8 +251,8 @@ impl SettingsPanel {
             .items_center()
             .gap_2()
             .child(
-                NyaButton::new("ai-provider-icon", "")
-                    .variant(NyaButtonVariant::Ghost)
+                ZzClawButton::new("ai-provider-icon", "")
+                    .variant(ZzClawButtonVariant::Ghost)
                     .compact()
                     .content(self.provider_badge(&credential, palette))
                     .disabled(credential.provider_kind != AiProviderKind::OpenaiCompatible)
@@ -267,7 +267,7 @@ impl SettingsPanel {
                     })),
             )
             .child(credential.name.clone());
-        let delete = NyaIconButton::new("ai-provider-delete", "icons/settings/trash.svg")
+        let delete = ZzClawIconButton::new("ai-provider-delete", "icons/settings/trash.svg")
             .tooltip(t!("ai.deleteProvider"))
             .on_click(cx.listener({
                 let id = id.clone();
@@ -299,15 +299,15 @@ impl SettingsPanel {
             && !self.ai.credential_draft_key_ids.contains(&id);
         let url = self.existing_text_input_box(format!("ai.credential.{id}.base-url"), false);
         let mut protocols = vec![
-            NyaSelectOption::new("chat_completions", t!("ai.providerProtocolChatCompletions")),
-            NyaSelectOption::new("responses", t!("ai.providerProtocolResponses")),
-            NyaSelectOption::new("anthropic", t!("ai.providerProtocolAnthropic")),
+            ZzClawSelectOption::new("chat_completions", t!("ai.providerProtocolChatCompletions")),
+            ZzClawSelectOption::new("responses", t!("ai.providerProtocolResponses")),
+            ZzClawSelectOption::new("anthropic", t!("ai.providerProtocolAnthropic")),
         ];
-        protocols.push(NyaSelectOption::new(
+        protocols.push(ZzClawSelectOption::new(
             "gemini",
             t!("ai.providerProtocolGemini"),
         ));
-        protocols.push(NyaSelectOption::new(
+        protocols.push(ZzClawSelectOption::new(
             "ollama",
             t!("ai.providerProtocolOllama"),
         ));
@@ -322,7 +322,7 @@ impl SettingsPanel {
         let key = div()
             .w_full()
             .children(self.existing_text_input(&key_id).map(|field| {
-                zzclawterm_ui::NyaInputShell::new(key_id, &field).on_mask_toggle(cx.listener({
+                zzclawterm_ui::ZzClawInputShell::new(key_id, &field).on_mask_toggle(cx.listener({
                     let id = id.clone();
                     move |panel, _, _, cx| {
                         panel.with_app(cx, |app, cx| app.toggle_ai_provider_secret(id.clone(), cx));
@@ -337,7 +337,7 @@ impl SettingsPanel {
             .gap_2()
             .child(status_dot(palette, status))
             .child(
-                NyaButton::new("ai-provider-test", t!("ai.connectionTest"))
+                ZzClawButton::new("ai-provider-test", t!("ai.connectionTest"))
                     .form_control()
                     .disabled(
                         testing
@@ -378,7 +378,7 @@ impl SettingsPanel {
                 .children(self.existing_text_input(&value_id).map(|field| {
                     let credential_id = id.clone();
                     let header_id = header_id.clone();
-                    zzclawterm_ui::NyaInputShell::new(value_id, &field).on_mask_toggle(cx.listener(
+                    zzclawterm_ui::ZzClawInputShell::new(value_id, &field).on_mask_toggle(cx.listener(
                         move |panel, _, _, cx| {
                             panel.with_app(cx, |app, cx| {
                                 app.toggle_ai_provider_header_secret(
@@ -408,7 +408,7 @@ impl SettingsPanel {
                             )
                             .child(div().min_w_0().flex_1().child(value_field))
                             .child(
-                                NyaIconButton::new(
+                                ZzClawIconButton::new(
                                     format!("ai-provider-header-delete-{header_id}"),
                                     "icons/settings/trash.svg",
                                 )
@@ -463,7 +463,7 @@ impl SettingsPanel {
             );
         }
         custom_headers = custom_headers.child(
-            NyaButton::new("ai-provider-header-add", t!("ai.customHeaderAdd"))
+            ZzClawButton::new("ai-provider-header-add", t!("ai.customHeaderAdd"))
                 .form_control()
                 .icon("icons/settings/plus.svg")
                 .disabled(credential.extra_headers.len() >= MAX_AI_CUSTOM_HEADERS)
@@ -508,7 +508,7 @@ impl SettingsPanel {
             ))
             .child(div().py_3().child(test));
         page = page.child(ai_card(palette, title, delete, fields));
-        let refresh = NyaIconButton::new("ai-provider-model-refresh", "icons/fe/refresh.svg")
+        let refresh = ZzClawIconButton::new("ai-provider-model-refresh", "icons/fe/refresh.svg")
             .tooltip(t!("ai.refreshModels"))
             .disabled(testing)
             .on_click(cx.listener(|panel, _, _, cx| {
@@ -545,7 +545,7 @@ impl SettingsPanel {
                         })),
                 )
                 .child(
-                    NyaButton::new("ai-provider-model-add", t!("common.add"))
+                    ZzClawButton::new("ai-provider-model-add", t!("common.add"))
                         .form_control()
                         .icon("icons/settings/plus.svg")
                         .disabled(draft.trim().is_empty())
@@ -597,7 +597,7 @@ impl SettingsPanel {
                 .gap_2()
                 .child(status_dot(palette, model_status))
                 .child(
-                    NyaIconButton::new(
+                    ZzClawIconButton::new(
                         format!("ai-model-test-{model_id}"),
                         "icons/settings/link.svg",
                     )
@@ -615,7 +615,7 @@ impl SettingsPanel {
                     })),
                 )
                 .child(
-                    NyaIconButton::new(
+                    ZzClawIconButton::new(
                         format!("ai-model-edit-{model_id}"),
                         "icons/settings/edit.svg",
                     )
@@ -628,7 +628,7 @@ impl SettingsPanel {
                     })),
                 )
                 .child(
-                    NyaIconButton::new(
+                    ZzClawIconButton::new(
                         format!("ai-model-delete-{model_id}"),
                         "icons/settings/trash.svg",
                     )
@@ -675,7 +675,7 @@ impl SettingsPanel {
                         .and_then(|value| value.as_str().map(str::to_string))
                         .unwrap_or_default();
                     choices = choices.child(
-                        NyaButton::new(format!("ai-model-effort-{model_id}-{value}"), value)
+                        ZzClawButton::new(format!("ai-model-effort-{model_id}-{value}"), value)
                             .small()
                             .text_color(rgb(if selected {
                                 palette.primary
@@ -843,7 +843,7 @@ fn model_row(
                 .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .tooltip({
                     let name = model.name.clone();
-                    move |window, cx| NyaTooltip::new(name.clone()).build(window, cx)
+                    move |window, cx| ZzClawTooltip::new(name.clone()).build(window, cx)
                 })
                 .child(model.name.clone()),
         );

@@ -2,7 +2,7 @@ use std::time::{Duration, Instant};
 
 use futures::{FutureExt as _, StreamExt as _};
 use gpui::{Context, Window};
-use zzclawterm_ui::NyaRoot;
+use zzclawterm_ui::ZzClawRoot;
 
 use crate::features::shell::event_pump::helpers::{
     PENDING_SESSION_STILL_CONNECTING_AFTER, PendingSessionAuthWait, RUNTIME_DATA_PLANE_DRAIN_SLOW,
@@ -286,7 +286,7 @@ impl ZzClawTermApp {
         // handle `cx.open_window` returned at startup, so capture it from the
         // first frame that has a `Window` to ask. Set-once, so this is one
         // `is_none` check per frame afterwards.
-        if let Some(handle) = window.window_handle().downcast::<NyaRoot>() {
+        if let Some(handle) = window.window_handle().downcast::<ZzClawRoot>() {
             self.shell.remember_main_window(handle);
         }
         let vs = window.viewport_size();

@@ -784,7 +784,7 @@ impl ZzClawTermApp {
         } else {
             self.notify_background_operation(
                 "session-error",
-                zzclawterm_ui::notification::NyaNotificationKind::Error,
+                zzclawterm_ui::notification::ZzClawNotificationKind::Error,
                 session_notice_text(&SessionNoticeKind::Error(message)).1,
                 cx,
             );

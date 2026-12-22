@@ -5,7 +5,7 @@ use zzclawterm_notes_gpui::editor::{
     ToolbarLayout, markdown_edit,
 };
 use zzclawterm_notes_gpui::formatting::{FormatState, FormattingState, formatting_state};
-use zzclawterm_ui::document_editor::{NyaDocumentEdit, NyaDocumentViewportChanged};
+use zzclawterm_ui::document_editor::{ZzClawDocumentEdit, ZzClawDocumentViewportChanged};
 use std::rc::Rc;
 use std::time::Duration;
 
@@ -15,10 +15,10 @@ use gpui::{
 };
 use zzclawterm_core::{NoteDocument, NotesSnapshot};
 use zzclawterm_store::{StoreDomain, store_request};
-use zzclawterm_ui::text::{NyaTextFormat, NyaTextState};
+use zzclawterm_ui::text::{ZzClawTextFormat, ZzClawTextState};
 use zzclawterm_ui::{
-    NyaConfirmDialog, NyaDialogFooter, NyaDialogWindowExt as _, NyaDocumentEditorEvent,
-    NyaDocumentEditorState, NyaInput, NyaInputEvent, NyaInputShell, NyaInputState,
+    ZzClawConfirmDialog, ZzClawDialogFooter, ZzClawDialogWindowExt as _, ZzClawDocumentEditorEvent,
+    ZzClawDocumentEditorState, ZzClawInput, ZzClawInputEvent, ZzClawInputShell, ZzClawInputState,
 };
 use rust_i18n::t;
 
@@ -108,13 +108,13 @@ pub(super) struct NoteEditor {
     has_executable_code: bool,
     app: WeakEntity<ZzClawTermApp>,
     pub(super) note: NoteDocument,
-    editor: Entity<NyaDocumentEditorState>,
-    title: Entity<NyaInputState>,
+    editor: Entity<ZzClawDocumentEditorState>,
+    title: Entity<ZzClawInputState>,
     layout: NotesEditorPreferences,
     formatting_cache: Option<(u64, std::ops::Range<usize>, FormattingState)>,
     navigation: NoteNavigationState,
     _viewport_subscription: Subscription,
-    markdown_preview: NyaTextState,
+    markdown_preview: ZzClawTextState,
     _preview_subscription: Subscription,
     status: SaveStatus,
     pub(super) dirty: bool,
@@ -177,13 +177,13 @@ impl NoteEditor {
             .update(cx, |editor, cx| editor.focus(window, cx));
         match command {
             TitleMenuCommand::TerminalCopy => {
-                window.dispatch_action(Box::new(zzclawterm_ui::NyaCopy), cx)
+                window.dispatch_action(Box::new(zzclawterm_ui::ZzClawCopy), cx)
             }
             TitleMenuCommand::TerminalPaste => {
-                window.dispatch_action(Box::new(zzclawterm_ui::NyaPaste), cx)
+                window.dispatch_action(Box::new(zzclawterm_ui::ZzClawPaste), cx)
             }
             TitleMenuCommand::TerminalSelectAll => {
-                window.dispatch_action(Box::new(zzclawterm_ui::NyaSelectAll), cx)
+                window.dispatch_action(Box::new(zzclawterm_ui::ZzClawSelectAll), cx)
             }
             TitleMenuCommand::TerminalFind => self
                 .editor
@@ -231,30 +231,30 @@ impl NoteEditor {
             .unwrap_or_default();
         let editor = cx.new(|cx| {
             let mut state =
-                NyaDocumentEditorState::new_source(window, cx, note.markdown.clone(), "markdown");
+                ZzClawDocumentEditorState::new_source(window, cx, note.markdown.clone(), "markdown");
             state.track_viewport_changes(true, cx);
             state
         });
         let viewport_subscription =
-            cx.subscribe(&editor, |this, _, _: &NyaDocumentViewportChanged, cx| {
+            cx.subscribe(&editor, |this, _, _: &ZzClawDocumentViewportChanged, cx| {
                 this.observe_navigation(cx);
             });
-        let markdown_preview = NyaTextState::new(NyaTextFormat::Markdown, &note.markdown, cx);
+        let markdown_preview = ZzClawTextState::new(ZzClawTextFormat::Markdown, &note.markdown, cx);
         markdown_preview.enable_markdown_navigation(cx);
         let preview_subscription = markdown_preview.observe_layout(cx, |this, cx| {
             this.observe_navigation(cx);
             cx.notify();
         });
-        let title = cx.new(|cx| NyaInputState::new(cx, note.title.clone()).max_chars(Some(120)));
+        let title = cx.new(|cx| ZzClawInputState::new(cx, note.title.clone()).max_chars(Some(120)));
         let editor_subscription = cx.subscribe(
             &editor,
-            |this, _, event: &NyaDocumentEditorEvent, cx| match event {
-                NyaDocumentEditorEvent::Changed(value) => {
+            |this, _, event: &ZzClawDocumentEditorEvent, cx| match event {
+                ZzClawDocumentEditorEvent::Changed(value) => {
                     this.note.markdown = value.to_string();
                     this.sync_markdown_preview(cx);
                     this.mark_dirty(cx);
                 }
-                NyaDocumentEditorEvent::Blurred(value) => {
+                ZzClawDocumentEditorEvent::Blurred(value) => {
                     let changed = !value.eq(&this.note.markdown.as_str());
                     this.note.markdown = value.to_string();
                     this.sync_markdown_preview(cx);
@@ -265,16 +265,16 @@ impl NoteEditor {
                         this.save_now(false, cx);
                     }
                 }
-                NyaDocumentEditorEvent::Updated => cx.notify(),
+                ZzClawDocumentEditorEvent::Updated => cx.notify(),
             },
         );
         let title_subscription =
-            cx.subscribe(&title, |this, _, event: &NyaInputEvent, cx| match event {
-                NyaInputEvent::Changed(value) => {
+            cx.subscribe(&title, |this, _, event: &ZzClawInputEvent, cx| match event {
+                ZzClawInputEvent::Changed(value) => {
                     this.note.title = value.clone();
                     this.mark_dirty(cx);
                 }
-                NyaInputEvent::Blurred(value) | NyaInputEvent::Submitted(value) => {
+                ZzClawInputEvent::Blurred(value) | ZzClawInputEvent::Submitted(value) => {
                     let changed = this.note.title != *value;
                     this.note.title = value.clone();
                     if changed {
@@ -857,9 +857,9 @@ impl NoteEditor {
         } else {
             content[start..end].to_string()
         };
-        let label = cx.new(|cx| NyaInputState::new(cx, label_seed.clone()));
+        let label = cx.new(|cx| ZzClawInputState::new(cx, label_seed.clone()));
         let url = cx.new(|cx| {
-            NyaInputState::new(cx, "https://").placeholder(t!("notes.linkUrlPlaceholder"))
+            ZzClawInputState::new(cx, "https://").placeholder(t!("notes.linkUrlPlaceholder"))
         });
         let editor = self.editor.clone();
         let original_content = content.clone();
@@ -871,11 +871,11 @@ impl NoteEditor {
             let confirm_editor = editor.clone();
             let original_content = original_content.clone();
             let original_range = original_range.clone();
-            NyaConfirmDialog::new(
+            ZzClawConfirmDialog::new(
                 dialog
                     .title(t!("notes.linkDialogTitle").to_string())
                     .width(420.),
-                NyaDialogFooter::new(
+                ZzClawDialogFooter::new(
                     t!("common.cancel").to_string(),
                     t!("common.confirm").to_string(),
                 ),
@@ -888,12 +888,12 @@ impl NoteEditor {
                     .child(
                         div()
                             .h(px(34.))
-                            .child(NyaInputShell::new("note-link-label", &label)),
+                            .child(ZzClawInputShell::new("note-link-label", &label)),
                     )
                     .child(
                         div()
                             .h(px(34.))
-                            .child(NyaInputShell::new("note-link-url", &url)),
+                            .child(ZzClawInputShell::new("note-link-url", &url)),
                     ),
             )
             .on_confirm(move |_, window, cx| {
@@ -924,7 +924,7 @@ impl NoteEditor {
                 confirm_editor.update(cx, |editor, cx| {
                     editor
                         .apply_edit_transaction(
-                            NyaDocumentEdit {
+                            ZzClawDocumentEdit {
                                 replace_range: original_range.clone(),
                                 replacement,
                                 selected_after,
@@ -1141,7 +1141,7 @@ impl Render for NoteEditor {
                             }))
                             .min_w(px(64.))
                             .h(px(30.))
-                            .child(NyaInput::new(&self.title)),
+                            .child(ZzClawInput::new(&self.title)),
                     )
                     .child(div().flex_shrink_0().child(toolbar))
                     .child(div().flex_1().min_w_0())

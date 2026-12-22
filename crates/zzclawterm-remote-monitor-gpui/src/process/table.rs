@@ -205,7 +205,7 @@ where
         .font_weight(FontWeight(500.))
         .text_color(rgb(palette.text))
         .tooltip(move |window, cx| {
-            zzclawterm_ui::NyaTooltip::new(full_command.clone()).build(window, cx)
+            zzclawterm_ui::ZzClawTooltip::new(full_command.clone()).build(window, cx)
         })
         .child(process.command.clone());
     let menu = process_column(Some(28.), menu);

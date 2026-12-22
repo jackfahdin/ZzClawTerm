@@ -3,7 +3,7 @@
 use gpui::{AnyElement, FontWeight, IntoElement, SharedString, div, prelude::*, px, rgb};
 use zzclawterm_core::models::networktools::DEFAULT_TFTP_BIND_ADDRESS;
 use zzclawterm_remote_ops::local_network::LocalInterfaceAddress;
-use zzclawterm_ui::{NyaIconButton, NyaSwitch, NyaTooltip};
+use zzclawterm_ui::{ZzClawIconButton, ZzClawSwitch, ZzClawTooltip};
 use rust_i18n::t;
 
 use crate::theme::ThemePalette;
@@ -97,7 +97,7 @@ pub(in crate::features) fn section(
         .into_any_element()
 }
 
-pub(in crate::features) fn switch_row(label: AnyElement, switch: NyaSwitch) -> AnyElement {
+pub(in crate::features) fn switch_row(label: AnyElement, switch: ZzClawSwitch) -> AnyElement {
     div()
         .flex()
         .items_center()
@@ -111,7 +111,7 @@ pub(in crate::features) fn switch_row(label: AnyElement, switch: NyaSwitch) -> A
 /// A field caption with an info icon whose tooltip carries the hint. The hint
 /// is never rendered as standing text.
 ///
-/// `NyaIconButton::tooltip` hands the text to gpui-kit without a width bound,
+/// `ZzClawIconButton::tooltip` hands the text to gpui-kit without a width bound,
 /// so it lays out on one line and the tooltip's overflow-hidden wrapper clips
 /// it. The tooltip component does wrap when its content has a bounded width
 /// (gpui-kit's `long_text_wraps_within_max_width` covers exactly that), so the
@@ -140,7 +140,7 @@ pub(in crate::features) fn caption_row(
                 .flex()
                 .tooltip(move |window, cx| {
                     let hint = hint.clone();
-                    NyaTooltip::element(move |_, _| {
+                    ZzClawTooltip::element(move |_, _| {
                         div()
                             .max_w(px(320.))
                             .flex()
@@ -150,7 +150,7 @@ pub(in crate::features) fn caption_row(
                     .build(window, cx)
                 })
                 .child(
-                    NyaIconButton::new(id, "icons/info.svg")
+                    ZzClawIconButton::new(id, "icons/info.svg")
                         .size(px(16.))
                         .icon_size(px(12.)),
                 ),

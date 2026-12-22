@@ -209,7 +209,7 @@ fn settings_layout_native_probe() {
                         panel.update(cx, |panel, cx| {
                             panel.search.input.update(cx, |input, cx| {
                                 input.set_content_silent(query, cx);
-                                cx.emit(zzclawterm_ui::NyaInputEvent::Changed(query.into()));
+                                cx.emit(zzclawterm_ui::ZzClawInputEvent::Changed(query.into()));
                             });
                         });
                     });

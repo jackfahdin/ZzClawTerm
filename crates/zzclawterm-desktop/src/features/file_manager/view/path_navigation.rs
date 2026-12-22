@@ -6,7 +6,7 @@ use gpui::{AnyElement, Context, IntoElement, SharedString, deferred, div, prelud
 use zzclawterm_files::file_browser::file_browser_name;
 use zzclawterm_files::sftp::RemoteFilePath;
 use zzclawterm_ui::file_navigation::{BreadcrumbMenu, BreadcrumbRow, PathMetrics, breadcrumb_row};
-use zzclawterm_ui::{NyaInputShell, NyaScrollable};
+use zzclawterm_ui::{ZzClawInputShell, ZzClawScrollable};
 use rust_i18n::t;
 
 use zzclawterm_file_browser_gpui::path_navigation::{breadcrumbs, child_paths};
@@ -154,7 +154,7 @@ impl FileManagerWorkspace {
                     let enter = cx.entity();
                     let tab = cx.entity();
                     let escape = cx.entity();
-                    NyaInputShell::new(format!("fm-path-input-{}", pane.as_str()), &field)
+                    ZzClawInputShell::new(format!("fm-path-input-{}", pane.as_str()), &field)
                         .metrics(self.ui_metrics)
                         .bare()
                         .height(px(metrics.control_height))

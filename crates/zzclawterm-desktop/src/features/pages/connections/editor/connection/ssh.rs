@@ -13,7 +13,7 @@ use gpui::{
 
 use zzclawterm_core::truncate_preview;
 use zzclawterm_transport::{SshAlgorithmOption, SshAlgorithmRisk};
-use zzclawterm_ui::{NyaCheckbox, NyaScrollable, NyaSelect, NyaTabItem, NyaTabs, NyaTooltip};
+use zzclawterm_ui::{ZzClawCheckbox, ZzClawScrollable, ZzClawSelect, ZzClawTabItem, ZzClawTabs, ZzClawTooltip};
 
 use crate::features::{ZzClawTermApp, connections::ConnectionEditorToggle};
 use crate::models::{
@@ -99,7 +99,7 @@ fn ssh_algorithm_move_button(
                 .path(icon)
                 .text_color(rgb(palette.text_muted)),
         )
-        .tooltip(move |window, cx| NyaTooltip::new(tooltip.clone()).build(window, cx));
+        .tooltip(move |window, cx| ZzClawTooltip::new(tooltip.clone()).build(window, cx));
     if enabled {
         button = button
             .cursor_pointer()
@@ -166,7 +166,7 @@ pub(super) fn ssh_algorithm_list(
         let checkbox_id = format!("connection-ssh-algorithm-checkbox-{tab:?}-{row_index}");
         let app = cx.weak_entity();
         let checkbox_algorithm = id.clone();
-        let checkbox = NyaCheckbox::new(checkbox_id)
+        let checkbox = ZzClawCheckbox::new(checkbox_id)
             .checked(enabled)
             .disabled(enabled && selected_values.len() <= 1)
             .on_click(move |_, _, cx| {
@@ -211,7 +211,7 @@ pub(super) fn ssh_algorithm_list(
                             palette.text_muted
                         }))
                         .tooltip(move |window, cx| {
-                            NyaTooltip::new(algorithm_tooltip.clone()).build(window, cx)
+                            ZzClawTooltip::new(algorithm_tooltip.clone()).build(window, cx)
                         })
                         .child(id),
                 )
@@ -377,11 +377,11 @@ fn ssh_authentication(
         .iter()
         .map(|(value, _)| (*value).clone())
         .collect::<Vec<_>>();
-    let auth_tabs = NyaTabs::new("connection-authentication-tabs")
+    let auth_tabs = ZzClawTabs::new("connection-authentication-tabs")
         .items(
             auth_tab_options
                 .iter()
-                .map(|(_, option)| NyaTabItem::new(option.label.clone())),
+                .map(|(_, option)| ZzClawTabItem::new(option.label.clone())),
         )
         .selected_index_if_visible(
             auth_tab_options
@@ -475,13 +475,13 @@ fn ssh_authentication(
                                     .w(px(176.))
                                     .flex_none()
                                     .h(px(fields.control_height))
-                                    .child(NyaSelect::new(
+                                    .child(ZzClawSelect::new(
                                         &fields.select(ConnectionEditorSelect::SshAgentEndpoint),
                                     )),
                             ),
                     )
                     .child(
-                        NyaCheckbox::new("connection-agent-auth-restricted")
+                        ZzClawCheckbox::new("connection-agent-auth-restricted")
                             .label(t!("dialog.sshAgentAuthRestricted"))
                             .checked(!editor.agent_auth_policy.is_all())
                             .on_click(cx.listener(|this, checked: &bool, _, cx| {
@@ -495,7 +495,7 @@ fn ssh_authentication(
                             zzclawterm_core::models::connection::agent_auth::SshAgentAuthPolicy::Allowlist { fingerprints } => fingerprints.len(),
                             _ => 0,
                         };
-                        this.child(zzclawterm_ui::NyaButton::new(
+                        this.child(zzclawterm_ui::ZzClawButton::new(
                             "connection-agent-auth-identities",
                             t!("dialog.sshAgentAuthChoose", count = count.to_string()),
                         ).on_click(cx.listener(|this, _, _, cx| {
@@ -561,7 +561,7 @@ fn ssh_authentication(
                                 )),
                         )
                         .child(
-                            zzclawterm_ui::NyaButton::new(
+                            zzclawterm_ui::ZzClawButton::new(
                                 "connection-editor-manage-keys",
                                 t!("dialog.manageKeys"),
                             )
@@ -675,8 +675,8 @@ fn ssh_forwarding(
         ..
     } = section;
     div().flex().flex_col().gap_3()
-.child(NyaTabs::new("connection-forwarding-tabs")
-        .items([NyaTabItem::new(t!("dialog.sshAgentForwardingTab")), NyaTabItem::new(t!("dialog.x11Forwarding"))])
+.child(ZzClawTabs::new("connection-forwarding-tabs")
+        .items([ZzClawTabItem::new(t!("dialog.sshAgentForwardingTab")), ZzClawTabItem::new(t!("dialog.x11Forwarding"))])
         .selected_index(usize::from(editor.forwarding_tab == ConnectionEditorForwardingTab::X11))
         .on_select(cx.listener(|this, index, _, cx| {
            this.set_connection_editor_forwarding_tab(*index == 1, cx);
@@ -727,7 +727,7 @@ fn ssh_forwarding(
                                                         .min_w_0()
                                                         .flex_1()
                                                         .h(px(fields.control_height))
-                                                        .child(NyaSelect::new(
+                                                        .child(ZzClawSelect::new(
                                                             &fields.forwarding_endpoint_select(index),
                                                         )),
                                                 )
@@ -1427,12 +1427,12 @@ fn ssh_algorithms(
     } = section;
     div().flex().flex_col().gap_3().child({
         let supported = zzclawterm_transport::supported_ssh_algorithms();
-        let algorithm_tabs = NyaTabs::new("connection-ssh-algorithm-tabs")
+        let algorithm_tabs = ZzClawTabs::new("connection-ssh-algorithm-tabs")
             .items([
-                NyaTabItem::new(t!("dialog.algorithmKexTab")),
-                NyaTabItem::new(t!("dialog.algorithmCiphersTab")),
-                NyaTabItem::new(t!("dialog.algorithmMacsTab")),
-                NyaTabItem::new(t!("dialog.algorithmHostKeysTab")),
+                ZzClawTabItem::new(t!("dialog.algorithmKexTab")),
+                ZzClawTabItem::new(t!("dialog.algorithmCiphersTab")),
+                ZzClawTabItem::new(t!("dialog.algorithmMacsTab")),
+                ZzClawTabItem::new(t!("dialog.algorithmHostKeysTab")),
             ])
             .selected_index(match editor.ssh_algorithm_tab {
                 ConnectionEditorSshAlgorithmTab::KeyExchange => 0,
@@ -1497,7 +1497,7 @@ fn ssh_algorithms(
                         .child(mode_description),
                 )
                 .child(
-                    zzclawterm_ui::NyaButton::new(
+                    zzclawterm_ui::ZzClawButton::new(
                         "connection-editor-ssh-gm-preset",
                         t!("dialog.algorithmPresetGm"),
                     )

@@ -1,7 +1,7 @@
 use super::state::{SendCommandBarViewState, SendCommandDensity};
 use crate::features::ZzClawTermApp;
 use gpui::IntoElement;
-use zzclawterm_ui::hex_editor::NyaHexEditor;
+use zzclawterm_ui::hex_editor::ZzClawHexEditor;
 use rust_i18n::t;
 
 impl ZzClawTermApp {
@@ -9,7 +9,7 @@ impl ZzClawTermApp {
         &self,
         state: &SendCommandBarViewState,
     ) -> gpui::AnyElement {
-        NyaHexEditor::new(&state.send.hex, state.palette)
+        ZzClawHexEditor::new(&state.send.hex, state.palette)
             .id(state.send.tab_id.input_id("hex"))
             .compact(matches!(
                 state.density,

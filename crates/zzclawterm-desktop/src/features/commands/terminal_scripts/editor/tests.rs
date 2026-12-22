@@ -3,7 +3,7 @@ use std::time::Duration;
 use gpui::{Entity, TestAppContext};
 use zzclawterm_automation_runtime::syntax::DiagnosticSeverity;
 use zzclawterm_core::terminal_macro::TerminalMacro;
-use zzclawterm_ui::document_snapshot::NyaDocumentSnapshot;
+use zzclawterm_ui::document_snapshot::ZzClawDocumentSnapshot;
 
 use crate::features::commands::terminal_scripts::ui_state::{ScriptEditor, ScriptSource};
 use crate::features::{ZzClawTermApp, test_support::app_with_visible_local_session};
@@ -40,8 +40,8 @@ fn automatic_check_debounces_and_keeps_only_the_latest_pending_snapshot(cx: &mut
             .unwrap()
             .checks
             .in_flight = Some(99);
-        app.queue_script_editor_check(NyaDocumentSnapshot::from("sleep(1);"), None, false, cx);
-        app.queue_script_editor_check(NyaDocumentSnapshot::from("sleep(2);"), None, false, cx);
+        app.queue_script_editor_check(ZzClawDocumentSnapshot::from("sleep(1);"), None, false, cx);
+        app.queue_script_editor_check(ZzClawDocumentSnapshot::from("sleep(2);"), None, false, cx);
     });
     cx.run_until_parked();
     cx.executor().advance_clock(Duration::from_millis(499));
@@ -95,7 +95,7 @@ async fn newer_check_wins_and_automatic_results_do_not_touch_library_run_request
         app.commands.scripts.ui.generation = 17;
         app.commands.scripts.ui.busy = true;
         app.commands.scripts.ui.status = "library request".into();
-        app.queue_script_editor_check(NyaDocumentSnapshot::from("sleep(-1);"), None, true, cx);
+        app.queue_script_editor_check(ZzClawDocumentSnapshot::from("sleep(-1);"), None, true, cx);
         app.commands
             .scripts
             .ui
@@ -105,7 +105,7 @@ async fn newer_check_wins_and_automatic_results_do_not_touch_library_run_request
             .checks
             .revision += 1;
         app.queue_script_editor_check(
-            NyaDocumentSnapshot::from("try { sleep(-1); } catch e { log(e.kind); }"),
+            ZzClawDocumentSnapshot::from("try { sleep(-1); } catch e { log(e.kind); }"),
             None,
             true,
             cx,
@@ -160,7 +160,7 @@ async fn warnings_allow_explicit_run_and_closed_editor_drops_pending_checks(
             source
         );
         app.commands.scripts.ui.pending = None;
-        app.queue_script_editor_check(NyaDocumentSnapshot::from("sleep(-1);"), None, false, cx);
+        app.queue_script_editor_check(ZzClawDocumentSnapshot::from("sleep(-1);"), None, false, cx);
         app.unmount_script_editor(cx);
     });
     cx.executor().advance_clock(Duration::from_secs(1));

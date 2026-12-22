@@ -95,7 +95,7 @@ mod tests {
         Context, FocusHandle, IntoElement, Render, TestAppContext, Window, div, prelude::*, px,
     };
 
-    use crate::{NyaDropdownMenu, NyaMenuItem, nya_popup_menu_is_active};
+    use crate::{ZzClawDropdownMenu, ZzClawMenuItem, nya_popup_menu_is_active};
 
     struct Fixture {
         open: bool,
@@ -113,7 +113,7 @@ mod tests {
                 .size_full()
                 .child(div().track_focus(&self.content_focus))
                 .child(
-                    NyaDropdownMenu::new("controlled-test")
+                    ZzClawDropdownMenu::new("controlled-test")
                         .label("Layouts")
                         .open(self.open)
                         .on_open_change(cx.listener(|this, open, _, cx| {
@@ -121,7 +121,7 @@ mod tests {
                             cx.notify();
                         }))
                         .items([
-                            NyaMenuItem::action("Compact").on_click(move |_, window, cx| {
+                            ZzClawMenuItem::action("Compact").on_click(move |_, window, cx| {
                                 selected.set(true);
                                 window.focus(&content_focus, cx);
                             }),

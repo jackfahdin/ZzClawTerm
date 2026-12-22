@@ -5,7 +5,7 @@ use zzclawterm_ai_gpui::tool_call::{
     tool_call_header,
 };
 use zzclawterm_core::ai::AiCommandCard;
-use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaMenuItem};
+use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawMenuItem};
 use rust_i18n::t;
 
 use crate::features::ai::panel::components::ai_command_target_label;
@@ -174,7 +174,7 @@ impl AiPanel {
         if phase.offers_reuse() {
             let id = key.clone();
             menu_items.push(
-                NyaMenuItem::action(t!("ai.insertCommand")).on_click(cx.listener(
+                ZzClawMenuItem::action(t!("ai.insertCommand")).on_click(cx.listener(
                     move |panel, _, _, cx| {
                         let id = id.clone();
                         panel.with_app(cx, move |app, cx| app.insert_ai_command_card_by_id(id, cx));
@@ -183,7 +183,7 @@ impl AiPanel {
             );
             let id = key.clone();
             menu_items.push(
-                NyaMenuItem::action(t!("ai.saveCommand")).on_click(cx.listener(
+                ZzClawMenuItem::action(t!("ai.saveCommand")).on_click(cx.listener(
                     move |panel, _, _, cx| {
                         let id = id.clone();
                         panel.with_app(cx, move |app, cx| app.save_ai_command_card_by_id(id, cx));
@@ -193,7 +193,7 @@ impl AiPanel {
         }
         let id = key.clone();
         menu_items.push(
-            NyaMenuItem::action(t!("ai.commandDetails"))
+            ZzClawMenuItem::action(t!("ai.commandDetails"))
                 .checked(details_open)
                 .on_click(cx.listener(move |panel, _, _, cx| {
                     let id = id.clone();
@@ -288,7 +288,7 @@ impl AiPanel {
                         move || format!("ai-command-run-{key}")
                     })
                     .child(
-                        NyaButton::new(
+                        ZzClawButton::new(
                             format!("ai-command-run-{key}"),
                             if phase.offers_approval() {
                                 t!("ai.approveCommand")
@@ -297,7 +297,7 @@ impl AiPanel {
                             },
                         )
                         .small()
-                        .variant(NyaButtonVariant::Primary)
+                        .variant(ZzClawButtonVariant::Primary)
                         .on_click(cx.listener(move |panel, _, _, cx| {
                             let id = id.clone();
                             panel
@@ -311,7 +311,7 @@ impl AiPanel {
             decisions = decisions.child(secondary(
                 format!("ai-command-reject-{key}"),
                 t!("ai.rejectCommand"),
-                NyaButtonVariant::Secondary,
+                ZzClawButtonVariant::Secondary,
                 cx.listener(move |panel, _, _, cx| {
                     let id = id.clone();
                     panel.with_app(cx, move |app, cx| {

@@ -1,7 +1,7 @@
 use gpui::{Context, FontWeight, IntoElement, KeyDownEvent, div, prelude::*, px, rgb, rgba};
 use zzclawterm_ui::{
-    NyaButton, NyaButtonVariant, NyaCheckbox, NyaPopover, NyaPopoverAlign, NyaPopoverPlacement,
-    NyaScrollable, NyaTooltip,
+    ZzClawButton, ZzClawButtonVariant, ZzClawCheckbox, ZzClawPopover, ZzClawPopoverAlign, ZzClawPopoverPlacement,
+    ZzClawScrollable, ZzClawTooltip,
 };
 use rust_i18n::t;
 
@@ -78,8 +78,8 @@ impl ZzClawTermApp {
 
         for (index, (target, name)) in modes.into_iter().enumerate() {
             let is_active = state.send.target == target;
-            let mut button = NyaButton::new(format!("send-command.target-mode-{index}"), name)
-                .variant(NyaButtonVariant::Ghost)
+            let mut button = ZzClawButton::new(format!("send-command.target-mode-{index}"), name)
+                .variant(ZzClawButtonVariant::Ghost)
                 .height(px(metrics.table_row_height()))
                 .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .full_width()
@@ -169,11 +169,11 @@ impl ZzClawTermApp {
                             div()
                                 .debug_selector(|| "send-command.target-all-action".into())
                                 .child(
-                                    NyaButton::new(
+                                    ZzClawButton::new(
                                         "send-command.target-all",
                                         t!("serialSend.selectAllTargets"),
                                     )
-                                    .variant(NyaButtonVariant::Ghost)
+                                    .variant(ZzClawButtonVariant::Ghost)
                                     .small()
                                     .compact()
                                     .height(px(metrics.tree_input_height()))
@@ -202,11 +202,11 @@ impl ZzClawTermApp {
                             div()
                                 .debug_selector(|| "send-command.target-clear-action".into())
                                 .child(
-                                    NyaButton::new(
+                                    ZzClawButton::new(
                                         "send-command.target-clear",
                                         t!("serialSend.clearTargets"),
                                     )
-                                    .variant(NyaButtonVariant::Ghost)
+                                    .variant(ZzClawButtonVariant::Ghost)
                                     .small()
                                     .compact()
                                     .height(px(metrics.tree_input_height()))
@@ -260,7 +260,7 @@ impl ZzClawTermApp {
             let kind = row.kind;
             let row_id = format!("send-command.target-row-{id}");
             let row_tip = format!("{}\n{}", row.label(), row.detail());
-            let mut checkbox = NyaCheckbox::new(format!("send-command.target-{id}"))
+            let mut checkbox = ZzClawCheckbox::new(format!("send-command.target-{id}"))
                 .menu_row()
                 .label(row.label())
                 .accessibility_label(row_tip.clone())
@@ -304,7 +304,7 @@ impl ZzClawTermApp {
                     .flex()
                     .items_center()
                     .pr_1()
-                    .tooltip(move |window, cx| NyaTooltip::new(row_tip.clone()).build(window, cx))
+                    .tooltip(move |window, cx| ZzClawTooltip::new(row_tip.clone()).build(window, cx))
                     .on_hover(cx.listener(move |this, hovered, _, cx| {
                         if this.send_command.active_id() == tab_id {
                             this.preview_send_command_target(&hover_id, *hovered, false, cx);
@@ -319,11 +319,11 @@ impl ZzClawTermApp {
                     )
                     .when(!row.closed, |el| {
                         el.child(
-                            NyaButton::new(format!("send-command.locate-{}", row.id), "")
+                            ZzClawButton::new(format!("send-command.locate-{}", row.id), "")
                                 .icon("icons/fe/locate.svg")
                                 .accessibility_label(t!("serialSend.targets.locate"))
                                 .tooltip(t!("serialSend.targets.locate"))
-                                .variant(NyaButtonVariant::Ghost)
+                                .variant(ZzClawButtonVariant::Ghost)
                                 .small()
                                 .compact()
                                 .height(px(metrics.tree_input_height()))
@@ -385,7 +385,7 @@ impl ZzClawTermApp {
             }
         };
         let accessible_label = label.clone();
-        let mut trigger_button = NyaButton::new("send-command.target-trigger", label)
+        let mut trigger_button = ZzClawButton::new("send-command.target-trigger", label)
             .icon(if is_broadcast {
                 "icons/session/sync-input.svg"
             } else {
@@ -421,7 +421,7 @@ impl ZzClawTermApp {
         }
 
         let trigger_tip: gpui::SharedString = tooltip.into();
-        NyaPopover::new(
+        ZzClawPopover::new(
             tab_id.input_id("target-popover"),
             div()
                 .id("send-command.target-trigger-slot")
@@ -435,7 +435,7 @@ impl ZzClawTermApp {
                         .border_color(rgba((palette.warning << 8) | 0x80))
                 })
                 .tooltip(move |window, cx| {
-                    NyaTooltip::new(trigger_tip.clone())
+                    ZzClawTooltip::new(trigger_tip.clone())
                         .compact()
                         .build(window, cx)
                 })
@@ -443,8 +443,8 @@ impl ZzClawTermApp {
             content,
         )
         .appearance(false)
-        .placement(NyaPopoverPlacement::Top)
-        .align(NyaPopoverAlign::Start)
+        .placement(ZzClawPopoverPlacement::Top)
+        .align(ZzClawPopoverAlign::Start)
         .offset(px(4.))
         .trigger_click(false)
         .open(self.send_command.target_picker_open())

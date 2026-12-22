@@ -13,7 +13,7 @@ use zzclawterm_remote_desktop::{
     LogicalRect, LogicalSize, RdpCertificateResponse, RdpPointerButton, RemoteDesktopViewState,
     VncScaleMode,
 };
-use zzclawterm_ui::NyaSelectableText;
+use zzclawterm_ui::ZzClawSelectableText;
 
 use crate::features::ZzClawTermApp;
 use crate::widgets::small_button;
@@ -25,7 +25,7 @@ use super::runtime::{
 };
 use super::state::RdpCertificatePrompt;
 use super::{REMOTE_DESKTOP_KEY_CONTEXT, RemoteDesktopShiftTab, RemoteDesktopTab};
-use zzclawterm_ui::chat::NyaDisclosure;
+use zzclawterm_ui::chat::ZzClawDisclosure;
 
 #[cfg(test)]
 mod keyboard_tests;
@@ -215,7 +215,7 @@ impl ZzClawTermApp {
                         .items_center()
                         .gap_1()
                         .child(
-                            NyaDisclosure::new(
+                            ZzClawDisclosure::new(
                                 format!("rdp-error-details-{session_id}"),
                                 t!("remoteDesktop.rdpTechnicalDetails"),
                                 details_open,
@@ -241,7 +241,7 @@ impl ZzClawTermApp {
                                     // Selectable, because the protocol reason is exactly what
                                     // gets pasted into a bug report; the window root turns
                                     // Ctrl+C into a copy of the selection when there is none.
-                                    .child(NyaSelectableText::new(
+                                    .child(ZzClawSelectableText::new(
                                         format!("rdp-error-{session_id}"),
                                         technical_detail,
                                     )),

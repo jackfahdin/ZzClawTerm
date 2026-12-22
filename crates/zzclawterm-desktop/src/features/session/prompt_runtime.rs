@@ -13,7 +13,7 @@ use zzclawterm_files::sftp_transfer_types::{SftpDuplicateDecision, SftpDuplicate
 use zzclawterm_transport::{
     SshAgentPromptAction, SshCredentialPrompt, SshHostKey, SshKeyboardInteractiveRequest,
 };
-use zzclawterm_ui::NyaDialogWindowExt as _;
+use zzclawterm_ui::ZzClawDialogWindowExt as _;
 use std::hash::{Hash, Hasher};
 use std::time::Duration;
 
@@ -599,7 +599,7 @@ impl ZzClawTermApp {
                         let detail = super::runtime_auth::server_message_text(&messages);
                         self.notify_operation(
                             format!("ssh-auth-failed-{host}-{port}"),
-                            zzclawterm_ui::notification::NyaNotificationKind::Error,
+                            zzclawterm_ui::notification::ZzClawNotificationKind::Error,
                             format!(
                                 "{} · {host}:{port}\n{detail}",
                                 rust_i18n::t!("sshAuth.failed")
@@ -868,10 +868,10 @@ pub(in crate::features) fn keyboard_interactive_prompt_target(
 
 /// Server echo controls initial masking; known OTP prompts retain their semantic type.
 pub(in crate::features) fn prompt_input_setup(
-    kind: zzclawterm_ui::NyaInputKind,
+    kind: zzclawterm_ui::ZzClawInputKind,
     echo: bool,
 ) -> TextInputSetup {
-    if kind == zzclawterm_ui::NyaInputKind::OneTimeCode {
+    if kind == zzclawterm_ui::ZzClawInputKind::OneTimeCode {
         TextInputSetup::one_time_code(!echo)
     } else {
         TextInputSetup {
@@ -909,19 +909,19 @@ mod text_input_id_tests {
     #[test]
     fn authentication_input_semantics_preserve_server_echo_and_known_otp() {
         use super::prompt_input_setup;
-        use zzclawterm_ui::NyaInputKind;
-        let password = prompt_input_setup(NyaInputKind::Password, false);
+        use zzclawterm_ui::ZzClawInputKind;
+        let password = prompt_input_setup(ZzClawInputKind::Password, false);
         assert!(password.masked);
-        assert_eq!(password.kind, NyaInputKind::Password);
-        let echoed = prompt_input_setup(NyaInputKind::Secret, true);
+        assert_eq!(password.kind, ZzClawInputKind::Password);
+        let echoed = prompt_input_setup(ZzClawInputKind::Secret, true);
         assert!(!echoed.masked);
-        assert_eq!(echoed.kind, NyaInputKind::Secret);
-        let echoed_password = prompt_input_setup(NyaInputKind::Password, true);
+        assert_eq!(echoed.kind, ZzClawInputKind::Secret);
+        let echoed_password = prompt_input_setup(ZzClawInputKind::Password, true);
         assert!(!echoed_password.masked);
-        assert_eq!(echoed_password.kind, NyaInputKind::Password);
-        let otp = prompt_input_setup(NyaInputKind::OneTimeCode, false);
+        assert_eq!(echoed_password.kind, ZzClawInputKind::Password);
+        let otp = prompt_input_setup(ZzClawInputKind::OneTimeCode, false);
         assert!(otp.masked);
-        assert_eq!(otp.kind, NyaInputKind::OneTimeCode);
-        assert!(!prompt_input_setup(NyaInputKind::OneTimeCode, true).masked);
+        assert_eq!(otp.kind, ZzClawInputKind::OneTimeCode);
+        assert!(!prompt_input_setup(ZzClawInputKind::OneTimeCode, true).masked);
     }
 }

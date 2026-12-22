@@ -9,8 +9,8 @@ use gpui::{
 
 use zzclawterm_core::NoteNodeKind;
 use zzclawterm_ui::{
-    NyaButton, NyaButtonVariant, NyaContextMenu, NyaDropdownMenu, NyaInputEvent, NyaInputState,
-    NyaMenuItem, NyaScrollable as _, NyaSearchInput,
+    ZzClawButton, ZzClawButtonVariant, ZzClawContextMenu, ZzClawDropdownMenu, ZzClawInputEvent, ZzClawInputState,
+    ZzClawMenuItem, ZzClawScrollable as _, ZzClawSearchInput,
 };
 use rust_i18n::t;
 
@@ -21,8 +21,8 @@ use super::NoteTreeRow;
 use zzclawterm_notes_gpui::tree::NotesDragPayload;
 pub(in crate::features) struct NotesPanel {
     app: WeakEntity<ZzClawTermApp>,
-    search: Entity<NyaInputState>,
-    rename: Entity<NyaInputState>,
+    search: Entity<ZzClawInputState>,
+    rename: Entity<ZzClawInputState>,
     renaming_id: Option<String>,
     context_target: Rc<RefCell<Option<String>>>,
     scroll: UniformListScrollHandle,
@@ -38,9 +38,9 @@ pub(in crate::features) struct NotesPanel {
 impl NotesPanel {
     pub(in crate::features) fn new(app: WeakEntity<ZzClawTermApp>, cx: &mut Context<Self>) -> Self {
         let search = cx.new(|cx| {
-            NyaInputState::new(cx, String::new()).placeholder(t!("notes.searchPlaceholder"))
+            ZzClawInputState::new(cx, String::new()).placeholder(t!("notes.searchPlaceholder"))
         });
-        let rename = cx.new(|cx| NyaInputState::new(cx, String::new()).max_chars(Some(120)));
+        let rename = cx.new(|cx| ZzClawInputState::new(cx, String::new()).max_chars(Some(120)));
         let app_subscription = cx.observe(
             &app.upgrade().expect("Notes panel is created with its app"),
             |this, app, cx| {
@@ -49,9 +49,9 @@ impl NotesPanel {
                 cx.notify();
             },
         );
-        let search_subscription = cx.subscribe(&search, |_, _, _: &NyaInputEvent, cx| cx.notify());
-        let rename_subscription = cx.subscribe(&rename, |this, _, event: &NyaInputEvent, cx| {
-            if let NyaInputEvent::Submitted(value) | NyaInputEvent::Blurred(value) = event {
+        let search_subscription = cx.subscribe(&search, |_, _, _: &ZzClawInputEvent, cx| cx.notify());
+        let rename_subscription = cx.subscribe(&rename, |this, _, event: &ZzClawInputEvent, cx| {
+            if let ZzClawInputEvent::Submitted(value) | ZzClawInputEvent::Blurred(value) = event {
                 let value = value.clone();
                 let Some(id) = this.renaming_id.take() else {
                     return;
@@ -227,7 +227,7 @@ impl Render for NotesPanel {
 
         let search_state = self.search.clone();
         let mut search_input =
-            NyaSearchInput::new("notes-search", &search_state).metrics(self.metrics);
+            ZzClawSearchInput::new("notes-search", &search_state).metrics(self.metrics);
         if !search.is_empty() {
             let clear = self.search.clone();
             search_input = search_input.trailing(
@@ -350,12 +350,12 @@ impl Render for NotesPanel {
                             .items_center()
                             .gap_2()
                             .child(
-                                NyaButton::new(
+                                ZzClawButton::new(
                                     "notes-empty-new-note",
                                     t!("notes.newNote").to_string(),
                                 )
                                 .small()
-                                .variant(NyaButtonVariant::Primary)
+                                .variant(ZzClawButtonVariant::Primary)
                                 .on_click(move |_, _, cx| {
                                     if let Some(app) = new_note_app.upgrade() {
                                         app.update(cx, |app, cx| app.create_root_note(cx));
@@ -363,7 +363,7 @@ impl Render for NotesPanel {
                                 }),
                             )
                             .child(
-                                NyaButton::new(
+                                ZzClawButton::new(
                                     "notes-empty-new-folder",
                                     t!("notes.newFolder").to_string(),
                                 )
@@ -402,7 +402,7 @@ impl Render for NotesPanel {
                 .child(list)
                 .vertical_scrollbar(&self.scroll);
             root = root.child(
-                NyaContextMenu::new_dynamic(tree, move |_, cx| {
+                ZzClawContextMenu::new_dynamic(tree, move |_, cx| {
                     note_context_menu_items(
                         context_target_for_menu.borrow().clone(),
                         menu_app.clone(),
@@ -420,7 +420,7 @@ impl Render for NotesPanel {
     }
 }
 
-fn notes_more_menu(app: WeakEntity<ZzClawTermApp>) -> NyaDropdownMenu {
+fn notes_more_menu(app: WeakEntity<ZzClawTermApp>) -> ZzClawDropdownMenu {
     zzclawterm_notes_gpui::menus::more_menu(Rc::new(move |action, window, cx| {
         dispatch_menu_action(&app, action, window, cx);
     }))
@@ -444,7 +444,7 @@ fn toolbar_button(
         .rounded_sm()
         .cursor_pointer()
         .hover(move |this| this.bg(rgb(palette.hover)))
-        .tooltip(move |window, cx| zzclawterm_ui::NyaTooltip::new(tooltip.clone()).build(window, cx))
+        .tooltip(move |window, cx| zzclawterm_ui::ZzClawTooltip::new(tooltip.clone()).build(window, cx))
         .on_click(move |_, _, cx| {
             if let Some(app) = app.upgrade() {
                 app.update(cx, |app, cx| action(app, cx));
@@ -501,7 +501,7 @@ fn note_context_menu_items(
     app: WeakEntity<ZzClawTermApp>,
     panel: WeakEntity<NotesPanel>,
     cx: &mut gpui::App,
-) -> Vec<NyaMenuItem> {
+) -> Vec<ZzClawMenuItem> {
     use zzclawterm_notes_gpui::menus::{NoteMenuTarget, note_folder_targets};
     let Some(app_entity) = app.upgrade() else {
         return Vec::new();
@@ -573,7 +573,7 @@ mod tests {
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
     use crate::features::ZzClawTermApp;
     use crate::test_support::TestConfigDir;
-    use zzclawterm_ui::NyaDialogWindowExt as _;
+    use zzclawterm_ui::ZzClawDialogWindowExt as _;
 
     use super::note_context_menu_items;
 

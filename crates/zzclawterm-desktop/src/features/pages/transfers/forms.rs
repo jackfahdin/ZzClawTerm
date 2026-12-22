@@ -1,7 +1,7 @@
 use rust_i18n::t;
 
 use gpui::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px, rgb};
-use zzclawterm_ui::NyaCheckbox;
+use zzclawterm_ui::ZzClawCheckbox;
 
 use crate::features::{ZzClawTermApp, shell::gpui_code_font_family, text_inputs::TextInputSetup};
 use crate::models::{
@@ -64,7 +64,7 @@ impl ZzClawTermApp {
             ))
             .child(
                 create_option_section(palette).child(
-                    NyaCheckbox::new("transfer-new-folder-open-after")
+                    ZzClawCheckbox::new("transfer-new-folder-open-after")
                         .checked(state.open_after_create)
                         .label(t!("fileExplorer.openAfterCreateFolder"))
                         .on_click(move |_, _, cx| {
@@ -123,7 +123,7 @@ impl ZzClawTermApp {
             ))
             .child(
                 create_option_section(palette).child(
-                    NyaCheckbox::new("transfer-new-file-open-after")
+                    ZzClawCheckbox::new("transfer-new-file-open-after")
                         .checked(state.open_after_create)
                         .label(t!("fileExplorer.openAfterCreateFile"))
                         .on_click(move |_, _, cx| {
@@ -200,7 +200,7 @@ impl ZzClawTermApp {
         let app = cx.weak_entity();
         let toggle = move |id: &str, label: &str, mask: u32| {
             let app = app.clone();
-            let checkbox = NyaCheckbox::new(id.to_string())
+            let checkbox = ZzClawCheckbox::new(id.to_string())
                 .checked(mode & mask != 0)
                 .on_click(move |_, _, cx| {
                     let _ = app.update(cx, |app, cx| {

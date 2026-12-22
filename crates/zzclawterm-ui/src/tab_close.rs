@@ -9,7 +9,7 @@ type CloseHandler = Box<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 
 /// A fixed trailing tab action. The parent must declare the supplied hover group.
 #[derive(IntoElement)]
-pub struct NyaTabCloseButton {
+pub struct ZzClawTabCloseButton {
     id: SharedString,
     tab_group: SharedString,
     palette: ThemePalette,
@@ -19,7 +19,7 @@ pub struct NyaTabCloseButton {
     on_click: Option<CloseHandler>,
 }
 
-impl NyaTabCloseButton {
+impl ZzClawTabCloseButton {
     pub fn new(
         id: impl Into<SharedString>,
         tab_group: impl Into<SharedString>,
@@ -56,7 +56,7 @@ impl NyaTabCloseButton {
     }
 }
 
-impl RenderOnce for NyaTabCloseButton {
+impl RenderOnce for ZzClawTabCloseButton {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         // Share the kit button's keyed focus handle so keyboard focus reveals
         // the action even when the pointer is outside the tab.

@@ -4,7 +4,7 @@ use gpui::{
 };
 use zzclawterm_ui::sizing::UiMetrics;
 use zzclawterm_ui::{
-    NyaButton, NyaButtonVariant, NyaDropdownMenu, NyaMenuItem, NyaScrollable, ThemePalette,
+    ZzClawButton, ZzClawButtonVariant, ZzClawDropdownMenu, ZzClawMenuItem, ZzClawScrollable, ThemePalette,
 };
 
 mod row;
@@ -107,7 +107,7 @@ pub fn queue_view_with_metrics(
         .py_1()
         .bg(rgb(palette.surface))
         .child(
-            NyaButton::new("fm-queue-toggle", t!("panel.fileTransfer").to_string())
+            ZzClawButton::new("fm-queue-toggle", t!("panel.fileTransfer").to_string())
                 .icon(if snapshot.expanded {
                     "icons/chevron-down.svg"
                 } else {
@@ -115,7 +115,7 @@ pub fn queue_view_with_metrics(
                 })
                 .small()
                 .metrics(metrics)
-                .variant(NyaButtonVariant::Ghost)
+                .variant(ZzClawButtonVariant::Ghost)
                 .tooltip(
                     t!(if snapshot.expanded {
                         "fileManager.hideQueue"
@@ -150,13 +150,13 @@ pub fn queue_view_with_metrics(
             ),
         ] {
             header = header.child(
-                NyaButton::new(
+                ZzClawButton::new(
                     format!("fm-filter-{filter:?}"),
                     format!("{} {count}", t!(key)),
                 )
                 .small()
                 .metrics(metrics)
-                .variant(NyaButtonVariant::Ghost)
+                .variant(ZzClawButtonVariant::Ghost)
                 .selected(snapshot.filter == filter)
                 .selected_colors(rgb(palette.hover), rgb(palette.hover))
                 .on_click(on_action(&handler, QueueAction::Filter(filter))),
@@ -164,7 +164,7 @@ pub fn queue_view_with_metrics(
         }
         let scope_handler = handler.clone();
         header = header.child(div().flex_1()).child(
-            NyaDropdownMenu::new("fm-queue-scope")
+            ZzClawDropdownMenu::new("fm-queue-scope")
                 .label(
                     t!(if snapshot.show_all {
                         "fileManager.allTransfers"
@@ -181,7 +181,7 @@ pub fn queue_view_with_metrics(
                     ]
                     .into_iter()
                     .map(|(all, key)| {
-                        NyaMenuItem::action(t!(key).to_string())
+                        ZzClawMenuItem::action(t!(key).to_string())
                             .checked(snapshot.show_all == all)
                             .on_click(on_action(&scope_handler, QueueAction::ShowAll(all)))
                     })
@@ -202,7 +202,7 @@ pub fn queue_view_with_metrics(
         if snapshot.failed_count > 0 {
             let handler = handler.clone();
             header = header.child(
-                NyaButton::new(
+                ZzClawButton::new(
                     "fm-queue-failures",
                     format!(
                         "{} {}",
@@ -212,7 +212,7 @@ pub fn queue_view_with_metrics(
                 )
                 .small()
                 .metrics(metrics)
-                .variant(NyaButtonVariant::Ghost)
+                .variant(ZzClawButtonVariant::Ghost)
                 .text_color(rgb(palette.danger))
                 .on_click(move |_, window, cx| {
                     handler(

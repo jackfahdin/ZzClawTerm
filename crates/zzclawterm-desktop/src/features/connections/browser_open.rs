@@ -189,7 +189,7 @@ impl ZzClawTermApp {
                     self.shell.set_status(message.clone());
                     self.notify_operation(
                         "browser-connection",
-                        zzclawterm_ui::notification::NyaNotificationKind::Warning,
+                        zzclawterm_ui::notification::ZzClawNotificationKind::Warning,
                         message,
                         cx,
                     );
@@ -208,7 +208,7 @@ impl ZzClawTermApp {
                 self.shell.set_status(message.clone());
                 self.notify_operation(
                     "browser-connection",
-                    zzclawterm_ui::notification::NyaNotificationKind::Error,
+                    zzclawterm_ui::notification::ZzClawNotificationKind::Error,
                     message,
                     cx,
                 );
@@ -258,7 +258,7 @@ impl ZzClawTermApp {
         self.shell.set_status(message.clone());
         self.notify_operation(
             "browser-connection",
-            zzclawterm_ui::notification::NyaNotificationKind::Error,
+            zzclawterm_ui::notification::ZzClawNotificationKind::Error,
             message,
             cx,
         );

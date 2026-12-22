@@ -5,7 +5,7 @@ use gpui::{
     AppContext as _, Context, Entity, IntoElement, Render, Subscription, Window, div, prelude::*,
     px, rgb,
 };
-use zzclawterm_ui::{NyaButton, NyaButtonVariant};
+use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant};
 use rust_i18n::t;
 
 /// Retained per document, including while another tab hides its surface.
@@ -53,13 +53,13 @@ impl WorkspaceEditorView {
         self.focus(window, cx);
         match command {
             TitleMenuCommand::TerminalCopy => {
-                window.dispatch_action(Box::new(zzclawterm_ui::NyaCopy), cx)
+                window.dispatch_action(Box::new(zzclawterm_ui::ZzClawCopy), cx)
             }
             TitleMenuCommand::TerminalPaste => {
-                window.dispatch_action(Box::new(zzclawterm_ui::NyaPaste), cx)
+                window.dispatch_action(Box::new(zzclawterm_ui::ZzClawPaste), cx)
             }
             TitleMenuCommand::TerminalSelectAll => {
-                window.dispatch_action(Box::new(zzclawterm_ui::NyaSelectAll), cx)
+                window.dispatch_action(Box::new(zzclawterm_ui::ZzClawSelectAll), cx)
             }
             TitleMenuCommand::TerminalFind => {
                 editor.update(cx, |editor, cx| editor.open_search(cx))
@@ -158,7 +158,7 @@ impl Render for WorkspaceEditorView {
                             .child(document.remote_path.clone()),
                     )
                     .child(
-                        NyaButton::new(
+                        ZzClawButton::new(
                             "workspace-editor-reload",
                             t!("fileEditor.reload").to_string(),
                         )
@@ -171,7 +171,7 @@ impl Render for WorkspaceEditorView {
                         }),
                     )
                     .child(
-                        NyaButton::new(
+                        ZzClawButton::new(
                             "workspace-editor-open-external",
                             t!("fileEditor.openExternal").to_string(),
                         )
@@ -184,7 +184,7 @@ impl Render for WorkspaceEditorView {
                         }),
                     )
                     .child(
-                        NyaButton::new(
+                        ZzClawButton::new(
                             "workspace-editor-save-all",
                             t!("fileEditor.saveAll").to_string(),
                         )
@@ -196,7 +196,7 @@ impl Render for WorkspaceEditorView {
                         }),
                     )
                     .child(
-                        NyaButton::new("workspace-editor-save", t!("common.save").to_string())
+                        ZzClawButton::new("workspace-editor-save", t!("common.save").to_string())
                             .small()
                             .disabled(
                                 document.loading
@@ -249,7 +249,7 @@ impl Render for WorkspaceEditorView {
                     .gap_2()
                     .child(t!("fileEditor.conflictDesc").to_string())
                     .child(
-                        NyaButton::new(
+                        ZzClawButton::new(
                             "workspace-editor-force-save",
                             t!("fileEditor.forceSave").to_string(),
                         )
@@ -318,8 +318,8 @@ impl Render for WorkspaceEditorView {
                                 |(id, label, tooltip, disabled, delta)| {
                                     let app = font_app.clone();
                                     let editor = editor.clone();
-                                    let button = NyaButton::new(id, label)
-                                        .variant(NyaButtonVariant::Ghost)
+                                    let button = ZzClawButton::new(id, label)
+                                        .variant(ZzClawButtonVariant::Ghost)
                                         .compact()
                                         .height(px(24.))
                                         .tooltip(tooltip)

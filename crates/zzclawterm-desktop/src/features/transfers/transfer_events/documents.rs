@@ -9,7 +9,7 @@ use crate::models::{
 };
 use gpui::{Context, Window};
 use zzclawterm_core::AiAction;
-use zzclawterm_ui::NyaDialogWindowExt as _;
+use zzclawterm_ui::ZzClawDialogWindowExt as _;
 use rust_i18n::t;
 use std::sync::Arc;
 

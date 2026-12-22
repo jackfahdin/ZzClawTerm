@@ -3,7 +3,7 @@ use crate::features::ZzClawTermApp;
 use crate::models::{TransferBrowserContextTarget, TransferPathPromptKind};
 use gpui::Context;
 use zzclawterm_files::sftp::SftpFileEntry;
-use zzclawterm_ui::NyaMenuItem;
+use zzclawterm_ui::ZzClawMenuItem;
 use rust_i18n::t;
 
 impl ZzClawTermApp {
@@ -11,7 +11,7 @@ impl ZzClawTermApp {
         &mut self,
         has_target: bool,
         cx: &mut Context<Self>,
-    ) -> NyaMenuItem {
+    ) -> ZzClawMenuItem {
         use super::context_menu_policy::transfer_action_bar_enabled;
 
         let selection_count = if has_target {
@@ -22,32 +22,32 @@ impl ZzClawTermApp {
         let can_paste = self.can_paste_transfer_file_clipboard(cx);
         let [can_cut, can_copy, can_paste, can_rename, can_delete] =
             transfer_action_bar_enabled(selection_count, can_paste);
-        NyaMenuItem::action_bar([
-            NyaMenuItem::action(t!("menu.cut"))
+        ZzClawMenuItem::action_bar([
+            ZzClawMenuItem::action(t!("menu.cut"))
                 .icon("icons/scissors.svg")
                 .disabled(!can_cut)
                 .on_click(cx.listener(|this, _, _, cx| {
                     this.capture_transfer_file_clipboard(true, cx);
                 })),
-            NyaMenuItem::action(t!("menu.copy"))
+            ZzClawMenuItem::action(t!("menu.copy"))
                 .icon("icons/copy.svg")
                 .disabled(!can_copy)
                 .on_click(cx.listener(|this, _, _, cx| {
                     this.capture_transfer_file_clipboard(false, cx);
                 })),
-            NyaMenuItem::action(t!("menu.paste"))
+            ZzClawMenuItem::action(t!("menu.paste"))
                 .icon("icons/menu/paste.svg")
                 .disabled(!can_paste)
                 .on_click(cx.listener(|this, _, window, cx| {
                     this.paste_transfer_file_clipboard(window, cx);
                 })),
-            NyaMenuItem::action(t!("fileExplorer.cmRename"))
+            ZzClawMenuItem::action(t!("fileExplorer.cmRename"))
                 .icon("icons/edit.svg")
                 .disabled(!can_rename)
                 .on_click(cx.listener(|this, _, window, cx| {
                     this.open_transfer_rename_dialog(window, cx);
                 })),
-            NyaMenuItem::action(t!("fileExplorer.cmDelete"))
+            ZzClawMenuItem::action(t!("fileExplorer.cmDelete"))
                 .icon("icons/delete.svg")
                 .danger()
                 .disabled(!can_delete)
@@ -60,7 +60,7 @@ impl ZzClawTermApp {
     pub(in crate::features::pages::transfers) fn transfer_browser_context_menu_items(
         &mut self,
         cx: &mut Context<Self>,
-    ) -> Vec<NyaMenuItem> {
+    ) -> Vec<ZzClawMenuItem> {
         match self.transfer.browser_view().context_target.clone() {
             TransferBrowserContextTarget::CurrentDirectory => {
                 self.transfer_browser_current_context_menu_items(cx)
@@ -95,7 +95,7 @@ impl ZzClawTermApp {
     pub(in crate::features::pages::transfers) fn transfer_browser_current_context_menu_items(
         &mut self,
         cx: &mut Context<Self>,
-    ) -> Vec<NyaMenuItem> {
+    ) -> Vec<ZzClawMenuItem> {
         use super::context_menu_policy::{
             TransferContextMenuAction as Action, TransferContextMenuNode as Node,
             transfer_current_directory_context_menu_policy, transfer_visible_context_menu_nodes,
@@ -110,7 +110,7 @@ impl ZzClawTermApp {
         let mut items = Vec::with_capacity(policy.len() + 2);
         if !local_backend {
             items.push(self.transfer_context_action_bar(false, cx));
-            items.push(NyaMenuItem::separator());
+            items.push(ZzClawMenuItem::separator());
         }
         let backend = if local_backend {
             zzclawterm_files::file_browser::FileBrowserBackendKind::Local
@@ -119,8 +119,8 @@ impl ZzClawTermApp {
         };
         for node in transfer_visible_context_menu_nodes(policy, backend) {
             let item = match node {
-                Node::Separator => NyaMenuItem::separator(),
-                Node::Action(Action::Refresh) => NyaMenuItem::action(t!("fileExplorer.cmRefresh"))
+                Node::Separator => ZzClawMenuItem::separator(),
+                Node::Action(Action::Refresh) => ZzClawMenuItem::action(t!("fileExplorer.cmRefresh"))
                     .icon("icons/fe/refresh.svg")
                     .on_click(cx.listener(|this, _, window, cx| {
                         this.refresh_transfer_browser(window, cx);
@@ -130,10 +130,10 @@ impl ZzClawTermApp {
                     let upload_file_dir = target_directory.clone();
                     let upload_folder_dir = target_directory.clone();
                     let upload_contents_dir = target_directory.clone();
-                    NyaMenuItem::submenu(
+                    ZzClawMenuItem::submenu(
                         t!("fileExplorer.cmUpload"),
                         vec![
-                            NyaMenuItem::action(t!("fileExplorer.upload"))
+                            ZzClawMenuItem::action(t!("fileExplorer.upload"))
                                 .icon("icons/fe/upload.svg")
                                 .on_click(cx.listener(move |this, _, _, cx| {
                                     this.prompt_transfer_browser_upload_path_at(
@@ -142,7 +142,7 @@ impl ZzClawTermApp {
                                         cx,
                                     );
                                 })),
-                            NyaMenuItem::action(t!("fileExplorer.uploadFolder"))
+                            ZzClawMenuItem::action(t!("fileExplorer.uploadFolder"))
                                 .icon("icons/fe/upload-folder.svg")
                                 .on_click(cx.listener(move |this, _, _, cx| {
                                     this.prompt_transfer_browser_upload_path_at(
@@ -151,7 +151,7 @@ impl ZzClawTermApp {
                                         cx,
                                     );
                                 })),
-                            NyaMenuItem::action(t!("fileExplorer.uploadFolderContents"))
+                            ZzClawMenuItem::action(t!("fileExplorer.uploadFolderContents"))
                                 .icon("icons/fe/upload-folder.svg")
                                 .on_click(cx.listener(move |this, _, _, cx| {
                                     this.prompt_transfer_browser_upload_path_at(
@@ -164,27 +164,27 @@ impl ZzClawTermApp {
                     )
                     .icon("icons/fe/upload.svg")
                 }
-                Node::Action(Action::NewFile) => NyaMenuItem::action(t!("fileExplorer.newFile"))
+                Node::Action(Action::NewFile) => ZzClawMenuItem::action(t!("fileExplorer.newFile"))
                     .icon("icons/fe/new-file.svg")
                     .on_click(cx.listener(|this, _, window, cx| {
                         this.open_transfer_new_file_dialog(window, cx);
                     })),
                 Node::Action(Action::NewFolder) => {
-                    NyaMenuItem::action(t!("fileExplorer.newFolder"))
+                    ZzClawMenuItem::action(t!("fileExplorer.newFolder"))
                         .icon("icons/fe/new-folder.svg")
                         .on_click(cx.listener(|this, _, window, cx| {
                             this.open_transfer_new_folder_dialog(window, cx);
                         }))
                 }
                 Node::Action(Action::NewSymlink) => {
-                    NyaMenuItem::action(t!("fileExplorer.newSymlink"))
+                    ZzClawMenuItem::action(t!("fileExplorer.newSymlink"))
                         .icon("icons/conn/symlink.svg")
                         .on_click(cx.listener(|this, _, window, cx| {
                             this.open_transfer_new_symlink_dialog(window, cx);
                         }))
                 }
                 Node::Action(Action::CopyDirectoryPath) => {
-                    NyaMenuItem::action(t!("fileExplorer.cmCopyDirPath"))
+                    ZzClawMenuItem::action(t!("fileExplorer.cmCopyDirPath"))
                         .icon("icons/copy.svg")
                         .on_click(cx.listener(|this, _, _, cx| {
                             this.copy_current_transfer_browser_path(cx);
@@ -193,15 +193,15 @@ impl ZzClawTermApp {
                 Node::Action(Action::Terminal) => {
                     let enter_path = self.transfer_browser_operation_target_directory();
                     let new_terminal_path = enter_path.clone();
-                    NyaMenuItem::submenu(
+                    ZzClawMenuItem::submenu(
                         t!("fileExplorer.cmTerminal"),
                         vec![
-                            NyaMenuItem::action(t!("fileExplorer.cmEnterDirectory")).on_click(
+                            ZzClawMenuItem::action(t!("fileExplorer.cmEnterDirectory")).on_click(
                                 cx.listener(move |this, _, _, cx| {
                                     this.enter_transfer_directory_in_terminal(&enter_path, cx);
                                 }),
                             ),
-                            NyaMenuItem::action(t!("fileExplorer.cmOpenDirectoryNewTerminal"))
+                            ZzClawMenuItem::action(t!("fileExplorer.cmOpenDirectoryNewTerminal"))
                                 .on_click(cx.listener(move |this, _, window, cx| {
                                     this.open_transfer_directory_in_new_terminal(
                                         &new_terminal_path,
@@ -209,8 +209,8 @@ impl ZzClawTermApp {
                                         cx,
                                     );
                                 })),
-                            NyaMenuItem::separator(),
-                            NyaMenuItem::action(t!("fileExplorer.cmTerminalDirPath"))
+                            ZzClawMenuItem::separator(),
+                            ZzClawMenuItem::action(t!("fileExplorer.cmTerminalDirPath"))
                                 .icon("icons/fe/send-path.svg")
                                 .on_click(cx.listener(|this, _, window, cx| {
                                     this.send_current_transfer_browser_path_to_terminal(window, cx);
@@ -220,7 +220,7 @@ impl ZzClawTermApp {
                     .icon("icons/fe/send-path.svg")
                 }
                 Node::Action(Action::Properties) => {
-                    NyaMenuItem::action(t!("fileExplorer.cmProperties"))
+                    ZzClawMenuItem::action(t!("fileExplorer.cmProperties"))
                         .icon("icons/menu/info.svg")
                         .on_click(cx.listener(|this, _, window, cx| {
                             this.open_current_transfer_browser_properties(window, cx);
@@ -238,7 +238,7 @@ impl ZzClawTermApp {
     pub(in crate::features::pages::transfers) fn transfer_browser_parent_context_menu_items(
         &mut self,
         cx: &mut Context<Self>,
-    ) -> Vec<NyaMenuItem> {
+    ) -> Vec<ZzClawMenuItem> {
         use super::context_menu_policy::{
             TransferContextMenuAction as Action, TransferContextMenuNode as Node,
             transfer_parent_directory_context_menu_policy,
@@ -250,18 +250,18 @@ impl ZzClawTermApp {
         let mut items = Vec::with_capacity(policy.len() + 2);
         if remote_backend {
             items.push(self.transfer_context_action_bar(false, cx));
-            items.push(NyaMenuItem::separator());
+            items.push(ZzClawMenuItem::separator());
         }
         for node in policy {
             let item = match node {
-                Node::Separator => NyaMenuItem::separator(),
-                Node::Action(Action::GoUp) => NyaMenuItem::action(t!("fileExplorer.goUp"))
+                Node::Separator => ZzClawMenuItem::separator(),
+                Node::Action(Action::GoUp) => ZzClawMenuItem::action(t!("fileExplorer.goUp"))
                     .icon("icons/fe/up.svg")
                     .on_click(cx.listener(|this, _, window, cx| {
                         this.open_transfer_parent_directory(window, cx);
                         this.defer_transfer_panel_snapshot_flush(cx);
                     })),
-                Node::Action(Action::Refresh) => NyaMenuItem::action(t!("fileExplorer.cmRefresh"))
+                Node::Action(Action::Refresh) => ZzClawMenuItem::action(t!("fileExplorer.cmRefresh"))
                     .icon("icons/fe/refresh.svg")
                     .on_click(cx.listener(|this, _, window, cx| {
                         this.refresh_transfer_browser(window, cx);
@@ -278,7 +278,7 @@ impl ZzClawTermApp {
         &mut self,
         entry: SftpFileEntry,
         cx: &mut Context<Self>,
-    ) -> Vec<NyaMenuItem> {
+    ) -> Vec<ZzClawMenuItem> {
         use super::context_menu_policy::{
             TransferContextMenuAction as Action, TransferContextMenuNode as Node,
             TransferEntryMenuCapabilities, transfer_entry_context_menu_policy,
@@ -315,7 +315,7 @@ impl ZzClawTermApp {
         let mut items = Vec::with_capacity(policy.len() + 2);
         if !local_backend {
             items.push(self.transfer_context_action_bar(true, cx));
-            items.push(NyaMenuItem::separator());
+            items.push(ZzClawMenuItem::separator());
         }
 
         let backend = if local_backend {
@@ -325,32 +325,32 @@ impl ZzClawTermApp {
         };
         for node in transfer_visible_context_menu_nodes(policy, backend) {
             let item = match node {
-                Node::Separator => NyaMenuItem::separator(),
-                Node::Action(Action::Open) => NyaMenuItem::action(t!("fileExplorer.cmOpen"))
+                Node::Separator => ZzClawMenuItem::separator(),
+                Node::Action(Action::Open) => ZzClawMenuItem::action(t!("fileExplorer.cmOpen"))
                     .icon("icons/session/folder-open.svg")
                     .on_click(cx.listener(|this, _, window, cx| {
                         this.open_selected_transfer_default(window, cx);
                     })),
-                Node::Action(Action::Preview) => NyaMenuItem::action(t!("fileExplorer.cmPreview"))
+                Node::Action(Action::Preview) => ZzClawMenuItem::action(t!("fileExplorer.cmPreview"))
                     .icon("icons/eye.svg")
                     .on_click(cx.listener(|this, _, window, cx| {
                         this.open_selected_transfer_preview(window, cx);
                     })),
                 Node::Action(Action::OpenInternal) => {
-                    NyaMenuItem::action(t!("fileExplorer.cmOpenInternalEditor"))
+                    ZzClawMenuItem::action(t!("fileExplorer.cmOpenInternalEditor"))
                         .icon("icons/net/edit.svg")
                         .on_click(cx.listener(|this, _, window, cx| {
                             this.open_selected_transfer_editor(window, cx);
                         }))
                 }
                 Node::Action(Action::OpenExternal) => {
-                    NyaMenuItem::action(t!("fileExplorer.cmOpenExternalEditor"))
+                    ZzClawMenuItem::action(t!("fileExplorer.cmOpenExternalEditor"))
                         .icon("icons/net/edit.svg")
                         .on_click(cx.listener(|this, _, window, cx| {
                             this.open_selected_transfer_external(window, cx);
                         }))
                 }
-                Node::Action(Action::Refresh) => NyaMenuItem::action(t!("fileExplorer.cmRefresh"))
+                Node::Action(Action::Refresh) => ZzClawMenuItem::action(t!("fileExplorer.cmRefresh"))
                     .icon("icons/fe/refresh.svg")
                     .on_click(cx.listener(|this, _, window, cx| {
                         this.refresh_transfer_browser(window, cx);
@@ -360,10 +360,10 @@ impl ZzClawTermApp {
                     let upload_file_dir = target_directory.clone();
                     let upload_folder_dir = target_directory.clone();
                     let upload_contents_dir = target_directory.clone();
-                    NyaMenuItem::submenu(
+                    ZzClawMenuItem::submenu(
                         t!("fileExplorer.cmUpload"),
                         vec![
-                            NyaMenuItem::action(t!("fileExplorer.upload"))
+                            ZzClawMenuItem::action(t!("fileExplorer.upload"))
                                 .icon("icons/fe/upload.svg")
                                 .on_click(cx.listener(move |this, _, _, cx| {
                                     this.prompt_transfer_browser_upload_path_at(
@@ -372,7 +372,7 @@ impl ZzClawTermApp {
                                         cx,
                                     );
                                 })),
-                            NyaMenuItem::action(t!("fileExplorer.uploadFolder"))
+                            ZzClawMenuItem::action(t!("fileExplorer.uploadFolder"))
                                 .icon("icons/fe/upload-folder.svg")
                                 .on_click(cx.listener(move |this, _, _, cx| {
                                     this.prompt_transfer_browser_upload_path_at(
@@ -381,7 +381,7 @@ impl ZzClawTermApp {
                                         cx,
                                     );
                                 })),
-                            NyaMenuItem::action(t!("fileExplorer.uploadFolderContents"))
+                            ZzClawMenuItem::action(t!("fileExplorer.uploadFolderContents"))
                                 .icon("icons/fe/upload-folder.svg")
                                 .on_click(cx.listener(move |this, _, _, cx| {
                                     this.prompt_transfer_browser_upload_path_at(
@@ -395,7 +395,7 @@ impl ZzClawTermApp {
                     .icon("icons/fe/upload.svg")
                 }
                 Node::Action(Action::Download) => {
-                    NyaMenuItem::action(t!("fileExplorer.cmDownload"))
+                    ZzClawMenuItem::action(t!("fileExplorer.cmDownload"))
                         .icon("icons/fe/download.svg")
                         .on_click(cx.listener(|this, _, window, cx| {
                             this.start_selected_sftp_download_jobs(window, cx);
@@ -403,14 +403,14 @@ impl ZzClawTermApp {
                         }))
                 }
                 Node::Action(Action::DownloadToDirectory) => {
-                    NyaMenuItem::action(t!("fileExplorer.cmDownloadToDirectory"))
+                    ZzClawMenuItem::action(t!("fileExplorer.cmDownloadToDirectory"))
                         .icon("icons/fe/download.svg")
                         .on_click(cx.listener(|this, _, window, cx| {
                             this.start_selected_sftp_download_to_directory(window, cx);
                             this.defer_transfer_panel_snapshot_flush(cx);
                         }))
                 }
-                Node::Action(Action::Move) => NyaMenuItem::action(t!("fileExplorer.cmMove"))
+                Node::Action(Action::Move) => ZzClawMenuItem::action(t!("fileExplorer.cmMove"))
                     .icon("icons/net/move.svg")
                     .on_click(cx.listener(|this, _, window, cx| {
                         this.open_transfer_move_dialog_for_selection(window, cx);
@@ -420,7 +420,7 @@ impl ZzClawTermApp {
                         .iter()
                         .map(|target| {
                             let target = target.clone();
-                            NyaMenuItem::action(target.label.clone())
+                            ZzClawMenuItem::action(target.label.clone())
                                 .shortcut(target.directory_hint())
                                 .icon("icons/send.svg")
                                 .on_click(cx.listener(move |this, _, _, cx| {
@@ -429,33 +429,33 @@ impl ZzClawTermApp {
                                 }))
                         })
                         .collect::<Vec<_>>();
-                    NyaMenuItem::submenu(t!("fileExplorer.cmSendTo"), send_items)
+                    ZzClawMenuItem::submenu(t!("fileExplorer.cmSendTo"), send_items)
                         .submenu_min_width(gpui::px(320.))
                         .icon("icons/send.svg")
                 }
                 Node::Action(Action::AddToFavorites) => {
                     let favorite_path = entry.path.clone();
-                    NyaMenuItem::action(t!("fileExplorer.addToFavorites"))
+                    ZzClawMenuItem::action(t!("fileExplorer.addToFavorites"))
                         .icon("icons/fe/star.svg")
                         .on_click(cx.listener(move |this, _, _, cx| {
                             this.add_transfer_browser_favorite_path(favorite_path.clone(), cx);
                             this.defer_transfer_panel_snapshot_flush(cx);
                         }))
                 }
-                Node::Action(Action::CopyInfo) => NyaMenuItem::submenu(
+                Node::Action(Action::CopyInfo) => ZzClawMenuItem::submenu(
                     t!("fileExplorer.cmCopyInfo"),
                     vec![
-                        NyaMenuItem::action(t!("fileExplorer.cmCopyPath"))
+                        ZzClawMenuItem::action(t!("fileExplorer.cmCopyPath"))
                             .icon("icons/copy.svg")
                             .on_click(cx.listener(|this, _, _, cx| {
                                 this.copy_selected_transfer_path(TransferPathPart::Full, cx);
                             })),
-                        NyaMenuItem::action(t!("fileExplorer.cmCopyName"))
+                        ZzClawMenuItem::action(t!("fileExplorer.cmCopyName"))
                             .icon("icons/copy.svg")
                             .on_click(cx.listener(|this, _, _, cx| {
                                 this.copy_selected_transfer_path(TransferPathPart::Name, cx);
                             })),
-                        NyaMenuItem::action(t!("fileExplorer.cmCopyDirPath"))
+                        ZzClawMenuItem::action(t!("fileExplorer.cmCopyDirPath"))
                             .icon("icons/copy.svg")
                             .on_click(cx.listener(|this, _, _, cx| {
                                 this.copy_selected_transfer_path(TransferPathPart::Directory, cx);
@@ -472,12 +472,12 @@ impl ZzClawTermApp {
                         let enter_path = entry.path.clone();
                         let new_terminal_path = entry.path.clone();
                         terminal_items.extend([
-                            NyaMenuItem::action(t!("fileExplorer.cmEnterDirectory")).on_click(
+                            ZzClawMenuItem::action(t!("fileExplorer.cmEnterDirectory")).on_click(
                                 cx.listener(move |this, _, _, cx| {
                                     this.enter_transfer_directory_in_terminal(&enter_path, cx);
                                 }),
                             ),
-                            NyaMenuItem::action(t!("fileExplorer.cmOpenDirectoryNewTerminal"))
+                            ZzClawMenuItem::action(t!("fileExplorer.cmOpenDirectoryNewTerminal"))
                                 .on_click(cx.listener(move |this, _, window, cx| {
                                     this.open_transfer_directory_in_new_terminal(
                                         &new_terminal_path,
@@ -485,11 +485,11 @@ impl ZzClawTermApp {
                                         cx,
                                     );
                                 })),
-                            NyaMenuItem::separator(),
+                            ZzClawMenuItem::separator(),
                         ]);
                     }
                     terminal_items.extend([
-                        NyaMenuItem::action(t!("fileExplorer.cmTerminalPath"))
+                        ZzClawMenuItem::action(t!("fileExplorer.cmTerminalPath"))
                             .icon("icons/fe/send-path.svg")
                             .on_click(cx.listener(|this, _, window, cx| {
                                 this.send_selected_transfer_path_to_terminal(
@@ -498,7 +498,7 @@ impl ZzClawTermApp {
                                     cx,
                                 );
                             })),
-                        NyaMenuItem::action(t!("fileExplorer.cmTerminalName"))
+                        ZzClawMenuItem::action(t!("fileExplorer.cmTerminalName"))
                             .icon("icons/fe/send-path.svg")
                             .on_click(cx.listener(|this, _, window, cx| {
                                 this.send_selected_transfer_path_to_terminal(
@@ -507,7 +507,7 @@ impl ZzClawTermApp {
                                     cx,
                                 );
                             })),
-                        NyaMenuItem::action(t!("fileExplorer.cmTerminalDirPath"))
+                        ZzClawMenuItem::action(t!("fileExplorer.cmTerminalDirPath"))
                             .icon("icons/fe/send-path.svg")
                             .on_click(cx.listener(|this, _, window, cx| {
                                 this.send_selected_transfer_path_to_terminal(
@@ -517,7 +517,7 @@ impl ZzClawTermApp {
                                 );
                             })),
                     ]);
-                    NyaMenuItem::submenu(t!("fileExplorer.cmTerminal"), terminal_items)
+                    ZzClawMenuItem::submenu(t!("fileExplorer.cmTerminal"), terminal_items)
                         .icon("icons/fe/send-path.svg")
                 }
                 Node::Action(Action::Ai) => {
@@ -526,7 +526,7 @@ impl ZzClawTermApp {
                         .cloned()
                         .map(|action| {
                             let ai_entry = entry.clone();
-                            NyaMenuItem::action(action.name.clone()).on_click(cx.listener(
+                            ZzClawMenuItem::action(action.name.clone()).on_click(cx.listener(
                                 move |this, _, window, cx| {
                                     this.start_transfer_file_ai_action(
                                         ai_entry.clone(),
@@ -538,10 +538,10 @@ impl ZzClawTermApp {
                             ))
                         })
                         .collect();
-                    NyaMenuItem::submenu("AI", ai_items).icon("icons/ai.svg")
+                    ZzClawMenuItem::submenu("AI", ai_items).icon("icons/ai.svg")
                 }
                 Node::Action(Action::Properties) => {
-                    NyaMenuItem::action(t!("fileExplorer.cmProperties"))
+                    ZzClawMenuItem::action(t!("fileExplorer.cmProperties"))
                         .icon("icons/menu/info.svg")
                         .on_click(cx.listener(|this, _, window, cx| {
                             this.open_selected_transfer_properties(window, cx);
@@ -549,7 +549,7 @@ impl ZzClawTermApp {
                 }
                 Node::Action(Action::NewFile) => {
                     let target_directory = target_directory.clone();
-                    NyaMenuItem::action(t!("fileExplorer.newFile"))
+                    ZzClawMenuItem::action(t!("fileExplorer.newFile"))
                         .icon("icons/fe/new-file.svg")
                         .on_click(cx.listener(move |this, _, window, cx| {
                             this.open_transfer_new_file_dialog_at(
@@ -561,7 +561,7 @@ impl ZzClawTermApp {
                 }
                 Node::Action(Action::NewFolder) => {
                     let target_directory = target_directory.clone();
-                    NyaMenuItem::action(t!("fileExplorer.newFolder"))
+                    ZzClawMenuItem::action(t!("fileExplorer.newFolder"))
                         .icon("icons/fe/new-folder.svg")
                         .on_click(cx.listener(move |this, _, window, cx| {
                             this.open_transfer_new_folder_dialog_at(
@@ -573,7 +573,7 @@ impl ZzClawTermApp {
                 }
                 Node::Action(Action::NewSymlink) => {
                     let target_directory = target_directory.clone();
-                    NyaMenuItem::action(t!("fileExplorer.newSymlink"))
+                    ZzClawMenuItem::action(t!("fileExplorer.newSymlink"))
                         .icon("icons/conn/symlink.svg")
                         .on_click(cx.listener(move |this, _, window, cx| {
                             this.open_transfer_new_symlink_dialog_at(

@@ -13,7 +13,7 @@ use gpui::{
 };
 use zzclawterm_files::sftp_transfer_types::SftpDuplicatePolicy;
 use zzclawterm_store::{BootstrapSnapshot, LoadBootstrap, PreparedPortableImport, StoreDomain};
-use zzclawterm_ui::NyaDialogWindowExt;
+use zzclawterm_ui::ZzClawDialogWindowExt;
 use rust_i18n::t;
 use std::sync::Arc;
 
@@ -1073,7 +1073,7 @@ mod tests {
     }
 
     fn lock_during_import(before_selection: bool) {
-        use zzclawterm_ui::NyaDialogWindowExt as _;
+        use zzclawterm_ui::ZzClawDialogWindowExt as _;
         let dir = TestConfigDir::new("zzclawterm-import-lock");
         let mut cx = TestAppContext::single();
         cx.update(|cx| cx.set_reduce_motion(true));
@@ -1127,7 +1127,7 @@ mod tests {
     }
 
     fn check_empty_snapshot_password(kind: SnapshotPasswordPromptKind) {
-        use zzclawterm_ui::NyaDialogWindowExt as _;
+        use zzclawterm_ui::ZzClawDialogWindowExt as _;
 
         let dir = TestConfigDir::new("zzclawterm-empty-snapshot-password");
         let mut cx = TestAppContext::single();
@@ -1201,7 +1201,7 @@ mod tests {
 
     #[test]
     fn validation_retries_same_file_then_opens_confirmation() {
-        use zzclawterm_ui::NyaDialogWindowExt as _;
+        use zzclawterm_ui::ZzClawDialogWindowExt as _;
         use std::time::{Duration, Instant};
 
         let dir = TestConfigDir::new("zzclawterm-import-retry");

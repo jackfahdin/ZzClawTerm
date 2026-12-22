@@ -182,7 +182,7 @@ impl ZzClawTermApp {
         text: String,
         cx: &mut Context<Self>,
     ) -> bool {
-        use zzclawterm_ui::notification::NyaNotificationKind;
+        use zzclawterm_ui::notification::ZzClawNotificationKind;
         use rust_i18n::t;
 
         // Preserve whitespace and never include clipboard contents in feedback.
@@ -194,9 +194,9 @@ impl ZzClawTermApp {
             target,
             key,
             if copied {
-                NyaNotificationKind::Success
+                ZzClawNotificationKind::Success
             } else {
-                NyaNotificationKind::Warning
+                ZzClawNotificationKind::Warning
             },
             t!(if copied {
                 "common.copied"
@@ -213,7 +213,7 @@ impl ZzClawTermApp {
     pub(in crate::features) fn notify_operation(
         &self,
         key: impl Into<gpui::SharedString>,
-        kind: zzclawterm_ui::notification::NyaNotificationKind,
+        kind: zzclawterm_ui::notification::ZzClawNotificationKind,
         message: String,
         cx: &mut Context<Self>,
     ) {
@@ -226,7 +226,7 @@ impl ZzClawTermApp {
     pub(in crate::features) fn notify_background_operation(
         &self,
         key: impl Into<gpui::SharedString>,
-        kind: zzclawterm_ui::notification::NyaNotificationKind,
+        kind: zzclawterm_ui::notification::ZzClawNotificationKind,
         message: String,
         cx: &mut Context<Self>,
     ) {
@@ -243,7 +243,7 @@ impl ZzClawTermApp {
         &self,
         target: Option<gpui::AnyWindowHandle>,
         key: impl Into<gpui::SharedString>,
-        kind: zzclawterm_ui::notification::NyaNotificationKind,
+        kind: zzclawterm_ui::notification::ZzClawNotificationKind,
         message: String,
         cx: &mut Context<Self>,
     ) {
@@ -251,7 +251,7 @@ impl ZzClawTermApp {
         if let Some(target) = target {
             cx.defer(move |cx| {
                 let _ = target.update(cx, |_, window, cx| {
-                    use zzclawterm_ui::notification::NyaNotificationWindowExt as _;
+                    use zzclawterm_ui::notification::ZzClawNotificationWindowExt as _;
                     window.notify_operation(key, kind, message, cx);
                 });
             });
@@ -301,7 +301,7 @@ impl ZzClawTermApp {
 
     pub(crate) fn start_after_window_open(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.shell.capture_renderer(window);
-        if let Some(handle) = window.window_handle().downcast::<zzclawterm_ui::NyaRoot>() {
+        if let Some(handle) = window.window_handle().downcast::<zzclawterm_ui::ZzClawRoot>() {
             self.shell.remember_main_window(handle);
         }
         self.sync_native_window_material(cx);

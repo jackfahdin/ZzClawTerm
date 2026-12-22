@@ -101,7 +101,7 @@ pub fn reasoning_content(
     labels: &[String],
     max_height: gpui::Pixels,
 ) -> AnyElement {
-    use zzclawterm_ui::NyaScrollable as _;
+    use zzclawterm_ui::ZzClawScrollable as _;
     div()
         .min_h_0()
         .max_h(max_height)
@@ -141,7 +141,7 @@ pub fn reasoning_content(
                         .rounded_full()
                         .bg(rgb(palette.text_muted))
                         .tooltip(move |window, cx| {
-                            zzclawterm_ui::NyaTooltip::new(label.clone()).build(window, cx)
+                            zzclawterm_ui::ZzClawTooltip::new(label.clone()).build(window, cx)
                         })
                 })),
         )

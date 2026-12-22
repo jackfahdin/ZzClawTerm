@@ -7,7 +7,7 @@ use gpui::{
 };
 use zzclawterm_core::models::credentials::PasswordUpdate;
 use zzclawterm_store::{ConnectionStore, StoreDomain};
-use zzclawterm_ui::{NyaInputState, nya_root};
+use zzclawterm_ui::{ZzClawInputState, nya_root};
 
 use crate::features::{ZzClawTermApp, test_support::app_with_visible_local_session};
 use crate::test_support::{TestAppCleanup, TestConfigDir};
@@ -70,7 +70,7 @@ fn draw(cx: &mut VisualTestContext) {
     cx.run_until_parked();
 }
 
-fn input(app: &Entity<ZzClawTermApp>, cx: &VisualTestContext) -> Entity<NyaInputState> {
+fn input(app: &Entity<ZzClawTermApp>, cx: &VisualTestContext) -> Entity<ZzClawInputState> {
     app.read_with(cx, |app, _| {
         app.existing_text_input("security.editor.pw-value").unwrap()
     })

@@ -4,7 +4,7 @@ use std::borrow::Cow;
 
 use gpui::{Context, IntoElement, KeyDownEvent, div, prelude::*, px, rgb};
 use zzclawterm_core::validate_prompt_regex;
-use zzclawterm_ui::NyaNumberInputOptions;
+use zzclawterm_ui::ZzClawNumberInputOptions;
 
 use crate::features::{ZzClawTermApp, text_inputs::TextInputSetup};
 use crate::models::SecurityOtpEditorState;
@@ -68,7 +68,7 @@ impl ZzClawTermApp {
                                 "security-otp-algorithm",
                                 ["SHA1", "SHA256", "SHA512"]
                                     .into_iter()
-                                    .map(|value| zzclawterm_ui::NyaSelectOption::new(value, value))
+                                    .map(|value| zzclawterm_ui::ZzClawSelectOption::new(value, value))
                                     .collect(),
                                 Some(editor.algorithm.clone()),
                                 self.security.editor_busy(),
@@ -117,7 +117,7 @@ impl ZzClawTermApp {
                 TextInputSetup {
                     placeholder: secret_placeholder.into(),
                     masked: true,
-                    kind: zzclawterm_ui::NyaInputKind::Secret,
+                    kind: zzclawterm_ui::ZzClawInputKind::Secret,
                     multi_line: false,
                     submit_on_enter: false,
                     code: false,
@@ -134,7 +134,7 @@ impl ZzClawTermApp {
                         "otp-digits",
                         t!("otpManager.digits"),
                         editor.digits.clone(),
-                        NyaNumberInputOptions::default().range(4.0, 10.0).step(1.0),
+                        ZzClawNumberInputOptions::default().range(4.0, 10.0).step(1.0),
                         cx,
                     ))
                     .child(security_number_editor_field(
@@ -142,7 +142,7 @@ impl ZzClawTermApp {
                         "otp-period",
                         t!("otpManager.period"),
                         editor.period.clone(),
-                        NyaNumberInputOptions::default()
+                        ZzClawNumberInputOptions::default()
                             .range(1.0, 3600.0)
                             .step(1.0),
                         cx,
@@ -152,7 +152,7 @@ impl ZzClawTermApp {
                         "otp-counter",
                         t!("otpManager.counter"),
                         editor.counter.clone(),
-                        NyaNumberInputOptions::default()
+                        ZzClawNumberInputOptions::default()
                             .range(0.0, i64::MAX as f64)
                             .step(1.0),
                         cx,

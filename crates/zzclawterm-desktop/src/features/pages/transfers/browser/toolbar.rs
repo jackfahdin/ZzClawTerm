@@ -9,7 +9,7 @@ use crate::shortcuts::format_label_with_shortcut;
 use gpui::{Context, IntoElement, Window, div, prelude::*, px};
 use zzclawterm_core::TransferBrowserViewMode;
 use zzclawterm_core::models::settings::action_layout::ActionSurface;
-use zzclawterm_ui::{NyaDropdownMenu, NyaMenuItem};
+use zzclawterm_ui::{ZzClawDropdownMenu, ZzClawMenuItem};
 use rust_i18n::t;
 use std::collections::HashSet;
 
@@ -236,7 +236,7 @@ pub(super) fn toolbar(
             .flex_none()
             .debug_selector(|| "transfer-browser-more".into())
             .child(
-                NyaDropdownMenu::new("transfer-browser-more")
+                ZzClawDropdownMenu::new("transfer-browser-more")
                     .icon("icons/conn/more.svg")
                     .icon_size(px(16.))
                     .tooltip(t!("common.more"))
@@ -249,7 +249,7 @@ pub(super) fn toolbar(
     )
 }
 
-fn upload_items(panel: &TransferPanel, cx: &mut Context<TransferPanel>) -> Vec<NyaMenuItem> {
+fn upload_items(panel: &TransferPanel, cx: &mut Context<TransferPanel>) -> Vec<ZzClawMenuItem> {
     let Some(snapshot) = panel.snapshot() else {
         return Vec::new();
     };
@@ -271,7 +271,7 @@ fn upload_items(panel: &TransferPanel, cx: &mut Context<TransferPanel>) -> Vec<N
     .into_iter()
     .map(|(key, kind)| {
         let target = target.clone();
-        NyaMenuItem::action(t!(key))
+        ZzClawMenuItem::action(t!(key))
             .icon("icons/fe/upload.svg")
             .on_click(cx.listener(move |panel, _, _, cx| {
                 panel.with_app(cx, |app, cx| {
@@ -288,7 +288,7 @@ fn overflow_items(
     panel: &TransferPanel,
     overflow: &[Action],
     cx: &mut Context<TransferPanel>,
-) -> Vec<NyaMenuItem> {
+) -> Vec<ZzClawMenuItem> {
     let Some(snapshot) = panel.snapshot() else {
         return Vec::new();
     };
@@ -318,11 +318,11 @@ fn overflow_items(
         }
         let (_, icon, label, enabled, active) = action.presentation(browser, selected);
         if action == Action::Upload {
-            items.push(NyaMenuItem::submenu(label, upload_items(panel, cx)).icon(icon));
+            items.push(ZzClawMenuItem::submenu(label, upload_items(panel, cx)).icon(icon));
         } else {
             let target = browser.toolbar_target.clone();
             items.push(
-                NyaMenuItem::action(label)
+                ZzClawMenuItem::action(label)
                     .icon(icon)
                     .disabled(!enabled)
                     .checked(active.unwrap_or(false))
@@ -335,10 +335,10 @@ fn overflow_items(
         }
     }
     if !items.is_empty() {
-        items.push(NyaMenuItem::separator());
+        items.push(ZzClawMenuItem::separator());
     }
     items.push(
-        NyaMenuItem::action(t!("settings.customizeActions"))
+        ZzClawMenuItem::action(t!("settings.customizeActions"))
             .icon("icons/settings.svg")
             .on_click(cx.listener(|panel, _, _, cx| {
                 panel.with_app(cx, |app, cx| {

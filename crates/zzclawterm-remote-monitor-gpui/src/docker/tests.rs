@@ -9,7 +9,7 @@ use zzclawterm_remote_ops::docker::{
     DockerVolume, RemoteDockerOverview,
 };
 use zzclawterm_ui::sizing::{UiDensity, UiMetrics};
-use zzclawterm_ui::{NyaInputState, ThemePalette};
+use zzclawterm_ui::{ZzClawInputState, ThemePalette};
 
 use crate::actions::RemoteMonitorAction;
 use crate::docker_view::docker_panel;
@@ -29,7 +29,7 @@ const TABS: [DockerTab; 5] = [
 
 struct DockerListFixture {
     panel: Entity<RemoteMonitorPanel>,
-    search: Entity<NyaInputState>,
+    search: Entity<ZzClawInputState>,
     state: DockerPresentationState,
     tab: DockerTab,
     scroll: UniformListScrollHandle,
@@ -166,7 +166,7 @@ fn fixture(
             }),
         )
     });
-    let search = cx.new(|cx| NyaInputState::new(cx, ""));
+    let search = cx.new(|cx| ZzClawInputState::new(cx, ""));
     cx.new(|_| DockerListFixture {
         panel,
         search,

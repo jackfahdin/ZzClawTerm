@@ -24,7 +24,7 @@ use zzclawterm_ui::presentation::{
     conversation_panel_header_with_actions_with_metrics, panel_header_with_actions_with_metrics,
 };
 use zzclawterm_ui::{
-    NyaButton, NyaButtonVariant, NyaDialogWindowExt as _, NyaTooltip, nya_popup_is_active,
+    ZzClawButton, ZzClawButtonVariant, ZzClawDialogWindowExt as _, ZzClawTooltip, nya_popup_is_active,
 };
 
 use super::state::{FloatingPressSource, PANEL_STACK_MIN_HEIGHT};
@@ -881,7 +881,7 @@ impl ZzClawTermApp {
                     .items_center()
                     .gap_1()
                     .child(
-                        NyaButton::new(
+                        ZzClawButton::new(
                             match side {
                                 PanelSide::Left => "focus-pin-left",
                                 PanelSide::Right => "focus-pin-right",
@@ -1216,9 +1216,9 @@ impl ZzClawTermApp {
                         let status = self.file_sudo_status(session);
                         (self.file_sudo_available(session) || status.is_sudo()).then(|| {
                             let session = session.to_owned();
-                            NyaButton::new("transfer-sudo", "")
+                            ZzClawButton::new("transfer-sudo", "")
                                 .icon("icons/shield.svg")
-                                .variant(NyaButtonVariant::Ghost)
+                                .variant(ZzClawButtonVariant::Ghost)
                                 .small()
                                 .compact()
                                 .height(px(24.))
@@ -1424,7 +1424,7 @@ impl ZzClawTermApp {
                                     tooltip.push_str(" · ");
                                     tooltip.push_str(&updated);
                                 }
-                                NyaTooltip::new(tooltip).build(window, cx)
+                                ZzClawTooltip::new(tooltip).build(window, cx)
                             }),
                         )
                         .into_any_element(),

@@ -9,48 +9,48 @@ use gpui::{
 use gpui_base::{POPUP_PRIORITY, PopoverState, Positioner};
 use gpui_kit::component::{Selectable, ThemeStyled as _, popover::Popover, v_flex};
 
-type NyaPopoverOpenHandler = Rc<dyn Fn(&bool, &mut Window, &mut App)>;
-type NyaPopoverOutsideHandler = Rc<dyn Fn(&mut Window, &mut App)>;
+type ZzClawPopoverOpenHandler = Rc<dyn Fn(&bool, &mut Window, &mut App)>;
+type ZzClawPopoverOutsideHandler = Rc<dyn Fn(&mut Window, &mut App)>;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum NyaPopoverPlacement {
+pub enum ZzClawPopoverPlacement {
     Top,
     Bottom,
     Left,
     Right,
 }
 
-impl From<NyaPopoverPlacement> for gpui_base::Placement {
-    fn from(value: NyaPopoverPlacement) -> Self {
+impl From<ZzClawPopoverPlacement> for gpui_base::Placement {
+    fn from(value: ZzClawPopoverPlacement) -> Self {
         match value {
-            NyaPopoverPlacement::Top => Self::Top,
-            NyaPopoverPlacement::Bottom => Self::Bottom,
-            NyaPopoverPlacement::Left => Self::Left,
-            NyaPopoverPlacement::Right => Self::Right,
+            ZzClawPopoverPlacement::Top => Self::Top,
+            ZzClawPopoverPlacement::Bottom => Self::Bottom,
+            ZzClawPopoverPlacement::Left => Self::Left,
+            ZzClawPopoverPlacement::Right => Self::Right,
         }
     }
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum NyaPopoverAlign {
+pub enum ZzClawPopoverAlign {
     Start,
     #[default]
     Center,
     End,
 }
 
-impl From<NyaPopoverAlign> for gpui_base::Align {
-    fn from(value: NyaPopoverAlign) -> Self {
+impl From<ZzClawPopoverAlign> for gpui_base::Align {
+    fn from(value: ZzClawPopoverAlign) -> Self {
         match value {
-            NyaPopoverAlign::Start => Self::Start,
-            NyaPopoverAlign::Center => Self::Center,
-            NyaPopoverAlign::End => Self::End,
+            ZzClawPopoverAlign::Start => Self::Start,
+            ZzClawPopoverAlign::Center => Self::Center,
+            ZzClawPopoverAlign::End => Self::End,
         }
     }
 }
 
 #[derive(Default)]
-struct NyaPopoverAnchorState {
+struct ZzClawPopoverAnchorState {
     bounds: Bounds<Pixels>,
     captured: bool,
     open: bool,
@@ -60,10 +60,10 @@ struct NyaPopoverAnchorState {
 /// Related side-positioned surfaces share their outside-click boundary.
 /// Only weak geometry handles are retained; selection and open state stay with callers.
 #[derive(Clone, Default)]
-pub struct NyaPopoverGroup(Rc<RefCell<Vec<gpui::WeakEntity<NyaPopoverAnchorState>>>>);
+pub struct ZzClawPopoverGroup(Rc<RefCell<Vec<gpui::WeakEntity<ZzClawPopoverAnchorState>>>>);
 
-impl NyaPopoverGroup {
-    fn register(&self, state: &gpui::Entity<NyaPopoverAnchorState>) {
+impl ZzClawPopoverGroup {
+    fn register(&self, state: &gpui::Entity<ZzClawPopoverAnchorState>) {
         let mut members = self.0.borrow_mut();
         members.retain(|member| member.upgrade().is_some());
         if !members
@@ -91,12 +91,12 @@ impl NyaPopoverGroup {
 }
 
 #[derive(IntoElement)]
-struct NyaPopoverTrigger {
+struct ZzClawPopoverTrigger {
     element: AnyElement,
     selected: bool,
 }
 
-impl Selectable for NyaPopoverTrigger {
+impl Selectable for ZzClawPopoverTrigger {
     fn selected(mut self, selected: bool) -> Self {
         self.selected = selected;
         self
@@ -107,32 +107,32 @@ impl Selectable for NyaPopoverTrigger {
     }
 }
 
-impl RenderOnce for NyaPopoverTrigger {
+impl RenderOnce for ZzClawPopoverTrigger {
     fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {
         self.element
     }
 }
 
 #[derive(IntoElement)]
-pub struct NyaPopover {
+pub struct ZzClawPopover {
     id: SharedString,
     trigger: AnyElement,
     content: AnyElement,
     anchor: Anchor,
-    placement: Option<NyaPopoverPlacement>,
-    align: NyaPopoverAlign,
+    placement: Option<ZzClawPopoverPlacement>,
+    align: ZzClawPopoverAlign,
     offset: Pixels,
     open: Option<bool>,
     appearance: bool,
     overlay_closable: bool,
     trigger_click: bool,
-    on_open_change: Option<NyaPopoverOpenHandler>,
-    on_click_outside: Option<NyaPopoverOutsideHandler>,
-    dismissal_group: Option<NyaPopoverGroup>,
+    on_open_change: Option<ZzClawPopoverOpenHandler>,
+    on_click_outside: Option<ZzClawPopoverOutsideHandler>,
+    dismissal_group: Option<ZzClawPopoverGroup>,
     dismissal_group_root: bool,
 }
 
-impl NyaPopover {
+impl ZzClawPopover {
     pub fn new(
         id: impl Into<SharedString>,
         trigger: impl IntoElement,
@@ -144,7 +144,7 @@ impl NyaPopover {
             content: content.into_any_element(),
             anchor: Anchor::TopLeft,
             placement: None,
-            align: NyaPopoverAlign::Center,
+            align: ZzClawPopoverAlign::Center,
             offset: px(0.),
             open: None,
             appearance: true,
@@ -166,12 +166,12 @@ impl NyaPopover {
     /// Place the surface on a side of the measured trigger. Unlike corner
     /// anchoring, this flips at viewport edges and keeps the requested edge
     /// alignment after the flip.
-    pub fn placement(mut self, placement: NyaPopoverPlacement) -> Self {
+    pub fn placement(mut self, placement: ZzClawPopoverPlacement) -> Self {
         self.placement = Some(placement);
         self
     }
 
-    pub fn align(mut self, align: NyaPopoverAlign) -> Self {
+    pub fn align(mut self, align: ZzClawPopoverAlign) -> Self {
         self.align = align;
         self
     }
@@ -204,13 +204,13 @@ impl NyaPopover {
     }
 
     /// Keep related side-positioned popovers open when clicking any member.
-    pub fn dismissal_group(mut self, group: &NyaPopoverGroup) -> Self {
+    pub fn dismissal_group(mut self, group: &ZzClawPopoverGroup) -> Self {
         self.dismissal_group = Some(group.clone());
         self
     }
 
     /// Root of a related surface tree; discard geometry from children no longer rendered.
-    pub fn dismissal_group_root(mut self, group: &NyaPopoverGroup) -> Self {
+    pub fn dismissal_group_root(mut self, group: &ZzClawPopoverGroup) -> Self {
         self.dismissal_group = Some(group.clone());
         self.dismissal_group_root = true;
         self
@@ -232,7 +232,7 @@ impl NyaPopover {
     }
 }
 
-impl RenderOnce for NyaPopover {
+impl RenderOnce for ZzClawPopover {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let Some(placement) = self.placement else {
             return self.render_corner().into_any_element();
@@ -248,7 +248,7 @@ impl RenderOnce for NyaPopover {
         });
 
         let anchor_state = window.use_keyed_state((id.clone(), "side-anchor"), cx, |_, _| {
-            NyaPopoverAnchorState::default()
+            ZzClawPopoverAnchorState::default()
         });
         let open = state.read(cx).is_open();
         anchor_state.update(cx, |anchor, _| {
@@ -374,9 +374,9 @@ impl RenderOnce for NyaPopover {
     }
 }
 
-impl NyaPopover {
+impl ZzClawPopover {
     fn render_corner(self) -> impl IntoElement {
-        let trigger = NyaPopoverTrigger {
+        let trigger = ZzClawPopoverTrigger {
             element: self.trigger,
             selected: false,
         };
@@ -406,9 +406,9 @@ mod tests {
         TestAppContext, VisualTestContext, Window, div, point, px,
     };
 
-    use crate::NyaScrollArea;
+    use crate::ZzClawScrollArea;
 
-    use super::{NyaPopover, NyaPopoverAlign, NyaPopoverPlacement};
+    use super::{ZzClawPopover, ZzClawPopoverAlign, ZzClawPopoverPlacement};
 
     struct PopoverFixture {
         popup_clicks: Rc<Cell<usize>>,
@@ -428,7 +428,7 @@ mod tests {
                 .justify_end()
                 .pr_20()
                 .child(
-                    NyaPopover::new(
+                    ZzClawPopover::new(
                         "side-popover",
                         div()
                             .debug_selector(|| "side-popover-trigger".into())
@@ -439,7 +439,7 @@ mod tests {
                             .w(px(160.))
                             .overflow_hidden()
                             .child(
-                                NyaScrollArea::new("side-popover-scroll")
+                                ZzClawScrollArea::new("side-popover-scroll")
                                     .max_h(px(96.))
                                     .child(div().h(px(48.)).flex_shrink_0())
                                     .child(div().h(px(48.)).flex_shrink_0())
@@ -452,8 +452,8 @@ mod tests {
                                     ),
                             ),
                     )
-                    .placement(NyaPopoverPlacement::Left)
-                    .align(NyaPopoverAlign::Start)
+                    .placement(ZzClawPopoverPlacement::Left)
+                    .align(ZzClawPopoverAlign::Start)
                     .offset(px(4.))
                     .appearance(false)
                     .overlay_closable(false)
@@ -471,7 +471,7 @@ mod tests {
                 .justify_start()
                 .pl_20()
                 .child(
-                    NyaPopover::new(
+                    ZzClawPopover::new(
                         "right-side-popover",
                         div()
                             .debug_selector(|| "right-side-popover-trigger".into())
@@ -482,8 +482,8 @@ mod tests {
                             .w(px(160.))
                             .h(px(96.)),
                     )
-                    .placement(NyaPopoverPlacement::Right)
-                    .align(NyaPopoverAlign::Start)
+                    .placement(ZzClawPopoverPlacement::Right)
+                    .align(ZzClawPopoverAlign::Start)
                     .offset(px(4.))
                     .appearance(false)
                     .overlay_closable(false)
@@ -508,7 +508,7 @@ mod tests {
                 )
                 .child(
                     div().w_full().flex().justify_end().child(
-                        NyaPopover::new(
+                        ZzClawPopover::new(
                             "anchored-popover",
                             div()
                                 .id("anchored-popover-trigger")
@@ -538,10 +538,10 @@ mod tests {
 
     #[test]
     fn anchor_defaults_to_top_left_and_can_be_overridden() {
-        let default = NyaPopover::new("default", div(), div());
+        let default = ZzClawPopover::new("default", div(), div());
         assert_eq!(default.anchor, Anchor::TopLeft);
 
-        let anchored = NyaPopover::new("anchored", div(), div()).anchor(Anchor::TopRight);
+        let anchored = ZzClawPopover::new("anchored", div(), div()).anchor(Anchor::TopRight);
         assert_eq!(anchored.anchor, Anchor::TopRight);
 
         let _ = anchored.into_any_element();
@@ -549,12 +549,12 @@ mod tests {
 
     #[test]
     fn side_placement_can_be_configured_independently_from_corner_anchoring() {
-        let popover = NyaPopover::new("side", div(), div())
-            .placement(NyaPopoverPlacement::Left)
-            .align(NyaPopoverAlign::Start)
+        let popover = ZzClawPopover::new("side", div(), div())
+            .placement(ZzClawPopoverPlacement::Left)
+            .align(ZzClawPopoverAlign::Start)
             .offset(px(4.));
-        assert_eq!(popover.placement, Some(NyaPopoverPlacement::Left));
-        assert_eq!(popover.align, NyaPopoverAlign::Start);
+        assert_eq!(popover.placement, Some(ZzClawPopoverPlacement::Left));
+        assert_eq!(popover.align, ZzClawPopoverAlign::Start);
         assert_eq!(popover.offset, px(4.));
     }
 
@@ -624,7 +624,7 @@ mod tests {
                 .justify_end()
                 .pr_20()
                 .child(
-                    NyaPopover::new(
+                    ZzClawPopover::new(
                         "dismiss-side-popover",
                         div().w(px(100.)).h(px(32.)),
                         div()
@@ -632,8 +632,8 @@ mod tests {
                             .w(px(160.))
                             .h(px(96.)),
                     )
-                    .placement(NyaPopoverPlacement::Left)
-                    .align(NyaPopoverAlign::Start)
+                    .placement(ZzClawPopoverPlacement::Left)
+                    .align(ZzClawPopoverAlign::Start)
                     .appearance(false)
                     .open(self.open)
                     .on_open_change(cx.listener(|this, open, _, cx| {
@@ -706,14 +706,14 @@ mod tests {
         assert!(cx.debug_bounds("anchored-popover-content").is_none());
     }
     struct NestedPopoverFixture {
-        group: super::NyaPopoverGroup,
+        group: super::ZzClawPopoverGroup,
         parent_open: bool,
         child_open: bool,
         clicks: usize,
     }
     impl Render for NestedPopoverFixture {
         fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl gpui::IntoElement {
-            let child = NyaPopover::new(
+            let child = ZzClawPopover::new(
                 "nested-child",
                 div().w(px(120.)).h(px(28.)),
                 div()
@@ -723,8 +723,8 @@ mod tests {
                     .h(px(80.))
                     .on_click(cx.listener(|this, _, _, _| this.clicks += 1)),
             )
-            .placement(NyaPopoverPlacement::Right)
-            .align(NyaPopoverAlign::Start)
+            .placement(ZzClawPopoverPlacement::Right)
+            .align(ZzClawPopoverAlign::Start)
             .appearance(false)
             .trigger_click(false)
             .dismissal_group(&self.group)
@@ -734,7 +734,7 @@ mod tests {
                 cx.notify();
             }));
             div().size_full().p_20().child(
-                NyaPopover::new(
+                ZzClawPopover::new(
                     "nested-parent",
                     div().w(px(120.)).h(px(28.)),
                     div()
@@ -743,8 +743,8 @@ mod tests {
                         .h(px(100.))
                         .child(child),
                 )
-                .placement(NyaPopoverPlacement::Bottom)
-                .align(NyaPopoverAlign::Start)
+                .placement(ZzClawPopoverPlacement::Bottom)
+                .align(ZzClawPopoverAlign::Start)
                 .appearance(false)
                 .trigger_click(false)
                 .dismissal_group_root(&self.group)

@@ -1,6 +1,6 @@
 //! Stateless file-navigation presentation. Hosts retain path identities and I/O.
 
-use crate::{NyaTooltip, ThemePalette};
+use crate::{ZzClawTooltip, ThemePalette};
 use gpui::{
     ClickEvent, Context, IntoElement, MouseButton, MouseDownEvent, SharedString, div, prelude::*,
     px, rgb, svg,
@@ -135,7 +135,7 @@ pub fn breadcrumb_row<V: 'static, K: Clone + PartialEq + 'static>(
             let edit = edit.clone();
             move |v, e, w, cx| edit(v, e, w, cx)
         }))
-        .tooltip(move |w, cx| NyaTooltip::new(display_path.clone()).build(w, cx));
+        .tooltip(move |w, cx| ZzClawTooltip::new(display_path.clone()).build(w, cx));
     let labels = segments
         .iter()
         .map(|s| s.label.as_str())
@@ -160,7 +160,7 @@ pub fn breadcrumb_row<V: 'static, K: Clone + PartialEq + 'static>(
                 .rounded_sm()
                 .cursor_pointer()
                 .hover(move |s| s.bg(rgb(palette.surface_elevated)))
-                .tooltip(move |w, cx| NyaTooltip::new(overflow_label.clone()).build(w, cx))
+                .tooltip(move |w, cx| ZzClawTooltip::new(overflow_label.clone()).build(w, cx))
                 .on_mouse_down(
                     MouseButton::Left,
                     cx.listener(move |v, e, w, cx| {
@@ -257,7 +257,7 @@ pub fn breadcrumb_row<V: 'static, K: Clone + PartialEq + 'static>(
                         .when(is_expanded, |s| s.bg(rgb(palette.surface_elevated)))
                         .cursor_pointer()
                         .hover(move |s| s.bg(rgb(palette.surface_elevated)))
-                        .tooltip(move |w, cx| NyaTooltip::new(tooltip.clone()).build(w, cx))
+                        .tooltip(move |w, cx| ZzClawTooltip::new(tooltip.clone()).build(w, cx))
                         .on_mouse_down(
                             MouseButton::Left,
                             cx.listener(move |v, e, w, cx| {
@@ -328,7 +328,7 @@ pub fn path_icon(
         .rounded_sm()
         .cursor_pointer()
         .hover(move |row| row.bg(rgb(palette.surface_elevated)))
-        .tooltip(move |window, cx| NyaTooltip::new(label.clone()).build(window, cx))
+        .tooltip(move |window, cx| ZzClawTooltip::new(label.clone()).build(window, cx))
         .child(
             svg()
                 .size(px(14.))

@@ -15,7 +15,7 @@ use crate::features::{
 use crate::models::{QuickCommandSortMode, QuickCommandViewMode};
 use crate::widgets::small_button;
 use zzclawterm_ui::{
-    NyaContextMenu, NyaDropdownMenu, NyaIconButton, NyaMenuItem, NyaScrollable, NyaSearchInput,
+    ZzClawContextMenu, ZzClawDropdownMenu, ZzClawIconButton, ZzClawMenuItem, ZzClawScrollable, ZzClawSearchInput,
 };
 
 mod command_bar;
@@ -363,7 +363,7 @@ impl ZzClawTermApp {
                                 }),
                             )
                             .child(
-                                NyaSearchInput::new("quick-command-search-input", &search_field)
+                                ZzClawSearchInput::new("quick-command-search-input", &search_field)
                                     .compact()
                                     .bare()
                                     .on_key_down(cx.listener(
@@ -473,7 +473,7 @@ impl ZzClawTermApp {
                         }),
                     ))
                     .child(
-                        NyaIconButton::new("quick-command-clear-all", "icons/settings/trash.svg")
+                        ZzClawIconButton::new("quick-command-clear-all", "icons/settings/trash.svg")
                             .size(px(24.))
                             .icon_size(px(15.))
                             .color(rgb(palette.text_muted))
@@ -485,7 +485,7 @@ impl ZzClawTermApp {
                     )
                     .child(quick_command_toolbar_divider(palette))
                     .child(
-                        NyaIconButton::new("terminal-macros-open", "icons/file/terminal.svg")
+                        ZzClawIconButton::new("terminal-macros-open", "icons/file/terminal.svg")
                             .size(px(24.))
                             .icon_size(px(15.))
                             .color(rgb(palette.text_muted))
@@ -523,7 +523,7 @@ impl ZzClawTermApp {
                     )
                     .child(category_sidebar)
                     .child(
-                        NyaContextMenu::new_dynamic(
+                        ZzClawContextMenu::new_dynamic(
                             div()
                                 .id("quick-command-pane")
                                 .debug_selector(|| "quick-command-pane".to_string())
@@ -573,7 +573,7 @@ pub(super) fn quick_command_sort_menu_button_with_id(
     let name_label = t!("quickCommands.sortByName");
     let usage_label = t!("quickCommands.sortByUseCount");
     let custom_label = t!("quickCommands.sortCustom");
-    NyaDropdownMenu::new(id)
+    ZzClawDropdownMenu::new(id)
         .icon("icons/conn/sort.svg")
         .icon_size(px(14.))
         .selected(current != QuickCommandSortMode::Created)
@@ -590,22 +590,22 @@ pub(super) fn quick_command_sort_menu_button_with_id(
         ))
         .min_width(px(154.))
         .items([
-            NyaMenuItem::action(created_label)
+            ZzClawMenuItem::action(created_label)
                 .checked(current == QuickCommandSortMode::Created)
                 .on_click(cx.listener(|this, _, _, cx| {
                     this.set_quick_command_sort_mode(QuickCommandSortMode::Created, cx);
                 })),
-            NyaMenuItem::action(name_label)
+            ZzClawMenuItem::action(name_label)
                 .checked(current == QuickCommandSortMode::Name)
                 .on_click(cx.listener(|this, _, _, cx| {
                     this.set_quick_command_sort_mode(QuickCommandSortMode::Name, cx);
                 })),
-            NyaMenuItem::action(usage_label)
+            ZzClawMenuItem::action(usage_label)
                 .checked(current == QuickCommandSortMode::Usage)
                 .on_click(cx.listener(|this, _, _, cx| {
                     this.set_quick_command_sort_mode(QuickCommandSortMode::Usage, cx);
                 })),
-            NyaMenuItem::action(custom_label)
+            ZzClawMenuItem::action(custom_label)
                 .checked(current == QuickCommandSortMode::Custom)
                 .on_click(cx.listener(|this, _, _, cx| {
                     this.set_quick_command_sort_mode(QuickCommandSortMode::Custom, cx);
@@ -625,7 +625,7 @@ fn quick_command_sort_menu_button(
         usage_label,
         custom_label,
     } = config;
-    NyaDropdownMenu::new("quick-command-sort")
+    ZzClawDropdownMenu::new("quick-command-sort")
         .icon("icons/conn/sort.svg")
         .icon_size(px(14.))
         .selected(current != QuickCommandSortMode::Created)
@@ -642,22 +642,22 @@ fn quick_command_sort_menu_button(
         ))
         .min_width(px(154.))
         .items([
-            NyaMenuItem::action(created_label)
+            ZzClawMenuItem::action(created_label)
                 .checked(current == QuickCommandSortMode::Created)
                 .on_click(cx.listener(|this, _, _, cx| {
                     this.set_quick_command_sort_mode(QuickCommandSortMode::Created, cx);
                 })),
-            NyaMenuItem::action(name_label)
+            ZzClawMenuItem::action(name_label)
                 .checked(current == QuickCommandSortMode::Name)
                 .on_click(cx.listener(|this, _, _, cx| {
                     this.set_quick_command_sort_mode(QuickCommandSortMode::Name, cx);
                 })),
-            NyaMenuItem::action(usage_label)
+            ZzClawMenuItem::action(usage_label)
                 .checked(current == QuickCommandSortMode::Usage)
                 .on_click(cx.listener(|this, _, _, cx| {
                     this.set_quick_command_sort_mode(QuickCommandSortMode::Usage, cx);
                 })),
-            NyaMenuItem::action(custom_label)
+            ZzClawMenuItem::action(custom_label)
                 .checked(current == QuickCommandSortMode::Custom)
                 .on_click(cx.listener(|this, _, _, cx| {
                     this.set_quick_command_sort_mode(QuickCommandSortMode::Custom, cx);
@@ -701,7 +701,7 @@ fn quick_command_view_menu_button(
         command_bar_label,
         sidebar_label,
     } = config;
-    NyaDropdownMenu::new(id)
+    ZzClawDropdownMenu::new(id)
         .icon(icon_path)
         .icon_size(px(14.))
         .tooltip(format!(
@@ -718,7 +718,7 @@ fn quick_command_view_menu_button(
         ))
         .min_width(px(154.))
         .items([
-            NyaMenuItem::action(list_label)
+            ZzClawMenuItem::action(list_label)
                 .checked(current == QuickCommandViewMode::List)
                 .on_click(cx.listener(|this, _, window, cx| {
                     this.set_quick_command_view_mode_in_window(
@@ -727,7 +727,7 @@ fn quick_command_view_menu_button(
                         cx,
                     );
                 })),
-            NyaMenuItem::action(compact_label)
+            ZzClawMenuItem::action(compact_label)
                 .checked(current == QuickCommandViewMode::Compact)
                 .on_click(cx.listener(|this, _, window, cx| {
                     this.set_quick_command_view_mode_in_window(
@@ -736,7 +736,7 @@ fn quick_command_view_menu_button(
                         cx,
                     );
                 })),
-            NyaMenuItem::action(tile_label)
+            ZzClawMenuItem::action(tile_label)
                 .checked(current == QuickCommandViewMode::Tile)
                 .on_click(cx.listener(|this, _, window, cx| {
                     this.set_quick_command_view_mode_in_window(
@@ -745,8 +745,8 @@ fn quick_command_view_menu_button(
                         cx,
                     );
                 })),
-            NyaMenuItem::separator(),
-            NyaMenuItem::action(command_bar_label)
+            ZzClawMenuItem::separator(),
+            ZzClawMenuItem::action(command_bar_label)
                 .checked(current == QuickCommandViewMode::CommandBar)
                 .on_click(cx.listener(|this, _, window, cx| {
                     this.set_quick_command_view_mode_in_window(
@@ -755,7 +755,7 @@ fn quick_command_view_menu_button(
                         cx,
                     );
                 })),
-            NyaMenuItem::action(sidebar_label)
+            ZzClawMenuItem::action(sidebar_label)
                 .checked(current == QuickCommandViewMode::Sidebar)
                 .on_click(cx.listener(|this, _, window, cx| {
                     this.set_quick_command_view_mode_in_window(

@@ -12,7 +12,7 @@ use crate::features::{ZzClawTermApp, formatting::tunnel_name};
 use crate::models::NetworkTab;
 use zzclawterm_core::{TunnelConfig, TunnelGroup, truncate_preview};
 use zzclawterm_transport::{SshTunnelInfo, SshTunnelStatus};
-use zzclawterm_ui::{NyaDropdownMenu, NyaMenuItem};
+use zzclawterm_ui::{ZzClawDropdownMenu, ZzClawMenuItem};
 
 #[derive(Debug, Clone)]
 pub(in crate::features::pages::tunnels) struct TunnelSection {
@@ -137,7 +137,7 @@ pub(in crate::features::pages::tunnels) fn tunnel_section(
                             mode_label,
                             menu: NetworkItemMenuConfig {
                                 extra_actions: vec![
-                                    NyaMenuItem::action(t!("network.copyTunnel"))
+                                    ZzClawMenuItem::action(t!("network.copyTunnel"))
                                         .icon("icons/copy.svg")
                                         .on_click(cx.listener(move |this, _, window, cx| {
                                             this.copy_network_tunnel(
@@ -288,7 +288,7 @@ fn tunnel_group_overflow_menu(
     cx: &mut Context<ZzClawTermApp>,
 ) -> impl IntoElement {
     let menu_app = cx.entity();
-    NyaDropdownMenu::new(format!("tunnel-group-actions-{}", group.id))
+    ZzClawDropdownMenu::new(format!("tunnel-group-actions-{}", group.id))
         .icon("icons/session/more.svg")
         .icon_size(px(14.))
         .tooltip(t!("common.more"))
@@ -314,23 +314,23 @@ fn tunnel_group_overflow_menu(
                 if item_count > 0 {
                     // Keep the opposite action available to supersede a running batch.
                     items.extend([
-                        NyaMenuItem::action(t!("network.startAll"))
+                        ZzClawMenuItem::action(t!("network.startAll"))
                             .icon("icons/transfer/play.svg")
                             .disabled(running == Some(TunnelBatchAction::Start))
                             .on_click(cx.listener(move |this, _, _, cx| {
                                 this.start_tunnel_group(start_group_id.clone(), cx);
                             })),
-                        NyaMenuItem::action(t!("network.stopAll"))
+                        ZzClawMenuItem::action(t!("network.stopAll"))
                             .icon("icons/transfer/stop.svg")
                             .disabled(running == Some(TunnelBatchAction::Stop))
                             .on_click(cx.listener(move |this, _, _, cx| {
                                 this.stop_tunnel_group(stop_group_id.clone(), cx);
                             })),
-                        NyaMenuItem::separator(),
+                        ZzClawMenuItem::separator(),
                     ]);
                 }
                 items.extend([
-                    NyaMenuItem::action(t!("network.renameGroup"))
+                    ZzClawMenuItem::action(t!("network.renameGroup"))
                         .icon("icons/net/edit.svg")
                         .on_click(cx.listener(move |this, _, window, cx| {
                             this.open_network_group_editor(
@@ -340,8 +340,8 @@ fn tunnel_group_overflow_menu(
                                 cx,
                             );
                         })),
-                    NyaMenuItem::separator(),
-                    NyaMenuItem::action(t!("network.deleteGroup"))
+                    ZzClawMenuItem::separator(),
+                    ZzClawMenuItem::action(t!("network.deleteGroup"))
                         .icon("icons/net/delete.svg")
                         .danger()
                         .on_click(cx.listener(move |this, _, window, cx| {

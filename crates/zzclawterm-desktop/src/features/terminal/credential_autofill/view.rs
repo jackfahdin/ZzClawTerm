@@ -12,7 +12,7 @@ use gpui::{
     rgba, svg,
 };
 use zzclawterm_core::{CredentialPromptKind, truncate_preview};
-use zzclawterm_ui::NyaScrollable;
+use zzclawterm_ui::ZzClawScrollable;
 use rust_i18n::t;
 
 impl ZzClawTermApp {

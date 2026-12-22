@@ -6,7 +6,7 @@ use gpui::{
     Render, SharedString, Window, div, prelude::*, px, rgb, rgba,
 };
 use zzclawterm_core::NoteNodeKind;
-use zzclawterm_ui::{NyaInputShell, NyaInputState, ThemePalette, icons::mono_icon};
+use zzclawterm_ui::{ZzClawInputShell, ZzClawInputState, ThemePalette, icons::mono_icon};
 use std::{cell::RefCell, rc::Rc};
 pub enum TreeAction {
     Select(String),
@@ -86,7 +86,7 @@ pub fn note_row(
     row: NoteTreeRow,
     selected_id: Option<&str>,
     appearance: NoteTreeAppearance,
-    rename: Option<&Entity<NyaInputState>>,
+    rename: Option<&Entity<ZzClawInputState>>,
     focus: FocusHandle,
     context_target: Rc<RefCell<Option<String>>>,
     handlers: TreeHandlers,
@@ -115,7 +115,7 @@ pub fn note_row(
             .items_center()
             .child(
                 div().w_full().h(px(metrics.note_row_height() - 4.)).child(
-                    NyaInputShell::new("notes-inline-rename", rename)
+                    ZzClawInputShell::new("notes-inline-rename", rename)
                         .metrics(metrics)
                         .height(px(metrics.note_row_height() - 4.)),
                 ),

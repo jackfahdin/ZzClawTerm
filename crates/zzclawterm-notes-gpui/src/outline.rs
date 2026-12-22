@@ -2,9 +2,9 @@
 use std::rc::Rc;
 
 use gpui::{App, FocusHandle, IntoElement, ScrollHandle, Window, div, prelude::*, px, rgb};
-use zzclawterm_ui::markdown::navigation::NyaMarkdownHeading;
+use zzclawterm_ui::markdown::navigation::ZzClawMarkdownHeading;
 use zzclawterm_ui::sizing::UiMetrics;
-use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaScrollable as _, ThemePalette};
+use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawScrollable as _, ThemePalette};
 use rust_i18n::t;
 
 const EMPTY_HEIGHT: f32 = 48.;
@@ -33,7 +33,7 @@ pub enum OutlineAction {
 pub type OutlineHandler = Rc<dyn Fn(OutlineAction, &mut Window, &mut App)>;
 
 pub fn outline(
-    headings: &[NyaMarkdownHeading],
+    headings: &[ZzClawMarkdownHeading],
     active: Option<usize>,
     selected: Option<usize>,
     focus: &FocusHandle,
@@ -55,7 +55,7 @@ pub fn outline(
 
 #[allow(clippy::too_many_arguments)]
 pub fn outline_with_metrics(
-    headings: &[NyaMarkdownHeading],
+    headings: &[ZzClawMarkdownHeading],
     active: Option<usize>,
     selected: Option<usize>,
     focus: &FocusHandle,
@@ -134,9 +134,9 @@ pub fn outline_with_metrics(
                                 .flex_shrink_0()
                                 .pl(px(f32::from(heading.level.saturating_sub(1).min(5)) * 10.))
                                 .child(
-                                    NyaButton::new(format!("note-heading-{index}"), label.clone())
+                                    ZzClawButton::new(format!("note-heading-{index}"), label.clone())
                                         .tab_stop(false)
-                                        .variant(NyaButtonVariant::Ghost)
+                                        .variant(ZzClawButtonVariant::Ghost)
                                         .metrics(metrics)
                                         .height(px(metrics.note_row_height()))
                                         .full_width()

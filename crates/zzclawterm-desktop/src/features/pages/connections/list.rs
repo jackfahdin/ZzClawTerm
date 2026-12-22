@@ -15,8 +15,8 @@ use crate::features::{
 };
 use crate::models::{ConnectionEditorField, ConnectionEditorSelect};
 use zzclawterm_ui::{
-    NyaInput, NyaInputShell, NyaInputState, NyaNumberInput, NyaNumberInputState, NyaSelect,
-    NyaSelectState,
+    ZzClawInput, ZzClawInputShell, ZzClawInputState, ZzClawNumberInput, ZzClawNumberInputState, ZzClawSelect,
+    ZzClawSelectState,
 };
 
 pub(in crate::features) use zzclawterm_connections_gpui::editor_options::ConnectionEditorChoice;
@@ -44,7 +44,7 @@ pub(in crate::features) fn connection_editor_select(
         id,
         label,
         anchor,
-        NyaSelect::new(&render.fields.select(select)),
+        ZzClawSelect::new(&render.fields.select(select)),
     )
 }
 
@@ -62,21 +62,21 @@ pub(in crate::features) struct ConnectionEditorFields {
     pub(super) account_password_locked: bool,
     pub(super) errors: HashMap<ConnectionEditorField, String>,
     pub(super) anchors: HashMap<ConnectionEditorFocusTarget, gpui::ScrollAnchor>,
-    fields: HashMap<ConnectionEditorField, Entity<NyaInputState>>,
-    number_fields: HashMap<ConnectionEditorField, Entity<NyaNumberInputState>>,
-    selects: HashMap<ConnectionEditorSelect, Entity<NyaSelectState>>,
-    forwarding_endpoint_selects: HashMap<usize, Entity<NyaSelectState>>,
-    forwarding_endpoint_fields: HashMap<(usize, ConnectionEditorField), Entity<NyaInputState>>,
+    fields: HashMap<ConnectionEditorField, Entity<ZzClawInputState>>,
+    number_fields: HashMap<ConnectionEditorField, Entity<ZzClawNumberInputState>>,
+    selects: HashMap<ConnectionEditorSelect, Entity<ZzClawSelectState>>,
+    forwarding_endpoint_selects: HashMap<usize, Entity<ZzClawSelectState>>,
+    forwarding_endpoint_fields: HashMap<(usize, ConnectionEditorField), Entity<ZzClawInputState>>,
 }
 
 impl ConnectionEditorFields {
     pub(super) fn new(
         metrics: zzclawterm_ui::sizing::UiMetrics,
-        fields: HashMap<ConnectionEditorField, Entity<NyaInputState>>,
-        number_fields: HashMap<ConnectionEditorField, Entity<NyaNumberInputState>>,
-        selects: HashMap<ConnectionEditorSelect, Entity<NyaSelectState>>,
-        forwarding_endpoint_selects: HashMap<usize, Entity<NyaSelectState>>,
-        forwarding_endpoint_fields: HashMap<(usize, ConnectionEditorField), Entity<NyaInputState>>,
+        fields: HashMap<ConnectionEditorField, Entity<ZzClawInputState>>,
+        number_fields: HashMap<ConnectionEditorField, Entity<ZzClawNumberInputState>>,
+        selects: HashMap<ConnectionEditorSelect, Entity<ZzClawSelectState>>,
+        forwarding_endpoint_selects: HashMap<usize, Entity<ZzClawSelectState>>,
+        forwarding_endpoint_fields: HashMap<(usize, ConnectionEditorField), Entity<ZzClawInputState>>,
     ) -> Self {
         Self {
             control_height: metrics.form_control_height(),
@@ -92,25 +92,25 @@ impl ConnectionEditorFields {
         }
     }
 
-    pub(super) fn get(&self, field: &ConnectionEditorField) -> Option<&Entity<NyaInputState>> {
+    pub(super) fn get(&self, field: &ConnectionEditorField) -> Option<&Entity<ZzClawInputState>> {
         self.fields.get(field)
     }
 
     pub(super) fn get_number(
         &self,
         field: &ConnectionEditorField,
-    ) -> Option<&Entity<NyaNumberInputState>> {
+    ) -> Option<&Entity<ZzClawNumberInputState>> {
         self.number_fields.get(field)
     }
 
-    pub(super) fn select(&self, select: ConnectionEditorSelect) -> Entity<NyaSelectState> {
+    pub(super) fn select(&self, select: ConnectionEditorSelect) -> Entity<ZzClawSelectState> {
         self.selects
             .get(&select)
             .cloned()
             .expect("connection editor select registered before rendering")
     }
 
-    pub(super) fn forwarding_endpoint_select(&self, index: usize) -> Entity<NyaSelectState> {
+    pub(super) fn forwarding_endpoint_select(&self, index: usize) -> Entity<ZzClawSelectState> {
         self.forwarding_endpoint_selects
             .get(&index)
             .cloned()
@@ -121,7 +121,7 @@ impl ConnectionEditorFields {
         &self,
         index: usize,
         field: ConnectionEditorField,
-    ) -> Entity<NyaInputState> {
+    ) -> Entity<ZzClawInputState> {
         self.forwarding_endpoint_fields
             .get(&(index, field))
             .cloned()
@@ -203,7 +203,7 @@ pub(super) fn connection_editor_select_on_open(
         id,
         label,
         anchor,
-        NyaSelect::new(&render.fields.select(select)).on_open(on_open),
+        ZzClawSelect::new(&render.fields.select(select)).on_open(on_open),
     )
 }
 
@@ -262,7 +262,7 @@ pub(super) fn forwarding_endpoint_editor_field(
                         .flex_1()
                         .text_xs()
                         .text_color(rgb(palette.text))
-                        .child(NyaInput::new(&entity)),
+                        .child(ZzClawInput::new(&entity)),
                 ),
         )
 }
@@ -282,7 +282,7 @@ pub(in crate::features) fn editor_field_box(
             .min_w_0()
             .flex_none()
             .children(entity.map(|field| {
-                NyaInputShell::new("connection-editor-post-login-command", field)
+                ZzClawInputShell::new("connection-editor-post-login-command", field)
                     .multi_line()
                     .height(px(168.))
                     .tab_navigation()
@@ -324,7 +324,7 @@ pub(in crate::features) fn editor_field_box(
                 .flex_1()
                 .text_xs()
                 .text_color(rgb(palette.text))
-                .child(NyaInput::new(field))
+                .child(ZzClawInput::new(field))
         }))
         .into_any_element()
 }
@@ -379,7 +379,7 @@ fn editor_stepper_field_body(
                         .flex_1()
                         .text_xs()
                         .text_color(rgb(palette.text))
-                        .child(NyaNumberInput::new(field))
+                        .child(ZzClawNumberInput::new(field))
                 })),
         )
         .when_some(fields.errors.get(&field), |this, error| {

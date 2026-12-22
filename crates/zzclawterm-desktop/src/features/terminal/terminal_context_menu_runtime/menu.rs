@@ -9,7 +9,7 @@ use gpui::Context;
 use zzclawterm_core::{AiAction, AiContext};
 use zzclawterm_recording::recording::{RecordingMode, RecordingStatus};
 use zzclawterm_transport::SessionKind;
-use zzclawterm_ui::NyaMenuItem;
+use zzclawterm_ui::ZzClawMenuItem;
 use zzclawterm_ui::icons::known_search_engine_icon;
 use rust_i18n::t;
 
@@ -56,7 +56,7 @@ impl ZzClawTermApp {
         &mut self,
         session_id: String,
         cx: &mut Context<Self>,
-    ) -> Vec<NyaMenuItem> {
+    ) -> Vec<ZzClawMenuItem> {
         if self.terminal_has_selection_for_session(&session_id) {
             self.ensure_terminal_selection_text(cx);
         }
@@ -98,7 +98,7 @@ impl ZzClawTermApp {
         session_id: String,
         selected: String,
         cx: &mut Context<Self>,
-    ) -> Vec<NyaMenuItem> {
+    ) -> Vec<ZzClawMenuItem> {
         self.terminal_context_menu_items_with_highlight_text(
             session_id,
             selected.clone(),
@@ -113,7 +113,7 @@ impl ZzClawTermApp {
         selected: String,
         highlight_text: String,
         cx: &mut Context<Self>,
-    ) -> Vec<NyaMenuItem> {
+    ) -> Vec<ZzClawMenuItem> {
         let macro_session_id = session_id.clone();
         let owns_selection = self.terminal_has_selection_for_session(&session_id);
         let has_selection = !selected.is_empty() || owns_selection;
@@ -149,7 +149,7 @@ impl ZzClawTermApp {
         if has_selection {
             let selected_for_copy = selected.clone();
             items.push(
-                NyaMenuItem::action(t!("terminalCtx.copy"))
+                ZzClawMenuItem::action(t!("terminalCtx.copy"))
                     .icon("icons/copy.svg")
                     .shortcut(copy_sc)
                     .disabled(text_unavailable && !selection_pending)
@@ -170,7 +170,7 @@ impl ZzClawTermApp {
             );
             let find_session_id = session_id.clone();
             items.push(
-                NyaMenuItem::action(t!("terminalCtx.find"))
+                ZzClawMenuItem::action(t!("terminalCtx.find"))
                     .icon("icons/fe/search.svg")
                     .shortcut(find_sc)
                     .on_click(cx.listener(move |this, _, window, cx| {
@@ -182,7 +182,7 @@ impl ZzClawTermApp {
             let group_start = items.len();
             let selected_for_quick_command = selected.clone();
             items.push(
-                NyaMenuItem::action(t!("terminalCtx.saveAsQuickCommand"))
+                ZzClawMenuItem::action(t!("terminalCtx.saveAsQuickCommand"))
                     .icon("icons/commands.svg")
                     .on_click(cx.listener(move |this, _, window, cx| {
                         this.open_quick_command_editor_with_command(
@@ -198,7 +198,7 @@ impl ZzClawTermApp {
             let group_start = items.len();
             let search_items = self.terminal_online_search_menu_items(&selected, cx);
             items.push(
-                NyaMenuItem::submenu(t!("terminalCtx.searchOnline"), search_items)
+                ZzClawMenuItem::submenu(t!("terminalCtx.searchOnline"), search_items)
                     .icon("icons/menu/travel-explore.svg"),
             );
 
@@ -207,7 +207,7 @@ impl ZzClawTermApp {
             let group_start = items.len();
             let ai_items = self.terminal_ai_context_menu_items(&session_id, &selected, cx);
             if !ai_items.is_empty() {
-                items.push(NyaMenuItem::submenu(t!("ai.title"), ai_items).icon("icons/ai.svg"));
+                items.push(ZzClawMenuItem::submenu(t!("ai.title"), ai_items).icon("icons/ai.svg"));
             }
 
             groups.insert("ai", items.split_off(group_start));
@@ -216,7 +216,7 @@ impl ZzClawTermApp {
             let translation_items = self.terminal_translation_menu_items(&selected, cx);
             if !translation_items.is_empty() {
                 items.push(
-                    NyaMenuItem::submenu(t!("terminalCtx.translate"), translation_items)
+                    ZzClawMenuItem::submenu(t!("terminalCtx.translate"), translation_items)
                         .icon("icons/translation.svg"),
                 );
             }
@@ -238,14 +238,14 @@ impl ZzClawTermApp {
             let paste_session_id = session_id.clone();
             let paste_selected_session_id = session_id.clone();
             items.extend([
-                NyaMenuItem::action(t!("terminalCtx.paste"))
+                ZzClawMenuItem::action(t!("terminalCtx.paste"))
                     .icon("icons/menu/paste.svg")
                     .shortcut(paste_sc)
                     .on_click(cx.listener(move |this, _, window, cx| {
                         this.activate_workspace_pane(paste_session_id.clone(), cx);
                         this.paste_from_clipboard(window, cx);
                     })),
-                NyaMenuItem::action(t!("terminalCtx.pasteSelectedText"))
+                ZzClawMenuItem::action(t!("terminalCtx.pasteSelectedText"))
                     .icon("icons/menu/paste-go.svg")
                     .shortcut(paste_sel_sc)
                     .disabled(text_unavailable)
@@ -258,14 +258,14 @@ impl ZzClawTermApp {
             let paste_session_id = session_id.clone();
             let find_session_id = session_id.clone();
             items.extend([
-                NyaMenuItem::action(t!("terminalCtx.paste"))
+                ZzClawMenuItem::action(t!("terminalCtx.paste"))
                     .icon("icons/menu/paste.svg")
                     .shortcut(paste_sc)
                     .on_click(cx.listener(move |this, _, window, cx| {
                         this.activate_workspace_pane(paste_session_id.clone(), cx);
                         this.paste_from_clipboard(window, cx);
                     })),
-                NyaMenuItem::action(t!("terminalCtx.find"))
+                ZzClawMenuItem::action(t!("terminalCtx.find"))
                     .icon("icons/fe/search.svg")
                     .shortcut(find_sc)
                     .on_click(cx.listener(move |this, _, window, cx| {
@@ -292,11 +292,11 @@ impl ZzClawTermApp {
             let y_session = session_id.clone();
             let z_session = session_id.clone();
             items.extend([
-                NyaMenuItem::separator(),
-                NyaMenuItem::submenu(
+                ZzClawMenuItem::separator(),
+                ZzClawMenuItem::submenu(
                     t!("terminalCtx.serialUpload"),
                     vec![
-                        NyaMenuItem::action("XMODEM").on_click(cx.listener(
+                        ZzClawMenuItem::action("XMODEM").on_click(cx.listener(
                             move |this, _, _, cx| {
                                 this.prompt_serial_upload_files(
                                     x_session.clone(),
@@ -305,7 +305,7 @@ impl ZzClawTermApp {
                                 );
                             },
                         )),
-                        NyaMenuItem::action("YMODEM").on_click(cx.listener(
+                        ZzClawMenuItem::action("YMODEM").on_click(cx.listener(
                             move |this, _, _, cx| {
                                 this.prompt_serial_upload_files(
                                     y_session.clone(),
@@ -314,7 +314,7 @@ impl ZzClawTermApp {
                                 );
                             },
                         )),
-                        NyaMenuItem::action("ZMODEM").on_click(cx.listener(
+                        ZzClawMenuItem::action("ZMODEM").on_click(cx.listener(
                             move |this, _, _, cx| {
                                 this.prompt_serial_upload_files(
                                     z_session.clone(),
@@ -335,14 +335,14 @@ impl ZzClawTermApp {
         groups.insert(
             "clear",
             vec![
-                NyaMenuItem::action(t!("terminalCtx.clearScreen"))
+                ZzClawMenuItem::action(t!("terminalCtx.clearScreen"))
                     .icon("icons/menu/clear-all.svg")
                     .shortcut(clear_sc)
                     .on_click(cx.listener(move |this, _, _, cx| {
                         this.activate_workspace_pane(clear_screen_session_id.clone(), cx);
                         this.send_terminal_clear_screen(cx);
                     })),
-                NyaMenuItem::action(t!("terminalCtx.clearAll"))
+                ZzClawMenuItem::action(t!("terminalCtx.clearAll"))
                     .icon("icons/menu/delete-sweep.svg")
                     .on_click(cx.listener(move |this, _, _, cx| {
                         this.activate_workspace_pane(clear_all_session_id.clone(), cx);
@@ -353,15 +353,15 @@ impl ZzClawTermApp {
         groups.insert(
             "automation",
             vec![
-                NyaMenuItem::submenu(
+                ZzClawMenuItem::submenu(
                     t!("automation.title"),
                     vec![
-                        NyaMenuItem::action(t!("macro.record"))
+                        ZzClawMenuItem::action(t!("macro.record"))
                             .icon("icons/record.svg")
                             .on_click(cx.listener(move |this, _, _, cx| {
                                 this.start_macro_recording(macro_session_id.clone(), cx)
                             })),
-                        NyaMenuItem::action(t!("automation.library"))
+                        ZzClawMenuItem::action(t!("automation.library"))
                             .icon("icons/session/folder-open.svg")
                             .on_click(cx.listener(|this, _, _, cx| this.open_terminal_macros(cx))),
                     ],
@@ -372,7 +372,7 @@ impl ZzClawTermApp {
         groups.insert(
             "recording",
             vec![
-                NyaMenuItem::submenu(t!("terminalCtx.recordingLogs"), recording_items)
+                ZzClawMenuItem::submenu(t!("terminalCtx.recordingLogs"), recording_items)
                     .icon("icons/file/description.svg"),
             ],
         );
@@ -398,7 +398,7 @@ impl ZzClawTermApp {
                 let swatch_session = session_id.clone();
                 let swatch_text = highlight_text.clone();
                 swatches.push(
-                    NyaMenuItem::action(quick_color_tooltip(CUSTOM_HIGHLIGHT_SWATCH_INDEX, true))
+                    ZzClawMenuItem::action(quick_color_tooltip(CUSTOM_HIGHLIGHT_SWATCH_INDEX, true))
                         .icon_color(swatch_rgb(color.background))
                         .swatch_text_color(swatch_rgb(color.light))
                         .checked(true)
@@ -415,7 +415,7 @@ impl ZzClawTermApp {
                 let swatch_text = highlight_text.clone();
                 let swatch_checked = checked == Some(index);
                 swatches.push(
-                    NyaMenuItem::action(quick_color_tooltip(index, swatch_checked))
+                    ZzClawMenuItem::action(quick_color_tooltip(index, swatch_checked))
                         .icon_color(swatch_rgb(color.background))
                         .swatch_text_color(swatch_rgb(color.light))
                         .checked(swatch_checked)
@@ -440,10 +440,10 @@ impl ZzClawTermApp {
                         })),
                 );
             }
-            items.push(NyaMenuItem::color_swatch_bar(swatches));
+            items.push(ZzClawMenuItem::color_swatch_bar(swatches));
         }
 
-        items.extend([NyaMenuItem::action(t!("terminalCtx.keywordHighlight"))
+        items.extend([ZzClawMenuItem::action(t!("terminalCtx.keywordHighlight"))
             .icon("icons/menu/palette.svg")
             .on_click(cx.listener({
                 let popup_session_id = select_all_session_id.clone();
@@ -460,7 +460,7 @@ impl ZzClawTermApp {
         groups.insert(
             "local_mode",
             vec![
-                NyaMenuItem::action(t!("settings.shortcutLabels.localMode"))
+                ZzClawMenuItem::action(t!("settings.shortcutLabels.localMode"))
                     .icon("icons/mouse.svg")
                     .shortcut(local_mode_sc)
                     .on_click(cx.listener({
@@ -472,7 +472,7 @@ impl ZzClawTermApp {
                     })),
             ],
         );
-        items.extend([NyaMenuItem::action(t!("terminalCtx.selectAll"))
+        items.extend([ZzClawMenuItem::action(t!("terminalCtx.selectAll"))
             .icon("icons/menu/select-all.svg")
             .shortcut(select_all_sc)
             .on_click(cx.listener(move |this, _, _, cx| {
@@ -490,7 +490,7 @@ impl ZzClawTermApp {
             zzclawterm_core::models::settings::action_layout::ActionSurface::TerminalMenu.catalog(),
         ) {
             if let Some(group) = groups.remove(id) {
-                let group = NyaMenuItem::normalize(group);
+                let group = ZzClawMenuItem::normalize(group);
                 if !group.is_empty() {
                     let category = match id {
                         "quick_command" | "online_search" | "ai" | "translate" => 0,
@@ -500,16 +500,16 @@ impl ZzClawTermApp {
                         _ => 4,
                     };
                     if previous_group != Some(category) {
-                        items.push(NyaMenuItem::separator());
+                        items.push(ZzClawMenuItem::separator());
                     }
                     previous_group = Some(category);
                     items.extend(group);
                 }
             }
         }
-        items.push(NyaMenuItem::separator());
+        items.push(ZzClawMenuItem::separator());
         items.push(
-            NyaMenuItem::action(t!("settings.customizeActions"))
+            ZzClawMenuItem::action(t!("settings.customizeActions"))
                 .icon("icons/settings.svg")
                 .on_click(cx.listener(|app, _, _, cx| {
                     app.open_action_layout_settings(
@@ -526,7 +526,7 @@ impl ZzClawTermApp {
         session_id: &str,
         shortcut: String,
         cx: &mut Context<Self>,
-    ) -> Vec<NyaMenuItem> {
+    ) -> Vec<ZzClawMenuItem> {
         let recording_status = self.recording.status(session_id);
         self.terminal_recording_menu_items_for_status(session_id, shortcut, recording_status, cx)
     }
@@ -537,19 +537,19 @@ impl ZzClawTermApp {
         shortcut: String,
         recording_status: Option<RecordingStatus>,
         cx: &mut Context<Self>,
-    ) -> Vec<NyaMenuItem> {
+    ) -> Vec<ZzClawMenuItem> {
         let mut items = if let Some(status) = recording_status {
             let stop_session_id = session_id.to_string();
             let open_path = status.file_path.clone();
             let reveal_path = status.file_path;
             vec![
-                NyaMenuItem::action(t!("recording.stop"))
+                ZzClawMenuItem::action(t!("recording.stop"))
                     .icon("icons/session/stop.svg")
                     .shortcut(shortcut)
                     .on_click(cx.listener(move |this, _, _, cx| {
                         this.stop_recording_for_session(&stop_session_id, cx);
                     })),
-                NyaMenuItem::action(t!("recording.openLog"))
+                ZzClawMenuItem::action(t!("recording.openLog"))
                     .icon("icons/file/description.svg")
                     .on_click(cx.listener(move |this, _, _, cx| {
                         let Some(path) = open_path.as_ref() else {
@@ -558,7 +558,7 @@ impl ZzClawTermApp {
                         cx.open_with_system(path);
                         this.shell.set_status(t!("recording.opened").to_string());
                     })),
-                NyaMenuItem::action(t!("recording.showInFolder"))
+                ZzClawMenuItem::action(t!("recording.showInFolder"))
                     .icon("icons/session/folder-open.svg")
                     .on_click(cx.listener(move |this, _, _, cx| {
                         let Some(path) = reveal_path.as_ref() else {
@@ -573,7 +573,7 @@ impl ZzClawTermApp {
             let transcript_session_id = session_id.to_string();
             let raw_session_id = session_id.to_string();
             vec![
-                NyaMenuItem::action(t!("recording.startTranscriptLog"))
+                ZzClawMenuItem::action(t!("recording.startTranscriptLog"))
                     .icon("icons/file/description.svg")
                     .on_click(cx.listener(move |this, _, _, cx| {
                         this.start_recording_for_session(
@@ -582,7 +582,7 @@ impl ZzClawTermApp {
                             cx,
                         );
                     })),
-                NyaMenuItem::action(t!("recording.startRawLog"))
+                ZzClawMenuItem::action(t!("recording.startRawLog"))
                     .icon("icons/session/record.svg")
                     .on_click(cx.listener(move |this, _, _, cx| {
                         this.start_recording_for_session(&raw_session_id, RecordingMode::Raw, cx);
@@ -591,13 +591,13 @@ impl ZzClawTermApp {
         };
         let save_session_id = session_id.to_string();
         items.extend([
-            NyaMenuItem::separator(),
-            NyaMenuItem::action(t!("recording.saveTranscript"))
+            ZzClawMenuItem::separator(),
+            ZzClawMenuItem::action(t!("recording.saveTranscript"))
                 .icon("icons/file/description.svg")
                 .on_click(cx.listener(move |this, _, _, cx| {
                     this.save_session_transcript_for_session(&save_session_id, cx);
                 })),
-            NyaMenuItem::action(t!("terminalCtx.recordingSettings"))
+            ZzClawMenuItem::action(t!("terminalCtx.recordingSettings"))
                 .on_click(cx.listener(|this, _, _, cx| {
                     this.open_settings_page(Some(SettingsTab::TerminalGeneral), cx);
                 }))
@@ -610,7 +610,7 @@ impl ZzClawTermApp {
         &mut self,
         selected: &str,
         cx: &mut Context<Self>,
-    ) -> Vec<NyaMenuItem> {
+    ) -> Vec<ZzClawMenuItem> {
         self.settings
             .summary()
             .search_custom_engines
@@ -624,7 +624,7 @@ impl ZzClawTermApp {
                 let template = engine.url_template;
                 let icon = known_search_engine_icon(engine.icon.as_deref());
                 let item =
-                    NyaMenuItem::action(name).on_click(cx.listener(move |this, _, _, cx| {
+                    ZzClawMenuItem::action(name).on_click(cx.listener(move |this, _, _, cx| {
                         let url = search_engine_url(&template, &query);
                         this.open_external_url_for_ui(&url, cx);
                         this.shell
@@ -644,7 +644,7 @@ impl ZzClawTermApp {
         session_id: &str,
         selected: &str,
         cx: &mut Context<Self>,
-    ) -> Vec<NyaMenuItem> {
+    ) -> Vec<ZzClawMenuItem> {
         if !self.ai.settings_config().enabled {
             return Vec::new();
         }
@@ -660,7 +660,7 @@ impl ZzClawTermApp {
                 let name = action.name.clone();
                 let status_name = name.clone();
                 let prompt = action.prompt;
-                NyaMenuItem::action(name).on_click(cx.listener(move |this, _, window, cx| {
+                ZzClawMenuItem::action(name).on_click(cx.listener(move |this, _, window, cx| {
                     this.activate_workspace_pane(session_id.clone(), cx);
                     let context = this.ai_terminal_context_for_session(Some(&session_id));
                     let request = terminal_ai_prepared_request(
@@ -687,7 +687,7 @@ impl ZzClawTermApp {
         &mut self,
         selected: &str,
         cx: &mut Context<Self>,
-    ) -> Vec<NyaMenuItem> {
+    ) -> Vec<ZzClawMenuItem> {
         available_translation_providers(self.translation.settings())
             .into_iter()
             .map(|(id, _)| {
@@ -704,7 +704,7 @@ impl ZzClawTermApp {
                 let selected = selected.to_string();
                 let provider_id = id.clone();
                 let provider_label = label.clone();
-                NyaMenuItem::action(label).on_click(cx.listener(move |this, _, window, cx| {
+                ZzClawMenuItem::action(label).on_click(cx.listener(move |this, _, window, cx| {
                     this.open_translation_dialog(
                         selected.clone(),
                         provider_id.clone(),
@@ -745,7 +745,7 @@ mod tests {
         SearchEngineConfig, TranslationSettings, uuid,
     };
     use zzclawterm_recording::recording::{RecordingMode, RecordingStatus, RecordingStatusState};
-    use zzclawterm_ui::NyaMenuItem;
+    use zzclawterm_ui::ZzClawMenuItem;
     use std::path::PathBuf;
 
     fn unique_test_dir(label: &str) -> PathBuf {
@@ -776,11 +776,11 @@ mod tests {
         cx.new(|cx| ZzClawTermApp::new(runtime, stores, cx))
     }
 
-    fn labels(items: &[NyaMenuItem]) -> Vec<&str> {
-        items.iter().map(NyaMenuItem::test_label).collect()
+    fn labels(items: &[ZzClawMenuItem]) -> Vec<&str> {
+        items.iter().map(ZzClawMenuItem::test_label).collect()
     }
 
-    fn item<'a>(items: &'a [NyaMenuItem], label: &str) -> &'a NyaMenuItem {
+    fn item<'a>(items: &'a [ZzClawMenuItem], label: &str) -> &'a ZzClawMenuItem {
         items
             .iter()
             .find(|item| item.test_label() == label)
@@ -948,7 +948,7 @@ mod tests {
         // reserved custom indicator stays hidden until a custom rule matches.
         let bar = selected
             .iter()
-            .find_map(NyaMenuItem::test_color_swatch_items)
+            .find_map(ZzClawMenuItem::test_color_swatch_items)
             .expect("quick color swatch bar");
         assert_eq!(bar.len(), 9);
         assert_eq!(bar[0].test_label(), "Add Red marker");
@@ -1001,7 +1001,7 @@ mod tests {
         assert_eq!(
             recording
                 .iter()
-                .map(NyaMenuItem::test_presentation)
+                .map(ZzClawMenuItem::test_presentation)
                 .map(|(_, icon, shortcut, _, _, _)| (icon, shortcut))
                 .collect::<Vec<_>>(),
             vec![
@@ -1029,7 +1029,7 @@ mod tests {
             let items = app.terminal_context_menu_items("local".into(), "ERROR".into(), cx);
             let bar = items
                 .iter()
-                .find_map(NyaMenuItem::test_color_swatch_items)
+                .find_map(ZzClawMenuItem::test_color_swatch_items)
                 .expect("swatch bar");
             bar[0].test_on_click().cloned().expect("swatch click")
         });
@@ -1072,7 +1072,7 @@ mod tests {
             let items = app.terminal_context_menu_items("local".into(), "ERROR".into(), cx);
             let bar = items
                 .iter()
-                .find_map(NyaMenuItem::test_color_swatch_items)
+                .find_map(ZzClawMenuItem::test_color_swatch_items)
                 .expect("swatch bar");
             let first = &bar[0];
             (
@@ -1136,7 +1136,7 @@ mod tests {
             let items = app.terminal_context_menu_items("local".into(), "ERROR".into(), cx);
             let bar = items
                 .iter()
-                .find_map(NyaMenuItem::test_color_swatch_items)
+                .find_map(ZzClawMenuItem::test_color_swatch_items)
                 .expect("swatch bar");
             assert_eq!(bar.len(), 10, "custom indicator plus nine quick colors");
             let first = &bar[0];
@@ -1167,7 +1167,7 @@ mod tests {
             let items = app.terminal_context_menu_items("local".into(), "other".into(), cx);
             let bar = items
                 .iter()
-                .find_map(NyaMenuItem::test_color_swatch_items)
+                .find_map(ZzClawMenuItem::test_color_swatch_items)
                 .expect("swatch bar");
             assert_eq!(bar.len(), 9, "unrelated text has no custom indicator");
         });
@@ -1230,7 +1230,7 @@ mod tests {
             let items = app.terminal_context_menu_items_for_session("local".into(), cx);
             let bar = items
                 .iter()
-                .find_map(NyaMenuItem::test_color_swatch_items)
+                .find_map(ZzClawMenuItem::test_color_swatch_items)
                 .expect("right-click word should reveal the swatch bar");
             let handler = bar[0].test_on_click().cloned().expect("swatch click");
             (items, handler)

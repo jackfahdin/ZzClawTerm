@@ -12,12 +12,12 @@ use gpui_kit::component::{
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct NyaCommandIndex {
+pub struct ZzClawCommandIndex {
     pub section: usize,
     pub row: usize,
 }
 
-impl From<IndexPath> for NyaCommandIndex {
+impl From<IndexPath> for ZzClawCommandIndex {
     fn from(index: IndexPath) -> Self {
         Self {
             section: index.section,
@@ -26,8 +26,8 @@ impl From<IndexPath> for NyaCommandIndex {
     }
 }
 
-impl From<NyaCommandIndex> for IndexPath {
-    fn from(index: NyaCommandIndex) -> Self {
+impl From<ZzClawCommandIndex> for IndexPath {
+    fn from(index: ZzClawCommandIndex) -> Self {
         IndexPath::new(index.row).section(index.section)
     }
 }
@@ -37,7 +37,7 @@ impl From<NyaCommandIndex> for IndexPath {
 /// Enter confirms the highlighted item, and a palette with no highlight yet
 /// confirms the first row. An empty list has nothing to mark.
 pub fn command_row_highlight_index(
-    selected: Option<NyaCommandIndex>,
+    selected: Option<ZzClawCommandIndex>,
     row_count: usize,
 ) -> Option<usize> {
     if row_count == 0 {
@@ -82,11 +82,11 @@ pub fn command_row_selection_wash(primary: u32, window: &Window) -> gpui::Div {
         )
 }
 
-pub struct NyaCommandState {
+pub struct ZzClawCommandState {
     inner: Entity<CommandState>,
 }
 
-impl NyaCommandState {
+impl ZzClawCommandState {
     pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         Self {
             inner: cx.new(|cx| CommandState::new(window, cx)),
@@ -97,7 +97,7 @@ impl NyaCommandState {
         self.inner.read(cx).query(cx).to_string()
     }
 
-    pub fn selected_index(&self, cx: &App) -> Option<NyaCommandIndex> {
+    pub fn selected_index(&self, cx: &App) -> Option<ZzClawCommandIndex> {
         self.inner.read(cx).selected_index().map(Into::into)
     }
 
@@ -121,7 +121,7 @@ impl NyaCommandState {
 
     pub fn set_selected_index(
         &mut self,
-        index: Option<NyaCommandIndex>,
+        index: Option<ZzClawCommandIndex>,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
@@ -132,11 +132,11 @@ impl NyaCommandState {
 }
 
 #[derive(Clone)]
-pub struct NyaCommandItem {
+pub struct ZzClawCommandItem {
     inner: CommandItem,
 }
 
-impl NyaCommandItem {
+impl ZzClawCommandItem {
     pub fn new() -> Self {
         Self {
             inner: CommandItem::new(),
@@ -182,37 +182,37 @@ impl NyaCommandItem {
     }
 }
 
-impl Default for NyaCommandItem {
+impl Default for ZzClawCommandItem {
     fn default() -> Self {
         Self::new()
     }
 }
 
-type NyaCommandSlot = dyn Fn(&mut Window, &mut App) -> AnyElement;
-type NyaCommandQueryHandler = dyn Fn(&str, &mut Window, &mut App);
-type NyaCommandIndexHandler = dyn Fn(NyaCommandIndex, &mut Window, &mut App);
-type NyaCommandCancelHandler = dyn Fn(&mut Window, &mut App);
+type ZzClawCommandSlot = dyn Fn(&mut Window, &mut App) -> AnyElement;
+type ZzClawCommandQueryHandler = dyn Fn(&str, &mut Window, &mut App);
+type ZzClawCommandIndexHandler = dyn Fn(ZzClawCommandIndex, &mut Window, &mut App);
+type ZzClawCommandCancelHandler = dyn Fn(&mut Window, &mut App);
 
 #[derive(IntoElement)]
-pub struct NyaCommand {
-    state: Entity<NyaCommandState>,
-    items: Vec<NyaCommandItem>,
+pub struct ZzClawCommand {
+    state: Entity<ZzClawCommandState>,
+    items: Vec<ZzClawCommandItem>,
     searchable: bool,
     filterable: bool,
     placeholder: Option<SharedString>,
     max_h: Option<DefiniteLength>,
     bordered: bool,
-    empty: Option<Rc<NyaCommandSlot>>,
-    footer: Option<Rc<NyaCommandSlot>>,
-    on_query: Option<Rc<NyaCommandQueryHandler>>,
-    on_select: Option<Rc<NyaCommandIndexHandler>>,
-    on_confirm: Option<Rc<NyaCommandIndexHandler>>,
-    on_cancel: Option<Rc<NyaCommandCancelHandler>>,
+    empty: Option<Rc<ZzClawCommandSlot>>,
+    footer: Option<Rc<ZzClawCommandSlot>>,
+    on_query: Option<Rc<ZzClawCommandQueryHandler>>,
+    on_select: Option<Rc<ZzClawCommandIndexHandler>>,
+    on_confirm: Option<Rc<ZzClawCommandIndexHandler>>,
+    on_cancel: Option<Rc<ZzClawCommandCancelHandler>>,
     consume_cancel: bool,
 }
 
-impl NyaCommand {
-    pub fn new(state: &Entity<NyaCommandState>) -> Self {
+impl ZzClawCommand {
+    pub fn new(state: &Entity<ZzClawCommandState>) -> Self {
         Self {
             state: state.clone(),
             items: Vec::new(),
@@ -231,12 +231,12 @@ impl NyaCommand {
         }
     }
 
-    pub fn item(mut self, item: NyaCommandItem) -> Self {
+    pub fn item(mut self, item: ZzClawCommandItem) -> Self {
         self.items.push(item);
         self
     }
 
-    pub fn items(mut self, items: impl IntoIterator<Item = NyaCommandItem>) -> Self {
+    pub fn items(mut self, items: impl IntoIterator<Item = ZzClawCommandItem>) -> Self {
         self.items.extend(items);
         self
     }
@@ -295,7 +295,7 @@ impl NyaCommand {
 
     pub fn on_select(
         mut self,
-        handler: impl Fn(NyaCommandIndex, &mut Window, &mut App) + 'static,
+        handler: impl Fn(ZzClawCommandIndex, &mut Window, &mut App) + 'static,
     ) -> Self {
         self.on_select = Some(Rc::new(handler));
         self
@@ -303,7 +303,7 @@ impl NyaCommand {
 
     pub fn on_confirm(
         mut self,
-        handler: impl Fn(NyaCommandIndex, &mut Window, &mut App) + 'static,
+        handler: impl Fn(ZzClawCommandIndex, &mut Window, &mut App) + 'static,
     ) -> Self {
         self.on_confirm = Some(Rc::new(handler));
         self
@@ -320,7 +320,7 @@ impl NyaCommand {
     }
 }
 
-impl RenderOnce for NyaCommand {
+impl RenderOnce for ZzClawCommand {
     fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
         let inner_state = self.state.read(cx).inner.clone();
         let mut command = Command::new(&inner_state)
@@ -378,12 +378,12 @@ mod tests {
     use gpui_base::actions::Cancel;
 
     use super::{
-        NyaCommand, NyaCommandIndex, NyaCommandItem, NyaCommandState, command_row_highlight_index,
+        ZzClawCommand, ZzClawCommandIndex, ZzClawCommandItem, ZzClawCommandState, command_row_highlight_index,
         command_row_selection_wash,
     };
 
     struct CommandFixture {
-        state: gpui::Entity<NyaCommandState>,
+        state: gpui::Entity<ZzClawCommandState>,
     }
 
     impl Render for CommandFixture {
@@ -392,19 +392,19 @@ mod tests {
             _window: &mut gpui::Window,
             _cx: &mut gpui::Context<Self>,
         ) -> impl IntoElement {
-            NyaCommand::new(&self.state).items([
-                NyaCommandItem::new().label("SSH server"),
-                NyaCommandItem::new().label("Local terminal"),
+            ZzClawCommand::new(&self.state).items([
+                ZzClawCommandItem::new().label("SSH server"),
+                ZzClawCommandItem::new().label("Local terminal"),
             ])
         }
     }
 
     struct CommandInteractionFixture {
-        state: gpui::Entity<NyaCommandState>,
+        state: gpui::Entity<ZzClawCommandState>,
         cancel_count: Rc<Cell<usize>>,
         propagated_cancel_count: Rc<Cell<usize>>,
         raw_keydown_count: Rc<Cell<usize>>,
-        confirmed: Rc<RefCell<Vec<NyaCommandIndex>>>,
+        confirmed: Rc<RefCell<Vec<ZzClawCommandIndex>>>,
     }
 
     impl Render for CommandInteractionFixture {
@@ -423,10 +423,10 @@ mod tests {
                     propagated_cancel_count.set(propagated_cancel_count.get() + 1);
                 })
                 .child(
-                    NyaCommand::new(&self.state)
+                    ZzClawCommand::new(&self.state)
                         .items([
-                            NyaCommandItem::new().label("SSH server"),
-                            NyaCommandItem::new().label("Local terminal"),
+                            ZzClawCommandItem::new().label("SSH server"),
+                            ZzClawCommandItem::new().label("Local terminal"),
                         ])
                         .on_confirm(move |index, _, _| confirmed.borrow_mut().push(index))
                         .on_cancel(move |_, _| cancel_count.set(cancel_count.get() + 1))
@@ -439,7 +439,7 @@ mod tests {
     fn command_state_exposes_query_and_selection_without_component_types(cx: &mut TestAppContext) {
         cx.update(gpui_kit::init);
         let (fixture, cx) = cx.add_window_view(|window, cx| CommandFixture {
-            state: cx.new(|cx| NyaCommandState::new(window, cx)),
+            state: cx.new(|cx| ZzClawCommandState::new(window, cx)),
         });
         let state = fixture.read_with(cx, |fixture, _| fixture.state.clone());
 
@@ -447,7 +447,7 @@ mod tests {
             _ = window.draw(cx);
             assert_eq!(
                 state.read(cx).selected_index(cx),
-                Some(NyaCommandIndex { section: 0, row: 0 })
+                Some(ZzClawCommandIndex { section: 0, row: 0 })
             );
             state.update(cx, |state, cx| state.set_query("local", window, cx));
         });
@@ -456,7 +456,7 @@ mod tests {
         assert_eq!(state.read_with(cx, |state, cx| state.query(cx)), "local");
         assert_eq!(
             state.read_with(cx, |state, cx| state.selected_index(cx)),
-            Some(NyaCommandIndex { section: 0, row: 1 })
+            Some(ZzClawCommandIndex { section: 0, row: 1 })
         );
 
         cx.update(|window, cx| {
@@ -483,7 +483,7 @@ mod tests {
             let raw_keydown_count = Rc::clone(&raw_keydown_count);
             let confirmed = Rc::clone(&confirmed);
             move |window, cx| CommandInteractionFixture {
-                state: cx.new(|cx| NyaCommandState::new(window, cx)),
+                state: cx.new(|cx| ZzClawCommandState::new(window, cx)),
                 cancel_count,
                 propagated_cancel_count,
                 raw_keydown_count,
@@ -513,7 +513,7 @@ mod tests {
         cx.run_until_parked();
         assert_eq!(
             confirmed.borrow().as_slice(),
-            &[NyaCommandIndex { section: 0, row: 1 }]
+            &[ZzClawCommandIndex { section: 0, row: 1 }]
         );
         assert_eq!(raw_keydown_count.get(), 0);
     }
@@ -523,21 +523,21 @@ mod tests {
         assert_eq!(command_row_highlight_index(None, 0), None);
         assert_eq!(command_row_highlight_index(None, 3), Some(0));
         assert_eq!(
-            command_row_highlight_index(Some(NyaCommandIndex { section: 0, row: 2 }), 3),
+            command_row_highlight_index(Some(ZzClawCommandIndex { section: 0, row: 2 }), 3),
             Some(2)
         );
         assert_eq!(
-            command_row_highlight_index(Some(NyaCommandIndex { section: 0, row: 4 }), 3),
+            command_row_highlight_index(Some(ZzClawCommandIndex { section: 0, row: 4 }), 3),
             Some(0)
         );
         assert_eq!(
-            command_row_highlight_index(Some(NyaCommandIndex { section: 1, row: 0 }), 3),
+            command_row_highlight_index(Some(ZzClawCommandIndex { section: 1, row: 0 }), 3),
             Some(0)
         );
     }
 
     struct SelectionWashFixture {
-        state: gpui::Entity<NyaCommandState>,
+        state: gpui::Entity<ZzClawCommandState>,
         highlight: usize,
     }
 
@@ -550,7 +550,7 @@ mod tests {
             let highlight = self.highlight;
             let owner = cx.entity().downgrade();
             let row = |index: usize, marker: u32| {
-                NyaCommandItem::new()
+                ZzClawCommandItem::new()
                     .label(if index == 0 {
                         "First host"
                     } else {
@@ -568,7 +568,7 @@ mod tests {
                     })
             };
             div().w(px(360.)).child(
-                NyaCommand::new(&self.state)
+                ZzClawCommand::new(&self.state)
                     .bordered(false)
                     .items([row(0, 0xff2255), row(1, 0x22cc88)])
                     .on_select(move |index, _, cx| {
@@ -605,7 +605,7 @@ mod tests {
     fn selection_wash_covers_the_command_row_and_follows_the_keyboard(cx: &mut TestAppContext) {
         cx.update(gpui_kit::init);
         let (fixture, cx) = cx.add_window_view(|window, cx| SelectionWashFixture {
-            state: cx.new(|cx| NyaCommandState::new(window, cx)),
+            state: cx.new(|cx| ZzClawCommandState::new(window, cx)),
             highlight: 0,
         });
         let state = fixture.read_with(cx, |fixture, _| fixture.state.clone());
@@ -646,7 +646,7 @@ mod tests {
         );
         assert_eq!(
             state.read_with(cx, |state, cx| state.selected_index(cx)),
-            Some(NyaCommandIndex { section: 0, row: 1 })
+            Some(ZzClawCommandIndex { section: 0, row: 1 })
         );
     }
 }

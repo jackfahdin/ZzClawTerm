@@ -7,7 +7,7 @@ use gpui::{
     StatefulInteractiveElement as _, Styled as _, TestAppContext, TouchPhase, Window, div, point,
     px, size,
 };
-use zzclawterm_ui::NyaScrollable as _;
+use zzclawterm_ui::ZzClawScrollable as _;
 
 struct ScrollHost {
     body: Entity<SettingsBodyHost>,

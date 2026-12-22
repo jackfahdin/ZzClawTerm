@@ -11,8 +11,8 @@ use gpui::{
 };
 use zzclawterm_core::{QuickCommand, QuickCommandCategory};
 use zzclawterm_ui::{
-    NyaContextMenu, NyaDropdownMenu, NyaHoverCard, NyaMenuItem, NyaPopoverAlign,
-    NyaPopoverPlacement, NyaScrollable, NyaSearchInput, NyaTooltip,
+    ZzClawContextMenu, ZzClawDropdownMenu, ZzClawHoverCard, ZzClawMenuItem, ZzClawPopoverAlign,
+    ZzClawPopoverPlacement, ZzClawScrollable, ZzClawSearchInput, ZzClawTooltip,
 };
 use rust_i18n::t;
 
@@ -257,19 +257,19 @@ impl ZzClawTermApp {
     fn quick_commands_sidebar_expand_collapse_menu_items(
         &self,
         cx: &mut Context<Self>,
-    ) -> Vec<NyaMenuItem> {
+    ) -> Vec<ZzClawMenuItem> {
         if self.commands.quick_commands().is_empty()
             && self.commands.quick_command_categories().is_empty()
         {
             return Vec::new();
         }
         vec![
-            NyaMenuItem::action(t!("quickCommands.expandAllCategories"))
+            ZzClawMenuItem::action(t!("quickCommands.expandAllCategories"))
                 .icon("icons/conn/unfold-more.svg")
                 .on_click(cx.listener(|this, _, _, cx| {
                     this.set_all_quick_command_sidebar_categories_expanded(true, cx);
                 })),
-            NyaMenuItem::action(t!("quickCommands.collapseAllCategories"))
+            ZzClawMenuItem::action(t!("quickCommands.collapseAllCategories"))
                 .icon("icons/conn/unfold-less.svg")
                 .on_click(cx.listener(|this, _, _, cx| {
                     this.set_all_quick_command_sidebar_categories_expanded(false, cx);
@@ -281,7 +281,7 @@ impl ZzClawTermApp {
         &mut self,
         target: SidebarContextTarget,
         cx: &mut Context<Self>,
-    ) -> Vec<NyaMenuItem> {
+    ) -> Vec<ZzClawMenuItem> {
         match target {
             SidebarContextTarget::Command(command_id) => {
                 self.quick_command_extended_context_menu_items(Some(command_id), cx)
@@ -290,7 +290,7 @@ impl ZzClawTermApp {
                 let mut items = self.quick_command_category_menu_items(category_id, cx);
                 let fold_items = self.quick_commands_sidebar_expand_collapse_menu_items(cx);
                 if !fold_items.is_empty() {
-                    items.push(NyaMenuItem::separator());
+                    items.push(ZzClawMenuItem::separator());
                     items.extend(fold_items);
                 }
                 items
@@ -299,7 +299,7 @@ impl ZzClawTermApp {
                 let mut items = self.quick_command_pseudo_category_menu_items(cx);
                 let fold_items = self.quick_commands_sidebar_expand_collapse_menu_items(cx);
                 if !fold_items.is_empty() {
-                    items.push(NyaMenuItem::separator());
+                    items.push(ZzClawMenuItem::separator());
                     items.extend(fold_items);
                 }
                 items
@@ -318,8 +318,8 @@ impl ZzClawTermApp {
             .panel_side_for_item(NavItem::QuickCommands)
             .unwrap_or(PanelSide::Right);
         let hover_placement = match side {
-            PanelSide::Right => NyaPopoverPlacement::Left,
-            PanelSide::Left => NyaPopoverPlacement::Right,
+            PanelSide::Right => ZzClawPopoverPlacement::Left,
+            PanelSide::Left => ZzClawPopoverPlacement::Right,
         };
 
         let search_draft = self.commands.quick_search_draft().to_string();
@@ -333,7 +333,7 @@ impl ZzClawTermApp {
         let search_focused = search_field.read(cx).has_focus();
         let search_expanded = search_focused || is_searching;
 
-        let search_input = NyaSearchInput::new("quick-command-sidebar-search", &search_field)
+        let search_input = ZzClawSearchInput::new("quick-command-sidebar-search", &search_field)
             .on_key_down(cx.listener(|this, event: &KeyDownEvent, window, cx| {
                 if event.keystroke.key == "escape" {
                     cx.stop_propagation();
@@ -412,7 +412,7 @@ impl ZzClawTermApp {
             };
 
         let more_app = cx.entity().downgrade();
-        let more_menu = NyaDropdownMenu::new("quick-command-sidebar-more")
+        let more_menu = ZzClawDropdownMenu::new("quick-command-sidebar-more")
             .icon("icons/conn/more.svg")
             .icon_size(px(14.))
             .tooltip(t!("common.more"))
@@ -422,21 +422,21 @@ impl ZzClawTermApp {
                     .update(cx, |app, cx| {
                         let mut items = app.quick_commands_sidebar_expand_collapse_menu_items(cx);
                         if !items.is_empty() {
-                            items.push(NyaMenuItem::separator());
+                            items.push(ZzClawMenuItem::separator());
                         }
                         items.extend([
-                            NyaMenuItem::action(t!("quickCommands.import"))
+                            ZzClawMenuItem::action(t!("quickCommands.import"))
                                 .icon("icons/import.svg")
                                 .on_click(cx.listener(|this, _, window, cx| {
                                     this.open_quick_command_import_dialog(window, cx);
                                 })),
-                            NyaMenuItem::action(t!("quickCommands.export"))
+                            ZzClawMenuItem::action(t!("quickCommands.export"))
                                 .icon("icons/menu/export.svg")
                                 .on_click(cx.listener(|this, _, _, cx| {
                                     this.prompt_quick_command_export(cx);
                                 })),
-                            NyaMenuItem::separator(),
-                            NyaMenuItem::action(t!("quickCommands.clearAll"))
+                            ZzClawMenuItem::separator(),
+                            ZzClawMenuItem::action(t!("quickCommands.clearAll"))
                                 .icon("icons/settings/trash.svg")
                                 .danger()
                                 .disabled(!app.commands.can_clear_quick_commands())
@@ -625,7 +625,7 @@ impl ZzClawTermApp {
             .bg(self.shell_transparent_color(palette.surface))
             .child(toolbar_strip)
             .child(
-                NyaContextMenu::new_dynamic(
+                ZzClawContextMenu::new_dynamic(
                     div()
                         .id("quick-command-sidebar-pane")
                         .capture_any_mouse_down(move |event, _, _| {
@@ -673,7 +673,7 @@ impl ZzClawTermApp {
         is_searching: bool,
         palette: crate::theme::ThemePalette,
         card_surface: gpui::Rgba,
-        hover_placement: NyaPopoverPlacement,
+        hover_placement: ZzClawPopoverPlacement,
         sidebar_scroll: &ScrollHandle,
         context_target: &Rc<RefCell<SidebarContextTarget>>,
         cx: &mut Context<Self>,
@@ -944,7 +944,7 @@ impl ZzClawTermApp {
         guide_x_px: f32,
         palette: crate::theme::ThemePalette,
         card_surface: gpui::Rgba,
-        hover_placement: NyaPopoverPlacement,
+        hover_placement: ZzClawPopoverPlacement,
         sidebar_scroll: &ScrollHandle,
         context_target: &Rc<RefCell<SidebarContextTarget>>,
         cx: &mut Context<Self>,
@@ -1058,7 +1058,7 @@ impl ZzClawTermApp {
                             .cursor_pointer()
                             .hover(move |this| this.bg(rgb(palette.surface_elevated)))
                             .tooltip(move |window, cx| {
-                                NyaTooltip::new(run_tooltip.clone()).build(window, cx)
+                                ZzClawTooltip::new(run_tooltip.clone()).build(window, cx)
                             })
                             .child(
                                 svg()
@@ -1084,7 +1084,7 @@ impl ZzClawTermApp {
                             .cursor_pointer()
                             .hover(move |this| this.bg(rgb(palette.surface_elevated)))
                             .tooltip(move |window, cx| {
-                                NyaTooltip::new(edit_tooltip.clone()).build(window, cx)
+                                ZzClawTooltip::new(edit_tooltip.clone()).build(window, cx)
                             })
                             .child(
                                 svg()
@@ -1099,7 +1099,7 @@ impl ZzClawTermApp {
                     ),
             );
 
-        let hover_wrapped = NyaHoverCard::new(
+        let hover_wrapped = ZzClawHoverCard::new(
             format!("quick-command-sidebar-hover-{section_prefix}-{command_id}"),
             inner_row,
             quick_command_hover_card(
@@ -1113,7 +1113,7 @@ impl ZzClawTermApp {
         .flexible_trigger()
         .horizontal_viewport(sidebar_scroll)
         .placement(hover_placement)
-        .align(NyaPopoverAlign::Center)
+        .align(ZzClawPopoverAlign::Center)
         .offset(px(10.))
         .open_delay(Duration::from_millis(350))
         .close_delay(Duration::from_millis(120))

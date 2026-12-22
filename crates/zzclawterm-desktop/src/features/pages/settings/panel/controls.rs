@@ -13,10 +13,10 @@ use gpui::div;
 use gpui::prelude::*;
 use gpui::px;
 use gpui::rgb;
-use zzclawterm_ui::NyaInputShell;
-use zzclawterm_ui::NyaSelect;
-use zzclawterm_ui::NyaSelectOption;
-use zzclawterm_ui::NyaSelectState;
+use zzclawterm_ui::ZzClawInputShell;
+use zzclawterm_ui::ZzClawSelect;
+use zzclawterm_ui::ZzClawSelectOption;
+use zzclawterm_ui::ZzClawSelectState;
 use zzclawterm_ui::presentation::number_input_box_from_state_with_metrics;
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -26,7 +26,7 @@ use super::SettingsPanel;
 pub(super) struct FontSelectOptionCache {
     state: Option<FontCatalogLoadState>,
     generation: Option<u64>,
-    options: Arc<[NyaSelectOption]>,
+    options: Arc<[ZzClawSelectOption]>,
     normalized_options: Arc<HashMap<String, String>>,
 }
 
@@ -35,7 +35,7 @@ impl FontSelectOptionCache {
         Self {
             state: None,
             generation: None,
-            options: Arc::from(Vec::<NyaSelectOption>::new()),
+            options: Arc::from(Vec::<ZzClawSelectOption>::new()),
             normalized_options: Arc::new(HashMap::new()),
         }
     }
@@ -53,10 +53,10 @@ impl FontSelectOptionCache {
             return;
         }
 
-        let options: Arc<[NyaSelectOption]> = source
+        let options: Arc<[ZzClawSelectOption]> = source
             .iter()
             .map(|option| {
-                NyaSelectOption::new(option.clone(), option.clone()).font_family(option.clone())
+                ZzClawSelectOption::new(option.clone(), option.clone()).font_family(option.clone())
             })
             .collect::<Vec<_>>()
             .into();
@@ -76,7 +76,7 @@ impl SettingsPanel {
     pub(in crate::features::pages::settings) fn form_select_control<I>(
         &mut self,
         id: I,
-        options: Vec<NyaSelectOption>,
+        options: Vec<ZzClawSelectOption>,
         selected_value: Option<String>,
         disabled: bool,
         cx: &mut Context<Self>,
@@ -91,13 +91,13 @@ impl SettingsPanel {
             .id(id)
             .w_full()
             .h(px(self.ui_metrics().form_control_height()))
-            .child(NyaSelect::new(&select).metrics(self.ui_metrics()))
+            .child(ZzClawSelect::new(&select).metrics(self.ui_metrics()))
     }
 
     pub(in crate::features::pages::settings) fn font_select_option_catalog(
         &mut self,
         terminal: bool,
-    ) -> (Arc<[NyaSelectOption]>, Arc<HashMap<String, String>>) {
+    ) -> (Arc<[ZzClawSelectOption]>, Arc<HashMap<String, String>>) {
         let source = if terminal {
             self.settings.font_catalog.terminal_options()
         } else {
@@ -120,7 +120,7 @@ impl SettingsPanel {
     pub(in crate::features::pages::settings) fn select_control<I>(
         &mut self,
         id: I,
-        options: Vec<NyaSelectOption>,
+        options: Vec<ZzClawSelectOption>,
         selected_value: Option<String>,
         disabled: bool,
         cx: &mut Context<Self>,
@@ -135,13 +135,13 @@ impl SettingsPanel {
             .id(id)
             .w_full()
             .h(px(self.ui_metrics().form_control_height()))
-            .child(NyaSelect::new(&select).metrics(self.ui_metrics()))
+            .child(ZzClawSelect::new(&select).metrics(self.ui_metrics()))
     }
 
     pub(in crate::features::pages::settings) fn font_select_control<I>(
         &mut self,
         id: I,
-        options: Arc<[NyaSelectOption]>,
+        options: Arc<[ZzClawSelectOption]>,
         selected_value: Option<String>,
         placeholder_content: Option<AnyElement>,
         disabled: bool,
@@ -154,7 +154,7 @@ impl SettingsPanel {
         let placeholder = selected_value.clone().unwrap_or_default();
         let select = self.select_entity_shared(id.clone(), options, selected_value, disabled, cx);
         select.update(cx, |state, cx| state.set_placeholder(placeholder, cx));
-        let mut select_element = NyaSelect::new(&select)
+        let mut select_element = ZzClawSelect::new(&select)
             .metrics(self.ui_metrics())
             .appearance(true);
         if let Some(content) = placeholder_content {
@@ -170,14 +170,14 @@ impl SettingsPanel {
     pub(in crate::features::pages::settings) fn settings_choice_control(
         &mut self,
         id: &'static str,
-        options: Vec<NyaSelectOption>,
+        options: Vec<ZzClawSelectOption>,
         selected: &str,
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
         let selected_index = options.iter().position(|option| option.value() == selected);
         let items = options
             .iter()
-            .map(|option| zzclawterm_ui::NyaTabItem::new(option.label().clone()))
+            .map(|option| zzclawterm_ui::ZzClawTabItem::new(option.label().clone()))
             .collect::<Vec<_>>();
         let select = self.select_entity(
             id.into(),
@@ -194,7 +194,7 @@ impl SettingsPanel {
             .h(px(self.ui_metrics().form_control_height()))
             .debug_selector(move || format!("{id}-choice"))
             .child(
-                zzclawterm_ui::NyaTabs::new(id)
+                zzclawterm_ui::ZzClawTabs::new(id)
                     .items(items)
                     .selected_index_if_visible(selected_index)
                     .fallback_when_labels_overflow(
@@ -202,7 +202,7 @@ impl SettingsPanel {
                         div()
                             .w_full()
                             .debug_selector(move || format!("{id}-select-fallback"))
-                            .child(NyaSelect::new(&select).metrics(self.ui_metrics())),
+                            .child(ZzClawSelect::new(&select).metrics(self.ui_metrics())),
                     )
                     .on_select(cx.listener(move |panel, index: &usize, _, cx| {
                         if let Some(option) = options.get(*index) {
@@ -217,7 +217,7 @@ impl SettingsPanel {
     pub(in crate::features::pages::settings) fn settings_select_control<I, S>(
         &mut self,
         id: I,
-        options: Vec<NyaSelectOption>,
+        options: Vec<ZzClawSelectOption>,
         selected_value: S,
         disabled: bool,
         cx: &mut Context<Self>,
@@ -240,7 +240,7 @@ impl SettingsPanel {
         id: I,
         label: L,
         desc: Option<SharedString>,
-        select: (Vec<NyaSelectOption>, S, bool),
+        select: (Vec<ZzClawSelectOption>, S, bool),
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<I, L, S>
     where
@@ -267,7 +267,7 @@ impl SettingsPanel {
     pub(in crate::features) fn existing_text_input(
         &self,
         id: impl AsRef<str>,
-    ) -> Option<Entity<zzclawterm_ui::NyaInputState>> {
+    ) -> Option<Entity<zzclawterm_ui::ZzClawInputState>> {
         self.text_inputs.get(id.as_ref()).cloned()
     }
 
@@ -286,7 +286,7 @@ impl SettingsPanel {
         let id = id.into();
         match self.existing_text_input(&id) {
             Some(field) => {
-                let shell = NyaInputShell::new(id, &field).metrics(self.ui_metrics());
+                let shell = ZzClawInputShell::new(id, &field).metrics(self.ui_metrics());
                 if multi_line {
                     shell.multi_line().into_any_element()
                 } else {
@@ -305,12 +305,12 @@ impl SettingsPanel {
         &self,
         id: impl Into<SharedString>,
         multi_line: bool,
-        configure: impl FnOnce(NyaInputShell) -> NyaInputShell,
+        configure: impl FnOnce(ZzClawInputShell) -> ZzClawInputShell,
     ) -> AnyElement {
         let id = id.into();
         match self.existing_text_input(&id) {
             Some(field) => {
-                let shell = configure(NyaInputShell::new(id, &field).metrics(self.ui_metrics()));
+                let shell = configure(ZzClawInputShell::new(id, &field).metrics(self.ui_metrics()));
                 if multi_line {
                     shell.multi_line().into_any_element()
                 } else {
@@ -376,11 +376,11 @@ impl SettingsPanel {
     pub(in crate::features::pages::settings) fn select_entity(
         &mut self,
         id: SharedString,
-        options: Vec<NyaSelectOption>,
+        options: Vec<ZzClawSelectOption>,
         selected_value: Option<String>,
         disabled: bool,
         cx: &mut Context<Self>,
-    ) -> Entity<NyaSelectState> {
+    ) -> Entity<ZzClawSelectState> {
         let select = if let Some(select) = self.selects.field(&id) {
             select
         } else {
@@ -404,11 +404,11 @@ impl SettingsPanel {
     fn select_entity_shared(
         &mut self,
         id: SharedString,
-        options: Arc<[NyaSelectOption]>,
+        options: Arc<[ZzClawSelectOption]>,
         selected_value: Option<String>,
         disabled: bool,
         cx: &mut Context<Self>,
-    ) -> Entity<NyaSelectState> {
+    ) -> Entity<ZzClawSelectState> {
         let select = if let Some(select) = self.selects.field(&id) {
             select
         } else {
@@ -432,41 +432,41 @@ impl SettingsPanel {
     fn create_select_entity(
         &mut self,
         id: SharedString,
-        options: Vec<NyaSelectOption>,
+        options: Vec<ZzClawSelectOption>,
         selected_value: Option<String>,
         disabled: bool,
         cx: &mut Context<Self>,
-    ) -> Entity<NyaSelectState> {
+    ) -> Entity<ZzClawSelectState> {
         let select =
-            cx.new(|cx| NyaSelectState::new(cx, options, selected_value).disabled(disabled));
+            cx.new(|cx| ZzClawSelectState::new(cx, options, selected_value).disabled(disabled));
         self.register_select_entity(id, select, cx)
     }
 
     fn create_select_entity_shared(
         &mut self,
         id: SharedString,
-        options: Arc<[NyaSelectOption]>,
+        options: Arc<[ZzClawSelectOption]>,
         selected_value: Option<String>,
         disabled: bool,
         cx: &mut Context<Self>,
-    ) -> Entity<NyaSelectState> {
+    ) -> Entity<ZzClawSelectState> {
         let select =
-            cx.new(|cx| NyaSelectState::new_shared(cx, options, selected_value).disabled(disabled));
+            cx.new(|cx| ZzClawSelectState::new_shared(cx, options, selected_value).disabled(disabled));
         self.register_select_entity(id, select, cx)
     }
 
     fn register_select_entity(
         &mut self,
         id: SharedString,
-        select: Entity<NyaSelectState>,
+        select: Entity<ZzClawSelectState>,
         cx: &mut Context<Self>,
-    ) -> Entity<NyaSelectState> {
+    ) -> Entity<ZzClawSelectState> {
         let subscription_id = id.clone();
         let subscription =
             cx.subscribe(
                 &select,
                 move |panel: &mut SettingsPanel, _, event, cx| match event {
-                    zzclawterm_ui::NyaSelectEvent::Changed(value) => {
+                    zzclawterm_ui::ZzClawSelectEvent::Changed(value) => {
                         panel.with_app(cx, |app, cx| {
                             app.on_select_changed(&subscription_id, value.as_deref(), cx);
                         });

@@ -13,11 +13,11 @@ use zzclawterm_core::truncate_preview;
 use zzclawterm_remote_ops::ascend_npu::{RemoteNpu, RemoteNpuOverview, RemoteNpuProcess};
 use zzclawterm_remote_ops::gpu::{RemoteGpu, RemoteGpuOverview, RemoteGpuProcess};
 use zzclawterm_remote_ops::stats::{CpuCoreUsage, MemoryInfo};
-use zzclawterm_ui::plot::NyaRingGauge;
+use zzclawterm_ui::plot::ZzClawRingGauge;
 use zzclawterm_ui::presentation::{gpui_code_font_family, resource_progress_bar};
 use zzclawterm_ui::{
-    NyaButton, NyaButtonVariant, NyaInputState, NyaPopover, NyaPopoverAlign, NyaPopoverPlacement,
-    NyaScrollable, NyaSearchInput, NyaSelectState, NyaTooltip,
+    ZzClawButton, ZzClawButtonVariant, ZzClawInputState, ZzClawPopover, ZzClawPopoverAlign, ZzClawPopoverPlacement,
+    ZzClawScrollable, ZzClawSearchInput, ZzClawSelectState, ZzClawTooltip,
 };
 use rust_i18n::t;
 use std::sync::Arc;
@@ -33,8 +33,8 @@ pub(crate) struct StatsControls {
     pub now: std::time::Instant,
     pub interval: std::time::Duration,
     pub scroll: gpui::ScrollHandle,
-    pub network_select: Entity<NyaSelectState>,
-    pub disk_select: Entity<NyaSelectState>,
+    pub network_select: Entity<ZzClawSelectState>,
+    pub disk_select: Entity<ZzClawSelectState>,
 }
 
 use network::resource_network_card;
@@ -163,14 +163,14 @@ pub(crate) fn gpu_panel(
     has_session: bool,
     gpu_state: GpuPresentationState,
     processes: Arc<[RemoteGpuProcess]>,
-    search: Entity<NyaInputState>,
+    search: Entity<ZzClawInputState>,
     panel_width: f32,
     cx: &mut Context<RemoteMonitorPanel>,
 ) -> gpui::AnyElement {
     let palette = chrome.palette;
     // Built from the handle the snapshot carries. Reading that entity here is wanted:
     // typing notifies it, which invalidates this panel and nothing else.
-    let gpu_search_input = NyaSearchInput::new("remote.gpu.filter", &search)
+    let gpu_search_input = ZzClawSearchInput::new("remote.gpu.filter", &search)
         .metrics(chrome.metrics)
         .into_any_element();
     if !has_session {
@@ -217,12 +217,12 @@ pub(crate) fn npu_panel(
     has_session: bool,
     npu_state: NpuPresentationState,
     processes: Arc<[RemoteNpuProcess]>,
-    search: Entity<NyaInputState>,
+    search: Entity<ZzClawInputState>,
     panel_width: f32,
     cx: &mut Context<RemoteMonitorPanel>,
 ) -> gpui::AnyElement {
     let palette = chrome.palette;
-    let npu_search_input = NyaSearchInput::new("remote.npu.filter", &search)
+    let npu_search_input = ZzClawSearchInput::new("remote.npu.filter", &search)
         .metrics(chrome.metrics)
         .into_any_element();
     if !has_session {
@@ -1154,7 +1154,7 @@ fn accelerator_process_row(
                         .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                         .text_color(rgb(palette.text))
                         .tooltip(move |window, cx| {
-                            NyaTooltip::new(full_name.clone()).build(window, cx)
+                            ZzClawTooltip::new(full_name.clone()).build(window, cx)
                         })
                         .child(name),
                 )
@@ -1416,7 +1416,7 @@ fn login_session_value(id: String, value: String) -> gpui::Stateful<gpui::Div> {
         .min_w_0()
         .overflow_hidden()
         .text_ellipsis()
-        .tooltip(move |window, cx| NyaTooltip::new(tooltip.clone()).build(window, cx))
+        .tooltip(move |window, cx| ZzClawTooltip::new(tooltip.clone()).build(window, cx))
         .child(value)
 }
 
@@ -1445,7 +1445,7 @@ fn login_users_action(
         }
         .to_string()
     };
-    let trigger = NyaButton::new(
+    let trigger = ZzClawButton::new(
         "stats-login-users-button",
         if available {
             stats.users.len().to_string()
@@ -1454,7 +1454,7 @@ fn login_users_action(
         },
     )
     .icon("icons/users.svg")
-    .variant(NyaButtonVariant::Ghost)
+    .variant(ZzClawButtonVariant::Ghost)
     .small()
     .compact()
     .height(px(22.))
@@ -1574,7 +1574,7 @@ fn login_users_action(
                         .min_w_0()
                         .overflow_hidden()
                         .text_ellipsis()
-                        .tooltip(move |window, cx| NyaTooltip::new(name.clone()).build(window, cx))
+                        .tooltip(move |window, cx| ZzClawTooltip::new(name.clone()).build(window, cx))
                         .child(truncate_preview(&user.name, 64)),
                 )
                 .child(div().flex_none().child(user.sessions.to_string())),
@@ -1605,9 +1605,9 @@ fn login_users_action(
         .debug_selector(|| "stats-login-users-trigger".to_string())
         .flex_none()
         .child(
-            NyaPopover::new("stats-login-users", trigger, content)
-                .placement(NyaPopoverPlacement::Bottom)
-                .align(NyaPopoverAlign::End),
+            ZzClawPopover::new("stats-login-users", trigger, content)
+                .placement(ZzClawPopoverPlacement::Bottom)
+                .align(ZzClawPopoverAlign::End),
         )
         .into_any_element()
 }
@@ -1706,7 +1706,7 @@ fn resource_ring_gauge(
         .justify_center()
         .child(
             div()
-                .child(NyaRingGauge::new(id, ratio, track.into(), accent))
+                .child(ZzClawRingGauge::new(id, ratio, track.into(), accent))
                 .absolute()
                 .inset_0(),
         )
@@ -1789,8 +1789,8 @@ fn resource_details_toggle(
     action: fn() -> RemoteMonitorAction,
     cx: &mut Context<RemoteMonitorPanel>,
 ) -> gpui::Div {
-    let button = NyaButton::new(id, label)
-        .variant(NyaButtonVariant::Ghost)
+    let button = ZzClawButton::new(id, label)
+        .variant(ZzClawButtonVariant::Ghost)
         .small()
         .compact()
         .height(px(24.))

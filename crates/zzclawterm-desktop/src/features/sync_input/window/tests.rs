@@ -5,7 +5,7 @@ use gpui::{
 };
 use zzclawterm_core::{AiExecutionProfile, test_support::TestTempDir};
 use zzclawterm_transport::LocalSessionConfig;
-use zzclawterm_ui::{NyaDialogWindowExt as _, NyaWindowHandle, nya_root};
+use zzclawterm_ui::{ZzClawDialogWindowExt as _, ZzClawWindowHandle, nya_root};
 
 use crate::features::ZzClawTermApp;
 use crate::features::test_support::app_with_visible_local_session;
@@ -20,7 +20,7 @@ impl Render for ParentHost {
     }
 }
 
-fn parent_window(cx: &mut TestAppContext, app: &Entity<ZzClawTermApp>) -> NyaWindowHandle {
+fn parent_window(cx: &mut TestAppContext, app: &Entity<ZzClawTermApp>) -> ZzClawWindowHandle {
     cx.update(init_child_window_key_bindings);
     app.update(cx, |app, cx| app.sync_component_theme(cx));
     let focus = app.read_with(cx, |app, _| app.terminal.input_focus().clone());
@@ -36,7 +36,7 @@ fn parent_window(cx: &mut TestAppContext, app: &Entity<ZzClawTermApp>) -> NyaWin
 fn open_groups(
     cx: &mut TestAppContext,
     app: &Entity<ZzClawTermApp>,
-    parent: NyaWindowHandle,
+    parent: ZzClawWindowHandle,
 ) -> VisualTestContext {
     parent
         .update(cx, |_, window, cx| {

@@ -65,7 +65,7 @@ pub(crate) struct UpdateStore {
     #[cfg(target_os = "linux")]
     pub(in crate::features) install_detail: Option<String>,
     #[cfg(target_os = "linux")]
-    pub(in crate::features) password_input: Option<gpui::Entity<zzclawterm_ui::NyaInputState>>,
+    pub(in crate::features) password_input: Option<gpui::Entity<zzclawterm_ui::ZzClawInputState>>,
     phase: UpdatePhase,
     info: Option<NativeUpdateInfo>,
     status: String,

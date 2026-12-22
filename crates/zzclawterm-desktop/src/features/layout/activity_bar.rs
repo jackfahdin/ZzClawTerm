@@ -14,7 +14,7 @@ use crate::features::view_widgets::activity_icon;
 use crate::models::{
     ActivityBarContextTarget, ActivityBarEntry, ActivityBarZone, PanelOpenMode, PanelSide,
 };
-use zzclawterm_ui::{NyaScrollable, NyaTooltip};
+use zzclawterm_ui::{ZzClawScrollable, ZzClawTooltip};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 enum ActivityBarMenuRow {
@@ -797,7 +797,7 @@ impl ZzClawTermApp {
             })
             .tooltip({
                 let title = tooltip.clone();
-                move |window, cx| NyaTooltip::new(title.clone()).build(window, cx)
+                move |window, cx| ZzClawTooltip::new(title.clone()).build(window, cx)
             })
             .on_click(cx.listener(move |this, _, window, cx| {
                 this.activate_activity_entry(entry, window, cx);

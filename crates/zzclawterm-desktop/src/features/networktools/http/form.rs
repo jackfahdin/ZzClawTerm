@@ -5,7 +5,7 @@
 
 use gpui::{AnyElement, Context, IntoElement, div, prelude::*, px, rgb};
 use zzclawterm_core::models::networktools::DEFAULT_HTTP_BIND_ADDRESS;
-use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaScrollable, NyaSelectOption, NyaSwitch};
+use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawScrollable, ZzClawSelectOption, ZzClawSwitch};
 use rust_i18n::t;
 
 use crate::features::ZzClawTermApp;
@@ -63,7 +63,7 @@ impl ZzClawTermApp {
                 bind_options
                     .iter()
                     .map(|option| {
-                        NyaSelectOption::new(option.value.clone(), option.value.clone())
+                        ZzClawSelectOption::new(option.value.clone(), option.value.clone())
                             .subtitle(option.subtitle.clone())
                     })
                     .collect(),
@@ -122,7 +122,7 @@ impl ZzClawTermApp {
             .gap_2()
             .child(div().flex_1().min_w_0().child(root_input))
             .child(
-                NyaButton::new(
+                ZzClawButton::new(
                     ids::config_element(KIND, "browse"),
                     t!("networktools.common.action.browse"),
                 )
@@ -222,7 +222,7 @@ impl ZzClawTermApp {
             .into_any_element();
         let listing_row = switch_row(
             listing_label,
-            NyaSwitch::new(ids::config_element(KIND, "directory-listing"))
+            ZzClawSwitch::new(ids::config_element(KIND, "directory-listing"))
                 .checked(draft.directory_listing)
                 .on_click(cx.listener(|this, value: &bool, _, cx| {
                     this.networktools.http_draft_mut().directory_listing = *value;
@@ -269,7 +269,7 @@ impl ZzClawTermApp {
                     .child(t!("networktools.common.status.saveHint").to_string()),
             )
             .child(
-                NyaButton::new(
+                ZzClawButton::new(
                     ids::config_element(KIND, "reset"),
                     t!("networktools.common.action.reset"),
                 )
@@ -279,14 +279,14 @@ impl ZzClawTermApp {
                 })),
             )
             .child(
-                NyaButton::new(ids::config_element(KIND, "cancel"), t!("common.cancel"))
+                ZzClawButton::new(ids::config_element(KIND, "cancel"), t!("common.cancel"))
                     .form_control()
                     .on_click(cx.listener(|this, _, _, cx| {
                         this.end_networktools_config_session(KIND, true, cx);
                     })),
             )
             .child(
-                NyaButton::new(
+                ZzClawButton::new(
                     ids::config_element(KIND, "save"),
                     if self.networktools.is_running(KIND) {
                         t!("networktools.common.status.saveAndRestart")
@@ -295,7 +295,7 @@ impl ZzClawTermApp {
                     },
                 )
                 .form_control()
-                .variant(NyaButtonVariant::Primary)
+                .variant(ZzClawButtonVariant::Primary)
                 .disabled(errors.any() || self.networktools.is_busy(KIND))
                 .on_click(cx.listener(|this, _, _, cx| {
                     this.save_networktools_config(KIND, cx);

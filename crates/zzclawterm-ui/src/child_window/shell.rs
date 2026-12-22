@@ -13,7 +13,7 @@
 
 use std::rc::Rc;
 
-use crate::{NyaDialogWindowExt as _, NyaWindowHandle};
+use crate::{ZzClawDialogWindowExt as _, ZzClawWindowHandle};
 use gpui::{
     App, Bounds, DisplayId, Div, FocusHandle, KeyBinding, Pixels, Size, Window, WindowBounds,
     WindowKind, WindowOptions, actions, div, point, prelude::*, px, size,
@@ -217,7 +217,7 @@ impl ChildWindowSpec {
 /// Build `WindowOptions` for a child window, placed against its parent.
 pub fn child_window_options(
     spec: &ChildWindowSpec,
-    parent: Option<NyaWindowHandle>,
+    parent: Option<ZzClawWindowHandle>,
     app_id: Option<String>,
     decorations: Option<gpui::WindowDecorations>,
     cx: &mut App,
@@ -265,7 +265,7 @@ pub fn modal_scrim_owns_input() -> bool {
 
 /// Resolve the display and screen-space bounds a child window should open at.
 fn child_window_target(
-    parent: Option<NyaWindowHandle>,
+    parent: Option<ZzClawWindowHandle>,
     child: Size<Pixels>,
     cx: &mut App,
 ) -> (Option<DisplayId>, Bounds<Pixels>) {

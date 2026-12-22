@@ -13,7 +13,7 @@ mod tests {
         ScrollEvent, Styled as _, TestAppContext, VisualTestContext, div, point, px,
     };
     use zzclawterm_core::{AppRuntime, Group, RuntimeMode, SavedConnection};
-    use zzclawterm_ui::NyaInputEvent;
+    use zzclawterm_ui::ZzClawInputEvent;
 
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
     use crate::features::ZzClawTermApp;
@@ -833,7 +833,7 @@ mod tests {
 
         vcx.update(|_, cx| {
             search_field.update(cx, |_, cx| {
-                cx.emit(NyaInputEvent::Changed("Alpha".to_string()));
+                cx.emit(ZzClawInputEvent::Changed("Alpha".to_string()));
             });
             assert!(
                 app.read(cx)

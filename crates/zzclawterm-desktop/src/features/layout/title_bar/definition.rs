@@ -1,6 +1,6 @@
 use gpui::{Action, Context, SharedString};
 use zzclawterm_core::models::workspace_layout::BaseLayoutMode;
-use zzclawterm_ui::NyaMenuItem;
+use zzclawterm_ui::ZzClawMenuItem;
 
 use super::session_toolbar::SessionToolbarAction;
 use crate::features::ZzClawTermApp;
@@ -216,10 +216,10 @@ impl TitleMenuDefinition {
         self
     }
 
-    pub(crate) fn into_window_item(self, cx: &mut Context<ZzClawTermApp>) -> NyaMenuItem {
+    pub(crate) fn into_window_item(self, cx: &mut Context<ZzClawTermApp>) -> ZzClawMenuItem {
         let mut item = match self.kind {
-            TitleMenuKind::Separator => NyaMenuItem::separator(),
-            TitleMenuKind::Submenu(children) => NyaMenuItem::submenu(
+            TitleMenuKind::Separator => ZzClawMenuItem::separator(),
+            TitleMenuKind::Submenu(children) => ZzClawMenuItem::submenu(
                 self.label,
                 children
                     .into_iter()
@@ -227,7 +227,7 @@ impl TitleMenuDefinition {
                     .collect(),
             ),
             TitleMenuKind::Action(command) => {
-                let item = NyaMenuItem::action(self.label);
+                let item = ZzClawMenuItem::action(self.label);
                 if let Some(command) = command {
                     item.on_click(cx.listener(move |app, _, window, cx| {
                         app.execute_title_menu_command(&command, window, cx);

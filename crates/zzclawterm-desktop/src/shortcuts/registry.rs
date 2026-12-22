@@ -1,5 +1,5 @@
 use super::binding::{ShortcutBinding, ShortcutChord};
-pub(crate) const WORKSPACE_KEY_CONTEXT: &str = "NyaWorkspace";
+pub(crate) const WORKSPACE_KEY_CONTEXT: &str = "ZzClawWorkspace";
 pub(crate) const RDP_FULLSCREEN_KEY_CONTEXT: &str = "NyaRdpFullscreen";
 pub(crate) const FILE_EXPLORER_KEY_CONTEXT: &str = "FileExplorer";
 pub(crate) use zzclawterm_connections_gpui::panel::SAVED_CONNECTIONS_KEY_CONTEXT;
@@ -178,8 +178,8 @@ impl ShortcutScope {
     pub(super) fn context(self) -> Option<&'static str> {
         match self {
             Self::Global => None,
-            Self::Workspace => Some("NyaWorkspace && !Dialog && !NyaModal && !ScreenLocked"),
-            Self::Terminal => Some("Terminal && !Input && !Dialog && !NyaModal && !ScreenLocked"),
+            Self::Workspace => Some("ZzClawWorkspace && !Dialog && !ZzClawModal && !ScreenLocked"),
+            Self::Terminal => Some("Terminal && !Input && !Dialog && !ZzClawModal && !ScreenLocked"),
             Self::TextInput => Some("Input"),
             Self::FileExplorer => Some(FILE_EXPLORER_KEY_CONTEXT),
             Self::SavedConnections => Some(SAVED_CONNECTIONS_KEY_CONTEXT),

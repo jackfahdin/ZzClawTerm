@@ -6,7 +6,7 @@ use gpui::{
     MouseExitEvent, MouseMoveEvent, MouseUpEvent, Pixels, Point, Window, canvas, div, point,
     prelude::*, px, rgb, size,
 };
-use zzclawterm_ui::NyaButton;
+use zzclawterm_ui::ZzClawButton;
 use rust_i18n::t;
 
 use super::RemoteDesktopFullscreenWindow;
@@ -273,7 +273,7 @@ impl RemoteDesktopFullscreenWindow {
             .on_mouse_move(|_, _, cx| cx.stop_propagation())
             .on_scroll(|_, _, cx| cx.stop_propagation())
             .child(
-                NyaButton::new("rdp-fullscreen-exit", t!("remoteDesktop.exitFullscreen"))
+                ZzClawButton::new("rdp-fullscreen-exit", t!("remoteDesktop.exitFullscreen"))
                     .icon("icons/session/exit-fullscreen.svg")
                     .small()
                     .full_width()

@@ -5,8 +5,8 @@ use gpui::{Context, IntoElement, MouseButton, Pixels, Window, div, prelude::*, p
 use zzclawterm_core::models::notes::editor_preferences::NotesEditorPreferenceChange;
 use zzclawterm_notes_gpui::editor::{EditorPane, NoteBodyLayout, NoteViewMode};
 use zzclawterm_notes_gpui::outline::{OutlineAction, OutlineHandler};
-use zzclawterm_ui::markdown::navigation::{NyaMarkdownLayout, NyaMarkdownLayoutHandler};
-use zzclawterm_ui::{NyaPopover, NyaPopoverAlign, NyaPopoverPlacement, ThemePalette};
+use zzclawterm_ui::markdown::navigation::{ZzClawMarkdownLayout, ZzClawMarkdownLayoutHandler};
+use zzclawterm_ui::{ZzClawPopover, ZzClawPopoverAlign, ZzClawPopoverPlacement, ThemePalette};
 use rust_i18n::t;
 
 use super::NoteEditor;
@@ -325,7 +325,7 @@ impl NoteEditor {
         )
         .min(max_height);
         let owner = cx.weak_entity();
-        NyaPopover::new(
+        ZzClawPopover::new(
             "note-outline-popup",
             toolbar,
             div()
@@ -333,8 +333,8 @@ impl NoteEditor {
                 .h(px(height))
                 .child(self.render_outline(palette, cx)),
         )
-        .placement(NyaPopoverPlacement::Bottom)
-        .align(NyaPopoverAlign::Start)
+        .placement(ZzClawPopoverPlacement::Bottom)
+        .align(ZzClawPopoverAlign::Start)
         .open(self.layout.outline_visible)
         .trigger_click(false)
         .on_open_change(move |open, window, cx| {
@@ -350,11 +350,11 @@ impl NoteEditor {
     pub(super) fn render_note_body(
         &self,
         palette: ThemePalette,
-        actions: Option<zzclawterm_ui::text::NyaCodeBlockPresenter>,
+        actions: Option<zzclawterm_ui::text::ZzClawCodeBlockPresenter>,
         cx: &mut Context<Self>,
     ) -> gpui::AnyElement {
         let owner = cx.weak_entity();
-        let geometry: NyaMarkdownLayoutHandler = Rc::new(move |layout, _, cx| {
+        let geometry: ZzClawMarkdownLayoutHandler = Rc::new(move |layout, _, cx| {
             let owner = owner.clone();
             cx.defer(move |cx| {
                 let _ = owner.update(cx, |this, cx| this.apply_preview_layout(layout, cx));
@@ -426,7 +426,7 @@ impl NoteEditor {
         )
     }
 
-    fn apply_preview_layout(&mut self, layout: NyaMarkdownLayout, cx: &mut Context<Self>) {
+    fn apply_preview_layout(&mut self, layout: ZzClawMarkdownLayout, cx: &mut Context<Self>) {
         if layout.view_id != cx.entity().entity_id().as_u64()
             || layout.source.as_ref() != self.note.markdown
         {

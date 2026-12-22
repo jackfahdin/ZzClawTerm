@@ -4,7 +4,7 @@ use crate::features::pages::settings::settings_preference_toggle_row;
 use rust_i18n::t;
 
 use gpui::{Context, IntoElement, SharedString, div, prelude::*};
-use zzclawterm_ui::NyaSelectOption;
+use zzclawterm_ui::ZzClawSelectOption;
 
 use crate::features::pages::settings::panel::SettingsPanel;
 use crate::features::pages::settings::settings_button;
@@ -33,11 +33,11 @@ impl SettingsPanel {
             shard_mebibytes.push(stored_mebibytes);
             shard_mebibytes.sort_unstable();
         }
-        let shard_options: Vec<NyaSelectOption> = shard_mebibytes
+        let shard_options: Vec<ZzClawSelectOption> = shard_mebibytes
             .into_iter()
             // The historical variable name denotes MiB; option values remain bytes.
             .map(|megabytes| {
-                NyaSelectOption::new(
+                ZzClawSelectOption::new(
                     (megabytes * mebibyte).to_string(),
                     format!("{megabytes} MiB"),
                 )
@@ -90,12 +90,12 @@ impl SettingsPanel {
                                 None,
                                 self.settings_select_control(
                                     "settings.general.header-status",
-                                    std::iter::once(NyaSelectOption::new(
+                                    std::iter::once(ZzClawSelectOption::new(
                                         "hidden",
                                         t!("headerStatus.hidden"),
                                     ))
                                     .chain(HeaderStatusMode::ALL.into_iter().map(|mode| {
-                                        NyaSelectOption::new(
+                                        ZzClawSelectOption::new(
                                             mode.persistence_id(),
                                             t!(mode.i18n_key()),
                                         )
@@ -226,9 +226,9 @@ impl SettingsPanel {
                                 self.settings_select_control(
                                     "settings.general.diagnostics-level",
                                     vec![
-                                        NyaSelectOption::new("warn", t!("settings.logLevelWarn")),
-                                        NyaSelectOption::new("info", t!("settings.logLevelInfo")),
-                                        NyaSelectOption::new("debug", t!("settings.logLevelDebug")),
+                                        ZzClawSelectOption::new("warn", t!("settings.logLevelWarn")),
+                                        ZzClawSelectOption::new("info", t!("settings.logLevelInfo")),
+                                        ZzClawSelectOption::new("debug", t!("settings.logLevelDebug")),
                                     ],
                                     diagnostics_level,
                                     false,
@@ -250,7 +250,7 @@ impl SettingsPanel {
                                     [3_u32, 7, 14, 30]
                                         .into_iter()
                                         .map(|days| {
-                                            NyaSelectOption::new(
+                                            ZzClawSelectOption::new(
                                                 days.to_string(),
                                                 format!("{days} {days_unit}"),
                                             )

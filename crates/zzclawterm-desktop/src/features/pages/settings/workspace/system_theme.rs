@@ -2,7 +2,7 @@ use crate::features::pages::settings::global_search::item as settings_search_ite
 use crate::features::pages::settings::settings_preference_rows;
 use gpui::{Context, IntoElement, div, prelude::*, px, rgb};
 use zzclawterm_core::themes::appearance::{AppIconColor, SystemAppearance, ThemeMode};
-use zzclawterm_ui::{NyaSelectOption, ThemePalette};
+use zzclawterm_ui::{ZzClawSelectOption, ThemePalette};
 use rust_i18n::t;
 
 use crate::features::pages::settings::panel::SettingsPanel;
@@ -22,8 +22,8 @@ impl SettingsPanel {
             .child(self.settings_choice_control(
                 "appearance-theme-mode",
                 vec![
-                    NyaSelectOption::new("manual", t!("settings.themeModeManual")),
-                    NyaSelectOption::new("system", t!("settings.themeModeSystem")),
+                    ZzClawSelectOption::new("manual", t!("settings.themeModeManual")),
+                    ZzClawSelectOption::new("system", t!("settings.themeModeSystem")),
                 ],
                 if system { "system" } else { "manual" },
                 cx,
@@ -105,7 +105,7 @@ impl SettingsPanel {
                     .relative()
                     .min_w_0()
                     .child(
-                        zzclawterm_ui::NyaButton::new(id, label.clone())
+                        zzclawterm_ui::ZzClawButton::new(id, label.clone())
                             .tooltip(label)
                             .compact()
                             .full_width()
@@ -180,7 +180,7 @@ impl SettingsPanel {
                     || zzclawterm_ui::resolve_theme_palette(id, &summary.custom_themes).is_dark()
                         == (appearance == SystemAppearance::Dark)
             })
-            .map(|(id, name)| NyaSelectOption::new(id.clone(), name.clone()))
+            .map(|(id, name)| ZzClawSelectOption::new(id.clone(), name.clone()))
             .collect::<Vec<_>>();
         // Preserve missing or unsupported references until the user replaces them.
         if !self
@@ -189,7 +189,7 @@ impl SettingsPanel {
             .iter()
             .any(|(id, _)| *id == selected)
         {
-            options.push(NyaSelectOption::new(selected.clone(), selected.clone()));
+            options.push(ZzClawSelectOption::new(selected.clone(), selected.clone()));
         }
         let select = self.select_control(control_id, options, Some(selected), false, cx);
         div()

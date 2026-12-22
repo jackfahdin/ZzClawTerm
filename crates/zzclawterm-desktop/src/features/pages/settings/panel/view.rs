@@ -12,9 +12,9 @@ use gpui::div;
 use gpui::prelude::*;
 use gpui::px;
 use gpui::rgb;
-use zzclawterm_ui::NyaSettingsLayout;
-use zzclawterm_ui::NyaSettingsNavGroup;
-use zzclawterm_ui::NyaSettingsNavItem;
+use zzclawterm_ui::ZzClawSettingsLayout;
+use zzclawterm_ui::ZzClawSettingsNavGroup;
+use zzclawterm_ui::ZzClawSettingsNavItem;
 use rust_i18n::t;
 
 use super::{SettingsPanel, SettingsSnapshot};
@@ -122,7 +122,7 @@ impl SettingsPanel {
         let toggle_panel = panel.clone();
         let measured_panel = panel.downgrade();
 
-        NyaSettingsLayout::new(
+        ZzClawSettingsLayout::new(
             "settings-layout",
             self.settings_nav_groups(snapshot),
             active_item_id,
@@ -171,10 +171,10 @@ impl SettingsPanel {
         })
     }
 
-    fn settings_nav_groups(&self, snapshot: &SettingsSnapshot) -> Vec<NyaSettingsNavGroup> {
+    fn settings_nav_groups(&self, snapshot: &SettingsSnapshot) -> Vec<ZzClawSettingsNavGroup> {
         let palette = snapshot.chrome.palette;
         vec![
-            NyaSettingsNavGroup::new(
+            ZzClawSettingsNavGroup::new(
                 "workspace",
                 t!("settings.groupWorkspace"),
                 "icons/settings/dashboard.svg",
@@ -187,7 +187,7 @@ impl SettingsPanel {
                 settings_nav_item(SettingsTab::Interaction),
                 settings_nav_item(SettingsTab::Keybindings),
             ]),
-            NyaSettingsNavGroup::new(
+            ZzClawSettingsNavGroup::new(
                 "terminal_session",
                 t!("settings.groupTerminalSession"),
                 "icons/settings/terminal.svg",
@@ -200,7 +200,7 @@ impl SettingsPanel {
                 settings_nav_item(SettingsTab::Translation),
                 settings_nav_item(SettingsTab::RemoteMonitoring),
             ]),
-            NyaSettingsNavGroup::new("ai_group", t!("ai.title"), "icons/settings/ai.svg")
+            ZzClawSettingsNavGroup::new("ai_group", t!("ai.title"), "icons/settings/ai.svg")
                 .accent(0xbc8cff)
                 .expanded(snapshot.group_is_expanded("ai_group"))
                 .items([
@@ -209,7 +209,7 @@ impl SettingsPanel {
                     settings_nav_item(SettingsTab::AiAgents),
                     settings_nav_item(SettingsTab::AiRules),
                 ]),
-            NyaSettingsNavGroup::standalone([
+            ZzClawSettingsNavGroup::standalone([
                 settings_nav_item(SettingsTab::Transfer),
                 settings_nav_item(SettingsTab::Security),
                 settings_nav_item(SettingsTab::SyncBackup),
@@ -334,11 +334,11 @@ impl SettingsPanel {
                                     });
                                 }),
                             )
-                            .variant(zzclawterm_ui::NyaButtonVariant::Primary),
+                            .variant(zzclawterm_ui::ZzClawButtonVariant::Primary),
                         ),
                     ),
             );
-        NyaSettingsLayout::aligned_footer(self.pane_width, SETTINGS_CONTENT_MAX_WIDTH, content)
+        ZzClawSettingsLayout::aligned_footer(self.pane_width, SETTINGS_CONTENT_MAX_WIDTH, content)
             .debug_selector(|| "settings-footer".into())
             .flex_none()
             .border_t_1()
@@ -354,8 +354,8 @@ impl SettingsSnapshot {
     }
 }
 
-fn settings_nav_item(tab: SettingsTab) -> NyaSettingsNavItem {
-    NyaSettingsNavItem::new(
+fn settings_nav_item(tab: SettingsTab) -> ZzClawSettingsNavItem {
+    ZzClawSettingsNavItem::new(
         settings_tab_nav_id(tab),
         t!(tab.i18n_key()),
         tab.icon_path(),

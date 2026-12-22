@@ -10,7 +10,7 @@ use gpui::{
 use gpui_base::{POPUP_PRIORITY, Popup, Positioner};
 use gpui_kit::component::ThemeStyled as _;
 
-use crate::{NyaPopoverAlign, NyaPopoverPlacement};
+use crate::{ZzClawPopoverAlign, ZzClawPopoverPlacement};
 
 mod pointer;
 
@@ -21,16 +21,16 @@ use self::pointer::PointerPositioner;
 ///
 /// This is the stable ZzClawTerm boundary for hover previews. It is
 /// intended for concise, pointer-interactive previews; click-driven workflows
-/// should continue to use [`crate::NyaPopover`].
+/// should continue to use [`crate::ZzClawPopover`].
 #[derive(IntoElement)]
-pub struct NyaHoverCard {
+pub struct ZzClawHoverCard {
     id: SharedString,
     trigger: AnyElement,
     content: AnyElement,
     anchor: Anchor,
-    placement: Option<NyaPopoverPlacement>,
+    placement: Option<ZzClawPopoverPlacement>,
     at_pointer: bool,
-    align: NyaPopoverAlign,
+    align: ZzClawPopoverAlign,
     offset: Pixels,
     open_delay: Duration,
     close_delay: Duration,
@@ -40,7 +40,7 @@ pub struct NyaHoverCard {
     suspended: bool,
 }
 
-impl NyaHoverCard {
+impl ZzClawHoverCard {
     pub fn new(
         id: impl Into<SharedString>,
         trigger: impl IntoElement,
@@ -53,7 +53,7 @@ impl NyaHoverCard {
             anchor: Anchor::TopLeft,
             placement: None,
             at_pointer: false,
-            align: NyaPopoverAlign::Center,
+            align: ZzClawPopoverAlign::Center,
             offset: px(0.),
             open_delay: Duration::from_millis(700),
             close_delay: Duration::from_millis(250),
@@ -75,7 +75,7 @@ impl NyaHoverCard {
     /// anchoring, this flips at viewport edges and keeps the requested edge
     /// alignment after the flip, so a row-anchored card sits beside its row
     /// instead of covering the rows below it.
-    pub fn placement(mut self, placement: NyaPopoverPlacement) -> Self {
+    pub fn placement(mut self, placement: ZzClawPopoverPlacement) -> Self {
         self.placement = Some(placement);
         self.at_pointer = false;
         self
@@ -105,7 +105,7 @@ impl NyaHoverCard {
     }
 
     /// Alignment along the chosen side. Only meaningful with [`Self::placement`].
-    pub fn align(mut self, align: NyaPopoverAlign) -> Self {
+    pub fn align(mut self, align: ZzClawPopoverAlign) -> Self {
         self.align = align;
         self
     }
@@ -143,7 +143,7 @@ impl NyaHoverCard {
 /// Delayed open/close state shared by all positioning paths. `epoch` is what
 /// retires a timer whose reason has already passed: hover events arrive faster
 /// than the delays they schedule.
-struct NyaHoverCardState {
+struct ZzClawHoverCardState {
     open: bool,
     open_delay: Duration,
     close_delay: Duration,
@@ -166,7 +166,7 @@ struct NyaHoverCardState {
     _subscriptions: Vec<Subscription>,
 }
 
-impl NyaHoverCardState {
+impl ZzClawHoverCardState {
     fn new(open_delay: Duration, close_delay: Duration) -> Self {
         Self {
             open: false,
@@ -345,20 +345,20 @@ impl NyaHoverCardState {
     }
 }
 
-impl Render for NyaHoverCardState {
+impl Render for ZzClawHoverCardState {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
         div()
     }
 }
 
-impl RenderOnce for NyaHoverCard {
+impl RenderOnce for ZzClawHoverCard {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let id: gpui::ElementId = self.id.clone().into();
         let state = window.use_keyed_state(
             id.clone(),
             cx,
-            |window, cx: &mut Context<NyaHoverCardState>| {
-                let mut state = NyaHoverCardState::new(self.open_delay, self.close_delay);
+            |window, cx: &mut Context<ZzClawHoverCardState>| {
+                let mut state = ZzClawHoverCardState::new(self.open_delay, self.close_delay);
                 state.window_active = window.is_window_active();
                 state._subscriptions.push(cx.observe_window_activation(
                     window,
@@ -577,8 +577,8 @@ mod tests {
         px,
     };
 
-    use super::NyaHoverCard;
-    use crate::{NyaPopoverAlign, NyaPopoverPlacement, NyaScrollable as _};
+    use super::ZzClawHoverCard;
+    use crate::{ZzClawPopoverAlign, ZzClawPopoverPlacement, ZzClawScrollable as _};
 
     fn activate_and_draw(cx: &mut gpui::VisualTestContext) {
         cx.update(|window, _| window.activate_window());
@@ -588,7 +588,7 @@ mod tests {
 
     struct CoordinatedHarness {
         suspended: bool,
-        placement: Option<NyaPopoverPlacement>,
+        placement: Option<ZzClawPopoverPlacement>,
     }
 
     impl Render for CoordinatedHarness {
@@ -597,7 +597,7 @@ mod tests {
                 .relative()
                 .size_full()
                 .child(
-                    NyaHoverCard::new(
+                    ZzClawHoverCard::new(
                         "coordinated-card",
                         div()
                             .id("trigger")
@@ -635,7 +635,7 @@ mod tests {
     fn right_click_cancels_pending_and_visible_cards_until_pointer_reentry(
         cx: &mut TestAppContext,
     ) {
-        for placement in [None, Some(NyaPopoverPlacement::Bottom)] {
+        for placement in [None, Some(ZzClawPopoverPlacement::Bottom)] {
             for open_first in [false, true] {
                 let (view, cx) = cx.add_window_view(|_, _| CoordinatedHarness {
                     suspended: false,
@@ -774,7 +774,7 @@ mod tests {
         fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
             let clicked = self.clicked.clone();
             div().size_full().flex().child(
-                NyaHoverCard::new(
+                ZzClawHoverCard::new(
                     "pointer-card",
                     div()
                         .size_full()
@@ -962,7 +962,7 @@ mod tests {
     impl Render for Harness {
         fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
             let clicked = self.clicked.clone();
-            NyaHoverCard::new(
+            ZzClawHoverCard::new(
                 "hover-card",
                 div()
                     .debug_selector(|| "hover-card-trigger".into())
@@ -995,7 +995,7 @@ mod tests {
                 .justify_start()
                 .pl_20()
                 .child(
-                    NyaHoverCard::new(
+                    ZzClawHoverCard::new(
                         "side-hover-card",
                         div()
                             .debug_selector(|| "side-hover-card-trigger".into())
@@ -1008,8 +1008,8 @@ mod tests {
                             .h(px(96.))
                             .on_click(move |_, _, _| clicked.set(true)),
                     )
-                    .placement(NyaPopoverPlacement::Right)
-                    .align(NyaPopoverAlign::Center)
+                    .placement(ZzClawPopoverPlacement::Right)
+                    .align(ZzClawPopoverAlign::Center)
                     .offset(px(6.))
                     .appearance(false)
                     .open_delay(Duration::from_millis(10))
@@ -1027,13 +1027,13 @@ mod tests {
     impl Render for FilenameHarness {
         fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
             div().w(px(120.)).flex().gap(px(8.)).child(div().w(px(16.)).flex_none()).child(
-                NyaHoverCard::new(
+                ZzClawHoverCard::new(
                     "filename-hover-card",
                     div().debug_selector(|| "filename-trigger".into())
                         .min_w_0().flex_1().truncate()
                         .child("a-very-long-filename-that-must-fit-in-the-remaining-column-width.txt"),
                     div(),
-                ).placement(NyaPopoverPlacement::Top).flexible_trigger(),
+                ).placement(ZzClawPopoverPlacement::Top).flexible_trigger(),
             )
         }
     }
@@ -1051,7 +1051,7 @@ mod tests {
     impl Render for FlippedSideHarness {
         fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
             div().size_full().flex().items_center().justify_end().child(
-                NyaHoverCard::new(
+                ZzClawHoverCard::new(
                     "flipped-hover-card",
                     div()
                         .debug_selector(|| "flipped-hover-card-trigger".into())
@@ -1063,8 +1063,8 @@ mod tests {
                         .w(px(220.))
                         .h(px(96.)),
                 )
-                .placement(NyaPopoverPlacement::Right)
-                .align(NyaPopoverAlign::Center)
+                .placement(ZzClawPopoverPlacement::Right)
+                .align(ZzClawPopoverAlign::Center)
                 .offset(px(6.))
                 .appearance(false)
                 .open_delay(Duration::from_millis(10))
@@ -1100,7 +1100,7 @@ mod tests {
                                 .overflow_x_scroll()
                                 .track_scroll(&self.scroll)
                                 .child(
-                                    NyaHoverCard::new(
+                                    ZzClawHoverCard::new(
                                         "viewport-card",
                                         div()
                                             .debug_selector(|| "viewport-trigger".into())
@@ -1113,7 +1113,7 @@ mod tests {
                                             .h(px(96.)),
                                     )
                                     .horizontal_viewport(&self.scroll)
-                                    .placement(NyaPopoverPlacement::Right)
+                                    .placement(ZzClawPopoverPlacement::Right)
                                     .offset(px(6.))
                                     .appearance(false)
                                     .open_delay(Duration::from_millis(10))
@@ -1189,24 +1189,24 @@ mod tests {
 
     #[test]
     fn default_open_delay_avoids_triggering_on_a_brief_pass() {
-        let card = NyaHoverCard::new("hover-card-delay", div(), div());
+        let card = ZzClawHoverCard::new("hover-card-delay", div(), div());
         assert_eq!(card.open_delay, Duration::from_millis(700));
     }
 
     #[test]
     fn side_placement_can_be_configured_independently_from_corner_anchoring() {
-        let card = NyaHoverCard::new("hover-card-side", div(), div())
-            .placement(NyaPopoverPlacement::Right)
-            .align(NyaPopoverAlign::Center)
+        let card = ZzClawHoverCard::new("hover-card-side", div(), div())
+            .placement(ZzClawPopoverPlacement::Right)
+            .align(ZzClawPopoverAlign::Center)
             .offset(px(6.));
-        assert_eq!(card.placement, Some(NyaPopoverPlacement::Right));
-        assert_eq!(card.align, NyaPopoverAlign::Center);
+        assert_eq!(card.placement, Some(ZzClawPopoverPlacement::Right));
+        assert_eq!(card.align, ZzClawPopoverAlign::Center);
         assert_eq!(card.offset, px(6.));
     }
 
     #[test]
     fn placement_is_unset_by_default_so_existing_callers_stay_corner_anchored() {
-        let card = NyaHoverCard::new("hover-card-default", div(), div());
+        let card = ZzClawHoverCard::new("hover-card-default", div(), div());
         assert_eq!(card.placement, None);
     }
 

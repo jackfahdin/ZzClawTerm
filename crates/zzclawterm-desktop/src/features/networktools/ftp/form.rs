@@ -5,7 +5,7 @@
 
 use gpui::{AnyElement, Context, IntoElement, div, prelude::*, px, rgb};
 use zzclawterm_core::models::networktools::DEFAULT_FTP_BIND_ADDRESS;
-use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaScrollable, NyaSelectOption, NyaSwitch};
+use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawScrollable, ZzClawSelectOption, ZzClawSwitch};
 use rust_i18n::t;
 
 use crate::features::ZzClawTermApp;
@@ -83,7 +83,7 @@ impl ZzClawTermApp {
                 bind_options
                     .iter()
                     .map(|option| {
-                        NyaSelectOption::new(option.value.clone(), option.value.clone())
+                        ZzClawSelectOption::new(option.value.clone(), option.value.clone())
                             .subtitle(option.subtitle.clone())
                     })
                     .collect(),
@@ -185,7 +185,7 @@ impl ZzClawTermApp {
             .gap_2()
             .child(div().flex_1().min_w_0().child(root_input))
             .child(
-                NyaButton::new(
+                ZzClawButton::new(
                     ids::config_element(KIND, "browse"),
                     t!("networktools.common.action.browse"),
                 )
@@ -259,7 +259,7 @@ impl ZzClawTermApp {
             .into_any_element();
         let anonymous_row = switch_row(
             anonymous_label,
-            NyaSwitch::new(ids::config_element(KIND, "anonymous"))
+            ZzClawSwitch::new(ids::config_element(KIND, "anonymous"))
                 .checked(draft.allow_anonymous)
                 .on_click(cx.listener(|this, value: &bool, _, cx| {
                     this.networktools.ftp_draft_mut().allow_anonymous = *value;
@@ -369,7 +369,7 @@ impl ZzClawTermApp {
             .into_any_element();
         let upload_row = switch_row(
             upload_label,
-            NyaSwitch::new(ids::config_element(KIND, "upload"))
+            ZzClawSwitch::new(ids::config_element(KIND, "upload"))
                 .checked(draft.allow_upload)
                 .on_click(cx.listener(|this, value: &bool, _, cx| {
                     let draft = this.networktools.ftp_draft_mut();
@@ -386,7 +386,7 @@ impl ZzClawTermApp {
                 .text_color(rgb(palette.text))
                 .child(t!("networktools.tftp.field.allowOverwrite").to_string())
                 .into_any_element(),
-            NyaSwitch::new(ids::config_element(KIND, "overwrite"))
+            ZzClawSwitch::new(ids::config_element(KIND, "overwrite"))
                 .disabled(!draft.allow_upload)
                 .checked(draft.allow_upload && draft.allow_overwrite)
                 .on_click(cx.listener(|this, value: &bool, _, cx| {
@@ -435,7 +435,7 @@ impl ZzClawTermApp {
                     .child(t!("networktools.common.status.saveHint").to_string()),
             )
             .child(
-                NyaButton::new(
+                ZzClawButton::new(
                     ids::config_element(KIND, "reset"),
                     t!("networktools.common.action.reset"),
                 )
@@ -445,14 +445,14 @@ impl ZzClawTermApp {
                 })),
             )
             .child(
-                NyaButton::new(ids::config_element(KIND, "cancel"), t!("common.cancel"))
+                ZzClawButton::new(ids::config_element(KIND, "cancel"), t!("common.cancel"))
                     .form_control()
                     .on_click(cx.listener(|this, _, _, cx| {
                         this.end_networktools_config_session(KIND, true, cx);
                     })),
             )
             .child(
-                NyaButton::new(
+                ZzClawButton::new(
                     ids::config_element(KIND, "save"),
                     if self.networktools.is_running(KIND) {
                         t!("networktools.common.status.saveAndRestart")
@@ -461,7 +461,7 @@ impl ZzClawTermApp {
                     },
                 )
                 .form_control()
-                .variant(NyaButtonVariant::Primary)
+                .variant(ZzClawButtonVariant::Primary)
                 .disabled(errors.any() || self.networktools.is_busy(KIND))
                 .on_click(cx.listener(|this, _, _, cx| {
                     this.save_networktools_config(KIND, cx);

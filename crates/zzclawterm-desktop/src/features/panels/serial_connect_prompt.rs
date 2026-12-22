@@ -6,7 +6,7 @@ use gpui::{
     AnyElement, Context, IntoElement, ParentElement, Styled, div, prelude::FluentBuilder, px, rgb,
 };
 use zzclawterm_transport::{SerialPortInfo, SerialPortTransport};
-use zzclawterm_ui::NyaSelectOption;
+use zzclawterm_ui::ZzClawSelectOption;
 use rust_i18n::t;
 
 use crate::features::ZzClawTermApp;
@@ -59,7 +59,7 @@ fn serial_prompt_device_options(
     in_use: &HashSet<String>,
     in_use_label: &str,
     custom_label: &str,
-) -> Vec<NyaSelectOption> {
+) -> Vec<ZzClawSelectOption> {
     let mut options = ports
         .iter()
         .map(|port| {
@@ -72,12 +72,12 @@ fn serial_prompt_device_options(
                 None if busy => format!("{} · {in_use_label}", port.port_name),
                 None => port.port_name.clone(),
             };
-            NyaSelectOption::new(port.port_name.clone(), label)
+            ZzClawSelectOption::new(port.port_name.clone(), label)
                 .disabled(busy)
                 .search_text(serial_port_search_text(port))
         })
         .collect::<Vec<_>>();
-    options.push(NyaSelectOption::new(
+    options.push(ZzClawSelectOption::new(
         SERIAL_PROMPT_CUSTOM_PORT,
         custom_label.to_string(),
     ));
@@ -252,7 +252,7 @@ mod tests {
     use std::collections::HashSet;
 
     use zzclawterm_transport::{SerialPortInfo, SerialPortTransport};
-    use zzclawterm_ui::NyaSelectOption;
+    use zzclawterm_ui::ZzClawSelectOption;
 
     use super::{
         manual_device_field_visible, serial_port_search_text, serial_prompt_device_options,
@@ -321,18 +321,18 @@ mod tests {
         assert_eq!(options.len(), 3);
         assert_eq!(
             options[0],
-            NyaSelectOption::new("COM3", "COM3 · FTDI Serial · USB 0403:6001")
+            ZzClawSelectOption::new("COM3", "COM3 · FTDI Serial · USB 0403:6001")
                 .search_text(serial_port_search_text(&ports[0]))
         );
         assert_eq!(
             options[1],
-            NyaSelectOption::new("COM9", "COM9 · USB 0403:6001 · in use")
+            ZzClawSelectOption::new("COM9", "COM9 · USB 0403:6001 · in use")
                 .disabled(true)
                 .search_text(serial_port_search_text(&ports[1]))
         );
         assert_eq!(
             options[2],
-            NyaSelectOption::new(SERIAL_PROMPT_CUSTOM_PORT, "Custom device")
+            ZzClawSelectOption::new(SERIAL_PROMPT_CUSTOM_PORT, "Custom device")
         );
     }
 }

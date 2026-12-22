@@ -2,7 +2,7 @@ use crate::features::formatting::format_ai_message_time;
 use crate::features::mcp::activity::model::{ActivityOutcome, ActivityTarget, PAGE_SIZE};
 use crate::features::pages::settings::panel::SettingsPanel;
 use gpui::{Context, IntoElement, div, prelude::*, px, rgb};
-use zzclawterm_ui::{NyaButton, NyaScrollable, NyaSelectOption};
+use zzclawterm_ui::{ZzClawButton, ZzClawScrollable, ZzClawSelectOption};
 use rust_i18n::t;
 
 fn target_label(target: &ActivityTarget) -> String {
@@ -32,7 +32,7 @@ impl SettingsPanel {
         let palette = self.theme_palette();
         let view = self.ai.mcp_activity.clone();
         let mut body = div().flex().flex_col().gap_3().min_w_0().child(
-            NyaButton::new("mcp-activity-toggle", t!("ai.mcp.activity.title"))
+            ZzClawButton::new("mcp-activity-toggle", t!("ai.mcp.activity.title"))
                 .form_control()
                 .on_click(cx.listener(|panel, _, _, cx| {
                     panel.with_app(cx, |app, cx| app.toggle_mcp_activity(cx));
@@ -41,12 +41,12 @@ impl SettingsPanel {
         if !view.open {
             return body;
         }
-        let mut clients = vec![NyaSelectOption::new(
+        let mut clients = vec![ZzClawSelectOption::new(
             "__all__",
             t!("ai.mcp.activity.allClients"),
         )];
         for client in &view.data.clients {
-            clients.push(NyaSelectOption::new(
+            clients.push(ZzClawSelectOption::new(
                 format!("client:{client}"),
                 client.clone(),
             ));
@@ -54,17 +54,17 @@ impl SettingsPanel {
         if let Some(client) = &view.filter.client
             && !view.data.clients.contains(client)
         {
-            clients.push(NyaSelectOption::new(
+            clients.push(ZzClawSelectOption::new(
                 format!("client:{client}"),
                 client.clone(),
             ));
         }
-        let mut targets = vec![NyaSelectOption::new(
+        let mut targets = vec![ZzClawSelectOption::new(
             "__all__",
             t!("ai.mcp.activity.allTargets"),
         )];
         for target in &view.data.targets {
-            targets.push(NyaSelectOption::new(
+            targets.push(ZzClawSelectOption::new(
                 target.key.clone(),
                 target_label(target),
             ));
@@ -72,12 +72,12 @@ impl SettingsPanel {
         if let Some(target) = &view.filter.target
             && !view.data.targets.iter().any(|item| &item.key == target)
         {
-            targets.push(NyaSelectOption::new(
+            targets.push(ZzClawSelectOption::new(
                 target.clone(),
                 t!("ai.mcp.activity.unavailableTarget"),
             ));
         }
-        let mut outcomes = vec![NyaSelectOption::new(
+        let mut outcomes = vec![ZzClawSelectOption::new(
             "__all__",
             t!("ai.mcp.activity.allResults"),
         )];
@@ -89,7 +89,7 @@ impl SettingsPanel {
                 ActivityOutcome::Event,
             ]
             .into_iter()
-            .map(|outcome| NyaSelectOption::new(outcome.key(), outcome_label(outcome))),
+            .map(|outcome| ZzClawSelectOption::new(outcome.key(), outcome_label(outcome))),
         );
         let client_select = self.form_select_control(
             "ai-mcp-activity-client",
@@ -160,7 +160,7 @@ impl SettingsPanel {
                     ),
             )
             .child(
-                NyaButton::new("mcp-activity-refresh", t!("ai.mcp.activity.refresh"))
+                ZzClawButton::new("mcp-activity-refresh", t!("ai.mcp.activity.refresh"))
                     .disabled(view.loading)
                     .on_click(cx.listener(|panel, _, _, cx| {
                         panel.with_app(cx, |app, cx| app.refresh_mcp_activity(cx));
@@ -253,7 +253,7 @@ impl SettingsPanel {
                 .items_center()
                 .gap_2()
                 .child(
-                    NyaButton::new("mcp-activity-prev", t!("ai.mcp.activity.previous"))
+                    ZzClawButton::new("mcp-activity-prev", t!("ai.mcp.activity.previous"))
                         .disabled(view.loading || view.data.page == 0)
                         .on_click(cx.listener(|panel, _, _, cx| {
                             panel.with_app(cx, |app, cx| app.change_mcp_activity_page(false, cx));
@@ -266,7 +266,7 @@ impl SettingsPanel {
                     view.data.matched_count
                 ))
                 .child(
-                    NyaButton::new("mcp-activity-next", t!("ai.mcp.activity.next"))
+                    ZzClawButton::new("mcp-activity-next", t!("ai.mcp.activity.next"))
                         .disabled(view.loading || view.data.page + 1 >= pages)
                         .on_click(cx.listener(|panel, _, _, cx| {
                             panel.with_app(cx, |app, cx| app.change_mcp_activity_page(true, cx));

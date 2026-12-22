@@ -13,7 +13,7 @@ use crate::document_editor::language::{
     DocumentLanguageSupport, SourceAnalysis, SourceCompletion, SourceHighlighter, SourceHover,
     SourceSpan, SourceStyle, location_offset, valid_range,
 };
-use crate::document_editor::{NyaDocumentEditorEvent, NyaDocumentEditorState};
+use crate::document_editor::{ZzClawDocumentEditorEvent, ZzClawDocumentEditorState};
 
 #[derive(Default)]
 struct FakeLanguage {
@@ -90,7 +90,7 @@ fn custom_highlights_apply_after_debounce_with_valid_utf8_and_fold_ranges(cx: &m
     cx.update(gpui_kit::init);
     let source = "猫\nline\n}";
     let (document, cx) = cx.add_window_view(|window, cx| {
-        NyaDocumentEditorState::new_source(window, cx, source, "fake")
+        ZzClawDocumentEditorState::new_source(window, cx, source, "fake")
     });
     let language = Arc::new(FakeLanguage::default());
     let mut highlighter = highlighter(language.clone());
@@ -124,7 +124,7 @@ fn custom_highlights_apply_after_debounce_with_valid_utf8_and_fold_ranges(cx: &m
 fn edits_clear_old_styles_and_late_results_cannot_style_another_snapshot(cx: &mut TestAppContext) {
     cx.update(gpui_kit::init);
     let (document, cx) = cx.add_window_view(|window, cx| {
-        NyaDocumentEditorState::new_source(window, cx, "猫\nold\n}", "fake")
+        ZzClawDocumentEditorState::new_source(window, cx, "猫\nold\n}", "fake")
     });
     let language = Arc::new(FakeLanguage::default());
     let mut highlighter = highlighter(language.clone());
@@ -182,7 +182,7 @@ fn edits_clear_old_styles_and_late_results_cannot_style_another_snapshot(cx: &mu
 fn replacing_a_pending_highlight_cancels_the_previous_debounce(cx: &mut TestAppContext) {
     cx.update(gpui_kit::init);
     let (document, cx) = cx.add_window_view(|window, cx| {
-        NyaDocumentEditorState::new_source(window, cx, "猫\nold\n}", "fake")
+        ZzClawDocumentEditorState::new_source(window, cx, "猫\nold\n}", "fake")
     });
     let language = Arc::new(FakeLanguage::default());
     let mut highlighter = highlighter(language.clone());
@@ -215,7 +215,7 @@ fn reveal_location_unfolds_unicode_target_and_focuses_read_only_document_without
     cx.update(gpui_kit::init);
     let source = "{\r\n中🙂x\r\n}";
     let (document, cx) = cx.add_window_view(|window, cx| {
-        let mut document = NyaDocumentEditorState::new_source(window, cx, source, "fake");
+        let mut document = ZzClawDocumentEditorState::new_source(window, cx, source, "fake");
         document.set_read_only(true, cx);
         document
     });
@@ -226,8 +226,8 @@ fn reveal_location_unfolds_unicode_target_and_focuses_read_only_document_without
             let changes = changes.clone();
             cx.subscribe(
                 &cx.entity(),
-                move |_, _, event: &NyaDocumentEditorEvent, _| {
-                    if matches!(event, NyaDocumentEditorEvent::Changed(_)) {
+                move |_, _, event: &ZzClawDocumentEditorEvent, _| {
+                    if matches!(event, ZzClawDocumentEditorEvent::Changed(_)) {
                         *changes.lock().unwrap() += 1;
                     }
                 },

@@ -1,5 +1,5 @@
 use gpui::{Context, IntoElement, MouseButton, div, prelude::*, px};
-use zzclawterm_ui::NyaIconButton;
+use zzclawterm_ui::ZzClawIconButton;
 use rust_i18n::t;
 
 use super::policy::SessionToolbarAction;
@@ -109,7 +109,7 @@ impl ZzClawTermApp {
                 };
                 let target = id.to_string();
                 buttons = buttons.child(
-                    NyaIconButton::new(
+                    ZzClawIconButton::new(
                         format!("session-toolbar-{action:?}"),
                         action.icon(context.fullscreen_active),
                     )

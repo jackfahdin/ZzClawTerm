@@ -1,7 +1,7 @@
 use gpui::{AnyElement, App, IntoElement, div, prelude::*, rgb};
 use zzclawterm_core::capabilities::AgentApprovalDecision;
 use zzclawterm_mcp_protocol::tool;
-use zzclawterm_ui::{NyaButton, NyaButtonVariant, ThemePalette, presentation::gpui_code_font_family};
+use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ThemePalette, presentation::gpui_code_font_family};
 use rust_i18n::t;
 use std::rc::Rc;
 pub struct ApprovalView {
@@ -29,16 +29,16 @@ pub fn acp_approval_card(
         .gap_2()
         .child(
             div().debug_selector(|| "acp-approval-deny".into()).child(
-                NyaButton::new(format!("acp-deny-{}", request.id), t!("ai.mcp.deny"))
+                ZzClawButton::new(format!("acp-deny-{}", request.id), t!("ai.mcp.deny"))
                     .small()
                     .on_click(move |_, _, cx| deny(false, cx)),
             ),
         )
         .child(
             div().debug_selector(|| "acp-approval-once".into()).child(
-                NyaButton::new(format!("acp-allow-{}", request.id), t!("ai.mcp.allowOnce"))
+                ZzClawButton::new(format!("acp-allow-{}", request.id), t!("ai.mcp.allowOnce"))
                     .small()
-                    .variant(NyaButtonVariant::Primary)
+                    .variant(ZzClawButtonVariant::Primary)
                     .disabled(!request.allow_once)
                     .on_click(move |_, _, cx| on_decision(true, cx)),
             ),
@@ -149,13 +149,13 @@ pub fn native_approval_card(
             "deny",
             t!("ai.mcp.deny"),
             AgentApprovalDecision::Deny,
-            NyaButtonVariant::Secondary,
+            ZzClawButtonVariant::Secondary,
         ),
         (
             "once",
             t!("ai.mcp.allowOnce"),
             AgentApprovalDecision::AllowOnce,
-            NyaButtonVariant::Primary,
+            ZzClawButtonVariant::Primary,
         ),
     ];
     if request.allow_session {
@@ -163,7 +163,7 @@ pub fn native_approval_card(
             "run",
             t!("ai.harness.allowRun"),
             AgentApprovalDecision::AllowSession,
-            NyaButtonVariant::Secondary,
+            ZzClawButtonVariant::Secondary,
         ));
     }
     for (key, label, decision, variant) in choices {
@@ -172,7 +172,7 @@ pub fn native_approval_card(
             div()
                 .debug_selector(move || format!("ai-native-approval-{key}"))
                 .child(
-                    NyaButton::new(
+                    ZzClawButton::new(
                         format!("ai-native-approval-{key}-{}", request.request_id),
                         label,
                     )

@@ -18,7 +18,7 @@ use zzclawterm_core::keyword_highlight_presets::{
 };
 use zzclawterm_core::regex_engine::RegexEnginePolicy;
 use zzclawterm_ui::{
-    ColorSelect, NyaColorPickerEvent, NyaColorPickerState, NyaSelectOption, NyaSwitch,
+    ColorSelect, ZzClawColorPickerEvent, ZzClawColorPickerState, ZzClawSelectOption, ZzClawSwitch,
 };
 
 use super::super::{
@@ -31,7 +31,7 @@ use super::helpers::parse_keyword_swatch;
 /// `{rule_id}:{field}` so a control is stable across presentation refreshes.
 #[derive(Default)]
 pub(in crate::features::pages::settings) struct KeywordColorPickerControls {
-    fields: std::collections::HashMap<String, (Entity<NyaColorPickerState>, Subscription, String)>,
+    fields: std::collections::HashMap<String, (Entity<ZzClawColorPickerState>, Subscription, String)>,
 }
 
 impl KeywordColorPickerControls {
@@ -87,7 +87,7 @@ impl KeywordColorPickerControls {
                     continue;
                 }
                 let picker = cx.new(|cx| {
-                    let mut state = NyaColorPickerState::new(window, cx);
+                    let mut state = ZzClawColorPickerState::new(window, cx);
                     if let Some(bytes) = zzclawterm_core::themes::parse_color(&value) {
                         state = state.default_value(rgba(u32::from_be_bytes(bytes)));
                     }
@@ -95,7 +95,7 @@ impl KeywordColorPickerControls {
                 });
                 let rule_id = rule.id.clone();
                 let subscription = cx.subscribe(&picker, move |panel, _, event, cx| {
-                    let NyaColorPickerEvent::Change(color) = event;
+                    let ZzClawColorPickerEvent::Change(color) = event;
                     let value = match color {
                         Some(color) => {
                             let c = gpui::Rgba::from(*color);
@@ -133,7 +133,7 @@ impl KeywordColorPickerControls {
     }
 
     fn apply_value(
-        picker: &Entity<NyaColorPickerState>,
+        picker: &Entity<ZzClawColorPickerState>,
         value: &str,
         window: &mut Window,
         cx: &mut Context<SettingsPanel>,
@@ -151,7 +151,7 @@ impl KeywordColorPickerControls {
         &self,
         rule_id: &str,
         field: KeywordHighlightEditorField,
-    ) -> Option<&Entity<NyaColorPickerState>> {
+    ) -> Option<&Entity<ZzClawColorPickerState>> {
         self.fields
             .get(&Self::control_key(rule_id, field))
             .map(|(picker, _, _)| picker)
@@ -243,8 +243,8 @@ impl SettingsPanel {
             RegexEnginePolicy::LinearOnly => "linear_only",
         };
         let options = vec![
-            NyaSelectOption::new("auto", t!("settings.keywordHighlightRegexEngineAuto")),
-            NyaSelectOption::new(
+            ZzClawSelectOption::new("auto", t!("settings.keywordHighlightRegexEngineAuto")),
+            ZzClawSelectOption::new(
                 "linear_only",
                 t!("settings.keywordHighlightRegexEngineLinearOnly"),
             ),
@@ -997,7 +997,7 @@ fn keyword_highlight_action_button(
     enabled: bool,
     on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
 ) -> impl IntoElement {
-    zzclawterm_ui::NyaButton::new(id.into(), label)
+    zzclawterm_ui::ZzClawButton::new(id.into(), label)
         .form_control()
         .icon(icon_path)
         .disabled(!enabled)
@@ -1012,7 +1012,7 @@ fn keyword_highlight_icon_button(
     enabled: bool,
     on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
 ) -> impl IntoElement {
-    zzclawterm_ui::NyaIconButton::new(id.into(), icon_path)
+    zzclawterm_ui::ZzClawIconButton::new(id.into(), icon_path)
         .form_control()
         .color(rgb(palette.danger))
         .tooltip(tooltip)
@@ -1027,7 +1027,7 @@ fn keyword_highlight_rule_switch(
     enabled: bool,
     on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
 ) -> impl IntoElement {
-    NyaSwitch::new(id.into())
+    ZzClawSwitch::new(id.into())
         .checked(checked)
         .disabled(!enabled)
         .on_click(move |_, window, cx| {

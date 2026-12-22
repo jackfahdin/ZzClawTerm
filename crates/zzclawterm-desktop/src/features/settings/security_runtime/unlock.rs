@@ -4,7 +4,7 @@ use gpui::{
     AnyWindowHandle, AppContext, Context, IntoElement as _, ParentElement as _, WeakEntity, Window,
     div,
 };
-use zzclawterm_ui::NyaDialogWindowExt as _;
+use zzclawterm_ui::ZzClawDialogWindowExt as _;
 
 use crate::features::{ZzClawTermApp, runtime_jobs::await_blocking_job, text_inputs::TextInputSetup};
 use crate::models::{SecurityAuthTab, SecurityUnlockAction, SettingsTab};
@@ -434,7 +434,7 @@ mod tests {
         Render, Styled as _, TestAppContext, VisualTestContext, Window, div, point, px, size,
     };
     use zzclawterm_core::test_support::TestTempDir;
-    use zzclawterm_ui::{NyaDialogWindowExt as _, NyaInputShell, NyaInputState, nya_root};
+    use zzclawterm_ui::{ZzClawDialogWindowExt as _, ZzClawInputShell, ZzClawInputState, nya_root};
     use std::{cell::Cell, path::Path, rc::Rc};
 
     struct Workspace {
@@ -644,9 +644,9 @@ mod tests {
     fn original_form(
         app: &Entity<ZzClawTermApp>,
         cx: &mut VisualTestContext,
-    ) -> Entity<NyaInputState> {
+    ) -> Entity<ZzClawInputState> {
         cx.update(|window, cx| {
-            let field = cx.new(|cx| NyaInputState::new(cx, "unsaved draft"));
+            let field = cx.new(|cx| ZzClawInputState::new(cx, "unsaved draft"));
             let input = field.clone();
             app.update(cx, |app, cx| {
                 app.open_form_dialog(
@@ -655,7 +655,7 @@ mod tests {
                         440.,
                         "Save".into(),
                         move |_, _, _| {
-                            NyaInputShell::new("original-draft", &input).into_any_element()
+                            ZzClawInputShell::new("original-draft", &input).into_any_element()
                         },
                         |_, _, _| false,
                         |_, _| {},

@@ -78,7 +78,7 @@ impl ZzClawTermApp {
         self.shell.set_status(message.clone());
         self.notify_background_operation(
             "android-operation",
-            zzclawterm_ui::notification::NyaNotificationKind::Error,
+            zzclawterm_ui::notification::ZzClawNotificationKind::Error,
             message,
             cx,
         );

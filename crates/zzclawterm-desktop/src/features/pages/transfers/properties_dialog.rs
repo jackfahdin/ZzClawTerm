@@ -8,7 +8,7 @@ use crate::theme::ThemePalette;
 use gpui::{AnyElement, Context, IntoElement, div, prelude::*, px, rgb};
 use zzclawterm_core::truncate_preview;
 use zzclawterm_files::sftp::{SftpFileProperties, SftpFileType};
-use zzclawterm_ui::{NyaCheckbox, NyaScrollable};
+use zzclawterm_ui::{ZzClawCheckbox, ZzClawScrollable};
 use rust_i18n::t;
 
 impl ZzClawTermApp {
@@ -159,7 +159,7 @@ impl ZzClawTermApp {
                             ))
                             .when(entry.is_directory(), |this| {
                                 this.child(
-                                    NyaCheckbox::new("transfer-properties-recursive")
+                                    ZzClawCheckbox::new("transfer-properties-recursive")
                                         .checked(state.recursive)
                                         .label(t!("fileExplorer.applyRecursively"))
                                         .disabled(state.saving)

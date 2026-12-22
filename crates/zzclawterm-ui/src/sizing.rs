@@ -368,7 +368,7 @@ mod tests {
     fn density_changes_resize_controls_without_resetting_input_or_focus(
         cx: &mut gpui::TestAppContext,
     ) {
-        use crate::{NyaButton, NyaInputShell, NyaInputState, NyaTabItem, NyaTabs};
+        use crate::{ZzClawButton, ZzClawInputShell, ZzClawInputState, ZzClawTabItem, ZzClawTabs};
         use gpui::{
             AppContext as _, Context, Entity, InteractiveElement as _, IntoElement,
             ParentElement as _, Render, Styled as _, Window, div, px,
@@ -376,19 +376,19 @@ mod tests {
 
         struct Fixture {
             metrics: UiMetrics,
-            field: Entity<NyaInputState>,
+            field: Entity<ZzClawInputState>,
         }
         impl Render for Fixture {
             fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
                 super::publish_window_metrics(window, self.metrics, cx);
                 div().flex().flex_col().w(px(320.)).children([
-                    NyaInputShell::new("density-input", &self.field).into_any_element(),
+                    ZzClawInputShell::new("density-input", &self.field).into_any_element(),
                     div()
                         .flex()
                         .child(
                             div()
                                 .debug_selector(|| "density-button".into())
-                                .child(NyaButton::new("density-action", "Apply").form_control()),
+                                .child(ZzClawButton::new("density-action", "Apply").form_control()),
                         )
                         .into_any_element(),
                     div()
@@ -396,14 +396,14 @@ mod tests {
                         .child(
                             div()
                                 .debug_selector(|| "density-explicit".into())
-                                .child(NyaButton::new("density-fixed", "Fixed").height(px(35.))),
+                                .child(ZzClawButton::new("density-fixed", "Fixed").height(px(35.))),
                         )
                         .into_any_element(),
                     div()
                         .flex()
                         .child(
                             div().debug_selector(|| "density-override".into()).child(
-                                NyaButton::new("density-standard", "Standard")
+                                ZzClawButton::new("density-standard", "Standard")
                                     .form_control()
                                     .metrics(UiMetrics::default()),
                             ),
@@ -412,8 +412,8 @@ mod tests {
                     div()
                         .debug_selector(|| "density-tabs".into())
                         .child(
-                            NyaTabs::new("density-choices")
-                                .items([NyaTabItem::new("One"), NyaTabItem::new("Two")]),
+                            ZzClawTabs::new("density-choices")
+                                .items([ZzClawTabItem::new("One"), ZzClawTabItem::new("Two")]),
                         )
                         .into_any_element(),
                 ])
@@ -422,7 +422,7 @@ mod tests {
         cx.update(gpui_kit::init);
         let (fixture, cx) = cx.add_window_view(|_, cx| Fixture {
             metrics: UiMetrics::default(),
-            field: cx.new(|cx| NyaInputState::new(cx, "preserved draft")),
+            field: cx.new(|cx| ZzClawInputState::new(cx, "preserved draft")),
         });
         let field = fixture.read_with(cx, |fixture, _| fixture.field.clone());
         cx.update(|window, cx| {

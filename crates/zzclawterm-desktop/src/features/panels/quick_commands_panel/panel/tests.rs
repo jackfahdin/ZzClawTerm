@@ -169,7 +169,7 @@ fn quick_command_editor_segmented_select_shows_options_and_saves_profile() {
             .unwrap()
     });
     select.update(cx, |_, cx| {
-        cx.emit(zzclawterm_ui::NyaSelectEvent::Changed(Some(
+        cx.emit(zzclawterm_ui::ZzClawSelectEvent::Changed(Some(
             "segmented".into(),
         )));
     });

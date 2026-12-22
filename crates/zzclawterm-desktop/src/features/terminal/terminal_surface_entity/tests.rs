@@ -499,7 +499,7 @@ fn unwrapped_wheel_input_scrolls_only_the_requested_axis_once() {
     assert_eq!(overlay.bottom(), px(64.));
     assert_eq!(
         content.bottom(),
-        overlay.bottom() - zzclawterm_ui::NyaHorizontalScrollbar::height(),
+        overlay.bottom() - zzclawterm_ui::ZzClawHorizontalScrollbar::height(),
         "the scrollbar track must sit below the last terminal row"
     );
     let mut scroll = |delta, shift| {
@@ -566,7 +566,7 @@ fn painted_hit_test_grid_bounds_match_the_rendered_grid_layout() {
     assert_eq!(grid_bounds.origin, point(px(rail), px(0.0)));
     assert_eq!(
         grid_bounds.size.height,
-        px(240.0) - zzclawterm_ui::NyaHorizontalScrollbar::height()
+        px(240.0) - zzclawterm_ui::ZzClawHorizontalScrollbar::height()
     );
 }
 
@@ -604,7 +604,7 @@ fn painted_hit_test_grid_bounds_start_after_the_rendered_gutter() {
     assert_eq!(grid_bounds.origin, point(px(expected_gutter), px(0.0)));
     assert_eq!(
         grid_bounds.size.height,
-        px(240.0) - zzclawterm_ui::NyaHorizontalScrollbar::height()
+        px(240.0) - zzclawterm_ui::ZzClawHorizontalScrollbar::height()
     );
 }
 

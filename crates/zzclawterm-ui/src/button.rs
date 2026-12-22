@@ -8,7 +8,7 @@ use gpui_kit::component::{Disableable, Icon, Selectable, Sizable};
 
 use crate::sizing::{UiDensity, UiMetrics, form_control_size};
 
-type NyaButtonClickHandler = Box<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
+type ZzClawButtonClickHandler = Box<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 
 struct ButtonKeybindings;
 impl Global for ButtonKeybindings {}
@@ -18,13 +18,13 @@ pub(crate) fn init(cx: &mut App) {
         cx.set_global(ButtonKeybindings);
         // Let GPUI's paired keydown/keyup synthesize the button click instead
         // of letting an enclosing dialog's Enter binding submit the form.
-        cx.bind_keys([KeyBinding::new("enter", gpui::NoAction, Some("NyaButton"))]);
+        cx.bind_keys([KeyBinding::new("enter", gpui::NoAction, Some("ZzClawButton"))]);
     }
 }
 
 pub(crate) fn keyboard_button(button: Button) -> Button {
     button
-        .key_context("NyaButton")
+        .key_context("ZzClawButton")
         .on_key_down(|event, _, cx| {
             if !event.keystroke.modifiers.modified()
                 && matches!(event.keystroke.key.as_str(), "enter" | "space")
@@ -44,7 +44,7 @@ pub(crate) fn keyboard_button(button: Button) -> Button {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum NyaButtonVariant {
+pub enum ZzClawButtonVariant {
     Primary,
     Secondary,
     Ghost,
@@ -52,14 +52,14 @@ pub enum NyaButtonVariant {
 }
 
 #[derive(IntoElement)]
-pub struct NyaButton {
+pub struct ZzClawButton {
     metrics: Option<UiMetrics>,
     id: SharedString,
     label: SharedString,
     rich_label: Option<AnyElement>,
     icon_path: Option<SharedString>,
     content: Option<AnyElement>,
-    variant: NyaButtonVariant,
+    variant: ZzClawButtonVariant,
     height: Option<Pixels>,
     width: Option<Pixels>,
     radius: Option<Pixels>,
@@ -83,10 +83,10 @@ pub struct NyaButton {
     focus_handle: Option<FocusHandle>,
     accessibility_label: Option<SharedString>,
     tooltip: Option<SharedString>,
-    on_click: Option<NyaButtonClickHandler>,
+    on_click: Option<ZzClawButtonClickHandler>,
 }
 
-impl NyaButton {
+impl ZzClawButton {
     pub fn new(id: impl Into<SharedString>, label: impl Into<SharedString>) -> Self {
         Self {
             metrics: None,
@@ -95,7 +95,7 @@ impl NyaButton {
             rich_label: None,
             icon_path: None,
             content: None,
-            variant: NyaButtonVariant::Secondary,
+            variant: ZzClawButtonVariant::Secondary,
             height: None,
             width: None,
             radius: None,
@@ -142,7 +142,7 @@ impl NyaButton {
         self
     }
 
-    pub fn variant(mut self, variant: NyaButtonVariant) -> Self {
+    pub fn variant(mut self, variant: ZzClawButtonVariant) -> Self {
         self.variant = variant;
         self
     }
@@ -206,7 +206,7 @@ impl NyaButton {
         self
     }
 
-    /// Paint the button on the input/select surface so custom triggers match `NyaSelect`.
+    /// Paint the button on the input/select surface so custom triggers match `ZzClawSelect`.
     pub fn input_surface(mut self) -> Self {
         self.input_surface = true;
         self
@@ -399,10 +399,10 @@ impl NyaButton {
             button = button.selected(true);
         }
         button = match self.variant {
-            NyaButtonVariant::Primary => button.primary(),
-            NyaButtonVariant::Secondary => button,
-            NyaButtonVariant::Ghost => button.ghost(),
-            NyaButtonVariant::Danger => button.danger(),
+            ZzClawButtonVariant::Primary => button.primary(),
+            ZzClawButtonVariant::Secondary => button,
+            ZzClawButtonVariant::Ghost => button.ghost(),
+            ZzClawButtonVariant::Danger => button.danger(),
         };
         if let Some(tooltip) = self.tooltip {
             button = button.tooltip(tooltip);
@@ -440,7 +440,7 @@ impl NyaButton {
     }
 }
 
-impl RenderOnce for NyaButton {
+impl RenderOnce for ZzClawButton {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         // Keep the kit render in this element scope for keyed focus state.
         self.build(window, cx).render(window, cx)
@@ -448,7 +448,7 @@ impl RenderOnce for NyaButton {
 }
 
 #[derive(IntoElement)]
-pub struct NyaIconButton {
+pub struct ZzClawIconButton {
     metrics: Option<UiMetrics>,
     form_control: bool,
     id: SharedString,
@@ -459,13 +459,13 @@ pub struct NyaIconButton {
     disabled: bool,
     tooltip: Option<SharedString>,
     tab_stop: bool,
-    on_click: Option<NyaButtonClickHandler>,
+    on_click: Option<ZzClawButtonClickHandler>,
     content: Option<AnyElement>,
     radius: Option<Pixels>,
     toggled: Option<bool>,
 }
 
-impl NyaIconButton {
+impl ZzClawIconButton {
     pub fn new(id: impl Into<SharedString>, icon_path: impl Into<SharedString>) -> Self {
         Self {
             metrics: None,
@@ -554,7 +554,7 @@ impl NyaIconButton {
     }
 }
 
-impl RenderOnce for NyaIconButton {
+impl RenderOnce for ZzClawIconButton {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let owns_activation = self.on_click.is_some() || self.disabled;
         let metrics = self
@@ -612,7 +612,7 @@ mod tests {
         Window, div, px,
     };
 
-    use super::NyaButton;
+    use super::ZzClawButton;
 
     struct AutofocusHost {
         show_button: bool,
@@ -627,7 +627,7 @@ mod tests {
 
     impl Render for RichLabelHost {
         fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-            let mut button = NyaButton::new("rich-label-button", "")
+            let mut button = ZzClawButton::new("rich-label-button", "")
                 .icon("icons/copy.svg")
                 .rich_label(
                     div()
@@ -698,7 +698,7 @@ mod tests {
                 .size_full()
                 .child(div().track_focus(&self.other_focus));
             if self.show_button {
-                root = root.child(NyaButton::new("paste", "Paste").autofocus().on_click(
+                root = root.child(ZzClawButton::new("paste", "Paste").autofocus().on_click(
                     cx.listener(|this, _, _, cx| {
                         this.clicks += 1;
                         cx.notify();
@@ -754,7 +754,7 @@ mod tests {
 
     #[test]
     fn ordinary_buttons_keep_content_width_and_no_icon_by_default() {
-        let button = NyaButton::new("action", "Action");
+        let button = ZzClawButton::new("action", "Action");
 
         assert!(!button.full_width);
         assert!(button.icon_path.is_none());
@@ -762,7 +762,7 @@ mod tests {
 
     #[test]
     fn full_width_is_opt_in_for_equal_width_dialog_actions() {
-        let button = NyaButton::new("website", "Website").small().full_width();
+        let button = ZzClawButton::new("website", "Website").small().full_width();
 
         assert!(button.full_width);
         assert!(button.small);
@@ -771,7 +771,7 @@ mod tests {
 
     #[test]
     fn adding_an_icon_preserves_the_accessible_button_label() {
-        let button = NyaButton::new("copy", "Copy all").icon("icons/copy.svg");
+        let button = ZzClawButton::new("copy", "Copy all").icon("icons/copy.svg");
 
         assert_eq!(button.icon_path.as_deref(), Some("icons/copy.svg"));
         assert_eq!(button.label.as_ref(), "Copy all");

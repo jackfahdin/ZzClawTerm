@@ -9,7 +9,7 @@ use super::super::tunnel::tunnel_editor_selector;
 use super::helpers::proxy_protocol_label;
 use crate::features::{ZzClawTermApp, selects::NO_SELECTION_VALUE, text_inputs::TextInputSetup};
 use crate::models::{NetworkProxyEditorField, NetworkProxyEditorState};
-use zzclawterm_ui::{NyaNumberInputOptions, NyaSelectOption};
+use zzclawterm_ui::{ZzClawNumberInputOptions, ZzClawSelectOption};
 
 pub(in crate::features::pages::tunnels) fn network_proxy_editor_content(
     palette: crate::theme::ThemePalette,
@@ -19,7 +19,7 @@ pub(in crate::features::pages::tunnels) fn network_proxy_editor_content(
 ) -> impl IntoElement {
     let protocol_options = ["socks5", "http", "proxycommand"]
         .into_iter()
-        .map(|protocol| NyaSelectOption::new(protocol, proxy_protocol_label(protocol)))
+        .map(|protocol| ZzClawSelectOption::new(protocol, proxy_protocol_label(protocol)))
         .collect();
     let selected_protocol = match editor.protocol.as_str() {
         "http" => "http",
@@ -27,7 +27,7 @@ pub(in crate::features::pages::tunnels) fn network_proxy_editor_content(
         _ => "socks5",
     }
     .to_string();
-    let mut group_options = vec![NyaSelectOption::new(
+    let mut group_options = vec![ZzClawSelectOption::new(
         NO_SELECTION_VALUE,
         t!("network.ungrouped"),
     )];
@@ -35,7 +35,7 @@ pub(in crate::features::pages::tunnels) fn network_proxy_editor_content(
         app.tunnel_state
             .proxy_groups()
             .iter()
-            .map(|group| NyaSelectOption::new(group.id.clone(), group.name.clone())),
+            .map(|group| ZzClawSelectOption::new(group.id.clone(), group.name.clone())),
     );
     let selected_group = editor
         .group_id
@@ -108,7 +108,7 @@ pub(in crate::features::pages::tunnels) fn network_proxy_editor_content(
             TextInputSetup {
                 placeholder: password_placeholder.into(),
                 masked: true,
-                kind: zzclawterm_ui::NyaInputKind::Password,
+                kind: zzclawterm_ui::ZzClawInputKind::Password,
                 multi_line: false,
                 submit_on_enter: false,
                 code: false,
@@ -208,7 +208,7 @@ pub(in crate::features::pages::tunnels) fn proxy_editor_input(
             .child(app.number_input_box(
                 format!("network.proxy-editor.{}", proxy_editor_field_key(field)),
                 &value,
-                NyaNumberInputOptions::default().range(1.0, 65535.0),
+                ZzClawNumberInputOptions::default().range(1.0, 65535.0),
                 cx,
             ))
             .into_any_element();

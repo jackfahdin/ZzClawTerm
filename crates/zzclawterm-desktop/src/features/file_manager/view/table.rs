@@ -14,8 +14,8 @@ use gpui::{
 use zzclawterm_files::file_browser::listing::{FileBrowserSortColumn, FileBrowserSortDirection};
 use zzclawterm_files::sftp::SftpFileEntry;
 use zzclawterm_ui::{
-    NyaButton, NyaButtonVariant, NyaContextMenu, NyaHorizontalScrollbar, NyaMenuItem,
-    NyaUniformListScrollbar,
+    ZzClawButton, ZzClawButtonVariant, ZzClawContextMenu, ZzClawHorizontalScrollbar, ZzClawMenuItem,
+    ZzClawUniformListScrollbar,
 };
 use rust_i18n::t;
 use std::cell::Cell;
@@ -263,7 +263,7 @@ impl FileManagerWorkspace {
                             .left_0()
                             .right_0()
                             .bottom(px(12.))
-                            .child(NyaUniformListScrollbar::new(
+                            .child(ZzClawUniformListScrollbar::new(
                                 format!("fm-scroll-{}", pane.as_str()),
                                 &scroll,
                             )),
@@ -272,7 +272,7 @@ impl FileManagerWorkspace {
                         div()
                             .absolute()
                             .inset_0()
-                            .child(NyaHorizontalScrollbar::new(
+                            .child(ZzClawHorizontalScrollbar::new(
                                 format!("fm-hscroll-{}", pane.as_str()),
                                 &horizontal,
                             )),
@@ -406,7 +406,7 @@ impl FileManagerWorkspace {
             let key = column_key(column);
             let label_key = format!("fileManager.columns.{key}");
             items.push(
-                NyaMenuItem::action(t!(&label_key).to_string())
+                ZzClawMenuItem::action(t!(&label_key).to_string())
                     .checked(
                         self.pane(pane)
                             .visible_columns
@@ -426,9 +426,9 @@ impl FileManagerWorkspace {
                     })),
             );
         }
-        items.push(NyaMenuItem::separator());
+        items.push(ZzClawMenuItem::separator());
         items.push(
-            NyaMenuItem::action(t!("fileManager.compactRows"))
+            ZzClawMenuItem::action(t!("fileManager.compactRows"))
                 .checked(self.pane(pane).row_height == 28)
                 .on_click(cx.listener(move |this, _, window, cx| {
                     let state = this.pane_mut(pane);
@@ -438,7 +438,7 @@ impl FileManagerWorkspace {
                     cx.notify();
                 })),
         );
-        NyaContextMenu::new(header, items).into_any_element()
+        ZzClawContextMenu::new(header, items).into_any_element()
     }
 
     fn entry_row(
@@ -617,7 +617,7 @@ impl FileManagerWorkspace {
             }),
         );
         let workspace = cx.weak_entity();
-        NyaContextMenu::new_dynamic(row, move |window, cx| {
+        ZzClawContextMenu::new_dynamic(row, move |window, cx| {
             workspace
                 .update(cx, |this, cx| {
                     this.focus_pane(pane, window, cx);
@@ -668,8 +668,8 @@ impl FileManagerWorkspace {
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
             .on_click(|_, _, cx| cx.stop_propagation())
             .child(
-                NyaButton::new(format!("fm-send-{}-{key}", pane.as_str()), "")
-                    .variant(NyaButtonVariant::Ghost)
+                ZzClawButton::new(format!("fm-send-{}-{key}", pane.as_str()), "")
+                    .variant(ZzClawButtonVariant::Ghost)
                     .compact()
                     .width(px(22.))
                     .height(px(22.))

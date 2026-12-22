@@ -4,13 +4,13 @@ use gpui::{
 };
 
 use crate::root::nya_root;
-use crate::text::{NyaTextFormat, NyaTextScope, NyaTextState};
-use crate::{NyaMarkdown, NyaSelectableText};
+use crate::text::{ZzClawTextFormat, ZzClawTextScope, ZzClawTextState};
+use crate::{ZzClawMarkdown, ZzClawSelectableText};
 
 struct TextFixture {
-    first: NyaTextState,
-    second: NyaTextState,
-    scope: NyaTextScope,
+    first: ZzClawTextState,
+    second: ZzClawTextState,
+    scope: ZzClawTextScope,
 }
 
 impl Render for TextFixture {
@@ -23,12 +23,12 @@ impl Render for TextFixture {
             .child(
                 div()
                     .debug_selector(|| "first-text".into())
-                    .child(self.scope.wrap(NyaMarkdown::from_state(&self.first))),
+                    .child(self.scope.wrap(ZzClawMarkdown::from_state(&self.first))),
             )
             .child(
                 div()
                     .debug_selector(|| "second-text".into())
-                    .child(self.scope.wrap(NyaSelectableText::from_state(&self.second))),
+                    .child(self.scope.wrap(ZzClawSelectableText::from_state(&self.second))),
             )
     }
 }
@@ -47,8 +47,8 @@ fn draw(cx: &mut VisualTestContext) {
 fn literal_text_and_code_preserve_whitespace_and_markup(cx: &mut TestAppContext) {
     cx.update(gpui_kit::init);
     let text = "\n  中文 😀 <tag>& `code`\n\tsecond line  \n\n";
-    for format in [NyaTextFormat::Plain, NyaTextFormat::Code] {
-        let state = cx.update(|cx| NyaTextState::new(format, text, cx));
+    for format in [ZzClawTextFormat::Plain, ZzClawTextFormat::Code] {
+        let state = cx.update(|cx| ZzClawTextState::new(format, text, cx));
         cx.run_until_parked();
         cx.update(|cx| {
             state.inner.update(cx, |state, cx| state.select_all(cx));
@@ -61,9 +61,9 @@ fn literal_text_and_code_preserve_whitespace_and_markup(cx: &mut TestAppContext)
 fn scope_copies_only_its_members_and_keeps_document_order(cx: &mut TestAppContext) {
     cx.update(gpui_kit::init);
     let fixture = cx.new(|cx| {
-        let first = NyaTextState::new(NyaTextFormat::Markdown, "**first**", cx);
-        let second = NyaTextState::new(NyaTextFormat::Plain, "  second  ", cx);
-        let scope = NyaTextScope::default();
+        let first = ZzClawTextState::new(ZzClawTextFormat::Markdown, "**first**", cx);
+        let second = ZzClawTextState::new(ZzClawTextFormat::Plain, "  second  ", cx);
+        let scope = ZzClawTextScope::default();
         scope.replace_members(vec![first.clone(), second.clone()]);
         TextFixture {
             first,
@@ -79,7 +79,7 @@ fn scope_copies_only_its_members_and_keeps_document_order(cx: &mut TestAppContex
         let first = view.first.clone();
         let second = view.second.clone();
         let scope = view.scope.clone();
-        let unrelated = NyaTextState::new(NyaTextFormat::Markdown, "unrelated", cx);
+        let unrelated = ZzClawTextState::new(ZzClawTextFormat::Markdown, "unrelated", cx);
         first.inner.update(cx, |state, cx| state.select_all(cx));
         second.inner.update(cx, |state, cx| state.select_all(cx));
         unrelated.inner.update(cx, |state, cx| state.select_all(cx));
@@ -90,7 +90,7 @@ fn scope_copies_only_its_members_and_keeps_document_order(cx: &mut TestAppContex
 #[gpui::test]
 fn replacing_streamed_content_invalidates_copy_and_append_keeps_selection(cx: &mut TestAppContext) {
     cx.update(gpui_kit::init);
-    let state = cx.update(|cx| NyaTextState::new(NyaTextFormat::Markdown, "first\n\n", cx));
+    let state = cx.update(|cx| ZzClawTextState::new(ZzClawTextFormat::Markdown, "first\n\n", cx));
     cx.run_until_parked();
     cx.update(|cx| state.inner.update(cx, |state, cx| state.select_all(cx)));
     cx.update(|cx| state.set_text("first\n\nsecond", cx));
@@ -105,7 +105,7 @@ fn replacing_streamed_content_invalidates_copy_and_append_keeps_selection(cx: &m
 
 #[test]
 fn code_fences_cannot_be_closed_by_literal_command_content() {
-    let document = super::text_document(NyaTextFormat::Code, "echo ```\n````\n");
+    let document = super::text_document(ZzClawTextFormat::Code, "echo ```\n````\n");
     assert_eq!(document, "`````\necho ```\n````\n");
 }
 
@@ -115,9 +115,9 @@ fn mouse_drag_selects_across_surfaces_and_keyboard_copy_keeps_literal_whitespace
 ) {
     cx.update(gpui_kit::init);
     let fixture = cx.new(|cx| {
-        let first = NyaTextState::new(NyaTextFormat::Markdown, "**first**", cx);
-        let second = NyaTextState::new(NyaTextFormat::Plain, "  second  ", cx);
-        let scope = NyaTextScope::default();
+        let first = ZzClawTextState::new(ZzClawTextFormat::Markdown, "**first**", cx);
+        let second = ZzClawTextState::new(ZzClawTextFormat::Plain, "  second  ", cx);
+        let scope = ZzClawTextScope::default();
         scope.replace_members(vec![first.clone(), second.clone()]);
         TextFixture {
             first,
@@ -151,9 +151,9 @@ fn mouse_drag_selects_across_surfaces_and_keyboard_copy_keeps_literal_whitespace
 }
 
 struct VirtualTextFixture {
-    states: Vec<NyaTextState>,
-    scope: NyaTextScope,
-    scroll: gpui::Entity<crate::chat::NyaMessageScrollerState>,
+    states: Vec<ZzClawTextState>,
+    scope: ZzClawTextScope,
+    scroll: gpui::Entity<crate::chat::ZzClawMessageScrollerState>,
 }
 
 impl Render for VirtualTextFixture {
@@ -162,7 +162,7 @@ impl Render for VirtualTextFixture {
         let scope = self.scope.clone();
         div().w(px(280.)).h(px(240.)).child(
             self.scope.retain_selection(
-                crate::chat::NyaMessageScroller::new(
+                crate::chat::ZzClawMessageScroller::new(
                     "virtual-text-fixture",
                     self.scroll.clone(),
                     move |index, _, _| {
@@ -170,7 +170,7 @@ impl Render for VirtualTextFixture {
                         div()
                             .debug_selector(move || format!("virtual-text-{index}"))
                             .h(px(80.))
-                            .child(scope.wrap(NyaSelectableText::from_state(&states[index])))
+                            .child(scope.wrap(ZzClawSelectableText::from_state(&states[index])))
                     },
                 )
                 .size_full(),
@@ -186,11 +186,11 @@ fn dragging_across_virtual_rows_preserves_endpoints_and_copies_unmounted_middle_
     cx.update(gpui_kit::init);
     let fixture = cx.new(|cx| {
         let states: Vec<_> = (0..24)
-            .map(|index| NyaTextState::new(NyaTextFormat::Plain, &format!("row {index}  "), cx))
+            .map(|index| ZzClawTextState::new(ZzClawTextFormat::Plain, &format!("row {index}  "), cx))
             .collect();
-        let scope = NyaTextScope::default();
+        let scope = ZzClawTextScope::default();
         scope.replace_members(states.clone());
-        let scroll = cx.new(|cx| crate::chat::NyaMessageScrollerState::new(states.len(), cx));
+        let scroll = cx.new(|cx| crate::chat::ZzClawMessageScrollerState::new(states.len(), cx));
         scroll.update(cx, |scroll, cx| {
             scroll.scroll_to_item(0, cx);
         });
@@ -256,7 +256,7 @@ fn markdown_copy_matches_rendered_unicode_links_lists_tables_and_multiline_code(
 ) {
     cx.update(gpui_kit::init);
     let source = "# 中文 😀\n\n**bold** [link](https://example.com)\n\n- first\n- second\n\n| A | B |\n| --- | --- |\n| 中文 | 😀 |\n\n```rust\n  let x = 1;\n\tlet y = 2;  \n```";
-    let state = cx.update(|cx| NyaTextState::new(NyaTextFormat::Markdown, source, cx));
+    let state = cx.update(|cx| ZzClawTextState::new(ZzClawTextFormat::Markdown, source, cx));
     cx.run_until_parked();
     cx.update(|cx| {
         state.select_all(cx);
@@ -271,8 +271,8 @@ fn markdown_copy_matches_rendered_unicode_links_lists_tables_and_multiline_code(
 }
 
 struct CodeFixture {
-    states: [NyaTextState; 2],
-    scope: NyaTextScope,
+    states: [ZzClawTextState; 2],
+    scope: ZzClawTextScope,
 }
 impl Render for CodeFixture {
     fn render(&mut self, _: &mut gpui::Window, _: &mut Context<Self>) -> impl IntoElement {
@@ -290,9 +290,9 @@ impl Render for CodeFixture {
                 .into();
                 div()
                     .debug_selector(move || format!("selectable-code-{index}"))
-                    .child(self.scope.wrap(super::NyaSelectableCode::from_state(
+                    .child(self.scope.wrap(super::ZzClawSelectableCode::from_state(
                         state,
-                        super::NyaTextStyle::default(),
+                        super::ZzClawTextStyle::default(),
                         highlights,
                     )))
             }),
@@ -305,10 +305,10 @@ fn prehighlighted_commands_remain_selectable_across_repeated_draws(cx: &mut Test
     cx.update(gpui_kit::init);
     let fixture = cx.new(|cx| {
         let states = [
-            NyaTextState::new(NyaTextFormat::Code, "  cmd first  ", cx),
-            NyaTextState::new(NyaTextFormat::Code, "  cmd second  ", cx),
+            ZzClawTextState::new(ZzClawTextFormat::Code, "  cmd first  ", cx),
+            ZzClawTextState::new(ZzClawTextFormat::Code, "  cmd second  ", cx),
         ];
-        let scope = NyaTextScope::default();
+        let scope = ZzClawTextScope::default();
         scope.replace_members(states.to_vec());
         CodeFixture { states, scope }
     });
@@ -334,9 +334,9 @@ fn prehighlighted_commands_remain_selectable_across_repeated_draws(cx: &mut Test
 }
 
 struct InputTextFixture {
-    text: NyaTextState,
-    scope: NyaTextScope,
-    input: gpui::Entity<crate::NyaInputState>,
+    text: ZzClawTextState,
+    scope: ZzClawTextScope,
+    input: gpui::Entity<crate::ZzClawInputState>,
 }
 
 impl Render for InputTextFixture {
@@ -350,13 +350,13 @@ impl Render for InputTextFixture {
                     .child(
                         div()
                             .debug_selector(|| "input-fixture-text".into())
-                            .child(self.scope.wrap(NyaMarkdown::from_state(&self.text))),
+                            .child(self.scope.wrap(ZzClawMarkdown::from_state(&self.text))),
                     )
                     .child(
                         div()
                             .w_full()
                             .h(px(32.))
-                            .child(crate::NyaInput::new(&self.input)),
+                            .child(crate::ZzClawInput::new(&self.input)),
                     ),
             ),
         )
@@ -369,10 +369,10 @@ fn transcript_copy_delegates_to_focused_inputs_and_select_all_reaches_text(
 ) {
     cx.update(gpui_kit::init);
     let fixture = cx.new(|cx| {
-        let text = NyaTextState::new(NyaTextFormat::Markdown, "**transcript**", cx);
-        let scope = NyaTextScope::default();
+        let text = ZzClawTextState::new(ZzClawTextFormat::Markdown, "**transcript**", cx);
+        let scope = ZzClawTextScope::default();
         scope.replace_members(vec![text.clone()]);
-        let input = cx.new(|cx| crate::NyaInputState::new(cx, "question input"));
+        let input = cx.new(|cx| crate::ZzClawInputState::new(cx, "question input"));
         InputTextFixture { text, scope, input }
     });
     let (_, vcx) = cx.add_window_view(|window, cx| nya_root(fixture.clone(), window, cx));
@@ -408,9 +408,9 @@ fn streaming_tail_selection_copies_original_range_and_outside_click_clears_highl
 ) {
     cx.update(gpui_kit::init);
     let fixture = cx.new(|cx| {
-        let first = NyaTextState::new(NyaTextFormat::Markdown, "first", cx);
-        let second = NyaTextState::new(NyaTextFormat::Plain, "second", cx);
-        let scope = NyaTextScope::default();
+        let first = ZzClawTextState::new(ZzClawTextFormat::Markdown, "first", cx);
+        let second = ZzClawTextState::new(ZzClawTextFormat::Plain, "second", cx);
+        let scope = ZzClawTextScope::default();
         scope.replace_members(vec![first.clone(), second.clone()]);
         TextFixture {
             first,
@@ -450,9 +450,9 @@ fn streaming_tail_selection_copies_original_range_and_outside_click_clears_highl
 fn streamed_literal_fence_growth_preserves_the_selected_payload(cx: &mut TestAppContext) {
     cx.update(gpui_kit::init);
     let fixture = cx.new(|cx| {
-        let first = NyaTextState::new(NyaTextFormat::Markdown, "first", cx);
-        let second = NyaTextState::new(NyaTextFormat::Plain, "  output  ", cx);
-        let scope = NyaTextScope::default();
+        let first = ZzClawTextState::new(ZzClawTextFormat::Markdown, "first", cx);
+        let second = ZzClawTextState::new(ZzClawTextFormat::Plain, "  output  ", cx);
+        let scope = ZzClawTextScope::default();
         scope.replace_members(vec![first.clone(), second.clone()]);
         TextFixture {
             first,
@@ -504,8 +504,8 @@ fn streamed_literal_fence_growth_preserves_the_selected_payload(cx: &mut TestApp
 }
 
 struct MenuTextFixture {
-    state: NyaTextState,
-    scope: NyaTextScope,
+    state: ZzClawTextState,
+    scope: ZzClawTextScope,
 }
 
 impl Render for MenuTextFixture {
@@ -513,14 +513,14 @@ impl Render for MenuTextFixture {
         let scope = self.scope.clone();
         div().w(px(280.)).h(px(200.)).child(
             self.scope.retain_selection(
-                self.scope.wrap(crate::NyaContextMenu::new_dynamic(
+                self.scope.wrap(crate::ZzClawContextMenu::new_dynamic(
                     div()
                         .debug_selector(|| "streaming-menu-text".into())
-                        .child(NyaSelectableText::from_state(&self.state)),
+                        .child(ZzClawSelectableText::from_state(&self.state)),
                     move |window, cx| {
                         let text = scope.selected_text(window, cx);
                         vec![
-                            crate::NyaMenuItem::action("Copy").on_click(move |_, _, cx| {
+                            crate::ZzClawMenuItem::action("Copy").on_click(move |_, _, cx| {
                                 cx.write_to_clipboard(gpui::ClipboardItem::new_string(
                                     text.clone(),
                                 ));
@@ -537,8 +537,8 @@ impl Render for MenuTextFixture {
 fn clicking_context_copy_preserves_streamed_selection(cx: &mut TestAppContext) {
     cx.update(gpui_kit::init);
     let fixture = cx.new(|cx| {
-        let state = NyaTextState::new(NyaTextFormat::Plain, "  selected  ", cx);
-        let scope = NyaTextScope::default();
+        let state = ZzClawTextState::new(ZzClawTextFormat::Plain, "  selected  ", cx);
+        let scope = ZzClawTextScope::default();
         scope.replace_members(vec![state.clone()]);
         MenuTextFixture { state, scope }
     });
@@ -585,9 +585,9 @@ fn reading_styles_keep_heading_hierarchy_and_code_size_when_zoomed() {
     for size in [12., 14., 16., 18., 20., 24.] {
         let rem = gpui::px(size);
         for style in [
-            super::NyaTextStyle::transcript(palette, true),
-            super::NyaTextStyle::note_preview(palette),
-            super::NyaTextStyle::note_runbook(palette),
+            super::ZzClawTextStyle::transcript(palette, true),
+            super::ZzClawTextStyle::note_preview(palette),
+            super::ZzClawTextStyle::note_runbook(palette),
         ] {
             let heading = |level| {
                 style
@@ -613,7 +613,7 @@ fn transcript_inline_code_is_readable_in_every_builtin_theme() {
     for &theme in crate::theme::APPEARANCE_THEME_IDS {
         let palette = crate::theme::theme_palette(theme);
         for answer in [true, false] {
-            let style = super::NyaTextStyle::transcript(palette, answer).0;
+            let style = super::ZzClawTextStyle::transcript(palette, answer).0;
             let inline_code = style.inline_code();
             let background = opaque_rgb(
                 inline_code
@@ -632,7 +632,7 @@ fn transcript_inline_code_is_readable_in_every_builtin_theme() {
 }
 
 struct ClampedCodeFixture {
-    state: NyaTextState,
+    state: ZzClawTextState,
     width: f32,
     max_lines: Option<usize>,
     layout_changes: usize,
@@ -641,7 +641,7 @@ struct ClampedCodeFixture {
 
 impl ClampedCodeFixture {
     fn new(source: &str, cx: &mut Context<Self>) -> Self {
-        let state = NyaTextState::new(NyaTextFormat::Code, source, cx);
+        let state = ZzClawTextState::new(ZzClawTextFormat::Code, source, cx);
         let observation = state.observe_layout(cx, |owner, cx| {
             owner.layout_changes += 1;
             cx.notify();
@@ -658,9 +658,9 @@ impl ClampedCodeFixture {
 
 impl Render for ClampedCodeFixture {
     fn render(&mut self, _: &mut gpui::Window, _: &mut Context<Self>) -> impl IntoElement {
-        let mut code = super::NyaSelectableCode::from_state(
+        let mut code = super::ZzClawSelectableCode::from_state(
             &self.state,
-            super::NyaTextStyle::default(),
+            super::ZzClawTextStyle::default(),
             Vec::new().into(),
         );
         if let Some(max_lines) = self.max_lines {

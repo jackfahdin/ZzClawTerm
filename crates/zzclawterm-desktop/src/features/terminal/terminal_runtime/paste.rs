@@ -5,7 +5,7 @@ use zzclawterm_core::terminal::editing::{EditIntent, plan_edit};
 use zzclawterm_core::terminal::input_tracker::apply_terminal_input_data_in_place;
 use zzclawterm_core::terminal_input_fanout_status;
 use zzclawterm_transport::SessionKind;
-use zzclawterm_ui::{NyaDocumentEditorEvent, NyaDocumentEditorState};
+use zzclawterm_ui::{ZzClawDocumentEditorEvent, ZzClawDocumentEditorState};
 use rust_i18n::t;
 use std::time::Instant;
 
@@ -143,7 +143,7 @@ impl ZzClawTermApp {
     ) {
         let text = normalize_paste_newlines(&text);
         let editor = cx.new(|cx| {
-            NyaDocumentEditorState::new_source_with_placeholder(
+            ZzClawDocumentEditorState::new_source_with_placeholder(
                 window,
                 cx,
                 text,
@@ -151,8 +151,8 @@ impl ZzClawTermApp {
                 t!("terminal.multiLinePasteTextPlaceholder").to_string(),
             )
         });
-        let subscription = cx.subscribe(&editor, |_, _, event: &NyaDocumentEditorEvent, cx| {
-            if matches!(event, NyaDocumentEditorEvent::Changed(_)) {
+        let subscription = cx.subscribe(&editor, |_, _, event: &ZzClawDocumentEditorEvent, cx| {
+            if matches!(event, ZzClawDocumentEditorEvent::Changed(_)) {
                 cx.notify();
             }
         });

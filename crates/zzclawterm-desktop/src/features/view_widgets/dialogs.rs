@@ -10,7 +10,7 @@ use gpui::{
     Subscription, Window, div,
 };
 use zzclawterm_ui::{
-    NyaConfirmDialog, NyaDialog, NyaDialogFooter, NyaDialogHandle, NyaDialogWindowExt,
+    ZzClawConfirmDialog, ZzClawDialog, ZzClawDialogFooter, ZzClawDialogHandle, ZzClawDialogWindowExt,
 };
 
 use crate::features::ZzClawTermApp;
@@ -110,7 +110,7 @@ impl AppDialogFooter {
 impl Render for AppDialogFooter {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl gpui::IntoElement {
         let busy = (self.busy)(self.app.read(cx));
-        NyaDialogFooter::new(self.cancel_label.clone(), self.action_label.clone())
+        ZzClawDialogFooter::new(self.cancel_label.clone(), self.action_label.clone())
             .disabled(busy && !self.cancel_while_busy)
             .action_disabled(busy)
             .loading(busy)
@@ -134,7 +134,7 @@ impl ZzClawTermApp {
         on_choice: impl Fn(zzclawterm_core::x11::X11PreparationChoice) + 'static,
         window: &mut Window,
         cx: &mut Context<Self>,
-    ) -> NyaDialogHandle {
+    ) -> ZzClawDialogHandle {
         use zzclawterm_core::x11::X11PreparationChoice;
         let on_choice = Rc::new(on_choice);
         let on_cancel = on_choice.clone();
@@ -203,7 +203,7 @@ impl ZzClawTermApp {
         spec: (String, f32, String, R, S, C),
         window: &mut Window,
         cx: &mut Context<Self>,
-    ) -> NyaDialogHandle
+    ) -> ZzClawDialogHandle
     where
         R: Fn(&mut ZzClawTermApp, &mut Window, &mut Context<ZzClawTermApp>) -> AnyElement + 'static,
         S: Fn(&mut ZzClawTermApp, &mut Window, &mut Context<ZzClawTermApp>) -> bool + 'static,
@@ -222,9 +222,9 @@ impl ZzClawTermApp {
             let cancel_app = app.clone();
             let on_submit = on_submit.clone();
             let on_cancel = on_cancel.clone();
-            NyaConfirmDialog::new(
+            ZzClawConfirmDialog::new(
                 dialog.title(title.clone()).width(width),
-                NyaDialogFooter::new(cancel_label.clone(), action_label.clone()),
+                ZzClawDialogFooter::new(cancel_label.clone(), action_label.clone()),
             )
             .content(content.clone())
             .on_confirm(move |_, window, cx| {
@@ -252,7 +252,7 @@ impl ZzClawTermApp {
         let (title, width, action_label, render, save, cancel) = spec;
         let pending = Rc::new(Cell::new(false));
         let busy = pending.clone();
-        let identity = Rc::new(RefCell::new(None::<NyaDialogHandle>));
+        let identity = Rc::new(RefCell::new(None::<ZzClawDialogHandle>));
         let submit_identity = identity.clone();
         let handle = self.open_guarded_form_dialog_impl(
             (
@@ -314,7 +314,7 @@ impl ZzClawTermApp {
         spec: (String, f32, String, R, S, C, B),
         window: &mut Window,
         cx: &mut Context<Self>,
-    ) -> NyaDialogHandle
+    ) -> ZzClawDialogHandle
     where
         R: Fn(&mut ZzClawTermApp, &mut Window, &mut Context<ZzClawTermApp>) -> AnyElement + 'static,
         S: Fn(&mut ZzClawTermApp, &mut Window, &mut Context<ZzClawTermApp>) -> bool + 'static,
@@ -330,7 +330,7 @@ impl ZzClawTermApp {
         cancel_while_busy: bool,
         window: &mut Window,
         cx: &mut Context<Self>,
-    ) -> NyaDialogHandle
+    ) -> ZzClawDialogHandle
     where
         T: IntoElement + Clone + 'static,
         R: Fn(&mut ZzClawTermApp, &mut Window, &mut Context<ZzClawTermApp>) -> AnyElement + 'static,
@@ -375,7 +375,7 @@ impl ZzClawTermApp {
             let cancel_busy = busy.clone();
             let on_submit = on_submit.clone();
             let on_cancel = on_cancel.clone();
-            let button_props = NyaDialogFooter::new(cancel_label.clone(), action_label.clone());
+            let button_props = ZzClawDialogFooter::new(cancel_label.clone(), action_label.clone());
             let dialog_width = if cancel_while_busy {
                 width
                     .min(f32::from(window.viewport_size().width) - 24.)
@@ -383,7 +383,7 @@ impl ZzClawTermApp {
             } else {
                 width
             };
-            NyaDialog::confirm_with_footer(
+            ZzClawDialog::confirm_with_footer(
                 dialog
                     .title(title.clone())
                     .width(dialog_width)
@@ -490,7 +490,7 @@ impl ZzClawTermApp {
             let cancel_app = app.clone();
             let on_confirm = on_confirm.clone();
             let on_cancel = on_cancel.clone();
-            let footer = NyaDialogFooter::new(cancel_label.clone(), action_label.clone());
+            let footer = ZzClawDialogFooter::new(cancel_label.clone(), action_label.clone());
             let footer = if options.danger {
                 footer.danger()
             } else {
@@ -501,7 +501,7 @@ impl ZzClawTermApp {
             } else {
                 footer
             };
-            NyaConfirmDialog::new(dialog.title(title.clone()).width(480.).padding(24.), footer)
+            ZzClawConfirmDialog::new(dialog.title(title.clone()).width(480.).padding(24.), footer)
                 .content(div().child(message.clone()))
                 .on_confirm(move |_, window, cx| {
                     confirm_app

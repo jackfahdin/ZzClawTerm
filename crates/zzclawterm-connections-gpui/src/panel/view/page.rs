@@ -10,7 +10,7 @@ use gpui::{
     px, rgb, svg, uniform_list,
 };
 use zzclawterm_ui::{
-    NyaContextMenu, NyaDropdownMenu, NyaScrollable, NyaScrollbarAxis, NyaSearchInput,
+    ZzClawContextMenu, ZzClawDropdownMenu, ZzClawScrollable, ZzClawScrollbarAxis, ZzClawSearchInput,
 };
 
 use crate::panel::interaction::ConnectionDragPayload;
@@ -279,7 +279,7 @@ pub(crate) fn connections_panel(
     // One `Scrollbar` for both is the right shape here - a shared reveal state
     // matches a single scroll surface, and the vendor skips painting an axis
     // whose content fits.
-    let list = list.scrollbar(&list_scroll, NyaScrollbarAxis::Both);
+    let list = list.scrollbar(&list_scroll, ZzClawScrollbarAxis::Both);
     // One context menu for the whole list, aimed by whatever the press landed
     // on. Rows and group headers re-aim it from their own capture handlers,
     // which run inside this one, so the reset here is what a press on empty
@@ -291,7 +291,7 @@ pub(crate) fn connections_panel(
     //
     // Resolve current targets through the host only when the menu opens.
     let menu_app = panel.menu_provider();
-    let list = NyaContextMenu::new_dynamic(
+    let list = ZzClawContextMenu::new_dynamic(
         list.capture_any_mouse_down(cx.listener(|panel, event: &MouseDownEvent, _, cx| {
             if event.button == MouseButton::Right {
                 panel.dispatch(A::PrepareListMenu, None, cx);
@@ -561,7 +561,7 @@ fn connections_search_bar(
     // Built when the menu opens, not on every frame that draws this strip. The
     // host freezes current targets and supplies typed action handlers.
     let more_menu_app = panel.menu_provider();
-    let more_menu = NyaDropdownMenu::new("connections-more")
+    let more_menu = ZzClawDropdownMenu::new("connections-more")
         .icon("icons/conn/more.svg")
         .icon_size(px(14.))
         .tooltip(t!("common.more"))
@@ -569,7 +569,7 @@ fn connections_search_bar(
         .items_dynamic(move |_, cx| more_menu_app(ConnectionMenuKind::More, cx))
         .on_trigger(|_, _, cx| cx.stop_propagation());
     let search_key_restore_focus = panel.focus_handle().clone();
-    let search_input = NyaSearchInput::new("connection-search-input", &search_field).on_key_down(
+    let search_input = ZzClawSearchInput::new("connection-search-input", &search_field).on_key_down(
         cx.listener(move |panel, event: &KeyDownEvent, window, cx| {
             let event = event.clone();
             panel.dispatch(

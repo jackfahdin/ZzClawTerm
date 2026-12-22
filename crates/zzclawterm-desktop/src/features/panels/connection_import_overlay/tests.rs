@@ -5,7 +5,7 @@ use gpui::{
     Styled as _, TestAppContext, VisualTestContext, Window, div,
 };
 use zzclawterm_core::test_support::TestTempDir;
-use zzclawterm_ui::{NyaDialogWindowExt as _, NyaInputKind, nya_root};
+use zzclawterm_ui::{ZzClawDialogWindowExt as _, ZzClawInputKind, nya_root};
 
 use crate::features::ZzClawTermApp;
 use crate::features::connections::MobaImportSlot;
@@ -98,7 +98,7 @@ fn mobaxterm_password_prompt_masks_focuses_and_cancels_without_writing(cx: &mut 
             .existing_text_input("mobaxterm-password.value")
             .unwrap();
         assert!(field.read(cx).is_masked());
-        assert_eq!(field.read(cx).input_kind(), NyaInputKind::Secret);
+        assert_eq!(field.read(cx).input_kind(), ZzClawInputKind::Secret);
         assert!(field.read(cx).component_focus_handle(cx).is_focused(window));
         field
     });
@@ -284,7 +284,7 @@ fn windterm_password_prompt_masks_focuses_and_cancels_without_writing(cx: &mut T
             .existing_text_input("windterm-password.value")
             .unwrap();
         assert!(field.read(cx).is_masked());
-        assert_eq!(field.read(cx).input_kind(), NyaInputKind::Secret);
+        assert_eq!(field.read(cx).input_kind(), ZzClawInputKind::Secret);
         assert!(field.read(cx).component_focus_handle(cx).is_focused(window));
         field
     });

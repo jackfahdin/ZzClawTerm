@@ -2,7 +2,7 @@
 use gpui::{App, Context, Menu, MenuItem, OsAction, SystemMenuType};
 use zzclawterm_core::WorkspaceId;
 use zzclawterm_core::app_identity::AppFlavor;
-use zzclawterm_ui::{NyaCopy, NyaCut, NyaPaste, NyaRedo, NyaSelectAll, NyaUndo};
+use zzclawterm_ui::{ZzClawCopy, ZzClawCut, ZzClawPaste, ZzClawRedo, ZzClawSelectAll, ZzClawUndo};
 use rust_i18n::t;
 
 #[cfg(target_os = "macos")]
@@ -222,15 +222,15 @@ impl NativeMenuProjection {
         let edit = Menu::new(self.edit_labels[0].clone())
             .items(
                 [
-                    MenuItem::os_action(self.edit_labels[1].clone(), NyaUndo, OsAction::Undo),
-                    MenuItem::os_action(self.edit_labels[2].clone(), NyaRedo, OsAction::Redo),
+                    MenuItem::os_action(self.edit_labels[1].clone(), ZzClawUndo, OsAction::Undo),
+                    MenuItem::os_action(self.edit_labels[2].clone(), ZzClawRedo, OsAction::Redo),
                     MenuItem::separator(),
-                    MenuItem::os_action(self.edit_labels[3].clone(), NyaCut, OsAction::Cut),
-                    MenuItem::os_action(self.edit_labels[4].clone(), NyaCopy, OsAction::Copy),
-                    MenuItem::os_action(self.edit_labels[5].clone(), NyaPaste, OsAction::Paste),
+                    MenuItem::os_action(self.edit_labels[3].clone(), ZzClawCut, OsAction::Cut),
+                    MenuItem::os_action(self.edit_labels[4].clone(), ZzClawCopy, OsAction::Copy),
+                    MenuItem::os_action(self.edit_labels[5].clone(), ZzClawPaste, OsAction::Paste),
                     MenuItem::os_action(
                         self.edit_labels[6].clone(),
-                        NyaSelectAll,
+                        ZzClawSelectAll,
                         OsAction::SelectAll,
                     ),
                 ]

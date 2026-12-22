@@ -9,14 +9,14 @@ use gpui_kit::component::input::{
     InputEvent, Redo, RopeExt, Undo,
 };
 
-use crate::document_snapshot::NyaDocumentSnapshot;
+use crate::document_snapshot::ZzClawDocumentSnapshot;
 use crate::input_focus::{preserve_nya_input_focus_on_pointer_down, register_nya_input_focus};
 
 pub mod language;
 
 /// A source edit planned against a caller-validated document snapshot.
 #[derive(Clone)]
-pub struct NyaDocumentEdit {
+pub struct ZzClawDocumentEdit {
     pub replace_range: Range<usize>,
     pub replacement: String,
     pub selected_after: Range<usize>,
@@ -24,7 +24,7 @@ pub struct NyaDocumentEdit {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum NyaDocumentEditError {
+pub enum ZzClawDocumentEditError {
     NotEditable,
     CompositionActive,
     InvalidRange,
@@ -33,19 +33,19 @@ pub enum NyaDocumentEditError {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct NyaDocumentViewportChanged;
+pub struct ZzClawDocumentViewportChanged;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub struct NyaSourceViewportAnchor {
+pub struct ZzClawSourceViewportAnchor {
     pub offset: usize,
     pub row_fraction: f32,
     pub layout_version: usize,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub enum NyaDocumentEditorEvent {
-    Changed(NyaDocumentSnapshot),
-    Blurred(NyaDocumentSnapshot),
+pub enum ZzClawDocumentEditorEvent {
+    Changed(ZzClawDocumentSnapshot),
+    Blurred(ZzClawDocumentSnapshot),
     /// Selection or editing capabilities changed; paint-only notifications do not emit this.
     Updated,
 }
@@ -54,7 +54,7 @@ pub enum NyaDocumentEditorEvent {
 ///
 /// This type is the stable ZzClawTerm boundary around gpui-kit's editor;
 /// desktop features never need to import gpui-kit directly.
-pub struct NyaDocumentEditorState {
+pub struct ZzClawDocumentEditorState {
     editor: Entity<EditorState>,
     subscription: Subscription,
     observation: Subscription,
@@ -67,7 +67,7 @@ pub struct NyaDocumentEditorState {
     font: Option<Font>,
 }
 
-impl NyaDocumentEditorState {
+impl ZzClawDocumentEditorState {
     pub fn new(
         window: &mut Window,
         cx: &mut Context<Self>,
@@ -141,12 +141,12 @@ impl NyaDocumentEditorState {
                     {
                         return;
                     }
-                    cx.emit(NyaDocumentEditorEvent::Changed(
-                        NyaDocumentSnapshot::from_rope(editor.read(cx).text()),
+                    cx.emit(ZzClawDocumentEditorEvent::Changed(
+                        ZzClawDocumentSnapshot::from_rope(editor.read(cx).text()),
                     ));
                 }
-                InputEvent::Blur => cx.emit(NyaDocumentEditorEvent::Blurred(
-                    NyaDocumentSnapshot::from_rope(editor.read(cx).text()),
+                InputEvent::Blur => cx.emit(ZzClawDocumentEditorEvent::Blurred(
+                    ZzClawDocumentSnapshot::from_rope(editor.read(cx).text()),
                 )),
                 InputEvent::Focus | InputEvent::PressEnter { .. } => {}
             },
@@ -156,12 +156,12 @@ impl NyaDocumentEditorState {
             let selection = editing_observation(editor.read(cx));
             if this.observed_selection != selection {
                 this.observed_selection = selection;
-                cx.emit(NyaDocumentEditorEvent::Updated);
+                cx.emit(ZzClawDocumentEditorEvent::Updated);
             }
             cx.notify();
         });
         let viewport_subscription = cx.subscribe(&editor, |_, _, _: &EditorViewportChanged, cx| {
-            cx.emit(NyaDocumentViewportChanged);
+            cx.emit(ZzClawDocumentViewportChanged);
         });
         Self {
             editor,
@@ -234,7 +234,7 @@ impl NyaDocumentEditorState {
         self.editor.read(cx).text() == content
     }
 
-    pub fn snapshot_equals(&self, content: &NyaDocumentSnapshot, cx: &App) -> bool {
+    pub fn snapshot_equals(&self, content: &ZzClawDocumentSnapshot, cx: &App) -> bool {
         if let Some(pending) = &self.pending_content {
             return content == &pending.as_ref();
         }
@@ -266,11 +266,11 @@ impl NyaDocumentEditorState {
             .update(cx, |editor, cx| editor.track_viewport_changes(enabled, cx));
     }
 
-    pub fn source_viewport_anchor(&self, cx: &App) -> Option<NyaSourceViewportAnchor> {
+    pub fn source_viewport_anchor(&self, cx: &App) -> Option<ZzClawSourceViewportAnchor> {
         self.editor
             .read(cx)
             .source_viewport_anchor()
-            .map(|anchor| NyaSourceViewportAnchor {
+            .map(|anchor| ZzClawSourceViewportAnchor {
                 offset: anchor.offset(),
                 row_fraction: anchor.row_fraction(),
                 layout_version: anchor.layout_version(),
@@ -330,8 +330,8 @@ impl NyaDocumentEditorState {
         });
     }
 
-    pub fn snapshot(&self, cx: &App) -> NyaDocumentSnapshot {
-        NyaDocumentSnapshot::from_rope(self.editor.read(cx).text())
+    pub fn snapshot(&self, cx: &App) -> ZzClawDocumentSnapshot {
+        ZzClawDocumentSnapshot::from_rope(self.editor.read(cx).text())
     }
 
     /// Locations use one-based Unicode scalar columns, matching source diagnostics.
@@ -401,7 +401,7 @@ impl NyaDocumentEditorState {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        let edit = NyaDocumentEdit {
+        let edit = ZzClawDocumentEdit {
             replace_range: self.selected_range(cx),
             replacement,
             selected_after,
@@ -414,15 +414,15 @@ impl NyaDocumentEditorState {
 
     pub fn apply_edit_transaction(
         &mut self,
-        edit: NyaDocumentEdit,
+        edit: ZzClawDocumentEdit,
         window: &mut Window,
         cx: &mut Context<Self>,
-    ) -> Result<(), NyaDocumentEditError> {
+    ) -> Result<(), ZzClawDocumentEditError> {
         if self.read_only {
-            return Err(NyaDocumentEditError::NotEditable);
+            return Err(ZzClawDocumentEditError::NotEditable);
         }
         if self.pending_content.is_some() {
-            return Err(NyaDocumentEditError::PendingContent);
+            return Err(ZzClawDocumentEditError::PendingContent);
         }
         let edit = EditorEdit::new(
             edit.replace_range,
@@ -434,10 +434,10 @@ impl NyaDocumentEditorState {
                 editor.apply_edit_transaction(edit, window, cx)
             })
             .map_err(|error| match error {
-                EditorEditError::NotEditable => NyaDocumentEditError::NotEditable,
-                EditorEditError::CompositionActive => NyaDocumentEditError::CompositionActive,
-                EditorEditError::InvalidSelection => NyaDocumentEditError::InvalidSelection,
-                _ => NyaDocumentEditError::InvalidRange,
+                EditorEditError::NotEditable => ZzClawDocumentEditError::NotEditable,
+                EditorEditError::CompositionActive => ZzClawDocumentEditError::CompositionActive,
+                EditorEditError::InvalidSelection => ZzClawDocumentEditError::InvalidSelection,
+                _ => ZzClawDocumentEditError::InvalidRange,
             })
     }
 
@@ -461,8 +461,8 @@ impl NyaDocumentEditorState {
     }
 }
 
-impl EventEmitter<NyaDocumentEditorEvent> for NyaDocumentEditorState {}
-impl EventEmitter<NyaDocumentViewportChanged> for NyaDocumentEditorState {}
+impl EventEmitter<ZzClawDocumentEditorEvent> for ZzClawDocumentEditorState {}
+impl EventEmitter<ZzClawDocumentViewportChanged> for ZzClawDocumentEditorState {}
 
 fn editing_observation(editor: &EditorState) -> (Range<usize>, bool, bool, bool, bool) {
     (
@@ -474,13 +474,13 @@ fn editing_observation(editor: &EditorState) -> (Range<usize>, bool, bool, bool,
     )
 }
 
-impl Focusable for NyaDocumentEditorState {
+impl Focusable for ZzClawDocumentEditorState {
     fn focus_handle(&self, cx: &App) -> FocusHandle {
         self.editor.read(cx).focus_handle(cx)
     }
 }
 
-impl Render for NyaDocumentEditorState {
+impl Render for ZzClawDocumentEditorState {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let _keep_subscription_alive = &self.subscription;
         let _keep_observation_alive = &self.observation;
@@ -512,19 +512,19 @@ impl Render for NyaDocumentEditorState {
 }
 
 #[derive(IntoElement)]
-pub struct NyaDocumentEditor {
-    state: Entity<NyaDocumentEditorState>,
+pub struct ZzClawDocumentEditor {
+    state: Entity<ZzClawDocumentEditorState>,
 }
 
-impl NyaDocumentEditor {
-    pub fn new(state: &Entity<NyaDocumentEditorState>) -> Self {
+impl ZzClawDocumentEditor {
+    pub fn new(state: &Entity<ZzClawDocumentEditorState>) -> Self {
         Self {
             state: state.clone(),
         }
     }
 }
 
-impl gpui::RenderOnce for NyaDocumentEditor {
+impl gpui::RenderOnce for ZzClawDocumentEditor {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         div().size_full().min_h_0().min_w_0().child(self.state)
     }
@@ -532,14 +532,14 @@ impl gpui::RenderOnce for NyaDocumentEditor {
 
 #[cfg(test)]
 mod tests {
-    use super::{NyaDocumentEditorEvent, NyaDocumentEditorState};
-    use crate::document_snapshot::NyaDocumentSnapshot;
+    use super::{ZzClawDocumentEditorEvent, ZzClawDocumentEditorState};
+    use crate::document_snapshot::ZzClawDocumentSnapshot;
     use crate::root::nya_root;
     use gpui::{AppContext as _, Focusable as _, Modifiers, MouseButton, TestAppContext};
 
     #[gpui::test]
     fn source_scroll_geometry_respects_soft_wrap_and_preserves_selection(cx: &mut TestAppContext) {
-        use super::{NyaDocumentEdit, NyaDocumentViewportChanged};
+        use super::{ZzClawDocumentEdit, ZzClawDocumentViewportChanged};
         use std::{cell::Cell, rc::Rc};
 
         cx.update(gpui_kit::init);
@@ -547,14 +547,14 @@ mod tests {
         let second_start = first.len() + 1;
         let content = format!("{first}\n{}", "another line\n".repeat(200));
         let (document, window_cx) = cx.add_window_view(|window, cx| {
-            let mut document = NyaDocumentEditorState::new_source(window, cx, content, "plain");
+            let mut document = ZzClawDocumentEditorState::new_source(window, cx, content, "plain");
             document.track_viewport_changes(true, cx);
             document
         });
         let count = Rc::new(Cell::new(0));
         let observed = count.clone();
         let _subscription = window_cx.update(|_, cx| {
-            cx.subscribe(&document, move |_, _: &NyaDocumentViewportChanged, _| {
+            cx.subscribe(&document, move |_, _: &ZzClawDocumentViewportChanged, _| {
                 observed.set(observed.get() + 1)
             })
         });
@@ -572,7 +572,7 @@ mod tests {
             document.update(cx, |document, cx| {
                 document
                     .apply_edit_transaction(
-                        NyaDocumentEdit {
+                        ZzClawDocumentEdit {
                             replace_range: 0..0,
                             replacement: String::new(),
                             selected_after: 0..4,
@@ -610,7 +610,7 @@ mod tests {
         cx.update(gpui_kit::init);
         let (document, cx) = cx.add_window_view(|window, cx| {
             let mut document =
-                NyaDocumentEditorState::new_source(window, cx, "print(123)", "plain");
+                ZzClawDocumentEditorState::new_source(window, cx, "print(123)", "plain");
             document.set_read_only(true, cx);
             document
         });
@@ -648,7 +648,7 @@ mod tests {
         cx.update(gpui_kit::init);
         let script = "if [ -n \"$HOME\" ]; then\n  echo \"你好 $HOME\" # 注释\nfi";
         let (document, cx) = cx.add_window_view(|window, cx| {
-            NyaDocumentEditorState::new_source_with_placeholder(
+            ZzClawDocumentEditorState::new_source_with_placeholder(
                 window,
                 cx,
                 script,
@@ -688,7 +688,7 @@ mod tests {
         let mut document = None;
         let (_, cx) = cx.add_window_view(|window, cx| {
             let editor = cx.new(|cx| {
-                NyaDocumentEditorState::new_source(window, cx, "line\n".repeat(500), "plain")
+                ZzClawDocumentEditorState::new_source(window, cx, "line\n".repeat(500), "plain")
             });
             document = Some(editor.clone());
             nya_root(editor, window, cx)
@@ -753,7 +753,7 @@ mod tests {
         let mut document = None;
         let (_, cx) = cx.add_window_view(|window, cx| {
             let editor = cx.new(|cx| {
-                NyaDocumentEditorState::new_source(
+                ZzClawDocumentEditorState::new_source(
                     window,
                     cx,
                     "abcdefghij\nklmnopqrst\nuvwxyz",
@@ -787,7 +787,7 @@ mod tests {
         let mut document = None;
         let (_, cx) = cx.add_window_view(|window, cx| {
             let editor = cx.new(|cx| {
-                NyaDocumentEditorState::new_source(
+                ZzClawDocumentEditorState::new_source(
                     window,
                     cx,
                     "abcdefghij\nklmnopqrst\nuvwxyz",
@@ -820,12 +820,12 @@ mod tests {
     fn queued_replacement_is_compared_before_the_next_render(cx: &mut TestAppContext) {
         cx.update(gpui_kit::init);
         let (document, window_cx) =
-            cx.add_window_view(|window, cx| NyaDocumentEditorState::new(window, cx, "original"));
+            cx.add_window_view(|window, cx| ZzClawDocumentEditorState::new(window, cx, "original"));
         window_cx.update(|_, cx| {
             document.update(cx, |document, cx| {
                 document.set_content("reload", cx);
                 assert!(document.content_equals("reload", cx));
-                assert!(!document.snapshot_equals(&NyaDocumentSnapshot::from("original"), cx));
+                assert!(!document.snapshot_equals(&ZzClawDocumentSnapshot::from("original"), cx));
                 document.set_content("original", cx);
             });
         });
@@ -837,13 +837,13 @@ mod tests {
     fn document_snapshots_preserve_undo_and_utf8_cursor_positions(cx: &mut TestAppContext) {
         cx.update(gpui_kit::init);
         let (document, window_cx) =
-            cx.add_window_view(|window, cx| NyaDocumentEditorState::new(window, cx, "中\r\n🙂"));
+            cx.add_window_view(|window, cx| ZzClawDocumentEditorState::new(window, cx, "中\r\n🙂"));
         window_cx.update(|window, cx| {
             document.update(cx, |document, cx| {
                 document.move_cursor_to_end(cx);
                 document.apply_edit("猫".to_string(), 12..12, window, cx);
                 assert_eq!(document.cursor_position(cx), (2, 3));
-                let snapshot = NyaDocumentSnapshot::from_rope(document.editor.read(cx).text());
+                let snapshot = ZzClawDocumentSnapshot::from_rope(document.editor.read(cx).text());
                 assert!(document.snapshot_equals(&snapshot, cx));
                 document.undo(window, cx);
             });
@@ -860,12 +860,12 @@ mod tests {
     fn visual_editor_notifications_do_not_emit_document_activity(cx: &mut TestAppContext) {
         cx.update(gpui_kit::init);
         let (document, window_cx) =
-            cx.add_window_view(|window, cx| NyaDocumentEditorState::new(window, cx, "hello"));
+            cx.add_window_view(|window, cx| ZzClawDocumentEditorState::new(window, cx, "hello"));
         let events = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
         window_cx.update(|_, cx| {
             document.update(cx, |_, cx| {
                 let collected = events.clone();
-                cx.subscribe(&document, move |_, _, event: &NyaDocumentEditorEvent, _| {
+                cx.subscribe(&document, move |_, _, event: &ZzClawDocumentEditorEvent, _| {
                     collected.lock().unwrap().push(event.clone());
                 })
                 .detach();
@@ -891,7 +891,7 @@ mod tests {
             events
                 .lock()
                 .unwrap()
-                .contains(&NyaDocumentEditorEvent::Changed("edited".into()))
+                .contains(&ZzClawDocumentEditorEvent::Changed("edited".into()))
         );
         events.lock().unwrap().clear();
         window_cx.update(|_, cx| {
@@ -902,7 +902,7 @@ mod tests {
         window_cx.run_until_parked();
         assert_eq!(
             *events.lock().unwrap(),
-            vec![NyaDocumentEditorEvent::Updated]
+            vec![ZzClawDocumentEditorEvent::Updated]
         );
     }
 }

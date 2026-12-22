@@ -2,7 +2,7 @@ use super::{Manager, Operation, Review};
 use crate::features::{ZzClawTermApp, text_inputs::TextInputSetup};
 use gpui::{AnyElement, Context, IntoElement, Window, div, prelude::*, px, rgb};
 use zzclawterm_core::ai::{AiAgentKind, AiMessageRole, skills::Skill};
-use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaDialogWindowExt as _};
+use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawDialogWindowExt as _};
 use rust_i18n::t;
 
 impl ZzClawTermApp {
@@ -117,7 +117,7 @@ impl ZzClawTermApp {
                 .gap_2()
                 .justify_end()
                 .child(
-                    NyaButton::new(
+                    ZzClawButton::new(
                         "skill-leave",
                         t!(if discard {
                             "common.confirm"
@@ -135,7 +135,7 @@ impl ZzClawTermApp {
                     })),
                 )
                 .when(discard, |row| {
-                    row.child(NyaButton::new("skill-stay", t!("common.back")).on_click(
+                    row.child(ZzClawButton::new("skill-stay", t!("common.back")).on_click(
                         cx.listener(|app, _, _, cx| {
                             if let Some(m) = app.ai.skills.dialog.as_mut()
                                 && let Some(e) = m.editing.as_mut()
@@ -155,7 +155,7 @@ impl ZzClawTermApp {
                         && m.generation.is_none(),
                     |row| {
                         row.child(
-                            NyaButton::new(
+                            ZzClawButton::new(
                                 "skill-save",
                                 t!(if confirm {
                                     "skills.confirmUpdate"
@@ -163,7 +163,7 @@ impl ZzClawTermApp {
                                     "common.save"
                                 }),
                             )
-                            .variant(NyaButtonVariant::Primary)
+                            .variant(ZzClawButtonVariant::Primary)
                             .disabled(busy || !ready)
                             .on_click(cx.listener(|app, _, _, cx| {
                                 if let Some(e) = app
@@ -230,14 +230,14 @@ impl ZzClawTermApp {
                     .flex_wrap()
                     .gap_2()
                     .child(
-                        NyaButton::new("skill-generate", t!("skills.fromChat"))
+                        ZzClawButton::new("skill-generate", t!("skills.fromChat"))
                             .small()
-                            .variant(NyaButtonVariant::Primary)
+                            .variant(ZzClawButtonVariant::Primary)
                             .disabled(busy || !self.can_generate_skill())
                             .on_click(cx.listener(|app, _, _, cx| app.prepare_skill(None, cx))),
                     )
                     .child(
-                        NyaButton::new("note-generate", t!("skills.summarize"))
+                        ZzClawButton::new("note-generate", t!("skills.summarize"))
                             .small()
                             .disabled(busy || !self.can_generate_skill())
                             .on_click(cx.listener(|app, _, _, cx| {
@@ -246,7 +246,7 @@ impl ZzClawTermApp {
                             })),
                     )
                     .child(
-                        NyaButton::new("skill-new", t!("skills.new"))
+                        ZzClawButton::new("skill-new", t!("skills.new"))
                             .small()
                             .disabled(busy)
                             .on_click(cx.listener(|app, _, _, cx| {
@@ -254,13 +254,13 @@ impl ZzClawTermApp {
                             })),
                     )
                     .child(
-                        NyaButton::new("skill-import", t!("skills.import"))
+                        ZzClawButton::new("skill-import", t!("skills.import"))
                             .small()
                             .disabled(busy)
                             .on_click(cx.listener(|app, _, _, cx| app.skill_file_picker(None, cx))),
                     )
                     .child(
-                        NyaButton::new("skill-folder", t!("skills.folder"))
+                        ZzClawButton::new("skill-folder", t!("skills.folder"))
                             .small()
                             .disabled(busy)
                             .on_click(
@@ -268,7 +268,7 @@ impl ZzClawTermApp {
                             ),
                     )
                     .child(
-                        NyaButton::new("skill-refresh", t!("common.refresh"))
+                        ZzClawButton::new("skill-refresh", t!("common.refresh"))
                             .small()
                             .disabled(busy)
                             .on_click(
@@ -297,7 +297,7 @@ impl ZzClawTermApp {
             .and_then(|m| m.saved_note.clone())
         {
             body = body.child(
-                NyaButton::new("open-summary", t!("skills.openNote")).on_click(cx.listener(
+                ZzClawButton::new("open-summary", t!("skills.openNote")).on_click(cx.listener(
                     move |app, _, window, cx| {
                         if app.leave_skills(cx) {
                             window.close_nya_dialog(cx);
@@ -350,7 +350,7 @@ impl ZzClawTermApp {
                                     .child(scope),
                             )
                             .child(
-                                NyaButton::new(format!("use-{name}"), format!("/{name}"))
+                                ZzClawButton::new(format!("use-{name}"), format!("/{name}"))
                                     .small()
                                     .disabled(
                                         busy || !can_use || !doc.available(connection.as_deref()),
@@ -395,7 +395,7 @@ impl ZzClawTermApp {
                             .gap_1()
                             .flex_wrap()
                             .child(
-                                NyaButton::new(format!("edit-{}", doc.name), t!("common.edit"))
+                                ZzClawButton::new(format!("edit-{}", doc.name), t!("common.edit"))
                                     .small()
                                     .disabled(busy)
                                     .on_click(cx.listener(move |app, _, _, cx| {
@@ -403,7 +403,7 @@ impl ZzClawTermApp {
                                     })),
                             )
                             .child(
-                                NyaButton::new(
+                                ZzClawButton::new(
                                     format!("enable-{}", doc.name),
                                     t!(if doc.enabled {
                                         "skills.disable"
@@ -428,7 +428,7 @@ impl ZzClawTermApp {
                                 )),
                             )
                             .child(
-                                NyaButton::new(format!("export-{}", doc.name), t!("skills.export"))
+                                ZzClawButton::new(format!("export-{}", doc.name), t!("skills.export"))
                                     .small()
                                     .disabled(busy)
                                     .on_click(cx.listener(move |app, _, _, cx| {
@@ -436,7 +436,7 @@ impl ZzClawTermApp {
                                     })),
                             )
                             .child(
-                                NyaButton::new(
+                                ZzClawButton::new(
                                     format!("delete-{}", doc.name),
                                     t!(if confirm {
                                         "skills.confirmDelete"
@@ -447,9 +447,9 @@ impl ZzClawTermApp {
                                 .small()
                                 .disabled(busy)
                                 .variant(if confirm {
-                                    NyaButtonVariant::Danger
+                                    ZzClawButtonVariant::Danger
                                 } else {
-                                    NyaButtonVariant::Ghost
+                                    ZzClawButtonVariant::Ghost
                                 })
                                 .on_click(cx.listener(
                                     move |app, _, _, cx| {
@@ -470,7 +470,7 @@ impl ZzClawTermApp {
                             )
                             .when(confirm, |row| {
                                 row.child(
-                                    NyaButton::new("skill-undo-delete", t!("common.cancel"))
+                                    ZzClawButton::new("skill-undo-delete", t!("common.cancel"))
                                         .small()
                                         .on_click(cx.listener(|app, _, _, cx| {
                                             if let Some(m) = &mut app.ai.skills.dialog {
@@ -511,15 +511,15 @@ impl ZzClawTermApp {
                     .flex_wrap()
                     .gap_2()
                     .children([true, false].map(|all| {
-                        NyaButton::new(
+                        ZzClawButton::new(
                             format!("skill-whole-{all}"),
                             t!(if all { "skills.whole" } else { "skills.turn" }),
                         )
                         .small()
                         .variant(if all == whole {
-                            NyaButtonVariant::Primary
+                            ZzClawButtonVariant::Primary
                         } else {
-                            NyaButtonVariant::Secondary
+                            ZzClawButtonVariant::Secondary
                         })
                         .on_click(cx.listener(move |app, _, _, cx| {
                             if let Some(s) = app
@@ -536,7 +536,7 @@ impl ZzClawTermApp {
                         }))
                     }))
                     .child(
-                        NyaButton::new(
+                        ZzClawButton::new(
                             "skill-extract",
                             t!(if regenerate {
                                 "skills.regenerate"
@@ -606,7 +606,7 @@ impl ZzClawTermApp {
         }
         body.child(div().flex().gap_2().children([false, true].map(|local| {
             let id = current.clone();
-            NyaButton::new(
+            ZzClawButton::new(
                 format!("skill-scope-{local}"),
                 t!(if local {
                     "skills.connection"
@@ -616,9 +616,9 @@ impl ZzClawTermApp {
             )
             .small()
             .variant(if scoped == local {
-                NyaButtonVariant::Primary
+                ZzClawButtonVariant::Primary
             } else {
-                NyaButtonVariant::Secondary
+                ZzClawButtonVariant::Secondary
             })
             .disabled(local && id.is_none())
             .on_click(cx.listener(move |app, _, _, cx| {

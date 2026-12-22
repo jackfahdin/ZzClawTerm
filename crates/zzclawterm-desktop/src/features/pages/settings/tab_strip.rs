@@ -2,8 +2,8 @@ use gpui::{
     Context, FontWeight, IntoElement, MouseButton, SharedString, div, prelude::*, px, rgb, rgba,
     svg,
 };
-use zzclawterm_ui::tab_close::NyaTabCloseButton;
-use zzclawterm_ui::{NyaContextMenu, NyaMenuItem, NyaTooltip};
+use zzclawterm_ui::tab_close::ZzClawTabCloseButton;
+use zzclawterm_ui::{ZzClawContextMenu, ZzClawMenuItem, ZzClawTooltip};
 use rust_i18n::t;
 
 use crate::features::ZzClawTermApp;
@@ -86,7 +86,7 @@ impl ZzClawTermApp {
             })
             .cursor_default()
             .hover(move |this| this.bg(hover_bg))
-            .tooltip(move |window, cx| NyaTooltip::new(tooltip.clone()).build(window, cx))
+            .tooltip(move |window, cx| ZzClawTooltip::new(tooltip.clone()).build(window, cx))
             .on_click(cx.listener(move |app, _, _, cx| app.activate_workspace_tab(&click_key, cx)))
             .on_mouse_down(
                 MouseButton::Middle,
@@ -178,20 +178,20 @@ impl ZzClawTermApp {
                     .child(title),
             )
             .child(
-                NyaTabCloseButton::new("settings-tab-close", tab_group, palette, close_label)
+                ZzClawTabCloseButton::new("settings-tab-close", tab_group, palette, close_label)
                     .active(selected)
                     .dirty(dirty)
                     .on_click(cx.listener(move |app, _, window, cx| {
                         app.request_settings_tab_close(window, cx);
                     })),
             );
-        NyaContextMenu::new_dynamic(tab, move |_, _| {
+        ZzClawContextMenu::new_dynamic(tab, move |_, _| {
             let Some(app) = app.upgrade() else {
                 return Vec::new();
             };
             let app = app.downgrade();
             vec![
-                NyaMenuItem::action(t!("common.close").to_string()).on_click(
+                ZzClawMenuItem::action(t!("common.close").to_string()).on_click(
                     move |_, window, cx| {
                         let app = app.clone();
                         // Open the discard confirmation after the menu has dismissed.

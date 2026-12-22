@@ -16,9 +16,9 @@ use zzclawterm_transport::host_scan::HostScanConfig;
 use zzclawterm_transport::ping::{TargetParseError, parse_targets};
 use zzclawterm_ui::child_window::shell::ChildWindowSpec;
 use zzclawterm_ui::{
-    NyaButton, NyaButtonVariant, NyaDropdownMenu, NyaInputShell, NyaInputState, NyaMenuAnchor,
-    NyaMenuItem, NyaNumberInput, NyaNumberInputOptions, NyaNumberInputState, NyaScrollable,
-    NyaSwitch, NyaUniformListScrollbar, activate_child_window, nya_root,
+    ZzClawButton, ZzClawButtonVariant, ZzClawDropdownMenu, ZzClawInputShell, ZzClawInputState, ZzClawMenuAnchor,
+    ZzClawMenuItem, ZzClawNumberInput, ZzClawNumberInputOptions, ZzClawNumberInputState, ZzClawScrollable,
+    ZzClawSwitch, ZzClawUniformListScrollbar, activate_child_window, nya_root,
 };
 use rust_i18n::t;
 
@@ -41,8 +41,8 @@ fn rgb_hex(n: u32) -> Hsla {
     Hsla::from(rgb(n))
 }
 
-fn number_options(min: u32, max: u32) -> NyaNumberInputOptions {
-    NyaNumberInputOptions::default()
+fn number_options(min: u32, max: u32) -> ZzClawNumberInputOptions {
+    ZzClawNumberInputOptions::default()
         .range(f64::from(min), f64::from(max))
         .step(1.0)
 }
@@ -50,10 +50,10 @@ fn number_options(min: u32, max: u32) -> NyaNumberInputOptions {
 /// Drawer inputs. The number fields are drafts, read and clamped into the
 /// transport config only when a scan starts.
 struct HostScanDrawer {
-    form: Entity<NyaInputState>,
-    ping_timeout: Entity<NyaNumberInputState>,
-    connect_timeout: Entity<NyaNumberInputState>,
-    concurrency: Entity<NyaNumberInputState>,
+    form: Entity<ZzClawInputState>,
+    ping_timeout: Entity<ZzClawNumberInputState>,
+    connect_timeout: Entity<ZzClawNumberInputState>,
+    concurrency: Entity<ZzClawNumberInputState>,
     /// Local IPv4 addresses, snapshotted off the UI thread on open.
     local_ips: Option<Vec<LocalIpOption>>,
 }
@@ -176,13 +176,13 @@ impl HostScanWindow {
         let seed = self.app.read(cx).networktools.host_scan.targets.join("\n");
         let placeholder = t!("networktools.hostScan.drawer.formTarget").to_string();
         let form = cx.new(|cx| {
-            NyaInputState::new(cx, seed)
+            ZzClawInputState::new(cx, seed)
                 .multi_line(Some(5))
                 .placeholder(placeholder)
         });
-        let number = |value: u64, options: NyaNumberInputOptions, cx: &mut Context<Self>| {
+        let number = |value: u64, options: ZzClawNumberInputOptions, cx: &mut Context<Self>| {
             let seed = value.to_string();
-            cx.new(|cx| NyaNumberInputState::new(cx, seed, options))
+            cx.new(|cx| ZzClawNumberInputState::new(cx, seed, options))
         };
         let ping_timeout = number(
             stored.ping_timeout_ms,
@@ -240,7 +240,7 @@ impl HostScanWindow {
         let Some(drawer) = self.drawer.as_ref() else {
             return stored.sanitized();
         };
-        let read = |state: &Entity<NyaNumberInputState>, fallback: u64| {
+        let read = |state: &Entity<ZzClawNumberInputState>, fallback: u64| {
             state
                 .read(cx)
                 .value(cx)
@@ -331,7 +331,7 @@ impl Focusable for HostScanWindow {
 
 fn param_field(
     label: String,
-    state: &Entity<NyaNumberInputState>,
+    state: &Entity<ZzClawNumberInputState>,
     muted: Hsla,
 ) -> impl IntoElement {
     div()
@@ -345,7 +345,7 @@ fn param_field(
                 .text_color(muted)
                 .child(label),
         )
-        .child(NyaNumberInput::new(state))
+        .child(ZzClawNumberInput::new(state))
 }
 
 impl Render for HostScanWindow {
@@ -374,11 +374,11 @@ impl Render for HostScanWindow {
 
         // ---- Header buttons ----
         let se_add = self_entity.clone();
-        let btn_add = NyaButton::new(
+        let btn_add = ZzClawButton::new(
             "host-scan-add-drawer",
             t!("networktools.hostScan.header.addTargets").to_string(),
         )
-        .variant(NyaButtonVariant::Primary)
+        .variant(ZzClawButtonVariant::Primary)
         .on_click(move |_, _, cx| {
             se_add.update(cx, |this, cx| this.open_drawer(cx));
         });
@@ -390,11 +390,11 @@ impl Render for HostScanWindow {
         } else {
             t!("networktools.hostScan.header.start")
         };
-        let btn_start = NyaButton::new("host-scan-start-stop", start_label.to_string())
+        let btn_start = ZzClawButton::new("host-scan-start-stop", start_label.to_string())
             .variant(if running {
-                NyaButtonVariant::Danger
+                ZzClawButtonVariant::Danger
             } else {
-                NyaButtonVariant::Primary
+                ZzClawButtonVariant::Primary
             })
             .disabled(!running && !has_targets && self.drawer.is_none())
             .on_click(move |_, _, cx| {
@@ -408,7 +408,7 @@ impl Render for HostScanWindow {
 
         // ---- Ping switch ----
         let ae_ping = app_entity.clone();
-        let sw_ping = NyaSwitch::new("host-scan-ping")
+        let sw_ping = ZzClawSwitch::new("host-scan-ping")
             .checked(ping_enabled)
             .tooltip(t!("networktools.hostScan.params.pingFirst").to_string())
             .on_click(move |_value, _, cx| {
@@ -582,7 +582,7 @@ impl Render for HostScanWindow {
                         .right_0()
                         // Independent axes must not overlap in the corner.
                         .bottom(px(SCROLLBAR_TRACK_WIDTH))
-                        .child(NyaUniformListScrollbar::new(
+                        .child(ZzClawUniformListScrollbar::new(
                             "host-scan-vertical-scrollbar",
                             &self.rows_scroll,
                         )),
@@ -628,7 +628,7 @@ impl Render for HostScanWindow {
         // === Drawer (a floating panel over the content) ===
         if let Some(drawer) = self.drawer.as_ref().filter(|_| self.drawer_open) {
             let fs = drawer.form.clone();
-            let insert_items: Vec<NyaMenuItem> = drawer
+            let insert_items: Vec<ZzClawMenuItem> = drawer
                 .local_ips
                 .as_ref()
                 .map(|options| {
@@ -637,7 +637,7 @@ impl Render for HostScanWindow {
                         .map(|option| {
                             let target = option.network_target();
                             let this = self_entity.clone();
-                            NyaMenuItem::action(option.interface().to_string())
+                            ZzClawMenuItem::action(option.interface().to_string())
                                 .tooltip(target.clone())
                                 .on_click(move |_, _, cx| {
                                     this.update(cx, |this, cx| this.insert_target(&target, cx));
@@ -647,10 +647,10 @@ impl Render for HostScanWindow {
                 })
                 .unwrap_or_default();
             let has_local_ips = !insert_items.is_empty();
-            let btn_insert_ips = NyaDropdownMenu::new("host-scan-insert-local-ips")
+            let btn_insert_ips = ZzClawDropdownMenu::new("host-scan-insert-local-ips")
                 .label(t!("networktools.hostScan.drawer.insertLocalIps").to_string())
-                .anchor(NyaMenuAnchor::BottomLeft)
-                .variant(NyaButtonVariant::Secondary)
+                .anchor(ZzClawMenuAnchor::BottomLeft)
+                .variant(ZzClawButtonVariant::Secondary)
                 .regular_size()
                 .disabled(!has_local_ips)
                 .items(insert_items);
@@ -677,7 +677,7 @@ impl Render for HostScanWindow {
                         .blur_radius(px(20.)),
                 ])
                 .child(
-                    NyaInputShell::new("host-scan-form-targets", &fs)
+                    ZzClawInputShell::new("host-scan-form-targets", &fs)
                         .multi_line()
                         .height(px(DRAWER_INPUT_HEIGHT)),
                 )
@@ -717,21 +717,21 @@ impl Render for HostScanWindow {
                         .items_center()
                         .gap(px(8.0))
                         .child(
-                            NyaButton::new(
+                            ZzClawButton::new(
                                 "host-scan-form-start",
                                 t!("networktools.hostScan.drawer.start").to_string(),
                             )
-                            .variant(NyaButtonVariant::Primary)
+                            .variant(ZzClawButtonVariant::Primary)
                             .on_click(move |_, _, cx| {
                                 se_start.update(cx, |this, cx| this.start_from_drawer(false, cx));
                             }),
                         )
                         .child(
-                            NyaButton::new(
+                            ZzClawButton::new(
                                 "host-scan-form-cancel",
                                 t!("networktools.hostScan.drawer.cancel").to_string(),
                             )
-                            .variant(NyaButtonVariant::Secondary)
+                            .variant(ZzClawButtonVariant::Secondary)
                             .on_click(move |_, _, cx| {
                                 se_cancel.update(cx, |this, cx| this.close_drawer(cx));
                             }),

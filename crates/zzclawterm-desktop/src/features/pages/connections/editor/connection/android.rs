@@ -4,7 +4,7 @@ use crate::features::ZzClawTermApp;
 use crate::features::android::labels::device_status_label;
 use crate::models::{ConnectionEditorField, ConnectionEditorSection};
 use gpui::{Context, div, prelude::*, px, rgb};
-use zzclawterm_ui::NyaSwitch;
+use zzclawterm_ui::ZzClawSwitch;
 use rust_i18n::t;
 
 pub(super) fn section(
@@ -42,7 +42,7 @@ pub(super) fn section(
                     .justify_between()
                     .child(t!("android.powerOn"))
                     .child(
-                        NyaSwitch::new("android-power-on")
+                        ZzClawSwitch::new("android-power-on")
                             .checked(editor.android_screen.power_on)
                             .on_click(cx.listener({
                                 let settings = editor.android_screen;
@@ -88,7 +88,7 @@ pub(super) fn section(
         .gap_2()
         .child(t!("android.mtpMode"))
         .child(
-            NyaSwitch::new("android-mtp")
+            ZzClawSwitch::new("android-mtp")
                 .checked(mtp)
                 .on_click(cx.listener(move |app, _, _, cx| {
                     app.connection_state.set_android_editor_mtp(!mtp);
@@ -165,7 +165,7 @@ pub(super) fn section(
                     .items_center()
                     .gap_2()
                     .child(t!("android.usbDevice"))
-                    .child(NyaSwitch::new("android-usb").checked(editor_usb).on_click(
+                    .child(ZzClawSwitch::new("android-usb").checked(editor_usb).on_click(
                         cx.listener(move |app, _, _, cx| {
                             app.connection_state.set_android_editor_usb(!editor_usb);
                             app.connection_state.sync_editor_fields_from_draft(cx);

@@ -3,7 +3,7 @@ use std::collections::{BTreeSet, VecDeque};
 use gpui::{Entity, Subscription, Task};
 use zzclawterm_automation_runtime::syntax::{BindingRequirement, Diagnostic};
 use zzclawterm_core::terminal_macro::TerminalMacro;
-use zzclawterm_ui::{NyaDocumentEditorState, document_snapshot::NyaDocumentSnapshot};
+use zzclawterm_ui::{ZzClawDocumentEditorState, document_snapshot::ZzClawDocumentSnapshot};
 
 use super::ScriptBindings;
 use crate::models::CredentialAutofillTarget;
@@ -45,7 +45,7 @@ pub(in crate::features) struct ScriptEditorChecks {
 pub(in crate::features) struct ScriptEditorCheck {
     pub id: u64,
     pub revision: u64,
-    pub snapshot: NyaDocumentSnapshot,
+    pub snapshot: ZzClawDocumentSnapshot,
     pub run: Option<TerminalMacro>,
     pub run_request: Option<u64>,
     pub ready: bool,
@@ -54,7 +54,7 @@ pub(in crate::features) struct ScriptEditorCheck {
 impl ScriptEditorChecks {
     pub fn queue(
         &mut self,
-        snapshot: NyaDocumentSnapshot,
+        snapshot: ZzClawDocumentSnapshot,
         run: Option<TerminalMacro>,
         immediate: bool,
     ) -> u64 {
@@ -83,7 +83,7 @@ impl ScriptEditorChecks {
 pub(in crate::features) enum ScriptSource {
     Dormant(String),
     Mounted {
-        entity: Entity<NyaDocumentEditorState>,
+        entity: Entity<ZzClawDocumentEditorState>,
         _subscription: Subscription,
     },
 }

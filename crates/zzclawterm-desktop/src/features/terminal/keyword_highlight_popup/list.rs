@@ -13,8 +13,8 @@ use gpui::{
 };
 use zzclawterm_core::KeywordHighlightRule;
 use zzclawterm_ui::{
-    IconName, NyaIndexPath as IndexPath, NyaListDelegate as ListDelegate,
-    NyaListState as ListState, NyaSelectable as Selectable, NyaSwitch,
+    IconName, ZzClawIndexPath as IndexPath, ZzClawListDelegate as ListDelegate,
+    ZzClawListState as ListState, ZzClawSelectable as Selectable, ZzClawSwitch,
 };
 use rust_i18n::t;
 
@@ -284,7 +284,7 @@ impl RenderOnce for KeywordRuleItem {
             )
             .child(
                 div().flex_none().child(
-                    NyaSwitch::new(switch_id)
+                    ZzClawSwitch::new(switch_id)
                         .checked(enabled)
                         .disabled(!controls_enabled)
                         .on_click(move |checked, window, cx| {

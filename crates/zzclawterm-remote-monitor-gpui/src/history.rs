@@ -1,7 +1,7 @@
 //! Immutable projections for the resource panel. The desktop owns retention.
 use crate::network::NetworkChart;
 use zzclawterm_remote_ops::stats::{DiskInfo, NetworkSummaryInfo};
-use zzclawterm_ui::plot::NyaLinePoint;
+use zzclawterm_ui::plot::ZzClawLinePoint;
 use std::collections::{HashMap, VecDeque};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -53,9 +53,9 @@ impl StatsHistorySample {
 #[derive(Clone, Default)]
 pub struct StatsCharts {
     origin: Option<Instant>,
-    pub cpu: Arc<[NyaLinePoint]>,
-    pub memory: Arc<[NyaLinePoint]>,
-    pub disk: Arc<[NyaLinePoint]>,
+    pub cpu: Arc<[ZzClawLinePoint]>,
+    pub memory: Arc<[ZzClawLinePoint]>,
+    pub disk: Arc<[ZzClawLinePoint]>,
     pub network: Arc<NetworkChart>,
 }
 
@@ -106,7 +106,7 @@ impl StatsCharts {
 fn project(
     history: &VecDeque<StatsHistorySample>,
     value: impl Fn(&StatsHistorySample) -> Option<f64>,
-) -> Arc<[NyaLinePoint]> {
+) -> Arc<[ZzClawLinePoint]> {
     let Some(origin) = history.back() else {
         return Arc::from([]);
     };
@@ -117,9 +117,9 @@ fn project(
             .saturating_duration_since(sample.sampled_at)
             .as_secs_f64();
         if sample.break_before {
-            points.push(NyaLinePoint { x, value: None });
+            points.push(ZzClawLinePoint { x, value: None });
         }
-        points.push(NyaLinePoint {
+        points.push(ZzClawLinePoint {
             x,
             value: value(sample),
         });

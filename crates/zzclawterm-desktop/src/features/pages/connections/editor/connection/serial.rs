@@ -8,7 +8,7 @@ use gpui::{
     },
     px, rgb, rgba, svg,
 };
-use zzclawterm_ui::{NyaPopover, NyaScrollable};
+use zzclawterm_ui::{ZzClawPopover, ZzClawScrollable};
 
 use crate::features::ZzClawTermApp;
 use crate::models::{ConnectionEditorField, ConnectionEditorSelect};
@@ -229,7 +229,7 @@ fn serial_baud_picker(
                                     "connection-editor-apply-custom-baud".to_string()
                                 })
                                 .child(
-                                    zzclawterm_ui::NyaButton::new(
+                                    zzclawterm_ui::ZzClawButton::new(
                                         "connection-editor-apply-custom-baud",
                                         t!("dialog.applyCustomBaudRate"),
                                     )
@@ -261,7 +261,7 @@ fn serial_baud_picker(
                 .child(t!("dialog.baudRate")),
         )
         .child(
-            NyaPopover::new("connection-editor-baud-popover", trigger, content)
+            ZzClawPopover::new("connection-editor-baud-popover", trigger, content)
                 .appearance(false)
                 .open(open)
                 .on_open_change(cx.listener(|this, open, _, cx| {

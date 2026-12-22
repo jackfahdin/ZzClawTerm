@@ -1,6 +1,6 @@
 use gpui::{Context, div, prelude::*, rgb};
 use zzclawterm_core::{SavedCredential, truncate_preview};
-use zzclawterm_ui::{NyaButton, NyaIconButton, NyaSwitch};
+use zzclawterm_ui::{ZzClawButton, ZzClawIconButton, ZzClawSwitch};
 use rust_i18n::t;
 
 use super::super::drag::security_drag_handle;
@@ -33,7 +33,7 @@ impl ZzClawTermApp {
             ))
             .child(
                 div().flex_1().min_w_0().child(
-                    NyaButton::new(
+                    ZzClawButton::new(
                         format!("credential-group-{id}"),
                         format!(
                             "{} · {}",
@@ -55,7 +55,7 @@ impl ZzClawTermApp {
                 ),
             )
             .child(
-                NyaSwitch::new(format!("credential-group-enabled-{}", entry.id))
+                ZzClawSwitch::new(format!("credential-group-enabled-{}", entry.id))
                     .checked(entry.enabled)
                     .tooltip(t!("credentialManager.enabled"))
                     .on_click(cx.listener(move |this, _, window, cx| {
@@ -63,7 +63,7 @@ impl ZzClawTermApp {
                     })),
             )
             .child(
-                NyaIconButton::new(
+                ZzClawIconButton::new(
                     format!("credential-group-edit-{}", entry.id),
                     "icons/edit.svg",
                 )
@@ -73,7 +73,7 @@ impl ZzClawTermApp {
                 })),
             )
             .child(
-                NyaIconButton::new(
+                ZzClawIconButton::new(
                     format!("credential-group-delete-{}", entry.id),
                     "icons/delete.svg",
                 )
@@ -152,7 +152,7 @@ impl ZzClawTermApp {
                         .gap_1()
                         .child(details)
                         .child(
-                            NyaIconButton::new(
+                            ZzClawIconButton::new(
                                 format!("credential-member-user-{ui_key}"),
                                 "icons/copy.svg",
                             )
@@ -165,7 +165,7 @@ impl ZzClawTermApp {
                             )),
                         )
                         .child(
-                            NyaIconButton::new(
+                            ZzClawIconButton::new(
                                 format!("credential-member-show-{ui_key}"),
                                 if revealed.is_some() {
                                     "icons/eye-off.svg"
@@ -190,7 +190,7 @@ impl ZzClawTermApp {
                             )),
                         )
                         .child(
-                            NyaIconButton::new(
+                            ZzClawIconButton::new(
                                 format!("credential-member-copy-{ui_key}"),
                                 "icons/copy.svg",
                             )

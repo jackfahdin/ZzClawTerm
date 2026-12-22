@@ -4,7 +4,7 @@ use gpui::{
 };
 use zzclawterm_core::{AiExecutionProfile, test_support::TestTempDir};
 use zzclawterm_transport::LocalSessionConfig;
-use zzclawterm_ui::NyaDropdownMenu;
+use zzclawterm_ui::ZzClawDropdownMenu;
 
 use crate::features::{ZzClawTermApp, test_support::app_with_visible_local_session};
 use crate::models::{
@@ -27,7 +27,7 @@ impl Render for FullWindowFixture {
 impl Render for WorkspaceFixture {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let menu_app = self.app.clone();
-        let menu = NyaDropdownMenu::new("group-stack-menu")
+        let menu = ZzClawDropdownMenu::new("group-stack-menu")
             .label("Tile")
             .items_dynamic(move |_, cx| {
                 menu_app.update(cx, |app, cx| {

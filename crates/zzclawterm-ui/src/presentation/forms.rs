@@ -1,6 +1,6 @@
 //! Concrete layout boundaries shared by settings pages.
 use crate::typography::{UI_BODY_REMS, UI_CAPTION_REMS, UI_COMPACT_REMS, UI_WEIGHT_HEADING};
-use crate::{NyaTooltip, ThemePalette};
+use crate::{ZzClawTooltip, ThemePalette};
 use gpui::{FontWeight, Role, SharedString, div, prelude::*, px, rgb, rgba, svg};
 use std::borrow::Cow;
 
@@ -45,7 +45,7 @@ pub fn caption_with_help(
                 .path("icons/menu/info.svg")
                 .text_color(rgb(palette.text_dimmed)),
         )
-        .tooltip(move |window, cx| NyaTooltip::new(help.clone()).build(window, cx))
+        .tooltip(move |window, cx| ZzClawTooltip::new(help.clone()).build(window, cx))
 }
 
 #[inline(never)]

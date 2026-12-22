@@ -6,7 +6,7 @@ use gpui::{
 use zzclawterm_core::models::settings::TerminalWrapMode;
 use zzclawterm_terminal::TerminalSnapshot;
 use zzclawterm_terminal_gpui::unwrapped::TerminalUnwrappedLayout;
-use zzclawterm_ui::NyaHorizontalScrollbar;
+use zzclawterm_ui::ZzClawHorizontalScrollbar;
 
 use super::{TerminalSurface, terminal_surface_visible_rows_for_viewport};
 
@@ -175,7 +175,7 @@ impl TerminalSurface {
                 this.right(px(self.cell_width))
             })
             .debug_selector(|| "terminal-horizontal-scrollbar-layer".into())
-            .child(NyaHorizontalScrollbar::new(
+            .child(ZzClawHorizontalScrollbar::new(
                 "terminal-horizontal-scrollbar",
                 &self.horizontal_scroll,
             ))

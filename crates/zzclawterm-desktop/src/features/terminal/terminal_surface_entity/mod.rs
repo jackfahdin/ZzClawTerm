@@ -3027,7 +3027,7 @@ impl Render for TerminalSurface {
                     // Both bounds trackers above measure only the content area.
                     .child(
                         div()
-                            .h(zzclawterm_ui::NyaHorizontalScrollbar::height())
+                            .h(zzclawterm_ui::ZzClawHorizontalScrollbar::height())
                             .flex_none(),
                     )
                     // The overlay spans the viewport for hover reveal, while

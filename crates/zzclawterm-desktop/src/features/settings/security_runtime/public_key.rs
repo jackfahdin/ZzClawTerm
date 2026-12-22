@@ -1,7 +1,7 @@
 use gpui::{AppContext, Context, Window};
 use zzclawterm_core::SecretString;
 use zzclawterm_transport::ssh_keys::{PublicKeyCopyError, derive_public_key_for_copy};
-use zzclawterm_ui::{NyaDialogWindowExt as _, NyaInputState};
+use zzclawterm_ui::{ZzClawDialogWindowExt as _, ZzClawInputState};
 use rust_i18n::t;
 
 use super::jobs::SecurityStoreLocation;
@@ -177,7 +177,7 @@ impl ZzClawTermApp {
                         self.notify_operation_at(
                             Some(origin),
                             "copy-public-key",
-                            zzclawterm_ui::notification::NyaNotificationKind::Error,
+                            zzclawterm_ui::notification::ZzClawNotificationKind::Error,
                             t!("common.copyFailed").to_string(),
                             cx,
                         );
@@ -197,7 +197,7 @@ impl ZzClawTermApp {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        let input = cx.new(|cx| NyaInputState::new(cx, "").masked(true));
+        let input = cx.new(|cx| ZzClawInputState::new(cx, "").masked(true));
         self.security.show_public_key_prompt(
             request_id,
             key_id.clone(),

@@ -18,13 +18,13 @@ use gpui_kit::component::{
     ActiveTheme as _, Disableable as _, Icon, IconName, Selectable as _, Sizable as _,
 };
 
-use crate::button::NyaButtonVariant;
-use crate::tooltip::NyaTooltip;
+use crate::button::ZzClawButtonVariant;
+use crate::tooltip::ZzClawTooltip;
 use crate::typography::UI_MICRO_REMS;
 
 type MenuClickHandler = Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 type MenuOpenChangeHandler = Rc<dyn Fn(&bool, &mut Window, &mut App)>;
-type ContextMenuItemsBuilder = Rc<dyn Fn(&mut Window, &mut App) -> Vec<NyaMenuItem>>;
+type ContextMenuItemsBuilder = Rc<dyn Fn(&mut Window, &mut App) -> Vec<ZzClawMenuItem>>;
 
 const NYA_MENU_WIDTH: f32 = 220.;
 const NYA_MENU_ICON_SLOT_WIDTH: f32 = 24.;
@@ -69,7 +69,7 @@ pub fn nya_popup_menu_is_active(window: &Window, cx: &mut App) -> bool {
 /// is in the collision zone; the parent's 220px minimum keeps its normal visual
 /// width, while the component sees enough reserved space to flip the child.
 fn submenu_direction_probe_width(
-    items: &[NyaMenuItem],
+    items: &[ZzClawMenuItem],
     parent_min_width: Option<Pixels>,
     metrics: crate::sizing::UiMetrics,
     pointer_x: Pixels,
@@ -155,7 +155,7 @@ pub(crate) fn style_nya_popup_menu(
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum NyaMenuAnchor {
+pub enum ZzClawMenuAnchor {
     TopLeft,
     #[default]
     TopRight,
@@ -163,7 +163,7 @@ pub enum NyaMenuAnchor {
     BottomRight,
 }
 
-impl NyaMenuAnchor {
+impl ZzClawMenuAnchor {
     fn component_anchor(self) -> Anchor {
         match self {
             Self::TopLeft => Anchor::TopLeft,
@@ -175,18 +175,18 @@ impl NyaMenuAnchor {
 }
 
 #[derive(Clone)]
-enum NyaMenuItemKind {
+enum ZzClawMenuItemKind {
     Action,
-    ActionBar(Vec<NyaMenuItem>),
-    ColorSwatchBar(Vec<NyaMenuItem>),
+    ActionBar(Vec<ZzClawMenuItem>),
+    ColorSwatchBar(Vec<ZzClawMenuItem>),
     Label,
     Separator,
-    Submenu(Vec<NyaMenuItem>),
+    Submenu(Vec<ZzClawMenuItem>),
 }
 
 #[derive(Clone)]
-pub struct NyaMenuItem {
-    kind: NyaMenuItemKind,
+pub struct ZzClawMenuItem {
+    kind: ZzClawMenuItemKind,
     label: SharedString,
     icon_path: Option<SharedString>,
     icon_color: Option<u32>,
@@ -206,22 +206,22 @@ pub struct NyaMenuItem {
     on_click: Option<MenuClickHandler>,
 }
 
-impl NyaMenuItem {
+impl ZzClawMenuItem {
     /// Clean group boundaries after capability and preference filtering.
     pub fn normalize(items: Vec<Self>) -> Vec<Self> {
         let mut result: Vec<Self> = Vec::new();
         for mut item in items {
-            if let NyaMenuItemKind::Submenu(children) = &mut item.kind {
+            if let ZzClawMenuItemKind::Submenu(children) = &mut item.kind {
                 *children = Self::normalize(std::mem::take(children));
                 if children.is_empty() {
                     continue;
                 }
             }
-            if matches!(item.kind, NyaMenuItemKind::Separator)
+            if matches!(item.kind, ZzClawMenuItemKind::Separator)
                 && (result.is_empty()
                     || result
                         .last()
-                        .is_some_and(|last| matches!(last.kind, NyaMenuItemKind::Separator)))
+                        .is_some_and(|last| matches!(last.kind, ZzClawMenuItemKind::Separator)))
             {
                 continue;
             }
@@ -229,7 +229,7 @@ impl NyaMenuItem {
         }
         if result
             .last()
-            .is_some_and(|last| matches!(last.kind, NyaMenuItemKind::Separator))
+            .is_some_and(|last| matches!(last.kind, ZzClawMenuItemKind::Separator))
         {
             result.pop();
         }
@@ -238,7 +238,7 @@ impl NyaMenuItem {
 
     pub fn action(label: impl Into<SharedString>) -> Self {
         Self {
-            kind: NyaMenuItemKind::Action,
+            kind: ZzClawMenuItemKind::Action,
             label: label.into(),
             icon_path: None,
             icon_color: None,
@@ -259,7 +259,7 @@ impl NyaMenuItem {
 
     pub fn label(label: impl Into<SharedString>) -> Self {
         Self {
-            kind: NyaMenuItemKind::Label,
+            kind: ZzClawMenuItemKind::Label,
             ..Self::action(label)
         }
     }
@@ -268,7 +268,7 @@ impl NyaMenuItem {
     /// own disabled state and click handler.
     pub fn action_bar(items: [Self; 5]) -> Self {
         Self {
-            kind: NyaMenuItemKind::ActionBar(items.into()),
+            kind: ZzClawMenuItemKind::ActionBar(items.into()),
             ..Self::action("")
         }
     }
@@ -279,21 +279,21 @@ impl NyaMenuItem {
     /// highlighting.
     pub fn color_swatch_bar(items: Vec<Self>) -> Self {
         Self {
-            kind: NyaMenuItemKind::ColorSwatchBar(items),
+            kind: ZzClawMenuItemKind::ColorSwatchBar(items),
             ..Self::action("")
         }
     }
 
     pub fn separator() -> Self {
         Self {
-            kind: NyaMenuItemKind::Separator,
+            kind: ZzClawMenuItemKind::Separator,
             ..Self::action("")
         }
     }
 
     pub fn submenu(label: impl Into<SharedString>, items: Vec<Self>) -> Self {
         Self {
-            kind: NyaMenuItemKind::Submenu(items),
+            kind: ZzClawMenuItemKind::Submenu(items),
             ..Self::action(label)
         }
     }
@@ -404,9 +404,9 @@ impl NyaMenuItem {
     }
 
     #[doc(hidden)]
-    pub fn children(&self) -> Option<&[NyaMenuItem]> {
+    pub fn children(&self) -> Option<&[ZzClawMenuItem]> {
         match &self.kind {
-            NyaMenuItemKind::Submenu(items) => Some(items.as_slice()),
+            ZzClawMenuItemKind::Submenu(items) => Some(items.as_slice()),
             _ => None,
         }
     }
@@ -414,22 +414,22 @@ impl NyaMenuItem {
     fn is_action_bar(&self) -> bool {
         matches!(
             self.kind,
-            NyaMenuItemKind::ActionBar(_) | NyaMenuItemKind::ColorSwatchBar(_)
+            ZzClawMenuItemKind::ActionBar(_) | ZzClawMenuItemKind::ColorSwatchBar(_)
         )
     }
 
     #[doc(hidden)]
-    pub fn test_action_bar_items(&self) -> Option<&[NyaMenuItem]> {
+    pub fn test_action_bar_items(&self) -> Option<&[ZzClawMenuItem]> {
         match &self.kind {
-            NyaMenuItemKind::ActionBar(items) => Some(items),
+            ZzClawMenuItemKind::ActionBar(items) => Some(items),
             _ => None,
         }
     }
 
     #[doc(hidden)]
-    pub fn test_color_swatch_items(&self) -> Option<&[NyaMenuItem]> {
+    pub fn test_color_swatch_items(&self) -> Option<&[ZzClawMenuItem]> {
         match &self.kind {
-            NyaMenuItemKind::ColorSwatchBar(items) => Some(items),
+            ZzClawMenuItemKind::ColorSwatchBar(items) => Some(items),
             _ => None,
         }
     }
@@ -487,10 +487,10 @@ impl NyaMenuItem {
         cx: &mut gpui::Context<PopupMenu>,
     ) -> PopupMenu {
         match &self.kind {
-            NyaMenuItemKind::Separator => menu.separator(),
-            NyaMenuItemKind::Label => menu.label(self.label.clone()),
-            NyaMenuItemKind::Action => menu.item(self.popup_item(cx)),
-            NyaMenuItemKind::ActionBar(items) => {
+            ZzClawMenuItemKind::Separator => menu.separator(),
+            ZzClawMenuItemKind::Label => menu.label(self.label.clone()),
+            ZzClawMenuItemKind::Action => menu.item(self.popup_item(cx)),
+            ZzClawMenuItemKind::ActionBar(items) => {
                 let items = items.clone();
                 let menu_id = cx.entity().entity_id();
                 menu.item(PopupMenuItem::element(move |_, cx| {
@@ -581,7 +581,7 @@ impl NyaMenuItem {
                         }))
                 }))
             }
-            NyaMenuItemKind::ColorSwatchBar(items) => {
+            ZzClawMenuItemKind::ColorSwatchBar(items) => {
                 let items = items.clone();
                 let menu_id = cx.entity().entity_id();
                 menu.item(PopupMenuItem::element(move |_, cx| {
@@ -718,7 +718,7 @@ impl NyaMenuItem {
                         }))
                 }))
             }
-            NyaMenuItemKind::Submenu(items) => {
+            ZzClawMenuItemKind::Submenu(items) => {
                 let items = items.clone();
                 let min_width = self.submenu_min_width;
                 let max_height = self.submenu_max_height;
@@ -805,7 +805,7 @@ impl NyaMenuItem {
                             tooltip_id,
                         ))
                         .tooltip(move |window, cx| {
-                            NyaTooltip::new(tooltip.clone()).build(window, cx)
+                            ZzClawTooltip::new(tooltip.clone()).build(window, cx)
                         })
                         .into_any_element(),
                     None => row.into_any_element(),
@@ -846,19 +846,19 @@ impl NyaMenuItem {
 }
 
 #[derive(IntoElement)]
-pub struct NyaDropdownMenu {
+pub struct ZzClawDropdownMenu {
     id: SharedString,
     label: Option<SharedString>,
     content: Option<AnyElement>,
     select_trigger: bool,
-    variant: NyaButtonVariant,
+    variant: ZzClawButtonVariant,
     regular_size: bool,
     icon_path: Option<SharedString>,
     icon_size: Option<Pixels>,
     tooltip: Option<SharedString>,
     selected: bool,
     disabled: bool,
-    anchor: NyaMenuAnchor,
+    anchor: ZzClawMenuAnchor,
     min_width: Option<Pixels>,
     max_width: Option<Pixels>,
     max_height: Option<Pixels>,
@@ -874,23 +874,23 @@ pub struct NyaDropdownMenu {
 /// A menu whose items are values has to rebuild every item -- and every click
 /// handler hanging off one -- on every frame that draws the trigger, however
 /// rarely anyone opens it.
-type DropdownItemsBuilder = Rc<dyn Fn(&mut Window, &mut App) -> Vec<NyaMenuItem>>;
+type DropdownItemsBuilder = Rc<dyn Fn(&mut Window, &mut App) -> Vec<ZzClawMenuItem>>;
 
-impl NyaDropdownMenu {
+impl ZzClawDropdownMenu {
     pub fn new(id: impl Into<SharedString>) -> Self {
         Self {
             id: id.into(),
             label: None,
             content: None,
             select_trigger: false,
-            variant: NyaButtonVariant::Ghost,
+            variant: ZzClawButtonVariant::Ghost,
             regular_size: false,
             icon_path: None,
             icon_size: None,
             tooltip: None,
             selected: false,
             disabled: false,
-            anchor: NyaMenuAnchor::default(),
+            anchor: ZzClawMenuAnchor::default(),
             min_width: None,
             max_width: None,
             max_height: None,
@@ -920,13 +920,13 @@ impl NyaDropdownMenu {
     }
 
     /// Shared button styling for a trigger that sits next to ordinary
-    /// `NyaButton`s. Ignored by `select_trigger`, which keeps its own treatment.
-    pub fn variant(mut self, variant: NyaButtonVariant) -> Self {
+    /// `ZzClawButton`s. Ignored by `select_trigger`, which keeps its own treatment.
+    pub fn variant(mut self, variant: ZzClawButtonVariant) -> Self {
         self.variant = variant;
         self
     }
 
-    /// Match the default `NyaButton` height instead of the compact menu size.
+    /// Match the default `ZzClawButton` height instead of the compact menu size.
     pub fn regular_size(mut self) -> Self {
         self.regular_size = true;
         self
@@ -957,7 +957,7 @@ impl NyaDropdownMenu {
         self
     }
 
-    pub fn anchor(mut self, anchor: NyaMenuAnchor) -> Self {
+    pub fn anchor(mut self, anchor: ZzClawMenuAnchor) -> Self {
         self.anchor = anchor;
         self
     }
@@ -989,13 +989,13 @@ impl NyaDropdownMenu {
     /// items and their handlers.
     pub fn items_dynamic(
         mut self,
-        builder: impl Fn(&mut Window, &mut App) -> Vec<NyaMenuItem> + 'static,
+        builder: impl Fn(&mut Window, &mut App) -> Vec<ZzClawMenuItem> + 'static,
     ) -> Self {
         self.items = Rc::new(builder);
         self
     }
 
-    pub fn items(mut self, items: impl IntoIterator<Item = NyaMenuItem>) -> Self {
+    pub fn items(mut self, items: impl IntoIterator<Item = ZzClawMenuItem>) -> Self {
         let items: Vec<_> = items.into_iter().collect();
         self.items = Rc::new(move |_, _| items.clone());
         self
@@ -1025,7 +1025,7 @@ impl NyaDropdownMenu {
     }
 }
 
-impl RenderOnce for NyaDropdownMenu {
+impl RenderOnce for ZzClawDropdownMenu {
     fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {
         let mut trigger = Button::new(self.id.clone());
         if !self.regular_size {
@@ -1054,10 +1054,10 @@ impl RenderOnce for NyaDropdownMenu {
                 .child(content);
         } else {
             trigger = match self.variant {
-                NyaButtonVariant::Primary => trigger.primary(),
-                NyaButtonVariant::Secondary => trigger,
-                NyaButtonVariant::Ghost => trigger.ghost(),
-                NyaButtonVariant::Danger => trigger.danger(),
+                ZzClawButtonVariant::Primary => trigger.primary(),
+                ZzClawButtonVariant::Secondary => trigger,
+                ZzClawButtonVariant::Ghost => trigger.ghost(),
+                ZzClawButtonVariant::Danger => trigger.danger(),
             };
             if let Some(label) = self.label {
                 trigger = trigger.label(label);
@@ -1130,12 +1130,12 @@ impl RenderOnce for NyaDropdownMenu {
 /// field can establish its focus before the menu records its restoration target.
 ///
 /// For a list, put the single menu on the list and aim it with
-/// [`NyaContextMenu::new_dynamic`]: reset the target from a capture-phase
+/// [`ZzClawContextMenu::new_dynamic`]: reset the target from a capture-phase
 /// handler on the list, and re-aim it from a capture-phase handler on each row.
 /// Capture runs outermost first, so the row's handler wins, and it runs before
 /// the menu is built regardless of who stops the bubble.
 #[derive(IntoElement)]
-pub struct NyaContextMenu<E>
+pub struct ZzClawContextMenu<E>
 where
     E: InteractiveElement + ParentElement + Styled + IntoElement + 'static,
 {
@@ -1146,11 +1146,11 @@ where
     capture_right_click: bool,
 }
 
-impl<E> NyaContextMenu<E>
+impl<E> ZzClawContextMenu<E>
 where
     E: InteractiveElement + ParentElement + Styled + IntoElement + 'static,
 {
-    pub fn new(element: E, items: impl IntoIterator<Item = NyaMenuItem>) -> Self {
+    pub fn new(element: E, items: impl IntoIterator<Item = ZzClawMenuItem>) -> Self {
         let items: Vec<_> = items.into_iter().collect();
         Self {
             element,
@@ -1163,7 +1163,7 @@ where
 
     pub fn new_dynamic(
         element: E,
-        items_builder: impl Fn(&mut Window, &mut App) -> Vec<NyaMenuItem> + 'static,
+        items_builder: impl Fn(&mut Window, &mut App) -> Vec<ZzClawMenuItem> + 'static,
     ) -> Self {
         Self {
             element,
@@ -1198,14 +1198,14 @@ where
 
 const AUTO_SCROLL_ITEM_THRESHOLD: usize = 20;
 
-fn popup_menu_should_scroll(items: &[NyaMenuItem], override_value: Option<bool>) -> bool {
+fn popup_menu_should_scroll(items: &[ZzClawMenuItem], override_value: Option<bool>) -> bool {
     override_value.unwrap_or_else(|| {
         items.len() > AUTO_SCROLL_ITEM_THRESHOLD
             && items.iter().all(|item| item.children().is_none())
     })
 }
 
-impl<E> RenderOnce for NyaContextMenu<E>
+impl<E> RenderOnce for ZzClawContextMenu<E>
 where
     E: InteractiveElement + ParentElement + Styled + IntoElement + 'static,
 {
@@ -1218,7 +1218,7 @@ where
         self.element
             .context_menu(move |menu, window, cx| {
                 let items = items_builder(window, cx);
-                let min_width = if items.iter().any(NyaMenuItem::is_action_bar) {
+                let min_width = if items.iter().any(ZzClawMenuItem::is_action_bar) {
                     Some(px(256.))
                 } else {
                     min_width
@@ -1255,7 +1255,7 @@ mod tests {
     };
 
     use super::{
-        NyaContextMenu, NyaDropdownMenu, NyaMenuItem, NyaMenuItemKind, popup_menu_should_scroll,
+        ZzClawContextMenu, ZzClawDropdownMenu, ZzClawMenuItem, ZzClawMenuItemKind, popup_menu_should_scroll,
         resolved_menu_widths, submenu_direction_probe_width,
     };
 
@@ -1269,10 +1269,10 @@ mod tests {
                 .tab_group()
                 .w(px(120.))
                 .child(
-                    NyaDropdownMenu::new("source-choice")
+                    ZzClawDropdownMenu::new("source-choice")
                         .select_trigger()
                         .label("A remote connection name longer than the available width")
-                        .items([NyaMenuItem::action("Local").on_click(move |_, _, _| {
+                        .items([ZzClawMenuItem::action("Local").on_click(move |_, _, _| {
                             selected.set(true);
                         })]),
                 )
@@ -1373,7 +1373,7 @@ mod tests {
             let current_triggered = self.current_triggered.clone();
             let parent_triggered = self.parent_triggered.clone();
             let entry_triggered = self.entry_triggered.clone();
-            NyaContextMenu::new_dynamic(
+            ZzClawContextMenu::new_dynamic(
                 div()
                     .id("dynamic-context-menu")
                     .size(px(100.))
@@ -1408,19 +1408,19 @@ mod tests {
                 move |_, _| match target_for_menu.get() {
                     1 => {
                         let parent_triggered = parent_triggered.clone();
-                        vec![NyaMenuItem::action("Parent").on_click(move |_, _, _| {
+                        vec![ZzClawMenuItem::action("Parent").on_click(move |_, _, _| {
                             parent_triggered.set(true);
                         })]
                     }
                     2 => {
                         let entry_triggered = entry_triggered.clone();
-                        vec![NyaMenuItem::action("Entry").on_click(move |_, _, _| {
+                        vec![ZzClawMenuItem::action("Entry").on_click(move |_, _, _| {
                             entry_triggered.set(true);
                         })]
                     }
                     _ => {
                         let current_triggered = current_triggered.clone();
-                        vec![NyaMenuItem::action("Current").on_click(move |_, _, _| {
+                        vec![ZzClawMenuItem::action("Current").on_click(move |_, _, _| {
                             current_triggered.set(true);
                         })]
                     }
@@ -1431,26 +1431,26 @@ mod tests {
 
     #[test]
     fn normalized_menu_removes_empty_groups_without_losing_actions() {
-        let items = NyaMenuItem::normalize(vec![
-            NyaMenuItem::separator(),
-            NyaMenuItem::submenu("empty", vec![NyaMenuItem::separator()]),
-            NyaMenuItem::action("first"),
-            NyaMenuItem::separator(),
-            NyaMenuItem::separator(),
-            NyaMenuItem::submenu(
+        let items = ZzClawMenuItem::normalize(vec![
+            ZzClawMenuItem::separator(),
+            ZzClawMenuItem::submenu("empty", vec![ZzClawMenuItem::separator()]),
+            ZzClawMenuItem::action("first"),
+            ZzClawMenuItem::separator(),
+            ZzClawMenuItem::separator(),
+            ZzClawMenuItem::submenu(
                 "group",
                 vec![
-                    NyaMenuItem::separator(),
-                    NyaMenuItem::action("child"),
-                    NyaMenuItem::separator(),
+                    ZzClawMenuItem::separator(),
+                    ZzClawMenuItem::action("child"),
+                    ZzClawMenuItem::separator(),
                 ],
             ),
-            NyaMenuItem::separator(),
+            ZzClawMenuItem::separator(),
         ]);
         assert_eq!(
             items
                 .iter()
-                .map(NyaMenuItem::test_label)
+                .map(ZzClawMenuItem::test_label)
                 .collect::<Vec<_>>(),
             ["first", "", "group"]
         );
@@ -1459,14 +1459,14 @@ mod tests {
 
     #[test]
     fn menu_item_builders_preserve_behavior_flags() {
-        let item = NyaMenuItem::action("Delete")
+        let item = ZzClawMenuItem::action("Delete")
             .icon("icons/net/delete.svg")
             .icon_color(0x336699)
             .disabled(true)
             .checked(true)
             .danger();
 
-        assert!(matches!(item.kind, NyaMenuItemKind::Action));
+        assert!(matches!(item.kind, ZzClawMenuItemKind::Action));
         assert_eq!(item.label.as_ref(), "Delete");
         assert_eq!(
             item.icon_path.as_ref().map(|path| path.as_ref()),
@@ -1486,22 +1486,22 @@ mod tests {
     impl Render for ActionBarFixture {
         fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
             let invoked = self.invoked.clone();
-            NyaContextMenu::new_dynamic(
+            ZzClawContextMenu::new_dynamic(
                 div().id("action-bar-context-menu").size(px(100.)),
                 move |_, _| {
                     let invoked = invoked.clone();
                     vec![
-                        NyaMenuItem::action_bar([
-                            NyaMenuItem::action("Cut").disabled(true),
-                            NyaMenuItem::action("Copy").on_click(move |_, _, _| {
+                        ZzClawMenuItem::action_bar([
+                            ZzClawMenuItem::action("Cut").disabled(true),
+                            ZzClawMenuItem::action("Copy").on_click(move |_, _, _| {
                                 invoked.set(1);
                             }),
-                            NyaMenuItem::action("Paste").disabled(true),
-                            NyaMenuItem::action("Rename").disabled(true),
-                            NyaMenuItem::action("Delete").disabled(true),
+                            ZzClawMenuItem::action("Paste").disabled(true),
+                            ZzClawMenuItem::action("Rename").disabled(true),
+                            ZzClawMenuItem::action("Delete").disabled(true),
                         ]),
-                        NyaMenuItem::separator(),
-                        NyaMenuItem::action("Open"),
+                        ZzClawMenuItem::separator(),
+                        ZzClawMenuItem::action("Open"),
                     ]
                 },
             )
@@ -1510,14 +1510,14 @@ mod tests {
 
     #[test]
     fn action_bar_preserves_each_command_state() {
-        let bar = NyaMenuItem::action_bar([
-            NyaMenuItem::action("Cut").disabled(true),
-            NyaMenuItem::action("Copy"),
-            NyaMenuItem::action("Paste").disabled(true),
-            NyaMenuItem::action("Rename"),
-            NyaMenuItem::action("Delete").danger(),
+        let bar = ZzClawMenuItem::action_bar([
+            ZzClawMenuItem::action("Cut").disabled(true),
+            ZzClawMenuItem::action("Copy"),
+            ZzClawMenuItem::action("Paste").disabled(true),
+            ZzClawMenuItem::action("Rename"),
+            ZzClawMenuItem::action("Delete").danger(),
         ]);
-        let NyaMenuItemKind::ActionBar(items) = &bar.kind else {
+        let ZzClawMenuItemKind::ActionBar(items) = &bar.kind else {
             panic!("expected action bar");
         };
         assert_eq!(items.len(), 5);
@@ -1536,15 +1536,15 @@ mod tests {
 
     #[test]
     fn color_swatch_bar_preserves_each_swatch_state() {
-        let bar = NyaMenuItem::color_swatch_bar(vec![
-            NyaMenuItem::action("#f44747")
+        let bar = ZzClawMenuItem::color_swatch_bar(vec![
+            ZzClawMenuItem::action("#f44747")
                 .icon_color(0xf4_47_47)
                 .swatch_text_color(0xff_f0_ee),
-            NyaMenuItem::action("#32cd32")
+            ZzClawMenuItem::action("#32cd32")
                 .icon_color(0x32cd32)
                 .swatch_text_color(0xdf_fe_e4)
                 .checked(true),
-            NyaMenuItem::action("#6796e6")
+            ZzClawMenuItem::action("#6796e6")
                 .icon_color(0x67_96_e6)
                 .disabled(true),
         ]);
@@ -1570,29 +1570,29 @@ mod tests {
 
     #[test]
     fn action_bar_shortcuts_only_extend_the_tooltip() {
-        let copy = NyaMenuItem::action("Copy").shortcut("Ctrl+C");
+        let copy = ZzClawMenuItem::action("Copy").shortcut("Ctrl+C");
         assert_eq!(copy.label.as_ref(), "Copy");
         assert_eq!(copy.action_bar_tooltip().as_ref(), "Copy Ctrl+C");
         assert_eq!(
-            NyaMenuItem::action("Copy").action_bar_tooltip().as_ref(),
+            ZzClawMenuItem::action("Copy").action_bar_tooltip().as_ref(),
             "Copy"
         );
     }
 
     #[test]
     fn popup_menus_scroll_only_for_long_flat_item_lists() {
-        let short = vec![NyaMenuItem::action("Open"), NyaMenuItem::action("Delete")];
+        let short = vec![ZzClawMenuItem::action("Open"), ZzClawMenuItem::action("Delete")];
         assert!(!popup_menu_should_scroll(&short, None));
 
         let long = (0..21)
-            .map(|index| NyaMenuItem::action(format!("Item {index}")))
+            .map(|index| ZzClawMenuItem::action(format!("Item {index}")))
             .collect::<Vec<_>>();
         assert!(popup_menu_should_scroll(&long, None));
 
         let mut long_with_submenu = long.clone();
-        long_with_submenu.push(NyaMenuItem::submenu(
+        long_with_submenu.push(ZzClawMenuItem::submenu(
             "Move",
-            vec![NyaMenuItem::action("Group")],
+            vec![ZzClawMenuItem::action("Group")],
         ));
         assert!(!popup_menu_should_scroll(&long_with_submenu, None));
 
@@ -1602,7 +1602,7 @@ mod tests {
 
     #[test]
     fn context_menu_retains_optional_minimum_width() {
-        let menu = NyaContextMenu::new(div(), [NyaMenuItem::action("Open")]).min_width(px(200.));
+        let menu = ZzClawContextMenu::new(div(), [ZzClawMenuItem::action("Open")]).min_width(px(200.));
 
         assert_eq!(menu.test_min_width(), Some(px(200.)));
     }
@@ -1628,16 +1628,16 @@ mod tests {
     /// reflow between rows when the menu opens. Lock that exact value.
     #[test]
     fn context_menu_supports_the_sftp_browser_minimum_width() {
-        let menu = NyaContextMenu::new(div(), [NyaMenuItem::action("Preview")]).min_width(px(208.));
+        let menu = ZzClawContextMenu::new(div(), [ZzClawMenuItem::action("Preview")]).min_width(px(208.));
 
         assert_eq!(menu.test_min_width(), Some(px(208.)));
     }
 
     #[test]
     fn context_submenu_reserves_parent_and_child_width_near_right_edge() {
-        let items = vec![NyaMenuItem::submenu(
+        let items = vec![ZzClawMenuItem::submenu(
             "Move to category",
-            vec![NyaMenuItem::action("Category")],
+            vec![ZzClawMenuItem::action("Category")],
         )];
 
         // A 500px viewport fits both menus at the baseline, but not at 125%.
@@ -1663,7 +1663,7 @@ mod tests {
         );
         assert_eq!(
             submenu_direction_probe_width(
-                &[NyaMenuItem::action("Open")],
+                &[ZzClawMenuItem::action("Open")],
                 None,
                 Default::default(),
                 px(360.),
@@ -1679,7 +1679,7 @@ mod tests {
             let items: Vec<_> = widths
                 .into_iter()
                 .map(|width| {
-                    NyaMenuItem::submenu("Move", vec![NyaMenuItem::action("Folder")])
+                    ZzClawMenuItem::submenu("Move", vec![ZzClawMenuItem::action("Folder")])
                         .submenu_min_width(px(width))
                 })
                 .collect();
@@ -1697,9 +1697,9 @@ mod tests {
     #[test]
     fn context_submenu_uses_configured_parent_and_child_widths() {
         let items = vec![
-            NyaMenuItem::submenu(
+            ZzClawMenuItem::submenu(
                 "Move",
-                vec![NyaMenuItem::action("Folder").label_indent(px(10.))],
+                vec![ZzClawMenuItem::action("Folder").label_indent(px(10.))],
             )
             .submenu_min_width(px(176.))
             .submenu_max_height(px(288.))
@@ -1738,12 +1738,12 @@ mod tests {
 
     #[test]
     fn submenu_retains_nested_items() {
-        let item = NyaMenuItem::submenu(
+        let item = ZzClawMenuItem::submenu(
             "Move",
-            vec![NyaMenuItem::action("Group A"), NyaMenuItem::separator()],
+            vec![ZzClawMenuItem::action("Group A"), ZzClawMenuItem::separator()],
         );
 
-        let NyaMenuItemKind::Submenu(items) = item.kind else {
+        let ZzClawMenuItemKind::Submenu(items) = item.kind else {
             panic!("expected submenu");
         };
         assert_eq!(items.len(), 2);
@@ -1862,7 +1862,7 @@ mod tests {
     fn menu_item_icon_has_no_vertical_offset(cx: &mut TestAppContext) {
         cx.update(|cx| {
             gpui_kit::init(cx);
-            let mut icon = NyaMenuItem::action("粘贴")
+            let mut icon = ZzClawMenuItem::action("粘贴")
                 .icon("icons/paste.svg")
                 .shortcut("Ctrl+Shift+V")
                 .component_icon(cx)

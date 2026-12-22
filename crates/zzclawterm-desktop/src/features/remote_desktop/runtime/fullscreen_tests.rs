@@ -2,7 +2,7 @@ use super::tests::rdp_presentation;
 use gpui::{AppContext as _, Context, Entity, IntoElement, Render, TestAppContext, Window};
 use zzclawterm_core::test_support::TestTempDir;
 use zzclawterm_remote_desktop::RDP_FRAMEBUFFER_LIMITS;
-use zzclawterm_ui::NyaWindowHandle;
+use zzclawterm_ui::ZzClawWindowHandle;
 
 use crate::features::ZzClawTermApp;
 use crate::features::test_support::app_with_visible_local_session;
@@ -15,7 +15,7 @@ impl Render for EmptyView {
     }
 }
 
-fn host_window(cx: &mut TestAppContext) -> NyaWindowHandle {
+fn host_window(cx: &mut TestAppContext) -> ZzClawWindowHandle {
     cx.add_window(|window, cx| {
         let view = cx.new(|_| EmptyView);
         zzclawterm_ui::nya_root(view, window, cx)
@@ -25,7 +25,7 @@ fn host_window(cx: &mut TestAppContext) -> NyaWindowHandle {
 fn two_windows(
     cx: &mut TestAppContext,
     app: &Entity<ZzClawTermApp>,
-) -> (NyaWindowHandle, NyaWindowHandle) {
+) -> (ZzClawWindowHandle, ZzClawWindowHandle) {
     let main = host_window(cx);
     let fullscreen = host_window(cx);
     app.update(cx, |app, _| {

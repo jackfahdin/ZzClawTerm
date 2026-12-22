@@ -1,7 +1,7 @@
 //! Note menu projections. Callers validate available destinations and execute actions.
 use gpui::{App, Window, px};
 use zzclawterm_core::{NoteFolder, NoteNodeKind};
-use zzclawterm_ui::{NyaDropdownMenu, NyaMenuItem};
+use zzclawterm_ui::{ZzClawDropdownMenu, ZzClawMenuItem};
 use rust_i18n::t;
 use std::{
     collections::{HashMap, HashSet},
@@ -88,13 +88,13 @@ pub fn note_folder_targets(folders: &[NoteFolder]) -> Vec<NoteFolderTarget> {
     targets
 }
 
-fn item(label: String, action: MenuAction, handler: &MenuActionHandler) -> NyaMenuItem {
+fn item(label: String, action: MenuAction, handler: &MenuActionHandler) -> ZzClawMenuItem {
     let handler = handler.clone();
-    NyaMenuItem::action(label).on_click(move |_, window, cx| handler(action.clone(), window, cx))
+    ZzClawMenuItem::action(label).on_click(move |_, window, cx| handler(action.clone(), window, cx))
 }
 
-pub fn more_menu(handler: MenuActionHandler) -> NyaDropdownMenu {
-    NyaDropdownMenu::new("notes-more")
+pub fn more_menu(handler: MenuActionHandler) -> ZzClawDropdownMenu {
+    ZzClawDropdownMenu::new("notes-more")
         .icon("icons/session/more.svg")
         .icon_size(px(16.))
         .tooltip(t!("common.more"))
@@ -127,7 +127,7 @@ pub fn more_menu(handler: MenuActionHandler) -> NyaDropdownMenu {
 pub fn context_menu_items(
     target: Option<NoteMenuTarget>,
     handler: MenuActionHandler,
-) -> Vec<NyaMenuItem> {
+) -> Vec<ZzClawMenuItem> {
     let Some(target) = target else {
         return vec![
             item(
@@ -142,7 +142,7 @@ pub fn context_menu_items(
                 &handler,
             )
             .icon("icons/fe/new-folder.svg"),
-            NyaMenuItem::separator(),
+            ZzClawMenuItem::separator(),
             item(
                 t!("common.refresh").to_string(),
                 MenuAction::Refresh,
@@ -221,7 +221,7 @@ pub fn context_menu_items(
         );
     }
     items.push(
-        NyaMenuItem::submenu(t!("notes.moveTo").to_string(), move_items)
+        ZzClawMenuItem::submenu(t!("notes.moveTo").to_string(), move_items)
             .icon("icons/net/move.svg")
             .submenu_min_width(px(176.))
             .submenu_max_height(px(288.))

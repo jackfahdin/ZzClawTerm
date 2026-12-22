@@ -7,7 +7,7 @@ use gpui::{
     svg,
 };
 use zzclawterm_transport::SessionKind;
-use zzclawterm_ui::NyaDropdownMenu;
+use zzclawterm_ui::ZzClawDropdownMenu;
 use zzclawterm_ui::window_chrome::{TitleDragEvent, title_drag_region};
 use time::{OffsetDateTime, UtcOffset, Weekday, macros::format_description};
 
@@ -349,8 +349,8 @@ impl ZzClawTermApp {
             .map(|item| item.into_window_item(cx))
             .collect::<Vec<_>>();
         items.extend([
-            zzclawterm_ui::NyaMenuItem::separator(),
-            zzclawterm_ui::NyaMenuItem::action(t!("headerStatus.hide"))
+            zzclawterm_ui::ZzClawMenuItem::separator(),
+            zzclawterm_ui::ZzClawMenuItem::action(t!("headerStatus.hide"))
                 .icon("icons/eye-off.svg")
                 .on_click(cx.listener(|this, _, window, cx| {
                     this.open_header_status_hide_confirm(window, cx);
@@ -399,7 +399,7 @@ impl ZzClawTermApp {
                     .flex()
                     .child(self.session_toolbar_shortcuts(cx))
                     .child(
-                        NyaDropdownMenu::new("header-status-menu-trigger")
+                        ZzClawDropdownMenu::new("header-status-menu-trigger")
                             .icon("icons/chevron-down.svg")
                             .icon_size(px(14.))
                             .tooltip(select_label)

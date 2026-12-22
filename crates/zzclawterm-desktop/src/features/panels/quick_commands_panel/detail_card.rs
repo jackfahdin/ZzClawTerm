@@ -7,7 +7,7 @@ use gpui::{
     svg,
 };
 use zzclawterm_core::QuickCommand;
-use zzclawterm_ui::NyaScrollable;
+use zzclawterm_ui::ZzClawScrollable;
 
 use super::super::quick_command_icon_mark;
 use crate::features::ZzClawTermApp;
@@ -200,7 +200,7 @@ pub(in crate::features) fn quick_command_hover_card(
         .w(px(320.))
         .id("quick-command-hover-surface")
         .debug_selector(|| "quick-command-hover-surface".into())
-        // NyaHoverCard owns the blocking hitbox and hover tracking. A nested
+        // ZzClawHoverCard owns the blocking hitbox and hover tracking. A nested
         // occluder or stopped mouse move hides entry from its close timer.
         .on_any_mouse_down(|_, _, cx| cx.stop_propagation())
         .on_mouse_up(gpui::MouseButton::Left, |_, _, cx| cx.stop_propagation())

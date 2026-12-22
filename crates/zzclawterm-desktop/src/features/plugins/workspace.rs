@@ -1,6 +1,6 @@
 use gpui::{AppContext, Context, IntoElement, SharedString, div, prelude::*, px, rgb};
 use zzclawterm_core::plugins::management::PluginKey;
-use zzclawterm_ui::tab_close::NyaTabCloseButton;
+use zzclawterm_ui::tab_close::ZzClawTabCloseButton;
 use rust_i18n::t;
 
 use crate::features::ZzClawTermApp;
@@ -212,7 +212,7 @@ impl ZzClawTermApp {
                     .child(title),
             )
             .child(
-                NyaTabCloseButton::new("close", group, palette, t!("common.close"))
+                ZzClawTabCloseButton::new("close", group, palette, t!("common.close"))
                     .active(selected)
                     .on_click(cx.listener(move |app, _, _, cx| {
                         cx.stop_propagation();

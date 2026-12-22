@@ -14,7 +14,7 @@ impl ZzClawTermApp {
     pub(crate) fn notify_data_directory_restart_blocked(&self, cx: &mut Context<Self>) {
         self.notify_operation(
             "data-directory-restart-blocked",
-            zzclawterm_ui::notification::NyaNotificationKind::Warning,
+            zzclawterm_ui::notification::ZzClawNotificationKind::Warning,
             t!("settings.dataDirectoryBlockedUnsaved").to_string(),
             cx,
         );
@@ -29,7 +29,7 @@ impl ZzClawTermApp {
     ) {
         self.notify_background_operation(
             "data-directory-startup-notice",
-            zzclawterm_ui::notification::NyaNotificationKind::Warning,
+            zzclawterm_ui::notification::ZzClawNotificationKind::Warning,
             if notice == "database_repaired" {
                 t!("settings.dataDirectoryRepairedDatabase").to_string()
             } else if let Some(archive) = notice.strip_prefix("database_recreated:") {

@@ -9,7 +9,7 @@ use zzclawterm_files::file_browser::{
     FileBrowserBackendKind, file_browser_parent, listing::compare_entries,
 };
 use zzclawterm_files::sftp::SftpFileEntry;
-use zzclawterm_ui::NyaMenuItem;
+use zzclawterm_ui::ZzClawMenuItem;
 use rust_i18n::t;
 
 #[derive(Clone, Copy)]
@@ -69,7 +69,7 @@ impl FileManagerWorkspace {
         pane: PaneId,
         entry: SftpFileEntry,
         cx: &mut Context<Self>,
-    ) -> Vec<NyaMenuItem> {
+    ) -> Vec<ZzClawMenuItem> {
         let state = self.pane(pane);
         let mut selection = self.selection(pane);
         selection.entries.sort_by(|left, right| {
@@ -88,7 +88,7 @@ impl FileManagerWorkspace {
         };
         let clipboard_item = |cut: bool, paste: bool, label, icon, shortcut| {
             let selection = selection.clone();
-            NyaMenuItem::action(label)
+            ZzClawMenuItem::action(label)
                 .icon(icon)
                 .shortcut(shortcut)
                 .disabled(if paste {
@@ -117,7 +117,7 @@ impl FileManagerWorkspace {
             .icon("icons/edit.svg")
             .shortcut("F2");
         let delete_selection = selection.clone();
-        let delete = NyaMenuItem::action(t!("fileExplorer.delete"))
+        let delete = ZzClawMenuItem::action(t!("fileExplorer.delete"))
             .icon("icons/delete.svg")
             .shortcut("Delete")
             .danger()
@@ -130,7 +130,7 @@ impl FileManagerWorkspace {
                 });
             }));
         let mut items = vec![
-            NyaMenuItem::action_bar([
+            ZzClawMenuItem::action_bar([
                 clipboard_item(
                     true,
                     false,
@@ -155,7 +155,7 @@ impl FileManagerWorkspace {
                 rename,
                 delete,
             ]),
-            NyaMenuItem::separator(),
+            ZzClawMenuItem::separator(),
         ];
         for (mode, label, icon, shortcut) in [
             (
@@ -183,7 +183,7 @@ impl FileManagerWorkspace {
             let entry = entry.clone();
             let endpoint = state.endpoint.clone();
             items.push(
-                NyaMenuItem::action(label)
+                ZzClawMenuItem::action(label)
                     .icon(icon)
                     .shortcut(shortcut)
                     .disabled(!available || (restricted && !entry.is_directory()))
@@ -200,7 +200,7 @@ impl FileManagerWorkspace {
                     })),
             );
         }
-        items.push(NyaMenuItem::separator());
+        items.push(ZzClawMenuItem::separator());
         let target = self.pane(pane.other());
         let side = t!(if pane.other() == PaneId::Left {
             "fileManager.leftSide"
@@ -230,7 +230,7 @@ impl FileManagerWorkspace {
                 operation,
             };
             items.push(
-                NyaMenuItem::action(t!(
+                ZzClawMenuItem::action(t!(
                     key,
                     side = side.as_ref(),
                     target = target_label.as_str()
@@ -269,9 +269,9 @@ impl FileManagerWorkspace {
                 )),
             );
         }
-        items.push(NyaMenuItem::separator());
+        items.push(ZzClawMenuItem::separator());
         items.push(
-            NyaMenuItem::submenu(
+            ZzClawMenuItem::submenu(
                 t!("fileManager.new"),
                 vec![
                     self.name_menu_item(pane, &selection, FileManagerNameKind::File, cx)
@@ -297,7 +297,7 @@ impl FileManagerWorkspace {
                 })
                 .unwrap_or_else(|| selection.endpoint.kind());
             let value = copied_paths(&selection, part, backend);
-            NyaMenuItem::action(t!(key))
+            ZzClawMenuItem::action(t!(key))
                 .icon("icons/copy.svg")
                 .on_click(move |_, _, cx| {
                     cx.write_to_clipboard(ClipboardItem::new_string(value.clone()));
@@ -305,13 +305,13 @@ impl FileManagerWorkspace {
         })
         .collect();
         items.push(
-            NyaMenuItem::submenu(t!("fileExplorer.cmCopyPath"), path_items)
+            ZzClawMenuItem::submenu(t!("fileExplorer.cmCopyPath"), path_items)
                 .icon("icons/copy.svg")
                 .disabled(!has_selection),
         );
         let properties_selection = selection.clone();
         items.push(
-            NyaMenuItem::action(t!("fileExplorer.properties"))
+            ZzClawMenuItem::action(t!("fileExplorer.properties"))
                 .icon("icons/menu/info.svg")
                 .disabled(!available || selection.entries.len() != 1)
                 .on_click(self.menu_listener(pane, cx, move |this, _, window, cx| {
@@ -345,7 +345,7 @@ impl FileManagerWorkspace {
                 .iter()
                 .map(|entry| entry.path.clone())
                 .collect();
-            items.push(NyaMenuItem::action(contribution.action.name.clone()).disabled(!available)
+            items.push(ZzClawMenuItem::action(contribution.action.name.clone()).disabled(!available)
                 .on_click(self.menu_listener(pane, cx, move |this, _, window, cx| {
                     let contribution = contribution.clone();
                     let endpoint = endpoint.clone();
@@ -368,7 +368,7 @@ impl FileManagerWorkspace {
         selection: &FileManagerSelection,
         kind: FileManagerNameKind,
         cx: &Context<Self>,
-    ) -> NyaMenuItem {
+    ) -> ZzClawMenuItem {
         let restricted =
             selection.endpoint.kind() == zzclawterm_files::file_browser::FileBrowserBackendKind::Mtp;
         let label = match kind {
@@ -379,7 +379,7 @@ impl FileManagerWorkspace {
         let disabled = self.pane(pane).disconnected
             || (matches!(kind, FileManagerNameKind::Rename) && selection.entries.len() != 1);
         let selection = selection.clone();
-        NyaMenuItem::action(label)
+        ZzClawMenuItem::action(label)
             .disabled(disabled || (restricted && !matches!(kind, FileManagerNameKind::Folder)))
             .on_click(self.menu_listener(pane, cx, move |this, _, window, cx| {
                 let id = this.id.clone();

@@ -1,11 +1,11 @@
 //! A registry of real text inputs, keyed by an id the caller picks.
 //!
-//! Ordinary form, prompt and search inputs use [`NyaInputState`] entities
+//! Ordinary form, prompt and search inputs use [`ZzClawInputState`] entities
 //! backed by `gpui-kit`. The paste review uses the shared document-editor
 //! wrapper, while the terminal and remote file editor keep dedicated input
 //! handlers because their selection and command semantics are different.
 //!
-//! The connection editor owns dedicated [`NyaInputState`] entities for fields
+//! The connection editor owns dedicated [`ZzClawInputState`] entities for fields
 //! with custom focus choreography. For smaller panels, the fields live here
 //! instead, keyed by a string id and created the first time a panel renders one.
 //! A panel needs no state of its own beyond the value it already keeps, and
@@ -19,8 +19,8 @@ use gpui::{
     prelude::FluentBuilder as _, px, rgb,
 };
 use zzclawterm_ui::{
-    NyaInput, NyaInputEvent, NyaInputKind, NyaInputShell, NyaInputState, NyaNumberInputEvent,
-    NyaNumberInputOptions, NyaNumberInputState, NyaSearchInput,
+    ZzClawInput, ZzClawInputEvent, ZzClawInputKind, ZzClawInputShell, ZzClawInputState, ZzClawNumberInputEvent,
+    ZzClawNumberInputOptions, ZzClawNumberInputState, ZzClawSearchInput,
 };
 
 use super::ZzClawTermApp;
@@ -37,7 +37,7 @@ pub(in crate::features) use zzclawterm_ui::input_chrome::{
 pub(in crate::features) struct TextInputSetup {
     pub placeholder: SharedString,
     pub masked: bool,
-    pub kind: NyaInputKind,
+    pub kind: ZzClawInputKind,
     pub multi_line: bool,
     pub submit_on_enter: bool,
     /// A multi-line box holding source, rendered with a line-number gutter.
@@ -55,28 +55,28 @@ impl TextInputSetup {
     pub fn masked() -> Self {
         Self {
             masked: true,
-            kind: NyaInputKind::Password,
+            kind: ZzClawInputKind::Password,
             ..Default::default()
         }
     }
 
     pub fn secret() -> Self {
         Self {
-            kind: NyaInputKind::Secret,
+            kind: ZzClawInputKind::Secret,
             ..Self::masked()
         }
     }
 
     pub fn new_password() -> Self {
         Self {
-            kind: NyaInputKind::NewPassword,
+            kind: ZzClawInputKind::NewPassword,
             ..Self::masked()
         }
     }
 
     pub fn one_time_code(masked: bool) -> Self {
         Self {
-            kind: NyaInputKind::OneTimeCode,
+            kind: ZzClawInputKind::OneTimeCode,
             masked,
             ..Default::default()
         }
@@ -86,7 +86,7 @@ impl TextInputSetup {
         Self {
             placeholder: placeholder.into(),
             masked: false,
-            kind: NyaInputKind::Text,
+            kind: ZzClawInputKind::Text,
             multi_line: true,
             submit_on_enter: false,
             code: false,
@@ -99,7 +99,7 @@ impl TextInputSetup {
         Self {
             placeholder: placeholder.into(),
             masked: false,
-            kind: NyaInputKind::Text,
+            kind: ZzClawInputKind::Text,
             multi_line: true,
             submit_on_enter: false,
             code: true,
@@ -126,8 +126,8 @@ pub(in crate::features) fn secret_input_setup(secret: bool) -> TextInputSetup {
 
 #[derive(Default)]
 pub(in crate::features) struct TextInputRegistry {
-    fields: HashMap<SharedString, Entity<NyaInputState>>,
-    number_fields: HashMap<SharedString, Entity<NyaNumberInputState>>,
+    fields: HashMap<SharedString, Entity<ZzClawInputState>>,
+    number_fields: HashMap<SharedString, Entity<ZzClawNumberInputState>>,
     /// Kept alive alongside its field, so edits keep arriving.
     subscriptions: HashMap<SharedString, Subscription>,
     number_subscriptions: HashMap<SharedString, Subscription>,
@@ -193,19 +193,19 @@ impl ZzClawTermApp {
     pub(in crate::features) fn existing_text_input(
         &self,
         id: impl AsRef<str>,
-    ) -> Option<Entity<NyaInputState>> {
+    ) -> Option<Entity<ZzClawInputState>> {
         self.text_inputs.fields.get(id.as_ref()).cloned()
     }
 
     pub(in crate::features) fn text_input_fields_snapshot(
         &self,
-    ) -> HashMap<SharedString, Entity<NyaInputState>> {
+    ) -> HashMap<SharedString, Entity<ZzClawInputState>> {
         self.text_inputs.fields.clone()
     }
 
     pub(in crate::features) fn number_input_fields_snapshot(
         &self,
-    ) -> HashMap<SharedString, Entity<NyaNumberInputState>> {
+    ) -> HashMap<SharedString, Entity<ZzClawNumberInputState>> {
         self.text_inputs.number_fields.clone()
     }
 
@@ -221,7 +221,7 @@ impl ZzClawTermApp {
         seed: &str,
         setup: TextInputSetup,
         cx: &mut Context<Self>,
-    ) -> Entity<NyaInputState> {
+    ) -> Entity<ZzClawInputState> {
         self.text_input_with_language(id, seed, setup, None, cx)
     }
 
@@ -232,14 +232,14 @@ impl ZzClawTermApp {
         setup: TextInputSetup,
         language: Option<SharedString>,
         cx: &mut Context<Self>,
-    ) -> Entity<NyaInputState> {
+    ) -> Entity<ZzClawInputState> {
         let id = id.into();
         if let Some(field) = self.text_inputs.fields.get(&id) {
             return field.clone();
         }
 
         let entity = cx.new(|cx| {
-            let input = NyaInputState::new(cx, seed.to_string()).placeholder(setup.placeholder);
+            let input = ZzClawInputState::new(cx, seed.to_string()).placeholder(setup.placeholder);
             let input = if setup.code {
                 input.code(Some(4))
             } else if setup.multi_line {
@@ -262,14 +262,14 @@ impl ZzClawTermApp {
             cx.subscribe(
                 &entity,
                 move |app: &mut ZzClawTermApp, _, event, cx| match event {
-                    NyaInputEvent::Changed(text) => {
+                    ZzClawInputEvent::Changed(text) => {
                         app.on_text_input_changed(subscription_id.clone(), text.clone(), cx);
                     }
                     // Enter can deliver Submitted after the dialog validated the field.
                     // Only an edit should clear the snapshot password error.
-                    NyaInputEvent::Submitted(_)
+                    ZzClawInputEvent::Submitted(_)
                         if subscription_id.as_ref() == "snapshot-password.value" => {}
-                    NyaInputEvent::Submitted(text) => {
+                    ZzClawInputEvent::Submitted(text) => {
                         app.on_text_input_changed(subscription_id.clone(), text.clone(), cx);
                         if let Some(host) = subscription_id.strip_prefix("tmux.command.") {
                             app.submit_tmux_command_input(host, text.as_str(), cx);
@@ -286,7 +286,7 @@ impl ZzClawTermApp {
                             }
                         }
                     }
-                    NyaInputEvent::Blurred(_) => {
+                    ZzClawInputEvent::Blurred(_) => {
                         if subscription_id.as_ref() == "transfer.browser.path" {
                             app.transfer.path_completion_mut().hide();
                             app.defer_transfer_panel_snapshot_flush(cx);
@@ -312,11 +312,11 @@ impl ZzClawTermApp {
         seed: &str,
         setup: TextInputSetup,
         cx: &mut Context<Self>,
-    ) -> NyaInputShell {
+    ) -> ZzClawInputShell {
         let id = id.into();
         let multi_line = setup.multi_line;
         let field = self.text_input(id.clone(), seed, setup, cx);
-        let shell = NyaInputShell::new(id, &field).metrics(self.effective_ui_metrics());
+        let shell = ZzClawInputShell::new(id, &field).metrics(self.effective_ui_metrics());
         if multi_line {
             shell.multi_line()
         } else {
@@ -335,7 +335,7 @@ impl ZzClawTermApp {
         let id = id.into();
         let multi_line = setup.multi_line;
         let field = self.text_input_with_language(id.clone(), seed, setup, Some(language), cx);
-        let shell = NyaInputShell::new(id, &field).metrics(self.effective_ui_metrics());
+        let shell = ZzClawInputShell::new(id, &field).metrics(self.effective_ui_metrics());
         if multi_line {
             shell.multi_line()
         } else {
@@ -352,7 +352,7 @@ impl ZzClawTermApp {
     ) -> impl IntoElement + use<I> {
         let id = id.into();
         let field = self.text_input(id.clone(), seed, setup, cx);
-        NyaSearchInput::new(id, &field).metrics(self.effective_ui_metrics())
+        ZzClawSearchInput::new(id, &field).metrics(self.effective_ui_metrics())
     }
 
     /// A caption above the input for `id`.
@@ -390,24 +390,24 @@ impl ZzClawTermApp {
         &mut self,
         id: impl Into<SharedString>,
         seed: &str,
-        setup: NyaNumberInputOptions,
+        setup: ZzClawNumberInputOptions,
         cx: &mut Context<Self>,
-    ) -> Entity<NyaNumberInputState> {
+    ) -> Entity<ZzClawNumberInputState> {
         let id = id.into();
         if let Some(field) = self.text_inputs.number_fields.get(&id) {
             return field.clone();
         }
 
-        let entity = cx.new(|cx| NyaNumberInputState::new(cx, seed.to_string(), setup));
+        let entity = cx.new(|cx| ZzClawNumberInputState::new(cx, seed.to_string(), setup));
         let subscription_id = id.clone();
         let subscription =
             cx.subscribe(
                 &entity,
                 move |app: &mut ZzClawTermApp, _, event, cx| match event {
-                    NyaNumberInputEvent::Changed(text) | NyaNumberInputEvent::Submitted(text) => {
+                    ZzClawNumberInputEvent::Changed(text) | ZzClawNumberInputEvent::Submitted(text) => {
                         app.on_text_input_changed(subscription_id.clone(), text.clone(), cx);
                     }
-                    NyaNumberInputEvent::Stepped(_) => {}
+                    ZzClawNumberInputEvent::Stepped(_) => {}
                 },
             );
         self.text_inputs
@@ -435,7 +435,7 @@ impl ZzClawTermApp {
         &mut self,
         id: impl Into<SharedString>,
         seed: &str,
-        setup: NyaNumberInputOptions,
+        setup: ZzClawNumberInputOptions,
         cx: &mut Context<Self>,
     ) {
         let _ = self.number_input(id, seed, setup, cx);
@@ -455,7 +455,7 @@ impl ZzClawTermApp {
         &mut self,
         id: I,
         seed: &str,
-        setup: NyaNumberInputOptions,
+        setup: ZzClawNumberInputOptions,
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<I> {
         let id = id.into();
@@ -840,7 +840,7 @@ pub(in crate::features) fn ordinary_input_box(
     palette: crate::theme::ThemePalette,
     metrics: zzclawterm_ui::sizing::UiMetrics,
     id: impl Into<SharedString>,
-    field: Entity<NyaInputState>,
+    field: Entity<ZzClawInputState>,
     cx: &Context<ZzClawTermApp>,
 ) -> impl IntoElement {
     let handle = field.read(cx).focus_handle();
@@ -872,7 +872,7 @@ pub(in crate::features) fn ordinary_input_box(
                 .flex_1()
                 .text_xs()
                 .text_color(rgb(palette.text))
-                .child(NyaInput::new(&field)),
+                .child(ZzClawInput::new(&field)),
         )
 }
 
@@ -894,12 +894,12 @@ mod tests {
         AppContext as _, Entity, IntoElement, ParentElement as _, Render, Styled as _,
         TestAppContext, div, px,
     };
-    use zzclawterm_ui::{NyaNumberInputOptions, NyaNumberInputState};
+    use zzclawterm_ui::{ZzClawNumberInputOptions, ZzClawNumberInputState};
 
     use zzclawterm_ui::presentation::number_input_box_from_state;
 
     struct NumberBoxFixture {
-        field: Entity<NyaNumberInputState>,
+        field: Entity<ZzClawNumberInputState>,
         slot_width: f32,
     }
 
@@ -932,10 +932,10 @@ mod tests {
         });
         let (fixture, cx) = cx.add_window_view(|_, cx| NumberBoxFixture {
             field: cx.new(|cx| {
-                NyaNumberInputState::new(
+                ZzClawNumberInputState::new(
                     cx,
                     "100000",
-                    NyaNumberInputOptions::default()
+                    ZzClawNumberInputOptions::default()
                         .range(100., 999_999.)
                         .step(100.),
                 )
@@ -980,7 +980,7 @@ mod tests {
         use crate::models::{NavItem, SettingsTab};
         use gpui::TestAppContext;
         use zzclawterm_core::test_support::TestTempDir;
-        use zzclawterm_ui::NyaInputKind;
+        use zzclawterm_ui::ZzClawInputKind;
         let root = TestTempDir::new("zzclawterm-secret-input-lifecycle");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
@@ -998,7 +998,7 @@ mod tests {
             app.focus_settings_tab(SettingsTab::General, cx);
             assert!(field.read(cx).is_masked());
             assert_eq!(field.read(cx).value(cx), "unsaved secret");
-            assert_eq!(field.read(cx).input_kind(), NyaInputKind::Secret);
+            assert_eq!(field.read(cx).input_kind(), ZzClawInputKind::Secret);
             assert!(!plain.read(cx).is_masked());
             field.update(cx, |field, cx| field.set_masked(false, cx));
             app.open_panel(NavItem::SecurityAuth, cx);

@@ -2,7 +2,7 @@ use rust_i18n::t;
 
 use gpui::{Context, IntoElement as _, KeyDownEvent, PathPromptOptions, SharedString, Window};
 use zzclawterm_core::OtpEntry;
-use zzclawterm_ui::NyaDialogWindowExt as _;
+use zzclawterm_ui::ZzClawDialogWindowExt as _;
 use std::time::Duration;
 
 use crate::features::{ZzClawTermApp, formatting::compact_id, runtime_jobs::await_blocking_job};
@@ -574,7 +574,7 @@ impl ZzClawTermApp {
                             this.notify_operation_at(
                                 origin_window,
                                 "copy-otp",
-                                zzclawterm_ui::notification::NyaNotificationKind::Error,
+                                zzclawterm_ui::notification::ZzClawNotificationKind::Error,
                                 rust_i18n::t!("common.copyFailed").to_string(),
                                 cx,
                             );
@@ -586,7 +586,7 @@ impl ZzClawTermApp {
                             this.notify_operation_at(
                                 origin_window,
                                 "copy-otp",
-                                zzclawterm_ui::notification::NyaNotificationKind::Error,
+                                zzclawterm_ui::notification::ZzClawNotificationKind::Error,
                                 rust_i18n::t!("common.copyFailed").to_string(),
                                 cx,
                             );

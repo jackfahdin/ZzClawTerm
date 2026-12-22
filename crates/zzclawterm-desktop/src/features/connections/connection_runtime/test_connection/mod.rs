@@ -171,7 +171,7 @@ impl ZzClawTermApp {
             self.shell.set_status(message.clone());
             self.notify_operation(
                 "connection-test",
-                zzclawterm_ui::notification::NyaNotificationKind::Error,
+                zzclawterm_ui::notification::ZzClawNotificationKind::Error,
                 message,
                 cx,
             );
@@ -216,47 +216,47 @@ impl ZzClawTermApp {
         let (message, kind) = match result {
             Ok(Ok(ConnectionTestSuccess::EtConnected)) => (
                 t!("et.testOk").to_string(),
-                zzclawterm_ui::notification::NyaNotificationKind::Success,
+                zzclawterm_ui::notification::ZzClawNotificationKind::Success,
             ),
             Ok(Ok(ConnectionTestSuccess::SshAuthenticated)) => (
                 t!("dialog.testConnectionSshOk").to_string(),
-                zzclawterm_ui::notification::NyaNotificationKind::Success,
+                zzclawterm_ui::notification::ZzClawNotificationKind::Success,
             ),
             Ok(Ok(ConnectionTestSuccess::TcpReachable)) => (
                 t!("dialog.testConnectionTcpOk").to_string(),
-                zzclawterm_ui::notification::NyaNotificationKind::Success,
+                zzclawterm_ui::notification::ZzClawNotificationKind::Success,
             ),
             Ok(Ok(ConnectionTestSuccess::FtpAuthenticated)) => (
                 t!("dialog.testConnectionFtpOk").to_string(),
-                zzclawterm_ui::notification::NyaNotificationKind::Success,
+                zzclawterm_ui::notification::ZzClawNotificationKind::Success,
             ),
             Ok(Ok(ConnectionTestSuccess::TelnetAuthenticated)) => (
                 t!("dialog.testConnectionTelnetOk").to_string(),
-                zzclawterm_ui::notification::NyaNotificationKind::Success,
+                zzclawterm_ui::notification::ZzClawNotificationKind::Success,
             ),
             Ok(Ok(ConnectionTestSuccess::VncConnected)) => (
                 t!("dialog.testConnectionVncOk").to_string(),
-                zzclawterm_ui::notification::NyaNotificationKind::Success,
+                zzclawterm_ui::notification::ZzClawNotificationKind::Success,
             ),
             Ok(Ok(ConnectionTestSuccess::RdpAuthenticated)) => (
                 t!("dialog.testConnectionRdpOk").to_string(),
-                zzclawterm_ui::notification::NyaNotificationKind::Success,
+                zzclawterm_ui::notification::ZzClawNotificationKind::Success,
             ),
             Ok(Ok(ConnectionTestSuccess::SpiceConnected)) => (
                 t!("dialog.testConnectionSpiceOk").to_string(),
-                zzclawterm_ui::notification::NyaNotificationKind::Success,
+                zzclawterm_ui::notification::ZzClawNotificationKind::Success,
             ),
             Ok(Ok(ConnectionTestSuccess::SerialOpened)) => (
                 t!("dialog.testConnectionSerialOk").to_string(),
-                zzclawterm_ui::notification::NyaNotificationKind::Success,
+                zzclawterm_ui::notification::ZzClawNotificationKind::Success,
             ),
             Ok(Ok(ConnectionTestSuccess::MtpConnected)) => (
                 t!("android.mtpConnected").to_string(),
-                zzclawterm_ui::notification::NyaNotificationKind::Success,
+                zzclawterm_ui::notification::ZzClawNotificationKind::Success,
             ),
             Ok(Ok(ConnectionTestSuccess::AdbDeviceConnected)) => (
                 t!("dialog.testConnectionAdbOk").to_string(),
-                zzclawterm_ui::notification::NyaNotificationKind::Success,
+                zzclawterm_ui::notification::ZzClawNotificationKind::Success,
             ),
             Ok(Err(error)) => {
                 let message = match error {
@@ -267,12 +267,12 @@ impl ZzClawTermApp {
                 };
                 (
                     message,
-                    zzclawterm_ui::notification::NyaNotificationKind::Error,
+                    zzclawterm_ui::notification::ZzClawNotificationKind::Error,
                 )
             }
             Err(error) => (
                 t!("dialog.testConnectionFailed", error = error).to_string(),
-                zzclawterm_ui::notification::NyaNotificationKind::Error,
+                zzclawterm_ui::notification::ZzClawNotificationKind::Error,
             ),
         };
         self.shell.set_status(message.clone());

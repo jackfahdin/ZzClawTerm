@@ -137,7 +137,7 @@ impl ZzClawTermApp {
                         this.notify_operation_at(
                             origin_window,
                             "security-delete",
-                            zzclawterm_ui::notification::NyaNotificationKind::Success,
+                            zzclawterm_ui::notification::ZzClawNotificationKind::Success,
                             t!("common.deletingSuccess").to_string(),
                             cx,
                         );
@@ -147,7 +147,7 @@ impl ZzClawTermApp {
                         this.notify_operation_at(
                             origin_window,
                             "security-delete",
-                            zzclawterm_ui::notification::NyaNotificationKind::Error,
+                            zzclawterm_ui::notification::ZzClawNotificationKind::Error,
                             t!("common.operationFailed").to_string(),
                             cx,
                         );

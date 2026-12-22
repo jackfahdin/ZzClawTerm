@@ -4,29 +4,29 @@ pub mod navigation;
 #[cfg(test)]
 mod tests;
 
-pub use images::NyaMarkdownImagePolicy;
+pub use images::ZzClawMarkdownImagePolicy;
 
 use std::sync::Arc;
 
-use crate::text::{NyaCodeBlockActions, NyaCodeBlockPresenter, NyaTextState, NyaTextStyle};
+use crate::text::{ZzClawCodeBlockActions, ZzClawCodeBlockPresenter, ZzClawTextState, ZzClawTextStyle};
 use gpui::{App, IntoElement, RenderOnce, SharedString, Window};
 use gpui_base::text::{CodeBlock, TextView};
 
 /// Stable ZzClawTerm boundary for selectable Markdown rendered by gpui-kit.
 #[derive(IntoElement)]
-pub struct NyaMarkdown {
+pub struct ZzClawMarkdown {
     id: SharedString,
     source: SharedString,
-    state: Option<NyaTextState>,
-    style: Option<NyaTextStyle>,
-    code_block_actions: Option<NyaCodeBlockActions>,
-    code_block_presenter: Option<NyaCodeBlockPresenter>,
-    image_policy: NyaMarkdownImagePolicy,
-    source_layout: Option<(u64, navigation::NyaMarkdownLayoutHandler)>,
-    fragment_handler: Option<navigation::NyaMarkdownFragmentHandler>,
+    state: Option<ZzClawTextState>,
+    style: Option<ZzClawTextStyle>,
+    code_block_actions: Option<ZzClawCodeBlockActions>,
+    code_block_presenter: Option<ZzClawCodeBlockPresenter>,
+    image_policy: ZzClawMarkdownImagePolicy,
+    source_layout: Option<(u64, navigation::ZzClawMarkdownLayoutHandler)>,
+    fragment_handler: Option<navigation::ZzClawMarkdownFragmentHandler>,
 }
 
-impl NyaMarkdown {
+impl ZzClawMarkdown {
     pub fn new(id: impl Into<SharedString>, source: impl Into<SharedString>) -> Self {
         Self {
             id: id.into(),
@@ -35,13 +35,13 @@ impl NyaMarkdown {
             style: None,
             code_block_actions: None,
             code_block_presenter: None,
-            image_policy: NyaMarkdownImagePolicy::Existing,
+            image_policy: ZzClawMarkdownImagePolicy::Existing,
             source_layout: None,
             fragment_handler: None,
         }
     }
 
-    pub fn from_state(state: &NyaTextState) -> Self {
+    pub fn from_state(state: &ZzClawTextState) -> Self {
         Self {
             id: "owned-markdown".into(),
             source: "".into(),
@@ -49,25 +49,25 @@ impl NyaMarkdown {
             style: None,
             code_block_actions: None,
             code_block_presenter: None,
-            image_policy: NyaMarkdownImagePolicy::Existing,
+            image_policy: ZzClawMarkdownImagePolicy::Existing,
             source_layout: None,
             fragment_handler: None,
         }
     }
 
-    pub fn style(mut self, style: NyaTextStyle) -> Self {
+    pub fn style(mut self, style: ZzClawTextStyle) -> Self {
         self.style = Some(style);
         self
     }
 
     /// Selects resource access for this surface without changing other callers.
-    pub fn image_policy(mut self, policy: NyaMarkdownImagePolicy) -> Self {
+    pub fn image_policy(mut self, policy: ZzClawMarkdownImagePolicy) -> Self {
         self.image_policy = policy;
         self
     }
 
     /// In-flow code headers and decorations that retain native text selection.
-    pub fn code_block_presenter(mut self, presenter: NyaCodeBlockPresenter) -> Self {
+    pub fn code_block_presenter(mut self, presenter: ZzClawCodeBlockPresenter) -> Self {
         self.code_block_presenter = Some(presenter);
         self
     }
@@ -76,13 +76,13 @@ impl NyaMarkdown {
     pub fn source_layout_handler(
         mut self,
         view_id: u64,
-        handler: navigation::NyaMarkdownLayoutHandler,
+        handler: navigation::ZzClawMarkdownLayoutHandler,
     ) -> Self {
         self.source_layout = Some((view_id, handler));
         self
     }
 
-    pub fn fragment_handler(mut self, handler: navigation::NyaMarkdownFragmentHandler) -> Self {
+    pub fn fragment_handler(mut self, handler: navigation::ZzClawMarkdownFragmentHandler) -> Self {
         self.fragment_handler = Some(handler);
         self
     }
@@ -101,7 +101,7 @@ impl NyaMarkdown {
     }
 }
 
-impl RenderOnce for NyaMarkdown {
+impl RenderOnce for ZzClawMarkdown {
     fn render(self, window: &mut gpui::Window, cx: &mut gpui::App) -> impl IntoElement {
         if let Some(state) = &self.state {
             // Retained selection views must use the same resource policy.
@@ -118,7 +118,7 @@ impl RenderOnce for NyaMarkdown {
             && self.source_layout.is_none()
             && self.fragment_handler.is_none()
             && self.code_block_presenter.is_none()
-            && self.image_policy == NyaMarkdownImagePolicy::Existing
+            && self.image_policy == ZzClawMarkdownImagePolicy::Existing
         {
             let view = gpui_kit::component::text::TextView::markdown(self.id, self.source)
                 .selectable(true)
@@ -135,7 +135,7 @@ impl RenderOnce for NyaMarkdown {
         let view = self
             .state
             .as_ref()
-            .map(NyaTextState::view)
+            .map(ZzClawTextState::view)
             .unwrap_or_else(|| TextView::markdown(self.id, self.source));
         let view = if self.state.is_none() {
             match self.code_block_presenter {
@@ -156,7 +156,7 @@ impl RenderOnce for NyaMarkdown {
                     }
                     let syntax = navigation.syntax(layout.document());
                     handler(
-                        navigation::NyaMarkdownLayout {
+                        navigation::ZzClawMarkdownLayout {
                             token: syntax.token,
                             view_id: layout.view_id(),
                             source: syntax.source,
@@ -164,7 +164,7 @@ impl RenderOnce for NyaMarkdown {
                             blocks: layout
                                 .blocks()
                                 .iter()
-                                .map(|block| navigation::NyaMarkdownBlockBounds {
+                                .map(|block| navigation::ZzClawMarkdownBlockBounds {
                                     source_range: block.source_range(),
                                     bounds: block.bounds(),
                                 })
@@ -181,7 +181,7 @@ impl RenderOnce for NyaMarkdown {
         let fragment_handler = self.fragment_handler;
         let style = self
             .style
-            .unwrap_or_else(|| NyaTextStyle::themed(cx))
+            .unwrap_or_else(|| ZzClawTextStyle::themed(cx))
             .foreground_color(window.text_style().color);
         let view = self
             .image_policy

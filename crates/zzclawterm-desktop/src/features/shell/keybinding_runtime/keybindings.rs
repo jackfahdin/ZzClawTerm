@@ -227,7 +227,7 @@ impl ZzClawTermApp {
         self.shell.set_status(message.clone());
         self.notify_operation(
             "shortcut-conflict",
-            zzclawterm_ui::notification::NyaNotificationKind::Warning,
+            zzclawterm_ui::notification::ZzClawNotificationKind::Warning,
             message,
             cx,
         );

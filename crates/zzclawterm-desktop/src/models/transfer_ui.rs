@@ -236,7 +236,7 @@ pub(crate) struct TransferEditorState {
     pub(crate) remote_path: String,
     pub(crate) raw_path_token: Option<String>,
     pub(crate) name: String,
-    pub(crate) content: zzclawterm_ui::document_snapshot::NyaDocumentSnapshot,
+    pub(crate) content: zzclawterm_ui::document_snapshot::ZzClawDocumentSnapshot,
     pub(crate) encoding: crate::models::file_encoding::EditorFileEncoding,
     pub(crate) search_query: String,
     pub(crate) active_match: usize,

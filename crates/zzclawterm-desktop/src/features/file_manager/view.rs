@@ -10,7 +10,7 @@ use gpui::{
     MouseDownEvent, ParentElement as _, Render, SharedString, Styled as _, Window, div, prelude::*,
     px, relative, rgb,
 };
-use zzclawterm_ui::{NyaButton, NyaButtonVariant};
+use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant};
 use rust_i18n::t;
 
 use super::pane::PaneId;
@@ -109,7 +109,7 @@ impl FileManagerWorkspace {
             .px_2();
         for pane in [PaneId::Left, PaneId::Right] {
             switches = switches.child(
-                NyaButton::new(
+                ZzClawButton::new(
                     format!("fm-show-{}", pane.as_str()),
                     t!(if pane == PaneId::Left {
                         "fileManager.leftPane"
@@ -120,9 +120,9 @@ impl FileManagerWorkspace {
                 )
                 .small()
                 .variant(if self.active == pane {
-                    NyaButtonVariant::Primary
+                    ZzClawButtonVariant::Primary
                 } else {
-                    NyaButtonVariant::Ghost
+                    ZzClawButtonVariant::Ghost
                 })
                 .on_click(
                     cx.listener(move |this, _, window, cx| this.focus_pane(pane, window, cx)),
@@ -309,10 +309,10 @@ fn small_button(
     id: impl Into<SharedString>,
     label: impl Into<SharedString>,
     on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
-) -> NyaButton {
-    NyaButton::new(id, label)
+) -> ZzClawButton {
+    ZzClawButton::new(id, label)
         .small()
-        .variant(NyaButtonVariant::Ghost)
+        .variant(ZzClawButtonVariant::Ghost)
         .on_click(on_click)
 }
 
@@ -322,7 +322,7 @@ fn icon_button(
     icon: &'static str,
     tooltip: impl Into<SharedString>,
     on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
-) -> NyaButton {
+) -> ZzClawButton {
     small_button(id, "", on_click)
         .icon(icon)
         .compact()

@@ -75,7 +75,7 @@ impl ZzClawTermApp {
                 self.notify_operation_at(
                     self.shell.main_window().map(Into::into),
                     "x11-clipboard-next-start",
-                    zzclawterm_ui::notification::NyaNotificationKind::Warning,
+                    zzclawterm_ui::notification::ZzClawNotificationKind::Warning,
                     rust_i18n::t!("x11.clipboardNextStart").to_string(),
                     cx,
                 );

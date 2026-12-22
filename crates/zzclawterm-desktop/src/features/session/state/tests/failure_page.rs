@@ -4,7 +4,7 @@ use gpui::{
 };
 use zzclawterm_remote_desktop::{RdpErrorKind, RemoteDesktopViewState};
 use zzclawterm_transport::{LocalSessionConfig, SessionKind};
-use zzclawterm_ui::{NyaDialogWindowExt as _, nya_root};
+use zzclawterm_ui::{ZzClawDialogWindowExt as _, nya_root};
 
 use super::{failed_start, pending};
 use crate::features::ZzClawTermApp;

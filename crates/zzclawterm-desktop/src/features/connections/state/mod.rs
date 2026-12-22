@@ -13,7 +13,7 @@ pub(in crate::features) use zzclawterm_core::connection_list::ConnectionListRows
 use zzclawterm_core::connection_list::ConnectionListSectionKey;
 use zzclawterm_core::connection_search::normalize_connection_search_query;
 use zzclawterm_core::{AppSettingsSummary, ConnectionType, Group, SavedConnection};
-use zzclawterm_ui::{ChildWindowSlot, NyaWindowHandle};
+use zzclawterm_ui::{ChildWindowSlot, ZzClawWindowHandle};
 
 #[cfg(test)]
 use self::list_logic::{
@@ -36,7 +36,7 @@ use crate::models::{
     NetworkTunnelEditorField, NetworkTunnelEditorState,
 };
 use zzclawterm_ui::{
-    NyaInputEvent, NyaInputState, NyaNumberInputEvent, NyaNumberInputOptions, NyaNumberInputState,
+    ZzClawInputEvent, ZzClawInputState, ZzClawNumberInputEvent, ZzClawNumberInputOptions, ZzClawNumberInputState,
 };
 
 mod editor_logic;
@@ -139,7 +139,7 @@ pub(in crate::features) struct ConnectionFeatureFocus {
 struct ConnectionListState {
     /// The editable field. It owns the caret, selection and composition; this
     /// struct only caches what it last reported so filtering stays synchronous.
-    search_field: Entity<NyaInputState>,
+    search_field: Entity<ZzClawInputState>,
     search_draft: String,
     search_overlay_expanded: bool,
     /// Kept alive for as long as the field is, so edits keep arriving.
@@ -184,11 +184,11 @@ struct ConnectionEditorFeatureState {
     /// caret, selection and composition, and write back through their
     /// subscriptions. Keeping them out of `ConnectionEditorState` keeps that
     /// model a plain value the runtime can clone.
-    fields: HashMap<ConnectionEditorField, Entity<NyaInputState>>,
-    number_fields: HashMap<ConnectionEditorField, Entity<NyaNumberInputState>>,
+    fields: HashMap<ConnectionEditorField, Entity<ZzClawInputState>>,
+    number_fields: HashMap<ConnectionEditorField, Entity<ZzClawNumberInputState>>,
     field_subscriptions: Vec<Subscription>,
     number_field_subscriptions: Vec<Subscription>,
-    forwarding_endpoint_fields: HashMap<(usize, ConnectionEditorField), Entity<NyaInputState>>,
+    forwarding_endpoint_fields: HashMap<(usize, ConnectionEditorField), Entity<ZzClawInputState>>,
     forwarding_endpoint_field_subscriptions: Vec<Subscription>,
     window: ChildWindowSlot,
     focus: FocusHandle,
@@ -217,7 +217,7 @@ struct ConnectionEditorFeatureState {
 struct ConnectionGroupEditorFeatureState {
     draft: Option<ConnectionGroupEditorState>,
     /// The folder-name input, built with the draft it mirrors.
-    field: Option<Entity<NyaInputState>>,
+    field: Option<Entity<ZzClawInputState>>,
     field_subscription: Option<Subscription>,
     revision: u64,
 }
@@ -250,18 +250,18 @@ impl ConnectionFeatureState {
     ) -> Self {
         let filter_placeholder = focus.filter_placeholder;
         let search_field =
-            cx.new(|cx| NyaInputState::new(cx, String::new()).placeholder(filter_placeholder));
+            cx.new(|cx| ZzClawInputState::new(cx, String::new()).placeholder(filter_placeholder));
         // The field owns the text; the panel only needs to know when it changed.
         let search_subscription = cx.subscribe(
             &search_field,
-            |app: &mut ZzClawTermApp, _, event: &NyaInputEvent, cx| match event {
-                NyaInputEvent::Changed(text) | NyaInputEvent::Submitted(text) => {
+            |app: &mut ZzClawTermApp, _, event: &ZzClawInputEvent, cx| match event {
+                ZzClawInputEvent::Changed(text) | ZzClawInputEvent::Submitted(text) => {
                     app.connection_state.set_list_search_text(text.clone());
                     app.sync_connection_keyboard_active(cx);
                     app.defer_connection_panel_snapshot_flush(cx);
                     cx.notify();
                 }
-                NyaInputEvent::Blurred(_) => {}
+                ZzClawInputEvent::Blurred(_) => {}
             },
         );
         Self {
@@ -568,7 +568,7 @@ impl ConnectionFeatureState {
         self.list.search_is_empty()
     }
 
-    pub fn list_search_field(&self) -> Entity<NyaInputState> {
+    pub fn list_search_field(&self) -> Entity<ZzClawInputState> {
         self.list.search_field()
     }
 
@@ -736,19 +736,19 @@ impl ConnectionFeatureState {
     }
 
     /// The editor's fields, for handing to the render sections.
-    pub fn editor_fields(&self) -> &HashMap<ConnectionEditorField, Entity<NyaInputState>> {
+    pub fn editor_fields(&self) -> &HashMap<ConnectionEditorField, Entity<ZzClawInputState>> {
         &self.editor.fields
     }
 
     pub fn editor_number_fields(
         &self,
-    ) -> &HashMap<ConnectionEditorField, Entity<NyaNumberInputState>> {
+    ) -> &HashMap<ConnectionEditorField, Entity<ZzClawNumberInputState>> {
         &self.editor.number_fields
     }
 
     pub fn editor_forwarding_endpoint_fields(
         &self,
-    ) -> &HashMap<(usize, ConnectionEditorField), Entity<NyaInputState>> {
+    ) -> &HashMap<(usize, ConnectionEditorField), Entity<ZzClawInputState>> {
         &self.editor.forwarding_endpoint_fields
     }
 
@@ -773,16 +773,16 @@ impl ConnectionFeatureState {
                     field == ConnectionEditorField::TelnetKeepAliveInterval && draft.raw_tcp_cli,
                 );
                 let entity = cx.new(|cx| {
-                    NyaNumberInputState::new(cx, value, options).placeholder(placeholder)
+                    ZzClawNumberInputState::new(cx, value, options).placeholder(placeholder)
                 });
                 let subscription = cx.subscribe(
                     &entity,
                     move |app: &mut ZzClawTermApp, _, event, cx| match event {
-                        NyaNumberInputEvent::Changed(text)
-                        | NyaNumberInputEvent::Submitted(text) => {
+                        ZzClawNumberInputEvent::Changed(text)
+                        | ZzClawNumberInputEvent::Submitted(text) => {
                             app.apply_connection_editor_field_text(field, text.clone(), cx);
                         }
-                        NyaNumberInputEvent::Stepped(_) => {}
+                        ZzClawNumberInputEvent::Stepped(_) => {}
                     },
                 );
                 self.editor.number_fields.insert(field, entity);
@@ -790,11 +790,11 @@ impl ConnectionFeatureState {
                 continue;
             }
             let entity = cx.new(|cx| {
-                let input = NyaInputState::new(cx, value)
+                let input = ZzClawInputState::new(cx, value)
                     .kind(if masked {
-                        zzclawterm_ui::NyaInputKind::Password
+                        zzclawterm_ui::ZzClawInputKind::Password
                     } else {
-                        zzclawterm_ui::NyaInputKind::Text
+                        zzclawterm_ui::ZzClawInputKind::Text
                     })
                     .masked(masked)
                     .placeholder(placeholder);
@@ -811,15 +811,15 @@ impl ConnectionFeatureState {
                     move |app: &mut ZzClawTermApp, _, event, cx| match event {
                         // The ancestor Enter handler already consumed and cleared
                         // this draft. The submitted snapshot can arrive afterwards.
-                        NyaInputEvent::Submitted(_) if field == ConnectionEditorField::NewTag => {}
+                        ZzClawInputEvent::Submitted(_) if field == ConnectionEditorField::NewTag => {}
                         // Only real edits change password intent; submitting an
                         // empty input must not cancel an explicit removal.
-                        NyaInputEvent::Submitted(_) if field == ConnectionEditorField::Password => {
+                        ZzClawInputEvent::Submitted(_) if field == ConnectionEditorField::Password => {
                         }
-                        NyaInputEvent::Changed(text) | NyaInputEvent::Submitted(text) => {
+                        ZzClawInputEvent::Changed(text) | ZzClawInputEvent::Submitted(text) => {
                             app.apply_connection_editor_field_text(field, text.clone(), cx);
                         }
-                        NyaInputEvent::Blurred(_) => {}
+                        ZzClawInputEvent::Blurred(_) => {}
                     },
                 );
             self.editor.fields.insert(field, entity);
@@ -857,12 +857,12 @@ impl ConnectionFeatureState {
                 continue;
             }
             let seed = value.clone();
-            let entity = cx.new(|cx| NyaInputState::new(cx, seed).placeholder(placeholder));
+            let entity = cx.new(|cx| ZzClawInputState::new(cx, seed).placeholder(placeholder));
             let subscription =
                 cx.subscribe(
                     &entity,
                     move |app: &mut ZzClawTermApp, _, event, cx| match event {
-                        NyaInputEvent::Changed(text) | NyaInputEvent::Submitted(text) => {
+                        ZzClawInputEvent::Changed(text) | ZzClawInputEvent::Submitted(text) => {
                             app.set_connection_editor_agent_endpoint_field(
                                 index,
                                 field,
@@ -870,7 +870,7 @@ impl ConnectionFeatureState {
                                 cx,
                             );
                         }
-                        NyaInputEvent::Blurred(_) => {}
+                        ZzClawInputEvent::Blurred(_) => {}
                     },
                 );
             self.editor.forwarding_endpoint_fields.insert(key, entity);
@@ -1199,7 +1199,7 @@ impl ConnectionFeatureState {
         self.editor.focus_handle()
     }
 
-    pub(in crate::features) fn editor_window_handle(&self) -> Option<NyaWindowHandle> {
+    pub(in crate::features) fn editor_window_handle(&self) -> Option<ZzClawWindowHandle> {
         self.editor.window_handle()
     }
 
@@ -1716,7 +1716,7 @@ impl ConnectionFeatureState {
 
     pub(in crate::features::connections) fn attach_editor_window(
         &mut self,
-        window: NyaWindowHandle,
+        window: ZzClawWindowHandle,
     ) {
         self.editor.attach_window(window);
     }
@@ -1725,7 +1725,7 @@ impl ConnectionFeatureState {
         self.editor.clear_window();
     }
 
-    pub fn group_editor_field(&self) -> Option<Entity<NyaInputState>> {
+    pub fn group_editor_field(&self) -> Option<Entity<ZzClawInputState>> {
         self.group_editor.field.clone()
     }
 
@@ -1739,20 +1739,20 @@ impl ConnectionFeatureState {
             return;
         };
         let entity =
-            cx.new(|cx| NyaInputState::new(cx, draft.name.clone()).placeholder(placeholder));
+            cx.new(|cx| ZzClawInputState::new(cx, draft.name.clone()).placeholder(placeholder));
         let subscription =
             cx.subscribe(&entity, |app: &mut ZzClawTermApp, _, event, cx| match event {
-                NyaInputEvent::Changed(text) => {
+                ZzClawInputEvent::Changed(text) => {
                     app.connection_state.set_group_editor_name(text.clone());
                     app.defer_connection_panel_snapshot_flush(cx);
                     cx.notify();
                 }
-                NyaInputEvent::Submitted(text) => {
+                ZzClawInputEvent::Submitted(text) => {
                     app.connection_state.set_group_editor_name(text.clone());
                     app.save_connection_group_editor(cx);
                     app.defer_connection_panel_snapshot_flush(cx);
                 }
-                NyaInputEvent::Blurred(text) => {
+                ZzClawInputEvent::Blurred(text) => {
                     app.connection_state.set_group_editor_name(text.clone());
                     app.finish_connection_group_editor_from_blur(cx);
                     app.defer_connection_panel_snapshot_flush(cx);
@@ -2115,7 +2115,7 @@ impl ConnectionListState {
         self.search_draft.is_empty()
     }
 
-    pub fn search_field(&self) -> Entity<NyaInputState> {
+    pub fn search_field(&self) -> Entity<ZzClawInputState> {
         self.search_field.clone()
     }
 
@@ -2484,7 +2484,7 @@ impl ConnectionEditorFeatureState {
         self.draft.is_some()
     }
 
-    pub fn window_handle(&self) -> Option<NyaWindowHandle> {
+    pub fn window_handle(&self) -> Option<ZzClawWindowHandle> {
         self.window.handle()
     }
 
@@ -2717,7 +2717,7 @@ impl ConnectionEditorFeatureState {
         self.window.cancel_open();
     }
 
-    pub fn attach_window(&mut self, window: NyaWindowHandle) {
+    pub fn attach_window(&mut self, window: ZzClawWindowHandle) {
         self.window.finish_open(window);
     }
 
@@ -2748,74 +2748,74 @@ impl ConnectionGroupEditorFeatureState {
     }
 }
 
-fn connection_editor_number_options(field: ConnectionEditorField) -> Option<NyaNumberInputOptions> {
+fn connection_editor_number_options(field: ConnectionEditorField) -> Option<ZzClawNumberInputOptions> {
     match field {
         ConnectionEditorField::Port => Some(
-            NyaNumberInputOptions::default()
+            ZzClawNumberInputOptions::default()
                 .range(1.0, 65_535.0)
                 .step(1.0)
                 .decimal_places(0),
         ),
         ConnectionEditorField::AndroidMaxSize => Some(
-            NyaNumberInputOptions::default()
+            ZzClawNumberInputOptions::default()
                 .range(128.0, 2560.0)
                 .step(1.0)
                 .decimal_places(0),
         ),
         ConnectionEditorField::AndroidFps => Some(
-            NyaNumberInputOptions::default()
+            ZzClawNumberInputOptions::default()
                 .range(1.0, 120.0)
                 .step(1.0)
                 .decimal_places(0),
         ),
         ConnectionEditorField::AndroidBitRate => Some(
-            NyaNumberInputOptions::default()
+            ZzClawNumberInputOptions::default()
                 .range(0.1, 100.0)
                 .step(0.1)
                 .decimal_places(6)
                 .suffix("Mbps"),
         ),
         ConnectionEditorField::SftpShellDetectionTimeout => Some(
-            NyaNumberInputOptions::default()
+            ZzClawNumberInputOptions::default()
                 .range(100.0, 60_000.0)
                 .step(100.0),
         ),
         ConnectionEditorField::VncReconnectAttempts => {
-            Some(NyaNumberInputOptions::default().range(0.0, 20.0).step(1.0))
+            Some(ZzClawNumberInputOptions::default().range(0.0, 20.0).step(1.0))
         }
         ConnectionEditorField::PostLoginDelay => Some(
-            NyaNumberInputOptions::default()
+            ZzClawNumberInputOptions::default()
                 .range(0.0, 60_000.0)
                 .step(1.0),
         ),
         ConnectionEditorField::TelnetKeepAliveInterval => Some(
-            NyaNumberInputOptions::default()
+            ZzClawNumberInputOptions::default()
                 .range(0.0, f64::from(u32::MAX))
                 .step(1.0),
         ),
         ConnectionEditorField::TelnetAutoLoginTimeout => Some(
-            NyaNumberInputOptions::default()
+            ZzClawNumberInputOptions::default()
                 .range(100.0, 600_000.0)
                 .step(100.0),
         ),
         ConnectionEditorField::TelnetAutoLoginMaxRetries => {
-            Some(NyaNumberInputOptions::default().range(0.0, 10.0).step(1.0))
+            Some(ZzClawNumberInputOptions::default().range(0.0, 10.0).step(1.0))
         }
         ConnectionEditorField::RdpDisplayWidth => Some(
-            NyaNumberInputOptions::default()
+            ZzClawNumberInputOptions::default()
                 .range(640.0, 7680.0)
                 .step(1.0),
         ),
         ConnectionEditorField::RdpDisplayHeight => Some(
-            NyaNumberInputOptions::default()
+            ZzClawNumberInputOptions::default()
                 .range(480.0, 4320.0)
                 .step(1.0),
         ),
         ConnectionEditorField::RdpReconnectAttempts => {
-            Some(NyaNumberInputOptions::default().range(0.0, 20.0).step(1.0))
+            Some(ZzClawNumberInputOptions::default().range(0.0, 20.0).step(1.0))
         }
         ConnectionEditorField::BaudRate => Some(
-            NyaNumberInputOptions::default()
+            ZzClawNumberInputOptions::default()
                 .range(50.0, 4_000_000.0)
                 .step(1.0),
         ),

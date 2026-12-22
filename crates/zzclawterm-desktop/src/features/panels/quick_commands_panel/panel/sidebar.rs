@@ -1,7 +1,7 @@
 use rust_i18n::t;
 
 use gpui::{AppContext as _, Context, FontWeight, SharedString, div, prelude::*, px, rgb, rgba};
-use zzclawterm_ui::{NyaContextMenu, NyaMenuItem, NyaScrollable};
+use zzclawterm_ui::{ZzClawContextMenu, ZzClawMenuItem, ZzClawScrollable};
 
 use super::super::super::QuickCommandCategoryOption;
 use crate::features::{
@@ -317,7 +317,7 @@ impl ZzClawTermApp {
                         },
                     ))
                 });
-            let row = NyaContextMenu::new(row, menu_items).into_any_element();
+            let row = ZzClawContextMenu::new(row, menu_items).into_any_element();
             if option.id == "all" {
                 // Keep the root drop target reachable when the category tree scrolls.
                 all_categories = Some(row);
@@ -326,14 +326,14 @@ impl ZzClawTermApp {
             }
         }
         category_sidebar = category_sidebar.child(
-            NyaContextMenu::new(
+            ZzClawContextMenu::new(
                 div()
                     .id("quick-command-category-blank")
                     .debug_selector(|| "quick-command-category-blank".to_string())
                     .w_full()
                     .flex_1()
                     .min_h(px(32.)),
-                [NyaMenuItem::action(t!("quickCommands.addCategory"))
+                [ZzClawMenuItem::action(t!("quickCommands.addCategory"))
                     .icon("icons/fe/new-folder.svg")
                     .on_click(cx.listener(|this, _, window, cx| {
                         this.open_new_quick_command_category(None, window, cx);
@@ -403,7 +403,7 @@ impl ZzClawTermApp {
         &self,
         category_id: String,
         cx: &mut Context<Self>,
-    ) -> Vec<NyaMenuItem> {
+    ) -> Vec<ZzClawMenuItem> {
         let add_category_parent = category_id.clone();
         let add_command_id = category_id.clone();
         let move_up_id = category_id.clone();
@@ -421,7 +421,7 @@ impl ZzClawTermApp {
             .quick_category_move_neighbor(&category_id, false)
             .is_some();
         vec![
-            NyaMenuItem::action(t!("quickCommands.addCategory"))
+            ZzClawMenuItem::action(t!("quickCommands.addCategory"))
                 .icon("icons/fe/new-folder.svg")
                 .on_click(cx.listener(move |this, _, window, cx| {
                     this.open_new_quick_command_category(
@@ -430,7 +430,7 @@ impl ZzClawTermApp {
                         cx,
                     );
                 })),
-            NyaMenuItem::action(t!("quickCommands.addCommand"))
+            ZzClawMenuItem::action(t!("quickCommands.addCommand"))
                 .icon("icons/conn/terminal.svg")
                 .on_click(cx.listener(move |this, _, window, cx| {
                     this.open_new_quick_command_editor_in_category(
@@ -439,33 +439,33 @@ impl ZzClawTermApp {
                         cx,
                     );
                 })),
-            NyaMenuItem::separator(),
-            NyaMenuItem::action(t!("dialog.moveUp"))
+            ZzClawMenuItem::separator(),
+            ZzClawMenuItem::action(t!("dialog.moveUp"))
                 .icon("icons/chevron-up.svg")
                 .disabled(!can_move_up)
                 .on_click(cx.listener(move |this, _, _, cx| {
                     this.move_quick_command_category(move_up_id.clone(), true, cx);
                 })),
-            NyaMenuItem::action(t!("dialog.moveDown"))
+            ZzClawMenuItem::action(t!("dialog.moveDown"))
                 .icon("icons/chevron-down.svg")
                 .disabled(!can_move_down)
                 .on_click(cx.listener(move |this, _, _, cx| {
                     this.move_quick_command_category(move_down_id.clone(), false, cx);
                 })),
-            NyaMenuItem::separator(),
-            NyaMenuItem::action(t!("quickCommands.moveToParentLevel"))
+            ZzClawMenuItem::separator(),
+            ZzClawMenuItem::action(t!("quickCommands.moveToParentLevel"))
                 .icon("icons/chevron-up.svg")
                 .disabled(!can_outdent)
                 .on_click(cx.listener(move |this, _, _, cx| {
                     this.outdent_quick_command_category(outdent_id.clone(), cx);
                 })),
-            NyaMenuItem::separator(),
-            NyaMenuItem::action(t!("quickCommands.edit"))
+            ZzClawMenuItem::separator(),
+            ZzClawMenuItem::action(t!("quickCommands.edit"))
                 .icon("icons/net/edit.svg")
                 .on_click(cx.listener(move |this, _, window, cx| {
                     this.open_rename_quick_command_category(rename_id.clone(), window, cx);
                 })),
-            NyaMenuItem::action(t!("common.delete"))
+            ZzClawMenuItem::action(t!("common.delete"))
                 .icon("icons/settings/trash.svg")
                 .danger()
                 .on_click(cx.listener(move |this, _, window, cx| {
@@ -480,14 +480,14 @@ impl ZzClawTermApp {
     pub(super) fn quick_command_pseudo_category_menu_items(
         &self,
         cx: &mut Context<Self>,
-    ) -> Vec<NyaMenuItem> {
+    ) -> Vec<ZzClawMenuItem> {
         vec![
-            NyaMenuItem::action(t!("quickCommands.addCategory"))
+            ZzClawMenuItem::action(t!("quickCommands.addCategory"))
                 .icon("icons/fe/new-folder.svg")
                 .on_click(cx.listener(move |this, _, window, cx| {
                     this.open_new_quick_command_category(None, window, cx);
                 })),
-            NyaMenuItem::action(t!("quickCommands.addCommand"))
+            ZzClawMenuItem::action(t!("quickCommands.addCommand"))
                 .icon("icons/conn/terminal.svg")
                 .on_click(cx.listener(move |this, _, window, cx| {
                     this.open_new_quick_command_editor_in_category(None, window, cx);
@@ -500,7 +500,7 @@ impl ZzClawTermApp {
         &self,
         category_id: String,
         cx: &mut Context<Self>,
-    ) -> Vec<NyaMenuItem> {
+    ) -> Vec<ZzClawMenuItem> {
         self.quick_command_category_menu_items(category_id, cx)
     }
 
@@ -508,7 +508,7 @@ impl ZzClawTermApp {
     pub(crate) fn quick_command_pseudo_category_menu_items_for_test(
         &self,
         cx: &mut Context<Self>,
-    ) -> Vec<NyaMenuItem> {
+    ) -> Vec<ZzClawMenuItem> {
         self.quick_command_pseudo_category_menu_items(cx)
     }
 }
@@ -517,7 +517,7 @@ impl ZzClawTermApp {
 mod tests {
     use gpui::{AppContext as _, TestAppContext};
     use zzclawterm_core::{AppRuntime, QuickCommandCategory, RuntimeMode, uuid};
-    use zzclawterm_ui::NyaMenuItem;
+    use zzclawterm_ui::ZzClawMenuItem;
 
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
     use crate::features::ZzClawTermApp;
@@ -554,8 +554,8 @@ mod tests {
         }
     }
 
-    fn labels(items: &[NyaMenuItem]) -> Vec<&str> {
-        items.iter().map(NyaMenuItem::test_label).collect()
+    fn labels(items: &[ZzClawMenuItem]) -> Vec<&str> {
+        items.iter().map(ZzClawMenuItem::test_label).collect()
     }
 
     fn stored_selected_category(app: &gpui::Entity<ZzClawTermApp>, cx: &mut TestAppContext) -> String {

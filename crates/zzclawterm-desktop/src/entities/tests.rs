@@ -55,7 +55,7 @@ fn overlay_store_owns_quick_switch_state(cx: &mut gpui::TestAppContext) {
     let (_, cx) = cx.add_window_view(|_, _| OverlayTestView);
 
     cx.update(|window, cx| {
-        let command_state = cx.new(|cx| zzclawterm_ui::NyaCommandState::new(window, cx));
+        let command_state = cx.new(|cx| zzclawterm_ui::ZzClawCommandState::new(window, cx));
         let mut store = OverlayStore::default();
 
         assert!(!store.quick_switch().is_open());

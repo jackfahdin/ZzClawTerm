@@ -14,7 +14,7 @@ use gpui::{
 use zzclawterm_core::truncate_preview;
 use zzclawterm_files::file_browser::listing::natural_compare;
 use zzclawterm_files::sftp::SftpFileEntry;
-use zzclawterm_ui::{NyaInputShell, NyaScrollable};
+use zzclawterm_ui::{ZzClawInputShell, ZzClawScrollable};
 use rust_i18n::t;
 
 /// The browser path bar.
@@ -81,7 +81,7 @@ pub(in crate::features::pages::transfers) fn transfer_browser_path_row(
                             let enter = cx.entity();
                             let tab = cx.entity();
                             let escape = cx.entity();
-                            NyaInputShell::new("transfer-path-completion-input", &field)
+                            ZzClawInputShell::new("transfer-path-completion-input", &field)
                                 .compact()
                                 .bare()
                                 .height(px(metrics.control_height - 2.))
@@ -612,7 +612,7 @@ impl ZzClawTermApp {
         field.update(cx, |field, cx| field.enable_position_tracking(cx));
         self.transfer.path_completion_mut().subscription = Some(cx.subscribe(
             &field,
-            |app, _, event: &zzclawterm_ui::NyaInputPositionChanged, cx| {
+            |app, _, event: &zzclawterm_ui::ZzClawInputPositionChanged, cx| {
                 if !app.transfer.browser_view().path_editing {
                     return;
                 }

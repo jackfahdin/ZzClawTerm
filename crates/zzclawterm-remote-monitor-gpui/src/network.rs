@@ -1,12 +1,12 @@
-use zzclawterm_ui::plot::NyaLinePoint;
+use zzclawterm_ui::plot::ZzClawLinePoint;
 use std::sync::Arc;
 
 /// Immutable projected series, rebuilt only on sampling or selection changes.
 /// Advancing the viewport changes its domain, not these point allocations.
 #[derive(Default)]
 pub struct NetworkChart {
-    pub rx: Arc<[NyaLinePoint]>,
-    pub tx: Arc<[NyaLinePoint]>,
+    pub rx: Arc<[ZzClawLinePoint]>,
+    pub tx: Arc<[ZzClawLinePoint]>,
 }
 
 pub struct NetworkChartScale {
@@ -20,7 +20,7 @@ pub struct NetworkChartScale {
 
 impl NetworkChart {
     pub fn scale(&self, x_range: [f64; 2]) -> NetworkChartScale {
-        let visible = |point: &&NyaLinePoint| point.x >= x_range[0] && point.x <= x_range[1];
+        let visible = |point: &&ZzClawLinePoint| point.x >= x_range[0] && point.x <= x_range[1];
         let peak = self
             .rx
             .iter()

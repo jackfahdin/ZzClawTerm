@@ -7,7 +7,7 @@ use zzclawterm_core::{
     terminal_macro::{MacroStep, TerminalMacro},
     test_support::TestTempDir,
 };
-use zzclawterm_ui::{NyaDialogWindowExt as _, NyaWindowHandle, nya_root};
+use zzclawterm_ui::{ZzClawDialogWindowExt as _, ZzClawWindowHandle, nya_root};
 
 use super::{AutomationKind, AutomationPage};
 use crate::features::ZzClawTermApp;
@@ -23,7 +23,7 @@ impl Render for ParentHost {
     }
 }
 
-pub(super) fn parent_window(cx: &mut TestAppContext, app: &Entity<ZzClawTermApp>) -> NyaWindowHandle {
+pub(super) fn parent_window(cx: &mut TestAppContext, app: &Entity<ZzClawTermApp>) -> ZzClawWindowHandle {
     cx.update(init_child_window_key_bindings);
     app.update(cx, |app, cx| app.sync_component_theme(cx));
     let focus = app.read_with(cx, |app, _| app.terminal.input_focus().clone());

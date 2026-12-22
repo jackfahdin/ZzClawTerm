@@ -6,13 +6,13 @@ use gpui_base::text::TextView;
 /// Resource policy for a Markdown surface. Redirects and caching are handled
 /// by the application's existing image loader, not by this source filter.
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
-pub enum NyaMarkdownImagePolicy {
+pub enum ZzClawMarkdownImagePolicy {
     #[default]
     Existing,
     HttpsOnly,
 }
 
-impl NyaMarkdownImagePolicy {
+impl ZzClawMarkdownImagePolicy {
     pub(crate) fn apply(self, view: TextView) -> TextView {
         match self {
             Self::Existing => view,

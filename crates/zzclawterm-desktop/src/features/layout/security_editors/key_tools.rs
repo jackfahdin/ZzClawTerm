@@ -1,8 +1,8 @@
 use gpui::{AnyElement, Context, Entity, Window, div, prelude::*, px, rgb};
 use zzclawterm_transport::ssh_keys::SshPrivateKeyFormat;
 use zzclawterm_ui::{
-    NyaButton, NyaButtonVariant, NyaDialogWindowExt as _, NyaInputShell, NyaInputState,
-    NyaScrollable, NyaTabItem, NyaTabs,
+    ZzClawButton, ZzClawButtonVariant, ZzClawDialogWindowExt as _, ZzClawInputShell, ZzClawInputState,
+    ZzClawScrollable, ZzClawTabItem, ZzClawTabs,
 };
 use rust_i18n::t;
 
@@ -19,13 +19,13 @@ impl ZzClawTermApp {
         };
         let palette = self.theme_palette();
         let busy = state.busy;
-        let field = |id: &'static str, label: String, input: &Entity<NyaInputState>| {
+        let field = |id: &'static str, label: String, input: &Entity<ZzClawInputState>| {
             div().w_full().flex().flex_col().gap_1().child(label).child(
                 div()
                     .w_full()
                     .h(px(self.effective_ui_metrics().form_control_height()))
                     .child(
-                        NyaInputShell::new(id, input)
+                        ZzClawInputShell::new(id, input)
                             .height(px(self.effective_ui_metrics().form_control_height())),
                     ),
             )
@@ -57,11 +57,11 @@ impl ZzClawTermApp {
             .child(state.target.name.clone())
             .child(t!("securityAuth.privateFormat"))
             .child(
-                NyaTabs::new("ssh-format")
+                ZzClawTabs::new("ssh-format")
                     .items(
                         formats
                             .iter()
-                            .map(|(_, s)| NyaTabItem::new(s.clone()).disabled(busy)),
+                            .map(|(_, s)| ZzClawTabItem::new(s.clone()).disabled(busy)),
                     )
                     .selected_index(index)
                     .on_select(cx.listener(move |app, index: &usize, _, cx| {
@@ -103,7 +103,7 @@ impl ZzClawTermApp {
             .gap_2()
             .justify_end()
             .child(
-                NyaButton::new("ssh-close", t!("common.close"))
+                ZzClawButton::new("ssh-close", t!("common.close"))
                     .form_control()
                     .on_click(cx.listener(|app, _, window, cx| {
                         app.security.key_tools = None;
@@ -112,7 +112,7 @@ impl ZzClawTermApp {
                     })),
             )
             .child(
-                NyaButton::new("ssh-export-public", t!("securityAuth.exportPublic"))
+                ZzClawButton::new("ssh-export-public", t!("securityAuth.exportPublic"))
                     .form_control()
                     .disabled(busy)
                     .on_click(
@@ -120,9 +120,9 @@ impl ZzClawTermApp {
                     ),
             )
             .child(
-                NyaButton::new("ssh-submit", t!("securityAuth.exportPrivate"))
+                ZzClawButton::new("ssh-submit", t!("securityAuth.exportPrivate"))
                     .form_control()
-                    .variant(NyaButtonVariant::Primary)
+                    .variant(ZzClawButtonVariant::Primary)
                     .loading(busy)
                     .disabled(busy)
                     .on_click(

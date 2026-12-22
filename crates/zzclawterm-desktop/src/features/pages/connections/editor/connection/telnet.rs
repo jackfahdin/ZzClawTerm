@@ -9,7 +9,7 @@ use gpui::{
 
 use crate::features::{ZzClawTermApp, connections::ConnectionEditorToggle};
 use crate::models::{ConnectionEditorField, ConnectionEditorSelect};
-use zzclawterm_ui::NyaSwitch;
+use zzclawterm_ui::ZzClawSwitch;
 
 use super::super::super::list::{
     ConnectionEditorRenderContext, connection_editor_select, editor_field, editor_stepper_field,
@@ -29,7 +29,7 @@ fn telnet_switch_row(
 ) -> impl IntoElement {
     let label: SharedString = label.into();
     let description: SharedString = description.into();
-    let control = NyaSwitch::new(id)
+    let control = ZzClawSwitch::new(id)
         .checked(checked)
         .disabled(!enabled)
         .on_click(move |_, window, cx| {

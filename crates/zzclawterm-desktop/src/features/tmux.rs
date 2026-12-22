@@ -11,7 +11,7 @@ use std::collections::HashMap;
 
 use gpui::{Context, IntoElement, SharedString, div, prelude::*, px, rgb, rgba, svg};
 use zzclawterm_transport::tmux::{TmuxStatePayload, TmuxUiNode, TmuxWindowInfo};
-use zzclawterm_ui::NyaScrollable as _;
+use zzclawterm_ui::ZzClawScrollable as _;
 use rust_i18n::t;
 
 use super::ZzClawTermApp;

@@ -7,7 +7,7 @@ use gpui::{
 };
 use zzclawterm_ui::presentation::{gpui_code_font_family, panel_header_with_actions_with_metrics};
 use zzclawterm_ui::sizing::UiMetrics;
-use zzclawterm_ui::{NyaScrollable, NyaTooltip, ThemePalette};
+use zzclawterm_ui::{ZzClawScrollable, ZzClawTooltip, ThemePalette};
 use rust_i18n::t;
 use std::time::Duration;
 
@@ -113,7 +113,7 @@ pub fn transfer_job_row<H: TransferQueueHost>(
                                 .tooltip({
                                     let file_name = file_name.clone();
                                     move |window, cx| {
-                                        NyaTooltip::new(file_name.clone()).build(window, cx)
+                                        ZzClawTooltip::new(file_name.clone()).build(window, cx)
                                     }
                                 })
                                 .child(file_name),
@@ -338,7 +338,7 @@ pub fn transfer_queue_shell<H: TransferQueueHost>(
                         .hover(|this| this.text_color(rgb(palette.text)))
                         .tooltip({
                             let label = t!("fileTransfer.downloadPath").to_string();
-                            move |window, cx| NyaTooltip::new(label.clone()).build(window, cx)
+                            move |window, cx| ZzClawTooltip::new(label.clone()).build(window, cx)
                         })
                         .child(download_path)
                         .on_click(cx.listener(|panel, _, _, cx| {
@@ -382,7 +382,7 @@ fn queue_action_button(
         })
         .when(!enabled, |this| this.opacity(0.45))
         .when(enabled, |this| this.on_click(on_click))
-        .tooltip(move |window, cx| NyaTooltip::new(tooltip.clone()).build(window, cx))
+        .tooltip(move |window, cx| ZzClawTooltip::new(tooltip.clone()).build(window, cx))
         .child(
             svg()
                 .size(px(16.))

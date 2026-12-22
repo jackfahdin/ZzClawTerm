@@ -29,7 +29,7 @@ impl ZzClawTermApp {
             .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
             .on_click(|_, _, cx| cx.stop_propagation())
             .child(
-                zzclawterm_ui::NyaButton::new(
+                zzclawterm_ui::ZzClawButton::new(
                     format!("android-screen-button-{id}"),
                     t!("android.screen"),
                 )
@@ -817,7 +817,7 @@ impl ZzClawTermApp {
             self.shell.set_status(message.clone());
             self.notify_background_operation(
                 "android-input",
-                zzclawterm_ui::notification::NyaNotificationKind::Warning,
+                zzclawterm_ui::notification::ZzClawNotificationKind::Warning,
                 message,
                 cx,
             );

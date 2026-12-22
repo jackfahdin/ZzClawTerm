@@ -108,9 +108,9 @@ pub(super) fn gpui_bindings(resolved: &ResolvedKeymap, cx: &App) -> Vec<KeyBindi
                         if definition.id == ShortcutId::ToggleRdpFullscreen {
                             // The detached host owns only this workspace action. Keep its
                             // binding in the same rebuildable keymap as the main window.
-                            Some("(NyaWorkspace || NyaRdpFullscreen) && !Dialog && !NyaModal && !ScreenLocked")
+                            Some("(ZzClawWorkspace || NyaRdpFullscreen) && !Dialog && !ZzClawModal && !ScreenLocked")
                         } else if definition.preserves_remote_input(chord) {
-                            Some("NyaWorkspace && !RemoteDesktop && !Dialog && !NyaModal && !ScreenLocked")
+                            Some("ZzClawWorkspace && !RemoteDesktop && !Dialog && !ZzClawModal && !ScreenLocked")
                         } else {
                             definition.scope.context()
                         },

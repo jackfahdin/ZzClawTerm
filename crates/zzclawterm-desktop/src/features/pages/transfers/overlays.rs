@@ -6,7 +6,7 @@ use gpui::{
     SharedString, StatefulInteractiveElement as _, Styled as _, Window, div,
     prelude::FluentBuilder as _, px, rgb,
 };
-use zzclawterm_ui::NyaScrollable;
+use zzclawterm_ui::ZzClawScrollable;
 
 use crate::features::ZzClawTermApp;
 use crate::models::{TransferJobKind, TransferJobMenuState, TransferJobStatus};

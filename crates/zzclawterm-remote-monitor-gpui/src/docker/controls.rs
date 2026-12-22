@@ -8,7 +8,7 @@ use gpui::{
 };
 use zzclawterm_remote_ops::docker::RemoteDockerOverview;
 use zzclawterm_ui::ThemePalette;
-use zzclawterm_ui::{NyaTabItem, NyaTabs};
+use zzclawterm_ui::{ZzClawTabItem, ZzClawTabs};
 use std::collections::HashSet;
 
 fn tab_label(label: String, count: usize, loaded: bool) -> String {
@@ -129,12 +129,12 @@ pub(crate) fn docker_tab_bar(
         .gap_1();
     bar = bar.child(
         div().min_w_0().flex_1().child(
-            NyaTabs::new("docker-tabs")
+            ZzClawTabs::new("docker-tabs")
                 .metrics(metrics)
                 .items(
                     visible_tabs
                         .iter()
-                        .map(|(_, label)| NyaTabItem::new((*label).clone())),
+                        .map(|(_, label)| ZzClawTabItem::new((*label).clone())),
                 )
                 .selected_index_if_visible(
                     visible_tabs.iter().position(|(tab, _)| *tab == active_tab),

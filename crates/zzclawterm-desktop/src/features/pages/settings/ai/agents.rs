@@ -8,10 +8,10 @@ use crate::features::pages::settings::panel::SettingsPanel;
 use gpui::{Context, IntoElement, div, prelude::*, rgb};
 use zzclawterm_core::ai::mcp_execution::McpTerminalExecutionMode;
 use zzclawterm_core::{AiPermissionMode, McpTerminalDisplayMode};
-use zzclawterm_ui::{NyaButton, NyaSelectOption};
+use zzclawterm_ui::{ZzClawButton, ZzClawSelectOption};
 use rust_i18n::t;
 
-fn permissions() -> Vec<NyaSelectOption> {
+fn permissions() -> Vec<ZzClawSelectOption> {
     [
         ("observer", "ai.permission.observer"),
         ("confirm", "ai.permission.confirm"),
@@ -19,7 +19,7 @@ fn permissions() -> Vec<NyaSelectOption> {
         ("full_access", "ai.permission.fullAccess"),
     ]
     .into_iter()
-    .map(|(value, label)| NyaSelectOption::new(value, t!(label)))
+    .map(|(value, label)| ZzClawSelectOption::new(value, t!(label)))
     .collect()
 }
 fn permission(mode: &AiPermissionMode) -> String {
@@ -45,8 +45,8 @@ impl SettingsPanel {
         let transport = self.form_select_control(
             "ai-mcp-transport",
             vec![
-                NyaSelectOption::new("stdio", "stdio"),
-                NyaSelectOption::new("streamable_http", "Streamable HTTP"),
+                ZzClawSelectOption::new("stdio", "stdio"),
+                ZzClawSelectOption::new("streamable_http", "Streamable HTTP"),
             ],
             Some(settings.external_mcp.transport.as_str().to_owned()),
             false,
@@ -63,8 +63,8 @@ impl SettingsPanel {
         let scope = self.form_select_control(
             "ai-mcp-session-scope",
             vec![
-                NyaSelectOption::new("current_window", t!("ai.mcp.currentWindow")),
-                NyaSelectOption::new("all_sessions", t!("ai.mcp.allSessions")),
+                ZzClawSelectOption::new("current_window", t!("ai.mcp.currentWindow")),
+                ZzClawSelectOption::new("all_sessions", t!("ai.mcp.allSessions")),
             ],
             Some(
                 match settings.external_mcp.session_scope {
@@ -79,9 +79,9 @@ impl SettingsPanel {
         let execution_mode = self.form_select_control(
             "ai-mcp-terminal-execution-mode",
             vec![
-                NyaSelectOption::new("auto", t!("ai.mcp.executionAuto")),
-                NyaSelectOption::new("inline", t!("ai.mcp.executionInline")),
-                NyaSelectOption::new("background", t!("ai.mcp.executionBackground")),
+                ZzClawSelectOption::new("auto", t!("ai.mcp.executionAuto")),
+                ZzClawSelectOption::new("inline", t!("ai.mcp.executionInline")),
+                ZzClawSelectOption::new("background", t!("ai.mcp.executionBackground")),
             ],
             Some(
                 match settings.external_mcp.terminal_execution_mode {
@@ -97,8 +97,8 @@ impl SettingsPanel {
         let display_mode = self.form_select_control(
             "ai-mcp-terminal-display-mode",
             vec![
-                NyaSelectOption::new("inline", t!("ai.mcp.inline")),
-                NyaSelectOption::new("silent", t!("ai.mcp.silent")),
+                ZzClawSelectOption::new("inline", t!("ai.mcp.inline")),
+                ZzClawSelectOption::new("silent", t!("ai.mcp.silent")),
             ],
             Some(
                 match settings.external_mcp.terminal_display_mode {
@@ -249,7 +249,7 @@ impl SettingsPanel {
                         }))
                         .when(fixed_http_token, |this| {
                             this.child(
-                                NyaButton::new(
+                                ZzClawButton::new(
                                     "mcp-http-regenerate-token",
                                     t!("ai.mcp.httpRegenerateToken"),
                                 )
@@ -278,14 +278,14 @@ impl SettingsPanel {
                                 .flex()
                                 .gap_2()
                                 .child(
-                                    NyaButton::new("mcp-http-apply", t!("ai.mcp.httpApply"))
+                                    ZzClawButton::new("mcp-http-apply", t!("ai.mcp.httpApply"))
                                         .on_click(cx.listener(|panel, _, _, cx| {
                                             panel
                                                 .with_app(cx, |app, cx| app.apply_http_mcp_form(cx))
                                         })),
                                 )
                                 .child(
-                                    NyaButton::new("mcp-http-claim", t!("ai.mcp.httpUseWindow"))
+                                    ZzClawButton::new("mcp-http-claim", t!("ai.mcp.httpUseWindow"))
                                         .on_click(cx.listener(|panel, _, _, cx| {
                                             panel.with_app(cx, |app, cx| {
                                                 app.schedule_http_mcp(true, cx)

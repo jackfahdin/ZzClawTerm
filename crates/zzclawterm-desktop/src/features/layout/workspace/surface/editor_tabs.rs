@@ -2,8 +2,8 @@ use gpui::{
     Context, FontWeight, IntoElement, MouseButton, SharedString, div, prelude::*, px, rgb, rgba,
     svg,
 };
-use zzclawterm_ui::tab_close::NyaTabCloseButton;
-use zzclawterm_ui::{NyaContextMenu, NyaMenuItem, NyaTooltip};
+use zzclawterm_ui::tab_close::ZzClawTabCloseButton;
+use zzclawterm_ui::{ZzClawContextMenu, ZzClawMenuItem, ZzClawTooltip};
 use rust_i18n::t;
 
 use crate::features::ZzClawTermApp;
@@ -93,7 +93,7 @@ impl ZzClawTermApp {
                 this.opacity(if has_local_preview { 0. } else { 0.55 })
             })
             .hover(move |this| this.bg(hover_bg))
-            .tooltip(move |window, cx| NyaTooltip::new(title.clone()).build(window, cx))
+            .tooltip(move |window, cx| ZzClawTooltip::new(title.clone()).build(window, cx))
             .on_click(cx.listener(move |app, _, _, cx| app.activate_workspace_tab(&click_key, cx)))
             .on_mouse_down(
                 MouseButton::Middle,
@@ -192,7 +192,7 @@ impl ZzClawTermApp {
                     .child(document.name),
             )
             .child(
-                NyaTabCloseButton::new(
+                ZzClawTabCloseButton::new(
                     format!("editor-tab-close-{}", document.id),
                     tab_group,
                     palette,
@@ -209,7 +209,7 @@ impl ZzClawTermApp {
                 })),
             );
         let app = cx.weak_entity();
-        NyaContextMenu::new_dynamic(tab, move |_, cx| {
+        ZzClawContextMenu::new_dynamic(tab, move |_, cx| {
             let Some(app) = app.upgrade() else {
                 return Vec::new();
             };
@@ -241,7 +241,7 @@ impl ZzClawTermApp {
             .into_iter()
             .map(|(label, targets)| {
                 let app = app.downgrade();
-                NyaMenuItem::action(label)
+                ZzClawMenuItem::action(label)
                     .disabled(targets.is_empty())
                     .on_click(move |_, _, cx| {
                         let targets = targets.clone();
@@ -332,7 +332,7 @@ impl ZzClawTermApp {
                 this.opacity(if has_local_preview { 0. } else { 0.55 })
             })
             .hover(move |this| this.bg(hover_bg))
-            .tooltip(move |window, cx| NyaTooltip::new(title.clone()).build(window, cx))
+            .tooltip(move |window, cx| ZzClawTooltip::new(title.clone()).build(window, cx))
             .on_click(cx.listener(move |app, _, _, cx| app.activate_workspace_tab(&click_key, cx)))
             .on_mouse_down(
                 MouseButton::Middle,
@@ -431,7 +431,7 @@ impl ZzClawTermApp {
                     .child(name),
             )
             .child(
-                NyaTabCloseButton::new(
+                ZzClawTabCloseButton::new(
                     format!("note-tab-close-{}", note_id),
                     tab_group,
                     palette,
@@ -448,7 +448,7 @@ impl ZzClawTermApp {
                 })),
             );
         let app = cx.weak_entity();
-        NyaContextMenu::new_dynamic(tab, move |_, cx| {
+        ZzClawContextMenu::new_dynamic(tab, move |_, cx| {
             let Some(app) = app.upgrade() else {
                 return Vec::new();
             };
@@ -480,7 +480,7 @@ impl ZzClawTermApp {
             .into_iter()
             .map(|(label, targets)| {
                 let app = app.downgrade();
-                NyaMenuItem::action(label)
+                ZzClawMenuItem::action(label)
                     .disabled(targets.is_empty())
                     .on_click(move |_, _, cx| {
                         let targets = targets.clone();
@@ -560,7 +560,7 @@ impl ZzClawTermApp {
             })
             .cursor_pointer()
             .hover(move |this| this.bg(hover_bg))
-            .tooltip(move |window, cx| NyaTooltip::new(title.clone()).build(window, cx))
+            .tooltip(move |window, cx| ZzClawTooltip::new(title.clone()).build(window, cx))
             .on_click(cx.listener(move |app, _, _, cx| app.activate_workspace_tab(&click_key, cx)))
             .on_mouse_down(
                 MouseButton::Middle,
@@ -624,7 +624,7 @@ impl ZzClawTermApp {
                     .child(t!("fileManager.tabTitle").to_string()),
             )
             .child(
-                NyaTabCloseButton::new(
+                ZzClawTabCloseButton::new(
                     format!("file-manager-tab-close-{id}"),
                     tab_group,
                     palette,
@@ -718,7 +718,7 @@ impl ZzClawTermApp {
                 this.opacity(if has_local_preview { 0. } else { 0.55 })
             })
             .hover(move |this| this.bg(hover_bg))
-            .tooltip(move |window, cx| NyaTooltip::new(title.clone()).build(window, cx))
+            .tooltip(move |window, cx| ZzClawTooltip::new(title.clone()).build(window, cx))
             .on_click(cx.listener(move |app, _, _, cx| app.activate_workspace_tab(&click_key, cx)))
             .on_mouse_down(
                 MouseButton::Middle,
@@ -810,7 +810,7 @@ impl ZzClawTermApp {
                     .child(name),
             )
             .child(
-                NyaTabCloseButton::new(
+                ZzClawTabCloseButton::new(
                     format!("browser-tab-close-{}", id),
                     tab_group,
                     palette,
@@ -822,7 +822,7 @@ impl ZzClawTermApp {
                 })),
             );
         let app = cx.weak_entity();
-        NyaContextMenu::new_dynamic(tab, move |_, cx| {
+        ZzClawContextMenu::new_dynamic(tab, move |_, cx| {
             let Some(app) = app.upgrade() else {
                 return Vec::new();
             };
@@ -858,7 +858,7 @@ impl ZzClawTermApp {
             .into_iter()
             .map(|(label, targets)| {
                 let app = app.downgrade();
-                NyaMenuItem::action(label)
+                ZzClawMenuItem::action(label)
                     .disabled(targets.is_empty())
                     .on_click(move |_, _, cx| {
                         let targets = targets.clone();

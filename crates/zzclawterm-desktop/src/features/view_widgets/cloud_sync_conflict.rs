@@ -1,12 +1,12 @@
 use crate::features::formatting::{compact_id, format_history_timestamp_ms};
 use crate::models::CloudSyncConflictState;
 use gpui::{AnyElement, IntoElement, div, prelude::*, px};
-use zzclawterm_ui::{NyaScrollable as _, NyaSelectOption};
+use zzclawterm_ui::{ZzClawScrollable as _, ZzClawSelectOption};
 use rust_i18n::t;
 
 pub(in crate::features) fn branch_options(
     conflict: &CloudSyncConflictState,
-) -> Vec<NyaSelectOption> {
+) -> Vec<ZzClawSelectOption> {
     conflict
         .preview
         .branches
@@ -18,7 +18,7 @@ pub(in crate::features) fn branch_options(
                 .clone()
                 .filter(|name| !name.trim().is_empty())
                 .unwrap_or_else(|| compact_id(&branch.device_id));
-            NyaSelectOption::new(
+            ZzClawSelectOption::new(
                 branch.revision.clone(),
                 format!(
                     "{} / {} / {}",

@@ -13,8 +13,8 @@ use gpui::{
     div, prelude::*, px, rgb,
 };
 use zzclawterm_transport::networktools::NetworkToolKind;
-use zzclawterm_ui::notification::NyaNotificationKind;
-use zzclawterm_ui::{NyaWindowHandle, activate_child_window, nya_root};
+use zzclawterm_ui::notification::ZzClawNotificationKind;
+use zzclawterm_ui::{ZzClawWindowHandle, activate_child_window, nya_root};
 use rust_i18n::t;
 
 use crate::features::ZzClawTermApp;
@@ -246,7 +246,7 @@ fn open_networktools_config_now(app: Entity<ZzClawTermApp>, kind: NetworkToolKin
     let options = child_window_options(&spec, parent, cx);
     let close_app = app.clone();
     let view_app = app.clone();
-    let result: anyhow::Result<NyaWindowHandle> =
+    let result: anyhow::Result<ZzClawWindowHandle> =
         cx.open_window_sync(options, move |window, cx| {
             if let Some(parent) = parent {
                 zzclawterm_ui::sizing::inherit_window_metrics(parent.into(), window, cx);
@@ -273,7 +273,7 @@ fn open_networktools_config_now(app: Entity<ZzClawTermApp>, kind: NetworkToolKin
                 .set_status_message(kind, Some(message.clone()));
             app.notify_background_operation(
                 ids::status_notification(kind),
-                NyaNotificationKind::Error,
+                ZzClawNotificationKind::Error,
                 message,
                 cx,
             );

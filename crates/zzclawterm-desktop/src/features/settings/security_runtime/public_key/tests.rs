@@ -5,7 +5,7 @@ use gpui::{
 };
 use zzclawterm_core::test_support::TestTempDir;
 use zzclawterm_transport::ssh_keys::PublicKeyCopyError;
-use zzclawterm_ui::{NyaDialogWindowExt as _, nya_root};
+use zzclawterm_ui::{ZzClawDialogWindowExt as _, nya_root};
 
 struct Workspace;
 impl Render for Workspace {

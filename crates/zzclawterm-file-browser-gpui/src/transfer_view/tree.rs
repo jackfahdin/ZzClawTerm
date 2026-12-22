@@ -7,7 +7,7 @@ use gpui::{
 use zzclawterm_files::file_browser::{FileBrowserBackendKind, file_browser_parent};
 use zzclawterm_files::sftp::{SftpFileEntry, SftpFileType};
 use zzclawterm_ui::icons::transfer_entry_icon;
-use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaHoverCard, ThemePalette};
+use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawHoverCard, ThemePalette};
 use rust_i18n::t;
 use std::ops::Range;
 
@@ -142,7 +142,7 @@ pub fn transfer_tree_row<H: BrowserViewHost>(
                 .flex_none()
                 .when(row.expandable, |this| {
                     this.child(
-                        NyaButton::new(SharedString::from(format!("tree-expand:{}", row.key)), "")
+                        ZzClawButton::new(SharedString::from(format!("tree-expand:{}", row.key)), "")
                             .icon(if row.expanded {
                                 "icons/chevron-down.svg"
                             } else {
@@ -150,7 +150,7 @@ pub fn transfer_tree_row<H: BrowserViewHost>(
                             })
                             .small()
                             .compact()
-                            .variant(NyaButtonVariant::Ghost)
+                            .variant(ZzClawButtonVariant::Ghost)
                             .loading(row.loading)
                             .tooltip(if row.expanded {
                                 t!("fileExplorer.collapseFolder")
@@ -217,7 +217,7 @@ pub fn transfer_tree_row<H: BrowserViewHost>(
             // Action buttons and status markers keep their own
             // tooltips instead of also opening file details.
             let label = if let Some(details) = hover_details {
-                NyaHoverCard::new(
+                ZzClawHoverCard::new(
                     format!("transfer-tree-entry-detail-{}", row.key),
                     label,
                     transfer_tree_hover_card(&details, palette),
@@ -247,7 +247,7 @@ pub fn transfer_tree_row<H: BrowserViewHost>(
                     .text_color(rgb(palette.primary))
                     .child(svg().path("icons/conn/terminal.svg").size(px(14.)))
                     .tooltip(|window, cx| {
-                        zzclawterm_ui::NyaTooltip::new(
+                        zzclawterm_ui::ZzClawTooltip::new(
                             t!("fileExplorer.currentTerminalDirectory").to_string(),
                         )
                         .build(window, cx)
@@ -262,7 +262,7 @@ pub fn transfer_tree_row<H: BrowserViewHost>(
                     .text_color(rgb(palette.text_muted))
                     .child("!")
                     .tooltip(move |window, cx| {
-                        zzclawterm_ui::NyaTooltip::new(error.clone()).build(window, cx)
+                        zzclawterm_ui::ZzClawTooltip::new(error.clone()).build(window, cx)
                     }),
             )
         });

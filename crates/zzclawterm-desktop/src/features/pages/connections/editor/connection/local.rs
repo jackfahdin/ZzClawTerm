@@ -1,5 +1,5 @@
 use crate::models::ConnectionEditorSection;
-use zzclawterm_ui::NyaSwitch;
+use zzclawterm_ui::ZzClawSwitch;
 use rust_i18n::t;
 
 use gpui::{
@@ -89,7 +89,7 @@ fn local_startup(
                             cx,
                         )))
                         .child(
-                            zzclawterm_ui::NyaButton::new("connection-editor-shell-browse", "")
+                            zzclawterm_ui::ZzClawButton::new("connection-editor-shell-browse", "")
                                 .form_control()
                                 .icon("icons/conn/folder.svg")
                                 .tooltip(t!("settings.browse"))
@@ -119,7 +119,7 @@ fn local_startup(
                     cx,
                 )))
                 .child(
-                    zzclawterm_ui::NyaButton::new(
+                    zzclawterm_ui::ZzClawButton::new(
                         "connection-editor-cwd-browse",
                         t!("settings.browse"),
                     )
@@ -200,7 +200,7 @@ fn local_terminal(
                             ),
                     )
                     .child(
-                        NyaSwitch::new("connection-editor-local-dynamic-tab-title")
+                        ZzClawSwitch::new("connection-editor-local-dynamic-tab-title")
                             .checked(editor.dynamic_tab_title)
                             .tooltip(t!("dialog.dynamicTabTitle"))
                             .on_click(cx.listener(|this, _, _, cx| {

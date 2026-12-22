@@ -1,6 +1,6 @@
 use gpui::{AnyElement, Context, IntoElement, SharedString, div, img, prelude::*, px};
 use zzclawterm_core::ai::AiAttachment;
-use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaIconButton, NyaScrollable as _};
+use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawIconButton, ZzClawScrollable as _};
 use rust_i18n::t;
 
 use super::{AiPanel, AiPanelSnapshot};
@@ -30,11 +30,11 @@ impl AiPanel {
             )
         });
         let attachment = item.attachment.clone();
-        let open = NyaButton::new(
+        let open = ZzClawButton::new(
             SharedString::from(format!("ai-attachment-open-{}", item.id)),
             item.name.clone(),
         )
-        .variant(NyaButtonVariant::Ghost)
+        .variant(ZzClawButtonVariant::Ghost)
         .small()
         .full_width()
         .label_left()
@@ -50,7 +50,7 @@ impl AiPanel {
         .into_any_element();
         let id = item.id;
         let remove = removable.then(|| {
-            NyaIconButton::new(
+            ZzClawIconButton::new(
                 SharedString::from(format!("ai-attachment-remove-{id}")),
                 "icons/window/close.svg",
             )
@@ -102,7 +102,7 @@ impl AiPanel {
 
 pub(in crate::features::ai) fn preview_content(
     preview: Option<&DraftAttachment>,
-    text: Option<&zzclawterm_ui::text::NyaTextState>,
+    text: Option<&zzclawterm_ui::text::ZzClawTextState>,
     palette: Option<zzclawterm_ui::ThemePalette>,
 ) -> AnyElement {
     let Some(preview) = preview else {
@@ -129,8 +129,8 @@ pub(in crate::features::ai) fn preview_content(
             .w_full()
             .max_h(px(480.))
             .child(
-                zzclawterm_ui::NyaSelectableText::from_state(text)
-                    .style(zzclawterm_ui::text::NyaTextStyle::document_preview(palette)),
+                zzclawterm_ui::ZzClawSelectableText::from_state(text)
+                    .style(zzclawterm_ui::text::ZzClawTextStyle::document_preview(palette)),
             )
             .overflow_y_scrollbar()
             .into_any_element();

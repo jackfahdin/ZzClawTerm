@@ -346,7 +346,7 @@ impl ZzClawTermApp {
     fn clipboard_failure(&self, message: String, cx: &mut Context<Self>) {
         self.notify_background_operation(
             "clipboard-file",
-            zzclawterm_ui::notification::NyaNotificationKind::Error,
+            zzclawterm_ui::notification::ZzClawNotificationKind::Error,
             message,
             cx,
         );

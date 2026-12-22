@@ -11,14 +11,14 @@ use zzclawterm_core::hex_document::{
     format_hex, parse_hex_paste,
 };
 
-pub use view::NyaHexEditor;
+pub use view::ZzClawHexEditor;
 
-pub enum NyaHexEditorEvent {
+pub enum ZzClawHexEditorEvent {
     Changed,
     SelectionChanged,
 }
 
-pub struct NyaHexEditorState {
+pub struct ZzClawHexEditorState {
     document: HexDocument,
     focus: FocusHandle,
     scroll: UniformListScrollHandle,
@@ -30,7 +30,7 @@ pub struct NyaHexEditorState {
     bytes_per_row: usize,
 }
 
-impl NyaHexEditorState {
+impl ZzClawHexEditorState {
     pub fn new(cx: &mut Context<Self>) -> Self {
         Self {
             document: HexDocument::default(),
@@ -55,7 +55,7 @@ impl NyaHexEditorState {
     fn edit(&mut self, edit: HexEdit<'_>, cx: &mut Context<Self>) {
         let Some(record) = self.document.edit(edit) else {
             if self.error.take().is_some() {
-                cx.emit(NyaHexEditorEvent::SelectionChanged);
+                cx.emit(ZzClawHexEditorEvent::SelectionChanged);
                 cx.notify();
             }
             return;
@@ -70,7 +70,7 @@ impl NyaHexEditorState {
         }
         self.error = None;
         self.reveal_cursor();
-        cx.emit(NyaHexEditorEvent::Changed);
+        cx.emit(ZzClawHexEditorEvent::Changed);
         cx.notify();
     }
 
@@ -82,7 +82,7 @@ impl NyaHexEditorState {
         self.error = None;
         self.dragging = None;
         self.reveal_cursor();
-        cx.emit(NyaHexEditorEvent::Changed);
+        cx.emit(ZzClawHexEditorEvent::Changed);
         cx.notify();
     }
 
@@ -103,7 +103,7 @@ impl NyaHexEditorState {
             Ok(bytes) => self.edit(HexEdit::Insert(&bytes), cx),
             Err(error) => {
                 self.error = Some(error);
-                cx.emit(NyaHexEditorEvent::SelectionChanged);
+                cx.emit(ZzClawHexEditorEvent::SelectionChanged);
                 cx.notify();
             }
         }
@@ -118,7 +118,7 @@ impl NyaHexEditorState {
 
     pub fn select_all(&mut self, cx: &mut Context<Self>) {
         self.document.select_all();
-        cx.emit(NyaHexEditorEvent::SelectionChanged);
+        cx.emit(ZzClawHexEditorEvent::SelectionChanged);
         cx.notify();
     }
 
@@ -126,7 +126,7 @@ impl NyaHexEditorState {
         self.document.cancel_selection();
         self.dragging = None;
         self.error = None;
-        cx.emit(NyaHexEditorEvent::SelectionChanged);
+        cx.emit(ZzClawHexEditorEvent::SelectionChanged);
         cx.notify();
     }
 
@@ -167,7 +167,7 @@ impl NyaHexEditorState {
     fn move_cursor(&mut self, cursor: HexCursor, extend: bool, cx: &mut Context<Self>) {
         self.document.move_cursor(cursor, extend);
         self.reveal_cursor();
-        cx.emit(NyaHexEditorEvent::SelectionChanged);
+        cx.emit(ZzClawHexEditorEvent::SelectionChanged);
         cx.notify();
     }
 
@@ -206,7 +206,7 @@ impl NyaHexEditorState {
                         target.push(record);
                         self.error = None;
                         self.reveal_cursor();
-                        cx.emit(NyaHexEditorEvent::Changed);
+                        cx.emit(ZzClawHexEditorEvent::Changed);
                         cx.notify();
                     }
                 }
@@ -276,8 +276,8 @@ impl NyaHexEditorState {
     }
 }
 
-impl EventEmitter<NyaHexEditorEvent> for NyaHexEditorState {}
-impl Focusable for NyaHexEditorState {
+impl EventEmitter<ZzClawHexEditorEvent> for ZzClawHexEditorState {}
+impl Focusable for ZzClawHexEditorState {
     fn focus_handle(&self, _: &App) -> FocusHandle {
         self.focus.clone()
     }
@@ -285,7 +285,7 @@ impl Focusable for NyaHexEditorState {
 
 #[cfg(test)]
 mod tests {
-    use super::NyaHexEditorState;
+    use super::ZzClawHexEditorState;
     use gpui::{
         AppContext as _, ClipboardItem, Context, Entity, Focusable as _, IntoElement, Render,
         TestAppContext, Window, div, prelude::*, px,
@@ -293,7 +293,7 @@ mod tests {
     use zzclawterm_core::hex_document::HexEdit;
 
     struct EditorFixture {
-        state: Entity<NyaHexEditorState>,
+        state: Entity<ZzClawHexEditorState>,
         width: f32,
     }
 
@@ -304,7 +304,7 @@ mod tests {
                 .h(px(180.))
                 .flex()
                 .flex_col()
-                .child(super::NyaHexEditor::new(
+                .child(super::ZzClawHexEditor::new(
                     &self.state,
                     crate::theme_palette("github-dark"),
                 ))
@@ -315,8 +315,8 @@ mod tests {
     fn copied_document_keeps_pending_nibble_and_has_independent_empty_history(
         cx: &mut TestAppContext,
     ) {
-        let source = cx.new(NyaHexEditorState::new);
-        let copy = cx.new(NyaHexEditorState::new);
+        let source = cx.new(ZzClawHexEditorState::new);
+        let copy = cx.new(ZzClawHexEditorState::new);
         source.update(cx, |state, cx| {
             state.set_bytes(vec![1], cx);
             state.edit(HexEdit::Nibble(10), cx);
@@ -336,7 +336,7 @@ mod tests {
     fn keyboard_editing_copy_cut_undo_redo_and_resize_preserve_bytes(cx: &mut TestAppContext) {
         cx.update(gpui_kit::init);
         let (fixture, cx) = cx.add_window_view(|_, cx| {
-            let state = cx.new(NyaHexEditorState::new);
+            let state = cx.new(ZzClawHexEditorState::new);
             cx.observe(&state, |_, _, cx| cx.notify()).detach();
             EditorFixture {
                 state,
@@ -414,7 +414,7 @@ mod tests {
     #[test]
     fn history_budget_retains_latest_large_edit_then_evicts_it_for_small_edits() {
         let mut cx = TestAppContext::single();
-        let state = cx.new(NyaHexEditorState::new);
+        let state = cx.new(ZzClawHexEditorState::new);
         state.update(&mut cx, |state, cx| {
             state.set_bytes(vec![0; 17 * 1024 * 1024], cx);
             assert_eq!(state.undo.len(), 1);
@@ -444,7 +444,7 @@ mod tests {
     #[test]
     fn dragging_selects_both_endpoint_bytes_in_either_direction() {
         let mut cx = TestAppContext::single();
-        let state = cx.new(NyaHexEditorState::new);
+        let state = cx.new(ZzClawHexEditorState::new);
         state.update(&mut cx, |state, cx| {
             state.set_bytes(b"Hello".to_vec(), cx);
             state.dragging = Some(1);
@@ -459,7 +459,7 @@ mod tests {
     #[test]
     fn invalid_paste_preserves_document_cursor_and_selection() {
         let mut cx = TestAppContext::single();
-        let state = cx.new(NyaHexEditorState::new);
+        let state = cx.new(ZzClawHexEditorState::new);
         state.update(&mut cx, |state, cx| {
             state.paste("48 65", cx);
             state.select_all(cx);

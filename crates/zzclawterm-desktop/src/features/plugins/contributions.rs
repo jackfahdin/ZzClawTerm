@@ -2,7 +2,7 @@ use crate::features::ZzClawTermApp;
 use gpui::Context;
 use zzclawterm_core::plugins::invocation::ActionInput;
 use zzclawterm_plugin_host::service::{OperationReply, PluginOperation};
-use zzclawterm_ui::NyaMenuItem;
+use zzclawterm_ui::ZzClawMenuItem;
 
 impl ZzClawTermApp {
     pub(in crate::features) fn extension_context_menu(
@@ -11,7 +11,7 @@ impl ZzClawTermApp {
         selection: &str,
         file_menu: bool,
         cx: &mut Context<Self>,
-    ) -> Vec<NyaMenuItem> {
+    ) -> Vec<ZzClawMenuItem> {
         let process = self.plugins.panel.read(cx).process.clone();
         let snapshot = &process.read(cx).snapshot;
         let context = serde_json::json!({
@@ -40,7 +40,7 @@ impl ZzClawTermApp {
             .map(|contribution| {
                 let contribution = contribution.clone();
                 let context = context.clone();
-                NyaMenuItem::action(contribution.action.name.clone()).on_click(cx.listener(
+                ZzClawMenuItem::action(contribution.action.name.clone()).on_click(cx.listener(
                     move |this, _, _, cx| {
                         this.open_panel(crate::models::NavItem::Plugins, cx);
                         this.plugins.panel.update(cx, |panel, cx| {

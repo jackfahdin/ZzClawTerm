@@ -19,7 +19,7 @@
 use rust_i18n::t;
 
 use gpui::Context;
-use zzclawterm_ui::NyaNumberInputOptions;
+use zzclawterm_ui::ZzClawNumberInputOptions;
 
 use crate::features::ZzClawTermApp;
 use crate::features::text_inputs::{TextInputSetup, secret_input_setup};
@@ -277,7 +277,7 @@ impl ZzClawTermApp {
         self.ensure_number_input(
             "cloud-sync.number.debounce",
             &settings.sync_debounce_seconds.to_string(),
-            NyaNumberInputOptions::default()
+            ZzClawNumberInputOptions::default()
                 .range(1.0, 3_600.0)
                 .step(1.0)
                 .disabled(!debounce_enabled),
@@ -307,7 +307,7 @@ impl ZzClawTermApp {
         self.ensure_number_input(
             "appearance.number.terminal-font-size",
             &terminal_font_size,
-            NyaNumberInputOptions::default().range(8.0, 72.0).step(1.0),
+            ZzClawNumberInputOptions::default().range(8.0, 72.0).step(1.0),
             cx,
         );
         for field in crate::features::settings::spacing::TerminalSpacing::ALL {
@@ -322,7 +322,7 @@ impl ZzClawTermApp {
         self.ensure_number_input(
             "appearance.number.ui-font-size",
             &ui_font_size,
-            NyaNumberInputOptions::default().range(12.0, 24.0).step(1.0),
+            ZzClawNumberInputOptions::default().range(12.0, 24.0).step(1.0),
             cx,
         );
     }
@@ -342,7 +342,7 @@ impl ZzClawTermApp {
         self.ensure_number_input(
             "settings.number.command-suggestion-min-chars",
             &min_chars.to_string(),
-            NyaNumberInputOptions::default()
+            ZzClawNumberInputOptions::default()
                 .range(1.0, max_chars as f64)
                 .step(1.0),
             cx,
@@ -350,7 +350,7 @@ impl ZzClawTermApp {
         self.ensure_number_input(
             "settings.number.command-suggestion-max-chars",
             &max_chars.to_string(),
-            NyaNumberInputOptions::default()
+            ZzClawNumberInputOptions::default()
                 .range(min_chars as f64, 500.0)
                 .step(1.0),
             cx,
@@ -358,7 +358,7 @@ impl ZzClawTermApp {
         self.ensure_number_input(
             "settings.number.duplicate-session-command-delay",
             &delay_ms.to_string(),
-            NyaNumberInputOptions::default()
+            ZzClawNumberInputOptions::default()
                 .range(0.0, 60_000.0)
                 .step(100.0)
                 .suffix("ms"),
@@ -422,7 +422,7 @@ impl ZzClawTermApp {
         self.ensure_number_input(
             "settings.number.recording-rotation-size",
             &rotation_size_mib.to_string(),
-            NyaNumberInputOptions::default()
+            ZzClawNumberInputOptions::default()
                 .range(1.0, 102_400.0)
                 .step(1.0)
                 .suffix("MiB"),
@@ -431,7 +431,7 @@ impl ZzClawTermApp {
         self.ensure_number_input(
             "settings.number.recording-memory-limit",
             &memory_mib.to_string(),
-            NyaNumberInputOptions::default()
+            ZzClawNumberInputOptions::default()
                 .range(1.0, 512.0)
                 .step(1.0)
                 .suffix("MiB"),
@@ -444,7 +444,7 @@ impl ZzClawTermApp {
         self.ensure_number_input(
             "settings.number.terminal-scrollback-lines",
             &scrollback,
-            NyaNumberInputOptions::default()
+            ZzClawNumberInputOptions::default()
                 .range(
                     100.0,
                     f64::from(zzclawterm_core::models::settings::MAX_TERMINAL_SCROLLBACK_LINES),
@@ -457,7 +457,7 @@ impl ZzClawTermApp {
         self.ensure_number_input(
             "settings.number.terminal-keep-alive-interval",
             &summary.terminal_keep_alive_interval.to_string(),
-            NyaNumberInputOptions::default()
+            ZzClawNumberInputOptions::default()
                 .range(0.0, 600.0)
                 .step(5.0)
                 .decimal_places(0),
@@ -507,7 +507,7 @@ impl ZzClawTermApp {
             self.ensure_number_input(
                 id,
                 &format!("{}", value as i64),
-                NyaNumberInputOptions::default()
+                ZzClawNumberInputOptions::default()
                     .range(min, max)
                     .step(step)
                     .decimal_places(0)
@@ -559,7 +559,7 @@ impl ZzClawTermApp {
             self.ensure_number_input(
                 id,
                 &format!("{}", value as i64),
-                NyaNumberInputOptions::default().range(min, max).step(step),
+                ZzClawNumberInputOptions::default().range(min, max).step(step),
                 cx,
             );
         }
@@ -597,7 +597,7 @@ impl ZzClawTermApp {
         self.ensure_number_input(
             "settings.number.idle-lock-minutes",
             &idle_minutes.to_string(),
-            NyaNumberInputOptions::default()
+            ZzClawNumberInputOptions::default()
                 .range(0.0, 1440.0)
                 .step(1.0)
                 .suffix(t!("common.minutes").to_string()),
@@ -692,7 +692,7 @@ impl ZzClawTermApp {
             self.ensure_number_input(
                 id,
                 &format!("{}", value as i64),
-                NyaNumberInputOptions::default().range(min, max).step(step),
+                ZzClawNumberInputOptions::default().range(min, max).step(step),
                 cx,
             );
         }
@@ -815,7 +815,7 @@ impl ZzClawTermApp {
         self.ensure_number_input(
             "ai.number.file-size-mb",
             &file_size_mb.to_string(),
-            NyaNumberInputOptions::default().range(1.0, 256.0).step(1.0),
+            ZzClawNumberInputOptions::default().range(1.0, 256.0).step(1.0),
             cx,
         );
     }
@@ -1436,7 +1436,7 @@ mod tests {
 
     /// The full keystroke path behind the WebDAV grey-apply report.
     ///
-    /// A real keypress is forwarded as `NyaInputEvent::Changed` by the input
+    /// A real keypress is forwarded as `ZzClawInputEvent::Changed` by the input
     /// entity; the app's subscription routes it through `on_text_input_changed`
     /// (the `cloud-sync.input.` prefix) into `apply_cloud_sync_input`. That path
     /// must land in the draft and make the *flushed panel snapshot* -- which is
@@ -1445,7 +1445,7 @@ mod tests {
     /// layer rather than calling `apply_cloud_sync_input` directly.
     #[test]
     fn webdav_keystroke_enables_the_flushed_panel_apply_button() {
-        use zzclawterm_ui::NyaInputEvent;
+        use zzclawterm_ui::ZzClawInputEvent;
 
         let test_dir = TestConfigDir::new("zzclawterm-settings-inputs");
         let mut cx = TestAppContext::single();
@@ -1503,13 +1503,13 @@ mod tests {
         let fired = std::rc::Rc::new(std::cell::Cell::new(false));
         let probe = fired.clone();
         let _sink = cx.new(|cx| {
-            let _subscription = cx.subscribe(&field, move |_, _, _: &NyaInputEvent, _| {
+            let _subscription = cx.subscribe(&field, move |_, _, _: &ZzClawInputEvent, _| {
                 probe.set(true);
             });
             EmitSink { _subscription }
         });
         cx.update_entity(&field, |_input, cx| {
-            cx.emit(NyaInputEvent::Changed("https://dav.example.com".into()));
+            cx.emit(ZzClawInputEvent::Changed("https://dav.example.com".into()));
         });
         cx.run_until_parked();
         assert!(fired.get(), "the emit did not dispatch to any subscription");
@@ -1561,7 +1561,7 @@ mod tests {
     /// stops being grey.
     #[test]
     fn master_password_keystroke_enables_the_flushed_panel_apply_button() {
-        use zzclawterm_ui::NyaInputEvent;
+        use zzclawterm_ui::ZzClawInputEvent;
 
         let test_dir = TestConfigDir::new("zzclawterm-settings-inputs");
         let mut cx = TestAppContext::single();
@@ -1601,7 +1601,7 @@ mod tests {
                 .clone()
         });
         cx.update_entity(&field, |_input, cx| {
-            cx.emit(NyaInputEvent::Changed("new secret".into()));
+            cx.emit(ZzClawInputEvent::Changed("new secret".into()));
         });
         cx.run_until_parked();
 

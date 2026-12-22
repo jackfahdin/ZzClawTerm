@@ -4,7 +4,7 @@ use gpui::{
 };
 use zzclawterm_ui::icons::{connection_type_icon, mono_icon, resolve_connection_icon};
 use zzclawterm_ui::{
-    NyaButton, NyaButtonVariant, NyaDropdownMenu, NyaMenuItem, NyaSwitch, NyaTooltip, ThemePalette,
+    ZzClawButton, ZzClawButtonVariant, ZzClawDropdownMenu, ZzClawMenuItem, ZzClawSwitch, ZzClawTooltip, ThemePalette,
 };
 use rust_i18n::t;
 
@@ -168,12 +168,12 @@ impl SettingsPanel {
             .flex_none()
             .debug_selector(|| "connection-types-reset".to_string())
             .child(
-                NyaButton::new(
+                ZzClawButton::new(
                     "connection-types-reset",
                     t!("settings.connectionTypesReset"),
                 )
                 .small()
-                .variant(NyaButtonVariant::Ghost)
+                .variant(ZzClawButtonVariant::Ghost)
                 .disabled(is_default)
                 .on_click(cx.listener(|this, _, _, cx| {
                     this.with_app(cx, |app, cx| app.reset_connection_type_layout(cx));
@@ -227,7 +227,7 @@ impl SettingsPanel {
                 .items_center()
                 .gap_2p5()
                 .cursor_grab()
-                .tooltip(move |window, cx| NyaTooltip::new(drag_tooltip.clone()).build(window, cx))
+                .tooltip(move |window, cx| ZzClawTooltip::new(drag_tooltip.clone()).build(window, cx))
                 .on_drag(drag_payload, |payload, position, window, cx| {
                     window.defer(cx, |window, cx| {
                         cx.set_active_drag_cursor_style(CursorStyle::ClosedHand, window);
@@ -293,7 +293,7 @@ impl SettingsPanel {
                     )
                 });
 
-            let mut visibility_switch = NyaSwitch::new(format!("connection-type-visible-{id_str}"))
+            let mut visibility_switch = ZzClawSwitch::new(format!("connection-type-visible-{id_str}"))
                 .checked(checked)
                 .disabled(!enabled)
                 .on_click(cx.listener(move |this, _, _, cx| {
@@ -318,7 +318,7 @@ impl SettingsPanel {
                     div()
                         .debug_selector(move || format!("connection-type-actions-{id_str}"))
                         .child(
-                            NyaDropdownMenu::new(format!("connection-type-actions-{id_str}"))
+                            ZzClawDropdownMenu::new(format!("connection-type-actions-{id_str}"))
                                 .icon("icons/conn/more.svg")
                                 .tooltip(format!(
                                     "{} · {}",
@@ -326,7 +326,7 @@ impl SettingsPanel {
                                     t!("common.more")
                                 ))
                                 .items([
-                                    NyaMenuItem::action(move_up_tooltip.clone())
+                                    ZzClawMenuItem::action(move_up_tooltip.clone())
                                         .icon("icons/chevron-up.svg")
                                         .disabled(index == 0)
                                         .on_click(move |_, _, cx| {
@@ -336,7 +336,7 @@ impl SettingsPanel {
                                                 });
                                             });
                                         }),
-                                    NyaMenuItem::action(move_down_tooltip.clone())
+                                    ZzClawMenuItem::action(move_down_tooltip.clone())
                                         .icon("icons/chevron-down.svg")
                                         .disabled(index + 1 == total)
                                         .on_click(move |_, _, cx| {

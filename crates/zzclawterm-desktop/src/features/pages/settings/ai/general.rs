@@ -4,7 +4,7 @@ use crate::features::pages::settings::global_search::item as settings_search_ite
 use crate::features::pages::settings::panel::SettingsPanel;
 use crate::features::pages::settings::settings_preference_toggle_row;
 use gpui::{Context, IntoElement, div, prelude::*, px, rgb, svg};
-use zzclawterm_ui::{NyaSelectOption, NyaTooltip};
+use zzclawterm_ui::{ZzClawSelectOption, ZzClawTooltip};
 use rust_i18n::t;
 
 impl SettingsPanel {
@@ -154,7 +154,7 @@ impl SettingsPanel {
                 ("custom", "ai.proxyCustom"),
             ]
             .into_iter()
-            .map(|(value, label)| NyaSelectOption::new(value, t!(label)))
+            .map(|(value, label)| ZzClawSelectOption::new(value, t!(label)))
             .collect(),
             Some(
                 match settings.proxy.mode {
@@ -170,8 +170,8 @@ impl SettingsPanel {
         let proxy_protocol = self.form_select_control(
             "ai-proxy-protocol",
             vec![
-                NyaSelectOption::new("http", "HTTP"),
-                NyaSelectOption::new("socks5", "SOCKS5"),
+                ZzClawSelectOption::new("http", "HTTP"),
+                ZzClawSelectOption::new("socks5", "SOCKS5"),
             ],
             Some(
                 if settings.proxy.protocol == AiProxyProtocol::Http {
@@ -295,7 +295,7 @@ impl SettingsPanel {
                 ("critical", "ai.riskCritical"),
             ]
             .into_iter()
-            .map(|(value, label)| NyaSelectOption::new(value, t!(label)))
+            .map(|(value, label)| ZzClawSelectOption::new(value, t!(label)))
             .collect(),
             Some(risk.into()),
             false,
@@ -364,7 +364,7 @@ impl SettingsPanel {
                                         .text_color(rgb(palette.text_dimmed)),
                                 )
                                 .tooltip(|window, cx| {
-                                    NyaTooltip::new(t!("ai.smartAutoExecuteRiskHelp"))
+                                    ZzClawTooltip::new(t!("ai.smartAutoExecuteRiskHelp"))
                                         .build(window, cx)
                                 }),
                         ),

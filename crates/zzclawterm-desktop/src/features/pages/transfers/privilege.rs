@@ -1,7 +1,7 @@
 use crate::features::ZzClawTermApp;
 use crate::features::transfers::privilege_runtime::PASSWORD_INPUT;
 use gpui::{AnyElement, Context, IntoElement as _, ParentElement as _, Styled as _, div, px};
-use zzclawterm_ui::NyaInputShell;
+use zzclawterm_ui::ZzClawInputShell;
 use rust_i18n::t;
 
 impl ZzClawTermApp {
@@ -21,7 +21,7 @@ impl ZzClawTermApp {
                 div()
                     .w_full()
                     .h(px(32.))
-                    .child(NyaInputShell::new("file-sudo-password", &field).height(px(32.)))
+                    .child(ZzClawInputShell::new("file-sudo-password", &field).height(px(32.)))
             }))
             .children(
                 self.file_sudo_prompt_error()

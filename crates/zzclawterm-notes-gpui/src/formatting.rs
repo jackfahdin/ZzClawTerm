@@ -1,8 +1,8 @@
 //! Source-preserving Markdown edits. Parsing and document ownership stay with the caller.
 use std::ops::Range;
 
-use zzclawterm_ui::document_editor::NyaDocumentEdit;
-use zzclawterm_ui::markdown::navigation::{NyaMarkdownNode, NyaMarkdownNodeType, NyaMarkdownSyntax};
+use zzclawterm_ui::document_editor::ZzClawDocumentEdit;
+use zzclawterm_ui::markdown::navigation::{ZzClawMarkdownNode, ZzClawMarkdownNodeType, ZzClawMarkdownSyntax};
 use rust_i18n::t;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -77,7 +77,7 @@ fn command_index(command: MarkdownCommand) -> Option<usize> {
 
 fn validate(
     content: &str,
-    syntax: &NyaMarkdownSyntax,
+    syntax: &ZzClawMarkdownSyntax,
     range: &Range<usize>,
 ) -> Result<(), MarkdownEditError> {
     if syntax.source.as_ref() != content {
@@ -95,7 +95,7 @@ fn validate(
 
 pub fn formatting_state(
     content: &str,
-    syntax: &NyaMarkdownSyntax,
+    syntax: &ZzClawMarkdownSyntax,
     range: Range<usize>,
 ) -> FormattingState {
     let mut result = FormattingState::default();
@@ -163,7 +163,7 @@ pub fn formatting_state(
         .iter()
         .map(|line| {
             syntax.nodes.iter().find_map(|node| match node.node_type {
-                NyaMarkdownNodeType::Heading(level) if touches(&node.source_range, line) => {
+                ZzClawMarkdownNodeType::Heading(level) if touches(&node.source_range, line) => {
                     Some(level)
                 }
                 _ => None,
@@ -180,11 +180,11 @@ pub fn formatting_state(
 
 pub fn markdown_edit(
     content: &str,
-    syntax: &NyaMarkdownSyntax,
+    syntax: &ZzClawMarkdownSyntax,
     range: Range<usize>,
     reversed: bool,
     command: MarkdownCommand,
-) -> Result<NyaDocumentEdit, MarkdownEditError> {
+) -> Result<ZzClawDocumentEdit, MarkdownEditError> {
     validate(content, syntax, &range)?;
     if let MarkdownCommand::Heading(level) = command
         && !(1..=6).contains(&level)
@@ -221,7 +221,7 @@ pub fn markdown_edit(
             newline
         };
         let replacement = format!("{before}{template}{newline}{newline}");
-        return Ok(NyaDocumentEdit {
+        return Ok(ZzClawDocumentEdit {
             replace_range: at..at,
             selected_after: at + before.len()..at + before.len() + template.len(),
             replacement,
@@ -245,12 +245,12 @@ pub fn markdown_edit(
             MarkdownCommand::Paragraph | MarkdownCommand::Heading(_)
         ) {
             if let Some(heading) = syntax.nodes.iter().find(|node| {
-                matches!(node.node_type, NyaMarkdownNodeType::Heading(_))
+                matches!(node.node_type, ZzClawMarkdownNodeType::Heading(_))
                     && touches(&node.source_range, line)
             }) {
                 handled_heading_end = heading.source_range.end;
                 if let MarkdownCommand::Heading(level) = command
-                    && heading.node_type == NyaMarkdownNodeType::Heading(level)
+                    && heading.node_type == ZzClawMarkdownNodeType::Heading(level)
                 {
                     continue;
                 }
@@ -355,12 +355,12 @@ fn is_inline(command: MarkdownCommand) -> bool {
     )
 }
 
-fn mark_type(command: MarkdownCommand) -> Option<NyaMarkdownNodeType> {
+fn mark_type(command: MarkdownCommand) -> Option<ZzClawMarkdownNodeType> {
     Some(match command {
-        MarkdownCommand::Bold => NyaMarkdownNodeType::Bold,
-        MarkdownCommand::Italic => NyaMarkdownNodeType::Italic,
-        MarkdownCommand::Strikethrough => NyaMarkdownNodeType::Strikethrough,
-        MarkdownCommand::InlineCode => NyaMarkdownNodeType::InlineCode,
+        MarkdownCommand::Bold => ZzClawMarkdownNodeType::Bold,
+        MarkdownCommand::Italic => ZzClawMarkdownNodeType::Italic,
+        MarkdownCommand::Strikethrough => ZzClawMarkdownNodeType::Strikethrough,
+        MarkdownCommand::InlineCode => ZzClawMarkdownNodeType::InlineCode,
         _ => return None,
     })
 }
@@ -378,10 +378,10 @@ fn contains(outer: &Range<usize>, inner: &Range<usize>) -> bool {
 }
 
 fn matching_mark<'a>(
-    syntax: &'a NyaMarkdownSyntax,
+    syntax: &'a ZzClawMarkdownSyntax,
     range: &Range<usize>,
     command: MarkdownCommand,
-) -> Option<&'a NyaMarkdownNode> {
+) -> Option<&'a ZzClawMarkdownNode> {
     let wanted = mark_type(command)?;
     syntax
         .nodes
@@ -397,8 +397,8 @@ fn matching_mark<'a>(
         .min_by_key(|node| node.source_range.len())
 }
 
-fn normalized_code_content(syntax: &NyaMarkdownSyntax, node: &NyaMarkdownNode) -> Range<usize> {
-    if node.node_type == NyaMarkdownNodeType::InlineCode {
+fn normalized_code_content(syntax: &ZzClawMarkdownSyntax, node: &ZzClawMarkdownNode) -> Range<usize> {
+    if node.node_type == ZzClawMarkdownNodeType::InlineCode {
         let body = &syntax.source[node.content_range.clone()];
         // CommonMark removes one protecting space on each side, but preserves
         // a code span made entirely of spaces. These are delimiters we inserted
@@ -439,7 +439,7 @@ fn underline_mark(content: &str, range: &Range<usize>) -> Option<[Range<usize>; 
 
 fn unsafe_inline_overlap(
     content: &str,
-    syntax: &NyaMarkdownSyntax,
+    syntax: &ZzClawMarkdownSyntax,
     range: &Range<usize>,
     command: MarkdownCommand,
 ) -> bool {
@@ -452,7 +452,7 @@ fn unsafe_inline_overlap(
         if !touches(&node.source_range, range) {
             return false;
         }
-        if node.node_type == NyaMarkdownNodeType::Html {
+        if node.node_type == ZzClawMarkdownNodeType::Html {
             return true;
         }
         if mark_type(command) == Some(node.node_type) && !contains(range, &node.source_range) {
@@ -460,18 +460,18 @@ fn unsafe_inline_overlap(
         }
         matches!(
             node.node_type,
-            NyaMarkdownNodeType::Bold
-                | NyaMarkdownNodeType::Italic
-                | NyaMarkdownNodeType::Strikethrough
-                | NyaMarkdownNodeType::InlineCode
-                | NyaMarkdownNodeType::Link
+            ZzClawMarkdownNodeType::Bold
+                | ZzClawMarkdownNodeType::Italic
+                | ZzClawMarkdownNodeType::Strikethrough
+                | ZzClawMarkdownNodeType::InlineCode
+                | ZzClawMarkdownNodeType::Link
         ) && !contains(range, &node.source_range)
             && !contains(&node.content_range, range)
     })
 }
 
 fn protected_selection(
-    syntax: &NyaMarkdownSyntax,
+    syntax: &ZzClawMarkdownSyntax,
     range: &Range<usize>,
     command: MarkdownCommand,
 ) -> bool {
@@ -480,16 +480,16 @@ fn protected_selection(
             return false;
         }
         match node.node_type {
-            NyaMarkdownNodeType::CodeBlock => !matches!(command, MarkdownCommand::CodeBlock(_)),
-            NyaMarkdownNodeType::InlineCode => {
+            ZzClawMarkdownNodeType::CodeBlock => !matches!(command, MarkdownCommand::CodeBlock(_)),
+            ZzClawMarkdownNodeType::InlineCode => {
                 is_inline(command) && command != MarkdownCommand::InlineCode
             }
-            NyaMarkdownNodeType::Html => command != MarkdownCommand::Underline,
-            NyaMarkdownNodeType::Image => true,
-            NyaMarkdownNodeType::Link => {
+            ZzClawMarkdownNodeType::Html => command != MarkdownCommand::Underline,
+            ZzClawMarkdownNodeType::Image => true,
+            ZzClawMarkdownNodeType::Link => {
                 !contains(&node.content_range, range) && !contains(range, &node.source_range)
             }
-            NyaMarkdownNodeType::Table | NyaMarkdownNodeType::TableRow => !is_inline(command),
+            ZzClawMarkdownNodeType::Table | ZzClawMarkdownNodeType::TableRow => !is_inline(command),
             _ => false,
         }
     })
@@ -497,7 +497,7 @@ fn protected_selection(
 
 fn command_active(
     content: &str,
-    syntax: &NyaMarkdownSyntax,
+    syntax: &ZzClawMarkdownSyntax,
     range: &Range<usize>,
     command: MarkdownCommand,
 ) -> bool {
@@ -507,11 +507,11 @@ fn command_active(
     }
     match command {
         MarkdownCommand::Heading(level) => syntax.nodes.iter().any(|node| {
-            node.node_type == NyaMarkdownNodeType::Heading(level)
+            node.node_type == ZzClawMarkdownNodeType::Heading(level)
                 && touches(&node.source_range, range)
         }),
         MarkdownCommand::Paragraph => !syntax.nodes.iter().any(|node| {
-            matches!(node.node_type, NyaMarkdownNodeType::Heading(_))
+            matches!(node.node_type, ZzClawMarkdownNodeType::Heading(_))
                 && touches(&node.source_range, range)
         }),
         MarkdownCommand::Quote => content
@@ -522,7 +522,7 @@ fn command_active(
             .and_then(|line| list_marker(&line[container_prefix(line)..]))
             .is_some_and(|(kind, _)| kind == command),
         MarkdownCommand::CodeBlock(_) => syntax.nodes.iter().any(|node| {
-            node.node_type == NyaMarkdownNodeType::CodeBlock && touches(&node.source_range, range)
+            node.node_type == ZzClawMarkdownNodeType::CodeBlock && touches(&node.source_range, range)
         }),
         _ => false,
     }
@@ -530,11 +530,11 @@ fn command_active(
 
 fn inline_edit(
     content: &str,
-    syntax: &NyaMarkdownSyntax,
+    syntax: &ZzClawMarkdownSyntax,
     range: Range<usize>,
     reversed: bool,
     command: MarkdownCommand,
-) -> Result<NyaDocumentEdit, MarkdownEditError> {
+) -> Result<ZzClawDocumentEdit, MarkdownEditError> {
     if protected_selection(syntax, &range, command) {
         return Err(MarkdownEditError::UnsupportedSelection);
     }
@@ -584,7 +584,7 @@ fn inline_edit(
                 t!("notes.formatTextPlaceholder")
             };
             let replacement = format!("{before}{placeholder}{after}");
-            return Ok(NyaDocumentEdit {
+            return Ok(ZzClawDocumentEdit {
                 replace_range: unit.clone(),
                 selected_after: unit.start + before.len()
                     ..unit.start + before.len() + placeholder.len(),
@@ -624,16 +624,16 @@ fn inline_delimiters(selected: &str, command: MarkdownCommand) -> (String, Strin
 
 fn code_block_edit(
     content: &str,
-    syntax: &NyaMarkdownSyntax,
+    syntax: &ZzClawMarkdownSyntax,
     range: Range<usize>,
     reversed: bool,
     language: &'static str,
-) -> Result<NyaDocumentEdit, MarkdownEditError> {
+) -> Result<ZzClawDocumentEdit, MarkdownEditError> {
     if language.contains(['\n', '\r', '`', '~']) {
         return Err(MarkdownEditError::UnsupportedSelection);
     }
     if let Some(node) = syntax.nodes.iter().find(|node| {
-        node.node_type == NyaMarkdownNodeType::CodeBlock && touches(&node.source_range, &range)
+        node.node_type == ZzClawMarkdownNodeType::CodeBlock && touches(&node.source_range, &range)
     }) {
         if !range.is_empty() && !contains(&node.source_range, &range) {
             return Err(MarkdownEditError::UnsupportedSelection);
@@ -682,7 +682,7 @@ fn code_block_edit(
     let newline = newline_for(content);
     let before = format!("{fence}{language}{newline}");
     let replacement = format!("{before}{inner}{newline}{fence}");
-    Ok(NyaDocumentEdit {
+    Ok(ZzClawDocumentEdit {
         replace_range: expanded.clone(),
         selected_after: expanded.start + before.len()..expanded.start + before.len() + inner.len(),
         replacement,
@@ -813,7 +813,7 @@ fn build_edit(
     mut changes: Vec<(Range<usize>, String)>,
     selected: Range<usize>,
     reversed: bool,
-) -> Result<NyaDocumentEdit, MarkdownEditError> {
+) -> Result<ZzClawDocumentEdit, MarkdownEditError> {
     changes.retain(|(range, replacement)| content.get(range.clone()) != Some(replacement.as_str()));
     changes.sort_by_key(|(range, _)| (range.start, range.end));
     if changes
@@ -823,7 +823,7 @@ fn build_edit(
         return Err(MarkdownEditError::UnsupportedSelection);
     }
     let Some((first, _)) = changes.first() else {
-        return Ok(NyaDocumentEdit {
+        return Ok(ZzClawDocumentEdit {
             replace_range: selected.clone(),
             replacement: content[selected.clone()].to_string(),
             selected_after: selected,
@@ -858,7 +858,7 @@ fn build_edit(
         at = change.end;
     }
     replacement.push_str(&content[at..range.end]);
-    Ok(NyaDocumentEdit {
+    Ok(ZzClawDocumentEdit {
         replace_range: range,
         replacement,
         selected_after,

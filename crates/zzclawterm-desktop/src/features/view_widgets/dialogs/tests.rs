@@ -4,7 +4,7 @@ use std::{
 };
 
 use gpui::{AppContext as _, Context, IntoElement as _, Render, TestAppContext, Window, div};
-use zzclawterm_ui::{NyaDialogWindowExt as _, NyaInput, NyaInputState, nya_root};
+use zzclawterm_ui::{ZzClawDialogWindowExt as _, ZzClawInput, ZzClawInputState, nya_root};
 
 use super::FormSaveCompletion;
 use crate::features::test_support::app_with_visible_local_session;
@@ -26,7 +26,7 @@ fn async_form_waits_for_save_rejects_duplicates_and_closes_on_success() {
     app.update(&mut cx, |app, cx| app.sync_component_theme(cx));
     let host = cx.new(|_| Host);
     let (_, cx) = cx.add_window_view(move |window, cx| nya_root(host, window, cx));
-    let input = cx.new(|cx| NyaInputState::new(cx, "draft"));
+    let input = cx.new(|cx| ZzClawInputState::new(cx, "draft"));
     let completion = Rc::new(RefCell::new(None::<FormSaveCompletion>));
     let calls = Rc::new(Cell::new(0));
     let valid = Rc::new(Cell::new(false));
@@ -40,7 +40,7 @@ fn async_form_waits_for_save_rejects_duplicates_and_closes_on_success() {
                     "Save".into(),
                     320.,
                     "Save".into(),
-                    move |_, _, _| NyaInput::new(&input).into_any_element(),
+                    move |_, _, _| ZzClawInput::new(&input).into_any_element(),
                     move |_, done, _| {
                         calls.set(calls.get() + 1);
                         if !valid.get() {

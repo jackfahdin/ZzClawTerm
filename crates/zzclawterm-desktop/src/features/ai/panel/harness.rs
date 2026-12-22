@@ -3,7 +3,7 @@ use std::rc::Rc;
 use gpui::{Context, Entity, IntoElement, div, prelude::*, rgb};
 use zzclawterm_core::ai::harness::{AgentRunStatus, AgentVerificationStatus};
 use zzclawterm_ui::questionnaire::{
-    NyaQuestionnaireEvent, NyaQuestionnaireItem, NyaQuestionnaireState,
+    ZzClawQuestionnaireEvent, ZzClawQuestionnaireItem, ZzClawQuestionnaireState,
 };
 use rust_i18n::t;
 
@@ -17,7 +17,7 @@ impl ZzClawTermApp {
         &mut self,
         view: Option<&NativeRunView>,
         cx: &mut Context<Self>,
-    ) -> Option<Entity<NyaQuestionnaireState>> {
+    ) -> Option<Entity<ZzClawQuestionnaireState>> {
         let view = view.filter(|view| view.status == AgentRunStatus::WaitingForUser)?;
         let call_id = view.call_id.clone()?;
         if let Some(state) = self.ai.native_questionnaire() {
@@ -26,17 +26,17 @@ impl ZzClawTermApp {
         let items = view
             .questions
             .iter()
-            .map(|question| NyaQuestionnaireItem {
+            .map(|question| ZzClawQuestionnaireItem {
                 name: question.id.clone(),
                 title: question.question.clone(),
                 options: question.options.clone().unwrap_or_default(),
             })
             .collect();
         let state =
-            cx.new(|cx| NyaQuestionnaireState::new(items, t!("ai.harness.customAnswer"), cx));
+            cx.new(|cx| ZzClawQuestionnaireState::new(items, t!("ai.harness.customAnswer"), cx));
         let run_id = view.run_id.clone();
         let subscription = cx.subscribe(&state, move |app, _, event, cx| {
-            if let NyaQuestionnaireEvent::Submitted(answers) = event {
+            if let ZzClawQuestionnaireEvent::Submitted(answers) = event {
                 app.submit_native_agent_answers(&run_id, &call_id, answers, cx);
             }
         });

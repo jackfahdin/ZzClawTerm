@@ -8,7 +8,7 @@ use crate::features::pages::settings::global_search::item as settings_search_ite
 use crate::features::pages::settings::panel::SettingsPanel;
 use crate::models::{AiActionEditorField, AiActionListKind};
 use gpui::{AnyElement, Context, FocusHandle, IntoElement, div, prelude::*, px, rgb};
-use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaIconButton};
+use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawIconButton};
 use rust_i18n::t;
 
 /// Focus handles belong to the panel; disclosure state belongs to AI settings.
@@ -84,7 +84,7 @@ impl SettingsPanel {
                     .is_none_or(|id| actions.iter().any(|action| &action.id == id))
         });
         let add_focus = self.ai_rule_focus.handle(kind, None, cx);
-        let add = NyaButton::new(format!("ai-action-add-{kind:?}"), t!("common.add"))
+        let add = ZzClawButton::new(format!("ai-action-add-{kind:?}"), t!("common.add"))
             .form_control()
             .track_focus(&add_focus)
             .icon("icons/settings/plus.svg")
@@ -130,11 +130,11 @@ impl SettingsPanel {
             } else {
                 action.name.clone()
             };
-            let disclosure = NyaButton::new(
+            let disclosure = ZzClawButton::new(
                 format!("ai-action-expand-{}-{}", kind.input_key(), action.id),
                 name.clone(),
             )
-            .variant(NyaButtonVariant::Ghost)
+            .variant(ZzClawButtonVariant::Ghost)
             .track_focus(&focus)
             .full_width()
             .label_left()
@@ -214,7 +214,7 @@ impl SettingsPanel {
                             kind,
                             &action.id,
                             "delete",
-                            NyaIconButton::new(
+                            ZzClawIconButton::new(
                                 format!("ai-action-delete-{}-{}", kind.input_key(), action.id),
                                 "icons/settings/trash.svg",
                             )

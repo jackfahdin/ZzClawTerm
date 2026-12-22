@@ -2,7 +2,7 @@ use crate::features::ZzClawTermApp;
 use crate::features::session::notice_runtime::session_notice_text;
 use crate::features::session::notices::{ConnectionNoticePhase, SessionNoticeKind};
 use gpui::{AnyElement, Context, IntoElement, Window, div, prelude::*, px, relative, rgb};
-use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaScrollable, NyaSelectableText};
+use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawScrollable, ZzClawSelectableText};
 use rust_i18n::t;
 
 impl ZzClawTermApp {
@@ -125,7 +125,7 @@ impl ZzClawTermApp {
                     .debug_selector(|| format!("notice-reconnect-{id}"))
                     .flex_none()
                     .child(
-                        NyaButton::new(format!("notice-reconnect-{id}"), t!("tabCtx.reconnect"))
+                        ZzClawButton::new(format!("notice-reconnect-{id}"), t!("tabCtx.reconnect"))
                             .small()
                             .disabled(pending)
                             .on_click(cx.listener(move |this, _, window, cx| {
@@ -143,12 +143,12 @@ impl ZzClawTermApp {
                     .debug_selector(|| format!("notice-details-toggle-{id}"))
                     .flex_none()
                     .child(
-                        NyaButton::new(
+                        ZzClawButton::new(
                             format!("notice-details-{id}"),
                             t!("sessionNotice.details", count = details.len()),
                         )
                         .small()
-                        .variant(NyaButtonVariant::Ghost)
+                        .variant(ZzClawButtonVariant::Ghost)
                         .on_click(cx.listener(
                             move |this, _, window, cx| {
                                 cx.stop_propagation();
@@ -166,11 +166,11 @@ impl ZzClawTermApp {
                 .debug_selector(|| format!("notice-dismiss-{id}"))
                 .flex_none()
                 .child(
-                    NyaButton::new(format!("notice-close-{id}"), "")
+                    ZzClawButton::new(format!("notice-close-{id}"), "")
                         .icon("icons/close.svg")
                         .tooltip(t!("common.close"))
                         .small()
-                        .variant(NyaButtonVariant::Ghost)
+                        .variant(ZzClawButtonVariant::Ghost)
                         .on_click(cx.listener(move |this, _, window, cx| {
                             cx.stop_propagation();
                             this.session.notices.dismiss_all(&dismiss_id, connection);
@@ -227,7 +227,7 @@ impl ZzClawTermApp {
                                     )
                                 }),
                         )
-                        .child(NyaSelectableText::new(
+                        .child(ZzClawSelectableText::new(
                             format!("notice-text-{id}-{category}"),
                             detail,
                         )),

@@ -15,7 +15,7 @@ use gpui::{
 use zzclawterm_core::truncate_preview;
 use zzclawterm_file_browser_gpui::transfer_view::actions::{BrowserPath, middle_click_path};
 use zzclawterm_files::file_browser::listing::FileBrowserSortColumn;
-use zzclawterm_ui::{NyaContextMenu, NyaHorizontalScrollbar, NyaSearchInput, NyaUniformListScrollbar};
+use zzclawterm_ui::{ZzClawContextMenu, ZzClawHorizontalScrollbar, ZzClawSearchInput, ZzClawUniformListScrollbar};
 use rust_i18n::t;
 
 const FILE_BROWSER_SCROLLBAR_SIZE_PX: f32 = 16.;
@@ -212,7 +212,7 @@ pub(in crate::features::pages::transfers) fn transfer_browser_view(
                     .flex()
                     .items_center()
                     .child(
-                        NyaSearchInput::new("transfer-browser-search", &field)
+                        ZzClawSearchInput::new("transfer-browser-search", &field)
                             .metrics(chrome.metrics)
                             .compact()
                             .bare()
@@ -347,7 +347,7 @@ pub(in crate::features::pages::transfers) fn transfer_browser_view(
                             // The field is built where the rename opens, not here.
                             .zip(browser.rename_field.clone())
                             .map(|(state, field)| {
-                                zzclawterm_ui::NyaInputShell::new(
+                                zzclawterm_ui::ZzClawInputShell::new(
                                     SharedString::from(format!(
                                         "transfer.rename.{}",
                                         state.old_path
@@ -450,7 +450,7 @@ pub(in crate::features::pages::transfers) fn transfer_browser_view(
                 super::super::tree::transfer_tree_view(panel, cx).into_any_element()
             } else {
                 div().flex().flex_1().min_h_0().min_w_0()
-            .child(NyaContextMenu::new_dynamic(
+            .child(ZzClawContextMenu::new_dynamic(
                 div()
                     .id(SharedString::from("transfer-browser-table-viewport"))
                     .relative()
@@ -554,7 +554,7 @@ pub(in crate::features::pages::transfers) fn transfer_browser_view(
                                 .bottom_0()
                                 .left_0()
                                 .right_0()
-                                .child(NyaUniformListScrollbar::new(
+                                .child(ZzClawUniformListScrollbar::new(
                                     "transfer-browser-vertical-scrollbar",
                                     &browser.list_scroll,
                                 )),
@@ -569,7 +569,7 @@ pub(in crate::features::pages::transfers) fn transfer_browser_view(
                             .absolute()
                             .inset_0()
                             .right(px(FILE_BROWSER_SCROLLBAR_SIZE_PX))
-                            .child(NyaHorizontalScrollbar::new(
+                            .child(ZzClawHorizontalScrollbar::new(
                                 "transfer-browser-horizontal-scrollbar",
                                 &browser.horizontal_scroll,
                             )),

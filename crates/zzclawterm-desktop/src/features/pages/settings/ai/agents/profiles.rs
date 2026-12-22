@@ -13,7 +13,7 @@ use zzclawterm_core::ai::external_agents::{
     AGENT_PRESETS, ExternalAgentProfile, profile_id, profiles,
 };
 use zzclawterm_ui::{
-    NyaButton, NyaButtonVariant, NyaDropdownMenu, NyaMenuItem, NyaSelectOption, NyaSwitch,
+    ZzClawButton, ZzClawButtonVariant, ZzClawDropdownMenu, ZzClawMenuItem, ZzClawSelectOption, ZzClawSwitch,
 };
 use rust_i18n::t;
 
@@ -30,13 +30,13 @@ impl SettingsPanel {
         let selected = profile_id(&settings.default_agent_kind).unwrap_or("zzclawterm");
         let default_agent = self.form_select_control(
             "ai-default-agent",
-            std::iter::once(NyaSelectOption::new("zzclawterm", t!("ai.acp.builtin")))
+            std::iter::once(ZzClawSelectOption::new("zzclawterm", t!("ai.acp.builtin")))
                 .chain(profiles(settings).iter().map(|profile| {
                     let available = default_selectable(profile)
                         && !self.ai.agent_editor.errors.contains_key(&profile.id);
                     let presentation = project(profile, &self.ai.agent_editor, status);
                     let summary = t!(presentation.message_key);
-                    NyaSelectOption::new(profile.id.clone(), profile.name.clone())
+                    ZzClawSelectOption::new(profile.id.clone(), profile.name.clone())
                         .disabled(!available)
                         .subtitle(if profile.enabled {
                             summary.to_string()
@@ -74,7 +74,7 @@ impl SettingsPanel {
             content = content.child(div().py_4().child(t!("ai.acp.empty")));
         }
         let mut actions = div().flex().flex_wrap().items_center().gap_2().child(
-            NyaButton::new("acp-refresh", t!("ai.acp.refresh"))
+            ZzClawButton::new("acp-refresh", t!("ai.acp.refresh"))
                 .form_control()
                 .loading(status.pending)
                 .disabled(status.pending)
@@ -82,7 +82,7 @@ impl SettingsPanel {
         );
         if status.pending {
             actions = actions.child(
-                NyaButton::new("acp-cancel-inspect", t!("ai.acp.cancel"))
+                ZzClawButton::new("acp-cancel-inspect", t!("ai.acp.cancel"))
                     .form_control()
                     .on_click(cx.listener(|panel, _, _, cx| {
                         panel.with_app(cx, |app, cx| {
@@ -93,7 +93,7 @@ impl SettingsPanel {
             );
         }
         let add_panel = cx.weak_entity();
-        let add = NyaDropdownMenu::new("acp-add")
+        let add = ZzClawDropdownMenu::new("acp-add")
             .label(t!("ai.addAgent"))
             .icon("icons/settings/plus.svg")
             .items(AGENT_PRESETS.iter().map(|preset| {
@@ -104,7 +104,7 @@ impl SettingsPanel {
                 } else {
                     preset.name.to_owned()
                 };
-                NyaMenuItem::action(label).on_click(move |_, _, cx| {
+                ZzClawMenuItem::action(label).on_click(move |_, _, cx| {
                     let _ = panel.update(cx, |panel, cx| {
                         panel.with_app(cx, |app, cx| {
                             app.edit_acp_profile("", "add", strategy.into(), cx)
@@ -175,19 +175,19 @@ impl SettingsPanel {
             .preset()
             .map(|preset| preset.name)
             .unwrap_or(&profile.strategy.0);
-        let more = NyaDropdownMenu::new(format!("acp-more-{id}"))
+        let more = ZzClawDropdownMenu::new(format!("acp-more-{id}"))
             .icon("icons/conn/more.svg")
             .tooltip(t!("ai.acp.more"))
             .items([
-                NyaMenuItem::action(t!("ai.acp.copy")).on_click(move |_, _, cx| {
+                ZzClawMenuItem::action(t!("ai.acp.copy")).on_click(move |_, _, cx| {
                     let _ = copy_panel.update(cx, |panel, cx| {
                         panel.with_app(cx, |app, cx| {
                             app.edit_acp_profile(&copy_id, "copy", String::new(), cx)
                         });
                     });
                 }),
-                NyaMenuItem::separator(),
-                NyaMenuItem::action(t!("ai.acp.delete"))
+                ZzClawMenuItem::separator(),
+                ZzClawMenuItem::action(t!("ai.acp.delete"))
                     .danger()
                     .on_click(move |_, _, cx| {
                         let _ = delete_panel.update(cx, |panel, cx| {
@@ -281,7 +281,7 @@ impl SettingsPanel {
                                         move || format!("acp-enabled-{id}")
                                     })
                                     .child(
-                                        NyaSwitch::new(format!("acp-{id}-enabled"))
+                                        ZzClawSwitch::new(format!("acp-{id}-enabled"))
                                             .checked(profile.enabled)
                                             .disabled(!profile.enabled && unavailable.is_some())
                                             .tooltip(switch_tooltip)
@@ -304,7 +304,7 @@ impl SettingsPanel {
                                         move || format!("acp-expand-{id}")
                                     })
                                     .child(
-                                        NyaButton::new(
+                                        ZzClawButton::new(
                                             format!("acp-expand-{id}"),
                                             t!(if expanded {
                                                 "ai.acp.collapse"
@@ -314,7 +314,7 @@ impl SettingsPanel {
                                         )
                                         .form_control()
                                         .track_focus(&expand_focus)
-                                        .variant(NyaButtonVariant::Ghost)
+                                        .variant(ZzClawButtonVariant::Ghost)
                                         .icon(if expanded {
                                             "icons/chevron-up.svg"
                                         } else {
@@ -384,7 +384,7 @@ impl SettingsPanel {
                                     ),
                                 ))
                                 .child(
-                                    NyaButton::new(
+                                    ZzClawButton::new(
                                         format!("acp-choose-{id}"),
                                         t!("ai.acp.chooseExecutable"),
                                     )
@@ -408,12 +408,12 @@ impl SettingsPanel {
         let mut actions = div().flex().flex_wrap().gap_2();
         if unavailable.is_none() && profile.strategy.supported() {
             actions = actions.child(
-                NyaButton::new(format!("acp-help-{id}"), t!("ai.acp.installHelp"))
+                ZzClawButton::new(format!("acp-help-{id}"), t!("ai.acp.installHelp"))
                     .form_control()
                     .variant(if install {
-                        NyaButtonVariant::Primary
+                        ZzClawButtonVariant::Primary
                     } else {
-                        NyaButtonVariant::Ghost
+                        ZzClawButtonVariant::Ghost
                     })
                     .on_click(cx.listener(move |panel, _, _, cx| {
                         panel.with_app(cx, |app, cx| {
@@ -423,7 +423,7 @@ impl SettingsPanel {
             );
         }
         actions = actions.child(
-            NyaButton::new(
+            ZzClawButton::new(
                 format!("acp-inspect-{id}"),
                 t!(if presentation.busy {
                     "ai.acp.checking"
@@ -435,9 +435,9 @@ impl SettingsPanel {
             )
             .form_control()
             .variant(if presentation.action == ProfileAction::Check {
-                NyaButtonVariant::Primary
+                ZzClawButtonVariant::Primary
             } else {
-                NyaButtonVariant::Secondary
+                ZzClawButtonVariant::Secondary
             })
             .loading(presentation.busy)
             .disabled(status.pending || presentation.action == ProfileAction::Unavailable)
@@ -447,7 +447,7 @@ impl SettingsPanel {
         );
         if presentation.busy {
             actions = actions.child(
-                NyaButton::new(format!("acp-cancel-{id}"), t!("ai.acp.cancel"))
+                ZzClawButton::new(format!("acp-cancel-{id}"), t!("ai.acp.cancel"))
                     .form_control()
                     .on_click(cx.listener(|panel, _, _, cx| {
                         panel.with_app(cx, |app, cx| {
@@ -492,7 +492,7 @@ impl SettingsPanel {
             }
             card = card.child(
                 installation.child(
-                    NyaButton::new(format!("acp-install-docs-{id}"), t!("ai.acp.installDocs"))
+                    ZzClawButton::new(format!("acp-install-docs-{id}"), t!("ai.acp.installDocs"))
                         .form_control()
                         .on_click(move |_, _, cx| cx.open_url(url)),
                 ),
@@ -507,12 +507,12 @@ impl SettingsPanel {
             for (method, label) in &state.auth_methods {
                 let (id, method) = (id.clone(), method.clone());
                 account = account.child(
-                    NyaButton::new(format!("acp-login-{id}-{method}"), label.clone())
+                    ZzClawButton::new(format!("acp-login-{id}-{method}"), label.clone())
                         .form_control()
                         .variant(if presentation.action == ProfileAction::Login {
-                            NyaButtonVariant::Primary
+                            ZzClawButtonVariant::Primary
                         } else {
-                            NyaButtonVariant::Secondary
+                            ZzClawButtonVariant::Secondary
                         })
                         .disabled(status.pending)
                         .on_click(cx.listener(move |panel, _, _, cx| {
@@ -525,7 +525,7 @@ impl SettingsPanel {
             if state.logout {
                 let id = id.clone();
                 account = account.child(
-                    NyaButton::new(format!("acp-logout-{id}"), t!("ai.acp.logout"))
+                    ZzClawButton::new(format!("acp-logout-{id}"), t!("ai.acp.logout"))
                         .form_control()
                         .disabled(status.pending)
                         .on_click(cx.listener(move |panel, _, _, cx| {
@@ -556,7 +556,7 @@ impl SettingsPanel {
                 .border_t_1()
                 .border_color(rgb(palette.border))
                 .child(
-                    NyaButton::new(
+                    ZzClawButton::new(
                         format!("acp-advanced-{id}"),
                         t!(if advanced {
                             "ai.acp.hideAdvanced"
@@ -567,7 +567,7 @@ impl SettingsPanel {
                     .form_control()
                     .track_focus(&advanced_focus)
                     .label_left()
-                    .variant(NyaButtonVariant::Ghost)
+                    .variant(ZzClawButtonVariant::Ghost)
                     .icon(if advanced {
                         "icons/chevron-up.svg"
                     } else {
@@ -599,9 +599,9 @@ impl SettingsPanel {
                             .child(t!("ai.acp.deleteHint")),
                     )
                     .child(
-                        NyaButton::new(format!("acp-confirm-delete-{id}"), t!("ai.acp.delete"))
+                        ZzClawButton::new(format!("acp-confirm-delete-{id}"), t!("ai.acp.delete"))
                             .form_control()
-                            .variant(NyaButtonVariant::Danger)
+                            .variant(ZzClawButtonVariant::Danger)
                             .on_click(cx.listener(move |panel, _, _, cx| {
                                 panel.with_app(cx, |app, cx| {
                                     app.edit_acp_profile(&remove_id, "delete", String::new(), cx)
@@ -609,7 +609,7 @@ impl SettingsPanel {
                             })),
                     )
                     .child(
-                        NyaButton::new(format!("acp-cancel-delete-{id}"), t!("common.cancel"))
+                        ZzClawButton::new(format!("acp-cancel-delete-{id}"), t!("common.cancel"))
                             .form_control()
                             .on_click(cx.listener(move |panel, _, _, cx| {
                                 panel.with_app(cx, |app, cx| {
@@ -651,7 +651,7 @@ impl SettingsPanel {
         let mut strategies: Vec<_> = AGENT_PRESETS
             .iter()
             .map(|preset| {
-                NyaSelectOption::new(
+                ZzClawSelectOption::new(
                     preset.strategy,
                     if preset.strategy == "custom_acp" {
                         t!("ai.acp.custom").to_string()
@@ -663,7 +663,7 @@ impl SettingsPanel {
             .collect();
         if !profile.strategy.supported() {
             strategies.push(
-                NyaSelectOption::new(profile.strategy.0.clone(), profile.strategy.0.clone())
+                ZzClawSelectOption::new(profile.strategy.0.clone(), profile.strategy.0.clone())
                     .disabled(true),
             );
         }
@@ -716,7 +716,7 @@ impl SettingsPanel {
                     palette,
                     t!("ai.acp.persistent"),
                     None,
-                    NyaSwitch::new(format!("acp-{id}-persistent"))
+                    ZzClawSwitch::new(format!("acp-{id}-persistent"))
                         .checked(profile.persistent)
                         .on_click(cx.listener(move |panel, _, _, cx| {
                             panel.with_app(cx, |app, cx| {
@@ -773,7 +773,7 @@ impl SettingsPanel {
                         )),
                     )
                     .child(
-                        NyaButton::new(format!("acp-env-remove-{row_id}"), t!("ai.acp.delete"))
+                        ZzClawButton::new(format!("acp-env-remove-{row_id}"), t!("ai.acp.delete"))
                             .form_control()
                             .on_click(cx.listener(move |panel, _, _, cx| {
                                 panel.with_app(cx, |app, cx| {
@@ -790,7 +790,7 @@ impl SettingsPanel {
         }
         let add_id = id.clone();
         advanced.child(
-            NyaButton::new(format!("acp-{id}-add-env"), t!("ai.acp.addEnv"))
+            ZzClawButton::new(format!("acp-{id}-add-env"), t!("ai.acp.addEnv"))
                 .form_control()
                 .on_click(cx.listener(move |panel, _, _, cx| {
                     panel.with_app(cx, |app, cx| {

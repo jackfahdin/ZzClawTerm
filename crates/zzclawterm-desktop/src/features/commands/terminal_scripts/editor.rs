@@ -3,7 +3,7 @@ use zzclawterm_automation_runtime::syntax;
 use zzclawterm_core::terminal_macro::TerminalMacro;
 use zzclawterm_store::{StoreDomain, store_mutation};
 use zzclawterm_ui::{
-    NyaDocumentEditorEvent, NyaDocumentEditorState, document_snapshot::NyaDocumentSnapshot,
+    ZzClawDocumentEditorEvent, ZzClawDocumentEditorState, document_snapshot::ZzClawDocumentSnapshot,
 };
 use rust_i18n::t;
 
@@ -83,7 +83,7 @@ impl ZzClawTermApp {
         };
         let source = std::mem::take(source);
         let entity = cx.new(|cx| {
-            let mut editor = NyaDocumentEditorState::new_source(window, cx, source, "nyascript");
+            let mut editor = ZzClawDocumentEditorState::new_source(window, cx, source, "nyascript");
             editor.set_language_support(
                 "nyascript",
                 super::editor_language::script_language_support(),
@@ -98,7 +98,7 @@ impl ZzClawTermApp {
             if !current_source {
                 return;
             }
-            if let NyaDocumentEditorEvent::Changed(snapshot) = event {
+            if let ZzClawDocumentEditorEvent::Changed(snapshot) = event {
                 if let Some(editor) = &mut this.commands.scripts.ui.editor {
                     editor.dirty = true;
                     editor.checks.revision += 1;
@@ -180,7 +180,7 @@ impl ZzClawTermApp {
     #[cfg(test)]
     pub(in crate::features) fn script_editor_entity_for_test(
         &self,
-    ) -> Option<gpui::Entity<NyaDocumentEditorState>> {
+    ) -> Option<gpui::Entity<ZzClawDocumentEditorState>> {
         match &self.commands.scripts.ui.editor.as_ref()?.source {
             ScriptSource::Mounted { entity, .. } => Some(entity.clone()),
             ScriptSource::Dormant(_) => None,
@@ -253,7 +253,7 @@ impl ZzClawTermApp {
             .map(|editor| &editor.source)
         {
             Some(ScriptSource::Mounted { entity, .. }) => entity.read(cx).snapshot(cx),
-            Some(ScriptSource::Dormant(source)) => NyaDocumentSnapshot::from(source.as_str()),
+            Some(ScriptSource::Dormant(source)) => ZzClawDocumentSnapshot::from(source.as_str()),
             None => return,
         };
         self.queue_script_editor_check(snapshot, run.then_some(document), true, cx);
@@ -261,7 +261,7 @@ impl ZzClawTermApp {
 
     fn queue_script_editor_check(
         &mut self,
-        snapshot: NyaDocumentSnapshot,
+        snapshot: ZzClawDocumentSnapshot,
         run: Option<TerminalMacro>,
         immediate: bool,
         cx: &mut Context<Self>,

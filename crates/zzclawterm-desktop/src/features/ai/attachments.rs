@@ -7,7 +7,7 @@ use zzclawterm_core::ai::{
 };
 use zzclawterm_preview::{ai_attachment, content::RasterImage};
 use zzclawterm_store::StoreDomain;
-use zzclawterm_ui::NyaDialogWindowExt as _;
+use zzclawterm_ui::ZzClawDialogWindowExt as _;
 use rust_i18n::t;
 
 use super::state::attachments::DraftAttachment;
@@ -323,8 +323,8 @@ impl ZzClawTermApp {
                     .and_then(|attachment| attachment.content.as_ref())
                     .and_then(|content| attachments::text(&content.0).ok())
                     .map(|text| {
-                        zzclawterm_ui::text::NyaTextState::new(
-                            zzclawterm_ui::text::NyaTextFormat::Plain,
+                        zzclawterm_ui::text::ZzClawTextState::new(
+                            zzclawterm_ui::text::ZzClawTextFormat::Plain,
                             text,
                             cx,
                         )

@@ -6,14 +6,14 @@ use ropey::Rope;
 /// Clones share immutable rope content and any lazily materialized text.
 /// Append/pop replace the snapshot while preserving all existing clones.
 #[derive(Clone)]
-pub struct NyaDocumentSnapshot(Arc<DocumentSnapshot>);
+pub struct ZzClawDocumentSnapshot(Arc<DocumentSnapshot>);
 
 struct DocumentSnapshot {
     text: Rope,
     value: OnceLock<String>,
 }
 
-impl NyaDocumentSnapshot {
+impl ZzClawDocumentSnapshot {
     pub(crate) fn from_rope(text: &Rope) -> Self {
         Self(Arc::new(DocumentSnapshot {
             text: text.clone(),
@@ -64,13 +64,13 @@ impl NyaDocumentSnapshot {
     }
 }
 
-impl Default for NyaDocumentSnapshot {
+impl Default for ZzClawDocumentSnapshot {
     fn default() -> Self {
         Self::from_rope(&Rope::new())
     }
 }
 
-impl From<String> for NyaDocumentSnapshot {
+impl From<String> for ZzClawDocumentSnapshot {
     fn from(value: String) -> Self {
         let text = Rope::from_str(&value);
         Self(Arc::new(DocumentSnapshot {
@@ -80,36 +80,36 @@ impl From<String> for NyaDocumentSnapshot {
     }
 }
 
-impl From<&str> for NyaDocumentSnapshot {
+impl From<&str> for ZzClawDocumentSnapshot {
     fn from(value: &str) -> Self {
         Self::from_rope(&Rope::from_str(value))
     }
 }
 
-impl PartialEq for NyaDocumentSnapshot {
+impl PartialEq for ZzClawDocumentSnapshot {
     fn eq(&self, other: &Self) -> bool {
         self.same_version(other) || self.0.text == other.0.text
     }
 }
 
-impl Eq for NyaDocumentSnapshot {}
+impl Eq for ZzClawDocumentSnapshot {}
 
-impl PartialEq<&str> for NyaDocumentSnapshot {
+impl PartialEq<&str> for ZzClawDocumentSnapshot {
     fn eq(&self, other: &&str) -> bool {
         self.0.text == *other
     }
 }
 
-impl fmt::Display for NyaDocumentSnapshot {
+impl fmt::Display for ZzClawDocumentSnapshot {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         fmt::Display::fmt(&self.0.text, formatter)
     }
 }
 
-impl fmt::Debug for NyaDocumentSnapshot {
+impl fmt::Debug for ZzClawDocumentSnapshot {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         formatter
-            .debug_struct("NyaDocumentSnapshot")
+            .debug_struct("ZzClawDocumentSnapshot")
             .field("bytes", &self.len())
             .finish_non_exhaustive()
     }
@@ -119,12 +119,12 @@ impl fmt::Debug for NyaDocumentSnapshot {
 mod tests {
     use ropey::Rope;
 
-    use super::NyaDocumentSnapshot;
+    use super::ZzClawDocumentSnapshot;
 
     #[test]
     fn snapshots_share_content_without_materializing_or_following_later_edits() {
         let mut text = Rope::from_str(&"中🙂\r\n".repeat(32_000));
-        let snapshot = NyaDocumentSnapshot::from_rope(&text);
+        let snapshot = ZzClawDocumentSnapshot::from_rope(&text);
         let clone = snapshot.clone();
         assert!(snapshot.same_version(&clone));
         assert!(snapshot.0.value.get().is_none());
@@ -135,7 +135,7 @@ mod tests {
 
     #[test]
     fn fallback_edits_preserve_utf8_and_existing_snapshots() {
-        let mut content = NyaDocumentSnapshot::from("a中🙂\r\n");
+        let mut content = ZzClawDocumentSnapshot::from("a中🙂\r\n");
         let original = content.clone();
         assert_eq!(content.pop(), Some('\n'));
         assert_eq!(content.pop(), Some('\r'));

@@ -22,7 +22,7 @@ use gpui::{
     WeakEntity, Window, div, prelude::*, rgb,
 };
 use zzclawterm_ui::child_window::shell::{CHILD_WINDOW_KEY_CONTEXT, ChildWindowCloseHandler};
-use zzclawterm_ui::{NyaWindowHandle, nya_root};
+use zzclawterm_ui::{ZzClawWindowHandle, nya_root};
 
 mod toolbar;
 
@@ -250,7 +250,7 @@ impl ZzClawTermApp {
             })
     }
 
-    pub(in crate::features) fn remote_desktop_fullscreen_window(&self) -> Option<NyaWindowHandle> {
+    pub(in crate::features) fn remote_desktop_fullscreen_window(&self) -> Option<ZzClawWindowHandle> {
         self.remote_desktop.fullscreen_window
     }
 
@@ -444,7 +444,7 @@ fn open_fullscreen_window_now(app: Entity<ZzClawTermApp>, session_id: String, cx
     let view_session = session_id.clone();
     let close_session = session_id.clone();
     let parent = app.read(cx).shell.main_window();
-    let result: anyhow::Result<NyaWindowHandle> =
+    let result: anyhow::Result<ZzClawWindowHandle> =
         cx.open_window_sync(options, move |window, cx| {
             if let Some(parent) = parent {
                 zzclawterm_ui::sizing::inherit_window_metrics(parent.into(), window, cx);

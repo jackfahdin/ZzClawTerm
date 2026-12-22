@@ -14,7 +14,7 @@ use zzclawterm_core::models::connection_batch::{
     validate_connection_batch_edit,
 };
 use zzclawterm_store::StoreDomain;
-use zzclawterm_ui::notification::NyaNotificationKind;
+use zzclawterm_ui::notification::ZzClawNotificationKind;
 use rust_i18n::t;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -525,18 +525,18 @@ impl ZzClawTermApp {
         // options would let the batch write a mode the connection cannot use.
         let auth_options = match account_kind {
             Some(ConnectionBatchKind::Ssh) => vec![
-                zzclawterm_ui::NyaSelectOption::new("password", t!("dialog.password")),
-                zzclawterm_ui::NyaSelectOption::new("key", t!("dialog.privateKey")),
-                zzclawterm_ui::NyaSelectOption::new("agent", t!("dialog.sshAgent")),
-                zzclawterm_ui::NyaSelectOption::new("none", t!("dialog.noAuthentication")),
+                zzclawterm_ui::ZzClawSelectOption::new("password", t!("dialog.password")),
+                zzclawterm_ui::ZzClawSelectOption::new("key", t!("dialog.privateKey")),
+                zzclawterm_ui::ZzClawSelectOption::new("agent", t!("dialog.sshAgent")),
+                zzclawterm_ui::ZzClawSelectOption::new("none", t!("dialog.noAuthentication")),
             ],
             Some(ConnectionBatchKind::Ftp) => vec![
-                zzclawterm_ui::NyaSelectOption::new("password", t!("dialog.password")),
-                zzclawterm_ui::NyaSelectOption::new("none", t!("dialog.ftpAnonymousLogin")),
+                zzclawterm_ui::ZzClawSelectOption::new("password", t!("dialog.password")),
+                zzclawterm_ui::ZzClawSelectOption::new("none", t!("dialog.ftpAnonymousLogin")),
             ],
             _ => vec![
-                zzclawterm_ui::NyaSelectOption::new("password", t!("dialog.password")),
-                zzclawterm_ui::NyaSelectOption::new("none", t!("dialog.noAuthentication")),
+                zzclawterm_ui::ZzClawSelectOption::new("password", t!("dialog.password")),
+                zzclawterm_ui::ZzClawSelectOption::new("none", t!("dialog.noAuthentication")),
             ],
         };
         for (field, options) in [
@@ -550,7 +550,7 @@ impl ZzClawTermApp {
                         .records
                         .iter()
                         .map(|icon| {
-                            zzclawterm_ui::NyaSelectOption::new(icon.id.clone(), icon.name.clone())
+                            zzclawterm_ui::ZzClawSelectOption::new(icon.id.clone(), icon.name.clone())
                         }),
                 );
                 icons
@@ -558,9 +558,9 @@ impl ZzClawTermApp {
             (
                 BatchFieldKey::MoshPrediction,
                 vec![
-                    zzclawterm_ui::NyaSelectOption::new("adaptive", t!("mosh.adaptive")),
-                    zzclawterm_ui::NyaSelectOption::new("always", t!("mosh.always")),
-                    zzclawterm_ui::NyaSelectOption::new("never", t!("mosh.never")),
+                    zzclawterm_ui::ZzClawSelectOption::new("adaptive", t!("mosh.adaptive")),
+                    zzclawterm_ui::ZzClawSelectOption::new("always", t!("mosh.always")),
+                    zzclawterm_ui::ZzClawSelectOption::new("never", t!("mosh.never")),
                 ],
             ),
             (BatchFieldKey::Encoding, options::encoding_select_options()),
@@ -750,7 +750,7 @@ impl ZzClawTermApp {
     fn seed_asset_batch_select(
         &mut self,
         field: BatchFieldKey,
-        options: Vec<zzclawterm_ui::NyaSelectOption>,
+        options: Vec<zzclawterm_ui::ZzClawSelectOption>,
         cx: &mut Context<Self>,
     ) {
         let (selected, placeholder, disabled) = {
@@ -1016,9 +1016,9 @@ impl ZzClawTermApp {
         self.notify_background_operation(
             "asset-batch-save",
             if refresh_failed || summary.skipped_fields > 0 {
-                NyaNotificationKind::Warning
+                ZzClawNotificationKind::Warning
             } else {
-                NyaNotificationKind::Success
+                ZzClawNotificationKind::Success
             },
             message,
             cx,

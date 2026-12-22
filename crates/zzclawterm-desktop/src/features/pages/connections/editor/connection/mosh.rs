@@ -7,7 +7,7 @@ use gpui::{
     prelude::{ParentElement, Styled},
 };
 use zzclawterm_core::mosh::MoshPrediction;
-use zzclawterm_ui::{NyaTabItem, NyaTabs};
+use zzclawterm_ui::{ZzClawTabItem, ZzClawTabs};
 use rust_i18n::t;
 
 pub(super) fn settings(
@@ -33,11 +33,11 @@ pub(super) fn settings(
         .child(div().text_xs().child(t!("mosh.routing")))
         .child(div().text_xs().child(t!("mosh.prediction")))
         .child(
-            NyaTabs::new("mosh-prediction")
+            ZzClawTabs::new("mosh-prediction")
                 .items([
-                    NyaTabItem::new(t!("mosh.adaptive")),
-                    NyaTabItem::new(t!("mosh.always")),
-                    NyaTabItem::new(t!("mosh.never")),
+                    ZzClawTabItem::new(t!("mosh.adaptive")),
+                    ZzClawTabItem::new(t!("mosh.always")),
+                    ZzClawTabItem::new(t!("mosh.never")),
                 ])
                 .selected_index(match section.editor.mosh.prediction {
                     MoshPrediction::Adaptive => 0,

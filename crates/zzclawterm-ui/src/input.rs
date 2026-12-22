@@ -14,12 +14,12 @@ use gpui_kit::component::input::{
 use gpui_kit::component::{ActiveTheme as _, Disableable as _, Icon, IconName, Sizable, Size};
 
 use crate::input_focus::{preserve_nya_input_focus_on_pointer_down, register_nya_input_focus};
-use crate::menu::{NyaContextMenu, NyaMenuItem};
+use crate::menu::{ZzClawContextMenu, ZzClawMenuItem};
 use crate::theme_bridge::input_surface_color;
 use std::rc::Rc;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub enum NyaInputEvent {
+pub enum ZzClawInputEvent {
     Changed(String),
     Submitted(String),
     Blurred(String),
@@ -28,11 +28,11 @@ pub enum NyaInputEvent {
 /// Selection changes are separate from text edits, so ordinary form subscribers
 /// do not receive synthetic Changed events when the caret moves.
 #[derive(Clone, Copy)]
-pub struct NyaInputPositionChanged(pub bool);
+pub struct ZzClawInputPositionChanged(pub bool);
 
 /// Semantic purpose stays stable while the user reveals or hides the value.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum NyaInputKind {
+pub enum ZzClawInputKind {
     #[default]
     Text,
     Password,
@@ -41,7 +41,7 @@ pub enum NyaInputKind {
     OneTimeCode,
 }
 
-impl NyaInputKind {
+impl ZzClawInputKind {
     fn initially_masked(self) -> bool {
         matches!(self, Self::Password | Self::NewPassword | Self::Secret)
     }
@@ -60,12 +60,12 @@ type MaskToggleHandler = Box<dyn Fn(&ClickEvent, &mut Window, &mut App) + 'stati
 type EnterHandler = Box<dyn Fn(bool, &mut Window, &mut App) + 'static>;
 
 /// Application-owned text shared by all input presentations.
-pub struct NyaInputLabels {
+pub struct ZzClawInputLabels {
     show_secret: SharedString,
     hide_secret: SharedString,
 }
 
-impl NyaInputLabels {
+impl ZzClawInputLabels {
     pub fn new(show_secret: impl Into<SharedString>, hide_secret: impl Into<SharedString>) -> Self {
         Self {
             show_secret: show_secret.into(),
@@ -82,13 +82,13 @@ impl NyaInputLabels {
     }
 }
 
-impl Default for NyaInputLabels {
+impl Default for ZzClawInputLabels {
     fn default() -> Self {
         Self::new("Show value", "Hide value")
     }
 }
 
-struct InputLabelsProvider(Box<dyn Fn() -> NyaInputLabels>);
+struct InputLabelsProvider(Box<dyn Fn() -> ZzClawInputLabels>);
 impl gpui::Global for InputLabelsProvider {}
 
 /// Vertical chrome a framed medium multi-line input adds around its editor
@@ -101,18 +101,18 @@ const MULTI_LINE_FRAME_HEIGHT: f32 = 18.;
 const CORNER_CONTROL_STRIP_PX: f32 = 24.;
 
 /// Resolve labels at render time so existing inputs follow language changes.
-pub fn set_nya_input_label_provider(provider: impl Fn() -> NyaInputLabels + 'static, cx: &mut App) {
+pub fn set_nya_input_label_provider(provider: impl Fn() -> ZzClawInputLabels + 'static, cx: &mut App) {
     cx.set_global(InputLabelsProvider(Box::new(provider)));
 }
 
-fn input_labels(cx: &App) -> NyaInputLabels {
+fn input_labels(cx: &App) -> ZzClawInputLabels {
     cx.try_global::<InputLabelsProvider>()
         .map(|provider| (provider.0)())
         .unwrap_or_default()
 }
 
 struct SecretInputPresentation {
-    kind: NyaInputKind,
+    kind: ZzClawInputKind,
     masked: bool,
     disabled: bool,
 }
@@ -125,7 +125,7 @@ impl gpui::Global for MaskToggleBindings {}
 /// Keep all input presentations on the wrapper's authoritative mask state.
 fn configure_single_line_input(
     input: Input,
-    owner: Entity<NyaInputState>,
+    owner: Entity<ZzClawInputState>,
     presentation: SecretInputPresentation,
     on_toggle: Option<MaskToggleHandler>,
     mut trailing: Vec<AnyElement>,
@@ -140,7 +140,7 @@ fn configure_single_line_input(
     let input = input
         .when(!disabled, |input| input.cursor_text())
         .when_some(kind.content_type(), |input, kind| input.content_type(kind));
-    if kind.initially_masked() || kind == NyaInputKind::OneTimeCode {
+    if kind.initially_masked() || kind == ZzClawInputKind::OneTimeCode {
         let toggle = Rc::new(
             move |event: &ClickEvent, window: &mut Window, cx: &mut App| {
                 cx.stop_propagation();
@@ -172,7 +172,7 @@ fn configure_single_line_input(
                 .accessibility_label(label.clone())
                 .tooltip(label)
                 .disabled(disabled)
-                .key_context("NyaSecretToggle")
+                .key_context("ZzClawSecretToggle")
                 .on_action(move |_: &ToggleMask, window, cx| {
                     // This binding takes precedence over a dialog's Enter-to-submit.
                     cx.stop_propagation();
@@ -298,7 +298,7 @@ impl ComponentState {
     }
 }
 
-pub struct NyaInputState {
+pub struct ZzClawInputState {
     state: Option<ComponentState>,
     seed: SharedString,
     /// Last committed text, excluding any uncommitted IME preedit.
@@ -308,7 +308,7 @@ pub struct NyaInputState {
     placeholder: SharedString,
     placeholder_pending: bool,
     masked: bool,
-    kind: NyaInputKind,
+    kind: ZzClawInputKind,
     applied_masked: bool,
     multi_line: bool,
     submit_on_enter: bool,
@@ -332,13 +332,13 @@ pub struct NyaInputState {
     position_at_end: Option<bool>,
 }
 
-impl NyaInputState {
+impl ZzClawInputState {
     pub fn new(cx: &mut Context<Self>, seed: impl Into<SharedString>) -> Self {
         if !cx.has_global::<MaskToggleBindings>() {
             cx.set_global(MaskToggleBindings);
             cx.bind_keys([
-                gpui::KeyBinding::new("enter", ToggleMask, Some("NyaSecretToggle")),
-                gpui::KeyBinding::new("space", ToggleMask, Some("NyaSecretToggle")),
+                gpui::KeyBinding::new("enter", ToggleMask, Some("ZzClawSecretToggle")),
+                gpui::KeyBinding::new("space", ToggleMask, Some("ZzClawSecretToggle")),
             ]);
         }
         let seed = seed.into();
@@ -351,7 +351,7 @@ impl NyaInputState {
             placeholder: SharedString::default(),
             placeholder_pending: false,
             masked: false,
-            kind: NyaInputKind::Text,
+            kind: ZzClawInputKind::Text,
             applied_masked: false,
             multi_line: false,
             submit_on_enter: false,
@@ -404,7 +404,7 @@ impl NyaInputState {
             let at_end = this.selection_at_end(cx);
             if this.position_at_end != Some(at_end) {
                 this.position_at_end = Some(at_end);
-                cx.emit(NyaInputPositionChanged(at_end));
+                cx.emit(ZzClawInputPositionChanged(at_end));
             }
         }));
     }
@@ -486,18 +486,18 @@ impl NyaInputState {
         self
     }
 
-    pub fn kind(mut self, kind: NyaInputKind) -> Self {
+    pub fn kind(mut self, kind: ZzClawInputKind) -> Self {
         self.kind = kind;
         self.masked = kind.initially_masked();
         self
     }
 
-    pub fn input_kind(&self) -> NyaInputKind {
+    pub fn input_kind(&self) -> ZzClawInputKind {
         self.kind
     }
 
     pub fn hide_secret(&mut self, cx: &mut Context<Self>) {
-        if self.kind != NyaInputKind::Text {
+        if self.kind != ZzClawInputKind::Text {
             self.set_masked(true, cx);
         }
     }
@@ -844,10 +844,10 @@ impl NyaInputState {
 }
 
 fn forward_input_event(
-    state: &mut NyaInputState,
+    state: &mut ZzClawInputState,
     value: String,
     event: &InputEvent,
-    cx: &mut Context<NyaInputState>,
+    cx: &mut Context<ZzClawInputState>,
 ) {
     match event {
         InputEvent::Change => {
@@ -860,13 +860,13 @@ fn forward_input_event(
             {
                 return;
             }
-            cx.emit(NyaInputEvent::Changed(value));
+            cx.emit(ZzClawInputEvent::Changed(value));
         }
         // Multi-line boxes also emit PressEnter for `Shift+Enter`, where the
         // component itself inserted the newline; only an unmodified Enter
         // means submit.
         InputEvent::PressEnter { shift, .. } if !shift => {
-            cx.emit(NyaInputEvent::Submitted(value));
+            cx.emit(ZzClawInputEvent::Submitted(value));
         }
         InputEvent::PressEnter { .. } => {}
         InputEvent::Focus => {
@@ -880,7 +880,7 @@ fn forward_input_event(
             {
                 state.set_content_silent(&text, cx);
             }
-            cx.emit(NyaInputEvent::Blurred(value));
+            cx.emit(ZzClawInputEvent::Blurred(value));
             cx.notify();
         }
     }
@@ -908,16 +908,16 @@ fn component_placeholder(placeholder: SharedString, multi_line: bool, code: bool
     SharedString::from(normalized)
 }
 
-impl EventEmitter<NyaInputEvent> for NyaInputState {}
-impl EventEmitter<NyaInputPositionChanged> for NyaInputState {}
+impl EventEmitter<ZzClawInputEvent> for ZzClawInputState {}
+impl EventEmitter<ZzClawInputPositionChanged> for ZzClawInputState {}
 
-impl Focusable for NyaInputState {
+impl Focusable for ZzClawInputState {
     fn focus_handle(&self, cx: &App) -> FocusHandle {
         self.component_focus_handle(cx)
     }
 }
 
-impl Render for NyaInputState {
+impl Render for ZzClawInputState {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let state = self.ensure_component(window, cx);
         if let ComponentState::Input(input) = &state
@@ -965,15 +965,15 @@ impl Render for NyaInputState {
 }
 
 #[derive(IntoElement)]
-pub struct NyaInput {
-    state: Entity<NyaInputState>,
+pub struct ZzClawInput {
+    state: Entity<ZzClawInputState>,
     font_size: Option<gpui::AbsoluteLength>,
     on_mask_toggle: Option<MaskToggleHandler>,
     on_enter: Option<EnterHandler>,
 }
 
-impl NyaInput {
-    pub fn new(state: &Entity<NyaInputState>) -> Self {
+impl ZzClawInput {
+    pub fn new(state: &Entity<ZzClawInputState>) -> Self {
         Self {
             state: state.clone(),
             font_size: None,
@@ -1009,7 +1009,7 @@ impl NyaInput {
 fn protect_input_composition<E: gpui::InteractiveElement>(
     element: E,
     state: ComponentState,
-    owner: Entity<NyaInputState>,
+    owner: Entity<ZzClawInputState>,
 ) -> E {
     let enter_state = state.clone();
     let escape_state = state.clone();
@@ -1024,7 +1024,7 @@ fn protect_input_composition<E: gpui::InteractiveElement>(
                 enter_owner.update(cx, |owner, cx| {
                     owner.pending_external = None;
                     owner.last_committed = SharedString::from(value.clone());
-                    cx.emit(NyaInputEvent::Changed(value));
+                    cx.emit(ZzClawInputEvent::Changed(value));
                 });
                 cx.stop_propagation();
             }
@@ -1036,7 +1036,7 @@ fn protect_input_composition<E: gpui::InteractiveElement>(
                 owner.update(cx, |owner, cx| {
                     owner.pending_external = None;
                     owner.last_committed = SharedString::from(value.clone());
-                    cx.emit(NyaInputEvent::Changed(value));
+                    cx.emit(ZzClawInputEvent::Changed(value));
                 });
                 cx.stop_propagation();
             }
@@ -1050,7 +1050,7 @@ fn protect_input_composition<E: gpui::InteractiveElement>(
         })
 }
 
-impl RenderOnce for NyaInput {
+impl RenderOnce for ZzClawInput {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let (state, disabled, readonly, multi_line) =
             prepare_input_component(&self.state, window, cx);
@@ -1146,7 +1146,7 @@ type SecondaryEnterHandler = Box<dyn Fn(&mut Window, &mut App) + 'static>;
 type CompletionTabHandler = Box<dyn Fn(&mut Window, &mut App) -> bool + 'static>;
 
 fn prepare_input_component(
-    input_state: &Entity<NyaInputState>,
+    input_state: &Entity<ZzClawInputState>,
     window: &mut Window,
     cx: &mut App,
 ) -> (ComponentState, bool, bool, bool) {
@@ -1188,10 +1188,10 @@ fn prepare_input_component(
 }
 
 #[derive(IntoElement)]
-pub struct NyaInputShell {
+pub struct ZzClawInputShell {
     metrics: Option<crate::sizing::UiMetrics>,
     id: SharedString,
-    state: Entity<NyaInputState>,
+    state: Entity<ZzClawInputState>,
     accessibility_label: Option<SharedString>,
     size: Size,
     multi_line: bool,
@@ -1220,8 +1220,8 @@ pub struct NyaInputShell {
     on_mask_toggle: Option<MaskToggleHandler>,
 }
 
-impl NyaInputShell {
-    pub fn new(id: impl Into<SharedString>, state: &Entity<NyaInputState>) -> Self {
+impl ZzClawInputShell {
+    pub fn new(id: impl Into<SharedString>, state: &Entity<ZzClawInputState>) -> Self {
         Self {
             metrics: None,
             id: id.into(),
@@ -1416,9 +1416,9 @@ impl NyaInputShell {
     }
 }
 
-impl RenderOnce for NyaInputShell {
+impl RenderOnce for ZzClawInputShell {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let NyaInputShell {
+        let ZzClawInputShell {
             metrics,
             id,
             state,
@@ -1802,7 +1802,7 @@ impl RenderOnce for NyaInputShell {
                 )
             });
         if let Some(labels) = context_menu_labels {
-            NyaContextMenu::new_dynamic(container, move |_, cx| {
+            ZzClawContextMenu::new_dynamic(container, move |_, cx| {
                 let capabilities = menu_state.context_menu_capabilities(cx);
                 let focus = menu_state.focus_handle(cx);
                 let editable = capabilities.is_editable();
@@ -1824,11 +1824,11 @@ impl RenderOnce for NyaInputShell {
                     labels.iter().zip(actions).zip(enabled).enumerate()
                 {
                     if index == 3 {
-                        items.push(NyaMenuItem::separator());
+                        items.push(ZzClawMenuItem::separator());
                     }
                     let focus = focus.clone();
                     items.push(
-                        NyaMenuItem::action(label.clone())
+                        ZzClawMenuItem::action(label.clone())
                             .disabled(!enabled)
                             .on_click(move |_, window, cx| {
                                 // PopupMenu can initially select a disabled first row.
@@ -1852,14 +1852,14 @@ impl RenderOnce for NyaInputShell {
 }
 
 #[derive(IntoElement)]
-pub struct NyaSearchInput {
-    shell: NyaInputShell,
+pub struct ZzClawSearchInput {
+    shell: ZzClawInputShell,
 }
 
-impl NyaSearchInput {
-    pub fn new(id: impl Into<SharedString>, state: &Entity<NyaInputState>) -> Self {
+impl ZzClawSearchInput {
+    pub fn new(id: impl Into<SharedString>, state: &Entity<ZzClawInputState>) -> Self {
         Self {
-            shell: NyaInputShell::new(id, state).search(),
+            shell: ZzClawInputShell::new(id, state).search(),
         }
     }
 
@@ -1912,13 +1912,13 @@ impl NyaSearchInput {
     }
 }
 
-impl RenderOnce for NyaSearchInput {
+impl RenderOnce for ZzClawSearchInput {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         self.shell
     }
 }
 
-pub type NyaTextArea = NyaInput;
+pub type ZzClawTextArea = ZzClawInput;
 
 #[cfg(test)]
 mod tests {
@@ -1932,11 +1932,11 @@ mod tests {
 
     use gpui_kit::component::highlighter::LanguageRegistry;
 
-    use super::{ComponentState, NyaInputShell, NyaInputState, component_placeholder};
+    use super::{ComponentState, ZzClawInputShell, ZzClawInputState, component_placeholder};
 
     #[gpui::test]
     fn inline_input_resolves_its_own_line_height_after_zoom(cx: &mut TestAppContext) {
-        struct Inline(gpui::Entity<NyaInputState>);
+        struct Inline(gpui::Entity<ZzClawInputState>);
         impl Render for Inline {
             fn render(
                 &mut self,
@@ -1946,13 +1946,13 @@ mod tests {
                 let metrics = crate::sizing::UiMetrics::default()
                     .with_ui_font_size(f32::from(window.rem_size()) as u16);
                 div().w(px(220.)).h(px(metrics.tree_input_height())).child(
-                    super::NyaInput::new(&self.0).text_size(crate::typography::UI_COMPACT_REMS),
+                    super::ZzClawInput::new(&self.0).text_size(crate::typography::UI_COMPACT_REMS),
                 )
             }
         }
         cx.update(gpui_kit::init);
         let (fixture, cx) =
-            cx.add_window_view(|_, cx| Inline(cx.new(|cx| NyaInputState::new(cx, "Group"))));
+            cx.add_window_view(|_, cx| Inline(cx.new(|cx| ZzClawInputState::new(cx, "Group"))));
         let field = fixture.read_with(cx, |view, _| view.0.clone());
         cx.update(|window, cx| {
             field.update(cx, |field, cx| field.focus_with_cursor_at_end(window, cx));
@@ -1972,7 +1972,7 @@ mod tests {
     }
 
     struct SecretInputFixture {
-        field: gpui::Entity<NyaInputState>,
+        field: gpui::Entity<ZzClawInputState>,
         presentation: u8,
         changes: Rc<Cell<usize>>,
         custom_toggles: Rc<Cell<usize>>,
@@ -1983,12 +1983,12 @@ mod tests {
     impl SecretInputFixture {
         fn new(presentation: u8, cx: &mut gpui::Context<Self>) -> Self {
             let field = cx.new(|cx| {
-                NyaInputState::new(cx, "fixture secret").kind(super::NyaInputKind::Password)
+                ZzClawInputState::new(cx, "fixture secret").kind(super::ZzClawInputKind::Password)
             });
             let changes = Rc::new(Cell::new(0));
             let change_count = changes.clone();
             let subscription = cx.subscribe(&field, move |_, _, event, _| {
-                if matches!(event, super::NyaInputEvent::Changed(_)) {
+                if matches!(event, super::ZzClawInputEvent::Changed(_)) {
                     change_count.set(change_count.get() + 1);
                 }
             });
@@ -2011,7 +2011,7 @@ mod tests {
         ) -> impl IntoElement {
             let input = match self.presentation {
                 0 => {
-                    let shell = NyaInputShell::new("secret-input", &self.field).trailing(
+                    let shell = ZzClawInputShell::new("secret-input", &self.field).trailing(
                         div()
                             .debug_selector(|| "secret-trailing".into())
                             .child("suffix"),
@@ -2025,7 +2025,7 @@ mod tests {
                         shell.into_any_element()
                     }
                 }
-                1 => super::NyaInput::new(&self.field).into_any_element(),
+                1 => super::ZzClawInput::new(&self.field).into_any_element(),
                 _ => self.field.clone().into_any_element(),
             };
             div().w(px(320.)).h(px(36.)).child(input)
@@ -2211,10 +2211,10 @@ mod tests {
 
     #[test]
     fn secret_semantics_are_independent_of_masking() {
-        use super::NyaInputKind;
-        assert!(NyaInputKind::Password.content_type().is_some());
-        assert!(NyaInputKind::NewPassword.content_type().is_some());
-        assert!(NyaInputKind::Secret.content_type().is_none());
+        use super::ZzClawInputKind;
+        assert!(ZzClawInputKind::Password.content_type().is_some());
+        assert!(ZzClawInputKind::NewPassword.content_type().is_some());
+        assert!(ZzClawInputKind::Secret.content_type().is_none());
     }
 
     #[gpui::test]
@@ -2225,16 +2225,16 @@ mod tests {
             super::set_nya_input_label_provider(
                 move || {
                     if current_language.get() {
-                        super::NyaInputLabels::new("显示内容", "隐藏内容")
+                        super::ZzClawInputLabels::new("显示内容", "隐藏内容")
                     } else {
-                        super::NyaInputLabels::default()
+                        super::ZzClawInputLabels::default()
                     }
                 },
                 cx,
             );
         });
         let field = cx
-            .new(|cx| NyaInputState::new(cx, "fixture secret").kind(super::NyaInputKind::Password));
+            .new(|cx| ZzClawInputState::new(cx, "fixture secret").kind(super::ZzClawInputKind::Password));
         field.update(cx, |field, cx| field.set_masked(false, cx));
         for (language, show, hide) in [
             (false, "Show value", "Hide value"),
@@ -2253,9 +2253,9 @@ mod tests {
     struct InputHeightFixture {
         height: f32,
         footer: bool,
-        flexible: gpui::Entity<NyaInputState>,
-        fixed: gpui::Entity<NyaInputState>,
-        ordinary: gpui::Entity<NyaInputState>,
+        flexible: gpui::Entity<ZzClawInputState>,
+        fixed: gpui::Entity<ZzClawInputState>,
+        ordinary: gpui::Entity<ZzClawInputState>,
     }
 
     impl Render for InputHeightFixture {
@@ -2270,7 +2270,7 @@ mod tests {
                 .flex_col()
                 .child(
                     div().h(px(self.height)).flex_none().child(
-                        NyaInputShell::new("flexible-textarea", &self.flexible)
+                        ZzClawInputShell::new("flexible-textarea", &self.flexible)
                             .multi_line()
                             .fill_height()
                             .when(self.footer, |this| {
@@ -2285,8 +2285,8 @@ mod tests {
                             }),
                     ),
                 )
-                .child(NyaInputShell::new("fixed-textarea", &self.fixed).multi_line())
-                .child(NyaInputShell::new("ordinary-input", &self.ordinary))
+                .child(ZzClawInputShell::new("fixed-textarea", &self.fixed).multi_line())
+                .child(ZzClawInputShell::new("ordinary-input", &self.ordinary))
         }
     }
 
@@ -2298,9 +2298,9 @@ mod tests {
         let (fixture, cx) = cx.add_window_view(|_, cx| InputHeightFixture {
             height: 68.,
             footer: false,
-            flexible: cx.new(|cx| NyaInputState::new(cx, "draft\nsecond line").multi_line(Some(4))),
-            fixed: cx.new(|cx| NyaInputState::new(cx, "fixed").multi_line(Some(4))),
-            ordinary: cx.new(|cx| NyaInputState::new(cx, "ordinary")),
+            flexible: cx.new(|cx| ZzClawInputState::new(cx, "draft\nsecond line").multi_line(Some(4))),
+            fixed: cx.new(|cx| ZzClawInputState::new(cx, "fixed").multi_line(Some(4))),
+            ordinary: cx.new(|cx| ZzClawInputState::new(cx, "ordinary")),
         });
         let field = fixture.read_with(cx, |fixture, _| fixture.flexible.clone());
         for (height, footer) in [
@@ -2358,11 +2358,11 @@ mod tests {
     }
 
     struct AutoGrowFixture {
-        field: gpui::Entity<NyaInputState>,
+        field: gpui::Entity<ZzClawInputState>,
     }
 
     struct BoundedAutoGrowFixture {
-        field: gpui::Entity<NyaInputState>,
+        field: gpui::Entity<ZzClawInputState>,
         limits: Option<(gpui::Pixels, gpui::Pixels)>,
         width: gpui::Pixels,
         _observation: gpui::Subscription,
@@ -2375,7 +2375,7 @@ mod tests {
             _: &mut gpui::Context<Self>,
         ) -> impl IntoElement {
             div().w(self.width).child(
-                NyaInputShell::new("bounded-auto-grow", &self.field)
+                ZzClawInputShell::new("bounded-auto-grow", &self.field)
                     .multi_line()
                     .when_some(self.limits, |this, (lower, upper)| {
                         this.height_limits(lower, upper)
@@ -2390,7 +2390,7 @@ mod tests {
     ) {
         cx.update(gpui_kit::init);
         let (fixture, cx) = cx.add_window_view(|_, cx| {
-            let field = cx.new(|cx| NyaInputState::new(cx, "one").auto_grow(3, 6));
+            let field = cx.new(|cx| ZzClawInputState::new(cx, "one").auto_grow(3, 6));
             let observation = cx.observe(&field, |_, _, cx| cx.notify());
             BoundedAutoGrowFixture {
                 field,
@@ -2479,7 +2479,7 @@ mod tests {
     fn bounded_auto_grow_recomputes_wrapping_after_width_changes(cx: &mut TestAppContext) {
         cx.update(gpui_kit::init);
         let (fixture, cx) = cx.add_window_view(|_, cx| {
-            let field = cx.new(|cx| NyaInputState::new(cx, "words ".repeat(25)).auto_grow(3, 6));
+            let field = cx.new(|cx| ZzClawInputState::new(cx, "words ".repeat(25)).auto_grow(3, 6));
             let observation = cx.observe(&field, |_, _, cx| cx.notify());
             BoundedAutoGrowFixture {
                 field,
@@ -2538,7 +2538,7 @@ mod tests {
                 .w(px(320.))
                 .flex()
                 .flex_col()
-                .child(NyaInputShell::new("auto-grow-textarea", &self.field).multi_line())
+                .child(ZzClawInputShell::new("auto-grow-textarea", &self.field).multi_line())
         }
     }
 
@@ -2546,7 +2546,7 @@ mod tests {
     fn auto_grow_textarea_follows_its_lines_up_to_the_row_limit(cx: &mut TestAppContext) {
         cx.update(gpui_kit::init);
         let (fixture, cx) = cx.add_window_view(|_, cx| AutoGrowFixture {
-            field: cx.new(|cx| NyaInputState::new(cx, "one").auto_grow(1, 4)),
+            field: cx.new(|cx| ZzClawInputState::new(cx, "one").auto_grow(1, 4)),
         });
         let field = fixture.read_with(cx, |fixture, _| fixture.field.clone());
         let height_for = |text: &str, cx: &mut gpui::VisualTestContext| {
@@ -2574,7 +2574,7 @@ mod tests {
     }
 
     struct InputContextMenuFixture {
-        field: gpui::Entity<NyaInputState>,
+        field: gpui::Entity<ZzClawInputState>,
     }
 
     impl Render for InputContextMenuFixture {
@@ -2584,7 +2584,7 @@ mod tests {
             _: &mut gpui::Context<Self>,
         ) -> impl IntoElement {
             div().w(px(320.)).child(
-                NyaInputShell::new("popup-input", &self.field).gpui_context_menu([
+                ZzClawInputShell::new("popup-input", &self.field).gpui_context_menu([
                     "Cut".into(),
                     "Copy".into(),
                     "Paste".into(),
@@ -2615,7 +2615,7 @@ mod tests {
     fn popup_input_menu_reuses_edit_actions_and_restores_input_focus(cx: &mut TestAppContext) {
         cx.update(gpui_kit::init);
         let (fixture, cx) = cx.add_window_view(|_, cx| InputContextMenuFixture {
-            field: cx.new(|cx| NyaInputState::new(cx, "hello").multi_line(Some(3))),
+            field: cx.new(|cx| ZzClawInputState::new(cx, "hello").multi_line(Some(3))),
         });
         let field = fixture.read_with(cx, |fixture, _| fixture.field.clone());
         cx.update(|window, cx| {
@@ -2680,7 +2680,7 @@ mod tests {
     fn readonly_popup_input_menu_allows_copy_without_editing(cx: &mut TestAppContext) {
         cx.update(gpui_kit::init);
         let (fixture, cx) = cx.add_window_view(|_, cx| InputContextMenuFixture {
-            field: cx.new(|cx| NyaInputState::new(cx, "read only").readonly(true)),
+            field: cx.new(|cx| ZzClawInputState::new(cx, "read only").readonly(true)),
         });
         let field = fixture.read_with(cx, |fixture, _| fixture.field.clone());
         cx.update(|window, cx| {
@@ -2723,13 +2723,13 @@ mod tests {
     }
 
     struct AncestorKeyListenerFixture {
-        plain: gpui::Entity<NyaInputState>,
-        masked: gpui::Entity<NyaInputState>,
+        plain: gpui::Entity<ZzClawInputState>,
+        masked: gpui::Entity<ZzClawInputState>,
         handled: Rc<Cell<usize>>,
     }
 
     struct SubmitOnEnterFixture {
-        field: gpui::Entity<NyaInputState>,
+        field: gpui::Entity<ZzClawInputState>,
         submitted: Rc<Cell<usize>>,
     }
 
@@ -2771,7 +2771,7 @@ mod tests {
     }
 
     struct CompositionFormFixture {
-        field: gpui::Entity<NyaInputState>,
+        field: gpui::Entity<ZzClawInputState>,
         submitted: Rc<Cell<usize>>,
     }
 
@@ -2791,7 +2791,7 @@ mod tests {
                         cx.stop_propagation();
                     }
                 })
-                .child(super::NyaInput::new(&self.field))
+                .child(super::ZzClawInput::new(&self.field))
         }
     }
 
@@ -2800,7 +2800,7 @@ mod tests {
         use gpui::EntityInputHandler as _;
 
         struct EnterFixture {
-            field: gpui::Entity<NyaInputState>,
+            field: gpui::Entity<ZzClawInputState>,
             position: Rc<Cell<isize>>,
         }
 
@@ -2815,7 +2815,7 @@ mod tests {
                     .w(px(300.))
                     .h(px(24.))
                     .child(
-                        super::NyaInput::new(&self.field).on_enter(move |shift, _, _| {
+                        super::ZzClawInput::new(&self.field).on_enter(move |shift, _, _| {
                             position.set(position.get() + if shift { -1 } else { 1 });
                         }),
                     )
@@ -2827,7 +2827,7 @@ mod tests {
         let (fixture, cx) = cx.add_window_view({
             let position = position.clone();
             move |_, cx| EnterFixture {
-                field: cx.new(|cx| NyaInputState::new(cx, "")),
+                field: cx.new(|cx| ZzClawInputState::new(cx, "")),
                 position,
             }
         });
@@ -2863,7 +2863,7 @@ mod tests {
     #[gpui::test]
     fn single_line_explicit_height_stays_stable_when_focused(cx: &mut TestAppContext) {
         struct Fixture {
-            field: gpui::Entity<NyaInputState>,
+            field: gpui::Entity<ZzClawInputState>,
             height: f32,
         }
         impl Render for Fixture {
@@ -2873,7 +2873,7 @@ mod tests {
                 _: &mut gpui::Context<Self>,
             ) -> impl IntoElement {
                 div().w(px(300.)).child(
-                    NyaInputShell::new("compact-path-input", &self.field)
+                    ZzClawInputShell::new("compact-path-input", &self.field)
                         .compact()
                         .bare()
                         .height(px(self.height)),
@@ -2882,7 +2882,7 @@ mod tests {
         }
         cx.update(gpui_kit::init);
         let (fixture, cx) = cx.add_window_view(|_, cx| Fixture {
-            field: cx.new(|cx| NyaInputState::new(cx, "/root")),
+            field: cx.new(|cx| ZzClawInputState::new(cx, "/root")),
             height: 20.,
         });
         for height in [20., 24., 32.] {
@@ -2913,7 +2913,7 @@ mod tests {
     fn completion_keys_preserve_composition_and_report_caret_position(cx: &mut TestAppContext) {
         use gpui::EntityInputHandler as _;
         struct Fixture {
-            field: gpui::Entity<NyaInputState>,
+            field: gpui::Entity<ZzClawInputState>,
             tabs: Rc<Cell<usize>>,
             escapes: Rc<Cell<usize>>,
         }
@@ -2926,7 +2926,7 @@ mod tests {
                 let tabs = self.tabs.clone();
                 let escapes = self.escapes.clone();
                 div().w(px(300.)).child(
-                    super::NyaInputShell::new("completion-test", &self.field)
+                    super::ZzClawInputShell::new("completion-test", &self.field)
                         .height(px(32.))
                         .on_completion_tab(move |_, _| {
                             tabs.set(tabs.get() + 1);
@@ -2943,7 +2943,7 @@ mod tests {
             let tabs = tabs.clone();
             let escapes = escapes.clone();
             move |_, cx| Fixture {
-                field: cx.new(|cx| NyaInputState::new(cx, "目录").track_position()),
+                field: cx.new(|cx| ZzClawInputState::new(cx, "目录").track_position()),
                 tabs,
                 escapes,
             }
@@ -2956,7 +2956,7 @@ mod tests {
             let positions = positions.clone();
             cx.subscribe(
                 &field,
-                move |_, event: &super::NyaInputPositionChanged, _| {
+                move |_, event: &super::ZzClawInputPositionChanged, _| {
                     positions.borrow_mut().push(event.0)
                 },
             )
@@ -2997,7 +2997,7 @@ mod tests {
         let (fixture, cx) = cx.add_window_view({
             let submitted = submitted.clone();
             move |_, cx| CompositionFormFixture {
-                field: cx.new(|cx| NyaInputState::new(cx, "")),
+                field: cx.new(|cx| ZzClawInputState::new(cx, "")),
                 submitted,
             }
         });
@@ -3077,7 +3077,7 @@ mod tests {
 
         let mut cx = TestAppContext::single();
         let field = cx.new(|cx| {
-            NyaInputState::new(cx, "echo hello")
+            ZzClawInputState::new(cx, "echo hello")
                 .code(Some(4))
                 .language("bash")
         });
@@ -3089,9 +3089,9 @@ mod tests {
     }
 
     struct ScriptFormFixture {
-        previous: gpui::Entity<NyaInputState>,
-        script: gpui::Entity<NyaInputState>,
-        next: gpui::Entity<NyaInputState>,
+        previous: gpui::Entity<ZzClawInputState>,
+        script: gpui::Entity<ZzClawInputState>,
+        next: gpui::Entity<ZzClawInputState>,
         saved: Rc<Cell<usize>>,
     }
 
@@ -3116,14 +3116,14 @@ mod tests {
                         cx.stop_propagation();
                     }
                 })
-                .child(NyaInputShell::new("script-form-previous", &self.previous))
+                .child(ZzClawInputShell::new("script-form-previous", &self.previous))
                 .child(
-                    NyaInputShell::new("script-form-editor", &self.script)
+                    ZzClawInputShell::new("script-form-editor", &self.script)
                         .height(px(168.))
                         .tab_navigation()
                         .on_secondary_enter(move |_, _| saved.set(saved.get() + 1)),
                 )
-                .child(NyaInputShell::new("script-form-next", &self.next))
+                .child(ZzClawInputShell::new("script-form-next", &self.next))
         }
     }
 
@@ -3134,13 +3134,13 @@ mod tests {
         cx.update(gpui_kit::init);
         let saved = Rc::new(Cell::new(0));
         let (fixture, cx) = cx.add_window_view(|_, cx| ScriptFormFixture {
-            previous: cx.new(|cx| NyaInputState::new(cx, "previous")),
+            previous: cx.new(|cx| ZzClawInputState::new(cx, "previous")),
             script: cx.new(|cx| {
-                NyaInputState::new(cx, "echo first\necho second")
+                ZzClawInputState::new(cx, "echo first\necho second")
                     .code(Some(4))
                     .language("bash")
             }),
-            next: cx.new(|cx| NyaInputState::new(cx, "next")),
+            next: cx.new(|cx| ZzClawInputState::new(cx, "next")),
             saved: saved.clone(),
         });
         cx.run_until_parked();
@@ -3235,7 +3235,7 @@ mod tests {
     #[test]
     fn value_tracks_seed_reset_and_clear_before_component_renders() {
         let mut cx = TestAppContext::single();
-        let field = cx.new(|cx| NyaInputState::new(cx, "seed").placeholder("Name"));
+        let field = cx.new(|cx| ZzClawInputState::new(cx, "seed").placeholder("Name"));
 
         assert_eq!(cx.read_entity(&field, |field, cx| field.value(cx)), "seed");
 
@@ -3253,8 +3253,8 @@ mod tests {
         let (fixture, cx) = cx.add_window_view({
             let handled = Rc::clone(&handled);
             move |_, cx| AncestorKeyListenerFixture {
-                plain: cx.new(|cx| NyaInputState::new(cx, "")),
-                masked: cx.new(|cx| NyaInputState::new(cx, "").masked(true)),
+                plain: cx.new(|cx| ZzClawInputState::new(cx, "")),
+                masked: cx.new(|cx| ZzClawInputState::new(cx, "").masked(true)),
                 handled,
             }
         });
@@ -3287,7 +3287,7 @@ mod tests {
             let submitted = Rc::clone(&submitted);
             move |_, cx| SubmitOnEnterFixture {
                 field: cx.new(|cx| {
-                    NyaInputState::new(cx, "hello")
+                    ZzClawInputState::new(cx, "hello")
                         .multi_line(Some(4))
                         .submit_on_enter(true)
                 }),
@@ -3302,8 +3302,8 @@ mod tests {
         let submissions = Rc::new(Cell::new(0));
         let _subscription = cx.update(|_, cx| {
             let submissions = submissions.clone();
-            cx.subscribe(&field, move |_, event: &super::NyaInputEvent, _| {
-                if matches!(event, super::NyaInputEvent::Submitted(_)) {
+            cx.subscribe(&field, move |_, event: &super::ZzClawInputEvent, _| {
+                if matches!(event, super::ZzClawInputEvent::Submitted(_)) {
                     submissions.set(submissions.get() + 1);
                 }
             })
@@ -3371,7 +3371,7 @@ mod tests {
     #[gpui::test]
     fn attachment_paste_interceptor_preserves_text_paste_and_undo(cx: &mut TestAppContext) {
         struct Fixture {
-            field: gpui::Entity<NyaInputState>,
+            field: gpui::Entity<ZzClawInputState>,
             images: Rc<Cell<usize>>,
         }
         impl Render for Fixture {
@@ -3382,7 +3382,7 @@ mod tests {
             ) -> impl IntoElement {
                 let images = self.images.clone();
                 div().w(px(320.)).h(px(80.)).child(
-                    NyaInputShell::new("paste-field", &self.field)
+                    ZzClawInputShell::new("paste-field", &self.field)
                         .multi_line()
                         .on_paste(move |_, cx| {
                             let image = cx.read_from_clipboard().is_some_and(|item| {
@@ -3400,7 +3400,7 @@ mod tests {
         }
         cx.update(gpui_kit::init);
         let (fixture, cx) = cx.add_window_view(|_, cx| Fixture {
-            field: cx.new(|cx| NyaInputState::new(cx, "").multi_line(Some(2))),
+            field: cx.new(|cx| ZzClawInputState::new(cx, "").multi_line(Some(2))),
             images: Rc::new(Cell::new(0)),
         });
         let field = fixture.read_with(cx, |fixture, _| fixture.field.clone());

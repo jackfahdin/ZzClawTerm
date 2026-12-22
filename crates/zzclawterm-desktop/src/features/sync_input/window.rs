@@ -4,7 +4,7 @@ use gpui::{
     App, AppContext as _, Context, Entity, IntoElement, KeyDownEvent, Render, Subscription, Window,
     div, prelude::*, px, rgb,
 };
-use zzclawterm_ui::{NyaDialogWindowExt as _, NyaWindowHandle, activate_child_window, nya_root};
+use zzclawterm_ui::{ZzClawDialogWindowExt as _, ZzClawWindowHandle, activate_child_window, nya_root};
 use rust_i18n::t;
 
 use crate::features::ZzClawTermApp;
@@ -156,7 +156,7 @@ fn open_sync_groups_window(app: Entity<ZzClawTermApp>, cx: &mut App) {
     let options = child_window_options(&spec, parent, cx);
     let close_app = app.clone();
     let view_app = app.clone();
-    let result: anyhow::Result<NyaWindowHandle> =
+    let result: anyhow::Result<ZzClawWindowHandle> =
         cx.open_window_sync(options, move |window, cx| {
             if let Some(parent) = parent {
                 zzclawterm_ui::sizing::inherit_window_metrics(parent.into(), window, cx);

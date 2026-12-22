@@ -3,7 +3,7 @@ use crate::features::ZzClawTermApp;
 use crate::models::TransferUnknownFileState;
 use gpui::{Context, ParentElement as _, Styled as _, Window, div, rgb};
 use zzclawterm_files::sftp::{SftpFileEntry, SftpFileType};
-use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaDialogWindowExt};
+use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawDialogWindowExt};
 use rust_i18n::t;
 
 impl ZzClawTermApp {
@@ -73,7 +73,7 @@ impl ZzClawTermApp {
                                 .justify_end()
                                 .gap_2()
                                 .child(
-                                    NyaButton::new("transfer-unknown-cancel", cancel_label.clone())
+                                    ZzClawButton::new("transfer-unknown-cancel", cancel_label.clone())
                                         .small()
                                         .on_click(move |_, window, cx| {
                                             let _ = cancel_app.update(cx, |app, cx| {
@@ -83,7 +83,7 @@ impl ZzClawTermApp {
                                         }),
                                 )
                                 .child(
-                                    NyaButton::new(
+                                    ZzClawButton::new(
                                         "transfer-unknown-internal",
                                         internal_label.clone(),
                                     )
@@ -98,12 +98,12 @@ impl ZzClawTermApp {
                                     ),
                                 )
                                 .child(
-                                    NyaButton::new(
+                                    ZzClawButton::new(
                                         "transfer-unknown-external",
                                         external_label.clone(),
                                     )
                                     .small()
-                                    .variant(NyaButtonVariant::Primary)
+                                    .variant(ZzClawButtonVariant::Primary)
                                     .on_click(
                                         move |_, window, cx| {
                                             let _ = external_app.update(cx, |app, cx| {

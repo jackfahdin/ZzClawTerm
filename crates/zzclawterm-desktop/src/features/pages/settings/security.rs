@@ -4,10 +4,10 @@ use crate::features::pages::settings::settings_preference_toggle_row;
 use rust_i18n::t;
 
 use gpui::{Context, IntoElement, SharedString, div, prelude::*, rgb};
-use zzclawterm_ui::NyaSelectOption;
+use zzclawterm_ui::ZzClawSelectOption;
 
 use crate::features::pages::settings::panel::SettingsPanel;
-use zzclawterm_ui::NyaTooltip;
+use zzclawterm_ui::ZzClawTooltip;
 
 use super::{
     settings_input_control, settings_preference_row, settings_preference_section, settings_switch,
@@ -76,7 +76,7 @@ impl SettingsPanel {
                                     .id("settings-master-password-switch-wrap")
                                     .when(!master_password_switch_enabled, |this| {
                                         this.tooltip(move |window, cx| {
-                                            NyaTooltip::new(master_locked_desc.clone())
+                                            ZzClawTooltip::new(master_locked_desc.clone())
                                                 .build(window, cx)
                                         })
                                     })
@@ -198,9 +198,9 @@ impl SettingsPanel {
                             Some(SharedString::from(host_key_desc)),
                             (
                                 vec![
-                                    NyaSelectOption::new("strict", t!("settings.hostKeyStrict")),
-                                    NyaSelectOption::new("prompt", t!("settings.hostKeyPrompt")),
-                                    NyaSelectOption::new("accept", t!("settings.hostKeyAccept")),
+                                    ZzClawSelectOption::new("strict", t!("settings.hostKeyStrict")),
+                                    ZzClawSelectOption::new("prompt", t!("settings.hostKeyPrompt")),
+                                    ZzClawSelectOption::new("accept", t!("settings.hostKeyAccept")),
                                 ],
                                 host_key_policy,
                                 false,

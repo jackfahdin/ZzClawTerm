@@ -105,7 +105,7 @@ impl ZzClawTermApp {
                             .flex_none()
                             .when(compact, |this| this.w_full().justify_end().pt_1())
                             .child(
-                                zzclawterm_ui::NyaIconButton::new(
+                                zzclawterm_ui::ZzClawIconButton::new(
                                     format!("security-known-host-delete-{id}"),
                                     "icons/delete.svg",
                                 )

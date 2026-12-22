@@ -12,7 +12,7 @@ use std::time::Instant;
 use gpui::{Entity, FocusHandle, Subscription, Task};
 use zzclawterm_core::ResolvedKeywordHighlightRule;
 use zzclawterm_terminal::{TerminalOutputDecoder, TerminalScreen};
-use zzclawterm_ui::NyaDocumentEditorState;
+use zzclawterm_ui::ZzClawDocumentEditorState;
 
 use super::assist_state::TerminalAssistState;
 use super::bell::TerminalBellState;
@@ -185,7 +185,7 @@ impl TerminalFeatureState {
 
 /// Dedicated multi-line paste editor state backed by gpui-kit's editor.
 pub(super) struct TerminalPasteReviewState {
-    pub(super) editor: Option<Entity<NyaDocumentEditorState>>,
+    pub(super) editor: Option<Entity<ZzClawDocumentEditorState>>,
     pub(super) suggestion: Option<SuggestionPasteReview>,
     pub(super) history: Option<HistoryPasteContext>,
     _subscription: Option<Subscription>,
@@ -638,7 +638,7 @@ impl TerminalFeatureState {
 
     pub(in crate::features) fn paste_review_editor(
         &self,
-    ) -> Option<Entity<NyaDocumentEditorState>> {
+    ) -> Option<Entity<ZzClawDocumentEditorState>> {
         self.paste.editor.clone()
     }
 
@@ -845,7 +845,7 @@ impl TerminalPasteReviewState {
 
     pub(super) fn open(
         &mut self,
-        editor: Entity<NyaDocumentEditorState>,
+        editor: Entity<ZzClawDocumentEditorState>,
         subscription: Subscription,
     ) {
         self.clear();

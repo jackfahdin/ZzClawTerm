@@ -3,7 +3,7 @@ use std::sync::Arc;
 use gpui::{Context, IntoElement as _, KeyDownEvent, PathPromptOptions, SharedString, Window};
 use zzclawterm_core::SshKey;
 use zzclawterm_transport::ssh_keys::{SshKeyAlgorithm, SshPrivateKeyFormat};
-use zzclawterm_ui::{NyaDialog, NyaDialogFooter, NyaDialogWindowExt as _};
+use zzclawterm_ui::{ZzClawDialog, ZzClawDialogFooter, ZzClawDialogWindowExt as _};
 use rust_i18n::t;
 
 use crate::features::{
@@ -104,13 +104,13 @@ impl ZzClawTermApp {
             let submit_app = app.clone();
             let cancel_app = app.clone();
             let dialog_width = (f32::from(window.viewport_size().width) - 24.).clamp(1., 620.);
-            NyaDialog::confirm_with_footer(
+            ZzClawDialog::confirm_with_footer(
                 dialog
                     .title(title.clone())
                     .width(dialog_width)
                     .overlay_closable(false)
                     .close_button(false),
-                NyaDialogFooter::new(cancel_label.clone(), save_label.clone()),
+                ZzClawDialogFooter::new(cancel_label.clone(), save_label.clone()),
                 footer.clone(),
             )
             .content(content.clone())
@@ -1029,7 +1029,7 @@ mod tests {
 
     use gpui::{AppContext as _, Context, IntoElement, Render, TestAppContext, Window, div};
     use zzclawterm_core::test_support::TestTempDir;
-    use zzclawterm_ui::{NyaDialogWindowExt as _, nya_root};
+    use zzclawterm_ui::{ZzClawDialogWindowExt as _, nya_root};
 
     use crate::features::test_support::app_with_visible_local_session;
     use crate::models::{ConnectionEditorCredentialOverlay, SecurityKeySourceMode};

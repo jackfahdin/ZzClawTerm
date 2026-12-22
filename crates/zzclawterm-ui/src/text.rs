@@ -13,57 +13,57 @@ use gpui::{
 use gpui_base::text::{CodeBlock, SelectionFormat, TextView, TextViewState, TextViewStyle};
 use gpui_base::{ElementExt as _, TextSelection};
 
-use crate::markdown::NyaMarkdownImagePolicy;
+use crate::markdown::ZzClawMarkdownImagePolicy;
 use crate::theme::ThemePalette;
 use crate::typography::{UI_COMPACT_LINE, UI_COMPACT_REMS, UI_WEIGHT_HEADING};
 
 mod code;
 mod retention;
 mod selection;
-pub use code::NyaSelectableCode;
+pub use code::ZzClawSelectableCode;
 
 #[cfg(test)]
 mod tests;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
-pub enum NyaTextFormat {
+pub enum ZzClawTextFormat {
     Markdown,
     Plain,
     Code,
 }
 
 /// Custom per-code-block chrome; rendered in place of the language label.
-pub type NyaCodeBlockActions =
+pub type ZzClawCodeBlockActions =
     Arc<dyn Fn(&CodeBlock, &mut Window, &mut App) -> AnyElement + Send + Sync>;
 
 pub use gpui_base::text::{
-    CodeBlockDecoration as NyaCodeBlockDecoration,
-    CodeBlockPresentation as NyaCodeBlockPresentation,
+    CodeBlockDecoration as ZzClawCodeBlockDecoration,
+    CodeBlockPresentation as ZzClawCodeBlockPresentation,
 };
-pub type NyaCodeBlockPresenter = Arc<
-    dyn Fn(&CodeBlock, &mut Window, &mut App) -> Option<NyaCodeBlockPresentation> + Send + Sync,
+pub type ZzClawCodeBlockPresenter = Arc<
+    dyn Fn(&CodeBlock, &mut Window, &mut App) -> Option<ZzClawCodeBlockPresentation> + Send + Sync,
 >;
 
 /// An explicitly owned renderer survives virtual-list unmounts.
 #[derive(Clone)]
-pub struct NyaTextState {
+pub struct ZzClawTextState {
     inner: Entity<TextViewState>,
     navigation: crate::markdown::navigation::NavigationState,
-    format: NyaTextFormat,
+    format: ZzClawTextFormat,
     requested_document: Rc<RefCell<String>>,
     presentation: Rc<RefCell<Option<retention::TextPresentation>>>,
     painted: Rc<Cell<bool>>,
     copy_valid: Rc<Cell<bool>>,
     code_highlighter: Rc<RefCell<CodeHighlightCache>>,
-    code_block_actions: Rc<RefCell<Option<NyaCodeBlockActions>>>,
-    code_block_presenter: Rc<RefCell<Option<NyaCodeBlockPresenter>>>,
-    image_policy: Rc<Cell<NyaMarkdownImagePolicy>>,
+    code_block_actions: Rc<RefCell<Option<ZzClawCodeBlockActions>>>,
+    code_block_presenter: Rc<RefCell<Option<ZzClawCodeBlockPresenter>>>,
+    image_policy: Rc<Cell<ZzClawMarkdownImagePolicy>>,
     retained_selection: Rc<RefCell<Option<selection::RetainedRange>>>,
     applied_selection: Rc<RefCell<Option<selection::AppliedRange>>>,
 }
 
-impl NyaTextState {
-    pub fn new(format: NyaTextFormat, source: &str, cx: &mut App) -> Self {
+impl ZzClawTextState {
+    pub fn new(format: ZzClawTextFormat, source: &str, cx: &mut App) -> Self {
         let document = text_document(format, source);
         let inner = cx.new(|cx| {
             let mut state =
@@ -90,7 +90,7 @@ impl NyaTextState {
 
     /// Enable source metadata on the existing background Markdown parser.
     pub fn enable_markdown_navigation(&self, cx: &mut App) {
-        if self.format == NyaTextFormat::Markdown && !self.navigation.enabled.replace(true) {
+        if self.format == ZzClawTextFormat::Markdown && !self.navigation.enabled.replace(true) {
             self.inner
                 .update(cx, |state, cx| state.set_source_tracking(true, cx));
         }
@@ -100,7 +100,7 @@ impl NyaTextState {
     pub fn markdown_syntax(
         &self,
         cx: &App,
-    ) -> Option<crate::markdown::navigation::NyaMarkdownSyntax> {
+    ) -> Option<crate::markdown::navigation::ZzClawMarkdownSyntax> {
         let snapshot = self.inner.read(cx).source_snapshot()?;
         if snapshot.source() != self.requested_document.borrow().as_str() {
             return None;
@@ -212,7 +212,7 @@ impl NyaTextState {
         let current = rendered.source();
         if *requested == current || (!current.is_empty() && requested.starts_with(current)) {
             let selected = state.selected_text();
-            if self.format != NyaTextFormat::Markdown {
+            if self.format != ZzClawTextFormat::Markdown {
                 let start = requested.find('\n').map_or(0, |index| index + 1);
                 if let Some(range) = state.selected_source_range() {
                     if range == (0..current.len()) {
@@ -239,7 +239,7 @@ impl NyaTextState {
     pub(crate) fn present(
         &self,
         view: TextView,
-        style: NyaTextStyle,
+        style: ZzClawTextStyle,
         window: &mut Window,
         cx: &mut App,
     ) -> impl IntoElement + use<> {
@@ -295,7 +295,7 @@ impl NyaTextState {
         {
             return String::new();
         }
-        if self.format == NyaTextFormat::Markdown {
+        if self.format == ZzClawTextFormat::Markdown {
             let text = rendered.as_str();
             text.strip_suffix('\n').unwrap_or(text).to_string()
         } else {
@@ -304,19 +304,19 @@ impl NyaTextState {
         }
     }
 
-    pub(crate) fn set_code_block_presenter(&self, presenter: Option<NyaCodeBlockPresenter>) {
+    pub(crate) fn set_code_block_presenter(&self, presenter: Option<ZzClawCodeBlockPresenter>) {
         *self.code_block_presenter.borrow_mut() = presenter;
     }
 
-    pub(crate) fn set_code_block_actions(&self, actions: NyaCodeBlockActions) {
+    pub(crate) fn set_code_block_actions(&self, actions: ZzClawCodeBlockActions) {
         *self.code_block_actions.borrow_mut() = Some(actions);
     }
 
-    pub(crate) fn set_image_policy(&self, policy: NyaMarkdownImagePolicy) {
+    pub(crate) fn set_image_policy(&self, policy: ZzClawMarkdownImagePolicy) {
         self.image_policy.set(policy);
     }
 
-    pub(crate) fn set_code_highlights(&self, highlights: NyaCodeHighlights) {
+    pub(crate) fn set_code_highlights(&self, highlights: ZzClawCodeHighlights) {
         let mut cache = self.code_highlighter.borrow_mut();
         if Arc::ptr_eq(&cache.highlights, &highlights) || cache.highlights == highlights {
             return;
@@ -354,10 +354,10 @@ impl NyaTextState {
     }
 }
 
-fn text_document(format: NyaTextFormat, source: &str) -> String {
+fn text_document(format: ZzClawTextFormat, source: &str) -> String {
     match format {
-        NyaTextFormat::Markdown => source.to_string(),
-        NyaTextFormat::Plain | NyaTextFormat::Code => {
+        ZzClawTextFormat::Markdown => source.to_string(),
+        ZzClawTextFormat::Plain | ZzClawTextFormat::Code => {
             let longest = source
                 .split(|ch| ch != '`')
                 .map(str::len)
@@ -371,8 +371,8 @@ fn text_document(format: NyaTextFormat, source: &str) -> String {
     }
 }
 
-fn document_content(format: NyaTextFormat, document: &str) -> &str {
-    if format == NyaTextFormat::Markdown {
+fn document_content(format: ZzClawTextFormat, document: &str) -> &str {
+    if format == ZzClawTextFormat::Markdown {
         document
     } else {
         document.split_once('\n').map_or("", |(_, content)| content)
@@ -380,15 +380,15 @@ fn document_content(format: NyaTextFormat, document: &str) -> &str {
 }
 
 #[derive(Clone)]
-pub struct NyaTextStyle(TextViewStyle, bool);
+pub struct ZzClawTextStyle(TextViewStyle, bool);
 
-impl Default for NyaTextStyle {
+impl Default for ZzClawTextStyle {
     fn default() -> Self {
         Self(TextViewStyle::default(), true)
     }
 }
 
-impl NyaTextStyle {
+impl ZzClawTextStyle {
     pub(crate) fn themed(cx: &App) -> Self {
         Self(
             TextViewStyle::from_theme(&gpui_base::Theme::global(cx)),
@@ -530,12 +530,12 @@ impl NyaTextStyle {
 
 /// One scope per semantic conversation, shared by all its text surfaces.
 #[derive(Clone, Default)]
-pub struct NyaTextScope(
-    Rc<RefCell<Vec<NyaTextState>>>,
+pub struct ZzClawTextScope(
+    Rc<RefCell<Vec<ZzClawTextState>>>,
     Rc<Cell<Option<(gpui::EntityId, gpui::EntityId)>>>,
 );
 
-impl NyaTextScope {
+impl ZzClawTextScope {
     /// Keep keyboard copy consistent with the conversation's context menu.
     /// Root continues to own the window gesture and modal selection scopes.
     pub fn wrap(&self, element: impl IntoElement) -> impl IntoElement {
@@ -589,7 +589,7 @@ impl NyaTextScope {
             })
     }
 
-    pub fn replace_members(&self, members: Vec<NyaTextState>) {
+    pub fn replace_members(&self, members: Vec<ZzClawTextState>) {
         if let Some((first, last)) = self.1.get()
             && (!members.iter().any(|state| state.inner.entity_id() == first)
                 || !members.iter().any(|state| state.inner.entity_id() == last))
@@ -673,12 +673,12 @@ impl NyaTextScope {
     }
 }
 
-pub type NyaCodeHighlights = Arc<[(Range<usize>, HighlightStyle)]>;
+pub type ZzClawCodeHighlights = Arc<[(Range<usize>, HighlightStyle)]>;
 
 type CodeHighlighter = Arc<dyn Fn(&CodeBlock) -> Vec<(Range<usize>, HighlightStyle)> + Send + Sync>;
 
 struct CodeHighlightCache {
-    highlights: NyaCodeHighlights,
+    highlights: ZzClawCodeHighlights,
     highlighter: CodeHighlighter,
 }
 

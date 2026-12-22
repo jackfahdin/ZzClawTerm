@@ -41,7 +41,7 @@ impl ZzClawTermApp {
             self.shell.set_status(message.clone());
             self.notify_operation(
                 "shell-arguments",
-                zzclawterm_ui::notification::NyaNotificationKind::Error,
+                zzclawterm_ui::notification::ZzClawNotificationKind::Error,
                 message,
                 cx,
             );
@@ -299,7 +299,7 @@ impl ZzClawTermApp {
                 self.shell.set_status(message.clone());
                 self.notify_operation(
                     "rdp-backend",
-                    zzclawterm_ui::notification::NyaNotificationKind::Error,
+                    zzclawterm_ui::notification::ZzClawNotificationKind::Error,
                     message,
                     cx,
                 );
@@ -496,7 +496,7 @@ impl ZzClawTermApp {
                             app.shell.set_status(error.clone());
                             app.notify_operation(
                                 "remote-route",
-                                zzclawterm_ui::notification::NyaNotificationKind::Error,
+                                zzclawterm_ui::notification::ZzClawNotificationKind::Error,
                                 error,
                                 cx,
                             );
@@ -623,7 +623,7 @@ impl ZzClawTermApp {
                         self.shell.set_status(message.clone());
                         self.notify_operation(
                             "shell-arguments",
-                            zzclawterm_ui::notification::NyaNotificationKind::Error,
+                            zzclawterm_ui::notification::ZzClawNotificationKind::Error,
                             message,
                             cx,
                         );

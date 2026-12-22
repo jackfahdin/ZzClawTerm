@@ -9,8 +9,8 @@ use zzclawterm_core::WorkspaceId;
 use zzclawterm_core::plugins::native::NativeComponentId;
 use zzclawterm_core::x11::{X11Connection, X11Error, X11PreparationChoice};
 use zzclawterm_plugin_host::native::{NativeAction, NativeService};
-use zzclawterm_ui::NyaDialogWindowExt;
-use zzclawterm_ui::notification::NyaNotificationKind;
+use zzclawterm_ui::ZzClawDialogWindowExt;
+use zzclawterm_ui::notification::ZzClawNotificationKind;
 use zzclawterm_x11::manager::{StartContext, X11ServerManager};
 use rust_i18n::t;
 use std::sync::{Arc, mpsc};
@@ -51,9 +51,9 @@ impl X11Service {
                                     app.shell.main_window().map(Into::into),
                                     "x11-installed",
                                     if result.is_ok() {
-                                        NyaNotificationKind::Success
+                                        ZzClawNotificationKind::Success
                                     } else {
-                                        NyaNotificationKind::Error
+                                        ZzClawNotificationKind::Error
                                     },
                                     match result {
                                         Ok(()) => t!("x11.installedRetry").to_string(),
@@ -73,7 +73,7 @@ impl X11Service {
                         // workspace must not strand another workspace's request.
                         let mut shown: Option<(
                             gpui::WeakEntity<ZzClawTermApp>,
-                            zzclawterm_ui::NyaDialogHandle,
+                            zzclawterm_ui::ZzClawDialogHandle,
                         )> = None;
                         let (choice_tx, choice_rx) = mpsc::channel();
                         while !context.cancelled() {

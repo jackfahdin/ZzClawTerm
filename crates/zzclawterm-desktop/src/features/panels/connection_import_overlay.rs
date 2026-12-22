@@ -6,7 +6,7 @@ use gpui::{
     AnyElement, App, ClickEvent, Context, DragMoveEvent, ExternalPaths, FontWeight, IntoElement,
     KeyDownEvent, SharedString, Window, div, prelude::*, px, rgb, svg,
 };
-use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaDialogWindowExt as _, NyaInputShell};
+use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawDialogWindowExt as _, ZzClawInputShell};
 
 use crate::features::connections::MobaImportSlot;
 use crate::features::{ZzClawTermApp, text_inputs::TextInputSetup, view_widgets::zzclawterm_app_icon};
@@ -64,7 +64,7 @@ impl ZzClawTermApp {
                     })),
             )
             .child(
-                NyaInputShell::new("mobaxterm-password.value", &field)
+                ZzClawInputShell::new("mobaxterm-password.value", &field)
                     .height(px(36.))
                     .on_key_down(cx.listener(|app, event: &KeyDownEvent, window, cx| {
                         if event.keystroke.modifiers.platform
@@ -90,11 +90,11 @@ impl ZzClawTermApp {
             )
             .child(
                 div().flex().justify_end().child(
-                    NyaButton::new(
+                    ZzClawButton::new(
                         "mobaxterm-password-skip",
                         t!("savedConnections.mobaxtermSkipEncrypted").to_string(),
                     )
-                    .variant(NyaButtonVariant::Secondary)
+                    .variant(ZzClawButtonVariant::Secondary)
                     .height(px(self.effective_ui_metrics().form_control_height()))
                     .on_click(
                         cx.listener(|app, _, window, cx| {
@@ -148,7 +148,7 @@ impl ZzClawTermApp {
                     .child(t!("savedConnections.windtermMasterPasswordDesc")),
             )
             .child(
-                NyaInputShell::new("windterm-password.value", &field)
+                ZzClawInputShell::new("windterm-password.value", &field)
                     .height(px(36.))
                     .on_key_down(cx.listener(|app, event: &KeyDownEvent, window, cx| {
                         if event.keystroke.modifiers.platform
@@ -501,22 +501,22 @@ impl ZzClawTermApp {
                     .justify_end()
                     .gap_2()
                     .child(
-                        NyaButton::new(
+                        ZzClawButton::new(
                             "mobaxterm-import-cancel",
                             t!("savedConnections.mobaxtermCancel").to_string(),
                         )
-                        .variant(NyaButtonVariant::Secondary)
+                        .variant(ZzClawButtonVariant::Secondary)
                         .height(px(self.effective_ui_metrics().form_control_height()))
                         .on_click(cx.listener(|app, _, window, cx| {
                             app.cancel_mobaxterm_import(window, cx);
                         })),
                     )
                     .child(
-                        NyaButton::new(
+                        ZzClawButton::new(
                             "mobaxterm-import-start",
                             t!("savedConnections.mobaxtermImport").to_string(),
                         )
-                        .variant(NyaButtonVariant::Primary)
+                        .variant(ZzClawButtonVariant::Primary)
                         .height(px(self.effective_ui_metrics().form_control_height()))
                         .disabled(!ready)
                         .on_click(cx.listener(|app, _, window, cx| {
@@ -658,11 +658,11 @@ impl ZzClawTermApp {
                     .justify_end()
                     .gap_2()
                     .child(
-                        NyaButton::new(
+                        ZzClawButton::new(
                             browse_id,
                             t!("savedConnections.mobaxtermBrowse").to_string(),
                         )
-                        .variant(NyaButtonVariant::Secondary)
+                        .variant(ZzClawButtonVariant::Secondary)
                         .height(px(30.))
                         .on_click(cx.listener(
                             move |app, _, window, cx| match slot {
@@ -676,8 +676,8 @@ impl ZzClawTermApp {
                         )),
                     )
                     .child(
-                        NyaButton::new(clear_id, t!("savedConnections.mobaxtermClear").to_string())
-                            .variant(NyaButtonVariant::Secondary)
+                        ZzClawButton::new(clear_id, t!("savedConnections.mobaxtermClear").to_string())
+                            .variant(ZzClawButtonVariant::Secondary)
                             .height(px(30.))
                             .disabled(!has_path)
                             .on_click(cx.listener(move |app, _, _, cx| {

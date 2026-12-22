@@ -139,7 +139,7 @@ fn saved_rdp_retry_rebuilds_target_and_drops_previous_inline_password() {
 #[test]
 fn saved_rdp_retry_keeps_the_password_entered_in_its_prompt() {
     use gpui::{AppContext as _, Context, IntoElement, Render, TestAppContext, Window};
-    use zzclawterm_ui::{NyaDialogWindowExt as _, nya_root};
+    use zzclawterm_ui::{ZzClawDialogWindowExt as _, nya_root};
 
     use crate::features::test_support::app_with_visible_local_session;
     use crate::models::SessionLaunchConfig;
@@ -528,7 +528,7 @@ fn an_unmeasured_panel_holds_the_connect_and_the_first_measurement_sizes_it() {
 fn vnc_auth_retry_without_password_opens_and_cancels_dialog_without_leasing_root() {
     use gpui::{AppContext as _, Context, IntoElement, Render, TestAppContext, Window};
     use zzclawterm_core::test_support::TestTempDir;
-    use zzclawterm_ui::{NyaDialogWindowExt as _, nya_root};
+    use zzclawterm_ui::{ZzClawDialogWindowExt as _, nya_root};
 
     use crate::features::test_support::app_with_visible_local_session;
     use crate::models::SessionLaunchConfig;
@@ -655,7 +655,7 @@ fn vnc_password_prompts_follow_the_security_policy() {
 fn vnc_authentication_failure_prompts_for_a_missing_password() {
     use gpui::{AppContext as _, Context, IntoElement, Render, TestAppContext, Window};
     use zzclawterm_core::test_support::TestTempDir;
-    use zzclawterm_ui::{NyaDialogWindowExt as _, nya_root};
+    use zzclawterm_ui::{ZzClawDialogWindowExt as _, nya_root};
 
     use crate::features::test_support::app_with_visible_local_session;
     use crate::models::SessionLaunchConfig;
@@ -752,7 +752,7 @@ fn vnc_rejected_source_connection_password_does_not_prompt() {
 fn assert_vnc_authentication_failure_reports_the_error(password: Option<&str>, source: bool) {
     use gpui::{AppContext as _, Context, IntoElement, Render, TestAppContext, Window};
     use zzclawterm_core::test_support::TestTempDir;
-    use zzclawterm_ui::{NyaDialogWindowExt as _, nya_root};
+    use zzclawterm_ui::{ZzClawDialogWindowExt as _, nya_root};
 
     use crate::features::test_support::app_with_visible_local_session;
     use crate::models::SessionLaunchConfig;

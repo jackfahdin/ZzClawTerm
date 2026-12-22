@@ -2,7 +2,7 @@
 //!
 //! Five features open a child window: settings, the connection editor, the quick
 //! command editor, the remote text editor, and the external-editor sync prompt.
-//! Each used to carry its own `Option<NyaWindowHandle>` plus an `open_pending`
+//! Each used to carry its own `Option<ZzClawWindowHandle>` plus an `open_pending`
 //! bool, with four different vocabularies for the same four transitions.
 //! `ChildWindowSlot` is that state, once.
 //!
@@ -14,16 +14,16 @@
 
 use gpui::{App, Entity};
 
-use crate::root::NyaWindowHandle;
+use crate::root::ZzClawWindowHandle;
 
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 pub struct ChildWindowSlot {
-    window: Option<NyaWindowHandle>,
+    window: Option<ZzClawWindowHandle>,
     open_pending: bool,
 }
 
 impl ChildWindowSlot {
-    pub fn handle(&self) -> Option<NyaWindowHandle> {
+    pub fn handle(&self) -> Option<ZzClawWindowHandle> {
         self.window
     }
 
@@ -56,7 +56,7 @@ impl ChildWindowSlot {
         self.open_pending = false;
     }
 
-    pub fn finish_open(&mut self, handle: NyaWindowHandle) {
+    pub fn finish_open(&mut self, handle: ZzClawWindowHandle) {
         self.window = Some(handle);
         self.open_pending = false;
     }
@@ -76,7 +76,7 @@ impl ChildWindowSlot {
     ///
     /// A deferred callback can outlive the window it captured, so it must not
     /// clear a newer window that replaced it. Returns whether anything changed.
-    pub fn clear_if(&mut self, handle: NyaWindowHandle) -> bool {
+    pub fn clear_if(&mut self, handle: ZzClawWindowHandle) -> bool {
         if self.window != Some(handle) {
             return false;
         }
@@ -107,7 +107,7 @@ impl ChildWindowSlot {
 /// the user cannot reach cannot ask to be flashed.
 pub fn activate_child_window<T: 'static>(
     owner: &Entity<T>,
-    handle: NyaWindowHandle,
+    handle: ZzClawWindowHandle,
     slot: impl Fn(&mut T) -> Option<&mut ChildWindowSlot> + 'static,
     cx: &mut App,
 ) {

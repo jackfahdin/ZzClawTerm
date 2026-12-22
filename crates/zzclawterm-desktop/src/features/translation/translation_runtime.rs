@@ -4,8 +4,8 @@ use futures::StreamExt as _;
 use gpui::{Context, IntoElement, SharedString, Window, div, prelude::*, px, rgb};
 use zzclawterm_core::TranslationSettings;
 use zzclawterm_store::StoreDomain;
-use zzclawterm_ui::NyaDialogWindowExt as _;
-use zzclawterm_ui::NyaScrollable;
+use zzclawterm_ui::ZzClawDialogWindowExt as _;
+use zzclawterm_ui::ZzClawScrollable;
 
 use crate::features::ZzClawTermApp;
 use crate::http::translation::translate_text;

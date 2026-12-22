@@ -9,7 +9,7 @@
 //! Text and JSON previews retain a `RemoteTextEditor` in read-only mode (the shared
 //! selectable/copyable surface), kept as an entity across frames and reconciled
 //! to the active tab in render, because GPUI entities must not be constructed in
-//! a render path on every frame. Markdown keeps a separate `NyaTextState`, updated
+//! a render path on every frame. Markdown keeps a separate `ZzClawTextState`, updated
 //! by app notifications so parsing never starts from render. Delimited previews use a virtualized
 //! `uniform_list` so a large grid is never materialized into thousands of
 //! elements per frame.
@@ -27,8 +27,8 @@ use gpui::{
     SharedString, Subscription, UniformListScrollHandle, Window, div, prelude::*, px, rgb,
     uniform_list,
 };
-use zzclawterm_ui::text::{NyaTextFormat, NyaTextState};
-use zzclawterm_ui::{NyaScrollable, NyaWindowHandle, nya_root};
+use zzclawterm_ui::text::{ZzClawTextFormat, ZzClawTextState};
+use zzclawterm_ui::{ZzClawScrollable, ZzClawWindowHandle, nya_root};
 
 use crate::features::transfers::RemoteTextEditor;
 use crate::features::{
@@ -60,7 +60,7 @@ pub(super) struct RemoteFilePreviewWindow {
 
 struct MarkdownPreview {
     tab_id: String,
-    text: NyaTextState,
+    text: ZzClawTextState,
     _layout_subscription: Subscription,
 }
 
@@ -119,7 +119,7 @@ impl RemoteFilePreviewWindow {
         if let Some(previous) = self.markdown_preview.take() {
             previous.text.invalidate_selection(cx);
         }
-        let text = NyaTextState::new(NyaTextFormat::Markdown, &source, cx);
+        let text = ZzClawTextState::new(ZzClawTextFormat::Markdown, &source, cx);
         let subscription = text.observe_layout(cx, |_, cx| cx.notify());
         self.markdown_preview = Some(MarkdownPreview {
             tab_id,
@@ -692,7 +692,7 @@ fn open_remote_file_preview_window_now_from_app(app: Entity<ZzClawTermApp>, cx: 
     let options = child_window_options(&spec, parent, cx);
     let close_app = app.clone();
     let view_app = app.clone();
-    let result: anyhow::Result<NyaWindowHandle> =
+    let result: anyhow::Result<ZzClawWindowHandle> =
         cx.open_window_sync(options, move |window, cx| {
             if let Some(parent) = parent {
                 zzclawterm_ui::sizing::inherit_window_metrics(parent.into(), window, cx);

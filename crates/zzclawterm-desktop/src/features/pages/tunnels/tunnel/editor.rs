@@ -8,7 +8,7 @@ use gpui::{App, ClickEvent, Context, FontWeight, IntoElement, SharedString, Wind
 use crate::features::{ZzClawTermApp, selects::NO_SELECTION_VALUE, text_inputs::TextInputSetup};
 use crate::models::{NetworkTunnelEditorField, NetworkTunnelEditorState};
 use zzclawterm_core::{ConnectionType, Group, SavedConnection};
-use zzclawterm_ui::{NyaNumberInputOptions, NyaSelectOption};
+use zzclawterm_ui::{ZzClawNumberInputOptions, ZzClawSelectOption};
 
 pub(in crate::features::pages::tunnels) fn network_tunnel_editor_content(
     palette: crate::theme::ThemePalette,
@@ -17,9 +17,9 @@ pub(in crate::features::pages::tunnels) fn network_tunnel_editor_content(
     cx: &mut Context<ZzClawTermApp>,
 ) -> impl IntoElement {
     let type_options = vec![
-        NyaSelectOption::new("local", t!("network.localTunnel")),
-        NyaSelectOption::new("remote", t!("network.remoteTunnel")),
-        NyaSelectOption::new("dynamic", t!("network.dynamicTunnel")),
+        ZzClawSelectOption::new("local", t!("network.localTunnel")),
+        ZzClawSelectOption::new("remote", t!("network.remoteTunnel")),
+        ZzClawSelectOption::new("dynamic", t!("network.dynamicTunnel")),
     ];
     let selected_type = match editor.tunnel_type.as_str() {
         "remote" => "remote",
@@ -27,7 +27,7 @@ pub(in crate::features::pages::tunnels) fn network_tunnel_editor_content(
         _ => "local",
     }
     .to_string();
-    let mut group_options = vec![NyaSelectOption::new(
+    let mut group_options = vec![ZzClawSelectOption::new(
         NO_SELECTION_VALUE,
         t!("network.ungrouped"),
     )];
@@ -35,14 +35,14 @@ pub(in crate::features::pages::tunnels) fn network_tunnel_editor_content(
         app.tunnel_state
             .tunnel_groups()
             .iter()
-            .map(|group| NyaSelectOption::new(group.id.clone(), group.name.clone())),
+            .map(|group| ZzClawSelectOption::new(group.id.clone(), group.name.clone())),
     );
     let selected_group = editor
         .group_id
         .clone()
         .filter(|id| group_options.iter().any(|option| option.value() == id))
         .unwrap_or_else(|| NO_SELECTION_VALUE.to_string());
-    let mut connection_options = vec![NyaSelectOption::new(
+    let mut connection_options = vec![ZzClawSelectOption::new(
         NO_SELECTION_VALUE,
         t!("network.connectionPickerPlaceholder"),
     )];
@@ -259,7 +259,7 @@ pub(in crate::features::pages::tunnels) fn tunnel_editor_input(
             .child(app.number_input_box(
                 format!("network.tunnel-editor.{}", tunnel_editor_field_key(field)),
                 &value,
-                NyaNumberInputOptions::default().range(1.0, 65535.0),
+                ZzClawNumberInputOptions::default().range(1.0, 65535.0),
                 cx,
             ))
             .into_any_element();
@@ -292,7 +292,7 @@ pub(in crate::features::pages::tunnels) fn tunnel_editor_selector<I>(
     palette: crate::theme::ThemePalette,
     id: I,
     label: impl Into<SharedString>,
-    options: Vec<NyaSelectOption>,
+    options: Vec<ZzClawSelectOption>,
     selected_value: String,
     cx: &mut Context<ZzClawTermApp>,
 ) -> impl IntoElement
@@ -308,7 +308,7 @@ fn tunnel_editor_selector_with_search<I>(
     palette: crate::theme::ThemePalette,
     id: I,
     label: impl Into<SharedString>,
-    options: Vec<NyaSelectOption>,
+    options: Vec<ZzClawSelectOption>,
     selected_value: String,
     search_placeholder: Option<SharedString>,
     cx: &mut Context<ZzClawTermApp>,
@@ -341,7 +341,7 @@ where
 fn ssh_connection_select_options(
     connections: &[SavedConnection],
     groups: &[Group],
-) -> Vec<NyaSelectOption> {
+) -> Vec<ZzClawSelectOption> {
     connections
         .iter()
         .filter_map(|connection| {
@@ -376,7 +376,7 @@ fn ssh_connection_select_options(
             .collect::<Vec<_>>()
             .join(" ");
             Some(
-                NyaSelectOption::new(connection.id.clone(), connection.name.clone())
+                ZzClawSelectOption::new(connection.id.clone(), connection.name.clone())
                     .search_text(search_text)
                     .subtitle(subtitle),
             )
@@ -490,7 +490,7 @@ pub(super) fn tunnel_editor_preview(editor: &NetworkTunnelEditorState) -> String
 #[cfg(test)]
 mod tests {
     use zzclawterm_core::{ConnectionType, Group, SavedConnection};
-    use zzclawterm_ui::NyaSelectOption;
+    use zzclawterm_ui::ZzClawSelectOption;
 
     use super::ssh_connection_select_options;
 
@@ -580,7 +580,7 @@ mod tests {
         assert_eq!(
             ssh_connection_select_options(&connections, &groups),
             vec![
-                NyaSelectOption::new("ssh-1", "Jump Gateway")
+                ZzClawSelectOption::new("ssh-1", "Jump Gateway")
                     .search_text("Jump Gateway 10.0.1.10 devops Branch A / Prod")
                     .subtitle("Branch A / Prod · 10.0.1.10:2222 · devops"),
             ]

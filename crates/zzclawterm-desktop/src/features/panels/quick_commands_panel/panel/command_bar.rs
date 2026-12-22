@@ -11,8 +11,8 @@ use gpui::{
 };
 use zzclawterm_core::QuickCommand;
 use zzclawterm_ui::{
-    NyaContextMenu, NyaDropdownMenu, NyaHoverCard, NyaMenuItem, NyaPopoverPlacement, NyaScrollable,
-    NyaSearchInput, NyaTooltip,
+    ZzClawContextMenu, ZzClawDropdownMenu, ZzClawHoverCard, ZzClawMenuItem, ZzClawPopoverPlacement, ZzClawScrollable,
+    ZzClawSearchInput, ZzClawTooltip,
 };
 use rust_i18n::t;
 
@@ -237,7 +237,7 @@ impl ZzClawTermApp {
             );
 
         let category_dropdown = div().flex_none().child(
-            NyaDropdownMenu::new("quick-command-bar-category")
+            ZzClawDropdownMenu::new("quick-command-bar-category")
                 .content(category_trigger_content)
                 .selected(category_filtered)
                 .tooltip(selected_category_label)
@@ -260,7 +260,7 @@ impl ZzClawTermApp {
                                 .map(|option| {
                                     let id = option.id.clone();
                                     let checked = option.id == selected_id;
-                                    NyaMenuItem::action(option.label)
+                                    ZzClawMenuItem::action(option.label)
                                         .checked(checked)
                                         .label_indent(px(option.depth as f32 * 12.))
                                         .status(option.count.to_string(), palette.text_dimmed)
@@ -353,7 +353,7 @@ impl ZzClawTermApp {
                 .cursor_pointer()
                 .hover(move |this| this.bg(rgb(palette.hover)).text_color(rgb(palette.text)))
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-                .tooltip(move |window, cx| NyaTooltip::new(tooltip_text.clone()).build(window, cx))
+                .tooltip(move |window, cx| ZzClawTooltip::new(tooltip_text.clone()).build(window, cx))
                 .on_click(cx.listener(|this, _, window, cx| {
                     this.toggle_quick_command_bar_overflow_popup(window, cx);
                 }))
@@ -491,7 +491,7 @@ impl ZzClawTermApp {
                 }),
             ));
 
-        NyaContextMenu::new_dynamic(bar_row, move |_, cx| {
+        ZzClawContextMenu::new_dynamic(bar_row, move |_, cx| {
             bar_menu_app
                 .update(cx, |app, cx| {
                     app.quick_command_extended_context_menu_items(
@@ -596,7 +596,7 @@ impl ZzClawTermApp {
                         }),
                 );
 
-            let hover_wrapped = NyaHoverCard::new(
+            let hover_wrapped = ZzClawHoverCard::new(
                 format!("quick-command-bar-hover-{command_id}"),
                 chip_trigger,
                 quick_command_hover_card(
@@ -607,7 +607,7 @@ impl ZzClawTermApp {
                     cx.entity().downgrade(),
                 ),
             )
-            .placement(NyaPopoverPlacement::Top)
+            .placement(ZzClawPopoverPlacement::Top)
             .appearance(false)
             .into_any_element();
 
@@ -892,7 +892,7 @@ impl ZzClawTermApp {
                     this.child(quick_command_pin_mark(palette, 10.))
                 });
 
-            let hover_row = NyaHoverCard::new(
+            let hover_row = ZzClawHoverCard::new(
                 format!("quick-command-bar-popup-hover-{command_id}"),
                 row_trigger,
                 quick_command_hover_card(
@@ -904,7 +904,7 @@ impl ZzClawTermApp {
                 ),
             )
             .flexible_trigger()
-            .placement(NyaPopoverPlacement::Left)
+            .placement(ZzClawPopoverPlacement::Left)
             .offset(px(12.))
             .open_delay(Duration::from_millis(320))
             .appearance(false)
@@ -926,7 +926,7 @@ impl ZzClawTermApp {
                     .flex()
                     .items_center()
                     .child(
-                        NyaSearchInput::new("quick-command-bar-popup-search", &search_field)
+                        ZzClawSearchInput::new("quick-command-bar-popup-search", &search_field)
                             .compact()
                             .bare()
                             .on_key_down(cx.listener(
@@ -947,7 +947,7 @@ impl ZzClawTermApp {
                     ),
             );
 
-        let popup_list_area = NyaContextMenu::new_dynamic(
+        let popup_list_area = ZzClawContextMenu::new_dynamic(
             div()
                 .id("quick-command-bar-popup-list-pane")
                 .capture_any_mouse_down(move |event, _, _| {
@@ -997,8 +997,8 @@ impl ZzClawTermApp {
 
         // Dismiss on outside press during Bubble phase rather than `on_mouse_down_out`
         // (which runs in Capture phase). Higher-priority `POPUP_PRIORITY` surfaces
-        // spawned from rows inside this popup—such as `NyaHoverCard` (copy button) and
-        // `NyaContextMenu`—stop mouse-down propagation in Bubble phase first, so
+        // spawned from rows inside this popup—such as `ZzClawHoverCard` (copy button) and
+        // `ZzClawContextMenu`—stop mouse-down propagation in Bubble phase first, so
         // clicking inside them completes `on_click` without unmounting the popup.
         let popup_bounds = Rc::new(Cell::new(None::<Bounds<Pixels>>));
         let popup_bounds_for_prepaint = popup_bounds.clone();

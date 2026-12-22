@@ -7,7 +7,7 @@ use zzclawterm_core::models::port_scan::{
     PortScanGroup, PortScanGroupKind, PortScanSettings, PortSpecError, parse_port_spec,
     port_service_name,
 };
-use zzclawterm_ui::NyaSelectOption;
+use zzclawterm_ui::ZzClawSelectOption;
 use rust_i18n::t;
 
 /// Selector label: presets are translated, user groups carry their own name.
@@ -19,11 +19,11 @@ pub fn group_label(group: &PortScanGroup) -> String {
 }
 
 /// Selector options: the six presets, then the user's own groups.
-pub fn group_options(settings: &PortScanSettings) -> Vec<NyaSelectOption> {
+pub fn group_options(settings: &PortScanSettings) -> Vec<ZzClawSelectOption> {
     settings
         .groups()
         .iter()
-        .map(|group| NyaSelectOption::new(group.id().to_string(), group_label(group)))
+        .map(|group| ZzClawSelectOption::new(group.id().to_string(), group_label(group)))
         .collect()
 }
 

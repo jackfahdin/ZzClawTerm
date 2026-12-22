@@ -1,5 +1,5 @@
 use gpui::{AnyElement, App, ClickEvent, IntoElement, Window, div, prelude::*, rgb};
-use zzclawterm_ui::{NyaButton, NyaButtonVariant, ThemePalette};
+use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ThemePalette};
 use rust_i18n::t;
 
 pub fn note_chip(
@@ -12,7 +12,7 @@ pub fn note_chip(
         .flex()
         .items_center()
         .child(
-            NyaButton::new(
+            ZzClawButton::new(
                 format!("ai-note-open-{id}"),
                 format!("#{}", zzclawterm_core::truncate_preview(title, 22)),
             )
@@ -21,10 +21,10 @@ pub fn note_chip(
             .on_click(open),
         )
         .child(
-            NyaButton::new(format!("ai-note-remove-{id}"), "×")
+            ZzClawButton::new(format!("ai-note-remove-{id}"), "×")
                 .small()
                 .compact()
-                .variant(NyaButtonVariant::Ghost)
+                .variant(ZzClawButtonVariant::Ghost)
                 .tooltip(t!("common.remove"))
                 .on_click(remove),
         )

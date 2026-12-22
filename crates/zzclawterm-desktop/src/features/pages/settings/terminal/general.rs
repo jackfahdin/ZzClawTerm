@@ -9,7 +9,7 @@ use gpui::{
     App, ClickEvent, Context, FontWeight, IntoElement, SharedString, Window, div, prelude::*, px,
     rgb,
 };
-use zzclawterm_ui::NyaSelectOption;
+use zzclawterm_ui::ZzClawSelectOption;
 use zzclawterm_ui::presentation::forms::caption_with_help;
 
 use crate::features::pages::settings::panel::SettingsPanel;
@@ -156,15 +156,15 @@ impl SettingsPanel {
                                 self.settings_select_control(
                                     "settings.terminal.keep-alive-mode",
                                     vec![
-                                        NyaSelectOption::new(
+                                        ZzClawSelectOption::new(
                                             "compatible",
                                             t!("settings.keepAliveModeCompatible"),
                                         ),
-                                        NyaSelectOption::new(
+                                        ZzClawSelectOption::new(
                                             "strict",
                                             t!("settings.keepAliveModeStrict"),
                                         ),
-                                        NyaSelectOption::new(
+                                        ZzClawSelectOption::new(
                                             "disabled",
                                             t!("settings.keepAliveModeDisabled"),
                                         ),
@@ -202,11 +202,11 @@ impl SettingsPanel {
                                     "settings.terminal.x11-mode",
                                     {
                                         let mut modes = vec![
-                                            NyaSelectOption::new("auto", t!("x11.auto")),
-                                            NyaSelectOption::new("external", t!("x11.external")),
+                                            ZzClawSelectOption::new("auto", t!("x11.auto")),
+                                            ZzClawSelectOption::new("external", t!("x11.external")),
                                         ];
                                         if cfg!(all(windows, target_arch = "x86_64")) {
-                                            modes.push(NyaSelectOption::new(
+                                            modes.push(ZzClawSelectOption::new(
                                                 "managed",
                                                 t!("x11.managed"),
                                             ));
@@ -321,11 +321,11 @@ impl SettingsPanel {
                                 self.settings_select_control(
                                     "settings.terminal.wrap-mode",
                                     vec![
-                                        NyaSelectOption::new(
+                                        ZzClawSelectOption::new(
                                             "character",
                                             t!("settings.terminalWrapCharacter"),
                                         ),
-                                        NyaSelectOption::new(
+                                        ZzClawSelectOption::new(
                                             "none",
                                             t!("settings.terminalWrapNone"),
                                         ),
@@ -482,7 +482,7 @@ impl SettingsPanel {
                                 zzclawterm_core::character_encoding::CharacterEncoding::ALL
                                     .into_iter()
                                     .map(|encoding| {
-                                        NyaSelectOption::new(encoding.label(), encoding.label())
+                                        ZzClawSelectOption::new(encoding.label(), encoding.label())
                                     })
                                     .collect(),
                                 encoding,

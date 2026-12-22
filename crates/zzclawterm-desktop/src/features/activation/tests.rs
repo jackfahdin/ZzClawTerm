@@ -84,7 +84,7 @@ fn external_queue_waits_for_restoration_unlock_and_dialogs_and_cancel_keeps_the_
     use crate::test_support::{TestAppCleanup, TestConfigDir};
     use gpui::{AppContext as _, TestAppContext};
     use zzclawterm_core::{ActivationRequest, SavedConnection};
-    use zzclawterm_ui::NyaDialogWindowExt as _;
+    use zzclawterm_ui::ZzClawDialogWindowExt as _;
 
     let root = TestConfigDir::new("zzclawterm-external-queue");
     let mut cx = TestAppContext::single();
@@ -160,7 +160,7 @@ fn activation_clock_pumps_requests_without_leasing_the_component_root() {
     use crate::test_support::{TestAppCleanup, TestConfigDir};
     use gpui::{AppContext as _, TestAppContext};
     use zzclawterm_core::{ActivationRequest, SavedConnection};
-    use zzclawterm_ui::NyaDialogWindowExt as _;
+    use zzclawterm_ui::ZzClawDialogWindowExt as _;
 
     let root = TestConfigDir::new("zzclawterm-external-clock");
     let mut cx = TestAppContext::single();

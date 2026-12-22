@@ -3,7 +3,7 @@ use gpui::{
     TestAppContext, VisualTestContext, Window, div, prelude::*, px,
 };
 use zzclawterm_core::{InternalEditorDisplay, RestorableOpenTab};
-use zzclawterm_ui::{NyaInput, nya_root};
+use zzclawterm_ui::{ZzClawInput, nya_root};
 
 use crate::entities::startup_restore::StartupRestoreFocusHandoff;
 use crate::features::ZzClawTermApp;
@@ -47,7 +47,7 @@ impl Render for FocusHost {
                 .child(div().track_focus(app.session.prompt_credential_focus()))
                 .child(div().track_focus(&self.list_focus))
                 .children(
-                    search.map(|field| div().w(px(200.)).h(px(32.)).child(NyaInput::new(&field))),
+                    search.map(|field| div().w(px(200.)).h(px(32.)).child(ZzClawInput::new(&field))),
                 )
                 .children(surface)
         })

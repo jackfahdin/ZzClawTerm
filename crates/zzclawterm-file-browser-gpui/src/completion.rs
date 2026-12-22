@@ -2,7 +2,7 @@ use gpui::{
     App, IntoElement, MouseButton, ScrollHandle, SharedString, Window, div, prelude::*, px, rgb,
 };
 use zzclawterm_files::sftp::RemoteFilePath;
-use zzclawterm_ui::{NyaScrollable, ThemePalette};
+use zzclawterm_ui::{ZzClawScrollable, ThemePalette};
 use std::rc::Rc;
 use std::sync::Arc;
 

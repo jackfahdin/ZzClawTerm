@@ -22,7 +22,7 @@ impl TransferPanel {
                     // Overlay scrollbars only consume left presses. Exclude their tracks
                     // before either the underlying row or the background sees the click.
                     let browser = &snapshot.browser;
-                    let width = zzclawterm_ui::NyaHorizontalScrollbar::height();
+                    let width = zzclawterm_ui::ZzClawHorizontalScrollbar::height();
                     let tree = browser.view_mode == zzclawterm_core::TransferBrowserViewMode::Tree;
                     let vertical = if tree {
                         &browser.tree.scroll

@@ -5,7 +5,7 @@ use gpui::{
     StatefulInteractiveElement as _, Styled as _, Window, div, prelude::FluentBuilder as _, px,
     rgb,
 };
-use zzclawterm_ui::{NyaCompactMenuRow, NyaFocusTrap, NyaScrollable};
+use zzclawterm_ui::{ZzClawCompactMenuRow, ZzClawFocusTrap, ZzClawScrollable};
 
 use crate::features::ZzClawTermApp;
 use crate::models::TransferBrowserFavoritesMenuState;
@@ -88,7 +88,7 @@ impl ZzClawTermApp {
             let remove_path = path.clone();
             let menu_focus = state.focus.clone();
             list = list.child(
-                NyaCompactMenuRow::new(
+                ZzClawCompactMenuRow::new(
                     format!("transfer-browser-favorite-menu-item-{path}"),
                     path,
                     "icons/session/folder-open.svg",
@@ -179,7 +179,7 @@ impl ZzClawTermApp {
                     .on_key_down(|_, _, cx| cx.stop_propagation())
                     .on_click(|_, _, cx| cx.stop_propagation())
                     .on_aux_click(|_, _, cx| cx.stop_propagation())
-                    .child(NyaCompactMenuRow::new(
+                    .child(ZzClawCompactMenuRow::new(
                         "transfer-browser-favorite-menu-add-current",
                         t!("fileExplorer.addCurrentDirToFavorites"),
                         "icons/star.svg",

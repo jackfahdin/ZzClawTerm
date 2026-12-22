@@ -1,5 +1,5 @@
 use gpui::{Context, IntoElement, SharedString, prelude::*};
-use zzclawterm_ui::{NyaButton, NyaSelectOption};
+use zzclawterm_ui::{ZzClawButton, ZzClawSelectOption};
 use rust_i18n::t;
 
 use crate::features::pages::settings::global_search::item as settings_search_item;
@@ -28,14 +28,14 @@ fn git_bash_path(path: &std::ffi::OsStr) -> String {
     r"C:\Program Files\Git\bin\bash.exe".to_owned()
 }
 
-fn shell_presets(selected: &str) -> Vec<NyaSelectOption> {
-    let mut options = vec![NyaSelectOption::new("", t!("settings.localShellSystem"))];
+fn shell_presets(selected: &str) -> Vec<ZzClawSelectOption> {
+    let mut options = vec![ZzClawSelectOption::new("", t!("settings.localShellSystem"))];
     #[cfg(windows)]
     options.extend([
-        NyaSelectOption::new("cmd.exe", t!("dialog.shellCmd")),
-        NyaSelectOption::new("powershell.exe", "Windows PowerShell"),
-        NyaSelectOption::new("pwsh.exe", "PowerShell 7"),
-        NyaSelectOption::new(
+        ZzClawSelectOption::new("cmd.exe", t!("dialog.shellCmd")),
+        ZzClawSelectOption::new("powershell.exe", "Windows PowerShell"),
+        ZzClawSelectOption::new("pwsh.exe", "PowerShell 7"),
+        ZzClawSelectOption::new(
             {
                 static BASH: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| {
                     git_bash_path(&std::env::var_os("PATH").unwrap_or_default())
@@ -44,17 +44,17 @@ fn shell_presets(selected: &str) -> Vec<NyaSelectOption> {
             },
             "Git Bash",
         ),
-        NyaSelectOption::new("wsl.exe", t!("dialog.shellWsl")),
-        NyaSelectOption::new("wt.exe", t!("dialog.shellWindowsTerminal")),
+        ZzClawSelectOption::new("wsl.exe", t!("dialog.shellWsl")),
+        ZzClawSelectOption::new("wt.exe", t!("dialog.shellWindowsTerminal")),
     ]);
     #[cfg(not(windows))]
     options.extend([
-        NyaSelectOption::new("bash", "Bash"),
-        NyaSelectOption::new("zsh", "Zsh"),
-        NyaSelectOption::new("fish", "Fish"),
+        ZzClawSelectOption::new("bash", "Bash"),
+        ZzClawSelectOption::new("zsh", "Zsh"),
+        ZzClawSelectOption::new("fish", "Fish"),
     ]);
     if !options.iter().any(|option| option.value() == selected) {
-        options.push(NyaSelectOption::new(
+        options.push(ZzClawSelectOption::new(
             selected,
             t!("settings.localShellCustom"),
         ));
@@ -110,7 +110,7 @@ impl SettingsPanel {
                             settings_input_action_control(
                                 320.,
                                 path,
-                                NyaButton::new(
+                                ZzClawButton::new(
                                     "settings-local-shell-browse",
                                     t!("settings.browse"),
                                 )

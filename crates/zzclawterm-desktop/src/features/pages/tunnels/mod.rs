@@ -8,7 +8,7 @@ use gpui::{
 use std::collections::HashMap;
 
 use crate::models::NetworkTab;
-use zzclawterm_ui::{NyaScrollable, NyaTabItem, NyaTabs};
+use zzclawterm_ui::{ZzClawScrollable, ZzClawTabItem, ZzClawTabs};
 
 use super::super::ZzClawTermApp;
 
@@ -111,10 +111,10 @@ impl ZzClawTermApp {
                         .flex_col()
                         // TabsList grid-cols-2 h-8
                         .child(
-                            NyaTabs::new("network-tabs")
+                            ZzClawTabs::new("network-tabs")
                                 .items([
-                                    NyaTabItem::new(t!("network.tunnels").to_string()),
-                                    NyaTabItem::new(t!("network.proxy").to_string()),
+                                    ZzClawTabItem::new(t!("network.tunnels").to_string()),
+                                    ZzClawTabItem::new(t!("network.proxy").to_string()),
                                 ])
                                 .selected_index(
                                     if self.connection_state.network_tab_is(NetworkTab::Tunnels) {

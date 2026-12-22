@@ -1,10 +1,10 @@
 use super::{FormatState, MarkdownCommand, MarkdownEditError, formatting_state, markdown_edit};
-use zzclawterm_ui::document_editor::NyaDocumentEdit;
-use zzclawterm_ui::markdown::navigation::{NyaMarkdownNode, NyaMarkdownNodeType, NyaMarkdownSyntax};
+use zzclawterm_ui::document_editor::ZzClawDocumentEdit;
+use zzclawterm_ui::markdown::navigation::{ZzClawMarkdownNode, ZzClawMarkdownNodeType, ZzClawMarkdownSyntax};
 use std::{ops::Range, sync::Arc};
 
-fn syntax(source: &str, nodes: Vec<NyaMarkdownNode>) -> NyaMarkdownSyntax {
-    NyaMarkdownSyntax {
+fn syntax(source: &str, nodes: Vec<ZzClawMarkdownNode>) -> ZzClawMarkdownSyntax {
+    ZzClawMarkdownSyntax {
         token: 1,
         source: Arc::from(source),
         nodes: nodes.into(),
@@ -12,10 +12,10 @@ fn syntax(source: &str, nodes: Vec<NyaMarkdownNode>) -> NyaMarkdownSyntax {
     }
 }
 fn node(
-    node_type: NyaMarkdownNodeType,
+    node_type: ZzClawMarkdownNodeType,
     source_range: Range<usize>,
     content_range: Range<usize>,
-) -> NyaMarkdownNode {
+) -> ZzClawMarkdownNode {
     let marker_ranges = [
         source_range.start..content_range.start,
         content_range.end..source_range.end,
@@ -23,7 +23,7 @@ fn node(
     .into_iter()
     .filter(|range| !range.is_empty())
     .collect();
-    NyaMarkdownNode {
+    ZzClawMarkdownNode {
         node_type,
         source_range,
         content_range,
@@ -31,7 +31,7 @@ fn node(
         parent: None,
     }
 }
-fn apply(source: &str, edit: &NyaDocumentEdit) -> String {
+fn apply(source: &str, edit: &ZzClawDocumentEdit) -> String {
     let mut result = source.to_string();
     result.replace_range(edit.replace_range.clone(), &edit.replacement);
     result
@@ -40,7 +40,7 @@ fn apply(source: &str, edit: &NyaDocumentEdit) -> String {
 #[test]
 fn toggle_removes_markers_outside_unicode_selection_and_preserves_direction() {
     let source = "a **中文** z";
-    let parsed = syntax(source, vec![node(NyaMarkdownNodeType::Bold, 2..12, 4..10)]);
+    let parsed = syntax(source, vec![node(ZzClawMarkdownNodeType::Bold, 2..12, 4..10)]);
     let edit = markdown_edit(source, &parsed, 4..10, true, MarkdownCommand::Bold).unwrap();
     assert_eq!(apply(source, &edit), "a 中文 z");
     assert_eq!(edit.selected_after, 2..8);
@@ -63,7 +63,7 @@ fn heading_replaces_level_at_current_line_and_preserves_caret_and_crlf() {
     let source = "before\r\n# Title\r\nafter";
     let parsed = syntax(
         source,
-        vec![node(NyaMarkdownNodeType::Heading(1), 8..15, 10..15)],
+        vec![node(ZzClawMarkdownNodeType::Heading(1), 8..15, 10..15)],
     );
     let edit = markdown_edit(source, &parsed, 12..12, false, MarkdownCommand::Heading(6)).unwrap();
     assert_eq!(apply(source, &edit), "before\r\n###### Title\r\nafter");
@@ -71,7 +71,7 @@ fn heading_replaces_level_at_current_line_and_preserves_caret_and_crlf() {
     let setext = "Title\n=====\nnext";
     let parsed = syntax(
         setext,
-        vec![node(NyaMarkdownNodeType::Heading(1), 0..11, 0..5)],
+        vec![node(ZzClawMarkdownNodeType::Heading(1), 0..11, 0..5)],
     );
     let edit = markdown_edit(setext, &parsed, 2..2, false, MarkdownCommand::Paragraph).unwrap();
     assert_eq!(apply(setext, &edit), "Title\nnext");
@@ -103,7 +103,7 @@ fn task_conversion_preserves_existing_checks_and_excludes_next_line_boundary() {
 #[test]
 fn mixed_inline_formatting_adds_only_missing_markers_and_preserves_blank_lines() {
     let source = "**first**\n\nsecond";
-    let parsed = syntax(source, vec![node(NyaMarkdownNodeType::Bold, 0..9, 2..7)]);
+    let parsed = syntax(source, vec![node(ZzClawMarkdownNodeType::Bold, 0..9, 2..7)]);
     assert_eq!(
         formatting_state(source, &parsed, 0..source.len()).state(MarkdownCommand::Bold),
         FormatState::Mixed
@@ -122,7 +122,7 @@ fn mixed_inline_formatting_adds_only_missing_markers_and_preserves_blank_lines()
 #[test]
 fn stale_syntax_partial_markup_and_code_contents_are_never_rewritten() {
     let source = "**first** rest";
-    let parsed = syntax(source, vec![node(NyaMarkdownNodeType::Bold, 0..9, 2..7)]);
+    let parsed = syntax(source, vec![node(ZzClawMarkdownNodeType::Bold, 0..9, 2..7)]);
     assert!(matches!(
         markdown_edit("new content", &parsed, 0..0, false, MarkdownCommand::Bold),
         Err(MarkdownEditError::StaleSyntax)
@@ -141,7 +141,7 @@ fn stale_syntax_partial_markup_and_code_contents_are_never_rewritten() {
     let parsed = syntax(
         source,
         vec![node(
-            NyaMarkdownNodeType::CodeBlock,
+            ZzClawMarkdownNodeType::CodeBlock,
             0..source.len(),
             0..source.len(),
         )],
@@ -188,7 +188,7 @@ fn code_wrappers_choose_fences_longer_than_selected_backticks() {
     assert_eq!(wrapped, "`` ` ``");
     let parsed = syntax(
         &wrapped,
-        vec![node(NyaMarkdownNodeType::InlineCode, 0..7, 2..5)],
+        vec![node(ZzClawMarkdownNodeType::InlineCode, 0..7, 2..5)],
     );
     let unwrapped = markdown_edit(
         &wrapped,
@@ -213,7 +213,7 @@ fn code_language_edits_preserve_fence_metadata_and_incomplete_openings() {
         let parsed = syntax(
             source,
             vec![node(
-                NyaMarkdownNodeType::CodeBlock,
+                ZzClawMarkdownNodeType::CodeBlock,
                 0..source.len(),
                 0..source.len(),
             )],
@@ -236,9 +236,9 @@ fn underline_toggle_uses_exact_html_tags_and_preserves_other_markup() {
     let parsed = syntax(
         source,
         vec![
-            node(NyaMarkdownNodeType::Html, 0..3, 0..3),
-            node(NyaMarkdownNodeType::Bold, 3..11, 5..9),
-            node(NyaMarkdownNodeType::Html, 11..15, 11..15),
+            node(ZzClawMarkdownNodeType::Html, 0..3, 0..3),
+            node(ZzClawMarkdownNodeType::Bold, 3..11, 5..9),
+            node(ZzClawMarkdownNodeType::Html, 11..15, 11..15),
         ],
     );
     let edit = markdown_edit(source, &parsed, 7..7, false, MarkdownCommand::Underline).unwrap();
@@ -248,14 +248,14 @@ fn underline_toggle_uses_exact_html_tags_and_preserves_other_markup() {
 
 #[gpui::test]
 fn empty_parser_projection_enables_first_heading_and_code_edits(cx: &mut gpui::TestAppContext) {
-    use zzclawterm_ui::NyaDocumentEditorState;
-    use zzclawterm_ui::text::{NyaTextFormat, NyaTextState};
+    use zzclawterm_ui::ZzClawDocumentEditorState;
+    use zzclawterm_ui::text::{ZzClawTextFormat, ZzClawTextState};
     use std::{cell::Cell, rc::Rc};
 
     cx.update(zzclawterm_ui::init_components);
-    let preview = cx.update(|cx| NyaTextState::new(NyaTextFormat::Markdown, "", cx));
+    let preview = cx.update(|cx| ZzClawTextState::new(ZzClawTextFormat::Markdown, "", cx));
     let (document, window_cx) = cx.add_window_view(|window, cx| {
-        NyaDocumentEditorState::new_source(window, cx, "", "markdown")
+        ZzClawDocumentEditorState::new_source(window, cx, "", "markdown")
     });
     let notifications = Rc::new(Cell::new(0));
     let observed = notifications.clone();
@@ -305,13 +305,13 @@ fn empty_parser_projection_enables_first_heading_and_code_edits(cx: &mut gpui::T
 fn parser_projection_drives_atomic_toggle_and_undo_in_document_editor(
     cx: &mut gpui::TestAppContext,
 ) {
-    use zzclawterm_ui::NyaDocumentEditorState;
-    use zzclawterm_ui::text::{NyaTextFormat, NyaTextState};
+    use zzclawterm_ui::ZzClawDocumentEditorState;
+    use zzclawterm_ui::text::{ZzClawTextFormat, ZzClawTextState};
 
     cx.update(zzclawterm_ui::init_components);
     let source = "# Heading\n\nSome **中文** text.";
     let preview = cx.update(|cx| {
-        let preview = NyaTextState::new(NyaTextFormat::Markdown, source, cx);
+        let preview = ZzClawTextState::new(ZzClawTextFormat::Markdown, source, cx);
         preview.enable_markdown_navigation(cx);
         preview
     });
@@ -324,19 +324,19 @@ fn parser_projection_drives_atomic_toggle_and_undo_in_document_editor(
     let selected = parsed
         .nodes
         .iter()
-        .find(|node| node.node_type == NyaMarkdownNodeType::Bold)
+        .find(|node| node.node_type == ZzClawMarkdownNodeType::Bold)
         .unwrap()
         .content_range
         .clone();
     let (document, window_cx) = cx.add_window_view(|window, cx| {
-        NyaDocumentEditorState::new_source(window, cx, source, "markdown")
+        ZzClawDocumentEditorState::new_source(window, cx, source, "markdown")
     });
     window_cx.update(|window, cx| {
         window.draw(cx).clear(cx);
         document.update(cx, |document, cx| {
             document
                 .apply_edit_transaction(
-                    NyaDocumentEdit {
+                    ZzClawDocumentEdit {
                         replace_range: 0..0,
                         replacement: String::new(),
                         selected_after: selected.clone(),

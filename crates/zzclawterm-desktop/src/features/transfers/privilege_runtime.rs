@@ -5,7 +5,7 @@ use crate::models::{TransferJobKind, TransferJobStatus};
 use gpui::{AnyWindowHandle, Context, Window};
 use zzclawterm_core::SecretString;
 use zzclawterm_files::remote_file::RemoteFileService;
-use zzclawterm_ui::{NyaDialogHandle, NyaDialogWindowExt as _};
+use zzclawterm_ui::{ZzClawDialogHandle, ZzClawDialogWindowExt as _};
 use rust_i18n::t;
 
 pub(in crate::features) const PASSWORD_INPUT: &str = "transfers.sudo.password";
@@ -14,7 +14,7 @@ pub(in crate::features) struct FileSudoPrompt {
     id: uuid::Uuid,
     session_id: String,
     origin: AnyWindowHandle,
-    dialog: Option<NyaDialogHandle>,
+    dialog: Option<ZzClawDialogHandle>,
     generation: Option<u64>,
     pub(in crate::features) error: Option<String>,
 }

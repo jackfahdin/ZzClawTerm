@@ -9,7 +9,7 @@ use catalog::{SearchEntry, SettingsItemId};
 use gpui::{
     AppContext as _, Bounds, Context, Entity, FocusHandle, Pixels, ScrollHandle, Subscription,
 };
-use zzclawterm_ui::{NyaInputEvent, NyaInputState};
+use zzclawterm_ui::{ZzClawInputEvent, ZzClawInputState};
 use std::collections::HashMap;
 pub(super) use view::item;
 
@@ -22,7 +22,7 @@ pub(super) struct PendingJump {
 }
 
 pub(super) struct SettingsSearchState {
-    pub input: Entity<NyaInputState>,
+    pub input: Entity<ZzClawInputState>,
     _subscription: Subscription,
     // Query and bindings are cache keys; the input and settings remain authoritative.
     query: String,
@@ -45,11 +45,11 @@ pub(super) struct SettingsSearchState {
 impl SettingsSearchState {
     pub fn new(cx: &mut Context<SettingsPanel>) -> Self {
         let input = cx.new(|cx| {
-            NyaInputState::new(cx, "")
+            ZzClawInputState::new(cx, "")
                 .placeholder(rust_i18n::t!("settings.globalSearch.placeholder"))
         });
         let subscription = cx.subscribe(&input, |panel, _, event, cx| {
-            if let NyaInputEvent::Changed(query) = event {
+            if let ZzClawInputEvent::Changed(query) = event {
                 panel.search.set_query(query.clone());
                 cx.notify();
             }

@@ -2,7 +2,7 @@ use gpui::{
     AppContext as _, Context, FocusHandle, InteractiveElement as _, IntoElement, Render,
     Styled as _, TestAppContext, VisualTestContext, Window, div, px,
 };
-use zzclawterm_ui::{NyaDialogWindowExt as _, init_components, nya_root};
+use zzclawterm_ui::{ZzClawDialogWindowExt as _, init_components, nya_root};
 
 use crate::features::{ZzClawTermApp, test_support::app_with_visible_local_session};
 use crate::test_support::{TestAppCleanup, TestConfigDir};

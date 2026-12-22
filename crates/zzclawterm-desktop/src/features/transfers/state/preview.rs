@@ -12,7 +12,7 @@ use crate::models::{
 };
 use gpui::FocusHandle;
 use zzclawterm_files::remote_file::RemoteTextGeneration;
-use zzclawterm_ui::{ChildWindowSlot, NyaWindowHandle};
+use zzclawterm_ui::{ChildWindowSlot, ZzClawWindowHandle};
 use std::sync::Arc;
 
 /// A request to rasterize one PDF page on a background thread, carrying
@@ -519,7 +519,7 @@ impl TransferFeatureState {
         removed
     }
 
-    pub(in crate::features) fn preview_window(&self) -> Option<NyaWindowHandle> {
+    pub(in crate::features) fn preview_window(&self) -> Option<ZzClawWindowHandle> {
         self.preview.window.handle()
     }
 
@@ -542,7 +542,7 @@ impl TransferFeatureState {
         self.preview.window.begin_open()
     }
 
-    pub(in crate::features) fn finish_preview_window_open(&mut self, handle: NyaWindowHandle) {
+    pub(in crate::features) fn finish_preview_window_open(&mut self, handle: ZzClawWindowHandle) {
         self.preview.window.finish_open(handle);
     }
 

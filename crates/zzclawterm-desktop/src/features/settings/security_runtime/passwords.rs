@@ -9,7 +9,7 @@ use crate::models::security::SecurityPasswordSendRequest;
 use gpui::{Context, IntoElement as _, KeyDownEvent, Window};
 use zzclawterm_core::SavedPassword;
 use zzclawterm_core::models::credentials::PasswordUpdate;
-use zzclawterm_ui::NyaDialogWindowExt as _;
+use zzclawterm_ui::ZzClawDialogWindowExt as _;
 
 use crate::features::{ZzClawTermApp, formatting::compact_id, runtime_jobs::await_blocking_job};
 use crate::models::{SecurityAuthTab, SecurityPasswordEditorState, SecurityUnlockAction};
@@ -393,7 +393,7 @@ impl ZzClawTermApp {
                 self.security.set_status("password has no secret");
                 self.notify_operation(
                     "copy-password",
-                    zzclawterm_ui::notification::NyaNotificationKind::Warning,
+                    zzclawterm_ui::notification::ZzClawNotificationKind::Warning,
                     rust_i18n::t!("common.nothingToCopy").to_string(),
                     cx,
                 );
@@ -462,7 +462,7 @@ impl ZzClawTermApp {
                                 this.notify_operation_at(
                                     origin_window,
                                     "copy-password",
-                                    zzclawterm_ui::notification::NyaNotificationKind::Warning,
+                                    zzclawterm_ui::notification::ZzClawNotificationKind::Warning,
                                     rust_i18n::t!("common.nothingToCopy").to_string(),
                                     cx,
                                 );
@@ -500,7 +500,7 @@ impl ZzClawTermApp {
                             this.notify_operation_at(
                                 origin_window,
                                 "copy-password",
-                                zzclawterm_ui::notification::NyaNotificationKind::Error,
+                                zzclawterm_ui::notification::ZzClawNotificationKind::Error,
                                 rust_i18n::t!("common.copyFailed").to_string(),
                                 cx,
                             );
@@ -512,7 +512,7 @@ impl ZzClawTermApp {
                             this.notify_operation_at(
                                 origin_window,
                                 "copy-password",
-                                zzclawterm_ui::notification::NyaNotificationKind::Error,
+                                zzclawterm_ui::notification::ZzClawNotificationKind::Error,
                                 rust_i18n::t!("common.copyFailed").to_string(),
                                 cx,
                             );

@@ -9,7 +9,7 @@ use gpui::{
     rgb, uniform_list,
 };
 use zzclawterm_remote_ops::docker::DockerContainer;
-use zzclawterm_ui::NyaScrollable;
+use zzclawterm_ui::ZzClawScrollable;
 use zzclawterm_ui::ThemePalette;
 use zzclawterm_ui::empty_panel;
 use zzclawterm_ui::presentation::compact_id;

@@ -5,7 +5,7 @@ use std::collections::HashSet;
 use gpui::{Context, FontWeight, IntoElement, SharedString, div, prelude::*, px, rgb, rgba};
 use zzclawterm_core::truncate_preview;
 use zzclawterm_ui::{
-    NyaButton, NyaButtonVariant, NyaInputShell, NyaScrollable, NyaSearchInput, ThemePalette,
+    ZzClawButton, ZzClawButtonVariant, ZzClawInputShell, ZzClawScrollable, ZzClawSearchInput, ThemePalette,
     mode_button,
 };
 
@@ -534,11 +534,11 @@ impl ZzClawTermApp {
                         .children(
                             group_name_input
                                 .as_ref()
-                                .map(|field| NyaInputShell::new("sync-group-name-input", field)),
+                                .map(|field| ZzClawInputShell::new("sync-group-name-input", field)),
                         ),
                 )
                 .child(
-                    NyaButton::new(
+                    ZzClawButton::new(
                         "sync-group-toggle",
                         if group.enabled {
                             t!("syncGroup.groupEnabled")
@@ -546,7 +546,7 @@ impl ZzClawTermApp {
                             t!("syncGroup.groupDisabled")
                         },
                     )
-                    .variant(NyaButtonVariant::Secondary)
+                    .variant(ZzClawButtonVariant::Secondary)
                     .selected(group.enabled)
                     .small()
                     .compact()
@@ -555,8 +555,8 @@ impl ZzClawTermApp {
                     })),
                 )
                 .child(
-                    NyaButton::new("sync-group-delete", t!("syncGroup.deleteGroup"))
-                        .variant(NyaButtonVariant::Danger)
+                    ZzClawButton::new("sync-group-delete", t!("syncGroup.deleteGroup"))
+                        .variant(ZzClawButtonVariant::Danger)
                         .small()
                         .compact()
                         .on_click(cx.listener(|this, _, window, cx| {
@@ -629,8 +629,8 @@ impl ZzClawTermApp {
                                             ),
                                     )
                                     .child(
-                                        NyaButton::new("sync-group-new", t!("syncGroup.newGroup"))
-                                            .variant(NyaButtonVariant::Secondary)
+                                        ZzClawButton::new("sync-group-new", t!("syncGroup.newGroup"))
+                                            .variant(ZzClawButtonVariant::Secondary)
                                             .small()
                                             .compact()
                                             .on_click(cx.listener(|this, _, _, cx| {
@@ -668,7 +668,7 @@ impl ZzClawTermApp {
                                     .justify_between()
                                     .gap_2()
                                     .child(div().flex_1().min_w(px(180.)).child(
-                                        NyaSearchInput::new(
+                                        ZzClawSearchInput::new(
                                             "sync-group-search-input",
                                             &search_input,
                                         ),
@@ -755,11 +755,11 @@ impl ZzClawTermApp {
                                                 }),
                                             ))
                                             .child(
-                                                NyaButton::new(
+                                                ZzClawButton::new(
                                                     "sync-group-same-host",
                                                     t!("syncGroup.selectSameHost"),
                                                 )
-                                                .variant(NyaButtonVariant::Secondary)
+                                                .variant(ZzClawButtonVariant::Secondary)
                                                 .small()
                                                 .compact()
                                                 .disabled(!has_selected_ssh_host)
@@ -828,11 +828,11 @@ impl ZzClawTermApp {
                                                     ),
                                             )
                                             .child(
-                                                NyaButton::new(
+                                                ZzClawButton::new(
                                                     "sync-group-clear-all",
                                                     t!("syncGroup.deselectAll"),
                                                 )
-                                                .variant(NyaButtonVariant::Secondary)
+                                                .variant(ZzClawButtonVariant::Secondary)
                                                 .small()
                                                 .compact()
                                                 .disabled(selected_members.is_empty())

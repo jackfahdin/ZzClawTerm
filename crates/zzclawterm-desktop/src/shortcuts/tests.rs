@@ -1,5 +1,5 @@
 use gpui::{KeyBinding, KeyContext, Keymap};
-use zzclawterm_ui::NyaPaste;
+use zzclawterm_ui::ZzClawPaste;
 
 use super::actions::{
     OpenSettings, RenameFile, SwitchToTab, TerminalCopy, TerminalPaste, ToggleRdpFullscreen,
@@ -735,7 +735,7 @@ fn ctrl_insert_fallback_preserves_input_and_modal_shortcuts(cx: &mut gpui::TestA
     let resolved = ResolvedKeymap::resolve(&overrides);
     let mut bindings = vec![KeyBinding::new(
         "ctrl-insert",
-        zzclawterm_ui::NyaCopy,
+        zzclawterm_ui::ZzClawCopy,
         Some("Input"),
     )];
     bindings.extend(cx.update(|cx| gpui_bindings(&resolved, cx)));
@@ -757,7 +757,7 @@ fn ctrl_insert_fallback_preserves_input_and_modal_shortcuts(cx: &mut gpui::TestA
         assert!(!pending);
         if nested == "Input" {
             assert_eq!(actions.len(), 1);
-            assert!(actions[0].action().partial_eq(&zzclawterm_ui::NyaCopy));
+            assert!(actions[0].action().partial_eq(&zzclawterm_ui::ZzClawCopy));
         } else {
             assert!(actions.is_empty(), "{nested} must suppress terminal copy");
         }
@@ -883,8 +883,8 @@ fn ctrl_c_copy_fallback_is_exact_and_preserves_nested_input_bindings(
             .keystroke()
             .clone();
         let mut bindings = vec![
-            KeyBinding::new("ctrl-c", zzclawterm_ui::NyaCopy, Some("Root")),
-            KeyBinding::new("ctrl-c", zzclawterm_ui::NyaCopy, Some("Input")),
+            KeyBinding::new("ctrl-c", zzclawterm_ui::ZzClawCopy, Some("Root")),
+            KeyBinding::new("ctrl-c", zzclawterm_ui::ZzClawCopy, Some("Input")),
         ];
         bindings.extend(cx.update(|cx| gpui_bindings(&resolved, cx)));
         let keymap = Keymap::new(bindings);
@@ -910,7 +910,7 @@ fn ctrl_c_copy_fallback_is_exact_and_preserves_nested_input_bindings(
         contexts.push(KeyContext::parse("Input").unwrap());
         let (actions, _) =
             keymap.bindings_for_input(&[gpui::Keystroke::parse("ctrl-c").unwrap()], &contexts);
-        assert!(actions[0].action().partial_eq(&zzclawterm_ui::NyaCopy));
+        assert!(actions[0].action().partial_eq(&zzclawterm_ui::ZzClawCopy));
         assert!(
             actions
                 .iter()
@@ -950,7 +950,7 @@ fn terminal_paste_override_preserves_nested_input_paste_in_keymap(cx: &mut gpui:
         "terminal.paste".to_string(),
         "ctrl+v".to_string(),
     )]));
-    let mut bindings = vec![KeyBinding::new("ctrl-v", NyaPaste, Some("Input"))];
+    let mut bindings = vec![KeyBinding::new("ctrl-v", ZzClawPaste, Some("Input"))];
     bindings.extend(cx.update(|cx| gpui_bindings(&resolved, cx)));
     let keymap = Keymap::new(bindings);
     let paste = ShortcutBinding::parse("ctrl+v").unwrap().chords()[0]
@@ -969,7 +969,7 @@ fn terminal_paste_override_preserves_nested_input_paste_in_keymap(cx: &mut gpui:
     let (actions, pending) = keymap.bindings_for_input(&[paste], &contexts);
     assert!(!pending);
     assert_eq!(actions.len(), 1);
-    assert!(actions[0].action().partial_eq(&NyaPaste));
+    assert!(actions[0].action().partial_eq(&ZzClawPaste));
 }
 
 #[test]

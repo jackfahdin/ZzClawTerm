@@ -3,7 +3,7 @@ use rust_i18n::t;
 use gpui::{Context, IntoElement, PathPromptOptions, SharedString, Window};
 use zzclawterm_core::export_quick_commands_json;
 use zzclawterm_store::{StorageError, StoreDomain};
-use zzclawterm_ui::NyaDialogWindowExt as _;
+use zzclawterm_ui::ZzClawDialogWindowExt as _;
 
 use crate::features::{ZzClawTermApp, runtime_jobs::await_blocking_job};
 use crate::models::{QuickCommandImportPathPromptKind, QuickCommandImportPathPromptResult};
@@ -90,7 +90,7 @@ impl ZzClawTermApp {
                         this.notify_operation_at(
                             origin_window,
                             "quick-command-export",
-                            zzclawterm_ui::notification::NyaNotificationKind::Success,
+                            zzclawterm_ui::notification::ZzClawNotificationKind::Success,
                             t!("quickCommands.exportSuccess").to_string(),
                             cx,
                         );
@@ -112,7 +112,7 @@ impl ZzClawTermApp {
                         this.notify_operation_at(
                             origin_window,
                             "quick-command-export",
-                            zzclawterm_ui::notification::NyaNotificationKind::Error,
+                            zzclawterm_ui::notification::ZzClawNotificationKind::Error,
                             t!("common.operationFailed").to_string(),
                             cx,
                         );
@@ -233,7 +233,7 @@ impl ZzClawTermApp {
                 self.notify_operation_at(
                     origin_window,
                     "quick-command-import",
-                    zzclawterm_ui::notification::NyaNotificationKind::Success,
+                    zzclawterm_ui::notification::ZzClawNotificationKind::Success,
                     t!(
                         "quickCommands.importSuccess",
                         imported = imported_commands,
@@ -256,7 +256,7 @@ impl ZzClawTermApp {
                 self.notify_operation_at(
                     origin_window,
                     "quick-command-import",
-                    zzclawterm_ui::notification::NyaNotificationKind::Error,
+                    zzclawterm_ui::notification::ZzClawNotificationKind::Error,
                     t!("common.operationFailed").to_string(),
                     cx,
                 );

@@ -2,7 +2,7 @@ use crate::features::ZzClawTermApp;
 use crate::models::SessionLaunchConfig;
 use gpui::Context;
 use zzclawterm_core::character_encoding::CharacterEncoding;
-use zzclawterm_ui::NyaMenuItem;
+use zzclawterm_ui::ZzClawMenuItem;
 use rust_i18n::t;
 
 impl ZzClawTermApp {
@@ -10,7 +10,7 @@ impl ZzClawTermApp {
         &self,
         id: &str,
         cx: &mut Context<Self>,
-    ) -> Vec<NyaMenuItem> {
+    ) -> Vec<ZzClawMenuItem> {
         let Some(metadata) = self.session.metadata(id) else {
             return Vec::new();
         };
@@ -20,9 +20,9 @@ impl ZzClawTermApp {
         );
         if fixed_utf8 {
             return vec![
-                NyaMenuItem::submenu(
+                ZzClawMenuItem::submenu(
                     t!("terminalCtx.encoding"),
-                    vec![NyaMenuItem::action("UTF-8").checked(true).disabled(true)],
+                    vec![ZzClawMenuItem::action("UTF-8").checked(true).disabled(true)],
                 )
                 .icon("icons/settings/translate.svg")
                 .disabled(true),
@@ -38,7 +38,7 @@ impl ZzClawTermApp {
             .into_iter()
             .map(|encoding| {
                 let id = id.to_owned();
-                NyaMenuItem::action(encoding.label())
+                ZzClawMenuItem::action(encoding.label())
                     .checked(current == Some(encoding))
                     .disabled(!available)
                     .on_click(cx.listener(move |this, _, _, cx| {
@@ -46,17 +46,17 @@ impl ZzClawTermApp {
                     }))
             })
             .collect::<Vec<_>>();
-        items.push(NyaMenuItem::separator());
+        items.push(ZzClawMenuItem::separator());
         let restore_id = id.to_owned();
         items.push(
-            NyaMenuItem::action(t!("terminalCtx.encodingRestore"))
+            ZzClawMenuItem::action(t!("terminalCtx.encodingRestore"))
                 .disabled(!available || metadata.temporary_encoding.is_none())
                 .on_click(cx.listener(move |this, _, _, cx| {
                     this.request_terminal_encoding_change(&restore_id, instance, None, cx);
                 })),
         );
         vec![
-            NyaMenuItem::submenu(t!("terminalCtx.encoding"), items)
+            ZzClawMenuItem::submenu(t!("terminalCtx.encoding"), items)
                 .icon("icons/settings/translate.svg")
                 .disabled(!available),
         ]

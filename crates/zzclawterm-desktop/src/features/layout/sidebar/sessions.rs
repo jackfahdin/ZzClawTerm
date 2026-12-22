@@ -9,7 +9,7 @@ use gpui::{
 };
 use zzclawterm_core::RuntimeMode;
 use zzclawterm_transport::SessionInfo;
-use zzclawterm_ui::{NyaDropdownMenu, NyaMenuItem, NyaScrollable};
+use zzclawterm_ui::{ZzClawDropdownMenu, ZzClawMenuItem, ZzClawScrollable};
 
 use crate::features::formatting::session_kind_label;
 use crate::features::perf::record_gpui_perf_sample;
@@ -451,14 +451,14 @@ impl ZzClawTermApp {
         } else {
             t!("tabCtx.disconnect").to_string()
         };
-        let menu = NyaDropdownMenu::new(format!("active-session-more-{}", session.id))
+        let menu = ZzClawDropdownMenu::new(format!("active-session-more-{}", session.id))
             .icon("icons/session/more.svg")
             .icon_size(px(14.))
             .tooltip(t!("common.more"))
             .disabled(is_busy)
             .min_width(px(160.))
             .items([
-                NyaMenuItem::action(reconnect_label)
+                ZzClawMenuItem::action(reconnect_label)
                     .icon("icons/session/reconnect.svg")
                     .disabled(!can_reconnect)
                     .on_click(cx.listener(move |this, _, window, cx| {
@@ -473,7 +473,7 @@ impl ZzClawTermApp {
                         this.select_session(reconnect_session_id.clone(), cx);
                         this.reconnect_session(reconnect_session_id.clone(), window, cx);
                     })),
-                NyaMenuItem::action(disconnect_label)
+                ZzClawMenuItem::action(disconnect_label)
                     .icon("icons/session/disconnect.svg")
                     .disabled(!can_disconnect)
                     .danger()
@@ -580,7 +580,7 @@ impl ZzClawTermApp {
                                             .child(title)
                                             .when(!title_tooltip.is_empty(), |this| {
                                                 this.tooltip(move |window, cx| {
-                                                    zzclawterm_ui::NyaTooltip::new(
+                                                    zzclawterm_ui::ZzClawTooltip::new(
                                                         title_tooltip.clone(),
                                                     )
                                                     .build(window, cx)

@@ -1,6 +1,6 @@
 use gpui::{Context, Div, div, prelude::*, px, rgb};
 use zzclawterm_core::ConnectionUsernameSource;
-use zzclawterm_ui::{NyaButton, NyaInputShell, NyaTabItem, NyaTabs};
+use zzclawterm_ui::{ZzClawButton, ZzClawInputShell, ZzClawTabItem, ZzClawTabs};
 use rust_i18n::t;
 
 use super::super::super::list::{
@@ -99,14 +99,14 @@ fn login_identity_rows(
                     ConnectionEditorSelect::Account,
                 ))
                 .child(
-                    NyaButton::new("connection-account-new", t!("passwordManager.add"))
+                    ZzClawButton::new("connection-account-new", t!("passwordManager.add"))
                         .form_control()
                         .on_click(cx.listener(|this, _, window, cx| {
                             this.open_connection_account_editor(None, window, cx)
                         })),
                 )
                 .child(
-                    NyaButton::new("connection-account-edit", t!("common.edit"))
+                    ZzClawButton::new("connection-account-edit", t!("common.edit"))
                         .form_control()
                         .disabled(fields.account.is_none())
                         .on_click(cx.listener(move |this, _, window, cx| {
@@ -145,7 +145,7 @@ fn login_identity_rows(
         username_row = username_row
             .debug_selector(|| "connection-account-username".to_string())
             .child(
-                NyaButton::new("connection-username-override", t!("common.edit"))
+                ZzClawButton::new("connection-username-override", t!("common.edit"))
                     .form_control()
                     .on_click(
                         cx.listener(|this, _, _, cx| this.use_connection_editor_username(cx)),
@@ -155,7 +155,7 @@ fn login_identity_rows(
         && editor.username_source == ConnectionUsernameSource::Connection
     {
         username_row = username_row.child(
-            NyaButton::new(
+            ZzClawButton::new(
                 "connection-username-restore",
                 t!("authForm.restoreAccountUsername"),
             )
@@ -239,7 +239,7 @@ pub(super) fn saved_password_account(
             ConnectionEditorSelect::SavedPassword,
         ))
         .child(
-            NyaButton::new("connection-manage-accounts", t!("dialog.managePasswords"))
+            ZzClawButton::new("connection-manage-accounts", t!("dialog.managePasswords"))
                 .form_control()
                 .on_click(cx.listener(|this, _, _, cx| {
                     this.set_connection_editor_credential_overlay(
@@ -319,7 +319,7 @@ fn password_source_rows(
                 )
                 .child(
                     div().w_full().h(px(fields.control_height)).child(
-                        NyaInputShell::new("connection-password-input", input)
+                        ZzClawInputShell::new("connection-password-input", input)
                             .height(px(fields.control_height))
                             .on_mask_toggle(cx.listener(|this, _, window, cx| {
                                 this.toggle_connection_password_visibility(window, cx)
@@ -423,11 +423,11 @@ fn password_authentication_rows(
         .gap_2()
         .child(div().text_xs().child(t!("dialog.authentication")))
         .child(
-            NyaTabs::new("connection-password-auth")
+            ZzClawTabs::new("connection-password-auth")
                 .items(
                     choices
                         .into_iter()
-                        .map(|choice| NyaTabItem::new(choice.label).disabled(choice.disabled)),
+                        .map(|choice| ZzClawTabItem::new(choice.label).disabled(choice.disabled)),
                 )
                 .selected_index(selected_index)
                 .on_select(cx.listener(move |this, index, _, cx| {

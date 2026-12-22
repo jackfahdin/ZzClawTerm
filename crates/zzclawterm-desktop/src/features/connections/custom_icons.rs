@@ -146,7 +146,7 @@ impl ZzClawTermApp {
                             Err(_) => app.notify_operation_at(
                                 origin_window,
                                 "icon-save",
-                                zzclawterm_ui::notification::NyaNotificationKind::Error,
+                                zzclawterm_ui::notification::ZzClawNotificationKind::Error,
                                 rust_i18n::t!("dialog.customIconFailed").to_string(),
                                 cx,
                             ),
@@ -157,7 +157,7 @@ impl ZzClawTermApp {
                 Err(_) => app.notify_operation_at(
                     origin_window,
                     "icon-import",
-                    zzclawterm_ui::notification::NyaNotificationKind::Error,
+                    zzclawterm_ui::notification::ZzClawNotificationKind::Error,
                     rust_i18n::t!("dialog.customIconFailed").to_string(),
                     cx,
                 ),
@@ -184,7 +184,7 @@ impl ZzClawTermApp {
                 }
                 Err(_) => app.notify_operation(
                     "icon-delete",
-                    zzclawterm_ui::notification::NyaNotificationKind::Error,
+                    zzclawterm_ui::notification::ZzClawNotificationKind::Error,
                     rust_i18n::t!("dialog.customIconFailed").to_string(),
                     cx,
                 ),

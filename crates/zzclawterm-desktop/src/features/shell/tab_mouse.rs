@@ -1,4 +1,4 @@
-use zzclawterm_ui::notification::{NyaNotificationKind, NyaNotificationWindowExt as _};
+use zzclawterm_ui::notification::{ZzClawNotificationKind, ZzClawNotificationWindowExt as _};
 use rust_i18n::t;
 
 use gpui::{
@@ -8,7 +8,7 @@ use gpui::{
     rgb, rgba, svg,
 };
 use zzclawterm_core::{assets::build_group_path, models::Group, truncate_preview};
-use zzclawterm_ui::NyaIconButton;
+use zzclawterm_ui::ZzClawIconButton;
 
 use crate::features::{ZzClawTermApp, formatting::short_id, view_widgets::mono_icon};
 use crate::theme::ThemePalette;
@@ -227,7 +227,7 @@ fn session_tab_hover_card_row(
         )
         .when_some(copy, |this, (id, tooltip, value)| {
             this.child(
-                NyaIconButton::new(id, "icons/copy.svg")
+                ZzClawIconButton::new(id, "icons/copy.svg")
                     .icon_size(px(13.))
                     .tooltip(tooltip)
                     .on_click(move |_, window, cx| {
@@ -235,7 +235,7 @@ fn session_tab_hover_card_row(
                         cx.write_to_clipboard(ClipboardItem::new_string(value.clone()));
                         window.notify_operation(
                             "copy-tab-detail",
-                            NyaNotificationKind::Success,
+                            ZzClawNotificationKind::Success,
                             t!("common.copied").to_string(),
                             cx,
                         );
@@ -307,7 +307,7 @@ impl Render for SessionTabTooltip {
                                 ));
                                 window.notify_operation(
                                     "copy-tab-detail",
-                                    NyaNotificationKind::Success,
+                                    ZzClawNotificationKind::Success,
                                     t!("common.copied").to_string(),
                                     cx,
                                 );

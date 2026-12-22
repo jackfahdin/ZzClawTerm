@@ -4,7 +4,7 @@ use gpui::{
 };
 use zzclawterm_core::truncate_preview;
 use zzclawterm_transport::SessionKind;
-use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaDialogWindowExt as _, NyaScrollable as _};
+use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawDialogWindowExt as _, ZzClawScrollable as _};
 use rust_i18n::t;
 
 use crate::features::ZzClawTermApp;
@@ -76,7 +76,7 @@ impl ZzClawTermApp {
         }) {
             secondary.push(
                 compact_button(format!("{id}-edit"), t!("dialog.editConnection"))
-                    .variant(NyaButtonVariant::Ghost)
+                    .variant(ZzClawButtonVariant::Ghost)
                     .on_click(cx.listener(move |this, _, window, cx| {
                         cx.stop_propagation();
                         this.edit_saved_connection_by_id(&source, window, cx);
@@ -89,7 +89,7 @@ impl ZzClawTermApp {
             let session_id = session_id.clone();
             secondary.push(
                 compact_button(format!("{id}-device"), t!("serialPrompt.chooseDevice"))
-                    .variant(NyaButtonVariant::Ghost)
+                    .variant(ZzClawButtonVariant::Ghost)
                     .on_click(cx.listener(move |this, _, _, cx| {
                         cx.stop_propagation();
                         this.open_serial_reconnect_prompt(session_id.clone(), cx);
@@ -98,7 +98,7 @@ impl ZzClawTermApp {
         }
         let retry = target.map(|target| {
             compact_button(format!("{id}-retry"), t!("tabCtx.reconnect"))
-                .variant(NyaButtonVariant::Primary)
+                .variant(ZzClawButtonVariant::Primary)
                 .icon("icons/fe/refresh.svg")
                 .on_click(cx.listener(move |this, _, window, cx| {
                     cx.stop_propagation();
@@ -139,8 +139,8 @@ impl ZzClawTermApp {
     }
 }
 
-fn compact_button(id: impl Into<SharedString>, label: impl Into<SharedString>) -> NyaButton {
-    NyaButton::new(id, label)
+fn compact_button(id: impl Into<SharedString>, label: impl Into<SharedString>) -> ZzClawButton {
+    ZzClawButton::new(id, label)
         .small()
         .compact()
         .height(px(28.))
@@ -155,8 +155,8 @@ struct ConnectionFailureView {
     subtitle: Option<String>,
     error: String,
     cancelled: bool,
-    retry: Option<NyaButton>,
-    secondary: Vec<NyaButton>,
+    retry: Option<ZzClawButton>,
+    secondary: Vec<ZzClawButton>,
     allow_focus: bool,
     surface_focus: Vec<FocusHandle>,
 }

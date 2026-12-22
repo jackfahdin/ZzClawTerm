@@ -1,9 +1,9 @@
 use gpui::Entity;
-use zzclawterm_ui::NyaCommandState;
+use zzclawterm_ui::ZzClawCommandState;
 
 #[derive(Clone, Default)]
 pub struct QuickSwitchState {
-    command_state: Option<Entity<NyaCommandState>>,
+    command_state: Option<Entity<ZzClawCommandState>>,
     view: Option<gpui::AnyView>,
 }
 
@@ -16,7 +16,7 @@ impl QuickSwitchState {
         self.view.clone()
     }
 
-    pub fn command_state(&self) -> Option<Entity<NyaCommandState>> {
+    pub fn command_state(&self) -> Option<Entity<ZzClawCommandState>> {
         self.command_state.clone()
     }
 }
@@ -31,7 +31,7 @@ impl OverlayStore {
         &self.quick_switch
     }
 
-    pub fn open_quick_switch(&mut self, command_state: Entity<NyaCommandState>) -> bool {
+    pub fn open_quick_switch(&mut self, command_state: Entity<ZzClawCommandState>) -> bool {
         self.quick_switch.command_state = Some(command_state);
         true
     }

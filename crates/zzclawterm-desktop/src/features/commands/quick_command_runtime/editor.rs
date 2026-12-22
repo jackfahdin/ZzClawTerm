@@ -77,7 +77,7 @@ impl ZzClawTermApp {
             return;
         }
         if self.quick_command_category_search_is_composing(window, cx) {
-            // NyaInput owns IME confirmation; do not consume or submit marked text here.
+            // ZzClawInput owns IME confirmation; do not consume or submit marked text here.
             return;
         }
         let modifiers = event.keystroke.modifiers;

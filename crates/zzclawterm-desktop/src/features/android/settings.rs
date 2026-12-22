@@ -4,15 +4,15 @@ use zzclawterm_core::models::android::{
     AndroidScreenSettings, CaptureOrientation, ScreenQualityPreset,
 };
 use zzclawterm_ui::{
-    NyaNumberInput, NyaNumberInputOptions, NyaNumberInputState, NyaSelectOption, NyaSwitch,
+    ZzClawNumberInput, ZzClawNumberInputOptions, ZzClawNumberInputState, ZzClawSelectOption, ZzClawSwitch,
 };
 use rust_i18n::t;
 
 pub(super) struct ScreenSettingsDraft {
     settings: AndroidScreenSettings,
-    size: Entity<NyaNumberInputState>,
-    fps: Entity<NyaNumberInputState>,
-    rate: Entity<NyaNumberInputState>,
+    size: Entity<ZzClawNumberInputState>,
+    fps: Entity<ZzClawNumberInputState>,
+    rate: Entity<ZzClawNumberInputState>,
     invalid: bool,
 }
 impl ScreenSettingsDraft {
@@ -60,9 +60,9 @@ impl ZzClawTermApp {
         });
         let mut options = ScreenQualityPreset::ALL
             .into_iter()
-            .map(|preset| NyaSelectOption::new(preset.label_key(), t!(preset.label_key())))
+            .map(|preset| ZzClawSelectOption::new(preset.label_key(), t!(preset.label_key())))
             .collect::<Vec<_>>();
-        options.push(NyaSelectOption::new("custom", t!("android.qualityCustom")).disabled(true));
+        options.push(ZzClawSelectOption::new("custom", t!("android.qualityCustom")).disabled(true));
         let quality = self
             .form_select_control(
                 format!("{prefix}.quality"),
@@ -81,7 +81,7 @@ impl ZzClawTermApp {
                 format!("{prefix}.orientation"),
                 CaptureOrientation::ALL
                     .into_iter()
-                    .map(|value| NyaSelectOption::new(value.server_value(), t!(value.label_key())))
+                    .map(|value| ZzClawSelectOption::new(value.server_value(), t!(value.label_key())))
                     .collect(),
                 Some(settings.capture_orientation.server_value().to_owned()),
                 false,
@@ -167,28 +167,28 @@ impl ZzClawTermApp {
         screen.settings_draft = Some(ScreenSettingsDraft {
             settings,
             size: cx.new(|cx| {
-                NyaNumberInputState::new(
+                ZzClawNumberInputState::new(
                     cx,
                     settings.max_size.to_string(),
-                    NyaNumberInputOptions::default()
+                    ZzClawNumberInputOptions::default()
                         .range(128., 2560.)
                         .decimal_places(0),
                 )
             }),
             fps: cx.new(|cx| {
-                NyaNumberInputState::new(
+                ZzClawNumberInputState::new(
                     cx,
                     settings.max_fps.to_string(),
-                    NyaNumberInputOptions::default()
+                    ZzClawNumberInputOptions::default()
                         .range(1., 120.)
                         .decimal_places(0),
                 )
             }),
             rate: cx.new(|cx| {
-                NyaNumberInputState::new(
+                ZzClawNumberInputState::new(
                     cx,
                     (settings.bit_rate as f64 / 1_000_000.).to_string(),
-                    NyaNumberInputOptions::default()
+                    ZzClawNumberInputOptions::default()
                         .range(0.1, 100.)
                         .step(0.1)
                         .decimal_places(6)
@@ -293,7 +293,7 @@ impl ZzClawTermApp {
                     .flex_col()
                     .gap_1()
                     .child(t!(label))
-                    .child(div().w_full().h(px(32.)).child(NyaNumberInput::new(field))),
+                    .child(div().w_full().h(px(32.)).child(ZzClawNumberInput::new(field))),
             );
         }
         let target = id.to_owned();
@@ -304,7 +304,7 @@ impl ZzClawTermApp {
                 .justify_between()
                 .child(t!("android.powerOn"))
                 .child(
-                    NyaSwitch::new("android-session-power")
+                    ZzClawSwitch::new("android-session-power")
                         .checked(settings.power_on)
                         .on_click(cx.listener(move |app, value: &bool, _, cx| {
                             if let Some(draft) = app
@@ -333,7 +333,7 @@ mod tests {
     use crate::features::test_support::app_with_visible_android_session;
     use crate::test_support::{TestAppCleanup, TestConfigDir};
     use gpui::{AppContext as _, IntoElement as _, ParentElement as _, Styled as _};
-    use zzclawterm_ui::NyaDialogWindowExt as _;
+    use zzclawterm_ui::ZzClawDialogWindowExt as _;
     struct Host(gpui::Entity<crate::features::ZzClawTermApp>);
     impl gpui::Render for Host {
         fn render(

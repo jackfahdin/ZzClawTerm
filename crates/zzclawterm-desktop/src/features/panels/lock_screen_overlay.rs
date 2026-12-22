@@ -6,7 +6,7 @@ use gpui::{
     WindowControlArea, div, prelude::*, px, rgb, svg,
 };
 use zzclawterm_ui::window_chrome::title_drag_region;
-use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaInput};
+use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawInput};
 
 use crate::features::view_widgets::{zzclawterm_app_icon, window_control_button};
 use crate::features::{ZzClawTermApp, text_inputs::TextInputSetup};
@@ -107,7 +107,7 @@ impl ZzClawTermApp {
                             .flex_1()
                             .h_full()
                             .overflow_hidden()
-                            .child(NyaInput::new(&password_input)),
+                            .child(ZzClawInput::new(&password_input)),
                     ),
             )
             // Reserve one line so rejection does not shift the form.
@@ -147,7 +147,7 @@ impl ZzClawTermApp {
                     .w_full()
                     .h(px(LOCK_SCREEN_CONTROL_HEIGHT))
                     .child(
-                        NyaButton::new(
+                        ZzClawButton::new(
                             "lock-screen-unlock",
                             if unlock_busy {
                                 t!("lockScreen.unlocking")
@@ -155,7 +155,7 @@ impl ZzClawTermApp {
                                 t!("lockScreen.unlock")
                             },
                         )
-                        .variant(NyaButtonVariant::Primary)
+                        .variant(ZzClawButtonVariant::Primary)
                         .full_width()
                         .height(px(LOCK_SCREEN_CONTROL_HEIGHT))
                         .text_color(rgb(on_primary_text))

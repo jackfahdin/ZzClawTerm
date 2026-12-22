@@ -7,7 +7,7 @@ use gpui::{
 };
 use zzclawterm_core::test_support::TestTempDir;
 use zzclawterm_remote_desktop::{Framebuffer, RDP_FRAMEBUFFER_LIMITS, RemoteDesktopViewState};
-use zzclawterm_ui::NyaWindowHandle;
+use zzclawterm_ui::ZzClawWindowHandle;
 
 use super::RemoteDesktopFullscreenWindow;
 use super::toolbar::{FullscreenToolbarState, HIDE_DELAY, INITIAL_DISPLAY};
@@ -52,7 +52,7 @@ fn fixture(
 ) -> (
     Entity<ZzClawTermApp>,
     Entity<RemoteDesktopFullscreenWindow>,
-    NyaWindowHandle,
+    ZzClawWindowHandle,
 ) {
     cx.update(zzclawterm_ui::init_components);
     let app = app_with_visible_local_session(cx, path, "remote");
@@ -84,7 +84,7 @@ fn fixture(
     (app, view.unwrap(), host)
 }
 
-fn connect_surface(app: &Entity<ZzClawTermApp>, host: NyaWindowHandle, cx: &mut TestAppContext) {
+fn connect_surface(app: &Entity<ZzClawTermApp>, host: ZzClawWindowHandle, cx: &mut TestAppContext) {
     cx.update_window(host.into(), |_, window, cx| {
         app.update(cx, |app, cx| {
             let framebuffer = Framebuffer::new(1, 8, 8, RDP_FRAMEBUFFER_LIMITS).unwrap();

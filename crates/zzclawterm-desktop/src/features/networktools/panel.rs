@@ -11,7 +11,7 @@ use gpui::{
 };
 use zzclawterm_core::assets::{AssetDisplayLabels, format_bytes as core_format_bytes};
 use zzclawterm_transport::networktools::{NetworkToolKind, TransferDirection, TransferSnapshot};
-use zzclawterm_ui::{NyaButton, NyaScrollable, NyaSwitch, NyaTooltip};
+use zzclawterm_ui::{ZzClawButton, ZzClawScrollable, ZzClawSwitch, ZzClawTooltip};
 use rust_i18n::t;
 
 use crate::features::ZzClawTermApp;
@@ -105,7 +105,7 @@ impl ZzClawTermApp {
                                             .text_sm()
                                             .text_color(rgb(palette.text))
                                             .tooltip(move |window, cx| {
-                                                NyaTooltip::new(description.clone())
+                                                ZzClawTooltip::new(description.clone())
                                                     .build(window, cx)
                                             })
                                             .child(name),
@@ -119,7 +119,7 @@ impl ZzClawTermApp {
                                     ),
                             )
                             .child(
-                                NyaSwitch::new(ids::panel_element(kind, "toggle"))
+                                ZzClawSwitch::new(ids::panel_element(kind, "toggle"))
                                     .checked(running)
                                     .disabled(busy)
                                     .tooltip(toggle_tooltip)
@@ -133,7 +133,7 @@ impl ZzClawTermApp {
                                     })),
                             )
                             .child(
-                                NyaButton::new(ids::panel_element(kind, "configure"), "")
+                                ZzClawButton::new(ids::panel_element(kind, "configure"), "")
                                     .icon("icons/settings.svg")
                                     .disabled(busy)
                                     .small()

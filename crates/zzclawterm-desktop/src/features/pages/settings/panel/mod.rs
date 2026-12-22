@@ -22,9 +22,9 @@ use gpui::Focusable;
 use gpui::SharedString;
 use gpui::Subscription;
 use gpui::WeakEntity;
-use zzclawterm_ui::NyaNumberInputState;
-use zzclawterm_ui::NyaSliderState;
-use zzclawterm_ui::NyaSliderValue;
+use zzclawterm_ui::ZzClawNumberInputState;
+use zzclawterm_ui::ZzClawSliderState;
+use zzclawterm_ui::ZzClawSliderValue;
 pub(in crate::features) use snapshot::{
     AiSettingsPresentation, CloudSyncPresentation, MasterPasswordPresentation, SettingsChrome,
     SettingsPresentation, SettingsSectionPresentation, SettingsSnapshot,
@@ -61,11 +61,11 @@ pub(in crate::features) struct SettingsPanel {
     pub(super) ai_rule_focus: super::ai::rules::AiRuleFocus,
     pub(super) translation_focus: super::translation::TranslationPanelFocus,
     pub(in crate::features) transfer: TransferSettingsPresentation,
-    text_inputs: HashMap<SharedString, Entity<zzclawterm_ui::NyaInputState>>,
-    number_inputs: HashMap<SharedString, Entity<NyaNumberInputState>>,
-    pub(in crate::features::pages::settings) image_opacity_slider: Entity<NyaSliderState>,
-    pub(in crate::features::pages::settings) content_opacity_slider: Entity<NyaSliderState>,
-    pub(in crate::features::pages::settings) window_opacity_slider: Entity<NyaSliderState>,
+    text_inputs: HashMap<SharedString, Entity<zzclawterm_ui::ZzClawInputState>>,
+    number_inputs: HashMap<SharedString, Entity<ZzClawNumberInputState>>,
+    pub(in crate::features::pages::settings) image_opacity_slider: Entity<ZzClawSliderState>,
+    pub(in crate::features::pages::settings) content_opacity_slider: Entity<ZzClawSliderState>,
+    pub(in crate::features::pages::settings) window_opacity_slider: Entity<ZzClawSliderState>,
     pub(in crate::features::pages::settings) data_directory_generation: u64,
     pub(in crate::features::pages::settings) data_directory_checking: bool,
     /// Validated but not yet queued data-directory change shown inline.
@@ -77,7 +77,7 @@ pub(in crate::features) struct SettingsPanel {
     last_image_opacity: u8,
     last_content_opacity: u8,
     last_window_opacity: u8,
-    pub(in crate::features::pages::settings) spacing_sliders: [Entity<NyaSliderState>; 2],
+    pub(in crate::features::pages::settings) spacing_sliders: [Entity<ZzClawSliderState>; 2],
     slider_subscriptions: Vec<Subscription>,
     pub(in crate::features::pages::settings) theme_picker_controls:
         super::workspace::theme_designer::ThemePickerControls,
@@ -108,24 +108,24 @@ impl SettingsPanel {
         let spacing_sliders = TerminalSpacing::ALL.map(|field| {
             let options = field.options();
             let slider = cx.new(|_| {
-                NyaSliderState::new()
+                ZzClawSliderState::new()
                     .min(options.min as f32)
                     .max(options.max as f32)
                     .step(options.step as f32)
                     .default_value(field.default_value() as f32)
             });
             spacing_subscriptions.push(cx.subscribe(&slider, move |this, _, event, cx| {
-                if let zzclawterm_ui::NyaSliderEvent::Change(NyaSliderValue::Single(value)) = event {
+                if let zzclawterm_ui::ZzClawSliderEvent::Change(ZzClawSliderValue::Single(value)) = event {
                     this.change_terminal_spacing(field, f64::from(*value), cx);
                 }
             }));
             slider
         });
-        let image_opacity_slider = cx.new(|_| NyaSliderState::new().default_value(100.));
-        let content_opacity_slider = cx.new(|_| NyaSliderState::new().default_value(82.));
-        let window_opacity_slider = cx.new(|_| NyaSliderState::new().default_value(20.));
+        let image_opacity_slider = cx.new(|_| ZzClawSliderState::new().default_value(100.));
+        let content_opacity_slider = cx.new(|_| ZzClawSliderState::new().default_value(82.));
+        let window_opacity_slider = cx.new(|_| ZzClawSliderState::new().default_value(20.));
         let window_subscription = cx.observe(&window_opacity_slider, |this, slider, cx| {
-            let NyaSliderValue::Single(value) = slider.read(cx).value() else {
+            let ZzClawSliderValue::Single(value) = slider.read(cx).value() else {
                 return;
             };
             let value = value.round().clamp(0., 100.) as u8;
@@ -135,7 +135,7 @@ impl SettingsPanel {
             }
         });
         let image_subscription = cx.observe(&image_opacity_slider, |this, slider, cx| {
-            let NyaSliderValue::Single(value) = slider.read(cx).value() else {
+            let ZzClawSliderValue::Single(value) = slider.read(cx).value() else {
                 return;
             };
             let value = value.round().clamp(0., 100.) as u8;
@@ -145,7 +145,7 @@ impl SettingsPanel {
             }
         });
         let content_subscription = cx.observe(&content_opacity_slider, |this, slider, cx| {
-            let NyaSliderValue::Single(value) = slider.read(cx).value() else {
+            let ZzClawSliderValue::Single(value) = slider.read(cx).value() else {
                 return;
             };
             let value = value.round().clamp(0., 100.) as u8;
@@ -249,13 +249,13 @@ impl SettingsPanel {
         let image_opacity = snapshot.settings.summary.background_image_opacity;
         self.last_image_opacity = image_opacity;
         if self.image_opacity_slider.read(cx).value()
-            != NyaSliderValue::Single(f32::from(image_opacity))
+            != ZzClawSliderValue::Single(f32::from(image_opacity))
         {
             self.image_opacity_slider =
-                cx.new(|_| NyaSliderState::new().default_value(f32::from(image_opacity)));
+                cx.new(|_| ZzClawSliderState::new().default_value(f32::from(image_opacity)));
             self.slider_subscriptions[0] =
                 cx.observe(&self.image_opacity_slider, |this, slider, cx| {
-                    let NyaSliderValue::Single(value) = slider.read(cx).value() else {
+                    let ZzClawSliderValue::Single(value) = slider.read(cx).value() else {
                         return;
                     };
                     let value = value.round().clamp(0., 100.) as u8;
@@ -268,13 +268,13 @@ impl SettingsPanel {
         let content_opacity = snapshot.settings.summary.background_content_opacity;
         self.last_content_opacity = content_opacity;
         if self.content_opacity_slider.read(cx).value()
-            != NyaSliderValue::Single(f32::from(content_opacity))
+            != ZzClawSliderValue::Single(f32::from(content_opacity))
         {
             self.content_opacity_slider =
-                cx.new(|_| NyaSliderState::new().default_value(f32::from(content_opacity)));
+                cx.new(|_| ZzClawSliderState::new().default_value(f32::from(content_opacity)));
             self.slider_subscriptions[1] =
                 cx.observe(&self.content_opacity_slider, |this, slider, cx| {
-                    let NyaSliderValue::Single(value) = slider.read(cx).value() else {
+                    let ZzClawSliderValue::Single(value) = slider.read(cx).value() else {
                         return;
                     };
                     let value = value.round().clamp(0., 100.) as u8;
@@ -287,13 +287,13 @@ impl SettingsPanel {
         let window_opacity = snapshot.settings.summary.window_background_opacity;
         self.last_window_opacity = window_opacity;
         if self.window_opacity_slider.read(cx).value()
-            != NyaSliderValue::Single(f32::from(window_opacity))
+            != ZzClawSliderValue::Single(f32::from(window_opacity))
         {
             self.window_opacity_slider =
-                cx.new(|_| NyaSliderState::new().default_value(f32::from(window_opacity)));
+                cx.new(|_| ZzClawSliderState::new().default_value(f32::from(window_opacity)));
             self.slider_subscriptions[2] =
                 cx.observe(&self.window_opacity_slider, |this, slider, cx| {
-                    let NyaSliderValue::Single(value) = slider.read(cx).value() else {
+                    let ZzClawSliderValue::Single(value) = slider.read(cx).value() else {
                         return;
                     };
                     let value = value.round().clamp(0., 100.) as u8;
@@ -316,7 +316,7 @@ impl SettingsPanel {
                 for (field, slider) in TerminalSpacing::ALL.into_iter().zip(&panel.spacing_sliders)
                 {
                     let value = field.value(panel.settings.summary()) as f32;
-                    if slider.read(cx).value() != NyaSliderValue::Single(value) {
+                    if slider.read(cx).value() != ZzClawSliderValue::Single(value) {
                         slider.update(cx, |slider, cx| slider.set_value(value, window, cx));
                     }
                 }

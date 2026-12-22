@@ -1,7 +1,7 @@
 use gpui::{
     Context, IntoElement, KeyDownEvent, MouseButton, SharedString, div, prelude::*, px, rgb, rgba,
 };
-use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaIconButton, NyaInput};
+use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawIconButton, ZzClawInput};
 use rust_i18n::t;
 
 use crate::features::{ZzClawTermApp, text_inputs::TextInputSetup};
@@ -272,17 +272,17 @@ impl ZzClawTermApp {
                         window.focus(&search_focus, cx);
                     })
                     .child(div().min_w_0().flex_1().h_full().child(
-                        NyaInput::new(&search_input).on_enter(move |shift, _, cx| {
+                        ZzClawInput::new(&search_input).on_enter(move |shift, _, cx| {
                             search_app.update(cx, |this, cx| {
                                 this.navigate_terminal_search(if shift { -1 } else { 1 }, cx);
                             });
                         }),
                     ))
                     .child(
-                        NyaButton::new("terminal-search-case", "Aa")
+                        ZzClawButton::new("terminal-search-case", "Aa")
                             .compact()
                             .height(px(20.))
-                            .variant(NyaButtonVariant::Ghost)
+                            .variant(ZzClawButtonVariant::Ghost)
                             .selected(self.terminal.search.case_sensitive)
                             .tooltip(t!("terminalCtx.searchCaseSensitive"))
                             .on_click(cx.listener(|this, _, _, cx| {
@@ -293,10 +293,10 @@ impl ZzClawTermApp {
                             })),
                     )
                     .child(
-                        NyaButton::new("terminal-search-word", "ab")
+                        ZzClawButton::new("terminal-search-word", "ab")
                             .compact()
                             .height(px(20.))
-                            .variant(NyaButtonVariant::Ghost)
+                            .variant(ZzClawButtonVariant::Ghost)
                             .selected(self.terminal.search.whole_word)
                             .tooltip(t!("terminalCtx.searchWholeWord"))
                             .on_click(cx.listener(|this, _, _, cx| {
@@ -306,10 +306,10 @@ impl ZzClawTermApp {
                             })),
                     )
                     .child(
-                        NyaButton::new("terminal-search-regex", ".*")
+                        ZzClawButton::new("terminal-search-regex", ".*")
                             .compact()
                             .height(px(20.))
-                            .variant(NyaButtonVariant::Ghost)
+                            .variant(ZzClawButtonVariant::Ghost)
                             .selected(self.terminal.search.regex)
                             .tooltip(t!("terminalCtx.searchRegex"))
                             .on_click(cx.listener(|this, _, _, cx| {
@@ -331,14 +331,14 @@ impl ZzClawTermApp {
                     .child(status),
             )
             .child(
-                NyaIconButton::new("terminal-search-prev", "icons/chevron-up.svg")
+                ZzClawIconButton::new("terminal-search-prev", "icons/chevron-up.svg")
                     .size(px(22.))
                     .disabled(disabled)
                     .tooltip(t!("terminalCtx.findPrevious"))
                     .on_click(cx.listener(|this, _, _, cx| this.navigate_terminal_search(-1, cx))),
             )
             .child(
-                NyaIconButton::new("terminal-search-next", "icons/chevron-down.svg")
+                ZzClawIconButton::new("terminal-search-next", "icons/chevron-down.svg")
                     .size(px(22.))
                     .disabled(disabled)
                     .tooltip(t!("terminalCtx.findNext"))
@@ -354,7 +354,7 @@ impl ZzClawTermApp {
                         rgba(0)
                     })
                     .child(
-                        NyaIconButton::new(
+                        ZzClawIconButton::new(
                             "terminal-search-selection",
                             "icons/find-in-selection.svg",
                         )
@@ -371,7 +371,7 @@ impl ZzClawTermApp {
                     ),
             )
             .child(
-                NyaIconButton::new("terminal-search-close", "icons/window/close.svg")
+                ZzClawIconButton::new("terminal-search-close", "icons/window/close.svg")
                     .size(px(22.))
                     .tooltip(t!("common.close"))
                     .on_click(

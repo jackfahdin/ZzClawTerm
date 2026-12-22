@@ -3,7 +3,7 @@ use zzclawterm_core::{
     terminal_macro::{MacroStep, TerminalMacro},
     test_support::TestTempDir,
 };
-use zzclawterm_ui::NyaDialogWindowExt as _;
+use zzclawterm_ui::ZzClawDialogWindowExt as _;
 
 use super::tests::{child_window, draw, macro_document, parent_window};
 use super::{AutomationPage, InputPresentation};

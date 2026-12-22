@@ -5,7 +5,7 @@ use std::borrow::Cow;
 use gpui::{App, Context};
 use zzclawterm_core::models::workspace_layout::BaseLayoutMode;
 use zzclawterm_core::packaging;
-use zzclawterm_ui::{NyaAppMenuBar, NyaDialogWindowExt as _, NyaMenuItem};
+use zzclawterm_ui::{ZzClawAppMenuBar, ZzClawDialogWindowExt as _, ZzClawMenuItem};
 
 use super::definition::{TitleMenuCommand, TitleMenuDefinition, TitleMenuKind};
 use crate::features::ZzClawTermApp;
@@ -252,7 +252,7 @@ impl ZzClawTermApp {
         self.workspace_revision = revision;
     }
 
-    pub(crate) fn set_title_menu_bar(&mut self, menu_bar: gpui::Entity<NyaAppMenuBar>) {
+    pub(crate) fn set_title_menu_bar(&mut self, menu_bar: gpui::Entity<ZzClawAppMenuBar>) {
         self.shell.set_title_menu_bar(menu_bar);
     }
 
@@ -264,7 +264,7 @@ impl ZzClawTermApp {
         &mut self,
         menu: TitleMenu,
         cx: &mut Context<Self>,
-    ) -> Vec<NyaMenuItem> {
+    ) -> Vec<ZzClawMenuItem> {
         self.title_menu_items(menu, cx)
     }
 
@@ -303,7 +303,7 @@ impl ZzClawTermApp {
         &self,
         menu: TitleMenu,
         cx: &mut Context<Self>,
-    ) -> Vec<NyaMenuItem> {
+    ) -> Vec<ZzClawMenuItem> {
         self.title_menu_definitions(menu, cx)
             .into_iter()
             .map(|item| item.into_window_item(cx))
@@ -597,7 +597,7 @@ impl ZzClawTermApp {
     pub(in crate::features) fn workspace_layout_menu_items(
         &self,
         cx: &mut Context<Self>,
-    ) -> Vec<NyaMenuItem> {
+    ) -> Vec<ZzClawMenuItem> {
         self.workspace_layout_menu_definitions(cx)
             .into_iter()
             .map(|item| item.into_window_item(cx))
@@ -736,7 +736,7 @@ impl ZzClawTermApp {
         &self,
         menu: crate::models::TitleMenu,
         cx: &mut Context<Self>,
-    ) -> Vec<NyaMenuItem> {
+    ) -> Vec<ZzClawMenuItem> {
         self.title_menu_items(menu, cx)
     }
 
@@ -763,7 +763,7 @@ mod tests {
 
     use gpui::{AppContext as _, TestAppContext};
     use zzclawterm_core::{AppRuntime, NativeUpdateInfo, RuntimeMode, uuid};
-    use zzclawterm_ui::NyaMenuItem;
+    use zzclawterm_ui::ZzClawMenuItem;
 
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
     use crate::features::ZzClawTermApp;
@@ -1211,7 +1211,7 @@ mod tests {
         });
         let labels = items
             .iter()
-            .map(NyaMenuItem::test_label)
+            .map(ZzClawMenuItem::test_label)
             .collect::<Vec<_>>();
 
         assert!(labels.contains(&"Theme"));
@@ -1234,7 +1234,7 @@ mod tests {
         });
         let labels = items
             .iter()
-            .map(NyaMenuItem::test_label)
+            .map(ZzClawMenuItem::test_label)
             .collect::<Vec<_>>();
 
         assert!(labels.contains(&"Command Palette"));
@@ -1283,7 +1283,7 @@ mod tests {
         assert_eq!(
             submenu
                 .iter()
-                .map(NyaMenuItem::test_label)
+                .map(ZzClawMenuItem::test_label)
                 .collect::<Vec<_>>(),
             vec![
                 "Show Padding",
@@ -1316,7 +1316,7 @@ mod tests {
         let submenu = panels.children().expect("panels submenu children");
         let labels = submenu
             .iter()
-            .map(NyaMenuItem::test_label)
+            .map(ZzClawMenuItem::test_label)
             .collect::<Vec<_>>();
 
         assert!(labels.contains(&"Floating Panels"));
@@ -1338,7 +1338,7 @@ mod tests {
         let left = submenu
             .iter()
             .find(|item| item.test_label() == "Left")
-            .and_then(NyaMenuItem::children)
+            .and_then(ZzClawMenuItem::children)
             .expect("left panel submenu");
         assert!(left.iter().any(|item| item.test_label() == "Files"));
         assert!(left.iter().any(|item| item.test_label() == "Notes"));

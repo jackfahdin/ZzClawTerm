@@ -18,7 +18,7 @@ struct TrailingAction {
 
 /// A compact menu row with an independently focusable, hover-revealed action.
 #[derive(IntoElement)]
-pub struct NyaCompactMenuRow {
+pub struct ZzClawCompactMenuRow {
     id: SharedString,
     label: SharedString,
     icon: SharedString,
@@ -30,7 +30,7 @@ pub struct NyaCompactMenuRow {
     scroll_on_focus: Option<(gpui::ScrollHandle, usize)>,
 }
 
-impl NyaCompactMenuRow {
+impl ZzClawCompactMenuRow {
     pub fn new(
         id: impl Into<SharedString>,
         label: impl Into<SharedString>,
@@ -80,7 +80,7 @@ impl NyaCompactMenuRow {
     }
 }
 
-impl RenderOnce for NyaCompactMenuRow {
+impl RenderOnce for ZzClawCompactMenuRow {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         // Render kit buttons in this component's scope so these keyed handles
         // are the actual button handles, not copies in a different component scope.

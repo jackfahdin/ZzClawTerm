@@ -6,7 +6,7 @@ use gpui::{
     prelude::{FluentBuilder, InteractiveElement, ParentElement, Styled},
     px, rgb, rgba,
 };
-use zzclawterm_ui::NyaSwitch;
+use zzclawterm_ui::ZzClawSwitch;
 
 use crate::features::{ZzClawTermApp, connections::ConnectionEditorToggle};
 use crate::models::{ConnectionEditorField, ConnectionEditorSelect};
@@ -27,7 +27,7 @@ fn vnc_switch_row(
 ) -> impl IntoElement {
     let label: SharedString = label.into();
     let description: SharedString = description.into();
-    let control = NyaSwitch::new(id)
+    let control = ZzClawSwitch::new(id)
         .checked(checked)
         .on_click(move |_, window, cx| {
             on_click(&gpui::ClickEvent::default(), window, cx);

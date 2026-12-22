@@ -9,7 +9,7 @@ use gpui::{
     AnyElement, App, Context, Focusable as _, IntoElement, RenderOnce, WeakEntity, Window, canvas,
     div, prelude::*, px, rgb, rgba,
 };
-use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaSearchInput};
+use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawSearchInput};
 use rust_i18n::t;
 use std::time::Duration;
 
@@ -163,8 +163,8 @@ impl SettingsPanel {
     ) -> impl IntoElement + use<> {
         let enter_panel = cx.entity();
         let escape_panel = cx.entity();
-        let clear = NyaButton::new("settings-search-clear", "×")
-            .variant(NyaButtonVariant::Ghost)
+        let clear = ZzClawButton::new("settings-search-clear", "×")
+            .variant(ZzClawButtonVariant::Ghost)
             .tooltip(t!("settings.globalSearch.clear"))
             .on_click(cx.listener(|panel, _, window, cx| {
                 panel.clear_global_search(cx);
@@ -176,7 +176,7 @@ impl SettingsPanel {
             .h(px(self.ui_metrics().form_control_height()))
             .debug_selector(|| "settings-global-search-control".into())
             .child(
-                NyaSearchInput::new("settings-global-search", &self.search.input)
+                ZzClawSearchInput::new("settings-global-search", &self.search.input)
                     .when(!self.search.query.is_empty(), |input| input.trailing(clear))
                     .on_vertical_navigation(cx.listener(|panel, down: &bool, window, cx| {
                         let count = panel.search.results.len();
@@ -224,7 +224,7 @@ impl SettingsPanel {
                         .child(t!("settings.globalSearch.empty")),
                 )
                 .child(
-                    NyaButton::new(
+                    ZzClawButton::new(
                         "settings-search-empty-clear",
                         t!("settings.globalSearch.clear"),
                     )
@@ -427,7 +427,7 @@ impl ZzClawTermApp {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> bool {
-        use zzclawterm_ui::NyaDialogWindowExt as _;
+        use zzclawterm_ui::ZzClawDialogWindowExt as _;
         let key = &event.keystroke;
         let primary = if cfg!(target_os = "macos") {
             key.modifiers.platform && !key.modifiers.control

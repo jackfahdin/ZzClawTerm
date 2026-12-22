@@ -12,7 +12,7 @@ use gpui::{
     SharedString, div, prelude::*, px, rgb, rgba,
 };
 use zzclawterm_terminal::{TerminalScreen, TerminalSnapshot};
-use zzclawterm_ui::{NyaContextMenu, NyaCopy, NyaPaste, NyaSelectAll};
+use zzclawterm_ui::{ZzClawContextMenu, ZzClawCopy, ZzClawPaste, ZzClawSelectAll};
 
 use crate::features::ZzClawTermApp;
 use crate::features::terminal::terminal_runtime::TerminalMouseReportRequest;
@@ -805,19 +805,19 @@ impl ZzClawTermApp {
                         let event = this.terminal_tab_key_event(true);
                         this.handle_terminal_surface_key_down(&event, window, cx);
                     }))
-                    .on_action(cx.listener(|this, _: &NyaCopy, window, cx| {
+                    .on_action(cx.listener(|this, _: &ZzClawCopy, window, cx| {
                         if this.terminal.input.focus.is_focused(window) {
                             this.copy_terminal_selection_or_visible(cx);
                             cx.stop_propagation();
                         }
                     }))
-                    .on_action(cx.listener(|this, _: &NyaPaste, window, cx| {
+                    .on_action(cx.listener(|this, _: &ZzClawPaste, window, cx| {
                         if this.terminal.input.focus.is_focused(window) {
                             this.paste_from_clipboard(window, cx);
                             cx.stop_propagation();
                         }
                     }))
-                    .on_action(cx.listener(|this, _: &NyaSelectAll, window, cx| {
+                    .on_action(cx.listener(|this, _: &ZzClawSelectAll, window, cx| {
                         if this.terminal.input.focus.is_focused(window) {
                             this.select_all_terminal(cx);
                             cx.stop_propagation();
@@ -871,7 +871,7 @@ impl ZzClawTermApp {
                         )
                     })
                     .child(
-                        NyaContextMenu::new_dynamic(
+                        ZzClawContextMenu::new_dynamic(
                             div()
                                 .id(SharedString::from(format!(
                                     "terminal-output-{output_session_id}"
@@ -1848,7 +1848,7 @@ mod tests {
             AppContext as _, Bounds, Entity, Point, Render, Size, TestAppContext, Window, px,
         };
         use zzclawterm_transport::TelnetSessionConfig;
-        use zzclawterm_ui::{NyaInput, NyaInputState};
+        use zzclawterm_ui::{ZzClawInput, ZzClawInputState};
 
         use crate::features::ZzClawTermApp;
         use crate::features::test_support::app_with_visible_local_session;
@@ -1857,7 +1857,7 @@ mod tests {
 
         struct TerminalKeyDispatchView {
             app: Entity<ZzClawTermApp>,
-            input: Option<Entity<NyaInputState>>,
+            input: Option<Entity<ZzClawInputState>>,
         }
 
         impl Render for TerminalKeyDispatchView {
@@ -1898,7 +1898,7 @@ mod tests {
                                 gpui::div()
                                     .w(px(300.0))
                                     .h(px(32.0))
-                                    .child(NyaInput::new(&input)),
+                                    .child(ZzClawInput::new(&input)),
                             )
                         })
                 });
@@ -2004,9 +2004,9 @@ mod tests {
         }
         #[cfg(not(target_os = "macos"))]
         let input = matches!(effect, TestShortcutEffect::InputCopy)
-            .then(|| cx.new(|cx| NyaInputState::new(cx, "search input text")));
+            .then(|| cx.new(|cx| ZzClawInputState::new(cx, "search input text")));
         #[cfg(target_os = "macos")]
-        let input: Option<Entity<NyaInputState>> = None;
+        let input: Option<Entity<ZzClawInputState>> = None;
         let (_, vcx) = cx.add_window_view(|window, cx| {
             let view = cx.new(|_| TerminalKeyDispatchView {
                 app: app.clone(),

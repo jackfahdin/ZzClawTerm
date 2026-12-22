@@ -9,7 +9,7 @@ use gpui::{
     SharedString, div, point, prelude::*, px, rgb, rgba, svg,
 };
 use zzclawterm_core::truncate_preview;
-use zzclawterm_ui::{NyaHoverCard, NyaPopover, NyaPopoverAlign, NyaPopoverPlacement};
+use zzclawterm_ui::{ZzClawHoverCard, ZzClawPopover, ZzClawPopoverAlign, ZzClawPopoverPlacement};
 
 use crate::features::ZzClawTermApp;
 use crate::features::shell::{
@@ -185,7 +185,7 @@ impl ZzClawTermApp {
                     .on_mouse_down(MouseButton::Middle, |_, _, cx| cx.stop_propagation())
                     .on_mouse_down(MouseButton::Right, |_, _, cx| cx.stop_propagation())
                     .tooltip(|window, cx| {
-                        zzclawterm_ui::NyaTooltip::new(t!("common.close").to_string())
+                        zzclawterm_ui::ZzClawTooltip::new(t!("common.close").to_string())
                             .build(window, cx)
                     })
                     .group(SharedString::from(format!(
@@ -384,7 +384,7 @@ impl ZzClawTermApp {
                     .on_mouse_down(MouseButton::Middle, |_, _, cx| cx.stop_propagation())
                     .on_mouse_down(MouseButton::Right, |_, _, cx| cx.stop_propagation())
                     .tooltip(|window, cx| {
-                        zzclawterm_ui::NyaTooltip::new(t!("common.close").to_string())
+                        zzclawterm_ui::ZzClawTooltip::new(t!("common.close").to_string())
                             .build(window, cx)
                     })
                     .group(SharedString::from(format!(
@@ -782,7 +782,7 @@ impl ZzClawTermApp {
                     .child(format!("{tab_number}")),
             )
             .child(
-                NyaHoverCard::new(
+                ZzClawHoverCard::new(
                     hover_card_id,
                     div()
                         .h_full()
@@ -809,8 +809,8 @@ impl ZzClawTermApp {
                         .child(tab_title.clone()),
                     hover_card,
                 )
-                .placement(NyaPopoverPlacement::Bottom)
-                .align(NyaPopoverAlign::Start)
+                .placement(ZzClawPopoverPlacement::Bottom)
+                .align(ZzClawPopoverAlign::Start)
                 .flexible_trigger()
                 .suspended(
                     self.session.dialog_tab_actions_target().is_some()
@@ -849,7 +849,7 @@ impl ZzClawTermApp {
                         } else {
                             t!("common.close")
                         };
-                        zzclawterm_ui::NyaTooltip::new(label.to_string()).build(window, cx)
+                        zzclawterm_ui::ZzClawTooltip::new(label.to_string()).build(window, cx)
                     })
                     .size(px(18.))
                     .flex()
@@ -1243,10 +1243,10 @@ impl ZzClawTermApp {
                         .text_color(rgb(palette.text_muted)),
                 )
                 .tooltip(move |window, cx| {
-                    zzclawterm_ui::NyaTooltip::new(open_tabs_label.clone()).build(window, cx)
+                    zzclawterm_ui::ZzClawTooltip::new(open_tabs_label.clone()).build(window, cx)
                 });
             let overflow_group = group_id.clone();
-            let open_tabs_popover = NyaPopover::new(
+            let open_tabs_popover = ZzClawPopover::new(
                 SharedString::from(format!(
                     "workspace-open-tabs-popover-{}",
                     group_id.as_deref().unwrap_or("main")
@@ -1321,9 +1321,9 @@ impl ZzClawTermApp {
                     .text_color(rgb(palette.text_muted)),
             )
             .tooltip(move |window, cx| {
-                zzclawterm_ui::NyaTooltip::new(new_session_label.clone()).build(window, cx)
+                zzclawterm_ui::ZzClawTooltip::new(new_session_label.clone()).build(window, cx)
             });
-        let new_session_popover = NyaPopover::new(
+        let new_session_popover = ZzClawPopover::new(
             SharedString::from(format!(
                 "workspace-new-session-popover-{}",
                 group_id.as_deref().unwrap_or("main")
@@ -1336,8 +1336,8 @@ impl ZzClawTermApp {
                 div().into_any_element()
             },
         )
-        .placement(NyaPopoverPlacement::Bottom)
-        .align(NyaPopoverAlign::End)
+        .placement(ZzClawPopoverPlacement::Bottom)
+        .align(ZzClawPopoverAlign::End)
         .offset(px(4.))
         .appearance(false)
         .overlay_closable(!new_session_has_submenu)

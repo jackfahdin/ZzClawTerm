@@ -2,7 +2,7 @@
 use gpui::{App, AppContext as _, Context, Entity, IntoElement, Window, div, prelude::*};
 use zzclawterm_core::{NoteDocument, NoteNodeKind};
 use zzclawterm_store::{StoreDomain, store_request};
-use zzclawterm_ui::{NyaButton, NyaDialogWindowExt, NyaWindowHandle, nya_root};
+use zzclawterm_ui::{ZzClawButton, ZzClawDialogWindowExt, ZzClawWindowHandle, nya_root};
 use rust_i18n::t;
 use std::cell::Cell;
 use std::rc::Rc;
@@ -246,7 +246,7 @@ pub(super) fn mount_editor(
         let view = editor.clone();
         let weak = editor.downgrade();
         let close_app = app.downgrade();
-        let result: anyhow::Result<NyaWindowHandle> =
+        let result: anyhow::Result<ZzClawWindowHandle> =
             cx.open_window_sync(options, move |window, cx| {
                 if let Some(parent) = parent {
                     zzclawterm_ui::sizing::inherit_window_metrics(parent.into(), window, cx);
@@ -467,7 +467,7 @@ impl ZzClawTermApp {
                 .justify_end()
                 .gap_2()
                 .child(
-                    NyaButton::new("note-close-cancel", t!("common.cancel").to_string()).on_click(
+                    ZzClawButton::new("note-close-cancel", t!("common.cancel").to_string()).on_click(
                         move |_, window, cx| {
                             cancel_handled.set(true);
                             window.close_nya_dialog(cx);
@@ -479,7 +479,7 @@ impl ZzClawTermApp {
                     ),
                 )
                 .child(
-                    NyaButton::new(
+                    ZzClawButton::new(
                         "note-close-discard",
                         t!("notes.discardAndClose").to_string(),
                     )
@@ -495,7 +495,7 @@ impl ZzClawTermApp {
 
             let actions = match block {
                 NoteCloseBlock::Deleted => actions.child(
-                    NyaButton::new("note-close-save-copy", t!("notes.saveCopy").to_string())
+                    ZzClawButton::new("note-close-save-copy", t!("notes.saveCopy").to_string())
                         .on_click(move |_, window, cx| {
                             primary_handled.set(true);
                             window.close_nya_dialog(cx);
@@ -507,7 +507,7 @@ impl ZzClawTermApp {
                 ),
                 NoteCloseBlock::Conflict => actions
                     .child(
-                        NyaButton::new("note-close-overwrite", t!("notes.overwrite").to_string())
+                        ZzClawButton::new("note-close-overwrite", t!("notes.overwrite").to_string())
                             .on_click(move |_, window, cx| {
                                 primary_handled.set(true);
                                 window.close_nya_dialog(cx);
@@ -518,7 +518,7 @@ impl ZzClawTermApp {
                             }),
                     )
                     .child(
-                        NyaButton::new("note-close-save-copy", t!("notes.saveCopy").to_string())
+                        ZzClawButton::new("note-close-save-copy", t!("notes.saveCopy").to_string())
                             .on_click(move |_, window, cx| {
                                 secondary_handled.set(true);
                                 window.close_nya_dialog(cx);
@@ -529,7 +529,7 @@ impl ZzClawTermApp {
                             }),
                     ),
                 NoteCloseBlock::Failed => actions.child(
-                    NyaButton::new("note-close-retry", t!("notes.retry").to_string()).on_click(
+                    ZzClawButton::new("note-close-retry", t!("notes.retry").to_string()).on_click(
                         move |_, window, cx| {
                             primary_handled.set(true);
                             window.close_nya_dialog(cx);

@@ -6,7 +6,7 @@ use gpui::{
 
 use crate::features::pages::transfers::panel::TransferPanel;
 use crate::theme::ThemePalette;
-use zzclawterm_ui::NyaTooltip;
+use zzclawterm_ui::ZzClawTooltip;
 
 pub(super) fn compact_transfer_footer_button(
     palette: ThemePalette,
@@ -30,7 +30,7 @@ pub(super) fn compact_transfer_footer_button(
             this.bg(rgb(palette.surface_elevated))
                 .text_color(rgb(palette.text))
         })
-        .tooltip(move |window, cx| NyaTooltip::new(tooltip.clone()).build(window, cx))
+        .tooltip(move |window, cx| ZzClawTooltip::new(tooltip.clone()).build(window, cx))
         .child(
             svg()
                 .size(px(14.))
@@ -82,7 +82,7 @@ pub(super) fn compact_transfer_footer_button_active(
                     rgb(palette.text)
                 })
         })
-        .tooltip(move |window, cx| NyaTooltip::new(tooltip.clone()).build(window, cx))
+        .tooltip(move |window, cx| ZzClawTooltip::new(tooltip.clone()).build(window, cx))
         .child(
             svg()
                 .size(px(14.))
@@ -119,7 +119,7 @@ pub(super) fn compact_transfer_upload_menu_button(
             this.bg(rgb(palette.surface_elevated))
                 .text_color(rgb(palette.text))
         })
-        .tooltip(move |window, cx| NyaTooltip::new(tooltip.clone()).build(window, cx))
+        .tooltip(move |window, cx| ZzClawTooltip::new(tooltip.clone()).build(window, cx))
         .child(
             svg()
                 .size(px(16.))

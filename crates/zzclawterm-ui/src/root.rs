@@ -14,9 +14,9 @@ use crate::theme_bridge::component_typography;
 /// third-party root type directly. Windows that render component-backed
 /// dialogs, popovers, menus, tooltips, or inputs should use this as their first
 /// view layer.
-pub type NyaRoot = gpui_kit::component::Root;
+pub type ZzClawRoot = gpui_kit::component::Root;
 
-pub type NyaWindowHandle = WindowHandle<NyaRoot>;
+pub type ZzClawWindowHandle = WindowHandle<ZzClawRoot>;
 
 /// Install component actions and keybindings once before creating UI roots.
 pub fn init_components(cx: &mut App) {
@@ -26,21 +26,21 @@ pub fn init_components(cx: &mut App) {
 
 /// Override only this window's component root; restoring removes the override so
 /// subsequent theme changes continue to supply the background normally.
-pub fn set_nya_root_transparent(root: &mut NyaRoot, transparent: bool) {
+pub fn set_nya_root_transparent(root: &mut ZzClawRoot, transparent: bool) {
     root.style().background = transparent.then(|| gpui::rgba(0).into());
 }
 
-struct NyaRootContent {
+struct ZzClawRootContent {
     view: AnyView,
 }
 
-impl NyaRootContent {
+impl ZzClawRootContent {
     fn new(view: impl Into<AnyView>) -> Self {
         Self { view: view.into() }
     }
 }
 
-impl Render for NyaRootContent {
+impl Render for ZzClawRootContent {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let typography = component_typography(cx);
         div()
@@ -57,10 +57,10 @@ impl Render for NyaRootContent {
 pub fn nya_root(
     view: impl Into<AnyView>,
     window: &mut Window,
-    cx: &mut Context<NyaRoot>,
-) -> NyaRoot {
+    cx: &mut Context<ZzClawRoot>,
+) -> ZzClawRoot {
     crate::button::init(cx);
-    let content = cx.new(|_| NyaRootContent::new(view));
+    let content = cx.new(|_| ZzClawRootContent::new(view));
     // The component plugin decorates this root once with the Linux CSD frame,
     // including resize hitboxes and overlays. Child content must not add a frame.
     // Registered overlays also need the complete font stack.
@@ -70,7 +70,7 @@ pub fn nya_root(
 pub(crate) fn refresh_nya_root_fonts(font: Font, cx: &mut App) {
     cx.defer(move |cx| {
         for window in cx.windows() {
-            if let Some(window) = window.downcast::<NyaRoot>() {
+            if let Some(window) = window.downcast::<ZzClawRoot>() {
                 let _ = window.update(cx, |root, _, cx| {
                     let text_style = &mut root.style().text;
                     text_style.font_family = Some(font.family.clone());
@@ -98,8 +98,8 @@ mod tests {
     };
 
     use crate::{
-        NyaDialogFooter, NyaDialogWindowExt as _, NyaInputEvent, NyaInputShell, NyaInputState,
-        NyaNumberInput, NyaNumberInputOptions, NyaNumberInputState, NyaSearchInput, nya_root,
+        ZzClawDialogFooter, ZzClawDialogWindowExt as _, ZzClawInputEvent, ZzClawInputShell, ZzClawInputState,
+        ZzClawNumberInput, ZzClawNumberInputOptions, ZzClawNumberInputState, ZzClawSearchInput, nya_root,
     };
 
     struct RootContentFixture;
@@ -162,7 +162,7 @@ mod tests {
         let submitted = Rc::new(std::cell::Cell::new(0));
         let (field, dialog) = cx.update(|window, cx| {
             let field = cx.new(|cx| {
-                NyaInputState::new(cx, "fixture secret").kind(crate::NyaInputKind::Password)
+                ZzClawInputState::new(cx, "fixture secret").kind(crate::ZzClawInputKind::Password)
             });
             let input = field.clone();
             let submitted = submitted.clone();
@@ -170,8 +170,8 @@ mod tests {
                 let submitted = submitted.clone();
                 dialog
                     .title("Password form")
-                    .confirm(NyaDialogFooter::new("Cancel", "Save"))
-                    .content(NyaInputShell::new("dialog-secret", &input))
+                    .confirm(ZzClawDialogFooter::new("Cancel", "Save"))
+                    .content(ZzClawInputShell::new("dialog-secret", &input))
                     .on_ok(move |_, _, _| {
                         submitted.set(submitted.get() + 1);
                         false
@@ -226,14 +226,14 @@ mod tests {
         });
 
         for (kind, multi_line) in [
-            (crate::NyaInputKind::Text, false),
-            (crate::NyaInputKind::Password, false),
-            (crate::NyaInputKind::Text, true),
+            (crate::ZzClawInputKind::Text, false),
+            (crate::ZzClawInputKind::Password, false),
+            (crate::ZzClawInputKind::Text, true),
         ] {
             let (first, last) = cx.update(|window, cx| {
-                let first = cx.new(|cx| NyaInputState::new(cx, "First field"));
+                let first = cx.new(|cx| ZzClawInputState::new(cx, "First field"));
                 let last = cx.new(|cx| {
-                    let state = NyaInputState::new(cx, "Last field").kind(kind);
+                    let state = ZzClawInputState::new(cx, "Last field").kind(kind);
                     if multi_line {
                         state.multi_line(Some(3))
                     } else {
@@ -245,14 +245,14 @@ mod tests {
                 window.open_nya_dialog(cx, move |dialog, _, _| {
                     dialog
                         .title("Form")
-                        .confirm(NyaDialogFooter::new("Cancel", "Save"))
+                        .confirm(ZzClawDialogFooter::new("Cancel", "Save"))
                         .content(
                             div()
                                 .flex()
                                 .flex_col()
                                 .gap_3()
-                                .child(NyaInputShell::new("first-field", &first_input))
-                                .child(NyaInputShell::new("last-field", &last_input)),
+                                .child(ZzClawInputShell::new("first-field", &first_input))
+                                .child(ZzClawInputShell::new("last-field", &last_input)),
                         )
                 });
                 (first, last)
@@ -295,11 +295,11 @@ mod tests {
     }
 
     struct InputFocusFixture {
-        first: gpui::Entity<NyaInputState>,
-        second: gpui::Entity<NyaInputState>,
-        ordinary: gpui::Entity<NyaInputState>,
-        masked: gpui::Entity<NyaInputState>,
-        number: gpui::Entity<NyaNumberInputState>,
+        first: gpui::Entity<ZzClawInputState>,
+        second: gpui::Entity<ZzClawInputState>,
+        ordinary: gpui::Entity<ZzClawInputState>,
+        masked: gpui::Entity<ZzClawInputState>,
+        number: gpui::Entity<ZzClawNumberInputState>,
         suffix_clicks: Arc<AtomicUsize>,
         first_blurs: usize,
         second_blurs: usize,
@@ -308,16 +308,16 @@ mod tests {
 
     impl InputFocusFixture {
         fn new(cx: &mut Context<Self>) -> Self {
-            let first = cx.new(|cx| NyaInputState::new(cx, "").placeholder("First"));
-            let second = cx.new(|cx| NyaInputState::new(cx, "").placeholder("第二个搜索框"));
-            let ordinary = cx.new(|cx| NyaInputState::new(cx, "Default value"));
+            let first = cx.new(|cx| ZzClawInputState::new(cx, "").placeholder("First"));
+            let second = cx.new(|cx| ZzClawInputState::new(cx, "").placeholder("第二个搜索框"));
+            let ordinary = cx.new(|cx| ZzClawInputState::new(cx, "Default value"));
             let masked = cx.new(|cx| {
-                NyaInputState::new(cx, "secret")
+                ZzClawInputState::new(cx, "secret")
                     .placeholder("密码")
                     .masked(true)
             });
             let number =
-                cx.new(|cx| NyaNumberInputState::new(cx, "1", NyaNumberInputOptions::default()));
+                cx.new(|cx| ZzClawNumberInputState::new(cx, "1", ZzClawNumberInputOptions::default()));
             Self {
                 first,
                 second,
@@ -333,13 +333,13 @@ mod tests {
 
         fn subscribe_to_input_events(&mut self, cx: &mut Context<Self>) {
             self._subscriptions = vec![
-                cx.subscribe(&self.first, |this, _, event: &NyaInputEvent, _| {
-                    if matches!(event, NyaInputEvent::Blurred(_)) {
+                cx.subscribe(&self.first, |this, _, event: &ZzClawInputEvent, _| {
+                    if matches!(event, ZzClawInputEvent::Blurred(_)) {
                         this.first_blurs += 1;
                     }
                 }),
-                cx.subscribe(&self.second, |this, _, event: &NyaInputEvent, _| {
-                    if matches!(event, NyaInputEvent::Blurred(_)) {
+                cx.subscribe(&self.second, |this, _, event: &ZzClawInputEvent, _| {
+                    if matches!(event, ZzClawInputEvent::Blurred(_)) {
                         this.second_blurs += 1;
                     }
                 }),
@@ -358,7 +358,7 @@ mod tests {
                 .p_4()
                 .child(
                     div().w(px(220.)).child(
-                        NyaSearchInput::new("focus-first", &self.first).trailing(
+                        ZzClawSearchInput::new("focus-first", &self.first).trailing(
                             div()
                                 .id("focus-first-suffix-action")
                                 .debug_selector(|| "focus-first-suffix".to_string())
@@ -372,24 +372,24 @@ mod tests {
                 .child(
                     div()
                         .w(px(220.))
-                        .child(NyaSearchInput::new("focus-second", &self.second)),
+                        .child(ZzClawSearchInput::new("focus-second", &self.second)),
                 )
                 .child(
                     div()
                         .w(px(220.))
-                        .child(NyaInputShell::new("focus-ordinary", &self.ordinary)),
+                        .child(ZzClawInputShell::new("focus-ordinary", &self.ordinary)),
                 )
                 .child(
                     div()
                         .w(px(220.))
-                        .child(NyaInputShell::new("focus-masked", &self.masked)),
+                        .child(ZzClawInputShell::new("focus-masked", &self.masked)),
                 )
                 .child(
                     div()
                         .w(px(160.))
                         .h(px(32.))
                         .debug_selector(|| "focus-number".to_string())
-                        .child(NyaNumberInput::new(&self.number)),
+                        .child(ZzClawNumberInput::new(&self.number)),
                 )
                 .child(
                     div()
@@ -892,7 +892,7 @@ mod tests {
             window.open_nya_dialog(cx, |dialog, _, _| {
                 dialog
                     .title("Delete Item")
-                    .confirm(NyaDialogFooter::new("Cancel", "Delete"))
+                    .confirm(ZzClawDialogFooter::new("Cancel", "Delete"))
                     .content(
                         div()
                             .debug_selector(|| "nya-confirm-dialog-content".to_string())
@@ -921,7 +921,7 @@ mod tests {
             window.open_nya_dialog(cx, |dialog, _, _| {
                 dialog
                     .title("Delete Folder")
-                    .confirm(NyaDialogFooter::new("Cancel", "Delete").danger())
+                    .confirm(ZzClawDialogFooter::new("Cancel", "Delete").danger())
                     .content(
                         div()
                             .debug_selector(|| "nya-danger-dialog-content".to_string())
@@ -994,7 +994,7 @@ mod tests {
                             .debug_selector(|| "focus-dialog-title".to_string())
                             .child("Delete"),
                     )
-                    .confirm(NyaDialogFooter::new("Cancel", "Delete").danger())
+                    .confirm(ZzClawDialogFooter::new("Cancel", "Delete").danger())
                     .content(
                         div()
                             .debug_selector(|| "focus-dialog-content".to_string())
@@ -1041,7 +1041,7 @@ mod tests {
     /// A list that owns the only context menu and aims it from its rows.
     ///
     /// This is the shape a ZzClawTerm list has to compose: the list carries one
-    /// `NyaContextMenu`, resets the target on capture, and each row re-aims it
+    /// `ZzClawContextMenu`, resets the target on capture, and each row re-aims it
     /// from its own capture handler.
     struct ListContextMenuFixture {
         target: Rc<RefCell<&'static str>>,
@@ -1052,7 +1052,7 @@ mod tests {
             let reset_target = self.target.clone();
             let row_target = self.target.clone();
             let build_target = self.target.clone();
-            crate::NyaContextMenu::new_dynamic(
+            crate::ZzClawContextMenu::new_dynamic(
                 div()
                     .id("list-context-menu")
                     .size_full()
@@ -1077,7 +1077,7 @@ mod tests {
                             .on_mouse_down(MouseButton::Right, |_, _, cx| cx.stop_propagation()),
                     ),
                 move |_, _| {
-                    vec![crate::NyaMenuItem::action(*build_target.borrow()).on_click(
+                    vec![crate::ZzClawMenuItem::action(*build_target.borrow()).on_click(
                         |_, window, cx| {
                             window.open_nya_dialog(cx, |dialog, _, _| {
                                 dialog
@@ -1087,7 +1087,7 @@ mod tests {
                                             .debug_selector(|| "focus-dialog-title".to_string())
                                             .child("Delete"),
                                     )
-                                    .confirm(NyaDialogFooter::new("Cancel", "Delete").danger())
+                                    .confirm(ZzClawDialogFooter::new("Cancel", "Delete").danger())
                                     .content(
                                         div()
                                             .debug_selector(|| "focus-dialog-content".to_string())

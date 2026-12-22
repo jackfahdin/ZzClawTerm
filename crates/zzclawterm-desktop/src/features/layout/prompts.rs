@@ -8,7 +8,7 @@ use gpui::{
 use zzclawterm_transport::{
     SshAgentPromptAction, SshAgentPromptPhase, SshCredentialPromptKind, SshCredentialPromptReason,
 };
-use zzclawterm_ui::NyaScrollable;
+use zzclawterm_ui::ZzClawScrollable;
 
 use crate::features::ZzClawTermApp;
 use crate::features::session::{
@@ -335,8 +335,8 @@ impl ZzClawTermApp {
         };
         let input_id = credential_text_input_id(&prompt.id);
         let kind = match prompt.prompt.kind {
-            SshCredentialPromptKind::Password => zzclawterm_ui::NyaInputKind::Password,
-            _ => zzclawterm_ui::NyaInputKind::Secret,
+            SshCredentialPromptKind::Password => zzclawterm_ui::ZzClawInputKind::Password,
+            _ => zzclawterm_ui::ZzClawInputKind::Secret,
         };
         let input_setup = crate::features::session::prompt_input_setup(kind, prompt.prompt.echo);
         let input = self.text_input_box(input_id, &prompt.value, input_setup, cx);
@@ -491,9 +491,9 @@ impl ZzClawTermApp {
         for (index, field) in prompt.request.prompts.iter().enumerate() {
             let value = prompt.responses.get(index).cloned().unwrap_or_default();
             let kind = if index == 0 && prompt.request.otp_id.is_some() {
-                zzclawterm_ui::NyaInputKind::OneTimeCode
+                zzclawterm_ui::ZzClawInputKind::OneTimeCode
             } else {
-                zzclawterm_ui::NyaInputKind::Secret
+                zzclawterm_ui::ZzClawInputKind::Secret
             };
             let setup = crate::features::session::prompt_input_setup(kind, field.echo);
             let request_id = prompt.id.clone();

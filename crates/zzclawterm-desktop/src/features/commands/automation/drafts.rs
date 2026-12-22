@@ -1,6 +1,6 @@
 use gpui::{AppContext as _, Context, div, prelude::*};
 use zzclawterm_core::terminal_macro::TerminalMacro;
-use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaDialogWindowExt as _};
+use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawDialogWindowExt as _};
 use rust_i18n::t;
 
 use super::{AutomationPage, DraftAction, DraftEdit};
@@ -125,11 +125,11 @@ impl ZzClawTermApp {
                                         div()
                                             .debug_selector(|| "automation-draft-cancel".into())
                                             .child(
-                                                NyaButton::new(
+                                                ZzClawButton::new(
                                                     "automation-draft-cancel",
                                                     t!("common.cancel"),
                                                 )
-                                                .variant(NyaButtonVariant::Ghost)
+                                                .variant(ZzClawButtonVariant::Ghost)
                                                 .on_click(move |_, window, cx| {
                                                     let _ = cancel_app.update(cx, |app, _| {
                                                         app.commands.automation.pending_action =
@@ -143,7 +143,7 @@ impl ZzClawTermApp {
                                         div()
                                             .debug_selector(|| "automation-draft-discard".into())
                                             .child(
-                                                NyaButton::new(
+                                                ZzClawButton::new(
                                                     "automation-draft-discard",
                                                     t!("automation.discardChanges"),
                                                 )
@@ -173,11 +173,11 @@ impl ZzClawTermApp {
                                         div()
                                             .debug_selector(|| "automation-draft-save".into())
                                             .child(
-                                                NyaButton::new(
+                                                ZzClawButton::new(
                                                     "automation-draft-save",
                                                     t!("automation.saveChanges"),
                                                 )
-                                                .variant(NyaButtonVariant::Primary)
+                                                .variant(ZzClawButtonVariant::Primary)
                                                 .on_click(move |_, window, cx| {
                                                     let started = save_app
                                                         .update(cx, |app, cx| {

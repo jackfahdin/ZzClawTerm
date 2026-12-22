@@ -157,7 +157,7 @@ impl ZzClawTermApp {
         {
             self.notify_operation(
                 "update-unsaved",
-                zzclawterm_ui::notification::NyaNotificationKind::Warning,
+                zzclawterm_ui::notification::ZzClawNotificationKind::Warning,
                 rust_i18n::t!("updater.saveEditorsFirst").to_string(),
                 cx,
             );

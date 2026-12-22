@@ -4,7 +4,7 @@ use crate::features::pages::settings::settings_preference_toggle_row;
 use rust_i18n::t;
 
 use gpui::{Context, IntoElement, SharedString, div, prelude::*};
-use zzclawterm_ui::NyaSelectOption;
+use zzclawterm_ui::ZzClawSelectOption;
 
 use crate::features::{pages::settings::panel::SettingsPanel, transfers::duplicate_policy_label};
 
@@ -46,7 +46,7 @@ impl SettingsPanel {
                                 settings_input_action_control(
                                     260.,
                                     download_path_input,
-                                    zzclawterm_ui::NyaButton::new(
+                                    zzclawterm_ui::ZzClawButton::new(
                                         "transfer-browse-download",
                                         t!("settings.browse"),
                                     )
@@ -114,16 +114,16 @@ impl SettingsPanel {
                                 self.settings_select_control(
                                     "settings.transfer.duplicate-strategy",
                                     vec![
-                                        NyaSelectOption::new(
+                                        ZzClawSelectOption::new(
                                             "overwrite",
                                             t!("settings.strategyOverwrite"),
                                         ),
-                                        NyaSelectOption::new("skip", t!("settings.strategySkip")),
-                                        NyaSelectOption::new(
+                                        ZzClawSelectOption::new("skip", t!("settings.strategySkip")),
+                                        ZzClawSelectOption::new(
                                             "rename",
                                             t!("settings.strategyRename"),
                                         ),
-                                        NyaSelectOption::new("ask", t!("settings.strategyAsk")),
+                                        ZzClawSelectOption::new("ask", t!("settings.strategyAsk")),
                                     ],
                                     selected_policy,
                                     false,

@@ -9,7 +9,7 @@ use gpui::{
     App, AppContext as _, Context, Entity, FocusHandle, IntoElement, Render, Subscription, Window,
     div, prelude::*, px, rgb,
 };
-use zzclawterm_ui::{NyaWindowHandle, activate_child_window, nya_root};
+use zzclawterm_ui::{ZzClawWindowHandle, activate_child_window, nya_root};
 use rust_i18n::t;
 
 use crate::features::ZzClawTermApp;
@@ -180,7 +180,7 @@ fn open_asset_batch_edit_window_now_from_app(app: Entity<ZzClawTermApp>, cx: &mu
     let generation = app.read(cx).start_workspace.asset_batch().generation();
     let close_app = app.clone();
     let view_app = app.clone();
-    let result: anyhow::Result<NyaWindowHandle> =
+    let result: anyhow::Result<ZzClawWindowHandle> =
         cx.open_window_sync(options, move |window, cx| {
             if let Some(parent) = parent {
                 zzclawterm_ui::sizing::inherit_window_metrics(parent.into(), window, cx);

@@ -15,48 +15,48 @@ use gpui_kit::component::questionnaire::{
 };
 use gpui_kit::component::{ActiveTheme as _, Sizable as _};
 
-use crate::{NyaInputShell, NyaInputState};
+use crate::{ZzClawInputShell, ZzClawInputState};
 
 #[derive(Clone)]
-pub struct NyaQuestionnaireItem {
+pub struct ZzClawQuestionnaireItem {
     pub name: String,
     pub title: String,
     pub options: Vec<String>,
 }
 
-pub enum NyaQuestionnaireEvent {
+pub enum ZzClawQuestionnaireEvent {
     Changed,
     Submitted(Vec<(String, String)>),
 }
 
 /// Application-owned labels are resolved by the presentation on every render,
 /// including locales the upstream component does not ship yet.
-pub struct NyaQuestionnaireLabels {
+pub struct ZzClawQuestionnaireLabels {
     pub previous: SharedString,
     pub next: SharedString,
     pub submit: SharedString,
     pub required: SharedString,
 }
 
-pub struct NyaQuestionnaireState {
-    items: Vec<NyaQuestionnaireItem>,
-    inputs: Vec<Entity<NyaInputState>>,
+pub struct ZzClawQuestionnaireState {
+    items: Vec<ZzClawQuestionnaireItem>,
+    inputs: Vec<Entity<ZzClawInputState>>,
     input_label: SharedString,
     component: Option<Entity<QuestionnaireState>>,
     active: bool,
     subscriptions: Vec<Subscription>,
 }
 
-impl NyaQuestionnaireState {
+impl ZzClawQuestionnaireState {
     pub fn new(
-        items: Vec<NyaQuestionnaireItem>,
+        items: Vec<ZzClawQuestionnaireItem>,
         input_label: impl Into<SharedString>,
         cx: &mut Context<Self>,
     ) -> Self {
         let input_label = input_label.into();
         let inputs = items
             .iter()
-            .map(|_| cx.new(|cx| NyaInputState::new(cx, "").placeholder(input_label.clone())))
+            .map(|_| cx.new(|cx| ZzClawInputState::new(cx, "").placeholder(input_label.clone())))
             .collect();
         Self {
             items,
@@ -104,7 +104,7 @@ impl NyaQuestionnaireState {
                 .with_shortcuts(QuestionnaireShortcutMode::Numbers)
         });
         self.subscriptions.push(cx.observe(&component, |_, _, cx| {
-            cx.emit(NyaQuestionnaireEvent::Changed);
+            cx.emit(ZzClawQuestionnaireEvent::Changed);
             cx.notify();
         }));
         self.subscriptions.push(cx.subscribe_in(
@@ -134,7 +134,7 @@ impl NyaQuestionnaireState {
                         })
                         .collect::<Vec<_>>();
                     if answers.len() == this.items.len() && !answers.is_empty() {
-                        cx.emit(NyaQuestionnaireEvent::Submitted(answers));
+                        cx.emit(ZzClawQuestionnaireEvent::Submitted(answers));
                     }
                 }
             },
@@ -143,7 +143,7 @@ impl NyaQuestionnaireState {
         component
     }
 
-    pub fn input(&self, index: usize) -> Option<Entity<NyaInputState>> {
+    pub fn input(&self, index: usize) -> Option<Entity<ZzClawInputState>> {
         self.inputs.get(index).cloned()
     }
 
@@ -230,9 +230,9 @@ impl NyaQuestionnaireState {
     }
 }
 
-impl EventEmitter<NyaQuestionnaireEvent> for NyaQuestionnaireState {}
+impl EventEmitter<ZzClawQuestionnaireEvent> for ZzClawQuestionnaireState {}
 
-fn answer_text(item: &NyaQuestionnaireItem, answer: &QuestionnaireAnswer) -> Option<String> {
+fn answer_text(item: &ZzClawQuestionnaireItem, answer: &QuestionnaireAnswer) -> Option<String> {
     if let Some(freeform) = answer.freeform() {
         return Some(freeform.trim().to_owned());
     }
@@ -241,14 +241,14 @@ fn answer_text(item: &NyaQuestionnaireItem, answer: &QuestionnaireAnswer) -> Opt
 }
 
 #[derive(IntoElement)]
-pub struct NyaQuestionnaire {
-    state: Entity<NyaQuestionnaireState>,
-    labels: Option<NyaQuestionnaireLabels>,
+pub struct ZzClawQuestionnaire {
+    state: Entity<ZzClawQuestionnaireState>,
+    labels: Option<ZzClawQuestionnaireLabels>,
     footer: Vec<AnyElement>,
 }
 
-impl NyaQuestionnaire {
-    pub fn new(state: &Entity<NyaQuestionnaireState>) -> Self {
+impl ZzClawQuestionnaire {
+    pub fn new(state: &Entity<ZzClawQuestionnaireState>) -> Self {
         Self {
             state: state.clone(),
             labels: None,
@@ -256,19 +256,19 @@ impl NyaQuestionnaire {
         }
     }
 
-    pub fn labels(mut self, labels: NyaQuestionnaireLabels) -> Self {
+    pub fn labels(mut self, labels: ZzClawQuestionnaireLabels) -> Self {
         self.labels = Some(labels);
         self
     }
 }
 
-impl ParentElement for NyaQuestionnaire {
+impl ParentElement for ZzClawQuestionnaire {
     fn extend(&mut self, elements: impl IntoIterator<Item = AnyElement>) {
         self.footer.extend(elements);
     }
 }
 
-impl RenderOnce for NyaQuestionnaire {
+impl RenderOnce for ZzClawQuestionnaire {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let component = self.state.update(cx, |state, cx| {
             state.active = true;
@@ -339,7 +339,7 @@ impl RenderOnce for NyaQuestionnaire {
                                         format!("nya-questionnaire-input-{index}")
                                     })
                                     .child(
-                                        NyaInputShell::new(
+                                        ZzClawInputShell::new(
                                             format!("nya-questionnaire-input-{index}"),
                                             &state.inputs[index],
                                         )
@@ -411,18 +411,18 @@ mod tests {
     };
 
     use crate::questionnaire::{
-        NyaQuestionnaire, NyaQuestionnaireEvent, NyaQuestionnaireItem, NyaQuestionnaireState,
+        ZzClawQuestionnaire, ZzClawQuestionnaireEvent, ZzClawQuestionnaireItem, ZzClawQuestionnaireState,
     };
 
     struct QuestionnaireFixture {
-        state: Entity<NyaQuestionnaireState>,
+        state: Entity<ZzClawQuestionnaireState>,
         submissions: Vec<Vec<(String, String)>>,
         _subscription: Subscription,
     }
 
     impl Render for QuestionnaireFixture {
         fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-            NyaQuestionnaire::new(&self.state)
+            ZzClawQuestionnaire::new(&self.state)
         }
     }
 
@@ -433,14 +433,14 @@ mod tests {
         cx.update(crate::init_components);
         let (fixture, cx) = cx.add_window_view(|_, cx| {
             let state = cx.new(|cx| {
-                NyaQuestionnaireState::new(
+                ZzClawQuestionnaireState::new(
                     vec![
-                        NyaQuestionnaireItem {
+                        ZzClawQuestionnaireItem {
                             name: "scope".into(),
                             title: "Which scope?".into(),
                             options: vec!["Same label".into(), "Same label".into()],
                         },
-                        NyaQuestionnaireItem {
+                        ZzClawQuestionnaireItem {
                             name: "detail".into(),
                             title: "Which detail?".into(),
                             options: vec![],
@@ -452,7 +452,7 @@ mod tests {
             });
             let subscription =
                 cx.subscribe(&state, |this: &mut QuestionnaireFixture, _, event, _| {
-                    if let NyaQuestionnaireEvent::Submitted(answers) = event {
+                    if let ZzClawQuestionnaireEvent::Submitted(answers) = event {
                         this.submissions.push(answers.clone());
                     }
                 });

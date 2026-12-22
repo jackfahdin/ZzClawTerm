@@ -1,5 +1,5 @@
 use gpui::{AnyElement, Context, FontWeight, IntoElement, div, prelude::*, px, rgb};
-use zzclawterm_ui::{NyaButtonVariant, NyaScrollable as _};
+use zzclawterm_ui::{ZzClawButtonVariant, ZzClawScrollable as _};
 use rust_i18n::t;
 
 use super::{button, field_label, footer};
@@ -86,14 +86,14 @@ impl ZzClawTermApp {
                     )
                     .child(
                         button("macro-variable-cancel", t!("macro.cancel"))
-                            .variant(NyaButtonVariant::Ghost)
+                            .variant(ZzClawButtonVariant::Ghost)
                             .on_click(
                                 cx.listener(|this, _, _, cx| this.cancel_automation_prompt(cx)),
                             ),
                     )
                     .child(
                         button("macro-variable-run", t!("macro.run"))
-                            .variant(NyaButtonVariant::Primary)
+                            .variant(ZzClawButtonVariant::Primary)
                             .icon("icons/play.svg")
                             .on_click(cx.listener(|this, _, _, cx| this.start_macro_run(cx))),
                     ),
@@ -175,14 +175,14 @@ impl ZzClawTermApp {
                     .child(div().flex_1())
                     .child(
                         button("macro-input-cancel", t!("macro.stop"))
-                            .variant(NyaButtonVariant::Ghost)
+                            .variant(ZzClawButtonVariant::Ghost)
                             .on_click(cx.listener(move |this, _, _, cx| {
                                 this.cancel_macro_input(cancel_identity.clone(), cx)
                             })),
                     )
                     .child(
                         button("macro-input-submit", t!("macro.send"))
-                            .variant(NyaButtonVariant::Primary)
+                            .variant(ZzClawButtonVariant::Primary)
                             .disabled(waiting)
                             .loading(waiting)
                             .on_click(cx.listener(move |this, _, _, cx| {

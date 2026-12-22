@@ -69,7 +69,7 @@ impl ZzClawTermApp {
                 self.shell.set_status(message.clone());
                 self.notify_background_operation(
                     "file-transfer-refresh-error",
-                    zzclawterm_ui::notification::NyaNotificationKind::Warning,
+                    zzclawterm_ui::notification::ZzClawNotificationKind::Warning,
                     message,
                     cx,
                 );
@@ -413,7 +413,7 @@ impl ZzClawTermApp {
         {
             self.notify_background_operation(
                 "file-transfer-error",
-                zzclawterm_ui::notification::NyaNotificationKind::Error,
+                zzclawterm_ui::notification::ZzClawNotificationKind::Error,
                 error.clone(),
                 cx,
             );
@@ -421,18 +421,18 @@ impl ZzClawTermApp {
         if let (TransferJobKind::SendTo { .. }, TransferJobEvent::Finished(result)) =
             (&job.kind, &event.event)
         {
-            use zzclawterm_ui::notification::NyaNotificationKind;
+            use zzclawterm_ui::notification::ZzClawNotificationKind;
 
             match result {
                 Ok(TransferJobOutput::Sent { .. }) => self.notify_background_operation(
                     "file-copy-result",
-                    NyaNotificationKind::Success,
+                    ZzClawNotificationKind::Success,
                     t!("common.operationSucceeded").to_string(),
                     cx,
                 ),
                 Err(error) if error != SFTP_TRANSFER_CANCELLED => self.notify_background_operation(
                     "file-copy-result",
-                    NyaNotificationKind::Error,
+                    ZzClawNotificationKind::Error,
                     t!("common.operationFailed").to_string(),
                     cx,
                 ),

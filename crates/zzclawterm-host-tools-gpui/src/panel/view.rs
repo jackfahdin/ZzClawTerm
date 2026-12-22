@@ -17,8 +17,8 @@ use zzclawterm_remote_ops::services::{ServiceAction, ServiceEntry, ServiceStartu
 use zzclawterm_ui::ThemePalette;
 use zzclawterm_ui::empty_panel_with_icon;
 use zzclawterm_ui::{
-    NyaButton, NyaButtonVariant, NyaDropdownMenu, NyaInputShell, NyaMenuItem, NyaScrollable,
-    NyaSearchInput, NyaSelect, NyaSelectOption, NyaTooltip,
+    ZzClawButton, ZzClawButtonVariant, ZzClawDropdownMenu, ZzClawInputShell, ZzClawMenuItem, ZzClawScrollable,
+    ZzClawSearchInput, ZzClawSelect, ZzClawSelectOption, ZzClawTooltip,
 };
 use rust_i18n::t;
 
@@ -53,7 +53,7 @@ fn icon_button(
     }
     base.cursor_pointer()
         .hover(move |this| this.bg(rgb(palette.hover)).text_color(rgb(palette.text)))
-        .tooltip(move |window, cx| NyaTooltip::new(tooltip.clone()).build(window, cx))
+        .tooltip(move |window, cx| ZzClawTooltip::new(tooltip.clone()).build(window, cx))
         .on_click(on_click)
         .into_any_element()
 }
@@ -195,7 +195,7 @@ fn guard(
                         .child(error.clone()),
                 )
                 .child(
-                    NyaButton::new("host-tools-retry", t!("common.retry").to_string())
+                    ZzClawButton::new("host-tools-retry", t!("common.retry").to_string())
                         .on_click(cx.listener(|panel, _, _, cx| panel.refresh(cx))),
                 )
                 .into_any_element(),
@@ -254,7 +254,7 @@ fn top_rows(
                     .flex_1()
                     .min_w_0()
                     .h_full()
-                    .child(NyaSearchInput::new(search_id, &panel.search).metrics(panel.metrics())),
+                    .child(ZzClawSearchInput::new(search_id, &panel.search).metrics(panel.metrics())),
             )
             .child(
                 div()
@@ -311,13 +311,13 @@ fn sudo_banner(
                             .min_w_0()
                             .h(px(panel.metrics().form_control_height()))
                             .child(
-                                NyaInputShell::new("host-tools-sudo", &panel.sudo_input)
+                                ZzClawInputShell::new("host-tools-sudo", &panel.sudo_input)
                                     .metrics(panel.metrics()),
                             ),
                     )
                     .child(
-                        NyaButton::new("host-tools-sudo-ok", t!("hostTools.authorize").to_string())
-                            .variant(NyaButtonVariant::Primary)
+                        ZzClawButton::new("host-tools-sudo-ok", t!("hostTools.authorize").to_string())
+                            .variant(ZzClawButtonVariant::Primary)
                             .on_click(cx.listener(move |panel, _, _, cx| {
                                 if epoch == panel.jobs.epoch {
                                     panel.submit_sudo(cx);
@@ -325,8 +325,8 @@ fn sudo_banner(
                             })),
                     )
                     .child(
-                        NyaButton::new("host-tools-sudo-cancel", t!("common.cancel").to_string())
-                            .variant(NyaButtonVariant::Ghost)
+                        ZzClawButton::new("host-tools-sudo-cancel", t!("common.cancel").to_string())
+                            .variant(ZzClawButtonVariant::Ghost)
                             .on_click(cx.listener(move |panel, _, _, cx| {
                                 if epoch == panel.jobs.epoch {
                                     panel.cancel_sudo(cx);
@@ -381,7 +381,7 @@ fn frame(chrome: HostToolsAppearance, children: Vec<AnyElement>) -> AnyElement {
 fn sort_control(
     panel: &HostToolsPanel,
     id: &'static str,
-    options: Vec<NyaSelectOption>,
+    options: Vec<ZzClawSelectOption>,
     selected: usize,
     direction: SortDirection,
     cx: &mut Context<HostToolsPanel>,
@@ -399,10 +399,10 @@ fn sort_control(
             div()
                 .w(px(116.))
                 .h(px(panel.metrics().form_control_height()))
-                .child(NyaSelect::new(&panel.sort_select).metrics(panel.metrics())),
+                .child(ZzClawSelect::new(&panel.sort_select).metrics(panel.metrics())),
         )
         .child(
-            NyaButton::new(id, direction.marker()).on_click(cx.listener(|panel, _, _, cx| {
+            ZzClawButton::new(id, direction.marker()).on_click(cx.listener(|panel, _, _, cx| {
                 match panel.kind {
                     super::HostToolKind::Ports => {
                         panel.ports_view.direction = panel.ports_view.direction.flipped()
@@ -513,7 +513,7 @@ pub(super) fn ports_panel(
             .into_iter()
             .enumerate()
             .map(|(index, key)| {
-                NyaSelectOption::new(
+                ZzClawSelectOption::new(
                     index.to_string(),
                     match key {
                         PortSortKey::Port => t!("hostTools.sortPort"),
@@ -795,7 +795,7 @@ pub(super) fn services_panel(
         ServiceSortKey::ALL
             .into_iter()
             .enumerate()
-            .map(|(index, key)| NyaSelectOption::new(index.to_string(), sort_name(key)))
+            .map(|(index, key)| ZzClawSelectOption::new(index.to_string(), sort_name(key)))
             .collect(),
         ServiceSortKey::ALL
             .iter()
@@ -1184,7 +1184,7 @@ fn port_menu(
     row: &PortRow,
     cx: &mut Context<HostToolsPanel>,
 ) -> AnyElement {
-    NyaDropdownMenu::new(format!("port-menu-{}", row.key()))
+    ZzClawDropdownMenu::new(format!("port-menu-{}", row.key()))
         .icon("icons/conn/more.svg")
         .icon_size(px(14.))
         .tooltip(t!("common.more").to_string())
@@ -1198,7 +1198,7 @@ pub(super) fn port_menu_items(
     panel: &HostToolsPanel,
     row: &PortRow,
     cx: &mut Context<HostToolsPanel>,
-) -> Vec<NyaMenuItem> {
+) -> Vec<ZzClawMenuItem> {
     let key = row.key();
     let pid = row.pid;
     let epoch = panel.jobs.epoch;
@@ -1214,25 +1214,25 @@ pub(super) fn port_menu_items(
         .filter(|state| state.key == key)
         .and_then(|state| state.details.command.clone());
     let mut items = vec![
-        NyaMenuItem::action(t!("hostTools.copyAddress").to_string())
+        ZzClawMenuItem::action(t!("hostTools.copyAddress").to_string())
             .icon("icons/copy.svg")
             .on_click(cx.listener(move |panel, _, _, cx| panel.copy(address.clone(), cx))),
-        NyaMenuItem::action(t!("hostTools.copyPid").to_string())
+        ZzClawMenuItem::action(t!("hostTools.copyPid").to_string())
             .disabled(pid.is_none())
             .on_click(cx.listener(move |panel, _, _, cx| {
                 if let Some(pid) = pid {
                     panel.copy(pid.to_string(), cx);
                 }
             })),
-        NyaMenuItem::action(t!("hostTools.copyCommand").to_string())
+        ZzClawMenuItem::action(t!("hostTools.copyCommand").to_string())
             .disabled(command.is_none())
             .on_click(cx.listener(move |panel, _, _, cx| {
                 if let Some(command) = command.clone() {
                     panel.copy(command, cx);
                 }
             })),
-        NyaMenuItem::separator(),
-        NyaMenuItem::action(t!("hostTools.killProcess").to_string())
+        ZzClawMenuItem::separator(),
+        ZzClawMenuItem::action(t!("hostTools.killProcess").to_string())
             .icon("icons/close.svg")
             .danger()
             .disabled(pid.is_none())
@@ -1247,7 +1247,7 @@ pub(super) fn port_menu_items(
     if posix {
         items.insert(
             items.len() - 1,
-            NyaMenuItem::action(t!("hostTools.stopProcess").to_string())
+            ZzClawMenuItem::action(t!("hostTools.stopProcess").to_string())
                 .icon("icons/stop.svg")
                 .disabled(pid.is_none())
                 .on_click(cx.listener(move |panel, _, window, cx| {
@@ -1287,26 +1287,26 @@ fn service_menu(
         })
     };
     let logs_entry = entry.clone();
-    NyaDropdownMenu::new(format!("service-menu-{}", entry.key()))
+    ZzClawDropdownMenu::new(format!("service-menu-{}", entry.key()))
         .icon("icons/conn/more.svg")
         .icon_size(px(14.))
         .tooltip(t!("common.more").to_string())
         .min_width(px(200.))
         .items([
-            NyaMenuItem::action(t!("hostTools.start").to_string())
+            ZzClawMenuItem::action(t!("hostTools.start").to_string())
                 .icon("icons/play.svg")
                 .disabled(!(idle && !running))
                 .on_click(act(ServiceAction::Start)),
-            NyaMenuItem::action(t!("hostTools.stop").to_string())
+            ZzClawMenuItem::action(t!("hostTools.stop").to_string())
                 .icon("icons/stop.svg")
                 .disabled(!(idle && running))
                 .on_click(act(ServiceAction::Stop)),
-            NyaMenuItem::action(t!("hostTools.restart").to_string())
+            ZzClawMenuItem::action(t!("hostTools.restart").to_string())
                 .icon("icons/fe/refresh.svg")
                 .disabled(!(idle && running))
                 .on_click(act(ServiceAction::Restart)),
-            NyaMenuItem::separator(),
-            NyaMenuItem::action(if enabled {
+            ZzClawMenuItem::separator(),
+            ZzClawMenuItem::action(if enabled {
                 t!("hostTools.disableStartup").to_string()
             } else {
                 t!("hostTools.enableStartup").to_string()
@@ -1317,15 +1317,15 @@ fn service_menu(
             } else {
                 ServiceAction::Enable
             })),
-            NyaMenuItem::separator(),
-            NyaMenuItem::action(t!("hostTools.logs").to_string())
+            ZzClawMenuItem::separator(),
+            ZzClawMenuItem::action(t!("hostTools.logs").to_string())
                 .icon("icons/menu/article.svg")
                 .on_click(cx.listener(move |panel, _, _, cx| {
                     if epoch == panel.jobs.epoch {
                         panel.open_logs(logs_entry.clone(), cx);
                     }
                 })),
-            NyaMenuItem::action(t!("hostTools.copyName").to_string())
+            ZzClawMenuItem::action(t!("hostTools.copyName").to_string())
                 .icon("icons/copy.svg")
                 .on_click(cx.listener(move |panel, _, _, cx| panel.copy(name.clone(), cx))),
         ])

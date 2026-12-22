@@ -13,7 +13,7 @@ use gpui::{
     rgba, svg,
 };
 use zzclawterm_core::{Group, natural_compare};
-use zzclawterm_ui::{NyaInput, NyaScrollArea};
+use zzclawterm_ui::{ZzClawInput, ZzClawScrollArea};
 use std::borrow::Cow;
 use std::collections::{HashMap, HashSet};
 
@@ -174,7 +174,7 @@ pub(super) fn connection_editor_group_control(
                                     div().flex_none().w_full().max_h(px(192.)).bg(rgb(
                                         palette.surface_elevated,
                                     )).child(
-                                        NyaScrollArea::new("connection-editor-group-options")
+                                        ZzClawScrollArea::new("connection-editor-group-options")
                                             .max_h(px(192.))
                                             .child(connection_editor_group_option_list(
                                                 palette, choices, cx,
@@ -226,7 +226,7 @@ pub(super) fn connection_editor_group_control(
                                                                 .min_w_0()
                                                                 .flex_1()
                                                                 .text_xs()
-                                                                .child(NyaInput::new(&field))
+                                                                .child(ZzClawInput::new(&field))
                                                         })),
                                                 )
                                                 .child(

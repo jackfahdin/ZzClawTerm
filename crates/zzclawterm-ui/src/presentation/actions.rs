@@ -1,6 +1,6 @@
 //! Shared visual construction; callers retain action routing.
 use crate::icons::{color_icon, mono_icon};
-use crate::{NyaTooltip, ThemePalette};
+use crate::{ZzClawTooltip, ThemePalette};
 use gpui::{Div, IntoElement, SharedString, Stateful, div, prelude::*, px, rgb, rgba, svg};
 
 #[inline(never)]
@@ -38,7 +38,7 @@ pub fn quick_command_toolbar_button(
                     rgb(palette.text_muted)
                 }),
         )
-        .tooltip(move |window, cx| NyaTooltip::new(tooltip.clone()).build(window, cx))
+        .tooltip(move |window, cx| ZzClawTooltip::new(tooltip.clone()).build(window, cx))
 }
 
 #[inline(never)]
@@ -183,7 +183,7 @@ fn transfer_toolbar_button_body(
             matches!(appearance, TransferToolbarAppearance::Enabled(_)),
             |this| this.opacity(if enabled { 1.0 } else { 0.45 }),
         )
-        .tooltip(move |window, cx| NyaTooltip::new(tooltip.clone()).build(window, cx))
+        .tooltip(move |window, cx| ZzClawTooltip::new(tooltip.clone()).build(window, cx))
         .child(
             svg()
                 .size(px(16.))

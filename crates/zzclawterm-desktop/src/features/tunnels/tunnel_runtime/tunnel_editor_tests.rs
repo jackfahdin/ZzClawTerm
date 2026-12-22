@@ -7,7 +7,7 @@ use zzclawterm_core::models::network::TunnelConfig;
 use zzclawterm_store::{
     StoreBlockingClient, StoreConfig, StoreDomain, StoreRuntime, store_mutation, store_request,
 };
-use zzclawterm_ui::{NyaDialogWindowExt as _, nya_root};
+use zzclawterm_ui::{ZzClawDialogWindowExt as _, nya_root};
 
 use crate::features::test_support::app_with_visible_local_session;
 use crate::test_support::{TestAppCleanup, TestConfigDir};

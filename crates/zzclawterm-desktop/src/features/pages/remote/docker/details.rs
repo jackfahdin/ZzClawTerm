@@ -7,7 +7,7 @@ use gpui::{
     prelude::*, rgb,
 };
 use zzclawterm_remote_ops::docker::{DockerContainer, DockerContainerDetails};
-use zzclawterm_ui::{NyaButton, NyaDialogHandle, NyaDialogWindowExt};
+use zzclawterm_ui::{ZzClawButton, ZzClawDialogHandle, ZzClawDialogWindowExt};
 use rust_i18n::t;
 
 /// Owns only the dialog lifetime. RemoteOps remains authoritative for its data.
@@ -16,7 +16,7 @@ struct DockerDetailsView {
     container_id: String,
     session_id: Option<String>,
     generation: u64,
-    handle: Option<NyaDialogHandle>,
+    handle: Option<ZzClawDialogHandle>,
     _subscription: Subscription,
 }
 
@@ -37,7 +37,7 @@ impl Render for DockerDetailsView {
             }
             return div().into_any_element();
         }
-        // NyaDialog has 16px body padding on each side and a 1px border.
+        // ZzClawDialog has 16px body padding on each side and a 1px border.
         let width = docker_dialog_width(f32::from(window.viewport_size().width)) - 34.;
         self.app.update(cx, |app, cx| {
             let palette = app.theme_palette();
@@ -180,7 +180,7 @@ fn docker_details_panel(
     }
     body = body.child(
         heading.child(
-            NyaButton::new("docker-details-refresh", labels.refresh.clone())
+            ZzClawButton::new("docker-details-refresh", labels.refresh.clone())
                 .disabled(pending)
                 .on_click(cx.listener(move |app, _, _, cx| {
                     if app.host_interaction_identity(cx) == identity
@@ -566,7 +566,7 @@ mod tests {
     };
     use zzclawterm_core::{AppRuntime, RuntimeMode};
     use zzclawterm_remote_ops::docker::DockerContainerDetails;
-    use zzclawterm_ui::NyaDialogWindowExt;
+    use zzclawterm_ui::ZzClawDialogWindowExt;
 
     struct Host {
         app: Entity<ZzClawTermApp>,

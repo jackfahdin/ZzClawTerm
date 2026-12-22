@@ -176,7 +176,7 @@ fn native_preview_menu_uses_preview_identity_and_preserves_os_edit_actions() {
                 Some(gpui::OsAction::SelectAll),
             ]
     );
-    assert_eq!(edit[3].0, gpui::Action::name(&zzclawterm_ui::NyaCopy));
+    assert_eq!(edit[3].0, gpui::Action::name(&zzclawterm_ui::ZzClawCopy));
 }
 
 #[test]

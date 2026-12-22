@@ -3,7 +3,7 @@ use crate::models::{
     ActivityBarContextMenuState, ActivityBarLayoutState, HeaderStatusMode, HeaderStatusState,
 };
 use gpui::{Entity, Pixels, ScrollHandle};
-use zzclawterm_ui::NyaAppMenuBar;
+use zzclawterm_ui::ZzClawAppMenuBar;
 
 /// The tab-strip trigger that owns the currently open new-session menu.
 ///
@@ -16,7 +16,7 @@ pub(in crate::features) enum NewSessionMenuAnchor {
 }
 /// Activity bar, title menus, tab-strip menus and connection-failure chrome.
 pub(in crate::features::shell) struct ShellChromeState {
-    pub(in crate::features::shell) title_menu_bar: Option<Entity<NyaAppMenuBar>>,
+    pub(in crate::features::shell) title_menu_bar: Option<Entity<ZzClawAppMenuBar>>,
     pub(in crate::features::shell) activity_bar_layout: ActivityBarLayoutState,
     pub(in crate::features::shell) activity_bar_context_menu: Option<ActivityBarContextMenuState>,
     pub(in crate::features::shell) header_status: HeaderStatusState,
@@ -76,11 +76,11 @@ impl ShellChromeState {
     }
 }
 impl ShellFeatureState {
-    pub(in crate::features) fn set_title_menu_bar(&mut self, menu_bar: Entity<NyaAppMenuBar>) {
+    pub(in crate::features) fn set_title_menu_bar(&mut self, menu_bar: Entity<ZzClawAppMenuBar>) {
         self.chrome.title_menu_bar = Some(menu_bar);
     }
 
-    pub(in crate::features) fn title_menu_bar(&self) -> Option<Entity<NyaAppMenuBar>> {
+    pub(in crate::features) fn title_menu_bar(&self) -> Option<Entity<ZzClawAppMenuBar>> {
         self.chrome.title_menu_bar.clone()
     }
 

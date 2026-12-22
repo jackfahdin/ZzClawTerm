@@ -3,7 +3,7 @@ use crate::features::android::labels::{file_error_message, log_file_error};
 use crate::features::transfers::FileTransferSession;
 use gpui::Context;
 use zzclawterm_files::file_browser::{FileBrowserBackendKind, FileTransferEntryError};
-use zzclawterm_ui::notification::NyaNotificationKind;
+use zzclawterm_ui::notification::ZzClawNotificationKind;
 
 impl ZzClawTermApp {
     pub(in crate::features) fn browser_transfer_session(
@@ -48,7 +48,7 @@ impl ZzClawTermApp {
         self.transfer.set_browser_status(message.clone());
         self.notify_operation(
             "file-transfer-error",
-            NyaNotificationKind::Error,
+            ZzClawNotificationKind::Error,
             message,
             cx,
         );

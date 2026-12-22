@@ -3,7 +3,7 @@ use gpui::{Context, IntoElement, div, prelude::*, px, rgb, rgba};
 use zzclawterm_core::connection_tree::NodeKind;
 use zzclawterm_core::models::sessions::{Group, SavedConnection};
 use zzclawterm_core::models::startup::{StartupMode, supports_automatic_start};
-use zzclawterm_ui::{NyaRadioGroup, NyaScrollable, NyaSelect, NyaSelectOption};
+use zzclawterm_ui::{ZzClawRadioGroup, ZzClawScrollable, ZzClawSelect, ZzClawSelectOption};
 use rust_i18n::t;
 use std::collections::HashMap;
 
@@ -15,7 +15,7 @@ use super::super::{settings_form_row, settings_preference_section, settings_swit
 pub(in crate::features::pages::settings) fn startup_options(
     groups: &[Group],
     connections: &[SavedConnection],
-) -> Vec<NyaSelectOption> {
+) -> Vec<ZzClawSelectOption> {
     let mut paths = HashMap::new();
     groups
         .iter()
@@ -61,7 +61,7 @@ pub(in crate::features::pages::settings) fn startup_options(
             } else {
                 path.clone()
             };
-            NyaSelectOption::new(format!("{kind}:{id}"), title.clone())
+            ZzClawSelectOption::new(format!("{kind}:{id}"), title.clone())
                 .search_text(format!("{title} {path}"))
                 .subtitle(subtitle)
                 .disabled(disabled)
@@ -73,7 +73,7 @@ impl SettingsPanel {
     fn startup_select_control(
         &mut self,
         id: String,
-        options: Vec<NyaSelectOption>,
+        options: Vec<ZzClawSelectOption>,
         selected: Option<String>,
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
@@ -82,7 +82,7 @@ impl SettingsPanel {
         div()
             .w_full()
             .h(px(self.ui_metrics().form_control_height()))
-            .child(NyaSelect::new(&select).metrics(self.ui_metrics()))
+            .child(ZzClawSelect::new(&select).metrics(self.ui_metrics()))
     }
 
     pub(in crate::features::pages::settings) fn startup_settings_section(
@@ -97,7 +97,7 @@ impl SettingsPanel {
             StartupMode::Specified => Some(2),
             StartupMode::Unknown(_) => None,
         };
-        let radio = NyaRadioGroup::new("settings.startup.mode")
+        let radio = ZzClawRadioGroup::new("settings.startup.mode")
             .items([
                 t!("settings.startupNone"),
                 t!("settings.startupLast"),
@@ -151,7 +151,7 @@ impl SettingsPanel {
                 let mut row_options = options.clone();
                 if !row_options.iter().any(|option| option.value() == value) {
                     row_options.push(
-                        NyaSelectOption::new(value.clone(), t!("settings.startupMissing"))
+                        ZzClawSelectOption::new(value.clone(), t!("settings.startupMissing"))
                             .disabled(true),
                     );
                 }

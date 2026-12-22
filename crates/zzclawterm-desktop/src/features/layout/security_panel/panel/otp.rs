@@ -126,7 +126,7 @@ impl ZzClawTermApp {
                             .grid_cols(4)
                             .gap_1()
                             .child(
-                                zzclawterm_ui::NyaIconButton::new(
+                                zzclawterm_ui::ZzClawIconButton::new(
                                     format!("security-otp-view-{id}"),
                                     if visible {
                                         "icons/eye-off.svg"
@@ -150,7 +150,7 @@ impl ZzClawTermApp {
                                 )),
                             )
                             .child(
-                                zzclawterm_ui::NyaIconButton::new(
+                                zzclawterm_ui::ZzClawIconButton::new(
                                     format!("security-otp-edit-{id}"),
                                     "icons/edit.svg",
                                 )
@@ -166,7 +166,7 @@ impl ZzClawTermApp {
                                 )),
                             )
                             .child(
-                                zzclawterm_ui::NyaIconButton::new(
+                                zzclawterm_ui::ZzClawIconButton::new(
                                     format!("security-otp-send-{id}"),
                                     "icons/send.svg",
                                 )
@@ -187,7 +187,7 @@ impl ZzClawTermApp {
                                 )),
                             )
                             .child(
-                                zzclawterm_ui::NyaIconButton::new(
+                                zzclawterm_ui::ZzClawIconButton::new(
                                     format!("security-otp-del-{id}"),
                                     "icons/delete.svg",
                                 )
@@ -231,7 +231,7 @@ impl ZzClawTermApp {
                                                 .child(code_display),
                                         )
                                         .child(
-                                            zzclawterm_ui::NyaIconButton::new(
+                                            zzclawterm_ui::ZzClawIconButton::new(
                                                 format!("security-otp-copy-{id}"),
                                                 "icons/copy.svg",
                                             )
@@ -271,7 +271,7 @@ impl ZzClawTermApp {
                                 })
                                 .when(!is_totp, |this| {
                                     this.child(
-                                        zzclawterm_ui::NyaButton::new(
+                                        zzclawterm_ui::ZzClawButton::new(
                                             format!("security-otp-generate-{id}"),
                                             t!("otp.generateCode"),
                                         )

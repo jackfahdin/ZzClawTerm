@@ -14,8 +14,8 @@ use zzclawterm_plugin_host::service::PluginOperation;
 use zzclawterm_ui::icons::{color_icon, mono_icon};
 use zzclawterm_ui::presentation::progress_bar;
 use zzclawterm_ui::{
-    NyaButton, NyaButtonVariant, NyaDropdownMenu, NyaMenuItem, NyaScrollable, NyaSearchInput,
-    NyaTabItem, NyaTabs, NyaTabsVariant,
+    ZzClawButton, ZzClawButtonVariant, ZzClawDropdownMenu, ZzClawMenuItem, ZzClawScrollable, ZzClawSearchInput,
+    ZzClawTabItem, ZzClawTabs, ZzClawTabsVariant,
 };
 use rust_i18n::t;
 
@@ -116,11 +116,11 @@ impl PluginPanel {
             .items_center()
             .gap_1()
             .child(
-                NyaButton::new("extensions-refresh", "")
+                ZzClawButton::new("extensions-refresh", "")
                     .icon("icons/fe/refresh.svg")
                     .small()
                     .compact()
-                    .variant(NyaButtonVariant::Ghost)
+                    .variant(ZzClawButtonVariant::Ghost)
                     .tooltip(t!("plugins.checkAllUpdates"))
                     .loading(busy)
                     .disabled(busy)
@@ -129,16 +129,16 @@ impl PluginPanel {
                     ),
             )
             .child(
-                NyaDropdownMenu::new("extensions-more")
+                ZzClawDropdownMenu::new("extensions-more")
                     .icon("icons/session/more.svg")
                     .tooltip(t!("common.more"))
                     .items([
-                        NyaMenuItem::action(t!("plugins.checkAllUpdates"))
+                        ZzClawMenuItem::action(t!("plugins.checkAllUpdates"))
                             .disabled(busy)
                             .on_click(cx.listener(|this, _, _, cx| {
                                 this.manage(ManagementAction::Refresh, cx)
                             })),
-                        NyaMenuItem::action(t!("plugins.updateAll"))
+                        ZzClawMenuItem::action(t!("plugins.updateAll"))
                             .disabled(
                                 busy || !super::super::projection::entries(self.process.read(cx))
                                     .iter()
@@ -147,11 +147,11 @@ impl PluginPanel {
                             .on_click(cx.listener(|this, _, _, cx| {
                                 this.manage(ManagementAction::UpdateAll, cx)
                             })),
-                        NyaMenuItem::separator(),
-                        NyaMenuItem::action(t!("plugins.importFile"))
+                        ZzClawMenuItem::separator(),
+                        ZzClawMenuItem::action(t!("plugins.importFile"))
                             .disabled(busy)
                             .on_click(cx.listener(|this, _, _, cx| this.browse(false, cx))),
-                        NyaMenuItem::action(t!("plugins.openRoot")).on_click(cx.listener(
+                        ZzClawMenuItem::action(t!("plugins.openRoot")).on_click(cx.listener(
                             |this, _, _, cx| {
                                 let app = this.app.clone();
                                 cx.defer(move |cx| {
@@ -161,7 +161,7 @@ impl PluginPanel {
                                 });
                             },
                         )),
-                        NyaMenuItem::action(t!("plugins.developerTools"))
+                        ZzClawMenuItem::action(t!("plugins.developerTools"))
                             .checked(self.developer_tools)
                             .on_click(cx.listener(|this, _, _, cx| {
                                 this.developer_tools = !this.developer_tools;
@@ -193,12 +193,12 @@ impl PluginPanel {
             .flex_col()
             .gap_2()
             .child(
-                NyaTabs::new("extensions-mode-tabs")
-                    .variant(NyaTabsVariant::Segmented)
+                ZzClawTabs::new("extensions-mode-tabs")
+                    .variant(ZzClawTabsVariant::Segmented)
                     .full_width(true)
                     .selected_index(usize::from(!self.discover))
-                    .item(NyaTabItem::new(t!("plugins.discover")))
-                    .item(NyaTabItem::new(label))
+                    .item(ZzClawTabItem::new(t!("plugins.discover")))
+                    .item(ZzClawTabItem::new(label))
                     .on_select(cx.listener(|this, index: &usize, _, cx| {
                         this.discover = *index == 0;
                         if this.discover && this.process.read(cx).store.is_none() {
@@ -221,7 +221,7 @@ impl PluginPanel {
                 div()
                     .w_full()
                     .h(px(32.))
-                    .child(NyaSearchInput::new("extensions-search", &self.search)),
+                    .child(ZzClawSearchInput::new("extensions-search", &self.search)),
             )
     }
 
@@ -245,7 +245,7 @@ impl PluginPanel {
             .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| cx.stop_propagation());
         if let Some(progress) = &entry.progress {
             actions = actions.child(
-                NyaButton::new(format!("busy-{id}"), "")
+                ZzClawButton::new(format!("busy-{id}"), "")
                     .small()
                     .compact()
                     .loading(true)
@@ -253,12 +253,12 @@ impl PluginPanel {
             );
             if progress.phase.cancellable() {
                 actions = actions.child(
-                    NyaButton::new(format!("cancel-{id}"), "")
+                    ZzClawButton::new(format!("cancel-{id}"), "")
                         .icon("icons/close.svg")
                         .tooltip(t!("common.cancel"))
                         .small()
                         .compact()
-                        .variant(NyaButtonVariant::Ghost)
+                        .variant(ZzClawButtonVariant::Ghost)
                         .on_click(cx.listener(move |this, _, _, cx| {
                             cx.stop_propagation();
                             if let Some(service) = this.process.read(cx).service() {
@@ -287,7 +287,7 @@ impl PluginPanel {
             if let Some(label) = label {
                 let entry = entry.clone();
                 actions = actions.child(
-                    NyaButton::new(format!("primary-{id}"), label)
+                    ZzClawButton::new(format!("primary-{id}"), label)
                         .small()
                         .compact()
                         .disabled(blocked)
@@ -317,7 +317,7 @@ impl PluginPanel {
             }
         }
         actions.child(
-            NyaDropdownMenu::new(format!("manage-{id}"))
+            ZzClawDropdownMenu::new(format!("manage-{id}"))
                 .icon("icons/session/more.svg")
                 .tooltip(t!("plugins.manage"))
                 .items(self.entry_menu(entry, cx)),
@@ -328,17 +328,17 @@ impl PluginPanel {
         &self,
         entry: &PluginEntry,
         cx: &mut Context<Self>,
-    ) -> Vec<NyaMenuItem> {
+    ) -> Vec<ZzClawMenuItem> {
         let key = entry.key.clone();
         let mut items =
-            vec![NyaMenuItem::action(t!("plugins.viewDetails")).on_click(
+            vec![ZzClawMenuItem::action(t!("plugins.viewDetails")).on_click(
                 cx.listener(move |this, _, _, cx| this.open_details(key.clone(), 0, cx)),
             )];
         let busy =
             entry.busy || entry.pending_uninstall || self.process.read(cx).job_busy("\0global");
         let key = entry.key.clone();
         items.push(
-            NyaMenuItem::action(t!("plugins.checkUpdates"))
+            ZzClawMenuItem::action(t!("plugins.checkUpdates"))
                 .disabled(busy || !entry.compatible)
                 .on_click(cx.listener(move |this, _, _, cx| {
                     this.manage(
@@ -356,13 +356,13 @@ impl PluginPanel {
         );
         if let PluginKey::Native(id) = entry.key {
             items.push(
-                NyaMenuItem::action(t!("plugins.nativeImport"))
+                ZzClawMenuItem::action(t!("plugins.nativeImport"))
                     .disabled(busy || !entry.compatible)
                     .on_click(cx.listener(move |this, _, _, cx| this.browse_native(id, cx))),
             );
             if entry.rollback {
                 items.push(
-                    NyaMenuItem::action(t!("plugins.nativeRollback"))
+                    ZzClawMenuItem::action(t!("plugins.nativeRollback"))
                         .disabled(busy)
                         .on_click(cx.listener(move |this, _, _, cx| {
                             this.native_operation(id, NativeAction::Rollback, cx)
@@ -372,7 +372,7 @@ impl PluginPanel {
         } else if entry.installed {
             let id = entry.key.id();
             items.push(
-                NyaMenuItem::action(t!("plugins.reload"))
+                ZzClawMenuItem::action(t!("plugins.reload"))
                     .disabled(busy)
                     .on_click(cx.listener(move |this, _, _, cx| {
                         this.operation(PluginOperation::Reload { id: id.clone() }, cx)
@@ -380,7 +380,7 @@ impl PluginPanel {
             );
             let id = entry.key.id();
             items.push(
-                NyaMenuItem::action(t!("plugins.importUpdate"))
+                ZzClawMenuItem::action(t!("plugins.importUpdate"))
                     .disabled(busy)
                     .on_click(
                         cx.listener(move |this, _, _, cx| this.browse_update(id.clone(), cx)),
@@ -391,7 +391,7 @@ impl PluginPanel {
             let key = entry.key.clone();
             let enabled = entry.enabled;
             items.push(
-                NyaMenuItem::action(t!(if enabled {
+                ZzClawMenuItem::action(t!(if enabled {
                     "plugins.disable"
                 } else {
                     "plugins.enable"
@@ -401,14 +401,14 @@ impl PluginPanel {
             );
             if let Some(path) = entry.install_path.clone() {
                 items.push(
-                    NyaMenuItem::action(t!("plugins.openDirectory"))
+                    ZzClawMenuItem::action(t!("plugins.openDirectory"))
                         .on_click(move |_, _, cx| cx.reveal_path(&path)),
                 );
             }
-            items.push(NyaMenuItem::separator());
+            items.push(ZzClawMenuItem::separator());
             let key = entry.key.clone();
             items.push(
-                NyaMenuItem::action(t!("plugins.uninstall"))
+                ZzClawMenuItem::action(t!("plugins.uninstall"))
                     .danger()
                     .disabled(busy)
                     .on_click(cx.listener(move |this, _, _, cx| {
@@ -495,14 +495,14 @@ impl PluginPanel {
                     .text_size(zzclawterm_ui::typography::UI_BODY_REMS)
                     .font_weight(FontWeight::SEMIBOLD)
                     .child(
-                        NyaButton::new(format!("details-{id}"), entry.name.clone())
+                        ZzClawButton::new(format!("details-{id}"), entry.name.clone())
                             .text_size(zzclawterm_ui::typography::UI_BODY_REMS)
                             .font_weight(FontWeight::SEMIBOLD)
                             .small()
                             .compact()
                             .full_width()
                             .label_left()
-                            .variant(NyaButtonVariant::Ghost)
+                            .variant(ZzClawButtonVariant::Ghost)
                             .on_click(cx.listener(move |this, _, _, cx| {
                                 cx.stop_propagation();
                                 this.open_details(open_key.clone(), 0, cx);
@@ -611,7 +611,7 @@ impl PluginPanel {
             .gap_1();
         if self.developer_tools {
             list = list.child(
-                NyaButton::new("development-load", t!("plugins.development"))
+                ZzClawButton::new("development-load", t!("plugins.development"))
                     .small()
                     .full_width()
                     .on_click(cx.listener(|this, _, _, cx| this.browse(true, cx))),
@@ -637,7 +637,7 @@ impl PluginPanel {
             .is_some_and(|job| job.error.is_some())
         {
             list = list.child(
-                NyaButton::new("retry-management", t!("plugins.retry"))
+                ZzClawButton::new("retry-management", t!("plugins.retry"))
                     .small()
                     .on_click(cx.listener(|this, _, _, cx| {
                         this.process
@@ -729,7 +729,7 @@ impl PluginPanel {
                     .child(rows.len().to_string())
                     .when(update_group, |header| {
                         header.child(
-                            NyaButton::new("plugins-update-all", t!("plugins.updateAll"))
+                            ZzClawButton::new("plugins-update-all", t!("plugins.updateAll"))
                                 .small()
                                 .compact()
                                 .disabled(self.process.read(cx).job_busy("\0global"))

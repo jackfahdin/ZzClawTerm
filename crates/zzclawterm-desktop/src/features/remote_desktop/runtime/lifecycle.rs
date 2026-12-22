@@ -93,7 +93,7 @@ impl ZzClawTermApp {
         let app = cx.weak_entity();
         let session_id = session_id.to_string();
         cx.defer(move |cx| {
-            // Dialog APIs read and update NyaRoot themselves. A typed window
+            // Dialog APIs read and update ZzClawRoot themselves. A typed window
             // update would lease that root for this entire callback.
             let _ = gpui::AnyWindowHandle::from(window).update(cx, |_, window, cx| {
                 let _ = app.update(cx, |app, cx| {
@@ -101,7 +101,7 @@ impl ZzClawTermApp {
                         return;
                     }
                     use gpui::{ParentElement as _, Styled as _};
-                    use zzclawterm_ui::{NyaDialogWindowExt as _, NyaInput, NyaInputState};
+                    use zzclawterm_ui::{ZzClawDialogWindowExt as _, ZzClawInput, ZzClawInputState};
                     if window.has_active_nya_dialog(cx) {
                         if let Some(session) = app.remote_desktop.sessions.get_mut(&session_id) {
                             session.set_state(RemoteDesktopViewState::Disconnected);
@@ -110,7 +110,7 @@ impl ZzClawTermApp {
                         return;
                     }
                     let input = cx.new(|cx| {
-                        NyaInputState::new(cx, "").kind(zzclawterm_ui::NyaInputKind::Password)
+                        ZzClawInputState::new(cx, "").kind(zzclawterm_ui::ZzClawInputKind::Password)
                     });
                     let render_input = input.clone();
                     let cancel_input = input.clone();
@@ -126,7 +126,7 @@ impl ZzClawTermApp {
                                 gpui::div()
                                     .w_full()
                                     .h(gpui::px(36.))
-                                    .child(NyaInput::new(&render_input))
+                                    .child(ZzClawInput::new(&render_input))
                                     .into_any_element()
                             },
                             move |app, _, cx| {

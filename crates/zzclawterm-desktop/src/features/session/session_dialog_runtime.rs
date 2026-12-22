@@ -3,7 +3,7 @@ use rust_i18n::t;
 use gpui::{Context, Window};
 use zzclawterm_core::ConnectionType;
 use zzclawterm_store::StoreDomain;
-use zzclawterm_ui::NyaDialogWindowExt as _;
+use zzclawterm_ui::ZzClawDialogWindowExt as _;
 
 use crate::features::ZzClawTermApp;
 use crate::features::text_inputs::TextInputSetup;

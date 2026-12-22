@@ -2,7 +2,7 @@ use crate::features::pages::settings::panel::SettingsPanel;
 use gpui::{Context, IntoElement, div, prelude::*, px, rgb};
 use zzclawterm_core::ai::mcp_client::{ConfigTransport, McpClient, client_config};
 use zzclawterm_core::ai::mcp_http::McpTransport;
-use zzclawterm_ui::{NyaButton, NyaScrollable, NyaSelectOption};
+use zzclawterm_ui::{ZzClawButton, ZzClawScrollable, ZzClawSelectOption};
 use rust_i18n::t;
 
 impl SettingsPanel {
@@ -17,10 +17,10 @@ impl SettingsPanel {
         let mut options: Vec<_> = McpClient::SUPPORTED
             .into_iter()
             .filter(|item| item.supports(&settings.transport))
-            .map(|item| NyaSelectOption::new(item.as_str().to_owned(), item.label()))
+            .map(|item| ZzClawSelectOption::new(item.as_str().to_owned(), item.label()))
             .collect();
         if !client.supports(&settings.transport) {
-            options.push(NyaSelectOption::new(
+            options.push(ZzClawSelectOption::new(
                 client.as_str().to_owned(),
                 t!("ai.mcp.setup.unsupportedClient"),
             ));
@@ -125,7 +125,7 @@ impl SettingsPanel {
                     .gap_2()
                     .child(format)
                     .child(
-                        NyaButton::new("ai-mcp-copy-config", t!("ai.mcp.copyConfig"))
+                        ZzClawButton::new("ai-mcp-copy-config", t!("ai.mcp.copyConfig"))
                             .disabled(!ready)
                             .on_click(cx.listener(move |panel, _, _, cx| {
                                 panel.copy_external_mcp_config(&copy_client, cx)

@@ -11,7 +11,7 @@ use zzclawterm_remote_monitor_gpui::panels::{
     DockerSnapshot, PanelChrome, RemoteMonitorData, RemoteMonitorKey, RemoteMonitorPanel,
     RemoteMonitorSnapshot,
 };
-use zzclawterm_ui::{NyaNumberInputOptions, NyaSelectOption};
+use zzclawterm_ui::{ZzClawNumberInputOptions, ZzClawSelectOption};
 use rust_i18n::t;
 use std::rc::Rc;
 use std::time::Instant;
@@ -328,13 +328,13 @@ impl ZzClawTermApp {
         let data = match kind {
             RemoteMonitorKind::Stats => {
                 let state = self.remote_ops.stats_presentation();
-                let mut options = vec![NyaSelectOption::new(
+                let mut options = vec![ZzClawSelectOption::new(
                     "all",
                     t!("resourceMonitor.allInterfaces"),
                 )];
                 if let Some(stats) = &state.data {
                     options.extend(stats.networks.iter().map(|network| {
-                        NyaSelectOption::new(format!("nic:{}", network.nic), network.nic.clone())
+                        ZzClawSelectOption::new(format!("nic:{}", network.nic), network.nic.clone())
                     }));
                 }
                 let selected_value = state
@@ -354,7 +354,7 @@ impl ZzClawTermApp {
                     .data
                     .iter()
                     .flat_map(|stats| &stats.disks)
-                    .map(|disk| NyaSelectOption::new(disk_value(&disk.mount), disk.mount.clone()))
+                    .map(|disk| ZzClawSelectOption::new(disk_value(&disk.mount), disk.mount.clone()))
                     .collect();
                 let disk_select = self.select_entity(
                     "remote.stats.disk",
@@ -422,7 +422,7 @@ impl ZzClawTermApp {
                         self.number_input(
                             format!("remote.process.{pid}.nice"),
                             &state.nice_draft.clone(),
-                            NyaNumberInputOptions::default().range(-20.0, 19.0),
+                            ZzClawNumberInputOptions::default().range(-20.0, 19.0),
                             cx,
                         )
                     });
@@ -451,7 +451,7 @@ impl ZzClawTermApp {
                         ),
                     ]
                     .into_iter()
-                    .map(|(key, label)| NyaSelectOption::new(key.label(), label))
+                    .map(|(key, label)| ZzClawSelectOption::new(key.label(), label))
                     .collect(),
                     Some(state.sort_key.label().to_owned()),
                     false,
@@ -758,7 +758,7 @@ mod tests {
     fn network_select_events_refresh_the_stats_snapshot_and_reconcile_removed_interfaces() {
         use crate::features::runtime_jobs::StatsJobResult;
         use zzclawterm_remote_ops::stats::{NetworkInfo, NetworkSummaryInfo, RemoteStats};
-        use zzclawterm_ui::NyaSelectEvent;
+        use zzclawterm_ui::ZzClawSelectEvent;
 
         fn stats(include_eth1: bool) -> RemoteStats {
             let mut networks = vec![NetworkInfo {
@@ -829,7 +829,7 @@ mod tests {
         cx.update(|window, cx| {
             _ = window.draw(cx);
             select.update(cx, |_, cx| {
-                cx.emit(NyaSelectEvent::Changed(Some("nic:eth1".to_string())))
+                cx.emit(ZzClawSelectEvent::Changed(Some("nic:eth1".to_string())))
             });
         });
         cx.run_until_parked();
@@ -1794,7 +1794,7 @@ mod isolation_tests {
     use zzclawterm_remote_ops::gpu::RemoteGpuOverview;
     use zzclawterm_remote_ops::stats::RemoteStats;
     use zzclawterm_transport::{LocalSessionConfig, SshSessionConfig};
-    use zzclawterm_ui::NyaInputEvent;
+    use zzclawterm_ui::ZzClawInputEvent;
     use std::path::Path;
 
     fn app(cx: &mut TestAppContext, root: &Path) -> gpui::Entity<ZzClawTermApp> {
@@ -2034,7 +2034,7 @@ mod isolation_tests {
 
     /// Typing in the GPU search field invalidates the GPU panel and nothing else.
     ///
-    /// The panel holds the field's `Entity<NyaInputState>` from its snapshot, so reading
+    /// The panel holds the field's `Entity<ZzClawInputState>` from its snapshot, so reading
     /// it during render makes the panel a dependent of that entity -- which is the wanted
     /// direction of coupling. No app render is involved.
     #[test]
@@ -2107,7 +2107,7 @@ mod isolation_tests {
 
         vcx.update(|_, cx| {
             field.update(cx, |_, cx| {
-                cx.emit(NyaInputEvent::Changed("py".to_string()));
+                cx.emit(ZzClawInputEvent::Changed("py".to_string()));
             });
             assert_eq!(
                 app.read(cx)

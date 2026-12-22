@@ -4,9 +4,9 @@ use gpui::{
     prelude::*, px, rgb,
 };
 use zzclawterm_core::ai::{AiAgentStepStatus, AiCommandCard};
-use zzclawterm_ui::chat::{NyaDisclosure, NyaShimmerText, running_indicator};
-use zzclawterm_ui::notification::{NyaNotificationKind, NyaNotificationWindowExt as _};
-use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaIconButton, ThemePalette};
+use zzclawterm_ui::chat::{ZzClawDisclosure, ZzClawShimmerText, running_indicator};
+use zzclawterm_ui::notification::{ZzClawNotificationKind, ZzClawNotificationWindowExt as _};
+use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawIconButton, ThemePalette};
 use rust_i18n::t;
 pub fn disclosure(
     id: String,
@@ -25,7 +25,7 @@ pub fn disclosure(
             div()
                 .flex_none()
                 .debug_selector(move || content_selector.clone())
-                .child(NyaDisclosure::new(id, label, open).on_click(on_click)),
+                .child(ZzClawDisclosure::new(id, label, open).on_click(on_click)),
         )
         .into_any_element()
 }
@@ -33,14 +33,14 @@ pub fn disclosure(
 pub fn secondary(
     id: String,
     label: impl Into<SharedString>,
-    variant: NyaButtonVariant,
+    variant: ZzClawButtonVariant,
     on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
 ) -> AnyElement {
     let selector = id.clone();
     div()
         .debug_selector(move || selector.clone())
         .child(
-            NyaButton::new(id, label)
+            ZzClawButton::new(id, label)
                 .small()
                 .compact()
                 .height(px(24.))
@@ -126,7 +126,7 @@ pub fn copy_message_button(id: &str, text: &str, palette: ThemePalette) -> AnyEl
     div()
         .debug_selector(move || selector.clone())
         .child(
-            NyaIconButton::new(format!("ai-copy-{id}"), "icons/copy.svg")
+            ZzClawIconButton::new(format!("ai-copy-{id}"), "icons/copy.svg")
                 .icon_size(px(12.))
                 .size(px(20.))
                 .color(rgb(palette.text).opacity(0.8))
@@ -135,7 +135,7 @@ pub fn copy_message_button(id: &str, text: &str, palette: ThemePalette) -> AnyEl
                     cx.write_to_clipboard(ClipboardItem::new_string(content.clone()));
                     window.notify_operation(
                         "copy-ai-message",
-                        NyaNotificationKind::Success,
+                        ZzClawNotificationKind::Success,
                         t!("common.copied").to_string(),
                         cx,
                     );
@@ -152,7 +152,7 @@ pub fn thinking_indicator(id: &str, label: impl Into<SharedString>) -> AnyElemen
             move || selector.clone()
         })
         .child(
-            NyaShimmerText::new(label)
+            ZzClawShimmerText::new(label)
                 .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .line_height(gpui::rems(1.0625))
                 .id(selector)

@@ -19,9 +19,9 @@ use zzclawterm_core::models::port_scan::{
 use zzclawterm_transport::port_scan::SCAN_DEADLINE;
 use zzclawterm_ui::child_window::shell::ChildWindowSpec;
 use zzclawterm_ui::{
-    NyaButton, NyaButtonVariant, NyaInputEvent, NyaInputShell, NyaInputState, NyaNumberInput,
-    NyaNumberInputOptions, NyaNumberInputState, NyaScrollable, NyaSelect, NyaSelectEvent,
-    NyaSelectState, NyaSwitch, NyaUniformListScrollbar, activate_child_window, nya_root,
+    ZzClawButton, ZzClawButtonVariant, ZzClawInputEvent, ZzClawInputShell, ZzClawInputState, ZzClawNumberInput,
+    ZzClawNumberInputOptions, ZzClawNumberInputState, ZzClawScrollable, ZzClawSelect, ZzClawSelectEvent,
+    ZzClawSelectState, ZzClawSwitch, ZzClawUniformListScrollbar, activate_child_window, nya_root,
 };
 use rust_i18n::t;
 
@@ -51,15 +51,15 @@ fn rgb_hex(n: u32) -> Hsla {
     Hsla::from(rgb(n))
 }
 
-fn number_options(min: u32, max: u32) -> NyaNumberInputOptions {
-    NyaNumberInputOptions::default()
+fn number_options(min: u32, max: u32) -> ZzClawNumberInputOptions {
+    ZzClawNumberInputOptions::default()
         .range(f64::from(min), f64::from(max))
         .step(1.0)
 }
 
 /// Read a number field, falling back to the stored value for a blank or
 /// nonsensical entry.
-fn number_value(state: &Entity<NyaNumberInputState>, cx: &App, fallback: u64) -> u64 {
+fn number_value(state: &Entity<ZzClawNumberInputState>, cx: &App, fallback: u64) -> u64 {
     state
         .read(cx)
         .value(cx)
@@ -81,19 +81,19 @@ pub struct PortScanWindow {
     pub app: Entity<ZzClawTermApp>,
     pub focus: FocusHandle,
     chrome: ChildWindowChrome,
-    host_input: Entity<NyaInputState>,
+    host_input: Entity<ZzClawInputState>,
     /// The custom group's expression, only rendered while that group is chosen.
-    custom_input: Entity<NyaInputState>,
+    custom_input: Entity<ZzClawInputState>,
     custom_spec: Option<ParsedCustom>,
-    timeout: Entity<NyaNumberInputState>,
-    concurrency: Entity<NyaNumberInputState>,
-    group_select: Entity<NyaSelectState>,
+    timeout: Entity<ZzClawNumberInputState>,
+    concurrency: Entity<ZzClawNumberInputState>,
+    group_select: Entity<ZzClawSelectState>,
     /// Identity of the options currently installed in the selector.
     group_fingerprint: String,
     /// Add-port field of the open group editor.
-    editor_input: Entity<NyaInputState>,
+    editor_input: Entity<ZzClawInputState>,
     /// Name field, only used while creating a group.
-    editor_name: Entity<NyaInputState>,
+    editor_name: Entity<ZzClawInputState>,
     editor_error: Option<String>,
     /// Set when a full-range scan asked for confirmation.
     confirm_all: bool,
@@ -137,40 +137,40 @@ impl PortScanWindow {
             .as_ref()
             .map_or(0, |(id, _)| *id);
         let host_input = cx.new(|cx| {
-            NyaInputState::new(cx, host)
+            ZzClawInputState::new(cx, host)
                 .placeholder(t!("networktools.portScan.hostPlaceholder").to_string())
         });
         let custom_input = cx.new(|cx| {
-            NyaInputState::new(cx, custom)
+            ZzClawInputState::new(cx, custom)
                 .placeholder(t!("networktools.portScan.custom.placeholder").to_string())
         });
         let timeout = cx.new(|cx| {
-            NyaNumberInputState::new(
+            ZzClawNumberInputState::new(
                 cx,
                 timeout_ms.to_string(),
                 number_options(MIN_CONNECT_TIMEOUT_MS as u32, MAX_CONNECT_TIMEOUT_MS as u32),
             )
         });
         let concurrency = cx.new(|cx| {
-            NyaNumberInputState::new(
+            ZzClawNumberInputState::new(
                 cx,
                 concurrency.to_string(),
                 number_options(MIN_CONCURRENCY, MAX_CONCURRENCY),
             )
         });
-        let group_select = cx.new(|cx| NyaSelectState::new(cx, options, Some(selected_id)));
+        let group_select = cx.new(|cx| ZzClawSelectState::new(cx, options, Some(selected_id)));
         let editor_input = cx.new(|cx| {
-            NyaInputState::new(cx, "")
+            ZzClawInputState::new(cx, "")
                 .placeholder(t!("networktools.portScan.editor.addPlaceholder").to_string())
         });
         let editor_name = cx.new(|cx| {
-            NyaInputState::new(cx, "")
+            ZzClawInputState::new(cx, "")
                 .placeholder(t!("networktools.portScan.editor.namePlaceholder").to_string())
         });
 
         let group_subscription =
-            cx.subscribe(&group_select, |this, _, event: &NyaSelectEvent, cx| {
-                let NyaSelectEvent::Changed(value) = event;
+            cx.subscribe(&group_select, |this, _, event: &ZzClawSelectEvent, cx| {
+                let ZzClawSelectEvent::Changed(value) = event;
                 let Some(id) = value.clone() else {
                     return;
                 };
@@ -200,8 +200,8 @@ impl PortScanWindow {
         // A single-line field reports Enter through `Submitted`; the port editor
         // uses it as the "add" action so the flow stays keyboard-only.
         let editor_subscription =
-            cx.subscribe(&editor_input, |this, _, event: &NyaInputEvent, cx| {
-                if matches!(event, NyaInputEvent::Submitted(_)) {
+            cx.subscribe(&editor_input, |this, _, event: &ZzClawInputEvent, cx| {
+                if matches!(event, ZzClawInputEvent::Submitted(_)) {
                     this.add_editor_ports(cx);
                 }
             });
@@ -524,7 +524,7 @@ impl Focusable for PortScanWindow {
 
 fn param_field(
     label: String,
-    state: &Entity<NyaNumberInputState>,
+    state: &Entity<ZzClawNumberInputState>,
     muted: Hsla,
 ) -> impl IntoElement {
     div()
@@ -538,7 +538,7 @@ fn param_field(
                 .text_color(muted)
                 .child(label),
         )
-        .child(NyaNumberInput::new(state))
+        .child(ZzClawNumberInput::new(state))
 }
 
 impl Render for PortScanWindow {
@@ -609,11 +609,11 @@ impl Render for PortScanWindow {
             t!("networktools.portScan.header.start")
         };
         let can_start = !running && !host.trim().is_empty() && configured.is_ok();
-        let btn_start = NyaButton::new("port-scan-start-stop", start_label.to_string())
+        let btn_start = ZzClawButton::new("port-scan-start-stop", start_label.to_string())
             .variant(if running {
-                NyaButtonVariant::Danger
+                ZzClawButtonVariant::Danger
             } else {
-                NyaButtonVariant::Primary
+                ZzClawButtonVariant::Primary
             })
             .disabled(!running && !can_start)
             .on_click(move |_, _, cx| {
@@ -624,11 +624,11 @@ impl Render for PortScanWindow {
                 se_start.update(cx, |this, cx| this.request_start(cx));
             });
 
-        let mut btn_edit = NyaButton::new(
+        let mut btn_edit = ZzClawButton::new(
             "port-scan-edit-ports",
             t!("networktools.portScan.header.editPorts").to_string(),
         )
-        .variant(NyaButtonVariant::Secondary)
+        .variant(ZzClawButtonVariant::Secondary)
         .disabled(!editable || running);
         if !editable {
             btn_edit = btn_edit.tooltip(t!("networktools.portScan.group.fixedHint").to_string());
@@ -636,16 +636,16 @@ impl Render for PortScanWindow {
         let btn_edit =
             btn_edit.on_click(cx.listener(|this, _, window, cx| this.open_editor(window, cx)));
 
-        let btn_new_group = NyaButton::new(
+        let btn_new_group = ZzClawButton::new(
             "port-scan-new-group",
             t!("networktools.portScan.header.newGroup").to_string(),
         )
-        .variant(NyaButtonVariant::Secondary)
+        .variant(ZzClawButtonVariant::Secondary)
         .disabled(running)
         .on_click(cx.listener(|this, _, window, cx| this.open_new_group(window, cx)));
 
         let ae_show_closed = app_entity.clone();
-        let sw_show_closed = NyaSwitch::new("port-scan-show-closed")
+        let sw_show_closed = ZzClawSwitch::new("port-scan-show-closed")
             .checked(show_closed)
             .on_click(move |_value, _, cx| {
                 let current = ae_show_closed.read(cx).networktools.port_scan.show_closed();
@@ -668,13 +668,13 @@ impl Render for PortScanWindow {
                 div()
                     .flex_1()
                     .min_w_0()
-                    .child(NyaInputShell::new("port-scan-host", &self.host_input)),
+                    .child(ZzClawInputShell::new("port-scan-host", &self.host_input)),
             )
             .child(
                 div()
                     .flex_none()
                     .w(px(GROUP_SELECT_WIDTH))
-                    .child(NyaSelect::new(&self.group_select)),
+                    .child(ZzClawSelect::new(&self.group_select)),
             )
             .child(btn_new_group)
             .child(btn_edit)
@@ -729,7 +729,7 @@ impl Render for PortScanWindow {
                             .text_color(rgb_hex(palette.text_muted))
                             .child(t!("networktools.portScan.params.customPorts").to_string()),
                     )
-                    .child(NyaInputShell::new("port-scan-custom", &self.custom_input)),
+                    .child(ZzClawInputShell::new("port-scan-custom", &self.custom_input)),
             );
         }
 
@@ -890,7 +890,7 @@ impl Render for PortScanWindow {
                         .left_0()
                         .right(px(SCROLLBAR_TRACK_WIDTH))
                         .bottom_0()
-                        .child(NyaUniformListScrollbar::new(
+                        .child(ZzClawUniformListScrollbar::new(
                             "port-scan-vertical-scrollbar",
                             &self.rows_scroll,
                         )),
@@ -1015,7 +1015,7 @@ impl Render for PortScanWindow {
                                 .text_color(rgb_hex(palette.text_muted))
                                 .child(t!("networktools.portScan.editor.nameLabel").to_string()),
                         )
-                        .child(div().flex_1().min_w_0().child(NyaInputShell::new(
+                        .child(div().flex_1().min_w_0().child(ZzClawInputShell::new(
                             "port-scan-editor-name",
                             &self.editor_name,
                         ))),
@@ -1027,16 +1027,16 @@ impl Render for PortScanWindow {
                     .flex()
                     .items_center()
                     .gap(px(8.0))
-                    .child(div().flex_1().min_w_0().child(NyaInputShell::new(
+                    .child(div().flex_1().min_w_0().child(ZzClawInputShell::new(
                         "port-scan-editor-add",
                         &self.editor_input,
                     )))
                     .child(
-                        NyaButton::new(
+                        ZzClawButton::new(
                             "port-scan-editor-add-confirm",
                             t!("networktools.portScan.editor.add").to_string(),
                         )
-                        .variant(NyaButtonVariant::Secondary)
+                        .variant(ZzClawButtonVariant::Secondary)
                         .on_click(cx.listener(|this, _, _, cx| this.add_editor_ports(cx))),
                     ),
             );
@@ -1053,30 +1053,30 @@ impl Render for PortScanWindow {
                 .items_center()
                 .gap(px(8.0))
                 .child(
-                    NyaButton::new(
+                    ZzClawButton::new(
                         "port-scan-editor-save",
                         t!("networktools.portScan.editor.save").to_string(),
                     )
-                    .variant(NyaButtonVariant::Primary)
+                    .variant(ZzClawButtonVariant::Primary)
                     .on_click(cx.listener(|this, _, _, cx| this.save_editor(cx))),
                 )
                 .child(
-                    NyaButton::new(
+                    ZzClawButton::new(
                         "port-scan-editor-cancel",
                         t!("networktools.portScan.editor.cancel").to_string(),
                     )
-                    .variant(NyaButtonVariant::Secondary)
+                    .variant(ZzClawButtonVariant::Secondary)
                     .on_click(cx.listener(|this, _, _, cx| this.close_editor(cx))),
                 );
             if !creating {
                 match draft.id.as_deref().and_then(PortScanGroupKind::from_id) {
                     Some(kind) if kind.is_editable() => {
                         actions = actions.child(
-                            NyaButton::new(
+                            ZzClawButton::new(
                                 "port-scan-editor-defaults",
                                 t!("networktools.portScan.editor.restoreDefaults").to_string(),
                             )
-                            .variant(NyaButtonVariant::Secondary)
+                            .variant(ZzClawButtonVariant::Secondary)
                             .on_click(
                                 cx.listener(|this, _, _, cx| this.restore_editor_defaults(cx)),
                             ),
@@ -1085,11 +1085,11 @@ impl Render for PortScanWindow {
                     Some(_) => {}
                     None => {
                         actions = actions.child(
-                            NyaButton::new(
+                            ZzClawButton::new(
                                 "port-scan-editor-delete",
                                 t!("networktools.portScan.editor.deleteGroup").to_string(),
                             )
-                            .variant(NyaButtonVariant::Danger)
+                            .variant(ZzClawButtonVariant::Danger)
                             .on_click(cx.listener(|this, _, _, cx| this.delete_editor_group(cx))),
                         );
                     }
@@ -1160,11 +1160,11 @@ impl Render for PortScanWindow {
                             .items_center()
                             .gap(px(8.0))
                             .child(
-                                NyaButton::new(
+                                ZzClawButton::new(
                                     "port-scan-all-confirm-yes",
                                     t!("networktools.portScan.all.start").to_string(),
                                 )
-                                .variant(NyaButtonVariant::Primary)
+                                .variant(ZzClawButtonVariant::Primary)
                                 .on_click(move |_, _, cx| {
                                     se_confirm.update(cx, |this, cx| {
                                         this.confirm_all = false;
@@ -1174,11 +1174,11 @@ impl Render for PortScanWindow {
                                 }),
                             )
                             .child(
-                                NyaButton::new(
+                                ZzClawButton::new(
                                     "port-scan-all-confirm-no",
                                     t!("networktools.portScan.editor.cancel").to_string(),
                                 )
-                                .variant(NyaButtonVariant::Secondary)
+                                .variant(ZzClawButtonVariant::Secondary)
                                 .on_click(cx.listener(
                                     |this, _, _, cx| {
                                         this.confirm_all = false;

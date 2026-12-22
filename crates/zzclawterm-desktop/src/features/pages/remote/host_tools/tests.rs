@@ -220,7 +220,7 @@ fn closing_a_host_tool_cancels_reads_and_does_not_submit_more_after_completion()
 #[test]
 fn confirming_an_old_host_dialog_cannot_submit_ports_or_process_operations() {
     use gpui::{Context, IntoElement, Modifiers, Render, Window};
-    use zzclawterm_ui::{NyaDialogWindowExt as _, nya_root};
+    use zzclawterm_ui::{ZzClawDialogWindowExt as _, nya_root};
 
     struct DialogHost;
     impl Render for DialogHost {

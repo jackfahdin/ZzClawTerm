@@ -3,7 +3,7 @@ use rust_i18n::t;
 use gpui::{App, ClickEvent, IntoElement, SharedString, Window, div, prelude::*, px, rgb};
 use zzclawterm_core::ai::AiCommandCard;
 use zzclawterm_core::{AgentCommandExecutionMode, AiAgentKind};
-use zzclawterm_ui::{NyaButton, NyaButtonVariant};
+use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant};
 
 use zzclawterm_ui::ThemePalette;
 use zzclawterm_ui::presentation::compact_id;
@@ -48,7 +48,7 @@ pub fn ai_send_button(
         .size(crate::layout::SEND_SIZE)
         .flex_none()
         .child(
-            NyaButton::new("ai-ask-run", "")
+            ZzClawButton::new("ai-ask-run", "")
                 .radius(px(14.))
                 .small()
                 .full_width()
@@ -59,9 +59,9 @@ pub fn ai_send_button(
                     "icons/ai/send-up.svg"
                 })
                 .variant(if running {
-                    NyaButtonVariant::Secondary
+                    ZzClawButtonVariant::Secondary
                 } else {
-                    NyaButtonVariant::Primary
+                    ZzClawButtonVariant::Primary
                 })
                 .tooltip(if running {
                     t!("ai.cancelTask")

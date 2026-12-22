@@ -4,7 +4,7 @@ use std::borrow::Cow;
 
 use gpui::prelude::*;
 use gpui::{App, ClickEvent, Context, IntoElement, Window, div, px, rgb};
-use zzclawterm_ui::{NyaDropdownMenu, NyaMenuItem};
+use zzclawterm_ui::{ZzClawDropdownMenu, ZzClawMenuItem};
 
 use crate::features::{ZzClawTermApp, text_inputs::TextInputSetup};
 use crate::models::{NetworkGroupEditorState, NetworkTab};
@@ -16,8 +16,8 @@ pub(super) struct NetworkItemMenuConfig {
     pub(super) edit_label: Cow<'static, str>,
     pub(super) move_label: Cow<'static, str>,
     pub(super) delete_label: Cow<'static, str>,
-    pub(super) move_items: Vec<NyaMenuItem>,
-    pub(super) extra_actions: Vec<NyaMenuItem>,
+    pub(super) move_items: Vec<ZzClawMenuItem>,
+    pub(super) extra_actions: Vec<ZzClawMenuItem>,
 }
 
 pub(super) fn network_item_overflow_menu(
@@ -36,23 +36,23 @@ pub(super) fn network_item_overflow_menu(
         ..
     } = config;
     let mut items = vec![
-        NyaMenuItem::action(edit_label)
+        ZzClawMenuItem::action(edit_label)
             .icon("icons/net/edit.svg")
             .on_click(on_edit),
     ];
     items.extend(extra_actions);
     if !move_items.is_empty() {
-        items.push(NyaMenuItem::submenu(move_label, move_items).icon("icons/net/move.svg"));
+        items.push(ZzClawMenuItem::submenu(move_label, move_items).icon("icons/net/move.svg"));
     }
     items.extend([
-        NyaMenuItem::separator(),
-        NyaMenuItem::action(delete_label)
+        ZzClawMenuItem::separator(),
+        ZzClawMenuItem::action(delete_label)
             .icon("icons/net/delete.svg")
             .danger()
             .on_click(on_delete),
     ]);
 
-    NyaDropdownMenu::new(id)
+    ZzClawDropdownMenu::new(id)
         .icon("icons/session/more.svg")
         .icon_size(px(14.))
         .tooltip(more_label)
@@ -66,7 +66,7 @@ pub(super) fn network_move_menu_items(
     current_group_id: Option<&str>,
     groups: impl IntoIterator<Item = (String, String)>,
     cx: &mut Context<ZzClawTermApp>,
-) -> Vec<NyaMenuItem> {
+) -> Vec<ZzClawMenuItem> {
     let groups = groups.into_iter().collect::<Vec<_>>();
     let current_group_id =
         current_group_id.filter(|id| groups.iter().any(|(group_id, _)| group_id == id));
@@ -75,7 +75,7 @@ pub(super) fn network_move_menu_items(
     let mut items = Vec::new();
     for (group_id, name) in targets {
         if items.len() == 1 {
-            items.push(NyaMenuItem::separator());
+            items.push(ZzClawMenuItem::separator());
         }
         let is_current = group_id.as_deref() == current_group_id;
         let label = if is_current {
@@ -85,7 +85,7 @@ pub(super) fn network_move_menu_items(
         };
         let item_id = item_id.to_string();
         items.push(
-            NyaMenuItem::action(label)
+            ZzClawMenuItem::action(label)
                 .icon("icons/conn/folder.svg")
                 .disabled(is_current)
                 .on_click(cx.listener(move |this, _, _, cx| match tab {

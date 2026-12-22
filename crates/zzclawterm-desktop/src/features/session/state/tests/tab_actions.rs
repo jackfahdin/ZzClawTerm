@@ -652,7 +652,7 @@ fn tab_context_submenus_close_over_plain_rows_and_remain_usable_when_entered() {
 
 #[test]
 fn tab_rename_dialog_focuses_and_selects_all_once_when_opened_from_the_context_menu() {
-    use zzclawterm_ui::NyaDialogWindowExt as _;
+    use zzclawterm_ui::ZzClawDialogWindowExt as _;
 
     let root = TestConfigDir::new("zzclawterm-tab-rename-focus");
     let mut cx = TestAppContext::single();
@@ -755,7 +755,7 @@ fn tab_rename_dialog_focuses_and_selects_all_once_when_opened_from_the_context_m
 #[test]
 fn tab_rename_deferred_focus_skips_closed_inputs_and_dialogs_covered_by_another_modal() {
     use gpui::IntoElement as _;
-    use zzclawterm_ui::NyaDialogWindowExt as _;
+    use zzclawterm_ui::ZzClawDialogWindowExt as _;
 
     let root = TestConfigDir::new("zzclawterm-tab-rename-deferred-focus");
     let mut cx = TestAppContext::single();
@@ -821,7 +821,7 @@ fn tab_rename_deferred_focus_skips_closed_inputs_and_dialogs_covered_by_another_
 
 #[test]
 fn start_tab_rename_dialog_dismisses_itself_when_its_target_is_closed() {
-    use zzclawterm_ui::NyaDialogWindowExt as _;
+    use zzclawterm_ui::ZzClawDialogWindowExt as _;
     let root = TestConfigDir::new("zzclawterm-start-tab-rename-dismiss");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);

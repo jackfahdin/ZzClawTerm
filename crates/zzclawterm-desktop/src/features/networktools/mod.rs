@@ -35,8 +35,8 @@ use zzclawterm_transport::networktools::{
     NetworkToolEvent, NetworkToolKind, TransferDirection, TransferOutcome,
 };
 use zzclawterm_transport::ping::PingSweepConfig;
-use zzclawterm_ui::NyaWindowHandle;
-use zzclawterm_ui::notification::NyaNotificationKind;
+use zzclawterm_ui::ZzClawWindowHandle;
+use zzclawterm_ui::notification::ZzClawNotificationKind;
 use rust_i18n::t;
 
 use crate::features::ZzClawTermApp;
@@ -117,7 +117,7 @@ impl ZzClawTermApp {
     fn drain_networktools_events(
         &mut self,
         cx: &mut Context<Self>,
-    ) -> ([Option<NyaWindowHandle>; 3], bool) {
+    ) -> ([Option<ZzClawWindowHandle>; 3], bool) {
         // The worker publishes the corresponding snapshot before each result.
         // Collect results first so finishing an operation sees that snapshot.
         let results = self.networktools.take_runtime_results();
@@ -426,7 +426,7 @@ impl ZzClawTermApp {
                 .to_string();
                 self.notify_background_operation(
                     ids::transfer_notification(kind, id),
-                    NyaNotificationKind::Success,
+                    ZzClawNotificationKind::Success,
                     message,
                     cx,
                 );
@@ -460,7 +460,7 @@ impl ZzClawTermApp {
                         .to_string();
                         self.notify_background_operation(
                             ids::transfer_notification(kind, id),
-                            NyaNotificationKind::Success,
+                            ZzClawNotificationKind::Success,
                             message,
                             cx,
                         );
@@ -491,7 +491,7 @@ impl ZzClawTermApp {
                         .to_string();
                         self.notify_background_operation(
                             ids::transfer_notification(kind, id),
-                            NyaNotificationKind::Error,
+                            ZzClawNotificationKind::Error,
                             text.clone(),
                             cx,
                         );
@@ -541,7 +541,7 @@ impl ZzClawTermApp {
                 if current && !self.networktools.is_busy(kind) {
                     self.notify_background_operation(
                         ids::status_notification(kind),
-                        NyaNotificationKind::Error,
+                        ZzClawNotificationKind::Error,
                         text,
                         cx,
                     );
@@ -657,7 +657,7 @@ impl ZzClawTermApp {
         .to_string();
         self.notify_background_operation(
             ids::status_notification(kind),
-            NyaNotificationKind::Error,
+            ZzClawNotificationKind::Error,
             text,
             cx,
         );

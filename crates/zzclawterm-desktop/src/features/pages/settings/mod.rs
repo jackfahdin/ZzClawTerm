@@ -4,7 +4,7 @@ use gpui::{App, ClickEvent, IntoElement, Role, SharedString, Window, div, prelud
 
 use crate::theme::ThemePalette;
 use zzclawterm_ui::icons::mono_icon;
-use zzclawterm_ui::{NyaButton, NyaSwitch};
+use zzclawterm_ui::{ZzClawButton, ZzClawSwitch};
 
 use super::super::ZzClawTermApp;
 
@@ -183,8 +183,8 @@ fn settings_button(
     id: impl Into<String>,
     label: impl Into<SharedString>,
     on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
-) -> NyaButton {
-    NyaButton::new(id.into(), label)
+) -> ZzClawButton {
+    ZzClawButton::new(id.into(), label)
         .form_control()
         .on_click(on_click)
 }
@@ -233,7 +233,7 @@ pub(super) fn settings_switch_with_enabled(
     enabled: bool,
     on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
 ) -> impl IntoElement {
-    NyaSwitch::new(id.into())
+    ZzClawSwitch::new(id.into())
         .checked(checked)
         .disabled(!enabled)
         .on_click(move |_, window, cx| {

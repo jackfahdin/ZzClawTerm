@@ -5,11 +5,11 @@ use crate::theme_bridge::component_typography;
 use crate::typography::UI_CAPTION_REMS;
 
 /// Theme-aware tooltip backed by `gpui-kit`.
-pub struct NyaTooltip {
+pub struct ZzClawTooltip {
     inner: Tooltip,
 }
 
-impl NyaTooltip {
+impl ZzClawTooltip {
     pub fn new(text: impl Into<SharedString>) -> Self {
         Self {
             inner: Tooltip::new(text.into()),
@@ -49,7 +49,7 @@ mod tests {
     };
     use gpui_kit::component::tooltip::Tooltip;
 
-    use super::NyaTooltip;
+    use super::ZzClawTooltip;
 
     struct EmptyView;
 
@@ -77,10 +77,10 @@ mod tests {
 
         let (_, cx) = cx.add_window_view(|_, _| EmptyView);
         cx.update(|window, cx| {
-            let tooltip = NyaTooltip::new("安全认证")
+            let tooltip = ZzClawTooltip::new("安全认证")
                 .build(window, cx)
                 .downcast::<Tooltip>()
-                .expect("NyaTooltip should build a gpui-kit tooltip");
+                .expect("ZzClawTooltip should build a gpui-kit tooltip");
             tooltip.update(cx, |tooltip, _| {
                 let style = &tooltip.style().text;
                 assert_eq!(style.font_family.as_deref(), Some("JetBrains Mono NL"));
@@ -99,12 +99,12 @@ mod tests {
         });
         cx.update(|window, cx| {
             for tooltip in [
-                NyaTooltip::new("安全认证").build(window, cx),
-                NyaTooltip::element(|_, _| gpui::div().child("安全认证")).build(window, cx),
+                ZzClawTooltip::new("安全认证").build(window, cx),
+                ZzClawTooltip::element(|_, _| gpui::div().child("安全认证")).build(window, cx),
             ] {
                 let tooltip = tooltip
                     .downcast::<Tooltip>()
-                    .expect("NyaTooltip should build a gpui-kit tooltip");
+                    .expect("ZzClawTooltip should build a gpui-kit tooltip");
                 tooltip.update(cx, |tooltip, _| {
                     let style = &tooltip.style().text;
                     assert_eq!(style.font_family.as_deref(), Some("Noto Sans SC"));
@@ -118,11 +118,11 @@ mod tests {
     fn compact_tooltip_tightens_margin_and_text_size(cx: &mut TestAppContext) {
         let (_, cx) = cx.add_window_view(|_, _| EmptyView);
         cx.update(|window, cx| {
-            let tooltip = NyaTooltip::new("关闭发送标签页")
+            let tooltip = ZzClawTooltip::new("关闭发送标签页")
                 .compact()
                 .build(window, cx)
                 .downcast::<Tooltip>()
-                .expect("NyaTooltip should build a gpui-kit tooltip");
+                .expect("ZzClawTooltip should build a gpui-kit tooltip");
             tooltip.update(cx, |tooltip, _| {
                 assert_eq!(tooltip.style().margin.bottom, Some(px(4.).into()));
                 assert_eq!(tooltip.style().margin.top, Some(px(4.).into()));

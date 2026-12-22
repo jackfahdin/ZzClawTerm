@@ -150,7 +150,7 @@ fn workspace_focus_request_preserves_search_input_and_list_typing(cx: &mut TestA
 #[gpui::test]
 fn delete_then_enter_confirms_the_selected_file_and_shift_tab_can_cancel(cx: &mut TestAppContext) {
     use gpui::{KeyDownEvent, KeyUpEvent, Keystroke};
-    use zzclawterm_ui::NyaDialogWindowExt as _;
+    use zzclawterm_ui::ZzClawDialogWindowExt as _;
 
     let root = TestTempDir::new("zzclawterm-delete-default-action");
     std::fs::create_dir_all(root.path()).unwrap();

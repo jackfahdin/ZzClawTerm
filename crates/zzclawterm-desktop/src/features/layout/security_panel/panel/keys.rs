@@ -2,7 +2,7 @@ use rust_i18n::t;
 
 use gpui::{Context, div, prelude::*, px, rgb};
 use zzclawterm_core::truncate_preview;
-use zzclawterm_ui::{NyaDropdownMenu, NyaMenuItem};
+use zzclawterm_ui::{ZzClawDropdownMenu, ZzClawMenuItem};
 
 use crate::features::ZzClawTermApp;
 use crate::theme::ThemePalette;
@@ -94,7 +94,7 @@ impl ZzClawTermApp {
                                 .items_center()
                                 .gap_1()
                                 .child(
-                                    zzclawterm_ui::NyaIconButton::new(
+                                    zzclawterm_ui::ZzClawIconButton::new(
                                         format!("security-key-public-{key_id}"),
                                         "icons/copy.svg",
                                     )
@@ -110,7 +110,7 @@ impl ZzClawTermApp {
                                     )),
                                 )
                                 .child(
-                                    zzclawterm_ui::NyaIconButton::new(
+                                    zzclawterm_ui::ZzClawIconButton::new(
                                         format!("security-key-edit-{key_id}"),
                                         "icons/edit.svg",
                                     )
@@ -126,11 +126,11 @@ impl ZzClawTermApp {
                                     )),
                                 )
                                 .child(
-                                    NyaDropdownMenu::new(format!("security-key-more-{key_id}"))
+                                    ZzClawDropdownMenu::new(format!("security-key-more-{key_id}"))
                                         .icon("icons/conn/more.svg")
                                         .tooltip(t!("common.more"))
                                         .items([
-                                            NyaMenuItem::action(t!("securityAuth.exportKey"))
+                                            ZzClawMenuItem::action(t!("securityAuth.exportKey"))
                                                 .icon("icons/arrow-down.svg")
                                                 .on_click(cx.listener(
                                                     move |this, _, window, cx| {
@@ -141,7 +141,7 @@ impl ZzClawTermApp {
                                                         )
                                                     },
                                                 )),
-                                            NyaMenuItem::action(t!("settings.viewPrivateKey"))
+                                            ZzClawMenuItem::action(t!("settings.viewPrivateKey"))
                                                 .icon("icons/private-key.svg")
                                                 .on_click(cx.listener(
                                                     move |this, _, window, cx| {
@@ -152,8 +152,8 @@ impl ZzClawTermApp {
                                                         )
                                                     },
                                                 )),
-                                            NyaMenuItem::separator(),
-                                            NyaMenuItem::action(t!("common.delete"))
+                                            ZzClawMenuItem::separator(),
+                                            ZzClawMenuItem::action(t!("common.delete"))
                                                 .danger()
                                                 .on_click(cx.listener(
                                                     move |this, _, window, cx| {

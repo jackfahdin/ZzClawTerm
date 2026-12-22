@@ -6,7 +6,7 @@ use rust_i18n::t;
 use std::borrow::Cow;
 
 use gpui::{Context, FontWeight, IntoElement, SharedString, div, prelude::*, px, rgb};
-use zzclawterm_ui::NyaSelectOption;
+use zzclawterm_ui::ZzClawSelectOption;
 
 use crate::features::{pages::settings::panel::SettingsPanel, shell::TAB_MOUSE_ACTIONS};
 use crate::theme::ThemePalette;
@@ -139,15 +139,15 @@ impl SettingsPanel {
                                 self.settings_choice_control(
                                     "settings.interaction.terminal-right-click-action",
                                     vec![
-                                        NyaSelectOption::new(
+                                        ZzClawSelectOption::new(
                                             "none",
                                             t!("settings.terminalRightClickNone"),
                                         ),
-                                        NyaSelectOption::new(
+                                        ZzClawSelectOption::new(
                                             "menu",
                                             t!("settings.terminalRightClickMenu"),
                                         ),
-                                        NyaSelectOption::new(
+                                        ZzClawSelectOption::new(
                                             "paste",
                                             t!("settings.terminalRightClickPaste"),
                                         ),
@@ -437,7 +437,7 @@ impl SettingsPanel {
         let selected = normalized_tab_mouse_action(current).to_string();
         let options = TAB_MOUSE_ACTIONS
             .iter()
-            .map(|action| NyaSelectOption::new(*action, t!(tab_mouse_action_i18n_key(action))))
+            .map(|action| ZzClawSelectOption::new(*action, t!(tab_mouse_action_i18n_key(action))))
             .collect();
 
         self.settings_select_field(

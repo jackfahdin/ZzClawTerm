@@ -15,7 +15,7 @@ use gpui::{Context, Window};
 use zzclawterm_browser::{
     BrowserCommand, BrowserHelper, PROTOCOL_VERSION, PhysicalRect, SpawnOptions,
 };
-use zzclawterm_ui::NyaDialogWindowExt as _;
+use zzclawterm_ui::ZzClawDialogWindowExt as _;
 use raw_window_handle::RawWindowHandle;
 use rust_i18n::t;
 

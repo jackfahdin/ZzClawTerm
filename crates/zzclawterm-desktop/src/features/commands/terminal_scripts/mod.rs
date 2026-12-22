@@ -53,7 +53,7 @@ pub(in crate::features) struct ScriptFeatureState {
     starts: HashMap<String, u64>,
     boundaries: HashMap<String, u64>,
     orphaned_sessions: Vec<SessionHandle>,
-    source_window: Option<zzclawterm_ui::NyaWindowHandle>,
+    source_window: Option<zzclawterm_ui::ZzClawWindowHandle>,
 }
 
 struct ActiveRun {

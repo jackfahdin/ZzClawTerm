@@ -216,7 +216,7 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) {
         use gpui::{IntoElement as _, ParentElement as _, Styled as _, div};
-        use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaDialogWindowExt as _};
+        use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawDialogWindowExt as _};
         let x_files = files.clone();
         let y_files = files.clone();
         let z_files = files;
@@ -235,9 +235,9 @@ impl ZzClawTermApp {
                     .flex_col()
                     .gap_2()
                     .child(
-                        NyaButton::new("serial-upload-xmodem", "XMODEM")
+                        ZzClawButton::new("serial-upload-xmodem", "XMODEM")
                             .icon("icons/fe/upload.svg")
-                            .variant(NyaButtonVariant::Secondary)
+                            .variant(ZzClawButtonVariant::Secondary)
                             .disabled(x_files.len() != 1)
                             .on_click(cx.listener(move |this, _, window, cx| {
                                 window.close_nya_dialog(cx);
@@ -250,9 +250,9 @@ impl ZzClawTermApp {
                             })),
                     )
                     .child(
-                        NyaButton::new("serial-upload-ymodem", "YMODEM")
+                        ZzClawButton::new("serial-upload-ymodem", "YMODEM")
                             .icon("icons/fe/upload.svg")
-                            .variant(NyaButtonVariant::Secondary)
+                            .variant(ZzClawButtonVariant::Secondary)
                             .on_click(cx.listener(move |this, _, window, cx| {
                                 window.close_nya_dialog(cx);
                                 this.start_serial_upload(
@@ -264,9 +264,9 @@ impl ZzClawTermApp {
                             })),
                     )
                     .child(
-                        NyaButton::new("serial-upload-zmodem", "ZMODEM")
+                        ZzClawButton::new("serial-upload-zmodem", "ZMODEM")
                             .icon("icons/fe/upload.svg")
-                            .variant(NyaButtonVariant::Secondary)
+                            .variant(ZzClawButtonVariant::Secondary)
                             .on_click(cx.listener(move |this, _, window, cx| {
                                 window.close_nya_dialog(cx);
                                 this.start_zmodem_upload(

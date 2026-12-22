@@ -16,7 +16,7 @@ use zzclawterm_core::{PreparedSessionImport, WindtermImportReport, WindtermPrevi
 
 use gpui::{Context, IntoElement, PathPromptOptions, SharedString, Window};
 use zzclawterm_store::StoreDomain;
-use zzclawterm_ui::NyaDialogWindowExt as _;
+use zzclawterm_ui::ZzClawDialogWindowExt as _;
 use zeroize::Zeroize as _;
 
 use crate::features::connections::state::import::{

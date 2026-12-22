@@ -3,7 +3,7 @@ use gpui::prelude::{FluentBuilder, ParentElement, Styled};
 use gpui::{Context, Div, div, px, rgb};
 use zzclawterm_remote_desktop::spice::keyboard::GuestShortcut;
 use zzclawterm_remote_desktop::spice::protocol::SpiceTransferState;
-use zzclawterm_ui::{NyaButton, NyaDropdownMenu, NyaMenuItem};
+use zzclawterm_ui::{ZzClawButton, ZzClawDropdownMenu, ZzClawMenuItem};
 use rust_i18n::t;
 
 impl ZzClawTermApp {
@@ -25,7 +25,7 @@ impl ZzClawTermApp {
             ("Super / Windows+D".to_owned(), GuestShortcut::ShowDesktop),
             ("Super / Windows+L".to_owned(), GuestShortcut::LockDesktop),
         ];
-        let key_menu: Vec<NyaMenuItem> = shortcuts
+        let key_menu: Vec<ZzClawMenuItem> = shortcuts
             .into_iter()
             .chain((1..=12).map(|number| {
                 (
@@ -35,7 +35,7 @@ impl ZzClawTermApp {
             }))
             .map(|(label, shortcut)| {
                 let target = id.to_owned();
-                NyaMenuItem::action(label)
+                ZzClawMenuItem::action(label)
                     .disabled(!input_enabled)
                     .on_click(cx.listener(move |this, _, window, cx| {
                         this.send_spice_shortcut(&target, shortcut);
@@ -87,7 +87,7 @@ impl ZzClawTermApp {
                 .when(self.spice_relative_input(id), |bar| {
                     if self.spice_pointer_owned(id) {
                         bar.child(
-                            NyaButton::new(
+                            ZzClawButton::new(
                                 format!("spice-release-pointer-{id}"),
                                 t!("spice.releasePointer"),
                             )
@@ -108,7 +108,7 @@ impl ZzClawTermApp {
                     }
                 })
                 .child(
-                    NyaDropdownMenu::new(format!("spice-keys-{id}"))
+                    ZzClawDropdownMenu::new(format!("spice-keys-{id}"))
                         .label(t!("spice.sendKeys"))
                         .tooltip(t!("spice.sendKeysHint"))
                         .items(key_menu)
@@ -125,7 +125,7 @@ impl ZzClawTermApp {
                         })),
                 )
                 .child(
-                    NyaButton::new(
+                    ZzClawButton::new(
                         format!("spice-monitor-{id}"),
                         t!("spice.monitor", index = index, count = count),
                     )
@@ -135,7 +135,7 @@ impl ZzClawTermApp {
                     })),
                 )
                 .child(
-                    NyaButton::new(
+                    ZzClawButton::new(
                         format!("spice-audio-{id}"),
                         if spice.muted {
                             t!("spice.unmute")
@@ -149,7 +149,7 @@ impl ZzClawTermApp {
                     ),
                 )
                 .child(
-                    NyaButton::new(format!("spice-send-{id}"), t!("spice.sendFiles"))
+                    ZzClawButton::new(format!("spice-send-{id}"), t!("spice.sendFiles"))
                         .disabled(!self.spice_files_allowed(id) || spice.file_picker_open)
                         .on_click(
                             cx.listener(move |this, _, _, cx| {
@@ -167,7 +167,7 @@ impl ZzClawTermApp {
                 })
                 .when(can_cancel, |bar| {
                     bar.child(
-                        NyaButton::new(format!("spice-cancel-{id}"), t!("common.cancel")).on_click(
+                        ZzClawButton::new(format!("spice-cancel-{id}"), t!("common.cancel")).on_click(
                             cx.listener(move |this, _, _, cx| {
                                 this.cancel_spice_files(&cancel_id, cx)
                             }),

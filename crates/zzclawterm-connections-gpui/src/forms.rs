@@ -1,5 +1,5 @@
 use gpui::{FontWeight, IntoElement, SharedString, div, prelude::*, px, rgb, svg};
-use zzclawterm_ui::{NYA_FORM_CONTROL_HEIGHT_PX, NyaSelect, NyaSwitch, ThemePalette};
+use zzclawterm_ui::{NYA_FORM_CONTROL_HEIGHT_PX, ZzClawSelect, ZzClawSwitch, ThemePalette};
 use std::borrow::Cow;
 pub const EDITOR_CONTROL_HEIGHT_PX: f32 = NYA_FORM_CONTROL_HEIGHT_PX;
 /// A field's caption, and whether it carries the required marker.
@@ -87,7 +87,7 @@ pub fn editor_switch_row(
     on_click: impl Fn(&bool, &mut gpui::Window, &mut gpui::App) + 'static,
 ) -> impl IntoElement {
     let label: SharedString = label.into();
-    let control = NyaSwitch::new(id)
+    let control = ZzClawSwitch::new(id)
         .checked(checked)
         .tooltip(label.clone())
         .on_click(on_click);
@@ -98,7 +98,7 @@ pub fn editor_switch_row(
 fn editor_switch_row_body(
     palette: ThemePalette,
     label: SharedString,
-    control: NyaSwitch,
+    control: ZzClawSwitch,
 ) -> gpui::Div {
     div()
         .w_full()
@@ -160,7 +160,7 @@ pub fn icon_action_button_styled(
                 .text_color(rgb(hover_color))
         })
         .on_click(on_click)
-        .tooltip(move |window, cx| zzclawterm_ui::NyaTooltip::new(tooltip.clone()).build(window, cx))
+        .tooltip(move |window, cx| zzclawterm_ui::ZzClawTooltip::new(tooltip.clone()).build(window, cx))
         .when(is_svg, |this| {
             let mut icon = svg()
                 .size(px(14.))
@@ -181,7 +181,7 @@ pub fn select_field(
     id: &'static str,
     label: impl Into<FieldLabel>,
     anchor: Option<gpui::ScrollAnchor>,
-    control: NyaSelect,
+    control: ZzClawSelect,
 ) -> impl IntoElement {
     let label = label.into();
     div()
@@ -209,7 +209,7 @@ pub fn rdp_switch_row_body(
     palette: ThemePalette,
     label: SharedString,
     description: Option<SharedString>,
-    control: NyaSwitch,
+    control: ZzClawSwitch,
 ) -> gpui::Div {
     div()
         .rounded_md()
@@ -245,7 +245,7 @@ pub fn telnet_switch_row_body(
     label: SharedString,
     description: SharedString,
     enabled: bool,
-    control: NyaSwitch,
+    control: ZzClawSwitch,
 ) -> gpui::Div {
     div()
         .rounded_md()
@@ -288,7 +288,7 @@ pub fn vnc_switch_row_body(
     palette: ThemePalette,
     label: SharedString,
     description: SharedString,
-    control: NyaSwitch,
+    control: ZzClawSwitch,
 ) -> gpui::Div {
     div()
         .rounded_md()
@@ -322,7 +322,7 @@ mod tests {
         editor_switch_row, rdp_switch_row_body, telnet_switch_row_body, vnc_switch_row_body,
     };
     use gpui::{Context, IntoElement, Render, TestAppContext, Window, div, prelude::*, px};
-    use zzclawterm_ui::{NyaSwitch, theme_palette};
+    use zzclawterm_ui::{ZzClawSwitch, theme_palette};
     use std::cell::Cell;
     use std::rc::Rc;
 
@@ -339,7 +339,7 @@ mod tests {
                 ("general", 4),
             ] {
                 let count = self.0.clone();
-                let control = NyaSwitch::new(id)
+                let control = ZzClawSwitch::new(id)
                     .checked(false)
                     .disabled(kind == 2)
                     .on_click(move |_, _, _| count.set(count.get() + 1));

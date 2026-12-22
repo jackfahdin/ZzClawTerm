@@ -718,7 +718,7 @@ fn native_adapter_child_fixture() {
 #[test]
 fn sort_select_events_update_each_panel_without_toggling_reselected_direction() {
     use super::state::{PortSortKey, ServiceSortKey, SortDirection};
-    use zzclawterm_ui::NyaSelectEvent;
+    use zzclawterm_ui::ZzClawSelectEvent;
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     for kind in [HostToolKind::Ports, HostToolKind::Services] {
@@ -726,7 +726,7 @@ fn sort_select_events_update_each_panel_without_toggling_reselected_direction() 
         panel.update(&mut cx, |panel, _| panel.kind = kind);
         let select = panel.read_with(&cx, |panel, _| panel.sort_select.clone());
         select.update(&mut cx, |_, cx| {
-            cx.emit(NyaSelectEvent::Changed(Some("1".into())))
+            cx.emit(ZzClawSelectEvent::Changed(Some("1".into())))
         });
         cx.run_until_parked();
         panel.update(&mut cx, |panel, _| match kind {
@@ -742,7 +742,7 @@ fn sort_select_events_update_each_panel_without_toggling_reselected_direction() 
             }
         });
         select.update(&mut cx, |_, cx| {
-            cx.emit(NyaSelectEvent::Changed(Some("1".into())))
+            cx.emit(ZzClawSelectEvent::Changed(Some("1".into())))
         });
         cx.run_until_parked();
         panel.read_with(&cx, |panel, _| match kind {

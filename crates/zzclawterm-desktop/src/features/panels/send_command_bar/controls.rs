@@ -3,8 +3,8 @@ use rust_i18n::t;
 use super::state::SendCommandBarViewState;
 use gpui::{Context, IntoElement, div, prelude::*, px, rgb};
 use zzclawterm_ui::{
-    NyaButton, NyaInputShell, NyaNumberInput, NyaNumberInputOptions, NyaPopover, NyaPopoverAlign,
-    NyaPopoverPlacement, NyaScrollable, NyaSelectOption, NyaTabItem, NyaTabs,
+    ZzClawButton, ZzClawInputShell, ZzClawNumberInput, ZzClawNumberInputOptions, ZzClawPopover, ZzClawPopoverAlign,
+    ZzClawPopoverPlacement, ZzClawScrollable, ZzClawSelectOption, ZzClawTabItem, ZzClawTabs,
 };
 
 use super::super::{send_command_compact_tip, send_command_control_group};
@@ -24,8 +24,8 @@ impl ZzClawTermApp {
         let (mode_options, selected_mode) = if state.send.data_type == SendCommandDataType::Hex {
             (
                 vec![
-                    NyaSelectOption::new("byte", t!("serialSend.byteByByte")),
-                    NyaSelectOption::new("packet", t!("serialSend.packet")),
+                    ZzClawSelectOption::new("byte", t!("serialSend.byteByByte")),
+                    ZzClawSelectOption::new("packet", t!("serialSend.packet")),
                 ],
                 match state.send.mode {
                     SendCommandMode::Packet => "packet",
@@ -35,9 +35,9 @@ impl ZzClawTermApp {
         } else {
             (
                 vec![
-                    NyaSelectOption::new("packet", t!("serialSend.packet")),
-                    NyaSelectOption::new("line", t!("serialSend.lineByLine")),
-                    NyaSelectOption::new("character", t!("serialSend.characterByCharacter")),
+                    ZzClawSelectOption::new("packet", t!("serialSend.packet")),
+                    ZzClawSelectOption::new("line", t!("serialSend.lineByLine")),
+                    ZzClawSelectOption::new("character", t!("serialSend.characterByCharacter")),
                 ],
                 match state.send.mode {
                     SendCommandMode::Packet => "packet",
@@ -47,10 +47,10 @@ impl ZzClawTermApp {
             )
         };
         let line_ending_options = vec![
-            NyaSelectOption::new("none", t!("serialSend.noLineEnding")),
-            NyaSelectOption::new("cr", "CR"),
-            NyaSelectOption::new("lf", "LF"),
-            NyaSelectOption::new("crlf", "CR+LF"),
+            ZzClawSelectOption::new("none", t!("serialSend.noLineEnding")),
+            ZzClawSelectOption::new("cr", "CR"),
+            ZzClawSelectOption::new("lf", "LF"),
+            ZzClawSelectOption::new("crlf", "CR+LF"),
         ];
         let selected_line_ending = match state.send.line_ending {
             SendCommandLineEnding::None => "none",
@@ -68,7 +68,7 @@ impl ZzClawTermApp {
         let count = self.number_input(
             self.send_command.input_id("count"),
             &state.send.count_input,
-            NyaNumberInputOptions::default()
+            ZzClawNumberInputOptions::default()
                 .range(1.0, 9_999.0)
                 .step(1.0)
                 .allow_infinity(true)
@@ -83,7 +83,7 @@ impl ZzClawTermApp {
             cx,
         );
         interval.update(cx, |input, cx| input.set_disabled(is_sending, cx));
-        let interval_input = NyaInputShell::new(self.send_command.input_id("interval"), &interval)
+        let interval_input = ZzClawInputShell::new(self.send_command.input_id("interval"), &interval)
             .height(height)
             .trailing(
                 div()
@@ -104,12 +104,12 @@ impl ZzClawTermApp {
                 );
                 let repeat_tip =
                     format!("{} · {}", t!("serialSend.count"), t!("serialSend.interval"));
-                NyaPopover::new(
+                ZzClawPopover::new(
                     tab_id.input_id("repeat-popover"),
                     send_command_compact_tip(
                         "bottom-command-repeat-tip",
                         repeat_tip.clone(),
-                        NyaButton::new("bottom-command-repeat", summary)
+                        ZzClawButton::new("bottom-command-repeat", summary)
                             .height(height)
                             .disabled(is_sending)
                             .accessibility_label(repeat_tip),
@@ -123,7 +123,7 @@ impl ZzClawTermApp {
                             palette,
                             Some(t!("serialSend.count").into()),
                             144.,
-                            NyaNumberInput::new(&count),
+                            ZzClawNumberInput::new(&count),
                         ))
                         .child(labeled_number(
                             height,
@@ -133,8 +133,8 @@ impl ZzClawTermApp {
                             interval_input,
                         )),
                 )
-                .placement(NyaPopoverPlacement::Top)
-                .align(NyaPopoverAlign::Start)
+                .placement(ZzClawPopoverPlacement::Top)
+                .align(ZzClawPopoverAlign::Start)
                 .offset(px(4.))
                 .into_any_element()
             }
@@ -145,7 +145,7 @@ impl ZzClawTermApp {
                     palette,
                     labels.then(|| count_label.into()),
                     108.,
-                    NyaNumberInput::new(&count),
+                    ZzClawNumberInput::new(&count),
                 );
                 let interval_field = labeled_number(
                     height,
@@ -204,10 +204,10 @@ impl ZzClawTermApp {
             .overflow_x_scrollbar()
             .child(
                 div().w(px(112.)).h(height).flex_none().child(
-                    NyaTabs::new("bottom-command-data-tabs")
+                    ZzClawTabs::new("bottom-command-data-tabs")
                         .items([
-                            NyaTabItem::new(t!("serialSend.text")).disabled(is_sending),
-                            NyaTabItem::new("HEX").disabled(is_sending),
+                            ZzClawTabItem::new(t!("serialSend.text")).disabled(is_sending),
+                            ZzClawTabItem::new("HEX").disabled(is_sending),
                         ])
                         .selected_index(usize::from(
                             state.send.data_type == SendCommandDataType::Hex,

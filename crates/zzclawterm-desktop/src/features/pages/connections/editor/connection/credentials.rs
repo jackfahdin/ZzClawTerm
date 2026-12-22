@@ -8,7 +8,7 @@ use crate::models::{
 use gpui::prelude::*;
 use gpui::{AnyElement, Context, FontWeight, SharedString, div, px, rgb, rgba};
 use zzclawterm_core::truncate_preview;
-use zzclawterm_ui::{NyaCheckbox, NyaScrollArea, NyaScrollable};
+use zzclawterm_ui::{ZzClawCheckbox, ZzClawScrollArea, ZzClawScrollable};
 use rust_i18n::t;
 
 impl ZzClawTermApp {
@@ -80,7 +80,7 @@ impl ZzClawTermApp {
                                 .child(truncate_preview(&name, 40)),
                         )
                         .child(
-                            zzclawterm_ui::NyaIconButton::new(
+                            zzclawterm_ui::ZzClawIconButton::new(
                                 format!("connection-editor-credential-edit-{id}"),
                                 "icons/edit.svg",
                             )
@@ -105,7 +105,7 @@ impl ZzClawTermApp {
                             )),
                         )
                         .child(
-                            zzclawterm_ui::NyaIconButton::new(
+                            zzclawterm_ui::ZzClawIconButton::new(
                                 format!("connection-editor-credential-delete-{id}"),
                                 "icons/delete.svg",
                             )
@@ -170,7 +170,7 @@ impl ZzClawTermApp {
                                     .child(title),
                             )
                             .child(
-                                zzclawterm_ui::NyaButton::new(
+                                zzclawterm_ui::ZzClawButton::new(
                                     "connection-editor-credential-add",
                                     add_label,
                                 )
@@ -191,7 +191,7 @@ impl ZzClawTermApp {
                                         "connection-editor-credential-close".to_string()
                                     })
                                     .child(
-                                        zzclawterm_ui::NyaIconButton::new(
+                                        zzclawterm_ui::ZzClawIconButton::new(
                                             "connection-editor-credential-close",
                                             "icons/close.svg",
                                         )
@@ -283,7 +283,7 @@ pub(super) fn connection_editor_agent_identity_picker(
                     .items_start()
                     .gap_2()
                     .child(
-                        NyaCheckbox::new(SharedString::from(format!(
+                        ZzClawCheckbox::new(SharedString::from(format!(
                             "connection-agent-identity-picker-checkbox-{index}"
                         )))
                         .checked(selected)
@@ -394,7 +394,7 @@ pub(super) fn connection_editor_agent_identity_picker(
             div()
                 .debug_selector(move || format!("connection-agent-missing-identity-{index}"))
                 .child(
-                    NyaCheckbox::new(SharedString::from(format!(
+                    ZzClawCheckbox::new(SharedString::from(format!(
                         "connection-agent-missing-identity-{index}"
                     )))
                     .checked(true)
@@ -449,7 +449,7 @@ pub(super) fn connection_editor_agent_identity_picker(
                         }),
                 )
                 .child(
-                    zzclawterm_ui::NyaIconButton::new(
+                    zzclawterm_ui::ZzClawIconButton::new(
                         "connection-agent-identity-picker-close",
                         "icons/close.svg",
                     )
@@ -474,7 +474,7 @@ pub(super) fn connection_editor_agent_identity_picker(
                 }),
         )
         .child(
-            NyaScrollArea::new("connection-agent-identity-picker-list")
+            ZzClawScrollArea::new("connection-agent-identity-picker-list")
                 .max_h(px(320.))
                 .child(identity_list),
         )
@@ -484,7 +484,7 @@ pub(super) fn connection_editor_agent_identity_picker(
                 .justify_end()
                 .gap_2()
                 .child(
-                    zzclawterm_ui::NyaButton::new(
+                    zzclawterm_ui::ZzClawButton::new(
                         "connection-agent-identity-picker-refresh",
                         refresh_label,
                     )
@@ -494,11 +494,11 @@ pub(super) fn connection_editor_agent_identity_picker(
                     })),
                 )
                 .child(
-                    zzclawterm_ui::NyaButton::new(
+                    zzclawterm_ui::ZzClawButton::new(
                         "connection-agent-identity-picker-done",
                         t!("dialog.sshAgentIdentityPickerDone"),
                     )
-                    .variant(zzclawterm_ui::NyaButtonVariant::Primary)
+                    .variant(zzclawterm_ui::ZzClawButtonVariant::Primary)
                     .on_click(cx.listener(|this, _, window, cx| {
                         this.set_connection_editor_agent_identity_picker_open(false, cx);
                         this.connection_state

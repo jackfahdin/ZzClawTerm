@@ -2,9 +2,9 @@ use gpui::{
     AppContext as _, Context, Entity, IntoElement, Render, SharedString, Subscription, Window, div,
     prelude::*, px, rgb,
 };
-use zzclawterm_ui::text::{NyaTextFormat, NyaTextState, NyaTextStyle};
+use zzclawterm_ui::text::{ZzClawTextFormat, ZzClawTextState, ZzClawTextStyle};
 use zzclawterm_ui::{
-    NyaButton, NyaButtonVariant, NyaDialogHandle, NyaDialogWindowExt as _, NyaSelectableText,
+    ZzClawButton, ZzClawButtonVariant, ZzClawDialogHandle, ZzClawDialogWindowExt as _, ZzClawSelectableText,
 };
 use rust_i18n::t;
 use tokio_util::sync::CancellationToken;
@@ -21,8 +21,8 @@ pub(super) struct McpApprovalPresentation {
 
 struct PresentedApproval {
     request_id: String,
-    handle: NyaDialogHandle,
-    text: NyaTextState,
+    handle: ZzClawDialogHandle,
+    text: ZzClawTextState,
     // A client may reuse its request ID immediately after cancellation. Retain
     // the displayed request's liveness so that cannot authorize its replacement.
     cancellation: CancellationToken,
@@ -137,8 +137,8 @@ impl ZzClawTermApp {
         else {
             return;
         };
-        let text = NyaTextState::new(
-            NyaTextFormat::Plain,
+        let text = ZzClawTextState::new(
+            ZzClawTextFormat::Plain,
             view.command
                 .as_deref()
                 .unwrap_or(&view.approval.parameter_summary),
@@ -174,7 +174,7 @@ impl ZzClawTermApp {
     fn decide_presented_mcp_approval(
         &mut self,
         request_id: &str,
-        handle: &NyaDialogHandle,
+        handle: &ZzClawDialogHandle,
         decision: McpApprovalDecision,
         window: &mut Window,
         cx: &mut Context<Self>,
@@ -264,8 +264,8 @@ impl ZzClawTermApp {
                     .font_family(gpui_code_font_family())
                     .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                     .child(
-                        NyaSelectableText::from_state(&current.text)
-                            .style(NyaTextStyle::default().foreground(palette.text)),
+                        ZzClawSelectableText::from_state(&current.text)
+                            .style(ZzClawTextStyle::default().foreground(palette.text)),
                     ),
             )
             .child(detail_row(t!("ai.mcp.risk"), risk));
@@ -310,13 +310,13 @@ impl ZzClawTermApp {
                 "deny",
                 t!("ai.mcp.deny"),
                 McpApprovalDecision::Deny,
-                NyaButtonVariant::Danger,
+                ZzClawButtonVariant::Danger,
             ),
             (
                 "once",
                 t!("ai.mcp.allowOnce"),
                 McpApprovalDecision::AllowOnce,
-                NyaButtonVariant::Secondary,
+                ZzClawButtonVariant::Secondary,
             ),
         ];
         if view.is_some_and(|request| request.allow_session) {
@@ -324,7 +324,7 @@ impl ZzClawTermApp {
                 "session",
                 t!("ai.mcp.allowSession"),
                 McpApprovalDecision::AllowSession,
-                NyaButtonVariant::Secondary,
+                ZzClawButtonVariant::Secondary,
             ));
         }
         for (key, label, decision, variant) in choices {
@@ -336,10 +336,10 @@ impl ZzClawTermApp {
                 .current
                 .as_ref()
                 .map(|current| current.handle.clone());
-            let button = NyaButton::new(format!("mcp-approval-{key}-{request_id}"), label)
+            let button = ZzClawButton::new(format!("mcp-approval-{key}-{request_id}"), label)
                 .variant(variant)
                 .disabled(!enabled)
-                .when(key == "deny", NyaButton::autofocus)
+                .when(key == "deny", ZzClawButton::autofocus)
                 .on_click(move |_, window, cx| {
                     let Some(handle) = &handle else { return };
                     app.update(cx, |app, cx| {

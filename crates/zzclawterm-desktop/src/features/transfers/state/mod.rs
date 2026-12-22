@@ -41,7 +41,7 @@ use gpui::{BackgroundExecutor, FocusHandle, Pixels, ScrollHandle, UniformListScr
 use zzclawterm_files::file_browser::listing::{FileBrowserSortColumn, FileBrowserSortDirection};
 use zzclawterm_files::sftp::{SftpFileEntry, SftpFileProperties, SftpTransferControl};
 use zzclawterm_files::sftp_transfer_types::{SftpDuplicatePolicy, SftpPathTransferOptions};
-use zzclawterm_ui::{ChildWindowSlot, NyaWindowHandle};
+use zzclawterm_ui::{ChildWindowSlot, ZzClawWindowHandle};
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::Arc;
 use std::time::Instant;
@@ -321,7 +321,7 @@ struct ExternalEditorWatcherEntry {
     _watcher: ExternalEditorWatcher,
 }
 
-/// 传输面板的高度及拖动状态；全局冲突对话框的焦点由 NyaDialog 管理。
+/// 传输面板的高度及拖动状态；全局冲突对话框的焦点由 ZzClawDialog 管理。
 struct TransferPanelState {
     height: f32,
     height_resize: Option<TransferHeightResizeState>,
@@ -1468,7 +1468,7 @@ impl TransferFeatureState {
     pub(in crate::features::transfers) fn external_sync_window(
         &self,
         prompt_id: &str,
-    ) -> Option<NyaWindowHandle> {
+    ) -> Option<ZzClawWindowHandle> {
         self.external_sync.windows.get(prompt_id)?.handle()
     }
 
@@ -1507,7 +1507,7 @@ impl TransferFeatureState {
     pub(in crate::features::transfers) fn finish_external_sync_window_open(
         &mut self,
         prompt_id: String,
-        handle: NyaWindowHandle,
+        handle: ZzClawWindowHandle,
     ) {
         self.external_sync
             .windows

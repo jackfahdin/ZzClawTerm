@@ -7,7 +7,7 @@ use gpui::{
 };
 use zzclawterm_core::{ConnectionType, SavedConnection};
 use zzclawterm_transport::SessionEvent;
-use zzclawterm_ui::{NyaDialogWindowExt as _, nya_root};
+use zzclawterm_ui::{ZzClawDialogWindowExt as _, nya_root};
 
 use crate::features::ZzClawTermApp;
 use crate::features::session::SavedConnectionStartOptions;

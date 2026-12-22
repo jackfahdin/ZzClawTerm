@@ -1,7 +1,7 @@
 use crate::features::pages::settings::global_search::item as settings_search_item;
 use gpui::{Context, IntoElement, SharedString, div, prelude::*, px};
 use zzclawterm_core::models::window_decoration::WindowDecoration;
-use zzclawterm_ui::{NyaSelect, NyaSelectOption};
+use zzclawterm_ui::{ZzClawSelect, ZzClawSelectOption};
 use rust_i18n::t;
 
 use crate::features::pages::settings::panel::SettingsPanel;
@@ -20,8 +20,8 @@ impl SettingsPanel {
         let select = self.select_entity(
             "appearance-window-decorations".into(),
             vec![
-                NyaSelectOption::new("client", t!("settings.windowDecorationsClient")),
-                NyaSelectOption::new("server", t!("settings.windowDecorationsServer")),
+                ZzClawSelectOption::new("client", t!("settings.windowDecorationsClient")),
+                ZzClawSelectOption::new("server", t!("settings.windowDecorationsServer")),
             ],
             selected,
             false,
@@ -47,7 +47,7 @@ impl SettingsPanel {
                             .id("appearance-window-decorations-control")
                             .w_full()
                             .h(px(self.ui_metrics().form_control_height()))
-                            .child(NyaSelect::new(&select).metrics(self.ui_metrics())),
+                            .child(ZzClawSelect::new(&select).metrics(self.ui_metrics())),
                     )
                     .into_any_element(),
                     cx,

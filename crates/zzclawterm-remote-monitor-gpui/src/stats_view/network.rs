@@ -5,10 +5,10 @@ use gpui::{
     Context, Entity, FontWeight, Hsla, IntoElement, ScrollHandle, div, prelude::*, px, rgb,
 };
 use zzclawterm_remote_ops::stats::{NetworkInfo, NetworkRateStatus};
-use zzclawterm_ui::plot::{NyaLinePlot, NyaLineSeries};
+use zzclawterm_ui::plot::{ZzClawLinePlot, ZzClawLineSeries};
 use zzclawterm_ui::{
-    NYA_FORM_CONTROL_HEIGHT_PX, NyaCollapsible, NyaScrollable, NyaSelect, NyaSelectState,
-    NyaTooltip,
+    NYA_FORM_CONTROL_HEIGHT_PX, ZzClawCollapsible, ZzClawScrollable, ZzClawSelect, ZzClawSelectState,
+    ZzClawTooltip,
 };
 use rust_i18n::t;
 
@@ -25,7 +25,7 @@ const NETWORK_INTERFACE_VISIBLE_ROWS: usize = 5;
 pub(super) fn resource_network_card(
     palette: ThemePalette,
     state: &StatsPresentationState,
-    select: &Entity<NyaSelectState>,
+    select: &Entity<ZzClawSelectState>,
     scroll: &ScrollHandle,
     axis: TimeAxis,
     cx: &mut Context<RemoteMonitorPanel>,
@@ -39,7 +39,7 @@ pub(super) fn resource_network_card(
             .w(px(120.))
             .min_w_0()
             .h(px(NYA_FORM_CONTROL_HEIGHT_PX))
-            .child(NyaSelect::new(select).appearance(false))
+            .child(ZzClawSelect::new(select).appearance(false))
             .into_any_element()
     });
     let rx_color: Hsla = rgb(0x3b82f6).into();
@@ -136,14 +136,14 @@ fn network_history_chart(
     tx_color: Hsla,
 ) -> gpui::Div {
     let scale = state.charts.network.scale(axis.range);
-    let plot = NyaLinePlot::new(
+    let plot = ZzClawLinePlot::new(
         "stats-network-lines",
         vec![
-            NyaLineSeries {
+            ZzClawLineSeries {
                 points: state.charts.network.rx.clone(),
                 color: rx_color,
             },
-            NyaLineSeries {
+            ZzClawLineSeries {
                 points: state.charts.network.tx.clone(),
                 color: tx_color,
             },
@@ -180,7 +180,7 @@ fn network_history_chart(
                                 .to_string(),
                         )
                         .tooltip(|window, cx| {
-                            NyaTooltip::new(t!("resourceMonitor.networkPeakHint").to_string())
+                            ZzClawTooltip::new(t!("resourceMonitor.networkPeakHint").to_string())
                                 .build(window, cx)
                         }),
                 ),
@@ -211,9 +211,9 @@ fn network_interfaces(
     rx_color: Hsla,
     tx_color: Hsla,
     cx: &mut Context<RemoteMonitorPanel>,
-) -> NyaCollapsible {
+) -> ZzClawCollapsible {
     let count = state.data.as_ref().map_or(0, |stats| stats.networks.len());
-    NyaCollapsible::new()
+    ZzClawCollapsible::new()
         .open(state.network_interfaces_expanded)
         .w_full()
         .gap_1()
@@ -387,7 +387,7 @@ fn network_interface_row(
                 .text_ellipsis()
                 .text_color(rgb(palette.text_muted))
                 .child(name)
-                .tooltip(move |window, cx| NyaTooltip::new(hint.clone()).build(window, cx)),
+                .tooltip(move |window, cx| ZzClawTooltip::new(hint.clone()).build(window, cx)),
         )
         .child(
             div()

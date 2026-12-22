@@ -153,7 +153,7 @@ impl ZzClawTermApp {
                                                 )
                                                 .when(!metadata.username.is_empty(), |this| {
                                                     this.child(
-                                                        zzclawterm_ui::NyaIconButton::new(
+                                                        zzclawterm_ui::ZzClawIconButton::new(
                                                             format!(
                                                                 "security-cred-user-copy-{id}"
                                                             ),
@@ -201,7 +201,7 @@ impl ZzClawTermApp {
                                                     )
                                                     .when(!secret.is_empty(), |this| {
                                                         this.child(
-                                                            zzclawterm_ui::NyaIconButton::new(
+                                                            zzclawterm_ui::ZzClawIconButton::new(
                                                                 format!(
                                                                     "security-cred-pass-copy-{id}"
                                                                 ),
@@ -234,7 +234,7 @@ impl ZzClawTermApp {
                                 .items_center()
                                 .gap_1()
                                 .child(
-                                    zzclawterm_ui::NyaIconButton::new(
+                                    zzclawterm_ui::ZzClawIconButton::new(
                                         format!("security-cred-show-{id}"),
                                         if is_revealed {
                                             "icons/eye-off.svg"
@@ -258,7 +258,7 @@ impl ZzClawTermApp {
                                     )),
                                 )
                                 .child(
-                                    zzclawterm_ui::NyaIconButton::new(
+                                    zzclawterm_ui::ZzClawIconButton::new(
                                         format!("security-cred-edit-{id}"),
                                         "icons/edit.svg",
                                     )
@@ -274,7 +274,7 @@ impl ZzClawTermApp {
                                     )),
                                 )
                                 .child(
-                                    zzclawterm_ui::NyaIconButton::new(
+                                    zzclawterm_ui::ZzClawIconButton::new(
                                         format!("security-cred-del-{id}"),
                                         "icons/delete.svg",
                                     )

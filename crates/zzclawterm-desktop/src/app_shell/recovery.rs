@@ -7,7 +7,7 @@ use zzclawterm_core::app_identity::AppFlavor;
 use zzclawterm_core::data_directory::{
     DataDirectoryRecovery, PreparedDatabaseRebuild, PreparedSwitch,
 };
-use zzclawterm_ui::{NyaButton, NyaButtonVariant};
+use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant};
 use rust_i18n::t;
 
 use super::{AppShell, AppShellLifecycle};
@@ -233,18 +233,18 @@ impl AppShell {
                             .flex_wrap()
                             .gap_2()
                             .child(
-                                NyaButton::new(
+                                ZzClawButton::new(
                                     "directory-retry",
                                     t!("settings.dataDirectoryRecoveryRetry"),
                                 )
                                 .disabled(state.busy)
-                                .variant(NyaButtonVariant::Primary)
+                                .variant(ZzClawButtonVariant::Primary)
                                 .on_click(cx.listener(
                                     |shell, _, _, cx| shell.restart_directory_recovery(false, cx),
                                 )),
                             )
                             .child(
-                                NyaButton::new(
+                                ZzClawButton::new(
                                     "directory-open",
                                     t!("settings.dataDirectoryRecoveryOpen"),
                                 )
@@ -258,7 +258,7 @@ impl AppShell {
                             )
                             .when(state.context.can_rebuild, |view| {
                                 view.child(
-                                    NyaButton::new(
+                                    ZzClawButton::new(
                                         "directory-rebuild",
                                         t!("settings.dataDirectoryRecoveryRebuild"),
                                     )
@@ -270,7 +270,7 @@ impl AppShell {
                             })
                             .when(state.context.can_select, |view| {
                                 view.child(
-                                    NyaButton::new(
+                                    ZzClawButton::new(
                                         "directory-default",
                                         t!("settings.dataDirectoryRecoveryDefault"),
                                     )
@@ -283,7 +283,7 @@ impl AppShell {
                                     )),
                                 )
                                 .child(
-                                    NyaButton::new(
+                                    ZzClawButton::new(
                                         "directory-other",
                                         t!("settings.dataDirectoryRecoveryChoose"),
                                     )
@@ -297,7 +297,7 @@ impl AppShell {
                                 state.context.pending.is_some() && state.context.can_select,
                                 |view| {
                                     view.child(
-                                        NyaButton::new(
+                                        ZzClawButton::new(
                                             "directory-cancel-pending",
                                             t!("settings.dataDirectoryRecoverySource"),
                                         )
@@ -311,7 +311,7 @@ impl AppShell {
                                 },
                             )
                             .child(
-                                NyaButton::new(
+                                ZzClawButton::new(
                                     "directory-quit",
                                     t!("settings.dataDirectoryRecoveryQuit"),
                                 )
@@ -347,7 +347,7 @@ impl AppShell {
                                     .to_string(),
                                 })
                                 .child(
-                                    NyaButton::new(
+                                    ZzClawButton::new(
                                         "directory-confirm",
                                         t!("settings.dataDirectoryApply"),
                                     )
@@ -359,7 +359,7 @@ impl AppShell {
                                     )),
                                 )
                                 .child(
-                                    NyaButton::new("directory-cancel", t!("common.cancel"))
+                                    ZzClawButton::new("directory-cancel", t!("common.cancel"))
                                         .disabled(state.busy)
                                         .on_click(cx.listener(|shell, _, _, cx| {
                                             if let Some(state) = shell.directory_recovery_mut() {

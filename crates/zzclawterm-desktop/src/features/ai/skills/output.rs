@@ -4,8 +4,8 @@ use gpui::{AnyElement, Context, IntoElement, div, prelude::*};
 use zzclawterm_core::{NoteSummary, ai::skills::Skill};
 use zzclawterm_store::{StoreDomain, store_mutation};
 use zzclawterm_ui::{
-    NyaButton, NyaButtonVariant, NyaDropdownMenu, NyaMarkdown, NyaMenuItem,
-    markdown::NyaMarkdownImagePolicy,
+    ZzClawButton, ZzClawButtonVariant, ZzClawDropdownMenu, ZzClawMarkdown, ZzClawMenuItem,
+    markdown::ZzClawMarkdownImagePolicy,
 };
 use rust_i18n::t;
 
@@ -90,13 +90,13 @@ impl ZzClawTermApp {
     pub(super) fn extraction_destination(&self, e: &Editor, cx: &mut Context<Self>) -> AnyElement {
         let mut choices = Vec::new();
         let label = if let Some(destination) = &e.note {
-            choices.push(NyaMenuItem::action(t!("skills.root")).on_click(
+            choices.push(ZzClawMenuItem::action(t!("skills.root")).on_click(
                 cx.listener(|app, _, _, cx| app.select_note_target(Destination::New(None), cx)),
             ));
             for folder in self.notes.folders() {
                 let id = folder.id.clone();
                 choices.push(
-                    NyaMenuItem::action(format!(
+                    ZzClawMenuItem::action(format!(
                         "{} · {}",
                         t!("skills.createNote"),
                         self.note_folder_path(Some(&id))
@@ -110,7 +110,7 @@ impl ZzClawTermApp {
                 let doc = note.clone();
                 let path = self.note_folder_path(note.parent_id.as_deref());
                 choices.push(
-                    NyaMenuItem::action(format!(
+                    ZzClawMenuItem::action(format!(
                         "{} · {path} / {}",
                         t!("skills.append"),
                         note.title
@@ -136,13 +136,13 @@ impl ZzClawTermApp {
             }
         } else {
             choices.push(
-                NyaMenuItem::action(t!("skills.new"))
+                ZzClawMenuItem::action(t!("skills.new"))
                     .on_click(cx.listener(|app, _, _, cx| app.select_skill_target(None, cx))),
             );
             for doc in &self.ai.skills.catalog {
                 let name = doc.name.clone();
                 choices.push(
-                    NyaMenuItem::action(format!(
+                    ZzClawMenuItem::action(format!(
                         "{} · {} (/{name})",
                         t!("skills.update"),
                         doc.title
@@ -157,7 +157,7 @@ impl ZzClawTermApp {
                 .map(|doc| format!("{} · /{}", t!("skills.update"), doc.name))
                 .unwrap_or_else(|| t!("skills.new").to_string())
         };
-        NyaDropdownMenu::new("extraction-destination")
+        ZzClawDropdownMenu::new("extraction-destination")
             .label(zzclawterm_core::truncate_preview(&label, 64))
             .select_trigger()
             .disabled(e.note.is_none() && e.dirty)
@@ -176,12 +176,12 @@ impl ZzClawTermApp {
                     (Review::Preview, "skills.preview"),
                 ]
                 .map(|(mode, label)| {
-                    NyaButton::new(label, t!(label))
+                    ZzClawButton::new(label, t!(label))
                         .small()
                         .variant(if review == mode {
-                            NyaButtonVariant::Primary
+                            ZzClawButtonVariant::Primary
                         } else {
-                            NyaButtonVariant::Secondary
+                            ZzClawButtonVariant::Secondary
                         })
                         .on_click(cx.listener(move |app, _, _, cx| {
                             app.show_skill_review(mode, cx);
@@ -233,8 +233,8 @@ impl ZzClawTermApp {
 
     pub(super) fn skill_review(&self, e: &Editor) -> AnyElement {
         if e.review == Review::Preview {
-            return NyaMarkdown::new("skill-preview", review_text(&e.draft))
-                .image_policy(NyaMarkdownImagePolicy::HttpsOnly)
+            return ZzClawMarkdown::new("skill-preview", review_text(&e.draft))
+                .image_policy(ZzClawMarkdownImagePolicy::HttpsOnly)
                 .into_any_element();
         }
         if e.before.as_ref() == Some(&e.draft) {

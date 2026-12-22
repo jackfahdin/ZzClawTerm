@@ -9,7 +9,7 @@ use gpui::{
 };
 use zzclawterm_core::{AiPermissionMode, CapabilityScope};
 use zzclawterm_mcp_protocol::{RpcError, tool};
-use zzclawterm_ui::{NyaDialogWindowExt as _, init_components, nya_root};
+use zzclawterm_ui::{ZzClawDialogWindowExt as _, init_components, nya_root};
 use serde_json::{Value, json};
 use tokio::sync::oneshot;
 use tokio_util::sync::CancellationToken;

@@ -51,9 +51,9 @@ impl ZzClawTermApp {
         self.notify_background_operation(
             "file-delete-result",
             if outcome.errors.is_empty() {
-                zzclawterm_ui::notification::NyaNotificationKind::Success
+                zzclawterm_ui::notification::ZzClawNotificationKind::Success
             } else {
-                zzclawterm_ui::notification::NyaNotificationKind::Error
+                zzclawterm_ui::notification::ZzClawNotificationKind::Error
             },
             if outcome.errors.is_empty() {
                 t!("common.deletingSuccess").to_string()

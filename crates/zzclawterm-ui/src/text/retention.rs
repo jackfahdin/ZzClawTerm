@@ -6,15 +6,15 @@ use gpui::{
 
 use gpui_base::StyledExt as _;
 
-use super::{NyaTextScope, NyaTextState, NyaTextStyle};
+use super::{ZzClawTextScope, ZzClawTextState, ZzClawTextStyle};
 
 pub(super) struct TextPresentation {
-    style: NyaTextStyle,
+    style: ZzClawTextStyle,
     typography: TextStyleRefinement,
 }
 
 impl TextPresentation {
-    pub(super) fn new(style: NyaTextStyle, window: &Window) -> Self {
+    pub(super) fn new(style: ZzClawTextStyle, window: &Window) -> Self {
         let text = window.text_style();
         Self {
             style,
@@ -32,7 +32,7 @@ impl TextPresentation {
         }
     }
 
-    fn element(&self, state: &NyaTextState, cx: &mut App) -> AnyElement {
+    fn element(&self, state: &ZzClawTextState, cx: &mut App) -> AnyElement {
         state.prepare_retained_selection(self.style.0.selection(), cx);
         let view = self.style.apply(state.view());
         let style = StyleRefinement {
@@ -51,12 +51,12 @@ impl TextPresentation {
 /// projections continue to own the endpoint byte offsets through reflow.
 /// At most two offscreen views are retained; the transcript stays virtual.
 pub(super) struct SelectionRetention {
-    scope: NyaTextScope,
+    scope: ZzClawTextScope,
     child: AnyElement,
 }
 
 impl SelectionRetention {
-    pub(super) fn new(scope: NyaTextScope, child: impl IntoElement) -> Self {
+    pub(super) fn new(scope: ZzClawTextScope, child: impl IntoElement) -> Self {
         Self {
             scope,
             child: child.into_any_element(),
@@ -104,7 +104,7 @@ impl Element for SelectionRetention {
             .0
             .borrow()
             .iter()
-            .any(NyaTextState::has_retained_selection);
+            .any(ZzClawTextState::has_retained_selection);
         if !gpui_base::TextSelection::has_selection(window, cx) && !retained_selection {
             self.scope.1.set(None);
             self.child.prepaint(window, cx);

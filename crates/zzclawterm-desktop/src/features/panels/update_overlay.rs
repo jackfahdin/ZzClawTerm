@@ -2,7 +2,7 @@ use rust_i18n::t;
 
 use gpui::{AnyElement, Context, FontWeight, IntoElement, div, prelude::*, px, relative, rgb, svg};
 use zzclawterm_core::NativeUpdateInfo;
-use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaMarkdown, NyaScrollable};
+use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawMarkdown, ZzClawScrollable};
 
 use crate::features::ZzClawTermApp;
 use crate::features::shell::gpui_code_font_family;
@@ -335,9 +335,9 @@ fn failure_notice(
                             .child(detail),
                     )
                     .child(
-                        NyaButton::new("update-copy-detail", t!("common.copyToClipboard"))
+                        ZzClawButton::new("update-copy-detail", t!("common.copyToClipboard"))
                             .icon("icons/copy.svg")
-                            .variant(NyaButtonVariant::Ghost)
+                            .variant(ZzClawButtonVariant::Ghost)
                             .small()
                             .compact()
                             .on_click(cx.listener(move |app, _, _, cx| {
@@ -401,8 +401,8 @@ fn download_progress(
         )
         .child(
             div().flex().justify_end().child(
-                NyaButton::new("update-cancel-download", t!("common.cancel"))
-                    .variant(NyaButtonVariant::Secondary)
+                ZzClawButton::new("update-cancel-download", t!("common.cancel"))
+                    .variant(ZzClawButtonVariant::Secondary)
                     .small()
                     .compact()
                     .on_click(cx.listener(|app, _, _, cx| app.cancel_native_update_download(cx))),
@@ -468,7 +468,7 @@ fn release_notes(
                     .border_1()
                     .border_color(rgb(palette.border))
                     .p_3()
-                    .child(NyaMarkdown::new("update-release-notes-markdown", notes)),
+                    .child(ZzClawMarkdown::new("update-release-notes-markdown", notes)),
             )
         })
         .into_any_element()

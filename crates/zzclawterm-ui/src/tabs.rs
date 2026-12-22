@@ -11,7 +11,7 @@ use gpui_kit::component::{
 
 use crate::sizing::{UiMetrics, form_control_size};
 
-type NyaTabSelectHandler = Box<dyn Fn(&usize, &mut Window, &mut App)>;
+type ZzClawTabSelectHandler = Box<dyn Fn(&usize, &mut Window, &mut App)>;
 
 // Geometry of a medium segmented `gpui-kit` tab bar, mirrored so a fitted bar
 // can decide its presentation before layout. Keep these in step with
@@ -68,21 +68,21 @@ fn choose_fitted_layout(
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum NyaTabsVariant {
+pub enum ZzClawTabsVariant {
     Segmented,
     Pill,
     Underline,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct NyaTabItem {
+pub struct ZzClawTabItem {
     label: SharedString,
     accessible_label: Option<SharedString>,
     icon_path: Option<SharedString>,
     disabled: bool,
 }
 
-impl NyaTabItem {
+impl ZzClawTabItem {
     pub fn new(label: impl Into<SharedString>) -> Self {
         Self {
             label: label.into(),
@@ -93,7 +93,7 @@ impl NyaTabItem {
     }
 
     /// Tintable icon shown in place of the label when a fitted bar is too
-    /// narrow for full labels. See [`NyaTabs::fit_width`].
+    /// narrow for full labels. See [`ZzClawTabs::fit_width`].
     pub fn icon(mut self, path: impl Into<SharedString>) -> Self {
         self.icon_path = Some(path.into());
         self
@@ -111,29 +111,29 @@ impl NyaTabItem {
 }
 
 #[derive(IntoElement)]
-pub struct NyaTabs {
+pub struct ZzClawTabs {
     metrics: Option<UiMetrics>,
     id: SharedString,
-    items: Vec<NyaTabItem>,
+    items: Vec<ZzClawTabItem>,
     selected_index: Option<usize>,
-    variant: NyaTabsVariant,
+    variant: ZzClawTabsVariant,
     compact: bool,
     full_width: bool,
     max_tab_width: Option<Pixels>,
     scroll_handle: Option<ScrollHandle>,
     fit_width: Option<Pixels>,
     label_overflow_fallback: Option<(Pixels, AnyElement)>,
-    on_select: Option<NyaTabSelectHandler>,
+    on_select: Option<ZzClawTabSelectHandler>,
 }
 
-impl NyaTabs {
+impl ZzClawTabs {
     pub fn new(id: impl Into<SharedString>) -> Self {
         Self {
             metrics: None,
             id: id.into(),
             items: Vec::new(),
             selected_index: Some(0),
-            variant: NyaTabsVariant::Segmented,
+            variant: ZzClawTabsVariant::Segmented,
             compact: false,
             full_width: true,
             max_tab_width: None,
@@ -149,12 +149,12 @@ impl NyaTabs {
         self
     }
 
-    pub fn item(mut self, item: NyaTabItem) -> Self {
+    pub fn item(mut self, item: ZzClawTabItem) -> Self {
         self.items.push(item);
         self
     }
 
-    pub fn items(mut self, items: impl IntoIterator<Item = NyaTabItem>) -> Self {
+    pub fn items(mut self, items: impl IntoIterator<Item = ZzClawTabItem>) -> Self {
         self.items.extend(items);
         self
     }
@@ -169,7 +169,7 @@ impl NyaTabs {
         self
     }
 
-    pub fn variant(mut self, variant: NyaTabsVariant) -> Self {
+    pub fn variant(mut self, variant: ZzClawTabsVariant) -> Self {
         self.variant = variant;
         self
     }
@@ -322,7 +322,7 @@ impl NyaTabs {
     }
 }
 
-impl RenderOnce for NyaTabs {
+impl RenderOnce for ZzClawTabs {
     fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let metrics = self
             .metrics
@@ -337,15 +337,15 @@ impl RenderOnce for NyaTabs {
                 return fallback;
             }
         }
-        if let (Some(available), NyaTabsVariant::Segmented) = (self.fit_width, self.variant) {
+        if let (Some(available), ZzClawTabsVariant::Segmented) = (self.fit_width, self.variant) {
             return self.render_fitted(available, window, cx);
         }
         let compact = self.compact
-            && self.variant == NyaTabsVariant::Segmented
+            && self.variant == ZzClawTabsVariant::Segmented
             && self.scroll_handle.is_none();
         let height = px(match self.variant {
-            NyaTabsVariant::Segmented if compact => (metrics.form_control_height() - 4.).max(28.),
-            NyaTabsVariant::Underline => metrics.form_control_height() + 4.,
+            ZzClawTabsVariant::Segmented if compact => (metrics.form_control_height() - 4.).max(28.),
+            ZzClawTabsVariant::Underline => metrics.form_control_height() + 4.,
             _ => metrics.form_control_height(),
         });
         let mut tabs = TabBar::new(self.id)
@@ -359,9 +359,9 @@ impl RenderOnce for NyaTabs {
             tabs = tabs.selected_index(selected_index);
         }
         tabs = match self.variant {
-            NyaTabsVariant::Segmented => tabs.segmented(),
-            NyaTabsVariant::Pill => tabs.pill(),
-            NyaTabsVariant::Underline => tabs.underline(),
+            ZzClawTabsVariant::Segmented => tabs.segmented(),
+            ZzClawTabsVariant::Pill => tabs.pill(),
+            ZzClawTabsVariant::Underline => tabs.underline(),
         };
         if self.full_width {
             tabs = tabs.w_full();
@@ -408,7 +408,7 @@ impl RenderOnce for NyaTabs {
 #[cfg(test)]
 mod tests {
     use super::{
-        FittedTabsLayout, NyaTabItem, NyaTabs, NyaTabsVariant, SEGMENTED_BAR_PADDING_X,
+        FittedTabsLayout, ZzClawTabItem, ZzClawTabs, ZzClawTabsVariant, SEGMENTED_BAR_PADDING_X,
         SEGMENTED_ICON_TAB_WIDTH, SEGMENTED_LABEL_PADDING_X, SEGMENTED_TAB_GAP,
         choose_fitted_layout,
     };
@@ -441,12 +441,12 @@ mod tests {
                 .h(px(32.))
                 .debug_selector(|| "choice".into())
                 .child(
-                    NyaTabs::new("preference-tabs")
+                    ZzClawTabs::new("preference-tabs")
                         .items(
                             labels
                                 .into_iter()
                                 .enumerate()
-                                .map(|(index, label)| NyaTabItem::new(label).disabled(index == 2)),
+                                .map(|(index, label)| ZzClawTabItem::new(label).disabled(index == 2)),
                         )
                         .selected_index(self.selected)
                         .fallback_when_labels_overflow(
@@ -513,12 +513,12 @@ mod tests {
         fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
             div()
                 .w(px(160.))
-                .child(NyaTabs::new("scroll-tabs").scrollable(&self.scroll).items([
-                    NyaTabItem::new("Keys"),
-                    NyaTabItem::new("Passwords"),
-                    NyaTabItem::new("OTP"),
-                    NyaTabItem::new("Credentials"),
-                    NyaTabItem::new("Known Hosts"),
+                .child(ZzClawTabs::new("scroll-tabs").scrollable(&self.scroll).items([
+                    ZzClawTabItem::new("Keys"),
+                    ZzClawTabItem::new("Passwords"),
+                    ZzClawTabItem::new("OTP"),
+                    ZzClawTabItem::new("Credentials"),
+                    ZzClawTabItem::new("Known Hosts"),
                 ]))
         }
     }
@@ -549,10 +549,10 @@ mod tests {
 
     #[test]
     fn segmented_tabs_default_to_full_width_equal_segments() {
-        let tabs = NyaTabs::new("settings-tabs")
-            .items([NyaTabItem::new("General"), NyaTabItem::new("Advanced")]);
+        let tabs = ZzClawTabs::new("settings-tabs")
+            .items([ZzClawTabItem::new("General"), ZzClawTabItem::new("Advanced")]);
 
-        assert_eq!(tabs.variant, NyaTabsVariant::Segmented);
+        assert_eq!(tabs.variant, ZzClawTabsVariant::Segmented);
         assert!(tabs.full_width);
         assert!(!tabs.compact);
         assert_eq!(tabs.items.len(), 2);

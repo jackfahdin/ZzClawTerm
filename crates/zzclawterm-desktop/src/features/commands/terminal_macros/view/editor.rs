@@ -1,8 +1,8 @@
 use gpui::{AnyElement, Context, FontWeight, IntoElement, div, prelude::*, px, rgb};
 use zzclawterm_core::terminal_macro::{MAX_STEPS, MAX_WAIT_MS, MacroStep};
 use zzclawterm_ui::{
-    NyaButtonVariant, NyaCheckbox, NyaDropdownMenu, NyaMenuItem, NyaNumberInputOptions,
-    NyaScrollable as _, NyaSelectOption,
+    ZzClawButtonVariant, ZzClawCheckbox, ZzClawDropdownMenu, ZzClawMenuItem, ZzClawNumberInputOptions,
+    ZzClawScrollable as _, ZzClawSelectOption,
 };
 use rust_i18n::t;
 
@@ -49,7 +49,7 @@ impl ZzClawTermApp {
             .height(px(32.));
         let category = self.form_select_control(
             "macro.category",
-            std::iter::once(NyaSelectOption::new(
+            std::iter::once(ZzClawSelectOption::new(
                 "uncategorized",
                 t!("quickCommands.uncategorized"),
             ))
@@ -58,7 +58,7 @@ impl ZzClawTermApp {
                     .quick_command_categories()
                     .iter()
                     .map(|category| {
-                        NyaSelectOption::new(category.id.clone(), category.name.clone())
+                        ZzClawSelectOption::new(category.id.clone(), category.name.clone())
                     }),
             )
             .collect(),
@@ -78,7 +78,7 @@ impl ZzClawTermApp {
             false,
             cx,
         );
-        let add = NyaDropdownMenu::new("macro-add-step")
+        let add = ZzClawDropdownMenu::new("macro-add-step")
             .label(t!("automation.addStep"))
             .icon("icons/plus.svg")
             .disabled(document.steps.len() >= MAX_STEPS)
@@ -94,7 +94,7 @@ impl ZzClawTermApp {
                 ]
                 .into_iter()
                 .map(|(kind, label)| {
-                    NyaMenuItem::action(t!(label))
+                    ZzClawMenuItem::action(t!(label))
                         .on_click(cx.listener(move |this, _, _, cx| this.add_macro_step(kind, cx)))
                 }),
             );
@@ -115,7 +115,7 @@ impl ZzClawTermApp {
                     format!("macro-step-{index}"),
                     format!("{}. {title}", index + 1),
                 )
-                .variant(NyaButtonVariant::Ghost)
+                .variant(ZzClawButtonVariant::Ghost)
                 .selected(index == selected)
                 .full_width()
                 .label_left()
@@ -182,7 +182,7 @@ impl ZzClawTermApp {
                     .child(
                         button("macro-step-up", "↑")
                             .tooltip(t!("automation.moveUp"))
-                            .variant(NyaButtonVariant::Ghost)
+                            .variant(ZzClawButtonVariant::Ghost)
                             .width(px(32.))
                             .disabled(selected == 0)
                             .on_click(cx.listener(move |this, _, _, cx| {
@@ -192,7 +192,7 @@ impl ZzClawTermApp {
                     .child(
                         button("macro-step-down", "↓")
                             .tooltip(t!("automation.moveDown"))
-                            .variant(NyaButtonVariant::Ghost)
+                            .variant(ZzClawButtonVariant::Ghost)
                             .width(px(32.))
                             .disabled(selected + 1 >= document.steps.len())
                             .on_click(cx.listener(move |this, _, _, cx| {
@@ -201,7 +201,7 @@ impl ZzClawTermApp {
                     )
                     .child(
                         button("macro-step-delete", t!("macro.delete"))
-                            .variant(NyaButtonVariant::Ghost)
+                            .variant(ZzClawButtonVariant::Ghost)
                             .on_click(cx.listener(move |this, _, _, cx| {
                                 this.delete_macro_step(selected, cx)
                             })),
@@ -250,7 +250,7 @@ impl ZzClawTermApp {
                 let number_input = self.number_input_box(
                     "macro.step.number",
                     &number,
-                    NyaNumberInputOptions::default()
+                    ZzClawNumberInputOptions::default()
                         .range(0., MAX_WAIT_MS as f64)
                         .decimal_places(0)
                         .step(100.)
@@ -280,7 +280,7 @@ impl ZzClawTermApp {
                     KEYS.iter()
                         .enumerate()
                         .map(|(index, key)| {
-                            NyaSelectOption::new(index.to_string(), key_label(*key))
+                            ZzClawSelectOption::new(index.to_string(), key_label(*key))
                         })
                         .collect(),
                     KEYS.iter()
@@ -302,7 +302,7 @@ impl ZzClawTermApp {
             if let MacroStep::SendText { enter, .. } | MacroStep::RequestInput { enter, .. } = step
             {
                 detail = detail.child(
-                    NyaCheckbox::new("macro-step-enter")
+                    ZzClawCheckbox::new("macro-step-enter")
                         .label(t!("macro.enter"))
                         .checked(enter)
                         .on_click(cx.listener(|this, checked, _, cx| {
@@ -312,7 +312,7 @@ impl ZzClawTermApp {
             }
             if let MacroStep::RequestInput { sensitive, .. } = step {
                 detail = detail.child(
-                    NyaCheckbox::new("macro-step-sensitive")
+                    ZzClawCheckbox::new("macro-step-sensitive")
                         .label(t!("macro.sensitive"))
                         .checked(sensitive)
                         .on_click(cx.listener(|this, checked, _, cx| {
@@ -331,7 +331,7 @@ impl ZzClawTermApp {
                         .rounded_md()
                         .bg(rgb(palette.surface))
                         .child(
-                            NyaCheckbox::new("macro-step-template")
+                            ZzClawCheckbox::new("macro-step-template")
                                 .label(t!("macro.expandVariables"))
                                 .checked(mode.is_template())
                                 .on_click(cx.listener(|this, checked, _, cx| {
@@ -347,7 +347,7 @@ impl ZzClawTermApp {
                         ))
                         .child(
                             button("macro-extract-variable", t!("macro.extractVariable"))
-                                .variant(NyaButtonVariant::Ghost)
+                                .variant(ZzClawButtonVariant::Ghost)
                                 .on_click(
                                     cx.listener(|this, _, _, cx| this.extract_macro_variable(cx)),
                                 ),
@@ -490,7 +490,7 @@ impl ZzClawTermApp {
                     .debug_selector(|| "macro-editor-footer".into())
                     .child(
                         button("macro-editor-back", t!("macro.back"))
-                            .variant(NyaButtonVariant::Ghost)
+                            .variant(ZzClawButtonVariant::Ghost)
                             .on_click(
                                 cx.listener(|this, _, _, cx| this.show_automation_library(cx)),
                             ),
@@ -511,7 +511,7 @@ impl ZzClawTermApp {
                     )
                     .child(
                         button("macro-save", t!("macro.save"))
-                            .variant(NyaButtonVariant::Primary)
+                            .variant(ZzClawButtonVariant::Primary)
                             .icon("icons/session/save.svg")
                             .disabled(self.commands.macros.busy)
                             .loading(self.commands.macros.busy)

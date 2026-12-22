@@ -2,8 +2,8 @@ use gpui::{AnyElement, Context, FontWeight, KeyDownEvent, SharedString, div, pre
 use zzclawterm_transport::SshCredentialPromptReason;
 use zzclawterm_transport::ssh_authentication::{SshAuthMessages, SshAuthenticationMethod};
 use zzclawterm_ui::{
-    NyaButton, NyaButtonVariant, NyaCheckbox, NyaScrollArea, NyaSelect, NyaSelectOption,
-    NyaTabItem, NyaTabs,
+    ZzClawButton, ZzClawButtonVariant, ZzClawCheckbox, ZzClawScrollArea, ZzClawSelect, ZzClawSelectOption,
+    ZzClawTabItem, ZzClawTabs,
 };
 use rust_i18n::t;
 
@@ -154,11 +154,11 @@ impl ZzClawTermApp {
                         .gap_2()
                         .child(div().text_xs().child(t!("sshAuth.authenticationMethod")))
                         .child(
-                            NyaTabs::new("ssh-auth-method")
+                            ZzClawTabs::new("ssh-auth-method")
                                 .items([
-                                    NyaTabItem::new(t!("sshAuth.passwordMethod"))
+                                    ZzClawTabItem::new(t!("sshAuth.passwordMethod"))
                                         .disabled(form.busy),
-                                    NyaTabItem::new(t!("sshAuth.keyMethod")).disabled(form.busy),
+                                    ZzClawTabItem::new(t!("sshAuth.keyMethod")).disabled(form.busy),
                                 ])
                                 .selected_index(usize::from(form.method == AuthMethod::Key))
                                 .on_select(cx.listener(|this, index, window, cx| {
@@ -169,10 +169,10 @@ impl ZzClawTermApp {
             }
             if form.method == AuthMethod::Password {
                 content = content.child(
-                    NyaTabs::new("ssh-auth-password-source")
+                    ZzClawTabs::new("ssh-auth-password-source")
                         .items([
-                            NyaTabItem::new(t!("dialog.directPassword")).disabled(form.busy),
-                            NyaTabItem::new(t!("dialog.savedPassword")).disabled(form.busy),
+                            ZzClawTabItem::new(t!("dialog.directPassword")).disabled(form.busy),
+                            ZzClawTabItem::new(t!("dialog.savedPassword")).disabled(form.busy),
                         ])
                         .selected_index(usize::from(form.saved_password))
                         .on_select(cx.listener(|this, index, window, cx| {
@@ -217,12 +217,12 @@ impl ZzClawTermApp {
             );
         } else {
             let key = form.method == AuthMethod::Key;
-            let options: Vec<NyaSelectOption> = if key {
+            let options: Vec<ZzClawSelectOption> = if key {
                 self.security
                     .ssh_keys()
                     .iter()
                     .filter(|entry| entry.has_key_data)
-                    .map(|entry| NyaSelectOption::new(entry.id.clone(), entry.name.clone()))
+                    .map(|entry| ZzClawSelectOption::new(entry.id.clone(), entry.name.clone()))
                     .collect()
             } else {
                 self.security
@@ -230,7 +230,7 @@ impl ZzClawTermApp {
                     .iter()
                     .filter(|entry| entry.has_password)
                     .map(|entry| {
-                        NyaSelectOption::new(entry.id.clone(), entry.name.clone())
+                        ZzClawSelectOption::new(entry.id.clone(), entry.name.clone())
                             .subtitle(entry.username.clone())
                     })
                     .collect()
@@ -277,7 +277,7 @@ impl ZzClawTermApp {
                         .flex_none()
                         .debug_selector(|| "ssh-auth-manage-action".to_string())
                         .child(
-                            NyaButton::new(
+                            ZzClawButton::new(
                                 "ssh-auth-manage",
                                 if selected.is_some() {
                                     t!("sshAuth.editKey")
@@ -286,7 +286,7 @@ impl ZzClawTermApp {
                                 },
                             )
                             .small()
-                            .variant(NyaButtonVariant::Ghost)
+                            .variant(ZzClawButtonVariant::Ghost)
                             .disabled(form.busy)
                             .on_click(cx.listener(
                                 move |this, _, window, cx| {
@@ -323,7 +323,7 @@ impl ZzClawTermApp {
                             .w_full()
                             .h(px(self.effective_ui_metrics().form_control_height()))
                             .debug_selector(|| "ssh-auth-credential-select".to_string())
-                            .child(NyaSelect::new(&select)),
+                            .child(ZzClawSelect::new(&select)),
                     )
                     .child(
                         div()
@@ -341,9 +341,9 @@ impl ZzClawTermApp {
                                     .child(hint),
                             )
                             .child(
-                                NyaButton::new("ssh-auth-refresh", t!("common.refresh"))
+                                ZzClawButton::new("ssh-auth-refresh", t!("common.refresh"))
                                     .small()
-                                    .variant(NyaButtonVariant::Ghost)
+                                    .variant(ZzClawButtonVariant::Ghost)
                                     .disabled(form.busy || loading)
                                     .loading(loading)
                                     .on_click(cx.listener(|this, _, _, cx| {
@@ -360,7 +360,7 @@ impl ZzClawTermApp {
                 .flex_col()
                 .gap_2()
                 .child(
-                    NyaCheckbox::new("ssh-auth-remember")
+                    ZzClawCheckbox::new("ssh-auth-remember")
                         .label(t!("sshAuth.rememberCredential"))
                         .checked(form.remember)
                         .disabled(form.busy)
@@ -378,11 +378,11 @@ impl ZzClawTermApp {
                 );
             if form.remember && !form.is_passphrase() && !form.saved_password {
                 let mut options = vec![
-                    NyaSelectOption::new("connection", t!("sshAuth.saveToConnection")),
-                    NyaSelectOption::new("new", t!("sshAuth.createSavedPassword")),
+                    ZzClawSelectOption::new("connection", t!("sshAuth.saveToConnection")),
+                    ZzClawSelectOption::new("new", t!("sshAuth.createSavedPassword")),
                 ];
                 if form.context.account_id.is_some() {
-                    options.push(NyaSelectOption::new(
+                    options.push(ZzClawSelectOption::new(
                         "linked",
                         t!("sshAuth.updateSavedPassword"),
                     ));
@@ -442,17 +442,17 @@ impl ZzClawTermApp {
                 .justify_end()
                 .gap_2()
                 .child(
-                    NyaButton::new("ssh-auth-cancel", t!("common.cancel"))
+                    ZzClawButton::new("ssh-auth-cancel", t!("common.cancel"))
                         .height(px(ACTION_HEIGHT_PX))
-                        .variant(NyaButtonVariant::Ghost)
+                        .variant(ZzClawButtonVariant::Ghost)
                         .on_click(cx.listener(|this, _, window, cx| {
                             this.cancel_credential_prompt(window, cx)
                         })),
                 )
                 .child(
-                    NyaButton::new("ssh-auth-submit", t!("sshAuth.submit"))
+                    ZzClawButton::new("ssh-auth-submit", t!("sshAuth.submit"))
                         .height(px(ACTION_HEIGHT_PX))
-                        .variant(NyaButtonVariant::Primary)
+                        .variant(ZzClawButtonVariant::Primary)
                         .disabled(!form.can_submit(&state.value))
                         .loading(form.busy)
                         .on_click(cx.listener(|this, _, window, cx| {
@@ -483,7 +483,7 @@ impl ZzClawTermApp {
                 }
             }))
             .child(
-                NyaScrollArea::new(format!("ssh-auth-body-{}", state.id))
+                ZzClawScrollArea::new(format!("ssh-auth-body-{}", state.id))
                     .max_h(px(body_height))
                     .child(content),
             )

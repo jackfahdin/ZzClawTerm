@@ -4,8 +4,8 @@ use gpui::{
 };
 use zzclawterm_core::terminal_macro::TerminalMacro;
 use zzclawterm_ui::{
-    NyaButtonVariant, NyaConfirmDialog, NyaDialogFooter, NyaDialogWindowExt as _, NyaDropdownMenu,
-    NyaMenuItem, NyaScrollable as _, NyaSelectOption, NyaTooltip,
+    ZzClawButtonVariant, ZzClawConfirmDialog, ZzClawDialogFooter, ZzClawDialogWindowExt as _, ZzClawDropdownMenu,
+    ZzClawMenuItem, ZzClawScrollable as _, ZzClawSelectOption, ZzClawTooltip,
 };
 use rust_i18n::t;
 
@@ -47,9 +47,9 @@ impl ZzClawTermApp {
         let kind_select = self.form_select_control(
             "macro.kind",
             vec![
-                NyaSelectOption::new("all", t!("automation.allTypes")),
-                NyaSelectOption::new("macros", t!("automation.macros")),
-                NyaSelectOption::new("scripts", t!("automation.scripts")),
+                ZzClawSelectOption::new("all", t!("automation.allTypes")),
+                ZzClawSelectOption::new("macros", t!("automation.macros")),
+                ZzClawSelectOption::new("scripts", t!("automation.scripts")),
             ],
             Some(
                 match kind {
@@ -62,26 +62,26 @@ impl ZzClawTermApp {
             false,
             cx,
         );
-        let new_menu = NyaDropdownMenu::new("automation-new")
+        let new_menu = ZzClawDropdownMenu::new("automation-new")
             .label(t!("automation.new"))
             .disabled(edit_blocked)
             .icon("icons/plus.svg")
             .items(vec![
-                NyaMenuItem::action(t!("macro.new"))
+                ZzClawMenuItem::action(t!("macro.new"))
                     .icon("icons/conn/terminal.svg")
                     .on_click(cx.listener(|this, _, _, cx| this.new_terminal_macro(cx))),
-                NyaMenuItem::action(t!("script.new"))
+                ZzClawMenuItem::action(t!("script.new"))
                     .icon("icons/file/code.svg")
                     .on_click(cx.listener(|this, _, _, cx| this.new_terminal_script(cx))),
             ]);
-        let more = NyaDropdownMenu::new("automation-more")
+        let more = ZzClawDropdownMenu::new("automation-more")
             .icon("icons/conn/more.svg")
             .tooltip(t!("automation.more"))
             .items(vec![
-                NyaMenuItem::action(t!("macro.import"))
+                ZzClawMenuItem::action(t!("macro.import"))
                     .icon("icons/import.svg")
                     .on_click(cx.listener(|this, _, _, cx| this.import_macro_file(cx))),
-                NyaMenuItem::action(t!("macro.exportAll"))
+                ZzClawMenuItem::action(t!("macro.exportAll"))
                     .icon("icons/menu/export.svg")
                     .on_click(cx.listener(|this, _, _, cx| this.export_macro_file(None, cx))),
             ]);
@@ -115,7 +115,7 @@ impl ZzClawTermApp {
             let category_id = id.clone();
             sidebar = sidebar.child(
                 button(format!("automation-category-{id}"), name)
-                    .variant(NyaButtonVariant::Ghost)
+                    .variant(ZzClawButtonVariant::Ghost)
                     .selected(is_selected)
                     .full_width()
                     .label_left()
@@ -157,11 +157,11 @@ impl ZzClawTermApp {
                 || (!is_script
                     && (self.commands.macros.recording.is_some()
                         || self.commands.macros.running.is_some()));
-            let row_more = NyaDropdownMenu::new(format!("automation-row-more-{}", document.id))
+            let row_more = ZzClawDropdownMenu::new(format!("automation-row-more-{}", document.id))
                 .icon("icons/conn/more.svg")
                 .tooltip(t!("automation.more"))
                 .items(vec![
-                    NyaMenuItem::action(t!("macro.copy"))
+                    ZzClawMenuItem::action(t!("macro.copy"))
                         .disabled(!supported || edit_blocked)
                         .on_click(cx.listener(move |this, _, _, cx| {
                             let mut document = duplicate.clone();
@@ -172,11 +172,11 @@ impl ZzClawTermApp {
                                 this.edit_terminal_macro(document, None, cx);
                             }
                         })),
-                    NyaMenuItem::action(t!("macro.export")).on_click(cx.listener(
+                    ZzClawMenuItem::action(t!("macro.export")).on_click(cx.listener(
                         move |this, _, _, cx| this.export_macro_file(Some(export.clone()), cx),
                     )),
-                    NyaMenuItem::separator(),
-                    NyaMenuItem::action(t!("macro.delete"))
+                    ZzClawMenuItem::separator(),
+                    ZzClawMenuItem::action(t!("macro.delete"))
                         .disabled(self.commands.macros.busy)
                         .danger()
                         .on_click(cx.listener(move |this, _, window, cx| {
@@ -269,7 +269,7 @@ impl ZzClawTermApp {
                     )
                     .child(
                         button(format!("macro-run-{}", document.id), t!("macro.run"))
-                            .variant(NyaButtonVariant::Ghost)
+                            .variant(ZzClawButtonVariant::Ghost)
                             .icon("icons/play.svg")
                             .disabled(run_blocked)
                             .on_click(cx.listener(move |this, _, _, cx| {
@@ -282,7 +282,7 @@ impl ZzClawTermApp {
                     )
                     .child(
                         button(format!("macro-edit-{}", document.id), t!("macro.edit"))
-                            .variant(NyaButtonVariant::Ghost)
+                            .variant(ZzClawButtonVariant::Ghost)
                             .disabled(!supported || edit_blocked)
                             .on_click(cx.listener(move |this, _, _, cx| {
                                 if is_script {
@@ -353,7 +353,7 @@ impl ZzClawTermApp {
                 .child(if documents.is_empty() {
                     button("automation-empty-new", t!("macro.new"))
                         .disabled(edit_blocked)
-                        .variant(NyaButtonVariant::Primary)
+                        .variant(ZzClawButtonVariant::Primary)
                         .on_click(cx.listener(|this, _, _, cx| this.new_terminal_macro(cx)))
                 } else {
                     button("automation-clear-filters", t!("automation.clearFilters")).on_click(
@@ -415,7 +415,7 @@ impl ZzClawTermApp {
                     .when(has_macro || has_script, |toolbar| {
                         toolbar.child(
                             button("automation-continue", t!("automation.continueEditing"))
-                                .variant(NyaButtonVariant::Ghost)
+                                .variant(ZzClawButtonVariant::Ghost)
                                 .on_click(cx.listener(move |this, _, _, cx| {
                                     this.open_automation_page(
                                         if has_macro {
@@ -430,7 +430,7 @@ impl ZzClawTermApp {
                     })
                     .child(
                         button("automation-runs", t!("script.runs"))
-                            .variant(NyaButtonVariant::Ghost)
+                            .variant(ZzClawButtonVariant::Ghost)
                             .on_click(cx.listener(|this, _, _, cx| this.open_terminal_scripts(cx))),
                     )
                     .child(
@@ -501,13 +501,13 @@ impl ZzClawTermApp {
                             .text_color(rgb(palette.text_muted))
                             .child(status_summary)
                             .tooltip(move |window, cx| {
-                                NyaTooltip::new(status.clone()).build(window, cx)
+                                ZzClawTooltip::new(status.clone()).build(window, cx)
                             }),
                     )
                     .when(checking, |bar| {
                         bar.child(
                             button("automation-checking", t!("script.checking"))
-                                .variant(NyaButtonVariant::Ghost)
+                                .variant(ZzClawButtonVariant::Ghost)
                                 .loading(true)
                                 .disabled(true),
                         )
@@ -527,9 +527,9 @@ impl ZzClawTermApp {
         window.open_nya_dialog(cx, move |dialog, _, _| {
             let app = app.clone();
             let document = document.clone();
-            NyaConfirmDialog::new(
+            ZzClawConfirmDialog::new(
                 dialog.title(t!("macro.delete")).width(400.),
-                NyaDialogFooter::new(t!("macro.cancel"), t!("macro.delete")).danger(),
+                ZzClawDialogFooter::new(t!("macro.cancel"), t!("macro.delete")).danger(),
             )
             .content(div().child(message.clone()))
             .on_confirm(move |_, _, cx| {

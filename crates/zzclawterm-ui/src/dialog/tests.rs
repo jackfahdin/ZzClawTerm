@@ -6,9 +6,9 @@ use gpui::{
 };
 
 use crate::dialog::confirmation::{ConfirmationBody, ConfirmationItem};
-use crate::dialog::{NyaDialogFooter, NyaDialogWindowExt as _};
+use crate::dialog::{ZzClawDialogFooter, ZzClawDialogWindowExt as _};
 use crate::root::{init_components, nya_root};
-use crate::{NyaButton, NyaInput, NyaInputState};
+use crate::{ZzClawButton, ZzClawInput, ZzClawInputState};
 
 struct Host;
 
@@ -50,7 +50,7 @@ fn confirmation_actions_fit_their_labels_and_keep_cancel_keyboard_activation(
             window.open_nya_dialog(cx, move |dialog, _, _| {
                 let confirms = confirms.clone();
                 let cancels = cancels.clone();
-                let mut footer = NyaDialogFooter::new("Cancel", "Delete file").danger();
+                let mut footer = ZzClawDialogFooter::new("Cancel", "Delete file").danger();
                 if activation == "default-action-enter" {
                     footer = footer.focus_action();
                 }
@@ -149,7 +149,7 @@ fn form_enter_submits_from_input_but_cancels_from_cancel_button(cx: &mut TestApp
     });
     let submitted = Rc::new(Cell::new(0));
     let cancelled = Rc::new(Cell::new(0));
-    let input = cx.new(|cx| NyaInputState::new(cx, "new-file.txt"));
+    let input = cx.new(|cx| ZzClawInputState::new(cx, "new-file.txt"));
     cx.update(|window, cx| {
         let input = input.clone();
         let submitted = submitted.clone();
@@ -159,8 +159,8 @@ fn form_enter_submits_from_input_but_cancels_from_cancel_button(cx: &mut TestApp
             let cancelled = cancelled.clone();
             dialog
                 .title("Create file")
-                .content(NyaInput::new(&input))
-                .confirm(NyaDialogFooter::new("Cancel", "Create"))
+                .content(ZzClawInput::new(&input))
+                .confirm(ZzClawDialogFooter::new("Cancel", "Create"))
                 .on_ok(move |_, _, _| {
                     submitted.set(submitted.get() + 1);
                     false
@@ -217,7 +217,7 @@ fn custom_buttons_own_activation_inside_dialogs_and_parent_enter_handlers(cx: &m
                             }
                         })
                         .child(
-                            NyaButton::new("custom-action", "Save")
+                            ZzClawButton::new("custom-action", "Save")
                                 .disabled(disabled.get())
                                 .loading(loading.get())
                                 .on_click(move |_, _, _| clicks.set(clicks.get() + 1)),
@@ -288,7 +288,7 @@ fn default_action_focus_is_once_per_mount_and_ignores_an_opening_key_release(
             dialog
                 .title("Delete?")
                 .confirm(
-                    NyaDialogFooter::new("Cancel", "Delete")
+                    ZzClawDialogFooter::new("Cancel", "Delete")
                         .danger()
                         .focus_action(),
                 )

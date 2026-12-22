@@ -4,7 +4,7 @@ use gpui::{
     Context, FontWeight, IntoElement, KeyDownEvent, SharedString, Window, div, prelude::*, px, rgb,
     rgba,
 };
-use zzclawterm_ui::{NyaScrollable, NyaSelectOption};
+use zzclawterm_ui::{ZzClawScrollable, ZzClawSelectOption};
 
 use crate::features::commands::state::quick_command_variable_input_id;
 use crate::features::view_widgets::dialog_action_button;
@@ -74,7 +74,7 @@ impl ZzClawTermApp {
                         } else {
                             option.as_str()
                         };
-                        NyaSelectOption::new(option.clone(), label.to_string())
+                        ZzClawSelectOption::new(option.clone(), label.to_string())
                     })
                     .collect::<Vec<_>>();
                 self.form_select_control(key, options, Some(variable.value.clone()), false, cx)

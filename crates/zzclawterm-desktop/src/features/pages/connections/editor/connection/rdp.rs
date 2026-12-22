@@ -7,7 +7,7 @@ use gpui::{
     px, rgb,
 };
 use zzclawterm_remote_desktop::parse_rdp_drive_letters;
-use zzclawterm_ui::{NyaCheckbox, NyaSwitch};
+use zzclawterm_ui::{ZzClawCheckbox, ZzClawSwitch};
 
 use crate::features::{ZzClawTermApp, connections::ConnectionEditorToggle};
 use crate::models::{
@@ -29,7 +29,7 @@ fn rdp_switch_row(
     on_click: impl Fn(&gpui::ClickEvent, &mut gpui::Window, &mut gpui::App) + 'static,
 ) -> impl IntoElement {
     let label: SharedString = label.into();
-    let control = NyaSwitch::new(id)
+    let control = ZzClawSwitch::new(id)
         .checked(checked)
         .on_click(move |_, window, cx| {
             on_click(&gpui::ClickEvent::default(), window, cx);
@@ -71,7 +71,7 @@ fn rdp_drive_directory_picker(
             )
         })
         .child(
-            zzclawterm_ui::NyaButton::new(id, display)
+            zzclawterm_ui::ZzClawButton::new(id, display)
                 .form_control()
                 .full_width()
                 .label_left()
@@ -136,7 +136,7 @@ fn rdp_drive_picker(
                                 .flex()
                                 .items_center()
                                 .gap_1()
-                                .child(NyaCheckbox::new(id).checked(checked).on_click(
+                                .child(ZzClawCheckbox::new(id).checked(checked).on_click(
                                     move |_, _, cx| {
                                         let _ = app.update(cx, |app, cx| {
                                             app.toggle_connection_editor_flag(
@@ -173,7 +173,7 @@ fn rdp_drive_picker(
                         .items_center()
                         .gap_1()
                         .child(
-                            NyaCheckbox::new("connection-rdp-custom-drive")
+                            ZzClawCheckbox::new("connection-rdp-custom-drive")
                                 .checked(custom_checked)
                                 .on_click(move |_, _, cx| {
                                     let _ = app.update(cx, |app, cx| {

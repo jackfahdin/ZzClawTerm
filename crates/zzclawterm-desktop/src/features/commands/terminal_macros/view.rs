@@ -1,5 +1,5 @@
 use gpui::{Div, SharedString, div, prelude::*, px, rgb};
-use zzclawterm_ui::{NyaButton, ThemePalette};
+use zzclawterm_ui::{ZzClawButton, ThemePalette};
 
 mod controls;
 mod editor;
@@ -7,8 +7,8 @@ mod interaction;
 mod library;
 mod prompts;
 
-fn button(id: impl Into<SharedString>, label: impl Into<SharedString>) -> NyaButton {
-    NyaButton::new(id, label).height(px(32.))
+fn button(id: impl Into<SharedString>, label: impl Into<SharedString>) -> ZzClawButton {
+    ZzClawButton::new(id, label).height(px(32.))
 }
 
 fn field_label(palette: ThemePalette, label: impl Into<SharedString>) -> Div {

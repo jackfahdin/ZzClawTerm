@@ -35,7 +35,7 @@ use zzclawterm_transport::port_scan::{
     PortScanConfig, PortScanEvent, PortScanRunner, recommended_concurrency,
 };
 use zzclawterm_transport::tcp_probe::PortState;
-use zzclawterm_ui::{ChildWindowSlot, NyaWindowHandle};
+use zzclawterm_ui::{ChildWindowSlot, ZzClawWindowHandle};
 
 use super::common::form::BindOption;
 use super::common::worst_case_ms;
@@ -207,7 +207,7 @@ impl PingState {
     pub fn cancel_open(&mut self) {
         self.window.cancel_open();
     }
-    pub fn finish_open(&mut self, handle: zzclawterm_ui::NyaWindowHandle) {
+    pub fn finish_open(&mut self, handle: zzclawterm_ui::ZzClawWindowHandle) {
         self.window.finish_open(handle);
     }
 
@@ -463,7 +463,7 @@ impl HostScanState {
     pub fn cancel_open(&mut self) {
         self.window.cancel_open();
     }
-    pub fn finish_open(&mut self, handle: NyaWindowHandle) {
+    pub fn finish_open(&mut self, handle: ZzClawWindowHandle) {
         self.window.finish_open(handle);
     }
 
@@ -769,7 +769,7 @@ impl PortScanState {
     pub fn cancel_open(&mut self) {
         self.window.cancel_open();
     }
-    pub fn finish_open(&mut self, handle: NyaWindowHandle) {
+    pub fn finish_open(&mut self, handle: ZzClawWindowHandle) {
         self.window.finish_open(handle);
     }
 
@@ -1383,7 +1383,7 @@ impl NetworkToolsFeatureState {
     pub(in crate::features) fn config_window_handle(
         &self,
         kind: NetworkToolKind,
-    ) -> Option<NyaWindowHandle> {
+    ) -> Option<ZzClawWindowHandle> {
         self.config_windows
             .get(&kind)
             .and_then(|entry| entry.window.handle())
@@ -1407,7 +1407,7 @@ impl NetworkToolsFeatureState {
     pub(in crate::features) fn attach_config_window(
         &mut self,
         kind: NetworkToolKind,
-        handle: NyaWindowHandle,
+        handle: ZzClawWindowHandle,
     ) {
         if let Some(entry) = self.config_windows.get_mut(&kind) {
             entry.window.finish_open(handle);
@@ -1426,7 +1426,7 @@ impl NetworkToolsFeatureState {
     pub(in crate::features) fn end_config_session(
         &mut self,
         kind: NetworkToolKind,
-    ) -> Option<NyaWindowHandle> {
+    ) -> Option<ZzClawWindowHandle> {
         self.config_windows
             .remove(&kind)
             .and_then(|entry| entry.window.handle())
@@ -1434,7 +1434,7 @@ impl NetworkToolsFeatureState {
 
     /// Close every service's window for the lock screen, keeping the drafts and
     /// the intent to reopen. Returns the windows that were actually open.
-    pub(in crate::features) fn suspend_config_windows(&mut self) -> Vec<NyaWindowHandle> {
+    pub(in crate::features) fn suspend_config_windows(&mut self) -> Vec<ZzClawWindowHandle> {
         let mut handles = Vec::new();
         for entry in self.config_windows.values_mut() {
             if !entry.window.is_open_or_pending() {

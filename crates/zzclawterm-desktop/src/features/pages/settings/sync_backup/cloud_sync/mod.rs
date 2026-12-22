@@ -10,7 +10,7 @@ use gpui::{
     prelude::*, rgb, rgba,
 };
 use zzclawterm_core::{CloudConflictKind, CloudSyncSettings};
-use zzclawterm_ui::NyaSelectOption;
+use zzclawterm_ui::ZzClawSelectOption;
 
 use crate::features::pages::settings::settings_button;
 use crate::features::sync::CloudSyncLiveState;
@@ -46,7 +46,7 @@ impl SettingsPanel {
             ("aliyun_drive", "AliyunDrive"),
         ]
         .into_iter()
-        .map(|(provider, label)| NyaSelectOption::new(provider, label))
+        .map(|(provider, label)| ZzClawSelectOption::new(provider, label))
         .collect();
         self.select_control(
             "cloud-provider-select",

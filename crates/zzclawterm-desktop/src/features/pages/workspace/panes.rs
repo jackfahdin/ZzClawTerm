@@ -1,7 +1,7 @@
 use rust_i18n::t;
 
 use gpui::{Context, FontWeight, IntoElement, SharedString, div, prelude::*, px, relative, rgb};
-use zzclawterm_ui::NyaButton;
+use zzclawterm_ui::ZzClawButton;
 
 use super::super::super::ZzClawTermApp;
 use crate::features::formatting::short_id;
@@ -118,7 +118,7 @@ impl ZzClawTermApp {
                 .text_color(rgb(palette.text_muted))
                 .child(t!("remoteDesktop.showingFullscreen"))
                 .child(
-                    NyaButton::new(
+                    ZzClawButton::new(
                         format!("rdp-return-from-fullscreen-{session_id}"),
                         t!("remoteDesktop.exitFullscreen"),
                     )

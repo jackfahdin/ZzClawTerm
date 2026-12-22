@@ -9,7 +9,7 @@ use zzclawterm_core::{
     QuickCommandRelativePosition, QuickCommandsConfig, quick_command_category_move_neighbor,
 };
 use zzclawterm_store::StoreBlockingClient;
-use zzclawterm_ui::{ChildWindowSlot, NyaWindowHandle};
+use zzclawterm_ui::{ChildWindowSlot, ZzClawWindowHandle};
 
 use crate::blocking_jobs::BlockingJobScheduler;
 use crate::features::{
@@ -1193,7 +1193,7 @@ impl CommandFeatureState {
         }
     }
 
-    pub(in crate::features) fn quick_editor_window(&self) -> Option<NyaWindowHandle> {
+    pub(in crate::features) fn quick_editor_window(&self) -> Option<ZzClawWindowHandle> {
         self.quick.editor.window.handle()
     }
 
@@ -1226,7 +1226,7 @@ impl CommandFeatureState {
 
     pub(in crate::features::commands) fn finish_quick_editor_window_open(
         &mut self,
-        window: Option<NyaWindowHandle>,
+        window: Option<ZzClawWindowHandle>,
     ) {
         match window {
             Some(window) => self.quick.editor.window.finish_open(window),

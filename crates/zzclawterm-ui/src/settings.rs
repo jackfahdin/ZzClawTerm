@@ -8,15 +8,15 @@ use gpui::{
 use gpui_kit::component::scroll::ScrollableElement;
 
 use crate::theme::{ThemePalette, theme_palette};
-use crate::tooltip::NyaTooltip;
+use crate::tooltip::ZzClawTooltip;
 use crate::typography::{
     UI_BODY_REMS, UI_COMPACT_REMS, UI_PAGE_TITLE_REMS, UI_TITLE_REMS, UI_WEIGHT_ACTIVE,
     UI_WEIGHT_HEADING,
 };
 
-type NyaSettingsSelectHandler = Rc<dyn Fn(SharedString, &mut Window, &mut App)>;
-type NyaSettingsGroupToggleHandler = Rc<dyn Fn(SharedString, &mut Window, &mut App)>;
-type NyaSettingsContentWidthHandler = Rc<dyn Fn(f32, &mut Window, &mut App)>;
+type ZzClawSettingsSelectHandler = Rc<dyn Fn(SharedString, &mut Window, &mut App)>;
+type ZzClawSettingsGroupToggleHandler = Rc<dyn Fn(SharedString, &mut Window, &mut App)>;
+type ZzClawSettingsContentWidthHandler = Rc<dyn Fn(f32, &mut Window, &mut App)>;
 
 const DEFAULT_COMPACT_BREAKPOINT: f32 = 640.;
 const DEFAULT_WIDE_BREAKPOINT: f32 = 1024.;
@@ -26,13 +26,13 @@ const WIDE_SIDEBAR_WIDTH: f32 = 208.;
 const DEFAULT_CONTENT_MAX_WIDTH: f32 = 760.;
 
 #[derive(Clone, Debug)]
-pub struct NyaSettingsNavItem {
+pub struct ZzClawSettingsNavItem {
     id: SharedString,
     label: SharedString,
     icon_path: SharedString,
 }
 
-impl NyaSettingsNavItem {
+impl ZzClawSettingsNavItem {
     pub fn new(
         id: impl Into<SharedString>,
         label: impl Into<SharedString>,
@@ -47,16 +47,16 @@ impl NyaSettingsNavItem {
 }
 
 #[derive(Clone, Debug)]
-pub struct NyaSettingsNavGroup {
+pub struct ZzClawSettingsNavGroup {
     id: Option<SharedString>,
     title: Option<SharedString>,
     icon_path: Option<SharedString>,
     accent: u32,
     expanded: bool,
-    items: Vec<NyaSettingsNavItem>,
+    items: Vec<ZzClawSettingsNavItem>,
 }
 
-impl NyaSettingsNavGroup {
+impl ZzClawSettingsNavGroup {
     pub fn new(
         id: impl Into<SharedString>,
         title: impl Into<SharedString>,
@@ -72,7 +72,7 @@ impl NyaSettingsNavGroup {
         }
     }
 
-    pub fn standalone(items: impl IntoIterator<Item = NyaSettingsNavItem>) -> Self {
+    pub fn standalone(items: impl IntoIterator<Item = ZzClawSettingsNavItem>) -> Self {
         Self {
             id: None,
             title: None,
@@ -93,21 +93,21 @@ impl NyaSettingsNavGroup {
         self
     }
 
-    pub fn item(mut self, item: NyaSettingsNavItem) -> Self {
+    pub fn item(mut self, item: ZzClawSettingsNavItem) -> Self {
         self.items.push(item);
         self
     }
 
-    pub fn items(mut self, items: impl IntoIterator<Item = NyaSettingsNavItem>) -> Self {
+    pub fn items(mut self, items: impl IntoIterator<Item = ZzClawSettingsNavItem>) -> Self {
         self.items.extend(items);
         self
     }
 }
 
 #[derive(IntoElement)]
-pub struct NyaSettingsLayout {
+pub struct ZzClawSettingsLayout {
     id: SharedString,
-    groups: Vec<NyaSettingsNavGroup>,
+    groups: Vec<ZzClawSettingsNavGroup>,
     active_item_id: SharedString,
     active_title: SharedString,
     sidebar_title: SharedString,
@@ -117,22 +117,22 @@ pub struct NyaSettingsLayout {
     content_background: Option<Rgba>,
     viewport_width: Option<f32>,
     content_max_width: f32,
-    on_content_width_changed: Option<NyaSettingsContentWidthHandler>,
+    on_content_width_changed: Option<ZzClawSettingsContentWidthHandler>,
     content_scroll_handle: Option<ScrollHandle>,
     compact_breakpoint: f32,
     wide_breakpoint: f32,
-    on_select: Option<NyaSettingsSelectHandler>,
-    on_toggle_group: Option<NyaSettingsGroupToggleHandler>,
+    on_select: Option<ZzClawSettingsSelectHandler>,
+    on_toggle_group: Option<ZzClawSettingsGroupToggleHandler>,
 }
 
-impl NyaSettingsLayout {
+impl ZzClawSettingsLayout {
     pub fn new(
         id: impl Into<SharedString>,
-        groups: impl IntoIterator<Item = NyaSettingsNavGroup>,
+        groups: impl IntoIterator<Item = ZzClawSettingsNavGroup>,
         active_item_id: impl Into<SharedString>,
         content: impl IntoElement,
     ) -> Self {
-        let groups: Vec<NyaSettingsNavGroup> = groups.into_iter().collect();
+        let groups: Vec<ZzClawSettingsNavGroup> = groups.into_iter().collect();
         let active_item_id = active_item_id.into();
         let active_title = active_item_title(&groups, &active_item_id).unwrap_or_else(|| {
             groups
@@ -279,7 +279,7 @@ impl NyaSettingsLayout {
     }
 }
 
-impl RenderOnce for NyaSettingsLayout {
+impl RenderOnce for ZzClawSettingsLayout {
     fn render(self, window: &mut Window, _cx: &mut App) -> impl IntoElement {
         let viewport_width = self
             .viewport_width
@@ -372,7 +372,7 @@ fn settings_sidebar_width(width: f32, compact_breakpoint: f32, wide_breakpoint: 
 }
 
 fn active_item_title(
-    groups: &[NyaSettingsNavGroup],
+    groups: &[ZzClawSettingsNavGroup],
     active_item_id: &SharedString,
 ) -> Option<SharedString> {
     groups
@@ -388,10 +388,10 @@ struct SettingsSidebarParams {
     compact: bool,
     sidebar_title: SharedString,
     search_control: Option<AnyElement>,
-    groups: Vec<NyaSettingsNavGroup>,
+    groups: Vec<ZzClawSettingsNavGroup>,
     active_item_id: SharedString,
-    on_select: Option<NyaSettingsSelectHandler>,
-    on_toggle_group: Option<NyaSettingsGroupToggleHandler>,
+    on_select: Option<ZzClawSettingsSelectHandler>,
+    on_toggle_group: Option<ZzClawSettingsGroupToggleHandler>,
 }
 
 fn settings_sidebar(params: SettingsSidebarParams) -> impl IntoElement {
@@ -478,10 +478,10 @@ fn settings_sidebar_header(
 fn settings_nav_group(
     palette: ThemePalette,
     compact: bool,
-    group: NyaSettingsNavGroup,
+    group: ZzClawSettingsNavGroup,
     active_item_id: SharedString,
-    on_select: Option<NyaSettingsSelectHandler>,
-    on_toggle_group: Option<NyaSettingsGroupToggleHandler>,
+    on_select: Option<ZzClawSettingsSelectHandler>,
+    on_toggle_group: Option<ZzClawSettingsGroupToggleHandler>,
 ) -> impl IntoElement {
     let nested = group.title.is_some();
     let expanded = group.expanded || !nested;
@@ -515,8 +515,8 @@ fn settings_nav_group(
 fn group_header(
     palette: ThemePalette,
     compact: bool,
-    group: &NyaSettingsNavGroup,
-    on_toggle_group: Option<NyaSettingsGroupToggleHandler>,
+    group: &ZzClawSettingsNavGroup,
+    on_toggle_group: Option<ZzClawSettingsGroupToggleHandler>,
 ) -> Option<AnyElement> {
     let id = group.id.clone()?;
     let title = group.title.clone()?;
@@ -572,7 +572,7 @@ fn group_header(
                         .text_color(rgb(palette.text_dimmed)),
                 )
             })
-            .tooltip(move |window, cx| NyaTooltip::new(title.clone()).build(window, cx))
+            .tooltip(move |window, cx| ZzClawTooltip::new(title.clone()).build(window, cx))
             .on_click(move |_: &ClickEvent, window, cx| {
                 if let Some(on_toggle) = &on_toggle {
                     on_toggle(toggle_id.clone(), window, cx);
@@ -586,9 +586,9 @@ fn settings_nav_item(
     palette: ThemePalette,
     compact: bool,
     nested: bool,
-    item: NyaSettingsNavItem,
+    item: ZzClawSettingsNavItem,
     active_item_id: SharedString,
-    on_select: Option<NyaSettingsSelectHandler>,
+    on_select: Option<ZzClawSettingsSelectHandler>,
 ) -> impl IntoElement {
     let selected = item.id == active_item_id;
     let item_id = item.id.clone();
@@ -650,7 +650,7 @@ fn settings_nav_item(
         .when(!compact, |this| {
             this.child(div().min_w_0().flex_1().truncate().child(label.clone()))
         })
-        .tooltip(move |window, cx| NyaTooltip::new(label.clone()).build(window, cx))
+        .tooltip(move |window, cx| ZzClawTooltip::new(label.clone()).build(window, cx))
         .on_click(move |_: &ClickEvent, window, cx| {
             if let Some(on_select) = &on_select {
                 on_select(item_id.clone(), window, cx);
@@ -724,7 +724,7 @@ mod tests {
 
     use gpui::{Context, IntoElement, Render, TestAppContext, Window, div, prelude::*, px, size};
 
-    use super::{NyaSettingsLayout, NyaSettingsNavGroup, NyaSettingsNavItem};
+    use super::{ZzClawSettingsLayout, ZzClawSettingsNavGroup, ZzClawSettingsNavItem};
 
     struct LayoutFixture {
         width: f32,
@@ -737,9 +737,9 @@ mod tests {
         fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
             let measured = self.measured_width.clone();
             div().w(px(self.width)).h(px(400.)).child(
-                NyaSettingsLayout::new(
+                ZzClawSettingsLayout::new(
                     "fixture",
-                    [NyaSettingsNavGroup::standalone([NyaSettingsNavItem::new(
+                    [ZzClawSettingsNavGroup::standalone([ZzClawSettingsNavItem::new(
                         "models",
                         "Models",
                         "icons/settings.svg",

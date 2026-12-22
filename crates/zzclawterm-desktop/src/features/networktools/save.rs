@@ -5,7 +5,7 @@ use gpui::Context;
 use zzclawterm_core::models::networktools::NetworkToolsSettings;
 use zzclawterm_store::StoreDomain;
 use zzclawterm_transport::networktools::{NetworkToolKind, runtime::RuntimeCommand};
-use zzclawterm_ui::notification::NyaNotificationKind;
+use zzclawterm_ui::notification::ZzClawNotificationKind;
 use rust_i18n::t;
 
 impl ZzClawTermApp {
@@ -79,7 +79,7 @@ impl ZzClawTermApp {
                     .set_status_message(kind, Some(message.clone()));
                 self.notify_background_operation(
                     ids::status_notification(kind),
-                    NyaNotificationKind::Error,
+                    ZzClawNotificationKind::Error,
                     message,
                     cx,
                 );

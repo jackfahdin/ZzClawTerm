@@ -1,9 +1,9 @@
 //! Chat presentation primitives at the GPUI Kit integration boundary.
 
 pub use gpui_kit::component::message_scroller::{
-    MessageScroller as NyaMessageScroller, MessageScrollerState as NyaMessageScrollerState,
+    MessageScroller as ZzClawMessageScroller, MessageScrollerState as ZzClawMessageScrollerState,
 };
-pub use gpui_kit::component::shimmer::ShimmerText as NyaShimmerText;
+pub use gpui_kit::component::shimmer::ShimmerText as ZzClawShimmerText;
 
 use gpui::{
     Animation, AnimationExt, App, ClickEvent, Hsla, IntoElement, RenderOnce, SharedString,
@@ -18,14 +18,14 @@ type DisclosureClickHandler = Box<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 /// A secondary disclosure with its own typography, retaining Kit's focus and
 /// keyboard activation behavior. The caller owns the expanded state.
 #[derive(IntoElement)]
-pub struct NyaDisclosure {
+pub struct ZzClawDisclosure {
     id: SharedString,
     label: SharedString,
     open: bool,
     on_click: Option<DisclosureClickHandler>,
 }
 
-impl NyaDisclosure {
+impl ZzClawDisclosure {
     pub fn new(id: impl Into<SharedString>, label: impl Into<SharedString>, open: bool) -> Self {
         Self {
             id: id.into(),
@@ -44,7 +44,7 @@ impl NyaDisclosure {
     }
 }
 
-impl RenderOnce for NyaDisclosure {
+impl RenderOnce for ZzClawDisclosure {
     fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
         let muted = cx.theme().muted_foreground;
         let foreground = cx.theme().foreground;
@@ -117,7 +117,7 @@ mod tests {
     };
     use gpui_base::ElementExt as _;
 
-    use crate::chat::{NyaDisclosure, running_indicator};
+    use crate::chat::{ZzClawDisclosure, running_indicator};
     use crate::{apply_component_theme, theme_palette};
 
     #[derive(Default)]
@@ -154,7 +154,7 @@ mod tests {
             div()
                 .flex()
                 .gap_2()
-                .child(NyaDisclosure::new("disclosure", "Details", true))
+                .child(ZzClawDisclosure::new("disclosure", "Details", true))
                 .child(running_indicator("running", rgb(0x3366ff)))
         }
     }
@@ -181,7 +181,7 @@ mod tests {
                         div()
                             .debug_selector(move || format!("disclosure-{index}"))
                             .child(
-                                NyaDisclosure::new(format!("disclosure-{index}"), "Details", false)
+                                ZzClawDisclosure::new(format!("disclosure-{index}"), "Details", false)
                                     .on_click(move |_, _, _| {
                                         activations.set(activations.get() + 1);
                                     }),

@@ -2,7 +2,7 @@ use rust_i18n::t;
 
 use gpui::{ClickEvent, Context, IntoElement, SharedString, div, prelude::*, px, rgb, svg};
 use zzclawterm_core::truncate_preview;
-use zzclawterm_ui::{NyaIconButton, NyaScrollable, NyaTabItem, NyaTabs, NyaTooltip};
+use zzclawterm_ui::{ZzClawIconButton, ZzClawScrollable, ZzClawTabItem, ZzClawTabs, ZzClawTooltip};
 
 use crate::features::ZzClawTermApp;
 use crate::features::session::state::command_history::{
@@ -21,15 +21,15 @@ impl ZzClawTermApp {
         let filters = [
             (
                 CommandHistoryFilter::All,
-                NyaTabItem::new(t!("panel.historyAll")),
+                ZzClawTabItem::new(t!("panel.historyAll")),
             ),
             (
                 CommandHistoryFilter::Manual,
-                NyaTabItem::new(t!("panel.historyManual")),
+                ZzClawTabItem::new(t!("panel.historyManual")),
             ),
             (
                 CommandHistoryFilter::Automatic,
-                NyaTabItem::new("AI").accessible_label(t!("panel.historyAutomatic")),
+                ZzClawTabItem::new("AI").accessible_label(t!("panel.historyAutomatic")),
             ),
         ];
         let selected = filters
@@ -37,7 +37,7 @@ impl ZzClawTermApp {
             .position(|(value, _)| *value == filter)
             .unwrap_or_default();
         let target = session_id.clone();
-        let tabs = NyaTabs::new("command-history-filters")
+        let tabs = ZzClawTabs::new("command-history-filters")
             .selected_index(selected)
             .items(filters.iter().map(|(_, item)| item.clone()))
             .on_select(cx.listener(move |this, index: &usize, _, cx| {
@@ -124,7 +124,7 @@ impl ZzClawTermApp {
                                             .text_color(rgb(palette.link)),
                                     )
                                     .tooltip(|window, cx| {
-                                        NyaTooltip::new(t!("panel.historyExecutedByAi"))
+                                        ZzClawTooltip::new(t!("panel.historyExecutedByAi"))
                                             .build(window, cx)
                                     }),
                             )
@@ -137,7 +137,7 @@ impl ZzClawTermApp {
                             .items_center()
                             .gap_1()
                             .child(
-                                NyaIconButton::new(
+                                ZzClawIconButton::new(
                                     SharedString::from(format!("history-preview-{}", entry.id)),
                                     "icons/eye.svg",
                                 )
@@ -157,7 +157,7 @@ impl ZzClawTermApp {
                                 )),
                             )
                             .child(
-                                NyaIconButton::new(
+                                ZzClawIconButton::new(
                                     SharedString::from(format!("history-copy-{}", entry.id)),
                                     "icons/copy.svg",
                                 )

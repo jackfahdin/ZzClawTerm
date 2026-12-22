@@ -2,7 +2,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use gpui::{Entity, Subscription};
-use zzclawterm_ui::questionnaire::NyaQuestionnaireState;
+use zzclawterm_ui::questionnaire::ZzClawQuestionnaireState;
 
 use zzclawterm_core::ai::harness::{
     AgentPlan, AgentQuestion, AgentRequestContext, AgentRun, AgentRunStatus, AgentToolCall,
@@ -29,7 +29,7 @@ pub(super) struct NativeRunState {
 }
 
 pub(in crate::features) struct NativeQuestionnaire {
-    pub state: Entity<NyaQuestionnaireState>,
+    pub state: Entity<ZzClawQuestionnaireState>,
     pub _subscription: Subscription,
 }
 
@@ -356,7 +356,7 @@ impl AiFeatureState {
 
     pub(in crate::features) fn native_questionnaire(
         &self,
-    ) -> Option<Entity<NyaQuestionnaireState>> {
+    ) -> Option<Entity<ZzClawQuestionnaireState>> {
         let native = self
             .agent
             .native

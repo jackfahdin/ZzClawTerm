@@ -1,8 +1,8 @@
 use gpui::{AnyElement, IntoElement, SharedString, div, prelude::*, px, relative, rgb, svg};
 use zzclawterm_ui::sizing::UiMetrics;
 use zzclawterm_ui::{
-    NyaButton, NyaButtonVariant, NyaIconButton, NyaPopover, NyaPopoverAlign, NyaPopoverPlacement,
-    NyaScrollable, NyaSelectableText, NyaTooltip, ThemePalette,
+    ZzClawButton, ZzClawButtonVariant, ZzClawIconButton, ZzClawPopover, ZzClawPopoverAlign, ZzClawPopoverPlacement,
+    ZzClawScrollable, ZzClawSelectableText, ZzClawTooltip, ThemePalette,
 };
 use rust_i18n::t;
 
@@ -34,7 +34,7 @@ pub(super) fn queue_row(
     {
         let paused = job.status == QueueStatus::Paused;
         actions = actions.child(
-            NyaIconButton::new(
+            ZzClawIconButton::new(
                 format!("fm-pause-{}", job.id),
                 if paused {
                     "icons/transfer/play.svg"
@@ -64,7 +64,7 @@ pub(super) fn queue_row(
         QueueStatus::Queued | QueueStatus::Running | QueueStatus::Paused
     ) {
         actions = actions.child(
-            NyaIconButton::new(format!("fm-cancel-{}", job.id), "icons/close.svg")
+            ZzClawIconButton::new(format!("fm-cancel-{}", job.id), "icons/close.svg")
                 .metrics(metrics)
                 .size(px(28.))
                 .icon_size(px(14.))
@@ -74,13 +74,13 @@ pub(super) fn queue_row(
     }
     if matches!(job.status, QueueStatus::Failed | QueueStatus::Cancelled) && job.can_retry {
         actions = actions.child(
-            NyaButton::new(
+            ZzClawButton::new(
                 format!("fm-retry-{}", job.id),
                 t!("fileTransfer.retry").to_string(),
             )
             .small()
             .metrics(metrics)
-            .variant(NyaButtonVariant::Ghost)
+            .variant(ZzClawButtonVariant::Ghost)
             .on_click(on_action(handler, QueueAction::Retry(job.id.clone()))),
         );
     }
@@ -149,9 +149,9 @@ pub(super) fn queue_row(
                         })
                         .when(job.status == QueueStatus::Failed, |view| {
                             view.child(
-                                NyaPopover::new(
+                                ZzClawPopover::new(
                                     format!("fm-job-details-{}", job.id),
-                                    NyaIconButton::new(
+                                    ZzClawIconButton::new(
                                         format!("fm-job-details-trigger-{}", job.id),
                                         "icons/info.svg",
                                     )
@@ -173,14 +173,14 @@ pub(super) fn queue_row(
                                                 .w_full()
                                                 .max_h(px(220.))
                                                 .overflow_scrollbar()
-                                                .child(NyaSelectableText::new(
+                                                .child(ZzClawSelectableText::new(
                                                     format!("fm-job-detail-text-{}", job.id),
                                                     job.tooltip.clone(),
                                                 )),
                                         ),
                                 )
-                                .placement(NyaPopoverPlacement::Top)
-                                .align(NyaPopoverAlign::End),
+                                .placement(ZzClawPopoverPlacement::Top)
+                                .align(ZzClawPopoverAlign::End),
                             )
                         })
                         .child(div().min_w_0().truncate().child(status_label)),
@@ -251,7 +251,7 @@ pub(super) fn queue_row(
         .border_b_1()
         .border_color(rgb(palette.border))
         .hover(|style| style.bg(rgb(palette.hover)))
-        .tooltip(move |window, cx| NyaTooltip::new(job.tooltip.clone()).build(window, cx))
+        .tooltip(move |window, cx| ZzClawTooltip::new(job.tooltip.clone()).build(window, cx))
         .child(zzclawterm_ui::icons::transfer_entry_icon(
             palette,
             &job.name,

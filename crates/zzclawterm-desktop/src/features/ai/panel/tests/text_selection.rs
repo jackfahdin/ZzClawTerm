@@ -6,7 +6,7 @@ use gpui::{
     ParentElement as _, Render, Styled as _, TestAppContext, VisualTestContext, div, point, px,
 };
 use zzclawterm_core::{AiMessage, AiMessageRole};
-use zzclawterm_ui::text::NyaTextState;
+use zzclawterm_ui::text::ZzClawTextState;
 
 use super::{chat_card, compact_app, compact_draw, edit_panel_snapshot, transcript_message};
 use crate::features::ZzClawTermApp;
@@ -72,7 +72,7 @@ fn load_message(app: &Entity<ZzClawTermApp>, vcx: &mut VisualTestContext, text: 
     load_messages(app, vcx, vec![message]);
 }
 
-fn message_state(app: &Entity<ZzClawTermApp>, vcx: &mut VisualTestContext) -> NyaTextState {
+fn message_state(app: &Entity<ZzClawTermApp>, vcx: &mut VisualTestContext) -> ZzClawTextState {
     vcx.update(|_, cx| {
         app.read(cx)
             .ai_panel

@@ -1802,7 +1802,7 @@ fn stored_password_placeholder_is_fixed_and_disappears_when_deleted_or_replaced(
 #[test]
 fn connection_password_removal_survives_submission_and_can_be_replaced() {
     use crate::models::ConnectionPasswordEdit;
-    use zzclawterm_ui::NyaInputEvent;
+    use zzclawterm_ui::ZzClawInputEvent;
 
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
@@ -1816,7 +1816,7 @@ fn connection_password_removal_survives_submission_and_can_be_replaced() {
         let input = &app.connection_state.editor_fields()[&ConnectionEditorField::Password];
         assert!(input.read(cx).value(cx).is_empty());
         assert!(input.read(cx).is_masked());
-        input.update(cx, |_, cx| cx.emit(NyaInputEvent::Submitted(String::new())));
+        input.update(cx, |_, cx| cx.emit(ZzClawInputEvent::Submitted(String::new())));
     });
     cx.update_entity(&app, |app, cx| {
         let draft = app.connection_state.active_editor_draft().unwrap();
@@ -1834,7 +1834,7 @@ fn connection_password_removal_survives_submission_and_can_be_replaced() {
             .set_editor_password_edit(ConnectionPasswordEdit::Remove, cx);
         let input = &app.connection_state.editor_fields()[&ConnectionEditorField::Password];
         input.update(cx, |_, cx| {
-            cx.emit(NyaInputEvent::Changed(" new ".to_string()))
+            cx.emit(ZzClawInputEvent::Changed(" new ".to_string()))
         });
     });
     cx.update_entity(&app, |app, cx| {
@@ -1842,7 +1842,7 @@ fn connection_password_removal_survives_submission_and_can_be_replaced() {
         assert_eq!(draft.password_edit, ConnectionPasswordEdit::Replace);
         assert_eq!(draft.password.expose_secret(), " new ");
         let input = &app.connection_state.editor_fields()[&ConnectionEditorField::Password];
-        input.update(cx, |_, cx| cx.emit(NyaInputEvent::Changed(String::new())));
+        input.update(cx, |_, cx| cx.emit(ZzClawInputEvent::Changed(String::new())));
     });
     cx.update_entity(&app, |app, _| {
         let draft = app.connection_state.active_editor_draft().unwrap();
@@ -2396,7 +2396,7 @@ fn asset_snapshots_reuse_records_and_invalidate_for_catalog_and_view_changes() {
         assert!(!Arc::ptr_eq(&first, &sorted));
         assert_eq!(sorted[0].connection.name, "Child");
         app.start_workspace.search_field().update(cx, |_, cx| {
-            cx.emit(zzclawterm_ui::NyaInputEvent::Changed("Child".to_string()));
+            cx.emit(zzclawterm_ui::ZzClawInputEvent::Changed("Child".to_string()));
         });
     });
     cx.update_entity(&app, |app, _| {

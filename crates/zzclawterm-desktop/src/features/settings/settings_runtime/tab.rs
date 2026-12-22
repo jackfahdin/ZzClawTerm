@@ -160,7 +160,7 @@ impl ZzClawTermApp {
 #[cfg(test)]
 mod tests {
     use gpui::{AppContext as _, TestAppContext};
-    use zzclawterm_ui::NyaDialogWindowExt as _;
+    use zzclawterm_ui::ZzClawDialogWindowExt as _;
 
     use crate::features::test_support::app_with_visible_local_session;
     use crate::models::{NavItem, WorkspaceTabId};

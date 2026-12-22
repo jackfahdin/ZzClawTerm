@@ -6,7 +6,7 @@ use std::sync::{
 use gpui::Entity;
 use zzclawterm_core::SshKey;
 use zzclawterm_transport::ssh_keys::SshPrivateKeyFormat;
-use zzclawterm_ui::{NyaDialogHandle, NyaInputState};
+use zzclawterm_ui::{ZzClawDialogHandle, ZzClawInputState};
 
 pub(in crate::features) struct KeySummary {
     pub name: String,
@@ -15,9 +15,9 @@ pub(in crate::features) struct KeySummary {
 }
 
 pub(in crate::features) struct KeyTools {
-    pub dialog: NyaDialogHandle,
+    pub dialog: ZzClawDialogHandle,
     pub active: Arc<AtomicBool>,
-    pub password: Entity<NyaInputState>,
+    pub password: Entity<ZzClawInputState>,
     pub format: SshPrivateKeyFormat,
     pub busy: bool,
     pub error: Option<String>,

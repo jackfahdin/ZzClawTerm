@@ -3,7 +3,7 @@ use rust_i18n::t;
 use gpui::{AnyElement, Context, FontWeight, IntoElement, Window, div, prelude::*, px, rgb};
 use zzclawterm_core::packaging;
 use zzclawterm_core::runtime::RuntimeMode;
-use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaDialogWindowExt as _};
+use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawDialogWindowExt as _};
 
 use crate::features::ZzClawTermApp;
 use crate::features::shell::gpui_code_font_family;
@@ -158,21 +158,21 @@ impl ZzClawTermApp {
                                     .child(t!("about.supportInfo")),
                             )
                             .child(
-                                NyaButton::new("about-copy-support", t!("about.copySupportInfo"))
+                                ZzClawButton::new("about-copy-support", t!("about.copySupportInfo"))
                                     .icon("icons/copy.svg")
                                     .small()
-                                    .variant(NyaButtonVariant::Ghost)
+                                    .variant(ZzClawButtonVariant::Ghost)
                                     .tooltip(t!("about.copySupportInfo"))
                                     .on_click(cx.listener(move |_, _, window, cx| {
                                         use zzclawterm_ui::notification::{
-                                            NyaNotificationKind, NyaNotificationWindowExt as _,
+                                            ZzClawNotificationKind, ZzClawNotificationWindowExt as _,
                                         };
                                         cx.write_to_clipboard(gpui::ClipboardItem::new_string(
                                             support_info.clone(),
                                         ));
                                         window.notify_operation(
                                             "support-info-copied",
-                                            NyaNotificationKind::Success,
+                                            ZzClawNotificationKind::Success,
                                             t!("about.supportInfoCopied"),
                                             cx,
                                         );
@@ -214,7 +214,7 @@ impl ZzClawTermApp {
                     .gap_3()
                     .child(
                         div().flex_1().min_w_0().child(
-                            NyaButton::new("about-website", t!("about.website"))
+                            ZzClawButton::new("about-website", t!("about.website"))
                                 .small()
                                 .full_width()
                                 .on_click(cx.listener(|this, _, _, cx| {
@@ -224,7 +224,7 @@ impl ZzClawTermApp {
                     )
                     .child(
                         div().flex_1().min_w_0().child(
-                            NyaButton::new("about-issues", t!("about.issues"))
+                            ZzClawButton::new("about-issues", t!("about.issues"))
                                 .small()
                                 .full_width()
                                 .on_click(cx.listener(|this, _, _, cx| {

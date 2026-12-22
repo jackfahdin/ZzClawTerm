@@ -10,7 +10,7 @@ use gpui::{
     px, relative, rgb, rgba, svg,
 };
 use zzclawterm_core::SavedConnection;
-use zzclawterm_ui::NyaInput;
+use zzclawterm_ui::ZzClawInput;
 
 use crate::details::{ConnectionDetailRow, connection_detail_rows, connection_share_text};
 use crate::forms::connection_tree_indent_px;
@@ -308,7 +308,7 @@ fn connection_group_editor_input_box(
                 .flex_1()
                 .h_full()
                 .text_color(rgb(palette.text))
-                .child(NyaInput::new(&field).text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)),
+                .child(ZzClawInput::new(&field).text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)),
         )
         .into_any_element()
 }

@@ -16,8 +16,8 @@ use zzclawterm_remote_ops::ascend_npu::RemoteNpuOverview;
 use zzclawterm_remote_ops::gpu::RemoteGpuOverview;
 use zzclawterm_remote_ops::stats::RemoteStats;
 use zzclawterm_ui::{
-    ChildWindowSlot, NyaInputEvent, NyaInputState, NyaSelectEvent, NyaSelectOption, NyaSelectState,
-    NyaWindowHandle,
+    ChildWindowSlot, ZzClawInputEvent, ZzClawInputState, ZzClawSelectEvent, ZzClawSelectOption, ZzClawSelectState,
+    ZzClawWindowHandle,
 };
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
@@ -103,10 +103,10 @@ struct AssetColumnResize {
 
 pub(in crate::features) struct StartWorkspaceFeatureState {
     mode: StartWorkspaceMode,
-    search_field: Entity<NyaInputState>,
+    search_field: Entity<ZzClawInputState>,
     search: String,
     _search_subscription: Subscription,
-    group_select: Entity<NyaSelectState>,
+    group_select: Entity<ZzClawSelectState>,
     _group_subscription: Subscription,
     filters: HashSet<AssetFilterKey>,
     selected_group_id: Option<String>,
@@ -148,38 +148,38 @@ impl StartWorkspaceFeatureState {
         cx: &mut Context<ZzClawTermApp>,
     ) -> Self {
         let search_field = cx.new(|cx| {
-            NyaInputState::new(cx, String::new())
+            ZzClawInputState::new(cx, String::new())
                 .placeholder(rust_i18n::t!("assets.searchPlaceholder"))
         });
         let search_subscription = cx.subscribe(
             &search_field,
-            |app: &mut ZzClawTermApp, _, event: &NyaInputEvent, cx| {
-                if let NyaInputEvent::Changed(value) | NyaInputEvent::Submitted(value) = event {
+            |app: &mut ZzClawTermApp, _, event: &ZzClawInputEvent, cx| {
+                if let ZzClawInputEvent::Changed(value) | ZzClawInputEvent::Submitted(value) = event {
                     app.start_workspace.search = value.clone();
                     cx.notify();
                 }
             },
         );
 
-        let mut options = vec![NyaSelectOption::new("", rust_i18n::t!("assets.title"))];
+        let mut options = vec![ZzClawSelectOption::new("", rust_i18n::t!("assets.title"))];
         options.extend(
             build_group_options(groups, &rust_i18n::t!("assets.title"))
                 .into_iter()
                 .map(|option| {
-                    NyaSelectOption::new(option.group.id, option.path)
+                    ZzClawSelectOption::new(option.group.id, option.path)
                         .search_text(option.search_text)
                 }),
         );
         let group_select = cx.new(|cx| {
-            NyaSelectState::new(cx, options, Some(String::new()))
+            ZzClawSelectState::new(cx, options, Some(String::new()))
                 .placeholder(rust_i18n::t!("assets.groupPickerPlaceholder"))
                 .search_placeholder(rust_i18n::t!("assets.groupPickerPlaceholder"))
                 .searchable(true)
         });
         let group_subscription = cx.subscribe(
             &group_select,
-            |app: &mut ZzClawTermApp, _, event: &NyaSelectEvent, cx| {
-                let NyaSelectEvent::Changed(value) = event;
+            |app: &mut ZzClawTermApp, _, event: &ZzClawSelectEvent, cx| {
+                let ZzClawSelectEvent::Changed(value) = event;
                 app.start_workspace.selected_group_id =
                     value.clone().filter(|value| !value.is_empty());
                 cx.notify();
@@ -448,7 +448,7 @@ impl StartWorkspaceFeatureState {
         self.asset_batch.set_bool_value(field, value);
     }
 
-    pub fn asset_batch_window_handle(&self) -> Option<NyaWindowHandle> {
+    pub fn asset_batch_window_handle(&self) -> Option<ZzClawWindowHandle> {
         self.asset_batch.window().handle()
     }
 
@@ -468,7 +468,7 @@ impl StartWorkspaceFeatureState {
         self.asset_batch.window_mut().cancel_open();
     }
 
-    pub fn finish_asset_batch_window_open(&mut self, handle: NyaWindowHandle) {
+    pub fn finish_asset_batch_window_open(&mut self, handle: ZzClawWindowHandle) {
         self.asset_batch.window_mut().finish_open(handle);
     }
 
@@ -501,10 +501,10 @@ impl StartWorkspaceFeatureState {
         &self.visible_records
     }
 
-    pub fn search_field(&self) -> Entity<NyaInputState> {
+    pub fn search_field(&self) -> Entity<ZzClawInputState> {
         self.search_field.clone()
     }
-    pub fn group_select(&self) -> Entity<NyaSelectState> {
+    pub fn group_select(&self) -> Entity<ZzClawSelectState> {
         self.group_select.clone()
     }
     pub fn sync_group_options(&mut self, groups: &[Group], cx: &mut Context<ZzClawTermApp>) {
@@ -525,12 +525,12 @@ impl StartWorkspaceFeatureState {
             self.sync_selected_group(cx);
             return;
         }
-        let mut options = vec![NyaSelectOption::new("", rust_i18n::t!("assets.title"))];
+        let mut options = vec![ZzClawSelectOption::new("", rust_i18n::t!("assets.title"))];
         options.extend(
             build_group_options(groups, &rust_i18n::t!("assets.title"))
                 .into_iter()
                 .map(|option| {
-                    NyaSelectOption::new(option.group.id, option.path)
+                    ZzClawSelectOption::new(option.group.id, option.path)
                         .search_text(option.search_text)
                 }),
         );

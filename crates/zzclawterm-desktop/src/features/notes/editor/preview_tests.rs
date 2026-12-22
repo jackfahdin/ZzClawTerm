@@ -1,7 +1,7 @@
 use gpui::{AppContext as _, TestAppContext};
 use zzclawterm_core::{AppRuntime, NoteDocument, RuntimeMode};
 use zzclawterm_notes_gpui::editor::NoteViewMode;
-use zzclawterm_ui::{NyaDocumentEditorEvent, nya_root};
+use zzclawterm_ui::{ZzClawDocumentEditorEvent, nya_root};
 
 use super::NoteEditor;
 use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
@@ -60,7 +60,7 @@ fn markdown_preview_follows_edits_and_survives_note_view_mode_changes() {
     let surface = editor.read_with(vcx, |editor, _| editor.editor.clone());
     surface.update(vcx, |surface, cx| {
         surface.set_content("# Updated 中文", cx);
-        cx.emit(NyaDocumentEditorEvent::Changed("# Updated 中文".into()));
+        cx.emit(ZzClawDocumentEditorEvent::Changed("# Updated 中文".into()));
     });
     vcx.run_until_parked();
     editor.read_with(vcx, |editor, _| {
@@ -95,7 +95,7 @@ fn markdown_preview_follows_edits_and_survives_note_view_mode_changes() {
     let script = "```bash\necho first\necho second\n```";
     surface.update(vcx, |surface, cx| {
         surface.set_content(script, cx);
-        cx.emit(NyaDocumentEditorEvent::Changed(script.into()));
+        cx.emit(ZzClawDocumentEditorEvent::Changed(script.into()));
     });
     editor.update(vcx, |editor, cx| {
         editor.layout.mode = NoteViewMode::Preview;
@@ -121,7 +121,7 @@ fn markdown_preview_follows_edits_and_survives_note_view_mode_changes() {
     }
     surface.update(vcx, |surface, cx| {
         surface.set_content("plain note", cx);
-        cx.emit(NyaDocumentEditorEvent::Changed("plain note".into()));
+        cx.emit(ZzClawDocumentEditorEvent::Changed("plain note".into()));
     });
     vcx.run_until_parked();
     assert!(vcx.debug_bounds("note-target-selector").is_none());

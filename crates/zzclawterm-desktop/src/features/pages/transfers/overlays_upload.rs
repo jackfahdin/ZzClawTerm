@@ -6,7 +6,7 @@ use gpui::{
     ParentElement as _, SharedString, StatefulInteractiveElement as _, Styled as _, Window, div,
     px, rgb, svg,
 };
-use zzclawterm_ui::{NyaScrollable, NyaTooltip};
+use zzclawterm_ui::{ZzClawScrollable, ZzClawTooltip};
 
 use crate::features::ZzClawTermApp;
 use crate::models::{TransferBrowserUploadMenuState, TransferPathPromptKind};
@@ -165,7 +165,7 @@ fn upload_menu_item(
         .tooltip(move |window, cx| {
             // GPUI needs an element ID to expose the hint to screen readers.
             let hint = tooltip.clone();
-            NyaTooltip::element(move |_, _| gpui::Text::new("upload-scope".into(), hint.clone()))
+            ZzClawTooltip::element(move |_, _| gpui::Text::new("upload-scope".into(), hint.clone()))
                 .build(window, cx)
         })
         .hover(|this| {

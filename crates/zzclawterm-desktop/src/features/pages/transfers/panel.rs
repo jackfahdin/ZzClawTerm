@@ -12,7 +12,7 @@ use gpui::{
 use zzclawterm_core::TransferBrowserViewMode;
 use zzclawterm_files::file_browser::listing::{FileBrowserSortColumn, FileBrowserSortDirection};
 use zzclawterm_files::sftp::SftpFileEntry;
-use zzclawterm_ui::NyaInputState;
+use zzclawterm_ui::ZzClawInputState;
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::Arc;
 
@@ -82,11 +82,11 @@ pub(in crate::features) struct TransferBrowserPresentation {
     pub cwd_tracking: crate::models::transfer_ui::TransferCwdTracking,
     pub connection_id: Option<String>,
     /// Built where the field is revealed, never in render.
-    pub search_field: Option<Entity<NyaInputState>>,
-    pub path_field: Option<Entity<NyaInputState>>,
+    pub search_field: Option<Entity<ZzClawInputState>>,
+    pub path_field: Option<Entity<ZzClawInputState>>,
     /// Built where the rename dialog opens, so the virtualised row builder can show
     /// the field without being able to create one.
-    pub rename_field: Option<Entity<NyaInputState>>,
+    pub rename_field: Option<Entity<ZzClawInputState>>,
     pub show_hidden_files: bool,
 }
 
@@ -1420,8 +1420,8 @@ mod tests {
             assert!(app.read(cx).transfer.browser_view().search.is_empty());
             cx.write_to_clipboard(gpui::ClipboardItem::new_string("/pasted path".to_string()));
         });
-        vcx.dispatch_action(zzclawterm_ui::NyaSelectAll);
-        vcx.dispatch_action(zzclawterm_ui::NyaPaste);
+        vcx.dispatch_action(zzclawterm_ui::ZzClawSelectAll);
+        vcx.dispatch_action(zzclawterm_ui::ZzClawPaste);
         vcx.run_until_parked();
         vcx.update(|_, cx| {
             assert_eq!(
@@ -3161,7 +3161,7 @@ mod tests {
         use zzclawterm_files::sftp_transfer_types::{
             SftpDuplicateDecision, SftpDuplicateRequest, SftpTransferDirection,
         };
-        use zzclawterm_ui::{NyaDialogWindowExt as _, nya_root};
+        use zzclawterm_ui::{ZzClawDialogWindowExt as _, nya_root};
 
         let test_dir = TestConfigDir::new("zzclawterm-transfer-duplicate");
         let mut cx = TestAppContext::single();
@@ -3320,7 +3320,7 @@ mod tests {
         use zzclawterm_files::sftp_transfer_types::{
             SftpDuplicateDecision, SftpDuplicateRequest, SftpTransferDirection,
         };
-        use zzclawterm_ui::{NyaDialogWindowExt as _, nya_root};
+        use zzclawterm_ui::{ZzClawDialogWindowExt as _, nya_root};
 
         let test_dir = TestConfigDir::new("zzclawterm-transfer-duplicate-batch");
         let mut cx = TestAppContext::single();

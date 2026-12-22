@@ -2,7 +2,7 @@
 use std::ops::Range;
 
 use gpui::{Bounds, FocusHandle, Pixels, ScrollHandle};
-use zzclawterm_ui::markdown::navigation::NyaMarkdownLayout;
+use zzclawterm_ui::markdown::navigation::ZzClawMarkdownLayout;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(super) enum NoteSurface {
@@ -92,7 +92,7 @@ pub(super) fn effective_split_fraction(percent: u8, width: f32) -> f32 {
 pub(super) struct NoteNavigationState {
     pub preview_scroll: ScrollHandle,
     pub outline_scroll: ScrollHandle,
-    pub preview_layout: Option<NyaMarkdownLayout>,
+    pub preview_layout: Option<ZzClawMarkdownLayout>,
     pub blocks: Vec<ScrollBlock>,
     pub source_layout_version: Option<u64>,
     pub driver: NoteSurface,

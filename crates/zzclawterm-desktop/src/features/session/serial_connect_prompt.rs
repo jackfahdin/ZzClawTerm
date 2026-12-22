@@ -9,7 +9,7 @@
 use gpui::{Context, Window};
 use zzclawterm_core::SavedConnection;
 use zzclawterm_core::models::connection::SerialConnectPrompt;
-use zzclawterm_ui::NyaDialogWindowExt as _;
+use zzclawterm_ui::ZzClawDialogWindowExt as _;
 use rust_i18n::t;
 
 use crate::features::ZzClawTermApp;

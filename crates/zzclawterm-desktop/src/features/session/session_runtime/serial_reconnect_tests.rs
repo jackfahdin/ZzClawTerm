@@ -7,7 +7,7 @@ use std::time::Duration;
 
 use gpui::{Entity, TestAppContext};
 use zzclawterm_transport::{SerialSessionConfig, TelnetSessionConfig};
-use zzclawterm_ui::NyaDialogWindowExt as _;
+use zzclawterm_ui::ZzClawDialogWindowExt as _;
 
 use super::serial_prompt_tests::{fail_serial_reconnect, hosted, prepare_serial_reconnect};
 use crate::features::ZzClawTermApp;

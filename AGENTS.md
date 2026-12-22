@@ -154,7 +154,7 @@ must include explicit conversion logic and tests.
   the three business crates must not depend on each other.
 * `crates/zzclawterm-ui`: shared GPUI theme tokens, the `gpui-kit`
   integration boundary, static icon catalogs/resolvers/rendering, and reusable
-  ZzClawTerm presentation and interaction widgets. `NyaMarkdown` owns shared Markdown
+  ZzClawTerm presentation and interaction widgets. `ZzClawMarkdown` owns shared Markdown
   presentation; desktop owns persistent preview text states. Notes and file previews
   use its HTTPS-only image-source policy; other callers retain their existing policy.
   `presentation` owns stateless menu rows and panel
@@ -294,7 +294,7 @@ use the wrappers exposed by `zzclawterm-ui`. That crate owns the
 `gpui-kit` integration, theme mapping, and stable ZzClawTerm component API;
 desktop feature modules must not depend directly on `gpui-kit`.
 
-Ordinary text inputs should use `zzclawterm-ui::NyaInput` and `NyaInputState`,
+Ordinary text inputs should use `zzclawterm-ui::ZzClawInput` and `ZzClawInputState`,
 either owned by a focused feature or through the id-keyed registry in
 `features/text_inputs.rs`. Do not add hand-painted ordinary text inputs.
 
@@ -307,7 +307,7 @@ handlers must not immediately steal focus from a field. Keep controls usable
 with keyboard navigation and ensure overlays and child windows restore focus
 predictably.
 
-GPUI's `overflow_y_scroll()` enables scrolling but paints nothing, and `scrollbar_width` only reserves gutter space, so use `NyaScrollable` (the `ScrollableElement` trait re-exported by `zzclawterm-ui`):
+GPUI's `overflow_y_scroll()` enables scrolling but paints nothing, and `scrollbar_width` only reserves gutter space, so use `ZzClawScrollable` (the `ScrollableElement` trait re-exported by `zzclawterm-ui`):
 
 * In-flow containers: use `overflow_*_scrollbar()` instead of
   `overflow_*_scroll()`, and do not also reserve a `scrollbar_width` gutter -

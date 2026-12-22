@@ -1,7 +1,7 @@
 use gpui::{
     Context, InteractiveElement as _, IntoElement, ParentElement as _, Styled as _, div, px, rgb,
 };
-use zzclawterm_ui::NyaCheckbox;
+use zzclawterm_ui::ZzClawCheckbox;
 use rust_i18n::t;
 
 use crate::features::{ZzClawTermApp, shell::gpui_code_font_family};
@@ -21,7 +21,7 @@ impl ZzClawTermApp {
         let app = cx.weak_entity();
         let toggle = move |id: &str, label: String, mask: u32| {
             let app = app.clone();
-            let checkbox = NyaCheckbox::new(id.to_string())
+            let checkbox = ZzClawCheckbox::new(id.to_string())
                 .checked(mode & mask != 0)
                 .on_click(move |_, _, cx| {
                     let _ = app.update(cx, |app, cx| {

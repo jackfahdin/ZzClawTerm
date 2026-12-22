@@ -3,7 +3,7 @@ pub(super) mod work;
 use gpui::{AppContext as _, Context, Window};
 use zzclawterm_core::{SecretString, SshKey};
 use zzclawterm_transport::ssh_keys::SshPrivateKeyFormat;
-use zzclawterm_ui::{NyaDialogWindowExt as _, NyaInputKind, NyaInputState};
+use zzclawterm_ui::{ZzClawDialogWindowExt as _, ZzClawInputKind, ZzClawInputState};
 use rust_i18n::t;
 use std::sync::{Arc, atomic::AtomicBool};
 
@@ -53,7 +53,7 @@ impl ZzClawTermApp {
         {
             return;
         }
-        let password = cx.new(|cx| NyaInputState::new(cx, "").kind(NyaInputKind::Secret));
+        let password = cx.new(|cx| ZzClawInputState::new(cx, "").kind(ZzClawInputKind::Secret));
         let active = Arc::new(AtomicBool::new(true));
         let identity = active.clone();
         let title = t!("securityAuth.exportKey");

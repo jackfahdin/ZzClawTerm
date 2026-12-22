@@ -1,6 +1,6 @@
 use gpui::{App, ClickEvent, FontWeight, IntoElement, Window, div, prelude::*, px, rgb, svg};
 use zzclawterm_core::CloudSyncHistoryEntry;
-use zzclawterm_ui::{NyaButton, NyaButtonVariant};
+use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant};
 use rust_i18n::t;
 
 use crate::features::formatting::{
@@ -35,7 +35,7 @@ pub(in crate::features) fn cloud_sync_history_row(
         .flex_wrap()
         .gap_1()
         .child(
-            NyaButton::new(
+            ZzClawButton::new(
                 format!("sync-history-toggle-{}", entry.id),
                 if expanded {
                     t!("settings.historyHideDetails")
@@ -43,18 +43,18 @@ pub(in crate::features) fn cloud_sync_history_row(
                     t!("settings.historyViewDetails")
                 },
             )
-            .variant(NyaButtonVariant::Ghost)
+            .variant(ZzClawButtonVariant::Ghost)
             .compact()
             .small()
             .on_click(on_toggle),
         )
         .when(expanded, |this| {
             this.child(
-                NyaButton::new(
+                ZzClawButton::new(
                     format!("sync-history-copy-{}", entry.id),
                     t!("settings.syncHistory.copyDetails"),
                 )
-                .variant(NyaButtonVariant::Ghost)
+                .variant(ZzClawButtonVariant::Ghost)
                 .compact()
                 .small()
                 .on_click(on_copy),

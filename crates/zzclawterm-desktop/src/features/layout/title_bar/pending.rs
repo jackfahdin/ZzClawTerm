@@ -1,5 +1,5 @@
 use gpui::{AnyElement, Context, IntoElement, Window, div, px};
-use zzclawterm_ui::{NyaDropdownMenu, NyaMenuItem};
+use zzclawterm_ui::{ZzClawDropdownMenu, ZzClawMenuItem};
 use rust_i18n::t;
 
 use crate::features::ZzClawTermApp;
@@ -40,7 +40,7 @@ impl ZzClawTermApp {
             return div().into_any_element();
         }
         let owner = cx.weak_entity();
-        NyaDropdownMenu::new("workspace-pending-requests")
+        ZzClawDropdownMenu::new("workspace-pending-requests")
             .label(t!("workspaceLayout.pendingRequests", count = count))
             .icon("icons/ai.svg")
             .min_width(px(240.))
@@ -70,7 +70,7 @@ impl ZzClawTermApp {
                                 );
                             }
                             items.push(
-                                NyaMenuItem::action(format!(
+                                ZzClawMenuItem::action(format!(
                                     "{owner_label} · {}",
                                     details.join(" · ")
                                 ))
@@ -84,7 +84,7 @@ impl ZzClawTermApp {
                         let external = app.mcp_pending_approval_requests().len();
                         if external > 0 {
                             items.push(
-                                NyaMenuItem::action(t!(
+                                ZzClawMenuItem::action(t!(
                                     "workspaceLayout.pendingExternal",
                                     count = external
                                 ))

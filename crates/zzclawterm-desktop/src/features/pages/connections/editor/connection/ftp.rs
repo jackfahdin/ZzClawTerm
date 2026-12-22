@@ -8,7 +8,7 @@ use gpui::{
 };
 
 use crate::features::{ZzClawTermApp, connections::ConnectionEditorToggle};
-use zzclawterm_ui::NyaRadioGroup;
+use zzclawterm_ui::ZzClawRadioGroup;
 
 use super::super::super::list::{
     ConnectionEditorRenderContext, connection_editor_select, editor_field, editor_stepper_field,
@@ -121,7 +121,7 @@ fn ftp_charset(
                 .child(t!("dialog.filenameEncodingTitle")),
         )
         .child(
-            NyaRadioGroup::new("connection-editor-ftp-filename-encoding-mode")
+            ZzClawRadioGroup::new("connection-editor-ftp-filename-encoding-mode")
                 .items([
                     t!("dialog.filenameEncodingAuto"),
                     t!("dialog.filenameEncodingForceUtf8"),

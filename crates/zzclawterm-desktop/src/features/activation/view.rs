@@ -1,5 +1,5 @@
 use gpui::{Context, IntoElement as _, ParentElement as _, Styled as _, Window, div};
-use zzclawterm_ui::{NyaButton, NyaDialogWindowExt as _, NyaScrollable as _};
+use zzclawterm_ui::{ZzClawButton, ZzClawDialogWindowExt as _, ZzClawScrollable as _};
 
 use super::state::ExternalDialog;
 use crate::features::ZzClawTermApp;
@@ -27,7 +27,7 @@ impl ZzClawTermApp {
                     .child(rust_i18n::t!("externalOpen.matchDescription").to_string());
                 for (index, connection) in connections.into_iter().enumerate() {
                     content = content.child(
-                        NyaButton::new(
+                        ZzClawButton::new(
                             format!("external-match-{index}"),
                             format!("{} ({})", connection.name, connection.endpoint()),
                         )
@@ -40,7 +40,7 @@ impl ZzClawTermApp {
                 }
                 content
                     .child(
-                        NyaButton::new(
+                        ZzClawButton::new(
                             "external-temporary",
                             rust_i18n::t!("externalOpen.useTemporary"),
                         )

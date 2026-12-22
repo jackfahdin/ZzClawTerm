@@ -46,7 +46,7 @@ pub(in crate::features) struct PromptInputTarget {
     pub id: String,
     pub seed: String,
     pub echo: bool,
-    pub kind: zzclawterm_ui::NyaInputKind,
+    pub kind: zzclawterm_ui::ZzClawInputKind,
 }
 
 impl SessionPromptState {
@@ -352,9 +352,9 @@ impl SessionPromptState {
             seed: state.responses[index].clone(),
             echo: state.request.prompts[index].echo,
             kind: if index == 0 && state.request.otp_id.is_some() {
-                zzclawterm_ui::NyaInputKind::OneTimeCode
+                zzclawterm_ui::ZzClawInputKind::OneTimeCode
             } else {
-                zzclawterm_ui::NyaInputKind::Secret
+                zzclawterm_ui::ZzClawInputKind::Secret
             },
         })
     }
@@ -429,9 +429,9 @@ impl SessionPromptState {
                 echo: state.prompt.echo,
                 kind: match state.prompt.kind {
                     zzclawterm_transport::SshCredentialPromptKind::Password => {
-                        zzclawterm_ui::NyaInputKind::Password
+                        zzclawterm_ui::ZzClawInputKind::Password
                     }
-                    _ => zzclawterm_ui::NyaInputKind::Secret,
+                    _ => zzclawterm_ui::ZzClawInputKind::Secret,
                 },
             });
         }
@@ -443,9 +443,9 @@ impl SessionPromptState {
             seed: state.responses[index].clone(),
             echo: state.request.prompts[index].echo,
             kind: if index == 0 && state.request.otp_id.is_some() {
-                zzclawterm_ui::NyaInputKind::OneTimeCode
+                zzclawterm_ui::ZzClawInputKind::OneTimeCode
             } else {
-                zzclawterm_ui::NyaInputKind::Secret
+                zzclawterm_ui::ZzClawInputKind::Secret
             },
         })
     }

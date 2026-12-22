@@ -10,7 +10,7 @@ use zzclawterm_browser::{BrowserCommand, BrowserHelper};
 use zzclawterm_core::SavedConnection;
 use zzclawterm_core::browser::normalize_browser_url;
 use zzclawterm_store::StoreDomain;
-use zzclawterm_ui::{NyaInputEvent, NyaInputState};
+use zzclawterm_ui::{ZzClawInputEvent, ZzClawInputState};
 use rust_i18n::t;
 
 use crate::features::ZzClawTermApp;
@@ -212,7 +212,7 @@ impl ZzClawTermApp {
                         app.close_browser_tab(&id, cx);
                         let message = "Embedded browser is unavailable on this system; opened in the system browser. ZzClawTerm certificate settings do not apply.".to_string();
                         app.shell.set_status(message.clone());
-                        app.notify_operation("browser-connection", zzclawterm_ui::notification::NyaNotificationKind::Warning, message, cx);
+                        app.notify_operation("browser-connection", zzclawterm_ui::notification::ZzClawNotificationKind::Warning, message, cx);
                     }
                     Ok(Err(error)) | Err(error) => tab.error = Some(error),
                 }
@@ -318,14 +318,14 @@ impl ZzClawTermApp {
             .map(|tab| tab.url.clone())
             .unwrap_or_default();
         let address = cx.new(|cx| {
-            NyaInputState::new(cx, address_seed.clone())
+            ZzClawInputState::new(cx, address_seed.clone())
                 .submit_on_enter(true)
                 .placeholder(t!("browser.addressPlaceholder"))
         });
         let address_id = id.to_string();
         let instance = self.browser.get(id).map(|tab| tab.instance);
-        cx.subscribe(&address, move |app, _, event: &NyaInputEvent, cx| {
-            let NyaInputEvent::Submitted(text) = event else {
+        cx.subscribe(&address, move |app, _, event: &ZzClawInputEvent, cx| {
+            let ZzClawInputEvent::Submitted(text) = event else {
                 return;
             };
             if app.browser.get(&address_id).map(|tab| tab.instance) == instance {
@@ -432,14 +432,14 @@ impl ZzClawTermApp {
         tab.find_found = None;
         if tab.find_input.is_none() {
             let find = cx.new(|cx| {
-                NyaInputState::new(cx, query_seed)
+                ZzClawInputState::new(cx, query_seed)
                     .submit_on_enter(true)
                     .placeholder(t!("browser.findPlaceholder"))
             });
             let find_id = id.to_string();
             let instance = self.browser.get(id).map(|tab| tab.instance);
-            cx.subscribe(&find, move |app, _, event: &NyaInputEvent, cx| {
-                if let NyaInputEvent::Submitted(text) = event
+            cx.subscribe(&find, move |app, _, event: &ZzClawInputEvent, cx| {
+                if let ZzClawInputEvent::Submitted(text) = event
                     && app.browser.get(&find_id).map(|tab| tab.instance) == instance
                 {
                     app.find_in_browser_tab(&find_id, text, true, cx);

@@ -8,7 +8,7 @@ use zzclawterm_core::command_draft::{DraftOrigin, DraftProvenance};
 use zzclawterm_core::hex_document::{HexCopyFormat, format_hex};
 use zzclawterm_core::send_command::{SendCommandStatistics, TextSendStatistics};
 use zzclawterm_transport::SessionKind;
-use zzclawterm_ui::hex_editor::NyaHexEditorState;
+use zzclawterm_ui::hex_editor::ZzClawHexEditorState;
 
 #[cfg(test)]
 use crate::send_command::SendCommandControlFocus;
@@ -66,7 +66,7 @@ struct SendCommandComposerState {
         )>,
     >,
     provenance: DraftProvenance,
-    hex: Entity<NyaHexEditorState>,
+    hex: Entity<ZzClawHexEditorState>,
 }
 
 impl SendCommandComposerState {
@@ -135,7 +135,7 @@ pub(in crate::features) struct SendCommandPresentationState {
     pub tab_id: SendCommandTabId,
     pub draft: String,
     pub provenance: DraftProvenance,
-    pub hex: Entity<NyaHexEditorState>,
+    pub hex: Entity<ZzClawHexEditorState>,
     pub viewport_width: f32,
     pub data_type: SendCommandDataType,
     pub interpret_escapes: bool,

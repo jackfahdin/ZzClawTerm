@@ -11,9 +11,9 @@ use rust_i18n::t;
 use crate::presentation::AiAgentStepView;
 use crate::presentation::AiCommandPhase;
 use zzclawterm_ui::chat::running_indicator;
-use zzclawterm_ui::notification::{NyaNotificationKind, NyaNotificationWindowExt as _};
+use zzclawterm_ui::notification::{ZzClawNotificationKind, ZzClawNotificationWindowExt as _};
 use zzclawterm_ui::{
-    NyaButton, NyaButtonVariant, NyaDropdownMenu, NyaIconButton, NyaMenuAnchor, NyaMenuItem,
+    ZzClawButton, ZzClawButtonVariant, ZzClawDropdownMenu, ZzClawIconButton, ZzClawMenuAnchor, ZzClawMenuItem,
     ThemePalette,
 };
 
@@ -307,12 +307,12 @@ pub fn output_disclosure(
                 .min_w_0()
                 .w_full()
                 .child(
-                    NyaButton::new(id, label)
+                    ZzClawButton::new(id, label)
                         .small()
                         .compact()
                         .full_width()
                         .height(px(20.))
-                        .variant(NyaButtonVariant::Ghost)
+                        .variant(ZzClawButtonVariant::Ghost)
                         .label_left()
                         .rich_label(content)
                         .on_click(on_click),
@@ -357,7 +357,7 @@ pub struct ToolCallActions {
     pub group: SharedString,
     pub palette: ThemePalette,
     pub copy_text: String,
-    pub menu_items: Vec<NyaMenuItem>,
+    pub menu_items: Vec<ZzClawMenuItem>,
 }
 
 impl RenderOnce for ToolCallActions {
@@ -385,7 +385,7 @@ impl RenderOnce for ToolCallActions {
                         move || selector.clone()
                     })
                     .child(
-                        NyaIconButton::new(copy_selector, "icons/copy.svg")
+                        ZzClawIconButton::new(copy_selector, "icons/copy.svg")
                             .size(px(20.))
                             .icon_size(px(12.))
                             .color(rgb(self.palette.text_muted))
@@ -396,7 +396,7 @@ impl RenderOnce for ToolCallActions {
                                 ));
                                 window.notify_operation(
                                     "copy-ai-command",
-                                    NyaNotificationKind::Success,
+                                    ZzClawNotificationKind::Success,
                                     t!("common.copied").to_string(),
                                     cx,
                                 );
@@ -411,11 +411,11 @@ impl RenderOnce for ToolCallActions {
                         move || selector.clone()
                     })
                     .child(
-                        NyaDropdownMenu::new(more_selector)
+                        ZzClawDropdownMenu::new(more_selector)
                             .icon("icons/session/more.svg")
                             .icon_size(px(12.))
                             .tooltip(t!("common.more"))
-                            .anchor(NyaMenuAnchor::TopRight)
+                            .anchor(ZzClawMenuAnchor::TopRight)
                             .items(self.menu_items)
                             .on_open_change(move |open, window, cx| {
                                 menu_open.update(cx, |state, _| *state = *open);

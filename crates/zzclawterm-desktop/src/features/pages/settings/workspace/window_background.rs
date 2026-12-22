@@ -2,7 +2,7 @@ use crate::features::pages::settings::global_search::item as settings_search_ite
 use crate::features::pages::settings::settings_preference_rows;
 use gpui::{Context, IntoElement, KeyDownEvent, MouseButton, SharedString, div, prelude::*, rgb};
 use zzclawterm_core::models::window_material::WindowMaterial;
-use zzclawterm_ui::{NyaSelectOption, NyaSlider};
+use zzclawterm_ui::{ZzClawSelectOption, ZzClawSlider};
 use rust_i18n::t;
 
 use crate::features::pages::settings::panel::SettingsPanel;
@@ -24,12 +24,12 @@ impl SettingsPanel {
         let effective = resolve_window_material(&requested, window_material_capabilities());
         let native = effective != gpui::WindowBackgroundAppearance::Opaque;
         let mut options = vec![
-            NyaSelectOption::new("opaque", t!("settings.windowMaterialOpaque")),
-            NyaSelectOption::new("transparent", t!("settings.windowMaterialTransparent")),
-            NyaSelectOption::new("blurred", t!("settings.windowMaterialBlurred")),
+            ZzClawSelectOption::new("opaque", t!("settings.windowMaterialOpaque")),
+            ZzClawSelectOption::new("transparent", t!("settings.windowMaterialTransparent")),
+            ZzClawSelectOption::new("blurred", t!("settings.windowMaterialBlurred")),
         ];
         if let WindowMaterial::Unknown(value) = &requested {
-            options.push(NyaSelectOption::new(
+            options.push(ZzClawSelectOption::new(
                 value.clone(),
                 t!("settings.windowMaterialUnknown"),
             ));
@@ -127,7 +127,7 @@ impl SettingsPanel {
                     div()
                         .min_w_0()
                         .flex_1()
-                        .child(NyaSlider::new(&slider).disabled(!enabled).w_full()),
+                        .child(ZzClawSlider::new(&slider).disabled(!enabled).w_full()),
                 )
                 .child(
                     div()

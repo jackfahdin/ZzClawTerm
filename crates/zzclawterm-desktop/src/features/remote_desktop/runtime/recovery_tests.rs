@@ -6,7 +6,7 @@ use zzclawterm_core::SavedConnection;
 use zzclawterm_remote_desktop::{
     RdpBackend, RdpError, RdpErrorKind, RdpRuntimeEvent, RemoteDesktopViewState,
 };
-use zzclawterm_ui::{NyaDialogWindowExt as _, nya_root};
+use zzclawterm_ui::{ZzClawDialogWindowExt as _, nya_root};
 
 use super::lifecycle::RemoteDesktopRecovery;
 use crate::features::ZzClawTermApp;
@@ -391,7 +391,7 @@ fn no_auth_nla_suppression_applies_only_to_builtin_configuration() {
 fn first_nla_start_waits_for_password_and_rejects_cancelled_or_closed_prompts() {
     use gpui::{AppContext as _, Context, IntoElement, Modifiers, Render, Window};
     use zzclawterm_remote_desktop::RemoteDesktopViewState;
-    use zzclawterm_ui::{NyaDialogWindowExt as _, nya_root};
+    use zzclawterm_ui::{ZzClawDialogWindowExt as _, nya_root};
 
     struct EmptyView;
     impl Render for EmptyView {

@@ -1,7 +1,7 @@
 use rust_i18n::t;
 
 use gpui::Context;
-use zzclawterm_ui::notification::NyaNotificationKind;
+use zzclawterm_ui::notification::ZzClawNotificationKind;
 
 use crate::features::ZzClawTermApp;
 use crate::features::tunnels::batch::{TunnelBatchAction, TunnelBatchBegin, TunnelBatchReport};
@@ -136,11 +136,11 @@ impl ZzClawTermApp {
         }
 
         let kind = if failed == 0 {
-            NyaNotificationKind::Success
+            ZzClawNotificationKind::Success
         } else if report.succeeded > 0 || report.skipped > 0 {
-            NyaNotificationKind::Warning
+            ZzClawNotificationKind::Warning
         } else {
-            NyaNotificationKind::Error
+            ZzClawNotificationKind::Error
         };
         self.notify_background_operation("tunnel-batch", kind, message, cx);
         self.shell.set_status(format!(

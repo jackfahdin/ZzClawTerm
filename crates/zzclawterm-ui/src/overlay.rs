@@ -1,11 +1,11 @@
 //! Shared modal input boundaries and overlay layout.
-use crate::{NyaButton, NyaButtonVariant, ThemePalette};
+use crate::{ZzClawButton, ZzClawButtonVariant, ThemePalette};
 use gpui::{
     App, Bounds, ClickEvent, IntoElement, MouseButton, Pixels, SharedString, Stateful, Window,
     deferred, div, point, prelude::*, px, rgb, rgba,
 };
 
-pub const MODAL_KEY_CONTEXT: &str = "NyaModal";
+pub const MODAL_KEY_CONTEXT: &str = "ZzClawModal";
 
 /// Window coordinates available to overlays, excluding client-decoration shadows
 /// and system occlusion. Callers should leave a margin inside these bounds.
@@ -160,15 +160,15 @@ pub fn dialog_action_button(
     label: impl Into<SharedString>,
     danger: bool,
     on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
-) -> NyaButton {
+) -> ZzClawButton {
     let label: SharedString = label.into();
     let variant = if danger {
-        NyaButtonVariant::Danger
+        ZzClawButtonVariant::Danger
     } else {
-        NyaButtonVariant::Primary
+        ZzClawButtonVariant::Primary
     };
 
-    NyaButton::new(id.into(), label)
+    ZzClawButton::new(id.into(), label)
         .variant(variant)
         .small()
         .compact()

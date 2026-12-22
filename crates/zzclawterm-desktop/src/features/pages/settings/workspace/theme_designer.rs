@@ -6,9 +6,9 @@ use gpui::{
 use zzclawterm_core::themes::management::ThemeApplyTarget;
 use zzclawterm_core::themes::{COLOR_FIELDS, ThemeColorField, ThemeConfig, builtins, parse_color};
 use zzclawterm_ui::{
-    NyaButton, NyaButtonVariant, NyaColorPicker, NyaColorPickerEvent, NyaColorPickerState,
-    NyaDropdownMenu, NyaMenuAnchor, NyaMenuItem, NyaScrollable as _, NyaTabItem, NyaTabs,
-    NyaTabsVariant, ThemePalette,
+    ZzClawButton, ZzClawButtonVariant, ZzClawColorPicker, ZzClawColorPickerEvent, ZzClawColorPickerState,
+    ZzClawDropdownMenu, ZzClawMenuAnchor, ZzClawMenuItem, ZzClawScrollable as _, ZzClawTabItem, ZzClawTabs,
+    ZzClawTabsVariant, ThemePalette,
 };
 use rust_i18n::t;
 
@@ -96,7 +96,7 @@ const FIELD_INPUT_WIDTH: f32 = 148.;
 
 #[derive(Default)]
 pub(in crate::features::pages::settings) struct ThemePickerControls {
-    fields: std::collections::HashMap<String, (Entity<NyaColorPickerState>, Subscription, String)>,
+    fields: std::collections::HashMap<String, (Entity<ZzClawColorPickerState>, Subscription, String)>,
 }
 
 struct ThemeUsage {
@@ -141,10 +141,10 @@ impl SettingsPanel {
                 }
                 continue;
             }
-            let picker = cx.new(|cx| NyaColorPickerState::new(window, cx).default_value(color));
+            let picker = cx.new(|cx| ZzClawColorPickerState::new(window, cx).default_value(color));
             let field = path.clone();
             let subscription = cx.subscribe(&picker, move |panel, _, event, cx| {
-                let NyaColorPickerEvent::Change(Some(color)) = event else {
+                let ZzClawColorPickerEvent::Change(Some(color)) = event else {
                     return;
                 };
                 let c = Rgba::from(*color);
@@ -185,7 +185,7 @@ impl SettingsPanel {
         &self,
         cx: &mut Context<Self>,
     ) -> AnyElement {
-        NyaButton::new("theme-designer-toggle", t!("themeDesigner.manage"))
+        ZzClawButton::new("theme-designer-toggle", t!("themeDesigner.manage"))
             .icon("icons/menu/palette.svg")
             .form_control()
             .when(self.settings.theme_designer.restore_focus, |button| {
@@ -275,9 +275,9 @@ impl SettingsPanel {
             .border_color(rgb(palette.border))
             .bg(self.settings_chrome().transparent_section_header)
             .child(
-                NyaButton::new("theme-manager-back", t!("themeDesigner.returnAppearance"))
+                ZzClawButton::new("theme-manager-back", t!("themeDesigner.returnAppearance"))
                     .icon("icons/menu/chevron-left.svg")
-                    .variant(NyaButtonVariant::Ghost)
+                    .variant(ZzClawButtonVariant::Ghost)
                     .autofocus()
                     .disabled(blocked)
                     .on_click(cx.listener(|panel, _, _, cx| {
@@ -296,8 +296,8 @@ impl SettingsPanel {
                     .child(t!("themeDesigner.manage")),
             )
             .child(
-                NyaButton::new("theme-manager-import", t!("themeDesigner.import"))
-                    .variant(NyaButtonVariant::Ghost)
+                ZzClawButton::new("theme-manager-import", t!("themeDesigner.import"))
+                    .variant(ZzClawButtonVariant::Ghost)
                     .disabled(blocked)
                     .on_click(cx.listener(|panel, _, _, cx| {
                         panel.with_app(cx, |app, cx| {
@@ -306,9 +306,9 @@ impl SettingsPanel {
                     })),
             )
             .child(
-                NyaButton::new("theme-manager-create", t!("themeDesigner.create"))
+                ZzClawButton::new("theme-manager-create", t!("themeDesigner.create"))
                     .icon("icons/conn/add.svg")
-                    .variant(NyaButtonVariant::Primary)
+                    .variant(ZzClawButtonVariant::Primary)
                     .tooltip(t!("themeDesigner.createTooltip"))
                     .disabled(blocked || source.is_empty() || state.unsaved_new())
                     .on_click(cx.listener(move |panel, _, window, cx| {
@@ -448,7 +448,7 @@ impl SettingsPanel {
                 palette.text_muted,
             ));
         }
-        NyaButton::new(format!("theme-browse-{id}"), "")
+        ZzClawButton::new(format!("theme-browse-{id}"), "")
             .content(
                 div()
                     .flex()
@@ -469,7 +469,7 @@ impl SettingsPanel {
             } else {
                 32.
             }))
-            .variant(NyaButtonVariant::Ghost)
+            .variant(ZzClawButtonVariant::Ghost)
             .full_width()
             .selected(row.selected)
             .disabled(row.disabled)
@@ -578,14 +578,14 @@ impl SettingsPanel {
         let dirty = state.dirty();
         let can_apply = !blocked && state.errors.is_empty();
         let apply_panel = panel.clone();
-        let apply = NyaDropdownMenu::new("theme-apply")
+        let apply = ZzClawDropdownMenu::new("theme-apply")
             .label(if dirty {
                 t!("themeDesigner.saveAndApply")
             } else {
                 t!("themeDesigner.applyTo")
             })
             .icon("icons/menu/palette.svg")
-            .anchor(NyaMenuAnchor::TopRight)
+            .anchor(ZzClawMenuAnchor::TopRight)
             .min_width(px(240.))
             .disabled(!can_apply)
             .items_dynamic(move |_, _| {
@@ -604,7 +604,7 @@ impl SettingsPanel {
                 ]
                 .into_iter()
                 .map(|(target, label, checked)| {
-                    NyaMenuItem::action(t!(label))
+                    ZzClawMenuItem::action(t!(label))
                         .checked(checked)
                         .on_click(menu_action(&apply_panel, move |app, cx| {
                             app.save_theme_designer(Some(target), cx);
@@ -618,31 +618,31 @@ impl SettingsPanel {
         let exportable = state.errors.is_empty();
         let copyable = !state.unsaved_new();
         let copy_id = theme.id.clone();
-        let more = NyaDropdownMenu::new("theme-operations")
+        let more = ZzClawDropdownMenu::new("theme-operations")
             .icon("icons/conn/more.svg")
             .tooltip(t!("themeDesigner.operations"))
-            .anchor(NyaMenuAnchor::TopRight)
+            .anchor(ZzClawMenuAnchor::TopRight)
             .disabled(blocked)
             .items_dynamic(move |_, _| {
                 let copy_id = copy_id.clone();
                 vec![
-                    NyaMenuItem::action(t!("themeDesigner.createCopy"))
+                    ZzClawMenuItem::action(t!("themeDesigner.createCopy"))
                         .disabled(!copyable)
                         .on_click(menu_action(&panel, move |app, cx| {
                             app.theme_designer_action(ThemeIntent::Copy(copy_id.clone()), cx)
                         })),
-                    NyaMenuItem::action(t!("themeDesigner.export"))
+                    ZzClawMenuItem::action(t!("themeDesigner.export"))
                         .icon("icons/menu/export.svg")
                         .disabled(!exportable)
                         .on_click(menu_action(&panel, |app, cx| app.export_theme_designer(cx))),
-                    NyaMenuItem::separator(),
-                    NyaMenuItem::action(t!("themeDesigner.reload"))
+                    ZzClawMenuItem::separator(),
+                    ZzClawMenuItem::action(t!("themeDesigner.reload"))
                         .icon("icons/fe/refresh.svg")
                         .on_click(menu_action(&panel, |app, cx| {
                             app.theme_designer_action(ThemeIntent::Reload, cx)
                         })),
-                    NyaMenuItem::separator(),
-                    NyaMenuItem::action(t!("themeDesigner.delete"))
+                    ZzClawMenuItem::separator(),
+                    ZzClawMenuItem::action(t!("themeDesigner.delete"))
                         .icon("icons/fe/delete.svg")
                         .danger()
                         .disabled(builtin || !deletable)
@@ -730,9 +730,9 @@ impl SettingsPanel {
                     .child(t!("themeDesigner.readOnly")),
             )
             .child(
-                NyaButton::new("theme-edit", t!("themeDesigner.createCopy"))
+                ZzClawButton::new("theme-edit", t!("themeDesigner.createCopy"))
                     .icon("icons/conn/add.svg")
-                    .variant(NyaButtonVariant::Primary)
+                    .variant(ZzClawButtonVariant::Primary)
                     .disabled(state.blocked())
                     .on_click(cx.listener(move |panel, _, window, cx| {
                         let id = id.clone();
@@ -780,11 +780,11 @@ impl SettingsPanel {
 
         let terminal = state.terminal_tab;
         let tabs = div().w(px(320.)).max_w_full().child(
-            NyaTabs::new("theme-color-tabs")
-                .variant(NyaTabsVariant::Segmented)
+            ZzClawTabs::new("theme-color-tabs")
+                .variant(ZzClawTabsVariant::Segmented)
                 .items([
-                    NyaTabItem::new(t!("themeDesigner.uiColors")),
-                    NyaTabItem::new(t!("themeDesigner.terminalColors")),
+                    ZzClawTabItem::new(t!("themeDesigner.uiColors")),
+                    ZzClawTabItem::new(t!("themeDesigner.terminalColors")),
                 ])
                 .selected_index(usize::from(terminal))
                 .on_select(cx.listener(|panel, index: &usize, _, cx| {
@@ -845,7 +845,7 @@ impl SettingsPanel {
         let invalid = state.errors.iter().any(|error| error == field);
         let mut row = div().flex().items_center().gap_2().w_full();
         if let Some((picker, _, _)) = self.theme_picker_controls.fields.get(field) {
-            row = row.child(NyaColorPicker::new(picker));
+            row = row.child(ZzClawColorPicker::new(picker));
         }
         row = row.child(
             div()
@@ -886,7 +886,7 @@ impl SettingsPanel {
         let invalid = state.errors.iter().any(|error| error == path);
         let mut row = div().flex().items_center().gap_2().w_full().min_w_0();
         if let Some((picker, _, _)) = self.theme_picker_controls.fields.get(path) {
-            row = row.child(NyaColorPicker::new(picker).accessibility_label(label.clone()));
+            row = row.child(ZzClawColorPicker::new(picker).accessibility_label(label.clone()));
         }
         row = row
             .child(
@@ -980,16 +980,16 @@ impl SettingsPanel {
             let blocked = state.blocked();
             footer = footer
                 .child(
-                    NyaButton::new("theme-discard", t!("themeDesigner.discardChanges"))
-                        .variant(NyaButtonVariant::Ghost)
+                    ZzClawButton::new("theme-discard", t!("themeDesigner.discardChanges"))
+                        .variant(ZzClawButtonVariant::Ghost)
                         .disabled(blocked || !dirty)
                         .on_click(cx.listener(|panel, _, _, cx| {
                             panel.with_app(cx, |app, cx| app.discard_theme_designer(cx));
                         })),
                 )
                 .child(
-                    NyaButton::new("theme-save", t!("themeDesigner.save"))
-                        .variant(NyaButtonVariant::Primary)
+                    ZzClawButton::new("theme-save", t!("themeDesigner.save"))
+                        .variant(ZzClawButtonVariant::Primary)
                         .loading(state.submitting)
                         .disabled(blocked || !dirty || !state.errors.is_empty())
                         .on_click(cx.listener(|panel, _, _, cx| {
@@ -1020,7 +1020,7 @@ impl SettingsPanel {
                     body = format!("{body}\n{}", t!("themeDesigner.fixInvalid"));
                 }
                 let button = |id: &'static str, label: SharedString, choice: Option<bool>| {
-                    NyaButton::new(id, label)
+                    ZzClawButton::new(id, label)
                         .disabled(
                             state.submitting || (choice == Some(true) && !state.errors.is_empty()),
                         )
@@ -1035,7 +1035,7 @@ impl SettingsPanel {
                     body.into(),
                     vec![
                         button("theme-pending-back", t!("themeDesigner.back").into(), None)
-                            .variant(NyaButtonVariant::Ghost)
+                            .variant(ZzClawButtonVariant::Ghost)
                             .autofocus()
                             .into_any_element(),
                         button(
@@ -1043,14 +1043,14 @@ impl SettingsPanel {
                             t!("themeDesigner.discard").into(),
                             Some(false),
                         )
-                        .variant(NyaButtonVariant::Danger)
+                        .variant(ZzClawButtonVariant::Danger)
                         .into_any_element(),
                         button(
                             "theme-pending-save",
                             t!("themeDesigner.save").into(),
                             Some(true),
                         )
-                        .variant(NyaButtonVariant::Primary)
+                        .variant(ZzClawButtonVariant::Primary)
                         .into_any_element(),
                     ],
                 )
@@ -1059,8 +1059,8 @@ impl SettingsPanel {
                     t!("themeDesigner.delete").into(),
                     t!("themeDesigner.deleteConfirmation", name = name).into(),
                     vec![
-                        NyaButton::new("theme-delete-cancel", t!("common.cancel"))
-                            .variant(NyaButtonVariant::Ghost)
+                        ZzClawButton::new("theme-delete-cancel", t!("common.cancel"))
+                            .variant(ZzClawButtonVariant::Ghost)
                             .autofocus()
                             .disabled(state.submitting)
                             .on_click(cx.listener(|panel, _, _, cx| {
@@ -1070,8 +1070,8 @@ impl SettingsPanel {
                                 })
                             }))
                             .into_any_element(),
-                        NyaButton::new("theme-delete-confirm", t!("themeDesigner.delete"))
-                            .variant(NyaButtonVariant::Danger)
+                        ZzClawButton::new("theme-delete-confirm", t!("themeDesigner.delete"))
+                            .variant(ZzClawButtonVariant::Danger)
                             .loading(state.submitting)
                             .disabled(state.submitting)
                             .on_click(cx.listener(|panel, _, _, cx| {
@@ -1085,8 +1085,8 @@ impl SettingsPanel {
                     t!("settings.discardChanges").into(),
                     t!("settings.discardChangesDesc").into(),
                     vec![
-                        NyaButton::new("theme-close-keep-settings", t!("themeDesigner.back"))
-                            .variant(NyaButtonVariant::Ghost)
+                        ZzClawButton::new("theme-close-keep-settings", t!("themeDesigner.back"))
+                            .variant(ZzClawButtonVariant::Ghost)
                             .autofocus()
                             .on_click(cx.listener(|panel, _, _, cx| {
                                 panel.with_app(cx, |app, cx| {
@@ -1095,11 +1095,11 @@ impl SettingsPanel {
                                 });
                             }))
                             .into_any_element(),
-                        NyaButton::new(
+                        ZzClawButton::new(
                             "theme-close-discard-settings",
                             t!("settings.discardChanges"),
                         )
-                        .variant(NyaButtonVariant::Danger)
+                        .variant(ZzClawButtonVariant::Danger)
                         .on_click(cx.listener(|panel, _, _, cx| {
                             panel.with_app(cx, |app, cx| app.cancel_settings(cx));
                         }))

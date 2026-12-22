@@ -21,7 +21,7 @@ pub(in crate::features::session) struct SessionDialogState {
     pub(super) pending_quit_after_close_all: bool,
     pub(super) pending_window_quit: bool,
     pub(super) rename_target: Option<TabActionTarget>,
-    pub(super) rename_dialog_handle: Option<zzclawterm_ui::NyaDialogHandle>,
+    pub(super) rename_dialog_handle: Option<zzclawterm_ui::ZzClawDialogHandle>,
     pub(super) rename_draft: String,
     pub(super) color_picker_open: bool,
     pub(super) color_picker_focus: FocusHandle,
@@ -252,13 +252,13 @@ impl SessionDialogState {
         quit_after
     }
 
-    pub(in crate::features) fn rename_dialog_handle(&self) -> Option<&zzclawterm_ui::NyaDialogHandle> {
+    pub(in crate::features) fn rename_dialog_handle(&self) -> Option<&zzclawterm_ui::ZzClawDialogHandle> {
         self.rename_dialog_handle.as_ref()
     }
 
     pub(in crate::features) fn set_rename_dialog_handle(
         &mut self,
-        handle: zzclawterm_ui::NyaDialogHandle,
+        handle: zzclawterm_ui::ZzClawDialogHandle,
     ) {
         self.rename_dialog_handle = Some(handle);
     }

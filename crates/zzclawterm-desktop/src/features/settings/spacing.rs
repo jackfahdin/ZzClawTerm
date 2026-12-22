@@ -1,7 +1,7 @@
 use zzclawterm_core::models::settings::{
     AppSettingsSummary, TERMINAL_LETTER_SPACING_TENTHS, TERMINAL_LINE_HEIGHT_PERCENT,
 };
-use zzclawterm_ui::NyaNumberInputOptions;
+use zzclawterm_ui::ZzClawNumberInputOptions;
 
 #[derive(Clone, Copy)]
 pub(in crate::features) enum TerminalSpacing {
@@ -33,16 +33,16 @@ impl TerminalSpacing {
         }
     }
 
-    pub fn options(self) -> NyaNumberInputOptions {
+    pub fn options(self) -> ZzClawNumberInputOptions {
         match self {
-            Self::LineHeight => NyaNumberInputOptions::default()
+            Self::LineHeight => ZzClawNumberInputOptions::default()
                 .range(
                     f64::from(*TERMINAL_LINE_HEIGHT_PERCENT.start()) / 100.,
                     f64::from(*TERMINAL_LINE_HEIGHT_PERCENT.end()) / 100.,
                 )
                 .step(0.05)
                 .decimal_places(2),
-            Self::LetterSpacing => NyaNumberInputOptions::default()
+            Self::LetterSpacing => ZzClawNumberInputOptions::default()
                 .range(
                     f64::from(*TERMINAL_LETTER_SPACING_TENTHS.start()) / 10.,
                     f64::from(*TERMINAL_LETTER_SPACING_TENTHS.end()) / 10.,

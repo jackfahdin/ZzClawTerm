@@ -2,8 +2,8 @@ use gpui::{
     App, AppContext as _, Context, Entity, FocusHandle, Focusable, IntoElement, Render,
     Subscription, Window, div,
 };
-use zzclawterm_ui::document_snapshot::NyaDocumentSnapshot;
-use zzclawterm_ui::{NyaDocumentEditorEvent, NyaDocumentEditorState};
+use zzclawterm_ui::document_snapshot::ZzClawDocumentSnapshot;
+use zzclawterm_ui::{ZzClawDocumentEditorEvent, ZzClawDocumentEditorState};
 
 use crate::features::ZzClawTermApp;
 use crate::models::{TransferEditorField, TransferEditorState};
@@ -11,8 +11,8 @@ use crate::models::{TransferEditorField, TransferEditorState};
 pub(in crate::features) struct RemoteTextEditor {
     app: gpui::WeakEntity<ZzClawTermApp>,
     tab_id: String,
-    document: Entity<NyaDocumentEditorState>,
-    synced_content: NyaDocumentSnapshot,
+    document: Entity<ZzClawDocumentEditorState>,
+    synced_content: ZzClawDocumentSnapshot,
     read_only: bool,
     _subscription: Subscription,
 }
@@ -25,7 +25,7 @@ impl RemoteTextEditor {
         cx: &mut Context<Self>,
     ) -> Self {
         let document = cx.new(|cx| {
-            NyaDocumentEditorState::new_source(
+            ZzClawDocumentEditorState::new_source(
                 window,
                 cx,
                 tab.content.to_string(),
@@ -36,8 +36,8 @@ impl RemoteTextEditor {
         let app_for_events = app.downgrade();
         let subscription = cx.subscribe(
             &document,
-            move |this, _, event: &NyaDocumentEditorEvent, cx| match event {
-                NyaDocumentEditorEvent::Changed(content) => {
+            move |this, _, event: &ZzClawDocumentEditorEvent, cx| match event {
+                ZzClawDocumentEditorEvent::Changed(content) => {
                     this.synced_content = content.clone();
                     let _ = app_for_events.update(cx, |app, cx| {
                         app.transfer.sync_editor_content(&tab_id, content.clone());
@@ -45,8 +45,8 @@ impl RemoteTextEditor {
                         cx.notify();
                     });
                 }
-                NyaDocumentEditorEvent::Updated => cx.notify(),
-                NyaDocumentEditorEvent::Blurred(_) => {}
+                ZzClawDocumentEditorEvent::Updated => cx.notify(),
+                ZzClawDocumentEditorEvent::Blurred(_) => {}
             },
         );
         if tab.focused_field == TransferEditorField::Search {
@@ -73,9 +73,9 @@ impl RemoteTextEditor {
         cx: &mut Context<Self>,
     ) -> Self {
         let document = cx.new(|cx| {
-            NyaDocumentEditorState::new_source(window, cx, content, language_for_path(path))
+            ZzClawDocumentEditorState::new_source(window, cx, content, language_for_path(path))
         });
-        let subscription = cx.subscribe(&document, |_, _, _: &NyaDocumentEditorEvent, _| {});
+        let subscription = cx.subscribe(&document, |_, _, _: &ZzClawDocumentEditorEvent, _| {});
         Self {
             app: app.downgrade(),
             tab_id: id,
@@ -126,7 +126,7 @@ impl RemoteTextEditor {
     }
 
     #[cfg(test)]
-    pub(super) fn document_for_test(&self) -> Entity<NyaDocumentEditorState> {
+    pub(super) fn document_for_test(&self) -> Entity<ZzClawDocumentEditorState> {
         self.document.clone()
     }
 

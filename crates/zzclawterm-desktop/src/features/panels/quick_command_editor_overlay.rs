@@ -6,7 +6,7 @@ use gpui::{
     SharedString, Window, div, prelude::*, px, rgb, rgba, svg,
 };
 use zzclawterm_core::truncate_preview;
-use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaPopover, NyaScrollable, NyaSwitch};
+use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawPopover, ZzClawScrollable, ZzClawSwitch};
 
 use super::{
     QuickCommandEditorFieldSpec, quick_command_color, quick_command_editor_field,
@@ -89,9 +89,9 @@ impl ZzClawTermApp {
         let execution_mode_select = self.form_select_control(
             "quick-command-editor-execution-mode",
             vec![
-                zzclawterm_ui::NyaSelectOption::new("execute", execute_label),
-                zzclawterm_ui::NyaSelectOption::new("append", append_label),
-                zzclawterm_ui::NyaSelectOption::new("segmented", t!("quickCommands.segmentedSend")),
+                zzclawterm_ui::ZzClawSelectOption::new("execute", execute_label),
+                zzclawterm_ui::ZzClawSelectOption::new("append", append_label),
+                zzclawterm_ui::ZzClawSelectOption::new("segmented", t!("quickCommands.segmentedSend")),
             ],
             Some(editor.execution_mode.clone()),
             false,
@@ -100,8 +100,8 @@ impl ZzClawTermApp {
         let segmented_mode_select = self.form_select_control(
             "quick-command-editor-segmented-mode",
             vec![
-                zzclawterm_ui::NyaSelectOption::new("line", t!("serialSend.lineByLine")),
-                zzclawterm_ui::NyaSelectOption::new(
+                zzclawterm_ui::ZzClawSelectOption::new("line", t!("serialSend.lineByLine")),
+                zzclawterm_ui::ZzClawSelectOption::new(
                     "character",
                     t!("serialSend.characterByCharacter"),
                 ),
@@ -181,7 +181,7 @@ impl ZzClawTermApp {
                             div()
                                 .debug_selector(|| "quick-command-shortcut-clear".into())
                                 .child(
-                                    NyaButton::new(
+                                    ZzClawButton::new(
                                         "quick-command-shortcut-clear",
                                         t!("common.remove"),
                                     )
@@ -423,7 +423,7 @@ impl ZzClawTermApp {
             }))
             .child(div().p_1().child(category_search_input))
             .child(category_list);
-        let category_picker = NyaPopover::new(
+        let category_picker = ZzClawPopover::new(
             "quick-command-editor-category-popover",
             category_picker_trigger,
             category_picker_content,
@@ -476,7 +476,7 @@ impl ZzClawTermApp {
             })
             .shadow_lg()
             .child(icon_grid);
-        let icon_picker = NyaPopover::new(
+        let icon_picker = ZzClawPopover::new(
             "quick-command-editor-icon-popover",
             icon_picker_trigger,
             icon_picker_content,
@@ -661,7 +661,7 @@ impl ZzClawTermApp {
                                                     .child(pin_label),
                                             )
                                             .child(
-                                                NyaSwitch::new("quick-command-editor-pinned")
+                                                ZzClawSwitch::new("quick-command-editor-pinned")
                                                     .checked(editor.pinned)
                                                     .on_click(cx.listener(|this, _, _, cx| {
                                                         this.toggle_quick_command_editor_pinned(cx);
@@ -781,11 +781,11 @@ impl ZzClawTermApp {
                                     .gap_3()
                                     .child(
                                         div().w(px(70.)).child(
-                                            NyaButton::new(
+                                            ZzClawButton::new(
                                                 "quick-command-editor-cancel",
                                                 cancel_label,
                                             )
-                                            .variant(NyaButtonVariant::Secondary)
+                                            .variant(ZzClawButtonVariant::Secondary)
                                             .full_width()
                                             .on_click(cx.listener(|this, _, _, cx| {
                                                 this.close_quick_command_editor(cx);
@@ -794,11 +794,11 @@ impl ZzClawTermApp {
                                     )
                                     .child(
                                         div().w(px(70.)).child(
-                                            NyaButton::new(
+                                            ZzClawButton::new(
                                                 "quick-command-editor-save",
                                                 save_label,
                                             )
-                                            .variant(NyaButtonVariant::Primary)
+                                            .variant(ZzClawButtonVariant::Primary)
                                             .full_width()
                                             .disabled(!can_save)
                                             .on_click(cx.listener(|this, _, _, cx| {
@@ -967,7 +967,7 @@ impl gpui::RenderOnce for QuickShortcutRecorder {
             )
         };
         div().track_focus(&self.focus).child(
-            NyaButton::new("quick-command-shortcut", label)
+            ZzClawButton::new("quick-command-shortcut", label)
                 .full_width()
                 .label_left()
                 .height(px(32.))
