@@ -179,7 +179,9 @@ impl ShortcutScope {
         match self {
             Self::Global => None,
             Self::Workspace => Some("ZzClawWorkspace && !Dialog && !ZzClawModal && !ScreenLocked"),
-            Self::Terminal => Some("Terminal && !Input && !Dialog && !ZzClawModal && !ScreenLocked"),
+            Self::Terminal => {
+                Some("Terminal && !Input && !Dialog && !ZzClawModal && !ScreenLocked")
+            }
             Self::TextInput => Some("Input"),
             Self::FileExplorer => Some(FILE_EXPLORER_KEY_CONTEXT),
             Self::SavedConnections => Some(SAVED_CONNECTIONS_KEY_CONTEXT),

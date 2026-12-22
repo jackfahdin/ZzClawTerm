@@ -4,14 +4,14 @@ use crate::{
     SessionEvent, SessionInfo, SshMultiplexHandle, SshSessionConfig, TerminalTransport,
     session_event_queue::SessionEventQueue, session_notice::SessionNotice,
 };
-use zzclawterm_core::et::EtSettings;
-use zzclawterm_et::client::{BoxStream, Client, Config, Dialer, Event, Handle, Size};
 use std::{
     sync::{Arc, mpsc},
     thread::JoinHandle,
     time::Duration,
 };
 use tokio_util::sync::CancellationToken;
+use zzclawterm_core::et::EtSettings;
+use zzclawterm_et::client::{BoxStream, Client, Config, Dialer, Event, Handle, Size};
 
 #[derive(Clone, Default)]
 pub struct EtSessionConfig {

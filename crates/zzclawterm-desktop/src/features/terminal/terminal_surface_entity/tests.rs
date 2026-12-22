@@ -1,8 +1,8 @@
 use super::retained::terminal_surface_synthesized_window_extra_rows;
-use zzclawterm_terminal_gpui::geometry::terminal_visual_scroll_offset_px;
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
+use zzclawterm_terminal_gpui::geometry::terminal_visual_scroll_offset_px;
 
 use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
 use crate::features::ZzClawTermApp;
@@ -330,8 +330,9 @@ fn rendered_terminal_grid_with_command_rail(
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let surface = cx.new(|_| TerminalSurface::new("session"));
     let mut screen = TerminalScreen::default();
-    screen
-        .set_logical_line_snapshots(mode == zzclawterm_core::models::settings::TerminalWrapMode::None);
+    screen.set_logical_line_snapshots(
+        mode == zzclawterm_core::models::settings::TerminalWrapMode::None,
+    );
     let snapshot = Arc::new(screen.viewport_snapshot(0));
     let rows = snapshot.row_count();
     let history = snapshot.history;
@@ -4310,7 +4311,8 @@ fn output_frames_coalesce_without_restarting_the_running_worker() {
 
 #[test]
 fn changing_only_the_palette_invalidates_compiled_and_published_highlights() {
-    let rules = Arc::new(zzclawterm_core::keyword_highlight_presets::get_builtin_keyword_rules(true));
+    let rules =
+        Arc::new(zzclawterm_core::keyword_highlight_presets::get_builtin_keyword_rules(true));
     let mut surface = TerminalSurface::new("palette-test");
     surface.keyword_rules = rules.clone();
     surface.keyword_highlighter_rules = Some(rules.clone());
@@ -5068,10 +5070,11 @@ fn reading_highlight_fingerprint_cost_probe() {
                 .collect();
             surface.set_session_keyword_rules(rules, cx);
             let config = surface.keyword_highlight_config();
-            let expected = zzclawterm_terminal_gpui::keywords::terminal_keyword_highlight_config_key(
-                &surface.keyword_rules,
-                config,
-            );
+            let expected =
+                zzclawterm_terminal_gpui::keywords::terminal_keyword_highlight_config_key(
+                    &surface.keyword_rules,
+                    config,
+                );
             assert_eq!(surface.cached_keyword_config_key(), expected);
             let start = Instant::now();
             for _ in 0..1000 {

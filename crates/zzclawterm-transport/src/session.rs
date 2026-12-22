@@ -23,13 +23,13 @@ use crate::{
     local_shell_integration, open_ssh_multiplex_handle, ssh_mailbox, tmux,
     validate_ssh_algorithm_preferences, writer_mailbox, zmodem,
 };
-use zzclawterm_core::runtime::reaper::Reaper;
 use portable_pty::{CommandBuilder, PtySize, native_pty_system};
 use std::collections::HashMap;
 use std::net::TcpStream;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, mpsc};
 use std::time::{Duration, Instant};
+use zzclawterm_core::runtime::reaper::Reaper;
 
 pub struct SessionManager {
     /// Arc-shared so the SSH worker can register tmux pane sessions while
@@ -828,8 +828,9 @@ impl SessionManager {
         let shell_environment = self.shell_environment();
         let ssh_services = self.ssh_services.clone();
         let worker_sessions = self.sessions.clone();
-        let worker_thread =
-            zzclawterm_core::runtime::worker::spawn(format!("ssh-worker-{session_id}"), move || {
+        let worker_thread = zzclawterm_core::runtime::worker::spawn(
+            format!("ssh-worker-{session_id}"),
+            move || {
                 run_ssh_worker(
                     worker_session_id,
                     worker_config,
@@ -845,8 +846,9 @@ impl SessionManager {
                     worker_tmux_active,
                     worker_sessions,
                 );
-            })
-            .map_err(SessionError::Worker)?;
+            },
+        )
+        .map_err(SessionError::Worker)?;
 
         let established_mode = match ready_rx.recv() {
             Ok(Ok(mode)) => mode,

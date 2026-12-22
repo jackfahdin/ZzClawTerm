@@ -10,9 +10,9 @@
 use std::collections::HashMap;
 
 use gpui::{Context, IntoElement, SharedString, div, prelude::*, px, rgb, rgba, svg};
+use rust_i18n::t;
 use zzclawterm_transport::tmux::{TmuxStatePayload, TmuxUiNode, TmuxWindowInfo};
 use zzclawterm_ui::ZzClawScrollable as _;
-use rust_i18n::t;
 
 use super::ZzClawTermApp;
 use super::text_inputs::TextInputSetup;

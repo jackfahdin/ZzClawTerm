@@ -1,11 +1,11 @@
 //! Retained V4 publications are migration inputs, never publication targets.
 use std::collections::BTreeMap;
 
+use uuid::Uuid;
 use zzclawterm_core::cloud_sync::CloudSyncRemote;
 use zzclawterm_core::{CloudSyncError, LocalCloudSyncOptions};
 use zzclawterm_sync::engine::ReplicaSnapshot;
 use zzclawterm_sync::protocol::{PublicationId, PublishedReplica};
-use uuid::Uuid;
 
 use super::{MAX_OBJECTS, invalid, path, publication_error};
 

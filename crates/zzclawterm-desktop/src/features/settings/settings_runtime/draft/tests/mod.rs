@@ -75,7 +75,10 @@ pub(super) fn finish_theme_jobs(app: &gpui::Entity<ZzClawTermApp>, cx: &mut Test
     cx.run_until_parked();
 }
 
-pub(super) fn stage_invalid_cloud_draft(app: &mut ZzClawTermApp, cx: &mut gpui::Context<ZzClawTermApp>) {
+pub(super) fn stage_invalid_cloud_draft(
+    app: &mut ZzClawTermApp,
+    cx: &mut gpui::Context<ZzClawTermApp>,
+) {
     app.settings
         .toggle_master_password(false)
         .expect("stage master password");

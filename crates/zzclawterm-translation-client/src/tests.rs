@@ -1,10 +1,10 @@
 use super::{TranslationEndpoints, translate_using};
-use zzclawterm_core::{TranslationSettings, baidu_translate_signature, youdao_translate_signature};
 use std::collections::HashMap;
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::thread;
 use std::time::Duration;
+use zzclawterm_core::{TranslationSettings, baidu_translate_signature, youdao_translate_signature};
 
 struct Request {
     method: String,

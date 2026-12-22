@@ -431,7 +431,8 @@ impl Default for ActivityBarLayoutState {
                 "recording".to_string(),
                 "lock".to_string(),
             ],
-            hidden_items: zzclawterm_core::models::settings::panel_visibility::default_hidden_items(),
+            hidden_items: zzclawterm_core::models::settings::panel_visibility::default_hidden_items(
+            ),
             show_labels: false,
         };
         layout.ensure_host_tool_entries();

@@ -6,12 +6,12 @@ use crate::features::test_support::{app_with_visible_local_session, editor_docum
 use crate::models::{SessionLaunchConfig, WorkspaceTabId};
 use crate::test_support::{TestAppCleanup, TestConfigDir};
 use gpui::{AppContext as _, Entity, TestAppContext};
-use zzclawterm_core::QuickCommand;
-use zzclawterm_transport::{SessionManager, TelnetSessionConfig};
 use std::io::Read;
 use std::net::{TcpListener, TcpStream};
 use std::sync::Arc;
 use std::time::Duration;
+use zzclawterm_core::QuickCommand;
+use zzclawterm_transport::{SessionManager, TelnetSessionConfig};
 
 fn command_with_execution_mode(execution_mode: Option<&str>) -> QuickCommand {
     QuickCommand {
@@ -161,45 +161,48 @@ impl WireFixture {
         let app = app_with_visible_local_session(&mut cx, root.path(), "fixture");
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let port = listener.local_addr().unwrap().port();
-        let (manager, ids) = cx.update_entity(&app, |app, _| {
-            let manager = app.session.manager_handle();
-            let metadata = app.session.metadata("fixture").unwrap().clone();
-            let mut ids = Vec::new();
-            for index in 0..count {
-                let config = TelnetSessionConfig {
-                    host: "127.0.0.1".into(),
-                    port,
-                    raw_tcp,
-                    send_naws: false,
-                    send_sga: false,
-                    enter_mode: if !raw_tcp || (serial_receiver && index == 1) {
-                        zzclawterm_transport::TelnetEnterMode::Crlf
+        let (manager, ids) =
+            cx.update_entity(&app, |app, _| {
+                let manager = app.session.manager_handle();
+                let metadata = app.session.metadata("fixture").unwrap().clone();
+                let mut ids = Vec::new();
+                for index in 0..count {
+                    let config = TelnetSessionConfig {
+                        host: "127.0.0.1".into(),
+                        port,
+                        raw_tcp,
+                        send_naws: false,
+                        send_sga: false,
+                        enter_mode: if !raw_tcp || (serial_receiver && index == 1) {
+                            zzclawterm_transport::TelnetEnterMode::Crlf
+                        } else {
+                            zzclawterm_transport::TelnetEnterMode::Cr
+                        },
+                        ..TelnetSessionConfig::default()
+                    };
+                    let info = manager.create_telnet_session(config.clone()).unwrap();
+                    let mut metadata = metadata.clone();
+                    // Raw TCP is an observable carrier; model the Telnet shell whose
+                    // submit rules these tests exercise, independently of the carrier.
+                    metadata.launch_config = if serial_receiver && index == 1 {
+                        SessionLaunchConfig::Serial(
+                            zzclawterm_transport::SerialSessionConfig::default(),
+                        )
                     } else {
-                        zzclawterm_transport::TelnetEnterMode::Cr
-                    },
-                    ..TelnetSessionConfig::default()
-                };
-                let info = manager.create_telnet_session(config.clone()).unwrap();
-                let mut metadata = metadata.clone();
-                // Raw TCP is an observable carrier; model the Telnet shell whose
-                // submit rules these tests exercise, independently of the carrier.
-                metadata.launch_config = if serial_receiver && index == 1 {
-                    SessionLaunchConfig::Serial(zzclawterm_transport::SerialSessionConfig::default())
-                } else {
-                    SessionLaunchConfig::Telnet(TelnetSessionConfig {
-                        raw_tcp: false,
-                        ..config
-                    })
-                };
-                app.session.register_session_metadata(&info.id, metadata);
-                app.terminal
-                    .seed_session_view(info.id.clone(), String::new(), "UTF-8");
-                ids.push(info.id);
-            }
-            app.session.metadata_mut("fixture").unwrap().disconnected = true;
-            app.session.select_active_session(&ids[0]);
-            (manager, ids)
-        });
+                        SessionLaunchConfig::Telnet(TelnetSessionConfig {
+                            raw_tcp: false,
+                            ..config
+                        })
+                    };
+                    app.session.register_session_metadata(&info.id, metadata);
+                    app.terminal
+                        .seed_session_view(info.id.clone(), String::new(), "UTF-8");
+                    ids.push(info.id);
+                }
+                app.session.metadata_mut("fixture").unwrap().disconnected = true;
+                app.session.select_active_session(&ids[0]);
+                (manager, ids)
+            });
         let streams = (0..count)
             .map(|_| {
                 let (stream, _) = listener.accept().unwrap();
@@ -968,20 +971,21 @@ fn helper_backed_and_disconnected_sessions_are_never_terminal_sync_targets() {
         app.session
             .metadata_mut(&fixture.ids[2])
             .unwrap()
-            .launch_config = SessionLaunchConfig::Vnc(zzclawterm_remote_desktop::VncSessionConfig {
-            relay: None,
-            username: String::new(),
-            name: "VNC".into(),
-            host: "127.0.0.1".into(),
-            port: 5900,
-            password: None,
-            security: Default::default(),
-            display: Default::default(),
-            clipboard: Default::default(),
-            reconnect: Default::default(),
-            shared: true,
-            view_only: false,
-        });
+            .launch_config =
+            SessionLaunchConfig::Vnc(zzclawterm_remote_desktop::VncSessionConfig {
+                relay: None,
+                username: String::new(),
+                name: "VNC".into(),
+                host: "127.0.0.1".into(),
+                port: 5900,
+                password: None,
+                security: Default::default(),
+                display: Default::default(),
+                clipboard: Default::default(),
+                reconnect: Default::default(),
+                shared: true,
+                view_only: false,
+            });
         app.session
             .metadata_mut(&fixture.ids[3])
             .unwrap()
@@ -1229,7 +1233,10 @@ fn command_send_selection_filters_stale_targets_without_falling_back_to_current(
     let ids = fixture.ids.clone();
     fixture.cx.update_entity(&fixture.app, |app, cx| {
         let mut selection = SendCommandSelection::default();
-        selection.toggle("closed-session".into(), zzclawterm_transport::SessionKind::Ssh);
+        selection.toggle(
+            "closed-session".into(),
+            zzclawterm_transport::SessionKind::Ssh,
+        );
         selection.toggle(ids[1].clone(), zzclawterm_transport::SessionKind::Telnet);
         app.set_send_command_target(SendCommandTarget::Sessions(selection), cx);
         app.send_command.apply_draft("only-live".into());

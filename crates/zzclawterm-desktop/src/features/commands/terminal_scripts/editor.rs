@@ -1,11 +1,11 @@
 use gpui::{AppContext, Context, Window};
+use rust_i18n::t;
 use zzclawterm_automation_runtime::syntax;
 use zzclawterm_core::terminal_macro::TerminalMacro;
 use zzclawterm_store::{StoreDomain, store_mutation};
 use zzclawterm_ui::{
     ZzClawDocumentEditorEvent, ZzClawDocumentEditorState, document_snapshot::ZzClawDocumentSnapshot,
 };
-use rust_i18n::t;
 
 use super::ui_state::{ScriptEditor, ScriptSource};
 use crate::features::{
@@ -83,7 +83,8 @@ impl ZzClawTermApp {
         };
         let source = std::mem::take(source);
         let entity = cx.new(|cx| {
-            let mut editor = ZzClawDocumentEditorState::new_source(window, cx, source, "zzclawscript");
+            let mut editor =
+                ZzClawDocumentEditorState::new_source(window, cx, source, "zzclawscript");
             editor.set_language_support(
                 "zzclawscript",
                 super::editor_language::script_language_support(),

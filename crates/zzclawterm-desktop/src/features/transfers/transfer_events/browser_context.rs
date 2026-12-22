@@ -1,8 +1,8 @@
 use crate::features::ZzClawTermApp;
 use crate::features::transfers::state::TransferFeatureState;
-use zzclawterm_files::sftp::SftpFileEntry;
 use std::collections::{HashSet, VecDeque};
 use std::sync::Arc;
+use zzclawterm_files::sftp::SftpFileEntry;
 
 #[derive(Clone)]
 pub(super) struct TransferBrowserEventSnapshot {

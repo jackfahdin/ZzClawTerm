@@ -15,7 +15,9 @@ pub(crate) enum TerminalPerformanceOverlay {
     Recovered,
 }
 
-pub(crate) use zzclawterm_terminal_runtime::work_policy::{TerminalPresentation, TerminalWorkPolicy};
+pub(crate) use zzclawterm_terminal_runtime::work_policy::{
+    TerminalPresentation, TerminalWorkPolicy,
+};
 
 pub(crate) const TERMINAL_OUTPUT_VISIBLE_BURST_OVERLOAD: usize = 256 * 1024;
 pub(crate) const TERMINAL_UI_OUTPUT_TAIL_CAP: usize = 128 * 1024;

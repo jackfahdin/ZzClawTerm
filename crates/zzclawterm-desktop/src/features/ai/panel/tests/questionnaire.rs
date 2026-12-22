@@ -1,10 +1,10 @@
 use std::time::Duration;
 
 use gpui::{Entity, TestAppContext, VisualTestContext};
+use serde_json::{Value, json};
 use zzclawterm_core::AiMode;
 use zzclawterm_core::ai::harness::{AgentRunStatus, AgentToolRegistry};
 use zzclawterm_ui::questionnaire::{ZzClawQuestionnaireEvent, ZzClawQuestionnaireState};
-use serde_json::{Value, json};
 
 use super::{compact_draw, sized_host};
 use crate::features::ZzClawTermApp;

@@ -1,6 +1,6 @@
-use zzclawterm_core::SavedConnection;
 use rust_i18n::t;
 use std::collections::HashMap;
+use zzclawterm_core::SavedConnection;
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ConnectionDetailRow {
     pub label: String,
@@ -229,12 +229,14 @@ pub fn connection_detail_rows(
         }
     };
 
-    if matches!(&connection.config, zzclawterm_core::ConnectionType::Ssh { .. })
-        && connection
-            .network
-            .as_ref()
-            .and_then(|network| network.proxy_jump_id.as_deref())
-            .is_some()
+    if matches!(
+        &connection.config,
+        zzclawterm_core::ConnectionType::Ssh { .. }
+    ) && connection
+        .network
+        .as_ref()
+        .and_then(|network| network.proxy_jump_id.as_deref())
+        .is_some()
     {
         rows.push(
             ConnectionDetailRow::new(

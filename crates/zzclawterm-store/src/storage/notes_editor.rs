@@ -1,9 +1,9 @@
 //! Local editor preferences are not included in portable or sync snapshots.
+use redb::ReadableTable as _;
+use serde_json::{Value, json};
 use zzclawterm_core::models::notes::editor_preferences::{
     NotesEditorPreferenceChange, NotesEditorPreferences,
 };
-use redb::ReadableTable as _;
-use serde_json::{Value, json};
 
 use super::{ConnectionStore, SETTINGS_TABLE, StorageError, deserialize_json, write_json_in_txn};
 
@@ -42,12 +42,12 @@ impl ConnectionStore {
 
 #[cfg(test)]
 mod tests {
+    use serde_json::json;
     use zzclawterm_core::PortableSnapshotKind;
     use zzclawterm_core::models::notes::editor_preferences::{
         NoteViewMode, NotesEditorPreferenceChange, NotesEditorPreferences,
     };
     use zzclawterm_core::test_support::TestTempDir;
-    use serde_json::json;
 
     use super::SETTINGS_NOTES_EDITOR;
     use crate::storage::ConnectionStore;

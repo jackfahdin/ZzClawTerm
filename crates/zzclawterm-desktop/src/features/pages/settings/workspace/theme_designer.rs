@@ -3,14 +3,14 @@ use gpui::{
     IntoElement, ParentElement as _, Rgba, SharedString, Styled as _, Subscription, WeakEntity,
     Window, div, prelude::*, px, rgb, rgba,
 };
+use rust_i18n::t;
 use zzclawterm_core::themes::management::ThemeApplyTarget;
 use zzclawterm_core::themes::{COLOR_FIELDS, ThemeColorField, ThemeConfig, builtins, parse_color};
 use zzclawterm_ui::{
-    ZzClawButton, ZzClawButtonVariant, ZzClawColorPicker, ZzClawColorPickerEvent, ZzClawColorPickerState,
-    ZzClawDropdownMenu, ZzClawMenuAnchor, ZzClawMenuItem, ZzClawScrollable as _, ZzClawTabItem, ZzClawTabs,
-    ZzClawTabsVariant, ThemePalette,
+    ThemePalette, ZzClawButton, ZzClawButtonVariant, ZzClawColorPicker, ZzClawColorPickerEvent,
+    ZzClawColorPickerState, ZzClawDropdownMenu, ZzClawMenuAnchor, ZzClawMenuItem,
+    ZzClawScrollable as _, ZzClawTabItem, ZzClawTabs, ZzClawTabsVariant,
 };
-use rust_i18n::t;
 
 use crate::features::ZzClawTermApp;
 use crate::features::pages::settings::panel::SettingsPanel;
@@ -96,7 +96,8 @@ const FIELD_INPUT_WIDTH: f32 = 148.;
 
 #[derive(Default)]
 pub(in crate::features::pages::settings) struct ThemePickerControls {
-    fields: std::collections::HashMap<String, (Entity<ZzClawColorPickerState>, Subscription, String)>,
+    fields:
+        std::collections::HashMap<String, (Entity<ZzClawColorPickerState>, Subscription, String)>,
 }
 
 struct ThemeUsage {

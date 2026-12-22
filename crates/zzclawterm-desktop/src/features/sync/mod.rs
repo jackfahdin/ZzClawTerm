@@ -33,7 +33,9 @@ pub(crate) fn effective_protocol_version(settings: &zzclawterm_core::CloudSyncSe
     )
 }
 
-pub(in crate::features) fn uses_selected_sync(settings: &zzclawterm_core::CloudSyncSettings) -> bool {
+pub(in crate::features) fn uses_selected_sync(
+    settings: &zzclawterm_core::CloudSyncSettings,
+) -> bool {
     settings.selection != Default::default()
 }
 

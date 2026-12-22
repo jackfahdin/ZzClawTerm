@@ -1,10 +1,10 @@
 use gpui::{
     App, IntoElement, MouseButton, ScrollHandle, SharedString, Window, div, prelude::*, px, rgb,
 };
-use zzclawterm_files::sftp::RemoteFilePath;
-use zzclawterm_ui::{ZzClawScrollable, ThemePalette};
 use std::rc::Rc;
 use std::sync::Arc;
+use zzclawterm_files::sftp::RemoteFilePath;
+use zzclawterm_ui::{ThemePalette, ZzClawScrollable};
 
 #[derive(Clone)]
 pub struct PathCandidate {

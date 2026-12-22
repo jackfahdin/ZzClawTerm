@@ -14,6 +14,8 @@ use gpui::TitlebarOptions;
 use gpui::WindowOptions;
 use gpui::point;
 use gpui::px;
+use std::cell::RefCell;
+use std::rc::Rc;
 use zzclawterm_core::ActivationOpenBehavior;
 use zzclawterm_core::ActivationRequest;
 use zzclawterm_core::AppSettingsSummary;
@@ -22,8 +24,6 @@ use zzclawterm_core::WorkspaceId;
 use zzclawterm_core::WorkspaceUiState;
 use zzclawterm_core::activation::ParsedActivationRequest;
 use zzclawterm_ui::zzclaw_root;
-use std::cell::RefCell;
-use std::rc::Rc;
 
 impl DesktopController {
     pub fn screen_locked(&self) -> bool {

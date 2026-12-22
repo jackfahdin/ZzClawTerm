@@ -1,9 +1,9 @@
 //! Side-effect results outlive RPC waiters. Expired keys are never replayed.
-use zzclawterm_mcp_protocol::RpcError;
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::collections::HashMap;
 use std::time::{Duration, Instant};
+use zzclawterm_mcp_protocol::RpcError;
 
 const RESULT_TTL: Duration = Duration::from_secs(600);
 const MAX_ENTRIES: usize = 1024;

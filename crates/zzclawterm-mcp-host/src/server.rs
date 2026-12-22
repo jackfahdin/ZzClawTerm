@@ -5,17 +5,17 @@ use std::thread::JoinHandle;
 use std::time::Duration;
 
 use futures::channel::mpsc::UnboundedSender;
-use zzclawterm_core::{AiPermissionMode, CapabilityScope};
-use zzclawterm_mcp_protocol::{
-    AuthParams, CapabilityExecuteParams, ClientIdentifyParams, DiscoveryDocument,
-    MAX_RPC_LINE_BYTES, RequestCancelParams, RpcError, RpcRequest, RpcResponse,
-};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::oneshot;
 use tokio_util::sync::CancellationToken;
+use zzclawterm_core::{AiPermissionMode, CapabilityScope};
+use zzclawterm_mcp_protocol::{
+    AuthParams, CapabilityExecuteParams, ClientIdentifyParams, DiscoveryDocument,
+    MAX_RPC_LINE_BYTES, RequestCancelParams, RpcError, RpcRequest, RpcResponse,
+};
 
 use super::discovery::DiscoveryStore;
 
@@ -490,7 +490,11 @@ async fn handle_execute(
         .is_err()
     {
         cancellations.lock().await.remove(&key);
-        return rpc_error(id, "host_unavailable", "ZzClawTerm MCP Host is unavailable.");
+        return rpc_error(
+            id,
+            "host_unavailable",
+            "ZzClawTerm MCP Host is unavailable.",
+        );
     }
     let result = tokio::select! {
         _ = reader.fill_buf() => {
@@ -638,13 +642,13 @@ mod tests {
     use std::time::{Duration, Instant};
 
     use futures::StreamExt;
+    use serde_json::json;
+    use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
+    use tokio::net::TcpStream;
     use zzclawterm_core::{AiPermissionMode, CapabilityScope};
     use zzclawterm_mcp_protocol::{
         AuthParams, MAX_RPC_LINE_BYTES, PROTOCOL_VERSION, RpcRequest, RpcResponse,
     };
-    use serde_json::json;
-    use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
-    use tokio::net::TcpStream;
 
     use super::{
         HostCredential, McpHostEndpoint, McpHostEvent, McpHostRuntime, handle_execute, rpc_failure,

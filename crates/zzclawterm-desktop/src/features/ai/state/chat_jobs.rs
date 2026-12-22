@@ -3,10 +3,10 @@ use super::chat::{AiChatFinishEffect, AiChatLaunch};
 use crate::features::ai::presentation::{AiAgentStepKind, AiResponsePhase};
 use crate::features::runtime_jobs::{AiAgentStepStatus, AiChatJobOutput, AiChatWorkerEvent};
 use futures::channel::mpsc::UnboundedReceiver;
-use zzclawterm_core::{AiMessage, AiMessageRole, AiMode, truncate_preview, uuid};
 use rust_i18n::t;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
+use zzclawterm_core::{AiMessage, AiMessageRole, AiMode, truncate_preview, uuid};
 
 impl AiFeatureState {
     pub(in crate::features) fn begin_chat_job(&mut self) -> AiChatLaunch {

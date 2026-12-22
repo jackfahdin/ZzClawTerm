@@ -2,8 +2,8 @@
 //! transient local decisions, never part of a replica or portable backup.
 use std::collections::{BTreeMap, BTreeSet};
 
-use zzclawterm_core::sync_schema::{SyncFieldId, SyncResourceId, SyncValues, trust::KINDS};
 use serde_json::{Value, json};
+use zzclawterm_core::sync_schema::{SyncFieldId, SyncResourceId, SyncValues, trust::KINDS};
 
 use crate::engine::digest;
 
@@ -76,9 +76,9 @@ pub fn approved(
 #[cfg(test)]
 mod tests {
     use crate::trust::{approved, reviews};
-    use zzclawterm_core::sync_schema::SyncProjection;
     use serde_json::json;
     use std::collections::BTreeMap;
+    use zzclawterm_core::sync_schema::SyncProjection;
 
     #[test]
     fn approval_observes_both_identities_and_cannot_authorize_a_later_change() {

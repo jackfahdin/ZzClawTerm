@@ -6,9 +6,9 @@ use crate::features::shell::tray::model::TraySyncState;
 use crate::features::shell::tray::show_window as show_tray_window;
 use gpui::AppContext as _;
 use gpui::Context;
+use std::time::Duration;
 use zzclawterm_core::OpenWorkspaceRequest;
 use zzclawterm_core::WorkspaceId;
-use std::time::Duration;
 
 pub(super) fn tray_click_shows_window(event: &tray_icon::TrayIconEvent) -> bool {
     use tray_icon::{MouseButton, MouseButtonState, TrayIconEvent};

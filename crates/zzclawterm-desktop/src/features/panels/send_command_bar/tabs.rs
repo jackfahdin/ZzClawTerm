@@ -2,12 +2,12 @@ use gpui::{
     Context, IntoElement, MouseButton, ScrollDelta, ScrollEvent, SharedString, Window, div, point,
     prelude::*, px, rgb, svg,
 };
+use rust_i18n::t;
 use zzclawterm_core::truncate_preview;
 use zzclawterm_ui::{
-    ZzClawButton, ZzClawButtonVariant, ZzClawContextMenu, ZzClawDialogWindowExt as _, ZzClawDropdownMenu,
-    ZzClawMenuItem, ZzClawTooltip,
+    ZzClawButton, ZzClawButtonVariant, ZzClawContextMenu, ZzClawDialogWindowExt as _,
+    ZzClawDropdownMenu, ZzClawMenuItem, ZzClawTooltip,
 };
-use rust_i18n::t;
 
 use super::super::send_command_compact_tip;
 use super::state::{SendCommandBarViewState, SendCommandDensity};
@@ -260,7 +260,9 @@ impl ZzClawTermApp {
                         .hover(move |style| style.bg(hover_bg))
                 })
                 .tooltip(move |window, cx| {
-                    ZzClawTooltip::new(tab_tip.clone()).compact().build(window, cx)
+                    ZzClawTooltip::new(tab_tip.clone())
+                        .compact()
+                        .build(window, cx)
                 })
                 .on_mouse_down(
                     MouseButton::Middle,

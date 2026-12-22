@@ -1,10 +1,10 @@
 use gpui::{AnyElement, Context, FontWeight, IntoElement, KeyDownEvent, div, prelude::*, px, rgb};
+use rust_i18n::t;
 use zzclawterm_transport::ssh_keys::{SshKeyAlgorithm, SshPrivateKeyFormat};
 use zzclawterm_ui::{
-    ZzClawButton, ZzClawButtonVariant, ZzClawCheckbox, ZzClawDialogFooter, ZzClawInputKind, ZzClawScrollable,
-    ZzClawSelectableText, ZzClawTabItem, ZzClawTabs,
+    ZzClawButton, ZzClawButtonVariant, ZzClawCheckbox, ZzClawDialogFooter, ZzClawInputKind,
+    ZzClawScrollable, ZzClawSelectableText, ZzClawTabItem, ZzClawTabs,
 };
-use rust_i18n::t;
 
 use crate::features::{ZzClawTermApp, text_inputs::TextInputSetup};
 use crate::models::{SecurityKeyEditorState, SecurityKeyGeneratedSummary, SecurityKeySourceMode};
@@ -196,7 +196,8 @@ impl ZzClawTermApp {
                                 .items([
                                     ZzClawTabItem::new(t!("settings.keyInputContentMode"))
                                         .disabled(busy),
-                                    ZzClawTabItem::new(t!("settings.keyInputFileMode")).disabled(busy),
+                                    ZzClawTabItem::new(t!("settings.keyInputFileMode"))
+                                        .disabled(busy),
                                 ])
                                 .selected_index(selected)
                                 .on_select(cx.listener(|this, index, _, cx| {
@@ -232,8 +233,10 @@ impl ZzClawTermApp {
                         .child(
                             ZzClawTabs::new("security-key-material-mode")
                                 .items([
-                                    ZzClawTabItem::new(t!("securityAuth.sourcePaste")).disabled(busy),
-                                    ZzClawTabItem::new(t!("securityAuth.sourceFile")).disabled(busy),
+                                    ZzClawTabItem::new(t!("securityAuth.sourcePaste"))
+                                        .disabled(busy),
+                                    ZzClawTabItem::new(t!("securityAuth.sourceFile"))
+                                        .disabled(busy),
                                     ZzClawTabItem::new(t!("securityAuth.sourceGenerate"))
                                         .disabled(busy),
                                 ])
@@ -300,11 +303,9 @@ impl ZzClawTermApp {
                                 .child(
                                     div().min_w_0().flex_1().child(
                                         ZzClawTabs::new("ssh-algorithm")
-                                            .items(
-                                                ["Ed25519", "RSA"].map(|label| {
-                                                    ZzClawTabItem::new(label).disabled(busy)
-                                                }),
-                                            )
+                                            .items(["Ed25519", "RSA"].map(|label| {
+                                                ZzClawTabItem::new(label).disabled(busy)
+                                            }))
                                             .selected_index(usize::from(rsa))
                                             .on_select(cx.listener(|app, index, _, cx| {
                                                 let algorithm = if *index == 0 {
@@ -402,11 +403,9 @@ impl ZzClawTermApp {
                             )
                             .child(
                                 ZzClawTabs::new("ssh-format")
-                                    .items(
-                                        formats.iter().map(|(_, label)| {
-                                            ZzClawTabItem::new(*label).disabled(busy)
-                                        }),
-                                    )
+                                    .items(formats.iter().map(|(_, label)| {
+                                        ZzClawTabItem::new(*label).disabled(busy)
+                                    }))
                                     .selected_index(format_index)
                                     .on_select(cx.listener(move |app, index: &usize, _, cx| {
                                         app.set_security_key_export_format(formats[*index].0, cx);

@@ -3,11 +3,11 @@ use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
 
 use genai::chat::{ChatFrameSink, FrameCtx, RawFrameRef};
+use serde_json::{Value, json};
 use zzclawterm_core::ai::AiProviderApiProtocol;
 use zzclawterm_core::ai::completion::{
     AiStreamEventKind, AiStreamFrameFailure, AiStreamFrameFailureReason as FailureReason,
 };
-use serde_json::{Value, json};
 
 const MAX_CONTINUATION_BYTES: usize = 32 * 1024 * 1024;
 const MAX_TOOL_CALLS: usize = 128;
@@ -405,9 +405,9 @@ mod tests {
     use super::FrameObserver;
     use genai::chat::{ChatFrameSink, FrameCtx, RawFrameRef};
     use genai::{ModelIden, adapter::AdapterKind};
+    use serde_json::json;
     use zzclawterm_core::ai::AiProviderApiProtocol;
     use zzclawterm_core::ai::completion::{AiStreamEventKind, AiStreamFrameFailureReason};
-    use serde_json::json;
 
     fn observe(observer: &FrameObserver, data: &str) {
         observer.on_frame(

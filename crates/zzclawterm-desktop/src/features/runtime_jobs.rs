@@ -2,6 +2,8 @@ use crate::app_shell::session_hub::ssh_connections::SshConnectionLease;
 use crate::blocking_jobs::{BlockingJobScheduler, JobRejected, JobTask};
 use crate::models::SessionLaunchConfig;
 use futures::channel::mpsc::UnboundedSender;
+use std::sync::Arc;
+use std::time::Instant;
 use zzclawterm_core::{AiCommandCard, AiMode, AiModelDiscovery, CommandHistoryEntry};
 use zzclawterm_remote_ops::ascend_npu::RemoteNpuOverview;
 use zzclawterm_remote_ops::docker::{
@@ -11,8 +13,6 @@ use zzclawterm_remote_ops::gpu::RemoteGpuOverview;
 use zzclawterm_remote_ops::remote_process::RemoteProcess;
 use zzclawterm_remote_ops::stats::RemoteStats;
 use zzclawterm_transport::{SessionInfo, SessionKind, SessionManager, SshTunnelInfo};
-use std::sync::Arc;
-use std::time::Instant;
 
 pub(in crate::features) async fn await_blocking_job<T>(
     task: Result<JobTask<T>, JobRejected>,
@@ -412,12 +412,12 @@ mod session_start_tests {
     use super::{SessionStartResult, SessionStartSuccess};
     use crate::app_shell::session_hub::ssh_connections::SshConnectionPool;
     use futures::channel::mpsc::unbounded;
-    use zzclawterm_transport::{LocalSessionConfig, SessionInfo, SessionKind, SessionManager};
     use std::sync::{
         Arc,
         atomic::{AtomicUsize, Ordering},
     };
     use std::time::Instant;
+    use zzclawterm_transport::{LocalSessionConfig, SessionInfo, SessionKind, SessionManager};
 
     fn live_channel(manager: &SessionManager) -> SessionInfo {
         manager
@@ -431,11 +431,11 @@ mod session_start_tests {
 
     #[test]
     fn adb_pending_result_is_reaped_when_discarded_or_undeliverable() {
-        use zzclawterm_android::adb::client::DeviceBinding;
-        use zzclawterm_transport::adb_shell::AdbShellConfig;
         use std::io::{Read, Write};
         use std::net::TcpListener;
         use std::time::Duration;
+        use zzclawterm_android::adb::client::DeviceBinding;
+        use zzclawterm_transport::adb_shell::AdbShellConfig;
         for undeliverable in [false, true] {
             let listener = TcpListener::bind("127.0.0.1:0").unwrap();
             let address = listener.local_addr().unwrap();
@@ -487,10 +487,10 @@ mod session_start_tests {
     }
     #[test]
     fn discarded_and_undeliverable_telnet_starts_release_their_tcp_sessions() {
-        use zzclawterm_transport::TelnetSessionConfig;
         use std::io::Read as _;
         use std::net::TcpListener;
         use std::time::Duration;
+        use zzclawterm_transport::TelnetSessionConfig;
         for undeliverable in [false, true] {
             let listener = TcpListener::bind("127.0.0.1:0").unwrap();
             let manager = Arc::new(SessionManager::new());
@@ -527,8 +527,8 @@ mod session_start_tests {
 
     #[test]
     fn accepted_telnet_start_keeps_its_session_alive() {
-        use zzclawterm_transport::TelnetSessionConfig;
         use std::net::TcpListener;
+        use zzclawterm_transport::TelnetSessionConfig;
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let manager = Arc::new(SessionManager::new());
         let info = manager

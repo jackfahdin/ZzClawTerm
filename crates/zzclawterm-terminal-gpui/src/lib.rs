@@ -97,8 +97,8 @@ fn resolve_cell_bg(
 }
 
 pub use element::{
-    ZzClawTerminalElement, ZzClawTerminalLayoutCache, ZzClawTerminalLayoutCacheStats, TerminalBufferMatch,
-    TerminalGridSelection, TerminalLineDecorations, TerminalSearchFlags,
+    TerminalBufferMatch, TerminalGridSelection, TerminalLineDecorations, TerminalSearchFlags,
+    ZzClawTerminalElement, ZzClawTerminalLayoutCache, ZzClawTerminalLayoutCacheStats,
 };
 pub use input::{
     TerminalKeyMode, initial_terminal_screen, macos_terminal_key_down, terminal_key_bytes,

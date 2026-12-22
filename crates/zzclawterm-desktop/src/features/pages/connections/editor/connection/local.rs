@@ -1,6 +1,6 @@
 use crate::models::ConnectionEditorSection;
-use zzclawterm_ui::ZzClawSwitch;
 use rust_i18n::t;
+use zzclawterm_ui::ZzClawSwitch;
 
 use gpui::{
     Context, FontWeight, div,

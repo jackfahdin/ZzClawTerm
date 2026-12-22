@@ -11,10 +11,10 @@ use crate::blocking_jobs::BlockingJobScheduler;
 use crate::features::ZzClawTermApp;
 use crate::features::pages::remote::{HostContext, HostResolution, HostToolKind, HostToolsPanel};
 use gpui::{AppContext as _, Context, Entity, WeakEntity};
-use zzclawterm_host_tools_gpui::{HostToolConfirmationHandler, HostToolsAppearance};
-use zzclawterm_remote_ops::host::HostTarget;
 use rust_i18n::t;
 use std::rc::Rc;
+use zzclawterm_host_tools_gpui::{HostToolConfirmationHandler, HostToolsAppearance};
+use zzclawterm_remote_ops::host::HostTarget;
 
 /// A captured interaction stays bound to both its session and concrete lease.
 #[derive(Clone)]

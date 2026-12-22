@@ -135,8 +135,10 @@ pub(super) struct RemoteDesktopSessionState {
     pub(super) last_cursor_repaint_at: Option<Instant>,
     pub(super) certificate_request: Option<RdpCertificatePrompt>,
     pub(super) redirection: redirection::RdpRedirectState,
-    pub(super) vnc_key_request:
-        Option<(zzclawterm_remote_desktop::VncServerKeyRequest, Option<String>)>,
+    pub(super) vnc_key_request: Option<(
+        zzclawterm_remote_desktop::VncServerKeyRequest,
+        Option<String>,
+    )>,
     pub(super) vnc_trust_previous: Option<String>,
     pub(super) error: Option<RemoteDesktopError>,
     /// Whether the raw protocol detail is expanded in the connection-failed view.

@@ -6,6 +6,7 @@ use crate::features::remote_desktop::state::resize::should_disable_dynamic_resiz
 use crate::models::{TransferJobKind, TransferJobState, TransferJobStatus};
 use futures::StreamExt as _;
 use gpui::{ClipboardItem, Context, Window};
+use std::time::{Duration, Instant};
 use zzclawterm_files::sftp_transfer_types::SftpTransferProgress;
 use zzclawterm_remote_desktop::{
     RDP_FRAMEBUFFER_LIMITS, RdpCapability, RdpClipboardTransferStatus, RdpError, RdpErrorKind,
@@ -14,7 +15,6 @@ use zzclawterm_remote_desktop::{
 };
 use zzclawterm_store::StoreDomain;
 use zzclawterm_ui::ZzClawDialogWindowExt as _;
-use std::time::{Duration, Instant};
 
 /// Cadence for remote-desktop maintenance when no pointer move is waiting.
 ///
@@ -51,13 +51,16 @@ impl ZzClawTermApp {
                 // Arm before draining, so a frame enqueued in between still
                 // signals rather than waiting for the next one.
                 let _ = this.update(cx, |this, _| this.remote_desktop.arm_event_wake());
-                let drained =
-                    ZzClawTermApp::update_in_remote_desktop_windows(&this, cx, |this, window, cx| {
+                let drained = ZzClawTermApp::update_in_remote_desktop_windows(
+                    &this,
+                    cx,
+                    |this, window, cx| {
                         // Any event means a session exists; the periodic clock is scoped
                         // to that, and every reconnect is scheduled from an event handler.
                         this.ensure_presentation_clock(cx);
                         this.drain_remote_desktop_queues(window, cx)
-                    });
+                    },
+                );
                 match drained {
                     Err(_) => break,
                     Ok(results) if results.iter().any(|dirty| *dirty) => {
@@ -265,14 +268,16 @@ impl ZzClawTermApp {
                 };
                 cx.background_executor().timer(delay).await;
                 // `update_in`: keyboard-capture sync needs the window.
-                let Ok(keep_running) =
-                    ZzClawTermApp::update_in_remote_desktop_windows(&this, cx, |this, window, cx| {
+                let Ok(keep_running) = ZzClawTermApp::update_in_remote_desktop_windows(
+                    &this,
+                    cx,
+                    |this, window, cx| {
                         if this.drive_remote_desktop_periodic(window, cx) {
                             cx.notify();
                         }
                         this.presentation_clock_needed()
-                    })
-                else {
+                    },
+                ) else {
                     break;
                 };
                 #[cfg(windows)]
@@ -307,7 +312,8 @@ impl ZzClawTermApp {
                             }
                         });
                     }
-                    let retained = zzclawterm_windows_rdp::maintain_retired(std::time::Instant::now());
+                    let retained =
+                        zzclawterm_windows_rdp::maintain_retired(std::time::Instant::now());
                     if retained != 0 {
                         tracing::warn!(
                             count = retained,
@@ -376,8 +382,8 @@ impl ZzClawTermApp {
         self.flush_pending_remote_cursor_repaint(cx);
         #[cfg(windows)]
         let mut dirty = {
-            let dialog_open =
-                window.has_active_zzclaw_dialog(cx) || zzclawterm_ui::zzclaw_popup_is_active(window, cx);
+            let dialog_open = window.has_active_zzclaw_dialog(cx)
+                || zzclawterm_ui::zzclaw_popup_is_active(window, cx);
             let overlay = self.native_rdp_overlay_state(dialog_open, cx);
             let visible_tab_roots = self.native_rdp_visible_tab_roots();
             let mut dirty =
@@ -393,10 +399,11 @@ impl ZzClawTermApp {
         // (quick switch, screen lock, the quit confirmation) covers the page,
         // and a native child window cannot be painted over, so it has to go.
         #[cfg(not(windows))]
-        if zzclawterm_core::browser::platform_supports_embedded(zzclawterm_core::browser::host_platform())
-        {
-            let dialog =
-                window.has_active_zzclaw_dialog(cx) || zzclawterm_ui::zzclaw_popup_is_active(window, cx);
+        if zzclawterm_core::browser::platform_supports_embedded(
+            zzclawterm_core::browser::host_platform(),
+        ) {
+            let dialog = window.has_active_zzclaw_dialog(cx)
+                || zzclawterm_ui::zzclaw_popup_is_active(window, cx);
             let obscured = self.browser_surface_obscured(dialog, cx);
             dirty |= self.drive_browser_tabs(window, obscured, cx);
         }
@@ -518,7 +525,8 @@ impl ZzClawTermApp {
                 }
             }
             VncRuntimeEvent::Error { error, fatal, .. } => {
-                if fatal && error.kind == zzclawterm_remote_desktop::VncErrorKind::ResourceExhausted {
+                if fatal && error.kind == zzclawterm_remote_desktop::VncErrorKind::ResourceExhausted
+                {
                     self.stop_remote_desktop_uploads(
                         session_id,
                         window,

@@ -5,11 +5,11 @@ use crate::features::ZzClawTermApp;
 use crate::features::terminal::editing_payload::shell_edit_payload_with_backend;
 use crate::features::terminal::editing_state::{SnapshotEvidence, SuggestionFillRequest};
 use gpui::Context;
+use std::time::Instant;
 use zzclawterm_core::completion::fill::SuggestionFillRejection;
 use zzclawterm_core::completion::fill::{SuggestionFill, plan_suggestion_fill};
 use zzclawterm_core::completion::types::{CompletionFillPolicy, CompletionMode};
 use zzclawterm_core::terminal::editing::{EDIT_CONFIRMATION_TIMEOUT, EditIntent, plan_edit};
-use std::time::Instant;
 
 #[derive(Debug, PartialEq, Eq)]
 pub(super) enum SuggestionSubmitResult {

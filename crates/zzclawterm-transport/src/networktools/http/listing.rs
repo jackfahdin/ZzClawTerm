@@ -8,8 +8,8 @@ use std::fs;
 use std::io;
 use std::path::Path;
 
-use zzclawterm_core::assets::{AssetDisplayLabels, format_bytes as core_format_bytes};
 use time::{OffsetDateTime, UtcOffset};
+use zzclawterm_core::assets::{AssetDisplayLabels, format_bytes as core_format_bytes};
 
 use super::path::encode_segment;
 

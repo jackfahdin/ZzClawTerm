@@ -6,6 +6,11 @@ pub use rebuild::{commit_database_rebuild, prepare_database_rebuild};
 mod locked_database;
 use self::locked_database::LockedDatabase;
 
+use serde::{Deserialize, Serialize};
+use sha2::{Digest as _, Sha256};
+use std::fs::{self, File, OpenOptions};
+use std::io::{Read as _, Write as _};
+use std::path::{Path, PathBuf};
 use zzclawterm_core::app_identity::AppFlavor;
 pub use zzclawterm_core::data_directory::{
     CLOUD_SYNC_LOCAL_DIR_NAME, DATA_DIR_ENV, DATA_MARKER_FILE_NAME, DATABASE_FILE_NAME,
@@ -13,11 +18,6 @@ pub use zzclawterm_core::data_directory::{
     LOCATION_FILE_NAME, LOCATION_VERSION, MARKER_VERSION, MIGRATION_SUFFIX, PLUGINS_DIR_NAME,
     PendingSwitch, PreparedSwitch, RECORDINGS_DIR_NAME, StartupDataDirectory, SwitchMode,
 };
-use serde::{Deserialize, Serialize};
-use sha2::{Digest as _, Sha256};
-use std::fs::{self, File, OpenOptions};
-use std::io::{Read as _, Write as _};
-use std::path::{Path, PathBuf};
 
 pub fn location_path(local_dir: &Path) -> PathBuf {
     local_dir.join(LOCATION_FILE_NAME)
@@ -1049,8 +1049,10 @@ fn apply_pending(
 }
 
 fn source_fingerprint(source: &LockedDatabase, path: &Path) -> Result<String, DataDirectoryError> {
-    let temp =
-        std::env::temp_dir().join(format!("zzclawterm-fingerprint-{}.redb", uuid::Uuid::new_v4()));
+    let temp = std::env::temp_dir().join(format!(
+        "zzclawterm-fingerprint-{}.redb",
+        uuid::Uuid::new_v4()
+    ));
     let result = (|| {
         let mut output =
             private_new_file(&temp).map_err(|e| io_error("create validation copy", &temp, e))?;

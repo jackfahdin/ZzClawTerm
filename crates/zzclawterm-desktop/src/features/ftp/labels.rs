@@ -1,5 +1,5 @@
-use zzclawterm_files::ftp::FtpError;
 use rust_i18n::t;
+use zzclawterm_files::ftp::FtpError;
 
 pub(in crate::features) fn error_message(error: &FtpError) -> String {
     match error {

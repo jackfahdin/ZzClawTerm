@@ -1,7 +1,7 @@
 use std::sync::Mutex;
 
-use zzclawterm_core::WebdavSyncSettings;
 use zed_reqwest::StatusCode;
+use zzclawterm_core::WebdavSyncSettings;
 
 use super::aliyun::{
     AliyunDriveType, aliyun_drive_error_code, aliyun_drive_remote_error,
@@ -342,9 +342,9 @@ fn aliyun_drive_error_helpers_do_not_expose_response_body() {
 
 #[test]
 fn cloud_sync_http_errors_never_include_query_tokens_or_echoed_response_bodies() {
-    use zzclawterm_core::{SnippetHttpClient, SnippetHttpMethod, SnippetHttpRequest};
     use std::collections::BTreeMap;
     use std::io::{Read, Write};
+    use zzclawterm_core::{SnippetHttpClient, SnippetHttpMethod, SnippetHttpRequest};
     let client = zed_reqwest::blocking::Client::new();
     let raw = client
         .get("invalid-scheme://example.test/?token=PRIVATE-QUERY")
@@ -417,9 +417,9 @@ fn cloud_sync_retry_after_accepts_seconds_and_future_http_dates() {
 
 #[test]
 fn cloud_sync_token_save_is_required_before_install_and_survives_later_cancellation() {
+    use std::sync::Arc;
     use zzclawterm_core::cloud_sync::credentials::{CloudCredentialUpdate, DriveProvider};
     use zzclawterm_core::{CloudSyncError, SecretString};
-    use std::sync::Arc;
     let access = Arc::new(Mutex::new(SecretString::from("old-access")));
     let refresh = Arc::new(Mutex::new(SecretString::from("old-refresh")));
     let update = CloudCredentialUpdate {

@@ -98,8 +98,9 @@ mod tests {
     };
 
     use crate::{
-        ZzClawDialogFooter, ZzClawDialogWindowExt as _, ZzClawInputEvent, ZzClawInputShell, ZzClawInputState,
-        ZzClawNumberInput, ZzClawNumberInputOptions, ZzClawNumberInputState, ZzClawSearchInput, zzclaw_root,
+        ZzClawDialogFooter, ZzClawDialogWindowExt as _, ZzClawInputEvent, ZzClawInputShell,
+        ZzClawInputState, ZzClawNumberInput, ZzClawNumberInputOptions, ZzClawNumberInputState,
+        ZzClawSearchInput, zzclaw_root,
     };
 
     struct RootContentFixture;
@@ -316,8 +317,9 @@ mod tests {
                     .placeholder("密码")
                     .masked(true)
             });
-            let number =
-                cx.new(|cx| ZzClawNumberInputState::new(cx, "1", ZzClawNumberInputOptions::default()));
+            let number = cx.new(|cx| {
+                ZzClawNumberInputState::new(cx, "1", ZzClawNumberInputOptions::default())
+            });
             Self {
                 first,
                 second,
@@ -1077,26 +1079,32 @@ mod tests {
                             .on_mouse_down(MouseButton::Right, |_, _, cx| cx.stop_propagation()),
                     ),
                 move |_, _| {
-                    vec![crate::ZzClawMenuItem::action(*build_target.borrow()).on_click(
-                        |_, window, cx| {
-                            window.open_zzclaw_dialog(cx, |dialog, _, _| {
-                                dialog
-                                    .width(400.)
-                                    .title(
-                                        div()
-                                            .debug_selector(|| "focus-dialog-title".to_string())
-                                            .child("Delete"),
-                                    )
-                                    .confirm(ZzClawDialogFooter::new("Cancel", "Delete").danger())
-                                    .content(
-                                        div()
-                                            .debug_selector(|| "focus-dialog-content".to_string())
-                                            .h(px(60.))
-                                            .child("Delete this?"),
-                                    )
-                            });
-                        },
-                    )]
+                    vec![
+                        crate::ZzClawMenuItem::action(*build_target.borrow()).on_click(
+                            |_, window, cx| {
+                                window.open_zzclaw_dialog(cx, |dialog, _, _| {
+                                    dialog
+                                        .width(400.)
+                                        .title(
+                                            div()
+                                                .debug_selector(|| "focus-dialog-title".to_string())
+                                                .child("Delete"),
+                                        )
+                                        .confirm(
+                                            ZzClawDialogFooter::new("Cancel", "Delete").danger(),
+                                        )
+                                        .content(
+                                            div()
+                                                .debug_selector(|| {
+                                                    "focus-dialog-content".to_string()
+                                                })
+                                                .h(px(60.))
+                                                .child("Delete this?"),
+                                        )
+                                });
+                            },
+                        ),
+                    ]
                 },
             )
         }

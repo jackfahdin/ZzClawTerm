@@ -22,9 +22,9 @@ use crate::sftp_transfer_types::{
     SftpPathTransferOptions, SftpTransferProgress, SftpTransferSummary,
 };
 use anyhow::bail;
-use zzclawterm_transport::local_shell::LocalShellPathStyle;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Weak};
+use zzclawterm_transport::local_shell::LocalShellPathStyle;
 
 #[derive(Clone)]
 pub enum WeakFileBrowserService {

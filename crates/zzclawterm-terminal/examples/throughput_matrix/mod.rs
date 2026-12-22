@@ -1,6 +1,6 @@
 //! Reproducible parser benchmark: warmup, five samples and CSV output.
-use zzclawterm_terminal::TerminalScreen;
 use std::time::Instant;
+use zzclawterm_terminal::TerminalScreen;
 
 #[cfg(windows)]
 fn cpu_seconds() -> f64 {

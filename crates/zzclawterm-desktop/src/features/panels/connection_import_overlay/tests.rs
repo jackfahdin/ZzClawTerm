@@ -24,7 +24,11 @@ impl Render for Workspace {
 fn hosted<'a>(
     cx: &'a mut TestAppContext,
     root: &Path,
-) -> (Entity<ZzClawTermApp>, &'a mut VisualTestContext, FocusHandle) {
+) -> (
+    Entity<ZzClawTermApp>,
+    &'a mut VisualTestContext,
+    FocusHandle,
+) {
     // The fixture uses real store and blocking-job threads.
     cx.executor().allow_parking();
     let app = app_with_visible_local_session(cx, root, "windterm-import-fixture");

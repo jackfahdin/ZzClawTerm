@@ -138,7 +138,9 @@ pub(super) fn session_action_svg_button(
                     this.group_hover(id, move |this| this.text_color(rgb(palette.text)))
                 }),
         )
-        .tooltip(move |window, cx| zzclawterm_ui::ZzClawTooltip::new(tooltip.clone()).build(window, cx))
+        .tooltip(move |window, cx| {
+            zzclawterm_ui::ZzClawTooltip::new(tooltip.clone()).build(window, cx)
+        })
         .on_click(move |event, window, cx| {
             if enabled {
                 on_click(event, window, cx);

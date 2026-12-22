@@ -1,5 +1,5 @@
-use zzclawterm_mcp_protocol::{MCP_TOOL_REGISTRY, tool};
 use serde_json::{Value, json};
+use zzclawterm_mcp_protocol::{MCP_TOOL_REGISTRY, tool};
 
 use crate::terminal_start::input_schema;
 

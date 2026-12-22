@@ -187,14 +187,14 @@ mod tests {
     use crate::blocking_jobs::{BlockingJobScheduler, JobExecutionError};
     use crate::features::sync::operation::await_cloud_sync_job;
     use futures::FutureExt as _;
-    use zzclawterm_core::CloudSyncError;
-    use zzclawterm_core::cloud_sync::control::{CloudSyncCancellation, CloudSyncOperationControl};
     use std::future::Future;
     use std::sync::Arc;
     use std::sync::atomic::{AtomicBool, Ordering};
     use std::sync::mpsc;
     use std::task::{Context, Poll};
     use std::time::Duration;
+    use zzclawterm_core::CloudSyncError;
+    use zzclawterm_core::cloud_sync::control::{CloudSyncCancellation, CloudSyncOperationControl};
 
     #[test]
     fn shutdown_cancels_preparation_and_cleanup_and_invalidates_pull_permission() {

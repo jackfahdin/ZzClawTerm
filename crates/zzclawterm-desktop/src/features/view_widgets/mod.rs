@@ -30,8 +30,8 @@ mod rows;
 pub(in crate::features) use rows::cloud_sync_history_row;
 
 pub(in crate::features) use zzclawterm_ui::icons::{
-    activity_icon, color_icon, connection_spinner, connection_type_icon, mono_icon,
-    zzclawterm_app_icon, zzclawterm_logo_mark, themed_icon,
+    activity_icon, color_icon, connection_spinner, connection_type_icon, mono_icon, themed_icon,
+    zzclawterm_app_icon, zzclawterm_logo_mark,
 };
 
 pub(in crate::features) mod cloud_sync_conflict;

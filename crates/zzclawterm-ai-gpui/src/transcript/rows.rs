@@ -6,8 +6,8 @@ use super::{
 };
 use crate::messages::show_activity_step;
 use crate::presentation::{AiAgentStepKind, AiAgentStepView, AiCommandPhase, AiResponsePhase};
-use zzclawterm_core::ai::{AiAgentStepStatus, AiMessage};
 use std::collections::{HashMap, HashSet};
+use zzclawterm_core::ai::{AiAgentStepStatus, AiMessage};
 
 fn auxiliary_step(step: &AiAgentStepView) -> bool {
     step.kind == AiAgentStepKind::Diagnostic

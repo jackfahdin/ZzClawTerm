@@ -1,9 +1,9 @@
 use crate::features::pages::settings::panel::SettingsPanel;
 use gpui::{Context, IntoElement, div, prelude::*, px, rgb};
+use rust_i18n::t;
 use zzclawterm_core::ai::mcp_client::{ConfigTransport, McpClient, client_config};
 use zzclawterm_core::ai::mcp_http::McpTransport;
 use zzclawterm_ui::{ZzClawButton, ZzClawScrollable, ZzClawSelectOption};
-use rust_i18n::t;
 
 impl SettingsPanel {
     pub(in crate::features::pages::settings) fn mcp_setup_content(

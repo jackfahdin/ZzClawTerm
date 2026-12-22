@@ -5,9 +5,9 @@ use std::collections::HashSet;
 use gpui::{
     AnyElement, Context, IntoElement, ParentElement, Styled, div, prelude::FluentBuilder, px, rgb,
 };
+use rust_i18n::t;
 use zzclawterm_transport::{SerialPortInfo, SerialPortTransport};
 use zzclawterm_ui::ZzClawSelectOption;
-use rust_i18n::t;
 
 use crate::features::ZzClawTermApp;
 use crate::features::session::serial_connect_prompt::SERIAL_PROMPT_CUSTOM_PORT;

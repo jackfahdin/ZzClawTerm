@@ -7,14 +7,14 @@ use crate::features::{
 use crate::models::session::{AndroidSessionAccess, AndroidSessionConfig};
 use crate::models::{NavItem, SessionLaunchConfig, SessionRuntimeMetadata};
 use gpui::{AppContext, Context, Window};
+use rust_i18n::t;
+use std::sync::Arc;
 use zzclawterm_android::adb::client::AdbClient;
 use zzclawterm_android::screen::ScreenHandle;
 use zzclawterm_core::models::android::AndroidViewKind;
 use zzclawterm_core::{AiExecutionProfile, ConnectionType, SavedConnection, uuid};
 use zzclawterm_files::adb::AdbFileService;
 use zzclawterm_files::sftp::RemoteFilePath;
-use rust_i18n::t;
-use std::sync::Arc;
 
 /// Sessions that need a live adb server, not just a device listing.
 fn android_session(kind: zzclawterm_transport::SessionKind) -> bool {

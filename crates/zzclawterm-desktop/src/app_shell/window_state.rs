@@ -89,7 +89,10 @@ impl AppShellStartup {
         startup
     }
 
-    fn prepare_input(runtime: &AppRuntime, store: Option<zzclawterm_store::ConnectionStore>) -> Self {
+    fn prepare_input(
+        runtime: &AppRuntime,
+        store: Option<zzclawterm_store::ConnectionStore>,
+    ) -> Self {
         let spawned = match store {
             Some(store) => StoreRuntime::spawn_opened(store),
             None => StoreRuntime::spawn(StoreConfig {

@@ -1,10 +1,10 @@
 use gpui::{Context, Entity, TestAppContext, px};
+use serde_json::{Value, json};
+use std::sync::Arc;
 use zzclawterm_core::ai::harness::{AgentRunStatus, AgentToolRegistry};
 use zzclawterm_core::capabilities::AgentApprovalDecision;
 use zzclawterm_core::{AiMode, AiPermissionMode};
 use zzclawterm_mcp_protocol::{RpcError, tool};
-use serde_json::{Value, json};
-use std::sync::Arc;
 
 use super::{compact_draw, compact_host, edit_panel_snapshot, transcript_message};
 use crate::features::ZzClawTermApp;

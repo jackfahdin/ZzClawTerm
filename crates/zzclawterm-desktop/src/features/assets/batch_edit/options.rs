@@ -3,13 +3,13 @@ use super::draft::AssetBatchEditDraft;
 use crate::features::pages::connections::editor::connection::options;
 use crate::features::pages::connections::list::ConnectionEditorChoice;
 use gpui::SharedString;
+use rust_i18n::t;
 use zzclawterm_core::{
     ConnectionBatchKind, Group, OtpEntry, ProxyConfig, RecordingMode, SavedConnection,
     SavedPassword, SshAgentEndpoint, SshAgentForwardingPolicy, SshKey,
 };
 use zzclawterm_ui::ZzClawSelectOption;
 use zzclawterm_ui::icons::{CONNECTION_ICON_OPTIONS, DEFAULT_CONNECTION_ICON};
-use rust_i18n::t;
 fn choice_options(choices: Vec<ConnectionEditorChoice>) -> Vec<ZzClawSelectOption> {
     choices
         .into_iter()
@@ -37,7 +37,8 @@ pub(super) fn group_select_options(groups: &[Group]) -> Vec<ZzClawSelectOption> 
         zzclawterm_core::build_group_options(groups, &root)
             .into_iter()
             .map(|option| {
-                ZzClawSelectOption::new(option.group.id, option.path).search_text(option.search_text)
+                ZzClawSelectOption::new(option.group.id, option.path)
+                    .search_text(option.search_text)
             }),
     );
     options

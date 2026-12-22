@@ -1,8 +1,8 @@
 use gpui::{
     Context, IntoElement, KeyDownEvent, MouseButton, SharedString, div, prelude::*, px, rgb, rgba,
 };
-use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawIconButton, ZzClawInput};
 use rust_i18n::t;
+use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawIconButton, ZzClawInput};
 
 use crate::features::{ZzClawTermApp, text_inputs::TextInputSetup};
 

@@ -1,5 +1,7 @@
 use std::cell::Cell;
 
+use serde_json::json;
+use uuid::Uuid;
 use zzclawterm_core::cloud_sync::control::CloudSyncOperationControl;
 use zzclawterm_core::{
     CloudSyncError, CloudSyncRemote, CloudSyncSettings, LocalCloudSyncOptions,
@@ -7,8 +9,6 @@ use zzclawterm_core::{
 };
 use zzclawterm_store::{StoreBlockingClient, StoreDomain};
 use zzclawterm_sync::protocol::PendingPublication;
-use serde_json::json;
-use uuid::Uuid;
 
 use crate::features::sync::cloud_sync_v4::{
     apply_and_publish, destination, prepare_remote, preview, preview_manual, publish,
@@ -18,10 +18,11 @@ use crate::test_support::{TestConfigDir, blocking_test_store};
 
 #[test]
 fn local_replica_size_errors_keep_their_typed_limit_instead_of_becoming_stale_previews() {
-    let operation =
-        zzclawterm_store::StoreOperationError::from(zzclawterm_store::StorageError::PortableSnapshot(
+    let operation = zzclawterm_store::StoreOperationError::from(
+        zzclawterm_store::StorageError::PortableSnapshot(
             zzclawterm_core::PortableSnapshotError::LocalReplicaPayloadTooLarge { limit_bytes: 42 },
-        ));
+        ),
+    );
     assert!(matches!(
         store_error(zzclawterm_store::StoreClientError::Operation(operation)),
         CloudSyncError::PortableSnapshot(
@@ -137,8 +138,8 @@ fn provider_edits_and_loaded_changes_invalidate_old_v4_previews() {
 fn webdav_gist_webdav_round_trip_restores_manual_and_automatic_v4_without_old_v3_baselines() {
     use crate::features::sync::operation::AutoSyncOperationControls;
     use crate::features::sync::{AutoSyncRequest, AutoSyncResult, AutoSyncTrigger, run_auto_sync};
-    use zzclawterm_core::{AppRuntime, CloudSyncState, RuntimeMode};
     use std::time::{Duration, Instant};
+    use zzclawterm_core::{AppRuntime, CloudSyncState, RuntimeMode};
     let dir = TestConfigDir::new("zzclawterm-provider-roundtrip");
     let remote_dir = TestConfigDir::new("zzclawterm-provider-roundtrip-unused");
     let server = crate::http::cloud_sync::CloudStorageFixture::storage();

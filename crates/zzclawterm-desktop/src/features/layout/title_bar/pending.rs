@@ -1,6 +1,6 @@
 use gpui::{AnyElement, Context, IntoElement, Window, div, px};
-use zzclawterm_ui::{ZzClawDropdownMenu, ZzClawMenuItem};
 use rust_i18n::t;
+use zzclawterm_ui::{ZzClawDropdownMenu, ZzClawMenuItem};
 
 use crate::features::ZzClawTermApp;
 use crate::features::ai::AiPendingScope;

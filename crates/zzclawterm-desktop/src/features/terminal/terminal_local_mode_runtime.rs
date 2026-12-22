@@ -7,12 +7,12 @@
 use crate::features::ZzClawTermApp;
 use crate::features::terminal::terminal_surface::terminal_snapshot_absolute_range;
 use gpui::{Context, KeyDownEvent, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent};
+use rust_i18n::t;
 use zzclawterm_terminal::local_mode::{
     LocalModeMotion, LocalModeViewport, local_mode_cell_boundary, local_mode_insertion_col,
     local_mode_scroll_delta, local_mode_selection, move_local_mode_cursor,
 };
 use zzclawterm_terminal::selection::{TerminalBufferCellPos, TerminalSelectionMode};
-use rust_i18n::t;
 
 /// Insertion-point column just after the last non-empty cell of a snapshot
 /// row. Used both for keyboard End/BufferEnd and for mouse clicks so the caret

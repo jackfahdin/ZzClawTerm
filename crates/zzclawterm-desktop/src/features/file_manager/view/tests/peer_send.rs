@@ -3,10 +3,10 @@ use crate::features::file_manager::pane::{PaneEndpoint, PaneId};
 use crate::features::test_support::app_with_visible_local_session;
 use crate::models::TransferJobStatus;
 use gpui::{AppContext as _, Modifiers, MouseButton, TestAppContext};
+use std::sync::Arc;
 use zzclawterm_core::test_support::TestTempDir;
 use zzclawterm_files::file_browser::FileBrowserService;
 use zzclawterm_files::sftp::RemoteFilePath;
-use std::sync::Arc;
 
 #[gpui::test]
 fn peer_send_rechecks_availability_and_keeps_the_selected_group(cx: &mut TestAppContext) {
@@ -107,8 +107,8 @@ fn peer_send_buttons_copy_both_directions_without_changing_selection(cx: &mut Te
         workspace: workspace.clone(),
         width: 900.,
     });
-    let (_, cx) =
-        cx.add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx));
+    let (_, cx) = cx
+        .add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx));
     cx.update(|window, cx| {
         app.update(cx, |app, cx| {
             app.shell

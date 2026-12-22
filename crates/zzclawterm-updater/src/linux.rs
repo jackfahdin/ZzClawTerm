@@ -64,11 +64,14 @@ fn package_name(kind: UpdatePackageKind) -> &'static str {
 }
 
 fn expected_executable(kind: UpdatePackageKind) -> PathBuf {
-    Path::new("/opt").join(package_name(kind)).join("zzclawterm")
+    Path::new("/opt")
+        .join(package_name(kind))
+        .join("zzclawterm")
 }
 
 pub fn detect_package(executable: &Path) -> Option<UpdatePackageKind> {
-    let kinds: &[UpdatePackageKind] = if option_env!("ZZCLAWTERM_LINUX_COMPAT") == Some("glibc231") {
+    let kinds: &[UpdatePackageKind] = if option_env!("ZZCLAWTERM_LINUX_COMPAT") == Some("glibc231")
+    {
         &[UpdatePackageKind::LinuxDebGlibc231]
     } else {
         &[UpdatePackageKind::LinuxDeb, UpdatePackageKind::LinuxRpm]

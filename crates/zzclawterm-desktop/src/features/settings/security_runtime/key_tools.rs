@@ -1,11 +1,11 @@
 pub(super) mod work;
 
 use gpui::{AppContext as _, Context, Window};
+use rust_i18n::t;
+use std::sync::{Arc, atomic::AtomicBool};
 use zzclawterm_core::{SecretString, SshKey};
 use zzclawterm_transport::ssh_keys::SshPrivateKeyFormat;
 use zzclawterm_ui::{ZzClawDialogWindowExt as _, ZzClawInputKind, ZzClawInputState};
-use rust_i18n::t;
-use std::sync::{Arc, atomic::AtomicBool};
 
 use super::jobs::SecurityStoreLocation;
 use crate::features::{
@@ -224,9 +224,9 @@ mod tests {
     use crate::features::settings::security_state::SecurityCatalogState;
     use crate::features::test_support::app_with_visible_local_session;
     use gpui::{AppContext as _, Context, IntoElement, Render, TestAppContext, Window, div};
+    use std::sync::atomic::Ordering;
     use zzclawterm_core::{SshKey, test_support::TestTempDir};
     use zzclawterm_ui::zzclaw_root;
-    use std::sync::atomic::Ordering;
 
     struct Workspace;
     impl Render for Workspace {

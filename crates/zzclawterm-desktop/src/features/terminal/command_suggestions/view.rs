@@ -6,13 +6,13 @@ use gpui::{
     Bounds, Context, FontWeight, IntoElement, Pixels, SharedString, anchored, div, point,
     prelude::*, px, rgb, rgba, svg,
 };
+use rust_i18n::t;
+use std::collections::HashSet;
 use zzclawterm_core::completion::types::{
     CandidateKind, CandidateSource, CompletionCandidate, CompletionMode,
 };
 use zzclawterm_core::truncate_preview;
 use zzclawterm_ui::{ZzClawScrollable, ZzClawTooltip};
-use rust_i18n::t;
-use std::collections::HashSet;
 pub(in crate::features) const SUGGESTION_OVERLAY_HEADER_HEIGHT: f32 = 24.0;
 const SUGGESTION_OVERLAY_MAX_HEIGHT: f32 = 272.0;
 const SUGGESTION_OVERLAY_CURSOR_GAP: f32 = 4.0;

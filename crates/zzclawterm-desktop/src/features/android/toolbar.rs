@@ -1,8 +1,8 @@
 use crate::features::ZzClawTermApp;
 use gpui::{Context, IntoElement, Window, div, prelude::*, px, rgb};
+use rust_i18n::t;
 use zzclawterm_android::ipc::Control;
 use zzclawterm_ui::{ZzClawDropdownMenu, ZzClawIconButton, ZzClawMenuItem};
-use rust_i18n::t;
 
 #[derive(Clone, Copy)]
 enum Action {

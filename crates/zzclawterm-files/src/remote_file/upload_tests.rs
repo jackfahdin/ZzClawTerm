@@ -6,7 +6,6 @@ use crate::sftp::SftpTransferControl;
 use crate::sftp_transfer_types::{
     SftpDuplicatePolicy, SftpPathTransferOptions, SftpTransferOptions,
 };
-use zzclawterm_transport::{SshHostKey, SshHostKeyDecision, SshHostKeyVerifier, SshSessionConfig};
 use russh::keys::ssh_key::private::{Ed25519Keypair, KeypairData};
 use russh::server::{Auth, ChannelOpenHandle, Msg, Session};
 use russh::{Channel, ChannelId};
@@ -15,6 +14,7 @@ use std::io::Write as _;
 use std::process::{Command, Output, Stdio};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
+use zzclawterm_transport::{SshHostKey, SshHostKeyDecision, SshHostKeyVerifier, SshSessionConfig};
 
 fn posix(command: &str, input: &[u8]) -> Output {
     #[cfg(windows)]

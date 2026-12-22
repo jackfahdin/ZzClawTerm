@@ -5,8 +5,8 @@ use std::collections::HashSet;
 use gpui::{Context, FontWeight, IntoElement, SharedString, div, prelude::*, px, rgb, rgba};
 use zzclawterm_core::truncate_preview;
 use zzclawterm_ui::{
-    ZzClawButton, ZzClawButtonVariant, ZzClawInputShell, ZzClawScrollable, ZzClawSearchInput, ThemePalette,
-    mode_button,
+    ThemePalette, ZzClawButton, ZzClawButtonVariant, ZzClawInputShell, ZzClawScrollable,
+    ZzClawSearchInput, mode_button,
 };
 
 use crate::features::formatting::session_kind_label;
@@ -497,73 +497,72 @@ impl ZzClawTermApp {
             );
         }
 
-        let group_header_bar = selected_group.as_ref().map(|group| {
-            div()
-                .id("sync-group-header")
-                .debug_selector(|| "sync-group-header".to_string())
-                .flex_none()
-                .flex()
-                .items_center()
-                .gap_2()
-                .child(
-                    div()
-                        .id(SharedString::from("sync-group-color"))
-                        .size(px(34.))
-                        .flex_none()
-                        .rounded_sm()
-                        .border_1()
-                        .border_color(rgb(palette.border))
-                        .bg(rgb(palette.input))
-                        .cursor_pointer()
-                        .flex()
-                        .items_center()
-                        .justify_center()
-                        .hover(|this| this.bg(rgb(palette.hover)))
-                        .on_click(cx.listener(|this, _, _, cx| {
-                            this.cycle_selected_sync_group_color(cx);
-                        }))
-                        .child(div().size(px(16.)).rounded_full().bg(rgb(group.color))),
-                )
-                .child(
-                    div()
-                        .h(px(34.))
-                        .flex_1()
-                        .min_w_0()
-                        .flex()
-                        .items_center()
-                        .children(
-                            group_name_input
-                                .as_ref()
-                                .map(|field| ZzClawInputShell::new("sync-group-name-input", field)),
-                        ),
-                )
-                .child(
-                    ZzClawButton::new(
-                        "sync-group-toggle",
-                        if group.enabled {
-                            t!("syncGroup.groupEnabled")
-                        } else {
-                            t!("syncGroup.groupDisabled")
-                        },
+        let group_header_bar =
+            selected_group.as_ref().map(|group| {
+                div()
+                    .id("sync-group-header")
+                    .debug_selector(|| "sync-group-header".to_string())
+                    .flex_none()
+                    .flex()
+                    .items_center()
+                    .gap_2()
+                    .child(
+                        div()
+                            .id(SharedString::from("sync-group-color"))
+                            .size(px(34.))
+                            .flex_none()
+                            .rounded_sm()
+                            .border_1()
+                            .border_color(rgb(palette.border))
+                            .bg(rgb(palette.input))
+                            .cursor_pointer()
+                            .flex()
+                            .items_center()
+                            .justify_center()
+                            .hover(|this| this.bg(rgb(palette.hover)))
+                            .on_click(cx.listener(|this, _, _, cx| {
+                                this.cycle_selected_sync_group_color(cx);
+                            }))
+                            .child(div().size(px(16.)).rounded_full().bg(rgb(group.color))),
                     )
-                    .variant(ZzClawButtonVariant::Secondary)
-                    .selected(group.enabled)
-                    .small()
-                    .compact()
-                    .on_click(cx.listener(|this, _, _, cx| {
-                        this.toggle_selected_sync_group_enabled(cx);
-                    })),
-                )
-                .child(
-                    ZzClawButton::new("sync-group-delete", t!("syncGroup.deleteGroup"))
-                        .variant(ZzClawButtonVariant::Danger)
+                    .child(
+                        div()
+                            .h(px(34.))
+                            .flex_1()
+                            .min_w_0()
+                            .flex()
+                            .items_center()
+                            .children(group_name_input.as_ref().map(|field| {
+                                ZzClawInputShell::new("sync-group-name-input", field)
+                            })),
+                    )
+                    .child(
+                        ZzClawButton::new(
+                            "sync-group-toggle",
+                            if group.enabled {
+                                t!("syncGroup.groupEnabled")
+                            } else {
+                                t!("syncGroup.groupDisabled")
+                            },
+                        )
+                        .variant(ZzClawButtonVariant::Secondary)
+                        .selected(group.enabled)
                         .small()
                         .compact()
-                        .on_click(cx.listener(|this, _, window, cx| {
-                            this.request_delete_selected_sync_group(window, cx);
+                        .on_click(cx.listener(|this, _, _, cx| {
+                            this.toggle_selected_sync_group_enabled(cx);
                         })),
-                )
-        });
+                    )
+                    .child(
+                        ZzClawButton::new("sync-group-delete", t!("syncGroup.deleteGroup"))
+                            .variant(ZzClawButtonVariant::Danger)
+                            .small()
+                            .compact()
+                            .on_click(cx.listener(|this, _, window, cx| {
+                                this.request_delete_selected_sync_group(window, cx);
+                            })),
+                    )
+            });
 
         div()
             .id("sync-groups-content")
@@ -629,13 +628,18 @@ impl ZzClawTermApp {
                                             ),
                                     )
                                     .child(
-                                        ZzClawButton::new("sync-group-new", t!("syncGroup.newGroup"))
-                                            .variant(ZzClawButtonVariant::Secondary)
-                                            .small()
-                                            .compact()
-                                            .on_click(cx.listener(|this, _, _, cx| {
+                                        ZzClawButton::new(
+                                            "sync-group-new",
+                                            t!("syncGroup.newGroup"),
+                                        )
+                                        .variant(ZzClawButtonVariant::Secondary)
+                                        .small()
+                                        .compact()
+                                        .on_click(
+                                            cx.listener(|this, _, _, cx| {
                                                 this.create_sync_group(cx);
-                                            })),
+                                            }),
+                                        ),
                                     ),
                             )
                             .child(

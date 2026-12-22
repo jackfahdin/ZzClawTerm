@@ -2,7 +2,9 @@ use std::sync::Arc;
 
 use zzclawterm_transport::connection_attempt::ConnectionAttempt;
 use zzclawterm_transport::ssh_authentication::{SshAuthenticationMethod, SshAuthenticationRequest};
-use zzclawterm_transport::{SshCredentialPrompt, SshCredentialPromptKind, SshCredentialPromptReason};
+use zzclawterm_transport::{
+    SshCredentialPrompt, SshCredentialPromptKind, SshCredentialPromptReason,
+};
 
 use super::{AuthMethod, RuntimeAuthenticationContext, RuntimeAuthenticationForm};
 

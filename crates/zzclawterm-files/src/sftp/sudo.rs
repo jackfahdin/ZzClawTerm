@@ -1,11 +1,11 @@
 //! Connection-bound, revocable authorization for manually requested file operations.
-use zzclawterm_core::SecretString;
-use zzclawterm_transport::SshMultiplexHandle;
-use zzclawterm_transport::ssh_execution::sudo::SudoError;
 use russh_sftp::client::SftpSession;
 use std::sync::{Arc, Mutex, Weak};
 use std::time::Duration;
 use tokio_util::sync::CancellationToken;
+use zzclawterm_core::SecretString;
+use zzclawterm_transport::SshMultiplexHandle;
+use zzclawterm_transport::ssh_execution::sudo::SudoError;
 
 pub(super) const SERVER_COMMAND: &str = concat!(
     "for server in /usr/lib/openssh/sftp-server /usr/libexec/openssh/sftp-server ",

@@ -2,8 +2,8 @@ use gpui::{
     AppContext as _, Context, Entity, IntoElement, Menu, MenuItem, Render, TestAppContext, Window,
     div,
 };
-use zzclawterm_core::{AppRuntime, RuntimeMode, WorkspaceId, uuid};
 use rust_i18n::t;
+use zzclawterm_core::{AppRuntime, RuntimeMode, WorkspaceId, uuid};
 
 use super::{NativeMenuProjection, NativeMenuState, selected_workspace};
 use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};

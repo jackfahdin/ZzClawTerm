@@ -1,9 +1,9 @@
 use std::collections::BTreeSet;
 
 use gpui::Context;
+use rust_i18n::t;
 use zzclawterm_automation_runtime::syntax::{BindingKind, BindingRequirement};
 use zzclawterm_core::{models::connection::ConnectionType, terminal_macro::TerminalMacro};
-use rust_i18n::t;
 
 use super::{
     ScriptBindings, ScriptTarget,

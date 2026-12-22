@@ -3,11 +3,11 @@ use super::{
     assess_sftp_risk,
 };
 use crate::ai::RiskLevel;
+use serde_json::Value;
 use zzclawterm_mcp_protocol::{
     PathArgs, SftpChmodArgs, SftpMkdirArgs, SftpRenameArgs, SftpWriteTextArgs, TerminalExecuteArgs,
     tool,
 };
-use serde_json::Value;
 
 pub fn assess_tool_risk(tool_name: &str, arguments: &Value) -> Option<RiskAssessment> {
     assess_tool_risk_for_shell(tool_name, arguments, CommandShell::Unknown)
@@ -110,8 +110,8 @@ mod tests {
     use crate::ai::AiPermissionMode;
     use crate::capabilities::CommandShell;
     use crate::capabilities::{PolicyDecision, decide_policy};
-    use zzclawterm_mcp_protocol::{definition_for_tool, tool};
     use serde_json::json;
+    use zzclawterm_mcp_protocol::{definition_for_tool, tool};
 
     #[test]
     fn terminal_risk_uses_executor_context_not_caller_shell_hints() {

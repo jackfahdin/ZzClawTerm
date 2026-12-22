@@ -8,7 +8,8 @@ use zzclawterm_core::{SavedCredential, validate_prompt_regex};
 use zzclawterm_ui::ZzClawDialogWindowExt as _;
 
 use crate::features::{
-    ZzClawTermApp, formatting::compact_id, formatting::none_if_blank, runtime_jobs::await_blocking_job,
+    ZzClawTermApp, formatting::compact_id, formatting::none_if_blank,
+    runtime_jobs::await_blocking_job,
 };
 use crate::models::{SecurityAuthTab, SecurityCredentialEditorState, SecurityUnlockAction};
 

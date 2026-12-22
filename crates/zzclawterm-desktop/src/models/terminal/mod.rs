@@ -3,13 +3,15 @@ pub(crate) mod command_blocks;
 pub(crate) mod keyword_highlights;
 
 use crate::terminal::terminal_screen_from_output;
-use zzclawterm_core::{TerminalBackendResize, terminal_backend_resize_changed};
-use zzclawterm_terminal::{TerminalLineId, TerminalOutputDecoder, TerminalScreen, TerminalSnapshot};
-use zzclawterm_terminal_gpui::geometry::terminal_line_number_digits;
-use zzclawterm_terminal_gpui::render_cache::TerminalRenderCache;
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, OnceLock};
 use std::time::Instant;
+use zzclawterm_core::{TerminalBackendResize, terminal_backend_resize_changed};
+use zzclawterm_terminal::{
+    TerminalLineId, TerminalOutputDecoder, TerminalScreen, TerminalSnapshot,
+};
+use zzclawterm_terminal_gpui::geometry::terminal_line_number_digits;
+use zzclawterm_terminal_gpui::render_cache::TerminalRenderCache;
 
 pub(crate) use zzclawterm_terminal_runtime::frame::TerminalFrameSession;
 pub(crate) use zzclawterm_terminal_runtime::frame::TerminalSelectionTextResult;
@@ -45,7 +47,8 @@ const TERMINAL_SCROLLBACK_SNAPSHOT_CACHE_LIMIT: usize = 16;
 pub(crate) fn terminal_geometry_diagnostics_enabled() -> bool {
     static ENABLED: OnceLock<bool> = OnceLock::new();
     *ENABLED.get_or_init(|| {
-        std::env::var_os("ZZCLAWTERM_TERMINAL_GEOMETRY_DIAGNOSTICS").is_some_and(|value| value == "1")
+        std::env::var_os("ZZCLAWTERM_TERMINAL_GEOMETRY_DIAGNOSTICS")
+            .is_some_and(|value| value == "1")
     })
 }
 

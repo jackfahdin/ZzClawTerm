@@ -5,11 +5,11 @@ use gpui::{
     App, AppContext, Bounds, Context, Entity, IntoElement, ParentElement, Render, Styled, Window,
     WindowBounds, WindowOptions, div, font, px, size,
 };
-use zzclawterm_core::KeywordHighlightScope;
-use zzclawterm_terminal::{TerminalScreen, TerminalSnapshot};
 use std::collections::VecDeque;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
+use zzclawterm_core::KeywordHighlightScope;
+use zzclawterm_terminal::{TerminalScreen, TerminalSnapshot};
 
 const COLS: u16 = 120;
 const ROWS: u16 = 40;

@@ -1,9 +1,9 @@
 use gpui::{Context, FontWeight, IntoElement, KeyDownEvent, div, prelude::*, px, rgb, rgba};
-use zzclawterm_ui::{
-    ZzClawButton, ZzClawButtonVariant, ZzClawCheckbox, ZzClawPopover, ZzClawPopoverAlign, ZzClawPopoverPlacement,
-    ZzClawScrollable, ZzClawTooltip,
-};
 use rust_i18n::t;
+use zzclawterm_ui::{
+    ZzClawButton, ZzClawButtonVariant, ZzClawCheckbox, ZzClawPopover, ZzClawPopoverAlign,
+    ZzClawPopoverPlacement, ZzClawScrollable, ZzClawTooltip,
+};
 
 use super::state::SendCommandBarViewState;
 use crate::features::ZzClawTermApp;
@@ -304,7 +304,9 @@ impl ZzClawTermApp {
                     .flex()
                     .items_center()
                     .pr_1()
-                    .tooltip(move |window, cx| ZzClawTooltip::new(row_tip.clone()).build(window, cx))
+                    .tooltip(move |window, cx| {
+                        ZzClawTooltip::new(row_tip.clone()).build(window, cx)
+                    })
                     .on_hover(cx.listener(move |this, hovered, _, cx| {
                         if this.send_command.active_id() == tab_id {
                             this.preview_send_command_target(&hover_id, *hovered, false, cx);

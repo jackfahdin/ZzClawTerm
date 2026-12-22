@@ -114,7 +114,9 @@ impl ZzClawTermApp {
                             .text_size(zzclawterm_ui::typography::UI_PAGE_TITLE_REMS)
                             .font_weight(FontWeight::SEMIBOLD)
                             .text_color(rgb(palette.text))
-                            .child(zzclawterm_core::app_identity::AppFlavor::current().display_name()),
+                            .child(
+                                zzclawterm_core::app_identity::AppFlavor::current().display_name(),
+                            ),
                     )
                     .child(
                         div()
@@ -158,14 +160,19 @@ impl ZzClawTermApp {
                                     .child(t!("about.supportInfo")),
                             )
                             .child(
-                                ZzClawButton::new("about-copy-support", t!("about.copySupportInfo"))
-                                    .icon("icons/copy.svg")
-                                    .small()
-                                    .variant(ZzClawButtonVariant::Ghost)
-                                    .tooltip(t!("about.copySupportInfo"))
-                                    .on_click(cx.listener(move |_, _, window, cx| {
+                                ZzClawButton::new(
+                                    "about-copy-support",
+                                    t!("about.copySupportInfo"),
+                                )
+                                .icon("icons/copy.svg")
+                                .small()
+                                .variant(ZzClawButtonVariant::Ghost)
+                                .tooltip(t!("about.copySupportInfo"))
+                                .on_click(cx.listener(
+                                    move |_, _, window, cx| {
                                         use zzclawterm_ui::notification::{
-                                            ZzClawNotificationKind, ZzClawNotificationWindowExt as _,
+                                            ZzClawNotificationKind,
+                                            ZzClawNotificationWindowExt as _,
                                         };
                                         cx.write_to_clipboard(gpui::ClipboardItem::new_string(
                                             support_info.clone(),
@@ -176,7 +183,8 @@ impl ZzClawTermApp {
                                             t!("about.supportInfoCopied"),
                                             cx,
                                         );
-                                    })),
+                                    },
+                                )),
                             ),
                     )
                     .child(div().flex().flex_col().gap_1p5().children(

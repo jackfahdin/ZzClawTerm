@@ -7,6 +7,8 @@ use crate::features::formatting::short_id;
 use crate::features::text_inputs::TextInputSetup;
 use gpui::Context;
 use gpui::RenderImage;
+use rust_i18n::t;
+use std::sync::Arc;
 use zzclawterm_core::AiAction;
 use zzclawterm_core::AiAgentKind;
 use zzclawterm_core::AiMode;
@@ -17,8 +19,6 @@ use zzclawterm_core::ai::external_agents::{
     display_name, is_enabled, model_label as model_label_for_agent, profiles,
 };
 use zzclawterm_core::truncate_preview;
-use rust_i18n::t;
-use std::sync::Arc;
 
 impl ZzClawTermApp {
     pub(in crate::features) fn ai_header_presentation(&self) -> AiHeaderPresentation {
@@ -329,15 +329,19 @@ impl ZzClawTermApp {
             agent_kind,
             reasoning_effort: self.ai.settings_config().default_reasoning_effort.clone(),
             reasoning_choices,
-            agent_choices: std::iter::once((AiAgentKind::ZzClawTerm, "ZzClawTerm".to_owned(), true))
-                .chain(profiles(self.ai.settings_config()).iter().map(|p| {
-                    (
-                        p.agent_kind(),
-                        p.name.clone(),
-                        is_enabled(self.ai.settings_config(), &p.agent_kind()),
-                    )
-                }))
-                .collect(),
+            agent_choices: std::iter::once((
+                AiAgentKind::ZzClawTerm,
+                "ZzClawTerm".to_owned(),
+                true,
+            ))
+            .chain(profiles(self.ai.settings_config()).iter().map(|p| {
+                (
+                    p.agent_kind(),
+                    p.name.clone(),
+                    is_enabled(self.ai.settings_config(), &p.agent_kind()),
+                )
+            }))
+            .collect(),
             agent_label: display_name(self.ai.settings_config(), &self.ai.chat_agent_kind()),
             external_agent,
             external_model_label: model_label_for_agent(

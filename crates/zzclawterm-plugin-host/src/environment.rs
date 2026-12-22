@@ -2,15 +2,15 @@ use crate::authority::Authority;
 use crate::host_io::LocalHost;
 use crate::runtime::HostFactory;
 use crate::tasks::{HostAdapter, TaskBroker, TaskContext};
+use sha2::{Digest, Sha256};
+use std::collections::BTreeMap;
+use std::path::PathBuf;
+use std::sync::{Arc, Mutex, RwLock};
 use zzclawterm_core::plugins::extension::{Authorization, Capability, Grant};
 use zzclawterm_core::plugins::extension::{HostRequest, TaskEvent};
 use zzclawterm_core::plugins::manifest::PluginManifest;
 use zzclawterm_core::plugins::{ErrorCode, PluginError, PluginResult};
 use zzclawterm_store::extension_authorizations::AuthorizationStore;
-use sha2::{Digest, Sha256};
-use std::collections::BTreeMap;
-use std::path::PathBuf;
-use std::sync::{Arc, Mutex, RwLock};
 
 type ChangeHandler = Arc<Mutex<Option<Arc<dyn Fn() + Send + Sync>>>>;
 

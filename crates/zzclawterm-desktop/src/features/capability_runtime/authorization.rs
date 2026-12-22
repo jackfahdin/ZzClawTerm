@@ -4,6 +4,8 @@ use super::{
 use crate::features::ZzClawTermApp;
 use crate::features::mcp::server::rpc_failure;
 use gpui::Context;
+use serde_json::Value;
+use sha2::{Digest, Sha256};
 use zzclawterm_core::ai::RiskLevel;
 use zzclawterm_core::capabilities::{
     CapabilityScopeSnapshot, CommandShell, PolicyDecision, RiskAssessment,
@@ -11,8 +13,6 @@ use zzclawterm_core::capabilities::{
 };
 use zzclawterm_core::models::connection::AiExecutionProfile;
 use zzclawterm_mcp_protocol::{definition_for_tool, tool, validate_tool_arguments};
-use serde_json::Value;
-use sha2::{Digest, Sha256};
 
 /// Valid only for the immediate dispatch that follows these live checks.
 pub(super) struct AuthorizedRequest {
@@ -35,9 +35,9 @@ impl ZzClawTermApp {
             && request.terminal_plan.is_none()
             && self.terminal_execution_policy(request).background
             && request.resolved_session_id.as_deref().is_some_and(|id| {
-                self.session
-                    .session_info(id)
-                    .is_some_and(|session| session.kind == zzclawterm_transport::SessionKind::LocalPty)
+                self.session.session_info(id).is_some_and(|session| {
+                    session.kind == zzclawterm_transport::SessionKind::LocalPty
+                })
             });
         let shell = if fixed_local_shell {
             if cfg!(windows) {
@@ -82,7 +82,12 @@ impl ZzClawTermApp {
             return None;
         }
         let Some(definition) = definition_for_tool(&request.tool) else {
-            self.reject_capability(request, "invalid_argument", "Unknown ZzClawTerm MCP tool.", cx);
+            self.reject_capability(
+                request,
+                "invalid_argument",
+                "Unknown ZzClawTerm MCP tool.",
+                cx,
+            );
             return None;
         };
         if validate_tool_arguments(&request.tool, &request.arguments).is_err() {
@@ -125,7 +130,8 @@ impl ZzClawTermApp {
             .arguments
             .get("target")
             .and_then(|value| {
-                serde_json::from_value::<zzclawterm_mcp_protocol::ExecutionTarget>(value.clone()).ok()
+                serde_json::from_value::<zzclawterm_mcp_protocol::ExecutionTarget>(value.clone())
+                    .ok()
             })
             .and_then(|target| target.connection_id().map(str::to_owned));
         if let Some(id) = &saved_target
@@ -378,8 +384,10 @@ impl ZzClawTermApp {
         }
 
         if let CapabilityCaller::Native { run_id, .. } = &request.caller {
-            self.ai
-                .set_native_run_status(run_id, zzclawterm_core::ai::harness::AgentRunStatus::Running);
+            self.ai.set_native_run_status(
+                run_id,
+                zzclawterm_core::ai::harness::AgentRunStatus::Running,
+            );
         }
 
         let approval_decision = if request.approved {

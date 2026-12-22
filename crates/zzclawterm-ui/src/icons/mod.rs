@@ -197,5 +197,6 @@ mod tests {
 mod render;
 pub use render::{
     activity_icon, color_icon, connection_spinner, connection_type_icon, mono_icon,
-    zzclawterm_app_icon, zzclawterm_logo_mark, saved_connection_icon, themed_icon, transfer_entry_icon,
+    saved_connection_icon, themed_icon, transfer_entry_icon, zzclawterm_app_icon,
+    zzclawterm_logo_mark,
 };

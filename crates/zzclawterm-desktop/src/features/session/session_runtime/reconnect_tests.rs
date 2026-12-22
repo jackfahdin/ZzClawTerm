@@ -21,8 +21,8 @@ impl Render for ReconnectFixture {
 fn terminal_reconnect_preserves_painted_history_through_retries_and_success() {
     use crate::features::runtime_jobs::SessionStartResult;
     use crate::models::SessionLaunchConfig;
-    use zzclawterm_transport::{SessionEvent, SessionKind, SshSessionConfig, TelnetSessionConfig};
     use std::time::Instant;
+    use zzclawterm_transport::{SessionEvent, SessionKind, SshSessionConfig, TelnetSessionConfig};
 
     for kind in [SessionKind::Ssh, SessionKind::Telnet, SessionKind::AdbShell] {
         let root = TestTempDir::new("zzclawterm-terminal-reconnect-ui");

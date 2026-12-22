@@ -1,10 +1,10 @@
 //! Submission evidence for navigation and presentation. It never changes the editing tracker.
 
+use zeroize::{Zeroize, Zeroizing};
 use zzclawterm_core::terminal::input_tracker::{
     MAX_TRACKED_INPUT_BYTES, TerminalInputState, get_tracked_submission_command,
     known_terminal_prompt_prefix,
 };
-use zeroize::{Zeroize, Zeroizing};
 
 use crate::editing::recover_marked_input;
 use crate::{TerminalLineId, TerminalSnapshot};

@@ -1,11 +1,11 @@
 use std::collections::BTreeMap;
 
-use zzclawterm_core::sync_schema::{FIXED_CLOUD_SYNC_SCOPE, SyncProjection, encryption};
-use zzclawterm_core::test_support::TestTempDir;
-use zzclawterm_sync::engine::{SyncReplica, prepare};
 use redb::{ReadableDatabase, ReadableTable, ReadableTableMetadata};
 use serde_json::json;
 use uuid::Uuid;
+use zzclawterm_core::sync_schema::{FIXED_CLOUD_SYNC_SCOPE, SyncProjection, encryption};
+use zzclawterm_core::test_support::TestTempDir;
+use zzclawterm_sync::engine::{SyncReplica, prepare};
 
 use super::tests::{connection, enable};
 use super::{ApplyPoint, EDITS, REPLICAS};

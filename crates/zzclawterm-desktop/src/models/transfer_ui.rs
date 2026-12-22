@@ -1,9 +1,9 @@
 use gpui::Pixels;
+use std::collections::HashSet;
+use std::path::PathBuf;
 use zzclawterm_files::file_browser::listing::{FileBrowserSortColumn, FileBrowserSortDirection};
 use zzclawterm_files::remote_file::{RemoteTextGeneration, RemoteTextRevision};
 use zzclawterm_files::sftp::{SftpFileEntry, SftpFileProperties};
-use std::collections::HashSet;
-use std::path::PathBuf;
 
 /// A projection of session runtime capabilities and its last directory report.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

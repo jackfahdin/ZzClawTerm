@@ -7,9 +7,9 @@ use crate::models::{
     PendingCredentialAutofill, credential_autofill_action, credential_autofill_target_display_name,
 };
 use gpui::Context;
+use std::time::{SystemTime, UNIX_EPOCH};
 use zzclawterm_core::CredentialPromptKind;
 use zzclawterm_store::{StoreDomain, store_request};
-use std::time::{SystemTime, UNIX_EPOCH};
 
 impl ZzClawTermApp {
     pub(in crate::features) fn credential_access_stamp(&self) -> (u64, u64) {

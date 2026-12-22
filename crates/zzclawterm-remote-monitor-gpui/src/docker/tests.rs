@@ -9,7 +9,7 @@ use zzclawterm_remote_ops::docker::{
     DockerVolume, RemoteDockerOverview,
 };
 use zzclawterm_ui::sizing::{UiDensity, UiMetrics};
-use zzclawterm_ui::{ZzClawInputState, ThemePalette};
+use zzclawterm_ui::{ThemePalette, ZzClawInputState};
 
 use crate::actions::RemoteMonitorAction;
 use crate::docker_view::docker_panel;

@@ -1,10 +1,10 @@
 use super::ConnectionEditorChoice;
+use rust_i18n::t;
 use zzclawterm_core::character_encoding::CharacterEncoding;
 use zzclawterm_core::{
     RecordingMode, SshAgentEndpoint, SshAgentForwardingPolicy, SshProfile, SshTerminalType,
     resolve_ssh_terminal_type,
 };
-use rust_i18n::t;
 
 pub fn password_auth_choices_with_none_label(
     selected: &str,

@@ -1,10 +1,10 @@
 use futures::StreamExt;
-use zzclawterm_core::automation::{SessionHandle, stream::OutputStreamEvent};
 use std::sync::{
     Arc, Mutex,
     atomic::{AtomicBool, Ordering},
 };
 use tokio::sync::Notify;
+use zzclawterm_core::automation::{SessionHandle, stream::OutputStreamEvent};
 
 use super::Shared;
 use crate::expect::{MatchResult, Patterns, ReceiveBuffer};

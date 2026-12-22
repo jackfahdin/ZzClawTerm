@@ -1,7 +1,7 @@
 use crate::engine::{ReplicaSnapshot, SyncError, SyncReplica, digest};
-use zzclawterm_core::sync_schema::secrets::EncryptedSecretValue;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
+use zzclawterm_core::sync_schema::secrets::EncryptedSecretValue;
 
 pub const WRITERS_PREFIX: &str = "sync/v5/writers/";
 pub const LEGACY_WRITERS_PREFIX: &str = "sync/v4/writers/";

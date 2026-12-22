@@ -31,7 +31,8 @@ use super::helpers::parse_keyword_swatch;
 /// `{rule_id}:{field}` so a control is stable across presentation refreshes.
 #[derive(Default)]
 pub(in crate::features::pages::settings) struct KeywordColorPickerControls {
-    fields: std::collections::HashMap<String, (Entity<ZzClawColorPickerState>, Subscription, String)>,
+    fields:
+        std::collections::HashMap<String, (Entity<ZzClawColorPickerState>, Subscription, String)>,
 }
 
 impl KeywordColorPickerControls {

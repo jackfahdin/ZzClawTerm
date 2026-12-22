@@ -1,10 +1,10 @@
 use crate::{SshProxyConfig, SshSessionConfig, connection_attempt::ConnectionAttempt};
-use zzclawterm_core::connection_route::RelayEndpoint;
 use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
 use std::time::Duration;
 use tokio::io::{AsyncRead, AsyncReadExt as _, AsyncWrite, AsyncWriteExt as _};
 use tokio::sync::oneshot;
+use zzclawterm_core::connection_route::RelayEndpoint;
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(30);
 

@@ -307,7 +307,9 @@ impl ZzClawTermApp {
         self.ensure_number_input(
             "appearance.number.terminal-font-size",
             &terminal_font_size,
-            ZzClawNumberInputOptions::default().range(8.0, 72.0).step(1.0),
+            ZzClawNumberInputOptions::default()
+                .range(8.0, 72.0)
+                .step(1.0),
             cx,
         );
         for field in crate::features::settings::spacing::TerminalSpacing::ALL {
@@ -322,7 +324,9 @@ impl ZzClawTermApp {
         self.ensure_number_input(
             "appearance.number.ui-font-size",
             &ui_font_size,
-            ZzClawNumberInputOptions::default().range(12.0, 24.0).step(1.0),
+            ZzClawNumberInputOptions::default()
+                .range(12.0, 24.0)
+                .step(1.0),
             cx,
         );
     }
@@ -559,7 +563,9 @@ impl ZzClawTermApp {
             self.ensure_number_input(
                 id,
                 &format!("{}", value as i64),
-                ZzClawNumberInputOptions::default().range(min, max).step(step),
+                ZzClawNumberInputOptions::default()
+                    .range(min, max)
+                    .step(step),
                 cx,
             );
         }
@@ -692,7 +698,9 @@ impl ZzClawTermApp {
             self.ensure_number_input(
                 id,
                 &format!("{}", value as i64),
-                ZzClawNumberInputOptions::default().range(min, max).step(step),
+                ZzClawNumberInputOptions::default()
+                    .range(min, max)
+                    .step(step),
                 cx,
             );
         }
@@ -815,7 +823,9 @@ impl ZzClawTermApp {
         self.ensure_number_input(
             "ai.number.file-size-mb",
             &file_size_mb.to_string(),
-            ZzClawNumberInputOptions::default().range(1.0, 256.0).step(1.0),
+            ZzClawNumberInputOptions::default()
+                .range(1.0, 256.0)
+                .step(1.0),
             cx,
         );
     }

@@ -1,7 +1,7 @@
 use std::io;
 
-use zzclawterm_core::character_encoding::CharacterEncoding;
 use suppaftp::Encoding as SuppaEncoding;
+use zzclawterm_core::character_encoding::CharacterEncoding;
 
 /// Bridges ZzClawTerm's shared character catalog to suppaftp's command/list encoding hook.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -108,8 +108,8 @@ mod tests {
     use super::{
         FtpEncoding, encoding_for_windows_code_page, encoding_from_locale, system_filename_encoding,
     };
-    use zzclawterm_core::character_encoding::CharacterEncoding;
     use suppaftp::Encoding as SuppaEncoding;
+    use zzclawterm_core::character_encoding::CharacterEncoding;
 
     #[test]
     fn windows_code_pages_map_to_supported_encodings() {

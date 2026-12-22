@@ -11,9 +11,9 @@ use crate::models::{
     PreviewContent, PreviewViewport, TransferPreviewState, TransferPreviewWorkspaceState,
 };
 use gpui::FocusHandle;
+use std::sync::Arc;
 use zzclawterm_files::remote_file::RemoteTextGeneration;
 use zzclawterm_ui::{ChildWindowSlot, ZzClawWindowHandle};
-use std::sync::Arc;
 
 /// A request to rasterize one PDF page on a background thread, carrying
 /// everything the job needs so the caller does not re-read the tab.

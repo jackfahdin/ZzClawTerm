@@ -7,12 +7,12 @@ use crate::models::{
     TransferJobEvent, TransferJobKind, TransferJobOutput, TransferJobResult, TransferJobStatus,
 };
 use gpui::TestAppContext;
-use zzclawterm_files::file_browser::{FileBrowserBackendKind, FileBrowserService};
-use zzclawterm_files::sftp::RemoteFilePath;
 use std::collections::HashSet;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, mpsc};
 use std::time::Duration;
+use zzclawterm_files::file_browser::{FileBrowserBackendKind, FileBrowserService};
+use zzclawterm_files::sftp::RemoteFilePath;
 
 #[test]
 fn thousand_deletes_from_both_entry_points_share_two_slots_and_complete_each_file_once() {

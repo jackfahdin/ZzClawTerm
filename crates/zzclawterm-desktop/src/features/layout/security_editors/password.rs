@@ -1,7 +1,7 @@
 use gpui::{Context, FontWeight, IntoElement, KeyDownEvent, div, prelude::*, px, rgb};
+use rust_i18n::t;
 use zzclawterm_core::models::credentials::PasswordUpdate;
 use zzclawterm_ui::{ZzClawDropdownMenu, ZzClawInputShell, ZzClawMenuItem};
-use rust_i18n::t;
 
 use crate::features::{ZzClawTermApp, text_inputs::TextInputSetup};
 use crate::models::SecurityPasswordEditorState;

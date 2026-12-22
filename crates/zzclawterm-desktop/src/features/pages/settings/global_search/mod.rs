@@ -9,9 +9,9 @@ use catalog::{SearchEntry, SettingsItemId};
 use gpui::{
     AppContext as _, Bounds, Context, Entity, FocusHandle, Pixels, ScrollHandle, Subscription,
 };
-use zzclawterm_ui::{ZzClawInputEvent, ZzClawInputState};
 use std::collections::HashMap;
 pub(super) use view::item;
+use zzclawterm_ui::{ZzClawInputEvent, ZzClawInputState};
 
 pub(super) struct PendingJump {
     generation: u64,

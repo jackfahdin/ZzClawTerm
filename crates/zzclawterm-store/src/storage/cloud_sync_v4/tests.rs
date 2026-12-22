@@ -1,10 +1,10 @@
+use redb::{ReadableDatabase, ReadableTable};
+use serde_json::json;
+use uuid::Uuid;
 use zzclawterm_core::SavedConnection;
 use zzclawterm_core::sync_schema::SyncScope;
 use zzclawterm_core::test_support::TestTempDir;
 use zzclawterm_sync::engine::{SyncReplica, prepare};
-use redb::{ReadableDatabase, ReadableTable};
-use serde_json::json;
-use uuid::Uuid;
 
 use crate::sync_v4::{LocalReplica, PreparedApply};
 use crate::{ConnectionStore, StorageError};
@@ -589,7 +589,8 @@ fn incomplete_legacy_snapshot_preserves_local_notes_and_themes() {
         .entities
         .insert("settings".into(), json!({}).to_string());
     incoming.recalculate_hash().unwrap();
-    let incoming = zzclawterm_core::portable_snapshot::project_fixed_sync_snapshot(&incoming).unwrap();
+    let incoming =
+        zzclawterm_core::portable_snapshot::project_fixed_sync_snapshot(&incoming).unwrap();
     store
         .apply_fixed_sync_snapshot(&incoming, "password")
         .unwrap();
@@ -620,7 +621,8 @@ fn old_scope_settings_round_trip_but_cannot_authorize_a_vault_apply() {
     let fixed = store
         .build_fixed_sync_snapshot("device", "version")
         .unwrap();
-    let projection = zzclawterm_core::portable_snapshot::project_fixed_sync_entities(&fixed).unwrap();
+    let projection =
+        zzclawterm_core::portable_snapshot::project_fixed_sync_entities(&fixed).unwrap();
     assert!(projection.values.keys().all(|key| {
         zzclawterm_core::sync_schema::SyncFieldId::from_key(key)
             .is_some_and(|field| zzclawterm_core::sync_schema::fixed_cloud_sync_field(&field))
@@ -1119,7 +1121,11 @@ fn legacy_secret_projection_is_read_only_and_replaces_master_key_material_with_v
         )
         .unwrap();
     let snapshot = store
-        .build_raw_portable_snapshot(zzclawterm_core::PortableSnapshotKind::Sync, "source", "2.0.0")
+        .build_raw_portable_snapshot(
+            zzclawterm_core::PortableSnapshotKind::Sync,
+            "source",
+            "2.0.0",
+        )
         .unwrap();
     let before = store
         .load_v4_view("destination", "password", &Default::default())
@@ -1524,7 +1530,9 @@ fn network_collection_overlay_preserves_local_command_and_tunnel_runtime_state()
     let mut edited = old.clone();
     edited[0]["command"] = json!("new-local");
     store
-        .replace_proxies(&serde_json::from_value::<Vec<zzclawterm_core::ProxyConfig>>(edited).unwrap())
+        .replace_proxies(
+            &serde_json::from_value::<Vec<zzclawterm_core::ProxyConfig>>(edited).unwrap(),
+        )
         .unwrap();
     let mut incoming = old.clone();
     incoming[0]["host"] = json!("remote");

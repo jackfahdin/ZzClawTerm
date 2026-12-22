@@ -36,6 +36,7 @@ use crate::{
     decode_encrypted_raw_portable_snapshot, decode_raw_portable_snapshot,
     encode_encrypted_raw_portable_snapshot, encode_raw_portable_snapshot,
 };
+use semver::Version;
 use zzclawterm_core::portable_snapshot::{
     preserve_device_local_sync_settings, project_sync_settings, validate_raw_snapshot,
 };
@@ -46,7 +47,6 @@ use zzclawterm_core::{
     ssh_agent_endpoint_supported_on_current_platform, validate_ssh_agent_endpoint,
     validate_ssh_agent_forwarding_config,
 };
-use semver::Version;
 
 // Allow the full 64 MiB legacy redb payload plus its encrypted envelope.
 const MAX_BACKUP_BYTES: u64 = 65 * 1024 * 1024;
@@ -697,7 +697,9 @@ impl ConnectionStore {
             .entities
             .get("vnc_known_hosts")
             .map(|raw| {
-                serde_json::from_str::<Vec<zzclawterm_core::vnc_known_hosts::VncKnownHostRecord>>(raw)
+                serde_json::from_str::<Vec<zzclawterm_core::vnc_known_hosts::VncKnownHostRecord>>(
+                    raw,
+                )
             })
             .transpose()?;
         if let Some(records) = &vnc_known_hosts {

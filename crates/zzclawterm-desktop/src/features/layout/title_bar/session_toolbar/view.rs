@@ -1,6 +1,6 @@
 use gpui::{Context, IntoElement, MouseButton, div, prelude::*, px};
-use zzclawterm_ui::ZzClawIconButton;
 use rust_i18n::t;
+use zzclawterm_ui::ZzClawIconButton;
 
 use super::policy::SessionToolbarAction;
 use crate::features::ZzClawTermApp;

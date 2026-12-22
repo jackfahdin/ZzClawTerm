@@ -13,9 +13,9 @@ use crate::theme::ThemePalette;
 use gpui::{
     Context, FocusHandle, IntoElement, Render, Subscription, Window, div, prelude::*, px, rgb,
 };
+use rust_i18n::t;
 use zzclawterm_files::sftp_transfer_types::SftpDuplicateDecision;
 use zzclawterm_ui::{ZzClawDialogWindowExt as _, ZzClawDropdownMenu, ZzClawMenuItem};
-use rust_i18n::t;
 
 struct DuplicatePromptDialogContent {
     focus: FocusHandle,

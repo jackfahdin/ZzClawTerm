@@ -6,7 +6,9 @@ use gpui::{Entity, TestAppContext};
 use zzclawterm_core::completion::types::{CompletionScope, ShellCommandContext, ShellDialect};
 use zzclawterm_core::models::sessions::ConnectionPostLogin;
 use zzclawterm_core::models::ssh_runtime::SshRuntimeMode;
-use zzclawterm_transport::{SessionEvent, SshSessionConfig, SshSessionProfile, TelnetSessionConfig};
+use zzclawterm_transport::{
+    SessionEvent, SshSessionConfig, SshSessionProfile, TelnetSessionConfig,
+};
 
 use super::supports_directory_inheritance;
 use crate::features::ZzClawTermApp;

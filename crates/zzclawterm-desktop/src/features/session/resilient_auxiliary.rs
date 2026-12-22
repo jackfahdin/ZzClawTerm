@@ -2,8 +2,8 @@
 use crate::features::ZzClawTermApp;
 use crate::models::SessionLaunchConfig;
 use gpui::{Context, Task};
-use zzclawterm_transport::connection_attempt::ConnectionAttempt;
 use std::time::Duration;
+use zzclawterm_transport::connection_attempt::ConnectionAttempt;
 
 pub(super) struct AuxiliaryJob {
     pub _task: Task<()>,

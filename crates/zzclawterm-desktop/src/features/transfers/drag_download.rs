@@ -1,10 +1,10 @@
 use crate::models::{TransferJobEvent, TransferJobOutput, TransferJobResult};
 use futures::channel::mpsc::UnboundedSender;
 use gpui::PromisedFileProvider;
+use std::{io, path::Path, sync::Arc};
 use zzclawterm_files::file_browser::WeakFileBrowserService;
 use zzclawterm_files::sftp::{SftpFileEntry, SftpTransferControl};
 use zzclawterm_files::sftp_transfer_types::{SftpPathTransferOptions, SftpTransferOptions};
-use std::{io, path::Path, sync::Arc};
 
 pub(super) struct RemoteDownloadProvider {
     session_id: String,
@@ -146,11 +146,11 @@ mod tests {
     use crate::features::android::labels::file_error_code;
     use crate::models::TransferJobEvent;
     use gpui::PromisedFileProvider as _;
+    use std::sync::Arc;
     use zzclawterm_files::adb::AdbFileService;
     use zzclawterm_files::drag_export::DragSourceLifetime;
     use zzclawterm_files::file_browser::FileBrowserService;
     use zzclawterm_files::sftp::{SftpFileEntry, SftpFileType, SftpTransferControl};
-    use std::sync::Arc;
 
     #[test]
     fn cancelled_file_promises_create_a_terminal_task_without_fetching_content() {

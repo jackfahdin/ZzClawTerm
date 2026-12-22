@@ -1,7 +1,7 @@
 use gpui::{AppContext, Context, IntoElement, SharedString, div, prelude::*, px, rgb};
+use rust_i18n::t;
 use zzclawterm_core::plugins::management::PluginKey;
 use zzclawterm_ui::tab_close::ZzClawTabCloseButton;
-use rust_i18n::t;
 
 use crate::features::ZzClawTermApp;
 use crate::features::plugins::view::PluginPanel;

@@ -10,8 +10,8 @@ use crate::features::FontCatalogState;
 use crate::features::settings::catalog::{SettingsMasterPasswordState, StoreStatus};
 use crate::models::KeywordHighlightEditorField;
 use gpui::FocusHandle;
-use zzclawterm_core::{AppSettingsSummary, KeywordHighlightConfig};
 use std::collections::HashMap;
+use zzclawterm_core::{AppSettingsSummary, KeywordHighlightConfig};
 
 mod appearance;
 mod draft;

@@ -1172,12 +1172,12 @@ pub(super) fn load_cloud_sync_options(
 mod tests {
     use super::load_cloud_sync_options;
     use crate::test_support::{TestConfigDir, blocking_test_store};
+    use redb::ReadableTable as _;
     use zzclawterm_core::{
         AppRuntime, CloudSyncError, CloudSyncSettings, CloudSyncState, PortableSnapshotError,
         RuntimeMode,
     };
     use zzclawterm_store::{ConnectionStore, StoreDomain};
-    use redb::ReadableTable as _;
 
     fn runtime(dir: &TestConfigDir) -> AppRuntime {
         AppRuntime::from_parts_for_test(

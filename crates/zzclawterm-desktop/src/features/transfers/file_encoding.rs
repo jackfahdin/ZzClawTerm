@@ -1,11 +1,11 @@
 use crate::features::ZzClawTermApp;
 use crate::models::TransferEditorState;
 use gpui::{Context, Entity, Window};
+use rust_i18n::t;
 use zzclawterm_core::file_encoding::{
     FileEncoding, FileEncodingError, FileReadEncoding, FileTextFormat,
 };
 use zzclawterm_ui::{ZzClawDropdownMenu, ZzClawMenuItem};
-use rust_i18n::t;
 
 pub(in crate::features) fn encoding_error_message(error: &anyhow::Error) -> String {
     let Some(error) = error.downcast_ref::<FileEncodingError>() else {

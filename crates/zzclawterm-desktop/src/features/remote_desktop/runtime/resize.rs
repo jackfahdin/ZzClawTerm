@@ -2,9 +2,9 @@ use crate::features::ZzClawTermApp;
 use gpui::Bounds;
 use gpui::Context;
 use gpui::Pixels;
+use std::time::Instant;
 use zzclawterm_remote_desktop::RdpDisplayMetrics;
 use zzclawterm_remote_desktop::RdpDisplayMode;
-use std::time::Instant;
 
 /// Shortest pane edge, in logical pixels, that counts as a panel measurement.
 const MIN_PANEL_EDGE_PX: f32 = 48.;

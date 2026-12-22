@@ -43,7 +43,8 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
 }
 
 fn temporary_root() -> Result<PathBuf, std::io::Error> {
-    let root = std::env::temp_dir().join(format!("zzclawterm-plugin-tool-{}", uuid::Uuid::new_v4()));
+    let root =
+        std::env::temp_dir().join(format!("zzclawterm-plugin-tool-{}", uuid::Uuid::new_v4()));
     fs::create_dir(&root)?;
     Ok(root)
 }

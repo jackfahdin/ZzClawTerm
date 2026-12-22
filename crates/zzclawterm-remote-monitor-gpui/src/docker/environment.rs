@@ -2,9 +2,9 @@ use crate::actions::{ContainerInteractionToken, RemoteMonitorAction};
 use crate::panels::RemoteMonitorPanel;
 use crate::presentation::DockerPresentationState;
 use gpui::{App, Context, IntoElement, Window, div, prelude::*, px};
+use rust_i18n::t;
 use zzclawterm_remote_ops::docker::runtime::{ContainerEngine, ContainerSelection};
 use zzclawterm_ui::{ZzClawButton, ZzClawTabItem, ZzClawTabs};
-use rust_i18n::t;
 
 impl ContainerInteractionToken {
     /// Capture the target at render time, including callbacks retained by virtual lists.

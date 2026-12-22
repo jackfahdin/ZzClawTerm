@@ -211,7 +211,9 @@ pub(super) fn parse_zzclawterm_json_content(content: &str) -> AppResult<Prepared
     prepare_zzclawterm_json_import(file)
 }
 
-fn prepare_zzclawterm_json_import(file: ZzClawTermJsonImportFile) -> AppResult<PreparedSessionImport> {
+fn prepare_zzclawterm_json_import(
+    file: ZzClawTermJsonImportFile,
+) -> AppResult<PreparedSessionImport> {
     if file.version != 1 {
         return Err(AppError::Config(format!(
             "Unsupported ZzClawTerm JSON import version: {}",
@@ -289,7 +291,8 @@ fn prepare_zzclawterm_json_import(file: ZzClawTermJsonImportFile) -> AppResult<P
     for mut raw in file.sessions {
         let session: ZzClawTermJsonSession = serde_json::from_value(raw.clone())
             .map_err(|error| AppError::Config(format!("Invalid session: {error}")))?;
-        let mut prepared = prepare_zzclawterm_json_session(session, &password_ref_map, &key_ref_map)?;
+        let mut prepared =
+            prepare_zzclawterm_json_session(session, &password_ref_map, &key_ref_map)?;
         if let Some(auth) = raw
             .get_mut("auth")
             .and_then(serde_json::Value::as_object_mut)

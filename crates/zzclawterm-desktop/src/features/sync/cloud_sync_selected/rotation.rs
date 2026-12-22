@@ -1,8 +1,10 @@
 use super::{invalid, publication, remote, resolved_destination, store_error};
-use zzclawterm_core::cloud_sync::{CloudSyncRemote, control::CloudSyncOperationControl, remote_path};
+use uuid::Uuid;
+use zzclawterm_core::cloud_sync::{
+    CloudSyncRemote, control::CloudSyncOperationControl, remote_path,
+};
 use zzclawterm_core::{CloudSyncError, CloudSyncSettings, LocalCloudSyncOptions, SecretString};
 use zzclawterm_store::{StoreBlockingClient, StoreDomain};
-use uuid::Uuid;
 
 pub(in crate::features::sync) fn rotate_password(
     store: &StoreBlockingClient,

@@ -1,9 +1,9 @@
 use crate::features::pages::settings::global_search::item as settings_search_item;
 use crate::features::pages::settings::settings_preference_rows;
 use gpui::{Context, IntoElement, KeyDownEvent, MouseButton, SharedString, div, prelude::*, rgb};
+use rust_i18n::t;
 use zzclawterm_core::models::window_material::WindowMaterial;
 use zzclawterm_ui::{ZzClawSelectOption, ZzClawSlider};
-use rust_i18n::t;
 
 use crate::features::pages::settings::panel::SettingsPanel;
 use crate::features::pages::settings::{settings_preference_row, settings_preference_section};

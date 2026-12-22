@@ -5,12 +5,12 @@ use crate::features::file_manager::workspace::FileManagerWorkspace;
 use crate::features::transfers::file_open::FileOpenMode;
 use crate::features::transfers::file_operations::{FileTransferIntent, FileTransferOperation};
 use gpui::{App, ClickEvent, ClipboardItem, Context, Window};
+use rust_i18n::t;
 use zzclawterm_files::file_browser::{
     FileBrowserBackendKind, file_browser_parent, listing::compare_entries,
 };
 use zzclawterm_files::sftp::SftpFileEntry;
 use zzclawterm_ui::ZzClawMenuItem;
-use rust_i18n::t;
 
 #[derive(Clone, Copy)]
 enum PathPart {
@@ -369,8 +369,8 @@ impl FileManagerWorkspace {
         kind: FileManagerNameKind,
         cx: &Context<Self>,
     ) -> ZzClawMenuItem {
-        let restricted =
-            selection.endpoint.kind() == zzclawterm_files::file_browser::FileBrowserBackendKind::Mtp;
+        let restricted = selection.endpoint.kind()
+            == zzclawterm_files::file_browser::FileBrowserBackendKind::Mtp;
         let label = match kind {
             FileManagerNameKind::Rename => t!("fileExplorer.cmRename"),
             FileManagerNameKind::Folder => t!("fileExplorer.newFolder"),

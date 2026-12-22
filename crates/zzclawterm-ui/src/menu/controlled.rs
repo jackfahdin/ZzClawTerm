@@ -120,12 +120,12 @@ mod tests {
                             this.open = *open;
                             cx.notify();
                         }))
-                        .items([
-                            ZzClawMenuItem::action("Compact").on_click(move |_, window, cx| {
+                        .items([ZzClawMenuItem::action("Compact").on_click(
+                            move |_, window, cx| {
                                 selected.set(true);
                                 window.focus(&content_focus, cx);
-                            }),
-                        ]),
+                            },
+                        )]),
                 )
         }
     }

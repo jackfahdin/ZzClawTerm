@@ -1,9 +1,9 @@
 use super::TransferFeatureState;
+use std::collections::{HashMap, HashSet};
 use zzclawterm_files::file_browser::{
     FileBrowserBackendKind, file_browser_identity, file_browser_parent,
 };
 use zzclawterm_files::sftp::RemoteFilePath;
-use std::collections::{HashMap, HashSet};
 
 pub(super) struct TransferDeleteBatch {
     backend: FileBrowserBackendKind,

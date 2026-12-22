@@ -76,7 +76,8 @@ impl ZzClawTermApp {
         if let Some(connection) = index.and_then(|index| connections.get(index)).cloned() {
             let mode = match &request {
                 zzclawterm_core::activation::ExternalConnectionRequest::Ssh {
-                    runtime_mode, ..
+                    runtime_mode,
+                    ..
                 } => *runtime_mode,
                 _ => None,
             };

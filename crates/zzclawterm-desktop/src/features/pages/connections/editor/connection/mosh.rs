@@ -6,9 +6,9 @@ use gpui::{
     Context, IntoElement, div,
     prelude::{ParentElement, Styled},
 };
+use rust_i18n::t;
 use zzclawterm_core::mosh::MoshPrediction;
 use zzclawterm_ui::{ZzClawTabItem, ZzClawTabs};
-use rust_i18n::t;
 
 pub(super) fn settings(
     section: ConnectionEditorSectionContext<'_>,

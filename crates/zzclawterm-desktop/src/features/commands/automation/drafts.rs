@@ -1,7 +1,7 @@
 use gpui::{AppContext as _, Context, div, prelude::*};
+use rust_i18n::t;
 use zzclawterm_core::terminal_macro::TerminalMacro;
 use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawDialogWindowExt as _};
-use rust_i18n::t;
 
 use super::{AutomationPage, DraftAction, DraftEdit};
 use crate::features::ZzClawTermApp;

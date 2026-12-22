@@ -4,11 +4,11 @@ use crate::features::file_manager::workspace::FileManagerWorkspace;
 use crate::features::transfers::file_open::FileOpenMode;
 use crate::features::transfers::file_operations::{FileTransferIntent, FileTransferOperation};
 use gpui::{Context, KeyDownEvent, Modifiers, Render, Window, div, prelude::*};
-use zzclawterm_files::file_browser::file_browser_copy_destination_invalid;
-use zzclawterm_files::sftp::{RemoteFilePath, SftpFileEntry};
 use rust_i18n::t;
 use std::cell::Cell;
 use std::rc::Rc;
+use zzclawterm_files::file_browser::file_browser_copy_destination_invalid;
+use zzclawterm_files::sftp::{RemoteFilePath, SftpFileEntry};
 
 #[derive(Clone)]
 pub(super) struct FileManagerDragPayload {

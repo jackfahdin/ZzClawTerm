@@ -3,10 +3,10 @@ use crate::features::transfers::file_operations::{
     FileOperationEndpoint, FileTransferIntent, FileTransferOperation,
 };
 use gpui::{Context, Window};
-use zzclawterm_files::file_browser::FileBrowserBackendKind;
-use zzclawterm_files::sftp::{RemoteFilePath, SftpFileEntry, SftpFileType};
 use rust_i18n::t;
 use std::path::PathBuf;
+use zzclawterm_files::file_browser::FileBrowserBackendKind;
+use zzclawterm_files::sftp::{RemoteFilePath, SftpFileEntry, SftpFileType};
 
 #[cfg(test)]
 fn invalid_copy_destination(

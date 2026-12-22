@@ -23,7 +23,10 @@ impl Render for ParentHost {
     }
 }
 
-pub(super) fn parent_window(cx: &mut TestAppContext, app: &Entity<ZzClawTermApp>) -> ZzClawWindowHandle {
+pub(super) fn parent_window(
+    cx: &mut TestAppContext,
+    app: &Entity<ZzClawTermApp>,
+) -> ZzClawWindowHandle {
     cx.update(init_child_window_key_bindings);
     app.update(cx, |app, cx| app.sync_component_theme(cx));
     let focus = app.read_with(cx, |app, _| app.terminal.input_focus().clone());
@@ -45,7 +48,10 @@ pub(super) fn draw(cx: &mut VisualTestContext) {
     cx.run_until_parked();
 }
 
-pub(super) fn child_window(cx: &mut TestAppContext, app: &Entity<ZzClawTermApp>) -> VisualTestContext {
+pub(super) fn child_window(
+    cx: &mut TestAppContext,
+    app: &Entity<ZzClawTermApp>,
+) -> VisualTestContext {
     cx.run_until_parked();
     let handle = app.read_with(cx, |app, _| {
         app.commands

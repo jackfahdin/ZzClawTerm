@@ -1,9 +1,9 @@
+use std::borrow::Cow;
 use zzclawterm_core::{AiExecutionProfile, ConnectionType, SavedConnection};
 use zzclawterm_remote_desktop::{RdpSessionConfig, VncSessionConfig};
 use zzclawterm_transport::{
     LocalSessionConfig, SerialSessionConfig, SessionKind, SshSessionConfig, TelnetSessionConfig,
 };
-use std::borrow::Cow;
 
 #[derive(Clone)]
 pub(crate) struct SessionRuntimeMetadata {

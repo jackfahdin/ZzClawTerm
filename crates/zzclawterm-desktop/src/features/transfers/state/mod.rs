@@ -38,13 +38,13 @@ use crate::models::{
 use crate::thread_owner::BackgroundCleanup;
 use futures::channel::mpsc::{UnboundedReceiver, UnboundedSender, unbounded};
 use gpui::{BackgroundExecutor, FocusHandle, Pixels, ScrollHandle, UniformListScrollHandle};
+use std::collections::{HashMap, HashSet, VecDeque};
+use std::sync::Arc;
+use std::time::Instant;
 use zzclawterm_files::file_browser::listing::{FileBrowserSortColumn, FileBrowserSortDirection};
 use zzclawterm_files::sftp::{SftpFileEntry, SftpFileProperties, SftpTransferControl};
 use zzclawterm_files::sftp_transfer_types::{SftpDuplicatePolicy, SftpPathTransferOptions};
 use zzclawterm_ui::{ChildWindowSlot, ZzClawWindowHandle};
-use std::collections::{HashMap, HashSet, VecDeque};
-use std::sync::Arc;
-use std::time::Instant;
 
 struct TransferRetryContext {
     options: SftpPathTransferOptions,

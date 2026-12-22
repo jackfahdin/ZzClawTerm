@@ -473,7 +473,9 @@ fn parse_zzclawterm_url(url: &Url) -> Result<ActivationAction, ActivationParseEr
     }
 }
 
-fn parse_zzclawterm_ssh_query(query: Option<&str>) -> Result<ActivationAction, ActivationParseError> {
+fn parse_zzclawterm_ssh_query(
+    query: Option<&str>,
+) -> Result<ActivationAction, ActivationParseError> {
     let mut host = None;
     let mut port = None;
     let mut username = None;

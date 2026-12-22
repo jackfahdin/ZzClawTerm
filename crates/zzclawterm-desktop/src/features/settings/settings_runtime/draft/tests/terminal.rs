@@ -306,7 +306,9 @@ fn local_shell_draft_validates_rolls_back_and_only_launches_committed_settings()
         )
     });
     args.update(&mut cx, |_, cx| {
-        cx.emit(zzclawterm_ui::ZzClawInputEvent::Changed("\"unterminated".into()))
+        cx.emit(zzclawterm_ui::ZzClawInputEvent::Changed(
+            "\"unterminated".into(),
+        ))
     });
     cx.run_until_parked();
     app.update(&mut cx, |app, cx| {

@@ -1,8 +1,8 @@
+use rust_i18n::t;
 use zzclawterm_files::sftp_transfer_types::{
     SftpDuplicateDecision, SftpDuplicatePolicy, SftpTransferProgress,
 };
 pub(in crate::features) use zzclawterm_ui::presentation::format_file_size;
-use rust_i18n::t;
 
 pub(in crate::features) fn duplicate_policy_label(policy: SftpDuplicatePolicy) -> &'static str {
     match policy {

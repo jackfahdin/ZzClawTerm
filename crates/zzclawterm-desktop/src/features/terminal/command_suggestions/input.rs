@@ -3,12 +3,12 @@ use super::diagnostics::CommandSuggestionInputTiming;
 use crate::features::ZzClawTermApp;
 use crate::terminal::terminal_byte_index_for_cell_col;
 use gpui::Context;
+use std::time::Instant;
 use zzclawterm_core::completion::types::{
     CompletionFillPolicy, CompletionMode, CompletionScope, ShellCommandContext, ShellDialect,
 };
 use zzclawterm_core::terminal::editing::ShellLineEditing;
 use zzclawterm_core::{TerminalInputState, terminal_input_tracker_below_min_chars};
-use std::time::Instant;
 /// True when `next` is `previous` plus characters typed at the end.
 pub(super) fn command_suggestion_draft_only_appended(previous: &str, next: &str) -> bool {
     !previous.is_empty() && next.len() > previous.len() && next.starts_with(previous)

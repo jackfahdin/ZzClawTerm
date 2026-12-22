@@ -2,8 +2,8 @@ use super::pane::PaneId;
 use super::workspace::FileManagerWorkspace;
 use crate::features::ZzClawTermApp;
 use gpui::{Context, Window};
-use zzclawterm_file_browser_gpui::completion::CompletionStatus;
 use std::time::Duration;
+use zzclawterm_file_browser_gpui::completion::CompletionStatus;
 
 impl FileManagerWorkspace {
     pub(super) fn refresh_path_completion(&mut self, pane: PaneId, cx: &mut Context<Self>) {

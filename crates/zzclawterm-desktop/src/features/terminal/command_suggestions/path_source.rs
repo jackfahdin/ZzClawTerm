@@ -7,6 +7,9 @@ use futures::{
     channel::oneshot,
     future::{BoxFuture, Shared},
 };
+use std::collections::HashMap;
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 use zzclawterm_core::completion::matching::TextMatcher;
 use zzclawterm_core::completion::merge::PATH_CANDIDATE_LIMIT;
 use zzclawterm_core::completion::path::{
@@ -19,9 +22,6 @@ use zzclawterm_core::completion::types::{
 use zzclawterm_files::file_browser::lightweight::DirectoryLimits;
 use zzclawterm_files::file_browser::{FileBrowserBackendKind, FileBrowserService};
 use zzclawterm_files::sftp::{SftpFileType, SftpTransferControl};
-use std::collections::HashMap;
-use std::sync::{Arc, Mutex};
-use std::time::{Duration, Instant};
 
 const LISTING_TTL: Duration = Duration::from_secs(2);
 const FAILURE_TTL: Duration = Duration::from_millis(500);
@@ -99,7 +99,8 @@ impl PathCompletionRuntime {
 impl Drop for PathCompletionRuntime {
     fn drop(&mut self) {
         if let Some(cleanup) = self.begin_shutdown() {
-            let _ = zzclawterm_core::runtime::worker::spawn("path-completion-cleanup".into(), cleanup);
+            let _ =
+                zzclawterm_core::runtime::worker::spawn("path-completion-cleanup".into(), cleanup);
         }
     }
 }

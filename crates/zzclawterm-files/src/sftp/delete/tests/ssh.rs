@@ -1,12 +1,12 @@
 use super::{Files, Peer, files};
 use crate::sftp::SftpService;
-use zzclawterm_transport::{SshHostKey, SshHostKeyDecision, SshHostKeyVerifier, SshSessionConfig};
 use russh::keys::ssh_key::private::{Ed25519Keypair, KeypairData};
 use russh::server::{Auth, ChannelOpenHandle, Msg, Session};
 use russh::{Channel, ChannelId};
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
+use zzclawterm_transport::{SshHostKey, SshHostKeyDecision, SshHostKeyVerifier, SshSessionConfig};
 
 struct AcceptTestKey;
 
@@ -191,7 +191,8 @@ async fn delete_with_server(
             let terminal_config = config.clone();
             let mut retained_handle = None;
             let service = if multiplexed {
-                let handle = zzclawterm_transport::open_ssh_multiplex_handle(config.clone()).unwrap();
+                let handle =
+                    zzclawterm_transport::open_ssh_multiplex_handle(config.clone()).unwrap();
                 retained_handle = Some(handle.clone());
                 SftpService::with_multiplex(config, handle).unwrap()
             } else {
@@ -231,7 +232,8 @@ async fn delete_with_server(
                 .unwrap_err();
                 assert!(
                     error
-                        .downcast_ref::<zzclawterm_transport::connection_attempt::ShellUnavailable>()
+                        .downcast_ref::<zzclawterm_transport::connection_attempt::ShellUnavailable>(
+                        )
                         .is_some()
                 );
                 if let Some(handle) = retained_handle {

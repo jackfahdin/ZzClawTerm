@@ -167,8 +167,8 @@ fn windows_system_dirs() -> Vec<PathBuf> {
 mod tests {
     use std::path::Path;
 
-    use zzclawterm_core::terminal::windows_terminal::is_windows_terminal_alias;
     use serde_json::json;
+    use zzclawterm_core::terminal::windows_terminal::is_windows_terminal_alias;
 
     use crate::SessionManager;
     use crate::session_config::LocalSessionConfig;
@@ -236,10 +236,11 @@ mod tests {
                 shell_from_commandline("wsl.exe -d Ubuntu", args).unwrap()
             });
             let command = shell.command(config.working_dir.as_deref());
-            let expected: Vec<std::ffi::OsString> = ["--cd", expected, "-d", "Ubuntu", "-u", "zzclaw"]
-                .into_iter()
-                .map(Into::into)
-                .collect();
+            let expected: Vec<std::ffi::OsString> =
+                ["--cd", expected, "-d", "Ubuntu", "-u", "zzclaw"]
+                    .into_iter()
+                    .map(Into::into)
+                    .collect();
             assert_eq!(command.get_argv()[1..], expected);
             assert_eq!(command.get_cwd(), None);
         }
@@ -350,8 +351,9 @@ mod tests {
         // The expected output does not occur verbatim in the echoed command.
         let marker = uuid::Uuid::new_v4().simple().to_string();
         let expected = format!("zzclawterm-wt-{marker}");
-        let input =
-            format!("set \"ZZCLAWTERM_WT_TEST={marker}\"\recho zzclawterm-wt-%ZZCLAWTERM_WT_TEST%\r");
+        let input = format!(
+            "set \"ZZCLAWTERM_WT_TEST={marker}\"\recho zzclawterm-wt-%ZZCLAWTERM_WT_TEST%\r"
+        );
         let mut terminal = zzclawterm_terminal::TerminalCore::new(100, 30);
         let mut sent_input = false;
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
@@ -371,7 +373,11 @@ mod tests {
                 }
             }
             let lines = terminal.lines();
-            if !sent_input && lines.iter().any(|line| line.contains("ZZCLAWTERM_WT_READY>")) {
+            if !sent_input
+                && lines
+                    .iter()
+                    .any(|line| line.contains("ZZCLAWTERM_WT_READY>"))
+            {
                 manager.write(&session.id, input.as_bytes()).unwrap();
                 sent_input = true;
             }

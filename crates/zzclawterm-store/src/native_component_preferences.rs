@@ -1,11 +1,11 @@
 //! Native component preferences have their own contract; V1 plugin preferences stay unchanged.
+use redb::{Database, ReadableDatabase, TableDefinition};
+use std::path::Path;
 use zzclawterm_core::plugins::native::catalog::NativeSelection;
 use zzclawterm_core::plugins::native::{
     NativeComponentId, NativePreference, NativePreferences, SCHEMA,
 };
 use zzclawterm_core::plugins::{ErrorCode, PluginError, PluginResult};
-use redb::{Database, ReadableDatabase, TableDefinition};
-use std::path::Path;
 
 const TABLE: TableDefinition<&str, &str> = TableDefinition::new("native_components_v1");
 const SELECTIONS: TableDefinition<&str, &str> =

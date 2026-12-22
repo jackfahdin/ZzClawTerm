@@ -1,6 +1,7 @@
 use std::path::PathBuf;
 
 use gpui::{Context, Window};
+use rust_i18n::t;
 use zzclawterm_core::completion::types::ShellDialect;
 use zzclawterm_file_browser_gpui::transfer_view::actions::BrowserPath;
 use zzclawterm_files::file_browser::terminal_path::local_browser_path_to_shell_path;
@@ -10,7 +11,6 @@ use zzclawterm_transport::{
     DirectoryShell, SessionKind, build_directory_change_command, build_ssh_reconnect_cwd_command,
     local_directory_shell, valid_terminal_directory_path,
 };
-use rust_i18n::t;
 
 use crate::features::ZzClawTermApp;
 use crate::models::{SessionLaunchConfig, StartupCommandRequest};
@@ -514,7 +514,9 @@ mod tests {
         use crate::models::SessionLaunchConfig;
         use crate::test_support::{TestAppCleanup, TestConfigDir};
         use gpui::{AppContext as _, TestAppContext};
-        use zzclawterm_core::completion::types::{CompletionScope, ShellCommandContext, ShellDialect};
+        use zzclawterm_core::completion::types::{
+            CompletionScope, ShellCommandContext, ShellDialect,
+        };
 
         let root = TestConfigDir::new("zzclawterm-browser-terminal-shell");
         let mut cx = TestAppContext::single();

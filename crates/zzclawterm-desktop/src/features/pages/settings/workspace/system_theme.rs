@@ -1,9 +1,9 @@
 use crate::features::pages::settings::global_search::item as settings_search_item;
 use crate::features::pages::settings::settings_preference_rows;
 use gpui::{Context, IntoElement, div, prelude::*, px, rgb};
-use zzclawterm_core::themes::appearance::{AppIconColor, SystemAppearance, ThemeMode};
-use zzclawterm_ui::{ZzClawSelectOption, ThemePalette};
 use rust_i18n::t;
+use zzclawterm_core::themes::appearance::{AppIconColor, SystemAppearance, ThemeMode};
+use zzclawterm_ui::{ThemePalette, ZzClawSelectOption};
 
 use crate::features::pages::settings::panel::SettingsPanel;
 use crate::features::pages::settings::settings_preference_row;

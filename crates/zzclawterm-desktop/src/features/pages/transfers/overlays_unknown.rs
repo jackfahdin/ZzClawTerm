@@ -2,9 +2,9 @@ use super::{remote_file_name, transfer_dialog_width};
 use crate::features::ZzClawTermApp;
 use crate::models::TransferUnknownFileState;
 use gpui::{Context, ParentElement as _, Styled as _, Window, div, rgb};
+use rust_i18n::t;
 use zzclawterm_files::sftp::{SftpFileEntry, SftpFileType};
 use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawDialogWindowExt};
-use rust_i18n::t;
 
 impl ZzClawTermApp {
     pub(in crate::features) fn open_transfer_unknown_file_component_dialog(
@@ -73,14 +73,19 @@ impl ZzClawTermApp {
                                 .justify_end()
                                 .gap_2()
                                 .child(
-                                    ZzClawButton::new("transfer-unknown-cancel", cancel_label.clone())
-                                        .small()
-                                        .on_click(move |_, window, cx| {
+                                    ZzClawButton::new(
+                                        "transfer-unknown-cancel",
+                                        cancel_label.clone(),
+                                    )
+                                    .small()
+                                    .on_click(
+                                        move |_, window, cx| {
                                             let _ = cancel_app.update(cx, |app, cx| {
                                                 app.cancel_transfer_unknown_file(cx);
                                             });
                                             window.close_zzclaw_dialog(cx);
-                                        }),
+                                        },
+                                    ),
                                 )
                                 .child(
                                     ZzClawButton::new(

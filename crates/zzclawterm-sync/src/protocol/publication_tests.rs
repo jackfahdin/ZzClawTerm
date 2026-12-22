@@ -1,6 +1,6 @@
-use zzclawterm_core::sync_schema::{SyncProjection, SyncScope, encryption};
 use serde_json::json;
 use uuid::Uuid;
+use zzclawterm_core::sync_schema::{SyncProjection, SyncScope, encryption};
 
 use crate::engine::{SyncReplica, digest};
 use crate::protocol::{MAX_PUBLICATION_BYTES, PublicationError, PublicationId, PublishedReplica};

@@ -8,8 +8,8 @@ use crate::features::pages::settings::global_search::item as settings_search_ite
 use crate::features::pages::settings::panel::SettingsPanel;
 use crate::models::{AiActionEditorField, AiActionListKind};
 use gpui::{AnyElement, Context, FocusHandle, IntoElement, div, prelude::*, px, rgb};
-use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawIconButton};
 use rust_i18n::t;
+use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawIconButton};
 
 /// Focus handles belong to the panel; disclosure state belongs to AI settings.
 #[derive(Default)]

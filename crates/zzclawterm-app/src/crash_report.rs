@@ -219,10 +219,10 @@ mod tests {
         BoundedWriter, MAX_REPORT_BYTES, TRUNCATION_MARKER, cleanup_old_reports, report_key,
         timestamp_ms,
     };
-    use zzclawterm_core::test_support::TestTempDir;
     use std::fmt::Write as _;
     use std::fs;
     use std::io::{self, Write};
+    use zzclawterm_core::test_support::TestTempDir;
 
     #[test]
     fn truncation_keeps_utf8_valid_and_includes_marker_in_budget() {

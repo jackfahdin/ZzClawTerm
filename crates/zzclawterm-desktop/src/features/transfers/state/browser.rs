@@ -2,9 +2,9 @@
 
 use crate::models::transfer_ui::{browser_sort_column_label, browser_sort_direction_marker};
 use gpui::{Pixels, ScrollHandle, ScrollStrategy};
-use zzclawterm_files::sftp::{RemoteFilePath, SftpFileEntry};
 use std::collections::{HashSet, VecDeque};
 use std::sync::Arc;
+use zzclawterm_files::sftp::{RemoteFilePath, SftpFileEntry};
 
 use super::browser_logic::BrowserFilterKey;
 use super::{TransferBrowserState, TransferBrowserView, TransferFeatureState};

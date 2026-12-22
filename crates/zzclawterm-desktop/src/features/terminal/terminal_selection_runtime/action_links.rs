@@ -698,7 +698,9 @@ mod tests {
     fn action_links_use_current_windows_remote_and_posix_powershell_prompts() {
         use crate::models::SessionLaunchConfig;
         use zzclawterm_core::action_links::ActionLinkPlatform;
-        use zzclawterm_core::completion::types::{CompletionScope, ShellCommandContext, ShellDialect};
+        use zzclawterm_core::completion::types::{
+            CompletionScope, ShellCommandContext, ShellDialect,
+        };
 
         let dir = TestTempDir::new("zzclawterm-action-link-platform");
         let mut cx = TestAppContext::single();

@@ -4,11 +4,11 @@ use crate::features::ZzClawTermApp;
 #[cfg(windows)]
 use gpui::AppContext as _;
 #[cfg(windows)]
+use std::sync::atomic::{AtomicBool, Ordering};
+#[cfg(windows)]
 use zzclawterm_core::WorkspaceId;
 #[cfg(windows)]
 use zzclawterm_transport::SessionKind;
-#[cfg(windows)]
-use std::sync::atomic::{AtomicBool, Ordering};
 
 #[cfg(windows)]
 pub(crate) struct SessionActivityChanged(pub WorkspaceId, pub std::sync::Arc<AtomicBool>);
@@ -140,9 +140,9 @@ mod tests {
     use super::{ActivitySignal, SessionActivityChanged, terminal};
     use futures::channel::mpsc;
     use futures::stream::StreamExt as _;
+    use std::sync::atomic::AtomicBool;
     use zzclawterm_core::WorkspaceId;
     use zzclawterm_transport::SessionKind;
-    use std::sync::atomic::AtomicBool;
 
     #[test]
     fn only_terminal_kinds_are_shutdown_protected() {

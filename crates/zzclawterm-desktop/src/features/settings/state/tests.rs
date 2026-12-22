@@ -198,7 +198,8 @@ fn settings_owner_normalizes_general_and_interaction_transitions() {
     assert!(state.set_diagnostics_retention_days(99));
     assert_eq!(state.summary().diagnostics_retention_days, 7);
 
-    state.summary.diagnostics_log_shard_bytes = zzclawterm_core::diagnostics::DEFAULT_LOG_SHARD_BYTES;
+    state.summary.diagnostics_log_shard_bytes =
+        zzclawterm_core::diagnostics::DEFAULT_LOG_SHARD_BYTES;
     assert!(state.set_diagnostics_log_shard_bytes(20 * 1024 * 1024));
     assert!(!state.set_diagnostics_log_shard_bytes(20 * 1024 * 1024));
     assert!(state.set_diagnostics_log_shard_bytes(0));

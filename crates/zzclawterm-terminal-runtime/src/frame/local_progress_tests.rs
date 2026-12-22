@@ -1,7 +1,7 @@
 use super::TerminalFramePipeline;
 use super::frame_commands::{TerminalFrameCommand, push_terminal_frame_command};
-use zzclawterm_terminal::local_progress::{LocalProgressCommand, LocalProgressFrame};
 use std::collections::VecDeque;
+use zzclawterm_terminal::local_progress::{LocalProgressCommand, LocalProgressFrame};
 
 fn frame(ratio: f64) -> LocalProgressFrame {
     LocalProgressFrame {

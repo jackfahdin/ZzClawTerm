@@ -6,6 +6,9 @@ use futures::{
     future::{BoxFuture, Shared},
 };
 use gpui::{ScrollHandle, Task, point, px};
+use std::collections::VecDeque;
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 use zzclawterm_file_browser_gpui::completion::{
     CompletionPresentation, CompletionStatus, PathCandidate,
 };
@@ -15,9 +18,6 @@ use zzclawterm_files::file_browser::completion::{
     QUERY_TIMEOUT, candidates,
 };
 use zzclawterm_files::sftp::{RemoteFilePath, SftpTransferControl};
-use std::collections::VecDeque;
-use std::sync::{Arc, Mutex};
-use std::time::{Duration, Instant};
 
 type Answer = Result<Arc<CompletionListing>, CompletionStatus>;
 type Pending = Shared<BoxFuture<'static, Answer>>;
@@ -394,11 +394,13 @@ mod tests {
     use super::{CompletionWorker, PathCompletionState};
     use crate::blocking_jobs::BlockingJobScheduler;
     use futures::FutureExt;
+    use std::sync::Arc;
     use zzclawterm_file_browser_gpui::completion::CompletionStatus;
     use zzclawterm_files::file_browser::FileBrowserService;
-    use zzclawterm_files::file_browser::completion::{CompletionListing, CompletionQuery, PathStyle};
+    use zzclawterm_files::file_browser::completion::{
+        CompletionListing, CompletionQuery, PathStyle,
+    };
     use zzclawterm_files::sftp::{RemoteFilePath, SftpFileEntry, SftpFileType};
-    use std::sync::Arc;
 
     fn listing() -> Arc<CompletionListing> {
         Arc::new(CompletionListing {

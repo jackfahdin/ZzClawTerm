@@ -3,10 +3,10 @@ use crate::features::session::session_runtime::start::config::ssh::build_ssh_ses
 use crate::features::session::{
     AgentPromptBroker, CredentialPromptBroker, HostKeyPromptBroker, NativeOtpProvider,
 };
+use std::sync::Arc;
 use zzclawterm_core::SavedConnection;
 use zzclawterm_store::StoreBlockingClient;
 use zzclawterm_transport::SshSessionConfig;
-use std::sync::Arc;
 
 #[derive(Clone)]
 pub(in crate::features) struct SshSessionConfigBuildContext {
@@ -24,7 +24,8 @@ pub(in crate::features) struct SshSessionConfigBuildContext {
     pub(in crate::features) host_key_prompts: Arc<HostKeyPromptBroker>,
     pub(in crate::features) credential_prompts: Arc<CredentialPromptBroker>,
     pub(in crate::features) agent_prompts: Arc<AgentPromptBroker>,
-    pub(in crate::features) security_keys: Arc<zzclawterm_transport::security_key::SecurityKeyService>,
+    pub(in crate::features) security_keys:
+        Arc<zzclawterm_transport::security_key::SecurityKeyService>,
     pub(in crate::features) otp_provider: Arc<NativeOtpProvider>,
 }
 impl ZzClawTermApp {

@@ -3,17 +3,17 @@ use futures::{
     channel::{mpsc, oneshot},
 };
 use gpui::Context;
+use std::{
+    collections::VecDeque,
+    sync::{Arc, Mutex},
+    time::{Duration, Instant},
+};
 use zzclawterm_automation_runtime::{
     host::{AutomationError, ErrorKind, RunEvent, RunStatus},
     runtime::{RunControl, RunOptions},
     syntax,
 };
 use zzclawterm_core::terminal_macro::TerminalMacro;
-use std::{
-    collections::VecDeque,
-    sync::{Arc, Mutex},
-    time::{Duration, Instant},
-};
 
 use super::host::{DesktopScriptHost, ScriptMessage};
 use super::{ActiveRun, ScriptBindings, ScriptLogBuffer, ScriptRunView};

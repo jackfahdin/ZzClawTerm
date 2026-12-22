@@ -10,9 +10,9 @@ use crate::features::transfers::file_operations::{
 };
 use crate::features::view_widgets::dialogs::ConfirmationOptions;
 use gpui::{Context, Window, prelude::*};
+use rust_i18n::t;
 use zzclawterm_files::file_browser::{FileBrowserBackendKind, FileBrowserService};
 use zzclawterm_files::sftp::RemoteFilePath;
-use rust_i18n::t;
 
 impl ZzClawTermApp {
     pub(in crate::features) fn file_browser_backend_for_endpoint(

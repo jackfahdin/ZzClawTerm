@@ -9,9 +9,9 @@ use gpui::{
     AnyElement, App, Context, Focusable as _, IntoElement, RenderOnce, WeakEntity, Window, canvas,
     div, prelude::*, px, rgb, rgba,
 };
-use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawSearchInput};
 use rust_i18n::t;
 use std::time::Duration;
+use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawSearchInput};
 
 /// Explicit IDs are independent of translations and never contain setting values.
 pub(in crate::features::pages::settings) fn item(

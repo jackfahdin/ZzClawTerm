@@ -1,10 +1,10 @@
 use super::workspace::{ExternalEditTestCleanup, prepare_external_edit_workspace};
+use std::sync::Arc;
+use std::{env, fs};
 use zzclawterm_files::remote_file::{RemoteFileBackendKind, RemoteFileService};
 use zzclawterm_files::sftp::{RemoteFilePath, SftpAttributeUpdate, SftpTransferControl};
 use zzclawterm_files::sftp_transfer_types::SftpTransferOptions;
 use zzclawterm_transport::{SshHostKey, SshHostKeyDecision, SshHostKeyVerifier, SshSessionConfig};
-use std::sync::Arc;
-use std::{env, fs};
 
 struct AcceptDisposableServerKey;
 
@@ -26,7 +26,9 @@ fn shell_external_edit_downloads_into_private_workspace_and_preserves_remote_met
         host: required_env("ZZCLAWTERM_TEST_SHELL_HOST"),
         port: required_env("ZZCLAWTERM_TEST_SHELL_PORT").parse()?,
         username: required_env("ZZCLAWTERM_TEST_SHELL_USERNAME"),
-        password: env::var("ZZCLAWTERM_TEST_SHELL_PASSWORD").ok().map(Into::into),
+        password: env::var("ZZCLAWTERM_TEST_SHELL_PASSWORD")
+            .ok()
+            .map(Into::into),
         allow_none_auth: true,
         host_key_verifier: Some(Arc::new(AcceptDisposableServerKey)),
         ..SshSessionConfig::default()

@@ -47,7 +47,8 @@ use gpui::{
 };
 use zzclawterm_core::{SavedConnection, truncate_preview};
 use zzclawterm_ui::{
-    ZzClawInput, ZzClawPopover, ZzClawScrollable, ZzClawSelectOption, ZzClawSelectState, ZzClawSwitch, ZzClawTooltip,
+    ZzClawInput, ZzClawPopover, ZzClawScrollable, ZzClawSelectOption, ZzClawSelectState,
+    ZzClawSwitch, ZzClawTooltip,
 };
 
 use self::browser::connection_editor_browser_section;
@@ -975,17 +976,23 @@ impl ZzClawTermApp {
                     .child(icon_grid),
             )
             .child(
-                zzclawterm_ui::ZzClawButton::new("import-custom-icon", t!("dialog.importCustomIcon"))
-                    .on_click(cx.listener(|app, _, window, cx| {
-                        app.import_connection_custom_icon(window, cx)
-                    })),
+                zzclawterm_ui::ZzClawButton::new(
+                    "import-custom-icon",
+                    t!("dialog.importCustomIcon"),
+                )
+                .on_click(
+                    cx.listener(|app, _, window, cx| app.import_connection_custom_icon(window, cx)),
+                ),
             )
             .when_some(custom_selected, |this, id| {
                 this.child(
-                    zzclawterm_ui::ZzClawButton::new("delete-custom-icon", t!("dialog.deleteCustomIcon"))
-                        .on_click(cx.listener(move |app, _, _, cx| {
-                            app.delete_connection_custom_icon(id.clone(), cx)
-                        })),
+                    zzclawterm_ui::ZzClawButton::new(
+                        "delete-custom-icon",
+                        t!("dialog.deleteCustomIcon"),
+                    )
+                    .on_click(cx.listener(move |app, _, _, cx| {
+                        app.delete_connection_custom_icon(id.clone(), cx)
+                    })),
                 )
             })
             .when(editor.kind.is_ssh_backed(), |this| {

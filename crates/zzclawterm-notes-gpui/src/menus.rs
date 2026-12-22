@@ -1,12 +1,12 @@
 //! Note menu projections. Callers validate available destinations and execute actions.
 use gpui::{App, Window, px};
-use zzclawterm_core::{NoteFolder, NoteNodeKind};
-use zzclawterm_ui::{ZzClawDropdownMenu, ZzClawMenuItem};
 use rust_i18n::t;
 use std::{
     collections::{HashMap, HashSet},
     rc::Rc,
 };
+use zzclawterm_core::{NoteFolder, NoteNodeKind};
+use zzclawterm_ui::{ZzClawDropdownMenu, ZzClawMenuItem};
 
 #[derive(Clone)]
 pub enum MenuAction {
@@ -242,8 +242,8 @@ pub fn context_menu_items(
 #[cfg(test)]
 mod tests {
     use super::{NoteFolderTarget, note_folder_targets};
-    use zzclawterm_core::NoteFolder;
     use std::collections::BTreeMap;
+    use zzclawterm_core::NoteFolder;
     #[test]
     fn folder_targets_keep_tree_order_and_depth() {
         let folders = vec![

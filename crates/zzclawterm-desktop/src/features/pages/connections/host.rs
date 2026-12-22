@@ -1,9 +1,9 @@
 use crate::features::ZzClawTermApp;
 use gpui::{App, Context, WeakEntity, Window};
+use std::rc::Rc;
 use zzclawterm_connections_gpui::panel::actions::{
     ConnectionMenuKind, ConnectionMenuProvider, ConnectionPanelAction as A, ConnectionPanelHandler,
 };
-use std::rc::Rc;
 
 pub(in crate::features) fn panel_handlers(
     app: WeakEntity<ZzClawTermApp>,

@@ -130,7 +130,9 @@ pub(in crate::features) fn batch_field_default_value(
         BatchFieldKey::Parity => "none".to_string(),
         BatchFieldKey::StopBits => "1".to_string(),
         BatchFieldKey::FlowControl => "none".to_string(),
-        BatchFieldKey::AdbDirectory => zzclawterm_core::models::android::default_android_directory(),
+        BatchFieldKey::AdbDirectory => {
+            zzclawterm_core::models::android::default_android_directory()
+        }
         BatchFieldKey::AdbScreenQuality => "balanced".to_string(),
         BatchFieldKey::AdbScreenMaxSize => "1280".to_string(),
         BatchFieldKey::AdbScreenFps => "30".to_string(),

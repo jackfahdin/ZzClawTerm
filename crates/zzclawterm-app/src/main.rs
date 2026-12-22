@@ -6,13 +6,13 @@ mod url_protocols;
 
 use anyhow::Context as _;
 use gpui::{App, AppContext};
+use tracing_appender::non_blocking::WorkerGuard;
+use tracing_subscriber::{EnvFilter, layer::SubscriberExt, util::SubscriberInitExt};
 use zzclawterm_app::{assets, crash_report};
 use zzclawterm_core::app_identity::AppFlavor;
 use zzclawterm_core::diagnostics::RotatingLogWriter;
 use zzclawterm_core::{ActivationRequest, AppRuntime};
 use zzclawterm_desktop::{AppShellStartup, DesktopController, DesktopControllerGlobal};
-use tracing_appender::non_blocking::WorkerGuard;
-use tracing_subscriber::{EnvFilter, layer::SubscriberExt, util::SubscriberInitExt};
 
 use single_instance::{SingleInstanceOutcome, acquire};
 
@@ -279,10 +279,10 @@ fn init_tracing(runtime: &AppRuntime) -> anyhow::Result<Option<WorkerGuard>> {
 #[cfg(test)]
 mod tests {
     use super::{format_local_stamp, init_tracing};
-    use zzclawterm_core::AppRuntime;
-    use zzclawterm_core::runtime::RuntimeMode;
     use std::path::PathBuf;
     use std::process::Command;
+    use zzclawterm_core::AppRuntime;
+    use zzclawterm_core::runtime::RuntimeMode;
 
     #[test]
     fn log_timestamps_render_in_the_local_timezone_and_roll_the_local_date() {

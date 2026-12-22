@@ -1,6 +1,5 @@
 //! A local ADB server fixture. It never starts an ADB process or accesses a device.
 use crate::adb::AdbFileService;
-use zzclawterm_android::adb::client::DeviceBinding;
 use std::collections::BTreeMap;
 use std::io::{self, Read, Write};
 use std::net::{TcpListener, TcpStream};
@@ -9,6 +8,7 @@ use std::sync::{
     atomic::{AtomicBool, Ordering},
 };
 use std::thread::JoinHandle;
+use zzclawterm_android::adb::client::DeviceBinding;
 
 #[derive(Clone)]
 pub(crate) struct Node {

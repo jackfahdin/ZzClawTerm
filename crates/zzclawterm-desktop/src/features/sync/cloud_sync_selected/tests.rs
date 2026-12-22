@@ -1,10 +1,10 @@
 use super::{apply_and_publish, destination, preview};
 use crate::test_support::{TestConfigDir, blocking_test_store};
+use serde_json::json;
+use uuid::Uuid;
 use zzclawterm_core::sync_schema::selection::{CloudSyncCategory, CloudSyncSelection};
 use zzclawterm_core::{CloudSyncError, CloudSyncSettings, LocalCloudSyncOptions, SavedConnection};
 use zzclawterm_store::{StoreBlockingClient, StoreConfig, StoreDomain, StoreRuntime};
-use serde_json::json;
-use uuid::Uuid;
 
 fn setup(
     dir: &TestConfigDir,

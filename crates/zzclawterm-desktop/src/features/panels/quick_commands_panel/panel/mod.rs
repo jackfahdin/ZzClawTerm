@@ -15,7 +15,8 @@ use crate::features::{
 use crate::models::{QuickCommandSortMode, QuickCommandViewMode};
 use crate::widgets::small_button;
 use zzclawterm_ui::{
-    ZzClawContextMenu, ZzClawDropdownMenu, ZzClawIconButton, ZzClawMenuItem, ZzClawScrollable, ZzClawSearchInput,
+    ZzClawContextMenu, ZzClawDropdownMenu, ZzClawIconButton, ZzClawMenuItem, ZzClawScrollable,
+    ZzClawSearchInput,
 };
 
 mod command_bar;
@@ -473,15 +474,18 @@ impl ZzClawTermApp {
                         }),
                     ))
                     .child(
-                        ZzClawIconButton::new("quick-command-clear-all", "icons/settings/trash.svg")
-                            .size(px(24.))
-                            .icon_size(px(15.))
-                            .color(rgb(palette.text_muted))
-                            .tooltip(t!("quickCommands.clearAllTitle"))
-                            .disabled(!self.commands.can_clear_quick_commands())
-                            .on_click(cx.listener(|this, _, window, cx| {
-                                this.open_clear_quick_commands_confirm(window, cx);
-                            })),
+                        ZzClawIconButton::new(
+                            "quick-command-clear-all",
+                            "icons/settings/trash.svg",
+                        )
+                        .size(px(24.))
+                        .icon_size(px(15.))
+                        .color(rgb(palette.text_muted))
+                        .tooltip(t!("quickCommands.clearAllTitle"))
+                        .disabled(!self.commands.can_clear_quick_commands())
+                        .on_click(cx.listener(|this, _, window, cx| {
+                            this.open_clear_quick_commands_confirm(window, cx);
+                        })),
                     )
                     .child(quick_command_toolbar_divider(palette))
                     .child(

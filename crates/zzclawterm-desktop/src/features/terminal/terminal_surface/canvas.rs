@@ -1,8 +1,8 @@
+use rust_i18n::t;
 use zzclawterm_terminal_gpui::gutter::{
     TerminalTimestampFormatter, terminal_gutter_labels, terminal_gutter_row_count,
     terminal_timestamp_format_width_chars,
 };
-use rust_i18n::t;
 
 use std::collections::HashMap;
 use std::time::{Duration, Instant};
@@ -24,7 +24,7 @@ use crate::models::{
     SessionLaunchConfig, TerminalPerformanceMode, TerminalPerformanceOverlay,
     terminal_action_link_matcher_key, terminal_expensive_interactions_enabled,
 };
-use crate::terminal::{ZzClawTerminalElement, TerminalGridSelection, TerminalLineDecorations};
+use crate::terminal::{TerminalGridSelection, TerminalLineDecorations, ZzClawTerminalElement};
 use crate::widgets::small_button;
 
 use super::decorations::terminal_action_links_for_paint_snapshot;
@@ -379,7 +379,9 @@ impl ZzClawTermApp {
         let cursor_style = match snapshot.cursor.shape {
             zzclawterm_terminal::CursorShape::Underline => "underline".to_string(),
             zzclawterm_terminal::CursorShape::Beam => "bar".to_string(),
-            zzclawterm_terminal::CursorShape::Hidden => self.settings.summary().cursor_style.clone(),
+            zzclawterm_terminal::CursorShape::Hidden => {
+                self.settings.summary().cursor_style.clone()
+            }
             zzclawterm_terminal::CursorShape::Block => self.settings.summary().cursor_style.clone(),
         };
         let (abs_start, abs_end) = terminal_snapshot_absolute_range(&snapshot);

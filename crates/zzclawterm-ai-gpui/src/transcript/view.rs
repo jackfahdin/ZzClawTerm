@@ -1,9 +1,11 @@
 //! Borrowed presentation inputs; executable approvals and GPUI entities stay with desktop.
 use super::index::TranscriptIndex;
 use crate::presentation::{AiAgentStepKind, AiAgentStepView, AiCommandPhase, AiResponsePhase};
-use zzclawterm_core::ai::harness::{AgentPlan, AgentRunStatus};
-use zzclawterm_core::ai::{AiAgentStepStatus, AiCommandCard, AiMessage, agent::is_agent_command_card};
 use std::sync::Arc;
+use zzclawterm_core::ai::harness::{AgentPlan, AgentRunStatus};
+use zzclawterm_core::ai::{
+    AiAgentStepStatus, AiCommandCard, AiMessage, agent::is_agent_command_card,
+};
 
 #[derive(Clone, PartialEq, Eq)]
 pub struct AiAgentStepPresentation {

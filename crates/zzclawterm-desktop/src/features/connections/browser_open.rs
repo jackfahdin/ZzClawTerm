@@ -1,7 +1,7 @@
 use gpui::Context;
+use rust_i18n::t;
 use zzclawterm_core::SavedConnection;
 use zzclawterm_core::browser::{BrowserOpenMode, browser_url_host, normalize_browser_url};
-use rust_i18n::t;
 
 use crate::features::ZzClawTermApp;
 use crate::features::browser::BrowserFeature;

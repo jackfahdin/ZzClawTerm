@@ -6,10 +6,10 @@ use crate::features::{
     FontCatalogKind, FontCatalogLoadState, FontCatalogSnapshot, FontCatalogState,
     FontResolutionStatus,
 };
+use std::sync::Arc;
 use zzclawterm_core::AppSettingsSummary;
 use zzclawterm_core::themes::appearance::{SystemAppearance, ThemeMode, effective_theme_id};
 use zzclawterm_terminal::colors::TerminalColorPalette;
-use std::sync::Arc;
 
 pub(super) struct AppearanceSettingsState {
     pub(super) system_appearance: SystemAppearance,
@@ -47,7 +47,8 @@ impl SettingsFeatureState {
         // A broken explicit terminal theme follows the UI, without rewriting its id.
         let id = id
             .filter(|id| {
-                zzclawterm_core::themes::is_builtin(id) || summary.custom_themes.resolve(id).is_some()
+                zzclawterm_core::themes::is_builtin(id)
+                    || summary.custom_themes.resolve(id).is_some()
             })
             .unwrap_or(effective_ui_theme);
         let mut palette = zzclawterm_ui::resolve_theme_palette(id, &summary.custom_themes);

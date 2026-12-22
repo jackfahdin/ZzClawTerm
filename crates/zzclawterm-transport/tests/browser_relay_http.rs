@@ -1,8 +1,8 @@
-use zzclawterm_transport::SshProxyConfig;
-use zzclawterm_transport::browser_relay::{BrowserRelay, BrowserRelayConfig};
 use std::time::Duration;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
+use zzclawterm_transport::SshProxyConfig;
+use zzclawterm_transport::browser_relay::{BrowserRelay, BrowserRelayConfig};
 
 #[tokio::test]
 async fn plain_http_request_and_body_reach_upstream_and_browser_receives_response() {

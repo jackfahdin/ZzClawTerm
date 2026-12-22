@@ -1,9 +1,9 @@
 //! Desktop endpoints resolve window/session ownership; no GPUI types cross this boundary.
 use crate::tasks::{HostAdapter, TaskContext};
 use futures::channel::mpsc as async_channel;
+use std::sync::{Mutex, mpsc};
 use zzclawterm_core::plugins::extension::{HostRequest, TaskEvent};
 use zzclawterm_core::plugins::{ErrorCode, PluginError, PluginResult};
-use std::sync::{Mutex, mpsc};
 
 pub struct DesktopRequest {
     pub request: HostRequest,

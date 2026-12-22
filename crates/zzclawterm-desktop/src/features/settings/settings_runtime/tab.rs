@@ -1,4 +1,4 @@
-﻿use gpui::{Context, Window};
+use gpui::{Context, Window};
 use rust_i18n::t;
 
 use crate::features::ZzClawTermApp;
@@ -221,8 +221,9 @@ mod tests {
             app.open_page(NavItem::Settings, cx);
         });
         let host_app = app.clone();
-        let (_, vcx) = cx
-            .add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(host_app.clone(), window, cx));
+        let (_, vcx) = cx.add_window_view(move |window, cx| {
+            zzclawterm_ui::zzclaw_root(host_app.clone(), window, cx)
+        });
         let vcx: &mut gpui::VisualTestContext = vcx;
         let draw = |vcx: &mut gpui::VisualTestContext| {
             // Tab activation queues panel snapshots and scroll updates. Flush
@@ -372,8 +373,9 @@ mod tests {
             );
         });
         let host_app = app.clone();
-        let (_, vcx) = cx
-            .add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(host_app.clone(), window, cx));
+        let (_, vcx) = cx.add_window_view(move |window, cx| {
+            zzclawterm_ui::zzclaw_root(host_app.clone(), window, cx)
+        });
         let vcx: &mut gpui::VisualTestContext = vcx;
         vcx.update(|window, cx| {
             app.update(cx, |app, cx| {
@@ -411,8 +413,9 @@ mod tests {
             app.update_ui_font_family("Noto Sans", cx);
         });
         let host_app = app.clone();
-        let (_, vcx) = cx
-            .add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(host_app.clone(), window, cx));
+        let (_, vcx) = cx.add_window_view(move |window, cx| {
+            zzclawterm_ui::zzclaw_root(host_app.clone(), window, cx)
+        });
         let vcx: &mut gpui::VisualTestContext = vcx;
         let draw = |vcx: &mut gpui::VisualTestContext| {
             vcx.run_until_parked();
@@ -454,8 +457,9 @@ mod tests {
         let key = WorkspaceTabId::settings_key();
         cx.update_entity(&app, |app, cx| app.sync_component_theme(cx));
         let host_app = app.clone();
-        let (_, vcx) = cx
-            .add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(host_app.clone(), window, cx));
+        let (_, vcx) = cx.add_window_view(move |window, cx| {
+            zzclawterm_ui::zzclaw_root(host_app.clone(), window, cx)
+        });
         let vcx: &mut gpui::VisualTestContext = vcx;
 
         vcx.update(|window, cx| {

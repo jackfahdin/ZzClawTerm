@@ -4,8 +4,8 @@ use crate::features::ZzClawTermApp;
 use crate::features::android::labels::device_status_label;
 use crate::models::{ConnectionEditorField, ConnectionEditorSection};
 use gpui::{Context, div, prelude::*, px, rgb};
-use zzclawterm_ui::ZzClawSwitch;
 use rust_i18n::t;
+use zzclawterm_ui::ZzClawSwitch;
 
 pub(super) fn section(
     app: &mut ZzClawTermApp,
@@ -153,57 +153,58 @@ pub(super) fn section(
     // An empty list while adb is still starting is not "no devices".
     let discovering = app.android.devices_are_starting();
     let discovery_error = snapshot.error.clone();
-    let mut content =
-        div()
-            .flex()
-            .flex_col()
-            .gap_3()
-            .child(mode)
-            .child(
-                div()
-                    .flex()
-                    .items_center()
-                    .gap_2()
-                    .child(t!("android.usbDevice"))
-                    .child(ZzClawSwitch::new("android-usb").checked(editor_usb).on_click(
-                        cx.listener(move |app, _, _, cx| {
+    let mut content = div()
+        .flex()
+        .flex_col()
+        .gap_3()
+        .child(mode)
+        .child(
+            div()
+                .flex()
+                .items_center()
+                .gap_2()
+                .child(t!("android.usbDevice"))
+                .child(
+                    ZzClawSwitch::new("android-usb")
+                        .checked(editor_usb)
+                        .on_click(cx.listener(move |app, _, _, cx| {
                             app.connection_state.set_android_editor_usb(!editor_usb);
                             app.connection_state.sync_editor_fields_from_draft(cx);
                             cx.notify();
-                        }),
-                    )),
-            )
-            .child(
-                div()
-                    .flex()
-                    .when(narrow, |this| this.flex_col())
-                    .gap_3()
-                    .child(div().min_w_0().flex_1().child(editor_field(
-                        palette,
-                        required(if editor_usb {
-                            t!("android.deviceSerial")
-                        } else {
-                            t!("dialog.host")
-                        }),
-                        ConnectionEditorField::Host,
-                        fields,
-                        cx,
-                    )))
-                    .when(!editor_usb, |this| {
-                        this.child(
-                            div()
-                                .when(!narrow, |this| this.w(px(150.)).flex_none())
-                                .when(narrow, |this| this.w_full())
-                                .child(editor_stepper_field(
-                                    palette,
-                                    required(t!("dialog.port")),
-                                    ConnectionEditorField::Port,
-                                    fields,
-                                    cx,
-                                )),
-                        )
+                        })),
+                ),
+        )
+        .child(
+            div()
+                .flex()
+                .when(narrow, |this| this.flex_col())
+                .gap_3()
+                .child(div().min_w_0().flex_1().child(editor_field(
+                    palette,
+                    required(if editor_usb {
+                        t!("android.deviceSerial")
+                    } else {
+                        t!("dialog.host")
                     }),
-            );
+                    ConnectionEditorField::Host,
+                    fields,
+                    cx,
+                )))
+                .when(!editor_usb, |this| {
+                    this.child(
+                        div()
+                            .when(!narrow, |this| this.w(px(150.)).flex_none())
+                            .when(narrow, |this| this.w_full())
+                            .child(editor_stepper_field(
+                                palette,
+                                required(t!("dialog.port")),
+                                ConnectionEditorField::Port,
+                                fields,
+                                cx,
+                            )),
+                    )
+                }),
+        );
     content = content.child(crate::widgets::small_button(
         palette,
         "adb-refresh",

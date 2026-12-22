@@ -6,11 +6,11 @@ use gpui::{
     App, ClickEvent, Context, FontWeight, IntoElement, KeyDownEvent, SharedString, Window, div,
     prelude::*, px, rgb,
 };
+use std::borrow::Cow;
 use zzclawterm_remote_ops::remote_process::RemoteProcess;
 use zzclawterm_ui::ThemePalette;
 use zzclawterm_ui::presentation::format_file_size;
 use zzclawterm_ui::small_button;
-use std::borrow::Cow;
 
 #[derive(Clone)]
 pub(crate) struct ProcessDetailLabels {

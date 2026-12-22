@@ -1,7 +1,7 @@
 use rust_i18n::t;
 
-use zzclawterm_ui::{ZzClawPopover, ZzClawPopoverAlign, ZzClawPopoverPlacement, ZzClawScrollArea};
 use std::collections::{HashMap, HashSet};
+use zzclawterm_ui::{ZzClawPopover, ZzClawPopoverAlign, ZzClawPopoverPlacement, ZzClawScrollArea};
 
 use gpui::{
     AnyElement, Context, FontWeight, IntoElement, MouseButton, SharedString, div, prelude::*, px,

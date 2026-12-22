@@ -4,14 +4,14 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
+use serde_json::{Value, json};
+use tokio::sync::mpsc;
+use tokio_util::sync::CancellationToken;
 use zzclawterm_core::ai::harness::{AgentRequestContext, AgentToolRegistry, AgentToolResult};
 use zzclawterm_core::ai::{
     AiApiFormat, AiBackendKind, AiChatCompletion, AiChatRequest, AiModelConfigItem, AiModelSource,
     AiProviderApiProtocol, AiProviderCredential, AiProviderKind, AiSettings,
 };
-use serde_json::{Value, json};
-use tokio::sync::mpsc;
-use tokio_util::sync::CancellationToken;
 
 use super::{
     NativeJobEvent, completion_with_repair, run_native_job, warn_agent_protocol_failure,

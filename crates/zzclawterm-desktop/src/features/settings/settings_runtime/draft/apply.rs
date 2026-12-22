@@ -3,9 +3,9 @@ use super::merge::{merge_workspace_draft, settings_apply_matches};
 use crate::features::ZzClawTermApp;
 use crate::models::TranslationSecretDraft;
 use gpui::Context;
+use rust_i18n::t;
 use zzclawterm_files::sftp_transfer_types::SftpDuplicatePolicy;
 use zzclawterm_store::StoreDomain;
-use rust_i18n::t;
 
 impl ZzClawTermApp {
     pub(in crate::features) fn apply_settings_draft(

@@ -1,9 +1,9 @@
+use std::collections::HashSet;
 use zzclawterm_terminal_gpui::geometry::terminal_hit_test_visual_y_offset_px;
 pub(in crate::features) use zzclawterm_terminal_gpui::geometry::{
     TerminalHitTestGeometry, terminal_cell_for_visual_geometry, terminal_gutter_metrics,
     terminal_line_number_digits, terminal_snapshot_row_for_visual_geometry,
 };
-use std::collections::HashSet;
 
 use gpui::{App, Bounds, Context, FontWeight, Pixels, Point, px};
 
@@ -82,7 +82,10 @@ impl ZzClawTermApp {
             .unwrap_or_else(|| self.fallback_terminal_cell_size());
         (
             cell_w,
-            zzclawterm_core::terminal_snapped_cell_height(cell_h, self.terminal.layout.scale_factor),
+            zzclawterm_core::terminal_snapped_cell_height(
+                cell_h,
+                self.terminal.layout.scale_factor,
+            ),
         )
     }
 

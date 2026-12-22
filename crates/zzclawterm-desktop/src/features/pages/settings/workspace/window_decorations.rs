@@ -1,8 +1,8 @@
 use crate::features::pages::settings::global_search::item as settings_search_item;
 use gpui::{Context, IntoElement, SharedString, div, prelude::*, px};
+use rust_i18n::t;
 use zzclawterm_core::models::window_decoration::WindowDecoration;
 use zzclawterm_ui::{ZzClawSelect, ZzClawSelectOption};
-use rust_i18n::t;
 
 use crate::features::pages::settings::panel::SettingsPanel;
 use crate::features::pages::settings::{settings_preference_row, settings_preference_section};

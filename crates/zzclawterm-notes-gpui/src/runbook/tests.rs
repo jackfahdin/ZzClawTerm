@@ -6,10 +6,10 @@ use gpui::{
     AppContext as _, Context, InteractiveElement as _, IntoElement, ParentElement as _, Render,
     Styled as _, TestAppContext, Window, div, px,
 };
+use std::sync::{Arc, Mutex};
 use zzclawterm_ui::markdown::ZzClawMarkdown;
 use zzclawterm_ui::text::{ZzClawTextFormat, ZzClawTextState, ZzClawTextStyle};
-use zzclawterm_ui::{zzclaw_root, theme_palette};
-use std::sync::{Arc, Mutex};
+use zzclawterm_ui::{theme_palette, zzclaw_root};
 
 #[test]
 fn execution_context_is_hidden_for_prose_and_non_executable_examples() {

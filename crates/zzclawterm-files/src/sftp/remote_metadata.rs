@@ -1,8 +1,8 @@
 //! SFTP path tokens, metadata formatting, and remote identity lookup.
 use super::{RemoteFilePath, SftpFileType, SftpPathCodec, SshMultiplexHandle, SshSessionConfig};
-use zzclawterm_transport::ssh_execution::SshExecService;
 use std::collections::HashMap;
 use std::time::Duration;
+use zzclawterm_transport::ssh_execution::SshExecService;
 
 const IDENTITY_LOOKUP_TIMEOUT: Duration = Duration::from_secs(10);
 

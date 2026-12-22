@@ -66,7 +66,10 @@ mod tests {
                 r"C:\Program Files\ZzClawTerm\ZzClawTerm.exe",
             ),
             (r"\\?\C:\用户\ZzClawTerm.exe", r"C:\用户\ZzClawTerm.exe"),
-            (r"\\server\share\ZzClawTerm.exe", r"\\server\share\ZzClawTerm.exe"),
+            (
+                r"\\server\share\ZzClawTerm.exe",
+                r"\\server\share\ZzClawTerm.exe",
+            ),
             (
                 r"\\?\UNC\server\share\ZzClawTerm.exe",
                 r"\\server\share\ZzClawTerm.exe",
@@ -80,7 +83,10 @@ mod tests {
     #[test]
     fn cleanup_recognizes_legacy_paths_but_preserves_other_handlers() {
         for (normal, legacy) in [
-            (r"C:\ZzClawTerm\ZzClawTerm.exe", r"\\?\C:\ZzClawTerm\ZzClawTerm.exe"),
+            (
+                r"C:\ZzClawTerm\ZzClawTerm.exe",
+                r"\\?\C:\ZzClawTerm\ZzClawTerm.exe",
+            ),
             (
                 r"\\server\share\ZzClawTerm.exe",
                 r"\\?\UNC\server\share\ZzClawTerm.exe",

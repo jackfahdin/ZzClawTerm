@@ -17,7 +17,7 @@ use crate::features::terminal::terminal_surface_entity::{
     TerminalCursorBlinkBasis, TerminalSurface, TerminalSurfaceFrameSnapshot,
     TerminalSurfacePaintChrome, terminal_snapshot_covers_display_offset,
 };
-use crate::terminal::{ZzClawTerminalLayoutCache, TerminalBufferMatch, TerminalLineDecorations};
+use crate::terminal::{TerminalBufferMatch, TerminalLineDecorations, ZzClawTerminalLayoutCache};
 
 use super::{
     TERMINAL_INPUT_LATENCY_WINDOW, TERMINAL_USER_SCROLL_ACTIVE_WINDOW, TerminalScrollVisualState,

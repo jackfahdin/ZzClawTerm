@@ -2,10 +2,10 @@ use crate::features::android::{AndroidView, DeviceLease};
 use crate::features::test_support::app_with_visible_local_session;
 use crate::models::session::AndroidSessionConfig;
 use crate::test_support::{TestAppCleanup, TestConfigDir};
+use std::sync::Arc;
 use zzclawterm_android::adb::client::{AdbClient, DeviceBinding};
 use zzclawterm_core::models::android::{AdbDeviceSelector, AndroidScreenSettings, AndroidViewKind};
 use zzclawterm_files::adb::AdbFileService;
-use std::sync::Arc;
 
 #[test]
 fn adb_shell_uses_connection_name_and_preserves_custom_label() {

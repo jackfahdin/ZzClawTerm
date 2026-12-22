@@ -1,8 +1,8 @@
 use std::error::Error as StdError;
 
+use opendal::{Error, ErrorKind};
 use zzclawterm_core::CloudSyncError;
 use zzclawterm_core::cloud_sync::error::CloudStorageErrorKind;
-use opendal::{Error, ErrorKind};
 
 /// Only this sanitized source crosses the HTTP/OpenDAL boundary. OpenDAL's
 /// own context may contain paths, signed URLs and server response bodies.

@@ -56,7 +56,9 @@ impl NativeComponentId {
         match self {
             Self::Vnc => zzclawterm_native_protocol::protocol::VNC_PROTOCOL_VERSION,
             Self::Rdp => zzclawterm_native_protocol::protocol::PROTOCOL_VERSION,
-            Self::Spice => zzclawterm_native_protocol::spice::protocol::SPICE_PROTOCOL_VERSION.into(),
+            Self::Spice => {
+                zzclawterm_native_protocol::spice::protocol::SPICE_PROTOCOL_VERSION.into()
+            }
             Self::Android => zzclawterm_native_protocol::android::ipc::PROTOCOL_VERSION,
             Self::X11 => zzclawterm_native_protocol::x11::X11_PROTOCOL_VERSION,
             Self::Mtp => zzclawterm_native_protocol::mtp::MTP_PROTOCOL_VERSION,

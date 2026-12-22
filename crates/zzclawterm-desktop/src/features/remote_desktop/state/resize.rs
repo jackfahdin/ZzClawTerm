@@ -1,6 +1,6 @@
 use super::{RemoteDesktopFeatureState, RemoteDesktopSessionState};
-use zzclawterm_remote_desktop::{RdpDisplayMetrics, RdpSessionState};
 use std::time::{Duration, Instant};
+use zzclawterm_remote_desktop::{RdpDisplayMetrics, RdpSessionState};
 
 pub(in crate::features::remote_desktop) const RESIZE_MIN_DELTA: u32 = 32;
 
@@ -113,8 +113,8 @@ mod tests {
     use super::{
         RESIZE_DEBOUNCE, rdp_resize_is_material, should_disable_dynamic_resize_after_state,
     };
-    use zzclawterm_remote_desktop::{RdpDisplayMetrics, RdpError, RdpErrorKind};
     use std::time::{Duration, Instant};
+    use zzclawterm_remote_desktop::{RdpDisplayMetrics, RdpError, RdpErrorKind};
 
     #[test]
     fn resize_owner_clamps_metrics_coalesces_requests_and_ignores_disabled_sessions() {

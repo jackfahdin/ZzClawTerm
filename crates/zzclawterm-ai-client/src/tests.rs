@@ -1,15 +1,15 @@
 use super::{AiProviderSession, complete_chat, stream_chat};
-use zzclawterm_core::ai::completion::AiProviderErrorKind;
-use zzclawterm_core::ai::{
-    AiApiFormat, AiBackendKind, AiMode, AiModelConfigItem, AiModelSource, AiProviderApiProtocol,
-    AiProviderCredential, AiProviderKind, AiReasoningEffort, AiSettings,
-};
 use serde_json::{Value, json};
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::thread;
 use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
+use zzclawterm_core::ai::completion::AiProviderErrorKind;
+use zzclawterm_core::ai::{
+    AiApiFormat, AiBackendKind, AiMode, AiModelConfigItem, AiModelSource, AiProviderApiProtocol,
+    AiProviderCredential, AiProviderKind, AiReasoningEffort, AiSettings,
+};
 fn responses_settings(base_url: String) -> AiSettings {
     let credential = AiProviderCredential {
         icon_data_url: None,
@@ -775,8 +775,11 @@ async fn complete_object_streams_emit_each_tool_once_before_harness_validation()
         }
         assert_eq!(deltas.iter().filter(|delta| delta.done).count(), 1);
         assert!(
-            zzclawterm_core::ai::harness::AgentToolRegistry::parse(&result.tool_calls, &result.text)
-                .is_err()
+            zzclawterm_core::ai::harness::AgentToolRegistry::parse(
+                &result.tool_calls,
+                &result.text
+            )
+            .is_err()
         );
     }
 }

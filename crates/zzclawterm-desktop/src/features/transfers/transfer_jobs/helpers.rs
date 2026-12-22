@@ -1,12 +1,12 @@
 use crate::blocking_jobs::{BlockingJobScheduler, JobHandle, JobOutcome};
 use crate::models::{TransferJobEvent, TransferJobKind, TransferJobResult, TransferJobState};
 use futures::channel::mpsc::UnboundedSender;
+use std::path::PathBuf;
+use std::time::Instant;
 pub(super) use zzclawterm_files::file_browser::transfer_paths::remote_parent_path as transfer_job_remote_parent_path;
 use zzclawterm_files::sftp::SFTP_TRANSFER_CANCELLED;
 use zzclawterm_files::sftp_transfer_types::SftpTransferProgress;
 use zzclawterm_files::sftp_transfer_types::progress::TransferProgressGate;
-use std::path::PathBuf;
-use std::time::Instant;
 
 pub(in crate::features) fn submit_transfer_blocking_job(
     scheduler: &BlockingJobScheduler,
@@ -159,13 +159,13 @@ mod tests {
     fn cancelling_a_queued_directory_request_skips_io_and_emits_one_terminal_event() {
         use crate::blocking_jobs::JobOutcome;
         use futures::StreamExt as _;
-        use zzclawterm_files::sftp::SFTP_TRANSFER_CANCELLED;
         use std::sync::{
             Arc,
             atomic::{AtomicBool, Ordering},
             mpsc,
         };
         use std::time::Duration;
+        use zzclawterm_files::sftp::SFTP_TRANSFER_CANCELLED;
 
         let scheduler = BlockingJobScheduler::with_limits(1, 4).unwrap();
         let (started_tx, started_rx) = mpsc::channel();

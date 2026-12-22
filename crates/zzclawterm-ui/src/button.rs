@@ -18,7 +18,11 @@ pub(crate) fn init(cx: &mut App) {
         cx.set_global(ButtonKeybindings);
         // Let GPUI's paired keydown/keyup synthesize the button click instead
         // of letting an enclosing dialog's Enter binding submit the form.
-        cx.bind_keys([KeyBinding::new("enter", gpui::NoAction, Some("ZzClawButton"))]);
+        cx.bind_keys([KeyBinding::new(
+            "enter",
+            gpui::NoAction,
+            Some("ZzClawButton"),
+        )]);
     }
 }
 

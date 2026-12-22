@@ -572,8 +572,9 @@ mod file_context_tests {
         screen.advance(b"\x1b]7777;ZzClawTermFileContext;99;bad\x07");
         assert!(screen.snapshot().file_context.is_none());
         screen.advance(MARK.as_bytes());
-        screen
-            .advance(format!("\x1b]7777;ZzClawTermFileContext;1;{}\x07", "x".repeat(5000)).as_bytes());
+        screen.advance(
+            format!("\x1b]7777;ZzClawTermFileContext;1;{}\x07", "x".repeat(5000)).as_bytes(),
+        );
         assert!(screen.snapshot().file_context.is_none());
     }
 }

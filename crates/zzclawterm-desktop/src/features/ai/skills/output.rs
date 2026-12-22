@@ -1,13 +1,13 @@
 use super::{Destination, Editor, Review};
 use crate::features::{ZzClawTermApp, notes::NotesCatalogEvent};
 use gpui::{AnyElement, Context, IntoElement, div, prelude::*};
+use rust_i18n::t;
 use zzclawterm_core::{NoteSummary, ai::skills::Skill};
 use zzclawterm_store::{StoreDomain, store_mutation};
 use zzclawterm_ui::{
     ZzClawButton, ZzClawButtonVariant, ZzClawDropdownMenu, ZzClawMarkdown, ZzClawMenuItem,
     markdown::ZzClawMarkdownImagePolicy,
 };
-use rust_i18n::t;
 
 fn review_text(doc: &Skill) -> String {
     format!("# {}\n\n{}\n\n{}", doc.title, doc.description, doc.body)
@@ -210,9 +210,9 @@ impl ZzClawTermApp {
         }
         let old = review_text(before);
         let current = review_text(&e.draft);
-        let job = cx
-            .background_executor()
-            .spawn(async move { zzclawterm_ai_gpui::knowledge::SkillDiff::between(&old, &current) });
+        let job = cx.background_executor().spawn(async move {
+            zzclawterm_ai_gpui::knowledge::SkillDiff::between(&old, &current)
+        });
         // Dropping the editor or changing its text cancels delivery of this plan.
         e.diff_task = Some(cx.spawn(async move |this, cx| {
             let diff = job.await;

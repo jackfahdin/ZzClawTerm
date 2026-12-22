@@ -7,11 +7,11 @@ use super::fields::{
 use crate::features::ZzClawTermApp;
 use crate::features::assets::BatchEditMode;
 use gpui::{AnyElement, Context, IntoElement, SharedString, div, prelude::*, px, rgb};
-use zzclawterm_ui::{
-    ZzClawButton, ZzClawButtonVariant, ZzClawCheckbox, ZzClawInputShell, ZzClawScrollable, ZzClawSelect, ZzClawTabItem,
-    ZzClawTabs,
-};
 use rust_i18n::t;
+use zzclawterm_ui::{
+    ZzClawButton, ZzClawButtonVariant, ZzClawCheckbox, ZzClawInputShell, ZzClawScrollable,
+    ZzClawSelect, ZzClawTabItem, ZzClawTabs,
+};
 
 impl ZzClawTermApp {
     pub(in crate::features) fn asset_batch_edit_window_view(

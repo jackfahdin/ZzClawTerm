@@ -1,20 +1,21 @@
 //! Immutable runbook presentation. Desktop owns targets, authorization and writes.
 use gpui::{App, IntoElement, Window, div, prelude::*, px, rgb};
+use std::ops::Range;
 use zzclawterm_core::terminal::script::{ScriptEnvironment, ScriptLanguage};
 use zzclawterm_ui::icons::mono_icon;
 use zzclawterm_ui::text::{
-    ZzClawCodeBlockActions, ZzClawCodeBlockDecoration, ZzClawCodeBlockPresentation, ZzClawCodeBlockPresenter,
+    ZzClawCodeBlockActions, ZzClawCodeBlockDecoration, ZzClawCodeBlockPresentation,
+    ZzClawCodeBlockPresenter,
 };
-use std::ops::Range;
 
 pub type CommandGrouping =
     Arc<dyn Fn(ScriptLanguage, &str) -> Option<Vec<Range<usize>>> + Send + Sync>;
-use zzclawterm_ui::{
-    ZzClawButton, ZzClawButtonVariant, ZzClawDropdownMenu, ZzClawIconButton, ZzClawMenuItem, ZzClawScrollable as _,
-    ZzClawTooltip, ThemePalette,
-};
 use rust_i18n::t;
 use std::sync::Arc;
+use zzclawterm_ui::{
+    ThemePalette, ZzClawButton, ZzClawButtonVariant, ZzClawDropdownMenu, ZzClawIconButton,
+    ZzClawMenuItem, ZzClawScrollable as _, ZzClawTooltip,
+};
 
 #[derive(Clone)]
 pub struct Target {
@@ -596,7 +597,9 @@ pub fn code_presentation(
         let groups = ScriptLanguage::parse(&language)
             .and_then(|language| match &view.command_groups {
                 Some(group) => group(language, &code),
-                None => zzclawterm_core::terminal::script::commands::command_ranges(language, &code),
+                None => {
+                    zzclawterm_core::terminal::script::commands::command_ranges(language, &code)
+                }
             })
             .unwrap_or_default();
         let span = block.span.map(|span| span.start).unwrap_or_default();

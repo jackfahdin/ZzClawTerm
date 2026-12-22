@@ -11,11 +11,11 @@ use gpui::{
     AnyElement, Context, FontWeight, KeyDownEvent, PathPromptOptions, SharedString, Window, div,
     prelude::*, rgb,
 };
+use rust_i18n::t;
+use std::sync::Arc;
 use zzclawterm_files::sftp_transfer_types::SftpDuplicatePolicy;
 use zzclawterm_store::{BootstrapSnapshot, LoadBootstrap, PreparedPortableImport, StoreDomain};
 use zzclawterm_ui::ZzClawDialogWindowExt;
-use rust_i18n::t;
-use std::sync::Arc;
 
 fn snapshot_password_status(kind: SnapshotPasswordPromptKind) -> std::borrow::Cow<'static, str> {
     match kind {
@@ -459,7 +459,8 @@ impl ZzClawTermApp {
         let receiver = cx.prompt_for_paths(options);
         let origin = window.window_handle();
         let generation = self.settings.snapshot_generation();
-        self.shell.set_status(t!("settings.zzclawSelectingSnapshot"));
+        self.shell
+            .set_status(t!("settings.zzclawSelectingSnapshot"));
         self.settings
             .set_store_message(t!("settings.zzclawSelectingSnapshot"));
         self.request_settings_panel_refresh(cx);
@@ -1036,8 +1037,9 @@ mod tests {
         let app = app_with_visible_local_session(&mut cx, dir.path(), "local");
         cx.update(zzclawterm_ui::init_components);
         let fixture = cx.new(|_| Host);
-        let (_, cx) =
-            cx.add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx));
+        let (_, cx) = cx.add_window_view(move |window, cx| {
+            zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx)
+        });
 
         cx.update(|window, cx| {
             app.update(cx, |app, cx| {
@@ -1081,8 +1083,9 @@ mod tests {
         let app = app_with_visible_local_session(&mut cx, dir.path(), "local");
         cx.update(zzclawterm_ui::init_components);
         let fixture = cx.new(|_| Host);
-        let (_, cx) =
-            cx.add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx));
+        let (_, cx) = cx.add_window_view(move |window, cx| {
+            zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx)
+        });
         cx.update(|window, cx| {
             app.update(cx, |app, cx| {
                 app.prompt_encrypted_portable_snapshot_import(window, cx);
@@ -1201,8 +1204,8 @@ mod tests {
 
     #[test]
     fn validation_retries_same_file_then_opens_confirmation() {
-        use zzclawterm_ui::ZzClawDialogWindowExt as _;
         use std::time::{Duration, Instant};
+        use zzclawterm_ui::ZzClawDialogWindowExt as _;
 
         let dir = TestConfigDir::new("zzclawterm-import-retry");
         let mut cx = TestAppContext::single();
@@ -1211,8 +1214,9 @@ mod tests {
         let app = app_with_visible_local_session(&mut cx, dir.path(), "local");
         cx.update(zzclawterm_ui::init_components);
         let fixture = cx.new(|_| Host);
-        let (_, cx) =
-            cx.add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx));
+        let (_, cx) = cx.add_window_view(move |window, cx| {
+            zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx)
+        });
         let path = dir.path().join("backup.zz");
         let mut snapshot = zzclawterm_core::RawPortableSnapshot::backup("test", "1");
         snapshot.recalculate_hash().unwrap();

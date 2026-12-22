@@ -164,8 +164,9 @@ pub(super) fn set_connection_editor_select_value(
         ConnectionEditorSelect::BrowserOpenMode => {
             // The draft holds the stored string, not the parsed enum, so a value
             // written by a newer build survives unless the user picks another.
-            editor.browser_open_mode = value
-                .unwrap_or_else(|| zzclawterm_core::browser::BrowserOpenMode::STORED_AUTO.to_string());
+            editor.browser_open_mode = value.unwrap_or_else(|| {
+                zzclawterm_core::browser::BrowserOpenMode::STORED_AUTO.to_string()
+            });
         }
         ConnectionEditorSelect::FtpFilenameEncodingMode => {
             editor.ftp_filename_encoding_mode = value.unwrap_or_else(|| "auto".to_string());
@@ -1652,7 +1653,8 @@ pub(super) fn set_connection_editor_field_text(
         }
         ConnectionEditorField::FtpConnectTimeout => draft.ftp_connect_timeout_ms = text,
         ConnectionEditorField::AgentEnvironmentVariable => {
-            draft.agent_endpoint = zzclawterm_core::SshAgentEndpoint::Environment { variable: text };
+            draft.agent_endpoint =
+                zzclawterm_core::SshAgentEndpoint::Environment { variable: text };
         }
         ConnectionEditorField::AgentUnixSocket => {
             draft.agent_endpoint = zzclawterm_core::SshAgentEndpoint::UnixSocket { path: text };

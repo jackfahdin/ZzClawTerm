@@ -2,9 +2,9 @@ use gpui::{
     Context, FontWeight, IntoElement, MouseButton, SharedString, div, prelude::*, px, rgb, rgba,
     svg,
 };
+use rust_i18n::t;
 use zzclawterm_ui::tab_close::ZzClawTabCloseButton;
 use zzclawterm_ui::{ZzClawContextMenu, ZzClawMenuItem, ZzClawTooltip};
-use rust_i18n::t;
 
 use crate::features::ZzClawTermApp;
 use crate::features::shell::session_tabs::SessionStripTabId;

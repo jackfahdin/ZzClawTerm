@@ -1,8 +1,8 @@
 use crate::features::formatting::{compact_id, format_history_timestamp_ms};
 use crate::models::CloudSyncConflictState;
 use gpui::{AnyElement, IntoElement, div, prelude::*, px};
-use zzclawterm_ui::{ZzClawScrollable as _, ZzClawSelectOption};
 use rust_i18n::t;
+use zzclawterm_ui::{ZzClawScrollable as _, ZzClawSelectOption};
 
 pub(in crate::features) fn branch_options(
     conflict: &CloudSyncConflictState,

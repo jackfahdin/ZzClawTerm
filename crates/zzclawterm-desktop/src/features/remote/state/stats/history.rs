@@ -1,9 +1,9 @@
+use std::collections::VecDeque;
+use std::time::{Duration, Instant};
 use zzclawterm_remote_monitor_gpui::history::{
     DiskKey, StatsCharts, StatsHistorySample, history_window,
 };
 use zzclawterm_remote_ops::stats::{RemoteStats, network_stale_after};
-use std::collections::VecDeque;
-use std::time::{Duration, Instant};
 
 const MAX_HISTORY_SAMPLES: usize = 256;
 
@@ -111,11 +111,11 @@ impl StatsSessionState {
 #[cfg(test)]
 mod tests {
     use super::{MAX_HISTORY_SAMPLES, StatsSessionState};
+    use std::sync::Arc;
+    use std::time::{Duration, Instant};
     use zzclawterm_remote_ops::stats::{
         NetworkInfo, NetworkRateStatus, NetworkSampleTime, NetworkSummaryInfo, RemoteStats,
     };
-    use std::sync::Arc;
-    use std::time::{Duration, Instant};
 
     fn stats(at: Instant, status: NetworkRateStatus, rx: f64, tx: f64) -> RemoteStats {
         RemoteStats {

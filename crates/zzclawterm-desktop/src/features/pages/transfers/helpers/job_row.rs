@@ -33,7 +33,9 @@ pub(in crate::features::pages::transfers) fn transfer_job_row(
         TransferJobStatus::Queued => zzclawterm_file_browser_gpui::queue::QueueStatus::Queued,
         TransferJobStatus::Running => zzclawterm_file_browser_gpui::queue::QueueStatus::Running,
         TransferJobStatus::Paused => zzclawterm_file_browser_gpui::queue::QueueStatus::Paused,
-        TransferJobStatus::Cancelling => zzclawterm_file_browser_gpui::queue::QueueStatus::Cancelling,
+        TransferJobStatus::Cancelling => {
+            zzclawterm_file_browser_gpui::queue::QueueStatus::Cancelling
+        }
         TransferJobStatus::Cancelled => zzclawterm_file_browser_gpui::queue::QueueStatus::Cancelled,
         TransferJobStatus::Completed => zzclawterm_file_browser_gpui::queue::QueueStatus::Completed,
         TransferJobStatus::Failed => zzclawterm_file_browser_gpui::queue::QueueStatus::Failed,
@@ -246,8 +248,8 @@ mod tests {
         transfer_job_right_label, transfer_job_status_label,
     };
     use crate::models::{TransferJobKind, TransferJobRowSnapshot, TransferJobStatus};
-    use zzclawterm_files::sftp_transfer_types::SftpTransferProgress;
     use std::path::PathBuf;
+    use zzclawterm_files::sftp_transfer_types::SftpTransferProgress;
 
     fn labels() -> TransferJobRowLabels {
         TransferJobRowLabels {

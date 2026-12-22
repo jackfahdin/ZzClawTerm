@@ -118,7 +118,10 @@ impl SettingsPanel {
                                             "overwrite",
                                             t!("settings.strategyOverwrite"),
                                         ),
-                                        ZzClawSelectOption::new("skip", t!("settings.strategySkip")),
+                                        ZzClawSelectOption::new(
+                                            "skip",
+                                            t!("settings.strategySkip"),
+                                        ),
                                         ZzClawSelectOption::new(
                                             "rename",
                                             t!("settings.strategyRename"),

@@ -11,16 +11,16 @@ use gpui::{
     AnyElement, Context, DragMoveEvent, IntoElement, MouseButton, MouseDownEvent, SharedString,
     div, prelude::*, px, rgb, uniform_list,
 };
-use zzclawterm_files::file_browser::listing::{FileBrowserSortColumn, FileBrowserSortDirection};
-use zzclawterm_files::sftp::SftpFileEntry;
-use zzclawterm_ui::{
-    ZzClawButton, ZzClawButtonVariant, ZzClawContextMenu, ZzClawHorizontalScrollbar, ZzClawMenuItem,
-    ZzClawUniformListScrollbar,
-};
 use rust_i18n::t;
 use std::cell::Cell;
 use std::rc::Rc;
 use std::sync::Arc;
+use zzclawterm_files::file_browser::listing::{FileBrowserSortColumn, FileBrowserSortDirection};
+use zzclawterm_files::sftp::SftpFileEntry;
+use zzclawterm_ui::{
+    ZzClawButton, ZzClawButtonVariant, ZzClawContextMenu, ZzClawHorizontalScrollbar,
+    ZzClawMenuItem, ZzClawUniformListScrollbar,
+};
 
 fn directory_failure(endpoint: &PaneEndpoint, error: &str, locale: &str) -> String {
     if matches!(endpoint, PaneEndpoint::Adb(_)) {

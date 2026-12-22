@@ -1,6 +1,6 @@
-use zzclawterm_mcp_host::discovery::{DiscoveryPermissions, DiscoveryStore};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
+use zzclawterm_mcp_host::discovery::{DiscoveryPermissions, DiscoveryStore};
 
 struct NativePermissions;
 impl DiscoveryPermissions for NativePermissions {

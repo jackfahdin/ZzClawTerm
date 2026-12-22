@@ -1,9 +1,9 @@
 use crate::features::ZzClawTermApp;
 use crate::models::SessionLaunchConfig;
 use gpui::Context;
+use rust_i18n::t;
 use zzclawterm_core::character_encoding::CharacterEncoding;
 use zzclawterm_ui::ZzClawMenuItem;
-use rust_i18n::t;
 
 impl ZzClawTermApp {
     pub(super) fn terminal_encoding_menu(
@@ -136,11 +136,12 @@ mod tests {
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "fixed");
         app.update(&mut cx, |app, cx| {
-            app.session.metadata_mut("fixed").unwrap().launch_config =
-                SessionLaunchConfig::Mosh(Box::new(zzclawterm_transport::mosh::MoshSessionConfig {
+            app.session.metadata_mut("fixed").unwrap().launch_config = SessionLaunchConfig::Mosh(
+                Box::new(zzclawterm_transport::mosh::MoshSessionConfig {
                     ssh: zzclawterm_transport::SshSessionConfig::default(),
                     settings: Default::default(),
-                }));
+                }),
+            );
             assert!(!app.terminal_supports_encoding_change("fixed"));
             let menu = app.terminal_encoding_menu("fixed", cx);
             assert!(menu[0].test_presentation().3);

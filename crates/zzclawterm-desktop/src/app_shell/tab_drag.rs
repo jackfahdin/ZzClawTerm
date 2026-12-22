@@ -4,8 +4,8 @@
 use std::collections::{HashMap, HashSet};
 
 use gpui::{App, Bounds, DisplayId, Pixels, Point, Size, Window, WindowBounds, point, px, size};
-use zzclawterm_core::WorkspaceId;
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+use zzclawterm_core::WorkspaceId;
 
 use super::window_state::{MainWindowPlacement, clamp_window_bounds};
 

@@ -6,9 +6,9 @@
 use crate::models::KeywordMatchOption;
 use crate::theme::ThemePalette;
 use gpui::{App, ClickEvent, IntoElement, SharedString, Window, div, prelude::*, px, rgb, rgba};
-use zzclawterm_ui::{IconName, ZzClawIcon, ZzClawTooltip};
 use rust_i18n::t;
 use std::rc::Rc;
+use zzclawterm_ui::{IconName, ZzClawIcon, ZzClawTooltip};
 
 /// The handler that receives a toggled option.
 pub(in crate::features) type KeywordMatchOptionHandler =

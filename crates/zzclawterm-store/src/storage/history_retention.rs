@@ -4,7 +4,6 @@ use super::completion_history::{COMPLETION_HISTORY_TABLE, bump_revision, check_v
 use super::{
     COMMAND_HISTORY_PREFIX, COMMAND_HISTORY_TABLE, ConnectionStore, StorageError, current_time_ms,
 };
-use zzclawterm_core::completion::types::{CompletionScope, ScopedHistoryRecord};
 use redb::{
     Database, ReadableDatabase, ReadableTable, ReadableTableMetadata, TableDefinition,
     TableHandle as _,
@@ -12,6 +11,7 @@ use redb::{
 use std::collections::HashSet;
 use std::fs::OpenOptions;
 use std::sync::atomic::Ordering;
+use zzclawterm_core::completion::types::{CompletionScope, ScopedHistoryRecord};
 
 pub(super) const HISTORY_LIMIT: usize = 5000;
 #[derive(Debug, Default)]
@@ -310,11 +310,11 @@ mod tests {
     use super::{HISTORY_LIMIT, retain_history_in_txn};
     use crate::storage::completion_history::COMPLETION_HISTORY_TABLE;
     use crate::storage::{COMMAND_HISTORY_TABLE, ConnectionStore};
-    use zzclawterm_core::completion::types::{CompletionScope, ScopedHistoryRecord, ShellDialect};
-    use zzclawterm_core::test_support::TestTempDir;
     use redb::{Database, ReadableDatabase, ReadableTable};
     use sha2::{Digest, Sha256};
     use std::collections::BTreeMap;
+    use zzclawterm_core::completion::types::{CompletionScope, ScopedHistoryRecord, ShellDialect};
+    use zzclawterm_core::test_support::TestTempDir;
 
     fn seed(store: &ConnectionStore, count: usize, legacy: bool) {
         let txn = store.db.begin_write().unwrap();

@@ -3,12 +3,12 @@ use gpui::{
     AnyElement, AppContext as _, Context, IntoElement, ParentElement, PathPromptOptions, Styled,
     div, prelude::FluentBuilder, px, rgb,
 };
+use rust_i18n::t;
 use zzclawterm_core::app_identity::AppFlavor;
 use zzclawterm_core::data_directory::{
     DataDirectoryRecovery, PreparedDatabaseRebuild, PreparedSwitch,
 };
 use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant};
-use rust_i18n::t;
 
 use super::{AppShell, AppShellLifecycle};
 

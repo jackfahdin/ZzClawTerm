@@ -9,12 +9,12 @@ use crate::test_support::{TestAppCleanup, TestConfigDir};
 use gpui::{
     Context, Entity, IntoElement, Modifiers, Render, TestAppContext, Window, div, prelude::*, px,
 };
-use zzclawterm_core::terminal::editing::EditPhase;
-use zzclawterm_transport::{SessionManager, TelnetSessionConfig};
 use std::io::Read;
 use std::net::{TcpListener, TcpStream};
 use std::sync::Arc;
 use std::time::Duration;
+use zzclawterm_core::terminal::editing::EditPhase;
+use zzclawterm_transport::{SessionManager, TelnetSessionConfig};
 
 #[test]
 fn note_target_labels_stay_compact_and_distinct_without_exposing_session_ids() {

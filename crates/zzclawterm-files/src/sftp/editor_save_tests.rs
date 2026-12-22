@@ -2,7 +2,6 @@ use super::{
     OpenSftpConnection, OpenSftpSession, RemoteFilePath, RemoteTextMetadata, RemoteTextRevision,
     RemoteTextWriteResult, SftpService, SftpWriteTextResult,
 };
-use zzclawterm_transport::{SftpSettings, SshSessionConfig};
 use russh_sftp::client::SftpSession;
 use russh_sftp::protocol::{
     Attrs, Data, File, FileAttributes, Handle, Name, OpenFlags, Packet, SftpHandle, SftpString,
@@ -10,6 +9,7 @@ use russh_sftp::protocol::{
 };
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
+use zzclawterm_transport::{SftpSettings, SshSessionConfig};
 
 #[derive(Default)]
 pub(super) struct MockFiles {

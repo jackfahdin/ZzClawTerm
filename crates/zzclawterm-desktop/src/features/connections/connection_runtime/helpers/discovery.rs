@@ -68,7 +68,9 @@ impl ZzClawTermApp {
 
     pub(in crate::features) fn request_connection_serial_ports_refresh_with_loader(
         &mut self,
-        loader: impl FnOnce() -> Result<Vec<zzclawterm_transport::SerialPortInfo>, String> + Send + 'static,
+        loader: impl FnOnce() -> Result<Vec<zzclawterm_transport::SerialPortInfo>, String>
+        + Send
+        + 'static,
         cx: &mut Context<Self>,
     ) {
         if !self.connection_state.begin_serial_ports_refresh() {

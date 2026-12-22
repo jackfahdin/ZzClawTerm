@@ -2,13 +2,13 @@ use super::{
     OpenSftpConnection, OpenSftpSession, SFTP_COMPATIBILITY_CACHE, SftpService, open_sftp_session,
     sftp_error_category, sftp_error_invalidates_compatibility_session,
 };
-use zzclawterm_transport::{SftpSettings, SshSessionConfig};
 use russh_sftp::client::SftpSession;
 use russh_sftp::protocol::SftpString;
 use russh_sftp::protocol::{Status, StatusCode, Version};
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
+use zzclawterm_transport::{SftpSettings, SshSessionConfig};
 
 struct Peer {
     initializations: Arc<AtomicUsize>,

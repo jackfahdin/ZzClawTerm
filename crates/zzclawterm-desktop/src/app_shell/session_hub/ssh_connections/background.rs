@@ -1,10 +1,10 @@
 //! Background transports retain a cache lease, never a terminal or PTY.
 use super::{SshConnectionLease, SshConnectionPool};
-use zzclawterm_transport::{SshSessionConfig, open_ssh_multiplex_handle};
 use std::collections::HashMap;
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, Instant};
 use tokio_util::sync::CancellationToken;
+use zzclawterm_transport::{SshSessionConfig, open_ssh_multiplex_handle};
 
 const IDLE_TIMEOUT: Duration = Duration::from_secs(120);
 
@@ -270,7 +270,6 @@ fn same_config(a: &SshSessionConfig, b: &SshSessionConfig) -> bool {
 #[cfg(test)]
 mod tests {
     use super::{BackgroundConnectionLease, IDLE_TIMEOUT, SshConnectionPool, same_config};
-    use zzclawterm_transport::SshSessionConfig;
     use std::sync::{
         Arc,
         atomic::{AtomicUsize, Ordering},
@@ -278,6 +277,7 @@ mod tests {
     };
     use std::time::{Duration, Instant};
     use tokio_util::sync::CancellationToken;
+    use zzclawterm_transport::SshSessionConfig;
 
     fn acquire(
         pool: &SshConnectionPool,

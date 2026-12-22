@@ -67,8 +67,10 @@ fn signed_import_update_rollback_and_failed_install_preserve_selection() {
     let root = TestTempDir::new("zzclawterm-native-update-acceptance");
     let id = component();
     let installer = service(&root);
-    let old = PathBuf::from(std::env::var_os("ZZCLAWTERM_NATIVE_TEST_OLD").expect("old signed ZIP"));
-    let new = PathBuf::from(std::env::var_os("ZZCLAWTERM_NATIVE_TEST_NEW").expect("new signed ZIP"));
+    let old =
+        PathBuf::from(std::env::var_os("ZZCLAWTERM_NATIVE_TEST_OLD").expect("old signed ZIP"));
+    let new =
+        PathBuf::from(std::env::var_os("ZZCLAWTERM_NATIVE_TEST_NEW").expect("new signed ZIP"));
     run(&installer, id, NativeAction::Import(old));
     let old_launch = block_on(installer.acquire(id).unwrap()).unwrap().unwrap();
     run(&installer, id, NativeAction::Import(new));

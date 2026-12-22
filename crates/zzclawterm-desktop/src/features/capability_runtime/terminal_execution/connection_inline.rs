@@ -4,12 +4,12 @@ use crate::features::capability_runtime::CapabilityRequest;
 use crate::features::capability_runtime::session_open::{SessionOpenContext, SessionOpenReply};
 use crate::features::mcp::server::rpc_failure;
 use gpui::Context;
-use zzclawterm_core::models::connection::{AiExecutionProfile, ConnectionType, SshProfile};
-use zzclawterm_core::network_cli_prompt::resolve_ssh_execution_profile;
-use zzclawterm_mcp_protocol::{RpcError, SessionOpenResult, TerminalStartArgs};
 use std::time::{Duration, Instant};
 use tokio::sync::oneshot;
 use tokio_util::sync::CancellationToken;
+use zzclawterm_core::models::connection::{AiExecutionProfile, ConnectionType, SshProfile};
+use zzclawterm_core::network_cli_prompt::resolve_ssh_execution_profile;
+use zzclawterm_mcp_protocol::{RpcError, SessionOpenResult, TerminalStartArgs};
 
 #[cfg(test)]
 mod tests;

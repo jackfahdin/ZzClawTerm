@@ -89,7 +89,9 @@ impl AppRuntime {
     ) -> (&'static str, &'static str) {
         match (flavor, compatibility) {
             (AppFlavor::Stable, true) => (".zzclawterm-compat", "zzclawterm-compat"),
-            (AppFlavor::Preview, true) => (".zzclawterm-compat-preview", "zzclawterm-compat-preview"),
+            (AppFlavor::Preview, true) => {
+                (".zzclawterm-compat-preview", "zzclawterm-compat-preview")
+            }
             (_, false) => (flavor.config_directory_name(), flavor.desktop_id()),
         }
     }
@@ -322,7 +324,10 @@ mod tests {
         assert_ne!(stable.data_dir(), preview.data_dir());
         assert_ne!(stable.log_dir(), preview.log_dir());
         assert_eq!(stable.crash_dir(), home.join(".zzclawterm/crashes"));
-        assert_eq!(preview.crash_dir(), home.join(".zzclawterm-preview/crashes"));
+        assert_eq!(
+            preview.crash_dir(),
+            home.join(".zzclawterm-preview/crashes")
+        );
         assert_ne!(
             stable.config_dir().join(".instance/owner.lock"),
             preview.config_dir().join(".instance/owner.lock")

@@ -1,9 +1,11 @@
 use gpui::{AnyElement, App, IntoElement, div, prelude::*, rgb};
-use zzclawterm_core::capabilities::AgentApprovalDecision;
-use zzclawterm_mcp_protocol::tool;
-use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ThemePalette, presentation::gpui_code_font_family};
 use rust_i18n::t;
 use std::rc::Rc;
+use zzclawterm_core::capabilities::AgentApprovalDecision;
+use zzclawterm_mcp_protocol::tool;
+use zzclawterm_ui::{
+    ThemePalette, ZzClawButton, ZzClawButtonVariant, presentation::gpui_code_font_family,
+};
 pub struct ApprovalView {
     pub request_id: String,
     pub capability: String,

@@ -4,10 +4,10 @@ use crate::features::ai::agent_management::{AgentCommand, AgentJobEvent, AgentMa
 use crate::features::ai::presentation::AiAgentStepKind;
 use crate::features::runtime_jobs::{AiAgentLoopState, AiAgentStepStatus, AiAgentStepView};
 use futures::channel::mpsc::UnboundedReceiver;
-use zzclawterm_core::{AgentCommandExecutionMode, AiMessage, AiMessageRole, uuid};
 use rust_i18n::t;
 use std::collections::HashSet;
 use std::sync::Arc;
+use zzclawterm_core::{AgentCommandExecutionMode, AiMessage, AiMessageRole, uuid};
 
 /// Agent loop: the running task, its steps and their disclosure state.
 pub(super) struct AiAgentState {

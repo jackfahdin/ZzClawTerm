@@ -6,11 +6,11 @@ use crate::sftp::{
     RemoteBinaryFile, RemoteFilePath, SftpFileEntry, SftpFileProperties, SftpFileType,
     SftpRemoteTextFile, SftpTransferControl,
 };
+use std::io::Write;
 use zzclawterm_android::adb::client::DeviceBinding;
 use zzclawterm_android::adb::shell::{execute, execute_with_cancel, quote};
 use zzclawterm_android::adb::sync::FileStat;
 use zzclawterm_android::error::AdbError;
-use std::io::Write;
 pub(crate) mod copy;
 pub(crate) mod inventory;
 mod permissions;
@@ -742,9 +742,9 @@ mod tests {
 #[cfg(test)]
 mod discovery_tests {
     use crate::adb::AdbFileService;
+    use std::sync::Arc;
     use zzclawterm_android::adb::client::DeviceBinding;
     use zzclawterm_android::devices::SharedDeviceService;
-    use std::sync::Arc;
 
     #[test]
     fn submitted_file_work_keeps_discovery_until_the_last_service_clone_is_released() {

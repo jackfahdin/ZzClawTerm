@@ -3,7 +3,7 @@ use crate::QuickCommandsConfig;
 use super::merge::merge_import;
 use super::sources::{
     MAX_QUICK_COMMAND_IMPORT_BYTES, decode_text, ensure_quick_command_import_size,
-    parse_zzclawterm_import, parse_windterm_quickbar, parse_xshell_quick_buttons_content,
+    parse_windterm_quickbar, parse_xshell_quick_buttons_content, parse_zzclawterm_import,
 };
 use crate::quick_command_script::plan_quick_command;
 
@@ -114,8 +114,8 @@ fn imports_config_and_array_shapes() {
     assert_eq!(config.categories.len(), 1);
     assert_eq!(config.commands.len(), 1);
 
-    let config =
-        parse_zzclawterm_import(r#"[{"label":"Pwd","command":"pwd"}]"#).expect("array import parses");
+    let config = parse_zzclawterm_import(r#"[{"label":"Pwd","command":"pwd"}]"#)
+        .expect("array import parses");
     assert_eq!(config.categories.len(), 0);
     assert_eq!(config.commands.len(), 1);
 }

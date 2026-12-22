@@ -1,7 +1,7 @@
+use serde_json::json;
 use zzclawterm_core::sync_schema::keybindings::KeybindingPlatform;
 use zzclawterm_core::sync_schema::selection::{CloudSyncCategory, CloudSyncSelection};
 use zzclawterm_core::sync_schema::{SyncFieldId, SyncProjection, SyncResourceId};
-use serde_json::json;
 
 use super::SelectionState;
 

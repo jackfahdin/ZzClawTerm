@@ -106,10 +106,10 @@ mod tests {
     use super::{CAPACITY, QueueError, channel};
     use crate::runtime::{CompletionQuery, Request};
     use futures::channel::oneshot;
+    use std::sync::Arc;
     use zzclawterm_core::completion::types::{
         CompletionMode, CompletionScope, ShellCommandContext, ShellDialect,
     };
-    use std::sync::Arc;
     fn context() -> ShellCommandContext {
         ShellCommandContext {
             scope: CompletionScope::new(&["queue"]),

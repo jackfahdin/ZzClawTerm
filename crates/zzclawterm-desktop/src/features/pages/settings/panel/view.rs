@@ -12,10 +12,10 @@ use gpui::div;
 use gpui::prelude::*;
 use gpui::px;
 use gpui::rgb;
+use rust_i18n::t;
 use zzclawterm_ui::ZzClawSettingsLayout;
 use zzclawterm_ui::ZzClawSettingsNavGroup;
 use zzclawterm_ui::ZzClawSettingsNavItem;
-use rust_i18n::t;
 
 use super::{SettingsPanel, SettingsSnapshot};
 

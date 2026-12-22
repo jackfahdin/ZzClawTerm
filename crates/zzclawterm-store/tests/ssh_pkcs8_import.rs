@@ -1,7 +1,7 @@
 //! Independent OpenSSL fixtures supplied by scripts/test/ssh-gm/extensions/run.py.
+use std::{fs, io::Write, path::PathBuf};
 use zzclawterm_core::{SshKey, ssh_keys::normalize_private_key_import};
 use zzclawterm_store::ConnectionStore;
-use std::{fs, io::Write, path::PathBuf};
 
 #[test]
 #[ignore = "requires disposable OpenSSL keys; run scripts/test/ssh-gm/extensions/run.py"]

@@ -2,10 +2,10 @@ use crate::details::ConnectionDetailRow;
 use gpui::{
     ClipboardItem, IntoElement, RenderOnce, SharedString, Window, div, prelude::*, px, rgb,
 };
-use zzclawterm_ui::ZzClawIconButton;
-use zzclawterm_ui::notification::{ZzClawNotificationKind, ZzClawNotificationWindowExt as _};
 use rust_i18n::t;
 use std::sync::Arc;
+use zzclawterm_ui::ZzClawIconButton;
+use zzclawterm_ui::notification::{ZzClawNotificationKind, ZzClawNotificationWindowExt as _};
 /// Interactive label/value card shown after hovering a saved connection.
 ///
 /// `ZzClawHoverCard` keeps this content open while the pointer crosses from the

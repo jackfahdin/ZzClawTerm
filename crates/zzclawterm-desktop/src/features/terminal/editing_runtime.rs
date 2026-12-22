@@ -1,8 +1,8 @@
 //! GPUI coordination for shell input evidence and predictions.
 
-use zzclawterm_core::command_suggestion_suppression::CommandSuggestionSuppression;
 use std::time::Instant;
 use zeroize::Zeroize;
+use zzclawterm_core::command_suggestion_suppression::CommandSuggestionSuppression;
 
 use gpui::Context;
 use zzclawterm_core::command_starts_suggestion_suppressing_program;
@@ -573,11 +573,11 @@ impl ZzClawTermApp {
 
 #[cfg(test)]
 mod tests {
-    use zzclawterm_core::command_suggestion_suppression::CommandSuggestionSuppression;
     use std::io::Read;
     use std::net::TcpListener;
     use std::time::Duration;
     use std::time::Instant;
+    use zzclawterm_core::command_suggestion_suppression::CommandSuggestionSuppression;
 
     use gpui::{
         AppContext as _, EntityInputHandler, IntoElement, MouseButton, MouseUpEvent, Render,
@@ -732,11 +732,12 @@ mod tests {
             app.note_shell_editing_input(b"ls", cx);
             app.note_shell_editing_input(b"\r", cx);
             app.record_command_history_for_sessions(&["s1"], b"ls\r");
-            app.session
-                .extend_pending_events([zzclawterm_transport::SessionEvent::CommandAccepted {
+            app.session.extend_pending_events([
+                zzclawterm_transport::SessionEvent::CommandAccepted {
                     session_id: "s1".to_string(),
                     command: "ls".to_string(),
-                }]);
+                },
+            ]);
             app.drain_session_events(cx);
             assert_eq!(
                 app.session.command_history_for("s1"),

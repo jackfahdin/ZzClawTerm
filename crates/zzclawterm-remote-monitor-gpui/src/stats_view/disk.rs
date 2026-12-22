@@ -1,8 +1,8 @@
 use gpui::{Context, FontWeight, IntoElement, div, prelude::*, px, rgb};
+use rust_i18n::t;
 use zzclawterm_remote_ops::stats::RemoteStats;
 use zzclawterm_ui::ThemePalette;
 use zzclawterm_ui::presentation::resource_progress_bar;
-use rust_i18n::t;
 
 use super::history_chart::{TimeAxis, percent_chart};
 use super::{
@@ -15,7 +15,9 @@ use crate::panels::RemoteMonitorPanel;
 use crate::presentation::StatsPresentationState;
 use gpui::Entity;
 use zzclawterm_core::truncate_preview;
-use zzclawterm_ui::{ZZCLAW_FORM_CONTROL_HEIGHT_PX, ZzClawCollapsible, ZzClawSelect, ZzClawSelectState};
+use zzclawterm_ui::{
+    ZZCLAW_FORM_CONTROL_HEIGHT_PX, ZzClawCollapsible, ZzClawSelect, ZzClawSelectState,
+};
 
 pub(super) fn card(
     palette: ThemePalette,

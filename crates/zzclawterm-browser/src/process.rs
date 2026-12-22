@@ -321,10 +321,12 @@ impl RunningHelper {
             .stderr
             .take()
             .ok_or_else(|| std::io::Error::other("helper stderr is unavailable"))?;
-        helper.threads.push(spawn_named("zzclawterm-browser-stdout", {
-            let queue = queue.clone();
-            move || read_events(stdout, queue)
-        })?);
+        helper
+            .threads
+            .push(spawn_named("zzclawterm-browser-stdout", {
+                let queue = queue.clone();
+                move || read_events(stdout, queue)
+            })?);
         helper
             .threads
             .push(spawn_named("zzclawterm-browser-stderr", move || {

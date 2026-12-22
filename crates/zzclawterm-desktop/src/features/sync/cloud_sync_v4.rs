@@ -5,6 +5,9 @@ mod rotation;
 pub(in crate::features) use rotation::rotate_master_password;
 use std::collections::{BTreeMap, BTreeSet};
 
+use rust_i18n::t;
+use uuid::Uuid;
+use zeroize::Zeroizing;
 use zzclawterm_core::cloud_sync::{CloudSyncRemote, control::CloudSyncOperationControl};
 use zzclawterm_core::sync_schema::{FIXED_CLOUD_SYNC_SCOPE, SyncFieldId, encryption};
 use zzclawterm_core::{CloudSyncError, CloudSyncSettings, LocalCloudSyncOptions};
@@ -15,9 +18,6 @@ use zzclawterm_sync::protocol::{
     MAX_PUBLICATION_BYTES, PendingPublication, ProviderCapabilities, PublicationId,
     PublishedReplica,
 };
-use rust_i18n::t;
-use uuid::Uuid;
-use zeroize::Zeroizing;
 
 const REGISTRY: &str = "sync/v5/registry";
 const MAX_OBJECTS: usize = 20_000;
@@ -386,7 +386,9 @@ fn invalid() -> CloudSyncError {
         "Invalid or incompatible Cloud Sync V3 data; no data was overwritten".into(),
     )
 }
-pub(super) fn publication_error(error: zzclawterm_sync::protocol::PublicationError) -> CloudSyncError {
+pub(super) fn publication_error(
+    error: zzclawterm_sync::protocol::PublicationError,
+) -> CloudSyncError {
     match error {
         zzclawterm_sync::protocol::PublicationError::Invalid => invalid(),
         zzclawterm_sync::protocol::PublicationError::Encryption(error) => error.into(),
@@ -591,7 +593,9 @@ fn prepare_remote_with_view(
     let mut fingerprints = legacy
         .iter()
         .map(|snapshot| {
-            Ok::<_, zzclawterm_core::PortableSnapshotError>(snapshot.source_payload_hash().to_string())
+            Ok::<_, zzclawterm_core::PortableSnapshotError>(
+                snapshot.source_payload_hash().to_string(),
+            )
         })
         .collect::<Result<Vec<_>, _>>()?;
     let legacy_fields = legacy::read(remote, options)?;

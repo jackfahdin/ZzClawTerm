@@ -11,11 +11,11 @@ mod nsis;
 #[cfg(any(windows, test))]
 mod portable;
 #[cfg(windows)]
+use portable::{PortableUpdateError, commit_portable_files_with, extract_windows_portable};
+#[cfg(windows)]
 use zzclawterm_core::packaging::portable::windows_portable_layout;
 #[cfg(windows)]
 use zzclawterm_core::updater::UpdateTarget;
-#[cfg(windows)]
-use portable::{PortableUpdateError, commit_portable_files_with, extract_windows_portable};
 
 /// Installation stages reported to the caller's native progress adapter.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -160,7 +160,8 @@ pub fn prepare_artifact(
                 ));
             }
         }
-        let bundle = staged_macos_bundle(&stage, zzclawterm_core::app_identity::AppFlavor::current())?;
+        let bundle =
+            staged_macos_bundle(&stage, zzclawterm_core::app_identity::AppFlavor::current())?;
         Ok(PreparedUpdate::Installed {
             artifact: bundle,
             target,
@@ -177,7 +178,10 @@ pub fn prepare_artifact(
         let stage = target
             .parent()
             .ok_or_else(|| UpdateError::download("AppImage parent unavailable"))?
-            .join(format!(".zzclawterm-update-{}.AppImage", zzclawterm_core::uuid()));
+            .join(format!(
+                ".zzclawterm-update-{}.AppImage",
+                zzclawterm_core::uuid()
+            ));
         std::fs::copy(&artifact, &stage).map_err(UpdateError::download)?;
         std::fs::set_permissions(&stage, std::fs::Permissions::from_mode(0o755))
             .map_err(UpdateError::download)?;
@@ -718,7 +722,8 @@ mod tests {
     fn staged_macos_updates_report_missing_required_files_as_package_errors() {
         for flavor in [AppFlavor::Stable, AppFlavor::Preview] {
             for missing in ["ZzClawTerm", "zzclawterm-mcp"] {
-                let stage = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-update-missing");
+                let stage =
+                    zzclawterm_core::test_support::TestTempDir::new("zzclawterm-update-missing");
                 let binaries = stage
                     .join(flavor.macos_bundle_name())
                     .join("Contents/MacOS");

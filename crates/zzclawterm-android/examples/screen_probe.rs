@@ -1,10 +1,10 @@
 //! Headless live-device acceptance probe; never persists pixels or clipboard contents.
+use std::path::Path;
+use std::time::{Duration, Instant};
 use zzclawterm_android::adb::client::AdbClient;
 use zzclawterm_android::ipc::Control;
 use zzclawterm_android::screen::ScreenHandle;
 use zzclawterm_core::models::android::{AdbDeviceSelector, AndroidScreenSettings};
-use std::path::Path;
-use std::time::{Duration, Instant};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<String> = std::env::args().collect();

@@ -8,7 +8,7 @@ use gpui::{
 use zzclawterm_ui::window_chrome::title_drag_region;
 use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawInput};
 
-use crate::features::view_widgets::{zzclawterm_app_icon, window_control_button};
+use crate::features::view_widgets::{window_control_button, zzclawterm_app_icon};
 use crate::features::{ZzClawTermApp, text_inputs::TextInputSetup};
 
 const LOCK_SCREEN_TITLE_BAR_HEIGHT: f32 = 40.;

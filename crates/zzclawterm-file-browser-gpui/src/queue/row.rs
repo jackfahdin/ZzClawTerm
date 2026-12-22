@@ -1,10 +1,11 @@
 use gpui::{AnyElement, IntoElement, SharedString, div, prelude::*, px, relative, rgb, svg};
+use rust_i18n::t;
 use zzclawterm_ui::sizing::UiMetrics;
 use zzclawterm_ui::{
-    ZzClawButton, ZzClawButtonVariant, ZzClawIconButton, ZzClawPopover, ZzClawPopoverAlign, ZzClawPopoverPlacement,
-    ZzClawScrollable, ZzClawSelectableText, ZzClawTooltip, ThemePalette,
+    ThemePalette, ZzClawButton, ZzClawButtonVariant, ZzClawIconButton, ZzClawPopover,
+    ZzClawPopoverAlign, ZzClawPopoverPlacement, ZzClawScrollable, ZzClawSelectableText,
+    ZzClawTooltip,
 };
-use rust_i18n::t;
 
 use super::{QueueAction, QueueActionHandler, QueueRow, QueueStatus, on_action};
 

@@ -2,12 +2,12 @@ use super::cache::DirectoryCache;
 use super::{Builder, DirectoryBrowser, DirectoryKey, DirectorySnapshot, Flight};
 use crate::blocking_jobs::BlockingJobScheduler;
 use crate::features::transfers::file_operations::FileOperationEndpoint;
-use zzclawterm_files::file_browser::{FileBrowserService, browse::BrowseEvent};
-use zzclawterm_files::sftp::{RemoteFilePath, SftpFileEntry, SftpFileType, SftpTransferControl};
 use std::collections::HashMap;
 use std::sync::{Arc, atomic::AtomicUsize};
 use std::time::{Duration, Instant};
 use tokio::sync::watch;
+use zzclawterm_files::file_browser::{FileBrowserService, browse::BrowseEvent};
+use zzclawterm_files::sftp::{RemoteFilePath, SftpFileEntry, SftpFileType, SftpTransferControl};
 
 fn entry(name: &str) -> SftpFileEntry {
     SftpFileEntry {
@@ -209,7 +209,9 @@ fn cached_revalidation_never_merges_removed_entries_into_fresh_listing() {
 #[test]
 fn background_projection_rejects_superseded_search_and_keeps_natural_order() {
     use crate::features::transfers::{BrowserFilterCache, BrowserFilterKey};
-    use zzclawterm_files::file_browser::listing::{FileBrowserSortColumn, FileBrowserSortDirection};
+    use zzclawterm_files::file_browser::listing::{
+        FileBrowserSortColumn, FileBrowserSortDirection,
+    };
     let entries = Arc::new(
         (0..3000)
             .rev()

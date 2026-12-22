@@ -1,8 +1,8 @@
 use crate::features::ZzClawTermApp;
 use crate::features::session::notices::SessionNoticeKind;
+use rust_i18n::t;
 use zzclawterm_core::ai::sanitize_ai_diagnostic;
 use zzclawterm_transport::session_notice::SessionNotice;
-use rust_i18n::t;
 
 impl ZzClawTermApp {
     pub(in crate::features) fn publish_session_notice(

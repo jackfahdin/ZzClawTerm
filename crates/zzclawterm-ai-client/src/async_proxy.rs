@@ -1,5 +1,5 @@
-use zzclawterm_core::ai::proxy::{AiProxyMode, AiProxyProtocol, AiProxySettings};
 use reqwest::{ClientBuilder, NoProxy, Proxy, Url};
+use zzclawterm_core::ai::proxy::{AiProxyMode, AiProxyProtocol, AiProxySettings};
 
 pub(super) fn apply_proxy(
     builder: ClientBuilder,
@@ -76,8 +76,8 @@ fn proxy_url(settings: &AiProxySettings) -> Result<Url, String> {
 #[cfg(test)]
 mod tests {
     use super::{apply_proxy, proxy_url};
-    use zzclawterm_core::ai::proxy::{AiProxyMode, AiProxyProtocol, AiProxySettings};
     use reqwest::Client;
+    use zzclawterm_core::ai::proxy::{AiProxyMode, AiProxyProtocol, AiProxySettings};
 
     #[test]
     fn socks_uses_remote_dns_and_rejects_invalid_hosts_without_echoing_them() {

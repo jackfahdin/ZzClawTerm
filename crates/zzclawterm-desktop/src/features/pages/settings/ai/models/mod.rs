@@ -8,6 +8,7 @@ use gpui::{
     AnyElement, Context, FontWeight, IntoElement, KeyDownEvent, SharedString, div, img, prelude::*,
     px, rgb, svg,
 };
+use rust_i18n::t;
 use zzclawterm_core::MAX_AI_CUSTOM_HEADERS;
 use zzclawterm_core::ai::provider_settings::{
     CustomHeaderError, DEFAULT_MODEL_REASONING_EFFORTS, MODEL_REASONING_EFFORTS,
@@ -15,8 +16,9 @@ use zzclawterm_core::ai::provider_settings::{
     provider_requires_api_key,
 };
 use zzclawterm_core::ai::{AiModelSource, AiProviderKind};
-use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawIconButton, ZzClawSelectOption, ZzClawTooltip};
-use rust_i18n::t;
+use zzclawterm_ui::{
+    ZzClawButton, ZzClawButtonVariant, ZzClawIconButton, ZzClawSelectOption, ZzClawTooltip,
+};
 
 #[cfg(test)]
 mod tests;
@@ -378,8 +380,8 @@ impl SettingsPanel {
                 .children(self.existing_text_input(&value_id).map(|field| {
                     let credential_id = id.clone();
                     let header_id = header_id.clone();
-                    zzclawterm_ui::ZzClawInputShell::new(value_id, &field).on_mask_toggle(cx.listener(
-                        move |panel, _, _, cx| {
+                    zzclawterm_ui::ZzClawInputShell::new(value_id, &field).on_mask_toggle(
+                        cx.listener(move |panel, _, _, cx| {
                             panel.with_app(cx, |app, cx| {
                                 app.toggle_ai_provider_header_secret(
                                     credential_id.clone(),
@@ -387,8 +389,8 @@ impl SettingsPanel {
                                     cx,
                                 )
                             });
-                        },
-                    ))
+                        }),
+                    )
                 }));
             custom_headers = custom_headers.child(
                 div()

@@ -7,9 +7,9 @@ use gpui::{
     App, AppContext as _, Bounds, Entity, MouseMoveEvent, PlatformInput, WindowBounds,
     WindowOptions, point, px, size,
 };
+use serde_json::json;
 use zzclawterm_core::ai::harness::AgentToolRegistry;
 use zzclawterm_core::{AiMode, AppRuntime, RuntimeMode};
-use serde_json::json;
 
 use super::CompactAiHost;
 use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};

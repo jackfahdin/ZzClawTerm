@@ -1,7 +1,7 @@
 #![cfg(windows)]
+use std::time::{Duration, Instant};
 use zzclawterm_terminal::TerminalCore;
 use zzclawterm_transport::{LocalSessionConfig, SessionEvent, SessionManager};
-use std::time::{Duration, Instant};
 
 #[test]
 #[ignore = "set ZZCLAWTERM_TEST_POSIX_SHELL to the Git Bash executable"]
@@ -38,8 +38,9 @@ fn git_bash_reports_cwd_through_conpty() {
                 SessionEvent::CwdChanged { cwd, .. } => {
                     cwd_count += 1;
                     let style = manager.local_shell_path_style(&session.id).unwrap();
-                    let mapped =
-                        zzclawterm_files::file_browser::local_shell_cwd_to_browser_path(style, &cwd);
+                    let mapped = zzclawterm_files::file_browser::local_shell_cwd_to_browser_path(
+                        style, &cwd,
+                    );
                     mapped_count += usize::from(mapped.is_some());
                     matched = mapped.is_some_and(|mapped| {
                         zzclawterm_files::file_browser::file_browser_path_eq(

@@ -2,7 +2,9 @@ use crate::features::transfers::state::tests::{editor_tab, preview_tab, transfer
 use crate::models::PreviewContent;
 use gpui::TestAppContext;
 use zzclawterm_core::file_encoding::{FileEncoding, FileReadEncoding, FileTextFormat};
-use zzclawterm_files::remote_file::{RemoteTextDocument, RemoteTextGeneration, RemoteTextWriteResult};
+use zzclawterm_files::remote_file::{
+    RemoteTextDocument, RemoteTextGeneration, RemoteTextWriteResult,
+};
 use zzclawterm_files::text_document::EncodedTextDocument;
 
 #[test]

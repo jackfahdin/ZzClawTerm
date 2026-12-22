@@ -5,16 +5,16 @@ use std::sync::{
 };
 use std::time::Duration;
 
-use zzclawterm_mcp_protocol::{
-    AuthParams, CapabilityExecuteParams, ClientIdentifyParams, DiscoveryDocument,
-    MAX_RPC_LINE_BYTES, PROTOCOL_VERSION, RequestCancelParams, RpcError, RpcRequest, RpcResponse,
-};
 use serde_json::Value;
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use tokio::net::TcpStream;
 use tokio::sync::Mutex;
 use tokio::time::Instant;
 use tokio_util::sync::CancellationToken;
+use zzclawterm_mcp_protocol::{
+    AuthParams, CapabilityExecuteParams, ClientIdentifyParams, DiscoveryDocument,
+    MAX_RPC_LINE_BYTES, PROTOCOL_VERSION, RequestCancelParams, RpcError, RpcRequest, RpcResponse,
+};
 
 const DEFAULT_RPC_TIMEOUT: Duration = Duration::from_secs(305);
 
@@ -708,11 +708,11 @@ mod tests {
     use std::sync::Arc;
     use std::sync::atomic::{AtomicUsize, Ordering};
 
-    use zzclawterm_mcp_protocol::{RpcRequest, RpcResponse};
     use serde_json::{Value, json};
     use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
     use tokio::net::{TcpListener, TcpStream};
     use tokio_util::sync::CancellationToken;
+    use zzclawterm_mcp_protocol::{RpcRequest, RpcResponse};
 
     use super::{BridgeClient, BridgeEndpoint};
 
@@ -1214,12 +1214,12 @@ mod bridge_security_tests {
     use std::sync::Arc;
     use std::time::Duration;
 
-    use zzclawterm_mcp_protocol::{MAX_RPC_LINE_BYTES, RpcRequest, RpcResponse};
     use serde_json::{Value, json};
     use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
     use tokio::net::{TcpListener, TcpStream};
     use tokio::sync::{Notify, oneshot};
     use tokio_util::sync::CancellationToken;
+    use zzclawterm_mcp_protocol::{MAX_RPC_LINE_BYTES, RpcRequest, RpcResponse};
 
     use super::{BridgeClient, BridgeEndpoint, read_rpc_line};
 

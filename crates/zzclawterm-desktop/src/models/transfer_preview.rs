@@ -8,11 +8,11 @@
 //! than shown.
 
 use gpui::RenderImage;
+use std::collections::HashMap;
+use std::sync::Arc;
 use zzclawterm_core::PreviewCategory;
 use zzclawterm_files::remote_file::RemoteTextGeneration;
 use zzclawterm_preview::delimited::PreviewDelimited;
-use std::collections::HashMap;
-use std::sync::Arc;
 
 /// A single decoded page of a rasterized PDF, ready to paint.
 #[derive(Clone)]

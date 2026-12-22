@@ -1,9 +1,4 @@
 //! Real encrypted channels against an in-process peer; no machine credentials or sudo policy.
-use zzclawterm_core::SecretString;
-use zzclawterm_transport::ssh_execution::sudo::{SudoError, open_sudo_exec};
-use zzclawterm_transport::{
-    SshHostKey, SshHostKeyDecision, SshHostKeyVerifier, SshSessionConfig, open_ssh_multiplex_handle,
-};
 use russh::keys::ssh_key::private::{Ed25519Keypair, KeypairData};
 use russh::{ChannelId, ChannelMsg, server};
 use std::sync::{
@@ -13,6 +8,11 @@ use std::sync::{
 use std::time::Duration;
 use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
 use tokio_util::sync::CancellationToken;
+use zzclawterm_core::SecretString;
+use zzclawterm_transport::ssh_execution::sudo::{SudoError, open_sudo_exec};
+use zzclawterm_transport::{
+    SshHostKey, SshHostKeyDecision, SshHostKeyVerifier, SshSessionConfig, open_ssh_multiplex_handle,
+};
 
 struct Peer {
     channels: Vec<russh::Channel<server::Msg>>,

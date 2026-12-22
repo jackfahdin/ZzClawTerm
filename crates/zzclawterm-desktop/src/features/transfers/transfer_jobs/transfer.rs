@@ -7,14 +7,14 @@ use crate::models::{
     TransferJobStatus,
 };
 use gpui::{Context, Window};
-use zzclawterm_files::sftp::{RemoteFilePath, SftpTransferControl};
-use zzclawterm_files::sftp_transfer_types::{
-    SftpDuplicatePolicy, SftpDuplicateResolver, SftpPathTransferOptions,
-};
 use rust_i18n::t;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, MutexGuard, TryLockError};
 use std::time::Duration;
+use zzclawterm_files::sftp::{RemoteFilePath, SftpTransferControl};
+use zzclawterm_files::sftp_transfer_types::{
+    SftpDuplicatePolicy, SftpDuplicateResolver, SftpPathTransferOptions,
+};
 
 impl ZzClawTermApp {
     /// Use clone_for_download_batch on these options for sibling downloads.
@@ -504,7 +504,9 @@ impl ZzClawTermApp {
                 {
                     self.file_browser_service_for_session(&id)
                 }
-                _ => Err(zzclawterm_files::file_browser::FileTransferEntryError::Unavailable.into()),
+                _ => {
+                    Err(zzclawterm_files::file_browser::FileTransferEntryError::Unavailable.into())
+                }
             };
             match result {
                 Ok(service) => service,
@@ -875,9 +877,9 @@ fn lock_upload_target<'a>(
 #[cfg(test)]
 mod upload_target_tests {
     use super::lock_upload_target;
-    use zzclawterm_files::sftp::SftpTransferControl;
     use std::sync::Mutex;
     use std::time::Duration;
+    use zzclawterm_files::sftp::SftpTransferControl;
 
     #[test]
     fn queued_same_target_upload_can_be_cancelled_before_it_starts() {

@@ -148,7 +148,9 @@ impl ZzClawTermApp {
                 .cloned()
         {
             let operation = match method {
-                Some(method) => zzclawterm_agent_client::acp::AgentOperation::Authenticate { method },
+                Some(method) => {
+                    zzclawterm_agent_client::acp::AgentOperation::Authenticate { method }
+                }
                 None => zzclawterm_agent_client::acp::AgentOperation::Logout,
             };
             self.submit_ai_agent_command(

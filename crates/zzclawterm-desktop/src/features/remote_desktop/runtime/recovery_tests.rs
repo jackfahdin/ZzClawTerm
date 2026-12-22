@@ -59,7 +59,10 @@ fn install(app: &mut ZzClawTermApp, connection: SavedConnection, error: &str) {
     );
 }
 
-fn window<'a>(cx: &'a mut TestAppContext, app: &Entity<ZzClawTermApp>) -> &'a mut VisualTestContext {
+fn window<'a>(
+    cx: &'a mut TestAppContext,
+    app: &Entity<ZzClawTermApp>,
+) -> &'a mut VisualTestContext {
     let fixture_app = app.clone();
     app.update(cx, |app, cx| app.sync_component_theme(cx));
     let (_, cx) = cx.add_window_view(move |window, cx| {

@@ -39,13 +39,13 @@ use crate::models::{
     NetworkProxyEditorState, NetworkTab, NetworkTunnelEditorField, NetworkTunnelEditorState,
 };
 use gpui::{AppContext as _, TestAppContext};
+use std::path::PathBuf;
 use zzclawterm_core::{
     AiExecutionProfile, AppRuntime, ConnectionRecordingSettings, ConnectionType, Group,
     RecordingMode, RecordingRotationPolicy, RuntimeMode, SavedConnection, SshAgentEndpoint,
     SshAgentForwardingPolicy, SshProfile, SshTerminalType, uuid,
 };
 use zzclawterm_ui::ChildWindowSlot;
-use std::path::PathBuf;
 
 #[test]
 fn search_expansion_opens_matches_and_restores_the_prior_tree() {
@@ -1816,7 +1816,9 @@ fn connection_password_removal_survives_submission_and_can_be_replaced() {
         let input = &app.connection_state.editor_fields()[&ConnectionEditorField::Password];
         assert!(input.read(cx).value(cx).is_empty());
         assert!(input.read(cx).is_masked());
-        input.update(cx, |_, cx| cx.emit(ZzClawInputEvent::Submitted(String::new())));
+        input.update(cx, |_, cx| {
+            cx.emit(ZzClawInputEvent::Submitted(String::new()))
+        });
     });
     cx.update_entity(&app, |app, cx| {
         let draft = app.connection_state.active_editor_draft().unwrap();
@@ -1842,7 +1844,9 @@ fn connection_password_removal_survives_submission_and_can_be_replaced() {
         assert_eq!(draft.password_edit, ConnectionPasswordEdit::Replace);
         assert_eq!(draft.password.expose_secret(), " new ");
         let input = &app.connection_state.editor_fields()[&ConnectionEditorField::Password];
-        input.update(cx, |_, cx| cx.emit(ZzClawInputEvent::Changed(String::new())));
+        input.update(cx, |_, cx| {
+            cx.emit(ZzClawInputEvent::Changed(String::new()))
+        });
     });
     cx.update_entity(&app, |app, _| {
         let draft = app.connection_state.active_editor_draft().unwrap();
@@ -2365,8 +2369,8 @@ fn cache_test_app(cx: &mut TestAppContext) -> gpui::Entity<ZzClawTermApp> {
 
 #[test]
 fn asset_snapshots_reuse_records_and_invalidate_for_catalog_and_view_changes() {
-    use zzclawterm_core::assets::{AssetDisplayLabels, AssetFilterKey, AssetRecord, AssetSortKey};
     use std::sync::Arc;
+    use zzclawterm_core::assets::{AssetDisplayLabels, AssetFilterKey, AssetRecord, AssetSortKey};
 
     fn records(
         app: &mut ZzClawTermApp,
@@ -2396,7 +2400,9 @@ fn asset_snapshots_reuse_records_and_invalidate_for_catalog_and_view_changes() {
         assert!(!Arc::ptr_eq(&first, &sorted));
         assert_eq!(sorted[0].connection.name, "Child");
         app.start_workspace.search_field().update(cx, |_, cx| {
-            cx.emit(zzclawterm_ui::ZzClawInputEvent::Changed("Child".to_string()));
+            cx.emit(zzclawterm_ui::ZzClawInputEvent::Changed(
+                "Child".to_string(),
+            ));
         });
     });
     cx.update_entity(&app, |app, _| {
@@ -2456,7 +2462,11 @@ fn unique_test_dir(label: &str) -> PathBuf {
     // A uuid rather than a clock reading: these tests run in parallel and
     // Windows' ~15ms clock granularity lets a nanosecond timestamp repeat, which
     // would share one config dir and so one settings database.
-    std::env::temp_dir().join(format!("zzclawterm-{label}-{}-{}", std::process::id(), uuid()))
+    std::env::temp_dir().join(format!(
+        "zzclawterm-{label}-{}-{}",
+        std::process::id(),
+        uuid()
+    ))
 }
 
 fn saved_connection(

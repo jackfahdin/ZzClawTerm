@@ -1,7 +1,7 @@
 use gpui::{Context, FontWeight, MouseButton, SharedString, div, prelude::*, px, rgb, rgba, svg};
+use rust_i18n::t;
 use zzclawterm_ui::ZzClawTooltip;
 use zzclawterm_ui::tab_close::ZzClawTabCloseButton;
-use rust_i18n::t;
 
 use crate::features::ZzClawTermApp;
 use crate::features::shell::session_tabs::SessionStripTabId;
@@ -259,11 +259,16 @@ impl ZzClawTermApp {
                     .child(t!("assets.title")),
             )
             .child(
-                ZzClawTabCloseButton::new("assets-tab-close", tab_group, palette, t!("common.close"))
-                    .active(selected)
-                    .on_click(cx.listener(move |app, _, _, cx| {
-                        app.request_workspace_tabs_close(vec![close_key.clone()], None, cx);
-                    })),
+                ZzClawTabCloseButton::new(
+                    "assets-tab-close",
+                    tab_group,
+                    palette,
+                    t!("common.close"),
+                )
+                .active(selected)
+                .on_click(cx.listener(move |app, _, _, cx| {
+                    app.request_workspace_tabs_close(vec![close_key.clone()], None, cx);
+                })),
             );
         tab.into_any_element()
     }

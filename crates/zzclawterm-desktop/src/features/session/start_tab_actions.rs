@@ -1,6 +1,6 @@
 use gpui::{Context, Window};
-use zzclawterm_core::{ConnectionType, uuid};
 use rust_i18n::t;
+use zzclawterm_core::{ConnectionType, uuid};
 
 use crate::features::ZzClawTermApp;
 use crate::features::shell::tab_mouse::TabActionTarget;

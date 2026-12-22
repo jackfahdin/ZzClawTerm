@@ -18,8 +18,8 @@ use super::{AiFeatureFocus, AiFeatureInit, AiFeatureState, AiSettingsMutation};
 
 #[test]
 fn native_continuations_keep_task_language_until_a_new_user_task() {
-    use zzclawterm_core::ai::harness::{AgentToolRegistry, AgentToolResult};
     use serde_json::json;
+    use zzclawterm_core::ai::harness::{AgentToolRegistry, AgentToolResult};
 
     let cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
@@ -55,9 +55,9 @@ fn native_continuations_keep_task_language_until_a_new_user_task() {
 
 #[test]
 fn native_batch_waits_for_each_result_and_preserves_scope_and_cancellation_guards() {
+    use serde_json::json;
     use zzclawterm_core::ai::harness::{AgentDecision, AgentToolRegistry, AgentToolResult};
     use zzclawterm_core::ai::{AiChatCompletion, AiToolCall};
-    use serde_json::json;
 
     let cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
@@ -133,8 +133,8 @@ fn native_batch_waits_for_each_result_and_preserves_scope_and_cancellation_guard
 
 #[test]
 fn native_text_answer_finishes_unverified_without_creating_a_tool_call() {
-    use zzclawterm_core::ai::harness::AgentRunStatus;
     use serde_json::json;
+    use zzclawterm_core::ai::harness::AgentRunStatus;
     let cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let mut state = state(&cx);
@@ -297,8 +297,8 @@ fn stream_refreshes_coalesce_and_immediate_flush_invalidates_old_timers() {
 
 #[test]
 fn native_questions_keep_the_owner_run_across_scope_switches_and_reject_stale_answers() {
-    use zzclawterm_core::ai::harness::{AgentRunStatus, AgentToolRegistry, AgentToolResult};
     use serde_json::json;
+    use zzclawterm_core::ai::harness::{AgentRunStatus, AgentToolRegistry, AgentToolResult};
     let cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let mut state = state(&cx);
@@ -382,8 +382,8 @@ fn native_questions_keep_the_owner_run_across_scope_switches_and_reject_stale_an
 #[test]
 fn native_provider_failure_preserves_the_previous_completed_tool_step() {
     use crate::features::ai::presentation::AiAgentStepKind;
-    use zzclawterm_core::ai::harness::{AgentRunStatus, AgentToolRegistry, AgentToolResult};
     use serde_json::json;
+    use zzclawterm_core::ai::harness::{AgentRunStatus, AgentToolRegistry, AgentToolResult};
     let cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let mut state = state(&cx);
@@ -431,8 +431,8 @@ fn native_provider_failure_preserves_the_previous_completed_tool_step() {
 #[test]
 fn protocol_repair_clears_only_the_active_response_and_keeps_completed_steps() {
     use crate::features::ai::presentation::AiAgentStepKind;
-    use zzclawterm_core::ai::harness::{AgentToolRegistry, AgentToolResult};
     use serde_json::json;
+    use zzclawterm_core::ai::harness::{AgentToolRegistry, AgentToolResult};
 
     let cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
@@ -2734,8 +2734,8 @@ fn settled_agent_cards_cannot_be_approved_again_and_keep_their_identity() {
 
 #[test]
 fn native_run_freezes_only_its_session_history_before_the_current_task() {
-    use zzclawterm_core::ai::{AiChatRequest, AiMessage, AiMessageRole};
     use std::sync::Arc;
+    use zzclawterm_core::ai::{AiChatRequest, AiMessage, AiMessageRole};
     let cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let mut state = state(&cx);

@@ -10,10 +10,10 @@ use std::collections::HashMap;
 use std::net::Ipv4Addr;
 
 use gpui::Context;
+use rust_i18n::t;
 use zzclawterm_connections_gpui::models::ConnectionKindTab;
 use zzclawterm_core::models::connection_batch::ConnectionBatchKind;
 use zzclawterm_core::{ConnectionType, SavedConnection};
-use rust_i18n::t;
 
 use crate::features::ZzClawTermApp;
 use crate::features::session::SavedConnectionStartOptions;
@@ -166,9 +166,9 @@ fn browser_port(url: &str) -> u16 {
 #[cfg(test)]
 mod tests {
     use super::{browser_port, saved_endpoint};
+    use std::net::Ipv4Addr;
     use zzclawterm_core::ConnectionType;
     use zzclawterm_core::models::connection_batch::ConnectionBatchKind;
-    use std::net::Ipv4Addr;
 
     fn config(json: serde_json::Value) -> ConnectionType {
         serde_json::from_value(json).expect("connection config fixture")

@@ -3,13 +3,13 @@
 use crate::features::ZzClawTermApp;
 use crate::models::session::RdpLaunchConfig;
 use gpui::Context;
+use std::time::Duration;
+use std::time::Instant;
 #[cfg(windows)]
 use zzclawterm_remote_desktop::RdpBackend;
 use zzclawterm_remote_desktop::RdpDisplayConfig;
 use zzclawterm_remote_desktop::RdpDisplayMetrics;
 use zzclawterm_remote_desktop::RdpDisplayMode;
-use std::time::Duration;
-use std::time::Instant;
 
 use super::resize::fit_window_display_metrics;
 

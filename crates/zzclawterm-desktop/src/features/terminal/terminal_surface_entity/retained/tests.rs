@@ -2,8 +2,8 @@ use super::{
     RetainedSnapshotCache, terminal_retained_row_window_distance,
     terminal_snapshot_row_estimated_bytes,
 };
-use zzclawterm_terminal::TerminalScreen;
 use std::sync::Arc;
+use zzclawterm_terminal::TerminalScreen;
 fn terminal_test_output_lines(count: usize) -> String {
     (0..count)
         .map(|index| format!("line {index:03}\n"))

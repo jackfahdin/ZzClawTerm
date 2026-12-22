@@ -9,12 +9,12 @@ use gpui::{
     Context, Entity, FocusHandle, IntoElement, Render, Rgba, ScrollHandle, UniformListScrollHandle,
     WeakEntity, Window,
 };
+use std::collections::{HashMap, HashSet, VecDeque};
+use std::sync::Arc;
 use zzclawterm_core::TransferBrowserViewMode;
 use zzclawterm_files::file_browser::listing::{FileBrowserSortColumn, FileBrowserSortDirection};
 use zzclawterm_files::sftp::SftpFileEntry;
 use zzclawterm_ui::ZzClawInputState;
-use std::collections::{HashMap, HashSet, VecDeque};
-use std::sync::Arc;
 
 /// Colours the transfers panel needs that are not on the palette itself.
 ///
@@ -318,9 +318,9 @@ mod tests {
         MouseDownEvent, MouseUpEvent, ParentElement as _, Render, Styled as _, TestAppContext,
         VisualTestContext, div, px,
     };
-    use zzclawterm_core::{AppRuntime, RuntimeMode};
     use std::path::Path;
     use std::time::{Duration, Instant};
+    use zzclawterm_core::{AppRuntime, RuntimeMode};
 
     fn app(cx: &mut TestAppContext, root: &Path) -> Entity<ZzClawTermApp> {
         // A uuid rather than a clock reading: these tests run in parallel and
@@ -605,7 +605,8 @@ mod tests {
             app.update(cx, |app, cx| {
                 assert_eq!(app.transfer.browser_view().selected_remote_paths, &selected);
                 let mut settings = app.settings.summary().clone();
-                settings.ui_file_explorer_view_mode = zzclawterm_core::TransferBrowserViewMode::Tree;
+                settings.ui_file_explorer_view_mode =
+                    zzclawterm_core::TransferBrowserViewMode::Tree;
                 app.settings.replace_summary(settings);
                 let root = RemoteFilePath::new("/");
                 entries[1].path = "/entry-0001".into();
@@ -676,7 +677,8 @@ mod tests {
                                     ssh_config: Some(config.clone()),
                                     ssh_multiplex_key: None,
                                     source_connection_id: None,
-                                    ai_execution_profile: zzclawterm_core::AiExecutionProfile::Posix,
+                                    ai_execution_profile:
+                                        zzclawterm_core::AiExecutionProfile::Posix,
                                     launch_config: crate::models::SessionLaunchConfig::Ssh(
                                         Box::new(config),
                                     ),
@@ -997,7 +999,8 @@ mod tests {
         let row_key = vcx.update(|_, cx| {
             app.update(cx, |app, cx| {
                 let mut settings = app.settings.summary().clone();
-                settings.ui_file_explorer_view_mode = zzclawterm_core::TransferBrowserViewMode::Tree;
+                settings.ui_file_explorer_view_mode =
+                    zzclawterm_core::TransferBrowserViewMode::Tree;
                 app.settings.replace_summary(settings);
                 let path = zzclawterm_files::sftp::RemoteFilePath::new(root);
                 app.transfer.seed_tree_listing(
@@ -1088,7 +1091,8 @@ mod tests {
         let (scroll, current_key) = vcx.update(|_, cx| {
             app.update(cx, |app, cx| {
                 let mut settings = app.settings.summary().clone();
-                settings.ui_file_explorer_view_mode = zzclawterm_core::TransferBrowserViewMode::Tree;
+                settings.ui_file_explorer_view_mode =
+                    zzclawterm_core::TransferBrowserViewMode::Tree;
                 app.settings.replace_summary(settings);
                 app.session.update_cwd("path-test", cwd.clone());
                 let root = RemoteFilePath::new(root);
@@ -1631,7 +1635,12 @@ mod tests {
         draw_path_fixture(vcx);
     }
 
-    fn show_favorites_menu(vcx: &mut VisualTestContext, app: &Entity<ZzClawTermApp>, x: f32, y: f32) {
+    fn show_favorites_menu(
+        vcx: &mut VisualTestContext,
+        app: &Entity<ZzClawTermApp>,
+        x: f32,
+        y: f32,
+    ) {
         vcx.update(|window, cx| {
             app.update(cx, |app, cx| {
                 app.open_transfer_browser_favorites_menu(
@@ -1856,7 +1865,8 @@ mod tests {
         vcx.update(|_, cx| {
             app.update(cx, |app, cx| {
                 let mut settings = app.settings.summary().clone();
-                settings.ui_file_explorer_view_mode = zzclawterm_core::TransferBrowserViewMode::Tree;
+                settings.ui_file_explorer_view_mode =
+                    zzclawterm_core::TransferBrowserViewMode::Tree;
                 app.settings.replace_summary(settings);
                 app.flush_transfer_panel_snapshot(cx);
             })

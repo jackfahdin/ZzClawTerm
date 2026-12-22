@@ -1,11 +1,11 @@
 //! Owned runtime for watching files opened in an external editor.
 
 use crate::thread_owner::{BackgroundCleanup, spawn_joinable};
-use zzclawterm_files::external_edit::watch::{ExternalEditEvent, watch_external_edit};
-use zzclawterm_files::local_revision::LocalFileVersion;
 use std::path::PathBuf;
 use std::sync::mpsc;
 use std::thread::JoinHandle;
+use zzclawterm_files::external_edit::watch::{ExternalEditEvent, watch_external_edit};
+use zzclawterm_files::local_revision::LocalFileVersion;
 
 use futures::channel::mpsc::UnboundedSender;
 

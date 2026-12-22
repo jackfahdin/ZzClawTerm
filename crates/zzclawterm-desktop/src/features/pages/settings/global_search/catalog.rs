@@ -1,7 +1,7 @@
 use crate::models::SettingsTab;
 use crate::shortcuts::{SHORTCUT_REGISTRY, format_hotkey_for_display, shortcut_keys_for};
-use zzclawterm_core::AppSettingsSummary;
 use rust_i18n::t;
+use zzclawterm_core::AppSettingsSummary;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub(super) struct SettingsItemId {

@@ -1,12 +1,14 @@
 use std::sync::Arc;
 
 use gpui::{Context, Window};
+use rust_i18n::t;
 use zzclawterm_core::SecretString;
 use zzclawterm_core::models::ssh_runtime_auth::SshCredentialSaveIntent;
 use zzclawterm_store::{StoreDomain, runtime_auth::PreparedCredentialSave};
 use zzclawterm_transport::SshKeyAuthConfig;
-use zzclawterm_transport::ssh_authentication::{SshAuthenticationMaterial, SshAuthenticationResponse};
-use rust_i18n::t;
+use zzclawterm_transport::ssh_authentication::{
+    SshAuthenticationMaterial, SshAuthenticationResponse,
+};
 
 use super::state::{AuthMethod, RuntimeAuthenticationForm, SaveDestination};
 use crate::features::{ZzClawTermApp, runtime_jobs::await_blocking_result};

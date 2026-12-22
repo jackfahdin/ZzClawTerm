@@ -158,7 +158,10 @@ mod tests {
     use super::ansi_to_highlight_spans_compiled;
     use crate::keywords::CompiledKeywordRule;
 
-    fn spans(text: &str, style: zzclawterm_terminal::CellStyle) -> Vec<zzclawterm_terminal::StyledSpan> {
+    fn spans(
+        text: &str,
+        style: zzclawterm_terminal::CellStyle,
+    ) -> Vec<zzclawterm_terminal::StyledSpan> {
         vec![zzclawterm_terminal::StyledSpan {
             text: text.to_string(),
             style,

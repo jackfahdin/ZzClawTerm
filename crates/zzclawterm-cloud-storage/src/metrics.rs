@@ -159,14 +159,14 @@ impl CountedResponse for zed_reqwest::blocking::Response {
 mod tests {
     use super::{CountedRequest, CountedResponse};
     use crate::NativeWebdavRemote;
-    use zzclawterm_core::{CloudSyncRemote, WebdavSyncSettings};
     use std::io::{Read, Write};
     use std::net::TcpListener;
+    use zzclawterm_core::{CloudSyncRemote, WebdavSyncSettings};
 
     #[test]
     fn worker_bindings_restore_counters_after_errors_and_unwinding() {
-        use zzclawterm_core::cloud_sync::io::CloudSyncIoStats;
         use std::sync::{Arc, Mutex};
+        use zzclawterm_core::cloud_sync::io::CloudSyncIoStats;
 
         let original = Arc::new(Mutex::new(CloudSyncIoStats::default()));
         let task = Arc::new(Mutex::new(CloudSyncIoStats::default()));
@@ -193,8 +193,8 @@ mod tests {
 
     #[test]
     fn concurrent_threads_are_isolated_unless_explicitly_bound_to_the_task() {
-        use zzclawterm_core::cloud_sync::io::CloudSyncIoStats;
         use std::sync::{Arc, Mutex};
+        use zzclawterm_core::cloud_sync::io::CloudSyncIoStats;
 
         let task = Arc::new(Mutex::new(CloudSyncIoStats::default()));
         super::with_stats(task.clone(), || {

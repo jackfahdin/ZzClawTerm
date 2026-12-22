@@ -3,11 +3,11 @@
 use crate::features::transfers::{BrowserFilterCache, BrowserFilterKey};
 use crate::models::TransferBrowserColumnWidths;
 use gpui::{FocusHandle, ScrollHandle, UniformListScrollHandle};
+use std::collections::{HashMap, HashSet, VecDeque};
+use std::sync::Arc;
 use zzclawterm_files::file_browser::FileBrowserBackendKind;
 use zzclawterm_files::file_browser::listing::{FileBrowserSortColumn, FileBrowserSortDirection};
 use zzclawterm_files::sftp::{RemoteFilePath, SftpFileEntry};
-use std::collections::{HashMap, HashSet, VecDeque};
-use std::sync::Arc;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub(in crate::features) enum PaneId {

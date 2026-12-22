@@ -5,6 +5,8 @@ use gpui::Bounds;
 use gpui::Context;
 use gpui::Modifiers;
 use gpui::Window;
+use std::time::Duration;
+use std::time::Instant;
 use zzclawterm_remote_desktop::DisplayScaleMode;
 use zzclawterm_remote_desktop::DisplayTransform;
 use zzclawterm_remote_desktop::LogicalPoint;
@@ -20,8 +22,6 @@ use zzclawterm_remote_desktop::RemoteWheelAxis;
 use zzclawterm_remote_desktop::VncInputEvent;
 use zzclawterm_remote_desktop::VncScaleMode;
 use zzclawterm_remote_desktop::VncServerCapabilities;
-use std::time::Duration;
-use std::time::Instant;
 
 pub(super) const POINTER_MOVE_INTERVAL: Duration = Duration::from_millis(8);
 
@@ -108,7 +108,9 @@ impl ZzClawTermApp {
             let _ = self.remote_desktop.spice_manager.send(
                 session_id,
                 zzclawterm_remote_desktop::spice::protocol::SpiceControl::Input {
-                    events: vec![zzclawterm_remote_desktop::spice::protocol::SpiceInput::ReleaseAll],
+                    events: vec![
+                        zzclawterm_remote_desktop::spice::protocol::SpiceInput::ReleaseAll,
+                    ],
                 },
             );
             if let Some(session) = self.remote_desktop.sessions.get_mut(session_id) {

@@ -1,9 +1,9 @@
 //! Conservative mount capabilities. Cache lifetime is one immutable device binding.
 use crate::adb::{AdbFileService, raw_path};
 use crate::sftp::{RemoteFilePath, SftpTransferControl};
-use zzclawterm_android::adb::shell::{execute_with_cancel, quote};
 use std::collections::HashMap;
 use std::sync::Mutex;
+use zzclawterm_android::adb::shell::{execute_with_cancel, quote};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum PermissionCapability {

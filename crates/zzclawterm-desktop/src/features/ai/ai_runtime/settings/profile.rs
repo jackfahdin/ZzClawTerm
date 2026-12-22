@@ -249,7 +249,8 @@ impl ZzClawTermApp {
 
     fn reconfigure_mcp_host_and_report(&mut self, cx: &mut Context<Self>) {
         self.schedule_http_mcp(false, cx);
-        if self.http_mcp_settings().transport != zzclawterm_core::ai::mcp_http::McpTransport::Stdio {
+        if self.http_mcp_settings().transport != zzclawterm_core::ai::mcp_http::McpTransport::Stdio
+        {
             return;
         }
         if let Err(error) = self.reconfigure_mcp_host() {

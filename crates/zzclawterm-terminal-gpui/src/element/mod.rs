@@ -51,7 +51,8 @@ use crate::unwrapped::TerminalUnwrappedLayout;
 fn terminal_geometry_diagnostics_enabled() -> bool {
     static ENABLED: OnceLock<bool> = OnceLock::new();
     *ENABLED.get_or_init(|| {
-        std::env::var_os("ZZCLAWTERM_TERMINAL_GEOMETRY_DIAGNOSTICS").is_some_and(|value| value == "1")
+        std::env::var_os("ZZCLAWTERM_TERMINAL_GEOMETRY_DIAGNOSTICS")
+            .is_some_and(|value| value == "1")
     })
 }
 

@@ -4,14 +4,14 @@ use crate::{
     http::ai::{AiProviderSession, complete_chat},
 };
 use gpui::Context;
+use rust_i18n::t;
+use std::sync::{Arc, atomic::Ordering};
+use tokio_util::sync::CancellationToken;
 use zzclawterm_core::ai::{
     AiAction, AiChatRequest, AiMessage, AiMessageRole, AiMode, AiRequestOptions,
     redact_sensitive_text,
     skills::{MAX_BYTES, Skill, SkillContext, extraction_input},
 };
-use rust_i18n::t;
-use std::sync::{Arc, atomic::Ordering};
-use tokio_util::sync::CancellationToken;
 
 pub(super) struct Source {
     pub session: String,

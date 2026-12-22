@@ -1,10 +1,10 @@
 use gpui::{AnyElement, Context, FontWeight, IntoElement, div, prelude::*, px, rgb};
+use rust_i18n::t;
 use zzclawterm_core::terminal_macro::{MAX_STEPS, MAX_WAIT_MS, MacroStep};
 use zzclawterm_ui::{
-    ZzClawButtonVariant, ZzClawCheckbox, ZzClawDropdownMenu, ZzClawMenuItem, ZzClawNumberInputOptions,
-    ZzClawScrollable as _, ZzClawSelectOption,
+    ZzClawButtonVariant, ZzClawCheckbox, ZzClawDropdownMenu, ZzClawMenuItem,
+    ZzClawNumberInputOptions, ZzClawScrollable as _, ZzClawSelectOption,
 };
-use rust_i18n::t;
 
 use super::interaction::{KEYS, key_label, step_summary, step_title};
 use super::{button, field_label, footer};

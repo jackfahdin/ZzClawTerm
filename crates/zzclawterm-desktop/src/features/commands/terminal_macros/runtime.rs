@@ -6,6 +6,7 @@ use crate::features::terminal::terminal_runtime::{
 };
 use crate::shortcuts::{CommandShortcutTarget, validate_command_shortcut};
 use gpui::{Context, KeyDownEvent, Keystroke, Modifiers};
+use std::time::{Duration, Instant};
 use zzclawterm_core::terminal_macro::{
     MacroKey, MacroStep, TerminalMacro,
     recorder::MacroRecorder,
@@ -13,7 +14,6 @@ use zzclawterm_core::terminal_macro::{
 };
 use zzclawterm_store::{StoreDomain, store_mutation, store_request};
 use zzclawterm_terminal_runtime::frame::{OutputCondition, OutputObservation};
-use std::time::{Duration, Instant};
 
 impl ZzClawTermApp {
     pub(in crate::features) fn activate_terminal_macro_sync(&mut self, cx: &mut Context<Self>) {

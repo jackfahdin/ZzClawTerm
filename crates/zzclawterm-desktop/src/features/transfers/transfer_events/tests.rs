@@ -13,14 +13,14 @@ use gpui::{
     AppContext as _, Entity, IntoElement, ParentElement as _, Render, Styled as _, TestAppContext,
     VisualTestContext, div,
 };
+use std::collections::{HashMap, HashSet};
+use std::path::{Path, PathBuf};
+use std::time::Duration;
 use zzclawterm_core::{AppRuntime, RuntimeMode};
 use zzclawterm_files::sftp::SFTP_TRANSFER_CANCELLED;
 use zzclawterm_files::sftp_transfer_types::{
     SftpPathTransferOptions, SftpTransferProgress, SftpTransferSummary,
 };
-use std::collections::{HashMap, HashSet};
-use std::path::{Path, PathBuf};
-use std::time::Duration;
 
 #[test]
 fn external_conflict_keeps_the_job_and_requires_a_new_upload_decision() {
@@ -165,7 +165,8 @@ fn external_open_completion_watches_the_final_path_and_reports_changes_from_it()
     let (app, vcx) = hosted(&mut cx, test_dir.path());
     let path = test_dir.path().join("LocalAppData 文件.txt");
     std::fs::write(&path, "original").unwrap();
-    let baseline = zzclawterm_files::local_revision::read_local_file_version(&path, || false).unwrap();
+    let baseline =
+        zzclawterm_files::local_revision::read_local_file_version(&path, || false).unwrap();
     // An edit before watcher startup must be compared with the downloaded baseline.
     std::fs::write(&path, "edited").unwrap();
     let mut receiver = vcx.update(|window, cx| {

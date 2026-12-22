@@ -581,7 +581,9 @@ mod tests {
     #[test]
     fn a_part_upload_is_reported_by_the_target_it_will_be_renamed_to() {
         assert_eq!(
-            upload_notice_path("/zzclawterm.exe.zzclawterm-part-78583992-7b01-4bd4-adea-30f1bbd5025d"),
+            upload_notice_path(
+                "/zzclawterm.exe.zzclawterm-part-78583992-7b01-4bd4-adea-30f1bbd5025d"
+            ),
             "/zzclawterm.exe"
         );
         assert_eq!(

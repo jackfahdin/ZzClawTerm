@@ -1,9 +1,9 @@
 use super::TransferFeatureState;
-use zzclawterm_files::remote_file::RemoteTextGeneration;
 use std::sync::{
     Arc,
     atomic::{AtomicUsize, Ordering},
 };
+use zzclawterm_files::remote_file::RemoteTextGeneration;
 
 /// A watcher can start overlapping uploads sharing a queue row. Count the actual
 /// work lifetime so an older completion cannot permit an identity switch early.

@@ -3,11 +3,11 @@ use gpui::{
     AnyElement, App, ClickEvent, ClipboardItem, IntoElement, RenderOnce, SharedString, Window, div,
     prelude::*, px, rgb,
 };
+use rust_i18n::t;
 use zzclawterm_core::ai::{AiAgentStepStatus, AiCommandCard};
 use zzclawterm_ui::chat::{ZzClawDisclosure, ZzClawShimmerText, running_indicator};
 use zzclawterm_ui::notification::{ZzClawNotificationKind, ZzClawNotificationWindowExt as _};
-use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawIconButton, ThemePalette};
-use rust_i18n::t;
+use zzclawterm_ui::{ThemePalette, ZzClawButton, ZzClawButtonVariant, ZzClawIconButton};
 pub fn disclosure(
     id: String,
     label: impl Into<SharedString>,

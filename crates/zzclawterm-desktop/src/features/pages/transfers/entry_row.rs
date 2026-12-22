@@ -2,13 +2,13 @@ use super::panel::TransferPanel;
 use crate::features::transfers::drag_export::DraggedSelection;
 use crate::models::{TransferBrowserColumnWidths, TransferRenameState};
 use gpui::{AnyElement, Context, IntoElement};
+use std::collections::HashSet;
 use zzclawterm_file_browser_gpui::transfer_view::{
     entry::{self, EntryPresentation},
     models::{InlineRename, RowDragDecorator},
 };
 use zzclawterm_files::sftp::{SftpFileEntry, SftpFileType};
 use zzclawterm_ui::ThemePalette;
-use std::collections::HashSet;
 
 pub(in crate::features) use zzclawterm_file_browser_gpui::formatting::format_browser_file_size;
 

@@ -1,5 +1,5 @@
 //! Shared modal input boundaries and overlay layout.
-use crate::{ZzClawButton, ZzClawButtonVariant, ThemePalette};
+use crate::{ThemePalette, ZzClawButton, ZzClawButtonVariant};
 use gpui::{
     App, Bounds, ClickEvent, IntoElement, MouseButton, Pixels, SharedString, Stateful, Window,
     deferred, div, point, prelude::*, px, rgb, rgba,

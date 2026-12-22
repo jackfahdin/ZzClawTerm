@@ -4,8 +4,10 @@ use gpui::{
     App, AppContext as _, Context, Entity, IntoElement, KeyDownEvent, Render, Subscription, Window,
     div, prelude::*, px, rgb,
 };
-use zzclawterm_ui::{ZzClawDialogWindowExt as _, ZzClawWindowHandle, activate_child_window, zzclaw_root};
 use rust_i18n::t;
+use zzclawterm_ui::{
+    ZzClawDialogWindowExt as _, ZzClawWindowHandle, activate_child_window, zzclaw_root,
+};
 
 use crate::features::ZzClawTermApp;
 use crate::features::view_widgets::{

@@ -3,15 +3,15 @@ use super::executor::{HostToolsExecutor, Output, Request};
 use super::jobs::Lane;
 use super::{HostContext, HostResolution, HostToolKind, HostToolsPanel, RefreshOutput};
 use gpui::{Context, Window};
-use zzclawterm_remote_ops::host::{Elevation, HostOs, HostTarget};
-use zzclawterm_remote_ops::ports::{PortEntry, PortProtocol, PortsSnapshot, ProcessDetails};
-use zzclawterm_remote_ops::services::{ServiceBackend, ServiceEntry, ServiceStartup, ServiceState};
 use std::collections::VecDeque;
 use std::sync::{
     Arc, Condvar, Mutex,
     atomic::{AtomicUsize, Ordering},
 };
 use std::time::Duration;
+use zzclawterm_remote_ops::host::{Elevation, HostOs, HostTarget};
+use zzclawterm_remote_ops::ports::{PortEntry, PortProtocol, PortsSnapshot, ProcessDetails};
+use zzclawterm_remote_ops::services::{ServiceBackend, ServiceEntry, ServiceStartup, ServiceState};
 #[derive(Default)]
 pub struct Gate {
     result: Mutex<Option<Result<Output, String>>>,

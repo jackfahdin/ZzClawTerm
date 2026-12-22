@@ -1100,8 +1100,12 @@ pub(crate) fn open_serial_port(
         .stop_bits(parse_stop_bits(&config.stop_bits))
         .flow_control(match config.flow_control {
             zzclawterm_core::models::connection::SerialFlowControl::None => FlowControl::None,
-            zzclawterm_core::models::connection::SerialFlowControl::Software => FlowControl::Software,
-            zzclawterm_core::models::connection::SerialFlowControl::Hardware => FlowControl::Hardware,
+            zzclawterm_core::models::connection::SerialFlowControl::Software => {
+                FlowControl::Software
+            }
+            zzclawterm_core::models::connection::SerialFlowControl::Hardware => {
+                FlowControl::Hardware
+            }
         })
         .timeout(Duration::from_millis(10))
         .open()

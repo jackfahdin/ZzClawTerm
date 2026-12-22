@@ -1,8 +1,8 @@
 use gpui::{Context, Window};
+use rust_i18n::t;
 use zzclawterm_core::SecretString;
 use zzclawterm_core::models::credentials::DecryptedSavedPassword;
 use zzclawterm_transport::SessionKind;
-use rust_i18n::t;
 
 use crate::features::ZzClawTermApp;
 use crate::models::SecurityUnlockAction;

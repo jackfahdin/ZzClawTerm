@@ -334,7 +334,8 @@ mod tests {
 
     #[test]
     fn mobaxterm_import_reopens_encrypted_accounts_with_shared_ssh_and_rdp_references() {
-        let dir = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-mobaxterm-store-roundtrip");
+        let dir =
+            zzclawterm_core::test_support::TestTempDir::new("zzclawterm-mobaxterm-store-roundtrip");
         let path = mobaxterm_fixture(dir.path());
         let prepared = prepare_mobaxterm(&path);
         let account_id = prepared.passwords[0].id.clone();
@@ -362,7 +363,8 @@ mod tests {
 
     #[test]
     fn mobaxterm_skipped_password_reopens_real_username_without_creating_accounts() {
-        let dir = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-mobaxterm-store-skip");
+        let dir =
+            zzclawterm_core::test_support::TestTempDir::new("zzclawterm-mobaxterm-store-skip");
         let path = mobaxterm_fixture(dir.path());
         let prepared = zzclawterm_core::session_import::prepare_session_import_with_options(
             &path,
@@ -393,7 +395,8 @@ mod tests {
 
     #[test]
     fn mobaxterm_challenges_and_wrong_password_leave_existing_data_unchanged() {
-        let dir = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-mobaxterm-store-challenge");
+        let dir =
+            zzclawterm_core::test_support::TestTempDir::new("zzclawterm-mobaxterm-store-challenge");
         let path = mobaxterm_fixture(dir.path());
         let store = ConnectionStore::open(dir.path()).unwrap();
         store.commit_session_import(prepared_import()).unwrap();
@@ -418,7 +421,8 @@ mod tests {
 
     #[test]
     fn mobaxterm_import_rolls_back_all_domains_when_storage_encryption_fails() {
-        let dir = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-mobaxterm-store-rollback");
+        let dir =
+            zzclawterm_core::test_support::TestTempDir::new("zzclawterm-mobaxterm-store-rollback");
         let path = mobaxterm_fixture(dir.path());
         let store = ConnectionStore::open(dir.path()).unwrap();
         let txn = store.db.begin_write().unwrap();

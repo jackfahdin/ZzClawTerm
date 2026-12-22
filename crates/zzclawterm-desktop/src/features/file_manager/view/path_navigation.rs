@@ -3,11 +3,11 @@ use crate::features::file_manager::pane::{PaneId, PanePathMenu};
 use crate::features::file_manager::workspace::FileManagerWorkspace;
 use crate::theme::ThemePalette;
 use gpui::{AnyElement, Context, IntoElement, SharedString, deferred, div, prelude::*, px, rgb};
+use rust_i18n::t;
 use zzclawterm_files::file_browser::file_browser_name;
 use zzclawterm_files::sftp::RemoteFilePath;
 use zzclawterm_ui::file_navigation::{BreadcrumbMenu, BreadcrumbRow, PathMetrics, breadcrumb_row};
 use zzclawterm_ui::{ZzClawInputShell, ZzClawScrollable};
-use rust_i18n::t;
 
 use zzclawterm_file_browser_gpui::path_navigation::{breadcrumbs, child_paths};
 

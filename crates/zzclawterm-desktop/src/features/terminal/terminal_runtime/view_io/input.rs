@@ -4,12 +4,12 @@ use crate::terminal::{
     TerminalKeyMode, terminal_key_bytes_with_mode, terminal_key_release_bytes_with_mode,
 };
 use gpui::{Context, KeyDownEvent, KeyUpEvent, MouseButton, MouseMoveEvent, MouseUpEvent, Window};
+use std::borrow::Cow;
+use std::time::{Duration, Instant};
 use zzclawterm_core::{
     TerminalMouseReportEligibility, TerminalWireWriteKind, terminal_input_fanout_status,
     terminal_mouse_report_should_send, terminal_wire_write_disposition,
 };
-use std::borrow::Cow;
-use std::time::{Duration, Instant};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum InputDelivery {

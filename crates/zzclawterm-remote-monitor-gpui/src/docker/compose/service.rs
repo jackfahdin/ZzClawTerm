@@ -5,11 +5,11 @@ use super::menus::{DockerComposeServiceMenu, docker_compose_service_action_menu}
 use super::status::compose_status_label;
 use crate::actions::RemoteMonitorAction;
 use gpui::{Context, IntoElement, SharedString, div, prelude::*, px, rgb};
+use rust_i18n::t;
 use zzclawterm_core::truncate_preview;
 use zzclawterm_remote_ops::docker::DockerComposeService;
 use zzclawterm_ui::presentation::compact_id;
 use zzclawterm_ui::small_button;
-use rust_i18n::t;
 
 pub(super) struct DockerComposeServicesPanel<'a> {
     pub project_name: String,

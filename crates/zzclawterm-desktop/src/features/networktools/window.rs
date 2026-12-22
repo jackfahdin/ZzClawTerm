@@ -12,10 +12,10 @@ use gpui::{
     App, AppContext as _, Context, Entity, FocusHandle, IntoElement, Render, Subscription, Window,
     div, prelude::*, px, rgb,
 };
+use rust_i18n::t;
 use zzclawterm_transport::networktools::NetworkToolKind;
 use zzclawterm_ui::notification::ZzClawNotificationKind;
 use zzclawterm_ui::{ZzClawWindowHandle, activate_child_window, zzclaw_root};
-use rust_i18n::t;
 
 use crate::features::ZzClawTermApp;
 use crate::features::networktools::common::ids;

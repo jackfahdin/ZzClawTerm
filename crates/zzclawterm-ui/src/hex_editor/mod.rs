@@ -299,15 +299,9 @@ mod tests {
 
     impl Render for EditorFixture {
         fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-            div()
-                .w(px(self.width))
-                .h(px(180.))
-                .flex()
-                .flex_col()
-                .child(super::ZzClawHexEditor::new(
-                    &self.state,
-                    crate::theme_palette("github-dark"),
-                ))
+            div().w(px(self.width)).h(px(180.)).flex().flex_col().child(
+                super::ZzClawHexEditor::new(&self.state, crate::theme_palette("github-dark")),
+            )
         }
     }
 

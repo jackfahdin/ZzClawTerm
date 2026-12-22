@@ -4,8 +4,8 @@ use super::{
     DockerNetwork, DockerService, DockerVolume, RemoteDockerOverview, parse_container_inspect_json,
     sh_quote,
 };
-use zzclawterm_transport::ssh_execution::ensure_remote_command_success;
 use serde_json::Value;
+use zzclawterm_transport::ssh_execution::ensure_remote_command_success;
 
 fn field<'a>(value: &'a Value, names: &[&str]) -> Option<&'a Value> {
     names.iter().find_map(|name| value.get(*name))

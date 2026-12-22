@@ -1,5 +1,7 @@
 use super::AiFeatureState;
 use gpui::RenderImage;
+use std::collections::HashMap;
+use std::sync::Arc;
 use zzclawterm_core::ai::provider_settings::{
     DEFAULT_MODEL_REASONING_EFFORTS, MODEL_REASONING_EFFORTS, available_provider_name,
     is_builtin_provider, model_belongs_to_provider, provider_default_url, provider_label,
@@ -8,8 +10,6 @@ use zzclawterm_core::ai::{
     AiApiFormat, AiModelConfigItem, AiModelDiscovery, AiModelReasoningEffort, AiModelSource,
     AiProviderCredential, AiProviderKind,
 };
-use std::collections::HashMap;
-use std::sync::Arc;
 
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
 pub(in crate::features) enum ConnectionStatus {
@@ -330,7 +330,8 @@ impl AiFeatureState {
         if !zzclawterm_core::ai::provider_settings::model_reasoning_options(model)
             .contains(&self.settings.config.default_reasoning_effort)
         {
-            self.settings.config.default_reasoning_effort = zzclawterm_core::AiReasoningEffort::Auto;
+            self.settings.config.default_reasoning_effort =
+                zzclawterm_core::AiReasoningEffort::Auto;
         }
     }
     pub(in crate::features) fn complete_provider_discoveries(

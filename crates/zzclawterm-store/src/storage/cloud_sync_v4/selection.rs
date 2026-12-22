@@ -3,10 +3,10 @@ mod state;
 pub(in crate::storage) use state::RECORDS;
 use std::collections::BTreeMap;
 
+use serde_json::Value;
 use zzclawterm_core::sync_schema::keybindings::KeybindingPlatform;
 use zzclawterm_core::sync_schema::selection::CloudSyncSelection;
 use zzclawterm_core::sync_schema::{SyncFieldId, project_entities};
-use serde_json::Value;
 
 use crate::storage::{ConnectionStore, StorageError};
 use crate::sync_selection::SelectedSyncProjection;
@@ -84,11 +84,11 @@ mod tests {
         CREDENTIALS_TABLE, ConnectionStore, OTP_ACCOUNTS_TABLE, OTP_PREFIX, PASSWORD_PREFIX,
         SSH_KEY_PREFIX, entity_key, write_json_in_txn,
     };
+    use serde_json::json;
     use zzclawterm_core::sync_schema::keybindings::KeybindingPlatform;
     use zzclawterm_core::sync_schema::secrets::SecretValueCodec;
     use zzclawterm_core::sync_schema::selection::{CloudSyncCategory, CloudSyncSelection};
     use zzclawterm_core::test_support::TestTempDir;
-    use serde_json::json;
 
     #[test]
     fn totp_projection_does_not_decrypt_disabled_vaults_or_hotp() {

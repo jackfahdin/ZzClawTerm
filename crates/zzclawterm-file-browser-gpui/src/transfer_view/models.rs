@@ -115,9 +115,9 @@ impl TransferBrowserColumnWidths {
 }
 
 use gpui::UniformListScrollHandle;
-use zzclawterm_files::sftp::{RemoteFilePath, SftpFileEntry};
 use std::collections::HashSet;
 use std::sync::Arc;
+use zzclawterm_files::sftp::{RemoteFilePath, SftpFileEntry};
 
 #[derive(Clone)]
 pub struct TransferTreeRow {

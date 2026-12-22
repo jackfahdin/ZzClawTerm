@@ -43,15 +43,15 @@ use crate::models::{
 use crate::terminal::INITIAL_TERMINAL_BANNER;
 use crate::terminal::initial_terminal_screen;
 use gpui::{AppContext as _, Context};
+use rust_i18n::t;
+use std::collections::HashMap;
+use std::sync::Arc;
 use zzclawterm_core::{AppRuntime, WorkspaceUiState, uuid};
 use zzclawterm_files::sftp_transfer_types::SftpDuplicatePolicy;
 use zzclawterm_store::BootstrapSnapshot;
 #[cfg(test)]
 use zzclawterm_store::{LoadBootstrap, StoreConfig, StoreRuntime};
 use zzclawterm_terminal::TerminalOutputDecoder;
-use rust_i18n::t;
-use std::collections::HashMap;
-use std::sync::Arc;
 impl ZzClawTermApp {
     pub(crate) fn from_bootstrap(
         runtime: AppRuntime,
@@ -289,7 +289,8 @@ impl ZzClawTermApp {
         terminal_frame_pipeline
             .set_ignore_alternate_screen(settings.interaction_disable_alternate_screen);
         terminal_frame_pipeline.set_logical_line_snapshots(
-            settings.terminal_wrap_mode == zzclawterm_core::models::settings::TerminalWrapMode::None,
+            settings.terminal_wrap_mode
+                == zzclawterm_core::models::settings::TerminalWrapMode::None,
         );
         let system_appearance =
             crate::features::shell::system_theme::system_appearance(cx.window_appearance());

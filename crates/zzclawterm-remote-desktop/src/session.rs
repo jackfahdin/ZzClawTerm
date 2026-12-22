@@ -1232,137 +1232,146 @@ fn spawn_reader(
         config,
         pending_certificates,
     } = startup;
-    zzclawterm_core::runtime::worker::spawn(format!("zzclawterm-rdp-reader-{session_id}"), move || {
-        let mut hello_received = false;
-        let mut pending_config = Some(config);
-        loop {
-            let packet = match crate::ipc::read_packet_budgeted(&mut stdout) {
-                Ok(Some(packet)) => packet,
-                Ok(None) => break,
-                Err(error) => {
-                    push_reader_error(
-                        &session_id,
-                        &queue,
-                        &state,
-                        if error.kind() == std::io::ErrorKind::OutOfMemory {
-                            RdpErrorKind::ResourceExhausted
-                        } else {
-                            RdpErrorKind::Ipc
-                        },
-                        error.to_string(),
-                    );
-                    return;
-                }
-            };
-            let result: Result<(), RdpError> = match packet.packet_type {
-                PacketType::Control => decode_control(&packet)
-                    .map_err(|error| RdpError::new(RdpErrorKind::Protocol, error.to_string()))
-                    .and_then(|message| {
-                        if let RdpControlMessage::Pong { sequence } = message {
-                            require_server_hello(hello_received, "Pong")?;
-                            queue.heartbeat.pong(sequence);
-                            return Ok(());
-                        }
-                        handle_control(
+    zzclawterm_core::runtime::worker::spawn(
+        format!("zzclawterm-rdp-reader-{session_id}"),
+        move || {
+            let mut hello_received = false;
+            let mut pending_config = Some(config);
+            loop {
+                let packet = match crate::ipc::read_packet_budgeted(&mut stdout) {
+                    Ok(Some(packet)) => packet,
+                    Ok(None) => break,
+                    Err(error) => {
+                        push_reader_error(
                             &session_id,
-                            message,
                             &queue,
                             &state,
-                            &capabilities,
-                            &pending_certificates,
-                            &mut hello_received,
-                        )
-                    }),
-                PacketType::Frame => require_server_hello(hello_received, "frame packet")
-                    .and_then(|()| {
-                        decode_frame_packet_owned(packet).map_err(|error| {
-                            RdpError::new(RdpErrorKind::Protocol, error.to_string())
+                            if error.kind() == std::io::ErrorKind::OutOfMemory {
+                                RdpErrorKind::ResourceExhausted
+                            } else {
+                                RdpErrorKind::Ipc
+                            },
+                            error.to_string(),
+                        );
+                        return;
+                    }
+                };
+                let result: Result<(), RdpError> = match packet.packet_type {
+                    PacketType::Control => decode_control(&packet)
+                        .map_err(|error| RdpError::new(RdpErrorKind::Protocol, error.to_string()))
+                        .and_then(|message| {
+                            if let RdpControlMessage::Pong { sequence } = message {
+                                require_server_hello(hello_received, "Pong")?;
+                                queue.heartbeat.pong(sequence);
+                                return Ok(());
+                            }
+                            handle_control(
+                                &session_id,
+                                message,
+                                &queue,
+                                &state,
+                                &capabilities,
+                                &pending_certificates,
+                                &mut hello_received,
+                            )
+                        }),
+                    PacketType::Frame => require_server_hello(hello_received, "frame packet")
+                        .and_then(|()| {
+                            decode_frame_packet_owned(packet).map_err(|error| {
+                                RdpError::new(RdpErrorKind::Protocol, error.to_string())
+                            })
                         })
-                    })
-                    .and_then(|(frame_session, frame)| {
-                        if frame_session == session_id {
-                            queue.receive_frame(frame)?;
-                        }
-                        Ok(())
-                    }),
-                PacketType::Cursor => require_server_hello(hello_received, "cursor packet")
-                    .and_then(|()| {
-                        decode_cursor_packet_owned(packet).map_err(|error| {
-                            RdpError::new(RdpErrorKind::Protocol, error.to_string())
+                        .and_then(|(frame_session, frame)| {
+                            if frame_session == session_id {
+                                queue.receive_frame(frame)?;
+                            }
+                            Ok(())
+                        }),
+                    PacketType::Cursor => require_server_hello(hello_received, "cursor packet")
+                        .and_then(|()| {
+                            decode_cursor_packet_owned(packet).map_err(|error| {
+                                RdpError::new(RdpErrorKind::Protocol, error.to_string())
+                            })
                         })
-                    })
-                    .map(|(cursor_session, cursor)| {
-                        if cursor_session == session_id {
-                            queue.push_cursor(cursor);
-                        }
-                    }),
-            };
-            if result.is_ok() && hello_received {
-                queue.heartbeat.hello();
-                if let Some(mut config) = pending_config.take() {
-                    if disable_legacy_clipboard(
-                        &mut config,
-                        capabilities.lock().ok().and_then(|c| *c),
-                    ) {
-                        queue.push_control(RdpRuntimeEvent::Error {
+                        .map(|(cursor_session, cursor)| {
+                            if cursor_session == session_id {
+                                queue.push_cursor(cursor);
+                            }
+                        }),
+                };
+                if result.is_ok() && hello_received {
+                    queue.heartbeat.hello();
+                    if let Some(mut config) = pending_config.take() {
+                        if disable_legacy_clipboard(
+                            &mut config,
+                            capabilities.lock().ok().and_then(|c| *c),
+                        ) {
+                            queue.push_control(RdpRuntimeEvent::Error {
                             session_id: session_id.clone(),
                             error: RdpError::new(RdpErrorKind::Clipboard,
                                 "Clipboard disabled for this connection; update the RDP native component in Plugins"),
                             fatal: false,
                         });
-                    }
-                    if let Err(error) = send_control(
-                        &writer,
-                        &RdpControlMessage::Connect {
-                            session_id: session_id.clone(),
-                            config,
-                        },
-                    ) {
-                        push_reader_error(&session_id, &queue, &state, error.kind, error.message);
-                        return;
+                        }
+                        if let Err(error) = send_control(
+                            &writer,
+                            &RdpControlMessage::Connect {
+                                session_id: session_id.clone(),
+                                config,
+                            },
+                        ) {
+                            push_reader_error(
+                                &session_id,
+                                &queue,
+                                &state,
+                                error.kind,
+                                error.message,
+                            );
+                            return;
+                        }
                     }
                 }
+                if let Err(error) = result {
+                    push_reader_error(&session_id, &queue, &state, error.kind, error.message);
+                    return;
+                }
             }
-            if let Err(error) = result {
-                push_reader_error(&session_id, &queue, &state, error.kind, error.message);
+            if !hello_received {
+                push_reader_error(
+                    &session_id,
+                    &queue,
+                    &state,
+                    RdpErrorKind::Protocol,
+                    format!(
+                        "RDP helper ended before IPC {PROTOCOL_VERSION} handshake; install a component supporting this IPC version"
+                    ),
+                );
                 return;
             }
-        }
-        if !hello_received {
-            push_reader_error(
-                &session_id,
-                &queue,
-                &state,
-                RdpErrorKind::Protocol,
-                format!(
-                    "RDP helper ended before IPC {PROTOCOL_VERSION} handshake; install a component supporting this IPC version"
-                ),
-            );
-            return;
-        }
-        let current = state
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner())
-            .clone();
-        if !matches!(
-            current,
-            RdpSessionState::Disconnecting
-                | RdpSessionState::Disconnected
-                | RdpSessionState::Failed(_)
-        ) {
-            push_reader_error(
-                &session_id,
-                &queue,
-                &state,
-                RdpErrorKind::HelperCrashed,
-                "RDP helper exited unexpectedly".to_string(),
-            );
-        } else {
-            // EOF after an ordinary disconnect must reap the process without
-            // later turning the completed connection into a heartbeat timeout.
-            queue.heartbeat.fail_once();
-        }
-    })
+            let current = state
+                .lock()
+                .unwrap_or_else(|poisoned| poisoned.into_inner())
+                .clone();
+            if !matches!(
+                current,
+                RdpSessionState::Disconnecting
+                    | RdpSessionState::Disconnected
+                    | RdpSessionState::Failed(_)
+            ) {
+                push_reader_error(
+                    &session_id,
+                    &queue,
+                    &state,
+                    RdpErrorKind::HelperCrashed,
+                    "RDP helper exited unexpectedly".to_string(),
+                );
+            } else {
+                // EOF after an ordinary disconnect must reap the process without
+                // later turning the completed connection into a heartbeat timeout.
+                queue.heartbeat.fail_once();
+            }
+        },
+    )
 }
 
 fn require_server_hello(received: bool, packet_kind: &str) -> Result<(), RdpError> {

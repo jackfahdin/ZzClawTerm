@@ -111,8 +111,9 @@ impl Supervisor {
         timeout: impl Fn() + Send + 'static,
     ) -> io::Result<Self> {
         let state = Arc::clone(&heartbeat);
-        let worker =
-            zzclawterm_core::runtime::worker::spawn("remote-helper-supervisor".into(), move || {
+        let worker = zzclawterm_core::runtime::worker::spawn(
+            "remote-helper-supervisor".into(),
+            move || {
                 loop {
                     if state.stopped.load(Ordering::Acquire) {
                         return;
@@ -136,7 +137,8 @@ impl Supervisor {
                 // Only this generation's process handle is reachable by the supervisor.
                 let mut child = child.lock().unwrap_or_else(|p| p.into_inner());
                 crate::helper_process::cleanup_child(&mut child, &mut None);
-            })?;
+            },
+        )?;
         Ok(Self {
             heartbeat,
             worker: Some(worker),

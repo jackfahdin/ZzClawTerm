@@ -1,9 +1,9 @@
 use crate::features::ZzClawTermApp;
 use crate::features::transfers::file_operations::FileOperationEndpoint;
 use gpui::{Context, Window};
+use std::time::Duration;
 use zzclawterm_file_browser_gpui::completion::CompletionStatus;
 use zzclawterm_files::sftp::RemoteFilePath;
-use std::time::Duration;
 
 impl ZzClawTermApp {
     pub(in crate::features) fn validate_transfer_path_completion(&mut self) {

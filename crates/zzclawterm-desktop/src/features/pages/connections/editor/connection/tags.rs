@@ -1,6 +1,6 @@
 use gpui::{Context, IntoElement, div, prelude::*, px, rgb};
-use zzclawterm_ui::{ZzClawIconButton, ZzClawInput, ZzClawTag};
 use rust_i18n::t;
+use zzclawterm_ui::{ZzClawIconButton, ZzClawInput, ZzClawTag};
 
 use crate::features::ZzClawTermApp;
 use crate::features::pages::connections::list::ConnectionEditorFields;
@@ -60,16 +60,19 @@ pub(super) fn connection_tags_field(
                         .child(tag.clone()),
                 )
                 .child(
-                    ZzClawIconButton::new(format!("connection-remove-tag-{index}"), "icons/close.svg")
-                        .size(px(16.))
-                        .icon_size(px(10.))
-                        .tooltip(t!("dialog.removeTag", tag = tag))
-                        .on_click(cx.listener(move |app, _, window, cx| {
-                            app.remove_connection_editor_tag(&remove, cx);
-                            if let Some(handle) = &input_focus {
-                                window.focus(handle, cx);
-                            }
-                        })),
+                    ZzClawIconButton::new(
+                        format!("connection-remove-tag-{index}"),
+                        "icons/close.svg",
+                    )
+                    .size(px(16.))
+                    .icon_size(px(10.))
+                    .tooltip(t!("dialog.removeTag", tag = tag))
+                    .on_click(cx.listener(move |app, _, window, cx| {
+                        app.remove_connection_editor_tag(&remove, cx);
+                        if let Some(handle) = &input_focus {
+                            window.focus(handle, cx);
+                        }
+                    })),
                 ),
         );
     }

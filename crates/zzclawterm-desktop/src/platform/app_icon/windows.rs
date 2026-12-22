@@ -1,6 +1,5 @@
 mod shortcuts;
 
-use zzclawterm_core::app_identity::AppFlavor;
 use std::{
     collections::HashMap,
     path::{Path, PathBuf},
@@ -21,6 +20,7 @@ use windows::{
     },
     core::{HSTRING, Result},
 };
+use zzclawterm_core::app_identity::AppFlavor;
 
 fn set_text(store: &IPropertyStore, key: &PROPERTYKEY, value: &str) -> Result<()> {
     // The shell requires VT_LPWSTR, whereas PROPVARIANT::from(&str) builds VT_BSTR.

@@ -16,9 +16,9 @@ use agent_client_protocol::v1::schema::{
 };
 use agent_client_protocol::{Agent, JsonRpcMessage, Lines, UntypedMessage};
 use futures::{AsyncWriteExt, SinkExt, StreamExt};
-use zzclawterm_core::ai::external_agents::{ExternalAgentProfile, ExternalSessionBinding};
 use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
+use zzclawterm_core::ai::external_agents::{ExternalAgentProfile, ExternalSessionBinding};
 
 use crate::acp::{AgentError, discovery, policy};
 use crate::external_process::{ExternalAgentChild, spawn_reader};

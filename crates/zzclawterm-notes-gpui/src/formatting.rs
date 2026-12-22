@@ -1,9 +1,11 @@
 //! Source-preserving Markdown edits. Parsing and document ownership stay with the caller.
 use std::ops::Range;
 
-use zzclawterm_ui::document_editor::ZzClawDocumentEdit;
-use zzclawterm_ui::markdown::navigation::{ZzClawMarkdownNode, ZzClawMarkdownNodeType, ZzClawMarkdownSyntax};
 use rust_i18n::t;
+use zzclawterm_ui::document_editor::ZzClawDocumentEdit;
+use zzclawterm_ui::markdown::navigation::{
+    ZzClawMarkdownNode, ZzClawMarkdownNodeType, ZzClawMarkdownSyntax,
+};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum MarkdownCommand {
@@ -397,7 +399,10 @@ fn matching_mark<'a>(
         .min_by_key(|node| node.source_range.len())
 }
 
-fn normalized_code_content(syntax: &ZzClawMarkdownSyntax, node: &ZzClawMarkdownNode) -> Range<usize> {
+fn normalized_code_content(
+    syntax: &ZzClawMarkdownSyntax,
+    node: &ZzClawMarkdownNode,
+) -> Range<usize> {
     if node.node_type == ZzClawMarkdownNodeType::InlineCode {
         let body = &syntax.source[node.content_range.clone()];
         // CommonMark removes one protecting space on each side, but preserves
@@ -522,7 +527,8 @@ fn command_active(
             .and_then(|line| list_marker(&line[container_prefix(line)..]))
             .is_some_and(|(kind, _)| kind == command),
         MarkdownCommand::CodeBlock(_) => syntax.nodes.iter().any(|node| {
-            node.node_type == ZzClawMarkdownNodeType::CodeBlock && touches(&node.source_range, range)
+            node.node_type == ZzClawMarkdownNodeType::CodeBlock
+                && touches(&node.source_range, range)
         }),
         _ => false,
     }

@@ -965,7 +965,10 @@ fn s3_signed_list_request_sorts_and_encodes_query_parameters() {
         ..S3SyncSettings::default()
     };
     let query = BTreeMap::from([
-        ("prefix".to_string(), "zzclawterm/sync snapshots/".to_string()),
+        (
+            "prefix".to_string(),
+            "zzclawterm/sync snapshots/".to_string(),
+        ),
         ("list-type".to_string(), "2".to_string()),
         ("continuation-token".to_string(), "next+/=".to_string()),
     ]);
@@ -2051,7 +2054,10 @@ fn github_gist_http_backend_retries_retryable_update_conflict() {
     ]);
     let backend = GithubGistHttpBackend::new(&settings, client.clone()).expect("backend");
     let mut files = BTreeMap::new();
-    files.insert("zzclawterm-rev.blob".to_string(), Some("payload".to_string()));
+    files.insert(
+        "zzclawterm-rev.blob".to_string(),
+        Some("payload".to_string()),
+    );
 
     backend.patch_blobs(files).expect("patch retry");
 

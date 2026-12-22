@@ -6,13 +6,13 @@
 #[cfg(unix)]
 use std::path::PathBuf;
 
-use zzclawterm_core::x11::{
-    X11ChannelConnection, X11Connection, X11Endpoint, X11Error, X11ServerProvider,
-};
 use russh::{ChannelMsg, client};
 use std::sync::Arc;
 use tokio::io::{AsyncRead, AsyncWrite, AsyncWriteExt};
 use tokio::sync::mpsc as tokio_mpsc;
+use zzclawterm_core::x11::{
+    X11ChannelConnection, X11Connection, X11Endpoint, X11Error, X11ServerProvider,
+};
 
 use std::time::Duration;
 use zeroize::{Zeroize, Zeroizing};
@@ -181,7 +181,9 @@ impl X11ForwardingConfig {
         }
     }
 
-    pub(crate) fn prepared(connection: &zzclawterm_core::x11::X11Connection) -> anyhow::Result<Self> {
+    pub(crate) fn prepared(
+        connection: &zzclawterm_core::x11::X11Connection,
+    ) -> anyhow::Result<Self> {
         use zzclawterm_core::x11::X11Endpoint;
         let target = match &connection.endpoint {
             X11Endpoint::Tcp { host, port } => X11DisplayTarget::Tcp {

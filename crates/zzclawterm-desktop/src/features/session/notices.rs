@@ -1,7 +1,7 @@
 //! Runtime-only, authoritative session notices. No persistence or rendering.
+use std::collections::HashMap;
 use zzclawterm_core::ai::sanitize_ai_diagnostic;
 use zzclawterm_transport::session_notice::SessionNotice;
-use std::collections::HashMap;
 
 #[derive(Clone, PartialEq, Eq)]
 pub(in crate::features) enum SessionNoticeKind {

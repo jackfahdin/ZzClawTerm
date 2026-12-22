@@ -4,9 +4,9 @@ use crate::features::ZzClawTermApp;
 use crate::features::formatting::format_permissions_octal;
 use crate::features::runtime_jobs::await_blocking_job;
 use gpui::{Context, Window};
+use rust_i18n::t;
 use zzclawterm_files::sftp::{RemoteFilePath, SftpAttributeUpdate, SftpFileProperties};
 use zzclawterm_ui::{ZzClawDialogHandle, ZzClawDialogWindowExt};
-use rust_i18n::t;
 
 /// A property dialog keeps its source even when the active pane/session changes.
 #[derive(Clone)]

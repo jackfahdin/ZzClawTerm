@@ -12,10 +12,10 @@ use super::fixtures::{search_key, terminal_view_with_scrollback};
 use crate::models::{
     TerminalFrameActionLinks, TerminalViewState, terminal_action_link_matcher_key,
 };
-use zzclawterm_core::ActionLinksMatcherSettings;
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
+use zzclawterm_core::ActionLinksMatcherSettings;
 
 #[test]
 fn terminal_frame_snapshot_requests_only_include_visible_scrolled_sessions() {

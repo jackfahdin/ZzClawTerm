@@ -97,11 +97,11 @@ mod tests {
     use std::sync::mpsc;
     use std::time::{Duration, Instant};
 
-    use zzclawterm_core::test_support::TestTempDir;
     use windows_sys::Win32::Foundation::WAIT_OBJECT_0;
     use windows_sys::Win32::System::Threading::{
         OpenProcess, PROCESS_SYNCHRONIZE, WaitForSingleObject,
     };
+    use zzclawterm_core::test_support::TestTempDir;
 
     use super::ExternalAgentChild;
 

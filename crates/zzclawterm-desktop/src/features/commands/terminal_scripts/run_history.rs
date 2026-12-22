@@ -370,13 +370,13 @@ impl ScriptFeatureState {
 mod tests {
     use super::{LOG_BYTES, ScriptLogBuffer, ScriptLogEntry, ScriptRunView};
     use crate::features::commands::terminal_scripts::ScriptFeatureState;
-    use zzclawterm_automation_runtime::{
-        host::{AutomationError, ErrorKind},
-        syntax::SourceLocation,
-    };
     use std::{
         sync::Arc,
         time::{Duration, Instant, SystemTime},
+    };
+    use zzclawterm_automation_runtime::{
+        host::{AutomationError, ErrorKind},
+        syntax::SourceLocation,
     };
 
     fn entry(task: u64, line: usize, message: &str) -> ScriptLogEntry {

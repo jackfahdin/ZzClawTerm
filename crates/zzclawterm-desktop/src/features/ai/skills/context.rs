@@ -1,12 +1,12 @@
 use super::{AiSkillsState, files};
 use crate::features::{ZzClawTermApp, runtime_jobs::await_blocking_job};
 use gpui::Context;
+use rust_i18n::t;
 use zzclawterm_core::ai::{
     AiAgentKind,
     skills::{NoteReferences, SkillContext, invocation},
 };
 use zzclawterm_store::StoreDomain;
-use rust_i18n::t;
 
 impl AiSkillsState {
     pub(in crate::features::ai) fn invalidate_preparation(&mut self) {

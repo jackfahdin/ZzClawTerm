@@ -3,8 +3,8 @@ use std::hash::{Hash, Hasher};
 use gpui::{
     AnyElement, AnyView, App, Context, IntoElement, SharedString, Window, div, prelude::*, px, rgb,
 };
-use zzclawterm_ui::{ZzClawCheckbox, ZzClawScrollable as _, ZzClawTooltip};
 use rust_i18n::t;
+use zzclawterm_ui::{ZzClawCheckbox, ZzClawScrollable as _, ZzClawTooltip};
 
 use crate::features::pages::settings::panel::SettingsPanel;
 use crate::features::pages::settings::settings_button;

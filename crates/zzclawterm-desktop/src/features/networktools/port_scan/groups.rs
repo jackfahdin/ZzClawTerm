@@ -3,12 +3,12 @@
 //! Everything here is pure: the window renders these helpers and routes clicks
 //! back into them, so the add/remove rules are testable without GPUI.
 
+use rust_i18n::t;
 use zzclawterm_core::models::port_scan::{
     PortScanGroup, PortScanGroupKind, PortScanSettings, PortSpecError, parse_port_spec,
     port_service_name,
 };
 use zzclawterm_ui::ZzClawSelectOption;
-use rust_i18n::t;
 
 /// Selector label: presets are translated, user groups carry their own name.
 pub fn group_label(group: &PortScanGroup) -> String {

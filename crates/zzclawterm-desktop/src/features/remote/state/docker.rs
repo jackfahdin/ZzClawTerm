@@ -3,10 +3,15 @@ use crate::features::remote::job_state::{RemoteJobState, RemoteJobTicket};
 use crate::features::runtime_jobs::{DockerJobResult, DockerResource};
 use crate::models::DockerTab;
 use futures::channel::mpsc::UnboundedReceiver;
+use std::collections::{HashMap, HashSet};
+use std::sync::Arc;
+use std::time::{Duration, Instant};
 pub(in crate::features) use zzclawterm_remote_monitor_gpui::presentation::{
     DockerDerivedItems, DockerPresentationState,
 };
-use zzclawterm_remote_ops::docker::runtime::{ContainerRequest, ContainerSelection, ContainerTarget};
+use zzclawterm_remote_ops::docker::runtime::{
+    ContainerRequest, ContainerSelection, ContainerTarget,
+};
 use zzclawterm_remote_ops::docker::{
     DockerComposeProject, DockerComposeService, DockerContainerDetails, RemoteDockerOverview,
 };
@@ -14,9 +19,6 @@ use zzclawterm_remote_ops::query::docker::{
     docker_compose_project_matches, docker_container_matches, docker_image_matches,
     docker_network_matches, docker_volume_matches,
 };
-use std::collections::{HashMap, HashSet};
-use std::sync::Arc;
-use std::time::{Duration, Instant};
 
 pub(super) struct DockerPaneState {
     job: RemoteJobState<DockerJobResult>,

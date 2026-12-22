@@ -4,11 +4,11 @@ use super::SessionFeatureState;
 use crate::features::runtime_jobs::SessionStartResult;
 use crate::models::{SessionLaunchConfig, StartupCommandRequest, WorkspaceSplitDirection};
 use futures::channel::mpsc::{UnboundedReceiver, UnboundedSender, unbounded};
+use std::collections::{HashMap, HashSet};
+use std::time::Instant;
 use zzclawterm_core::models::android::AndroidViewKind;
 use zzclawterm_core::{AiExecutionProfile, ConnectionType, SavedConnection, uuid};
 use zzclawterm_transport::SessionKind;
-use std::collections::{HashMap, HashSet};
-use std::time::Instant;
 
 pub(in crate::features) struct PendingSessionStart {
     /// Preparation has no worker result to reap when its callback is cancelled.

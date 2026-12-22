@@ -1,9 +1,9 @@
 use std::time::Instant;
 
 use gpui::{Context, Window};
+use rust_i18n::t;
 use zzclawterm_core::uuid;
 use zzclawterm_transport::SessionKind;
-use rust_i18n::t;
 
 use crate::features::ZzClawTermApp;
 use crate::features::session::{SavedConnectionStartOptions, SessionStartEventRequest};

@@ -1,8 +1,8 @@
 use super::AutoSyncCoordinator;
 use crate::features::sync::auto_sync::AutoSyncSkipReason;
 use crate::features::{AutoSyncResult, AutoSyncTrigger};
-use zzclawterm_core::CloudSyncError;
 use std::time::Instant;
+use zzclawterm_core::CloudSyncError;
 
 #[test]
 fn checked_noop_completes_deferred_pull_without_repeated_history_or_jobs() {
@@ -107,8 +107,8 @@ fn shared_settings_broadcast_does_not_bypass_change_debounce_or_local_preflight(
     use crate::features::{AutoSyncResult, AutoSyncTrigger};
     use crate::test_support::TestAppCleanup;
     use gpui::{AppContext as _, TestAppContext};
-    use zzclawterm_core::{AppRuntime, RuntimeMode, WorkspaceId, test_support::TestTempDir};
     use std::time::{Duration, Instant};
+    use zzclawterm_core::{AppRuntime, RuntimeMode, WorkspaceId, test_support::TestTempDir};
 
     let root = TestTempDir::new("zzclawterm-settings-sync-broadcast");
     let runtime = AppRuntime::from_parts_for_test(

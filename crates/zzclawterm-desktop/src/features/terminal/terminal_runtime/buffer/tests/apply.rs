@@ -19,9 +19,9 @@ use crate::models::{
     TerminalPresentation, TerminalViewState, TerminalWindowNode, TerminalWorkPolicy,
     WorkspaceSplitDirection, terminal_action_link_matcher_key,
 };
+use std::sync::Arc;
 use zzclawterm_core::ActionLinksMatcherSettings;
 use zzclawterm_terminal::action_links::prepare_terminal_frame_action_links;
-use std::sync::Arc;
 
 #[test]
 fn frame_drain_preserves_unapplied_output_in_order_when_budget_expires() {
@@ -67,9 +67,9 @@ fn late_folded_snapshot_cannot_hide_output_after_disabling_command_rail() {
     use crate::models::{TerminalFrameSnapshotEvent, TerminalFrameSnapshotPurpose};
     use crate::test_support::{TestAppCleanup, TestConfigDir};
     use gpui::{AppContext, TestAppContext};
-    use zzclawterm_terminal::TerminalScreen;
     use std::sync::Arc;
     use std::time::Duration;
+    use zzclawterm_terminal::TerminalScreen;
     let dir = TestConfigDir::new("zzclawterm-late-command-fold");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
@@ -191,10 +191,10 @@ fn late_navigation_reply_cannot_override_a_newer_manual_scroll_reset() {
     };
     use crate::test_support::{TestAppCleanup, TestConfigDir};
     use gpui::{AppContext as _, TestAppContext};
-    use zzclawterm_terminal::TerminalCore;
-    use zzclawterm_terminal::command_navigation::CommandNavigationAction;
     use std::sync::Arc;
     use std::time::Duration;
+    use zzclawterm_terminal::TerminalCore;
+    use zzclawterm_terminal::command_navigation::CommandNavigationAction;
     let dir = TestConfigDir::new("zzclawterm-late-navigation");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
@@ -253,9 +253,9 @@ fn stale_revision_history_frame_reuses_surviving_rows_but_live_frame_is_rejected
     use crate::features::test_support::app_with_visible_local_session;
     use crate::test_support::{TestAppCleanup, TestConfigDir};
     use gpui::{AppContext as _, TestAppContext};
-    use zzclawterm_terminal::TerminalScreen;
     use std::sync::Arc;
     use std::time::Duration;
+    use zzclawterm_terminal::TerminalScreen;
     let dir = TestConfigDir::new("zzclawterm-stale-history-frame");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);

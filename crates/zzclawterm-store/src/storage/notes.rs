@@ -1,11 +1,11 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 
+use redb::{ReadableDatabase, ReadableTable};
+use serde_json::Value;
 use zzclawterm_core::{
     DeleteNoteNodeResult, NoteDocument, NoteFolder, NoteNodeChange, NoteNodeKind, NoteSummary,
     NoteTreePayload, NoteUpdateResult, NotesSnapshot, NotesUiState,
 };
-use redb::{ReadableDatabase, ReadableTable};
-use serde_json::Value;
 
 use super::{
     ConnectionStore, META_NOTE_SUMMARY_INDEX_VERSION, META_TABLE, NOTE_DOCUMENT_PREFIX,
@@ -1038,8 +1038,8 @@ fn invalid(message: impl Into<String>) -> StorageError {
 mod tests {
     use std::{fs, ops::Deref, path::Path};
 
-    use zzclawterm_core::test_support::TestTempDir;
     use redb::ReadableDatabase;
+    use zzclawterm_core::test_support::TestTempDir;
 
     use super::{
         ConnectionStore, META_NOTE_SUMMARY_INDEX_VERSION, META_TABLE, NOTE_DOCUMENT_PREFIX,

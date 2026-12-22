@@ -294,7 +294,8 @@ impl ZzClawTermApp {
                 || self.recording_input_is_sensitive(session_id);
             let confirmed = self.commands.take_completion_confirmed(session_id);
             for command in &submitted {
-                if !zzclawterm_core::completion::privacy::command_may_be_learned(command, sensitive) {
+                if !zzclawterm_core::completion::privacy::command_may_be_learned(command, sensitive)
+                {
                     continue;
                 }
                 let mut learning = CommandHistoryLearning::GlobalOnly;

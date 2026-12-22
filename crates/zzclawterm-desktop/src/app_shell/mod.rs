@@ -36,17 +36,21 @@ use gpui::{
     KeyBinding, MouseButton, ParentElement, Render, Styled, Subscription, WeakEntity, Window,
     actions, div, prelude::FluentBuilder, px, rgb, svg,
 };
+use rust_i18n::t;
 use zzclawterm_core::{
     AppRuntime, DiagnosticsExportOptions, DiagnosticsRuntimeSnapshot, WorkspaceId,
     export_diagnostics_archive,
 };
-use zzclawterm_store::{FlushBarrier, StoreOperationError, StoreRuntime, StoreSubmitError, StoreTask};
+use zzclawterm_store::{
+    FlushBarrier, StoreOperationError, StoreRuntime, StoreSubmitError, StoreTask,
+};
 use zzclawterm_ui::{ZzClawAppMenu, ZzClawAppMenuBar, ZzClawButton, ZzClawButtonVariant};
-use rust_i18n::t;
 
 use crate::{
     entities::{OverlayStore, StartupRestoreStore, UiStoreHandles},
-    features::{AppLifecycleEvent, ZzClawTermApp, ZzClawTermProcessEntities, ZzClawTermStoreClients},
+    features::{
+        AppLifecycleEvent, ZzClawTermApp, ZzClawTermProcessEntities, ZzClawTermStoreClients,
+    },
 };
 
 const SHUTDOWN_STATUS_DELAY: Duration = Duration::from_millis(200);
@@ -1250,60 +1254,66 @@ impl AppShell {
                     )
                     .into_any_element()
             }
-            AppShellLifecycle::FlushFailed(message) => div()
-                .size_full()
-                .flex()
-                .items_center()
-                .justify_center()
-                .bg(rgb(0x101214))
-                .text_color(rgb(0xe7e9ea))
-                .child(
-                    div()
-                        .w(px(560.))
-                        .max_w_full()
-                        .p_6()
-                        .flex()
-                        .flex_col()
-                        .gap_3()
-                        .child(div().text_xl().child("ZzClawTerm could not save all changes"))
-                        .child(
-                            div()
-                                .text_sm()
-                                .text_color(rgb(0xaeb4b8))
-                                .child(message.clone()),
-                        )
-                        .child(
-                            div()
-                                .text_sm()
-                                .text_color(rgb(0xd6a85f))
-                                .child("Force Quit will discard changes that could not be saved."),
-                        )
-                        .child(
-                            div()
-                                .flex()
-                                .gap_2()
-                                .child(
-                                    ZzClawButton::new("shutdown-retry", "Retry")
-                                        .variant(ZzClawButtonVariant::Primary)
-                                        .on_click(cx.listener(|this, _, window, cx| {
-                                            this.retry_close(window, cx);
-                                        })),
-                                )
-                                .child(ZzClawButton::new("shutdown-return", "Return to App").on_click(
-                                    cx.listener(|this, _, _, cx| {
-                                        this.return_to_app_after_flush_failure(cx);
-                                    }),
-                                ))
-                                .child(
-                                    ZzClawButton::new("shutdown-force", "Force Quit")
-                                        .variant(ZzClawButtonVariant::Danger)
-                                        .on_click(cx.listener(|this, _, _, cx| {
-                                            this.quit_after_worker_shutdown(false, cx);
-                                        })),
+            AppShellLifecycle::FlushFailed(message) => {
+                div()
+                    .size_full()
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .bg(rgb(0x101214))
+                    .text_color(rgb(0xe7e9ea))
+                    .child(
+                        div()
+                            .w(px(560.))
+                            .max_w_full()
+                            .p_6()
+                            .flex()
+                            .flex_col()
+                            .gap_3()
+                            .child(
+                                div()
+                                    .text_xl()
+                                    .child("ZzClawTerm could not save all changes"),
+                            )
+                            .child(
+                                div()
+                                    .text_sm()
+                                    .text_color(rgb(0xaeb4b8))
+                                    .child(message.clone()),
+                            )
+                            .child(
+                                div().text_sm().text_color(rgb(0xd6a85f)).child(
+                                    "Force Quit will discard changes that could not be saved.",
                                 ),
-                        ),
-                )
-                .into_any_element(),
+                            )
+                            .child(
+                                div()
+                                    .flex()
+                                    .gap_2()
+                                    .child(
+                                        ZzClawButton::new("shutdown-retry", "Retry")
+                                            .variant(ZzClawButtonVariant::Primary)
+                                            .on_click(cx.listener(|this, _, window, cx| {
+                                                this.retry_close(window, cx);
+                                            })),
+                                    )
+                                    .child(
+                                        ZzClawButton::new("shutdown-return", "Return to App")
+                                            .on_click(cx.listener(|this, _, _, cx| {
+                                                this.return_to_app_after_flush_failure(cx);
+                                            })),
+                                    )
+                                    .child(
+                                        ZzClawButton::new("shutdown-force", "Force Quit")
+                                            .variant(ZzClawButtonVariant::Danger)
+                                            .on_click(cx.listener(|this, _, _, cx| {
+                                                this.quit_after_worker_shutdown(false, cx);
+                                            })),
+                                    ),
+                            ),
+                    )
+                    .into_any_element()
+            }
             AppShellLifecycle::Ready => div().size_full().into_any_element(),
         }
     }

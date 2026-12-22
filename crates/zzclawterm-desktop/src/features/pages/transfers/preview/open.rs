@@ -12,10 +12,10 @@ use crate::models::{
     TransferJobResult, TransferJobState, TransferJobStatus, TransferPreviewState,
 };
 use gpui::{Context, Window};
+use rust_i18n::t;
 use zzclawterm_core::{PreviewCategory, classify_preview, preview_within_limit};
 use zzclawterm_files::remote_file::RemoteTextGeneration;
 use zzclawterm_files::sftp::{RemoteFilePath, SftpFileEntry};
-use rust_i18n::t;
 
 impl ZzClawTermApp {
     /// Whether the entry menu should offer a Preview action for `entry`.

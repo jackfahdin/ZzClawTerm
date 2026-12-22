@@ -2,8 +2,8 @@ use std::io::{Read, Write};
 use std::net::TcpListener;
 use std::time::{Duration, Instant};
 
-use zzclawterm_core::{CloudSyncError, CloudSyncRemote, WebdavSyncSettings};
 use zed_reqwest::{Method, StatusCode};
+use zzclawterm_core::{CloudSyncError, CloudSyncRemote, WebdavSyncSettings};
 
 use super::{NativeWebdavRemote, redirect_target};
 use crate::helpers::{build_digest_authorization, parse_digest_challenge};
@@ -460,7 +460,8 @@ fn see_other_never_replays_webdav_mutations() {
 
     let mut moved = redirect("/upload-result");
     moved.status = 303;
-    let (remote, server) = scripted_server(vec![("PUT /dav/apps/zzclawterm/object HTTP/1.1", moved)]);
+    let (remote, server) =
+        scripted_server(vec![("PUT /dav/apps/zzclawterm/object HTTP/1.1", moved)]);
     let result = remote.write("object", b"upload");
     let requests = server.join().unwrap();
     assert_eq!(requests.len(), 1);

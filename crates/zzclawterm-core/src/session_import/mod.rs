@@ -12,12 +12,12 @@ mod electerm;
 mod finalshell;
 pub mod mobaxterm;
 mod mobaxterm_crypto;
-mod zzclawterm_json;
 mod securecrt;
 mod ssh_config;
 mod termius;
 mod windterm;
 mod xshell;
+mod zzclawterm_json;
 
 use mobaxterm::parse_mobaxterm;
 use windterm::parse_windterm;

@@ -8,6 +8,8 @@ use crate::features::session::session_runtime::start::config::credentials::{
 };
 use crate::models::{FtpSessionConfig, SessionLaunchConfig};
 use gpui::{Context, Window};
+use rust_i18n::t;
+use std::sync::Arc;
 use zzclawterm_core::terminal::connection_input::{UnclosedShellQuote, parse_shell_args};
 use zzclawterm_core::{AiExecutionProfile, ConnectionType, SavedConnection};
 use zzclawterm_remote_desktop::parse_rdp_backend;
@@ -15,8 +17,6 @@ use zzclawterm_store::{StoreDomain, store_request};
 use zzclawterm_transport::{
     LocalSessionConfig, SerialSessionConfig, TelnetAutoLoginConfig, TelnetSessionConfig,
 };
-use rust_i18n::t;
-use std::sync::Arc;
 
 impl ZzClawTermApp {
     pub(in crate::features) fn start_local_session(
@@ -584,9 +584,10 @@ impl ZzClawTermApp {
                             connect_timeout_ms.clamp(1_000, 120_000),
                         ),
                         passive_mode: zzclawterm_files::ftp::FtpPassiveMode::parse(&passive_mode),
-                        filename_encoding_mode: zzclawterm_files::ftp::FtpFilenameEncodingMode::parse(
-                            &ftp_filename_encoding_mode,
-                        ),
+                        filename_encoding_mode:
+                            zzclawterm_files::ftp::FtpFilenameEncodingMode::parse(
+                                &ftp_filename_encoding_mode,
+                            ),
                         filename_encoding: ftp_filename_encoding,
                         ascii_mode: ftp_ascii_mode,
                         security_mode,

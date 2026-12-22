@@ -1,7 +1,9 @@
-use zzclawterm_files::file_browser::{FileBrowserBackendKind, file_browser_name, file_browser_parent};
+use rust_i18n::t;
+use zzclawterm_files::file_browser::{
+    FileBrowserBackendKind, file_browser_name, file_browser_parent,
+};
 use zzclawterm_files::sftp::RemoteFilePath;
 use zzclawterm_ui::dialog::confirmation::{ConfirmationBody, ConfirmationItem};
-use rust_i18n::t;
 
 use crate::models::{TransferJobKind, TransferJobState};
 

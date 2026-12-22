@@ -1,8 +1,8 @@
 use gpui::{AnyElement, Context};
+use rust_i18n::t;
 use zzclawterm_file_browser_gpui::queue::{
     QueueAction, QueueActionHandler, QueueRow, QueueSnapshot, QueueStatus,
 };
-use rust_i18n::t;
 
 use crate::features::file_manager::workspace::{FileManagerQueueFilter, FileManagerWorkspace};
 use crate::features::pages::transfers::format_browser_file_size;

@@ -5,9 +5,9 @@ use crate::models::{
     TransferJobResult, TransferJobState, TransferJobStatus,
 };
 use gpui::{Context, KeyDownEvent, Window};
+use std::sync::Arc;
 use zzclawterm_files::file_browser::{FileBrowserBackendKind, file_browser_join};
 use zzclawterm_files::sftp::{RemoteFilePath, SftpFileEntry};
-use std::sync::Arc;
 
 impl ZzClawTermApp {
     pub(in crate::features) fn request_missing_expanded_tree_listings(

@@ -3,11 +3,11 @@ use crate::features::ZzClawTermApp;
 use crate::models::TransferJobKind;
 use crate::models::TransferJobStatus;
 use gpui::Context;
-use zzclawterm_remote_desktop::ClipboardOrigin;
-use zzclawterm_remote_desktop::RemoteDesktopViewState;
 use std::time::Duration;
 use std::time::Instant;
 pub(in crate::features::remote_desktop) use worker::ClipboardWorker;
+use zzclawterm_remote_desktop::ClipboardOrigin;
+use zzclawterm_remote_desktop::RemoteDesktopViewState;
 
 pub(super) const CLIPBOARD_POLL_INTERVAL: Duration = Duration::from_millis(250);
 

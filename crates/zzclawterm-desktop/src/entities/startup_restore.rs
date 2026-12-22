@@ -1,5 +1,7 @@
 use gpui::FocusHandle;
-use zzclawterm_core::{RestorableOpenTab, RestorableTerminalWindowNode, RestorableWorkspacePaneNode};
+use zzclawterm_core::{
+    RestorableOpenTab, RestorableTerminalWindowNode, RestorableWorkspacePaneNode,
+};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct StartupRestoreFocusSnapshot {

@@ -1,14 +1,14 @@
 use gpui::{ScrollHandle, UniformListScrollHandle};
+use std::collections::{HashSet, VecDeque};
+use std::path::PathBuf;
+use std::sync::Arc;
+use std::time::{Instant, SystemTime, UNIX_EPOCH};
 use zzclawterm_core::transfer_speed::TransferSpeed;
 use zzclawterm_files::remote_file::{RemoteTextGeneration, RemoteTextWriteResult};
 use zzclawterm_files::sftp::{
     SftpFileEntry, SftpFileProperties, SftpRemoteTextFile, SftpTransferControl,
 };
 use zzclawterm_files::sftp_transfer_types::{SftpTransferProgress, SftpTransferSummary};
-use std::collections::{HashSet, VecDeque};
-use std::path::PathBuf;
-use std::sync::Arc;
-use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum TransferCwdSyncReason {
@@ -370,8 +370,8 @@ mod transfer_job_state_tests {
 
     #[test]
     fn progress_updates_seed_speed_and_snapshot_projects_the_sampled_rate() {
-        use zzclawterm_files::sftp_transfer_types::SftpTransferProgress;
         use std::time::{Duration, Instant};
+        use zzclawterm_files::sftp_transfer_types::SftpTransferProgress;
 
         for kind in [
             TransferJobKind::Download {
@@ -686,8 +686,9 @@ pub(crate) enum TransferJobOutput {
         result: RemoteTextWriteResult,
     },
     ExternalOpened {
-        target:
-            Option<std::sync::Arc<zzclawterm_files::file_browser::external_edit::ExternalEditTarget>>,
+        target: Option<
+            std::sync::Arc<zzclawterm_files::file_browser::external_edit::ExternalEditTarget>,
+        >,
         remote_path: String,
         raw_path_token: Option<String>,
         local_path: PathBuf,

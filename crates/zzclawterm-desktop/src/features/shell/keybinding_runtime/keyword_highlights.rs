@@ -5,7 +5,9 @@ use zzclawterm_core::KeywordHighlightRule;
 use zzclawterm_core::regex_engine::RegexEnginePolicy;
 use zzclawterm_store::StoreDomain;
 
-use crate::features::{ZzClawTermApp, runtime_jobs::await_blocking_job, text_inputs::TextInputSetup};
+use crate::features::{
+    ZzClawTermApp, runtime_jobs::await_blocking_job, text_inputs::TextInputSetup,
+};
 use crate::models::{KeywordHighlightEditorField, KeywordHighlightPathPromptResult};
 
 const MAX_KEYWORD_HIGHLIGHT_IMPORT_BYTES: u64 = 4 * 1024 * 1024;

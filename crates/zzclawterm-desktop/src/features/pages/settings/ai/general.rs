@@ -4,8 +4,8 @@ use crate::features::pages::settings::global_search::item as settings_search_ite
 use crate::features::pages::settings::panel::SettingsPanel;
 use crate::features::pages::settings::settings_preference_toggle_row;
 use gpui::{Context, IntoElement, div, prelude::*, px, rgb, svg};
-use zzclawterm_ui::{ZzClawSelectOption, ZzClawTooltip};
 use rust_i18n::t;
+use zzclawterm_ui::{ZzClawSelectOption, ZzClawTooltip};
 
 impl SettingsPanel {
     pub(super) fn ai_general_content(&mut self, cx: &mut Context<Self>) -> impl IntoElement {

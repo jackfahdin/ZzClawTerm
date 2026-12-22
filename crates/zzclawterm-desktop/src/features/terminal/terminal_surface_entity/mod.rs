@@ -4,6 +4,10 @@ use gpui::{
     Context, Entity, FontFallbacks, IntoElement, MouseButton, Render, ScrollDelta, ScrollEvent,
     SharedString, WeakEntity, Window, div, font, prelude::*, px, rgb, rgba,
 };
+use retained::{
+    RetainedSnapshotCache, RetainedSnapshotContext, TERMINAL_SURFACE_RETAINED_ROW_BYTE_LIMIT,
+    TERMINAL_SURFACE_RETAINED_ROW_LIMIT,
+};
 use zzclawterm_terminal::{TerminalLineId, TerminalScreen, TerminalSnapshot};
 pub(in crate::features) use zzclawterm_terminal_gpui::geometry::{
     TerminalVisualScrollGeometry, terminal_effective_visual_scroll_offset_px,
@@ -19,10 +23,6 @@ use zzclawterm_terminal_gpui::keywords::window::{
     terminal_keyword_highlight_request_key, terminal_keyword_highlight_visible_rows,
 };
 use zzclawterm_terminal_gpui::stripes::{TerminalStripeMode, terminal_row_stripe_color};
-use retained::{
-    RetainedSnapshotCache, RetainedSnapshotContext, TERMINAL_SURFACE_RETAINED_ROW_BYTE_LIMIT,
-    TERMINAL_SURFACE_RETAINED_ROW_LIMIT,
-};
 
 use crate::features::ZzClawTermApp;
 use crate::features::terminal::terminal_runtime::{
@@ -46,9 +46,9 @@ use crate::models::{
     terminal_geometry_diagnostics_enabled,
 };
 use crate::terminal::{
-    ZzClawTerminalElement, ZzClawTerminalLayoutCache, TerminalGridSelection,
-    TerminalKeywordHighlightConfig, TerminalKeywordHighlightSnapshot, TerminalKeywordHighlighter,
-    TerminalLineDecorations, compile_terminal_keyword_highlighter, terminal_font_features,
+    TerminalGridSelection, TerminalKeywordHighlightConfig, TerminalKeywordHighlightSnapshot,
+    TerminalKeywordHighlighter, TerminalLineDecorations, ZzClawTerminalElement,
+    ZzClawTerminalLayoutCache, compile_terminal_keyword_highlighter, terminal_font_features,
     terminal_keyword_highlight_config_key,
 };
 use crate::theme::ThemePalette;
@@ -129,7 +129,8 @@ fn terminal_keyword_rule_sets_equal(
 }
 
 fn empty_terminal_keyword_rules() -> Arc<Vec<zzclawterm_core::ResolvedKeywordHighlightRule>> {
-    static RULES: OnceLock<Arc<Vec<zzclawterm_core::ResolvedKeywordHighlightRule>>> = OnceLock::new();
+    static RULES: OnceLock<Arc<Vec<zzclawterm_core::ResolvedKeywordHighlightRule>>> =
+        OnceLock::new();
     Arc::clone(RULES.get_or_init(|| Arc::new(Vec::new())))
 }
 

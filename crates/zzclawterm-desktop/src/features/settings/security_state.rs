@@ -1426,7 +1426,9 @@ impl SecurityFeatureState {
                         editor.password_update = if text.is_empty() {
                             zzclawterm_core::models::credentials::PasswordUpdate::Remove
                         } else {
-                            zzclawterm_core::models::credentials::PasswordUpdate::Replace(text.into())
+                            zzclawterm_core::models::credentials::PasswordUpdate::Replace(
+                                text.into(),
+                            )
                         };
                     }
                 }

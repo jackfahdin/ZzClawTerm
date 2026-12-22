@@ -2,12 +2,12 @@ use super::{
     ExistingFileBehavior, RecordingContext, RecordingManager, RecordingMode, RecordingProfile,
     RecordingRotationPolicy, append_numbered_suffix, input_recording_path, lock_recover,
 };
-use zzclawterm_core::test_support::TestTempDir;
 use std::fs;
 use std::io::Write;
 use std::path::Path;
 use std::time::Instant;
 use time::OffsetDateTime;
+use zzclawterm_core::test_support::TestTempDir;
 
 fn profile(root: &Path, mode: RecordingMode) -> (RecordingContext, RecordingProfile) {
     (

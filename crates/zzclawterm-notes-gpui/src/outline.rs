@@ -2,10 +2,10 @@
 use std::rc::Rc;
 
 use gpui::{App, FocusHandle, IntoElement, ScrollHandle, Window, div, prelude::*, px, rgb};
+use rust_i18n::t;
 use zzclawterm_ui::markdown::navigation::ZzClawMarkdownHeading;
 use zzclawterm_ui::sizing::UiMetrics;
-use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawScrollable as _, ThemePalette};
-use rust_i18n::t;
+use zzclawterm_ui::{ThemePalette, ZzClawButton, ZzClawButtonVariant, ZzClawScrollable as _};
 
 const EMPTY_HEIGHT: f32 = 48.;
 
@@ -134,19 +134,24 @@ pub fn outline_with_metrics(
                                 .flex_shrink_0()
                                 .pl(px(f32::from(heading.level.saturating_sub(1).min(5)) * 10.))
                                 .child(
-                                    ZzClawButton::new(format!("note-heading-{index}"), label.clone())
-                                        .tab_stop(false)
-                                        .variant(ZzClawButtonVariant::Ghost)
-                                        .metrics(metrics)
-                                        .height(px(metrics.note_row_height()))
-                                        .full_width()
-                                        .label_left()
-                                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
-                                        .selected(selected.or(active) == Some(index))
-                                        .tooltip(label)
-                                        .on_click(move |_, window, cx| {
+                                    ZzClawButton::new(
+                                        format!("note-heading-{index}"),
+                                        label.clone(),
+                                    )
+                                    .tab_stop(false)
+                                    .variant(ZzClawButtonVariant::Ghost)
+                                    .metrics(metrics)
+                                    .height(px(metrics.note_row_height()))
+                                    .full_width()
+                                    .label_left()
+                                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
+                                    .selected(selected.or(active) == Some(index))
+                                    .tooltip(label)
+                                    .on_click(
+                                        move |_, window, cx| {
                                             click(OutlineAction::Navigate(index), window, cx)
-                                        }),
+                                        },
+                                    ),
                                 )
                         })),
                 )

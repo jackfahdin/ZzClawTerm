@@ -1,10 +1,10 @@
 use gpui::{AnyElement, Context, Entity, Window, div, prelude::*, px, rgb};
+use rust_i18n::t;
 use zzclawterm_transport::ssh_keys::SshPrivateKeyFormat;
 use zzclawterm_ui::{
-    ZzClawButton, ZzClawButtonVariant, ZzClawDialogWindowExt as _, ZzClawInputShell, ZzClawInputState,
-    ZzClawScrollable, ZzClawTabItem, ZzClawTabs,
+    ZzClawButton, ZzClawButtonVariant, ZzClawDialogWindowExt as _, ZzClawInputShell,
+    ZzClawInputState, ZzClawScrollable, ZzClawTabItem, ZzClawTabs,
 };
-use rust_i18n::t;
 
 use crate::features::ZzClawTermApp;
 

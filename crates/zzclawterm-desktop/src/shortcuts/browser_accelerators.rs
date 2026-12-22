@@ -150,8 +150,8 @@ pub(crate) fn resolve_accelerator(
 mod tests {
     use super::BrowserBindings;
     use crate::shortcuts::resolution::ResolvedKeymap;
-    use zzclawterm_browser::protocol::modifier;
     use std::collections::HashMap;
+    use zzclawterm_browser::protocol::modifier;
 
     #[test]
     fn workspace_bindings_cross_but_terminal_bindings_stay_with_the_page() {

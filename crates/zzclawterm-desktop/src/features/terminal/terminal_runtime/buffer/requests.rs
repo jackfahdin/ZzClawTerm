@@ -10,9 +10,9 @@ use crate::models::{
     terminal_frame_search_result_is_current,
 };
 use gpui::Context;
-use zzclawterm_terminal::TerminalSnapshot;
 use std::collections::HashMap;
 use std::time::{Duration, Instant};
+use zzclawterm_terminal::TerminalSnapshot;
 
 impl ZzClawTermApp {
     pub(in crate::features) fn terminal_scrollback_line_limit(&self) -> usize {

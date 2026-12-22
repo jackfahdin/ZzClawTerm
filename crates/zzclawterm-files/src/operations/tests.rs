@@ -5,8 +5,8 @@ use super::{
 use crate::file_browser::FileBrowserService;
 use crate::sftp::{RemoteFilePath, SftpTransferControl};
 use crate::sftp_transfer_types::{SftpDuplicatePolicy, SftpPathTransferOptions};
-use zzclawterm_core::test_support::TestTempDir;
 use std::fs;
+use zzclawterm_core::test_support::TestTempDir;
 
 fn run(
     root: &TestTempDir,
@@ -355,9 +355,9 @@ fn file_error_is_not_found_preserves_a_typed_outer_failure() {
     use super::file_error_is_not_found;
 
     // A missing I/O resource does not establish that the Android target is absent.
-    let error = anyhow::anyhow!(zzclawterm_android::error::AdbError::Io(std::io::Error::from(
-        std::io::ErrorKind::NotFound
-    )))
+    let error = anyhow::anyhow!(zzclawterm_android::error::AdbError::Io(
+        std::io::Error::from(std::io::ErrorKind::NotFound)
+    ))
     .context("destination probe failed");
     assert!(!file_error_is_not_found(&error));
 }

@@ -556,7 +556,8 @@ mod tests {
         use crate::presentation::forms::settings_form_row_body;
         use crate::sizing::{UiMetrics, publish_window_metrics};
         use crate::{
-            ZzClawSelect, ZzClawSelectOption, ZzClawSelectState, apply_component_theme, theme_palette,
+            ZzClawSelect, ZzClawSelectOption, ZzClawSelectState, apply_component_theme,
+            theme_palette,
         };
 
         struct Fixture {

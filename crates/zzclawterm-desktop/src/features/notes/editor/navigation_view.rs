@@ -2,12 +2,12 @@
 use std::{rc::Rc, sync::Arc};
 
 use gpui::{Context, IntoElement, MouseButton, Pixels, Window, div, prelude::*, px, rgb};
+use rust_i18n::t;
 use zzclawterm_core::models::notes::editor_preferences::NotesEditorPreferenceChange;
 use zzclawterm_notes_gpui::editor::{EditorPane, NoteBodyLayout, NoteViewMode};
 use zzclawterm_notes_gpui::outline::{OutlineAction, OutlineHandler};
 use zzclawterm_ui::markdown::navigation::{ZzClawMarkdownLayout, ZzClawMarkdownLayoutHandler};
-use zzclawterm_ui::{ZzClawPopover, ZzClawPopoverAlign, ZzClawPopoverPlacement, ThemePalette};
-use rust_i18n::t;
+use zzclawterm_ui::{ThemePalette, ZzClawPopover, ZzClawPopoverAlign, ZzClawPopoverPlacement};
 
 use super::NoteEditor;
 use super::navigation::{NoteSurface, ScrollBlock, effective_split_fraction, map_scroll};

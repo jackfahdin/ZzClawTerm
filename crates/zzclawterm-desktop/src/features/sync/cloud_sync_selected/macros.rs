@@ -1,14 +1,16 @@
 //! Macro synchronization uses a separate namespace so older clients can still sync.
 use super::{invalid, store_error};
-use zzclawterm_core::cloud_sync::{CloudSyncRemote, control::CloudSyncOperationControl, remote_path};
+use std::collections::{BTreeMap, BTreeSet};
+use uuid::Uuid;
+use zzclawterm_core::cloud_sync::{
+    CloudSyncRemote, control::CloudSyncOperationControl, remote_path,
+};
 use zzclawterm_core::{CloudSyncError, CloudSyncSettings, LocalCloudSyncOptions};
 use zzclawterm_store::{StoreBlockingClient, StoreDomain};
 use zzclawterm_sync::engine::{ReplicaSnapshot, digest};
 use zzclawterm_sync::terminal_macros::{
     MacroPublication, MacroSyncPlan, MacroSyncState, PREFIX, REGISTRY, parse_path, path,
 };
-use std::collections::{BTreeMap, BTreeSet};
-use uuid::Uuid;
 
 type RemoteSignature = Vec<(String, String)>;
 

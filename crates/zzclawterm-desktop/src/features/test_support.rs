@@ -5,9 +5,9 @@ use gpui::{
     AppContext as _, Entity, InteractiveElement as _, IntoElement, ParentElement as _, Render,
     Styled as _, TestAppContext, VisualTestContext, div,
 };
+use std::path::Path;
 use zzclawterm_core::{AiExecutionProfile, AppRuntime, RuntimeMode};
 use zzclawterm_transport::{LocalSessionConfig, SshSessionConfig};
-use std::path::Path;
 
 struct SessionFocusHost {
     app: Entity<ZzClawTermApp>,
@@ -226,13 +226,15 @@ pub(crate) fn editor_document(
         content: "original".into(),
         search_query: String::new(),
         active_match: 0,
-        revision: Some(zzclawterm_files::remote_file::RemoteTextRevision::from_bytes(
-            b"original",
-            zzclawterm_files::remote_file::RemoteTextMetadata {
-                size: 8,
-                modified_at: Some(1),
-            },
-        )),
+        revision: Some(
+            zzclawterm_files::remote_file::RemoteTextRevision::from_bytes(
+                b"original",
+                zzclawterm_files::remote_file::RemoteTextMetadata {
+                    size: 8,
+                    modified_at: Some(1),
+                },
+            ),
+        ),
         generation: zzclawterm_files::remote_file::RemoteTextGeneration::next(),
         loading: false,
         saving: false,

@@ -1,10 +1,10 @@
 use std::{io::Write, path::PathBuf};
 
 use gpui::{ClipboardEntry, Context, Image};
+use rust_i18n::t;
 use zzclawterm_core::terminal::file_drop::format_pasted_paths;
 use zzclawterm_files::file_browser::FileBrowserService;
 use zzclawterm_files::sftp::SftpTransferControl;
-use rust_i18n::t;
 
 use crate::features::{ZzClawTermApp, runtime_jobs::await_blocking_job};
 use crate::image_presentation::image_format_extension;
@@ -130,30 +130,29 @@ impl ZzClawTermApp {
             .await
             .ok()
             .flatten();
-            let _ =
-                this.update_in(cx, |app, window, cx| {
-                    if app.security.screen_locked()
-                        || app.session.active_id() != Some(id.as_str())
-                        || app.session.input_instance(&id) != Some(instance)
-                        || !app.settings.summary().terminal_paste_image_as_path
-                        || app.active_workspace_tab().is_some_and(|key| {
-                            !crate::models::WorkspaceTabId::from_layout_key(&key).is_session()
-                        })
-                    {
-                        return;
-                    }
-                    if let Some(paths) = paths {
-                        if app.session.session_info(&id).is_some_and(|info| {
-                            info.kind == zzclawterm_transport::SessionKind::LocalPty
-                        }) {
-                            app.insert_local_paths(id, &paths, cx);
-                        } else {
-                            app.paste_clipboard_files(id, paths, None, cx);
-                        }
+            let _ = this.update_in(cx, |app, window, cx| {
+                if app.security.screen_locked()
+                    || app.session.active_id() != Some(id.as_str())
+                    || app.session.input_instance(&id) != Some(instance)
+                    || !app.settings.summary().terminal_paste_image_as_path
+                    || app.active_workspace_tab().is_some_and(|key| {
+                        !crate::models::WorkspaceTabId::from_layout_key(&key).is_session()
+                    })
+                {
+                    return;
+                }
+                if let Some(paths) = paths {
+                    if app.session.session_info(&id).is_some_and(|info| {
+                        info.kind == zzclawterm_transport::SessionKind::LocalPty
+                    }) {
+                        app.insert_local_paths(id, &paths, cx);
                     } else {
-                        app.paste_terminal_text(text, window, cx);
+                        app.paste_clipboard_files(id, paths, None, cx);
                     }
-                });
+                } else {
+                    app.paste_terminal_text(text, window, cx);
+                }
+            });
         })
         .detach();
     }

@@ -2,12 +2,13 @@ use gpui::{
     AppContext as _, Context, Entity, IntoElement, Render, SharedString, Subscription, Window, div,
     prelude::*, px, rgb,
 };
-use zzclawterm_ui::text::{ZzClawTextFormat, ZzClawTextState, ZzClawTextStyle};
-use zzclawterm_ui::{
-    ZzClawButton, ZzClawButtonVariant, ZzClawDialogHandle, ZzClawDialogWindowExt as _, ZzClawSelectableText,
-};
 use rust_i18n::t;
 use tokio_util::sync::CancellationToken;
+use zzclawterm_ui::text::{ZzClawTextFormat, ZzClawTextState, ZzClawTextStyle};
+use zzclawterm_ui::{
+    ZzClawButton, ZzClawButtonVariant, ZzClawDialogHandle, ZzClawDialogWindowExt as _,
+    ZzClawSelectableText,
+};
 
 use super::McpApprovalDecision;
 use crate::features::ZzClawTermApp;

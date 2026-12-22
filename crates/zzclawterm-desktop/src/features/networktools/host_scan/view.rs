@@ -12,15 +12,16 @@ use gpui::{
     InteractiveElement, IntoElement, MouseButton, ParentElement, Render, Styled, Subscription,
     UniformListScrollHandle, Window, div, px, rgb, rgba, uniform_list,
 };
+use rust_i18n::t;
 use zzclawterm_transport::host_scan::HostScanConfig;
 use zzclawterm_transport::ping::{TargetParseError, parse_targets};
 use zzclawterm_ui::child_window::shell::ChildWindowSpec;
 use zzclawterm_ui::{
-    ZzClawButton, ZzClawButtonVariant, ZzClawDropdownMenu, ZzClawInputShell, ZzClawInputState, ZzClawMenuAnchor,
-    ZzClawMenuItem, ZzClawNumberInput, ZzClawNumberInputOptions, ZzClawNumberInputState, ZzClawScrollable,
-    ZzClawSwitch, ZzClawUniformListScrollbar, activate_child_window, zzclaw_root,
+    ZzClawButton, ZzClawButtonVariant, ZzClawDropdownMenu, ZzClawInputShell, ZzClawInputState,
+    ZzClawMenuAnchor, ZzClawMenuItem, ZzClawNumberInput, ZzClawNumberInputOptions,
+    ZzClawNumberInputState, ZzClawScrollable, ZzClawSwitch, ZzClawUniformListScrollbar,
+    activate_child_window, zzclaw_root,
 };
-use rust_i18n::t;
 
 use crate::features::ZzClawTermApp;
 use crate::features::networktools::common::target_error_message;
@@ -83,7 +84,11 @@ pub struct HostScanWindow {
 }
 
 impl HostScanWindow {
-    pub fn new(app: Entity<ZzClawTermApp>, chrome: ChildWindowChrome, cx: &mut Context<Self>) -> Self {
+    pub fn new(
+        app: Entity<ZzClawTermApp>,
+        chrome: ChildWindowChrome,
+        cx: &mut Context<Self>,
+    ) -> Self {
         let app_subscription = cx.observe(&app, |this, app, cx| {
             this.sync_locale(cx);
             this.apply_target_request(&app, cx);

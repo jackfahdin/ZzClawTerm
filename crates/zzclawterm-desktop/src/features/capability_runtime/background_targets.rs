@@ -6,15 +6,15 @@ use crate::features::ZzClawTermApp;
 use crate::features::mcp::server::rpc_failure;
 use crate::features::session::SshSessionConfigBuildContext;
 use crate::features::session::remote_files::FileAccessPurpose;
+use sha2::{Digest, Sha256};
+use std::sync::Arc;
+use std::time::{Duration, Instant};
+use tokio_util::sync::CancellationToken;
 use zzclawterm_core::models::connection::{ConnectionType, SshProfile};
 use zzclawterm_core::models::sessions::SavedConnection;
 use zzclawterm_files::remote_file::RemoteFileService;
 use zzclawterm_mcp_protocol::{ExecutionTarget, RpcError};
 use zzclawterm_store::StoreDomain;
-use sha2::{Digest, Sha256};
-use std::sync::Arc;
-use std::time::{Duration, Instant};
-use tokio_util::sync::CancellationToken;
 
 pub(super) struct BackgroundTarget {
     connection: SavedConnection,
@@ -249,9 +249,9 @@ impl ZzClawTermApp {
 #[cfg(test)]
 mod tests {
     use super::validate_saved_target;
+    use serde_json::json;
     use zzclawterm_core::models::connection::{AiExecutionProfile, ConnectionType, SshProfile};
     use zzclawterm_core::models::sessions::SavedConnection;
-    use serde_json::json;
 
     #[test]
     fn saved_commands_enforce_ssh_and_execution_policy_while_files_remain_available() {

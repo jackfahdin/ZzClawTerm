@@ -2,16 +2,16 @@
 
 use super::frame_events::TerminalFrameSearchEvent;
 use super::frame_worker::TerminalFrameSession;
-use zzclawterm_terminal::search::TerminalBufferMatch;
-use zzclawterm_terminal::{
-    TerminalGridOccurrence, TerminalSearchDirection, TerminalSearchQuery, TerminalSearchRangeMode,
-    terminal_cell_count,
-};
 use std::collections::{HashMap, VecDeque};
 use std::hash::{Hash, Hasher};
 use std::ops::Range;
 use std::sync::Arc;
 use std::time::Instant;
+use zzclawterm_terminal::search::TerminalBufferMatch;
+use zzclawterm_terminal::{
+    TerminalGridOccurrence, TerminalSearchDirection, TerminalSearchQuery, TerminalSearchRangeMode,
+    terminal_cell_count,
+};
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct TerminalFrameSearchKey {

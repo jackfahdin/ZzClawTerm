@@ -1,14 +1,15 @@
 use gpui::{App, Entity, IntoElement, SharedString, Window, div, prelude::*, px, rgb};
+use rust_i18n::t;
+use std::rc::Rc;
 use zzclawterm_ui::icons::mono_icon;
 use zzclawterm_ui::markdown::{ZzClawMarkdown, ZzClawMarkdownImagePolicy};
 use zzclawterm_ui::sizing::UiMetrics;
 use zzclawterm_ui::text::{ZzClawTextState, ZzClawTextStyle};
 use zzclawterm_ui::{
-    ZzClawButton, ZzClawButtonVariant, ZzClawDocumentEditor, ZzClawDocumentEditorState, ZzClawDropdownMenu,
-    ZzClawIconButton, ZzClawMenuItem, ZzClawScrollable as _, ZzClawTabItem, ZzClawTabs, ZzClawTooltip, ThemePalette,
+    ThemePalette, ZzClawButton, ZzClawButtonVariant, ZzClawDocumentEditor,
+    ZzClawDocumentEditorState, ZzClawDropdownMenu, ZzClawIconButton, ZzClawMenuItem,
+    ZzClawScrollable as _, ZzClawTabItem, ZzClawTabs, ZzClawTooltip,
 };
-use rust_i18n::t;
-use std::rc::Rc;
 
 pub use crate::formatting::{
     FormatState, FormattingState, MarkdownCommand, MarkdownEditError, markdown_edit,
@@ -664,7 +665,8 @@ pub struct NoteBodyLayout {
         zzclawterm_ui::markdown::navigation::ZzClawMarkdownLayoutHandler,
     )>,
     pub surface_input: Option<NoteSurfaceInputHandler>,
-    pub fragment_handler: Option<zzclawterm_ui::markdown::navigation::ZzClawMarkdownFragmentHandler>,
+    pub fragment_handler:
+        Option<zzclawterm_ui::markdown::navigation::ZzClawMarkdownFragmentHandler>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

@@ -189,9 +189,9 @@ impl ZzClawTermApp {
             return;
         }
         self.ai
-            .set_settings_mcp_http_fixed_token(Some(zzclawterm_core::SecretString::new(hex::encode(
-                rand::random::<[u8; 32]>(),
-            ))));
+            .set_settings_mcp_http_fixed_token(Some(zzclawterm_core::SecretString::new(
+                hex::encode(rand::random::<[u8; 32]>()),
+            )));
         self.persist_ai_settings_now(cx);
         self.schedule_http_mcp(false, cx);
     }

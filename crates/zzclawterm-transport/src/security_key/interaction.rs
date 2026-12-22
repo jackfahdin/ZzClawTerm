@@ -9,14 +9,14 @@ use crate::{
     SshCredentialPrompt, SshCredentialPromptKind, SshCredentialPromptReason, SshCredentialProvider,
 };
 #[cfg(any(target_os = "linux", target_os = "macos", test))]
-use zzclawterm_core::SecretString;
-#[cfg(any(target_os = "linux", target_os = "macos", test))]
 use std::sync::mpsc;
 use std::sync::{
     Arc,
     atomic::{AtomicBool, Ordering},
 };
 use std::time::Instant;
+#[cfg(any(target_os = "linux", target_os = "macos", test))]
+use zzclawterm_core::SecretString;
 
 pub(super) struct Interaction {
     cancelled: Arc<AtomicBool>,

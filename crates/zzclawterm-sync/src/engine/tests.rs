@@ -1,11 +1,11 @@
 use crate::engine::{SyncReplica, prepare};
 use crate::protocol::{PendingPublication, PublicationId};
-use zzclawterm_core::sync_schema::{
-    SyncFieldId, SyncProjection, SyncResourceId, SyncScope, SyncValue, SyncValues,
-};
 use serde_json::json;
 use std::collections::BTreeMap;
 use uuid::Uuid;
+use zzclawterm_core::sync_schema::{
+    SyncFieldId, SyncProjection, SyncResourceId, SyncScope, SyncValue, SyncValues,
+};
 
 fn projection(name: &str, description: &str) -> SyncProjection {
     let mut projection = SyncProjection::default();

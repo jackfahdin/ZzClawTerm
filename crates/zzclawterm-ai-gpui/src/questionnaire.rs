@@ -1,9 +1,11 @@
 use std::rc::Rc;
 
 use gpui::{App, Entity, FontWeight, IntoElement, Window, div, prelude::*, rgb};
-use zzclawterm_ui::questionnaire::{ZzClawQuestionnaire, ZzClawQuestionnaireLabels, ZzClawQuestionnaireState};
-use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ThemePalette};
 use rust_i18n::t;
+use zzclawterm_ui::questionnaire::{
+    ZzClawQuestionnaire, ZzClawQuestionnaireLabels, ZzClawQuestionnaireState,
+};
+use zzclawterm_ui::{ThemePalette, ZzClawButton, ZzClawButtonVariant};
 
 pub type CancelQuestionnaireHandler = Rc<dyn Fn(&mut Window, &mut App)>;
 

@@ -2,12 +2,12 @@
 //! never contain these objects; legacy clients can safely ignore this prefix.
 use std::collections::BTreeMap;
 
-use zzclawterm_core::sync_schema::secrets::{EncryptedSecretValue, SecretReference};
-use zzclawterm_core::sync_schema::selection::CloudSyncCategory;
-use zzclawterm_core::sync_schema::{SECRET_KINDS, supports_field};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 use zeroize::Zeroizing;
+use zzclawterm_core::sync_schema::secrets::{EncryptedSecretValue, SecretReference};
+use zzclawterm_core::sync_schema::selection::CloudSyncCategory;
+use zzclawterm_core::sync_schema::{SECRET_KINDS, supports_field};
 
 use crate::engine::{ReplicaSnapshot, SyncError, SyncReplica};
 use crate::protocol::{PendingPublication, PublicationId};
@@ -208,9 +208,9 @@ mod tests {
     use super::{ExtensionPublication, fits_capacity, parse_path, path, valid_pending};
     use crate::engine::SyncReplica;
     use crate::protocol::{PendingPublication, PublicationId};
-    use zzclawterm_core::sync_schema::{SyncProjection, SyncScope};
     use serde_json::json;
     use uuid::Uuid;
+    use zzclawterm_core::sync_schema::{SyncProjection, SyncScope};
 
     #[test]
     fn extension_names_cannot_be_parsed_as_released_publications() {
@@ -297,10 +297,10 @@ mod tests {
 mod authorization_tests {
     use super::ExtensionPublication;
     use crate::engine::SyncReplica;
-    use zzclawterm_core::sync_schema::SyncResourceId;
-    use zzclawterm_core::sync_schema::secrets::{EncryptedSecretValue, SecretReference};
     use std::collections::BTreeMap;
     use uuid::Uuid;
+    use zzclawterm_core::sync_schema::SyncResourceId;
+    use zzclawterm_core::sync_schema::secrets::{EncryptedSecretValue, SecretReference};
 
     #[test]
     fn reserving_a_ticket_excludes_unreferenced_secrets_from_disabled_categories() {

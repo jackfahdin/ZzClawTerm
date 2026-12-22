@@ -384,7 +384,9 @@ impl ZzClawTermApp {
                                                 .font_family(
                                                     crate::features::shell::gpui_code_font_family(),
                                                 )
-                                                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
+                                                .text_size(
+                                                    zzclawterm_ui::typography::UI_CAPTION_REMS,
+                                                )
                                                 .line_height(gpui::rems(0.875))
                                                 .text_color(rgb(palette.text_muted))
                                                 .truncate()

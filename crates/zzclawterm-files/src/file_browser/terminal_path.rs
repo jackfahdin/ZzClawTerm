@@ -153,8 +153,8 @@ mod tests {
     #[test]
     #[ignore = "requires an installed WSL distribution with Bash"]
     fn wsl_bash_receives_browser_paths_as_single_literal_arguments() {
-        use zzclawterm_transport::directory_command::{DirectoryShell, quote_path_for_shell};
         use std::process::Command;
+        use zzclawterm_transport::directory_command::{DirectoryShell, quote_path_for_shell};
 
         let probe = Command::new("wsl.exe")
             .args(["--exec", "printenv", "WSL_DISTRO_NAME"])

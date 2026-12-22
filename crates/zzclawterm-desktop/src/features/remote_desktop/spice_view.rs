@@ -1,10 +1,10 @@
 use crate::features::ZzClawTermApp;
 use gpui::prelude::{FluentBuilder, ParentElement, Styled};
 use gpui::{Context, Div, div, px, rgb};
+use rust_i18n::t;
 use zzclawterm_remote_desktop::spice::keyboard::GuestShortcut;
 use zzclawterm_remote_desktop::spice::protocol::SpiceTransferState;
 use zzclawterm_ui::{ZzClawButton, ZzClawDropdownMenu, ZzClawMenuItem};
-use rust_i18n::t;
 
 impl ZzClawTermApp {
     pub(super) fn spice_toolbar(&self, id: &str, cx: &mut Context<Self>) -> Option<Div> {

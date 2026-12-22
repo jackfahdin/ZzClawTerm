@@ -1,9 +1,9 @@
 use gpui::TestAppContext;
+use serde_json::json;
 use zzclawterm_core::models::credentials::{PasswordUpdate, SavedPassword};
 use zzclawterm_core::models::sessions::SavedConnection;
 use zzclawterm_files::ftp::FtpLogin;
 use zzclawterm_store::StoreDomain;
-use serde_json::json;
 
 use crate::features::connections::connection_runtime::test_connection::credentials::ftp_login_from_draft;
 use crate::features::test_support::app_with_visible_local_session;

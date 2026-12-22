@@ -7,14 +7,16 @@ use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
 use futures::channel::oneshot;
+use wasmtime::component::{Component, Linker};
+use wasmtime::{
+    Config, Engine, ResourceLimiter, Store, StoreLimits, StoreLimitsBuilder, UpdateDeadline,
+};
 use zzclawterm_core::plugins::invocation::{
     ActionInput, ActionResult, ParameterValue, validate_result,
 };
 use zzclawterm_core::plugins::manifest::{PluginManifest, ResultKind};
-use zzclawterm_core::plugins::{API_VERSION, API_VERSION_PARTS, ErrorCode, PluginError, PluginResult};
-use wasmtime::component::{Component, Linker};
-use wasmtime::{
-    Config, Engine, ResourceLimiter, Store, StoreLimits, StoreLimitsBuilder, UpdateDeadline,
+use zzclawterm_core::plugins::{
+    API_VERSION, API_VERSION_PARTS, ErrorCode, PluginError, PluginResult,
 };
 
 mod bindings {

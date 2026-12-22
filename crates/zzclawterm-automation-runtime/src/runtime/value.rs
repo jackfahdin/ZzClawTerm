@@ -1,10 +1,10 @@
 use crate::expect::{MatchResult, Pattern};
 use crate::host::{AutomationError, ErrorKind};
-use zzclawterm_core::automation::{SecretRef, SessionHandle};
 use std::sync::{
     Arc,
     atomic::{AtomicUsize, Ordering},
 };
+use zzclawterm_core::automation::{SecretRef, SessionHandle};
 
 pub(super) struct Memory {
     used: AtomicUsize,

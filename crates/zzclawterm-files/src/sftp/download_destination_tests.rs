@@ -309,11 +309,12 @@ fn cancelled_explicit_download_never_probes_or_falls_back_to_another_backend() -
 {
     let listener = std::net::TcpListener::bind("127.0.0.1:0")?;
     listener.set_nonblocking(true)?;
-    let remote = crate::remote_file::RemoteFileService::new(zzclawterm_transport::SshSessionConfig {
-        host: "127.0.0.1".into(),
-        port: listener.local_addr()?.port(),
-        ..Default::default()
-    });
+    let remote =
+        crate::remote_file::RemoteFileService::new(zzclawterm_transport::SshSessionConfig {
+            host: "127.0.0.1".into(),
+            port: listener.local_addr()?.port(),
+            ..Default::default()
+        });
     let root = tempfile::tempdir()?;
     let path = root.path().join("file");
     let destination = SftpDownloadDestination::prepare(&path, false)?;

@@ -4,9 +4,9 @@ use std::collections::{BTreeSet, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use zzclawterm_i18n::{SharedCatalogBackend, available_locales, preload};
 use regex::Regex;
 use rust_i18n::Backend;
+use zzclawterm_i18n::{SharedCatalogBackend, available_locales, preload};
 
 fn rust_sources(root: &Path) -> Vec<PathBuf> {
     let mut files = Vec::new();

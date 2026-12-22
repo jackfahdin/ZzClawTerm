@@ -11,9 +11,9 @@ use crate::features::test_support::{
 use gpui::{
     App, AppContext as _, Entity, KeyDownEvent, Keystroke, TestAppContext, VisualTestContext,
 };
+use std::time::{Duration, Instant};
 use zzclawterm_core::test_support::TestTempDir;
 use zzclawterm_files::sftp::RemoteFilePath;
-use std::time::{Duration, Instant};
 
 fn workspace(
     cx: &mut TestAppContext,
@@ -226,8 +226,8 @@ fn local_properties_load_from_the_captured_pane_without_changing_the_sidebar(
         workspace: workspace.clone(),
         width: 900.,
     });
-    let (_, cx) =
-        cx.add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx));
+    let (_, cx) = cx
+        .add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx));
     draw_file_manager(cx);
     let sidebar_path = cx.read(|cx| app.read(cx).transfer.browser_view().path.to_string());
     cx.update(|window, cx| {
@@ -284,8 +284,8 @@ fn reopening_properties_drops_the_previous_request_and_loading_errors_stay_in_th
         workspace: workspace.clone(),
         width: 900.,
     });
-    let (_, cx) =
-        cx.add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx));
+    let (_, cx) = cx
+        .add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx));
     draw_file_manager(cx);
     let selection = |name: &str| crate::features::file_manager::operations::FileManagerSelection {
         endpoint: PaneEndpoint::Local,
@@ -581,8 +581,8 @@ fn context_action_bar_copy_keeps_the_original_selection_after_focus_changes(
         workspace: workspace.clone(),
         width: 900.,
     });
-    let (_, cx) =
-        cx.add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx));
+    let (_, cx) = cx
+        .add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx));
     draw_file_manager(cx);
     let row = cx.debug_bounds("file-manager-row-left-alpha").unwrap();
     cx.simulate_mouse_down(row.center(), MouseButton::Right, Modifiers::none());
@@ -639,8 +639,8 @@ fn source_dropdown_switches_a_narrow_pane_and_releases_the_workspace(cx: &mut Te
         workspace: workspace.clone(),
         width: 900.,
     });
-    let (_, cx) =
-        cx.add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx));
+    let (_, cx) = cx
+        .add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx));
     draw_file_manager(cx);
     let source = cx.debug_bounds("file-manager-source-left").unwrap();
     cx.simulate_click(
@@ -677,8 +677,8 @@ fn search_opens_on_typing_and_escape_clears_then_restores_list_focus(cx: &mut Te
         workspace: workspace.clone(),
         width: 900.,
     });
-    let (_, cx) =
-        cx.add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx));
+    let (_, cx) = cx
+        .add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx));
     draw_file_manager(cx);
     cx.update(|window, cx| {
         workspace.update(cx, |state, cx| state.focus_pane(PaneId::Left, window, cx))
@@ -743,8 +743,8 @@ fn f2_opens_rename_while_search_input_is_focused(cx: &mut TestAppContext) {
         workspace: workspace.clone(),
         width: 900.,
     });
-    let (_, cx) =
-        cx.add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx));
+    let (_, cx) = cx
+        .add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx));
     draw_file_manager(cx);
     // The fixture window does not trigger the workspace's initial
     // listing on its own; navigate the left pane explicitly, like the
@@ -872,8 +872,8 @@ fn f2_opens_rename_while_path_input_is_focused(cx: &mut TestAppContext) {
         workspace: workspace.clone(),
         width: 900.,
     });
-    let (_, cx) =
-        cx.add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx));
+    let (_, cx) = cx
+        .add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx));
     draw_file_manager(cx);
     // The fixture window does not trigger the workspace's initial
     // listing on its own; navigate the left pane explicitly, like the
@@ -930,8 +930,8 @@ fn f2_with_modifier_keys_does_not_open_rename(cx: &mut TestAppContext) {
         workspace: workspace.clone(),
         width: 900.,
     });
-    let (_, cx) =
-        cx.add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx));
+    let (_, cx) = cx
+        .add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx));
     draw_file_manager(cx);
     // The fixture window does not trigger the workspace's initial
     // listing on its own; navigate the left pane explicitly, like the
@@ -986,8 +986,8 @@ fn f2_without_selection_does_not_open_rename(cx: &mut TestAppContext) {
         workspace: workspace.clone(),
         width: 900.,
     });
-    let (_, cx) =
-        cx.add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx));
+    let (_, cx) = cx
+        .add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx));
     draw_file_manager(cx);
     // The fixture window does not trigger the workspace's initial
     // listing on its own; navigate the left pane explicitly, like the
@@ -1040,8 +1040,8 @@ fn f2_keeps_search_text_while_rename_dialog_is_open(cx: &mut TestAppContext) {
         workspace: workspace.clone(),
         width: 900.,
     });
-    let (_, cx) =
-        cx.add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx));
+    let (_, cx) = cx
+        .add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx));
     draw_file_manager(cx);
     // The fixture window does not trigger the workspace's initial
     // listing on its own; navigate the left pane explicitly, like the
@@ -1236,8 +1236,8 @@ fn breadcrumb_popup_mouse_and_keyboard_navigation_keep_the_original_path(cx: &mu
         workspace: workspace.clone(),
         width: 900.,
     });
-    let (_, cx) =
-        cx.add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx));
+    let (_, cx) = cx
+        .add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx));
     for keyboard in [false, true] {
         cx.update(|window, cx| {
             workspace.update(cx, |state, cx| {
@@ -1288,8 +1288,8 @@ fn editing_a_restored_path_resolves_home_without_navigating_and_expands_tilde(
         workspace: workspace.clone(),
         width: 900.,
     });
-    let (_, cx) =
-        cx.add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx));
+    let (_, cx) = cx
+        .add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx));
     draw_file_manager(cx);
     cx.update(|window, cx| {
         workspace.update(cx, |state, cx| {
@@ -1362,8 +1362,8 @@ fn parent_listing_reveals_selected_directory_after_list_layout(cx: &mut TestAppC
         workspace: workspace.clone(),
         width: 900.,
     });
-    let (_, cx) =
-        cx.add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx));
+    let (_, cx) = cx
+        .add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx));
     draw_file_manager(cx);
     let row = cx.debug_bounds("file-manager-row-left-item1500").unwrap();
     cx.read(|cx| {
@@ -1558,8 +1558,8 @@ fn either_pane_swap_button_keeps_search_selection_and_focus_with_the_source(
         workspace: workspace.clone(),
         width: 900.,
     });
-    let (_, cx) =
-        cx.add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx));
+    let (_, cx) = cx
+        .add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx));
     draw_file_manager(cx);
 
     for (clicked, selector) in [
@@ -1714,8 +1714,8 @@ fn rendered_context_menu_keeps_multi_selection_and_activates_the_clicked_pane(
         workspace: workspace.clone(),
         width: 900.,
     });
-    let (_, cx) =
-        cx.add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx));
+    let (_, cx) = cx
+        .add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx));
     draw_file_manager(cx);
     let left = cx.debug_bounds("file-manager-row-left-alpha").unwrap();
     assert_eq!(left.size.height, gpui::px(30.));
@@ -1789,8 +1789,8 @@ fn system_file_drop_on_an_offline_adb_pane_paints_a_localized_error_notification
         workspace: workspace.clone(),
         width: 900.,
     });
-    let (_, cx) =
-        cx.add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx));
+    let (_, cx) = cx
+        .add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx));
     cx.update(|window, cx| {
         app.update(cx, |app, _| {
             app.shell
@@ -1862,8 +1862,8 @@ fn system_file_drop_on_a_directory_row_uses_its_local_identity_and_actual_destin
         workspace: workspace.clone(),
         width: 900.,
     });
-    let (_, cx) =
-        cx.add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx));
+    let (_, cx) = cx
+        .add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx));
     cx.update(|window, cx| {
         app.update(cx, |app, cx| {
             app.shell
@@ -2060,8 +2060,8 @@ fn path_completion_fills_without_navigating_then_enters_and_escapes_in_two_steps
         workspace: workspace.clone(),
         width: 900.,
     });
-    let (_, cx) =
-        cx.add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx));
+    let (_, cx) = cx
+        .add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx));
     draw_file_manager(cx);
     cx.update(|window, cx| {
         workspace.update(cx, |state, cx| {

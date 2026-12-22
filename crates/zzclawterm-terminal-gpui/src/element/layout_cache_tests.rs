@@ -11,12 +11,13 @@ use zzclawterm_terminal::selection::{
 use zzclawterm_terminal::{ShellInputLineKind, TerminalScreen, TerminalSnapshot};
 
 use super::{
-    ZzClawTerminalElement, ZzClawTerminalLayoutCache, TERMINAL_LAYOUT_CACHE_ROW_CAP,
-    TERMINAL_LAYOUT_CACHE_ROW_ORDER_MIN_COMPACT, TerminalGridSelection, TerminalKeywordLayoutState,
-    TerminalLineDecorations, TerminalRowBackgroundRange, TerminalRowDecorationRange,
-    TerminalRowTextDecorations, append_padded_wide_cells, append_terminal_glyph_span,
-    hash_styled_spans, pad_wide_cells, push_dynamic_decoration_backgrounds,
-    push_dynamic_link_underlines, push_dynamic_selection_background, push_terminal_zebra_stripes,
+    TERMINAL_LAYOUT_CACHE_ROW_CAP, TERMINAL_LAYOUT_CACHE_ROW_ORDER_MIN_COMPACT,
+    TerminalGridSelection, TerminalKeywordLayoutState, TerminalLineDecorations,
+    TerminalRowBackgroundRange, TerminalRowDecorationRange, TerminalRowTextDecorations,
+    ZzClawTerminalElement, ZzClawTerminalLayoutCache, append_padded_wide_cells,
+    append_terminal_glyph_span, hash_styled_spans, pad_wide_cells,
+    push_dynamic_decoration_backgrounds, push_dynamic_link_underlines,
+    push_dynamic_selection_background, push_terminal_zebra_stripes,
     terminal_background_ranges_for_cells, terminal_background_ranges_for_spans,
     terminal_cursor_cell_hidden, terminal_glyph_decorations_needed,
     terminal_keyword_background_ranges, terminal_layout_height_px, terminal_layout_prefetch_row,

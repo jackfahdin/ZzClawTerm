@@ -1,11 +1,11 @@
 use std::rc::Rc;
 
 use gpui::{Context, Entity, IntoElement, div, prelude::*, rgb};
+use rust_i18n::t;
 use zzclawterm_core::ai::harness::{AgentRunStatus, AgentVerificationStatus};
 use zzclawterm_ui::questionnaire::{
     ZzClawQuestionnaireEvent, ZzClawQuestionnaireItem, ZzClawQuestionnaireState,
 };
-use rust_i18n::t;
 
 use super::texts::TextOwner;
 use super::{AiPanel, AiPanelSnapshot};
@@ -87,19 +87,21 @@ impl AiPanel {
             && let Some(call_id) = view.call_id
         {
             let app = self.app.clone();
-            card = card.child(zzclawterm_ai_gpui::questionnaire::native_questionnaire_card(
-                palette,
-                state,
-                Rc::new(move |window, cx| {
-                    let _ = app.update(cx, |app, cx| {
-                        if !app.ai.native_question_matches(&view.run_id, &call_id) {
-                            return;
-                        }
-                        app.cancel_ai_chat(cx);
-                        app.focus_text_input_if_present("ai.chat.prompt", window, cx);
-                    });
-                }),
-            ));
+            card = card.child(
+                zzclawterm_ai_gpui::questionnaire::native_questionnaire_card(
+                    palette,
+                    state,
+                    Rc::new(move |window, cx| {
+                        let _ = app.update(cx, |app, cx| {
+                            if !app.ai.native_question_matches(&view.run_id, &call_id) {
+                                return;
+                            }
+                            app.cancel_ai_chat(cx);
+                            app.focus_text_input_if_present("ai.chat.prompt", window, cx);
+                        });
+                    }),
+                ),
+            );
         }
         card
     }

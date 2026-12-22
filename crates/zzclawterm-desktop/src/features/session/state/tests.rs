@@ -20,16 +20,18 @@ use crate::models::{
 use crate::temporary_ssh_link::TemporaryLinkProtocol;
 use crate::test_support::{TestConfigDir, blocking_test_store};
 use gpui::{AppContext as _, TestAppContext};
+use std::path::Path;
+use std::sync::{Arc, mpsc};
+use std::time::Instant;
 use zzclawterm_core::AiExecutionProfile;
-use zzclawterm_files::remote_file::{RemoteFileBackendPreference, RemoteFileBackendPreferenceStore};
+use zzclawterm_files::remote_file::{
+    RemoteFileBackendPreference, RemoteFileBackendPreferenceStore,
+};
 use zzclawterm_transport::{
     LocalSessionConfig, SessionEvent, SessionKind, SessionManager, SshAgentPrompt,
     SshAgentPromptPhase, SshCredentialPrompt, SshCredentialPromptKind, SshCredentialPromptReason,
     SshHostKey, SshKeyboardInteractivePrompt, SshKeyboardInteractiveRequest, SshSessionConfig,
 };
-use std::path::Path;
-use std::sync::{Arc, mpsc};
-use std::time::Instant;
 
 mod encoding;
 mod failure_page;

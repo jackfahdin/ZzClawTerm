@@ -28,12 +28,12 @@ impl Render for FocusHost {
 #[test]
 fn mstsc_launch_result_updates_usage_only_on_success_and_never_registers_a_session() {
     use crate::platform::mstsc::MstscError;
-    use zzclawterm_store::StoreDomain;
     use std::sync::{
         Arc,
         atomic::{AtomicBool, Ordering},
     };
     use std::time::{Duration, Instant};
+    use zzclawterm_store::StoreDomain;
 
     for succeeds in [true, false] {
         let root = TestConfigDir::new("zzclawterm-mstsc-launch-result");

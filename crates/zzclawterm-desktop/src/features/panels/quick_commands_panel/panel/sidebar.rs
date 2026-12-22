@@ -558,7 +558,10 @@ mod tests {
         items.iter().map(ZzClawMenuItem::test_label).collect()
     }
 
-    fn stored_selected_category(app: &gpui::Entity<ZzClawTermApp>, cx: &mut TestAppContext) -> String {
+    fn stored_selected_category(
+        app: &gpui::Entity<ZzClawTermApp>,
+        cx: &mut TestAppContext,
+    ) -> String {
         cx.update_entity(app, |app, _| {
             app.store_blocking_client()
                 .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {

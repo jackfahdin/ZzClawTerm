@@ -2,16 +2,16 @@ use super::transfer_wire::TransferWire;
 use crate::features::ZzClawTermApp;
 use crate::models::{TransferJobKind, TransferJobState, TransferJobStatus};
 use gpui::{Context, PathPromptOptions, SharedString, Window};
-use zzclawterm_files::sftp_transfer_types::SftpTransferProgress;
-use zzclawterm_transport::SessionKind;
-use zzclawterm_transport::xymodem::{
-    XymodemAction, XymodemError, XymodemOptions, XymodemProgress, XymodemProtocol, XymodemSender,
-};
 use rust_i18n::t;
 use std::path::PathBuf;
 use std::sync::mpsc;
 use std::thread;
 use std::time::{Duration, Instant};
+use zzclawterm_files::sftp_transfer_types::SftpTransferProgress;
+use zzclawterm_transport::SessionKind;
+use zzclawterm_transport::xymodem::{
+    XymodemAction, XymodemError, XymodemOptions, XymodemProgress, XymodemProtocol, XymodemSender,
+};
 
 pub(super) struct XymodemSessionState {
     worker: XymodemWorker,
@@ -575,8 +575,8 @@ fn xymodem_job_failure(error: XymodemError) -> XymodemJobFailure {
 mod tests {
     use super::{XymodemWorker, xymodem_job_failure};
     use crate::test_support::TestConfigDir;
-    use zzclawterm_transport::xymodem::{XymodemError, XymodemProtocol};
     use std::fs;
+    use zzclawterm_transport::xymodem::{XymodemError, XymodemProtocol};
 
     #[test]
     fn protocol_worker_can_stop_and_restart_without_retaining_file_handles() {

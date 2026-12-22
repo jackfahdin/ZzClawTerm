@@ -9,7 +9,9 @@ use gpui_kit::component::input::{
     InputEvent, InputState, MaskPattern, NumberInput, NumberInputEvent, NumberStep, StepAction,
 };
 
-use crate::input_focus::{preserve_zzclaw_input_focus_on_pointer_down, register_zzclaw_input_focus};
+use crate::input_focus::{
+    preserve_zzclaw_input_focus_on_pointer_down, register_zzclaw_input_focus,
+};
 use crate::sizing::form_control_size;
 use crate::theme_bridge::input_surface_color;
 
@@ -514,8 +516,8 @@ mod tests {
     use gpui_kit::component::input::{Paste, SelectAll};
 
     use super::{
-        ZzClawNumberInput, ZzClawNumberInputEvent, ZzClawNumberInputOptions, ZzClawNumberInputState,
-        ZzClawNumberStep, committed_number_text, stepped_number_text,
+        ZzClawNumberInput, ZzClawNumberInputEvent, ZzClawNumberInputOptions,
+        ZzClawNumberInputState, ZzClawNumberStep, committed_number_text, stepped_number_text,
     };
     use crate::sizing::{ZZCLAW_FORM_CONTROL_HEIGHT_PX, form_control_size};
 
@@ -540,7 +542,10 @@ mod tests {
         cx: &'a mut TestAppContext,
         value: &str,
         options: ZzClawNumberInputOptions,
-    ) -> (gpui::Entity<ZzClawNumberInputState>, &'a mut VisualTestContext) {
+    ) -> (
+        gpui::Entity<ZzClawNumberInputState>,
+        &'a mut VisualTestContext,
+    ) {
         cx.update(gpui_kit::init);
         let (fixture, cx) = cx.add_window_view(|_, cx| NumberBehaviorFixture {
             field: cx.new(|cx| ZzClawNumberInputState::new(cx, value.to_string(), options)),
@@ -773,8 +778,8 @@ mod tests {
             };
             assert_eq!(events.borrow()[0], expected_event);
             assert!(events.borrow().iter().all(|event| match event {
-                ZzClawNumberInputEvent::Changed(value) | ZzClawNumberInputEvent::Submitted(value) =>
-                    value == expected,
+                ZzClawNumberInputEvent::Changed(value)
+                | ZzClawNumberInputEvent::Submitted(value) => value == expected,
                 ZzClawNumberInputEvent::Stepped(_) => false,
             }));
         }
@@ -960,7 +965,9 @@ mod tests {
 
     #[test]
     fn stepped_number_increments_decrements_and_clamps() {
-        let options = ZzClawNumberInputOptions::default().range(1.0, 10.0).step(2.0);
+        let options = ZzClawNumberInputOptions::default()
+            .range(1.0, 10.0)
+            .step(2.0);
 
         assert_eq!(
             stepped_number_text("3", ZzClawNumberStep::Increment, &options),
@@ -978,7 +985,9 @@ mod tests {
 
     #[test]
     fn stepped_number_starts_from_bounds_for_invalid_text() {
-        let options = ZzClawNumberInputOptions::default().range(1.0, 10.0).step(2.0);
+        let options = ZzClawNumberInputOptions::default()
+            .range(1.0, 10.0)
+            .step(2.0);
 
         assert_eq!(
             stepped_number_text("", ZzClawNumberStep::Increment, &options),
@@ -992,7 +1001,9 @@ mod tests {
 
     #[test]
     fn committed_number_allows_empty_and_invalid_draft_text() {
-        let options = ZzClawNumberInputOptions::default().range(1.0, 10.0).step(2.0);
+        let options = ZzClawNumberInputOptions::default()
+            .range(1.0, 10.0)
+            .step(2.0);
 
         assert_eq!(committed_number_text("", &options), "");
         assert_eq!(committed_number_text("nope", &options), "nope");

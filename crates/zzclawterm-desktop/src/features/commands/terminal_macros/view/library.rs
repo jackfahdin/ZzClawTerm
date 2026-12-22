@@ -2,12 +2,12 @@ use gpui::{
     AnyElement, Context, FontWeight, IntoElement, SharedString, Window, div, prelude::*, px, rgb,
     svg,
 };
+use rust_i18n::t;
 use zzclawterm_core::terminal_macro::TerminalMacro;
 use zzclawterm_ui::{
-    ZzClawButtonVariant, ZzClawConfirmDialog, ZzClawDialogFooter, ZzClawDialogWindowExt as _, ZzClawDropdownMenu,
-    ZzClawMenuItem, ZzClawScrollable as _, ZzClawSelectOption, ZzClawTooltip,
+    ZzClawButtonVariant, ZzClawConfirmDialog, ZzClawDialogFooter, ZzClawDialogWindowExt as _,
+    ZzClawDropdownMenu, ZzClawMenuItem, ZzClawScrollable as _, ZzClawSelectOption, ZzClawTooltip,
 };
-use rust_i18n::t;
 
 use super::{button, field_label, footer};
 use crate::features::commands::automation::{AutomationKind, AutomationPage};

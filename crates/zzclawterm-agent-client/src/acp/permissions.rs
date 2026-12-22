@@ -3,8 +3,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
 use futures::channel::oneshot;
-use zzclawterm_core::ai::external_agents::AcpPermissionView;
 use serde_json::{Value, json};
+use zzclawterm_core::ai::external_agents::AcpPermissionView;
 
 #[derive(Clone)]
 pub struct AgentPermissionRequest {

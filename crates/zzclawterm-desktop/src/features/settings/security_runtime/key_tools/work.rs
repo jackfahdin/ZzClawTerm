@@ -235,11 +235,11 @@ fn write_key(
 mod tests {
     use super::super::super::jobs::SecurityStoreLocation;
     use super::{Failure, Operation, Request, validate, write_key};
+    use std::sync::atomic::AtomicBool;
     use zzclawterm_store::{ConnectionStore, StoreRuntime};
     use zzclawterm_transport::ssh_keys::{
         SshKeyAlgorithm, SshPrivateKeyFormat, derive_public_key_for_copy,
     };
-    use std::sync::atomic::AtomicBool;
 
     #[test]
     fn failed_file_export_keeps_the_same_encrypted_key_for_retry() {

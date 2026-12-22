@@ -7,11 +7,6 @@ mod ui;
 
 use super::file_operations::FileOperationEndpoint;
 use crate::blocking_jobs::{BlockingJobScheduler, JobHandle, JobOutcome};
-use zzclawterm_files::file_browser::listing::{
-    FileBrowserSortColumn, FileBrowserSortDirection, compare_entries,
-};
-use zzclawterm_files::file_browser::{FileBrowserService, browse::BrowseEvent};
-use zzclawterm_files::sftp::{RemoteFilePath, SftpFileEntry, SftpTransferControl};
 use std::collections::{HashMap, HashSet};
 use std::sync::{
     Arc, Mutex, Weak,
@@ -19,6 +14,11 @@ use std::sync::{
 };
 use std::time::{Duration, Instant};
 use tokio::sync::watch;
+use zzclawterm_files::file_browser::listing::{
+    FileBrowserSortColumn, FileBrowserSortDirection, compare_entries,
+};
+use zzclawterm_files::file_browser::{FileBrowserService, browse::BrowseEvent};
+use zzclawterm_files::sftp::{RemoteFilePath, SftpFileEntry, SftpTransferControl};
 
 #[derive(Clone, PartialEq, Eq, Hash)]
 pub(in crate::features) struct DirectoryKey {

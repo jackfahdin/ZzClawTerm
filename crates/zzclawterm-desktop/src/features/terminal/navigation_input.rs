@@ -1,10 +1,10 @@
 //! Session-owned navigation evidence; it grants no shell editing capability.
 
+use zeroize::Zeroize;
 use zzclawterm_terminal::command_navigation::{
     CommandSubmissionEvidence, command_submission_evidence, visible_shell_prompt,
 };
 use zzclawterm_terminal::{TerminalLineId, TerminalSnapshot};
-use zeroize::Zeroize;
 
 use crate::features::ZzClawTermApp;
 use crate::models::SessionLaunchConfig;

@@ -1,8 +1,8 @@
 //! Unix integration fixture; never enabled by application builds.
-use zzclawterm_core::plugins::native::NativeLaunch;
 use std::os::unix::fs::symlink;
 use std::path::Path;
 use std::sync::Arc;
+use zzclawterm_core::plugins::native::NativeLaunch;
 
 pub fn peer() -> NativeLaunch {
     let directory = Arc::new(tempfile::tempdir().unwrap());

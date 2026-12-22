@@ -8,6 +8,10 @@ use crate::features::mcp::server::rpc_failure;
 use crate::features::terminal::ai_execution::TerminalExecutionEvent;
 use crate::models::SessionLaunchConfig;
 use gpui::Context;
+use serde_json::Value;
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+use tokio::sync::{mpsc, oneshot};
+use tokio_util::sync::CancellationToken;
 use zzclawterm_core::capabilities::CapabilityScope;
 use zzclawterm_core::capabilities::stream_output::StreamOutput;
 use zzclawterm_core::models::connection::AiExecutionProfile;
@@ -18,10 +22,6 @@ use zzclawterm_mcp_protocol::{
 };
 use zzclawterm_terminal::recording_sanitizer::RecordingSanitizer;
 use zzclawterm_transport::ssh_execution::streaming::{SshExecEvent, stream_ssh_command};
-use serde_json::Value;
-use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
-use tokio::sync::{mpsc, oneshot};
-use tokio_util::sync::CancellationToken;
 
 pub(super) struct TerminalJob {
     pub mcp_owned: bool,
@@ -392,7 +392,8 @@ impl ZzClawTermApp {
         }
         if matches!(
             request.tool.as_str(),
-            zzclawterm_mcp_protocol::tool::TERMINAL_POLL | zzclawterm_mcp_protocol::tool::TERMINAL_STOP
+            zzclawterm_mcp_protocol::tool::TERMINAL_POLL
+                | zzclawterm_mcp_protocol::tool::TERMINAL_STOP
         ) {
             let id = request.arguments.get("jobId")?.as_str()?;
             let job = self.mcp.capabilities.terminal_executions.jobs.get(id)?;
@@ -1201,9 +1202,9 @@ mod tests {
         TerminalExecutionState, TerminalJob, decode_utf8,
     };
     use crate::features::terminal::ai_execution::TerminalExecutionEvent;
-    use zzclawterm_mcp_protocol::{TerminalJobStatus, TerminalProcessState};
     use std::time::Duration;
     use tokio_util::sync::CancellationToken;
+    use zzclawterm_mcp_protocol::{TerminalJobStatus, TerminalProcessState};
 
     #[test]
     fn background_terminal_summary_is_emitted_once_and_silent_keeps_poll_output() {

@@ -30,6 +30,7 @@ mod tree_runtime;
 
 use crate::features::ZzClawTermApp;
 use crate::features::session::remote_files::FileAccessPurpose;
+use std::sync::Arc;
 use zzclawterm_files::file_browser::FileBrowserService;
 use zzclawterm_files::remote_file::{
     RemoteFileBackendKind, RemoteFileBackendPreference, RemoteFileBackendPreferenceStore,
@@ -37,7 +38,6 @@ use zzclawterm_files::remote_file::{
 };
 use zzclawterm_store::{StoreBlockingClient, StoreDomain};
 use zzclawterm_transport::SshSessionConfig;
-use std::sync::Arc;
 
 #[derive(Clone)]
 pub(in crate::features) struct FileTransferSession {

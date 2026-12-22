@@ -1,4 +1,5 @@
 //! Product-pinned PKCS#8 and CBC acceptance checks. No private fixtures are committed.
+use std::{fs, path::PathBuf, sync::Arc, time::Duration};
 use zzclawterm_core::SecretString;
 use zzclawterm_transport::ssh_execution::exec_ssh_command;
 use zzclawterm_transport::ssh_keys::{PublicKeyCopyError, derive_public_key_for_copy};
@@ -6,7 +7,6 @@ use zzclawterm_transport::{
     SshAlgorithmMode, SshAlgorithmPreferences, SshHostKey, SshHostKeyDecision, SshHostKeyVerifier,
     SshKeyAuthConfig, SshSessionConfig,
 };
-use std::{fs, path::PathBuf, sync::Arc, time::Duration};
 
 fn root() -> PathBuf {
     PathBuf::from(std::env::var_os("GM_EXT_FIXTURES").unwrap())

@@ -739,11 +739,9 @@ mod tests {
             div().w(px(self.width)).h(px(400.)).child(
                 ZzClawSettingsLayout::new(
                     "fixture",
-                    [ZzClawSettingsNavGroup::standalone([ZzClawSettingsNavItem::new(
-                        "models",
-                        "Models",
-                        "icons/settings.svg",
-                    )])],
+                    [ZzClawSettingsNavGroup::standalone([
+                        ZzClawSettingsNavItem::new("models", "Models", "icons/settings.svg"),
+                    ])],
                     "models",
                     div().h(px(1200.)),
                 )

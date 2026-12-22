@@ -1,9 +1,9 @@
 //! Process-wide Android cleanup, after workspace users have stopped.
 
 use gpui::{AppContext as _, Task};
+use std::time::{Duration, Instant};
 use zzclawterm_android::adb::server::AdbServerShutdown;
 use zzclawterm_android::devices::{DeviceServiceShutdown, SharedDeviceService};
-use std::time::{Duration, Instant};
 
 const SHUTDOWN_TIMEOUT: Duration = Duration::from_secs(2);
 
@@ -77,13 +77,13 @@ mod tests {
     use crate::app_shell::{AppShellStartup, DesktopController};
     use crate::test_support::{TestAppCleanup, TestConfigDir};
     use gpui::{AppContext as _, TestAppContext};
-    use zzclawterm_core::{AppRuntime, RuntimeMode};
     use std::sync::{
         Arc,
         atomic::{AtomicBool, Ordering},
         mpsc,
     };
     use std::time::Duration;
+    use zzclawterm_core::{AppRuntime, RuntimeMode};
 
     #[test]
     fn process_cleanup_yields_the_ui_thread_until_the_background_owner_finishes() {

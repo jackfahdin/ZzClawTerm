@@ -6,11 +6,11 @@ use crate::sftp_transfer_types::{
     SftpDuplicateDecision, SftpDuplicatePolicy, SftpDuplicateRequest, SftpPathTransferOptions,
     SftpTransferDirection, SftpTransferOptions, SftpTransferProgress, SftpTransferSummary,
 };
-use zzclawterm_transport::{SshMultiplexHandle, SshSessionConfig};
 use std::collections::HashSet;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
+use zzclawterm_transport::{SshMultiplexHandle, SshSessionConfig};
 
 pub(crate) mod copy_inventory;
 pub(crate) mod copy_progress;
@@ -3236,8 +3236,10 @@ mod tests {
     #[test]
     fn shell_download_jobs_reserve_renamed_targets_before_commit() -> anyhow::Result<()> {
         for names in [["foo", "foo (1)"], ["foo (1)", "foo"]] {
-            let root = std::env::temp_dir()
-                .join(format!("zzclawterm-shell-reserved-{}", zzclawterm_core::uuid()));
+            let root = std::env::temp_dir().join(format!(
+                "zzclawterm-shell-reserved-{}",
+                zzclawterm_core::uuid()
+            ));
             std::fs::create_dir(&root)?;
             std::fs::write(root.join("foo"), b"existing")?;
             let options = crate::sftp_transfer_types::SftpPathTransferOptions::new(

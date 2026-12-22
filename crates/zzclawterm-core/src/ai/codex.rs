@@ -378,7 +378,10 @@ mod tests {
         let request = codex_thread_start_request(2, Some("gpt-5-codex"), false, &mcp);
         let params = &request["params"];
         assert_eq!(params["sandbox"], "read-only");
-        assert_eq!(params["config"]["mcp_servers"]["zzclawterm"]["required"], true);
+        assert_eq!(
+            params["config"]["mcp_servers"]["zzclawterm"]["required"],
+            true
+        );
         assert_eq!(
             params["config"]["mcp_servers"]["zzclawterm"]["env"]["ZZCLAWTERM_MCP_EPHEMERAL"],
             "1"

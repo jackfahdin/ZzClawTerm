@@ -3,8 +3,8 @@ use crate::features::file_manager::pane::{PaneEndpoint, PaneId};
 use crate::features::file_manager::workspace::FileManagerWorkspace;
 use crate::theme::ThemePalette;
 use gpui::{AnyElement, Context, IntoElement, div, prelude::*, px, rgb};
-use zzclawterm_ui::{ZzClawDropdownMenu, ZzClawMenuItem, ZzClawSearchInput};
 use rust_i18n::t;
+use zzclawterm_ui::{ZzClawDropdownMenu, ZzClawMenuItem, ZzClawSearchInput};
 
 impl FileManagerWorkspace {
     pub(super) fn navigation_view(
@@ -35,11 +35,12 @@ impl FileManagerWorkspace {
                     }))
             })
             .collect::<Vec<_>>();
-        let source_menu = ZzClawDropdownMenu::new(format!("fm-source-{}-{}", self.id, pane.as_str()))
-            .select_trigger()
-            .tooltip(source.clone())
-            .label(source)
-            .items(items);
+        let source_menu =
+            ZzClawDropdownMenu::new(format!("fm-source-{}-{}", self.id, pane.as_str()))
+                .select_trigger()
+                .tooltip(source.clone())
+                .label(source)
+                .items(items);
         let compact_navigation = self.pane_width(pane) < 400.;
         let mut actions = div()
             .debug_selector(move || format!("file-manager-actions-{}", pane.as_str()))

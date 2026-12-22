@@ -1,5 +1,5 @@
-use zzclawterm_remote_desktop::probe::ProbeError;
 use rust_i18n::t;
+use zzclawterm_remote_desktop::probe::ProbeError;
 
 #[derive(Debug, PartialEq, Eq)]
 pub(super) enum ConnectionTestError {

@@ -21,17 +21,18 @@ pub async fn publish_progressively<B, P>(
 #[cfg(test)]
 mod tests {
     use super::publish_progressively;
+    use std::time::Duration;
     use zzclawterm_core::completion::types::{
         CandidateKind, CandidateSource, CompletionCandidate, CompletionResult,
     };
-    use std::time::Duration;
 
     #[test]
     fn ordinary_results_publish_before_a_blocked_path_provider_and_paths_publish_without_typing() {
         let (paths, waiting) = futures::channel::oneshot::channel();
         let (events, received) = std::sync::mpsc::channel();
-        let worker =
-            zzclawterm_core::runtime::worker::spawn("progressive-completion-test".into(), move || {
+        let worker = zzclawterm_core::runtime::worker::spawn(
+            "progressive-completion-test".into(),
+            move || {
                 futures::executor::block_on(publish_progressively(
                     std::future::ready(CompletionResult::default()),
                     async { waiting.await.unwrap_or_default() },
@@ -39,8 +40,9 @@ mod tests {
                         events.send(paths.is_some()).unwrap();
                     },
                 ))
-            })
-            .unwrap();
+            },
+        )
+        .unwrap();
         let first = received.recv_timeout(Duration::from_secs(2));
         // Always release the provider before asserting, including a regression.
         let _ = paths.send(vec![CompletionCandidate {

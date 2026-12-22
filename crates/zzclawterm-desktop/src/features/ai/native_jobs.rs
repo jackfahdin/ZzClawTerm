@@ -1,11 +1,11 @@
 use std::sync::Arc;
 
 use gpui::Context;
+use tokio::sync::mpsc;
+use tokio_util::sync::CancellationToken;
 use zzclawterm_core::ai::completion::AiProviderErrorKind;
 use zzclawterm_core::ai::harness::AgentToolRegistry;
 use zzclawterm_core::ai::{AiChatCompletion, AiChatRequest, AiChatStreamDelta, AiMessage, AiMode};
-use tokio::sync::mpsc;
-use tokio_util::sync::CancellationToken;
 
 use crate::app_shell::DesktopControllerGlobal;
 use crate::blocking_jobs::BlockingJobScheduler;
@@ -291,9 +291,15 @@ fn warn_agent_protocol_failure(
     error: &zzclawterm_core::ai::harness::AgentResponseError,
 ) {
     let classification = match error {
-        zzclawterm_core::ai::harness::AgentResponseError::InvalidJsonAction => "malformed_json_action",
-        zzclawterm_core::ai::harness::AgentResponseError::InvalidStructure => "invalid_call_structure",
-        zzclawterm_core::ai::harness::AgentResponseError::InvalidArguments => "invalid_tool_arguments",
+        zzclawterm_core::ai::harness::AgentResponseError::InvalidJsonAction => {
+            "malformed_json_action"
+        }
+        zzclawterm_core::ai::harness::AgentResponseError::InvalidStructure => {
+            "invalid_call_structure"
+        }
+        zzclawterm_core::ai::harness::AgentResponseError::InvalidArguments => {
+            "invalid_tool_arguments"
+        }
         zzclawterm_core::ai::harness::AgentResponseError::Empty => "empty_answer",
         zzclawterm_core::ai::harness::AgentResponseError::ReasoningOnly => "reasoning_only",
         zzclawterm_core::ai::harness::AgentResponseError::Refused => "refused",

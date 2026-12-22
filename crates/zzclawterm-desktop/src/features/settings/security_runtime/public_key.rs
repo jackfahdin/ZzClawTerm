@@ -1,8 +1,8 @@
 use gpui::{AppContext, Context, Window};
+use rust_i18n::t;
 use zzclawterm_core::SecretString;
 use zzclawterm_transport::ssh_keys::{PublicKeyCopyError, derive_public_key_for_copy};
 use zzclawterm_ui::{ZzClawDialogWindowExt as _, ZzClawInputState};
-use rust_i18n::t;
 
 use super::jobs::SecurityStoreLocation;
 use crate::features::{ZzClawTermApp, runtime_jobs::await_blocking_job};

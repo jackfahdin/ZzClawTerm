@@ -26,9 +26,10 @@ impl Render for TextFixture {
                     .child(self.scope.wrap(ZzClawMarkdown::from_state(&self.first))),
             )
             .child(
-                div()
-                    .debug_selector(|| "second-text".into())
-                    .child(self.scope.wrap(ZzClawSelectableText::from_state(&self.second))),
+                div().debug_selector(|| "second-text".into()).child(
+                    self.scope
+                        .wrap(ZzClawSelectableText::from_state(&self.second)),
+                ),
             )
     }
 }
@@ -186,7 +187,9 @@ fn dragging_across_virtual_rows_preserves_endpoints_and_copies_unmounted_middle_
     cx.update(gpui_kit::init);
     let fixture = cx.new(|cx| {
         let states: Vec<_> = (0..24)
-            .map(|index| ZzClawTextState::new(ZzClawTextFormat::Plain, &format!("row {index}  "), cx))
+            .map(|index| {
+                ZzClawTextState::new(ZzClawTextFormat::Plain, &format!("row {index}  "), cx)
+            })
             .collect();
         let scope = ZzClawTextScope::default();
         scope.replace_members(states.clone());

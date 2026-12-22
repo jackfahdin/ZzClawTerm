@@ -7,6 +7,8 @@ use crate::features::runtime_jobs::{
 };
 use crate::models::{DockerTab, RemoteProcessSortKey};
 use futures::channel::mpsc::UnboundedReceiver;
+use std::sync::Arc;
+use std::time::Instant;
 use zzclawterm_core::models::workspace_layout::StatsViewMode;
 use zzclawterm_remote_ops::ascend_npu::{RemoteNpuOverview, RemoteNpuProcess};
 use zzclawterm_remote_ops::docker::{
@@ -15,8 +17,6 @@ use zzclawterm_remote_ops::docker::{
 use zzclawterm_remote_ops::gpu::{RemoteGpuOverview, RemoteGpuProcess};
 use zzclawterm_remote_ops::remote_process::RemoteProcess;
 use zzclawterm_remote_ops::stats::RemoteStatsSampler;
-use std::sync::Arc;
-use std::time::Instant;
 
 #[cfg(test)]
 use zzclawterm_remote_ops::stats::RemoteStats;

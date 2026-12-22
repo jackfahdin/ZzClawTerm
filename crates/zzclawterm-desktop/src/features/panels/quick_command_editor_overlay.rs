@@ -1,20 +1,22 @@
-use zzclawterm_ui::icons::QUICK_COMMAND_ICON_OPTIONS;
 use rust_i18n::t;
+use zzclawterm_ui::icons::QUICK_COMMAND_ICON_OPTIONS;
 
 use gpui::{
     AnyElement, App, ClickEvent, Context, FontWeight, IntoElement, KeyDownEvent, Rgba,
     SharedString, Window, div, prelude::*, px, rgb, rgba, svg,
 };
 use zzclawterm_core::truncate_preview;
-use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawPopover, ZzClawScrollable, ZzClawSwitch};
+use zzclawterm_ui::{
+    ZzClawButton, ZzClawButtonVariant, ZzClawPopover, ZzClawScrollable, ZzClawSwitch,
+};
 
 use super::{
     QuickCommandEditorFieldSpec, quick_command_color, quick_command_editor_field,
     quick_command_editor_script_field, quick_command_icon_mark,
 };
 use crate::features::{
-    ZzClawTermApp, commands::QUICK_COMMAND_COLOR_OPTIONS, commands::state::QuickCommandCategoryChoice,
-    text_inputs::TextInputSetup,
+    ZzClawTermApp, commands::QUICK_COMMAND_COLOR_OPTIONS,
+    commands::state::QuickCommandCategoryChoice, text_inputs::TextInputSetup,
 };
 use crate::models::{QuickCommandEditorField, QuickCommandEditorState};
 
@@ -91,7 +93,10 @@ impl ZzClawTermApp {
             vec![
                 zzclawterm_ui::ZzClawSelectOption::new("execute", execute_label),
                 zzclawterm_ui::ZzClawSelectOption::new("append", append_label),
-                zzclawterm_ui::ZzClawSelectOption::new("segmented", t!("quickCommands.segmentedSend")),
+                zzclawterm_ui::ZzClawSelectOption::new(
+                    "segmented",
+                    t!("quickCommands.segmentedSend"),
+                ),
             ],
             Some(editor.execution_mode.clone()),
             false,

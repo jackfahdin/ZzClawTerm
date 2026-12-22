@@ -1,9 +1,9 @@
 //! Real CMD/ConPTY cursor synchronization regression using synthetic input only.
 #![cfg(windows)]
 
+use std::time::{Duration, Instant};
 use zzclawterm_terminal::TerminalScreen;
 use zzclawterm_transport::{LocalSessionConfig, SessionEvent, SessionManager};
-use std::time::{Duration, Instant};
 
 struct Shell {
     manager: SessionManager,
@@ -80,7 +80,10 @@ fn cmd_clear_all_preserves_cursor_and_accepts_remaining_command_input() {
             .iter()
             .any(|line| line.trim() == "synthetic-old")
     });
-    shell.manager.write(&shell.id, b"echo ZZCLAW_RESULT").unwrap();
+    shell
+        .manager
+        .write(&shell.id, b"echo ZZCLAW_RESULT")
+        .unwrap();
     shell.wait_for(|screen| {
         let snapshot = screen.snapshot();
         snapshot

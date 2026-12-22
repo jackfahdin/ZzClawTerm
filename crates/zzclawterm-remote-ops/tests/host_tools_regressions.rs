@@ -1,5 +1,8 @@
 #![cfg(unix)]
 //! Child-local PATH fixtures exercise the public adapters without touching services.
+use std::os::unix::fs::{PermissionsExt, symlink};
+use std::process::Command;
+use std::time::{Duration, Instant};
 use zzclawterm_core::SecretString;
 use zzclawterm_remote_ops::host::{Elevation, HostOs, HostTarget};
 use zzclawterm_remote_ops::ports::process_details;
@@ -7,9 +10,6 @@ use zzclawterm_remote_ops::services::{
     ServiceAction, ServiceBackend, ServiceEntry, ServiceStartup, ServiceState, fetch_logs,
     run_action,
 };
-use std::os::unix::fs::{PermissionsExt, symlink};
-use std::process::Command;
-use std::time::{Duration, Instant};
 
 fn entry() -> ServiceEntry {
     ServiceEntry {

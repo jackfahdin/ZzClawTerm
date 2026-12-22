@@ -114,7 +114,8 @@ impl ConnectionStore {
     pub fn update_cloud_credentials(
         &self,
         update: &zzclawterm_core::cloud_sync::credentials::CloudCredentialUpdate,
-    ) -> Result<zzclawterm_core::cloud_sync::credentials::CredentialUpdateResult, StorageError> {
+    ) -> Result<zzclawterm_core::cloud_sync::credentials::CredentialUpdateResult, StorageError>
+    {
         use zzclawterm_core::cloud_sync::credentials::{CredentialUpdateResult, DriveProvider};
         let mut settings = self.load_cloud_sync_settings()?;
         let (client_id, client_secret, refresh_token, access_token) = match update.provider {

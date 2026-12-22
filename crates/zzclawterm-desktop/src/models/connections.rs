@@ -7,11 +7,11 @@ pub(crate) mod spice;
 
 use futures::channel::mpsc::UnboundedReceiver;
 use gpui::Pixels;
-use zzclawterm_core::CredentialPromptKind;
-use zzclawterm_core::mac_address::{MacAddressCase, MacAddressFormat};
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex, mpsc};
 use std::thread;
+use zzclawterm_core::CredentialPromptKind;
+use zzclawterm_core::mac_address::{MacAddressCase, MacAddressFormat};
 
 use crate::action_links::{ActionLinkAction, ActionLinkTarget};
 
@@ -431,7 +431,8 @@ pub(crate) struct ConnectionEditorState {
     pub(crate) x11_forwarding: bool,
     pub(crate) dynamic_tab_title: bool,
     pub(crate) agent_endpoint: zzclawterm_core::SshAgentEndpoint,
-    pub(crate) agent_auth_policy: zzclawterm_core::models::connection::agent_auth::SshAgentAuthPolicy,
+    pub(crate) agent_auth_policy:
+        zzclawterm_core::models::connection::agent_auth::SshAgentAuthPolicy,
     pub(crate) agent_picker_purpose: AgentIdentityPickerPurpose,
     pub(crate) agent_forwarding_config: zzclawterm_core::SshAgentForwardingConfig,
     pub(crate) agent_allow_all_confirmed: bool,

@@ -3,9 +3,9 @@
 use super::super::TransferFeatureState;
 use super::{TransferTreeState, TreeSession};
 use gpui::{DeferredScrollToItem, Pixels, Point};
+use std::collections::HashSet;
 use zzclawterm_files::file_browser::FileBrowserBackendKind;
 use zzclawterm_files::sftp::RemoteFilePath;
-use std::collections::HashSet;
 
 pub(super) struct TreeNavigationCheckpoint {
     job_id: String,

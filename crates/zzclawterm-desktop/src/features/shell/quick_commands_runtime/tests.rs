@@ -650,7 +650,8 @@ fn sidebar_categories_default_to_collapsed_and_persist_expanded_ids_across_resta
             startup_restore: cx.new(|_| StartupRestoreStore::default()),
             overlays: cx.new(|_| OverlayStore::default()),
         };
-        let app = cx.new(|cx| ZzClawTermApp::new_with_test_store(runtime, stores, &store_runtime, cx));
+        let app =
+            cx.new(|cx| ZzClawTermApp::new_with_test_store(runtime, stores, &store_runtime, cx));
         app.update(&mut cx, |app, cx| {
             let categories = vec![
                 zzclawterm_core::QuickCommandCategory {

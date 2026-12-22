@@ -2,11 +2,11 @@
 use super::{common::ids, state::NetworkToolDraft};
 use crate::features::ZzClawTermApp;
 use gpui::Context;
+use rust_i18n::t;
 use zzclawterm_core::models::networktools::NetworkToolsSettings;
 use zzclawterm_store::StoreDomain;
 use zzclawterm_transport::networktools::{NetworkToolKind, runtime::RuntimeCommand};
 use zzclawterm_ui::notification::ZzClawNotificationKind;
-use rust_i18n::t;
 
 impl ZzClawTermApp {
     pub(super) fn persist_networktools_config(

@@ -12,8 +12,8 @@ use crate::features::shell::event_pump::helpers::{
 use crate::features::{ZzClawTermApp, formatting::short_id};
 use crate::models::recording::ExecutionRecordingEvent;
 use gpui::Context;
-use zzclawterm_transport::SessionEvent;
 use std::time::{Duration, Instant};
+use zzclawterm_transport::SessionEvent;
 
 #[derive(Clone, Copy)]
 enum SessionOutputDrainStep {
@@ -967,9 +967,9 @@ impl ZzClawTermApp {
                     &id,
                     Ok(zzclawterm_mcp_protocol::TerminalExecuteResult {
                         job_id: None,
-                        output: zzclawterm_terminal::recording_sanitizer::RecordingSanitizer::default(
-                        )
-                        .feed(&captured.output),
+                        output:
+                            zzclawterm_terminal::recording_sanitizer::RecordingSanitizer::default()
+                                .feed(&captured.output),
                         exit_code: captured.exit_code,
                         duration_ms: captured.duration_ms,
                         timed_out: false,

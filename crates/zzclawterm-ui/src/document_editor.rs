@@ -10,7 +10,9 @@ use gpui_kit::component::input::{
 };
 
 use crate::document_snapshot::ZzClawDocumentSnapshot;
-use crate::input_focus::{preserve_zzclaw_input_focus_on_pointer_down, register_zzclaw_input_focus};
+use crate::input_focus::{
+    preserve_zzclaw_input_focus_on_pointer_down, register_zzclaw_input_focus,
+};
 
 pub mod language;
 
@@ -865,9 +867,12 @@ mod tests {
         window_cx.update(|_, cx| {
             document.update(cx, |_, cx| {
                 let collected = events.clone();
-                cx.subscribe(&document, move |_, _, event: &ZzClawDocumentEditorEvent, _| {
-                    collected.lock().unwrap().push(event.clone());
-                })
+                cx.subscribe(
+                    &document,
+                    move |_, _, event: &ZzClawDocumentEditorEvent, _| {
+                        collected.lock().unwrap().push(event.clone());
+                    },
+                )
                 .detach();
             });
         });

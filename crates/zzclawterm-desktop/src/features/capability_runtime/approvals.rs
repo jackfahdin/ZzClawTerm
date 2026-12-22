@@ -1,5 +1,5 @@
-use zzclawterm_mcp_protocol::tool;
 use tokio_util::sync::CancellationToken;
+use zzclawterm_mcp_protocol::tool;
 
 use super::{
     CapabilityApprovalRequest, CapabilityCaller, CapabilityRequest, CapabilityRuntimeState,
@@ -141,11 +141,11 @@ mod tests {
         CapabilityRuntimeState, PendingCapabilityApproval, mcp_grant_key,
     };
     use gpui::AppContext as _;
+    use serde_json::json;
+    use tokio_util::sync::CancellationToken;
     use zzclawterm_core::AiPermissionMode;
     use zzclawterm_core::capabilities::{AgentApprovalDecision, CapabilityScope};
     use zzclawterm_mcp_protocol::tool;
-    use serde_json::json;
-    use tokio_util::sync::CancellationToken;
 
     fn native(run: &str, session: &str) -> CapabilityCaller {
         CapabilityCaller::Native {

@@ -1,3 +1,5 @@
+use serde_json::json;
+use uuid::Uuid;
 use zzclawterm_core::cloud_sync::control::CloudSyncOperationControl;
 use zzclawterm_core::sync_schema::{SyncFieldId, SyncResourceId, SyncScope};
 use zzclawterm_core::{
@@ -7,8 +9,6 @@ use zzclawterm_store::{
     ConnectionStore, StorageError, StoreBlockingClient, StoreClientError, StoreDomain,
 };
 use zzclawterm_sync::protocol::PendingPublication;
-use serde_json::json;
-use uuid::Uuid;
 
 use super::{local, prepare_remote, preview_on_change, publish};
 use crate::features::sync::io_runtime::IoScope;
@@ -380,8 +380,11 @@ fn v4_change_preflight_keeps_initial_scope_publication_and_deferred_work() {
         let mut variant = local::load(&fixture.store, &fixture.settings, &fixture.options).unwrap();
         update(&mut variant);
         assert!(
-            local::needs_remote(&variant, &zzclawterm_core::sync_schema::FIXED_CLOUD_SYNC_SCOPE)
-                .unwrap()
+            local::needs_remote(
+                &variant,
+                &zzclawterm_core::sync_schema::FIXED_CLOUD_SYNC_SCOPE
+            )
+            .unwrap()
         );
     }
     // A deferred field is merged into the local replica already; retrying it is

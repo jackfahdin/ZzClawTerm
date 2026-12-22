@@ -184,9 +184,9 @@ mod tests {
     #[test]
     fn restart_update_without_controller_bypasses_close_to_tray_and_session_confirmation() {
         use gpui::{AppContext as _, EmptyView, TestAppContext};
-        use zzclawterm_core::test_support::TestTempDir;
         use std::cell::Cell;
         use std::rc::Rc;
+        use zzclawterm_core::test_support::TestTempDir;
 
         use super::DownloadState;
         use crate::features::AppLifecycleEvent;
@@ -254,12 +254,12 @@ mod tests {
     fn installer_failure_preserves_sync_result_in_final_snapshot_and_allows_retry() {
         use crate::features::settings::SettingsPersistenceDomain;
         use gpui::{AppContext as _, EmptyView, TestAppContext, px, size};
+        use std::time::{Duration, Instant};
         use zzclawterm_core::cloud_sync::control::CloudSyncOperationControl;
         use zzclawterm_core::{
             AppRuntime, MainWindowBounds, MainWindowState, RuntimeMode, test_support::TestTempDir,
         };
         use zzclawterm_store::StoreDomain;
-        use std::time::{Duration, Instant};
 
         use super::DownloadState;
         use crate::app_shell::{AppShellStartup, DesktopController};
@@ -397,10 +397,10 @@ mod tests {
     #[test]
     fn restart_update_releases_the_app_before_quit_coordination_reads_it() {
         use gpui::{AppContext as _, EmptyView, TestAppContext, px, size};
-        use zzclawterm_core::models::window_state::{MainWindowBounds, MainWindowState};
-        use zzclawterm_core::{WorkspaceId, test_support::TestTempDir};
         use std::sync::Arc;
         use std::sync::atomic::{AtomicUsize, Ordering};
+        use zzclawterm_core::models::window_state::{MainWindowBounds, MainWindowState};
+        use zzclawterm_core::{WorkspaceId, test_support::TestTempDir};
 
         use super::{DownloadState, defer_update_quit};
         use crate::app_shell::{AppShellStartup, DesktopController};

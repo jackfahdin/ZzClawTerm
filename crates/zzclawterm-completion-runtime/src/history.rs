@@ -1,8 +1,8 @@
+use std::sync::{Arc, atomic::AtomicU64};
 use zzclawterm_core::completion::types::{
     CompletionHistorySnapshot, CompletionHistoryUpdate, ShellCommandContext,
 };
 use zzclawterm_core::models::quick_commands::CommandHistoryEntry;
-use std::sync::{Arc, atomic::AtomicU64};
 
 pub struct HistorySnapshot {
     pub history: CompletionHistorySnapshot,

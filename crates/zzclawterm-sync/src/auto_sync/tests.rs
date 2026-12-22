@@ -2,8 +2,8 @@ use super::{
     AutoSyncCompletion, AutoSyncSchedule, AutoSyncTrigger, DEFERRED_PULL_RETRY_DELAY,
     LOCAL_CHANGED_RETRY_DELAY, auto_sync_backoff, permanent_auto_sync_error,
 };
-use zzclawterm_core::CloudSyncError;
 use std::time::{Duration, Instant};
+use zzclawterm_core::CloudSyncError;
 
 #[test]
 fn a_checked_noop_finishes_deferred_work_until_the_next_periodic_check() {

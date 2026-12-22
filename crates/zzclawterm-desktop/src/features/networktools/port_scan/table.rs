@@ -14,12 +14,12 @@ use gpui::{
     AnyElement, IntoElement, ParentElement, SharedString, StatefulInteractiveElement, Styled, div,
     prelude::*, px, rgb, svg,
 };
+use rust_i18n::t;
 use zzclawterm_connections_gpui::models::ConnectionKindTab;
 use zzclawterm_core::models::connection_batch::ConnectionBatchKind;
 use zzclawterm_core::models::host_scan::connection_kind_for_host_scan_port;
 use zzclawterm_transport::tcp_probe::PortState;
-use zzclawterm_ui::{ZzClawTooltip, ThemePalette};
-use rust_i18n::t;
+use zzclawterm_ui::{ThemePalette, ZzClawTooltip};
 
 use crate::features::networktools::host_scan::open_target::HostScanTarget;
 use crate::features::networktools::state::PortScanRow;

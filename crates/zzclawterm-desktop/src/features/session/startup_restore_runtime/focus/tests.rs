@@ -13,7 +13,9 @@ use crate::features::text_inputs::TextInputSetup;
 use crate::models::{SessionLaunchConfig, WorkspaceTabId};
 use crate::test_support::{TestAppCleanup, TestConfigDir};
 use zzclawterm_remote_desktop::{RdpSessionConfig, VncSessionConfig};
-use zzclawterm_transport::{SshCredentialPrompt, SshCredentialPromptKind, SshCredentialPromptReason};
+use zzclawterm_transport::{
+    SshCredentialPrompt, SshCredentialPromptKind, SshCredentialPromptReason,
+};
 
 struct FocusHost {
     app: Entity<ZzClawTermApp>,
@@ -47,7 +49,8 @@ impl Render for FocusHost {
                 .child(div().track_focus(app.session.prompt_credential_focus()))
                 .child(div().track_focus(&self.list_focus))
                 .children(
-                    search.map(|field| div().w(px(200.)).h(px(32.)).child(ZzClawInput::new(&field))),
+                    search
+                        .map(|field| div().w(px(200.)).h(px(32.)).child(ZzClawInput::new(&field))),
                 )
                 .children(surface)
         })

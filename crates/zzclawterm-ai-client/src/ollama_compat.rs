@@ -3,12 +3,12 @@
 use std::sync::Arc;
 
 use futures::StreamExt;
+use serde_json::{Value, json};
+use tokio::sync::mpsc::Sender;
 use zzclawterm_core::ai::{
     AiChatCompletion, AiChatRequest, AiChatStreamDelta, AiMessage,
     completion::{AiContentPart, AiProviderError, AiProviderErrorKind as Kind},
 };
-use serde_json::{Value, json};
-use tokio::sync::mpsc::Sender;
 
 use super::{
     adapter::send_delta,
@@ -275,7 +275,8 @@ fn fill_metadata(result: &mut AiChatCompletion, raw: Value) {
         .and_then(|(input, output)| input.checked_add(output));
     result.metadata.finish_reason = raw["done_reason"].as_str().map(str::to_string);
     result.metadata.provider_model = raw["model"].as_str().map(str::to_string);
-    result.metadata.assistant_turn.protocol = Some(zzclawterm_core::ai::AiProviderApiProtocol::Ollama);
+    result.metadata.assistant_turn.protocol =
+        Some(zzclawterm_core::ai::AiProviderApiProtocol::Ollama);
     result.metadata.assistant_turn.parts = vec![AiContentPart::Text(result.text.clone())];
     if let Some(reasoning) = &result.reasoning_content {
         result

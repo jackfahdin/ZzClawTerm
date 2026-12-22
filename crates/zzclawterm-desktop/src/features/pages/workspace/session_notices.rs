@@ -2,8 +2,8 @@ use crate::features::ZzClawTermApp;
 use crate::features::session::notice_runtime::session_notice_text;
 use crate::features::session::notices::{ConnectionNoticePhase, SessionNoticeKind};
 use gpui::{AnyElement, Context, IntoElement, Window, div, prelude::*, px, relative, rgb};
-use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawScrollable, ZzClawSelectableText};
 use rust_i18n::t;
+use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawScrollable, ZzClawSelectableText};
 
 impl ZzClawTermApp {
     pub(super) fn with_session_notice_bar(

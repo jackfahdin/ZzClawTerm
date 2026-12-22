@@ -1,8 +1,8 @@
 //! Placement-only transactions preserve stored ciphertext and unknown properties verbatim.
-use zzclawterm_core::connection_tree::{MoveRequest, Node, NodeKind, plan_move};
-use zzclawterm_core::{Group, SavedConnection};
 use redb::ReadableTable;
 use serde_json::Value;
+use zzclawterm_core::connection_tree::{MoveRequest, Node, NodeKind, plan_move};
+use zzclawterm_core::{Group, SavedConnection};
 
 use super::{
     CONNECTION_PREFIX, CONNECTIONS_TABLE, ConnectionStore, GROUP_PREFIX, GROUPS_TABLE,
@@ -129,10 +129,10 @@ impl ConnectionStore {
 mod tests {
     use crate::storage::tests::unique_temp_dir;
     use crate::storage::{CONNECTIONS_TABLE, ConnectionStore, GROUPS_TABLE, write_json_in_txn};
-    use zzclawterm_core::connection_tree::{Destination, MoveRequest, Node, NodeId, NodeKind};
-    use zzclawterm_core::{Group, SavedConnection};
     use redb::ReadableDatabase;
     use serde_json::{Value, json};
+    use zzclawterm_core::connection_tree::{Destination, MoveRequest, Node, NodeId, NodeKind};
+    use zzclawterm_core::{Group, SavedConnection};
 
     #[test]
     fn tree_move_preserves_raw_credentials_extensions_and_rolls_back_stale_batch() {

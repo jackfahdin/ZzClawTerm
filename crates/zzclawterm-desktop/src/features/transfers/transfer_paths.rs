@@ -3,6 +3,10 @@ use crate::features::session::UploadBatchDuplicateResolver;
 use crate::features::transfers::FileTransferSession;
 use crate::models::{TransferPathPromptKind, TransferPathPromptResult};
 use gpui::{Context, PathPromptOptions, SharedString, Window};
+use rust_i18n::t;
+use std::collections::{HashMap, HashSet};
+use std::path::PathBuf;
+use std::sync::{Arc, Mutex};
 use zzclawterm_core::truncate_preview;
 use zzclawterm_files::file_browser::FileTransferEntryError;
 use zzclawterm_files::file_browser::transfer_paths::upload_local_name as transfer_upload_local_name;
@@ -10,10 +14,6 @@ use zzclawterm_files::sftp::RemoteFilePath;
 use zzclawterm_files::sftp_transfer_types::{
     SftpDuplicatePolicy, SftpDuplicateResolver, SftpPathTransferOptions,
 };
-use rust_i18n::t;
-use std::collections::{HashMap, HashSet};
-use std::path::PathBuf;
-use std::sync::{Arc, Mutex};
 
 struct PendingBrowserUpload {
     kind: TransferPathPromptKind,
@@ -871,8 +871,8 @@ mod tests {
     use crate::features::ZzClawTermApp;
     use crate::models::SettingsTab;
     use gpui::{AppContext as _, Context, TestAppContext};
-    use zzclawterm_core::{AppRuntime, AppSettingsSummary, RuntimeMode, test_support::TestTempDir};
     use std::path::PathBuf;
+    use zzclawterm_core::{AppRuntime, AppSettingsSummary, RuntimeMode, test_support::TestTempDir};
 
     #[test]
     fn adb_upload_picker_keeps_original_session_and_directory_when_active_tab_changes() {

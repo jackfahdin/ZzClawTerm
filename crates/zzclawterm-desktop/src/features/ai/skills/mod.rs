@@ -6,12 +6,12 @@ mod view;
 
 use crate::features::{ZzClawTermApp, runtime_jobs::await_blocking_job};
 use gpui::{Context, PathPromptOptions};
+use rust_i18n::t;
+use std::path::PathBuf;
 use zzclawterm_core::ai::{
     AiAgentKind, AiMode,
     skills::{Skill, SkillContext, invocation},
 };
-use rust_i18n::t;
-use std::path::PathBuf;
 
 #[derive(Default)]
 pub(in crate::features) struct AiSkillsState {

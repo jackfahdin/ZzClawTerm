@@ -2,18 +2,13 @@
 mod catalog;
 mod package;
 mod registry;
-use zzclawterm_core::plugins::management::OperationPhase;
-use zzclawterm_core::plugins::native::catalog::InstalledComponent;
 use registry::Registry;
 use sha2::{Digest, Sha256};
+use zzclawterm_core::plugins::management::OperationPhase;
+use zzclawterm_core::plugins::native::catalog::InstalledComponent;
 
 use crate::package::{StagingDirectory, io_error, reject_path_links};
 use futures::channel::oneshot;
-use zzclawterm_core::plugins::native::{
-    MAX_ARCHIVE_BYTES, NativeComponentId, NativeLaunch, NativeSnapshot, NativeStatus,
-};
-use zzclawterm_core::plugins::{ErrorCode, PluginError, PluginResult};
-use zzclawterm_core::runtime::AppRuntime;
 use std::collections::BTreeMap;
 use std::fs::{self, File};
 use std::io::{Read, Write};
@@ -25,6 +20,11 @@ use std::sync::{
 };
 use std::thread::JoinHandle;
 use std::time::Duration;
+use zzclawterm_core::plugins::native::{
+    MAX_ARCHIVE_BYTES, NativeComponentId, NativeLaunch, NativeSnapshot, NativeStatus,
+};
+use zzclawterm_core::plugins::{ErrorCode, PluginError, PluginResult};
+use zzclawterm_core::runtime::AppRuntime;
 
 #[derive(Clone)]
 pub enum NativeAction {
@@ -727,9 +727,9 @@ mod tests {
     }
     #[test]
     fn accepted_cancellation_prevents_commit_and_commit_rejects_late_cancellation() {
+        use std::sync::atomic::Ordering;
         use zzclawterm_core::plugins::management::OperationPhase;
         use zzclawterm_core::plugins::{ErrorCode, PluginError};
-        use std::sync::atomic::Ordering;
         let (service, _receiver) = queued_service();
         let id = NativeComponentId::Vnc;
         let _task = service.submit(id, super::NativeAction::Install).unwrap();

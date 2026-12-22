@@ -1,12 +1,12 @@
 use crate::features::{AppLifecycleEvent, ZzClawTermApp};
 use crate::models::{NavItem, WorkspaceTabId};
 use gpui::{AppContext as _, Context, Window, div, prelude::*};
+use rust_i18n::t;
+use std::collections::HashMap;
 use zzclawterm_core::InternalEditorDisplay;
 use zzclawterm_files::remote_file::RemoteTextGeneration;
 use zzclawterm_ui::document_snapshot::ZzClawDocumentSnapshot;
 use zzclawterm_ui::{ZzClawButton, ZzClawDialogWindowExt};
-use rust_i18n::t;
-use std::collections::HashMap;
 
 pub(in crate::features) struct PendingWorkspaceClose {
     targets: Vec<String>,

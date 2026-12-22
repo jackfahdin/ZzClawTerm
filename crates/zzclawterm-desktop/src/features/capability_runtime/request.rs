@@ -1,8 +1,8 @@
 use super::terminal_execution;
+use serde_json::Value;
 use zzclawterm_core::ai::RiskLevel;
 use zzclawterm_core::capabilities::CapabilityScope;
 use zzclawterm_mcp_protocol::RpcError;
-use serde_json::Value;
 
 #[derive(Clone)]
 pub(in crate::features) enum CapabilityCaller {

@@ -1,9 +1,9 @@
 //! Headless Android PTY acceptance using only synthetic command output.
+use std::time::{Duration, Instant};
 use zzclawterm_android::adb::client::AdbClient;
 use zzclawterm_core::models::android::AdbDeviceSelector;
 use zzclawterm_transport::adb_shell::AdbShellConfig;
 use zzclawterm_transport::{SessionEvent, SessionManager};
-use std::time::{Duration, Instant};
 fn until(manager: &SessionManager, id: &str, needle: &[u8]) -> anyhow::Result<()> {
     let deadline = Instant::now() + Duration::from_secs(5);
     let mut bytes = Vec::new();

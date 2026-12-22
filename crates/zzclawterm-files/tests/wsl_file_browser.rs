@@ -1,6 +1,7 @@
 //! Real WSL filesystem regression. Run explicitly on Windows with WSL installed.
 #![cfg(windows)]
 
+use std::process::Command;
 use zzclawterm_files::file_browser::{
     FileBrowserBackendKind, FileBrowserService, file_browser_path_eq,
     local_shell_cwd_to_browser_path_with_distro,
@@ -8,7 +9,6 @@ use zzclawterm_files::file_browser::{
 use zzclawterm_files::remote_file::RemoteTextWriteResult;
 use zzclawterm_files::sftp::RemoteFilePath;
 use zzclawterm_transport::local_shell::LocalShellPathStyle;
-use std::process::Command;
 
 #[test]
 #[ignore = "requires WSL; defaults to Ubuntu, override with ZZCLAWTERM_TEST_WSL_DISTRO"]

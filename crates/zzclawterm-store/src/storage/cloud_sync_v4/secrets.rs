@@ -3,6 +3,9 @@
 mod bound;
 use std::collections::BTreeMap;
 
+use redb::{ReadableTable, TableDefinition};
+use serde_json::{Value, json};
+use zeroize::Zeroize;
 use zzclawterm_core::sync_schema::secrets::{
     EncryptedSecretValue, SecretReference, SecretValueCodec, payload_fields, secret_fields,
 };
@@ -11,9 +14,6 @@ use zzclawterm_core::sync_schema::{
     SyncFieldId, SyncProjection, SyncResourceId, SyncValue, SyncValues,
 };
 use zzclawterm_core::{CredentialCrypto, SecretString};
-use redb::{ReadableTable, TableDefinition};
-use serde_json::{Value, json};
-use zeroize::Zeroize;
 
 use crate::storage::cloud_sync_v4::invalid;
 use crate::storage::{
@@ -57,9 +57,9 @@ fn normalize(kind: &str, value: &Value) -> Result<Value, StorageError> {
         "key" => serde_json::to_value(serde_json::from_value::<zzclawterm_core::SshKey>(
             value.clone(),
         )?)?,
-        "password" => serde_json::to_value(serde_json::from_value::<zzclawterm_core::SavedPassword>(
-            value.clone(),
-        )?)?,
+        "password" => serde_json::to_value(serde_json::from_value::<
+            zzclawterm_core::SavedPassword,
+        >(value.clone())?)?,
         "credential" => serde_json::to_value(serde_json::from_value::<
             zzclawterm_core::SavedCredential,
         >(value.clone())?)?,
@@ -633,8 +633,8 @@ pub(super) fn validate_excluded_bindings(
                 continue;
             }
             let next = by_id.get(id).ok_or_else(invalid)?;
-            let before =
-                zzclawterm_core::sync_schema::project_record(kind, record).map_err(|_| invalid())?;
+            let before = zzclawterm_core::sync_schema::project_record(kind, record)
+                .map_err(|_| invalid())?;
             let after =
                 zzclawterm_core::sync_schema::project_record(kind, next).map_err(|_| invalid())?;
             for field in ["endpoint", "authentication"] {
@@ -650,8 +650,8 @@ pub(super) fn validate_excluded_bindings(
 #[cfg(test)]
 mod credential_reference_tests {
     use super::{normalize, plaintext};
-    use zzclawterm_core::CredentialCrypto;
     use serde_json::json;
+    use zzclawterm_core::CredentialCrypto;
 
     #[test]
     fn credential_reference_preserves_legacy_direct_sync_payload_and_reference_only_links() {

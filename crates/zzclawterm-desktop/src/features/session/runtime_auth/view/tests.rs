@@ -7,6 +7,7 @@ use gpui::{
     ScrollEvent, Subscription, TestAppContext, VisualTestContext, Window, div, point, prelude::*,
     px, size,
 };
+use serde_json::json;
 use zzclawterm_core::SavedConnection;
 use zzclawterm_store::ConnectionStore;
 use zzclawterm_transport::ssh_authentication::{
@@ -17,7 +18,6 @@ use zzclawterm_transport::{
     SshKeyboardInteractivePrompt, SshKeyboardInteractiveRequest,
 };
 use zzclawterm_ui::zzclaw_root;
-use serde_json::json;
 
 use crate::features::ZzClawTermApp;
 use crate::features::session::runtime_auth::state::{

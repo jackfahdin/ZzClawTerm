@@ -1,10 +1,10 @@
 //! Acquire import files before invoking core parsers.
 use crate::models::QuickCommandImportPathPromptKind;
-use zzclawterm_core::quick_command_import::{
-    ImportConfig, decode_text, ensure_quick_command_import_size, parse_zzclawterm_import,
-    parse_windterm_quickbar, parse_xshell_quick_buttons_content,
-};
 use std::io::Read;
+use zzclawterm_core::quick_command_import::{
+    ImportConfig, decode_text, ensure_quick_command_import_size, parse_windterm_quickbar,
+    parse_xshell_quick_buttons_content, parse_zzclawterm_import,
+};
 
 pub(super) fn parse_quick_commands_from_path(
     kind: QuickCommandImportPathPromptKind,

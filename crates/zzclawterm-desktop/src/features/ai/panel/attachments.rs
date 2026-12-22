@@ -1,7 +1,7 @@
 use gpui::{AnyElement, Context, IntoElement, SharedString, div, img, prelude::*, px};
+use rust_i18n::t;
 use zzclawterm_core::ai::AiAttachment;
 use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawIconButton, ZzClawScrollable as _};
-use rust_i18n::t;
 
 use super::{AiPanel, AiPanelSnapshot};
 use crate::features::ai::state::attachments::DraftAttachment;
@@ -128,10 +128,9 @@ pub(in crate::features::ai) fn preview_content(
         return div()
             .w_full()
             .max_h(px(480.))
-            .child(
-                zzclawterm_ui::ZzClawSelectableText::from_state(text)
-                    .style(zzclawterm_ui::text::ZzClawTextStyle::document_preview(palette)),
-            )
+            .child(zzclawterm_ui::ZzClawSelectableText::from_state(text).style(
+                zzclawterm_ui::text::ZzClawTextStyle::document_preview(palette),
+            ))
             .overflow_y_scrollbar()
             .into_any_element();
     }

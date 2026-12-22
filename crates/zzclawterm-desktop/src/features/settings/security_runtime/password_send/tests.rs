@@ -4,6 +4,10 @@ use crate::models::security::SecurityPasswordSendRequest;
 use crate::models::{SecurityUnlockAction, SessionLaunchConfig};
 use crate::test_support::{TestAppCleanup, TestConfigDir};
 use gpui::{Entity, TestAppContext};
+use std::io::Read;
+use std::net::{TcpListener, TcpStream};
+use std::sync::Arc;
+use std::time::{Duration, Instant};
 use zzclawterm_core::SecretString;
 use zzclawterm_core::models::credentials::DecryptedSavedPassword;
 use zzclawterm_recording::recording::{
@@ -12,10 +16,6 @@ use zzclawterm_recording::recording::{
 };
 use zzclawterm_store::ConnectionStore;
 use zzclawterm_transport::{SessionManager, TelnetSessionConfig};
-use std::io::Read;
-use std::net::{TcpListener, TcpStream};
-use std::sync::Arc;
-use std::time::{Duration, Instant};
 
 struct Fixture {
     cx: TestAppContext,

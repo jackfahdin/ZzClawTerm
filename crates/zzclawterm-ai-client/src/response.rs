@@ -1,4 +1,5 @@
 use genai::chat::{ContentPart, MessageContent, Usage};
+use serde_json::Value;
 use zzclawterm_core::ai::{
     AiChatCompletion, AiToolCall,
     completion::{
@@ -6,7 +7,6 @@ use zzclawterm_core::ai::{
         AiResponseMetadata, AiUsage,
     },
 };
-use serde_json::Value;
 
 use super::client::AiProviderSession;
 use super::error::protocol_error;

@@ -14,12 +14,6 @@
 //! over UDP.
 
 use flate2::read::ZlibDecoder;
-use zzclawterm_mosh::client::{Client, ConnectionStatus};
-use zzclawterm_mosh::crypto::Ocb;
-use zzclawterm_mosh::fragment::Fragment;
-use zzclawterm_mosh::pb::{HostInstruction, TransportInstruction};
-use zzclawterm_mosh::prediction::{DisplayPipeline, DisplayPreference};
-use zzclawterm_mosh::terminal::strip_ansi;
 use socket2::SockRef;
 use std::collections::{HashMap, HashSet};
 use std::io::Read;
@@ -30,6 +24,12 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
+use zzclawterm_mosh::client::{Client, ConnectionStatus};
+use zzclawterm_mosh::crypto::Ocb;
+use zzclawterm_mosh::fragment::Fragment;
+use zzclawterm_mosh::pb::{HostInstruction, TransportInstruction};
+use zzclawterm_mosh::prediction::{DisplayPipeline, DisplayPreference};
+use zzclawterm_mosh::terminal::strip_ansi;
 
 fn env_or_skip(key: &str) -> String {
     match std::env::var(key) {

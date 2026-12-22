@@ -7,6 +7,10 @@ mod trust;
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::OnceLock;
 
+use redb::{ReadableDatabase, ReadableTable, TableDefinition};
+use serde_json::{Value, json};
+use uuid::Uuid;
+use zeroize::Zeroizing;
 use zzclawterm_core::sync_schema::{
     FIXED_CLOUD_SYNC_SCOPE, SyncFieldId, SyncProjection, SyncScope, SyncValues, apply_record,
     encryption, project_entities, project_record,
@@ -14,10 +18,6 @@ use zzclawterm_core::sync_schema::{
 use zzclawterm_core::{Group, NotesSnapshot, SessionsConfig};
 use zzclawterm_sync::application::{SyncApplication, isolate_changes};
 use zzclawterm_sync::engine::{SyncReplica, digest};
-use redb::{ReadableDatabase, ReadableTable, TableDefinition};
-use serde_json::{Value, json};
-use uuid::Uuid;
-use zeroize::Zeroizing;
 
 use super::maintenance::ReplicaMigrationPreparation;
 use super::notes::{replace_notes_snapshot_in_txn, validate_notes_snapshot};
@@ -1095,7 +1095,8 @@ fn constrain_application(
     isolate_changes(local, desired, |values| {
         let mut candidate = original.clone();
         let validate = || -> Result<(), StorageError> {
-            if scope.trusted_hosts && !zzclawterm_sync::trust::approved(local, values, trust_approvals)
+            if scope.trusted_hosts
+                && !zzclawterm_sync::trust::approved(local, values, trust_approvals)
             {
                 return Err(invalid());
             }
@@ -1386,8 +1387,10 @@ fn merge_collection(
             original
                 .iter()
                 .filter(|record| {
-                    serde_json::from_value::<zzclawterm_core::themes::ThemeConfig>((*record).clone())
-                        .is_err()
+                    serde_json::from_value::<zzclawterm_core::themes::ThemeConfig>(
+                        (*record).clone(),
+                    )
+                    .is_err()
                 })
                 .cloned(),
         );
@@ -1800,7 +1803,10 @@ fn validate_relationships(entities: &BTreeMap<String, Value>) -> Result<(), Stor
             .is_some_and(|id| !tunnel_group_ids.contains(id))
             || tunnel.connection_id.as_deref().is_some_and(|id| {
                 connections.get(id).is_none_or(|connection| {
-                    !matches!(connection.config, zzclawterm_core::ConnectionType::Ssh { .. })
+                    !matches!(
+                        connection.config,
+                        zzclawterm_core::ConnectionType::Ssh { .. }
+                    )
                 })
             })
         {

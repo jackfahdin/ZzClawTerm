@@ -799,7 +799,8 @@ impl SendCommandOptionsState {
     }
 
     fn apply_interval_input(&mut self, live: bool) {
-        if let Some(interval) = zzclawterm_core::send_command::parse_interval_ms(&self.interval_input)
+        if let Some(interval) =
+            zzclawterm_core::send_command::parse_interval_ms(&self.interval_input)
         {
             self.interval_ms = interval;
         } else if !live {

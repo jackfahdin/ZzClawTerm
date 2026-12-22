@@ -3,8 +3,8 @@ use super::{
     TranscriptInvalidation, TranscriptView,
 };
 use crate::presentation::{AiAgentStepView, AiResponsePhase};
-use zzclawterm_core::ai::{AiAgentStepStatus, AiCommandCard, AiMessage, AiMessageRole, RiskLevel};
 use std::sync::Arc;
+use zzclawterm_core::ai::{AiAgentStepStatus, AiCommandCard, AiMessage, AiMessageRole, RiskLevel};
 
 #[derive(Clone, Default)]
 struct Fixture {

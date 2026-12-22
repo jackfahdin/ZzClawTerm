@@ -1,5 +1,5 @@
-use zzclawterm_ui::icons::{resolve_connection_icon, saved_connection_icon};
 use std::sync::Arc;
+use zzclawterm_ui::icons::{resolve_connection_icon, saved_connection_icon};
 
 use gpui::{
     AnyElement, AppContext as _, Context, FontWeight, IntoElement, KeyDownEvent, MouseButton,
@@ -308,7 +308,9 @@ fn connection_group_editor_input_box(
                 .flex_1()
                 .h_full()
                 .text_color(rgb(palette.text))
-                .child(ZzClawInput::new(&field).text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)),
+                .child(
+                    ZzClawInput::new(&field).text_size(zzclawterm_ui::typography::UI_COMPACT_REMS),
+                ),
         )
         .into_any_element()
 }

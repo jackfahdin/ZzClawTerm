@@ -1,6 +1,6 @@
 use crate::sftp_transfer_types::SftpTransferOptions;
-use zzclawterm_transport::SftpSettings;
 use russh_sftp::client::Config;
+use zzclawterm_transport::SftpSettings;
 
 /// Wire budgets are independent of the desktop's transfer queue limits.
 #[derive(Clone, Copy, Debug)]

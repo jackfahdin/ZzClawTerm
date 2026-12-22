@@ -6,10 +6,10 @@ use super::{ai_card, ai_field};
 use crate::features::mcp::McpHostStatus;
 use crate::features::pages::settings::panel::SettingsPanel;
 use gpui::{Context, IntoElement, div, prelude::*, rgb};
+use rust_i18n::t;
 use zzclawterm_core::ai::mcp_execution::McpTerminalExecutionMode;
 use zzclawterm_core::{AiPermissionMode, McpTerminalDisplayMode};
 use zzclawterm_ui::{ZzClawButton, ZzClawSelectOption};
-use rust_i18n::t;
 
 fn permissions() -> Vec<ZzClawSelectOption> {
     [

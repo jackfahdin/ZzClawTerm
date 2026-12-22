@@ -1,12 +1,16 @@
 //! Theme drafts are local; confirmed theme operations persist independently of settings.
 use gpui::{Context, PathPromptOptions};
+use rust_i18n::t;
 use zzclawterm_core::themes::management::{ThemeApplyTarget, ThemeMutation, ThemeSettings};
-use zzclawterm_core::themes::{COLOR_FIELDS, ThemeConfig, contrast_ratio, is_builtin, resolve_theme};
+use zzclawterm_core::themes::{
+    COLOR_FIELDS, ThemeConfig, contrast_ratio, is_builtin, resolve_theme,
+};
 use zzclawterm_store::{StoreDomain, ThemeCommitOutcome, store_mutation};
 use zzclawterm_ui::ThemePalette;
-use rust_i18n::t;
 
-use crate::features::{ZzClawTermApp, runtime_jobs::await_blocking_job, text_inputs::TextInputSetup};
+use crate::features::{
+    ZzClawTermApp, runtime_jobs::await_blocking_job, text_inputs::TextInputSetup,
+};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(in crate::features) enum ThemeIntent {

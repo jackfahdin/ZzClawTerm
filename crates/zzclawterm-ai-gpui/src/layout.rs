@@ -49,7 +49,11 @@ pub struct ModeControls {
 }
 
 impl ModeControls {
-    pub fn fit(available: Pixels, metrics: zzclawterm_ui::sizing::UiMetrics, label: Pixels) -> Self {
+    pub fn fit(
+        available: Pixels,
+        metrics: zzclawterm_ui::sizing::UiMetrics,
+        label: Pixels,
+    ) -> Self {
         // Reserve room for both compact labels. The mode group alone can
         // shrink further if a scaled or translated permission needs it.
         let tabs = px(metrics.scale_px(112.));

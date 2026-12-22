@@ -12,6 +12,9 @@ use crate::models::{
 };
 use futures::channel::mpsc::unbounded;
 use gpui::{ScrollHandle, ScrollStrategy, TestAppContext, UniformListScrollHandle, point, px};
+use std::collections::{HashSet, VecDeque};
+use std::path::PathBuf;
+use std::sync::Arc;
 use zzclawterm_files::file_browser::listing::FileBrowserSortColumn;
 use zzclawterm_files::remote_file::{
     RemoteTextDocument, RemoteTextGeneration, RemoteTextMetadata, RemoteTextRevision,
@@ -23,9 +26,6 @@ use zzclawterm_files::sftp::{
 use zzclawterm_files::sftp_transfer_types::{
     SftpDuplicatePolicy, SftpPathTransferOptions, SftpTransferOptions,
 };
-use std::collections::{HashSet, VecDeque};
-use std::path::PathBuf;
-use std::sync::Arc;
 
 mod browser_navigation;
 mod delete_jobs;
@@ -783,8 +783,9 @@ fn browser_navigation_and_filters_reset_horizontal_scroll() {
         .browser
         .horizontal_scroll
         .set_offset(point(px(-24.), px(0.)));
-    transfer
-        .toggle_browser_sort(zzclawterm_files::file_browser::listing::FileBrowserSortColumn::Modified);
+    transfer.toggle_browser_sort(
+        zzclawterm_files::file_browser::listing::FileBrowserSortColumn::Modified,
+    );
     assert_eq!(transfer.browser.horizontal_scroll.offset().x, px(0.));
 
     transfer

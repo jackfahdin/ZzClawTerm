@@ -1,6 +1,6 @@
 use gpui::{AnyElement, Context, FontWeight, IntoElement, div, prelude::*, px, rgb};
-use zzclawterm_ui::{ZzClawButtonVariant, ZzClawScrollable as _};
 use rust_i18n::t;
+use zzclawterm_ui::{ZzClawButtonVariant, ZzClawScrollable as _};
 
 use super::{button, field_label, footer};
 use crate::features::{ZzClawTermApp, text_inputs::TextInputSetup};

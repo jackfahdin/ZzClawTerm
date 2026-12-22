@@ -8,7 +8,8 @@ use url::Url;
 use crate::app_identity::AppFlavor;
 
 pub const STABLE_MANIFEST_URL: &str = "https://downloads.zzclawterm.app/latest.json";
-pub const PREVIEW_MANIFEST_URL: &str = "https://downloads.zzclawterm.app/channels/preview/latest.json";
+pub const PREVIEW_MANIFEST_URL: &str =
+    "https://downloads.zzclawterm.app/channels/preview/latest.json";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum UpdateChannel {

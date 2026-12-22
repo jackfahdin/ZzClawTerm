@@ -1,8 +1,8 @@
 use std::collections::BTreeMap;
 
-use zzclawterm_core::sync_schema::{SyncProjection, SyncValues, apply_record, project_record};
 use redb::{ReadableDatabase, ReadableTable, TableDefinition};
 use serde_json::{Value, json};
+use zzclawterm_core::sync_schema::{SyncProjection, SyncValues, apply_record, project_record};
 
 use crate::storage::cloud_sync_v4::{invalid, records};
 use crate::storage::{

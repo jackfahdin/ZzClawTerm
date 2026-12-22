@@ -2,13 +2,13 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use super::operation::AutoSyncOperationControls;
 use gpui::Context;
+use rust_i18n::t;
 use zzclawterm_core::cloud_sync::control::CloudSyncOperationControl;
 use zzclawterm_core::{
     AppRuntime, CloudRemoteCheckDecision, CloudSyncError, CloudSyncResult, CloudSyncSettings,
     CloudSyncState, LocalCloudSyncOptions,
 };
 use zzclawterm_store::{StoreBlockingClient, StoreDomain};
-use rust_i18n::t;
 
 use crate::features::ZzClawTermApp;
 
@@ -456,8 +456,8 @@ impl ZzClawTermApp {
 #[cfg(test)]
 mod tests {
     use super::{AutoSyncResult, AutoSyncSkipReason, AutoSyncTrigger, auto_sync_skip};
-    use zzclawterm_core::CloudSyncSettings;
     use std::time::Duration;
+    use zzclawterm_core::CloudSyncSettings;
 
     #[test]
     fn checked_noop_replaces_the_remote_available_status_and_check_timestamp() {

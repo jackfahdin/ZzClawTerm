@@ -6,7 +6,9 @@ use gpui::FocusHandle;
 use zzclawterm_files::remote_file::RemoteTextMetadata;
 #[cfg(test)]
 use zzclawterm_files::remote_file::RemoteTextRevision;
-use zzclawterm_files::remote_file::{RemoteTextDocument, RemoteTextGeneration, RemoteTextWriteResult};
+use zzclawterm_files::remote_file::{
+    RemoteTextDocument, RemoteTextGeneration, RemoteTextWriteResult,
+};
 #[cfg(test)]
 use zzclawterm_files::sftp::SftpWriteTextResult;
 use zzclawterm_ui::document_snapshot::ZzClawDocumentSnapshot;

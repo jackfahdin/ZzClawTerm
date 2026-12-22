@@ -1,5 +1,5 @@
 use gpui::{App, ClickEvent, Div, Hsla, SharedString, Window, div, prelude::*, px, rgb};
-use zzclawterm_ui::{ZzClawIconButton, ZzClawTooltip, ThemePalette};
+use zzclawterm_ui::{ThemePalette, ZzClawIconButton, ZzClawTooltip};
 
 pub(super) fn docker_row_action(
     id: impl Into<SharedString>,
@@ -68,7 +68,9 @@ pub(super) fn docker_row_text(
                 .font_weight(gpui::FontWeight(600.))
                 .text_color(rgb(palette.text))
                 .truncate()
-                .tooltip(move |window, cx| ZzClawTooltip::new(title_tooltip.clone()).build(window, cx))
+                .tooltip(move |window, cx| {
+                    ZzClawTooltip::new(title_tooltip.clone()).build(window, cx)
+                })
                 .child(title),
         )
         .child(

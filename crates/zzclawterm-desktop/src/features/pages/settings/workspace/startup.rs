@@ -1,11 +1,11 @@
 use crate::features::pages::settings::global_search::item as settings_search_item;
 use gpui::{Context, IntoElement, div, prelude::*, px, rgb, rgba};
+use rust_i18n::t;
+use std::collections::HashMap;
 use zzclawterm_core::connection_tree::NodeKind;
 use zzclawterm_core::models::sessions::{Group, SavedConnection};
 use zzclawterm_core::models::startup::{StartupMode, supports_automatic_start};
 use zzclawterm_ui::{ZzClawRadioGroup, ZzClawScrollable, ZzClawSelect, ZzClawSelectOption};
-use rust_i18n::t;
-use std::collections::HashMap;
 
 use crate::features::pages::settings::panel::SettingsPanel;
 use crate::features::pages::settings::settings_button;

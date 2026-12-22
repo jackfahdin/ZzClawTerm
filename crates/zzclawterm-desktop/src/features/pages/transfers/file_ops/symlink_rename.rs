@@ -5,12 +5,12 @@ use crate::models::{
     TransferJobStatus, TransferNewSymlinkState, TransferRenameState, TransferSymlinkField,
 };
 use gpui::{Context, KeyDownEvent, Window};
+use rust_i18n::t;
 use zzclawterm_files::file_browser::{
     FileBrowserBackendKind, file_browser_join, file_browser_name, file_browser_parent,
     file_browser_path_is_root,
 };
 use zzclawterm_files::sftp::RemoteFilePath;
-use rust_i18n::t;
 
 fn rename_selection_end(name: &str, is_directory: bool) -> usize {
     if !is_directory

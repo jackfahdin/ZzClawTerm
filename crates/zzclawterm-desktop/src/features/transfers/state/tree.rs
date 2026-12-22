@@ -1,13 +1,13 @@
 //! Session-local directory caches. No listing request is issued by presentation.
 
 use gpui::{FocusHandle, ScrollStrategy, UniformListScrollHandle};
+use std::collections::{HashMap, HashSet, VecDeque};
+use std::sync::Arc;
 use zzclawterm_files::file_browser::{
     FileBrowserBackendKind, file_browser_identity, file_browser_parent, file_browser_path_is_root,
     file_browser_root,
 };
 use zzclawterm_files::sftp::{RemoteFilePath, SftpFileEntry, SftpFileType};
-use std::collections::{HashMap, HashSet, VecDeque};
-use std::sync::Arc;
 
 mod navigation;
 mod projection;

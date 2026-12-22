@@ -252,7 +252,9 @@ impl SessionDialogState {
         quit_after
     }
 
-    pub(in crate::features) fn rename_dialog_handle(&self) -> Option<&zzclawterm_ui::ZzClawDialogHandle> {
+    pub(in crate::features) fn rename_dialog_handle(
+        &self,
+    ) -> Option<&zzclawterm_ui::ZzClawDialogHandle> {
         self.rename_dialog_handle.as_ref()
     }
 

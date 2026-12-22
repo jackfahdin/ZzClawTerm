@@ -228,13 +228,13 @@ mod tests {
     use crate::adb_shell::AdbTerminalTransport;
     use crate::session_event_queue::SessionEventQueue;
     use crate::session_types::{SessionEvent, SessionInfo, SessionKind, TerminalTransport};
+    use std::io::{Read, Write};
+    use std::net::{TcpListener, TcpStream};
+    use std::time::{Duration, Instant};
     use zzclawterm_android::adb::client::DeviceBinding;
     use zzclawterm_android::adb::shell::{
         EXIT, STDERR, STDIN, STDOUT, ShellDecoder, WINDOW_SIZE, write_packet,
     };
-    use std::io::{Read, Write};
-    use std::net::{TcpListener, TcpStream};
-    use std::time::{Duration, Instant};
     fn request(socket: &mut TcpStream) -> Vec<u8> {
         let mut header = [0; 4];
         socket.read_exact(&mut header).unwrap();
@@ -326,11 +326,11 @@ mod tests {
     fn cancelled_adb_handshake_does_not_register_or_leak_a_session() {
         use crate::SessionManager;
         use crate::adb_shell::AdbShellConfig;
-        use zzclawterm_android::error::AdbError;
         use std::sync::{
             Arc,
             atomic::{AtomicBool, Ordering},
         };
+        use zzclawterm_android::error::AdbError;
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let server = listener.local_addr().unwrap();
         let cancelled = Arc::new(AtomicBool::new(false));

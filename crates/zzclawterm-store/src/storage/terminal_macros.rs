@@ -2,9 +2,9 @@ use super::{
     ConnectionStore, PORTABLE_OPAQUE_ENTITIES_TABLE, SETTINGS_QUICK_COMMANDS, SETTINGS_TABLE,
     SETTINGS_TERMINAL_MACROS, StorageError, write_json_in_txn,
 };
+use redb::ReadableDatabase;
 use zzclawterm_core::QuickCommandsConfig;
 use zzclawterm_core::terminal_macro::{MacroCatalog, MacroExport, TerminalMacro};
-use redb::ReadableDatabase;
 
 impl ConnectionStore {
     /// Explicit participation activates the existing selected-sync coordinator without
@@ -391,7 +391,11 @@ mod tests {
             vec![document.clone()]
         );
         let sync = source
-            .build_raw_portable_snapshot(zzclawterm_core::PortableSnapshotKind::Sync, "test", "2.0.9")
+            .build_raw_portable_snapshot(
+                zzclawterm_core::PortableSnapshotKind::Sync,
+                "test",
+                "2.0.9",
+            )
             .unwrap();
         assert!(!sync.entities.contains_key("terminal_macros"));
         backup

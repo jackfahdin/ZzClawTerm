@@ -1,9 +1,9 @@
 use futures::StreamExt;
 use gpui::Context;
+use std::sync::Arc;
 use zzclawterm_core::runtime::AppRuntime;
 use zzclawterm_plugin_host::manager::CatalogSnapshot;
 use zzclawterm_plugin_host::service::PluginService;
-use std::sync::Arc;
 
 /// Only DesktopController constructs a live process service. Window entities
 /// observe this immutable presentation, rather than creating their own runtimes.
@@ -108,12 +108,12 @@ mod tests {
     use crate::features::test_support::app_with_visible_local_session;
     use futures::executor::block_on;
     use gpui::AppContext;
+    use std::path::Path;
+    use std::sync::Arc;
     use zzclawterm_core::plugins::invocation::{ActionInput, ActionResult};
     use zzclawterm_core::runtime::{AppRuntime, RuntimeMode};
     use zzclawterm_core::test_support::TestTempDir;
     use zzclawterm_plugin_host::service::{OperationReply, PluginOperation};
-    use std::path::Path;
-    use std::sync::Arc;
 
     #[test]
     fn workspace_features_share_controller_service_and_closing_one_keeps_other_alive() {

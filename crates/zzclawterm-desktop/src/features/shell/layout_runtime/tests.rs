@@ -377,8 +377,8 @@ fn integrated_title_blank_space_and_overflow_spacer_arm_window_drag_only() {
         Entity, IntoElement, MouseButton, MouseDownEvent, MouseUpEvent, Render, TestAppContext,
         div, prelude::*, px, size,
     };
-    use zzclawterm_core::models::workspace_layout::BaseLayoutMode;
     use std::time::Instant;
+    use zzclawterm_core::models::workspace_layout::BaseLayoutMode;
 
     struct Host(Entity<ZzClawTermApp>);
     impl Render for Host {

@@ -1,5 +1,5 @@
-use zzclawterm_transport::SessionManager;
 use std::sync::Arc;
+use zzclawterm_transport::SessionManager;
 
 pub(crate) mod ssh_connections;
 use self::ssh_connections::SshConnectionPool;
@@ -37,7 +37,9 @@ impl SessionHub {
         self.ssh_connections.clone()
     }
 
-    pub(crate) fn security_keys(&self) -> Arc<zzclawterm_transport::security_key::SecurityKeyService> {
+    pub(crate) fn security_keys(
+        &self,
+    ) -> Arc<zzclawterm_transport::security_key::SecurityKeyService> {
         self.security_keys.clone()
     }
 

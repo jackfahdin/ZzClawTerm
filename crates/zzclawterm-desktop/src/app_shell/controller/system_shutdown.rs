@@ -3,8 +3,8 @@ use super::DesktopController;
 use crate::features::system_shutdown::SessionActivityChanged;
 use futures::{StreamExt as _, channel::mpsc};
 use gpui::{App, Context, Task};
-use zzclawterm_core::WorkspaceId;
 use std::collections::HashSet;
+use zzclawterm_core::WorkspaceId;
 
 pub(super) struct SystemShutdown {
     sender: mpsc::UnboundedSender<SessionActivityChanged>,
@@ -120,8 +120,8 @@ impl DesktopController {
 mod tests {
     use super::SystemShutdown;
     use futures::channel::mpsc;
-    use zzclawterm_core::WorkspaceId;
     use std::collections::HashSet;
+    use zzclawterm_core::WorkspaceId;
 
     fn controller_state() -> SystemShutdown {
         let (sender, _receiver) = mpsc::unbounded();

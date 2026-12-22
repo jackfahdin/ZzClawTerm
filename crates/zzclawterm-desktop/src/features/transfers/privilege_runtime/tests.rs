@@ -66,7 +66,9 @@ fn cancelling_sudo_prompt_clears_password_and_restores_the_underlying_field(
                     "Editor".into(),
                     400.,
                     "Save".into(),
-                    move |_, _, _| ZzClawInputShell::new("sudo-original", &input).into_any_element(),
+                    move |_, _, _| {
+                        ZzClawInputShell::new("sudo-original", &input).into_any_element()
+                    },
                     |_, _, _| false,
                     |_, _| {},
                 ),

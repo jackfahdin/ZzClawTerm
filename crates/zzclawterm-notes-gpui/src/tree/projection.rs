@@ -1,6 +1,6 @@
 use super::NoteTreeRow;
-use zzclawterm_core::{NoteFolder, NoteNodeKind, NoteSummary};
 use std::collections::{HashMap, HashSet};
+use zzclawterm_core::{NoteFolder, NoteNodeKind, NoteSummary};
 
 pub fn visible_note_rows(
     folders: &[NoteFolder],
@@ -151,8 +151,8 @@ pub fn visible_note_rows(
 #[cfg(test)]
 mod tests {
     use super::visible_note_rows;
-    use zzclawterm_core::{NoteFolder, NoteSummary};
     use std::collections::{BTreeMap, HashSet};
+    use zzclawterm_core::{NoteFolder, NoteSummary};
     fn folder(id: &str, parent: Option<&str>, order: i64) -> NoteFolder {
         NoteFolder {
             id: id.into(),

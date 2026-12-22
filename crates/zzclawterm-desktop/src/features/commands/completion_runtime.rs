@@ -1,6 +1,11 @@
 //! Persistence and event adapters for the UI-independent completion worker.
 use crate::features::runtime_jobs::CommandPersistenceResult;
 use futures::channel::mpsc::UnboundedSender;
+use std::path::PathBuf;
+use std::sync::{
+    Arc,
+    atomic::{AtomicU64, Ordering},
+};
 use zzclawterm_completion_runtime::history::{
     CompletionEvent, CompletionHistoryRepository, HistoryAppend, HistorySnapshot,
 };
@@ -10,11 +15,6 @@ pub(in crate::features) use zzclawterm_completion_runtime::runtime::{
 use zzclawterm_core::completion::types::ShellCommandContext;
 use zzclawterm_core::models::quick_commands::CommandHistoryEntry;
 use zzclawterm_store::{StoreBlockingClient, StoreDomain};
-use std::path::PathBuf;
-use std::sync::{
-    Arc,
-    atomic::{AtomicU64, Ordering},
-};
 
 struct StoreHistoryRepository(StoreBlockingClient);
 impl CompletionHistoryRepository for StoreHistoryRepository {
@@ -85,19 +85,23 @@ impl CompletionRuntime {
         events: UnboundedSender<CommandPersistenceResult>,
         dir: Option<PathBuf>,
     ) -> Self {
-        Self(zzclawterm_completion_runtime::runtime::CompletionRuntime::new(
-            Arc::new(StoreHistoryRepository(store)),
-            dir,
-            Arc::new(move |event| {
-                let event = match event {
-                    CompletionEvent::History(result) => CommandPersistenceResult::History(result),
-                    CompletionEvent::HistoryMaintenanceWarning(message) => {
-                        CommandPersistenceResult::HistoryMaintenanceWarning(message)
-                    }
-                };
-                let _ = events.unbounded_send(event);
-            }),
-        ))
+        Self(
+            zzclawterm_completion_runtime::runtime::CompletionRuntime::new(
+                Arc::new(StoreHistoryRepository(store)),
+                dir,
+                Arc::new(move |event| {
+                    let event = match event {
+                        CompletionEvent::History(result) => {
+                            CommandPersistenceResult::History(result)
+                        }
+                        CompletionEvent::HistoryMaintenanceWarning(message) => {
+                            CommandPersistenceResult::HistoryMaintenanceWarning(message)
+                        }
+                    };
+                    let _ = events.unbounded_send(event);
+                }),
+            ),
+        )
     }
     #[cfg(test)]
     fn new(store: StoreBlockingClient, events: UnboundedSender<CommandPersistenceResult>) -> Self {
@@ -120,10 +124,10 @@ mod tests {
     use super::{CompletionQuery, CompletionRuntime};
     use crate::test_support::{TestConfigDir, blocking_test_store};
     use futures::channel::mpsc::unbounded;
+    use std::sync::Arc;
     use zzclawterm_core::completion::types::{
         CandidateKind, CompletionMode, CompletionScope, ShellCommandContext, ShellDialect,
     };
-    use std::sync::Arc;
     #[test]
     fn worker_orders_observation_deletion_and_restore_without_resurrecting_tokens() {
         let dir = TestConfigDir::new("zzclawterm-completion-worker");
@@ -200,9 +204,9 @@ mod tests {
     }
     #[test]
     fn unchanged_completion_queries_search_cache_while_database_worker_is_busy() {
-        use zzclawterm_store::StoreDomain;
         use std::sync::mpsc::channel;
         use std::time::Duration;
+        use zzclawterm_store::StoreDomain;
 
         let dir = TestConfigDir::new("zzclawterm-cached-completion-worker");
         let store = blocking_test_store(dir.path());
@@ -357,9 +361,9 @@ mod tests {
     fn newest_queued_search_supersedes_older_requests() {
         use super::CompletionSearchOutcome;
         use futures::FutureExt;
-        use zzclawterm_store::StoreDomain;
         use std::sync::mpsc::channel;
         use std::time::Duration;
+        use zzclawterm_store::StoreDomain;
         let dir = TestConfigDir::new("zzclawterm-completion-newest-search");
         let store = blocking_test_store(dir.path());
         let held_store = store.clone();

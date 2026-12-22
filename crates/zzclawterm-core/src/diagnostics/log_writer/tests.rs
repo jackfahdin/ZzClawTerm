@@ -75,7 +75,10 @@ fn shard_file_names_stay_chronological_and_parse_stably() {
         parse_log_file_name("zzclawterm-diagnostics-cloud-sync.jsonl"),
         None
     );
-    assert_eq!(parse_log_file_name("zzclawterm-diagnostics.notes.jsonl"), None);
+    assert_eq!(
+        parse_log_file_name("zzclawterm-diagnostics.notes.jsonl"),
+        None
+    );
 }
 
 #[test]
@@ -237,7 +240,11 @@ fn prune_keeps_files_inside_the_retention_window() {
             .join("zzclawterm-diagnostics.2026-10-30_001.jsonl")
             .exists()
     );
-    assert!(dir.path().join("zzclawterm-diagnostics.notes.jsonl").exists());
+    assert!(
+        dir.path()
+            .join("zzclawterm-diagnostics.notes.jsonl")
+            .exists()
+    );
 }
 
 #[test]

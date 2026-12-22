@@ -7,11 +7,11 @@ use crate::features::ZzClawTermApp;
 use crate::models::TransferPathPromptKind;
 use crate::shortcuts::format_label_with_shortcut;
 use gpui::{Context, IntoElement, Window, div, prelude::*, px};
+use rust_i18n::t;
+use std::collections::HashSet;
 use zzclawterm_core::TransferBrowserViewMode;
 use zzclawterm_core::models::settings::action_layout::ActionSurface;
 use zzclawterm_ui::{ZzClawDropdownMenu, ZzClawMenuItem};
-use rust_i18n::t;
-use std::collections::HashSet;
 
 /// An open menu must not operate on a newly selected session, directory or file.
 #[derive(Clone, Debug, PartialEq, Eq)]

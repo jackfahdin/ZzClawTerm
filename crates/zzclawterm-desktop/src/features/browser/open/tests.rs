@@ -1,9 +1,9 @@
 use gpui::{AppContext as _, Entity, TestAppContext};
+use serde_json::json;
 use zzclawterm_core::models::credentials::{PasswordUpdate, SavedPassword};
 use zzclawterm_core::models::sessions::SavedConnection;
 use zzclawterm_core::runtime::{AppRuntime, RuntimeMode};
 use zzclawterm_store::{StoreBlockingClient, StoreConfig, StoreDomain, StoreRuntime};
-use serde_json::json;
 
 use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
 use crate::features::ZzClawTermApp;
@@ -52,7 +52,8 @@ impl Fixture {
             startup_restore: cx.new(|_| StartupRestoreStore::default()),
             overlays: cx.new(|_| OverlayStore::default()),
         };
-        let app = cx.new(|cx| ZzClawTermApp::new_with_test_store(runtime, stores, &store_runtime, cx));
+        let app =
+            cx.new(|cx| ZzClawTermApp::new_with_test_store(runtime, stores, &store_runtime, cx));
         app.update(&mut cx, |app, _| {
             app.browser
                 .open("console", "Console", "https://example.test/");

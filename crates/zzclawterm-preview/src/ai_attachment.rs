@@ -152,8 +152,8 @@ fn decode_bounded(
 #[cfg(test)]
 mod tests {
     use image::{DynamicImage, ImageFormat};
-    use zzclawterm_core::ai::attachments::{self, AttachmentError};
     use std::io::Cursor;
+    use zzclawterm_core::ai::attachments::{self, AttachmentError};
 
     use super::{prepare, prepare_clipboard_bmp, static_image_mime};
 

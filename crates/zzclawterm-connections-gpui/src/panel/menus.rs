@@ -1,9 +1,9 @@
 //! Menu presentation with frozen targets. The host revalidates them on activation.
 use gpui::{App, ClickEvent, Window};
-use zzclawterm_core::{ConnectionType, Group, SavedConnection};
-use zzclawterm_ui::ZzClawMenuItem;
 use rust_i18n::t;
 use std::rc::Rc;
+use zzclawterm_core::{ConnectionType, Group, SavedConnection};
+use zzclawterm_ui::ZzClawMenuItem;
 
 #[derive(Clone)]
 pub enum ConnectionMenuAction {
@@ -48,7 +48,10 @@ impl ConnectionMenus {
         let handler = self.handler.clone();
         move |_, window, cx| handler(action.clone(), window, cx)
     }
-    fn connection_move_to_group_menu_items(&mut self, move_ids: Vec<String>) -> Vec<ZzClawMenuItem> {
+    fn connection_move_to_group_menu_items(
+        &mut self,
+        move_ids: Vec<String>,
+    ) -> Vec<ZzClawMenuItem> {
         let ungrouped_ids = move_ids.clone();
         let mut items = vec![
             ZzClawMenuItem::action(t!("savedConnections.ungroupedConnections"))
@@ -334,8 +337,8 @@ impl ConnectionMenus {
 mod tests {
     use crate::panel::menus::{ConnectionMenuAction, ConnectionMenus};
     use gpui::{Context, IntoElement, Render, TestAppContext, Window, div};
-    use zzclawterm_core::SavedConnection;
     use std::{cell::RefCell, rc::Rc};
+    use zzclawterm_core::SavedConnection;
 
     fn connection(kind: &str, sftp: bool) -> SavedConnection {
         serde_json::from_value(serde_json::json!({

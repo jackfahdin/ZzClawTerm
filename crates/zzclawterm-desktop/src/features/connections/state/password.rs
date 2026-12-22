@@ -1,8 +1,8 @@
 use std::borrow::Cow;
 
 use gpui::{App, Context, Modifiers, Subscription};
-use zzclawterm_core::SecretString;
 use rust_i18n::t;
+use zzclawterm_core::SecretString;
 
 use super::ConnectionFeatureState;
 use crate::features::ZzClawTermApp;

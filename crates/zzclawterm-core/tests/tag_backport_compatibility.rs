@@ -1,4 +1,6 @@
-use zzclawterm_core::assets::{AssetFilterKey, build_asset_search_text, connection_matches_filters};
+use zzclawterm_core::assets::{
+    AssetFilterKey, build_asset_search_text, connection_matches_filters,
+};
 use zzclawterm_core::models::sessions::SavedConnection;
 
 fn connection(fields: serde_json::Value) -> SavedConnection {

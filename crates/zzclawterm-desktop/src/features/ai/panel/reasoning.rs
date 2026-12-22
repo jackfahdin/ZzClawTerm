@@ -5,12 +5,12 @@ use std::sync::Arc;
 use gpui::{
     Context, Entity, FocusHandle, IntoElement, MouseButton, Subscription, div, prelude::*, px, rgb,
 };
+use rust_i18n::t;
 use zzclawterm_core::AiReasoningEffort;
 use zzclawterm_ui::{
-    ZzClawButton, ZzClawButtonVariant, ZzClawIconButton, ZzClawSlider, ZzClawSliderEvent, ZzClawSliderState,
-    ZzClawSliderValue,
+    ZzClawButton, ZzClawButtonVariant, ZzClawIconButton, ZzClawSlider, ZzClawSliderEvent,
+    ZzClawSliderState, ZzClawSliderValue,
 };
-use rust_i18n::t;
 
 use super::{AiPanel, AiPanelSnapshot};
 use crate::features::ZzClawTermApp;
@@ -240,7 +240,8 @@ impl AiPanel {
                         }
                         "left" | "right" | "up" | "down" | "home" | "end" => {
                             if let Some(slider) = &panel.reasoning_slider {
-                                let ZzClawSliderValue::Single(value) = slider.state.read(cx).value()
+                                let ZzClawSliderValue::Single(value) =
+                                    slider.state.read(cx).value()
                                 else {
                                     return;
                                 };

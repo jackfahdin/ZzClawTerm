@@ -2,10 +2,10 @@ use super::AiFeatureState;
 use super::agent::AiAgentState;
 use crate::features::ai::presentation::AiResponsePhase;
 use gpui::FocusHandle;
+use std::sync::{Arc, Mutex};
 use zzclawterm_core::{
     AiAgentKind, AiMessage, AiMessageRole, AiMode, AiSession, truncate_preview, uuid,
 };
-use std::sync::{Arc, Mutex};
 
 /// Stored sessions, the history browser and the counters shown beside it.
 pub(super) struct AiHistoryState {

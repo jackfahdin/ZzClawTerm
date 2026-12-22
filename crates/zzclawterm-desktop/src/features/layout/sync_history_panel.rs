@@ -11,7 +11,10 @@ use crate::features::formatting::{
 use crate::features::sync::SyncHistoryFilter;
 use crate::features::view_widgets::{cloud_sync_history_row, dialog_action_button};
 use crate::widgets::small_button;
-use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawScrollable, ZzClawTabItem, ZzClawTabs, ZzClawTabsVariant};
+use zzclawterm_ui::{
+    ZzClawButton, ZzClawButtonVariant, ZzClawScrollable, ZzClawTabItem, ZzClawTabs,
+    ZzClawTabsVariant,
+};
 
 impl ZzClawTermApp {
     pub(in crate::features) fn sync_backup_history_panel(

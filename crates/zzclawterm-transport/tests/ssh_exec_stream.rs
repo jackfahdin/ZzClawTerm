@@ -1,7 +1,5 @@
 //! Controlled SSH peer exercises lifecycle ordering on actual encrypted channels.
 mod tunnel_recovery;
-use zzclawterm_transport::ssh_execution::streaming::{SshExecEvent, stream_ssh_command};
-use zzclawterm_transport::{SshHostKey, SshHostKeyDecision, SshHostKeyVerifier, SshSessionConfig};
 use russh::keys::ssh_key::private::{Ed25519Keypair, KeypairData};
 use russh::{ChannelId, Sig, server};
 use std::sync::{
@@ -11,6 +9,8 @@ use std::sync::{
 use std::time::Duration;
 use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
+use zzclawterm_transport::ssh_execution::streaming::{SshExecEvent, stream_ssh_command};
+use zzclawterm_transport::{SshHostKey, SshHostKeyDecision, SshHostKeyVerifier, SshSessionConfig};
 
 struct Peer {
     channels: Vec<russh::Channel<server::Msg>>,
@@ -166,13 +166,13 @@ impl server::Handler for Peer {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn ssh_compatibility_mode_preserves_interactive_shell_and_shared_tunnel_channels() {
+    use std::io::{Read as _, Write as _};
+    use std::time::Instant;
+    use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
     use zzclawterm_transport::{
         SessionEvent, SessionManager, SftpCwdFollowMode, SshTunnelConfig, SshTunnelManager,
         SshTunnelMode, open_ssh_multiplex_handle,
     };
-    use std::io::{Read as _, Write as _};
-    use std::time::Instant;
-    use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
 
     for enabled in [false, true] {
         let (mut config, _, server) = peer().await;

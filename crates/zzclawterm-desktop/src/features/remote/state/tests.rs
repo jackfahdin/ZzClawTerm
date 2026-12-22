@@ -7,6 +7,7 @@ use crate::features::runtime_jobs::{
     DockerResource, ProcessJobOutput, ProcessJobResult, StatsJobResult,
 };
 use crate::models::{DockerTab, RemoteProcessSortKey};
+use std::sync::Arc;
 use zzclawterm_remote_ops::ascend_npu::{RemoteNpu, RemoteNpuOverview, RemoteNpuProcess};
 use zzclawterm_remote_ops::docker::{
     DockerContainer, DockerContainerDetails, DockerImage, RemoteDockerOverview,
@@ -14,7 +15,6 @@ use zzclawterm_remote_ops::docker::{
 use zzclawterm_remote_ops::gpu::{RemoteGpu, RemoteGpuOverview, RemoteGpuProcess};
 use zzclawterm_remote_ops::remote_process::RemoteProcess;
 use zzclawterm_remote_ops::stats::{NetworkInfo, NetworkSummaryInfo, RemoteStats};
-use std::sync::Arc;
 
 fn process(pid: u32) -> RemoteProcess {
     RemoteProcess {

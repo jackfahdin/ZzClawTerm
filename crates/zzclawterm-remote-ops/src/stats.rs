@@ -1,10 +1,10 @@
 use crate::host::HostTarget;
-use zzclawterm_core::SecretString;
-use zzclawterm_transport::ssh_execution::ensure_remote_command_success;
-use zzclawterm_transport::{SshMultiplexHandle, SshSessionConfig};
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
+use zzclawterm_core::SecretString;
+use zzclawterm_transport::ssh_execution::ensure_remote_command_success;
+use zzclawterm_transport::{SshMultiplexHandle, SshSessionConfig};
 
 pub(crate) mod network;
 use network::{NetworkCounters, NetworkRateSampler};
@@ -1340,7 +1340,10 @@ mod tests {
                 "/etc/casaos/casaos.conf",
                 "\"$ZZCLAWTERM_TEST_ROOT/etc/casaos/casaos.conf\"",
             )
-            .replace("/etc/casaos.conf", "\"$ZZCLAWTERM_TEST_ROOT/etc/casaos.conf\"")
+            .replace(
+                "/etc/casaos.conf",
+                "\"$ZZCLAWTERM_TEST_ROOT/etc/casaos.conf\"",
+            )
             .replace(
                 "/etc/unraid-version",
                 "\"$ZZCLAWTERM_TEST_ROOT/etc/unraid-version\"",
@@ -1349,7 +1352,10 @@ mod tests {
                 "/etc.defaults/VERSION",
                 "\"$ZZCLAWTERM_TEST_ROOT/etc.defaults/VERSION\"",
             )
-            .replace("/usr/bin/midclt", "\"$ZZCLAWTERM_TEST_ROOT/usr/bin/midclt\"")
+            .replace(
+                "/usr/bin/midclt",
+                "\"$ZZCLAWTERM_TEST_ROOT/usr/bin/midclt\"",
+            )
             .replace(
                 "/usr/bin/pveversion",
                 "\"$ZZCLAWTERM_TEST_ROOT/usr/bin/pveversion\"",
@@ -1366,7 +1372,10 @@ mod tests {
                 "/usr/sbin/omv-confdbadm",
                 "\"$ZZCLAWTERM_TEST_ROOT/usr/sbin/omv-confdbadm\"",
             )
-            .replace("/etc/os-release", "\"$ZZCLAWTERM_TEST_ROOT/etc/os-release\"");
+            .replace(
+                "/etc/os-release",
+                "\"$ZZCLAWTERM_TEST_ROOT/etc/os-release\"",
+            );
         format!(
             r#"
 hostf="$ZZCLAWTERM_TEST_ROOT/sysinfo-test.$$.host"

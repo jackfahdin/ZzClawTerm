@@ -1,9 +1,9 @@
 use crate::features::ai::panel::messages::disclosure;
 use crate::features::ai::panel::{AiPanel, AiPanelSnapshot};
 use gpui::{Context, IntoElement};
+use rust_i18n::t;
 pub(super) use zzclawterm_ai_gpui::transcript::{AiTranscriptRow, AiTranscriptUpdate};
 use zzclawterm_ai_gpui::transcript::{ExternalRowKey, TranscriptInvalidation};
-use rust_i18n::t;
 
 impl AiPanel {
     pub(super) fn ai_transcript_row(

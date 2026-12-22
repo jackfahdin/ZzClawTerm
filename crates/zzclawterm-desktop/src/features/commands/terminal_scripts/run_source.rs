@@ -5,8 +5,10 @@ use gpui::{
     App, AppContext as _, Context, Entity, FocusHandle, IntoElement, Render, Subscription, Window,
     div, prelude::*, rgb,
 };
-use zzclawterm_ui::{ZzClawDocumentEditor, ZzClawDocumentEditorState, ZzClawWindowHandle, zzclaw_root};
 use rust_i18n::t;
+use zzclawterm_ui::{
+    ZzClawDocumentEditor, ZzClawDocumentEditorState, ZzClawWindowHandle, zzclaw_root,
+};
 
 use crate::features::{
     ZzClawTermApp,
@@ -224,7 +226,8 @@ fn source_editor(
     cx: &mut App,
 ) -> Entity<ZzClawDocumentEditorState> {
     cx.new(|cx| {
-        let mut editor = ZzClawDocumentEditorState::new_source(window, cx, source.to_owned(), "plain");
+        let mut editor =
+            ZzClawDocumentEditorState::new_source(window, cx, source.to_owned(), "plain");
         editor.set_read_only(true, cx);
         editor.set_language_support(
             "zzclawscript",
@@ -245,9 +248,9 @@ mod tests {
     };
     use crate::test_support::{TestAppCleanup, TestConfigDir};
     use gpui::TestAppContext;
+    use std::{sync::Arc, time::Instant};
     use zzclawterm_core::terminal_macro::TerminalMacro;
     use zzclawterm_ui::zzclaw_root;
-    use std::{sync::Arc, time::Instant};
 
     #[gpui::test]
     fn source_view_uses_the_run_snapshot_and_rejects_typing(cx: &mut TestAppContext) {

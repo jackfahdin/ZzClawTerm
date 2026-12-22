@@ -1,10 +1,12 @@
 use crate::features::terminal::terminal_runtime::StagedCommandInput;
 use futures::{FutureExt as _, StreamExt as _};
 use gpui::Context;
-use zzclawterm_core::send_command::{SendCommandPlan, TextInterpretation};
-use zzclawterm_core::{AiCommandCard, AppendAiAuditRequest, QuickCommand, QuickCommandCategory, uuid};
-use zzclawterm_store::StoreDomain;
 use std::time::{Duration, Instant};
+use zzclawterm_core::send_command::{SendCommandPlan, TextInterpretation};
+use zzclawterm_core::{
+    AiCommandCard, AppendAiAuditRequest, QuickCommand, QuickCommandCategory, uuid,
+};
+use zzclawterm_store::StoreDomain;
 
 use crate::features::ZzClawTermApp;
 use crate::features::commands::staged::{

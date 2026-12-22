@@ -27,14 +27,14 @@ pub use storage::{
     SkippedConnectionRecord, StorageError, ThemeCommitOutcome, WorkspaceStartupRestore,
 };
 
+pub use portable_codec::{
+    decode_encrypted_raw_portable_snapshot, decode_raw_portable_snapshot,
+    encode_encrypted_raw_portable_snapshot, encode_raw_portable_snapshot,
+};
 pub use zzclawterm_core::{
     DiagnosticsError, DiagnosticsExportInfo, DiagnosticsExportOptions, DiagnosticsRuntimeSnapshot,
     PortableSnapshotError, PortableSnapshotKind, PortableSnapshotMeta, RawPortableSnapshot,
     export_diagnostics_archive,
-};
-pub use portable_codec::{
-    decode_encrypted_raw_portable_snapshot, decode_raw_portable_snapshot,
-    encode_encrypted_raw_portable_snapshot, encode_raw_portable_snapshot,
 };
 
 #[cfg(test)]
@@ -164,7 +164,8 @@ mod tests {
         // Both directions must remain interoperable with the historical
         // file-backed codec, not merely roundtrip through the new backend.
         const POINTER: TableDefinition<&str, &str> = TableDefinition::new("sync_pointer");
-        let dir = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-pointer-memory-compat");
+        let dir =
+            zzclawterm_core::test_support::TestTempDir::new("zzclawterm-pointer-memory-compat");
         std::fs::create_dir_all(dir.path()).unwrap();
         let path = dir.join("pointer.redb");
         std::fs::write(&path, &encoded).unwrap();

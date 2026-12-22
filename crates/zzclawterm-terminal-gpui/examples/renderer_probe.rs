@@ -13,9 +13,11 @@ use gpui::{
     IntoElement, LayoutId, ParentElement, Pixels, Render, Styled, Window, WindowBounds,
     WindowOptions, div, point, prelude::FluentBuilder, px, rgb, rgba, size,
 };
-use zzclawterm_terminal::{TerminalScreen, TerminalSnapshot};
-use zzclawterm_terminal_gpui::{ZzClawTerminalElement, ZzClawTerminalLayoutCache, TerminalLineDecorations};
 use serde_json::json;
+use zzclawterm_terminal::{TerminalScreen, TerminalSnapshot};
+use zzclawterm_terminal_gpui::{
+    TerminalLineDecorations, ZzClawTerminalElement, ZzClawTerminalLayoutCache,
+};
 
 const COLS: u16 = 120;
 const ROWS: u16 = 40;

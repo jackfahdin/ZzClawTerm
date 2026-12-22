@@ -12,11 +12,13 @@ use gpui::{
     AnyElement, Context, IntoElement, KeyDownEvent, ListHorizontalSizingBehavior, MouseButton,
     MouseDownEvent, SharedString, div, prelude::*, px, rgb, rgba, svg, uniform_list,
 };
+use rust_i18n::t;
 use zzclawterm_core::truncate_preview;
 use zzclawterm_file_browser_gpui::transfer_view::actions::{BrowserPath, middle_click_path};
 use zzclawterm_files::file_browser::listing::FileBrowserSortColumn;
-use zzclawterm_ui::{ZzClawContextMenu, ZzClawHorizontalScrollbar, ZzClawSearchInput, ZzClawUniformListScrollbar};
-use rust_i18n::t;
+use zzclawterm_ui::{
+    ZzClawContextMenu, ZzClawHorizontalScrollbar, ZzClawSearchInput, ZzClawUniformListScrollbar,
+};
 
 const FILE_BROWSER_SCROLLBAR_SIZE_PX: f32 = 16.;
 

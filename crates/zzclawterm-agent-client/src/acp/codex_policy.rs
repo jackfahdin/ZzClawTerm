@@ -6,8 +6,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
-use zzclawterm_core::ai::external_agents::ExternalAgentProfile;
 use serde_json::{Value, json};
+use zzclawterm_core::ai::external_agents::ExternalAgentProfile;
 
 use crate::acp::{AgentError, policy};
 use crate::external_process::{ExternalAgentChild, spawn_reader};

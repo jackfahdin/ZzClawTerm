@@ -2,9 +2,9 @@ use super::{TransferPathPart, transfer_path_part_value};
 use crate::features::ZzClawTermApp;
 use crate::models::{TransferBrowserContextTarget, TransferBrowserDragSelectionState};
 use gpui::{ClickEvent, Context, MouseDownEvent, MouseMoveEvent, MouseUpEvent, Window};
+use std::collections::HashSet;
 use zzclawterm_core::truncate_preview;
 use zzclawterm_files::sftp::SftpFileEntry;
-use std::collections::HashSet;
 
 /// Converts a selection identity key to its display path so raw-path-token is not
 /// treated as a user-facing path.

@@ -1,6 +1,6 @@
 //! Shared visual construction; callers retain action routing.
 use crate::icons::{color_icon, mono_icon};
-use crate::{ZzClawTooltip, ThemePalette};
+use crate::{ThemePalette, ZzClawTooltip};
 use gpui::{Div, IntoElement, SharedString, Stateful, div, prelude::*, px, rgb, rgba, svg};
 
 #[inline(never)]

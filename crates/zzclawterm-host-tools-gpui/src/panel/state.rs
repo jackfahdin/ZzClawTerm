@@ -4,10 +4,10 @@
 //! Filtering runs on the client over the last snapshot, so typing, chips and
 //! sort changes are instant and never touch the host.
 
-use zzclawterm_remote_ops::ports::{PortEntry, PortExposure, PortProtocol, classify_address};
-use zzclawterm_remote_ops::services::{ServiceEntry, ServiceStartup, ServiceState};
 use std::cmp::Ordering;
 use std::collections::HashMap;
+use zzclawterm_remote_ops::ports::{PortEntry, PortExposure, PortProtocol, classify_address};
+use zzclawterm_remote_ops::services::{ServiceEntry, ServiceStartup, ServiceState};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum SortDirection {

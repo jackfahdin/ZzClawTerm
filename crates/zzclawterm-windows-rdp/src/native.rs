@@ -5,10 +5,10 @@ use std::ptr::NonNull;
 use std::rc::Rc;
 use std::time::Instant;
 
+use zeroize::Zeroizing;
 use zzclawterm_remote_desktop::{
     RdpAudioMode, RdpCertificatePolicy, RdpDisplayConfig, RdpSessionConfig,
 };
-use zeroize::Zeroizing;
 
 use crate::cleanup::{Cleanup, CleanupAction};
 use crate::{NativeRdpError, NativeRdpEvent, NativeRdpEventKind};
@@ -638,7 +638,6 @@ mod tests {
     use std::sync::Mutex;
     use std::time::{Duration, Instant};
 
-    use zzclawterm_remote_desktop::{RdpAudioMode, RdpSessionConfig};
     use windows::Win32::Foundation::HWND;
     use windows::Win32::UI::WindowsAndMessaging::{
         CreateWindowExW, DestroyWindow, DispatchMessageW, GWL_STYLE, GetWindowLongPtrW, MSG,
@@ -646,6 +645,7 @@ mod tests {
         WS_OVERLAPPEDWINDOW,
     };
     use windows::core::w;
+    use zzclawterm_remote_desktop::{RdpAudioMode, RdpSessionConfig};
 
     use crate::NativeRdpEventKind;
     use crate::native::{

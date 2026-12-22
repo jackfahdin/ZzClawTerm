@@ -8,10 +8,10 @@ use crate::models::{
     TransferJobStatus,
 };
 use gpui::{Context, Window};
-use zzclawterm_core::AiAction;
-use zzclawterm_ui::ZzClawDialogWindowExt as _;
 use rust_i18n::t;
 use std::sync::Arc;
+use zzclawterm_core::AiAction;
+use zzclawterm_ui::ZzClawDialogWindowExt as _;
 
 impl ZzClawTermApp {
     pub(super) fn apply_transfer_documents_event(

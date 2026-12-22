@@ -1,10 +1,10 @@
 use std::sync::Arc;
 
 use gpui::{Context, IntoElement as _, KeyDownEvent, PathPromptOptions, SharedString, Window};
+use rust_i18n::t;
 use zzclawterm_core::SshKey;
 use zzclawterm_transport::ssh_keys::{SshKeyAlgorithm, SshPrivateKeyFormat};
 use zzclawterm_ui::{ZzClawDialog, ZzClawDialogFooter, ZzClawDialogWindowExt as _};
-use rust_i18n::t;
 
 use crate::features::{
     ZzClawTermApp, formatting::compact_id, runtime_jobs::await_blocking_job,

@@ -5,7 +5,7 @@ use gpui::{
 use zzclawterm_core::hex_document::{HexCopyFormat, HexCursor, HexNibble};
 
 use super::ZzClawHexEditorState;
-use crate::{ZzClawContextMenu, ZzClawMenuItem, ZzClawScrollable as _, ThemePalette};
+use crate::{ThemePalette, ZzClawContextMenu, ZzClawMenuItem, ZzClawScrollable as _};
 
 #[derive(IntoElement)]
 pub struct ZzClawHexEditor {
@@ -228,21 +228,21 @@ impl RenderOnce for ZzClawHexEditor {
             ));
         }
         let paste_state = state.clone();
-        items.push(
-            ZzClawMenuItem::action(self.labels[5].clone()).on_click(move |_, window, cx| {
+        items.push(ZzClawMenuItem::action(self.labels[5].clone()).on_click(
+            move |_, window, cx| {
                 if let Some(text) = cx.read_from_clipboard().and_then(|item| item.text()) {
                     paste_state.update(cx, |state, cx| state.paste(&text, cx));
                 }
                 window.focus(&paste_state.read(cx).focus_handle(cx), cx);
-            }),
-        );
+            },
+        ));
         let select_state = state.clone();
-        items.push(
-            ZzClawMenuItem::action(self.labels[6].clone()).on_click(move |_, window, cx| {
+        items.push(ZzClawMenuItem::action(self.labels[6].clone()).on_click(
+            move |_, window, cx| {
                 select_state.update(cx, |state, cx| state.select_all(cx));
                 window.focus(&select_state.read(cx).focus_handle(cx), cx);
-            }),
-        );
+            },
+        ));
         ZzClawContextMenu::new(editor, items)
     }
 }

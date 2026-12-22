@@ -2,9 +2,9 @@
 use std::collections::HashSet;
 
 use gpui::Context;
+use rust_i18n::t;
 use zzclawterm_core::workspace_layout::location::{LayoutSide, pane_paths, tab_group_paths};
 use zzclawterm_transport::SessionKind;
-use rust_i18n::t;
 
 use crate::features::ZzClawTermApp;
 use crate::models::BottomPanelMode;

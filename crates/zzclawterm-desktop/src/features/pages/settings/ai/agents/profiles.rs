@@ -8,14 +8,15 @@ use crate::features::pages::settings::{
     settings_form_row, settings_preference_row, settings_preference_section,
 };
 use gpui::{Context, FontWeight, div, prelude::*, px, rgb};
+use rust_i18n::t;
 use zzclawterm_core::AiSettings;
 use zzclawterm_core::ai::external_agents::{
     AGENT_PRESETS, ExternalAgentProfile, profile_id, profiles,
 };
 use zzclawterm_ui::{
-    ZzClawButton, ZzClawButtonVariant, ZzClawDropdownMenu, ZzClawMenuItem, ZzClawSelectOption, ZzClawSwitch,
+    ZzClawButton, ZzClawButtonVariant, ZzClawDropdownMenu, ZzClawMenuItem, ZzClawSelectOption,
+    ZzClawSwitch,
 };
-use rust_i18n::t;
 
 impl SettingsPanel {
     pub(super) fn ai_agent_profiles_content(

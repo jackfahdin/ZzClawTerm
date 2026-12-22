@@ -10,8 +10,8 @@ use gpui::{
     MouseDownEvent, ParentElement as _, Render, SharedString, Styled as _, Window, div, prelude::*,
     px, relative, rgb,
 };
-use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant};
 use rust_i18n::t;
+use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant};
 
 use super::pane::PaneId;
 use super::workspace::FileManagerWorkspace;

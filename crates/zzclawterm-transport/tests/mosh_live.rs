@@ -1,4 +1,6 @@
 //! Disposable fixture: scripts/test/mosh. No endpoint keys or terminal data are logged.
+use std::sync::Arc;
+use std::time::{Duration, Instant};
 use zzclawterm_core::mosh::MoshSettings;
 use zzclawterm_terminal::TerminalScreen;
 use zzclawterm_transport::mosh::MoshSessionConfig;
@@ -6,8 +8,6 @@ use zzclawterm_transport::{
     SessionEvent, SessionManager, SshHostKey, SshHostKeyDecision, SshHostKeyVerifier,
     SshKeyAuthConfig, SshSessionConfig, open_ssh_multiplex_handle,
 };
-use std::sync::Arc;
-use std::time::{Duration, Instant};
 
 struct FixtureKey;
 impl SshHostKeyVerifier for FixtureKey {
@@ -76,7 +76,10 @@ fn bootstrap_resize_unicode_and_auxiliary_disconnect() {
     let mut screen = TerminalScreen::default();
     // The expected token is assembled remotely so shell echo cannot satisfy the assertion.
     manager
-        .write(&info.id, b"printf '\\132\\132\\103\\114\\101\\127-READY\\n'\r")
+        .write(
+            &info.id,
+            b"printf '\\132\\132\\103\\114\\101\\127-READY\\n'\r",
+        )
         .unwrap();
     wait_for(&manager, &mut screen, "ZZCLAW-READY");
     assert!(manager.write_raw(&info.id, b"raw").is_err());
@@ -92,7 +95,10 @@ fn bootstrap_resize_unicode_and_auxiliary_disconnect() {
     wait_for(&manager, &mut screen, "中文");
     connection.disconnect().unwrap();
     manager
-        .write(&info.id, b"printf '\\132\\132\\103\\114\\101\\127-UDP-ALIVE\\n'\r")
+        .write(
+            &info.id,
+            b"printf '\\132\\132\\103\\114\\101\\127-UDP-ALIVE\\n'\r",
+        )
         .unwrap();
     wait_for(&manager, &mut screen, "ZZCLAW-UDP-ALIVE");
     let auxiliary =
@@ -117,7 +123,10 @@ fn bootstrap_resize_unicode_and_auxiliary_disconnect() {
         assert!(status.success());
         let restore = RestoreNetwork(container);
         manager
-            .write(&info.id, b"printf '\\132\\132\\103\\114\\101\\127-RECOVERED\\n'\r")
+            .write(
+                &info.id,
+                b"printf '\\132\\132\\103\\114\\101\\127-RECOVERED\\n'\r",
+            )
             .unwrap();
         std::thread::sleep(Duration::from_secs(3));
         drop(restore);

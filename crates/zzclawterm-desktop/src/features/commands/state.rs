@@ -25,8 +25,8 @@ use crate::models::{
 use super::completion_runtime::CompletionRuntime;
 use super::runtime_state::CommandRuntimeState;
 use super::staged::StagedQuickCommands;
-use zzclawterm_core::completion::types::ShellCommandContext;
 use std::collections::HashMap;
+use zzclawterm_core::completion::types::ShellCommandContext;
 
 pub(in crate::features) struct CommandFeatureState {
     pub(in crate::features) automation: super::automation::AutomationUiState,
@@ -1660,8 +1660,8 @@ impl QuickCommandFeatureState {
 
 #[cfg(test)]
 mod tests {
-    use zzclawterm_core::quick_command_script::variables::QuickCommandVariableDef;
     use std::{path::Path, sync::Arc};
+    use zzclawterm_core::quick_command_script::variables::QuickCommandVariableDef;
 
     use gpui::TestAppContext;
     use zzclawterm_core::{QuickCommand, QuickCommandCategory};
@@ -1922,8 +1922,9 @@ mod tests {
 
         state.open_quick_editor(editor);
         assert_eq!(
-            state
-                .set_quick_editor_segmented_mode(zzclawterm_core::QuickCommandSegmentedSendMode::Line),
+            state.set_quick_editor_segmented_mode(
+                zzclawterm_core::QuickCommandSegmentedSendMode::Line
+            ),
             Some("1.00".to_string())
         );
         assert_eq!(

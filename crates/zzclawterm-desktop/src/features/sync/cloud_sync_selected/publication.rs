@@ -1,5 +1,9 @@
 use super::{invalid, remote, store_error};
-use zzclawterm_core::cloud_sync::{CloudSyncRemote, control::CloudSyncOperationControl, remote_path};
+use uuid::Uuid;
+use zeroize::Zeroizing;
+use zzclawterm_core::cloud_sync::{
+    CloudSyncRemote, control::CloudSyncOperationControl, remote_path,
+};
 use zzclawterm_core::sync_schema::selection::CloudSyncCategory;
 use zzclawterm_core::sync_schema::{FIXED_CLOUD_SYNC_SCOPE, encryption};
 use zzclawterm_core::{CloudSyncError, CloudSyncSettings, LocalCloudSyncOptions};
@@ -9,8 +13,6 @@ use zzclawterm_sync::engine::{SyncReplica, causally_contains, digest};
 use zzclawterm_sync::extensions::{ExtensionPublication, fits_capacity};
 use zzclawterm_sync::protocol::{PendingPublication, PublishedReplica};
 use zzclawterm_sync::selection::SelectionState;
-use uuid::Uuid;
-use zeroize::Zeroizing;
 
 fn persist(
     store: &StoreBlockingClient,

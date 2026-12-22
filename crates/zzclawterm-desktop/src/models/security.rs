@@ -172,7 +172,9 @@ impl SecurityKeyEditorState {
         };
         let ext = if public {
             ".pub"
-        } else if self.export_format == zzclawterm_transport::ssh_keys::SshPrivateKeyFormat::Pkcs8Pem {
+        } else if self.export_format
+            == zzclawterm_transport::ssh_keys::SshPrivateKeyFormat::Pkcs8Pem
+        {
             ".pem"
         } else {
             ""

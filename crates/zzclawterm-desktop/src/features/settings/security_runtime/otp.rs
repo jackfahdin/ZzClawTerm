@@ -1,9 +1,9 @@
 use rust_i18n::t;
 
 use gpui::{Context, IntoElement as _, KeyDownEvent, PathPromptOptions, SharedString, Window};
+use std::time::Duration;
 use zzclawterm_core::OtpEntry;
 use zzclawterm_ui::ZzClawDialogWindowExt as _;
-use std::time::Duration;
 
 use crate::features::{ZzClawTermApp, formatting::compact_id, runtime_jobs::await_blocking_job};
 use crate::models::{SecurityAuthTab, SecurityOtpEditorState};

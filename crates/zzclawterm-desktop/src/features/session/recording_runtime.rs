@@ -1,6 +1,13 @@
 use crate::features::{ZzClawTermApp, runtime_jobs::await_blocking_job};
 use crate::models::SessionLaunchConfig;
 use gpui::Context;
+use rust_i18n::t;
+use std::collections::HashSet;
+#[cfg(test)]
+use std::path::Path;
+use std::path::PathBuf;
+use time::OffsetDateTime;
+use time::macros::format_description;
 use zzclawterm_core::{
     AppSettingsSummary, ExistingFileBehavior as CoreExistingFileBehavior, Group,
     RecordingMode as CoreRecordingMode, RecordingRotationPolicy as CoreRecordingRotationPolicy,
@@ -9,13 +16,6 @@ use zzclawterm_recording::recording::{
     ExistingFileBehavior as TransportExistingFileBehavior, RecordingContext, RecordingMode,
     RecordingProfile, RecordingRotationPolicy as TransportRecordingRotationPolicy,
 };
-use rust_i18n::t;
-use std::collections::HashSet;
-#[cfg(test)]
-use std::path::Path;
-use std::path::PathBuf;
-use time::OffsetDateTime;
-use time::macros::format_description;
 
 impl ZzClawTermApp {
     pub(in crate::features) fn toggle_active_session_recording(&mut self, cx: &mut Context<Self>) {
@@ -574,10 +574,10 @@ fn map_recording_rotation(
 #[cfg(test)]
 mod tests {
     use super::{first_available_path, recording_group_path, session_transcript_file_path};
-    use zzclawterm_core::{AppSettingsSummary, Group};
     use std::fs;
     use std::path::PathBuf;
     use time::{Date, Month, PrimitiveDateTime, Time, UtcOffset};
+    use zzclawterm_core::{AppSettingsSummary, Group};
 
     fn group(id: &str, name: &str, parent_id: Option<&str>) -> Group {
         Group {
@@ -612,7 +612,8 @@ mod tests {
 
     #[test]
     fn first_available_path_never_overwrites_an_existing_log() {
-        let directory = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-recording-path");
+        let directory =
+            zzclawterm_core::test_support::TestTempDir::new("zzclawterm-recording-path");
         fs::create_dir_all(directory.path()).expect("create test directory");
         let path = directory.join("session-demo.log");
         fs::write(&path, b"existing").expect("write existing log");
@@ -679,7 +680,8 @@ mod tests {
             summary.recording_auto_start = false;
             summary.recording_path = root.join("logs").to_string_lossy().into_owned();
             summary.recording_path_template = "{session}.log".into();
-            summary.recording_existing_file_behavior = zzclawterm_core::ExistingFileBehavior::Unique;
+            summary.recording_existing_file_behavior =
+                zzclawterm_core::ExistingFileBehavior::Unique;
             app.settings.replace_summary(summary);
             let mut connection: SavedConnection = serde_json::from_value(serde_json::json!({
                 "id": "enabled", "name": "synthetic", "type": "ssh", "host": "example.test"

@@ -12,15 +12,15 @@ use gpui::{
     Context, Entity, IntoElement, ListAlignment, ListOffset, ListState, Render, Rgba, ScrollHandle,
     ScrollStrategy, Task, UniformListScrollHandle, Window, div, prelude::*, px,
 };
+use rust_i18n::t;
+use std::sync::Arc;
+use std::time::{Duration, Instant};
 use zzclawterm_remote_ops::ascend_npu::RemoteNpuProcess;
 use zzclawterm_remote_ops::gpu::RemoteGpuProcess;
 use zzclawterm_remote_ops::process_control::ProcessControlCapabilities;
 use zzclawterm_remote_ops::remote_process::RemoteProcess;
 use zzclawterm_ui::ThemePalette;
 use zzclawterm_ui::{ZzClawInputState, ZzClawNumberInputState, ZzClawSelectState};
-use rust_i18n::t;
-use std::sync::Arc;
-use std::time::{Duration, Instant};
 
 /// How often a polling panel asks whether its own interval has come due.
 ///

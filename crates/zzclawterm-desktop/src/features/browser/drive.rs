@@ -12,12 +12,12 @@ use std::time::{Duration, Instant};
 
 use futures::StreamExt as _;
 use gpui::{Context, Window};
+use raw_window_handle::RawWindowHandle;
+use rust_i18n::t;
 use zzclawterm_browser::{
     BrowserCommand, BrowserHelper, PROTOCOL_VERSION, PhysicalRect, SpawnOptions,
 };
 use zzclawterm_ui::ZzClawDialogWindowExt as _;
-use raw_window_handle::RawWindowHandle;
-use rust_i18n::t;
 
 use crate::features::ZzClawTermApp;
 use crate::features::browser::{BrowserFeature, BrowserTab};
@@ -121,8 +121,8 @@ impl ZzClawTermApp {
         let browser_active = self.browser.tabs().any(|(id, _)| {
             active.as_deref() == Some(WorkspaceTabId::Browser(id.clone()).layout_key().as_str())
         });
-        let dialog =
-            window.has_active_zzclaw_dialog(cx) || zzclawterm_ui::zzclaw_popup_is_active(window, cx);
+        let dialog = window.has_active_zzclaw_dialog(cx)
+            || zzclawterm_ui::zzclaw_popup_is_active(window, cx);
         let obscured = self.browser_surface_obscured(dialog, cx);
         let context = SurfaceContext {
             active,
@@ -159,8 +159,8 @@ impl ZzClawTermApp {
         }
         // Re-read overlay and tab state: a queued layout must never show a tab
         // that was closed, switched away from, or covered in the meantime.
-        let dialog =
-            window.has_active_zzclaw_dialog(cx) || zzclawterm_ui::zzclaw_popup_is_active(window, cx);
+        let dialog = window.has_active_zzclaw_dialog(cx)
+            || zzclawterm_ui::zzclaw_popup_is_active(window, cx);
         let obscured = self.browser_surface_obscured(dialog, cx);
         if self.drive_browser_tabs(window, obscured, cx) {
             cx.notify();
@@ -648,7 +648,9 @@ fn collect_displayed_tab_keys(node: &TerminalWindowNode, keys: &mut HashSet<Stri
 /// the content `NSView` pointer for an in-process WKWebView on macOS, and the
 /// content X11 window id for the reparented webkit2gtk helper on Linux.
 fn parent_window_handle(window: &Window) -> Option<u64> {
-    if !zzclawterm_core::browser::platform_supports_embedded(zzclawterm_core::browser::host_platform()) {
+    if !zzclawterm_core::browser::platform_supports_embedded(
+        zzclawterm_core::browser::host_platform(),
+    ) {
         return None;
     }
     let handle = raw_window_handle::HasWindowHandle::window_handle(window).ok()?;

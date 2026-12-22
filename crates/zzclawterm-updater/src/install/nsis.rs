@@ -37,8 +37,14 @@ mod tests {
     #[test]
     fn nsis_receives_an_unquoted_directory_with_spaces() {
         for (directory, expected) in [
-            (r"\\?\C:\应用\ZzClawTerm Preview", r"C:\应用\ZzClawTerm Preview"),
-            (r"\\?\UNC\server\share\ZzClawTerm", r"\\server\share\ZzClawTerm"),
+            (
+                r"\\?\C:\应用\ZzClawTerm Preview",
+                r"C:\应用\ZzClawTerm Preview",
+            ),
+            (
+                r"\\?\UNC\server\share\ZzClawTerm",
+                r"\\server\share\ZzClawTerm",
+            ),
             (r"C:\Programs\ZzClawTerm", r"C:\Programs\ZzClawTerm"),
             (r"\\server\share\ZzClawTerm", r"\\server\share\ZzClawTerm"),
         ] {

@@ -626,9 +626,9 @@ impl Drop for PluginManager {
 mod tests {
     use crate::manager::PluginManager;
     use crate::runtime::RuntimeLimits;
+    use std::fs;
     use zzclawterm_core::plugins::ErrorCode;
     use zzclawterm_core::test_support::TestTempDir;
-    use std::fs;
 
     #[test]
     fn prepared_update_cannot_overwrite_a_newer_registry_revision_or_preferences() {

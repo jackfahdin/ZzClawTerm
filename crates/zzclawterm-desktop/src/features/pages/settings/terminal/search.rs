@@ -1,6 +1,6 @@
 use crate::features::pages::settings::global_search::item as settings_search_item;
-use zzclawterm_ui::icons::{SEARCH_ENGINE_ICON_IDS, search_engine_icon};
 use rust_i18n::t;
+use zzclawterm_ui::icons::{SEARCH_ENGINE_ICON_IDS, search_engine_icon};
 
 use gpui::{
     App, ClickEvent, Context, FontWeight, IntoElement, SharedString, Window, div, prelude::*, px,

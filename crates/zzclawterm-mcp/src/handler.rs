@@ -2,9 +2,6 @@ use std::sync::Arc;
 
 use crate::bridge::{BridgeClient, BridgeEndpoint};
 use crate::terminal_start;
-use zzclawterm_mcp_protocol::{
-    MCP_TOOL_REGISTRY, tool, validate_tool_arguments, validate_tool_result,
-};
 use rmcp::model::{
     CacheScope, CallToolRequestParams, CallToolResponse, CallToolResult, ContentBlock,
     Implementation, ListToolsResult, PaginatedRequestParams, ServerCapabilities, ServerInfo, Tool,
@@ -13,6 +10,9 @@ use rmcp::model::{
 use rmcp::service::RequestContext;
 use rmcp::{ErrorData as McpError, RoleServer, ServerHandler};
 use serde_json::{Map, Value, json};
+use zzclawterm_mcp_protocol::{
+    MCP_TOOL_REGISTRY, tool, validate_tool_arguments, validate_tool_result,
+};
 
 #[derive(Clone)]
 pub(crate) struct ZzClawTermMcp {

@@ -6,10 +6,10 @@ use crate::features::{ZzClawTermApp, text_inputs::TextInputSetup, transfers::for
 use crate::models::{TransferPermissionTarget, TransferPropertiesState};
 use crate::theme::ThemePalette;
 use gpui::{AnyElement, Context, IntoElement, div, prelude::*, px, rgb};
+use rust_i18n::t;
 use zzclawterm_core::truncate_preview;
 use zzclawterm_files::sftp::{SftpFileProperties, SftpFileType};
 use zzclawterm_ui::{ZzClawCheckbox, ZzClawScrollable};
-use rust_i18n::t;
 
 impl ZzClawTermApp {
     pub(in crate::features) fn transfer_properties_dialog_content(

@@ -5,12 +5,12 @@ use crate::download_path::{
 use crate::file_browser::FileTransferEntryError;
 use crate::sftp::{RemoteFilePath, SftpFileType, SftpTransferControl};
 use crate::sftp_transfer_types::{FileTransferPhase, SftpTransferOptions};
-use zzclawterm_android::adb::shell::{execute, execute_with_cancel, quote};
-use zzclawterm_android::adb::sync::{FileStat, SyncSendOptions};
-use zzclawterm_android::error::{AdbError, AdbResult};
 use std::io::{Seek, SeekFrom, Write};
 use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};
+use zzclawterm_android::adb::shell::{execute, execute_with_cancel, quote};
+use zzclawterm_android::adb::sync::{FileStat, SyncSendOptions};
+use zzclawterm_android::error::{AdbError, AdbResult};
 
 pub(crate) enum AdbTransferEvent {
     Data(u64),

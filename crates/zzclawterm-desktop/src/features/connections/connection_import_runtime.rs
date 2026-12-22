@@ -15,9 +15,9 @@ use zzclawterm_core::session_import::{
 use zzclawterm_core::{PreparedSessionImport, WindtermImportReport, WindtermPreview};
 
 use gpui::{Context, IntoElement, PathPromptOptions, SharedString, Window};
+use zeroize::Zeroize as _;
 use zzclawterm_store::StoreDomain;
 use zzclawterm_ui::ZzClawDialogWindowExt as _;
-use zeroize::Zeroize as _;
 
 use crate::features::connections::state::import::{
     ConnectionImportReportView, MobaImportSlot, MobaXtermPasswordContext,
@@ -118,7 +118,8 @@ impl ZzClawTermApp {
         // 程序化关窗（`close_zzclaw_dialog`）不会触发对话框的 `on_close`，取消
         // 路径可能只关掉了窗口却把导入阶段留在 `Selecting`。以「是否真有活动
         // 对话框」为准清掉这种残留，避免导入入口被永久拦住。
-        if self.connection_state.import_path_prompt_active() && !window.has_active_zzclaw_dialog(cx) {
+        if self.connection_state.import_path_prompt_active() && !window.has_active_zzclaw_dialog(cx)
+        {
             let _ = self.connection_state.cancel_mobaxterm_prompt();
         }
         if self.connection_state.import_path_prompt_active()

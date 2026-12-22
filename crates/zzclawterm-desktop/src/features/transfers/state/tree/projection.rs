@@ -2,10 +2,10 @@
 use super::{TransferTreeRow, TreeSession, key};
 use crate::features::transfers::state::TransferFeatureState;
 use gpui::{UniformListScrollHandle, point, px};
-use zzclawterm_files::file_browser::{FileBrowserBackendKind, listing::natural_compare};
-use zzclawterm_files::sftp::{RemoteFilePath, SftpFileEntry, SftpFileType};
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
+use zzclawterm_files::file_browser::{FileBrowserBackendKind, listing::natural_compare};
+use zzclawterm_files::sftp::{RemoteFilePath, SftpFileEntry, SftpFileType};
 
 struct Node {
     entries: Option<Arc<Vec<SftpFileEntry>>>,

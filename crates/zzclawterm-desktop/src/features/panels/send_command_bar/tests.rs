@@ -384,9 +384,9 @@ fn command_send_target_picker_native_preview() {
     use crate::models::{SessionLaunchConfig, SessionRuntimeMetadata};
     use crate::send_command::{SendCommandSelection, SendCommandTarget};
     use gpui::{Bounds, WindowBounds, WindowOptions, size};
+    use std::time::Duration;
     use zzclawterm_core::AiExecutionProfile;
     use zzclawterm_transport::LocalSessionConfig;
-    use std::time::Duration;
 
     struct PickerPreview {
         app: Entity<ZzClawTermApp>,
@@ -427,8 +427,8 @@ fn command_send_target_picker_native_preview() {
     let send_tabs = std::env::var("ZZCLAWTERM_SEND_TABS_PREVIEW_COUNT")
         .ok()
         .and_then(|value| value.parse::<usize>().ok());
-    let theme =
-        std::env::var("ZZCLAWTERM_SEND_TABS_PREVIEW_THEME").unwrap_or_else(|_| "github-dark".into());
+    let theme = std::env::var("ZZCLAWTERM_SEND_TABS_PREVIEW_THEME")
+        .unwrap_or_else(|_| "github-dark".into());
     let root = TestTempDir::new("zzclawterm-target-preview");
     struct PreviewAssets;
     impl gpui::AssetSource for PreviewAssets {

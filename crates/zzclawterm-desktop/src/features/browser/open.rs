@@ -6,12 +6,12 @@
 //! layout path instead of the session start pipeline.
 
 use gpui::{AppContext as _, Context};
+use rust_i18n::t;
 use zzclawterm_browser::{BrowserCommand, BrowserHelper};
 use zzclawterm_core::SavedConnection;
 use zzclawterm_core::browser::normalize_browser_url;
 use zzclawterm_store::StoreDomain;
 use zzclawterm_ui::{ZzClawInputEvent, ZzClawInputState};
-use rust_i18n::t;
 
 use crate::features::ZzClawTermApp;
 use crate::features::browser::credentials::{

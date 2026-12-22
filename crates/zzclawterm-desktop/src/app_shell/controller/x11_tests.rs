@@ -4,10 +4,10 @@ use crate::features::test_support::app_with_visible_local_session;
 use crate::test_support::{TestAppCleanup, TestConfigDir};
 use futures::executor::block_on;
 use gpui::{AppContext as _, EmptyView, TestAppContext, px, size};
-use zzclawterm_core::x11::{X11Connection, X11Endpoint, X11Lifetime};
-use zzclawterm_core::{AppRuntime, RuntimeMode, WorkspaceId};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
+use zzclawterm_core::x11::{X11Connection, X11Endpoint, X11Lifetime};
+use zzclawterm_core::{AppRuntime, RuntimeMode, WorkspaceId};
 
 struct Process {
     alive: AtomicBool,

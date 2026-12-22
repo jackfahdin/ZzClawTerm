@@ -3,8 +3,8 @@ use crate::features::remote_desktop::state::spice::SpicePointerCapture;
 use gpui::{
     AnyElement, Context, IntoElement, Keystroke, PointerLockEvent, Window, canvas, prelude::Styled,
 };
-use zzclawterm_remote_desktop::spice::protocol::{SpiceControl, SpiceInput, SpiceMouseMode};
 use rust_i18n::t;
+use zzclawterm_remote_desktop::spice::protocol::{SpiceControl, SpiceInput, SpiceMouseMode};
 
 #[cfg(test)]
 mod tests;

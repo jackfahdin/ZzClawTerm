@@ -1,11 +1,11 @@
 //! Stateless layout editor. The host owns preferences, validation and persistence.
 use crate::icons::mono_icon;
-use crate::{ZzClawButton, ZzClawButtonVariant, ZzClawIconButton, ZzClawSwitch, ThemePalette};
+use crate::{ThemePalette, ZzClawButton, ZzClawButtonVariant, ZzClawIconButton, ZzClawSwitch};
 use gpui::{
     App, Context, IntoElement, Point, Render, SharedString, Window, div, prelude::*, px, rgb, rgba,
 };
-use zzclawterm_core::models::settings::action_layout::LayoutEdit;
 use std::rc::Rc;
+use zzclawterm_core::models::settings::action_layout::LayoutEdit;
 
 #[derive(Clone)]
 pub struct LayoutRow {
@@ -201,13 +201,17 @@ pub fn layout_editor(
                             div()
                                 .debug_selector(move || format!("{scope}-{direction}-{id}"))
                                 .child(
-                                    ZzClawIconButton::new(format!("{scope}-{direction}-{id}"), icon)
-                                        .size(px(26.))
-                                        .icon_size(px(15.))
-                                        .color(rgb(palette.text_muted))
-                                        .tooltip(tooltip)
-                                        .disabled(target.is_none())
-                                        .on_click(move |_, window, cx| {
+                                    ZzClawIconButton::new(
+                                        format!("{scope}-{direction}-{id}"),
+                                        icon,
+                                    )
+                                    .size(px(26.))
+                                    .icon_size(px(15.))
+                                    .color(rgb(palette.text_muted))
+                                    .tooltip(tooltip)
+                                    .disabled(target.is_none())
+                                    .on_click(
+                                        move |_, window, cx| {
                                             if let Some(index) = target {
                                                 handler(
                                                     LayoutEdit::Move {
@@ -218,7 +222,8 @@ pub fn layout_editor(
                                                     cx,
                                                 );
                                             }
-                                        }),
+                                        },
+                                    ),
                                 )
                         }))
                         .child(

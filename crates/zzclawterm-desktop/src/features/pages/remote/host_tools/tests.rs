@@ -3,13 +3,13 @@ use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
 use crate::features::ZzClawTermApp;
 use crate::features::remote::remote_runtime::host_tools::host_tool_nav_item;
 use gpui::{AppContext as _, Entity, TestAppContext};
+use std::sync::Arc;
+use std::time::{Duration, Instant};
 use zzclawterm_core::{AppRuntime, RuntimeMode, uuid};
 use zzclawterm_host_tools_gpui::test_support::{
     ControlledExecutor, all_cancelled, cancellation_count, has_pending_action, has_pending_reads,
     host, install_executor, probe_hidden_reads, request_kill,
 };
-use std::sync::Arc;
-use std::time::{Duration, Instant};
 fn setup(
     cx: &mut TestAppContext,
     executor: Arc<ControlledExecutor>,

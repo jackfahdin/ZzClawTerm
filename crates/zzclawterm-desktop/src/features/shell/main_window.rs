@@ -56,7 +56,10 @@ mod tests {
     use crate::features::ZzClawTermApp;
     use crate::features::test_support::app_with_visible_local_session;
 
-    fn open_window_reading(app: &Entity<ZzClawTermApp>, cx: &mut TestAppContext) -> AnyWindowHandle {
+    fn open_window_reading(
+        app: &Entity<ZzClawTermApp>,
+        cx: &mut TestAppContext,
+    ) -> AnyWindowHandle {
         let app = app.clone();
         let handle = cx.add_window(move |window, cx| {
             let host = cx.new(|_| ReadsApp(app));

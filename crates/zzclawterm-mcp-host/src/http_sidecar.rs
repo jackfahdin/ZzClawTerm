@@ -1,12 +1,12 @@
 //! Owned HTTP forwarder process. All child I/O and reaping run off the UI thread.
 use futures::channel::{mpsc, oneshot};
+use std::{path::PathBuf, process::Stdio, time::Duration};
+use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
+use tokio_util::sync::CancellationToken;
 use zzclawterm_core::{SecretBytes, SecretString, ai::mcp_http::validate_http_token};
 use zzclawterm_mcp_protocol::http_control::{
     CONTROL_VERSION, HttpBootstrap, HttpControlEvent, MAX_CONTROL_BYTES,
 };
-use std::{path::PathBuf, process::Stdio, time::Duration};
-use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
-use tokio_util::sync::CancellationToken;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SidecarFailure {
@@ -189,8 +189,8 @@ async fn supervise(
 mod tests {
     use super::{HttpSidecar, SidecarEvent, SidecarFailure};
     use futures::StreamExt;
-    use zzclawterm_mcp_protocol::http_control::{CONTROL_VERSION, HttpBootstrap};
     use std::{os::unix::fs::PermissionsExt, time::Duration};
+    use zzclawterm_mcp_protocol::http_control::{CONTROL_VERSION, HttpBootstrap};
     fn bootstrap() -> HttpBootstrap {
         HttpBootstrap {
             version: CONTROL_VERSION,

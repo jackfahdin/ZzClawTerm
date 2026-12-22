@@ -29,7 +29,11 @@ fn app_with_three_tabs(cx: &mut TestAppContext, root: &TestConfigDir) -> Entity<
     app
 }
 
-fn reserve_copy(app: &mut ZzClawTermApp, source: &str, request_id: &str) -> SessionStartTabPlacement {
+fn reserve_copy(
+    app: &mut ZzClawTermApp,
+    source: &str,
+    request_id: &str,
+) -> SessionStartTabPlacement {
     let options = app.prepare_session_start_options(SavedConnectionStartOptions {
         after_session_id: Some(source.into()),
         ..Default::default()

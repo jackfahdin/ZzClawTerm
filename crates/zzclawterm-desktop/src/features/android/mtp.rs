@@ -4,12 +4,12 @@ use crate::features::session::SavedConnectionStartOptions;
 use crate::models::SessionLaunchConfig;
 use crate::models::session::{AndroidSessionAccess, AndroidSessionConfig};
 use gpui::Context;
+use std::sync::Arc;
 use zzclawterm_android::mtp::{Client, Device};
 use zzclawterm_core::models::android::AndroidViewKind;
 use zzclawterm_core::plugins::native::NativeComponentId;
 use zzclawterm_core::{ConnectionType, SavedConnection};
 use zzclawterm_files::mtp::MtpFileService;
-use std::sync::Arc;
 
 #[derive(Default)]
 pub(in crate::features) struct MtpFeatureState {

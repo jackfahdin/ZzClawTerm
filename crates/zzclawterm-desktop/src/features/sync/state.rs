@@ -268,7 +268,11 @@ impl CloudSyncFeatureState {
         current: &CloudSyncSettings,
     ) {
         let mut effective = self.pending_settings();
-        zzclawterm_core::cloud_sync::credentials::rebase_rotated_tokens(base, &mut effective, current);
+        zzclawterm_core::cloud_sync::credentials::rebase_rotated_tokens(
+            base,
+            &mut effective,
+            current,
+        );
         let mut previous = self.settings.clone();
         zzclawterm_core::cloud_sync::credentials::rebase_rotated_tokens(
             &mut previous,
@@ -520,8 +524,8 @@ impl CloudSyncFeatureState {
         {
             return false;
         }
-        self.pending_resolution =
-            Some(zzclawterm_core::cloud_sync::conflict::CloudResolutionRequest {
+        self.pending_resolution = Some(
+            zzclawterm_core::cloud_sync::conflict::CloudResolutionRequest {
                 observed_revisions: conflict.preview.observed_revisions.clone(),
                 selected_revision: if use_cloud {
                     conflict.selected_revision.clone()
@@ -529,7 +533,8 @@ impl CloudSyncFeatureState {
                     None
                 },
                 local_content_hash,
-            });
+            },
+        );
         true
     }
 

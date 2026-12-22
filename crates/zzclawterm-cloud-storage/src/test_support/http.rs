@@ -8,8 +8,8 @@ use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
 use std::time::Duration;
 
-use zzclawterm_core::{S3SyncSettings, WebdavSyncSettings};
 use sha2::{Digest, Sha256};
+use zzclawterm_core::{S3SyncSettings, WebdavSyncSettings};
 
 pub struct Request {
     pub method: String,

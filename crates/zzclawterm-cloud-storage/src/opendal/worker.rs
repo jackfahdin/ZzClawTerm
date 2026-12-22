@@ -4,8 +4,8 @@ use std::future::Future;
 use std::sync::mpsc::{SyncSender, sync_channel};
 use std::thread::JoinHandle;
 
-use zzclawterm_core::CloudSyncError;
 use tokio::runtime::{Builder, Runtime};
+use zzclawterm_core::CloudSyncError;
 
 type Job<C> = Box<dyn FnOnce(&Runtime, &C) + Send>;
 

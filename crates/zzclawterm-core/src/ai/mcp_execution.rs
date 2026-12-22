@@ -1,7 +1,7 @@
 //! Public MCP execution defaults, independent of terminal presentation.
 
-use zzclawterm_mcp_protocol::TerminalBackend;
 use serde::{Deserialize, Serialize};
+use zzclawterm_mcp_protocol::TerminalBackend;
 
 #[derive(Debug, Default, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]

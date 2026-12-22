@@ -4,10 +4,10 @@ use super::{
 };
 use crate::geometry::terminal_snapshot_anchor_row_for_display_offset;
 use crate::keywords::terminal_keyword_rules_key;
+use std::sync::Arc;
 use zzclawterm_core::KeywordHighlightScope;
 use zzclawterm_terminal::TerminalScreen;
 use zzclawterm_terminal::snapshot_window::terminal_snapshot_absolute_window;
-use std::sync::Arc;
 
 fn terminal_test_output_lines(count: usize) -> String {
     (0..count)

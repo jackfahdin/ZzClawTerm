@@ -3,6 +3,8 @@ use gpui::{
     AppContext as _, Context, Entity, ScrollHandle, SharedString, Subscription,
     UniformListScrollHandle,
 };
+use std::collections::{HashMap, HashSet};
+use std::sync::Arc;
 use zzclawterm_core::{
     AssetAcceleratorSnapshot, AssetAcceleratorType, AssetDiskSnapshot, AssetDisplayLabels,
     AssetFilterKey, AssetMonitoringCache, AssetRecord, AssetSortDirection, AssetSortKey,
@@ -16,11 +18,9 @@ use zzclawterm_remote_ops::ascend_npu::RemoteNpuOverview;
 use zzclawterm_remote_ops::gpu::RemoteGpuOverview;
 use zzclawterm_remote_ops::stats::RemoteStats;
 use zzclawterm_ui::{
-    ChildWindowSlot, ZzClawInputEvent, ZzClawInputState, ZzClawSelectEvent, ZzClawSelectOption, ZzClawSelectState,
-    ZzClawWindowHandle,
+    ChildWindowSlot, ZzClawInputEvent, ZzClawInputState, ZzClawSelectEvent, ZzClawSelectOption,
+    ZzClawSelectState, ZzClawWindowHandle,
 };
-use std::collections::{HashMap, HashSet};
-use std::sync::Arc;
 
 mod batch_edit;
 mod tab;
@@ -154,7 +154,8 @@ impl StartWorkspaceFeatureState {
         let search_subscription = cx.subscribe(
             &search_field,
             |app: &mut ZzClawTermApp, _, event: &ZzClawInputEvent, cx| {
-                if let ZzClawInputEvent::Changed(value) | ZzClawInputEvent::Submitted(value) = event {
+                if let ZzClawInputEvent::Changed(value) | ZzClawInputEvent::Submitted(value) = event
+                {
                     app.start_workspace.search = value.clone();
                     cx.notify();
                 }

@@ -12,14 +12,14 @@ use crate::features::commands::completion_runtime::{
 };
 use crate::features::terminal::terminal_runtime::TERMINAL_INPUT_LATENCY_WINDOW;
 use gpui::Context;
+use std::sync::Arc;
+use std::time::{Duration, Instant};
 use zzclawterm_completion_runtime::progressive::publish_progressively;
 use zzclawterm_core::QuickCommand;
 use zzclawterm_core::completion::merge::merge_path_candidates;
 use zzclawterm_core::completion::types::{
     CompletionFillPolicy, CompletionMode, CompletionResult, ShellCommandContext,
 };
-use std::sync::Arc;
-use std::time::{Duration, Instant};
 const COMMAND_SUGGESTION_REFRESH_DEBOUNCE: Duration = Duration::from_millis(80);
 const COMMAND_SUGGESTION_REFRESH_PRESSURE_RETRY: Duration = Duration::from_millis(120);
 #[derive(Clone)]

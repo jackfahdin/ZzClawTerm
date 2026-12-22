@@ -1,9 +1,9 @@
 use super::AiFeatureState;
 use crate::models::{AiDetectedErrorState, AiInputField};
 use gpui::Pixels;
-use zzclawterm_core::AiAgentKind;
 use std::collections::HashMap;
 use std::time::Instant;
+use zzclawterm_core::AiAgentKind;
 
 /// Panel chrome: status line, focus routing and the detected-error banner.
 pub(super) struct AiPanelState {

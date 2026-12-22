@@ -689,7 +689,10 @@ impl ZzClawTermApp {
             {
                 return false;
             }
-            if matches!(&connection.config, zzclawterm_core::ConnectionType::Rdp { .. }) {
+            if matches!(
+                &connection.config,
+                zzclawterm_core::ConnectionType::Rdp { .. }
+            ) {
                 // Build the restored RDP launch config through the same helper the
                 // new-connection path uses. The old inline copy skipped the
                 // "no authentication" NLA suppression and never inlined the saved
@@ -854,9 +857,10 @@ impl ZzClawTermApp {
                     custom_name,
                     tab_color,
                     locked: tab.locked,
-                    android_view: zzclawterm_core::models::android::AndroidViewKind::from_restore_type(
-                        &session_type,
-                    ),
+                    android_view:
+                        zzclawterm_core::models::android::AndroidViewKind::from_restore_type(
+                            &session_type,
+                        ),
                     // Restoring must not stop on a modal or treat saved serial
                     // hints as authorization to open a deferred device.
                     suppress_serial_prompt: true,
@@ -874,9 +878,10 @@ impl ZzClawTermApp {
                     custom_name,
                     tab_color,
                     locked: tab.locked,
-                    android_view: zzclawterm_core::models::android::AndroidViewKind::from_restore_type(
-                        &session_type,
-                    ),
+                    android_view:
+                        zzclawterm_core::models::android::AndroidViewKind::from_restore_type(
+                            &session_type,
+                        ),
                     ..Default::default()
                 },
                 cx,

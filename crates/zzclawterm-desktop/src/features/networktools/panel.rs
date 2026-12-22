@@ -9,10 +9,10 @@ use gpui::{
     AnyElement, App, ClickEvent, Context, IntoElement, StatefulInteractiveElement, Window, div,
     prelude::*, px, rgb,
 };
+use rust_i18n::t;
 use zzclawterm_core::assets::{AssetDisplayLabels, format_bytes as core_format_bytes};
 use zzclawterm_transport::networktools::{NetworkToolKind, TransferDirection, TransferSnapshot};
 use zzclawterm_ui::{ZzClawButton, ZzClawScrollable, ZzClawSwitch, ZzClawTooltip};
-use rust_i18n::t;
 
 use crate::features::ZzClawTermApp;
 use crate::features::networktools::common::ids;

@@ -1,9 +1,9 @@
 use gpui::{IntoElement, SharedString, div, img, prelude::*, px, rgb};
+use rust_i18n::t;
 use zzclawterm_preview::delimited::PreviewDelimited;
 use zzclawterm_ui::markdown::{ZzClawMarkdown, ZzClawMarkdownImagePolicy};
 use zzclawterm_ui::text::{ZzClawTextState, ZzClawTextStyle};
-use zzclawterm_ui::{ZzClawScrollable, ThemePalette};
-use rust_i18n::t;
+use zzclawterm_ui::{ThemePalette, ZzClawScrollable};
 pub const PDF_MIN_ZOOM: f32 = 0.5;
 pub const PDF_MAX_ZOOM: f32 = 3.0;
 pub struct ImagePresentation<'a> {

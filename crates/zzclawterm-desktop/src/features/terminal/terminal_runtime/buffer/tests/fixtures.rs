@@ -3,8 +3,8 @@ use crate::models::{
     TerminalFrameSearchPurpose, TerminalFrameSearchResult, TerminalFrameSnapshotEvent,
     TerminalFrameSnapshotPurpose, TerminalProtocolState, TerminalViewState,
 };
-use zzclawterm_terminal::TerminalEffects;
 use std::time::Duration;
+use zzclawterm_terminal::TerminalEffects;
 
 pub(super) fn output_frame(session_id: &str, revision: u64) -> TerminalFrameEvent {
     TerminalFrameEvent::Output(TerminalFrameOutputEvent {

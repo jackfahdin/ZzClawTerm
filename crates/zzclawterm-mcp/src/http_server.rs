@@ -8,13 +8,6 @@ use http::{HeaderValue, Method, Request, Response, StatusCode};
 use http_body_util::{BodyExt, Full, Limited, combinators::UnsyncBoxBody};
 use hyper::{body::Incoming, service::service_fn};
 use hyper_util::rt::TokioIo;
-use zzclawterm_core::{
-    SecretBytes, SecretString,
-    ai::mcp_http::{normalize_origin, validate_http_settings, validate_http_token},
-};
-use zzclawterm_mcp_protocol::http_control::{
-    CONTROL_VERSION, HttpBootstrap, HttpControlEvent, MAX_CONTROL_BYTES,
-};
 use rmcp::model::{
     CallToolRequestParams, CallToolResponse, ListToolsResult, PaginatedRequestParams,
     ProtocolVersion, ServerInfo, Tool,
@@ -34,6 +27,13 @@ use tokio::{
     sync::{Mutex, Semaphore},
 };
 use tokio_util::sync::CancellationToken;
+use zzclawterm_core::{
+    SecretBytes, SecretString,
+    ai::mcp_http::{normalize_origin, validate_http_settings, validate_http_token},
+};
+use zzclawterm_mcp_protocol::http_control::{
+    CONTROL_VERSION, HttpBootstrap, HttpControlEvent, MAX_CONTROL_BYTES,
+};
 
 const MAX_BODY: usize = 4 * 1024 * 1024;
 type Body = UnsyncBoxBody<Bytes, Infallible>;

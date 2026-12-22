@@ -13,13 +13,13 @@ use gpui::{
     AnyElement, Hsla, IntoElement, ParentElement, SharedString, StatefulInteractiveElement, Styled,
     div, prelude::*, px, rgb, svg,
 };
+use rust_i18n::t;
 use zzclawterm_connections_gpui::models::ConnectionKindTab;
 use zzclawterm_core::models::connection_batch::ConnectionBatchKind;
 use zzclawterm_core::models::host_scan::host_scan_ports;
 use zzclawterm_transport::tcp_probe::PortState;
 use zzclawterm_ui::icons::connection_spinner;
-use zzclawterm_ui::{ZzClawTooltip, ThemePalette};
-use rust_i18n::t;
+use zzclawterm_ui::{ThemePalette, ZzClawTooltip};
 
 use crate::features::networktools::host_scan::open_target::HostScanTarget;
 use crate::features::networktools::state::HostScanRow;
@@ -243,7 +243,8 @@ fn pending_cell(id: (&'static str, usize), width: f32, palette: ThemePalette) ->
         .flex()
         .items_center()
         .tooltip(|window, cx| {
-            ZzClawTooltip::new(t!("networktools.hostScan.cell.pending").to_string()).build(window, cx)
+            ZzClawTooltip::new(t!("networktools.hostScan.cell.pending").to_string())
+                .build(window, cx)
         })
         .child(connection_spinner(
             SharedString::from(format!("host-scan-pending-{}-{}", id.0, id.1)),

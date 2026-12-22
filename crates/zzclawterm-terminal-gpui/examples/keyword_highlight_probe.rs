@@ -1,4 +1,6 @@
 //! Synthetic keyword pipeline benchmark; construction and I/O are outside samples.
+use std::hint::black_box;
+use std::time::Instant;
 use zzclawterm_core::ResolvedKeywordHighlightRule;
 use zzclawterm_core::keyword_highlight_presets::get_builtin_keyword_rules;
 use zzclawterm_terminal::TerminalScreen;
@@ -6,8 +8,6 @@ use zzclawterm_terminal_gpui::{
     TerminalKeywordHighlighter, compile_terminal_keyword_highlighter,
     precompute_terminal_keyword_highlights_for_rows_with_stats,
 };
-use std::hint::black_box;
-use std::time::Instant;
 
 // ADAPTER BEGIN: the comparison runner changes only this API adapter for historical builds.
 fn highlighter(rules: &[ResolvedKeywordHighlightRule], roles: bool) -> TerminalKeywordHighlighter {

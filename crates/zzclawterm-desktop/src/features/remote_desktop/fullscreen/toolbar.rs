@@ -6,8 +6,8 @@ use gpui::{
     MouseExitEvent, MouseMoveEvent, MouseUpEvent, Pixels, Point, Window, canvas, div, point,
     prelude::*, px, rgb, size,
 };
-use zzclawterm_ui::ZzClawButton;
 use rust_i18n::t;
+use zzclawterm_ui::ZzClawButton;
 
 use super::RemoteDesktopFullscreenWindow;
 use crate::shortcuts::{ShortcutId, format_label_with_shortcut};

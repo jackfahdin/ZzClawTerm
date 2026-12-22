@@ -1255,8 +1255,8 @@ mod tests {
     };
 
     use super::{
-        ZzClawContextMenu, ZzClawDropdownMenu, ZzClawMenuItem, ZzClawMenuItemKind, popup_menu_should_scroll,
-        resolved_menu_widths, submenu_direction_probe_width,
+        ZzClawContextMenu, ZzClawDropdownMenu, ZzClawMenuItem, ZzClawMenuItemKind,
+        popup_menu_should_scroll, resolved_menu_widths, submenu_direction_probe_width,
     };
 
     struct SourceChoiceFixture(Rc<Cell<bool>>);
@@ -1326,7 +1326,7 @@ mod tests {
 
     #[gpui::test]
     fn popup_query_releases_dismissed_and_destroyed_menus(cx: &mut TestAppContext) {
-        use super::{zzclaw_popup_is_active, style_zzclaw_popup_menu};
+        use super::{style_zzclaw_popup_menu, zzclaw_popup_is_active};
         use gpui::Focusable as _;
         use gpui_kit::component::menu::PopupMenu;
         cx.update(gpui_kit::init);
@@ -1581,7 +1581,10 @@ mod tests {
 
     #[test]
     fn popup_menus_scroll_only_for_long_flat_item_lists() {
-        let short = vec![ZzClawMenuItem::action("Open"), ZzClawMenuItem::action("Delete")];
+        let short = vec![
+            ZzClawMenuItem::action("Open"),
+            ZzClawMenuItem::action("Delete"),
+        ];
         assert!(!popup_menu_should_scroll(&short, None));
 
         let long = (0..21)
@@ -1602,7 +1605,8 @@ mod tests {
 
     #[test]
     fn context_menu_retains_optional_minimum_width() {
-        let menu = ZzClawContextMenu::new(div(), [ZzClawMenuItem::action("Open")]).min_width(px(200.));
+        let menu =
+            ZzClawContextMenu::new(div(), [ZzClawMenuItem::action("Open")]).min_width(px(200.));
 
         assert_eq!(menu.test_min_width(), Some(px(200.)));
     }
@@ -1628,7 +1632,8 @@ mod tests {
     /// reflow between rows when the menu opens. Lock that exact value.
     #[test]
     fn context_menu_supports_the_sftp_browser_minimum_width() {
-        let menu = ZzClawContextMenu::new(div(), [ZzClawMenuItem::action("Preview")]).min_width(px(208.));
+        let menu =
+            ZzClawContextMenu::new(div(), [ZzClawMenuItem::action("Preview")]).min_width(px(208.));
 
         assert_eq!(menu.test_min_width(), Some(px(208.)));
     }
@@ -1740,7 +1745,10 @@ mod tests {
     fn submenu_retains_nested_items() {
         let item = ZzClawMenuItem::submenu(
             "Move",
-            vec![ZzClawMenuItem::action("Group A"), ZzClawMenuItem::separator()],
+            vec![
+                ZzClawMenuItem::action("Group A"),
+                ZzClawMenuItem::separator(),
+            ],
         );
 
         let ZzClawMenuItemKind::Submenu(items) = item.kind else {

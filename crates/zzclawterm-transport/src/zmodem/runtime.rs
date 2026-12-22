@@ -1,5 +1,4 @@
 //! One background owner consumes the session's bounded transport event queue.
-use zzclawterm_core::runtime::reaper::Reaper;
 use std::collections::VecDeque;
 use std::io;
 use std::path::PathBuf;
@@ -7,6 +6,7 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Condvar, Mutex};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
+use zzclawterm_core::runtime::reaper::Reaper;
 
 use serde::Serialize;
 
@@ -114,8 +114,9 @@ impl ZmodemRuntime {
         let worker_shared = shared.clone();
         let worker_manager = manager.clone();
         let worker_session = session_id.clone();
-        let worker =
-            zzclawterm_core::runtime::worker::spawn("zzclawterm-zmodem-transfer".into(), move || {
+        let worker = zzclawterm_core::runtime::worker::spawn(
+            "zzclawterm-zmodem-transfer".into(),
+            move || {
                 let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                     run(
                         transfer,
@@ -137,7 +138,8 @@ impl ZmodemRuntime {
                         },
                     );
                 }
-            })?;
+            },
+        )?;
         Ok(Self {
             manager,
             session_id,

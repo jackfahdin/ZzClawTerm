@@ -168,25 +168,26 @@ impl ZzClawTermApp {
                 let lower_selector = format!("action-link-menu-{}", lower.id);
                 // The chip carries a copy icon so a lone `aa` is not mistaken for
                 // a case toggle; the hint names the exact lowercase string.
-                let lower_button = ZzClawButton::new(SharedString::from(lower_selector.clone()), "aa")
-                    .small()
-                    .compact()
-                    .variant(ZzClawButtonVariant::Ghost)
-                    .icon("icons/copy.svg")
-                    .cursor_pointer()
-                    .font_family(mono)
-                    .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
-                    .text_color(rgb(palette.text_muted))
-                    .accessibility_label(lower_hint.clone())
-                    .tooltip(lower_hint)
-                    .on_click(cx.listener(move |this, _, window, cx| {
-                        this.execute_action_link_menu_action(
-                            &lower_origin,
-                            lower_target.clone(),
-                            window,
-                            cx,
-                        );
-                    }));
+                let lower_button =
+                    ZzClawButton::new(SharedString::from(lower_selector.clone()), "aa")
+                        .small()
+                        .compact()
+                        .variant(ZzClawButtonVariant::Ghost)
+                        .icon("icons/copy.svg")
+                        .cursor_pointer()
+                        .font_family(mono)
+                        .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
+                        .text_color(rgb(palette.text_muted))
+                        .accessibility_label(lower_hint.clone())
+                        .tooltip(lower_hint)
+                        .on_click(cx.listener(move |this, _, window, cx| {
+                            this.execute_action_link_menu_action(
+                                &lower_origin,
+                                lower_target.clone(),
+                                window,
+                                cx,
+                            );
+                        }));
                 items = items.child(
                     div()
                         .px_3()

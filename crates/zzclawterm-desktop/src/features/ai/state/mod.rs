@@ -32,12 +32,12 @@ use discovery::AiDiscoveryState;
 use futures::channel::mpsc::unbounded;
 use gpui::FocusHandle;
 use history::AiHistoryState;
-use zzclawterm_core::AiSettings;
 use panel::AiPanelState;
 use settings::AiSettingsState;
 use std::collections::{HashMap, HashSet};
 use std::sync::atomic::AtomicU64;
 use std::sync::{Arc, Mutex};
+use zzclawterm_core::AiSettings;
 
 pub(in crate::features) struct AiFeatureState {
     pub(in crate::features) skills: super::skills::AiSkillsState,

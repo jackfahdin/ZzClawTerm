@@ -1,15 +1,15 @@
-use zzclawterm_core::cloud_sync::io::{CloudObjectMetadata, CloudObjectRead, CloudSyncIoStats};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
+use zzclawterm_core::cloud_sync::io::{CloudObjectMetadata, CloudObjectRead, CloudSyncIoStats};
 
+use quick_xml::Reader;
+use quick_xml::events::Event;
+use zed_reqwest::{Method, StatusCode};
 use zzclawterm_core::{
     CloudSyncError, CloudSyncRemote, S3HttpMethod, S3SyncSettings, build_s3_signed_request,
     build_s3_signed_request_with_query, remote_path, s3_payload_sha256,
 };
-use quick_xml::Reader;
-use quick_xml::events::Event;
-use zed_reqwest::{Method, StatusCode};
 
 use super::helpers::map_s3_http_error;
 

@@ -71,10 +71,10 @@ pub(crate) fn init_protection_key_bindings(cx: &mut gpui::App) {
 }
 
 pub(crate) use app_state::AppLifecycleEvent;
+pub(crate) use app_state::WorkspaceCloseSnapshot;
 pub use app_state::ZzClawTermApp;
 pub(crate) use app_state::ZzClawTermProcessEntities;
 pub(crate) use app_state::ZzClawTermStoreClients;
-pub(crate) use app_state::WorkspaceCloseSnapshot;
 pub(in crate::features) use font_catalog::{
     FontAvailability, FontAvailabilityReason, FontCatalogEntry, FontCatalogKind,
     FontCatalogLoadState, FontCatalogPresentation, FontCatalogSnapshot, FontCatalogState,

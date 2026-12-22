@@ -1,6 +1,6 @@
 use gpui::{Context, IntoElement, SharedString, prelude::*};
-use zzclawterm_ui::{ZzClawButton, ZzClawSelectOption};
 use rust_i18n::t;
+use zzclawterm_ui::{ZzClawButton, ZzClawSelectOption};
 
 use crate::features::pages::settings::global_search::item as settings_search_item;
 use crate::features::pages::settings::panel::SettingsPanel;

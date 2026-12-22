@@ -1,6 +1,6 @@
 use gpui::{AppContext as _, TestAppContext, px, size};
-use zzclawterm_core::{AppRuntime, RuntimeMode, WorkspaceId, test_support::TestTempDir};
 use tray_icon::{MouseButton, MouseButtonState, TrayIconEvent};
+use zzclawterm_core::{AppRuntime, RuntimeMode, WorkspaceId, test_support::TestTempDir};
 
 use super::{DesktopController, WorkspaceWindow, tray_click_shows_window};
 use crate::app_shell::{AppShell, AppShellStartup};

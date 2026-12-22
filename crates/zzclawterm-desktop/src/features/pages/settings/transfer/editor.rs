@@ -62,7 +62,10 @@ impl SettingsPanel {
                                     "workspace",
                                     t!("settings.internalEditorWorkspace"),
                                 ),
-                                ZzClawSelectOption::new("window", t!("settings.internalEditorWindow")),
+                                ZzClawSelectOption::new(
+                                    "window",
+                                    t!("settings.internalEditorWindow"),
+                                ),
                             ],
                             self.settings
                                 .summary()

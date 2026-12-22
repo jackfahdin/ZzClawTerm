@@ -36,7 +36,8 @@ use crate::models::{
     NetworkTunnelEditorField, NetworkTunnelEditorState,
 };
 use zzclawterm_ui::{
-    ZzClawInputEvent, ZzClawInputState, ZzClawNumberInputEvent, ZzClawNumberInputOptions, ZzClawNumberInputState,
+    ZzClawInputEvent, ZzClawInputState, ZzClawNumberInputEvent, ZzClawNumberInputOptions,
+    ZzClawNumberInputState,
 };
 
 mod editor_logic;
@@ -428,7 +429,10 @@ impl ConnectionFeatureState {
         self.retain_list_references_for_catalog();
     }
 
-    pub fn replace_serial_ports(&mut self, serial_ports: Vec<zzclawterm_transport::SerialPortInfo>) {
+    pub fn replace_serial_ports(
+        &mut self,
+        serial_ports: Vec<zzclawterm_transport::SerialPortInfo>,
+    ) {
         self.catalog.replace_serial_ports(serial_ports);
     }
 
@@ -805,23 +809,21 @@ impl ConnectionFeatureState {
                     _ => input,
                 }
             });
-            let subscription =
-                cx.subscribe(
-                    &entity,
-                    move |app: &mut ZzClawTermApp, _, event, cx| match event {
-                        // The ancestor Enter handler already consumed and cleared
-                        // this draft. The submitted snapshot can arrive afterwards.
-                        ZzClawInputEvent::Submitted(_) if field == ConnectionEditorField::NewTag => {}
-                        // Only real edits change password intent; submitting an
-                        // empty input must not cancel an explicit removal.
-                        ZzClawInputEvent::Submitted(_) if field == ConnectionEditorField::Password => {
-                        }
-                        ZzClawInputEvent::Changed(text) | ZzClawInputEvent::Submitted(text) => {
-                            app.apply_connection_editor_field_text(field, text.clone(), cx);
-                        }
-                        ZzClawInputEvent::Blurred(_) => {}
-                    },
-                );
+            let subscription = cx.subscribe(
+                &entity,
+                move |app: &mut ZzClawTermApp, _, event, cx| match event {
+                    // The ancestor Enter handler already consumed and cleared
+                    // this draft. The submitted snapshot can arrive afterwards.
+                    ZzClawInputEvent::Submitted(_) if field == ConnectionEditorField::NewTag => {}
+                    // Only real edits change password intent; submitting an
+                    // empty input must not cancel an explicit removal.
+                    ZzClawInputEvent::Submitted(_) if field == ConnectionEditorField::Password => {}
+                    ZzClawInputEvent::Changed(text) | ZzClawInputEvent::Submitted(text) => {
+                        app.apply_connection_editor_field_text(field, text.clone(), cx);
+                    }
+                    ZzClawInputEvent::Blurred(_) => {}
+                },
+            );
             self.editor.fields.insert(field, entity);
             self.editor.field_subscriptions.push(subscription);
         }
@@ -858,21 +860,20 @@ impl ConnectionFeatureState {
             }
             let seed = value.clone();
             let entity = cx.new(|cx| ZzClawInputState::new(cx, seed).placeholder(placeholder));
-            let subscription =
-                cx.subscribe(
-                    &entity,
-                    move |app: &mut ZzClawTermApp, _, event, cx| match event {
-                        ZzClawInputEvent::Changed(text) | ZzClawInputEvent::Submitted(text) => {
-                            app.set_connection_editor_agent_endpoint_field(
-                                index,
-                                field,
-                                text.clone(),
-                                cx,
-                            );
-                        }
-                        ZzClawInputEvent::Blurred(_) => {}
-                    },
-                );
+            let subscription = cx.subscribe(
+                &entity,
+                move |app: &mut ZzClawTermApp, _, event, cx| match event {
+                    ZzClawInputEvent::Changed(text) | ZzClawInputEvent::Submitted(text) => {
+                        app.set_connection_editor_agent_endpoint_field(
+                            index,
+                            field,
+                            text.clone(),
+                            cx,
+                        );
+                    }
+                    ZzClawInputEvent::Blurred(_) => {}
+                },
+            );
             self.editor.forwarding_endpoint_fields.insert(key, entity);
             self.editor
                 .forwarding_endpoint_field_subscriptions
@@ -1740,8 +1741,9 @@ impl ConnectionFeatureState {
         };
         let entity =
             cx.new(|cx| ZzClawInputState::new(cx, draft.name.clone()).placeholder(placeholder));
-        let subscription =
-            cx.subscribe(&entity, |app: &mut ZzClawTermApp, _, event, cx| match event {
+        let subscription = cx.subscribe(
+            &entity,
+            |app: &mut ZzClawTermApp, _, event, cx| match event {
                 ZzClawInputEvent::Changed(text) => {
                     app.connection_state.set_group_editor_name(text.clone());
                     app.defer_connection_panel_snapshot_flush(cx);
@@ -1757,7 +1759,8 @@ impl ConnectionFeatureState {
                     app.finish_connection_group_editor_from_blur(cx);
                     app.defer_connection_panel_snapshot_flush(cx);
                 }
-            });
+            },
+        );
         self.group_editor.field = Some(entity);
         self.group_editor.field_subscription = Some(subscription);
     }
@@ -2748,7 +2751,9 @@ impl ConnectionGroupEditorFeatureState {
     }
 }
 
-fn connection_editor_number_options(field: ConnectionEditorField) -> Option<ZzClawNumberInputOptions> {
+fn connection_editor_number_options(
+    field: ConnectionEditorField,
+) -> Option<ZzClawNumberInputOptions> {
     match field {
         ConnectionEditorField::Port => Some(
             ZzClawNumberInputOptions::default()
@@ -2780,9 +2785,11 @@ fn connection_editor_number_options(field: ConnectionEditorField) -> Option<ZzCl
                 .range(100.0, 60_000.0)
                 .step(100.0),
         ),
-        ConnectionEditorField::VncReconnectAttempts => {
-            Some(ZzClawNumberInputOptions::default().range(0.0, 20.0).step(1.0))
-        }
+        ConnectionEditorField::VncReconnectAttempts => Some(
+            ZzClawNumberInputOptions::default()
+                .range(0.0, 20.0)
+                .step(1.0),
+        ),
         ConnectionEditorField::PostLoginDelay => Some(
             ZzClawNumberInputOptions::default()
                 .range(0.0, 60_000.0)
@@ -2798,9 +2805,11 @@ fn connection_editor_number_options(field: ConnectionEditorField) -> Option<ZzCl
                 .range(100.0, 600_000.0)
                 .step(100.0),
         ),
-        ConnectionEditorField::TelnetAutoLoginMaxRetries => {
-            Some(ZzClawNumberInputOptions::default().range(0.0, 10.0).step(1.0))
-        }
+        ConnectionEditorField::TelnetAutoLoginMaxRetries => Some(
+            ZzClawNumberInputOptions::default()
+                .range(0.0, 10.0)
+                .step(1.0),
+        ),
         ConnectionEditorField::RdpDisplayWidth => Some(
             ZzClawNumberInputOptions::default()
                 .range(640.0, 7680.0)
@@ -2811,9 +2820,11 @@ fn connection_editor_number_options(field: ConnectionEditorField) -> Option<ZzCl
                 .range(480.0, 4320.0)
                 .step(1.0),
         ),
-        ConnectionEditorField::RdpReconnectAttempts => {
-            Some(ZzClawNumberInputOptions::default().range(0.0, 20.0).step(1.0))
-        }
+        ConnectionEditorField::RdpReconnectAttempts => Some(
+            ZzClawNumberInputOptions::default()
+                .range(0.0, 20.0)
+                .step(1.0),
+        ),
         ConnectionEditorField::BaudRate => Some(
             ZzClawNumberInputOptions::default()
                 .range(50.0, 4_000_000.0)

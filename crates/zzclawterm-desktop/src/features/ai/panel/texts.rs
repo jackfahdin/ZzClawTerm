@@ -2,13 +2,15 @@ use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
 use gpui::{AnyElement, Context, IntoElement, Subscription, div, prelude::*, px, rgb};
+use rust_i18n::t;
 use zzclawterm_core::AiMessageRole;
 use zzclawterm_ui::notification::{ZzClawNotificationKind, ZzClawNotificationWindowExt as _};
 use zzclawterm_ui::text::{
     ZzClawSelectableCode, ZzClawTextFormat, ZzClawTextScope, ZzClawTextState, ZzClawTextStyle,
 };
-use zzclawterm_ui::{ZzClawContextMenu, ZzClawIconButton, ZzClawMarkdown, ZzClawMenuItem, ZzClawSelectableText};
-use rust_i18n::t;
+use zzclawterm_ui::{
+    ZzClawContextMenu, ZzClawIconButton, ZzClawMarkdown, ZzClawMenuItem, ZzClawSelectableText,
+};
 
 use super::components::ai_command_target_label;
 use super::messages::{command_heading, localized_risk, text_preview};
@@ -95,7 +97,12 @@ impl AiPanel {
                 &step.detail,
             );
             if let Some(thought) = &step.thought {
-                put(owner.clone(), "thought", ZzClawTextFormat::Markdown, thought);
+                put(
+                    owner.clone(),
+                    "thought",
+                    ZzClawTextFormat::Markdown,
+                    thought,
+                );
             }
             if let Some(command) = &step.command {
                 put(owner.clone(), "script", ZzClawTextFormat::Code, command);
@@ -138,8 +145,18 @@ impl AiPanel {
                 .strip_prefix(&heading)
                 .map(|rest| rest.trim_start_matches(['，', '。', ',', ';', '；', ' ']))
                 .unwrap_or(card.explanation.trim());
-            put(owner.clone(), "remainder", ZzClawTextFormat::Plain, remainder);
-            put(owner.clone(), "script", ZzClawTextFormat::Code, &card.command);
+            put(
+                owner.clone(),
+                "remainder",
+                ZzClawTextFormat::Plain,
+                remainder,
+            );
+            put(
+                owner.clone(),
+                "script",
+                ZzClawTextFormat::Code,
+                &card.command,
+            );
             put(
                 owner.clone(),
                 "target-label",
@@ -188,13 +205,28 @@ impl AiPanel {
                 );
             }
             if let Some(reason) = &card.risk_reason {
-                put(owner.clone(), "risk-reason", ZzClawTextFormat::Plain, reason);
+                put(
+                    owner.clone(),
+                    "risk-reason",
+                    ZzClawTextFormat::Plain,
+                    reason,
+                );
             }
             if let Some(presentation) = snapshot.command_step(&card.id) {
                 let step = &presentation.step;
-                put(owner.clone(), "detail", ZzClawTextFormat::Plain, &step.detail);
+                put(
+                    owner.clone(),
+                    "detail",
+                    ZzClawTextFormat::Plain,
+                    &step.detail,
+                );
                 if let Some(thought) = &step.thought {
-                    put(owner.clone(), "thought", ZzClawTextFormat::Markdown, thought);
+                    put(
+                        owner.clone(),
+                        "thought",
+                        ZzClawTextFormat::Markdown,
+                        thought,
+                    );
                 }
                 if let Some(code) = step.exit_code {
                     put(

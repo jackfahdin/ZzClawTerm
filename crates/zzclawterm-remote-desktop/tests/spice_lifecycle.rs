@@ -21,7 +21,8 @@ struct Helper {
 impl Helper {
     fn spawn(native: bool) -> Self {
         let mut command = Command::new(
-            std::env::var("ZZCLAWTERM_SPICE_HELPER").expect("set the independent helper executable"),
+            std::env::var("ZZCLAWTERM_SPICE_HELPER")
+                .expect("set the independent helper executable"),
         );
         if !native {
             command.env(
@@ -372,7 +373,8 @@ fn supervisor_reports_crash_and_kills_a_hung_helper() {
         };
         let helper = directory.join(filename);
         std::fs::copy(
-            std::env::var("ZZCLAWTERM_SPICE_FIXTURE").expect("set the independent fixture executable"),
+            std::env::var("ZZCLAWTERM_SPICE_FIXTURE")
+                .expect("set the independent fixture executable"),
             &helper,
         )
         .unwrap();

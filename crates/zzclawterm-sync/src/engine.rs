@@ -1,14 +1,14 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use automerge::{ActorId, AutoCommit, ROOT, ReadDoc, ScalarValue, transaction::Transactable};
-use zzclawterm_core::sync_schema::{
-    SyncFieldId, SyncProjection, SyncResourceId, SyncScope, SyncValue, SyncValues,
-    fixed_cloud_sync_field, supports_field, valid_fixed_cloud_sync_value,
-};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use thiserror::Error;
 use uuid::Uuid;
+use zzclawterm_core::sync_schema::{
+    SyncFieldId, SyncProjection, SyncResourceId, SyncScope, SyncValue, SyncValues,
+    fixed_cloud_sync_field, supports_field, valid_fixed_cloud_sync_value,
+};
 
 #[derive(Debug, Error)]
 pub enum SyncError {

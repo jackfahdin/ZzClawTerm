@@ -8,6 +8,7 @@ use crate::models::{
     TransferJobStatus,
 };
 use gpui::Context;
+use rust_i18n::t;
 use zzclawterm_files::file_browser::{
     FileBrowserService, file_browser_join, file_browser_name, file_browser_parent,
 };
@@ -16,7 +17,6 @@ use zzclawterm_files::sftp::{RemoteFilePath, SftpFileEntry, SftpTransferControl}
 use zzclawterm_files::sftp_transfer_types::{
     SftpDuplicatePolicy, SftpDuplicateResolver, SftpPathTransferOptions, SftpTransferSummary,
 };
-use rust_i18n::t;
 
 /// A session the current selection can be sent to.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -372,10 +372,10 @@ fn run_send_to(
 mod tests {
     use super::{SendToRequest, TransferSendToTarget, distinguish_targets, run_send_to};
     use crate::models::TransferJobOutput;
+    use std::sync::{Arc, Mutex};
     use zzclawterm_files::file_browser::FileBrowserService;
     use zzclawterm_files::sftp::{RemoteFilePath, SftpTransferControl};
     use zzclawterm_files::sftp_transfer_types::SftpPathTransferOptions;
-    use std::sync::{Arc, Mutex};
 
     #[test]
     fn send_to_distinguishes_visible_rows_without_changing_destination_or_order() {

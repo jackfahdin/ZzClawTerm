@@ -445,11 +445,12 @@ pub(super) fn prepare_serial_reconnect(app: &mut ZzClawTermApp) {
         serde_json::json!({"port": true, "baud_rate": true}),
     );
     let metadata = app.session.metadata_mut("existing").unwrap();
-    metadata.launch_config = SessionLaunchConfig::Serial(zzclawterm_transport::SerialSessionConfig {
-        port_name: "COM9".into(),
-        baud_rate: 57600,
-        ..Default::default()
-    });
+    metadata.launch_config =
+        SessionLaunchConfig::Serial(zzclawterm_transport::SerialSessionConfig {
+            port_name: "COM9".into(),
+            baud_rate: 57600,
+            ..Default::default()
+        });
     metadata.source_connection_id = Some(connection.id.clone());
     app.connection_state
         .replace_loaded(vec![connection], vec![]);

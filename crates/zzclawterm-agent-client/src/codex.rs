@@ -4,6 +4,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc;
 use std::time::Duration;
 
+use serde_json::Value;
 use zzclawterm_core::ai::{
     CodexMcpConfig, CodexServerEvent, build_codex_agent_prompt, codex_initialize_request,
     codex_initialized_notification, codex_server_request_response,
@@ -12,7 +13,6 @@ use zzclawterm_core::ai::{
     sanitize_codex_log_line,
 };
 use zzclawterm_core::{AiChatRequest, AiSettings, CodexThreadMode};
-use serde_json::Value;
 
 use crate::external_process::ExternalAgentChild;
 
@@ -485,13 +485,19 @@ echo '{"method":"turn/completed","params":{"turn":{"id":"turn-fixture","status":
             ("ZZCLAWTERM_MCP_HOST".into(), "127.0.0.1".into()),
             ("ZZCLAWTERM_MCP_PORT".into(), "1".into()),
             ("ZZCLAWTERM_MCP_TOKEN".into(), "fixture-token".into()),
-            ("ZZCLAWTERM_MCP_GENERATION".into(), "fixture-generation".into()),
+            (
+                "ZZCLAWTERM_MCP_GENERATION".into(),
+                "fixture-generation".into(),
+            ),
         ])
     }
 
     fn fake_codex_script(
         hang: bool,
-    ) -> (zzclawterm_core::test_support::TestTempDir, std::path::PathBuf) {
+    ) -> (
+        zzclawterm_core::test_support::TestTempDir,
+        std::path::PathBuf,
+    ) {
         let directory = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-fake-codex");
         std::fs::create_dir_all(directory.path()).unwrap();
         #[cfg(windows)]

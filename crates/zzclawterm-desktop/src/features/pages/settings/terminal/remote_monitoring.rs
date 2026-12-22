@@ -2,9 +2,9 @@ use crate::features::pages::settings::global_search::item as settings_search_ite
 use crate::features::pages::settings::settings_preference_rows;
 use crate::features::pages::settings::settings_preference_toggle_row;
 use gpui::{Context, IntoElement, SharedString, div, prelude::*};
+use rust_i18n::t;
 use zzclawterm_core::AppSettingsSummary;
 use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant};
-use rust_i18n::t;
 
 use super::super::{
     settings_preference_row, settings_preference_section_with_action, settings_switch,

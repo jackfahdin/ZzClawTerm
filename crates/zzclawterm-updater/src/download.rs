@@ -1,10 +1,10 @@
 use crate::error::{UpdateError, UpdatePackageProblem};
 use base64::{Engine as _, engine::general_purpose::STANDARD};
+use std::io::{Read as _, Write as _};
+use std::path::Path;
 use zzclawterm_core::updater::{
     UpdateManifest, UpdatePackageKind, UpdateTarget, parse_current_version,
 };
-use std::io::{Read as _, Write as _};
-use std::path::Path;
 
 const PUBLIC_KEY: &str = "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDgyQUYxQTA2NTYyQTNEOTkKUldTWlBTcFdCaHF2Z29pS0pEdE13U3ZUMVZVTlpGVmQ0YlU2cWlORkdNWU1BY005MU01YjFiU2IK";
 

@@ -1,12 +1,12 @@
 use super::run_resolved;
 use crate::acp::{AgentError, AgentEvent, AgentOperation};
+use std::collections::HashMap;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::{Duration, Instant};
 use zzclawterm_core::ai::external_agents::{
     AgentEnvironmentVariable, ExternalAgentProfile, ExternalSessionBinding,
 };
 use zzclawterm_core::test_support::TestTempDir;
-use std::collections::HashMap;
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::time::{Duration, Instant};
 
 fn fixture(scenario: &str) -> (TestTempDir, ExternalAgentProfile) {
     let directory = TestTempDir::new("zzclawterm-acp-runtime");

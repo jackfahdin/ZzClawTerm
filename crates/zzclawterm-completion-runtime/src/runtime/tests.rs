@@ -3,16 +3,16 @@ use crate::history::{
     CompletionEvent, CompletionHistoryRepository, HistoryAppend, HistorySnapshot,
 };
 use futures::executor::block_on;
-use zzclawterm_core::completion::types::{
-    CompletionHistorySnapshot, CompletionMode, CompletionScope, ShellCommandContext, ShellDialect,
-};
-use zzclawterm_core::models::quick_commands::CommandHistoryEntry;
 use std::sync::{
     Arc, Mutex,
     atomic::{AtomicBool, AtomicU64, Ordering},
     mpsc,
 };
 use std::time::Duration;
+use zzclawterm_core::completion::types::{
+    CompletionHistorySnapshot, CompletionMode, CompletionScope, ShellCommandContext, ShellDialect,
+};
+use zzclawterm_core::models::quick_commands::CommandHistoryEntry;
 
 #[derive(Default)]
 struct MemoryRepository {

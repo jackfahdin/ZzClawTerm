@@ -3,10 +3,10 @@ use super::upload_source::SftpUploadSource;
 use super::{SftpTransferControl, is_sftp_transfer_cancelled};
 use crate::remote_file::RemoteFileService;
 use crate::sftp_transfer_types::SftpTransferOptions;
-use zzclawterm_transport::SshSessionConfig;
 use std::net::TcpListener;
 use std::sync::mpsc;
 use std::time::Duration;
+use zzclawterm_transport::SshSessionConfig;
 
 #[test]
 fn cancelling_upload_waiting_for_compatibility_gate_leaves_next_upload_usable() -> anyhow::Result<()>

@@ -15,8 +15,8 @@ use crate::features::{
 };
 use crate::models::{ConnectionEditorField, ConnectionEditorSelect};
 use zzclawterm_ui::{
-    ZzClawInput, ZzClawInputShell, ZzClawInputState, ZzClawNumberInput, ZzClawNumberInputState, ZzClawSelect,
-    ZzClawSelectState,
+    ZzClawInput, ZzClawInputShell, ZzClawInputState, ZzClawNumberInput, ZzClawNumberInputState,
+    ZzClawSelect, ZzClawSelectState,
 };
 
 pub(in crate::features) use zzclawterm_connections_gpui::editor_options::ConnectionEditorChoice;
@@ -76,7 +76,10 @@ impl ConnectionEditorFields {
         number_fields: HashMap<ConnectionEditorField, Entity<ZzClawNumberInputState>>,
         selects: HashMap<ConnectionEditorSelect, Entity<ZzClawSelectState>>,
         forwarding_endpoint_selects: HashMap<usize, Entity<ZzClawSelectState>>,
-        forwarding_endpoint_fields: HashMap<(usize, ConnectionEditorField), Entity<ZzClawInputState>>,
+        forwarding_endpoint_fields: HashMap<
+            (usize, ConnectionEditorField),
+            Entity<ZzClawInputState>,
+        >,
     ) -> Self {
         Self {
             control_height: metrics.form_control_height(),

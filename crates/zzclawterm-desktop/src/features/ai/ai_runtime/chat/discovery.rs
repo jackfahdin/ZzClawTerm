@@ -1,8 +1,8 @@
 use futures::StreamExt as _;
 use gpui::Context;
 
-use zzclawterm_core::AiModelDiscovery;
 use rust_i18n::t;
+use zzclawterm_core::AiModelDiscovery;
 
 use crate::features::{ZzClawTermApp, runtime_jobs::AiDiscoveryJobResult};
 

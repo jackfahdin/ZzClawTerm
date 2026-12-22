@@ -1,10 +1,10 @@
 #![cfg(unix)]
-use zzclawterm_core::x11::{X11Connection, X11Endpoint};
 use std::io::{BufRead, Write};
 use std::process::{Child, Command, Stdio};
 use std::sync::mpsc;
 use std::time::Duration;
 use zeroize::Zeroizing;
+use zzclawterm_core::x11::{X11Connection, X11Endpoint};
 
 struct Server(Child);
 impl Drop for Server {

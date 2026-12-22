@@ -1,10 +1,10 @@
 //! Reproducible synthetic workload; never reads actual user configuration.
 use std::time::Instant;
 
-use zzclawterm_core::sync_schema::{SyncProjection, SyncScope, SyncValues};
-use zzclawterm_sync::engine::prepare;
 use serde_json::json;
 use uuid::Uuid;
+use zzclawterm_core::sync_schema::{SyncProjection, SyncScope, SyncValues};
+use zzclawterm_sync::engine::prepare;
 
 fn main() {
     for count in [1_000, 5_000, 10_000] {

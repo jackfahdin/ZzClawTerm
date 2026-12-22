@@ -1,10 +1,10 @@
 //! Preview chrome consumes display metadata and sends actions to the workspace owner.
 use gpui::{App, IntoElement, SharedString, Window, div, prelude::*, px, rgb, svg};
-use zzclawterm_core::file_encoding::{FileEncoding, FileReadEncoding, FileTextFormat};
-use zzclawterm_ui::{ZzClawDropdownMenu, ZzClawMenuItem};
-use zzclawterm_ui::{ZzClawScrollable as _, ZzClawTooltip, ThemePalette};
 use rust_i18n::t;
 use std::rc::Rc;
+use zzclawterm_core::file_encoding::{FileEncoding, FileReadEncoding, FileTextFormat};
+use zzclawterm_ui::{ThemePalette, ZzClawScrollable as _, ZzClawTooltip};
+use zzclawterm_ui::{ZzClawDropdownMenu, ZzClawMenuItem};
 
 #[derive(Clone)]
 pub enum PreviewAction {

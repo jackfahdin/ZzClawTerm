@@ -10,10 +10,10 @@ use super::{CapabilityRequest, to_value};
 use crate::features::ZzClawTermApp;
 use crate::features::mcp::server::rpc_failure;
 use gpui::Context;
-use zzclawterm_mcp_protocol::transfers::{SftpDownloadArgs, SftpUploadArgs, TransferJobArgs};
-use zzclawterm_mcp_protocol::{ExecutionTarget, RpcError, tool};
 use serde_json::Value;
 use state::{TransferDirection, TransferJob};
+use zzclawterm_mcp_protocol::transfers::{SftpDownloadArgs, SftpUploadArgs, TransferJobArgs};
+use zzclawterm_mcp_protocol::{ExecutionTarget, RpcError, tool};
 
 enum TransferRequest {
     Upload(SftpUploadArgs),

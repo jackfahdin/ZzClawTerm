@@ -21,9 +21,9 @@ use crate::models::{
     TransferJobResult, TransferJobState, TransferJobStatus,
 };
 use gpui::{Context, Window};
-use zzclawterm_files::sftp::{RemoteFilePath, SFTP_TRANSFER_CANCELLED};
 use rust_i18n::t;
 use std::collections::HashMap;
+use zzclawterm_files::sftp::{RemoteFilePath, SFTP_TRANSFER_CANCELLED};
 
 impl ZzClawTermApp {
     /// Apply one job event, reporting whether the UI needs a repaint.

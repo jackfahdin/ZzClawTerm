@@ -58,12 +58,12 @@ pub(crate) async fn await_cloud_sync_job<T>(
 mod tests {
     use super::{AutoSyncOperationControls, await_cloud_sync_job, lock_cloud_sync_operation};
     use crate::blocking_jobs::BlockingJobScheduler;
-    use zzclawterm_core::CloudSyncError;
-    use zzclawterm_core::cloud_sync::control::{CloudSyncCancellation, CloudSyncOperationControl};
     use std::future::Future;
     use std::sync::mpsc;
     use std::task::{Context, Poll};
     use std::time::Duration;
+    use zzclawterm_core::CloudSyncError;
+    use zzclawterm_core::cloud_sync::control::{CloudSyncCancellation, CloudSyncOperationControl};
 
     #[test]
     fn timeout_requests_stop_but_waits_for_the_worker_to_exit() {

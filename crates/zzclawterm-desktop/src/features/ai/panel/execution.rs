@@ -2,9 +2,9 @@ pub(super) use zzclawterm_ai_gpui::transcript::AiExecutionGroup;
 // Request-scoped execution groups projected from the existing transcript.
 
 use gpui::{Context, IntoElement, div, prelude::*, px, rgb};
+use rust_i18n::t;
 use zzclawterm_ai_gpui::messages::agent_identity_header;
 use zzclawterm_ui::chat::running_indicator;
-use rust_i18n::t;
 
 use crate::features::ai::panel::activity::{
     AiActivityItemState, AiActivityStatus, AiActivitySummary,

@@ -57,7 +57,7 @@ mod sources;
 pub use merge::merge_import;
 pub use sources::{
     MAX_QUICK_COMMAND_IMPORT_BYTES, decode_text, ensure_quick_command_import_size,
-    parse_zzclawterm_import, parse_windterm_quickbar, parse_xshell_quick_buttons_content,
+    parse_windterm_quickbar, parse_xshell_quick_buttons_content, parse_zzclawterm_import,
 };
 #[cfg(test)]
 mod tests;

@@ -1,8 +1,8 @@
 //! Authoritative split/tab window ownership for the workspace shell.
 
 use gpui::{Bounds, Pixels, ScrollHandle};
-use zzclawterm_core::RestorableTerminalWindowNode;
 use std::collections::HashMap;
+use zzclawterm_core::RestorableTerminalWindowNode;
 
 use super::state::ShellFeatureState;
 use crate::models::{SmartSplitMode, TabDockZone, TerminalWindowNode, WorkspaceSplitDirection};

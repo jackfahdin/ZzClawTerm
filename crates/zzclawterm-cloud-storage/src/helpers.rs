@@ -3,9 +3,9 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use zzclawterm_core::cloud_sync::error::CloudStorageErrorKind;
 
-use zzclawterm_core::CloudSyncError;
 use sha2::{Digest as ShaDigest, Sha256};
 use zed_reqwest::header::WWW_AUTHENTICATE;
+use zzclawterm_core::CloudSyncError;
 
 pub(super) fn safe_http_error(provider: &str, error: zed_reqwest::Error) -> CloudSyncError {
     // Do not format reqwest errors: their URLs may contain tokens or signatures.

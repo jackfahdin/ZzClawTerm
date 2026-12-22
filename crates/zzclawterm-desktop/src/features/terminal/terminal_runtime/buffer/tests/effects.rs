@@ -2,8 +2,8 @@ use super::super::effects::{
     MAX_OSC52_REPLY_CHARS, limit_osc52_clipboard_reply_text, queue_osc52_clipboard_load_replies,
     terminal_effects_need_ui_apply,
 };
-use zzclawterm_terminal::{TerminalClipboardLoad, TerminalEffects};
 use std::sync::Arc;
+use zzclawterm_terminal::{TerminalClipboardLoad, TerminalEffects};
 
 #[test]
 fn osc52_clipboard_reply_limit_borrows_small_text() {

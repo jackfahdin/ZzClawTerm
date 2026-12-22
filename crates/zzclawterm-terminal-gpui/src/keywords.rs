@@ -10,7 +10,9 @@ use zzclawterm_core::regex_engine::{
     CompiledPattern, PatternMatch, RegexEnginePolicy, RegexLimits, RegexScan,
 };
 use zzclawterm_core::{KeywordHighlightScope, ResolvedKeywordHighlightRule};
-use zzclawterm_terminal::{TerminalSnapshot, TerminalSnapshotRow, terminal_cell_col_for_byte_index};
+use zzclawterm_terminal::{
+    TerminalSnapshot, TerminalSnapshotRow, terminal_cell_col_for_byte_index,
+};
 
 use crate::element::{TerminalBufferMatch, TerminalSearchFlags};
 use crate::keywords::matching::keyword_pattern_source;
@@ -3317,7 +3319,9 @@ mod tests {
         let mut shifted_snapshot = snapshot.clone();
         shifted_snapshot.display_offset = shifted_snapshot.display_offset.saturating_add(1);
         assert!(!highlights.matches_snapshot(&shifted_snapshot, palette));
-        assert!(highlights.matches_snapshot(&snapshot, zzclawterm_ui::theme_palette("github-light"),));
+        assert!(
+            highlights.matches_snapshot(&snapshot, zzclawterm_ui::theme_palette("github-light"),)
+        );
         assert!(
             highlights
                 .records
@@ -4270,10 +4274,10 @@ mod configuration_tests {
         precompute_terminal_keyword_highlights,
         precompute_terminal_keyword_highlights_for_rows_with_stats, terminal_keyword_row_reuse_key,
     };
+    use std::sync::Arc;
     use zzclawterm_core::KeywordHighlightScope;
     use zzclawterm_core::keyword_highlight_presets::get_builtin_keyword_rules;
     use zzclawterm_terminal::{ShellCommandMark, TerminalScreen};
-    use std::sync::Arc;
 
     #[test]
     fn alternate_screen_context_invalidates_identical_row_buffers() {

@@ -3,15 +3,15 @@ use super::command_history::{
     append_global_history_in_txn, list_command_history_in_txn, sanitize_history_command,
 };
 use super::{ConnectionStore, StorageError, current_time_ms, lower_hex};
+use redb::{ReadTransaction, ReadableDatabase, ReadableTable, TableDefinition};
+use sha2::{Digest, Sha256};
+use std::collections::{BTreeMap, HashMap};
 use zzclawterm_core::completion::privacy::command_may_be_learned;
 use zzclawterm_core::completion::types::{
     CompletionHistorySnapshot, CompletionHistoryUpdate, CompletionScope, ScopedHistoryRecord,
     ShellDialect,
 };
 use zzclawterm_core::models::quick_commands::CommandHistoryEntry;
-use redb::{ReadTransaction, ReadableDatabase, ReadableTable, TableDefinition};
-use sha2::{Digest, Sha256};
-use std::collections::{BTreeMap, HashMap};
 
 pub(super) const COMPLETION_HISTORY_TABLE: TableDefinition<&str, &[u8]> =
     TableDefinition::new("completion_history");
@@ -255,11 +255,11 @@ fn list_completion_history_in_txn(
 mod snapshot_tests {
     use crate::storage::completion_history::{COMPLETION_HISTORY_TABLE, record_key};
     use crate::storage::{COMMAND_HISTORY_TABLE, ConnectionStore, write_json_in_txn};
+    use redb::{ReadableDatabase, ReadableTable};
+    use std::sync::{Arc, Barrier, atomic::Ordering};
     use zzclawterm_core::completion::types::{CompletionScope, ShellDialect};
     use zzclawterm_core::models::quick_commands::CommandHistoryEntry;
     use zzclawterm_core::test_support::TestTempDir;
-    use redb::{ReadableDatabase, ReadableTable};
-    use std::sync::{Arc, Barrier, atomic::Ordering};
 
     #[test]
     fn missing_global_table_keeps_scoped_history_available_in_snapshot() {
@@ -615,9 +615,9 @@ mod tests {
 mod compatibility_tests {
     use crate::storage::completion_history::{COMPLETION_HISTORY_TABLE, record_key};
     use crate::storage::{COMMAND_HISTORY_TABLE, ConnectionStore, DATABASE_FILE};
+    use redb::{Database, ReadableDatabase, ReadableTable};
     use zzclawterm_core::completion::types::{CompletionScope, ShellDialect};
     use zzclawterm_core::test_support::TestTempDir;
-    use redb::{Database, ReadableDatabase, ReadableTable};
     #[test]
     fn initializes_legacy_provenance_once_and_preserves_global_extension_fields() {
         let dir = TestTempDir::new("zzclawterm-completion-legacy");
@@ -719,8 +719,8 @@ mod compatibility_tests {
     }
     #[test]
     fn trims_only_the_current_scope_and_keeps_global_counts_once_per_broadcast() {
-        use zzclawterm_core::completion::types::ScopedHistoryRecord;
         use std::collections::BTreeMap;
+        use zzclawterm_core::completion::types::ScopedHistoryRecord;
         let dir = TestTempDir::new("zzclawterm-completion-retention");
         let store = ConnectionStore::open(dir.path()).unwrap();
         let scope = CompletionScope::new(&["one"]);

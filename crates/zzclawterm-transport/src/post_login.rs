@@ -53,8 +53,8 @@ impl PostLogin {
 #[cfg(test)]
 mod tests {
     use super::PostLogin;
-    use zzclawterm_core::models::sessions::ConnectionPostLogin;
     use std::time::Duration;
+    use zzclawterm_core::models::sessions::ConnectionPostLogin;
 
     fn schedule(command: &str, interpret_escapes: bool) -> PostLogin {
         PostLogin::new(Some(ConnectionPostLogin {

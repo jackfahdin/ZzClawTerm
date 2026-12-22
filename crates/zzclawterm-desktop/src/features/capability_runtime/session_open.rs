@@ -4,14 +4,14 @@ use crate::features::ZzClawTermApp;
 use crate::features::mcp::server::rpc_failure;
 use crate::features::session::SavedConnectionStartOptions;
 use gpui::Context;
-use zzclawterm_core::capabilities::{CapabilityScope, CapabilitySession};
-use zzclawterm_core::models::connection::AiExecutionProfile;
-use zzclawterm_core::models::sessions::SavedConnection;
-use zzclawterm_mcp_protocol::{RpcError, SessionOpenArgs, SessionOpenMode, SessionOpenResult};
 use serde_json::Value;
 use std::collections::{HashMap, VecDeque};
 use tokio::sync::oneshot;
 use tokio_util::sync::CancellationToken;
+use zzclawterm_core::capabilities::{CapabilityScope, CapabilitySession};
+use zzclawterm_core::models::connection::AiExecutionProfile;
+use zzclawterm_core::models::sessions::SavedConnection;
+use zzclawterm_mcp_protocol::{RpcError, SessionOpenArgs, SessionOpenMode, SessionOpenResult};
 
 pub(super) struct SessionOpenContext {
     request_id: String,
@@ -511,11 +511,11 @@ fn supports_command_capture(profile: AiExecutionProfile) -> bool {
 mod tests {
     use super::super::idempotency::Lookup;
     use super::{CapabilityRuntimeState, OpenOperation, Waiter};
-    use zzclawterm_core::capabilities::CapabilityScope;
-    use zzclawterm_core::models::sessions::SavedConnection;
     use serde_json::json;
     use tokio::sync::oneshot;
     use tokio_util::sync::CancellationToken;
+    use zzclawterm_core::capabilities::CapabilityScope;
+    use zzclawterm_core::models::sessions::SavedConnection;
     #[test]
     fn pending_recovery_rechecks_each_waiter_scope_without_losing_the_operation_result() {
         use zzclawterm_core::capabilities::CapabilitySession;

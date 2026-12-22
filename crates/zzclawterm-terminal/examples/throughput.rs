@@ -1,8 +1,8 @@
 #[cfg(feature = "benchmark")]
 mod throughput_matrix;
 
-use zzclawterm_terminal::TerminalScreen;
 use std::time::{Duration, Instant};
+use zzclawterm_terminal::TerminalScreen;
 
 fn plain(n: usize) -> Vec<u8> {
     let mut v = Vec::new();
@@ -126,7 +126,8 @@ fn run_retained_row_coverage(
 
     let mut new_rows = BTreeMap::new();
     let mut old_rows = BTreeMap::new();
-    let seed = |rows: &mut BTreeMap<usize, ()>, snapshot: &zzclawterm_terminal::TerminalSnapshot| {
+    let seed = |rows: &mut BTreeMap<usize, ()>,
+                snapshot: &zzclawterm_terminal::TerminalSnapshot| {
         let (start, end) = snapshot_window(snapshot);
         for abs_row in start..end {
             rows.insert(abs_row, ());

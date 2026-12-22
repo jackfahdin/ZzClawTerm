@@ -4,6 +4,7 @@
 use std::time::{Duration, Instant};
 
 use gpui::Context;
+use zeroize::Zeroize;
 use zzclawterm_core::completion::types::ShellDialect;
 use zzclawterm_core::terminal::editing::{
     EDIT_CONFIRMATION_TIMEOUT, EditCapability, ShellLineEditing,
@@ -14,7 +15,6 @@ use zzclawterm_core::terminal::shell_prompt::{ShellPrompt, classify_shell_prompt
 use zzclawterm_terminal::editing::history_search::{HistoryInputBoundary, HistoryInputObservation};
 use zzclawterm_terminal::selection::TerminalSelectionMode;
 use zzclawterm_terminal::{TerminalLineId, TerminalSnapshot};
-use zeroize::Zeroize;
 
 use super::editing_state::SnapshotEvidence;
 use super::terminal_surface::terminal_absolute_line_for_snapshot_row;

@@ -42,7 +42,12 @@ impl DesktopController {
 }
 
 fn with_source(
-    test: impl FnOnce(&Entity<DesktopController>, WorkspaceId, &Entity<ZzClawTermApp>, &mut TestAppContext),
+    test: impl FnOnce(
+        &Entity<DesktopController>,
+        WorkspaceId,
+        &Entity<ZzClawTermApp>,
+        &mut TestAppContext,
+    ),
 ) {
     let root = TestTempDir::new("zzclawterm-tab-drag-preflight-controller");
     let app_root = TestTempDir::new("zzclawterm-tab-drag-preflight-app");

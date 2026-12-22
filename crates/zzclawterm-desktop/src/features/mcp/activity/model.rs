@@ -173,8 +173,8 @@ pub(in crate::features) fn project_activity(
 #[cfg(test)]
 mod tests {
     use super::{ActivityFilter, ActivityOutcome, PAGE_SIZE, project_activity};
-    use zzclawterm_core::ai::AiAuditLog;
     use std::collections::HashMap;
+    use zzclawterm_core::ai::AiAuditLog;
 
     fn record(id: usize) -> AiAuditLog {
         AiAuditLog {

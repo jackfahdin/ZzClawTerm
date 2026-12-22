@@ -3,8 +3,8 @@ use crate::features::pages::settings::settings_preference_section;
 use std::collections::HashMap;
 
 use gpui::{Context, FocusHandle, FontWeight, IntoElement, div, prelude::*, px, rgb, rgba};
-use zzclawterm_ui::{ZzClawButton, ZzClawDropdownMenu, ZzClawMenuItem, ZzClawSelectOption};
 use rust_i18n::t;
+use zzclawterm_ui::{ZzClawButton, ZzClawDropdownMenu, ZzClawMenuItem, ZzClawSelectOption};
 
 use crate::features::pages::settings::panel::SettingsPanel;
 use crate::features::translation::state::settings::{

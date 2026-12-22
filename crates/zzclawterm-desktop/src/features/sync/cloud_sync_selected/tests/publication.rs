@@ -1,12 +1,12 @@
 use std::cell::{Cell, RefCell};
 use std::collections::BTreeMap;
 
+use serde_json::json;
 use zzclawterm_core::cloud_sync::{CloudSyncRemote, RemoteFileCapacity};
 use zzclawterm_core::sync_schema::keybindings::KeybindingPlatform;
 use zzclawterm_core::{CloudSyncError, CloudSyncSettings, LocalCloudSyncOptions};
 use zzclawterm_store::sync_selection::PreparedSelectedApply;
 use zzclawterm_store::{StoreBlockingClient, StoreDomain};
-use serde_json::json;
 
 use super::super::{publication, remote};
 use super::setup;
@@ -197,10 +197,10 @@ fn snippet_retries_exact_extension_bytes_and_collects_only_verified_ancestors() 
 
 #[test]
 fn disabling_a_category_does_not_discover_its_unregistered_pending_blob() {
+    use uuid::Uuid;
     use zzclawterm_core::sync_schema::selection::{CloudSyncCategory, CloudSyncSelection};
     use zzclawterm_store::sync_selection::{SelectedPublication, SelectedReplica};
     use zzclawterm_sync::protocol::PendingPublication;
-    use uuid::Uuid;
     let dir = TestConfigDir::new("zzclawterm-selected-frozen-pending");
     let unused = TestConfigDir::new("zzclawterm-selected-frozen-unused");
     let (store, mut settings, options) = setup(&dir, &unused);

@@ -2,14 +2,14 @@
 
 use super::sftp_duplicate_prompt_id;
 use crate::models::event_wake::{ANY_INTEREST, EventWake};
-use zzclawterm_files::sftp::SftpTransferControl;
-use zzclawterm_files::sftp_transfer_types::{
-    SftpDuplicateDecision, SftpDuplicateRequest, SftpDuplicateResolver, SftpTransferDirection,
-};
 use std::collections::VecDeque;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, mpsc};
 use std::time::{Duration, Instant};
+use zzclawterm_files::sftp::SftpTransferControl;
+use zzclawterm_files::sftp_transfer_types::{
+    SftpDuplicateDecision, SftpDuplicateRequest, SftpDuplicateResolver, SftpTransferDirection,
+};
 
 /// Only the broker changes this flag, under its pending-queue lock. The same
 /// lock serializes enqueueing with accepting all remaining conflicts.

@@ -5,6 +5,13 @@ use gpui::{
     PromisedFileDescriptor, PromisedFileDragPayload, VirtualFileDescriptor, VirtualFileDragPayload,
     VirtualFileProvider, VirtualFileStream, VirtualFileTreeProvider,
 };
+use std::{
+    cell::OnceCell,
+    path::PathBuf,
+    rc::Rc,
+    sync::Arc,
+    time::{Duration, UNIX_EPOCH},
+};
 use zzclawterm_files::drag_export::{
     DragExportSource, RemoteDragFile, SftpReadSource, SftpReadStream, SnapshotReadSource,
     SnapshotReadStream,
@@ -14,13 +21,6 @@ use zzclawterm_files::file_browser::{
 };
 use zzclawterm_files::sftp::{SftpFileEntry, SftpFileType};
 use zzclawterm_files::sftp_transfer_types::SftpTransferOptions;
-use std::{
-    cell::OnceCell,
-    path::PathBuf,
-    rc::Rc,
-    sync::Arc,
-    time::{Duration, UNIX_EPOCH},
-};
 
 /// Immutable gesture snapshot: switching tabs or updating selection after the
 /// drag starts cannot redirect its source connection or remote path.
@@ -440,13 +440,14 @@ impl ZzClawTermApp {
                 .cloned()
                 .collect()
         };
-        let entries = match zzclawterm_files::drag_export::tree::prune_nested_roots(backend, entries) {
-            Ok(entries) => entries,
-            Err(error) => {
-                self.report_browser_transfer_error("drag-export", &error, cx);
-                return;
-            }
-        };
+        let entries =
+            match zzclawterm_files::drag_export::tree::prune_nested_roots(backend, entries) {
+                Ok(entries) => entries,
+                Err(error) => {
+                    self.report_browser_transfer_error("drag-export", &error, cx);
+                    return;
+                }
+            };
         let _ = drag.selection.set(TransferSelection {
             access_generation: self.file_access_generation(&session_id),
             source_service: if let Some(service) = self.ftp.service(&session_id) {
@@ -575,7 +576,8 @@ impl ZzClawTermApp {
                 self.report_transfer_entry_error(
                     "drag-export",
                     selection.backend,
-                    &zzclawterm_files::file_browser::FileTransferEntryError::UnsupportedBackend.into(),
+                    &zzclawterm_files::file_browser::FileTransferEntryError::UnsupportedBackend
+                        .into(),
                     cx,
                 );
                 return None;
@@ -774,15 +776,16 @@ mod tests {
     #[test]
     fn directories_and_file_links_defer_native_drag_content() {
         for source_type in [SftpFileType::Directory, SftpFileType::Symlink] {
-            let service = std::sync::Arc::new(zzclawterm_files::remote_file::RemoteFileService::new(
-                zzclawterm_transport::SshSessionConfig::default(),
-            ));
+            let service =
+                std::sync::Arc::new(zzclawterm_files::remote_file::RemoteFileService::new(
+                    zzclawterm_transport::SshSessionConfig::default(),
+                ));
             let selection = TransferSelection {
                 access_generation: None,
                 session_id: "session".into(),
                 source_service: Some(std::sync::Arc::downgrade(&service).into()),
-                transfer_options: zzclawterm_files::sftp_transfer_types::SftpTransferOptions::default(
-                ),
+                transfer_options:
+                    zzclawterm_files::sftp_transfer_types::SftpTransferOptions::default(),
                 backend: FileBrowserBackendKind::Remote,
                 entries: vec![
                     entry("folder", source_type),
@@ -915,8 +918,8 @@ mod tests {
                 access_generation: None,
                 session_id: "session".into(),
                 source_service: None,
-                transfer_options: zzclawterm_files::sftp_transfer_types::SftpTransferOptions::default(
-                ),
+                transfer_options:
+                    zzclawterm_files::sftp_transfer_types::SftpTransferOptions::default(),
                 backend: FileBrowserBackendKind::Remote,
                 entries: vec![entry(name, SftpFileType::File)],
             };
@@ -924,9 +927,11 @@ mod tests {
             assert!(
                 TransferDragExportService::resolve(
                     &selection,
-                    Some(zzclawterm_files::file_browser::WeakFileBrowserService::Remote(
-                        std::sync::Weak::new()
-                    )),
+                    Some(
+                        zzclawterm_files::file_browser::WeakFileBrowserService::Remote(
+                            std::sync::Weak::new()
+                        )
+                    ),
                     sender,
                     true,
                     false

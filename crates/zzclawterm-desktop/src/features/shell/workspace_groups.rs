@@ -262,10 +262,10 @@ mod tests {
         TerminalWindowNode, WorkspacePaneNode, WorkspaceSplitDirection,
     };
     use gpui::{AppContext as _, Bounds, Entity, TestAppContext, point, px, size};
+    use std::time::Instant;
     use zzclawterm_core::{AiExecutionProfile, AppRuntime, RuntimeMode, test_support::TestTempDir};
     use zzclawterm_transport::LocalSessionConfig;
     use zzclawterm_transport::SessionKind;
-    use std::time::Instant;
 
     fn pending(
         placement: Option<crate::features::session::SessionStartTabPlacement>,

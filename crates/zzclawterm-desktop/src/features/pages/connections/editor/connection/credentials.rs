@@ -7,9 +7,9 @@ use crate::models::{
 };
 use gpui::prelude::*;
 use gpui::{AnyElement, Context, FontWeight, SharedString, div, px, rgb, rgba};
+use rust_i18n::t;
 use zzclawterm_core::truncate_preview;
 use zzclawterm_ui::{ZzClawCheckbox, ZzClawScrollArea, ZzClawScrollable};
-use rust_i18n::t;
 
 impl ZzClawTermApp {
     pub(in crate::features::pages::connections::editor) fn connection_editor_credential_manager(

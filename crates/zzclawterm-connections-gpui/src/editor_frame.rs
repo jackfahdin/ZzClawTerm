@@ -4,10 +4,11 @@ use gpui::{
     prelude::{FluentBuilder, InteractiveElement, ParentElement, Styled},
     px, rgb, rgba,
 };
-use zzclawterm_ui::{
-    ZzClawButton, ZzClawButtonVariant, ZzClawScrollable, ZzClawSelect, ZzClawSelectState, ZzClawTabItem, ZzClawTabs,
-};
 use rust_i18n::t;
+use zzclawterm_ui::{
+    ZzClawButton, ZzClawButtonVariant, ZzClawScrollable, ZzClawSelect, ZzClawSelectState,
+    ZzClawTabItem, ZzClawTabs,
+};
 
 /// Everything the shared chrome renders from, with no application state.
 ///

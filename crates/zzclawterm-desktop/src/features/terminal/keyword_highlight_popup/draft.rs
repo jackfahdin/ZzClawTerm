@@ -1,5 +1,5 @@
-use zzclawterm_core::models::KeywordHighlightRule;
 use std::collections::{HashMap, HashSet};
+use zzclawterm_core::models::KeywordHighlightRule;
 
 /// Derived indexes and changed IDs. The editor's vectors own the draft data.
 #[derive(Default)]

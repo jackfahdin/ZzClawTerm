@@ -1,8 +1,8 @@
 use crate::models::{RecordingEventReceiver, RecordingWriteHandle, RecordingWritePipeline};
 use gpui::{ListAlignment, ListState, px};
+use std::collections::HashMap;
 use zzclawterm_recording::recording::RecordingStatus;
 use zzclawterm_terminal::recording_sanitizer::RecordingSanitizer;
-use std::collections::HashMap;
 
 pub(in crate::features) struct RecordingFeatureState {
     active_count: usize,

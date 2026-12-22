@@ -7,11 +7,11 @@ use super::{
 use crate::features::ZzClawTermApp;
 use crate::features::mcp::server::rpc_failure;
 use gpui::Context;
+use serde_json::Value;
 use zzclawterm_core::capabilities::AgentApprovalDecision;
 use zzclawterm_mcp_protocol::{
     MAX_INLINE_OUTPUT_BYTES, OutputReadArgs, RpcError, tool, validate_tool_result,
 };
-use serde_json::Value;
 
 impl CapabilityRuntimeState {
     pub(in crate::features) fn has_active_requests(&self) -> bool {

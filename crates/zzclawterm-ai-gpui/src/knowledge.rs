@@ -1,6 +1,6 @@
 use gpui::{AnyElement, App, ClickEvent, IntoElement, Window, div, prelude::*, rgb};
-use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ThemePalette};
 use rust_i18n::t;
+use zzclawterm_ui::{ThemePalette, ZzClawButton, ZzClawButtonVariant};
 
 pub fn note_chip(
     id: &str,

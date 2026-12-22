@@ -7,8 +7,8 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::Duration;
 
-use zzclawterm_core::models::android::AdbDeviceSelector;
 use serde::{Deserialize, Serialize};
+use zzclawterm_core::models::android::AdbDeviceSelector;
 
 use crate::error::{AdbError, AdbResult};
 use crate::operation::AdbOperationControl;
@@ -647,7 +647,8 @@ mod tests {
     fn inherited_output_pipes_cannot_extend_the_command_deadline() {
         use crate::operation::AdbOperationControl;
         use std::os::unix::fs::PermissionsExt as _;
-        let path = std::env::temp_dir().join(format!("zzclawterm-adb-pipe-{}", uuid::Uuid::new_v4()));
+        let path =
+            std::env::temp_dir().join(format!("zzclawterm-adb-pipe-{}", uuid::Uuid::new_v4()));
         std::fs::write(&path, "#!/bin/sh\nsleep 2 &\nexit 0\n").unwrap();
         std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o700)).unwrap();
         let client = AdbClient::new(path.clone(), "127.0.0.1:5037".parse().unwrap());

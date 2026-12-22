@@ -4,18 +4,20 @@ use crate::features::runtime_jobs::{AiAgentStepStatus, AiChatWorkerEvent};
 use crate::models::AiPreparedRequest;
 use futures::channel::mpsc::{UnboundedReceiver, UnboundedSender};
 use gpui::FocusHandle;
-use zzclawterm_core::{AiAgentKind, AiCommandCard, AiMessage, AiMode, AiSettings, uuid};
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
+use zzclawterm_core::{AiAgentKind, AiCommandCard, AiMessage, AiMode, AiSettings, uuid};
 
 /// Composer, in-flight request and the visible transcript.
 pub(super) struct AiChatState {
     pub(super) references: super::references::References,
     pub(super) attachments: attachments::AttachmentState,
-    pub(super) acp_approvals: Vec<zzclawterm_agent_client::acp::permissions::AgentPermissionRequest>,
+    pub(super) acp_approvals:
+        Vec<zzclawterm_agent_client::acp::permissions::AgentPermissionRequest>,
     pub(super) native_task: Option<crate::ai_runtime::AiTask>,
-    pub(super) response_metadata: HashMap<String, zzclawterm_core::ai::completion::AiResponseMetadata>,
+    pub(super) response_metadata:
+        HashMap<String, zzclawterm_core::ai::completion::AiResponseMetadata>,
     pub(super) provider_session: Option<Arc<crate::http::ai::AiProviderSession>>,
     pub(super) tx: UnboundedSender<AiChatWorkerEvent>,
     /// Taken once by `ZzClawTermApp::start_ai_chat_event_drain`, which owns

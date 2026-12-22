@@ -2,10 +2,12 @@ use gpui::{
     App, Context, FocusHandle, FontWeight, Hsla, IntoElement, RenderOnce, SharedString, Window,
     div, prelude::*, px, rgb, svg,
 };
+use rust_i18n::t;
 use zzclawterm_core::truncate_preview;
 use zzclawterm_transport::SessionKind;
-use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawDialogWindowExt as _, ZzClawScrollable as _};
-use rust_i18n::t;
+use zzclawterm_ui::{
+    ZzClawButton, ZzClawButtonVariant, ZzClawDialogWindowExt as _, ZzClawScrollable as _,
+};
 
 use crate::features::ZzClawTermApp;
 use crate::features::formatting::session_kind_label;

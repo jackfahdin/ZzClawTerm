@@ -1,9 +1,9 @@
 //! Windows ConPTY regressions. Run explicitly on a host with WSL installed.
 #![cfg(windows)]
 
+use std::time::{Duration, Instant};
 use zzclawterm_terminal::TerminalCore;
 use zzclawterm_transport::{LocalSessionConfig, SessionEvent, SessionManager};
-use std::time::{Duration, Instant};
 
 #[test]
 #[ignore = "requires a working Windows ConPTY and CMD"]

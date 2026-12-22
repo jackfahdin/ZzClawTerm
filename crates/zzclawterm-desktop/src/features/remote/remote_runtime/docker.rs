@@ -10,11 +10,11 @@ use crate::features::runtime_jobs::{DockerJobOutput, DockerJobResult, DockerReso
 use crate::models::{DockerConfirmAction, DockerConfirmState, DockerTab, NavItem};
 use futures::StreamExt as _;
 use gpui::{Context, Window};
+use rust_i18n::t;
 use zzclawterm_remote_ops::docker::DockerService;
 use zzclawterm_remote_ops::docker::runtime::{
     ContainerAuthorizationRequired, ContainerEngine, ContainerSelection,
 };
-use rust_i18n::t;
 
 fn submit_docker_job(
     scheduler: &BlockingJobScheduler,

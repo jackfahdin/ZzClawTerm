@@ -1,9 +1,9 @@
 use crate::host::HostTarget;
-use zzclawterm_transport::ssh_execution::{RemoteCommandOutput, ensure_remote_command_success};
-use zzclawterm_transport::{SshMultiplexHandle, SshSessionConfig};
 use serde::Serialize;
 use std::collections::HashMap;
 use std::time::Duration;
+use zzclawterm_transport::ssh_execution::{RemoteCommandOutput, ensure_remote_command_success};
+use zzclawterm_transport::{SshMultiplexHandle, SshSessionConfig};
 
 const GPU_TIMEOUT: Duration = Duration::from_secs(15);
 

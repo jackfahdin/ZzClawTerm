@@ -28,13 +28,13 @@ use chrome::ShellChromeState;
 use diagnostics::ShellDiagnosticState;
 use gpui::{AnyView, ScrollHandle};
 use navigation::{ShellNavigationState, ShellSettingsNavigationState};
-use zzclawterm_ui::ZzClawWindowHandle;
 use panels::ShellPanelState;
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 use viewport::{ShellViewportState, WallpaperCache};
 use workspace::ShellWorkspaceState;
+use zzclawterm_ui::ZzClawWindowHandle;
 
 pub(in crate::features) struct ShellFeatureState {
     /// Application-wide transient status shown by shell chrome and terminal overlays.

@@ -13,7 +13,9 @@ use gpui_kit::component::input::{
 };
 use gpui_kit::component::{ActiveTheme as _, Disableable as _, Icon, IconName, Sizable, Size};
 
-use crate::input_focus::{preserve_zzclaw_input_focus_on_pointer_down, register_zzclaw_input_focus};
+use crate::input_focus::{
+    preserve_zzclaw_input_focus_on_pointer_down, register_zzclaw_input_focus,
+};
 use crate::menu::{ZzClawContextMenu, ZzClawMenuItem};
 use crate::theme_bridge::input_surface_color;
 use std::rc::Rc;
@@ -101,7 +103,10 @@ const MULTI_LINE_FRAME_HEIGHT: f32 = 18.;
 const CORNER_CONTROL_STRIP_PX: f32 = 24.;
 
 /// Resolve labels at render time so existing inputs follow language changes.
-pub fn set_zzclaw_input_label_provider(provider: impl Fn() -> ZzClawInputLabels + 'static, cx: &mut App) {
+pub fn set_zzclaw_input_label_provider(
+    provider: impl Fn() -> ZzClawInputLabels + 'static,
+    cx: &mut App,
+) {
     cx.set_global(InputLabelsProvider(Box::new(provider)));
 }
 
@@ -2233,8 +2238,9 @@ mod tests {
                 cx,
             );
         });
-        let field = cx
-            .new(|cx| ZzClawInputState::new(cx, "fixture secret").kind(super::ZzClawInputKind::Password));
+        let field = cx.new(|cx| {
+            ZzClawInputState::new(cx, "fixture secret").kind(super::ZzClawInputKind::Password)
+        });
         field.update(cx, |field, cx| field.set_masked(false, cx));
         for (language, show, hide) in [
             (false, "Show value", "Hide value"),
@@ -2298,7 +2304,8 @@ mod tests {
         let (fixture, cx) = cx.add_window_view(|_, cx| InputHeightFixture {
             height: 68.,
             footer: false,
-            flexible: cx.new(|cx| ZzClawInputState::new(cx, "draft\nsecond line").multi_line(Some(4))),
+            flexible: cx
+                .new(|cx| ZzClawInputState::new(cx, "draft\nsecond line").multi_line(Some(4))),
             fixed: cx.new(|cx| ZzClawInputState::new(cx, "fixed").multi_line(Some(4))),
             ordinary: cx.new(|cx| ZzClawInputState::new(cx, "ordinary")),
         });
@@ -3116,7 +3123,10 @@ mod tests {
                         cx.stop_propagation();
                     }
                 })
-                .child(ZzClawInputShell::new("script-form-previous", &self.previous))
+                .child(ZzClawInputShell::new(
+                    "script-form-previous",
+                    &self.previous,
+                ))
                 .child(
                     ZzClawInputShell::new("script-form-editor", &self.script)
                         .height(px(168.))

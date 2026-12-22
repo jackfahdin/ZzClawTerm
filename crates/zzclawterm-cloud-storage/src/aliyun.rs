@@ -1,14 +1,14 @@
 use super::metrics::{CountedRequest, CountedResponse};
-use zzclawterm_core::cloud_sync::credentials::{CloudCredentialUpdate, DriveProvider};
 use std::sync::Mutex;
 use std::time::Duration;
+use zzclawterm_core::cloud_sync::credentials::{CloudCredentialUpdate, DriveProvider};
 
-use zzclawterm_core::{
-    AliyunDriveSyncSettings, CloudSyncError, CloudSyncRemote, drive_remote_segments,
-};
 use serde_json::json;
 use zed_reqwest::StatusCode;
 use zed_reqwest::header::{AUTHORIZATION, CONTENT_TYPE};
+use zzclawterm_core::{
+    AliyunDriveSyncSettings, CloudSyncError, CloudSyncRemote, drive_remote_segments,
+};
 
 use super::helpers::{json_string_field, trim_optional, trim_optional_secret, trim_remote_path};
 

@@ -1,5 +1,7 @@
 use super::draft::{AssetBatchEditDraft, BatchEditMode};
 use super::fields::{BatchFieldKey, DISPLAY_FIELDS, EDITABLE_FIELDS, FieldBasis};
+use rust_i18n::t;
+use std::collections::HashMap;
 pub(in crate::features) use zzclawterm_core::models::connection_batch::basis::BatchFieldApplicability;
 pub(super) use zzclawterm_core::models::connection_batch::basis::connection_kind_counts as asset_batch_kind_counts;
 use zzclawterm_core::models::connection_batch::basis::{self as domain_basis, BatchValueBasis};
@@ -10,8 +12,6 @@ use zzclawterm_core::models::{
     ConnectionType, SavedConnection, SftpCwdFollowMode, SshAlgorithmMode, SshProfile,
     SshTerminalType,
 };
-use rust_i18n::t;
-use std::collections::HashMap;
 
 /// Renders the counts with the editor's own protocol labels, never raw
 /// identifiers, and joins them with the locale's list separator.
@@ -673,7 +673,9 @@ pub(in crate::features) fn field_display_value(
                 auth_agent_endpoint,
                 ..
             } => Some(match auth_agent_endpoint {
-                Some(zzclawterm_core::SshAgentEndpoint::Environment { variable }) => variable.clone(),
+                Some(zzclawterm_core::SshAgentEndpoint::Environment { variable }) => {
+                    variable.clone()
+                }
                 _ => String::new(),
             }),
             _ => None,
@@ -975,7 +977,9 @@ pub(in crate::features) fn field_display_value(
                     .find(|preset| preset.matches(*screen))
                     .map(|preset| match preset {
                         zzclawterm_core::models::android::ScreenQualityPreset::Smooth => "smooth",
-                        zzclawterm_core::models::android::ScreenQualityPreset::Balanced => "balanced",
+                        zzclawterm_core::models::android::ScreenQualityPreset::Balanced => {
+                            "balanced"
+                        }
                         zzclawterm_core::models::android::ScreenQualityPreset::Sharp => "sharp",
                     })
                     .unwrap_or("custom")

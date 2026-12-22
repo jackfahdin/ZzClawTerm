@@ -2,9 +2,9 @@ use super::AiFeatureState;
 use super::agent::AiAgentState;
 use super::chat::AiChatState;
 use crate::features::ai::presentation::AiResponsePhase;
-use zzclawterm_core::{AiMode, AiSettings, uuid};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
+use zzclawterm_core::{AiMode, AiSettings, uuid};
 
 pub(super) struct AiConversationState {
     pub(super) chat: AiChatState,

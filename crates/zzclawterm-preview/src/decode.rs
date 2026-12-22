@@ -528,8 +528,8 @@ mod tests {
 mod binary_tests {
     use super::{decode_binary_content, rasterize_pdf_page};
     use crate::content::DecodedContent;
-    use zzclawterm_core::PreviewCategory;
     use std::io::Cursor;
+    use zzclawterm_core::PreviewCategory;
 
     #[test]
     fn decoded_image_preserves_dimensions_and_bgra_pixels() {

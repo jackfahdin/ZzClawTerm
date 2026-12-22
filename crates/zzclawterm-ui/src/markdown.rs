@@ -8,7 +8,9 @@ pub use images::ZzClawMarkdownImagePolicy;
 
 use std::sync::Arc;
 
-use crate::text::{ZzClawCodeBlockActions, ZzClawCodeBlockPresenter, ZzClawTextState, ZzClawTextStyle};
+use crate::text::{
+    ZzClawCodeBlockActions, ZzClawCodeBlockPresenter, ZzClawTextState, ZzClawTextStyle,
+};
 use gpui::{App, IntoElement, RenderOnce, SharedString, Window};
 use gpui_base::text::{CodeBlock, TextView};
 

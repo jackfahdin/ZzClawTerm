@@ -569,8 +569,8 @@ fn connections_search_bar(
         .items_dynamic(move |_, cx| more_menu_app(ConnectionMenuKind::More, cx))
         .on_trigger(|_, _, cx| cx.stop_propagation());
     let search_key_restore_focus = panel.focus_handle().clone();
-    let search_input = ZzClawSearchInput::new("connection-search-input", &search_field).on_key_down(
-        cx.listener(move |panel, event: &KeyDownEvent, window, cx| {
+    let search_input = ZzClawSearchInput::new("connection-search-input", &search_field)
+        .on_key_down(cx.listener(move |panel, event: &KeyDownEvent, window, cx| {
             let event = event.clone();
             panel.dispatch(
                 A::SearchKey {
@@ -580,8 +580,7 @@ fn connections_search_bar(
                 Some(window),
                 cx,
             );
-        }),
-    );
+        }));
     let (compact_search, expanded_search): (Option<AnyElement>, Option<AnyElement>) =
         if search_expanded {
             let close_restore_focus = panel.focus_handle().clone();

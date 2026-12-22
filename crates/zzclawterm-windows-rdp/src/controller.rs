@@ -822,8 +822,8 @@ mod tests {
     use super::{NATIVE_CONNECT_TIMEOUT, native_connection_watchdog_expired};
     use crate::NativeRdpControl;
     use crate::lifecycle::NativeRdpPhase;
-    use zzclawterm_remote_desktop::{RdpSessionConfig, activex::NativeRdpRect};
     use std::time::Duration;
+    use zzclawterm_remote_desktop::{RdpSessionConfig, activex::NativeRdpRect};
 
     #[test]
     fn watchdog_only_ends_an_unproductive_transport_attempt() {
@@ -877,8 +877,8 @@ mod tests {
     #[test]
     fn transport_connection_does_not_report_login_success() {
         use crate::NativeRdpEventKind;
-        use zzclawterm_remote_desktop::activex::NativeRdpConnectionEvent;
         use std::time::Instant;
+        use zzclawterm_remote_desktop::activex::NativeRdpConnectionEvent;
         let mut control = control();
         let runtime = control.runtime.as_mut().unwrap();
         let now = Instant::now();
@@ -1011,8 +1011,8 @@ mod tests {
     #[test]
     fn surface_fallback_and_terminal_events_keep_display_and_ui_events_in_step() {
         use crate::NativeRdpEventKind;
-        use zzclawterm_remote_desktop::activex::NativeRdpConnectionEvent;
         use std::time::{Duration, Instant};
+        use zzclawterm_remote_desktop::activex::NativeRdpConnectionEvent;
         let mut control = control();
         let runtime = control.runtime.as_mut().unwrap();
         let now = Instant::now();

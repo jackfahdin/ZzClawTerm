@@ -13,16 +13,13 @@ pub(super) enum CaptureProtocol {
 #[cfg(target_os = "windows")]
 mod platform {
     use super::CaptureProtocol;
-    use zzclawterm_remote_desktop::spice::protocol::{SpiceControl, SpiceInput};
-    use zzclawterm_remote_desktop::spice::session::SpiceSessionManager;
     use std::collections::HashSet;
     use std::ptr::null_mut;
     use std::sync::{Arc, Mutex, OnceLock, Weak, mpsc};
     use std::thread;
+    use zzclawterm_remote_desktop::spice::protocol::{SpiceControl, SpiceInput};
+    use zzclawterm_remote_desktop::spice::session::SpiceSessionManager;
 
-    use zzclawterm_remote_desktop::{
-        RdpInputEvent, RdpSessionManager, VncInputEvent, VncSessionManager,
-    };
     use windows_sys::Win32::Foundation::{HINSTANCE, LPARAM, LRESULT, WPARAM};
     use windows_sys::Win32::System::Threading::{GetCurrentProcessId, GetCurrentThreadId};
     use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
@@ -34,6 +31,9 @@ mod platform {
         PM_NOREMOVE, PeekMessageW, PostThreadMessageW, SetWindowsHookExW, TranslateMessage,
         UnhookWindowsHookEx, WH_KEYBOARD_LL, WM_KEYDOWN, WM_KEYUP, WM_QUIT, WM_SYSKEYDOWN,
         WM_SYSKEYUP,
+    };
+    use zzclawterm_remote_desktop::{
+        RdpInputEvent, RdpSessionManager, VncInputEvent, VncSessionManager,
     };
 
     static CAPTURE: OnceLock<Arc<CaptureState>> = OnceLock::new();

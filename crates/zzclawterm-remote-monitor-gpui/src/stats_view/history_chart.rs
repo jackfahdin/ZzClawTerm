@@ -1,11 +1,11 @@
 use super::{format_resource_percent, usage_color};
 use gpui::{FontWeight, IntoElement, div, prelude::*, px, rgb};
-use zzclawterm_ui::ThemePalette;
-use zzclawterm_ui::plot::{ZzClawLinePlot, ZzClawLinePoint, ZzClawLineSeries};
-use zzclawterm_ui::presentation::gpui_code_font_family;
 use rust_i18n::t;
 use std::sync::Arc;
 use std::time::Duration;
+use zzclawterm_ui::ThemePalette;
+use zzclawterm_ui::plot::{ZzClawLinePlot, ZzClawLinePoint, ZzClawLineSeries};
+use zzclawterm_ui::presentation::gpui_code_font_family;
 
 const AXIS_WIDTH: f32 = 28.;
 

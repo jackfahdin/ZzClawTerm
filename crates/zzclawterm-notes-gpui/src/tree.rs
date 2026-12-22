@@ -5,9 +5,9 @@ use gpui::{
     App, AppContext as _, Context, Entity, FocusHandle, IntoElement, MouseButton, MouseDownEvent,
     Render, SharedString, Window, div, prelude::*, px, rgb, rgba,
 };
-use zzclawterm_core::NoteNodeKind;
-use zzclawterm_ui::{ZzClawInputShell, ZzClawInputState, ThemePalette, icons::mono_icon};
 use std::{cell::RefCell, rc::Rc};
+use zzclawterm_core::NoteNodeKind;
+use zzclawterm_ui::{ThemePalette, ZzClawInputShell, ZzClawInputState, icons::mono_icon};
 pub enum TreeAction {
     Select(String),
     Toggle(String),

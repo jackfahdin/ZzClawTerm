@@ -10,12 +10,14 @@ use gpui::{
     Subscription, Window, div,
 };
 use zzclawterm_ui::{
-    ZzClawConfirmDialog, ZzClawDialog, ZzClawDialogFooter, ZzClawDialogHandle, ZzClawDialogWindowExt,
+    ZzClawConfirmDialog, ZzClawDialog, ZzClawDialogFooter, ZzClawDialogHandle,
+    ZzClawDialogWindowExt,
 };
 
 use crate::features::ZzClawTermApp;
 
-pub(in crate::features) type FormSaveCompletion = Box<dyn FnOnce(bool, &mut Context<ZzClawTermApp>)>;
+pub(in crate::features) type FormSaveCompletion =
+    Box<dyn FnOnce(bool, &mut Context<ZzClawTermApp>)>;
 
 type FormRenderer =
     dyn Fn(&mut ZzClawTermApp, &mut Window, &mut Context<ZzClawTermApp>) -> AnyElement + 'static;
@@ -120,7 +122,8 @@ impl Render for AppDialogFooter {
 impl ZzClawTermApp {
     pub(in crate::features) fn reactive_dialog_content(
         &self,
-        render: impl Fn(&mut ZzClawTermApp, &mut Window, &mut Context<ZzClawTermApp>) -> AnyElement + 'static,
+        render: impl Fn(&mut ZzClawTermApp, &mut Window, &mut Context<ZzClawTermApp>) -> AnyElement
+        + 'static,
         cx: &mut Context<Self>,
     ) -> AnyView {
         let app = cx.entity();
@@ -159,7 +162,8 @@ impl ZzClawTermApp {
         &mut self,
         title: String,
         width: f32,
-        render: impl Fn(&mut ZzClawTermApp, &mut Window, &mut Context<ZzClawTermApp>) -> AnyElement + 'static,
+        render: impl Fn(&mut ZzClawTermApp, &mut Window, &mut Context<ZzClawTermApp>) -> AnyElement
+        + 'static,
         on_close: impl Fn(&mut ZzClawTermApp, &mut Context<ZzClawTermApp>) + 'static,
         window: &mut Window,
         cx: &mut Context<Self>,
@@ -246,7 +250,8 @@ impl ZzClawTermApp {
         cx: &mut Context<Self>,
     ) where
         R: Fn(&mut ZzClawTermApp, &mut Window, &mut Context<ZzClawTermApp>) -> AnyElement + 'static,
-        S: Fn(&mut ZzClawTermApp, FormSaveCompletion, &mut Context<ZzClawTermApp>) -> bool + 'static,
+        S: Fn(&mut ZzClawTermApp, FormSaveCompletion, &mut Context<ZzClawTermApp>) -> bool
+            + 'static,
         C: Fn(&mut ZzClawTermApp, &mut Context<ZzClawTermApp>) + 'static,
     {
         let (title, width, action_label, render, save, cancel) = spec;

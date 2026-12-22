@@ -3,6 +3,7 @@
 use std::time::Duration;
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use zed_reqwest::StatusCode;
 use zzclawterm_core::ai::uuid;
 use zzclawterm_core::translation::{
     TranslateResult, TranslationError, TranslationSettings, ali_signature, ali_translate_body,
@@ -13,7 +14,6 @@ use zzclawterm_core::translation::{
     parse_microsoft_translate_response, parse_youdao_translate_response, youdao_translate_lang,
     youdao_translate_signature,
 };
-use zed_reqwest::StatusCode;
 
 const TRANSLATION_TIMEOUT: Duration = Duration::from_secs(20);
 

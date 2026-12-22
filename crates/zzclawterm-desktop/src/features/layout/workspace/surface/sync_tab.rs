@@ -1,8 +1,8 @@
 use gpui::{
     AnyElement, Context, IntoElement, MouseButton, SharedString, div, prelude::*, px, rgb, svg,
 };
-use zzclawterm_ui::{ZzClawContextMenu, ZzClawIconButton, ZzClawMenuItem};
 use rust_i18n::t;
+use zzclawterm_ui::{ZzClawContextMenu, ZzClawIconButton, ZzClawMenuItem};
 
 use crate::features::ZzClawTermApp;
 use crate::features::sync_input::tab_state::{TabSyncPane, TabSyncState};
@@ -416,9 +416,11 @@ impl ZzClawTermApp {
         items.push(ZzClawMenuItem::separator());
         let app = cx.weak_entity();
         items.push(
-            ZzClawMenuItem::action(t!("syncTab.manage").to_string()).on_click(move |_, window, cx| {
-                let _ = app.update(cx, |app, cx| app.open_sync_groups(window, cx));
-            }),
+            ZzClawMenuItem::action(t!("syncTab.manage").to_string()).on_click(
+                move |_, window, cx| {
+                    let _ = app.update(cx, |app, cx| app.open_sync_groups(window, cx));
+                },
+            ),
         );
         items
     }

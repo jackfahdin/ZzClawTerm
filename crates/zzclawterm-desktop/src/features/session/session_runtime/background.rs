@@ -589,7 +589,8 @@ impl ZzClawTermApp {
             .and(source_connection_id.clone());
         let mut build_context = self.ssh_session_config_build_context();
         let mut options = options;
-        if options.ssh_runtime_mode == Some(zzclawterm_core::models::ssh_runtime::SshRuntimeMode::Sftp)
+        if options.ssh_runtime_mode
+            == Some(zzclawterm_core::models::ssh_runtime::SshRuntimeMode::Sftp)
             || config.runtime_mode == zzclawterm_core::models::ssh_runtime::SshRuntimeMode::Sftp
         {
             options.startup_command = None;
@@ -1048,14 +1049,16 @@ impl ZzClawTermApp {
                     .map(|pending| pending.ai_execution_profile)
                     .unwrap_or(AiExecutionProfile::SendOnly);
                 let ai_execution_profile = if ssh_config.as_ref().is_some_and(|config| {
-                    config.runtime_mode == zzclawterm_core::models::ssh_runtime::SshRuntimeMode::Sftp
+                    config.runtime_mode
+                        == zzclawterm_core::models::ssh_runtime::SshRuntimeMode::Sftp
                 }) {
                     AiExecutionProfile::Disabled
                 } else {
                     ai_execution_profile
                 };
                 if ssh_config.as_ref().is_some_and(|config| {
-                    config.runtime_mode == zzclawterm_core::models::ssh_runtime::SshRuntimeMode::Sftp
+                    config.runtime_mode
+                        == zzclawterm_core::models::ssh_runtime::SshRuntimeMode::Sftp
                 }) && let Some(pending) = pending.as_mut()
                 {
                     pending.startup_command = None;

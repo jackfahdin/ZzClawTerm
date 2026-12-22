@@ -1,5 +1,8 @@
 use crate::history::{DiskKey, StatsCharts};
 use crate::models::{DockerTab, RemoteProcessSortDirection, RemoteProcessSortKey};
+use std::collections::{HashMap, HashSet};
+use std::sync::Arc;
+use std::time::{Duration, Instant};
 use zzclawterm_core::models::workspace_layout::StatsViewMode;
 use zzclawterm_remote_ops::ascend_npu::RemoteNpuOverview;
 use zzclawterm_remote_ops::docker::{
@@ -9,9 +12,6 @@ use zzclawterm_remote_ops::docker::{
 use zzclawterm_remote_ops::gpu::RemoteGpuOverview;
 use zzclawterm_remote_ops::remote_process::RemoteProcess;
 use zzclawterm_remote_ops::stats::{NetworkSummaryInfo, RemoteStats};
-use std::collections::{HashMap, HashSet};
-use std::sync::Arc;
-use std::time::{Duration, Instant};
 #[derive(Clone)]
 pub struct GpuPresentationState {
     pub data: Option<RemoteGpuOverview>,

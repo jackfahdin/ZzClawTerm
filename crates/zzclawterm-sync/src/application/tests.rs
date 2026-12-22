@@ -1,5 +1,5 @@
-use zzclawterm_core::sync_schema::{SyncFieldId, SyncProjection, SyncResourceId, SyncValues};
 use serde_json::json;
+use zzclawterm_core::sync_schema::{SyncFieldId, SyncProjection, SyncResourceId, SyncValues};
 
 use crate::application::isolate_changes;
 

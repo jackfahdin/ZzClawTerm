@@ -46,10 +46,10 @@ impl Drop for HelperStartResult {
                 if manager.close_detached(&self.session_id).is_err() {
                     let manager = manager.clone();
                     let id = self.session_id.clone();
-                    let _ =
-                        zzclawterm_core::runtime::worker::spawn("spice-cleanup".into(), move || {
-                            manager.close(&id)
-                        });
+                    let _ = zzclawterm_core::runtime::worker::spawn(
+                        "spice-cleanup".into(),
+                        move || manager.close(&id),
+                    );
                 }
             }
             HelperManager::Vnc(manager) => {
@@ -372,7 +372,8 @@ mod tests {
                     _ => unreachable!(),
                 }
                 app.session.metadata_mut("existing").unwrap().launch_config = config.clone();
-                let attempt = zzclawterm_transport::connection_attempt::ConnectionAttempt::default();
+                let attempt =
+                    zzclawterm_transport::connection_attempt::ConnectionAttempt::default();
                 app.remote_desktop.insert_connecting_for_request(
                     "existing".into(),
                     "prepared-request".into(),
@@ -458,7 +459,8 @@ mod tests {
                     .routes
                     .insert("sibling".into(), sibling_route);
                 app.remote_desktop.insert_connecting("sibling".into());
-                let attempt = zzclawterm_transport::connection_attempt::ConnectionAttempt::default();
+                let attempt =
+                    zzclawterm_transport::connection_attempt::ConnectionAttempt::default();
                 app.remote_desktop.insert_connecting_for_request(
                     "existing".into(),
                     "rejected-request".into(),

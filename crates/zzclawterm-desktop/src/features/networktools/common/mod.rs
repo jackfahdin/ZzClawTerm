@@ -8,8 +8,8 @@ pub(in crate::features) mod form;
 pub(in crate::features) mod ids;
 pub(in crate::features) mod validation;
 
-use zzclawterm_transport::ping::TargetParseError;
 use rust_i18n::t;
+use zzclawterm_transport::ping::TargetParseError;
 
 pub(super) type RowAction<T> = std::rc::Rc<dyn Fn(T, &mut gpui::App)>;
 

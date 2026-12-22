@@ -7,8 +7,8 @@ use gpui::{
     App, AppContext as _, Bounds, Entity, InteractiveElement as _, IntoElement, ParentElement as _,
     Render, Styled as _, WindowBounds, WindowOptions, div, px, size,
 };
-use zzclawterm_core::{AppRuntime, RuntimeMode};
 use std::time::Duration;
+use zzclawterm_core::{AppRuntime, RuntimeMode};
 
 /// Show only the keyword highlight section of the settings page.
 struct KeywordSectionHost {

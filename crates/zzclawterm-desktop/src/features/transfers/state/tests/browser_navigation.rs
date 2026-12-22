@@ -1,9 +1,9 @@
 use super::{file_entry, transfer_state};
 use crate::test_support::TestAppCleanup;
 use gpui::{ScrollStrategy, TestAppContext};
+use std::collections::HashSet;
 use zzclawterm_files::file_browser::listing::{FileBrowserSortColumn, FileBrowserSortDirection};
 use zzclawterm_files::sftp::RemoteFilePath;
-use std::collections::HashSet;
 
 #[test]
 fn navigation_selection_uses_visible_sorted_rows_and_the_actual_parent_offset() {

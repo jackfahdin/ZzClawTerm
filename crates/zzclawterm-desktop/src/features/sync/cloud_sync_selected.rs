@@ -4,6 +4,9 @@ mod publication;
 mod remote;
 mod rotation;
 use super::cloud_sync_v4::{ConflictSummary, PreviewSummary, SyncReport};
+pub(super) use rotation::rotate_password;
+use std::collections::BTreeSet;
+use uuid::Uuid;
 use zzclawterm_core::cloud_sync::control::CloudSyncOperationControl;
 use zzclawterm_core::sync_schema::keybindings::KeybindingPlatform;
 use zzclawterm_core::sync_schema::selection::CloudSyncCategory;
@@ -12,9 +15,6 @@ use zzclawterm_core::{CloudSyncError, CloudSyncSettings, LocalCloudSyncOptions};
 use zzclawterm_store::sync_selection::PreparedSelectedApply;
 use zzclawterm_store::{StoreBlockingClient, StoreClientError, StoreDomain};
 use zzclawterm_sync::engine::{SyncReplica, digest};
-pub(super) use rotation::rotate_password;
-use std::collections::BTreeSet;
-use uuid::Uuid;
 
 pub(super) struct Preview {
     macros: Option<macros::Preview>,
@@ -670,10 +670,9 @@ pub(super) fn apply_and_publish(
     if preview.migration {
         store
             .export_verified_v4_safety_backup(
-                options.config_dir.join(format!(
-                    "cloud-sync-selection-safety-{}.zz",
-                    Uuid::new_v4()
-                )),
+                options
+                    .config_dir
+                    .join(format!("cloud-sync-selection-safety-{}.zz", Uuid::new_v4())),
                 options.master_password.clone(),
             )
             .map_err(|error| match error {

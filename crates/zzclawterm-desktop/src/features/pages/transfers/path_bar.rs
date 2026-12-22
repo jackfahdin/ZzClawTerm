@@ -11,11 +11,11 @@ use gpui::{
     Context, IntoElement, MouseButton, MouseDownEvent, SharedString,
     StatefulInteractiveElement as _, Window, deferred, div, prelude::*, px, rgb, svg,
 };
+use rust_i18n::t;
 use zzclawterm_core::truncate_preview;
 use zzclawterm_files::file_browser::listing::natural_compare;
 use zzclawterm_files::sftp::SftpFileEntry;
 use zzclawterm_ui::{ZzClawInputShell, ZzClawScrollable};
-use rust_i18n::t;
 
 /// The browser path bar.
 ///
@@ -247,32 +247,36 @@ pub(in crate::features::pages::transfers) fn transfer_browser_path_row(
                                     .top(px(metrics.row_height()))
                                     .left_0()
                                     .right_0()
-                                    .child(zzclawterm_file_browser_gpui::completion::path_candidates(
-                                        "transfer-path-completion",
-                                        &browser.path_completion,
-                                        palette,
-                                        &browser.path_completion_scroll,
-                                        completion_height,
-                                        move |index, expected_path, window, cx| {
-                                            entity.update(cx, |panel, cx| {
-                                                panel.with_app(cx, |app, cx| {
-                                                    if app
-                                                        .transfer
-                                                        .browser_view()
-                                                        .completion
-                                                        .presentation
-                                                        .candidates
-                                                        .get(index)
-                                                        .is_some_and(|c| &c.path == expected_path)
-                                                    {
-                                                        app.accept_transfer_path_candidate(
-                                                            index, window, cx,
-                                                        );
-                                                    }
-                                                })
-                                            });
-                                        },
-                                    )),
+                                    .child(
+                                        zzclawterm_file_browser_gpui::completion::path_candidates(
+                                            "transfer-path-completion",
+                                            &browser.path_completion,
+                                            palette,
+                                            &browser.path_completion_scroll,
+                                            completion_height,
+                                            move |index, expected_path, window, cx| {
+                                                entity.update(cx, |panel, cx| {
+                                                    panel.with_app(cx, |app, cx| {
+                                                        if app
+                                                            .transfer
+                                                            .browser_view()
+                                                            .completion
+                                                            .presentation
+                                                            .candidates
+                                                            .get(index)
+                                                            .is_some_and(|c| {
+                                                                &c.path == expected_path
+                                                            })
+                                                        {
+                                                            app.accept_transfer_path_candidate(
+                                                                index, window, cx,
+                                                            );
+                                                        }
+                                                    })
+                                                });
+                                            },
+                                        ),
+                                    ),
                             )
                         })
                         .when(!history_paths.is_empty(), |this| {
@@ -699,7 +703,9 @@ fn transfer_browser_breadcrumb_row(
     presentation: TransferBrowserBreadcrumbRowPresentation,
     cx: &mut Context<TransferPanel>,
 ) -> impl IntoElement {
-    use zzclawterm_ui::file_navigation::{Breadcrumb, BreadcrumbMenu, BreadcrumbRow, breadcrumb_row};
+    use zzclawterm_ui::file_navigation::{
+        Breadcrumb, BreadcrumbMenu, BreadcrumbRow, breadcrumb_row,
+    };
     let TransferBrowserBreadcrumbRowPresentation {
         palette,
         display_path,

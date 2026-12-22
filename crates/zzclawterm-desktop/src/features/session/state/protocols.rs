@@ -7,9 +7,9 @@ use crate::features::session::remote_files::{
 };
 use crate::features::session::trzsz_runtime::TrzszSessionState;
 use crate::features::session::zmodem_runtime::ZmodemSessionState;
+use std::collections::VecDeque;
 use zzclawterm_files::remote_file::{RemoteFileBackendPreferenceStore, RemoteFileService};
 use zzclawterm_transport::{SessionEvent, SshMultiplexHandle, SshSessionConfig};
-use std::collections::VecDeque;
 
 impl SessionFeatureState {
     pub(in crate::features::session) fn resilient_auxiliary_candidates(&self) -> Vec<String> {

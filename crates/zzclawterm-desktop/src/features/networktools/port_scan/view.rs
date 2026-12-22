@@ -12,6 +12,7 @@ use gpui::{
     InteractiveElement, IntoElement, ParentElement, Render, SharedString, Styled, Subscription,
     UniformListScrollHandle, Window, div, prelude::*, px, rgb, rgba, uniform_list,
 };
+use rust_i18n::t;
 use zzclawterm_core::models::port_scan::{
     MAX_CONCURRENCY, MAX_CONNECT_TIMEOUT_MS, MIN_CONCURRENCY, MIN_CONNECT_TIMEOUT_MS,
     PortScanGroupError, PortScanGroupKind, PortSpecError, parse_port_spec,
@@ -19,11 +20,11 @@ use zzclawterm_core::models::port_scan::{
 use zzclawterm_transport::port_scan::SCAN_DEADLINE;
 use zzclawterm_ui::child_window::shell::ChildWindowSpec;
 use zzclawterm_ui::{
-    ZzClawButton, ZzClawButtonVariant, ZzClawInputEvent, ZzClawInputShell, ZzClawInputState, ZzClawNumberInput,
-    ZzClawNumberInputOptions, ZzClawNumberInputState, ZzClawScrollable, ZzClawSelect, ZzClawSelectEvent,
-    ZzClawSelectState, ZzClawSwitch, ZzClawUniformListScrollbar, activate_child_window, zzclaw_root,
+    ZzClawButton, ZzClawButtonVariant, ZzClawInputEvent, ZzClawInputShell, ZzClawInputState,
+    ZzClawNumberInput, ZzClawNumberInputOptions, ZzClawNumberInputState, ZzClawScrollable,
+    ZzClawSelect, ZzClawSelectEvent, ZzClawSelectState, ZzClawSwitch, ZzClawUniformListScrollbar,
+    activate_child_window, zzclaw_root,
 };
-use rust_i18n::t;
 
 use crate::features::ZzClawTermApp;
 use crate::features::networktools::common::worst_case_ms;
@@ -112,7 +113,11 @@ pub struct PortScanWindow {
 }
 
 impl PortScanWindow {
-    pub fn new(app: Entity<ZzClawTermApp>, chrome: ChildWindowChrome, cx: &mut Context<Self>) -> Self {
+    pub fn new(
+        app: Entity<ZzClawTermApp>,
+        chrome: ChildWindowChrome,
+        cx: &mut Context<Self>,
+    ) -> Self {
         let locale = rust_i18n::locale().to_string();
         let (host, custom, timeout_ms, concurrency, selected_id, options, fingerprint) = {
             let state = &app.read(cx).networktools.port_scan;
@@ -729,7 +734,10 @@ impl Render for PortScanWindow {
                             .text_color(rgb_hex(palette.text_muted))
                             .child(t!("networktools.portScan.params.customPorts").to_string()),
                     )
-                    .child(ZzClawInputShell::new("port-scan-custom", &self.custom_input)),
+                    .child(ZzClawInputShell::new(
+                        "port-scan-custom",
+                        &self.custom_input,
+                    )),
             );
         }
 

@@ -59,12 +59,12 @@ pub(in crate::features) fn terminal_action_links_for_paint_snapshot(
 mod tests {
     use super::terminal_action_links_for_paint_snapshot;
     use crate::models::TerminalViewState;
+    use std::collections::HashMap;
     use zzclawterm_terminal::action_links::TerminalFrameActionLinks;
     use zzclawterm_terminal_gpui::decorations::{
         TerminalDecorationSources, build_terminal_line_decorations,
         terminal_snapshot_absolute_range,
     };
-    use std::collections::HashMap;
     #[test]
     fn bottom_action_link_sources_skip_stale_frame_and_keep_valid_fallback() {
         let view = TerminalViewState::from_output("visit http://example.com\n".to_string());

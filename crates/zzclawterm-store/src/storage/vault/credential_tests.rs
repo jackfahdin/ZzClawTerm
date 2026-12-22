@@ -2,12 +2,12 @@ use crate::storage::{
     CREDENTIAL_PREFIX, CREDENTIALS_TABLE, ConnectionStore, StorageError, entity_key,
     write_json_in_txn,
 };
+use serde_json::{Value, json};
 use zzclawterm_core::models::credentials::{
     CredentialAuthSource, CredentialResolveError, PasswordUpdate, SavedCredential, SavedPassword,
 };
 use zzclawterm_core::sync_schema::FIXED_CLOUD_SYNC_SCOPE;
 use zzclawterm_core::test_support::TestTempDir;
-use serde_json::{Value, json};
 
 fn account(store: &ConnectionStore) -> String {
     store

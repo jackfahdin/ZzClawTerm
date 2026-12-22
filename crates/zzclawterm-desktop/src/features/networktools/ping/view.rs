@@ -9,14 +9,14 @@ use gpui::{
     InteractiveElement, IntoElement, MouseButton, ParentElement, Render, Styled, Subscription,
     Window, div, px, rgb, rgba,
 };
+use rust_i18n::t;
 use zzclawterm_transport::ping::{PingSweepConfig, TargetParseError, parse_targets};
 use zzclawterm_ui::child_window::shell::ChildWindowSpec;
 use zzclawterm_ui::{
-    ZzClawButton, ZzClawButtonVariant, ZzClawDropdownMenu, ZzClawInputShell, ZzClawInputState, ZzClawMenuAnchor,
-    ZzClawMenuItem, ZzClawNumberInput, ZzClawNumberInputOptions, ZzClawNumberInputState, ZzClawSwitch,
-    activate_child_window, zzclaw_root,
+    ZzClawButton, ZzClawButtonVariant, ZzClawDropdownMenu, ZzClawInputShell, ZzClawInputState,
+    ZzClawMenuAnchor, ZzClawMenuItem, ZzClawNumberInput, ZzClawNumberInputOptions,
+    ZzClawNumberInputState, ZzClawSwitch, activate_child_window, zzclaw_root,
 };
-use rust_i18n::t;
 
 use crate::features::ZzClawTermApp;
 use crate::features::networktools::common::target_error_message;
@@ -109,7 +109,11 @@ pub struct PingWindow {
 }
 
 impl PingWindow {
-    pub fn new(app: Entity<ZzClawTermApp>, chrome: ChildWindowChrome, cx: &mut Context<Self>) -> Self {
+    pub fn new(
+        app: Entity<ZzClawTermApp>,
+        chrome: ChildWindowChrome,
+        cx: &mut Context<Self>,
+    ) -> Self {
         let app_subscription = cx.observe(&app, |this, _, cx| {
             this.sync_locale(cx);
             cx.notify();

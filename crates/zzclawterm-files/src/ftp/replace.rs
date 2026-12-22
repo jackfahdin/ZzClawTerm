@@ -45,7 +45,10 @@ pub(super) fn commit(
     if !exists {
         return Err(first);
     }
-    let backup = format!("{destination}.zzclawterm-backup-{}", zzclawterm_core::uuid());
+    let backup = format!(
+        "{destination}.zzclawterm-backup-{}",
+        zzclawterm_core::uuid()
+    );
     match files.rename(destination, &backup) {
         Ok(()) => {}
         Err(error) if uncertain(&error) => return Err(recovery(Some(backup))),

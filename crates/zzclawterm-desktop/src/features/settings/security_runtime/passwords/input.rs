@@ -1,6 +1,6 @@
 use gpui::{Context, Modifiers, Window};
-use zzclawterm_core::SecretString;
 use rust_i18n::t;
+use zzclawterm_core::SecretString;
 
 use crate::features::ZzClawTermApp;
 use crate::models::SecurityUnlockAction;

@@ -1,4 +1,6 @@
 //! Disposable fixture: scripts/test/et. No endpoint keys or terminal data are logged.
+use std::sync::Arc;
+use std::time::{Duration, Instant};
 use zzclawterm_core::et::EtSettings;
 use zzclawterm_terminal::TerminalScreen;
 use zzclawterm_transport::et::EtSessionConfig;
@@ -6,8 +8,6 @@ use zzclawterm_transport::{
     SessionEvent, SessionManager, SshHostKey, SshHostKeyDecision, SshHostKeyVerifier,
     SshKeyAuthConfig, SshSessionConfig, open_ssh_multiplex_handle,
 };
-use std::sync::Arc;
-use std::time::{Duration, Instant};
 
 struct FixtureKey;
 impl SshHostKeyVerifier for FixtureKey {
@@ -93,7 +93,10 @@ fn bootstrap_resize_unicode_and_auxiliary_disconnect() {
     wait_for(&manager, &mut screen, "中文");
     connection.disconnect().unwrap();
     manager
-        .write(&info.id, b"printf '\\132\\132\\103\\114\\101\\127-ET-ALIVE\\n'\r")
+        .write(
+            &info.id,
+            b"printf '\\132\\132\\103\\114\\101\\127-ET-ALIVE\\n'\r",
+        )
         .unwrap();
     wait_for(&manager, &mut screen, "ZZCLAW-ET-ALIVE");
     let auxiliary =
@@ -102,7 +105,10 @@ fn bootstrap_resize_unicode_and_auxiliary_disconnect() {
     // A quiet shell must outlive the bootstrap read timeout.
     std::thread::sleep(Duration::from_secs(35));
     manager
-        .write(&info.id, b"printf '\\132\\132\\103\\114\\101\\127-IDLE\\n'\r")
+        .write(
+            &info.id,
+            b"printf '\\132\\132\\103\\114\\101\\127-IDLE\\n'\r",
+        )
         .unwrap();
     wait_for(&manager, &mut screen, "ZZCLAW-IDLE");
     if let Ok(container) = std::env::var("ZZCLAWTERM_ET_TEST_CONTAINER") {

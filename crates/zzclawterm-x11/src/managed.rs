@@ -1,7 +1,4 @@
 use crate::process::OwnedChild;
-use zzclawterm_core::plugins::native::NativeLaunch;
-use zzclawterm_core::x11::{X11Connection, X11Endpoint, X11Error, X11Lifetime};
-use zzclawterm_native_protocol::x11::{self, Event, X11_PROTOCOL_VERSION};
 use std::process::{Command, Stdio};
 use std::sync::{
     Arc, Mutex,
@@ -10,6 +7,9 @@ use std::sync::{
 };
 use std::time::{Duration, Instant};
 use zeroize::Zeroizing;
+use zzclawterm_core::plugins::native::NativeLaunch;
+use zzclawterm_core::x11::{X11Connection, X11Endpoint, X11Error, X11Lifetime};
+use zzclawterm_native_protocol::x11::{self, Event, X11_PROTOCOL_VERSION};
 
 struct Lifetime {
     alive: Arc<AtomicBool>,
@@ -202,8 +202,6 @@ fn supervise(
 #[cfg(all(test, unix))]
 mod tests {
     use crate::managed::supervise;
-    use zzclawterm_core::plugins::native::NativeLaunch;
-    use zzclawterm_core::x11::X11Error;
     use std::os::unix::fs::PermissionsExt;
     use std::path::PathBuf;
     use std::sync::{
@@ -212,6 +210,8 @@ mod tests {
         mpsc,
     };
     use std::time::{Duration, Instant};
+    use zzclawterm_core::plugins::native::NativeLaunch;
+    use zzclawterm_core::x11::X11Error;
 
     struct DirectoryLease {
         pid_file: PathBuf,

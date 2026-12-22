@@ -6,6 +6,12 @@ use crate::features::terminal::ai_execution::{TerminalExecutionEvent, TerminalEx
 use crate::models::SessionLaunchConfig;
 use crate::models::recording::ExecutionRecordingEvent;
 use gpui::Context;
+use serde_json::Value;
+use std::collections::{HashMap, HashSet};
+use std::path::PathBuf;
+use std::time::{Duration, Instant};
+use tokio::sync::oneshot;
+use tokio_util::sync::CancellationToken;
 use zzclawterm_core::McpTerminalDisplayMode;
 use zzclawterm_core::agent_capture::build_agent_capture_command;
 use zzclawterm_core::completion::types::ShellDialect;
@@ -15,19 +21,15 @@ use zzclawterm_core::network_cli_prompt::{
 };
 use zzclawterm_core::raw_cli_capture::{RawCliCapture, RawCliEnd};
 use zzclawterm_core::sql_cli_prompt::looks_like_sql_prompt;
-use zzclawterm_mcp_protocol::{RpcError, TerminalBackend, TerminalExecuteArgs, TerminalExecuteResult};
+use zzclawterm_mcp_protocol::{
+    RpcError, TerminalBackend, TerminalExecuteArgs, TerminalExecuteResult,
+};
 use zzclawterm_remote_ops::remote_process::SshProcessService;
 use zzclawterm_terminal::agent_capture::{
     AgentCaptureProcessResult, AgentOutputCaptureProcessor, RetiredCaptureFilter,
 };
 use zzclawterm_transport::ssh_execution::run_local_command;
 use zzclawterm_transport::{SessionKind, SshSessionConfig};
-use serde_json::Value;
-use std::collections::{HashMap, HashSet};
-use std::path::PathBuf;
-use std::time::{Duration, Instant};
-use tokio::sync::oneshot;
-use tokio_util::sync::CancellationToken;
 
 enum BackgroundTerminalTarget {
     Ssh(Box<SshSessionConfig>),
@@ -513,8 +515,9 @@ impl TerminalExecutionState {
                 }
             }
             if let Ok(value) = &mut result {
-                value.output = zzclawterm_terminal::recording_sanitizer::RecordingSanitizer::default()
-                    .feed(&value.output);
+                value.output =
+                    zzclawterm_terminal::recording_sanitizer::RecordingSanitizer::default()
+                        .feed(&value.output);
             }
             let (output, exit_code, truncated) = match &result {
                 Ok(value) => (

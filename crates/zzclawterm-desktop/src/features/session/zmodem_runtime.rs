@@ -5,6 +5,7 @@ use crate::models::{
     TransferJobStatus,
 };
 use gpui::{Context, PathPromptOptions, SharedString};
+use std::{collections::HashSet, path::PathBuf, time::Instant};
 use zzclawterm_files::sftp::SftpService;
 use zzclawterm_files::sftp_transfer_types::{
     SftpDuplicateDecision, SftpDuplicatePolicy, SftpDuplicateRequest, SftpDuplicateResolver,
@@ -17,7 +18,6 @@ use zzclawterm_transport::{
     SshSessionConfig, ZmodemAction, ZmodemDetectResult, ZmodemDetector, ZmodemDirection,
     ZmodemEvent, ZmodemTransfer,
 };
-use std::{collections::HashSet, path::PathBuf, time::Instant};
 
 pub(super) struct ZmodemSessionState {
     pub(super) terminal_progress: Option<super::zmodem_progress::ZmodemTerminalProgressState>,
@@ -1272,14 +1272,18 @@ mod tests {
     use crate::models::{SessionLaunchConfig, SessionRuntimeMetadata, TransferJobStatus};
     use crate::test_support::TestConfigDir;
     use gpui::{AppContext as _, Context, Subscription, TestAppContext};
-    use zzclawterm_core::{AiExecutionProfile, AppRuntime, RuntimeMode, uuid};
-    use zzclawterm_transport::{LocalSessionConfig, ZmodemAction, ZmodemDirection, ZmodemEvent};
     use std::path::PathBuf;
     use std::time::{Duration, Instant};
+    use zzclawterm_core::{AiExecutionProfile, AppRuntime, RuntimeMode, uuid};
+    use zzclawterm_transport::{LocalSessionConfig, ZmodemAction, ZmodemDirection, ZmodemEvent};
 
     const SESSION_ID: &str = "zmodem-panel-session";
 
-    fn seed_progress(app: &mut ZzClawTermApp, name: &str, cx: &mut Context<ZzClawTermApp>) -> String {
+    fn seed_progress(
+        app: &mut ZzClawTermApp,
+        name: &str,
+        cx: &mut Context<ZzClawTermApp>,
+    ) -> String {
         app.handle_zmodem_event(
             SESSION_ID,
             ZmodemEvent::Progress {

@@ -1,11 +1,11 @@
 use super::basis::compute_batch_basis;
 use super::draft::{AssetBatchEditDraft, BatchEditMode};
 use super::fields::{BatchFieldKey, FieldBasis};
+use std::collections::HashMap;
 use zzclawterm_core::models::connection_batch::{
     BatchField, ConnectionBatchKind, apply_connection_batch_edit,
 };
 use zzclawterm_core::models::{ConnectionType, SavedConnection};
-use std::collections::HashMap;
 
 fn connection(id: &str, kind: &str) -> SavedConnection {
     serde_json::from_value(
@@ -376,7 +376,9 @@ fn reset_actions_expose_the_same_default_that_clear_writes() {
     }
 }
 
-fn clear_for(field: BatchFieldKey) -> zzclawterm_core::models::connection_batch::ConnectionBatchEdit {
+fn clear_for(
+    field: BatchFieldKey,
+) -> zzclawterm_core::models::connection_batch::ConnectionBatchEdit {
     use zzclawterm_core::models::connection_batch::ConnectionBatchEdit;
 
     let mut edit = ConnectionBatchEdit::default();

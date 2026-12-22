@@ -225,7 +225,10 @@ impl AiFeatureState {
             .find(|step| step.step_index == step_index)
         {
             step.exit_code = observation.exit_code;
-            step.observation = Some(zzclawterm_core::truncate_preview(&observation.output, 12_000));
+            step.observation = Some(zzclawterm_core::truncate_preview(
+                &observation.output,
+                12_000,
+            ));
         }
     }
 }

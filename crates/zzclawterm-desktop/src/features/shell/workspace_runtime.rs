@@ -10,8 +10,8 @@ use gpui::{
     Context, InteractiveElement as _, IntoElement, MouseButton, MouseDownEvent, MouseMoveEvent,
     SharedString, StatefulInteractiveElement as _, Styled as _, Window, deferred,
 };
-use zzclawterm_store::{StoreDomain, store_request};
 use std::collections::HashSet;
+use zzclawterm_store::{StoreDomain, store_request};
 
 impl ZzClawTermApp {
     pub(in crate::features) fn live_session_ids(&self) -> HashSet<String> {

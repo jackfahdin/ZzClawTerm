@@ -145,7 +145,8 @@ fn parser_rejects_invalid_utf8_without_accepting_corrupted_value() {
     let output = b"__ZZCLAWTERM_ENV_test__:START\n__ZZCLAWTERM_ENV_test__:VALUE:SECRET:_w==\n__ZZCLAWTERM_ENV_test__:VALUE_END:SECRET\n__ZZCLAWTERM_ENV_test__:END\n";
     let variables = vec!["SECRET".to_string()];
 
-    let error = parse_base64_shell_output("__ZZCLAWTERM_ENV_test__", output, &variables).unwrap_err();
+    let error =
+        parse_base64_shell_output("__ZZCLAWTERM_ENV_test__", output, &variables).unwrap_err();
 
     assert!(matches!(error, ShellEnvironmentError::ValueEncoding));
 }
@@ -999,7 +1000,8 @@ async fn targeted_shell_lookup_preserves_empty_and_unset_values() {
 #[cfg(unix)]
 #[tokio::test]
 async fn initialize_reads_the_complete_custom_shell_environment() {
-    let root = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-complete-shell-environment");
+    let root =
+        zzclawterm_core::test_support::TestTempDir::new("zzclawterm-complete-shell-environment");
     fs::create_dir(&root).expect("create complete shell test directory");
     let shell = root.join("shell");
     fs::write(
@@ -1046,7 +1048,8 @@ async fn initialize_reads_the_complete_custom_shell_environment() {
 #[cfg(unix)]
 #[tokio::test]
 async fn resolve_refreshes_the_complete_snapshot_once_for_a_new_variable() {
-    let root = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-refresh-shell-environment");
+    let root =
+        zzclawterm_core::test_support::TestTempDir::new("zzclawterm-refresh-shell-environment");
     fs::create_dir(&root).expect("create refresh shell test directory");
     let state_file = root.join("loaded");
     let shell = root.join("shell");
@@ -1068,7 +1071,12 @@ async fn resolve_refreshes_the_complete_snapshot_once_for_a_new_variable() {
     run_script_fixture(|| cache.initialize())
         .await
         .expect("load initial shell snapshot");
-    assert!(cache.cached("ZZCLAWTERM_TEST_LATE_VALUE").unwrap().is_none());
+    assert!(
+        cache
+            .cached("ZZCLAWTERM_TEST_LATE_VALUE")
+            .unwrap()
+            .is_none()
+    );
 
     let value = cache
         .resolve("ZZCLAWTERM_TEST_LATE_VALUE")

@@ -7,6 +7,7 @@ use crate::models::{
     TransferJobEvent, TransferJobKind, TransferJobResult, TransferJobState, TransferJobStatus,
 };
 use gpui::Context;
+use rust_i18n::t;
 use zzclawterm_files::file_browser::{
     FileBrowserBackendKind, file_browser_join, file_browser_name, file_browser_parent,
 };
@@ -16,7 +17,6 @@ use zzclawterm_files::operations::{
 };
 use zzclawterm_files::sftp::{RemoteFilePath, SftpFileEntry, SftpTransferControl};
 use zzclawterm_files::sftp_transfer_types::{SftpDuplicatePolicy, SftpDuplicateResolver};
-use rust_i18n::t;
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub(in crate::features) enum FileOperationEndpoint {

@@ -1,7 +1,7 @@
 use gpui::{Context, Window};
+use std::sync::atomic::Ordering;
 use zzclawterm_core::AiSessionScopeType;
 use zzclawterm_store::StoreDomain;
-use std::sync::atomic::Ordering;
 
 use crate::features::{ZzClawTermApp, formatting::compact_id, runtime_jobs::await_blocking_job};
 

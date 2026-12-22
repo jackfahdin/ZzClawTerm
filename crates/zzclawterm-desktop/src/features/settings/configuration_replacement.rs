@@ -1,6 +1,6 @@
 use gpui::{AsyncApp, Context, WeakEntity};
-use zzclawterm_store::LoadBootstrap;
 use rust_i18n::t;
+use zzclawterm_store::LoadBootstrap;
 
 use crate::app_shell::DesktopController;
 use crate::app_shell::configuration_replacement::{

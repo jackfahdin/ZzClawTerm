@@ -435,7 +435,9 @@ mod tests {
             archive.write_all(contents).unwrap();
         }
         if let Some(name) = symlink {
-            archive.add_symlink(name, "ZzClawTerm.exe", options).unwrap();
+            archive
+                .add_symlink(name, "ZzClawTerm.exe", options)
+                .unwrap();
         }
         archive.finish().unwrap();
     }
@@ -670,10 +672,16 @@ mod tests {
                 .unwrap_err();
             assert!(!error.recovery_required);
             assert_eq!(std::fs::read(&legacy).unwrap(), b"obsolete");
-            assert_eq!(std::fs::read(target.join("ZzClawTerm.exe")).unwrap(), b"old");
+            assert_eq!(
+                std::fs::read(target.join("ZzClawTerm.exe")).unwrap(),
+                b"old"
+            );
             commit_portable_files_with(&staged, &target, &work, architecture, rename).unwrap();
             assert!(!legacy.exists());
-            assert_eq!(std::fs::read(target.join("ZzClawTerm.exe")).unwrap(), b"new");
+            assert_eq!(
+                std::fs::read(target.join("ZzClawTerm.exe")).unwrap(),
+                b"new"
+            );
         }
     }
 
@@ -792,7 +800,10 @@ mod tests {
         })
         .unwrap_err();
         assert!(!error.recovery_required);
-        assert_eq!(std::fs::read(target.join("ZzClawTerm.exe")).unwrap(), b"old");
+        assert_eq!(
+            std::fs::read(target.join("ZzClawTerm.exe")).unwrap(),
+            b"old"
+        );
     }
 
     #[test]
@@ -892,7 +903,10 @@ mod tests {
         // Remove only the junction, never its target.
         std::fs::remove_dir(target.join("conpty")).unwrap();
         assert!(error.message.contains("reparse point"));
-        assert_eq!(std::fs::read(target.join("ZzClawTerm.exe")).unwrap(), b"old");
+        assert_eq!(
+            std::fs::read(target.join("ZzClawTerm.exe")).unwrap(),
+            b"old"
+        );
         assert_eq!(std::fs::read_dir(outside).unwrap().count(), 0);
     }
 

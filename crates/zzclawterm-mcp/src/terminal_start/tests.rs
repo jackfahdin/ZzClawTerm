@@ -2,7 +2,6 @@ use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use zzclawterm_mcp_protocol::{RpcError, RpcRequest, RpcResponse, TerminalStartArgs, tool};
 use rmcp::ServiceExt;
 use serde_json::{Value, json};
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
@@ -11,6 +10,7 @@ use tokio::sync::Notify;
 use tokio::task::{JoinHandle, JoinSet};
 use tokio::time::Instant;
 use tokio_util::sync::CancellationToken;
+use zzclawterm_mcp_protocol::{RpcError, RpcRequest, RpcResponse, TerminalStartArgs, tool};
 
 use super::{DEFAULT_WAIT_MS, MAX_WAIT_MS, StartWait, input_schema, result_schema};
 use crate::bridge::{BridgeClient, BridgeEndpoint};

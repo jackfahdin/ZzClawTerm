@@ -116,7 +116,9 @@ impl ZzClawTermApp {
             activate_child_window(
                 &cx.entity(),
                 handle,
-                move |app: &mut ZzClawTermApp| app.transfer.external_sync_window_slot(&slot_prompt_id),
+                move |app: &mut ZzClawTermApp| {
+                    app.transfer.external_sync_window_slot(&slot_prompt_id)
+                },
                 cx,
             );
             return true;

@@ -8,9 +8,9 @@ use crate::models::{
     TransferJobStatus,
 };
 use gpui::{Context, Window};
+use rust_i18n::t;
 use zzclawterm_files::sftp::SFTP_TRANSFER_CANCELLED;
 use zzclawterm_files::sftp_transfer_types::SftpTransferProgress;
-use rust_i18n::t;
 
 impl ZzClawTermApp {
     pub(super) fn apply_transfer_jobs_event(

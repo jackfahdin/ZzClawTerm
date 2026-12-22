@@ -4,8 +4,8 @@ use gpui::{
     App, AppContext as _, Context, Entity, FocusHandle, IntoElement, Render, Subscription, Window,
     div, prelude::*, px, rgb,
 };
-use zzclawterm_ui::{ZzClawDialogWindowExt as _, ZzClawWindowHandle, zzclaw_root};
 use rust_i18n::t;
+use zzclawterm_ui::{ZzClawDialogWindowExt as _, ZzClawWindowHandle, zzclaw_root};
 
 use super::AutomationPage;
 use crate::features::ZzClawTermApp;

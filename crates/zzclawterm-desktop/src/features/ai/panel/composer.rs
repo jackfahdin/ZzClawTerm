@@ -4,12 +4,12 @@ use gpui::{
     AnyElement, Context, IntoElement, MouseButton, MouseDownEvent, SharedString, deferred, div,
     prelude::*, px, rgb, rgba,
 };
+use rust_i18n::t;
 use zzclawterm_core::{AgentCommandExecutionMode, AiAgentKind, AiMode};
 use zzclawterm_ui::{
-    ZzClawButton, ZzClawButtonVariant, ZzClawDropdownMenu, ZzClawInputShell, ZzClawMenuAnchor, ZzClawMenuItem,
-    ZzClawScrollable, ZzClawSearchInput, ZzClawTabItem, ZzClawTabs,
+    ZzClawButton, ZzClawButtonVariant, ZzClawDropdownMenu, ZzClawInputShell, ZzClawMenuAnchor,
+    ZzClawMenuItem, ZzClawScrollable, ZzClawSearchInput, ZzClawTabItem, ZzClawTabs,
 };
-use rust_i18n::t;
 
 use super::components::{ai_send_button, execution_mode_label};
 use super::layout::COMPOSER_HEIGHT_MAX;

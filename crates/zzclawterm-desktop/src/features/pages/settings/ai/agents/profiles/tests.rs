@@ -9,8 +9,8 @@ use gpui::{
     App, AppContext as _, Bounds, Entity, IntoElement, ParentElement as _, Render, Styled as _,
     WindowBounds, WindowOptions, div, px, size,
 };
-use zzclawterm_core::{AppRuntime, RuntimeMode};
 use std::time::Duration;
+use zzclawterm_core::{AppRuntime, RuntimeMode};
 
 struct AgentSectionHost {
     panel: Entity<SettingsPanel>,
@@ -45,7 +45,8 @@ fn agent_settings_native_probe() {
         .ok()
         .and_then(|value| value.parse::<f32>().ok())
         .unwrap_or(900.);
-    let theme = std::env::var("ZZCLAWTERM_AGENT_PROBE_THEME").unwrap_or_else(|_| "github-dark".into());
+    let theme =
+        std::env::var("ZZCLAWTERM_AGENT_PROBE_THEME").unwrap_or_else(|_| "github-dark".into());
     let root = TestConfigDir::new("zzclawterm-settings-agent-probe");
     let path = root.path().to_path_buf();
     gpui_platform::application()

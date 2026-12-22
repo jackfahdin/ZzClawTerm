@@ -9,6 +9,7 @@ use gpui::{
     Render, Styled, Subscription, Task, WeakEntity, Window, div, prelude::FluentBuilder as _, px,
     rgb, svg,
 };
+use rust_i18n::t;
 use zzclawterm_core::command_draft::DraftOrigin;
 use zzclawterm_core::plugins::invocation::{ActionInput, ActionResult, parse_parameter};
 use zzclawterm_core::plugins::manifest::{ParameterKind, ResultKind};
@@ -20,9 +21,9 @@ use zzclawterm_plugin_host::service::{OperationReply, PluginOperation};
 use zzclawterm_ui::notification::{ZzClawNotificationKind, ZzClawNotificationWindowExt as _};
 use zzclawterm_ui::presentation::progress_bar;
 use zzclawterm_ui::{
-    ZzClawButton, ZzClawButtonVariant, ZzClawInput, ZzClawInputEvent, ZzClawInputState, ZzClawScrollable,
+    ZzClawButton, ZzClawButtonVariant, ZzClawInput, ZzClawInputEvent, ZzClawInputState,
+    ZzClawScrollable,
 };
-use rust_i18n::t;
 
 struct ParameterInput {
     id: String,
@@ -881,14 +882,19 @@ impl PluginPanel {
                                     ),
                                 )
                                 .child(
-                                    ZzClawButton::new("extension-grant-cancel", t!("common.cancel"))
-                                        .small()
-                                        .compact()
-                                        .variant(ZzClawButtonVariant::Ghost)
-                                        .on_click(cx.listener(|this, _, _, cx| {
+                                    ZzClawButton::new(
+                                        "extension-grant-cancel",
+                                        t!("common.cancel"),
+                                    )
+                                    .small()
+                                    .compact()
+                                    .variant(ZzClawButtonVariant::Ghost)
+                                    .on_click(cx.listener(
+                                        |this, _, _, cx| {
                                             this.selected_permission = None;
                                             cx.notify();
-                                        })),
+                                        },
+                                    )),
                                 ),
                         ),
                 );
@@ -1432,12 +1438,12 @@ mod tests {
     use futures::StreamExt as _;
     use futures::executor::block_on;
     use gpui::{AppContext, TestAppContext};
+    use std::path::Path;
+    use std::time::{Duration, Instant};
     use zzclawterm_core::plugins::native::NativeComponentId;
     use zzclawterm_core::runtime::{AppRuntime, RuntimeMode};
     use zzclawterm_core::test_support::TestTempDir;
     use zzclawterm_plugin_host::service::PluginOperation;
-    use std::path::Path;
-    use std::time::{Duration, Instant};
 
     #[test]
     fn native_install_releases_panel_update_before_acquiring_service() {
@@ -1559,8 +1565,8 @@ mod tests {
         .unwrap();
         let panel = cx.new(|cx| PluginPanel::new(app.downgrade(), process.clone(), cx));
         let panel_view = panel.clone();
-        let (_, vcx) =
-            cx.add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(panel_view, window, cx));
+        let (_, vcx) = cx
+            .add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(panel_view, window, cx));
         vcx.update_entity(&app, |app, cx| {
             app.plugins.panel = panel.clone();
             app.open_panel(NavItem::Plugins, cx);
@@ -1586,7 +1592,9 @@ mod tests {
                 assert!(search_bounds.left() >= gpui::px(0.));
                 assert!(search_bounds.right() <= gpui::px(width));
                 if discover {
-                    let bounds = vcx.debug_bounds("plugin-row-zzclawterm-native-spice").unwrap();
+                    let bounds = vcx
+                        .debug_bounds("plugin-row-zzclawterm-native-spice")
+                        .unwrap();
                     assert!(bounds.left() >= gpui::px(0.));
                     assert!(bounds.right() <= gpui::px(width));
                     assert!(bounds.size.height <= gpui::px(88.));
@@ -1611,7 +1619,10 @@ mod tests {
         vcx.update(|window, cx| {
             let _ = window.draw(cx);
         });
-        assert!(vcx.debug_bounds("plugin-row-zzclawterm-native-vnc").is_some());
+        assert!(
+            vcx.debug_bounds("plugin-row-zzclawterm-native-vnc")
+                .is_some()
+        );
         assert!(
             vcx.debug_bounds("plugin-row-zzclawterm-native-spice")
                 .is_none()

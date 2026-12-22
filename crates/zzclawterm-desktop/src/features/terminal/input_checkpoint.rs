@@ -2,9 +2,9 @@
 
 use crate::features::ZzClawTermApp;
 use gpui::Context;
+use std::sync::Arc;
 use zzclawterm_core::terminal::editing::EditPhase;
 use zzclawterm_terminal::{TerminalSnapshot, editing::resolve_input};
-use std::sync::Arc;
 
 pub(super) struct HistoryPasteContext {
     pub(super) session_id: String,

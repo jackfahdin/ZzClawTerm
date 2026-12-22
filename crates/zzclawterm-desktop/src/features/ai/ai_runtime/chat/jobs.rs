@@ -1,11 +1,11 @@
 use futures::StreamExt as _;
 use gpui::{Context, KeyDownEvent};
+use rust_i18n::t;
 use zzclawterm_core::{
     AiAction, AiAgentKind, AiBackendKind, AiChatRequest, AiContext, AiMode, AiSessionScope,
     AiSessionScopeType, AiTargetContext, AiTerminalTarget,
 };
 use zzclawterm_transport::SessionInfo;
-use rust_i18n::t;
 
 use crate::features::{
     ZzClawTermApp, formatting::compact_id, formatting::recent_terminal_output,
@@ -18,11 +18,9 @@ use super::super::super::ai_jobs::{AiJobRunOptions, run_ai_ask_job};
 impl ZzClawTermApp {
     pub(in crate::features) fn cancel_ai_chat(&mut self, cx: &mut Context<Self>) {
         let before = self.ai_header_presentation();
-        if self
-            .ai
-            .native_pending_call()
-            .is_some_and(|call| call.tool == zzclawterm_core::ai::harness::AgentTool::RequestUserInput)
-        {
+        if self.ai.native_pending_call().is_some_and(|call| {
+            call.tool == zzclawterm_core::ai::harness::AgentTool::RequestUserInput
+        }) {
             self.record_native_control_audit("request_user_input", false, cx);
         }
         self.mcp
@@ -386,7 +384,9 @@ impl ZzClawTermApp {
             .unwrap_or(0)
     }
 
-    pub(in crate::features) fn ai_reasoning_choices(&self) -> Vec<zzclawterm_core::AiReasoningEffort> {
+    pub(in crate::features) fn ai_reasoning_choices(
+        &self,
+    ) -> Vec<zzclawterm_core::AiReasoningEffort> {
         let models = self.ai_enabled_models();
         let selected_id = self.ai_selected_model_id();
         let model = models

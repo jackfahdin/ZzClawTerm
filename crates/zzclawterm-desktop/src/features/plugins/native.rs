@@ -2,13 +2,13 @@ use crate::features::ZzClawTermApp;
 use crate::features::view_widgets::dialogs::ConfirmationOptions;
 use futures::channel::oneshot;
 use gpui::Context;
-use zzclawterm_core::plugins::native::{NativeComponentId, NativeLaunch};
-use zzclawterm_core::plugins::{ErrorCode, PluginError, PluginResult};
-use zzclawterm_plugin_host::native::{NativeAction, NativeService};
 use rust_i18n::t;
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::sync::Arc;
+use zzclawterm_core::plugins::native::{NativeComponentId, NativeLaunch};
+use zzclawterm_core::plugins::{ErrorCode, PluginError, PluginResult};
+use zzclawterm_plugin_host::native::{NativeAction, NativeService};
 
 fn interrupted() -> PluginError {
     PluginError::new(ErrorCode::Cancelled, "Native component request cancelled")

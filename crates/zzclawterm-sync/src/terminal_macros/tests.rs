@@ -1,6 +1,6 @@
 use crate::terminal_macros::{MacroPublication, MacroSyncPlan, MacroSyncState};
-use zzclawterm_core::terminal_macro::{MacroCatalog, MacroStep, TerminalMacro};
 use std::collections::BTreeMap;
+use zzclawterm_core::terminal_macro::{MacroCatalog, MacroStep, TerminalMacro};
 
 fn catalog(command: &str) -> MacroCatalog {
     let mut document = TerminalMacro::new("macro".into(), "deploy".into());

@@ -1,12 +1,14 @@
 //! Temporary manual-file authorization. The session owns the grant; this owns only the prompt.
 use crate::features::session::remote_files::{FileAccessPurpose, FilePrivilegeStatus};
-use crate::features::{ZzClawTermApp, runtime_jobs::await_blocking_job, text_inputs::TextInputSetup};
+use crate::features::{
+    ZzClawTermApp, runtime_jobs::await_blocking_job, text_inputs::TextInputSetup,
+};
 use crate::models::{TransferJobKind, TransferJobStatus};
 use gpui::{AnyWindowHandle, Context, Window};
+use rust_i18n::t;
 use zzclawterm_core::SecretString;
 use zzclawterm_files::remote_file::RemoteFileService;
 use zzclawterm_ui::{ZzClawDialogHandle, ZzClawDialogWindowExt as _};
-use rust_i18n::t;
 
 pub(in crate::features) const PASSWORD_INPUT: &str = "transfers.sudo.password";
 

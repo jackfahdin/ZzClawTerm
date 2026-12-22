@@ -277,7 +277,8 @@ mod tests {
             "External edit volume does not support persistent ACLs",
             "SetNamedSecurityInfoW: win32_error=5 (Access is denied)",
         ] {
-            let root = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-external-fallback");
+            let root =
+                zzclawterm_core::test_support::TestTempDir::new("zzclawterm-external-fallback");
             fs::create_dir(root.path())?;
             let primary = root.join("temp");
             let fallback = root.join("local");
@@ -318,7 +319,8 @@ mod tests {
 
     #[test]
     fn missing_temp_root_uses_fallback_without_creating_parent_directories() -> anyhow::Result<()> {
-        let root = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-external-missing-temp");
+        let root =
+            zzclawterm_core::test_support::TestTempDir::new("zzclawterm-external-missing-temp");
         fs::create_dir(root.path())?;
         let missing = root.join("missing");
         let workspace = prepare_workspace_with_fallback(
@@ -335,7 +337,8 @@ mod tests {
 
     #[test]
     fn unavailable_fallback_retains_the_primary_win32_error() -> anyhow::Result<()> {
-        let root = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-external-no-fallback");
+        let root =
+            zzclawterm_core::test_support::TestTempDir::new("zzclawterm-external-no-fallback");
         fs::create_dir(root.path())?;
         let error = prepare_workspace_with_fallback(
             "example.txt",
@@ -356,7 +359,8 @@ mod tests {
 
     #[test]
     fn missing_local_app_data_directory_retains_both_preparation_failures() -> anyhow::Result<()> {
-        let root = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-external-missing-local");
+        let root =
+            zzclawterm_core::test_support::TestTempDir::new("zzclawterm-external-missing-local");
         fs::create_dir(root.path())?;
         let missing = root.join("missing");
         let error = prepare_workspace_with_fallback(
@@ -394,7 +398,8 @@ mod tests {
 
     #[test]
     fn both_failed_attempts_retain_their_errors_and_leave_no_workspace() -> anyhow::Result<()> {
-        let root = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-external-both-failed");
+        let root =
+            zzclawterm_core::test_support::TestTempDir::new("zzclawterm-external-both-failed");
         fs::create_dir(root.path())?;
         let mut attempts = 0;
         let error = prepare_workspace_with_fallback(
@@ -442,8 +447,9 @@ mod tests {
     #[test]
     fn cancellation_during_preparation_cleans_up_and_prevents_fallback() -> anyhow::Result<()> {
         for preparation_succeeds in [false, true] {
-            let root =
-                zzclawterm_core::test_support::TestTempDir::new("zzclawterm-external-cancel-during");
+            let root = zzclawterm_core::test_support::TestTempDir::new(
+                "zzclawterm-external-cancel-during",
+            );
             fs::create_dir(root.path())?;
             let cancelled = AtomicBool::new(false);
             let error = prepare_workspace_with_fallback(
@@ -470,7 +476,8 @@ mod tests {
 
     #[test]
     fn cancellation_while_resolving_fallback_prevents_its_creation() -> anyhow::Result<()> {
-        let root = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-external-cancel-fallback");
+        let root =
+            zzclawterm_core::test_support::TestTempDir::new("zzclawterm-external-cancel-fallback");
         fs::create_dir(root.path())?;
         let cancelled = AtomicBool::new(false);
         let mut attempts = 0;

@@ -1,10 +1,10 @@
 //! Immutable projections for the resource panel. The desktop owns retention.
 use crate::network::NetworkChart;
-use zzclawterm_remote_ops::stats::{DiskInfo, NetworkSummaryInfo};
-use zzclawterm_ui::plot::ZzClawLinePoint;
 use std::collections::{HashMap, VecDeque};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
+use zzclawterm_remote_ops::stats::{DiskInfo, NetworkSummaryInfo};
+use zzclawterm_ui::plot::ZzClawLinePoint;
 
 pub fn history_window(interval: Duration) -> Duration {
     Duration::from_secs(60).max(interval.saturating_mul(12))

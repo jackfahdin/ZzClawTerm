@@ -1,15 +1,14 @@
 use crate::package::{StagingDirectory, load, snapshot};
 use minisign_verify::{PublicKey, Signature};
+use sha2::{Digest, Sha256};
+use std::io::Read;
+use std::path::Path;
 use zzclawterm_core::plugins::catalog::{Catalog, Listing, Release};
 use zzclawterm_core::plugins::management::{InstallProgress, OperationPhase};
 use zzclawterm_core::plugins::manifest::PluginManifest;
 use zzclawterm_core::plugins::{ErrorCode, PluginError, PluginResult};
-use sha2::{Digest, Sha256};
-use std::io::Read;
-use std::path::Path;
 
-pub const OFFICIAL_CATALOG: &str =
-    "https://raw.githubusercontent.com/jackfahdinfork/zzclawterm-plugins/main/public/v2/plugins.json";
+pub const OFFICIAL_CATALOG: &str = "https://raw.githubusercontent.com/jackfahdinfork/zzclawterm-plugins/main/public/v2/plugins.json";
 pub const OFFICIAL_KEY: &str = match option_env!("ZZCLAWTERM_EXTENSION_PUBLIC_KEY") {
     Some(key) => key,
     None => "",
@@ -272,8 +271,8 @@ mod tests {
     use crate::catalog::trusted_source_with_key;
     use crate::environment::ExtensionEnvironment;
     use crate::package::{load, snapshot};
-    use zzclawterm_core::test_support::TestTempDir;
     use std::fs;
+    use zzclawterm_core::test_support::TestTempDir;
 
     #[test]
     fn verified_updates_share_identity_but_changed_code_and_untrusted_receipts_do_not() {

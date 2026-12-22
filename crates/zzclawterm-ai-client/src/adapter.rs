@@ -4,6 +4,8 @@ use std::time::Duration;
 
 use futures::StreamExt;
 use genai::chat::{ChatStreamEvent, ContentPart, MessageContent};
+use tokio::sync::mpsc::Sender;
+use tokio_util::sync::CancellationToken;
 use zzclawterm_core::ai::{
     AiChatCompletion, AiChatRequest, AiChatStreamDelta, AiMessage, AiToolCallDelta,
     completion::{
@@ -11,8 +13,6 @@ use zzclawterm_core::ai::{
         AiProviderFailureStage as Stage, AiStreamDiagnostic,
     },
 };
-use tokio::sync::mpsc::Sender;
-use tokio_util::sync::CancellationToken;
 
 use super::{
     client::AiProviderSession,

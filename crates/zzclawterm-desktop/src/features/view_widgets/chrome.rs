@@ -17,7 +17,9 @@ pub(in crate::features) fn logo_mark(
         .flex()
         .items_center()
         .justify_center()
-        .child(zzclawterm_ui::icons::zzclawterm_app_icon(palette, color, 22.))
+        .child(zzclawterm_ui::icons::zzclawterm_app_icon(
+            palette, color, 22.,
+        ))
 }
 
 pub(in crate::features) use zzclawterm_ui::resize_handle::{

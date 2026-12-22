@@ -96,7 +96,10 @@ fn draw(cx: &mut VisualTestContext) {
     cx.run_until_parked();
 }
 
-fn open_picker(app: &Entity<ZzClawTermApp>, cx: &mut VisualTestContext) -> Entity<ZzClawInputState> {
+fn open_picker(
+    app: &Entity<ZzClawTermApp>,
+    cx: &mut VisualTestContext,
+) -> Entity<ZzClawInputState> {
     draw(cx);
     let trigger = cx
         .debug_bounds("quick-command-editor-category-trigger")

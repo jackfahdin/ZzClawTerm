@@ -1788,8 +1788,9 @@ fn run_shell_history_probe(
     let probe_id = uuid::Uuid::new_v4().simple().to_string();
     let remote_dir = std::env::temp_dir().join(format!(".zzclawterm_inj_{probe_id}"));
     let remote_path = remote_dir.join("script.sh");
-    let state_dir_guard =
-        zzclawterm_core::test_support::TestTempDir::new(&format!("zzclawterm-history-probe-{probe_id}"));
+    let state_dir_guard = zzclawterm_core::test_support::TestTempDir::new(&format!(
+        "zzclawterm-history-probe-{probe_id}"
+    ));
     let state_dir = state_dir_guard.path().to_path_buf();
     std::fs::create_dir(&remote_dir).expect("create uploaded integration probe directory");
     std::fs::create_dir(&state_dir).expect("create shell history probe state directory");

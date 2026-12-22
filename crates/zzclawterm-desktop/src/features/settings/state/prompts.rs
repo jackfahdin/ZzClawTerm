@@ -5,9 +5,9 @@ use crate::models::{
     ConfigPathPromptKind, DiagnosticsPathPromptKind, KeywordHighlightPathPromptKind,
     SnapshotPasswordPromptKind, SnapshotPasswordPromptState,
 };
+use std::path::PathBuf;
 use zzclawterm_executor::blocking::JobCancellationHandle;
 use zzclawterm_ui::ZzClawDialogHandle;
-use std::path::PathBuf;
 
 #[derive(Default)]
 pub(super) struct SettingsPromptState {

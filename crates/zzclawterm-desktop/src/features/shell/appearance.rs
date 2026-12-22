@@ -1,5 +1,5 @@
-pub(in crate::features) use zzclawterm_ui::presentation::gpui_code_font_family;
 use rust_i18n::t;
+pub(in crate::features) use zzclawterm_ui::presentation::gpui_code_font_family;
 
 use std::sync::Arc;
 use std::time::Duration;

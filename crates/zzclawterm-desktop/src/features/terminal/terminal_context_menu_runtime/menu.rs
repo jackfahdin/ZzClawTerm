@@ -6,12 +6,12 @@ use crate::features::terminal::state::TerminalContextWord;
 use crate::features::{ZzClawTermApp, session::SerialUploadProtocol};
 use crate::models::{AiPreparedRequest, NavItem, SettingsTab};
 use gpui::Context;
+use rust_i18n::t;
 use zzclawterm_core::{AiAction, AiContext};
 use zzclawterm_recording::recording::{RecordingMode, RecordingStatus};
 use zzclawterm_transport::SessionKind;
 use zzclawterm_ui::ZzClawMenuItem;
 use zzclawterm_ui::icons::known_search_engine_icon;
-use rust_i18n::t;
 
 /// Parse a `#rrggbb` swatch into the packed RGB value the menu renderer uses.
 fn swatch_rgb(hex: &str) -> u32 {
@@ -398,14 +398,17 @@ impl ZzClawTermApp {
                 let swatch_session = session_id.clone();
                 let swatch_text = highlight_text.clone();
                 swatches.push(
-                    ZzClawMenuItem::action(quick_color_tooltip(CUSTOM_HIGHLIGHT_SWATCH_INDEX, true))
-                        .icon_color(swatch_rgb(color.background))
-                        .swatch_text_color(swatch_rgb(color.light))
-                        .checked(true)
-                        .disabled(highlight_unavailable)
-                        .on_click(cx.listener(move |this, _, _, cx| {
-                            this.remove_quick_highlight_color(&swatch_session, &swatch_text, cx);
-                        })),
+                    ZzClawMenuItem::action(quick_color_tooltip(
+                        CUSTOM_HIGHLIGHT_SWATCH_INDEX,
+                        true,
+                    ))
+                    .icon_color(swatch_rgb(color.background))
+                    .swatch_text_color(swatch_rgb(color.light))
+                    .checked(true)
+                    .disabled(highlight_unavailable)
+                    .on_click(cx.listener(move |this, _, _, cx| {
+                        this.remove_quick_highlight_color(&swatch_session, &swatch_text, cx);
+                    })),
                 );
             }
 
@@ -739,6 +742,7 @@ mod tests {
     use crate::features::test_support::app_with_visible_local_session;
     use crate::features::translation::TranslationFeatureState;
     use gpui::{AppContext as _, TestAppContext, px};
+    use std::path::PathBuf;
     use zzclawterm_core::test_support::TestTempDir;
     use zzclawterm_core::{
         AiAction, AiContext, AiCustomActionConfig, AiSettings, AppRuntime, RuntimeMode,
@@ -746,7 +750,6 @@ mod tests {
     };
     use zzclawterm_recording::recording::{RecordingMode, RecordingStatus, RecordingStatusState};
     use zzclawterm_ui::ZzClawMenuItem;
-    use std::path::PathBuf;
 
     fn unique_test_dir(label: &str) -> PathBuf {
         // A uuid rather than a clock reading: these tests run in parallel and

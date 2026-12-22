@@ -8,13 +8,13 @@ use gpui::{
     Context, IntoElement, MouseButton, SharedString, UniformListScrollHandle, div, prelude::*, px,
     rgb, uniform_list,
 };
-use zzclawterm_remote_ops::docker::DockerContainer;
-use zzclawterm_ui::ZzClawScrollable;
-use zzclawterm_ui::ThemePalette;
-use zzclawterm_ui::empty_panel;
-use zzclawterm_ui::presentation::compact_id;
 use rust_i18n::t;
 use std::sync::Arc;
+use zzclawterm_remote_ops::docker::DockerContainer;
+use zzclawterm_ui::ThemePalette;
+use zzclawterm_ui::ZzClawScrollable;
+use zzclawterm_ui::empty_panel;
+use zzclawterm_ui::presentation::compact_id;
 
 pub(crate) struct DockerContainersPanelState {
     pub has_snapshot: bool,

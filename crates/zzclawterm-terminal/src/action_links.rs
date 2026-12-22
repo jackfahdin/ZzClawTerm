@@ -1,8 +1,8 @@
 //! Match terminal text entities and reuse unchanged snapshot rows.
 use crate::{TerminalSnapshot, terminal_cell_col_for_byte_index};
+use std::hash::{Hash, Hasher};
 use zzclawterm_core::ActionLinksMatcherSettings;
 use zzclawterm_core::action_links::{ActionLinkMatch, find_action_links};
-use std::hash::{Hash, Hasher};
 
 #[derive(Debug, Clone, Default)]
 pub struct TerminalFrameActionLinks {

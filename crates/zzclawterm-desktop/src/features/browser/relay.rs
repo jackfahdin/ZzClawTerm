@@ -17,11 +17,11 @@
 use std::hash::{Hash, Hasher};
 
 use gpui::Context;
+use rust_i18n::t;
 use zzclawterm_core::SavedConnection;
 use zzclawterm_store::StoreDomain;
 use zzclawterm_transport::SshProxyConfig;
 use zzclawterm_transport::browser_relay::{BrowserRelay, BrowserRelayConfig};
-use rust_i18n::t;
 
 use crate::features::ZzClawTermApp;
 use crate::features::runtime_jobs::await_blocking_result;

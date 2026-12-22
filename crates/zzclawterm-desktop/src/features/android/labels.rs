@@ -1,9 +1,9 @@
 //! Presentation-only localization for Android backend errors and status codes.
+use rust_i18n::t;
+use std::borrow::Cow;
 use zzclawterm_android::adb::client::DeviceStatus;
 use zzclawterm_android::error::AdbError;
 use zzclawterm_core::models::android::AndroidScreenValidationError;
-use rust_i18n::t;
-use std::borrow::Cow;
 
 pub(in crate::features) fn device_status_label(status: DeviceStatus) -> Cow<'static, str> {
     match status {
@@ -133,7 +133,9 @@ pub(in crate::features) fn file_error_message(error: &anyhow::Error) -> String {
                 zzclawterm_android::mtp::Error::Cancelled => {
                     t!("android.errors.cancelled").into_owned()
                 }
-                zzclawterm_android::mtp::Error::Protocol => t!("android.errors.protocol").into_owned(),
+                zzclawterm_android::mtp::Error::Protocol => {
+                    t!("android.errors.protocol").into_owned()
+                }
                 zzclawterm_android::mtp::Error::Backend(code) => mtp_error_message(*code),
             };
         }
@@ -418,8 +420,8 @@ mod tests {
             )),
             adb_error_message(&AdbError::Unauthorized)
         );
-        let unknown =
-            anyhow::anyhow!("sensitive backend context").context(zzclawterm_files::adb::AdbFileError);
+        let unknown = anyhow::anyhow!("sensitive backend context")
+            .context(zzclawterm_files::adb::AdbFileError);
         assert!(!file_error_message(&unknown).contains("sensitive"));
         assert_eq!(
             file_error_message(&anyhow::anyhow!("other backend")),
@@ -518,8 +520,9 @@ mod tests {
             .with_writer(move || sink.clone())
             .finish();
         tracing::subscriber::with_default(subscriber, || {
-            let error = anyhow::Error::new(zzclawterm_files::adb::AdbFileValidationError::InvalidPath)
-                .context("sensitive path, device and output");
+            let error =
+                anyhow::Error::new(zzclawterm_files::adb::AdbFileValidationError::InvalidPath)
+                    .context("sensitive path, device and output");
             super::log_file_error(
                 "list-directory",
                 zzclawterm_files::file_browser::FileBrowserBackendKind::Adb,

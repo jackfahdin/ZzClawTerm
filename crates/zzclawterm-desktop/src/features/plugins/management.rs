@@ -1,9 +1,9 @@
 use gpui::{Context, Task};
+use std::sync::Arc;
 use zzclawterm_core::plugins::management::PluginKey;
 use zzclawterm_core::plugins::{ErrorCode, PluginError, PluginResult};
 use zzclawterm_plugin_host::native::NativeAction;
 use zzclawterm_plugin_host::service::{PluginOperation, PluginService};
-use std::sync::Arc;
 
 use crate::features::plugins::process::PluginProcess;
 
@@ -210,10 +210,10 @@ mod tests {
     use crate::features::plugins::process::PluginProcess;
     use crate::test_support::TestAppCleanup;
     use gpui::{AppContext, TestAppContext};
+    use std::time::{Duration, Instant};
     use zzclawterm_core::runtime::{AppRuntime, RuntimeMode};
     use zzclawterm_core::test_support::TestTempDir;
     use zzclawterm_plugin_host::service::PluginOperation;
-    use std::time::{Duration, Instant};
 
     #[test]
     fn batch_continues_after_failure_and_global_items_do_not_cancel_the_batch_owner() {

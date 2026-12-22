@@ -10,9 +10,11 @@ use gpui::{
     StatefulInteractiveElement as _, Styled as _, canvas, div, prelude::FluentBuilder as _, px,
     rgb,
 };
-use zzclawterm_browser::{BrowserCommand, PhysicalRect};
-use zzclawterm_ui::{ZzClawButton, ZzClawContextMenu, ZzClawIconButton, ZzClawInput, ZzClawMenuItem, ZzClawTooltip};
 use rust_i18n::t;
+use zzclawterm_browser::{BrowserCommand, PhysicalRect};
+use zzclawterm_ui::{
+    ZzClawButton, ZzClawContextMenu, ZzClawIconButton, ZzClawInput, ZzClawMenuItem, ZzClawTooltip,
+};
 
 use crate::features::ZzClawTermApp;
 use crate::features::browser::{MAX_ZOOM_MILLI, MIN_ZOOM_MILLI};
@@ -548,7 +550,9 @@ impl ZzClawTermApp {
             }))
             .cursor_pointer()
             .hover(move |this| this.bg(rgb(palette.hover)))
-            .tooltip(move |window, cx| ZzClawTooltip::new(t!("browser.usageHint")).build(window, cx))
+            .tooltip(move |window, cx| {
+                ZzClawTooltip::new(t!("browser.usageHint")).build(window, cx)
+            })
             .child(format!("{}/{}", usage.live, usage.budget));
         ZzClawContextMenu::new_dynamic(badge, move |_, cx| {
             let Some(app) = app.upgrade() else {

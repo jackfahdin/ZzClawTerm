@@ -1,7 +1,7 @@
 use gpui::{Context, Div, div, prelude::*, px, rgb};
+use rust_i18n::t;
 use zzclawterm_core::ConnectionUsernameSource;
 use zzclawterm_ui::{ZzClawButton, ZzClawInputShell, ZzClawTabItem, ZzClawTabs};
-use rust_i18n::t;
 
 use super::super::super::list::{
     ConnectionEditorFields, ConnectionEditorRenderContext, connection_editor_select, editor_field,

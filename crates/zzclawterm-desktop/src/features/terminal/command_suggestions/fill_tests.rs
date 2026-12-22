@@ -499,7 +499,8 @@ fn suggestions_in_decorated_windows_stay_at_cursor_and_inside_visible_frame() {
             cx.simulate_window_scale_factor_change(handle, scale);
             // WindowBorder publishes its client inset while rendering the root.
             draw_popup(&app, cx);
-            let visible = cx.update(|window, _| zzclawterm_ui::overlay::window_overlay_bounds(window));
+            let visible =
+                cx.update(|window, _| zzclawterm_ui::overlay::window_overlay_bounds(window));
             for (row, at_bottom) in [(2, false), (20, false), (20, true)] {
                 let (cursor_x, cursor_top, cell_h) = app.update(cx, |app, _| {
                     let (cell_w, cell_h) = app.terminal_cell_size();

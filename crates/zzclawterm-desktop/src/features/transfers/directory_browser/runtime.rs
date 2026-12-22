@@ -1,8 +1,8 @@
 use crate::features::transfers::file_operations::FileOperationEndpoint;
-use zzclawterm_files::sftp::SftpTransferControl;
 use std::collections::HashMap;
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::Duration;
+use zzclawterm_files::sftp::SftpTransferControl;
 
 #[derive(Default)]
 struct AdmissionState {
@@ -88,9 +88,9 @@ mod tests {
     use super::{Admission, Permit};
     use crate::features::transfers::file_operations::FileOperationEndpoint;
     use crate::thread_owner::spawn_joinable;
-    use zzclawterm_files::sftp::SftpTransferControl;
     use std::sync::{Arc, mpsc};
     use std::time::{Duration, Instant};
+    use zzclawterm_files::sftp::SftpTransferControl;
 
     fn wait_for_waiters(admission: &Admission, count: usize) {
         let deadline = Instant::now() + Duration::from_secs(5);

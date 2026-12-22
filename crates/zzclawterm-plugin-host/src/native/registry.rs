@@ -372,10 +372,10 @@ impl Registry {
 #[cfg(test)]
 mod tests {
     use crate::native::registry::Registry;
+    use std::fs;
     use zzclawterm_core::plugins::native::catalog::InstalledComponent;
     use zzclawterm_core::plugins::native::{NativeComponentId, NativePreference};
     use zzclawterm_core::test_support::TestTempDir;
-    use std::fs;
 
     fn installed(version: &str) -> InstalledComponent {
         InstalledComponent {

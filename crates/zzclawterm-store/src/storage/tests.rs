@@ -533,7 +533,11 @@ fn proxy_ciphertext_round_trips_and_keeps_released_backup_password_contract() {
         Some("legacy-fixture-password")
     );
     let backup = store
-        .build_raw_portable_snapshot(zzclawterm_core::PortableSnapshotKind::Backup, "device", "test")
+        .build_raw_portable_snapshot(
+            zzclawterm_core::PortableSnapshotKind::Backup,
+            "device",
+            "test",
+        )
         .unwrap();
     let proxies: serde_json::Value = serde_json::from_str(&backup.entities["proxies"]).unwrap();
     assert_eq!(proxies[0]["password"], "legacy-fixture-password");
@@ -571,7 +575,11 @@ fn accounts_preserve_masking_legacy_references_and_portable_snapshot_contracts()
     assert!(masked[0].password.is_none());
     assert!(masked[0].has_password);
     let mut snapshot = source
-        .build_raw_portable_snapshot(zzclawterm_core::PortableSnapshotKind::Backup, "device", "test")
+        .build_raw_portable_snapshot(
+            zzclawterm_core::PortableSnapshotKind::Backup,
+            "device",
+            "test",
+        )
         .unwrap();
     snapshot.recalculate_hash().unwrap();
     let encoded = crate::encode_raw_portable_snapshot(&snapshot).unwrap();
@@ -713,7 +721,11 @@ fn tags_dual_write_preserve_asset_facts_and_survive_portable_snapshot_and_clear(
     assert_eq!(raw["asset"]["tags"], raw["tags"]);
     assert_eq!(raw["asset"]["future_asset"], true);
     let mut snapshot = source
-        .build_raw_portable_snapshot(zzclawterm_core::PortableSnapshotKind::Backup, "device", "test")
+        .build_raw_portable_snapshot(
+            zzclawterm_core::PortableSnapshotKind::Backup,
+            "device",
+            "test",
+        )
         .unwrap();
     snapshot.recalculate_hash().unwrap();
     let target = ConnectionStore::open(&target_dir).unwrap();
@@ -5126,8 +5138,12 @@ fn workspace_pane_layout_roundtrip() {
         id: "split-1".to_string(),
         direction: "vertical".to_string(),
         ratio: 0.4,
-        first: Box::new(zzclawterm_core::models::RestorableWorkspacePaneNode::Leaf { tab_index: 0 }),
-        second: Box::new(zzclawterm_core::models::RestorableWorkspacePaneNode::Leaf { tab_index: 1 }),
+        first: Box::new(zzclawterm_core::models::RestorableWorkspacePaneNode::Leaf {
+            tab_index: 0,
+        }),
+        second: Box::new(zzclawterm_core::models::RestorableWorkspacePaneNode::Leaf {
+            tab_index: 1,
+        }),
     };
     store
         .save_workspace_pane_layout(Some(&layout))
@@ -5279,14 +5295,18 @@ fn terminal_window_layout_roundtrip() {
     let layout = zzclawterm_core::models::RestorableTerminalWindowNode::Split {
         direction: "vertical".to_string(),
         ratio: 0.45,
-        first: Box::new(zzclawterm_core::models::RestorableTerminalWindowNode::Leaf {
-            tab_indexes: vec![0, 1],
-            active_tab_index: Some(0),
-        }),
-        second: Box::new(zzclawterm_core::models::RestorableTerminalWindowNode::Leaf {
-            tab_indexes: vec![2],
-            active_tab_index: Some(2),
-        }),
+        first: Box::new(
+            zzclawterm_core::models::RestorableTerminalWindowNode::Leaf {
+                tab_indexes: vec![0, 1],
+                active_tab_index: Some(0),
+            },
+        ),
+        second: Box::new(
+            zzclawterm_core::models::RestorableTerminalWindowNode::Leaf {
+                tab_indexes: vec![2],
+                active_tab_index: Some(2),
+            },
+        ),
     };
     store
         .save_terminal_window_layout(Some(&layout))
@@ -7203,7 +7223,11 @@ fn sync_snapshot_strips_device_local_ssh_agent_settings() {
     store.replace_sessions(&sessions).expect("save sessions");
 
     let mut snapshot = store
-        .build_raw_portable_snapshot(zzclawterm_core::PortableSnapshotKind::Sync, "device", "test")
+        .build_raw_portable_snapshot(
+            zzclawterm_core::PortableSnapshotKind::Sync,
+            "device",
+            "test",
+        )
         .expect("build sync snapshot");
     snapshot.recalculate_hash().expect("hash sync snapshot");
     let portable: SessionsConfig =
@@ -7224,7 +7248,11 @@ fn sync_snapshot_strips_device_local_ssh_agent_settings() {
     assert!(agent_forwarding_config.is_none());
 
     let mut backup = store
-        .build_raw_portable_snapshot(zzclawterm_core::PortableSnapshotKind::Backup, "device", "test")
+        .build_raw_portable_snapshot(
+            zzclawterm_core::PortableSnapshotKind::Backup,
+            "device",
+            "test",
+        )
         .expect("build backup snapshot");
     backup.recalculate_hash().expect("hash backup snapshot");
     let ConnectionType::Ssh {
@@ -7724,7 +7752,9 @@ fn portable_snapshot_rejects_tampered_unknown_entity_before_writing() {
         .expect_err("tampered opaque entity must be rejected");
     assert!(matches!(
         error,
-        StorageError::PortableSnapshot(zzclawterm_core::PortableSnapshotError::EntitiesHashMismatch)
+        StorageError::PortableSnapshot(
+            zzclawterm_core::PortableSnapshotError::EntitiesHashMismatch
+        )
     ));
     assert_eq!(
         store
@@ -8292,7 +8322,11 @@ fn portable_snapshot_restore_encrypts_connection_inline_password() {
     });
     source.save_connection(&connection).expect("save source");
     let mut snapshot = source
-        .build_raw_portable_snapshot(zzclawterm_core::PortableSnapshotKind::Backup, "device", "test")
+        .build_raw_portable_snapshot(
+            zzclawterm_core::PortableSnapshotKind::Backup,
+            "device",
+            "test",
+        )
         .expect("build snapshot");
     snapshot.recalculate_hash().expect("hash snapshot");
 
@@ -8863,7 +8897,11 @@ fn shared_custom_icons_and_pipeline_survive_sessions_replacement() {
         config.custom_icons
     );
     let mut snapshot = store
-        .build_raw_portable_snapshot(zzclawterm_core::PortableSnapshotKind::Sync, "fixture", "2.0.0")
+        .build_raw_portable_snapshot(
+            zzclawterm_core::PortableSnapshotKind::Sync,
+            "fixture",
+            "2.0.0",
+        )
         .unwrap();
     snapshot.recalculate_hash().unwrap();
     store.apply_raw_portable_snapshot(&snapshot).unwrap();
@@ -9036,7 +9074,11 @@ fn tauri_ai_extensions_follow_account_and_model_ids_through_reorder_delete_and_b
         .save_master_password(Some("fixture-sync-password"))
         .unwrap();
     let mut snapshot = store
-        .build_raw_portable_snapshot(zzclawterm_core::PortableSnapshotKind::Sync, "fixture", "2.0.0")
+        .build_raw_portable_snapshot(
+            zzclawterm_core::PortableSnapshotKind::Sync,
+            "fixture",
+            "2.0.0",
+        )
         .unwrap();
     snapshot.recalculate_hash().unwrap();
     let synced = ConnectionStore::open(&sync_dir).unwrap();
@@ -10736,7 +10778,11 @@ fn login_identity_policy_is_device_local_but_preserved_by_backup_for_ssh_and_mos
         };
         assert_eq!(read_policy(), original_policy);
         let mut sync = store
-            .build_raw_portable_snapshot(zzclawterm_core::PortableSnapshotKind::Sync, "device", "test")
+            .build_raw_portable_snapshot(
+                zzclawterm_core::PortableSnapshotKind::Sync,
+                "device",
+                "test",
+            )
             .unwrap();
         sync.recalculate_hash().unwrap();
         let portable: SessionsConfig = serde_json::from_str(&sync.entities["sessions"]).unwrap();

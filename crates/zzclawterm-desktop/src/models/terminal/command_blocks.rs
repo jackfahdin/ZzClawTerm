@@ -1,5 +1,5 @@
-use zzclawterm_terminal::command_blocks::{CommandBlock, CommandBlockId};
 use std::collections::{BTreeMap, BTreeSet};
+use zzclawterm_terminal::command_blocks::{CommandBlock, CommandBlockId};
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub(crate) struct TerminalCommandBlockState {

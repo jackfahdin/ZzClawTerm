@@ -2,15 +2,15 @@ use crate::features::remote::job_state::{RemoteJobState, RemoteJobTicket};
 use crate::features::remote::list_window::{ACCELERATOR_PROCESS_VIEWPORT_ROWS, max_list_offset};
 use crate::features::runtime_jobs::{GpuJobResult, NpuJobResult};
 use futures::channel::mpsc::UnboundedReceiver;
+use std::collections::HashSet;
+use std::sync::Arc;
+use std::time::Instant;
 pub(in crate::features) use zzclawterm_remote_monitor_gpui::presentation::{
     GpuPresentationState, NpuPresentationState,
 };
 use zzclawterm_remote_ops::ascend_npu::RemoteNpuOverview;
 use zzclawterm_remote_ops::gpu::RemoteGpuOverview;
 pub(in crate::features) use zzclawterm_remote_ops::query::accelerator::AcceleratorProcessList;
-use std::collections::HashSet;
-use std::sync::Arc;
-use std::time::Instant;
 
 pub(super) struct AcceleratorPaneState<Data: AcceleratorProcessList, Event> {
     job: RemoteJobState<Event>,

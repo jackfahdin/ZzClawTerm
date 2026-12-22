@@ -1,8 +1,8 @@
 use super::{CapabilityCaller, CapabilityRequest, CapabilityRuntimeState, mcp_grant_key};
 use gpui::AppContext as _;
+use serde_json::json;
 use zzclawterm_core::{AiPermissionMode, CapabilityScope};
 use zzclawterm_mcp_protocol::{MAX_INLINE_OUTPUT_BYTES, OutputReadArgs, tool};
-use serde_json::json;
 
 fn request(owner: &str, caller: CapabilityCaller, command: &str) -> CapabilityRequest {
     let (reply, _) = tokio::sync::oneshot::channel();

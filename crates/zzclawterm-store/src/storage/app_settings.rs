@@ -5,6 +5,8 @@
 //! [`AppSettingsSummary`]; document keys, field names and defaults are
 //! unchanged.
 
+use redb::{ReadableTable, ReadableTableMetadata};
+use std::collections::HashMap;
 use zzclawterm_core::models::settings::{
     TERMINAL_LETTER_SPACING_TENTHS, TERMINAL_LINE_HEIGHT_PERCENT, TerminalWrapMode,
     default_terminal_line_height_percent, normalize_terminal_scrollback_lines,
@@ -12,8 +14,6 @@ use zzclawterm_core::models::settings::{
 use zzclawterm_core::models::window_decoration::WindowDecoration;
 use zzclawterm_core::models::window_material::{WindowMaterial, default_window_background_opacity};
 use zzclawterm_core::themes::appearance::{ThemeMode, default_dark_theme, default_light_theme};
-use redb::{ReadableTable, ReadableTableMetadata};
-use std::collections::HashMap;
 
 use super::{
     ConnectionStore, LEGACY_TEXT_MASTER_KEY, META_MASTER_KEY, META_TABLE, SETTINGS_DEFAULT,
@@ -2042,9 +2042,9 @@ impl ConnectionStore {
             serde_json::Value::Bool(settings.open_new_connection_after_save),
         );
         if let Some(layouts) = json_path(&value, &["general", "action_layouts"]) {
-            serde_json::from_value::<zzclawterm_core::models::settings::action_layout::ActionLayouts>(
-                layouts.clone(),
-            )?;
+            serde_json::from_value::<
+                zzclawterm_core::models::settings::action_layout::ActionLayouts,
+            >(layouts.clone())?;
         }
         set_nested_json_value(
             &mut value,
@@ -2114,7 +2114,8 @@ impl ConnectionStore {
         if raw.is_null() {
             return Ok(Vec::new());
         }
-        match serde_json::from_value::<Vec<zzclawterm_core::models::RestorableOpenTab>>(raw.clone()) {
+        match serde_json::from_value::<Vec<zzclawterm_core::models::RestorableOpenTab>>(raw.clone())
+        {
             Ok(tabs) => Ok(tabs),
             Err(_) => Ok(Vec::new()),
         }
@@ -3205,8 +3206,8 @@ fn merge_file_manager_settings(current: &mut serde_json::Value, update: serde_js
 #[cfg(test)]
 mod file_manager_tests {
     use super::merge_file_manager_settings;
-    use zzclawterm_core::models::settings::FileManagerUiSettings;
     use serde_json::json;
+    use zzclawterm_core::models::settings::FileManagerUiSettings;
 
     #[test]
     fn file_manager_merge_preserves_nested_extensions_and_unknown_sources() {
@@ -3242,8 +3243,8 @@ mod file_manager_tests {
 mod language_tests {
     use super::language_configured;
     use crate::storage::ConnectionStore;
-    use zzclawterm_core::test_support::TestTempDir;
     use serde_json::json;
+    use zzclawterm_core::test_support::TestTempDir;
 
     #[test]
     fn ensure_ui_language_writes_only_when_missing() {

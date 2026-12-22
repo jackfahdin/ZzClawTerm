@@ -8,6 +8,8 @@ use crate::features::session::{
     AgentPromptBroker, CredentialPromptBroker, HostKeyPromptBroker, NativeOtpProvider,
 };
 use crate::test_support::{TestConfigDir, blocking_test_store};
+use std::path::Path;
+use std::sync::Arc;
 use zzclawterm_core::{
     AiExecutionProfile, ConnectionAuth, ConnectionType, SavedConnection, SecretString,
     SftpCwdFollowMode, SftpSettings, SshAlgorithmMode, SshAlgorithmPreferences, SshProfile,
@@ -16,8 +18,6 @@ use zzclawterm_core::{
 use zzclawterm_files::ftp::FtpLogin;
 use zzclawterm_store::StoreDomain;
 use zzclawterm_transport::SshSessionProfile;
-use std::path::Path;
-use std::sync::Arc;
 
 fn unique_temp_dir(name: &str) -> TestConfigDir {
     TestConfigDir::new(&format!("zzclawterm-desktop-{name}"))

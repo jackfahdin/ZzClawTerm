@@ -1,10 +1,10 @@
 use crate::process_tree::ExtensionChild;
 use crate::tasks::{MAX_TASK_BYTES, TaskContext};
-use zzclawterm_core::plugins::extension::{HostRequest, TaskEvent};
-use zzclawterm_core::plugins::{ErrorCode, PluginError, PluginResult};
 use std::io::Read;
 use std::process::{Command, Stdio};
 use std::sync::mpsc;
+use zzclawterm_core::plugins::extension::{HostRequest, TaskEvent};
+use zzclawterm_core::plugins::{ErrorCode, PluginError, PluginResult};
 
 pub(crate) fn execute(request: &HostRequest, context: &TaskContext) -> PluginResult<TaskEvent> {
     let HostRequest::ProcessExecute {
@@ -91,15 +91,15 @@ pub(crate) fn execute(request: &HostRequest, context: &TaskContext) -> PluginRes
 mod tests {
     use crate::authority::Authority;
     use crate::tasks::{HostAdapter, TaskBroker, TaskContext};
-    use zzclawterm_core::plugins::PluginResult;
-    use zzclawterm_core::plugins::extension::{
-        Authorization, Capability, Grant, HostRequest, Scope, TaskEvent,
-    };
     use std::sync::{
         Arc,
         atomic::{AtomicBool, Ordering},
     };
     use std::time::{Duration, Instant};
+    use zzclawterm_core::plugins::PluginResult;
+    use zzclawterm_core::plugins::extension::{
+        Authorization, Capability, Grant, HostRequest, Scope, TaskEvent,
+    };
 
     struct ProcessAdapter(Arc<AtomicBool>);
     impl HostAdapter for ProcessAdapter {

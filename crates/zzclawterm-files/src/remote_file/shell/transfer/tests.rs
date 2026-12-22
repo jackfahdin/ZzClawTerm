@@ -3,13 +3,13 @@ use crate::file_browser::FileTransferEntryError;
 use crate::remote_file::RemoteFileBackendKind;
 use crate::sftp::{SFTP_TRANSFER_CANCELLED, SftpTransferControl};
 use crate::sftp_transfer_types::SftpTransferOptions;
-use zzclawterm_transport::{SshHostKey, SshHostKeyDecision, SshHostKeyVerifier, SshSessionConfig};
 use russh::keys::ssh_key::private::{Ed25519Keypair, KeypairData};
 use russh::server::{Auth, ChannelOpenHandle, Msg, Session};
 use russh::{Channel, ChannelId, ChannelMsg};
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
+use zzclawterm_transport::{SshHostKey, SshHostKeyDecision, SshHostKeyVerifier, SshSessionConfig};
 
 #[tokio::test]
 async fn streams_upload_in_blocks_and_collects_download_status_after_eof() {

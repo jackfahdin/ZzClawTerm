@@ -2,9 +2,9 @@ use crate::features::pages::settings::global_search::item as settings_search_ite
 use gpui::{
     Context, IntoElement, PathPromptOptions, SharedString, Window, div, prelude::*, px, rgb,
 };
+use rust_i18n::t;
 use zzclawterm_core::app_identity::AppFlavor;
 use zzclawterm_store::data_directory::{self, DataDirectoryError, PreparedSwitch, SwitchMode};
-use rust_i18n::t;
 
 use crate::features::pages::settings::panel::SettingsPanel;
 use crate::features::pages::settings::settings_button;

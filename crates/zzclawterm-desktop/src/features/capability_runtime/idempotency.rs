@@ -1,10 +1,10 @@
 //! The application supplies operation identity and time; core owns replay policy.
 use std::time::Instant;
 
+use serde_json::Value;
 pub(super) use zzclawterm_core::capabilities::idempotency::Lookup;
 use zzclawterm_core::capabilities::idempotency::{IdempotencyLedger as Ledger, LedgerError};
 use zzclawterm_mcp_protocol::RpcError;
-use serde_json::Value;
 
 use crate::features::mcp::server::rpc_failure;
 

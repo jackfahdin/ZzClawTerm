@@ -1,8 +1,8 @@
 use gpui::{Context, FontWeight, IntoElement, div, prelude::*, rgb};
+use rust_i18n::t;
 use zzclawterm_remote_ops::stats::RemoteStats;
 use zzclawterm_ui::ThemePalette;
 use zzclawterm_ui::presentation::resource_progress_bar;
-use rust_i18n::t;
 
 use super::history_chart::{TimeAxis, percent_chart};
 use super::{
@@ -94,14 +94,18 @@ pub(super) fn card(
                                         .gap_2()
                                         .child(
                                             div()
-                                                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
+                                                .text_size(
+                                                    zzclawterm_ui::typography::UI_CAPTION_REMS,
+                                                )
                                                 .text_color(rgb(palette.text_muted))
                                                 .child(cpu_average_label),
                                         )
                                         .child(
                                             div()
                                                 .font_family(gpui_code_font_family())
-                                                .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
+                                                .text_size(
+                                                    zzclawterm_ui::typography::UI_COMPACT_REMS,
+                                                )
                                                 .font_weight(FontWeight::MEDIUM)
                                                 .text_color(usage_color(
                                                     palette,

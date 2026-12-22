@@ -3,7 +3,9 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex, Weak};
 
-use zzclawterm_core::{AppSettingsSummary, WorkspaceId, WorkspaceRestoreManifest, WorkspaceUiState};
+use zzclawterm_core::{
+    AppSettingsSummary, WorkspaceId, WorkspaceRestoreManifest, WorkspaceUiState,
+};
 
 #[derive(Clone, Default)]
 pub(crate) struct ConfigurationReplacementGate(Arc<Mutex<State>>);

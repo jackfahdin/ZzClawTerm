@@ -1,13 +1,13 @@
 use super::clipboard_files::{ClipboardContent, clipboard_content};
 use gpui::{AppContext as _, Context, KeyDownEvent, Keystroke, Window};
+use rust_i18n::t;
+use std::time::Instant;
 use zzclawterm_core::completion::types::supports_full_command_fill;
 use zzclawterm_core::terminal::editing::{EditIntent, plan_edit};
 use zzclawterm_core::terminal::input_tracker::apply_terminal_input_data_in_place;
 use zzclawterm_core::terminal_input_fanout_status;
 use zzclawterm_transport::SessionKind;
 use zzclawterm_ui::{ZzClawDocumentEditorEvent, ZzClawDocumentEditorState};
-use rust_i18n::t;
-use std::time::Instant;
 
 use crate::features::ZzClawTermApp;
 use crate::features::terminal::command_suggestions::paste::SuggestionPasteContext;
@@ -920,9 +920,9 @@ mod tests {
     #[test]
     fn clipboard_markers_do_not_reach_the_session_wire() {
         use crate::models::SessionLaunchConfig;
-        use zzclawterm_transport::TelnetSessionConfig;
         use std::io::Read;
         use std::net::TcpListener;
+        use zzclawterm_transport::TelnetSessionConfig;
 
         let dir = TestConfigDir::new("zzclawterm-paste-marker-wire");
         let mut cx = TestAppContext::single();

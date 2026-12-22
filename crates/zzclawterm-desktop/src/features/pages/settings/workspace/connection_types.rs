@@ -2,11 +2,12 @@ use gpui::{
     Context, CursorStyle, DragMoveEvent, FontWeight, IntoElement, Point, Render, SharedString,
     Window, div, prelude::*, px, rgb, rgba,
 };
+use rust_i18n::t;
 use zzclawterm_ui::icons::{connection_type_icon, mono_icon, resolve_connection_icon};
 use zzclawterm_ui::{
-    ZzClawButton, ZzClawButtonVariant, ZzClawDropdownMenu, ZzClawMenuItem, ZzClawSwitch, ZzClawTooltip, ThemePalette,
+    ThemePalette, ZzClawButton, ZzClawButtonVariant, ZzClawDropdownMenu, ZzClawMenuItem,
+    ZzClawSwitch, ZzClawTooltip,
 };
-use rust_i18n::t;
 
 use crate::features::pages::settings::panel::SettingsPanel;
 use crate::features::pages::settings::settings_preference_disclosure_row;
@@ -227,7 +228,9 @@ impl SettingsPanel {
                 .items_center()
                 .gap_2p5()
                 .cursor_grab()
-                .tooltip(move |window, cx| ZzClawTooltip::new(drag_tooltip.clone()).build(window, cx))
+                .tooltip(move |window, cx| {
+                    ZzClawTooltip::new(drag_tooltip.clone()).build(window, cx)
+                })
                 .on_drag(drag_payload, |payload, position, window, cx| {
                     window.defer(cx, |window, cx| {
                         cx.set_active_drag_cursor_style(CursorStyle::ClosedHand, window);
@@ -293,16 +296,17 @@ impl SettingsPanel {
                     )
                 });
 
-            let mut visibility_switch = ZzClawSwitch::new(format!("connection-type-visible-{id_str}"))
-                .checked(checked)
-                .disabled(!enabled)
-                .on_click(cx.listener(move |this, _, _, cx| {
-                    if enabled {
-                        this.with_app(cx, |app, cx| {
-                            app.set_connection_type_visible(kind, !checked, cx)
-                        });
-                    }
-                }));
+            let mut visibility_switch =
+                ZzClawSwitch::new(format!("connection-type-visible-{id_str}"))
+                    .checked(checked)
+                    .disabled(!enabled)
+                    .on_click(cx.listener(move |this, _, _, cx| {
+                        if enabled {
+                            this.with_app(cx, |app, cx| {
+                                app.set_connection_type_visible(kind, !checked, cx)
+                            });
+                        }
+                    }));
             if !enabled {
                 visibility_switch = visibility_switch.tooltip(keep_one_hint.clone());
             }

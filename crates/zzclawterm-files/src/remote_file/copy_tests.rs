@@ -2,10 +2,10 @@ use super::copy_progress::CopyProgress;
 use super::{FileCopyRequest, FileTransferEndpoint};
 use crate::sftp::{SFTP_TRANSFER_CANCELLED, SftpTransferControl};
 use crate::sftp_transfer_types::{SftpPathTransferOptions, SftpTransferProgress};
-use zzclawterm_core::test_support::TestTempDir;
 use std::fs;
 use std::sync::{Arc, Mutex, mpsc};
 use std::time::Duration;
+use zzclawterm_core::test_support::TestTempDir;
 
 fn request(source: std::path::PathBuf, target: std::path::PathBuf) -> FileCopyRequest {
     FileCopyRequest {

@@ -1,9 +1,9 @@
 //! Process-wide native menu projection and routing. Business state stays in its feature owner.
 use gpui::{App, Context, Menu, MenuItem, OsAction, SystemMenuType};
+use rust_i18n::t;
 use zzclawterm_core::WorkspaceId;
 use zzclawterm_core::app_identity::AppFlavor;
 use zzclawterm_ui::{ZzClawCopy, ZzClawCut, ZzClawPaste, ZzClawRedo, ZzClawSelectAll, ZzClawUndo};
-use rust_i18n::t;
 
 #[cfg(target_os = "macos")]
 use crate::app_shell::NativeNewWindow;

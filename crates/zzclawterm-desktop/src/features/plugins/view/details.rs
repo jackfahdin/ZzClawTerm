@@ -1,9 +1,12 @@
 use gpui::{
     Context, Div, FontWeight, InteractiveElement, IntoElement, ParentElement, Styled, div, px, rgb,
 };
-use zzclawterm_core::plugins::management::PluginKey;
-use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawScrollable, ZzClawTabItem, ZzClawTabs, ZzClawTabsVariant};
 use rust_i18n::t;
+use zzclawterm_core::plugins::management::PluginKey;
+use zzclawterm_ui::{
+    ZzClawButton, ZzClawButtonVariant, ZzClawScrollable, ZzClawTabItem, ZzClawTabs,
+    ZzClawTabsVariant,
+};
 
 use crate::features::plugins::projection::entries;
 use crate::features::plugins::view::{PluginPanel, list};

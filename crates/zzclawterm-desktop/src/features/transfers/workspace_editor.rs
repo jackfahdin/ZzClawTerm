@@ -5,8 +5,8 @@ use gpui::{
     AppContext as _, Context, Entity, IntoElement, Render, Subscription, Window, div, prelude::*,
     px, rgb,
 };
-use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant};
 use rust_i18n::t;
+use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant};
 
 /// Retained per document, including while another tab hides its surface.
 pub(in crate::features) struct WorkspaceEditorView {

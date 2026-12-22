@@ -378,13 +378,19 @@ mod tests {
             ("ZZCLAWTERM_MCP_HOST".into(), "127.0.0.1".into()),
             ("ZZCLAWTERM_MCP_PORT".into(), "1".into()),
             ("ZZCLAWTERM_MCP_TOKEN".into(), "fixture-token".into()),
-            ("ZZCLAWTERM_MCP_GENERATION".into(), "fixture-generation".into()),
+            (
+                "ZZCLAWTERM_MCP_GENERATION".into(),
+                "fixture-generation".into(),
+            ),
         ])
     }
 
     fn fake_claude_script(
         hang: bool,
-    ) -> (zzclawterm_core::test_support::TestTempDir, std::path::PathBuf) {
+    ) -> (
+        zzclawterm_core::test_support::TestTempDir,
+        std::path::PathBuf,
+    ) {
         let directory = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-fake-claude");
         std::fs::create_dir_all(directory.path()).unwrap();
         #[cfg(windows)]

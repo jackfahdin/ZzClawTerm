@@ -7,13 +7,13 @@ use crate::models::{
 };
 use crate::test_support::{TestAppCleanup, TestConfigDir};
 use gpui::{AppContext as _, Entity, TestAppContext, VisualTestContext};
+use std::path::Path;
+use std::sync::Arc;
+use std::time::Duration;
 use zzclawterm_core::TransferBrowserViewMode;
 use zzclawterm_files::file_browser::FileBrowserBackendKind;
 use zzclawterm_files::sftp::{RemoteFilePath, SftpFileEntry, SftpFileType};
 use zzclawterm_transport::{SessionEvent, SftpCwdFollowMode, SshSessionConfig};
-use std::path::Path;
-use std::sync::Arc;
-use std::time::Duration;
 
 const SESSION: &str = "cwd-session";
 
@@ -226,7 +226,11 @@ fn enable_tree_mode(app: &mut ZzClawTermApp) {
 }
 
 /// The row key and expansion flag of the tree row at `target`.
-fn tree_row(app: &Entity<ZzClawTermApp>, cx: &mut VisualTestContext, target: &str) -> (String, bool) {
+fn tree_row(
+    app: &Entity<ZzClawTermApp>,
+    cx: &mut VisualTestContext,
+    target: &str,
+) -> (String, bool) {
     cx.update(|_, cx| {
         app.update(cx, |app, _| {
             app.transfer

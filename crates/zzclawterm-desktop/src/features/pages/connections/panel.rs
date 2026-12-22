@@ -202,7 +202,8 @@ mod tests {
         use gpui::MouseButton;
         use std::time::{Duration, Instant};
         let directory = TestConfigDir::new("zzclawterm-tree-drag");
-        let store = zzclawterm_store::ConnectionStore::open(directory.path().join("config")).unwrap();
+        let store =
+            zzclawterm_store::ConnectionStore::open(directory.path().join("config")).unwrap();
         store.save_group(&group("g", "Group")).unwrap();
         store.save_connection(&connection("a", "A", None)).unwrap();
         store.save_connection(&connection("b", "B", None)).unwrap();

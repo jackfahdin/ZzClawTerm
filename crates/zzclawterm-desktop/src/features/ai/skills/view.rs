@@ -1,9 +1,9 @@
 use super::{Manager, Operation, Review};
 use crate::features::{ZzClawTermApp, text_inputs::TextInputSetup};
 use gpui::{AnyElement, Context, IntoElement, Window, div, prelude::*, px, rgb};
+use rust_i18n::t;
 use zzclawterm_core::ai::{AiAgentKind, AiMessageRole, skills::Skill};
 use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawDialogWindowExt as _};
-use rust_i18n::t;
 
 impl ZzClawTermApp {
     pub(in crate::features) fn open_skills(
@@ -428,12 +428,17 @@ impl ZzClawTermApp {
                                 )),
                             )
                             .child(
-                                ZzClawButton::new(format!("export-{}", doc.name), t!("skills.export"))
-                                    .small()
-                                    .disabled(busy)
-                                    .on_click(cx.listener(move |app, _, _, cx| {
+                                ZzClawButton::new(
+                                    format!("export-{}", doc.name),
+                                    t!("skills.export"),
+                                )
+                                .small()
+                                .disabled(busy)
+                                .on_click(cx.listener(
+                                    move |app, _, _, cx| {
                                         app.skill_file_picker(Some(export.clone()), cx)
-                                    })),
+                                    },
+                                )),
                             )
                             .child(
                                 ZzClawButton::new(

@@ -1,7 +1,7 @@
 use crate::features::{AutoSyncResult, AutoSyncTrigger};
+use std::time::{Duration, Instant};
 pub(super) use zzclawterm_sync::auto_sync::AutoSyncJob;
 use zzclawterm_sync::auto_sync::{AutoSyncCompletion, AutoSyncSchedule};
-use std::time::{Duration, Instant};
 
 pub(in crate::app_shell::controller) struct AutoSyncCoordinator {
     pub(in crate::app_shell::controller) operations:

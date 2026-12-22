@@ -271,7 +271,10 @@ mod tests {
 
     #[test]
     fn startup_repairs_only_existing_handlers_for_this_installation() {
-        let path = format!("Software\\ZzClawTermProtocolTests\\{}", uuid::Uuid::new_v4());
+        let path = format!(
+            "Software\\ZzClawTermProtocolTests\\{}",
+            uuid::Uuid::new_v4()
+        );
         {
             let root = create(HKEY_CURRENT_USER, &path).unwrap();
             let executable = Path::new(r"C:\ZzClawTerm\ZzClawTerm.exe");
@@ -311,7 +314,10 @@ mod tests {
 
     #[test]
     fn registration_repairs_verbatim_paths_and_cleanup_accepts_legacy_commands() {
-        let path = format!("Software\\ZzClawTermProtocolTests\\{}", uuid::Uuid::new_v4());
+        let path = format!(
+            "Software\\ZzClawTermProtocolTests\\{}",
+            uuid::Uuid::new_v4()
+        );
         {
             let root = create(HKEY_CURRENT_USER, &path).unwrap();
             let executable = Path::new(r"\\?\C:\Program Files\ZzClawTerm\ZzClawTerm.exe");
@@ -359,7 +365,10 @@ mod tests {
 
     #[test]
     fn uninstall_removes_only_handlers_still_owned_by_this_executable() {
-        let path = format!("Software\\ZzClawTermProtocolTests\\{}", uuid::Uuid::new_v4());
+        let path = format!(
+            "Software\\ZzClawTermProtocolTests\\{}",
+            uuid::Uuid::new_v4()
+        );
         {
             let root = create(HKEY_CURRENT_USER, &path).unwrap();
             let executable = Path::new(r"C:\Program Files\ZzClawTerm\ZzClawTerm.exe");
@@ -385,7 +394,10 @@ mod tests {
 
     #[test]
     fn document_registration_preserves_default_and_other_installations() {
-        let path = format!("Software\\ZzClawTermDocumentTests\\{}", uuid::Uuid::new_v4());
+        let path = format!(
+            "Software\\ZzClawTermDocumentTests\\{}",
+            uuid::Uuid::new_v4()
+        );
         {
             let root = create(HKEY_CURRENT_USER, &path).unwrap();
             let executable = Path::new(r"C:\Program Files\ZzClawTerm\ZzClawTerm.exe");

@@ -1,8 +1,8 @@
 use gpui::Context;
+use rust_i18n::t;
 use zzclawterm_core::models::workspace_layout::{
     BaseLayoutMode, LayoutActivityBars, LayoutBottomPanel, LayoutTitleBar,
 };
-use rust_i18n::t;
 
 use crate::features::ZzClawTermApp;
 use crate::features::settings::{SettingsWorkspaceLayoutDraft, WorkspaceLayoutPreferenceDraft};

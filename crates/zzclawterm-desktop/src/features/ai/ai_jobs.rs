@@ -163,8 +163,9 @@ pub(in crate::features) fn run_ai_ask_job(
                     })
             })
             .flatten();
-        let credential = mcp_credential
-            .ok_or_else(|| "Codex requires a request-scoped ZzClawTerm MCP credential".to_string())?;
+        let credential = mcp_credential.ok_or_else(|| {
+            "Codex requires a request-scoped ZzClawTerm MCP credential".to_string()
+        })?;
         let resumed = existing_thread_id.is_some();
         record_external_agent_audit(
             &store,
@@ -230,7 +231,9 @@ pub(in crate::features) fn run_ai_ask_job(
                 external_binding: None,
                 backend: AiBackendKind::Codex,
                 external_thread_id: Some(thread_id.clone()),
-                codex_terminal_tools_version: Some(zzclawterm_core::ai::CODEX_TERMINAL_TOOLS_VERSION),
+                codex_terminal_tools_version: Some(
+                    zzclawterm_core::ai::CODEX_TERMINAL_TOOLS_VERSION,
+                ),
             };
             let metadata_session_id = session_id.clone();
             store
@@ -717,7 +720,9 @@ pub(in crate::features) fn ai_usage_counts(store: &ConnectionStore) -> (usize, u
 
 #[cfg(test)]
 mod tests {
-    use zzclawterm_core::{AiAction, AiChatRequest, AiMode, AiSettings, AiTerminalTarget, AiToolCall};
+    use zzclawterm_core::{
+        AiAction, AiChatRequest, AiMode, AiSettings, AiTerminalTarget, AiToolCall,
+    };
 
     use super::ai_agent_job_output;
 

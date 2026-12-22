@@ -2,15 +2,15 @@
 //! publication permits an atomic password/root/replica switch.
 use std::collections::BTreeMap;
 
-use zzclawterm_core::CredentialCrypto;
-use zzclawterm_core::sync_schema::{encryption, secrets::SecretValueCodec};
-use zzclawterm_sync::engine::digest;
-use zzclawterm_sync::protocol::{MAX_PUBLICATION_BYTES, PendingPublication, PublishedReplica};
 use redb::{ReadableDatabase, ReadableTable, ReadableTableMetadata, TableDefinition};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use uuid::Uuid;
 use zeroize::Zeroizing;
+use zzclawterm_core::CredentialCrypto;
+use zzclawterm_core::sync_schema::{encryption, secrets::SecretValueCodec};
+use zzclawterm_sync::engine::digest;
+use zzclawterm_sync::protocol::{MAX_PUBLICATION_BYTES, PendingPublication, PublishedReplica};
 
 use super::{REPLICAS, generation, invalid};
 use crate::storage::{

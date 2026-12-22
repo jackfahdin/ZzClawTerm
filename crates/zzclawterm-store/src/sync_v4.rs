@@ -1,11 +1,11 @@
 //! Persistent records used by the cloud coordinator. No HTTP or GPUI ownership.
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
+use uuid::Uuid;
 use zzclawterm_core::sync_schema::secrets::EncryptedSecretValue;
 use zzclawterm_core::sync_schema::{SyncFieldId, SyncProjection, SyncScope, SyncValues};
 use zzclawterm_sync::engine::{ReplicaSnapshot, SyncConflict, SyncPlan};
 use zzclawterm_sync::protocol::{PendingPublication, PublicationId};
-use serde::{Deserialize, Serialize};
-use std::collections::BTreeMap;
-use uuid::Uuid;
 
 #[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]

@@ -1,6 +1,6 @@
 use gpui::{FontWeight, IntoElement, SharedString, div, prelude::*, px, rgb, svg};
-use zzclawterm_ui::{ZZCLAW_FORM_CONTROL_HEIGHT_PX, ZzClawSelect, ZzClawSwitch, ThemePalette};
 use std::borrow::Cow;
+use zzclawterm_ui::{ThemePalette, ZZCLAW_FORM_CONTROL_HEIGHT_PX, ZzClawSelect, ZzClawSwitch};
 pub const EDITOR_CONTROL_HEIGHT_PX: f32 = ZZCLAW_FORM_CONTROL_HEIGHT_PX;
 /// A field's caption, and whether it carries the required marker.
 #[derive(Clone, Default)]
@@ -160,7 +160,9 @@ pub fn icon_action_button_styled(
                 .text_color(rgb(hover_color))
         })
         .on_click(on_click)
-        .tooltip(move |window, cx| zzclawterm_ui::ZzClawTooltip::new(tooltip.clone()).build(window, cx))
+        .tooltip(move |window, cx| {
+            zzclawterm_ui::ZzClawTooltip::new(tooltip.clone()).build(window, cx)
+        })
         .when(is_svg, |this| {
             let mut icon = svg()
                 .size(px(14.))
@@ -322,9 +324,9 @@ mod tests {
         editor_switch_row, rdp_switch_row_body, telnet_switch_row_body, vnc_switch_row_body,
     };
     use gpui::{Context, IntoElement, Render, TestAppContext, Window, div, prelude::*, px};
-    use zzclawterm_ui::{ZzClawSwitch, theme_palette};
     use std::cell::Cell;
     use std::rc::Rc;
+    use zzclawterm_ui::{ZzClawSwitch, theme_palette};
 
     struct SwitchRowsFixture(Rc<Cell<usize>>);
     impl Render for SwitchRowsFixture {

@@ -1,6 +1,6 @@
 use crate::features::mcp::server::rpc_failure;
-use zzclawterm_mcp_protocol::RpcError;
 use serde_json::Value;
+use zzclawterm_mcp_protocol::RpcError;
 
 pub(super) fn respond(
     reply: tokio::sync::oneshot::Sender<Result<Value, RpcError>>,

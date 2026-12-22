@@ -4,12 +4,12 @@ use super::{
 };
 use crate::features::terminal::ai_execution::{TerminalExecutionEvent, TerminalExecutionStatus};
 use gpui::AppContext as _;
-use zzclawterm_mcp_protocol::{RpcError, TerminalExecuteResult};
-use zzclawterm_terminal::agent_capture::AgentOutputCaptureProcessor;
 use serde_json::Value;
 use std::time::{Duration, Instant};
 use tokio::sync::oneshot;
 use tokio_util::sync::CancellationToken;
+use zzclawterm_mcp_protocol::{RpcError, TerminalExecuteResult};
+use zzclawterm_terminal::agent_capture::AgentOutputCaptureProcessor;
 
 #[test]
 fn external_mcp_terminal_display_mode_only_changes_regular_presentation() {
@@ -150,12 +150,12 @@ fn automatic_execution_records_logical_commands_and_streamed_output_without_chan
     use crate::features::test_support::app_with_visible_local_session;
     use crate::models::SessionLaunchConfig;
     use crate::test_support::TestConfigDir;
+    use std::io::Read;
+    use std::net::TcpListener;
     use zzclawterm_core::agent_capture::build_agent_capture_command;
     use zzclawterm_core::models::connection::AiExecutionProfile;
     use zzclawterm_recording::recording::RecordingMode;
     use zzclawterm_transport::{SessionEvent, TelnetSessionConfig};
-    use std::io::Read;
-    use std::net::TcpListener;
     cx.executor().allow_parking();
     let directory = TestConfigDir::new("zzclawterm-execution-recording");
     let app = app_with_visible_local_session(cx, directory.path(), "fixture");
@@ -449,9 +449,9 @@ fn shared_entry_routes_native_codex_claude_and_external_calls_on_a_hidden_termin
     use crate::features::test_support::app_with_visible_local_session;
     use crate::test_support::TestConfigDir;
     use gpui::AppContext as _;
+    use serde_json::json;
     use zzclawterm_core::{AiExecutionProfile, AiPermissionMode, CapabilityScope};
     use zzclawterm_transport::LocalSessionConfig;
-    use serde_json::json;
     cx.executor().allow_parking();
     let directory = TestConfigDir::new("zzclawterm-shared-terminal-execution");
     let app = app_with_visible_local_session(cx, directory.path(), "visible");
@@ -1124,8 +1124,8 @@ fn cancellation_wins_a_racing_success_and_insertion_audit_is_consumed_once() {
 
 #[test]
 fn raw_capture_respects_output_boundary_and_replies_with_unknown_exit_status() {
-    use zzclawterm_core::raw_cli_capture::{RawCliCapture, RawCliEnd};
     use std::time::Instant;
+    use zzclawterm_core::raw_cli_capture::{RawCliCapture, RawCliEnd};
     let mut state = TerminalExecutionState::default();
     let (request, mut receiver) = execution_request("raw", "external", "a", false);
     assert!(state.insert(request, None).is_ok());
@@ -1205,8 +1205,8 @@ fn raw_capture_respects_output_boundary_and_replies_with_unknown_exit_status() {
 
 #[test]
 fn raw_failures_keep_partial_output_and_require_recovery() {
-    use zzclawterm_core::raw_cli_capture::RawCliCapture;
     use std::time::Instant;
+    use zzclawterm_core::raw_cli_capture::RawCliCapture;
     for status in [
         TerminalExecutionStatus::Cancelled,
         TerminalExecutionStatus::Disconnected,
@@ -1254,9 +1254,9 @@ fn raw_session_events_survive_full_degraded_ui_tail(cx: &mut gpui::TestAppContex
     use crate::features::test_support::app_with_visible_local_session;
     use crate::models::TERMINAL_UI_OUTPUT_TAIL_CAP;
     use crate::test_support::TestConfigDir;
+    use std::time::Instant;
     use zzclawterm_core::raw_cli_capture::{RawCliCapture, RawCliEnd};
     use zzclawterm_transport::SessionEvent;
-    use std::time::Instant;
     let directory = TestConfigDir::new("zzclawterm-raw-session-events");
     let app = app_with_visible_local_session(cx, directory.path(), "raw");
     cx.update_entity(&app, |app, cx| {
@@ -1381,12 +1381,12 @@ fn sql_execution_sends_bare_query_and_collects_output_without_exit_code(
     use crate::features::test_support::app_with_visible_local_session;
     use crate::models::SessionLaunchConfig;
     use crate::test_support::TestConfigDir;
-    use zzclawterm_core::models::connection::AiExecutionProfile;
-    use zzclawterm_core::raw_cli_capture::RawCliEnd;
-    use zzclawterm_transport::TelnetSessionConfig;
     use std::io::Read;
     use std::net::TcpListener;
     use std::time::Instant;
+    use zzclawterm_core::models::connection::AiExecutionProfile;
+    use zzclawterm_core::raw_cli_capture::RawCliEnd;
+    use zzclawterm_transport::TelnetSessionConfig;
 
     cx.executor().allow_parking();
     let directory = TestConfigDir::new("zzclawterm-sql-wire");
@@ -1624,14 +1624,14 @@ fn mcp_consecutive_commands_keep_the_marked_shell_on_the_same_session(
     use crate::features::test_support::app_with_visible_ssh_session;
     use crate::models::SessionLaunchConfig;
     use crate::test_support::TestConfigDir;
-    use zzclawterm_core::capabilities::CapabilityScope;
-    use zzclawterm_core::{AiExecutionProfile, AiPermissionMode};
-    use zzclawterm_mcp_protocol::tool;
-    use zzclawterm_transport::{SessionEvent, SshSessionProfile, TelnetSessionConfig};
     use std::io::Read;
     use std::net::TcpListener;
     use std::time::Duration;
     use tokio_util::sync::CancellationToken;
+    use zzclawterm_core::capabilities::CapabilityScope;
+    use zzclawterm_core::{AiExecutionProfile, AiPermissionMode};
+    use zzclawterm_mcp_protocol::tool;
+    use zzclawterm_transport::{SessionEvent, SshSessionProfile, TelnetSessionConfig};
 
     cx.executor().allow_parking();
     let directory = TestConfigDir::new("zzclawterm-mcp-consecutive-shell");
@@ -1933,14 +1933,14 @@ fn mcp_execute_uses_background_ssh_shell_evidence_and_preserves_unknown_recovery
     use crate::features::capability_runtime::{CapabilityCaller, CapabilityRequest};
     use crate::features::test_support::app_with_visible_ssh_session;
     use crate::test_support::TestConfigDir;
-    use zzclawterm_core::capabilities::CapabilityScope;
-    use zzclawterm_core::{AiExecutionProfile, AiPermissionMode};
-    use zzclawterm_mcp_protocol::tool;
-    use zzclawterm_transport::{SessionEvent, TelnetSessionConfig};
     use std::io::Read;
     use std::net::TcpListener;
     use std::time::Duration;
     use tokio_util::sync::CancellationToken;
+    use zzclawterm_core::capabilities::CapabilityScope;
+    use zzclawterm_core::{AiExecutionProfile, AiPermissionMode};
+    use zzclawterm_mcp_protocol::tool;
+    use zzclawterm_transport::{SessionEvent, TelnetSessionConfig};
 
     cx.executor().allow_parking();
     let directory = TestConfigDir::new("zzclawterm-mcp-background-ssh-evidence");
@@ -2249,8 +2249,8 @@ fn raw_output_loss_cancellation_and_disconnect_release_the_shared_task(
 ) {
     use crate::features::test_support::app_with_visible_local_session;
     use crate::test_support::TestConfigDir;
-    use zzclawterm_core::raw_cli_capture::RawCliCapture;
     use std::time::Instant;
+    use zzclawterm_core::raw_cli_capture::RawCliCapture;
     let directory = TestConfigDir::new("zzclawterm-raw-endings");
     let app = app_with_visible_local_session(cx, directory.path(), "raw");
     for outcome in ["loss", "cancel", "disconnect", "timeout"] {
@@ -2445,10 +2445,10 @@ fn inline_job_returns_before_completion_survives_request_cancellation_and_stops_
     use crate::features::test_support::app_with_visible_local_session;
     use crate::models::SessionLaunchConfig;
     use crate::test_support::TestConfigDir;
+    use std::io::Read;
     use zzclawterm_core::{AiPermissionMode, CapabilityScope};
     use zzclawterm_mcp_protocol::tool;
     use zzclawterm_transport::{SessionEvent, TelnetSessionConfig};
-    use std::io::Read;
     cx.executor().allow_parking();
     let directory = TestConfigDir::new("zzclawterm-inline-job-contract");
     let app = app_with_visible_local_session(cx, directory.path(), "fixture");

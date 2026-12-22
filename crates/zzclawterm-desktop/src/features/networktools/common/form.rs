@@ -1,10 +1,10 @@
 //! Service-neutral form widgets shared by every network tool window.
 
 use gpui::{AnyElement, FontWeight, IntoElement, SharedString, div, prelude::*, px, rgb};
+use rust_i18n::t;
 use zzclawterm_core::models::networktools::DEFAULT_TFTP_BIND_ADDRESS;
 use zzclawterm_remote_ops::local_network::LocalInterfaceAddress;
 use zzclawterm_ui::{ZzClawIconButton, ZzClawSwitch, ZzClawTooltip};
-use rust_i18n::t;
 
 use crate::theme::ThemePalette;
 

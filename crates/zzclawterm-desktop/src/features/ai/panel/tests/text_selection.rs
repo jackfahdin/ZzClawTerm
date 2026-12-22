@@ -44,7 +44,11 @@ fn hosted<'a>(
     (app, vcx)
 }
 
-fn load_messages(app: &Entity<ZzClawTermApp>, vcx: &mut VisualTestContext, messages: Vec<AiMessage>) {
+fn load_messages(
+    app: &Entity<ZzClawTermApp>,
+    vcx: &mut VisualTestContext,
+    messages: Vec<AiMessage>,
+) {
     vcx.update(|_, cx| {
         app.update(cx, |app, cx| {
             let session = app.ai.chat_session_id().to_string();

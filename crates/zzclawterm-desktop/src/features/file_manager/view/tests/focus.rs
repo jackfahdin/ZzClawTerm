@@ -29,8 +29,8 @@ fn fixture<'a>(
         workspace: workspace.clone(),
         width: 900.,
     });
-    let (_, cx) =
-        cx.add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx));
+    let (_, cx) = cx
+        .add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(fixture.clone(), window, cx));
     draw_file_manager(cx);
     (app, workspace, cx)
 }

@@ -1,15 +1,15 @@
 use crate::models::session::AndroidSessionConfig;
 use gpui::{Bounds, DynamicTexture, Entity, FocusHandle, Pixels};
+use std::collections::{HashMap, HashSet};
+use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::time::Instant;
 use zzclawterm_android::devices::{DeviceTrackerLease, SharedDeviceService};
 use zzclawterm_android::ipc::Frame;
 use zzclawterm_android::screen::{CleanupTicket, ScreenHandle};
 use zzclawterm_core::models::android::AndroidViewKind;
 use zzclawterm_core::models::android::gesture::ScreenGesture;
 use zzclawterm_files::adb::AdbFileService;
-use std::collections::{HashMap, HashSet};
-use std::sync::Arc;
-use std::sync::atomic::{AtomicU64, Ordering};
-use std::time::Instant;
 
 mod input;
 pub(in crate::features) mod labels;
@@ -178,7 +178,9 @@ impl AndroidFeatureState {
 
     /// Only live snapshots establish device presence. Old lists are not reused
     /// across discovery lifetimes, including while a new tracker is starting.
-    pub(in crate::features) fn device_snapshot(&self) -> zzclawterm_android::devices::DeviceSnapshot {
+    pub(in crate::features) fn device_snapshot(
+        &self,
+    ) -> zzclawterm_android::devices::DeviceSnapshot {
         let mut snapshot = self.tracker.snapshot();
         if snapshot.tracker_generation == 0 && snapshot.error.is_none() {
             snapshot.error.clone_from(&self.tracker_error);
@@ -409,10 +411,9 @@ impl AndroidFeatureState {
         // that just arrived here.
         if !bundle.devices.is_empty()
             || _transfer_discovery.is_some()
-            || bundle
-                .views
-                .iter()
-                .any(|view| view.view.kind != zzclawterm_core::models::android::AndroidViewKind::Files)
+            || bundle.views.iter().any(|view| {
+                view.view.kind != zzclawterm_core::models::android::AndroidViewKind::Files
+            })
         {
             self.sync_discovery(true);
         }

@@ -1,5 +1,5 @@
 use gpui::{Div, SharedString, div, prelude::*, px, rgb};
-use zzclawterm_ui::{ZzClawButton, ThemePalette};
+use zzclawterm_ui::{ThemePalette, ZzClawButton};
 
 mod controls;
 mod editor;

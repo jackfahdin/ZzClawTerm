@@ -4,9 +4,11 @@
 //! picker (in the parent module) and the store save submitted on confirmation.
 
 use gpui::{AnyElement, Context, IntoElement, div, prelude::*, px, rgb};
-use zzclawterm_core::models::networktools::DEFAULT_TFTP_BIND_ADDRESS;
-use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawScrollable, ZzClawSelectOption, ZzClawSwitch};
 use rust_i18n::t;
+use zzclawterm_core::models::networktools::DEFAULT_TFTP_BIND_ADDRESS;
+use zzclawterm_ui::{
+    ZzClawButton, ZzClawButtonVariant, ZzClawScrollable, ZzClawSelectOption, ZzClawSwitch,
+};
 
 use crate::features::ZzClawTermApp;
 use crate::features::networktools::common::form::{

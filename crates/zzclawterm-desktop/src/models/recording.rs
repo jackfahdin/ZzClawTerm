@@ -8,13 +8,13 @@ pub(crate) use zzclawterm_recording::pipeline::{
 #[cfg(test)]
 mod tests {
     use super::RecordingWritePipeline;
+    use std::fs;
+    use std::path::{Path, PathBuf};
+    use time::OffsetDateTime;
     use zzclawterm_recording::recording::{
         ExistingFileBehavior, RecordingContext, RecordingMode, RecordingProfile,
         RecordingRotationPolicy,
     };
-    use std::fs;
-    use std::path::{Path, PathBuf};
-    use time::OffsetDateTime;
 
     fn recording_context(session_id: &str) -> RecordingContext {
         RecordingContext {
@@ -103,8 +103,9 @@ mod tests {
     fn frame_system_diagnostics_preserve_recording_order_charset_and_raw_stream() {
         use crate::models::TerminalFramePipeline;
         for mode in [RecordingMode::Transcript, RecordingMode::Raw] {
-            let root =
-                zzclawterm_core::test_support::TestTempDir::new("zzclawterm-system-frame-recording");
+            let root = zzclawterm_core::test_support::TestTempDir::new(
+                "zzclawterm-system-frame-recording",
+            );
             let path = root.join("session.log");
             let mut recording = RecordingWritePipeline::spawn(4096);
             let writer = recording.writer();

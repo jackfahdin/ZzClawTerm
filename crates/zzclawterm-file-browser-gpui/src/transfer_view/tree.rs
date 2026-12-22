@@ -4,12 +4,12 @@ use gpui::{
     AnyElement, App, Bounds, BoxShadow, Context, IntoElement, KeyDownEvent, MouseButton, Pixels,
     Point, SharedString, UniformListDecoration, Window, div, prelude::*, px, rgb, svg,
 };
+use rust_i18n::t;
+use std::ops::Range;
 use zzclawterm_files::file_browser::{FileBrowserBackendKind, file_browser_parent};
 use zzclawterm_files::sftp::{SftpFileEntry, SftpFileType};
 use zzclawterm_ui::icons::transfer_entry_icon;
-use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawHoverCard, ThemePalette};
-use rust_i18n::t;
-use std::ops::Range;
+use zzclawterm_ui::{ThemePalette, ZzClawButton, ZzClawButtonVariant, ZzClawHoverCard};
 
 pub struct TreeRowPresentation {
     pub row: TransferTreeRow,
@@ -142,29 +142,34 @@ pub fn transfer_tree_row<H: BrowserViewHost>(
                 .flex_none()
                 .when(row.expandable, |this| {
                     this.child(
-                        ZzClawButton::new(SharedString::from(format!("tree-expand:{}", row.key)), "")
-                            .icon(if row.expanded {
-                                "icons/chevron-down.svg"
-                            } else {
-                                "icons/menu/chevron-right.svg"
-                            })
-                            .small()
-                            .compact()
-                            .variant(ZzClawButtonVariant::Ghost)
-                            .loading(row.loading)
-                            .tooltip(if row.expanded {
-                                t!("fileExplorer.collapseFolder")
-                            } else {
-                                t!("fileExplorer.expandFolder")
-                            })
-                            .on_click(cx.listener(move |panel, _, window, cx| {
+                        ZzClawButton::new(
+                            SharedString::from(format!("tree-expand:{}", row.key)),
+                            "",
+                        )
+                        .icon(if row.expanded {
+                            "icons/chevron-down.svg"
+                        } else {
+                            "icons/menu/chevron-right.svg"
+                        })
+                        .small()
+                        .compact()
+                        .variant(ZzClawButtonVariant::Ghost)
+                        .loading(row.loading)
+                        .tooltip(if row.expanded {
+                            t!("fileExplorer.collapseFolder")
+                        } else {
+                            t!("fileExplorer.expandFolder")
+                        })
+                        .on_click(cx.listener(
+                            move |panel, _, window, cx| {
                                 cx.stop_propagation();
                                 panel.dispatch_browser(
                                     BrowserAction::TreeExpand { key: &expand_id },
                                     Some(window),
                                     cx,
                                 );
-                            })),
+                            },
+                        )),
                     )
                 }),
         )

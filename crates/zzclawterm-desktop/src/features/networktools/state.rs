@@ -1688,12 +1688,14 @@ impl Drop for NetworkToolsFeatureState {
 
 #[cfg(test)]
 mod tests {
-    use zzclawterm_core::models::networktools::{NetworkToolsSettings, TftpSettings};
-    use zzclawterm_transport::host_scan::{HostScanEvent, HostScanHostUpdate};
-    use zzclawterm_transport::networktools::{NetworkToolKind, TransferDirection, TransferSnapshot};
-    use zzclawterm_transport::tcp_probe::PortState;
     use std::net::Ipv4Addr;
     use std::sync::Arc;
+    use zzclawterm_core::models::networktools::{NetworkToolsSettings, TftpSettings};
+    use zzclawterm_transport::host_scan::{HostScanEvent, HostScanHostUpdate};
+    use zzclawterm_transport::networktools::{
+        NetworkToolKind, TransferDirection, TransferSnapshot,
+    };
+    use zzclawterm_transport::tcp_probe::PortState;
 
     use super::{
         EVENT_BATCH_SIZE, NetworkToolStatus, NetworkToolsFeatureState, RuntimeSnapshot,

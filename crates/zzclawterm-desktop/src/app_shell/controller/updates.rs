@@ -3,8 +3,8 @@ use crate::features::update::UpdateCheckKind;
 use crate::features::update::UpdateEvent;
 use futures::StreamExt as _;
 use gpui::{AppContext as _, Context};
-use zzclawterm_core::packaging;
 use std::time::Duration;
+use zzclawterm_core::packaging;
 
 impl DesktopController {
     pub(super) fn start_update_runtime(&mut self, cx: &mut Context<Self>) {
@@ -151,8 +151,8 @@ fn prepare_package_restart(
 #[cfg(all(test, target_os = "linux"))]
 mod tests {
     use super::prepare_package_restart;
-    use zzclawterm_core::test_support::TestTempDir;
     use std::path::Path;
+    use zzclawterm_core::test_support::TestTempDir;
 
     #[test]
     fn package_restart_uses_captured_install_path_and_instance_handoff() {
@@ -173,10 +173,11 @@ mod tests {
     fn failed_package_restart_removes_handoff_without_reinstalling() {
         let root = TestTempDir::new("zzclawterm-package-restart-failure");
         std::fs::create_dir_all(root.path()).unwrap();
-        let error = prepare_package_restart(Path::new("/missing/zzclawterm"), root.path(), |_, _| {
-            Err("spawn failed".into())
-        })
-        .unwrap_err();
+        let error =
+            prepare_package_restart(Path::new("/missing/zzclawterm"), root.path(), |_, _| {
+                Err("spawn failed".into())
+            })
+            .unwrap_err();
         assert_eq!(error, "spawn failed");
         assert_eq!(std::fs::read_dir(root.path()).unwrap().count(), 0);
     }

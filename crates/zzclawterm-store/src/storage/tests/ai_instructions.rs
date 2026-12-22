@@ -1,7 +1,7 @@
 use crate::storage::ConnectionStore;
 use crate::storage::tests::unique_temp_dir;
-use zzclawterm_core::{AiSettings, PortableSnapshotKind, mask_ai_settings};
 use serde_json::json;
+use zzclawterm_core::{AiSettings, PortableSnapshotKind, mask_ai_settings};
 
 #[test]
 fn agent_custom_instructions_load_legacy_settings_and_preserve_future_fields() {

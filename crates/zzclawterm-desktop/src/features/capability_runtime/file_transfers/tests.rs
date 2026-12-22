@@ -1,12 +1,12 @@
 use super::state::{FileTransferState, Progress, TransferDirection, TransferJob};
 use gpui::AppContext;
+use std::sync::mpsc;
+use std::time::Duration;
+use tokio::sync::watch;
 use zzclawterm_core::capabilities::{CapabilityScope, CapabilitySession};
 use zzclawterm_executor::blocking::BlockingJobScheduler;
 use zzclawterm_mcp_protocol::ExecutionTarget;
 use zzclawterm_mcp_protocol::transfers::TransferStatus;
-use std::sync::mpsc;
-use std::time::Duration;
-use tokio::sync::watch;
 
 fn job(target: ExecutionTarget) -> (TransferJob, watch::Sender<Option<Progress>>) {
     let (sender, receiver) = watch::channel(None);
@@ -307,10 +307,10 @@ fn assert_transfer_approval(cx: &mut gpui::TestAppContext, tool_name: &str) {
     };
     use crate::features::test_support::app_with_visible_local_session;
     use crate::test_support::TestConfigDir;
-    use zzclawterm_core::AiPermissionMode;
-    use zzclawterm_core::capabilities::AgentApprovalDecision;
     use serde_json::json;
     use tokio_util::sync::CancellationToken;
+    use zzclawterm_core::AiPermissionMode;
+    use zzclawterm_core::capabilities::AgentApprovalDecision;
 
     cx.executor().allow_parking();
     let directory = TestConfigDir::new(&format!("zzclawterm-mcp-{tool_name}-approval"));

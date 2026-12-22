@@ -1,10 +1,10 @@
 use std::collections::HashMap;
 
 use gpui::{Context, SystemNotification, SystemNotificationAction, Window};
-use zzclawterm_core::WorkspaceId;
 use rust_i18n::t;
 use tokio_util::sync::CancellationToken;
 use uuid::Uuid;
+use zzclawterm_core::WorkspaceId;
 
 use super::{McpApprovalDecision, McpApprovalRequest};
 use crate::features::ZzClawTermApp;
@@ -409,9 +409,9 @@ impl ZzClawTermApp {
 mod tests {
     use std::collections::HashMap;
 
-    use zzclawterm_core::WorkspaceId;
     use tokio_util::sync::CancellationToken;
     use uuid::Uuid;
+    use zzclawterm_core::WorkspaceId;
 
     use super::{
         McpApprovalNotificationState, McpApprovalRequest, NOTIFICATION_TAG_PREFIX,

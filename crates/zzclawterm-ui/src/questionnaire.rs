@@ -411,7 +411,8 @@ mod tests {
     };
 
     use crate::questionnaire::{
-        ZzClawQuestionnaire, ZzClawQuestionnaireEvent, ZzClawQuestionnaireItem, ZzClawQuestionnaireState,
+        ZzClawQuestionnaire, ZzClawQuestionnaireEvent, ZzClawQuestionnaireItem,
+        ZzClawQuestionnaireState,
     };
 
     struct QuestionnaireFixture {

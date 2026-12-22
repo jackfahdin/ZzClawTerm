@@ -19,7 +19,9 @@ use super::runtime_auth::{
     CredentialResponseSender, RuntimeAuthenticationContext, RuntimeAuthenticationForm,
 };
 use zzclawterm_store::runtime_auth::{PreparedCredentialSave, RuntimeConnectionSnapshot};
-use zzclawterm_transport::ssh_authentication::{SshAuthenticationRequest, SshAuthenticationResponse};
+use zzclawterm_transport::ssh_authentication::{
+    SshAuthenticationRequest, SshAuthenticationResponse,
+};
 
 use super::{credential_prompt_id, keyboard_interactive_prompt_id, uuid_like_prompt_id};
 
@@ -690,7 +692,11 @@ impl CredentialPromptBroker {
 
     fn request_secret(&self, prompt: SshCredentialPrompt) -> Result<Option<String>, String> {
         self.attempt.check()?;
-        let id = format!("{}-{}", credential_prompt_id(&prompt), zzclawterm_core::uuid());
+        let id = format!(
+            "{}-{}",
+            credential_prompt_id(&prompt),
+            zzclawterm_core::uuid()
+        );
         let (response_tx, response_rx) = mpsc::channel();
         let request = CredentialPromptRequest::Secret {
             id: id.clone(),
@@ -1181,13 +1187,13 @@ mod prompt_state_debug_tests {
         AgentPromptBroker, AgentPromptState, CredentialPromptState, KeyboardInteractivePromptState,
         NativeOtpCodePreview, NativeOtpProvider, TotpUseRecord, TransportSshAgentPromptRequest,
     };
+    use std::sync::{Arc, mpsc};
+    use std::time::Duration;
     use zzclawterm_transport::{
         SshAgentPrompt, SshAgentPromptAction, SshAgentPromptPhase, SshCredentialPrompt,
         SshCredentialPromptKind, SshCredentialPromptReason, SshKeyboardInteractivePrompt,
         SshKeyboardInteractiveRequest,
     };
-    use std::sync::{Arc, mpsc};
-    use std::time::Duration;
 
     use crate::test_support::{TestConfigDir, blocking_test_store};
 
@@ -1407,12 +1413,12 @@ mod prompt_state_debug_tests {
 #[cfg(test)]
 mod attempt_cancellation_tests {
     use super::CredentialPromptBroker;
+    use std::sync::Arc;
+    use std::time::{Duration, Instant};
     use zzclawterm_transport::connection_attempt::ConnectionAttempt;
     use zzclawterm_transport::{
         SshCredentialPrompt, SshCredentialPromptKind, SshCredentialPromptReason,
     };
-    use std::sync::Arc;
-    use std::time::{Duration, Instant};
 
     #[test]
     fn cancelling_one_attempt_removes_only_its_prompt_and_wakes_the_waiter() {

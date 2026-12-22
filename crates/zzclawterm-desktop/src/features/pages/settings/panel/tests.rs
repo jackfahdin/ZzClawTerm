@@ -10,8 +10,8 @@ use gpui::{
     AppContext as _, Entity, IntoElement, Modifiers, ParentElement as _, Render, Styled as _,
     TestAppContext, VisualTestContext, div, prelude::FluentBuilder as _, px,
 };
-use zzclawterm_core::{AppRuntime, RuntimeMode};
 use std::path::Path;
+use zzclawterm_core::{AppRuntime, RuntimeMode};
 
 fn app(cx: &mut TestAppContext, root: &Path) -> Entity<ZzClawTermApp> {
     let runtime = AppRuntime::from_parts_for_test(
@@ -776,8 +776,8 @@ fn terminal_spacing_controls_resize_the_grid_and_cancel_restores_both_dimensions
 #[test]
 fn dragging_font_handles_reorders_only_the_target_stack_and_saves_on_apply() {
     use gpui::{MouseButton, point};
-    use zzclawterm_store::StoreDomain;
     use std::time::Duration;
+    use zzclawterm_store::StoreDomain;
 
     let dir = TestConfigDir::new("zzclawterm-font-reorder");
     let mut cx = TestAppContext::single();
@@ -1101,7 +1101,9 @@ fn settings_segmented_choice_and_select_fallback_share_draft_and_cancel() {
     let panel = app.read_with(vcx, |app, _| app.settings_panel.clone());
     let select = panel.read_with(vcx, |panel, _| panel.selects.field(&id.into()).unwrap());
     select.update(vcx, |_, cx| {
-        cx.emit(zzclawterm_ui::ZzClawSelectEvent::Changed(Some("none".into())))
+        cx.emit(zzclawterm_ui::ZzClawSelectEvent::Changed(Some(
+            "none".into(),
+        )))
     });
     for _ in 0..3 {
         draw(&app, vcx);
@@ -1573,7 +1575,10 @@ fn theme_manager_can_render_browsing_editing_and_unsaved_navigation() {
     vcx.update(|_, cx| assert!(!app.read(cx).settings.theme_designer().open));
 }
 
-fn assert_theme_manager_stays_side_by_side(app: &Entity<ZzClawTermApp>, vcx: &mut VisualTestContext) {
+fn assert_theme_manager_stays_side_by_side(
+    app: &Entity<ZzClawTermApp>,
+    vcx: &mut VisualTestContext,
+) {
     for width in [640., 849., 850., 1000., 640.] {
         vcx.simulate_resize(gpui::size(px(width), px(480.)));
         draw(app, vcx);

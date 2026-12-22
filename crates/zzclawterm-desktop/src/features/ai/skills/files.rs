@@ -1,8 +1,8 @@
-use zzclawterm_core::ai::skills::{MAX_BYTES, Skill, valid_name};
 use std::fs::{self, File};
 use std::io::{Read, Write};
 use std::path::Path;
 use tempfile::NamedTempFile;
+use zzclawterm_core::ai::skills::{MAX_BYTES, Skill, valid_name};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Error {
@@ -118,8 +118,8 @@ pub(super) fn change(
 #[cfg(test)]
 mod tests {
     use super::{Error, change, scan};
-    use zzclawterm_core::ai::skills::Skill;
     use std::fs;
+    use zzclawterm_core::ai::skills::Skill;
     #[test]
     fn writes_reject_conflicts_and_delete_only_the_document() {
         let temp = tempfile::tempdir().unwrap();

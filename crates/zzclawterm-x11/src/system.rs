@@ -1,11 +1,11 @@
 use crate::process::OwnedChild;
-use zzclawterm_core::x11::{X11Connection, X11Endpoint, X11Error, X11Mode};
 use std::io::{Read, Write};
 use std::net::{TcpStream, ToSocketAddrs};
 use std::process::{Command, Stdio};
 use std::sync::mpsc;
 use std::time::{Duration, Instant};
 use zeroize::Zeroizing;
+use zzclawterm_core::x11::{X11Connection, X11Endpoint, X11Error, X11Mode};
 
 const TIMEOUT: Duration = Duration::from_secs(2);
 

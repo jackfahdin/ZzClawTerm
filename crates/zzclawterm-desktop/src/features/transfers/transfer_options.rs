@@ -16,7 +16,9 @@ impl ZzClawTermApp {
 
 pub(in crate::features) fn path_options(
     policy: zzclawterm_files::sftp_transfer_types::SftpDuplicatePolicy,
-    resolver: Option<std::sync::Arc<dyn zzclawterm_files::sftp_transfer_types::SftpDuplicateResolver>>,
+    resolver: Option<
+        std::sync::Arc<dyn zzclawterm_files::sftp_transfer_types::SftpDuplicateResolver>,
+    >,
     transfer: SftpTransferOptions,
 ) -> zzclawterm_files::sftp_transfer_types::SftpPathTransferOptions {
     zzclawterm_files::sftp_transfer_types::SftpPathTransferOptions::new(policy, resolver, transfer)

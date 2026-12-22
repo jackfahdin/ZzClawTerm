@@ -1,10 +1,10 @@
 //! Real interactive Bash, using the same queued writer as the application.
 #![cfg(unix)]
+use std::time::{Duration, Instant};
 use zzclawterm_core::AiExecutionProfile;
 use zzclawterm_core::agent_capture::build_agent_capture_command;
 use zzclawterm_terminal::agent_capture::{AgentCapturedOutput, AgentOutputCaptureProcessor};
 use zzclawterm_transport::{LocalSessionConfig, SessionEvent, SessionManager};
-use std::time::{Duration, Instant};
 
 fn receive(
     manager: &SessionManager,

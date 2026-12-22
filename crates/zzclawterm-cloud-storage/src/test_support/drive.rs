@@ -2,8 +2,8 @@
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
 
-use zzclawterm_core::cloud_sync::credentials::DriveProvider;
 use serde_json::{Value, json};
+use zzclawterm_core::cloud_sync::credentials::DriveProvider;
 
 use crate::test_support::http::{Reply, Request, Server};
 

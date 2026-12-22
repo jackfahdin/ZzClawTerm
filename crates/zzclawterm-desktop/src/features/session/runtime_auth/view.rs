@@ -1,11 +1,11 @@
 use gpui::{AnyElement, Context, FontWeight, KeyDownEvent, SharedString, div, prelude::*, px, rgb};
+use rust_i18n::t;
 use zzclawterm_transport::SshCredentialPromptReason;
 use zzclawterm_transport::ssh_authentication::{SshAuthMessages, SshAuthenticationMethod};
 use zzclawterm_ui::{
-    ZzClawButton, ZzClawButtonVariant, ZzClawCheckbox, ZzClawScrollArea, ZzClawSelect, ZzClawSelectOption,
-    ZzClawTabItem, ZzClawTabs,
+    ZzClawButton, ZzClawButtonVariant, ZzClawCheckbox, ZzClawScrollArea, ZzClawSelect,
+    ZzClawSelectOption, ZzClawTabItem, ZzClawTabs,
 };
-use rust_i18n::t;
 
 use super::state::{AuthMethod, SaveDestination};
 use crate::features::root::SSH_AUTH_OVERLAY_PADDING_PX;

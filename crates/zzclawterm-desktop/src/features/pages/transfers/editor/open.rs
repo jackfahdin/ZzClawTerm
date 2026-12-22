@@ -7,12 +7,12 @@ use crate::models::{
     TransferJobResult, TransferJobState, TransferJobStatus, TransferUnknownFileState,
 };
 use gpui::{Context, Window};
+use std::path::Path;
 use zzclawterm_core::AiCustomActionConfig;
 use zzclawterm_files::remote_file::RemoteTextGeneration;
 use zzclawterm_files::sftp::{
     SFTP_TRANSFER_CANCELLED, SftpFileEntry, SftpFileType, SftpTransferControl,
 };
-use std::path::Path;
 
 impl ZzClawTermApp {
     pub(in crate::features) fn enabled_transfer_file_ai_actions_for_entry(
@@ -616,8 +616,8 @@ mod tests {
     use crate::features::pages::transfers::editor::workspace::{
         ExternalEditTestCleanup, prepare_external_edit_workspace,
     };
-    use zzclawterm_files::sftp::{SFTP_TRANSFER_CANCELLED, SftpTransferControl};
     use std::cell::Cell;
+    use zzclawterm_files::sftp::{SFTP_TRANSFER_CANCELLED, SftpTransferControl};
 
     #[test]
     fn failed_workspace_preparation_never_downloads_or_launches() {

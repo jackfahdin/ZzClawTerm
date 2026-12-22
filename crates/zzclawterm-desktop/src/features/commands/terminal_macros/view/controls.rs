@@ -1,7 +1,7 @@
 use gpui::{AnyElement, Context, IntoElement, div, prelude::*, px, rgb};
+use rust_i18n::t;
 use zzclawterm_core::terminal_macro::runner::PauseReason;
 use zzclawterm_ui::ZzClawButtonVariant;
-use rust_i18n::t;
 
 use super::button;
 use crate::features::ZzClawTermApp;

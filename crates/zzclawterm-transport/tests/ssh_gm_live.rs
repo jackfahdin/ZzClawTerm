@@ -1,12 +1,12 @@
 //! Opt-in interoperability probe for scripts/test/ssh-gm/run.py.
+use std::sync::Arc;
+use std::time::Duration;
 use zzclawterm_transport::ssh_execution::exec_ssh_command;
 use zzclawterm_transport::{
     SshAlgorithmMode, SshAlgorithmPreferences, SshHostKey, SshHostKeyDecision, SshHostKeyVerifier,
     SshKeyAuthConfig, SshSessionConfig, supported_ssh_algorithms,
     validate_ssh_algorithm_preferences,
 };
-use std::sync::Arc;
-use std::time::Duration;
 
 struct PinnedFixtureKey(String, String);
 
@@ -106,8 +106,11 @@ async fn openeuler_explicit_gm_password_and_sm2_keys() {
             assert!(public.starts_with("sm2 "));
             connection.key_auth = Some(SshKeyAuthConfig {
                 key_data: std::env::var(variable).unwrap().into(),
-                passphrase: (auth == "encrypted")
-                    .then(|| std::env::var("ZZCLAWTERM_GM_KEY_PASSPHRASE").unwrap().into()),
+                passphrase: (auth == "encrypted").then(|| {
+                    std::env::var("ZZCLAWTERM_GM_KEY_PASSPHRASE")
+                        .unwrap()
+                        .into()
+                }),
                 cert_data: None,
             });
         }
@@ -152,9 +155,9 @@ async fn openeuler_explicit_gm_password_and_sm2_keys() {
 #[test]
 #[ignore = "requires disposable openEuler SSH fixture; use scripts/test/ssh-gm/run.py"]
 fn gm_terminal_and_exec_share_a_connection_across_rekey() {
+    use std::time::Instant;
     use zzclawterm_transport::ssh_execution::SshExecService;
     use zzclawterm_transport::{SessionEvent, SessionManager, open_ssh_multiplex_handle};
-    use std::time::Instant;
     let mut gm = config("ZZCLAWTERM_GM_PORT");
     gm.host_key_verifier = Some(Arc::new(PinnedFixtureKey(
         "sm2".into(),

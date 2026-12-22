@@ -5,11 +5,11 @@ use super::frame_search::{TerminalFrameSearchKey, TerminalFrameSearchPurpose};
 use super::frame_worker::TerminalFrameSession;
 use super::{TerminalSelection, TerminalSelectionTextError};
 use futures::channel::oneshot;
-use zzclawterm_core::ActionLinksMatcherSettings;
-use zzclawterm_recording::pipeline::ExecutionRecordingEvent;
 use std::collections::{HashSet, VecDeque};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Condvar, Mutex};
+use zzclawterm_core::ActionLinksMatcherSettings;
+use zzclawterm_recording::pipeline::ExecutionRecordingEvent;
 
 #[derive(Clone, Copy)]
 pub(super) struct TerminalFrameScrollTarget {

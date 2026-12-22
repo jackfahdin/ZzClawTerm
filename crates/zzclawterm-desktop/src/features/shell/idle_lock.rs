@@ -29,8 +29,8 @@ mod tests {
     use crate::features::test_support::app_with_visible_local_session;
     use crate::test_support::{TestAppCleanup, TestConfigDir};
     use gpui::{AppContext as _, EmptyView, TestAppContext, px, size};
-    use zzclawterm_core::{AppRuntime, RuntimeMode, WorkspaceId};
     use std::time::Duration;
+    use zzclawterm_core::{AppRuntime, RuntimeMode, WorkspaceId};
 
     #[test]
     fn settings_preview_and_cancel_update_the_global_policy_without_render_polling() {

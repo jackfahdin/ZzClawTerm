@@ -1,8 +1,8 @@
 //! MTP object navigation and Local ↔ MTP copy policy; no presentation dependencies.
 use crate::sftp::{RemoteFilePath, SftpFileEntry, SftpFileProperties, SftpFileType};
+use std::sync::Arc;
 use zzclawterm_android::mtp::{Client, Entry, ErrorCode, ObjectId};
 use zzclawterm_core::models::android::mtp::MtpObjectRef;
-use std::sync::Arc;
 
 pub mod copy;
 #[derive(Debug)]

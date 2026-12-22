@@ -12,10 +12,10 @@ use gpui::{
     Bounds, Context, IntoElement, Pixels, Point, SharedString, anchored, deferred, div, px, rgb,
     rgba, svg,
 };
-use zzclawterm_core::{Group, natural_compare};
-use zzclawterm_ui::{ZzClawInput, ZzClawScrollArea};
 use std::borrow::Cow;
 use std::collections::{HashMap, HashSet};
+use zzclawterm_core::{Group, natural_compare};
+use zzclawterm_ui::{ZzClawInput, ZzClawScrollArea};
 
 pub(super) fn connection_group_path_label(groups: &[Group], group_id: &str) -> Option<String> {
     let mut parts = Vec::new();

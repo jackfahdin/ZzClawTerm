@@ -2,11 +2,11 @@ use super::{normalized_transfer_browser_path, remote_file_name, remote_parent_pa
 use crate::features::ZzClawTermApp;
 use crate::models::{TransferBrowserNavigationSnapshot, TransferBrowserSessionCacheState};
 use gpui::{Context, Window};
+use rust_i18n::t;
+use std::collections::VecDeque;
 use zzclawterm_files::file_browser::navigation::remote_ancestor_selection;
 use zzclawterm_files::file_browser::{FileBrowserBackendKind, file_browser_parent};
 use zzclawterm_files::sftp::{RemoteFilePath, SftpFileEntry};
-use rust_i18n::t;
-use std::collections::VecDeque;
 
 #[cfg(test)]
 mod tests;

@@ -1,8 +1,8 @@
 //! Deliberately separate from ConnectionStore and its sync/backup document catalog.
-use zzclawterm_core::plugins::preferences::PluginPreferences;
-use zzclawterm_core::plugins::{ErrorCode, PluginError, PluginResult};
 use redb::{Database, ReadableDatabase, TableDefinition};
 use std::path::Path;
+use zzclawterm_core::plugins::preferences::PluginPreferences;
+use zzclawterm_core::plugins::{ErrorCode, PluginError, PluginResult};
 
 const PREFERENCES: TableDefinition<&str, &str> = TableDefinition::new("plugin_preferences_v1");
 const MAX_PREFERENCES_BYTES: usize = 2 * 1024 * 1024;
@@ -67,12 +67,12 @@ mod tests {
     use crate::plugin_preferences::{PREFERENCES, PluginPreferenceStore};
     use crate::portable_codec::{decode_raw_portable_snapshot, encode_raw_portable_snapshot};
     use crate::storage::ConnectionStore;
+    use redb::{Database, ReadableDatabase};
+    use std::fs;
     use zzclawterm_core::models::quick_commands::QuickCommandsConfig;
     use zzclawterm_core::plugins::preferences::{PluginPreference, PluginPreferences};
     use zzclawterm_core::portable_snapshot::PortableSnapshotKind;
     use zzclawterm_core::test_support::TestTempDir;
-    use redb::{Database, ReadableDatabase};
-    use std::fs;
 
     #[test]
     fn plugin_preferences_and_packages_stay_out_of_backup_and_cloud_sync() {

@@ -1,6 +1,6 @@
+use std::path::PathBuf;
 use zzclawterm_core::DiagnosticsExportInfo;
 use zzclawterm_store::ConfigBackupInfo;
-use std::path::PathBuf;
 
 #[derive(Clone, Default, PartialEq, Eq)]
 pub(crate) struct GithubGistAuthState {

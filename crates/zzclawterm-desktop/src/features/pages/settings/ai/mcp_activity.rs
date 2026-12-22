@@ -2,8 +2,8 @@ use crate::features::formatting::format_ai_message_time;
 use crate::features::mcp::activity::model::{ActivityOutcome, ActivityTarget, PAGE_SIZE};
 use crate::features::pages::settings::panel::SettingsPanel;
 use gpui::{Context, IntoElement, div, prelude::*, px, rgb};
-use zzclawterm_ui::{ZzClawButton, ZzClawScrollable, ZzClawSelectOption};
 use rust_i18n::t;
+use zzclawterm_ui::{ZzClawButton, ZzClawScrollable, ZzClawSelectOption};
 
 fn target_label(target: &ActivityTarget) -> String {
     match &target.name {

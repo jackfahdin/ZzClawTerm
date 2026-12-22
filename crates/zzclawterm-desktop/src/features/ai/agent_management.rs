@@ -2,15 +2,15 @@
 use super::helper_resolver::resolve_mcp_helper;
 use crate::thread_owner::spawn_joinable;
 use futures::channel::mpsc::{UnboundedReceiver, UnboundedSender, unbounded};
-use zzclawterm_agent_client::acp::{AgentError, AgentEvent, AgentOperation};
-use zzclawterm_core::ai::external_agents::ExternalAgentProfile;
-use zzclawterm_store::StoreBlockingClient;
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, mpsc};
 use std::thread::JoinHandle;
 use std::time::Duration;
+use zzclawterm_agent_client::acp::{AgentError, AgentEvent, AgentOperation};
+use zzclawterm_core::ai::external_agents::ExternalAgentProfile;
+use zzclawterm_store::StoreBlockingClient;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(in crate::features) enum AcpProfileProblem {

@@ -1,8 +1,3 @@
-use zzclawterm_files::remote_file::{RemoteFileBackendKind, RemoteFileService};
-use zzclawterm_files::sftp::sudo::{FileAccessMode, SftpSudoGrant};
-use zzclawterm_transport::{
-    SshHostKey, SshHostKeyDecision, SshHostKeyVerifier, SshSessionConfig, open_ssh_multiplex_handle,
-};
 use russh::keys::ssh_key::private::{Ed25519Keypair, KeypairData};
 use russh::{ChannelId, server};
 use russh_sftp::protocol::{
@@ -14,6 +9,11 @@ use std::sync::{
     atomic::{AtomicBool, AtomicUsize, Ordering},
 };
 use std::time::Duration;
+use zzclawterm_files::remote_file::{RemoteFileBackendKind, RemoteFileService};
+use zzclawterm_files::sftp::sudo::{FileAccessMode, SftpSudoGrant};
+use zzclawterm_transport::{
+    SshHostKey, SshHostKeyDecision, SshHostKeyVerifier, SshSessionConfig, open_ssh_multiplex_handle,
+};
 
 #[derive(Default)]
 struct Counts {
@@ -255,8 +255,8 @@ async fn peer() -> (SshSessionConfig, Arc<Counts>, tokio::task::JoinHandle<()>) 
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn background_exec_cancellation_preserves_concurrent_sftp_on_the_same_transport() {
-    use zzclawterm_transport::ssh_execution::streaming::{SshExecEvent, stream_ssh_command};
     use tokio_util::sync::CancellationToken;
+    use zzclawterm_transport::ssh_execution::streaming::{SshExecEvent, stream_ssh_command};
 
     let (config, counts, peer) = peer().await;
     let dial = config.clone();

@@ -1,11 +1,11 @@
 //! One retained editor per note; moving its host never reloads its document.
 use gpui::{App, AppContext as _, Context, Entity, IntoElement, Window, div, prelude::*};
-use zzclawterm_core::{NoteDocument, NoteNodeKind};
-use zzclawterm_store::{StoreDomain, store_request};
-use zzclawterm_ui::{ZzClawButton, ZzClawDialogWindowExt, ZzClawWindowHandle, zzclaw_root};
 use rust_i18n::t;
 use std::cell::Cell;
 use std::rc::Rc;
+use zzclawterm_core::{NoteDocument, NoteNodeKind};
+use zzclawterm_store::{StoreDomain, store_request};
+use zzclawterm_ui::{ZzClawButton, ZzClawDialogWindowExt, ZzClawWindowHandle, zzclaw_root};
 
 use super::editor::{NoteCloseBlock, NoteEditor};
 use crate::features::ZzClawTermApp;
@@ -467,16 +467,15 @@ impl ZzClawTermApp {
                 .justify_end()
                 .gap_2()
                 .child(
-                    ZzClawButton::new("note-close-cancel", t!("common.cancel").to_string()).on_click(
-                        move |_, window, cx| {
+                    ZzClawButton::new("note-close-cancel", t!("common.cancel").to_string())
+                        .on_click(move |_, window, cx| {
                             cancel_handled.set(true);
                             window.close_zzclaw_dialog(cx);
                             cancel_editor.update(cx, |editor, cx| {
                                 editor.release_close_prompt();
                                 editor.cancel_close(cx);
                             });
-                        },
-                    ),
+                        }),
                 )
                 .child(
                     ZzClawButton::new(
@@ -507,15 +506,18 @@ impl ZzClawTermApp {
                 ),
                 NoteCloseBlock::Conflict => actions
                     .child(
-                        ZzClawButton::new("note-close-overwrite", t!("notes.overwrite").to_string())
-                            .on_click(move |_, window, cx| {
-                                primary_handled.set(true);
-                                window.close_zzclaw_dialog(cx);
-                                primary_editor.update(cx, |editor, cx| {
-                                    editor.release_close_prompt();
-                                    editor.save_now(true, cx);
-                                });
-                            }),
+                        ZzClawButton::new(
+                            "note-close-overwrite",
+                            t!("notes.overwrite").to_string(),
+                        )
+                        .on_click(move |_, window, cx| {
+                            primary_handled.set(true);
+                            window.close_zzclaw_dialog(cx);
+                            primary_editor.update(cx, |editor, cx| {
+                                editor.release_close_prompt();
+                                editor.save_now(true, cx);
+                            });
+                        }),
                     )
                     .child(
                         ZzClawButton::new("note-close-save-copy", t!("notes.saveCopy").to_string())

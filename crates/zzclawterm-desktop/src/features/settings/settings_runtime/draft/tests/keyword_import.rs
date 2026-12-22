@@ -2,9 +2,9 @@ use super::{app, finish_settings_apply};
 use crate::features::ZzClawTermApp;
 use crate::test_support::{TestAppCleanup, TestConfigDir};
 use gpui::{Entity, TestAppContext};
+use std::time::{Duration, Instant};
 use zzclawterm_core::KeywordHighlightConfig;
 use zzclawterm_store::StoreDomain;
-use std::time::{Duration, Instant};
 
 const RULES: &str = r##"[{"id":"imported","name":"Imported","patterns":["fatal"],"color_dark":"#ff7b72","color_light":"#cf222e","enabled":true}]"##;
 

@@ -5,11 +5,11 @@ use super::{CapabilityCaller, CapabilityRequest};
 use crate::features::ZzClawTermApp;
 use crate::features::mcp::server::rpc_failure;
 use gpui::Context;
+use serde_json::Value;
+use std::time::Instant;
 use zzclawterm_core::ai::sanitize_ai_diagnostic;
 use zzclawterm_core::capabilities::CapabilityScopeSnapshot;
 use zzclawterm_mcp_protocol::{OutputReadArgs, SessionArgs, TerminalRecentOutputArgs, tool};
-use serde_json::Value;
-use std::time::Instant;
 
 impl ZzClawTermApp {
     pub(in crate::features) fn dispatch_capability_request(

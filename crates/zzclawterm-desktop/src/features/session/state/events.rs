@@ -4,8 +4,8 @@ use super::SessionFeatureState;
 use super::start::SessionStartTabPlacement;
 use crate::models::{SessionEventBridgeDrain, SessionEventBridgeStats, SessionRuntimeMetadata};
 use futures::channel::mpsc::UnboundedReceiver;
-use zzclawterm_transport::SessionEvent;
 use std::collections::VecDeque;
+use zzclawterm_transport::SessionEvent;
 
 #[derive(Default)]
 pub(super) struct SessionEventQueueState {

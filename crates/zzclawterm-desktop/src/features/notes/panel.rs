@@ -7,12 +7,12 @@ use gpui::{
     uniform_list,
 };
 
+use rust_i18n::t;
 use zzclawterm_core::NoteNodeKind;
 use zzclawterm_ui::{
-    ZzClawButton, ZzClawButtonVariant, ZzClawContextMenu, ZzClawDropdownMenu, ZzClawInputEvent, ZzClawInputState,
-    ZzClawMenuItem, ZzClawScrollable as _, ZzClawSearchInput,
+    ZzClawButton, ZzClawButtonVariant, ZzClawContextMenu, ZzClawDropdownMenu, ZzClawInputEvent,
+    ZzClawInputState, ZzClawMenuItem, ZzClawScrollable as _, ZzClawSearchInput,
 };
-use rust_i18n::t;
 
 use crate::features::{ZzClawTermApp, view_widgets::mono_icon};
 
@@ -49,7 +49,8 @@ impl NotesPanel {
                 cx.notify();
             },
         );
-        let search_subscription = cx.subscribe(&search, |_, _, _: &ZzClawInputEvent, cx| cx.notify());
+        let search_subscription =
+            cx.subscribe(&search, |_, _, _: &ZzClawInputEvent, cx| cx.notify());
         let rename_subscription = cx.subscribe(&rename, |this, _, event: &ZzClawInputEvent, cx| {
             if let ZzClawInputEvent::Submitted(value) | ZzClawInputEvent::Blurred(value) = event {
                 let value = value.clone();
@@ -444,7 +445,9 @@ fn toolbar_button(
         .rounded_sm()
         .cursor_pointer()
         .hover(move |this| this.bg(rgb(palette.hover)))
-        .tooltip(move |window, cx| zzclawterm_ui::ZzClawTooltip::new(tooltip.clone()).build(window, cx))
+        .tooltip(move |window, cx| {
+            zzclawterm_ui::ZzClawTooltip::new(tooltip.clone()).build(window, cx)
+        })
         .on_click(move |_, _, cx| {
             if let Some(app) = app.upgrade() {
                 app.update(cx, |app, cx| action(app, cx));
@@ -463,7 +466,9 @@ fn note_row(
     context_target: Rc<RefCell<Option<String>>>,
     _cx: &mut Context<NotesPanel>,
 ) -> gpui::AnyElement {
-    use zzclawterm_notes_gpui::tree::{CanMoveHandler, TreeAction, TreeActionHandler, TreeHandlers};
+    use zzclawterm_notes_gpui::tree::{
+        CanMoveHandler, TreeAction, TreeActionHandler, TreeHandlers,
+    };
     let move_app = app.clone();
     let can_move: CanMoveHandler = Rc::new(move |id, parent, cx| {
         move_app

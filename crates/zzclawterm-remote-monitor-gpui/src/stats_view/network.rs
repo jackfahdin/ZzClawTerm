@@ -4,13 +4,13 @@ use crate::actions::RemoteMonitorAction;
 use gpui::{
     Context, Entity, FontWeight, Hsla, IntoElement, ScrollHandle, div, prelude::*, px, rgb,
 };
+use rust_i18n::t;
 use zzclawterm_remote_ops::stats::{NetworkInfo, NetworkRateStatus};
 use zzclawterm_ui::plot::{ZzClawLinePlot, ZzClawLineSeries};
 use zzclawterm_ui::{
-    ZZCLAW_FORM_CONTROL_HEIGHT_PX, ZzClawCollapsible, ZzClawScrollable, ZzClawSelect, ZzClawSelectState,
-    ZzClawTooltip,
+    ZZCLAW_FORM_CONTROL_HEIGHT_PX, ZzClawCollapsible, ZzClawScrollable, ZzClawSelect,
+    ZzClawSelectState, ZzClawTooltip,
 };
-use rust_i18n::t;
 
 use super::{format_resource_rate, resource_section_card_with_action};
 use crate::panels::RemoteMonitorPanel;

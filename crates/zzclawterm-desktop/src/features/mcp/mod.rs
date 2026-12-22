@@ -11,8 +11,8 @@ use super::ZzClawTermApp;
 use super::ai::{McpHelperStatus, mcp_helper_status};
 use futures::StreamExt;
 use gpui::Context;
-use zzclawterm_core::{CapabilityScope, ExternalMcpSessionScope, ExternalMcpSettings};
 use std::collections::HashMap;
+use zzclawterm_core::{CapabilityScope, ExternalMcpSessionScope, ExternalMcpSettings};
 
 pub(in crate::features) use zzclawterm_core::capabilities::AgentApprovalDecision as McpApprovalDecision;
 
@@ -476,12 +476,12 @@ impl ZzClawTermApp {
 mod tests {
     use std::collections::HashMap;
 
+    use serde_json::Value;
     use zzclawterm_core::{
         AiPermissionMode, CapabilityAccess, CapabilityScope, ConnectionType, Group, PolicyDecision,
         decide_policy,
     };
     use zzclawterm_mcp_protocol::{RpcError, tool};
-    use serde_json::Value;
 
     use super::server::rpc_failure;
     use super::{McpApprovalDecision, McpApprovalOutcome, McpApprovalRequest, McpHostFeatureState};

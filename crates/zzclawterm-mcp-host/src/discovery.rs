@@ -103,9 +103,9 @@ fn atomic_replace(source: &Path, destination: &Path) -> std::io::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::{DiscoveryPermissions, DiscoveryStore};
-    use zzclawterm_mcp_protocol::DiscoveryDocument;
     use std::path::Path;
     use std::sync::{Arc, Mutex};
+    use zzclawterm_mcp_protocol::DiscoveryDocument;
 
     #[derive(Default)]
     struct Permissions {

@@ -2,8 +2,8 @@
 //!
 //! Pure checks only: the directory probe is passed in because it is IO.
 
-use zzclawterm_core::models::networktools::HTTP_MAX_CONNECTIONS_LIMIT;
 use rust_i18n::t;
+use zzclawterm_core::models::networktools::HTTP_MAX_CONNECTIONS_LIMIT;
 
 /// Per-field validation messages. `None` means the field is valid.
 #[derive(Default, Clone)]

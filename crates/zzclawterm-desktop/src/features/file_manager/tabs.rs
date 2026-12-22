@@ -4,9 +4,9 @@ use super::workspace::{FileManagerSeed, FileManagerWorkspace};
 use crate::features::ZzClawTermApp;
 use crate::models::{NavItem, PanelSide, WorkspaceTabId};
 use gpui::{Context, div, prelude::*};
+use rust_i18n::t;
 use zzclawterm_core::{FileManagerPaneRestore, FileManagerPaneSide, FileManagerSourceRestore};
 use zzclawterm_files::sftp::RemoteFilePath;
-use rust_i18n::t;
 
 impl ZzClawTermApp {
     pub(in crate::features) fn open_file_manager_tab(
@@ -623,7 +623,8 @@ impl ZzClawTermApp {
         let Some(metadata) = self.session.metadata(id) else {
             return false;
         };
-        metadata.ssh_runtime_mode() == Some(zzclawterm_core::models::ssh_runtime::SshRuntimeMode::Sftp)
+        metadata.ssh_runtime_mode()
+            == Some(zzclawterm_core::models::ssh_runtime::SshRuntimeMode::Sftp)
             || matches!(
                 metadata.launch_config,
                 crate::models::SessionLaunchConfig::Ftp(_)

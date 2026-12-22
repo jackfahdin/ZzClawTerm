@@ -9,9 +9,9 @@ use crate::models::{
     TransferJobState, TransferJobStatus,
 };
 use gpui::{Entity, VisualTestContext};
+use std::path::Path;
 use zzclawterm_files::file_browser::FileBrowserBackendKind;
 use zzclawterm_files::sftp::{RemoteFilePath, SftpFileType};
-use std::path::Path;
 
 fn prepare_tree(
     app: &Entity<ZzClawTermApp>,

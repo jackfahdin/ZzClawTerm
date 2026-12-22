@@ -6,12 +6,12 @@ use gpui::{
     AnyElement, App, ClickEvent, Context, FontWeight, IntoElement, KeyDownEvent, SharedString,
     Window, div, list, prelude::*, px, rgb, rgba, svg,
 };
-use zzclawterm_recording::recording::{RecordingMode, RecordingStatus, RecordingStatusState};
-use zzclawterm_transport::SessionInfo;
-use zzclawterm_ui::{ZzClawDropdownMenu, ZzClawMenuItem, ZzClawScrollable, ZzClawSearchInput};
 use rust_i18n::t;
 use std::sync::Arc;
 use std::time::Instant;
+use zzclawterm_recording::recording::{RecordingMode, RecordingStatus, RecordingStatusState};
+use zzclawterm_transport::SessionInfo;
+use zzclawterm_ui::{ZzClawDropdownMenu, ZzClawMenuItem, ZzClawScrollable, ZzClawSearchInput};
 
 #[derive(Clone)]
 struct RecordingSessionPanelRow {
@@ -167,20 +167,21 @@ impl ZzClawTermApp {
                     .flex()
                     .items_center()
                     .gap_2()
-                    .child(div().relative().flex_1().min_w_0().child(
-                        ZzClawSearchInput::new("recording-session-search", &search_field).on_key_down(
-                            cx.listener(|this, event: &KeyDownEvent, _, cx| {
-                                if event.keystroke.key == "escape" {
-                                    cx.stop_propagation();
-                                    this.recording.clear_search_draft();
-                                    this.reset_text_input("recording.search", "", cx);
-                                    this.shell
-                                        .set_status(t!("recording.searchCleared").to_string());
-                                    cx.notify();
-                                }
-                            }),
+                    .child(
+                        div().relative().flex_1().min_w_0().child(
+                            ZzClawSearchInput::new("recording-session-search", &search_field)
+                                .on_key_down(cx.listener(|this, event: &KeyDownEvent, _, cx| {
+                                    if event.keystroke.key == "escape" {
+                                        cx.stop_propagation();
+                                        this.recording.clear_search_draft();
+                                        this.reset_text_input("recording.search", "", cx);
+                                        this.shell
+                                            .set_status(t!("recording.searchCleared").to_string());
+                                        cx.notify();
+                                    }
+                                })),
                         ),
-                    )),
+                    ),
             )
             .child(
                 div()
@@ -302,7 +303,8 @@ impl ZzClawTermApp {
                     }))
                     .when(is_recording, |this| {
                         this.tooltip(move |window, cx| {
-                            zzclawterm_ui::ZzClawTooltip::new(status_label.clone()).build(window, cx)
+                            zzclawterm_ui::ZzClawTooltip::new(status_label.clone())
+                                .build(window, cx)
                         })
                     }),
             )
@@ -460,12 +462,14 @@ impl ZzClawTermApp {
                 ),
             ] {
                 let session_id = session_id.to_string();
-                items.push(ZzClawMenuItem::action(label).icon(icon).on_click(cx.listener(
-                    move |this, _, _, cx| {
-                        cx.stop_propagation();
-                        this.start_recording_for_session(&session_id, mode, cx);
-                    },
-                )));
+                items.push(
+                    ZzClawMenuItem::action(label)
+                        .icon(icon)
+                        .on_click(cx.listener(move |this, _, _, cx| {
+                            cx.stop_propagation();
+                            this.start_recording_for_session(&session_id, mode, cx);
+                        })),
+                );
             }
         }
         let save_session_id = session_id.to_string();
@@ -583,7 +587,9 @@ fn recording_action_svg_button(
                 .path(icon_path)
                 .text_color(color),
         )
-        .tooltip(move |window, cx| zzclawterm_ui::ZzClawTooltip::new(tooltip.clone()).build(window, cx))
+        .tooltip(move |window, cx| {
+            zzclawterm_ui::ZzClawTooltip::new(tooltip.clone()).build(window, cx)
+        })
         .on_click(move |event, window, cx| {
             if enabled {
                 on_click(event, window, cx);

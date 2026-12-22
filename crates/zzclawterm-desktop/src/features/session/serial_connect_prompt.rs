@@ -7,10 +7,10 @@
 //! `SerialConnectSelection` on the pending start.
 
 use gpui::{Context, Window};
+use rust_i18n::t;
 use zzclawterm_core::SavedConnection;
 use zzclawterm_core::models::connection::SerialConnectPrompt;
 use zzclawterm_ui::ZzClawDialogWindowExt as _;
-use rust_i18n::t;
 
 use crate::features::ZzClawTermApp;
 use crate::features::session::SessionStartFocusTarget;

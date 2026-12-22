@@ -221,7 +221,8 @@ impl ZzClawTermApp {
                         }
                     }
                     hosts.retain(|host| !host.is_closed());
-                    let retained = zzclawterm_windows_rdp::maintain_retired(std::time::Instant::now());
+                    let retained =
+                        zzclawterm_windows_rdp::maintain_retired(std::time::Instant::now());
                     if retained != 0 {
                         tracing::warn!(
                             count = retained,
@@ -362,7 +363,9 @@ impl ZzClawTermApp {
         }
     }
 
-    pub(in crate::features) fn store_blocking_client(&self) -> zzclawterm_store::StoreBlockingClient {
+    pub(in crate::features) fn store_blocking_client(
+        &self,
+    ) -> zzclawterm_store::StoreBlockingClient {
         self.store_blocking.clone()
     }
 
@@ -513,10 +516,10 @@ mod tests {
         cx: &mut TestAppContext,
     ) {
         use crate::models::{BottomPanelMode, NavItem};
+        use serde_json::json;
         use zzclawterm_core::models::workspace_layout::{
             BaseLayoutMode, WorkspaceLayoutProfiles, WorkspacePanelLayout,
         };
-        use serde_json::json;
 
         let directory = TestTempDir::new("zzclawterm-focus-layout-future-save");
         let app = app_with_visible_local_session(cx, directory.path(), "focus-future");

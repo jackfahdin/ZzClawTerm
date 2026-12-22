@@ -1,7 +1,9 @@
-use zzclawterm_files::file_browser::{FileBrowserBackendKind, file_browser_name, file_browser_parent};
+use rust_i18n::t;
+use zzclawterm_files::file_browser::{
+    FileBrowserBackendKind, file_browser_name, file_browser_parent,
+};
 use zzclawterm_files::sftp::{RemoteFilePath, SftpFileEntry};
 use zzclawterm_ui::file_navigation::Breadcrumb;
-use rust_i18n::t;
 pub fn breadcrumbs(
     kind: FileBrowserBackendKind,
     path: &RemoteFilePath,

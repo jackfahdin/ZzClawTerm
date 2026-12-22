@@ -4,10 +4,10 @@ use crate::models::{
     TransferJobStatus,
 };
 use futures::channel::mpsc::unbounded;
-use zzclawterm_files::sftp::SftpTransferControl;
 use std::collections::HashSet;
 use std::sync::mpsc;
 use std::time::Duration;
+use zzclawterm_files::sftp::SftpTransferControl;
 
 fn job(id: &str, upload: bool) -> TransferJobState {
     TransferJobState {

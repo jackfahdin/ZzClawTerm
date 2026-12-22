@@ -76,7 +76,8 @@ impl ZzClawTermApp {
                 title,
                 elements,
             } => {
-                let key = zzclawterm_core::plugins::management::PluginKey::Wasm(context.plugin_id());
+                let key =
+                    zzclawterm_core::plugins::management::PluginKey::Wasm(context.plugin_id());
                 // Updating an existing tool must not steal focus from another tab or input.
                 let detail = self
                     .plugins

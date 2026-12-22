@@ -55,7 +55,10 @@ fn app(cx: &mut TestAppContext, root: &Path) -> Entity<ZzClawTermApp> {
     app
 }
 
-fn window<'a>(cx: &'a mut TestAppContext, app: &Entity<ZzClawTermApp>) -> &'a mut VisualTestContext {
+fn window<'a>(
+    cx: &'a mut TestAppContext,
+    app: &Entity<ZzClawTermApp>,
+) -> &'a mut VisualTestContext {
     let app = app.clone();
     let (_, vcx) = cx.add_window_view({
         let app = app.clone();

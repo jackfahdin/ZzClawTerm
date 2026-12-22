@@ -1,10 +1,10 @@
 use gpui::{Context, KeyDownEvent, div, prelude::*, px, rgb};
+use rust_i18n::t;
 use zzclawterm_core::models::credentials::CredentialAuthSource;
 use zzclawterm_ui::{
-    ZzClawButton, ZzClawCheckbox, ZzClawInput, ZzClawPopover, ZzClawPopoverAlign, ZzClawPopoverPlacement,
-    ZzClawScrollable,
+    ZzClawButton, ZzClawCheckbox, ZzClawInput, ZzClawPopover, ZzClawPopoverAlign,
+    ZzClawPopoverPlacement, ZzClawScrollable,
 };
-use rust_i18n::t;
 
 use crate::features::{ZzClawTermApp, text_inputs::TextInputSetup};
 use crate::models::SecurityCredentialEditorState;
@@ -120,7 +120,8 @@ impl ZzClawTermApp {
                     .w_full()
                     .h(px(self.effective_ui_metrics().form_control_height()))
                     .child(
-                        ZzClawInput::new(&search).text_size(zzclawterm_ui::typography::UI_COMPACT_REMS),
+                        ZzClawInput::new(&search)
+                            .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS),
                     ),
             )
             .child(div().max_h(px(240.)).overflow_y_scrollbar().child(rows));

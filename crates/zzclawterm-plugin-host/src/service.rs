@@ -1,9 +1,5 @@
 use crate::manager::{CatalogSnapshot, Invocation, PluginManager, PreparedChange};
 use futures::channel::{mpsc as async_channel, oneshot};
-use zzclawterm_core::plugins::invocation::ActionInput;
-use zzclawterm_core::plugins::management::{InstallProgress, OperationPhase};
-use zzclawterm_core::plugins::{ErrorCode, PluginError, PluginResult};
-use zzclawterm_core::runtime::AppRuntime;
 use std::collections::{BTreeMap, VecDeque};
 use std::path::PathBuf;
 use std::sync::{
@@ -12,6 +8,10 @@ use std::sync::{
     mpsc::{self, Sender},
 };
 use std::thread::{self, JoinHandle};
+use zzclawterm_core::plugins::invocation::ActionInput;
+use zzclawterm_core::plugins::management::{InstallProgress, OperationPhase};
+use zzclawterm_core::plugins::{ErrorCode, PluginError, PluginResult};
+use zzclawterm_core::runtime::AppRuntime;
 
 #[derive(Clone)]
 pub enum PluginOperation {

@@ -2,6 +2,11 @@
 use crate::history::{CompletionEvent, CompletionHistoryRepository, HistoryAppend};
 use crate::user_specs::UserSpecLoader;
 use futures::channel::oneshot;
+use std::path::PathBuf;
+use std::sync::{
+    Arc, OnceLock,
+    atomic::{AtomicU64, Ordering},
+};
 use zzclawterm_core::completion::CompletionEngine;
 use zzclawterm_core::completion::history::TokenHistoryIndex;
 use zzclawterm_core::completion::matching::TextMatcher;
@@ -11,11 +16,6 @@ use zzclawterm_core::completion::types::{
 };
 use zzclawterm_core::completion::whole_history::WholeCommandHistoryIndex;
 use zzclawterm_core::models::quick_commands::{CommandHistoryEntry, QuickCommand};
-use std::path::PathBuf;
-use std::sync::{
-    Arc, OnceLock,
-    atomic::{AtomicU64, Ordering},
-};
 
 mod queue;
 

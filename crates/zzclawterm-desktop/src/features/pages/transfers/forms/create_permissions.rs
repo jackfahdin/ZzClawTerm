@@ -1,8 +1,8 @@
 use gpui::{
     Context, InteractiveElement as _, IntoElement, ParentElement as _, Styled as _, div, px, rgb,
 };
-use zzclawterm_ui::ZzClawCheckbox;
 use rust_i18n::t;
+use zzclawterm_ui::ZzClawCheckbox;
 
 use crate::features::{ZzClawTermApp, shell::gpui_code_font_family};
 use crate::models::TransferPermissionTarget;

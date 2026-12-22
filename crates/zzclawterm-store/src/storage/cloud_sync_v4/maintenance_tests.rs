@@ -1,7 +1,7 @@
+use redb::ReadableDatabase;
 use zzclawterm_core::sync_schema::encryption;
 use zzclawterm_core::test_support::TestTempDir;
 use zzclawterm_sync::protocol::PendingPublication;
-use redb::ReadableDatabase;
 
 use super::tests::{connection, enable, legacy_bytes, migration_record, prepared};
 use super::{EDITS, GENERATION, LOCAL_REPLICA_MIGRATION, MIGRATION_RECORDS, REPLICAS};

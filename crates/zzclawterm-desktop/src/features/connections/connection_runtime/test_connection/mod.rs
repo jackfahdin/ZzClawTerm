@@ -11,8 +11,6 @@ use crate::features::session::SshSessionConfigBuildContext;
 use crate::models::ConnectionKindTab;
 use errors::ConnectionTestError;
 use gpui::{Context, Window};
-use zzclawterm_core::SavedConnection;
-use zzclawterm_transport::connection_attempt::ConnectionAttempt;
 use runtime::{helper_available_beside_exe, needed_native_component, run_connection_test};
 use rust_i18n::t;
 use std::sync::{
@@ -20,6 +18,8 @@ use std::sync::{
     atomic::{AtomicBool, Ordering},
 };
 use std::time::Duration;
+use zzclawterm_core::SavedConnection;
+use zzclawterm_transport::connection_attempt::ConnectionAttempt;
 
 /// One connection test is capped so a black-holed host cannot keep the editor
 /// busy forever. The worker observes cancellation through `ConnectionAttempt`.

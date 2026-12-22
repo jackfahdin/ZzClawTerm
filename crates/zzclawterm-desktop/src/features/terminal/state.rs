@@ -4,10 +4,10 @@
 //! selected, where the surface was painted. Parsing, snapshots and the wire
 //! protocol stay in `zzclawterm-terminal` and `zzclawterm-transport`.
 
-use zzclawterm_terminal::selection::{TerminalBufferCellPos, TerminalSelectionEndpoint};
 use std::collections::{HashMap, VecDeque};
 use std::sync::Arc;
 use std::time::Instant;
+use zzclawterm_terminal::selection::{TerminalBufferCellPos, TerminalSelectionEndpoint};
 
 use gpui::{Entity, FocusHandle, Subscription, Task};
 use zzclawterm_core::ResolvedKeywordHighlightRule;

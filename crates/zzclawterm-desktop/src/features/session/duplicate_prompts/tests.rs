@@ -2,12 +2,12 @@ use super::{
     DuplicatePromptAction, SftpDuplicatePromptBroker, SftpDuplicatePromptState,
     UploadBatchDuplicateContext, UploadBatchDuplicateResolver,
 };
+use std::sync::{Arc, Barrier, mpsc};
+use std::time::Duration;
 use zzclawterm_files::sftp_transfer_types::{
     SftpDuplicateDecision, SftpDuplicatePolicy, SftpDuplicateRequest, SftpDuplicateResolver,
     SftpPathTransferOptions, SftpTransferDirection, SftpTransferOptions,
 };
-use std::sync::{Arc, Barrier, mpsc};
-use std::time::Duration;
 
 fn request(name: &str) -> SftpDuplicateRequest {
     SftpDuplicateRequest {
@@ -37,8 +37,8 @@ fn answer(rx: mpsc::Receiver<SftpDuplicateDecision>) -> SftpDuplicateDecision {
 
 #[test]
 fn cancelling_mtp_conflict_releases_the_waiter_and_discards_the_queued_prompt() {
-    use zzclawterm_files::sftp::SftpTransferControl;
     use std::time::Instant;
+    use zzclawterm_files::sftp::SftpTransferControl;
 
     let broker = Arc::new(SftpDuplicatePromptBroker::default());
     let control = SftpTransferControl::new();

@@ -6,9 +6,9 @@ use gpui::{
     AnyElement, AppContext as _, Context, IntoElement, ParentElement as _, Styled as _, div,
     prelude::FluentBuilder as _, px,
 };
+use rust_i18n::t;
 use zzclawterm_ui::{ZzClawInput, ZzClawInputKind, ZzClawInputState, ZzClawScrollable};
 use zzclawterm_updater::linux::Authorization;
-use rust_i18n::t;
 
 impl ZzClawTermApp {
     pub(in crate::features) fn package_update_content(

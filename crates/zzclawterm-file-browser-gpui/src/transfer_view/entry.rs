@@ -5,11 +5,11 @@ use gpui::{
     ClickEvent, Context, IntoElement, KeyDownEvent, MouseButton, MouseDownEvent, MouseMoveEvent,
     MouseUpEvent, Pixels, SharedString, div, prelude::*, px, rgb,
 };
+use std::collections::HashSet;
 use zzclawterm_files::sftp::{SftpFileEntry, SftpFileType};
 use zzclawterm_ui::icons::transfer_entry_icon;
 use zzclawterm_ui::presentation::gpui_code_font_family;
-use zzclawterm_ui::{ZzClawHoverCard, ThemePalette};
-use std::collections::HashSet;
+use zzclawterm_ui::{ThemePalette, ZzClawHoverCard};
 
 pub struct EntryPresentation<'a> {
     pub cut: bool,

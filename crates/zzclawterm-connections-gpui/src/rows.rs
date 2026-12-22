@@ -6,8 +6,8 @@ use crate::{
 use gpui::{
     AnyElement, Div, FontWeight, SharedString, Stateful, div, prelude::*, px, relative, rgb, rgba,
 };
-use zzclawterm_ui::{ZzClawHoverCard, ZzClawPopoverAlign, ZzClawPopoverPlacement, ThemePalette};
 use std::{sync::Arc, time::Duration};
+use zzclawterm_ui::{ThemePalette, ZzClawHoverCard, ZzClawPopoverAlign, ZzClawPopoverPlacement};
 
 pub const CONNECTION_LIST_ROW_HEIGHT_PX: f32 = 34.;
 pub const CONNECTION_ACTION_CLEARANCE_PX: f32 = 56.;

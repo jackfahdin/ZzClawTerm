@@ -1,10 +1,10 @@
 mod background;
 pub(crate) use background::{BackgroundConnectionLease, BackgroundConnections};
 
-use zzclawterm_transport::SshMultiplexHandle;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, Weak, mpsc};
 use std::thread::{self, JoinHandle};
+use zzclawterm_transport::SshMultiplexHandle;
 
 /// Process-wide connection ownership. A lease belongs to a live session or a
 /// pending start, and travels with that owner when its window changes.

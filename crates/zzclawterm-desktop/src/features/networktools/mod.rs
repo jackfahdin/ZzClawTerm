@@ -27,6 +27,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use gpui::{AnyElement, Context};
+use rust_i18n::t;
 use zzclawterm_core::models::networktools::NetworkToolsSettings;
 use zzclawterm_core::models::port_scan::PortScanSettings;
 use zzclawterm_store::StoreDomain;
@@ -37,7 +38,6 @@ use zzclawterm_transport::networktools::{
 use zzclawterm_transport::ping::PingSweepConfig;
 use zzclawterm_ui::ZzClawWindowHandle;
 use zzclawterm_ui::notification::ZzClawNotificationKind;
-use rust_i18n::t;
 
 use crate::features::ZzClawTermApp;
 use crate::features::networktools::common::ids;
@@ -666,8 +666,8 @@ impl ZzClawTermApp {
 
 #[cfg(test)]
 mod descriptor_tests {
-    use zzclawterm_transport::networktools::NetworkToolKind;
     use rust_i18n::t;
+    use zzclawterm_transport::networktools::NetworkToolKind;
 
     #[test]
     fn every_service_descriptor_resolves_in_the_catalog() {

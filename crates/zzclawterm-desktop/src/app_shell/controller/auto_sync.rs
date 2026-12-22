@@ -9,7 +9,6 @@ use crate::features::sync::operation::{
 };
 use futures::StreamExt as _;
 use gpui::Context;
-use zzclawterm_core::WorkspaceId;
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::sync::Mutex;
@@ -17,6 +16,7 @@ use std::sync::atomic::AtomicBool;
 use std::sync::atomic::Ordering;
 use std::time::Duration;
 use std::time::Instant;
+use zzclawterm_core::WorkspaceId;
 
 mod coordinator;
 pub(super) use coordinator::AutoSyncCoordinator;
@@ -368,11 +368,11 @@ fn receive_auto_sync_apply_permission(
 mod tests {
     use super::receive_auto_sync_apply_permission;
     use crate::features::sync::operation::CloudSyncOperationRegistry;
-    use zzclawterm_core::CloudSyncError;
-    use zzclawterm_core::cloud_sync::control::CloudSyncOperationControl;
     use std::sync::Arc;
     use std::sync::atomic::AtomicBool;
     use std::sync::mpsc;
+    use zzclawterm_core::CloudSyncError;
+    use zzclawterm_core::cloud_sync::control::CloudSyncOperationControl;
 
     #[test]
     fn exit_invalidates_an_already_granted_apply_permission_as_cancellation() {

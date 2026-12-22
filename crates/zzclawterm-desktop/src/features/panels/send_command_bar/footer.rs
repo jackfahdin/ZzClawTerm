@@ -1,8 +1,9 @@
 use gpui::{Context, Focusable as _, IntoElement, div, prelude::*, px, rgb};
-use zzclawterm_ui::{
-    ZzClawButton, ZzClawButtonVariant, ZzClawCheckbox, ZzClawDropdownMenu, ZzClawMenuItem, ZzClawTooltip,
-};
 use rust_i18n::t;
+use zzclawterm_ui::{
+    ZzClawButton, ZzClawButtonVariant, ZzClawCheckbox, ZzClawDropdownMenu, ZzClawMenuItem,
+    ZzClawTooltip,
+};
 
 use super::super::send_command_compact_tip;
 use super::state::{SendCommandBarViewState, SendCommandDensity};

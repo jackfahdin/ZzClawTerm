@@ -8,7 +8,8 @@ use gpui::{
 };
 use zzclawterm_app::assets::ZzClawTermAssets;
 use zzclawterm_ui::{
-    ZzClawSelect, ZzClawSelectOption, ZzClawSelectState, apply_component_theme, zzclaw_root, theme_palette,
+    ZzClawSelect, ZzClawSelectOption, ZzClawSelectState, apply_component_theme, theme_palette,
+    zzclaw_root,
 };
 
 struct FontPicker {

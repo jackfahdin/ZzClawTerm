@@ -5,11 +5,11 @@ use gpui::{
     App, ClickEvent, FontWeight, IntoElement, SharedString, Window, deferred, div, prelude::*, px,
     rgb,
 };
+use std::borrow::Cow;
 use zzclawterm_remote_ops::process_control::ProcessControlCapabilities;
 use zzclawterm_remote_ops::remote_process::RemoteProcess;
 use zzclawterm_ui::ThemePalette;
 use zzclawterm_ui::overlay::APP_OVERLAY_PRIORITY;
-use std::borrow::Cow;
 
 pub(crate) fn process_sort_button(
     palette: ThemePalette,

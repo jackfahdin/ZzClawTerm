@@ -1,13 +1,13 @@
 use crate::features::formatting::parse_telnet_enter_mode;
 use crate::features::session::SshSessionConfigBuildContext;
+use rust_i18n::t;
+use std::sync::Arc;
 use zzclawterm_core::models::credentials::{AccountAuthError, ConnectionPasswordSource};
 use zzclawterm_core::{ConnectionType, SavedConnection, SecretString};
 use zzclawterm_files::ftp::FtpLogin;
 use zzclawterm_store::StoreDomain;
 use zzclawterm_transport::TelnetSessionConfig;
 use zzclawterm_transport::network_route::NetworkRoute;
-use rust_i18n::t;
-use std::sync::Arc;
 
 pub(super) fn telnet_config_from_draft(
     connection: &SavedConnection,

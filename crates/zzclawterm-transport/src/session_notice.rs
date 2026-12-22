@@ -3,17 +3,28 @@ use std::fmt;
 
 #[derive(Clone, PartialEq, Eq)]
 pub enum SessionNotice {
-    EtNetwork { online: bool },
+    EtNetwork {
+        online: bool,
+    },
     EtHistoryReset,
     EtInputRejected,
-    MoshNetwork { online: bool, seconds: u64 },
+    MoshNetwork {
+        online: bool,
+        seconds: u64,
+    },
     X11ForwardingDenied,
-    X11PreparationFailed { error: zzclawterm_core::x11::X11Error },
-    X11ServerUnavailable { display_target: String },
+    X11PreparationFailed {
+        error: zzclawterm_core::x11::X11Error,
+    },
+    X11ServerUnavailable {
+        display_target: String,
+    },
     TmuxControlUnconfirmed,
     TmuxFlowControlUnsupported,
     TmuxPaneCloseFailed,
-    TmuxCommandFailed { message: String },
+    TmuxCommandFailed {
+        message: String,
+    },
 }
 
 impl SessionNotice {

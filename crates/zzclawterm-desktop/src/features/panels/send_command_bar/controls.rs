@@ -3,8 +3,9 @@ use rust_i18n::t;
 use super::state::SendCommandBarViewState;
 use gpui::{Context, IntoElement, div, prelude::*, px, rgb};
 use zzclawterm_ui::{
-    ZzClawButton, ZzClawInputShell, ZzClawNumberInput, ZzClawNumberInputOptions, ZzClawPopover, ZzClawPopoverAlign,
-    ZzClawPopoverPlacement, ZzClawScrollable, ZzClawSelectOption, ZzClawTabItem, ZzClawTabs,
+    ZzClawButton, ZzClawInputShell, ZzClawNumberInput, ZzClawNumberInputOptions, ZzClawPopover,
+    ZzClawPopoverAlign, ZzClawPopoverPlacement, ZzClawScrollable, ZzClawSelectOption,
+    ZzClawTabItem, ZzClawTabs,
 };
 
 use super::super::{send_command_compact_tip, send_command_control_group};
@@ -83,15 +84,16 @@ impl ZzClawTermApp {
             cx,
         );
         interval.update(cx, |input, cx| input.set_disabled(is_sending, cx));
-        let interval_input = ZzClawInputShell::new(self.send_command.input_id("interval"), &interval)
-            .height(height)
-            .trailing(
-                div()
-                    .flex_none()
-                    .text_xs()
-                    .text_color(rgb(palette.text_muted))
-                    .child(t!("serialSend.seconds")),
-            );
+        let interval_input =
+            ZzClawInputShell::new(self.send_command.input_id("interval"), &interval)
+                .height(height)
+                .trailing(
+                    div()
+                        .flex_none()
+                        .text_xs()
+                        .text_color(rgb(palette.text_muted))
+                        .child(t!("serialSend.seconds")),
+                );
         let count_label = t!("serialSend.countShort");
         let interval_label = t!("serialSend.intervalShort");
         let repeat = match layout {

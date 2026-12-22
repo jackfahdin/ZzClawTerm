@@ -21,9 +21,9 @@ use crate::models::{
 use crate::terminal::{TerminalBufferMatch, TerminalKeyMode};
 use crate::test_support::TestConfigDir;
 use gpui::{AppContext as _, KeyDownEvent, MouseButton, TestAppContext};
-use zzclawterm_terminal::TerminalScreen;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
+use zzclawterm_terminal::TerminalScreen;
 
 #[test]
 fn command_block_layout_changes_replace_retained_frames_without_scrolling_or_resizing() {
@@ -1498,10 +1498,10 @@ fn paste_targets_use_their_own_charset_and_bracketed_mode() {
 #[test]
 fn telnet_gpui_enter_submits_locally_edited_text_in_the_session_charset() {
     use crate::models::SessionLaunchConfig;
-    use zzclawterm_core::character_encoding::CharacterEncoding;
-    use zzclawterm_transport::{TelnetEnterMode, TelnetSessionConfig};
     use std::io::Read;
     use std::net::TcpListener;
+    use zzclawterm_core::character_encoding::CharacterEncoding;
+    use zzclawterm_transport::{TelnetEnterMode, TelnetSessionConfig};
 
     let root = TestConfigDir::new("zzclawterm-telnet-local-input");
     let mut cx = TestAppContext::single();
@@ -1571,9 +1571,9 @@ fn reconnect_drops_old_enter_release_and_repeat_even_after_new_kitty_negotiation
     use crate::features::terminal::terminal_runtime::view_io::TerminalMouseReportRequest;
     use crate::models::{SessionLaunchConfig, TerminalProtocolState};
     use gpui::KeyUpEvent;
-    use zzclawterm_transport::TelnetSessionConfig;
     use std::io::Read;
     use std::net::TcpListener;
+    use zzclawterm_transport::TelnetSessionConfig;
 
     let root = TestConfigDir::new("zzclawterm-reconnect-key-wire");
     let mut cx = TestAppContext::single();
@@ -1662,12 +1662,12 @@ fn reconnect_drops_old_enter_release_and_repeat_even_after_new_kitty_negotiation
 fn encoding_failures_write_nothing_and_mouse_and_protocol_bytes_bypass_charset() {
     use crate::features::terminal::terminal_runtime::view_io::TerminalMouseReportRequest;
     use crate::models::SessionLaunchConfig;
+    use std::io::Read;
+    use std::net::TcpListener;
     use zzclawterm_core::terminal::editing::{EditCapability, EditPhase};
     use zzclawterm_core::terminal::input_tracker::InputSelectionRange;
     use zzclawterm_terminal::editing::InputMapping;
     use zzclawterm_transport::TelnetSessionConfig;
-    use std::io::Read;
-    use std::net::TcpListener;
 
     let root = TestConfigDir::new("zzclawterm-encoding-wire");
     let mut cx = TestAppContext::single();
@@ -1855,9 +1855,9 @@ fn pasted_line_breaks_are_cr_outside_bracketed_paste_and_untouched_inside_it() {
 #[test]
 fn sync_paste_encodes_each_live_target_and_stops_when_primary_cannot_encode() {
     use crate::models::SessionLaunchConfig;
-    use zzclawterm_transport::TelnetSessionConfig;
     use std::io::Read;
     use std::net::TcpListener;
+    use zzclawterm_transport::TelnetSessionConfig;
 
     let root = TestConfigDir::new("zzclawterm-sync-paste-wire");
     let mut cx = TestAppContext::single();
@@ -1970,13 +1970,13 @@ fn localized_prompts_filter_recording_without_hiding_ordinary_multilingual_input
 
 fn assert_recording_prompt_isolation(sensitive_prompt: &str, ordinary_prompt: &str) {
     use crate::models::SessionLaunchConfig;
+    use std::io::Read;
+    use std::net::TcpListener;
     use zzclawterm_recording::recording::{
         ExistingFileBehavior, RecordingContext, RecordingMode, RecordingProfile,
         RecordingRotationPolicy,
     };
     use zzclawterm_transport::TelnetSessionConfig;
-    use std::io::Read;
-    use std::net::TcpListener;
 
     let root = TestConfigDir::new("zzclawterm-sensitive-recording-wire");
     let mut cx = TestAppContext::single();
@@ -2103,9 +2103,9 @@ fn retained_snapshot_from_before_history_rotation_is_not_painted() {
 fn cached_mouse_drag_targets_cannot_bypass_target_exclusion() {
     use super::TerminalMouseReportRequest;
     use crate::models::SessionLaunchConfig;
-    use zzclawterm_transport::TelnetSessionConfig;
     use std::io::Read;
     use std::net::TcpListener;
+    use zzclawterm_transport::TelnetSessionConfig;
 
     let root = TestConfigDir::new("zzclawterm-sync-mouse-exclusion");
     let mut cx = TestAppContext::single();
@@ -2549,11 +2549,11 @@ fn wrap_changes_invalidate_retained_and_cached_history_even_when_text_is_identic
 fn macro_accepted_transport_input_uses_confirmed_shell_text_without_prompt_or_automation() {
     use crate::features::terminal::terminal_runtime::StagedCommandInput;
     use crate::models::SessionLaunchConfig;
+    use std::net::TcpListener;
     use zzclawterm_core::terminal::editing::{EditCapability, EditPhase};
     use zzclawterm_core::terminal_macro::MacroStep;
     use zzclawterm_terminal::editing::InputMapping;
     use zzclawterm_transport::TelnetSessionConfig;
-    use std::net::TcpListener;
 
     let root = TestConfigDir::new("zzclawterm-macro-accepted-wire");
     let mut cx = TestAppContext::single();

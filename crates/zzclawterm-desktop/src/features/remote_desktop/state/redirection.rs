@@ -1,5 +1,5 @@
-use zzclawterm_remote_desktop::RdpRedirectRequest;
 use std::time::{Duration, Instant};
+use zzclawterm_remote_desktop::RdpRedirectRequest;
 
 /// Runtime identity is separate from the saved connection and its reconnect target.
 #[derive(Default)]

@@ -9,12 +9,12 @@ use gpui::{
     KeyDownEvent, MouseButton, MouseDownEvent, Pixels, SharedString, Window, anchored, canvas,
     deferred, div, point, prelude::*, px, rgb, rgba, svg,
 };
+use rust_i18n::t;
 use zzclawterm_core::QuickCommand;
 use zzclawterm_ui::{
-    ZzClawContextMenu, ZzClawDropdownMenu, ZzClawHoverCard, ZzClawMenuItem, ZzClawPopoverPlacement, ZzClawScrollable,
-    ZzClawSearchInput, ZzClawTooltip,
+    ZzClawContextMenu, ZzClawDropdownMenu, ZzClawHoverCard, ZzClawMenuItem, ZzClawPopoverPlacement,
+    ZzClawScrollable, ZzClawSearchInput, ZzClawTooltip,
 };
-use rust_i18n::t;
 
 use super::super::super::{
     filtered_quick_commands, quick_command_category_options, quick_command_icon_mark,
@@ -353,7 +353,9 @@ impl ZzClawTermApp {
                 .cursor_pointer()
                 .hover(move |this| this.bg(rgb(palette.hover)).text_color(rgb(palette.text)))
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-                .tooltip(move |window, cx| ZzClawTooltip::new(tooltip_text.clone()).build(window, cx))
+                .tooltip(move |window, cx| {
+                    ZzClawTooltip::new(tooltip_text.clone()).build(window, cx)
+                })
                 .on_click(cx.listener(|this, _, window, cx| {
                     this.toggle_quick_command_bar_overflow_popup(window, cx);
                 }))

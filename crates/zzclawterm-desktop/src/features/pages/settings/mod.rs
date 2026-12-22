@@ -100,7 +100,8 @@ pub(super) fn settings_preference_row(
 ) -> gpui::Div {
     zzclawterm_ui::presentation::forms::settings_preference_row_body(
         palette,
-        (content_width - 2. * zzclawterm_ui::presentation::forms::SETTINGS_PREFERENCE_GROUP_INSET_PX)
+        (content_width
+            - 2. * zzclawterm_ui::presentation::forms::SETTINGS_PREFERENCE_GROUP_INSET_PX)
             .max(0.),
         label.into(),
         desc,
@@ -119,7 +120,8 @@ pub(super) fn settings_preference_toggle_row(
 ) -> gpui::Div {
     zzclawterm_ui::presentation::forms::settings_preference_row_body(
         palette,
-        (content_width - 2. * zzclawterm_ui::presentation::forms::SETTINGS_PREFERENCE_GROUP_INSET_PX)
+        (content_width
+            - 2. * zzclawterm_ui::presentation::forms::SETTINGS_PREFERENCE_GROUP_INSET_PX)
             .max(0.),
         label.into(),
         desc,

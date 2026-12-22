@@ -341,8 +341,8 @@ mod tests {
     #[test]
     fn renamed_downloads_reserve_final_targets_before_writing() -> anyhow::Result<()> {
         for names in [["foo", "foo(1)"], ["foo(1)", "foo"]] {
-            let root =
-                std::env::temp_dir().join(format!("zzclawterm-reserved-{}", zzclawterm_core::uuid()));
+            let root = std::env::temp_dir()
+                .join(format!("zzclawterm-reserved-{}", zzclawterm_core::uuid()));
             std::fs::create_dir(&root)?;
             std::fs::write(root.join("foo"), b"existing")?;
             let options = SftpPathTransferOptions::new(

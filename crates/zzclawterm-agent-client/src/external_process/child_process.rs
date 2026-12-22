@@ -113,7 +113,8 @@ mod unix_tests {
         use std::io::Write as _;
         use std::os::unix::fs::PermissionsExt as _;
 
-        let directory = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-agent-busy-script");
+        let directory =
+            zzclawterm_core::test_support::TestTempDir::new("zzclawterm-agent-busy-script");
         std::fs::create_dir_all(directory.path()).unwrap();
         let path = directory.join("agent");
         let mut writer = std::fs::File::create(&path).unwrap();
@@ -191,11 +192,11 @@ mod tests {
     use std::sync::mpsc;
     use std::time::Duration;
 
-    use zzclawterm_core::test_support::TestTempDir;
     use windows_sys::Win32::Foundation::WAIT_OBJECT_0;
     use windows_sys::Win32::System::Threading::{
         OpenProcess, PROCESS_SYNCHRONIZE, WaitForSingleObject,
     };
+    use zzclawterm_core::test_support::TestTempDir;
 
     use super::AgentChild;
 

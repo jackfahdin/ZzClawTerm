@@ -2,9 +2,9 @@ use super::TransferPathPart;
 use crate::features::ZzClawTermApp;
 use crate::models::{TransferBrowserContextTarget, TransferPathPromptKind};
 use gpui::Context;
+use rust_i18n::t;
 use zzclawterm_files::sftp::SftpFileEntry;
 use zzclawterm_ui::ZzClawMenuItem;
-use rust_i18n::t;
 
 impl ZzClawTermApp {
     fn transfer_context_action_bar(
@@ -120,12 +120,14 @@ impl ZzClawTermApp {
         for node in transfer_visible_context_menu_nodes(policy, backend) {
             let item = match node {
                 Node::Separator => ZzClawMenuItem::separator(),
-                Node::Action(Action::Refresh) => ZzClawMenuItem::action(t!("fileExplorer.cmRefresh"))
-                    .icon("icons/fe/refresh.svg")
-                    .on_click(cx.listener(|this, _, window, cx| {
-                        this.refresh_transfer_browser(window, cx);
-                        this.defer_transfer_panel_snapshot_flush(cx);
-                    })),
+                Node::Action(Action::Refresh) => {
+                    ZzClawMenuItem::action(t!("fileExplorer.cmRefresh"))
+                        .icon("icons/fe/refresh.svg")
+                        .on_click(cx.listener(|this, _, window, cx| {
+                            this.refresh_transfer_browser(window, cx);
+                            this.defer_transfer_panel_snapshot_flush(cx);
+                        }))
+                }
                 Node::Action(Action::Upload) => {
                     let upload_file_dir = target_directory.clone();
                     let upload_folder_dir = target_directory.clone();
@@ -261,12 +263,14 @@ impl ZzClawTermApp {
                         this.open_transfer_parent_directory(window, cx);
                         this.defer_transfer_panel_snapshot_flush(cx);
                     })),
-                Node::Action(Action::Refresh) => ZzClawMenuItem::action(t!("fileExplorer.cmRefresh"))
-                    .icon("icons/fe/refresh.svg")
-                    .on_click(cx.listener(|this, _, window, cx| {
-                        this.refresh_transfer_browser(window, cx);
-                        this.defer_transfer_panel_snapshot_flush(cx);
-                    })),
+                Node::Action(Action::Refresh) => {
+                    ZzClawMenuItem::action(t!("fileExplorer.cmRefresh"))
+                        .icon("icons/fe/refresh.svg")
+                        .on_click(cx.listener(|this, _, window, cx| {
+                            this.refresh_transfer_browser(window, cx);
+                            this.defer_transfer_panel_snapshot_flush(cx);
+                        }))
+                }
                 Node::Action(_) => continue,
             };
             items.push(item);
@@ -331,11 +335,13 @@ impl ZzClawTermApp {
                     .on_click(cx.listener(|this, _, window, cx| {
                         this.open_selected_transfer_default(window, cx);
                     })),
-                Node::Action(Action::Preview) => ZzClawMenuItem::action(t!("fileExplorer.cmPreview"))
-                    .icon("icons/eye.svg")
-                    .on_click(cx.listener(|this, _, window, cx| {
-                        this.open_selected_transfer_preview(window, cx);
-                    })),
+                Node::Action(Action::Preview) => {
+                    ZzClawMenuItem::action(t!("fileExplorer.cmPreview"))
+                        .icon("icons/eye.svg")
+                        .on_click(cx.listener(|this, _, window, cx| {
+                            this.open_selected_transfer_preview(window, cx);
+                        }))
+                }
                 Node::Action(Action::OpenInternal) => {
                     ZzClawMenuItem::action(t!("fileExplorer.cmOpenInternalEditor"))
                         .icon("icons/net/edit.svg")
@@ -350,12 +356,14 @@ impl ZzClawTermApp {
                             this.open_selected_transfer_external(window, cx);
                         }))
                 }
-                Node::Action(Action::Refresh) => ZzClawMenuItem::action(t!("fileExplorer.cmRefresh"))
-                    .icon("icons/fe/refresh.svg")
-                    .on_click(cx.listener(|this, _, window, cx| {
-                        this.refresh_transfer_browser(window, cx);
-                        this.defer_transfer_panel_snapshot_flush(cx);
-                    })),
+                Node::Action(Action::Refresh) => {
+                    ZzClawMenuItem::action(t!("fileExplorer.cmRefresh"))
+                        .icon("icons/fe/refresh.svg")
+                        .on_click(cx.listener(|this, _, window, cx| {
+                            this.refresh_transfer_browser(window, cx);
+                            this.defer_transfer_panel_snapshot_flush(cx);
+                        }))
+                }
                 Node::Action(Action::Upload) => {
                     let upload_file_dir = target_directory.clone();
                     let upload_folder_dir = target_directory.clone();

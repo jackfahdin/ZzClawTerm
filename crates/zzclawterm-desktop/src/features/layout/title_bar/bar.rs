@@ -1,15 +1,15 @@
-use zzclawterm_ui::icons::{IconDef, resolve_connection_icon};
 use rust_i18n::t;
+use zzclawterm_ui::icons::{IconDef, resolve_connection_icon};
 
 use crate::window_chrome::WindowChrome;
 use gpui::{
     Context, IntoElement, MouseButton, Window, WindowControlArea, div, prelude::*, px, rgb, rgba,
     svg,
 };
+use time::{OffsetDateTime, UtcOffset, Weekday, macros::format_description};
 use zzclawterm_transport::SessionKind;
 use zzclawterm_ui::ZzClawDropdownMenu;
 use zzclawterm_ui::window_chrome::{TitleDragEvent, title_drag_region};
-use time::{OffsetDateTime, UtcOffset, Weekday, macros::format_description};
 
 use crate::features::{
     ZzClawTermApp, formatting::format_rate, formatting::format_uptime, formatting::short_id,
@@ -1282,8 +1282,8 @@ fn localized_weekday(weekday: Weekday, locale: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use zzclawterm_transport::SessionKind;
     use time::{Date, Month, Time, UtcOffset};
+    use zzclawterm_transport::SessionKind;
 
     use crate::models::HeaderStatusMode;
 

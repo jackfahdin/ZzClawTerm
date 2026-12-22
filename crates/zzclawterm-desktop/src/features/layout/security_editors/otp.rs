@@ -68,7 +68,9 @@ impl ZzClawTermApp {
                                 "security-otp-algorithm",
                                 ["SHA1", "SHA256", "SHA512"]
                                     .into_iter()
-                                    .map(|value| zzclawterm_ui::ZzClawSelectOption::new(value, value))
+                                    .map(|value| {
+                                        zzclawterm_ui::ZzClawSelectOption::new(value, value)
+                                    })
                                     .collect(),
                                 Some(editor.algorithm.clone()),
                                 self.security.editor_busy(),
@@ -134,7 +136,9 @@ impl ZzClawTermApp {
                         "otp-digits",
                         t!("otpManager.digits"),
                         editor.digits.clone(),
-                        ZzClawNumberInputOptions::default().range(4.0, 10.0).step(1.0),
+                        ZzClawNumberInputOptions::default()
+                            .range(4.0, 10.0)
+                            .step(1.0),
                         cx,
                     ))
                     .child(security_number_editor_field(

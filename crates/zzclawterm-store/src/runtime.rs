@@ -863,8 +863,10 @@ impl zzclawterm_core::CloudLocalStore for StoreBlockingClient {
         snapshot: &zzclawterm_core::RawPortableSnapshot,
         expected_content_hash: &str,
         mut state: CloudSyncState,
-    ) -> Result<(zzclawterm_core::CloudSyncBackupInfo, CloudSyncState), zzclawterm_core::CloudSyncError>
-    {
+    ) -> Result<
+        (zzclawterm_core::CloudSyncBackupInfo, CloudSyncState),
+        zzclawterm_core::CloudSyncError,
+    > {
         let options = options.clone();
         let snapshot = snapshot.clone();
         let expected_content_hash = expected_content_hash.to_string();
@@ -1408,11 +1410,13 @@ mod tests {
         store_request,
     };
     use futures::{FutureExt as _, StreamExt as _};
-    use zzclawterm_core::{MainWindowBounds, MainWindowState};
     use std::time::Instant;
+    use zzclawterm_core::{MainWindowBounds, MainWindowState};
 
     fn temp_dir(label: &str) -> zzclawterm_core::test_support::TestTempDir {
-        zzclawterm_core::test_support::TestTempDir::new(&format!("zzclawterm-store-runtime-{label}"))
+        zzclawterm_core::test_support::TestTempDir::new(&format!(
+            "zzclawterm-store-runtime-{label}"
+        ))
     }
 
     fn fixture_outcome(success: bool) -> Result<(), crate::StorageError> {
@@ -1827,8 +1831,8 @@ mod tests {
 
     #[test]
     fn credential_generation_tracks_vault_writes_but_not_hotp_consumption() {
-        use zzclawterm_core::models::credentials::{OtpEntry, SavedCredential, SavedPassword};
         use serde_json::json;
+        use zzclawterm_core::models::credentials::{OtpEntry, SavedCredential, SavedPassword};
 
         let dir = temp_dir("credential-generation");
         let runtime = StoreRuntime::spawn(StoreConfig {

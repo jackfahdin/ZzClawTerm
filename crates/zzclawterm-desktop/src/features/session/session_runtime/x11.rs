@@ -2,12 +2,12 @@ use crate::features::ZzClawTermApp;
 use crate::features::session::x11_service::X11Service;
 use futures::future::BoxFuture;
 use gpui::{BackgroundExecutor, Context};
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use zzclawterm_core::WorkspaceId;
 use zzclawterm_core::x11::{X11ChannelConnection, X11Error, X11Mode, X11ServerProvider};
 use zzclawterm_plugin_host::native::NativeService;
 use zzclawterm_transport::SshSessionConfig;
-use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
 
 pub(super) struct X11Startup {
     provider: Arc<dyn X11ServerProvider>,
@@ -99,9 +99,9 @@ impl ZzClawTermApp {
 mod tests {
     use crate::features::session::session_runtime::x11::X11Startup;
     use futures::future::BoxFuture;
+    use std::sync::Arc;
     use zzclawterm_core::x11::{X11ChannelConnection, X11Error, X11ServerProvider};
     use zzclawterm_transport::SshSessionConfig;
-    use std::sync::Arc;
 
     struct UnusedProvider;
     impl X11ServerProvider for UnusedProvider {

@@ -1,10 +1,10 @@
 use super::{
     ConnectionType, SessionImportNoticeKind,
     mobaxterm::parse_mobaxterm_content_with_passwords,
-    zzclawterm_json::parse_zzclawterm_json_content,
     prepare_session_import, read_file_limited,
     windterm::{parse_windterm_content, parse_windterm_target},
     xshell::parse_xsh_content,
+    zzclawterm_json::parse_zzclawterm_json_content,
 };
 use crate::{ConnectionPasswordSource, ConnectionUsernameSource, SerialFlowControl};
 
@@ -526,7 +526,8 @@ fn limited_reader_rejects_oversized_files() {
 
 #[test]
 fn published_zzclawterm_json_sample_imports_accounts_and_optional_settings() {
-    let prepared = parse_zzclawterm_json_content(PUBLIC_SAMPLE_JSON).expect("parse published sample");
+    let prepared =
+        parse_zzclawterm_json_content(PUBLIC_SAMPLE_JSON).expect("parse published sample");
 
     assert_eq!(prepared.connections.len(), 8);
     assert_eq!(prepared.passwords.len(), 1);

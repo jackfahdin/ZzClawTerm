@@ -3,12 +3,12 @@
 use super::frame_search::{TerminalFrameSearchPurpose, TerminalFrameSearchResult};
 use super::{TerminalFrameActionLinks, TerminalProtocolState, append_terminal_frame_visible_tail};
 use futures::channel::mpsc::{UnboundedReceiver, UnboundedSender, unbounded};
-use zzclawterm_terminal::action_links::TerminalActionLinkBuildStats;
-use zzclawterm_terminal::{TerminalEffects, TerminalSnapshot, TerminalSnapshotBuildStats};
 use std::collections::{HashSet, VecDeque};
 use std::sync::atomic::{AtomicU8, AtomicU64, Ordering};
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::Duration;
+use zzclawterm_terminal::action_links::TerminalActionLinkBuildStats;
+use zzclawterm_terminal::{TerminalEffects, TerminalSnapshot, TerminalSnapshotBuildStats};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TerminalFrameSnapshotPurpose {

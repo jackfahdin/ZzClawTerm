@@ -1,3 +1,10 @@
+use russh::keys::ssh_key::private::{Ed25519Keypair, KeypairData};
+use russh::{ChannelId, server};
+use std::sync::{
+    Arc,
+    atomic::{AtomicUsize, Ordering},
+};
+use std::time::Duration;
 use zzclawterm_remote_ops::ascend_npu::RemoteNpuService;
 use zzclawterm_remote_ops::docker::DockerService;
 use zzclawterm_remote_ops::gpu::RemoteGpuService;
@@ -7,13 +14,6 @@ use zzclawterm_transport::{
     SshHostKey, SshHostKeyDecision, SshHostKeyVerifier, SshMultiplexHandle,
     SshResourceProbesDisabled, SshSessionConfig, open_ssh_multiplex_handle,
 };
-use russh::keys::ssh_key::private::{Ed25519Keypair, KeypairData};
-use russh::{ChannelId, server};
-use std::sync::{
-    Arc,
-    atomic::{AtomicUsize, Ordering},
-};
-use std::time::Duration;
 
 fn blocked<T: std::fmt::Debug>(result: anyhow::Result<T>) {
     assert!(result.unwrap_err().is::<SshResourceProbesDisabled>());

@@ -1,9 +1,9 @@
 use crate::sftp::{SftpService, SftpTransferControl};
-use zzclawterm_transport::ssh_execution::streaming::{SshExecEvent, stream_ssh_command};
 use std::collections::{HashMap, HashSet};
 use std::time::{Duration, Instant};
 use tokio::sync::{Mutex, mpsc};
 use tokio_util::sync::CancellationToken;
+use zzclawterm_transport::ssh_execution::streaming::{SshExecEvent, stream_ssh_command};
 
 struct CachedName {
     name: Option<String>,
@@ -143,10 +143,6 @@ async fn query(
 #[cfg(test)]
 mod tests {
     use crate::sftp::{SftpService, SftpTransferControl};
-    use zzclawterm_transport::{
-        SshHostKey, SshHostKeyDecision, SshHostKeyVerifier, SshSessionConfig,
-        open_ssh_multiplex_handle,
-    };
     use russh::keys::ssh_key::private::{Ed25519Keypair, KeypairData};
     use russh::server::{Auth, ChannelOpenHandle, Msg, Session};
     use russh::{Channel, ChannelId};
@@ -156,6 +152,10 @@ mod tests {
         atomic::{AtomicUsize, Ordering},
     };
     use std::time::{Duration, Instant};
+    use zzclawterm_transport::{
+        SshHostKey, SshHostKeyDecision, SshHostKeyVerifier, SshSessionConfig,
+        open_ssh_multiplex_handle,
+    };
 
     struct AcceptKey;
     impl SshHostKeyVerifier for AcceptKey {

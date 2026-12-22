@@ -6,12 +6,12 @@ use crate::models::{DockerConfirmAction, DockerConfirmState};
 use gpui::{
     Context, IntoElement, SharedString, UniformListScrollHandle, div, prelude::*, px, uniform_list,
 };
+use std::sync::Arc;
 use zzclawterm_remote_ops::docker::{DockerImage, DockerNetwork, DockerVolume};
-use zzclawterm_ui::ZzClawScrollable;
 use zzclawterm_ui::ThemePalette;
+use zzclawterm_ui::ZzClawScrollable;
 use zzclawterm_ui::empty_panel;
 use zzclawterm_ui::presentation::compact_id;
-use std::sync::Arc;
 
 pub(crate) fn docker_images_panel(
     palette: ThemePalette,

@@ -1,10 +1,10 @@
 //! Bounded retained terminal snapshots and row synthesis. The surface owns paint history.
+use std::collections::BTreeMap;
+use std::sync::Arc;
 use zzclawterm_core::models::settings::TerminalWrapMode;
 use zzclawterm_terminal::snapshot_window::terminal_snapshot_absolute_window;
 use zzclawterm_terminal::{TerminalHistoryState, TerminalSnapshot};
 use zzclawterm_terminal_gpui::geometry::terminal_snapshot_covers_display_offset;
-use std::collections::BTreeMap;
-use std::sync::Arc;
 
 #[derive(Clone, Copy)]
 pub(super) struct RetainedSnapshotContext<'a> {

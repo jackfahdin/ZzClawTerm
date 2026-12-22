@@ -1,4 +1,6 @@
 use crate::app_shell::DesktopControllerGlobal;
+use std::rc::Rc;
+use std::time::Duration;
 use zzclawterm_core::models::notes::editor_preferences::NotesEditorPreferences;
 use zzclawterm_notes_gpui::editor::{
     EditorAction, EditorActionHandler, MarkdownCommand, NoteToolbarView, NoteViewMode, SaveStatus,
@@ -6,13 +8,12 @@ use zzclawterm_notes_gpui::editor::{
 };
 use zzclawterm_notes_gpui::formatting::{FormatState, FormattingState, formatting_state};
 use zzclawterm_ui::document_editor::{ZzClawDocumentEdit, ZzClawDocumentViewportChanged};
-use std::rc::Rc;
-use std::time::Duration;
 
 use gpui::{
     AppContext as _, Context, Entity, FocusHandle, IntoElement, Render, Subscription, Task,
     WeakEntity, Window, div, prelude::*, px, rgb,
 };
+use rust_i18n::t;
 use zzclawterm_core::{NoteDocument, NotesSnapshot};
 use zzclawterm_store::{StoreDomain, store_request};
 use zzclawterm_ui::text::{ZzClawTextFormat, ZzClawTextState};
@@ -20,7 +21,6 @@ use zzclawterm_ui::{
     ZzClawConfirmDialog, ZzClawDialogFooter, ZzClawDialogWindowExt as _, ZzClawDocumentEditorEvent,
     ZzClawDocumentEditorState, ZzClawInput, ZzClawInputEvent, ZzClawInputShell, ZzClawInputState,
 };
-use rust_i18n::t;
 
 use crate::features::{
     ZzClawTermApp,
@@ -230,8 +230,12 @@ impl NoteEditor {
             .map(|global| global.0.read(cx).notes_editor_preferences())
             .unwrap_or_default();
         let editor = cx.new(|cx| {
-            let mut state =
-                ZzClawDocumentEditorState::new_source(window, cx, note.markdown.clone(), "markdown");
+            let mut state = ZzClawDocumentEditorState::new_source(
+                window,
+                cx,
+                note.markdown.clone(),
+                "markdown",
+            );
             state.track_viewport_changes(true, cx);
             state
         });
@@ -269,22 +273,25 @@ impl NoteEditor {
             },
         );
         let title_subscription =
-            cx.subscribe(&title, |this, _, event: &ZzClawInputEvent, cx| match event {
-                ZzClawInputEvent::Changed(value) => {
-                    this.note.title = value.clone();
-                    this.mark_dirty(cx);
-                }
-                ZzClawInputEvent::Blurred(value) | ZzClawInputEvent::Submitted(value) => {
-                    let changed = this.note.title != *value;
-                    this.note.title = value.clone();
-                    if changed {
-                        this.mark_dirty_without_debounce();
+            cx.subscribe(
+                &title,
+                |this, _, event: &ZzClawInputEvent, cx| match event {
+                    ZzClawInputEvent::Changed(value) => {
+                        this.note.title = value.clone();
+                        this.mark_dirty(cx);
                     }
-                    if this.dirty {
-                        this.save_now(false, cx);
+                    ZzClawInputEvent::Blurred(value) | ZzClawInputEvent::Submitted(value) => {
+                        let changed = this.note.title != *value;
+                        this.note.title = value.clone();
+                        if changed {
+                            this.mark_dirty_without_debounce();
+                        }
+                        if this.dirty {
+                            this.save_now(false, cx);
+                        }
                     }
-                }
-            });
+                },
+            );
         let app_subscription = cx.subscribe(&app, |this, _, event: &NotesCatalogEvent, cx| {
             if this.external_refresh_pending || this.saving {
                 return;
@@ -307,7 +314,9 @@ impl NoteEditor {
             app: app.downgrade(),
             run: Default::default(),
             toolbar_layout: ToolbarLayout::default(),
-            has_executable_code: zzclawterm_notes_gpui::runbook::has_executable_code(&note.markdown),
+            has_executable_code: zzclawterm_notes_gpui::runbook::has_executable_code(
+                &note.markdown,
+            ),
             in_workspace: false,
             focus_requested: true,
             _observation: observation,

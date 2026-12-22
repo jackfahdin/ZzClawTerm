@@ -5,6 +5,8 @@ use crate::features::mcp::server::rpc_failure;
 use crate::features::runtime_jobs::await_blocking_result;
 use base64::{Engine, engine::general_purpose::STANDARD};
 use gpui::Context;
+use serde_json::Value;
+use sha2::{Digest, Sha256};
 use zzclawterm_core::capabilities::CapabilityScopeSnapshot;
 use zzclawterm_files::sftp::SftpFileEntry as TransportFileEntry;
 use zzclawterm_mcp_protocol::{
@@ -12,8 +14,6 @@ use zzclawterm_mcp_protocol::{
     SftpMkdirArgs, SftpReadImageResult, SftpReadTextArgs, SftpReadTextResult, SftpRenameArgs,
     SftpStatResult, SftpWriteTextArgs, SftpWriteTextResult, tool,
 };
-use serde_json::Value;
-use sha2::{Digest, Sha256};
 
 impl ZzClawTermApp {
     pub(super) fn dispatch_mcp_sftp_read(
@@ -65,7 +65,8 @@ impl ZzClawTermApp {
                     to_value_string(SftpStatResult {
                         name: value.name,
                         is_dir,
-                        is_symlink: value.file_type == zzclawterm_files::sftp::SftpFileType::Symlink,
+                        is_symlink: value.file_type
+                            == zzclawterm_files::sftp::SftpFileType::Symlink,
                         symlink_target: None,
                         size: value.size.unwrap_or(0),
                         permissions: permissions(value.permissions),

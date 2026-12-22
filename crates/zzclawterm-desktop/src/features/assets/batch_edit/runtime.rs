@@ -8,6 +8,7 @@ use super::{ASSET_BATCH_SELECT_PREFIX, ASSET_BATCH_TEXT_PREFIX};
 use crate::features::ZzClawTermApp;
 use crate::features::text_inputs::TextInputSetup;
 use gpui::{Context, PathPromptOptions, SharedString, Window};
+use rust_i18n::t;
 use zzclawterm_core::models::SshProfile;
 use zzclawterm_core::models::connection_batch::{
     ConnectionBatchKind, ConnectionBatchSkipCounts, apply_connection_batch_edit,
@@ -15,7 +16,6 @@ use zzclawterm_core::models::connection_batch::{
 };
 use zzclawterm_store::StoreDomain;
 use zzclawterm_ui::notification::ZzClawNotificationKind;
-use rust_i18n::t;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(in crate::features) struct AssetBatchSaveSummary {
@@ -270,7 +270,11 @@ impl ZzClawTermApp {
         cx.notify();
     }
 
-    fn seed_asset_batch_inputs(&mut self, groups: &[zzclawterm_core::Group], cx: &mut Context<Self>) {
+    fn seed_asset_batch_inputs(
+        &mut self,
+        groups: &[zzclawterm_core::Group],
+        cx: &mut Context<Self>,
+    ) {
         for (field, hint) in [
             (BatchFieldKey::SpiceTcpPort, t!("spice.tcpPort")),
             (BatchFieldKey::SpiceTlsPort, t!("spice.tlsPort")),
@@ -550,7 +554,10 @@ impl ZzClawTermApp {
                         .records
                         .iter()
                         .map(|icon| {
-                            zzclawterm_ui::ZzClawSelectOption::new(icon.id.clone(), icon.name.clone())
+                            zzclawterm_ui::ZzClawSelectOption::new(
+                                icon.id.clone(),
+                                icon.name.clone(),
+                            )
                         }),
                 );
                 icons
@@ -1047,7 +1054,8 @@ fn prepare_asset_batch_updates(
         latest.push((connection, *kind));
     }
     for edit in edits.values() {
-        validate_connection_batch_edit(edit).map_err(zzclawterm_store::StorageError::InvalidData)?;
+        validate_connection_batch_edit(edit)
+            .map_err(zzclawterm_store::StorageError::InvalidData)?;
         store.validate_connection_batch_references(edit)?;
     }
     let mut changed = Vec::new();
@@ -1097,13 +1105,13 @@ fn prepare_asset_batch_updates(
 #[cfg(test)]
 mod tests {
     use super::prepare_asset_batch_updates;
+    use std::collections::HashMap;
     use zzclawterm_core::models::SavedConnection;
     use zzclawterm_core::models::connection_batch::{
         BatchField, ConnectionBatchEdit, ConnectionBatchKind, ConnectionBatchSkipReason,
     };
     use zzclawterm_core::test_support::TestTempDir;
     use zzclawterm_store::ConnectionStore;
-    use std::collections::HashMap;
 
     #[test]
     fn spice_batch_open_seeds_editable_connection_fields_and_reseeds_after_undo() {
@@ -1250,7 +1258,8 @@ mod tests {
             assert_eq!(actual.created_at_ms, original.created_at_ms);
             assert!(actual.updated_at_ms >= original.updated_at_ms);
             expected.updated_at_ms = actual.updated_at_ms;
-            if let zzclawterm_core::models::ConnectionType::Rdp { security, .. } = &mut expected.config
+            if let zzclawterm_core::models::ConnectionType::Rdp { security, .. } =
+                &mut expected.config
             {
                 security.use_nla = expected_nla;
             }

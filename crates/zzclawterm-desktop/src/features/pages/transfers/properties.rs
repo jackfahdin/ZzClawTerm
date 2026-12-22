@@ -9,9 +9,9 @@ use crate::models::{
     TransferJobStatus, TransferPropertiesField,
 };
 use gpui::{Context, Window};
+use rust_i18n::t;
 use zzclawterm_core::truncate_preview;
 use zzclawterm_files::sftp::{RemoteFilePath, SftpAttributeUpdate, SftpFileEntry, SftpFileType};
-use rust_i18n::t;
 
 impl ZzClawTermApp {
     pub(in crate::features) fn open_file_manager_properties_dialog(

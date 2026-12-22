@@ -4,7 +4,8 @@ use gpui::{
 };
 use zzclawterm_ui::sizing::UiMetrics;
 use zzclawterm_ui::{
-    ZzClawButton, ZzClawButtonVariant, ZzClawDropdownMenu, ZzClawMenuItem, ZzClawScrollable, ThemePalette,
+    ThemePalette, ZzClawButton, ZzClawButtonVariant, ZzClawDropdownMenu, ZzClawMenuItem,
+    ZzClawScrollable,
 };
 
 mod row;

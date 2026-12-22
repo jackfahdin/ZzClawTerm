@@ -5,16 +5,16 @@ use gpui::{
     AnyElement, App, ClickEvent, ClipboardItem, Div, IntoElement, RenderOnce, SharedString,
     Transformation, Window, div, percentage, prelude::*, px, rgb, svg,
 };
-use zzclawterm_core::ai::RiskLevel;
 use rust_i18n::t;
+use zzclawterm_core::ai::RiskLevel;
 
 use crate::presentation::AiAgentStepView;
 use crate::presentation::AiCommandPhase;
 use zzclawterm_ui::chat::running_indicator;
 use zzclawterm_ui::notification::{ZzClawNotificationKind, ZzClawNotificationWindowExt as _};
 use zzclawterm_ui::{
-    ZzClawButton, ZzClawButtonVariant, ZzClawDropdownMenu, ZzClawIconButton, ZzClawMenuAnchor, ZzClawMenuItem,
-    ThemePalette,
+    ThemePalette, ZzClawButton, ZzClawButtonVariant, ZzClawDropdownMenu, ZzClawIconButton,
+    ZzClawMenuAnchor, ZzClawMenuItem,
 };
 
 pub const COMMAND_PREVIEW_LINES: usize = 6;

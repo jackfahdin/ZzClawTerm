@@ -5,6 +5,7 @@ use gpui::{
     MouseDownEvent, Pixels, Point, Rgba, ScrollHandle, SharedString, StatefulInteractiveElement,
     UniformListDecoration, WeakEntity, Window, canvas, div, prelude::*, px, rgb, uniform_list,
 };
+use rust_i18n::t;
 use zzclawterm_core::{
     AssetDisplayLabels, AssetFilterKey, AssetRecord, AssetSortDirection, AssetViewMode,
     SavedConnection, StartWorkspaceMode, build_group_path, format_accelerators,
@@ -12,10 +13,10 @@ use zzclawterm_core::{
     format_cpu_summary, format_disk_summary,
 };
 use zzclawterm_ui::{
-    ZzClawButton, ZzClawButtonVariant, ZzClawCheckbox, ZzClawContextMenu, ZzClawHorizontalScrollbar,
-    ZzClawIconButton, ZzClawScrollable, ZzClawSearchInput, ZzClawSelect, ZzClawUniformListScrollbar, ThemePalette,
+    ThemePalette, ZzClawButton, ZzClawButtonVariant, ZzClawCheckbox, ZzClawContextMenu,
+    ZzClawHorizontalScrollbar, ZzClawIconButton, ZzClawScrollable, ZzClawSearchInput, ZzClawSelect,
+    ZzClawUniformListScrollbar,
 };
-use rust_i18n::t;
 
 use crate::features::ZzClawTermApp;
 use crate::features::assets::{
@@ -416,12 +417,14 @@ impl ZzClawTermApp {
             .items_center()
             .justify_center()
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-            .child(ZzClawCheckbox::new(id).checked(checked).on_click(cx.listener(
-                move |this, _: &bool, _, cx| {
-                    cx.stop_propagation();
-                    this.toggle_asset_selection(&target, cx);
-                },
-            )))
+            .child(
+                ZzClawCheckbox::new(id)
+                    .checked(checked)
+                    .on_click(cx.listener(move |this, _: &bool, _, cx| {
+                        cx.stop_propagation();
+                        this.toggle_asset_selection(&target, cx);
+                    })),
+            )
             .into_any_element()
     }
 
@@ -809,7 +812,9 @@ impl ZzClawTermApp {
                                         .gap_2()
                                         .child(
                                             div()
-                                                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
+                                                .text_size(
+                                                    zzclawterm_ui::typography::UI_CAPTION_REMS,
+                                                )
                                                 .text_color(rgb(palette.text))
                                                 .child(t!(
                                                     "assets.selectedCount",

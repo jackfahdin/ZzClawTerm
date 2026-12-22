@@ -3,9 +3,9 @@ use std::fs::{self, File, OpenOptions};
 use std::io::Read as _;
 use std::path::{Path, PathBuf};
 
+use sha2::{Digest as _, Sha256};
 use zzclawterm_core::app_identity::AppFlavor;
 use zzclawterm_core::data_directory::{DataDirectoryError, PreparedDatabaseRebuild};
-use sha2::{Digest as _, Sha256};
 
 use crate::ConnectionStore;
 use crate::data_directory::locked_database::LockedDatabase;
@@ -266,8 +266,8 @@ fn rename_no_replace(from: &Path, to: &Path) -> std::io::Result<()> {
 #[cfg(test)]
 mod tests {
     use crate::data_directory::rebuild::rename_no_replace;
-    use zzclawterm_core::test_support::TestTempDir;
     use std::fs;
+    use zzclawterm_core::test_support::TestTempDir;
 
     #[test]
     fn exclusive_rename_preserves_an_existing_archive_and_its_source() {

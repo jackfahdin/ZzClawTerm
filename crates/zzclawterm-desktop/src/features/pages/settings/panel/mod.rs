@@ -22,9 +22,6 @@ use gpui::Focusable;
 use gpui::SharedString;
 use gpui::Subscription;
 use gpui::WeakEntity;
-use zzclawterm_ui::ZzClawNumberInputState;
-use zzclawterm_ui::ZzClawSliderState;
-use zzclawterm_ui::ZzClawSliderValue;
 pub(in crate::features) use snapshot::{
     AiSettingsPresentation, CloudSyncPresentation, MasterPasswordPresentation, SettingsChrome,
     SettingsPresentation, SettingsSectionPresentation, SettingsSnapshot,
@@ -33,6 +30,9 @@ pub(in crate::features) use snapshot::{
 use std::collections::BTreeMap;
 use std::collections::BTreeSet;
 use std::collections::HashMap;
+use zzclawterm_ui::ZzClawNumberInputState;
+use zzclawterm_ui::ZzClawSliderState;
+use zzclawterm_ui::ZzClawSliderValue;
 
 pub(in crate::features) struct SettingsPanel {
     focus: FocusHandle,
@@ -115,7 +115,9 @@ impl SettingsPanel {
                     .default_value(field.default_value() as f32)
             });
             spacing_subscriptions.push(cx.subscribe(&slider, move |this, _, event, cx| {
-                if let zzclawterm_ui::ZzClawSliderEvent::Change(ZzClawSliderValue::Single(value)) = event {
+                if let zzclawterm_ui::ZzClawSliderEvent::Change(ZzClawSliderValue::Single(value)) =
+                    event
+                {
                     this.change_terminal_spacing(field, f64::from(*value), cx);
                 }
             }));

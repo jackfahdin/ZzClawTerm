@@ -1,6 +1,6 @@
 use gpui::{App, Context, FontWeight, Keystroke, SharedString, Window, div, prelude::*, px, rgb};
-use zzclawterm_ui::{ZzClawDialogWindowExt, ZzClawIconButton, ZzClawSearchInput};
 use rust_i18n::t;
+use zzclawterm_ui::{ZzClawDialogWindowExt, ZzClawIconButton, ZzClawSearchInput};
 
 use crate::features::{ZzClawTermApp, text_inputs::TextInputSetup};
 use crate::models::SecurityAuthTab;

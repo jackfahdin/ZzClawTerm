@@ -327,9 +327,9 @@ mod tests {
         Fingerprint, MAX_SPEC_FILE_BYTES, MAX_SPEC_FILES, MAX_SPEC_TOTAL_BYTES, SkipReason,
         UserSpecLoader, UserSpecs, list_entries, load,
     };
-    use zzclawterm_core::completion::CompletionEngine;
     use std::io::Write;
     use std::{fs, path::Path};
+    use zzclawterm_core::completion::CompletionEngine;
 
     const VALID: &str = r#"{"version":1,"roots":[{"token":"deploy","description":"ship"}]}"#;
 
@@ -346,12 +346,14 @@ mod tests {
             .recv_timeout(std::time::Duration::from_secs(2))
             .unwrap();
         let (queried, result) = std::sync::mpsc::channel();
-        let query =
-            zzclawterm_core::runtime::worker::spawn("completion-spec-query-test".into(), move || {
+        let query = zzclawterm_core::runtime::worker::spawn(
+            "completion-spec-query-test".into(),
+            move || {
                 loader.request();
                 queried.send(loader.take().is_none()).unwrap();
-            })
-            .unwrap();
+            },
+        )
+        .unwrap();
         let answer = result.recv_timeout(std::time::Duration::from_secs(2));
         drop(release);
         query.join().unwrap();

@@ -1,9 +1,9 @@
 //! Terminal grid hit testing, gutters and retained-snapshot scroll geometry.
 use gpui::{Bounds, Pixels, Point};
+use std::sync::Arc;
 use zzclawterm_terminal::TerminalSnapshot;
 use zzclawterm_terminal::selection::TerminalCellPos;
 use zzclawterm_terminal::snapshot_window::terminal_snapshot_absolute_window;
-use std::sync::Arc;
 
 /// Resolve popup anchors from the same projection as terminal painting.
 pub fn terminal_cursor_display_cell(
@@ -339,9 +339,9 @@ mod tests {
         terminal_line_number_digits_for_end,
     };
     use gpui::{Point, Size, px};
+    use std::sync::Arc;
     use zzclawterm_terminal::TerminalScreen;
     use zzclawterm_terminal::selection::TerminalCellSide;
-    use std::sync::Arc;
     #[test]
     fn half_cell_hit_testing_uses_painted_origin_and_clamps_grid_edges() {
         let snapshot = Arc::new(TerminalScreen::new(4, 3).snapshot());

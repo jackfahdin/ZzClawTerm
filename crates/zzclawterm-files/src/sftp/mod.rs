@@ -21,8 +21,6 @@ use crate::sftp_transfer_types::{
     SftpTransferSummary,
 };
 use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
-use zzclawterm_transport::ssh_channel::{SshChannelConnection, SshChannelOpenError};
-use zzclawterm_transport::{SshMultiplexHandle, SshSessionConfig};
 use russh::ChannelOpenFailure;
 use russh_sftp::client::{Config as SftpClientConfig, SftpSession};
 use std::collections::{HashMap, VecDeque};
@@ -36,6 +34,8 @@ use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::sync::{Semaphore, mpsc};
 use tokio::task::JoinSet;
 use tracing::Instrument as _;
+use zzclawterm_transport::ssh_channel::{SshChannelConnection, SshChannelOpenError};
+use zzclawterm_transport::{SshMultiplexHandle, SshSessionConfig};
 
 mod delete;
 mod session;
@@ -3073,8 +3073,9 @@ async fn copy_remote_file_between_sftp(
     let mut source_file = source.open_bytes(source_path).await?;
     let destination_path = target.path;
     let mut temporary_path = destination_path.clone();
-    temporary_path
-        .extend_from_slice(format!(".zzclawterm-copy-{}", uuid::Uuid::new_v4().simple()).as_bytes());
+    temporary_path.extend_from_slice(
+        format!(".zzclawterm-copy-{}", uuid::Uuid::new_v4().simple()).as_bytes(),
+    );
     let copy_result = async {
         let mut destination_file = destination.create_bytes(temporary_path.clone()).await?;
         let mut buffer = vec![0_u8; options.buffer_size_bytes()];
@@ -3167,8 +3168,9 @@ async fn replace_with_temporary(
         Err(error) => return Err(error.into()),
     }
     let mut backup_path = target_path.to_vec();
-    backup_path
-        .extend_from_slice(format!(".zzclawterm-backup-{}", uuid::Uuid::new_v4().simple()).as_bytes());
+    backup_path.extend_from_slice(
+        format!(".zzclawterm-backup-{}", uuid::Uuid::new_v4().simple()).as_bytes(),
+    );
     session
         .rename_bytes(target_path.to_vec(), backup_path.clone())
         .await?;
@@ -4622,13 +4624,13 @@ mod tests {
         SftpDuplicateDecision, SftpDuplicatePolicy, SftpDuplicateRequest, SftpDuplicateResolver,
         SftpPathTransferOptions, SftpTransferDirection, SftpTransferOptions, SftpTransferProgress,
     };
-    use zzclawterm_transport::{SftpSettings, SshSessionConfig};
     use std::path::PathBuf;
     use std::sync::{
         Arc,
         atomic::{AtomicUsize, Ordering},
     };
     use std::time::{Duration, UNIX_EPOCH};
+    use zzclawterm_transport::{SftpSettings, SshSessionConfig};
 
     #[test]
     fn raw_remote_paths_round_trip_and_derive_the_raw_parent() {

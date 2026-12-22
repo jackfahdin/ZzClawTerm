@@ -1,7 +1,7 @@
 use super::TransferTreeState;
+use std::sync::Arc;
 use zzclawterm_files::file_browser::FileBrowserBackendKind;
 use zzclawterm_files::sftp::{RemoteFilePath, SftpFileEntry, SftpFileType};
-use std::sync::Arc;
 
 fn directory(name: &str, path: &str) -> SftpFileEntry {
     SftpFileEntry {

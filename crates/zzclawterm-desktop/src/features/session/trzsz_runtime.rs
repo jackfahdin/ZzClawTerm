@@ -6,6 +6,7 @@ use crate::models::{
     TransferPathPromptResult,
 };
 use gpui::{Context, PathPromptOptions, SharedString};
+use std::{collections::HashMap, path::PathBuf, time::Instant};
 use zzclawterm_files::sftp_transfer_types::SftpTransferProgress;
 use zzclawterm_transport::trzsz::runtime::is_trzsz_upload_frame;
 use zzclawterm_transport::trzsz::runtime::{
@@ -18,7 +19,6 @@ use zzclawterm_transport::{
     TrzszProtocolStream, TrzszTransferEvent, TrzszTransferState, TrzszTrigger, TrzszUploadEntry,
     build_trzsz_action_frame, trzsz_fail_response,
 };
-use std::{collections::HashMap, path::PathBuf, time::Instant};
 
 pub(super) struct TrzszSessionState {
     detector: TrzszDetector,
@@ -1286,8 +1286,8 @@ mod tests {
     use crate::features::test_support::app_with_visible_local_session;
     use crate::test_support::TestConfigDir;
     use gpui::{AppContext as _, TestAppContext};
-    use zzclawterm_transport::TrzszProtocolPayload;
     use std::time::{Duration, Instant};
+    use zzclawterm_transport::TrzszProtocolPayload;
     #[test]
     fn idle_zmodem_output_stays_in_active_trzsz_protocol() {
         let root = TestConfigDir::new("zzclawterm-zmodem-idle-trzsz");

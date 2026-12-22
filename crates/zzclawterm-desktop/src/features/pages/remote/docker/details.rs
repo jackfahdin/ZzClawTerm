@@ -1,14 +1,16 @@
 use super::{DockerLabels, docker_labels};
-use crate::features::{ZzClawTermApp, formatting::docker_state_color, shell::gpui_code_font_family};
+use crate::features::{
+    ZzClawTermApp, formatting::docker_state_color, shell::gpui_code_font_family,
+};
 use crate::theme::ThemePalette;
 use crate::widgets::{small_button, status_pill};
 use gpui::{
     Context, Entity, FontWeight, IntoElement, Render, SharedString, Subscription, Window, div,
     prelude::*, rgb,
 };
+use rust_i18n::t;
 use zzclawterm_remote_ops::docker::{DockerContainer, DockerContainerDetails};
 use zzclawterm_ui::{ZzClawButton, ZzClawDialogHandle, ZzClawDialogWindowExt};
-use rust_i18n::t;
 
 /// Owns only the dialog lifetime. RemoteOps remains authoritative for its data.
 struct DockerDetailsView {

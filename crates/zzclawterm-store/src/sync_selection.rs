@@ -1,6 +1,8 @@
 //! Device-local selected-sync views. No plaintext secret value leaves Store.
 use std::collections::BTreeMap;
 
+use serde::{Deserialize, Serialize};
+use uuid::Uuid;
 use zzclawterm_core::sync_schema::SyncFieldId;
 use zzclawterm_core::sync_schema::SyncProjection;
 use zzclawterm_core::sync_schema::secrets::EncryptedSecretValue;
@@ -8,8 +10,6 @@ use zzclawterm_core::sync_schema::selection::CloudSyncSelection;
 use zzclawterm_sync::engine::ReplicaSnapshot;
 use zzclawterm_sync::protocol::PendingPublication;
 use zzclawterm_sync::selection::{SelectionPlan, SelectionState};
-use serde::{Deserialize, Serialize};
-use uuid::Uuid;
 
 pub struct SelectedSyncProjection {
     pub generation: u64,

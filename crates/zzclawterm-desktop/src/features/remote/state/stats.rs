@@ -1,11 +1,11 @@
 use crate::features::remote::job_state::{RemoteJobState, RemoteJobTicket};
 use crate::features::runtime_jobs::StatsJobResult;
 use futures::channel::mpsc::UnboundedReceiver;
-pub(in crate::features) use zzclawterm_remote_monitor_gpui::presentation::StatsPresentationState;
-use zzclawterm_remote_ops::stats::{CpuUsageSource, RemoteStats, RemoteStatsSampler};
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Instant;
+pub(in crate::features) use zzclawterm_remote_monitor_gpui::presentation::StatsPresentationState;
+use zzclawterm_remote_ops::stats::{CpuUsageSource, RemoteStats, RemoteStatsSampler};
 
 mod history;
 use history::StatsSessionState;
@@ -587,13 +587,13 @@ impl StatsPaneState {
 mod tests {
     use super::{StatsApplyOutcome, StatsPaneState};
     use crate::features::runtime_jobs::StatsJobResult;
-    use zzclawterm_remote_ops::stats::{NetworkInfo, NetworkSummaryInfo, RemoteStats};
     use std::time::Instant;
+    use zzclawterm_remote_ops::stats::{NetworkInfo, NetworkSummaryInfo, RemoteStats};
 
     #[test]
     fn switching_views_reuses_session_history_and_does_not_change_pending_jobs() {
-        use zzclawterm_core::models::workspace_layout::StatsViewMode;
         use std::sync::Arc;
+        use zzclawterm_core::models::workspace_layout::StatsViewMode;
         let mut state = StatsPaneState::new();
         let mut data = stats(&[]);
         data.cpu.usage = Some(0.);
@@ -629,8 +629,8 @@ mod tests {
 
     #[test]
     fn disk_selection_tracks_devices_and_is_scoped_to_the_session() {
-        use zzclawterm_remote_ops::stats::DiskInfo;
         use std::sync::Arc;
+        use zzclawterm_remote_ops::stats::DiskInfo;
         let disk = |device: &str, mount: &str, use_percent| DiskInfo {
             device: device.into(),
             mount: mount.into(),

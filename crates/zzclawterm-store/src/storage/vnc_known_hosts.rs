@@ -2,8 +2,8 @@ use super::{
     ConnectionStore, StorageError, VNC_KNOWN_HOSTS_TABLE, current_time_ms, stable_id,
     write_json_in_txn,
 };
-use zzclawterm_core::vnc_known_hosts::VncKnownHostRecord;
 use redb::ReadableTable;
+use zzclawterm_core::vnc_known_hosts::VncKnownHostRecord;
 
 pub(super) fn key(host: &str, port: u16) -> String {
     format!(

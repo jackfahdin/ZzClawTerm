@@ -1,8 +1,8 @@
 use std::collections::BTreeMap;
 use std::time::Instant;
 
-use zzclawterm_core::{SavedConnection, SessionsConfig, test_support::TestTempDir};
 use redb::{ReadableDatabase as _, ReadableTable as _, TableDefinition};
+use zzclawterm_core::{SavedConnection, SessionsConfig, test_support::TestTempDir};
 
 use crate::storage::{
     CONNECTION_PASSWORD_PREFIX, CONNECTIONS_TABLE, CREDENTIALS_TABLE, ConnectionStore,

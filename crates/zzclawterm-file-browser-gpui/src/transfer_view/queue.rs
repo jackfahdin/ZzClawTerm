@@ -5,11 +5,11 @@ use gpui::{
     Animation, AnimationExt as _, AnyElement, App, ClickEvent, Context, IntoElement, KeyDownEvent,
     MouseButton, MouseDownEvent, SharedString, Window, div, prelude::*, px, relative, rgb, svg,
 };
-use zzclawterm_ui::presentation::{gpui_code_font_family, panel_header_with_actions_with_metrics};
-use zzclawterm_ui::sizing::UiMetrics;
-use zzclawterm_ui::{ZzClawScrollable, ZzClawTooltip, ThemePalette};
 use rust_i18n::t;
 use std::time::Duration;
+use zzclawterm_ui::presentation::{gpui_code_font_family, panel_header_with_actions_with_metrics};
+use zzclawterm_ui::sizing::UiMetrics;
+use zzclawterm_ui::{ThemePalette, ZzClawScrollable, ZzClawTooltip};
 
 pub fn transfer_job_row<H: TransferQueueHost>(
     palette: ThemePalette,

@@ -1,8 +1,8 @@
 use crate::features::{ZzClawTermApp, runtime_jobs::await_blocking_job};
 use gpui::{Context, PathPromptOptions};
-use zzclawterm_store::{StoreClientError, StoreDomain};
 use std::io::Read;
 use std::path::Path;
+use zzclawterm_store::{StoreClientError, StoreDomain};
 
 impl ZzClawTermApp {
     pub(in crate::features) fn import_macro_file(&mut self, cx: &mut Context<Self>) {
@@ -75,7 +75,8 @@ impl ZzClawTermApp {
         self.commands.macros.busy = true;
         self.commands.macros.status.clear();
         self.commands.scripts.ui.status.clear();
-        let picker = cx.prompt_for_new_path(self.runtime.config_dir(), Some("zzclawterm-macros.json"));
+        let picker =
+            cx.prompt_for_new_path(self.runtime.config_dir(), Some("zzclawterm-macros.json"));
         let store = self.store_blocking_client();
         let scheduler = self.blocking_jobs.clone();
         cx.spawn(async move |this, cx| {

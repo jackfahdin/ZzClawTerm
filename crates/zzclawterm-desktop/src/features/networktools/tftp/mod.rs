@@ -6,9 +6,9 @@ mod form;
 mod validation;
 
 use gpui::{App, Context, PathPromptOptions, SharedString};
+use rust_i18n::t;
 use zzclawterm_core::models::networktools::{DEFAULT_TFTP_BIND_ADDRESS, TftpSettings};
 use zzclawterm_transport::networktools::NetworkToolKind;
-use rust_i18n::t;
 
 use crate::features::ZzClawTermApp;
 use crate::features::networktools::common::ids;

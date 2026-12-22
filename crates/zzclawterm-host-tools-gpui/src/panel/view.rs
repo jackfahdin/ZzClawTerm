@@ -12,15 +12,15 @@ use gpui::{
     AnyElement, App, ClickEvent, Context, FontWeight, IntoElement, SharedString, Window, div, list,
     prelude::*, px, rgb, svg,
 };
+use rust_i18n::t;
 use zzclawterm_remote_ops::ports::PortExposure;
 use zzclawterm_remote_ops::services::{ServiceAction, ServiceEntry, ServiceStartup, ServiceState};
 use zzclawterm_ui::ThemePalette;
 use zzclawterm_ui::empty_panel_with_icon;
 use zzclawterm_ui::{
-    ZzClawButton, ZzClawButtonVariant, ZzClawDropdownMenu, ZzClawInputShell, ZzClawMenuItem, ZzClawScrollable,
-    ZzClawSearchInput, ZzClawSelect, ZzClawSelectOption, ZzClawTooltip,
+    ZzClawButton, ZzClawButtonVariant, ZzClawDropdownMenu, ZzClawInputShell, ZzClawMenuItem,
+    ZzClawScrollable, ZzClawSearchInput, ZzClawSelect, ZzClawSelectOption, ZzClawTooltip,
 };
-use rust_i18n::t;
 
 fn icon_button(
     palette: ThemePalette,
@@ -250,11 +250,9 @@ fn top_rows(
             .items_center()
             .gap_2()
             .child(
-                div()
-                    .flex_1()
-                    .min_w_0()
-                    .h_full()
-                    .child(ZzClawSearchInput::new(search_id, &panel.search).metrics(panel.metrics())),
+                div().flex_1().min_w_0().h_full().child(
+                    ZzClawSearchInput::new(search_id, &panel.search).metrics(panel.metrics()),
+                ),
             )
             .child(
                 div()
@@ -316,22 +314,28 @@ fn sudo_banner(
                             ),
                     )
                     .child(
-                        ZzClawButton::new("host-tools-sudo-ok", t!("hostTools.authorize").to_string())
-                            .variant(ZzClawButtonVariant::Primary)
-                            .on_click(cx.listener(move |panel, _, _, cx| {
-                                if epoch == panel.jobs.epoch {
-                                    panel.submit_sudo(cx);
-                                }
-                            })),
+                        ZzClawButton::new(
+                            "host-tools-sudo-ok",
+                            t!("hostTools.authorize").to_string(),
+                        )
+                        .variant(ZzClawButtonVariant::Primary)
+                        .on_click(cx.listener(move |panel, _, _, cx| {
+                            if epoch == panel.jobs.epoch {
+                                panel.submit_sudo(cx);
+                            }
+                        })),
                     )
                     .child(
-                        ZzClawButton::new("host-tools-sudo-cancel", t!("common.cancel").to_string())
-                            .variant(ZzClawButtonVariant::Ghost)
-                            .on_click(cx.listener(move |panel, _, _, cx| {
-                                if epoch == panel.jobs.epoch {
-                                    panel.cancel_sudo(cx);
-                                }
-                            })),
+                        ZzClawButton::new(
+                            "host-tools-sudo-cancel",
+                            t!("common.cancel").to_string(),
+                        )
+                        .variant(ZzClawButtonVariant::Ghost)
+                        .on_click(cx.listener(move |panel, _, _, cx| {
+                            if epoch == panel.jobs.epoch {
+                                panel.cancel_sudo(cx);
+                            }
+                        })),
                     ),
             )
             .into_any_element(),

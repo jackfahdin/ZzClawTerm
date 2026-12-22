@@ -29,17 +29,21 @@ use gpui::{
     SharedString, Subscription, Task, Window, div, prelude::*, px,
 };
 use jobs::{Jobs, Lane, Ticket};
-use zzclawterm_core::SecretString;
-use zzclawterm_executor::blocking::{BlockingJobScheduler, JobCancellationHandle};
-use zzclawterm_remote_ops::host::{Elevation, HostOs, HostTarget, looks_like_permission_error};
-use zzclawterm_remote_ops::ports::{PortEntry, PortsSnapshot, ProcessDetails};
-use zzclawterm_remote_ops::services::{ServiceAction, ServiceBackend, ServiceEntry, ServicesSnapshot};
-use zzclawterm_ui::{ZzClawInputEvent, ZzClawInputKind, ZzClawInputState, ZzClawSelectEvent, ZzClawSelectState};
 use rust_i18n::t;
 use state::{PortRow, PortsView, ServicesView, derive_ports, derive_services};
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
+use zzclawterm_core::SecretString;
+use zzclawterm_executor::blocking::{BlockingJobScheduler, JobCancellationHandle};
+use zzclawterm_remote_ops::host::{Elevation, HostOs, HostTarget, looks_like_permission_error};
+use zzclawterm_remote_ops::ports::{PortEntry, PortsSnapshot, ProcessDetails};
+use zzclawterm_remote_ops::services::{
+    ServiceAction, ServiceBackend, ServiceEntry, ServicesSnapshot,
+};
+use zzclawterm_ui::{
+    ZzClawInputEvent, ZzClawInputKind, ZzClawInputState, ZzClawSelectEvent, ZzClawSelectState,
+};
 
 const PORTS_INTERVAL: Duration = Duration::from_secs(4);
 const SERVICES_INTERVAL: Duration = Duration::from_secs(8);

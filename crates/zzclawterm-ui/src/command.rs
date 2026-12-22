@@ -378,8 +378,8 @@ mod tests {
     use gpui_base::actions::Cancel;
 
     use super::{
-        ZzClawCommand, ZzClawCommandIndex, ZzClawCommandItem, ZzClawCommandState, command_row_highlight_index,
-        command_row_selection_wash,
+        ZzClawCommand, ZzClawCommandIndex, ZzClawCommandItem, ZzClawCommandState,
+        command_row_highlight_index, command_row_selection_wash,
     };
 
     struct CommandFixture {

@@ -1,7 +1,7 @@
+use serde_json::{Value, json};
 use zzclawterm_core::models::ssh_runtime_auth::SshCredentialSaveIntent;
 use zzclawterm_core::test_support::TestTempDir;
 use zzclawterm_core::{ConnectionAuth, SavedConnection, SavedPassword, SshKey};
-use serde_json::{Value, json};
 
 use crate::storage::{
     CONNECTION_PREFIX, CONNECTIONS_TABLE, CREDENTIALS_TABLE, ConnectionStore, PASSWORD_PREFIX,

@@ -1,10 +1,10 @@
 //! Captured input boundaries for readline recovery. These observations grant no
 //! editing permission; the caller must confirm the foreground editor and echo.
 
+use zeroize::Zeroizing;
 use zzclawterm_core::terminal::input_tracker::{
     MAX_TRACKED_INPUT_BYTES, known_terminal_prompt_prefix,
 };
-use zeroize::Zeroizing;
 
 use super::{InputMapping, chain, recover_input_at, resolve_input_at};
 use crate::{ShellInputAnchor, TerminalSnapshot};

@@ -9,6 +9,11 @@ use crate::features::test_support::app_with_visible_local_session;
 use crate::models::SessionLaunchConfig;
 use crate::test_support::TestConfigDir;
 use gpui::AppContext as _;
+use serde_json::{Value, json};
+use std::io::Read;
+use std::time::{Duration, Instant};
+use tokio::sync::oneshot;
+use tokio_util::sync::CancellationToken;
 use zzclawterm_core::ai::mcp_execution::McpTerminalExecutionMode;
 use zzclawterm_core::capabilities::{AgentApprovalDecision, CapabilityScope};
 use zzclawterm_core::models::connection::ConnectionType;
@@ -16,11 +21,6 @@ use zzclawterm_core::models::sessions::SavedConnection;
 use zzclawterm_core::{AiExecutionProfile, AiPermissionMode};
 use zzclawterm_mcp_protocol::{SessionOpenResult, TerminalBackend, TerminalStartArgs, tool};
 use zzclawterm_transport::TelnetSessionConfig;
-use serde_json::{Value, json};
-use std::io::Read;
-use std::time::{Duration, Instant};
-use tokio::sync::oneshot;
-use tokio_util::sync::CancellationToken;
 
 fn request(
     generation: &str,

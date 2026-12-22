@@ -22,19 +22,19 @@ use gpui::{
     KeyDownEvent, Render, ScrollHandle, SharedString, Subscription, Task, Window, div, prelude::*,
     px, rgb, rgba,
 };
-use zzclawterm_core::KeywordHighlightRule;
-use zzclawterm_core::regex_engine::RegexEnginePolicy;
-use zzclawterm_terminal_gpui::keywords::validation::KeywordPatternDiagnostic;
-use zzclawterm_ui::{
-    ChildWindowSlot, ColorSelect, IconName, ZzClawButton, ZzClawButtonVariant, ZzClawColorPickerEvent,
-    ZzClawColorPickerState, ZzClawIcon, ZzClawInputEvent, ZzClawInputShell, ZzClawInputState, ZzClawList,
-    ZzClawListState as ListState, ZzClawScrollable, ZzClawTooltip, ZzClawWindowHandle, activate_child_window,
-    zzclaw_root,
-};
 use rust_i18n::t;
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 use std::time::Duration;
+use zzclawterm_core::KeywordHighlightRule;
+use zzclawterm_core::regex_engine::RegexEnginePolicy;
+use zzclawterm_terminal_gpui::keywords::validation::KeywordPatternDiagnostic;
+use zzclawterm_ui::{
+    ChildWindowSlot, ColorSelect, IconName, ZzClawButton, ZzClawButtonVariant,
+    ZzClawColorPickerEvent, ZzClawColorPickerState, ZzClawIcon, ZzClawInputEvent, ZzClawInputShell,
+    ZzClawInputState, ZzClawList, ZzClawListState as ListState, ZzClawScrollable, ZzClawTooltip,
+    ZzClawWindowHandle, activate_child_window, zzclaw_root,
+};
 
 #[derive(Default)]
 pub(super) struct KeywordHighlightPopupState {
@@ -1291,9 +1291,10 @@ impl KeywordHighlightWindow {
         self.app.update(cx, |app, cx| {
             app.submit_store_request(
                 0,
-                zzclawterm_store::store_mutation(zzclawterm_store::StoreDomain::Settings, move |store| {
-                    store.save_keyword_highlights(&config)
-                }),
+                zzclawterm_store::store_mutation(
+                    zzclawterm_store::StoreDomain::Settings,
+                    move |store| store.save_keyword_highlights(&config),
+                ),
                 move |app, event, cx| {
                     match event.outcome {
                         Ok(config) => {
@@ -2929,11 +2930,11 @@ mod native_probe {
     use crate::models::SessionLaunchConfig;
     use crate::test_support::TestConfigDir;
     use gpui::{App, AppContext as _, Bounds, Entity, WindowBounds, WindowOptions, px, size};
-    use zzclawterm_core::{AppRuntime, RuntimeMode};
-    use zzclawterm_transport::LocalSessionConfig;
     use std::cell::RefCell;
     use std::rc::Rc;
     use std::time::Duration;
+    use zzclawterm_core::{AppRuntime, RuntimeMode};
+    use zzclawterm_transport::LocalSessionConfig;
 
     /// Render the keyword highlight editor into PNGs so the two rule groups,
     /// the per-rule draft marker and the footer can be inspected.

@@ -283,7 +283,10 @@ impl IdentityAgent {
         };
         #[cfg(windows)]
         let (endpoint, environment, task) = {
-            let path = format!(r"\\.\pipe\zzclawterm-identities-test-{}", uuid::Uuid::new_v4());
+            let path = format!(
+                r"\\.\pipe\zzclawterm-identities-test-{}",
+                uuid::Uuid::new_v4()
+            );
             let mut pipe = tokio::net::windows::named_pipe::ServerOptions::new()
                 .first_pipe_instance(true)
                 .create(&path)

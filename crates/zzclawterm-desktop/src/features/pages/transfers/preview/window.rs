@@ -14,11 +14,11 @@
 //! `uniform_list` so a large grid is never materialized into thousands of
 //! elements per frame.
 
+use rust_i18n::t;
 use zzclawterm_file_browser_gpui::preview::{
     PDF_MAX_ZOOM, PDF_MIN_ZOOM, centered_message, delimited_headers, delimited_row, error_message,
     format_size_and_time, json_body, markdown_body, session_badge_element, text_surface_body,
 };
-use rust_i18n::t;
 
 use std::rc::Rc;
 
@@ -749,15 +749,15 @@ fn pdf_body(
 ) -> gpui::AnyElement {
     zzclawterm_file_browser_gpui::preview::pdf_body(
         palette,
-        document.current_page().map(
-            |page| zzclawterm_file_browser_gpui::preview::ImagePresentation {
+        document.current_page().map(|page| {
+            zzclawterm_file_browser_gpui::preview::ImagePresentation {
                 id: &tab.id,
                 image: page.image.clone(),
                 width: page.width,
                 height: page.height,
                 zoom: tab.viewport.zoom,
                 fit_to_window: tab.viewport.fit_to_window,
-            },
-        ),
+            }
+        }),
     )
 }

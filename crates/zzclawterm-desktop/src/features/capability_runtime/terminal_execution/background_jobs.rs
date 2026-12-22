@@ -4,14 +4,14 @@ use crate::features::capability_runtime::{CapabilityRequest, to_value};
 use crate::features::mcp::server::rpc_failure;
 use crate::features::runtime_jobs::await_blocking_result;
 use gpui::Context;
+use serde_json::Value;
+use std::time::{Duration, Instant};
+use tokio_util::sync::CancellationToken;
 use zzclawterm_mcp_protocol::{
     ConnectionPollResult, ConnectionStartResult, ConnectionStopResult, ExecutionTarget, RpcError,
     TerminalBackend, TerminalJobStatus, TerminalPollArgs, TerminalProcessState, TerminalStartArgs,
 };
 use zzclawterm_transport::ssh_execution::streaming::{SshExecEvent, stream_ssh_command};
-use serde_json::Value;
-use std::time::{Duration, Instant};
-use tokio_util::sync::CancellationToken;
 
 impl super::TerminalExecutionState {
     pub(in crate::features::capability_runtime) fn accepts_background_operations(&self) -> bool {
@@ -356,12 +356,12 @@ mod tests {
     use crate::features::test_support::app_with_visible_local_session;
     use crate::test_support::TestConfigDir;
     use gpui::AppContext as _;
+    use std::time::{Duration, Instant};
     use zzclawterm_core::capabilities::CapabilityScope;
     use zzclawterm_mcp_protocol::{
         ExecutionTarget, TerminalBackend, TerminalJobStatus, TerminalPollArgs, TerminalProcessState,
     };
     use zzclawterm_transport::ssh_execution::streaming::SshExecEvent;
-    use std::time::{Duration, Instant};
 
     #[test]
     fn workspace_shutdown_closes_background_admission_before_waiting_for_cleanup() {

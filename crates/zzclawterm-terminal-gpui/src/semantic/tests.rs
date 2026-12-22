@@ -1238,7 +1238,8 @@ fn fallback_is_isolated_from_integrated_output_and_soft_wrapped_input() {
         .enumerate()
         .find_map(|(row, source)| source.text.find("ERROR").map(|byte| (row, byte)))
         .expect("alternate output");
-    let col = zzclawterm_terminal::terminal_cell_col_for_byte_index(&alternate.rows()[row].text, byte);
+    let col =
+        zzclawterm_terminal::terminal_cell_col_for_byte_index(&alternate.rows()[row].text, byte);
     assert_eq!(
         snapshot_colors(&alternate)[row * alternate.cols + col],
         Some(swatch("builtin-error"))

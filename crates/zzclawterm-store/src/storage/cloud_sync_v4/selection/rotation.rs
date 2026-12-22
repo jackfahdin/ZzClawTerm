@@ -8,18 +8,18 @@ use crate::sync_selection::{
     PreparedSelectedApply, SelectedPublication, SelectedRotationPublication,
 };
 use crate::sync_v4::LocalReplica;
-use zzclawterm_core::CredentialCrypto;
-use zzclawterm_core::sync_schema::selection::CloudSyncSelection;
-use zzclawterm_core::sync_schema::{FIXED_CLOUD_SYNC_SCOPE, encryption, secrets::SecretValueCodec};
-use zzclawterm_sync::engine::{SyncReplica, digest};
-use zzclawterm_sync::extensions::ExtensionPublication;
-use zzclawterm_sync::protocol::{PendingPublication, PublishedReplica};
 use redb::{ReadableTable, TableDefinition};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::BTreeMap;
 use uuid::Uuid;
 use zeroize::Zeroizing;
+use zzclawterm_core::CredentialCrypto;
+use zzclawterm_core::sync_schema::selection::CloudSyncSelection;
+use zzclawterm_core::sync_schema::{FIXED_CLOUD_SYNC_SCOPE, encryption, secrets::SecretValueCodec};
+use zzclawterm_sync::engine::{SyncReplica, digest};
+use zzclawterm_sync::extensions::ExtensionPublication;
+use zzclawterm_sync::protocol::{PendingPublication, PublishedReplica};
 
 const ROTATIONS: TableDefinition<&str, &[u8]> = TableDefinition::new("sync_selection_rotations_v1");
 const PENDING: &str = "pending";

@@ -222,9 +222,8 @@ pub(in crate::features::connections::connection_runtime) fn build_saved_connecti
         let preferences =
             (preferences != SshAlgorithmPreferences::default()).then_some(preferences);
         let transport_preferences =
-            preferences
-                .as_ref()
-                .map(|preferences| zzclawterm_transport::SshAlgorithmPreferences {
+            preferences.as_ref().map(
+                |preferences| zzclawterm_transport::SshAlgorithmPreferences {
                     mode: match preferences.mode {
                         SshAlgorithmMode::Compatible => {
                             zzclawterm_transport::SshAlgorithmMode::Compatible
@@ -236,7 +235,8 @@ pub(in crate::features::connections::connection_runtime) fn build_saved_connecti
                     ciphers: preferences.ciphers.clone(),
                     macs: preferences.macs.clone(),
                     host_keys: preferences.host_keys.clone(),
-                });
+                },
+            );
         zzclawterm_transport::validate_ssh_algorithm_preferences(transport_preferences.as_ref())
             .map_err(ConnectionEditorValidationError::SshAlgorithms)?;
         preferences

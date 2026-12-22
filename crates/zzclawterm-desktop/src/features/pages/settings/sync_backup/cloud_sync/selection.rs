@@ -4,8 +4,8 @@ use crate::features::pages::settings::panel::SettingsPanel;
 use crate::features::pages::settings::settings_preference_toggle_row;
 use crate::features::pages::settings::{settings_preference_rows, settings_preference_section};
 use gpui::{AnyElement, Context, IntoElement, SharedString, prelude::*};
-use zzclawterm_core::sync_schema::selection::CloudSyncCategory;
 use rust_i18n::t;
+use zzclawterm_core::sync_schema::selection::CloudSyncCategory;
 
 fn label_key(category: CloudSyncCategory) -> &'static str {
     match category {

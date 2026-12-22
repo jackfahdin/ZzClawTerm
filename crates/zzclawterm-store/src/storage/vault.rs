@@ -4,11 +4,11 @@
 //! `credentials` table and the same encrypt-on-write / decrypt-on-read shape.
 //! Table name, key prefixes and record layout are unchanged.
 
+use redb::ReadableTable;
+use std::sync::atomic::{AtomicU64, Ordering};
 use zzclawterm_core::models::credentials::{
     CredentialAuthSource, CredentialCandidateKey, CredentialResolveError, PasswordUpdate,
 };
-use redb::ReadableTable;
-use std::sync::atomic::{AtomicU64, Ordering};
 
 use super::{
     CREDENTIAL_PREFIX, CREDENTIALS_TABLE, ConnectionStore, OTP_ACCOUNTS_TABLE, OTP_PREFIX,
@@ -896,10 +896,10 @@ fn read_limited_ssh_key_bytes(
 
 #[cfg(test)]
 mod tests {
+    use serde_json::{Value, json};
     use zzclawterm_core::models::credentials::{SavedPassword, SshKey};
     use zzclawterm_core::portable_snapshot::PortableSnapshotKind;
     use zzclawterm_core::test_support::TestTempDir;
-    use serde_json::{Value, json};
 
     use crate::storage::{
         CREDENTIAL_PREFIX, CREDENTIALS_TABLE, ConnectionStore, PASSWORD_PREFIX, SSH_KEY_PREFIX,

@@ -216,7 +216,9 @@ impl ZzClawTermApp {
                                 store.load_ai_settings()
                             })
                             .map_err(|error| error.to_string())?;
-                        Ok::<_, String>(zzclawterm_core::merge_masked_ai_settings(&current, settings))
+                        Ok::<_, String>(zzclawterm_core::merge_masked_ai_settings(
+                            &current, settings,
+                        ))
                     })
                     .map_err(|error| error.to_string())?
                     .await
@@ -304,7 +306,9 @@ impl ZzClawTermApp {
                                 store.load_ai_settings()
                             })
                             .map_err(|error| error.to_string())?;
-                        Ok::<_, String>(zzclawterm_core::merge_masked_ai_settings(&current, settings))
+                        Ok::<_, String>(zzclawterm_core::merge_masked_ai_settings(
+                            &current, settings,
+                        ))
                     })
                     .map_err(|error| error.to_string())?
                     .await

@@ -2,10 +2,10 @@
 //! start/stop, while channel acquisitions and drops never block on process I/O.
 use futures::channel::oneshot;
 use futures::future::BoxFuture;
-use zzclawterm_core::x11::{X11ChannelConnection, X11Connection, X11Error};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Condvar, Mutex, Weak};
 use std::time::{Duration, Instant};
+use zzclawterm_core::x11::{X11ChannelConnection, X11Connection, X11Error};
 
 const IDLE_TIMEOUT: Duration = Duration::from_secs(300);
 type Reply = oneshot::Sender<Result<X11ChannelConnection, X11Error>>;
@@ -335,10 +335,10 @@ fn supervise(shared: Arc<Shared>) {
 mod tests {
     use crate::manager::X11ServerManager;
     use futures::executor::block_on;
-    use zzclawterm_core::x11::{X11Connection, X11Endpoint, X11Error, X11Lifetime};
     use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
     use std::sync::{Arc, mpsc};
     use std::time::{Duration, Instant};
+    use zzclawterm_core::x11::{X11Connection, X11Endpoint, X11Error, X11Lifetime};
 
     struct Process {
         alive: AtomicBool,

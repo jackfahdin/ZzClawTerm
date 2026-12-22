@@ -395,6 +395,9 @@ fn disabled_autofill_rejects_pending_detection_and_late_match_events() {
 }
 #[test]
 fn credential_fills_skip_sync_peers_history_and_recording_without_prompt_detection() {
+    use std::io::Read;
+    use std::net::TcpListener;
+    use std::time::{Duration, Instant};
     use zzclawterm_core::{OtpEntry, SecretString};
     use zzclawterm_recording::recording::{
         ExistingFileBehavior, RecordingContext, RecordingMode, RecordingProfile,
@@ -402,9 +405,6 @@ fn credential_fills_skip_sync_peers_history_and_recording_without_prompt_detecti
     };
     use zzclawterm_store::ConnectionStore;
     use zzclawterm_transport::TelnetSessionConfig;
-    use std::io::Read;
-    use std::net::TcpListener;
-    use std::time::{Duration, Instant};
 
     let root = TestConfigDir::new("zzclawterm-credential-sensitive-wire");
     let store = ConnectionStore::open(root.path().join("config")).unwrap();

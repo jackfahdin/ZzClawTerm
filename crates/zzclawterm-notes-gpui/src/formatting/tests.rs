@@ -1,7 +1,9 @@
 use super::{FormatState, MarkdownCommand, MarkdownEditError, formatting_state, markdown_edit};
-use zzclawterm_ui::document_editor::ZzClawDocumentEdit;
-use zzclawterm_ui::markdown::navigation::{ZzClawMarkdownNode, ZzClawMarkdownNodeType, ZzClawMarkdownSyntax};
 use std::{ops::Range, sync::Arc};
+use zzclawterm_ui::document_editor::ZzClawDocumentEdit;
+use zzclawterm_ui::markdown::navigation::{
+    ZzClawMarkdownNode, ZzClawMarkdownNodeType, ZzClawMarkdownSyntax,
+};
 
 fn syntax(source: &str, nodes: Vec<ZzClawMarkdownNode>) -> ZzClawMarkdownSyntax {
     ZzClawMarkdownSyntax {
@@ -40,7 +42,10 @@ fn apply(source: &str, edit: &ZzClawDocumentEdit) -> String {
 #[test]
 fn toggle_removes_markers_outside_unicode_selection_and_preserves_direction() {
     let source = "a **中文** z";
-    let parsed = syntax(source, vec![node(ZzClawMarkdownNodeType::Bold, 2..12, 4..10)]);
+    let parsed = syntax(
+        source,
+        vec![node(ZzClawMarkdownNodeType::Bold, 2..12, 4..10)],
+    );
     let edit = markdown_edit(source, &parsed, 4..10, true, MarkdownCommand::Bold).unwrap();
     assert_eq!(apply(source, &edit), "a 中文 z");
     assert_eq!(edit.selected_after, 2..8);
@@ -248,9 +253,9 @@ fn underline_toggle_uses_exact_html_tags_and_preserves_other_markup() {
 
 #[gpui::test]
 fn empty_parser_projection_enables_first_heading_and_code_edits(cx: &mut gpui::TestAppContext) {
+    use std::{cell::Cell, rc::Rc};
     use zzclawterm_ui::ZzClawDocumentEditorState;
     use zzclawterm_ui::text::{ZzClawTextFormat, ZzClawTextState};
-    use std::{cell::Cell, rc::Rc};
 
     cx.update(zzclawterm_ui::init_components);
     let preview = cx.update(|cx| ZzClawTextState::new(ZzClawTextFormat::Markdown, "", cx));

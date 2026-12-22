@@ -22,6 +22,8 @@ use super::{
     prepare_terminal_frame_action_links_reusing, protect_terminal_output_burst,
     terminal_frame_live_snapshot_with_stats, terminal_frame_snapshot_with_scroll_window_and_stats,
 };
+use std::collections::{HashMap, HashSet, VecDeque};
+use std::time::{Duration, Instant};
 use zzclawterm_core::ActionLinksMatcherSettings;
 use zzclawterm_core::automation::stream::StreamEndReason;
 use zzclawterm_recording::pipeline::RecordingWriteHandle;
@@ -34,8 +36,6 @@ use zzclawterm_terminal::{
     TerminalEffects, TerminalOutputDecoder, TerminalScreen, TerminalSearchDirection,
     TerminalSearchQuery, TerminalSearchRangeMode, TerminalSnapshotBuildStats,
 };
-use std::collections::{HashMap, HashSet, VecDeque};
-use std::time::{Duration, Instant};
 
 pub struct TerminalFrameSession {
     observed_text: zzclawterm_terminal::observed_text::ObservedText,

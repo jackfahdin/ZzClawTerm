@@ -250,7 +250,9 @@ impl ZzClawTermApp {
             })
     }
 
-    pub(in crate::features) fn remote_desktop_fullscreen_window(&self) -> Option<ZzClawWindowHandle> {
+    pub(in crate::features) fn remote_desktop_fullscreen_window(
+        &self,
+    ) -> Option<ZzClawWindowHandle> {
         self.remote_desktop.fullscreen_window
     }
 

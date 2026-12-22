@@ -2,6 +2,7 @@ use genai::chat::{
     ChatMessage, ChatOptions, ChatRequest, ContentPart, MessageContent, ReasoningEffort, Tool,
     ToolCall, ToolChoice, ToolResponse,
 };
+use serde_json::{Value, json};
 use zzclawterm_core::ai::{
     AiChatRequest, AiMessage, AiMessageRole, AiProviderApiProtocol as Protocol, AiReasoningEffort,
     completion::{
@@ -9,7 +10,6 @@ use zzclawterm_core::ai::{
     },
     harness::AgentToolRegistry,
 };
-use serde_json::{Value, json};
 
 use super::client::AiProviderSession;
 
@@ -271,7 +271,11 @@ pub(super) fn convert(
                 extra["input"] = json!(input);
             } else if session.protocol == Protocol::Gemini {
                 let mut contents: Vec<Value> = messages.iter().filter(|(role, _)| *role != AiMessageRole::System).map(|(role, text)| json!({"role":if *role == AiMessageRole::Assistant { "model" } else { "user" },"parts":gemini_parts(text)})).collect();
-                zzclawterm_core::ai::harness::transcript::append_gemini(&mut contents, context, false);
+                zzclawterm_core::ai::harness::transcript::append_gemini(
+                    &mut contents,
+                    context,
+                    false,
+                );
                 extra["contents"] = json!(contents);
             }
         }

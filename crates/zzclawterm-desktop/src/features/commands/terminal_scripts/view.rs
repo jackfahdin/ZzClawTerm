@@ -1,12 +1,15 @@
 use gpui::{AnyElement, Context, IntoElement, SharedString, Window, div, prelude::*, px, rgb};
+use rust_i18n::t;
 use zzclawterm_automation_runtime::syntax::{BindingKind, DiagnosticSeverity};
 use zzclawterm_ui::{
-    ZzClawButton, ZzClawButtonVariant, ZzClawCheckbox, ZzClawDocumentEditor, ZzClawScrollable, ZzClawSelectOption,
+    ZzClawButton, ZzClawButtonVariant, ZzClawCheckbox, ZzClawDocumentEditor, ZzClawScrollable,
+    ZzClawSelectOption,
 };
-use rust_i18n::t;
 
 use super::ui_state::{ScriptRunPrompt, ScriptSource};
-use crate::features::{ZzClawTermApp, runtime_jobs::await_blocking_job, text_inputs::TextInputSetup};
+use crate::features::{
+    ZzClawTermApp, runtime_jobs::await_blocking_job, text_inputs::TextInputSetup,
+};
 
 impl ZzClawTermApp {
     pub(in crate::features) fn script_editor_view(

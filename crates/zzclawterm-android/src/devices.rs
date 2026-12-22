@@ -119,22 +119,25 @@ impl SharedDeviceService {
         let owner = self.clone();
         let mut workers = self.cleanup.lock().unwrap_or_else(|p| p.into_inner());
         workers.retain(|worker| !worker.is_finished());
-        match zzclawterm_core::runtime::worker::spawn("android-discovery-cleanup".into(), move || {
-            let _gate = owner.lifecycle.lock().unwrap_or_else(|p| p.into_inner());
-            loop {
-                owner.clean_retired();
-                let _demand = owner.demand.lock().unwrap_or_else(|p| p.into_inner());
-                if owner
-                    .retired
-                    .lock()
-                    .unwrap_or_else(|p| p.into_inner())
-                    .is_empty()
-                {
-                    owner.cleanup_running.store(false, Ordering::Release);
-                    break;
+        match zzclawterm_core::runtime::worker::spawn(
+            "android-discovery-cleanup".into(),
+            move || {
+                let _gate = owner.lifecycle.lock().unwrap_or_else(|p| p.into_inner());
+                loop {
+                    owner.clean_retired();
+                    let _demand = owner.demand.lock().unwrap_or_else(|p| p.into_inner());
+                    if owner
+                        .retired
+                        .lock()
+                        .unwrap_or_else(|p| p.into_inner())
+                        .is_empty()
+                    {
+                        owner.cleanup_running.store(false, Ordering::Release);
+                        break;
+                    }
                 }
-            }
-        }) {
+            },
+        ) {
             Ok(worker) => workers.push(worker),
             // State still owns all resources. A later ensure/shutdown retries
             // cleanup before admitting another lifecycle.

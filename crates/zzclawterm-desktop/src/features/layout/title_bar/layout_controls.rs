@@ -1,7 +1,7 @@
 use gpui::{Context, IntoElement, div, prelude::*, px};
+use rust_i18n::t;
 use zzclawterm_core::models::workspace_layout::BaseLayoutMode;
 use zzclawterm_ui::{ZzClawButton, ZzClawDropdownMenu, ZzClawMenuItem};
-use rust_i18n::t;
 
 use crate::features::ZzClawTermApp;
 use crate::models::{ActivityBarEntry, TitleMenu};
@@ -87,11 +87,13 @@ impl ZzClawTermApp {
                     .i18n_key()
                     .map(|key| t!(key).to_string())
                     .unwrap_or_else(|| entry.label().into());
-                tools.push(ZzClawMenuItem::action(label).icon(entry.icon_path()).on_click(
-                    cx.listener(move |this, _, window, cx| {
-                        this.activate_activity_entry(entry, window, cx);
-                    }),
-                ));
+                tools.push(
+                    ZzClawMenuItem::action(label)
+                        .icon(entry.icon_path())
+                        .on_click(cx.listener(move |this, _, window, cx| {
+                            this.activate_activity_entry(entry, window, cx);
+                        })),
+                );
             }
             if !tools.is_empty() {
                 tools.push(ZzClawMenuItem::separator());
@@ -109,7 +111,10 @@ impl ZzClawTermApp {
                 TitleMenu::Terminal => t!("menu.terminal"),
                 TitleMenu::Help => t!("menu.help"),
             };
-            tools.push(ZzClawMenuItem::submenu(label, self.title_menu_items(menu, cx)));
+            tools.push(ZzClawMenuItem::submenu(
+                label,
+                self.title_menu_items(menu, cx),
+            ));
         }
         tools
     }
@@ -138,9 +143,9 @@ impl ZzClawTermApp {
 #[cfg(test)]
 mod tests {
     use gpui::TestAppContext;
+    use rust_i18n::t;
     use zzclawterm_core::models::workspace_layout::BaseLayoutMode;
     use zzclawterm_ui::ZzClawMenuItem;
-    use rust_i18n::t;
 
     use crate::features::test_support::app_with_visible_local_session;
     use crate::test_support::{TestAppCleanup, TestConfigDir};

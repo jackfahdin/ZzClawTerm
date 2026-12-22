@@ -15,9 +15,11 @@ use gpui::{
     StatefulInteractiveElement, Styled, UniformListScrollHandle, Window, canvas, div, px, rgb,
     uniform_list,
 };
-use zzclawterm_transport::ping::PingResult;
-use zzclawterm_ui::{ZzClawContextMenu, ZzClawMenuItem, ZzClawScrollable, ZzClawTooltip, ThemePalette};
 use rust_i18n::t;
+use zzclawterm_transport::ping::PingResult;
+use zzclawterm_ui::{
+    ThemePalette, ZzClawContextMenu, ZzClawMenuItem, ZzClawScrollable, ZzClawTooltip,
+};
 
 /// 5 档 cell 状态
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -214,7 +216,8 @@ fn ping_cell(
         .justify_center()
         .child(ip.to_string());
     if let Some(tooltip) = cell_tooltip(result) {
-        cell = cell.tooltip(move |window, cx| ZzClawTooltip::new(tooltip.clone()).build(window, cx));
+        cell =
+            cell.tooltip(move |window, cx| ZzClawTooltip::new(tooltip.clone()).build(window, cx));
     }
 
     // Only a host that answered is worth scanning; a pending or timed out cell

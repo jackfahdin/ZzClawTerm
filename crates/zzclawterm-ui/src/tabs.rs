@@ -344,7 +344,9 @@ impl RenderOnce for ZzClawTabs {
             && self.variant == ZzClawTabsVariant::Segmented
             && self.scroll_handle.is_none();
         let height = px(match self.variant {
-            ZzClawTabsVariant::Segmented if compact => (metrics.form_control_height() - 4.).max(28.),
+            ZzClawTabsVariant::Segmented if compact => {
+                (metrics.form_control_height() - 4.).max(28.)
+            }
             ZzClawTabsVariant::Underline => metrics.form_control_height() + 4.,
             _ => metrics.form_control_height(),
         });
@@ -408,8 +410,8 @@ impl RenderOnce for ZzClawTabs {
 #[cfg(test)]
 mod tests {
     use super::{
-        FittedTabsLayout, ZzClawTabItem, ZzClawTabs, ZzClawTabsVariant, SEGMENTED_BAR_PADDING_X,
-        SEGMENTED_ICON_TAB_WIDTH, SEGMENTED_LABEL_PADDING_X, SEGMENTED_TAB_GAP,
+        FittedTabsLayout, SEGMENTED_BAR_PADDING_X, SEGMENTED_ICON_TAB_WIDTH,
+        SEGMENTED_LABEL_PADDING_X, SEGMENTED_TAB_GAP, ZzClawTabItem, ZzClawTabs, ZzClawTabsVariant,
         choose_fitted_layout,
     };
     use crate::sizing::form_control_size;
@@ -443,10 +445,9 @@ mod tests {
                 .child(
                     ZzClawTabs::new("preference-tabs")
                         .items(
-                            labels
-                                .into_iter()
-                                .enumerate()
-                                .map(|(index, label)| ZzClawTabItem::new(label).disabled(index == 2)),
+                            labels.into_iter().enumerate().map(|(index, label)| {
+                                ZzClawTabItem::new(label).disabled(index == 2)
+                            }),
                         )
                         .selected_index(self.selected)
                         .fallback_when_labels_overflow(
@@ -511,15 +512,17 @@ mod tests {
 
     impl Render for ScrollTabsFixture {
         fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-            div()
-                .w(px(160.))
-                .child(ZzClawTabs::new("scroll-tabs").scrollable(&self.scroll).items([
-                    ZzClawTabItem::new("Keys"),
-                    ZzClawTabItem::new("Passwords"),
-                    ZzClawTabItem::new("OTP"),
-                    ZzClawTabItem::new("Credentials"),
-                    ZzClawTabItem::new("Known Hosts"),
-                ]))
+            div().w(px(160.)).child(
+                ZzClawTabs::new("scroll-tabs")
+                    .scrollable(&self.scroll)
+                    .items([
+                        ZzClawTabItem::new("Keys"),
+                        ZzClawTabItem::new("Passwords"),
+                        ZzClawTabItem::new("OTP"),
+                        ZzClawTabItem::new("Credentials"),
+                        ZzClawTabItem::new("Known Hosts"),
+                    ]),
+            )
         }
     }
 
@@ -549,8 +552,10 @@ mod tests {
 
     #[test]
     fn segmented_tabs_default_to_full_width_equal_segments() {
-        let tabs = ZzClawTabs::new("settings-tabs")
-            .items([ZzClawTabItem::new("General"), ZzClawTabItem::new("Advanced")]);
+        let tabs = ZzClawTabs::new("settings-tabs").items([
+            ZzClawTabItem::new("General"),
+            ZzClawTabItem::new("Advanced"),
+        ]);
 
         assert_eq!(tabs.variant, ZzClawTabsVariant::Segmented);
         assert!(tabs.full_width);

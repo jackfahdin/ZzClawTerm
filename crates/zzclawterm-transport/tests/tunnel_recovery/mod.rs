@@ -1,14 +1,14 @@
 //! Exercise real encrypted connections through a controllable loopback route.
 use std::time::Duration;
 
-use zzclawterm_transport::{
-    SshSessionConfig, SshTunnelConfig, SshTunnelManager, SshTunnelMode, SshTunnelStatus,
-};
 use tokio::io::{AsyncReadExt, AsyncWriteExt, copy_bidirectional};
 use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::mpsc;
 use tokio::time::timeout;
 use tokio_util::sync::CancellationToken;
+use zzclawterm_transport::{
+    SshSessionConfig, SshTunnelConfig, SshTunnelManager, SshTunnelMode, SshTunnelStatus,
+};
 
 use super::peer;
 
@@ -168,11 +168,11 @@ async fn destination_refusal_does_not_reconnect_ssh() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn rejected_reconnect_key_stops_retries_and_allows_manual_restart() {
-    use zzclawterm_transport::{SshHostKey, SshHostKeyDecision, SshHostKeyVerifier};
     use std::sync::{
         Arc,
         atomic::{AtomicBool, Ordering},
     };
+    use zzclawterm_transport::{SshHostKey, SshHostKeyDecision, SshHostKeyVerifier};
 
     struct TrustOnce(AtomicBool);
     impl SshHostKeyVerifier for TrustOnce {

@@ -4,7 +4,9 @@ pub(in crate::features) mod status;
 use std::collections::{BTreeMap, BTreeSet};
 
 use zzclawterm_core::AiSettings;
-use zzclawterm_core::ai::external_agents::{AgentEnvironmentVariable, ExternalAgentProfile, profiles};
+use zzclawterm_core::ai::external_agents::{
+    AgentEnvironmentVariable, ExternalAgentProfile, profiles,
+};
 
 #[derive(Clone, Default, PartialEq, Eq)]
 pub(in crate::features) struct AgentEditorView {

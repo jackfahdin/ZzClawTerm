@@ -90,7 +90,8 @@ pub(in crate::features) struct AiPanelSnapshot {
     pub native_run: Option<super::state::harness::NativeRunView>,
     pub native_approvals: Arc<[NativeCapabilityApproval]>,
     pub acp_approvals: Arc<[zzclawterm_core::ai::external_agents::AcpPermissionView]>,
-    pub native_questionnaire: Option<Entity<zzclawterm_ui::questionnaire::ZzClawQuestionnaireState>>,
+    pub native_questionnaire:
+        Option<Entity<zzclawterm_ui::questionnaire::ZzClawQuestionnaireState>>,
     pub chrome: AiPanelChrome,
     pub ui_font_family: SharedString,
     pub enabled: bool,
@@ -1970,7 +1971,9 @@ fn agent_kind_label(kind: &AiAgentKind, choices: &[(AiAgentKind, String, bool)])
     }
     match kind {
         AiAgentKind::ZzClawTerm => "ZzClawTerm",
-        AiAgentKind::Acp(id) => return format!("ACP · {}", zzclawterm_core::truncate_preview(id, 12)),
+        AiAgentKind::Acp(id) => {
+            return format!("ACP · {}", zzclawterm_core::truncate_preview(id, 12));
+        }
         AiAgentKind::Codex => "Codex",
         AiAgentKind::ClaudeCode => "Claude",
     }

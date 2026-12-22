@@ -2,6 +2,7 @@ use std::sync::Arc;
 
 use gpui::AppContext as _;
 
+use serde_json::json;
 use zzclawterm_core::test_support::TestTempDir;
 use zzclawterm_core::{SavedConnection, SavedPassword, SshKey};
 use zzclawterm_store::ConnectionStore;
@@ -13,7 +14,6 @@ use zzclawterm_transport::ssh_authentication::{
 use zzclawterm_transport::{
     SshCredentialPrompt, SshCredentialPromptKind, SshCredentialPromptReason, SshKeyAuthConfig,
 };
-use serde_json::json;
 
 use super::prepare_response;
 use crate::features::session::runtime_auth::state::{

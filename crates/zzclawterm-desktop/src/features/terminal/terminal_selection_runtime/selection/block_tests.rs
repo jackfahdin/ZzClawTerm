@@ -223,7 +223,8 @@ fn block_drag_latches_mode_copies_on_release_and_shift_extends_the_block() {
     cx.update_entity(&app, |app, cx| {
         seed_click_selection_fixture(app);
         let mut settings = app.settings.summary().clone();
-        settings.terminal_wrap_mode = zzclawterm_core::models::settings::TerminalWrapMode::Character;
+        settings.terminal_wrap_mode =
+            zzclawterm_core::models::settings::TerminalWrapMode::Character;
         settings.interaction_copy_on_select = true;
         settings.terminal_action_links_enabled = true;
         app.settings.replace_summary(settings);
@@ -371,7 +372,10 @@ fn block_gestures_recover_lost_release_and_are_cleared_in_no_wrap_mode() {
         );
         app.recover_terminal_selection_after_lost_mouse_up(cx);
         assert_eq!(app.selected_terminal_text().as_deref(), Some("irs\neco"));
-        app.set_terminal_wrap_mode(zzclawterm_core::models::settings::TerminalWrapMode::None, cx);
+        app.set_terminal_wrap_mode(
+            zzclawterm_core::models::settings::TerminalWrapMode::None,
+            cx,
+        );
         assert!(app.terminal.selection.selection.is_none());
         assert!(app.terminal.selection.block_gesture.is_none());
         start_block_gesture(app, origin, cx);

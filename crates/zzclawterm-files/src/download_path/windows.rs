@@ -194,8 +194,10 @@ mod tests {
 
     #[test]
     fn private_file_has_protected_acl_and_exclusive_creation() -> anyhow::Result<()> {
-        let root =
-            std::env::temp_dir().join(format!("zzclawterm-private-acl-{}", zzclawterm_core::uuid()));
+        let root = std::env::temp_dir().join(format!(
+            "zzclawterm-private-acl-{}",
+            zzclawterm_core::uuid()
+        ));
         std::fs::create_dir(&root)?;
         let path = root.join("download");
         let mut file = super::create_private_file(&path)?;
@@ -216,7 +218,8 @@ mod tests {
     }
     #[test]
     fn committed_download_uses_normal_destination_acl() -> anyhow::Result<()> {
-        let root = std::env::temp_dir().join(format!("zzclawterm-final-acl-{}", zzclawterm_core::uuid()));
+        let root =
+            std::env::temp_dir().join(format!("zzclawterm-final-acl-{}", zzclawterm_core::uuid()));
         std::fs::create_dir(&root)?;
         let reference = root.join("reference");
         std::fs::write(&reference, b"normal")?;

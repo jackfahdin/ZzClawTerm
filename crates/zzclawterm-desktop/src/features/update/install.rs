@@ -11,5 +11,7 @@ pub fn run_update_helper_if_requested() -> bool {
     #[cfg(windows)]
     return zzclawterm_updater::install::run_update_helper_if_requested(progress::run);
     #[cfg(not(windows))]
-    zzclawterm_updater::install::run_update_helper_if_requested(|_, operation| operation(&mut |_| {}))
+    zzclawterm_updater::install::run_update_helper_if_requested(|_, operation| {
+        operation(&mut |_| {})
+    })
 }

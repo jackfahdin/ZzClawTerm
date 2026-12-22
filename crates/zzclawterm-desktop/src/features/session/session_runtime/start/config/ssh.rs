@@ -6,6 +6,7 @@ use crate::features::session::session_runtime::start::config::credentials::{
 use crate::features::session::session_runtime::start::config::routes::{
     load_proxy_config_with_context, load_proxy_jump_config_with_context,
 };
+use std::sync::Arc;
 use zzclawterm_core::{
     ConnectionType, SavedConnection, SftpCwdFollowMode, SftpSettings,
     SshAgentForwardingConfig as CoreSshAgentForwardingConfig, SshAlgorithmMode,
@@ -13,7 +14,6 @@ use zzclawterm_core::{
 };
 use zzclawterm_store::StoreDomain;
 use zzclawterm_transport::{SshSessionConfig, SshSessionProfile};
-use std::sync::Arc;
 
 pub(in crate::features::session::session_runtime::start) fn build_ssh_session_config_with_context(
     connection: &SavedConnection,
@@ -184,7 +184,9 @@ pub(in crate::features::session::session_runtime::start) fn map_runtime_agent_en
         zzclawterm_core::SshAgentEndpoint::UnixSocket { path } => {
             zzclawterm_transport::SshAgentEndpoint::UnixSocket { path }
         }
-        zzclawterm_core::SshAgentEndpoint::Pageant => zzclawterm_transport::SshAgentEndpoint::Pageant,
+        zzclawterm_core::SshAgentEndpoint::Pageant => {
+            zzclawterm_transport::SshAgentEndpoint::Pageant
+        }
         zzclawterm_core::SshAgentEndpoint::WindowsOpenSsh => {
             zzclawterm_transport::SshAgentEndpoint::WindowsOpenSsh
         }
@@ -234,7 +236,9 @@ pub(in crate::features::session::session_runtime::start) fn map_login_agent_endp
         zzclawterm_core::SshAgentEndpoint::UnixSocket { path } => {
             zzclawterm_transport::SshAgentEndpoint::UnixSocket { path }
         }
-        zzclawterm_core::SshAgentEndpoint::Pageant => zzclawterm_transport::SshAgentEndpoint::Pageant,
+        zzclawterm_core::SshAgentEndpoint::Pageant => {
+            zzclawterm_transport::SshAgentEndpoint::Pageant
+        }
         zzclawterm_core::SshAgentEndpoint::WindowsOpenSsh => {
             zzclawterm_transport::SshAgentEndpoint::WindowsOpenSsh
         }

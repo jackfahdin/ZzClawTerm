@@ -5,6 +5,9 @@ use crate::features::ZzClawTermApp;
 use futures::StreamExt;
 use futures::channel::mpsc::{UnboundedSender, unbounded};
 use gpui::Context;
+use rust_i18n::t;
+use std::sync::{Arc, mpsc};
+use std::time::Duration;
 use zzclawterm_core::WorkspaceId;
 use zzclawterm_core::plugins::native::NativeComponentId;
 use zzclawterm_core::x11::{X11Connection, X11Error, X11PreparationChoice};
@@ -12,9 +15,6 @@ use zzclawterm_plugin_host::native::{NativeAction, NativeService};
 use zzclawterm_ui::ZzClawDialogWindowExt;
 use zzclawterm_ui::notification::ZzClawNotificationKind;
 use zzclawterm_x11::manager::{StartContext, X11ServerManager};
-use rust_i18n::t;
-use std::sync::{Arc, mpsc};
-use std::time::Duration;
 
 enum Event {
     Install {

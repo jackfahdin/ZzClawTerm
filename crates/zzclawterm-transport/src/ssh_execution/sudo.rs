@@ -1,7 +1,6 @@
 //! Lossless, non-PTY sudo channels. Authentication never shares stdin with a protocol.
 use crate::ssh_channel::SshChannelConnection;
 use crate::{SshMultiplexHandle, SshSessionConfig};
-use zzclawterm_core::SecretString;
 use russh::{Channel, ChannelMsg, client};
 use std::io;
 use std::pin::Pin;
@@ -11,6 +10,7 @@ use std::time::Duration;
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt, DuplexStream, ReadBuf};
 use tokio_util::sync::CancellationToken;
 use zeroize::Zeroizing;
+use zzclawterm_core::SecretString;
 
 const AUTH_TIMEOUT: Duration = Duration::from_secs(20);
 const STARTUP_LIMIT: usize = 64 * 1024;

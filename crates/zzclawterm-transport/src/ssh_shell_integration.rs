@@ -2,8 +2,8 @@ use std::time::{Duration, Instant};
 
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD as BASE64_STANDARD;
-use zzclawterm_terminal::cwd::parse_windows_directory;
 use russh::{ChannelMsg, client};
+use zzclawterm_terminal::cwd::parse_windows_directory;
 
 #[cfg(test)]
 mod cwd_tests;
@@ -1740,10 +1740,10 @@ mod tests {
             let integration =
                 super::prepare_shell_integration(shell, &ready_marker, ShellIntegrationMode::Full)
                     .expect("prepared shell integration");
-            let uploaded = String::from_utf8(
-                integration
-                    .uploaded_script("/tmp/.zzclawterm_inj_test/script.sh", "/tmp/.zzclawterm_inj_test"),
-            )
+            let uploaded = String::from_utf8(integration.uploaded_script(
+                "/tmp/.zzclawterm_inj_test/script.sh",
+                "/tmp/.zzclawterm_inj_test",
+            ))
             .expect("utf8 uploaded script");
 
             assert!(uploaded.contains(".zzclawterm_inj_test/script.sh"));
@@ -1858,10 +1858,10 @@ mod tests {
                     .expect("prepared shell integration");
                 let scripts = [
                     String::from_utf8(integration.inline_script()).expect("utf8 inline script"),
-                    String::from_utf8(
-                        integration
-                            .uploaded_script("/tmp/zzclawterm-probe/script.sh", "/tmp/zzclawterm-probe"),
-                    )
+                    String::from_utf8(integration.uploaded_script(
+                        "/tmp/zzclawterm-probe/script.sh",
+                        "/tmp/zzclawterm-probe",
+                    ))
                     .expect("utf8 uploaded script"),
                 ];
                 for script in scripts {
@@ -2095,7 +2095,8 @@ mod file_context_tests {
             ("fish", ShellKind::Fish),
         ] {
             let script = bind_file_context(kind, persistent_script(kind).unwrap());
-            let script = format!("{script}\n__zzclawterm_file_context\n__zzclawterm_file_context\n");
+            let script =
+                format!("{script}\n__zzclawterm_file_context\n__zzclawterm_file_context\n");
             let output = match std::process::Command::new(program)
                 .args(["-c", &script])
                 .env("HOME", "/tmp/zzclawterm-test-home")

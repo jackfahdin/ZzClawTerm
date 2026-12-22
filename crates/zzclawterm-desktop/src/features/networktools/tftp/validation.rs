@@ -1,7 +1,7 @@
 //! TFTP field rules: shared field checks plus the protocol-specific ones.
 
-use zzclawterm_core::models::networktools::{TFTP_BLOCK_SIZE_MAX, TFTP_BLOCK_SIZE_MIN};
 use rust_i18n::t;
+use zzclawterm_core::models::networktools::{TFTP_BLOCK_SIZE_MAX, TFTP_BLOCK_SIZE_MIN};
 
 use crate::features::networktools::common::validation::{
     FieldErrors, field_errors as common_field_errors,

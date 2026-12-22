@@ -182,8 +182,8 @@ impl ZzClawTermApp {
         text: String,
         cx: &mut Context<Self>,
     ) -> bool {
-        use zzclawterm_ui::notification::ZzClawNotificationKind;
         use rust_i18n::t;
+        use zzclawterm_ui::notification::ZzClawNotificationKind;
 
         // Preserve whitespace and never include clipboard contents in feedback.
         let copied = !text.is_empty();
@@ -301,7 +301,10 @@ impl ZzClawTermApp {
 
     pub(crate) fn start_after_window_open(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.shell.capture_renderer(window);
-        if let Some(handle) = window.window_handle().downcast::<zzclawterm_ui::ZzClawRoot>() {
+        if let Some(handle) = window
+            .window_handle()
+            .downcast::<zzclawterm_ui::ZzClawRoot>()
+        {
             self.shell.remember_main_window(handle);
         }
         self.sync_native_window_material(cx);

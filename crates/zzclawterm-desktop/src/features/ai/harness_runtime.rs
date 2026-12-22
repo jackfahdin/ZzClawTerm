@@ -1,12 +1,12 @@
 use gpui::Context;
+use rust_i18n::t;
+use serde_json::{Value, json};
 use zzclawterm_core::ai::AiCommandCard;
 use zzclawterm_core::ai::harness::{
     AgentPlan, AgentTool, AgentToolCall, AgentToolResult, AgentVerification,
 };
 use zzclawterm_core::capabilities::{AgentApprovalDecision, CapabilityScopeSnapshot};
 use zzclawterm_mcp_protocol::{RpcError, TerminalExecuteArgs};
-use rust_i18n::t;
-use serde_json::{Value, json};
 
 use crate::features::ZzClawTermApp;
 use crate::features::capability_runtime::{CapabilityCaller, CapabilityRequest};

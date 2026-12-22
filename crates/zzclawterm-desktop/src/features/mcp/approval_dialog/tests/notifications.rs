@@ -1,7 +1,7 @@
 use gpui::{AppContext as _, Entity, TestAppContext, VisualTestContext, px, size};
-use zzclawterm_mcp_protocol::tool;
 use serde_json::json;
 use tokio::sync::oneshot;
+use zzclawterm_mcp_protocol::tool;
 
 use super::{host, queue};
 use crate::features::ZzClawTermApp;

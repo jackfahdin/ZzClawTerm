@@ -6,13 +6,13 @@ use crate::models::{
     TransferJobStatus, TransferMoveEntry, TransferMoveState,
 };
 use gpui::{Context, Window};
+use rust_i18n::t;
 use zzclawterm_core::truncate_preview;
 use zzclawterm_files::file_browser::{
     FileBrowserBackendKind, file_browser_join, file_browser_name, file_browser_parent,
     file_browser_path_is_root,
 };
 use zzclawterm_files::sftp::RemoteFilePath;
-use rust_i18n::t;
 
 impl ZzClawTermApp {
     pub(in crate::features) fn open_transfer_move_dialog(

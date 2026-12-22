@@ -978,8 +978,8 @@ mod mosh_tests {
     use super::SessionEventQueue;
     use crate::SessionEvent;
     use crate::mosh::MoshFrame;
-    use zzclawterm_terminal::prediction::TerminalPrediction;
     use std::sync::Arc;
+    use zzclawterm_terminal::prediction::TerminalPrediction;
 
     fn frame(sequence: u64, bytes: usize) -> SessionEvent {
         SessionEvent::MoshFrame {

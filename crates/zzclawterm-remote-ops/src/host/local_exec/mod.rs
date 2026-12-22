@@ -9,11 +9,11 @@ use unix as platform;
 use windows as platform;
 
 use super::HostCommandError;
-use zzclawterm_transport::ssh_execution::RemoteCommandOutput;
 use std::io::{self, Read};
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 use zeroize::Zeroizing;
+use zzclawterm_transport::ssh_execution::RemoteCommandOutput;
 
 const OUTPUT_LIMIT: usize = 16 * 1024 * 1024;
 const CHUNK: usize = 64 * 1024;

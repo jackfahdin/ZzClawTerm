@@ -6,7 +6,9 @@ use gpui::{
 };
 use zzclawterm_ui::ZzClawDialogWindowExt as _;
 
-use crate::features::{ZzClawTermApp, runtime_jobs::await_blocking_job, text_inputs::TextInputSetup};
+use crate::features::{
+    ZzClawTermApp, runtime_jobs::await_blocking_job, text_inputs::TextInputSetup,
+};
 use crate::models::{SecurityAuthTab, SecurityUnlockAction, SettingsTab};
 
 use super::jobs::{SecurityStoreLocation, load_security_catalog};
@@ -433,9 +435,11 @@ mod tests {
         AppContext as _, Context, Entity, FocusHandle, InteractiveElement as _, IntoElement,
         Render, Styled as _, TestAppContext, VisualTestContext, Window, div, point, px, size,
     };
-    use zzclawterm_core::test_support::TestTempDir;
-    use zzclawterm_ui::{ZzClawDialogWindowExt as _, ZzClawInputShell, ZzClawInputState, zzclaw_root};
     use std::{cell::Cell, path::Path, rc::Rc};
+    use zzclawterm_core::test_support::TestTempDir;
+    use zzclawterm_ui::{
+        ZzClawDialogWindowExt as _, ZzClawInputShell, ZzClawInputState, zzclaw_root,
+    };
 
     struct Workspace {
         focus: FocusHandle,
@@ -795,7 +799,10 @@ mod tests {
                 app.finish_security_unlock(request, generation, origin, Ok(true), window, cx);
                 assert!(app.security.secrets_unlocked());
                 assert!(!app.security.unlock_prompt_open());
-                assert!(window.has_active_zzclaw_dialog(cx), "original editor remains");
+                assert!(
+                    window.has_active_zzclaw_dialog(cx),
+                    "original editor remains"
+                );
                 app.finish_security_unlock(request, generation, origin, Ok(true), window, cx);
                 assert!(
                     window.has_active_zzclaw_dialog(cx),
@@ -938,7 +945,10 @@ mod tests {
         draw(cx);
         cx.update(|window, cx| {
             assert!(app.read(cx).security.secrets_unlocked());
-            assert!(window.has_active_zzclaw_dialog(cx), "original editor remains");
+            assert!(
+                window.has_active_zzclaw_dialog(cx),
+                "original editor remains"
+            );
             assert_eq!(original.read(cx).value(cx), "unsaved draft");
             app.update(cx, |app, cx| {
                 app.security.lock_secrets();

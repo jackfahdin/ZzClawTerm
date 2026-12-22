@@ -3,6 +3,7 @@
 use std::collections::HashMap;
 use std::time::Instant;
 
+use zeroize::Zeroize;
 use zzclawterm_core::terminal::editing::{
     EditCapability, EditPhase, ShellEditState, supports_scalar_editing,
 };
@@ -10,7 +11,6 @@ use zzclawterm_core::terminal::input_tracker::TerminalInputState;
 use zzclawterm_core::terminal::shell_prompt::ShellPrompt;
 use zzclawterm_terminal::editing::InputMapping;
 use zzclawterm_terminal::{ShellInputAnchor, TerminalLineId, TerminalSnapshot};
-use zeroize::Zeroize;
 
 use crate::models::TerminalSelection;
 
@@ -326,8 +326,10 @@ impl super::state::TerminalFeatureState {
 #[cfg(test)]
 mod tests {
     use super::{SuggestionFillRequest, TerminalEditingState};
-    use zzclawterm_core::terminal::editing::{EDIT_CONFIRMATION_TIMEOUT, EditCapability, EditPhase};
     use std::time::Instant;
+    use zzclawterm_core::terminal::editing::{
+        EDIT_CONFIRMATION_TIMEOUT, EditCapability, EditPhase,
+    };
 
     #[test]
     fn free_type_cleanup_preserves_pending_edits_in_all_sessions() {

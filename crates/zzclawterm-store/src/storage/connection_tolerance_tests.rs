@@ -1,5 +1,5 @@
-use zzclawterm_core::{SavedConnection, SessionsConfig, test_support::TestTempDir};
 use redb::ReadableDatabase as _;
+use zzclawterm_core::{SavedConnection, SessionsConfig, test_support::TestTempDir};
 
 use crate::storage::{CONNECTION_PREFIX, CONNECTIONS_TABLE, ConnectionStore, entity_key};
 
@@ -106,7 +106,11 @@ fn backup_retains_unknown_fields_on_known_connections() {
         .unwrap();
     txn.commit().unwrap();
     let snapshot = store
-        .build_raw_portable_snapshot(zzclawterm_core::PortableSnapshotKind::Backup, "test", "test")
+        .build_raw_portable_snapshot(
+            zzclawterm_core::PortableSnapshotKind::Backup,
+            "test",
+            "test",
+        )
         .unwrap();
     let sessions: serde_json::Value = serde_json::from_str(&snapshot.entities["sessions"]).unwrap();
     assert_eq!(sessions["connections"][0]["future"], raw["future"]);

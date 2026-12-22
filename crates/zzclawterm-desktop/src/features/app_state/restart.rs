@@ -86,13 +86,13 @@ mod tests {
     use crate::features::test_support::app_with_visible_local_session;
     use crate::test_support::TestAppCleanup;
     use gpui::{AppContext as _, EmptyView, TestAppContext, px, size};
+    use std::cell::Cell;
+    use std::rc::Rc;
     use zzclawterm_core::data_directory::{PreparedSwitch, SwitchMode};
     use zzclawterm_core::{
         AppRuntime, MainWindowBounds, MainWindowState, RuntimeMode, WorkspaceId,
         test_support::TestTempDir,
     };
-    use std::cell::Cell;
-    use std::rc::Rc;
 
     #[test]
     fn restart_uses_process_quit_with_two_windows_and_cancellation_clears_every_gate() {

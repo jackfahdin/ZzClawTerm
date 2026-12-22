@@ -1,8 +1,8 @@
 use crate::features::pages::settings::panel::SettingsPanel;
 use gpui::{Context, IntoElement, div, prelude::*, px, rgb};
+use rust_i18n::t;
 use zzclawterm_mcp_protocol::{TerminalJobStatus, TerminalProcessState};
 use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawScrollable};
-use rust_i18n::t;
 
 fn status_label(status: TerminalJobStatus) -> String {
     let key = match status {

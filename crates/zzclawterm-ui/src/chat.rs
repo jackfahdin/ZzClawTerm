@@ -181,10 +181,14 @@ mod tests {
                         div()
                             .debug_selector(move || format!("disclosure-{index}"))
                             .child(
-                                ZzClawDisclosure::new(format!("disclosure-{index}"), "Details", false)
-                                    .on_click(move |_, _, _| {
-                                        activations.set(activations.get() + 1);
-                                    }),
+                                ZzClawDisclosure::new(
+                                    format!("disclosure-{index}"),
+                                    "Details",
+                                    false,
+                                )
+                                .on_click(move |_, _, _| {
+                                    activations.set(activations.get() + 1);
+                                }),
                             ),
                     )
                     .on_prepaint(move |bounds, window, _| {

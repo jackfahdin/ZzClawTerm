@@ -1,7 +1,6 @@
 //! Codex account protocol; the caller owns scheduling and settings state.
 use crate::external_process::{child_process::AgentChild, spawn_reader};
 use crate::probe::hide_window;
-use zzclawterm_core::ai::{codex_initialize_request, codex_initialized_notification};
 use serde_json::{Value, json};
 use std::io::{BufRead, BufReader, BufWriter, Write};
 use std::path::{Path, PathBuf};
@@ -10,6 +9,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, mpsc};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
+use zzclawterm_core::ai::{codex_initialize_request, codex_initialized_notification};
 const WORKER_POLL_INTERVAL: Duration = Duration::from_millis(50);
 
 pub enum CodexAccountRequest {

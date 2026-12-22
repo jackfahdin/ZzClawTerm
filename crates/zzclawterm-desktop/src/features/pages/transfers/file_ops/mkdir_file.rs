@@ -4,8 +4,8 @@ use crate::models::{
     TransferJobStatus, TransferNewFileState, TransferNewFolderState,
 };
 use gpui::{Context, Window};
-use zzclawterm_files::file_browser::file_browser_join;
 use rust_i18n::t;
+use zzclawterm_files::file_browser::file_browser_join;
 
 impl ZzClawTermApp {
     pub(in crate::features) fn open_transfer_new_folder_dialog(

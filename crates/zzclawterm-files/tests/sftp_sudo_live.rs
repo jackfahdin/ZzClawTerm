@@ -1,11 +1,11 @@
 //! Run only with scripts/testing/sftp-sudo/run.py against its disposable fixture.
+use std::sync::Arc;
 use zzclawterm_files::remote_file::{RemoteFileService, RemoteTextWriteResult};
 use zzclawterm_files::sftp::RemoteFilePath;
 use zzclawterm_files::sftp::sudo::SftpSudoGrant;
 use zzclawterm_transport::{
     SshHostKey, SshHostKeyDecision, SshHostKeyVerifier, SshSessionConfig, open_ssh_multiplex_handle,
 };
-use std::sync::Arc;
 struct Verify;
 impl SshHostKeyVerifier for Verify {
     fn verify(&self, _: &SshHostKey) -> Result<SshHostKeyDecision, String> {
@@ -21,7 +21,10 @@ fn live_sudo_policy_and_editor_metadata() {
         zzclawterm_core::SecretString::from(std::env::var("ZZCLAWTERM_SUDO_PASSWORD").unwrap());
     let mut config = SshSessionConfig {
         host: "127.0.0.1".into(),
-        port: std::env::var("ZZCLAWTERM_SUDO_PORT").unwrap().parse().unwrap(),
+        port: std::env::var("ZZCLAWTERM_SUDO_PORT")
+            .unwrap()
+            .parse()
+            .unwrap(),
         username: "fixture".into(),
         password: Some(password.clone()),
         host_key_verifier: Some(Arc::new(Verify)),

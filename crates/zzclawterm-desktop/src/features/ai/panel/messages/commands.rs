@@ -1,4 +1,5 @@
 use gpui::{AnyElement, Context, IntoElement, div, prelude::*, px, rgb};
+use rust_i18n::t;
 use zzclawterm_ai_gpui::messages::secondary;
 use zzclawterm_ai_gpui::tool_call::{
     AiToolCallView, ToolCallActions, ToolCallHeader, command_surface, output_disclosure,
@@ -6,7 +7,6 @@ use zzclawterm_ai_gpui::tool_call::{
 };
 use zzclawterm_core::ai::AiCommandCard;
 use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawMenuItem};
-use rust_i18n::t;
 
 use crate::features::ai::panel::components::ai_command_target_label;
 use crate::features::ai::panel::messages::disclosure;

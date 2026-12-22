@@ -13,7 +13,9 @@ use gpui::{
 
 use zzclawterm_core::truncate_preview;
 use zzclawterm_transport::{SshAlgorithmOption, SshAlgorithmRisk};
-use zzclawterm_ui::{ZzClawCheckbox, ZzClawScrollable, ZzClawSelect, ZzClawTabItem, ZzClawTabs, ZzClawTooltip};
+use zzclawterm_ui::{
+    ZzClawCheckbox, ZzClawScrollable, ZzClawSelect, ZzClawTabItem, ZzClawTabs, ZzClawTooltip,
+};
 
 use crate::features::{ZzClawTermApp, connections::ConnectionEditorToggle};
 use crate::models::{

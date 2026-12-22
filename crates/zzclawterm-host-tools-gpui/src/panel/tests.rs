@@ -6,13 +6,13 @@ use super::{
     PendingAction, RefreshOutput,
 };
 use gpui::{AppContext as _, Entity, TestAppContext};
+use std::sync::{Arc, atomic::Ordering};
+use std::time::{Duration, Instant};
 use zzclawterm_core::SecretString;
 use zzclawterm_executor::blocking::BlockingJobScheduler;
 use zzclawterm_remote_ops::host::{HostOs, HostTarget};
 use zzclawterm_remote_ops::ports::ProcessDetails;
 use zzclawterm_remote_ops::services::{ServiceAction, ServiceBackend};
-use std::sync::{Arc, atomic::Ordering};
-use std::time::{Duration, Instant};
 struct TestAppCleanup(TestAppContext);
 impl TestAppCleanup {
     fn new(cx: &TestAppContext) -> Self {
@@ -810,7 +810,7 @@ fn obsolete_confirmation_cannot_execute_after_host_change_hide_reopen_or_panel_d
 fn panels_render_with_injected_appearance_without_an_application_entity() {
     use super::HostToolsAppearance;
     use gpui::{font, px, rgb};
-    use zzclawterm_ui::{apply_component_theme, zzclaw_root, theme_palette};
+    use zzclawterm_ui::{apply_component_theme, theme_palette, zzclaw_root};
     for kind in [HostToolKind::Ports, HostToolKind::Services] {
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);

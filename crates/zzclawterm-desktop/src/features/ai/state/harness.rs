@@ -4,15 +4,15 @@ use std::sync::Arc;
 use gpui::{Entity, Subscription};
 use zzclawterm_ui::questionnaire::ZzClawQuestionnaireState;
 
+use rust_i18n::t;
+use serde_json::{Value, json};
+use tokio_util::sync::CancellationToken;
 use zzclawterm_core::ai::harness::{
     AgentPlan, AgentQuestion, AgentRequestContext, AgentRun, AgentRunStatus, AgentToolCall,
     AgentToolResult, AgentVerification,
 };
 use zzclawterm_core::ai::{AiChatRequest, AiCommandCard, AiMessage, AiMessageRole};
 use zzclawterm_core::capabilities::CapabilityScope;
-use rust_i18n::t;
-use serde_json::{Value, json};
-use tokio_util::sync::CancellationToken;
 
 use super::{AiChatLaunch, AiFeatureState};
 

@@ -3,7 +3,7 @@
 use std::collections::{HashMap, VecDeque};
 use std::sync::{Arc, Mutex};
 
-use crate::element::{ZzClawTerminalLayoutCache, TerminalLineDecorations};
+use crate::element::{TerminalLineDecorations, ZzClawTerminalLayoutCache};
 
 #[derive(Debug, Default)]
 pub struct TerminalRenderCache {

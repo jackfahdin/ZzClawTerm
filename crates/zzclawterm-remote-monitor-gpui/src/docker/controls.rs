@@ -6,10 +6,10 @@ use gpui::{
     App, ClickEvent, Context, FontWeight, IntoElement, MouseButton, Window, div, prelude::*, px,
     rgb,
 };
+use std::collections::HashSet;
 use zzclawterm_remote_ops::docker::RemoteDockerOverview;
 use zzclawterm_ui::ThemePalette;
 use zzclawterm_ui::{ZzClawTabItem, ZzClawTabs};
-use std::collections::HashSet;
 
 fn tab_label(label: String, count: usize, loaded: bool) -> String {
     if loaded {

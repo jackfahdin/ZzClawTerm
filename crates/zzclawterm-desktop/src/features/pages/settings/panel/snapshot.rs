@@ -19,6 +19,9 @@ use crate::theme::ThemePalette;
 use gpui::Context;
 use gpui::Entity;
 use gpui::SharedString;
+use std::collections::HashMap;
+use std::collections::HashSet;
+use std::sync::Arc;
 use zzclawterm_core::AiSettings;
 use zzclawterm_core::AppSettingsSummary;
 use zzclawterm_core::CloudSyncHistoryEntry;
@@ -27,9 +30,6 @@ use zzclawterm_core::CloudSyncState;
 use zzclawterm_core::KeywordHighlightConfig;
 use zzclawterm_ui::ZzClawNumberInputState;
 use zzclawterm_ui::ZzClawSelectOption;
-use std::collections::HashMap;
-use std::collections::HashSet;
-use std::sync::Arc;
 
 use super::SettingsPanel;
 
@@ -140,7 +140,8 @@ pub(in crate::features) struct SettingsPresentation {
     pub(in crate::features) workspace_focus_active: bool,
     pub(in crate::features) startup_options: Arc<[ZzClawSelectOption]>,
     pub(in crate::features) theme_options: Arc<[(String, String)]>,
-    pub(in crate::features) system_appearance: zzclawterm_core::themes::appearance::SystemAppearance,
+    pub(in crate::features) system_appearance:
+        zzclawterm_core::themes::appearance::SystemAppearance,
     pub(in crate::features) effective_theme: SharedString,
     pub(in crate::features) theme_diagnostics: Arc<[String]>,
     pub(in crate::features) theme_designer:

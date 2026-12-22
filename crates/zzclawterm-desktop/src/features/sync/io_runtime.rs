@@ -4,6 +4,8 @@ use std::cell::Cell;
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Instant;
 
+use sha2::{Digest, Sha256};
+use zeroize::Zeroizing;
 use zzclawterm_core::cloud_sync::RemoteFileCapacity;
 use zzclawterm_core::cloud_sync::cache::CloudSyncCheckCache;
 use zzclawterm_core::cloud_sync::io::{
@@ -12,8 +14,6 @@ use zzclawterm_core::cloud_sync::io::{
 use zzclawterm_core::cloud_sync::metadata_cache::CloudMetadataCache;
 use zzclawterm_core::{CloudSyncError, CloudSyncRemote, CloudSyncSettings, LocalCloudSyncOptions};
 use zzclawterm_store::{StoreBlockingClient, StoreDomain};
-use sha2::{Digest, Sha256};
-use zeroize::Zeroizing;
 
 #[derive(Default)]
 pub(super) struct IoCaches {
@@ -233,8 +233,8 @@ impl CloudSyncRemote for ObservedRemote<'_> {
 mod tests {
     use super::{CloudSyncIoRuntime, IoScope};
     use crate::test_support::{TestConfigDir, blocking_test_store};
-    use zzclawterm_core::{CloudSyncSettings, LocalCloudSyncOptions};
     use std::sync::{Arc, Mutex};
+    use zzclawterm_core::{CloudSyncSettings, LocalCloudSyncOptions};
 
     #[derive(Clone, Default)]
     struct LogCapture(Arc<Mutex<Vec<u8>>>);
@@ -265,9 +265,9 @@ mod tests {
         };
         use crate::features::sync::operation::AutoSyncOperationControls;
         use crate::http::cloud_sync::{CloudStorageFixture, NativeWebdavRemote};
+        use std::time::{Duration, Instant};
         use zzclawterm_core::{AppRuntime, CloudSyncRemote, RuntimeMode};
         use zzclawterm_store::StoreDomain;
-        use std::time::{Duration, Instant};
 
         let dir = TestConfigDir::new("zzclawterm-sync-startup-io");
         let store = blocking_test_store(dir.path());

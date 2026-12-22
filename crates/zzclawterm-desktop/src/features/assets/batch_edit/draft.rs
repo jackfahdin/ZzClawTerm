@@ -5,6 +5,8 @@ use super::basis::{
 use super::fields::{BatchFieldKey, EDITABLE_FIELDS, FieldBasis};
 use crate::models::ConnectionEditorSection;
 use gpui::{FocusHandle, ScrollHandle, SharedString};
+use rust_i18n::t;
+use std::collections::HashMap;
 use zzclawterm_core::SecretString;
 use zzclawterm_core::models::android::{CaptureOrientation, ScreenQualityPreset};
 use zzclawterm_core::models::connection_batch::{
@@ -16,8 +18,6 @@ use zzclawterm_core::models::{
     SshAgentForwardingPolicy, SshAlgorithmMode, SshProfile, SshTerminalType,
 };
 use zzclawterm_ui::ChildWindowSlot;
-use rust_i18n::t;
-use std::collections::HashMap;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(in crate::features) enum BatchEditMode {

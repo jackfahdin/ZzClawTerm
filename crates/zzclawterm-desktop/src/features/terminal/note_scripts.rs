@@ -1,10 +1,10 @@
 //! Explicit single-terminal input. Never route through active-tab or broadcast input.
 use gpui::Context;
+use rust_i18n::t;
 use zzclawterm_core::completion::types::ShellDialect;
 use zzclawterm_core::terminal::editing::EditPhase;
 use zzclawterm_core::terminal::script::{ScriptEnvironment, normalize_script};
 use zzclawterm_transport::SessionKind;
-use rust_i18n::t;
 
 use crate::features::ZzClawTermApp;
 

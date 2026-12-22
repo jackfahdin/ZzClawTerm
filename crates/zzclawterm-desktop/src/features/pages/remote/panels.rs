@@ -3,6 +3,9 @@ use crate::features::remote::remote_runtime::host_tools::HostInteractionIdentity
 use crate::features::text_inputs::TextInputSetup;
 use crate::models::NavItem;
 use gpui::{AppContext as _, Context, Entity, WeakEntity, Window};
+use rust_i18n::t;
+use std::rc::Rc;
+use std::time::Instant;
 use zzclawterm_remote_monitor_gpui::actions::{
     HostInteractionToken, RemoteMonitorAction, RemoteMonitorActionHandler,
 };
@@ -12,9 +15,6 @@ use zzclawterm_remote_monitor_gpui::panels::{
     RemoteMonitorSnapshot,
 };
 use zzclawterm_ui::{ZzClawNumberInputOptions, ZzClawSelectOption};
-use rust_i18n::t;
-use std::rc::Rc;
-use std::time::Instant;
 trait RemoteMonitorNavigation {
     fn nav_item(self) -> NavItem;
 }
@@ -354,7 +354,9 @@ impl ZzClawTermApp {
                     .data
                     .iter()
                     .flat_map(|stats| &stats.disks)
-                    .map(|disk| ZzClawSelectOption::new(disk_value(&disk.mount), disk.mount.clone()))
+                    .map(|disk| {
+                        ZzClawSelectOption::new(disk_value(&disk.mount), disk.mount.clone())
+                    })
                     .collect();
                 let disk_select = self.select_entity(
                     "remote.stats.disk",
@@ -570,8 +572,8 @@ mod tests {
         AppContext as _, Entity, IntoElement, ParentElement as _, Render, Styled as _,
         TestAppContext, VisualTestContext, div,
     };
-    use zzclawterm_core::{AppRuntime, RuntimeMode};
     use std::path::Path;
+    use zzclawterm_core::{AppRuntime, RuntimeMode};
 
     const ALL_KINDS: [RemoteMonitorKind; 5] = [
         RemoteMonitorKind::Stats,
@@ -995,9 +997,9 @@ mod tests {
     #[test]
     fn network_chart_fits_and_rows_start_collapsed_then_preserve_folding_on_refresh() {
         use crate::features::runtime_jobs::StatsJobResult;
-        use zzclawterm_remote_ops::stats::{NetworkInfo, NetworkRateStatus, RemoteStats};
         use std::sync::Arc;
         use std::time::{Duration, Instant};
+        use zzclawterm_remote_ops::stats::{NetworkInfo, NetworkRateStatus, RemoteStats};
         let now = Instant::now();
         let apply = |app: &mut ZzClawTermApp, count: usize| {
             let mut stats = RemoteStats::default();
@@ -1401,8 +1403,9 @@ mod tests {
             assert!(docker.state.tab_menu_open);
         });
         let app_for_view = app.clone();
-        let (_, vcx) =
-            cx.add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(app_for_view, window, cx));
+        let (_, vcx) = cx.add_window_view(move |window, cx| {
+            zzclawterm_ui::zzclaw_root(app_for_view, window, cx)
+        });
         vcx.update(|window, cx| {
             app.update(cx, |app, cx| {
                 app.handle_native_overlay_outside_mouse_down(
@@ -1790,12 +1793,12 @@ mod isolation_tests {
         AppContext as _, IntoElement, ParentElement as _, Render, Styled as _, TestAppContext,
         VisualTestContext, div,
     };
+    use std::path::Path;
     use zzclawterm_core::{AiExecutionProfile, AppRuntime, RuntimeMode};
     use zzclawterm_remote_ops::gpu::RemoteGpuOverview;
     use zzclawterm_remote_ops::stats::RemoteStats;
     use zzclawterm_transport::{LocalSessionConfig, SshSessionConfig};
     use zzclawterm_ui::ZzClawInputEvent;
-    use std::path::Path;
 
     fn app(cx: &mut TestAppContext, root: &Path) -> gpui::Entity<ZzClawTermApp> {
         // A uuid rather than a clock reading: these tests run in parallel and Windows'
@@ -2390,8 +2393,9 @@ mod isolation_tests {
         for (label, mutate) in [
             (
                 "search",
-                &(|app: &mut ZzClawTermApp| app.remote_ops.apply_process_search("sleep".to_string()))
-                    as &dyn Fn(&mut ZzClawTermApp),
+                &(|app: &mut ZzClawTermApp| {
+                    app.remote_ops.apply_process_search("sleep".to_string())
+                }) as &dyn Fn(&mut ZzClawTermApp),
             ),
             ("sort", &|app: &mut ZzClawTermApp| {
                 app.remote_ops

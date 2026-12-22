@@ -9,12 +9,12 @@ use gpui::{
     AnyElement, AppContext as _, Context, FontWeight, IntoElement, KeyDownEvent, MouseButton,
     ScrollHandle, SharedString, div, prelude::*, px, rgb, rgba, svg,
 };
+use rust_i18n::t;
 use zzclawterm_core::{QuickCommand, QuickCommandCategory};
 use zzclawterm_ui::{
     ZzClawContextMenu, ZzClawDropdownMenu, ZzClawHoverCard, ZzClawMenuItem, ZzClawPopoverAlign,
     ZzClawPopoverPlacement, ZzClawScrollable, ZzClawSearchInput, ZzClawTooltip,
 };
-use rust_i18n::t;
 
 use super::super::super::{
     filtered_quick_commands, ordered_quick_command_categories, quick_command_icon_mark,

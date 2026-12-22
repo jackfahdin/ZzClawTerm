@@ -1148,8 +1148,8 @@ mod lifecycle_tests {
     use crate::adb::client::{AdbClient, DeviceBinding};
     use crate::devices::SharedDeviceService;
     use crate::screen::{CleanupSpec, CleanupStatus, Resources};
-    use zzclawterm_core::plugins::native::NativeLaunch;
     use std::sync::Arc;
+    use zzclawterm_core::plugins::native::NativeLaunch;
 
     #[test]
     fn failed_screen_cleanup_releases_discovery_and_does_not_pin_the_old_plugin() {

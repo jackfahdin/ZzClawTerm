@@ -49,14 +49,17 @@ pub use app_menu_bar::{ZzClawAppMenu, ZzClawAppMenuBar};
 pub use button::{ZzClawButton, ZzClawButtonVariant, ZzClawIconButton};
 pub use child_window::{ChildWindowSlot, activate_child_window};
 pub use command::{
-    ZzClawCommand, ZzClawCommandIndex, ZzClawCommandItem, ZzClawCommandState, command_row_highlight_index,
-    command_row_selection_wash,
+    ZzClawCommand, ZzClawCommandIndex, ZzClawCommandItem, ZzClawCommandState,
+    command_row_highlight_index, command_row_selection_wash,
 };
 pub use compact_menu::ZzClawCompactMenuRow;
 pub use dialog::{
-    ZzClawConfirmDialog, ZzClawDialog, ZzClawDialogFooter, ZzClawDialogHandle, ZzClawDialogWindowExt,
+    ZzClawConfirmDialog, ZzClawDialog, ZzClawDialogFooter, ZzClawDialogHandle,
+    ZzClawDialogWindowExt,
 };
-pub use document_editor::{ZzClawDocumentEditor, ZzClawDocumentEditorEvent, ZzClawDocumentEditorState};
+pub use document_editor::{
+    ZzClawDocumentEditor, ZzClawDocumentEditorEvent, ZzClawDocumentEditorState,
+};
 pub use gpui_kit::component::FocusTrapElement as ZzClawFocusTrap;
 pub use gpui_kit::component::Icon as ZzClawIcon;
 pub use gpui_kit::component::collapsible::Collapsible as ZzClawCollapsible;
@@ -65,8 +68,8 @@ pub use gpui_kit::component::color_picker::{
     ColorPickerState as ZzClawColorPickerState, ColorSelect,
 };
 pub use gpui_kit::component::input::{
-    Copy as ZzClawCopy, Cut as ZzClawCut, Paste as ZzClawPaste, Redo as ZzClawRedo, SelectAll as ZzClawSelectAll,
-    Undo as ZzClawUndo,
+    Copy as ZzClawCopy, Cut as ZzClawCut, Paste as ZzClawPaste, Redo as ZzClawRedo,
+    SelectAll as ZzClawSelectAll, Undo as ZzClawUndo,
 };
 pub use gpui_kit::component::kbd::Kbd as ZzClawKbd;
 pub use gpui_kit::component::list::{
@@ -83,26 +86,31 @@ pub use gpui_kit::component::{IndexPath as ZzClawIndexPath, Selectable as ZzClaw
 pub use gpui_kit_assets::IconName;
 pub use hover_card::ZzClawHoverCard;
 pub use input::{
-    ZzClawInput, ZzClawInputEvent, ZzClawInputKind, ZzClawInputLabels, ZzClawInputPositionChanged, ZzClawInputShell,
-    ZzClawInputState, ZzClawSearchInput, ZzClawTextArea, set_zzclaw_input_label_provider,
+    ZzClawInput, ZzClawInputEvent, ZzClawInputKind, ZzClawInputLabels, ZzClawInputPositionChanged,
+    ZzClawInputShell, ZzClawInputState, ZzClawSearchInput, ZzClawTextArea,
+    set_zzclaw_input_label_provider,
 };
 pub use markdown::ZzClawMarkdown;
 pub use menu::{
-    ZzClawContextMenu, ZzClawDropdownMenu, ZzClawMenuAnchor, ZzClawMenuItem, zzclaw_popup_is_active,
-    zzclaw_popup_menu_is_active,
+    ZzClawContextMenu, ZzClawDropdownMenu, ZzClawMenuAnchor, ZzClawMenuItem,
+    zzclaw_popup_is_active, zzclaw_popup_menu_is_active,
 };
 pub use native_overlay::{
-    enable_native_child_overlays, zzclaw_modal_overlay, zzclaw_passive_overlay, zzclaw_region_overlay,
+    enable_native_child_overlays, zzclaw_modal_overlay, zzclaw_passive_overlay,
+    zzclaw_region_overlay,
 };
 pub use number_input::{
-    ZzClawNumberInput, ZzClawNumberInputEvent, ZzClawNumberInputOptions, ZzClawNumberInputState, ZzClawNumberStep,
+    ZzClawNumberInput, ZzClawNumberInputEvent, ZzClawNumberInputOptions, ZzClawNumberInputState,
+    ZzClawNumberStep,
 };
 pub use popover::{ZzClawPopover, ZzClawPopoverAlign, ZzClawPopoverGroup, ZzClawPopoverPlacement};
-pub use root::{ZzClawRoot, ZzClawWindowHandle, init_components, zzclaw_root, set_zzclaw_root_transparent};
+pub use root::{
+    ZzClawRoot, ZzClawWindowHandle, init_components, set_zzclaw_root_transparent, zzclaw_root,
+};
 pub use selectable_text::ZzClawSelectableText;
 pub use selection::{
-    ZzClawCheckbox, ZzClawRadioGroup, ZzClawSelect, ZzClawSelectEvent, ZzClawSelectOption, ZzClawSelectState,
-    ZzClawSwitch,
+    ZzClawCheckbox, ZzClawRadioGroup, ZzClawSelect, ZzClawSelectEvent, ZzClawSelectOption,
+    ZzClawSelectState, ZzClawSwitch,
 };
 pub use settings::{ZzClawSettingsLayout, ZzClawSettingsNavGroup, ZzClawSettingsNavItem};
 pub use sizing::ZZCLAW_FORM_CONTROL_HEIGHT_PX;
@@ -114,8 +122,9 @@ pub use theme::{
 pub use theme_bridge::apply_component_theme;
 pub use tooltip::ZzClawTooltip;
 pub use widgets::{
-    ZzClawHorizontalScrollbar, ZzClawScrollArea, ZzClawUniformListScrollbar, capability_line, empty_panel,
-    empty_panel_with_icon, mode_button, section_header, small_button, status_pill, svg_icon_button,
+    ZzClawHorizontalScrollbar, ZzClawScrollArea, ZzClawUniformListScrollbar, capability_line,
+    empty_panel, empty_panel_with_icon, mode_button, section_header, small_button, status_pill,
+    svg_icon_button,
 };
 
 #[cfg(test)]

@@ -73,7 +73,9 @@ impl ConnectionListKey {
         self.toolbar_layout = layout;
         self
     }
-    pub fn toolbar_layout(&self) -> &zzclawterm_core::models::settings::action_layout::ActionLayout {
+    pub fn toolbar_layout(
+        &self,
+    ) -> &zzclawterm_core::models::settings::action_layout::ActionLayout {
         &self.toolbar_layout
     }
 
@@ -316,7 +318,10 @@ pub const SAVED_CONNECTIONS_KEY_CONTEXT: &str = "SavedConnections";
 
 #[cfg(any(test, feature = "test-support"))]
 impl ConnectionPanel {
-    pub fn test_drag_row_key(&self, index: usize) -> Option<zzclawterm_core::connection_tree::NodeId> {
+    pub fn test_drag_row_key(
+        &self,
+        index: usize,
+    ) -> Option<zzclawterm_core::connection_tree::NodeId> {
         match self.drag_rows().get(index)? {
             drag::DragRow::Item(row) => row.tree_key(),
             _ => None,

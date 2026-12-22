@@ -1,8 +1,8 @@
 use gpui::{
     Context, IntoElement, KeyDownEvent, MouseButton, Window, div, prelude::*, px, rgb, rgba,
 };
-use zzclawterm_ui::{ZzClawScrollable, presentation::FittedMenuRows};
 use rust_i18n::t;
+use zzclawterm_ui::{ZzClawScrollable, presentation::FittedMenuRows};
 
 use crate::features::ZzClawTermApp;
 use crate::features::shell::tab_mouse::TabActionTarget;

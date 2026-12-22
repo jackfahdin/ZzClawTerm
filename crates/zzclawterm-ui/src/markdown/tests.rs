@@ -86,7 +86,9 @@ impl Render for PreviewFixture {
                     .line_height(px(18.))
                     .child(
                         ZzClawMarkdown::from_state(&self.text)
-                            .style(ZzClawTextStyle::document_preview(theme_palette("github-dark")))
+                            .style(ZzClawTextStyle::document_preview(theme_palette(
+                                "github-dark",
+                            )))
                             .image_policy(ZzClawMarkdownImagePolicy::HttpsOnly),
                     ),
             );

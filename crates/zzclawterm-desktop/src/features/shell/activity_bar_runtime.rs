@@ -2,8 +2,8 @@ use gpui::{
     Context, IntoElement, MouseDownEvent, ParentElement as _, Render, Styled as _, Window, div, px,
     rgb, rgba,
 };
-use zzclawterm_core::truncate_preview;
 use rust_i18n::t;
+use zzclawterm_core::truncate_preview;
 
 use crate::features::{ZzClawTermApp, runtime_jobs::ActivitySide, view_widgets::mono_icon};
 use crate::models::{

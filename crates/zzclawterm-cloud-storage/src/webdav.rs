@@ -1,11 +1,11 @@
 use super::metrics::{CountedRequest, CountedResponse};
 use std::time::Duration;
 
-use zzclawterm_core::{CloudSyncError, CloudSyncRemote, WebdavSyncSettings};
 use quick_xml::Reader;
 use quick_xml::events::Event;
 use zed_reqwest::header::{AUTHORIZATION, LOCATION};
 use zed_reqwest::{Method, StatusCode};
+use zzclawterm_core::{CloudSyncError, CloudSyncRemote, WebdavSyncSettings};
 
 use super::helpers::{
     build_digest_authorization, digest_challenge, map_webdav_http_error, normalize_endpoint,

@@ -1,8 +1,8 @@
 use std::collections::BTreeSet;
 
 use gpui::Context;
-use zzclawterm_core::terminal_macro::TerminalMacro;
 use rust_i18n::t;
+use zzclawterm_core::terminal_macro::TerminalMacro;
 
 use super::{
     ScriptBindings, ScriptTarget,

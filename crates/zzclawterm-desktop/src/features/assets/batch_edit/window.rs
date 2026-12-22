@@ -9,8 +9,8 @@ use gpui::{
     App, AppContext as _, Context, Entity, FocusHandle, IntoElement, Render, Subscription, Window,
     div, prelude::*, px, rgb,
 };
-use zzclawterm_ui::{ZzClawWindowHandle, activate_child_window, zzclaw_root};
 use rust_i18n::t;
+use zzclawterm_ui::{ZzClawWindowHandle, activate_child_window, zzclaw_root};
 
 use crate::features::ZzClawTermApp;
 use crate::features::view_widgets::{
@@ -224,8 +224,8 @@ mod native_probe {
     use crate::features::view_widgets::ChildWindowSpec;
     use crate::test_support::TestConfigDir;
     use gpui::{App, AppContext as _, Bounds, WindowBounds, WindowOptions, px, size};
-    use zzclawterm_core::{AppRuntime, RuntimeMode};
     use std::time::Duration;
+    use zzclawterm_core::{AppRuntime, RuntimeMode};
 
     #[test]
     #[ignore = "native batch editor visual fixture; run alone with ZZCLAWTERM_EDITOR_PROBE_OUTPUT"]

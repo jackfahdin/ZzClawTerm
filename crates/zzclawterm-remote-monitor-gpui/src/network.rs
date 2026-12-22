@@ -1,5 +1,5 @@
-use zzclawterm_ui::plot::ZzClawLinePoint;
 use std::sync::Arc;
+use zzclawterm_ui::plot::ZzClawLinePoint;
 
 /// Immutable projected series, rebuilt only on sampling or selection changes.
 /// Advancing the viewport changes its domain, not these point allocations.

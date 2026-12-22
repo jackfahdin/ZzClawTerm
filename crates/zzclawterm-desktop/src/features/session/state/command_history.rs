@@ -1,9 +1,9 @@
 //! Per-session history and reconciliation of input with ordered shell reports.
 
 use super::SessionFeatureState;
-use zzclawterm_core::completion::privacy::automatic_command_may_be_retained;
 use sha2::{Digest, Sha256};
 use std::collections::VecDeque;
+use zzclawterm_core::completion::privacy::automatic_command_may_be_retained;
 
 const COMMAND_HISTORY_LIMIT: usize = 128;
 

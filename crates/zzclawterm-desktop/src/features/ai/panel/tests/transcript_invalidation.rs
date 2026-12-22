@@ -6,12 +6,12 @@ use crate::features::capability_runtime::CapabilityApprovalRequest;
 use crate::features::capability_runtime::approvals::NativeCapabilityApproval;
 use crate::test_support::{TestAppCleanup, TestConfigDir};
 use gpui::TestAppContext;
+use std::sync::Arc;
 use zzclawterm_core::ai::AiMessageRole;
 use zzclawterm_core::ai::external_agents::AcpPermissionView;
 use zzclawterm_core::ai::harness::{
     AgentQuestion, AgentRunStatus, AgentVerification, AgentVerificationStatus,
 };
-use std::sync::Arc;
 
 fn assert_only_row_remeasured(previous: &AiPanelSnapshot, next: &AiPanelSnapshot, index: usize) {
     let old_rows = AiTranscriptRow::project(&previous.transcript_view());

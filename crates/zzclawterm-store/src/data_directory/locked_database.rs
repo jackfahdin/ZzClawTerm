@@ -1,11 +1,11 @@
 use crate::data_directory::io_error;
 #[cfg(all(unix, not(target_vendor = "apple")))]
 use crate::data_directory::lock_file;
-use zzclawterm_core::data_directory::DataDirectoryError;
 use sha2::{Digest as _, Sha256};
 use std::fs::{self, File, OpenOptions};
 use std::io::Write as _;
 use std::path::Path;
+use zzclawterm_core::data_directory::DataDirectoryError;
 
 /// Hold a database byte-range lock as well as the legacy Unix flock. Read through
 /// the locking handle: Windows rejects reads from a different handle while locked.

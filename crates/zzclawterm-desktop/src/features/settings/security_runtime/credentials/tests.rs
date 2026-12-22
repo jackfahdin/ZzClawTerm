@@ -209,8 +209,8 @@ fn credential_group_picker_keeps_selection_across_search_and_restores_keyboard_f
 
 #[test]
 fn credential_group_editor_saves_one_shared_configuration_and_rejects_empty_selection() {
-    use zzclawterm_store::StoreDomain;
     use std::time::{Duration, Instant};
+    use zzclawterm_store::StoreDomain;
     let root = TestConfigDir::new("zzclawterm-credential-group-editor-save");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);

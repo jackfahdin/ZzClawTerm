@@ -463,8 +463,8 @@ mod real {
     use crate::tmux::session::{ControlExit, TmuxStatePayload, run_control_session};
     use crate::tmux::test_peer::Connection;
     use crate::{ManagedSession, SessionEvent, SshCommand, ssh_mailbox};
-    use zzclawterm_terminal::TerminalCore;
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    use zzclawterm_terminal::TerminalCore;
 
     fn binary(name: &str) -> tokio::process::Command {
         #[cfg(windows)]

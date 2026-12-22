@@ -1,8 +1,8 @@
 use gpui::{Context, FontWeight, IntoElement, div, prelude::*, rgb};
+use rust_i18n::t;
 use zzclawterm_remote_ops::stats::RemoteStats;
 use zzclawterm_ui::ThemePalette;
 use zzclawterm_ui::presentation::resource_progress_bar;
-use rust_i18n::t;
 
 use super::history_chart::{TimeAxis, percent_chart};
 use super::{

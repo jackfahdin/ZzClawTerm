@@ -24,7 +24,8 @@ use zzclawterm_ui::presentation::{
     conversation_panel_header_with_actions_with_metrics, panel_header_with_actions_with_metrics,
 };
 use zzclawterm_ui::{
-    ZzClawButton, ZzClawButtonVariant, ZzClawDialogWindowExt as _, ZzClawTooltip, zzclaw_popup_is_active,
+    ZzClawButton, ZzClawButtonVariant, ZzClawDialogWindowExt as _, ZzClawTooltip,
+    zzclaw_popup_is_active,
 };
 
 use super::state::{FloatingPressSource, PANEL_STACK_MIN_HEIGHT};

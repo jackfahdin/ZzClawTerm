@@ -1,5 +1,6 @@
 use std::sync::mpsc;
 
+use serde_json::json;
 use zzclawterm_core::SavedConnection;
 use zzclawterm_core::models::ssh_runtime_auth::SshCredentialSaveIntent;
 use zzclawterm_core::test_support::TestTempDir;
@@ -7,7 +8,6 @@ use zzclawterm_store::ConnectionStore;
 use zzclawterm_transport::{
     SshCredentialPrompt, SshCredentialPromptKind, SshCredentialPromptReason, SshCredentialProvider,
 };
-use serde_json::json;
 
 use super::{CredentialPromptBroker, CredentialPromptRequest};
 

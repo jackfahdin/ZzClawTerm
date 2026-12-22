@@ -1443,7 +1443,8 @@ mod tests {
 
     #[test]
     fn async_auto_start_orders_all_sessions_before_output_and_is_idempotent() {
-        let dir = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-recording-auto-start");
+        let dir =
+            zzclawterm_core::test_support::TestTempDir::new("zzclawterm-recording-auto-start");
         let mut pipeline = RecordingWritePipeline::spawn(4096);
         let writer = pipeline.writer();
         let first_path = dir.path().join("first.log");
@@ -1515,7 +1516,8 @@ mod tests {
 
     #[test]
     fn command_limit_bounds_small_payloads_and_reports_degradation() {
-        let dir = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-recording-count-limit");
+        let dir =
+            zzclawterm_core::test_support::TestTempDir::new("zzclawterm-recording-count-limit");
         let path = dir.path().join("out.log");
         let mut pipeline = RecordingWritePipeline::spawn(4096);
         let writer = pipeline.writer();
@@ -1547,7 +1549,8 @@ mod tests {
 
     #[test]
     fn healthy_rotation_updates_status_and_status_mailbox_is_bounded() {
-        let dir = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-recording-status-mailbox");
+        let dir =
+            zzclawterm_core::test_support::TestTempDir::new("zzclawterm-recording-status-mailbox");
         let path = dir.path().join("out.log");
         let mut pipeline = RecordingWritePipeline::spawn(4096);
         let writer = pipeline.writer();
@@ -1581,7 +1584,8 @@ mod tests {
 
     #[test]
     fn idle_small_recordings_are_flushed_without_stop() {
-        let dir = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-recording-idle-flush");
+        let dir =
+            zzclawterm_core::test_support::TestTempDir::new("zzclawterm-recording-idle-flush");
         let path = dir.path().join("out.log");
         let mut pipeline = RecordingWritePipeline::spawn(4096);
         let writer = pipeline.writer();
@@ -1605,7 +1609,8 @@ mod tests {
 
     #[test]
     fn raw_stream_ignores_decoded_and_local_output() {
-        let dir = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-recording-raw-stream");
+        let dir =
+            zzclawterm_core::test_support::TestTempDir::new("zzclawterm-recording-raw-stream");
         let path = dir.path().join("out.raw.log");
         let mut pipeline = RecordingWritePipeline::spawn(4096);
         let writer = pipeline.writer();

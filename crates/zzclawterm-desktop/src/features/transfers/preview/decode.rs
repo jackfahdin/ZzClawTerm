@@ -5,11 +5,11 @@
 use crate::image_presentation::render_image_from_bgra;
 use crate::models::{PreviewContent, PreviewImage, PreviewPdfDocument, PreviewPdfPage};
 use gpui::RenderImage;
+use std::sync::Arc;
 use zzclawterm_core::PreviewCategory;
 use zzclawterm_preview::content::{DecodedContent, RasterImage};
 use zzclawterm_preview::decode;
 use zzclawterm_preview::delimited::PreviewDelimited;
-use std::sync::Arc;
 
 pub(in crate::features) fn decode_binary_content(
     category: PreviewCategory,

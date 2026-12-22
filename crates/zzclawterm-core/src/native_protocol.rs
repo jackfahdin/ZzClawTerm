@@ -118,7 +118,9 @@ impl From<zzclawterm_native_protocol::spice::settings::SpiceClipboardMode>
             zzclawterm_native_protocol::spice::settings::SpiceClipboardMode::Disabled => {
                 Self::Disabled
             }
-            zzclawterm_native_protocol::spice::settings::SpiceClipboardMode::ToGuest => Self::ToGuest,
+            zzclawterm_native_protocol::spice::settings::SpiceClipboardMode::ToGuest => {
+                Self::ToGuest
+            }
             zzclawterm_native_protocol::spice::settings::SpiceClipboardMode::FromGuest => {
                 Self::FromGuest
             }

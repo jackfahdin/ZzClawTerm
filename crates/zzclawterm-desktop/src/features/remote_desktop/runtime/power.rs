@@ -306,8 +306,8 @@ mod tests {
         SUSPEND_CANCEL_WINDOW, SUSPEND_WAKE_LOSS_TIMEOUT, resume_action, suspend_canceled,
         suspend_was_canceled, suspend_without_resume_expired,
     };
-    use zzclawterm_remote_desktop::RemoteDesktopViewState;
     use std::time::{Duration, Instant, SystemTime};
+    use zzclawterm_remote_desktop::RemoteDesktopViewState;
 
     use gpui::TestAppContext;
 

@@ -13,13 +13,13 @@ use gpui::div;
 use gpui::prelude::*;
 use gpui::px;
 use gpui::rgb;
+use std::collections::HashMap;
+use std::sync::Arc;
 use zzclawterm_ui::ZzClawInputShell;
 use zzclawterm_ui::ZzClawSelect;
 use zzclawterm_ui::ZzClawSelectOption;
 use zzclawterm_ui::ZzClawSelectState;
 use zzclawterm_ui::presentation::number_input_box_from_state_with_metrics;
-use std::collections::HashMap;
-use std::sync::Arc;
 
 use super::SettingsPanel;
 
@@ -450,8 +450,9 @@ impl SettingsPanel {
         disabled: bool,
         cx: &mut Context<Self>,
     ) -> Entity<ZzClawSelectState> {
-        let select =
-            cx.new(|cx| ZzClawSelectState::new_shared(cx, options, selected_value).disabled(disabled));
+        let select = cx.new(|cx| {
+            ZzClawSelectState::new_shared(cx, options, selected_value).disabled(disabled)
+        });
         self.register_select_entity(id, select, cx)
     }
 

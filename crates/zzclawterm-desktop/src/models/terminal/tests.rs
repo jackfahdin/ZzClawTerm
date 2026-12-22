@@ -12,11 +12,11 @@ use super::{
 };
 
 use crate::terminal::terminal_screen_from_output;
+use std::sync::Arc;
+use std::time::{Duration, Instant};
 use zzclawterm_core::ActionLinksMatcherSettings;
 use zzclawterm_terminal::action_links::prepare_terminal_frame_action_links;
 use zzclawterm_terminal::{TerminalEffects, TerminalScreen, TerminalSnapshot};
-use std::sync::Arc;
-use std::time::{Duration, Instant};
 
 #[test]
 fn line_number_gutter_keeps_high_water_width_after_scrollback_prunes() {

@@ -19,8 +19,8 @@ use gpui::{
     prelude::FluentBuilder as _, px, rgb,
 };
 use zzclawterm_ui::{
-    ZzClawInput, ZzClawInputEvent, ZzClawInputKind, ZzClawInputShell, ZzClawInputState, ZzClawNumberInputEvent,
-    ZzClawNumberInputOptions, ZzClawNumberInputState, ZzClawSearchInput,
+    ZzClawInput, ZzClawInputEvent, ZzClawInputKind, ZzClawInputShell, ZzClawInputState,
+    ZzClawNumberInputEvent, ZzClawNumberInputOptions, ZzClawNumberInputState, ZzClawSearchInput,
 };
 
 use super::ZzClawTermApp;
@@ -404,7 +404,8 @@ impl ZzClawTermApp {
             cx.subscribe(
                 &entity,
                 move |app: &mut ZzClawTermApp, _, event, cx| match event {
-                    ZzClawNumberInputEvent::Changed(text) | ZzClawNumberInputEvent::Submitted(text) => {
+                    ZzClawNumberInputEvent::Changed(text)
+                    | ZzClawNumberInputEvent::Submitted(text) => {
                         app.on_text_input_changed(subscription_id.clone(), text.clone(), cx);
                     }
                     ZzClawNumberInputEvent::Stepped(_) => {}

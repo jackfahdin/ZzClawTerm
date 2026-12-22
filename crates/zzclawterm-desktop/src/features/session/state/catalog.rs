@@ -10,11 +10,13 @@ use crate::features::session::trzsz_runtime::TrzszSessionState;
 use crate::features::session::zmodem_runtime::ZmodemSessionState;
 use crate::models::{SessionLaunchConfig, SessionRuntimeMetadata};
 use gpui::ListState;
-use zzclawterm_core::AiExecutionProfile;
-use zzclawterm_files::file_browser::FileBrowserBackendKind;
-use zzclawterm_transport::{SessionEvent, SessionInfo, SessionKind, SessionManager, SshSessionConfig};
 use std::collections::{HashSet, VecDeque};
 use std::sync::Arc;
+use zzclawterm_core::AiExecutionProfile;
+use zzclawterm_files::file_browser::FileBrowserBackendKind;
+use zzclawterm_transport::{
+    SessionEvent, SessionInfo, SessionKind, SessionManager, SshSessionConfig,
+};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct SessionTabDragState {

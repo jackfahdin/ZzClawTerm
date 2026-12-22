@@ -2,12 +2,12 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use http::{Request, Response};
-use zzclawterm_core::cloud_sync::error::CloudStorageErrorKind;
-use zzclawterm_core::cloud_sync::io::CloudSyncIoStats;
-use zzclawterm_core::{SecretString, WebdavSyncSettings};
 use opendal::{Buffer, Error, ErrorKind, HttpBody, HttpTransport};
 use zed_reqwest::StatusCode;
 use zed_reqwest::header::{AUTHORIZATION, LOCATION};
+use zzclawterm_core::cloud_sync::error::CloudStorageErrorKind;
+use zzclawterm_core::cloud_sync::io::CloudSyncIoStats;
+use zzclawterm_core::{SecretString, WebdavSyncSettings};
 
 use super::error::{Failure, transport_error};
 use crate::helpers::{

@@ -2,9 +2,9 @@ use zzclawterm_core::CloudSyncRemote;
 
 use super::{OpenDalRemote, endpoint, path};
 use crate::{NativeS3Remote, NativeWebdavRemote};
+use std::sync::{Arc, Mutex};
 use zzclawterm_core::cloud_sync::io::{CloudObjectRead, CloudSyncIoStats};
 use zzclawterm_core::cloud_sync::metadata_cache::{CachedMetadataRemote, CloudMetadataCache};
-use std::sync::{Arc, Mutex};
 
 use crate::test_support::http::{Reply, Server};
 
@@ -78,11 +78,15 @@ fn webdav_native_and_opendal_share_paths_bytes_listings_and_safe_publication() {
         b"complete-publication"
     );
     assert_eq!(
-        native.list_sync_files("zzclawterm/sync/v4/writers/a").unwrap(),
+        native
+            .list_sync_files("zzclawterm/sync/v4/writers/a")
+            .unwrap(),
         vec![publication]
     );
     assert_eq!(
-        remote.list_sync_files("zzclawterm/sync/v4/writers/a").unwrap(),
+        remote
+            .list_sync_files("zzclawterm/sync/v4/writers/a")
+            .unwrap(),
         vec![publication]
     );
     remote.delete(object).unwrap();
@@ -540,11 +544,11 @@ async fn synchronous_facade_uses_an_owned_worker_even_inside_an_existing_runtime
 
 #[test]
 fn https_validates_certificate_chains_and_accepts_an_explicit_test_ca() {
-    use zzclawterm_core::cloud_sync::error::CloudStorageErrorKind;
     use opendal::{Buffer, HttpTransport};
     use std::io::{Read, Write};
     use std::net::TcpListener;
     use std::time::Duration;
+    use zzclawterm_core::cloud_sync::error::CloudStorageErrorKind;
     let key = rcgen::generate_simple_self_signed(vec!["localhost".into()]).unwrap();
     let certificate = key.cert.der().clone();
     let config = rustls::ServerConfig::builder_with_provider(Arc::new(
@@ -643,9 +647,9 @@ fn https_validates_certificate_chains_and_accepts_an_explicit_test_ca() {
 
 #[test]
 fn timeout_and_connection_failures_have_typed_redacted_diagnostics() {
-    use zzclawterm_core::cloud_sync::error::CloudStorageErrorKind;
     use opendal::{Buffer, HttpTransport};
     use std::time::Duration;
+    use zzclawterm_core::cloud_sync::error::CloudStorageErrorKind;
     let server = Server::new(|_| {
         std::thread::sleep(Duration::from_millis(150));
         Reply::new(200, "late")

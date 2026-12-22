@@ -11,9 +11,9 @@ use gpui::{
     Bounds, Context, FontWeight, IntoElement, Pixels, SharedString, anchored, div, point, px, rgb,
     rgba, svg,
 };
+use rust_i18n::t;
 use zzclawterm_core::{CredentialPromptKind, truncate_preview};
 use zzclawterm_ui::ZzClawScrollable;
-use rust_i18n::t;
 
 impl ZzClawTermApp {
     pub(in crate::features) fn credential_suggestions_overlay(
@@ -148,7 +148,9 @@ impl ZzClawTermApp {
                                                 .px(px(4.))
                                                 .rounded(px(3.))
                                                 .bg(rgb(palette.hover))
-                                                .line_height(zzclawterm_ui::typography::UI_MICRO_LINE)
+                                                .line_height(
+                                                    zzclawterm_ui::typography::UI_MICRO_LINE,
+                                                )
                                                 .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                                                 .text_color(rgb(palette.accent))
                                                 .child(t!("credentialAutofill.otpBadge")),

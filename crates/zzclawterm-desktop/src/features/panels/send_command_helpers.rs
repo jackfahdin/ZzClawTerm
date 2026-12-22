@@ -13,7 +13,11 @@ pub(super) fn send_command_control_group(
         .flex_none()
         .flex()
         .items_center()
-        .tooltip(move |window, cx| ZzClawTooltip::new(label.clone()).compact().build(window, cx))
+        .tooltip(move |window, cx| {
+            ZzClawTooltip::new(label.clone())
+                .compact()
+                .build(window, cx)
+        })
         .child(content)
 }
 
@@ -28,6 +32,10 @@ pub(super) fn send_command_compact_tip(
         .flex_none()
         .flex()
         .items_center()
-        .tooltip(move |window, cx| ZzClawTooltip::new(label.clone()).compact().build(window, cx))
+        .tooltip(move |window, cx| {
+            ZzClawTooltip::new(label.clone())
+                .compact()
+                .build(window, cx)
+        })
         .child(content)
 }

@@ -11,12 +11,12 @@ use gpui::{
     Render, RenderOnce, SharedString, Stateful, Styled as _, Task, WeakEntity, Window, div,
     prelude::*, px, rgb, rgba,
 };
+use rust_i18n::t;
 use zzclawterm_core::KeywordHighlightRule;
 use zzclawterm_ui::{
     IconName, ZzClawIndexPath as IndexPath, ZzClawListDelegate as ListDelegate,
     ZzClawListState as ListState, ZzClawSelectable as Selectable, ZzClawSwitch,
 };
-use rust_i18n::t;
 
 use super::{KeywordHighlightWindow, RuleScope, popup_icon_button};
 use crate::theme::ThemePalette;

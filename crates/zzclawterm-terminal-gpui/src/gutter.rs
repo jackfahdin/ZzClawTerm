@@ -287,8 +287,8 @@ mod tests {
         terminal_timestamp_format_width_chars,
     };
     use crate::geometry::{terminal_gutter_metrics, terminal_line_number_digits};
-    use zzclawterm_terminal::TerminalScreen;
     use std::sync::Arc;
+    use zzclawterm_terminal::TerminalScreen;
 
     #[test]
     fn gutter_width_at_line_63_ignores_unused_screen_rows_with_timestamps() {
@@ -410,7 +410,9 @@ mod tests {
         assert_eq!(formatter.format(123), "1970-01-01 08:00:00.123");
         assert_eq!(
             terminal_timestamp_format_width_chars("  "),
-            terminal_timestamp_format_width_chars(zzclawterm_core::DEFAULT_TERMINAL_TIMESTAMP_FORMAT)
+            terminal_timestamp_format_width_chars(
+                zzclawterm_core::DEFAULT_TERMINAL_TIMESTAMP_FORMAT
+            )
         );
         assert_eq!(terminal_timestamp_format_width_chars(&"x".repeat(80)), 64);
     }

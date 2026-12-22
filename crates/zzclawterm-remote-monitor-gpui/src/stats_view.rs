@@ -9,6 +9,8 @@ use gpui::{
     Context, Entity, FontWeight, IntoElement, ScrollDelta, ScrollEvent, SharedString, div,
     prelude::*, px, rgb, rgba, svg,
 };
+use rust_i18n::t;
+use std::sync::Arc;
 use zzclawterm_core::truncate_preview;
 use zzclawterm_remote_ops::ascend_npu::{RemoteNpu, RemoteNpuOverview, RemoteNpuProcess};
 use zzclawterm_remote_ops::gpu::{RemoteGpu, RemoteGpuOverview, RemoteGpuProcess};
@@ -16,11 +18,9 @@ use zzclawterm_remote_ops::stats::{CpuCoreUsage, MemoryInfo};
 use zzclawterm_ui::plot::ZzClawRingGauge;
 use zzclawterm_ui::presentation::{gpui_code_font_family, resource_progress_bar};
 use zzclawterm_ui::{
-    ZzClawButton, ZzClawButtonVariant, ZzClawInputState, ZzClawPopover, ZzClawPopoverAlign, ZzClawPopoverPlacement,
-    ZzClawScrollable, ZzClawSearchInput, ZzClawSelectState, ZzClawTooltip,
+    ZzClawButton, ZzClawButtonVariant, ZzClawInputState, ZzClawPopover, ZzClawPopoverAlign,
+    ZzClawPopoverPlacement, ZzClawScrollable, ZzClawSearchInput, ZzClawSelectState, ZzClawTooltip,
 };
-use rust_i18n::t;
-use std::sync::Arc;
 
 mod cpu;
 mod disk;
@@ -786,7 +786,11 @@ fn accelerator_device_card(
         .child(details)
 }
 
-fn accelerator_badge(palette: zzclawterm_ui::ThemePalette, label: String, primary: bool) -> gpui::Div {
+fn accelerator_badge(
+    palette: zzclawterm_ui::ThemePalette,
+    label: String,
+    primary: bool,
+) -> gpui::Div {
     div()
         .flex_none()
         .rounded_md()
@@ -877,7 +881,11 @@ fn accelerator_metric_bar(
         )
 }
 
-fn gpu_details(palette: zzclawterm_ui::ThemePalette, panel_width: f32, gpu: &RemoteGpu) -> gpui::Div {
+fn gpu_details(
+    palette: zzclawterm_ui::ThemePalette,
+    panel_width: f32,
+    gpu: &RemoteGpu,
+) -> gpui::Div {
     accelerator_detail_grid(
         palette,
         panel_width,
@@ -910,7 +918,11 @@ fn gpu_details(palette: zzclawterm_ui::ThemePalette, panel_width: f32, gpu: &Rem
     )
 }
 
-fn npu_details(palette: zzclawterm_ui::ThemePalette, panel_width: f32, npu: &RemoteNpu) -> gpui::Div {
+fn npu_details(
+    palette: zzclawterm_ui::ThemePalette,
+    panel_width: f32,
+    npu: &RemoteNpu,
+) -> gpui::Div {
     accelerator_detail_grid(
         palette,
         panel_width,
@@ -1574,7 +1586,9 @@ fn login_users_action(
                         .min_w_0()
                         .overflow_hidden()
                         .text_ellipsis()
-                        .tooltip(move |window, cx| ZzClawTooltip::new(name.clone()).build(window, cx))
+                        .tooltip(move |window, cx| {
+                            ZzClawTooltip::new(name.clone()).build(window, cx)
+                        })
                         .child(truncate_preview(&user.name, 64)),
                 )
                 .child(div().flex_none().child(user.sessions.to_string())),
@@ -1720,7 +1734,11 @@ fn resource_ring_gauge(
         )
 }
 
-fn resource_load_badge(palette: zzclawterm_ui::ThemePalette, label: String, value: f64) -> gpui::Div {
+fn resource_load_badge(
+    palette: zzclawterm_ui::ThemePalette,
+    label: String,
+    value: f64,
+) -> gpui::Div {
     div()
         .min_w_0()
         .rounded_md()
@@ -2147,7 +2165,10 @@ mod responsive_tests {
             vec![94, 95, 96, 97, 98, 99]
         );
         assert_eq!(
-            accelerator_process_list_height(items.len(), zzclawterm_ui::sizing::UiMetrics::default()),
+            accelerator_process_list_height(
+                items.len(),
+                zzclawterm_ui::sizing::UiMetrics::default()
+            ),
             ACCELERATOR_PROCESS_ROW_HEIGHT_PX * ACCELERATOR_PROCESS_VIEWPORT_ROWS as f32
         );
         assert!(accelerator_visible_window::<usize>(&[], 10).is_empty());

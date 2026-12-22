@@ -3,11 +3,11 @@
 //! The baseline reproduces PR #1151's String + mem::take CSI/SGR hot path.
 //! It intentionally handles only this benchmark's ASCII/SGR workload.
 
-use zzclawterm_terminal::recording_sanitizer::{RecordingEvent, RecordingSanitizer};
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::hint::black_box;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Instant;
+use zzclawterm_terminal::recording_sanitizer::{RecordingEvent, RecordingSanitizer};
 
 struct CountingAllocator;
 static ALLOCATIONS: AtomicUsize = AtomicUsize::new(0);

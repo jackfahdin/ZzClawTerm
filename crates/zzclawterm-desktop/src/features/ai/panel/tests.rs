@@ -369,7 +369,8 @@ fn ai_header_running_transition_notifies_root() {
         );
         assert_eq!(model_after.model_label, "Model B");
 
-        app.ai.set_chat_run_mode(AiMode::Ask, AiAgentKind::ZzClawTerm);
+        app.ai
+            .set_chat_run_mode(AiMode::Ask, AiAgentKind::ZzClawTerm);
         let ask = app.ai_header_presentation();
         app.ai
             .set_chat_run_mode(AiMode::Agent, AiAgentKind::ZzClawTerm);
@@ -1789,7 +1790,8 @@ fn note_picker_filters_and_attaches_without_inserting_body_into_draft() {
     let (app, vcx) = hosted(&mut cx, test_dir.path());
     vcx.update(|_, cx| {
         app.update(cx, |app, cx| {
-            app.ai.set_chat_run_mode(AiMode::Ask, AiAgentKind::ZzClawTerm);
+            app.ai
+                .set_chat_run_mode(AiMode::Ask, AiAgentKind::ZzClawTerm);
             app.notes.upsert_note(zzclawterm_core::NoteSummary {
                 id: "doc".into(),
                 title: "Example".into(),

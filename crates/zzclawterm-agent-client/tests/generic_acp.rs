@@ -1,11 +1,11 @@
 #![cfg(feature = "test-support")]
 
-use zzclawterm_agent_client::acp::{AgentError, AgentEvent, AgentOperation, AgentRunResult, run};
-use zzclawterm_core::ai::external_agents::{ExternalAgentProfile, ExternalSessionBinding};
 use std::collections::HashMap;
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
+use zzclawterm_agent_client::acp::{AgentError, AgentEvent, AgentOperation, AgentRunResult, run};
+use zzclawterm_core::ai::external_agents::{ExternalAgentProfile, ExternalSessionBinding};
 
 fn profile(scenario: &str, directory: &Path) -> ExternalAgentProfile {
     let mut profile = ExternalAgentProfile::new("fixture".into(), "custom_acp");

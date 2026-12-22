@@ -162,15 +162,15 @@ mod native {
     use std::sync::atomic::{AtomicBool, Ordering};
     use std::time::{Duration, Instant};
 
-    use zzclawterm_browser::profile::Profile;
-    use zzclawterm_browser::{
-        BrowserCommand, BrowserEvent, BrowserHelper, PROTOCOL_VERSION, PhysicalRect, SpawnOptions,
-    };
     use objc2::rc::Retained;
     use objc2::{MainThreadMarker, MainThreadOnly};
     use objc2_app_kit::{NSApplication, NSBackingStoreType, NSWindow, NSWindowStyleMask};
     use objc2_core_foundation::{CGPoint, CGRect, CGSize};
     use objc2_foundation::{NSDate, NSRunLoop};
+    use zzclawterm_browser::profile::Profile;
+    use zzclawterm_browser::{
+        BrowserCommand, BrowserEvent, BrowserHelper, PROTOCOL_VERSION, PhysicalRect, SpawnOptions,
+    };
 
     pub fn run() {
         let mtm = MainThreadMarker::new().expect("native probe must run on main thread");

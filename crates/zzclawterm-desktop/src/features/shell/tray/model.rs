@@ -1,6 +1,6 @@
+use rust_i18n::t;
 use zzclawterm_core::packaging;
 use zzclawterm_transport::SessionKind;
-use rust_i18n::t;
 
 const SESSION_LIMIT: usize = 8;
 const ACTION_PREFIX: &str = "zzclawterm::tray::";

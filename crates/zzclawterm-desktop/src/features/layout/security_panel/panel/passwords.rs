@@ -235,24 +235,27 @@ impl ZzClawTermApp {
                 );
                 let app = cx.weak_entity();
                 let account_id = entry.id.clone();
-                rows = rows.child(zzclawterm_ui::ZzClawContextMenu::new_dynamic(row, move |_, _| {
-                    let app = app.clone();
-                    let account_id = account_id.clone();
-                    vec![
-                        zzclawterm_ui::ZzClawMenuItem::action(
-                            t!("credentialManager.createLinked").to_string(),
-                        )
-                        .on_click(move |_, window, cx| {
-                            let app = app.clone();
-                            let account_id = account_id.clone();
-                            window.defer(cx, move |window, cx| {
-                                let _ = app.update(cx, |app, cx| {
-                                    app.create_account_credential(account_id, window, cx)
+                rows = rows.child(zzclawterm_ui::ZzClawContextMenu::new_dynamic(
+                    row,
+                    move |_, _| {
+                        let app = app.clone();
+                        let account_id = account_id.clone();
+                        vec![
+                            zzclawterm_ui::ZzClawMenuItem::action(
+                                t!("credentialManager.createLinked").to_string(),
+                            )
+                            .on_click(move |_, window, cx| {
+                                let app = app.clone();
+                                let account_id = account_id.clone();
+                                window.defer(cx, move |window, cx| {
+                                    let _ = app.update(cx, |app, cx| {
+                                        app.create_account_credential(account_id, window, cx)
+                                    });
                                 });
-                            });
-                        }),
-                    ]
-                }));
+                            }),
+                        ]
+                    },
+                ));
             }
             body = body.child(rows);
         }

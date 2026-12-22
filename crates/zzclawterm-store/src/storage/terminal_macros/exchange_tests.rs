@@ -119,9 +119,14 @@ fn large_catalogs_remain_storable_and_backed_up_while_oversized_archives_fail() 
     assert_eq!(store.load_terminal_macros().unwrap(), catalog);
     assert!(MacroExport::parse(&store.export_terminal_macros(Some("script-0")).unwrap()).is_ok());
     let backup = store
-        .build_raw_portable_snapshot(zzclawterm_core::PortableSnapshotKind::Backup, "test", "2.0.9")
+        .build_raw_portable_snapshot(
+            zzclawterm_core::PortableSnapshotKind::Backup,
+            "test",
+            "2.0.9",
+        )
         .unwrap();
     assert!(
-        backup.entities["terminal_macros"].len() > zzclawterm_core::terminal_macro::MAX_IMPORT_BYTES
+        backup.entities["terminal_macros"].len()
+            > zzclawterm_core::terminal_macro::MAX_IMPORT_BYTES
     );
 }

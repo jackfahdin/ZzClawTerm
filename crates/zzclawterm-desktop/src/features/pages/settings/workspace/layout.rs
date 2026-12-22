@@ -1,7 +1,7 @@
 use gpui::{Context, IntoElement, div, prelude::*, px, rgb, svg};
+use rust_i18n::t;
 use zzclawterm_core::models::workspace_layout::BaseLayoutMode;
 use zzclawterm_ui::{ZzClawButton, ZzClawSelectOption};
-use rust_i18n::t;
 
 use crate::features::pages::settings::global_search::item as settings_search_item;
 use crate::features::pages::settings::panel::SettingsPanel;
@@ -188,13 +188,18 @@ impl SettingsPanel {
                     .child(rows)
                     .child(
                         div().flex().justify_end().child(
-                            ZzClawButton::new("workspace-layout-reset", t!("workspaceLayout.reset"))
-                                .form_control()
-                                .on_click(cx.listener(|panel, _, _, cx| {
+                            ZzClawButton::new(
+                                "workspace-layout-reset",
+                                t!("workspaceLayout.reset"),
+                            )
+                            .form_control()
+                            .on_click(cx.listener(
+                                |panel, _, _, cx| {
                                     panel.with_app(cx, |app, cx| {
                                         app.reset_workspace_layout_draft(cx)
                                     });
-                                })),
+                                },
+                            )),
                         ),
                     ),
             )

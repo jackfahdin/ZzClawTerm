@@ -169,7 +169,10 @@ impl TerminalUnwrappedLayout {
         Some(layout)
     }
 
-    pub fn summary(&self, row: usize) -> Option<zzclawterm_terminal::command_blocks::CommandBlockId> {
+    pub fn summary(
+        &self,
+        row: usize,
+    ) -> Option<zzclawterm_terminal::command_blocks::CommandBlockId> {
         self.projection.as_ref()?.summary(self.logical_top + row)
     }
 

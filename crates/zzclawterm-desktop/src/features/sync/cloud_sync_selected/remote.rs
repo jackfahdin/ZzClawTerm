@@ -1,4 +1,6 @@
 use super::invalid;
+use std::collections::{BTreeMap, BTreeSet};
+use uuid::Uuid;
 use zzclawterm_core::cloud_sync::{CloudSyncRemote, remote_path};
 use zzclawterm_core::sync_schema::{FIXED_CLOUD_SYNC_SCOPE, SyncValues};
 use zzclawterm_core::{CloudSyncError, CloudSyncSettings, LocalCloudSyncOptions};
@@ -7,8 +9,6 @@ use zzclawterm_store::sync_selection::SelectedReplica;
 use zzclawterm_sync::engine::{ReplicaSnapshot, SyncReplica, digest};
 use zzclawterm_sync::extensions::{ExtensionPublication, WRITERS_PREFIX, parse_path};
 use zzclawterm_sync::protocol::{PublicationId, PublishedReplica};
-use std::collections::{BTreeMap, BTreeSet};
-use uuid::Uuid;
 
 pub(super) struct Sources {
     pub basic: Vec<ReplicaSnapshot>,
@@ -86,7 +86,8 @@ pub(super) fn read(
                 .signature
                 .push((format!("legacy/{hash}"), hash.clone()));
             if !local.legacy_inputs.contains_key(&hash) {
-                let current = zzclawterm_core::portable_snapshot::project_fixed_sync_entities(&raw)?;
+                let current =
+                    zzclawterm_core::portable_snapshot::project_fixed_sync_entities(&raw)?;
                 let mut replica = SyncReplica::new(Uuid::new_v4());
                 if let Some(clock) = &raw.meta.sync_clock {
                     for (parent, previous) in &local.legacy_clocks {

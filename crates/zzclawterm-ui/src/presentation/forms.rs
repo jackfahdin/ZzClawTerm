@@ -1,6 +1,6 @@
 //! Concrete layout boundaries shared by settings pages.
 use crate::typography::{UI_BODY_REMS, UI_CAPTION_REMS, UI_COMPACT_REMS, UI_WEIGHT_HEADING};
-use crate::{ZzClawTooltip, ThemePalette};
+use crate::{ThemePalette, ZzClawTooltip};
 use gpui::{FontWeight, Role, SharedString, div, prelude::*, px, rgb, rgba, svg};
 use std::borrow::Cow;
 

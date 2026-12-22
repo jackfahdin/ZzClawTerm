@@ -1,9 +1,9 @@
 //! Atomic, compatibility-preserving writes after a complete SSH authentication.
 
-use zzclawterm_core::models::ssh_runtime_auth::SshCredentialSaveIntent;
-use zzclawterm_core::{SavedConnection, SecretString};
 use redb::ReadableTable;
 use serde_json::{Value, json};
+use zzclawterm_core::models::ssh_runtime_auth::SshCredentialSaveIntent;
+use zzclawterm_core::{SavedConnection, SecretString};
 
 use super::{
     CONNECTION_PASSWORD_PREFIX, CONNECTION_PREFIX, CONNECTIONS_TABLE, CREDENTIALS_TABLE,

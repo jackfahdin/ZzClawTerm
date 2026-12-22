@@ -9,10 +9,10 @@ use super::status::compose_status_label;
 use crate::actions::RemoteMonitorAction;
 use crate::formatting::docker_compose_project_key;
 use gpui::{Context, IntoElement, SharedString, div, prelude::*, px, rgb, svg};
-use zzclawterm_remote_ops::docker::{DockerComposeProject, DockerComposeService};
-use zzclawterm_ui::empty_panel;
 use rust_i18n::t;
 use std::collections::{HashMap, HashSet};
+use zzclawterm_remote_ops::docker::{DockerComposeProject, DockerComposeService};
+use zzclawterm_ui::empty_panel;
 
 pub(crate) struct DockerComposePanelState<'a> {
     pub projects: &'a [DockerComposeProject],

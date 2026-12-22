@@ -1,7 +1,7 @@
 use gpui::prelude::{InteractiveElement, ParentElement, Styled};
 use gpui::{Context, Div, IntoElement, SharedString, div, px, rgb};
-use zzclawterm_ui::{ZzClawInputShell, ZzClawSwitch};
 use rust_i18n::t;
+use zzclawterm_ui::{ZzClawInputShell, ZzClawSwitch};
 
 use super::super::super::list::{
     ConnectionEditorRenderContext, connection_editor_select, editor_field,
@@ -223,11 +223,9 @@ fn switch(
         .justify_between()
         .gap_3()
         .child(div().flex_1().text_sm().child(label))
-        .child(
-            ZzClawSwitch::new(id)
-                .checked(checked)
-                .on_click(cx.listener(move |this, _, _, cx| {
-                    this.toggle_connection_editor_flag(flag, cx);
-                })),
-        )
+        .child(ZzClawSwitch::new(id).checked(checked).on_click(cx.listener(
+            move |this, _, _, cx| {
+                this.toggle_connection_editor_flag(flag, cx);
+            },
+        )))
 }

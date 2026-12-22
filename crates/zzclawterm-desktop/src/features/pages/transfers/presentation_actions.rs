@@ -156,7 +156,9 @@ impl BrowserViewHost for TransferPanel {
     }
 }
 
-use zzclawterm_file_browser_gpui::transfer_view::actions::{TransferQueueAction, TransferQueueHost};
+use zzclawterm_file_browser_gpui::transfer_view::actions::{
+    TransferQueueAction, TransferQueueHost,
+};
 impl TransferQueueHost for TransferPanel {
     fn dispatch_queue(
         &mut self,

@@ -1,8 +1,8 @@
 //! A failed/incomplete listing is never evidence that a sync space is empty.
 use std::collections::BTreeSet;
 
-use zzclawterm_core::CloudSyncError;
 use serde_json::Value;
+use zzclawterm_core::CloudSyncError;
 
 pub(super) fn invalid() -> CloudSyncError {
     CloudSyncError::Remote("Cloud file listing is incomplete or invalid".into())

@@ -135,8 +135,8 @@ async fn browser_authentication_sessions_and_route_isolation() {
 
 #[tokio::test]
 async fn tools_calls_use_distinct_bridge_owners_and_origin_denial_is_fail_closed() {
-    use zzclawterm_mcp_protocol::{RpcRequest, RpcResponse};
     use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
+    use zzclawterm_mcp_protocol::{RpcRequest, RpcResponse};
     let bridge = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let bridge_port = bridge.local_addr().unwrap().port();
     let connections = Arc::new(std::sync::atomic::AtomicUsize::new(0));
@@ -247,8 +247,8 @@ async fn tools_calls_use_distinct_bridge_owners_and_origin_denial_is_fail_closed
 
 #[tokio::test]
 async fn http_disconnect_does_not_cancel_or_replay_but_explicit_cancellation_reaches_bridge() {
-    use zzclawterm_mcp_protocol::{RpcRequest, RpcResponse};
     use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
+    use zzclawterm_mcp_protocol::{RpcRequest, RpcResponse};
     let bridge = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let bridge_port = bridge.local_addr().unwrap().port();
     let (events, mut received) = tokio::sync::mpsc::unbounded_channel();

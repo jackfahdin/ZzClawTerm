@@ -2,10 +2,10 @@ use super::editor::ordered_connection_groups;
 use crate::features::ZzClawTermApp;
 use crate::models::ConnectionListContextTarget;
 use gpui::{Context, Window};
+use std::rc::Rc;
 use zzclawterm_connections_gpui::panel::menus::{ConnectionMenuAction as A, ConnectionMenus};
 use zzclawterm_core::SavedConnection;
 use zzclawterm_ui::{ZzClawDialogWindowExt as _, ZzClawMenuItem};
-use std::rc::Rc;
 
 impl ZzClawTermApp {
     fn connection_menu_builder(&self, cx: &mut Context<Self>) -> ConnectionMenus {
@@ -325,7 +325,10 @@ mod tests {
                     let item = menu.iter().find(|item| {
                         item.test_label() == enabled_label || item.test_label() == disabled_label
                     });
-                    if matches!(connection.config, zzclawterm_core::ConnectionType::Ssh { .. }) {
+                    if matches!(
+                        connection.config,
+                        zzclawterm_core::ConnectionType::Ssh { .. }
+                    ) {
                         let item = item.expect("SSH has a file manager action");
                         assert_eq!(item.test_presentation().3, !connection.sftp.enabled);
                         assert_eq!(menu[1].test_label(), item.test_label());

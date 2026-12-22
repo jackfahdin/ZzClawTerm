@@ -7,10 +7,10 @@ use crate::models::{
     TransferJobEvent, TransferJobKind, TransferJobOutput, TransferJobState, TransferJobStatus,
 };
 use gpui::{Context, Window};
+use std::sync::Arc;
 use zzclawterm_core::truncate_preview;
 use zzclawterm_files::sftp::{SftpFileEntry, SftpFileType};
 use zzclawterm_files::sftp_transfer_types::SftpTransferProgress;
-use std::sync::Arc;
 
 impl ZzClawTermApp {
     pub(super) fn apply_transfer_browser_event(

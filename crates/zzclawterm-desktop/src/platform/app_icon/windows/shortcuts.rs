@@ -1,6 +1,5 @@
 //! Update only existing launchers for this executable. Do not resolve links,
 //! invoke their targets, or change the user's pinned set.
-use zzclawterm_core::app_identity::AppFlavor;
 use std::{
     ffi::OsString,
     os::windows::ffi::OsStringExt,
@@ -21,6 +20,7 @@ use windows::{
     },
     core::{GUID, HSTRING, Interface, Result},
 };
+use zzclawterm_core::app_identity::AppFlavor;
 
 struct Apartment;
 impl Drop for Apartment {

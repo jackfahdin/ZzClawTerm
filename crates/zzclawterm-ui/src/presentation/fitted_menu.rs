@@ -5,7 +5,7 @@ use gpui::{
 
 use super::menu_item_body;
 use crate::typography::{UI_COMPACT_REMS, resolve_rems};
-use crate::{ZzClawTooltip, ThemePalette};
+use crate::{ThemePalette, ZzClawTooltip};
 
 pub(super) const ITEM_TEXT: Rems = UI_COMPACT_REMS;
 pub(super) const ITEM_ICON: Pixels = px(16.);

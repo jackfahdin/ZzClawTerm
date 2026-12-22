@@ -988,137 +988,140 @@ fn spawn_reader(
     startup: ReaderStartup,
 ) -> std::io::Result<JoinHandle<()>> {
     let ReaderStartup { writer, config } = startup;
-    zzclawterm_core::runtime::worker::spawn(format!("zzclawterm-vnc-reader-{session_id}"), move || {
-        struct InvalidateOnExit(Arc<crate::vnc_trust::VncTrustState>);
-        impl Drop for InvalidateOnExit {
-            fn drop(&mut self) {
-                self.0.invalidate(true);
-            }
-        }
-        let _trust_lifetime = InvalidateOnExit(queue.trust.clone());
-        let mut hello_received = false;
-        let mut pending_config = Some(config);
-        loop {
-            let packet = match crate::ipc::read_packet_budgeted(&mut stdout) {
-                Ok(Some(packet)) => packet,
-                Ok(None) => break,
-                Err(error) => {
-                    push_reader_error(
-                        &session_id,
-                        &queue,
-                        &state,
-                        if error.kind() == std::io::ErrorKind::OutOfMemory {
-                            VncErrorKind::ResourceExhausted
-                        } else {
-                            VncErrorKind::Ipc
-                        },
-                        error.to_string(),
-                    );
-                    return;
+    zzclawterm_core::runtime::worker::spawn(
+        format!("zzclawterm-vnc-reader-{session_id}"),
+        move || {
+            struct InvalidateOnExit(Arc<crate::vnc_trust::VncTrustState>);
+            impl Drop for InvalidateOnExit {
+                fn drop(&mut self) {
+                    self.0.invalidate(true);
                 }
-            };
-            let result: Result<(), VncError> = match packet.packet_type {
-                PacketType::Control => decode_vnc_control(&packet)
-                    .map_err(|error| VncError::new(VncErrorKind::Protocol, error.to_string()))
-                    .and_then(|message| {
-                        if let VncControlMessage::Pong { sequence } = message {
-                            require_server_hello(hello_received, "Pong")?;
-                            queue.heartbeat.pong(sequence);
-                            return Ok(());
-                        }
-                        handle_control(
+            }
+            let _trust_lifetime = InvalidateOnExit(queue.trust.clone());
+            let mut hello_received = false;
+            let mut pending_config = Some(config);
+            loop {
+                let packet = match crate::ipc::read_packet_budgeted(&mut stdout) {
+                    Ok(Some(packet)) => packet,
+                    Ok(None) => break,
+                    Err(error) => {
+                        push_reader_error(
                             &session_id,
-                            message,
                             &queue,
                             &state,
-                            &capabilities,
-                            &mut hello_received,
+                            if error.kind() == std::io::ErrorKind::OutOfMemory {
+                                VncErrorKind::ResourceExhausted
+                            } else {
+                                VncErrorKind::Ipc
+                            },
+                            error.to_string(),
+                        );
+                        return;
+                    }
+                };
+                let result: Result<(), VncError> = match packet.packet_type {
+                    PacketType::Control => decode_vnc_control(&packet)
+                        .map_err(|error| VncError::new(VncErrorKind::Protocol, error.to_string()))
+                        .and_then(|message| {
+                            if let VncControlMessage::Pong { sequence } = message {
+                                require_server_hello(hello_received, "Pong")?;
+                                queue.heartbeat.pong(sequence);
+                                return Ok(());
+                            }
+                            handle_control(
+                                &session_id,
+                                message,
+                                &queue,
+                                &state,
+                                &capabilities,
+                                &mut hello_received,
+                            )
+                        }),
+                    PacketType::Frame => require_server_hello(hello_received, "frame packet")
+                        .and_then(|()| {
+                            decode_frame_packet_owned(packet).map_err(|error| {
+                                VncError::new(VncErrorKind::Protocol, error.to_string())
+                            })
+                        })
+                        .map(|(frame_session, frame)| {
+                            if frame_session != session_id {
+                                return;
+                            }
+                            queue.push_frame(frame);
+                        }),
+                    PacketType::Cursor => require_server_hello(hello_received, "cursor packet")
+                        .and_then(|()| {
+                            decode_cursor_packet_owned(packet).map_err(|error| {
+                                VncError::new(VncErrorKind::Protocol, error.to_string())
+                            })
+                        })
+                        .and_then(|(cursor_session, cursor)| {
+                            if cursor_session != session_id {
+                                return Err(VncError::new(
+                                    VncErrorKind::Protocol,
+                                    "VNC helper cursor packet session id does not match",
+                                ));
+                            }
+                            queue.push_cursor(cursor);
+                            Ok(())
+                        }),
+                };
+                if result.is_ok() && hello_received {
+                    queue.heartbeat.hello();
+                    if let Some(config) = pending_config.take()
+                        && let Err(error) = send_control(
+                            &writer,
+                            &VncControlMessage::Connect {
+                                session_id: session_id.clone(),
+                                config,
+                            },
                         )
-                    }),
-                PacketType::Frame => require_server_hello(hello_received, "frame packet")
-                    .and_then(|()| {
-                        decode_frame_packet_owned(packet).map_err(|error| {
-                            VncError::new(VncErrorKind::Protocol, error.to_string())
-                        })
-                    })
-                    .map(|(frame_session, frame)| {
-                        if frame_session != session_id {
-                            return;
-                        }
-                        queue.push_frame(frame);
-                    }),
-                PacketType::Cursor => require_server_hello(hello_received, "cursor packet")
-                    .and_then(|()| {
-                        decode_cursor_packet_owned(packet).map_err(|error| {
-                            VncError::new(VncErrorKind::Protocol, error.to_string())
-                        })
-                    })
-                    .and_then(|(cursor_session, cursor)| {
-                        if cursor_session != session_id {
-                            return Err(VncError::new(
-                                VncErrorKind::Protocol,
-                                "VNC helper cursor packet session id does not match",
-                            ));
-                        }
-                        queue.push_cursor(cursor);
-                        Ok(())
-                    }),
-            };
-            if result.is_ok() && hello_received {
-                queue.heartbeat.hello();
-                if let Some(config) = pending_config.take()
-                    && let Err(error) = send_control(
-                        &writer,
-                        &VncControlMessage::Connect {
-                            session_id: session_id.clone(),
-                            config,
-                        },
-                    )
-                {
+                    {
+                        push_reader_error(&session_id, &queue, &state, error.kind, error.message);
+                        return;
+                    }
+                }
+                if let Err(error) = result {
                     push_reader_error(&session_id, &queue, &state, error.kind, error.message);
                     return;
                 }
             }
-            if let Err(error) = result {
-                push_reader_error(&session_id, &queue, &state, error.kind, error.message);
+            if !hello_received {
+                push_reader_error(
+                    &session_id,
+                    &queue,
+                    &state,
+                    VncErrorKind::Protocol,
+                    format!(
+                        "VNC helper ended before IPC {VNC_PROTOCOL_VERSION} handshake; install a component supporting this IPC version"
+                    ),
+                );
                 return;
             }
-        }
-        if !hello_received {
-            push_reader_error(
-                &session_id,
-                &queue,
-                &state,
-                VncErrorKind::Protocol,
-                format!(
-                    "VNC helper ended before IPC {VNC_PROTOCOL_VERSION} handshake; install a component supporting this IPC version"
-                ),
-            );
-            return;
-        }
-        let current = *state
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner());
-        if !matches!(
-            current,
-            VncSessionState::Disconnecting
-                | VncSessionState::Disconnected
-                | VncSessionState::Failed
-        ) {
-            // stdout EOF with a live session means the helper died. Reporting it
-            // is what turns a silent hang into a retryable failure.
-            push_reader_error(
-                &session_id,
-                &queue,
-                &state,
-                VncErrorKind::HelperCrashed,
-                "the VNC helper exited unexpectedly".to_string(),
-            );
-        } else {
-            // Reap normal EOF without a later heartbeat timeout.
-            queue.heartbeat.fail_once();
-        }
-    })
+            let current = *state
+                .lock()
+                .unwrap_or_else(|poisoned| poisoned.into_inner());
+            if !matches!(
+                current,
+                VncSessionState::Disconnecting
+                    | VncSessionState::Disconnected
+                    | VncSessionState::Failed
+            ) {
+                // stdout EOF with a live session means the helper died. Reporting it
+                // is what turns a silent hang into a retryable failure.
+                push_reader_error(
+                    &session_id,
+                    &queue,
+                    &state,
+                    VncErrorKind::HelperCrashed,
+                    "the VNC helper exited unexpectedly".to_string(),
+                );
+            } else {
+                // Reap normal EOF without a later heartbeat timeout.
+                queue.heartbeat.fail_once();
+            }
+        },
+    )
 }
 
 fn require_server_hello(received: bool, packet_kind: &str) -> Result<(), VncError> {

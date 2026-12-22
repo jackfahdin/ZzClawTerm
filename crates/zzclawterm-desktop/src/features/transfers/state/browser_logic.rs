@@ -1,10 +1,10 @@
 //! Memoized browser listings and navigation history owned by desktop.
+use std::collections::VecDeque;
+use std::sync::Arc;
 use zzclawterm_files::file_browser::listing::{
     FileBrowserSortColumn, FileBrowserSortDirection, compare_entries, entry_is_visible,
 };
 use zzclawterm_files::sftp::SftpFileEntry;
-use std::collections::VecDeque;
-use std::sync::Arc;
 
 /// What the filtered, sorted listing is derived from.
 ///
@@ -240,9 +240,11 @@ pub(in crate::features) fn record_browser_history(
 #[cfg(test)]
 mod tests {
     use super::{BrowserFilterCache, BrowserFilterKey};
-    use zzclawterm_files::file_browser::listing::{FileBrowserSortColumn, FileBrowserSortDirection};
-    use zzclawterm_files::sftp::{SftpFileEntry, SftpFileType};
     use std::sync::Arc;
+    use zzclawterm_files::file_browser::listing::{
+        FileBrowserSortColumn, FileBrowserSortDirection,
+    };
+    use zzclawterm_files::sftp::{SftpFileEntry, SftpFileType};
     fn entry(name: &str, file_type: SftpFileType, target_is_directory: bool) -> SftpFileEntry {
         SftpFileEntry {
             mtp_object: None,

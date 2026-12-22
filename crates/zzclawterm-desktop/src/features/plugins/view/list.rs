@@ -7,6 +7,7 @@ use gpui::{
     Context, Div, FontWeight, InteractiveElement, IntoElement, ParentElement,
     StatefulInteractiveElement, Styled, div, prelude::FluentBuilder as _, px, rgb,
 };
+use rust_i18n::t;
 use zzclawterm_core::plugins::management::{OperationPhase, PluginKey};
 use zzclawterm_core::plugins::native::NativeComponentId;
 use zzclawterm_plugin_host::native::NativeAction;
@@ -14,10 +15,9 @@ use zzclawterm_plugin_host::service::PluginOperation;
 use zzclawterm_ui::icons::{color_icon, mono_icon};
 use zzclawterm_ui::presentation::progress_bar;
 use zzclawterm_ui::{
-    ZzClawButton, ZzClawButtonVariant, ZzClawDropdownMenu, ZzClawMenuItem, ZzClawScrollable, ZzClawSearchInput,
-    ZzClawTabItem, ZzClawTabs, ZzClawTabsVariant,
+    ZzClawButton, ZzClawButtonVariant, ZzClawDropdownMenu, ZzClawMenuItem, ZzClawScrollable,
+    ZzClawSearchInput, ZzClawTabItem, ZzClawTabs, ZzClawTabsVariant,
 };
-use rust_i18n::t;
 
 pub(super) fn phase_label(phase: OperationPhase) -> String {
     t!(match phase {

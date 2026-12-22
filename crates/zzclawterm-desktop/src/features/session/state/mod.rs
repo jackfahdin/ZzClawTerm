@@ -14,9 +14,9 @@ use crate::features::session::notices::SessionNoticeState;
 use crate::models::{SessionEventBridge, SessionRuntimeMetadata, StartupCommandAction};
 use crate::temporary_ssh_link::TemporaryLinkProtocol;
 use gpui::{FocusHandle, ListAlignment, ListState, ScrollHandle, px};
-use zzclawterm_transport::SessionManager;
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
+use zzclawterm_transport::SessionManager;
 
 mod catalog;
 pub(in crate::features) mod command_history;
@@ -44,7 +44,8 @@ pub(in crate::features) struct SessionFeatureState {
     pub(in crate::features) unsupported_restore_tabs: Vec<zzclawterm_core::RestorableOpenTab>,
     pub(in crate::features) notices: SessionNoticeState,
     manager: Arc<SessionManager>,
-    pub(in crate::features) security_keys: Arc<zzclawterm_transport::security_key::SecurityKeyService>,
+    pub(in crate::features) security_keys:
+        Arc<zzclawterm_transport::security_key::SecurityKeyService>,
     ssh_connections: SshConnectionPool,
     event_bridge: SessionEventBridge,
     pub(super) start: SessionStartFeatureState,

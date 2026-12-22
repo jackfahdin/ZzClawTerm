@@ -7,12 +7,12 @@ use gpui::{
     AppContext as _, Context, Entity, IntoElement, Modifiers, MouseButton, Render, Subscription,
     TestAppContext, VisualTestContext, Window, div, point, prelude::*, px, size,
 };
-use zzclawterm_core::{AiPermissionMode, CapabilityScope};
-use zzclawterm_mcp_protocol::{RpcError, tool};
-use zzclawterm_ui::{ZzClawDialogWindowExt as _, init_components, zzclaw_root};
 use serde_json::{Value, json};
 use tokio::sync::oneshot;
 use tokio_util::sync::CancellationToken;
+use zzclawterm_core::{AiPermissionMode, CapabilityScope};
+use zzclawterm_mcp_protocol::{RpcError, tool};
+use zzclawterm_ui::{ZzClawDialogWindowExt as _, init_components, zzclaw_root};
 
 use crate::features::ZzClawTermApp;
 use crate::features::capability_runtime::terminal_execution::TerminalExecutionPolicy;

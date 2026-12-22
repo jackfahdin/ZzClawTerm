@@ -1,11 +1,11 @@
 //! Device-local attachment bodies, intentionally absent from portable/sync exports.
 use std::collections::HashSet;
 
+use redb::{ReadableDatabase, ReadableTable, TableDefinition};
 use zzclawterm_core::ai::{
     AiAttachment, AiMessage,
     attachments::{AttachmentContent, MAX_STORED_BYTES, validate_content},
 };
-use redb::{ReadableDatabase, ReadableTable, TableDefinition};
 
 use super::{ConnectionStore, StorageError};
 
@@ -141,8 +141,8 @@ impl ConnectionStore {
 mod tests {
     use super::{BODIES, ConnectionStore};
     use crate::storage::tests::unique_temp_dir;
-    use zzclawterm_core::ai::{AiAgentKind, AiSessionScope, attachments::prepared};
     use redb::{ReadableDatabase, ReadableTableMetadata};
+    use zzclawterm_core::ai::{AiAgentKind, AiSessionScope, attachments::prepared};
 
     #[test]
     fn attachments_survive_restart_deduplicate_retries_and_follow_session_deletion() {

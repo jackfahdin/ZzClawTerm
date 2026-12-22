@@ -9,12 +9,12 @@ use crate::models::{
 use crate::terminal::TerminalBufferMatch;
 use futures::StreamExt as _;
 use gpui::{Context, KeyDownEvent, Window};
-use zzclawterm_terminal::search::TerminalSearchSelection;
 use rust_i18n::t;
 use std::hash::{Hash, Hasher};
 use std::ops::Range;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
+use zzclawterm_terminal::search::TerminalSearchSelection;
 
 #[derive(Clone, Debug, Default)]
 pub(in crate::features) struct TerminalSelectedOccurrenceMatches {
@@ -886,7 +886,8 @@ mod tests {
                 })
             }
         }
-        let root = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-terminal-find-focus");
+        let root =
+            zzclawterm_core::test_support::TestTempDir::new("zzclawterm-terminal-find-focus");
         let mut cx = gpui::TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         cx.update(zzclawterm_ui::init_components);

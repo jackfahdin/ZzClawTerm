@@ -8,17 +8,17 @@ use crate::actions::RemoteMonitorAction;
 use crate::models::RemoteProcessSortKey;
 use crate::presentation::ProcessPresentationState;
 use gpui::{Context, Entity, IntoElement, ListState, SharedString, div, list, prelude::*, px, rgb};
+use rust_i18n::t;
+use std::borrow::Cow;
+use std::sync::Arc;
 use zzclawterm_remote_ops::process_control::ProcessControlCapabilities;
 use zzclawterm_remote_ops::remote_process::{PROCESS_LIST_UNSUPPORTED_ERROR, RemoteProcess};
 use zzclawterm_ui::empty_panel_with_icon;
 use zzclawterm_ui::presentation::number_input_box_from_state;
 use zzclawterm_ui::{
-    ZzClawButton, ZzClawInputState, ZzClawNumberInputState, ZzClawScrollable, ZzClawSearchInput, ZzClawSelect,
-    ZzClawSelectState,
+    ZzClawButton, ZzClawInputState, ZzClawNumberInputState, ZzClawScrollable, ZzClawSearchInput,
+    ZzClawSelect, ZzClawSelectState,
 };
-use rust_i18n::t;
-use std::borrow::Cow;
-use std::sync::Arc;
 
 /// The Processes panel, rendered from a snapshot.
 ///

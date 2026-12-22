@@ -41,8 +41,8 @@ pub(super) fn configure(
 #[cfg(test)]
 mod tests {
     use crate::acp::policy;
-    use zzclawterm_core::ai::external_agents::{AgentEnvironmentVariable, ExternalAgentProfile};
     use std::process::Command;
+    use zzclawterm_core::ai::external_agents::{AgentEnvironmentVariable, ExternalAgentProfile};
 
     #[test]
     fn generic_configuration_preserves_agent_options_but_rejects_credential_and_loader_overrides() {

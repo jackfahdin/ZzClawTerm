@@ -1,5 +1,5 @@
-use zzclawterm_core::action_links::find_action_links;
 use std::{collections::VecDeque, io::Read, net::TcpListener, time::Duration};
+use zzclawterm_core::action_links::find_action_links;
 
 use gpui::{
     AppContext as _, Bounds, ClickEvent, ClipboardItem, Context, Entity, InteractiveElement as _,

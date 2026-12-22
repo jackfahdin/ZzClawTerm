@@ -6,13 +6,13 @@ use genai::{
     adapter::AdapterKind,
     resolver::{AuthData, Endpoint},
 };
+use reqwest::header::{HeaderMap, HeaderName, HeaderValue};
+use tokio::sync::OnceCell;
 use zzclawterm_core::ai::{
     AiChatRequest, AiProviderApiProtocol, AiProviderCredential, AiSettings, ResolvedAiModel,
     completion::{AiProviderError, AiProviderErrorKind},
     provider_settings::effective_protocol,
 };
-use reqwest::header::{HeaderMap, HeaderName, HeaderValue};
-use tokio::sync::OnceCell;
 
 use super::error::http_error;
 
@@ -39,14 +39,15 @@ impl AiProviderSession {
     ) -> Result<Arc<Self>, AiProviderError> {
         zzclawterm_core::validate_ai_request_contract(request, &settings)
             .map_err(|_| AiProviderError::new(AiProviderErrorKind::InvalidRequest))?;
-        let model = zzclawterm_core::resolve_request_model(&settings, request).map_err(|error| {
-            AiProviderError::new(match error {
-                zzclawterm_core::AiModelError::MissingApiKey { .. } => {
-                    AiProviderErrorKind::Authentication
-                }
-                _ => AiProviderErrorKind::InvalidModel,
-            })
-        })?;
+        let model =
+            zzclawterm_core::resolve_request_model(&settings, request).map_err(|error| {
+                AiProviderError::new(match error {
+                    zzclawterm_core::AiModelError::MissingApiKey { .. } => {
+                        AiProviderErrorKind::Authentication
+                    }
+                    _ => AiProviderErrorKind::InvalidModel,
+                })
+            })?;
         let credential = model
             .credential
             .as_ref()
@@ -105,7 +106,9 @@ impl AiProviderSession {
             .as_deref()
             .filter(|base| !base.trim().is_empty())
             .unwrap_or_else(|| {
-                zzclawterm_core::ai::provider_settings::provider_default_url(&credential.provider_kind)
+                zzclawterm_core::ai::provider_settings::provider_default_url(
+                    &credential.provider_kind,
+                )
             });
         let result = if self.responses {
             zzclawterm_core::openai_responses_url(&self.model)
@@ -113,7 +116,10 @@ impl AiProviderSession {
             match self.protocol {
                 AiProviderApiProtocol::Anthropic => zzclawterm_core::anthropic_messages_url(base),
                 AiProviderApiProtocol::Gemini if stream => {
-                    zzclawterm_core::gemini_stream_generate_content_url(base, &self.model.model_name)
+                    zzclawterm_core::gemini_stream_generate_content_url(
+                        base,
+                        &self.model.model_name,
+                    )
                 }
                 AiProviderApiProtocol::Gemini => {
                     zzclawterm_core::gemini_generate_content_url(base, &self.model.model_name)

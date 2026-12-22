@@ -1,8 +1,8 @@
 //! The file capability used before an SSH file session becomes ready.
-use zzclawterm_transport::ssh_services::SshFileSessionProbe;
-use zzclawterm_transport::{SshMultiplexHandle, SshSessionConfig};
 use std::future::Future;
 use std::pin::Pin;
+use zzclawterm_transport::ssh_services::SshFileSessionProbe;
+use zzclawterm_transport::{SshMultiplexHandle, SshSessionConfig};
 
 pub struct SftpSessionProbe;
 

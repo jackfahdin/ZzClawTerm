@@ -12,6 +12,8 @@ use super::trust::{verify_rdp_certificate, verify_vnc_server_key};
 use super::{CONNECTION_TEST_TIMEOUT, ConnectionTestSuccess};
 use crate::features::remote_desktop::spice_error_message;
 use crate::features::session::SshSessionConfigBuildContext;
+use rust_i18n::t;
+use std::time::Duration;
 use zzclawterm_core::{ConnectionType, SavedConnection};
 use zzclawterm_files::ftp::{
     FtpConfig, FtpFileService, FtpFilenameEncodingMode, FtpPassiveMode, FtpSecurityMode,
@@ -19,8 +21,6 @@ use zzclawterm_files::ftp::{
 };
 use zzclawterm_transport::connection_attempt::ConnectionAttempt;
 use zzclawterm_transport::{SerialSessionConfig, TelnetProbeOutcome};
-use rust_i18n::t;
-use std::time::Duration;
 
 pub(super) fn run_connection_test(
     connection: &SavedConnection,
@@ -225,13 +225,14 @@ pub(super) fn run_connection_test(
             let route = start_test_route(connection, host, *port, &context)?;
             let relay = route.as_ref().map(|route| route.endpoint.clone());
             let config = vnc_session_config_from_draft(connection, relay, &context)?;
-            let result = zzclawterm_remote_desktop::vnc_helper_probe::probe_vnc_connection_with_launch(
-                config,
-                native_launch,
-                CONNECTION_TEST_TIMEOUT,
-                || attempt.is_cancelled(),
-                |request| verify_vnc_server_key(&context.store, &attempt, request),
-            );
+            let result =
+                zzclawterm_remote_desktop::vnc_helper_probe::probe_vnc_connection_with_launch(
+                    config,
+                    native_launch,
+                    CONNECTION_TEST_TIMEOUT,
+                    || attempt.is_cancelled(),
+                    |request| verify_vnc_server_key(&context.store, &attempt, request),
+                );
             drop(route);
             result.map_err(probe_error)?;
             Ok(ConnectionTestSuccess::VncConnected)
@@ -355,14 +356,15 @@ pub(super) fn run_connection_test(
                     }
                 }
             };
-            let output = shell::execute_with_cancel(&binding, b"echo zzclawterm-adb-ok", 4096, || {
-                if attempt.is_cancelled() {
-                    Err(AdbError::Cancelled)
-                } else {
-                    Ok(())
-                }
-            })
-            .map_err(|error| adb_test_error(&error))?;
+            let output =
+                shell::execute_with_cancel(&binding, b"echo zzclawterm-adb-ok", 4096, || {
+                    if attempt.is_cancelled() {
+                        Err(AdbError::Cancelled)
+                    } else {
+                        Ok(())
+                    }
+                })
+                .map_err(|error| adb_test_error(&error))?;
             if !String::from_utf8_lossy(&output).contains("zzclawterm-adb-ok") {
                 return Err(t!("dialog.testConnectionAdbProbeFailed").to_string().into());
             }

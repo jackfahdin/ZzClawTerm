@@ -33,13 +33,13 @@ use zzclawterm_recording::pipeline::RecordingWritePipeline;
 use zzclawterm_terminal::colors::TerminalColorPalette;
 use zzclawterm_terminal::output::terminal_screen_from_output;
 
+use std::collections::{HashMap, VecDeque};
+use std::sync::Arc;
+use std::time::{Duration, Instant};
 use zzclawterm_terminal::{
     TerminalEffects, TerminalOutputDecoder, TerminalScreen, TerminalSearchDirection,
     TerminalSearchQuery, TerminalSnapshot,
 };
-use std::collections::{HashMap, VecDeque};
-use std::sync::Arc;
-use std::time::{Duration, Instant};
 
 use zzclawterm_terminal::output::TERMINAL_OUTPUT_VISIBLE_BACKLOG_CAP;
 use zzclawterm_terminal::snapshot_window::{

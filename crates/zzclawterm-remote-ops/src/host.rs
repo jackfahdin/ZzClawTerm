@@ -14,13 +14,13 @@ mod local_exec;
 
 use anyhow::bail;
 use local_exec::run_local;
+use std::process::Command;
+use std::time::Duration;
 use zzclawterm_core::SecretString;
 use zzclawterm_transport::ssh_execution::{
     RemoteCommandOutput, run_ssh_command, run_ssh_command_with_input,
 };
 use zzclawterm_transport::{SshMultiplexHandle, SshSessionConfig};
-use std::process::Command;
-use std::time::Duration;
 
 /// Failures produced by the bounded local command supervisor. No command,
 /// input, or captured output is included in these errors.
@@ -397,8 +397,8 @@ mod tests {
     use super::{
         Elevation, HostOs, HostTarget, ensure_host_command_success, looks_like_permission_error,
     };
-    use zzclawterm_core::SecretString;
     use std::time::Duration;
+    use zzclawterm_core::SecretString;
 
     #[test]
     fn failed_reads_return_one_stderr_line_without_exposing_stdout() {

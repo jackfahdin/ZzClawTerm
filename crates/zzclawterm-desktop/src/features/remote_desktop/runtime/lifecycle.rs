@@ -4,6 +4,8 @@ use crate::features::shell::status::ShellStatus;
 use gpui::AppContext as _;
 use gpui::Context;
 use gpui::IntoElement as _;
+use std::time::Duration;
+use std::time::Instant;
 use zzclawterm_remote_desktop::RdpErrorKind;
 use zzclawterm_remote_desktop::RemoteDesktopViewState;
 use zzclawterm_remote_desktop::VncError;
@@ -11,8 +13,6 @@ use zzclawterm_remote_desktop::VncSessionConfig;
 use zzclawterm_remote_desktop::{RdpBackend, RdpError};
 use zzclawterm_store::StoreDomain;
 use zzclawterm_store::store_request;
-use std::time::Duration;
-use std::time::Instant;
 
 /// Explicit user recovery changes only the next launch, never the saved connection.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -101,7 +101,9 @@ impl ZzClawTermApp {
                         return;
                     }
                     use gpui::{ParentElement as _, Styled as _};
-                    use zzclawterm_ui::{ZzClawDialogWindowExt as _, ZzClawInput, ZzClawInputState};
+                    use zzclawterm_ui::{
+                        ZzClawDialogWindowExt as _, ZzClawInput, ZzClawInputState,
+                    };
                     if window.has_active_zzclaw_dialog(cx) {
                         if let Some(session) = app.remote_desktop.sessions.get_mut(&session_id) {
                             session.set_state(RemoteDesktopViewState::Disconnected);

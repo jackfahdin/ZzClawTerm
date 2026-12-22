@@ -1,14 +1,14 @@
 use gpui::{App, AppContext as _, Context, Window};
-use zzclawterm_core::terminal::script::{
-    ScriptDispatch, ScriptEnvironment, ScriptLanguage, normalize_script, plan_script,
-};
-use zzclawterm_notes_gpui::runbook::{Review, RunbookAction, RunbookHandler, RunbookView, Target};
 use rust_i18n::t;
 use std::{
     collections::HashMap,
     ops::Range,
     sync::{Arc, Mutex},
 };
+use zzclawterm_core::terminal::script::{
+    ScriptDispatch, ScriptEnvironment, ScriptLanguage, normalize_script, plan_script,
+};
+use zzclawterm_notes_gpui::runbook::{Review, RunbookAction, RunbookHandler, RunbookView, Target};
 
 type CommandCache = HashMap<(ScriptLanguage, String), Option<Vec<Range<usize>>>>;
 

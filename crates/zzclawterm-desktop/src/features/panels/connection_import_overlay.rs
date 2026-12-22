@@ -6,10 +6,14 @@ use gpui::{
     AnyElement, App, ClickEvent, Context, DragMoveEvent, ExternalPaths, FontWeight, IntoElement,
     KeyDownEvent, SharedString, Window, div, prelude::*, px, rgb, svg,
 };
-use zzclawterm_ui::{ZzClawButton, ZzClawButtonVariant, ZzClawDialogWindowExt as _, ZzClawInputShell};
+use zzclawterm_ui::{
+    ZzClawButton, ZzClawButtonVariant, ZzClawDialogWindowExt as _, ZzClawInputShell,
+};
 
 use crate::features::connections::MobaImportSlot;
-use crate::features::{ZzClawTermApp, text_inputs::TextInputSetup, view_widgets::zzclawterm_app_icon};
+use crate::features::{
+    ZzClawTermApp, text_inputs::TextInputSetup, view_widgets::zzclawterm_app_icon,
+};
 use crate::models::ConnectionImportSource;
 use crate::theme::ThemePalette;
 
@@ -676,13 +680,16 @@ impl ZzClawTermApp {
                         )),
                     )
                     .child(
-                        ZzClawButton::new(clear_id, t!("savedConnections.mobaxtermClear").to_string())
-                            .variant(ZzClawButtonVariant::Secondary)
-                            .height(px(30.))
-                            .disabled(!has_path)
-                            .on_click(cx.listener(move |app, _, _, cx| {
-                                app.clear_mobaxterm_slot(slot, cx);
-                            })),
+                        ZzClawButton::new(
+                            clear_id,
+                            t!("savedConnections.mobaxtermClear").to_string(),
+                        )
+                        .variant(ZzClawButtonVariant::Secondary)
+                        .height(px(30.))
+                        .disabled(!has_path)
+                        .on_click(cx.listener(move |app, _, _, cx| {
+                            app.clear_mobaxterm_slot(slot, cx);
+                        })),
                     ),
             )
             .when(extension_warning, |this| {

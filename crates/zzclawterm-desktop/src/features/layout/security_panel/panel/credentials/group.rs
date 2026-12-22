@@ -1,7 +1,7 @@
 use gpui::{Context, div, prelude::*, rgb};
+use rust_i18n::t;
 use zzclawterm_core::{SavedCredential, truncate_preview};
 use zzclawterm_ui::{ZzClawButton, ZzClawIconButton, ZzClawSwitch};
-use rust_i18n::t;
 
 use super::super::drag::security_drag_handle;
 use crate::features::ZzClawTermApp;

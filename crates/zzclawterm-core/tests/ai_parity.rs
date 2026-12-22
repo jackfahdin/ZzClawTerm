@@ -1,9 +1,9 @@
+use serde_json::Value;
 use zzclawterm_core::{
     AiAgentKind, AiApiFormat, AiAuditFile, AiBackendKind, AiHistoryFile, AiPermissionMode,
     AiReasoningEffort, AiSettings, ExternalMcpSessionScope, McpTerminalDisplayMode,
     parse_anthropic_stream_chunk, parse_gemini_stream_chunk, parse_openai_compatible_stream_chunk,
 };
-use serde_json::Value;
 
 const SETTINGS_V3: &str = include_str!("fixtures/ai/settings_v3_tauri.json");
 const SETTINGS_V4: &str = include_str!("fixtures/ai/settings_v4_tauri.json");

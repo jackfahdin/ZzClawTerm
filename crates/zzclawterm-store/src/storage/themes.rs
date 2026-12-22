@@ -1,7 +1,7 @@
 //! Atomic theme-only updates to the existing settings document.
+use redb::ReadableTable as _;
 use zzclawterm_core::themes::management::{ThemeCommit, ThemeMutation, ThemeSettings};
 use zzclawterm_core::themes::{DEFAULT_THEME_ID, ThemeCatalog};
-use redb::ReadableTable as _;
 
 use super::{
     ConnectionStore, SETTINGS_DEFAULT, SETTINGS_TABLE, StorageError, default_settings_value,

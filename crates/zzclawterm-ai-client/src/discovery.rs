@@ -1,5 +1,6 @@
 use super::client::{AiProviderSession, headers, http_client};
 use super::error::{http_error, status_error};
+use tokio_util::sync::CancellationToken;
 use zzclawterm_core::ai::completion::{AiProviderError, AiProviderErrorKind as Kind};
 use zzclawterm_core::ai::provider_settings::{
     ProviderModelCursor, effective_protocol, is_builtin_provider, parse_provider_model_page,
@@ -8,7 +9,6 @@ use zzclawterm_core::ai::{
     AiBackendKind, AiChatRequest, AiModelDiscovery, AiProviderApiProtocol, AiProviderCredential,
     AiReasoningEffort, AiSettings,
 };
-use tokio_util::sync::CancellationToken;
 
 pub async fn discover_provider_models(
     settings: &AiSettings,

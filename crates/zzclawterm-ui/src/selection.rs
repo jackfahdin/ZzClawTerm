@@ -682,7 +682,11 @@ impl ZzClawSelectState {
     ///
     /// Pointer equality makes the steady-state render path constant-time. A content comparison
     /// remains for callers that rebuild an equivalent `Arc` instead of retaining the shared one.
-    pub fn set_options_shared(&mut self, options: Arc<[ZzClawSelectOption]>, cx: &mut Context<Self>) {
+    pub fn set_options_shared(
+        &mut self,
+        options: Arc<[ZzClawSelectOption]>,
+        cx: &mut Context<Self>,
+    ) {
         if !Arc::ptr_eq(&self.options, &options) && self.options.as_ref() != options.as_ref() {
             self.options = options;
             self.options_dirty = self.state.is_some();
@@ -843,12 +847,13 @@ impl ZzClawSelectState {
         self.trigger_focus = Some(state.read(cx).focus_handle(cx));
         let subscription = cx.subscribe(
             &state,
-            |this: &mut Self, _, event: &SelectEvent<SearchableVec<ZzClawSelectItem>>, cx| match event
-            {
-                SelectEvent::Confirm(value) => {
-                    this.selected_value = value.clone();
-                    this.selected_dirty = false;
-                    cx.emit(ZzClawSelectEvent::Changed(value.clone()));
+            |this: &mut Self, _, event: &SelectEvent<SearchableVec<ZzClawSelectItem>>, cx| {
+                match event {
+                    SelectEvent::Confirm(value) => {
+                        this.selected_value = value.clone();
+                        this.selected_dirty = false;
+                        cx.emit(ZzClawSelectEvent::Changed(value.clone()));
+                    }
                 }
             },
         );

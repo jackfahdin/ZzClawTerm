@@ -1,12 +1,12 @@
 //! Stateless file-navigation presentation. Hosts retain path identities and I/O.
 
-use crate::{ZzClawTooltip, ThemePalette};
+use crate::{ThemePalette, ZzClawTooltip};
 use gpui::{
     ClickEvent, Context, IntoElement, MouseButton, MouseDownEvent, SharedString, div, prelude::*,
     px, rgb, svg,
 };
-use zzclawterm_core::truncate_preview;
 use std::rc::Rc;
+use zzclawterm_core::truncate_preview;
 
 #[derive(Clone, Copy)]
 pub struct PathMetrics {

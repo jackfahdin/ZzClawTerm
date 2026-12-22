@@ -15,6 +15,7 @@ use gpui::{
     App, AppContext, Context, Entity, InteractiveElement as _, IntoElement, ParentElement as _,
     SharedString, Styled as _, Subscription, Window, div, px,
 };
+use std::collections::HashMap;
 use zzclawterm_core::regex_engine::RegexEnginePolicy;
 use zzclawterm_core::{
     AiAgentKind, AiPermissionMode, CodexThreadMode, ExistingFileBehavior, ExternalMcpSessionScope,
@@ -22,7 +23,6 @@ use zzclawterm_core::{
 };
 use zzclawterm_files::sftp_transfer_types::SftpDuplicatePolicy;
 use zzclawterm_ui::{ZzClawSelect, ZzClawSelectEvent, ZzClawSelectOption, ZzClawSelectState};
-use std::collections::HashMap;
 
 pub(in crate::features) const FOLLOW_UI_THEME_VALUE: &str = "__zzclaw_follow_ui_theme__";
 pub(in crate::features) const NO_SELECTION_VALUE: &str = "__zzclaw_no_selection__";
@@ -46,7 +46,10 @@ pub(in crate::features) struct SelectRegistry {
 }
 
 impl SelectRegistry {
-    pub(in crate::features) fn field(&self, id: &SharedString) -> Option<Entity<ZzClawSelectState>> {
+    pub(in crate::features) fn field(
+        &self,
+        id: &SharedString,
+    ) -> Option<Entity<ZzClawSelectState>> {
         self.fields.get(id).cloned()
     }
 
@@ -109,18 +112,18 @@ impl ZzClawTermApp {
             select.clone()
         } else {
             let select = cx.new(|cx| {
-                ZzClawSelectState::new(cx, options.clone(), selected_value.clone()).disabled(disabled)
+                ZzClawSelectState::new(cx, options.clone(), selected_value.clone())
+                    .disabled(disabled)
             });
             let subscription_id = id.clone();
-            let subscription =
-                cx.subscribe(
-                    &select,
-                    move |app: &mut ZzClawTermApp, _, event, cx| match event {
-                        ZzClawSelectEvent::Changed(value) => {
-                            app.on_select_changed(&subscription_id, value.as_deref(), cx);
-                        }
-                    },
-                );
+            let subscription = cx.subscribe(
+                &select,
+                move |app: &mut ZzClawTermApp, _, event, cx| match event {
+                    ZzClawSelectEvent::Changed(value) => {
+                        app.on_select_changed(&subscription_id, value.as_deref(), cx);
+                    }
+                },
+            );
             self.selects.fields.insert(id.clone(), select.clone());
             self.selects.subscriptions.insert(id, subscription);
             select
@@ -402,7 +405,9 @@ impl ZzClawTermApp {
             }
             "appearance-minimum-contrast" => self.set_minimum_contrast_ratio(value, cx),
             "appearance-window-decorations" => self.set_window_decorations(
-                zzclawterm_core::models::window_decoration::WindowDecoration::from(value.to_owned()),
+                zzclawterm_core::models::window_decoration::WindowDecoration::from(
+                    value.to_owned(),
+                ),
                 cx,
             ),
             "appearance-background-fit" => self.set_background_image_fit(value, cx),
@@ -420,15 +425,13 @@ impl ZzClawTermApp {
                     self.set_terminal_font_weight_bold(weight, cx);
                 }
             }
-            "appearance-theme-mode" => {
-                match value {
-                    "manual" => self
-                        .update_theme_mode(zzclawterm_core::themes::appearance::ThemeMode::Manual, cx),
-                    "system" => self
-                        .update_theme_mode(zzclawterm_core::themes::appearance::ThemeMode::System, cx),
-                    _ => {}
-                }
-            }
+            "appearance-theme-mode" => match value {
+                "manual" => self
+                    .update_theme_mode(zzclawterm_core::themes::appearance::ThemeMode::Manual, cx),
+                "system" => self
+                    .update_theme_mode(zzclawterm_core::themes::appearance::ThemeMode::System, cx),
+                _ => {}
+            },
             "appearance-cursor-style" => self.set_cursor_style(value, cx),
             "settings.general.language" => self.update_ui_language(value, cx),
             "settings.general.header-status" => {

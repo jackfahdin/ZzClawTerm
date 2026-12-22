@@ -1,5 +1,9 @@
 use std::collections::BTreeMap;
 
+use redb::{ReadableTable, TableDefinition};
+use serde_json::Value;
+use uuid::Uuid;
+use zeroize::Zeroizing;
 use zzclawterm_core::sync_schema::keybindings::KeybindingPlatform;
 use zzclawterm_core::sync_schema::secrets::EncryptedSecretValue;
 use zzclawterm_core::sync_schema::selection::{CloudSyncCategory, CloudSyncSelection};
@@ -8,10 +12,6 @@ use zzclawterm_core::sync_schema::{
 };
 use zzclawterm_sync::application::SyncApplication;
 use zzclawterm_sync::engine::digest;
-use redb::{ReadableTable, TableDefinition};
-use serde_json::Value;
-use uuid::Uuid;
-use zeroize::Zeroizing;
 
 use super::super::{
     ApplyPoint, EDITS, PROCESS_ACTOR, constrain_application, generation, invalid, reconstruct,
@@ -466,14 +466,14 @@ mod tests {
     use super::super::super::ApplyPoint;
     use crate::sync_selection::PreparedSelectedApply;
     use crate::{ConnectionStore, StorageError};
-    use zzclawterm_core::sync_schema::keybindings::KeybindingPlatform;
-    use zzclawterm_core::sync_schema::selection::{CloudSyncCategory, CloudSyncSelection};
-    use zzclawterm_core::test_support::TestTempDir;
-    use zzclawterm_sync::selection::SelectionState;
     use redb::ReadableTable;
     use serde_json::json;
     use std::collections::HashMap;
     use std::panic::{AssertUnwindSafe, catch_unwind};
+    use zzclawterm_core::sync_schema::keybindings::KeybindingPlatform;
+    use zzclawterm_core::sync_schema::selection::{CloudSyncCategory, CloudSyncSelection};
+    use zzclawterm_core::test_support::TestTempDir;
+    use zzclawterm_sync::selection::SelectionState;
 
     fn selection() -> CloudSyncSelection {
         let mut policy = CloudSyncSelection::only(CloudSyncCategory::Credentials);

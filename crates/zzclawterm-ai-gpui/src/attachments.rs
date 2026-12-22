@@ -1,7 +1,7 @@
 //! Stateless attachment presentation. Desktop owns bytes, decoding and actions.
 use gpui::{AnyElement, RenderImage, div, img, prelude::*, px, rgb};
-use zzclawterm_ui::ThemePalette;
 use std::sync::Arc;
+use zzclawterm_ui::ThemePalette;
 
 pub fn card(
     palette: ThemePalette,

@@ -3,10 +3,10 @@ use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
 use gpui::{Context, PathPromptOptions};
+use rust_i18n::t;
 use zzclawterm_core::models::notes::NotesSnapshot;
 use zzclawterm_core::note_export::{ExportNames, NoteExportPlan, plan_note_export};
 use zzclawterm_store::{StoreDomain, store_request};
-use rust_i18n::t;
 
 use crate::features::{ZzClawTermApp, runtime_jobs::await_blocking_job};
 
@@ -182,10 +182,10 @@ impl ZzClawTermApp {
 #[cfg(test)]
 mod tests {
     use super::{export_plan, export_snapshot, write_plan};
-    use zzclawterm_core::models::notes::{NoteDocument, NotesSnapshot};
     use std::collections::BTreeMap;
     use std::fs;
     use std::path::PathBuf;
+    use zzclawterm_core::models::notes::{NoteDocument, NotesSnapshot};
 
     struct TestDirectory(zzclawterm_core::test_support::TestTempDir);
     impl TestDirectory {

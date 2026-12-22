@@ -1,8 +1,8 @@
 use gpui::Context;
+use rust_i18n::t;
 use zzclawterm_core::terminal_macro::{
     DEFAULT_TIMEOUT_MS, MAX_STEPS, MacroKey, MacroStep, MacroTextMode,
 };
-use rust_i18n::t;
 
 use crate::features::ZzClawTermApp;
 use crate::features::commands::automation::AutomationKind;

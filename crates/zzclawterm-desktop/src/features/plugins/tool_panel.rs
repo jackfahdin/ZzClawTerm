@@ -1,9 +1,9 @@
 use crate::features::plugins::view::PluginPanel;
 use gpui::{AppContext, Context, Entity};
+use std::collections::BTreeMap;
 use zzclawterm_core::plugins::extension::{PanelElement, SessionHandle};
 use zzclawterm_core::plugins::{ErrorCode, PluginError, PluginResult, validate_id};
 use zzclawterm_ui::ZzClawInputState;
-use std::collections::BTreeMap;
 
 pub(super) struct ToolPanel {
     pub session: Option<SessionHandle>,

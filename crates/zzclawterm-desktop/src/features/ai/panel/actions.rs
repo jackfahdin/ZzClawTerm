@@ -3,8 +3,8 @@ use crate::models::AiDetectedErrorState;
 use crate::models::AiPreparedRequest;
 use gpui::Context;
 use gpui::Window;
-use zzclawterm_core::AiAction;
 use rust_i18n::t;
+use zzclawterm_core::AiAction;
 
 impl ZzClawTermApp {
     pub(in crate::features) fn dismiss_ai_detected_error(&mut self, cx: &mut Context<Self>) {

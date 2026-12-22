@@ -1,4 +1,9 @@
 //! Synthetic completion benchmark. All text is generated fixture data.
+use std::alloc::{GlobalAlloc, Layout, System};
+use std::collections::BTreeMap;
+use std::hint::black_box;
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::time::Instant;
 use zzclawterm_core::command_search::{
     RankedCommandSourceQuery, fuzzy_search_items, search_ranked_command_sources_using,
 };
@@ -8,11 +13,6 @@ use zzclawterm_core::completion::types::{CompletionScope, ScopedHistoryRecord, S
 use zzclawterm_core::completion::whole_history::WholeCommandHistoryIndex;
 use zzclawterm_core::completion::{CompletionEngine, TokenCompletionRequest};
 use zzclawterm_core::models::quick_commands::CommandHistoryEntry;
-use std::alloc::{GlobalAlloc, Layout, System};
-use std::collections::BTreeMap;
-use std::hint::black_box;
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use std::time::Instant;
 
 struct CountedAllocator;
 static COUNT_ALLOCATIONS: AtomicBool = AtomicBool::new(false);

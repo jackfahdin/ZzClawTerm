@@ -1,6 +1,6 @@
-use zzclawterm_core::CloudSyncHistoryEntry;
 use rust_i18n::t;
 use time::{OffsetDateTime, UtcOffset};
+use zzclawterm_core::CloudSyncHistoryEntry;
 
 pub(in crate::features) fn cloud_sync_history_trigger(trigger: &str) -> String {
     t!(match trigger {
@@ -112,8 +112,8 @@ impl SyncHistoryTimeFormatter {
 #[cfg(test)]
 mod tests {
     use super::{SyncHistoryTimeFormatter, cloud_sync_history_summary};
-    use zzclawterm_core::CloudSyncHistoryEntry;
     use time::{Date, Month, UtcOffset};
+    use zzclawterm_core::CloudSyncHistoryEntry;
 
     #[test]
     fn successful_push_does_not_imply_an_upload_and_old_language_outcomes_are_localized() {

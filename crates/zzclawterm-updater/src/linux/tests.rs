@@ -3,11 +3,11 @@ use super::{
     run_command, validate_metadata,
 };
 use crate::download::InstallationTarget;
-use zzclawterm_core::secret::SecretString;
-use zzclawterm_core::updater::UpdatePackageKind;
 use std::os::unix::process::ExitStatusExt as _;
 use std::path::PathBuf;
 use std::process::{Command, ExitStatus};
+use zzclawterm_core::secret::SecretString;
+use zzclawterm_core::updater::UpdatePackageKind;
 
 fn package(kind: UpdatePackageKind) -> PreparedPackage {
     PreparedPackage {
@@ -214,7 +214,10 @@ fn dependency_simulation_rejects_extra_packages_removals_and_truncated_output() 
         "Remv old-library",
         "Conf broken-package (1.0 local)",
     ] {
-        assert!(!super::deb_transaction_is_self_contained(output, "zzclawterm"));
+        assert!(!super::deb_transaction_is_self_contained(
+            output,
+            "zzclawterm"
+        ));
     }
     assert!(!super::deb_transaction_is_self_contained(
         &"x".repeat(OUTPUT_LIMIT),

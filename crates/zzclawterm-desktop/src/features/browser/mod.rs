@@ -982,8 +982,8 @@ mod tests {
 mod preserved_tests {
     use crate::features::browser::{BrowserFeature, BrowserTab};
     use crate::models::WorkspaceTabId;
-    use zzclawterm_browser::{BrowserEvent, PhysicalRect};
     use std::time::{Duration, Instant};
+    use zzclawterm_browser::{BrowserEvent, PhysicalRect};
     fn tab() -> BrowserTab {
         let mut tab = BrowserTab::new("switch".to_string(), "https://192.168.1.1/".to_string());
         tab.navigation = 1;

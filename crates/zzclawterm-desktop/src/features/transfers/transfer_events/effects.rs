@@ -1,9 +1,9 @@
 use crate::models::TransferBrowserNavigationSnapshot;
+use std::path::PathBuf;
+use std::sync::Arc;
 use zzclawterm_files::file_browser::external_edit::ExternalEditTarget;
 use zzclawterm_files::local_revision::LocalFileVersion;
 use zzclawterm_files::sftp::SftpFileEntry;
-use std::path::PathBuf;
-use std::sync::Arc;
 
 /// Immutable identity captured before a result temporarily selects an inactive browser cache.
 pub(super) struct TransferEventContext<'a> {

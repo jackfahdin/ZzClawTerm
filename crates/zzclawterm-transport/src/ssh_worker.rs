@@ -20,7 +20,6 @@ use crate::{
     SessionEvent, SftpCwdFollowMode, ShellEnvironmentCache, SshMultiplexHandle, SshSessionConfig,
     connection_attempt, prepare_x11_forwarding, ssh_mailbox, ssh_shell_integration, tmux,
 };
-use zzclawterm_core::models::ssh_runtime::SshRuntimeMode;
 use russh::{ChannelMsg, Disconnect, client};
 use std::collections::{HashMap, VecDeque};
 use std::future::Future;
@@ -29,6 +28,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, mpsc};
 use std::time::{Duration, Instant};
 use tokio::sync::mpsc as tokio_mpsc;
+use zzclawterm_core::models::ssh_runtime::SshRuntimeMode;
 
 #[derive(Debug, thiserror::Error)]
 #[error("SSH shell request was rejected")]

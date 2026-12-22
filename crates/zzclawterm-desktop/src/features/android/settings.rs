@@ -1,12 +1,13 @@
 use crate::features::ZzClawTermApp;
 use gpui::{Context, Entity, IntoElement, Window, div, prelude::*, px};
+use rust_i18n::t;
 use zzclawterm_core::models::android::{
     AndroidScreenSettings, CaptureOrientation, ScreenQualityPreset,
 };
 use zzclawterm_ui::{
-    ZzClawNumberInput, ZzClawNumberInputOptions, ZzClawNumberInputState, ZzClawSelectOption, ZzClawSwitch,
+    ZzClawNumberInput, ZzClawNumberInputOptions, ZzClawNumberInputState, ZzClawSelectOption,
+    ZzClawSwitch,
 };
-use rust_i18n::t;
 
 pub(super) struct ScreenSettingsDraft {
     settings: AndroidScreenSettings,
@@ -81,7 +82,9 @@ impl ZzClawTermApp {
                 format!("{prefix}.orientation"),
                 CaptureOrientation::ALL
                     .into_iter()
-                    .map(|value| ZzClawSelectOption::new(value.server_value(), t!(value.label_key())))
+                    .map(|value| {
+                        ZzClawSelectOption::new(value.server_value(), t!(value.label_key()))
+                    })
                     .collect(),
                 Some(settings.capture_orientation.server_value().to_owned()),
                 false,
@@ -288,12 +291,12 @@ impl ZzClawTermApp {
             ("android.bitRate", &fields[2]),
         ] {
             content = content.child(
-                div()
-                    .flex()
-                    .flex_col()
-                    .gap_1()
-                    .child(t!(label))
-                    .child(div().w_full().h(px(32.)).child(ZzClawNumberInput::new(field))),
+                div().flex().flex_col().gap_1().child(t!(label)).child(
+                    div()
+                        .w_full()
+                        .h(px(32.))
+                        .child(ZzClawNumberInput::new(field)),
+                ),
             );
         }
         let target = id.to_owned();
@@ -365,8 +368,9 @@ mod tests {
             );
         });
         let host = cx.new(|_| Host(app.clone()));
-        let (_, vcx) =
-            cx.add_window_view(move |window, cx| zzclawterm_ui::zzclaw_root(host.clone(), window, cx));
+        let (_, vcx) = cx.add_window_view(move |window, cx| {
+            zzclawterm_ui::zzclaw_root(host.clone(), window, cx)
+        });
         vcx.update(|window, cx| {
             window.activate_window();
             let _ = window.draw(cx);

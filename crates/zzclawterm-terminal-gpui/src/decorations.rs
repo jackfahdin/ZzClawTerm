@@ -219,8 +219,8 @@ pub fn terminal_line_decorations_needed(
 
 #[cfg(test)]
 mod tests {
-    use zzclawterm_terminal::TerminalScreen;
     use std::collections::HashMap;
+    use zzclawterm_terminal::TerminalScreen;
 
     use zzclawterm_terminal::action_links::TerminalFrameActionLinks;
 

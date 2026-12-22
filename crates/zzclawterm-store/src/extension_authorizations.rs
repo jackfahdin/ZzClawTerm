@@ -1,8 +1,8 @@
 //! Local-only extension grants, isolated from legacy preferences and sync documents.
-use zzclawterm_core::plugins::extension::Authorization;
-use zzclawterm_core::plugins::{ErrorCode, PluginError, PluginResult};
 use redb::{Database, ReadableDatabase, ReadableTable, TableDefinition};
 use std::path::Path;
+use zzclawterm_core::plugins::extension::Authorization;
+use zzclawterm_core::plugins::{ErrorCode, PluginError, PluginResult};
 
 const GRANTS: TableDefinition<&str, &str> = TableDefinition::new("extension_authorizations_v2");
 

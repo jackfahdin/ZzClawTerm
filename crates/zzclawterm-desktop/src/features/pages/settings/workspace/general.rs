@@ -226,9 +226,18 @@ impl SettingsPanel {
                                 self.settings_select_control(
                                     "settings.general.diagnostics-level",
                                     vec![
-                                        ZzClawSelectOption::new("warn", t!("settings.logLevelWarn")),
-                                        ZzClawSelectOption::new("info", t!("settings.logLevelInfo")),
-                                        ZzClawSelectOption::new("debug", t!("settings.logLevelDebug")),
+                                        ZzClawSelectOption::new(
+                                            "warn",
+                                            t!("settings.logLevelWarn"),
+                                        ),
+                                        ZzClawSelectOption::new(
+                                            "info",
+                                            t!("settings.logLevelInfo"),
+                                        ),
+                                        ZzClawSelectOption::new(
+                                            "debug",
+                                            t!("settings.logLevelDebug"),
+                                        ),
                                     ],
                                     diagnostics_level,
                                     false,

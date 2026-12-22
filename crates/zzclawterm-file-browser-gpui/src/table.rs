@@ -2,7 +2,7 @@ use crate::formatting::{format_browser_file_size, format_permissions_octal, form
 use gpui::{AnyElement, IntoElement, SharedString, div, prelude::*};
 use zzclawterm_files::{file_browser::listing::FileBrowserSortColumn, sftp::SftpFileEntry};
 use zzclawterm_ui::icons::transfer_entry_icon;
-use zzclawterm_ui::{ZzClawTooltip, ThemePalette};
+use zzclawterm_ui::{ThemePalette, ZzClawTooltip};
 pub fn entry_cells(
     palette: ThemePalette,
     pane_id: &str,

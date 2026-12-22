@@ -1,3 +1,5 @@
+use std::sync::Arc;
+use std::time::{Duration, Instant};
 use zzclawterm_core::plugins::extension::{
     Authorization, Capability, Grant, HostRequest, Scope, TaskEvent,
 };
@@ -5,8 +7,6 @@ use zzclawterm_core::test_support::TestTempDir;
 use zzclawterm_plugin_host::authority::Authority;
 use zzclawterm_plugin_host::host_io::LocalHost;
 use zzclawterm_plugin_host::tasks::TaskBroker;
-use std::sync::Arc;
-use std::time::{Duration, Instant};
 
 fn authority(capabilities: Vec<Capability>, grants: Vec<Grant>) -> Authority {
     Authority::new(
@@ -156,8 +156,8 @@ fn completed_results_count_toward_admission_until_consumed() {
 
 #[test]
 fn signed_archive_digest_and_trust_key_must_both_match() {
-    use zzclawterm_core::plugins::catalog::{Artifact, Release};
     use sha2::{Digest, Sha256};
+    use zzclawterm_core::plugins::catalog::{Artifact, Release};
     let bytes = include_bytes!("fixtures/native/component.json");
     let mut release = Release {
         version: "1.0.0".into(),

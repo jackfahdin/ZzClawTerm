@@ -304,7 +304,10 @@ mod tests {
     #[test]
     fn missing_path_returns_contextual_win32_error() {
         let path = std::env::temp_dir()
-            .join(format!("zzclawterm-missing-acl-test-{}", uuid::Uuid::new_v4()))
+            .join(format!(
+                "zzclawterm-missing-acl-test-{}",
+                uuid::Uuid::new_v4()
+            ))
             .join("discovery.json");
         let error = set_current_user_only(&path, false).unwrap_err();
         let message = error.to_string();

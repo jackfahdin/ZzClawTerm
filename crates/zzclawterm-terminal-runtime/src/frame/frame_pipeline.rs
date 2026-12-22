@@ -15,14 +15,14 @@ use super::frame_worker::{TerminalFrameSession, run_terminal_frame_processor};
 use super::{TerminalSelection, TerminalSelectionTextError};
 use futures::channel::mpsc::UnboundedReceiver;
 use futures::channel::oneshot;
-use zzclawterm_core::ActionLinksMatcherSettings;
-use zzclawterm_core::keyword_highlight_presets::ResolvedKeywordHighlightRule;
-use zzclawterm_recording::pipeline::{ExecutionRecordingEvent, RecordingWriteHandle};
 use std::collections::VecDeque;
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::Duration;
+use zzclawterm_core::ActionLinksMatcherSettings;
+use zzclawterm_core::keyword_highlight_presets::ResolvedKeywordHighlightRule;
+use zzclawterm_recording::pipeline::{ExecutionRecordingEvent, RecordingWriteHandle};
 
 /// Identifies a display policy, independently of content revisions and VT modes.
 /// Non-default values are unique across pipelines so transferred replies cannot

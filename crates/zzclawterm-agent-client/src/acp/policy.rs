@@ -3,8 +3,8 @@ use std::collections::HashMap;
 use std::path::Path;
 use std::process::Command;
 
-use zzclawterm_core::ai::external_agents::ExternalAgentProfile;
 use serde_json::{Value, json};
+use zzclawterm_core::ai::external_agents::ExternalAgentProfile;
 
 use crate::acp::AgentError;
 
@@ -243,8 +243,8 @@ impl CodexPermissions {
 #[cfg(test)]
 mod tests {
     use crate::acp::policy::{is_zzclawterm_permission, matches_version, session_metadata};
-    use zzclawterm_core::ai::external_agents::ExternalAgentProfile;
     use serde_json::json;
+    use zzclawterm_core::ai::external_agents::ExternalAgentProfile;
 
     #[test]
     fn a_tool_title_cannot_authorize_native_execution() {

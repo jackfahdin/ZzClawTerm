@@ -6,11 +6,11 @@ use gpui::{
     Bounds, Context, DevicePixels, IntoElement, KeyDownEvent, MouseButton, Pixels, Point, Size,
     Window, canvas, div, prelude::*, px, rgb,
 };
+use rust_i18n::t;
+use std::time::{Duration, Instant};
 use zzclawterm_android::ipc::Control;
 use zzclawterm_core::models::android::AndroidViewKind;
 use zzclawterm_core::models::android::gesture::ScreenGesture;
-use rust_i18n::t;
-use std::time::{Duration, Instant};
 
 impl ZzClawTermApp {
     pub(in crate::features) fn android_screen_button(

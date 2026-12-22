@@ -623,8 +623,10 @@ fn download_and_upload_copy_bytes_through_the_file_copy_contract() {
         )
         .expect("connect to fake FTP server"),
     );
-    let temp_dir =
-        std::env::temp_dir().join(format!("zzclawterm-ftp-transfer-{}", zzclawterm_core::uuid()));
+    let temp_dir = std::env::temp_dir().join(format!(
+        "zzclawterm-ftp-transfer-{}",
+        zzclawterm_core::uuid()
+    ));
     std::fs::create_dir_all(&temp_dir).expect("create transfer directory");
     let options = SftpPathTransferOptions::new(
         SftpDuplicatePolicy::Overwrite,
@@ -832,7 +834,10 @@ fn overwrite_options() -> SftpPathTransferOptions {
 }
 
 fn test_directory(label: &str) -> PathBuf {
-    let path = std::env::temp_dir().join(format!("zzclawterm-ftp-{label}-{}", zzclawterm_core::uuid()));
+    let path = std::env::temp_dir().join(format!(
+        "zzclawterm-ftp-{label}-{}",
+        zzclawterm_core::uuid()
+    ));
     std::fs::create_dir_all(&path).expect("create test directory");
     path
 }
@@ -2021,9 +2026,9 @@ mod runtime;
 
 #[test]
 fn builtin_server_accepts_nested_batch_uploads_with_a_space_prefixed_password() {
+    use std::sync::mpsc::sync_channel;
     use zzclawterm_core::models::networktools::NetworkToolsSettings;
     use zzclawterm_transport::networktools::{NetworkToolKind, NetworkToolRegistry};
-    use std::sync::mpsc::sync_channel;
 
     let dir = tempfile::tempdir().unwrap();
     let mut settings = NetworkToolsSettings::default();

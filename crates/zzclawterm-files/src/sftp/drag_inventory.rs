@@ -211,7 +211,6 @@ mod tests {
     use crate::sftp::{
         SftpFileEntry, SftpFileType, SftpTransferControl, compatibility_runtime, filename_tests,
     };
-    use zzclawterm_transport::{SftpSettings, SshSessionConfig};
     use std::{
         sync::{
             Arc,
@@ -220,6 +219,7 @@ mod tests {
         },
         time::{Duration, Instant},
     };
+    use zzclawterm_transport::{SftpSettings, SshSessionConfig};
 
     fn root() -> SftpFileEntry {
         SftpFileEntry {
