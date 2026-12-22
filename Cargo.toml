@@ -55,9 +55,9 @@ resolver = "3"
 exclude = ["temp", "examples/plugins/guests"]
 
 [workspace.package]
-version = "2.1.7"
+version = "0.3.0"
 edition = "2024"
-authors = ["Kang"]
+authors = ["Jackfahdin"]
 license = "Apache-2.0"
 repository = "https://github.com/jackfahdin/ZzClawTerm"
 

@@ -7677,7 +7677,7 @@ dependencies = [
 
 [[package]]
 name = "zzclawterm-agent-client"
-version = "2.1.7"
+version = "0.3.0"
 dependencies = [
  "agent-client-protocol",
  "base64 0.22.1",
@@ -7696,7 +7696,7 @@ dependencies = [
 
 [[package]]
 name = "zzclawterm-ai-client"
-version = "2.1.7"
+version = "0.3.0"
 dependencies = [
  "base64 0.22.1",
  "futures",
@@ -7713,7 +7713,7 @@ dependencies = [
 
 [[package]]
 name = "zzclawterm-ai-gpui"
-version = "2.1.7"
+version = "0.3.0"
 dependencies = [
  "gpui",
  "zzclawterm-core",
@@ -7727,7 +7727,7 @@ dependencies = [
 
 [[package]]
 name = "zzclawterm-android"
-version = "2.1.7"
+version = "0.3.0"
 dependencies = [
  "hex",
  "libc",
@@ -7747,7 +7747,7 @@ dependencies = [
 
 [[package]]
 name = "zzclawterm-app"
-version = "2.1.7"
+version = "0.3.0"
 dependencies = [
  "anyhow",
  "embed-resource",
@@ -7775,7 +7775,7 @@ dependencies = [
 
 [[package]]
 name = "zzclawterm-automation-runtime"
-version = "2.1.7"
+version = "0.3.0"
 dependencies = [
  "futures",
  "zzclawterm-core",
@@ -7786,7 +7786,7 @@ dependencies = [
 
 [[package]]
 name = "zzclawterm-browser"
-version = "2.1.7"
+version = "0.3.0"
 dependencies = [
  "block2 0.6.2",
  "dispatch2",
@@ -7809,7 +7809,7 @@ dependencies = [
 
 [[package]]
 name = "zzclawterm-cloud-storage"
-version = "2.1.7"
+version = "0.3.0"
 dependencies = [
  "futures",
  "hex",
@@ -7834,7 +7834,7 @@ dependencies = [
 
 [[package]]
 name = "zzclawterm-completion-runtime"
-version = "2.1.7"
+version = "0.3.0"
 dependencies = [
  "futures",
  "libc",
@@ -7846,7 +7846,7 @@ dependencies = [
 
 [[package]]
 name = "zzclawterm-connections-gpui"
-version = "2.1.7"
+version = "0.3.0"
 dependencies = [
  "gpui",
  "zzclawterm-core",
@@ -7858,7 +7858,7 @@ dependencies = [
 
 [[package]]
 name = "zzclawterm-core"
-version = "2.1.7"
+version = "0.3.0"
 dependencies = [
  "aes 0.8.4",
  "aes-gcm",
@@ -7910,7 +7910,7 @@ dependencies = [
 
 [[package]]
 name = "zzclawterm-desktop"
-version = "2.1.7"
+version = "0.3.0"
 dependencies = [
  "anyhow",
  "arboard",
@@ -7998,7 +7998,7 @@ dependencies = [
 
 [[package]]
 name = "zzclawterm-et"
-version = "2.1.7"
+version = "0.3.0"
 dependencies = [
  "blake2 0.10.6",
  "crypto_secretbox",
@@ -8012,14 +8012,14 @@ dependencies = [
 
 [[package]]
 name = "zzclawterm-executor"
-version = "2.1.7"
+version = "0.3.0"
 dependencies = [
  "futures",
 ]
 
 [[package]]
 name = "zzclawterm-file-browser-gpui"
-version = "2.1.7"
+version = "0.3.0"
 dependencies = [
  "gpui",
  "zzclawterm-core",
@@ -8033,7 +8033,7 @@ dependencies = [
 
 [[package]]
 name = "zzclawterm-files"
-version = "2.1.7"
+version = "0.3.0"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -8066,7 +8066,7 @@ dependencies = [
 
 [[package]]
 name = "zzclawterm-host-tools-gpui"
-version = "2.1.7"
+version = "0.3.0"
 dependencies = [
  "anyhow",
  "futures",
@@ -8083,7 +8083,7 @@ dependencies = [
 
 [[package]]
 name = "zzclawterm-i18n"
-version = "2.1.7"
+version = "0.3.0"
 dependencies = [
  "regex",
  "rust-i18n",
@@ -8094,7 +8094,7 @@ dependencies = [
 
 [[package]]
 name = "zzclawterm-mcp"
-version = "2.1.7"
+version = "0.3.0"
 dependencies = [
  "bytes",
  "dirs 6.0.0",
@@ -8122,7 +8122,7 @@ dependencies = [
 
 [[package]]
 name = "zzclawterm-mcp-host"
-version = "2.1.7"
+version = "0.3.0"
 dependencies = [
  "anyhow",
  "futures",
@@ -8142,7 +8142,7 @@ dependencies = [
 
 [[package]]
 name = "zzclawterm-mcp-protocol"
-version = "2.1.7"
+version = "0.3.0"
 dependencies = [
  "base64 0.22.1",
  "schemars 1.2.2",
@@ -8152,7 +8152,7 @@ dependencies = [
 
 [[package]]
 name = "zzclawterm-mosh"
-version = "2.1.7"
+version = "0.3.0"
 dependencies = [
  "aes 0.8.4",
  "base64 0.22.1",
@@ -8182,7 +8182,7 @@ dependencies = [
 
 [[package]]
 name = "zzclawterm-notes-gpui"
-version = "2.1.7"
+version = "0.3.0"
 dependencies = [
  "gpui",
  "zzclawterm-core",
@@ -8206,7 +8206,7 @@ dependencies = [
 
 [[package]]
 name = "zzclawterm-plugin-host"
-version = "2.1.7"
+version = "0.3.0"
 dependencies = [
  "futures",
  "hex",
@@ -8229,7 +8229,7 @@ dependencies = [
 
 [[package]]
 name = "zzclawterm-preview"
-version = "2.1.7"
+version = "0.3.0"
 dependencies = [
  "bytemuck",
  "hayro",
@@ -8243,7 +8243,7 @@ dependencies = [
 
 [[package]]
 name = "zzclawterm-recording"
-version = "2.1.7"
+version = "0.3.0"
 dependencies = [
  "futures",
  "zzclawterm-core",
@@ -8257,7 +8257,7 @@ dependencies = [
 
 [[package]]
 name = "zzclawterm-remote-desktop"
-version = "2.1.7"
+version = "0.3.0"
 dependencies = [
  "anyhow",
  "zzclawterm-core",
@@ -8272,7 +8272,7 @@ dependencies = [
 
 [[package]]
 name = "zzclawterm-remote-monitor-gpui"
-version = "2.1.7"
+version = "0.3.0"
 dependencies = [
  "gpui",
  "gpui_platform",
@@ -8285,7 +8285,7 @@ dependencies = [
 
 [[package]]
 name = "zzclawterm-remote-ops"
-version = "2.1.7"
+version = "0.3.0"
 dependencies = [
  "anyhow",
  "libc",
@@ -8305,7 +8305,7 @@ dependencies = [
 
 [[package]]
 name = "zzclawterm-store"
-version = "2.1.7"
+version = "0.3.0"
 dependencies = [
  "aes-gcm",
  "base64 0.22.1",
@@ -8333,7 +8333,7 @@ dependencies = [
 
 [[package]]
 name = "zzclawterm-sync"
-version = "2.1.7"
+version = "0.3.0"
 dependencies = [
  "automerge",
  "hex",
@@ -8349,7 +8349,7 @@ dependencies = [
 
 [[package]]
 name = "zzclawterm-terminal"
-version = "2.1.7"
+version = "0.3.0"
 dependencies = [
  "alacritty_terminal",
  "base64 0.22.1",
@@ -8365,7 +8365,7 @@ dependencies = [
 
 [[package]]
 name = "zzclawterm-terminal-gpui"
-version = "2.1.7"
+version = "0.3.0"
 dependencies = [
  "aho-corasick",
  "futures",
@@ -8384,7 +8384,7 @@ dependencies = [
 
 [[package]]
 name = "zzclawterm-terminal-runtime"
-version = "2.1.7"
+version = "0.3.0"
 dependencies = [
  "futures",
  "zzclawterm-core",
@@ -8397,7 +8397,7 @@ dependencies = [
 
 [[package]]
 name = "zzclawterm-translation-client"
-version = "2.1.7"
+version = "0.3.0"
 dependencies = [
  "zzclawterm-core",
  "serde_json",
@@ -8407,7 +8407,7 @@ dependencies = [
 
 [[package]]
 name = "zzclawterm-transport"
-version = "2.1.7"
+version = "0.3.0"
 dependencies = [
  "anyhow",
  "async-http-proxy",
@@ -8454,7 +8454,7 @@ dependencies = [
 
 [[package]]
 name = "zzclawterm-ui"
-version = "2.1.7"
+version = "0.3.0"
 dependencies = [
  "anyhow",
  "gpui",
@@ -8472,7 +8472,7 @@ dependencies = [
 
 [[package]]
 name = "zzclawterm-updater"
-version = "2.1.7"
+version = "0.3.0"
 dependencies = [
  "base64 0.22.1",
  "flate2",
@@ -8486,7 +8486,7 @@ dependencies = [
 
 [[package]]
 name = "zzclawterm-windows-rdp"
-version = "2.1.7"
+version = "0.3.0"
 dependencies = [
  "anyhow",
  "cc",
@@ -8504,7 +8504,7 @@ dependencies = [
 
 [[package]]
 name = "zzclawterm-x11"
-version = "2.1.7"
+version = "0.3.0"
 dependencies = [
  "futures",
  "libc",
