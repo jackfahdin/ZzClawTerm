@@ -81,8 +81,8 @@ fn confirmation_actions_fit_their_labels_and_keep_cancel_keyboard_activation(
             cx.run_until_parked();
         }
         let surface = cx.debug_bounds("dialog-0").unwrap();
-        let cancel = cx.debug_bounds("nya-dialog-cancel-button").unwrap();
-        let action = cx.debug_bounds("nya-dialog-action-button").unwrap();
+        let cancel = cx.debug_bounds("zzclaw-dialog-cancel-button").unwrap();
+        let action = cx.debug_bounds("zzclaw-dialog-action-button").unwrap();
         assert!(cancel.size.width >= px(80.) && cancel.size.width < px(150.));
         assert!(action.size.width >= px(80.) && action.size.width < px(150.));
         assert!(cancel.origin.x > surface.center().x);

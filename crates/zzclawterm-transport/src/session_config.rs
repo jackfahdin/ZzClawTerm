@@ -980,7 +980,7 @@ mod tests {
 
     #[test]
     fn telnet_debug_output_redacts_password() {
-        let secret = "nya-telnet-password-never-log";
+        let secret = "zzclaw-telnet-password-never-log";
         let config = TelnetSessionConfig {
             password: Some(secret.to_string().into()),
             ..TelnetSessionConfig::default()

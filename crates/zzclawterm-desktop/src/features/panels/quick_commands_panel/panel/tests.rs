@@ -589,7 +589,7 @@ fn quick_command_clear_all_requires_confirmation_and_preserves_macros_across_fil
     });
     let cx = host(&mut cx, &app);
     cx.update(|_, cx| cx.set_reduce_motion(true));
-    for button in ["nya-dialog-cancel-button", "nya-dialog-action-button"] {
+    for button in ["zzclaw-dialog-cancel-button", "zzclaw-dialog-action-button"] {
         cx.update(|window, cx| {
             app.update(cx, |app, cx| {
                 app.open_clear_quick_commands_confirm(window, cx)
@@ -600,7 +600,7 @@ fn quick_command_clear_all_requires_confirmation_and_preserves_macros_across_fil
         let bounds = cx.debug_bounds(button).unwrap();
         cx.simulate_click(bounds.center(), Modifiers::default());
         draw(cx);
-        if button == "nya-dialog-cancel-button" {
+        if button == "zzclaw-dialog-cancel-button" {
             app.read_with(cx, |app, _| {
                 assert_eq!(app.commands.quick_commands().len(), 2);
                 assert_eq!(app.commands.quick_search_draft(), "first");

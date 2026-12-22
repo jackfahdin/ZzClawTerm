@@ -220,7 +220,7 @@ mod tests {
 
     #[test]
     fn proxy_editor_debug_output_redacts_password_and_command() {
-        let secret = "nya-proxy-secret-never-log";
+        let secret = "zzclaw-proxy-secret-never-log";
         let state = NetworkProxyEditorState {
             id: None,
             name: "Test".to_string(),

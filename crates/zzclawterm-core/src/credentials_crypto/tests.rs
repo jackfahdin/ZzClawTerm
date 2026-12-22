@@ -5,7 +5,7 @@ use super::{Aes256Gcm, B64, CredentialCrypto, Key};
 
 #[test]
 fn debug_output_redacts_master_password() {
-    let secret = "nya-master-password-never-log";
+    let secret = "zzclaw-master-password-never-log";
     let crypto = CredentialCrypto::new(None, Some(secret.to_string().into()));
     let output = format!("{crypto:?}");
 

@@ -110,9 +110,9 @@ fn tunnel_copy_dialog_cancels_reseeds_and_saves_independent_closed_profiles() {
         draw(cx);
         let button = cx
             .debug_bounds(if save {
-                "nya-dialog-action-button"
+                "zzclaw-dialog-action-button"
             } else {
-                "nya-dialog-cancel-button"
+                "zzclaw-dialog-cancel-button"
             })
             .unwrap();
         cx.simulate_click(button.center(), Modifiers::default());

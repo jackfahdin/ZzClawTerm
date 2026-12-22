@@ -31,7 +31,7 @@ mod power {
     -> Option<(SystemPowerObserver, UnboundedReceiver<SystemPowerEvent>)> {
         let (sender, receiver) = unbounded();
         let (abort, registration) = AbortHandle::new_pair();
-        let thread = crate::thread_owner::spawn_joinable("nya-power-linux", move || {
+        let thread = crate::thread_owner::spawn_joinable("zzclaw-power-linux", move || {
             let _ = futures::executor::block_on(Abortable::new(listen(sender), registration));
         })
         .ok()?;

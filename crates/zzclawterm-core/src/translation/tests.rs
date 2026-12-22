@@ -11,7 +11,7 @@ use super::{
 
 #[test]
 fn settings_debug_output_redacts_provider_keys() {
-    let secret = "nya-translation-key-never-log";
+    let secret = "zzclaw-translation-key-never-log";
     let settings = TranslationSettings {
         deepl_api_key: secret.to_string().into(),
         baidu_app_key: secret.to_string().into(),

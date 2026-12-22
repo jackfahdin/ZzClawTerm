@@ -1,6 +1,6 @@
 <svg width="256" height="256" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="nya-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+    <linearGradient id="zzclaw-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#06b6d4" />
       <stop offset="100%" stop-color="#2563eb" />
     </linearGradient>
@@ -13,7 +13,7 @@
     </mask>
   </defs>
 
-  <rect x="0" y="0" width="1024" height="1024" rx="192" ry="192" fill="url(#nya-gradient)" />
+  <rect x="0" y="0" width="1024" height="1024" rx="192" ry="192" fill="url(#zzclaw-gradient)" />
 
   <path
     fill="#FFFFFF"

@@ -328,7 +328,7 @@ impl RenderOnce for ZzClawDialogFooter {
                         .h(px(34.))
                         .label(self.cancel_label)
                         .disabled(self.disabled)
-                        .debug_selector(|| "nya-dialog-cancel-button".to_string()),
+                        .debug_selector(|| "zzclaw-dialog-cancel-button".to_string()),
                 )
             });
             footer = footer.child(div().flex_none().child(cancel));
@@ -349,7 +349,7 @@ struct DialogActionButton {
 impl RenderOnce for DialogActionButton {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let focus = window
-            .use_keyed_state("nya-dialog-action-focus", cx, |window, cx| {
+            .use_keyed_state("zzclaw-dialog-action-focus", cx, |window, cx| {
                 let focus = cx.focus_handle();
                 if self.autofocus && !self.disabled && !self.loading {
                     window.focus(&focus, cx);
@@ -359,7 +359,7 @@ impl RenderOnce for DialogActionButton {
             .read(cx)
             .clone();
         crate::button::keyboard_button(
-            Button::new("nya-dialog-action")
+            Button::new("zzclaw-dialog-action")
                 .min_w(px(80.))
                 .h(px(34.))
                 .label(self.label)
@@ -367,7 +367,7 @@ impl RenderOnce for DialogActionButton {
                 .track_focus(&focus)
                 .disabled(self.disabled)
                 .loading(self.loading)
-                .debug_selector(|| "nya-dialog-action-button".to_string())
+                .debug_selector(|| "zzclaw-dialog-action-button".to_string())
                 .on_click(move |_, window, cx| {
                     // Dispatch from this button even if a native child surface
                     // has taken keyboard focus away from the dialog.

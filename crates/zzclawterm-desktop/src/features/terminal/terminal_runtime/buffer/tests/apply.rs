@@ -923,7 +923,7 @@ fn terminal_color_queries_follow_theme_preview_and_draft_cancellation_without_vi
     assert_eq!(ask(), "\x1b]11;rgb:ffff/ffff/ffff\x07");
     app.update(&mut cx, |app, cx| {
         app.set_terminal_theme(Some("dracula"), cx);
-        app.update_appearance_theme("nya-high-contrast-white", cx);
+        app.update_appearance_theme("zzclaw-high-contrast-white", cx);
     });
     assert_eq!(ask(), "\x1b]11;rgb:2828/2a2a/3636\x07");
     app.update(&mut cx, |app, cx| app.cancel_settings(cx));

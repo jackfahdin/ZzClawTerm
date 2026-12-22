@@ -409,7 +409,7 @@ fn asset_menu_on_an_unselected_asset_connects_copies_moves_and_deletes_only_that
         draw(cx);
         // Mount the dialog, then paint its final layout before reading bounds.
         draw(cx);
-        let confirm = cx.debug_bounds("nya-dialog-action-button").unwrap();
+        let confirm = cx.debug_bounds("zzclaw-dialog-action-button").unwrap();
         cx.simulate_click(confirm.center(), Modifiers::default());
         draw(cx);
         cx.update(|window, cx| assert!(!window.has_active_zzclaw_dialog(cx)));
@@ -570,7 +570,7 @@ fn large_asset_connect_selection_requires_confirmation_and_rechecks_targets() {
                 .replace_loaded(connections[..20].to_vec(), Vec::new());
         });
         draw(cx);
-        let confirm = cx.debug_bounds("nya-dialog-action-button").unwrap();
+        let confirm = cx.debug_bounds("zzclaw-dialog-action-button").unwrap();
         cx.simulate_click(confirm.center(), Modifiers::default());
         draw(cx);
         app.read_with(cx, |app, _| {
@@ -589,7 +589,7 @@ fn large_asset_connect_selection_requires_confirmation_and_rechecks_targets() {
         draw(cx);
         open_connect_menu(cx);
         draw(cx);
-        let confirm = cx.debug_bounds("nya-dialog-action-button").unwrap();
+        let confirm = cx.debug_bounds("zzclaw-dialog-action-button").unwrap();
         cx.simulate_click(confirm.center(), Modifiers::default());
         draw(cx);
         app.read_with(cx, |app, _| {
@@ -665,7 +665,7 @@ fn delete_from_asset_menu(cx: &mut VisualTestContext, mode: AssetViewMode, id: &
     draw(cx);
     // Mount the dialog, then paint its final layout before reading bounds.
     draw(cx);
-    let confirm = cx.debug_bounds("nya-dialog-action-button").unwrap();
+    let confirm = cx.debug_bounds("zzclaw-dialog-action-button").unwrap();
     cx.simulate_click(confirm.center(), Modifiers::default());
     draw(cx);
 }

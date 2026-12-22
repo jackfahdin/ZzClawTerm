@@ -774,7 +774,7 @@ impl ZzClawMenuItem {
                             .flex_1()
                             .when(truncate_label, |this| this.truncate())
                             .when_some(label_indent, |this, indent| this.pl(indent))
-                            .debug_selector(|| "nya-menu-action-label".into())
+                            .debug_selector(|| "zzclaw-menu-action-label".into())
                             .line_height(gpui::relative(1.5))
                             .child(label.clone()),
                     )
@@ -801,7 +801,7 @@ impl ZzClawMenuItem {
                     // id derived from its content instead of a shared one.
                     Some(tooltip) => row
                         .id(ElementId::NamedInteger(
-                            SharedString::from("nya-menu-item-tooltip"),
+                            SharedString::from("zzclaw-menu-item-tooltip"),
                             tooltip_id,
                         ))
                         .tooltip(move |window, cx| {

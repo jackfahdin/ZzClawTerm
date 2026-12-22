@@ -56,9 +56,9 @@
     }
   },
   {
-    "id": "nya-high-contrast",
-    "name": "Nya High Contrast",
-    "label": "Nya HC",
+    "id": "zzclaw-high-contrast",
+    "name": "ZzClaw High Contrast",
+    "label": "ZzClaw HC",
     "swatch": "#03070d",
     "colors": {
       "bg": "#03070d",
@@ -112,9 +112,9 @@
     }
   },
   {
-    "id": "nya-high-contrast-white",
-    "name": "Nya High Contrast White",
-    "label": "Nya HC W",
+    "id": "zzclaw-high-contrast-white",
+    "name": "ZzClaw High Contrast White",
+    "label": "ZzClaw HC W",
     "swatch": "#ffffff",
     "colors": {
       "bg": "#ffffff",
@@ -1120,9 +1120,9 @@
     }
   },
   {
-    "id": "nya-modern-dark",
-    "name": "Nya Dark",
-    "label": "Nya Dark",
+    "id": "zzclaw-modern-dark",
+    "name": "ZzClaw Dark",
+    "label": "ZzClaw Dark",
     "swatch": "#191A1B",
     "colors": {
       "bg": "#191A1B",
@@ -1176,9 +1176,9 @@
     }
   },
   {
-    "id": "nya-modern-light",
-    "name": "Nya Light",
-    "label": "Nya Light",
+    "id": "zzclaw-modern-light",
+    "name": "ZzClaw Light",
+    "label": "ZzClaw Light",
     "swatch": "#F8F8F8",
     "colors": {
       "bg": "#F8F8F8",

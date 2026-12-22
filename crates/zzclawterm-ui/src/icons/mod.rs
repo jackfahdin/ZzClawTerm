@@ -163,7 +163,7 @@ mod tests {
     #[test]
     fn light_themes_preserve_tauri_folder_and_brand_colors() {
         for theme in [
-            "nya-high-contrast-white",
+            "zzclaw-high-contrast-white",
             "solarized-light",
             "github-light",
             "catppuccin-latte",

@@ -55,7 +55,7 @@ fn network_group_dialog_focuses_name_and_closes_after_one_save() {
             });
 
             if group_id.is_none() {
-                let save = cx.debug_bounds("nya-dialog-action-button").unwrap();
+                let save = cx.debug_bounds("zzclaw-dialog-action-button").unwrap();
                 cx.simulate_click(save.center(), Modifiers::default());
                 draw(cx);
                 cx.update(|window, cx| assert!(window.has_active_zzclaw_dialog(cx)));
@@ -75,7 +75,7 @@ fn network_group_dialog_focuses_name_and_closes_after_one_save() {
                 app.apply_network_group_editor_name(name.into(), cx);
             });
             draw(cx);
-            let save = cx.debug_bounds("nya-dialog-action-button").unwrap();
+            let save = cx.debug_bounds("zzclaw-dialog-action-button").unwrap();
             cx.simulate_click(save.center(), Modifiers::default());
             let deadline = Instant::now() + Duration::from_secs(10);
             loop {

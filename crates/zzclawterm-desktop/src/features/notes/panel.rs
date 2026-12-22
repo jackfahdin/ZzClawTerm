@@ -862,7 +862,7 @@ mod tests {
 
         open_note_delete_dialog(cx);
         let cancel = cx
-            .debug_bounds("nya-dialog-cancel-button")
+            .debug_bounds("zzclaw-dialog-cancel-button")
             .expect("cancel button should render");
         cx.simulate_click(cancel.center(), Modifiers::default());
         assert_dialog_closed(cx);
@@ -882,7 +882,7 @@ mod tests {
 
         open_note_delete_dialog(cx);
         let confirm = cx
-            .debug_bounds("nya-dialog-action-button")
+            .debug_bounds("zzclaw-dialog-action-button")
             .expect("confirm button should render");
         cx.simulate_click(confirm.center(), Modifiers::default());
         assert_dialog_closed(cx);

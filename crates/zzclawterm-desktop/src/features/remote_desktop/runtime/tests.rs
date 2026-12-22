@@ -190,7 +190,7 @@ fn saved_rdp_retry_keeps_the_password_entered_in_its_prompt() {
         let session = &app.read(cx).remote_desktop.sessions["rdp"];
         (session.start_token.clone(), session.start_attempt.clone())
     });
-    let confirm = cx.debug_bounds("nya-dialog-action-button").unwrap();
+    let confirm = cx.debug_bounds("zzclaw-dialog-action-button").unwrap();
     cx.simulate_click(confirm.center(), Modifiers::default());
     cx.run_until_parked();
     cx.update(|window, cx| {

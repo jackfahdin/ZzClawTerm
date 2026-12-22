@@ -491,7 +491,7 @@ impl RenderOnce for ZzClawHoverCard {
             .tab_group()
             .when(self.at_pointer, |this| {
                 let available = pointer::available_bounds(window).size;
-                this.debug_selector(|| "nya-pointer-hover-card".into())
+                this.debug_selector(|| "zzclaw-pointer-hover-card".into())
                     .max_w(available.width)
                     .max_h(available.height)
                     .overflow_hidden()
@@ -878,7 +878,7 @@ mod tests {
         });
         activate_and_draw(cx);
         open_pointer_card(cx, point(px(200.), px(200.)));
-        let original = cx.debug_bounds("nya-pointer-hover-card").unwrap();
+        let original = cx.debug_bounds("zzclaw-pointer-hover-card").unwrap();
         assert_eq!(original.origin, point(px(212.), px(216.)));
         // Resizing must constrain the very next frame without recapturing the
         // mouse or letting the card's original preferred size overflow.
@@ -886,7 +886,7 @@ mod tests {
             cx.simulate_resize(gpui::size(px(width), px(height)));
             cx.update(|window, cx| window.draw(cx).clear(cx));
             let viewport = cx.update(|window, _| super::pointer::available_bounds(window));
-            let card = cx.debug_bounds("nya-pointer-hover-card").unwrap();
+            let card = cx.debug_bounds("zzclaw-pointer-hover-card").unwrap();
             assert!(card.left() >= viewport.left());
             assert!(card.top() >= viewport.top());
             assert!(card.right() <= viewport.right());

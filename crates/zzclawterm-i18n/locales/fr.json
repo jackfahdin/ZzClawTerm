@@ -575,7 +575,7 @@
       "unverified": "Non vérifié",
       "blocked": "Bloqué"
     },
-    "modeZzClawTermAgent": "NyaAgent",
+    "modeZzClawTermAgent": "ZzClawAgent",
     "modeCodexAgent": "Codex Agent",
     "modeClaudeCodeAgent": "Claude Code",
     "panelMetaMultiTarget": "%{target} + %{count} sessions",

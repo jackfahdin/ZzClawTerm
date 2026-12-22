@@ -44,7 +44,7 @@ struct ConnectionStore {
 
 #[test]
 fn cloud_sync_debug_output_redacts_all_secret_values() {
-    let secret = "nya-cloud-secret-never-log";
+    let secret = "zzclaw-cloud-secret-never-log";
     let mut settings = CloudSyncSettings::default();
     settings.webdav.endpoint = format!("https://example.test/?token={secret}");
     settings.s3.endpoint = format!("https://example.test/?signature={secret}");

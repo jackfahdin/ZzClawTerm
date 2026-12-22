@@ -161,7 +161,7 @@ fn terminal_color_query_palette_follows_terminal_theme_and_custom_colors() {
     );
     state.set_terminal_theme(Some("dracula".into()));
     assert_eq!(state.terminal_color_palette().background, 0x282a36);
-    state.set_appearance_theme("nya-high-contrast-white".into());
+    state.set_appearance_theme("zzclaw-high-contrast-white".into());
     assert_eq!(state.terminal_color_palette().background, 0x282a36);
     state.set_terminal_theme(Some("missing-theme".into()));
     assert_eq!(state.terminal_color_palette().background, 0xffffff);

@@ -74,8 +74,8 @@ fn narrow_questionnaire_wraps_choices_and_click_submits_the_original_answer() {
         }]),
     );
     let host = vcx.debug_bounds("ai-compact-host").unwrap();
-    let first = vcx.debug_bounds("nya-questionnaire-choice-0-0").unwrap();
-    let second = vcx.debug_bounds("nya-questionnaire-choice-0-1").unwrap();
+    let first = vcx.debug_bounds("zzclaw-questionnaire-choice-0-0").unwrap();
+    let second = vcx.debug_bounds("zzclaw-questionnaire-choice-0-1").unwrap();
     assert!(first.left() >= host.left() && first.right() <= host.right());
     assert!(
         second.top() >= first.bottom(),
@@ -119,7 +119,7 @@ fn questionnaire_back_navigation_preserves_choices_and_freeform_enter_submits_al
             {"id": "target", "question": "Which target?", "options": ["All hosts", "Current host"]}
         ]),
     );
-    let first = vcx.debug_bounds("nya-questionnaire-choice-0-0").unwrap();
+    let first = vcx.debug_bounds("zzclaw-questionnaire-choice-0-0").unwrap();
     vcx.simulate_click(first.center(), gpui::Modifiers::default());
     settle_choice(&app, vcx);
     vcx.update(|_, cx| {
@@ -129,7 +129,7 @@ fn questionnaire_back_navigation_preserves_choices_and_freeform_enter_submits_al
             AgentRunStatus::WaitingForUser
         );
     });
-    let previous = vcx.debug_bounds("nya-questionnaire-previous").unwrap();
+    let previous = vcx.debug_bounds("zzclaw-questionnaire-previous").unwrap();
     vcx.simulate_click(previous.center(), gpui::Modifiers::default());
     compact_draw(&app, vcx);
     vcx.update(|_, cx| {
@@ -340,7 +340,7 @@ fn leaving_a_questionnaire_cancels_delayed_choice_confirmation_but_keeps_its_dra
         vcx,
         json!([{"id": "target", "question": "Which target?", "options": ["Database", "Web"]}]),
     );
-    let choice = vcx.debug_bounds("nya-questionnaire-choice-0-0").unwrap();
+    let choice = vcx.debug_bounds("zzclaw-questionnaire-choice-0-0").unwrap();
     vcx.simulate_click(choice.center(), gpui::Modifiers::default());
     vcx.update(|_, cx| {
         app.update(cx, |app, cx| {

@@ -25,8 +25,8 @@ The built-in **Dracula** (`dracula`) and **Dracula Light** (`dracula-light`) are
 
 The theme list includes two high-contrast themes, suited for accessibility, bright environments, or screen sharing:
 
-- **Nya HC** — high contrast on a dark base
-- **Nya HC White** — high contrast on a light base
+- **ZzClaw HC** — high contrast on a dark base
+- **ZzClaw HC White** — high contrast on a light base
 
 Select them like any other UI theme from **Settings → Appearance** or the **View → Theme** top menu.
 

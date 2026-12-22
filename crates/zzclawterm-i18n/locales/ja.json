@@ -575,7 +575,7 @@
       "unverified": "未検証",
       "blocked": "ブロック中"
     },
-    "modeZzClawTermAgent": "NyaAgent",
+    "modeZzClawTermAgent": "ZzClawAgent",
     "modeCodexAgent": "Codex Agent",
     "modeClaudeCodeAgent": "Claude Code",
     "panelMetaMultiTarget": "%{target} + %{count} セッション",

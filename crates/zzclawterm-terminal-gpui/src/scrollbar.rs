@@ -284,8 +284,8 @@ mod tests {
         for id in [
             "github-dark",
             "github-light",
-            "nya-modern-dark",
-            "nya-modern-light",
+            "zzclaw-modern-dark",
+            "zzclaw-modern-light",
         ] {
             let palette = zzclawterm_ui::theme_palette(id);
             for (active, hovered, alpha) in [

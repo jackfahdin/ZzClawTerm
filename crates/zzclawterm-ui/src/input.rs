@@ -159,7 +159,7 @@ fn configure_single_line_input(
         let label = input_labels(cx).mask_toggle_label(masked);
         trailing.insert(
             0,
-            Button::new("nya-input-mask-toggle")
+            Button::new("zzclaw-input-mask-toggle")
                 .icon(if masked {
                     IconName::Eye
                 } else {
@@ -168,7 +168,7 @@ fn configure_single_line_input(
                 .xsmall()
                 .text()
                 .tab_stop(true)
-                .debug_selector(|| "nya-input-mask-toggle".to_string())
+                .debug_selector(|| "zzclaw-input-mask-toggle".to_string())
                 .accessibility_label(label.clone())
                 .tooltip(label)
                 .disabled(disabled)
@@ -2040,7 +2040,7 @@ mod tests {
         let (fixture, cx) = cx.add_window_view(|_, cx| SecretInputFixture::new(0, cx));
         cx.run_until_parked();
         let bounds = cx.debug_bounds("secret-input").unwrap();
-        let button = cx.debug_bounds("nya-input-mask-toggle").unwrap();
+        let button = cx.debug_bounds("zzclaw-input-mask-toggle").unwrap();
         let cursor = |cx: &mut VisualTestContext, position| {
             cx.simulate_mouse_move(position, None, Default::default());
             cx.run_until_parked();
@@ -2112,7 +2112,7 @@ mod tests {
             });
             cx.run_until_parked();
             let button = cx
-                .debug_bounds("nya-input-mask-toggle")
+                .debug_bounds("zzclaw-input-mask-toggle")
                 .expect("eye button");
             if presentation == 0 {
                 assert!(cx.debug_bounds("secret-trailing").is_some());
@@ -2134,7 +2134,7 @@ mod tests {
                 assert_eq!(fixture.read(cx).changes.get(), 0);
             });
             // The button remains present after revealing; a second click hides again.
-            let button = cx.debug_bounds("nya-input-mask-toggle").unwrap();
+            let button = cx.debug_bounds("zzclaw-input-mask-toggle").unwrap();
             cx.simulate_click(button.center(), Default::default());
             cx.run_until_parked();
             assert!(field.read_with(cx, |state, _| state.is_masked()));
@@ -2174,7 +2174,7 @@ mod tests {
             window.refresh();
             _ = window.draw(cx);
         });
-        let button = cx.debug_bounds("nya-input-mask-toggle").unwrap();
+        let button = cx.debug_bounds("zzclaw-input-mask-toggle").unwrap();
         cx.simulate_click(button.center(), Default::default());
         cx.run_until_parked();
         assert!(field.read_with(cx, |field, _| field.is_masked()));
@@ -2198,7 +2198,7 @@ mod tests {
             });
             _ = window.draw(cx);
         });
-        let button = cx.debug_bounds("nya-input-mask-toggle").unwrap();
+        let button = cx.debug_bounds("zzclaw-input-mask-toggle").unwrap();
         cx.simulate_click(button.center(), Default::default());
         cx.run_until_parked();
         assert_eq!(

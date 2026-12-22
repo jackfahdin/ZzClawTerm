@@ -611,7 +611,7 @@ fn visible_password_eye(
         .set_offset(point(px(0.), px(-10000.)));
     draw_editor(app, vcx);
     draw_editor(app, vcx);
-    vcx.debug_bounds("nya-input-mask-toggle").unwrap()
+    vcx.debug_bounds("zzclaw-input-mask-toggle").unwrap()
 }
 
 #[gpui::test]

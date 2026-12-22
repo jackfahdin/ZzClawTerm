@@ -252,7 +252,7 @@ impl ZzClawAppMenuBar {
 impl Render for ZzClawAppMenuBar {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         div()
-            .id("nya-app-menu-bar")
+            .id("zzclaw-app-menu-bar")
             .h_full()
             .min_w_0()
             .flex()
@@ -634,7 +634,7 @@ mod tests {
                 "{size}: {label:?}"
             );
             let selected = cx
-                .debug_bounds("nya-select-current-label")
+                .debug_bounds("zzclaw-select-current-label")
                 .unwrap()
                 .size
                 .height;
@@ -645,7 +645,7 @@ mod tests {
             entry.update_in(cx, |entry, window, cx| entry.toggle(window, cx));
             cx.update(|window, cx| window.draw(cx).clear(cx));
             let popup = cx
-                .debug_bounds("nya-menu-action-label")
+                .debug_bounds("zzclaw-menu-action-label")
                 .unwrap()
                 .size
                 .height;

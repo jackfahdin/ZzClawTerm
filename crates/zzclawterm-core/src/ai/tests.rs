@@ -32,7 +32,7 @@ fn external_mcp_system_notification_defaults_on_and_deserializes_missing_field()
 
 #[test]
 fn provider_debug_output_redacts_api_keys() {
-    let secret = "nya-ai-key-never-log";
+    let secret = "zzclaw-ai-key-never-log";
     let credential = AiProviderCredential {
         icon_data_url: None,
         api_protocol: None,

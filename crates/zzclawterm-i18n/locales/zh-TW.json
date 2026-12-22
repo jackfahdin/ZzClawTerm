@@ -575,7 +575,7 @@
       "unverified": "未驗證",
       "blocked": "受阻"
     },
-    "modeZzClawTermAgent": "NyaAgent",
+    "modeZzClawTermAgent": "ZzClawAgent",
     "modeCodexAgent": "Codex Agent",
     "modeClaudeCodeAgent": "Claude Code",
     "panelMetaMultiTarget": "%{target} + %{count} 個工作階段",

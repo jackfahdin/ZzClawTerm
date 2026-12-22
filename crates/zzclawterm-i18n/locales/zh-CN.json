@@ -561,7 +561,7 @@
     "proxyHost": "代理地址",
     "proxyPort": "代理端口",
     "proxyProtocol": "代理协议",
-    "modeZzClawTermAgent": "NyaAgent",
+    "modeZzClawTermAgent": "ZzClawAgent",
     "modeCodexAgent": "Codex Agent",
     "modeClaudeCodeAgent": "Claude Code",
     "panelMetaMultiTarget": "%{target} + %{count} 个会话",

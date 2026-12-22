@@ -262,7 +262,7 @@ fn confirming_an_old_host_dialog_cannot_submit_ports_or_process_operations() {
         cx.update(|window, cx| {
             let _ = window.draw(cx);
         });
-        let confirm = cx.debug_bounds("nya-dialog-action-button").unwrap();
+        let confirm = cx.debug_bounds("zzclaw-dialog-action-button").unwrap();
         cx.simulate_click(confirm.center(), Modifiers::default());
         cx.run_until_parked();
         cx.update(|window, cx| {

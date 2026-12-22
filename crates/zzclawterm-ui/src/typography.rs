@@ -94,7 +94,7 @@ mod tests {
         assert_ne!(github_light.control_border_rgb(), github_light.border);
         assert_eq!(github_light.hairline_border_rgba() & 0xff, 0x78);
 
-        let hc_white = theme_palette("nya-high-contrast-white");
+        let hc_white = theme_palette("zzclaw-high-contrast-white");
         assert!(hc_white.is_high_contrast());
         assert_eq!(hc_white.control_border_rgb(), hc_white.border);
         assert_eq!(hc_white.hairline_border_rgba() & 0xff, 0xff);

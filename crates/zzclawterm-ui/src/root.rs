@@ -148,7 +148,7 @@ mod tests {
         fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
             div()
                 .size_full()
-                .debug_selector(|| "nya-root-content".to_string())
+                .debug_selector(|| "zzclaw-root-content".to_string())
         }
     }
 
@@ -563,20 +563,20 @@ mod tests {
         let cx: &mut VisualTestContext = cx;
 
         draw(cx);
-        assert!(cx.debug_bounds("nya-root-content").is_some());
+        assert!(cx.debug_bounds("zzclaw-root-content").is_some());
 
         cx.update(|window, cx| {
             window.open_zzclaw_dialog(cx, |dialog, _, _| {
                 dialog.content(
                     div()
-                        .debug_selector(|| "nya-dialog-content".to_string())
+                        .debug_selector(|| "zzclaw-dialog-content".to_string())
                         .child("Dialog is visible"),
                 )
             });
         });
         draw(cx);
 
-        assert!(cx.debug_bounds("nya-dialog-content").is_some());
+        assert!(cx.debug_bounds("zzclaw-dialog-content").is_some());
     }
 
     #[gpui::test]
@@ -689,8 +689,8 @@ mod tests {
                 let clicks = clicks.clone();
                 dialog.title("Dialog").content(
                     div()
-                        .id("nya-dialog-test-action")
-                        .debug_selector(|| "nya-dialog-test-action".to_string())
+                        .id("zzclaw-dialog-test-action")
+                        .debug_selector(|| "zzclaw-dialog-test-action".to_string())
                         .size(px(40.))
                         .on_click(move |_, _, _| {
                             clicks.fetch_add(1, Ordering::SeqCst);
@@ -710,7 +710,7 @@ mod tests {
         assert_eq!(lower_up.load(Ordering::SeqCst), 0);
 
         let action = cx
-            .debug_bounds("nya-dialog-test-action")
+            .debug_bounds("zzclaw-dialog-test-action")
             .expect("dialog action should be rendered");
         cx.simulate_click(action.center(), Modifiers::default());
         assert_eq!(dialog_clicks.load(Ordering::SeqCst), 1);
@@ -895,16 +895,16 @@ mod tests {
                     .confirm(ZzClawDialogFooter::new("Cancel", "Delete"))
                     .content(
                         div()
-                            .debug_selector(|| "nya-confirm-dialog-content".to_string())
+                            .debug_selector(|| "zzclaw-confirm-dialog-content".to_string())
                             .child("Delete this item?"),
                     )
             });
         });
         draw(cx);
 
-        assert!(cx.debug_bounds("nya-confirm-dialog-content").is_some());
-        assert!(cx.debug_bounds("nya-dialog-cancel-button").is_some());
-        assert!(cx.debug_bounds("nya-dialog-action-button").is_some());
+        assert!(cx.debug_bounds("zzclaw-confirm-dialog-content").is_some());
+        assert!(cx.debug_bounds("zzclaw-dialog-cancel-button").is_some());
+        assert!(cx.debug_bounds("zzclaw-dialog-action-button").is_some());
     }
 
     #[gpui::test]
@@ -924,16 +924,16 @@ mod tests {
                     .confirm(ZzClawDialogFooter::new("Cancel", "Delete").danger())
                     .content(
                         div()
-                            .debug_selector(|| "nya-danger-dialog-content".to_string())
+                            .debug_selector(|| "zzclaw-danger-dialog-content".to_string())
                             .child("Delete this folder?"),
                     )
             });
         });
         draw(cx);
 
-        assert!(cx.debug_bounds("nya-danger-dialog-content").is_some());
-        assert!(cx.debug_bounds("nya-dialog-cancel-button").is_some());
-        assert!(cx.debug_bounds("nya-dialog-action-button").is_some());
+        assert!(cx.debug_bounds("zzclaw-danger-dialog-content").is_some());
+        assert!(cx.debug_bounds("zzclaw-dialog-cancel-button").is_some());
+        assert!(cx.debug_bounds("zzclaw-dialog-action-button").is_some());
     }
 
     #[gpui::test]
@@ -950,16 +950,16 @@ mod tests {
             window.open_zzclaw_dialog(cx, |dialog, _, _| {
                 dialog.title("Notice").alert("OK").content(
                     div()
-                        .debug_selector(|| "nya-alert-dialog-content".to_string())
+                        .debug_selector(|| "zzclaw-alert-dialog-content".to_string())
                         .child("Something happened."),
                 )
             });
         });
         draw(cx);
 
-        assert!(cx.debug_bounds("nya-alert-dialog-content").is_some());
-        assert!(cx.debug_bounds("nya-dialog-action-button").is_some());
-        assert!(cx.debug_bounds("nya-dialog-cancel-button").is_none());
+        assert!(cx.debug_bounds("zzclaw-alert-dialog-content").is_some());
+        assert!(cx.debug_bounds("zzclaw-dialog-action-button").is_some());
+        assert!(cx.debug_bounds("zzclaw-dialog-cancel-button").is_none());
     }
 
     /// Geometry of the dialog card's own close button.

@@ -1186,7 +1186,7 @@ mod tests {
             assert_eq!(app.shell.status(), prompt);
         });
 
-        let submit = cx.debug_bounds("nya-dialog-action-button").unwrap();
+        let submit = cx.debug_bounds("zzclaw-dialog-action-button").unwrap();
         cx.simulate_click(submit.center(), gpui::Modifiers::default());
         check_error(cx);
         app.update(cx, |app, _| app.shell.set_status("newer status"));

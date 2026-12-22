@@ -45,7 +45,7 @@ preparing a release and keep their releases and sections in step.
 - **Windows:** Add launch at login and system shutdown protection for active terminal or remote desktop sessions, with improved session cleanup during shutdown.
 - **Assets:** Add a shortcut to the assets workspace.
 - **AI:** Add a toggle to disable automatic terminal error detection.
-- **Themes:** Add the built-in Nya Dark and Nya Light themes.
+- **Themes:** Add the built-in ZzClaw Dark and ZzClaw Light themes.
 
 ### Fixed
 
@@ -1602,7 +1602,7 @@ preparing a release and keep their releases and sections in step.
 - **search:** Improve search engine management with dynamic key generation.
 - **local-terminal:** Add shell arguments support and file selection for the shell path.
 - **pty:** Add a local startup script for shell integration, with output suppression during startup.
-- **themes:** Add the Nya High Contrast theme and refresh the color palette.
+- **themes:** Add the ZzClaw High Contrast theme and refresh the color palette.
 
 ### Changed
 

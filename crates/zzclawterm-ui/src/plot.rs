@@ -122,7 +122,7 @@ impl Plot for ZzClawLinePlot {
             .y([height / 2., height])
             .stroke(self.grid_color)
             .paint(&bounds, window);
-        let caches = PathCaches::for_paint("nya-lines", window, cx);
+        let caches = PathCaches::for_paint("zzclaw-lines", window, cx);
         caches.update(cx, |caches, _| {
             let mut slot = 0;
             for series in &self.series {
@@ -188,7 +188,7 @@ impl Plot for ZzClawRingGauge {
         let arc = PlotArc::new()
             .inner_radius((outer - 5.).max(0.))
             .outer_radius(outer);
-        let caches = PathCaches::for_paint("nya-ring", window, cx);
+        let caches = PathCaches::for_paint("zzclaw-ring", window, cx);
         caches.update(cx, |caches, _| {
             arc.paint_cached(
                 &ArcData::new(&(), 0, 1., 0., TAU),

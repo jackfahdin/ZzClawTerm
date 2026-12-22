@@ -324,7 +324,7 @@ fn password_field_keeps_focus_when_revealed_and_supports_cancel_and_submit() {
         assert!(field.read(cx).is_masked());
     });
     cx.simulate_input("layout-secret");
-    let toggle = bounds(cx, "nya-input-mask-toggle");
+    let toggle = bounds(cx, "zzclaw-input-mask-toggle");
     cx.simulate_click(toggle.center(), Default::default());
     draw(&app, cx);
     cx.update(|window, cx| {

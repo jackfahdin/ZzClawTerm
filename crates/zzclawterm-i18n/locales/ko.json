@@ -575,7 +575,7 @@
       "unverified": "미검증",
       "blocked": "차단됨"
     },
-    "modeZzClawTermAgent": "NyaAgent",
+    "modeZzClawTermAgent": "ZzClawAgent",
     "modeCodexAgent": "Codex Agent",
     "modeClaudeCodeAgent": "Claude Code",
     "panelMetaMultiTarget": "%{target} + 세션 %{count}개",

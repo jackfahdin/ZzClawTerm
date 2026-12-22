@@ -96,7 +96,7 @@ fn failure_button_replaces_rejected_password_only_for_the_prepared_launch() {
         let _ = window.draw(cx);
     });
     cx.simulate_keystrokes("n e w");
-    let confirm = cx.debug_bounds("nya-dialog-action-button").unwrap();
+    let confirm = cx.debug_bounds("zzclaw-dialog-action-button").unwrap();
     cx.simulate_click(confirm.center(), Modifiers::default());
     cx.run_until_parked();
     cx.update(|window, cx| {
@@ -446,7 +446,7 @@ fn first_nla_start_waits_for_password_and_rejects_cancelled_or_closed_prompts() 
                     })
                 });
             }
-            let confirm = cx.debug_bounds("nya-dialog-action-button").unwrap();
+            let confirm = cx.debug_bounds("zzclaw-dialog-action-button").unwrap();
             cx.simulate_click(confirm.center(), Modifiers::default());
         }
         cx.run_until_parked();

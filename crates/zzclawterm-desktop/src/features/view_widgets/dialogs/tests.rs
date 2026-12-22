@@ -64,7 +64,7 @@ fn async_form_waits_for_save_rejects_duplicates_and_closes_on_success() {
     cx.simulate_keystrokes("enter");
     cx.simulate_keystrokes("enter");
     cx.simulate_keystrokes("escape");
-    for selector in ["nya-dialog-action-button", "nya-dialog-cancel-button"] {
+    for selector in ["zzclaw-dialog-action-button", "zzclaw-dialog-cancel-button"] {
         let button = cx.debug_bounds(selector).expect("mounted footer button");
         cx.simulate_click(button.center(), gpui::Modifiers::default());
     }

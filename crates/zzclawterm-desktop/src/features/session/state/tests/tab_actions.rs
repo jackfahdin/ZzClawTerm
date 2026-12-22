@@ -718,7 +718,7 @@ fn tab_rename_dialog_focuses_and_selects_all_once_when_opened_from_the_context_m
             assert!(input.read(cx).component_focus_handle(cx).is_focused(window));
             let _ = window.draw(cx);
         });
-        let save = cx.debug_bounds("nya-dialog-action-button").unwrap();
+        let save = cx.debug_bounds("zzclaw-dialog-action-button").unwrap();
         cx.simulate_click(save.center(), Default::default());
         cx.run_until_parked();
         cx.update(|window, cx| {

@@ -297,7 +297,7 @@ impl RenderOnce for ZzClawQuestionnaire {
                         .w_full()
                         .min_w_0()
                         .debug_selector(move || {
-                            format!("nya-questionnaire-choice-{index}-{choice}")
+                            format!("zzclaw-questionnaire-choice-{index}-{choice}")
                         })
                         .child(
                             QuestionnaireChoice::new(&component, name.clone(), choice.to_string())
@@ -336,11 +336,11 @@ impl RenderOnce for ZzClawQuestionnaire {
                                     .min_w_0()
                                     .h(px(32.))
                                     .debug_selector(move || {
-                                        format!("nya-questionnaire-input-{index}")
+                                        format!("zzclaw-questionnaire-input-{index}")
                                     })
                                     .child(
                                         ZzClawInputShell::new(
-                                            format!("nya-questionnaire-input-{index}"),
+                                            format!("zzclaw-questionnaire-input-{index}"),
                                             &state.inputs[index],
                                         )
                                         .accessibility_label(state.input_label.clone()),
@@ -361,7 +361,7 @@ impl RenderOnce for ZzClawQuestionnaire {
         if navigation.is_previous_visible() {
             actions = actions.child(
                 div()
-                    .debug_selector(|| "nya-questionnaire-previous".into())
+                    .debug_selector(|| "zzclaw-questionnaire-previous".into())
                     .child(
                         QuestionnairePrevious::new(&component)
                             .when_some(self.labels.as_ref(), |button, labels| {
@@ -374,7 +374,7 @@ impl RenderOnce for ZzClawQuestionnaire {
             actions = actions.child(
                 div()
                     .ml_auto()
-                    .debug_selector(|| "nya-questionnaire-next".into())
+                    .debug_selector(|| "zzclaw-questionnaire-next".into())
                     .child(
                         QuestionnaireNext::new(&component)
                             .when_some(self.labels.as_ref(), |button, labels| {
@@ -387,7 +387,7 @@ impl RenderOnce for ZzClawQuestionnaire {
             actions = actions.child(
                 div()
                     .ml_auto()
-                    .debug_selector(|| "nya-questionnaire-submit".into())
+                    .debug_selector(|| "zzclaw-questionnaire-submit".into())
                     .child(
                         QuestionnaireSubmit::new(&component)
                             .when_some(self.labels.as_ref(), |button, labels| {
@@ -399,7 +399,7 @@ impl RenderOnce for ZzClawQuestionnaire {
         div()
             .w_full()
             .min_w_0()
-            .debug_selector(|| "nya-questionnaire".into())
+            .debug_selector(|| "zzclaw-questionnaire".into())
             .child(questionnaire.child(actions))
     }
 }

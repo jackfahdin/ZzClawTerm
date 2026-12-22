@@ -14,7 +14,7 @@ use super::{
 
 #[test]
 fn secret_bearing_model_debug_output_is_redacted() {
-    let secret = "nya-test-secret-never-log";
+    let secret = "zzclaw-test-secret-never-log";
     let values = [
         format!(
             "{:?}",

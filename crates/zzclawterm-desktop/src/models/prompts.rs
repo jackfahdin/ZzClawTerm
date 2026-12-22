@@ -535,7 +535,7 @@ mod snapshot_password_prompt_tests {
 
     #[test]
     fn cloud_and_translation_debug_output_redacts_secrets() {
-        let secret = "nya-desktop-secret-never-log";
+        let secret = "zzclaw-desktop-secret-never-log";
         let cloud = CloudSyncSecretDraft {
             github_token: secret.to_string().into(),
             ..CloudSyncSecretDraft::default()

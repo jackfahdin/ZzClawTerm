@@ -508,7 +508,7 @@ impl ZzClawSelectItem {
                         .overflow_hidden()
                         .whitespace_nowrap()
                         .text_ellipsis()
-                        .debug_selector(|| "nya-select-current-label".into())
+                        .debug_selector(|| "zzclaw-select-current-label".into())
                         .child(self.label.clone()),
                 )
                 .child(

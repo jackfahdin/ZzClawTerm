@@ -97,7 +97,7 @@ fn key_editor_above_authentication_owns_pointer_keyboard_and_cancel() {
     draw(&app, cx);
     cx.update(|window, cx| assert!(window.has_active_zzclaw_dialog(cx)));
 
-    click(cx, "nya-dialog-action-button");
+    click(cx, "zzclaw-dialog-action-button");
     draw(&app, cx);
     app.read_with(cx, |app, _| {
         assert!(app.security.key_editor().unwrap().error.is_some())
@@ -149,7 +149,7 @@ fn key_editor_above_authentication_owns_pointer_keyboard_and_cancel() {
         responses.try_recv(),
         Err(mpsc::TryRecvError::Empty)
     ));
-    click(cx, "nya-dialog-cancel-button");
+    click(cx, "zzclaw-dialog-cancel-button");
     draw(&app, cx);
     cx.update(|window, cx| {
         app.update(cx, |app, cx| {
@@ -185,7 +185,7 @@ fn key_editor_save_failure_keeps_draft_and_success_refreshes_authentication_choi
     draw(&app, cx);
     click(cx, "security.editor.key-path");
     cx.simulate_input(root.path().join("missing-key").to_str().unwrap());
-    click(cx, "nya-dialog-action-button");
+    click(cx, "zzclaw-dialog-action-button");
     wait_for_editor_job(&app, cx);
     app.read_with(cx, |app, _| {
         let editor = app.security.key_editor().unwrap();
@@ -201,7 +201,7 @@ fn key_editor_save_failure_keeps_draft_and_success_refreshes_authentication_choi
     draw(&app, cx);
     click(cx, "security.editor.key-data");
     cx.simulate_input("fixture-key-material");
-    click(cx, "nya-dialog-action-button");
+    click(cx, "zzclaw-dialog-action-button");
     wait_for_editor_job(&app, cx);
     cx.update(|window, cx| {
         app.update(cx, |app, cx| {

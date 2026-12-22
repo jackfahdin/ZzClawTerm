@@ -379,7 +379,7 @@ mod tests {
 
     #[test]
     fn authorization_events_redact_tokens_user_codes_and_failure_details() {
-        let secret = "nya-desktop-secret-never-log";
+        let secret = "zzclaw-desktop-secret-never-log";
         let events = [
             GithubGistAuthEvent::Started {
                 user_code: secret.to_owned(),

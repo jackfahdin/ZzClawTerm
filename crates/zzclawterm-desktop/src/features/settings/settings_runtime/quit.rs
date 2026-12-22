@@ -121,7 +121,7 @@ mod tests {
                 let _ = window.draw(cx);
             });
             let cancel = cx
-                .debug_bounds("nya-dialog-cancel-button")
+                .debug_bounds("zzclaw-dialog-cancel-button")
                 .expect("draft cancel");
             cx.simulate_click(cancel.center(), Modifiers::default());
             cx.run_until_parked();
@@ -158,7 +158,7 @@ mod tests {
                 let _ = window.draw(cx);
             });
             let discard = cx
-                .debug_bounds("nya-dialog-action-button")
+                .debug_bounds("zzclaw-dialog-action-button")
                 .expect("draft discard");
             cx.simulate_click(discard.center(), Modifiers::default());
             cx.run_until_parked();
@@ -350,9 +350,9 @@ mod tests {
             });
             let button = cx
                 .debug_bounds(if discard {
-                    "nya-dialog-action-button"
+                    "zzclaw-dialog-action-button"
                 } else {
-                    "nya-dialog-cancel-button"
+                    "zzclaw-dialog-cancel-button"
                 })
                 .unwrap();
             cx.simulate_click(button.center(), Modifiers::default());

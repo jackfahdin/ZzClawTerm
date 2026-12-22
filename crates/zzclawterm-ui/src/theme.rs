@@ -369,10 +369,10 @@ pub const APPEARANCE_THEME_IDS: &[&str] = &[
     "github-dark",
     "windterm-dark",
     "windterm-light",
-    "nya-high-contrast",
-    "nya-high-contrast-white",
-    "nya-modern-dark",
-    "nya-modern-light",
+    "zzclaw-high-contrast",
+    "zzclaw-high-contrast-white",
+    "zzclaw-modern-dark",
+    "zzclaw-modern-light",
     "dracula",
     "nord",
     "monokai-pro",
@@ -396,10 +396,10 @@ pub fn appearance_theme_label(theme: &str) -> &'static str {
         "github-dark" => "GitHub Dark",
         "windterm-dark" => "WindTerm Dark",
         "windterm-light" => "WindTerm Light",
-        "nya-high-contrast" => "Nya HC",
-        "nya-high-contrast-white" => "Nya HC White",
-        "nya-modern-dark" => "Nya Dark",
-        "nya-modern-light" => "Nya Light",
+        "zzclaw-high-contrast" => "ZzClaw HC",
+        "zzclaw-high-contrast-white" => "ZzClaw HC White",
+        "zzclaw-modern-dark" => "ZzClaw Dark",
+        "zzclaw-modern-light" => "ZzClaw Light",
         "dracula" => "Dracula",
         "nord" => "Nord",
         "monokai-pro" => "Monokai Pro",
@@ -459,7 +459,7 @@ fn builtin_palette(theme: &str) -> ThemePalette {
                 0x8b949e, 0xffa198, 0x3fb950, 0xe3b341, 0x79c0ff, 0xd2a8ff, 0x56d4dd, 0xf0f6fc,
             ],
         },
-        "nya-high-contrast" => ThemePalette {
+        "zzclaw-high-contrast" => ThemePalette {
             ui_terminal_bg: 0,
             danger_hover: 0,
             shadow: 0,
@@ -496,7 +496,7 @@ fn builtin_palette(theme: &str) -> ThemePalette {
                 0x6f7d90, 0xff8a8a, 0x8ff0cb, 0xfde047, 0x93c5fd, 0xd8b4fe, 0x67e8f9, 0xffffff,
             ],
         },
-        "nya-high-contrast-white" => ThemePalette {
+        "zzclaw-high-contrast-white" => ThemePalette {
             ui_terminal_bg: 0,
             danger_hover: 0,
             shadow: 0,
@@ -1091,8 +1091,8 @@ pub fn theme_palette(id: &str) -> ThemePalette {
             | "windterm-light"
             | "dracula"
             | "dracula-light"
-            | "nya-modern-dark"
-            | "nya-modern-light"
+            | "zzclaw-modern-dark"
+            | "zzclaw-modern-light"
     ) {
         return palette_from_theme(&theme);
     }
@@ -1379,7 +1379,7 @@ mod tests {
 
     #[test]
     fn zzclaw_dark_uses_dark_2026_editor_background_for_the_terminal() {
-        let dark = theme_palette("nya-modern-dark");
+        let dark = theme_palette("zzclaw-modern-dark");
         assert_eq!(dark.bg, 0x191a1b);
         assert_eq!(dark.surface, 0x121314);
         assert_eq!(dark.terminal_bg, dark.surface);
@@ -1391,7 +1391,7 @@ mod tests {
 
     #[test]
     fn zzclaw_light_follows_vscode_light_modern_surface_layers() {
-        let light = theme_palette("nya-modern-light");
+        let light = theme_palette("zzclaw-modern-light");
         assert_eq!(light.bg, 0xf8f8f8, "light activity and shell background");
         assert_eq!(light.surface, 0xffffff, "light editor and panel surface");
         assert_eq!(light.hover, 0xf2f2f2, "light list hover background");
@@ -1451,7 +1451,7 @@ mod tests {
                 0x58a6ff,
             ),
             (
-                "nya-high-contrast",
+                "zzclaw-high-contrast",
                 0x22d3ee,
                 0x06b6d4,
                 0x001116,
@@ -1460,7 +1460,7 @@ mod tests {
                 0xf472b6,
             ),
             (
-                "nya-high-contrast-white",
+                "zzclaw-high-contrast-white",
                 0x004e89,
                 0x003a66,
                 0xffffff,

@@ -120,14 +120,14 @@ fn settings_layout_native_probe() {
                         (SettingsTab::AiAgents, 395., "github-dark", "fr"),
                         (SettingsTab::AiRules, 395., "github-dark", "zh-CN"),
                         (SettingsTab::AiRules, 760., "github-light", "en"),
-                        (SettingsTab::AiRules, 1024., "nya-high-contrast", "en"),
+                        (SettingsTab::AiRules, 1024., "zzclaw-high-contrast", "en"),
                         (SettingsTab::SyncBackup, 395., "github-dark", "fr"),
                         (SettingsTab::AiModels, 640., "github-light", "en"),
                         (SettingsTab::Appearance, 640., "github-dark", "fr"),
                         (SettingsTab::Interaction, 395., "github-dark", "fr"),
                         (SettingsTab::Interaction, 1600., "github-light", "en"),
                         (SettingsTab::General, 1600., "github-light", "en"),
-                        (SettingsTab::General, 1024., "nya-high-contrast", "en"),
+                        (SettingsTab::General, 1024., "zzclaw-high-contrast", "en"),
                     ]);
                 for (tab, width, theme, locale) in cases {
                     cx.update(|cx| {
