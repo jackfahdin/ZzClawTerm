@@ -68,7 +68,7 @@ must include explicit conversion logic and tests.
   queue, history caches, user-spec loader and progressive result publication. Only core is allowed as a workspace
   dependency, including tests. Desktop injects the blocking history repository
   and event sink and owns persistence, approvals, settings and UI lifecycle.
-* `crates/zzclawterm-automation-runtime`: UI-independent NyaScript parser, bounded
+* `crates/zzclawterm-automation-runtime`: UI-independent ZzClawScript parser, bounded
   interpreter, structured tasks and streaming output matching. Only core is
   allowed as a workspace dependency, including tests. Desktop injects connection,
   credential and terminal capabilities and owns input authorization and UI.

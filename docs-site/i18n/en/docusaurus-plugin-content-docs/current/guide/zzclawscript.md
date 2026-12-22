@@ -1,14 +1,14 @@
 ---
-title: NyaScript terminal automation
+title: ZzClawScript terminal automation
 ---
 
-NyaScript runs interactive tasks using ZzClawTerm connections, terminals and credentials. Open **Quick commands → Terminal macros → New script**, edit the source, then choose **Check** or **Run**.
+ZzClawScript runs interactive tasks using ZzClawTerm connections, terminals and credentials. Open **Quick commands → Terminal macros → New script**, edit the source, then choose **Check** or **Run**.
 
 ## Editing and running
 
 Scripts share the macro library, categories, import/export, backup and cloud sync. You can save unfinished source as a draft; execution requires a successful check. Diagnostics identify the source line and column. Editing after a run starts does not change that run.
 
-The editor provides NyaScript highlighting, keyword and builtin completion, and function documentation on hover. It checks the source after 500 ms without edits; **Check** checks immediately. Click a diagnostic to locate its source. Warnings allow execution.
+The editor provides ZzClawScript highlighting, keyword and builtin completion, and function documentation on hover. It checks the source after 500 ms without edits; **Check** checks immediately. Click a diagnostic to locate its source. Warnings allow execution.
 
 Checks validate literal regular expressions, key names, wait patterns and timeouts before execution. Parameter errors that a `try/catch` in the same task can handle produce warnings and retain their runtime behavior. Resource-limit errors still prevent execution. Variables and computed arguments remain validated at runtime.
 

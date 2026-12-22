@@ -203,8 +203,8 @@
   "终端自动化": {
     "message": "Terminal automation"
   },
-  "用 NyaScript 调用连接、终端和凭据，运行交互式任务。": {
-    "message": "Use NyaScript to drive connections, terminals, and credentials for interactive tasks."
+  "用 ZzClawScript 调用连接、终端和凭据，运行交互式任务。": {
+    "message": "Use ZzClawScript to drive connections, terminals, and credentials for interactive tasks."
   },
   "终端内翻译": {
     "message": "In-terminal translation"

@@ -260,7 +260,7 @@ impl ZzClawTermApp {
                                     .child(if !supported {
                                         t!("macro.unsupported").into_owned()
                                     } else if is_script {
-                                        "NyaScript".to_string()
+                                        "ZzClawScript".to_string()
                                     } else {
                                         t!("automation.stepCount", count = document.steps.len())
                                             .into_owned()

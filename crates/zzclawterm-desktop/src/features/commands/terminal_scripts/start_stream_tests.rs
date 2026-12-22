@@ -246,7 +246,7 @@ fn boundary(
     app.commands
         .scripts
         .boundaries
-        .insert("nyascript-10".into(), 10);
+        .insert("zzclawscript-10".into(), 10);
     app.session.extend_pending_events([
         SessionEvent::Output {
             session_id: "fixture".into(),
@@ -254,7 +254,7 @@ fn boundary(
         },
         SessionEvent::OutputBoundary {
             session_id: "fixture".into(),
-            token: "nyascript-10".into(),
+            token: "zzclawscript-10".into(),
         },
         SessionEvent::Output {
             session_id: "fixture".into(),
@@ -270,7 +270,7 @@ fn attach_fence_excludes_a_protocol_prefix_held_before_the_boundary() {
     fixture.cx.update_entity(&fixture.app, |app, cx| {
         boundary(app, PendingKind::Attach, reply);
         app.drain_session_events(cx);
-        assert!(app.is_script_output_boundary("nyascript-10"));
+        assert!(app.is_script_output_boundary("zzclawscript-10"));
     });
     assert!(receiver.try_recv().unwrap().is_none());
     let mut connection = session(fixture.response(receiver));
@@ -401,7 +401,7 @@ fn cancelled_attach_releases_its_lease_without_stopping_the_parent_or_existing_s
         });
         if !cancel_before_boundary {
             fixture.cx.update_entity(&fixture.app, |app, cx| {
-                app.script_output_boundary(&id, "nyascript-1", cx);
+                app.script_output_boundary(&id, "zzclawscript-1", cx);
             });
         }
         drop(reply);

@@ -1,4 +1,4 @@
-//! Bounded NyaScript interpreter. Desktop authorizes every host side effect.
+//! Bounded ZzClawScript interpreter. Desktop authorizes every host side effect.
 
 pub mod expect;
 pub mod host;

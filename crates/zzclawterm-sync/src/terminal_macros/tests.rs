@@ -31,7 +31,7 @@ fn script_sources_and_future_fields_round_trip_through_the_existing_sync_protoco
     source.macros[0].steps[0]["text_mode"] = serde_json::json!("literal");
     let script: TerminalMacro = serde_json::from_value(serde_json::json!({
         "id": "script", "name": "Script", "version": 2,
-        "steps": [{"type": "script", "language": "nyascript", "language_version": 1,
+        "steps": [{"type": "script", "language": "zzclawscript", "language_version": 1,
             "source": "log(\"fixture\");", "future": {"keep": true}}],
         "future_document": 42
     }))

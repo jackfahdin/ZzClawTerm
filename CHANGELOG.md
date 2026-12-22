@@ -279,7 +279,7 @@ preparing a release and keep their releases and sections in step.
 
 ### Added
 
-- **automation:** Introduce native NyaScript for SSH, Telnet, serial and local terminals, with saved-connection and existing-session bindings, text/regex waits, control flow, concurrent tasks and explicitly bound credentials via secret().
+- **automation:** Introduce native ZzClawScript for SSH, Telnet, serial and local terminals, with saved-connection and existing-session bindings, text/regex waits, control flow, concurrent tasks and explicitly bound credentials via secret().
 - **automation:** Add script editing with completion, highlighting and diagnostics, batch execution for up to 256 targets with 1–16 concurrent runs, pause/resume/stop, task logs and exported reports; pin execution targets and stop scripts on manual takeover.
 - **macros:** Record, edit and replay terminal macros with optional per-step variable expansion, shared script/macro categories, import/export, backup and encrypted sync.
 - **workspace:** Add standard, compact and focus layouts, independently persisted standard/compact panel settings, configurable title/activity bars and Alt+Enter focus switching.
@@ -291,7 +291,7 @@ preparing a release and keep their releases and sections in step.
 - **credentials:** Link terminal credentials to saved accounts and group multiple accounts under shared prompt rules and enabled state; bind connection authentication to a specific account and send saved passwords to a validated target session.
 - **ai:** Add custom instructions, local text/image attachments, questionnaire interactions and an Antigravity CLI ACP preset.
 - **mcp:** Add persistent HTTP access tokens with regeneration, system approval notifications and background SFTP uploads bound to validated source files.
-- **cloud-sync:** Select sync categories and include terminal macros and NyaScript in backups and encrypted synchronization.
+- **cloud-sync:** Select sync categories and include terminal macros and ZzClawScript in backups and encrypted synchronization.
 - **settings:** Add global settings search and session, global and system keyword-highlight rule levels, with editing, ordering and light/dark previews.
 
 ### Changed
@@ -328,7 +328,7 @@ preparing a release and keep their releases and sections in step.
 - Native RDP NLA fixes require component v1.2.4 or later; update it manually in Plugins if needed.
 - ET requires an Eternal Terminal server; Android terminal and screen mirroring still require ADB, and Windows embedded browsing requires WebView2.
 - Existing independent credentials and backups remain readable. Older versions without account-reference or group support must not edit unsupported linked credentials; missing accounts remain repairable.
-- Upgrade syncing devices before using new sync categories, macros or scripts. Older versions can preserve NyaScript documents and new literal-mode macros but cannot execute them. Stopping a script does not undo commands already sent or automatically send Ctrl+C.
+- Upgrade syncing devices before using new sync categories, macros or scripts. Older versions can preserve ZzClawScript documents and new literal-mode macros but cannot execute them. Stopping a script does not undo commands already sent or automatically send Ctrl+C.
 
 ## [2.0.9] - 2026-11-29
 

@@ -40,7 +40,7 @@ const sidebars: SidebarsConfig = {
       label: '效率与自动化',
       items: [
         'guide/quick-commands',
-        'guide/nyascript',
+        'guide/zzclawscript',
         'guide/ai-assistant',
         'guide/translation',
       ],

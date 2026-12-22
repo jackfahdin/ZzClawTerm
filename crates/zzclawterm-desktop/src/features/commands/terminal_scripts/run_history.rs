@@ -241,7 +241,7 @@ impl ScriptRunView {
         let mut text = String::new();
         let _ = writeln!(
             text,
-            "NyaScript run report\nRun: {}\nScript: {}\nTargets: {}",
+            "ZzClawScript run report\nRun: {}\nScript: {}\nTargets: {}",
             self.id, self.document_name, self.target_label
         );
         let started = time::OffsetDateTime::from(self.started_at)

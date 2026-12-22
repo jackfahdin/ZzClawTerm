@@ -272,7 +272,7 @@ mod tests {
         let raw = serde_json::json!({
             "id": "script", "name": "巡检", "version": 2,
             "description": "", "category_id": null,
-            "steps": [{"type": "script", "language": "nyascript", "language_version": 1,
+            "steps": [{"type": "script", "language": "zzclawscript", "language_version": 1,
                 "source": "let unfinished =", "future_source_field": {"keep": true}}],
             "future_document_field": [1, 2, 3]
         });

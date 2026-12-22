@@ -182,8 +182,8 @@ function CapabilitySection() {
     {
       icon: 'script',
       title: translate({message: '终端自动化'}),
-      description: translate({message: '用 NyaScript 调用连接、终端和凭据，运行交互式任务。'}),
-      to: '/docs/guide/nyascript',
+      description: translate({message: '用 ZzClawScript 调用连接、终端和凭据，运行交互式任务。'}),
+      to: '/docs/guide/zzclawscript',
     },
     {
       icon: 'translate',

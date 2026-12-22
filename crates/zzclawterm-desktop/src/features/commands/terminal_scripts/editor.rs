@@ -83,9 +83,9 @@ impl ZzClawTermApp {
         };
         let source = std::mem::take(source);
         let entity = cx.new(|cx| {
-            let mut editor = ZzClawDocumentEditorState::new_source(window, cx, source, "nyascript");
+            let mut editor = ZzClawDocumentEditorState::new_source(window, cx, source, "zzclawscript");
             editor.set_language_support(
-                "nyascript",
+                "zzclawscript",
                 super::editor_language::script_language_support(),
                 cx,
             );

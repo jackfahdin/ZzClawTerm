@@ -227,7 +227,7 @@ fn source_editor(
         let mut editor = ZzClawDocumentEditorState::new_source(window, cx, source.to_owned(), "plain");
         editor.set_read_only(true, cx);
         editor.set_language_support(
-            "nyascript",
+            "zzclawscript",
             super::editor_language::script_language_support(),
             cx,
         );

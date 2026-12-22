@@ -154,7 +154,7 @@ impl ZzClawTermApp {
                                 div()
                                     .text_xs()
                                     .font_weight(gpui::FontWeight::SEMIBOLD)
-                                    .child("NyaScript"),
+                                    .child("ZzClawScript"),
                             )
                             .child(
                                 div()
@@ -975,9 +975,9 @@ impl ZzClawTermApp {
         let picker = cx.prompt_for_new_path(
             self.runtime.config_dir(),
             Some(if report {
-                "nyascript-report.txt"
+                "zzclawscript-report.txt"
             } else {
-                "nyascript-run.txt"
+                "zzclawscript-run.txt"
             }),
         );
         let scheduler = self.blocking_jobs.clone();

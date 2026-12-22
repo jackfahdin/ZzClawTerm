@@ -1,4 +1,4 @@
-//! NyaScript language data adapted to the shared document editor boundary.
+//! ZzClawScript language data adapted to the shared document editor boundary.
 use std::{ops::Range, sync::Arc};
 
 use zzclawterm_automation_runtime::syntax::{

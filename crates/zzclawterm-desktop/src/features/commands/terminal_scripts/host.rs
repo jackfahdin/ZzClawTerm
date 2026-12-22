@@ -438,7 +438,7 @@ impl ZzClawTermApp {
     }
 
     fn arm_script_boundary(&mut self, operation: u64, session: &str) {
-        let token = format!("nyascript-{operation}");
+        let token = format!("zzclawscript-{operation}");
         self.commands
             .scripts
             .boundaries

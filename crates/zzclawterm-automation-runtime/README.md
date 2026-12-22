@@ -1,6 +1,6 @@
-# NyaScript runtime
+# ZzClawScript runtime
 
-This crate compiles and executes the limited NyaScript language. Its only
+This crate compiles and executes the limited ZzClawScript language. Its only
 workspace dependency is `zzclawterm-core`; it owns no transport, credentials,
 persistence, GPUI state, files, or external process execution.
 
@@ -31,7 +31,7 @@ a substitute. Regex matching observes currently received text, chooses the
 leftmost match, and breaks ties by pattern declaration order. Capture indices
 begin at zero for the first explicit group; the whole match is `result.text`.
 
-See the Chinese and English NyaScript user guides under `docs-site` for syntax
+See the Chinese and English ZzClawScript user guides under `docs-site` for syntax
 and limits. Tests compile every guide example and exercise streaming order,
 control flow, cancellation, structured tasks, pause, limits, secret boundaries,
 and worker admission. Runtime logs and errors have redacted `Debug`

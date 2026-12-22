@@ -460,9 +460,9 @@ fn stream_loss_and_overflow_are_fatal_and_never_match_queued_stale_data() {
 #[test]
 fn published_chinese_and_english_examples_compile_with_the_current_language() {
     for document in [
-        include_str!("../../../docs-site/docs/guide/nyascript.md"),
+        include_str!("../../../docs-site/docs/guide/zzclawscript.md"),
         include_str!(
-            "../../../docs-site/i18n/en/docusaurus-plugin-content-docs/current/guide/nyascript.md"
+            "../../../docs-site/i18n/en/docusaurus-plugin-content-docs/current/guide/zzclawscript.md"
         ),
     ] {
         // Exercise both checkout conventions on every platform.

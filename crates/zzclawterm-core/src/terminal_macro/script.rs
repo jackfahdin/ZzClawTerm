@@ -30,7 +30,7 @@ impl ScriptSource {
     pub fn new(source: String) -> Self {
         Self {
             kind: "script".into(),
-            language: "nyascript".into(),
+            language: "zzclawscript".into(),
             language_version: SCRIPT_LANGUAGE_VERSION,
             source,
         }
@@ -60,7 +60,7 @@ impl TerminalMacro {
         let script: ScriptSource =
             serde_json::from_value(self.steps[0].clone()).map_err(|_| MacroError::Unsupported)?;
         if script.kind != "script"
-            || script.language != "nyascript"
+            || script.language != "zzclawscript"
             || script.language_version != SCRIPT_LANGUAGE_VERSION
         {
             return Err(MacroError::Unsupported);

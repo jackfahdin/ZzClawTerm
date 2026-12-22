@@ -1,4 +1,4 @@
-//! Desktop ownership and host adapters for NyaScript runs.
+//! Desktop ownership and host adapters for ZzClawScript runs.
 use std::collections::{BTreeMap, HashMap, VecDeque};
 
 use futures::channel::oneshot;

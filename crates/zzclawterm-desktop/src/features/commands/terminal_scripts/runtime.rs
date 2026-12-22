@@ -53,7 +53,7 @@ impl ZzClawTermApp {
             None => Arc::<str>::from(
                 document
                     .script_source()
-                    .map_err(|_| "Invalid NyaScript document")?
+                    .map_err(|_| "Invalid ZzClawScript document")?
                     .source,
             ),
         };
