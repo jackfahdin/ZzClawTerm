@@ -1,4 +1,4 @@
-use nyaterm_core::ai::skills::{MAX_BYTES, Skill, valid_name};
+use zzclawterm_core::ai::skills::{MAX_BYTES, Skill, valid_name};
 use std::fs::{self, File};
 use std::io::{Read, Write};
 use std::path::Path;
@@ -118,7 +118,7 @@ pub(super) fn change(
 #[cfg(test)]
 mod tests {
     use super::{Error, change, scan};
-    use nyaterm_core::ai::skills::Skill;
+    use zzclawterm_core::ai::skills::Skill;
     use std::fs;
     #[test]
     fn writes_reject_conflicts_and_delete_only_the_document() {

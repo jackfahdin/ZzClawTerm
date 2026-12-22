@@ -2,14 +2,14 @@ use super::to_value;
 use crate::features::NyaTermApp;
 use crate::features::formatting::recent_terminal_output;
 use crate::features::mcp::server::rpc_failure;
-use nyaterm_core::capabilities::{CapabilityScopeSnapshot, CapabilitySession};
-use nyaterm_core::models::connection::{AiExecutionProfile, ConnectionType};
-use nyaterm_core::models::sessions::Group;
-use nyaterm_mcp_protocol::{
+use zzclawterm_core::capabilities::{CapabilityScopeSnapshot, CapabilitySession};
+use zzclawterm_core::models::connection::{AiExecutionProfile, ConnectionType};
+use zzclawterm_core::models::sessions::Group;
+use zzclawterm_mcp_protocol::{
     ConnectionListResult, ConnectionSummary, EnvironmentResult, RpcError, SessionGetResult,
     SessionSummary, TerminalRecentOutputResult,
 };
-use nyaterm_transport::SessionKind;
+use zzclawterm_transport::SessionKind;
 use serde_json::Value;
 use std::collections::{HashMap, HashSet};
 
@@ -48,7 +48,7 @@ impl NyaTermApp {
                     .flatten(),
                 terminal_state: extended.then(|| {
                     if self.session.is_disconnected(&session.id) {
-                        return nyaterm_mcp_protocol::TerminalAvailability::Disconnected;
+                        return zzclawterm_mcp_protocol::TerminalAvailability::Disconnected;
                     }
                     self.mcp
                         .capabilities
@@ -136,7 +136,7 @@ impl NyaTermApp {
                 .flatten(),
             terminal_state: extended.then(|| {
                 if self.session.is_disconnected(session_id) {
-                    return nyaterm_mcp_protocol::TerminalAvailability::Disconnected;
+                    return zzclawterm_mcp_protocol::TerminalAvailability::Disconnected;
                 }
                 self.mcp
                     .capabilities

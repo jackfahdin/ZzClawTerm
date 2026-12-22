@@ -1,7 +1,7 @@
 //! Device-local attachment bodies, intentionally absent from portable/sync exports.
 use std::collections::HashSet;
 
-use nyaterm_core::ai::{
+use zzclawterm_core::ai::{
     AiAttachment, AiMessage,
     attachments::{AttachmentContent, MAX_STORED_BYTES, validate_content},
 };
@@ -111,7 +111,7 @@ impl ConnectionStore {
             Err(error) => return Err(error.into()),
         };
         if let Some(bytes) = table.get(attachment.id.as_str())?
-            && bytes.value().len() <= nyaterm_core::ai::attachments::MAX_IMAGE_BYTES
+            && bytes.value().len() <= zzclawterm_core::ai::attachments::MAX_IMAGE_BYTES
         {
             attachment.content = Some(AttachmentContent(bytes.value().into()));
             if validate_content(&attachment).is_err() {
@@ -141,7 +141,7 @@ impl ConnectionStore {
 mod tests {
     use super::{BODIES, ConnectionStore};
     use crate::storage::tests::unique_temp_dir;
-    use nyaterm_core::ai::{AiAgentKind, AiSessionScope, attachments::prepared};
+    use zzclawterm_core::ai::{AiAgentKind, AiSessionScope, attachments::prepared};
     use redb::{ReadableDatabase, ReadableTableMetadata};
 
     #[test]
@@ -161,7 +161,7 @@ mod tests {
                         "session",
                         None,
                         String::new(),
-                        AiAgentKind::Nyaterm,
+                        AiAgentKind::ZzClawTerm,
                         AiSessionScope::default(),
                         Some("message".into()),
                         vec![original.clone()],
@@ -179,7 +179,7 @@ mod tests {
             );
             let snapshot = store
                 .build_raw_portable_snapshot(
-                    nyaterm_core::portable_snapshot::PortableSnapshotKind::Backup,
+                    zzclawterm_core::portable_snapshot::PortableSnapshotKind::Backup,
                     "fixture",
                     "test",
                 )
@@ -238,7 +238,7 @@ mod tests {
                     "session",
                     None,
                     "new text".into(),
-                    AiAgentKind::Nyaterm,
+                    AiAgentKind::ZzClawTerm,
                     AiSessionScope::default(),
                     None,
                     vec![attachment]
@@ -260,7 +260,7 @@ mod tests {
                 "session",
                 None,
                 "text".into(),
-                AiAgentKind::Nyaterm,
+                AiAgentKind::ZzClawTerm,
                 AiSessionScope::default(),
                 None,
                 vec![attachment.clone()],
@@ -310,7 +310,7 @@ mod tests {
                 "session",
                 None,
                 "text".into(),
-                AiAgentKind::Nyaterm,
+                AiAgentKind::ZzClawTerm,
                 AiSessionScope::default(),
                 None,
                 vec![attachment.clone()],
@@ -363,7 +363,7 @@ mod tests {
                 "session",
                 None,
                 "question".into(),
-                AiAgentKind::Nyaterm,
+                AiAgentKind::ZzClawTerm,
                 AiSessionScope::default(),
                 Some("user-1".into()),
                 vec![image.clone()],
@@ -374,7 +374,7 @@ mod tests {
                 "session",
                 None,
                 "edited question".into(),
-                AiAgentKind::Nyaterm,
+                AiAgentKind::ZzClawTerm,
                 AiSessionScope::default(),
                 Some("user-1".into()),
                 Vec::new(),

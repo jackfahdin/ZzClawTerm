@@ -1,7 +1,7 @@
 use crate::features::NyaTermApp;
 use crate::models::SettingsTab;
 use gpui::Context;
-use nyaterm_core::models::settings::action_layout::{ActionSurface, LayoutEdit};
+use zzclawterm_core::models::settings::action_layout::{ActionSurface, LayoutEdit};
 
 impl NyaTermApp {
     pub(in crate::features) fn edit_action_layout(

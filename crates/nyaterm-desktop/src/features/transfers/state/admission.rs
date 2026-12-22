@@ -171,7 +171,7 @@ impl TransferAdmission {
                         let _ = task.tx.unbounded_send(TransferJobResult {
                             id: id.clone(),
                             event: TransferJobEvent::Finished(Err(
-                                nyaterm_files::sftp::SFTP_TRANSFER_CANCELLED.into(),
+                                zzclawterm_files::sftp::SFTP_TRANSFER_CANCELLED.into(),
                             )),
                         });
                         remove.push(id.clone());
@@ -261,7 +261,7 @@ impl TransferAdmission {
                             let _ = tx.unbounded_send(TransferJobResult {
                                 id: failure_id,
                                 event: TransferJobEvent::Finished(Err(
-                                    nyaterm_files::sftp::SFTP_TRANSFER_CANCELLED.into(),
+                                    zzclawterm_files::sftp::SFTP_TRANSFER_CANCELLED.into(),
                                 )),
                             });
                             return;

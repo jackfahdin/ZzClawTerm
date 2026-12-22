@@ -3,9 +3,9 @@ use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitStatus, Stdio};
 
-use nyaterm_core::app_identity::AppFlavor;
-use nyaterm_core::secret::SecretString;
-use nyaterm_core::updater::{UpdatePackageKind, parse_current_version};
+use zzclawterm_core::app_identity::AppFlavor;
+use zzclawterm_core::secret::SecretString;
+use zzclawterm_core::updater::{UpdatePackageKind, parse_current_version};
 
 use crate::download::{InstallationTarget, verify_package_file};
 use crate::error::{UpdateError, UpdatePackageProblem};
@@ -57,14 +57,14 @@ fn program(name: &str) -> PathBuf {
 
 fn package_name(kind: UpdatePackageKind) -> &'static str {
     if kind == UpdatePackageKind::LinuxDebGlibc231 {
-        "nyaterm-compat"
+        "zzclawterm-compat"
     } else {
         AppFlavor::current().desktop_id()
     }
 }
 
 fn expected_executable(kind: UpdatePackageKind) -> PathBuf {
-    Path::new("/opt").join(package_name(kind)).join("nyaterm")
+    Path::new("/opt").join(package_name(kind)).join("zzclawterm")
 }
 
 pub fn detect_package(executable: &Path) -> Option<UpdatePackageKind> {
@@ -129,7 +129,7 @@ impl PreparedPackage {
             // The compat launcher supplies its private runtime environment.
             self.installation
                 .executable
-                .with_file_name("start-nyaterm.sh")
+                .with_file_name("start-zzclawterm.sh")
         } else {
             self.installation.executable.clone()
         }

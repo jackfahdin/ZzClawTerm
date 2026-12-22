@@ -1,5 +1,5 @@
 [package]
-name = "nyaterm-desktop"
+name = "zzclawterm-desktop"
 version.workspace = true
 edition.workspace = true
 authors.workspace = true
@@ -9,17 +9,17 @@ repository.workspace = true
 [dependencies]
 arboard = { version = "3.7", features = ["wayland-data-control"] }
 semver.workspace = true
-nyaterm-x11.workspace = true
-nyaterm-remote-monitor-gpui.workspace = true
-nyaterm-connections-gpui.workspace = true
-nyaterm-file-browser-gpui.workspace = true
-nyaterm-ai-gpui.workspace = true
-nyaterm-notes-gpui.workspace = true
-nyaterm-host-tools-gpui.workspace = true
-nyaterm-executor.workspace = true
-nyaterm-completion-runtime.workspace = true
-nyaterm-automation-runtime.workspace = true
-nyaterm-i18n.workspace = true
+zzclawterm-x11.workspace = true
+zzclawterm-remote-monitor-gpui.workspace = true
+zzclawterm-connections-gpui.workspace = true
+zzclawterm-file-browser-gpui.workspace = true
+zzclawterm-ai-gpui.workspace = true
+zzclawterm-notes-gpui.workspace = true
+zzclawterm-host-tools-gpui.workspace = true
+zzclawterm-executor.workspace = true
+zzclawterm-completion-runtime.workspace = true
+zzclawterm-automation-runtime.workspace = true
+zzclawterm-i18n.workspace = true
 tempfile.workspace = true
 anyhow.workspace = true
 base64.workspace = true
@@ -29,30 +29,30 @@ gpui.workspace = true
 hex.workspace = true
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "bmp", "webp", "ico"] }
 keyring.workspace = true
-nyaterm-ai-client.workspace = true
-nyaterm-agent-client.workspace = true
-nyaterm-cloud-storage.workspace = true
-nyaterm-core.workspace = true
-nyaterm-android.workspace = true
-nyaterm-mcp-protocol.workspace = true
-nyaterm-mcp-host.workspace = true
-nyaterm-browser.workspace = true
-nyaterm-otp.workspace = true
-nyaterm-preview.workspace = true
-nyaterm-translation-client.workspace = true
-nyaterm-plugin-host.workspace = true
-nyaterm-remote-desktop.workspace = true
-nyaterm-store.workspace = true
-nyaterm-sync.workspace = true
-nyaterm-terminal.workspace = true
-nyaterm-terminal-gpui.workspace = true
-nyaterm-terminal-runtime.workspace = true
-nyaterm-transport.workspace = true
-nyaterm-recording.workspace = true
-nyaterm-remote-ops.workspace = true
-nyaterm-files.workspace = true
-nyaterm-ui.workspace = true
-nyaterm-updater.workspace = true
+zzclawterm-ai-client.workspace = true
+zzclawterm-agent-client.workspace = true
+zzclawterm-cloud-storage.workspace = true
+zzclawterm-core.workspace = true
+zzclawterm-android.workspace = true
+zzclawterm-mcp-protocol.workspace = true
+zzclawterm-mcp-host.workspace = true
+zzclawterm-browser.workspace = true
+zzclawterm-otp.workspace = true
+zzclawterm-preview.workspace = true
+zzclawterm-translation-client.workspace = true
+zzclawterm-plugin-host.workspace = true
+zzclawterm-remote-desktop.workspace = true
+zzclawterm-store.workspace = true
+zzclawterm-sync.workspace = true
+zzclawterm-terminal.workspace = true
+zzclawterm-terminal-gpui.workspace = true
+zzclawterm-terminal-runtime.workspace = true
+zzclawterm-transport.workspace = true
+zzclawterm-recording.workspace = true
+zzclawterm-remote-ops.workspace = true
+zzclawterm-files.workspace = true
+zzclawterm-ui.workspace = true
+zzclawterm-updater.workspace = true
 regex.workspace = true
 rust-i18n.workspace = true
 rand.workspace = true
@@ -73,24 +73,24 @@ zeroize.workspace = true
 
 [dev-dependencies]
 async-io = "2"
-nyaterm-connections-gpui = { workspace = true, features = ["test-support"] }
-nyaterm-android = { workspace = true, features = ["test-support"] }
-nyaterm-agent-client = { workspace = true, features = ["test-support"] }
+zzclawterm-connections-gpui = { workspace = true, features = ["test-support"] }
+zzclawterm-android = { workspace = true, features = ["test-support"] }
+zzclawterm-agent-client = { workspace = true, features = ["test-support"] }
 gpui-kit-assets.workspace = true
-nyaterm-remote-monitor-gpui = { workspace = true, features = ["test-support"] }
-nyaterm-host-tools-gpui = { workspace = true, features = ["test-support"] }
-nyaterm-terminal-runtime = { workspace = true, features = ["test-support"] }
+zzclawterm-remote-monitor-gpui = { workspace = true, features = ["test-support"] }
+zzclawterm-host-tools-gpui = { workspace = true, features = ["test-support"] }
+zzclawterm-terminal-runtime = { workspace = true, features = ["test-support"] }
 russh.workspace = true
-nyaterm-recording = { workspace = true, features = ["test-support"] }
-nyaterm-cloud-storage = { workspace = true, features = ["test-support"] }
+zzclawterm-recording = { workspace = true, features = ["test-support"] }
+zzclawterm-cloud-storage = { workspace = true, features = ["test-support"] }
 tracing-subscriber.workspace = true
 gpui = { workspace = true, features = ["test-support", "profiler"] }
 gpui_platform = { workspace = true, features = ["test-support"] }
-nyaterm-core = { workspace = true, features = ["test-support"] }
+zzclawterm-core = { workspace = true, features = ["test-support"] }
 redb.workspace = true
 
 [target.'cfg(target_os = "windows")'.dependencies]
-nyaterm-windows-rdp.workspace = true
+zzclawterm-windows-rdp.workspace = true
 windows = { version = "0.62", features = [
     "Win32_Foundation", "Win32_Storage_EnhancedStorage", "Win32_Storage_FileSystem",
     "Win32_System_Com_StructuredStorage", "Win32_System_Variant",

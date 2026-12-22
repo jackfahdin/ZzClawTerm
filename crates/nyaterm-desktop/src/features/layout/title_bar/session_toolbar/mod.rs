@@ -5,8 +5,8 @@ mod view;
 mod tests;
 
 use gpui::{Context, Window};
-use nyaterm_core::models::ssh_runtime::SshRuntimeMode;
-use nyaterm_remote_desktop::{RdpDisplayMode, RemoteDesktopViewState};
+use zzclawterm_core::models::ssh_runtime::SshRuntimeMode;
+use zzclawterm_remote_desktop::{RdpDisplayMode, RemoteDesktopViewState};
 
 use crate::features::NyaTermApp;
 use crate::models::{HeaderStatusMode, SessionLaunchConfig, WorkspaceTabId};

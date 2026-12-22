@@ -23,7 +23,7 @@ def verify(directory: Path, records: Path, *, version: str, source_sha: str, run
     release_provenance.verify_v2(directory, records, source_sha, version, run_id, include_focal=True, repair=repair)
     release_channel.validate_candidate(directory, version)
     manifest = json.loads((directory / "latest.json").read_text(encoding="utf-8"))
-    with tempfile.TemporaryDirectory(prefix="nyaterm-candidate-signatures-") as folder:
+    with tempfile.TemporaryDirectory(prefix="zzclawterm-candidate-signatures-") as folder:
         public = Path(folder) / "public.key"
         public.write_bytes(PUBLIC_KEY_PATH.read_bytes())
         for platform, template in generate_release_metadata.updater_artifacts(version, include_focal=True).items():

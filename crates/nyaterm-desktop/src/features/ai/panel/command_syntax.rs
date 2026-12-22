@@ -101,7 +101,7 @@ impl AiPanel {
                 .into_iter()
                 .map(|command| {
                     let highlights =
-                        nyaterm_ui::document_syntax::command_highlights(&command, palette);
+                        zzclawterm_ui::document_syntax::command_highlights(&command, palette);
                     (command, CommandHighlights::from(highlights))
                 })
                 .collect::<Vec<_>>()

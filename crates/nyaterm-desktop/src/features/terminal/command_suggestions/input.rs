@@ -3,11 +3,11 @@ use super::diagnostics::CommandSuggestionInputTiming;
 use crate::features::NyaTermApp;
 use crate::terminal::terminal_byte_index_for_cell_col;
 use gpui::Context;
-use nyaterm_core::completion::types::{
+use zzclawterm_core::completion::types::{
     CompletionFillPolicy, CompletionMode, CompletionScope, ShellCommandContext, ShellDialect,
 };
-use nyaterm_core::terminal::editing::ShellLineEditing;
-use nyaterm_core::{TerminalInputState, terminal_input_tracker_below_min_chars};
+use zzclawterm_core::terminal::editing::ShellLineEditing;
+use zzclawterm_core::{TerminalInputState, terminal_input_tracker_below_min_chars};
 use std::time::Instant;
 /// True when `next` is `previous` plus characters typed at the end.
 pub(super) fn command_suggestion_draft_only_appended(previous: &str, next: &str) -> bool {
@@ -47,12 +47,12 @@ pub(super) fn command_history_input_update(
 ) -> Option<String> {
     let submitted = if text.contains('\r') || text.contains('\n') {
         let submitted =
-            nyaterm_core::terminal::input_tracker::get_tracked_submission_command(state);
+            zzclawterm_core::terminal::input_tracker::get_tracked_submission_command(state);
         (!submitted.is_empty()).then_some(submitted)
     } else {
         None
     };
-    nyaterm_core::terminal::input_tracker::apply_terminal_input_data_in_place(state, text);
+    zzclawterm_core::terminal::input_tracker::apply_terminal_input_data_in_place(state, text);
     submitted
 }
 
@@ -475,7 +475,7 @@ impl NyaTermApp {
             if let Some(dialect) = evidence.dialect {
                 context.dialect = dialect;
             } else if evidence.platform
-                == Some(nyaterm_core::action_links::ActionLinkPlatform::Posix)
+                == Some(zzclawterm_core::action_links::ActionLinkPlatform::Posix)
                 && matches!(
                     context.dialect,
                     ShellDialect::Cmd | ShellDialect::PowerShell
@@ -509,7 +509,7 @@ mod tests {
         command_suggestion_input_can_defer_refresh, command_suggestion_input_candidate_chars,
         command_suggestion_input_obvious_pager_prefix, terminal_line_prefix_for_cell_col,
     };
-    use nyaterm_core::{TerminalInputState, apply_terminal_input_data};
+    use zzclawterm_core::{TerminalInputState, apply_terminal_input_data};
     #[test]
     fn terminal_line_prefix_uses_terminal_cells_for_wide_chars() {
         assert_eq!(terminal_line_prefix_for_cell_col("界x", 0), "");

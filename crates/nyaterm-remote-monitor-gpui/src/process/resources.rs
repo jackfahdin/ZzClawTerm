@@ -1,7 +1,7 @@
 use gpui::{App, ClickEvent, IntoElement, SharedString, Window, div, prelude::*, px, rgb, svg};
 
-use nyaterm_ui::NyaTooltip;
-use nyaterm_ui::ThemePalette;
+use zzclawterm_ui::NyaTooltip;
+use zzclawterm_ui::ThemePalette;
 
 pub(crate) fn usage_color(palette: ThemePalette, ratio: f64) -> gpui::Hsla {
     if ratio >= 0.9 {

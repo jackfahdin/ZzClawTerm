@@ -6,7 +6,7 @@ NyaTerm Windows x64 诊断便携版 / Diagnostic portable build
 3. 分别测试：新建本地终端资产并保存；双击已经保存的本地终端连接。
    请记录触发步骤、大致时间、Shell 类型，以及是否修改过字体和显示缩放。
 4. 程序退出后，回传 data/crashes 下新生成的 panic-*.log，以及对应时段的
-   data/logs/nyaterm-diagnostics.*.jsonl 和 build-info.json。
+   data/logs/zzclawterm-diagnostics.*.jsonl 和 build-info.json。
    软件中的普通诊断导出不包含 panic 报告，请单独收集 data/crashes。
 5. 若默认设置不复现，再通过设置界面对照原来的字体和显示配置测试。
 

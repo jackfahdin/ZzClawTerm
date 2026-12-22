@@ -3,8 +3,8 @@ use std::fs::{self, File, OpenOptions};
 use std::io::Read as _;
 use std::path::{Path, PathBuf};
 
-use nyaterm_core::app_identity::AppFlavor;
-use nyaterm_core::data_directory::{DataDirectoryError, PreparedDatabaseRebuild};
+use zzclawterm_core::app_identity::AppFlavor;
+use zzclawterm_core::data_directory::{DataDirectoryError, PreparedDatabaseRebuild};
 use sha2::{Digest as _, Sha256};
 
 use crate::ConnectionStore;
@@ -266,12 +266,12 @@ fn rename_no_replace(from: &Path, to: &Path) -> std::io::Result<()> {
 #[cfg(test)]
 mod tests {
     use crate::data_directory::rebuild::rename_no_replace;
-    use nyaterm_core::test_support::TestTempDir;
+    use zzclawterm_core::test_support::TestTempDir;
     use std::fs;
 
     #[test]
     fn exclusive_rename_preserves_an_existing_archive_and_its_source() {
-        let root = TestTempDir::new("nyaterm-rebuild-archive-collision");
+        let root = TestTempDir::new("zzclawterm-rebuild-archive-collision");
         fs::create_dir_all(root.path()).unwrap();
         let source = root.join("source");
         let archive = root.join("archive");

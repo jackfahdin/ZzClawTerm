@@ -4,7 +4,7 @@
 use std::collections::{HashMap, HashSet};
 
 use gpui::{App, Bounds, DisplayId, Pixels, Point, Size, Window, WindowBounds, point, px, size};
-use nyaterm_core::WorkspaceId;
+use zzclawterm_core::WorkspaceId;
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 
 use super::window_state::{MainWindowPlacement, clamp_window_bounds};
@@ -279,7 +279,7 @@ mod tests {
         placement_near_release,
     };
     use gpui::{Bounds, DisplayId, WindowBounds, point, px, size};
-    use nyaterm_core::WorkspaceId;
+    use zzclawterm_core::WorkspaceId;
 
     fn source() -> TabDragSource {
         TabDragSource {

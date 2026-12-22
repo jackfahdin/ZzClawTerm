@@ -9,8 +9,8 @@ use super::{
     ConnectionStore, SETTINGS_AI_AUDIT, SETTINGS_AI_HISTORY, SETTINGS_TABLE, StorageError,
     merge_unknown_json, write_json_in_txn,
 };
-use nyaterm_core::ai::{normalize_ai_history_sessions, validate_ai_session_scope};
-use nyaterm_core::{
+use zzclawterm_core::ai::{normalize_ai_history_sessions, validate_ai_session_scope};
+use zzclawterm_core::{
     AiAgentKind, AiAuditFile, AiAuditLog, AiHistoryFile, AiMessage, AiMessageRole, AiSession,
     AiSessionBackendMetadata, AiSessionScope, AiSessionScopeType, AppendAiAuditRequest,
     now_rfc3339, trim_ai_audit, trim_ai_history, uuid,
@@ -82,7 +82,7 @@ impl ConnectionStore {
             session_id,
             connection_id,
             user_input,
-            AiAgentKind::Nyaterm,
+            AiAgentKind::ZzClawTerm,
             AiSessionScope::default(),
         )
     }
@@ -115,9 +115,9 @@ impl ConnectionStore {
         agent_kind: AiAgentKind,
         scope: AiSessionScope,
         message_id: Option<String>,
-        attachments: Vec<nyaterm_core::ai::AiAttachment>,
+        attachments: Vec<zzclawterm_core::ai::AiAttachment>,
     ) -> Result<(), StorageError> {
-        nyaterm_core::ai::attachments::validate_batch(&attachments)
+        zzclawterm_core::ai::attachments::validate_batch(&attachments)
             .map_err(|error| StorageError::InvalidData(error.to_string()))?;
         let now = now_rfc3339();
         let title = ai_session_title(if user_input.trim().is_empty() {
@@ -220,13 +220,13 @@ impl ConnectionStore {
             .ok_or_else(|| {
                 StorageError::InvalidData(format!("AI session {session_id} not found"))
             })?;
-        if !nyaterm_core::ai::external_agents::same_agent(&session.agent_kind, &agent_kind) {
+        if !zzclawterm_core::ai::external_agents::same_agent(&session.agent_kind, &agent_kind) {
             return Err(StorageError::InvalidData(
                 "External session belongs to another Agent instance".into(),
             ));
         }
         if let Some(binding) = &backend_metadata.external_binding
-            && (nyaterm_core::ai::external_agents::profile_id(&agent_kind)
+            && (zzclawterm_core::ai::external_agents::profile_id(&agent_kind)
                 != Some(binding.profile_id.as_str())
                 || binding.external_id != external_session_id
                 || binding.protocol != "acp_v1")
@@ -374,7 +374,7 @@ fn ai_session_title(user_input: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use nyaterm_core::{
+    use zzclawterm_core::{
         AiAgentKind, AiAuditFile, AiAuditLog, AiBackendKind, AiMessage, AiMessageRole,
         AiSessionBackendMetadata, AiSessionScope, AiSessionScopeType, AppendAiAuditRequest,
     };
@@ -583,7 +583,7 @@ mod tests {
                 "session-scope",
                 None,
                 "first".to_string(),
-                AiAgentKind::Nyaterm,
+                AiAgentKind::ZzClawTerm,
                 scope.clone(),
             )
             .expect("first message");
@@ -595,7 +595,7 @@ mod tests {
                     "session-scope",
                     None,
                     "wrong terminal".to_string(),
-                    AiAgentKind::Nyaterm,
+                    AiAgentKind::ZzClawTerm,
                     other_scope,
                 )
                 .is_err()
@@ -663,7 +663,7 @@ mod tests {
                 action: "generate_command".to_string(),
                 user_input: Some("list files".to_string()),
                 generated_command: Some("ls".to_string()),
-                risk_level: Some(nyaterm_core::RiskLevel::Low),
+                risk_level: Some(zzclawterm_core::RiskLevel::Low),
                 inserted_to_terminal: true,
                 executed: false,
                 blocked: false,
@@ -671,7 +671,7 @@ mod tests {
                 client: Some("fixture-client".to_string()),
                 capability: Some("terminal.execute".to_string()),
                 session_id: Some("session-1".to_string()),
-                permission_mode: Some(nyaterm_core::AiPermissionMode::Confirm),
+                permission_mode: Some(zzclawterm_core::AiPermissionMode::Confirm),
                 approval_decision: Some("allow_once".to_string()),
                 success: Some(true),
                 duration_ms: Some(42),
@@ -683,7 +683,7 @@ mod tests {
         assert_eq!(first.capability.as_deref(), Some("terminal.execute"));
         assert_eq!(
             first.permission_mode,
-            Some(nyaterm_core::AiPermissionMode::Confirm)
+            Some(zzclawterm_core::AiPermissionMode::Confirm)
         );
         assert_eq!(first.success, Some(true));
         assert_eq!(first.duration_ms, Some(42));
@@ -696,7 +696,7 @@ mod tests {
             action: "execute".to_string(),
             user_input: None,
             generated_command: None,
-            risk_level: Some(nyaterm_core::RiskLevel::Medium),
+            risk_level: Some(zzclawterm_core::RiskLevel::Medium),
             inserted_to_terminal: false,
             executed: true,
             blocked: false,
@@ -894,7 +894,7 @@ mod tests {
     }
     #[test]
     fn generic_acp_history_round_trips_without_becoming_codex() {
-        use nyaterm_core::ai::external_agents::ExternalSessionBinding;
+        use zzclawterm_core::ai::external_agents::ExternalSessionBinding;
         let dir = unique_temp_dir("generic-acp-history");
         let store = ConnectionStore::open(&dir).unwrap();
         let agent = AiAgentKind::Acp("custom".into());
@@ -908,7 +908,7 @@ mod tests {
             )
             .unwrap();
         let metadata = AiSessionBackendMetadata {
-            backend: nyaterm_core::AiBackendKind::Acp,
+            backend: zzclawterm_core::AiBackendKind::Acp,
             external_binding: Some(ExternalSessionBinding {
                 profile_id: "custom".into(),
                 protocol: "acp_v1".into(),
@@ -942,7 +942,7 @@ mod tests {
 
     #[test]
     fn acp_binding_preserves_legacy_history_and_rejects_another_instance() {
-        use nyaterm_core::ai::external_agents::ExternalSessionBinding;
+        use zzclawterm_core::ai::external_agents::ExternalSessionBinding;
         let dir = unique_temp_dir("acp-history-binding");
         let store = ConnectionStore::open(&dir).unwrap();
         store

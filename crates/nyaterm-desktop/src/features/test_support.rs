@@ -5,8 +5,8 @@ use gpui::{
     AppContext as _, Entity, InteractiveElement as _, IntoElement, ParentElement as _, Render,
     Styled as _, TestAppContext, VisualTestContext, div,
 };
-use nyaterm_core::{AiExecutionProfile, AppRuntime, RuntimeMode};
-use nyaterm_transport::{LocalSessionConfig, SshSessionConfig};
+use zzclawterm_core::{AiExecutionProfile, AppRuntime, RuntimeMode};
+use zzclawterm_transport::{LocalSessionConfig, SshSessionConfig};
 use std::path::Path;
 
 struct SessionFocusHost {
@@ -66,13 +66,13 @@ pub(crate) fn android_session_config_for_test(
         temporary: false,
         access: crate::models::session::AndroidSessionAccess::Adb(Box::new(
             crate::models::session::AdbSessionAccess {
-                binding: nyaterm_android::adb::client::DeviceBinding {
+                binding: zzclawterm_android::adb::client::DeviceBinding {
                     server: "127.0.0.1:1".parse().unwrap(),
                     serial: "synthetic".into(),
                     transport_id: Some(7),
                     generation: 1,
                 },
-                client: nyaterm_android::adb::client::AdbClient::new(
+                client: zzclawterm_android::adb::client::AdbClient::new(
                     "unused".into(),
                     "127.0.0.1:1".parse().unwrap(),
                 ),
@@ -80,7 +80,7 @@ pub(crate) fn android_session_config_for_test(
         )),
         name: "Android fixture".into(),
         device_key: "android-device".into(),
-        device: nyaterm_core::models::android::AdbDeviceSelector::Usb {
+        device: zzclawterm_core::models::android::AdbDeviceSelector::Usb {
             serial: "synthetic".into(),
         },
         directory: directory.into(),
@@ -109,7 +109,7 @@ pub(crate) fn app_with_visible_android_session(
         app.android.devices.insert(
             config.device_key.clone(),
             crate::features::android::DeviceLease {
-                files: std::sync::Arc::new(nyaterm_files::adb::AdbFileService::new(
+                files: std::sync::Arc::new(zzclawterm_files::adb::AdbFileService::new(
                     config.adb().expect("ADB session").binding.clone(),
                 )),
                 config: config.clone(),
@@ -121,7 +121,7 @@ pub(crate) fn app_with_visible_android_session(
             session_id.into(),
             crate::features::android::AndroidView {
                 device_key: config.device_key,
-                kind: nyaterm_core::models::android::AndroidViewKind::Shell,
+                kind: zzclawterm_core::models::android::AndroidViewKind::Shell,
             },
         );
     });
@@ -175,7 +175,7 @@ fn app_with_visible_session(
     cx.update_entity(&app, |app, _| {
         // Session lifecycle fixtures model an already acquired component. The
         // nonexistent helper prevents network/process work if a job escapes its gate.
-        app.plugins.native_launch_fixture = Some(nyaterm_core::plugins::native::NativeLaunch {
+        app.plugins.native_launch_fixture = Some(zzclawterm_core::plugins::native::NativeLaunch {
             executable: root.join("fixture-helper-does-not-exist"),
             root: root.to_path_buf(),
             lease: std::sync::Arc::new(()),
@@ -213,7 +213,7 @@ fn app_with_visible_session(
 pub(crate) fn editor_document(
     session: &str,
     path: &str,
-    display: nyaterm_core::InternalEditorDisplay,
+    display: zzclawterm_core::InternalEditorDisplay,
 ) -> crate::models::TransferEditorState {
     crate::models::TransferEditorState {
         encoding: Default::default(),
@@ -226,14 +226,14 @@ pub(crate) fn editor_document(
         content: "original".into(),
         search_query: String::new(),
         active_match: 0,
-        revision: Some(nyaterm_files::remote_file::RemoteTextRevision::from_bytes(
+        revision: Some(zzclawterm_files::remote_file::RemoteTextRevision::from_bytes(
             b"original",
-            nyaterm_files::remote_file::RemoteTextMetadata {
+            zzclawterm_files::remote_file::RemoteTextMetadata {
                 size: 8,
                 modified_at: Some(1),
             },
         )),
-        generation: nyaterm_files::remote_file::RemoteTextGeneration::next(),
+        generation: zzclawterm_files::remote_file::RemoteTextGeneration::next(),
         loading: false,
         saving: false,
         dirty: false,
@@ -255,18 +255,18 @@ mod tests {
 
     #[test]
     fn default_test_app_uses_in_memory_store_while_live_and_honors_preseeded_redb() {
-        let fresh = TestConfigDir::new("nyaterm-in-memory-app");
+        let fresh = TestConfigDir::new("zzclawterm-in-memory-app");
         {
             let mut cx = TestAppContext::single();
             let _cleanup = TestAppCleanup::new(&cx);
             let app = app_with_visible_local_session(&mut cx, fresh.path(), "s1");
             assert!(
-                !fresh.path().join("config/nyaterm.redb").exists(),
+                !fresh.path().join("config/zzclawterm.redb").exists(),
                 "fresh test app should keep its store in memory instead of writing redb"
             );
             let loaded = cx.read_entity(&app, |app, _| {
                 app.store_blocking_client()
-                    .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+                    .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                         store.load_app_settings_summary()
                     })
                     .expect("query in-memory test store")
@@ -274,9 +274,9 @@ mod tests {
             assert!(loaded.ui_font_size > 0);
         }
 
-        let seeded = TestConfigDir::new("nyaterm-preseeded-app");
+        let seeded = TestConfigDir::new("zzclawterm-preseeded-app");
         {
-            let store = nyaterm_store::ConnectionStore::open(seeded.path().join("config"))
+            let store = zzclawterm_store::ConnectionStore::open(seeded.path().join("config"))
                 .expect("seed disk store");
             let mut settings = store.load_app_settings_summary().expect("load settings");
             settings.ui_font_size = 23;

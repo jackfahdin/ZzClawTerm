@@ -20,9 +20,9 @@ use crate::models::{
 use crate::temporary_ssh_link::TemporaryLinkProtocol;
 use crate::test_support::{TestConfigDir, blocking_test_store};
 use gpui::{AppContext as _, TestAppContext};
-use nyaterm_core::AiExecutionProfile;
-use nyaterm_files::remote_file::{RemoteFileBackendPreference, RemoteFileBackendPreferenceStore};
-use nyaterm_transport::{
+use zzclawterm_core::AiExecutionProfile;
+use zzclawterm_files::remote_file::{RemoteFileBackendPreference, RemoteFileBackendPreferenceStore};
+use zzclawterm_transport::{
     LocalSessionConfig, SessionEvent, SessionKind, SessionManager, SshAgentPrompt,
     SshAgentPromptPhase, SshCredentialPrompt, SshCredentialPromptKind, SshCredentialPromptReason,
     SshHostKey, SshKeyboardInteractivePrompt, SshKeyboardInteractiveRequest, SshSessionConfig,
@@ -36,7 +36,7 @@ mod failure_page;
 
 #[test]
 fn host_key_prompt_accept_and_reject_restore_terminal_input_focus() {
-    let root = TestConfigDir::new("nyaterm-host-key-focus");
+    let root = TestConfigDir::new("zzclawterm-host-key-focus");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "terminal");
@@ -97,7 +97,7 @@ fn host_key_prompt_overlay_keeps_its_content_height() {
         }
     }
 
-    let root = TestConfigDir::new("nyaterm-host-key-layout");
+    let root = TestConfigDir::new("zzclawterm-host-key-layout");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "terminal");
@@ -134,7 +134,7 @@ fn host_key_prompt_overlay_keeps_its_content_height() {
 #[test]
 fn consuming_an_entire_sideband_prefix_keeps_ui_routing_after_the_drain_completes() {
     for prefix in [b":".as_slice(), b"*", b"::TRZ"] {
-        let root = TestConfigDir::new("nyaterm-sideband-prefix-routing");
+        let root = TestConfigDir::new("zzclawterm-sideband-prefix-routing");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "prefix-session");
@@ -217,7 +217,7 @@ fn failed_start(
 }
 
 fn ftp_launch_config(host: &str, port: u16, username: &str) -> SessionLaunchConfig {
-    let mut config = nyaterm_files::ftp::FtpConfig::new(host);
+    let mut config = zzclawterm_files::ftp::FtpConfig::new(host);
     config.port = port;
     SessionLaunchConfig::Ftp(FtpSessionConfig {
         name: "FTP".into(),
@@ -227,7 +227,7 @@ fn ftp_launch_config(host: &str, port: u16, username: &str) -> SessionLaunchConf
         initial_directory: String::new(),
         local_initial_directory: String::new(),
         config,
-        login: nyaterm_files::ftp::FtpLogin::anonymous(username),
+        login: zzclawterm_files::ftp::FtpLogin::anonymous(username),
     })
 }
 
@@ -248,7 +248,7 @@ fn record_ftp_failure(
 
 #[test]
 fn failed_ftp_retry_uses_edited_parameters_without_a_protocol_change() {
-    let root = TestConfigDir::new("nyaterm-failed-ftp-parameter-edit");
+    let root = TestConfigDir::new("zzclawterm-failed-ftp-parameter-edit");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "source");
@@ -299,7 +299,7 @@ fn failed_ftp_retry_uses_edited_parameters_without_a_protocol_change() {
 
 #[test]
 fn failed_ftp_retry_still_rejects_a_real_protocol_change() {
-    let root = TestConfigDir::new("nyaterm-failed-ftp-protocol-change");
+    let root = TestConfigDir::new("zzclawterm-failed-ftp-protocol-change");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "source");
@@ -338,7 +338,7 @@ fn failed_ftp_retry_still_rejects_a_real_protocol_change() {
 #[test]
 fn saved_failed_retry_rejects_deleted_and_changed_sources_without_a_built_config() {
     for changed_protocol in [false, true] {
-        let root = TestConfigDir::new("nyaterm-failed-retry-current-source");
+        let root = TestConfigDir::new("zzclawterm-failed-retry-current-source");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "source");
@@ -370,7 +370,7 @@ fn saved_failed_retry_rejects_deleted_and_changed_sources_without_a_built_config
 
 #[test]
 fn failed_retry_keeps_one_tab_and_preserves_presentation_on_preparation_failure() {
-    let root = TestConfigDir::new("nyaterm-failed-retry");
+    let root = TestConfigDir::new("zzclawterm-failed-retry");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "source");
@@ -417,8 +417,8 @@ fn failed_retry_keeps_one_tab_and_preserves_presentation_on_preparation_failure(
 fn failed_retry_replaces_the_moved_tab_on_success_with_a_fresh_attempt() {
     use crate::features::runtime_jobs::SessionStartSuccess;
     use crate::features::shell::session_tabs::SessionStripTabId;
-    use nyaterm_transport::SessionInfo;
-    let root = TestConfigDir::new("nyaterm-failed-retry-success");
+    use zzclawterm_transport::SessionInfo;
+    let root = TestConfigDir::new("zzclawterm-failed-retry-success");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "source");
@@ -491,7 +491,7 @@ fn failed_retry_replaces_the_moved_tab_on_success_with_a_fresh_attempt() {
 
 #[test]
 fn failed_retry_uses_current_saved_configuration_and_retains_deleted_sources() {
-    let root = TestConfigDir::new("nyaterm-failed-saved-retry");
+    let root = TestConfigDir::new("zzclawterm-failed-saved-retry");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "source");
@@ -504,7 +504,7 @@ fn failed_retry_uses_current_saved_configuration_and_retains_deleted_sources() {
             assert!(!app.session.start.has_pending());
 
             let connection =
-                serde_json::from_value::<nyaterm_core::SavedConnection>(serde_json::json!({
+                serde_json::from_value::<zzclawterm_core::SavedConnection>(serde_json::json!({
                     "id": "saved", "name": "updated", "type": "local_terminal", "shell_args": "'"
                 }))
                 .unwrap();
@@ -586,7 +586,7 @@ impl gpui::Render for StartupWorkspaceHost {
 fn grouped_connection_failure_and_retry_fill_and_center_in_the_content_area() {
     use gpui::px;
 
-    let root = TestConfigDir::new("nyaterm-startup-workspace-layout");
+    let root = TestConfigDir::new("zzclawterm-startup-workspace-layout");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "source");
@@ -669,7 +669,7 @@ fn switching_tabs_moves_the_highlight_without_shifting_tab_bounds() {
     use crate::features::test_support::editor_document;
     use crate::models::{QuickSwitchItem, WorkspaceTabId};
     use gpui::VisualTestContext;
-    use nyaterm_core::InternalEditorDisplay;
+    use zzclawterm_core::InternalEditorDisplay;
 
     let draw_and_assert =
         |cx: &mut VisualTestContext, selected: &'static str, unselected: &[&'static str]| {
@@ -686,7 +686,7 @@ fn switching_tabs_moves_the_highlight_without_shifting_tab_bounds() {
             }
         };
     for (grouped, editor) in [(false, false), (true, false), (true, true)] {
-        let root = TestConfigDir::new("nyaterm-startup-tab-selection");
+        let root = TestConfigDir::new("zzclawterm-startup-tab-selection");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "source");
@@ -783,7 +783,7 @@ fn switching_tabs_moves_the_highlight_without_shifting_tab_bounds() {
 
 #[test]
 fn failure_view_reconnect_button_retries_the_selected_request() {
-    let root = TestConfigDir::new("nyaterm-failure-button");
+    let root = TestConfigDir::new("zzclawterm-failure-button");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "source");
@@ -824,7 +824,7 @@ fn failure_view_reconnect_button_retries_the_selected_request() {
 fn real_failed_tabs_drag_both_directions_cancel_and_never_detach() {
     use crate::app_shell::{AppShellStartup, DesktopController};
     use gpui::{MouseButton, point, px};
-    use nyaterm_core::{AppRuntime, RuntimeMode};
+    use zzclawterm_core::{AppRuntime, RuntimeMode};
     for (failed_source, action) in [
         (true, "commit"),
         (false, "commit"),
@@ -832,8 +832,8 @@ fn real_failed_tabs_drag_both_directions_cancel_and_never_detach() {
         (true, "close"),
         (true, "outside"),
     ] {
-        let root = TestConfigDir::new("nyaterm-failure-drag");
-        let controller_root = TestConfigDir::new("nyaterm-failure-drag-controller");
+        let root = TestConfigDir::new("zzclawterm-failure-drag");
+        let controller_root = TestConfigDir::new("zzclawterm-failure-drag-controller");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let runtime = AppRuntime::from_parts_for_test(
@@ -941,7 +941,7 @@ fn real_failed_tabs_drag_both_directions_cancel_and_never_detach() {
 fn mixed_failed_pending_editor_and_session_tabs_keep_dragged_order_on_completion() {
     use crate::features::shell::session_tabs::SessionStripTabId;
     use crate::models::{TerminalWindowNode, WorkspaceTabId};
-    let root = TestConfigDir::new("nyaterm-failed-order");
+    let root = TestConfigDir::new("zzclawterm-failed-order");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "a");
@@ -951,7 +951,7 @@ fn mixed_failed_pending_editor_and_session_tabs_keep_dragged_order_on_completion
         let document = crate::features::test_support::editor_document(
             "a",
             "/editor.txt",
-            nyaterm_core::InternalEditorDisplay::Workspace,
+            zzclawterm_core::InternalEditorDisplay::Workspace,
         );
         let editor = WorkspaceTabId::Editor(document.id.clone()).layout_key();
         app.transfer.open_editor_tab(document);
@@ -1089,8 +1089,8 @@ fn session_metadata(name: &str, multiplex_key: Option<&str>) -> SessionRuntimeMe
     }
 }
 
-fn rdp_session_config(name: &str) -> nyaterm_remote_desktop::RdpSessionConfig {
-    nyaterm_remote_desktop::RdpSessionConfig {
+fn rdp_session_config(name: &str) -> zzclawterm_remote_desktop::RdpSessionConfig {
+    zzclawterm_remote_desktop::RdpSessionConfig {
         relay: None,
         backend: Default::default(),
         windows_authentication: None,
@@ -1189,7 +1189,7 @@ fn credential_prompt_state(id: &str) -> CredentialPromptState {
 /// explicitly. Without this the second prompt of a pair never appears.
 #[test]
 fn resolving_a_prompt_wakes_the_activation_pass() {
-    let test_dir = TestConfigDir::new("nyaterm-session-state-test");
+    let test_dir = TestConfigDir::new("zzclawterm-session-state-test");
     let cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let mut prompts = prompt_state(&cx, test_dir.path());
@@ -1225,7 +1225,7 @@ fn resolving_a_prompt_wakes_the_activation_pass() {
 
 #[test]
 fn credential_prompt_owner_isolates_input_and_clears_focus_on_take() {
-    let test_dir = TestConfigDir::new("nyaterm-session-state-test");
+    let test_dir = TestConfigDir::new("zzclawterm-session-state-test");
     let cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let mut prompts = prompt_state(&cx, test_dir.path());
@@ -1253,7 +1253,7 @@ fn credential_prompt_owner_isolates_input_and_clears_focus_on_take() {
 
 #[test]
 fn mismatched_host_key_resolution_preserves_active_prompt() {
-    let test_dir = TestConfigDir::new("nyaterm-session-state-test");
+    let test_dir = TestConfigDir::new("zzclawterm-session-state-test");
     let cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let mut prompts = prompt_state(&cx, test_dir.path());
@@ -1287,7 +1287,7 @@ fn mismatched_host_key_resolution_preserves_active_prompt() {
 
 #[test]
 fn mismatched_agent_resolution_preserves_active_prompt() {
-    let test_dir = TestConfigDir::new("nyaterm-session-state-test");
+    let test_dir = TestConfigDir::new("zzclawterm-session-state-test");
     let cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let mut prompts = prompt_state(&cx, test_dir.path());
@@ -1341,7 +1341,7 @@ fn mismatched_agent_resolution_preserves_active_prompt() {
 /// for up to that period.
 #[test]
 fn totp_clock_sleeps_to_the_next_step_boundary() {
-    let test_dir = TestConfigDir::new("nyaterm-session-state-test");
+    let test_dir = TestConfigDir::new("zzclawterm-session-state-test");
     let cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let mut prompts = prompt_state(&cx, test_dir.path());
@@ -1361,7 +1361,7 @@ fn totp_clock_sleeps_to_the_next_step_boundary() {
 /// No prompt showing a TOTP code means no clock at all.
 #[test]
 fn no_totp_clock_without_a_code_on_screen() {
-    let test_dir = TestConfigDir::new("nyaterm-session-state-test");
+    let test_dir = TestConfigDir::new("zzclawterm-session-state-test");
     let cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let mut prompts = prompt_state(&cx, test_dir.path());
@@ -1425,7 +1425,7 @@ fn totp_prompt_for_test(period: u64) -> KeyboardInteractivePromptState {
 
 #[test]
 fn otp_missing_entry_preserves_manual_timing_but_clears_refresh_timing() {
-    let test_dir = TestConfigDir::new("nyaterm-session-state-test");
+    let test_dir = TestConfigDir::new("zzclawterm-session-state-test");
     let cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let mut prompts = prompt_state(&cx, test_dir.path());
@@ -1492,7 +1492,7 @@ fn otp_missing_entry_preserves_manual_timing_but_clears_refresh_timing() {
 
 #[test]
 fn session_state_owns_live_runtime_and_initializes_transient_state() {
-    let test_dir = TestConfigDir::new("nyaterm-session-state-test");
+    let test_dir = TestConfigDir::new("zzclawterm-session-state-test");
     let cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let focus = || cx.update(|cx| cx.focus_handle());
@@ -1669,7 +1669,7 @@ fn session_state_owns_live_runtime_and_initializes_transient_state() {
 
 #[test]
 fn session_catalog_registration_and_reordering_stay_synchronized() {
-    let test_dir = TestConfigDir::new("nyaterm-session-state-test");
+    let test_dir = TestConfigDir::new("zzclawterm-session-state-test");
     let cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let mut sessions = session_state(&cx, test_dir.path());
@@ -1701,8 +1701,8 @@ fn session_catalog_registration_and_reordering_stay_synchronized() {
 
 #[test]
 fn transferring_split_session_catalog_preserves_order_metadata_and_pending_events() {
-    let test_dir = TestConfigDir::new("nyaterm-session-transfer-test");
-    let target_dir = TestConfigDir::new("nyaterm-session-transfer-target-test");
+    let test_dir = TestConfigDir::new("zzclawterm-session-transfer-test");
+    let target_dir = TestConfigDir::new("zzclawterm-session-transfer-target-test");
     let cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let mut source = session_state(&cx, test_dir.path());
@@ -1740,7 +1740,7 @@ fn transferring_split_session_catalog_preserves_order_metadata_and_pending_event
     );
     source.extend_pending_events([SessionEvent::Notice {
         session_id: "leaf".into(),
-        notice: nyaterm_transport::session_notice::SessionNotice::TmuxPaneCloseFailed,
+        notice: zzclawterm_transport::session_notice::SessionNotice::TmuxPaneCloseFailed,
     }]);
     source.extend_pending_events([SessionEvent::CwdChanged {
         session_id: "leaf".into(),
@@ -1820,7 +1820,7 @@ fn transferring_split_session_catalog_preserves_order_metadata_and_pending_event
 
 #[test]
 fn command_history_pending_submissions_are_session_local_and_reset_on_reconnect() {
-    let dir = TestConfigDir::new("nyaterm-history-session-lifecycle");
+    let dir = TestConfigDir::new("zzclawterm-history-session-lifecycle");
     let cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let mut sessions = session_state(&cx, dir.path());
@@ -1864,7 +1864,7 @@ fn command_history_pending_submissions_are_session_local_and_reset_on_reconnect(
 fn deleting_history_keeps_late_reports_from_restoring_the_command() {
     use super::CommandHistoryLearning;
 
-    let dir = TestConfigDir::new("nyaterm-history-delete-pending");
+    let dir = TestConfigDir::new("zzclawterm-history-delete-pending");
     let cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let mut sessions = session_state(&cx, dir.path());
@@ -1882,7 +1882,7 @@ fn deleting_history_keeps_late_reports_from_restoring_the_command() {
 
 #[test]
 fn session_catalog_inserts_out_of_order_completions_at_reserved_positions() {
-    let test_dir = TestConfigDir::new("nyaterm-session-state-test");
+    let test_dir = TestConfigDir::new("zzclawterm-session-state-test");
     let cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let mut sessions = session_state(&cx, test_dir.path());
@@ -1919,7 +1919,7 @@ fn session_catalog_inserts_out_of_order_completions_at_reserved_positions() {
 
 #[test]
 fn session_catalog_keeps_existing_tabs_before_reserved_appends() {
-    let test_dir = TestConfigDir::new("nyaterm-session-state-test");
+    let test_dir = TestConfigDir::new("zzclawterm-session-state-test");
     let cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let mut sessions = session_state(&cx, test_dir.path());
@@ -1949,7 +1949,7 @@ fn session_catalog_keeps_existing_tabs_before_reserved_appends() {
 
 #[test]
 fn session_catalog_owns_presentation_and_active_history_queries() {
-    let test_dir = TestConfigDir::new("nyaterm-session-state-test");
+    let test_dir = TestConfigDir::new("zzclawterm-session-state-test");
     let cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let mut sessions = session_state(&cx, test_dir.path());
@@ -2019,7 +2019,7 @@ fn session_catalog_owns_presentation_and_active_history_queries() {
 
 #[test]
 fn active_session_selection_derives_configuration_from_the_catalog() {
-    let test_dir = TestConfigDir::new("nyaterm-session-state-test");
+    let test_dir = TestConfigDir::new("zzclawterm-session-state-test");
     let cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let mut sessions = session_state(&cx, test_dir.path());
@@ -2067,7 +2067,7 @@ fn active_session_selection_derives_configuration_from_the_catalog() {
 
 #[test]
 fn session_disconnect_transition_is_idempotent() {
-    let test_dir = TestConfigDir::new("nyaterm-session-state-test");
+    let test_dir = TestConfigDir::new("zzclawterm-session-state-test");
     let cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let mut sessions = session_state(&cx, test_dir.path());
@@ -2095,7 +2095,7 @@ fn session_disconnect_transition_is_idempotent() {
 
 #[test]
 fn disconnected_tabs_do_not_block_configuration_replacement() {
-    let test_dir = TestConfigDir::new("nyaterm-session-state-test");
+    let test_dir = TestConfigDir::new("zzclawterm-session-state-test");
     let cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let mut sessions = session_state(&cx, test_dir.path());
@@ -2124,7 +2124,7 @@ fn disconnected_tabs_do_not_block_configuration_replacement() {
 
 #[test]
 fn remote_file_service_requires_live_multiplex_for_session_scoped_ssh() {
-    let test_dir = TestConfigDir::new("nyaterm-session-state-test");
+    let test_dir = TestConfigDir::new("zzclawterm-session-state-test");
     let cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let mut sessions = session_state(&cx, test_dir.path());
@@ -2152,7 +2152,7 @@ fn remote_file_service_requires_live_multiplex_for_session_scoped_ssh() {
 
 #[test]
 fn reconnect_presentation_migration_preserves_destination_overrides() {
-    let test_dir = TestConfigDir::new("nyaterm-session-state-test");
+    let test_dir = TestConfigDir::new("zzclawterm-session-state-test");
     let cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let mut sessions = session_state(&cx, test_dir.path());
@@ -2188,7 +2188,7 @@ fn reconnect_presentation_migration_preserves_destination_overrides() {
 
 #[test]
 fn provisional_reconnect_keeps_one_visible_tab_until_replacement() {
-    let test_dir = TestConfigDir::new("nyaterm-session-state-test");
+    let test_dir = TestConfigDir::new("zzclawterm-session-state-test");
     let cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let mut sessions = session_state(&cx, test_dir.path());
@@ -2205,7 +2205,7 @@ fn provisional_reconnect_keeps_one_visible_tab_until_replacement() {
 
 #[test]
 fn removing_session_catalog_clears_all_session_scoped_entries() {
-    let test_dir = TestConfigDir::new("nyaterm-session-state-test");
+    let test_dir = TestConfigDir::new("zzclawterm-session-state-test");
     let cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let mut sessions = session_state(&cx, test_dir.path());
@@ -2254,7 +2254,7 @@ fn removing_session_catalog_clears_all_session_scoped_entries() {
 
 #[test]
 fn closing_the_active_session_hands_over_to_the_most_recent_visit() {
-    let test_dir = TestConfigDir::new("nyaterm-session-state-test");
+    let test_dir = TestConfigDir::new("zzclawterm-session-state-test");
     let cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let mut sessions = session_state(&cx, test_dir.path());
@@ -2298,7 +2298,7 @@ fn closing_the_active_session_hands_over_to_the_most_recent_visit() {
 
 #[test]
 fn session_handover_falls_back_to_tab_order_without_activation_history() {
-    let test_dir = TestConfigDir::new("nyaterm-session-state-test");
+    let test_dir = TestConfigDir::new("zzclawterm-session-state-test");
     let cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let mut sessions = session_state(&cx, test_dir.path());
@@ -2320,7 +2320,7 @@ fn session_handover_falls_back_to_tab_order_without_activation_history() {
 
 #[test]
 fn tab_lock_and_drag_state_have_single_owner() {
-    let test_dir = TestConfigDir::new("nyaterm-session-state-test");
+    let test_dir = TestConfigDir::new("zzclawterm-session-state-test");
     let cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let mut sessions = session_state(&cx, test_dir.path());
@@ -2345,7 +2345,7 @@ fn tab_lock_and_drag_state_have_single_owner() {
 
 #[test]
 fn closing_a_split_root_can_migrate_logical_tab_presentation() {
-    let test_dir = TestConfigDir::new("nyaterm-session-state-test");
+    let test_dir = TestConfigDir::new("zzclawterm-session-state-test");
     let cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let mut sessions = session_state(&cx, test_dir.path());
@@ -2366,7 +2366,7 @@ fn closing_a_split_root_can_migrate_logical_tab_presentation() {
 
 #[test]
 fn tab_group_reorder_moves_split_sessions_as_one_block() {
-    let test_dir = TestConfigDir::new("nyaterm-session-state-test");
+    let test_dir = TestConfigDir::new("zzclawterm-session-state-test");
     let cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let mut sessions = session_state(&cx, test_dir.path());
@@ -2593,7 +2593,7 @@ fn session_start_success_and_workspace_split_are_single_owner_transitions() {
 #[test]
 fn saved_android_preparation_matches_requested_view_and_runtime_ai_profile() {
     use super::start::SavedConnectionStartOptions;
-    use nyaterm_core::models::android::AndroidViewKind;
+    use zzclawterm_core::models::android::AndroidViewKind;
 
     let saved = serde_json::from_value(serde_json::json!({
         "id": "android", "name": "Android", "type": "adb",
@@ -2710,7 +2710,7 @@ fn operation_liveness_is_not_kept_alive_by_another_start_from_the_same_saved_con
 
 #[test]
 fn saved_ssh_mode_survives_failure_before_config_build_and_retry_preparation() {
-    use nyaterm_core::models::ssh_runtime::SshRuntimeMode;
+    use zzclawterm_core::models::ssh_runtime::SshRuntimeMode;
 
     for mode in [SshRuntimeMode::Terminal, SshRuntimeMode::Sftp] {
         let mut starts = SessionStartFeatureState::new();
@@ -2840,8 +2840,8 @@ fn closing_pending_starts_preserves_non_reconnect_and_failed_fallback_order() {
 fn moved_ssh_connection_survives_source_shutdown_and_repeated_transfers() {
     use std::sync::atomic::{AtomicUsize, Ordering};
 
-    let source_dir = TestConfigDir::new("nyaterm-ssh-move-source");
-    let target_dir = TestConfigDir::new("nyaterm-ssh-move-target");
+    let source_dir = TestConfigDir::new("zzclawterm-ssh-move-source");
+    let target_dir = TestConfigDir::new("zzclawterm-ssh-move-target");
     let cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let mut source = session_state(&cx, source_dir.path());
@@ -2895,8 +2895,8 @@ fn moved_ssh_connection_survives_source_shutdown_and_repeated_transfers() {
 fn closing_and_disconnecting_sessions_in_other_windows_release_only_their_leases() {
     use std::sync::atomic::{AtomicUsize, Ordering};
 
-    let source_dir = TestConfigDir::new("nyaterm-ssh-shared-source");
-    let target_dir = TestConfigDir::new("nyaterm-ssh-shared-target");
+    let source_dir = TestConfigDir::new("zzclawterm-ssh-shared-source");
+    let target_dir = TestConfigDir::new("zzclawterm-ssh-shared-target");
     let cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let mut source = session_state(&cx, source_dir.path());
@@ -2939,7 +2939,7 @@ fn closing_and_disconnecting_sessions_in_other_windows_release_only_their_leases
 
 #[test]
 fn window_shutdown_marks_pending_starts_cancelled_before_late_results_arrive() {
-    let dir = TestConfigDir::new("nyaterm-late-start-shutdown");
+    let dir = TestConfigDir::new("zzclawterm-late-start-shutdown");
     let cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let mut sessions = session_state(&cx, dir.path());
@@ -2959,7 +2959,7 @@ fn window_shutdown_marks_pending_starts_cancelled_before_late_results_arrive() {
 fn reconnect_releases_old_lease_without_disconnecting_shared_sibling_or_replacement() {
     use std::sync::atomic::{AtomicUsize, Ordering};
 
-    let dir = TestConfigDir::new("nyaterm-ssh-reconnect-leases");
+    let dir = TestConfigDir::new("zzclawterm-ssh-reconnect-leases");
     let cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let mut sessions = session_state(&cx, dir.path());
@@ -3004,7 +3004,7 @@ fn telnet_reconnect_request_retains_custom_keepalive_through_event_routing() {
     let mut request = pending("Telnet reconnect");
     request.reconnect_session_id = Some("old-telnet".into());
     request.launch_config = Some(SessionLaunchConfig::Telnet(
-        nyaterm_transport::TelnetSessionConfig {
+        zzclawterm_transport::TelnetSessionConfig {
             keep_alive_interval_secs: 45,
             ..Default::default()
         },
@@ -3026,20 +3026,20 @@ fn telnet_reconnect_request_retains_custom_keepalive_through_event_routing() {
 
 #[test]
 fn zmodem_spawn_failure_preserves_ui_pending_and_bridge_consumer() {
-    let root = TestConfigDir::new("nyaterm-zmodem-spawn-failure");
+    let root = TestConfigDir::new("zzclawterm-zmodem-spawn-failure");
     let cx = TestAppContext::single();
     let mut state = session_state(&cx, root.path());
     state.extend_pending_events([SessionEvent::Output {
         session_id: "z".into(),
         data: b"pending".to_vec(),
     }]);
-    let _failure = nyaterm_core::runtime::worker::fail_after(0);
+    let _failure = zzclawterm_core::runtime::worker::fail_after(0);
     assert!(
         state
             .start_zmodem_runtime(
                 "z",
-                nyaterm_transport::ZmodemTransfer::new(
-                    nyaterm_transport::ZmodemDirection::Download,
+                zzclawterm_transport::ZmodemTransfer::new(
+                    zzclawterm_transport::ZmodemDirection::Download,
                     &[]
                 )
             )
@@ -3053,7 +3053,7 @@ fn zmodem_spawn_failure_preserves_ui_pending_and_bridge_consumer() {
 
 #[test]
 fn zmodem_handoff_preserves_ui_then_bridge_order_and_other_sessions() {
-    let root = TestConfigDir::new("nyaterm-zmodem-handoff-order");
+    let root = TestConfigDir::new("zzclawterm-zmodem-handoff-order");
     let cx = TestAppContext::single();
     let mut state = session_state(&cx, root.path());
     state.extend_pending_events([
@@ -3073,8 +3073,8 @@ fn zmodem_handoff_preserves_ui_then_bridge_order_and_other_sessions() {
     let worker = state
         .start_zmodem_runtime(
             "z",
-            nyaterm_transport::ZmodemTransfer::new(
-                nyaterm_transport::ZmodemDirection::Download,
+            zzclawterm_transport::ZmodemTransfer::new(
+                zzclawterm_transport::ZmodemDirection::Download,
                 &[],
             ),
         )
@@ -3109,11 +3109,11 @@ mod tab_actions;
 
 #[test]
 fn independent_rdp_instances_can_reference_the_same_saved_connection() {
-    let root = TestConfigDir::new("nyaterm-rdp-multiple-instances");
+    let root = TestConfigDir::new("zzclawterm-rdp-multiple-instances");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let first = app_with_visible_local_session(&mut cx, root.path(), "local");
-    let other_root = TestConfigDir::new("nyaterm-rdp-other-window");
+    let other_root = TestConfigDir::new("zzclawterm-rdp-other-window");
     let second = app_with_visible_local_session(&mut cx, other_root.path(), "other");
     first.update(&mut cx, |app, _| {
         app.session
@@ -3134,13 +3134,13 @@ fn independent_rdp_instances_can_reference_the_same_saved_connection() {
 
 #[test]
 fn serial_occupancy_tracks_live_and_pending_sessions_without_discovery() {
-    let root = TestConfigDir::new("nyaterm-serial-occupancy");
+    let root = TestConfigDir::new("zzclawterm-serial-occupancy");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "live");
     app.update(&mut cx, |app, _| {
         let serial_config = |port: &str| {
-            SessionLaunchConfig::Serial(nyaterm_transport::SerialSessionConfig {
+            SessionLaunchConfig::Serial(zzclawterm_transport::SerialSessionConfig {
                 port_name: port.into(),
                 ..Default::default()
             })
@@ -3185,16 +3185,16 @@ fn serial_occupancy_tracks_live_and_pending_sessions_without_discovery() {
 
 #[test]
 fn et_auxiliary_candidates_and_metadata_follow_terminal_lifetime() {
-    let root = TestConfigDir::new("nyaterm-et-auxiliary-state");
+    let root = TestConfigDir::new("zzclawterm-et-auxiliary-state");
     let cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let mut sessions = session_state(&cx, root.path());
     let mut metadata = session_metadata("ET", Some("et-ssh"));
-    let mut config = nyaterm_transport::et::EtSessionConfig::default();
+    let mut config = zzclawterm_transport::et::EtSessionConfig::default();
     config.ssh.name = "ET".into();
     config.ssh.encoding = "GBK".into();
     metadata.launch_config = SessionLaunchConfig::Et(Box::new(config));
-    let saved: nyaterm_core::SavedConnection =
+    let saved: zzclawterm_core::SavedConnection =
         serde_json::from_value(serde_json::json!({"name":"ET","type":"et","host":"host"})).unwrap();
     assert!(metadata.launch_config.matches_saved_protocol(&saved.config));
     assert_eq!(metadata.launch_config.encoding(), Some("GBK"));
@@ -3212,7 +3212,7 @@ fn et_auxiliary_candidates_and_metadata_follow_terminal_lifetime() {
 #[test]
 fn deleted_automatic_history_is_not_restored_by_delayed_original_or_wrapper_reports() {
     use super::command_history::{CommandHistoryLearning, CommandHistorySource};
-    let dir = TestConfigDir::new("nyaterm-automatic-history-delete");
+    let dir = TestConfigDir::new("zzclawterm-automatic-history-delete");
     let cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let mut sessions = session_state(&cx, dir.path());

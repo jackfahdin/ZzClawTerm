@@ -3,7 +3,7 @@ use super::{
     TranscriptInvalidation, TranscriptView,
 };
 use crate::presentation::{AiAgentStepView, AiResponsePhase};
-use nyaterm_core::ai::{AiAgentStepStatus, AiCommandCard, AiMessage, AiMessageRole, RiskLevel};
+use zzclawterm_core::ai::{AiAgentStepStatus, AiCommandCard, AiMessage, AiMessageRole, RiskLevel};
 use std::sync::Arc;
 
 #[derive(Clone, Default)]
@@ -334,7 +334,7 @@ fn standalone_tools_and_failures_are_visible_without_internal_progress_rows() {
 fn successful_plan_updates_leave_the_plan_header_without_an_empty_activity_message() {
     use crate::presentation::AiAgentStepKind;
     use crate::transcript::{AiActivitySummary, NativeRunSummary};
-    use nyaterm_core::ai::harness::{AgentPlan, AgentPlanTask, AgentRunStatus, AgentTaskStatus};
+    use zzclawterm_core::ai::harness::{AgentPlan, AgentPlanTask, AgentRunStatus, AgentTaskStatus};
 
     let mut messages: Vec<_> = (0..3).map(transcript_message).collect();
     Arc::make_mut(&mut messages[1]).role = AiMessageRole::Assistant;
@@ -527,7 +527,7 @@ fn activity_summary_counts_visible_tools_once_without_internal_progress() {
 #[test]
 fn activity_filter_preserves_narration_reasoning_and_attachment_only_messages() {
     use crate::presentation::AiAgentStepKind;
-    use nyaterm_core::ai::AiAttachment;
+    use zzclawterm_core::ai::AiAttachment;
     for payload in 0..3 {
         let mut messages: Vec<_> = (0..2).map(transcript_message).collect();
         let assistant = Arc::make_mut(&mut messages[1]);

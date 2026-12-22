@@ -2,7 +2,7 @@ use std::time::{Duration, Instant};
 
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD as BASE64_STANDARD;
-use nyaterm_terminal::cwd::parse_windows_directory;
+use zzclawterm_terminal::cwd::parse_windows_directory;
 use russh::{ChannelMsg, client};
 
 #[cfg(test)]
@@ -342,7 +342,7 @@ pub(super) async fn upload_integration_script(
     script: Vec<u8>,
     mut cancel: tokio::sync::oneshot::Receiver<()>,
 ) -> ScriptUploadOutcome {
-    let remote_dir = format!("/tmp/.nyaterm_inj_{}", uuid::Uuid::new_v4().simple());
+    let remote_dir = format!("/tmp/.zzclawterm_inj_{}", uuid::Uuid::new_v4().simple());
     let remote_path = format!("{remote_dir}/script.sh");
     let deadline = tokio::time::Instant::now() + SSH_INJECTION_UPLOAD_TIMEOUT;
 
@@ -597,8 +597,8 @@ pub(super) fn prepare_shell_integration(
 pub(super) fn bind_file_context(shell: ShellKind, script: &str) -> String {
     let binding = uuid::Uuid::new_v4().simple().to_string();
     let assignment = match shell {
-        ShellKind::Fish => format!("set -g __nyaterm_file_binding {binding}"),
-        _ => format!("__nyaterm_file_binding={binding}"),
+        ShellKind::Fish => format!("set -g __zzclawterm_file_binding {binding}"),
+        _ => format!("__zzclawterm_file_binding={binding}"),
     };
     format!("{assignment}\n{script}")
 }
@@ -634,7 +634,7 @@ fn wrap_shell_integration_payload(
     let suffix = match shell {
         ShellKind::Bash => {
             format!(
-                "\nif [ -n \"${{NYATERM_INJ_HISTORY_WAS_ENABLED:-}}\" ]; then set -o history; __nyaterm_prune_history; else unset NYATERM_PRUNE_HISTORY; fi; unset NYATERM_INJ_HISTORY_WAS_ENABLED; __nyaterm_install_prompt {install_arg} 2>/dev/null || true; printf '{ready}'\n"
+                "\nif [ -n \"${{NYATERM_INJ_HISTORY_WAS_ENABLED:-}}\" ]; then set -o history; __zzclawterm_prune_history; else unset NYATERM_PRUNE_HISTORY; fi; unset NYATERM_INJ_HISTORY_WAS_ENABLED; __zzclawterm_install_prompt {install_arg} 2>/dev/null || true; printf '{ready}'\n"
             )
         }
         // The ready marker must be emitted before `fc -P`: a failed pop aborts the
@@ -644,10 +644,10 @@ fn wrap_shell_integration_payload(
         // line before executing it, so a trailing cleanup line would be echoed
         // after the marker is already visible and leak into the terminal (#1235).
         ShellKind::Zsh => format!(
-            "\n__nyaterm_install_prompt {install_arg} 2>/dev/null || true\nprintf '{ready}'; if [ \"${{NYATERM_INJ_HISTORY_PUSHED:-1}}\" = 0 ]; then unset NYATERM_INJ_HISTORY_PUSHED NYATERM_INJ; fc -P 2>/dev/null; else unset NYATERM_INJ_HISTORY_PUSHED NYATERM_INJ; fi\n"
+            "\n__zzclawterm_install_prompt {install_arg} 2>/dev/null || true\nprintf '{ready}'; if [ \"${{NYATERM_INJ_HISTORY_PUSHED:-1}}\" = 0 ]; then unset NYATERM_INJ_HISTORY_PUSHED NYATERM_INJ; fc -P 2>/dev/null; else unset NYATERM_INJ_HISTORY_PUSHED NYATERM_INJ; fi\n"
         ),
         ShellKind::Fish => format!(
-            "\n __nyaterm_install_prompt {install_arg} 2>/dev/null; or true\n printf '{ready}'\n"
+            "\n __zzclawterm_install_prompt {install_arg} 2>/dev/null; or true\n printf '{ready}'\n"
         ),
         ShellKind::PosixSh | ShellKind::Unknown => return None,
     };
@@ -715,9 +715,9 @@ fn cwd_only_script(shell: ShellKind) -> Option<&'static str> {
 
 fn persistent_script_path(shell: ShellKind) -> Option<&'static str> {
     match shell {
-        ShellKind::Bash => Some("$HOME/.config/nyaterm/shell-integration.bash"),
-        ShellKind::Zsh => Some("$HOME/.config/nyaterm/shell-integration.zsh"),
-        ShellKind::Fish => Some("$HOME/.config/nyaterm/shell-integration.fish"),
+        ShellKind::Bash => Some("$HOME/.config/zzclawterm/shell-integration.bash"),
+        ShellKind::Zsh => Some("$HOME/.config/zzclawterm/shell-integration.zsh"),
+        ShellKind::Fish => Some("$HOME/.config/zzclawterm/shell-integration.fish"),
         ShellKind::PosixSh | ShellKind::Unknown => None,
     }
 }
@@ -726,13 +726,13 @@ fn rc_file_path(shell: ShellKind) -> Option<&'static str> {
     match shell {
         ShellKind::Bash => Some("$HOME/.bashrc"),
         ShellKind::Zsh => Some("$HOME/.zshrc"),
-        ShellKind::Fish => Some("$HOME/.config/fish/conf.d/nyaterm-shell-integration.fish"),
+        ShellKind::Fish => Some("$HOME/.config/fish/conf.d/zzclawterm-shell-integration.fish"),
         ShellKind::PosixSh | ShellKind::Unknown => None,
     }
 }
 
-pub(super) const MANAGED_BLOCK_START: &str = "# >>> nyaterm shell integration >>>";
-pub(super) const MANAGED_BLOCK_END: &str = "# <<< nyaterm shell integration <<<";
+pub(super) const MANAGED_BLOCK_START: &str = "# >>> zzclawterm shell integration >>>";
+pub(super) const MANAGED_BLOCK_END: &str = "# <<< zzclawterm shell integration <<<";
 
 pub(super) fn rc_managed_block(shell: ShellKind) -> Option<String> {
     let source_path = persistent_script_path(shell)?;
@@ -765,7 +765,7 @@ fn remote_install_command(shell: ShellKind) -> Option<String> {
         r#"set -eu
 script_path={script_path}
 rc_path={rc_path}
-mkdir -p "$HOME/.config/nyaterm"
+mkdir -p "$HOME/.config/zzclawterm"
 case "$rc_path" in */*) mkdir -p "${{rc_path%/*}}" ;; esac
 script_tmp="${{script_path}}.tmp.$$"
 cat > "$script_tmp" <<'NYATERM_SCRIPT_EOF'
@@ -813,8 +813,8 @@ else
   cat "$block_tmp" >> "$rc_tmp"
 fi
 if [ ! -f "$rc_path" ] || ! cmp -s "$rc_tmp" "$rc_path"; then
-  if [ -f "$rc_path" ] && [ ! -f "$rc_path.nyaterm.bak" ]; then
-    cp "$rc_path" "$rc_path.nyaterm.bak" 2>/dev/null || true
+  if [ -f "$rc_path" ] && [ ! -f "$rc_path.zzclawterm.bak" ]; then
+    cp "$rc_path" "$rc_path.zzclawterm.bak" 2>/dev/null || true
   fi
   mv "$rc_tmp" "$rc_path"
 else
@@ -848,26 +848,26 @@ async fn install_remote_shell_integration(
 // (https://github.com/rcaloras/bash-preexec, MIT), using the vendored subset
 // validated by temp/tty7. NyaTerm-prefixed symbols avoid replacing an existing
 // bash-preexec installation.
-const BASH_PERSISTENT_SCRIPT: &str = r#"# nyaterm shell integration v2
-__nyaterm_file_seq=0
-__nyaterm_file_context(){
+const BASH_PERSISTENT_SCRIPT: &str = r#"# zzclawterm shell integration v2
+__zzclawterm_file_seq=0
+__zzclawterm_file_context(){
   local ret=$? pid=${BASHPID:-$$} home cwd
-  [ -n "${__nyaterm_file_binding-}" ] || return "$ret"
+  [ -n "${__zzclawterm_file_binding-}" ] || return "$ret"
   [ "${#HOME}" -le 1024 ] && [ "${#PWD}" -le 1024 ] || return "$ret"
   home=$(printf '%s' "$HOME" | command base64 | command tr -d '\r\n') || return "$ret"
   cwd=$(printf '%s' "$PWD" | command base64 | command tr -d '\r\n') || return "$ret"
-  __nyaterm_file_seq=$((__nyaterm_file_seq + 1))
-  printf '\033]7777;NyaTermFileContext;1;%s;%s;%s;%s;%s;%s\007' "$__nyaterm_file_binding" "$pid" "$EUID" "$__nyaterm_file_seq" "$home" "$cwd"
+  __zzclawterm_file_seq=$((__zzclawterm_file_seq + 1))
+  printf '\033]7777;NyaTermFileContext;1;%s;%s;%s;%s;%s;%s\007' "$__zzclawterm_file_binding" "$pid" "$EUID" "$__zzclawterm_file_seq" "$home" "$cwd"
   return "$ret"
 }
-__nyaterm_host(){ command hostname 2>/dev/null || printf localhost; }
-__nyaterm_prune_history(){
+__zzclawterm_host(){ command hostname 2>/dev/null || printf localhost; }
+__zzclawterm_prune_history(){
   [ -n "${NYATERM_PRUNE_HISTORY:-}" ] || return 0
   unset NYATERM_PRUNE_HISTORY
   local hline
   hline="$(HISTTIMEFORMAT= history 1 2>/dev/null || true)"
   case "$hline" in
-    (*NYATERM_PRUNE_HISTORY*|*NYATERM_INJ*|*__nyaterm_install_prompt*|*NyaTermReady*)
+    (*NYATERM_PRUNE_HISTORY*|*NYATERM_INJ*|*__zzclawterm_install_prompt*|*NyaTermReady*)
       if [[ "$hline" =~ ^[[:space:]]*([0-9]+) ]]; then
         history -d "${BASH_REMATCH[1]}" 2>/dev/null || true
       fi
@@ -875,7 +875,7 @@ __nyaterm_prune_history(){
   esac
   NYATERM_LAST_HISTCMD="${HISTCMD-}"
 }
-__nyaterm_emit_command(){
+__zzclawterm_emit_command(){
   local cmd="$1"
   [ -n "$cmd" ] || return 0
   if command -v base64 >/dev/null 2>&1; then
@@ -883,56 +883,56 @@ __nyaterm_emit_command(){
     [ -n "$b64" ] && printf '\033]7777;NyaTermCommand:%s\007' "$b64"
   fi
 }
-__nyaterm_emit_history_command(){
+__zzclawterm_emit_history_command(){
   local histcmd="${HISTCMD-}"
   if [ -n "$histcmd" ] && [ "${NYATERM_LAST_HISTCMD-}" != "$histcmd" ]; then
     NYATERM_LAST_HISTCMD="$histcmd"
     local cmd; cmd="$(fc -ln -1 2>/dev/null)"
-    __nyaterm_emit_command "$cmd"
+    __zzclawterm_emit_command "$cmd"
   fi
 }
-__nyaterm_cwd_prompt(){
+__zzclawterm_cwd_prompt(){
   local ret=$?
   [ -n "${NYATERM_BASH_CWD_READY:-}" ] || return "$ret"
-  __nyaterm_prune_history
-  __nyaterm_emit_history_command
-  printf '\033]7;file://%s%s\007' "$(__nyaterm_host)" "${PWD//%/%25}"
+  __zzclawterm_prune_history
+  __zzclawterm_emit_history_command
+  printf '\033]7;file://%s%s\007' "$(__zzclawterm_host)" "${PWD//%/%25}"
   return "$ret"
 }
-__nyaterm_precmd_d(){
+__zzclawterm_precmd_d(){
   local ret=$?
-  if [ -n "${NYATERM_BASH_HOOKS_READY:-}" ] && [ -n "${__nyaterm_cmd_active:-}" ]; then
+  if [ -n "${NYATERM_BASH_HOOKS_READY:-}" ] && [ -n "${__zzclawterm_cmd_active:-}" ]; then
     printf '\033]133;D;%s\007' "$ret"
-    unset __nyaterm_cmd_active
+    unset __zzclawterm_cmd_active
   fi
   return "$ret"
 }
-__nyaterm_prompt(){
+__zzclawterm_prompt(){
   local ret=$?
   [ -n "${NYATERM_BASH_HOOKS_READY:-}" ] || return "$ret"
-  __nyaterm_prune_history
-  printf '\033]7;file://%s%s\007' "$(__nyaterm_host)" "${PWD//%/%25}"
+  __zzclawterm_prune_history
+  printf '\033]7;file://%s%s\007' "$(__zzclawterm_host)" "${PWD//%/%25}"
   printf '\033]133;A\007'
-  __nyaterm_file_context
+  __zzclawterm_file_context
   case "$PS1" in (*133\;B*) ;; (*) PS1="$PS1"'\[\033]133;B\007\]' ;; esac
   return "$ret"
 }
-__nyaterm_preexec(){
+__zzclawterm_preexec(){
   [ -n "${NYATERM_BASH_HOOKS_READY:-}" ] || return 0
-  [ -z "${__nyaterm_cmd_active:-}" ] || return 0
+  [ -z "${__zzclawterm_cmd_active:-}" ] || return 0
   local cmd="$1"
   [ -n "$cmd" ] || return 0
-  __nyaterm_cmd_active=1
-  __nyaterm_emit_command "$cmd"
+  __zzclawterm_cmd_active=1
+  __zzclawterm_emit_command "$cmd"
   printf '\033]133;C\007'
 }
-__nyaterm_array_contains(){
+__zzclawterm_array_contains(){
   local needle="$1" candidate
   shift
   for candidate; do [ "$candidate" = "$needle" ] && return 0; done
   return 1
 }
-__nyaterm_hook_arrays_writable(){
+__zzclawterm_hook_arrays_writable(){
   local var decl
   for var; do
     decl="$(declare -p "$var" 2>/dev/null)" || return 1
@@ -940,13 +940,13 @@ __nyaterm_hook_arrays_writable(){
     [[ ! "$decl" =~ ^declare\ -[^[:space:]]*r[^[:space:]]*\  ]] || return 1
   done
 }
-__nyaterm_register_full_hooks(){
-  __nyaterm_array_contains __nyaterm_precmd_d "${precmd_functions[@]}" \
-    || precmd_functions=(__nyaterm_precmd_d "${precmd_functions[@]}")
-  __nyaterm_array_contains __nyaterm_prompt "${precmd_functions[@]}" \
-    || precmd_functions+=(__nyaterm_prompt)
-  __nyaterm_array_contains __nyaterm_preexec "${preexec_functions[@]}" \
-    || preexec_functions+=(__nyaterm_preexec)
+__zzclawterm_register_full_hooks(){
+  __zzclawterm_array_contains __zzclawterm_precmd_d "${precmd_functions[@]}" \
+    || precmd_functions=(__zzclawterm_precmd_d "${precmd_functions[@]}")
+  __zzclawterm_array_contains __zzclawterm_prompt "${precmd_functions[@]}" \
+    || precmd_functions+=(__zzclawterm_prompt)
+  __zzclawterm_array_contains __zzclawterm_preexec "${preexec_functions[@]}" \
+    || preexec_functions+=(__zzclawterm_preexec)
 }
 __nya_bp_require_not_readonly(){
   local var
@@ -1073,36 +1073,36 @@ __nya_bp_install_after_session_init(){
     PROMPT_COMMAND="${sanitized_prompt_command:+$sanitized_prompt_command$'\n'}${__nya_bp_install_string}"
   fi
 }
-__nyaterm_install_cwd(){
+__zzclawterm_install_cwd(){
   [ -n "${NYATERM_BASH_CWD_READY:-}" ] && return 0
   local decl hook
   decl="$(declare -p PROMPT_COMMAND 2>/dev/null || true)"
   [[ ! "$decl" =~ ^declare\ -[^[:space:]]*r ]] || return 1
   if [[ "$decl" =~ ^declare\ -[^[:space:]]*a[^[:space:]]*\ PROMPT_COMMAND= ]]; then
     for hook in "${PROMPT_COMMAND[@]}"; do
-      [ "$hook" = __nyaterm_cwd_prompt ] && { NYATERM_BASH_CWD_READY=1; return 0; }
+      [ "$hook" = __zzclawterm_cwd_prompt ] && { NYATERM_BASH_CWD_READY=1; return 0; }
     done
-    PROMPT_COMMAND=(__nyaterm_cwd_prompt "${PROMPT_COMMAND[@]}")
+    PROMPT_COMMAND=(__zzclawterm_cwd_prompt "${PROMPT_COMMAND[@]}")
   else
-    hook=__nyaterm_cwd_prompt
+    hook=__zzclawterm_cwd_prompt
     if [[ "$decl" =~ ^declare\ -[^[:space:]]*x ]]; then
-      __nyaterm_cwd_prompt_hook=$hook || return 1
-      export -n __nyaterm_cwd_prompt_hook || return 1
-      hook='${__nyaterm_cwd_prompt_hook-$(exit $?)}'
+      __zzclawterm_cwd_prompt_hook=$hook || return 1
+      export -n __zzclawterm_cwd_prompt_hook || return 1
+      hook='${__zzclawterm_cwd_prompt_hook-$(exit $?)}'
     fi
     case "${PROMPT_COMMAND-}" in
-      (*__nyaterm_cwd_prompt*) ;;
+      (*__zzclawterm_cwd_prompt*) ;;
       (*) PROMPT_COMMAND="$hook${PROMPT_COMMAND:+; $PROMPT_COMMAND}" ;;
     esac
   fi
   NYATERM_BASH_CWD_READY=1
 }
-__nyaterm_install_full(){
+__zzclawterm_install_full(){
   [ -n "${NYATERM_BASH_HOOKS_READY:-}" ] && return 0
   [ -n "${NYATERM_BASH_INSTALL_PENDING:-}" ] && return 0
   if [ -n "${bash_preexec_imported:-}" ]; then
-    __nyaterm_hook_arrays_writable precmd_functions preexec_functions || return 1
-    __nyaterm_register_full_hooks
+    __zzclawterm_hook_arrays_writable precmd_functions preexec_functions || return 1
+    __zzclawterm_register_full_hooks
     NYATERM_BASH_HOOKS_READY=1
     return 0
   fi
@@ -1120,203 +1120,203 @@ __nyaterm_install_full(){
   __nya_bp_install_payload=$'__nya_bp_trap_string="$(trap -p DEBUG)"\ntrap - DEBUG\n__nya_bp_install'
   export -n __nya_bp_install_payload || return 1
   __nya_bp_install_string='eval "${__nya_bp_install_payload-:}"'
-  __nyaterm_register_full_hooks
+  __zzclawterm_register_full_hooks
   NYATERM_BASH_INSTALL_PENDING=1
   __nya_bp_install_after_session_init || { unset NYATERM_BASH_INSTALL_PENDING; return 1; }
 }
-__nyaterm_install_prompt(){
+__zzclawterm_install_prompt(){
   NYATERM_LAST_HISTCMD="${HISTCMD-}"
   case "${1:-full}" in
-    (full) __nyaterm_install_full ;;
-    (cwd) __nyaterm_install_cwd ;;
+    (full) __zzclawterm_install_full ;;
+    (cwd) __zzclawterm_install_cwd ;;
     (*) return 1 ;;
   esac
 }
 "#;
 
-// `__nyaterm_line_init` exists for prompt frameworks (powerlevel10k, ...) that
+// `__zzclawterm_line_init` exists for prompt frameworks (powerlevel10k, ...) that
 // rebuild PS1 after our precmd hook and drop the B mark appended there.
 // line-init runs once the prompt is drawn, where the input starts, so it emits
 // the mark when PS1 no longer carries it. No comments inside the script: it is
 // delivered as injected shell input.
-const ZSH_PERSISTENT_SCRIPT: &str = r#"# nyaterm shell integration v2
-__nyaterm_file_seq=0
-__nyaterm_file_context(){
+const ZSH_PERSISTENT_SCRIPT: &str = r#"# zzclawterm shell integration v2
+__zzclawterm_file_seq=0
+__zzclawterm_file_context(){
   local ret=$? pid=${BASHPID:-$$} home cwd
-  [ -n "${__nyaterm_file_binding-}" ] || return "$ret"
+  [ -n "${__zzclawterm_file_binding-}" ] || return "$ret"
   [ "${#HOME}" -le 1024 ] && [ "${#PWD}" -le 1024 ] || return "$ret"
   home=$(printf '%s' "$HOME" | command base64 | command tr -d '\r\n') || return "$ret"
   cwd=$(printf '%s' "$PWD" | command base64 | command tr -d '\r\n') || return "$ret"
-  __nyaterm_file_seq=$((__nyaterm_file_seq + 1))
-  printf '\033]7777;NyaTermFileContext;1;%s;%s;%s;%s;%s;%s\007' "$__nyaterm_file_binding" "$pid" "$EUID" "$__nyaterm_file_seq" "$home" "$cwd"
+  __zzclawterm_file_seq=$((__zzclawterm_file_seq + 1))
+  printf '\033]7777;NyaTermFileContext;1;%s;%s;%s;%s;%s;%s\007' "$__zzclawterm_file_binding" "$pid" "$EUID" "$__zzclawterm_file_seq" "$home" "$cwd"
   return "$ret"
 }
-__nyaterm_host(){ command hostname 2>/dev/null || printf localhost; }
-__nyaterm_emit_command(){
+__zzclawterm_host(){ command hostname 2>/dev/null || printf localhost; }
+__zzclawterm_emit_command(){
   if [ -n "$1" ] && command -v base64 >/dev/null 2>&1; then
     local b64; b64="$(printf '%s' "$1" | command base64 | command tr -d '\r\n')"
     [ -n "$b64" ] && printf '\033]7777;NyaTermCommand:%s\007' "$b64"
   fi
 }
-__nyaterm_cwd_prompt(){
+__zzclawterm_cwd_prompt(){
   [ -n "${NYATERM_ZSH_CWD_READY:-}" ] || return 0
-  printf '\033]7;file://%s%s\007' "$(__nyaterm_host)" "${PWD//\%/%25}"
+  printf '\033]7;file://%s%s\007' "$(__zzclawterm_host)" "${PWD//\%/%25}"
 }
-__nyaterm_cwd_preexec(){
+__zzclawterm_cwd_preexec(){
   [ -n "${NYATERM_ZSH_CWD_READY:-}" ] || return 0
-  __nyaterm_emit_command "$1"
+  __zzclawterm_emit_command "$1"
 }
-__nyaterm_precmd_d(){
+__zzclawterm_precmd_d(){
   local ret=$?
   [ -n "${NYATERM_ZSH_HOOKS_READY:-}" ] || return "$ret"
-  if [ -n "${__nyaterm_cmd_active:-}" ]; then
+  if [ -n "${__zzclawterm_cmd_active:-}" ]; then
     printf '\033]133;D;%s\007' "$ret"
-    unset __nyaterm_cmd_active
+    unset __zzclawterm_cmd_active
   fi
   return "$ret"
 }
-__nyaterm_prompt(){
+__zzclawterm_prompt(){
   [ -n "${NYATERM_ZSH_HOOKS_READY:-}" ] || return 0
-  printf '\033]7;file://%s%s\007' "$(__nyaterm_host)" "${PWD//\%/%25}"
+  printf '\033]7;file://%s%s\007' "$(__zzclawterm_host)" "${PWD//\%/%25}"
   printf '\033]133;A\007'
-  __nyaterm_file_context
+  __zzclawterm_file_context
   [[ "$PS1" == *$'\033]133;B\007'* ]] || PS1="$PS1"$'%{\033]133;B\007%}'
 }
-__nyaterm_line_init(){
+__zzclawterm_line_init(){
   [ -n "${NYATERM_ZSH_HOOKS_READY:-}" ] || return 0
   [[ "$PS1" == *$'\033]133;B\007'* ]] || printf '\033]133;B\007'
 }
-__nyaterm_preexec(){
+__zzclawterm_preexec(){
   [ -n "${NYATERM_ZSH_HOOKS_READY:-}" ] || return 0
-  __nyaterm_cmd_active=1
-  __nyaterm_emit_command "$1"
+  __zzclawterm_cmd_active=1
+  __zzclawterm_emit_command "$1"
   printf '\033]133;C\007'
 }
-__nyaterm_install_cwd(){
+__zzclawterm_install_cwd(){
   [ -n "${NYATERM_ZSH_CWD_READY:-}" ] && return 0
   autoload -Uz add-zsh-hook 2>/dev/null || return 1
-  add-zsh-hook -d precmd __nyaterm_cwd_prompt 2>/dev/null || true
-  add-zsh-hook -d preexec __nyaterm_cwd_preexec 2>/dev/null || true
-  add-zsh-hook precmd __nyaterm_cwd_prompt || return 1
-  add-zsh-hook preexec __nyaterm_cwd_preexec || return 1
+  add-zsh-hook -d precmd __zzclawterm_cwd_prompt 2>/dev/null || true
+  add-zsh-hook -d preexec __zzclawterm_cwd_preexec 2>/dev/null || true
+  add-zsh-hook precmd __zzclawterm_cwd_prompt || return 1
+  add-zsh-hook preexec __zzclawterm_cwd_preexec || return 1
   typeset -g NYATERM_ZSH_CWD_READY=1
 }
-__nyaterm_install_full(){
+__zzclawterm_install_full(){
   [ -n "${NYATERM_ZSH_HOOKS_READY:-}" ] && return 0
   autoload -Uz add-zsh-hook 2>/dev/null || return 1
   typeset -ga precmd_functions preexec_functions
-  precmd_functions=(__nyaterm_precmd_d ${precmd_functions:#__nyaterm_precmd_d})
-  add-zsh-hook -d precmd __nyaterm_prompt 2>/dev/null || true
-  add-zsh-hook -d preexec __nyaterm_preexec 2>/dev/null || true
-  add-zsh-hook precmd __nyaterm_prompt || return 1
+  precmd_functions=(__zzclawterm_precmd_d ${precmd_functions:#__zzclawterm_precmd_d})
+  add-zsh-hook -d precmd __zzclawterm_prompt 2>/dev/null || true
+  add-zsh-hook -d preexec __zzclawterm_preexec 2>/dev/null || true
+  add-zsh-hook precmd __zzclawterm_prompt || return 1
   autoload -Uz add-zle-hook-widget 2>/dev/null \
-    && add-zle-hook-widget line-init __nyaterm_line_init 2>/dev/null || true
-  add-zsh-hook preexec __nyaterm_preexec || return 1
+    && add-zle-hook-widget line-init __zzclawterm_line_init 2>/dev/null || true
+  add-zsh-hook preexec __zzclawterm_preexec || return 1
   typeset -g NYATERM_ZSH_HOOKS_READY=1
 }
-__nyaterm_install_prompt(){
+__zzclawterm_install_prompt(){
   case "${1:-full}" in
-    (full) __nyaterm_install_full ;;
-    (cwd) __nyaterm_install_cwd ;;
+    (full) __zzclawterm_install_full ;;
+    (cwd) __zzclawterm_install_cwd ;;
     (*) return 1 ;;
   esac
 }
 "#;
 
-const FISH_PERSISTENT_SCRIPT: &str = r#"# nyaterm shell integration v2
-set -g __nyaterm_file_seq 0
-function __nyaterm_file_context
+const FISH_PERSISTENT_SCRIPT: &str = r#"# zzclawterm shell integration v2
+set -g __zzclawterm_file_seq 0
+function __zzclawterm_file_context
   set -l ret $status
-  set -q __nyaterm_file_binding; or return $ret
+  set -q __zzclawterm_file_binding; or return $ret
   test (string length -- "$HOME") -le 1024; and test (string length -- "$PWD") -le 1024; or return $ret
   set -l home (printf '%s' "$HOME" | command base64 | command tr -d '\r\n')
   set -l cwd (printf '%s' "$PWD" | command base64 | command tr -d '\r\n')
-  set -g __nyaterm_file_seq (math $__nyaterm_file_seq + 1)
-  printf '\033]7777;NyaTermFileContext;1;%s;%s;%s;%s;%s;%s\007' "$__nyaterm_file_binding" $fish_pid (command id -u) $__nyaterm_file_seq "$home" "$cwd"
+  set -g __zzclawterm_file_seq (math $__zzclawterm_file_seq + 1)
+  printf '\033]7777;NyaTermFileContext;1;%s;%s;%s;%s;%s;%s\007' "$__zzclawterm_file_binding" $fish_pid (command id -u) $__zzclawterm_file_seq "$home" "$cwd"
   return $ret
 end
-function __nyaterm_emit_command
+function __zzclawterm_emit_command
   if test -n "$argv[1]"; and command -sq base64
     set -l b64 (printf '%s' "$argv[1]" | command base64 | command tr -d '\r\n')
     test -n "$b64"; and printf '\033]7777;NyaTermCommand:%s\007' "$b64"
   end
 end
-function __nyaterm_cwd_prompt
+function __zzclawterm_cwd_prompt
   set -q NYATERM_FISH_CWD_READY; or return 0
   printf '\033]7;file://%s%s\007' (command hostname) (string replace -a -- '%' '%25' $PWD)
 end
-function __nyaterm_cwd_preexec
+function __zzclawterm_cwd_preexec
   set -q NYATERM_FISH_CWD_READY; or return 0
-  __nyaterm_emit_command "$argv[1]"
+  __zzclawterm_emit_command "$argv[1]"
 end
-function __nyaterm_prompt_end
+function __zzclawterm_prompt_end
   printf '\033]133;B\007'
 end
-function __nyaterm_ensure_prompt_wrapper
-  if not functions fish_prompt | string match -q '*__nyaterm_prompt_end*'
-    functions -e __nyaterm_original_fish_prompt 2>/dev/null
-    functions -c fish_prompt __nyaterm_original_fish_prompt; or return 1
+function __zzclawterm_ensure_prompt_wrapper
+  if not functions fish_prompt | string match -q '*__zzclawterm_prompt_end*'
+    functions -e __zzclawterm_original_fish_prompt 2>/dev/null
+    functions -c fish_prompt __zzclawterm_original_fish_prompt; or return 1
     function fish_prompt
-      __nyaterm_original_fish_prompt
-      __nyaterm_prompt_end
+      __zzclawterm_original_fish_prompt
+      __zzclawterm_prompt_end
     end
   end
 end
-function __nyaterm_precmd
+function __zzclawterm_precmd
   set -q NYATERM_FISH_HOOKS_READY; or return 0
   set -l ret $status
-  if set -q __nyaterm_cmd_active
+  if set -q __zzclawterm_cmd_active
     printf '\033]133;D;%s\007' "$ret"
-    set -e __nyaterm_cmd_active
+    set -e __zzclawterm_cmd_active
   end
   printf '\033]7;file://%s%s\007' (command hostname) (string replace -a -- '%' '%25' $PWD)
   printf '\033]133;A\007'
-  __nyaterm_file_context
-  __nyaterm_ensure_prompt_wrapper
+  __zzclawterm_file_context
+  __zzclawterm_ensure_prompt_wrapper
 end
-function __nyaterm_preexec
+function __zzclawterm_preexec
   set -q NYATERM_FISH_HOOKS_READY; or return 0
-  set -g __nyaterm_cmd_active 1
-  __nyaterm_emit_command "$argv[1]"
+  set -g __zzclawterm_cmd_active 1
+  __zzclawterm_emit_command "$argv[1]"
   printf '\033]133;C\007'
 end
-function __nyaterm_install_cwd
+function __zzclawterm_install_cwd
   set -q NYATERM_FISH_CWD_READY; and return 0
-  functions -e __nyaterm_cwd_prompt_event __nyaterm_cwd_preexec_event 2>/dev/null
-  function __nyaterm_cwd_prompt_event --on-event fish_prompt
-    __nyaterm_cwd_prompt
+  functions -e __zzclawterm_cwd_prompt_event __zzclawterm_cwd_preexec_event 2>/dev/null
+  function __zzclawterm_cwd_prompt_event --on-event fish_prompt
+    __zzclawterm_cwd_prompt
   end
-  function __nyaterm_cwd_preexec_event --on-event fish_preexec
-    __nyaterm_cwd_preexec $argv
+  function __zzclawterm_cwd_preexec_event --on-event fish_preexec
+    __zzclawterm_cwd_preexec $argv
   end
   set -g NYATERM_FISH_CWD_READY 1
 end
-function __nyaterm_install_full
+function __zzclawterm_install_full
   set -q NYATERM_FISH_HOOKS_READY; and return 0
-  functions -e __nyaterm_precmd_event __nyaterm_preexec_event 2>/dev/null
-  function __nyaterm_precmd_event --on-event fish_prompt
-    __nyaterm_precmd
+  functions -e __zzclawterm_precmd_event __zzclawterm_preexec_event 2>/dev/null
+  function __zzclawterm_precmd_event --on-event fish_prompt
+    __zzclawterm_precmd
   end
-  function __nyaterm_preexec_event --on-event fish_preexec
-    __nyaterm_preexec $argv
+  function __zzclawterm_preexec_event --on-event fish_preexec
+    __zzclawterm_preexec $argv
   end
   set -g NYATERM_FISH_HOOKS_READY 1
 end
-function __nyaterm_install_prompt
+function __zzclawterm_install_prompt
   switch "$argv[1]"
     case full ''
-      __nyaterm_install_full
+      __zzclawterm_install_full
     case cwd
-      __nyaterm_install_cwd
+      __zzclawterm_install_cwd
     case '*'
       return 1
   end
 end
 "#;
 
-const BASH_CWD_ONLY_SCRIPT: &str = r#"# nyaterm cwd integration v2
-__nyaterm_host(){ command hostname 2>/dev/null || printf localhost; }
-__nyaterm_prune_history(){
+const BASH_CWD_ONLY_SCRIPT: &str = r#"# zzclawterm cwd integration v2
+__zzclawterm_host(){ command hostname 2>/dev/null || printf localhost; }
+__zzclawterm_prune_history(){
   [ -n "${NYATERM_PRUNE_HISTORY:-}" ] || return 0
   unset NYATERM_PRUNE_HISTORY
   local hline
@@ -1329,25 +1329,25 @@ __nyaterm_prune_history(){
       ;;
   esac
 }
-__nyaterm_emit_command(){
+__zzclawterm_emit_command(){
   local cmd="$1"
   [ -n "$cmd" ] && command -v base64 >/dev/null 2>&1 || return 0
   local b64; b64="$(printf '%s' "$cmd" | command base64 | command tr -d '\r\n')"
   [ -n "$b64" ] && printf '\033]7777;NyaTermCommand:%s\007' "$b64"
 }
-__nyaterm_cwd_prompt(){
+__zzclawterm_cwd_prompt(){
   local ret=$? histcmd="${HISTCMD-}"
   [ -n "${NYATERM_BASH_CWD_READY:-}" ] || return "$ret"
-  __nyaterm_prune_history
+  __zzclawterm_prune_history
   histcmd="${HISTCMD-}"
   if [ -n "$histcmd" ] && [ "${NYATERM_LAST_HISTCMD-}" != "$histcmd" ]; then
     NYATERM_LAST_HISTCMD="$histcmd"
-    __nyaterm_emit_command "$(fc -ln -1 2>/dev/null)"
+    __zzclawterm_emit_command "$(fc -ln -1 2>/dev/null)"
   fi
-  printf '\033]7;file://%s%s\007' "$(__nyaterm_host)" "${PWD//%/%25}"
+  printf '\033]7;file://%s%s\007' "$(__zzclawterm_host)" "${PWD//%/%25}"
   return "$ret"
 }
-__nyaterm_install_prompt(){
+__zzclawterm_install_prompt(){
   [ "${1:-cwd}" = cwd ] || return 1
   [ -n "${NYATERM_BASH_CWD_READY:-}" ] && return 0
   local decl hook
@@ -1355,18 +1355,18 @@ __nyaterm_install_prompt(){
   [[ ! "$decl" =~ ^declare\ -[^[:space:]]*r ]] || return 1
   if [[ "$decl" =~ ^declare\ -[^[:space:]]*a[^[:space:]]*\ PROMPT_COMMAND= ]]; then
     for hook in "${PROMPT_COMMAND[@]}"; do
-      [ "$hook" = __nyaterm_cwd_prompt ] && { NYATERM_BASH_CWD_READY=1; return 0; }
+      [ "$hook" = __zzclawterm_cwd_prompt ] && { NYATERM_BASH_CWD_READY=1; return 0; }
     done
-    PROMPT_COMMAND=(__nyaterm_cwd_prompt "${PROMPT_COMMAND[@]}")
+    PROMPT_COMMAND=(__zzclawterm_cwd_prompt "${PROMPT_COMMAND[@]}")
   else
-    hook=__nyaterm_cwd_prompt
+    hook=__zzclawterm_cwd_prompt
     if [[ "$decl" =~ ^declare\ -[^[:space:]]*x ]]; then
-      __nyaterm_cwd_prompt_hook=$hook || return 1
-      export -n __nyaterm_cwd_prompt_hook || return 1
-      hook='${__nyaterm_cwd_prompt_hook-$(exit $?)}'
+      __zzclawterm_cwd_prompt_hook=$hook || return 1
+      export -n __zzclawterm_cwd_prompt_hook || return 1
+      hook='${__zzclawterm_cwd_prompt_hook-$(exit $?)}'
     fi
     case "${PROMPT_COMMAND-}" in
-      (*__nyaterm_cwd_prompt*) ;;
+      (*__zzclawterm_cwd_prompt*) ;;
       (*) PROMPT_COMMAND="$hook${PROMPT_COMMAND:+; $PROMPT_COMMAND}" ;;
     esac
   fi
@@ -1374,57 +1374,57 @@ __nyaterm_install_prompt(){
 }
 "#;
 
-const ZSH_CWD_ONLY_SCRIPT: &str = r#"# nyaterm cwd integration v2
-__nyaterm_host(){ command hostname 2>/dev/null || printf localhost; }
-__nyaterm_emit_command(){
+const ZSH_CWD_ONLY_SCRIPT: &str = r#"# zzclawterm cwd integration v2
+__zzclawterm_host(){ command hostname 2>/dev/null || printf localhost; }
+__zzclawterm_emit_command(){
   [ -n "$1" ] && command -v base64 >/dev/null 2>&1 || return 0
   local b64; b64="$(printf '%s' "$1" | command base64 | command tr -d '\r\n')"
   [ -n "$b64" ] && printf '\033]7777;NyaTermCommand:%s\007' "$b64"
 }
-__nyaterm_cwd_prompt(){
+__zzclawterm_cwd_prompt(){
   [ -n "${NYATERM_ZSH_CWD_READY:-}" ] || return 0
-  printf '\033]7;file://%s%s\007' "$(__nyaterm_host)" "${PWD//\%/%25}"
+  printf '\033]7;file://%s%s\007' "$(__zzclawterm_host)" "${PWD//\%/%25}"
 }
-__nyaterm_cwd_preexec(){
+__zzclawterm_cwd_preexec(){
   [ -n "${NYATERM_ZSH_CWD_READY:-}" ] || return 0
-  __nyaterm_emit_command "$1"
+  __zzclawterm_emit_command "$1"
 }
-__nyaterm_install_prompt(){
+__zzclawterm_install_prompt(){
   [ "${1:-cwd}" = cwd ] || return 1
   [ -n "${NYATERM_ZSH_CWD_READY:-}" ] && return 0
   autoload -Uz add-zsh-hook 2>/dev/null || return 1
-  add-zsh-hook -d precmd __nyaterm_cwd_prompt 2>/dev/null || true
-  add-zsh-hook -d preexec __nyaterm_cwd_preexec 2>/dev/null || true
-  add-zsh-hook precmd __nyaterm_cwd_prompt || return 1
-  add-zsh-hook preexec __nyaterm_cwd_preexec || return 1
+  add-zsh-hook -d precmd __zzclawterm_cwd_prompt 2>/dev/null || true
+  add-zsh-hook -d preexec __zzclawterm_cwd_preexec 2>/dev/null || true
+  add-zsh-hook precmd __zzclawterm_cwd_prompt || return 1
+  add-zsh-hook preexec __zzclawterm_cwd_preexec || return 1
   typeset -g NYATERM_ZSH_CWD_READY=1
 }
 "#;
 
-const FISH_CWD_ONLY_SCRIPT: &str = r#"# nyaterm cwd integration v2
-function __nyaterm_emit_command
+const FISH_CWD_ONLY_SCRIPT: &str = r#"# zzclawterm cwd integration v2
+function __zzclawterm_emit_command
   if test -n "$argv[1]"; and command -sq base64
     set -l b64 (printf '%s' "$argv[1]" | command base64 | command tr -d '\r\n')
     test -n "$b64"; and printf '\033]7777;NyaTermCommand:%s\007' "$b64"
   end
 end
-function __nyaterm_cwd_prompt
+function __zzclawterm_cwd_prompt
   set -q NYATERM_FISH_CWD_READY; or return 0
   printf '\033]7;file://%s%s\007' (command hostname) (string replace -a -- '%' '%25' $PWD)
 end
-function __nyaterm_cwd_preexec
+function __zzclawterm_cwd_preexec
   set -q NYATERM_FISH_CWD_READY; or return 0
-  __nyaterm_emit_command "$argv[1]"
+  __zzclawterm_emit_command "$argv[1]"
 end
-function __nyaterm_install_prompt
+function __zzclawterm_install_prompt
   test "$argv[1]" = cwd; or return 1
   set -q NYATERM_FISH_CWD_READY; and return 0
-  functions -e __nyaterm_cwd_prompt_event __nyaterm_cwd_preexec_event 2>/dev/null
-  function __nyaterm_cwd_prompt_event --on-event fish_prompt
-    __nyaterm_cwd_prompt
+  functions -e __zzclawterm_cwd_prompt_event __zzclawterm_cwd_preexec_event 2>/dev/null
+  function __zzclawterm_cwd_prompt_event --on-event fish_prompt
+    __zzclawterm_cwd_prompt
   end
-  function __nyaterm_cwd_preexec_event --on-event fish_preexec
-    __nyaterm_cwd_preexec $argv
+  function __zzclawterm_cwd_preexec_event --on-event fish_preexec
+    __zzclawterm_cwd_preexec $argv
   end
   set -g NYATERM_FISH_CWD_READY 1
 end
@@ -1742,18 +1742,18 @@ mod tests {
                     .expect("prepared shell integration");
             let uploaded = String::from_utf8(
                 integration
-                    .uploaded_script("/tmp/.nyaterm_inj_test/script.sh", "/tmp/.nyaterm_inj_test"),
+                    .uploaded_script("/tmp/.zzclawterm_inj_test/script.sh", "/tmp/.zzclawterm_inj_test"),
             )
             .expect("utf8 uploaded script");
 
-            assert!(uploaded.contains(".nyaterm_inj_test/script.sh"));
-            assert!(uploaded.contains("rm -rf '/tmp/.nyaterm_inj_test'"));
+            assert!(uploaded.contains(".zzclawterm_inj_test/script.sh"));
+            assert!(uploaded.contains("rm -rf '/tmp/.zzclawterm_inj_test'"));
             assert!(uploaded.contains("NyaTermReady:history-guard"));
             match shell {
                 ShellKind::Bash => {
                     assert!(uploaded.starts_with(" if [[ -o history ]]"));
-                    assert!(uploaded.contains("set +o history\n. '/tmp/.nyaterm_inj_test"));
-                    assert!(uploaded.contains("set -o history; __nyaterm_prune_history"));
+                    assert!(uploaded.contains("set +o history\n. '/tmp/.zzclawterm_inj_test"));
+                    assert!(uploaded.contains("set -o history; __zzclawterm_prune_history"));
                 }
                 ShellKind::Zsh => {
                     assert!(uploaded.starts_with(" fc -p\n"));
@@ -1762,7 +1762,7 @@ mod tests {
                 }
                 ShellKind::Fish => {
                     assert!(uploaded.starts_with(" set -gx NYATERM_INJ 1"));
-                    assert!(uploaded.contains(" source '/tmp/.nyaterm_inj_test/script.sh'"));
+                    assert!(uploaded.contains(" source '/tmp/.zzclawterm_inj_test/script.sh'"));
                     assert!(!uploaded.contains("fish_private_mode"));
                     assert!(uploaded.lines().all(|line| line.starts_with(' ')));
                 }
@@ -1782,7 +1782,7 @@ mod tests {
         .expect("prepared shell integration");
         let payload = String::from_utf8(integration.upload_payload()).expect("utf8 payload");
 
-        assert!(payload.contains("__nyaterm_install_prompt"));
+        assert!(payload.contains("__zzclawterm_install_prompt"));
         assert!(!payload.contains("set +o history"));
         assert!(!payload.contains("NyaTermReady:payload-only"));
     }
@@ -1796,7 +1796,7 @@ mod tests {
                     .expect("prepared RC activation");
             let script = String::from_utf8(activation.inline_script()).expect("utf8 activation");
 
-            assert!(script.contains("__nyaterm_install_prompt cwd"));
+            assert!(script.contains("__zzclawterm_install_prompt cwd"));
             assert!(script.contains("NyaTermReady:rc-history-guard"));
             match shell {
                 ShellKind::Bash => assert!(script.contains("if [[ -o history ]]")),
@@ -1837,8 +1837,8 @@ mod tests {
     #[test]
     fn zsh_script_marks_the_input_start_even_when_a_prompt_framework_rewrites_ps1() {
         let script = super::ZSH_PERSISTENT_SCRIPT;
-        assert!(script.contains("__nyaterm_line_init(){"));
-        assert!(script.contains("add-zle-hook-widget line-init __nyaterm_line_init"));
+        assert!(script.contains("__zzclawterm_line_init(){"));
+        assert!(script.contains("add-zle-hook-widget line-init __zzclawterm_line_init"));
         // Only emitted when PS1 lost the mark, so ordinary prompts see one B.
         assert!(
             script.contains(r#"[[ "$PS1" == *$'\033]133;B\007'* ]] || printf '\033]133;B\007'"#)
@@ -1860,7 +1860,7 @@ mod tests {
                     String::from_utf8(integration.inline_script()).expect("utf8 inline script"),
                     String::from_utf8(
                         integration
-                            .uploaded_script("/tmp/nyaterm-probe/script.sh", "/tmp/nyaterm-probe"),
+                            .uploaded_script("/tmp/zzclawterm-probe/script.sh", "/tmp/zzclawterm-probe"),
                     )
                     .expect("utf8 uploaded script"),
                 ];
@@ -2086,7 +2086,7 @@ mod tests {
 #[cfg(all(test, unix))]
 mod file_context_tests {
     use super::{OscStripper, ShellKind, bind_file_context, cwd_only_script, persistent_script};
-    use nyaterm_core::terminal::file_context::ShellFileContext;
+    use zzclawterm_core::terminal::file_context::ShellFileContext;
     #[test]
     fn real_shells_emit_fresh_context_and_keep_their_identity() {
         for (program, kind) in [
@@ -2095,10 +2095,10 @@ mod file_context_tests {
             ("fish", ShellKind::Fish),
         ] {
             let script = bind_file_context(kind, persistent_script(kind).unwrap());
-            let script = format!("{script}\n__nyaterm_file_context\n__nyaterm_file_context\n");
+            let script = format!("{script}\n__zzclawterm_file_context\n__zzclawterm_file_context\n");
             let output = match std::process::Command::new(program)
                 .args(["-c", &script])
-                .env("HOME", "/tmp/nyaterm-test-home")
+                .env("HOME", "/tmp/zzclawterm-test-home")
                 .current_dir("/tmp")
                 .output()
             {
@@ -2118,7 +2118,7 @@ mod file_context_tests {
             assert!(contexts[0].same_shell(&contexts[1]));
             assert_eq!(contexts[0].sequence, 1);
             assert_eq!(contexts[1].sequence, 2);
-            assert_eq!(contexts[0].home, "/tmp/nyaterm-test-home");
+            assert_eq!(contexts[0].home, "/tmp/zzclawterm-test-home");
             let mut stripper = OscStripper::new("\x1b]7777;NyaTermReady:test\x07", None);
             assert_eq!(stripper.push(text.as_bytes()).visible, text.as_bytes());
         }
@@ -2147,7 +2147,7 @@ mod file_context_tests {
                 persistent_script(kind).unwrap(),
                 cwd_only_script(kind).unwrap(),
             ] {
-                let script = format!("{prefix}{base}\n__nyaterm_emit_command 'ls -la'\n");
+                let script = format!("{prefix}{base}\n__zzclawterm_emit_command 'ls -la'\n");
                 let output = match std::process::Command::new(program)
                     .args(["-c", &script])
                     .output()

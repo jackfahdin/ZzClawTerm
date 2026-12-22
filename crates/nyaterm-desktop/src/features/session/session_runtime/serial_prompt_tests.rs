@@ -5,9 +5,9 @@ use gpui::{
     AppContext as _, Context, Entity, IntoElement, Render, TestAppContext, VisualTestContext,
     Window, div,
 };
-use nyaterm_core::{ConnectionType, SavedConnection};
-use nyaterm_transport::SessionEvent;
-use nyaterm_ui::{NyaDialogWindowExt as _, nya_root};
+use zzclawterm_core::{ConnectionType, SavedConnection};
+use zzclawterm_transport::SessionEvent;
+use zzclawterm_ui::{NyaDialogWindowExt as _, nya_root};
 
 use crate::features::NyaTermApp;
 use crate::features::session::SavedConnectionStartOptions;
@@ -28,7 +28,7 @@ impl Render for Host {
 
 /// A window that counts as the main window, which is what the dialog needs.
 pub(super) fn hosted(cx: &mut TestAppContext, app: &Entity<NyaTermApp>) -> VisualTestContext {
-    cx.update(nyaterm_ui::init_components);
+    cx.update(zzclawterm_ui::init_components);
     let app = app.clone();
     let handle = cx.add_window(|window, cx| {
         let host = cx.new(|_| Host);
@@ -76,7 +76,7 @@ fn open_dialog(
 
 #[test]
 fn deferring_the_device_waits_in_a_dialog_without_registering_a_start() {
-    let root = TestConfigDir::new("nyaterm-serial-prompt-defer");
+    let root = TestConfigDir::new("zzclawterm-serial-prompt-defer");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
@@ -116,7 +116,7 @@ fn deferring_the_device_waits_in_a_dialog_without_registering_a_start() {
 
 #[test]
 fn answering_the_dialog_starts_the_saved_connection_on_the_chosen_device() {
-    let root = TestConfigDir::new("nyaterm-serial-prompt-submit");
+    let root = TestConfigDir::new("zzclawterm-serial-prompt-submit");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
@@ -155,7 +155,7 @@ fn answering_the_dialog_starts_the_saved_connection_on_the_chosen_device() {
 
 #[test]
 fn an_empty_device_keeps_the_dialog_open_with_a_readable_error() {
-    let root = TestConfigDir::new("nyaterm-serial-prompt-validation");
+    let root = TestConfigDir::new("zzclawterm-serial-prompt-validation");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
@@ -192,7 +192,7 @@ fn an_empty_device_keeps_the_dialog_open_with_a_readable_error() {
 
 #[test]
 fn cancelling_the_dialog_leaves_no_prompt_and_no_tab() {
-    let root = TestConfigDir::new("nyaterm-serial-prompt-cancel");
+    let root = TestConfigDir::new("zzclawterm-serial-prompt-cancel");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
@@ -218,7 +218,7 @@ fn cancelling_the_dialog_leaves_no_prompt_and_no_tab() {
 /// Session restore, MCP/automation, and retry must never block on a dialog.
 #[test]
 fn unattended_starts_never_prompt_and_report_the_missing_device() {
-    let root = TestConfigDir::new("nyaterm-serial-prompt-unattended");
+    let root = TestConfigDir::new("zzclawterm-serial-prompt-unattended");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
@@ -251,7 +251,7 @@ fn unattended_starts_never_prompt_and_report_the_missing_device() {
 /// silently drop the first.
 #[test]
 fn a_second_prompt_request_keeps_the_open_dialog() {
-    let root = TestConfigDir::new("nyaterm-serial-prompt-reentrant");
+    let root = TestConfigDir::new("zzclawterm-serial-prompt-reentrant");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
@@ -295,7 +295,7 @@ fn a_second_prompt_request_keeps_the_open_dialog() {
 /// device has to survive behind it so it can still be edited from.
 #[test]
 fn choosing_custom_reveals_the_field_without_inventing_a_device() {
-    let root = TestConfigDir::new("nyaterm-serial-prompt-custom");
+    let root = TestConfigDir::new("zzclawterm-serial-prompt-custom");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
@@ -332,7 +332,7 @@ fn choosing_custom_reveals_the_field_without_inventing_a_device() {
 /// and reopened on `COM9` must not sit in a tab that still says `COM7 @ 115200`.
 #[test]
 fn the_tab_is_titled_after_the_device_the_dialog_answered_with() {
-    let root = TestConfigDir::new("nyaterm-serial-prompt-tab-title");
+    let root = TestConfigDir::new("zzclawterm-serial-prompt-tab-title");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
@@ -361,7 +361,7 @@ fn the_tab_is_titled_after_the_device_the_dialog_answered_with() {
 /// A name the user chose is the tab's name, whatever device answers the dialog.
 #[test]
 fn a_named_connection_keeps_its_tab_title_across_devices() {
-    let root = TestConfigDir::new("nyaterm-serial-prompt-keeps-name");
+    let root = TestConfigDir::new("zzclawterm-serial-prompt-keeps-name");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
@@ -389,7 +389,7 @@ fn a_named_connection_keeps_its_tab_title_across_devices() {
 /// that is not a name the user chose, so the tab still follows the device.
 #[test]
 fn a_deviceless_serial_connection_is_titled_after_the_answered_device() {
-    let root = TestConfigDir::new("nyaterm-serial-prompt-fallback-name");
+    let root = TestConfigDir::new("zzclawterm-serial-prompt-fallback-name");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
@@ -414,7 +414,7 @@ fn a_deviceless_serial_connection_is_titled_after_the_answered_device() {
 /// Picking a listed device again is a decision, so the field goes away.
 #[test]
 fn picking_a_listed_device_leaves_the_custom_field_behind() {
-    let root = TestConfigDir::new("nyaterm-serial-prompt-custom-back");
+    let root = TestConfigDir::new("zzclawterm-serial-prompt-custom-back");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
@@ -445,7 +445,7 @@ pub(super) fn prepare_serial_reconnect(app: &mut NyaTermApp) {
         serde_json::json!({"port": true, "baud_rate": true}),
     );
     let metadata = app.session.metadata_mut("existing").unwrap();
-    metadata.launch_config = SessionLaunchConfig::Serial(nyaterm_transport::SerialSessionConfig {
+    metadata.launch_config = SessionLaunchConfig::Serial(zzclawterm_transport::SerialSessionConfig {
         port_name: "COM9".into(),
         baud_rate: 57600,
         ..Default::default()
@@ -463,7 +463,7 @@ pub(super) fn prepare_serial_reconnect(app: &mut NyaTermApp) {
 /// reconnect offer another one without losing the previous runtime parameters.
 #[test]
 fn a_failed_automatic_serial_reconnect_offers_another_device() {
-    let root = TestConfigDir::new("nyaterm-serial-reconnect-device-gone");
+    let root = TestConfigDir::new("zzclawterm-serial-reconnect-device-gone");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
@@ -546,7 +546,7 @@ pub(super) fn fail_serial_reconnect(app: &mut NyaTermApp, cx: &mut Context<NyaTe
         crate::features::runtime_jobs::SessionStartResult {
             request_id,
             connection_name: "Board".into(),
-            kind: nyaterm_transport::SessionKind::Serial,
+            kind: zzclawterm_transport::SessionKind::Serial,
             worker_started_at: now,
             worker_finished_at: now,
             result: Err("device unavailable".into()),
@@ -559,7 +559,7 @@ pub(super) fn fail_serial_reconnect(app: &mut NyaTermApp, cx: &mut Context<NyaTe
 /// that came back after a replug returns on Enter rather than behind a dialog.
 #[test]
 fn reconnecting_a_serial_session_reuses_the_device_it_opened() {
-    let root = TestConfigDir::new("nyaterm-serial-reconnect-reuses-device");
+    let root = TestConfigDir::new("zzclawterm-serial-reconnect-reuses-device");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
@@ -604,7 +604,7 @@ fn reconnecting_a_serial_session_reuses_the_device_it_opened() {
 /// back on the device it opened.
 #[test]
 fn a_serial_session_that_exits_offers_enter_to_reconnect() {
-    let root = TestConfigDir::new("nyaterm-serial-exited-reconnect");
+    let root = TestConfigDir::new("zzclawterm-serial-exited-reconnect");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
@@ -640,7 +640,7 @@ fn a_serial_session_that_exits_offers_enter_to_reconnect() {
 /// close a working session to collide with a port it cannot open.
 #[test]
 fn reconnecting_onto_a_device_another_session_holds_is_refused() {
-    let root = TestConfigDir::new("nyaterm-serial-reconnect-port-in-use");
+    let root = TestConfigDir::new("zzclawterm-serial-reconnect-port-in-use");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
@@ -650,7 +650,7 @@ fn reconnecting_onto_a_device_another_session_holds_is_refused() {
             prepare_serial_reconnect(app);
             let mut other = app.session.metadata("existing").unwrap().clone();
             other.launch_config =
-                SessionLaunchConfig::Serial(nyaterm_transport::SerialSessionConfig {
+                SessionLaunchConfig::Serial(zzclawterm_transport::SerialSessionConfig {
                     port_name: "COM9".into(),
                     ..Default::default()
                 });
@@ -696,7 +696,7 @@ fn a_successful_serial_reconnect_elicits_the_prompt_with_one_enter() {
         .to_str()
         .unwrap()
         .to_string();
-    let root = TestConfigDir::new("nyaterm-serial-reconnect-enter");
+    let root = TestConfigDir::new("zzclawterm-serial-reconnect-enter");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
@@ -704,7 +704,7 @@ fn a_successful_serial_reconnect_elicits_the_prompt_with_one_enter() {
     let mut backend_id = String::new();
     cx.update(|_, cx| {
         app.update(cx, |app, cx| {
-            let config = nyaterm_transport::SerialSessionConfig {
+            let config = zzclawterm_transport::SerialSessionConfig {
                 port_name: path.clone(),
                 // serialport uses zero to skip IOSSIOSPEED, which macOS PTYs
                 // reject with ENOTTY. The fixture has no physical baud rate.
@@ -760,7 +760,7 @@ fn a_successful_serial_reconnect_elicits_the_prompt_with_one_enter() {
 #[test]
 fn serial_reconnect_rechecks_a_deleted_or_changed_saved_connection_before_closing() {
     for deleted in [true, false] {
-        let root = TestConfigDir::new("nyaterm-serial-reconnect-stale-source");
+        let root = TestConfigDir::new("zzclawterm-serial-reconnect-stale-source");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
@@ -790,7 +790,7 @@ fn serial_reconnect_rechecks_a_deleted_or_changed_saved_connection_before_closin
 
 #[test]
 fn concurrent_serial_starts_reserve_the_port_before_the_worker_finishes() {
-    let root = TestConfigDir::new("nyaterm-serial-concurrent-start");
+    let root = TestConfigDir::new("zzclawterm-serial-concurrent-start");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
@@ -802,7 +802,7 @@ fn concurrent_serial_starts_reserve_the_port_before_the_worker_finishes() {
     );
     cx.update(|window, cx| {
         app.update(cx, |app, cx| {
-            let config = SessionLaunchConfig::Serial(nyaterm_transport::SerialSessionConfig {
+            let config = SessionLaunchConfig::Serial(zzclawterm_transport::SerialSessionConfig {
                 port_name: "COM9".into(),
                 ..Default::default()
             });
@@ -852,7 +852,7 @@ fn serial_discovery_seeds_empty_fields_without_overwriting_user_input() {
     use std::sync::mpsc;
     use std::time::{Duration, Instant};
 
-    let root = TestConfigDir::new("nyaterm-serial-discovery-input");
+    let root = TestConfigDir::new("zzclawterm-serial-discovery-input");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
@@ -865,7 +865,7 @@ fn serial_discovery_seeds_empty_fields_without_overwriting_user_input() {
                 release_rx
                     .recv_timeout(Duration::from_secs(10))
                     .map_err(|error| error.to_string())?;
-                Ok(vec![nyaterm_transport::SerialPortInfo {
+                Ok(vec![zzclawterm_transport::SerialPortInfo {
                     port_name: "COM9".into(),
                     ..Default::default()
                 }])
@@ -909,7 +909,7 @@ fn serial_discovery_seeds_empty_fields_without_overwriting_user_input() {
             );
             app.apply_serial_prompt_port("/dev/custom-board".into(), cx);
             app.connection_state
-                .replace_serial_ports(vec![nyaterm_transport::SerialPortInfo {
+                .replace_serial_ports(vec![zzclawterm_transport::SerialPortInfo {
                     port_name: "COM10".into(),
                     ..Default::default()
                 }]);
@@ -946,7 +946,7 @@ fn slow_serial_discovery_allows_editing_and_cancel_without_duplicate_enumeration
     use std::time::{Duration, Instant};
 
     for cancel in [false, true] {
-        let root = TestConfigDir::new("nyaterm-serial-slow-discovery");
+        let root = TestConfigDir::new("zzclawterm-serial-slow-discovery");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
@@ -962,7 +962,7 @@ fn slow_serial_discovery_allows_editing_and_cancel_without_duplicate_enumeration
                     release_rx
                         .recv_timeout(Duration::from_secs(10))
                         .map_err(|error| error.to_string())?;
-                    Ok(vec![nyaterm_transport::SerialPortInfo {
+                    Ok(vec![zzclawterm_transport::SerialPortInfo {
                         port_name: "COM9".into(),
                         ..Default::default()
                     }])
@@ -1030,7 +1030,7 @@ fn slow_serial_discovery_allows_editing_and_cancel_without_duplicate_enumeration
 
 #[test]
 fn reconnecting_a_closed_serial_session_leaves_nothing_pending() {
-    let root = TestConfigDir::new("nyaterm-serial-reconnect-closed-session");
+    let root = TestConfigDir::new("zzclawterm-serial-reconnect-closed-session");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
@@ -1051,7 +1051,7 @@ fn reconnecting_a_closed_serial_session_leaves_nothing_pending() {
 fn failed_serial_discovery_keeps_the_manual_device_input_usable() {
     use std::time::{Duration, Instant};
 
-    let root = TestConfigDir::new("nyaterm-serial-discovery-failure");
+    let root = TestConfigDir::new("zzclawterm-serial-discovery-failure");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
@@ -1089,7 +1089,7 @@ fn failed_serial_discovery_keeps_the_manual_device_input_usable() {
 #[test]
 fn serial_failed_retry_keeps_the_selected_device_rate_and_resolved_framing() {
     for saved_port in ["COM7", ""] {
-        let root = TestConfigDir::new("nyaterm-serial-resolved-retry");
+        let root = TestConfigDir::new("zzclawterm-serial-resolved-retry");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
@@ -1123,7 +1123,7 @@ fn serial_failed_retry_keeps_the_selected_device_rate_and_resolved_framing() {
         );
         cx.update(|window, cx| {
             app.update(cx, |app, cx| {
-                app.apply_serial_prompt_port("/nyaterm-missing-selected-device".into(), cx);
+                app.apply_serial_prompt_port("/zzclawterm-missing-selected-device".into(), cx);
                 app.apply_serial_prompt_baud_rate("57600".into(), cx);
                 assert!(app.submit_serial_connect_prompt(window, cx));
                 let request_id = app
@@ -1140,7 +1140,7 @@ fn serial_failed_retry_keeps_the_selected_device_rate_and_resolved_framing() {
                 else {
                     panic!("expected serial");
                 };
-                assert_eq!(config.port_name, "/nyaterm-missing-selected-device");
+                assert_eq!(config.port_name, "/zzclawterm-missing-selected-device");
                 assert_eq!(config.baud_rate, 57600);
                 let resolved_config = config.clone();
                 app.retry_failed_session_start(request_id.clone(), window, cx);
@@ -1152,7 +1152,7 @@ fn serial_failed_retry_keeps_the_selected_device_rate_and_resolved_framing() {
                     panic!("expected serial");
                 };
                 assert_eq!(config, &resolved_config);
-                assert_eq!(config.port_name, "/nyaterm-missing-selected-device");
+                assert_eq!(config.port_name, "/zzclawterm-missing-selected-device");
                 assert_eq!(config.baud_rate, 57600);
                 assert_eq!(config.data_bits, 7);
                 assert_eq!(config.parity, "even");
@@ -1181,7 +1181,7 @@ fn unattended_serial_starts_reject_every_deferred_field_even_with_saved_hints() 
         serde_json::json!({"baud_rate": true}),
         serde_json::json!({"port": true, "baud_rate": true}),
     ] {
-        let root = TestConfigDir::new("nyaterm-serial-unattended-hints");
+        let root = TestConfigDir::new("zzclawterm-serial-unattended-hints");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
@@ -1215,7 +1215,7 @@ fn unattended_serial_starts_reject_every_deferred_field_even_with_saved_hints() 
 
 #[test]
 fn an_explicit_serial_selection_allows_an_unattended_start_without_using_hints() {
-    let root = TestConfigDir::new("nyaterm-serial-explicit-unattended");
+    let root = TestConfigDir::new("zzclawterm-serial-explicit-unattended");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
@@ -1230,7 +1230,7 @@ fn an_explicit_serial_selection_allows_an_unattended_start_without_using_hints()
             SavedConnectionStartOptions {
                 suppress_serial_prompt: true,
                 serial_selection: Some(crate::features::session::SerialConnectSelection {
-                    port_name: "/nyaterm-missing-selected-device".into(),
+                    port_name: "/zzclawterm-missing-selected-device".into(),
                     baud_rate: 57600,
                 }),
                 ..Default::default()
@@ -1242,7 +1242,7 @@ fn an_explicit_serial_selection_allows_an_unattended_start_without_using_hints()
         let Some(SessionLaunchConfig::Serial(config)) = &pending.launch_config else {
             panic!("expected serial");
         };
-        assert_eq!(config.port_name, "/nyaterm-missing-selected-device");
+        assert_eq!(config.port_name, "/zzclawterm-missing-selected-device");
         assert_eq!(config.baud_rate, 57600);
     });
 }

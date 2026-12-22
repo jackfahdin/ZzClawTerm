@@ -9,17 +9,17 @@ use gpui::{
     Render, Styled, Subscription, Task, WeakEntity, Window, div, prelude::FluentBuilder as _, px,
     rgb, svg,
 };
-use nyaterm_core::command_draft::DraftOrigin;
-use nyaterm_core::plugins::invocation::{ActionInput, ActionResult, parse_parameter};
-use nyaterm_core::plugins::manifest::{ParameterKind, ResultKind};
-use nyaterm_core::plugins::{ErrorCode, MAX_TEXT_BYTES, PluginError};
-use nyaterm_plugin_host::manager::{
+use zzclawterm_core::command_draft::DraftOrigin;
+use zzclawterm_core::plugins::invocation::{ActionInput, ActionResult, parse_parameter};
+use zzclawterm_core::plugins::manifest::{ParameterKind, ResultKind};
+use zzclawterm_core::plugins::{ErrorCode, MAX_TEXT_BYTES, PluginError};
+use zzclawterm_plugin_host::manager::{
     CatalogSnapshot, Contribution, InvocationLease, PluginSnapshot,
 };
-use nyaterm_plugin_host::service::{OperationReply, PluginOperation};
-use nyaterm_ui::notification::{NyaNotificationKind, NyaNotificationWindowExt as _};
-use nyaterm_ui::presentation::progress_bar;
-use nyaterm_ui::{
+use zzclawterm_plugin_host::service::{OperationReply, PluginOperation};
+use zzclawterm_ui::notification::{NyaNotificationKind, NyaNotificationWindowExt as _};
+use zzclawterm_ui::presentation::progress_bar;
+use zzclawterm_ui::{
     NyaButton, NyaButtonVariant, NyaInput, NyaInputEvent, NyaInputState, NyaScrollable,
 };
 use rust_i18n::t;
@@ -46,7 +46,7 @@ struct PendingOperation {
 
 pub(in crate::features) struct PluginPanel {
     app: WeakEntity<NyaTermApp>,
-    pub(super) detail_key: Option<nyaterm_core::plugins::management::PluginKey>,
+    pub(super) detail_key: Option<zzclawterm_core::plugins::management::PluginKey>,
     pub(super) detail_tab: usize,
     pub(in crate::features) focus: gpui::FocusHandle,
     pub(super) process: Entity<PluginProcess>,
@@ -76,7 +76,7 @@ impl PluginPanel {
     pub(in crate::features) fn catalog(
         &self,
         cx: &gpui::App,
-    ) -> nyaterm_plugin_host::manager::CatalogSnapshot {
+    ) -> zzclawterm_plugin_host::manager::CatalogSnapshot {
         self.process.read(cx).snapshot.clone()
     }
     pub(in crate::features) fn run_contribution(
@@ -90,7 +90,7 @@ impl PluginPanel {
             cx.defer(move |cx| {
                 let _ = app.update(cx, |app, cx| {
                     let detail = app.open_plugin_details(
-                        nyaterm_core::plugins::management::PluginKey::Wasm(
+                        zzclawterm_core::plugins::management::PluginKey::Wasm(
                             contribution.plugin_id.clone(),
                         ),
                         3,
@@ -504,8 +504,8 @@ impl PluginPanel {
 
     fn native_operation(
         &mut self,
-        id: nyaterm_core::plugins::native::NativeComponentId,
-        action: nyaterm_plugin_host::native::NativeAction,
+        id: zzclawterm_core::plugins::native::NativeComponentId,
+        action: zzclawterm_plugin_host::native::NativeAction,
         cx: &mut Context<Self>,
     ) {
         self.process.update(cx, |process, cx| {
@@ -515,7 +515,7 @@ impl PluginPanel {
 
     fn browse_native(
         &mut self,
-        id: nyaterm_core::plugins::native::NativeComponentId,
+        id: zzclawterm_core::plugins::native::NativeComponentId,
         cx: &mut Context<Self>,
     ) {
         let paths = cx.prompt_for_paths(gpui::PathPromptOptions {
@@ -531,7 +531,7 @@ impl PluginPanel {
                 let _ = this.update(cx, |this, cx| {
                     this.native_operation(
                         id,
-                        nyaterm_plugin_host::native::NativeAction::Import(source),
+                        zzclawterm_plugin_host::native::NativeAction::Import(source),
                         cx,
                     );
                 });
@@ -659,7 +659,7 @@ impl PluginPanel {
                 .border_color(rgb(palette.border))
                 .child(
                     div()
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .font_weight(FontWeight::SEMIBOLD)
                         .text_color(rgb(palette.text_muted))
                         .child(t!("plugins.actionsSection")),
@@ -716,7 +716,7 @@ impl PluginPanel {
                         .gap_1()
                         .child(
                             div()
-                                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                 .font_weight(FontWeight::SEMIBOLD)
                                 .text_color(rgb(palette.text_muted))
                                 .child(t!("plugins.permissionsSection")),
@@ -741,7 +741,7 @@ impl PluginPanel {
 
             if let Some(requests) = pending_requests {
                 for (index, grant) in requests.iter().enumerate() {
-                    use nyaterm_core::plugins::extension::Scope;
+                    use zzclawterm_core::plugins::extension::Scope;
                     let scope = match &grant.scope {
                         Scope::Plugin => String::new(),
                         Scope::Origin { origin } => origin.clone(),
@@ -906,7 +906,7 @@ impl PluginPanel {
         palette: ThemePalette,
         cx: &mut Context<Self>,
     ) -> Div {
-        use nyaterm_core::plugins::extension::PanelElement;
+        use zzclawterm_core::plugins::extension::PanelElement;
         let mut container = div()
             .w_full()
             .min_w_0()
@@ -943,7 +943,7 @@ impl PluginPanel {
                         .child(
                             div()
                                 .flex_none()
-                                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                 .text_color(rgb(palette.text_dimmed))
                                 .child(owner.clone()),
                         ),
@@ -1183,7 +1183,7 @@ impl PluginPanel {
                         .child(
                             div()
                                 .truncate()
-                                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                 .text_color(rgb(palette.text_dimmed))
                                 .child(selected.id.clone()),
                         ),
@@ -1225,7 +1225,7 @@ impl PluginPanel {
                             .child(
                                 div()
                                     .flex_none()
-                                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                     .text_color(rgb(palette.text_dimmed))
                                     .child(parameter_kind_label(parameter.kind)),
                             ),
@@ -1432,16 +1432,16 @@ mod tests {
     use futures::StreamExt as _;
     use futures::executor::block_on;
     use gpui::{AppContext, TestAppContext};
-    use nyaterm_core::plugins::native::NativeComponentId;
-    use nyaterm_core::runtime::{AppRuntime, RuntimeMode};
-    use nyaterm_core::test_support::TestTempDir;
-    use nyaterm_plugin_host::service::PluginOperation;
+    use zzclawterm_core::plugins::native::NativeComponentId;
+    use zzclawterm_core::runtime::{AppRuntime, RuntimeMode};
+    use zzclawterm_core::test_support::TestTempDir;
+    use zzclawterm_plugin_host::service::PluginOperation;
     use std::path::Path;
     use std::time::{Duration, Instant};
 
     #[test]
     fn native_install_releases_panel_update_before_acquiring_service() {
-        let root = TestTempDir::new("nyaterm-native-install-panel");
+        let root = TestTempDir::new("zzclawterm-native-install-panel");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "native-install");
@@ -1470,7 +1470,7 @@ mod tests {
 
     #[test]
     fn management_survives_closed_details_and_reports_errors_in_shared_process() {
-        let root = TestTempDir::new("nyaterm-plugin-management-owner");
+        let root = TestTempDir::new("zzclawterm-plugin-management-owner");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "management");
@@ -1486,7 +1486,7 @@ mod tests {
         let service = cx.read(|cx| process.read(cx).service().unwrap());
         let panel = cx.new(|cx| PluginPanel::new(app.downgrade(), process.clone(), cx));
         cx.update_entity(&app, |app, _| app.plugins.panel = panel.clone());
-        let key = nyaterm_core::plugins::management::PluginKey::Wasm("missing".into());
+        let key = zzclawterm_core::plugins::management::PluginKey::Wasm("missing".into());
         cx.update_entity(&app, |app, cx| {
             let detail = app.open_plugin_details(key.clone(), 0, cx);
             detail.update(cx, |detail, cx| {
@@ -1515,8 +1515,8 @@ mod tests {
 
     #[test]
     fn manager_renders_and_real_guest_results_require_explicit_fill_and_valid_revision() {
-        let root = TestTempDir::new("nyaterm-plugin-manager-view");
-        let app_root = TestTempDir::new("nyaterm-plugin-manager-app");
+        let root = TestTempDir::new("zzclawterm-plugin-manager-view");
+        let app_root = TestTempDir::new("zzclawterm-plugin-manager-app");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, app_root.path(), "draft-session");
@@ -1543,7 +1543,7 @@ mod tests {
         )
         .unwrap();
         std::fs::copy(
-            crate_root.join("../nyaterm-plugin-host/tests/fixtures/diagnostic-command.wasm"),
+            crate_root.join("../zzclawterm-plugin-host/tests/fixtures/diagnostic-command.wasm"),
             source.join("plugin.wasm"),
         )
         .unwrap();
@@ -1560,7 +1560,7 @@ mod tests {
         let panel = cx.new(|cx| PluginPanel::new(app.downgrade(), process.clone(), cx));
         let panel_view = panel.clone();
         let (_, vcx) =
-            cx.add_window_view(move |window, cx| nyaterm_ui::nya_root(panel_view, window, cx));
+            cx.add_window_view(move |window, cx| zzclawterm_ui::nya_root(panel_view, window, cx));
         vcx.update_entity(&app, |app, cx| {
             app.plugins.panel = panel.clone();
             app.open_panel(NavItem::Plugins, cx);
@@ -1586,7 +1586,7 @@ mod tests {
                 assert!(search_bounds.left() >= gpui::px(0.));
                 assert!(search_bounds.right() <= gpui::px(width));
                 if discover {
-                    let bounds = vcx.debug_bounds("plugin-row-nyaterm-native-spice").unwrap();
+                    let bounds = vcx.debug_bounds("plugin-row-zzclawterm-native-spice").unwrap();
                     assert!(bounds.left() >= gpui::px(0.));
                     assert!(bounds.right() <= gpui::px(width));
                     assert!(bounds.size.height <= gpui::px(88.));
@@ -1595,7 +1595,7 @@ mod tests {
                     assert!(bounds.right() <= gpui::px(width));
                     assert!(bounds.size.height <= gpui::px(64.));
                     assert!(
-                        vcx.debug_bounds("plugin-row-nyaterm-native-spice")
+                        vcx.debug_bounds("plugin-row-zzclawterm-native-spice")
                             .is_none()
                     );
                 }
@@ -1611,16 +1611,16 @@ mod tests {
         vcx.update(|window, cx| {
             let _ = window.draw(cx);
         });
-        assert!(vcx.debug_bounds("plugin-row-nyaterm-native-vnc").is_some());
+        assert!(vcx.debug_bounds("plugin-row-zzclawterm-native-vnc").is_some());
         assert!(
-            vcx.debug_bounds("plugin-row-nyaterm-native-spice")
+            vcx.debug_bounds("plugin-row-zzclawterm-native-spice")
                 .is_none()
         );
         assert!(vcx.debug_bounds("plugin-row-diagnostic-command").is_none());
         vcx.simulate_resize(gpui::size(gpui::px(240.), gpui::px(700.)));
         vcx.update_entity(&panel, |panel, cx| {
             panel.search.update(cx, |search, cx| search.clear(cx));
-            panel.detail_key = Some(nyaterm_core::plugins::management::PluginKey::Wasm(
+            panel.detail_key = Some(zzclawterm_core::plugins::management::PluginKey::Wasm(
                 "diagnostic-command".into(),
             ));
             panel.detail_tab = 3;

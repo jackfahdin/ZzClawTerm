@@ -4,8 +4,8 @@ use crate::features::pages::settings::{
     settings_preference_disclosure_row, settings_preference_rows, settings_preference_section,
 };
 use gpui::{Context, IntoElement, SharedString, div, prelude::*};
-use nyaterm_core::models::settings::action_layout::ActionSurface;
-use nyaterm_ui::action_layout::{LayoutEditorLabels, LayoutRow, layout_editor};
+use zzclawterm_core::models::settings::action_layout::ActionSurface;
+use zzclawterm_ui::action_layout::{LayoutEditorLabels, LayoutRow, layout_editor};
 use rust_i18n::t;
 
 fn action_label(id: &str) -> String {

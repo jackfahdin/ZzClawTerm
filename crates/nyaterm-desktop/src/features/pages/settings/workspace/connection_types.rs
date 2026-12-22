@@ -2,8 +2,8 @@ use gpui::{
     Context, CursorStyle, DragMoveEvent, FontWeight, IntoElement, Point, Render, SharedString,
     Window, div, prelude::*, px, rgb, rgba,
 };
-use nyaterm_ui::icons::{connection_type_icon, mono_icon, resolve_connection_icon};
-use nyaterm_ui::{
+use zzclawterm_ui::icons::{connection_type_icon, mono_icon, resolve_connection_icon};
+use zzclawterm_ui::{
     NyaButton, NyaButtonVariant, NyaDropdownMenu, NyaMenuItem, NyaSwitch, NyaTooltip, ThemePalette,
 };
 use rust_i18n::t;
@@ -57,7 +57,7 @@ impl Render for ConnectionTypeDragPreview {
             .child(connection_type_icon(palette, icon_def, false, 15.))
             .child(
                 div()
-                    .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                     .font_weight(FontWeight(600.))
                     .text_color(rgb(palette.text))
                     .whitespace_nowrap()
@@ -266,7 +266,7 @@ impl SettingsPanel {
                     div()
                         .min_w_0()
                         .truncate()
-                        .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                         .font_weight(FontWeight(500.))
                         .text_color(if checked {
                             rgb(palette.text)
@@ -286,7 +286,7 @@ impl SettingsPanel {
                             .bg(rgba((palette.primary << 8) | 0x1f))
                             .px(px(6.))
                             .py(px(1.))
-                            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                             .font_weight(FontWeight(500.))
                             .text_color(rgb(palette.link))
                             .child(default_badge_label.clone()),
@@ -469,7 +469,7 @@ impl SettingsPanel {
                     .child(
                         div()
                             .max_w_full()
-                            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                             .text_color(rgb(palette.text_muted))
                             .child(t!("settings.connectionTypesDescription")),
                     )
@@ -488,7 +488,7 @@ mod tests {
         ParentElement as _, Render, Styled as _, TestAppContext, VisualTestContext, Window, div,
         point, px,
     };
-    use nyaterm_core::{AppRuntime, RuntimeMode};
+    use zzclawterm_core::{AppRuntime, RuntimeMode};
 
     use super::drop_target_index;
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
@@ -574,9 +574,9 @@ mod tests {
     fn connection_types_default_badge_follows_first_visible_and_supports_drag_reorder(
         cx: &mut TestAppContext,
     ) {
-        let test_dir = TestConfigDir::new("nyaterm-connection-types-settings-ui");
+        let test_dir = TestConfigDir::new("zzclawterm-connection-types-settings-ui");
         let _cleanup = TestAppCleanup::new(cx);
-        cx.update(nyaterm_ui::init_components);
+        cx.update(zzclawterm_ui::init_components);
         let app = test_app(cx, test_dir.path());
         cx.update_entity(&app, |app, cx| {
             app.sync_component_theme(cx);

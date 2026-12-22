@@ -1,8 +1,8 @@
-use nyaterm_core::models::credentials::{
+use zzclawterm_core::models::credentials::{
     AccountAuthError, ConnectionAuth, ConnectionPasswordSource, ConnectionUsernameSource,
     DecryptedSavedPassword, SavedPassword,
 };
-use nyaterm_core::models::sessions::SavedConnection;
+use zzclawterm_core::models::sessions::SavedConnection;
 
 fn account(username: &str) -> DecryptedSavedPassword {
     DecryptedSavedPassword {
@@ -184,7 +184,7 @@ fn connection_username_source_keeps_the_connection_username() {
 
 #[test]
 fn legacy_accounts_and_keys_default_to_zero_and_round_trip_explicit_order() {
-    use nyaterm_core::models::credentials::SshKey;
+    use zzclawterm_core::models::credentials::SshKey;
 
     let mut account: SavedPassword = serde_json::from_value(serde_json::json!({
         "id": "account", "name": "Legacy", "password": null

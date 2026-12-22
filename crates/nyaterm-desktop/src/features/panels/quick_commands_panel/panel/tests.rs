@@ -3,11 +3,11 @@ use gpui::{
     MouseDownEvent, MouseUpEvent, Render, TestAppContext, VisualTestContext, Window, div, point,
     prelude::*, px,
 };
-use nyaterm_core::quick_command_script::variables::QuickCommandVariableDef;
-use nyaterm_core::{
+use zzclawterm_core::quick_command_script::variables::QuickCommandVariableDef;
+use zzclawterm_core::{
     AppRuntime, QuickCommand, QuickCommandCategory, RuntimeMode, test_support::TestTempDir,
 };
-use nyaterm_ui::nya_root;
+use zzclawterm_ui::nya_root;
 
 use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
 use crate::features::NyaTermApp;
@@ -70,7 +70,7 @@ impl Render for QuickCommandEditorFixture {
 #[test]
 fn quick_command_editor_literal_toggle_preserves_the_editor_selection_and_undo_in_both_surfaces() {
     for native in [false, true] {
-        let root = TestTempDir::new("nyaterm-quick-command-editor-literal");
+        let root = TestTempDir::new("zzclawterm-quick-command-editor-literal");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app(&mut cx, &root);
@@ -140,7 +140,7 @@ fn quick_command_editor_literal_toggle_preserves_the_editor_selection_and_undo_i
 
 #[test]
 fn quick_command_editor_segmented_select_shows_options_and_saves_profile() {
-    let root = TestTempDir::new("nyaterm-quick-command-editor-segmented");
+    let root = TestTempDir::new("zzclawterm-quick-command-editor-segmented");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx, &root);
@@ -169,7 +169,7 @@ fn quick_command_editor_segmented_select_shows_options_and_saves_profile() {
             .unwrap()
     });
     select.update(cx, |_, cx| {
-        cx.emit(nyaterm_ui::NyaSelectEvent::Changed(Some(
+        cx.emit(zzclawterm_ui::NyaSelectEvent::Changed(Some(
             "segmented".into(),
         )));
     });
@@ -203,7 +203,7 @@ fn quick_command_editor_segmented_select_shows_options_and_saves_profile() {
             "one\ntwo".into(),
         );
         app.set_quick_command_editor_segmented_mode(
-            nyaterm_core::QuickCommandSegmentedSendMode::Character,
+            zzclawterm_core::QuickCommandSegmentedSendMode::Character,
             cx,
         );
     });
@@ -261,7 +261,7 @@ fn quick_command_editor_segmented_select_shows_options_and_saves_profile() {
         let send = command.segmented_send.as_ref().unwrap();
         assert_eq!(
             send.mode,
-            nyaterm_core::QuickCommandSegmentedSendMode::Character
+            zzclawterm_core::QuickCommandSegmentedSendMode::Character
         );
         assert_eq!(send.interval_ms, 300_001);
     });
@@ -316,7 +316,7 @@ fn quick_command_context_menu_copies_each_row_and_resets_to_blank_in_every_view(
         QuickCommandViewMode::Compact,
         QuickCommandViewMode::Tile,
     ] {
-        let root = TestTempDir::new("nyaterm-quick-command-context");
+        let root = TestTempDir::new("zzclawterm-quick-command-context");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app(&mut cx, &root);
@@ -384,9 +384,9 @@ fn quick_command_context_menu_copies_each_row_and_resets_to_blank_in_every_view(
 
 #[test]
 fn quick_command_context_menu_duplicates_command_into_store_without_shortcut_conflict() {
-    use nyaterm_store::StoreDomain;
+    use zzclawterm_store::StoreDomain;
 
-    let root = TestTempDir::new("nyaterm-quick-command-duplicate");
+    let root = TestTempDir::new("zzclawterm-quick-command-duplicate");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx, &root);
@@ -471,7 +471,7 @@ fn quick_command_context_menu_duplicates_command_into_store_without_shortcut_con
 #[test]
 fn quick_command_toolbar_and_empty_state_create_in_an_empty_selected_category() {
     for selector in ["quick-command-add", "quick-command-empty-add"] {
-        let root = TestTempDir::new("nyaterm-quick-command-toolbar-category");
+        let root = TestTempDir::new("zzclawterm-quick-command-toolbar-category");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app(&mut cx, &root);
@@ -509,7 +509,7 @@ fn quick_command_toolbar_and_empty_state_create_in_an_empty_selected_category() 
 
 #[test]
 fn quick_command_category_blank_menu_creates_a_root_category() {
-    let root = TestTempDir::new("nyaterm-quick-command-category-blank");
+    let root = TestTempDir::new("zzclawterm-quick-command-category-blank");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx, &root);
@@ -555,10 +555,10 @@ fn category(id: &str, parent: Option<&str>, order: i32) -> QuickCommandCategory 
 
 #[test]
 fn quick_command_clear_all_requires_confirmation_and_preserves_macros_across_filters() {
-    use nyaterm_core::terminal_macro::TerminalMacro;
-    use nyaterm_store::StoreDomain;
+    use zzclawterm_core::terminal_macro::TerminalMacro;
+    use zzclawterm_store::StoreDomain;
 
-    let root = TestTempDir::new("nyaterm-clear-quick-commands");
+    let root = TestTempDir::new("zzclawterm-clear-quick-commands");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx, &root);
@@ -628,7 +628,7 @@ fn quick_command_clear_all_requires_confirmation_and_preserves_macros_across_fil
                 Ok((store.load_quick_commands()?, store.load_terminal_macros()?))
             })
             .unwrap();
-        assert_eq!(catalog, nyaterm_core::QuickCommandsConfig::default());
+        assert_eq!(catalog, zzclawterm_core::QuickCommandsConfig::default());
         assert_eq!(macros.macros, vec![document]);
     });
 }
@@ -716,7 +716,7 @@ fn variable_prompt_with(
 
 #[test]
 fn quick_command_variable_field_keeps_focus_after_a_click() {
-    let root = TestTempDir::new("nyaterm-quick-command-variable-focus");
+    let root = TestTempDir::new("zzclawterm-quick-command-variable-focus");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx, &root);
@@ -813,7 +813,7 @@ fn quick_command_variable_field_keeps_focus_after_a_click() {
 
 #[test]
 fn quick_command_variable_prompt_focuses_the_first_text_field_once() {
-    let root = TestTempDir::new("nyaterm-quick-command-variable-autofocus");
+    let root = TestTempDir::new("zzclawterm-quick-command-variable-autofocus");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx, &root);
@@ -866,7 +866,7 @@ fn quick_command_variable_prompt_focuses_the_first_text_field_once() {
 
 #[test]
 fn quick_command_variable_prompt_skips_a_leading_select() {
-    let root = TestTempDir::new("nyaterm-quick-command-variable-select");
+    let root = TestTempDir::new("zzclawterm-quick-command-variable-select");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx, &root);
@@ -909,7 +909,7 @@ fn quick_command_variable_prompt_skips_a_leading_select() {
 
 #[test]
 fn quick_command_variable_autofocus_keeps_the_prefilled_value() {
-    let root = TestTempDir::new("nyaterm-quick-command-variable-prefill");
+    let root = TestTempDir::new("zzclawterm-quick-command-variable-prefill");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx, &root);
@@ -971,7 +971,7 @@ fn category_drag_tracks_only_the_hovered_row_and_shows_before_after_inside() {
         (0.9, QuickCommandDropPosition::After, None),
         (0.5, QuickCommandDropPosition::Inside, Some("peer")),
     ] {
-        let root = TestTempDir::new("nyaterm-category-drag");
+        let root = TestTempDir::new("zzclawterm-category-drag");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app(&mut cx, &root);
@@ -1034,7 +1034,7 @@ fn category_drag_tracks_only_the_hovered_row_and_shows_before_after_inside() {
 
 #[test]
 fn category_drag_to_all_moves_to_root_and_keeps_children() {
-    let root = TestTempDir::new("nyaterm-category-root-drag");
+    let root = TestTempDir::new("zzclawterm-category-root-drag");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx, &root);
@@ -1094,7 +1094,7 @@ fn category_drag_to_all_moves_to_root_and_keeps_children() {
     );
     let stored = app.update(cx, |app, _| {
         app.store_blocking_client()
-            .request_fn(nyaterm_store::StoreDomain::Commands, |store| {
+            .request_fn(zzclawterm_store::StoreDomain::Commands, |store| {
                 store.load_quick_commands()
             })
             .unwrap()
@@ -1112,7 +1112,7 @@ fn category_drag_to_all_moves_to_root_and_keeps_children() {
 
 #[test]
 fn category_drag_rejects_descendants_and_clears_marks_on_leave_and_cancel() {
-    let root = TestTempDir::new("nyaterm-category-drag-cancel");
+    let root = TestTempDir::new("zzclawterm-category-drag-cancel");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx, &root);
@@ -1172,7 +1172,7 @@ fn category_drag_rejects_descendants_and_clears_marks_on_leave_and_cancel() {
 #[test]
 fn quick_command_external_release_escape_and_capture_loss_preserve_order() {
     for cancellation in [None, Some(false), Some(true)] {
-        let root = TestTempDir::new("nyaterm-command-external-cancel");
+        let root = TestTempDir::new("zzclawterm-command-external-cancel");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app(&mut cx, &root);
@@ -1247,7 +1247,7 @@ fn quick_command_external_release_escape_and_capture_loss_preserve_order() {
 #[test]
 fn category_rename_resets_cached_input_and_retires_it_on_cancel_and_confirm() {
     use crate::features::text_inputs::TextInputSetup;
-    let root = TestTempDir::new("nyaterm-category-rename");
+    let root = TestTempDir::new("zzclawterm-category-rename");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx, &root);
@@ -1258,7 +1258,7 @@ fn category_rename_resets_cached_input_and_retires_it_on_cancel_and_confirm() {
         );
         let config = app.commands.quick_command_config();
         app.store_blocking_client()
-            .request_fn(nyaterm_store::StoreDomain::Commands, move |store| {
+            .request_fn(zzclawterm_store::StoreDomain::Commands, move |store| {
                 store.save_quick_commands(config)
             })
             .unwrap();
@@ -1332,7 +1332,7 @@ fn category_rename_resets_cached_input_and_retires_it_on_cancel_and_confirm() {
     // Wait for the previous save, then deliver its completion to the newly opened form.
     app.update(cx, |app, _| {
         app.store_blocking_client()
-            .request_fn(nyaterm_store::StoreDomain::Commands, |store| {
+            .request_fn(zzclawterm_store::StoreDomain::Commands, |store| {
                 store.load_quick_commands()
             })
             .unwrap()
@@ -1345,7 +1345,7 @@ fn category_rename_resets_cached_input_and_retires_it_on_cancel_and_confirm() {
 
 #[test]
 fn category_menu_outdents_one_level_at_a_time_and_persists() {
-    let root = TestTempDir::new("nyaterm-category-menu-outdent");
+    let root = TestTempDir::new("zzclawterm-category-menu-outdent");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx, &root);
@@ -1393,7 +1393,7 @@ fn category_menu_outdents_one_level_at_a_time_and_persists() {
     }
     let stored = app.update(cx, |app, _| {
         app.store_blocking_client()
-            .request_fn(nyaterm_store::StoreDomain::Commands, |store| {
+            .request_fn(zzclawterm_store::StoreDomain::Commands, |store| {
                 store.load_quick_commands()
             })
             .unwrap()
@@ -1413,7 +1413,7 @@ fn category_menu_outdents_one_level_at_a_time_and_persists() {
 fn command_drop_near_category_edges_always_means_inside() {
     use crate::features::commands::QuickCommandDropPosition;
     for fraction in [0.1, 0.9] {
-        let root = TestTempDir::new("nyaterm-command-category-drag");
+        let root = TestTempDir::new("zzclawterm-command-category-drag");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app(&mut cx, &root);
@@ -1449,7 +1449,7 @@ fn command_drop_near_category_edges_always_means_inside() {
 
 #[test]
 fn category_after_marker_follows_the_whole_subtree_and_root_target_stays_visible() {
-    let root = TestTempDir::new("nyaterm-category-tree-indicator");
+    let root = TestTempDir::new("zzclawterm-category-tree-indicator");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx, &root);
@@ -1511,7 +1511,7 @@ fn category_after_marker_follows_the_whole_subtree_and_root_target_stays_visible
 
 #[test]
 fn all_category_drop_target_clears_on_leave_and_cancel() {
-    let root = TestTempDir::new("nyaterm-category-all-cancel");
+    let root = TestTempDir::new("zzclawterm-category-all-cancel");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx, &root);
@@ -1573,7 +1573,7 @@ fn all_category_drop_target_clears_on_leave_and_cancel() {
 
 #[test]
 fn command_drag_to_all_keeps_category_but_uncategorized_removes_it() {
-    let root = TestTempDir::new("nyaterm-command-all-drag");
+    let root = TestTempDir::new("zzclawterm-command-all-drag");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx, &root);
@@ -1651,7 +1651,7 @@ impl Render for QuickCommandHoverFixture {
 
 #[test]
 fn tile_preview_copies_verbatim_and_blocks_pointer_input_to_lower_layers() {
-    let root = TestTempDir::new("nyaterm-quick-command-hover");
+    let root = TestTempDir::new("zzclawterm-quick-command-hover");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx, &root);

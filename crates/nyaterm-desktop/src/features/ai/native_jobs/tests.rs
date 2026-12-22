@@ -4,8 +4,8 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use nyaterm_core::ai::harness::{AgentRequestContext, AgentToolRegistry, AgentToolResult};
-use nyaterm_core::ai::{
+use zzclawterm_core::ai::harness::{AgentRequestContext, AgentToolRegistry, AgentToolResult};
+use zzclawterm_core::ai::{
     AiApiFormat, AiBackendKind, AiChatCompletion, AiChatRequest, AiModelConfigItem, AiModelSource,
     AiProviderApiProtocol, AiProviderCredential, AiProviderKind, AiSettings,
 };
@@ -108,7 +108,7 @@ fn settings(base_url: String) -> AiSettings {
         timeout_ms: 3000,
         ..Default::default()
     };
-    settings.proxy.mode = nyaterm_core::ai::proxy::AiProxyMode::Direct;
+    settings.proxy.mode = zzclawterm_core::ai::proxy::AiProxyMode::Direct;
     settings
 }
 
@@ -418,11 +418,11 @@ async fn completed_text_and_tool_batches_dispatch_without_protocol_retries() {
         let (result, events) = run(&session, &mut request, &CancellationToken::new()).await;
         let decision = AgentToolRegistry::decision(&result.unwrap()).unwrap();
         match decision {
-            nyaterm_core::ai::harness::AgentDecision::FinalText(text) => {
+            zzclawterm_core::ai::harness::AgentDecision::FinalText(text) => {
                 assert!(calls.is_empty());
                 assert_eq!(text, "Explanation");
             }
-            nyaterm_core::ai::harness::AgentDecision::Tools(batch) => {
+            zzclawterm_core::ai::harness::AgentDecision::Tools(batch) => {
                 assert_eq!(batch.calls.len(), 2);
                 assert_eq!(
                     batch.calls[0].action.is_err(),
@@ -501,8 +501,8 @@ struct DiagnosticCapture(Arc<Mutex<Vec<u8>>>);
 
 #[test]
 fn protocol_failure_diagnostics_omit_model_content_and_tool_arguments() {
-    use nyaterm_core::ai::AiToolCall;
-    use nyaterm_core::ai::harness::AgentResponseError;
+    use zzclawterm_core::ai::AiToolCall;
+    use zzclawterm_core::ai::harness::AgentResponseError;
 
     let capture = DiagnosticCapture::default();
     let subscriber = tracing_subscriber::fmt()
@@ -530,12 +530,12 @@ fn protocol_failure_diagnostics_omit_model_content_and_tool_arguments() {
         let mut req = request();
         req.user_input = "private-user-input".into();
         req.model_name = Some("private-model".into());
-        let mut error = nyaterm_core::ai::completion::AiProviderError::new(
-            nyaterm_core::ai::completion::AiProviderErrorKind::Protocol,
+        let mut error = zzclawterm_core::ai::completion::AiProviderError::new(
+            zzclawterm_core::ai::completion::AiProviderErrorKind::Protocol,
         );
         error.failure_stage =
-            Some(nyaterm_core::ai::completion::AiProviderFailureStage::DecodeStream);
-        error.stream = Some(nyaterm_core::ai::completion::AiStreamDiagnostic {
+            Some(zzclawterm_core::ai::completion::AiProviderFailureStage::DecodeStream);
+        error.stream = Some(zzclawterm_core::ai::completion::AiStreamDiagnostic {
             frames: 3,
             terminal: false,
             failed: true,
@@ -558,10 +558,10 @@ fn protocol_failure_diagnostics_omit_model_content_and_tool_arguments() {
 
 #[tokio::test]
 async fn correction_prepares_and_persists_the_user_message_only_once() {
-    use nyaterm_core::ai::AiMessageRole;
-    use nyaterm_store::StoreDomain;
+    use zzclawterm_core::ai::AiMessageRole;
+    use zzclawterm_store::StoreDomain;
 
-    let root = nyaterm_core::test_support::TestTempDir::new("nyaterm-agent-protocol-repair");
+    let root = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-agent-protocol-repair");
     let store = crate::test_support::blocking_test_store(root.path());
     let jobs = BlockingJobScheduler::with_limits(1, 8).unwrap();
     let (base, server) = mock_provider(vec![stream("{invalid-response", vec![]), valid_response()]);
@@ -601,7 +601,7 @@ async fn correction_prepares_and_persists_the_user_message_only_once() {
     };
     assert_eq!(
         match result.unwrap().native_decision.unwrap() {
-            nyaterm_core::ai::harness::AgentDecision::Tools(batch) =>
+            zzclawterm_core::ai::harness::AgentDecision::Tools(batch) =>
                 batch.calls[0].action.as_ref().unwrap().tool.name(),
             _ => panic!("expected tools"),
         },
@@ -627,8 +627,8 @@ async fn correction_prepares_and_persists_the_user_message_only_once() {
 #[tokio::test]
 async fn ask_and_legacy_agent_responses_are_not_repaired() {
     for mode in [
-        nyaterm_core::ai::AiMode::Ask,
-        nyaterm_core::ai::AiMode::Agent,
+        zzclawterm_core::ai::AiMode::Ask,
+        zzclawterm_core::ai::AiMode::Agent,
     ] {
         let (base, server) = mock_provider(vec![stream("ordinary text", vec![])]);
         let mut request = request();
@@ -686,9 +686,9 @@ impl Write for DiagnosticCapture {
 
 #[test]
 fn attachment_bodies_are_not_persisted_when_history_is_disabled() {
-    use nyaterm_core::ai::attachments::prepared;
-    use nyaterm_store::StoreDomain;
-    let root = nyaterm_core::test_support::TestTempDir::new("nyaterm-attachment-no-history");
+    use zzclawterm_core::ai::attachments::prepared;
+    use zzclawterm_store::StoreDomain;
+    let root = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-attachment-no-history");
     let store = crate::test_support::blocking_test_store(root.path());
     let config = AiSettings {
         record_history: false,

@@ -2,9 +2,9 @@ use gpui::{
     App, Context, FocusHandle, FontWeight, Hsla, IntoElement, RenderOnce, SharedString, Window,
     div, prelude::*, px, rgb, svg,
 };
-use nyaterm_core::truncate_preview;
-use nyaterm_transport::SessionKind;
-use nyaterm_ui::{NyaButton, NyaButtonVariant, NyaDialogWindowExt as _, NyaScrollable as _};
+use zzclawterm_core::truncate_preview;
+use zzclawterm_transport::SessionKind;
+use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaDialogWindowExt as _, NyaScrollable as _};
 use rust_i18n::t;
 
 use crate::features::NyaTermApp;
@@ -144,7 +144,7 @@ fn compact_button(id: impl Into<SharedString>, label: impl Into<SharedString>) -
         .small()
         .compact()
         .height(px(28.))
-        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
 }
 
 #[derive(IntoElement)]
@@ -226,7 +226,7 @@ impl RenderOnce for ConnectionFailureView {
                                 .max_w_full()
                                 .child(
                                     div()
-                                        .text_size(nyaterm_ui::typography::UI_SUBTITLE_REMS)
+                                        .text_size(zzclawterm_ui::typography::UI_SUBTITLE_REMS)
                                         .font_weight(FontWeight(500.))
                                         .text_color(rgb(palette.text))
                                         .child(t!(if self.cancelled {
@@ -239,7 +239,7 @@ impl RenderOnce for ConnectionFailureView {
                                     this.child(
                                         div()
                                             .max_w_full()
-                                            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                             .text_color(rgb(palette.text_dimmed))
                                             .text_center()
                                             .child(subtitle),
@@ -251,7 +251,7 @@ impl RenderOnce for ConnectionFailureView {
                                 div()
                                     .max_w(px(360.))
                                     .text_center()
-                                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                     .text_color(rgb(palette.text_dimmed))
                                     .child(truncate_preview(&self.error, 160)),
                             )

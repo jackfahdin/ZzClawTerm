@@ -3,8 +3,8 @@ pub(in crate::features) mod status;
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use nyaterm_core::AiSettings;
-use nyaterm_core::ai::external_agents::{AgentEnvironmentVariable, ExternalAgentProfile, profiles};
+use zzclawterm_core::AiSettings;
+use zzclawterm_core::ai::external_agents::{AgentEnvironmentVariable, ExternalAgentProfile, profiles};
 
 #[derive(Clone, Default, PartialEq, Eq)]
 pub(in crate::features) struct AgentEditorView {
@@ -78,10 +78,10 @@ impl AgentSettingsEditor {
         if let Some(profiles) = &self.profiles {
             settings.external_agents = Some(profiles.clone());
             if let Some(id) =
-                nyaterm_core::ai::external_agents::profile_id(&settings.default_agent_kind)
+                zzclawterm_core::ai::external_agents::profile_id(&settings.default_agent_kind)
                 && self.deleted.contains(id)
             {
-                settings.default_agent_kind = nyaterm_core::AiAgentKind::Nyaterm;
+                settings.default_agent_kind = zzclawterm_core::AiAgentKind::ZzClawTerm;
             }
         }
     }
@@ -95,7 +95,7 @@ impl AgentSettingsEditor {
     ) -> Result<bool, &'static str> {
         let normalized = settings.external_agents.is_none().then(|| {
             let mut normalized = settings.clone();
-            nyaterm_core::ai::external_agents::migrate_profiles(&mut normalized);
+            zzclawterm_core::ai::external_agents::migrate_profiles(&mut normalized);
             normalized
         });
         let original_profiles = profiles(normalized.as_ref().unwrap_or(settings));
@@ -103,7 +103,7 @@ impl AgentSettingsEditor {
             .profiles
             .get_or_insert_with(|| original_profiles.to_vec());
         if action == "add" {
-            let profile = ExternalAgentProfile::new(nyaterm_core::uuid(), &value);
+            let profile = ExternalAgentProfile::new(zzclawterm_core::uuid(), &value);
             self.view.expanded.insert(profile.id.clone());
             profiles.push(profile);
         } else {
@@ -122,7 +122,7 @@ impl AgentSettingsEditor {
                 }
                 "copy" => {
                     let mut profile = profiles[index].clone();
-                    profile.id = nyaterm_core::uuid();
+                    profile.id = zzclawterm_core::uuid();
                     profile.name = format!("{} ({})", profile.name, rust_i18n::t!("ai.copy"));
                     profile.enabled = false;
                     for variable in &mut profile.environment {
@@ -178,7 +178,7 @@ impl AgentSettingsEditor {
                                 })
                                 .unwrap();
                             profile.environment.push(AgentEnvironmentVariable {
-                                id: nyaterm_core::uuid(),
+                                id: zzclawterm_core::uuid(),
                                 name,
                                 value: Default::default(),
                             });
@@ -268,7 +268,7 @@ fn profile_validation_error(
 pub(in crate::features) fn execution_unavailable_key(
     profile: &ExternalAgentProfile,
 ) -> Option<&'static str> {
-    use nyaterm_agent_client::acp::{AgentError, policy};
+    use zzclawterm_agent_client::acp::{AgentError, policy};
     match policy::admit_execution(profile) {
         Err(AgentError::UnsupportedPlatform) => Some("ai.acp.platformUnavailable"),
         Err(AgentError::UnsupportedStrategy) => Some("ai.acp.strategyUnavailable"),
@@ -290,8 +290,8 @@ pub(in crate::features) fn default_selectable(profile: &ExternalAgentProfile) ->
 #[cfg(test)]
 mod tests {
     use crate::features::ai::agent_settings::{AgentSettingsEditor, default_selectable};
-    use nyaterm_core::AiSettings;
-    use nyaterm_core::ai::external_agents::{AgentEnvironmentVariable, ExternalAgentProfile};
+    use zzclawterm_core::AiSettings;
+    use zzclawterm_core::ai::external_agents::{AgentEnvironmentVariable, ExternalAgentProfile};
 
     fn settings() -> AiSettings {
         let mut profile = ExternalAgentProfile::new("agent".into(), "claude");
@@ -465,7 +465,7 @@ mod tests {
     #[test]
     fn duplicate_clears_secrets_and_delete_can_be_cancelled_with_the_settings_draft() {
         let mut original = settings();
-        original.default_agent_kind = nyaterm_core::AiAgentKind::Acp("agent".into());
+        original.default_agent_kind = zzclawterm_core::AiAgentKind::Acp("agent".into());
         let mut editor = AgentSettingsEditor::default();
         editor
             .edit(&original, "agent", "copy", String::new())
@@ -477,7 +477,7 @@ mod tests {
         editor.project(&mut pending);
         assert_eq!(
             pending.default_agent_kind,
-            nyaterm_core::AiAgentKind::Nyaterm
+            zzclawterm_core::AiAgentKind::ZzClawTerm
         );
         let copy = &pending.external_agents.as_ref().unwrap()[0];
         assert_ne!(copy.id, "agent");

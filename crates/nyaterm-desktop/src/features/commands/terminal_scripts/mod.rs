@@ -2,8 +2,8 @@
 use std::collections::{BTreeMap, HashMap, VecDeque};
 
 use futures::channel::oneshot;
-use nyaterm_automation_runtime::host::{AutomationError, HostRequest, HostResponse};
-use nyaterm_core::automation::{SessionHandle, stream::StreamId};
+use zzclawterm_automation_runtime::host::{AutomationError, HostRequest, HostResponse};
+use zzclawterm_core::automation::{SessionHandle, stream::StreamId};
 
 use crate::models::CredentialAutofillTarget;
 
@@ -36,7 +36,7 @@ pub(in crate::features) struct ScriptBindings {
     pub targets: BTreeMap<String, ScriptTarget>,
     pub secrets: BTreeMap<String, CredentialAutofillTarget>,
     frozen_source: Option<std::sync::Arc<str>>,
-    frozen_connections: Option<std::sync::Arc<BTreeMap<String, nyaterm_core::SavedConnection>>>,
+    frozen_connections: Option<std::sync::Arc<BTreeMap<String, zzclawterm_core::SavedConnection>>>,
 }
 
 use run_history::{ScriptLogBuffer, ScriptRunView};
@@ -53,15 +53,15 @@ pub(in crate::features) struct ScriptFeatureState {
     starts: HashMap<String, u64>,
     boundaries: HashMap<String, u64>,
     orphaned_sessions: Vec<SessionHandle>,
-    source_window: Option<nyaterm_ui::NyaWindowHandle>,
+    source_window: Option<zzclawterm_ui::NyaWindowHandle>,
 }
 
 struct ActiveRun {
     bindings: ScriptBindings,
-    connections: std::sync::Arc<BTreeMap<String, nyaterm_core::SavedConnection>>,
-    control: nyaterm_automation_runtime::runtime::RunControl,
+    connections: std::sync::Arc<BTreeMap<String, zzclawterm_core::SavedConnection>>,
+    control: zzclawterm_automation_runtime::runtime::RunControl,
     access_stamp: (u64, u64),
-    worker: Option<nyaterm_automation_runtime::runtime::RunHandle>,
+    worker: Option<zzclawterm_automation_runtime::runtime::RunHandle>,
     logs: std::sync::Arc<std::sync::Mutex<ScriptLogBuffer>>,
     deferred: VecDeque<DeferredDelivery>,
     operations: HashMap<u64, u64>,
@@ -82,7 +82,7 @@ enum DeferredDelivery {
     },
     Payload {
         session: SessionHandle,
-        bytes: nyaterm_core::SecretBytes,
+        bytes: zzclawterm_core::SecretBytes,
         sensitive: bool,
         reply: oneshot::Sender<Result<HostResponse, AutomationError>>,
         started: std::time::Instant,
@@ -109,7 +109,7 @@ struct PendingSession {
     handle: Option<SessionHandle>,
     kind: PendingKind,
     created: bool,
-    prepared: Option<nyaterm_terminal_runtime::frame::OutputStreamSubscription>,
+    prepared: Option<zzclawterm_terminal_runtime::frame::OutputStreamSubscription>,
 }
 
 enum PendingKind {

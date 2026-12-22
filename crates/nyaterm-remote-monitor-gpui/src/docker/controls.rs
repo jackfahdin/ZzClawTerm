@@ -6,9 +6,9 @@ use gpui::{
     App, ClickEvent, Context, FontWeight, IntoElement, MouseButton, Window, div, prelude::*, px,
     rgb,
 };
-use nyaterm_remote_ops::docker::RemoteDockerOverview;
-use nyaterm_ui::ThemePalette;
-use nyaterm_ui::{NyaTabItem, NyaTabs};
+use zzclawterm_remote_ops::docker::RemoteDockerOverview;
+use zzclawterm_ui::ThemePalette;
+use zzclawterm_ui::{NyaTabItem, NyaTabs};
 use std::collections::HashSet;
 
 fn tab_label(label: String, count: usize, loaded: bool) -> String {
@@ -225,7 +225,7 @@ fn docker_tab_button(
         } else {
             rgb(palette.text_muted)
         })
-        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
         .font_weight(if active {
             FontWeight(600.)
         } else {
@@ -251,7 +251,7 @@ fn docker_tab_menu_item(
         .px_3()
         .flex()
         .items_center()
-        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
         .text_color(if disabled {
             rgb(palette.text_dimmed)
         } else {

@@ -5,7 +5,7 @@ use crate::sftp::{
     OpenSftpConnection, OpenSftpSession, PooledSftpSession, RemoteFilePath, SftpPathCodec,
     SftpService, SftpSessionPool,
 };
-use nyaterm_transport::{SftpSettings, SshSessionConfig};
+use zzclawterm_transport::{SftpSettings, SshSessionConfig};
 use russh_sftp::client::SftpSession;
 use russh_sftp::protocol::{
     Attrs, File, FileAttributes, Handle, Name, SftpHandle, SftpString, Status, StatusCode,

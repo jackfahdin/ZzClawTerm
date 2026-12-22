@@ -2,7 +2,7 @@ use super::{
     OpenSftpConnection, OpenSftpSession, RemoteFilePath, RemoteTextMetadata, RemoteTextRevision,
     RemoteTextWriteResult, SftpService, SftpWriteTextResult,
 };
-use nyaterm_transport::{SftpSettings, SshSessionConfig};
+use zzclawterm_transport::{SftpSettings, SshSessionConfig};
 use russh_sftp::client::SftpSession;
 use russh_sftp::protocol::{
     Attrs, Data, File, FileAttributes, Handle, Name, OpenFlags, Packet, SftpHandle, SftpString,
@@ -64,12 +64,12 @@ fn rename(
     replace: bool,
 ) -> Result<(), StatusCode> {
     if files.fail_replace
-        && (source.contains(".nyaterm-edit-") || source.contains(".nyaterm-copy-"))
+        && (source.contains(".zzclawterm-edit-") || source.contains(".zzclawterm-copy-"))
         && target == "/file.txt"
     {
         return Err(StatusCode::Failure);
     }
-    if files.fail_restore && source.contains(".nyaterm-backup-") && target == "/file.txt" {
+    if files.fail_restore && source.contains(".zzclawterm-backup-") && target == "/file.txt" {
         return Err(StatusCode::Failure);
     }
     if !replace
@@ -323,7 +323,7 @@ impl russh_sftp::server::Handler for Peer {
     async fn remove(&mut self, id: u32, filename: SftpString) -> Result<Status, Self::Error> {
         let filename = std::str::from_utf8(filename.as_bytes()).unwrap().to_owned();
         let mut files = self.files.lock().unwrap();
-        if files.fail_cleanup && filename.contains(".nyaterm-backup-") {
+        if files.fail_cleanup && filename.contains(".zzclawterm-backup-") {
             return Err(StatusCode::Failure);
         }
         if files.links.remove(&filename).is_some() {
@@ -577,7 +577,7 @@ fn editor_save_preserves_backup_when_restore_fails() {
     let backup = files
         .files
         .iter()
-        .find(|(path, _)| path.contains(".nyaterm-backup-"))
+        .find(|(path, _)| path.contains(".zzclawterm-backup-"))
         .unwrap();
     assert_eq!(backup.1, b"old");
     assert!(error.contains(backup.0));
@@ -802,7 +802,7 @@ fn write_text_file_reports_a_conflict_when_an_expected_file_is_missing() {
 
 #[test]
 fn encoded_sftp_documents_keep_bom_and_raw_revision_through_replacement() {
-    use nyaterm_core::file_encoding::{FileEncoding, FileReadEncoding, FileTextFormat};
+    use zzclawterm_core::file_encoding::{FileEncoding, FileReadEncoding, FileTextFormat};
     for (atomic, omit_mtime) in [(true, false), (false, false), (true, true)] {
         let (service, files) = seeded_service(atomic);
         files.lock().unwrap().omit_mtime = omit_mtime;

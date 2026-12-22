@@ -3,7 +3,7 @@
 use gpui::actions;
 
 actions!(
-    nyaterm_shortcuts,
+    zzclawterm_shortcuts,
     [
         TerminalCopy,
         TerminalCopyOrInterrupt,
@@ -58,7 +58,7 @@ actions!(
 );
 
 #[derive(Clone, Debug, PartialEq, Eq, gpui::Action)]
-#[action(namespace = nyaterm_shortcuts, no_json)]
+#[action(namespace = zzclawterm_shortcuts, no_json)]
 pub(crate) struct SwitchToTab {
     pub(crate) index: usize,
 }

@@ -1,8 +1,8 @@
 use super::workspace::{ExternalEditTestCleanup, prepare_external_edit_workspace};
-use nyaterm_files::remote_file::{RemoteFileBackendKind, RemoteFileService};
-use nyaterm_files::sftp::{RemoteFilePath, SftpAttributeUpdate, SftpTransferControl};
-use nyaterm_files::sftp_transfer_types::SftpTransferOptions;
-use nyaterm_transport::{SshHostKey, SshHostKeyDecision, SshHostKeyVerifier, SshSessionConfig};
+use zzclawterm_files::remote_file::{RemoteFileBackendKind, RemoteFileService};
+use zzclawterm_files::sftp::{RemoteFilePath, SftpAttributeUpdate, SftpTransferControl};
+use zzclawterm_files::sftp_transfer_types::SftpTransferOptions;
+use zzclawterm_transport::{SshHostKey, SshHostKeyDecision, SshHostKeyVerifier, SshSessionConfig};
 use std::sync::Arc;
 use std::{env, fs};
 
@@ -32,7 +32,7 @@ fn shell_external_edit_downloads_into_private_workspace_and_preserves_remote_met
         ..SshSessionConfig::default()
     });
     let remote_dir = format!(
-        "{}/nyaterm-editor-e2e-{}",
+        "{}/zzclawterm-editor-e2e-{}",
         required_env("NYATERM_TEST_SHELL_ROOT").trim_end_matches('/'),
         uuid::Uuid::new_v4()
     );
@@ -116,7 +116,7 @@ fn shell_external_edit_downloads_into_private_workspace_and_preserves_remote_met
             service
                 .list_dir(&remote_dir)?
                 .iter()
-                .all(|entry| !entry.name.contains(".nyaterm-edit-")),
+                .all(|entry| !entry.name.contains(".zzclawterm-edit-")),
             "Remote temporary file was not removed"
         );
         Ok(())

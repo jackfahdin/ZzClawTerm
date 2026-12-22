@@ -3,11 +3,11 @@ use gpui::{
     ScrollDelta, ScrollEvent, TestAppContext, VisualTestContext, Window, div, point, prelude::*,
     px, size,
 };
-use nyaterm_core::{
+use zzclawterm_core::{
     terminal_macro::{MacroStep, TerminalMacro},
     test_support::TestTempDir,
 };
-use nyaterm_ui::{NyaDialogWindowExt as _, NyaWindowHandle, nya_root};
+use zzclawterm_ui::{NyaDialogWindowExt as _, NyaWindowHandle, nya_root};
 
 use super::{AutomationKind, AutomationPage};
 use crate::features::NyaTermApp;
@@ -78,7 +78,7 @@ fn repeated_open_uses_one_modal_window_and_closing_restores_parent_focus(cx: &mu
     // The application store and automation runtime wake futures from owned OS threads.
     cx.executor().allow_parking();
     let _cleanup = crate::test_support::TestAppCleanup::new(cx);
-    let dir = TestTempDir::new("nyaterm-automation-window-lifecycle");
+    let dir = TestTempDir::new("zzclawterm-automation-window-lifecycle");
     let app = app_with_visible_local_session(cx, dir.path(), "session");
     let parent = parent_window(cx, &app);
     cx.update_window(parent.into(), |_, window, cx| {
@@ -139,7 +139,7 @@ fn macro_metadata_and_invalid_step_text_survive_close_and_reopen(cx: &mut TestAp
     // The application store and automation runtime wake futures from owned OS threads.
     cx.executor().allow_parking();
     let _cleanup = crate::test_support::TestAppCleanup::new(cx);
-    let dir = TestTempDir::new("nyaterm-automation-macro-draft");
+    let dir = TestTempDir::new("zzclawterm-automation-macro-draft");
     let app = app_with_visible_local_session(cx, dir.path(), "session");
     parent_window(cx, &app);
     let document = macro_document("draft");
@@ -191,7 +191,7 @@ fn automation_filters_do_not_modify_quick_command_filters(cx: &mut TestAppContex
     // The application store and automation runtime wake futures from owned OS threads.
     cx.executor().allow_parking();
     let _cleanup = crate::test_support::TestAppCleanup::new(cx);
-    let dir = TestTempDir::new("nyaterm-automation-filter-isolation");
+    let dir = TestTempDir::new("zzclawterm-automation-filter-isolation");
     let app = app_with_visible_local_session(cx, dir.path(), "session");
     parent_window(cx, &app);
     app.update(cx, |app, cx| {
@@ -222,7 +222,7 @@ fn script_source_becomes_a_snapshot_and_reopens_in_a_new_editor_entity(cx: &mut 
     // The application store and automation runtime wake futures from owned OS threads.
     cx.executor().allow_parking();
     let _cleanup = crate::test_support::TestAppCleanup::new(cx);
-    let dir = TestTempDir::new("nyaterm-automation-script-draft");
+    let dir = TestTempDir::new("zzclawterm-automation-script-draft");
     let app = app_with_visible_local_session(cx, dir.path(), "session");
     parent_window(cx, &app);
     let original = "log(\"original\");\n";
@@ -282,13 +282,13 @@ fn cancelling_run_parameters_returns_to_editor_without_starting_a_macro(cx: &mut
     // The application store and automation runtime wake futures from owned OS threads.
     cx.executor().allow_parking();
     let _cleanup = crate::test_support::TestAppCleanup::new(cx);
-    let dir = TestTempDir::new("nyaterm-automation-cancel-parameters");
+    let dir = TestTempDir::new("zzclawterm-automation-cancel-parameters");
     let app = app_with_visible_local_session(cx, dir.path(), "session");
     parent_window(cx, &app);
     let mut document = TerminalMacro::new("parameters".into(), "Parameters".into());
     document.steps.push(
         MacroStep::SendText {
-            text_mode: nyaterm_core::terminal_macro::MacroTextMode::Template,
+            text_mode: zzclawterm_core::terminal_macro::MacroTextMode::Template,
             text: "{{value}}".into(),
             enter: true,
         }
@@ -323,7 +323,7 @@ fn closing_run_monitor_keeps_active_script_cancellable(cx: &mut TestAppContext) 
     // The application store and automation runtime wake futures from owned OS threads.
     cx.executor().allow_parking();
     let _cleanup = crate::test_support::TestAppCleanup::new(cx);
-    let dir = TestTempDir::new("nyaterm-automation-monitor-close");
+    let dir = TestTempDir::new("zzclawterm-automation-monitor-close");
     let app = app_with_visible_local_session(cx, dir.path(), "session");
     parent_window(cx, &app);
     let run = app.update(cx, |app, cx| {
@@ -379,7 +379,7 @@ fn inner_dialog_dismissal_does_not_close_the_automation_window(cx: &mut TestAppC
     // The application store and automation runtime wake futures from owned OS threads.
     cx.executor().allow_parking();
     let _cleanup = crate::test_support::TestAppCleanup::new(cx);
-    let dir = TestTempDir::new("nyaterm-automation-nested-dialog");
+    let dir = TestTempDir::new("zzclawterm-automation-nested-dialog");
     let app = app_with_visible_local_session(cx, dir.path(), "session");
     parent_window(cx, &app);
     app.update(cx, |app, cx| app.show_automation_library(cx));
@@ -409,7 +409,7 @@ fn replacing_a_dirty_draft_requires_cancel_discard_or_successful_save(cx: &mut T
     // The application store and automation runtime wake futures from owned OS threads.
     cx.executor().allow_parking();
     let _cleanup = crate::test_support::TestAppCleanup::new(cx);
-    let dir = TestTempDir::new("nyaterm-automation-draft-replacement");
+    let dir = TestTempDir::new("zzclawterm-automation-draft-replacement");
     let app = app_with_visible_local_session(cx, dir.path(), "session");
     parent_window(cx, &app);
     let first = macro_document("first");
@@ -501,7 +501,7 @@ fn an_old_close_callback_cannot_clear_the_replacement_window(cx: &mut TestAppCon
     // The application store and automation runtime wake futures from owned OS threads.
     cx.executor().allow_parking();
     let _cleanup = crate::test_support::TestAppCleanup::new(cx);
-    let dir = TestTempDir::new("nyaterm-automation-stale-close");
+    let dir = TestTempDir::new("zzclawterm-automation-stale-close");
     let app = app_with_visible_local_session(cx, dir.path(), "session");
     parent_window(cx, &app);
     app.update(cx, |app, cx| app.show_automation_library(cx));
@@ -535,7 +535,7 @@ fn recording_releases_the_modal_and_stopping_opens_its_recorded_draft(cx: &mut T
     // The application store and automation runtime wake futures from owned OS threads.
     cx.executor().allow_parking();
     let _cleanup = crate::test_support::TestAppCleanup::new(cx);
-    let dir = TestTempDir::new("nyaterm-automation-recording-window");
+    let dir = TestTempDir::new("zzclawterm-automation-recording-window");
     let app = app_with_visible_local_session(cx, dir.path(), "session");
     let parent = parent_window(cx, &app);
     app.update(cx, |app, cx| app.show_automation_library(cx));
@@ -571,7 +571,7 @@ fn macro_steps_scroll_with_metadata_and_footer_fixed_at_default_and_minimum_size
     // The application store and automation runtime wake futures from owned OS threads.
     cx.executor().allow_parking();
     let _cleanup = crate::test_support::TestAppCleanup::new(cx);
-    let dir = TestTempDir::new("nyaterm-automation-editor-layout");
+    let dir = TestTempDir::new("zzclawterm-automation-editor-layout");
     let app = app_with_visible_local_session(cx, dir.path(), "session");
     parent_window(cx, &app);
     let mut document = macro_document("many-steps");
@@ -630,7 +630,7 @@ fn page_navigation_moves_focus_out_of_the_hidden_editor(cx: &mut TestAppContext)
     // The application store and automation runtime wake futures from owned OS threads.
     cx.executor().allow_parking();
     let _cleanup = crate::test_support::TestAppCleanup::new(cx);
-    let dir = TestTempDir::new("nyaterm-automation-page-focus");
+    let dir = TestTempDir::new("zzclawterm-automation-page-focus");
     let app = app_with_visible_local_session(cx, dir.path(), "session");
     parent_window(cx, &app);
     app.update(cx, |app, cx| {

@@ -5,9 +5,9 @@ use gpui::{
     AppContext as _, Context, Entity, IntoElement, Render, TestAppContext, VisualTestContext,
     Window, div,
 };
-use nyaterm_core::models::credentials::PasswordUpdate;
-use nyaterm_store::{ConnectionStore, StoreDomain};
-use nyaterm_ui::{NyaInputState, nya_root};
+use zzclawterm_core::models::credentials::PasswordUpdate;
+use zzclawterm_store::{ConnectionStore, StoreDomain};
+use zzclawterm_ui::{NyaInputState, nya_root};
 
 use crate::features::{NyaTermApp, test_support::app_with_visible_local_session};
 use crate::test_support::{TestAppCleanup, TestConfigDir};
@@ -33,7 +33,7 @@ fn hosted_app(cx: &mut TestAppContext, root: &Path) -> (Entity<NyaTermApp>, Visu
         .unwrap();
     let accounts = store.list_passwords().unwrap();
     drop(store);
-    cx.update(nyaterm_ui::init_components);
+    cx.update(zzclawterm_ui::init_components);
     cx.update(crate::features::init_protection_key_bindings);
     let app = app_with_visible_local_session(cx, root, "account-password-input");
     app.update(cx, |app, cx| {
@@ -88,7 +88,7 @@ fn edit_password(app: &Entity<NyaTermApp>, value: &str, cx: &mut VisualTestConte
 
 #[test]
 fn account_password_input_starts_empty_and_the_eye_requires_unlock_for_saved_secrets() {
-    let root = TestConfigDir::new("nyaterm-account-password-locked");
+    let root = TestConfigDir::new("zzclawterm-account-password-locked");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, mut cx) = hosted_app(&mut cx, root.path());
@@ -110,7 +110,7 @@ fn account_password_input_starts_empty_and_the_eye_requires_unlock_for_saved_sec
 
 #[test]
 fn account_password_reveal_is_not_an_edit_and_normal_input_deletion_removes_it() {
-    let root = TestConfigDir::new("nyaterm-account-password-loaded");
+    let root = TestConfigDir::new("zzclawterm-account-password-loaded");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, mut cx) = hosted_app(&mut cx, root.path());
@@ -149,7 +149,7 @@ fn account_password_reveal_is_not_an_edit_and_normal_input_deletion_removes_it()
 
 #[test]
 fn account_password_late_reveal_cannot_overwrite_replacement_or_cleared_input() {
-    let root = TestConfigDir::new("nyaterm-account-password-stale");
+    let root = TestConfigDir::new("zzclawterm-account-password-stale");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, mut cx) = hosted_app(&mut cx, root.path());
@@ -179,7 +179,7 @@ fn account_password_late_reveal_cannot_overwrite_replacement_or_cleared_input() 
 
 #[test]
 fn account_password_reveal_does_not_replace_text_before_its_edit_event_arrives() {
-    let root = TestConfigDir::new("nyaterm-account-password-preedit");
+    let root = TestConfigDir::new("zzclawterm-account-password-preedit");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, mut cx) = hosted_app(&mut cx, root.path());
@@ -207,7 +207,7 @@ fn account_password_reveal_does_not_replace_text_before_its_edit_event_arrives()
 
 #[test]
 fn account_password_placeholder_deletion_only_applies_when_the_password_input_is_focused() {
-    let root = TestConfigDir::new("nyaterm-account-password-placeholder");
+    let root = TestConfigDir::new("zzclawterm-account-password-placeholder");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, mut cx) = hosted_app(&mut cx, root.path());
@@ -237,7 +237,7 @@ fn account_password_placeholder_deletion_only_applies_when_the_password_input_is
 
 #[test]
 fn account_password_reopen_and_load_failure_preserve_the_saved_secret() {
-    let root = TestConfigDir::new("nyaterm-account-password-reopen");
+    let root = TestConfigDir::new("zzclawterm-account-password-reopen");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, mut cx) = hosted_app(&mut cx, root.path());
@@ -263,7 +263,7 @@ fn account_password_reopen_and_load_failure_preserve_the_saved_secret() {
 
 #[test]
 fn account_password_new_draft_eye_needs_no_saved_secret_unlock() {
-    let root = TestConfigDir::new("nyaterm-account-password-new");
+    let root = TestConfigDir::new("zzclawterm-account-password-new");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, mut cx) = hosted_app(&mut cx, root.path());
@@ -280,7 +280,7 @@ fn account_password_new_draft_eye_needs_no_saved_secret_unlock() {
 
 #[test]
 fn account_password_save_preserves_untouched_values_replaces_edits_and_removes_cleared_values() {
-    let root = TestConfigDir::new("nyaterm-account-password-save");
+    let root = TestConfigDir::new("zzclawterm-account-password-save");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, mut cx) = hosted_app(&mut cx, root.path());

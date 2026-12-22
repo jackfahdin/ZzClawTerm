@@ -3,11 +3,11 @@ use crate::features::session::UploadBatchDuplicateResolver;
 use crate::features::transfers::FileTransferSession;
 use crate::models::{TransferPathPromptKind, TransferPathPromptResult};
 use gpui::{Context, PathPromptOptions, SharedString, Window};
-use nyaterm_core::truncate_preview;
-use nyaterm_files::file_browser::FileTransferEntryError;
-use nyaterm_files::file_browser::transfer_paths::upload_local_name as transfer_upload_local_name;
-use nyaterm_files::sftp::RemoteFilePath;
-use nyaterm_files::sftp_transfer_types::{
+use zzclawterm_core::truncate_preview;
+use zzclawterm_files::file_browser::FileTransferEntryError;
+use zzclawterm_files::file_browser::transfer_paths::upload_local_name as transfer_upload_local_name;
+use zzclawterm_files::sftp::RemoteFilePath;
+use zzclawterm_files::sftp_transfer_types::{
     SftpDuplicatePolicy, SftpDuplicateResolver, SftpPathTransferOptions,
 };
 use rust_i18n::t;
@@ -19,7 +19,7 @@ struct PendingBrowserUpload {
     kind: TransferPathPromptKind,
     remote_path: String,
     session_id: Option<String>,
-    service: nyaterm_files::file_browser::FileBrowserService,
+    service: zzclawterm_files::file_browser::FileBrowserService,
     path_options: SftpPathTransferOptions,
 }
 
@@ -27,7 +27,7 @@ struct BrowserUploadRequest {
     paths: Vec<PathBuf>,
     remote_path: String,
     session_id: Option<String>,
-    service: nyaterm_files::file_browser::FileBrowserService,
+    service: zzclawterm_files::file_browser::FileBrowserService,
     path_options: SftpPathTransferOptions,
     fallback_name: &'static str,
 }
@@ -415,7 +415,7 @@ impl NyaTermApp {
         &mut self,
         remote_paths: Vec<RemoteFilePath>,
         session_id: Option<String>,
-        service: nyaterm_files::file_browser::FileBrowserService,
+        service: zzclawterm_files::file_browser::FileBrowserService,
         path_options: SftpPathTransferOptions,
         result: TransferPathPromptResult,
         cx: &mut Context<Self>,
@@ -438,7 +438,7 @@ impl NyaTermApp {
                 };
                 let total = remote_paths.len();
                 if session_id.as_deref().is_none_or(|id| this.session.metadata(id).is_none() || this.session.is_disconnected(id))
-                    || matches!(&service, nyaterm_files::file_browser::FileBrowserService::Adb(service) if service.control.is_cancelled()) {
+                    || matches!(&service, zzclawterm_files::file_browser::FileBrowserService::Adb(service) if service.control.is_cancelled()) {
                     this.report_transfer_entry_error("download", service.kind(), &FileTransferEntryError::Unavailable.into(), cx);
                     return;
                 }
@@ -585,7 +585,7 @@ impl NyaTermApp {
     ) {
         self.transfer.set_browser_external_drop_hover(false);
         if self.session.active_file_browser_backend()
-            == Some(nyaterm_files::file_browser::FileBrowserBackendKind::Local)
+            == Some(zzclawterm_files::file_browser::FileBrowserBackendKind::Local)
         {
             self.report_browser_transfer_error(
                 "drop-upload",
@@ -619,7 +619,7 @@ impl NyaTermApp {
                 return;
             }
         };
-        if service.kind() != nyaterm_files::file_browser::FileBrowserBackendKind::Local
+        if service.kind() != zzclawterm_files::file_browser::FileBrowserBackendKind::Local
             && let Err(error) = directory.raw_path().and_then(|raw| {
                 anyhow::ensure!(
                     raw.is_none_or(|raw| raw == directory.display_path.as_bytes()),
@@ -712,7 +712,7 @@ impl NyaTermApp {
         }
         if session_id.as_deref().is_some_and(|id| {
             self.session.metadata(id).is_none() || self.session.is_disconnected(id)
-        }) || matches!(&service, nyaterm_files::file_browser::FileBrowserService::Adb(service) if service.control.is_cancelled())
+        }) || matches!(&service, zzclawterm_files::file_browser::FileBrowserService::Adb(service) if service.control.is_cancelled())
         {
             self.report_transfer_entry_error(
                 "upload",
@@ -817,10 +817,10 @@ fn transfer_download_targets(
     remote_paths
         .into_iter()
         .map(|remote_path| {
-            let name = nyaterm_files::download_path::file_name(&remote_path.display_path)
+            let name = zzclawterm_files::download_path::file_name(&remote_path.display_path)
                 .map_err(|_| FileTransferEntryError::InvalidDestination)?;
             anyhow::ensure!(
-                names.insert(nyaterm_files::download_path::target_key(name)),
+                names.insert(zzclawterm_files::download_path::target_key(name)),
                 FileTransferEntryError::InvalidDestination
             );
             let target = directory.join(name);
@@ -871,7 +871,7 @@ mod tests {
     use crate::features::NyaTermApp;
     use crate::models::SettingsTab;
     use gpui::{AppContext as _, Context, TestAppContext};
-    use nyaterm_core::{AppRuntime, AppSettingsSummary, RuntimeMode, test_support::TestTempDir};
+    use zzclawterm_core::{AppRuntime, AppSettingsSummary, RuntimeMode, test_support::TestTempDir};
     use std::path::PathBuf;
 
     #[test]
@@ -879,7 +879,7 @@ mod tests {
         use crate::models::{TransferJobKind, TransferPathPromptKind};
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
-        let root = TestTempDir::new("nyaterm-adb-picker-source");
+        let root = TestTempDir::new("zzclawterm-adb-picker-source");
         let app = crate::features::test_support::app_with_visible_android_session(
             &mut cx,
             root.path(),
@@ -930,10 +930,10 @@ mod tests {
     #[test]
     fn adb_download_jobs_use_queue_controls_and_offline_entries_report_visible_error() {
         use crate::models::TransferJobStatus;
-        use nyaterm_files::sftp::RemoteFilePath;
+        use zzclawterm_files::sftp::RemoteFilePath;
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
-        let root = TestTempDir::new("nyaterm-adb-download-controls");
+        let root = TestTempDir::new("zzclawterm-adb-download-controls");
         let app = crate::features::test_support::app_with_visible_android_session(
             &mut cx,
             root.path(),
@@ -978,7 +978,7 @@ mod tests {
                 .unwrap()
                 .upgrade()
                 .unwrap();
-            let nyaterm_files::file_browser::FileBrowserService::Adb(service) =
+            let zzclawterm_files::file_browser::FileBrowserService::Adb(service) =
                 app.active_file_browser_service().unwrap()
             else {
                 panic!("expected ADB")
@@ -999,7 +999,7 @@ mod tests {
         use crate::models::{TransferPathPromptKind, TransferPathPromptResult};
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
-        let root = TestTempDir::new("nyaterm-adb-picker-error");
+        let root = TestTempDir::new("zzclawterm-adb-picker-error");
         let app = crate::features::test_support::app_with_visible_android_session(
             &mut cx,
             root.path(),
@@ -1050,10 +1050,10 @@ mod tests {
     #[test]
     fn adb_download_picker_keeps_original_source_and_preserves_the_new_tabs_browser_status() {
         use crate::models::{TransferJobKind, TransferPathPromptKind, TransferPathPromptResult};
-        use nyaterm_files::sftp::RemoteFilePath;
+        use zzclawterm_files::sftp::RemoteFilePath;
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
-        let root = TestTempDir::new("nyaterm-adb-download-picker-switch");
+        let root = TestTempDir::new("zzclawterm-adb-download-picker-switch");
         let app = crate::features::test_support::app_with_visible_android_session(
             &mut cx,
             root.path(),
@@ -1102,10 +1102,10 @@ mod tests {
     fn adb_external_drop_and_retry_keep_the_original_endpoint_and_report_its_disconnect() {
         use crate::features::file_manager::PaneEndpoint;
         use crate::models::TransferJobStatus;
-        use nyaterm_files::sftp::RemoteFilePath;
+        use zzclawterm_files::sftp::RemoteFilePath;
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
-        let root = TestTempDir::new("nyaterm-adb-drop-retry");
+        let root = TestTempDir::new("zzclawterm-adb-drop-retry");
         let app = crate::features::test_support::app_with_visible_android_session(
             &mut cx,
             root.path(),
@@ -1143,8 +1143,8 @@ mod tests {
                 );
                 let current_source = app.transfer.promised_download_source(&id).unwrap();
                 let (
-                    nyaterm_files::file_browser::WeakFileBrowserService::Adb(original),
-                    nyaterm_files::file_browser::WeakFileBrowserService::Adb(retry),
+                    zzclawterm_files::file_browser::WeakFileBrowserService::Adb(original),
+                    zzclawterm_files::file_browser::WeakFileBrowserService::Adb(retry),
                 ) = (source, current_source)
                 else {
                     panic!("expected ADB sources")
@@ -1167,10 +1167,10 @@ mod tests {
 
     #[test]
     fn closing_an_adb_view_keeps_submitted_transfers_alive_until_explicit_cancellation() {
-        use nyaterm_files::sftp::RemoteFilePath;
+        use zzclawterm_files::sftp::RemoteFilePath;
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
-        let root = TestTempDir::new("nyaterm-adb-close-transfer");
+        let root = TestTempDir::new("zzclawterm-adb-close-transfer");
         let app = crate::features::test_support::app_with_visible_android_session(
             &mut cx,
             root.path(),
@@ -1204,7 +1204,7 @@ mod tests {
     ) {
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
-        let root = TestTempDir::new("nyaterm-settings-path-picker");
+        let root = TestTempDir::new("zzclawterm-settings-path-picker");
         let runtime = AppRuntime::from_parts_for_test(
             RuntimeMode::Portable,
             root.path().to_path_buf(),
@@ -1286,7 +1286,7 @@ mod tests {
 
     #[test]
     fn upload_folder_contents_collects_direct_children_once() {
-        let root = std::env::temp_dir().join(format!("nyaterm-upload-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("zzclawterm-upload-{}", uuid::Uuid::new_v4()));
         let first = root.join("first");
         let second = root.join("second");
         let empty = root.join("empty");
@@ -1315,7 +1315,7 @@ mod tests {
 
     #[test]
     fn download_targets_preserve_raw_identity_and_respect_explicit_single_target() {
-        use nyaterm_files::sftp::RemoteFilePath;
+        use zzclawterm_files::sftp::RemoteFilePath;
         let source = RemoteFilePath::from_raw("/remote/a\\b", b"/remote/a\\b");
         let explicit = PathBuf::from("chosen.txt");
         let targets = super::transfer_download_targets(
@@ -1342,24 +1342,24 @@ mod tests {
     #[test]
     fn upload_remote_child_path_joins_browser_directory_and_local_name() {
         assert_eq!(
-            nyaterm_files::file_browser::file_browser_join(
-                nyaterm_files::file_browser::FileBrowserBackendKind::Remote,
+            zzclawterm_files::file_browser::file_browser_join(
+                zzclawterm_files::file_browser::FileBrowserBackendKind::Remote,
                 "/remote",
                 "local.txt"
             ),
             "/remote/local.txt"
         );
         assert_eq!(
-            nyaterm_files::file_browser::file_browser_join(
-                nyaterm_files::file_browser::FileBrowserBackendKind::Remote,
+            zzclawterm_files::file_browser::file_browser_join(
+                zzclawterm_files::file_browser::FileBrowserBackendKind::Remote,
                 "/",
                 "local.txt"
             ),
             "/local.txt"
         );
         assert_eq!(
-            nyaterm_files::file_browser::file_browser_join(
-                nyaterm_files::file_browser::FileBrowserBackendKind::Remote,
+            zzclawterm_files::file_browser::file_browser_join(
+                zzclawterm_files::file_browser::FileBrowserBackendKind::Remote,
                 ".",
                 "local.txt"
             ),
@@ -1374,8 +1374,8 @@ mod tests {
             .iter()
             .map(|path| {
                 let name = transfer_upload_local_name(path, "uploaded_item");
-                nyaterm_files::file_browser::file_browser_join(
-                    nyaterm_files::file_browser::FileBrowserBackendKind::Remote,
+                zzclawterm_files::file_browser::file_browser_join(
+                    zzclawterm_files::file_browser::FileBrowserBackendKind::Remote,
                     "/remote",
                     &name,
                 )

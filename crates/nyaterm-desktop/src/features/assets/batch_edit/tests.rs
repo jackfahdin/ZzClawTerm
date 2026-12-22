@@ -1,10 +1,10 @@
 use super::basis::compute_batch_basis;
 use super::draft::{AssetBatchEditDraft, BatchEditMode};
 use super::fields::{BatchFieldKey, FieldBasis};
-use nyaterm_core::models::connection_batch::{
+use zzclawterm_core::models::connection_batch::{
     BatchField, ConnectionBatchKind, apply_connection_batch_edit,
 };
-use nyaterm_core::models::{ConnectionType, SavedConnection};
+use zzclawterm_core::models::{ConnectionType, SavedConnection};
 use std::collections::HashMap;
 
 fn connection(id: &str, kind: &str) -> SavedConnection {
@@ -169,7 +169,7 @@ fn protocol_counts_deduplicate_nonadjacent_protocols() {
 #[test]
 fn selectable_enum_values_are_accepted_by_the_patch_builder() {
     use super::options;
-    use nyaterm_core::models::SshProfile;
+    use zzclawterm_core::models::SshProfile;
     for (field, options) in [
         (
             BatchFieldKey::SshProfile,
@@ -376,8 +376,8 @@ fn reset_actions_expose_the_same_default_that_clear_writes() {
     }
 }
 
-fn clear_for(field: BatchFieldKey) -> nyaterm_core::models::connection_batch::ConnectionBatchEdit {
-    use nyaterm_core::models::connection_batch::ConnectionBatchEdit;
+fn clear_for(field: BatchFieldKey) -> zzclawterm_core::models::connection_batch::ConnectionBatchEdit {
+    use zzclawterm_core::models::connection_batch::ConnectionBatchEdit;
 
     let mut edit = ConnectionBatchEdit::default();
     match field {
@@ -634,7 +634,7 @@ fn regression_reset_preserves_unrelated_input_entity_and_uncommitted_text() {
     use crate::features::text_inputs::TextInputSetup;
     use crate::test_support::{TestAppCleanup, TestConfigDir};
     use gpui::TestAppContext;
-    let dir = TestConfigDir::new("nyaterm-batch-stable-input");
+    let dir = TestConfigDir::new("zzclawterm-batch-stable-input");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, dir.path(), "local");

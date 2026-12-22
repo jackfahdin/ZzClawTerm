@@ -6,7 +6,7 @@ use gpui::{
     App, ClipboardItem, Context, EventEmitter, FocusHandle, Focusable, KeyDownEvent,
     UniformListScrollHandle,
 };
-use nyaterm_core::hex_document::{
+use zzclawterm_core::hex_document::{
     HexCopyFormat, HexCursor, HexDocument, HexEdit, HexEditRecord, HexNibble, HexPasteError,
     format_hex, parse_hex_paste,
 };
@@ -290,7 +290,7 @@ mod tests {
         AppContext as _, ClipboardItem, Context, Entity, Focusable as _, IntoElement, Render,
         TestAppContext, Window, div, prelude::*, px,
     };
-    use nyaterm_core::hex_document::HexEdit;
+    use zzclawterm_core::hex_document::HexEdit;
 
     struct EditorFixture {
         state: Entity<NyaHexEditorState>,

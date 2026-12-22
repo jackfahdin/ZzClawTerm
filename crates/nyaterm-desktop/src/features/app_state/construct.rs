@@ -43,12 +43,12 @@ use crate::models::{
 use crate::terminal::INITIAL_TERMINAL_BANNER;
 use crate::terminal::initial_terminal_screen;
 use gpui::{AppContext as _, Context};
-use nyaterm_core::{AppRuntime, WorkspaceUiState, uuid};
-use nyaterm_files::sftp_transfer_types::SftpDuplicatePolicy;
-use nyaterm_store::BootstrapSnapshot;
+use zzclawterm_core::{AppRuntime, WorkspaceUiState, uuid};
+use zzclawterm_files::sftp_transfer_types::SftpDuplicatePolicy;
+use zzclawterm_store::BootstrapSnapshot;
 #[cfg(test)]
-use nyaterm_store::{LoadBootstrap, StoreConfig, StoreRuntime};
-use nyaterm_terminal::TerminalOutputDecoder;
+use zzclawterm_store::{LoadBootstrap, StoreConfig, StoreRuntime};
+use zzclawterm_terminal::TerminalOutputDecoder;
 use rust_i18n::t;
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -73,7 +73,7 @@ impl NyaTermApp {
         let android_devices = session_hub.android_devices();
         let ssh_connections = session_hub.ssh_connections();
         let security_keys = session_hub.security_keys();
-        nyaterm_core::warm_terminal_input_tracker();
+        zzclawterm_core::warm_terminal_input_tracker();
         let NyaTermStoreClients {
             ui: store_ui,
             blocking: store_blocking,
@@ -289,7 +289,7 @@ impl NyaTermApp {
         terminal_frame_pipeline
             .set_ignore_alternate_screen(settings.interaction_disable_alternate_screen);
         terminal_frame_pipeline.set_logical_line_snapshots(
-            settings.terminal_wrap_mode == nyaterm_core::models::settings::TerminalWrapMode::None,
+            settings.terminal_wrap_mode == zzclawterm_core::models::settings::TerminalWrapMode::None,
         );
         let system_appearance =
             crate::features::shell::system_theme::system_appearance(cx.window_appearance());
@@ -341,7 +341,7 @@ impl NyaTermApp {
             cx,
         );
         let networktools_settings = store_blocking
-            .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+            .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                 store.load_networktools_settings()
             })
             .unwrap_or_default();
@@ -601,7 +601,7 @@ impl NyaTermApp {
     ) -> Self {
         let config_dir = runtime.config_dir();
         let has_preseeded_disk_state = runtime.portable_key_path().is_some()
-            || config_dir.join("nyaterm.redb").exists()
+            || config_dir.join("zzclawterm.redb").exists()
             || config_dir.join("known_hosts").exists()
             || config_dir.join("master.key").exists();
         let store_runtime = if has_preseeded_disk_state {
@@ -615,7 +615,7 @@ impl NyaTermApp {
             // after constructing the app; materialize the empty root directory
             // while keeping the redb database itself completely in memory.
             std::fs::create_dir_all(runtime.data_dir()).expect("create test data directory");
-            let store = nyaterm_store::ConnectionStore::open_in_memory(config_dir)
+            let store = zzclawterm_store::ConnectionStore::open_in_memory(config_dir)
                 .expect("open in-memory test store");
             StoreRuntime::spawn_opened(store).expect("spawn in-memory test store runtime")
         };
@@ -669,7 +669,7 @@ impl NyaTermApp {
 }
 
 fn apply_workspace_ui_to_settings(
-    settings: &mut nyaterm_core::AppSettingsSummary,
+    settings: &mut zzclawterm_core::AppSettingsSummary,
     ui: &WorkspaceUiState,
 ) {
     settings.ui_left_panel_width = ui.left_panel_width;

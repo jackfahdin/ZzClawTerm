@@ -7,15 +7,15 @@ impl crate::features::NyaTermApp {
     pub(in crate::features) fn register_ftp_service(
         &mut self,
         id: String,
-        service: std::sync::Arc<nyaterm_files::ftp::FtpFileService>,
+        service: std::sync::Arc<zzclawterm_files::ftp::FtpFileService>,
         config: &crate::models::FtpSessionConfig,
         cx: &mut gpui::Context<Self>,
     ) {
         let settings = config.config.clone();
         let login = config.login.clone();
-        let factory: std::sync::Arc<nyaterm_files::ftp::pool::ConnectionFactory> =
+        let factory: std::sync::Arc<zzclawterm_files::ftp::pool::ConnectionFactory> =
             std::sync::Arc::new(move |cancelled| {
-                nyaterm_files::ftp::FtpFileService::connect_with_cancel(
+                zzclawterm_files::ftp::FtpFileService::connect_with_cancel(
                     settings.clone(),
                     login.clone(),
                     move || cancelled(),

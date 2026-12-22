@@ -8,7 +8,7 @@ use crate::features::shell::tab_mouse::TabActionTarget;
 use crate::models::{StartupCommandAction, StartupCommandRequest, TabActionsSubmenu};
 use crate::temporary_ssh_link::TemporaryLinkProtocol;
 use gpui::{FocusHandle, ScrollHandle, point, px};
-use nyaterm_core::SavedConnection;
+use zzclawterm_core::SavedConnection;
 
 /// Session-scoped overlays, confirmations and editing dialogs.
 pub(in crate::features::session) struct SessionDialogState {
@@ -21,7 +21,7 @@ pub(in crate::features::session) struct SessionDialogState {
     pub(super) pending_quit_after_close_all: bool,
     pub(super) pending_window_quit: bool,
     pub(super) rename_target: Option<TabActionTarget>,
-    pub(super) rename_dialog_handle: Option<nyaterm_ui::NyaDialogHandle>,
+    pub(super) rename_dialog_handle: Option<zzclawterm_ui::NyaDialogHandle>,
     pub(super) rename_draft: String,
     pub(super) color_picker_open: bool,
     pub(super) color_picker_focus: FocusHandle,
@@ -89,7 +89,7 @@ impl SerialConnectPromptState {
 
     pub(in crate::features) fn seed_device(
         &mut self,
-        ports: &[nyaterm_transport::SerialPortInfo],
+        ports: &[zzclawterm_transport::SerialPortInfo],
         in_use: &std::collections::HashSet<String>,
     ) -> bool {
         if !self.ask_port || self.device_edited {
@@ -252,13 +252,13 @@ impl SessionDialogState {
         quit_after
     }
 
-    pub(in crate::features) fn rename_dialog_handle(&self) -> Option<&nyaterm_ui::NyaDialogHandle> {
+    pub(in crate::features) fn rename_dialog_handle(&self) -> Option<&zzclawterm_ui::NyaDialogHandle> {
         self.rename_dialog_handle.as_ref()
     }
 
     pub(in crate::features) fn set_rename_dialog_handle(
         &mut self,
-        handle: nyaterm_ui::NyaDialogHandle,
+        handle: zzclawterm_ui::NyaDialogHandle,
     ) {
         self.rename_dialog_handle = Some(handle);
     }

@@ -1,4 +1,4 @@
-// Run: NYATERM_PLAYWRIGHT_MODULE=/path/to/playwright node browser.cjs /path/to/nyaterm-mcp
+// Run: NYATERM_PLAYWRIGHT_MODULE=/path/to/playwright node browser.cjs /path/to/zzclawterm-mcp
 // Uses fixture credentials only. Never prints tokens or client payloads.
 const assert = require('node:assert/strict');
 const net = require('node:net');

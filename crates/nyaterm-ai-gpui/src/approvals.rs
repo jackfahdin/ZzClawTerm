@@ -1,7 +1,7 @@
 use gpui::{AnyElement, App, IntoElement, div, prelude::*, rgb};
-use nyaterm_core::capabilities::AgentApprovalDecision;
-use nyaterm_mcp_protocol::tool;
-use nyaterm_ui::{NyaButton, NyaButtonVariant, ThemePalette, presentation::gpui_code_font_family};
+use zzclawterm_core::capabilities::AgentApprovalDecision;
+use zzclawterm_mcp_protocol::tool;
+use zzclawterm_ui::{NyaButton, NyaButtonVariant, ThemePalette, presentation::gpui_code_font_family};
 use rust_i18n::t;
 use std::rc::Rc;
 pub struct ApprovalView {
@@ -19,7 +19,7 @@ pub type AcpApprovalDecisionHandler = Rc<dyn Fn(bool, &mut App)>;
 pub fn acp_approval_card(
     palette: ThemePalette,
     agent: String,
-    request: nyaterm_core::ai::external_agents::AcpPermissionView,
+    request: zzclawterm_core::ai::external_agents::AcpPermissionView,
     on_decision: AcpApprovalDecisionHandler,
 ) -> impl IntoElement {
     let deny = on_decision.clone();
@@ -56,7 +56,7 @@ pub fn acp_approval_card(
         .border_1()
         .border_color(rgb(palette.warning))
         .bg(rgb(palette.surface))
-        .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+        .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
         .child(
             div()
                 .text_color(rgb(palette.warning))
@@ -105,7 +105,7 @@ pub fn native_approval_card(
         .border_1()
         .border_color(rgb(accent))
         .bg(rgb(palette.surface))
-        .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+        .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
         .child(
             div()
                 .text_color(rgb(accent))

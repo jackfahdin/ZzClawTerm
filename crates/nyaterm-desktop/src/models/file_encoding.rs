@@ -1,4 +1,4 @@
-use nyaterm_core::file_encoding::{FileEncoding, FileReadEncoding, FileTextFormat};
+use zzclawterm_core::file_encoding::{FileEncoding, FileReadEncoding, FileTextFormat};
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(crate) struct EditorFileEncoding {
@@ -48,7 +48,7 @@ pub(crate) struct PreviewFileEncoding {
 #[cfg(test)]
 mod tests {
     use crate::models::file_encoding::EditorFileEncoding;
-    use nyaterm_core::file_encoding::{FileEncoding, FileReadEncoding, FileTextFormat};
+    use zzclawterm_core::file_encoding::{FileEncoding, FileReadEncoding, FileTextFormat};
 
     #[test]
     fn reverting_encoding_keeps_content_changes_dirty() {

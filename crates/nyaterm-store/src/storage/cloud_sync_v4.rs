@@ -7,13 +7,13 @@ mod trust;
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::OnceLock;
 
-use nyaterm_core::sync_schema::{
+use zzclawterm_core::sync_schema::{
     FIXED_CLOUD_SYNC_SCOPE, SyncFieldId, SyncProjection, SyncScope, SyncValues, apply_record,
     encryption, project_entities, project_record,
 };
-use nyaterm_core::{Group, NotesSnapshot, SessionsConfig};
-use nyaterm_sync::application::{SyncApplication, isolate_changes};
-use nyaterm_sync::engine::{SyncReplica, digest};
+use zzclawterm_core::{Group, NotesSnapshot, SessionsConfig};
+use zzclawterm_sync::application::{SyncApplication, isolate_changes};
+use zzclawterm_sync::engine::{SyncReplica, digest};
 use redb::{ReadableDatabase, ReadableTable, TableDefinition};
 use serde_json::{Value, json};
 use uuid::Uuid;
@@ -136,7 +136,7 @@ fn project_entry(key: &str, bytes: Option<&[u8]>) -> Result<SyncProjection, Stor
             if kind == "known_host" && key.starts_with(super::KNOWN_HOST_RAW_PREFIX) {
                 return Ok(SyncProjection::default());
             }
-            let id = if nyaterm_core::sync_schema::trust::KINDS.contains(&kind) {
+            let id = if zzclawterm_core::sync_schema::trust::KINDS.contains(&kind) {
                 key
             } else {
                 id
@@ -423,24 +423,24 @@ impl ConnectionStore {
         &self,
         device_id: impl Into<String>,
         app_version: impl Into<String>,
-    ) -> Result<nyaterm_core::RawPortableSnapshot, StorageError> {
-        let mut source = nyaterm_core::RawPortableSnapshot::sync(device_id, app_version);
+    ) -> Result<zzclawterm_core::RawPortableSnapshot, StorageError> {
+        let mut source = zzclawterm_core::RawPortableSnapshot::sync(device_id, app_version);
         source.entities = self.v4_entities()?;
-        Ok(nyaterm_core::portable_snapshot::project_fixed_sync_snapshot(&source)?)
+        Ok(zzclawterm_core::portable_snapshot::project_fixed_sync_snapshot(&source)?)
     }
 
     pub(crate) fn apply_fixed_sync_snapshot(
         &self,
-        snapshot: &nyaterm_core::RawPortableSnapshot,
+        snapshot: &zzclawterm_core::RawPortableSnapshot,
         password: &str,
     ) -> Result<(), StorageError> {
-        nyaterm_core::portable_snapshot::validate_raw_snapshot(snapshot)?;
+        zzclawterm_core::portable_snapshot::validate_raw_snapshot(snapshot)?;
         // A transient view reuses the same transaction, classified overlay and
         // credential-binding guards as field merge. It never creates a replica
         // or restores vault/settings tables from a remote backup.
         let destination = format!("snapshot-apply/{}", Uuid::new_v4());
         let view = self.load_v4_view(&destination, password, &FIXED_CLOUD_SYNC_SCOPE)?;
-        let incoming = nyaterm_core::portable_snapshot::project_fixed_sync_entities(snapshot)?;
+        let incoming = zzclawterm_core::portable_snapshot::project_fixed_sync_entities(snapshot)?;
         let mut desired = view.projection.clone();
         desired.values.retain(|key, _| {
             SyncFieldId::from_key(key)
@@ -448,7 +448,7 @@ impl ConnectionStore {
         });
         desired.values.extend(incoming.values);
         desired.edited.clear();
-        let plan = nyaterm_sync::engine::prepare(
+        let plan = zzclawterm_sync::engine::prepare(
             view.record.writer,
             None,
             &view.projection.values,
@@ -462,7 +462,7 @@ impl ConnectionStore {
             expected_record: view.record_hash,
             generation: view.generation,
             local: view.record,
-            plan: nyaterm_sync::engine::SyncPlan {
+            plan: zzclawterm_sync::engine::SyncPlan {
                 expected_local: view.projection,
                 ..plan
             },
@@ -474,18 +474,18 @@ impl ConnectionStore {
 
     pub fn project_v4_legacy_trust(
         &self,
-        snapshot: &nyaterm_core::RawPortableSnapshot,
+        snapshot: &zzclawterm_core::RawPortableSnapshot,
     ) -> Result<SyncProjection, StorageError> {
         trust::legacy_projection(snapshot)
     }
     pub fn project_v4_legacy_secrets(
         &self,
-        snapshot: &nyaterm_core::RawPortableSnapshot,
+        snapshot: &zzclawterm_core::RawPortableSnapshot,
         password: &str,
     ) -> Result<
         (
             SyncProjection,
-            BTreeMap<String, nyaterm_core::sync_schema::secrets::EncryptedSecretValue>,
+            BTreeMap<String, zzclawterm_core::sync_schema::secrets::EncryptedSecretValue>,
         ),
         StorageError,
     > {
@@ -494,7 +494,7 @@ impl ConnectionStore {
 
     pub fn inspect_v4_application(
         &self,
-        plan: &nyaterm_sync::engine::SyncPlan,
+        plan: &zzclawterm_sync::engine::SyncPlan,
     ) -> Result<SyncApplication, StorageError> {
         let entities = self.v4_entities()?;
         constrain_application(
@@ -508,8 +508,8 @@ impl ConnectionStore {
 
     pub fn inspect_v4_application_with_secrets(
         &self,
-        plan: &nyaterm_sync::engine::SyncPlan,
-        objects: &BTreeMap<String, nyaterm_core::sync_schema::secrets::EncryptedSecretValue>,
+        plan: &zzclawterm_sync::engine::SyncPlan,
+        objects: &BTreeMap<String, zzclawterm_core::sync_schema::secrets::EncryptedSecretValue>,
         password: &str,
         trust_approvals: &BTreeMap<String, String>,
     ) -> Result<SyncApplication, StorageError> {
@@ -1069,10 +1069,10 @@ fn write_sync_business(
                 .filter(|(key, _)| {
                     SyncFieldId::from_key(key).is_some_and(|field| {
                         (scope.secrets
-                            && nyaterm_core::sync_schema::SECRET_KINDS
+                            && zzclawterm_core::sync_schema::SECRET_KINDS
                                 .contains(&field.resource.kind.as_str()))
                             || (scope.trusted_hosts
-                                && nyaterm_core::sync_schema::trust::KINDS
+                                && zzclawterm_core::sync_schema::trust::KINDS
                                     .contains(&field.resource.kind.as_str()))
                     })
                 }),
@@ -1095,7 +1095,7 @@ fn constrain_application(
     isolate_changes(local, desired, |values| {
         let mut candidate = original.clone();
         let validate = || -> Result<(), StorageError> {
-            if scope.trusted_hosts && !nyaterm_sync::trust::approved(local, values, trust_approvals)
+            if scope.trusted_hosts && !zzclawterm_sync::trust::approved(local, values, trust_approvals)
             {
                 return Err(invalid());
             }
@@ -1239,7 +1239,7 @@ fn rebase_connection_in_txn(
     let projected =
         project_record("connection", &serde_json::to_value(&next.0)?).map_err(|_| invalid())?;
     let merged = apply_record("connection", &current, &projected).map_err(|_| invalid())?;
-    let merged: nyaterm_core::SavedConnection = serde_json::from_value(merged)?;
+    let merged: zzclawterm_core::SavedConnection = serde_json::from_value(merged)?;
     Ok(PreparedConnectionForStorage(merged))
 }
 
@@ -1286,7 +1286,7 @@ fn records(values: &SyncValues, kind: &str) -> Result<BTreeMap<String, Value>, S
         let field = SyncFieldId::from_key(key).ok_or_else(invalid)?;
         if field.resource.kind != kind
             || field.field == "$present"
-            || !nyaterm_core::sync_schema::supports_field(kind, &field.field)
+            || !zzclawterm_core::sync_schema::supports_field(kind, &field.field)
         {
             continue;
         }
@@ -1386,13 +1386,13 @@ fn merge_collection(
             original
                 .iter()
                 .filter(|record| {
-                    serde_json::from_value::<nyaterm_core::themes::ThemeConfig>((*record).clone())
+                    serde_json::from_value::<zzclawterm_core::themes::ThemeConfig>((*record).clone())
                         .is_err()
                 })
                 .cloned(),
         );
     }
-    if nyaterm_core::sync_schema::ai::KINDS.contains(&kind) {
+    if zzclawterm_core::sync_schema::ai::KINDS.contains(&kind) {
         result.extend(
             original
                 .iter()
@@ -1401,7 +1401,7 @@ fn merge_collection(
                         .get("id")
                         .and_then(Value::as_str)
                         .is_some_and(|id| !projected_ids.contains(id))
-                        && nyaterm_core::sync_schema::ai::project_record(kind, record).is_err()
+                        && zzclawterm_core::sync_schema::ai::project_record(kind, record).is_err()
                 })
                 .cloned(),
         );
@@ -1466,11 +1466,11 @@ fn reconstruct(
     if scope.preferences {
         for (id, value) in records(effective, "preference")? {
             let (section, field) = id.split_once('/').ok_or_else(invalid)?;
-            if !nyaterm_core::sync_schema::PREFERENCE_FIELDS.contains(&(section, field)) {
+            if !zzclawterm_core::sync_schema::PREFERENCE_FIELDS.contains(&(section, field)) {
                 return Err(invalid());
             }
             let value = value.get("value").ok_or_else(invalid)?;
-            if !nyaterm_core::sync_schema::valid_preference(&id, value) {
+            if !zzclawterm_core::sync_schema::valid_preference(&id, value) {
                 return Err(invalid());
             }
             settings[section][field] = value.clone();
@@ -1507,7 +1507,7 @@ fn reconstruct(
 }
 
 fn reconstruct_ai(settings: &mut Value, effective: &SyncValues) -> Result<(), StorageError> {
-    use nyaterm_core::sync_schema::ai::{COLLECTIONS, PREFERENCES};
+    use zzclawterm_core::sync_schema::ai::{COLLECTIONS, PREFERENCES};
     if !settings.get("ai").is_some_and(Value::is_object) {
         settings["ai"] = json!({});
     }
@@ -1563,9 +1563,9 @@ fn validate_ai_application(candidate: &Value, original: &Value) -> Result<(), St
     let Some(next) = candidate.get("ai") else {
         return Ok(());
     };
-    let parsed: nyaterm_core::ai::AiSettings = serde_json::from_value(next.clone())?;
+    let parsed: zzclawterm_core::ai::AiSettings = serde_json::from_value(next.clone())?;
     let previous = original.get("ai").unwrap_or(&Value::Null);
-    for (collection, kind) in nyaterm_core::sync_schema::ai::COLLECTIONS {
+    for (collection, kind) in zzclawterm_core::sync_schema::ai::COLLECTIONS {
         let empty = Vec::new();
         let old = previous
             .get(*collection)
@@ -1703,15 +1703,15 @@ fn write_collection(
 
 fn validate_relationships(entities: &BTreeMap<String, Value>) -> Result<(), StorageError> {
     let sessions: SessionsConfig = serde_json::from_value(entities["sessions"].clone())?;
-    let proxies: Vec<nyaterm_core::ProxyConfig> =
+    let proxies: Vec<zzclawterm_core::ProxyConfig> =
         serde_json::from_value(entities["proxies"].clone())?;
-    let proxy_groups: Vec<nyaterm_core::ProxyGroup> =
+    let proxy_groups: Vec<zzclawterm_core::ProxyGroup> =
         serde_json::from_value(entities["proxy_groups"].clone())?;
-    let tunnels: Vec<nyaterm_core::TunnelConfig> =
+    let tunnels: Vec<zzclawterm_core::TunnelConfig> =
         serde_json::from_value(entities["tunnels"].clone())?;
-    let tunnel_groups: Vec<nyaterm_core::TunnelGroup> =
+    let tunnel_groups: Vec<zzclawterm_core::TunnelGroup> =
         serde_json::from_value(entities["tunnel_groups"].clone())?;
-    let commands: nyaterm_core::QuickCommandsConfig =
+    let commands: zzclawterm_core::QuickCommandsConfig =
         serde_json::from_value(entities["quick_commands"].clone())?;
     let connections = sessions
         .connections
@@ -1778,7 +1778,7 @@ fn validate_relationships(entities: &BTreeMap<String, Value>) -> Result<(), Stor
                 .map(|id| connections.get(id).copied().ok_or_else(invalid))
                 .transpose()?;
             if current.is_some_and(|jump| {
-                !matches!(jump.config, nyaterm_core::ConnectionType::Ssh { .. })
+                !matches!(jump.config, zzclawterm_core::ConnectionType::Ssh { .. })
             }) {
                 return Err(invalid());
             }
@@ -1800,7 +1800,7 @@ fn validate_relationships(entities: &BTreeMap<String, Value>) -> Result<(), Stor
             .is_some_and(|id| !tunnel_group_ids.contains(id))
             || tunnel.connection_id.as_deref().is_some_and(|id| {
                 connections.get(id).is_none_or(|connection| {
-                    !matches!(connection.config, nyaterm_core::ConnectionType::Ssh { .. })
+                    !matches!(connection.config, zzclawterm_core::ConnectionType::Ssh { .. })
                 })
             })
         {

@@ -1,5 +1,5 @@
 use crate::features::mcp::server::rpc_failure;
-use nyaterm_mcp_protocol::RpcError;
+use zzclawterm_mcp_protocol::RpcError;
 use serde_json::Value;
 
 pub(super) fn respond(

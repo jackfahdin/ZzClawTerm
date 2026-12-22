@@ -7,9 +7,9 @@ use crate::models::{
 };
 use futures::StreamExt as _;
 use gpui::Context;
-use nyaterm_core::credential_autofill::matching::detect_live_prompt_kind as credential_autofill_detect_prompt_kind;
-use nyaterm_core::{CredentialPromptKind, TerminalInputState};
-use nyaterm_terminal::TerminalSnapshot;
+use zzclawterm_core::credential_autofill::matching::detect_live_prompt_kind as credential_autofill_detect_prompt_kind;
+use zzclawterm_core::{CredentialPromptKind, TerminalInputState};
+use zzclawterm_terminal::TerminalSnapshot;
 
 /// A prompt must stay unchanged this long before it may open the suggestion
 /// panel. Startup output such as an SSH login banner can otherwise look like a
@@ -478,7 +478,7 @@ pub(super) fn credential_autofill_prompt_line_from_snapshot(
 }
 pub(super) fn credential_autofill_prompt_row_from_snapshot(
     snapshot: &TerminalSnapshot,
-) -> Option<&nyaterm_terminal::TerminalSnapshotRow> {
+) -> Option<&zzclawterm_terminal::TerminalSnapshotRow> {
     if snapshot.cursor.row != usize::MAX {
         return snapshot.row(snapshot.cursor.row);
     }
@@ -492,7 +492,7 @@ pub(super) fn credential_autofill_prompt_row_from_snapshot(
 pub(super) fn credential_autofill_label_row_from_snapshot(
     snapshot: &TerminalSnapshot,
     mut matches_custom: impl FnMut(&str) -> bool,
-) -> Option<&nyaterm_terminal::TerminalSnapshotRow> {
+) -> Option<&zzclawterm_terminal::TerminalSnapshotRow> {
     let cursor = snapshot.cursor.row;
     if cursor == usize::MAX || snapshot.display_offset != 0 {
         return None;

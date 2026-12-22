@@ -6,11 +6,11 @@ use super::{
     PendingAction, RefreshOutput,
 };
 use gpui::{AppContext as _, Entity, TestAppContext};
-use nyaterm_core::SecretString;
-use nyaterm_executor::blocking::BlockingJobScheduler;
-use nyaterm_remote_ops::host::{HostOs, HostTarget};
-use nyaterm_remote_ops::ports::ProcessDetails;
-use nyaterm_remote_ops::services::{ServiceAction, ServiceBackend};
+use zzclawterm_core::SecretString;
+use zzclawterm_executor::blocking::BlockingJobScheduler;
+use zzclawterm_remote_ops::host::{HostOs, HostTarget};
+use zzclawterm_remote_ops::ports::ProcessDetails;
+use zzclawterm_remote_ops::services::{ServiceAction, ServiceBackend};
 use std::sync::{Arc, atomic::Ordering};
 use std::time::{Duration, Instant};
 struct TestAppCleanup(TestAppContext);
@@ -718,7 +718,7 @@ fn native_adapter_child_fixture() {
 #[test]
 fn sort_select_events_update_each_panel_without_toggling_reselected_direction() {
     use super::state::{PortSortKey, ServiceSortKey, SortDirection};
-    use nyaterm_ui::NyaSelectEvent;
+    use zzclawterm_ui::NyaSelectEvent;
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     for kind in [HostToolKind::Ports, HostToolKind::Services] {
@@ -810,7 +810,7 @@ fn obsolete_confirmation_cannot_execute_after_host_change_hide_reopen_or_panel_d
 fn panels_render_with_injected_appearance_without_an_application_entity() {
     use super::HostToolsAppearance;
     use gpui::{font, px, rgb};
-    use nyaterm_ui::{apply_component_theme, nya_root, theme_palette};
+    use zzclawterm_ui::{apply_component_theme, nya_root, theme_palette};
     for kind in [HostToolKind::Ports, HostToolKind::Services] {
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
@@ -839,8 +839,8 @@ fn panels_render_with_injected_appearance_without_an_application_entity() {
             .into_iter()
             .flat_map(|theme| {
                 [
-                    nyaterm_ui::sizing::UiDensity::Standard,
-                    nyaterm_ui::sizing::UiDensity::Compact,
+                    zzclawterm_ui::sizing::UiDensity::Standard,
+                    zzclawterm_ui::sizing::UiDensity::Compact,
                 ]
                 .map(|density| (theme, density))
             })
@@ -851,7 +851,7 @@ fn panels_render_with_injected_appearance_without_an_application_entity() {
                 panel.update(cx, |panel, cx| {
                     panel.set_chrome(
                         HostToolsAppearance {
-                            metrics: nyaterm_ui::sizing::UiMetrics::new(density),
+                            metrics: zzclawterm_ui::sizing::UiMetrics::new(density),
                             palette,
                             transparent_surface: rgb(palette.surface),
                             code_font_family: "Consolas",

@@ -4,11 +4,11 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc;
 use std::time::Duration;
 
-use nyaterm_core::ai::{
+use zzclawterm_core::ai::{
     ClaudeCodeStreamEvent, ClaudeCodeStreamParser, build_claude_code_invocation,
     sanitize_claude_code_log_line,
 };
-use nyaterm_core::{AiChatRequest, AiSettings};
+use zzclawterm_core::{AiChatRequest, AiSettings};
 
 use crate::external_process::ExternalAgentChild;
 
@@ -40,7 +40,7 @@ pub fn run_claude_code(
         .unwrap_or("claude");
     let mcp_config = serde_json::json!({
         "mcpServers": {
-            "nyaterm": {
+            "zzclawterm": {
                 "command": mcp_helper,
                 "args": [],
                 "env": mcp_environment
@@ -73,7 +73,7 @@ pub fn run_claude_code(
         .take_stderr()
         .ok_or_else(|| "Claude Code stderr is unavailable".to_string())?;
     let line_rx = child
-        .capture_output("nyaterm-claude-code", stdout, stderr, |line| {
+        .capture_output("zzclawterm-claude-code", stdout, stderr, |line| {
             let sanitized = sanitize_claude_code_log_line(&line);
             if !sanitized.trim().is_empty() {
                 tracing::debug!(target: "claude_code", message = %sanitized);
@@ -174,7 +174,7 @@ mod tests {
     use std::sync::atomic::{AtomicBool, Ordering};
     use std::time::Duration;
 
-    use nyaterm_core::{
+    use zzclawterm_core::{
         AiAction, AiAgentKind, AiChatRequest, AiMode, AiPermissionMode, AiSettings,
     };
 
@@ -384,8 +384,8 @@ mod tests {
 
     fn fake_claude_script(
         hang: bool,
-    ) -> (nyaterm_core::test_support::TestTempDir, std::path::PathBuf) {
-        let directory = nyaterm_core::test_support::TestTempDir::new("nyaterm-fake-claude");
+    ) -> (zzclawterm_core::test_support::TestTempDir, std::path::PathBuf) {
+        let directory = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-fake-claude");
         std::fs::create_dir_all(directory.path()).unwrap();
         #[cfg(windows)]
         let path = directory.join("claude.cmd");

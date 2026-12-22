@@ -5,7 +5,7 @@ use gpui::{
     AnyElement, FontWeight, IntoElement, ParentElement as _, SharedString, Styled as _, div,
     prelude::FluentBuilder as _, px, rgb,
 };
-use nyaterm_files::sftp::SftpFileEntry;
+use zzclawterm_files::sftp::SftpFileEntry;
 
 pub(in crate::features::pages::transfers) fn symlink_input_row(
     palette: ThemePalette,
@@ -74,7 +74,7 @@ pub(in crate::features::pages::transfers) fn property_section_heading(
     let label: SharedString = label.into();
     div()
         .mb_3()
-        .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+        .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
         .font_weight(FontWeight(800.))
         .text_color(rgb(palette.text_muted))
         .child(label.to_ascii_uppercase())

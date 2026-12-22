@@ -13,9 +13,9 @@ use gpui::{
     AnyElement, App, ClickEvent, Context, IntoElement, KeyDownEvent, MouseButton, SharedString,
     Window, div, prelude::*, px, rgb, rgba,
 };
-use nyaterm_core::WorkspaceId;
-use nyaterm_ui::presentation::FittedMenuRows;
-use nyaterm_ui::{NyaPopover, NyaPopoverAlign, NyaPopoverPlacement, NyaScrollable};
+use zzclawterm_core::WorkspaceId;
+use zzclawterm_ui::presentation::FittedMenuRows;
+use zzclawterm_ui::{NyaPopover, NyaPopoverAlign, NyaPopoverPlacement, NyaScrollable};
 
 use super::super::TAB_PRESET_COLORS;
 
@@ -214,7 +214,7 @@ impl NyaTermApp {
                     .tooltip({
                         let label = name.to_string();
                         move |window, cx| {
-                            nyaterm_ui::NyaTooltip::new(label.clone()).build(window, cx)
+                            zzclawterm_ui::NyaTooltip::new(label.clone()).build(window, cx)
                         }
                     })
                     .on_click(cx.listener(move |this, _, _, cx| {
@@ -301,7 +301,7 @@ impl NyaTermApp {
                                             moved_tab_id.clone(),
                                             this.workspace_revision(),
                                             workspace_id,
-                                            nyaterm_core::MoveTabPlacement::Append,
+                                            zzclawterm_core::MoveTabPlacement::Append,
                                             cx,
                                         );
                                     }
@@ -1047,7 +1047,7 @@ where
 #[cfg(test)]
 mod tests {
     use super::{MoveWindowMenuDestination, move_window_menu_items};
-    use nyaterm_core::WorkspaceId;
+    use zzclawterm_core::WorkspaceId;
 
     #[test]
     fn tab_actions_menu_keeps_new_window_when_no_existing_target_is_available() {
@@ -1102,10 +1102,10 @@ mod shared_row_tests {
     }
     impl Render for SubmenuFixture {
         fn render(&mut self, window: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-            let mut rows = nyaterm_ui::presentation::FittedMenuRows::new(
+            let mut rows = zzclawterm_ui::presentation::FittedMenuRows::new(
                 window,
                 window.text_style().font(),
-                nyaterm_ui::theme_palette("github-dark"),
+                zzclawterm_ui::theme_palette("github-dark"),
                 px(200.),
                 px(200.),
             );

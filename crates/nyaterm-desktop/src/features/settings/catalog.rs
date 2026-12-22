@@ -2,14 +2,14 @@
 
 pub(super) struct SettingsMasterPasswordState {
     pub(super) enabled: bool,
-    pub(super) draft: nyaterm_core::SecretString,
+    pub(super) draft: zzclawterm_core::SecretString,
 }
 
 impl SettingsMasterPasswordState {
     pub fn new(has_stored_password: bool) -> Self {
         Self {
             enabled: has_stored_password,
-            draft: nyaterm_core::SecretString::default(),
+            draft: zzclawterm_core::SecretString::default(),
         }
     }
 

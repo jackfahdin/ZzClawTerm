@@ -2,7 +2,7 @@ use gpui::{
     Context, Entity, IntoElement, Render, TestAppContext, VisualTestContext, Window, div,
     prelude::*, px, size,
 };
-use nyaterm_core::models::workspace_layout::BaseLayoutMode;
+use zzclawterm_core::models::workspace_layout::BaseLayoutMode;
 
 use crate::features::layout::title_bar::definition::TitleMenuCommand;
 use crate::features::{NyaTermApp, test_support::app_with_visible_local_session};
@@ -14,7 +14,7 @@ struct LayoutFixture(Entity<NyaTermApp>);
 impl Render for LayoutFixture {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.0.update(cx, |app, cx| {
-            nyaterm_ui::sizing::publish_window_metrics(window, app.effective_ui_metrics(), cx);
+            zzclawterm_ui::sizing::publish_window_metrics(window, app.effective_ui_metrics(), cx);
             let palette = app.theme_palette();
             div()
                 .size_full()
@@ -36,7 +36,7 @@ fn draw(cx: &mut VisualTestContext) {
 
 #[test]
 fn compact_tabs_fit_the_title_bar_and_focus_bottom_tools_preserve_terminal_geometry() {
-    let root = TestConfigDir::new("nyaterm-workspace-layout-render");
+    let root = TestConfigDir::new("zzclawterm-workspace-layout-render");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "local");
@@ -90,7 +90,7 @@ fn compact_tabs_fit_the_title_bar_and_focus_bottom_tools_preserve_terminal_geome
 
 #[test]
 fn layout_menu_stays_on_the_right_and_tools_only_appear_in_compact_or_focus() {
-    let root = TestConfigDir::new("nyaterm-workspace-layout-controls");
+    let root = TestConfigDir::new("zzclawterm-workspace-layout-controls");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "local");

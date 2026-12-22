@@ -1,8 +1,8 @@
 //! The native adapter is replaceable with controlled jobs in GPUI regressions.
 use super::{HostContext, HostToolKind, LOG_LINES, PendingAction, RefreshOutput};
-use nyaterm_remote_ops::host::{Elevation, signal_pid};
-use nyaterm_remote_ops::ports::{ProcessDetails, list_ports, process_details};
-use nyaterm_remote_ops::services::{
+use zzclawterm_remote_ops::host::{Elevation, signal_pid};
+use zzclawterm_remote_ops::ports::{ProcessDetails, list_ports, process_details};
+use zzclawterm_remote_ops::services::{
     ServiceBackend, ServiceEntry, fetch_logs, list_services, run_action,
 };
 

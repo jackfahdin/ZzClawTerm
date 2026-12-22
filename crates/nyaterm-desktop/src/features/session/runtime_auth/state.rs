@@ -1,10 +1,10 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, mpsc};
 
-use nyaterm_store::runtime_auth::{PreparedCredentialSave, RuntimeConnectionSnapshot};
-use nyaterm_transport::SshCredentialPromptKind;
-use nyaterm_transport::connection_attempt::ConnectionAttempt;
-use nyaterm_transport::ssh_authentication::{
+use zzclawterm_store::runtime_auth::{PreparedCredentialSave, RuntimeConnectionSnapshot};
+use zzclawterm_transport::SshCredentialPromptKind;
+use zzclawterm_transport::connection_attempt::ConnectionAttempt;
+use zzclawterm_transport::ssh_authentication::{
     SshAuthenticationMethod, SshAuthenticationRequest, SshAuthenticationResponse,
     SshAuthenticationStage,
 };
@@ -14,7 +14,7 @@ pub(in crate::features) struct RuntimeAuthenticationContext {
     pub connection: Option<RuntimeConnectionSnapshot>,
     pub account_id: Option<String>,
     pub initial_key_id: Option<String>,
-    pub initial_key_material: Option<nyaterm_transport::SshKeyAuthConfig>,
+    pub initial_key_material: Option<zzclawterm_transport::SshKeyAuthConfig>,
     pub attempt: ConnectionAttempt,
     selections: Mutex<PendingSelections>,
 }
@@ -28,7 +28,7 @@ struct PendingSelections {
 #[derive(Debug)]
 struct PendingSelection {
     key_id: Option<String>,
-    key_material: Option<nyaterm_transport::SshKeyAuthConfig>,
+    key_material: Option<zzclawterm_transport::SshKeyAuthConfig>,
     save: Option<PreparedCredentialSave>,
 }
 
@@ -37,7 +37,7 @@ impl RuntimeAuthenticationContext {
         connection: Option<RuntimeConnectionSnapshot>,
         account_id: Option<String>,
         initial_key_id: Option<String>,
-        initial_key_material: Option<nyaterm_transport::SshKeyAuthConfig>,
+        initial_key_material: Option<zzclawterm_transport::SshKeyAuthConfig>,
         attempt: ConnectionAttempt,
     ) -> Self {
         Self {
@@ -64,7 +64,7 @@ impl RuntimeAuthenticationContext {
         &self,
         id: String,
         key_id: Option<String>,
-        key_material: Option<nyaterm_transport::SshKeyAuthConfig>,
+        key_material: Option<zzclawterm_transport::SshKeyAuthConfig>,
         save: Option<PreparedCredentialSave>,
     ) -> Result<(), String> {
         self.attempt.check()?;
@@ -98,7 +98,7 @@ impl RuntimeAuthenticationContext {
     pub fn selected_key_material(
         &self,
         response_id: Option<&str>,
-    ) -> Option<nyaterm_transport::SshKeyAuthConfig> {
+    ) -> Option<zzclawterm_transport::SshKeyAuthConfig> {
         match response_id {
             Some(id) => self
                 .selections

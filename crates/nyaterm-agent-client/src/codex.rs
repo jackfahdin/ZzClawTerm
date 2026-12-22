@@ -4,14 +4,14 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc;
 use std::time::Duration;
 
-use nyaterm_core::ai::{
+use zzclawterm_core::ai::{
     CodexMcpConfig, CodexServerEvent, build_codex_agent_prompt, codex_initialize_request,
     codex_initialized_notification, codex_server_request_response,
     codex_thread_resume_request_with_mcp, codex_thread_start_request_with_language,
     codex_turn_interrupt_request, codex_turn_start_request, parse_codex_server_line,
     sanitize_codex_log_line,
 };
-use nyaterm_core::{AiChatRequest, AiSettings, CodexThreadMode};
+use zzclawterm_core::{AiChatRequest, AiSettings, CodexThreadMode};
 use serde_json::Value;
 
 use crate::external_process::ExternalAgentChild;
@@ -57,7 +57,7 @@ pub fn run_codex_app_server(
         .ok_or_else(|| "Codex app-server stderr is unavailable".to_string())?;
     let mut writer = BufWriter::new(stdin);
     let line_rx = child
-        .capture_output("nyaterm-codex", stdout, stderr, |line| {
+        .capture_output("zzclawterm-codex", stdout, stderr, |line| {
             let sanitized = sanitize_codex_log_line(&line);
             if !sanitized.trim().is_empty() {
                 tracing::debug!(target: "codex_app_server", message = %sanitized);
@@ -311,7 +311,7 @@ mod tests {
     use std::sync::atomic::{AtomicBool, Ordering};
     use std::time::Duration;
 
-    use nyaterm_core::{AiChatRequest, AiSettings};
+    use zzclawterm_core::{AiChatRequest, AiSettings};
 
     use super::{looks_like_command_plan, run_codex_app_server};
 
@@ -325,7 +325,7 @@ mod tests {
 
     #[cfg(unix)]
     #[test]
-    fn mcp_confirmations_before_turn_ack_and_during_turn_reach_nyaterm_on_resume() {
+    fn mcp_confirmations_before_turn_ack_and_during_turn_reach_zzclawterm_on_resume() {
         let (_directory, script) = fake_codex_script(false);
         std::fs::write(&script, r##"#!/bin/sh
 read -r request
@@ -336,11 +336,11 @@ case "$request" in *'"mcp_elicitations":true'*) ;; *) exit 1;; esac
 case "$request" in *'"NYATERM_MCP_TOKEN":"fixture-token"'*) ;; *) exit 1;; esac
 echo '{"id":2,"result":{"thread":{"id":"thread-fixture"}}}'
 read -r request
-echo '{"id":41,"method":"mcpServer/elicitation/request","params":{"threadId":"thread-fixture","turnId":"turn-fixture","serverName":"nyaterm","mode":"form","_meta":{"codex_approval_kind":"mcp_tool_call"},"requestedSchema":{"type":"object","properties":{}}}}'
+echo '{"id":41,"method":"mcpServer/elicitation/request","params":{"threadId":"thread-fixture","turnId":"turn-fixture","serverName":"zzclawterm","mode":"form","_meta":{"codex_approval_kind":"mcp_tool_call"},"requestedSchema":{"type":"object","properties":{}}}}'
 read -r response
 case "$response" in *'"action":"accept"'*) ;; *) exit 1;; esac
 echo '{"id":3,"result":{"turn":{"id":"turn-fixture"}}}'
-echo '{"id":42,"method":"mcpServer/elicitation/request","params":{"threadId":"thread-fixture","turnId":"turn-fixture","serverName":"nyaterm","mode":"form","_meta":{"codex_approval_kind":"mcp_tool_call"},"requestedSchema":{"type":"object","properties":{}}}}'
+echo '{"id":42,"method":"mcpServer/elicitation/request","params":{"threadId":"thread-fixture","turnId":"turn-fixture","serverName":"zzclawterm","mode":"form","_meta":{"codex_approval_kind":"mcp_tool_call"},"requestedSchema":{"type":"object","properties":{}}}}'
 read -r response
 case "$response" in *'"action":"accept"'*) ;; *) exit 1;; esac
 echo '{"id":43,"method":"item/commandExecution/requestApproval","params":{"threadId":"thread-fixture","turnId":"turn-fixture"}}'
@@ -451,7 +451,7 @@ echo '{"method":"turn/completed","params":{"turn":{"id":"turn-fixture","status":
     }
 
     fn fixture_request(path: &std::path::Path) -> (AiSettings, AiChatRequest) {
-        use nyaterm_core::{AiAction, AiAgentKind, AiMode, AiPermissionMode};
+        use zzclawterm_core::{AiAction, AiAgentKind, AiMode, AiPermissionMode};
         let mut settings = AiSettings::default();
         settings.codex.enabled = true;
         settings.codex.executable_path = Some(path.to_string_lossy().into_owned());
@@ -491,8 +491,8 @@ echo '{"method":"turn/completed","params":{"turn":{"id":"turn-fixture","status":
 
     fn fake_codex_script(
         hang: bool,
-    ) -> (nyaterm_core::test_support::TestTempDir, std::path::PathBuf) {
-        let directory = nyaterm_core::test_support::TestTempDir::new("nyaterm-fake-codex");
+    ) -> (zzclawterm_core::test_support::TestTempDir, std::path::PathBuf) {
+        let directory = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-fake-codex");
         std::fs::create_dir_all(directory.path()).unwrap();
         #[cfg(windows)]
         let path = directory.join("codex.cmd");

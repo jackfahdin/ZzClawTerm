@@ -2,7 +2,7 @@ use rust_i18n::t;
 
 use super::state::SendCommandBarViewState;
 use gpui::{Context, IntoElement, div, prelude::*, px, rgb};
-use nyaterm_ui::{
+use zzclawterm_ui::{
     NyaButton, NyaInputShell, NyaNumberInput, NyaNumberInputOptions, NyaPopover, NyaPopoverAlign,
     NyaPopoverPlacement, NyaScrollable, NyaSelectOption, NyaTabItem, NyaTabs,
 };
@@ -310,7 +310,7 @@ fn labeled_number(
             row.child(
                 div()
                     .flex_none()
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .text_color(rgb(palette.text_muted))
                     .child(label),
             )

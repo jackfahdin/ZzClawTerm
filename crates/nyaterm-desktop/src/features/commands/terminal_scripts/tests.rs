@@ -8,12 +8,12 @@ use std::{
 
 use futures::channel::oneshot;
 use gpui::{AppContext, Entity, TestAppContext};
-use nyaterm_automation_runtime::{
+use zzclawterm_automation_runtime::{
     host::{HostRequest, HostResponse, SendInput},
     runtime::RunControl,
 };
-use nyaterm_core::automation::{SessionHandle, stream::StreamId};
-use nyaterm_transport::{SessionManager, TelnetSessionConfig};
+use zzclawterm_core::automation::{SessionHandle, stream::StreamId};
+use zzclawterm_transport::{SessionManager, TelnetSessionConfig};
 
 use super::{ActiveRun, ScriptBindings, ScriptLease, ScriptRunView};
 use crate::features::{
@@ -35,7 +35,7 @@ struct Fixture {
 
 impl Fixture {
     fn new(count: usize) -> Self {
-        let root = TestConfigDir::new("nyaterm-script-ownership");
+        let root = TestConfigDir::new("zzclawterm-script-ownership");
         let mut cx = TestAppContext::single();
         let cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "fixture");
@@ -52,7 +52,7 @@ impl Fixture {
                     raw_tcp: true,
                     send_naws: false,
                     send_sga: false,
-                    enter_mode: nyaterm_transport::TelnetEnterMode::Cr,
+                    enter_mode: zzclawterm_transport::TelnetEnterMode::Cr,
                     ..Default::default()
                 };
                 let info = manager.create_telnet_session(config.clone()).unwrap();
@@ -372,22 +372,22 @@ fn completed_task_history_is_bounded_and_evicted_tasks_do_not_reappear() {
 fn batch_keeps_the_connection_snapshot_when_a_queued_target_is_edited() {
     let mut fixture = Fixture::new(1);
     fixture.cx.update_entity(&fixture.app, |app, cx| {
-        let mut connection: nyaterm_core::SavedConnection = serde_json::from_value(serde_json::json!({
+        let mut connection: zzclawterm_core::SavedConnection = serde_json::from_value(serde_json::json!({
             "id": "saved", "name": "Before", "type": "telnet", "host": "before.example", "port": 23
         })).unwrap();
         app.connection_state.replace_loaded(vec![connection.clone()], vec![]);
-        let document = nyaterm_core::terminal_macro::TerminalMacro::new_script("batch".into(), "Batch".into(), "sleep(60000);".into());
+        let document = zzclawterm_core::terminal_macro::TerminalMacro::new_script("batch".into(), "Batch".into(), "sleep(60000);".into());
         let target = super::ScriptTarget::Saved { connection_id: "saved".into() };
         app.queue_script_batch(document, ScriptBindings::default(), vec![target.clone(), target], 1, cx);
         connection.name = "After".into();
-        if let nyaterm_core::ConnectionType::Telnet { host, .. } = &mut connection.config {
+        if let zzclawterm_core::ConnectionType::Telnet { host, .. } = &mut connection.config {
             *host = "after.example".into();
         }
         app.connection_state.update_connection(connection);
         let queued = &app.commands.scripts.ui.batch.as_ref().unwrap().queued[0].1;
         let frozen = queued.frozen_connections.as_ref().unwrap();
         assert_eq!(frozen["saved"].name, "Before");
-        assert!(matches!(&frozen["saved"].config, nyaterm_core::ConnectionType::Telnet { host, .. } if host == "before.example"));
+        assert!(matches!(&frozen["saved"].config, zzclawterm_core::ConnectionType::Telnet { host, .. } if host == "before.example"));
         assert!(app.commands.scripts.runs[0].target_label.contains("Before"));
         app.pause_terminal_script(1, true, cx);
         assert!(app.commands.scripts.runs[0].paused);
@@ -441,7 +441,7 @@ fn pause_during_compile_survives_worker_start_and_completion_releases_an_attache
         let source = r#"let s = attach("target"); sendln(s, "from-script");"#;
         let run = app
             .run_terminal_script(
-                nyaterm_core::terminal_macro::TerminalMacro::new_script(
+                zzclawterm_core::terminal_macro::TerminalMacro::new_script(
                     "script".into(),
                     "Pause fixture".into(),
                     source.into(),
@@ -497,7 +497,7 @@ fn pause_during_compile_survives_worker_start_and_completion_releases_an_attache
 
 #[test]
 fn manual_takeover_drains_logs_even_when_the_ui_wake_has_not_arrived() {
-    let dir = TestConfigDir::new("nyaterm-script-log-cancel");
+    let dir = TestConfigDir::new("zzclawterm-script-log-cancel");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, dir.path(), "target");
@@ -506,7 +506,7 @@ fn manual_takeover_drains_logs_even_when_the_ui_wake_has_not_arrived() {
         let buffer = app.commands.scripts.active[&1].logs.clone();
         buffer.lock().unwrap().push(
             7,
-            nyaterm_automation_runtime::syntax::SourceLocation {
+            zzclawterm_automation_runtime::syntax::SourceLocation {
                 line: 14,
                 column: 3,
             },
@@ -516,7 +516,7 @@ fn manual_takeover_drains_logs_even_when_the_ui_wake_has_not_arrived() {
         app.cancel_script_for_manual_input("target");
         buffer.lock().unwrap().push(
             7,
-            nyaterm_automation_runtime::syntax::SourceLocation {
+            zzclawterm_automation_runtime::syntax::SourceLocation {
                 line: 15,
                 column: 1,
             },
@@ -534,7 +534,7 @@ fn manual_takeover_drains_logs_even_when_the_ui_wake_has_not_arrived() {
 
 #[test]
 fn late_cancellation_does_not_replace_a_finished_run_result() {
-    let dir = TestConfigDir::new("nyaterm-script-log-final-status");
+    let dir = TestConfigDir::new("zzclawterm-script-log-final-status");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, dir.path(), "target");
@@ -549,7 +549,7 @@ fn late_cancellation_does_not_replace_a_finished_run_result() {
 
 #[test]
 fn session_failure_preserves_its_kind_and_drains_logs_before_the_error() {
-    let dir = TestConfigDir::new("nyaterm-script-log-session-error");
+    let dir = TestConfigDir::new("zzclawterm-script-log-session-error");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, dir.path(), "target");
@@ -557,13 +557,13 @@ fn session_failure_preserves_its_kind_and_drains_logs_before_the_error() {
         install(app, 1, &["target".into()]);
         app.commands.scripts.active[&1].logs.lock().unwrap().push(
             3,
-            nyaterm_automation_runtime::syntax::SourceLocation { line: 7, column: 1 },
+            zzclawterm_automation_runtime::syntax::SourceLocation { line: 7, column: 1 },
             "before disconnect".into(),
             false,
         );
         app.fail_scripts_for_session(
             "target",
-            nyaterm_automation_runtime::host::ErrorKind::Disconnected,
+            zzclawterm_automation_runtime::host::ErrorKind::Disconnected,
             "Disconnected",
             cx,
         );
@@ -571,7 +571,7 @@ fn session_failure_preserves_its_kind_and_drains_logs_before_the_error() {
         assert_eq!(run.status, "failed");
         assert_eq!(
             run.error.as_ref().unwrap().kind,
-            nyaterm_automation_runtime::host::ErrorKind::Disconnected
+            zzclawterm_automation_runtime::host::ErrorKind::Disconnected
         );
         assert_eq!(run.logs[0].message.as_ref(), "before disconnect");
         assert_eq!(run.logs[0].sequence, 1);

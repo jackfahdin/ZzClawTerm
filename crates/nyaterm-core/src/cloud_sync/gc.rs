@@ -307,7 +307,7 @@ mod tests {
 
     fn entry(revision: &str, created_at_ms: u64) -> SnapshotGcEntry {
         SnapshotGcEntry {
-            path: format!("nyaterm/sync/snapshots/{revision}.redb.enc"),
+            path: format!("zzclawterm/sync/snapshots/{revision}.redb.enc"),
             revision_id: revision.to_string(),
             created_at_ms,
             deletable: true,
@@ -338,6 +338,6 @@ mod tests {
             0,
             Duration::from_secs(2),
         );
-        assert_eq!(delete, vec!["nyaterm/sync/snapshots/old.redb.enc"]);
+        assert_eq!(delete, vec!["zzclawterm/sync/snapshots/old.redb.enc"]);
     }
 }

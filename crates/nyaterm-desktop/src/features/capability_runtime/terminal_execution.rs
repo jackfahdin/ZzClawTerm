@@ -6,22 +6,22 @@ use crate::features::terminal::ai_execution::{TerminalExecutionEvent, TerminalEx
 use crate::models::SessionLaunchConfig;
 use crate::models::recording::ExecutionRecordingEvent;
 use gpui::Context;
-use nyaterm_core::McpTerminalDisplayMode;
-use nyaterm_core::agent_capture::build_agent_capture_command;
-use nyaterm_core::completion::types::ShellDialect;
-use nyaterm_core::models::connection::AiExecutionProfile;
-use nyaterm_core::network_cli_prompt::{
+use zzclawterm_core::McpTerminalDisplayMode;
+use zzclawterm_core::agent_capture::build_agent_capture_command;
+use zzclawterm_core::completion::types::ShellDialect;
+use zzclawterm_core::models::connection::AiExecutionProfile;
+use zzclawterm_core::network_cli_prompt::{
     looks_like_network_cli_prompt, looks_like_posix_readline_prompt, posix_shell_prompt_is_ready,
 };
-use nyaterm_core::raw_cli_capture::{RawCliCapture, RawCliEnd};
-use nyaterm_core::sql_cli_prompt::looks_like_sql_prompt;
-use nyaterm_mcp_protocol::{RpcError, TerminalBackend, TerminalExecuteArgs, TerminalExecuteResult};
-use nyaterm_remote_ops::remote_process::SshProcessService;
-use nyaterm_terminal::agent_capture::{
+use zzclawterm_core::raw_cli_capture::{RawCliCapture, RawCliEnd};
+use zzclawterm_core::sql_cli_prompt::looks_like_sql_prompt;
+use zzclawterm_mcp_protocol::{RpcError, TerminalBackend, TerminalExecuteArgs, TerminalExecuteResult};
+use zzclawterm_remote_ops::remote_process::SshProcessService;
+use zzclawterm_terminal::agent_capture::{
     AgentCaptureProcessResult, AgentOutputCaptureProcessor, RetiredCaptureFilter,
 };
-use nyaterm_transport::ssh_execution::run_local_command;
-use nyaterm_transport::{SessionKind, SshSessionConfig};
+use zzclawterm_transport::ssh_execution::run_local_command;
+use zzclawterm_transport::{SessionKind, SshSessionConfig};
 use serde_json::Value;
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
@@ -289,9 +289,9 @@ impl TerminalExecutionState {
             let started = capture.marker_started(capture_id.as_deref().unwrap());
             let id = capture_id.unwrap();
             if started && let Some(job) = self.jobs.get_mut(&id) {
-                job.process_state = nyaterm_mcp_protocol::TerminalProcessState::Active;
+                job.process_state = zzclawterm_mcp_protocol::TerminalProcessState::Active;
                 if job.stop_started.is_none() {
-                    job.status = nyaterm_mcp_protocol::TerminalJobStatus::Running;
+                    job.status = zzclawterm_mcp_protocol::TerminalJobStatus::Running;
                 }
             }
             let prompt_ready = !result.completed.is_empty()
@@ -466,7 +466,7 @@ impl TerminalExecutionState {
                     }
                     Err(_) => {
                         partial_output =
-                            nyaterm_terminal::recording_sanitizer::RecordingSanitizer::default()
+                            zzclawterm_terminal::recording_sanitizer::RecordingSanitizer::default()
                                 .feed(&output)
                     }
                 }
@@ -504,7 +504,7 @@ impl TerminalExecutionState {
                             }
                             Err(_) => {
                                 partial_output =
-                                nyaterm_terminal::recording_sanitizer::RecordingSanitizer::default(
+                                zzclawterm_terminal::recording_sanitizer::RecordingSanitizer::default(
                                 )
                                 .feed(&partial.output);
                             }
@@ -513,7 +513,7 @@ impl TerminalExecutionState {
                 }
             }
             if let Ok(value) = &mut result {
-                value.output = nyaterm_terminal::recording_sanitizer::RecordingSanitizer::default()
+                value.output = zzclawterm_terminal::recording_sanitizer::RecordingSanitizer::default()
                     .feed(&value.output);
             }
             let (output, exit_code, truncated) = match &result {
@@ -681,8 +681,8 @@ impl NyaTermApp {
             || !self.mcp.is_external_generation(&request.generation)
             || !matches!(
                 request.tool.as_str(),
-                nyaterm_mcp_protocol::tool::TERMINAL_EXECUTE
-                    | nyaterm_mcp_protocol::tool::TERMINAL_START
+                zzclawterm_mcp_protocol::tool::TERMINAL_EXECUTE
+                    | zzclawterm_mcp_protocol::tool::TERMINAL_START
             )
         {
             return None;
@@ -1230,7 +1230,7 @@ impl NyaTermApp {
             return;
         }
         // Caller-provided RPC IDs must never become shell syntax or predictable markers.
-        let capture_marker_id = nyaterm_core::uuid();
+        let capture_marker_id = zzclawterm_core::uuid();
         let wrapped = (!request.policy.background)
             .then(|| build_agent_capture_command(profile, &capture_marker_id, &request.command))
             .flatten();
@@ -1259,7 +1259,7 @@ impl NyaTermApp {
             && self.allows_auto_posix_promotion(&request.session_id)
             && self.ai_execution_profile_for_session(&request.session_id)
                 == AiExecutionProfile::SendOnly
-            && !nyaterm_core::command_starts_interactive_input(&request.command);
+            && !zzclawterm_core::command_starts_interactive_input(&request.command);
         let capture = wrapped.as_ref().map(|_| {
             let mut capture = AgentOutputCaptureProcessor::new();
             if async_job {
@@ -1492,7 +1492,7 @@ impl NyaTermApp {
             .jobs
             .get(id)
             .is_some_and(|job| {
-                job.process_state == nyaterm_mcp_protocol::TerminalProcessState::ExitConfirmed
+                job.process_state == zzclawterm_mcp_protocol::TerminalProcessState::ExitConfirmed
                     && job.mcp_owned
             })
         {

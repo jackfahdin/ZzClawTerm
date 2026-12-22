@@ -161,16 +161,16 @@ impl Skill {
             _ => return None,
         };
         let name = take(&mut extra, "name", "")?;
-        let scope = take(&mut metadata, "nyaterm-scope", "global")?;
+        let scope = take(&mut metadata, "zzclawterm-scope", "global")?;
         let connection = match scope.as_str() {
             "global" => None,
-            "connection" => Some(take(&mut metadata, "nyaterm-connection", "")?),
+            "connection" => Some(take(&mut metadata, "zzclawterm-connection", "")?),
             _ => return None,
         };
         let doc = Self {
-            title: take(&mut metadata, "nyaterm-title", &name)?,
+            title: take(&mut metadata, "zzclawterm-title", &name)?,
             description: take(&mut extra, "description", "")?,
-            enabled: take(&mut metadata, "nyaterm-enabled", "true")?
+            enabled: take(&mut metadata, "zzclawterm-enabled", "true")?
                 .parse()
                 .ok()?,
             name,
@@ -196,16 +196,16 @@ impl Skill {
             return None;
         }
         let mut meta = self.metadata.clone();
-        meta.insert("nyaterm-title".into(), self.title.clone().into());
-        meta.insert("nyaterm-enabled".into(), self.enabled.to_string().into());
+        meta.insert("zzclawterm-title".into(), self.title.clone().into());
+        meta.insert("zzclawterm-enabled".into(), self.enabled.to_string().into());
         let scope = if let Some(id) = &self.connection {
-            meta.insert("nyaterm-connection".into(), id.clone().into());
+            meta.insert("zzclawterm-connection".into(), id.clone().into());
             "connection"
         } else {
-            meta.remove("nyaterm-connection");
+            meta.remove("zzclawterm-connection");
             "global"
         };
-        meta.insert("nyaterm-scope".into(), scope.into());
+        meta.insert("zzclawterm-scope".into(), scope.into());
         let mut map = self.extra.clone();
         map.insert("name".into(), self.name.clone().into());
         map.insert("description".into(), self.description.clone().into());
@@ -400,7 +400,7 @@ mod request_tests {
         req.mode = AiMode::Agent;
         req.agent_kind = AiAgentKind::Codex;
         assert!(!offers(&req));
-        req.agent_kind = AiAgentKind::Nyaterm;
+        req.agent_kind = AiAgentKind::ZzClawTerm;
         req.options.skill = Some(SkillContext::Invoke("private-steps".into()));
         assert!(!offers(&req));
     }

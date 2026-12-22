@@ -6,8 +6,8 @@ use gpui::{
     AnyElement, AppContext as _, ClickEvent, Context, FontWeight, IntoElement, MouseButton,
     SharedString, div, prelude::*, px, relative, rgb, rgba,
 };
-use nyaterm_core::QuickCommand;
-use nyaterm_ui::{NyaHoverCard, NyaMenuItem, NyaPopoverPlacement};
+use zzclawterm_core::QuickCommand;
+use zzclawterm_ui::{NyaHoverCard, NyaMenuItem, NyaPopoverPlacement};
 
 use super::super::super::{
     quick_command_icon_mark, quick_command_pin_mark, quick_command_single_line,
@@ -116,7 +116,7 @@ impl NyaTermApp {
                         .child(
                             div()
                                 .min_w_0()
-                                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                 .font_weight(FontWeight(500.))
                                 .text_color(rgb(palette.text))
                                 .truncate()
@@ -249,7 +249,7 @@ impl NyaTermApp {
                                             .font_family(
                                                 crate::features::shell::gpui_code_font_family(),
                                             )
-                                            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                             .text_color(rgb(palette.text_muted))
                                             .truncate()
                                             .child(command_preview.clone()),
@@ -384,7 +384,7 @@ impl NyaTermApp {
                                                 .font_family(
                                                     crate::features::shell::gpui_code_font_family(),
                                                 )
-                                                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                                 .line_height(gpui::rems(0.875))
                                                 .text_color(rgb(palette.text_muted))
                                                 .truncate()
@@ -699,7 +699,7 @@ impl NyaTermApp {
 #[cfg(test)]
 mod tests {
     use gpui::{AppContext as _, TestAppContext};
-    use nyaterm_core::{AppRuntime, RuntimeMode, uuid};
+    use zzclawterm_core::{AppRuntime, RuntimeMode, uuid};
 
     use super::QUICK_COMMAND_MENU_WIDTH;
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
@@ -707,7 +707,7 @@ mod tests {
 
     fn menu_app(cx: &mut TestAppContext) -> gpui::Entity<NyaTermApp> {
         let root = std::env::temp_dir().join(format!(
-            "nyaterm-quick-command-menu-{}-{}",
+            "zzclawterm-quick-command-menu-{}-{}",
             std::process::id(),
             uuid()
         ));

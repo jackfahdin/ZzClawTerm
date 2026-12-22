@@ -2,7 +2,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use nyaterm_core::{PortableSnapshotError, SecretString};
+use zzclawterm_core::{PortableSnapshotError, SecretString};
 
 use crate::{ConfigBackupInfo, StoreBlockingClient, StoreClientError, StoreDomain};
 
@@ -55,12 +55,12 @@ fn verify_file(path: &Path, password: &str) -> Result<(), VerifiedBackupError> {
 mod tests {
     use super::{VerifiedBackupError, verify_file};
     use crate::{StoreConfig, StoreRuntime};
-    use nyaterm_core::SecretString;
-    use nyaterm_core::test_support::TestTempDir;
+    use zzclawterm_core::SecretString;
+    use zzclawterm_core::test_support::TestTempDir;
 
     #[test]
     fn verifies_the_written_backup_and_rejects_wrong_password_and_truncated_file() {
-        let root = TestTempDir::new("nyaterm-verified-safety-backup");
+        let root = TestTempDir::new("zzclawterm-verified-safety-backup");
         let runtime = StoreRuntime::spawn(StoreConfig {
             config_dir: root.path().to_path_buf(),
             portable_key_path: None,

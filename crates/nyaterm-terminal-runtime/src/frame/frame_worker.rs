@@ -22,15 +22,15 @@ use super::{
     prepare_terminal_frame_action_links_reusing, protect_terminal_output_burst,
     terminal_frame_live_snapshot_with_stats, terminal_frame_snapshot_with_scroll_window_and_stats,
 };
-use nyaterm_core::ActionLinksMatcherSettings;
-use nyaterm_core::automation::stream::StreamEndReason;
-use nyaterm_recording::pipeline::RecordingWriteHandle;
-use nyaterm_terminal::action_links::{
+use zzclawterm_core::ActionLinksMatcherSettings;
+use zzclawterm_core::automation::stream::StreamEndReason;
+use zzclawterm_recording::pipeline::RecordingWriteHandle;
+use zzclawterm_terminal::action_links::{
     TerminalActionLinkBuildStats, prepare_terminal_frame_action_links,
 };
-use nyaterm_terminal::colors::TerminalColorPalette;
-use nyaterm_terminal::search::TerminalBufferMatch;
-use nyaterm_terminal::{
+use zzclawterm_terminal::colors::TerminalColorPalette;
+use zzclawterm_terminal::search::TerminalBufferMatch;
+use zzclawterm_terminal::{
     TerminalEffects, TerminalOutputDecoder, TerminalScreen, TerminalSearchDirection,
     TerminalSearchQuery, TerminalSearchRangeMode, TerminalSnapshotBuildStats,
 };
@@ -38,10 +38,10 @@ use std::collections::{HashMap, HashSet, VecDeque};
 use std::time::{Duration, Instant};
 
 pub struct TerminalFrameSession {
-    observed_text: nyaterm_terminal::observed_text::ObservedText,
+    observed_text: zzclawterm_terminal::observed_text::ObservedText,
     output_watch: Option<super::observation::OutputWatch>,
     output_stream: Option<super::output_stream::OutputStreamProducer>,
-    prediction: Option<std::sync::Arc<nyaterm_terminal::prediction::TerminalPrediction>>,
+    prediction: Option<std::sync::Arc<zzclawterm_terminal::prediction::TerminalPrediction>>,
     mosh_sequence: u64,
     pub(super) screen: TerminalScreen,
     pub(super) output_decoder: TerminalOutputDecoder,
@@ -67,8 +67,8 @@ impl std::fmt::Debug for TerminalFrameSession {
 impl TerminalFrameSession {
     fn with_prediction(
         &self,
-        mut snapshot: std::sync::Arc<nyaterm_terminal::TerminalSnapshot>,
-    ) -> std::sync::Arc<nyaterm_terminal::TerminalSnapshot> {
+        mut snapshot: std::sync::Arc<zzclawterm_terminal::TerminalSnapshot>,
+    ) -> std::sync::Arc<zzclawterm_terminal::TerminalSnapshot> {
         std::sync::Arc::make_mut(&mut snapshot).prediction = self.prediction.clone();
         snapshot
     }
@@ -381,7 +381,7 @@ impl TerminalFrameSession {
                     hits.iter()
                         .flat_map(|hit| &hit.segments)
                         .filter(|seg| (absolute_start..absolute_end).contains(&seg.line_index))
-                        .map(|seg| nyaterm_terminal::search::TerminalBufferMatch {
+                        .map(|seg| zzclawterm_terminal::search::TerminalBufferMatch {
                             line_index: seg.line_index,
                             start_col: seg.start_col,
                             end_col: seg.end_col,
@@ -491,7 +491,7 @@ pub(super) fn terminal_advance_result(
     data: &[u8],
     recording_writer: &RecordingWriteHandle,
     watch: &mut Option<super::observation::OutputWatch>,
-    observed_text: &mut nyaterm_terminal::observed_text::ObservedText,
+    observed_text: &mut zzclawterm_terminal::observed_text::ObservedText,
     stream: &mut Option<super::output_stream::OutputStreamProducer>,
 ) -> TerminalAdvanceResult {
     let recording_text = recording_decoder.decode_output_text(data);
@@ -508,7 +508,7 @@ pub(super) fn terminal_advance_result(
         if skipped_output_bytes > 0
             || effects
                 .shell_lifecycle
-                .contains(&nyaterm_terminal::ShellLifecycleEvent::Lost)
+                .contains(&zzclawterm_terminal::ShellLifecycleEvent::Lost)
         {
             stream.end(StreamEndReason::OutputLost);
         } else if screen.alternate_screen()

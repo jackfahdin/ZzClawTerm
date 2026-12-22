@@ -1,7 +1,7 @@
 use std::{io::Read, net::TcpListener, time::Duration};
 
 use gpui::{TestAppContext, px};
-use nyaterm_transport::TelnetSessionConfig;
+use zzclawterm_transport::TelnetSessionConfig;
 
 use crate::action_links::ActionLinkTarget;
 use crate::features::test_support::{app_with_visible_local_session, session_focus_test_window};
@@ -10,7 +10,7 @@ use crate::test_support::TestConfigDir;
 
 #[gpui::test]
 fn action_link_command_dispatch_and_menu_follow_current_insert_setting(cx: &mut TestAppContext) {
-    let root = TestConfigDir::new("nyaterm-action-link-command-wire");
+    let root = TestConfigDir::new("zzclawterm-action-link-command-wire");
     let app = app_with_visible_local_session(cx, root.path(), "fixture");
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let (manager, id) = app.update(cx, |app, _| {

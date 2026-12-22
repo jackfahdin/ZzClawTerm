@@ -156,7 +156,7 @@ impl RecordingWritePipeline {
         let worker_handle = handle.clone();
         let worker_statuses = Arc::clone(&statuses);
         let worker = thread::Builder::new()
-            .name("nyaterm-recording-writer".into())
+            .name("zzclawterm-recording-writer".into())
             .spawn(move || {
                 run_recording_writer(
                     memory_limit_bytes,
@@ -1443,7 +1443,7 @@ mod tests {
 
     #[test]
     fn async_auto_start_orders_all_sessions_before_output_and_is_idempotent() {
-        let dir = nyaterm_core::test_support::TestTempDir::new("nyaterm-recording-auto-start");
+        let dir = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-recording-auto-start");
         let mut pipeline = RecordingWritePipeline::spawn(4096);
         let writer = pipeline.writer();
         let first_path = dir.path().join("first.log");
@@ -1495,7 +1495,7 @@ mod tests {
 
     #[test]
     fn shutdown_submits_partial_tail_and_closes_writer_after_queued_output() {
-        let dir = nyaterm_core::test_support::TestTempDir::new("nyaterm-recording-shutdown");
+        let dir = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-recording-shutdown");
         let path = dir.path().join("tail.log");
         let mut pipeline = RecordingWritePipeline::spawn(4096);
         let writer = pipeline.writer();
@@ -1515,7 +1515,7 @@ mod tests {
 
     #[test]
     fn command_limit_bounds_small_payloads_and_reports_degradation() {
-        let dir = nyaterm_core::test_support::TestTempDir::new("nyaterm-recording-count-limit");
+        let dir = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-recording-count-limit");
         let path = dir.path().join("out.log");
         let mut pipeline = RecordingWritePipeline::spawn(4096);
         let writer = pipeline.writer();
@@ -1547,7 +1547,7 @@ mod tests {
 
     #[test]
     fn healthy_rotation_updates_status_and_status_mailbox_is_bounded() {
-        let dir = nyaterm_core::test_support::TestTempDir::new("nyaterm-recording-status-mailbox");
+        let dir = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-recording-status-mailbox");
         let path = dir.path().join("out.log");
         let mut pipeline = RecordingWritePipeline::spawn(4096);
         let writer = pipeline.writer();
@@ -1581,7 +1581,7 @@ mod tests {
 
     #[test]
     fn idle_small_recordings_are_flushed_without_stop() {
-        let dir = nyaterm_core::test_support::TestTempDir::new("nyaterm-recording-idle-flush");
+        let dir = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-recording-idle-flush");
         let path = dir.path().join("out.log");
         let mut pipeline = RecordingWritePipeline::spawn(4096);
         let writer = pipeline.writer();
@@ -1605,7 +1605,7 @@ mod tests {
 
     #[test]
     fn raw_stream_ignores_decoded_and_local_output() {
-        let dir = nyaterm_core::test_support::TestTempDir::new("nyaterm-recording-raw-stream");
+        let dir = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-recording-raw-stream");
         let path = dir.path().join("out.raw.log");
         let mut pipeline = RecordingWritePipeline::spawn(4096);
         let writer = pipeline.writer();
@@ -1674,7 +1674,7 @@ mod tests {
             .expect("system clock should be after epoch")
             .as_nanos();
         std::env::temp_dir()
-            .join(format!("nyaterm-{name}-{nanos}.log"))
+            .join(format!("zzclawterm-{name}-{nanos}.log"))
             .to_string_lossy()
             .to_string()
     }

@@ -10,8 +10,8 @@
 use std::collections::HashMap;
 
 use gpui::{Context, IntoElement, SharedString, div, prelude::*, px, rgb, rgba, svg};
-use nyaterm_transport::tmux::{TmuxStatePayload, TmuxUiNode, TmuxWindowInfo};
-use nyaterm_ui::NyaScrollable as _;
+use zzclawterm_transport::tmux::{TmuxStatePayload, TmuxUiNode, TmuxWindowInfo};
+use zzclawterm_ui::NyaScrollable as _;
 use rust_i18n::t;
 
 use super::NyaTermApp;
@@ -849,9 +849,9 @@ impl NyaTermApp {
 }
 
 /// Light/dark pick for the strip's tmux mark — same luminance rule
-/// `theme_mode` applies to the palette in `nyaterm-ui::theme_bridge`
+/// `theme_mode` applies to the palette in `zzclawterm-ui::theme_bridge`
 /// (the helper there stays private, so this repeats the tiny formula).
-fn tmux_strip_dark(palette: nyaterm_ui::ThemePalette) -> bool {
+fn tmux_strip_dark(palette: zzclawterm_ui::ThemePalette) -> bool {
     fn channel(v: u32) -> f32 {
         let v = v as f32 / 255.0;
         if v <= 0.03928 {
@@ -871,7 +871,7 @@ fn tmux_strip_icon_button(
     id: String,
     icon: &'static str,
     tint: u32,
-    palette: nyaterm_ui::ThemePalette,
+    palette: zzclawterm_ui::ThemePalette,
     title: &str,
     click: impl Fn(&gpui::ClickEvent, &mut gpui::Window, &mut gpui::App) + 'static,
 ) -> gpui::Stateful<gpui::Div> {

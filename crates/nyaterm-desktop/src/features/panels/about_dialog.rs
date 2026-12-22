@@ -1,17 +1,17 @@
 use rust_i18n::t;
 
 use gpui::{AnyElement, Context, FontWeight, IntoElement, Window, div, prelude::*, px, rgb};
-use nyaterm_core::packaging;
-use nyaterm_core::runtime::RuntimeMode;
-use nyaterm_ui::{NyaButton, NyaButtonVariant, NyaDialogWindowExt as _};
+use zzclawterm_core::packaging;
+use zzclawterm_core::runtime::RuntimeMode;
+use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaDialogWindowExt as _};
 
 use crate::features::NyaTermApp;
 use crate::features::shell::gpui_code_font_family;
-use crate::features::view_widgets::nyaterm_app_icon;
+use crate::features::view_widgets::zzclawterm_app_icon;
 
 #[cfg(windows)]
 fn conpty_display() -> String {
-    use nyaterm_transport::local_conpty::{BUNDLED_VERSION, Backend, status};
+    use zzclawterm_transport::local_conpty::{BUNDLED_VERSION, Backend, status};
 
     let status = status();
     let bundled = t!("about.conptyBundled", version = BUNDLED_VERSION).to_string();
@@ -104,17 +104,17 @@ impl NyaTermApp {
                     .flex_col()
                     .items_center()
                     .gap_2()
-                    .child(nyaterm_app_icon(
+                    .child(zzclawterm_app_icon(
                         palette,
                         &self.settings.summary().app_icon_color,
                         96.,
                     ))
                     .child(
                         div()
-                            .text_size(nyaterm_ui::typography::UI_PAGE_TITLE_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_PAGE_TITLE_REMS)
                             .font_weight(FontWeight::SEMIBOLD)
                             .text_color(rgb(palette.text))
-                            .child(nyaterm_core::app_identity::AppFlavor::current().display_name()),
+                            .child(zzclawterm_core::app_identity::AppFlavor::current().display_name()),
                     )
                     .child(
                         div()
@@ -127,7 +127,7 @@ impl NyaTermApp {
                 div()
                     .px_3()
                     .text_xs()
-                    .line_height(nyaterm_ui::typography::UI_CAPTION_LINE)
+                    .line_height(zzclawterm_ui::typography::UI_CAPTION_LINE)
                     .text_center()
                     .text_color(rgb(palette.text_muted))
                     .child(t!("about.description")),
@@ -164,7 +164,7 @@ impl NyaTermApp {
                                     .variant(NyaButtonVariant::Ghost)
                                     .tooltip(t!("about.copySupportInfo"))
                                     .on_click(cx.listener(move |_, _, window, cx| {
-                                        use nyaterm_ui::notification::{
+                                        use zzclawterm_ui::notification::{
                                             NyaNotificationKind, NyaNotificationWindowExt as _,
                                         };
                                         cx.write_to_clipboard(gpui::ClipboardItem::new_string(
@@ -187,7 +187,7 @@ impl NyaTermApp {
                                 .items_start()
                                 .gap_4()
                                 .text_xs()
-                                .line_height(nyaterm_ui::typography::UI_CAPTION_LINE)
+                                .line_height(zzclawterm_ui::typography::UI_CAPTION_LINE)
                                 .child(
                                     div()
                                         .flex_shrink_0()
@@ -218,7 +218,7 @@ impl NyaTermApp {
                                 .small()
                                 .full_width()
                                 .on_click(cx.listener(|this, _, _, cx| {
-                                    this.open_external_url_for_ui("https://nyaterm.app", cx);
+                                    this.open_external_url_for_ui("https://zzclawterm.app", cx);
                                 })),
                         ),
                     )
@@ -229,7 +229,7 @@ impl NyaTermApp {
                                 .full_width()
                                 .on_click(cx.listener(|this, _, _, cx| {
                                     this.open_external_url_for_ui(
-                                        "https://github.com/nyakang/nyaterm/issues",
+                                        "https://github.com/nyakang/zzclawterm/issues",
                                         cx,
                                     );
                                 })),

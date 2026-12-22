@@ -4,7 +4,7 @@ use gpui::{
     AnyWindowHandle, AppContext, Context, IntoElement as _, ParentElement as _, WeakEntity, Window,
     div,
 };
-use nyaterm_ui::NyaDialogWindowExt as _;
+use zzclawterm_ui::NyaDialogWindowExt as _;
 
 use crate::features::{NyaTermApp, runtime_jobs::await_blocking_job, text_inputs::TextInputSetup};
 use crate::models::{SecurityAuthTab, SecurityUnlockAction, SettingsTab};
@@ -433,8 +433,8 @@ mod tests {
         AppContext as _, Context, Entity, FocusHandle, InteractiveElement as _, IntoElement,
         Render, Styled as _, TestAppContext, VisualTestContext, Window, div, point, px, size,
     };
-    use nyaterm_core::test_support::TestTempDir;
-    use nyaterm_ui::{NyaDialogWindowExt as _, NyaInputShell, NyaInputState, nya_root};
+    use zzclawterm_core::test_support::TestTempDir;
+    use zzclawterm_ui::{NyaDialogWindowExt as _, NyaInputShell, NyaInputState, nya_root};
     use std::{cell::Cell, path::Path, rc::Rc};
 
     struct Workspace {
@@ -492,7 +492,7 @@ mod tests {
     fn install_key_fixture(app: &Entity<NyaTermApp>, cx: &mut VisualTestContext) {
         app.update(cx, |app, _| {
             app.security.replace_catalog(
-                vec![nyaterm_core::SshKey {
+                vec![zzclawterm_core::SshKey {
                     id: "saved-key".into(),
                     name: "Saved key".into(),
                     sort_order: 0,
@@ -516,7 +516,7 @@ mod tests {
         use super::{unlock_description_key, unlock_title_key};
         use crate::models::SecurityUnlockAction;
 
-        let root = TestTempDir::new("nyaterm-unlock-operation");
+        let root = TestTempDir::new("zzclawterm-unlock-operation");
         let (app, cx, _) = hosted(cx, root.path(), true);
         cx.update(|window, cx| {
             app.update(cx, |app, cx| {
@@ -551,7 +551,7 @@ mod tests {
     fn ssh_key_edit_requires_successful_unlock_and_resumes_the_selected_key(
         cx: &mut TestAppContext,
     ) {
-        let root = TestTempDir::new("nyaterm-key-edit-unlock");
+        let root = TestTempDir::new("zzclawterm-key-edit-unlock");
         let (app, cx, _) = hosted(cx, root.path(), true);
         install_key_fixture(&app, cx);
         // Exercise authorization and late-result handling with a deterministic
@@ -595,7 +595,7 @@ mod tests {
 
     #[gpui::test]
     fn ssh_key_edit_cancelled_unlock_does_not_open_editor(cx: &mut TestAppContext) {
-        let root = TestTempDir::new("nyaterm-key-edit-cancel");
+        let root = TestTempDir::new("zzclawterm-key-edit-cancel");
         let (app, cx, _) = hosted(cx, root.path(), true);
         install_key_fixture(&app, cx);
         cx.update(|window, cx| {
@@ -616,7 +616,7 @@ mod tests {
 
     #[gpui::test]
     fn ssh_key_edit_requires_master_password_but_new_key_does_not(cx: &mut TestAppContext) {
-        let root = TestTempDir::new("nyaterm-key-edit-master-required");
+        let root = TestTempDir::new("zzclawterm-key-edit-master-required");
         let (app, cx, _) = hosted(cx, root.path(), false);
         install_key_fixture(&app, cx);
         cx.update(|window, cx| {
@@ -671,7 +671,7 @@ mod tests {
 
     #[gpui::test]
     fn security_unlock_is_window_modal_without_a_security_panel(cx: &mut TestAppContext) {
-        let root = TestTempDir::new("nyaterm-unlock-window-modal");
+        let root = TestTempDir::new("zzclawterm-unlock-window-modal");
         let (app, cx, clicks) = hosted(cx, root.path(), true);
         cx.simulate_resize(size(px(1000.), px(600.)));
         cx.update(|window, cx| {
@@ -701,7 +701,7 @@ mod tests {
     fn security_unlock_cancel_preserves_the_editor_and_ignores_late_success(
         cx: &mut TestAppContext,
     ) {
-        let root = TestTempDir::new("nyaterm-unlock-cancel-editor");
+        let root = TestTempDir::new("zzclawterm-unlock-cancel-editor");
         let (app, cx, _) = hosted(cx, root.path(), true);
         let original = original_form(&app, cx);
         cx.update(|window, cx| {
@@ -741,7 +741,7 @@ mod tests {
     fn security_unlock_failure_hides_and_focuses_input_then_success_closes_only_once(
         cx: &mut TestAppContext,
     ) {
-        let root = TestTempDir::new("nyaterm-unlock-result-editor");
+        let root = TestTempDir::new("zzclawterm-unlock-result-editor");
         let (app, cx, _) = hosted(cx, root.path(), true);
         let original = original_form(&app, cx);
         cx.update(|window, cx| {
@@ -808,7 +808,7 @@ mod tests {
 
     #[gpui::test]
     fn security_unlock_master_required_and_application_lock_clean_up(cx: &mut TestAppContext) {
-        let root = TestTempDir::new("nyaterm-unlock-master-required");
+        let root = TestTempDir::new("zzclawterm-unlock-master-required");
         let (app, cx, _) = hosted(cx, root.path(), false);
         cx.update(|window, cx| {
             app.update(cx, |app, cx| app.open_security_unlock_prompt(window, cx))
@@ -842,7 +842,7 @@ mod tests {
 
     #[gpui::test]
     fn security_unlock_enter_submits_the_focused_password(cx: &mut TestAppContext) {
-        let root = TestTempDir::new("nyaterm-unlock-enter");
+        let root = TestTempDir::new("zzclawterm-unlock-enter");
         let (app, cx, _) = hosted(cx, root.path(), true);
         // A rejected job completes on the test executor; real worker wakeups
         // are deliberately rejected by GPUI's deterministic scheduler.
@@ -870,7 +870,7 @@ mod tests {
 
     #[gpui::test]
     fn security_unlock_programmatic_replacement_ignores_the_old_result(cx: &mut TestAppContext) {
-        let root = TestTempDir::new("nyaterm-unlock-replaced");
+        let root = TestTempDir::new("zzclawterm-unlock-replaced");
         let (app, cx, _) = hosted(cx, root.path(), true);
         cx.update(|window, cx| {
             app.update(cx, |app, cx| app.open_security_unlock_prompt(window, cx));
@@ -907,7 +907,7 @@ mod tests {
     fn security_unlock_waits_for_the_modal_above_it_and_cleans_up_external_close(
         cx: &mut TestAppContext,
     ) {
-        let root = TestTempDir::new("nyaterm-unlock-covered");
+        let root = TestTempDir::new("zzclawterm-unlock-covered");
         let (app, cx, _) = hosted(cx, root.path(), true);
         let original = original_form(&app, cx);
         cx.update(|window, cx| {
@@ -953,7 +953,7 @@ mod tests {
 
     #[gpui::test]
     fn security_unlock_idle_lock_hides_drafts_and_invalidates_requests(cx: &mut TestAppContext) {
-        let root = TestTempDir::new("nyaterm-unlock-idle-lock");
+        let root = TestTempDir::new("zzclawterm-unlock-idle-lock");
         let (app, cx, _) = hosted(cx, root.path(), true);
         cx.update(|window, cx| {
             app.update(cx, |app, cx| {

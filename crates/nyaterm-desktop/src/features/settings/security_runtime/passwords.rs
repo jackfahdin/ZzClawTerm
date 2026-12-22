@@ -7,9 +7,9 @@ use rust_i18n::t;
 
 use crate::models::security::SecurityPasswordSendRequest;
 use gpui::{Context, IntoElement as _, KeyDownEvent, Window};
-use nyaterm_core::SavedPassword;
-use nyaterm_core::models::credentials::PasswordUpdate;
-use nyaterm_ui::NyaDialogWindowExt as _;
+use zzclawterm_core::SavedPassword;
+use zzclawterm_core::models::credentials::PasswordUpdate;
+use zzclawterm_ui::NyaDialogWindowExt as _;
 
 use crate::features::{NyaTermApp, formatting::compact_id, runtime_jobs::await_blocking_job};
 use crate::models::{SecurityAuthTab, SecurityPasswordEditorState, SecurityUnlockAction};
@@ -393,7 +393,7 @@ impl NyaTermApp {
                 self.security.set_status("password has no secret");
                 self.notify_operation(
                     "copy-password",
-                    nyaterm_ui::notification::NyaNotificationKind::Warning,
+                    zzclawterm_ui::notification::NyaNotificationKind::Warning,
                     rust_i18n::t!("common.nothingToCopy").to_string(),
                     cx,
                 );
@@ -462,7 +462,7 @@ impl NyaTermApp {
                                 this.notify_operation_at(
                                     origin_window,
                                     "copy-password",
-                                    nyaterm_ui::notification::NyaNotificationKind::Warning,
+                                    zzclawterm_ui::notification::NyaNotificationKind::Warning,
                                     rust_i18n::t!("common.nothingToCopy").to_string(),
                                     cx,
                                 );
@@ -500,7 +500,7 @@ impl NyaTermApp {
                             this.notify_operation_at(
                                 origin_window,
                                 "copy-password",
-                                nyaterm_ui::notification::NyaNotificationKind::Error,
+                                zzclawterm_ui::notification::NyaNotificationKind::Error,
                                 rust_i18n::t!("common.copyFailed").to_string(),
                                 cx,
                             );
@@ -512,7 +512,7 @@ impl NyaTermApp {
                             this.notify_operation_at(
                                 origin_window,
                                 "copy-password",
-                                nyaterm_ui::notification::NyaNotificationKind::Error,
+                                zzclawterm_ui::notification::NyaNotificationKind::Error,
                                 rust_i18n::t!("common.copyFailed").to_string(),
                                 cx,
                             );

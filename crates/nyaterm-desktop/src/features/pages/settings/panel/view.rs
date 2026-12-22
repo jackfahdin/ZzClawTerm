@@ -12,9 +12,9 @@ use gpui::div;
 use gpui::prelude::*;
 use gpui::px;
 use gpui::rgb;
-use nyaterm_ui::NyaSettingsLayout;
-use nyaterm_ui::NyaSettingsNavGroup;
-use nyaterm_ui::NyaSettingsNavItem;
+use zzclawterm_ui::NyaSettingsLayout;
+use zzclawterm_ui::NyaSettingsNavGroup;
+use zzclawterm_ui::NyaSettingsNavItem;
 use rust_i18n::t;
 
 use super::{SettingsPanel, SettingsSnapshot};
@@ -285,7 +285,7 @@ impl SettingsPanel {
                         .debug_selector(|| "settings-footer-status".into())
                         .min_w_0()
                         .flex_1()
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .text_color(if validation_error.is_some() {
                             rgb(palette.warning)
                         } else {
@@ -334,7 +334,7 @@ impl SettingsPanel {
                                     });
                                 }),
                             )
-                            .variant(nyaterm_ui::NyaButtonVariant::Primary),
+                            .variant(zzclawterm_ui::NyaButtonVariant::Primary),
                         ),
                     ),
             );

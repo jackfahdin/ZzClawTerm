@@ -11,7 +11,7 @@ use super::{
     required_secret,
 };
 
-pub const SNIPPET_REMOTE_FILE_PREFIX: &str = "nyaterm-";
+pub const SNIPPET_REMOTE_FILE_PREFIX: &str = "zzclawterm-";
 pub const SNIPPET_REMOTE_FILE_SUFFIX: &str = ".blob";
 
 pub trait SnippetBlobBackend {

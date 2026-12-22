@@ -1,9 +1,9 @@
 use std::path::PathBuf;
 
-use nyaterm_core::plugins::management::{InstallProgress, PluginKey};
-use nyaterm_core::plugins::native::{NativeComponentId, NativeStatus};
-use nyaterm_core::plugins::{PluginError, PluginStatus};
-use nyaterm_plugin_host::manager::PluginSource;
+use zzclawterm_core::plugins::management::{InstallProgress, PluginKey};
+use zzclawterm_core::plugins::native::{NativeComponentId, NativeStatus};
+use zzclawterm_core::plugins::{PluginError, PluginStatus};
+use zzclawterm_plugin_host::manager::PluginSource;
 use rust_i18n::t;
 
 use crate::features::plugins::native::{native_description, native_display_name};
@@ -233,10 +233,10 @@ mod tests {
 mod state_tests {
     use crate::features::plugins::process::PluginProcess;
     use crate::features::plugins::projection::{InstalledGroup, entries};
-    use nyaterm_core::plugins::management::OperationPhase;
-    use nyaterm_core::plugins::native::{NativeComponentId, NativeSnapshot, NativeStatus};
-    use nyaterm_core::plugins::{ErrorCode, PluginError, PluginStatus};
-    use nyaterm_plugin_host::manager::{PluginSnapshot, PluginSource};
+    use zzclawterm_core::plugins::management::OperationPhase;
+    use zzclawterm_core::plugins::native::{NativeComponentId, NativeSnapshot, NativeStatus};
+    use zzclawterm_core::plugins::{ErrorCode, PluginError, PluginStatus};
+    use zzclawterm_plugin_host::manager::{PluginSnapshot, PluginSource};
 
     fn component(id: NativeComponentId) -> NativeSnapshot {
         NativeSnapshot {

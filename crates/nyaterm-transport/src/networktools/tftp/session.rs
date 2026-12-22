@@ -10,7 +10,7 @@ use std::sync::mpsc::SyncSender;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use nyaterm_core::models::networktools::TftpSettings;
+use zzclawterm_core::models::networktools::TftpSettings;
 
 use super::packet::{self, Mode, Request};
 use super::path::{self, TftpPathError};

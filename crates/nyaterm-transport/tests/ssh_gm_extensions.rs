@@ -1,8 +1,8 @@
 //! Product-pinned PKCS#8 and CBC acceptance checks. No private fixtures are committed.
-use nyaterm_core::SecretString;
-use nyaterm_transport::ssh_execution::exec_ssh_command;
-use nyaterm_transport::ssh_keys::{PublicKeyCopyError, derive_public_key_for_copy};
-use nyaterm_transport::{
+use zzclawterm_core::SecretString;
+use zzclawterm_transport::ssh_execution::exec_ssh_command;
+use zzclawterm_transport::ssh_keys::{PublicKeyCopyError, derive_public_key_for_copy};
+use zzclawterm_transport::{
     SshAlgorithmMode, SshAlgorithmPreferences, SshHostKey, SshHostKeyDecision, SshHostKeyVerifier,
     SshKeyAuthConfig, SshSessionConfig,
 };

@@ -10,9 +10,9 @@ use crate::features::session::trzsz_runtime::TrzszSessionState;
 use crate::features::session::zmodem_runtime::ZmodemSessionState;
 use crate::models::{SessionLaunchConfig, SessionRuntimeMetadata};
 use gpui::ListState;
-use nyaterm_core::AiExecutionProfile;
-use nyaterm_files::file_browser::FileBrowserBackendKind;
-use nyaterm_transport::{SessionEvent, SessionInfo, SessionKind, SessionManager, SshSessionConfig};
+use zzclawterm_core::AiExecutionProfile;
+use zzclawterm_files::file_browser::FileBrowserBackendKind;
+use zzclawterm_transport::{SessionEvent, SessionInfo, SessionKind, SessionManager, SshSessionConfig};
 use std::collections::{HashSet, VecDeque};
 use std::sync::Arc;
 
@@ -498,7 +498,7 @@ impl SessionFeatureState {
                 .and_then(|id| self.metadata(id))
                 .is_some_and(|metadata| {
                     metadata.ssh_runtime_mode()
-                        != Some(nyaterm_core::models::ssh_runtime::SshRuntimeMode::Sftp)
+                        != Some(zzclawterm_core::models::ssh_runtime::SshRuntimeMode::Sftp)
                         && metadata
                             .ssh_config
                             .as_ref()

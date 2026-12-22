@@ -5,8 +5,8 @@ use std::thread::JoinHandle;
 use std::time::Duration;
 
 use futures::channel::mpsc::UnboundedSender;
-use nyaterm_core::{AiPermissionMode, CapabilityScope};
-use nyaterm_mcp_protocol::{
+use zzclawterm_core::{AiPermissionMode, CapabilityScope};
+use zzclawterm_mcp_protocol::{
     AuthParams, CapabilityExecuteParams, ClientIdentifyParams, DiscoveryDocument,
     MAX_RPC_LINE_BYTES, RequestCancelParams, RpcError, RpcRequest, RpcResponse,
 };
@@ -103,7 +103,7 @@ impl McpHostRuntime {
         if let Some(store) = discovery.as_ref() {
             store.remove()?;
             store.write(&DiscoveryDocument {
-                version: nyaterm_mcp_protocol::PROTOCOL_VERSION,
+                version: zzclawterm_mcp_protocol::PROTOCOL_VERSION,
                 pid: std::process::id(),
                 host: "127.0.0.1".to_string(),
                 port,
@@ -121,7 +121,7 @@ impl McpHostRuntime {
         let shutdown = CancellationToken::new();
         let thread_shutdown = shutdown.clone();
         let thread = std::thread::Builder::new()
-            .name("nyaterm-mcp-host".into())
+            .name("zzclawterm-mcp-host".into())
             .spawn(move || {
                 let runtime = match tokio::runtime::Builder::new_current_thread()
                     .enable_all()
@@ -272,7 +272,7 @@ async fn handle_connection(
         &mut writer,
         rpc_ok(
             request.id,
-            json!({ "authenticated": true, "features": ["client_resume", "mcp_lifecycle", "connection_targets", nyaterm_mcp_protocol::transfers::FEATURE, nyaterm_mcp_protocol::transfers::DOWNLOAD_FEATURE, nyaterm_mcp_protocol::tool::SFTP_READ_IMAGE] }),
+            json!({ "authenticated": true, "features": ["client_resume", "mcp_lifecycle", "connection_targets", zzclawterm_mcp_protocol::transfers::FEATURE, zzclawterm_mcp_protocol::transfers::DOWNLOAD_FEATURE, zzclawterm_mcp_protocol::tool::SFTP_READ_IMAGE] }),
         ),
     )
     .await
@@ -638,8 +638,8 @@ mod tests {
     use std::time::{Duration, Instant};
 
     use futures::StreamExt;
-    use nyaterm_core::{AiPermissionMode, CapabilityScope};
-    use nyaterm_mcp_protocol::{
+    use zzclawterm_core::{AiPermissionMode, CapabilityScope};
+    use zzclawterm_mcp_protocol::{
         AuthParams, MAX_RPC_LINE_BYTES, PROTOCOL_VERSION, RpcRequest, RpcResponse,
     };
     use serde_json::json;

@@ -1,9 +1,9 @@
 use std::error::Error as StdError;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use nyaterm_core::cloud_sync::error::CloudStorageErrorKind;
+use zzclawterm_core::cloud_sync::error::CloudStorageErrorKind;
 
-use nyaterm_core::CloudSyncError;
+use zzclawterm_core::CloudSyncError;
 use sha2::{Digest as ShaDigest, Sha256};
 use zed_reqwest::header::WWW_AUTHENTICATE;
 
@@ -398,10 +398,10 @@ pub(super) fn safe_json<T: serde::de::DeserializeOwned>(
 
 /// Persistence is the boundary: failed saves must never authorize another request.
 pub(super) fn install_refreshed_tokens(
-    access: &std::sync::Mutex<nyaterm_core::SecretString>,
-    refresh: &std::sync::Mutex<nyaterm_core::SecretString>,
+    access: &std::sync::Mutex<zzclawterm_core::SecretString>,
+    refresh: &std::sync::Mutex<zzclawterm_core::SecretString>,
     sink: &super::CloudTokenSink,
-    update: nyaterm_core::cloud_sync::credentials::CloudCredentialUpdate,
+    update: zzclawterm_core::cloud_sync::credentials::CloudCredentialUpdate,
 ) -> Result<(), CloudSyncError> {
     sink(update.clone())?;
     *access.lock().expect("access token lock") = update.access_token;

@@ -19,7 +19,7 @@ import time
 from renderer_ab import working_set
 
 ROOT = Path(__file__).resolve().parents[2]
-PACKAGE = Path("crates/nyaterm-desktop")
+PACKAGE = Path("crates/zzclawterm-desktop")
 MODULE = PACKAGE / "src/features/terminal/terminal_surface_entity"
 
 
@@ -34,10 +34,10 @@ def build(repo: Path, label: str, output: Path, target: Path, profile: str) -> P
         text = module.read_text(encoding="utf-8")
         if "line_roles: bool" not in text:
             source = source.replace("surface.line_roles = roles; // HISTORICAL ROLE ADAPTER", "let _ = roles;")
-        if "merge_keyword_highlight_rules_for_paint_with_ansi" not in (repo / "crates/nyaterm-core/src/keyword_highlight_presets.rs").read_text(encoding="utf-8"):
-            start = source.index("nyaterm_core::keyword_highlight_presets::merge_keyword_highlight_rules_for_paint_with_ansi(")
+        if "merge_keyword_highlight_rules_for_paint_with_ansi" not in (repo / "crates/zzclawterm-core/src/keyword_highlight_presets.rs").read_text(encoding="utf-8"):
+            start = source.index("zzclawterm_core::keyword_highlight_presets::merge_keyword_highlight_rules_for_paint_with_ansi(")
             end = source.index("));", start)
-            source = source[:start] + 'nyaterm_core::keyword_highlight_presets::get_builtin_keyword_rules(theme != "github-light")' + source[end+1:]
+            source = source[:start] + 'zzclawterm_core::keyword_highlight_presets::get_builtin_keyword_rules(theme != "github-light")' + source[end+1:]
         (repo / MODULE / "native_probe.rs").write_text(source, encoding="utf-8")
         if "mod native_probe;" not in text:
             module.write_text(text + "\n#[cfg(test)]\nmod native_probe;\n", encoding="utf-8")
@@ -51,7 +51,7 @@ def build(repo: Path, label: str, output: Path, target: Path, profile: str) -> P
     # being reused; third-party dependencies keep their normal Cargo cache.
     if os.environ.get("NYATERM_BENCH_RESUME") != label:
         subprocess.run(["cargo", "clean", "--profile", profile, "--target-dir", str(target), *[flag for package in packages for flag in ("-p", package["name"])]], cwd=repo, check=True)
-    build_result = subprocess.run(["cargo", "test", "--profile", profile, "--jobs", "2", "-p", "nyaterm-desktop", "--lib", "--no-run", "--message-format=json", "--target-dir", str(target)], cwd=repo, text=True, encoding="utf-8", stdout=subprocess.PIPE)
+    build_result = subprocess.run(["cargo", "test", "--profile", profile, "--jobs", "2", "-p", "zzclawterm-desktop", "--lib", "--no-run", "--message-format=json", "--target-dir", str(target)], cwd=repo, text=True, encoding="utf-8", stdout=subprocess.PIPE)
     build_output = build_result.stdout
     (output / f"{label}-build.jsonl").write_text(build_output, encoding="utf-8")
     if build_result.returncode:
@@ -60,7 +60,7 @@ def build(repo: Path, label: str, output: Path, target: Path, profile: str) -> P
             if item.get("reason") == "compiler-message":
                 print(item["message"].get("rendered", ""), flush=True)
         build_result.check_returncode()
-    executable = next(Path(item["executable"]) for line in build_output.splitlines() if (item := json.loads(line)).get("reason") == "compiler-artifact" and item.get("executable") and item["target"]["name"] == "nyaterm_desktop")
+    executable = next(Path(item["executable"]) for line in build_output.splitlines() if (item := json.loads(line)).get("reason") == "compiler-artifact" and item.get("executable") and item["target"]["name"] == "zzclawterm_desktop")
     destination = output / f"{label}.exe"
     shutil.copy2(executable, destination)
     return destination

@@ -3,7 +3,7 @@ use super::chat::{AiChatFinishEffect, AiChatLaunch};
 use crate::features::ai::presentation::{AiAgentStepKind, AiResponsePhase};
 use crate::features::runtime_jobs::{AiAgentStepStatus, AiChatJobOutput, AiChatWorkerEvent};
 use futures::channel::mpsc::UnboundedReceiver;
-use nyaterm_core::{AiMessage, AiMessageRole, AiMode, truncate_preview, uuid};
+use zzclawterm_core::{AiMessage, AiMessageRole, AiMode, truncate_preview, uuid};
 use rust_i18n::t;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -55,7 +55,7 @@ impl AiFeatureState {
                 session_id: self.chat.session_id.clone(),
                 role: AiMessageRole::User,
                 content: request_prompt.clone(),
-                created_at: nyaterm_core::now_rfc3339(),
+                created_at: zzclawterm_core::now_rfc3339(),
                 reasoning_content: None,
                 command_cards: Vec::new(),
             }];
@@ -89,7 +89,7 @@ impl AiFeatureState {
         };
         self.chat.response_preview_placeholder = mode != AiMode::Agent;
         self.chat.command_cards.clear();
-        let now = nyaterm_core::now_rfc3339();
+        let now = zzclawterm_core::now_rfc3339();
         let user_id = self
             .chat
             .attachments
@@ -144,14 +144,14 @@ impl AiFeatureState {
     pub(in crate::features) fn cancel_external_profile_runs(&mut self, id: &str) {
         let visible = self.active_scope_key.clone();
         let scopes = self.inactive_scopes.keys().cloned().collect::<Vec<_>>();
-        if nyaterm_core::ai::external_agents::profile_id(&self.chat.agent_kind) == Some(id)
+        if zzclawterm_core::ai::external_agents::profile_id(&self.chat.agent_kind) == Some(id)
             && self.chat_or_agent_is_running()
         {
             self.cancel_chat_and_agent();
         }
         for scope in scopes {
             self.switch_scope(&scope);
-            if nyaterm_core::ai::external_agents::profile_id(&self.chat.agent_kind) == Some(id)
+            if zzclawterm_core::ai::external_agents::profile_id(&self.chat.agent_kind) == Some(id)
                 && self.chat_or_agent_is_running()
             {
                 self.cancel_chat_and_agent();
@@ -407,7 +407,7 @@ impl AiFeatureState {
                         session_id: self.chat.session_id.clone(),
                         role: AiMessageRole::Assistant,
                         content: output.text.clone(),
-                        created_at: nyaterm_core::now_rfc3339(),
+                        created_at: zzclawterm_core::now_rfc3339(),
                         reasoning_content: output.reasoning.clone(),
                         command_cards: output.command_cards.clone(),
                     });
@@ -525,7 +525,7 @@ impl AiFeatureState {
                     self.chat.prompt_draft = submission.draft.clone();
                 }
                 if let Some(native) = &mut self.agent.native {
-                    native.run.status = nyaterm_core::ai::harness::AgentRunStatus::Failed;
+                    native.run.status = zzclawterm_core::ai::harness::AgentRunStatus::Failed;
                     native.cancellation.cancel();
                 }
                 self.chat.response_preview = format!("AI request failed: {error}");

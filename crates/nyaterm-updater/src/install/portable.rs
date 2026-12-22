@@ -3,8 +3,8 @@ use std::collections::BTreeSet;
 use std::io::{Read as _, Seek as _, SeekFrom};
 use std::path::Path;
 
-use nyaterm_core::packaging::portable::windows_portable_layout;
-use nyaterm_core::updater::UpdateArchitecture;
+use zzclawterm_core::packaging::portable::windows_portable_layout;
+use zzclawterm_core::updater::UpdateArchitecture;
 
 // Includes private SPICE libraries and their source/license notices. Paths
 // remain an exact allowlist; this does not permit arbitrary archive contents.
@@ -312,7 +312,7 @@ pub(super) fn commit_portable_files_with(
     mut rename: impl FnMut(&Path, &Path) -> Result<(), String>,
 ) -> Result<(), PortableUpdateError> {
     let files = windows_portable_layout().files(architecture);
-    let removed = ["nyaterm-activex-helper.exe"];
+    let removed = ["zzclawterm-activex-helper.exe"];
     // Validate the whole payload and destination before moving any installed file.
     for name in &files {
         validate_payload_path(staged, name, true)?;
@@ -392,9 +392,9 @@ mod tests {
     use std::io::Write as _;
     use std::path::Path;
 
-    use nyaterm_core::packaging::portable::windows_portable_layout;
-    use nyaterm_core::test_support::TestTempDir;
-    use nyaterm_core::updater::{UpdateArchitecture, UpdateTarget};
+    use zzclawterm_core::packaging::portable::windows_portable_layout;
+    use zzclawterm_core::test_support::TestTempDir;
+    use zzclawterm_core::updater::{UpdateArchitecture, UpdateTarget};
 
     use super::{
         commit_names, commit_portable_files_with, extract_windows_portable, extract_with_limits,
@@ -452,7 +452,7 @@ mod tests {
             ("NYATERM.EXE", UpdatePackageProblem::Duplicate, true),
             ("../outside", UpdatePackageProblem::UnsafePath, false),
         ] {
-            let root = TestTempDir::new("nyaterm-portable-typed-error");
+            let root = TestTempDir::new("zzclawterm-portable-typed-error");
             let mut entries = entries(UpdateArchitecture::X86_64);
             let full_name = format!("{}/{name}", windows_portable_layout().root);
             entries.push((full_name.clone(), b"bad".to_vec()));
@@ -479,7 +479,7 @@ mod tests {
     #[test]
     fn portable_archives_extract_both_architectures_without_user_data() {
         for architecture in ARCHITECTURES {
-            let root = TestTempDir::new("nyaterm-portable-extract");
+            let root = TestTempDir::new("zzclawterm-portable-extract");
             let archive = root.join("portable.zip");
             let destination = root.join("staged");
             let mut entries = entries(architecture);
@@ -513,7 +513,7 @@ mod tests {
                 "conpty/x86/conpty.dll",
                 "./NyaTerm.exe",
             ] {
-                let root = TestTempDir::new("nyaterm-portable-invalid");
+                let root = TestTempDir::new("zzclawterm-portable-invalid");
                 let mut entries = entries(architecture);
                 entries.push((format!("{}/{invalid}", layout.root), b"bad".to_vec()));
                 write_zip(&root.join("archive.zip"), &entries, None);
@@ -529,7 +529,7 @@ mod tests {
                 assert!(!root.join("outside").exists());
             }
             for missing in layout.files(architecture) {
-                let root = TestTempDir::new("nyaterm-portable-missing");
+                let root = TestTempDir::new("zzclawterm-portable-missing");
                 let mut entries = entries(architecture);
                 entries.retain(|(name, _)| name != &format!("{}/{missing}", layout.root));
                 write_zip(&root.join("archive.zip"), &entries, None);
@@ -544,7 +544,7 @@ mod tests {
                 );
             }
             for name in ["conpty/link", "data/link", "conpty/link/"] {
-                let root = TestTempDir::new("nyaterm-portable-link");
+                let root = TestTempDir::new("zzclawterm-portable-link");
                 write_zip(
                     &root.join("archive.zip"),
                     &entries(architecture),
@@ -561,7 +561,7 @@ mod tests {
                     .contains("symbolic link")
                 );
             }
-            let root = TestTempDir::new("nyaterm-portable-wrong-arch");
+            let root = TestTempDir::new("zzclawterm-portable-wrong-arch");
             let other = if architecture == UpdateArchitecture::X86_64 {
                 UpdateArchitecture::Aarch64
             } else {
@@ -581,7 +581,7 @@ mod tests {
 
     #[test]
     fn portable_archive_enforces_entry_and_payload_limits() {
-        let root = TestTempDir::new("nyaterm-portable-limits");
+        let root = TestTempDir::new("zzclawterm-portable-limits");
         let archive = root.join("archive.zip");
         let entries = entries(UpdateArchitecture::X86_64);
         write_zip(&archive, &entries, None);
@@ -613,7 +613,7 @@ mod tests {
 
     #[test]
     fn portable_archive_rejects_identical_names_hidden_by_zip_index() {
-        let root = TestTempDir::new("nyaterm-portable-duplicate");
+        let root = TestTempDir::new("zzclawterm-portable-duplicate");
         let path = root.join("archive.zip");
         write_zip(&path, &entries(UpdateArchitecture::X86_64), None);
         let mut bytes = std::fs::read(&path).unwrap();
@@ -651,13 +651,13 @@ mod tests {
     #[test]
     fn obsolete_activex_helper_is_restored_on_rollback_and_removed_on_success() {
         for architecture in ARCHITECTURES {
-            let root = TestTempDir::new("nyaterm-portable-remove-activex");
+            let root = TestTempDir::new("zzclawterm-portable-remove-activex");
             let (staged, target, work) =
                 (root.join("staged"), root.join("target"), root.join("work"));
             write_files(&staged, architecture, b"new");
             write_files(&target, architecture, b"old");
             std::fs::create_dir(&work).unwrap();
-            let legacy = target.join("nyaterm-activex-helper.exe");
+            let legacy = target.join("zzclawterm-activex-helper.exe");
             std::fs::write(&legacy, b"obsolete").unwrap();
             let error =
                 commit_portable_files_with(&staged, &target, &work, architecture, |from, to| {
@@ -689,7 +689,7 @@ mod tests {
                         old_complete
                             || (!name.starts_with("conpty/")
                                 && !name.starts_with("spice/")
-                                && **name != "nyaterm-spice-helper.exe")
+                                && **name != "zzclawterm-spice-helper.exe")
                     })
                     .copied()
                     .collect::<Vec<_>>();
@@ -702,7 +702,7 @@ mod tests {
                     })
                     .count();
                 for fail_at in 0..old_moves + commits.len() {
-                    let root = TestTempDir::new("nyaterm-portable-rollback");
+                    let root = TestTempDir::new("zzclawterm-portable-rollback");
                     let (staged, target, work) =
                         (root.join("staged"), root.join("target"), root.join("work"));
                     write_files(&staged, architecture, b"new");
@@ -755,7 +755,7 @@ mod tests {
     #[test]
     fn portable_base_update_and_rollback_preserve_managed_native_components() {
         let architecture = UpdateArchitecture::X86_64;
-        let root = TestTempDir::new("nyaterm-portable-components");
+        let root = TestTempDir::new("zzclawterm-portable-components");
         let (staged, target, work) = (root.join("staged"), root.join("target"), root.join("work"));
         write_files(&staged, architecture, b"new");
         write_files(&target, architecture, b"old");
@@ -765,7 +765,7 @@ mod tests {
         std::fs::write(&component, b"signed-component").unwrap();
         let failed =
             commit_portable_files_with(&staged, &target, &work, architecture, |from, to| {
-                if from == staged.join("nyaterm-mcp.exe") {
+                if from == staged.join("zzclawterm-mcp.exe") {
                     Err("injected base update failure".into())
                 } else {
                     rename(from, to)
@@ -782,7 +782,7 @@ mod tests {
     #[test]
     fn portable_commit_validates_entire_payload_before_backing_up() {
         let architecture = UpdateArchitecture::X86_64;
-        let root = TestTempDir::new("nyaterm-portable-preflight");
+        let root = TestTempDir::new("zzclawterm-portable-preflight");
         let (staged, target, work) = (root.join("staged"), root.join("target"), root.join("work"));
         write_files(&staged, architecture, b"new");
         write_files(&target, architecture, b"old");
@@ -798,7 +798,7 @@ mod tests {
     #[test]
     fn failed_rollback_keeps_backup_and_prevents_automatic_cleanup() {
         let architecture = UpdateArchitecture::X86_64;
-        let root = TestTempDir::new("nyaterm-portable-recovery");
+        let root = TestTempDir::new("zzclawterm-portable-recovery");
         let (staged, target, work) = (root.join("staged"), root.join("target"), root.join("work"));
         write_files(&staged, architecture, b"new");
         write_files(&target, architecture, b"old");
@@ -828,7 +828,7 @@ mod tests {
         use std::os::windows::fs::OpenOptionsExt as _;
 
         let architecture = UpdateArchitecture::X86_64;
-        let root = TestTempDir::new("nyaterm-portable-locked-file");
+        let root = TestTempDir::new("zzclawterm-portable-locked-file");
         let (staged, target, work) = (root.join("staged"), root.join("target"), root.join("work"));
         write_files(&staged, architecture, b"new");
         write_files(&target, architecture, b"old");
@@ -864,7 +864,7 @@ mod tests {
         use std::process::{Command, Stdio};
 
         let architecture = UpdateArchitecture::X86_64;
-        let root = TestTempDir::new("nyaterm-portable-junction");
+        let root = TestTempDir::new("zzclawterm-portable-junction");
         let (staged, target, outside, work) = (
             root.join("staged"),
             root.join("target"),
@@ -897,11 +897,11 @@ mod tests {
     }
 
     fn verify_real_package(archive: &Path, architecture: UpdateArchitecture) {
-        let root = TestTempDir::new("nyaterm-portable-real-package");
+        let root = TestTempDir::new("zzclawterm-portable-real-package");
         let (staged, target, work) = (root.join("staged"), root.join("target"), root.join("work"));
         extract_windows_portable(archive, &staged, architecture).unwrap();
         write_files(&target, architecture, b"old");
-        std::fs::write(target.join("nyaterm-activex-helper.exe"), b"obsolete").unwrap();
+        std::fs::write(target.join("zzclawterm-activex-helper.exe"), b"obsolete").unwrap();
         std::fs::remove_dir_all(target.join("conpty")).unwrap();
         std::fs::create_dir_all(target.join("data/config")).unwrap();
         std::fs::write(target.join("data/config/user.db"), b"user-data").unwrap();
@@ -928,7 +928,7 @@ mod tests {
             std::fs::read(target.join("user-file.txt")).unwrap(),
             b"keep"
         );
-        assert!(!target.join("nyaterm-activex-helper.exe").exists());
+        assert!(!target.join("zzclawterm-activex-helper.exe").exists());
         assert!(!target.join("data/.keep").exists());
         assert!(!recovery_pending(&work));
         cleanup_update_work_dir(work.clone());
@@ -938,7 +938,7 @@ mod tests {
     #[test]
     fn portable_commit_installs_complete_payload_and_preserves_user_files() {
         for architecture in ARCHITECTURES {
-            let root = TestTempDir::new("nyaterm-portable-install");
+            let root = TestTempDir::new("zzclawterm-portable-install");
             write_zip(&root.join("archive.zip"), &entries(architecture), None);
             verify_real_package(&root.join("archive.zip"), architecture);
         }

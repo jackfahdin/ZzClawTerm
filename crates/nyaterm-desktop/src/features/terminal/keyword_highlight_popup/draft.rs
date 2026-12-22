@@ -1,4 +1,4 @@
-use nyaterm_core::models::KeywordHighlightRule;
+use zzclawterm_core::models::KeywordHighlightRule;
 use std::collections::{HashMap, HashSet};
 
 /// Derived indexes and changed IDs. The editor's vectors own the draft data.
@@ -69,7 +69,7 @@ impl RuleDraftIndex {
 #[cfg(test)]
 mod tests {
     use super::RuleDraftIndex;
-    use nyaterm_core::models::KeywordHighlightRule;
+    use zzclawterm_core::models::KeywordHighlightRule;
 
     #[test]
     fn changed_ids_clear_after_reverting_edits_and_restoring_deleted_rules() {

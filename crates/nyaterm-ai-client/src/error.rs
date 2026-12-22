@@ -1,7 +1,7 @@
 use std::error::Error as _;
 use std::time::{Duration, SystemTime};
 
-use nyaterm_core::ai::completion::{
+use zzclawterm_core::ai::completion::{
     AiProviderDiagnosticCode as Code, AiProviderError, AiProviderErrorKind as Kind,
     AiProviderParameter as Parameter,
 };
@@ -177,7 +177,7 @@ pub(super) fn sdk_error(error: genai::Error) -> AiProviderError {
 
 pub(super) fn at_stage(
     mut error: AiProviderError,
-    stage: nyaterm_core::ai::completion::AiProviderFailureStage,
+    stage: zzclawterm_core::ai::completion::AiProviderFailureStage,
 ) -> AiProviderError {
     error.failure_stage = Some(stage);
     error

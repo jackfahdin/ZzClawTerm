@@ -61,7 +61,7 @@ pub fn version(executable: &Path, cancel: &AtomicBool) -> Result<String, AgentEr
     let stderr = child.take_stderr().ok_or(AgentError::Transport)?;
     let (tx, lines) = std::sync::mpsc::sync_channel(1);
     child.own_reader(
-        spawn_reader("nyaterm-acp-version", move || {
+        spawn_reader("zzclawterm-acp-version", move || {
             let mut line = Vec::new();
             let result = BufReader::new(stdout)
                 .take(257)
@@ -78,7 +78,7 @@ pub fn version(executable: &Path, cancel: &AtomicBool) -> Result<String, AgentEr
         .map_err(|_| AgentError::Transport)?,
     );
     child.own_reader(
-        spawn_reader("nyaterm-acp-version-stderr", move || {
+        spawn_reader("zzclawterm-acp-version-stderr", move || {
             let _ = std::io::copy(&mut BufReader::new(stderr), &mut std::io::sink());
         })
         .map_err(|_| AgentError::Transport)?,

@@ -373,8 +373,8 @@ pub fn parse_deep_link(text: &str) -> Result<ActivationAction, ActivationParseEr
         }
         "ssh" => parse_ssh_url(text, &url),
         "telnet" => parse_telnet_url(text, &url),
-        "nyaterm" => parse_nyaterm_url(&url),
-        "nyaterm-preview" => parse_nyaterm_url(&url),
+        "zzclawterm" => parse_zzclawterm_url(&url),
+        "zzclawterm-preview" => parse_zzclawterm_url(&url),
         _ => Err(ActivationParseError::UnsupportedScheme),
     }
 }
@@ -438,7 +438,7 @@ fn parse_telnet_url(text: &str, url: &Url) -> Result<ActivationAction, Activatio
     ))
 }
 
-fn parse_nyaterm_url(url: &Url) -> Result<ActivationAction, ActivationParseError> {
+fn parse_zzclawterm_url(url: &Url) -> Result<ActivationAction, ActivationParseError> {
     reject_common_suffix(url)?;
     if !url.username().is_empty() || url.password().is_some() || url.port().is_some() {
         return Err(ActivationParseError::CredentialsNotAllowed);
@@ -450,8 +450,8 @@ fn parse_nyaterm_url(url: &Url) -> Result<ActivationAction, ActivationParseError
         return Err(ActivationParseError::UnsupportedAction);
     }
     match url.path().to_ascii_lowercase().as_str() {
-        "/ssh" => parse_nyaterm_ssh_query(url.query()),
-        "/telnet" => parse_nyaterm_telnet_query(url.query()),
+        "/ssh" => parse_zzclawterm_ssh_query(url.query()),
+        "/telnet" => parse_zzclawterm_telnet_query(url.query()),
         "/local" => {
             let mut cwd = None;
             if url.query().is_some() {
@@ -473,7 +473,7 @@ fn parse_nyaterm_url(url: &Url) -> Result<ActivationAction, ActivationParseError
     }
 }
 
-fn parse_nyaterm_ssh_query(query: Option<&str>) -> Result<ActivationAction, ActivationParseError> {
+fn parse_zzclawterm_ssh_query(query: Option<&str>) -> Result<ActivationAction, ActivationParseError> {
     let mut host = None;
     let mut port = None;
     let mut username = None;
@@ -499,7 +499,7 @@ fn parse_nyaterm_ssh_query(query: Option<&str>) -> Result<ActivationAction, Acti
     }))
 }
 
-fn parse_nyaterm_telnet_query(
+fn parse_zzclawterm_telnet_query(
     query: Option<&str>,
 ) -> Result<ActivationAction, ActivationParseError> {
     let mut host = None;
@@ -848,7 +848,7 @@ mod tests {
         }
         for key in ["shell", "args", "command"] {
             assert_eq!(
-                parse_deep_link(&format!("nyaterm://connect/local?{key}=example")),
+                parse_deep_link(&format!("zzclawterm://connect/local?{key}=example")),
                 Err(ActivationParseError::UnknownParameter)
             );
         }
@@ -923,7 +923,7 @@ mod tests {
         for mode in ["standard", "terminal", "sftp"] {
             for link in [
                 format!("ssh://host?mode={mode}"),
-                format!("nyaterm-preview://connect/ssh?host=host&mode={mode}"),
+                format!("zzclawterm-preview://connect/ssh?host=host&mode={mode}"),
             ] {
                 assert!(matches!(
                     parse_deep_link(&link),
@@ -943,8 +943,8 @@ mod tests {
             "ssh://host?proxy=x",
             "ssh://host?private_key=x",
             "ssh://host?forward=x",
-            "nyaterm://connect/local?cwd=",
-            "nyaterm://connect/local?command=id",
+            "zzclawterm://connect/local?cwd=",
+            "zzclawterm://connect/local?command=id",
         ] {
             assert!(parse_deep_link(link).is_err());
         }
@@ -967,7 +967,7 @@ mod tests {
     }
 
     #[test]
-    fn parses_strict_ssh_telnet_and_nyaterm_links() {
+    fn parses_strict_ssh_telnet_and_zzclawterm_links() {
         assert_eq!(
             parse_deep_link("ssh://alice@example.com:2200"),
             Ok(ActivationAction::Connect(ExternalConnectionRequest::Ssh {
@@ -988,7 +988,7 @@ mod tests {
             ))
         );
         assert_eq!(
-            parse_deep_link("nyaterm://connect/ssh?host=example.com&port=22&username=deploy"),
+            parse_deep_link("zzclawterm://connect/ssh?host=example.com&port=22&username=deploy"),
             Ok(ActivationAction::Connect(ExternalConnectionRequest::Ssh {
                 host: "example.com".to_string(),
                 port: 22,
@@ -998,7 +998,7 @@ mod tests {
             }))
         );
         assert_eq!(
-            parse_deep_link("nyaterm://connect/telnet?host=example.com"),
+            parse_deep_link("zzclawterm://connect/telnet?host=example.com"),
             Ok(ActivationAction::Connect(
                 ExternalConnectionRequest::Telnet {
                     host: "example.com".to_string(),
@@ -1099,10 +1099,10 @@ mod tests {
             "connect/telnet?host=example.com",
         ] {
             assert_eq!(
-                parse_deep_link(&format!("nyaterm-preview://{suffix}")),
-                parse_deep_link(&format!("nyaterm://{suffix}"))
+                parse_deep_link(&format!("zzclawterm-preview://{suffix}")),
+                parse_deep_link(&format!("zzclawterm://{suffix}"))
             );
-            assert!(parse_deep_link(&format!("nyaterm-preview://{suffix}")).is_ok());
+            assert!(parse_deep_link(&format!("zzclawterm-preview://{suffix}")).is_ok());
         }
         for suffix in [
             "user:password@connect/ssh?host=example.com",
@@ -1118,10 +1118,10 @@ mod tests {
             "connect/telnet?host=a&username=user",
             "connect/ssh?host=a#fragment",
         ] {
-            let stable = parse_deep_link(&format!("nyaterm://{suffix}"));
+            let stable = parse_deep_link(&format!("zzclawterm://{suffix}"));
             assert!(stable.is_err());
             assert_eq!(
-                parse_deep_link(&format!("nyaterm-preview://{suffix}")),
+                parse_deep_link(&format!("zzclawterm-preview://{suffix}")),
                 stable
             );
         }
@@ -1163,7 +1163,7 @@ mod tests {
             "telnet://example.com:0",
             "telnet://example.com#fragment",
             "https://example.com",
-            "nyaterm://user@connect/ssh?host=example.com",
+            "zzclawterm://user@connect/ssh?host=example.com",
         ] {
             assert!(parse_deep_link(link).is_err(), "accepted {link}");
         }
@@ -1172,17 +1172,17 @@ mod tests {
     #[test]
     fn rejects_unknown_duplicate_and_unsafe_query_values() {
         assert_eq!(
-            parse_deep_link("nyaterm://connect/ssh?host=a&host=b"),
+            parse_deep_link("zzclawterm://connect/ssh?host=a&host=b"),
             Err(ActivationParseError::DuplicateParameter)
         );
         for link in [
-            "nyaterm://connect/ssh?host=a&password=secret",
-            "nyaterm://connect/ssh?host=a&command=id",
-            "nyaterm://connect/ssh?host=%00example.com",
-            "nyaterm://connect/ssh?host=%GG",
-            "nyaterm://connect/ssh?host=example.com%2Fother",
-            "nyaterm://connect/rdp?host=example.com",
-            "nyaterm://connect/telnet?host=a&username=user",
+            "zzclawterm://connect/ssh?host=a&password=secret",
+            "zzclawterm://connect/ssh?host=a&command=id",
+            "zzclawterm://connect/ssh?host=%00example.com",
+            "zzclawterm://connect/ssh?host=%GG",
+            "zzclawterm://connect/ssh?host=example.com%2Fother",
+            "zzclawterm://connect/rdp?host=example.com",
+            "zzclawterm://connect/telnet?host=a&username=user",
         ] {
             assert!(parse_deep_link(link).is_err(), "accepted {link}");
         }

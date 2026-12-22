@@ -1,5 +1,5 @@
 use gpui::TestAppContext;
-use nyaterm_remote_desktop::{RdpBackend, RdpDisplayMode, RdpSessionConfig};
+use zzclawterm_remote_desktop::{RdpBackend, RdpDisplayMode, RdpSessionConfig};
 
 use super::policy::{SessionToolbarAction, SessionToolbarContext, ToolbarCapabilities};
 use crate::features::layout::title_bar::definition::{TitleMenuCommand, TitleMenuKind};
@@ -72,7 +72,7 @@ fn unsupported_modes_are_hidden_and_accelerators_can_be_restricted_separately() 
 
 #[test]
 fn refit_action_is_offered_only_for_fit_window_rdp_sessions() {
-    let root = TestConfigDir::new("nyaterm-session-toolbar-refit");
+    let root = TestConfigDir::new("zzclawterm-session-toolbar-refit");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_ssh_session(&mut cx, root.path(), "ssh");
@@ -183,7 +183,7 @@ fn rdp_config() -> RdpSessionConfig {
 
 #[test]
 fn ssh_rdp_switch_restores_monitor_preference_and_demand() {
-    let root = TestConfigDir::new("nyaterm-session-toolbar-switch");
+    let root = TestConfigDir::new("zzclawterm-session-toolbar-switch");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_ssh_session(&mut cx, root.path(), "ssh");
@@ -230,7 +230,7 @@ fn ssh_rdp_switch_restores_monitor_preference_and_demand() {
 
 #[test]
 fn ssh_compatibility_and_sftp_modes_remove_host_choices() {
-    let root = TestConfigDir::new("nyaterm-session-toolbar-ssh-capabilities");
+    let root = TestConfigDir::new("zzclawterm-session-toolbar-ssh-capabilities");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_ssh_session(&mut cx, root.path(), "ssh");
@@ -257,7 +257,7 @@ fn ssh_compatibility_and_sftp_modes_remove_host_choices() {
             .as_mut()
             .unwrap();
         config.ssh_compatibility_mode = false;
-        config.runtime_mode = nyaterm_core::models::ssh_runtime::SshRuntimeMode::Sftp;
+        config.runtime_mode = zzclawterm_core::models::ssh_runtime::SshRuntimeMode::Sftp;
         assert!(
             !app.session_toolbar_context()
                 .supports_mode(HeaderStatusMode::Gpu)
@@ -268,7 +268,7 @@ fn ssh_compatibility_and_sftp_modes_remove_host_choices() {
 
 #[test]
 fn dates_survive_context_changes_and_hidden_toolbar_has_no_clock_demand() {
-    let root = TestConfigDir::new("nyaterm-session-toolbar-clock");
+    let root = TestConfigDir::new("zzclawterm-session-toolbar-clock");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_ssh_session(&mut cx, root.path(), "ssh");
@@ -288,7 +288,7 @@ fn dates_survive_context_changes_and_hidden_toolbar_has_no_clock_demand() {
 
 #[test]
 fn menu_and_dispatch_reject_unsupported_targets_and_unavailable_fullscreen() {
-    let root = TestConfigDir::new("nyaterm-session-toolbar-stale-action");
+    let root = TestConfigDir::new("zzclawterm-session-toolbar-stale-action");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_ssh_session(&mut cx, root.path(), "ssh");
@@ -335,7 +335,7 @@ fn menu_and_dispatch_reject_unsupported_targets_and_unavailable_fullscreen() {
 
 #[test]
 fn show_command_restores_saved_preference_without_selecting_fallback() {
-    let root = TestConfigDir::new("nyaterm-session-toolbar-show");
+    let root = TestConfigDir::new("zzclawterm-session-toolbar-show");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_ssh_session(&mut cx, root.path(), "ssh");
@@ -366,7 +366,7 @@ fn show_command_restores_saved_preference_without_selecting_fallback() {
 fn split_pane_focus_and_settings_tab_cannot_inherit_another_panes_actions() {
     use crate::models::{WorkspacePaneNode, WorkspaceSplitDirection};
 
-    let root = TestConfigDir::new("nyaterm-session-toolbar-panes");
+    let root = TestConfigDir::new("zzclawterm-session-toolbar-panes");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_ssh_session(&mut cx, root.path(), "ssh");
@@ -411,7 +411,7 @@ fn split_pane_focus_and_settings_tab_cannot_inherit_another_panes_actions() {
 fn active_pending_and_failed_start_never_target_the_previous_session() {
     use crate::features::session::PendingSessionStart;
 
-    let root = TestConfigDir::new("nyaterm-session-toolbar-start-page");
+    let root = TestConfigDir::new("zzclawterm-session-toolbar-start-page");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_ssh_session(&mut cx, root.path(), "ssh");
@@ -428,7 +428,7 @@ fn active_pending_and_failed_start_never_target_the_previous_session() {
                 connection_name: "New connection".into(),
                 launch_config: None,
                 requested_at: std::time::Instant::now(),
-                kind: nyaterm_transport::SessionKind::Ssh,
+                kind: zzclawterm_transport::SessionKind::Ssh,
                 ai_execution_profile: Default::default(),
                 custom_name: None,
                 tab_color: None,

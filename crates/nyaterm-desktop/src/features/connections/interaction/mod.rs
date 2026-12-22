@@ -1,4 +1,4 @@
-pub(in crate::features) use nyaterm_connections_gpui::panel::interaction::{
+pub(in crate::features) use zzclawterm_connections_gpui::panel::interaction::{
     ConnectionDragKind, ConnectionDropTarget,
 };
 

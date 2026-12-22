@@ -3,7 +3,7 @@ use super::DesktopController;
 use crate::features::system_shutdown::SessionActivityChanged;
 use futures::{StreamExt as _, channel::mpsc};
 use gpui::{App, Context, Task};
-use nyaterm_core::WorkspaceId;
+use zzclawterm_core::WorkspaceId;
 use std::collections::HashSet;
 
 pub(super) struct SystemShutdown {
@@ -120,7 +120,7 @@ impl DesktopController {
 mod tests {
     use super::SystemShutdown;
     use futures::channel::mpsc;
-    use nyaterm_core::WorkspaceId;
+    use zzclawterm_core::WorkspaceId;
     use std::collections::HashSet;
 
     fn controller_state() -> SystemShutdown {

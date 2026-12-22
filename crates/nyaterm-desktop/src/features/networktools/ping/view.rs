@@ -9,9 +9,9 @@ use gpui::{
     InteractiveElement, IntoElement, MouseButton, ParentElement, Render, Styled, Subscription,
     Window, div, px, rgb, rgba,
 };
-use nyaterm_transport::ping::{PingSweepConfig, TargetParseError, parse_targets};
-use nyaterm_ui::child_window::shell::ChildWindowSpec;
-use nyaterm_ui::{
+use zzclawterm_transport::ping::{PingSweepConfig, TargetParseError, parse_targets};
+use zzclawterm_ui::child_window::shell::ChildWindowSpec;
+use zzclawterm_ui::{
     NyaButton, NyaButtonVariant, NyaDropdownMenu, NyaInputShell, NyaInputState, NyaMenuAnchor,
     NyaMenuItem, NyaNumberInput, NyaNumberInputOptions, NyaNumberInputState, NyaSwitch,
     activate_child_window, nya_root,
@@ -358,7 +358,7 @@ fn param_field(
         .gap(px(4.0))
         .child(
             div()
-                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .text_color(muted)
                 .child(label),
         )
@@ -369,7 +369,7 @@ fn param_field(
 /// loopback and the unspecified address, deduplicated across interfaces.
 pub(in crate::features) fn usable_local_ipv4() -> Vec<LocalIpOption> {
     let mut seen = HashSet::new();
-    nyaterm_remote_ops::local_network::local_interface_addresses()
+    zzclawterm_remote_ops::local_network::local_interface_addresses()
         .into_iter()
         .filter(|interface| interface.up)
         .filter_map(|interface| match interface.address {
@@ -388,7 +388,7 @@ pub(in crate::features) fn usable_local_ipv4() -> Vec<LocalIpOption> {
 
 impl Render for PingWindow {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let metrics = nyaterm_ui::sizing::window_ui_metrics(window, cx);
+        let metrics = zzclawterm_ui::sizing::window_ui_metrics(window, cx);
         let toolbar_height = metrics.table_row_height() + 16.;
         let self_entity = cx.entity();
         let app_entity = self.app.clone();
@@ -496,7 +496,7 @@ impl Render for PingWindow {
             .flex()
             .items_center()
             .gap(px(12.0))
-            .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+            .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
             .text_color(rgb_hex(palette.text_muted))
             .child(run_state.to_string())
             .child(div().text_color(rgb_hex(palette.success)).child(format!(
@@ -538,7 +538,7 @@ impl Render for PingWindow {
                             .child(sw_cont)
                             .child(
                                 div()
-                                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                     .text_color(rgb_hex(palette.text_muted))
                                     .child(t!("networktools.ping.header.continuous").to_string()),
                             ),
@@ -554,7 +554,7 @@ impl Render for PingWindow {
                     .w_full()
                     .px(px(12.0))
                     .py_1()
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .text_color(rgb_hex(palette.danger))
                     .child(error),
             );
@@ -642,7 +642,7 @@ impl Render for PingWindow {
                 .children(self.target_error.as_ref().map(|error| {
                     div()
                         .w_full()
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .text_color(rgb_hex(palette.danger))
                         .child(target_error_message(error))
                 }))
@@ -760,7 +760,7 @@ impl Render for PingWindow {
 pub fn open_ping_window_now(app: Entity<NyaTermApp>, cx: &mut App) {
     if app.read(cx).networktools.ping.is_open() {
         if let Some(handle) = app.read(cx).networktools.ping.window.handle() {
-            let slot: fn(&mut NyaTermApp) -> Option<&mut nyaterm_ui::ChildWindowSlot> =
+            let slot: fn(&mut NyaTermApp) -> Option<&mut zzclawterm_ui::ChildWindowSlot> =
                 |a| Some(&mut a.networktools.ping.window);
             activate_child_window(&app, handle, slot, cx);
         }
@@ -780,7 +780,7 @@ pub fn open_ping_window_now(app: Entity<NyaTermApp>, cx: &mut App) {
 
     let result = cx.open_window_sync(options, move |window, cx| {
         if let Some(parent) = parent {
-            nyaterm_ui::sizing::inherit_window_metrics(parent.into(), window, cx);
+            zzclawterm_ui::sizing::inherit_window_metrics(parent.into(), window, cx);
         }
         window.on_window_should_close(cx, move |_, cx| {
             close_app_2.update(cx, |app, cx| {

@@ -1,4 +1,4 @@
-use nyaterm_core::models::sessions::{SavedConnection, SessionsConfig};
+use zzclawterm_core::models::sessions::{SavedConnection, SessionsConfig};
 
 const GPUI: &str = include_str!("fixtures/connections/gpui-c253525e.json");
 const TAURI: &str = include_str!("fixtures/connections/tauri-d62d69e9.json");
@@ -75,7 +75,7 @@ fn rdp_display_settings_default_survive_round_trip_and_keep_unknown_fields() {
 
     // Turning a capability back off must reach the reloaded model, because the
     // helper reads exactly these fields when it negotiates with the server.
-    if let nyaterm_core::ConnectionType::Rdp { display, .. } = &mut current.config {
+    if let zzclawterm_core::ConnectionType::Rdp { display, .. } = &mut current.config {
         display.graphics_pipeline = true;
         display.disable_cursor_shadow = true;
     } else {
@@ -94,7 +94,7 @@ fn supported_telnet_fixtures_default_keepalive_and_preserve_unknown_fields() {
         let telnet = &config.connections[1];
         assert!(matches!(
             telnet.config,
-            nyaterm_core::models::connection::ConnectionType::Telnet {
+            zzclawterm_core::models::connection::ConnectionType::Telnet {
                 keep_alive_interval_secs: 60,
                 ..
             }
@@ -123,7 +123,7 @@ fn telnet_keepalive_round_trips_and_reset_to_default_does_not_resurrect_extensio
         assert_eq!(encoded["keep_alive_interval_secs"], interval);
         let reloaded: SavedConnection = serde_json::from_value(encoded).unwrap();
         assert_eq!(reloaded, connection);
-        if let nyaterm_core::models::connection::ConnectionType::Telnet {
+        if let zzclawterm_core::models::connection::ConnectionType::Telnet {
             keep_alive_interval_secs,
             ..
         } = &mut connection.config
@@ -138,7 +138,7 @@ fn telnet_keepalive_round_trips_and_reset_to_default_does_not_resurrect_extensio
         let reset: SavedConnection = serde_json::from_value(reset).unwrap();
         assert!(matches!(
             reset.config,
-            nyaterm_core::models::connection::ConnectionType::Telnet {
+            zzclawterm_core::models::connection::ConnectionType::Telnet {
                 keep_alive_interval_secs: 60,
                 ..
             }

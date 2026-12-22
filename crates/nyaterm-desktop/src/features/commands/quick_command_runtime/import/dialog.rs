@@ -1,15 +1,15 @@
 use rust_i18n::t;
 
 use gpui::{Context, IntoElement, PathPromptOptions, SharedString, Window};
-use nyaterm_core::export_quick_commands_json;
-use nyaterm_store::{StorageError, StoreDomain};
-use nyaterm_ui::NyaDialogWindowExt as _;
+use zzclawterm_core::export_quick_commands_json;
+use zzclawterm_store::{StorageError, StoreDomain};
+use zzclawterm_ui::NyaDialogWindowExt as _;
 
 use crate::features::{NyaTermApp, runtime_jobs::await_blocking_job};
 use crate::models::{QuickCommandImportPathPromptKind, QuickCommandImportPathPromptResult};
 
 use super::sources::parse_quick_commands_from_path;
-use nyaterm_core::quick_command_import::merge_import;
+use zzclawterm_core::quick_command_import::merge_import;
 
 impl NyaTermApp {
     pub(in crate::features) fn open_quick_command_import_dialog(
@@ -52,7 +52,7 @@ impl NyaTermApp {
 
     pub(in crate::features) fn prompt_quick_command_export(&mut self, cx: &mut Context<Self>) {
         let directory = self.runtime.config_dir().to_path_buf();
-        let receiver = cx.prompt_for_new_path(&directory, Some("nyaterm-quick-commands.json"));
+        let receiver = cx.prompt_for_new_path(&directory, Some("zzclawterm-quick-commands.json"));
         let store = self.store_blocking_client();
         let scheduler = self.blocking_jobs.clone();
         self.shell
@@ -90,7 +90,7 @@ impl NyaTermApp {
                         this.notify_operation_at(
                             origin_window,
                             "quick-command-export",
-                            nyaterm_ui::notification::NyaNotificationKind::Success,
+                            zzclawterm_ui::notification::NyaNotificationKind::Success,
                             t!("quickCommands.exportSuccess").to_string(),
                             cx,
                         );
@@ -112,7 +112,7 @@ impl NyaTermApp {
                         this.notify_operation_at(
                             origin_window,
                             "quick-command-export",
-                            nyaterm_ui::notification::NyaNotificationKind::Error,
+                            zzclawterm_ui::notification::NyaNotificationKind::Error,
                             t!("common.operationFailed").to_string(),
                             cx,
                         );
@@ -233,7 +233,7 @@ impl NyaTermApp {
                 self.notify_operation_at(
                     origin_window,
                     "quick-command-import",
-                    nyaterm_ui::notification::NyaNotificationKind::Success,
+                    zzclawterm_ui::notification::NyaNotificationKind::Success,
                     t!(
                         "quickCommands.importSuccess",
                         imported = imported_commands,
@@ -256,7 +256,7 @@ impl NyaTermApp {
                 self.notify_operation_at(
                     origin_window,
                     "quick-command-import",
-                    nyaterm_ui::notification::NyaNotificationKind::Error,
+                    zzclawterm_ui::notification::NyaNotificationKind::Error,
                     t!("common.operationFailed").to_string(),
                     cx,
                 );

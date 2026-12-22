@@ -1,7 +1,7 @@
 use std::error::Error as StdError;
 
-use nyaterm_core::CloudSyncError;
-use nyaterm_core::cloud_sync::error::CloudStorageErrorKind;
+use zzclawterm_core::CloudSyncError;
+use zzclawterm_core::cloud_sync::error::CloudStorageErrorKind;
 use opendal::{Error, ErrorKind};
 
 /// Only this sanitized source crosses the HTTP/OpenDAL boundary. OpenDAL's

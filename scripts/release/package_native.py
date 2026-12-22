@@ -33,11 +33,11 @@ from native_headers import MACOS_MINIMUM_VERSION
 ROOT_DIR = Path(__file__).resolve().parents[2]
 DIST_DIR = ROOT_DIR / "dist"
 WORK_DIR = ROOT_DIR / "target" / "native-package"
-RESOURCE_DIR = ROOT_DIR / "crates" / "nyaterm-app" / "resources"
+RESOURCE_DIR = ROOT_DIR / "crates" / "zzclawterm-app" / "resources"
 ICON_DIR = RESOURCE_DIR / "icons"
 LICENSE_PATH = ROOT_DIR / "LICENSE"
 APP_NAME = "NyaTerm"
-APP_BIN = "nyaterm"
+APP_BIN = "zzclawterm"
 # Only MCP is part of the base application; native protocol helpers ship as components.
 HELPER_BINS = tuple(Path(name).stem for name in windows_portable.LAYOUT["helper_files"])
 CONPTY_LICENSE = Path(__file__).with_name("conpty-license.txt")
@@ -87,7 +87,7 @@ class PackageIdentity:
 
     @property
     def url_schemes(self) -> tuple[str, ...]:
-        return (self.desktop_id, "ssh", "mosh", "et", "telnet") if self.desktop_id == "nyaterm" else (self.desktop_id,)
+        return (self.desktop_id, "ssh", "mosh", "et", "telnet") if self.desktop_id == "zzclawterm" else (self.desktop_id,)
 
     @property
     def macos_bundle_name(self) -> str:
@@ -106,9 +106,9 @@ class PackageIdentity:
         return f"{self.desktop_id}.desktop"
 
 
-STABLE_IDENTITY = PackageIdentity("NyaTerm", "com.kang.nyaterm", "NyaTerm", "nyaterm")
+STABLE_IDENTITY = PackageIdentity("NyaTerm", "com.kang.zzclawterm", "NyaTerm", "zzclawterm")
 PREVIEW_IDENTITY = PackageIdentity(
-    "NyaTerm Preview", "com.kang.nyaterm.preview", "NyaTermPreview", "nyaterm-preview"
+    "NyaTerm Preview", "com.kang.zzclawterm.preview", "NyaTermPreview", "zzclawterm-preview"
 )
 
 # SemVer 2.0: prerelease numeric identifiers cannot have leading zeroes.
@@ -293,7 +293,7 @@ def build_binary(package: str, name: str, target: str) -> Path:
 
 
 def build_application(target: str) -> Path:
-    binary = build_binary("nyaterm-app", APP_BIN, target)
+    binary = build_binary("zzclawterm-app", APP_BIN, target)
     for name in helper_bins(target):
         build_binary(name, name, target)
     return binary
@@ -359,7 +359,7 @@ def copy_android_resources(destination: Path, target: str) -> list[Path]:
 
 def copy_release_documents(destination: Path, version: str) -> None:
     destination.mkdir(parents=True, exist_ok=True)
-    completion_licenses = ROOT_DIR / "crates/nyaterm-core/assets/completion"
+    completion_licenses = ROOT_DIR / "crates/zzclawterm-core/assets/completion"
     documents = [
         LICENSE_PATH,
         completion_licenses / "NOTICE.txt",
@@ -389,7 +389,7 @@ def archive_zip(source: Path, destination: Path) -> None:
 
 def windows_numeric_version(version: str) -> str:
     parsed = parse_version(version)
-    # Keep in step with nyaterm-app/build.rs. Build metadata never contributes;
+    # Keep in step with zzclawterm-app/build.rs. Build metadata never contributes;
     # a final numeric prerelease identifier distinguishes preview releases.
     prerelease = parsed.group("pre")
     revision = prerelease.rsplit(".", 1)[-1] if prerelease else ""
@@ -479,7 +479,7 @@ def create_windows_packages(
     )
 
     output = DIST_DIR / f"{APP_NAME}_{artifact_version}_{info.label}-setup.exe"
-    script = WORK_DIR / "nyaterm-installer.nsi"
+    script = WORK_DIR / "zzclawterm-installer.nsi"
     protocol_command = r'$\"$INSTDIR\NyaTerm.exe$\" $\"%1$\"'
     document_id = ("NyaTerm.SpiceConnection" if identity == STABLE_IDENTITY
                    else "NyaTerm.Preview.SpiceConnection")
@@ -583,7 +583,7 @@ def create_windows_packages(
 
             Section "{identity.display_name}" SecMain
               SetOutPath "$INSTDIR"
-              Delete "$INSTDIR\nyaterm-activex-helper.exe"
+              Delete "$INSTDIR\zzclawterm-activex-helper.exe"
               File "{nsis_path(installer_root / 'NyaTerm.exe')}"
               {helper_install}
               File "{nsis_path(installer_root / 'LICENSE')}"
@@ -636,7 +636,7 @@ def create_windows_msi(
     installer_root: Path, info: TargetInfo, version: str, artifact_version: str
 ) -> None:
     numeric = windows_msi_version(version)
-    source = WORK_DIR / "nyaterm-installer.wxs"
+    source = WORK_DIR / "zzclawterm-installer.wxs"
     windows_msi.write_source(installer_root, source, numeric, info.arch)
     output = DIST_DIR / f"{APP_NAME}_{artifact_version}_{info.label}.msi"
     run([windows_msi.find_wix(), "build", "-arch", info.arch,
@@ -792,7 +792,7 @@ def linux_deb_dependencies(binaries: list[Path]) -> str:
     debian = scratch / "debian"
     debian.mkdir(parents=True)
     (debian / "control").write_text(
-        "Source: nyaterm\nPackage: nyaterm\nArchitecture: any\nDescription: NyaTerm\n",
+        "Source: zzclawterm\nPackage: zzclawterm\nArchitecture: any\nDescription: NyaTerm\n",
         encoding="utf-8",
     )
     # Helpers can pull shared libraries the application itself does not need.
@@ -829,7 +829,7 @@ def create_linux_appimage(
     apprun = appdir / "AppRun"
     apprun.write_text(
         '#!/bin/sh\nAPPDIR="${APPDIR:-$(dirname "$(readlink -f "$0")")}"\n'
-        'exec "$APPDIR/usr/bin/nyaterm" "$@"\n',
+        'exec "$APPDIR/usr/bin/zzclawterm" "$@"\n',
         encoding="utf-8",
     )
     make_executable(apprun)
@@ -858,7 +858,7 @@ def create_linux_deb(
 
     applications = root / "usr" / "share" / "applications"
     applications.mkdir(parents=True)
-    write_desktop_file(applications / identity.linux_desktop_file, f"/opt/{identity.desktop_id}/nyaterm", identity)
+    write_desktop_file(applications / identity.linux_desktop_file, f"/opt/{identity.desktop_id}/zzclawterm", identity)
     copy_linux_icons(root, identity)
     spice_associations.write_linux_mime(root, identity.desktop_id)
 
@@ -879,7 +879,7 @@ def create_linux_deb(
             Section: utils
             Priority: optional
             Architecture: {linux_deb_arch(info.target)}
-            Maintainer: Kang <noreply@nyaterm.app>
+            Maintainer: Kang <noreply@zzclawterm.app>
             Depends: {dependencies}
             Recommends: libvulkan1 | mesa-vulkan-drivers
             Description: NyaTerm native GPUI terminal and SSH client
@@ -913,7 +913,7 @@ def create_linux_rpm(
     copy_release_documents(payload / "usr" / "share" / "doc" / identity.desktop_id, version)
     applications = payload / "usr" / "share" / "applications"
     applications.mkdir(parents=True)
-    write_desktop_file(applications / identity.linux_desktop_file, f"/opt/{identity.desktop_id}/nyaterm", identity)
+    write_desktop_file(applications / identity.linux_desktop_file, f"/opt/{identity.desktop_id}/zzclawterm", identity)
     copy_linux_icons(payload, identity)
     spice_associations.write_linux_mime(payload, identity.desktop_id)
     linux_icons.normalize_permissions(payload)
@@ -928,7 +928,7 @@ def create_linux_rpm(
         Release: {rpm_release}
         Summary: NyaTerm native GPUI terminal and SSH client
         License: Apache-2.0
-        URL: https://nyaterm.app
+        URL: https://zzclawterm.app
         BuildArch: {linux_rpm_arch(info.target)}
 
         # Private dlopen libraries must never satisfy other packages' system
@@ -955,7 +955,7 @@ def create_linux_rpm(
     ).lstrip()
     spec += "\n%post\n" + spice_associations.linux_cache_commands()
     spec += "\n%postun\n" + spice_associations.linux_cache_commands()
-    spec_path = top_dir / "SPECS" / "nyaterm.spec"
+    spec_path = top_dir / "SPECS" / "zzclawterm.spec"
     spec_path.write_text(spec, encoding="utf-8")
     run(
         [

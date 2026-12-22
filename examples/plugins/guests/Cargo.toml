@@ -3,7 +3,7 @@ members = ["diagnostic-command", "text-tools", "lifecycle-fixture", "remote-tool
 resolver = "3"
 
 [workspace.dependencies]
-nyaterm-plugin-api = { path = "../../../crates/nyaterm-plugin-api" }
+zzclawterm-plugin-api = { path = "../../../crates/zzclawterm-plugin-api" }
 
 [profile.release]
 opt-level = "s"

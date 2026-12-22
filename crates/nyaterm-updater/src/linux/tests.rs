@@ -3,8 +3,8 @@ use super::{
     run_command, validate_metadata,
 };
 use crate::download::InstallationTarget;
-use nyaterm_core::secret::SecretString;
-use nyaterm_core::updater::UpdatePackageKind;
+use zzclawterm_core::secret::SecretString;
+use zzclawterm_core::updater::UpdatePackageKind;
 use std::os::unix::process::ExitStatusExt as _;
 use std::path::PathBuf;
 use std::process::{Command, ExitStatus};
@@ -14,7 +14,7 @@ fn package(kind: UpdatePackageKind) -> PreparedPackage {
         artifact: PathBuf::from("/tmp/update with spaces/package.deb"),
         installation: InstallationTarget {
             package: kind,
-            executable: PathBuf::from("/opt/nyaterm/nyaterm"),
+            executable: PathBuf::from("/opt/zzclawterm/zzclawterm"),
         },
         version: "2.0.9".into(),
         signature: "invalid".into(),
@@ -48,7 +48,7 @@ fn metadata_checks_package_identity_version_architecture_and_compatibility() {
             UpdatePackageKind::LinuxDebGlibc231,
             "2.0.9",
             "x86_64",
-            "nyaterm-compat\n2.0.9-1+glibc231\namd64\n"
+            "zzclawterm-compat\n2.0.9-1+glibc231\namd64\n"
         )
         .is_ok()
     );
@@ -66,9 +66,9 @@ fn metadata_checks_package_identity_version_architecture_and_compatibility() {
     );
     for metadata in [
         "other\n2.0.9\namd64\n",
-        "nyaterm\n2.0.8\namd64\n",
-        "nyaterm\n2.0.9\narm64\n",
-        "nyaterm\n2.0.9",
+        "zzclawterm\n2.0.8\namd64\n",
+        "zzclawterm\n2.0.9\narm64\n",
+        "zzclawterm\n2.0.9",
     ] {
         assert!(
             validate_metadata(UpdatePackageKind::LinuxDeb, "2.0.9", "x86_64", metadata).is_err()
@@ -206,18 +206,18 @@ fn both_process_pipes_are_drained_even_after_diagnostic_limit() {
 #[test]
 fn dependency_simulation_rejects_extra_packages_removals_and_truncated_output() {
     assert!(super::deb_transaction_is_self_contained(
-        "Inst nyaterm (2.0.9 local)\nConf nyaterm (2.0.9 local)\n",
-        "nyaterm"
+        "Inst zzclawterm (2.0.9 local)\nConf zzclawterm (2.0.9 local)\n",
+        "zzclawterm"
     ));
     for output in [
         "Inst lib-new (1.0 repo)",
         "Remv old-library",
         "Conf broken-package (1.0 local)",
     ] {
-        assert!(!super::deb_transaction_is_self_contained(output, "nyaterm"));
+        assert!(!super::deb_transaction_is_self_contained(output, "zzclawterm"));
     }
     assert!(!super::deb_transaction_is_self_contained(
         &"x".repeat(OUTPUT_LIMIT),
-        "nyaterm"
+        "zzclawterm"
     ));
 }

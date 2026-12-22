@@ -2,9 +2,9 @@ use gpui::{
     Context, Entity, FocusHandle, IntoElement, KeyDownEvent, KeyUpEvent, Keystroke, Render,
     TestAppContext, VisualTestContext, Window, div, prelude::*,
 };
-use nyaterm_remote_desktop::{RdpErrorKind, RemoteDesktopViewState};
-use nyaterm_transport::{LocalSessionConfig, SessionKind};
-use nyaterm_ui::{NyaDialogWindowExt as _, nya_root};
+use zzclawterm_remote_desktop::{RdpErrorKind, RemoteDesktopViewState};
+use zzclawterm_transport::{LocalSessionConfig, SessionKind};
+use zzclawterm_ui::{NyaDialogWindowExt as _, nya_root};
 
 use super::{failed_start, pending};
 use crate::features::NyaTermApp;
@@ -29,7 +29,7 @@ fn closing_remote_desktop_preserves_another_connections_failure_and_retry() {
             SessionKind::Spice,
             SessionKind::Ssh,
         ] {
-            let root = TestConfigDir::new("nyaterm-close-unrelated-failure");
+            let root = TestConfigDir::new("zzclawterm-close-unrelated-failure");
             let mut cx = TestAppContext::single();
             let _cleanup = TestAppCleanup::new(&cx);
             let app = app_with_visible_local_session(&mut cx, root.path(), "remote");
@@ -113,9 +113,9 @@ fn failed_id(app: &Entity<NyaTermApp>, cx: &VisualTestContext) -> String {
 
 #[test]
 fn failure_page_enter_retries_once_and_respects_other_focus_and_pending_state() {
-    let root = TestConfigDir::new("nyaterm-failure-keyboard");
+    let root = TestConfigDir::new("zzclawterm-failure-keyboard");
     let mut cx = TestAppContext::single();
-    cx.update(nyaterm_ui::init_components);
+    cx.update(zzclawterm_ui::init_components);
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "source");
     app.update(&mut cx, |app, cx| {
@@ -208,9 +208,9 @@ fn failure_page_enter_retries_once_and_respects_other_focus_and_pending_state() 
 
 #[test]
 fn terminal_reconnect_failure_keeps_the_surface_and_enter_retries() {
-    let root = TestConfigDir::new("nyaterm-reconnect-failure-keyboard");
+    let root = TestConfigDir::new("zzclawterm-reconnect-failure-keyboard");
     let mut cx = TestAppContext::single();
-    cx.update(nyaterm_ui::init_components);
+    cx.update(zzclawterm_ui::init_components);
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "source");
     app.update(&mut cx, |app, cx| {
@@ -255,9 +255,9 @@ fn terminal_reconnect_failure_keeps_the_surface_and_enter_retries() {
 
 #[test]
 fn failure_page_does_not_take_enter_from_a_modal_dialog() {
-    let root = TestConfigDir::new("nyaterm-failure-modal-focus");
+    let root = TestConfigDir::new("zzclawterm-failure-modal-focus");
     let mut cx = TestAppContext::single();
-    cx.update(nyaterm_ui::init_components);
+    cx.update(zzclawterm_ui::init_components);
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "source");
     app.update(&mut cx, |app, cx| {

@@ -1,10 +1,10 @@
 //! Owned, bounded MTP helper sessions. Blocking methods must run off the UI thread.
 use crate::screen_process::ScreenChild;
-use nyaterm_core::plugins::native::NativeLaunch;
-use nyaterm_native_protocol::mtp::{
+use zzclawterm_core::plugins::native::NativeLaunch;
+use zzclawterm_native_protocol::mtp::{
     self, CHUNK_BYTES, MAX_ENTRIES, MTP_PROTOCOL_VERSION, Request, Response,
 };
-pub use nyaterm_native_protocol::mtp::{Device, Entry, ErrorCode, ObjectId};
+pub use zzclawterm_native_protocol::mtp::{Device, Entry, ErrorCode, ObjectId};
 use std::io::{Read, Write};
 use std::process::{ChildStdin, ChildStdout, Command, Stdio};
 use std::sync::{

@@ -1,22 +1,22 @@
 //! GPUI coordination for shell input evidence and predictions.
 
-use nyaterm_core::command_suggestion_suppression::CommandSuggestionSuppression;
+use zzclawterm_core::command_suggestion_suppression::CommandSuggestionSuppression;
 use std::time::Instant;
 use zeroize::Zeroize;
 
 use gpui::Context;
-use nyaterm_core::command_starts_suggestion_suppressing_program;
-use nyaterm_core::command_suggestion_suppression::command_starts_line_editor;
-use nyaterm_core::completion::types::{CompletionMode, ShellDialect};
-use nyaterm_core::terminal::editing::{
+use zzclawterm_core::command_starts_suggestion_suppressing_program;
+use zzclawterm_core::command_suggestion_suppression::command_starts_line_editor;
+use zzclawterm_core::completion::types::{CompletionMode, ShellDialect};
+use zzclawterm_core::terminal::editing::{
     EDIT_CONFIRMATION_TIMEOUT, EditCapability, EditPhase, ShellLineEditing,
 };
-use nyaterm_core::terminal::input_tracker::{
+use zzclawterm_core::terminal::input_tracker::{
     MAX_TRACKED_INPUT_BYTES, TerminalInputState, can_learn_tab_completed_command,
     get_tracked_submission_command, strip_terminal_command_prompt,
 };
-use nyaterm_core::terminal::shell_prompt::{ShellPrompt, classify_shell_prompt};
-use nyaterm_terminal::editing::{recover_marked_input, resolve_input};
+use zzclawterm_core::terminal::shell_prompt::{ShellPrompt, classify_shell_prompt};
+use zzclawterm_terminal::editing::{recover_marked_input, resolve_input};
 
 use super::command_suggestions::state::PendingCommandHistoryEntry;
 use super::editing_state::SnapshotEvidence;
@@ -37,7 +37,7 @@ impl NyaTermApp {
     pub(in crate::features) fn note_shell_editing_input_with_navigation(
         &mut self,
         bytes: &[u8],
-        candidate: Option<nyaterm_terminal::command_navigation::CommandSubmissionEvidence>,
+        candidate: Option<zzclawterm_terminal::command_navigation::CommandSubmissionEvidence>,
         cx: &mut Context<Self>,
     ) {
         let Some(id) = self.session.active_id_owned() else {
@@ -573,7 +573,7 @@ impl NyaTermApp {
 
 #[cfg(test)]
 mod tests {
-    use nyaterm_core::command_suggestion_suppression::CommandSuggestionSuppression;
+    use zzclawterm_core::command_suggestion_suppression::CommandSuggestionSuppression;
     use std::io::Read;
     use std::net::TcpListener;
     use std::time::Duration;
@@ -583,7 +583,7 @@ mod tests {
         AppContext as _, EntityInputHandler, IntoElement, MouseButton, MouseUpEvent, Render,
         TestAppContext, div,
     };
-    use nyaterm_core::terminal::editing::{
+    use zzclawterm_core::terminal::editing::{
         EDIT_CONFIRMATION_TIMEOUT, EditCapability, EditIntent, EditPhase, plan_edit,
     };
 
@@ -593,11 +593,11 @@ mod tests {
 
     fn assert_tab_submission_history(visible: &str, sessions: &[&str], expected: Option<&str>) {
         use futures::StreamExt as _;
-        use nyaterm_completion_runtime::runtime::{CompletionQuery, CompletionSearchOutcome};
-        use nyaterm_core::completion::types::CompletionMode;
-        use nyaterm_store::StoreDomain;
+        use zzclawterm_completion_runtime::runtime::{CompletionQuery, CompletionSearchOutcome};
+        use zzclawterm_core::completion::types::CompletionMode;
+        use zzclawterm_store::StoreDomain;
 
-        let dir = TestConfigDir::new("nyaterm-tab-completion-history");
+        let dir = TestConfigDir::new("zzclawterm-tab-completion-history");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
@@ -700,7 +700,7 @@ mod tests {
 
     #[test]
     fn ordinary_tracked_submission_still_records_each_successful_sync_session() {
-        let dir = TestConfigDir::new("nyaterm-tracked-sync-history");
+        let dir = TestConfigDir::new("zzclawterm-tracked-sync-history");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
@@ -724,7 +724,7 @@ mod tests {
         // CommandAccepted. Whenever the marked-prompt observation lags the
         // report (fresh session, awaiting snapshot), both paths record and
         // the history panel lists every command twice (#1187).
-        let dir = TestConfigDir::new("nyaterm-history-duplicate");
+        let dir = TestConfigDir::new("zzclawterm-history-duplicate");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
@@ -733,7 +733,7 @@ mod tests {
             app.note_shell_editing_input(b"\r", cx);
             app.record_command_history_for_sessions(&["s1"], b"ls\r");
             app.session
-                .extend_pending_events([nyaterm_transport::SessionEvent::CommandAccepted {
+                .extend_pending_events([zzclawterm_transport::SessionEvent::CommandAccepted {
                     session_id: "s1".to_string(),
                     command: "ls".to_string(),
                 }]);
@@ -747,7 +747,7 @@ mod tests {
     }
 
     fn assert_command_history_trace(trace: &[(&str, bool)], expected: &[&str]) {
-        let dir = TestConfigDir::new("nyaterm-history-reconciliation");
+        let dir = TestConfigDir::new("zzclawterm-history-reconciliation");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
@@ -755,7 +755,7 @@ mod tests {
             for &(command, accepted) in trace {
                 if accepted {
                     app.session.extend_pending_events([
-                        nyaterm_transport::SessionEvent::CommandAccepted {
+                        zzclawterm_transport::SessionEvent::CommandAccepted {
                             session_id: "s1".into(),
                             command: command.into(),
                         },
@@ -826,7 +826,7 @@ mod tests {
 
     #[test]
     fn command_history_delayed_report_does_not_consume_newer_sensitive_submission() {
-        let dir = TestConfigDir::new("nyaterm-history-sensitive-report");
+        let dir = TestConfigDir::new("zzclawterm-history-sensitive-report");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
@@ -835,11 +835,11 @@ mod tests {
             app.commands.mark_completion_sensitive("s1");
             app.commands.complete_completion_submission("s1");
             app.session.extend_pending_events([
-                nyaterm_transport::SessionEvent::CommandAccepted {
+                zzclawterm_transport::SessionEvent::CommandAccepted {
                     session_id: "s1".into(),
                     command: "ls".into(),
                 },
-                nyaterm_transport::SessionEvent::CommandAccepted {
+                zzclawterm_transport::SessionEvent::CommandAccepted {
                     session_id: "s1".into(),
                     command: "synthetic-private-input".into(),
                 },
@@ -852,14 +852,14 @@ mod tests {
     #[test]
     fn command_history_learns_each_execution_once_globally_and_in_its_shell_scope() {
         use futures::StreamExt as _;
-        use nyaterm_completion_runtime::runtime::CompletionQuery;
-        use nyaterm_core::completion::types::{
+        use zzclawterm_completion_runtime::runtime::CompletionQuery;
+        use zzclawterm_core::completion::types::{
             CompletionMode, CompletionScope, ShellCommandContext, ShellDialect,
         };
-        use nyaterm_store::StoreDomain;
+        use zzclawterm_store::StoreDomain;
 
         for input_has_scope in [false, true] {
-            let dir = TestConfigDir::new("nyaterm-history-learning-once");
+            let dir = TestConfigDir::new("zzclawterm-history-learning-once");
             let mut cx = TestAppContext::single();
             let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
             let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
@@ -892,7 +892,7 @@ mod tests {
                     .set_command_context("s1".into(), context.clone());
                 for _ in 0..2 {
                     app.session.extend_pending_events([
-                        nyaterm_transport::SessionEvent::CommandAccepted {
+                        zzclawterm_transport::SessionEvent::CommandAccepted {
                             session_id: "s1".into(),
                             command: "ls".into(),
                         },
@@ -927,8 +927,8 @@ mod tests {
 
     #[test]
     fn a_background_disconnect_allows_a_fresh_binding_on_reconnect() {
-        use nyaterm_core::terminal::file_context::ShellFileContext;
-        let dir = TestConfigDir::new("nyaterm-background-file-context");
+        use zzclawterm_core::terminal::file_context::ShellFileContext;
+        let dir = TestConfigDir::new("zzclawterm-background-file-context");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "active");
@@ -961,13 +961,13 @@ mod tests {
             assert_eq!(state.file_context.current(), Some(&context));
         });
     }
-    use nyaterm_terminal::selection::{TerminalCellSide, TerminalSelectionEndpoint};
+    use zzclawterm_terminal::selection::{TerminalCellSide, TerminalSelectionEndpoint};
 
     struct InputHost;
 
     #[test]
     fn half_cell_selection_deletes_and_replaces_only_the_highlighted_input() {
-        let dir = TestConfigDir::new("nyaterm-shell-edit-half-cell");
+        let dir = TestConfigDir::new("zzclawterm-shell-edit-half-cell");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
@@ -1019,7 +1019,7 @@ mod tests {
                         end_side,
                     ),
                     all_buffer: false,
-                    mode: nyaterm_terminal::selection::TerminalSelectionMode::Linear,
+                    mode: zzclawterm_terminal::selection::TerminalSelectionMode::Linear,
                 });
                 app.begin_smart_input_selection();
                 app.commit_smart_input_selection(cx);
@@ -1058,7 +1058,7 @@ mod tests {
 
     #[test]
     fn foreground_echo_cannot_move_delete_or_replace_shell_input() {
-        let dir = TestConfigDir::new("nyaterm-shell-edit-foreground");
+        let dir = TestConfigDir::new("zzclawterm-shell-edit-foreground");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
@@ -1080,7 +1080,7 @@ mod tests {
             assert!(!app.can_use_smart_cursor_selection());
             assert!(!app.move_smart_input_cursor(1, cx));
             let range =
-                nyaterm_core::terminal::input_tracker::InputSelectionRange::new(1, 4).unwrap();
+                zzclawterm_core::terminal::input_tracker::InputSelectionRange::new(1, 4).unwrap();
             assert!(!app.delete_smart_input_selection(range, cx));
             assert!(!app.replace_smart_input_selection(range, "X", cx));
             assert!(!app.replace_smart_input_selection_with_paste(range, "X", cx));
@@ -1097,7 +1097,7 @@ mod tests {
 
     #[test]
     fn input_is_confirmed_again_after_clear_wipes_the_screen() {
-        let dir = TestConfigDir::new("nyaterm-shell-edit-clear");
+        let dir = TestConfigDir::new("zzclawterm-shell-edit-clear");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
@@ -1145,7 +1145,7 @@ mod tests {
 
     #[test]
     fn docker_line_editor_supports_custom_prompt_but_loses_permission_on_cat() {
-        let dir = TestConfigDir::new("nyaterm-shell-edit-docker-context");
+        let dir = TestConfigDir::new("zzclawterm-shell-edit-docker-context");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
@@ -1178,18 +1178,18 @@ mod tests {
 
     #[test]
     fn native_ime_ignores_disabled_legacy_setting_and_commits_selection_replacement_once() {
-        let dir = TestConfigDir::new("nyaterm-shell-edit-ime");
+        let dir = TestConfigDir::new("zzclawterm-shell-edit-ime");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
         let manager = cx.update_entity(&app, |app, _| app.session.manager_handle());
         let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
         let info = manager
-            .create_telnet_session(nyaterm_transport::TelnetSessionConfig {
+            .create_telnet_session(zzclawterm_transport::TelnetSessionConfig {
                 host: "127.0.0.1".into(),
                 port: listener.local_addr().unwrap().port(),
                 raw_tcp: true,
-                ..nyaterm_transport::TelnetSessionConfig::default()
+                ..zzclawterm_transport::TelnetSessionConfig::default()
             })
             .unwrap();
         let (mut peer, _) = listener.accept().unwrap();
@@ -1207,7 +1207,7 @@ mod tests {
                 anchor: TerminalBufferCellPos::new(0, 3).into(),
                 head: TerminalBufferCellPos::new(0, 6).into(),
                 all_buffer: false,
-                mode: nyaterm_terminal::selection::TerminalSelectionMode::Linear,
+                mode: zzclawterm_terminal::selection::TerminalSelectionMode::Linear,
             });
             app.begin_smart_input_selection();
             app.commit_smart_input_selection(cx);
@@ -1267,7 +1267,7 @@ mod tests {
 
     #[test]
     fn nested_shell_echo_enables_editing_even_with_suppressed_or_disabled_suggestions() {
-        let dir = TestConfigDir::new("nyaterm-shell-edit-nested");
+        let dir = TestConfigDir::new("zzclawterm-shell-edit-nested");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
@@ -1292,7 +1292,7 @@ mod tests {
 
     #[test]
     fn submitted_marked_outer_command_does_not_poison_unmarked_child_input() {
-        let dir = TestConfigDir::new("nyaterm-shell-edit-outer-boundary");
+        let dir = TestConfigDir::new("zzclawterm-shell-edit-outer-boundary");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
@@ -1330,7 +1330,7 @@ mod tests {
 
     #[test]
     fn selection_is_retained_and_write_failure_keeps_input_and_selection() {
-        let dir = TestConfigDir::new("nyaterm-shell-edit-selection");
+        let dir = TestConfigDir::new("zzclawterm-shell-edit-selection");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
@@ -1371,7 +1371,7 @@ mod tests {
 
     #[test]
     fn partial_echo_cannot_confirm_and_ordinary_input_invalidates_edit_selection() {
-        let dir = TestConfigDir::new("nyaterm-shell-edit-echo");
+        let dir = TestConfigDir::new("zzclawterm-shell-edit-echo");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
@@ -1409,7 +1409,7 @@ mod tests {
 
     #[test]
     fn password_and_native_mouse_modes_cannot_authorize_shell_edits() {
-        let dir = TestConfigDir::new("nyaterm-shell-edit-gates");
+        let dir = TestConfigDir::new("zzclawterm-shell-edit-gates");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
@@ -1435,7 +1435,7 @@ mod tests {
 
     #[test]
     fn free_type_draft_cancel_and_reload_retire_gestures_without_losing_input() {
-        let dir = TestConfigDir::new("nyaterm-free-type-draft");
+        let dir = TestConfigDir::new("zzclawterm-free-type-draft");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
@@ -1517,7 +1517,7 @@ mod tests {
 
     #[test]
     fn free_type_apply_persists_and_reloads_into_another_window() {
-        let dir = TestConfigDir::new("nyaterm-free-type-save");
+        let dir = TestConfigDir::new("zzclawterm-free-type-save");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
@@ -1537,13 +1537,13 @@ mod tests {
         }
         let saved = cx.read_entity(&app, |app, _| {
             app.store_blocking_client()
-                .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+                .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                     store.load_app_settings_summary()
                 })
                 .unwrap()
         });
         assert!(!saved.interaction_free_type_enabled);
-        let other_dir = TestConfigDir::new("nyaterm-free-type-other-window");
+        let other_dir = TestConfigDir::new("zzclawterm-free-type-other-window");
         let other = app_with_visible_local_session(&mut cx, other_dir.path(), "s2");
         cx.update_entity(&other, |app, cx| {
             app.note_shell_editing_input(b"abcd", cx);
@@ -1569,7 +1569,7 @@ mod tests {
 
     #[test]
     fn pending_clicks_keep_latest_target_and_timeout_cancels_it() {
-        let dir = TestConfigDir::new("nyaterm-shell-edit-queued");
+        let dir = TestConfigDir::new("zzclawterm-shell-edit-queued");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
@@ -1601,7 +1601,7 @@ mod tests {
 
     #[test]
     fn snapshotless_output_cannot_reauthorize_edits_from_cached_cells() {
-        let dir = TestConfigDir::new("nyaterm-shell-edit-stale-frame");
+        let dir = TestConfigDir::new("zzclawterm-shell-edit-stale-frame");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
@@ -1629,7 +1629,7 @@ mod tests {
 
     #[test]
     fn ending_marked_input_cancels_queued_edit_instead_of_using_unmarked_echo() {
-        let dir = TestConfigDir::new("nyaterm-shell-edit-boundary");
+        let dir = TestConfigDir::new("zzclawterm-shell-edit-boundary");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");

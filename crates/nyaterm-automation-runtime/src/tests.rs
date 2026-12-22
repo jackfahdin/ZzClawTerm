@@ -3,7 +3,7 @@ use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, Instant};
 
 use futures::{FutureExt, channel::mpsc};
-use nyaterm_core::automation::{
+use zzclawterm_core::automation::{
     SessionHandle,
     stream::{OutputStreamEvent, StreamEndReason, StreamId},
 };

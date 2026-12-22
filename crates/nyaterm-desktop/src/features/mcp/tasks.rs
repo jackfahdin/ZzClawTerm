@@ -18,7 +18,7 @@ pub(in crate::features) struct BackgroundJobView {
     pub command: String,
     pub client: String,
     pub started_at_ms: u64,
-    pub status: nyaterm_mcp_protocol::TerminalJobStatus,
+    pub status: zzclawterm_mcp_protocol::TerminalJobStatus,
 }
 
 #[derive(Clone, PartialEq, Eq)]
@@ -28,7 +28,7 @@ pub(in crate::features) struct BackgroundJobDetails {
     pub output: String,
     pub truncated: bool,
     pub exit_code: Option<i32>,
-    pub process_state: nyaterm_mcp_protocol::TerminalProcessState,
+    pub process_state: zzclawterm_mcp_protocol::TerminalProcessState,
     pub stop_state: String,
     pub can_stop: bool,
 }

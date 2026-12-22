@@ -6,10 +6,10 @@ use gpui::{
     AnyElement, App, ClickEvent, Context, DragMoveEvent, ExternalPaths, FontWeight, IntoElement,
     KeyDownEvent, SharedString, Window, div, prelude::*, px, rgb, svg,
 };
-use nyaterm_ui::{NyaButton, NyaButtonVariant, NyaDialogWindowExt as _, NyaInputShell};
+use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaDialogWindowExt as _, NyaInputShell};
 
 use crate::features::connections::MobaImportSlot;
-use crate::features::{NyaTermApp, text_inputs::TextInputSetup, view_widgets::nyaterm_app_icon};
+use crate::features::{NyaTermApp, text_inputs::TextInputSetup, view_widgets::zzclawterm_app_icon};
 use crate::models::ConnectionImportSource;
 use crate::theme::ThemePalette;
 
@@ -188,9 +188,9 @@ impl NyaTermApp {
             .to_ascii_lowercase()
             .starts_with("zh")
         {
-            "https://nyaterm.app/docs/guide/ssh-connection#%E5%AF%BC%E5%85%A5%E5%85%B6%E4%BB%96%E5%AE%A2%E6%88%B7%E7%AB%AF%E7%9A%84%E4%BC%9A%E8%AF%9D"
+            "https://zzclawterm.app/docs/guide/ssh-connection#%E5%AF%BC%E5%85%A5%E5%85%B6%E4%BB%96%E5%AE%A2%E6%88%B7%E7%AB%AF%E7%9A%84%E4%BC%9A%E8%AF%9D"
         } else {
-            "https://nyaterm.app/docs/guide/ssh-connection#import-sessions-from-other-clients"
+            "https://zzclawterm.app/docs/guide/ssh-connection#import-sessions-from-other-clients"
         };
 
         div()
@@ -329,7 +329,7 @@ impl NyaTermApp {
                         ".json",
                         cx.listener(|this, _, window, cx| {
                             this.select_connection_import_source(
-                                ConnectionImportSource::NyatermJson,
+                                ConnectionImportSource::ZzClawTermJson,
                                 window,
                                 cx,
                             );
@@ -359,7 +359,7 @@ impl NyaTermApp {
                             )
                             .child(
                                 div()
-                                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                     .line_height(gpui::rems(1.0))
                                     .text_color(rgb(palette.text_muted))
                                     .child(t!("savedConnections.importMergeHint")),
@@ -392,7 +392,7 @@ impl NyaTermApp {
                     )
                     .child(
                         div()
-                            .id("connection-import-nyaterm")
+                            .id("connection-import-zzclawterm")
                             .w_full()
                             .min_h(px(72.))
                             .p_3()
@@ -409,12 +409,12 @@ impl NyaTermApp {
                             })
                             .on_click(cx.listener(|this, _, window, cx| {
                                 this.select_connection_import_source(
-                                    ConnectionImportSource::NyatermBackup,
+                                    ConnectionImportSource::ZzClawTermBackup,
                                     window,
                                     cx,
                                 );
                             }))
-                            .child(nyaterm_app_icon(
+                            .child(zzclawterm_app_icon(
                                 palette,
                                 &self.settings.summary().app_icon_color,
                                 32.,
@@ -639,13 +639,13 @@ impl NyaTermApp {
                                 div()
                                     .max_w_full()
                                     .truncate()
-                                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                     .text_color(rgb(palette.text_muted))
                                     .child(full_path.unwrap_or_default()),
                             )
                             .into_any_element(),
                         None => div()
-                            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                             .text_color(rgb(palette.text_muted))
                             .child(hint)
                             .into_any_element(),
@@ -688,7 +688,7 @@ impl NyaTermApp {
             .when(extension_warning, |this| {
                 this.child(
                     div()
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .text_color(rgb(palette.warning))
                         .child(t!("savedConnections.mobaxtermUnexpectedExtension")),
                 )
@@ -696,7 +696,7 @@ impl NyaTermApp {
             .when(passwords_missing, |this| {
                 this.child(
                     div()
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .text_color(rgb(palette.warning))
                         .child(t!("savedConnections.mobaxtermNoPasswordsWarning")),
                 )
@@ -718,7 +718,7 @@ pub(in crate::features::panels) fn import_source_card(
     hint: impl Into<SharedString>,
     on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
 ) -> impl IntoElement {
-    nyaterm_ui::presentation::actions::import_source_card(
+    zzclawterm_ui::presentation::actions::import_source_card(
         palette,
         id,
         icon,
@@ -746,7 +746,7 @@ pub(in crate::features::panels) fn import_docs_link(
         .items_center()
         .gap_1()
         .rounded_sm()
-        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
         .text_color(rgb(palette.link))
         .cursor_pointer()
         .hover(|this| this.bg(rgb(palette.hover)))

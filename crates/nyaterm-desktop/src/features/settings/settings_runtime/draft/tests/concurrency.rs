@@ -16,7 +16,7 @@ fn connection_type_layout_draft_cancel_apply_and_reset_preserve_committed_prefer
     let stored = |cx: &mut TestAppContext| {
         app.update(cx, |app, _| {
             app.store_blocking_client()
-                .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+                .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                     store.load_app_settings_summary()
                 })
                 .unwrap()
@@ -85,7 +85,7 @@ fn applying_a_draft_tolerates_shell_layout_progress_after_it_opened() {
         // A panel resize or visibility toggle can persist UI layout after the
         // settings snapshot was captured. It is not a settings edit.
         app.store_blocking_client()
-            .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+            .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                 let mut persisted = store.load_app_settings_summary()?;
                 persisted.ui_transfer_height = (persisted.ui_transfer_height + 37).clamp(60, 600);
                 persisted.ui_quick_cmd_visible = !persisted.ui_quick_cmd_visible;
@@ -97,7 +97,7 @@ fn applying_a_draft_tolerates_shell_layout_progress_after_it_opened() {
     cx.run_until_parked();
     let stored = cx.update_entity(&app, |app, _| {
         app.store_blocking_client()
-            .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+            .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                 store.load_app_settings_summary()
             })
             .expect("load stored settings")
@@ -119,7 +119,7 @@ fn header_apply_preserves_other_windows_layout_even_if_memory_was_already_stale(
             (app.store_blocking_client(), app.settings.summary().clone())
         });
         let external = store
-            .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+            .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                 let mut external = store.load_app_settings_summary()?;
                 external.ui_activity_bar_left_top.reverse();
                 external.ui_activity_bar_show_labels = !external.ui_activity_bar_show_labels;
@@ -142,7 +142,7 @@ fn header_apply_preserves_other_windows_layout_even_if_memory_was_already_stale(
         });
         finish_settings_apply(&app, &mut cx);
         let saved = store
-            .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+            .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                 store.load_app_settings_summary()
             })
             .unwrap();
@@ -196,7 +196,7 @@ fn apply_preserves_unflushed_layout_from_before_and_after_draft_open() {
             // Apply broadcasts a shared refresh after its immediate completion.
             let snapshot = app
                 .store_blocking_client()
-                .request(0, nyaterm_store::LoadBootstrap)
+                .request(0, zzclawterm_store::LoadBootstrap)
                 .unwrap()
                 .outcome
                 .unwrap();
@@ -256,7 +256,7 @@ fn layout_generations_during_a_draft_do_not_commit_or_rollback_header_preview() 
         std::thread::sleep(std::time::Duration::from_millis(1));
     }
     let (saved, workspace_ui) = store
-        .request_fn(nyaterm_store::StoreDomain::Settings, move |store| {
+        .request_fn(zzclawterm_store::StoreDomain::Settings, move |store| {
             let settings = store.load_app_settings_summary()?;
             let manifest = store.load_workspace_restore_manifest()?;
             let workspace_ui = manifest
@@ -308,7 +308,7 @@ fn mixed_navigation_domains_preserve_unedited_fields_and_save_explicit_edits() {
         app.store_blocking_client()
     });
     let external = store
-        .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+        .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
             let mut external = store.load_app_settings_summary()?;
             external.ui_quick_cmd_sort_mode = "name".into();
             external.ui_file_manager.split_percent = 67;
@@ -320,7 +320,7 @@ fn mixed_navigation_domains_preserve_unedited_fields_and_save_explicit_edits() {
     cx.update_entity(&app, |app, cx| app.apply_settings_draft(false, cx));
     finish_settings_apply(&app, &mut cx);
     let saved = store
-        .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+        .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
             store.load_app_settings_summary()
         })
         .unwrap();
@@ -358,7 +358,7 @@ fn concurrent_file_explorer_preferences_still_reject_the_stale_draft() {
                 }
                 1 => {
                     external.ui_file_explorer_view_mode =
-                        nyaterm_core::models::settings::TransferBrowserViewMode::Tree
+                        zzclawterm_core::models::settings::TransferBrowserViewMode::Tree
                 }
                 2 => external
                     .ui_file_explorer_auto_sync_cwd_connection_ids
@@ -370,7 +370,7 @@ fn concurrent_file_explorer_preferences_still_reject_the_stale_draft() {
                 }
             }
             app.store_blocking_client()
-                .request_fn(nyaterm_store::StoreDomain::Settings, move |store| {
+                .request_fn(zzclawterm_store::StoreDomain::Settings, move |store| {
                     store.save_file_explorer_favorite_dirs(&external)
                 })
                 .expect("external File Explorer save");
@@ -381,7 +381,7 @@ fn concurrent_file_explorer_preferences_still_reject_the_stale_draft() {
         let (stored, draft_font) = cx.update_entity(&app, |app, _| {
             let stored = app
                 .store_blocking_client()
-                .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+                .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                     store.load_app_settings_summary()
                 })
                 .expect("load stored settings");
@@ -422,21 +422,21 @@ fn completing_host_tool_slots_does_not_mask_concurrent_visibility_or_placement_c
                 .retain(|id| id != "portsManager");
         }
         let original_separators = store
-            .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+            .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                 store.load_app_settings_summary()
             })
             .unwrap()
             .interaction_word_separators;
         let expected = external.clone();
         store
-            .request_fn(nyaterm_store::StoreDomain::Settings, move |store| {
+            .request_fn(zzclawterm_store::StoreDomain::Settings, move |store| {
                 store.save_ui_layout_settings(&external)
             })
             .unwrap();
         cx.update_entity(&app, |app, cx| app.apply_settings_draft(false, cx));
         cx.run_until_parked();
         let saved = store
-            .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+            .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                 store.load_app_settings_summary()
             })
             .unwrap();
@@ -462,9 +462,9 @@ fn completing_host_tool_slots_does_not_mask_concurrent_visibility_or_placement_c
 #[test]
 fn cancelling_a_stale_mcp_draft_preserves_another_windows_token_change() {
     use crate::app_shell::{GlobalStateMutation, SharedStateDomain};
-    use nyaterm_core::SecretString;
-    use nyaterm_core::ai::mcp_http::McpTransport;
-    use nyaterm_store::StoreDomain;
+    use zzclawterm_core::SecretString;
+    use zzclawterm_core::ai::mcp_http::McpTransport;
+    use zzclawterm_store::StoreDomain;
 
     for fixed_token in [Some(SecretString::new("b".repeat(64))), None] {
         let mut cx = TestAppContext::single();
@@ -549,7 +549,7 @@ fn stale_draft_cannot_overwrite_settings_saved_by_another_window() {
         other_window.ui_header_status_mode = "session".to_string();
         other_window.confirm_on_close = !other_window.confirm_on_close;
         app.store_blocking_client()
-            .request_fn(nyaterm_store::StoreDomain::Settings, move |store| {
+            .request_fn(zzclawterm_store::StoreDomain::Settings, move |store| {
                 store.save_general_settings(&other_window)
             })
             .expect("external save");
@@ -576,7 +576,7 @@ fn imports_are_unsaved_and_stale_import_results_cannot_replace_edits() {
         app.theme_designer_action(ThemeIntent::Copy("github-dark".into()), cx);
         let generation = app.settings.theme_designer().generation;
         app.edit_theme_designer("primary", "#123456".into(), cx);
-        let imported = nyaterm_core::themes::builtins()[1].copy_as_custom();
+        let imported = zzclawterm_core::themes::builtins()[1].copy_as_custom();
         app.finish_theme_import(generation, Ok(Some(imported.clone())), cx);
         assert_eq!(
             app.settings
@@ -679,14 +679,14 @@ fn cancelling_settings_restores_real_edits_and_preserves_live_navigation() {
 
 #[test]
 fn action_layouts_apply_cancel_and_reset_update_live_panels_and_persistence() {
-    use nyaterm_core::models::settings::action_layout::{ActionSurface, LayoutEdit};
+    use zzclawterm_core::models::settings::action_layout::{ActionSurface, LayoutEdit};
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx);
     let stored = |cx: &mut TestAppContext| {
         app.update(cx, |app, _| {
             app.store_blocking_client()
-                .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+                .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                     store.load_app_settings_summary()
                 })
                 .unwrap()

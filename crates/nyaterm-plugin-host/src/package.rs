@@ -4,9 +4,9 @@ use std::fs::{self, File};
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 
-use nyaterm_core::plugins::manifest::PluginManifest;
-use nyaterm_core::plugins::template::validate_template;
-use nyaterm_core::plugins::{
+use zzclawterm_core::plugins::manifest::PluginManifest;
+use zzclawterm_core::plugins::template::validate_template;
+use zzclawterm_core::plugins::{
     ErrorCode, MAX_MANIFEST_BYTES, MAX_TEXT_BYTES, PluginError, PluginResult,
     validate_resource_path,
 };

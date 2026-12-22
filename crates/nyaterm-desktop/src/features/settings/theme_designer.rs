@@ -1,9 +1,9 @@
 //! Theme drafts are local; confirmed theme operations persist independently of settings.
 use gpui::{Context, PathPromptOptions};
-use nyaterm_core::themes::management::{ThemeApplyTarget, ThemeMutation, ThemeSettings};
-use nyaterm_core::themes::{COLOR_FIELDS, ThemeConfig, contrast_ratio, is_builtin, resolve_theme};
-use nyaterm_store::{StoreDomain, ThemeCommitOutcome, store_mutation};
-use nyaterm_ui::ThemePalette;
+use zzclawterm_core::themes::management::{ThemeApplyTarget, ThemeMutation, ThemeSettings};
+use zzclawterm_core::themes::{COLOR_FIELDS, ThemeConfig, contrast_ratio, is_builtin, resolve_theme};
+use zzclawterm_store::{StoreDomain, ThemeCommitOutcome, store_mutation};
+use zzclawterm_ui::ThemePalette;
 use rust_i18n::t;
 
 use crate::features::{NyaTermApp, runtime_jobs::await_blocking_job, text_inputs::TextInputSetup};
@@ -119,7 +119,7 @@ impl ThemeDesignerState {
             &theme.colors.terminal.background,
         ));
         if self.errors.is_empty() {
-            self.preview = Some(nyaterm_ui::palette_from_theme(theme));
+            self.preview = Some(zzclawterm_ui::palette_from_theme(theme));
         }
     }
     pub fn saved(&mut self) {
@@ -507,7 +507,7 @@ impl NyaTermApp {
     fn reload_theme_manager(&mut self, cx: &mut Context<Self>) {
         let task = self.store_ui.try_submit(
             0,
-            nyaterm_store::store_request(StoreDomain::Settings, |store| {
+            zzclawterm_store::store_request(StoreDomain::Settings, |store| {
                 store.load_app_settings_summary()
             }),
         );
@@ -526,9 +526,9 @@ impl NyaTermApp {
                 this.settings.theme_designer_mut().submitting = false;
                 match event.outcome {
                     Ok(saved) => {
-                        let commit = nyaterm_core::themes::management::ThemeCommit {
+                        let commit = zzclawterm_core::themes::management::ThemeCommit {
                             settings: ThemeSettings::from(&saved),
-                            fields: nyaterm_core::themes::management::ThemeChangedFields {
+                            fields: zzclawterm_core::themes::management::ThemeChangedFields {
                                 catalog: true,
                                 ui: true,
                                 terminal: true,
@@ -634,7 +634,7 @@ impl NyaTermApp {
         self.settings.theme_designer_mut().generation += 1;
         let generation = self.settings.theme_designer().generation;
         let receiver =
-            cx.prompt_for_new_path(self.runtime.config_dir(), Some("nyaterm-theme.json"));
+            cx.prompt_for_new_path(self.runtime.config_dir(), Some("zzclawterm-theme.json"));
         let scheduler = self.blocking_jobs.clone();
         cx.spawn(async move |this, cx| {
             let result = match receiver.await {
@@ -695,7 +695,7 @@ fn write_theme(path: &std::path::Path, theme: &ThemeConfig) -> Result<(), String
 #[cfg(test)]
 mod tests {
     use super::{ThemeDesignerState, read_theme, write_theme};
-    use nyaterm_core::themes::builtins;
+    use zzclawterm_core::themes::builtins;
     #[test]
     fn invalid_edits_keep_the_last_valid_preview_and_never_mark_saved() {
         let mut state = ThemeDesignerState::default();

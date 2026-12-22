@@ -7,9 +7,9 @@ use crate::models::{
     TransferJobEvent, TransferJobKind, TransferJobOutput, TransferJobState, TransferJobStatus,
 };
 use gpui::{Context, Window};
-use nyaterm_core::truncate_preview;
-use nyaterm_files::sftp::{SftpFileEntry, SftpFileType};
-use nyaterm_files::sftp_transfer_types::SftpTransferProgress;
+use zzclawterm_core::truncate_preview;
+use zzclawterm_files::sftp::{SftpFileEntry, SftpFileType};
+use zzclawterm_files::sftp_transfer_types::SftpTransferProgress;
 use std::sync::Arc;
 
 impl NyaTermApp {
@@ -72,7 +72,7 @@ impl NyaTermApp {
                     let remote_browser = job_session_id.as_deref().is_some_and(|session_id| {
                         self.session
                             .file_browser_backend_support_for_session(session_id)
-                            == Some(nyaterm_files::file_browser::FileBrowserBackendKind::Remote)
+                            == Some(zzclawterm_files::file_browser::FileBrowserBackendKind::Remote)
                     });
                     if remote_browser {
                         // Inactive listings update the session cache, whose scroll/selection
@@ -289,7 +289,7 @@ impl NyaTermApp {
                     target_parent_path: target_parent_path.clone(),
                 };
                 job.entries.clear();
-                job.summary = Some(nyaterm_files::sftp_transfer_types::SftpTransferSummary {
+                job.summary = Some(zzclawterm_files::sftp_transfer_types::SftpTransferSummary {
                     retained_backups,
                     remote_path: target_path.clone(),
                     local_path: job

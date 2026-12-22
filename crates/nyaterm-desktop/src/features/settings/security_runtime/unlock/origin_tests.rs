@@ -5,8 +5,8 @@ use gpui::{
     AnyWindowHandle, AppContext as _, Context, Entity, IntoElement, Render, TestAppContext,
     VisualTestContext, Window, div,
 };
-use nyaterm_core::{SavedConnection, test_support::TestTempDir};
-use nyaterm_ui::{NyaDialogWindowExt as _, nya_root};
+use zzclawterm_core::{SavedConnection, test_support::TestTempDir};
+use zzclawterm_ui::{NyaDialogWindowExt as _, nya_root};
 
 use crate::features::NyaTermApp;
 use crate::features::test_support::app_with_visible_local_session;
@@ -143,7 +143,7 @@ fn assert_saved_password_unchanged(app: &Entity<NyaTermApp>, cx: &TestAppContext
 fn security_unlock_child_window_failure_then_success_reveals_the_original_password(
     cx: &mut TestAppContext,
 ) {
-    let root = TestTempDir::new("nyaterm-unlock-child-result");
+    let root = TestTempDir::new("zzclawterm-unlock-child-result");
     let (app, mut editor, main) = hosted_editor(cx, root.path());
     let request = begin_reveal(&app, &mut editor);
     draw(&mut editor);
@@ -212,7 +212,7 @@ fn security_unlock_child_window_failure_then_success_reveals_the_original_passwo
 
 #[gpui::test]
 fn security_unlock_child_window_reports_rejected_verification_jobs(cx: &mut TestAppContext) {
-    let root = TestTempDir::new("nyaterm-unlock-child-rejected");
+    let root = TestTempDir::new("zzclawterm-unlock-child-rejected");
     let (app, mut editor, main) = hosted_editor(cx, root.path());
     app.update(cx, |app, _| app.blocking_jobs.shutdown());
     editor.update(|window, cx| {
@@ -254,7 +254,7 @@ fn security_unlock_child_window_reports_rejected_verification_jobs(cx: &mut Test
 fn security_unlock_child_window_retries_in_its_origin_after_a_covering_dialog_closes(
     cx: &mut TestAppContext,
 ) {
-    let root = TestTempDir::new("nyaterm-unlock-child-covered");
+    let root = TestTempDir::new("zzclawterm-unlock-child-covered");
     let (app, mut editor, main) = hosted_editor(cx, root.path());
     let request = begin_reveal(&app, &mut editor);
     draw(&mut editor);
@@ -299,7 +299,7 @@ fn security_unlock_child_window_retries_in_its_origin_after_a_covering_dialog_cl
 fn security_unlock_child_window_ignores_a_cancelled_result_after_a_new_request_starts(
     cx: &mut TestAppContext,
 ) {
-    let root = TestTempDir::new("nyaterm-unlock-child-cancelled");
+    let root = TestTempDir::new("zzclawterm-unlock-child-cancelled");
     let (app, mut editor, main) = hosted_editor(cx, root.path());
     let request = begin_reveal(&app, &mut editor);
     draw(&mut editor);
@@ -328,7 +328,7 @@ fn security_unlock_child_window_ignores_a_cancelled_result_after_a_new_request_s
 fn security_unlock_child_window_ignores_a_result_after_its_dialog_is_replaced(
     cx: &mut TestAppContext,
 ) {
-    let root = TestTempDir::new("nyaterm-unlock-child-replaced");
+    let root = TestTempDir::new("zzclawterm-unlock-child-replaced");
     let (app, mut editor, main) = hosted_editor(cx, root.path());
     let request = begin_reveal(&app, &mut editor);
     draw(&mut editor);
@@ -350,7 +350,7 @@ fn security_unlock_child_window_ignores_a_result_after_its_dialog_is_replaced(
 fn security_unlock_child_window_drops_a_result_when_the_origin_window_is_closed(
     cx: &mut TestAppContext,
 ) {
-    let root = TestTempDir::new("nyaterm-unlock-child-closed");
+    let root = TestTempDir::new("zzclawterm-unlock-child-closed");
     let (app, mut editor, main) = hosted_editor(cx, root.path());
     let request = begin_reveal(&app, &mut editor);
     draw(&mut editor);

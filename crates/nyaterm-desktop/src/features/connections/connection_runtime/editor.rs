@@ -2,12 +2,12 @@ use crate::features::shell::status::ShellStatus;
 use rust_i18n::t;
 
 use gpui::{Context, KeyDownEvent, PathPromptOptions, SharedString, Window};
-use nyaterm_core::{
+use zzclawterm_core::{
     Group, RdpClipboardSettings, RdpDisplaySettings, RdpReconnectSettings, RdpSecuritySettings,
     SavedConnection, SessionsConfig, VncClipboardSettings, VncDisplaySettings,
     VncReconnectSettings, VncSecuritySettings, uuid,
 };
-use nyaterm_store::{ConnectionStore, StorageError, StoreDomain};
+use zzclawterm_store::{ConnectionStore, StorageError, StoreDomain};
 
 use super::helpers::{
     ConnectionEditorToggle, ConnectionEditorValidationError, apply_session_defaults,
@@ -30,7 +30,7 @@ fn save_editor_connection(
     // Read metadata in the store job so edits cannot restore stale usage or
     // ordering values captured when the editor was opened.
     let previous = store.get_connection(&persisted.id)?;
-    if matches!(&persisted.config, nyaterm_core::ConnectionType::Rdp { backend, .. } if backend == "mstsc")
+    if matches!(&persisted.config, zzclawterm_core::ConnectionType::Rdp { backend, .. } if backend == "mstsc")
     {
         // Authentication is hidden and unused for an external client. Preserve
         // the stored contract verbatim, including locked and future auth modes.
@@ -86,7 +86,7 @@ impl NyaTermApp {
         &self,
         error: &ConnectionEditorValidationError,
     ) -> String {
-        use nyaterm_transport::{SshAlgorithmListKind, SshAlgorithmValidationError};
+        use zzclawterm_transport::{SshAlgorithmListKind, SshAlgorithmValidationError};
 
         let algorithm_kind = |kind: SshAlgorithmListKind| match kind {
             SshAlgorithmListKind::KeyExchange => t!("dialog.algorithmKex"),
@@ -210,22 +210,22 @@ impl NyaTermApp {
             }
             ConnectionEditorValidationError::SshAgentEndpoint(error)
             | ConnectionEditorValidationError::SshAgentForwarding { error, .. } => match error {
-                nyaterm_core::SshAgentEndpointValidationError::Empty => {
+                zzclawterm_core::SshAgentEndpointValidationError::Empty => {
                     t!("dialog.sshAgentEndpointEmpty").into()
                 }
-                nyaterm_core::SshAgentEndpointValidationError::Invalid => {
+                zzclawterm_core::SshAgentEndpointValidationError::Invalid => {
                     t!("dialog.sshAgentEndpointInvalid").into()
                 }
-                nyaterm_core::SshAgentEndpointValidationError::TooLong => {
+                zzclawterm_core::SshAgentEndpointValidationError::TooLong => {
                     t!("dialog.sshAgentEndpointTooLong").into()
                 }
-                nyaterm_core::SshAgentEndpointValidationError::DuplicateEndpoint => {
+                zzclawterm_core::SshAgentEndpointValidationError::DuplicateEndpoint => {
                     t!("dialog.sshAgentEndpointDuplicate").into()
                 }
-                nyaterm_core::SshAgentEndpointValidationError::TooManyEndpoints
-                | nyaterm_core::SshAgentEndpointValidationError::TooManyIdentities
-                | nyaterm_core::SshAgentEndpointValidationError::InvalidFingerprint
-                | nyaterm_core::SshAgentEndpointValidationError::DuplicateFingerprint => {
+                zzclawterm_core::SshAgentEndpointValidationError::TooManyEndpoints
+                | zzclawterm_core::SshAgentEndpointValidationError::TooManyIdentities
+                | zzclawterm_core::SshAgentEndpointValidationError::InvalidFingerprint
+                | zzclawterm_core::SshAgentEndpointValidationError::DuplicateFingerprint => {
                     t!("dialog.sshAgentEndpointInvalid").into()
                 }
             },
@@ -275,7 +275,7 @@ impl NyaTermApp {
             group_id: parent_group_id.filter(|value| !value.trim().is_empty()),
             new_group_name: String::new(),
             browser_url: String::new(),
-            browser_open_mode: nyaterm_core::browser::BrowserOpenMode::STORED_AUTO.to_string(),
+            browser_open_mode: zzclawterm_core::browser::BrowserOpenMode::STORED_AUTO.to_string(),
             browser_allow_invalid_certificates: false,
             pending_group_name: None,
             pending_group_parent_id: None,
@@ -297,7 +297,7 @@ impl NyaTermApp {
             rdp_security: RdpSecuritySettings::default(),
             rdp_display: RdpDisplaySettings::default(),
             rdp_clipboard: RdpClipboardSettings::default(),
-            rdp_redirection: nyaterm_core::RdpRedirectionSettings::default(),
+            rdp_redirection: zzclawterm_core::RdpRedirectionSettings::default(),
             rdp_reconnect: RdpReconnectSettings::default(),
             rdp_swap_control_command: false,
 
@@ -311,12 +311,12 @@ impl NyaTermApp {
             password_source: ConnectionEditorPasswordSource::Ask,
             password_id: None,
             account_id: None,
-            username_source: nyaterm_core::ConnectionUsernameSource::Connection,
+            username_source: zzclawterm_core::ConnectionUsernameSource::Connection,
             password_source_touched: false,
             password_source_demoted: false,
             password_edit: crate::models::ConnectionPasswordEdit::Keep,
             field_errors: Default::default(),
-            password: nyaterm_core::SecretString::default(),
+            password: zzclawterm_core::SecretString::default(),
             existing_password: None,
             existing_password_locked: false,
             key_id: None,
@@ -328,7 +328,7 @@ impl NyaTermApp {
             x11_forwarding: false,
             dynamic_tab_title: false,
             agent_endpoint: Default::default(),
-            agent_forwarding_config: nyaterm_core::SshAgentForwardingConfig::default(),
+            agent_forwarding_config: zzclawterm_core::SshAgentForwardingConfig::default(),
             agent_allow_all_confirmed: false,
             agent_forwarding_endpoint_index: 0,
             agent_auth_policy: Default::default(),
@@ -381,7 +381,7 @@ impl NyaTermApp {
             telnet_auto_login_enabled: true,
             telnet_auto_login_send_wake_enter: true,
             telnet_keep_alive_interval_secs:
-                nyaterm_core::models::connection::DEFAULT_TELNET_KEEP_ALIVE_INTERVAL_SECS
+                zzclawterm_core::models::connection::DEFAULT_TELNET_KEEP_ALIVE_INTERVAL_SECS
                     .to_string(),
             telnet_auto_login_timeout_ms: "60000".to_string(),
             telnet_auto_login_username_prompt_regex: String::new(),
@@ -681,7 +681,7 @@ impl NyaTermApp {
             if editor.agent_forwarding_config.enabled
                 && matches!(
                     editor.agent_forwarding_config.policy,
-                    nyaterm_core::SshAgentForwardingPolicy::All
+                    zzclawterm_core::SshAgentForwardingPolicy::All
                 )
                 && !editor.agent_allow_all_confirmed
             {
@@ -710,7 +710,7 @@ impl NyaTermApp {
         self.shell.set_operation(ShellStatus::SavingDefaults);
         let submitted = self.submit_store_request(
             0,
-            nyaterm_store::store_mutation(StoreDomain::Settings, move |store| {
+            zzclawterm_store::store_mutation(StoreDomain::Settings, move |store| {
                 store.save_default_session_settings_batch(&values)
             }),
             move |this, event, cx| match event.outcome {
@@ -1033,7 +1033,7 @@ impl NyaTermApp {
             return None;
         }
         if editor.account_id.as_deref() != Some(id)
-            || editor.username_source != nyaterm_core::ConnectionUsernameSource::Account
+            || editor.username_source != zzclawterm_core::ConnectionUsernameSource::Account
         {
             return None;
         }
@@ -1083,7 +1083,7 @@ impl NyaTermApp {
         }
     }
 
-    fn editor_bound_account(&self) -> Option<nyaterm_core::SavedPassword> {
+    fn editor_bound_account(&self) -> Option<zzclawterm_core::SavedPassword> {
         let id = self
             .connection_state
             .active_editor_draft()?
@@ -1711,7 +1711,7 @@ impl NyaTermApp {
         if editor.agent_forwarding_config.enabled
             && matches!(
                 editor.agent_forwarding_config.policy,
-                nyaterm_core::SshAgentForwardingPolicy::All
+                zzclawterm_core::SshAgentForwardingPolicy::All
             )
             && !editor.agent_allow_all_confirmed
         {
@@ -1803,7 +1803,7 @@ impl NyaTermApp {
         let inspect_password =
             !self.settings.summary().has_master_password || self.security.secrets_unlocked();
         let follow_account_username =
-            editor.username_source == nyaterm_core::ConnectionUsernameSource::Account;
+            editor.username_source == zzclawterm_core::ConnectionUsernameSource::Account;
         let ssh_username_required =
             editor.kind == ConnectionKindTab::Ssh && editor.username.trim().is_empty();
         let missing_account = t!("passwordManager.missingAccount").to_string();
@@ -1814,7 +1814,7 @@ impl NyaTermApp {
         self.shell.set_operation(ShellStatus::SavingConnection);
         let submitted = self.submit_store_request(
             0,
-            nyaterm_store::store_mutation(StoreDomain::Connections, move |store| {
+            zzclawterm_store::store_mutation(StoreDomain::Connections, move |store| {
                 if let Some(id) = account_id.as_deref() {
                     let Some(account) = store.load_password_by_id(id)? else {
                         return Ok(Err((ConnectionEditorField::Username, missing_account)));
@@ -1830,7 +1830,7 @@ impl NyaTermApp {
                         && auth.account_id.is_some()
                     {
                         auth.password_source = Some(
-                            nyaterm_core::models::credentials::ConnectionPasswordSource::Connection,
+                            zzclawterm_core::models::credentials::ConnectionPasswordSource::Connection,
                         );
                     }
                     if account_password && account.has_password && inspect_password {

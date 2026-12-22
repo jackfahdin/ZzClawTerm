@@ -7,9 +7,9 @@ use std::time::Duration;
 use gpui::{
     AppContext as _, Entity, Modifiers, ScrollDelta, ScrollEvent, TestAppContext, point, px,
 };
-use nyaterm_core::{AppRuntime, RuntimeMode};
-use nyaterm_terminal::TerminalScreen;
-use nyaterm_transport::TelnetSessionConfig;
+use zzclawterm_core::{AppRuntime, RuntimeMode};
+use zzclawterm_terminal::TerminalScreen;
+use zzclawterm_transport::TelnetSessionConfig;
 
 use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
 use crate::features::NyaTermApp;
@@ -67,7 +67,7 @@ fn wheel_event(y: f32) -> ScrollEvent {
 
 #[test]
 fn wheel_zoom_defers_resize_and_clamps_without_scrolling() {
-    let root = TestConfigDir::new("nyaterm-wheel-zoom");
+    let root = TestConfigDir::new("zzclawterm-wheel-zoom");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = zoom_app(&mut cx, root.path());
@@ -109,7 +109,7 @@ fn wheel_zoom_defers_resize_and_clamps_without_scrolling() {
 
 #[test]
 fn terminal_zoom_tracks_font_setting_changes_and_refreshes_existing_surfaces() {
-    let root = TestConfigDir::new("nyaterm-zoom-font-settings");
+    let root = TestConfigDir::new("zzclawterm-zoom-font-settings");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = zoom_app(&mut cx, root.path());
@@ -158,7 +158,7 @@ fn terminal_zoom_tracks_font_setting_changes_and_refreshes_existing_surfaces() {
 
 #[test]
 fn wheel_zoom_rechecks_the_switch_before_deferred_resize() {
-    let root = TestConfigDir::new("nyaterm-wheel-zoom-disabled");
+    let root = TestConfigDir::new("zzclawterm-wheel-zoom-disabled");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = zoom_app(&mut cx, root.path());
@@ -191,7 +191,7 @@ fn wheel_zoom_rechecks_the_switch_before_deferred_resize() {
 
 #[test]
 fn wheel_zoom_consumes_mouse_reporting_events_and_disabled_zoom_restores_reports() {
-    let root = TestConfigDir::new("nyaterm-wheel-zoom-wire");
+    let root = TestConfigDir::new("zzclawterm-wheel-zoom-wire");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = zoom_app(&mut cx, root.path());

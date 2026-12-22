@@ -6,8 +6,8 @@ mod form;
 mod validation;
 
 use gpui::{App, Context, PathPromptOptions, SharedString};
-use nyaterm_core::models::networktools::{DEFAULT_HTTP_BIND_ADDRESS, HttpSettings};
-use nyaterm_transport::networktools::NetworkToolKind;
+use zzclawterm_core::models::networktools::{DEFAULT_HTTP_BIND_ADDRESS, HttpSettings};
+use zzclawterm_transport::networktools::NetworkToolKind;
 use rust_i18n::t;
 
 use crate::features::NyaTermApp;
@@ -196,8 +196,8 @@ mod tests {
     use std::time::{Duration, Instant};
 
     use gpui::{AppContext as _, Entity, TestAppContext};
-    use nyaterm_core::models::networktools::{HttpSettings, NetworkToolsSettings};
-    use nyaterm_core::test_support::TestTempDir;
+    use zzclawterm_core::models::networktools::{HttpSettings, NetworkToolsSettings};
+    use zzclawterm_core::test_support::TestTempDir;
 
     use super::KIND;
     use crate::features::NyaTermApp;
@@ -262,8 +262,8 @@ mod tests {
                 .store_ui
                 .try_submit(
                     0,
-                    nyaterm_store::store_mutation(
-                        nyaterm_store::StoreDomain::Settings,
+                    zzclawterm_store::store_mutation(
+                        zzclawterm_store::StoreDomain::Settings,
                         move |store| {
                             store.update_networktools_settings(|settings| settings.http = draft)
                         },
@@ -286,7 +286,7 @@ mod tests {
 
     #[gpui::test]
     fn idle_panel_has_no_timer_and_service_operations_rearm_it(cx: &mut TestAppContext) {
-        let dir = TestTempDir::new("nyaterm-networktools-pump");
+        let dir = TestTempDir::new("zzclawterm-networktools-pump");
         let app = app_with_visible_local_session(cx, dir.path(), "networktools-pump");
         cx.update_entity(&app, |app, cx| {
             let _ = app.networktools_panel(cx);
@@ -330,7 +330,7 @@ mod tests {
     fn a_failed_save_preserves_saved_settings_the_running_service_and_the_window(
         cx: &mut TestAppContext,
     ) {
-        let dir = TestTempDir::new("nyaterm-networktools-http-save-failure");
+        let dir = TestTempDir::new("zzclawterm-networktools-http-save-failure");
         let app = start(cx, &dir);
         let before = cx.update_entity(&app, |app, _| app.networktools.settings().clone());
         let mut invalid = before.http.clone();
@@ -348,7 +348,7 @@ mod tests {
 
     #[gpui::test]
     fn saving_http_settings_keeps_the_tftp_service_configuration(cx: &mut TestAppContext) {
-        let dir = TestTempDir::new("nyaterm-networktools-http-save");
+        let dir = TestTempDir::new("zzclawterm-networktools-http-save");
         let app = start(cx, &dir);
         let before = cx.update_entity(&app, |app, _| app.networktools.settings().clone());
         let mut draft = before.http.clone();
@@ -366,7 +366,7 @@ mod tests {
 
     #[gpui::test]
     fn cancelling_a_draft_restores_the_saved_http_settings(cx: &mut TestAppContext) {
-        let dir = TestTempDir::new("nyaterm-networktools-http-cancel");
+        let dir = TestTempDir::new("zzclawterm-networktools-http-cancel");
         let app = start(cx, &dir);
         let saved = cx.update_entity(&app, |app, _| app.networktools.settings().http.clone());
         cx.update_entity(&app, |app, _| {
@@ -381,7 +381,7 @@ mod tests {
 
     #[gpui::test]
     fn stopping_and_restarting_http_moves_through_running_states(cx: &mut TestAppContext) {
-        let dir = TestTempDir::new("nyaterm-networktools-http-toggle");
+        let dir = TestTempDir::new("zzclawterm-networktools-http-toggle");
         let app = start(cx, &dir);
         let port = cx.update_entity(&app, |app, _| app.networktools.settings().http.port);
 

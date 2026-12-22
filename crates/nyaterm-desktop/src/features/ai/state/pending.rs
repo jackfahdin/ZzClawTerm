@@ -1,6 +1,6 @@
 //! Read-only attention projections; requests remain owned by their originating jobs.
 
-use nyaterm_core::ai::harness::AgentRunStatus;
+use zzclawterm_core::ai::harness::AgentRunStatus;
 
 use super::AiFeatureState;
 

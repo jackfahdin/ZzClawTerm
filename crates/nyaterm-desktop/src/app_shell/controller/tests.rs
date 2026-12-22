@@ -2,7 +2,7 @@ use super::{
     RecentActivationCache, next_recent_after_close, normalize_new_workspace_ui,
     should_enable_startup_screen_lock, workspace_targets_from_order,
 };
-use nyaterm_core::{ACTIVATION_QUEUE_CAPACITY, WorkspaceId, WorkspaceUiState};
+use zzclawterm_core::{ACTIVATION_QUEUE_CAPACITY, WorkspaceId, WorkspaceUiState};
 
 #[test]
 fn cold_start_restores_workspaces_and_adds_only_an_explicit_new_window() {
@@ -10,11 +10,11 @@ fn cold_start_restores_workspaces_and_adds_only_an_explicit_new_window() {
     use crate::app_shell::AppShellStartup;
     use crate::test_support::TestAppCleanup;
     use gpui::{AppContext as _, TestAppContext};
-    use nyaterm_core::{
+    use zzclawterm_core::{
         ActivationRequest, AppRuntime, RuntimeMode, WorkspaceRestoreManifest,
         WorkspaceRestoreState, models::startup::StartupMode, test_support::TestTempDir,
     };
-    use nyaterm_store::ConnectionStore;
+    use zzclawterm_store::ConnectionStore;
 
     for (saved_count, args, expected_count) in [
         (0, vec![], 1),
@@ -36,7 +36,7 @@ fn cold_start_restores_workspaces_and_adds_only_an_explicit_new_window() {
         (2, vec!["--local", "--shell=pwsh.exe"], 2),
         (2, vec!["--new-window", "ssh://host"], 3),
     ] {
-        let root = TestTempDir::new("nyaterm-cold-window-routing");
+        let root = TestTempDir::new("zzclawterm-cold-window-routing");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let saved_ids = (0..saved_count)
@@ -49,7 +49,7 @@ fn cold_start_restores_workspaces_and_adds_only_an_explicit_new_window() {
             store.save_general_settings(&settings).unwrap();
             store
                 .save_workspace_restore_manifest(&WorkspaceRestoreManifest {
-                    version: nyaterm_core::WORKSPACE_RESTORE_MANIFEST_VERSION,
+                    version: zzclawterm_core::WORKSPACE_RESTORE_MANIFEST_VERSION,
                     workspaces: saved_ids
                         .iter()
                         .copied()
@@ -106,9 +106,9 @@ fn cold_start_conflicting_options_open_no_windows() {
     use crate::app_shell::AppShellStartup;
     use crate::test_support::TestAppCleanup;
     use gpui::{AppContext as _, TestAppContext};
-    use nyaterm_core::{ActivationRequest, AppRuntime, RuntimeMode, test_support::TestTempDir};
+    use zzclawterm_core::{ActivationRequest, AppRuntime, RuntimeMode, test_support::TestTempDir};
 
-    let root = TestTempDir::new("nyaterm-cold-window-conflict");
+    let root = TestTempDir::new("zzclawterm-cold-window-conflict");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let runtime = AppRuntime::from_parts_for_test(
@@ -212,9 +212,9 @@ fn external_routing_reuses_plain_launches_and_opens_only_explicit_new_windows() 
     use crate::app_shell::{AppShell, AppShellStartup};
     use crate::test_support::TestAppCleanup;
     use gpui::{AppContext as _, TestAppContext, px, size};
-    use nyaterm_core::{ActivationRequest, AppRuntime, RuntimeMode, test_support::TestTempDir};
+    use zzclawterm_core::{ActivationRequest, AppRuntime, RuntimeMode, test_support::TestTempDir};
 
-    let root = TestTempDir::new("nyaterm-external-window-routing");
+    let root = TestTempDir::new("zzclawterm-external-window-routing");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let runtime = AppRuntime::from_parts_for_test(
@@ -329,8 +329,8 @@ fn external_routing_reuses_plain_launches_and_opens_only_explicit_new_windows() 
         assert_eq!(controller.windows.len(), 4);
         assert!(matches!(
             new_shell.read(cx).pending_activations.back().unwrap().actions.as_slice(),
-            [Ok(nyaterm_core::activation::ActivationAction::Connect(
-                nyaterm_core::activation::ExternalConnectionRequest::Local {
+            [Ok(zzclawterm_core::activation::ActivationAction::Connect(
+                zzclawterm_core::activation::ExternalConnectionRequest::Local {
                     shell: Some(shell), cwd: Some(cwd),
                 },
             ))] if shell == "pwsh.exe" && cwd == r"D:\Projects"

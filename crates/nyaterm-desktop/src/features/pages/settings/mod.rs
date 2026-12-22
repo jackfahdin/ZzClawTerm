@@ -3,8 +3,8 @@ use std::borrow::Cow;
 use gpui::{App, ClickEvent, IntoElement, Role, SharedString, Window, div, prelude::*, px, rgb};
 
 use crate::theme::ThemePalette;
-use nyaterm_ui::icons::mono_icon;
-use nyaterm_ui::{NyaButton, NyaSwitch};
+use zzclawterm_ui::icons::mono_icon;
+use zzclawterm_ui::{NyaButton, NyaSwitch};
 
 use super::super::NyaTermApp;
 
@@ -24,7 +24,7 @@ mod workspace;
 // Row controls share one width regardless of their component type. Stacked
 // fields and toolbar controls take their width from their own containers.
 const SETTINGS_ROW_CONTROL_WIDTH_PX: f32 =
-    nyaterm_ui::presentation::forms::SETTINGS_CONTROL_WIDTH_PX;
+    zzclawterm_ui::presentation::forms::SETTINGS_CONTROL_WIDTH_PX;
 
 impl NyaTermApp {
     pub(in crate::features) fn settings_view(
@@ -54,7 +54,7 @@ pub(super) fn settings_form_section_with_action(
     header_action: Option<gpui::AnyElement>,
     content: impl IntoElement,
 ) -> impl IntoElement {
-    nyaterm_ui::presentation::forms::settings_form_section_with_action_body(
+    zzclawterm_ui::presentation::forms::settings_form_section_with_action_body(
         palette,
         title,
         desc,
@@ -63,7 +63,7 @@ pub(super) fn settings_form_section_with_action(
     )
 }
 
-pub(super) use nyaterm_ui::presentation::forms::settings_preference_rows;
+pub(super) use zzclawterm_ui::presentation::forms::settings_preference_rows;
 
 pub(super) fn settings_preference_section(
     palette: ThemePalette,
@@ -81,13 +81,13 @@ pub(super) fn settings_preference_section_with_action(
     action: Option<gpui::AnyElement>,
     content: impl IntoElement,
 ) -> impl IntoElement {
-    nyaterm_ui::presentation::forms::settings_section_body(
+    zzclawterm_ui::presentation::forms::settings_section_body(
         palette,
         title.map(|title| div().child(title).into_any_element()),
         desc.map(SharedString::from),
         action,
         content.into_any_element(),
-        nyaterm_ui::presentation::forms::SettingsSectionStyle::Grouped,
+        zzclawterm_ui::presentation::forms::SettingsSectionStyle::Grouped,
     )
 }
 
@@ -98,9 +98,9 @@ pub(super) fn settings_preference_row(
     desc: Option<SharedString>,
     control: impl IntoElement,
 ) -> gpui::Div {
-    nyaterm_ui::presentation::forms::settings_preference_row_body(
+    zzclawterm_ui::presentation::forms::settings_preference_row_body(
         palette,
-        (content_width - 2. * nyaterm_ui::presentation::forms::SETTINGS_PREFERENCE_GROUP_INSET_PX)
+        (content_width - 2. * zzclawterm_ui::presentation::forms::SETTINGS_PREFERENCE_GROUP_INSET_PX)
             .max(0.),
         label.into(),
         desc,
@@ -117,9 +117,9 @@ pub(super) fn settings_preference_toggle_row(
     desc: Option<SharedString>,
     control: impl IntoElement,
 ) -> gpui::Div {
-    nyaterm_ui::presentation::forms::settings_preference_row_body(
+    zzclawterm_ui::presentation::forms::settings_preference_row_body(
         palette,
-        (content_width - 2. * nyaterm_ui::presentation::forms::SETTINGS_PREFERENCE_GROUP_INSET_PX)
+        (content_width - 2. * zzclawterm_ui::presentation::forms::SETTINGS_PREFERENCE_GROUP_INSET_PX)
             .max(0.),
         label.into(),
         desc,
@@ -169,7 +169,7 @@ pub(super) fn settings_form_row(
     desc: Option<SharedString>,
     control: impl IntoElement,
 ) -> gpui::Div {
-    nyaterm_ui::presentation::forms::settings_form_row_body(
+    zzclawterm_ui::presentation::forms::settings_form_row_body(
         palette,
         label.into(),
         desc,

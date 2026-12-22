@@ -6,8 +6,8 @@ use gpui::{
     KeyUpEvent, Keystroke, Modifiers, PlatformInput, Render, TestAppContext, Window, actions, div,
     point, prelude::*, px, size,
 };
-use nyaterm_core::test_support::TestTempDir;
-use nyaterm_remote_desktop::{
+use zzclawterm_core::test_support::TestTempDir;
+use zzclawterm_remote_desktop::{
     Framebuffer, RDP_FRAMEBUFFER_LIMITS, RdpSessionConfig, RemoteDesktopViewState, VncSessionConfig,
 };
 
@@ -49,7 +49,7 @@ impl Render for KeyboardFixture {
 #[test]
 fn focused_rdp_and_vnc_surfaces_keep_tab_and_shift_tab_out_of_local_navigation() {
     for protocol in ["rdp", "vnc", "vnc-view-only"] {
-        let root = TestTempDir::new("nyaterm-remote-tab");
+        let root = TestTempDir::new("zzclawterm-remote-tab");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "remote");
@@ -117,7 +117,7 @@ fn focused_rdp_and_vnc_surfaces_keep_tab_and_shift_tab_out_of_local_navigation()
                     )
                     .unwrap();
                 let session = app.remote_desktop.sessions.get_mut("remote").unwrap();
-                session.framebuffer = Some(crate::features::remote_desktop::state::frame_source::RemoteDesktopFrameSource::Rdp { width: 8, height: 8, id: nyaterm_remote_desktop::presentation::RemotePresentationId { epoch: 1, generation: 1, sequence: 1 } });
+                session.framebuffer = Some(crate::features::remote_desktop::state::frame_source::RemoteDesktopFrameSource::Rdp { width: 8, height: 8, id: zzclawterm_remote_desktop::presentation::RemotePresentationId { epoch: 1, generation: 1, sequence: 1 } });
                 session.texture = Some(texture);
             });
             KeyboardFixture {
@@ -149,7 +149,7 @@ fn focused_rdp_and_vnc_surfaces_keep_tab_and_shift_tab_out_of_local_navigation()
                         .key_down("tab", false))
                         .is_some_and(|event| matches!(
                             event,
-                            nyaterm_remote_desktop::RdpInputEvent::KeyDown { repeat: true, .. }
+                            zzclawterm_remote_desktop::RdpInputEvent::KeyDown { repeat: true, .. }
                         ))
                 );
             }

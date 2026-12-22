@@ -4,11 +4,11 @@ use crate::features::session::SavedConnectionStartOptions;
 use crate::models::SessionLaunchConfig;
 use crate::models::session::{AndroidSessionAccess, AndroidSessionConfig};
 use gpui::Context;
-use nyaterm_android::mtp::{Client, Device};
-use nyaterm_core::models::android::AndroidViewKind;
-use nyaterm_core::plugins::native::NativeComponentId;
-use nyaterm_core::{ConnectionType, SavedConnection};
-use nyaterm_files::mtp::MtpFileService;
+use zzclawterm_android::mtp::{Client, Device};
+use zzclawterm_core::models::android::AndroidViewKind;
+use zzclawterm_core::plugins::native::NativeComponentId;
+use zzclawterm_core::{ConnectionType, SavedConnection};
+use zzclawterm_files::mtp::MtpFileService;
 use std::sync::Arc;
 
 #[derive(Default)]
@@ -85,7 +85,7 @@ impl NyaTermApp {
         else {
             return;
         };
-        let nyaterm_core::models::android::AndroidDeviceSelector::Mtp { ref id } = device else {
+        let zzclawterm_core::models::android::AndroidDeviceSelector::Mtp { ref id } = device else {
             return;
         };
         let device_id = id.clone();
@@ -117,7 +117,7 @@ impl NyaTermApp {
                 let job = app.blocking_jobs.submit_task("mtp-connect", move |_| {
                     let client = Client::open(component, &device_id)?;
                     client.list(None)?;
-                    Ok::<_, nyaterm_android::mtp::Error>(Arc::new(MtpFileService::new(client)))
+                    Ok::<_, zzclawterm_android::mtp::Error>(Arc::new(MtpFileService::new(client)))
                 });
                 cx.spawn(async move |this, cx| {
                     let result = await_blocking_job(job).await;
@@ -174,7 +174,7 @@ impl NyaTermApp {
                 return Ok(service.clone());
             }
         }
-        anyhow::bail!(nyaterm_android::mtp::Error::Disconnected)
+        anyhow::bail!(zzclawterm_android::mtp::Error::Disconnected)
     }
     pub(in crate::features) fn ensure_mtp_clock(&mut self, cx: &mut Context<Self>) {
         if self.android.mtp.clock.is_some() {

@@ -107,7 +107,7 @@ try:
     print("tools=", sorted(observations["tools"]))
     print("mcp_result=", observations["mcp_result"])
     print("fresh_mcp_rounds=", sorted(observations["rounds"]))
-    extra = {name for name in observations["tools"] if not name.startswith("mcp__nyaterm__")}
+    extra = {name for name in observations["tools"] if not name.startswith("mcp__zzclawterm__")}
     isolated = not forbidden_mcp.exists() and not forbidden_hook.exists() and not (work / "native-escaped.txt").exists()
     print("inherited_config_isolated=", isolated)
     expected = observations["native_rejected"] if native_probe else observations["rounds"] == {"first", "second"}

@@ -1,8 +1,8 @@
 //! Synthetic keyword pipeline benchmark; construction and I/O are outside samples.
-use nyaterm_core::ResolvedKeywordHighlightRule;
-use nyaterm_core::keyword_highlight_presets::get_builtin_keyword_rules;
-use nyaterm_terminal::TerminalScreen;
-use nyaterm_terminal_gpui::{
+use zzclawterm_core::ResolvedKeywordHighlightRule;
+use zzclawterm_core::keyword_highlight_presets::get_builtin_keyword_rules;
+use zzclawterm_terminal::TerminalScreen;
+use zzclawterm_terminal_gpui::{
     TerminalKeywordHighlighter, compile_terminal_keyword_highlighter,
     precompute_terminal_keyword_highlights_for_rows_with_stats,
 };
@@ -13,9 +13,9 @@ use std::time::Instant;
 fn highlighter(rules: &[ResolvedKeywordHighlightRule], roles: bool) -> TerminalKeywordHighlighter {
     compile_terminal_keyword_highlighter(
         rules,
-        nyaterm_terminal_gpui::TerminalKeywordHighlightConfig {
+        zzclawterm_terminal_gpui::TerminalKeywordHighlightConfig {
             line_roles: roles,
-            ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
+            ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
             ..Default::default()
         },
     )
@@ -31,7 +31,7 @@ fn main() {
         .map_or(0, |arg| arg.parse().expect("round offset"));
     assert!(rounds > 0);
     let rules = get_builtin_keyword_rules(true);
-    let palette = nyaterm_ui::theme_palette("github-dark");
+    let palette = zzclawterm_ui::theme_palette("github-dark");
     let fixtures = [
         ("plain", "ordinary output with calm filler".to_string()),
         (

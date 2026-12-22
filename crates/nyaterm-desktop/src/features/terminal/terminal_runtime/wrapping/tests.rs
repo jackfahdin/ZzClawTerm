@@ -1,5 +1,5 @@
 use gpui::{Context, TestAppContext};
-use nyaterm_core::models::settings::TerminalWrapMode;
+use zzclawterm_core::models::settings::TerminalWrapMode;
 
 use crate::features::NyaTermApp;
 use crate::features::test_support::app_with_visible_local_session;
@@ -26,7 +26,7 @@ fn finish_frames(app: &mut NyaTermApp, cx: &mut Context<NyaTermApp>) {
 #[test]
 fn wrap_preview_replaces_idle_live_and_history_frames_and_cancel_restores_them() {
     for offset in [0, 80] {
-        let dir = TestConfigDir::new("nyaterm-wrap-preview");
+        let dir = TestConfigDir::new("zzclawterm-wrap-preview");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
@@ -110,7 +110,7 @@ fn wrap_preview_replaces_idle_live_and_history_frames_and_cancel_restores_them()
 
 #[test]
 fn wrap_reload_updates_worker_and_same_mode_is_noop() {
-    let dir = TestConfigDir::new("nyaterm-wrap-reload");
+    let dir = TestConfigDir::new("zzclawterm-wrap-reload");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
@@ -138,7 +138,7 @@ fn wrap_reload_updates_worker_and_same_mode_is_noop() {
 
 #[test]
 fn wrap_change_in_a_hidden_tab_refreshes_when_shown_without_output() {
-    let dir = TestConfigDir::new("nyaterm-hidden-wrap");
+    let dir = TestConfigDir::new("zzclawterm-hidden-wrap");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");

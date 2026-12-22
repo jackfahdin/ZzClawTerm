@@ -11,12 +11,12 @@ use gpui::{
     NativeOverlayInput, ParentElement as _, Pixels, Render, Styled as _, Window, WindowBounds,
     WindowOptions, canvas, div, native_overlay, px, rgb, size,
 };
-use nyaterm_core::{AppRuntime, ConnectionType};
-use nyaterm_remote_desktop::{
+use zzclawterm_core::{AppRuntime, ConnectionType};
+use zzclawterm_remote_desktop::{
     RdpBackend, RdpClipboardConfig, RdpDisplayConfig, RdpReconnectConfig, RdpSessionConfig,
     parse_rdp_certificate_policy, parse_rdp_clipboard_mode,
 };
-use nyaterm_windows_rdp::{
+use zzclawterm_windows_rdp::{
     NativeRdpEventKind, NativeRdpHost, Viewport, lifecycle::NativeRdpLifecycle, maintain_retired,
 };
 use raw_window_handle::{HasWindowHandle as _, RawWindowHandle};
@@ -174,7 +174,7 @@ impl Render for Smoke {
 /// backend or recording plaintext credentials in files, command lines or logs.
 fn saved_config(name: &str) -> Result<RdpSessionConfig> {
     let runtime = AppRuntime::resolve()?;
-    let store = nyaterm_store::ConnectionStore::open_with_portable_key_path(
+    let store = zzclawterm_store::ConnectionStore::open_with_portable_key_path(
         runtime.config_dir(),
         runtime.portable_key_path().map(ToOwned::to_owned),
     )?;
@@ -286,7 +286,7 @@ pub fn run() -> Result<()> {
                 let now = Instant::now();
                 if !close && !initialized && let Some(rect) = rect {
                     initialized = true;
-                    if config.display.mode == nyaterm_remote_desktop::RdpDisplayMode::FitWindow {
+                    if config.display.mode == zzclawterm_remote_desktop::RdpDisplayMode::FitWindow {
                         config.display.width = (rect.width as u32).clamp(200, 8192) & !1;
                         config.display.height = (rect.height as u32).clamp(200, 8192) & !1;
                         config.display.desktop_scale_factor = rect.scale;
@@ -329,7 +329,7 @@ pub fn run() -> Result<()> {
                 }
                 let abandoned = maintain_retired(now);
                 if abandoned != 0 { eprintln!("Native smoke retained {abandoned} unsafe-to-release host(s)"); }
-                if close && host.is_none() && nyaterm_windows_rdp::retired_count() == 0 { cx.update(|cx| cx.quit()); break; }
+                if close && host.is_none() && zzclawterm_windows_rdp::retired_count() == 0 { cx.update(|cx| cx.quit()); break; }
             }
         }).detach();
         cx.activate(true);

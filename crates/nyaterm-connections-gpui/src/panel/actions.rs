@@ -1,8 +1,8 @@
 //! Typed interactions; the desktop validates targets and owns all effects.
 use crate::panel::ConnectionPanel;
 use gpui::{App, FocusHandle, KeyDownEvent, WeakEntity, Window};
-use nyaterm_core::connection_tree::MoveRequest;
-use nyaterm_ui::NyaMenuItem;
+use zzclawterm_core::connection_tree::MoveRequest;
+use zzclawterm_ui::NyaMenuItem;
 use std::{collections::HashSet, rc::Rc};
 
 pub type ConnectionPanelHandler = Rc<dyn Fn(ConnectionPanelAction, Option<&mut Window>, &mut App)>;

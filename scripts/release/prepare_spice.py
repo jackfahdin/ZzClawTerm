@@ -329,7 +329,7 @@ def main() -> None:
         lock = {"schema": 1, "targets": {target: refresh_windows_target(target) for target in WINDOWS_TARGETS}}
         LOCK_PATH.write_text(json.dumps(lock, indent=2) + "\n", encoding="utf-8")
     elif args.write_portable_contract:
-        contract = ROOT / "crates/nyaterm-core/src/packaging/windows-portable.json"
+        contract = ROOT / "crates/zzclawterm-core/src/packaging/windows-portable.json"
         data = json.loads(contract.read_text(encoding="utf-8"))
         inventories = {}
         for target in WINDOWS_TARGETS:
@@ -337,8 +337,8 @@ def main() -> None:
             manifest = verify_runtime(runtime, target)
             inventories[target] = sorted("spice/" + name for name in [*manifest["files"], "SOURCE.json"])
         data["spice_files"] = inventories
-        if "nyaterm-spice-helper.exe" not in data["helper_files"]:
-            data["helper_files"].append("nyaterm-spice-helper.exe")
+        if "zzclawterm-spice-helper.exe" not in data["helper_files"]:
+            data["helper_files"].append("zzclawterm-spice-helper.exe")
         contract.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
     else:
         print("NYATERM_SPICE_RUNTIME=" + str(prepare(args.target)))

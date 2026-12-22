@@ -25,7 +25,7 @@ pub(in crate::features) use ai_jobs::ai_active_profile_drafts;
 pub(in crate::features) use helper_resolver::{
     McpHelperStatus, mcp_helper_status, resolve_mcp_helper,
 };
-pub(in crate::features) use nyaterm_core::ai::agent::is_agent_command_card;
+pub(in crate::features) use zzclawterm_core::ai::agent::is_agent_command_card;
 pub(in crate::features) use panel::{AI_COMPOSER_RESIZE_HANDLE_ID, AiPanel};
 pub(in crate::features) use state::pending::AiPendingScope;
 pub(in crate::features) use state::{
@@ -34,9 +34,9 @@ pub(in crate::features) use state::{
 };
 
 pub(in crate::features) fn reasoning_effort_label(
-    effort: &nyaterm_core::AiReasoningEffort,
+    effort: &zzclawterm_core::AiReasoningEffort,
 ) -> String {
-    use nyaterm_core::AiReasoningEffort;
+    use zzclawterm_core::AiReasoningEffort;
     let key = match effort {
         AiReasoningEffort::Auto => "ai.reasoningEffort.auto",
         AiReasoningEffort::None => "ai.reasoningEffort.none",

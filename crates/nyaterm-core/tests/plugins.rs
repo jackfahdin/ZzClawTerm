@@ -1,10 +1,10 @@
-use nyaterm_core::plugins::invocation::{
+use zzclawterm_core::plugins::invocation::{
     ActionInput, ActionResult, ParameterValue, validate_result,
 };
-use nyaterm_core::plugins::manifest::PluginManifest;
-use nyaterm_core::plugins::preferences::PluginPreferences;
-use nyaterm_core::plugins::template::{expand, validate_template};
-use nyaterm_core::plugins::{ErrorCode, validate_id, validate_resource_path};
+use zzclawterm_core::plugins::manifest::PluginManifest;
+use zzclawterm_core::plugins::preferences::PluginPreferences;
+use zzclawterm_core::plugins::template::{expand, validate_template};
+use zzclawterm_core::plugins::{ErrorCode, validate_id, validate_resource_path};
 
 const HOST: &str = "2.0.0-preview.4";
 const V2: &str = include_str!("fixtures/plugins/plugin-v2.toml");

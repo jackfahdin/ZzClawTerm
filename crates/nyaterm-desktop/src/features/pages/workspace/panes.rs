@@ -1,7 +1,7 @@
 use rust_i18n::t;
 
 use gpui::{Context, FontWeight, IntoElement, SharedString, div, prelude::*, px, relative, rgb};
-use nyaterm_ui::NyaButton;
+use zzclawterm_ui::NyaButton;
 
 use super::super::super::NyaTermApp;
 use crate::features::formatting::short_id;
@@ -41,14 +41,14 @@ impl NyaTermApp {
                     .text_center()
                     .child(
                         div()
-                            .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                             .font_weight(FontWeight(600.))
                             .text_color(rgb(palette.text))
                             .child(t!("tabCtx.reconnecting")),
                     )
                     .child(
                         div()
-                            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                             .text_color(rgb(palette.text_dimmed))
                             .child(detail),
                     ),
@@ -136,8 +136,8 @@ impl NyaTermApp {
         let android_view = matches!(
             self.android.kind(&session_id),
             Some(
-                nyaterm_core::models::android::AndroidViewKind::Files
-                    | nyaterm_core::models::android::AndroidViewKind::Screen
+                zzclawterm_core::models::android::AndroidViewKind::Files
+                    | zzclawterm_core::models::android::AndroidViewKind::Screen
             )
         );
         let terminal_view = !android_view
@@ -240,12 +240,12 @@ impl NyaTermApp {
                     .on_click(cx.listener(move |this, _, window, cx| {
                         this.activate_workspace_pane(focus_id.clone(), cx);
                         if this.android.kind(&focus_id)
-                            == Some(nyaterm_core::models::android::AndroidViewKind::Files)
+                            == Some(zzclawterm_core::models::android::AndroidViewKind::Files)
                         {
                             return;
                         }
                         if this.android.kind(&focus_id)
-                            == Some(nyaterm_core::models::android::AndroidViewKind::Screen)
+                            == Some(zzclawterm_core::models::android::AndroidViewKind::Screen)
                         {
                             this.focus_android_screen(&focus_id, window, cx);
                         } else if this.remote_desktop.is_session(&focus_id) {
@@ -345,7 +345,7 @@ mod tests {
         AppContext as _, Context, Entity, Hsla, IntoElement, ParentElement as _, Render,
         RenderImage, Styled as _, TestAppContext, VisualTestContext, Window, div, rgb,
     };
-    use nyaterm_core::test_support::TestTempDir;
+    use zzclawterm_core::test_support::TestTempDir;
 
     use crate::features::{NyaTermApp, test_support::app_with_visible_local_session};
 
@@ -387,7 +387,7 @@ mod tests {
 
     #[test]
     fn connecting_and_reconnecting_preserve_the_painted_workbench_background() {
-        let root = TestTempDir::new("nyaterm-workspace-background");
+        let root = TestTempDir::new("zzclawterm-workspace-background");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "s0");

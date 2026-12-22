@@ -22,7 +22,7 @@ and does not depend on Vulkan or that proprietary driver.
 | Main executable + three helpers | Highest required GLIBC version **2.30**; system interpreter; no RPATH; focal `ldd -r` resolved |
 | Private OpenGL runtime | **83 ELF libraries** audited; highest required GLIBC version **2.17**; required C++ libraries included; focal `ldd -r` resolved |
 | Runtime reproducibility | Full checksum-pinned preparation script executed from an empty project-local download cache |
-| Actual archive relocation | Extracted into a new temporary directory and launched using its own `start-nyaterm.sh` |
+| Actual archive relocation | Extracted into a new temporary directory and launched using its own `start-zzclawterm.sh` |
 | Graphics on focal | **Passed**: OpenGL/llvmpipe, Vulkan ICDs disabled, no NVIDIA device/driver; 1280×800 NyaTerm window and workbench screenshot inspected |
 | RDP/VNC lifecycle tests | **22 passed**, no skips or failures, release-profile binaries on focal |
 | ABI, EGL adapter and packaging/release Python tests | **65 passed**, **1 skipped** (Windows NSIS unavailable), no failures |
@@ -84,10 +84,10 @@ were unchanged. No Release, tag or attachment was published or modified.
 | Application, MCP, RDP and VNC executables | Highest required GLIBC **2.30** for each; focal ABI/SONAME/interpreter/RPATH and `ldd -r` gates passed |
 | Private OpenGL runtime | **83 ELF libraries** audited, highest required GLIBC **2.17**; used the existing checksum-pinned runtime cache |
 | Portable archive | Extracted into a new directory; rendered a 1280×800 workbench under Xvfb using llvmpipe, `backend=Gl`, `type=Cpu`; Vulkan ICDs disabled |
-| Real compatibility deb install | `dpkg -i` succeeded in a separate disposable focal container; `/usr/bin/nyaterm-compat` rendered a workbench as ordinary UID 1000 |
+| Real compatibility deb install | `dpkg -i` succeeded in a separate disposable focal container; `/usr/bin/zzclawterm-compat` rendered a workbench as ordinary UID 1000 |
 | Installed icon lookup and decoding | Ordinary-user GTK icon-theme lookup and GdkPixbuf decoding passed at **128, 256 and 512 pixels**; root:root / 0644 |
 | Install repair | Intentionally changed an installed icon to 0600; repeated `postinst configure` restored 0644 successfully |
-| X11 identity | Real application window reported `("nyaterm" "NyaTerm")`; native adapter regression tested stable and preview class/instance pairs against an Xvfb server |
+| X11 identity | Real application window reported `("zzclawterm" "NyaTerm")`; native adapter regression tested stable and preview class/instance pairs against an Xvfb server |
 | Helper lifecycle regression | **22 passed**, release-profile RDP/VNC helpers on focal |
 | Python scripts | **122 tests**, 114 passed and 8 platform/tool skips; focal Python 3.8 ABI/package suite **9 passed** |
 | Packaging regressions | Real dpkg archives checked for root ownership and readable icons, including restrictive source permissions, repeated configure, missing sizes, symlinks and unrelated-file preservation |
@@ -109,11 +109,11 @@ above still apply.
 - `cargo check --release --workspace --locked` 通过。
 - 严格 `cargo clippy --release --workspace --all-targets --locked -- -D warnings`
   通过（7 分 19 秒）。
-- 首轮全优化工作区测试在编译 `nyaterm-desktop` 测试目标时触及容器的
+- 首轮全优化工作区测试在编译 `zzclawterm-desktop` 测试目标时触及容器的
   16 GiB 内存上限；cgroup 记录 `oom_kill=1`，编译器收到 SIGKILL。
-- 后续采用 `-j1`，并仅将测试构建中 `nyaterm-desktop` 的优化级别设为 0；
+- 后续采用 `-j1`，并仅将测试构建中 `zzclawterm-desktop` 的优化级别设为 0；
   全量断言执行终态为 **4833 通过、154 失败、28 忽略**。失败集中在
-  `nyaterm-desktop --lib`（128 项）和 `nyaterm-ui --lib`（26 项），不能将
+  `zzclawterm-desktop --lib`（128 项）和 `zzclawterm-ui --lib`（26 项），不能将
   该次 release 配置试跑标记为通过。
 - 已核对锁定的 GPUI 源码：`VisualTestContext::debug_bounds()` 明确说明，
   未启用 `debug_assertions` 的构建不会记录调试选择器，因而返回 `None`。
@@ -143,8 +143,8 @@ Cargo 编译元数据确认 GPUI 为 `opt_level=1`、`debug_assertions=true`、
 | 复核内容 | 实际结果 |
 | --- | --- |
 | 弹窗层、密码输入、原生审批交互、资产菜单四项同名代表用例 | 原 release 二进制全部以 101 失败；标准调试二进制全部以 0 通过 |
-| `nyaterm-desktop --lib` 完整套件 | **2485 通过、0 失败、13 忽略** |
-| `nyaterm-ui --lib` 完整套件 | **145 通过、0 失败** |
+| `zzclawterm-desktop --lib` 完整套件 | **2485 通过、0 失败、13 忽略** |
+| `zzclawterm-ui --lib` 完整套件 | **145 通过、0 失败** |
 | 此前失败名称逐项对照 | 原先 **154／154** 项均在标准调试汇总日志中找到同名通过记录 |
 | 完整工作区标准调试汇总 | **4987 通过、0 失败、28 忽略**，退出码 0 |
 | 新增原生 X11 类名测试 | 从现有调试测试二进制直接在 Xvfb 下执行，**1 通过**，退出码 0 |
@@ -215,8 +215,8 @@ zsh／fish 时省略了推荐包，缺少 Fish history 使用的 pager。已验�
 | 可执行文件 ABI | 主程序、MCP、RDP、VNC 最高要求均为 **GLIBC 2.30**；解释器、SONAME、RPATH、GLIBCXX／CXXABI 与 focal `ldd -r` 审计通过 |
 | 私有 OpenGL | **83 个 ELF 库**审计通过，最高要求 **GLIBC 2.17**；使用原校验和锁定的运行库缓存并重新执行整理／EGL 适配层构建 |
 | 真实 tar | 新目录重新解压并以普通用户启动；绘制 1280×800 工作台，截图已检查；日志确认 llvmpipe／backend=Gl／type=Cpu，Vulkan ICD 禁用 |
-| 真实 deb | 独立一次性 focal 容器 `dpkg -i` 安装，普通 UID 1000 执行 `/usr/bin/nyaterm-compat` 绘制工作台，截图已检查 |
-| 实际窗口类名 | tar 和安装版均为 `("nyaterm", "NyaTerm")`，与 desktop 的 StartupWMClass 一致 |
+| 真实 deb | 独立一次性 focal 容器 `dpkg -i` 安装，普通 UID 1000 执行 `/usr/bin/zzclawterm-compat` 绘制工作台，截图已检查 |
+| 实际窗口类名 | tar 和安装版均为 `("zzclawterm", "NyaTerm")`，与 desktop 的 StartupWMClass 一致 |
 | 归档权限与图标 | tar 的 1339 个条目、deb 的 1363 个条目均为 root 元数据；目录 0755，常规数据 0644、可执行文件 0755；五种尺寸图标与仓库原 PNG 逐字节一致 |
 | 安装后图标与修复 | 普通用户 GTK 图标主题查找和 GdkPixbuf 解码 128／256／512 均通过；root:root／0644；主动改为 0600 后重复 postinst configure 两次成功修复 |
 | 优化版辅助进程 | RDP／VNC 生命周期回归 **22 通过**，无失败或忽略 |
@@ -247,7 +247,7 @@ Linux 环境运行；新上游基线的依赖升级也不属于本轮已测范�
 检查时用户兼容分支及 2.0.1 tag 仍指向该提交，上游 main 已推进至 `da26ec5f`；本轮聚焦
 启动方式，没有合入后来上游。应用 Rust 源码与 Cargo 清单／锁文件没有改动。
 
-默认 `./start-nyaterm.sh` 和新 deb 的 `nyaterm-compat` 使用系统图形栈，不添加私有
+默认 `./start-zzclawterm.sh` 和新 deb 的 `zzclawterm-compat` 使用系统图形栈，不添加私有
 Mesa 路径、不强制 llvmpipe，也不禁用 Vulkan。锁定 GPUI 的适配器排序在用户／显示服务
 显式选择之后优先硬件设备，再比较图形后端；保留用户自定义的驱动环境变量。
 `--software` 或 `NYATERM_RENDERER=software` 显式选择原有私有 Mesa／llvmpipe CPU
@@ -260,9 +260,9 @@ Mesa 路径、不强制 llvmpipe，也不禁用 Vulkan。锁定 GPUI 的适配�
 | Python 全量脚本 | 158 项：**150 通过、8 项平台／工具跳过** |
 | focal Python 3.8 专项 | ABI／打包与启动器 **16 项全部通过** |
 | 默认 GPU 路径 | 记录型可执行文件验证默认／空模式、无私有运行库启动、系统驱动环境保留、参数含空格、CLI 覆盖、选项转义及退出码；默认没有注入七项软件渲染环境变量 |
-| 安装版入口 | 实际安装新 deb 后，以普通 UID 1000 调用 `/usr/bin/nyaterm-compat`；使用临时记录型可执行文件验证 GPU 默认及 `--software` 选择，随后恢复原 ELF 并确认其 SHA-256 未变 |
-| tar 软件回退 | 实际新 tar 解压后执行 `start-nyaterm.sh --software`，普通用户在 focal Xvfb 绘制工作台，截图已检查；日志为 llvmpipe／backend=Gl／type=Cpu，实际 WM_CLASS 为 ("nyaterm", "NyaTerm") |
-| deb 软件回退 | 新 deb 独立安装，普通用户执行 `nyaterm-compat --software` 绘制工作台；128／256／512 图标主题查找与解码、重复 postinst 权限修复均通过 |
+| 安装版入口 | 实际安装新 deb 后，以普通 UID 1000 调用 `/usr/bin/zzclawterm-compat`；使用临时记录型可执行文件验证 GPU 默认及 `--software` 选择，随后恢复原 ELF 并确认其 SHA-256 未变 |
+| tar 软件回退 | 实际新 tar 解压后执行 `start-zzclawterm.sh --software`，普通用户在 focal Xvfb 绘制工作台，截图已检查；日志为 llvmpipe／backend=Gl／type=Cpu，实际 WM_CLASS 为 ("zzclawterm", "NyaTerm") |
+| deb 软件回退 | 新 deb 独立安装，普通用户执行 `zzclawterm-compat --software` 绘制工作台；128／256／512 图标主题查找与解码、重复 postinst 权限修复均通过 |
 | 实际包与 ABI | 四个 ELF 与已发布 2.0.1 二进制逐字节一致，重新执行 ABI 审计，各自最高 GLIBC 2.30；83 个私有库最高 GLIBC 2.17；归档 root 所有权、0755／0644 权限、五尺寸图标与 SHA-256 通过 |
 | 桌面动作与源码 | 实际 deb 的 desktop-file-validate 退出 0（只有原有 Categories 提示）；Shell 语法、actionlint、架构边界和差异空白检查通过 |
 
@@ -277,9 +277,9 @@ Mesa 路径、不强制 llvmpipe，也不禁用 Vulkan。锁定 GPUI 的适配�
 
 已发布的 `compat-glibc231-2.0.1` 仍保留 CPU 默认，其 Release／tag／附件 ID、大小和
 SHA-256 已重新读取，保持不变。本轮只提交本地源码，不推送、发布或替换附件。
-旧便携包可先直接执行 `./nyaterm` 使用系统驱动；就地部署本修改仅需关闭应用、备份并
-以 0755 替换 `start-nyaterm.sh`，保留原二进制、`opengl/` 与 `data/`。安装版对应文件为
-`/opt/nyaterm-compat/start-nyaterm.sh`，桌面回退动作由新 deb 提供。
+旧便携包可先直接执行 `./zzclawterm` 使用系统驱动；就地部署本修改仅需关闭应用、备份并
+以 0755 替换 `start-zzclawterm.sh`，保留原二进制、`opengl/` 与 `data/`。安装版对应文件为
+`/opt/zzclawterm-compat/start-zzclawterm.sh`，桌面回退动作由新 deb 提供。
 
 
 ## 上游再次同步与 GPU 默认兼容修订版（2026-11-04）
@@ -314,10 +314,10 @@ SHA-256 已重新读取，保持不变。本轮只提交本地源码，不推送
 | 锁定依赖优化构建 | Ubuntu 20.04、glibc 2.31、Rust 1.99.1、普通 UID 1000、`CARGO_BUILD_JOBS=2`；四个默认发行程序构建成功，用时 **13m53s**，未发生 OOM |
 | 发行程序 ABI | 主程序、MCP、RDP、VNC 最高均为 **GLIBC 2.30**；解释器、SONAME、RPATH、GLIBCXX／CXXABI 和 focal `ldd -r` 门禁通过 |
 | 私有 OpenGL | **83 个 ELF 库**，最高要求 **GLIBC 2.17**；复用校验和锁定下载缓存，重新执行运行库整理和 EGL 适配层构建 |
-| 真实 tar 软件回退 | 新目录解压本轮归档，以普通用户运行 `start-nyaterm.sh --software`，绘制 1280×800 工作台并检查截图；llvmpipe／`backend=Gl`／`type=Cpu`，Vulkan ICD 禁用 |
-| 真实 deb 软件回退 | 独立一次性 focal 容器安装，普通 UID 1000 运行 `nyaterm-compat --software` 绘制工作台并检查截图；同为软件 OpenGL |
+| 真实 tar 软件回退 | 新目录解压本轮归档，以普通用户运行 `start-zzclawterm.sh --software`，绘制 1280×800 工作台并检查截图；llvmpipe／`backend=Gl`／`type=Cpu`，Vulkan ICD 禁用 |
+| 真实 deb 软件回退 | 独立一次性 focal 容器安装，普通 UID 1000 运行 `zzclawterm-compat --software` 绘制工作台并检查截图；同为软件 OpenGL |
 | GPU 默认契约 | 启动器回归和真实安装入口的记录型可执行文件确认：参数原样转发、默认不注入七项软件渲染变量；随后恢复真实 ELF 并确认 SHA-256 不变 |
-| 窗口身份 | 实际 tar／deb 均为 `("nyaterm", "NyaTerm")`，与 `StartupWMClass=NyaTerm` 一致；实际 desktop 通过 `desktop-file-validate`，含显式 CPU 软件渲染动作 |
+| 窗口身份 | 实际 tar／deb 均为 `("zzclawterm", "NyaTerm")`，与 `StartupWMClass=NyaTerm` 一致；实际 desktop 通过 `desktop-file-validate`，含显式 CPU 软件渲染动作 |
 | 归档、权限、图标 | tar **1339** 条目、deb **1363** 条目检查 root 元数据、目录／可执行文件 0755 与数据 0644；32／64／128／256／512 图标与原 PNG 逐字节一致 |
 | 安装图标 | 普通用户 GTK 主题查找和 GdkPixbuf 解码 128／256／512 均通过，root:root／0644；主动改为 0600 后重复 `postinst configure` 两次修复成功 |
 | 实际发行助手生命周期 | 直接复用本轮缓存测试二进制，调用与包内逐字节一致的正式 RDP／VNC 可执行文件，**22 通过、0 失败**；前后 SHA-256 相同 |
@@ -325,7 +325,7 @@ SHA-256 已重新读取，保持不变。本轮只提交本地源码，不推送
 
 制品复核首轮发现测试命令会改写共享 target 目录中的两个 helper 输出：正式发行包内
 RDP／VNC 摘要分别以 `f0b7197f826c`／`6c322b30bdf2` 开头，而
-`cargo test -p nyaterm-rdp-helper -p nyaterm-vnc-helper --test lifecycle` 后目录输出变为
+`cargo test -p zzclawterm-rdp-helper -p zzclawterm-vnc-helper --test lifecycle` 后目录输出变为
 `3e4b41ac6d3d`／`4202723e8e41`。Cargo 指纹证据确认两组同为 release、helper 的
 features 均为空，但依赖图指纹不同。没有修改源码或归档；重新执行原正式构建命令，
 缓存命中用时 0.77 秒，四个 ELF 全部恢复为包内哈希，之后完整制品审计通过。
@@ -372,7 +372,7 @@ Checks after the upstream merge:
 | --- | --- |
 | Focal ABI, packaging, cache and launcher suites; native package and verifier suites | 73 tests run, 72 passed, 1 skipped (NSIS unavailable), WSL Linux / Python 3.12 |
 | Real dependency scanner regression | A compiled C++ helper contributes `libstdc++6` even when the application fixture does not need it |
-| Default installed/portable runtime paths | 5 passed, Windows / Rust 1.99.0, `cargo test -p nyaterm-core --lib runtime::tests --offline` |
+| Default installed/portable runtime paths | 5 passed, Windows / Rust 1.99.0, `cargo test -p zzclawterm-core --lib runtime::tests --offline` |
 | Compatibility installed/portable paths | Same 5 passed with `NYATERM_LINUX_COMPAT=glibc231` and the compatibility `NYATERM_PACKAGE_MANAGER` value |
 | Packaging policy normalization; MCP discovery | 1 + 1 passed with the compatibility build variables, package-specific offline tests |
 | Formatting / architecture | `cargo fmt --all -- --check` and `python scripts/ci/check_architecture.py` passed; one upstream zmodem expression was reformatted |

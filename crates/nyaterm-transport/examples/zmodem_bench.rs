@@ -2,7 +2,7 @@
 use std::collections::VecDeque;
 use std::time::Instant;
 
-use nyaterm_transport::zmodem::{
+use zzclawterm_transport::zmodem::{
     ZmodemAction, ZmodemDirection, ZmodemEvent, ZmodemTransfer, ZmodemTransferOptions,
 };
 use sha2::{Digest, Sha256};
@@ -165,8 +165,8 @@ fn runtime_bench(
         !download || reply_delay_ms == 0,
         "--reply-delay-ms applies only to upload receiver responses"
     );
-    use nyaterm_transport::zmodem::runtime::ZmodemRuntime;
-    use nyaterm_transport::{SessionManager, TelnetSessionConfig};
+    use zzclawterm_transport::zmodem::runtime::ZmodemRuntime;
+    use zzclawterm_transport::{SessionManager, TelnetSessionConfig};
     use std::io::{Read, Write};
     use std::net::TcpListener;
     use std::sync::Arc;

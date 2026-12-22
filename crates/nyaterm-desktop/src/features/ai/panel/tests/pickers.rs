@@ -47,7 +47,7 @@ impl Render for ModelMenuDividerHost {
 
 #[test]
 fn model_menu_owns_pointer_above_deferred_dividers() {
-    let root = TestConfigDir::new("nyaterm-ai-model-menu-divider");
+    let root = TestConfigDir::new("zzclawterm-ai-model-menu-divider");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = compact_app(&mut cx, root.path());
@@ -127,7 +127,7 @@ fn model_menu_owns_pointer_above_deferred_dividers() {
 
 #[test]
 fn model_search_indexes_only_models_and_does_not_filter_reasoning() {
-    let root = TestConfigDir::new("nyaterm-ai-independent-pickers");
+    let root = TestConfigDir::new("zzclawterm-ai-independent-pickers");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, vcx) = super::compact_host(&mut cx, root.path());
@@ -169,7 +169,7 @@ fn open_reasoning(app: &Entity<NyaTermApp>, vcx: &mut VisualTestContext) {
 
 #[test]
 fn reasoning_picker_accepts_keyboard_and_closes_when_model_picker_opens() {
-    let root = TestConfigDir::new("nyaterm-ai-reasoning-picker");
+    let root = TestConfigDir::new("zzclawterm-ai-reasoning-picker");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, vcx) = super::compact_host(&mut cx, root.path());
@@ -190,7 +190,7 @@ fn reasoning_picker_accepts_keyboard_and_closes_when_model_picker_opens() {
             .settings_config()
             .default_reasoning_effort
             .clone()),
-        nyaterm_core::AiReasoningEffort::Auto
+        zzclawterm_core::AiReasoningEffort::Auto
     );
     vcx.simulate_keystrokes("escape");
     compact_draw(&app, vcx);
@@ -217,18 +217,18 @@ fn reasoning_picker_accepts_keyboard_and_closes_when_model_picker_opens() {
 #[test]
 fn composer_menus_follow_their_controls_and_fit_all_width_tiers() {
     for width in [260., 280., 309., 360., 480., 600., 720.] {
-        let root = TestConfigDir::new("nyaterm-ai-composer-widths");
+        let root = TestConfigDir::new("zzclawterm-ai-composer-widths");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let (app, vcx) = super::sized_host(&mut cx, root.path(), width);
         vcx.update(|_, cx| {
             app.update(cx, |app, cx| {
                 app.set_ai_run_mode(
-                    nyaterm_core::AiMode::Agent,
-                    nyaterm_core::AiAgentKind::Nyaterm,
+                    zzclawterm_core::AiMode::Agent,
+                    zzclawterm_core::AiAgentKind::ZzClawTerm,
                     cx,
                 );
-                app.set_ai_command_mode(nyaterm_core::AgentCommandExecutionMode::Auto, cx);
+                app.set_ai_command_mode(zzclawterm_core::AgentCommandExecutionMode::Auto, cx);
             })
         });
         compact_draw(&app, vcx);
@@ -293,7 +293,7 @@ fn composer_menus_follow_their_controls_and_fit_all_width_tiers() {
 
 #[test]
 fn short_model_name_sits_next_to_send_without_filling_the_toolbar() {
-    let root = TestConfigDir::new("nyaterm-ai-short-model");
+    let root = TestConfigDir::new("zzclawterm-ai-short-model");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, vcx) = super::sized_host(&mut cx, root.path(), 720.);
@@ -311,7 +311,7 @@ fn short_model_name_sits_next_to_send_without_filling_the_toolbar() {
 
 #[test]
 fn reasoning_drag_only_commits_on_release_and_reset_restores_auto() {
-    let root = TestConfigDir::new("nyaterm-ai-reasoning-release");
+    let root = TestConfigDir::new("zzclawterm-ai-reasoning-release");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, vcx) = super::compact_host(&mut cx, root.path());
@@ -326,7 +326,7 @@ fn reasoning_drag_only_commits_on_release_and_reset_restores_auto() {
             .settings_config()
             .default_reasoning_effort
             .clone()),
-        nyaterm_core::AiReasoningEffort::Auto
+        zzclawterm_core::AiReasoningEffort::Auto
     );
     vcx.simulate_mouse_up(end, MouseButton::Left, Modifiers::default());
     compact_draw(&app, vcx);
@@ -346,13 +346,13 @@ fn reasoning_drag_only_commits_on_release_and_reset_restores_auto() {
             .settings_config()
             .default_reasoning_effort
             .clone()),
-        nyaterm_core::AiReasoningEffort::Auto
+        zzclawterm_core::AiReasoningEffort::Auto
     );
 }
 
 #[test]
 fn models_with_no_configurable_effort_hide_the_reasoning_control() {
-    let root = TestConfigDir::new("nyaterm-ai-auto-only");
+    let root = TestConfigDir::new("zzclawterm-ai-auto-only");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, vcx) = super::compact_host(&mut cx, root.path());
@@ -389,7 +389,7 @@ fn focus_prompt(app: &Entity<NyaTermApp>, vcx: &mut VisualTestContext, text: &st
 
 #[test]
 fn session_button_preserves_draft_and_reopens_a_dismissed_query() {
-    let root = TestConfigDir::new("nyaterm-session-button");
+    let root = TestConfigDir::new("zzclawterm-session-button");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, vcx) = compact_host(&mut cx, root.path());
@@ -416,14 +416,14 @@ fn session_button_preserves_draft_and_reopens_a_dismissed_query() {
 
 #[test]
 fn narrow_composer_keeps_permissions_and_send_visible_with_a_long_model_name() {
-    use nyaterm_core::{AgentCommandExecutionMode, AiAgentKind, AiMode};
+    use zzclawterm_core::{AgentCommandExecutionMode, AiAgentKind, AiMode};
 
-    let root = TestConfigDir::new("nyaterm-narrow-permissions");
+    let root = TestConfigDir::new("zzclawterm-narrow-permissions");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, vcx) = super::sized_host(&mut cx, root.path(), 260.);
     app.update(vcx, |app, cx| {
-        app.set_ai_run_mode(AiMode::Agent, AiAgentKind::Nyaterm, cx)
+        app.set_ai_run_mode(AiMode::Agent, AiAgentKind::ZzClawTerm, cx)
     });
     compact_draw(&app, vcx);
     for (mode, font_size) in [
@@ -451,15 +451,15 @@ fn narrow_composer_keeps_permissions_and_send_visible_with_a_long_model_name() {
 
 #[test]
 fn skill_picker_arrows_wrap_and_enter_or_tab_completes_without_sending() {
-    use nyaterm_core::{AiAgentKind, AiMode, ai::skills::Skill};
+    use zzclawterm_core::{AiAgentKind, AiMode, ai::skills::Skill};
 
-    let root = TestConfigDir::new("nyaterm-skill-picker-keys");
+    let root = TestConfigDir::new("zzclawterm-skill-picker-keys");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, vcx) = compact_host(&mut cx, root.path());
     app.update(vcx, |app, _| {
         app.ai
-            .set_chat_run_mode(AiMode::Agent, AiAgentKind::Nyaterm);
+            .set_chat_run_mode(AiMode::Agent, AiAgentKind::ZzClawTerm);
         app.ai.skills.set_test_catalog(vec![
             Skill::parse("---\nname: alpha\ndescription: first\n---\nsteps").unwrap(),
             Skill::parse("---\nname: beta\ndescription: second\n---\nsteps").unwrap(),
@@ -491,13 +491,13 @@ fn skill_picker_arrows_wrap_and_enter_or_tab_completes_without_sending() {
 
 #[test]
 fn note_picker_tab_attaches_highlighted_note_and_closed_picker_allows_caret_movement() {
-    let root = TestConfigDir::new("nyaterm-note-picker-keys");
+    let root = TestConfigDir::new("zzclawterm-note-picker-keys");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, vcx) = compact_host(&mut cx, root.path());
     app.update(vcx, |app, _| {
         for (index, name) in ["first", "second"].into_iter().enumerate() {
-            app.notes.upsert_note(nyaterm_core::NoteSummary {
+            app.notes.upsert_note(zzclawterm_core::NoteSummary {
                 id: name.into(),
                 title: name.into(),
                 parent_id: None,
@@ -532,7 +532,7 @@ fn note_picker_tab_attaches_highlighted_note_and_closed_picker_allows_caret_move
 fn session_picker_enter_selects_the_session_highlighted_by_down() {
     use crate::models::{SessionLaunchConfig, SessionRuntimeMetadata};
 
-    let root = TestConfigDir::new("nyaterm-session-picker-keys");
+    let root = TestConfigDir::new("zzclawterm-session-picker-keys");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, vcx) = compact_host(&mut cx, root.path());
@@ -547,7 +547,7 @@ fn session_picker_enter_selects_the_session_highlighted_by_down() {
                     ssh_config: None,
                     ssh_multiplex_key: None,
                     source_connection_id: None,
-                    ai_execution_profile: nyaterm_core::AiExecutionProfile::Posix,
+                    ai_execution_profile: zzclawterm_core::AiExecutionProfile::Posix,
                     launch_config: SessionLaunchConfig::Local(Default::default()),
                     disconnected: false,
                 },

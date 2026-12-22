@@ -1,13 +1,13 @@
 use std::collections::BTreeMap;
 
-use nyaterm_core::sync_schema::keybindings::KeybindingPlatform;
-use nyaterm_core::sync_schema::secrets::EncryptedSecretValue;
-use nyaterm_core::sync_schema::selection::{CloudSyncCategory, CloudSyncSelection};
-use nyaterm_core::sync_schema::{
+use zzclawterm_core::sync_schema::keybindings::KeybindingPlatform;
+use zzclawterm_core::sync_schema::secrets::EncryptedSecretValue;
+use zzclawterm_core::sync_schema::selection::{CloudSyncCategory, CloudSyncSelection};
+use zzclawterm_core::sync_schema::{
     SyncFieldId, SyncProjection, SyncValues, encryption, project_entities,
 };
-use nyaterm_sync::application::SyncApplication;
-use nyaterm_sync::engine::digest;
+use zzclawterm_sync::application::SyncApplication;
+use zzclawterm_sync::engine::digest;
 use redb::{ReadableTable, TableDefinition};
 use serde_json::Value;
 use uuid::Uuid;
@@ -69,7 +69,7 @@ impl ConnectionStore {
         values: &SyncValues,
         device_id: &str,
         app_version: &str,
-    ) -> Result<nyaterm_core::RawPortableSnapshot, StorageError> {
+    ) -> Result<zzclawterm_core::RawPortableSnapshot, StorageError> {
         let source = self.v4_entities()?;
         let mut entities = source
             .iter()
@@ -78,14 +78,14 @@ impl ConnectionStore {
         reconstruct(
             &mut entities,
             values,
-            &nyaterm_core::sync_schema::FIXED_CLOUD_SYNC_SCOPE,
+            &zzclawterm_core::sync_schema::FIXED_CLOUD_SYNC_SCOPE,
         )?;
-        let mut snapshot = nyaterm_core::RawPortableSnapshot::sync(device_id, app_version);
+        let mut snapshot = zzclawterm_core::RawPortableSnapshot::sync(device_id, app_version);
         snapshot.entities = entities
             .into_iter()
             .map(|(key, value)| (key, value.to_string()))
             .collect();
-        Ok(nyaterm_core::portable_snapshot::project_fixed_sync_snapshot(&snapshot)?)
+        Ok(zzclawterm_core::portable_snapshot::project_fixed_sync_snapshot(&snapshot)?)
     }
     pub fn load_selected_replica(
         &self,
@@ -276,7 +276,7 @@ impl ConnectionStore {
         &self,
         prepared: PreparedSelectedApply,
         password: &str,
-        macros: Option<&nyaterm_sync::terminal_macros::MacroSyncPlan>,
+        macros: Option<&zzclawterm_sync::terminal_macros::MacroSyncPlan>,
     ) -> Result<SelectedReplica, StorageError> {
         self.apply_selected_and_macros_observed(prepared, password, macros, |_| {})
     }
@@ -294,7 +294,7 @@ impl ConnectionStore {
         &self,
         mut prepared: PreparedSelectedApply,
         password: &str,
-        macros: Option<&nyaterm_sync::terminal_macros::MacroSyncPlan>,
+        macros: Option<&zzclawterm_sync::terminal_macros::MacroSyncPlan>,
         mut observe: impl FnMut(ApplyPoint),
     ) -> Result<SelectedReplica, StorageError> {
         prepared.plan.validate().map_err(|_| invalid())?;
@@ -466,10 +466,10 @@ mod tests {
     use super::super::super::ApplyPoint;
     use crate::sync_selection::PreparedSelectedApply;
     use crate::{ConnectionStore, StorageError};
-    use nyaterm_core::sync_schema::keybindings::KeybindingPlatform;
-    use nyaterm_core::sync_schema::selection::{CloudSyncCategory, CloudSyncSelection};
-    use nyaterm_core::test_support::TestTempDir;
-    use nyaterm_sync::selection::SelectionState;
+    use zzclawterm_core::sync_schema::keybindings::KeybindingPlatform;
+    use zzclawterm_core::sync_schema::selection::{CloudSyncCategory, CloudSyncSelection};
+    use zzclawterm_core::test_support::TestTempDir;
+    use zzclawterm_sync::selection::SelectionState;
     use redb::ReadableTable;
     use serde_json::json;
     use std::collections::HashMap;
@@ -534,7 +534,7 @@ mod tests {
 
     #[test]
     fn custom_and_disabled_keybindings_survive_backup_and_selected_cloud_sync() {
-        let dir = TestTempDir::new("nyaterm-keybinding-round-trip");
+        let dir = TestTempDir::new("zzclawterm-keybinding-round-trip");
         let source = ConnectionStore::open(dir.join("source")).unwrap();
         let target = ConnectionStore::open(dir.join("target")).unwrap();
         let bindings = HashMap::from([
@@ -576,8 +576,8 @@ mod tests {
 
     #[test]
     fn selected_business_and_causal_state_commit_together_and_survive_restart() {
-        let source_dir = TestTempDir::new("nyaterm-selected-atomic-source");
-        let target_dir = TestTempDir::new("nyaterm-selected-atomic-target");
+        let source_dir = TestTempDir::new("zzclawterm-selected-atomic-source");
+        let target_dir = TestTempDir::new("zzclawterm-selected-atomic-target");
         let source = ConnectionStore::open(source_dir.path()).unwrap();
         let target = ConnectionStore::open(target_dir.path()).unwrap();
         configure(&source);
@@ -654,7 +654,7 @@ mod tests {
 
     #[test]
     fn saving_a_new_selection_invalidates_a_prepared_apply() {
-        let dir = TestTempDir::new("nyaterm-selected-stale-plan");
+        let dir = TestTempDir::new("zzclawterm-selected-stale-plan");
         let store = ConnectionStore::open(dir.path()).unwrap();
         configure(&store);
         let prepared = incoming(&store, &store, selection());
@@ -676,7 +676,7 @@ mod tests {
     }
     #[test]
     fn deleting_totp_with_hotp_present_publishes_only_the_explicit_totp_deletion() {
-        let dir = TestTempDir::new("nyaterm-selected-totp-delete");
+        let dir = TestTempDir::new("zzclawterm-selected-totp-delete");
         let store = ConnectionStore::open(dir.path()).unwrap();
         store.save_master_password(Some("password")).unwrap();
         let selection = CloudSyncSelection::only(CloudSyncCategory::Totp);
@@ -738,7 +738,7 @@ mod tests {
                 .plan
                 .effective
                 .keys()
-                .filter_map(|key| nyaterm_core::sync_schema::SyncFieldId::from_key(key))
+                .filter_map(|key| zzclawterm_core::sync_schema::SyncFieldId::from_key(key))
                 .all(|field| field.resource.kind != "otp")
         );
         store.apply_selected_plan(deletion, "password").unwrap();

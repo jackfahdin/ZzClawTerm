@@ -107,7 +107,7 @@ Distribution patch:
 (SHA-256 `1180dcf5f86d63d73a00c9fe6f0e3f4298676b010e2ce55178f019c257a8ab3d`,
 embedded commit `d2e28809c673f914b49147ca3fa31e08b9e885d7`).
 
-Forks, both on `nyaterm` with rationale/tests in `NYATERM.md`:
+Forks, both on `zzclawterm` with rationale/tests in `NYATERM.md`:
 
 - <https://github.com/nyakang/ssh-key/commit/247bb1c34740be552e98482c9eb33c7191718125>
 - <https://github.com/nyakang/russh/commit/3d43008f171f95eab98942800be1b2e62569cd2e>

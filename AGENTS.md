@@ -13,35 +13,35 @@ must include explicit conversion logic and tests.
 
 ## Workspace Structure
 
-* `crates/nyaterm-app`: executable entry point, bundled assets, logging setup,
+* `crates/zzclawterm-app`: executable entry point, bundled assets, logging setup,
   and root-window creation.
-* `crates/nyaterm-core`: UI-independent domain models, parsing, policies, AI
+* `crates/zzclawterm-core`: UI-independent domain models, parsing, policies, AI
   settings/risk/provider logic, schema-neutral serialization and encryption
   contracts, command-completion fill planning and candidate merging, quick-command
   variable parsing/substitution, time-injected capability idempotency,
   and shared pure logic. Do not add GPUI
   dependencies here. Desktop authorizes and executes completion plans.
-* `crates/nyaterm-desktop`: GPUI application composition, `AppShell`,
+* `crates/zzclawterm-desktop`: GPUI application composition, `AppShell`,
   `NyaTermApp`, feature state, views, platform adapters, background-job
   coordination, service adapters, and GPUI Entity stores.
 * Presentation crates depend on core, ui and i18n, never desktop, store,
   transport, gpui-kit or another presentation crate, including tests:
-  * `nyaterm-remote-monitor-gpui`: Stats/GPU/NPU/Processes/Docker panel entities,
+  * `zzclawterm-remote-monitor-gpui`: Stats/GPU/NPU/Processes/Docker panel entities,
     immutable projections, chart geometry and polling clocks. May also depend
     on remote-ops. Desktop owns refresh jobs, caches, host-token validation
     against the current session and SSH lease, and deferred snapshot delivery.
-  * `nyaterm-file-browser-gpui`: file cells, path projections, transfer queue
+  * `zzclawterm-file-browser-gpui`: file cells, path projections, transfer queue
     presentation, transfer-browser row/tree/queue components and typed interactions,
     and preview components. May also depend on files and preview.
     Desktop owns panes, navigation, frozen operation targets and transfer jobs.
-  * `nyaterm-ai-gpui`: AI presentation contracts, layout, message/tool components,
+  * `zzclawterm-ai-gpui`: AI presentation contracts, layout, message/tool components,
     approval cards, and immutable transcript indexing/grouping/diff plans. May also
     depend on mcp-protocol for tool names. Desktop
     owns execution, approval validation, transcript scheduling and input entities.
-  * `nyaterm-notes-gpui`: note tree rows, visible-tree projection and editor
+  * `zzclawterm-notes-gpui`: note tree rows, visible-tree projection and editor
     presentation/formatting.
     Desktop owns document/input entities, 800ms autosave, conflicts and closing.
-  * `nyaterm-connections-gpui`: connection list panel, immutable snapshots,
+  * `zzclawterm-connections-gpui`: connection list panel, immutable snapshots,
     typed interactions, menus, drag presentation, connection details, secret-free editor
     option projections, batch field/layout metadata, and shared
     connection/batch editor presentation. Desktop owns catalogs, drafts, input
@@ -51,35 +51,35 @@ must include explicit conversion logic and tests.
     owns pure list projections, sorting, cache-key contracts and import summaries.
   The default-off remote-monitor `test-support` feature exposes only fixtures
   and observations needed by desktop integration tests.
-* `crates/nyaterm-executor`: UI-independent bounded blocking executor, cancellation,
+* `crates/zzclawterm-executor`: UI-independent bounded blocking executor, cancellation,
   task results, metrics and worker shutdown. No workspace or GPUI dependencies,
   including tests. Desktop owns executor instances, scheduling and shutdown coordination.
-* `crates/nyaterm-host-tools-gpui`: Ports/Services panel entities, presentation,
+* `crates/zzclawterm-host-tools-gpui`: Ports/Services panel entities, presentation,
   filtering, refresh clocks and task application. May depend on core, executor,
   i18n, remote-ops and ui; never desktop, store or gpui-kit directly, including tests.
   Desktop resolves hosts and SSH leases, pushes appearance and visibility, and
   presents confirmation requests. Its default-off `test-support` exposes only
   controlled fixtures and observations for integration tests.
-* `crates/nyaterm-i18n`: shared translation catalogs, locale normalization and
+* `crates/zzclawterm-i18n`: shared translation catalogs, locale normalization and
   one-time preload. No workspace dependencies, including tests. Desktop retains
   language settings and component-label updates, using the public rust-i18n
   backend bridge rather than compiling another catalog.
-* `crates/nyaterm-completion-runtime`: UI-independent completion worker, bounded
+* `crates/zzclawterm-completion-runtime`: UI-independent completion worker, bounded
   queue, history caches, user-spec loader and progressive result publication. Only core is allowed as a workspace
   dependency, including tests. Desktop injects the blocking history repository
   and event sink and owns persistence, approvals, settings and UI lifecycle.
-* `crates/nyaterm-automation-runtime`: UI-independent NyaScript parser, bounded
+* `crates/zzclawterm-automation-runtime`: UI-independent NyaScript parser, bounded
   interpreter, structured tasks and streaming output matching. Only core is
   allowed as a workspace dependency, including tests. Desktop injects connection,
   credential and terminal capabilities and owns input authorization and UI.
   Script source uses version 2 of the existing terminal-macro document envelope;
   version 1 macro behavior and opaque future-document preservation remain stable.
-* `crates/nyaterm-mcp-host`: UI-independent loopback MCP service, authentication,
+* `crates/zzclawterm-mcp-host`: UI-independent loopback MCP service, authentication,
   client identities, cancellation routing, and atomic discovery-file I/O. It may
   depend on core and mcp-protocol only among workspace crates. Desktop injects
   discovery permissions and owns approval, capability execution, configuration
   paths, generation registration, and ephemeral credential lifetime.
-* `crates/nyaterm-agent-client`: UI-independent ACP clients for Codex, Claude Code,
+* `crates/zzclawterm-agent-client`: UI-independent ACP clients for Codex, Claude Code,
   Gemini CLI, Antigravity CLI, OpenCode and custom agents, executable discovery,
   account/version/authentication probes, and owned child
   process trees and pipe readers. Only core is allowed as a workspace dependency,
@@ -88,71 +88,71 @@ must include explicit conversion logic and tests.
   ACP approval state. Generic ACP agents retain their own local tools; Codex and
   Claude retain their strict execution policies. The default-off `test-support`
   feature exposes only a deterministic test peer and controlled approval fixtures.
-* `crates/nyaterm-ai-client`: UI-independent native AI provider HTTP clients,
+* `crates/zzclawterm-ai-client`: UI-independent native AI provider HTTP clients,
   request and streaming-response adapters, model discovery, and proxy handling.
   Runtime/task ownership and AI feature orchestration remain in desktop.
-* `crates/nyaterm-preview`: UI-independent image/PDF decoding, text preview
+* `crates/zzclawterm-preview`: UI-independent image/PDF decoding, text preview
   parsing, delimited table ordering, pixel transformations and decoded-content contracts. Desktop owns
   fetching, job lifecycle, GPUI image conversion and preview caches. Its `icons`,
   `wallpaper` and `qr` modules own decoding; OTP URI interpretation stays in desktop.
-* `crates/nyaterm-translation-client`: UI-independent native translation HTTP
+* `crates/zzclawterm-translation-client`: UI-independent native translation HTTP
   clients and provider request/response adapters. Desktop owns translation
   tasks, settings persistence, credential state and presentation.
-* `crates/nyaterm-cloud-storage`: UI-independent native and OpenDAL cloud-storage
+* `crates/zzclawterm-cloud-storage`: UI-independent native and OpenDAL cloud-storage
   adapters, OAuth device authorization, token-refresh sinks, and HTTP I/O counters.
   Sync orchestration, caches, and credential persistence remain in desktop/store.
   Its default-off `test-support` feature exposes local fixtures only for tests.
-* `crates/nyaterm-updater`: UI-independent native update HTTP checks, signed
+* `crates/zzclawterm-updater`: UI-independent native update HTTP checks, signed
   downloads, typed download/package errors, installation preparation, helper execution, and portable recovery.
   Desktop owns update state, scheduling, close guards, and native progress UI;
   cancellation and helper progress execution are injected through callbacks.
-  These adapter crates may depend on `nyaterm-core`, but not GPUI, desktop,
+  These adapter crates may depend on `zzclawterm-core`, but not GPUI, desktop,
   store, other business crates, or each other, including in development dependencies.
-* `crates/nyaterm-browser`: UI-independent asynchronous helper supervision,
+* `crates/zzclawterm-browser`: UI-independent asynchronous helper supervision,
   bounded IPC queues, process-wide admission, watchdogs and ephemeral profile
   leases. It may depend on the pinned native protocol, never GPUI or desktop.
   Desktop owns tabs, credential resolution, component installation and presentation.
-  WebView2 lives in the independent Browser helper in `nyaterm-plugins`.
-* `crates/nyaterm-terminal`: terminal state machine, snapshots,
+  WebView2 lives in the independent Browser helper in `zzclawterm-plugins`.
+* `crates/zzclawterm-terminal`: terminal state machine, snapshots,
   control-sequence handling, encoding, and graphics protocols. It must remain
   independent of UI frameworks.
-* `crates/nyaterm-terminal-runtime`: UI-independent frame commands, parsing worker,
+* `crates/zzclawterm-terminal-runtime`: UI-independent frame commands, parsing worker,
   coalesced events, chunked search and transport session event bridge. Only core,
   terminal, transport and recording are allowed as workspace dependencies,
   including tests. Desktop owns visibility, event application, session/window
   ownership and shutdown scheduling. Transferred frame sessions are opaque;
   its default-off `test-support` feature exposes only integration fixtures.
-* `crates/nyaterm-terminal-gpui`: GPUI-specific terminal layout, input,
+* `crates/zzclawterm-terminal-gpui`: GPUI-specific terminal layout, input,
   highlighting (including request keys and viewport range planning), images, and
   painting. Its `scrollbar`, `decorations`, `gutter` and `ime`
   modules own reusable presentation; desktop retains drag/session routing,
   action-link cache selection and composition editing state.
-* `crates/nyaterm-et`: UI-independent Eternal Terminal protocol, authenticated
+* `crates/zzclawterm-et`: UI-independent Eternal Terminal protocol, authenticated
   recovery, bounded replay and byte-stream client. It has no workspace dependencies.
   Transport owns dialing, SSH bootstrap and worker lifetimes; desktop owns auxiliary
   SSH recovery and notices. Session credentials are memory-only.
-* `crates/nyaterm-mosh`: UI-independent authenticated Mosh UDP protocol, state synchronization, framebuffer and prediction engine, adapted from NyaMosh. It has no workspace dependencies. Transport owns SSH bootstrap and worker lifetimes; desktop owns auxiliary SSH recovery.
-* `crates/nyaterm-transport`: local PTY, SSH authentication and channels, Mosh, ET, Telnet,
+* `crates/zzclawterm-mosh`: UI-independent authenticated Mosh UDP protocol, state synchronization, framebuffer and prediction engine, adapted from NyaMosh. It has no workspace dependencies. Transport owns SSH bootstrap and worker lifetimes; desktop owns auxiliary SSH recovery.
+* `crates/zzclawterm-transport`: local PTY, SSH authentication and channels, Mosh, ET, Telnet,
   Serial, tunnels, session lifecycle, tmux, and transfer-protocol runtime. It
   exposes file-session probe injection and must not depend on the file,
   recording, or remote-operations crates.
-* `crates/nyaterm-files`: local and remote file services, SFTP and shell file
+* `crates/zzclawterm-files`: local and remote file services, SFTP and shell file
   backends, file revisions, path safety, listing/sort and navigation policies, and
   file-transfer policies, transfer path helpers and time-injected progress gating. Desktop owns listing caches and navigation state. Its
   `external_edit` module owns private workspaces and blocking file watching;
   desktop injects platform permissions and owns editor/upload orchestration.
-* `crates/nyaterm-remote-ops`: system metrics, process management, Docker, and
+* `crates/zzclawterm-remote-ops`: system metrics, process management, Docker, and
   GPU/NPU operations over transport execution APIs. Docker state is shared by
   the desktop SSH connection lease, not owned by transport. Its `query` module
   owns process/Docker/accelerator matching and ordering; desktop owns query caches.
-* `crates/nyaterm-recording`: recording, transcripts, rotation, and terminal
+* `crates/zzclawterm-recording`: recording, transcripts, rotation, and terminal
   history search over the core and terminal contracts. Its `pipeline` module
   owns the recording writer, bounded queues, and coalesced events; desktop owns
   lifecycle coordination. Its default-off `test-support` feature exposes only
   cross-crate test helpers.
 * These four crates remain independent of GPUI and desktop presentation types;
   the three business crates must not depend on each other.
-* `crates/nyaterm-ui`: shared GPUI theme tokens, the `gpui-kit`
+* `crates/zzclawterm-ui`: shared GPUI theme tokens, the `gpui-kit`
   integration boundary, static icon catalogs/resolvers/rendering, and reusable
   NyaTerm presentation and interaction widgets. `NyaMarkdown` owns shared Markdown
   presentation; desktop owns persistent preview text states. Notes and file previews
@@ -160,46 +160,46 @@ must include explicit conversion logic and tests.
   `presentation` owns stateless menu rows and panel
   headers. `child_window::shell` and `window_chrome` own reusable child-window
   presentation and placement; desktop injects application and platform policies.
-* `crates/nyaterm-sync`: UI-independent sync protocol and policies, including typed
+* `crates/zzclawterm-sync`: UI-independent sync protocol and policies, including typed
   fixed/legacy publication decryption, parsing and identity validation. Its
   `auto_sync` schedule receives time from callers; desktop owns operations,
   task cancellation, safe-window checks, result mapping and history persistence.
-* `crates/nyaterm-store`: persistence implementation, transactions, redb
+* `crates/zzclawterm-store`: persistence implementation, transactions, redb
   schema, encryption adapters, and database compatibility readers. Keep pure
-  data models and serialization policies in `nyaterm-core`. The blocking store
+  data models and serialization policies in `zzclawterm-core`. The blocking store
   client exports and verifies migration safety backups off the UI thread.
-* `crates/nyaterm-remote-desktop`: UI-independent RDP/VNC session management,
+* `crates/zzclawterm-remote-desktop`: UI-independent RDP/VNC session management,
   framebuffer and input models, certificate policy, clipboard state, and the
   RDP/VNC helper IPC contracts. It owns no protocol decoder; both live in the
   helper crates below.
-* `crates/nyaterm-android`: UI-independent ADB server client, shared device
+* `crates/zzclawterm-android`: UI-independent ADB server client, shared device
   tracker, native Shell v2 and Sync channels, bounded Android helper IPC and
   screen process supervision. It may depend on core, but not GPUI, desktop,
   store, transport, files, or decoder libraries.
 * Android, RDP, VNC and SPICE helpers live in the independent
-  `nyakang/nyaterm-plugins` repository under `native/crates/`. The application
-  consumes `nyaterm-native-protocol` at an exact Git revision. Decoder dependencies,
+  `nyakang/zzclawterm-plugins` repository under `native/crates/`. The application
+  consumes `zzclawterm-native-protocol` at an exact Git revision. Decoder dependencies,
   scrcpy resources, helper versions and native component releases belong there.
   The VNC helper must continue enforcing view-only/shared/clipboard policy.
-* `crates/nyaterm-windows-rdp`: explicitly selected Windows Native RDP system
+* `crates/zzclawterm-windows-rdp`: explicitly selected Windows Native RDP system
   component exception. Thread-bound ActiveX/ATL host and staged controller;
   COM runs on the creating UI/STA thread outside all GPUI borrows. No GPUI
   production dependency, no protocol decoder or exposed COM interfaces.
-* `crates/nyaterm-x11`: UI-independent X11 service discovery, authentication
+* `crates/zzclawterm-x11`: UI-independent X11 service discovery, authentication
   probes and native-helper process supervision. Only core and the pinned native
   protocol are allowed as workspace dependencies. Desktop owns preparation,
   prompts and settings; transport owns SSH forwarding and holds opaque runtime
   leases. Windows managed instances are application-wide, start only after authenticated X11 use,
   and stop after five minutes without active channels; system/external servers
   are never stopped by the application.
-* `crates/nyaterm-otp`: bundled HOTP/TOTP implementation.
-* `crates/nyaterm-app/assets`: bundled icons and images. Assets under
+* `crates/zzclawterm-otp`: bundled HOTP/TOTP implementation.
+* `crates/zzclawterm-app/assets`: bundled icons and images. Assets under
   `icons/**` are normally tintable and rendered through `svg()` or
   `mono_icon()`; full-color assets use `img()` or `color_icon()`. Preserve the
   rendering distinction when adding assets.
 * Third-party dependencies that NyaTerm patches are not vendored. Each is a
   patch series on a fork under <https://github.com/nyakang> on branch
-  `nyaterm`, consumed from a revision pinned in the root `Cargo.toml`:
+  `zzclawterm`, consumed from a revision pinned in the root `Cargo.toml`:
   `alacritty` (`alacritty_terminal`), `gpui-kit`, `IronRDP`
   (`ironrdp-client`, `ironrdp-connector`), `russh`, `russh-sftp`, `ssh-key`
   (`RustCrypto/SSH`), `sspi-rs`,
@@ -209,7 +209,7 @@ must include explicit conversion logic and tests.
   validated.
 * `temp/vendor/`: untracked, read-only copies of those sources, kept only so
   they can be read locally. Reference copies under `temp/vendor/` are not compiled.
-  `temp/nyaterm-plugins` is a separate Git checkout with its own build. **Editing
+  `temp/zzclawterm-plugins` is a separate Git checkout with its own build. **Editing
   anything there has no effect on the build and produces no error** — change
   the fork branch instead.
 
@@ -241,8 +241,8 @@ and GPUI lifecycle.
 
 Persisted collections and compatibility-sensitive catalogs belong to their
 feature owners. Schema-neutral persistence formats and parsing contracts belong
-in `nyaterm-core`; database execution and compatibility readers belong in
-`nyaterm-store`.
+in `zzclawterm-core`; database execution and compatibility readers belong in
+`zzclawterm-store`.
 
 The GPUI Entity stores each own state that `NyaTermApp` does not own:
 
@@ -266,13 +266,13 @@ For new or substantially changed features:
   decoding, or other blocking work in a render path or a long-running GPUI
   update callback.
 * Keep terminal parsing, snapshots, graphics protocols, and wire handling in
-  `nyaterm-terminal`.
+  `zzclawterm-terminal`.
 * Keep terminal layout, GPUI input adapters, highlighting, image presentation,
-  and painting in `nyaterm-terminal-gpui`.
+  and painting in `zzclawterm-terminal-gpui`.
 * Keep transport, files, remote operations, and recording code independent of
   GPUI and desktop presentation types.
 * Keep remote-desktop protocol and session logic in
-  `nyaterm-remote-desktop`; keep GPUI presentation in `nyaterm-desktop`.
+  `zzclawterm-remote-desktop`; keep GPUI presentation in `zzclawterm-desktop`.
 * Keep protocol decoders that parse server-controlled bytes in the helper
   crates, never in a crate the application links. Both helpers must translate a
   decoder panic into a fatal IPC error rather than dying silently. Windows Native,
@@ -290,11 +290,11 @@ models, services, GPUI types, and helpers from their authoritative modules.
 ## UI and Input Rules
 
 Ordinary forms, prompts, searches, menus, selects, switches, and dialogs should
-use the wrappers exposed by `nyaterm-ui`. That crate owns the
+use the wrappers exposed by `zzclawterm-ui`. That crate owns the
 `gpui-kit` integration, theme mapping, and stable NyaTerm component API;
 desktop feature modules must not depend directly on `gpui-kit`.
 
-Ordinary text inputs should use `nyaterm-ui::NyaInput` and `NyaInputState`,
+Ordinary text inputs should use `zzclawterm-ui::NyaInput` and `NyaInputState`,
 either owned by a focused feature or through the id-keyed registry in
 `features/text_inputs.rs`. Do not add hand-painted ordinary text inputs.
 
@@ -307,7 +307,7 @@ handlers must not immediately steal focus from a field. Keep controls usable
 with keyboard navigation and ensure overlays and child windows restore focus
 predictably.
 
-GPUI's `overflow_y_scroll()` enables scrolling but paints nothing, and `scrollbar_width` only reserves gutter space, so use `NyaScrollable` (the `ScrollableElement` trait re-exported by `nyaterm-ui`):
+GPUI's `overflow_y_scroll()` enables scrolling but paints nothing, and `scrollbar_width` only reserves gutter space, so use `NyaScrollable` (the `ScrollableElement` trait re-exported by `zzclawterm-ui`):
 
 * In-flow containers: use `overflow_*_scrollbar()` instead of
   `overflow_*_scroll()`, and do not also reserve a `scrollbar_width` gutter -
@@ -363,8 +363,8 @@ Before changing these areas:
 * Validate fully before overwriting existing user data.
 * Keep secret-bearing values masked when returning settings to the UI.
 
-`nyaterm-store/src/storage/mod.rs` owns the database implementation, with
-domain-specific modules under `nyaterm-store/src/storage/`. Treat existing
+`zzclawterm-store/src/storage/mod.rs` owns the database implementation, with
+domain-specific modules under `zzclawterm-store/src/storage/`. Treat existing
 redb data, `.nya` backups, master-key wrapping, encrypted payload formats, and
 text-document fallbacks as public compatibility contracts.
 
@@ -394,17 +394,17 @@ revision over accumulating snapshots.
 
 Use package-specific checks while iterating:
 
-* `cargo check -p nyaterm-app`
+* `cargo check -p zzclawterm-app`
 * `cargo test -p <crate-name>`
-* `cargo run -p nyaterm-app --bin nyaterm`
+* `cargo run -p zzclawterm-app --bin zzclawterm`
 
 SPICE, Builtin/IronRDP, VNC and Android run in isolated, independently released
-helpers acquired through `nyaterm-plugin-host`. Windows Native RDP remains the
+helpers acquired through `zzclawterm-plugin-host`. Windows Native RDP remains the
 explicit in-process MSVC/ATL system-component exception.
 
-`cargo run -p nyaterm-app --bin nyaterm` and the workspace default build compile
+`cargo run -p zzclawterm-app --bin zzclawterm` and the workspace default build compile
 only application-owned crates. Install native components from Plugins or build
-in `temp/nyaterm-plugins/native` and set `NYATERM_RDP_HELPER`,
+in `temp/zzclawterm-plugins/native` and set `NYATERM_RDP_HELPER`,
 `NYATERM_VNC_HELPER`, `NYATERM_SPICE_HELPER` or `NYATERM_ANDROID_HELPER`.
 Debug builds also look beside the application executable. Android requires its
 ADB/FFmpeg resources; use the independent repository's packaging instructions.
@@ -450,26 +450,26 @@ type-only splits that leave coupling behind.
 Add tests beside the behavior being changed.
 
 * Blocking executor queue, cancellation, panic and shutdown tests belong in
-  `nyaterm-executor`; application shutdown integration remains in desktop.
+  `zzclawterm-executor`; application shutdown integration remains in desktop.
 * Ports/Services panel state, jobs and rendering tests belong in
-  `nyaterm-host-tools-gpui`; application navigation, host resolution and
+  `zzclawterm-host-tools-gpui`; application navigation, host resolution and
   confirmation-dialog integration tests remain in desktop.
 
 * Frame queue, search worker, ingress routing, recording order and shutdown tests
-  belong in `nyaterm-terminal-runtime`; GPUI event-application tests stay in desktop.
+  belong in `zzclawterm-terminal-runtime`; GPUI event-application tests stay in desktop.
 * Terminal parsing, snapshots, graphics, selection, input, and rendering tests
-  belong in `nyaterm-terminal` or `nyaterm-terminal-gpui`.
+  belong in `zzclawterm-terminal` or `zzclawterm-terminal-gpui`.
 * SSH, Telnet, Serial, tunnel, protocol transfer, and terminal-session lifecycle
-  tests belong in `nyaterm-transport`. File and SFTP tests belong in
-  `nyaterm-files`; operation and recording tests belong in their owning crates.
+  tests belong in `zzclawterm-transport`. File and SFTP tests belong in
+  `zzclawterm-files`; operation and recording tests belong in their owning crates.
 * RDP/VNC protocol, framebuffer, input mapping, IPC, certificate, clipboard,
-  and reconnect tests belong in `nyaterm-remote-desktop`, `nyaterm-rdp-helper`,
-  or `nyaterm-vnc-helper`. Helper crates carry a `tests/lifecycle.rs` covering
+  and reconnect tests belong in `zzclawterm-remote-desktop`, `zzclawterm-rdp-helper`,
+  or `zzclawterm-vnc-helper`. Helper crates carry a `tests/lifecycle.rs` covering
   the handshake, an ordinary disconnect, and crash/hang reaping; keep both in
   step when the IPC contract changes.
 * Storage changes require round-trip and supported-format compatibility tests.
 * Update HTTP, signature, package validation, replacement, and recovery tests
-  belong in `nyaterm-updater`. GPUI update state and native progress presentation
+  belong in `zzclawterm-updater`. GPUI update state and native progress presentation
   tests remain in desktop. Release jobs run `portable_release_archive_round_trip`
   from the updater crate against the actual packaged ZIP.
 * Credential and encryption changes require success, invalid-password,

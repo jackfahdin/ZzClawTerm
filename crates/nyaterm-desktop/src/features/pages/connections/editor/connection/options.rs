@@ -1,14 +1,14 @@
 //! Catalog adapters; discovery, eligibility and credentials remain in desktop.
 
 use crate::features::pages::connections::list::ConnectionEditorChoice;
-use nyaterm_connections_gpui::editor_options::catalog::{
+use zzclawterm_connections_gpui::editor_options::catalog::{
     self, AccountOption, JumpHostOption, OtpOption, ProxyOption, SerialPortOption, SshKeyOption,
 };
-use nyaterm_core::{
+use zzclawterm_core::{
     ConnectionType, Group, OtpEntry, ProxyConfig, SavedConnection, SavedPassword, SshKey,
 };
 
-pub(in crate::features) use nyaterm_connections_gpui::editor_options::protocol::{
+pub(in crate::features) use zzclawterm_connections_gpui::editor_options::protocol::{
     backspace_choices, baud_rate_choices, browser_open_mode_choices, data_bits_choices,
     encoding_choices, flow_control_choices, ftp_filename_encoding_choices,
     ftp_passive_mode_choices, ftp_security_mode_choices, ftp_tls_version_choices, parity_choices,
@@ -175,7 +175,7 @@ pub(in crate::features) fn proxy_jump_choices(
         .collect::<Vec<_>>();
     catalog::proxy_jump_choices(&candidates, selected)
 }
-fn serial_options(ports: &[nyaterm_transport::SerialPortInfo]) -> Vec<SerialPortOption> {
+fn serial_options(ports: &[zzclawterm_transport::SerialPortInfo]) -> Vec<SerialPortOption> {
     ports
         .iter()
         .map(|port| SerialPortOption {
@@ -185,14 +185,14 @@ fn serial_options(ports: &[nyaterm_transport::SerialPortInfo]) -> Vec<SerialPort
         .collect()
 }
 pub(in crate::features) fn serial_port_choices(
-    ports: &[nyaterm_transport::SerialPortInfo],
+    ports: &[zzclawterm_transport::SerialPortInfo],
     in_use: &std::collections::HashSet<String>,
     selected: &str,
 ) -> Vec<ConnectionEditorChoice> {
     catalog::serial_port_choices(&serial_options(ports), in_use, selected)
 }
 pub(in crate::features) fn editor_serial_port_choices(
-    ports: &[nyaterm_transport::SerialPortInfo],
+    ports: &[zzclawterm_transport::SerialPortInfo],
     in_use: &std::collections::HashSet<String>,
     selected: &str,
     ask_at_connect: bool,
@@ -210,7 +210,7 @@ pub(in crate::features) fn editor_serial_port_choices(
 mod tests {
     use std::collections::HashSet;
 
-    use nyaterm_transport::SerialPortInfo;
+    use zzclawterm_transport::SerialPortInfo;
 
     use super::{editor_serial_port_choices, serial_port_choices};
     use crate::models::SERIAL_PORT_ASK_AT_CONNECT;

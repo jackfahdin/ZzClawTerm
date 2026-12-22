@@ -14,12 +14,12 @@ use gpui::{
     InspectorElementId, LayoutId, PaintQuad, Pixels, ShapedLine, SharedString, Style, TextRun,
     Window, fill, font, outline, point, px, relative, rgb, rgba, size,
 };
-use nyaterm_core::ResolvedKeywordHighlightRule;
-use nyaterm_terminal::selection::{
+use zzclawterm_core::ResolvedKeywordHighlightRule;
+use zzclawterm_terminal::selection::{
     TerminalBufferCellPos, TerminalCellSide, TerminalSelection, TerminalSelectionEndpoint,
     TerminalSelectionMode, expand_selection_range,
 };
-use nyaterm_terminal::{
+use zzclawterm_terminal::{
     GraphicsSourceRect, TerminalLineId, TerminalSnapshot, terminal_cell_count,
     terminal_char_cell_width, terminal_is_zero_width_mark,
 };
@@ -55,7 +55,7 @@ fn terminal_geometry_diagnostics_enabled() -> bool {
     })
 }
 
-pub use nyaterm_terminal::search::TerminalBufferMatch;
+pub use zzclawterm_terminal::search::TerminalBufferMatch;
 
 #[derive(Debug, Clone)]
 pub struct TerminalSearchFlags {
@@ -428,7 +428,7 @@ pub struct NyaTerminalElement {
     cursor_style: String,
     cell_width: f32,
     cell_height: f32,
-    palette: nyaterm_ui::ThemePalette,
+    palette: zzclawterm_ui::ThemePalette,
     font_family: String,
     font_fallbacks: Option<FontFallbacks>,
     font_size: f32,
@@ -534,14 +534,14 @@ impl NyaTerminalElement {
         cursor_style: impl Into<String>,
         cell_width: f32,
         cell_height: f32,
-        palette: nyaterm_ui::ThemePalette,
+        palette: zzclawterm_ui::ThemePalette,
         font_family: String,
         font_size: f32,
         normal_weight: f32,
         bold_weight: f32,
     ) -> Self {
         Self {
-            snapshot: nyaterm_terminal::prediction::painted_snapshot(snapshot),
+            snapshot: zzclawterm_terminal::prediction::painted_snapshot(snapshot),
             keyword_rules,
             keyword_highlights: None,
             decorations: decorations.into(),
@@ -766,7 +766,7 @@ impl NyaTerminalElement {
         &self,
         row: usize,
         display_line: &str,
-        ansi_spans: Option<&[nyaterm_terminal::StyledSpan]>,
+        ansi_spans: Option<&[zzclawterm_terminal::StyledSpan]>,
         decorations: &TerminalLineDecorations,
     ) -> u64 {
         self.row_layout_key_with_keyword_key(
@@ -784,7 +784,7 @@ impl NyaTerminalElement {
         &self,
         row: usize,
         display_line: &str,
-        ansi_spans: Option<&[nyaterm_terminal::StyledSpan]>,
+        ansi_spans: Option<&[zzclawterm_terminal::StyledSpan]>,
         decorations: &TerminalLineDecorations,
         keyword_rules_key: u64,
         keyword_spans_present: bool,
@@ -807,7 +807,7 @@ impl NyaTerminalElement {
         &self,
         row: usize,
         display_line: &str,
-        ansi_spans: Option<&[nyaterm_terminal::StyledSpan]>,
+        ansi_spans: Option<&[zzclawterm_terminal::StyledSpan]>,
         decorations: &TerminalLineDecorations,
         keyword_state: TerminalKeywordLayoutState,
     ) -> u64 {
@@ -1006,7 +1006,7 @@ fn hash_stable_glyph_decorations<H: Hasher>(decorations: &TerminalLineDecoration
 }
 
 fn hash_styled_spans<H: Hasher>(
-    ansi_spans: Option<&[nyaterm_terminal::StyledSpan]>,
+    ansi_spans: Option<&[zzclawterm_terminal::StyledSpan]>,
     hasher: &mut H,
 ) {
     if let Some(spans) = ansi_spans {
@@ -1033,7 +1033,7 @@ fn terminal_glyph_decorations_needed(decorations: &TerminalLineDecorations) -> b
 fn terminal_row_layout_key(
     row_revision: Option<u64>,
     display_line: &str,
-    ansi_spans: Option<&[nyaterm_terminal::StyledSpan]>,
+    ansi_spans: Option<&[zzclawterm_terminal::StyledSpan]>,
     decorations: &TerminalLineDecorations,
     keyword_excluded_ranges: &[(usize, usize)],
     keyword_spans_present: bool,
@@ -1053,7 +1053,7 @@ fn terminal_row_layout_key(
 }
 
 fn terminal_plain_row_fast_path(
-    ansi_spans: Option<&[nyaterm_terminal::StyledSpan]>,
+    ansi_spans: Option<&[zzclawterm_terminal::StyledSpan]>,
     keyword_rules: &[ResolvedKeywordHighlightRule],
     decorations: &TerminalLineDecorations,
 ) -> bool {
@@ -1062,11 +1062,11 @@ fn terminal_plain_row_fast_path(
         && terminal_ansi_spans_are_plain(ansi_spans)
 }
 
-fn terminal_ansi_spans_are_plain(ansi_spans: Option<&[nyaterm_terminal::StyledSpan]>) -> bool {
+fn terminal_ansi_spans_are_plain(ansi_spans: Option<&[zzclawterm_terminal::StyledSpan]>) -> bool {
     let Some(spans) = ansi_spans else {
         return true;
     };
-    let default_style = nyaterm_terminal::CellStyle::default();
+    let default_style = zzclawterm_terminal::CellStyle::default();
     spans
         .iter()
         .all(|span| span.text.is_empty() || span.style == default_style)
@@ -1143,7 +1143,7 @@ fn append_terminal_glyph_span(
     span: &TerminalHighlightSpan,
     col: &mut usize,
     glyphs: &mut Vec<CellGlyph>,
-    cells: Option<&[nyaterm_terminal::RenderCell]>,
+    cells: Option<&[zzclawterm_terminal::RenderCell]>,
     default_fg: u32,
 ) -> usize {
     if span.text.bytes().all(|b| matches!(b, b' '..=b'~')) {
@@ -1209,7 +1209,7 @@ fn terminal_text_run_for_span(
     base_font: Font,
     normal_weight: f32,
     bold_weight: f32,
-    palette: nyaterm_ui::ThemePalette,
+    palette: zzclawterm_ui::ThemePalette,
 ) -> TextRun {
     TextRun {
         len,
@@ -1296,8 +1296,8 @@ pub(super) fn terminal_background_ranges_for_spans(
 }
 
 pub(super) fn terminal_background_ranges_for_cells(
-    cells: &[nyaterm_terminal::RenderCell],
-    palette: nyaterm_ui::ThemePalette,
+    cells: &[zzclawterm_terminal::RenderCell],
+    palette: zzclawterm_ui::ThemePalette,
     bold_default_foreground: bool,
 ) -> Vec<TerminalRowBackgroundRange> {
     let mut out: Vec<TerminalRowBackgroundRange> = Vec::new();
@@ -1351,7 +1351,7 @@ fn terminal_keyword_background_ranges(
 #[cfg(test)]
 fn terminal_underline_ranges_for_spans(
     spans: &[TerminalHighlightSpan],
-    palette: nyaterm_ui::ThemePalette,
+    palette: zzclawterm_ui::ThemePalette,
 ) -> Vec<TerminalRowDecorationRange> {
     terminal_text_decorations_for_row(
         spans,
@@ -1387,8 +1387,8 @@ fn append_terminal_decoration_range(
 #[allow(clippy::too_many_arguments)]
 fn terminal_text_decorations_for_row(
     spans: &[TerminalHighlightSpan],
-    cells: Option<&[nyaterm_terminal::RenderCell]>,
-    palette: nyaterm_ui::ThemePalette,
+    cells: Option<&[zzclawterm_terminal::RenderCell]>,
+    palette: zzclawterm_ui::ThemePalette,
     bold_default_foreground: bool,
     minimum_contrast_ratio: f32,
     overlays: &TerminalContrastOverlays<'_>,
@@ -1469,7 +1469,7 @@ fn push_command_navigation_highlight(
     snapshot: &TerminalSnapshot,
     row: usize,
     target: Option<TerminalLineId>,
-    palette: nyaterm_ui::ThemePalette,
+    palette: zzclawterm_ui::ThemePalette,
     geometry: TerminalPaintGeometry,
     out: &mut Vec<PaintQuad>,
 ) {
@@ -1498,7 +1498,7 @@ fn push_terminal_zebra_stripes(
     visible_rows: std::ops::Range<usize>,
     target_line: Option<TerminalLineId>,
     mode: TerminalStripeMode,
-    palette: nyaterm_ui::ThemePalette,
+    palette: zzclawterm_ui::ThemePalette,
     geometry: TerminalPaintGeometry,
     out: &mut Vec<PaintQuad>,
 ) {
@@ -1589,7 +1589,7 @@ fn push_dynamic_link_underlines(
     row: usize,
     line: &str,
     decorations: &TerminalLineDecorations,
-    palette: nyaterm_ui::ThemePalette,
+    palette: zzclawterm_ui::ThemePalette,
     geometry: TerminalPaintGeometry,
     out: &mut Vec<PaintQuad>,
 ) {
@@ -1613,14 +1613,14 @@ fn push_dynamic_link_underlines(
     }
 }
 
-fn terminal_link_underline_color(palette: nyaterm_ui::ThemePalette) -> u32 {
+fn terminal_link_underline_color(palette: zzclawterm_ui::ThemePalette) -> u32 {
     palette.text_muted
 }
 
 fn push_dynamic_decoration_backgrounds(
     row: usize,
     decorations: &TerminalLineDecorations,
-    palette: nyaterm_ui::ThemePalette,
+    palette: zzclawterm_ui::ThemePalette,
     geometry: TerminalPaintGeometry,
     out: &mut Vec<PaintQuad>,
 ) {
@@ -1687,7 +1687,7 @@ fn push_dynamic_selection_background(
     snapshot: &TerminalSnapshot,
     row: usize,
     selection: Option<TerminalGridSelection>,
-    palette: nyaterm_ui::ThemePalette,
+    palette: zzclawterm_ui::ThemePalette,
     geometry: TerminalPaintGeometry,
     out: &mut Vec<PaintQuad>,
 ) {
@@ -1702,7 +1702,7 @@ fn push_selected_occurrence_bg(
     row: usize,
     start: usize,
     end: usize,
-    palette: nyaterm_ui::ThemePalette,
+    palette: zzclawterm_ui::ThemePalette,
     geometry: TerminalPaintGeometry,
     out: &mut Vec<PaintQuad>,
 ) {
@@ -1734,7 +1734,7 @@ fn push_terminal_image_placeholder(
     y: Pixels,
     w: Pixels,
     above_text: bool,
-    palette: nyaterm_ui::ThemePalette,
+    palette: zzclawterm_ui::ThemePalette,
     plan: &mut NyaTerminalPaintPlan,
 ) {
     let mut wash = rgb(palette.accent);
@@ -1807,7 +1807,7 @@ impl Element for NyaTerminalElement {
         let mut plan = NyaTerminalPaintPlan::default();
         let cell_w = self.cell_width.max(1.);
         let scale_factor = window.scale_factor();
-        let cell_h = nyaterm_core::terminal_snapped_cell_height(self.cell_height, scale_factor);
+        let cell_h = zzclawterm_core::terminal_snapped_cell_height(self.cell_height, scale_factor);
         let font_size = px(self.font_size.max(8.));
         let mut base_font = font(SharedString::from(self.font_family.clone()));
         base_font.fallbacks = self.font_fallbacks.clone();
@@ -2769,7 +2769,7 @@ impl Element for NyaTerminalElement {
     ) {
         let started_at = Instant::now();
         let cell_height =
-            nyaterm_core::terminal_snapped_cell_height(self.cell_height, window.scale_factor());
+            zzclawterm_core::terminal_snapped_cell_height(self.cell_height, window.scale_factor());
         let zebra_stripes = prepaint.zebra_stripes.len();
         let backgrounds = prepaint.backgrounds.len();
         let cell_glyph_primitives = prepaint.cell_glyphs.primitive_count();

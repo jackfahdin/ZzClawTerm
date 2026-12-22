@@ -1,8 +1,8 @@
 //! One native window for automation, independent of the quick-command filters.
 
 use gpui::FocusHandle;
-use nyaterm_core::terminal_macro::TerminalMacro;
-use nyaterm_ui::ChildWindowSlot;
+use zzclawterm_core::terminal_macro::TerminalMacro;
+use zzclawterm_ui::ChildWindowSlot;
 
 mod drafts;
 mod lifecycle;

@@ -22,7 +22,7 @@ pub fn sanitize_local_open_segment(input: &str) -> String {
     }
 }
 
-const WORKSPACE_PREFIX: &str = "nyaterm-external-";
+const WORKSPACE_PREFIX: &str = "zzclawterm-external-";
 
 fn external_edit_path_in(root: &Path, file_name: &str) -> PathBuf {
     root.join(format!("{WORKSPACE_PREFIX}{}", uuid::Uuid::new_v4()))
@@ -255,7 +255,7 @@ mod tests {
 
     #[test]
     fn usable_temp_does_not_resolve_fallback() -> anyhow::Result<()> {
-        let root = nyaterm_core::test_support::TestTempDir::new("nyaterm-external-primary");
+        let root = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-external-primary");
         fs::create_dir(root.path())?;
         let workspace = prepare_workspace_with_fallback(
             "../example.txt",
@@ -277,7 +277,7 @@ mod tests {
             "External edit volume does not support persistent ACLs",
             "SetNamedSecurityInfoW: win32_error=5 (Access is denied)",
         ] {
-            let root = nyaterm_core::test_support::TestTempDir::new("nyaterm-external-fallback");
+            let root = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-external-fallback");
             fs::create_dir(root.path())?;
             let primary = root.join("temp");
             let fallback = root.join("local");
@@ -318,7 +318,7 @@ mod tests {
 
     #[test]
     fn missing_temp_root_uses_fallback_without_creating_parent_directories() -> anyhow::Result<()> {
-        let root = nyaterm_core::test_support::TestTempDir::new("nyaterm-external-missing-temp");
+        let root = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-external-missing-temp");
         fs::create_dir(root.path())?;
         let missing = root.join("missing");
         let workspace = prepare_workspace_with_fallback(
@@ -335,7 +335,7 @@ mod tests {
 
     #[test]
     fn unavailable_fallback_retains_the_primary_win32_error() -> anyhow::Result<()> {
-        let root = nyaterm_core::test_support::TestTempDir::new("nyaterm-external-no-fallback");
+        let root = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-external-no-fallback");
         fs::create_dir(root.path())?;
         let error = prepare_workspace_with_fallback(
             "example.txt",
@@ -356,7 +356,7 @@ mod tests {
 
     #[test]
     fn missing_local_app_data_directory_retains_both_preparation_failures() -> anyhow::Result<()> {
-        let root = nyaterm_core::test_support::TestTempDir::new("nyaterm-external-missing-local");
+        let root = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-external-missing-local");
         fs::create_dir(root.path())?;
         let missing = root.join("missing");
         let error = prepare_workspace_with_fallback(
@@ -380,7 +380,7 @@ mod tests {
     #[test]
     fn failed_preparation_never_recursively_deletes_workspace_contents() -> anyhow::Result<()> {
         let root =
-            nyaterm_core::test_support::TestTempDir::new("nyaterm-external-cleanup-boundary");
+            zzclawterm_core::test_support::TestTempDir::new("zzclawterm-external-cleanup-boundary");
         fs::create_dir(root.path())?;
         let target = external_edit_path_in(&root, "example.txt");
         let result = prepare_workspace_in(&root, &target, |path| {
@@ -394,7 +394,7 @@ mod tests {
 
     #[test]
     fn both_failed_attempts_retain_their_errors_and_leave_no_workspace() -> anyhow::Result<()> {
-        let root = nyaterm_core::test_support::TestTempDir::new("nyaterm-external-both-failed");
+        let root = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-external-both-failed");
         fs::create_dir(root.path())?;
         let mut attempts = 0;
         let error = prepare_workspace_with_fallback(
@@ -423,7 +423,7 @@ mod tests {
 
     #[test]
     fn cancelled_preparation_never_starts_or_resolves_fallback() -> anyhow::Result<()> {
-        let root = nyaterm_core::test_support::TestTempDir::new("nyaterm-external-cancelled");
+        let root = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-external-cancelled");
         fs::create_dir(root.path())?;
         let error = prepare_workspace_with_fallback(
             "example.txt",
@@ -443,7 +443,7 @@ mod tests {
     fn cancellation_during_preparation_cleans_up_and_prevents_fallback() -> anyhow::Result<()> {
         for preparation_succeeds in [false, true] {
             let root =
-                nyaterm_core::test_support::TestTempDir::new("nyaterm-external-cancel-during");
+                zzclawterm_core::test_support::TestTempDir::new("zzclawterm-external-cancel-during");
             fs::create_dir(root.path())?;
             let cancelled = AtomicBool::new(false);
             let error = prepare_workspace_with_fallback(
@@ -470,7 +470,7 @@ mod tests {
 
     #[test]
     fn cancellation_while_resolving_fallback_prevents_its_creation() -> anyhow::Result<()> {
-        let root = nyaterm_core::test_support::TestTempDir::new("nyaterm-external-cancel-fallback");
+        let root = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-external-cancel-fallback");
         fs::create_dir(root.path())?;
         let cancelled = AtomicBool::new(false);
         let mut attempts = 0;
@@ -506,7 +506,7 @@ mod tests {
 
     #[test]
     fn workspace_exists_and_is_private_before_downloading() -> anyhow::Result<()> {
-        let root = nyaterm_core::test_support::TestTempDir::new("nyaterm-external-edit");
+        let root = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-external-edit");
         fs::create_dir(root.path())?;
         let directory = root.join(format!("{WORKSPACE_PREFIX}{}", uuid::Uuid::new_v4()));
         let target = directory.join("example.txt");
@@ -534,7 +534,7 @@ mod tests {
 
     #[test]
     fn workspace_rejects_paths_outside_its_private_directory() -> anyhow::Result<()> {
-        let root = nyaterm_core::test_support::TestTempDir::new("nyaterm-external-boundary");
+        let root = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-external-boundary");
         fs::create_dir(root.path())?;
         let directory = root.join(format!("{WORKSPACE_PREFIX}{}", uuid::Uuid::new_v4()));
         for target in [
@@ -558,7 +558,7 @@ mod tests {
     fn workspace_rejects_junctions_and_blocks_directory_replacement() -> anyhow::Result<()> {
         use std::process::Command;
 
-        let root = nyaterm_core::test_support::TestTempDir::new("nyaterm-external-junction");
+        let root = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-external-junction");
         fs::create_dir(root.path())?;
         let outside = root.join("outside");
         fs::create_dir(&outside)?;
@@ -587,7 +587,7 @@ mod tests {
     fn workspace_rejects_symlink_directories() -> anyhow::Result<()> {
         use std::os::unix::fs::symlink;
 
-        let root = nyaterm_core::test_support::TestTempDir::new("nyaterm-external-symlink");
+        let root = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-external-symlink");
         fs::create_dir(root.path())?;
         let outside = root.join("outside");
         fs::create_dir(&outside)?;

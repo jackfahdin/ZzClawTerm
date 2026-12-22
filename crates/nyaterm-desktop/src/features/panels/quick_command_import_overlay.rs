@@ -19,9 +19,9 @@ impl NyaTermApp {
             .to_ascii_lowercase()
             .starts_with("zh")
         {
-            "https://nyaterm.app/docs/guide/quick-commands#%E5%AF%BC%E5%85%A5%E5%BF%AB%E6%8D%B7%E5%91%BD%E4%BB%A4"
+            "https://zzclawterm.app/docs/guide/quick-commands#%E5%AF%BC%E5%85%A5%E5%BF%AB%E6%8D%B7%E5%91%BD%E4%BB%A4"
         } else {
-            "https://nyaterm.app/docs/guide/quick-commands#import-quick-commands"
+            "https://zzclawterm.app/docs/guide/quick-commands#import-quick-commands"
         };
         div()
             .id("quick-command-import-content")
@@ -77,7 +77,7 @@ impl NyaTermApp {
                         t!("quickCommands.importNyaTermJsonHint"),
                         cx.listener(|this, _, window, cx| {
                             this.select_quick_command_import_source(
-                                QuickCommandImportPathPromptKind::NyatermJson,
+                                QuickCommandImportPathPromptKind::ZzClawTermJson,
                                 window,
                                 cx,
                             );
@@ -107,7 +107,7 @@ impl NyaTermApp {
                             )
                             .child(
                                 div()
-                                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                     .line_height(gpui::rems(1.0))
                                     .text_color(rgb(palette.text_muted))
                                     .child(t!("quickCommands.importMergeHint")),

@@ -15,9 +15,9 @@ use super::frame_worker::{TerminalFrameSession, run_terminal_frame_processor};
 use super::{TerminalSelection, TerminalSelectionTextError};
 use futures::channel::mpsc::UnboundedReceiver;
 use futures::channel::oneshot;
-use nyaterm_core::ActionLinksMatcherSettings;
-use nyaterm_core::keyword_highlight_presets::ResolvedKeywordHighlightRule;
-use nyaterm_recording::pipeline::{ExecutionRecordingEvent, RecordingWriteHandle};
+use zzclawterm_core::ActionLinksMatcherSettings;
+use zzclawterm_core::keyword_highlight_presets::ResolvedKeywordHighlightRule;
+use zzclawterm_recording::pipeline::{ExecutionRecordingEvent, RecordingWriteHandle};
 use std::collections::VecDeque;
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
@@ -84,7 +84,7 @@ impl TerminalFramePipeline {
     pub fn attach_output_stream(
         &self,
         session_id: String,
-        stream_id: nyaterm_core::automation::stream::StreamId,
+        stream_id: zzclawterm_core::automation::stream::StreamId,
     ) -> super::OutputStreamSubscription {
         let (stream, output) = super::output_stream::OutputStreamProducer::channel(stream_id);
         let (ready_tx, ready) = oneshot::channel();
@@ -103,8 +103,8 @@ impl TerminalFramePipeline {
     pub fn discard_output_stream(
         &self,
         session_id: String,
-        stream_id: nyaterm_core::automation::stream::StreamId,
-    ) -> oneshot::Receiver<Result<u64, nyaterm_core::automation::stream::StreamEndReason>> {
+        stream_id: zzclawterm_core::automation::stream::StreamId,
+    ) -> oneshot::Receiver<Result<u64, zzclawterm_core::automation::stream::StreamEndReason>> {
         let (cursor, receiver) = oneshot::channel();
         let _ = self
             .command_tx
@@ -120,8 +120,8 @@ impl TerminalFramePipeline {
     pub fn detach_output_stream(
         &self,
         session_id: String,
-        stream_id: nyaterm_core::automation::stream::StreamId,
-        reason: nyaterm_core::automation::stream::StreamEndReason,
+        stream_id: zzclawterm_core::automation::stream::StreamId,
+        reason: zzclawterm_core::automation::stream::StreamEndReason,
     ) {
         let _ = self
             .command_tx
@@ -150,7 +150,7 @@ impl TerminalFramePipeline {
     pub fn submit_mosh_frame(
         &self,
         session_id: String,
-        frame: nyaterm_transport::mosh::MoshFrame,
+        frame: zzclawterm_transport::mosh::MoshFrame,
         scrollback_limit: usize,
     ) {
         self.arm_event_wakes();
@@ -165,7 +165,7 @@ impl TerminalFramePipeline {
 
     /// Update every session and the default for future or transferred sessions.
     /// The command is ordered with output so queries cannot cross a theme change.
-    pub fn set_color_palette(&self, palette: nyaterm_terminal::colors::TerminalColorPalette) {
+    pub fn set_color_palette(&self, palette: zzclawterm_terminal::colors::TerminalColorPalette) {
         let _ = self
             .command_tx
             .send(TerminalFrameCommand::SetColorPalette { palette });
@@ -174,7 +174,7 @@ impl TerminalFramePipeline {
     pub fn set_collapsed_commands(
         &self,
         session_id: String,
-        ids: std::collections::BTreeSet<nyaterm_terminal::command_blocks::CommandBlockId>,
+        ids: std::collections::BTreeSet<zzclawterm_terminal::command_blocks::CommandBlockId>,
     ) {
         self.arm_event_wakes();
         let _ = self
@@ -203,7 +203,7 @@ impl TerminalFramePipeline {
         let event_queue_for_worker = event_queue.clone();
         let worker_recording_writer = recording_writer.clone();
         let worker = thread::Builder::new()
-            .name("nyaterm-terminal-frame-processor".to_string())
+            .name("zzclawterm-terminal-frame-processor".to_string())
             .spawn(move || {
                 run_terminal_frame_processor(
                     command_rx,
@@ -360,9 +360,9 @@ impl TerminalFramePipeline {
     pub fn navigate_command(
         &self,
         session_id: String,
-        action: nyaterm_terminal::command_navigation::CommandNavigationAction,
+        action: zzclawterm_terminal::command_navigation::CommandNavigationAction,
         offset: usize,
-        source_history: nyaterm_terminal::TerminalHistoryState,
+        source_history: zzclawterm_terminal::TerminalHistoryState,
     ) {
         let _ = self.command_tx.send(TerminalFrameCommand::NavigateCommand {
             session_id,
@@ -375,7 +375,7 @@ impl TerminalFramePipeline {
     pub fn note_command_input(
         &self,
         session_id: String,
-        fallback: Option<nyaterm_terminal::command_navigation::CommandSubmissionEvidence>,
+        fallback: Option<zzclawterm_terminal::command_navigation::CommandSubmissionEvidence>,
     ) {
         let _ = self.command_tx.send(TerminalFrameCommand::CommandInput {
             session_id,
@@ -478,7 +478,7 @@ impl TerminalFramePipeline {
     pub fn submit_local_progress(
         &self,
         session_id: String,
-        command: nyaterm_terminal::local_progress::LocalProgressCommand,
+        command: zzclawterm_terminal::local_progress::LocalProgressCommand,
     ) {
         let _ = self.command_tx.send(TerminalFrameCommand::LocalProgress {
             session_id,
@@ -604,7 +604,7 @@ impl TerminalFramePipeline {
         &self,
         session_id: String,
         offset: usize,
-        history: nyaterm_terminal::TerminalHistoryState,
+        history: zzclawterm_terminal::TerminalHistoryState,
         action_links_enabled: bool,
         matchers: ActionLinksMatcherSettings,
         priority: bool,
@@ -664,7 +664,7 @@ impl TerminalFramePipeline {
         &self,
         session_id: String,
         selection: TerminalSelection,
-        history: nyaterm_terminal::TerminalHistoryState,
+        history: zzclawterm_terminal::TerminalHistoryState,
     ) -> Result<Result<Option<String>, TerminalSelectionTextError>, oneshot::Canceled> {
         self.request_selection_text_frame(session_id, selection, history)
             .await
@@ -675,7 +675,7 @@ impl TerminalFramePipeline {
         &self,
         session_id: String,
         selection: TerminalSelection,
-        history: nyaterm_terminal::TerminalHistoryState,
+        history: zzclawterm_terminal::TerminalHistoryState,
     ) -> oneshot::Receiver<Result<TerminalSelectionTextResult, TerminalSelectionTextError>> {
         let (response_tx, response_rx) = oneshot::channel();
         let _ = self
@@ -812,8 +812,8 @@ impl Drop for TerminalFramePipeline {
 
 impl Default for TerminalFramePipeline {
     fn default() -> Self {
-        let recording_writer = nyaterm_recording::pipeline::RecordingWritePipeline::spawn(
-            nyaterm_recording::recording::DEFAULT_MEMORY_LIMIT_BYTES,
+        let recording_writer = zzclawterm_recording::pipeline::RecordingWritePipeline::spawn(
+            zzclawterm_recording::recording::DEFAULT_MEMORY_LIMIT_BYTES,
         )
         .writer();
         Self::spawn(recording_writer)

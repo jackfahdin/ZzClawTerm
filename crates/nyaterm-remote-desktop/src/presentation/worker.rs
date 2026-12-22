@@ -256,7 +256,7 @@ impl PresentationWorker {
         });
         let client = PresentationClient(Arc::clone(&shared));
         let worker_client = client.clone();
-        let thread = nyaterm_core::runtime::worker::spawn(name, move || {
+        let thread = zzclawterm_core::runtime::worker::spawn(name, move || {
             let result = catch_unwind(AssertUnwindSafe(|| run(&shared, wake, limits)));
             let error = match result {
                 Ok(Ok(())) => None,

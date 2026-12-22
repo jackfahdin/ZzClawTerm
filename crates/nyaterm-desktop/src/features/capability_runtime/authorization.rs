@@ -4,13 +4,13 @@ use super::{
 use crate::features::NyaTermApp;
 use crate::features::mcp::server::rpc_failure;
 use gpui::Context;
-use nyaterm_core::ai::RiskLevel;
-use nyaterm_core::capabilities::{
+use zzclawterm_core::ai::RiskLevel;
+use zzclawterm_core::capabilities::{
     CapabilityScopeSnapshot, CommandShell, PolicyDecision, RiskAssessment,
     assess_tool_risk_for_shell, decide_native_policy, decide_policy, requires_single_approval,
 };
-use nyaterm_core::models::connection::AiExecutionProfile;
-use nyaterm_mcp_protocol::{definition_for_tool, tool, validate_tool_arguments};
+use zzclawterm_core::models::connection::AiExecutionProfile;
+use zzclawterm_mcp_protocol::{definition_for_tool, tool, validate_tool_arguments};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 
@@ -37,7 +37,7 @@ impl NyaTermApp {
             && request.resolved_session_id.as_deref().is_some_and(|id| {
                 self.session
                     .session_info(id)
-                    .is_some_and(|session| session.kind == nyaterm_transport::SessionKind::LocalPty)
+                    .is_some_and(|session| session.kind == zzclawterm_transport::SessionKind::LocalPty)
             });
         let shell = if fixed_local_shell {
             if cfg!(windows) {
@@ -58,11 +58,11 @@ impl NyaTermApp {
     ) -> Option<AuthorizedRequest> {
         if matches!(request.caller, CapabilityCaller::Native { .. }) {
             request.permission_mode = if self.ai.run_settings().agent_command_execution_mode
-                == nyaterm_core::AgentCommandExecutionMode::ConfirmEach
+                == zzclawterm_core::AgentCommandExecutionMode::ConfirmEach
             {
-                nyaterm_core::AiPermissionMode::Confirm
+                zzclawterm_core::AiPermissionMode::Confirm
             } else {
-                nyaterm_core::AiPermissionMode::Auto
+                zzclawterm_core::AiPermissionMode::Auto
             };
         }
         let _client_identity = request.client.as_str();
@@ -104,8 +104,8 @@ impl NyaTermApp {
             self.reject_capability(request, "cancelled", "Native run is no longer active.", cx);
             return None;
         }
-        nyaterm_mcp_protocol::normalize_session_target(&mut request.arguments);
-        if nyaterm_mcp_protocol::transfers::is_transfer_tool(&request.tool)
+        zzclawterm_mcp_protocol::normalize_session_target(&mut request.arguments);
+        if zzclawterm_mcp_protocol::transfers::is_transfer_tool(&request.tool)
             && (self.security.screen_locked()
                 || !matches!(request.caller, CapabilityCaller::Mcp)
                 || !self.mcp.is_external_generation(&request.generation))
@@ -125,7 +125,7 @@ impl NyaTermApp {
             .arguments
             .get("target")
             .and_then(|value| {
-                serde_json::from_value::<nyaterm_mcp_protocol::ExecutionTarget>(value.clone()).ok()
+                serde_json::from_value::<zzclawterm_mcp_protocol::ExecutionTarget>(value.clone()).ok()
             })
             .and_then(|target| target.connection_id().map(str::to_owned));
         if let Some(id) = &saved_target
@@ -279,7 +279,7 @@ impl NyaTermApp {
         let confirm_each = matches!(request.caller, CapabilityCaller::Native { .. })
             && request.tool == tool::TERMINAL_EXECUTE
             && self.ai.run_settings().agent_command_execution_mode
-                == nyaterm_core::AgentCommandExecutionMode::ConfirmEach;
+                == zzclawterm_core::AgentCommandExecutionMode::ConfirmEach;
         self.mcp.capabilities.owners.insert(
             request.connection_id.clone(),
             (request.caller.clone(), request.generation.clone()),
@@ -350,13 +350,13 @@ impl NyaTermApp {
                         allow_session: !single_approval && !confirm_each,
                         destructive: matches!(
                             definition.access,
-                            nyaterm_mcp_protocol::CapabilityAccess::DestructiveWrite
+                            zzclawterm_mcp_protocol::CapabilityAccess::DestructiveWrite
                         ),
                     };
                     if let CapabilityCaller::Native { run_id, .. } = &request.caller {
                         self.ai.set_native_run_status(
                             run_id,
-                            nyaterm_core::ai::harness::AgentRunStatus::NeedsApproval,
+                            zzclawterm_core::ai::harness::AgentRunStatus::NeedsApproval,
                         );
                     }
                     self.mcp
@@ -379,7 +379,7 @@ impl NyaTermApp {
 
         if let CapabilityCaller::Native { run_id, .. } = &request.caller {
             self.ai
-                .set_native_run_status(run_id, nyaterm_core::ai::harness::AgentRunStatus::Running);
+                .set_native_run_status(run_id, zzclawterm_core::ai::harness::AgentRunStatus::Running);
         }
 
         let approval_decision = if request.approved {

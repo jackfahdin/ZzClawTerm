@@ -1,5 +1,5 @@
 use gpui::Context;
-use nyaterm_core::models::workspace_layout::{
+use zzclawterm_core::models::workspace_layout::{
     BaseLayoutMode, LayoutActivityBars, LayoutBottomPanel, LayoutTitleBar,
 };
 use rust_i18n::t;

@@ -1,5 +1,5 @@
 use gpui::Context;
-use nyaterm_remote_desktop::{RdpRedirectRequest, RdpRedirectResponse};
+use zzclawterm_remote_desktop::{RdpRedirectRequest, RdpRedirectResponse};
 
 use crate::features::NyaTermApp;
 
@@ -16,8 +16,8 @@ impl NyaTermApp {
         if session.start_attempt.is_cancelled()
             || matches!(
                 session.state,
-                nyaterm_remote_desktop::RemoteDesktopViewState::Failed
-                    | nyaterm_remote_desktop::RemoteDesktopViewState::Disconnected
+                zzclawterm_remote_desktop::RemoteDesktopViewState::Failed
+                    | zzclawterm_remote_desktop::RemoteDesktopViewState::Disconnected
             )
             || request.session_id != session_id
             || !session.redirection.begin(&request)

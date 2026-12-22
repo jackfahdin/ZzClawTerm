@@ -44,7 +44,7 @@ fn wide(value: &str) -> Vec<u16> {
 fn autostart_value_name() -> String {
     format!(
         "{}.autostart",
-        nyaterm_core::app_identity::AppFlavor::current().application_identifier()
+        zzclawterm_core::app_identity::AppFlavor::current().application_identifier()
     )
 }
 
@@ -146,15 +146,15 @@ mod autostart_tests {
     #[test]
     fn startup_command_quotes_paths_with_spaces() {
         assert_eq!(
-            startup_command(Path::new(r"C:\Program Files\NyaTerm\nyaterm.exe")),
-            r#""C:\Program Files\NyaTerm\nyaterm.exe""#
+            startup_command(Path::new(r"C:\Program Files\NyaTerm\zzclawterm.exe")),
+            r#""C:\Program Files\NyaTerm\zzclawterm.exe""#
         );
     }
 
     #[test]
     fn autostart_value_name_is_scoped_to_this_application_flavor() {
         assert!(autostart_value_name().ends_with(".autostart"));
-        assert!(autostart_value_name().starts_with("com.kang.nyaterm"));
+        assert!(autostart_value_name().starts_with("com.kang.zzclawterm"));
     }
 }
 

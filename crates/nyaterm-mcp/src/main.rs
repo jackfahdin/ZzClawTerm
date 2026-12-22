@@ -19,7 +19,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     if !args.is_empty() && args != ["--transport", "stdio"] {
         return Err(
-            "Usage: nyaterm-mcp [--transport stdio | --transport streamable-http --managed]".into(),
+            "Usage: zzclawterm-mcp [--transport stdio | --transport streamable-http --managed]".into(),
         );
     }
     // A discovery-sourced endpoint is re-resolved on every connection attempt,
@@ -42,7 +42,7 @@ mod schema_tests;
 
 #[cfg(test)]
 mod tests {
-    use nyaterm_mcp_protocol::{MCP_TOOL_REGISTRY, RpcRequest, RpcResponse, tool};
+    use zzclawterm_mcp_protocol::{MCP_TOOL_REGISTRY, RpcRequest, RpcResponse, tool};
     use rmcp::ServiceExt;
     use serde_json::{Value, json};
     use tokio::{
@@ -288,7 +288,7 @@ mod tests {
         )
         .await;
         let initialized = receive_response(&mut client_lines, 1).await;
-        assert_eq!(initialized["result"]["serverInfo"]["name"], "nyaterm-mcp");
+        assert_eq!(initialized["result"]["serverInfo"]["name"], "zzclawterm-mcp");
 
         send_client_message(
             &mut client_writer,
@@ -478,7 +478,7 @@ mod tests {
             )
             .await;
             let initialized = receive_response(&mut client_lines, 1).await;
-            assert_eq!(initialized["result"]["serverInfo"]["name"], "nyaterm-mcp");
+            assert_eq!(initialized["result"]["serverInfo"]["name"], "zzclawterm-mcp");
 
             send_client_message(
                 &mut client_writer,
@@ -498,7 +498,7 @@ mod tests {
                 .iter()
                 .filter(|definition| {
                     (image || definition.tool != tool::SFTP_READ_IMAGE)
-                        && nyaterm_mcp_protocol::transfers::transfer_tool_supported(
+                        && zzclawterm_mcp_protocol::transfers::transfer_tool_supported(
                             definition.tool,
                             upload,
                             download,

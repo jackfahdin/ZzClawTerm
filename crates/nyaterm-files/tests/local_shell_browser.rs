@@ -1,6 +1,6 @@
 #![cfg(windows)]
-use nyaterm_terminal::TerminalCore;
-use nyaterm_transport::{LocalSessionConfig, SessionEvent, SessionManager};
+use zzclawterm_terminal::TerminalCore;
+use zzclawterm_transport::{LocalSessionConfig, SessionEvent, SessionManager};
 use std::time::{Duration, Instant};
 
 #[test]
@@ -39,11 +39,11 @@ fn git_bash_reports_cwd_through_conpty() {
                     cwd_count += 1;
                     let style = manager.local_shell_path_style(&session.id).unwrap();
                     let mapped =
-                        nyaterm_files::file_browser::local_shell_cwd_to_browser_path(style, &cwd);
+                        zzclawterm_files::file_browser::local_shell_cwd_to_browser_path(style, &cwd);
                     mapped_count += usize::from(mapped.is_some());
                     matched = mapped.is_some_and(|mapped| {
-                        nyaterm_files::file_browser::file_browser_path_eq(
-                            nyaterm_files::file_browser::FileBrowserBackendKind::Local,
+                        zzclawterm_files::file_browser::file_browser_path_eq(
+                            zzclawterm_files::file_browser::FileBrowserBackendKind::Local,
                             &mapped,
                             &directory.path().to_string_lossy(),
                         )

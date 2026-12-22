@@ -1,7 +1,7 @@
-use nyaterm_ai_gpui::messages::{
+use zzclawterm_ai_gpui::messages::{
     ActivityThoughtPart, activity_thought_parts, show_activity_step, show_message_answer,
 };
-use nyaterm_core::ai::{AiAgentStepStatus, AiCommandCard};
+use zzclawterm_core::ai::{AiAgentStepStatus, AiCommandCard};
 
 use super::{TextKey, TextOwner};
 use crate::features::ai::panel::transcript::AiTranscriptRow;

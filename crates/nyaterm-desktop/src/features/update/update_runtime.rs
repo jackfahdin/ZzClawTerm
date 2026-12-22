@@ -1,5 +1,5 @@
 use gpui::{Context, IntoElement, Window};
-use nyaterm_ui::NyaDialogWindowExt as _;
+use zzclawterm_ui::NyaDialogWindowExt as _;
 
 use super::UpdateCheckKind;
 use crate::features::NyaTermApp;

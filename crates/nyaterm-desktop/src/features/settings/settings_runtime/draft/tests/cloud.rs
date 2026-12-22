@@ -11,8 +11,8 @@ fn cloud_sync_without_a_master_password_can_be_disabled_and_reenabled_after_reco
         app.update(&mut cx, |app, cx| {
             let cloud = app
                 .store_blocking_client()
-                .request_fn(nyaterm_store::StoreDomain::CloudSync, |store| {
-                    let mut cloud = nyaterm_core::CloudSyncSettings {
+                .request_fn(zzclawterm_store::StoreDomain::CloudSync, |store| {
+                    let mut cloud = zzclawterm_core::CloudSyncSettings {
                         enabled: true,
                         ..Default::default()
                     };
@@ -98,7 +98,7 @@ fn enabling_master_password_without_a_password_blocks_apply() {
     assert!(draft_survived, "the rejected draft must survive");
     let summary = cx.update_entity(&app, |app, _| {
         app.store_blocking_client()
-            .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+            .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                 store.load_app_settings_summary()
             })
             .expect("load stored settings")
@@ -129,7 +129,7 @@ fn enabling_master_password_with_a_password_persists() {
     cx.run_until_parked();
     let summary = cx.update_entity(&app, |app, _| {
         app.store_blocking_client()
-            .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+            .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                 store.load_app_settings_summary()
             })
             .expect("load stored settings")
@@ -158,7 +158,7 @@ fn webdav_edits_apply_with_a_persisted_master_password() {
     cx.run_until_parked();
     let persisted = cx.update_entity(&app, |app, _| {
         app.store_blocking_client()
-            .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+            .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                 store.load_app_settings_summary()
             })
             .expect("load stored settings")
@@ -195,7 +195,7 @@ fn webdav_edits_apply_with_a_persisted_master_password() {
     cx.run_until_parked();
     let cloud = cx.update_entity(&app, |app, _| {
         app.store_blocking_client()
-            .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+            .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                 store.load_cloud_sync_settings()
             })
             .expect("load cloud sync settings")
@@ -255,7 +255,7 @@ fn webdav_edits_with_a_staged_master_password_report_the_missing_password() {
     assert!(draft_survived, "the blocked draft must survive");
     let cloud = cx.update_entity(&app, |app, _| {
         app.store_blocking_client()
-            .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+            .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                 store.load_cloud_sync_settings()
             })
             .expect("load cloud sync settings")
@@ -300,7 +300,7 @@ fn webdav_edits_persist_without_a_master_password_while_cloud_stays_disabled() {
     cx.run_until_parked();
     let cloud = cx.update_entity(&app, |app, _| {
         app.store_blocking_client()
-            .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+            .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                 store.load_cloud_sync_settings()
             })
             .expect("load cloud sync settings")

@@ -1,9 +1,9 @@
 use crate::features::NyaTermApp;
 use gpui::prelude::{FluentBuilder, ParentElement, Styled};
 use gpui::{Context, Div, div, px, rgb};
-use nyaterm_remote_desktop::spice::keyboard::GuestShortcut;
-use nyaterm_remote_desktop::spice::protocol::SpiceTransferState;
-use nyaterm_ui::{NyaButton, NyaDropdownMenu, NyaMenuItem};
+use zzclawterm_remote_desktop::spice::keyboard::GuestShortcut;
+use zzclawterm_remote_desktop::spice::protocol::SpiceTransferState;
+use zzclawterm_ui::{NyaButton, NyaDropdownMenu, NyaMenuItem};
 use rust_i18n::t;
 
 impl NyaTermApp {

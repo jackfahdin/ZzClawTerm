@@ -1,5 +1,5 @@
 use super::retained::terminal_surface_synthesized_window_extra_rows;
-use nyaterm_terminal_gpui::geometry::terminal_visual_scroll_offset_px;
+use zzclawterm_terminal_gpui::geometry::terminal_visual_scroll_offset_px;
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -17,9 +17,9 @@ use gpui::{
     AppContext, Context, Entity, Render, ScrollDelta, ScrollEvent, TestAppContext, Window, bounds,
     div, point, px, size,
 };
-use nyaterm_core::{AppRuntime, KeywordHighlightScope, RuntimeMode, uuid};
-use nyaterm_terminal::{TerminalScreen, TerminalSnapshot};
-use nyaterm_terminal_gpui::{
+use zzclawterm_core::{AppRuntime, KeywordHighlightScope, RuntimeMode, uuid};
+use zzclawterm_terminal::{TerminalScreen, TerminalSnapshot};
+use zzclawterm_terminal_gpui::{
     NyaTerminalLayoutCache, precompute_terminal_keyword_highlights, terminal_keyword_rules_key,
 };
 
@@ -48,9 +48,9 @@ fn ime_native_bounds_follow_fractional_horizontal_scroll_on_soft_wrapped_lines()
     use crate::features::test_support::app_with_visible_local_session;
     use crate::test_support::TestConfigDir;
     use gpui::EntityInputHandler;
-    use nyaterm_terminal_gpui::unwrapped::TerminalUnwrappedLayout;
+    use zzclawterm_terminal_gpui::unwrapped::TerminalUnwrappedLayout;
 
-    let dir = TestConfigDir::new("nyaterm-ime-horizontal-anchor");
+    let dir = TestConfigDir::new("zzclawterm-ime-horizontal-anchor");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
@@ -308,14 +308,14 @@ fn rendered_terminal_grid_bounds(show_line_numbers: bool) -> gpui::Bounds<gpui::
     rendered_terminal_wrapping_grid_bounds(
         show_line_numbers,
         false,
-        nyaterm_core::models::settings::TerminalWrapMode::Character,
+        zzclawterm_core::models::settings::TerminalWrapMode::Character,
     )
 }
 
 fn rendered_terminal_wrapping_grid_bounds(
     show_line_numbers: bool,
     show_markers: bool,
-    mode: nyaterm_core::models::settings::TerminalWrapMode,
+    mode: zzclawterm_core::models::settings::TerminalWrapMode,
 ) -> gpui::Bounds<gpui::Pixels> {
     rendered_terminal_grid_with_command_rail(show_line_numbers, show_markers, mode, true)
 }
@@ -323,7 +323,7 @@ fn rendered_terminal_wrapping_grid_bounds(
 fn rendered_terminal_grid_with_command_rail(
     show_line_numbers: bool,
     show_markers: bool,
-    mode: nyaterm_core::models::settings::TerminalWrapMode,
+    mode: zzclawterm_core::models::settings::TerminalWrapMode,
     show_command_blocks: bool,
 ) -> gpui::Bounds<gpui::Pixels> {
     let mut cx = TestAppContext::single();
@@ -331,7 +331,7 @@ fn rendered_terminal_grid_with_command_rail(
     let surface = cx.new(|_| TerminalSurface::new("session"));
     let mut screen = TerminalScreen::default();
     screen
-        .set_logical_line_snapshots(mode == nyaterm_core::models::settings::TerminalWrapMode::None);
+        .set_logical_line_snapshots(mode == zzclawterm_core::models::settings::TerminalWrapMode::None);
     let snapshot = Arc::new(screen.viewport_snapshot(0));
     let rows = snapshot.row_count();
     let history = snapshot.history;
@@ -381,7 +381,7 @@ fn rendered_terminal_grid_with_command_rail(
 
 #[test]
 fn trailing_marker_lane_preserves_grid_origin_and_wrap_mode_keeps_the_same_grid_size() {
-    use nyaterm_core::models::settings::TerminalWrapMode;
+    use zzclawterm_core::models::settings::TerminalWrapMode;
     let plain = rendered_terminal_wrapping_grid_bounds(false, false, TerminalWrapMode::Character);
     let markers = rendered_terminal_wrapping_grid_bounds(false, true, TerminalWrapMode::Character);
     let unwrapped = rendered_terminal_wrapping_grid_bounds(false, true, TerminalWrapMode::None);
@@ -398,7 +398,7 @@ fn trailing_marker_lane_preserves_grid_origin_and_wrap_mode_keeps_the_same_grid_
 
 #[test]
 fn horizontal_offset_is_local_to_each_surface_and_history_preserves_manual_position() {
-    use nyaterm_core::models::settings::TerminalWrapMode;
+    use zzclawterm_core::models::settings::TerminalWrapMode;
     let mut screen = TerminalScreen::new(4, 2);
     screen.set_logical_line_snapshots(true);
     screen.advance(b"abcdefghijklmnop\r\na\r\nb\r\nc");
@@ -420,7 +420,7 @@ fn horizontal_offset_is_local_to_each_surface_and_history_preserves_manual_posit
 
 #[test]
 fn unwrapped_wheel_input_scrolls_only_the_requested_axis_once() {
-    use nyaterm_core::models::settings::TerminalWrapMode;
+    use zzclawterm_core::models::settings::TerminalWrapMode;
 
     struct ScrollFixture {
         surface: Entity<TerminalSurface>,
@@ -499,7 +499,7 @@ fn unwrapped_wheel_input_scrolls_only_the_requested_axis_once() {
     assert_eq!(overlay.bottom(), px(64.));
     assert_eq!(
         content.bottom(),
-        overlay.bottom() - nyaterm_ui::NyaHorizontalScrollbar::height(),
+        overlay.bottom() - zzclawterm_ui::NyaHorizontalScrollbar::height(),
         "the scrollbar track must sit below the last terminal row"
     );
     let mut scroll = |delta, shift| {
@@ -542,7 +542,7 @@ fn unwrapped_wheel_input_scrolls_only_the_requested_axis_once() {
 
 #[test]
 fn switching_to_no_wrap_does_not_replay_cursor_reveals_from_character_mode() {
-    use nyaterm_core::models::settings::TerminalWrapMode;
+    use zzclawterm_core::models::settings::TerminalWrapMode;
     let mut screen = TerminalScreen::new(4, 2);
     screen.advance(b"abcdefghijk");
     let mut surface = TerminalSurface::new("session");
@@ -562,17 +562,17 @@ fn switching_to_no_wrap_does_not_replay_cursor_reveals_from_character_mode() {
 fn painted_hit_test_grid_bounds_match_the_rendered_grid_layout() {
     let grid_bounds = rendered_terminal_grid_bounds(false);
 
-    let rail = nyaterm_terminal_gpui::command_blocks::COMMAND_RAIL_WIDTH;
+    let rail = zzclawterm_terminal_gpui::command_blocks::COMMAND_RAIL_WIDTH;
     assert_eq!(grid_bounds.origin, point(px(rail), px(0.0)));
     assert_eq!(
         grid_bounds.size.height,
-        px(240.0) - nyaterm_ui::NyaHorizontalScrollbar::height()
+        px(240.0) - zzclawterm_ui::NyaHorizontalScrollbar::height()
     );
 }
 
 #[test]
 fn hidden_command_rail_reclaims_rendered_width_in_both_wrap_modes() {
-    use nyaterm_core::models::settings::TerminalWrapMode;
+    use zzclawterm_core::models::settings::TerminalWrapMode;
     for mode in [TerminalWrapMode::Character, TerminalWrapMode::None] {
         for numbers in [false, true] {
             let shown = rendered_terminal_grid_with_command_rail(numbers, false, mode, true);
@@ -604,14 +604,14 @@ fn painted_hit_test_grid_bounds_start_after_the_rendered_gutter() {
     assert_eq!(grid_bounds.origin, point(px(expected_gutter), px(0.0)));
     assert_eq!(
         grid_bounds.size.height,
-        px(240.0) - nyaterm_ui::NyaHorizontalScrollbar::height()
+        px(240.0) - zzclawterm_ui::NyaHorizontalScrollbar::height()
     );
 }
 
 #[test]
 fn gutter_grid_origin_stays_compact_until_line_100_and_survives_clear_in_both_wrap_modes() {
     use crate::models::terminal::TerminalViewState;
-    use nyaterm_core::models::settings::TerminalWrapMode;
+    use zzclawterm_core::models::settings::TerminalWrapMode;
 
     for mode in [TerminalWrapMode::Character, TerminalWrapMode::None] {
         let mut cx = TestAppContext::single();
@@ -1326,7 +1326,7 @@ fn keyword_highlight_deferred_task_coalesces_latest_snapshot_under_pressure() {
     let mut second_screen = TerminalScreen::default();
     second_screen.advance_decoded_text("beta\n");
     let second_snapshot = Arc::new(second_screen.viewport_snapshot(0));
-    let rules = Arc::new(vec![nyaterm_core::ResolvedKeywordHighlightRule {
+    let rules = Arc::new(vec![zzclawterm_core::ResolvedKeywordHighlightRule {
         id: "beta".to_string(),
         name: "Beta".to_string(),
         patterns: vec!["beta".to_string()],
@@ -1408,7 +1408,7 @@ fn cancelling_pending_keyword_highlights_keeps_published_highlights() {
     let mut screen = TerminalScreen::default();
     screen.advance_decoded_text("alpha\nbeta\n");
     let snapshot = screen.viewport_snapshot(0);
-    let rules = vec![nyaterm_core::ResolvedKeywordHighlightRule {
+    let rules = vec![zzclawterm_core::ResolvedKeywordHighlightRule {
         id: "alpha".to_string(),
         name: "Alpha".to_string(),
         patterns: vec!["alpha".to_string()],
@@ -1423,16 +1423,16 @@ fn cancelling_pending_keyword_highlights_keeps_published_highlights() {
     let rules = Arc::new(rules);
     let highlighter = Arc::new(compile_terminal_keyword_highlighter(
         rules.as_ref(),
-        nyaterm_terminal_gpui::TerminalKeywordHighlightConfig {
+        zzclawterm_terminal_gpui::TerminalKeywordHighlightConfig {
             line_roles: true,
-            ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
-            engine_policy: nyaterm_core::regex_engine::RegexEnginePolicy::default(),
+            ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
+            engine_policy: zzclawterm_core::regex_engine::RegexEnginePolicy::default(),
         },
     ));
     let highlights = Arc::new(precompute_terminal_keyword_highlights(
         &snapshot,
         highlighter.as_ref(),
-        nyaterm_ui::theme_palette("github-dark"),
+        zzclawterm_ui::theme_palette("github-dark"),
         None,
     ));
     let pending_key = terminal_keyword_highlight_request_key(
@@ -1473,16 +1473,16 @@ fn transient_empty_keyword_rules_keep_pending_highlights() {
     surface.keyword_highlighter_rules = Some(Arc::new(Vec::new()));
     surface.keyword_highlighter = Some(Arc::new(compile_terminal_keyword_highlighter(
         &[],
-        nyaterm_terminal_gpui::TerminalKeywordHighlightConfig {
+        zzclawterm_terminal_gpui::TerminalKeywordHighlightConfig {
             line_roles: true,
-            ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
-            engine_policy: nyaterm_core::regex_engine::RegexEnginePolicy::default(),
+            ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
+            engine_policy: zzclawterm_core::regex_engine::RegexEnginePolicy::default(),
         },
     )));
     surface.keyword_highlights = Some(Arc::new(precompute_terminal_keyword_highlights(
         &TerminalScreen::default().viewport_snapshot(0),
         surface.keyword_highlighter.as_ref().unwrap().as_ref(),
-        nyaterm_ui::theme_palette("github-dark"),
+        zzclawterm_ui::theme_palette("github-dark"),
         None,
     )));
 
@@ -1504,16 +1504,16 @@ fn configured_empty_keyword_rules_clear_pending_highlights() {
     surface.keyword_highlighter_rules = Some(Arc::new(Vec::new()));
     surface.keyword_highlighter = Some(Arc::new(compile_terminal_keyword_highlighter(
         &[],
-        nyaterm_terminal_gpui::TerminalKeywordHighlightConfig {
+        zzclawterm_terminal_gpui::TerminalKeywordHighlightConfig {
             line_roles: true,
-            ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
-            engine_policy: nyaterm_core::regex_engine::RegexEnginePolicy::default(),
+            ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
+            engine_policy: zzclawterm_core::regex_engine::RegexEnginePolicy::default(),
         },
     )));
     surface.keyword_highlights = Some(Arc::new(precompute_terminal_keyword_highlights(
         &TerminalScreen::default().viewport_snapshot(0),
         surface.keyword_highlighter.as_ref().unwrap().as_ref(),
-        nyaterm_ui::theme_palette("github-dark"),
+        zzclawterm_ui::theme_palette("github-dark"),
         None,
     )));
 
@@ -1527,7 +1527,7 @@ fn configured_empty_keyword_rules_clear_pending_highlights() {
 
 #[test]
 fn cached_keyword_highlighter_reuses_equal_rule_sets() {
-    let cached_rules = Arc::new(vec![nyaterm_core::ResolvedKeywordHighlightRule {
+    let cached_rules = Arc::new(vec![zzclawterm_core::ResolvedKeywordHighlightRule {
         id: "alpha".to_string(),
         name: "Alpha".to_string(),
         patterns: vec!["alpha".to_string()],
@@ -1543,10 +1543,10 @@ fn cached_keyword_highlighter_reuses_equal_rule_sets() {
     assert!(!Arc::ptr_eq(&cached_rules, &equivalent_rules));
     let highlighter = Arc::new(compile_terminal_keyword_highlighter(
         cached_rules.as_ref(),
-        nyaterm_terminal_gpui::TerminalKeywordHighlightConfig {
+        zzclawterm_terminal_gpui::TerminalKeywordHighlightConfig {
             line_roles: true,
-            ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
-            engine_policy: nyaterm_core::regex_engine::RegexEnginePolicy::default(),
+            ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
+            engine_policy: zzclawterm_core::regex_engine::RegexEnginePolicy::default(),
         },
     ));
     let mut surface = TerminalSurface::new("session");
@@ -1619,7 +1619,7 @@ fn scroll_without_target_snapshot_preserves_stale_paint_state() {
     let snapshot = Arc::new(TerminalScreen::default().viewport_snapshot(0));
     let rows = snapshot.row_count();
     let mut surface = TerminalSurface::new("session");
-    surface.keyword_rules = Arc::new(vec![nyaterm_core::ResolvedKeywordHighlightRule {
+    surface.keyword_rules = Arc::new(vec![zzclawterm_core::ResolvedKeywordHighlightRule {
         id: "test".to_string(),
         name: "test".to_string(),
         patterns: vec!["test".to_string()],
@@ -1760,7 +1760,7 @@ fn restored_keyword_rules_report_paint_detail_change_without_new_frame() {
     let snapshot = Arc::new(TerminalScreen::default().viewport_snapshot(0));
     let rows = snapshot.row_count();
     let mut surface = TerminalSurface::new("session");
-    let rules = Arc::new(vec![nyaterm_core::ResolvedKeywordHighlightRule {
+    let rules = Arc::new(vec![zzclawterm_core::ResolvedKeywordHighlightRule {
         id: "alpha".to_string(),
         name: "Alpha".to_string(),
         patterns: vec!["alpha".to_string()],
@@ -2614,7 +2614,7 @@ fn alternate_scroll_draft_routes_surface_wheel_after_toggle_and_cancel() {
     use crate::features::test_support::app_with_visible_local_session;
     use crate::test_support::TestConfigDir;
 
-    let root = TestConfigDir::new("nyaterm-alternate-scroll-surface-draft");
+    let root = TestConfigDir::new("zzclawterm-alternate-scroll-surface-draft");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let session_id = "alternate-scroll";
@@ -2719,7 +2719,7 @@ fn alternate_scroll_draft_routes_surface_wheel_after_toggle_and_cancel() {
         cx.update_entity(&app, |app, cx| {
             let saved = app
                 .store_blocking_client()
-                .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+                .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                     store.load_app_settings_summary()
                 })
                 .unwrap();
@@ -2771,7 +2771,7 @@ fn protocol_scroll_wheel_defers_parent_update_until_surface_lease_is_released() 
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let root = std::env::temp_dir().join(format!(
-        "nyaterm-terminal-scroll-wheel-{}-{}",
+        "zzclawterm-terminal-scroll-wheel-{}-{}",
         std::process::id(),
         uuid()
     ));
@@ -2900,7 +2900,7 @@ fn assert_return_to_live_paints_latest_last_row(
 ) {
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
-    let root = std::env::temp_dir().join(format!("nyaterm-live-scroll-{}", uuid()));
+    let root = std::env::temp_dir().join(format!("zzclawterm-live-scroll-{}", uuid()));
     let runtime = AppRuntime::from_parts_for_test(
         RuntimeMode::Portable,
         root.clone(),
@@ -3062,7 +3062,7 @@ fn assert_return_to_live_paints_latest_last_row(
 
 #[test]
 fn stale_local_scroll_sync_does_not_overwrite_the_app_scroll_target() {
-    let root = crate::test_support::TestConfigDir::new("nyaterm-stale-local-scroll");
+    let root = crate::test_support::TestConfigDir::new("zzclawterm-stale-local-scroll");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = crate::features::test_support::app_with_visible_local_session(
@@ -3099,7 +3099,7 @@ fn stale_local_scroll_sync_does_not_overwrite_the_app_scroll_target() {
 
 #[test]
 fn reversing_local_scroll_before_app_sync_keeps_the_latest_wheel_target() {
-    let root = crate::test_support::TestConfigDir::new("nyaterm-reverse-local-scroll");
+    let root = crate::test_support::TestConfigDir::new("zzclawterm-reverse-local-scroll");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = crate::features::test_support::app_with_visible_local_session(
@@ -4138,7 +4138,7 @@ fn applying_and_painting_a_frame_does_not_compile_or_parse_keywords() {
     let surface = cx.new(|_| TerminalSurface::new("highlight-test"));
     cx.update_entity(&surface, |surface, _| {
         surface.keyword_rules =
-            Arc::new(nyaterm_core::keyword_highlight_presets::get_builtin_keyword_rules(true));
+            Arc::new(zzclawterm_core::keyword_highlight_presets::get_builtin_keyword_rules(true));
         install_keyword_test_frame(surface, Arc::new(screen.snapshot()));
         assert!(surface.keyword_highlighter.is_none());
         assert!(surface.keyword_highlights.is_none());
@@ -4168,7 +4168,7 @@ fn output_highlight_preferences_follow_draft_cancel_and_settings_reload_on_open_
     use crate::test_support::TestConfigDir;
 
     for original_line_roles in [false, true] {
-        let dir = TestConfigDir::new("nyaterm-highlight-settings-restore");
+        let dir = TestConfigDir::new("zzclawterm-highlight-settings-restore");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
@@ -4239,7 +4239,7 @@ fn line_role_changes_reject_the_in_flight_configuration_and_recompute() {
     screen.advance(b"-rw-r--r-- 1 root root 123 Oct 30 10:00 a.txt");
     cx.update_entity(&surface, |surface, cx| {
         surface.keyword_rules =
-            Arc::new(nyaterm_core::keyword_highlight_presets::get_builtin_keyword_rules(true));
+            Arc::new(zzclawterm_core::keyword_highlight_presets::get_builtin_keyword_rules(true));
         install_keyword_test_frame(surface, Arc::new(screen.snapshot()));
         surface.schedule_keyword_highlights(true, false, cx);
         assert!(surface.keyword_highlight_task.is_some());
@@ -4263,7 +4263,7 @@ fn line_role_changes_reject_the_in_flight_configuration_and_recompute() {
         );
         assert_eq!(
             surface.keyword_highlights.as_ref().unwrap().rules_key(),
-            nyaterm_terminal_gpui::terminal_keyword_highlight_config_key(
+            zzclawterm_terminal_gpui::terminal_keyword_highlight_config_key(
                 &surface.keyword_rules,
                 config
             )
@@ -4282,7 +4282,7 @@ fn output_frames_coalesce_without_restarting_the_running_worker() {
     screen.advance(b"ERROR initial");
     cx.update_entity(&surface, |surface, cx| {
         surface.keyword_rules =
-            Arc::new(nyaterm_core::keyword_highlight_presets::get_builtin_keyword_rules(true));
+            Arc::new(zzclawterm_core::keyword_highlight_presets::get_builtin_keyword_rules(true));
         install_keyword_test_frame(surface, Arc::new(screen.snapshot()));
         surface.schedule_keyword_highlights(true, false, cx);
         let generation = surface.keyword_highlight_generation;
@@ -4310,7 +4310,7 @@ fn output_frames_coalesce_without_restarting_the_running_worker() {
 
 #[test]
 fn changing_only_the_palette_invalidates_compiled_and_published_highlights() {
-    let rules = Arc::new(nyaterm_core::keyword_highlight_presets::get_builtin_keyword_rules(true));
+    let rules = Arc::new(zzclawterm_core::keyword_highlight_presets::get_builtin_keyword_rules(true));
     let mut surface = TerminalSurface::new("palette-test");
     surface.keyword_rules = rules.clone();
     surface.keyword_highlighter_rules = Some(rules.clone());
@@ -4454,7 +4454,7 @@ fn late_oldest_logical_frame_paints_only_retained_rows_with_its_source_index() {
     screen.advance(&b"history\r\n".repeat(134));
     let snapshot = Arc::new(screen.viewport_snapshot_with_window(128, 0, 16));
     let mut surface = TerminalSurface::new("session");
-    surface.wrap_mode = nyaterm_core::models::settings::TerminalWrapMode::None;
+    surface.wrap_mode = zzclawterm_core::models::settings::TerminalWrapMode::None;
     screen.advance(b"new\r\nnew\r\n");
     let state = TerminalScrollVisualState {
         history: screen.history_state(),
@@ -4582,7 +4582,7 @@ fn full_history_no_wrap_wait_keeps_long_line_frame_and_source_index() {
     }
     let old = Arc::new(screen.viewport_snapshot(50));
     let mut surface = TerminalSurface::new("session");
-    surface.wrap_mode = nyaterm_core::models::settings::TerminalWrapMode::None;
+    surface.wrap_mode = zzclawterm_core::models::settings::TerminalWrapMode::None;
     apply_test_frame_snapshot!(
         surface,
         old.clone(),
@@ -4630,7 +4630,7 @@ fn highlight_requests_distinguish_fold_gaps_with_the_same_outer_window() {
     let mut keys = Vec::new();
     for block in snapshot.command_blocks.iter().take(2) {
         let mut folded = snapshot.clone();
-        let projection = Arc::new(nyaterm_terminal::display_rows::TerminalDisplayRows::new(
+        let projection = Arc::new(zzclawterm_terminal::display_rows::TerminalDisplayRows::new(
             snapshot.history.scrollback_len + snapshot.viewport_rows,
             snapshot.logical_lines.clone(),
             &snapshot.command_blocks,
@@ -4638,7 +4638,7 @@ fn highlight_requests_distinguish_fold_gaps_with_the_same_outer_window() {
             snapshot.cursor.row,
         ));
         folded.display_rows = Some(projection.clone());
-        let ranges = nyaterm_terminal_gpui::keywords::terminal_keyword_highlight_expanded_ranges(
+        let ranges = zzclawterm_terminal_gpui::keywords::terminal_keyword_highlight_expanded_ranges(
             &folded,
             std::slice::from_ref(&(0..folded.row_count())),
         );
@@ -4666,7 +4666,7 @@ fn highlight_requests_distinguish_fold_gaps_with_the_same_outer_window() {
 #[test]
 fn session_keyword_rules_overlay_global_without_mutating_global() {
     use super::terminal_keyword_rules_with_session;
-    use nyaterm_core::{KeywordHighlightRule, ResolvedKeywordHighlightRule};
+    use zzclawterm_core::{KeywordHighlightRule, ResolvedKeywordHighlightRule};
 
     let global = Arc::new(vec![ResolvedKeywordHighlightRule {
         id: "kh-shared".into(),
@@ -4731,7 +4731,7 @@ fn regression_deleting_session_rule_removes_effective_rule_immediately() {
     let mut cx = TestAppContext::single();
     let surface = cx.new(|_| TerminalSurface::new("review"));
     surface.update(&mut cx, |surface, cx| {
-        let global = nyaterm_core::ResolvedKeywordHighlightRule {
+        let global = zzclawterm_core::ResolvedKeywordHighlightRule {
             id: "global".into(),
             name: "global".into(),
             patterns: vec!["global".into()],
@@ -4745,7 +4745,7 @@ fn regression_deleting_session_rule_removes_effective_rule_immediately() {
         };
         surface.set_decorations_and_keywords(Vec::new(), Arc::new(vec![global]), false, "block");
         surface.set_session_keyword_rules(
-            vec![nyaterm_core::KeywordHighlightRule {
+            vec![zzclawterm_core::KeywordHighlightRule {
                 id: "session".into(),
                 name: "session".into(),
                 patterns: vec!["session".into()],
@@ -4775,7 +4775,7 @@ fn regression_session_rules_reuse_effective_cache_and_restore_global_override() 
     let mut cx = TestAppContext::single();
     let surface = cx.new(|_| TerminalSurface::new("cache"));
     surface.update(&mut cx, |surface, cx| {
-        let global = Arc::new(vec![nyaterm_core::ResolvedKeywordHighlightRule {
+        let global = Arc::new(vec![zzclawterm_core::ResolvedKeywordHighlightRule {
             id: "same".into(),
             name: "global".into(),
             patterns: vec!["global".into()],
@@ -4789,7 +4789,7 @@ fn regression_session_rules_reuse_effective_cache_and_restore_global_override() 
         }]);
         surface.set_decorations_and_keywords(Vec::new(), global.clone(), false, "block");
         surface.set_session_keyword_rules(
-            vec![nyaterm_core::KeywordHighlightRule {
+            vec![zzclawterm_core::KeywordHighlightRule {
                 id: "same".into(),
                 name: "override".into(),
                 patterns: vec!["session".into()],
@@ -4823,7 +4823,7 @@ fn keyword_rule_cache_cost_probe() {
     for count in [0, 20, 200, 1000] {
         let global = Arc::new(
             (0..count)
-                .map(|index| nyaterm_core::ResolvedKeywordHighlightRule {
+                .map(|index| zzclawterm_core::ResolvedKeywordHighlightRule {
                     id: format!("g{index}"),
                     name: format!("rule {index}"),
                     patterns: vec![format!("PATTERN_{index}")],
@@ -4838,7 +4838,7 @@ fn keyword_rule_cache_cost_probe() {
                 .collect::<Vec<_>>(),
         );
         let session = (0..count)
-            .map(|index| nyaterm_core::KeywordHighlightRule {
+            .map(|index| zzclawterm_core::KeywordHighlightRule {
                 id: format!("s{index}"),
                 name: format!("rule {index}"),
                 patterns: vec![format!("SESSION_{index}")],
@@ -4872,7 +4872,7 @@ fn keyword_rule_cache_cost_probe() {
                 for _ in 0..panes {
                     let mut old = global.as_ref().clone();
                     for rule in &session {
-                        let resolved = nyaterm_core::ResolvedKeywordHighlightRule {
+                        let resolved = zzclawterm_core::ResolvedKeywordHighlightRule {
                             id: rule.id.clone(),
                             name: rule.name.clone(),
                             patterns: rule.patterns.clone(),
@@ -4920,7 +4920,7 @@ fn reading_highlight_master_switch_cancels_session_rules_and_restores_them() {
     let mut cx = TestAppContext::single();
     let surface = cx.new(|_| TerminalSurface::new("master"));
     surface.update(&mut cx, |surface, cx| {
-        let rules = Arc::new(vec![nyaterm_core::KeywordHighlightRule {
+        let rules = Arc::new(vec![zzclawterm_core::KeywordHighlightRule {
             id: "temporary".into(),
             patterns: vec!["ERROR".into()],
             enabled: true,
@@ -4959,7 +4959,7 @@ fn reading_master_switch_rejects_in_flight_results_and_can_restart() {
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let surface = cx.new(|_| TerminalSurface::new("master-worker"));
-    let rules = Arc::new(vec![nyaterm_core::KeywordHighlightRule {
+    let rules = Arc::new(vec![zzclawterm_core::KeywordHighlightRule {
         id: "temporary".into(),
         patterns: vec!["ERROR".into()],
         enabled: true,
@@ -4999,7 +4999,7 @@ fn reading_master_switch_rejects_in_flight_results_and_can_restart() {
 
 #[test]
 fn switching_regex_policy_invalidates_the_highlight_generation_once() {
-    use nyaterm_core::regex_engine::RegexEnginePolicy;
+    use zzclawterm_core::regex_engine::RegexEnginePolicy;
     let mut cx = TestAppContext::single();
     let surface = cx.new(|_| TerminalSurface::new("engine-policy"));
     surface.update(&mut cx, |surface, cx| {
@@ -5019,7 +5019,7 @@ fn reading_highlight_fingerprint_is_reused_until_rules_or_match_config_change() 
     let mut cx = TestAppContext::single();
     let surface = cx.new(|_| TerminalSurface::new("fingerprint"));
     surface.update(&mut cx, |surface, cx| {
-        let rules = Arc::new(vec![nyaterm_core::KeywordHighlightRule {
+        let rules = Arc::new(vec![zzclawterm_core::KeywordHighlightRule {
             id: "temporary".into(),
             patterns: vec!["ERROR".into()],
             enabled: true,
@@ -5049,7 +5049,7 @@ fn reading_highlight_fingerprint_cost_probe() {
         let surface = cx.new(|_| TerminalSurface::new("fingerprint-cost"));
         surface.update(&mut cx, |surface, cx| {
             let rules = (0..count)
-                .map(|index| nyaterm_core::KeywordHighlightRule {
+                .map(|index| zzclawterm_core::KeywordHighlightRule {
                     id: format!("s{index}"),
                     name: format!("Rule {index}"),
                     patterns: vec![
@@ -5068,7 +5068,7 @@ fn reading_highlight_fingerprint_cost_probe() {
                 .collect();
             surface.set_session_keyword_rules(rules, cx);
             let config = surface.keyword_highlight_config();
-            let expected = nyaterm_terminal_gpui::keywords::terminal_keyword_highlight_config_key(
+            let expected = zzclawterm_terminal_gpui::keywords::terminal_keyword_highlight_config_key(
                 &surface.keyword_rules,
                 config,
             );
@@ -5076,7 +5076,7 @@ fn reading_highlight_fingerprint_cost_probe() {
             let start = Instant::now();
             for _ in 0..1000 {
                 std::hint::black_box(
-                    nyaterm_terminal_gpui::keywords::terminal_keyword_highlight_config_key(
+                    zzclawterm_terminal_gpui::keywords::terminal_keyword_highlight_config_key(
                         std::hint::black_box(&surface.keyword_rules),
                         config,
                     ),
@@ -5100,7 +5100,7 @@ fn reading_highlight_fingerprint_cost_probe() {
 
 #[test]
 fn keyword_metadata_edits_preserve_pending_and_ready_highlights() {
-    use nyaterm_core::models::KeywordHighlightRule;
+    use zzclawterm_core::models::KeywordHighlightRule;
 
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
@@ -5172,7 +5172,7 @@ fn repeated_tab_close_releases_parser_surface_and_snapshot_owners() {
     use crate::models::TerminalFrameEvent;
     use crate::test_support::TestConfigDir;
 
-    let root = TestConfigDir::new("nyaterm-1348-desktop-lifetime");
+    let root = TestConfigDir::new("zzclawterm-1348-desktop-lifetime");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "fixture");

@@ -109,7 +109,7 @@ impl NyaTermApp {
                     .text_color(rgb(palette.text_muted))
                     .child(t!(description_key)),
             )
-            .child(nyaterm_ui::NyaInputShell::new(
+            .child(zzclawterm_ui::NyaInputShell::new(
                 "security-unlock-input",
                 &field,
             ))
@@ -150,7 +150,7 @@ impl NyaTermApp {
                     .child(t!("securityAuth.publicKeyPassphraseDescription")),
             )
             .child(
-                nyaterm_ui::NyaInputShell::new("public-key-passphrase", &prompt.input)
+                zzclawterm_ui::NyaInputShell::new("public-key-passphrase", &prompt.input)
                     .on_plain_enter(move |window, cx| {
                         let _ = app.update(cx, |app, cx| {
                             if app

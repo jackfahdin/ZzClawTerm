@@ -1,7 +1,7 @@
 //! MTP object navigation and Local ↔ MTP copy policy; no presentation dependencies.
 use crate::sftp::{RemoteFilePath, SftpFileEntry, SftpFileProperties, SftpFileType};
-use nyaterm_android::mtp::{Client, Entry, ErrorCode, ObjectId};
-use nyaterm_core::models::android::mtp::MtpObjectRef;
+use zzclawterm_android::mtp::{Client, Entry, ErrorCode, ObjectId};
+use zzclawterm_core::models::android::mtp::MtpObjectRef;
 use std::sync::Arc;
 
 pub mod copy;
@@ -19,7 +19,7 @@ impl MtpFileService {
     fn object(&self, reference: &MtpObjectRef) -> anyhow::Result<ObjectId> {
         anyhow::ensure!(
             self.is_valid() && reference.generation == self.client.generation(),
-            nyaterm_android::mtp::Error::Disconnected
+            zzclawterm_android::mtp::Error::Disconnected
         );
         Ok(ObjectId {
             storage: reference.storage.clone(),

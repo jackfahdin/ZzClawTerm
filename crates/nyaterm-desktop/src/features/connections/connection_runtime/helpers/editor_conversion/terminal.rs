@@ -6,10 +6,10 @@ use super::values::editor_encoding_to_saved;
 use super::values::encoding_to_editor_value;
 use crate::models::ConnectionEditorState;
 use crate::models::ConnectionKindTab;
-use nyaterm_core::AiExecutionProfile;
-use nyaterm_core::ConnectionType;
-use nyaterm_core::TelnetAutoLoginConfig;
-use nyaterm_core::models::connection::validation;
+use zzclawterm_core::AiExecutionProfile;
+use zzclawterm_core::ConnectionType;
+use zzclawterm_core::TelnetAutoLoginConfig;
+use zzclawterm_core::models::connection::validation;
 
 pub(super) fn restore(editor: &mut ConnectionEditorState, config: ConnectionType) {
     match config {
@@ -111,7 +111,7 @@ pub(super) fn build(
                 port,
                 username: editor.username.trim().to_string(),
                 ai_execution_profile: AiExecutionProfile::Auto,
-                backspace_mode: nyaterm_core::terminal::connection_input::BackspaceMode::parse(
+                backspace_mode: zzclawterm_core::terminal::connection_input::BackspaceMode::parse(
                     &editor.backspace_mode,
                 )
                 .persistence_id()
@@ -184,12 +184,12 @@ pub(super) fn build(
                 parity: non_empty_or(editor.parity.clone(), "none"),
                 flow_control: editor.flow_control,
                 stop_bits: non_empty_or(editor.stop_bits.clone(), "1"),
-                connect_prompt: nyaterm_core::models::connection::SerialConnectPrompt {
+                connect_prompt: zzclawterm_core::models::connection::SerialConnectPrompt {
                     port: editor.serial_prompt_port,
                     baud_rate: editor.serial_prompt_baud_rate,
                 },
                 ai_execution_profile: AiExecutionProfile::Auto,
-                backspace_mode: nyaterm_core::terminal::connection_input::BackspaceMode::parse(
+                backspace_mode: zzclawterm_core::terminal::connection_input::BackspaceMode::parse(
                     &editor.backspace_mode,
                 )
                 .persistence_id()

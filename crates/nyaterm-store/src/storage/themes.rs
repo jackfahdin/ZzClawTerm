@@ -1,6 +1,6 @@
 //! Atomic theme-only updates to the existing settings document.
-use nyaterm_core::themes::management::{ThemeCommit, ThemeMutation, ThemeSettings};
-use nyaterm_core::themes::{DEFAULT_THEME_ID, ThemeCatalog};
+use zzclawterm_core::themes::management::{ThemeCommit, ThemeMutation, ThemeSettings};
+use zzclawterm_core::themes::{DEFAULT_THEME_ID, ThemeCatalog};
 use redb::ReadableTable as _;
 
 use super::{

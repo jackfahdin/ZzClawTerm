@@ -37,7 +37,7 @@ pub(in crate::features) struct CapabilityRuntimeState {
     pub(in crate::features) file_transfers: file_transfers::FileTransferState,
     session_opens: session_open::SessionOpenState,
     ledger: idempotency::IdempotencyLedger,
-    pub(in crate::features) outputs: HashMap<String, nyaterm_core::OutputStore>,
+    pub(in crate::features) outputs: HashMap<String, zzclawterm_core::OutputStore>,
     active_requests: HashMap<String, (String, tokio_util::sync::CancellationToken)>,
     owners: HashMap<String, (CapabilityCaller, String)>,
 }

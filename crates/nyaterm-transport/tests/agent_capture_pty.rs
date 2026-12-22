@@ -1,9 +1,9 @@
 //! Real interactive Bash, using the same queued writer as the application.
 #![cfg(unix)]
-use nyaterm_core::AiExecutionProfile;
-use nyaterm_core::agent_capture::build_agent_capture_command;
-use nyaterm_terminal::agent_capture::{AgentCapturedOutput, AgentOutputCaptureProcessor};
-use nyaterm_transport::{LocalSessionConfig, SessionEvent, SessionManager};
+use zzclawterm_core::AiExecutionProfile;
+use zzclawterm_core::agent_capture::build_agent_capture_command;
+use zzclawterm_terminal::agent_capture::{AgentCapturedOutput, AgentOutputCaptureProcessor};
+use zzclawterm_transport::{LocalSessionConfig, SessionEvent, SessionManager};
 use std::time::{Duration, Instant};
 
 fn receive(
@@ -40,7 +40,7 @@ fn receive(
     None
 }
 fn start(manager: &SessionManager, id: &str, command: &str) -> AgentOutputCaptureProcessor {
-    let marker = nyaterm_core::uuid();
+    let marker = zzclawterm_core::uuid();
     let mut capture = AgentOutputCaptureProcessor::new();
     capture.register(marker.clone());
     let input = build_agent_capture_command(AiExecutionProfile::Posix, &marker, command).unwrap();

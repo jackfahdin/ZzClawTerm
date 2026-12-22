@@ -2,7 +2,7 @@
 
 use super::SettingsFeatureState;
 use gpui::FocusHandle;
-use nyaterm_core::SearchEngineConfig;
+use zzclawterm_core::SearchEngineConfig;
 
 pub(super) struct SearchEngineSettingsState {
     pub(super) expanded_index: Option<usize>,

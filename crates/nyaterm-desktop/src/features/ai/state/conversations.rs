@@ -2,7 +2,7 @@ use super::AiFeatureState;
 use super::agent::AiAgentState;
 use super::chat::AiChatState;
 use crate::features::ai::presentation::AiResponsePhase;
-use nyaterm_core::{AiMode, AiSettings, uuid};
+use zzclawterm_core::{AiMode, AiSettings, uuid};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 

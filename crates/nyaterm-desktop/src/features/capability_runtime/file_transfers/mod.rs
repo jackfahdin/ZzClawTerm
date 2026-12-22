@@ -10,8 +10,8 @@ use super::{CapabilityRequest, to_value};
 use crate::features::NyaTermApp;
 use crate::features::mcp::server::rpc_failure;
 use gpui::Context;
-use nyaterm_mcp_protocol::transfers::{SftpDownloadArgs, SftpUploadArgs, TransferJobArgs};
-use nyaterm_mcp_protocol::{ExecutionTarget, RpcError, tool};
+use zzclawterm_mcp_protocol::transfers::{SftpDownloadArgs, SftpUploadArgs, TransferJobArgs};
+use zzclawterm_mcp_protocol::{ExecutionTarget, RpcError, tool};
 use serde_json::Value;
 use state::{TransferDirection, TransferJob};
 

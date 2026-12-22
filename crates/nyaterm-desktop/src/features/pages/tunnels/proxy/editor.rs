@@ -9,7 +9,7 @@ use super::super::tunnel::tunnel_editor_selector;
 use super::helpers::proxy_protocol_label;
 use crate::features::{NyaTermApp, selects::NO_SELECTION_VALUE, text_inputs::TextInputSetup};
 use crate::models::{NetworkProxyEditorField, NetworkProxyEditorState};
-use nyaterm_ui::{NyaNumberInputOptions, NyaSelectOption};
+use zzclawterm_ui::{NyaNumberInputOptions, NyaSelectOption};
 
 pub(in crate::features::pages::tunnels) fn network_proxy_editor_content(
     palette: crate::theme::ThemePalette,
@@ -108,7 +108,7 @@ pub(in crate::features::pages::tunnels) fn network_proxy_editor_content(
             TextInputSetup {
                 placeholder: password_placeholder.into(),
                 masked: true,
-                kind: nyaterm_ui::NyaInputKind::Password,
+                kind: zzclawterm_ui::NyaInputKind::Password,
                 multi_line: false,
                 submit_on_enter: false,
                 code: false,
@@ -123,7 +123,7 @@ pub(in crate::features::pages::tunnels) fn network_proxy_editor_content(
         .gap_4()
         .child(
             div()
-                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .text_color(rgb(palette.text_muted))
                 .child(t!("network.proxyDialogDescription")),
         )

@@ -9,8 +9,8 @@ use crate::models::{
     TransferJobStatus, TransferPropertiesField,
 };
 use gpui::{Context, Window};
-use nyaterm_core::truncate_preview;
-use nyaterm_files::sftp::{RemoteFilePath, SftpAttributeUpdate, SftpFileEntry, SftpFileType};
+use zzclawterm_core::truncate_preview;
+use zzclawterm_files::sftp::{RemoteFilePath, SftpAttributeUpdate, SftpFileEntry, SftpFileType};
 use rust_i18n::t;
 
 impl NyaTermApp {
@@ -133,11 +133,11 @@ impl NyaTermApp {
         let read_only =
             if let Some(target) = self.transfer.properties_target() {
                 self.file_browser_backend_for_endpoint(&target.endpoint)
-                    != nyaterm_files::file_browser::FileBrowserBackendKind::Remote
+                    != zzclawterm_files::file_browser::FileBrowserBackendKind::Remote
             } else {
                 state.session_id.as_deref().and_then(|session_id| {
                     self.session.file_browser_backend_for_session(session_id)
-                }) == Some(nyaterm_files::file_browser::FileBrowserBackendKind::Local)
+                }) == Some(zzclawterm_files::file_browser::FileBrowserBackendKind::Local)
             };
         let primary_label = if read_only {
             t!("common.close").to_string()
@@ -279,7 +279,7 @@ impl NyaTermApp {
                 return false;
             }
             if self.file_browser_backend_for_endpoint(&target.endpoint)
-                != nyaterm_files::file_browser::FileBrowserBackendKind::Remote
+                != zzclawterm_files::file_browser::FileBrowserBackendKind::Remote
             {
                 self.close_transfer_properties(cx);
                 return true;
@@ -289,7 +289,7 @@ impl NyaTermApp {
             .session_id
             .as_deref()
             .and_then(|session_id| self.session.file_browser_backend_for_session(session_id))
-            == Some(nyaterm_files::file_browser::FileBrowserBackendKind::Local)
+            == Some(zzclawterm_files::file_browser::FileBrowserBackendKind::Local)
         {
             self.close_transfer_properties(cx);
             return true;
@@ -300,7 +300,7 @@ impl NyaTermApp {
             cx.notify();
             return false;
         };
-        if properties.file_type == nyaterm_files::sftp::SftpFileType::Symlink {
+        if properties.file_type == zzclawterm_files::sftp::SftpFileType::Symlink {
             if state.symlink_target_value.is_empty() || state.symlink_target_value.contains('\0') {
                 self.transfer
                     .set_properties_error(t!("fileExplorer.symlinkTargetRequired").to_string());

@@ -8,7 +8,7 @@ use std::sync::{Arc, Mutex};
 use std::thread::{self, JoinHandle};
 use std::time::Duration;
 
-use nyaterm_core::models::networktools::FtpSettings;
+use zzclawterm_core::models::networktools::FtpSettings;
 
 use super::path;
 use super::session::{self, SessionContext};
@@ -71,7 +71,7 @@ impl FtpServer {
             stop: Arc::clone(&stop),
         };
         let thread = thread::Builder::new()
-            .name("nyaterm-networktools".to_string())
+            .name("zzclawterm-networktools".to_string())
             .spawn(move || run_loop(listener, context))
             .map_err(NetworkToolError::Io)?;
         Ok(Self {
@@ -186,7 +186,7 @@ fn run_loop(listener: TcpListener, context: SessionContext) {
             }
         };
         match thread::Builder::new()
-            .name("nyaterm-networktools-ftp".to_string())
+            .name("zzclawterm-networktools-ftp".to_string())
             .spawn(move || session::run(session_stream, peer, session_context))
         {
             Ok(handle) => sessions.push(handle),

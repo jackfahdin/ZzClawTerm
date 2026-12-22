@@ -3,7 +3,7 @@ use super::fields::BatchFieldKey;
 use super::{ASSET_BATCH_SELECT_PREFIX, ASSET_BATCH_TEXT_PREFIX};
 use crate::models::ConnectionKindTab;
 use gpui::SharedString;
-use nyaterm_core::models::connection_batch::RdpBatchFieldGroup;
+use zzclawterm_core::models::connection_batch::RdpBatchFieldGroup;
 
 pub(in crate::features) fn batch_field_rdp_group(
     field: BatchFieldKey,
@@ -97,32 +97,32 @@ pub(in crate::features) fn batch_field_default_value(
         BatchFieldKey::SftpCwdFollow => "rc_file".to_string(),
         BatchFieldKey::SftpPipelineDepth => return None,
         BatchFieldKey::SftpShellTimeout => {
-            nyaterm_core::models::default_sftp_shell_detection_timeout_ms().to_string()
+            zzclawterm_core::models::default_sftp_shell_detection_timeout_ms().to_string()
         }
         BatchFieldKey::PostLoginDelay => "1000".to_string(),
         BatchFieldKey::SshAlgorithmMode => "secure".to_string(),
         BatchFieldKey::RdpBackend => "builtin".to_string(),
         BatchFieldKey::RdpCertificatePolicy => {
-            nyaterm_core::models::default_rdp_certificate_policy()
+            zzclawterm_core::models::default_rdp_certificate_policy()
         }
-        BatchFieldKey::RdpDriveLetters => nyaterm_core::models::default_rdp_drive_letters(),
-        BatchFieldKey::RdpAudio => nyaterm_core::models::default_rdp_audio_mode(),
+        BatchFieldKey::RdpDriveLetters => zzclawterm_core::models::default_rdp_drive_letters(),
+        BatchFieldKey::RdpAudio => zzclawterm_core::models::default_rdp_audio_mode(),
         BatchFieldKey::RdpCustomDrivePath => String::new(),
         BatchFieldKey::RdpRedirectClipboard => "true".to_string(),
         BatchFieldKey::RdpDisplayMode => "fit-window".to_string(),
-        BatchFieldKey::RdpWidth => nyaterm_core::models::default_rdp_width().to_string(),
-        BatchFieldKey::RdpHeight => nyaterm_core::models::default_rdp_height().to_string(),
+        BatchFieldKey::RdpWidth => zzclawterm_core::models::default_rdp_width().to_string(),
+        BatchFieldKey::RdpHeight => zzclawterm_core::models::default_rdp_height().to_string(),
         BatchFieldKey::RdpReconnectAttempts | BatchFieldKey::VncReconnectAttempts => {
-            nyaterm_core::models::default_rdp_reconnect_attempts().to_string()
+            zzclawterm_core::models::default_rdp_reconnect_attempts().to_string()
         }
-        BatchFieldKey::VncSecurityMode => nyaterm_core::models::default_vnc_security_mode(),
-        BatchFieldKey::VncScaleMode => nyaterm_core::models::default_vnc_scale_mode(),
+        BatchFieldKey::VncSecurityMode => zzclawterm_core::models::default_vnc_security_mode(),
+        BatchFieldKey::VncScaleMode => zzclawterm_core::models::default_vnc_scale_mode(),
         BatchFieldKey::TelnetKeepAlive => {
-            nyaterm_core::models::DEFAULT_TELNET_KEEP_ALIVE_INTERVAL_SECS.to_string()
+            zzclawterm_core::models::DEFAULT_TELNET_KEEP_ALIVE_INTERVAL_SECS.to_string()
         }
-        BatchFieldKey::TelnetEnterMode => nyaterm_core::models::default_telnet_enter_mode(),
+        BatchFieldKey::TelnetEnterMode => zzclawterm_core::models::default_telnet_enter_mode(),
         BatchFieldKey::TelnetAutoLoginTimeout => {
-            nyaterm_core::models::default_telnet_auto_login_timeout_ms().to_string()
+            zzclawterm_core::models::default_telnet_auto_login_timeout_ms().to_string()
         }
         BatchFieldKey::TelnetAutoLoginRetries => "0".to_string(),
         BatchFieldKey::BaudRate => "115200".to_string(),
@@ -130,7 +130,7 @@ pub(in crate::features) fn batch_field_default_value(
         BatchFieldKey::Parity => "none".to_string(),
         BatchFieldKey::StopBits => "1".to_string(),
         BatchFieldKey::FlowControl => "none".to_string(),
-        BatchFieldKey::AdbDirectory => nyaterm_core::models::android::default_android_directory(),
+        BatchFieldKey::AdbDirectory => zzclawterm_core::models::android::default_android_directory(),
         BatchFieldKey::AdbScreenQuality => "balanced".to_string(),
         BatchFieldKey::AdbScreenMaxSize => "1280".to_string(),
         BatchFieldKey::AdbScreenFps => "30".to_string(),

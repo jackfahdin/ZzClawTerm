@@ -10,7 +10,7 @@ import PageHero from '@site/src/components/PageHero';
 
 import styles from './plugins.module.css';
 
-const downloadOrigin = 'https://downloads.nyaterm.app';
+const downloadOrigin = 'https://downloads.zzclawterm.app';
 const nativeIndexUrls = [
   `${downloadOrigin}/native/v1/index.json`,
   `${downloadOrigin}/native/v1/x11/index.json`,
@@ -18,8 +18,8 @@ const nativeIndexUrls = [
   `${downloadOrigin}/native/v1/mtp/index.json`,
 ];
 const extensionCatalogUrl =
-  'https://raw.githubusercontent.com/nyakang/nyaterm-plugins/main/public/v2/plugins.json';
-const pluginRepositoryUrl = 'https://github.com/nyakang/nyaterm-plugins';
+  'https://raw.githubusercontent.com/nyakang/zzclawterm-plugins/main/public/v2/plugins.json';
+const pluginRepositoryUrl = 'https://github.com/nyakang/zzclawterm-plugins';
 
 type Platform = 'Windows' | 'macOS' | 'Linux';
 
@@ -781,12 +781,12 @@ export default function PluginsPage(): React.ReactElement {
               </Heading>
               <p className={styles.detailBody}>
                 <Translate>
-                  扩展目录、提交记录和签名工具都在独立的 nyaterm-plugins 仓库中维护。应用内的“插件”也支持从文件安装和注册开发目录，便于本地调试。
+                  扩展目录、提交记录和签名工具都在独立的 zzclawterm-plugins 仓库中维护。应用内的“插件”也支持从文件安装和注册开发目录，便于本地调试。
                 </Translate>
               </p>
               <ul className={styles.links}>
                 <li>
-                  <Link href={pluginRepositoryUrl}>nyakang/nyaterm-plugins</Link>
+                  <Link href={pluginRepositoryUrl}>nyakang/zzclawterm-plugins</Link>
                 </li>
                 <li>
                   <Link href={`${pluginRepositoryUrl}/blob/main/SECURITY.md`}>

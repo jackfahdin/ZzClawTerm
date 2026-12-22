@@ -1,7 +1,7 @@
-use nyaterm_core::{
+use zzclawterm_core::{
     CloudSyncError, CloudSyncSettings, LocalCloudSyncOptions, OAuthDriveSyncSettings,
 };
-use nyaterm_store::StoreDomain;
+use zzclawterm_store::StoreDomain;
 
 use super::with_remote;
 use crate::http::cloud_sync::DriveFixture;
@@ -13,7 +13,7 @@ fn opendal_drive_factory_persists_rotation_in_store_and_rejects_superseded_accou
     for provider in ["google_drive", "onedrive", "aliyun_drive"] {
         for superseded in [false, true] {
             let fixture = DriveFixture::new();
-            let dir = TestConfigDir::new("nyaterm-opendal-store-tokens");
+            let dir = TestConfigDir::new("zzclawterm-opendal-store-tokens");
             let store = blocking_test_store(dir.path());
             let oauth = OAuthDriveSyncSettings {
                 access_token: Some("expired".into()),

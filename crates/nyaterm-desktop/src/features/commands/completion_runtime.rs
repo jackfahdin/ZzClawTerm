@@ -1,15 +1,15 @@
 //! Persistence and event adapters for the UI-independent completion worker.
 use crate::features::runtime_jobs::CommandPersistenceResult;
 use futures::channel::mpsc::UnboundedSender;
-use nyaterm_completion_runtime::history::{
+use zzclawterm_completion_runtime::history::{
     CompletionEvent, CompletionHistoryRepository, HistoryAppend, HistorySnapshot,
 };
-pub(in crate::features) use nyaterm_completion_runtime::runtime::{
+pub(in crate::features) use zzclawterm_completion_runtime::runtime::{
     CompletionQuery, CompletionSearchOutcome,
 };
-use nyaterm_core::completion::types::ShellCommandContext;
-use nyaterm_core::models::quick_commands::CommandHistoryEntry;
-use nyaterm_store::{StoreBlockingClient, StoreDomain};
+use zzclawterm_core::completion::types::ShellCommandContext;
+use zzclawterm_core::models::quick_commands::CommandHistoryEntry;
+use zzclawterm_store::{StoreBlockingClient, StoreDomain};
 use std::path::PathBuf;
 use std::sync::{
     Arc,
@@ -71,10 +71,10 @@ impl CompletionHistoryRepository for StoreHistoryRepository {
 }
 #[derive(Clone)]
 pub(in crate::features) struct CompletionRuntime(
-    nyaterm_completion_runtime::runtime::CompletionRuntime,
+    zzclawterm_completion_runtime::runtime::CompletionRuntime,
 );
 impl std::ops::Deref for CompletionRuntime {
-    type Target = nyaterm_completion_runtime::runtime::CompletionRuntime;
+    type Target = zzclawterm_completion_runtime::runtime::CompletionRuntime;
     fn deref(&self) -> &Self::Target {
         &self.0
     }
@@ -85,7 +85,7 @@ impl CompletionRuntime {
         events: UnboundedSender<CommandPersistenceResult>,
         dir: Option<PathBuf>,
     ) -> Self {
-        Self(nyaterm_completion_runtime::runtime::CompletionRuntime::new(
+        Self(zzclawterm_completion_runtime::runtime::CompletionRuntime::new(
             Arc::new(StoreHistoryRepository(store)),
             dir,
             Arc::new(move |event| {
@@ -107,7 +107,7 @@ impl CompletionRuntime {
     async fn search(
         &self,
         query: CompletionQuery,
-    ) -> nyaterm_core::completion::types::CompletionResult {
+    ) -> zzclawterm_core::completion::types::CompletionResult {
         match self.search_outcome(query).await {
             CompletionSearchOutcome::Ready(result) => result,
             _ => Default::default(),
@@ -120,13 +120,13 @@ mod tests {
     use super::{CompletionQuery, CompletionRuntime};
     use crate::test_support::{TestConfigDir, blocking_test_store};
     use futures::channel::mpsc::unbounded;
-    use nyaterm_core::completion::types::{
+    use zzclawterm_core::completion::types::{
         CandidateKind, CompletionMode, CompletionScope, ShellCommandContext, ShellDialect,
     };
     use std::sync::Arc;
     #[test]
     fn worker_orders_observation_deletion_and_restore_without_resurrecting_tokens() {
-        let dir = TestConfigDir::new("nyaterm-completion-worker");
+        let dir = TestConfigDir::new("zzclawterm-completion-worker");
         let store = blocking_test_store(dir.path());
         let (tx, _rx) = unbounded();
         let runtime = CompletionRuntime::new(store.clone(), tx.clone());
@@ -187,7 +187,7 @@ mod tests {
                 .is_empty()
         );
         store
-            .request_fn(nyaterm_store::StoreDomain::Commands, |db| {
+            .request_fn(zzclawterm_store::StoreDomain::Commands, |db| {
                 db.replace_command_history(&[])
             })
             .unwrap();
@@ -200,11 +200,11 @@ mod tests {
     }
     #[test]
     fn unchanged_completion_queries_search_cache_while_database_worker_is_busy() {
-        use nyaterm_store::StoreDomain;
+        use zzclawterm_store::StoreDomain;
         use std::sync::mpsc::channel;
         use std::time::Duration;
 
-        let dir = TestConfigDir::new("nyaterm-cached-completion-worker");
+        let dir = TestConfigDir::new("zzclawterm-cached-completion-worker");
         let store = blocking_test_store(dir.path());
         store
             .request_fn(StoreDomain::Commands, |db| {
@@ -266,9 +266,9 @@ mod tests {
     }
     #[test]
     fn workers_refresh_global_only_appends_deletion_and_backup_restore() {
-        use nyaterm_store::StoreDomain;
+        use zzclawterm_store::StoreDomain;
 
-        let dir = TestConfigDir::new("nyaterm-global-completion-worker");
+        let dir = TestConfigDir::new("zzclawterm-global-completion-worker");
         let store = blocking_test_store(dir.path());
         let (tx, _rx) = unbounded();
         let runtime = CompletionRuntime::new(store.clone(), tx.clone());
@@ -357,10 +357,10 @@ mod tests {
     fn newest_queued_search_supersedes_older_requests() {
         use super::CompletionSearchOutcome;
         use futures::FutureExt;
-        use nyaterm_store::StoreDomain;
+        use zzclawterm_store::StoreDomain;
         use std::sync::mpsc::channel;
         use std::time::Duration;
-        let dir = TestConfigDir::new("nyaterm-completion-newest-search");
+        let dir = TestConfigDir::new("zzclawterm-completion-newest-search");
         let store = blocking_test_store(dir.path());
         let held_store = store.clone();
         let (started, ready) = channel();

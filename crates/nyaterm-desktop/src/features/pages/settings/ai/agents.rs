@@ -6,9 +6,9 @@ use super::{ai_card, ai_field};
 use crate::features::mcp::McpHostStatus;
 use crate::features::pages::settings::panel::SettingsPanel;
 use gpui::{Context, IntoElement, div, prelude::*, rgb};
-use nyaterm_core::ai::mcp_execution::McpTerminalExecutionMode;
-use nyaterm_core::{AiPermissionMode, McpTerminalDisplayMode};
-use nyaterm_ui::{NyaButton, NyaSelectOption};
+use zzclawterm_core::ai::mcp_execution::McpTerminalExecutionMode;
+use zzclawterm_core::{AiPermissionMode, McpTerminalDisplayMode};
+use zzclawterm_ui::{NyaButton, NyaSelectOption};
 use rust_i18n::t;
 
 fn permissions() -> Vec<NyaSelectOption> {
@@ -40,7 +40,7 @@ impl SettingsPanel {
         let columns = if self.content_width >= 1024. { 2 } else { 1 };
         let http_view = self.http_mcp_view(cx);
         let is_http = settings.external_mcp.transport
-            == nyaterm_core::ai::mcp_http::McpTransport::StreamableHttp;
+            == zzclawterm_core::ai::mcp_http::McpTransport::StreamableHttp;
         let fixed_http_token = settings.external_mcp.http_fixed_token.is_some();
         let transport = self.form_select_control(
             "ai-mcp-transport",
@@ -68,8 +68,8 @@ impl SettingsPanel {
             ],
             Some(
                 match settings.external_mcp.session_scope {
-                    nyaterm_core::ExternalMcpSessionScope::CurrentWindow => "current_window",
-                    nyaterm_core::ExternalMcpSessionScope::AllSessions => "all_sessions",
+                    zzclawterm_core::ExternalMcpSessionScope::CurrentWindow => "current_window",
+                    zzclawterm_core::ExternalMcpSessionScope::AllSessions => "all_sessions",
                 }
                 .into(),
             ),
@@ -112,7 +112,7 @@ impl SettingsPanel {
         );
         let mcp_status = if matches!(
             settings.external_mcp.transport,
-            nyaterm_core::ai::mcp_http::McpTransport::Unknown(_)
+            zzclawterm_core::ai::mcp_http::McpTransport::Unknown(_)
         ) {
             t!("ai.mcp.unsupportedTransport")
         } else if is_http {
@@ -136,21 +136,21 @@ impl SettingsPanel {
             .gap_4()
             .child(
                 div()
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .text_color(rgb(palette.text_muted))
                     .child(t!("ai.acp.mcpDirection")),
             )
             .when(!status.helper_checked, |this| {
                 this.child(
                     div()
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .child(t!("ai.acp.helperChecking")),
                 )
             })
             .when(status.helper_checked && !helper_ready, |this| {
                 this.child(
                     div()
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .text_color(rgb(palette.warning))
                         .child(t!("ai.mcp.helperMissing")),
                 )
@@ -166,7 +166,7 @@ impl SettingsPanel {
                         .flex_wrap()
                         .items_center()
                         .gap_2()
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .text_color(rgb(palette.text_muted))
                         .child(mcp_status)
                         .child(settings_switch(
@@ -190,7 +190,7 @@ impl SettingsPanel {
                     this.child(
                         div()
                             .id("mcp-full-access-warning")
-                            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                             .text_color(rgb(palette.danger))
                             .child(t!("ai.mcp.fullAccessPersistent")),
                     )

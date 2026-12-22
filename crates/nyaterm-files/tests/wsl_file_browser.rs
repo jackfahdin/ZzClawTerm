@@ -1,13 +1,13 @@
 //! Real WSL filesystem regression. Run explicitly on Windows with WSL installed.
 #![cfg(windows)]
 
-use nyaterm_files::file_browser::{
+use zzclawterm_files::file_browser::{
     FileBrowserBackendKind, FileBrowserService, file_browser_path_eq,
     local_shell_cwd_to_browser_path_with_distro,
 };
-use nyaterm_files::remote_file::RemoteTextWriteResult;
-use nyaterm_files::sftp::RemoteFilePath;
-use nyaterm_transport::local_shell::LocalShellPathStyle;
+use zzclawterm_files::remote_file::RemoteTextWriteResult;
+use zzclawterm_files::sftp::RemoteFilePath;
+use zzclawterm_transport::local_shell::LocalShellPathStyle;
 use std::process::Command;
 
 #[test]
@@ -21,7 +21,7 @@ fn wsl_unc_browser_operates_on_case_distinct_guest_directories() {
     // /var/tmp survives a distribution start (which may remount/clear /tmp).
     // The guard owns only this randomly named test directory, including on failure.
     let root = tempfile::Builder::new()
-        .prefix("nyaterm-wsl-browser-")
+        .prefix("zzclawterm-wsl-browser-")
         .tempdir_in(mapped("/var/tmp"))
         .expect("WSL temporary directory");
     let guest_root = format!(

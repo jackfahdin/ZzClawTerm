@@ -1,10 +1,10 @@
 use super::client::{AiProviderSession, headers, http_client};
 use super::error::{http_error, status_error};
-use nyaterm_core::ai::completion::{AiProviderError, AiProviderErrorKind as Kind};
-use nyaterm_core::ai::provider_settings::{
+use zzclawterm_core::ai::completion::{AiProviderError, AiProviderErrorKind as Kind};
+use zzclawterm_core::ai::provider_settings::{
     ProviderModelCursor, effective_protocol, is_builtin_provider, parse_provider_model_page,
 };
-use nyaterm_core::ai::{
+use zzclawterm_core::ai::{
     AiBackendKind, AiChatRequest, AiModelDiscovery, AiProviderApiProtocol, AiProviderCredential,
     AiReasoningEffort, AiSettings,
 };
@@ -32,7 +32,7 @@ async fn discover(
     } else {
         "models"
     };
-    let url = nyaterm_core::ai::ollama::ollama_url(base, path)
+    let url = zzclawterm_core::ai::ollama::ollama_url(base, path)
         .map_err(|_| AiProviderError::new(Kind::InvalidRequest))?;
     let mut snapshot = settings.clone();
     snapshot.timeout_ms = 15_000;
@@ -82,12 +82,12 @@ async fn discover(
         .into_iter()
         .map(|name| AiModelDiscovery {
             id: if is_builtin_provider(&credential.id) {
-                nyaterm_core::ai_model_id_for_provider(&credential.provider_kind, &name)
+                zzclawterm_core::ai_model_id_for_provider(&credential.provider_kind, &name)
             } else {
-                nyaterm_core::ai_model_id_for_credential(&credential.id, &name)
+                zzclawterm_core::ai_model_id_for_credential(&credential.id, &name)
             },
             name,
-            source: nyaterm_core::AiModelSource::RustGenai,
+            source: zzclawterm_core::AiModelSource::RustGenai,
             provider_kind: Some(credential.provider_kind.clone()),
             credential_id: (!is_builtin_provider(&credential.id)).then(|| credential.id.clone()),
         })
@@ -111,7 +111,7 @@ pub async fn test_model_connection(
     model.enabled = true;
     settings.default_reasoning_effort = AiReasoningEffort::Auto;
     settings.timeout_ms = settings.timeout_ms.clamp(1_000, 60_000);
-    let mut request: AiChatRequest = serde_json::from_value(serde_json::json!({"action":"explain_output","mode":"ask","agentKind":"nyaterm","modelId":model_id,"userInput":"Reply with OK.","context":{},"options":{}})).map_err(|_| AiProviderError::new(Kind::InvalidRequest))?;
+    let mut request: AiChatRequest = serde_json::from_value(serde_json::json!({"action":"explain_output","mode":"ask","agentKind":"zzclawterm","modelId":model_id,"userInput":"Reply with OK.","context":{},"options":{}})).map_err(|_| AiProviderError::new(Kind::InvalidRequest))?;
     request.options.connectivity_test = true;
     super::adapter::complete_chat(
         &AiProviderSession::new(settings, &request)?,

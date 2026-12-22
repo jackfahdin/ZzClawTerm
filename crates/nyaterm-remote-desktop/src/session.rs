@@ -21,13 +21,13 @@ use crate::{
     RemoteCursorEvent, RemotePointerEvent, decode_control, decode_cursor_packet_owned,
     decode_frame_packet_owned, encode_control, validate_committed_text,
 };
-use nyaterm_core::runtime::reaper::Reaper;
+use zzclawterm_core::runtime::reaper::Reaper;
 
 const FRAME_QUEUE_LIMIT: usize = 64;
 const FRAME_QUEUE_BYTE_LIMIT: usize = FRAME_PAYLOAD_LIMIT;
 const CONTROL_QUEUE_LIMIT: usize = 256;
 const CONTROL_QUEUE_BYTE_LIMIT: usize = 4 * 1024 * 1024;
-const HELPER_PACKAGE: &str = "nyaterm-rdp-helper";
+const HELPER_PACKAGE: &str = "zzclawterm-rdp-helper";
 const HELPER_ENV_VAR: &str = "NYATERM_RDP_HELPER";
 
 pub fn resolve_helper_path() -> Result<PathBuf, RdpError> {
@@ -433,7 +433,7 @@ impl EventQueue {
 
 struct SessionRecord {
     presentation_worker: Option<PresentationWorker>,
-    _component: Option<nyaterm_core::plugins::native::NativeLaunch>,
+    _component: Option<zzclawterm_core::plugins::native::NativeLaunch>,
     state: Arc<Mutex<RdpSessionState>>,
     capabilities: Arc<Mutex<Option<RdpServerCapabilities>>>,
     queue: Arc<EventQueue>,
@@ -555,7 +555,7 @@ impl RdpSessionManager {
         &self,
         session_id: String,
         config: RdpSessionConfig,
-        component: nyaterm_core::plugins::native::NativeLaunch,
+        component: zzclawterm_core::plugins::native::NativeLaunch,
     ) -> Result<String, RdpError> {
         self.create_session_with_component(session_id, config, Some(component))
     }
@@ -564,7 +564,7 @@ impl RdpSessionManager {
         &self,
         session_id: String,
         mut config: RdpSessionConfig,
-        component: Option<nyaterm_core::plugins::native::NativeLaunch>,
+        component: Option<zzclawterm_core::plugins::native::NativeLaunch>,
     ) -> Result<String, RdpError> {
         config.normalize_backend_settings();
         config.backend.validate_config(&config)?;
@@ -609,7 +609,7 @@ impl RdpSessionManager {
         })?;
         let writer = match helper_process::IpcWriter::spawn(
             stdin,
-            format!("nyaterm-rdp-writer-{session_id}"),
+            format!("zzclawterm-rdp-writer-{session_id}"),
         ) {
             Ok(writer) => writer,
             Err(error) => {
@@ -642,7 +642,7 @@ impl RdpSessionManager {
             let failure_state = state.clone();
             let failure_id = session_id.clone();
             let worker = match PresentationWorker::spawn_with_limits(
-                format!("nyaterm-rdp-presentation-{session_id}"),
+                format!("zzclawterm-rdp-presentation-{session_id}"),
                 config,
                 crate::RDP_FRAMEBUFFER_LIMITS,
                 queue.heartbeat.clone(),
@@ -1232,7 +1232,7 @@ fn spawn_reader(
         config,
         pending_certificates,
     } = startup;
-    nyaterm_core::runtime::worker::spawn(format!("nyaterm-rdp-reader-{session_id}"), move || {
+    zzclawterm_core::runtime::worker::spawn(format!("zzclawterm-rdp-reader-{session_id}"), move || {
         let mut hello_received = false;
         let mut pending_config = Some(config);
         loop {

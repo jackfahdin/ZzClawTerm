@@ -1,6 +1,6 @@
 use std::sync::atomic::Ordering;
 
-use nyaterm_transport::terminal_encoding::TerminalEncodingChangeError;
+use zzclawterm_transport::terminal_encoding::TerminalEncodingChangeError;
 
 use super::SessionEncodingChange;
 
@@ -58,9 +58,9 @@ mod tests {
     };
     use std::time::{Duration, Instant};
 
-    use nyaterm_core::character_encoding::CharacterEncoding;
-    use nyaterm_transport::terminal_encoding::TerminalEncodingChangeError;
-    use nyaterm_transport::{SessionEvent, SessionManager, TelnetSessionConfig};
+    use zzclawterm_core::character_encoding::CharacterEncoding;
+    use zzclawterm_transport::terminal_encoding::TerminalEncodingChangeError;
+    use zzclawterm_transport::{SessionEvent, SessionManager, TelnetSessionConfig};
 
     use crate::frame::TerminalFramePipeline;
     use crate::session_event_bridge::SessionEventBridge;

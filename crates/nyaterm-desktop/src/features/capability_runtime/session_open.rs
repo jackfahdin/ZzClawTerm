@@ -4,10 +4,10 @@ use crate::features::NyaTermApp;
 use crate::features::mcp::server::rpc_failure;
 use crate::features::session::SavedConnectionStartOptions;
 use gpui::Context;
-use nyaterm_core::capabilities::{CapabilityScope, CapabilitySession};
-use nyaterm_core::models::connection::AiExecutionProfile;
-use nyaterm_core::models::sessions::SavedConnection;
-use nyaterm_mcp_protocol::{RpcError, SessionOpenArgs, SessionOpenMode, SessionOpenResult};
+use zzclawterm_core::capabilities::{CapabilityScope, CapabilitySession};
+use zzclawterm_core::models::connection::AiExecutionProfile;
+use zzclawterm_core::models::sessions::SavedConnection;
+use zzclawterm_mcp_protocol::{RpcError, SessionOpenArgs, SessionOpenMode, SessionOpenResult};
 use serde_json::Value;
 use std::collections::{HashMap, VecDeque};
 use tokio::sync::oneshot;
@@ -307,7 +307,7 @@ impl NyaTermApp {
                         && self.session.metadata(&s.id).is_some_and(|m| {
                             m.source_connection_id.as_deref() == Some(&connection.id)
                                 && m.ai_execution_profile
-                                    != nyaterm_core::AiExecutionProfile::Disabled
+                                    != zzclawterm_core::AiExecutionProfile::Disabled
                                 && (!context.require_command_capture
                                     || supports_command_capture(
                                         self.ai_execution_profile_for_session(&s.id),
@@ -450,7 +450,7 @@ impl NyaTermApp {
                             && self.session.metadata(&s.id).is_some_and(|m| {
                                 m.source_connection_id.as_deref() == Some(&op.connection.id)
                                     && m.ai_execution_profile
-                                        != nyaterm_core::AiExecutionProfile::Disabled
+                                        != zzclawterm_core::AiExecutionProfile::Disabled
                                     && (!op.require_command_capture
                                         || supports_command_capture(
                                             self.ai_execution_profile_for_session(&s.id),
@@ -511,14 +511,14 @@ fn supports_command_capture(profile: AiExecutionProfile) -> bool {
 mod tests {
     use super::super::idempotency::Lookup;
     use super::{CapabilityRuntimeState, OpenOperation, Waiter};
-    use nyaterm_core::capabilities::CapabilityScope;
-    use nyaterm_core::models::sessions::SavedConnection;
+    use zzclawterm_core::capabilities::CapabilityScope;
+    use zzclawterm_core::models::sessions::SavedConnection;
     use serde_json::json;
     use tokio::sync::oneshot;
     use tokio_util::sync::CancellationToken;
     #[test]
     fn pending_recovery_rechecks_each_waiter_scope_without_losing_the_operation_result() {
-        use nyaterm_core::capabilities::CapabilitySession;
+        use zzclawterm_core::capabilities::CapabilitySession;
         let mut state = CapabilityRuntimeState::default();
         let args = json!({"connectionId":"saved"});
         let Lookup::New(id) = state
@@ -664,11 +664,11 @@ mod tests {
         use crate::features::test_support::app_with_visible_local_session;
         use crate::test_support::{TestAppCleanup, TestConfigDir};
         use gpui::AppContext as _;
-        use nyaterm_core::AiPermissionMode;
+        use zzclawterm_core::AiPermissionMode;
 
         cx.executor().allow_parking();
         let _cleanup = TestAppCleanup::new(cx);
-        let directory = TestConfigDir::new("nyaterm-mcp-deferred-serial");
+        let directory = TestConfigDir::new("zzclawterm-mcp-deferred-serial");
         let app = app_with_visible_local_session(cx, directory.path(), "existing");
         let credential = cx.update_entity(&app, |app, _| {
             app.create_ephemeral_mcp_credential(
@@ -732,9 +732,9 @@ mod tests {
         use crate::features::test_support::app_with_visible_local_session;
         use crate::test_support::TestConfigDir;
         use gpui::AppContext as _;
-        use nyaterm_core::AiPermissionMode;
+        use zzclawterm_core::AiPermissionMode;
         cx.executor().allow_parking();
-        let directory = TestConfigDir::new("nyaterm-session-open-contract");
+        let directory = TestConfigDir::new("zzclawterm-session-open-contract");
         let app = app_with_visible_local_session(cx, directory.path(), "existing");
         let credential = cx.update_entity(&app, |app, _cx| {
             let saved:SavedConnection=serde_json::from_value(json!({"id":"saved","name":"same name","type":"local_terminal","shell_args":"'unterminated"})).unwrap();

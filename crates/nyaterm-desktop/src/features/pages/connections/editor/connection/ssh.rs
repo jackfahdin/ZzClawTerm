@@ -11,9 +11,9 @@ use gpui::{
     px, rgb, rgba, svg,
 };
 
-use nyaterm_core::truncate_preview;
-use nyaterm_transport::{SshAlgorithmOption, SshAlgorithmRisk};
-use nyaterm_ui::{NyaCheckbox, NyaScrollable, NyaSelect, NyaTabItem, NyaTabs, NyaTooltip};
+use zzclawterm_core::truncate_preview;
+use zzclawterm_transport::{SshAlgorithmOption, SshAlgorithmRisk};
+use zzclawterm_ui::{NyaCheckbox, NyaScrollable, NyaSelect, NyaTabItem, NyaTabs, NyaTooltip};
 
 use crate::features::{NyaTermApp, connections::ConnectionEditorToggle};
 use crate::models::{
@@ -69,7 +69,7 @@ fn ssh_advanced_content(
                 )
                 .child(
                     div()
-                        .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                         .text_color(rgb(palette.text_muted))
                         .child(description),
                 ),
@@ -203,7 +203,7 @@ pub(super) fn ssh_algorithm_list(
                         .min_w_0()
                         .flex_1()
                         .truncate()
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .font_family(crate::features::shell::gpui_code_font_family())
                         .text_color(rgb(if enabled {
                             palette.text
@@ -219,7 +219,7 @@ pub(super) fn ssh_algorithm_list(
                     div()
                         .flex_none()
                         .whitespace_nowrap()
-                        .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                         .text_color(rgb(risk_color))
                         .child(risk_label),
                 )
@@ -424,7 +424,7 @@ fn ssh_authentication(
                     .py_2()
                     .rounded_md()
                     .bg(rgba((palette.accent << 8) | 0x18))
-                    .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                     .text_color(rgb(palette.text_muted))
                     .child(t!("dialog.noAuthenticationDescription")),
             )
@@ -465,7 +465,7 @@ fn ssh_authentication(
                                     )
                                     .child(
                                         div()
-                                            .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                                            .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                                             .text_color(rgb(palette.text_muted))
                                             .child(t!("dialog.sshAgentAuthDesc")),
                                     ),
@@ -492,10 +492,10 @@ fn ssh_authentication(
                         .child(t!("dialog.sshAgentAuthPolicyDescription")))
                     .when(!editor.agent_auth_policy.is_all(), |this| {
                         let count = match &editor.agent_auth_policy {
-                            nyaterm_core::models::connection::agent_auth::SshAgentAuthPolicy::Allowlist { fingerprints } => fingerprints.len(),
+                            zzclawterm_core::models::connection::agent_auth::SshAgentAuthPolicy::Allowlist { fingerprints } => fingerprints.len(),
                             _ => 0,
                         };
-                        this.child(nyaterm_ui::NyaButton::new(
+                        this.child(zzclawterm_ui::NyaButton::new(
                             "connection-agent-auth-identities",
                             t!("dialog.sshAgentAuthChoose", count = count.to_string()),
                         ).on_click(cx.listener(|this, _, _, cx| {
@@ -505,7 +505,7 @@ fn ssh_authentication(
                     .when(
                         matches!(
                             editor.agent_endpoint,
-                            nyaterm_core::SshAgentEndpoint::Environment { .. }
+                            zzclawterm_core::SshAgentEndpoint::Environment { .. }
                         ),
                         |this| {
                             this.child(editor_field(
@@ -520,7 +520,7 @@ fn ssh_authentication(
                     .when(
                         matches!(
                             editor.agent_endpoint,
-                            nyaterm_core::SshAgentEndpoint::UnixSocket { .. }
+                            zzclawterm_core::SshAgentEndpoint::UnixSocket { .. }
                         ),
                         |this| {
                             this.child(editor_field(
@@ -561,7 +561,7 @@ fn ssh_authentication(
                                 )),
                         )
                         .child(
-                            nyaterm_ui::NyaButton::new(
+                            zzclawterm_ui::NyaButton::new(
                                 "connection-editor-manage-keys",
                                 t!("dialog.manageKeys"),
                             )
@@ -778,7 +778,7 @@ fn ssh_forwarding(
                                         .when(
                                             matches!(
                                                 endpoint,
-                                                nyaterm_core::SshAgentEndpoint::Environment { .. }
+                                                zzclawterm_core::SshAgentEndpoint::Environment { .. }
                                             ),
                                             |this| {
                                                 this.child(forwarding_endpoint_editor_field(
@@ -794,7 +794,7 @@ fn ssh_forwarding(
                                         .when(
                                             matches!(
                                                 endpoint,
-                                                nyaterm_core::SshAgentEndpoint::UnixSocket { .. }
+                                                zzclawterm_core::SshAgentEndpoint::UnixSocket { .. }
                                             ),
                                             |this| {
                                                 this.child(forwarding_endpoint_editor_field(
@@ -812,14 +812,14 @@ fn ssh_forwarding(
                                 this.add_connection_editor_agent_endpoint(cx);
                             });
                             let allowlist_fingerprints = match &editor.agent_forwarding_config.policy {
-                                nyaterm_core::SshAgentForwardingPolicy::Allowlist { fingerprints } => {
+                                zzclawterm_core::SshAgentForwardingPolicy::Allowlist { fingerprints } => {
                                     fingerprints.clone()
                                 }
-                                nyaterm_core::SshAgentForwardingPolicy::All => Vec::new(),
+                                zzclawterm_core::SshAgentForwardingPolicy::All => Vec::new(),
                             };
                             let allowlist_mode = matches!(
                                 editor.agent_forwarding_config.policy,
-                                nyaterm_core::SshAgentForwardingPolicy::Allowlist { .. }
+                                zzclawterm_core::SshAgentForwardingPolicy::Allowlist { .. }
                             );
                             let external_agent = editor.agent_forwarding_config.sources.external_agent;
                             let stored_keys = editor.agent_forwarding_config.sources.stored_keys;
@@ -1260,7 +1260,7 @@ fn ssh_terminal(
                     ConnectionEditorSelect::Encoding,
                 ))
                 .when(
-                    editor.ssh_profile == nyaterm_core::SshProfile::NetworkDevice,
+                    editor.ssh_profile == zzclawterm_core::SshProfile::NetworkDevice,
                     |this| {
                         this.child(
                             div()
@@ -1269,7 +1269,7 @@ fn ssh_terminal(
                                 .border_color(rgb(palette.warning))
                                 .bg(rgba((palette.warning << 8) | 0x18))
                                 .p_2()
-                                .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                                .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                                 .text_color(rgb(palette.text_muted))
                                 .child(t!("dialog.sshNetworkDeviceLimitations",)),
                         )
@@ -1288,13 +1288,13 @@ fn ssh_terminal(
                     }),
                 ))
                 .child(
-                    nyaterm_ui::presentation::forms::caption_with_help(
+                    zzclawterm_ui::presentation::forms::caption_with_help(
                         palette,
                         "connection-ssh-compatibility-help",
                         t!("dialog.sshCompatibilityModeHint"),
                         t!("dialog.sshCompatibilityModeDesc"),
                     )
-                    .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                     .text_color(rgb(palette.text_muted)),
                 )
                 .child(editor_switch_row(
@@ -1426,7 +1426,7 @@ fn ssh_algorithms(
         ..
     } = section;
     div().flex().flex_col().gap_3().child({
-        let supported = nyaterm_transport::supported_ssh_algorithms();
+        let supported = zzclawterm_transport::supported_ssh_algorithms();
         let algorithm_tabs = NyaTabs::new("connection-ssh-algorithm-tabs")
             .items([
                 NyaTabItem::new(t!("dialog.algorithmKexTab")),
@@ -1492,12 +1492,12 @@ fn ssh_algorithms(
                 ))
                 .child(
                     div()
-                        .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                         .text_color(rgb(palette.text_muted))
                         .child(mode_description),
                 )
                 .child(
-                    nyaterm_ui::NyaButton::new(
+                    zzclawterm_ui::NyaButton::new(
                         "connection-editor-ssh-gm-preset",
                         t!("dialog.algorithmPresetGm"),
                     )
@@ -1524,7 +1524,7 @@ fn ssh_algorithms(
                     ))
                     .child(
                         div()
-                            .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                             .text_color(rgb(palette.warning))
                             .child(t!("dialog.allowShortRsaHostKeysDesc")),
                     )

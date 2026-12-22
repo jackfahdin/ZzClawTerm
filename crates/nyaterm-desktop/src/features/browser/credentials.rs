@@ -14,7 +14,7 @@
 //! secret that lives in the vault has to be resolved asynchronously, because the
 //! in-memory catalog deliberately keeps passwords encrypted.
 
-use nyaterm_core::{ConnectionAuth, ConnectionType, SavedConnection};
+use zzclawterm_core::{ConnectionAuth, ConnectionType, SavedConnection};
 
 /// Identity and secret for one page.
 ///
@@ -106,7 +106,7 @@ fn is_browser_connection(connection: &SavedConnection) -> bool {
 }
 
 pub(crate) fn uses_account_password(auth: &ConnectionAuth) -> bool {
-    use nyaterm_core::models::credentials::ConnectionPasswordSource;
+    use zzclawterm_core::models::credentials::ConnectionPasswordSource;
     match auth.password_source {
         Some(ConnectionPasswordSource::Account) => true,
         Some(ConnectionPasswordSource::Connection) => false,
@@ -133,7 +133,7 @@ fn direct_password(auth: &ConnectionAuth) -> Option<&str> {
 #[cfg(test)]
 mod tests {
     use super::{browser_login_username, credentials_without_vault};
-    use nyaterm_core::SavedConnection;
+    use zzclawterm_core::SavedConnection;
 
     fn connection(value: serde_json::Value) -> SavedConnection {
         serde_json::from_value(value).expect("decode connection")

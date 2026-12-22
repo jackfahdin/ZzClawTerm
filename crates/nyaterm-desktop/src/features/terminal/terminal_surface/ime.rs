@@ -2,7 +2,7 @@ use crate::features::NyaTermApp;
 use crate::features::terminal::terminal_selection_runtime::terminal_font_with_features;
 use crate::features::terminal::terminal_surface_entity::terminal_snapshot_anchor_row_for_display_offset;
 use gpui::{App, Bounds, FontWeight, Pixels, Window, bounds, point, px, rgb, size};
-use nyaterm_terminal_gpui::ime::{CARET_WIDTH, TerminalImeLayout, TerminalImeStyle};
+use zzclawterm_terminal_gpui::ime::{CARET_WIDTH, TerminalImeLayout, TerminalImeStyle};
 
 impl NyaTermApp {
     pub(in crate::features) fn terminal_ime_anchor_bounds(
@@ -116,7 +116,7 @@ impl NyaTermApp {
             &self.gpui_terminal_font(),
             FontWeight(self.settings.summary().terminal_font_weight as f32),
         );
-        nyaterm_terminal_gpui::ime::terminal_ime_layout(
+        zzclawterm_terminal_gpui::ime::terminal_ime_layout(
             ime.text(),
             ime.selection(),
             viewport,
@@ -148,7 +148,7 @@ mod tests {
     use crate::features::test_support::app_with_visible_local_session;
     use crate::test_support::TestConfigDir;
 
-    use nyaterm_terminal_gpui::ime::{ImeCaret, TerminalImeLayout};
+    use zzclawterm_terminal_gpui::ime::{ImeCaret, TerminalImeLayout};
 
     /// The caret rectangle as painted, independent of its shape.
     fn caret_bounds(layout: &TerminalImeLayout) -> gpui::Bounds<gpui::Pixels> {
@@ -206,7 +206,7 @@ mod tests {
 
     #[test]
     fn terminal_ime_replaces_tui_background_without_accumulating_surface_alpha() {
-        let dir = TestConfigDir::new("nyaterm-ime-composited-background");
+        let dir = TestConfigDir::new("zzclawterm-ime-composited-background");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
@@ -312,7 +312,7 @@ mod tests {
 
     #[test]
     fn terminal_ime_text_and_selection_changes_invalidate_the_independent_surface() {
-        let dir = TestConfigDir::new("nyaterm-ime-surface-invalidation");
+        let dir = TestConfigDir::new("zzclawterm-ime-surface-invalidation");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
@@ -341,7 +341,7 @@ mod tests {
 
     #[test]
     fn terminal_ime_native_bounds_match_painted_caret_and_restore_grid_cursor() {
-        let dir = TestConfigDir::new("nyaterm-ime-caret-geometry");
+        let dir = TestConfigDir::new("zzclawterm-ime-caret-geometry");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
@@ -407,7 +407,7 @@ mod tests {
 
     #[test]
     fn terminal_ime_clears_on_blur_session_switch_and_session_close() {
-        let dir = TestConfigDir::new("nyaterm-ime-lifecycle");
+        let dir = TestConfigDir::new("zzclawterm-ime-lifecycle");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");

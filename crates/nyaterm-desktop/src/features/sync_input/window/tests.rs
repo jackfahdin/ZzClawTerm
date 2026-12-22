@@ -3,9 +3,9 @@ use gpui::{
     Render, ScrollDelta, ScrollEvent, TestAppContext, VisualTestContext, Window, div, point,
     prelude::*, px, size,
 };
-use nyaterm_core::{AiExecutionProfile, test_support::TestTempDir};
-use nyaterm_transport::LocalSessionConfig;
-use nyaterm_ui::{NyaDialogWindowExt as _, NyaWindowHandle, nya_root};
+use zzclawterm_core::{AiExecutionProfile, test_support::TestTempDir};
+use zzclawterm_transport::LocalSessionConfig;
+use zzclawterm_ui::{NyaDialogWindowExt as _, NyaWindowHandle, nya_root};
 
 use crate::features::NyaTermApp;
 use crate::features::test_support::app_with_visible_local_session;
@@ -73,7 +73,7 @@ fn scroll_to_end(cx: &mut VisualTestContext, selector: &'static str) {
 #[gpui::test]
 fn session_lists_scroll_to_last_row_without_moving_search_or_footer(cx: &mut TestAppContext) {
     let _cleanup = crate::test_support::TestAppCleanup::new(cx);
-    let dir = TestTempDir::new("nyaterm-sync-groups-scrolling");
+    let dir = TestTempDir::new("zzclawterm-sync-groups-scrolling");
     let app = app_with_visible_local_session(cx, dir.path(), "session-0");
     app.update(cx, |app, _| {
         for index in 1..24 {
@@ -167,7 +167,7 @@ fn session_lists_scroll_to_last_row_without_moving_search_or_footer(cx: &mut Tes
 #[gpui::test]
 fn repeated_open_and_close_reuse_one_window_and_restore_parent_focus(cx: &mut TestAppContext) {
     let _cleanup = crate::test_support::TestAppCleanup::new(cx);
-    let dir = TestTempDir::new("nyaterm-sync-groups-lifecycle");
+    let dir = TestTempDir::new("zzclawterm-sync-groups-lifecycle");
     let app = app_with_visible_local_session(cx, dir.path(), "session-0");
     let parent = parent_window(cx, &app);
     parent
@@ -226,7 +226,7 @@ fn repeated_open_and_close_reuse_one_window_and_restore_parent_focus(cx: &mut Te
 fn escape_dismisses_delete_confirmation_before_closing_groups_window(cx: &mut TestAppContext) {
     cx.update(|cx| cx.set_reduce_motion(true));
     let _cleanup = crate::test_support::TestAppCleanup::new(cx);
-    let dir = TestTempDir::new("nyaterm-sync-groups-delete");
+    let dir = TestTempDir::new("zzclawterm-sync-groups-delete");
     let app = app_with_visible_local_session(cx, dir.path(), "session-0");
     let parent = parent_window(cx, &app);
     let mut visual = open_groups(cx, &app, parent);
@@ -262,7 +262,7 @@ fn escape_dismisses_delete_confirmation_before_closing_groups_window(cx: &mut Te
 fn name_and_search_focus_rings_remain_visible_at_panel_edges(cx: &mut TestAppContext) {
     let _cleanup = crate::test_support::TestAppCleanup::new(cx);
     cx.update(|cx| cx.set_reduce_motion(true));
-    let dir = TestTempDir::new("nyaterm-sync-groups-input-rings");
+    let dir = TestTempDir::new("zzclawterm-sync-groups-input-rings");
     let app = app_with_visible_local_session(cx, dir.path(), "session-0");
     let parent = parent_window(cx, &app);
     let mut visual = open_groups(cx, &app, parent);

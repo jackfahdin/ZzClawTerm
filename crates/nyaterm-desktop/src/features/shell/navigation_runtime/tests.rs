@@ -1,5 +1,5 @@
 use gpui::{AppContext as _, EmptyView, Entity, TestAppContext, px, size};
-use nyaterm_core::{AppRuntime, RuntimeMode, WorkspaceId, test_support::TestTempDir};
+use zzclawterm_core::{AppRuntime, RuntimeMode, WorkspaceId, test_support::TestTempDir};
 
 use crate::app_shell::{AppShellStartup, DesktopController, DesktopControllerGlobal};
 use crate::features::NyaTermApp;
@@ -10,9 +10,9 @@ use crate::test_support::TestAppCleanup;
 fn with_two_workspaces(
     test: impl FnOnce(&Entity<NyaTermApp>, &Entity<NyaTermApp>, &mut TestAppContext),
 ) {
-    let root = TestTempDir::new("nyaterm-settings-navigation-controller");
-    let first_root = TestTempDir::new("nyaterm-settings-navigation-first");
-    let second_root = TestTempDir::new("nyaterm-settings-navigation-second");
+    let root = TestTempDir::new("zzclawterm-settings-navigation-controller");
+    let first_root = TestTempDir::new("zzclawterm-settings-navigation-first");
+    let second_root = TestTempDir::new("zzclawterm-settings-navigation-second");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let runtime = AppRuntime::from_parts_for_test(

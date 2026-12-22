@@ -1,7 +1,7 @@
 use gpui::{AppContext as _, TestAppContext};
-use nyaterm_core::{AppRuntime, NoteDocument, RuntimeMode};
-use nyaterm_notes_gpui::editor::NoteViewMode;
-use nyaterm_ui::{NyaDocumentEditorEvent, nya_root};
+use zzclawterm_core::{AppRuntime, NoteDocument, RuntimeMode};
+use zzclawterm_notes_gpui::editor::NoteViewMode;
+use zzclawterm_ui::{NyaDocumentEditorEvent, nya_root};
 
 use super::NoteEditor;
 use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
@@ -10,10 +10,10 @@ use crate::test_support::{TestAppCleanup, TestConfigDir};
 
 #[test]
 fn markdown_preview_follows_edits_and_survives_note_view_mode_changes() {
-    let directory = TestConfigDir::new("nyaterm-note-markdown-preview");
+    let directory = TestConfigDir::new("zzclawterm-note-markdown-preview");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
-    cx.update(nyaterm_ui::init_components);
+    cx.update(zzclawterm_ui::init_components);
     let root = directory.path();
     let runtime = AppRuntime::from_parts_for_test(
         RuntimeMode::Portable,
@@ -148,7 +148,7 @@ impl gpui::Render for MovingNoteHost {
 fn note_moves_between_workspace_and_window_without_replacing_editor_state() {
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
-    let root = TestConfigDir::new("nyaterm-note-host-migration");
+    let root = TestConfigDir::new("zzclawterm-note-host-migration");
     let app = crate::features::test_support::app_with_visible_local_session(
         &mut cx,
         root.path(),
@@ -248,7 +248,7 @@ fn draw_runbook_note(cx: &mut gpui::VisualTestContext) {
 fn render_runbook_note_in_full_workspace_and_window() {
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
-    let root = TestConfigDir::new("nyaterm-note-workspace-stack");
+    let root = TestConfigDir::new("zzclawterm-note-workspace-stack");
     let app = crate::features::test_support::app_with_visible_local_session(
         &mut cx,
         root.path(),
@@ -367,10 +367,10 @@ fn runbook_note_renders_in_full_workspace_with_limited_stack() {
 
 #[test]
 fn cancelling_conflicted_note_batch_close_keeps_all_tabs() {
-    use nyaterm_notes_gpui::editor::SaveStatus;
+    use zzclawterm_notes_gpui::editor::SaveStatus;
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
-    let root = TestConfigDir::new("nyaterm-note-close-conflict");
+    let root = TestConfigDir::new("zzclawterm-note-close-conflict");
     let app = crate::features::test_support::app_with_visible_local_session(
         &mut cx,
         root.path(),
@@ -432,10 +432,10 @@ fn cancelling_conflicted_note_batch_close_keeps_all_tabs() {
 
 #[test]
 fn clean_deleted_note_tab_closes_and_clears_close_transaction() {
-    use nyaterm_notes_gpui::editor::SaveStatus;
+    use zzclawterm_notes_gpui::editor::SaveStatus;
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
-    let root = TestConfigDir::new("nyaterm-note-close-deleted-clean");
+    let root = TestConfigDir::new("zzclawterm-note-close-deleted-clean");
     let app = crate::features::test_support::app_with_visible_local_session(
         &mut cx,
         root.path(),
@@ -494,10 +494,10 @@ fn clean_deleted_note_tab_closes_and_clears_close_transaction() {
 
 #[test]
 fn deleted_note_with_unsaved_edits_cancels_without_native_window() {
-    use nyaterm_notes_gpui::editor::SaveStatus;
+    use zzclawterm_notes_gpui::editor::SaveStatus;
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
-    let root = TestConfigDir::new("nyaterm-note-close-deleted-dirty");
+    let root = TestConfigDir::new("zzclawterm-note-close-deleted-dirty");
     let app = crate::features::test_support::app_with_visible_local_session(
         &mut cx,
         root.path(),
@@ -559,10 +559,10 @@ fn deleted_note_with_unsaved_edits_cancels_without_native_window() {
 
 #[test]
 fn marking_deleted_document_stops_autosave_and_disables_title() {
-    use nyaterm_notes_gpui::editor::SaveStatus;
+    use zzclawterm_notes_gpui::editor::SaveStatus;
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
-    let root = TestConfigDir::new("nyaterm-note-deleted-autosave");
+    let root = TestConfigDir::new("zzclawterm-note-deleted-autosave");
     let app = crate::features::test_support::app_with_visible_local_session(
         &mut cx,
         root.path(),
@@ -612,10 +612,10 @@ fn marking_deleted_document_stops_autosave_and_disables_title() {
 
 #[test]
 fn missing_parent_note_copy_falls_back_to_root() {
-    use nyaterm_core::{NoteFolder, NoteTreePayload};
+    use zzclawterm_core::{NoteFolder, NoteTreePayload};
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
-    let root = TestConfigDir::new("nyaterm-note-copy-parent");
+    let root = TestConfigDir::new("zzclawterm-note-copy-parent");
     let app = crate::features::test_support::app_with_visible_local_session(
         &mut cx,
         root.path(),

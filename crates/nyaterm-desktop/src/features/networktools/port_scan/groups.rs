@@ -3,11 +3,11 @@
 //! Everything here is pure: the window renders these helpers and routes clicks
 //! back into them, so the add/remove rules are testable without GPUI.
 
-use nyaterm_core::models::port_scan::{
+use zzclawterm_core::models::port_scan::{
     PortScanGroup, PortScanGroupKind, PortScanSettings, PortSpecError, parse_port_spec,
     port_service_name,
 };
-use nyaterm_ui::NyaSelectOption;
+use zzclawterm_ui::NyaSelectOption;
 use rust_i18n::t;
 
 /// Selector label: presets are translated, user groups carry their own name.
@@ -118,12 +118,12 @@ mod tests {
         add_ports, configured_port_count, group_from_value, group_label, group_options,
         groups_fingerprint,
     };
-    use nyaterm_core::models::port_scan::{PortScanGroupKind, PortScanSettings, PortSpecError};
+    use zzclawterm_core::models::port_scan::{PortScanGroupKind, PortScanSettings, PortSpecError};
 
     /// Preset labels come from the catalog, and `t!` needs it loaded before the
     /// first lookup. Same helper shape as the other translation-aware tests.
     fn catalog() {
-        nyaterm_i18n::preload().expect("catalog");
+        zzclawterm_i18n::preload().expect("catalog");
     }
 
     #[test]

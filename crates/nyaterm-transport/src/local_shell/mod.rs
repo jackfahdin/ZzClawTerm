@@ -49,7 +49,7 @@ impl ResolvedLocalShell {
         resolve_alias: impl FnOnce(&[String]) -> Self,
     ) -> Self {
         let shell = Self::resolve_direct(config);
-        if nyaterm_core::terminal::windows_terminal::is_windows_terminal_alias(&shell.program) {
+        if zzclawterm_core::terminal::windows_terminal::is_windows_terminal_alias(&shell.program) {
             resolve_alias(&shell.args)
         } else {
             shell
@@ -135,7 +135,7 @@ mod tests {
 
     #[test]
     fn missing_local_shell_never_falls_back_or_exposes_arguments() {
-        let root = nyaterm_core::test_support::TestTempDir::new("nyaterm-missing-shell");
+        let root = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-missing-shell");
         let marker = "shell-argument-fixture";
         let config = LocalSessionConfig {
             shell_path: Some(root.path().join("missing.exe").display().to_string()),
@@ -153,7 +153,7 @@ mod tests {
 
     #[test]
     fn validates_host_directories_before_spawning_a_terminal() {
-        let root = nyaterm_core::test_support::TestTempDir::new("nyaterm-local-directory");
+        let root = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-local-directory");
         let directory = root.path().join("中文 directory ; literal");
         std::fs::create_dir_all(&directory).unwrap();
         let file = root.path().join("file");

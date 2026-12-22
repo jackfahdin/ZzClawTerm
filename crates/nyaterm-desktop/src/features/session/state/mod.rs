@@ -14,7 +14,7 @@ use crate::features::session::notices::SessionNoticeState;
 use crate::models::{SessionEventBridge, SessionRuntimeMetadata, StartupCommandAction};
 use crate::temporary_ssh_link::TemporaryLinkProtocol;
 use gpui::{FocusHandle, ListAlignment, ListState, ScrollHandle, px};
-use nyaterm_transport::SessionManager;
+use zzclawterm_transport::SessionManager;
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
@@ -41,10 +41,10 @@ pub(in crate::features) use start::{
 };
 
 pub(in crate::features) struct SessionFeatureState {
-    pub(in crate::features) unsupported_restore_tabs: Vec<nyaterm_core::RestorableOpenTab>,
+    pub(in crate::features) unsupported_restore_tabs: Vec<zzclawterm_core::RestorableOpenTab>,
     pub(in crate::features) notices: SessionNoticeState,
     manager: Arc<SessionManager>,
-    pub(in crate::features) security_keys: Arc<nyaterm_transport::security_key::SecurityKeyService>,
+    pub(in crate::features) security_keys: Arc<zzclawterm_transport::security_key::SecurityKeyService>,
     ssh_connections: SshConnectionPool,
     event_bridge: SessionEventBridge,
     pub(super) start: SessionStartFeatureState,
@@ -138,7 +138,7 @@ impl SessionFeatureState {
 
     pub(in crate::features) fn new(
         manager: Arc<SessionManager>,
-        security_keys: Arc<nyaterm_transport::security_key::SecurityKeyService>,
+        security_keys: Arc<zzclawterm_transport::security_key::SecurityKeyService>,
         ssh_connections: SshConnectionPool,
         event_bridge: SessionEventBridge,
         otp_provider: Arc<NativeOtpProvider>,

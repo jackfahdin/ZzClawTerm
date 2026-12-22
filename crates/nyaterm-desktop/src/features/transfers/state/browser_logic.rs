@@ -1,8 +1,8 @@
 //! Memoized browser listings and navigation history owned by desktop.
-use nyaterm_files::file_browser::listing::{
+use zzclawterm_files::file_browser::listing::{
     FileBrowserSortColumn, FileBrowserSortDirection, compare_entries, entry_is_visible,
 };
-use nyaterm_files::sftp::SftpFileEntry;
+use zzclawterm_files::sftp::SftpFileEntry;
 use std::collections::VecDeque;
 use std::sync::Arc;
 
@@ -240,8 +240,8 @@ pub(in crate::features) fn record_browser_history(
 #[cfg(test)]
 mod tests {
     use super::{BrowserFilterCache, BrowserFilterKey};
-    use nyaterm_files::file_browser::listing::{FileBrowserSortColumn, FileBrowserSortDirection};
-    use nyaterm_files::sftp::{SftpFileEntry, SftpFileType};
+    use zzclawterm_files::file_browser::listing::{FileBrowserSortColumn, FileBrowserSortDirection};
+    use zzclawterm_files::sftp::{SftpFileEntry, SftpFileType};
     use std::sync::Arc;
     fn entry(name: &str, file_type: SftpFileType, target_is_directory: bool) -> SftpFileEntry {
         SftpFileEntry {

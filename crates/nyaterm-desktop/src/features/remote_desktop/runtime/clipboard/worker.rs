@@ -7,8 +7,8 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, mpsc};
 use std::time::{Duration, Instant, SystemTime};
 
-use nyaterm_remote_desktop::RdpSessionManager;
-use nyaterm_remote_desktop::clipboard::{
+use zzclawterm_remote_desktop::RdpSessionManager;
+use zzclawterm_remote_desktop::clipboard::{
     ClipboardAccess, ClipboardCommand, ClipboardContent, ClipboardEvent,
 };
 
@@ -288,7 +288,7 @@ fn publish(
 fn cache_root() -> PathBuf {
     dirs::cache_dir()
         .unwrap_or_else(std::env::temp_dir)
-        .join("nyaterm")
+        .join("zzclawterm")
         .join("managed-rdp-clipboard")
 }
 fn prepare_cache() -> Result<PathBuf, String> {
@@ -626,7 +626,7 @@ fn run(
 mod tests {
     use super::{ClipboardPort, Observation, read_files_or_text, resolve_files};
     use arboard::Error::{ClipboardOccupied, ContentNotAvailable};
-    use nyaterm_remote_desktop::clipboard::ClipboardContent;
+    use zzclawterm_remote_desktop::clipboard::ClipboardContent;
 
     #[cfg(target_os = "linux")]
     #[test]
@@ -844,7 +844,7 @@ mod tests {
         }
     }
     #[test]
-    #[ignore = "requires an isolated display: xvfb-run cargo test -p nyaterm-desktop persistent_file_clipboard -- --ignored"]
+    #[ignore = "requires an isolated display: xvfb-run cargo test -p zzclawterm-desktop persistent_file_clipboard -- --ignored"]
     fn persistent_file_clipboard_survives_publication_return() {
         let temp = tempfile::tempdir().unwrap();
         let path = temp.path().join("fixture");

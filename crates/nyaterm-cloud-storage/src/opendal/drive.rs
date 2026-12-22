@@ -2,9 +2,9 @@
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use nyaterm_core::cloud_sync::credentials::DriveProvider;
-use nyaterm_core::cloud_sync::io::{CloudObjectMetadata, CloudObjectRead, CloudSyncIoStats};
-use nyaterm_core::{
+use zzclawterm_core::cloud_sync::credentials::DriveProvider;
+use zzclawterm_core::cloud_sync::io::{CloudObjectMetadata, CloudObjectRead, CloudSyncIoStats};
+use zzclawterm_core::{
     AliyunDriveSyncSettings, CloudSyncError, CloudSyncRemote, OAuthDriveSyncSettings,
     google_drive_query_literal,
 };
@@ -23,7 +23,7 @@ use super::worker::Worker;
 use crate::CloudTokenSink;
 use crate::helpers::percent_encode_path;
 use crate::listing::{ListingProgress, name, next, validate_next_link};
-use nyaterm_core::cloud_sync::error::CloudStorageErrorKind;
+use zzclawterm_core::cloud_sync::error::CloudStorageErrorKind;
 
 const FOLDER: &str = "application/vnd.google-apps.folder";
 
@@ -122,7 +122,7 @@ impl OpenDalDriveRemote {
 fn path(value: &str) -> Result<String, CloudSyncError> {
     // Keep Native's segment trimming and repeated-slash normalization, then
     // enforce the shared traversal/path safety contract.
-    validate_path(&nyaterm_core::drive_remote_segments("", value).join("/"))
+    validate_path(&zzclawterm_core::drive_remote_segments("", value).join("/"))
 }
 fn label(provider: DriveProvider) -> &'static str {
     match provider {
@@ -156,18 +156,18 @@ impl Session {
                 DriveProvider::Google => Operator::new(
                     Gdrive::default()
                         .root(&self.root)
-                        .access_token("nyaterm-managed-access-token"),
+                        .access_token("zzclawterm-managed-access-token"),
                 ),
                 DriveProvider::OneDrive => Operator::new(
                     Onedrive::default()
                         .root(&self.root)
-                        .access_token("nyaterm-managed-access-token"),
+                        .access_token("zzclawterm-managed-access-token"),
                 ),
                 DriveProvider::Aliyun => Operator::new(
                     AliyunDrive::default()
                         .root(&self.root)
                         .drive_type(&self.drive_type)
-                        .access_token("nyaterm-managed-access-token"),
+                        .access_token("zzclawterm-managed-access-token"),
                 ),
             },
         )?;

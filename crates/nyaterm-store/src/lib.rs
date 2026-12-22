@@ -27,7 +27,7 @@ pub use storage::{
     SkippedConnectionRecord, StorageError, ThemeCommitOutcome, WorkspaceStartupRestore,
 };
 
-pub use nyaterm_core::{
+pub use zzclawterm_core::{
     DiagnosticsError, DiagnosticsExportInfo, DiagnosticsExportOptions, DiagnosticsRuntimeSnapshot,
     PortableSnapshotError, PortableSnapshotKind, PortableSnapshotMeta, RawPortableSnapshot,
     export_diagnostics_archive,
@@ -70,7 +70,7 @@ mod tests {
             "app_version":"1.9.0"
         });
         let path =
-            std::env::temp_dir().join(format!("nyaterm-v2-test-{}.redb", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("zzclawterm-v2-test-{}.redb", uuid::Uuid::new_v4()));
         {
             let db = Database::create(&path).unwrap();
             let txn = db.begin_write().unwrap();
@@ -146,7 +146,7 @@ mod tests {
     #[test]
     fn sync_pointer_round_trips_through_legacy_redb_document() {
         use redb::ReadableDatabase;
-        let pointer = nyaterm_core::RemoteSyncPointer {
+        let pointer = zzclawterm_core::RemoteSyncPointer {
             schema_version: 2,
             revision_id: "revision-1".to_string(),
             created_at_ms: 123,
@@ -164,7 +164,7 @@ mod tests {
         // Both directions must remain interoperable with the historical
         // file-backed codec, not merely roundtrip through the new backend.
         const POINTER: TableDefinition<&str, &str> = TableDefinition::new("sync_pointer");
-        let dir = nyaterm_core::test_support::TestTempDir::new("nyaterm-pointer-memory-compat");
+        let dir = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-pointer-memory-compat");
         std::fs::create_dir_all(dir.path()).unwrap();
         let path = dir.join("pointer.redb");
         std::fs::write(&path, &encoded).unwrap();
@@ -174,7 +174,7 @@ mod tests {
             let table = transaction.open_table(POINTER).unwrap();
             let value = table.get("latest").unwrap().unwrap();
             assert_eq!(
-                serde_json::from_str::<nyaterm_core::RemoteSyncPointer>(value.value()).unwrap(),
+                serde_json::from_str::<zzclawterm_core::RemoteSyncPointer>(value.value()).unwrap(),
                 pointer
             );
         }
@@ -198,7 +198,7 @@ mod tests {
 
     #[test]
     fn in_memory_connection_store_round_trips_without_touching_disk() {
-        let dir = nyaterm_core::test_support::TestTempDir::new("nyaterm-in-memory-store");
+        let dir = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-in-memory-store");
         let config_dir = dir.join("config");
         let store = crate::ConnectionStore::open_in_memory(&config_dir).unwrap();
         assert!(
@@ -211,7 +211,7 @@ mod tests {
         assert_eq!(saved.ui_font_size, settings.ui_font_size);
         assert!(
             !store.db_path().exists(),
-            "in-memory store must not create nyaterm.redb"
+            "in-memory store must not create zzclawterm.redb"
         );
     }
 }

@@ -16,7 +16,7 @@ case "$renderer" in
     ;;
   software)
     runtime="$app_dir/opengl"
-    for required in lib/libEGL.so.1 lib/libEGL_nyaterm.so.1 share/glvnd/egl_vendor.d/50_mesa.json; do
+    for required in lib/libEGL.so.1 lib/libEGL_zzclawterm.so.1 share/glvnd/egl_vendor.d/50_mesa.json; do
       if [[ ! -r "$runtime/$required" ]]; then
         printf 'NyaTerm: software renderer is incomplete: %s\n' "$runtime/$required" >&2
         exit 78
@@ -33,4 +33,4 @@ case "$renderer" in
     exit 64
     ;;
 esac
-exec "$app_dir/nyaterm" "$@"
+exec "$app_dir/zzclawterm" "$@"

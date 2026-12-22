@@ -1,6 +1,6 @@
 use gpui::TestAppContext;
-use nyaterm_core::SavedConnection;
-use nyaterm_core::models::ssh_runtime::SshRuntimeMode;
+use zzclawterm_core::SavedConnection;
+use zzclawterm_core::models::ssh_runtime::SshRuntimeMode;
 
 use crate::features::test_support::{app_with_visible_local_session, session_focus_test_window};
 use crate::test_support::{TestAppCleanup, TestConfigDir};
@@ -16,7 +16,7 @@ fn connection(kind: &str, enabled: bool) -> SavedConnection {
 
 #[test]
 fn opening_file_manager_rechecks_deleted_changed_and_disabled_connections_before_starting() {
-    let root = TestConfigDir::new("nyaterm-saved-file-manager-revalidation");
+    let root = TestConfigDir::new("zzclawterm-saved-file-manager-revalidation");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
@@ -51,7 +51,7 @@ fn opening_file_manager_rechecks_deleted_changed_and_disabled_connections_before
 
 #[test]
 fn opening_file_manager_uses_latest_saved_configuration_and_starts_independent_sftp_sessions() {
-    let root = TestConfigDir::new("nyaterm-saved-file-manager-start");
+    let root = TestConfigDir::new("zzclawterm-saved-file-manager-start");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "existing");

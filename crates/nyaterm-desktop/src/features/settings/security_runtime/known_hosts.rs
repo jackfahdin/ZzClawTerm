@@ -101,7 +101,7 @@ impl NyaTermApp {
                         this.notify_operation_at(
                             origin_window,
                             "known-host-delete",
-                            nyaterm_ui::notification::NyaNotificationKind::Success,
+                            zzclawterm_ui::notification::NyaNotificationKind::Success,
                             t!("securityAuth.knownHostDeleted").to_string(),
                             cx,
                         );
@@ -113,7 +113,7 @@ impl NyaTermApp {
                         this.notify_operation_at(
                             origin_window,
                             "known-host-delete",
-                            nyaterm_ui::notification::NyaNotificationKind::Error,
+                            zzclawterm_ui::notification::NyaNotificationKind::Error,
                             t!("common.operationFailed").to_string(),
                             cx,
                         );
@@ -176,7 +176,7 @@ impl NyaTermApp {
                         this.notify_operation_at(
                             origin_window,
                             "known-hosts-clear",
-                            nyaterm_ui::notification::NyaNotificationKind::Success,
+                            zzclawterm_ui::notification::NyaNotificationKind::Success,
                             t!("securityAuth.knownHostsCleared").to_string(),
                             cx,
                         );
@@ -188,7 +188,7 @@ impl NyaTermApp {
                         this.notify_operation_at(
                             origin_window,
                             "known-hosts-clear",
-                            nyaterm_ui::notification::NyaNotificationKind::Error,
+                            zzclawterm_ui::notification::NyaNotificationKind::Error,
                             t!("common.operationFailed").to_string(),
                             cx,
                         );

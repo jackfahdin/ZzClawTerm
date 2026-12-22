@@ -1,9 +1,9 @@
 //! Native icon pixels are prepared on the background executor. Only installation
 //! touches GPUI windows or operating system UI objects.
 use gpui::{App, WindowOptions};
-use nyaterm_preview::icons::render_app_icon;
+use zzclawterm_preview::icons::render_app_icon;
 
-const MARK: &str = include_str!("../../../nyaterm-app/assets/icons/logo.svg");
+const MARK: &str = include_str!("../../../zzclawterm-app/assets/icons/logo.svg");
 
 pub(crate) struct Artwork {
     #[cfg(not(target_os = "macos"))]

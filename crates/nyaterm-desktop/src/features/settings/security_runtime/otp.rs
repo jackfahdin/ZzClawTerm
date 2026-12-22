@@ -1,13 +1,13 @@
 use rust_i18n::t;
 
 use gpui::{Context, IntoElement as _, KeyDownEvent, PathPromptOptions, SharedString, Window};
-use nyaterm_core::OtpEntry;
-use nyaterm_ui::NyaDialogWindowExt as _;
+use zzclawterm_core::OtpEntry;
+use zzclawterm_ui::NyaDialogWindowExt as _;
 use std::time::Duration;
 
 use crate::features::{NyaTermApp, formatting::compact_id, runtime_jobs::await_blocking_job};
 use crate::models::{SecurityAuthTab, SecurityOtpEditorState};
-use nyaterm_transport::SessionKind;
+use zzclawterm_transport::SessionKind;
 
 use super::jobs::{SecurityStoreLocation, load_security_catalog};
 
@@ -86,14 +86,14 @@ fn decode_security_otp_qr(path: &std::path::Path) -> Result<SecurityOtpEditorSta
     let reader =
         image::ImageReader::open(path).map_err(|error| format!("failed to open image: {error}"))?;
     let format = reader.format();
-    let payload = nyaterm_preview::qr::decode_first_qr(reader.into_inner(), format)
+    let payload = zzclawterm_preview::qr::decode_first_qr(reader.into_inner(), format)
         .map_err(|error| error.to_string())?;
     security_otp_from_uri(payload.as_str())
 }
 
 fn security_otp_from_uri(uri: &str) -> Result<SecurityOtpEditorState, String> {
     if uri.starts_with("otpauth://totp/") {
-        let totp = nyaterm_otp::Totp::from_uri(uri)
+        let totp = zzclawterm_otp::Totp::from_uri(uri)
             .map_err(|error| format!("invalid TOTP URI: {error}"))?;
         Ok(SecurityOtpEditorState {
             id: None,
@@ -110,7 +110,7 @@ fn security_otp_from_uri(uri: &str) -> Result<SecurityOtpEditorState, String> {
             error: None,
         })
     } else if uri.starts_with("otpauth://hotp/") {
-        let hotp = nyaterm_otp::Hotp::from_uri(uri)
+        let hotp = zzclawterm_otp::Hotp::from_uri(uri)
             .map_err(|error| format!("invalid HOTP URI: {error}"))?;
         Ok(SecurityOtpEditorState {
             id: None,
@@ -170,7 +170,7 @@ impl NyaTermApp {
                 issuer: entry.issuer,
                 username: entry.username,
                 prompt_regex: entry.prompt_regex.unwrap_or_default(),
-                secret: nyaterm_core::SecretString::default(),
+                secret: zzclawterm_core::SecretString::default(),
                 algorithm: entry.algorithm,
                 digits: entry.digits.to_string(),
                 period: entry.period.to_string(),
@@ -185,7 +185,7 @@ impl NyaTermApp {
                 issuer: String::new(),
                 username: String::new(),
                 prompt_regex: String::new(),
-                secret: nyaterm_core::SecretString::default(),
+                secret: zzclawterm_core::SecretString::default(),
                 algorithm: "SHA1".to_string(),
                 digits: "6".to_string(),
                 period: "30".to_string(),
@@ -316,7 +316,7 @@ impl NyaTermApp {
         let period = editor.period.trim().parse::<u64>().unwrap_or(30).max(1);
         let counter = editor.counter.trim().parse::<u64>().unwrap_or(0);
         let prompt_regex = editor.prompt_regex.trim().to_string();
-        if !prompt_regex.is_empty() && !nyaterm_core::validate_prompt_regex(&prompt_regex) {
+        if !prompt_regex.is_empty() && !zzclawterm_core::validate_prompt_regex(&prompt_regex) {
             if let Some(editor) = self.security.otp_editor_mut() {
                 editor.error = Some("invalid prompt regular expression".to_string());
             }
@@ -574,7 +574,7 @@ impl NyaTermApp {
                             this.notify_operation_at(
                                 origin_window,
                                 "copy-otp",
-                                nyaterm_ui::notification::NyaNotificationKind::Error,
+                                zzclawterm_ui::notification::NyaNotificationKind::Error,
                                 rust_i18n::t!("common.copyFailed").to_string(),
                                 cx,
                             );
@@ -586,7 +586,7 @@ impl NyaTermApp {
                             this.notify_operation_at(
                                 origin_window,
                                 "copy-otp",
-                                nyaterm_ui::notification::NyaNotificationKind::Error,
+                                zzclawterm_ui::notification::NyaNotificationKind::Error,
                                 rust_i18n::t!("common.copyFailed").to_string(),
                                 cx,
                             );

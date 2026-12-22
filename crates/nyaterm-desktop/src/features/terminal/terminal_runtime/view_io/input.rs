@@ -4,7 +4,7 @@ use crate::terminal::{
     TerminalKeyMode, terminal_key_bytes_with_mode, terminal_key_release_bytes_with_mode,
 };
 use gpui::{Context, KeyDownEvent, KeyUpEvent, MouseButton, MouseMoveEvent, MouseUpEvent, Window};
-use nyaterm_core::{
+use zzclawterm_core::{
     TerminalMouseReportEligibility, TerminalWireWriteKind, terminal_input_fanout_status,
     terminal_mouse_report_should_send, terminal_wire_write_disposition,
 };
@@ -1212,12 +1212,12 @@ impl NyaTermApp {
     pub(in crate::features) fn write_script_input(
         &mut self,
         run: u64,
-        handle: &nyaterm_core::automation::SessionHandle,
+        handle: &zzclawterm_core::automation::SessionHandle,
         bytes: &[u8],
         sensitive: bool,
     ) -> Result<(), crate::features::commands::terminal_scripts::ScriptWriteError> {
         use crate::features::commands::terminal_scripts::ScriptWriteError;
-        use nyaterm_automation_runtime::host::{AutomationError, ErrorKind};
+        use zzclawterm_automation_runtime::host::{AutomationError, ErrorKind};
         self.validate_script_lease(run, handle)
             .map_err(ScriptWriteError::Unavailable)?;
         if !bytes.is_empty() {
@@ -1331,7 +1331,7 @@ impl NyaTermApp {
                 .get(session_id)
                 .is_some_and(|state| {
                     !state.awaiting_snapshot
-                        && state.model.phase == nyaterm_core::terminal::editing::EditPhase::Ready
+                        && state.model.phase == zzclawterm_core::terminal::editing::EditPhase::Ready
                         && state.mapping.is_some()
                         && state.allows_editing()
                 });
@@ -1380,7 +1380,7 @@ impl NyaTermApp {
         }
         let policy = self.recording.writer().capture_policy(session_id);
         if let Some(command) = command {
-            if policy.mode == nyaterm_recording::recording::RecordingMode::Raw {
+            if policy.mode == zzclawterm_recording::recording::RecordingMode::Raw {
                 if policy.include_input && !sensitive {
                     self.recording
                         .write_raw_input(session_id, encoded.into_owned());
@@ -1391,7 +1391,7 @@ impl NyaTermApp {
             return Ok(());
         }
         if disposition.record_logical_input && policy.include_input && !sensitive {
-            if policy.mode == nyaterm_recording::recording::RecordingMode::Raw {
+            if policy.mode == zzclawterm_recording::recording::RecordingMode::Raw {
                 self.recording
                     .write_raw_input(session_id, encoded.into_owned());
                 return Ok(());
@@ -1598,9 +1598,9 @@ impl NyaTermApp {
             .is_some_and(|session| {
                 !matches!(
                     session.kind,
-                    nyaterm_transport::SessionKind::Rdp
-                        | nyaterm_transport::SessionKind::Vnc
-                        | nyaterm_transport::SessionKind::Spice
+                    zzclawterm_transport::SessionKind::Rdp
+                        | zzclawterm_transport::SessionKind::Vnc
+                        | zzclawterm_transport::SessionKind::Spice
                 )
             });
         if !is_terminal {
@@ -1699,7 +1699,7 @@ impl NyaTermApp {
         {
             let policy = self.recording.writer().capture_policy(session_id);
             if policy.include_input {
-                if policy.mode == nyaterm_recording::recording::RecordingMode::Raw {
+                if policy.mode == zzclawterm_recording::recording::RecordingMode::Raw {
                     self.recording
                         .write_raw_input(session_id, wire_bytes.to_vec());
                 } else {
@@ -1738,12 +1738,12 @@ impl NyaTermApp {
     fn terminal_session_write_error_text(
         &self,
         session_id: &str,
-        error: nyaterm_transport::SessionError,
+        error: zzclawterm_transport::SessionError,
     ) -> String {
         if self
             .session
             .session_info(session_id)
-            .is_some_and(|session| session.kind == nyaterm_transport::SessionKind::AdbShell)
+            .is_some_and(|session| session.kind == zzclawterm_transport::SessionKind::AdbShell)
         {
             rust_i18n::t!("android.errors.inputFailed").into_owned()
         } else {
@@ -1769,7 +1769,7 @@ impl NyaTermApp {
         let log = if self
             .session
             .session_info(session_id)
-            .is_some_and(|session| session.kind == nyaterm_transport::SessionKind::AdbShell)
+            .is_some_and(|session| session.kind == zzclawterm_transport::SessionKind::AdbShell)
         {
             format!(
                 "\n# {}: {error}\n",
@@ -1805,11 +1805,11 @@ impl NyaTermApp {
         bytes: &'a [u8],
     ) -> Result<Cow<'a, [u8]>, String> {
         let label = self.session_encoding_label(session_id);
-        let encoding = nyaterm_core::character_encoding::CharacterEncoding::parse(label)
+        let encoding = zzclawterm_core::character_encoding::CharacterEncoding::parse(label)
             .map_err(crate::features::terminal::encoding_error_text)?;
         let text = std::str::from_utf8(bytes).map_err(|_| {
             crate::features::terminal::encoding_error_text(
-                nyaterm_core::character_encoding::EncodingError::InvalidUtf8Input,
+                zzclawterm_core::character_encoding::EncodingError::InvalidUtf8Input,
             )
         })?;
         encoding
@@ -1928,7 +1928,7 @@ impl NyaTermApp {
         {
             return false;
         }
-        let bytes = nyaterm_terminal::TerminalScreen::encode_focus_report(focused);
+        let bytes = zzclawterm_terminal::TerminalScreen::encode_focus_report(focused);
         self.write_session_protocol_response(session_id, &bytes)
             .is_ok()
     }

@@ -1,8 +1,8 @@
 use std::rc::Rc;
 
 use gpui::{App, Entity, FontWeight, IntoElement, Window, div, prelude::*, rgb};
-use nyaterm_ui::questionnaire::{NyaQuestionnaire, NyaQuestionnaireLabels, NyaQuestionnaireState};
-use nyaterm_ui::{NyaButton, NyaButtonVariant, ThemePalette};
+use zzclawterm_ui::questionnaire::{NyaQuestionnaire, NyaQuestionnaireLabels, NyaQuestionnaireState};
+use zzclawterm_ui::{NyaButton, NyaButtonVariant, ThemePalette};
 use rust_i18n::t;
 
 pub type CancelQuestionnaireHandler = Rc<dyn Fn(&mut Window, &mut App)>;
@@ -25,7 +25,7 @@ pub fn native_questionnaire_card(
         .border_1()
         .border_color(rgb(palette.border))
         .bg(rgb(palette.surface))
-        .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+        .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
         .child(
             div()
                 .text_color(rgb(palette.text_muted))

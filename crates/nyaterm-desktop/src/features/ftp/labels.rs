@@ -1,4 +1,4 @@
-use nyaterm_files::ftp::FtpError;
+use zzclawterm_files::ftp::FtpError;
 use rust_i18n::t;
 
 pub(in crate::features) fn error_message(error: &FtpError) -> String {
@@ -19,7 +19,7 @@ pub(in crate::features) fn error_message(error: &FtpError) -> String {
         FtpError::Conflict => t!("fileTransfer.externalConflict"),
         FtpError::SourceChanged => t!("fileExplorer.transferSourceChanged"),
         FtpError::Paused => t!("fileTransfer.paused"),
-        FtpError::Cancelled => return nyaterm_files::sftp::SFTP_TRANSFER_CANCELLED.into(),
+        FtpError::Cancelled => return zzclawterm_files::sftp::SFTP_TRANSFER_CANCELLED.into(),
         FtpError::BackupRetained { backup_path } => {
             t!("ftpErrors.backupRetained", backup = backup_path)
         }

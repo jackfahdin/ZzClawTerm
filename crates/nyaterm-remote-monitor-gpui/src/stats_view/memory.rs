@@ -1,7 +1,7 @@
 use gpui::{Context, FontWeight, IntoElement, div, prelude::*, rgb};
-use nyaterm_remote_ops::stats::RemoteStats;
-use nyaterm_ui::ThemePalette;
-use nyaterm_ui::presentation::resource_progress_bar;
+use zzclawterm_remote_ops::stats::RemoteStats;
+use zzclawterm_ui::ThemePalette;
+use zzclawterm_ui::presentation::resource_progress_bar;
 use rust_i18n::t;
 
 use super::history_chart::{TimeAxis, percent_chart};
@@ -87,17 +87,17 @@ pub(super) fn card(
                                         .gap_2()
                                         .child(
                                             div()
-                                                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                                 .text_color(rgb(palette.text_muted))
                                                 .child("RAM"),
                                         )
                                         .child(
                                             div()
                                                 .font_family(
-                                                    nyaterm_ui::presentation::gpui_code_font_family(
+                                                    zzclawterm_ui::presentation::gpui_code_font_family(
                                                     ),
                                                 )
-                                                .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+                                                .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                                                 .font_weight(FontWeight::MEDIUM)
                                                 .text_color(usage_color(
                                                     palette,
@@ -113,9 +113,9 @@ pub(super) fn card(
                                 .child(
                                     div()
                                         .font_family(
-                                            nyaterm_ui::presentation::gpui_code_font_family(),
+                                            zzclawterm_ui::presentation::gpui_code_font_family(),
                                         )
-                                        .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                                        .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                                         .text_color(rgb(palette.text_muted))
                                         .child(format!(
                                             "{} / {}",

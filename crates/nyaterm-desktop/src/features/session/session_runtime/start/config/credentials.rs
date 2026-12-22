@@ -1,8 +1,8 @@
 use crate::features::session::session_runtime::start::config::SshSessionConfigBuildContext;
-use nyaterm_core::{ConnectionAuth, ConnectionType, SavedConnection, SecretString};
-use nyaterm_files::ftp::FtpLogin;
-use nyaterm_store::{StoreBlockingClient, StoreDomain};
-use nyaterm_transport::{
+use zzclawterm_core::{ConnectionAuth, ConnectionType, SavedConnection, SecretString};
+use zzclawterm_files::ftp::FtpLogin;
+use zzclawterm_store::{StoreBlockingClient, StoreDomain};
+use zzclawterm_transport::{
     SshAgentStoredKey, SshAgentStoredKeyProvider, SshAgentStoredKeySnapshot, SshKeyAuthConfig,
 };
 
@@ -10,7 +10,7 @@ pub(in crate::features::session::session_runtime::start) fn load_ssh_account_aut
     context: &SshSessionConfigBuildContext,
     auth: &ConnectionAuth,
     username: &str,
-) -> Result<(String, Option<nyaterm_core::SecretString>), String> {
+) -> Result<(String, Option<zzclawterm_core::SecretString>), String> {
     let account = if auth.saved_account_id().is_some() {
         let auth = auth.clone();
         context
@@ -26,9 +26,9 @@ pub(in crate::features::session::session_runtime::start) fn load_ssh_account_aut
         .map_err(account_auth_error_message)
 }
 pub(in crate::features::session::session_runtime::start) fn account_auth_error_message(
-    error: nyaterm_core::models::credentials::AccountAuthError,
+    error: zzclawterm_core::models::credentials::AccountAuthError,
 ) -> String {
-    use nyaterm_core::models::credentials::AccountAuthError;
+    use zzclawterm_core::models::credentials::AccountAuthError;
     let key = match error {
         AccountAuthError::MissingAccount => "passwordManager.missingAccount",
         AccountAuthError::EmptyOrLockedAccountPassword => "passwordManager.emptyOrLockedPassword",
@@ -40,12 +40,12 @@ pub(in crate::features::session::session_runtime::start) fn account_auth_error_m
 pub(in crate::features::session::session_runtime::start) fn load_ssh_connection_password_with_context(
     context: &SshSessionConfigBuildContext,
     auth: &ConnectionAuth,
-) -> Result<Option<nyaterm_core::SecretString>, String> {
+) -> Result<Option<zzclawterm_core::SecretString>, String> {
     load_ssh_account_auth_with_context(context, auth, "root").map(|(_, password)| password)
 }
 pub(in crate::features::session::session_runtime::start) fn inline_connection_password(
     auth: Option<&ConnectionAuth>,
-) -> Option<nyaterm_core::SecretString> {
+) -> Option<zzclawterm_core::SecretString> {
     let auth = auth?;
     if auth.mode == "none" {
         return None;

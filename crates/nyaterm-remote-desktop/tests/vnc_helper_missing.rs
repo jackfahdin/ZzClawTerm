@@ -1,7 +1,7 @@
 //! The missing-helper path needs `NYATERM_VNC_HELPER` unset, so it gets its own
 //! test binary rather than racing the tests that need it pointed at a real build.
 
-use nyaterm_remote_desktop::{
+use zzclawterm_remote_desktop::{
     VncClipboardConfig, VncDisplayConfig, VncErrorKind, VncReconnectConfig, VncSecurityConfig,
     VncSessionConfig, VncSessionManager,
 };
@@ -50,7 +50,7 @@ fn a_missing_helper_binary_names_the_command_to_build_it() {
         .expect_err("the helper cannot be resolved beside a test binary");
     assert_eq!(error.kind, VncErrorKind::HelperMissing);
     assert!(
-        error.message.contains("cargo build -p nyaterm-vnc-helper"),
+        error.message.contains("cargo build -p zzclawterm-vnc-helper"),
         "the message should name the command to run: {}",
         error.message
     );

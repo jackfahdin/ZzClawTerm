@@ -69,8 +69,8 @@ double-C, detach/reattach and unrequested single-C passthrough.
 Run the focused groups with:
 
 ```sh
-cargo test -p nyaterm-transport --lib tmux --locked
-cargo test -p nyaterm-transport --lib real_tmux --locked -- --ignored
+cargo test -p zzclawterm-transport --lib tmux --locked
+cargo test -p zzclawterm-transport --lib real_tmux --locked -- --ignored
 ```
 
 The existing compatibility CI runs real tmux 3.2a, 3.4 and 3.8 on Linux and

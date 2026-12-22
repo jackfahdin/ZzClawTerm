@@ -10,7 +10,7 @@ use gpui::{
     Context, InteractiveElement as _, IntoElement, MouseButton, MouseDownEvent, MouseMoveEvent,
     SharedString, StatefulInteractiveElement as _, Styled as _, Window, deferred,
 };
-use nyaterm_store::{StoreDomain, store_request};
+use zzclawterm_store::{StoreDomain, store_request};
 use std::collections::HashSet;
 
 impl NyaTermApp {
@@ -640,16 +640,16 @@ mod restore_activation_tests {
         SessionLaunchConfig, SessionRuntimeMetadata, WorkspacePaneNode, WorkspaceSplitDirection,
     };
     use gpui::{AppContext as _, TestAppContext};
-    use nyaterm_core::{AiExecutionProfile, AppRuntime, RuntimeMode, uuid};
-    use nyaterm_remote_ops::stats::RemoteStats;
-    use nyaterm_transport::{LocalSessionConfig, SshSessionConfig};
+    use zzclawterm_core::{AiExecutionProfile, AppRuntime, RuntimeMode, uuid};
+    use zzclawterm_remote_ops::stats::RemoteStats;
+    use zzclawterm_transport::{LocalSessionConfig, SshSessionConfig};
 
     fn app(cx: &mut TestAppContext) -> gpui::Entity<NyaTermApp> {
         // A uuid rather than a clock reading: these tests run in parallel and
         // Windows' ~15ms clock granularity lets a nanosecond timestamp repeat,
         // which would share one config dir and so one settings database.
         let root = std::env::temp_dir().join(format!(
-            "nyaterm-restore-activation-{}-{}",
+            "zzclawterm-restore-activation-{}-{}",
             std::process::id(),
             uuid()
         ));

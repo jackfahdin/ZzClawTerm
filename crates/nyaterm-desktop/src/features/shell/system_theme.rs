@@ -1,7 +1,7 @@
 //! System appearance is runtime input; only user preference changes are saved.
 
 use gpui::{Context, Window, WindowAppearance};
-use nyaterm_core::themes::appearance::{SystemAppearance, ThemeMode};
+use zzclawterm_core::themes::appearance::{SystemAppearance, ThemeMode};
 
 use crate::features::NyaTermApp;
 
@@ -56,7 +56,7 @@ impl NyaTermApp {
 
     pub(in crate::features) fn update_app_icon_color(
         &mut self,
-        color: nyaterm_core::themes::appearance::AppIconColor,
+        color: zzclawterm_core::themes::appearance::AppIconColor,
         cx: &mut Context<Self>,
     ) {
         if self.settings.summary().app_icon_color != color {

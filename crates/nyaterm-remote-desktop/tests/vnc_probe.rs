@@ -8,10 +8,10 @@ use std::sync::{
 };
 use std::time::{Duration, Instant};
 
-use nyaterm_core::plugins::native::NativeLaunch;
-use nyaterm_remote_desktop::probe::ProbeError;
-use nyaterm_remote_desktop::vnc_helper_probe::probe_vnc_connection_with_launch;
-use nyaterm_remote_desktop::{VncSecurityMode, VncSessionConfig};
+use zzclawterm_core::plugins::native::NativeLaunch;
+use zzclawterm_remote_desktop::probe::ProbeError;
+use zzclawterm_remote_desktop::vnc_helper_probe::probe_vnc_connection_with_launch;
+use zzclawterm_remote_desktop::{VncSecurityMode, VncSessionConfig};
 
 fn config(port: u16, mode: VncSecurityMode, password: &str) -> VncSessionConfig {
     VncSessionConfig {
@@ -21,7 +21,7 @@ fn config(port: u16, mode: VncSecurityMode, password: &str) -> VncSessionConfig 
         host: "127.0.0.1".into(),
         port,
         password: (!password.is_empty()).then(|| password.to_string().into()),
-        security: nyaterm_remote_desktop::VncSecurityConfig { mode },
+        security: zzclawterm_remote_desktop::VncSecurityConfig { mode },
         display: Default::default(),
         clipboard: Default::default(),
         reconnect: Default::default(),

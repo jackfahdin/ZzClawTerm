@@ -28,7 +28,7 @@ use chrome::ShellChromeState;
 use diagnostics::ShellDiagnosticState;
 use gpui::{AnyView, ScrollHandle};
 use navigation::{ShellNavigationState, ShellSettingsNavigationState};
-use nyaterm_ui::NyaWindowHandle;
+use zzclawterm_ui::NyaWindowHandle;
 use panels::ShellPanelState;
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};

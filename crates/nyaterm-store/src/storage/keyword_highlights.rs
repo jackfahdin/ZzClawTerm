@@ -2,9 +2,9 @@ use std::collections::HashMap;
 
 use serde::Deserialize;
 
-use nyaterm_core::keyword_highlight_matching::keyword_pattern_source;
-use nyaterm_core::regex_engine::{CompiledPattern, RegexEnginePolicy, RegexLimits};
-use nyaterm_core::{
+use zzclawterm_core::keyword_highlight_matching::keyword_pattern_source;
+use zzclawterm_core::regex_engine::{CompiledPattern, RegexEnginePolicy, RegexLimits};
+use zzclawterm_core::{
     KeywordHighlightImportRejection, KeywordHighlightImportResult, KeywordHighlightRule, uuid,
 };
 
@@ -170,13 +170,13 @@ pub(super) fn keyword_highlight_import_error(result: &KeywordHighlightImportResu
 
 #[cfg(test)]
 mod tests {
-    use nyaterm_core::KeywordHighlightRule;
+    use zzclawterm_core::KeywordHighlightRule;
 
     use super::{
         keyword_highlight_import_error, merge_keyword_highlight_rules,
         normalize_keyword_highlight_rule, parse_keyword_highlight_import,
     };
-    use nyaterm_core::regex_engine::RegexEnginePolicy;
+    use zzclawterm_core::regex_engine::RegexEnginePolicy;
 
     #[test]
     fn parses_object_and_array_keyword_highlight_imports() {

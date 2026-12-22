@@ -1,5 +1,5 @@
 use gpui::Context;
-use nyaterm_core::terminal_macro::{
+use zzclawterm_core::terminal_macro::{
     DEFAULT_TIMEOUT_MS, MAX_STEPS, MacroKey, MacroStep, MacroTextMode,
 };
 use rust_i18n::t;
@@ -172,7 +172,7 @@ impl NyaTermApp {
         }
         let step = match kind {
             0 => MacroStep::SendText {
-                text_mode: nyaterm_core::terminal_macro::MacroTextMode::Template,
+                text_mode: zzclawterm_core::terminal_macro::MacroTextMode::Template,
                 text: String::new(),
                 enter: true,
             },
@@ -183,13 +183,13 @@ impl NyaTermApp {
                 timeout_ms: DEFAULT_TIMEOUT_MS,
             },
             3 => MacroStep::WaitText {
-                text_mode: nyaterm_core::terminal_macro::MacroTextMode::Template,
+                text_mode: zzclawterm_core::terminal_macro::MacroTextMode::Template,
                 text: String::new(),
                 timeout_ms: DEFAULT_TIMEOUT_MS,
             },
             4 => MacroStep::Delay { milliseconds: 1000 },
             6 => MacroStep::PasteText {
-                text_mode: nyaterm_core::terminal_macro::MacroTextMode::Template,
+                text_mode: zzclawterm_core::terminal_macro::MacroTextMode::Template,
                 text: String::new(),
             },
             _ => MacroStep::RequestInput {
@@ -396,16 +396,16 @@ pub(super) fn step_summary(step: &MacroStep) -> String {
     match step {
         MacroStep::SendText { text, enter, .. } => format!(
             "{}{}",
-            nyaterm_core::truncate_preview(text, 60),
+            zzclawterm_core::truncate_preview(text, 60),
             if *enter { " ↵" } else { "" }
         ),
         MacroStep::PasteText { text, .. } | MacroStep::WaitText { text, .. } => {
-            nyaterm_core::truncate_preview(text, 60)
+            zzclawterm_core::truncate_preview(text, 60)
         }
         MacroStep::SendKey { key } => key_label(*key).to_string(),
         MacroStep::WaitCommand { timeout_ms } => format!("{timeout_ms} ms"),
         MacroStep::Delay { milliseconds } => format!("{milliseconds} ms"),
-        MacroStep::RequestInput { prompt, .. } => nyaterm_core::truncate_preview(prompt, 60),
+        MacroStep::RequestInput { prompt, .. } => zzclawterm_core::truncate_preview(prompt, 60),
     }
 }
 

@@ -1,9 +1,9 @@
 //! The application supplies operation identity and time; core owns replay policy.
 use std::time::Instant;
 
-pub(super) use nyaterm_core::capabilities::idempotency::Lookup;
-use nyaterm_core::capabilities::idempotency::{IdempotencyLedger as Ledger, LedgerError};
-use nyaterm_mcp_protocol::RpcError;
+pub(super) use zzclawterm_core::capabilities::idempotency::Lookup;
+use zzclawterm_core::capabilities::idempotency::{IdempotencyLedger as Ledger, LedgerError};
+use zzclawterm_mcp_protocol::RpcError;
 use serde_json::Value;
 
 use crate::features::mcp::server::rpc_failure;
@@ -23,7 +23,7 @@ impl IdempotencyLedger {
         key: Option<&str>,
         arguments: &Value,
     ) -> Result<Lookup, RpcError> {
-        let operation = nyaterm_core::uuid();
+        let operation = zzclawterm_core::uuid();
         self.0
             .begin(owner, tool, key, arguments, Instant::now(), operation)
             .map_err(ledger_error)
@@ -73,7 +73,7 @@ fn ledger_error(error: LedgerError) -> RpcError {
 #[cfg(test)]
 mod tests {
     use super::ledger_error;
-    use nyaterm_core::capabilities::idempotency::LedgerError;
+    use zzclawterm_core::capabilities::idempotency::LedgerError;
 
     #[test]
     fn ledger_failures_keep_the_existing_rpc_codes() {

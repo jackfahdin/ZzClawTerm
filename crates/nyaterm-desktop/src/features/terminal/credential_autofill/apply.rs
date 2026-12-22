@@ -7,8 +7,8 @@ use crate::models::{
     PendingCredentialAutofill, credential_autofill_action, credential_autofill_target_display_name,
 };
 use gpui::Context;
-use nyaterm_core::CredentialPromptKind;
-use nyaterm_store::{StoreDomain, store_request};
+use zzclawterm_core::CredentialPromptKind;
+use zzclawterm_store::{StoreDomain, store_request};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 impl NyaTermApp {

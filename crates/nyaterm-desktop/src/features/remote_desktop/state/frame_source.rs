@@ -1,4 +1,4 @@
-use nyaterm_remote_desktop::presentation::RemotePresentationId;
+use zzclawterm_remote_desktop::presentation::RemotePresentationId;
 
 /// Pixels belong to background compositors; desktop keeps only GPU metadata.
 pub(in crate::features::remote_desktop) enum RemoteDesktopFrameSource {
@@ -10,7 +10,7 @@ pub(in crate::features::remote_desktop) enum RemoteDesktopFrameSource {
     Spice {
         width: u32,
         height: u32,
-        id: nyaterm_remote_desktop::spice::presentation::SpicePresentationId,
+        id: zzclawterm_remote_desktop::spice::presentation::SpicePresentationId,
     },
     Vnc {
         width: u32,
@@ -49,7 +49,7 @@ impl RemoteDesktopFrameSource {
 #[cfg(test)]
 mod tests {
     use super::RemoteDesktopFrameSource;
-    use nyaterm_remote_desktop::presentation::RemotePresentationId;
+    use zzclawterm_remote_desktop::presentation::RemotePresentationId;
 
     #[test]
     fn remote_surfaces_reject_older_epochs_generations_and_pixel_revisions() {

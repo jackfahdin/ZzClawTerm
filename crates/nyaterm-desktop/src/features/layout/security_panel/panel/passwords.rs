@@ -1,7 +1,7 @@
 use rust_i18n::t;
 
 use gpui::{Context, FontWeight, div, prelude::*, px, rgb};
-use nyaterm_core::truncate_preview;
+use zzclawterm_core::truncate_preview;
 
 use crate::features::NyaTermApp;
 use crate::theme::ThemePalette;
@@ -120,7 +120,7 @@ impl NyaTermApp {
                                                             .font_family(
                                                                 crate::features::shell::gpui_code_font_family(),
                                                             )
-                                                            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                                            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                                             .text_color(rgb(palette.text_muted))
                                                             .child(truncate_preview(&secret_line, 36)),
                                                     )
@@ -130,7 +130,7 @@ impl NyaTermApp {
                                                             .is_some_and(|v| !v.is_empty()),
                                                         |this| {
                                                             this.child(
-                                                                nyaterm_ui::NyaIconButton::new(
+                                                                zzclawterm_ui::NyaIconButton::new(
                                                                     format!("security-pw-copy-{id}"),
                                                                     "icons/copy.svg",
                                                                 )
@@ -159,7 +159,7 @@ impl NyaTermApp {
                                 .items_center()
                                 .gap_1()
                                 .child(
-                                    nyaterm_ui::NyaIconButton::new(
+                                    zzclawterm_ui::NyaIconButton::new(
                                         format!("security-pw-send-{id}"),
                                         "icons/play.svg",
                                     )
@@ -175,7 +175,7 @@ impl NyaTermApp {
                                     )),
                                 )
                                 .child(
-                                    nyaterm_ui::NyaIconButton::new(
+                                    zzclawterm_ui::NyaIconButton::new(
                                         format!("security-pw-show-{id}"),
                                         if is_revealed {
                                             "icons/eye-off.svg"
@@ -199,7 +199,7 @@ impl NyaTermApp {
                                     )),
                                 )
                                 .child(
-                                    nyaterm_ui::NyaIconButton::new(
+                                    zzclawterm_ui::NyaIconButton::new(
                                         format!("security-pw-edit-{id}"),
                                         "icons/edit.svg",
                                     )
@@ -215,7 +215,7 @@ impl NyaTermApp {
                                     )),
                                 )
                                 .child(
-                                    nyaterm_ui::NyaIconButton::new(
+                                    zzclawterm_ui::NyaIconButton::new(
                                         format!("security-pw-del-{id}"),
                                         "icons/delete.svg",
                                     )
@@ -235,11 +235,11 @@ impl NyaTermApp {
                 );
                 let app = cx.weak_entity();
                 let account_id = entry.id.clone();
-                rows = rows.child(nyaterm_ui::NyaContextMenu::new_dynamic(row, move |_, _| {
+                rows = rows.child(zzclawterm_ui::NyaContextMenu::new_dynamic(row, move |_, _| {
                     let app = app.clone();
                     let account_id = account_id.clone();
                     vec![
-                        nyaterm_ui::NyaMenuItem::action(
+                        zzclawterm_ui::NyaMenuItem::action(
                             t!("credentialManager.createLinked").to_string(),
                         )
                         .on_click(move |_, window, cx| {

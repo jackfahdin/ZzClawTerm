@@ -1,5 +1,5 @@
 > Android helper implementation, scrcpy assets and release tooling now belong to
-> `nyaterm-plugins/native`. See [independent component maintenance](../../NATIVE_COMPONENTS.md).
+> `zzclawterm-plugins/native`. See [independent component maintenance](../../NATIVE_COMPONENTS.md).
 > Build/preparation commands below describe the helper workspace, not this app workspace.
 
 # Native Android connections
@@ -25,10 +25,10 @@ never the host computer's home directory. File-browser failures emit structured
 operation/backend/request/error-code diagnostics without paths, device identities
 or device output; expected cancellation is not logged as a failure.
 
-`nyaterm-android` owns ADB server channels, shared discovery, basic Sync and
+`zzclawterm-android` owns ADB server channels, shared discovery, basic Sync and
 Android helper IPC/process supervision. Transport owns terminal runtime, files
 owns file operations, and desktop owns GPUI presentation and view orchestration.
-Only `nyaterm-android-helper` links FFmpeg and parses scrcpy video/control bytes.
+Only `zzclawterm-android-helper` links FFmpeg and parses scrcpy video/control bytes.
 
 The connection editor keeps the TCP host and numeric port on one row when space
 allows. Screen settings have their own category: maximum edge (128–2560 pixels),
@@ -114,7 +114,7 @@ official macOS ADB is universal.
 
 Run `python3 scripts/release/prepare_android.py` from the repository root and
 export its reported `FFMPEG_DIR` before Cargo commands. Build
-`nyaterm-android-helper` beside `nyaterm`. `NYATERM_ANDROID_HELPER` overrides the
+`zzclawterm-android-helper` beside `zzclawterm`. `NYATERM_ANDROID_HELPER` overrides the
 helper path. The independent repository native/scripts/release/components.py prepares and packages these dependencies.
 FFmpeg builds require a C compiler, make, pkg-config and libclang; Windows uses
 MSVC and MSYS2 sh/make. Linux ARM64 additionally uses cmake, Ninja and the libraries
@@ -128,7 +128,7 @@ H.264 decoding/parsing and BGRA scaling. The pinned ffmpeg-next 8.1.0 needs its
 format feature because of unconditional imports; avformat contains no demuxers
 or protocols. Packages include dependency notices, licenses, source URLs,
 checksums and configure parameters. Dynamic libraries can be replaced/relinked.
-scrcpy notices and license are maintained alongside the helper assets in nyaterm-plugins/native/crates/nyaterm-android-helper/assets.
+scrcpy notices and license are maintained alongside the helper assets in zzclawterm-plugins/native/crates/zzclawterm-android-helper/assets.
 
 ## Input and compatibility
 
@@ -181,10 +181,10 @@ properties survive saves. Clients opening ADB data must support the new type.
 Run from the repository root with an explicitly authorized test device:
 
 ```sh
-cargo run -p nyaterm-files --example android_files_probe -- HOST:PORT /data/local/tmp
-cargo run -p nyaterm-transport --example android_shell_probe -- HOST:PORT
-cargo run -p nyaterm-android --example screen_probe -- HOST:PORT SECONDS CYCLES FPS
-cargo run -p nyaterm-android --example screen_control_probe -- HOST:PORT
+cargo run -p zzclawterm-files --example android_files_probe -- HOST:PORT /data/local/tmp
+cargo run -p zzclawterm-transport --example android_shell_probe -- HOST:PORT
+cargo run -p zzclawterm-android --example screen_probe -- HOST:PORT SECONDS CYCLES FPS
+cargo run -p zzclawterm-android --example screen_control_probe -- HOST:PORT
 ```
 
 The file probe lists `/sdcard/`, then cleans a unique directory under its optional
@@ -243,7 +243,7 @@ visibility/restore without retaining device frames.
 
 ## Android USB file transfer (MTP)
 
-Issue [#1423](https://github.com/nyakang/nyaterm/issues/1423) reuses the Android
+Issue [#1423](https://github.com/nyakang/zzclawterm/issues/1423) reuses the Android
 connection and Android Files session. Enable **USB file transfer (MTP)** in the
 Android connection editor, unlock the phone, choose File transfer in its USB
 notification, refresh devices, select the phone, and connect. USB debugging and
@@ -259,7 +259,7 @@ the phone's own file manager to remove leftovers. Downloads stage locally and
 commit without replacing existing files. A same-size change with unchanged or
 unavailable modification time cannot be detected by MTP metadata checks.
 
-The separate **Android MTP** component runs `nyaterm-mtp-helper`: Windows uses
+The separate **Android MTP** component runs `zzclawterm-mtp-helper`: Windows uses
 WPD; macOS and Linux use shared libmtp/libusb libraries inside the helper.
 Application crates never link USB protocol decoders. On Linux, USB access requires
 the distribution's libmtp udev rules and an appropriate desktop/device permission.
@@ -274,8 +274,8 @@ Unknown selectors and fields are retained, with editing disabled until supported
 MTP component preferences and its signed catalog are separate from legacy native
 component documents, so older installations can still read their own state.
 
-For development, build `nyaterm-mtp-helper` in the independent
-[nyaterm-plugins](https://github.com/nyakang/nyaterm-plugins/tree/feat/android-mtp/native/crates/nyaterm-mtp-helper)
+For development, build `zzclawterm-mtp-helper` in the independent
+[zzclawterm-plugins](https://github.com/nyakang/zzclawterm-plugins/tree/feat/android-mtp/native/crates/zzclawterm-mtp-helper)
 repository and set `NYATERM_MTP_HELPER` to its executable. Official component
 installation requires the separately signed MTP release; the application change
 alone does not publish one. Host tests use the default-off `test-support` feature

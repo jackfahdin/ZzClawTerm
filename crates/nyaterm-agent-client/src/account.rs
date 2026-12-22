@@ -1,7 +1,7 @@
 //! Codex account protocol; the caller owns scheduling and settings state.
 use crate::external_process::{child_process::AgentChild, spawn_reader};
 use crate::probe::hide_window;
-use nyaterm_core::ai::{codex_initialize_request, codex_initialized_notification};
+use zzclawterm_core::ai::{codex_initialize_request, codex_initialized_notification};
 use serde_json::{Value, json};
 use std::io::{BufRead, BufReader, BufWriter, Write};
 use std::path::{Path, PathBuf};
@@ -99,7 +99,7 @@ impl CodexAccountClient {
             .take()
             .ok_or("Codex stdout unavailable")?;
         let (tx, lines) = mpsc::channel();
-        let reader = spawn_reader("nyaterm-codex-account-reader", move || {
+        let reader = spawn_reader("zzclawterm-codex-account-reader", move || {
             for line in BufReader::new(stdout).lines() {
                 match line {
                     Ok(line) => {

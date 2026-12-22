@@ -1,4 +1,4 @@
-//! Parser-neutral language services; all framework adapters stay behind nyaterm-ui.
+//! Parser-neutral language services; all framework adapters stay behind zzclawterm-ui.
 use std::{cell::RefCell, ops::Range, rc::Rc, sync::Arc, time::Duration};
 
 use gpui::{App, Context, HighlightStyle, SharedString, Task, Window};

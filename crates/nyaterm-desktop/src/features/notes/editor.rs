@@ -1,11 +1,11 @@
 use crate::app_shell::DesktopControllerGlobal;
-use nyaterm_core::models::notes::editor_preferences::NotesEditorPreferences;
-use nyaterm_notes_gpui::editor::{
+use zzclawterm_core::models::notes::editor_preferences::NotesEditorPreferences;
+use zzclawterm_notes_gpui::editor::{
     EditorAction, EditorActionHandler, MarkdownCommand, NoteToolbarView, NoteViewMode, SaveStatus,
     ToolbarLayout, markdown_edit,
 };
-use nyaterm_notes_gpui::formatting::{FormatState, FormattingState, formatting_state};
-use nyaterm_ui::document_editor::{NyaDocumentEdit, NyaDocumentViewportChanged};
+use zzclawterm_notes_gpui::formatting::{FormatState, FormattingState, formatting_state};
+use zzclawterm_ui::document_editor::{NyaDocumentEdit, NyaDocumentViewportChanged};
 use std::rc::Rc;
 use std::time::Duration;
 
@@ -13,10 +13,10 @@ use gpui::{
     AppContext as _, Context, Entity, FocusHandle, IntoElement, Render, Subscription, Task,
     WeakEntity, Window, div, prelude::*, px, rgb,
 };
-use nyaterm_core::{NoteDocument, NotesSnapshot};
-use nyaterm_store::{StoreDomain, store_request};
-use nyaterm_ui::text::{NyaTextFormat, NyaTextState};
-use nyaterm_ui::{
+use zzclawterm_core::{NoteDocument, NotesSnapshot};
+use zzclawterm_store::{StoreDomain, store_request};
+use zzclawterm_ui::text::{NyaTextFormat, NyaTextState};
+use zzclawterm_ui::{
     NyaConfirmDialog, NyaDialogFooter, NyaDialogWindowExt as _, NyaDocumentEditorEvent,
     NyaDocumentEditorState, NyaInput, NyaInputEvent, NyaInputShell, NyaInputState,
 };
@@ -177,13 +177,13 @@ impl NoteEditor {
             .update(cx, |editor, cx| editor.focus(window, cx));
         match command {
             TitleMenuCommand::TerminalCopy => {
-                window.dispatch_action(Box::new(nyaterm_ui::NyaCopy), cx)
+                window.dispatch_action(Box::new(zzclawterm_ui::NyaCopy), cx)
             }
             TitleMenuCommand::TerminalPaste => {
-                window.dispatch_action(Box::new(nyaterm_ui::NyaPaste), cx)
+                window.dispatch_action(Box::new(zzclawterm_ui::NyaPaste), cx)
             }
             TitleMenuCommand::TerminalSelectAll => {
-                window.dispatch_action(Box::new(nyaterm_ui::NyaSelectAll), cx)
+                window.dispatch_action(Box::new(zzclawterm_ui::NyaSelectAll), cx)
             }
             TitleMenuCommand::TerminalFind => self
                 .editor
@@ -307,7 +307,7 @@ impl NoteEditor {
             app: app.downgrade(),
             run: Default::default(),
             toolbar_layout: ToolbarLayout::default(),
-            has_executable_code: nyaterm_notes_gpui::runbook::has_executable_code(&note.markdown),
+            has_executable_code: zzclawterm_notes_gpui::runbook::has_executable_code(&note.markdown),
             in_workspace: false,
             focus_requested: true,
             _observation: observation,
@@ -348,7 +348,7 @@ impl NoteEditor {
     fn sync_markdown_preview(&mut self, cx: &mut Context<Self>) {
         if !self.markdown_preview.matches_source(&self.note.markdown) {
             self.has_executable_code =
-                nyaterm_notes_gpui::runbook::has_executable_code(&self.note.markdown);
+                zzclawterm_notes_gpui::runbook::has_executable_code(&self.note.markdown);
             self.navigation.invalidate_document();
             self.markdown_preview.set_text(&self.note.markdown, cx);
         }
@@ -733,7 +733,7 @@ impl NoteEditor {
             let parent_id = app.note_copy_parent(parent_id);
             app.submit_store_request(
                 0,
-                nyaterm_store::store_mutation(StoreDomain::Notes, move |store| {
+                zzclawterm_store::store_mutation(StoreDomain::Notes, move |store| {
                     store.create_note(parent_id, Some(title), Some(markdown))
                 }),
                 move |app, event, cx| match event.outcome {
@@ -741,7 +741,7 @@ impl NoteEditor {
                         let id = note.id.clone();
                         let revision = note.revision;
                         app.notes
-                            .upsert_note(nyaterm_core::NoteSummary::from(&note));
+                            .upsert_note(zzclawterm_core::NoteSummary::from(&note));
                         app.rekey_note_editor(&old_id, &note.id, cx);
                         let _ = editor_window.update(cx, |editor, cx| {
                             editor.saving = false;
@@ -982,10 +982,10 @@ impl Render for NoteEditor {
         let run_view = self.runbook_view(cx);
         let run_handler = self.runbook_handler(cx);
         let run_controls = (run_view.pending.is_some() || run_view.feedback.is_some()).then(|| {
-            nyaterm_notes_gpui::runbook::controls(&run_view, run_handler.clone(), palette)
+            zzclawterm_notes_gpui::runbook::controls(&run_view, run_handler.clone(), palette)
         });
         let target_selector = self.has_executable_code.then(|| {
-            nyaterm_notes_gpui::runbook::target_selector(
+            zzclawterm_notes_gpui::runbook::target_selector(
                 &run_view,
                 run_handler.clone(),
                 palette,
@@ -993,7 +993,7 @@ impl Render for NoteEditor {
             )
         });
         let actions =
-            nyaterm_notes_gpui::runbook::code_presentation(run_view, run_handler, palette);
+            zzclawterm_notes_gpui::runbook::code_presentation(run_view, run_handler, palette);
         let body = self.render_note_body(palette, Some(actions), cx);
         let owner = cx.weak_entity();
         let handler: EditorActionHandler = Rc::new(move |action, window, cx| {
@@ -1033,7 +1033,7 @@ impl Render for NoteEditor {
                 })
                 .unwrap_or_default()
         };
-        let toolbar = nyaterm_notes_gpui::editor::toolbar_with_metrics(
+        let toolbar = zzclawterm_notes_gpui::editor::toolbar_with_metrics(
             &NoteToolbarView {
                 mode,
                 layout: self.toolbar_layout,
@@ -1146,14 +1146,14 @@ impl Render for NoteEditor {
                     .child(div().flex_shrink_0().child(toolbar))
                     .child(div().flex_1().min_w_0())
                     .children(target_selector)
-                    .child(nyaterm_notes_gpui::editor::save_status(
+                    .child(zzclawterm_notes_gpui::editor::save_status(
                         self.status,
                         palette,
                         self.toolbar_layout != ToolbarLayout::Wide,
                     )),
             )
             .when(conflict, |root| {
-                root.child(nyaterm_notes_gpui::editor::conflict_bar(
+                root.child(zzclawterm_notes_gpui::editor::conflict_bar(
                     self.status,
                     self.close_requested,
                     palette,
@@ -1202,7 +1202,7 @@ mod tests {
 
     #[test]
     fn a_save_completed_after_snapshot_read_cannot_export_the_older_revision() {
-        let snapshot: nyaterm_core::NotesSnapshot = serde_json::from_value(serde_json::json!({
+        let snapshot: zzclawterm_core::NotesSnapshot = serde_json::from_value(serde_json::json!({
             "notes": [{ "id": "n", "parent_id": null, "title": "N", "markdown": "saved",
                 "sort_order": 0, "revision": 7, "created_at_ms": 0, "updated_at_ms": 0 }]
         }))

@@ -4,16 +4,16 @@ use std::collections::{HashMap, HashSet};
 use std::time::{Duration, Instant};
 
 use gpui::{Bounds, Context, Pixels, Point, ScrollHandle, px};
-use nyaterm_core::connection_tree::{
+use zzclawterm_core::connection_tree::{
     Destination, DropProjection, MoveRequest, Node, NodeId, NodeKind, VisibleNode, plan_move,
     project_drop,
 };
 
 use crate::panel::ConnectionPanel;
 use crate::panel::interaction::{ConnectionDragKind, ConnectionDragPayload};
-use nyaterm_core::connection_list::ConnectionListRow;
-use nyaterm_core::connection_list::ConnectionSortMode;
-use nyaterm_core::connection_list::{
+use zzclawterm_core::connection_list::ConnectionListRow;
+use zzclawterm_core::connection_list::ConnectionSortMode;
+use zzclawterm_core::connection_list::{
     apply_mixed_order, connection_sections, flatten_connection_rows,
 };
 
@@ -275,7 +275,7 @@ impl ConnectionPanel {
             let Some(source_node) = snapshot.tree_nodes.iter().find(|n| n.key == source) else {
                 return;
             };
-            let siblings = nyaterm_core::connection_tree::children(
+            let siblings = zzclawterm_core::connection_tree::children(
                 &snapshot.tree_nodes,
                 source_node.parent.as_deref(),
             );
@@ -590,7 +590,7 @@ impl ConnectionPanel {
         let groups: Vec<_> = nodes
             .iter()
             .filter(|n| n.key.kind == NodeKind::Group)
-            .map(|n| nyaterm_core::Group {
+            .map(|n| zzclawterm_core::Group {
                 id: n.key.id.clone(),
                 name: n.name.clone(),
                 parent_id: n.parent.clone(),

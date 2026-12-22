@@ -1,13 +1,13 @@
 [package]
-name = "nyaterm-x11"
+name = "zzclawterm-x11"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
 
 [dependencies]
-nyaterm-core.workspace = true
-nyaterm-native-protocol.workspace = true
+zzclawterm-core.workspace = true
+zzclawterm-native-protocol.workspace = true
 zeroize.workspace = true
 futures.workspace = true
 

@@ -35,7 +35,7 @@ pub(in crate::features::pages::transfers) fn transfer_queue_view(
                     .justify_center()
                     .px_3()
                     .py_6()
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .text_color(rgb(palette.text_dimmed))
                     .child(t!("fileExplorer.connectToSession")),
             );
@@ -47,7 +47,7 @@ pub(in crate::features::pages::transfers) fn transfer_queue_view(
                     .justify_center()
                     .px_3()
                     .py_6()
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .text_color(rgb(palette.text_dimmed))
                     .child(t!("fileTransfer.noTransfers")),
             );
@@ -103,8 +103,8 @@ pub(in crate::features::pages::transfers) fn transfer_queue_view(
             .w_full();
             list = div().size_full().flex().flex_col().child(rows);
         }
-        nyaterm_file_browser_gpui::transfer_view::queue::transfer_queue_shell(
-            nyaterm_file_browser_gpui::transfer_view::models::TransferQueuePresentation {
+        zzclawterm_file_browser_gpui::transfer_view::queue::transfer_queue_shell(
+            zzclawterm_file_browser_gpui::transfer_view::models::TransferQueuePresentation {
                 palette,
                 metrics: chrome.metrics,
                 surface: chrome.transparent_surface,

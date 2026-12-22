@@ -1,8 +1,8 @@
 //! Headless live-device acceptance probe; never persists pixels or clipboard contents.
-use nyaterm_android::adb::client::AdbClient;
-use nyaterm_android::ipc::Control;
-use nyaterm_android::screen::ScreenHandle;
-use nyaterm_core::models::android::{AdbDeviceSelector, AndroidScreenSettings};
+use zzclawterm_android::adb::client::AdbClient;
+use zzclawterm_android::ipc::Control;
+use zzclawterm_android::screen::ScreenHandle;
+use zzclawterm_core::models::android::{AdbDeviceSelector, AndroidScreenSettings};
 use std::path::Path;
 use std::time::{Duration, Instant};
 
@@ -44,7 +44,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 ..Default::default()
             },
             &root.join(format!(
-                "nyaterm-android-helper{}",
+                "zzclawterm-android-helper{}",
                 std::env::consts::EXE_SUFFIX
             )),
         )?;
@@ -52,7 +52,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let mut yuv_frames = 0u64;
         if yuv_requested {
             screen.send(Control::FrameFormat {
-                format: nyaterm_android::ipc::PixelFormat::I420,
+                format: zzclawterm_android::ipc::PixelFormat::I420,
             })?;
         }
         let started = Instant::now();
@@ -99,7 +99,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     started.elapsed()
                 });
                 frame.validate()?;
-                if frame.format == nyaterm_android::ipc::PixelFormat::I420 {
+                if frame.format == zzclawterm_android::ipc::PixelFormat::I420 {
                     yuv_frames += 1;
                 }
                 frames += 1;

@@ -8,14 +8,14 @@ use gpui::{
     AnyElement, Context, FontWeight, IntoElement, KeyDownEvent, SharedString, div, img, prelude::*,
     px, rgb, svg,
 };
-use nyaterm_core::MAX_AI_CUSTOM_HEADERS;
-use nyaterm_core::ai::provider_settings::{
+use zzclawterm_core::MAX_AI_CUSTOM_HEADERS;
+use zzclawterm_core::ai::provider_settings::{
     CustomHeaderError, DEFAULT_MODEL_REASONING_EFFORTS, MODEL_REASONING_EFFORTS,
     prioritized_provider_models, protocol_value, provider_label, provider_name_taken,
     provider_requires_api_key,
 };
-use nyaterm_core::ai::{AiModelSource, AiProviderKind};
-use nyaterm_ui::{NyaButton, NyaButtonVariant, NyaIconButton, NyaSelectOption, NyaTooltip};
+use zzclawterm_core::ai::{AiModelSource, AiProviderKind};
+use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaIconButton, NyaSelectOption, NyaTooltip};
 use rust_i18n::t;
 
 #[cfg(test)]
@@ -150,7 +150,7 @@ impl SettingsPanel {
                                                     .items_center()
                                                     .gap_1()
                                                     .text_size(
-                                                        nyaterm_ui::typography::UI_CAPTION_REMS,
+                                                        zzclawterm_ui::typography::UI_CAPTION_REMS,
                                                     )
                                                     .text_color(rgb(status_color(palette, status)))
                                                     .child(status_dot(palette, status))
@@ -224,7 +224,7 @@ impl SettingsPanel {
                     .child(t!("ai.providerList"))
                     .child(
                         div()
-                            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                             .font_weight(FontWeight::NORMAL)
                             .text_color(rgb(palette.text_muted))
                             .child(t!("ai.providerCount", count = credentials.len())),
@@ -286,7 +286,7 @@ impl SettingsPanel {
             .when(duplicate, |body| {
                 body.child(
                     div()
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .text_color(rgb(palette.danger))
                         .child(t!("ai.providerNameDuplicate")),
                 )
@@ -322,7 +322,7 @@ impl SettingsPanel {
         let key = div()
             .w_full()
             .children(self.existing_text_input(&key_id).map(|field| {
-                nyaterm_ui::NyaInputShell::new(key_id, &field).on_mask_toggle(cx.listener({
+                zzclawterm_ui::NyaInputShell::new(key_id, &field).on_mask_toggle(cx.listener({
                     let id = id.clone();
                     move |panel, _, _, cx| {
                         panel.with_app(cx, |app, cx| app.toggle_ai_provider_secret(id.clone(), cx));
@@ -361,7 +361,7 @@ impl SettingsPanel {
         }
         let mut custom_headers = div().flex().flex_col().gap_2().child(
             div()
-                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .text_color(rgb(palette.text_muted))
                 .child(t!("ai.customHeaderDesc")),
         );
@@ -378,7 +378,7 @@ impl SettingsPanel {
                 .children(self.existing_text_input(&value_id).map(|field| {
                     let credential_id = id.clone();
                     let header_id = header_id.clone();
-                    nyaterm_ui::NyaInputShell::new(value_id, &field).on_mask_toggle(cx.listener(
+                    zzclawterm_ui::NyaInputShell::new(value_id, &field).on_mask_toggle(cx.listener(
                         move |panel, _, _, cx| {
                             panel.with_app(cx, |app, cx| {
                                 app.toggle_ai_provider_header_secret(
@@ -433,7 +433,7 @@ impl SettingsPanel {
                         |body, error| {
                             body.child(
                                 div()
-                                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                     .text_color(rgb(palette.danger))
                                     .child(t!(match error {
                                         CustomHeaderError::InvalidName =>
@@ -455,7 +455,7 @@ impl SettingsPanel {
                     .when(name_duplicate, |body| {
                         body.child(
                             div()
-                                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                 .text_color(rgb(palette.danger))
                                 .child(t!("ai.customHeaderNameDuplicate")),
                         )
@@ -576,7 +576,7 @@ impl SettingsPanel {
             rows = rows.child(
                 div()
                     .pb_3()
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .text_color(rgb(palette.text_muted))
                     .child(t!("ai.manualModelExists", model = existing.name.clone())),
             );
@@ -713,7 +713,7 @@ impl SettingsPanel {
             rows = rows.child(
                 div()
                     .py_5()
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .text_color(rgb(palette.text_muted))
                     .child(t!("ai.noModels")),
             );
@@ -722,7 +722,7 @@ impl SettingsPanel {
             rows = rows.child(
                 div()
                     .pt_3()
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .text_color(rgb(palette.warning))
                     .child(t!("ai.enableOneModelHint")),
             );
@@ -753,7 +753,7 @@ impl SettingsPanel {
             };
             page = page.child(
                 div()
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .text_color(rgb(color))
                     .child(message),
             );
@@ -763,7 +763,7 @@ impl SettingsPanel {
 
     fn provider_badge(
         &self,
-        credential: &nyaterm_core::AiProviderCredential,
+        credential: &zzclawterm_core::AiProviderCredential,
         palette: ThemePalette,
     ) -> AnyElement {
         if credential.provider_kind == AiProviderKind::Cohere {
@@ -774,7 +774,7 @@ impl SettingsPanel {
                 .flex()
                 .items_center()
                 .justify_center()
-                .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                 .text_color(rgb(palette.accent))
                 .child("C")
                 .into_any_element();
@@ -815,7 +815,7 @@ impl SettingsPanel {
 
 fn model_row(
     palette: ThemePalette,
-    model: &nyaterm_core::ai::AiModelConfigItem,
+    model: &zzclawterm_core::ai::AiModelConfigItem,
     actions: impl IntoElement,
 ) -> gpui::Div {
     let model_id = &model.id;
@@ -840,7 +840,7 @@ fn model_row(
                 .flex_grow(1.)
                 .max_w_full()
                 .truncate()
-                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .tooltip({
                     let name = model.name.clone();
                     move |window, cx| NyaTooltip::new(name.clone()).build(window, cx)
@@ -897,7 +897,7 @@ fn model_badge(palette: ThemePalette, text: impl Into<SharedString>) -> impl Int
         .border_1()
         .border_color(rgb(palette.border))
         .px_1()
-        .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+        .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
         .text_color(rgb(palette.text_muted))
         .child(text.into())
 }

@@ -6,8 +6,8 @@ pub use rebuild::{commit_database_rebuild, prepare_database_rebuild};
 mod locked_database;
 use self::locked_database::LockedDatabase;
 
-use nyaterm_core::app_identity::AppFlavor;
-pub use nyaterm_core::data_directory::{
+use zzclawterm_core::app_identity::AppFlavor;
+pub use zzclawterm_core::data_directory::{
     CLOUD_SYNC_LOCAL_DIR_NAME, DATA_DIR_ENV, DATA_MARKER_FILE_NAME, DATABASE_FILE_NAME,
     DataDirectoryError, DataDirectoryRecovery, DataLocation, DataMarker, INSTANCE_DIR_NAME,
     LOCATION_FILE_NAME, LOCATION_VERSION, MARKER_VERSION, MIGRATION_SUFFIX, PLUGINS_DIR_NAME,
@@ -26,7 +26,7 @@ pub fn location_path(local_dir: &Path) -> PathBuf {
 pub fn instance_lock_dir(_local_dir: &Path, data_dir: &Path) -> PathBuf {
     dirs::data_local_dir()
         .unwrap_or_else(std::env::temp_dir)
-        .join("nyaterm/runtime/data-roots")
+        .join("zzclawterm/runtime/data-roots")
         .join(short_path_hash(data_dir))
 }
 
@@ -307,7 +307,7 @@ pub fn open_startup(
                 entry
                     .file_name()
                     .to_string_lossy()
-                    .starts_with("nyaterm.redb.corrupt-")
+                    .starts_with("zzclawterm.redb.corrupt-")
             })
         });
     let opened = open_configured(&configured, flavor, committed_journal, first_run);
@@ -413,7 +413,7 @@ fn io_error(action: &'static str, path: &Path, source: std::io::Error) -> DataDi
 
 /// Turns a directory picked by the user into NyaTerm's data directory.
 ///
-/// Users pick a parent folder; the data lives in the flavor's `.nyaterm`
+/// Users pick a parent folder; the data lives in the flavor's `.zzclawterm`
 /// child. A picked folder that already is that directory, or that already
 /// holds NyaTerm data files, is used as-is so it never nests twice.
 pub fn resolve_picked_data_dir(picked: &Path, flavor: AppFlavor) -> PathBuf {
@@ -476,8 +476,8 @@ pub fn prepare_switch(
             }
             SwitchMode::Adopt
         }
-        // `nyaterm.redb` only ever comes from NyaTerm, and the installation
-        // directory or a resolved `.nyaterm` child is ours by name, so existing
+        // `zzclawterm.redb` only ever comes from NyaTerm, and the installation
+        // directory or a resolved `.zzclawterm` child is ours by name, so existing
         // data there is adopted as-is instead of being overwritten or rejected.
         None if target.join(DATABASE_FILE_NAME).exists() => SwitchMode::Adopt,
         None => {
@@ -726,8 +726,8 @@ pub fn short_path_hash(path: &Path) -> String {
     hex::encode(hasher.finalize())
 }
 
-const JOURNAL_NAME: &str = ".nyaterm-migration.json";
-const STAGING_NAME: &str = ".nyaterm-migration-stage";
+const JOURNAL_NAME: &str = ".zzclawterm-migration.json";
+const STAGING_NAME: &str = ".zzclawterm-migration-stage";
 
 #[derive(Serialize, Deserialize)]
 struct Manifest {
@@ -1050,7 +1050,7 @@ fn apply_pending(
 
 fn source_fingerprint(source: &LockedDatabase, path: &Path) -> Result<String, DataDirectoryError> {
     let temp =
-        std::env::temp_dir().join(format!("nyaterm-fingerprint-{}.redb", uuid::Uuid::new_v4()));
+        std::env::temp_dir().join(format!("zzclawterm-fingerprint-{}.redb", uuid::Uuid::new_v4()));
     let result = (|| {
         let mut output =
             private_new_file(&temp).map_err(|e| io_error("create validation copy", &temp, e))?;
@@ -1327,12 +1327,12 @@ fn directory_is_effectively_empty(
 }
 
 fn probe_writable(path: &Path) -> Result<(), DataDirectoryError> {
-    let probe = path.join(format!(".nyaterm-write-probe-{}", uuid::Uuid::new_v4()));
+    let probe = path.join(format!(".zzclawterm-write-probe-{}", uuid::Uuid::new_v4()));
     let result = OpenOptions::new()
         .create_new(true)
         .write(true)
         .open(&probe)
-        .and_then(|mut file| file.write_all(b"nyaterm"));
+        .and_then(|mut file| file.write_all(b"zzclawterm"));
     let _ = fs::remove_file(&probe);
     result.map_err(|source| DataDirectoryError::NotWritable {
         path: path.to_path_buf(),

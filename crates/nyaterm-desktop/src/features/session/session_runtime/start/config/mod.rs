@@ -3,14 +3,14 @@ use crate::features::session::session_runtime::start::config::ssh::build_ssh_ses
 use crate::features::session::{
     AgentPromptBroker, CredentialPromptBroker, HostKeyPromptBroker, NativeOtpProvider,
 };
-use nyaterm_core::SavedConnection;
-use nyaterm_store::StoreBlockingClient;
-use nyaterm_transport::SshSessionConfig;
+use zzclawterm_core::SavedConnection;
+use zzclawterm_store::StoreBlockingClient;
+use zzclawterm_transport::SshSessionConfig;
 use std::sync::Arc;
 
 #[derive(Clone)]
 pub(in crate::features) struct SshSessionConfigBuildContext {
-    pub attempt: nyaterm_transport::connection_attempt::ConnectionAttempt,
+    pub attempt: zzclawterm_transport::connection_attempt::ConnectionAttempt,
     pub(in crate::features) store: StoreBlockingClient,
     pub(in crate::features) host_key_policy: String,
     /// Connection tests may validate trust but never change it, including on jump hosts.
@@ -19,12 +19,12 @@ pub(in crate::features) struct SshSessionConfigBuildContext {
     pub(in crate::features) default_encoding: String,
     pub(in crate::features) keep_alive_interval_secs: u32,
     pub(in crate::features) keep_alive_mode:
-        nyaterm_core::terminal::connection_input::KeepaliveMode,
+        zzclawterm_core::terminal::connection_input::KeepaliveMode,
     pub(in crate::features) terminal_shell_integration: bool,
     pub(in crate::features) host_key_prompts: Arc<HostKeyPromptBroker>,
     pub(in crate::features) credential_prompts: Arc<CredentialPromptBroker>,
     pub(in crate::features) agent_prompts: Arc<AgentPromptBroker>,
-    pub(in crate::features) security_keys: Arc<nyaterm_transport::security_key::SecurityKeyService>,
+    pub(in crate::features) security_keys: Arc<zzclawterm_transport::security_key::SecurityKeyService>,
     pub(in crate::features) otp_provider: Arc<NativeOtpProvider>,
 }
 impl NyaTermApp {
@@ -45,7 +45,7 @@ impl NyaTermApp {
             x11_display: self.settings.summary().x11_display.clone(),
             default_encoding: self.settings.summary().interaction_default_encoding.clone(),
             keep_alive_interval_secs,
-            keep_alive_mode: nyaterm_core::terminal::connection_input::KeepaliveMode::parse(
+            keep_alive_mode: zzclawterm_core::terminal::connection_input::KeepaliveMode::parse(
                 &self.settings.summary().terminal_keep_alive_mode,
             ),
             terminal_shell_integration: true,

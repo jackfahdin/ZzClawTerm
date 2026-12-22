@@ -21,7 +21,7 @@ use crate::models::{
     TransferJobResult, TransferJobState, TransferJobStatus,
 };
 use gpui::{Context, Window};
-use nyaterm_files::sftp::{RemoteFilePath, SFTP_TRANSFER_CANCELLED};
+use zzclawterm_files::sftp::{RemoteFilePath, SFTP_TRANSFER_CANCELLED};
 use rust_i18n::t;
 use std::collections::HashMap;
 
@@ -69,7 +69,7 @@ impl NyaTermApp {
                 self.shell.set_status(message.clone());
                 self.notify_background_operation(
                     "file-transfer-refresh-error",
-                    nyaterm_ui::notification::NyaNotificationKind::Warning,
+                    zzclawterm_ui::notification::NyaNotificationKind::Warning,
                     message,
                     cx,
                 );
@@ -91,9 +91,9 @@ impl NyaTermApp {
                 .map(|source| source.kind())
                 .unwrap_or_else(|| {
                     if self.transfer.transfer_job_is_local(&event.id) {
-                        nyaterm_files::file_browser::FileBrowserBackendKind::Local
+                        zzclawterm_files::file_browser::FileBrowserBackendKind::Local
                     } else {
-                        nyaterm_files::file_browser::FileBrowserBackendKind::Remote
+                        zzclawterm_files::file_browser::FileBrowserBackendKind::Remote
                     }
                 });
             crate::features::android::labels::log_file_error(
@@ -141,8 +141,8 @@ impl NyaTermApp {
                     .transfer
                     .promised_download_source(&event.id)
                     .map(|source| source.kind())
-                    .unwrap_or(nyaterm_files::file_browser::FileBrowserBackendKind::Local);
-                Some(nyaterm_files::file_browser::file_browser_parent(
+                    .unwrap_or(zzclawterm_files::file_browser::FileBrowserBackendKind::Local);
+                Some(zzclawterm_files::file_browser::file_browser_parent(
                     backend,
                     &summary.remote_path,
                 ))
@@ -151,14 +151,14 @@ impl NyaTermApp {
         };
         let uploaded_directory = if let Some(parent_path) = upload_parent {
             let endpoint = match self.transfer.promised_download_source(&event.id) {
-                Some(nyaterm_files::file_browser::WeakFileBrowserService::Mtp(_)) => None,
-                Some(nyaterm_files::file_browser::WeakFileBrowserService::Adb(service)) => self
+                Some(zzclawterm_files::file_browser::WeakFileBrowserService::Mtp(_)) => None,
+                Some(zzclawterm_files::file_browser::WeakFileBrowserService::Adb(service)) => self
                     .android
                     .key_for_file_service(&service)
                     .map(crate::features::file_manager::PaneEndpoint::Adb),
                 Some(
-                    nyaterm_files::file_browser::WeakFileBrowserService::Remote(_)
-                    | nyaterm_files::file_browser::WeakFileBrowserService::Ftp(_),
+                    zzclawterm_files::file_browser::WeakFileBrowserService::Remote(_)
+                    | zzclawterm_files::file_browser::WeakFileBrowserService::Ftp(_),
                 ) => self
                     .transfer
                     .transfer_job(&event.id)
@@ -169,7 +169,7 @@ impl NyaTermApp {
             endpoint.map(|endpoint| {
                 (
                     endpoint,
-                    nyaterm_files::sftp::RemoteFilePath::new(parent_path),
+                    zzclawterm_files::sftp::RemoteFilePath::new(parent_path),
                 )
             })
         } else {
@@ -413,7 +413,7 @@ impl NyaTermApp {
         {
             self.notify_background_operation(
                 "file-transfer-error",
-                nyaterm_ui::notification::NyaNotificationKind::Error,
+                zzclawterm_ui::notification::NyaNotificationKind::Error,
                 error.clone(),
                 cx,
             );
@@ -421,7 +421,7 @@ impl NyaTermApp {
         if let (TransferJobKind::SendTo { .. }, TransferJobEvent::Finished(result)) =
             (&job.kind, &event.event)
         {
-            use nyaterm_ui::notification::NyaNotificationKind;
+            use zzclawterm_ui::notification::NyaNotificationKind;
 
             match result {
                 Ok(TransferJobOutput::Sent { .. }) => self.notify_background_operation(
@@ -641,7 +641,7 @@ impl NyaTermApp {
         if self.transfer.browser_view().path_editing
             && !self.transfer.browser_view().home_dir_pending
             && self.transfer.browser_view().completion.presentation.status
-                == nyaterm_file_browser_gpui::completion::CompletionStatus::WaitingHome
+                == zzclawterm_file_browser_gpui::completion::CompletionStatus::WaitingHome
         {
             self.refresh_transfer_path_completion(cx);
         }

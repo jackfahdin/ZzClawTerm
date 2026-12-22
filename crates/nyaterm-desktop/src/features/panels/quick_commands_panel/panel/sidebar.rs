@@ -1,7 +1,7 @@
 use rust_i18n::t;
 
 use gpui::{AppContext as _, Context, FontWeight, SharedString, div, prelude::*, px, rgb, rgba};
-use nyaterm_ui::{NyaContextMenu, NyaMenuItem, NyaScrollable};
+use zzclawterm_ui::{NyaContextMenu, NyaMenuItem, NyaScrollable};
 
 use super::super::super::QuickCommandCategoryOption;
 use crate::features::{
@@ -165,7 +165,7 @@ impl NyaTermApp {
                         } else {
                             rgb(palette.hover)
                         })
-                        .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                         .line_height(gpui::rems(0.875))
                         .text_color(if selected {
                             rgb(palette.primary)
@@ -389,7 +389,7 @@ impl NyaTermApp {
                         .debug_selector(|| "quick-command-category-drop-hint".to_string())
                         .flex_shrink_0()
                         .p_2()
-                        .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                         .text_color(rgb(palette.link))
                         .child(hint),
                 )
@@ -516,8 +516,8 @@ impl NyaTermApp {
 #[cfg(test)]
 mod tests {
     use gpui::{AppContext as _, TestAppContext};
-    use nyaterm_core::{AppRuntime, QuickCommandCategory, RuntimeMode, uuid};
-    use nyaterm_ui::NyaMenuItem;
+    use zzclawterm_core::{AppRuntime, QuickCommandCategory, RuntimeMode, uuid};
+    use zzclawterm_ui::NyaMenuItem;
 
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
     use crate::features::NyaTermApp;
@@ -526,7 +526,7 @@ mod tests {
         // A uuid rather than a clock reading: these tests run in parallel and a
         // nanosecond timestamp can repeat, which would share one config dir.
         let root = std::env::temp_dir().join(format!(
-            "nyaterm-quick-group-menu-{}-{}",
+            "zzclawterm-quick-group-menu-{}-{}",
             std::process::id(),
             uuid()
         ));
@@ -561,7 +561,7 @@ mod tests {
     fn stored_selected_category(app: &gpui::Entity<NyaTermApp>, cx: &mut TestAppContext) -> String {
         cx.update_entity(app, |app, _| {
             app.store_blocking_client()
-                .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+                .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                     store.load_app_settings_summary()
                 })
                 .expect("load stored settings")

@@ -4,7 +4,7 @@ use std::time::Duration;
 
 use futures::StreamExt;
 use genai::chat::{ChatStreamEvent, ContentPart, MessageContent};
-use nyaterm_core::ai::{
+use zzclawterm_core::ai::{
     AiChatCompletion, AiChatRequest, AiChatStreamDelta, AiMessage, AiToolCallDelta,
     completion::{
         AiProviderDiagnosticCode as Code, AiProviderError, AiProviderErrorKind as Kind,

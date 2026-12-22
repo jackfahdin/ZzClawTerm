@@ -61,7 +61,7 @@ mod tests {
 
     #[test]
     fn probe_distinguishes_missing_runtime_from_incompatible_helpers() {
-        let root = std::env::temp_dir().join(format!("nyaterm-runtime-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("zzclawterm-runtime-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir(&root).unwrap();
         let helper = root.join("helper");
         for (code, expected) in [

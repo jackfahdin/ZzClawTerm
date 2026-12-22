@@ -1,7 +1,7 @@
 //! Per-session history and reconciliation of input with ordered shell reports.
 
 use super::SessionFeatureState;
-use nyaterm_core::completion::privacy::automatic_command_may_be_retained;
+use zzclawterm_core::completion::privacy::automatic_command_may_be_retained;
 use sha2::{Digest, Sha256};
 use std::collections::VecDeque;
 
@@ -98,7 +98,7 @@ impl SessionCommandHistory {
 
     fn record(&mut self, command: &str) {
         self.record_entry(SessionHistoryEntry {
-            id: nyaterm_core::uuid(),
+            id: zzclawterm_core::uuid(),
             command: command.to_owned(),
             source: CommandHistorySource::Manual,
         });

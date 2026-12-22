@@ -431,7 +431,7 @@ impl Default for ActivityBarLayoutState {
                 "recording".to_string(),
                 "lock".to_string(),
             ],
-            hidden_items: nyaterm_core::models::settings::panel_visibility::default_hidden_items(),
+            hidden_items: zzclawterm_core::models::settings::panel_visibility::default_hidden_items(),
             show_labels: false,
         };
         layout.ensure_host_tool_entries();
@@ -442,7 +442,7 @@ impl Default for ActivityBarLayoutState {
 impl ActivityBarLayoutState {
     /// Use the same compatibility projection for startup and optimistic
     /// settings comparisons; a missing optional slot is not an external edit.
-    pub(crate) fn complete_settings_layout(settings: &mut nyaterm_core::AppSettingsSummary) {
+    pub(crate) fn complete_settings_layout(settings: &mut zzclawterm_core::AppSettingsSummary) {
         let mut layout = Self {
             left_top: settings.ui_activity_bar_left_top.clone(),
             left_bottom: settings.ui_activity_bar_left_bottom.clone(),

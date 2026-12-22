@@ -1,9 +1,9 @@
 use std::{io::Write, path::PathBuf};
 
 use gpui::{ClipboardEntry, Context, Image};
-use nyaterm_core::terminal::file_drop::format_pasted_paths;
-use nyaterm_files::file_browser::FileBrowserService;
-use nyaterm_files::sftp::SftpTransferControl;
+use zzclawterm_core::terminal::file_drop::format_pasted_paths;
+use zzclawterm_files::file_browser::FileBrowserService;
+use zzclawterm_files::sftp::SftpTransferControl;
 use rust_i18n::t;
 
 use crate::features::{NyaTermApp, runtime_jobs::await_blocking_job};
@@ -80,7 +80,7 @@ fn prepare_files(
             return Err(failure());
         }
         let mut file = tempfile::Builder::new()
-            .prefix("nyaterm-clipboard-")
+            .prefix("zzclawterm-clipboard-")
             .suffix(&format!(".{}", image_format_extension(&image.format)))
             .tempfile()
             .map_err(|_| failure())?;
@@ -144,7 +144,7 @@ impl NyaTermApp {
                     }
                     if let Some(paths) = paths {
                         if app.session.session_info(&id).is_some_and(|info| {
-                            info.kind == nyaterm_transport::SessionKind::LocalPty
+                            info.kind == zzclawterm_transport::SessionKind::LocalPty
                         }) {
                             app.insert_local_paths(id, &paths, cx);
                         } else {
@@ -346,7 +346,7 @@ impl NyaTermApp {
     fn clipboard_failure(&self, message: String, cx: &mut Context<Self>) {
         self.notify_background_operation(
             "clipboard-file",
-            nyaterm_ui::notification::NyaNotificationKind::Error,
+            zzclawterm_ui::notification::NyaNotificationKind::Error,
             message,
             cx,
         );

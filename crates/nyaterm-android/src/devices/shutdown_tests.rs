@@ -208,7 +208,7 @@ fn last_release_cancels_blocked_startup_without_waiting_and_rejects_its_late_res
     let proof = Arc::new(());
     let released = Arc::downgrade(&proof);
     let client = AdbClient::new("missing-fixture-adb".into(), listener.local_addr().unwrap())
-        .with_component(nyaterm_core::plugins::native::NativeLaunch {
+        .with_component(zzclawterm_core::plugins::native::NativeLaunch {
             executable: "fixture".into(),
             root: "fixture".into(),
             lease: proof,

@@ -1,6 +1,6 @@
 //! Session-owned rules survive presentation replacement and window transfers.
 
-use nyaterm_core::models::KeywordHighlightRule;
+use zzclawterm_core::models::KeywordHighlightRule;
 use std::sync::Arc;
 
 /// The id of the selector that picks the regex engine of the user patterns.

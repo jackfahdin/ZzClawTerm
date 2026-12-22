@@ -1,7 +1,7 @@
 use crate::features::NyaTermApp;
 use crate::features::session::notices::SessionNoticeKind;
-use nyaterm_core::ai::sanitize_ai_diagnostic;
-use nyaterm_transport::session_notice::SessionNotice;
+use zzclawterm_core::ai::sanitize_ai_diagnostic;
+use zzclawterm_transport::session_notice::SessionNotice;
 use rust_i18n::t;
 
 impl NyaTermApp {
@@ -120,7 +120,7 @@ mod tests {
             use rust_i18n::Backend as _;
             crate::preload_i18n().unwrap();
             assert!(
-                nyaterm_i18n::SharedCatalogBackend
+                zzclawterm_i18n::SharedCatalogBackend
                     .translate("en", key)
                     .unwrap()
                     .contains(expected)

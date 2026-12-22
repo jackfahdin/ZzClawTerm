@@ -6,9 +6,9 @@ use gpui::{
     Bounds, Context, DevicePixels, IntoElement, KeyDownEvent, MouseButton, Pixels, Point, Size,
     Window, canvas, div, prelude::*, px, rgb,
 };
-use nyaterm_android::ipc::Control;
-use nyaterm_core::models::android::AndroidViewKind;
-use nyaterm_core::models::android::gesture::ScreenGesture;
+use zzclawterm_android::ipc::Control;
+use zzclawterm_core::models::android::AndroidViewKind;
+use zzclawterm_core::models::android::gesture::ScreenGesture;
 use rust_i18n::t;
 use std::time::{Duration, Instant};
 
@@ -29,7 +29,7 @@ impl NyaTermApp {
             .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
             .on_click(|_, _, cx| cx.stop_propagation())
             .child(
-                nyaterm_ui::NyaButton::new(
+                zzclawterm_ui::NyaButton::new(
                     format!("android-screen-button-{id}"),
                     t!("android.screen"),
                 )
@@ -270,7 +270,7 @@ impl NyaTermApp {
             DevicePixels(frame.height as i32),
         );
         use super::ScreenTexture;
-        use nyaterm_android::ipc::PixelFormat;
+        use zzclawterm_android::ipc::PixelFormat;
         if screen.requested_format == Some(PixelFormat::Bgra) && frame.format == PixelFormat::I420 {
             screen.performance.dropped(DroppedFrame::Format);
             if let Some(handle) = &screen.handle {
@@ -459,14 +459,14 @@ impl NyaTermApp {
                                 }
                                 screen.texture_size = None;
                                 if screen.requested_format
-                                    == Some(nyaterm_android::ipc::PixelFormat::I420)
+                                    == Some(zzclawterm_android::ipc::PixelFormat::I420)
                                 {
                                     screen.requested_format =
-                                        Some(nyaterm_android::ipc::PixelFormat::Bgra);
+                                        Some(zzclawterm_android::ipc::PixelFormat::Bgra);
                                     if let Some(handle) = &screen.handle
                                         && handle
                                             .send(Control::FrameFormat {
-                                                format: nyaterm_android::ipc::PixelFormat::Bgra,
+                                                format: zzclawterm_android::ipc::PixelFormat::Bgra,
                                             })
                                             .is_err()
                                     {
@@ -666,7 +666,7 @@ impl NyaTermApp {
                 {
                     app.android_send(&keyboard, Control::Text { text: text.clone() }, cx);
                 } else if let Some(code) =
-                    nyaterm_core::models::android::android_keycode(&event.keystroke.key)
+                    zzclawterm_core::models::android::android_keycode(&event.keystroke.key)
                 {
                     if let Some(screen) = app.android.screens.get_mut(&keyboard) {
                         screen.physical_keys.insert(code);
@@ -683,7 +683,7 @@ impl NyaTermApp {
                     return;
                 }
                 if let Some(code) =
-                    nyaterm_core::models::android::android_keycode(&event.keystroke.key)
+                    zzclawterm_core::models::android::android_keycode(&event.keystroke.key)
                     && app
                         .android
                         .screens
@@ -731,7 +731,7 @@ impl NyaTermApp {
             id,
             Control::Paste {
                 text,
-                sequence: nyaterm_core::models::android::next_paste_sequence(),
+                sequence: zzclawterm_core::models::android::next_paste_sequence(),
             },
             cx,
         );
@@ -779,7 +779,7 @@ impl NyaTermApp {
         if let Err(error) = result {
             let rejection = error
                 .get_ref()
-                .and_then(|error| error.downcast_ref::<nyaterm_android::ipc::InputRejection>())
+                .and_then(|error| error.downcast_ref::<zzclawterm_android::ipc::InputRejection>())
                 .copied();
             self.android_input_notice(
                 id,
@@ -793,7 +793,7 @@ impl NyaTermApp {
         &mut self,
         id: &str,
         queue_full: bool,
-        rejection: Option<nyaterm_android::ipc::InputRejection>,
+        rejection: Option<zzclawterm_android::ipc::InputRejection>,
         cx: &mut Context<Self>,
     ) {
         self.android.release_inputs(id);
@@ -817,14 +817,14 @@ impl NyaTermApp {
             self.shell.set_status(message.clone());
             self.notify_background_operation(
                 "android-input",
-                nyaterm_ui::notification::NyaNotificationKind::Warning,
+                zzclawterm_ui::notification::NyaNotificationKind::Warning,
                 message,
                 cx,
             );
         } else {
             self.report_android_failure(
                 "screen-input",
-                &nyaterm_core::uuid(),
+                &zzclawterm_core::uuid(),
                 rejection.map_or("InputRejected", |code| code.code()),
                 message,
                 cx,

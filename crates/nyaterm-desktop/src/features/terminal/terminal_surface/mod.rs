@@ -2,7 +2,7 @@ pub(in crate::features) use decorations::terminal_action_links_for_paint_snapsho
 mod decorations;
 mod helpers;
 mod ime;
-pub(in crate::features) use nyaterm_terminal_gpui::decorations::{
+pub(in crate::features) use zzclawterm_terminal_gpui::decorations::{
     TerminalDecorationSources, build_terminal_line_decorations,
     terminal_absolute_line_for_snapshot_row, terminal_action_links_cover_all_snapshot_rows,
     terminal_action_links_have_ranges_for_snapshot, terminal_action_links_overlap_snapshot,
@@ -11,7 +11,7 @@ pub(in crate::features) use nyaterm_terminal_gpui::decorations::{
 };
 
 mod scrollbar;
-pub(in crate::features) use nyaterm_terminal_gpui::scrollbar::{
+pub(in crate::features) use zzclawterm_terminal_gpui::scrollbar::{
     TERMINAL_SCROLLBAR_COLUMN_WIDTH, TERMINAL_SCROLLBAR_MIN_THUMB_HEIGHT,
     TERMINAL_SCROLLBAR_TRACK_PADDING_RIGHT, TERMINAL_SCROLLBAR_TRACK_PADDING_Y,
     TerminalOverviewMarker, TerminalOverviewMarkerBucket, TerminalOverviewMarkerKind,

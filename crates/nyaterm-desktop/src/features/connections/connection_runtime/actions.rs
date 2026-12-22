@@ -1,8 +1,8 @@
 use rust_i18n::t;
 
 use gpui::{Context, FocusHandle, KeyDownEvent, Window};
-use nyaterm_core::{SavedConnection, SessionsConfig};
-use nyaterm_store::StoreDomain;
+use zzclawterm_core::{SavedConnection, SessionsConfig};
+use zzclawterm_store::StoreDomain;
 
 use crate::features::NyaTermApp;
 
@@ -55,7 +55,7 @@ impl NyaTermApp {
     pub(in crate::features) fn confirm_connections_clear_all(&mut self, cx: &mut Context<Self>) {
         self.submit_store_request(
             0,
-            nyaterm_store::store_mutation(StoreDomain::Connections, |store| {
+            zzclawterm_store::store_mutation(StoreDomain::Connections, |store| {
                 store.replace_sessions(&SessionsConfig::default())?;
                 store.load_sessions()
             }),
@@ -151,7 +151,7 @@ impl NyaTermApp {
         let persisted_id = connection_id.clone();
         self.submit_store_request(
             0,
-            nyaterm_store::store_mutation(StoreDomain::Connections, move |store| {
+            zzclawterm_store::store_mutation(StoreDomain::Connections, move |store| {
                 store.delete_connection(&persisted_id)?;
                 store.load_sessions()
             }),
@@ -238,7 +238,7 @@ impl NyaTermApp {
         let persisted_id = group_id.clone();
         self.submit_store_request(
             0,
-            nyaterm_store::store_mutation(StoreDomain::Connections, move |store| {
+            zzclawterm_store::store_mutation(StoreDomain::Connections, move |store| {
                 store.delete_group(&persisted_id)?;
                 store.load_sessions()
             }),
@@ -468,7 +468,7 @@ impl NyaTermApp {
         let persisted_ids = selected.clone();
         self.submit_store_request(
             0,
-            nyaterm_store::store_mutation(StoreDomain::Connections, move |store| {
+            zzclawterm_store::store_mutation(StoreDomain::Connections, move |store| {
                 store.delete_connections(&persisted_ids)?;
                 store.load_sessions()
             }),
@@ -506,7 +506,7 @@ impl NyaTermApp {
 
 #[cfg(test)]
 mod tests {
-    use nyaterm_core::{AiExecutionProfile, ConnectionType, SavedConnection};
+    use zzclawterm_core::{AiExecutionProfile, ConnectionType, SavedConnection};
 
     use super::{SelectedConnectionsDeleteTarget, selected_connections_delete_target};
 

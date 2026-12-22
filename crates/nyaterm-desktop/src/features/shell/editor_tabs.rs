@@ -1,10 +1,10 @@
 use crate::features::{AppLifecycleEvent, NyaTermApp};
 use crate::models::{NavItem, WorkspaceTabId};
 use gpui::{AppContext as _, Context, Window, div, prelude::*};
-use nyaterm_core::InternalEditorDisplay;
-use nyaterm_files::remote_file::RemoteTextGeneration;
-use nyaterm_ui::document_snapshot::NyaDocumentSnapshot;
-use nyaterm_ui::{NyaButton, NyaDialogWindowExt};
+use zzclawterm_core::InternalEditorDisplay;
+use zzclawterm_files::remote_file::RemoteTextGeneration;
+use zzclawterm_ui::document_snapshot::NyaDocumentSnapshot;
+use zzclawterm_ui::{NyaButton, NyaDialogWindowExt};
 use rust_i18n::t;
 use std::collections::HashMap;
 
@@ -721,9 +721,9 @@ mod tests {
     use gpui::{
         Context, Entity, IntoElement, Modifiers, Render, TestAppContext, Window, div, prelude::*,
     };
-    use nyaterm_core::{InternalEditorDisplay, test_support::TestTempDir};
-    use nyaterm_files::remote_file::RemoteTextWriteResult;
-    use nyaterm_ui::NyaDialogWindowExt as _;
+    use zzclawterm_core::{InternalEditorDisplay, test_support::TestTempDir};
+    use zzclawterm_files::remote_file::RemoteTextWriteResult;
+    use zzclawterm_ui::NyaDialogWindowExt as _;
 
     struct EditorCloseHost {
         app: Entity<NyaTermApp>,
@@ -750,7 +750,7 @@ mod tests {
         ] {
             let mut cx = TestAppContext::single();
             let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
-            let root = TestTempDir::new("nyaterm-editor-close-confirmation");
+            let root = TestTempDir::new("zzclawterm-editor-close-confirmation");
             let app = app_with_visible_local_session(&mut cx, root.path(), "local");
             let id = app.update(&mut cx, |app, cx| {
                 app.sync_component_theme(cx);
@@ -773,7 +773,7 @@ mod tests {
                         display,
                     }
                 });
-                nyaterm_ui::nya_root(host, window, cx)
+                zzclawterm_ui::nya_root(host, window, cx)
             });
             let handle = cx.update(|window, _| window.window_handle().downcast().unwrap());
             app.update(cx, |app, _| app.shell.remember_main_window(handle));
@@ -814,7 +814,7 @@ mod tests {
     fn workspace_files_share_tabs_without_becoming_terminal_sessions() {
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
-        let root = TestTempDir::new("nyaterm-workspace-editor-tabs");
+        let root = TestTempDir::new("zzclawterm-workspace-editor-tabs");
         let app = app_with_visible_local_session(&mut cx, root.path(), "local");
         app.update(&mut cx, |app, cx| {
             app.reconcile_terminal_windows();
@@ -850,7 +850,7 @@ mod tests {
     fn workspace_reconcile_preserves_file_docking_and_omits_files_from_saved_layout() {
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
-        let root = TestTempDir::new("nyaterm-workspace-editor-docking");
+        let root = TestTempDir::new("zzclawterm-workspace-editor-docking");
         let app = app_with_visible_local_session(&mut cx, root.path(), "local");
         app.update(&mut cx, |app, cx| {
             app.reconcile_terminal_windows();
@@ -864,7 +864,7 @@ mod tests {
             assert_eq!(app.shell.terminal_group_for_tab(&key), Some(docked));
             assert!(app.terminal_windows_is_multi_leaf());
             assert!(matches!(app.shell.serialize_terminal_window_layout(&["local".to_string()]),
-                Some(nyaterm_core::RestorableTerminalWindowNode::Leaf { tab_indexes, active_tab_index: Some(0) }) if tab_indexes == vec![0]));
+                Some(zzclawterm_core::RestorableTerminalWindowNode::Leaf { tab_indexes, active_tab_index: Some(0) }) if tab_indexes == vec![0]));
             app.apply_smart_split(SmartSplitMode::Horizontal, cx);
             assert_eq!(app.active_workspace_tab(), Some(key.clone()));
             assert!(app.workspace_tab_ids().contains(&key));
@@ -879,7 +879,7 @@ mod tests {
     fn closing_source_tab_preserves_file_service_and_never_restores_the_hidden_tab() {
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
-        let root = TestTempDir::new("nyaterm-workspace-editor-session-reference");
+        let root = TestTempDir::new("zzclawterm-workspace-editor-session-reference");
         let app = app_with_visible_local_session(&mut cx, root.path(), "local");
         app.update(&mut cx, |app, cx| {
             app.reconcile_terminal_windows();
@@ -909,7 +909,7 @@ mod tests {
     fn window_selection_and_saving_are_independent_of_workspace_files() {
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
-        let root = TestTempDir::new("nyaterm-workspace-editor-document-targets");
+        let root = TestTempDir::new("zzclawterm-workspace-editor-document-targets");
         let app = app_with_visible_local_session(&mut cx, root.path(), "local");
         app.update(&mut cx, |app, cx| {
             let window = document("local", "/window.txt", InternalEditorDisplay::Window);
@@ -962,7 +962,7 @@ mod tests {
     fn cancelled_bulk_close_keeps_clean_and_dirty_tabs_in_place() {
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
-        let root = TestTempDir::new("nyaterm-workspace-editor-close-transaction");
+        let root = TestTempDir::new("zzclawterm-workspace-editor-close-transaction");
         let app = app_with_visible_local_session(&mut cx, root.path(), "local");
         app.update(&mut cx, |app, cx| {
             app.reconcile_terminal_windows();
@@ -986,7 +986,7 @@ mod tests {
     fn stale_note_close_prompt_is_released_when_editor_is_gone() {
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
-        let root = TestTempDir::new("nyaterm-note-stale-close-prompt");
+        let root = TestTempDir::new("zzclawterm-note-stale-close-prompt");
         let app = app_with_visible_local_session(&mut cx, root.path(), "local");
         app.update(&mut cx, |app, cx| {
             app.shell.workspace.editor_close = Some(super::PendingWorkspaceClose {
@@ -1006,7 +1006,7 @@ mod tests {
     fn exit_discard_approval_keeps_documents_and_is_invalidated_by_edits_or_cancel() {
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
-        let root = TestTempDir::new("nyaterm-editor-exit-approval");
+        let root = TestTempDir::new("zzclawterm-editor-exit-approval");
         let app = app_with_visible_local_session(&mut cx, root.path(), "local");
         app.update(&mut cx, |app, cx| {
             let mut doc = document("local", "/a.txt", InternalEditorDisplay::Workspace);
@@ -1040,7 +1040,7 @@ mod tests {
     fn closing_during_save_waits_and_a_failed_save_keeps_the_layout() {
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
-        let root = TestTempDir::new("nyaterm-editor-close-save");
+        let root = TestTempDir::new("zzclawterm-editor-close-save");
         let app = app_with_visible_local_session(&mut cx, root.path(), "local");
         app.update(&mut cx, |app, cx| {
             let mut doc = document("local", "/a.txt", InternalEditorDisplay::Workspace);
@@ -1066,7 +1066,7 @@ mod tests {
     fn focusing_files_from_different_sources_preserves_each_groups_active_document() {
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
-        let root = TestTempDir::new("nyaterm-editor-multiple-groups");
+        let root = TestTempDir::new("zzclawterm-editor-multiple-groups");
         let app = app_with_visible_local_session(&mut cx, root.path(), "local");
         app.update(&mut cx, |app, cx| {
             let metadata = app.session.metadata("local").unwrap().clone();
@@ -1115,7 +1115,7 @@ mod tests {
         use crate::models::{TransferJobKind, TransferJobState, TransferJobStatus};
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
-        let root = TestTempDir::new("nyaterm-editor-hidden-source-job");
+        let root = TestTempDir::new("zzclawterm-editor-hidden-source-job");
         let app = app_with_visible_local_session(&mut cx, root.path(), "local");
         app.update(&mut cx, |app, cx| {
             let mut file = document("local", "/loading.txt", InternalEditorDisplay::Workspace);
@@ -1168,7 +1168,7 @@ mod tests {
         use crate::models::{WorkspacePaneNode, WorkspaceSplitDirection};
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
-        let root = TestTempDir::new("nyaterm-editor-legacy-pane-close");
+        let root = TestTempDir::new("zzclawterm-editor-legacy-pane-close");
         let app = app_with_visible_local_session(&mut cx, root.path(), "local");
         app.update(&mut cx, |app, cx| {
             let metadata = app.session.metadata("local").unwrap().clone();
@@ -1205,7 +1205,7 @@ mod tests {
     fn closing_session_activates_adjacent_file_instead_of_its_source_terminal() {
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
-        let root = TestTempDir::new("nyaterm-editor-close-neighbor-session");
+        let root = TestTempDir::new("zzclawterm-editor-close-neighbor-session");
         let app = app_with_visible_local_session(&mut cx, root.path(), "local");
         app.update(&mut cx, |app, cx| {
             let metadata = app.session.metadata("local").unwrap().clone();
@@ -1226,7 +1226,7 @@ mod tests {
     fn file_manager_tabs_stay_out_of_terminal_apis_and_open_tab_snapshots() {
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
-        let root = TestTempDir::new("nyaterm-file-manager-tabs");
+        let root = TestTempDir::new("zzclawterm-file-manager-tabs");
         let app = app_with_visible_local_session(&mut cx, root.path(), "local");
         app.update(&mut cx, |app, cx| {
             app.reconcile_terminal_windows();
@@ -1245,7 +1245,7 @@ mod tests {
                     request: crate::features::transfers::file_operations::FileOperationRequest::Mutation(
                         crate::features::transfers::file_operations::FileMutationIntent {
                             endpoint: crate::features::file_manager::PaneEndpoint::Local,
-                            directory: nyaterm_files::sftp::RemoteFilePath::new("/tmp"),
+                            directory: zzclawterm_files::sftp::RemoteFilePath::new("/tmp"),
                             mutation: crate::features::transfers::file_operations::FileMutation::CreateDirectory("out".into()),
                         }),
                     source_label: "local".into(), target_label: "local".into(),
@@ -1261,7 +1261,7 @@ mod tests {
     fn file_manager_session_references_hide_then_release_and_follow_id_changes() {
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
-        let root = TestTempDir::new("nyaterm-file-manager-refs");
+        let root = TestTempDir::new("zzclawterm-file-manager-refs");
         let app = app_with_visible_local_session(&mut cx, root.path(), "local");
         app.update(&mut cx, |app, cx| {
             app.reconcile_terminal_windows();

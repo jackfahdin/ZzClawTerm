@@ -6,7 +6,7 @@ use gpui::{
     SharedString, StatefulInteractiveElement as _, Styled as _, Window, div,
     prelude::FluentBuilder as _, px, rgb,
 };
-use nyaterm_ui::NyaScrollable;
+use zzclawterm_ui::NyaScrollable;
 
 use crate::features::NyaTermApp;
 use crate::models::{TransferJobKind, TransferJobMenuState, TransferJobStatus};
@@ -199,7 +199,7 @@ fn transfer_job_menu_button(
         .flex()
         .items_center()
         .rounded_sm()
-        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
         .text_color(if enabled {
             rgb(palette.text)
         } else {

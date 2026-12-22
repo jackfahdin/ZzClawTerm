@@ -17,7 +17,7 @@ def verify_file(artifact: Path, public_key: Path) -> None:
         artifact.with_name(artifact.name + ".sig").read_text(encoding="utf-8").strip(),
         validate=True,
     )
-    with tempfile.TemporaryDirectory(prefix="nyaterm-signature-") as directory:
+    with tempfile.TemporaryDirectory(prefix="zzclawterm-signature-") as directory:
         decoded = Path(directory) / "signature.minisig"
         decoded.write_bytes(signature)
         subprocess.run(

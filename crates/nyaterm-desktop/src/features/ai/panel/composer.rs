@@ -4,8 +4,8 @@ use gpui::{
     AnyElement, Context, IntoElement, MouseButton, MouseDownEvent, SharedString, deferred, div,
     prelude::*, px, rgb, rgba,
 };
-use nyaterm_core::{AgentCommandExecutionMode, AiAgentKind, AiMode};
-use nyaterm_ui::{
+use zzclawterm_core::{AgentCommandExecutionMode, AiAgentKind, AiMode};
+use zzclawterm_ui::{
     NyaButton, NyaButtonVariant, NyaDropdownMenu, NyaInputShell, NyaMenuAnchor, NyaMenuItem,
     NyaScrollable, NyaSearchInput, NyaTabItem, NyaTabs,
 };
@@ -161,7 +161,7 @@ impl AiPanel {
                     }
                 });
             }));
-        let actions = nyaterm_ai_gpui::composer::controls(
+        let actions = zzclawterm_ai_gpui::composer::controls(
             attachment,
             div()
                 .debug_selector(|| "ai-mention-control".to_string())
@@ -172,7 +172,7 @@ impl AiPanel {
             ai_send_button(palette, snapshot.running, send_disabled, cx).into_any_element(),
         );
         let toolbar_entity = cx.weak_entity();
-        let footer = nyaterm_ai_gpui::composer::footer(
+        let footer = zzclawterm_ai_gpui::composer::footer(
             palette,
             actions.into_any_element(),
             mode_controls,
@@ -274,7 +274,7 @@ impl AiPanel {
                     snapshot.note_refs.iter().map(|(id, title)| {
                         let open = id.clone();
                         let remove = id.clone();
-                        nyaterm_ai_gpui::knowledge::note_chip(
+                        zzclawterm_ai_gpui::knowledge::note_chip(
                             id,
                             title,
                             cx.listener(move |panel, _, _, cx| {
@@ -329,7 +329,7 @@ impl AiPanel {
             .when(snapshot.file_action_ready, |this| {
                 this.child(
                     div()
-                        .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                         .text_color(rgb(palette.warning))
                         .child(t!("ai.fileActionReady")),
                 )
@@ -391,7 +391,7 @@ impl AiPanel {
             .flex_col()
             .gap(composer_gap)
             .when_some(limits, |this, limits| this.max_h(limits.composer))
-            .child(nyaterm_ai_gpui::composer::card(
+            .child(zzclawterm_ai_gpui::composer::card(
                 palette,
                 snapshot
                     .prompt_input
@@ -468,7 +468,7 @@ impl AiPanel {
                 panel.with_app(cx, |app, cx| {
                     app.ai.close_transient_menus();
                     let (mode, kind) = if *index == 0 {
-                        (AiMode::Ask, AiAgentKind::Nyaterm)
+                        (AiMode::Ask, AiAgentKind::ZzClawTerm)
                     } else {
                         (AiMode::Agent, restore.clone())
                     };
@@ -479,20 +479,20 @@ impl AiPanel {
                 });
             }));
         let label = execution_mode_label(&snapshot.command_execution_mode);
-        let font_size = nyaterm_ui::typography::UI_CAPTION_REMS.to_pixels(window.rem_size());
+        let font_size = zzclawterm_ui::typography::UI_CAPTION_REMS.to_pixels(window.rem_size());
         let run = window.text_style().to_run(label.len());
         let label_width = window
             .text_system()
             .shape_line(label.clone().into(), font_size, &[run], None)
             .width;
-        let layout = nyaterm_ai_gpui::layout::ModeControls::fit(available, metrics, label_width);
+        let layout = zzclawterm_ai_gpui::layout::ModeControls::fit(available, metrics, label_width);
         let mode = div()
             .debug_selector(|| "ai-work-mode-toggle".to_string())
             .w(layout.tabs)
             .min_w_0()
             .child(tabs.compact())
             .into_any_element();
-        nyaterm_ai_gpui::composer::session_controls(
+        zzclawterm_ai_gpui::composer::session_controls(
             mode,
             snapshot
                 .agent_mode
@@ -517,7 +517,7 @@ impl AiPanel {
             .into_iter()
             .map(|(kind, name, enabled)| {
                 let selected =
-                    nyaterm_core::ai::external_agents::same_agent(&snapshot.agent_kind, &kind);
+                    zzclawterm_core::ai::external_agents::same_agent(&snapshot.agent_kind, &kind);
                 let label = if enabled {
                     name.to_string()
                 } else {
@@ -595,7 +595,7 @@ impl AiPanel {
             .compact()
             .height(px(control_height))
             .icon(icon)
-            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
             .variant(NyaButtonVariant::Ghost)
             .selected(snapshot.execution_menu_open)
             .disabled(snapshot.running)

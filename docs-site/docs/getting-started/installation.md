@@ -20,7 +20,7 @@ NyaTerm 是桌面客户端而不是终端复用器，在纯 SSH 的无头服务�
 
 ### 从发布页面下载
 
-前往 [Releases](https://github.com/nyakang/nyaterm/releases) 页面，按操作系统下载安装包：
+前往 [Releases](https://github.com/nyakang/zzclawterm/releases) 页面，按操作系统下载安装包：
 
 | 平台 | 安装包格式 |
 |------|-----------|
@@ -45,10 +45,10 @@ Windows 便携版解压后运行 `NyaTerm.exe`，数据保存在旁边的 `data/
 macOS 用户可以通过 Homebrew 安装 NyaTerm：
 
 ```bash
-brew install nyakang/nyaterm/nyaterm
+brew install nyakang/zzclawterm/zzclawterm
 ```
 
-该命令会使用 [`nyakang/homebrew-nyaterm`](https://github.com/nyakang/homebrew-nyaterm) tap，并安装 `nyaterm` cask。也可以从 [nyaterm.app](https://nyaterm.app) 或 [Releases](https://github.com/nyakang/nyaterm/releases) 下载 `.dmg` 安装包，然后将 NyaTerm 拖入 `/Applications`。
+该命令会使用 [`nyakang/homebrew-zzclawterm`](https://github.com/nyakang/homebrew-zzclawterm) tap，并安装 `zzclawterm` cask。也可以从 [zzclawterm.app](https://zzclawterm.app) 或 [Releases](https://github.com/nyakang/zzclawterm/releases) 下载 `.dmg` 安装包，然后将 NyaTerm 拖入 `/Applications`。
 
 NyaTerm 目前还没有使用 Apple Developer 证书签名。安装后如果 macOS 提示应用已损坏或无法打开，可以移除 quarantine 属性后再打开：
 

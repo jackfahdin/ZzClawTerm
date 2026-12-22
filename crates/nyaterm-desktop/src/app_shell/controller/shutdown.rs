@@ -3,15 +3,15 @@ use crate::features::WorkspaceCloseSnapshot;
 use crate::features::shell::tray::show_window as show_tray_window;
 use gpui::Context;
 use gpui::Task;
-use nyaterm_core::DeviceWindowManifest;
-use nyaterm_core::DeviceWindowState;
-use nyaterm_core::MainWindowState;
-use nyaterm_core::WorkspaceId;
-use nyaterm_store::FlushBarrier;
-use nyaterm_store::StoreDomain;
-use nyaterm_store::StoreSubmitError;
-use nyaterm_store::StoreTask;
-use nyaterm_store::store_request;
+use zzclawterm_core::DeviceWindowManifest;
+use zzclawterm_core::DeviceWindowState;
+use zzclawterm_core::MainWindowState;
+use zzclawterm_core::WorkspaceId;
+use zzclawterm_store::FlushBarrier;
+use zzclawterm_store::StoreDomain;
+use zzclawterm_store::StoreSubmitError;
+use zzclawterm_store::StoreTask;
+use zzclawterm_store::store_request;
 
 impl DesktopController {
     pub fn submit_window_state(
@@ -61,7 +61,7 @@ impl DesktopController {
                     {
                         manifest
                             .workspaces
-                            .push(nyaterm_core::WorkspaceRestoreState::empty(recent));
+                            .push(zzclawterm_core::WorkspaceRestoreState::empty(recent));
                     }
                     manifest.most_recent_workspace_id = Some(recent);
                 }
@@ -651,7 +651,7 @@ impl DesktopController {
                     } else {
                         manifest
                             .workspaces
-                            .push(nyaterm_core::WorkspaceRestoreState::empty(
+                            .push(zzclawterm_core::WorkspaceRestoreState::empty(
                                 snapshot.workspace_id,
                             ));
                         manifest.workspaces.last_mut().expect("workspace inserted")

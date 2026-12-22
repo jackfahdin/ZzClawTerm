@@ -8,7 +8,7 @@ pub enum SessionNotice {
     EtInputRejected,
     MoshNetwork { online: bool, seconds: u64 },
     X11ForwardingDenied,
-    X11PreparationFailed { error: nyaterm_core::x11::X11Error },
+    X11PreparationFailed { error: zzclawterm_core::x11::X11Error },
     X11ServerUnavailable { display_target: String },
     TmuxControlUnconfirmed,
     TmuxFlowControlUnsupported,

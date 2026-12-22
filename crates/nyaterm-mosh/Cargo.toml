@@ -1,5 +1,5 @@
 [package]
-name = "nyaterm-mosh"
+name = "zzclawterm-mosh"
 version.workspace = true
 edition.workspace = true
 authors.workspace = true

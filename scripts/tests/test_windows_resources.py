@@ -29,17 +29,17 @@ class WindowsResourcesTests(unittest.TestCase):
             # versions that have since been yanked. A fresh offline resolution
             # cannot select those versions even though the workspace builds.
             shutil.copy2(ROOT / "Cargo.lock", root / "Cargo.lock")
-            shutil.copy2(ROOT / "crates/nyaterm-app/build.rs", root / "build.rs")
+            shutil.copy2(ROOT / "crates/zzclawterm-app/build.rs", root / "build.rs")
             icons = root / "resources/icons"
             icons.mkdir(parents=True)
-            shutil.copy2(ROOT / "crates/nyaterm-app/resources/icons/icon.ico", icons)
+            shutil.copy2(ROOT / "crates/zzclawterm-app/resources/icons/icon.ico", icons)
             (root / "src").mkdir()
             (root / "src/main.rs").write_text('#![windows_subsystem = "windows"]\nfn main() {}\n')
             env = {**os.environ, "CARGO_TARGET_DIR": str(root / "target")}
 
             def build(version: str) -> subprocess.CompletedProcess[str]:
                 (root / "Cargo.toml").write_text(
-                    '[package]\nname = "nyaterm-resource-test"\nedition = "2024"\n'
+                    '[package]\nname = "zzclawterm-resource-test"\nedition = "2024"\n'
                     f'version = "{version}"\n[build-dependencies]\nembed-resource = "3.0"\n',
                 )
                 return subprocess.run(
@@ -57,7 +57,7 @@ class WindowsResourcesTests(unittest.TestCase):
                 with self.subTest(version=version):
                     result = build(version)
                     self.assertEqual(result.returncode, 0, result.stdout)
-                    binary = root / "target" / host / "debug/nyaterm-resource-test.exe"
+                    binary = root / "target" / host / "debug/zzclawterm-resource-test.exe"
                     verify_native_package.verify_windows_application_binary(binary.read_bytes(), binary.name)
                     verify_native_package.verify_windows_application_version(binary, version)
                     metadata = verify_native_package.windows_version_info(binary)

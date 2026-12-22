@@ -1,15 +1,15 @@
 use gpui::prelude::*;
 use gpui::{Context, FontWeight, IntoElement, Render, Window, div, px, rgb, rgba};
-use nyaterm_core::truncate_preview;
+use zzclawterm_core::truncate_preview;
 
 #[derive(Clone)]
 pub struct ConnectionDragPayload {
     pub kind: ConnectionDragKind,
     pub id: String,
     pub label: String,
-    pub icon: Option<nyaterm_ui::icons::IconDef>,
+    pub icon: Option<zzclawterm_ui::icons::IconDef>,
     pub custom_icon: Option<std::sync::Arc<gpui::RenderImage>>,
-    pub palette: nyaterm_ui::ThemePalette,
+    pub palette: zzclawterm_ui::ThemePalette,
     pub panel: gpui::WeakEntity<crate::panel::ConnectionPanel>,
 }
 
@@ -52,7 +52,7 @@ impl Render for ConnectionDragPreview {
             .upgrade()
             .and_then(|panel| panel.read(cx).drag_preview_label());
         let icon = match self.payload.icon {
-            Some(def) => nyaterm_ui::icons::saved_connection_icon(
+            Some(def) => zzclawterm_ui::icons::saved_connection_icon(
                 self.payload.palette,
                 def,
                 self.payload.custom_icon.clone(),
@@ -60,7 +60,7 @@ impl Render for ConnectionDragPreview {
                 16.,
             ),
             None => {
-                nyaterm_ui::icons::mono_icon("icons/conn/folder.svg", rgb(0x58a6ff).into(), 13.)
+                zzclawterm_ui::icons::mono_icon("icons/conn/folder.svg", rgb(0x58a6ff).into(), 13.)
                     .into_any_element()
             }
         };
@@ -85,8 +85,8 @@ impl Render for ConnectionDragPreview {
                         div()
                             .min_w_0()
                             .flex_1()
-                            .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
-                            .font_weight(nyaterm_ui::typography::UI_WEIGHT_ACTIVE)
+                            .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
+                            .font_weight(zzclawterm_ui::typography::UI_WEIGHT_ACTIVE)
                             .text_color(rgb(0xe5edf7))
                             .flex()
                             .flex_col()
@@ -94,7 +94,7 @@ impl Render for ConnectionDragPreview {
                             .when_some(destination, |row, label| {
                                 row.child(
                                     div()
-                                        .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                                        .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                                         .font_weight(FontWeight(400.))
                                         .child(truncate_preview(&label, 32)),
                                 )

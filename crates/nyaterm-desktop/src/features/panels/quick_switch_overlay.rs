@@ -6,8 +6,8 @@ use gpui::{
     AppContext as _, Context, Entity, FontWeight, IntoElement, Render, SharedString,
     StatefulInteractiveElement as _, Window, div, prelude::*, px, rgb, rgba,
 };
-use nyaterm_core::truncate_preview;
-use nyaterm_ui::{
+use zzclawterm_core::truncate_preview;
+use zzclawterm_ui::{
     NyaCommand, NyaCommandItem, command_row_highlight_index, command_row_selection_wash,
 };
 
@@ -25,13 +25,13 @@ enum QuickSwitchBadge {
 
 struct QuickSwitchView {
     app: gpui::WeakEntity<NyaTermApp>,
-    command: Entity<nyaterm_ui::NyaCommandState>,
+    command: Entity<zzclawterm_ui::NyaCommandState>,
     _observations: Vec<gpui::Subscription>,
     dirty: bool,
     connection_revision: Option<u64>,
     connections: Vec<QuickSwitchItem>,
     search_index: QuickSwitchSearchIndex,
-    plugins: Vec<nyaterm_plugin_host::manager::Contribution>,
+    plugins: Vec<zzclawterm_plugin_host::manager::Contribution>,
     session_key: Vec<String>,
     query: Option<String>,
     matches: Arc<[QuickSwitchItem]>,
@@ -44,7 +44,7 @@ struct QuickSwitchView {
 impl NyaTermApp {
     pub(in crate::features) fn new_quick_switch_view(
         &self,
-        command: Entity<nyaterm_ui::NyaCommandState>,
+        command: Entity<zzclawterm_ui::NyaCommandState>,
         cx: &mut Context<Self>,
     ) -> gpui::AnyView {
         let app = cx.entity();
@@ -407,7 +407,7 @@ mod tests {
         AppContext as _, Context, Entity, IntoElement, Render, TestAppContext, Window, div,
         prelude::*, px,
     };
-    use nyaterm_ui::{NyaCommandIndex, NyaCommandState};
+    use zzclawterm_ui::{NyaCommandIndex, NyaCommandState};
 
     struct Host(Entity<QuickSwitchView>);
     impl Render for Host {
@@ -418,7 +418,7 @@ mod tests {
 
     #[test]
     fn quick_switch_selection_reuses_search_results_for_ten_thousand_candidates() {
-        let root = nyaterm_core::test_support::TestTempDir::new("nyaterm-quick-switch-cache");
+        let root = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-quick-switch-cache");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "local");

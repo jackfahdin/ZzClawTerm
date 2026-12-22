@@ -33,15 +33,15 @@ mod tests {
     use crate::features::pages::remote::RemoteMonitorKind;
     use crate::models::{NavItem, RemoteProcessSortKey};
     use gpui::{AppContext as _, TestAppContext};
-    use nyaterm_core::{AppRuntime, RuntimeMode, uuid};
-    use nyaterm_remote_ops::remote_process::RemoteProcess;
+    use zzclawterm_core::{AppRuntime, RuntimeMode, uuid};
+    use zzclawterm_remote_ops::remote_process::RemoteProcess;
 
     fn app(cx: &mut TestAppContext) -> gpui::Entity<NyaTermApp> {
         // A uuid rather than a clock reading: these tests run in parallel and
         // Windows' ~15ms clock granularity lets a nanosecond timestamp repeat,
         // which would share one config dir and so one settings database.
         let root = std::env::temp_dir().join(format!(
-            "nyaterm-panel-layout-{}-{}",
+            "zzclawterm-panel-layout-{}-{}",
             std::process::id(),
             uuid()
         ));
@@ -76,12 +76,12 @@ mod tests {
                 temporary_encoding: None,
                 confirmed_ssh_runtime_mode: None,
                 pending_ssh_startup_command: None,
-                ssh_config: ssh.then(nyaterm_transport::SshSessionConfig::default),
+                ssh_config: ssh.then(zzclawterm_transport::SshSessionConfig::default),
                 ssh_multiplex_key: None,
                 source_connection_id: None,
-                ai_execution_profile: nyaterm_core::AiExecutionProfile::Posix,
+                ai_execution_profile: zzclawterm_core::AiExecutionProfile::Posix,
                 launch_config: crate::models::SessionLaunchConfig::Local(
-                    nyaterm_transport::LocalSessionConfig::default(),
+                    zzclawterm_transport::LocalSessionConfig::default(),
                 ),
                 disconnected,
             },

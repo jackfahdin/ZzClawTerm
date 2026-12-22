@@ -1,8 +1,8 @@
 use rust_i18n::t;
 
 use gpui::{Context, KeyDownEvent, Window};
-use nyaterm_core::{QuickCommand, QuickCommandCategory, QuickCommandsConfig, uuid};
-use nyaterm_store::{StoreDomain, store_request};
+use zzclawterm_core::{QuickCommand, QuickCommandCategory, QuickCommandsConfig, uuid};
+use zzclawterm_store::{StoreDomain, store_request};
 
 use crate::features::{NyaTermApp, text_inputs::TextInputSetup};
 use crate::models::{BottomPanelMode, NavItem, QuickCommandSortMode, QuickCommandViewMode};
@@ -32,7 +32,7 @@ impl NyaTermApp {
             .set_status("saving custom quick command order".to_string());
         self.submit_store_request(
             0,
-            nyaterm_store::store_mutation(StoreDomain::Commands, move |store| {
+            zzclawterm_store::store_mutation(StoreDomain::Commands, move |store| {
                 store.save_quick_commands(config)?;
                 store.save_quick_command_ui_settings(&settings)?;
                 Ok(())
@@ -283,7 +283,7 @@ impl NyaTermApp {
         command.updated_at = Some(unix_millis_now());
         self.submit_store_request(
             0,
-            nyaterm_store::store_mutation(StoreDomain::Commands, move |store| {
+            zzclawterm_store::store_mutation(StoreDomain::Commands, move |store| {
                 store.upsert_quick_command(command, None)
             }),
             |this, event, cx| {
@@ -318,7 +318,7 @@ impl NyaTermApp {
         let label = copy.label.clone();
         self.submit_store_request(
             0,
-            nyaterm_store::store_mutation(StoreDomain::Commands, move |store| {
+            zzclawterm_store::store_mutation(StoreDomain::Commands, move |store| {
                 store.upsert_quick_command(copy, None)
             }),
             move |this, event, cx| {
@@ -356,7 +356,7 @@ impl NyaTermApp {
         };
         self.submit_store_request(
             0,
-            nyaterm_store::store_mutation(StoreDomain::Commands, move |store| {
+            zzclawterm_store::store_mutation(StoreDomain::Commands, move |store| {
                 store.save_quick_commands(config)
             }),
             |this, event, cx| {
@@ -497,7 +497,7 @@ pub(in crate::features) fn duplicate_quick_command_record(source: &QuickCommand)
 mod tests {
     use std::collections::BTreeMap;
 
-    use nyaterm_core::{
+    use zzclawterm_core::{
         QuickCommand, QuickCommandSegmentedSend, QuickCommandSegmentedSendMode, RiskLevel,
     };
 

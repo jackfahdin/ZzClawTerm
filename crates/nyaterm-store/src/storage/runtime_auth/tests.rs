@@ -1,6 +1,6 @@
-use nyaterm_core::models::ssh_runtime_auth::SshCredentialSaveIntent;
-use nyaterm_core::test_support::TestTempDir;
-use nyaterm_core::{ConnectionAuth, SavedConnection, SavedPassword, SshKey};
+use zzclawterm_core::models::ssh_runtime_auth::SshCredentialSaveIntent;
+use zzclawterm_core::test_support::TestTempDir;
+use zzclawterm_core::{ConnectionAuth, SavedConnection, SavedPassword, SshKey};
 use serde_json::{Value, json};
 
 use crate::storage::{
@@ -13,7 +13,7 @@ fn connection() -> SavedConnection {
 }
 
 fn open() -> (TestTempDir, ConnectionStore) {
-    let dir = TestTempDir::new("nyaterm-runtime-auth");
+    let dir = TestTempDir::new("zzclawterm-runtime-auth");
     let store = ConnectionStore::open(dir.path()).unwrap();
     store.save_connection(&connection()).unwrap();
     (dir, store)

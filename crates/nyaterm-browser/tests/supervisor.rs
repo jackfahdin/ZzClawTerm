@@ -1,5 +1,5 @@
 //! Supervisor lifecycle against a silent process, without a WebView runtime.
-use nyaterm_browser::{BrowserCommand, BrowserHelper, HelperError, SpawnOptions};
+use zzclawterm_browser::{BrowserCommand, BrowserHelper, HelperError, SpawnOptions};
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
@@ -16,7 +16,7 @@ fn spawn_shell(profile: &str) -> BrowserHelper {
         &shell(),
         SpawnOptions {
             parent: 0,
-            user_data_dir: std::env::temp_dir().join(format!("nyaterm-supervisor-{profile}")),
+            user_data_dir: std::env::temp_dir().join(format!("zzclawterm-supervisor-{profile}")),
             proxy: None,
             allow_invalid_certificates: false,
             label: "supervisor probe".into(),
@@ -63,7 +63,7 @@ fn shutdown_is_nonblocking_and_the_worker_reaps_before_releasing_its_slot() {
 #[test]
 fn dropping_a_live_silent_helper_reaps_it_in_the_background() {
     use std::os::unix::fs::PermissionsExt;
-    let root = std::env::temp_dir().join(format!("nyaterm-browser-drop-{}", uuid::Uuid::new_v4()));
+    let root = std::env::temp_dir().join(format!("zzclawterm-browser-drop-{}", uuid::Uuid::new_v4()));
     std::fs::create_dir(&root).unwrap();
     let script = root.join("helper");
     let pid_file = root.join("pid");

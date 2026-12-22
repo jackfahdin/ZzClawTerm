@@ -1,12 +1,12 @@
 use std::io::{Read, Write};
 use std::process::{Command, Stdio};
 
-use nyaterm_core::RawPortableSnapshot;
-use nyaterm_store::encode_encrypted_raw_portable_snapshot;
+use zzclawterm_core::RawPortableSnapshot;
+use zzclawterm_store::encode_encrypted_raw_portable_snapshot;
 
 fn decode_in_app_helper(ciphertext: &[u8], password: &str) -> Vec<u8> {
-    let mut child = Command::new(env!("CARGO_BIN_EXE_nyaterm"))
-        .arg("--nyaterm-cloud-snapshot-decode-helper")
+    let mut child = Command::new(env!("CARGO_BIN_EXE_zzclawterm"))
+        .arg("--zzclawterm-cloud-snapshot-decode-helper")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
@@ -70,8 +70,8 @@ fn windows_app_decoder_helper_validates_snapshot_and_wrong_password() {
 
 #[test]
 fn decoder_helper_exits_on_invalid_ipc_without_starting_app() {
-    let mut child = Command::new(env!("CARGO_BIN_EXE_nyaterm"))
-        .arg("--nyaterm-cloud-snapshot-decode-helper")
+    let mut child = Command::new(env!("CARGO_BIN_EXE_zzclawterm"))
+        .arg("--zzclawterm-cloud-snapshot-decode-helper")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::null())

@@ -2,8 +2,8 @@ use gpui::{
     Context, FontWeight, IntoElement, MouseButton, SharedString, div, prelude::*, px, rgb, rgba,
     svg,
 };
-use nyaterm_ui::tab_close::NyaTabCloseButton;
-use nyaterm_ui::{NyaContextMenu, NyaMenuItem, NyaTooltip};
+use zzclawterm_ui::tab_close::NyaTabCloseButton;
+use zzclawterm_ui::{NyaContextMenu, NyaMenuItem, NyaTooltip};
 use rust_i18n::t;
 
 use crate::features::NyaTermApp;
@@ -155,7 +155,7 @@ impl NyaTermApp {
                 div()
                     .min_w(px(12.))
                     .flex_none()
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .font_weight(FontWeight::MEDIUM)
                     .text_color(rgb(palette.text_dimmed))
                     .child(number.to_string()),
@@ -165,7 +165,7 @@ impl NyaTermApp {
                     .flex_1()
                     .min_w_0()
                     .max_w(px(160.))
-                    .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                     .font_weight(FontWeight::NORMAL)
                     .text_color(rgb(if selected {
                         palette.text

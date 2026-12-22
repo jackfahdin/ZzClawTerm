@@ -7,8 +7,8 @@ use gpui::{
     AppContext as _, ClipboardItem, Context, Modifiers, MouseButton, MouseDownEvent,
     MouseMoveEvent, MouseUpEvent, Point, TestAppContext, px,
 };
-use nyaterm_terminal::TerminalScreen;
-use nyaterm_terminal::selection::{
+use zzclawterm_terminal::TerminalScreen;
+use zzclawterm_terminal::selection::{
     TerminalBufferCellPos, TerminalSelection, TerminalSelectionMode,
 };
 
@@ -46,9 +46,9 @@ impl gpui::Render for BlockCanvasHost {
 
 #[gpui::test]
 fn block_canvas_click_bubbles_release_and_keeps_stationary_alt_link_menu(cx: &mut TestAppContext) {
-    let dir = TestConfigDir::new("nyaterm-block-canvas");
+    let dir = TestConfigDir::new("zzclawterm-block-canvas");
     let _cleanup = TestAppCleanup::new(cx);
-    cx.update(nyaterm_ui::init_components);
+    cx.update(zzclawterm_ui::init_components);
     let app = app_with_visible_local_session(cx, dir.path(), "s1");
     app.update(cx, |app, _| {
         seed_click_selection_fixture(app);
@@ -80,7 +80,7 @@ fn block_canvas_click_bubbles_release_and_keeps_stationary_alt_link_menu(cx: &mu
         let app = app.clone();
         move |window, cx| {
             let host = cx.new(|_| BlockCanvasHost { app });
-            nyaterm_ui::nya_root(host, window, cx)
+            zzclawterm_ui::nya_root(host, window, cx)
         }
     });
     vcx.update(|window, cx| {
@@ -216,14 +216,14 @@ fn start_block_gesture(
 
 #[test]
 fn block_drag_latches_mode_copies_on_release_and_shift_extends_the_block() {
-    let dir = TestConfigDir::new("nyaterm-block-drag");
+    let dir = TestConfigDir::new("zzclawterm-block-drag");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
     cx.update_entity(&app, |app, cx| {
         seed_click_selection_fixture(app);
         let mut settings = app.settings.summary().clone();
-        settings.terminal_wrap_mode = nyaterm_core::models::settings::TerminalWrapMode::Character;
+        settings.terminal_wrap_mode = zzclawterm_core::models::settings::TerminalWrapMode::Character;
         settings.interaction_copy_on_select = true;
         settings.terminal_action_links_enabled = true;
         app.settings.replace_summary(settings);
@@ -291,7 +291,7 @@ fn block_drag_latches_mode_copies_on_release_and_shift_extends_the_block() {
 
 #[test]
 fn block_click_jitter_and_drag_back_have_different_link_decisions() {
-    let dir = TestConfigDir::new("nyaterm-block-click");
+    let dir = TestConfigDir::new("zzclawterm-block-click");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
@@ -349,7 +349,7 @@ fn block_click_jitter_and_drag_back_have_different_link_decisions() {
 
 #[test]
 fn block_gestures_recover_lost_release_and_are_cleared_in_no_wrap_mode() {
-    let dir = TestConfigDir::new("nyaterm-block-lifecycle");
+    let dir = TestConfigDir::new("zzclawterm-block-lifecycle");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
@@ -371,7 +371,7 @@ fn block_gestures_recover_lost_release_and_are_cleared_in_no_wrap_mode() {
         );
         app.recover_terminal_selection_after_lost_mouse_up(cx);
         assert_eq!(app.selected_terminal_text().as_deref(), Some("irs\neco"));
-        app.set_terminal_wrap_mode(nyaterm_core::models::settings::TerminalWrapMode::None, cx);
+        app.set_terminal_wrap_mode(zzclawterm_core::models::settings::TerminalWrapMode::None, cx);
         assert!(app.terminal.selection.selection.is_none());
         assert!(app.terminal.selection.block_gesture.is_none());
         start_block_gesture(app, origin, cx);
@@ -401,7 +401,7 @@ fn block_snapshot_copy_matches_live_grid_in_history_with_wide_edges_and_wraps() 
 
 #[test]
 fn block_scroll_rehit_preserves_anchor_columns_and_mode() {
-    let dir = TestConfigDir::new("nyaterm-block-scroll");
+    let dir = TestConfigDir::new("zzclawterm-block-scroll");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
@@ -463,7 +463,7 @@ fn block_scroll_rehit_preserves_anchor_columns_and_mode() {
 
 #[test]
 fn reading_autoscroll_advances_history_preserves_anchor_and_stops_on_cancel() {
-    let dir = TestConfigDir::new("nyaterm-reading-history-drag");
+    let dir = TestConfigDir::new("zzclawterm-reading-history-drag");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
@@ -507,7 +507,7 @@ fn reading_autoscroll_advances_history_preserves_anchor_and_stops_on_cancel() {
         assert_eq!(selection.head.position, app.terminal.local_mode.cursor);
         assert_eq!(
             selection.head.side,
-            nyaterm_terminal::selection::TerminalCellSide::Left
+            zzclawterm_terminal::selection::TerminalCellSide::Left
         );
         app.cancel_terminal_selection_drag(cx);
         let stopped_offset = app.terminal_display_offset_for_session(Some("s1"));
@@ -522,9 +522,9 @@ fn reading_autoscroll_advances_history_preserves_anchor_and_stops_on_cancel() {
 
 #[gpui::test]
 fn reading_drag_rejects_old_painted_geometry_until_scrolled_frame_arrives(cx: &mut TestAppContext) {
-    let dir = TestConfigDir::new("nyaterm-reading-painted-history");
+    let dir = TestConfigDir::new("zzclawterm-reading-painted-history");
     let _cleanup = TestAppCleanup::new(cx);
-    cx.update(nyaterm_ui::init_components);
+    cx.update(zzclawterm_ui::init_components);
     let app = app_with_visible_local_session(cx, dir.path(), "s1");
     app.update(cx, |app, cx| {
         seed_click_selection_fixture(app);
@@ -558,7 +558,7 @@ fn reading_drag_rejects_old_painted_geometry_until_scrolled_frame_arrives(cx: &m
         let app = app.clone();
         move |window, cx| {
             let host = cx.new(|_| BlockCanvasHost { app });
-            nyaterm_ui::nya_root(host, window, cx)
+            zzclawterm_ui::nya_root(host, window, cx)
         }
     });
     vcx.update(|window, cx| {
@@ -605,18 +605,18 @@ fn reading_drag_rejects_old_painted_geometry_until_scrolled_frame_arrives(cx: &m
 
 #[test]
 fn block_gesture_defers_to_remote_alt_mouse_reports_until_release() {
-    let dir = TestConfigDir::new("nyaterm-block-mouse-report");
+    let dir = TestConfigDir::new("zzclawterm-block-mouse-report");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
     let manager = cx.update_entity(&app, |app, _| app.session.manager_handle());
     let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
     let info = manager
-        .create_telnet_session(nyaterm_transport::TelnetSessionConfig {
+        .create_telnet_session(zzclawterm_transport::TelnetSessionConfig {
             host: "127.0.0.1".into(),
             port: listener.local_addr().unwrap().port(),
             raw_tcp: true,
-            ..nyaterm_transport::TelnetSessionConfig::default()
+            ..zzclawterm_transport::TelnetSessionConfig::default()
         })
         .unwrap();
     let (mut peer, _) = listener.accept().unwrap();

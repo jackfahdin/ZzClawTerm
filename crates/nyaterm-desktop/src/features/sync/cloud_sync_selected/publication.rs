@@ -1,14 +1,14 @@
 use super::{invalid, remote, store_error};
-use nyaterm_core::cloud_sync::{CloudSyncRemote, control::CloudSyncOperationControl, remote_path};
-use nyaterm_core::sync_schema::selection::CloudSyncCategory;
-use nyaterm_core::sync_schema::{FIXED_CLOUD_SYNC_SCOPE, encryption};
-use nyaterm_core::{CloudSyncError, CloudSyncSettings, LocalCloudSyncOptions};
-use nyaterm_store::sync_selection::{SelectedPublication, SelectedReplica};
-use nyaterm_store::{StoreBlockingClient, StoreDomain};
-use nyaterm_sync::engine::{SyncReplica, causally_contains, digest};
-use nyaterm_sync::extensions::{ExtensionPublication, fits_capacity};
-use nyaterm_sync::protocol::{PendingPublication, PublishedReplica};
-use nyaterm_sync::selection::SelectionState;
+use zzclawterm_core::cloud_sync::{CloudSyncRemote, control::CloudSyncOperationControl, remote_path};
+use zzclawterm_core::sync_schema::selection::CloudSyncCategory;
+use zzclawterm_core::sync_schema::{FIXED_CLOUD_SYNC_SCOPE, encryption};
+use zzclawterm_core::{CloudSyncError, CloudSyncSettings, LocalCloudSyncOptions};
+use zzclawterm_store::sync_selection::{SelectedPublication, SelectedReplica};
+use zzclawterm_store::{StoreBlockingClient, StoreDomain};
+use zzclawterm_sync::engine::{SyncReplica, causally_contains, digest};
+use zzclawterm_sync::extensions::{ExtensionPublication, fits_capacity};
+use zzclawterm_sync::protocol::{PendingPublication, PublishedReplica};
+use zzclawterm_sync::selection::SelectionState;
 use uuid::Uuid;
 use zeroize::Zeroizing;
 
@@ -126,7 +126,7 @@ pub(super) fn publish(
                         store.load_cloud_sync_state()
                     })
                     .map_err(store_error)?;
-                let result = nyaterm_core::cloud_sync::publish_merged_sync_snapshot(
+                let result = zzclawterm_core::cloud_sync::publish_merged_sync_snapshot(
                     store,
                     remote,
                     options,
@@ -143,7 +143,7 @@ pub(super) fn publish(
                         record.legacy_clocks.insert(pointer.payload_hash, clock);
                     }
                 }
-                published |= matches!(result.outcome, nyaterm_core::CloudSyncOutcome::Uploaded);
+                published |= matches!(result.outcome, zzclawterm_core::CloudSyncOutcome::Uploaded);
                 if remote::snippet(settings) {
                     for category in CloudSyncCategory::ALL.into_iter().filter(|category| {
                         category.default_enabled() && settings.selection.enabled(*category)
@@ -191,7 +191,7 @@ pub(super) fn publish(
                 .ok_or_else(invalid)?
         };
         let path = if extensions {
-            nyaterm_sync::extensions::path(&pending.id)
+            zzclawterm_sync::extensions::path(&pending.id)
         } else {
             pending.id.path()
         };
@@ -255,7 +255,7 @@ pub(super) fn ensure_settings(
         .map_err(store_error)?;
     let mut expected = settings.clone();
     let mut draft = expected.clone();
-    nyaterm_core::cloud_sync::credentials::rebase_rotated_tokens(
+    zzclawterm_core::cloud_sync::credentials::rebase_rotated_tokens(
         &mut expected,
         &mut draft,
         &current,
@@ -284,7 +284,7 @@ pub(super) fn upload(
     .map_err(|_| invalid())?;
     let path = remote_path(
         &options.remote_root,
-        &nyaterm_sync::extensions::path(&pending.id),
+        &zzclawterm_sync::extensions::path(&pending.id),
     );
     let existing = remote.read_if_exists(&path)?;
     if let Some(capacity) = remote.file_capacity()? {
@@ -356,7 +356,7 @@ fn collect_verified(
         if local.pending.contains_key(relative) {
             continue;
         }
-        let Some(id) = nyaterm_sync::extensions::parse_path(relative) else {
+        let Some(id) = zzclawterm_sync::extensions::parse_path(relative) else {
             continue;
         };
         let Some(bytes) = remote.read_if_exists(&path)? else {

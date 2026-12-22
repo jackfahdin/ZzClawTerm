@@ -1,7 +1,7 @@
 //! Background package installation and its password presentation.
 use gpui::Context;
-use nyaterm_core::secret::SecretString;
-use nyaterm_updater::linux::{Authorization, InstallOutcome};
+use zzclawterm_core::secret::SecretString;
+use zzclawterm_updater::linux::{Authorization, InstallOutcome};
 
 use super::{UpdateEvent, UpdatePhase};
 use crate::features::NyaTermApp;

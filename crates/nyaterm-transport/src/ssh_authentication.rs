@@ -1,7 +1,7 @@
 //! UI-independent runtime SSH authentication messages.
 
 use crate::{SshCredentialPrompt, SshKeyAuthConfig};
-use nyaterm_core::SecretString;
+use zzclawterm_core::SecretString;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SshAuthenticationMethod {

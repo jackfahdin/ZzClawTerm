@@ -1,6 +1,6 @@
 use crate::features::NyaTermApp;
 use crate::features::transfers::state::TransferFeatureState;
-use nyaterm_files::sftp::SftpFileEntry;
+use zzclawterm_files::sftp::SftpFileEntry;
 use std::collections::{HashSet, VecDeque};
 use std::sync::Arc;
 

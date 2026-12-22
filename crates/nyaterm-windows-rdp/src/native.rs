@@ -5,7 +5,7 @@ use std::ptr::NonNull;
 use std::rc::Rc;
 use std::time::Instant;
 
-use nyaterm_remote_desktop::{
+use zzclawterm_remote_desktop::{
     RdpAudioMode, RdpCertificatePolicy, RdpDisplayConfig, RdpSessionConfig,
 };
 use zeroize::Zeroizing;
@@ -176,7 +176,7 @@ fn result(operation: &'static str, hresult: i32) -> Result<(), NativeRdpError> {
 
 #[derive(Debug)]
 pub enum HostCreateError {
-    Configuration(nyaterm_remote_desktop::RdpError),
+    Configuration(zzclawterm_remote_desktop::RdpError),
     Native(NativeRdpError),
 }
 
@@ -259,7 +259,7 @@ impl NativeRdpHost {
             .backend
             .validate_config(config)
             .map_err(HostCreateError::Configuration)?;
-        if config.backend != nyaterm_remote_desktop::RdpBackend::Windows {
+        if config.backend != zzclawterm_remote_desktop::RdpBackend::Windows {
             return Err(HostCreateError::Native(NativeRdpError {
                 operation: "backend",
                 hresult: 0x80070057u32 as i32,
@@ -386,7 +386,7 @@ impl NativeRdpHost {
         if self.last_viewport == Some((rect, visible)) {
             return Ok(());
         }
-        tracing::trace!(target: "nyaterm_windows_rdp::presentation", x = rect.x, y = rect.y, width = rect.width, height = rect.height, scale = rect.scale, visible, "applying native viewport");
+        tracing::trace!(target: "zzclawterm_windows_rdp::presentation", x = rect.x, y = rect.y, width = rect.width, height = rect.height, scale = rect.scale, visible, "applying native viewport");
         result("viewport", unsafe {
             nya_rdp_viewport(self.owner.as_ptr(), &rect, visible.into())
         })?;
@@ -408,7 +408,7 @@ impl NativeRdpHost {
     }
 
     pub fn resize(&mut self, width: u32, height: u32, scale: u32) -> Result<(), NativeRdpError> {
-        tracing::trace!(target: "nyaterm_windows_rdp::presentation", width, height, scale, "updating remote display");
+        tracing::trace!(target: "zzclawterm_windows_rdp::presentation", width, height, scale, "updating remote display");
         result("resize", unsafe {
             nya_rdp_resize(self.owner.as_ptr(), width, height, scale)
         })
@@ -431,7 +431,7 @@ impl NativeRdpHost {
     }
 
     pub fn focus(&mut self, remote: bool) -> Result<(), NativeRdpError> {
-        tracing::trace!(target: "nyaterm_windows_rdp::presentation", remote, "requesting native focus");
+        tracing::trace!(target: "zzclawterm_windows_rdp::presentation", remote, "requesting native focus");
         result("focus", unsafe {
             nya_rdp_focus(self.owner.as_ptr(), remote.into())
         })
@@ -638,7 +638,7 @@ mod tests {
     use std::sync::Mutex;
     use std::time::{Duration, Instant};
 
-    use nyaterm_remote_desktop::{RdpAudioMode, RdpSessionConfig};
+    use zzclawterm_remote_desktop::{RdpAudioMode, RdpSessionConfig};
     use windows::Win32::Foundation::HWND;
     use windows::Win32::UI::WindowsAndMessaging::{
         CreateWindowExW, DestroyWindow, DispatchMessageW, GWL_STYLE, GetWindowLongPtrW, MSG,
@@ -654,7 +654,7 @@ mod tests {
 
     #[test]
     fn certificate_policies_map_to_system_authentication_levels() {
-        use nyaterm_remote_desktop::RdpCertificatePolicy;
+        use zzclawterm_remote_desktop::RdpCertificatePolicy;
 
         // 0 = no validation, 1 = required, 2 = interactive. These are the
         // values host.cpp passes to AuthenticationLevel unchanged.

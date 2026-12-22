@@ -1,4 +1,4 @@
-use nyaterm_core::action_links::find_action_links;
+use zzclawterm_core::action_links::find_action_links;
 use std::{collections::VecDeque, io::Read, net::TcpListener, time::Duration};
 
 use gpui::{
@@ -7,9 +7,9 @@ use gpui::{
     MouseDownEvent, MouseUpEvent, ParentElement as _, Point, Render, Styled as _, TestAppContext,
     VisualTestContext, Window, div, point, px, size,
 };
-use nyaterm_core::{ActionLinksMatcherSettings, mac_address::MacAddressCase};
-use nyaterm_transport::TelnetSessionConfig;
-use nyaterm_ui::nya_root;
+use zzclawterm_core::{ActionLinksMatcherSettings, mac_address::MacAddressCase};
+use zzclawterm_transport::TelnetSessionConfig;
+use zzclawterm_ui::nya_root;
 
 use crate::action_links::{ActionLinkPlatform, ActionLinkTarget, actions_for_match_on};
 use crate::features::NyaTermApp;
@@ -49,7 +49,7 @@ fn menu(session_id: &str, generation: u64) -> ActionLinkMenuState {
 
 #[gpui::test]
 fn ctrl_click_mac_copies_the_matched_source_text(cx: &mut TestAppContext) {
-    let root = TestConfigDir::new("nyaterm-mac-ctrl-click");
+    let root = TestConfigDir::new("zzclawterm-mac-ctrl-click");
     let _cleanup = TestAppCleanup::new(cx);
     let app = app_with_visible_local_session(cx, root.path(), "s1");
     app.update(cx, |app, _| {
@@ -154,7 +154,7 @@ fn mac_menu_badges_match_the_case_each_button_writes() {
 fn mac_copy_never_touches_the_wire_and_the_default_keeps_the_source_spelling(
     cx: &mut TestAppContext,
 ) {
-    let root = TestConfigDir::new("nyaterm-mac-actions-wire");
+    let root = TestConfigDir::new("zzclawterm-mac-actions-wire");
     let app = app_with_visible_local_session(cx, root.path(), "fixture");
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let (manager, ids) = app.update(cx, |app, _| {
@@ -325,7 +325,7 @@ fn press_key(cx: &mut VisualTestContext, key: &'static str) {
 
 #[gpui::test]
 fn mac_menu_rows_share_one_sample_width_plus_one_lowercase_chip(cx: &mut TestAppContext) {
-    let root = TestConfigDir::new("nyaterm-mac-menu-keyboard");
+    let root = TestConfigDir::new("zzclawterm-mac-menu-keyboard");
     let app = app_with_visible_local_session(cx, root.path(), "source");
     app.update(cx, |app, cx| {
         app.sync_component_theme(cx);
@@ -444,7 +444,7 @@ fn mac_menu_rows_share_one_sample_width_plus_one_lowercase_chip(cx: &mut TestApp
 
 #[gpui::test]
 fn mac_menu_keeps_samples_and_copy_chips_visible_at_largest_ui_font_size(cx: &mut TestAppContext) {
-    let root = TestConfigDir::new("nyaterm-mac-menu-large-font");
+    let root = TestConfigDir::new("zzclawterm-mac-menu-large-font");
     let _cleanup = TestAppCleanup::new(cx);
     let app = app_with_visible_local_session(cx, root.path(), "source");
     app.update(cx, |app, cx| {
@@ -495,7 +495,7 @@ fn mac_menu_keeps_samples_and_copy_chips_visible_at_largest_ui_font_size(cx: &mu
 
 #[gpui::test]
 fn switching_session_closes_mac_menu_and_rejects_old_callbacks(cx: &mut TestAppContext) {
-    let root = TestConfigDir::new("nyaterm-mac-menu-session-switch");
+    let root = TestConfigDir::new("zzclawterm-mac-menu-session-switch");
     let app = app_with_visible_local_session(cx, root.path(), "source");
     let cx = session_focus_test_window(cx, &app);
     cx.update(|window, cx| {

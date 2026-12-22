@@ -2,7 +2,7 @@ use super::pane::{PaneEndpoint, PaneId, PanePathMenu};
 use crate::features::NyaTermApp;
 use crate::features::runtime_jobs::await_blocking_job;
 use gpui::Context;
-use nyaterm_files::sftp::RemoteFilePath;
+use zzclawterm_files::sftp::RemoteFilePath;
 
 pub(super) struct ChildrenRequest {
     pub endpoint: PaneEndpoint,
@@ -107,7 +107,7 @@ impl NyaTermApp {
             (pane.generation, pane.menu_request)
         });
         let service = self.file_browser_service_for_endpoint(&endpoint);
-        if let Ok(nyaterm_files::file_browser::FileBrowserService::Remote(_)) = &service {
+        if let Ok(zzclawterm_files::file_browser::FileBrowserService::Remote(_)) = &service {
             let service = service.expect("checked service");
             let key = crate::features::transfers::directory_browser::DirectoryKey::new(
                 endpoint.clone(),

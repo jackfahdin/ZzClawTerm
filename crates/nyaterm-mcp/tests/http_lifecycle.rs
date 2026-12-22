@@ -1,9 +1,9 @@
-use nyaterm_mcp_protocol::http_control::{CONTROL_VERSION, HttpBootstrap, HttpControlEvent};
+use zzclawterm_mcp_protocol::http_control::{CONTROL_VERSION, HttpBootstrap, HttpControlEvent};
 use std::{process::Stdio, time::Duration};
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 
 async fn start(port: u16, fixed_token: Option<&str>) -> (tokio::process::Child, String) {
-    let mut child = tokio::process::Command::new(env!("CARGO_BIN_EXE_nyaterm-mcp"))
+    let mut child = tokio::process::Command::new(env!("CARGO_BIN_EXE_zzclawterm-mcp"))
         .args(["--transport", "streamable-http", "--managed"])
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
@@ -176,7 +176,7 @@ async fn managed_helper_rejects_invalid_fixed_tokens_without_leaking_them() {
             "bridge_generation": "fixture",
             "http_fixed_token": token,
         });
-        let mut child = tokio::process::Command::new(env!("CARGO_BIN_EXE_nyaterm-mcp"))
+        let mut child = tokio::process::Command::new(env!("CARGO_BIN_EXE_zzclawterm-mcp"))
             .args(["--transport", "streamable-http", "--managed"])
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
@@ -212,7 +212,7 @@ async fn managed_helper_rejects_invalid_fixed_tokens_without_leaking_them() {
 async fn managed_helper_rejects_occupied_port_and_malformed_bootstrap() {
     let occupied = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
     for config in [serde_json::json!({"version":1,"port":occupied.local_addr().unwrap().port(),"allowed_origins":[],"bridge_port":1,"bridge_token":"fixture","bridge_generation":"fixture"}).to_string(),"{}".into()] {
-        let mut child=tokio::process::Command::new(env!("CARGO_BIN_EXE_nyaterm-mcp"))
+        let mut child=tokio::process::Command::new(env!("CARGO_BIN_EXE_zzclawterm-mcp"))
             .args(["--transport","streamable-http","--managed"]).stdin(Stdio::piped()).stdout(Stdio::null()).stderr(Stdio::null()).kill_on_drop(true).spawn().unwrap();
         child.stdin.as_mut().unwrap().write_all(format!("{config}\n").as_bytes()).await.unwrap();
         // Keep stdin open: listener/validation failure must not hang in a Tokio stdin worker.

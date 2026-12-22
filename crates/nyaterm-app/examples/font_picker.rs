@@ -1,13 +1,13 @@
 //! Manual Windows QA for localized font names and independently styled samples.
-//! Run with `cargo run -p nyaterm-app --example font_picker`.
+//! Run with `cargo run -p zzclawterm-app --example font_picker`.
 
 use gpui::{
     App, AppContext as _, Bounds, Context, Entity, IntoElement, ParentElement as _, Render,
     Styled as _, TitlebarOptions, Window, WindowBounds, WindowOptions, div, font, px, rgb, size,
     svg,
 };
-use nyaterm_app::assets::NyaTermAssets;
-use nyaterm_ui::{
+use zzclawterm_app::assets::NyaTermAssets;
+use zzclawterm_ui::{
     NyaSelect, NyaSelectOption, NyaSelectState, apply_component_theme, nya_root, theme_palette,
 };
 

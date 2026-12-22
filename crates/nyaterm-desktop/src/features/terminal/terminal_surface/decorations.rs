@@ -1,11 +1,11 @@
 use crate::models::TerminalViewState;
-use nyaterm_terminal::action_links::TerminalFrameActionLinks;
-use nyaterm_terminal_gpui::decorations::terminal_action_links_overlap_snapshot;
+use zzclawterm_terminal::action_links::TerminalFrameActionLinks;
+use zzclawterm_terminal_gpui::decorations::terminal_action_links_overlap_snapshot;
 
 pub(in crate::features) fn terminal_action_links_for_paint_snapshot(
     view: Option<&TerminalViewState>,
     display_offset: usize,
-    snapshot: &nyaterm_terminal::TerminalSnapshot,
+    snapshot: &zzclawterm_terminal::TerminalSnapshot,
     matcher_key: u64,
 ) -> Vec<TerminalFrameActionLinks> {
     let mut out = Vec::new();
@@ -59,8 +59,8 @@ pub(in crate::features) fn terminal_action_links_for_paint_snapshot(
 mod tests {
     use super::terminal_action_links_for_paint_snapshot;
     use crate::models::TerminalViewState;
-    use nyaterm_terminal::action_links::TerminalFrameActionLinks;
-    use nyaterm_terminal_gpui::decorations::{
+    use zzclawterm_terminal::action_links::TerminalFrameActionLinks;
+    use zzclawterm_terminal_gpui::decorations::{
         TerminalDecorationSources, build_terminal_line_decorations,
         terminal_snapshot_absolute_range,
     };

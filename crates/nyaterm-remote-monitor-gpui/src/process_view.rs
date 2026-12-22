@@ -8,11 +8,11 @@ use crate::actions::RemoteMonitorAction;
 use crate::models::RemoteProcessSortKey;
 use crate::presentation::ProcessPresentationState;
 use gpui::{Context, Entity, IntoElement, ListState, SharedString, div, list, prelude::*, px, rgb};
-use nyaterm_remote_ops::process_control::ProcessControlCapabilities;
-use nyaterm_remote_ops::remote_process::{PROCESS_LIST_UNSUPPORTED_ERROR, RemoteProcess};
-use nyaterm_ui::empty_panel_with_icon;
-use nyaterm_ui::presentation::number_input_box_from_state;
-use nyaterm_ui::{
+use zzclawterm_remote_ops::process_control::ProcessControlCapabilities;
+use zzclawterm_remote_ops::remote_process::{PROCESS_LIST_UNSUPPORTED_ERROR, RemoteProcess};
+use zzclawterm_ui::empty_panel_with_icon;
+use zzclawterm_ui::presentation::number_input_box_from_state;
+use zzclawterm_ui::{
     NyaButton, NyaInputState, NyaNumberInputState, NyaScrollable, NyaSearchInput, NyaSelect,
     NyaSelectState,
 };
@@ -380,7 +380,7 @@ pub(crate) fn processes_panel(
                 .child(
                     div()
                         .flex_none()
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .text_color(rgb(palette.text_muted))
                         .child(count_label),
                 ),

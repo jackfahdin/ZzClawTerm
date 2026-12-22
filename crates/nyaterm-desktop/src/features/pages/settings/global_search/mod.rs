@@ -9,7 +9,7 @@ use catalog::{SearchEntry, SettingsItemId};
 use gpui::{
     AppContext as _, Bounds, Context, Entity, FocusHandle, Pixels, ScrollHandle, Subscription,
 };
-use nyaterm_ui::{NyaInputEvent, NyaInputState};
+use zzclawterm_ui::{NyaInputEvent, NyaInputState};
 use std::collections::HashMap;
 pub(super) use view::item;
 
@@ -113,7 +113,7 @@ impl SettingsSearchState {
 
     pub fn refresh(
         &mut self,
-        settings: &nyaterm_core::AppSettingsSummary,
+        settings: &zzclawterm_core::AppSettingsSummary,
         cx: &mut Context<SettingsPanel>,
     ) {
         let locale = rust_i18n::locale().to_string();

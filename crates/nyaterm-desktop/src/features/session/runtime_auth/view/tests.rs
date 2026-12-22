@@ -7,16 +7,16 @@ use gpui::{
     ScrollEvent, Subscription, TestAppContext, VisualTestContext, Window, div, point, prelude::*,
     px, size,
 };
-use nyaterm_core::SavedConnection;
-use nyaterm_store::ConnectionStore;
-use nyaterm_transport::ssh_authentication::{
+use zzclawterm_core::SavedConnection;
+use zzclawterm_store::ConnectionStore;
+use zzclawterm_transport::ssh_authentication::{
     SshAuthenticationMaterial, SshAuthenticationMethod, SshAuthenticationRequest,
 };
-use nyaterm_transport::{
+use zzclawterm_transport::{
     SshCredentialPrompt, SshCredentialPromptKind, SshCredentialPromptReason,
     SshKeyboardInteractivePrompt, SshKeyboardInteractiveRequest,
 };
-use nyaterm_ui::nya_root;
+use zzclawterm_ui::nya_root;
 use serde_json::json;
 
 use crate::features::NyaTermApp;
@@ -167,7 +167,7 @@ fn assert_card_fits(cx: &mut VisualTestContext) {
 
 #[test]
 fn password_prompt_grows_with_its_fields_at_each_windows_scale() {
-    let root = TestConfigDir::new("nyaterm-auth-layout-password");
+    let root = TestConfigDir::new("zzclawterm-auth-layout-password");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let state = authentication(root.path());
@@ -191,7 +191,7 @@ fn password_prompt_grows_with_its_fields_at_each_windows_scale() {
 
 #[test]
 fn server_explanation_is_above_the_password_and_keeps_the_footer_accessible() {
-    let root = TestConfigDir::new("nyaterm-auth-server-notice");
+    let root = TestConfigDir::new("zzclawterm-auth-server-notice");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let mut state = authentication(root.path());
@@ -212,7 +212,7 @@ fn server_explanation_is_above_the_password_and_keeps_the_footer_accessible() {
 
 #[test]
 fn additional_password_prompt_keeps_input_and_hides_all_save_controls() {
-    let root = TestConfigDir::new("nyaterm-auth-layout-additional-password");
+    let root = TestConfigDir::new("zzclawterm-auth-layout-additional-password");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let mut state = authentication(root.path());
@@ -220,7 +220,7 @@ fn additional_password_prompt_keeps_input_and_hides_all_save_controls() {
     let form = state.authentication.as_mut().unwrap();
     form.request.prompt = state.prompt.clone();
     form.request.stage =
-        nyaterm_transport::ssh_authentication::SshAuthenticationStage::AdditionalFactor;
+        zzclawterm_transport::ssh_authentication::SshAuthenticationStage::AdditionalFactor;
     form.request.available_methods = vec![SshAuthenticationMethod::Password];
     form.remember = true;
     form.destination = SaveDestination::NewAccount;
@@ -234,7 +234,7 @@ fn additional_password_prompt_keeps_input_and_hides_all_save_controls() {
 
 #[test]
 fn expanded_form_scrolls_without_moving_footer_and_reflows_on_resize() {
-    let root = TestConfigDir::new("nyaterm-auth-layout-scroll");
+    let root = TestConfigDir::new("zzclawterm-auth-layout-scroll");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let mut state = authentication(root.path());
@@ -266,7 +266,7 @@ fn expanded_form_scrolls_without_moving_footer_and_reflows_on_resize() {
 
 #[test]
 fn changing_authentication_sources_keeps_the_card_inside_a_small_window() {
-    let root = TestConfigDir::new("nyaterm-auth-layout-sources");
+    let root = TestConfigDir::new("zzclawterm-auth-layout-sources");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let state = authentication(root.path());
@@ -301,7 +301,7 @@ fn changing_authentication_sources_keeps_the_card_inside_a_small_window() {
 
 #[test]
 fn password_field_keeps_focus_when_revealed_and_supports_cancel_and_submit() {
-    let root = TestConfigDir::new("nyaterm-auth-layout-input");
+    let root = TestConfigDir::new("zzclawterm-auth-layout-input");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let mut state = authentication(root.path());
@@ -373,7 +373,7 @@ fn password_field_keeps_focus_when_revealed_and_supports_cancel_and_submit() {
 
 #[test]
 fn legacy_password_and_keyboard_interactive_prompts_keep_their_content_height() {
-    let root = TestConfigDir::new("nyaterm-auth-layout-legacy");
+    let root = TestConfigDir::new("zzclawterm-auth-layout-legacy");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (sender, _) = mpsc::channel();

@@ -1,6 +1,6 @@
 use gpui::Context;
-use nyaterm_core::{SavedConnection, uuid};
-use nyaterm_store::StoreDomain;
+use zzclawterm_core::{SavedConnection, uuid};
+use zzclawterm_store::StoreDomain;
 
 use crate::features::NyaTermApp;
 
@@ -72,7 +72,7 @@ impl NyaTermApp {
         let count = connections.len();
         self.submit_store_request(
             0,
-            nyaterm_store::store_mutation(StoreDomain::Connections, move |store| {
+            zzclawterm_store::store_mutation(StoreDomain::Connections, move |store| {
                 for connection in &connections {
                     let copy = duplicate_saved_connection(connection);
                     store.save_connection(&copy)?;
@@ -117,7 +117,7 @@ fn duplicate_saved_connection(connection: &SavedConnection) -> SavedConnection {
 
 #[cfg(test)]
 mod tests {
-    use nyaterm_core::{
+    use zzclawterm_core::{
         AiExecutionProfile, ConnectionAuth, ConnectionType, SavedConnection,
         models::credentials::ConnectionPasswordSource,
     };

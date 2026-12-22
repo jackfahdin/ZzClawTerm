@@ -6,8 +6,8 @@ mod form;
 mod validation;
 
 use gpui::{App, Context, PathPromptOptions, SharedString};
-use nyaterm_core::models::networktools::{DEFAULT_TFTP_BIND_ADDRESS, TftpSettings};
-use nyaterm_transport::networktools::NetworkToolKind;
+use zzclawterm_core::models::networktools::{DEFAULT_TFTP_BIND_ADDRESS, TftpSettings};
+use zzclawterm_transport::networktools::NetworkToolKind;
 use rust_i18n::t;
 
 use crate::features::NyaTermApp;
@@ -199,8 +199,8 @@ mod tests {
     use std::time::{Duration, Instant};
 
     use gpui::{AppContext as _, Entity, TestAppContext};
-    use nyaterm_core::models::networktools::{NetworkToolsSettings, TftpSettings};
-    use nyaterm_core::test_support::TestTempDir;
+    use zzclawterm_core::models::networktools::{NetworkToolsSettings, TftpSettings};
+    use zzclawterm_core::test_support::TestTempDir;
 
     use super::KIND;
     use crate::features::NyaTermApp;
@@ -261,8 +261,8 @@ mod tests {
                 .store_ui
                 .try_submit(
                     0,
-                    nyaterm_store::store_mutation(
-                        nyaterm_store::StoreDomain::Settings,
+                    zzclawterm_store::store_mutation(
+                        zzclawterm_store::StoreDomain::Settings,
                         move |store| {
                             store.update_networktools_settings(|settings| settings.tftp = draft)
                         },
@@ -287,7 +287,7 @@ mod tests {
     fn failed_save_preserves_saved_settings_the_running_service_and_the_window(
         cx: &mut TestAppContext,
     ) {
-        let dir = TestTempDir::new("nyaterm-networktools-save-failure");
+        let dir = TestTempDir::new("zzclawterm-networktools-save-failure");
         let app = start(cx, &dir);
         let before = cx.update_entity(&app, |app, _| app.networktools.settings().clone());
         let mut invalid = before.tftp.clone();
@@ -307,7 +307,7 @@ mod tests {
     fn restart_failure_keeps_the_saved_config_and_open_window_and_releases_old_listener(
         cx: &mut TestAppContext,
     ) {
-        let dir = TestTempDir::new("nyaterm-networktools-restart-failure");
+        let dir = TestTempDir::new("zzclawterm-networktools-restart-failure");
         let app = start(cx, &dir);
         let occupied = UdpSocket::bind("127.0.0.1:0").unwrap();
         let new_port = occupied.local_addr().unwrap().port();

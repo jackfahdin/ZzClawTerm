@@ -5,8 +5,8 @@ use gpui::{
     App, AppContext, Bounds, Context, Entity, IntoElement, ParentElement, Render, Styled, Window,
     WindowBounds, WindowOptions, div, font, px, size,
 };
-use nyaterm_core::KeywordHighlightScope;
-use nyaterm_terminal::{TerminalScreen, TerminalSnapshot};
+use zzclawterm_core::KeywordHighlightScope;
+use zzclawterm_terminal::{TerminalScreen, TerminalSnapshot};
 use std::collections::VecDeque;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -83,10 +83,10 @@ fn keyword_highlight_native_probe() {
     let theme =
         std::env::var("NYATERM_HIGHLIGHT_PROBE_THEME").unwrap_or_else(|_| "github-dark".into());
     let screenshot = std::env::var("NYATERM_HIGHLIGHT_PROBE_SCREENSHOT").ok();
-    let palette = nyaterm_ui::theme_palette(&theme);
+    let palette = zzclawterm_ui::theme_palette(&theme);
     set_trace_enabled(true);
     gpui_platform::application().run(move |cx: &mut App| {
-        nyaterm_ui::apply_component_theme(palette, font("Consolas"), px(12.), cx);
+        zzclawterm_ui::apply_component_theme(palette, font("Consolas"), px(12.), cx);
         let surfaces: Vec<_> = (0..panes).map(|_| cx.new(|_| {
             let mut surface = TerminalSurface::new("synthetic-highlight-probe");
             surface.line_roles = roles; // HISTORICAL ROLE ADAPTER
@@ -95,8 +95,8 @@ fn keyword_highlight_native_probe() {
             surface.cell_height = 16.;
             surface.font_family = "Consolas".into();
             surface.font_size = 12.;
-            surface.keyword_rules = Arc::new(nyaterm_core::keyword_highlight_presets::merge_keyword_highlight_rules_for_paint_with_ansi(&[], &std::collections::HashMap::new(), theme != "github-light", palette.terminal_ansi));
-            Arc::make_mut(&mut surface.keyword_rules).extend((0..rule_count).map(|i| nyaterm_core::ResolvedKeywordHighlightRule {
+            surface.keyword_rules = Arc::new(zzclawterm_core::keyword_highlight_presets::merge_keyword_highlight_rules_for_paint_with_ansi(&[], &std::collections::HashMap::new(), theme != "github-light", palette.terminal_ansi));
+            Arc::make_mut(&mut surface.keyword_rules).extend((0..rule_count).map(|i| zzclawterm_core::ResolvedKeywordHighlightRule {
                 id: format!("probe-{i}"), name: format!("Probe {i}"),
                 patterns: vec![format!(r"\bprobe_{i}_[0-9]+\b")], color: "#ff0000".into(), background: None, enabled: true,
                 case_sensitive: false,
@@ -214,9 +214,9 @@ fn command_blocks_native_probe() {
         std::env::var("NYATERM_COMMAND_PROBE_OUTPUT").expect("screenshot output directory");
     let large = std::env::var("NYATERM_COMMAND_PROBE_LARGE").is_ok();
     let inferred = std::env::var("NYATERM_COMMAND_PROBE_INFERRED").is_ok();
-    let palette = nyaterm_ui::theme_palette(&theme);
+    let palette = zzclawterm_ui::theme_palette(&theme);
     gpui_platform::application().run(move |cx: &mut App| {
-        nyaterm_ui::apply_component_theme(palette, font("Consolas"), px(14.), cx);
+        zzclawterm_ui::apply_component_theme(palette, font("Consolas"), px(14.), cx);
         let surface = cx.new(|_| {
             let mut surface = TerminalSurface::new("synthetic-command-probe");
             surface.palette = palette;
@@ -238,8 +238,8 @@ fn command_blocks_native_probe() {
             if inferred {
                 for (command, output) in [("echo first", "first output"), ("cargo build", "Compiling example\r\nChecking command regions\r\nFinished successfully")] {
                     screen.advance(format!("$ {command}").as_bytes());
-                    let evidence = nyaterm_terminal::command_navigation::command_submission_evidence(
-                        &screen.snapshot(), &nyaterm_core::terminal::input_tracker::TerminalInputState::new(), b"\r",
+                    let evidence = zzclawterm_terminal::command_navigation::command_submission_evidence(
+                        &screen.snapshot(), &zzclawterm_core::terminal::input_tracker::TerminalInputState::new(), b"\r",
                     ).expect("fixture submission");
                     screen.note_command_submission(evidence);
                     screen.advance(format!("\r\n{output}\r\n").as_bytes());

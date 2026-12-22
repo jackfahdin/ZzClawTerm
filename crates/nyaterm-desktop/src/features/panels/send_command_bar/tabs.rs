@@ -2,8 +2,8 @@ use gpui::{
     Context, IntoElement, MouseButton, ScrollDelta, ScrollEvent, SharedString, Window, div, point,
     prelude::*, px, rgb, svg,
 };
-use nyaterm_core::truncate_preview;
-use nyaterm_ui::{
+use zzclawterm_core::truncate_preview;
+use zzclawterm_ui::{
     NyaButton, NyaButtonVariant, NyaContextMenu, NyaDialogWindowExt as _, NyaDropdownMenu,
     NyaMenuItem, NyaTooltip,
 };
@@ -119,7 +119,7 @@ impl NyaTermApp {
                     div()
                         .w_full()
                         .h(px(32.))
-                        .child(nyaterm_ui::NyaInput::new(&render_input).on_enter(
+                        .child(zzclawterm_ui::NyaInput::new(&render_input).on_enter(
                             move |_, window, cx| {
                                 let _ = app.update(cx, |app, cx| {
                                     let name = input.read(cx).value(cx);
@@ -293,7 +293,7 @@ impl NyaTermApp {
                         .max_w(px(if collapsed { 72. } else { 116. }))
                         .min_w_0()
                         .truncate()
-                        .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                         .line_height(gpui::rems(1.0))
                         .text_color(rgb(if id == active {
                             palette.text

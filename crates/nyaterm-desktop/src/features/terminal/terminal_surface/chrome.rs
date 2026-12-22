@@ -1,7 +1,7 @@
 use gpui::{
     Context, IntoElement, KeyDownEvent, MouseButton, SharedString, div, prelude::*, px, rgb, rgba,
 };
-use nyaterm_ui::{NyaButton, NyaButtonVariant, NyaIconButton, NyaInput};
+use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaIconButton, NyaInput};
 use rust_i18n::t;
 
 use crate::features::{NyaTermApp, text_inputs::TextInputSetup};

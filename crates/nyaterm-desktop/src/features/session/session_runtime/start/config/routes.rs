@@ -2,19 +2,19 @@ use crate::features::NyaTermApp;
 use crate::features::session::session_runtime::start::config::SshSessionConfigBuildContext;
 use crate::features::session::session_runtime::start::config::ssh::build_ssh_session_config_with_context;
 use gpui::Context;
-use nyaterm_core::{ConnectionType, SavedConnection};
-use nyaterm_store::StoreDomain;
-use nyaterm_transport::{SshProxyConfig, SshSessionConfig, TelnetSessionConfig};
+use zzclawterm_core::{ConnectionType, SavedConnection};
+use zzclawterm_store::StoreDomain;
+use zzclawterm_transport::{SshProxyConfig, SshSessionConfig, TelnetSessionConfig};
 use std::sync::Arc;
 
 impl NyaTermApp {
     pub(in crate::features) fn prepare_remote_route(
         &mut self,
         connection: SavedConnection,
-        attempt: nyaterm_transport::connection_attempt::ConnectionAttempt,
+        attempt: zzclawterm_transport::connection_attempt::ConnectionAttempt,
         callback: impl Fn(
             &mut Self,
-            Result<Arc<nyaterm_transport::network_route::NetworkRoute>, String>,
+            Result<Arc<zzclawterm_transport::network_route::NetworkRoute>, String>,
             &mut Context<Self>,
         ) + 'static,
         cx: &mut Context<Self>,
@@ -48,8 +48,8 @@ impl NyaTermApp {
                 } else {
                     None
                 };
-                let route = nyaterm_transport::network_route::NetworkRoute::start(
-                    nyaterm_transport::network_route::NetworkRouteConfig {
+                let route = zzclawterm_transport::network_route::NetworkRoute::start(
+                    zzclawterm_transport::network_route::NetworkRouteConfig {
                         host,
                         port,
                         jump,
@@ -73,9 +73,9 @@ impl SshSessionConfigBuildContext {
     pub(in crate::features) fn prepare_spice_routes(
         &self,
         connection: &SavedConnection,
-        config: &mut nyaterm_remote_desktop::spice::protocol::SpiceSessionConfig,
-    ) -> Result<Vec<Arc<nyaterm_transport::network_route::NetworkRoute>>, String> {
-        use nyaterm_transport::network_route::NetworkRoute;
+        config: &mut zzclawterm_remote_desktop::spice::protocol::SpiceSessionConfig,
+    ) -> Result<Vec<Arc<zzclawterm_transport::network_route::NetworkRoute>>, String> {
+        use zzclawterm_transport::network_route::NetworkRoute;
         self.attempt.check()?;
         if !connection
             .network
@@ -155,7 +155,7 @@ impl SshSessionConfigBuildContext {
         connection: &SavedConnection,
         host: String,
         port: u16,
-    ) -> Result<nyaterm_transport::network_route::NetworkRouteConfig, String> {
+    ) -> Result<zzclawterm_transport::network_route::NetworkRouteConfig, String> {
         self.attempt.check()?;
         let jump = load_proxy_jump_config_with_context(self, connection, &mut Vec::new())?
             .map(|jump| *jump);
@@ -165,7 +165,7 @@ impl SshSessionConfigBuildContext {
             None
         };
         self.attempt.check()?;
-        Ok(nyaterm_transport::network_route::NetworkRouteConfig {
+        Ok(zzclawterm_transport::network_route::NetworkRouteConfig {
             host,
             port,
             proxy,

@@ -1,7 +1,7 @@
 use super::metrics::{CountedRequest, CountedResponse};
 use std::time::Duration;
 
-use nyaterm_core::{CloudSyncError, CloudSyncRemote, WebdavSyncSettings};
+use zzclawterm_core::{CloudSyncError, CloudSyncRemote, WebdavSyncSettings};
 use quick_xml::Reader;
 use quick_xml::events::Event;
 use zed_reqwest::header::{AUTHORIZATION, LOCATION};
@@ -21,7 +21,7 @@ pub struct NativeWebdavRemote {
     endpoint: String,
     root: String,
     username: String,
-    password: Option<nyaterm_core::SecretString>,
+    password: Option<zzclawterm_core::SecretString>,
 }
 
 impl NativeWebdavRemote {

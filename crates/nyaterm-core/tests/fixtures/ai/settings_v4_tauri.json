@@ -67,7 +67,7 @@
     "enabled": false,
     "runtime": "app_server",
     "permission_mode": "confirm",
-    "tool_integration_mode": "nyaterm_mcp",
+    "tool_integration_mode": "zzclawterm_mcp",
     "thread_mode": "persistent",
     "remote_terminal_agent_enabled": false
   }

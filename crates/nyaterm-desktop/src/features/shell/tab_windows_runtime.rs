@@ -1,5 +1,5 @@
 use gpui::Context;
-use nyaterm_store::{StoreDomain, store_request};
+use zzclawterm_store::{StoreDomain, store_request};
 
 use crate::features::shell::TerminalWindowDockResult;
 use crate::features::{NyaTermApp, formatting::short_id};
@@ -18,7 +18,7 @@ impl NyaTermApp {
                 .editor_documents()
                 .iter()
                 .filter(|document| {
-                    document.display == nyaterm_core::InternalEditorDisplay::Workspace
+                    document.display == zzclawterm_core::InternalEditorDisplay::Workspace
                 })
                 .map(|document| {
                     crate::models::WorkspaceTabId::Editor(document.id.clone()).layout_key()
@@ -64,7 +64,7 @@ impl NyaTermApp {
                 .editor_documents()
                 .iter()
                 .filter(|document| {
-                    document.display == nyaterm_core::InternalEditorDisplay::Workspace
+                    document.display == zzclawterm_core::InternalEditorDisplay::Workspace
                 })
                 .map(|document| {
                     crate::models::WorkspaceTabId::Editor(document.id.clone()).layout_key()
@@ -228,7 +228,7 @@ impl NyaTermApp {
 
     fn restore_session_window_layout(
         &mut self,
-        layout: &nyaterm_core::RestorableTerminalWindowNode,
+        layout: &zzclawterm_core::RestorableTerminalWindowNode,
         ordered: &[String],
         active: Option<&str>,
     ) -> Option<Option<String>> {
@@ -240,7 +240,7 @@ impl NyaTermApp {
             .transfer
             .editor_documents()
             .iter()
-            .any(|doc| doc.display == nyaterm_core::InternalEditorDisplay::Workspace)
+            .any(|doc| doc.display == zzclawterm_core::InternalEditorDisplay::Workspace)
             || !self.notes.workspace_keys().is_empty()
         {
             self.shell.restore_terminal_window_tree(tree);

@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use nyaterm_mcp_protocol::DiscoveryDocument;
+use zzclawterm_mcp_protocol::DiscoveryDocument;
 
 /// Native permission policy supplied by the embedding application.
 pub trait DiscoveryPermissions: Send + Sync {
@@ -103,7 +103,7 @@ fn atomic_replace(source: &Path, destination: &Path) -> std::io::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::{DiscoveryPermissions, DiscoveryStore};
-    use nyaterm_mcp_protocol::DiscoveryDocument;
+    use zzclawterm_mcp_protocol::DiscoveryDocument;
     use std::path::Path;
     use std::sync::{Arc, Mutex};
 

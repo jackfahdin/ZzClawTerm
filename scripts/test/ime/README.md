@@ -1,8 +1,8 @@
 # Linux X11 IME regression checks
 
-Related reports: [#1073](https://github.com/nyakang/nyaterm/issues/1073),
-[#1017](https://github.com/nyakang/nyaterm/issues/1017), and
-[#1156](https://github.com/nyakang/nyaterm/issues/1156).
+Related reports: [#1073](https://github.com/nyakang/zzclawterm/issues/1073),
+[#1017](https://github.com/nyakang/zzclawterm/issues/1017), and
+[#1156](https://github.com/nyakang/zzclawterm/issues/1156).
 
 #1073 and #1156 explicitly concern X11 input-method integration, but do not
 establish one identical failure. #1073 includes both permanent connection loss and
@@ -23,7 +23,7 @@ reliable before composition, after context recovery, and when the focused field
 changes. Ordinary gpui-kit inputs already notify caret movement, so their source
 does not need another positioning implementation.
 
-The repair lives in the `nyaterm` branches of these forks:
+The repair lives in the `zzclawterm` branches of these forks:
 
 | Fork | Pinned revision | Responsibility |
 | --- | --- | --- |
@@ -41,7 +41,7 @@ format or credential contract changes are needed.
 From this repository:
 
 ```sh
-RUST_MIN_STACK=16777216 cargo test -p nyaterm-desktop --lib --locked ime
+RUST_MIN_STACK=16777216 cargo test -p zzclawterm-desktop --lib --locked ime
 cargo check --workspace --locked
 RUST_MIN_STACK=16777216 cargo test --workspace --locked
 cargo fmt --all -- --check
@@ -56,9 +56,9 @@ From a checkout of the pinned Zed fork:
 ```sh
 cargo test -p gpui_linux --lib xim
 cargo build -p gpui_platform --example xim_input --features x11
-python3 script/test-xim.py --probe target/debug/examples/xim_input --engine fcitx --late-start --output /tmp/nyaterm-xim-fcitx
-python3 script/test-xim.py --probe target/debug/examples/xim_input --engine fcitx --on-the-spot --output /tmp/nyaterm-xim-fcitx-callback
-python3 script/test-xim.py --probe target/debug/examples/xim_input --engine ibus --late-start --output /tmp/nyaterm-xim-ibus
+python3 script/test-xim.py --probe target/debug/examples/xim_input --engine fcitx --late-start --output /tmp/zzclawterm-xim-fcitx
+python3 script/test-xim.py --probe target/debug/examples/xim_input --engine fcitx --on-the-spot --output /tmp/zzclawterm-xim-fcitx-callback
+python3 script/test-xim.py --probe target/debug/examples/xim_input --engine ibus --late-start --output /tmp/zzclawterm-xim-ibus
 ```
 
 The native fixture requires Xvfb, Openbox, xdotool, D-Bus, and either

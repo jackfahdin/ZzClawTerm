@@ -7,7 +7,7 @@ use gpui::{
     App, AppContext as _, Bounds, Entity, InteractiveElement as _, IntoElement, ParentElement as _,
     Render, Styled as _, WindowBounds, WindowOptions, div, px, size,
 };
-use nyaterm_core::{AppRuntime, RuntimeMode};
+use zzclawterm_core::{AppRuntime, RuntimeMode};
 use std::time::Duration;
 
 /// Show only the keyword highlight section of the settings page.
@@ -51,7 +51,7 @@ impl Render for KeywordSectionHost {
 fn settings_layout_native_probe() {
     crate::preload_i18n().unwrap();
     let output = std::env::var("NYATERM_SETTINGS_PROBE_OUTPUT").unwrap();
-    let root = TestConfigDir::new("nyaterm-settings-layout-probe");
+    let root = TestConfigDir::new("zzclawterm-settings-layout-probe");
     let path = root.path().to_path_buf();
     gpui_platform::application()
         .with_assets(crate::test_support::ProbeAssets::new())
@@ -89,7 +89,7 @@ fn settings_layout_native_probe() {
                         },
                         move |window, cx| {
                             let panel = host_app.read(cx).settings_panel.clone();
-                            cx.new(|cx| nyaterm_ui::nya_root(panel, window, cx))
+                            cx.new(|cx| zzclawterm_ui::nya_root(panel, window, cx))
                         },
                     )
                     .unwrap()
@@ -144,7 +144,7 @@ fn settings_layout_native_probe() {
                             {
                                 for _ in 0..3 {
                                     app.add_ai_provider_preset(
-                                        nyaterm_core::AiProviderKind::OpenaiCompatible,
+                                        zzclawterm_core::AiProviderKind::OpenaiCompatible,
                                         cx,
                                     );
                                 }
@@ -209,7 +209,7 @@ fn settings_layout_native_probe() {
                         panel.update(cx, |panel, cx| {
                             panel.search.input.update(cx, |input, cx| {
                                 input.set_content_silent(query, cx);
-                                cx.emit(nyaterm_ui::NyaInputEvent::Changed(query.into()));
+                                cx.emit(zzclawterm_ui::NyaInputEvent::Changed(query.into()));
                             });
                         });
                     });
@@ -339,7 +339,7 @@ fn keyword_highlight_settings_native_probe() {
     let output = std::env::var("NYATERM_SETTINGS_PROBE_OUTPUT").unwrap();
     let locale =
         std::env::var("NYATERM_SETTINGS_PROBE_LOCALE").unwrap_or_else(|_| "en".to_string());
-    let root = TestConfigDir::new("nyaterm-settings-keyword-probe");
+    let root = TestConfigDir::new("zzclawterm-settings-keyword-probe");
     let path = root.path().to_path_buf();
     gpui_platform::application()
         // The probe renders with the very asset source the application
@@ -365,7 +365,7 @@ fn keyword_highlight_settings_native_probe() {
                 app.focus_settings_tab(SettingsTab::TerminalGeneral, cx);
                 let mut config = app.settings.keyword_config().clone();
                 config.enabled = true;
-                config.rules = vec![nyaterm_core::KeywordHighlightRule {
+                config.rules = vec![zzclawterm_core::KeywordHighlightRule {
                     id: "rule-1".into(),
                     name: "Errors".into(),
                     patterns: vec!["ERROR".into(), "WARN".into()],
@@ -378,7 +378,7 @@ fn keyword_highlight_settings_native_probe() {
                 app.sync_component_theme(cx);
                 // The app applies the language of its settings, so the probe
                 // switches the catalog afterwards.
-                nyaterm_i18n::apply_locale(&locale);
+                zzclawterm_i18n::apply_locale(&locale);
             });
 
             cx.spawn(async move |cx| {
@@ -398,7 +398,7 @@ fn keyword_highlight_settings_native_probe() {
                         move |window, cx| {
                             let panel = app.read(cx).settings_panel.clone();
                             let host = cx.new(|_| KeywordSectionHost { panel });
-                            cx.new(|cx| nyaterm_ui::nya_root(host, window, cx))
+                            cx.new(|cx| zzclawterm_ui::nya_root(host, window, cx))
                         },
                     )
                     .unwrap()

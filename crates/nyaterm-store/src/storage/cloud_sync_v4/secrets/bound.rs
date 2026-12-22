@@ -2,12 +2,12 @@
 //! destination. A remotely changed destination cannot inherit a local secret.
 use std::collections::{BTreeMap, BTreeSet};
 
-use nyaterm_core::sync_schema::secrets::{EncryptedSecretValue, SecretValueCodec};
-use nyaterm_core::sync_schema::selection::CloudSyncSelection;
-use nyaterm_core::sync_schema::{
+use zzclawterm_core::sync_schema::secrets::{EncryptedSecretValue, SecretValueCodec};
+use zzclawterm_core::sync_schema::selection::CloudSyncSelection;
+use zzclawterm_core::sync_schema::{
     SyncProjection, SyncResourceId, SyncValue, SyncValues, project_record,
 };
-use nyaterm_core::{CredentialCrypto, SavedConnection};
+use zzclawterm_core::{CredentialCrypto, SavedConnection};
 use redb::ReadableTable;
 use serde_json::{Value, json};
 
@@ -26,14 +26,14 @@ fn binding(kind: &str, source: &Value) -> Result<Value, StorageError> {
         "connection" => {
             serde_json::to_value(serde_json::from_value::<SavedConnection>(source.clone())?)?
         }
-        "proxy" => serde_json::to_value(serde_json::from_value::<nyaterm_core::ProxyConfig>(
+        "proxy" => serde_json::to_value(serde_json::from_value::<zzclawterm_core::ProxyConfig>(
             source.clone(),
         )?)?,
         "ai_provider" => serde_json::to_value(serde_json::from_value::<
-            nyaterm_core::AiProviderCredential,
+            zzclawterm_core::AiProviderCredential,
         >(source.clone())?)?,
         "ai_profile" => serde_json::to_value(serde_json::from_value::<
-            nyaterm_core::AiProviderProfile,
+            zzclawterm_core::AiProviderProfile,
         >(source.clone())?)?,
         _ => return Err(invalid()),
     };
@@ -367,7 +367,7 @@ pub(super) fn reconstruct(
         }
         for (id, record) in desired {
             let resource = SyncResourceId::new(kind, &id);
-            let reference: nyaterm_core::sync_schema::secrets::SecretReference =
+            let reference: zzclawterm_core::sync_schema::secrets::SecretReference =
                 serde_json::from_value(record["value"].clone())?;
             if reference.resource != resource {
                 return Err(invalid());

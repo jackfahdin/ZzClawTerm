@@ -1,9 +1,9 @@
 use gpui::{AppContext as _, Entity, TestAppContext};
-use nyaterm_core::models::workspace_layout::{BaseLayoutMode, WorkspaceLayoutProfiles};
-use nyaterm_core::{
+use zzclawterm_core::models::workspace_layout::{BaseLayoutMode, WorkspaceLayoutProfiles};
+use zzclawterm_core::{
     AppRuntime, RuntimeMode, WorkspaceId, WorkspaceRestoreManifest, WorkspaceRestoreState,
 };
-use nyaterm_store::{ConnectionStore, LoadBootstrap, StoreConfig, StoreDomain, StoreRuntime};
+use zzclawterm_store::{ConnectionStore, LoadBootstrap, StoreConfig, StoreDomain, StoreRuntime};
 
 use crate::app_shell::{AppShellStartup, DesktopController};
 use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
@@ -36,8 +36,8 @@ fn app_from_store(
 #[test]
 fn encrypted_backup_restores_legacy_layout_and_profiles_through_refresh_and_restart() {
     for with_profiles in [false, true] {
-        let source_root = TestConfigDir::new("nyaterm-backup-layout-source");
-        let target_root = TestConfigDir::new("nyaterm-backup-layout-target");
+        let source_root = TestConfigDir::new("zzclawterm-backup-layout-source");
+        let target_root = TestConfigDir::new("zzclawterm-backup-layout-target");
         let source = ConnectionStore::open(source_root.path()).unwrap();
         let mut settings = source.load_app_settings_summary().unwrap();
         settings.ui_left_panel_width = 355;
@@ -215,7 +215,7 @@ fn encrypted_backup_restores_legacy_layout_and_profiles_through_refresh_and_rest
 
 #[test]
 fn controller_backup_refresh_restores_matching_windows_without_copying_over_unrelated_layouts() {
-    let root = TestConfigDir::new("nyaterm-backup-layout-controller");
+    let root = TestConfigDir::new("zzclawterm-backup-layout-controller");
     let runtime = AppRuntime::from_parts_for_test(
         RuntimeMode::Portable,
         root.path().into(),
@@ -314,7 +314,7 @@ fn controller_backup_refresh_restores_matching_windows_without_copying_over_unre
 
 #[test]
 fn ordinary_refresh_keeps_window_layout_and_import_keeps_future_profile_documents() {
-    let root = TestConfigDir::new("nyaterm-backup-layout-future");
+    let root = TestConfigDir::new("zzclawterm-backup-layout-future");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "local");

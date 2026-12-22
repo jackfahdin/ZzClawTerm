@@ -1,7 +1,7 @@
 use super::{FileAccessPurpose, FilePrivilegeStatus, RemoteFilesSession};
-use nyaterm_files::remote_file::RemoteFileService;
-use nyaterm_files::sftp::sudo::FileAccessMode;
-use nyaterm_transport::{
+use zzclawterm_files::remote_file::RemoteFileService;
+use zzclawterm_files::sftp::sudo::FileAccessMode;
+use zzclawterm_transport::{
     SshHostKey, SshHostKeyDecision, SshHostKeyVerifier, SshMultiplexHandle, SshSessionConfig,
     open_ssh_multiplex_handle,
 };

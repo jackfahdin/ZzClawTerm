@@ -1,7 +1,7 @@
-pub(crate) use nyaterm_terminal::terminal_byte_index_for_cell_col;
+pub(crate) use zzclawterm_terminal::terminal_byte_index_for_cell_col;
 #[cfg(test)]
-pub(crate) use nyaterm_terminal::{TerminalTextCell, terminal_text_cells};
-pub(crate) use nyaterm_terminal_gpui::{
+pub(crate) use zzclawterm_terminal::{TerminalTextCell, terminal_text_cells};
+pub(crate) use zzclawterm_terminal_gpui::{
     NyaTerminalElement, NyaTerminalLayoutCache, TerminalBufferMatch, TerminalGridSelection,
     TerminalKeyMode, TerminalKeywordHighlightConfig, TerminalKeywordHighlightSnapshot,
     TerminalKeywordHighlighter, TerminalLineDecorations, compile_terminal_keyword_highlighter,
@@ -11,6 +11,6 @@ pub(crate) use nyaterm_terminal_gpui::{
 
 pub(crate) const INITIAL_TERMINAL_BANNER: &str = "";
 
-pub(crate) fn initial_terminal_screen() -> nyaterm_terminal::TerminalScreen {
-    nyaterm_terminal_gpui::initial_terminal_screen(INITIAL_TERMINAL_BANNER)
+pub(crate) fn initial_terminal_screen() -> zzclawterm_terminal::TerminalScreen {
+    zzclawterm_terminal_gpui::initial_terminal_screen(INITIAL_TERMINAL_BANNER)
 }

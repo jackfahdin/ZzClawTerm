@@ -4,8 +4,8 @@ use gpui::{
     AppContext as _, Context, Entity, Focusable as _, IntoElement, Modifiers, Render,
     TestAppContext, VisualTestContext, Window, div, prelude::*, px,
 };
-use nyaterm_core::{AppRuntime, RuntimeMode, StartWorkspaceMode, test_support::TestTempDir};
-use nyaterm_ui::nya_root;
+use zzclawterm_core::{AppRuntime, RuntimeMode, StartWorkspaceMode, test_support::TestTempDir};
+use zzclawterm_ui::nya_root;
 
 use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
 use crate::features::NyaTermApp;
@@ -101,7 +101,7 @@ fn quick_commands_shortcut_toggles_once_from_search_and_preserves_filters_and_fo
         for custom in [false, true] {
             let mut cx = TestAppContext::single();
             let _cleanup = TestAppCleanup::new(&cx);
-            let root = TestTempDir::new("nyaterm-quick-commands-shortcut");
+            let root = TestTempDir::new("zzclawterm-quick-commands-shortcut");
             let app = app_with_visible_local_session(&mut cx, root.path(), "local");
             app.update(&mut cx, |app, _| {
                 app.set_bottom_panel_mode(BottomPanelMode::Hidden);
@@ -203,7 +203,7 @@ fn quick_commands_shortcut_toggles_once_from_search_and_preserves_filters_and_fo
 fn welcome_quick_commands_action_keeps_the_panel_open_on_repeated_clicks() {
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
-    let root = TestTempDir::new("nyaterm-welcome-quick-commands");
+    let root = TestTempDir::new("zzclawterm-welcome-quick-commands");
     let runtime = AppRuntime::from_parts_for_test(
         RuntimeMode::Portable,
         root.path().to_path_buf(),
@@ -271,7 +271,7 @@ fn welcome_quick_commands_action_keeps_the_panel_open_on_repeated_clicks() {
 fn activity_bar_quick_commands_toggle_replaces_command_send_then_hides() {
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
-    let root = TestTempDir::new("nyaterm-activity-quick-commands");
+    let root = TestTempDir::new("zzclawterm-activity-quick-commands");
     let app = app_with_visible_local_session(&mut cx, root.path(), "local");
     app.update(&mut cx, |app, _| {
         app.set_bottom_panel_mode(BottomPanelMode::CommandSend)
@@ -298,7 +298,7 @@ fn activity_bar_quick_commands_toggle_replaces_command_send_then_hides() {
 fn quick_commands_hide_restores_settings_workspace_focus_and_allows_reopening() {
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
-    let root = TestTempDir::new("nyaterm-settings-quick-commands");
+    let root = TestTempDir::new("zzclawterm-settings-quick-commands");
     let app = app_with_visible_local_session(&mut cx, root.path(), "local");
     app.update(&mut cx, |app, cx| {
         app.open_page(NavItem::Settings, cx);
@@ -346,7 +346,7 @@ fn quick_command_save_completion_preserves_newer_command_send_visibility() {
 
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
-    let root = TestTempDir::new("nyaterm-command-bar-save-completion");
+    let root = TestTempDir::new("zzclawterm-command-bar-save-completion");
     let app = app_with_visible_local_session(&mut cx, root.path(), "local");
     app.update(&mut cx, |app, cx| {
         app.set_bottom_panel_mode(BottomPanelMode::Hidden);
@@ -354,7 +354,7 @@ fn quick_command_save_completion_preserves_newer_command_send_visibility() {
         // Finish the store write while its UI callback is still queued, then
         // change layout before that older full settings summary is delivered.
         app.store_blocking_client()
-            .request(0, nyaterm_store::FlushBarrier)
+            .request(0, zzclawterm_store::FlushBarrier)
             .unwrap()
             .outcome
             .unwrap();
@@ -393,7 +393,7 @@ fn quick_command_save_completion_preserves_newer_command_send_visibility() {
 fn command_bar_coexists_below_command_send_and_keeps_terminal_focus() {
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
-    let root = TestTempDir::new("nyaterm-command-bar-coexist");
+    let root = TestTempDir::new("zzclawterm-command-bar-coexist");
     let app = app_with_visible_local_session(&mut cx, root.path(), "local");
     app.update(&mut cx, |app, cx| {
         app.shell.bottom_panel.quick_commands_height = 224.;
@@ -450,7 +450,7 @@ fn command_bar_coexists_below_command_send_and_keeps_terminal_focus() {
 fn switching_across_all_five_modes_preserves_state_and_prevents_duplicate_mounts() {
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
-    let root = TestTempDir::new("nyaterm-quick-five-modes");
+    let root = TestTempDir::new("zzclawterm-quick-five-modes");
     let app = app_with_visible_local_session(&mut cx, root.path(), "local");
     app.update(&mut cx, |app, _| {
         app.shell.bottom_panel.quick_commands_height = 212.;
@@ -515,11 +515,11 @@ fn switching_across_all_five_modes_preserves_state_and_prevents_duplicate_mounts
 fn overflow_popup_hover_card_copy_button_copies_script_without_closing_popup() {
     let mut test_cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&test_cx);
-    let root = TestTempDir::new("nyaterm-command-bar-hover-copy");
+    let root = TestTempDir::new("zzclawterm-command-bar-hover-copy");
     let app = app_with_visible_local_session(&mut test_cx, root.path(), "local");
 
-    let commands: Vec<nyaterm_core::QuickCommand> = (0..12)
-        .map(|index| nyaterm_core::QuickCommand {
+    let commands: Vec<zzclawterm_core::QuickCommand> = (0..12)
+        .map(|index| zzclawterm_core::QuickCommand {
             id: format!("cmd-{index}"),
             label: format!("移除文件中的 CR 字符与空白-{index}"),
             command: format!("sed -i \"s/\\r//g\" file-{index}.txt"),
@@ -626,10 +626,10 @@ fn overflow_popup_hover_card_copy_button_copies_script_without_closing_popup() {
 
 #[test]
 fn sidebar_categories_default_to_collapsed_and_persist_expanded_ids_across_restart() {
-    let shared_root = TestTempDir::new("nyaterm-sidebar-shared-config");
-    let data_initial = TestTempDir::new("nyaterm-sidebar-data-initial");
-    let data_restarted = TestTempDir::new("nyaterm-sidebar-data-restarted");
-    let store_runtime = nyaterm_store::StoreRuntime::spawn(nyaterm_store::StoreConfig {
+    let shared_root = TestTempDir::new("zzclawterm-sidebar-shared-config");
+    let data_initial = TestTempDir::new("zzclawterm-sidebar-data-initial");
+    let data_restarted = TestTempDir::new("zzclawterm-sidebar-data-restarted");
+    let store_runtime = zzclawterm_store::StoreRuntime::spawn(zzclawterm_store::StoreConfig {
         config_dir: shared_root.path().join("config"),
         portable_key_path: None,
     })
@@ -653,20 +653,20 @@ fn sidebar_categories_default_to_collapsed_and_persist_expanded_ids_across_resta
         let app = cx.new(|cx| NyaTermApp::new_with_test_store(runtime, stores, &store_runtime, cx));
         app.update(&mut cx, |app, cx| {
             let categories = vec![
-                nyaterm_core::QuickCommandCategory {
+                zzclawterm_core::QuickCommandCategory {
                     id: "docker".into(),
                     name: "Docker".into(),
                     parent_id: None,
                     sort_order: 0,
                 },
-                nyaterm_core::QuickCommandCategory {
+                zzclawterm_core::QuickCommandCategory {
                     id: "k8s".into(),
                     name: "Kubernetes".into(),
                     parent_id: None,
                     sort_order: 1,
                 },
             ];
-            let commands = vec![nyaterm_core::QuickCommand {
+            let commands = vec![zzclawterm_core::QuickCommand {
                 id: "c1".into(),
                 label: "列出镜像".into(),
                 command: "docker images".into(),
@@ -690,8 +690,8 @@ fn sidebar_categories_default_to_collapsed_and_persist_expanded_ids_across_resta
             let seed_commands = commands.clone();
             let seed_categories = categories.clone();
             app.store_blocking_client()
-                .request_fn(nyaterm_store::StoreDomain::Commands, move |store| {
-                    store.save_quick_commands(nyaterm_core::QuickCommandsConfig {
+                .request_fn(zzclawterm_store::StoreDomain::Commands, move |store| {
+                    store.save_quick_commands(zzclawterm_core::QuickCommandsConfig {
                         commands: seed_commands,
                         categories: seed_categories,
                     })
@@ -719,7 +719,7 @@ fn sidebar_categories_default_to_collapsed_and_persist_expanded_ids_across_resta
             cx.run_until_parked();
             let _ = cx.update_entity(&app, |app, _| {
                 app.store_blocking_client()
-                    .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+                    .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                         store.load_app_settings_summary()
                     })
                     .expect("drain store queue")
@@ -728,7 +728,7 @@ fn sidebar_categories_default_to_collapsed_and_persist_expanded_ids_across_resta
         cx.run_until_parked();
         let flushed = cx.update_entity(&app, |app, _| {
             app.store_blocking_client()
-                .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+                .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                     store.load_app_settings_summary()
                 })
                 .expect("flush settings")
@@ -775,7 +775,7 @@ fn sidebar_categories_default_to_collapsed_and_persist_expanded_ids_across_resta
 
 #[test]
 fn workspace_layout_shortcuts_move_focus_out_of_the_hidden_panel_search() {
-    use nyaterm_core::models::workspace_layout::BaseLayoutMode;
+    use zzclawterm_core::models::workspace_layout::BaseLayoutMode;
 
     for intercept in [false, true] {
         for action in [
@@ -785,7 +785,7 @@ fn workspace_layout_shortcuts_move_focus_out_of_the_hidden_panel_search() {
         ] {
             let mut cx = TestAppContext::single();
             let _cleanup = TestAppCleanup::new(&cx);
-            let root = TestTempDir::new("nyaterm-layout-shortcut-focus");
+            let root = TestTempDir::new("zzclawterm-layout-shortcut-focus");
             let app = app_with_visible_local_session(&mut cx, root.path(), "local");
             app.update(&mut cx, |app, cx| {
                 app.set_bottom_panel_mode(BottomPanelMode::Hidden);

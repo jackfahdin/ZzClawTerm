@@ -1,11 +1,11 @@
-use nyaterm_core::{SavedConnection, SessionsConfig, test_support::TestTempDir};
+use zzclawterm_core::{SavedConnection, SessionsConfig, test_support::TestTempDir};
 use redb::ReadableDatabase as _;
 
 use crate::storage::{CONNECTION_PREFIX, CONNECTIONS_TABLE, ConnectionStore, entity_key};
 
 #[test]
 fn review_backup_does_not_silently_omit_unknown_connection() {
-    let root = TestTempDir::new("nyaterm-review-unknown-backup");
+    let root = TestTempDir::new("zzclawterm-review-unknown-backup");
     let store = ConnectionStore::open(root.path()).unwrap();
     let key = entity_key(CONNECTION_PREFIX, "future");
     let txn = store.db.begin_write().unwrap();
@@ -18,7 +18,7 @@ fn review_backup_does_not_silently_omit_unknown_connection() {
         .unwrap();
     txn.commit().unwrap();
     match store.build_raw_portable_snapshot(
-        nyaterm_core::PortableSnapshotKind::Backup,
+        zzclawterm_core::PortableSnapshotKind::Backup,
         "review",
         "review",
     ) {
@@ -50,7 +50,7 @@ const FUTURE_RECORD: &[u8] =
 
 #[test]
 fn undecodable_connection_is_reported_not_fatal() {
-    let root = TestTempDir::new("nyaterm-connection-tolerance");
+    let root = TestTempDir::new("zzclawterm-connection-tolerance");
     let store = ConnectionStore::open(root.path()).unwrap();
     store
         .replace_sessions(&SessionsConfig {
@@ -90,7 +90,7 @@ fn undecodable_connection_is_reported_not_fatal() {
 
 #[test]
 fn backup_retains_unknown_fields_on_known_connections() {
-    let root = TestTempDir::new("nyaterm-browser-backup-fields");
+    let root = TestTempDir::new("zzclawterm-browser-backup-fields");
     let store = ConnectionStore::open(root.path()).unwrap();
     let raw = serde_json::json!({
         "id":"web", "name":"Console", "type":"browser", "url":"https://example.test/",
@@ -106,7 +106,7 @@ fn backup_retains_unknown_fields_on_known_connections() {
         .unwrap();
     txn.commit().unwrap();
     let snapshot = store
-        .build_raw_portable_snapshot(nyaterm_core::PortableSnapshotKind::Backup, "test", "test")
+        .build_raw_portable_snapshot(zzclawterm_core::PortableSnapshotKind::Backup, "test", "test")
         .unwrap();
     let sessions: serde_json::Value = serde_json::from_str(&snapshot.entities["sessions"]).unwrap();
     assert_eq!(sessions["connections"][0]["future"], raw["future"]);

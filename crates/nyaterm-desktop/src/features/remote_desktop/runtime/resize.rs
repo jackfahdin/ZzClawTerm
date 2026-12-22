@@ -2,8 +2,8 @@ use crate::features::NyaTermApp;
 use gpui::Bounds;
 use gpui::Context;
 use gpui::Pixels;
-use nyaterm_remote_desktop::RdpDisplayMetrics;
-use nyaterm_remote_desktop::RdpDisplayMode;
+use zzclawterm_remote_desktop::RdpDisplayMetrics;
+use zzclawterm_remote_desktop::RdpDisplayMode;
 use std::time::Instant;
 
 /// Shortest pane edge, in logical pixels, that counts as a panel measurement.

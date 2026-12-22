@@ -1,6 +1,6 @@
 use gpui::prelude::{InteractiveElement, ParentElement, Styled};
 use gpui::{Context, Div, IntoElement, SharedString, div, px, rgb};
-use nyaterm_ui::{NyaInputShell, NyaSwitch};
+use zzclawterm_ui::{NyaInputShell, NyaSwitch};
 use rust_i18n::t;
 
 use super::super::super::list::{

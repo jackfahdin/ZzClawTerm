@@ -1,6 +1,6 @@
 use futures::future::{Either, select};
-use nyaterm_core::CloudSyncError;
-use nyaterm_core::cloud_sync::control::{CloudSyncCancellation, CloudSyncOperationControl};
+use zzclawterm_core::CloudSyncError;
+use zzclawterm_core::cloud_sync::control::{CloudSyncCancellation, CloudSyncOperationControl};
 
 use crate::blocking_jobs::{JobRejected, JobTask};
 
@@ -58,8 +58,8 @@ pub(crate) async fn await_cloud_sync_job<T>(
 mod tests {
     use super::{AutoSyncOperationControls, await_cloud_sync_job, lock_cloud_sync_operation};
     use crate::blocking_jobs::BlockingJobScheduler;
-    use nyaterm_core::CloudSyncError;
-    use nyaterm_core::cloud_sync::control::{CloudSyncCancellation, CloudSyncOperationControl};
+    use zzclawterm_core::CloudSyncError;
+    use zzclawterm_core::cloud_sync::control::{CloudSyncCancellation, CloudSyncOperationControl};
     use std::future::Future;
     use std::sync::mpsc;
     use std::task::{Context, Poll};

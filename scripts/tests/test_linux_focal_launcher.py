@@ -8,7 +8,7 @@ import tempfile
 import unittest
 
 
-LAUNCHER = Path(__file__).resolve().parents[1] / "compat/linux-focal/start-nyaterm.sh"
+LAUNCHER = Path(__file__).resolve().parents[1] / "compat/linux-focal/start-zzclawterm.sh"
 GRAPHICS_ENV = (
     "LD_LIBRARY_PATH", "__EGL_VENDOR_LIBRARY_FILENAMES", "LIBGL_DRIVERS_PATH",
     "GALLIUM_DRIVER", "LIBGL_ALWAYS_SOFTWARE", "VK_DRIVER_FILES", "VK_ICD_FILENAMES",
@@ -19,11 +19,11 @@ GRAPHICS_ENV = (
 @unittest.skipUnless(os.name == "posix" and shutil.which("bash"), "POSIX bash launcher required")
 class FocalLauncherTests(unittest.TestCase):
     def launch(self, args=(), settings=None, runtime=True):
-        with tempfile.TemporaryDirectory(prefix="nyaterm renderer ") as directory:
+        with tempfile.TemporaryDirectory(prefix="zzclawterm renderer ") as directory:
             app = Path(directory)
             shutil.copy2(LAUNCHER, app / LAUNCHER.name)
             (app / LAUNCHER.name).chmod(0o755)
-            probe = app / "nyaterm"
+            probe = app / "zzclawterm"
             # The launcher deliberately clears/replaces LD_LIBRARY_PATH. A
             # setup-python interpreter may need it to load libpython, so record
             # the child's environment using only Bash builtins instead.
@@ -38,7 +38,7 @@ class FocalLauncherTests(unittest.TestCase):
                              "done\nexit \"${PROBE_EXIT:-0}\"\n")
             probe.chmod(0o755)
             if runtime:
-                for relative in ("lib/libEGL.so.1", "lib/libEGL_nyaterm.so.1",
+                for relative in ("lib/libEGL.so.1", "lib/libEGL_zzclawterm.so.1",
                                  "share/glvnd/egl_vendor.d/50_mesa.json"):
                     path = app / "opengl" / relative
                     path.parent.mkdir(parents=True, exist_ok=True)

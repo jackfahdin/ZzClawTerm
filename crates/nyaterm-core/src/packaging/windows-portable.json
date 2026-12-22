@@ -1,6 +1,6 @@
 {
   "root": "NyaTerm-portable",
-  "marker": "nyaterm-portable",
+  "marker": "zzclawterm-portable",
   "data_placeholder": "data/.keep",
   "program_files": [
     "NyaTerm.exe",
@@ -8,7 +8,7 @@
     "VERSION"
   ],
   "helper_files": [
-    "nyaterm-mcp.exe"
+    "zzclawterm-mcp.exe"
   ],
   "support_files": [
     "conpty/LICENSE.txt"
@@ -341,10 +341,10 @@
     ]
   },
   "native_helper_files": [
-    "nyaterm-rdp-helper.exe",
-    "nyaterm-vnc-helper.exe",
-    "nyaterm-android-helper.exe",
-    "nyaterm-spice-helper.exe"
+    "zzclawterm-rdp-helper.exe",
+    "zzclawterm-vnc-helper.exe",
+    "zzclawterm-android-helper.exe",
+    "zzclawterm-spice-helper.exe"
   ],
   "native_support_files": [
     "adb/adb.exe",

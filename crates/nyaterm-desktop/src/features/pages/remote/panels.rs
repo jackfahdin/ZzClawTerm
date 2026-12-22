@@ -3,15 +3,15 @@ use crate::features::remote::remote_runtime::host_tools::HostInteractionIdentity
 use crate::features::text_inputs::TextInputSetup;
 use crate::models::NavItem;
 use gpui::{AppContext as _, Context, Entity, WeakEntity, Window};
-use nyaterm_remote_monitor_gpui::actions::{
+use zzclawterm_remote_monitor_gpui::actions::{
     HostInteractionToken, RemoteMonitorAction, RemoteMonitorActionHandler,
 };
-pub(in crate::features) use nyaterm_remote_monitor_gpui::panels::RemoteMonitorKind;
-use nyaterm_remote_monitor_gpui::panels::{
+pub(in crate::features) use zzclawterm_remote_monitor_gpui::panels::RemoteMonitorKind;
+use zzclawterm_remote_monitor_gpui::panels::{
     DockerSnapshot, PanelChrome, RemoteMonitorData, RemoteMonitorKey, RemoteMonitorPanel,
     RemoteMonitorSnapshot,
 };
-use nyaterm_ui::{NyaNumberInputOptions, NyaSelectOption};
+use zzclawterm_ui::{NyaNumberInputOptions, NyaSelectOption};
 use rust_i18n::t;
 use std::rc::Rc;
 use std::time::Instant;
@@ -570,7 +570,7 @@ mod tests {
         AppContext as _, Entity, IntoElement, ParentElement as _, Render, Styled as _,
         TestAppContext, VisualTestContext, div,
     };
-    use nyaterm_core::{AppRuntime, RuntimeMode};
+    use zzclawterm_core::{AppRuntime, RuntimeMode};
     use std::path::Path;
 
     const ALL_KINDS: [RemoteMonitorKind; 5] = [
@@ -621,11 +621,11 @@ mod tests {
 
     #[test]
     fn container_token_rejects_environment_changes_before_snapshot_flush() {
-        use nyaterm_remote_monitor_gpui::actions::{
+        use zzclawterm_remote_monitor_gpui::actions::{
             ContainerInteractionToken, RemoteMonitorAction,
         };
-        use nyaterm_remote_ops::docker::runtime::ContainerSelection;
-        let test_dir = TestConfigDir::new("nyaterm-container-token");
+        use zzclawterm_remote_ops::docker::runtime::ContainerSelection;
+        let test_dir = TestConfigDir::new("zzclawterm-container-token");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app(&mut cx, test_dir.path());
@@ -667,8 +667,8 @@ mod tests {
 
     #[test]
     fn host_token_rejects_changed_identity_before_and_after_snapshot_flush() {
-        use nyaterm_remote_monitor_gpui::actions::RemoteMonitorAction;
-        let test_dir = TestConfigDir::new("nyaterm-monitor-host-token");
+        use zzclawterm_remote_monitor_gpui::actions::RemoteMonitorAction;
+        let test_dir = TestConfigDir::new("zzclawterm-monitor-host-token");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app(&mut cx, test_dir.path());
@@ -709,7 +709,7 @@ mod tests {
     /// rather than one view with a mode flag.
     #[test]
     fn every_kind_gets_its_own_entity() {
-        let test_dir = TestConfigDir::new("nyaterm-remote-panels");
+        let test_dir = TestConfigDir::new("zzclawterm-remote-panels");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app(&mut cx, test_dir.path());
@@ -734,7 +734,7 @@ mod tests {
     /// caches the root chrome used to prime first.
     #[test]
     fn all_five_panels_paint_as_child_views() {
-        let test_dir = TestConfigDir::new("nyaterm-remote-panels");
+        let test_dir = TestConfigDir::new("zzclawterm-remote-panels");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app(&mut cx, test_dir.path());
@@ -757,12 +757,12 @@ mod tests {
     #[test]
     fn network_select_events_refresh_the_stats_snapshot_and_reconcile_removed_interfaces() {
         use crate::features::runtime_jobs::StatsJobResult;
-        use nyaterm_remote_ops::stats::{NetworkInfo, NetworkSummaryInfo, RemoteStats};
-        use nyaterm_ui::NyaSelectEvent;
+        use zzclawterm_remote_ops::stats::{NetworkInfo, NetworkSummaryInfo, RemoteStats};
+        use zzclawterm_ui::NyaSelectEvent;
 
         fn stats(include_eth1: bool) -> RemoteStats {
             let mut networks = vec![NetworkInfo {
-                rate_status: nyaterm_remote_ops::stats::NetworkRateStatus::Available,
+                rate_status: zzclawterm_remote_ops::stats::NetworkRateStatus::Available,
                 nic: "eth0".to_string(),
                 state: "up".to_string(),
                 rx_bytes_per_sec: 10.,
@@ -770,7 +770,7 @@ mod tests {
             }];
             if include_eth1 {
                 networks.push(NetworkInfo {
-                    rate_status: nyaterm_remote_ops::stats::NetworkRateStatus::Available,
+                    rate_status: zzclawterm_remote_ops::stats::NetworkRateStatus::Available,
                     nic: "eth1".to_string(),
                     state: "up".to_string(),
                     rx_bytes_per_sec: 100.,
@@ -793,7 +793,7 @@ mod tests {
             }
         }
 
-        let test_dir = TestConfigDir::new("nyaterm-resource-network");
+        let test_dir = TestConfigDir::new("zzclawterm-resource-network");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app(&mut cx, test_dir.path());
@@ -895,9 +895,9 @@ mod tests {
 
     #[test]
     fn cpu_and_memory_details_toggle_from_card_headers() {
-        use nyaterm_remote_ops::stats::{CpuCoreUsage, MemoryInfo, RemoteStats};
+        use zzclawterm_remote_ops::stats::{CpuCoreUsage, MemoryInfo, RemoteStats};
 
-        let test_dir = TestConfigDir::new("nyaterm-stats-details");
+        let test_dir = TestConfigDir::new("zzclawterm-stats-details");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app(&mut cx, test_dir.path());
@@ -995,14 +995,14 @@ mod tests {
     #[test]
     fn network_chart_fits_and_rows_start_collapsed_then_preserve_folding_on_refresh() {
         use crate::features::runtime_jobs::StatsJobResult;
-        use nyaterm_remote_ops::stats::{NetworkInfo, NetworkRateStatus, RemoteStats};
+        use zzclawterm_remote_ops::stats::{NetworkInfo, NetworkRateStatus, RemoteStats};
         use std::sync::Arc;
         use std::time::{Duration, Instant};
         let now = Instant::now();
         let apply = |app: &mut NyaTermApp, count: usize| {
             let mut stats = RemoteStats::default();
             stats.network_sample_time.sampled_at = Some(now);
-            stats.disks = vec![nyaterm_remote_ops::stats::DiskInfo {
+            stats.disks = vec![zzclawterm_remote_ops::stats::DiskInfo {
                 device: "root".into(),
                 mount: "/".into(),
                 total: 100,
@@ -1032,7 +1032,7 @@ mod tests {
                 Some("remote-panel-test"),
             );
         };
-        let test_dir = TestConfigDir::new("nyaterm-network-list");
+        let test_dir = TestConfigDir::new("zzclawterm-network-list");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app(&mut cx, test_dir.path());
@@ -1062,7 +1062,7 @@ mod tests {
             vcx.update(|_, cx| {
                 app.update(cx, |app, cx| {
                     app.remote_ops.set_stats_view_mode(
-                        nyaterm_core::models::workspace_layout::StatsViewMode::Trend,
+                        zzclawterm_core::models::workspace_layout::StatsViewMode::Trend,
                     );
                     app.settings.set_appearance_theme(theme.to_string());
                     app.sync_component_theme(cx);
@@ -1311,7 +1311,7 @@ mod tests {
     /// Open `panel`, paint the whole app, and report which of the GPU and process
     /// panel entities painted.
     fn painted_remote_panels(panel: crate::models::NavItem) -> (bool, bool) {
-        let test_dir = TestConfigDir::new("nyaterm-remote-panels");
+        let test_dir = TestConfigDir::new("zzclawterm-remote-panels");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app(&mut cx, test_dir.path());
@@ -1365,10 +1365,10 @@ mod tests {
                     temporary_encoding: None,
                     confirmed_ssh_runtime_mode: None,
                     pending_ssh_startup_command: None,
-                    ssh_config: Some(nyaterm_transport::SshSessionConfig::default()),
+                    ssh_config: Some(zzclawterm_transport::SshSessionConfig::default()),
                     ssh_multiplex_key: None,
                     source_connection_id: None,
-                    ai_execution_profile: nyaterm_core::AiExecutionProfile::Posix,
+                    ai_execution_profile: zzclawterm_core::AiExecutionProfile::Posix,
                     launch_config: crate::models::SessionLaunchConfig::Ssh(Box::default()),
                     disconnected: false,
                 },
@@ -1380,7 +1380,7 @@ mod tests {
 
     #[test]
     fn native_outside_press_refreshes_the_closed_docker_menu_snapshot() {
-        let test_dir = TestConfigDir::new("nyaterm-remote-native-menu-snapshot");
+        let test_dir = TestConfigDir::new("zzclawterm-remote-native-menu-snapshot");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app(&mut cx, test_dir.path());
@@ -1402,7 +1402,7 @@ mod tests {
         });
         let app_for_view = app.clone();
         let (_, vcx) =
-            cx.add_window_view(move |window, cx| nyaterm_ui::nya_root(app_for_view, window, cx));
+            cx.add_window_view(move |window, cx| zzclawterm_ui::nya_root(app_for_view, window, cx));
         vcx.update(|window, cx| {
             app.update(cx, |app, cx| {
                 app.handle_native_overlay_outside_mouse_down(
@@ -1444,7 +1444,7 @@ mod tests {
     /// The state the app spends nearly all of its life in: nothing polls.
     #[test]
     fn nothing_polls_without_a_panel_or_a_session() {
-        let test_dir = TestConfigDir::new("nyaterm-remote-panels");
+        let test_dir = TestConfigDir::new("zzclawterm-remote-panels");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app(&mut cx, test_dir.path());
@@ -1454,7 +1454,7 @@ mod tests {
 
     #[test]
     fn every_header_mode_requests_only_the_data_it_displays() {
-        let test_dir = TestConfigDir::new("nyaterm-monitor-header-demand");
+        let test_dir = TestConfigDir::new("zzclawterm-monitor-header-demand");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app(&mut cx, test_dir.path());
@@ -1510,7 +1510,7 @@ mod tests {
     #[test]
     fn panels_poll_only_while_their_layout_is_actually_displayed() {
         use crate::models::{ActivityBarZone, NavItem, PanelOpenMode, PanelSide};
-        let test_dir = TestConfigDir::new("nyaterm-monitor-layout-demand");
+        let test_dir = TestConfigDir::new("zzclawterm-monitor-layout-demand");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app(&mut cx, test_dir.path());
@@ -1562,7 +1562,7 @@ mod tests {
     /// open with no session still costs nothing.
     #[test]
     fn an_open_panel_polls_and_its_neighbours_do_not() {
-        let test_dir = TestConfigDir::new("nyaterm-remote-panels");
+        let test_dir = TestConfigDir::new("zzclawterm-remote-panels");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app(&mut cx, test_dir.path());
@@ -1588,7 +1588,7 @@ mod tests {
     /// cancels the loop -- so there is no flag that can disagree with reality.
     #[test]
     fn closing_a_panel_drops_its_clock() {
-        let test_dir = TestConfigDir::new("nyaterm-remote-panels");
+        let test_dir = TestConfigDir::new("zzclawterm-remote-panels");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app(&mut cx, test_dir.path());
@@ -1617,7 +1617,7 @@ mod tests {
     /// but "does anything want this".
     #[test]
     fn the_header_keeps_a_metric_polling_with_its_panel_closed() {
-        let test_dir = TestConfigDir::new("nyaterm-remote-panels");
+        let test_dir = TestConfigDir::new("zzclawterm-remote-panels");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app(&mut cx, test_dir.path());
@@ -1654,7 +1654,7 @@ mod tests {
     /// Hidden entries remain usable through explicit panel management.
     #[test]
     fn a_hidden_entry_does_not_disable_its_explicitly_opened_panel() {
-        let test_dir = TestConfigDir::new("nyaterm-remote-panels");
+        let test_dir = TestConfigDir::new("zzclawterm-remote-panels");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app(&mut cx, test_dir.path());
@@ -1677,7 +1677,7 @@ mod tests {
     /// arming is all that is being asserted.
     #[test]
     fn a_paint_arms_the_clock_for_an_open_panel() {
-        let test_dir = TestConfigDir::new("nyaterm-remote-panels");
+        let test_dir = TestConfigDir::new("zzclawterm-remote-panels");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app(&mut cx, test_dir.path());
@@ -1717,13 +1717,13 @@ mod tests {
     }
     #[test]
     fn ssh_compatibility_mode_blocks_panel_header_icon_and_manual_refresh_jobs() {
-        let test_dir = TestConfigDir::new("nyaterm-ssh-compatibility-panels");
+        let test_dir = TestConfigDir::new("zzclawterm-ssh-compatibility-panels");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app(&mut cx, test_dir.path());
         activate_ssh_session(&app, &mut cx);
         cx.update_entity(&app, |app, cx| {
-            let connection: nyaterm_core::SavedConnection = serde_json::from_value(serde_json::json!({
+            let connection: zzclawterm_core::SavedConnection = serde_json::from_value(serde_json::json!({
                 "id":"icon-test", "name":"SSH", "type":"ssh", "host":"example.test", "icon_auto_detect":true
             })).unwrap();
             app.connection_state.replace_loaded(vec![connection], Vec::new());
@@ -1790,11 +1790,11 @@ mod isolation_tests {
         AppContext as _, IntoElement, ParentElement as _, Render, Styled as _, TestAppContext,
         VisualTestContext, div,
     };
-    use nyaterm_core::{AiExecutionProfile, AppRuntime, RuntimeMode};
-    use nyaterm_remote_ops::gpu::RemoteGpuOverview;
-    use nyaterm_remote_ops::stats::RemoteStats;
-    use nyaterm_transport::{LocalSessionConfig, SshSessionConfig};
-    use nyaterm_ui::NyaInputEvent;
+    use zzclawterm_core::{AiExecutionProfile, AppRuntime, RuntimeMode};
+    use zzclawterm_remote_ops::gpu::RemoteGpuOverview;
+    use zzclawterm_remote_ops::stats::RemoteStats;
+    use zzclawterm_transport::{LocalSessionConfig, SshSessionConfig};
+    use zzclawterm_ui::NyaInputEvent;
     use std::path::Path;
 
     fn app(cx: &mut TestAppContext, root: &Path) -> gpui::Entity<NyaTermApp> {
@@ -1897,7 +1897,7 @@ mod isolation_tests {
     /// current parent sizing, content mask and text style, this fails.
     #[test]
     fn an_unrelated_app_notify_does_not_re_render_the_snapshot_panels() {
-        let test_dir = TestConfigDir::new("nyaterm-panel-isolation");
+        let test_dir = TestConfigDir::new("zzclawterm-panel-isolation");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let (app, vcx) = hosted(&mut cx, test_dir.path());
@@ -1932,7 +1932,7 @@ mod isolation_tests {
     /// freshness.
     #[test]
     fn a_stats_mutation_reaches_its_panel_without_an_extra_root_paint() {
-        let test_dir = TestConfigDir::new("nyaterm-panel-isolation");
+        let test_dir = TestConfigDir::new("zzclawterm-panel-isolation");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let (app, vcx) = hosted(&mut cx, test_dir.path());
@@ -1964,7 +1964,7 @@ mod isolation_tests {
     /// A panel interaction must not flush while its own entity is leased by GPUI.
     #[test]
     fn a_panel_interaction_flushes_after_its_lease_is_released() {
-        let test_dir = TestConfigDir::new("nyaterm-panel-isolation");
+        let test_dir = TestConfigDir::new("zzclawterm-panel-isolation");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let (app, vcx) = hosted(&mut cx, test_dir.path());
@@ -1975,8 +1975,8 @@ mod isolation_tests {
                 .clone()
         });
         for action in [
-            nyaterm_remote_monitor_gpui::actions::RemoteMonitorAction::ToggleCpu,
-            nyaterm_remote_monitor_gpui::actions::RemoteMonitorAction::ToggleMemory,
+            zzclawterm_remote_monitor_gpui::actions::RemoteMonitorAction::ToggleCpu,
+            zzclawterm_remote_monitor_gpui::actions::RemoteMonitorAction::ToggleMemory,
         ] {
             let before = vcx.update(|_, cx| panel.read(cx).snapshot_revision());
 
@@ -2003,7 +2003,7 @@ mod isolation_tests {
     /// A GPU mutation must not re-render Stats or NPU.
     #[test]
     fn a_gpu_mutation_does_not_re_render_stats_or_npu() {
-        let test_dir = TestConfigDir::new("nyaterm-panel-isolation");
+        let test_dir = TestConfigDir::new("zzclawterm-panel-isolation");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let (app, vcx) = hosted(&mut cx, test_dir.path());
@@ -2039,7 +2039,7 @@ mod isolation_tests {
     /// direction of coupling. No app render is involved.
     #[test]
     fn typing_in_the_gpu_search_invalidates_only_that_panel() {
-        let test_dir = TestConfigDir::new("nyaterm-panel-isolation");
+        let test_dir = TestConfigDir::new("zzclawterm-panel-isolation");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let (app, vcx) = hosted(&mut cx, test_dir.path());
@@ -2079,7 +2079,7 @@ mod isolation_tests {
     /// A remote search subscription must publish its panel snapshot after the input event.
     #[test]
     fn remote_search_input_reaches_its_snapshot_after_the_subscription_runs() {
-        let test_dir = TestConfigDir::new("nyaterm-panel-isolation");
+        let test_dir = TestConfigDir::new("zzclawterm-panel-isolation");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let (app, vcx) = hosted(&mut cx, test_dir.path());
@@ -2137,7 +2137,7 @@ mod isolation_tests {
     #[test]
     fn process_sort_select_is_idempotent_and_direction_remains_independent() {
         let mut cx = TestAppContext::single();
-        let root = TestConfigDir::new("nyaterm-process-sort-select");
+        let root = TestConfigDir::new("zzclawterm-process-sort-select");
         let (app, vcx) = hosted_processes(&mut cx, root.path());
         vcx.update(|_, cx| {
             app.update(cx, |app, cx| {
@@ -2216,8 +2216,8 @@ mod isolation_tests {
             .paint_count()
     }
 
-    fn process(pid: u32) -> nyaterm_remote_ops::remote_process::RemoteProcess {
-        nyaterm_remote_ops::remote_process::RemoteProcess {
+    fn process(pid: u32) -> zzclawterm_remote_ops::remote_process::RemoteProcess {
+        zzclawterm_remote_ops::remote_process::RemoteProcess {
             pid,
             ppid: 1,
             user: "user".to_string(),
@@ -2235,7 +2235,7 @@ mod isolation_tests {
     /// An `app.notify()` that changed nothing in the process pane must not re-render it.
     #[test]
     fn an_unrelated_app_notify_does_not_re_render_processes() {
-        let test_dir = TestConfigDir::new("nyaterm-panel-isolation");
+        let test_dir = TestConfigDir::new("zzclawterm-panel-isolation");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let (app, vcx) = hosted_processes(&mut cx, test_dir.path());
@@ -2262,7 +2262,7 @@ mod isolation_tests {
     /// A process mutation reaches its panel before anything draws.
     #[test]
     fn a_process_mutation_reaches_its_panel_without_an_extra_root_paint() {
-        let test_dir = TestConfigDir::new("nyaterm-panel-isolation");
+        let test_dir = TestConfigDir::new("zzclawterm-panel-isolation");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let (app, vcx) = hosted_processes(&mut cx, test_dir.path());
@@ -2291,8 +2291,8 @@ mod isolation_tests {
     #[test]
     fn process_menu_and_priority_controls_follow_the_captured_capabilities() {
         use super::RemoteMonitorData;
-        use nyaterm_remote_ops::process_control::ProcessControlCapabilities;
-        let test_dir = TestConfigDir::new("nyaterm-process-capabilities");
+        use zzclawterm_remote_ops::process_control::ProcessControlCapabilities;
+        let test_dir = TestConfigDir::new("zzclawterm-process-capabilities");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let (app, vcx) = hosted_processes(&mut cx, test_dir.path());
@@ -2351,7 +2351,7 @@ mod isolation_tests {
     /// A sibling pane's data must not re-render Processes.
     #[test]
     fn a_stats_mutation_does_not_re_render_processes() {
-        let test_dir = TestConfigDir::new("nyaterm-panel-isolation");
+        let test_dir = TestConfigDir::new("zzclawterm-panel-isolation");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let (app, vcx) = hosted_processes(&mut cx, test_dir.path());
@@ -2375,7 +2375,7 @@ mod isolation_tests {
     /// Search, sort and the nice field each re-render only the Processes panel.
     #[test]
     fn process_interactions_update_only_the_process_panel() {
-        let test_dir = TestConfigDir::new("nyaterm-panel-isolation");
+        let test_dir = TestConfigDir::new("zzclawterm-panel-isolation");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let (app, vcx) = hosted_processes(&mut cx, test_dir.path());
@@ -2429,7 +2429,7 @@ mod isolation_tests {
     /// snapshot follows -- the width is part of the key, so no pane revision has to move.
     #[test]
     fn narrowing_the_panel_preserves_memory_sort_in_the_snapshot() {
-        let test_dir = TestConfigDir::new("nyaterm-panel-isolation");
+        let test_dir = TestConfigDir::new("zzclawterm-panel-isolation");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let (app, vcx) = hosted_processes(&mut cx, test_dir.path());
@@ -2471,7 +2471,7 @@ mod isolation_tests {
 
     #[test]
     fn accelerator_snapshots_track_width_without_data_changes() {
-        let test_dir = TestConfigDir::new("nyaterm-accelerator-width");
+        let test_dir = TestConfigDir::new("zzclawterm-accelerator-width");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app(&mut cx, test_dir.path());
@@ -2492,7 +2492,7 @@ mod isolation_tests {
 
     #[test]
     fn expanded_process_height_is_remeasured_within_the_same_width_mode() {
-        let test_dir = TestConfigDir::new("nyaterm-process-wrap");
+        let test_dir = TestConfigDir::new("zzclawterm-process-wrap");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let (app, vcx) = hosted_processes(&mut cx, test_dir.path());
@@ -2533,7 +2533,7 @@ mod isolation_tests {
     /// step with snapshots without routing scroll state through `RemoteOpsFeatureState`.
     #[test]
     fn process_list_state_tracks_snapshots_and_clamps_a_shorter_list() {
-        let test_dir = TestConfigDir::new("nyaterm-panel-isolation");
+        let test_dir = TestConfigDir::new("zzclawterm-panel-isolation");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let (app, vcx) = hosted_processes(&mut cx, test_dir.path());
@@ -2622,12 +2622,12 @@ mod isolation_tests {
         (app, vcx)
     }
 
-    fn docker_overview(containers: usize) -> nyaterm_remote_ops::docker::RemoteDockerOverview {
-        nyaterm_remote_ops::docker::RemoteDockerOverview {
+    fn docker_overview(containers: usize) -> zzclawterm_remote_ops::docker::RemoteDockerOverview {
+        zzclawterm_remote_ops::docker::RemoteDockerOverview {
             available: true,
             compose_available: true,
             containers: (0..containers)
-                .map(|index| nyaterm_remote_ops::docker::DockerContainer {
+                .map(|index| zzclawterm_remote_ops::docker::DockerContainer {
                     id: format!("c{index}"),
                     name: format!("name{index}"),
                     image: "image".to_string(),
@@ -2640,7 +2640,7 @@ mod isolation_tests {
                 })
                 .collect(),
             images: (0..30)
-                .map(|index| nyaterm_remote_ops::docker::DockerImage {
+                .map(|index| zzclawterm_remote_ops::docker::DockerImage {
                     id: format!("i{index}"),
                     repository: "repo".to_string(),
                     tag: "latest".to_string(),
@@ -2663,7 +2663,7 @@ mod isolation_tests {
     /// An `app.notify()` that changed nothing in the Docker pane must not re-render it.
     #[test]
     fn an_unrelated_app_notify_does_not_re_render_docker() {
-        let test_dir = TestConfigDir::new("nyaterm-panel-isolation");
+        let test_dir = TestConfigDir::new("zzclawterm-panel-isolation");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let (app, vcx) = hosted_docker(&mut cx, test_dir.path());
@@ -2690,7 +2690,7 @@ mod isolation_tests {
     /// A Docker mutation reaches its panel before anything draws.
     #[test]
     fn a_docker_mutation_reaches_its_panel_without_an_extra_root_paint() {
-        let test_dir = TestConfigDir::new("nyaterm-panel-isolation");
+        let test_dir = TestConfigDir::new("zzclawterm-panel-isolation");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let (app, vcx) = hosted_docker(&mut cx, test_dir.path());
@@ -2718,7 +2718,7 @@ mod isolation_tests {
     /// A sibling pane's data must not re-render Docker.
     #[test]
     fn a_stats_mutation_does_not_re_render_docker() {
-        let test_dir = TestConfigDir::new("nyaterm-panel-isolation");
+        let test_dir = TestConfigDir::new("zzclawterm-panel-isolation");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let (app, vcx) = hosted_docker(&mut cx, test_dir.path());
@@ -2742,7 +2742,7 @@ mod isolation_tests {
     /// Search, tab, menus and compose expansion each re-render only Docker.
     #[test]
     fn docker_interactions_update_only_the_docker_panel() {
-        let test_dir = TestConfigDir::new("nyaterm-panel-isolation");
+        let test_dir = TestConfigDir::new("zzclawterm-panel-isolation");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let (app, vcx) = hosted_docker(&mut cx, test_dir.path());
@@ -2791,7 +2791,7 @@ mod isolation_tests {
 
     #[test]
     fn duplicate_docker_image_ids_keep_accessibility_nodes_unique() {
-        let test_dir = TestConfigDir::new("nyaterm-docker-image-a11y");
+        let test_dir = TestConfigDir::new("zzclawterm-docker-image-a11y");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let (app, vcx) = hosted_docker(&mut cx, test_dir.path());
@@ -2816,7 +2816,7 @@ mod isolation_tests {
     /// support shows Containers even with Compose stored as the tab.
     #[test]
     fn the_compose_tab_falls_back_in_the_snapshot() {
-        let test_dir = TestConfigDir::new("nyaterm-panel-isolation");
+        let test_dir = TestConfigDir::new("zzclawterm-panel-isolation");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let (app, vcx) = hosted_docker(&mut cx, test_dir.path());
@@ -2849,7 +2849,7 @@ mod isolation_tests {
     /// handle becomes non-scrollable again when refreshed data fits the viewport.
     #[test]
     fn docker_resource_list_uses_a_native_scroll_handle() {
-        let test_dir = TestConfigDir::new("nyaterm-panel-isolation");
+        let test_dir = TestConfigDir::new("zzclawterm-panel-isolation");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let (app, vcx) = hosted_docker(&mut cx, test_dir.path());
@@ -2859,7 +2859,7 @@ mod isolation_tests {
                 app.remote_ops.apply_docker_overview(docker_overview(2));
                 app.remote_ops.apply_docker_resource(DockerResource::Images(
                     (0..100)
-                        .map(|index| nyaterm_remote_ops::docker::DockerImage {
+                        .map(|index| zzclawterm_remote_ops::docker::DockerImage {
                             id: format!("image-{index}"),
                             repository: format!("repo-{index}"),
                             tag: "latest".to_string(),
@@ -2903,7 +2903,7 @@ mod isolation_tests {
             app.update(cx, |app, cx| {
                 app.remote_ops
                     .apply_docker_resource(DockerResource::Images(vec![
-                        nyaterm_remote_ops::docker::DockerImage {
+                        zzclawterm_remote_ops::docker::DockerImage {
                             id: "image-0".to_string(),
                             repository: "repo-0".to_string(),
                             tag: "latest".to_string(),

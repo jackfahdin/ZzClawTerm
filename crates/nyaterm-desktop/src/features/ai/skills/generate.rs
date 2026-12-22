@@ -4,7 +4,7 @@ use crate::{
     http::ai::{AiProviderSession, complete_chat},
 };
 use gpui::Context;
-use nyaterm_core::ai::{
+use zzclawterm_core::ai::{
     AiAction, AiChatRequest, AiMessage, AiMessageRole, AiMode, AiRequestOptions,
     redact_sensitive_text,
     skills::{MAX_BYTES, Skill, SkillContext, extraction_input},
@@ -87,7 +87,7 @@ impl NyaTermApp {
             .and_then(|m| {
                 self.ai
                     .used_skill(&m.id)
-                    .or_else(|| nyaterm_core::ai::skills::invocation(&m.content))
+                    .or_else(|| zzclawterm_core::ai::skills::invocation(&m.content))
             })
             .map(str::to_owned);
         source.used = used.clone();
@@ -245,7 +245,7 @@ impl NyaTermApp {
 #[cfg(test)]
 mod tests {
     use super::request;
-    use nyaterm_core::ai::{
+    use zzclawterm_core::ai::{
         AiProviderApiProtocol, AiSettings, completion::request_messages,
         harness::AgentToolRegistry, validate_ai_request_contract,
     };

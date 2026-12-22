@@ -1,5 +1,5 @@
 use gpui::TestAppContext;
-use nyaterm_core::models::workspace_layout::{BaseLayoutMode, LayoutActivityBars, LayoutTitleBar};
+use zzclawterm_core::models::workspace_layout::{BaseLayoutMode, LayoutActivityBars, LayoutTitleBar};
 
 use super::{app, finish_settings_apply};
 

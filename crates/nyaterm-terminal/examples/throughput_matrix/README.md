@@ -3,7 +3,7 @@
 Run on an otherwise idle Windows machine:
 
 ```powershell
-cargo build --release -p nyaterm-terminal --example throughput --features benchmark
+cargo build --release -p zzclawterm-terminal --example throughput --features benchmark
 ./target/release/examples/throughput.exe --matrix > results.csv
 ```
 
@@ -36,7 +36,7 @@ every per-line case must reach 90% of the original PR. Compare rows by
 (kind, rows, history, chunk), not by CSV position.
 
 ```powershell
-python crates/nyaterm-terminal/examples/throughput_matrix/compare.py main.csv pr.csv fixed.csv
+python crates/zzclawterm-terminal/examples/throughput_matrix/compare.py main.csv pr.csv fixed.csv
 ```
 
 The comparison exits with a failure if a case misses its gate or if the three
@@ -46,7 +46,7 @@ For comparisons, prefer a fresh process for each case and rotate the version
 order to reduce allocator-history and clock-frequency drift between versions:
 
 ```powershell
-python crates/nyaterm-terminal/examples/throughput_matrix/interleave.py main.exe pr.exe fixed.exe results --cpu 2
+python crates/zzclawterm-terminal/examples/throughput_matrix/interleave.py main.exe pr.exe fixed.exe results --cpu 2
 ```
 
 The optional Windows `--cpu` pins only the runner and its child benchmarks to a

@@ -4,9 +4,9 @@ use crate::features::NyaTermApp;
 #[cfg(windows)]
 use gpui::AppContext as _;
 #[cfg(windows)]
-use nyaterm_core::WorkspaceId;
+use zzclawterm_core::WorkspaceId;
 #[cfg(windows)]
-use nyaterm_transport::SessionKind;
+use zzclawterm_transport::SessionKind;
 #[cfg(windows)]
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -140,8 +140,8 @@ mod tests {
     use super::{ActivitySignal, SessionActivityChanged, terminal};
     use futures::channel::mpsc;
     use futures::stream::StreamExt as _;
-    use nyaterm_core::WorkspaceId;
-    use nyaterm_transport::SessionKind;
+    use zzclawterm_core::WorkspaceId;
+    use zzclawterm_transport::SessionKind;
     use std::sync::atomic::AtomicBool;
 
     #[test]
@@ -190,7 +190,7 @@ mod tests {
     #[test]
     fn disconnected_terminal_sessions_do_not_block_shutdown() {
         crate::preload_i18n().unwrap();
-        let root = crate::test_support::TestConfigDir::new("nyaterm-shutdown-activity");
+        let root = crate::test_support::TestConfigDir::new("zzclawterm-shutdown-activity");
         let mut cx = gpui::TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = crate::features::test_support::app_with_visible_local_session(

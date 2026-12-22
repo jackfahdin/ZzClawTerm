@@ -321,20 +321,20 @@ impl RunningHelper {
             .stderr
             .take()
             .ok_or_else(|| std::io::Error::other("helper stderr is unavailable"))?;
-        helper.threads.push(spawn_named("nyaterm-browser-stdout", {
+        helper.threads.push(spawn_named("zzclawterm-browser-stdout", {
             let queue = queue.clone();
             move || read_events(stdout, queue)
         })?);
         helper
             .threads
-            .push(spawn_named("nyaterm-browser-stderr", move || {
+            .push(spawn_named("zzclawterm-browser-stderr", move || {
                 log_stderr(stderr)
             })?);
         let sender = Arc::new(CommandMailbox::default());
         let receiver = sender.clone();
         helper
             .threads
-            .push(spawn_named("nyaterm-browser-stdin", move || {
+            .push(spawn_named("zzclawterm-browser-stdin", move || {
                 write_commands(stdin, receiver, queue)
             })?);
         helper.commands = Some(sender);
@@ -441,7 +441,7 @@ fn read_events(stdout: std::process::ChildStdout, queue: Arc<EventQueue>) {
             }
             Err(FrameError::EndOfStream | FrameError::Io(_)) => break,
             Err(FrameError::TooLong { length }) => {
-                tracing::warn!(target: "nyaterm_browser", length, "helper frame exceeds the limit");
+                tracing::warn!(target: "zzclawterm_browser", length, "helper frame exceeds the limit");
                 break;
             }
         }

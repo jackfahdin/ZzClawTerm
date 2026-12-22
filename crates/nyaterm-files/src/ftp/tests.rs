@@ -7,7 +7,7 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::Duration;
 
-use nyaterm_core::character_encoding::CharacterEncoding;
+use zzclawterm_core::character_encoding::CharacterEncoding;
 
 use crate::file_browser::FileBrowserService;
 use crate::ftp::config::{FtpConfig, FtpFilenameEncodingMode, FtpLogin};
@@ -624,7 +624,7 @@ fn download_and_upload_copy_bytes_through_the_file_copy_contract() {
         .expect("connect to fake FTP server"),
     );
     let temp_dir =
-        std::env::temp_dir().join(format!("nyaterm-ftp-transfer-{}", nyaterm_core::uuid()));
+        std::env::temp_dir().join(format!("zzclawterm-ftp-transfer-{}", zzclawterm_core::uuid()));
     std::fs::create_dir_all(&temp_dir).expect("create transfer directory");
     let options = SftpPathTransferOptions::new(
         SftpDuplicatePolicy::Overwrite,
@@ -807,7 +807,7 @@ impl TreeServer {
             .lock()
             .expect("tree state")
             .keys()
-            .filter(|path| path.contains(".nyaterm-part-"))
+            .filter(|path| path.contains(".zzclawterm-part-"))
             .cloned()
             .collect()
     }
@@ -832,7 +832,7 @@ fn overwrite_options() -> SftpPathTransferOptions {
 }
 
 fn test_directory(label: &str) -> PathBuf {
-    let path = std::env::temp_dir().join(format!("nyaterm-ftp-{label}-{}", nyaterm_core::uuid()));
+    let path = std::env::temp_dir().join(format!("zzclawterm-ftp-{label}-{}", zzclawterm_core::uuid()));
     std::fs::create_dir_all(&path).expect("create test directory");
     path
 }
@@ -1063,7 +1063,7 @@ fn serve_tree(
             }
             "RMD" | "DELE" => {
                 let path = normalize_tree_path(argument);
-                if fail_cleanup && path.contains(".nyaterm-backup-") {
+                if fail_cleanup && path.contains(".zzclawterm-backup-") {
                     let _ = control.write_all(b"550 cleanup denied\r\n");
                     continue;
                 }
@@ -1443,7 +1443,7 @@ fn cancelled_download_removes_partial_file() {
         "cancelled downloads must not publish a file"
     );
     assert!(
-        !root.join(".big.bin.nyaterm-part").exists(),
+        !root.join(".big.bin.zzclawterm-part").exists(),
         "cancelled downloads must clean their temporary file"
     );
     let _ = std::fs::remove_dir_all(root);
@@ -1971,7 +1971,7 @@ fn path_completion_budget_aborts_and_fences_before_the_next_listing() {
 #[test]
 fn encoded_ftp_document_round_trips_and_refuses_unrepresentable_output() {
     use crate::file_browser::text_document::EncodedDocumentWrite;
-    use nyaterm_core::file_encoding::{FileEncoding, FileReadEncoding, FileTextFormat};
+    use zzclawterm_core::file_encoding::{FileEncoding, FileReadEncoding, FileTextFormat};
     let format = FileTextFormat {
         encoding: FileEncoding::Gbk,
         bom: false,
@@ -2021,8 +2021,8 @@ mod runtime;
 
 #[test]
 fn builtin_server_accepts_nested_batch_uploads_with_a_space_prefixed_password() {
-    use nyaterm_core::models::networktools::NetworkToolsSettings;
-    use nyaterm_transport::networktools::{NetworkToolKind, NetworkToolRegistry};
+    use zzclawterm_core::models::networktools::NetworkToolsSettings;
+    use zzclawterm_transport::networktools::{NetworkToolKind, NetworkToolRegistry};
     use std::sync::mpsc::sync_channel;
 
     let dir = tempfile::tempdir().unwrap();

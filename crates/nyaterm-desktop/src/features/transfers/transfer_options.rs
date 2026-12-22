@@ -1,5 +1,5 @@
 use crate::features::NyaTermApp;
-use nyaterm_files::sftp_transfer_types::SftpTransferOptions;
+use zzclawterm_files::sftp_transfer_types::SftpTransferOptions;
 
 impl NyaTermApp {
     pub(in crate::features) fn sftp_transfer_options(&self) -> SftpTransferOptions {
@@ -15,11 +15,11 @@ impl NyaTermApp {
 }
 
 pub(in crate::features) fn path_options(
-    policy: nyaterm_files::sftp_transfer_types::SftpDuplicatePolicy,
-    resolver: Option<std::sync::Arc<dyn nyaterm_files::sftp_transfer_types::SftpDuplicateResolver>>,
+    policy: zzclawterm_files::sftp_transfer_types::SftpDuplicatePolicy,
+    resolver: Option<std::sync::Arc<dyn zzclawterm_files::sftp_transfer_types::SftpDuplicateResolver>>,
     transfer: SftpTransferOptions,
-) -> nyaterm_files::sftp_transfer_types::SftpPathTransferOptions {
-    nyaterm_files::sftp_transfer_types::SftpPathTransferOptions::new(policy, resolver, transfer)
+) -> zzclawterm_files::sftp_transfer_types::SftpPathTransferOptions {
+    zzclawterm_files::sftp_transfer_types::SftpPathTransferOptions::new(policy, resolver, transfer)
         .with_staging_permissions(|path| {
             #[cfg(windows)]
             {

@@ -1,5 +1,5 @@
 //! Download/preparation outcomes carried unchanged across background job boundaries.
-use nyaterm_core::updater::UpdaterError;
+use zzclawterm_core::updater::UpdaterError;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum UpdatePackageProblem {

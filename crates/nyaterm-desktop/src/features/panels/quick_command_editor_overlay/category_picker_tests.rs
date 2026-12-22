@@ -3,9 +3,9 @@ use gpui::{
     Keystroke, Modifiers, ParentElement as _, Render, Styled as _, TestAppContext,
     VisualTestContext, Window, div, px,
 };
-use nyaterm_core::{AppRuntime, QuickCommandCategory, QuickCommandsConfig, RuntimeMode};
-use nyaterm_store::StoreDomain;
-use nyaterm_ui::{NyaInputState, nya_root};
+use zzclawterm_core::{AppRuntime, QuickCommandCategory, QuickCommandsConfig, RuntimeMode};
+use zzclawterm_store::StoreDomain;
+use zzclawterm_ui::{NyaInputState, nya_root};
 
 use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
 use crate::features::NyaTermApp;
@@ -154,7 +154,7 @@ fn assert_picker_closed_without_save(app: &Entity<NyaTermApp>, cx: &mut VisualTe
 #[test]
 fn category_enter_selects_existing_and_empty_search_without_saving_in_both_surfaces() {
     for native in [false, true] {
-        let root = TestConfigDir::new("nyaterm-category-enter-existing");
+        let root = TestConfigDir::new("zzclawterm-category-enter-existing");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let (app, cx) = hosted_editor(&mut cx, &root, native, vec![category("TEST123", 0)]);
@@ -192,7 +192,7 @@ fn category_enter_selects_existing_and_empty_search_without_saving_in_both_surfa
 #[test]
 fn category_modified_enter_never_selects_creates_or_saves_in_both_surfaces() {
     for native in [false, true] {
-        let root = TestConfigDir::new("nyaterm-category-modified-enter");
+        let root = TestConfigDir::new("zzclawterm-category-modified-enter");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let (app, cx) = hosted_editor(&mut cx, &root, native, vec![category("TEST123", 0)]);
@@ -225,7 +225,7 @@ fn category_modified_enter_never_selects_creates_or_saves_in_both_surfaces() {
 #[test]
 fn category_navigation_and_click_share_creation_draft_and_escape_preserves_it() {
     for native in [false, true] {
-        let root = TestConfigDir::new("nyaterm-category-create-draft");
+        let root = TestConfigDir::new("zzclawterm-category-create-draft");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let (app, cx) = hosted_editor(&mut cx, &root, native, vec![category("TEST123", 0)]);
@@ -267,7 +267,7 @@ fn category_navigation_and_click_share_creation_draft_and_escape_preserves_it() 
 #[test]
 fn category_ime_confirmation_does_not_create_or_save_before_a_separate_enter() {
     for native in [false, true] {
-        let root = TestConfigDir::new("nyaterm-category-ime");
+        let root = TestConfigDir::new("zzclawterm-category-ime");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let (app, cx) = hosted_editor(&mut cx, &root, native, Vec::new());
@@ -375,7 +375,7 @@ fn category_ime_confirmation_does_not_create_or_save_before_a_separate_enter() {
 #[test]
 fn category_keyboard_navigation_scrolls_and_mouse_hover_updates_the_highlight() {
     for native in [false, true] {
-        let root = TestConfigDir::new("nyaterm-category-scroll");
+        let root = TestConfigDir::new("zzclawterm-category-scroll");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let categories = (0..20)
@@ -421,7 +421,7 @@ fn category_keyboard_navigation_scrolls_and_mouse_hover_updates_the_highlight() 
 #[test]
 fn category_creation_persists_once_only_after_explicit_editor_save() {
     for native in [false, true] {
-        let root = TestConfigDir::new("nyaterm-category-save");
+        let root = TestConfigDir::new("zzclawterm-category-save");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let (app, cx) = hosted_editor(&mut cx, &root, native, Vec::new());
@@ -448,7 +448,7 @@ fn category_creation_persists_once_only_after_explicit_editor_save() {
 #[test]
 fn shortcut_recording_appends_deduplicates_and_cancels_without_submitting_the_editor() {
     for native in [false, true] {
-        let root = TestConfigDir::new("nyaterm-quick-shortcut");
+        let root = TestConfigDir::new("zzclawterm-quick-shortcut");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let (app, cx) = hosted_editor(&mut cx, &root, native, vec![]);

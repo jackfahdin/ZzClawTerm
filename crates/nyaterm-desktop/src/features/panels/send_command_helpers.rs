@@ -1,5 +1,5 @@
 use gpui::{IntoElement, SharedString, Stateful, div, prelude::*, px};
-use nyaterm_ui::NyaTooltip;
+use zzclawterm_ui::NyaTooltip;
 
 pub(super) fn send_command_control_group(
     _palette: crate::theme::ThemePalette,

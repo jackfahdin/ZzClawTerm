@@ -182,7 +182,7 @@ impl NyaTermApp {
         text: String,
         cx: &mut Context<Self>,
     ) -> bool {
-        use nyaterm_ui::notification::NyaNotificationKind;
+        use zzclawterm_ui::notification::NyaNotificationKind;
         use rust_i18n::t;
 
         // Preserve whitespace and never include clipboard contents in feedback.
@@ -213,7 +213,7 @@ impl NyaTermApp {
     pub(in crate::features) fn notify_operation(
         &self,
         key: impl Into<gpui::SharedString>,
-        kind: nyaterm_ui::notification::NyaNotificationKind,
+        kind: zzclawterm_ui::notification::NyaNotificationKind,
         message: String,
         cx: &mut Context<Self>,
     ) {
@@ -226,7 +226,7 @@ impl NyaTermApp {
     pub(in crate::features) fn notify_background_operation(
         &self,
         key: impl Into<gpui::SharedString>,
-        kind: nyaterm_ui::notification::NyaNotificationKind,
+        kind: zzclawterm_ui::notification::NyaNotificationKind,
         message: String,
         cx: &mut Context<Self>,
     ) {
@@ -243,7 +243,7 @@ impl NyaTermApp {
         &self,
         target: Option<gpui::AnyWindowHandle>,
         key: impl Into<gpui::SharedString>,
-        kind: nyaterm_ui::notification::NyaNotificationKind,
+        kind: zzclawterm_ui::notification::NyaNotificationKind,
         message: String,
         cx: &mut Context<Self>,
     ) {
@@ -251,7 +251,7 @@ impl NyaTermApp {
         if let Some(target) = target {
             cx.defer(move |cx| {
                 let _ = target.update(cx, |_, window, cx| {
-                    use nyaterm_ui::notification::NyaNotificationWindowExt as _;
+                    use zzclawterm_ui::notification::NyaNotificationWindowExt as _;
                     window.notify_operation(key, kind, message, cx);
                 });
             });
@@ -301,7 +301,7 @@ impl NyaTermApp {
 
     pub(crate) fn start_after_window_open(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.shell.capture_renderer(window);
-        if let Some(handle) = window.window_handle().downcast::<nyaterm_ui::NyaRoot>() {
+        if let Some(handle) = window.window_handle().downcast::<zzclawterm_ui::NyaRoot>() {
             self.shell.remember_main_window(handle);
         }
         self.sync_native_window_material(cx);
@@ -488,7 +488,7 @@ impl NyaTermApp {
             (self.settings.summary().background_image_opacity.min(100) as f32) / 100.0;
         let wallpaper_fit = self.settings.summary().background_image_fit.clone();
         let root = self
-            .workspace_pointer_boundary("nyaterm-root", cx)
+            .workspace_pointer_boundary("zzclawterm-root", cx)
             .key_context(crate::shortcuts::WORKSPACE_KEY_CONTEXT)
             .size_full()
             .relative()
@@ -1167,7 +1167,7 @@ impl NyaTermApp {
                 this.child(regional_overlay_layer(
                     "command-suggestions",
                     self.command_suggestions_overlay(
-                        nyaterm_ui::overlay::window_overlay_bounds(window),
+                        zzclawterm_ui::overlay::window_overlay_bounds(window),
                         cx,
                     ),
                 ))
@@ -1176,7 +1176,7 @@ impl NyaTermApp {
                 this.child(regional_overlay_layer(
                     "credential-suggestions",
                     self.credential_suggestions_overlay(
-                        nyaterm_ui::overlay::window_overlay_bounds(window),
+                        zzclawterm_ui::overlay::window_overlay_bounds(window),
                         cx,
                     ),
                 ))
@@ -1341,7 +1341,7 @@ impl NyaTermApp {
                     .on_click(|_, _, cx| cx.stop_propagation())
                     .child(
                         div()
-                            .text_size(nyaterm_ui::typography::UI_TITLE_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_TITLE_REMS)
                             .text_color(rgb(palette.danger))
                             .child(t!("ai.fullAccess.confirmTitle")),
                     )
@@ -1543,7 +1543,7 @@ fn floating_panel_layer(present_above_native: bool, panel: AnyElement) -> AnyEle
     // Keep that priority: this panel paints after them, its nested resize handle
     // paints after the panel, and app overlays at priority 1 remain above both.
     let panel = if present_above_native {
-        nyaterm_ui::nya_region_overlay(panel).into_any_element()
+        zzclawterm_ui::nya_region_overlay(panel).into_any_element()
     } else {
         panel
     };
@@ -1580,7 +1580,7 @@ fn fit_wallpaper_tile_size(viewport: (f32, f32), intrinsic: (f32, f32)) -> (f32,
 
 impl Render for NyaTermApp {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        nyaterm_ui::sizing::publish_window_metrics(window, self.effective_ui_metrics(), cx);
+        zzclawterm_ui::sizing::publish_window_metrics(window, self.effective_ui_metrics(), cx);
         self.reconcile_spice_pointer(window, cx);
         self.schedule_browser_surface_sync(window, cx);
         self.sync_android_visibility(window, cx);
@@ -1680,8 +1680,8 @@ mod tests {
         AppContext as _, IntoElement, ParentElement as _, Render, Styled as _, TestAppContext,
         VisualTestContext, div,
     };
-    use nyaterm_core::{AiExecutionProfile, AppRuntime, RuntimeMode, uuid};
-    use nyaterm_transport::LocalSessionConfig;
+    use zzclawterm_core::{AiExecutionProfile, AppRuntime, RuntimeMode, uuid};
+    use zzclawterm_transport::LocalSessionConfig;
 
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
     use crate::models::{SessionLaunchConfig, SessionRuntimeMetadata, TabDockEdge, TabDockZone};
@@ -1720,8 +1720,8 @@ mod tests {
     fn a_dock_preview_hides_the_native_surface_under_it() {
         use crate::features::test_support::app_with_visible_local_session;
         use crate::models::TabDockZone;
-        use nyaterm_core::test_support::TestTempDir;
-        let root = TestTempDir::new("nyaterm-dock-preview-overlay");
+        use zzclawterm_core::test_support::TestTempDir;
+        let root = TestTempDir::new("zzclawterm-dock-preview-overlay");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "local");
@@ -1747,8 +1747,8 @@ mod tests {
         use crate::features::test_support::{
             app_with_visible_local_session, session_focus_test_window,
         };
-        use nyaterm_core::test_support::TestTempDir;
-        let root = TestTempDir::new("nyaterm-paste-overlay-snapshot");
+        use zzclawterm_core::test_support::TestTempDir;
+        let root = TestTempDir::new("zzclawterm-paste-overlay-snapshot");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "local");
@@ -1779,12 +1779,12 @@ mod tests {
     fn overlay_snapshot_keeps_native_hidden_until_all_layers_close() {
         use crate::features::test_support::app_with_visible_local_session;
         use crate::models::{TransferBrowserUploadMenuState, TransferExternalSyncPromptState};
-        use nyaterm_core::test_support::TestTempDir;
-        let root = TestTempDir::new("nyaterm-overlay-snapshot");
+        use zzclawterm_core::test_support::TestTempDir;
+        let root = TestTempDir::new("zzclawterm-overlay-snapshot");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "local");
-        let other_root = TestTempDir::new("nyaterm-other-window-overlay-snapshot");
+        let other_root = TestTempDir::new("zzclawterm-other-window-overlay-snapshot");
         let other = app_with_visible_local_session(&mut cx, other_root.path(), "other");
         app.update(&mut cx, |app, cx| {
             assert!(!app.root_overlay_visibility(cx).obscures_native_surface());
@@ -1839,7 +1839,7 @@ mod tests {
     /// two parallel fixtures share one settings database on Windows.
     fn modal_predicate_app(cx: &mut TestAppContext) -> gpui::Entity<super::NyaTermApp> {
         let root = std::env::temp_dir().join(format!(
-            "nyaterm-modal-predicate-{}-{}",
+            "zzclawterm-modal-predicate-{}-{}",
             std::process::id(),
             uuid()
         ));
@@ -1894,7 +1894,7 @@ mod tests {
     fn networktools_config_window_controls_modal_scrim_through_its_lifecycle(
         cx: &mut TestAppContext,
     ) {
-        use nyaterm_transport::networktools::NetworkToolKind;
+        use zzclawterm_transport::networktools::NetworkToolKind;
 
         let app = modal_predicate_app(cx);
         let kind = NetworkToolKind::Tftp;
@@ -1935,7 +1935,7 @@ mod tests {
 
     fn root_render_benchmark_dir() -> PathBuf {
         std::env::temp_dir().join(format!(
-            "nyaterm-root-render-benchmark-{}-{}",
+            "zzclawterm-root-render-benchmark-{}-{}",
             std::process::id(),
             uuid()
         ))
@@ -2078,7 +2078,7 @@ mod tests {
     #[ignore = "performance benchmark; run manually with --ignored --nocapture"]
     fn root_render_hundred_sessions_eight_terminal_leaves_benchmark() {
         std::thread::Builder::new()
-            .name("nyaterm-root-render-benchmark".to_string())
+            .name("zzclawterm-root-render-benchmark".to_string())
             .stack_size(16 * 1024 * 1024)
             .spawn(|| {
                 let mut cx = TestAppContext::single();

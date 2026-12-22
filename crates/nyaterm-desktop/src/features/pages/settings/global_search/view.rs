@@ -9,7 +9,7 @@ use gpui::{
     AnyElement, App, Context, Focusable as _, IntoElement, RenderOnce, WeakEntity, Window, canvas,
     div, prelude::*, px, rgb, rgba,
 };
-use nyaterm_ui::{NyaButton, NyaButtonVariant, NyaSearchInput};
+use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaSearchInput};
 use rust_i18n::t;
 use std::time::Duration;
 
@@ -71,7 +71,7 @@ impl RenderOnce for SearchAnchor {
             .when_some(notice, |el, label| {
                 el.child(
                     div()
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .text_color(rgb(palette.text_muted))
                         .pb_2()
                         .child(t!("settings.globalSearch.revealHint", name = label)),
@@ -256,13 +256,13 @@ impl SettingsPanel {
                     }))
                     .child(
                         div()
-                            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                             .text_color(rgb(palette.text_muted))
                             .child(entry.path.clone()),
                     )
                     .child(
                         div()
-                            .text_size(nyaterm_ui::typography::UI_BODY_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_BODY_REMS)
                             .text_color(rgb(palette.text))
                             .child(entry.label.clone()),
                     )
@@ -270,7 +270,7 @@ impl SettingsPanel {
                         row.child(
                             div()
                                 .mt_1()
-                                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                 .text_color(rgb(palette.text_muted))
                                 .child(entry.description.clone()),
                         )
@@ -282,7 +282,7 @@ impl SettingsPanel {
 
     pub(in crate::features) fn reveal_action_layout(
         &mut self,
-        surface: nyaterm_core::models::settings::action_layout::ActionSurface,
+        surface: zzclawterm_core::models::settings::action_layout::ActionSurface,
         cx: &mut Context<Self>,
     ) {
         self.clear_global_search(cx);
@@ -348,7 +348,7 @@ impl SettingsPanel {
             label: entry.label,
         });
         if entry.id.tab == SettingsTab::Interaction {
-            for surface in nyaterm_core::models::settings::action_layout::ActionSurface::ALL {
+            for surface in zzclawterm_core::models::settings::action_layout::ActionSurface::ALL {
                 if entry.id.key == surface.settings_key() {
                     self.action_layout_expanded = Some(surface);
                 }
@@ -427,7 +427,7 @@ impl NyaTermApp {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> bool {
-        use nyaterm_ui::NyaDialogWindowExt as _;
+        use zzclawterm_ui::NyaDialogWindowExt as _;
         let key = &event.keystroke;
         let primary = if cfg!(target_os = "macos") {
             key.modifiers.platform && !key.modifiers.control

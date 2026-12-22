@@ -1,8 +1,8 @@
 use gpui::{IntoElement, SharedString, div, img, prelude::*, px, rgb};
-use nyaterm_preview::delimited::PreviewDelimited;
-use nyaterm_ui::markdown::{NyaMarkdown, NyaMarkdownImagePolicy};
-use nyaterm_ui::text::{NyaTextState, NyaTextStyle};
-use nyaterm_ui::{NyaScrollable, ThemePalette};
+use zzclawterm_preview::delimited::PreviewDelimited;
+use zzclawterm_ui::markdown::{NyaMarkdown, NyaMarkdownImagePolicy};
+use zzclawterm_ui::text::{NyaTextState, NyaTextStyle};
+use zzclawterm_ui::{NyaScrollable, ThemePalette};
 use rust_i18n::t;
 pub const PDF_MIN_ZOOM: f32 = 0.5;
 pub const PDF_MAX_ZOOM: f32 = 3.0;
@@ -32,7 +32,7 @@ pub fn session_badge_element(palette: ThemePalette, session: &str) -> gpui::AnyE
 }
 
 pub fn format_size_and_time(size: Option<u64>, modified_at: Option<u32>) -> String {
-    let size = nyaterm_ui::presentation::format_file_size(size);
+    let size = zzclawterm_ui::presentation::format_file_size(size);
     let time = crate::formatting::format_sftp_modified(modified_at);
     match (size.is_empty(), time == "-") {
         (true, true) => String::new(),
@@ -76,7 +76,7 @@ pub fn delimited_row(
                 .py_1()
                 .border_r_1()
                 .border_color(rgb(palette.surface_elevated))
-                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .text_color(rgb(palette.text))
                 .child(cell),
         );
@@ -126,7 +126,7 @@ pub fn json_body(
                 .bg(rgb(palette.surface_elevated))
                 .border_b_1()
                 .border_color(rgb(palette.danger))
-                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .text_color(rgb(palette.danger))
                 .child(t!("filePreview.jsonInvalid", error = error).to_string()),
         );
@@ -146,7 +146,7 @@ pub fn markdown_body(
         .size_full()
         .overflow_y_scrollbar()
         .p_4()
-        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
         .line_height(gpui::rems(1.125))
         .child(
             NyaMarkdown::from_state(text)
@@ -225,7 +225,7 @@ pub fn fitted_dimensions(width: u32, height: u32, zoom: f32, fit_to_window: bool
 #[cfg(test)]
 mod delimited_tests {
     use super::delimited_headers;
-    use nyaterm_preview::delimited::PreviewDelimited;
+    use zzclawterm_preview::delimited::PreviewDelimited;
 
     #[test]
     fn headers_preserve_empty_ragged_and_synthesized_labels() {

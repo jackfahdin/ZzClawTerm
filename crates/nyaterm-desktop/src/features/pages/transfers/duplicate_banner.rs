@@ -13,8 +13,8 @@ use crate::theme::ThemePalette;
 use gpui::{
     Context, FocusHandle, IntoElement, Render, Subscription, Window, div, prelude::*, px, rgb,
 };
-use nyaterm_files::sftp_transfer_types::SftpDuplicateDecision;
-use nyaterm_ui::{NyaDialogWindowExt as _, NyaDropdownMenu, NyaMenuItem};
+use zzclawterm_files::sftp_transfer_types::SftpDuplicateDecision;
+use zzclawterm_ui::{NyaDialogWindowExt as _, NyaDropdownMenu, NyaMenuItem};
 use rust_i18n::t;
 
 struct DuplicatePromptDialogContent {
@@ -196,7 +196,7 @@ impl Render for DuplicatePromptDialogContent {
                     .px_2()
                     .py_1()
                     .font_family(crate::features::shell::gpui_code_font_family())
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .text_color(rgb(self.palette.text_muted))
                     .child(self.prompt.request.target_path.clone()),
             )

@@ -1,9 +1,9 @@
 use crate::models::{TransferJobEvent, TransferJobOutput, TransferJobResult};
 use futures::channel::mpsc::UnboundedSender;
 use gpui::PromisedFileProvider;
-use nyaterm_files::file_browser::WeakFileBrowserService;
-use nyaterm_files::sftp::{SftpFileEntry, SftpTransferControl};
-use nyaterm_files::sftp_transfer_types::{SftpPathTransferOptions, SftpTransferOptions};
+use zzclawterm_files::file_browser::WeakFileBrowserService;
+use zzclawterm_files::sftp::{SftpFileEntry, SftpTransferControl};
+use zzclawterm_files::sftp_transfer_types::{SftpPathTransferOptions, SftpTransferOptions};
 use std::{io, path::Path, sync::Arc};
 
 pub(super) struct RemoteDownloadProvider {
@@ -11,7 +11,7 @@ pub(super) struct RemoteDownloadProvider {
     service: WeakFileBrowserService,
     entry: SftpFileEntry,
     options: SftpPathTransferOptions,
-    _lifetime: Arc<nyaterm_files::drag_export::DragSourceLifetime>,
+    _lifetime: Arc<zzclawterm_files::drag_export::DragSourceLifetime>,
     sender: UnboundedSender<TransferJobResult>,
     control: SftpTransferControl,
 }
@@ -23,7 +23,7 @@ impl RemoteDownloadProvider {
         options: SftpTransferOptions,
         sender: UnboundedSender<TransferJobResult>,
         control: SftpTransferControl,
-        lifetime: Arc<nyaterm_files::drag_export::DragSourceLifetime>,
+        lifetime: Arc<zzclawterm_files::drag_export::DragSourceLifetime>,
     ) -> Self {
         Self {
             session_id,
@@ -41,7 +41,7 @@ impl PromisedFileProvider for RemoteDownloadProvider {
         let control = self.control.child();
         let path_options = self.options.clone();
         let remote_path = self.entry.remote_path();
-        let id = format!("drag-download-{}", nyaterm_core::uuid());
+        let id = format!("drag-download-{}", zzclawterm_core::uuid());
         let send = |event| {
             let _ = self.sender.unbounded_send(TransferJobResult {
                 id: id.clone(),
@@ -68,22 +68,22 @@ impl PromisedFileProvider for RemoteDownloadProvider {
                 control.check_cancelled()?;
                 let service = self.service.upgrade().ok_or_else(|| {
                     anyhow::Error::new(
-                        nyaterm_files::file_browser::FileTransferEntryError::Unavailable,
+                        zzclawterm_files::file_browser::FileTransferEntryError::Unavailable,
                     )
                 })?;
                 let name = target.file_name().and_then(|name| name.to_str()).ok_or(
-                    nyaterm_files::file_browser::FileTransferEntryError::InvalidDestination,
+                    zzclawterm_files::file_browser::FileTransferEntryError::InvalidDestination,
                 )?;
-                nyaterm_files::download_path::validate_name(name).map_err(|_| {
-                    nyaterm_files::file_browser::FileTransferEntryError::InvalidDestination
+                zzclawterm_files::download_path::validate_name(name).map_err(|_| {
+                    zzclawterm_files::file_browser::FileTransferEntryError::InvalidDestination
                 })?;
-                if matches!(service, nyaterm_files::file_browser::FileBrowserService::Adb(_) | nyaterm_files::file_browser::FileBrowserService::Ftp(_))
+                if matches!(service, zzclawterm_files::file_browser::FileBrowserService::Adb(_) | zzclawterm_files::file_browser::FileBrowserService::Ftp(_))
                     && self.entry.is_directory()
                 {
                     // Finder requests the promise on a worker. Validate the same
                     // inventory limits and representable names as virtual exports
                     // before creating anything in its negotiated destination.
-                    nyaterm_files::drag_export::tree::enumerate_file_browser_drag_with_root_controls(
+                    zzclawterm_files::drag_export::tree::enumerate_file_browser_drag_with_root_controls(
                         &service,
                         vec![self.entry.clone()],
                         &control,
@@ -103,7 +103,7 @@ impl PromisedFileProvider for RemoteDownloadProvider {
                 )?;
                 anyhow::ensure!(
                     !summary.skipped,
-                    nyaterm_files::file_browser::FileTransferEntryError::TargetExists
+                    zzclawterm_files::file_browser::FileTransferEntryError::TargetExists
                 );
                 Ok(summary)
             }))
@@ -146,16 +146,16 @@ mod tests {
     use crate::features::android::labels::file_error_code;
     use crate::models::TransferJobEvent;
     use gpui::PromisedFileProvider as _;
-    use nyaterm_files::adb::AdbFileService;
-    use nyaterm_files::drag_export::DragSourceLifetime;
-    use nyaterm_files::file_browser::FileBrowserService;
-    use nyaterm_files::sftp::{SftpFileEntry, SftpFileType, SftpTransferControl};
+    use zzclawterm_files::adb::AdbFileService;
+    use zzclawterm_files::drag_export::DragSourceLifetime;
+    use zzclawterm_files::file_browser::FileBrowserService;
+    use zzclawterm_files::sftp::{SftpFileEntry, SftpFileType, SftpTransferControl};
     use std::sync::Arc;
 
     #[test]
     fn cancelled_file_promises_create_a_terminal_task_without_fetching_content() {
         let service = FileBrowserService::Adb(Arc::new(AdbFileService::new(
-            nyaterm_android::adb::client::DeviceBinding {
+            zzclawterm_android::adb::client::DeviceBinding {
                 server: "127.0.0.1:1".parse().unwrap(),
                 serial: "fixture".into(),
                 transport_id: None,

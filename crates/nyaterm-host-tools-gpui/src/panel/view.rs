@@ -12,11 +12,11 @@ use gpui::{
     AnyElement, App, ClickEvent, Context, FontWeight, IntoElement, SharedString, Window, div, list,
     prelude::*, px, rgb, svg,
 };
-use nyaterm_remote_ops::ports::PortExposure;
-use nyaterm_remote_ops::services::{ServiceAction, ServiceEntry, ServiceStartup, ServiceState};
-use nyaterm_ui::ThemePalette;
-use nyaterm_ui::empty_panel_with_icon;
-use nyaterm_ui::{
+use zzclawterm_remote_ops::ports::PortExposure;
+use zzclawterm_remote_ops::services::{ServiceAction, ServiceEntry, ServiceStartup, ServiceState};
+use zzclawterm_ui::ThemePalette;
+use zzclawterm_ui::empty_panel_with_icon;
+use zzclawterm_ui::{
     NyaButton, NyaButtonVariant, NyaDropdownMenu, NyaInputShell, NyaMenuItem, NyaScrollable,
     NyaSearchInput, NyaSelect, NyaSelectOption, NyaTooltip,
 };
@@ -77,7 +77,7 @@ fn chip(
         } else {
             rgb(palette.surface).alpha(0.0)
         })
-        .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+        .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
         .font_weight(if active {
             FontWeight::MEDIUM
         } else {
@@ -102,7 +102,7 @@ fn badge(code_font_family: &'static str, label: impl Into<SharedString>, color: 
     div()
         .flex_none()
         .font_family(code_font_family)
-        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
         .font_weight(FontWeight(600.))
         .text_color(rgb(color))
         .child(label.into())
@@ -189,7 +189,7 @@ fn guard(
                 .bg(chrome.transparent_surface)
                 .child(
                     div()
-                        .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                         .text_color(rgb(chrome.palette.text_muted))
                         .text_center()
                         .child(error.clone()),
@@ -259,7 +259,7 @@ fn top_rows(
             .child(
                 div()
                     .flex_none()
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .text_color(rgb(palette.text_muted))
                     .child(count),
             )
@@ -296,7 +296,7 @@ fn sudo_banner(
             .bg(rgb(palette.warning).alpha(0.08))
             .child(
                 div()
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .text_color(rgb(palette.text))
                     .child(reason),
             )
@@ -355,7 +355,7 @@ fn status_line(panel: &HostToolsPanel, palette: ThemePalette) -> Option<AnyEleme
     Some(
         div()
             .flex_none()
-            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
             .text_color(rgb(color))
             .truncate()
             .child(text)
@@ -547,7 +547,7 @@ pub(super) fn ports_panel(
         children.push(
             div()
                 .flex_none()
-                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .text_color(rgb(palette.text_dimmed))
                 .child(t!("hostTools.ownersHidden").to_string())
                 .into_any_element(),
@@ -661,7 +661,7 @@ fn port_row(
                 .w(px(58.))
                 .flex_none()
                 .font_family(panel.code_font_family())
-                .text_size(nyaterm_ui::typography::UI_SUBTITLE_REMS)
+                .text_size(zzclawterm_ui::typography::UI_SUBTITLE_REMS)
                 .font_weight(FontWeight::SEMIBOLD)
                 .text_color(rgb(palette.text))
                 .child(entry.port.to_string()),
@@ -675,7 +675,7 @@ fn port_row(
                 .child(
                     div()
                         .truncate()
-                        .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                         .font_weight(FontWeight(600.))
                         .text_color(rgb(if owner_hidden {
                             palette.text_muted
@@ -687,7 +687,7 @@ fn port_row(
                 .child(
                     div()
                         .truncate()
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .text_color(rgb(palette.text_dimmed))
                         .child(detail),
                 ),
@@ -818,7 +818,7 @@ pub(super) fn services_panel(
         children.push(
             div()
                 .flex_none()
-                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .text_color(rgb(palette.text_dimmed))
                 .child(t!("hostTools.partialSupport").to_string())
                 .into_any_element(),
@@ -926,7 +926,7 @@ fn service_row(
                     div()
                         .truncate()
                         .font_family(panel.code_font_family())
-                        .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                         .font_weight(FontWeight::MEDIUM)
                         .text_color(rgb(palette.text))
                         .child(entry.name.clone()),
@@ -934,7 +934,7 @@ fn service_row(
                 .child(
                     div()
                         .truncate()
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .text_color(rgb(palette.text_dimmed))
                         .child(if description.is_empty() {
                             meta.join(" · ")
@@ -986,7 +986,7 @@ fn logs_drawer(
                         .flex_1()
                         .min_w_0()
                         .truncate()
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .font_weight(FontWeight::MEDIUM)
                         .text_color(rgb(palette.text))
                         .child(format!("{} · {}", t!("hostTools.logs"), title)),
@@ -1037,7 +1037,7 @@ fn logs_drawer(
                 .px_2()
                 .py_1()
                 .font_family(panel.code_font_family())
-                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .text_color(rgb(palette.terminal_fg))
                 .children(if loading {
                     vec![SharedString::from(t!("common.loading").to_string())]
@@ -1059,7 +1059,7 @@ fn kv(palette: ThemePalette, label: String, value: impl IntoElement) -> AnyEleme
             div()
                 .w(px(78.))
                 .flex_none()
-                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .text_color(rgb(palette.text_dimmed))
                 .child(label),
         )
@@ -1067,7 +1067,7 @@ fn kv(palette: ThemePalette, label: String, value: impl IntoElement) -> AnyEleme
             div()
                 .flex_1()
                 .min_w_0()
-                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .text_color(rgb(palette.text))
                 .child(value),
         )
@@ -1203,7 +1203,7 @@ pub(super) fn port_menu_items(
     let pid = row.pid;
     let epoch = panel.jobs.epoch;
     let posix = panel.context().is_some_and(|host| {
-        nyaterm_remote_ops::process_control::ProcessControlCapabilities::for_os(host.os)
+        zzclawterm_remote_ops::process_control::ProcessControlCapabilities::for_os(host.os)
             .ensure_signal("TERM")
             .is_ok()
     });
@@ -1379,7 +1379,7 @@ fn port_details_block(panel: &HostToolsPanel, palette: ThemePalette) -> Option<A
     if let Some(error) = loaded.and_then(|state| state.error.as_ref()) {
         body.push(
             div()
-                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .text_color(rgb(palette.danger))
                 .child(error.clone())
                 .into_any_element(),
@@ -1390,7 +1390,7 @@ fn port_details_block(panel: &HostToolsPanel, palette: ThemePalette) -> Option<A
             palette,
             t!("hostTools.detailCommand").to_string(),
             mono(panel.code_font_family(), command.clone())
-                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS),
+                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS),
         ));
     } else if loading {
         body.push(kv(
@@ -1423,7 +1423,7 @@ fn port_details_block(panel: &HostToolsPanel, palette: ThemePalette) -> Option<A
                 )
                 .child(
                     div()
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .text_color(rgb(palette.text_muted))
                         .child(bind_text(address)),
                 ),
@@ -1436,7 +1436,7 @@ fn port_details_block(panel: &HostToolsPanel, palette: ThemePalette) -> Option<A
     ));
     body.push(
         div()
-            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
             .text_color(rgb(exposure_color))
             .child(exposure_text.to_string())
             .into_any_element(),

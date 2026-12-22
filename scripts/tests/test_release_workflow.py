@@ -40,7 +40,7 @@ class ReleaseWorkflowTests(unittest.TestCase):
         self.assertIn('export NYATERM_TEST_MACOS_ARCHIVE=', validation)
         self.assertIn('NyaTerm_${ARTIFACT_VERSION}_macos_${arch}.app.tar.gz', validation)
         self.assertIn(
-            "cargo test -p nyaterm-updater --lib --locked macos_release_archive_validation -- --ignored",
+            "cargo test -p zzclawterm-updater --lib --locked macos_release_archive_validation -- --ignored",
             validation,
         )
 
@@ -54,7 +54,7 @@ class ReleaseWorkflowTests(unittest.TestCase):
         self.assertIn("NYATERM_TEST_PORTABLE_ARCHIVE = (Resolve-Path", validation)
         self.assertIn("NYATERM_TEST_PORTABLE_ARCH =", validation)
         self.assertIn(
-            "cargo test -p nyaterm-updater --lib --locked portable_release_archive_round_trip -- --ignored",
+            "cargo test -p zzclawterm-updater --lib --locked portable_release_archive_round_trip -- --ignored",
             validation,
         )
 
@@ -172,7 +172,7 @@ class ReleaseWorkflowTests(unittest.TestCase):
         focal = WORKFLOW.with_name("linux-focal.yml").read_text()
         self.assertIn("matrix.arch == 'arm64' && 'aarch64-unknown-linux-gnu' || 'x86_64-unknown-linux-gnu'", focal)
         self.assertIn("ubuntu-24.04-arm", focal)
-        self.assertIn('"ARM64", "nyaterm-arm64"', focal)
+        self.assertIn('"ARM64", "zzclawterm-arm64"', focal)
         self.assertIn('--target "$TARGET" --variant glibc231', focal)
         for prefix in ("NyaTerm-linux-", "provenance-linux-"):
             self.assertIn(prefix + "${{ matrix.arch }}-glibc231", focal)

@@ -3,8 +3,8 @@ use crate::types::TerminalHighlightSpan;
 use crate::{resolve_cell_bg, resolve_cell_fg};
 
 pub(super) fn ansi_to_highlight_spans_compiled(
-    ansi: &[nyaterm_terminal::StyledSpan],
-    palette: nyaterm_ui::ThemePalette,
+    ansi: &[zzclawterm_terminal::StyledSpan],
+    palette: zzclawterm_ui::ThemePalette,
     compiled_keyword_rules: &[CompiledKeywordRule],
     bold_default_foreground: bool,
 ) -> Vec<TerminalHighlightSpan> {
@@ -135,7 +135,7 @@ fn push_ansi_segment(
     keyword_color: Option<u32>,
     keyword_bg: Option<u32>,
     bg: Option<u32>,
-    style: nyaterm_terminal::CellStyle,
+    style: zzclawterm_terminal::CellStyle,
 ) {
     if text.is_empty() {
         return;
@@ -158,8 +158,8 @@ mod tests {
     use super::ansi_to_highlight_spans_compiled;
     use crate::keywords::CompiledKeywordRule;
 
-    fn spans(text: &str, style: nyaterm_terminal::CellStyle) -> Vec<nyaterm_terminal::StyledSpan> {
-        vec![nyaterm_terminal::StyledSpan {
+    fn spans(text: &str, style: zzclawterm_terminal::CellStyle) -> Vec<zzclawterm_terminal::StyledSpan> {
+        vec![zzclawterm_terminal::StyledSpan {
             text: text.to_string(),
             style,
         }]
@@ -171,8 +171,8 @@ mod tests {
 
     #[test]
     fn reverse_keyword_overlay_preserves_selected_colors_and_highlights_normal_text() {
-        let palette = nyaterm_ui::theme_palette("github-dark");
-        let mut screen = nyaterm_terminal::TerminalScreen::new(24, 2);
+        let palette = zzclawterm_ui::theme_palette("github-dark");
+        let mut screen = zzclawterm_terminal::TerminalScreen::new(24, 2);
         screen.advance(b"SELECTED\x1b[7mSELECTED\x1b[27mSELECTED");
         let snapshot = screen.snapshot();
         let highlighted = ansi_to_highlight_spans_compiled(
@@ -193,14 +193,14 @@ mod tests {
 
     #[test]
     fn keyword_overlay_splits_default_ansi_span_at_match_boundaries() {
-        let palette = nyaterm_ui::theme_palette("github-dark");
+        let palette = zzclawterm_ui::theme_palette("github-dark");
         let keyword_color = 0xff2244;
         let compiled = compiled("ERROR", keyword_color);
 
         let highlighted = ansi_to_highlight_spans_compiled(
             &spans(
                 "prefix ERROR suffix",
-                nyaterm_terminal::CellStyle::default(),
+                zzclawterm_terminal::CellStyle::default(),
             ),
             palette,
             &compiled,
@@ -219,10 +219,10 @@ mod tests {
 
     #[test]
     fn keyword_overlay_respects_explicit_truecolor_foreground() {
-        let palette = nyaterm_ui::theme_palette("github-dark");
-        let style = nyaterm_terminal::CellStyle {
+        let palette = zzclawterm_ui::theme_palette("github-dark");
+        let style = zzclawterm_terminal::CellStyle {
             fg_rgb: Some(0x112233),
-            ..nyaterm_terminal::CellStyle::default()
+            ..zzclawterm_terminal::CellStyle::default()
         };
         let compiled = compiled("ERROR", 0xff2244);
 
@@ -236,11 +236,11 @@ mod tests {
 
     #[test]
     fn hidden_ansi_text_stays_concealed_from_keyword_overlay() {
-        let palette = nyaterm_ui::theme_palette("github-dark");
-        let style = nyaterm_terminal::CellStyle {
+        let palette = zzclawterm_ui::theme_palette("github-dark");
+        let style = zzclawterm_terminal::CellStyle {
             bg_rgb: Some(0x112233),
             hidden: true,
-            ..nyaterm_terminal::CellStyle::default()
+            ..zzclawterm_terminal::CellStyle::default()
         };
         let compiled = compiled("secret", 0xff2244);
 
@@ -255,12 +255,12 @@ mod tests {
 
     #[test]
     fn keyword_overlay_handles_multibyte_prefixes() {
-        let palette = nyaterm_ui::theme_palette("github-dark");
+        let palette = zzclawterm_ui::theme_palette("github-dark");
         let keyword_color = 0xff2244;
         let compiled = compiled("ERROR", keyword_color);
 
         let highlighted = ansi_to_highlight_spans_compiled(
-            &spans("界 ERROR", nyaterm_terminal::CellStyle::default()),
+            &spans("界 ERROR", zzclawterm_terminal::CellStyle::default()),
             palette,
             &compiled,
             false,

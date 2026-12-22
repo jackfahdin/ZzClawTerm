@@ -97,7 +97,7 @@ class WindowsMsiTests(unittest.TestCase):
                 self.assertTrue(all(Path(node.attrib["Source"]).is_file() for node in files))
                 removed = xml.find(".//w:RemoveFile[@Id='RemoveLegacyActiveXHelper']", ns)
                 self.assertIsNotNone(removed)
-                self.assertEqual(removed.attrib["Name"], "nyaterm-activex-helper.exe")
+                self.assertEqual(removed.attrib["Name"], "zzclawterm-activex-helper.exe")
                 self.assertEqual(removed.attrib["On"], "install")
             self.assertEqual(components[0], components[1])
 
@@ -106,13 +106,13 @@ class WindowsMsiCleanupTests(unittest.TestCase):
     def setUp(self) -> None:
         self.rows = [
             {"FileKey": "RemoveLegacyActiveXHelper", "Component_": "ApplicationComponent",
-             "FileName": "nyaterm-activex-helper.exe", "DirProperty": "INSTALLDIR", "InstallMode": "1"},
+             "FileName": "zzclawterm-activex-helper.exe", "DirProperty": "INSTALLDIR", "InstallMode": "1"},
             {"FileKey": "RemoveStartMenuFolder", "Component_": "ApplicationComponent",
              "FileName": "", "DirProperty": "ApplicationProgramsFolder", "InstallMode": "2"},
         ]
 
     def test_allows_legacy_helper_and_empty_start_menu_cleanup(self) -> None:
-        for name in ("nyaterm-activex-helper.exe", "NYATER~1.EXE|nyaterm-activex-helper.exe"):
+        for name in ("zzclawterm-activex-helper.exe", "NYATER~1.EXE|zzclawterm-activex-helper.exe"):
             for rows in (self.rows, list(reversed(self.rows))):
                 with self.subTest(name=name, order=[row["FileKey"] for row in rows]):
                     self.rows[0]["FileName"] = name
@@ -124,16 +124,16 @@ class WindowsMsiCleanupTests(unittest.TestCase):
                 ("FileKey", "UnexpectedCleanup"), ("Component_", "OtherComponent"),
                 ("DirProperty", "APPDATA"), ("InstallMode", "3"),
                 ("FileName", "*"), ("FileName", "*.exe"), ("FileName", "settings.json"),
-                ("FileName", "../nyaterm-activex-helper.exe"),
-                ("FileName", "*|nyaterm-activex-helper.exe"),
-                ("FileName", "../bad.exe|nyaterm-activex-helper.exe"),
-                ("FileName", "a|b|nyaterm-activex-helper.exe"),
+                ("FileName", "../zzclawterm-activex-helper.exe"),
+                ("FileName", "*|zzclawterm-activex-helper.exe"),
+                ("FileName", "../bad.exe|zzclawterm-activex-helper.exe"),
+                ("FileName", "a|b|zzclawterm-activex-helper.exe"),
             ):
                 changed = copy.deepcopy(self.rows)
                 changed[index][field] = value
                 with self.subTest(rule=index, field=field, value=value), self.assertRaises(RuntimeError):
                     verify_native_package.verify_windows_msi_cleanup(changed, "ApplicationComponent")
-        for index, name in ((0, ""), (1, "nyaterm-activex-helper.exe")):
+        for index, name in ((0, ""), (1, "zzclawterm-activex-helper.exe")):
             changed = copy.deepcopy(self.rows)
             changed[index]["FileName"] = name
             with self.subTest(rule=index, name=name), self.assertRaises(RuntimeError):
@@ -153,7 +153,7 @@ class CompiledWindowsMsiTests(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls) -> None:
-        cls.temporary = tempfile.TemporaryDirectory(prefix="nyaterm-msi-test-")
+        cls.temporary = tempfile.TemporaryDirectory(prefix="zzclawterm-msi-test-")
         cls.addClassCleanup(cls.temporary.cleanup)
         cls.root = Path(cls.temporary.name)
         cls.packages = {}
@@ -228,7 +228,7 @@ class CompiledWindowsMsiTests(unittest.TestCase):
         target = "x86_64-pc-windows-msvc"
         for relative, content, message in (
             ("NyaTerm.exe", fake_pe(0xAA64), "PE machine"),
-            ("nyaterm-mcp.exe", fake_pe(0xAA64), "PE machine"),
+            ("zzclawterm-mcp.exe", fake_pe(0xAA64), "PE machine"),
             ("conpty/x64/conpty.dll", fake_pe(0xAA64), "ConPTY PE machine"),
             ("VERSION", b"2.0.1\n", "installed version"),
         ):

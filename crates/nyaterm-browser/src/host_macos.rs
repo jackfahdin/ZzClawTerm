@@ -68,12 +68,12 @@ const UNEXPECTED_ERROR: &str = "unexpected_error";
 struct Shared {
     events: Arc<EventQueue>,
     credentials: Mutex<Option<(zeroize::Zeroizing<String>, zeroize::Zeroizing<String>)>>,
-    trusted: Mutex<nyaterm_native_protocol::browser::policy::CertificatePolicy>,
+    trusted: Mutex<zzclawterm_native_protocol::browser::policy::CertificatePolicy>,
     allow_invalid_certificates: bool,
     /// The saved connection origin. A challenge from anywhere else is never
     /// answered with the stored secret — the same rule the WebView2 helper
     /// applies, because a rogue frame must not harvest the vault secret.
-    origin: Mutex<Option<nyaterm_native_protocol::browser::policy::Origin>>,
+    origin: Mutex<Option<zzclawterm_native_protocol::browser::policy::Origin>>,
     navigation: AtomicU64,
 }
 
@@ -119,7 +119,7 @@ define_class!(
             handler: &Block<dyn Fn(WKNavigationActionPolicy)>,
         ) {
             let Some(url) = request_url(action).filter(|url| {
-                nyaterm_native_protocol::browser::policy::Origin::parse(url).is_some()
+                zzclawterm_native_protocol::browser::policy::Origin::parse(url).is_some()
             }) else {
                 self.ivars()
                     .shared
@@ -294,7 +294,7 @@ fn map_error(error: &NSError) -> String {
 /// The challenge itself is authoritative, including for frames and redirects.
 fn challenge_origin(
     space: &NSURLProtectionSpace,
-) -> Option<nyaterm_native_protocol::browser::policy::Origin> {
+) -> Option<zzclawterm_native_protocol::browser::policy::Origin> {
     if space.isProxy() {
         return None;
     }
@@ -311,7 +311,7 @@ fn challenge_origin(
     } else {
         format!("{scheme}://{host}:{port}")
     };
-    nyaterm_native_protocol::browser::policy::Origin::parse(&target)
+    zzclawterm_native_protocol::browser::policy::Origin::parse(&target)
 }
 
 /// Answers one authentication challenge, mirroring the WebView2 helper:
@@ -600,7 +600,7 @@ impl AcceleratorWebView {
             })
     }
 
-    fn set_accelerators(&self, keys: Vec<nyaterm_native_protocol::browser::Accelerator>) {
+    fn set_accelerators(&self, keys: Vec<zzclawterm_native_protocol::browser::Accelerator>) {
         self.ivars().accelerators.borrow_mut().replace(keys);
     }
 }
@@ -851,7 +851,7 @@ pub(crate) fn apply(host_pointer: usize, command: BrowserCommand) {
                 host.scale_milli.set(scale_milli);
                 host.webview.setFrame(host.frame(&rect));
                 *shared.origin.lock().unwrap() =
-                    nyaterm_native_protocol::browser::policy::Origin::parse(&origin_url);
+                    zzclawterm_native_protocol::browser::policy::Origin::parse(&origin_url);
                 shared.events.push(BrowserEvent::Ready {
                     protocol: PROTOCOL_VERSION,
                     runtime: "WKWebView".into(),

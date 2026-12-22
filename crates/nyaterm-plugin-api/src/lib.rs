@@ -7,16 +7,16 @@ pub mod host {
 
     pub fn submit(request: &HostRequest) -> Result<u64, String> {
         let bytes = serde_json::to_vec(request).map_err(|_| "Cannot encode host request")?;
-        crate::bindings::nyaterm::plugin::host::submit(&bytes)
+        crate::bindings::zzclawterm::plugin::host::submit(&bytes)
     }
 
     pub fn poll(task: u64) -> Result<TaskEvent, String> {
-        let bytes = crate::bindings::nyaterm::plugin::host::poll(task)?;
+        let bytes = crate::bindings::zzclawterm::plugin::host::poll(task)?;
         serde_json::from_slice(&bytes).map_err(|_| "Invalid host response".into())
     }
 
     pub fn cancel(task: u64) -> Result<(), String> {
-        crate::bindings::nyaterm::plugin::host::cancel(task)
+        crate::bindings::zzclawterm::plugin::host::cancel(task)
     }
 }
 pub mod abi {
@@ -29,7 +29,7 @@ pub mod bindings {
 }
 
 #[cfg(feature = "guest")]
-pub use bindings::nyaterm::plugin::types::{
+pub use bindings::zzclawterm::plugin::types::{
     ActionInput, ActionResult, Argument, CommandDraft, ErrorKind, Identity, PluginError, Value,
     Version,
 };
@@ -58,7 +58,7 @@ macro_rules! register_plugin {
     ($plugin:ty) => {
         #[cfg(target_arch = "wasm32")]
         #[used]
-        #[unsafe(link_section = "nyaterm:plugin-api")]
+        #[unsafe(link_section = "zzclawterm:plugin-api")]
         static NYATERM_PLUGIN_API_VERSION: [u8; $crate::abi::API_VERSION_BYTES.len()] =
             $crate::abi::API_VERSION_BYTES;
 
@@ -87,7 +87,7 @@ mod tests {
 
     #[test]
     fn sdk_version_and_marker_match_the_wit_package() {
-        let declaration = format!("package nyaterm:plugin@{};", abi::API_VERSION_TEXT);
+        let declaration = format!("package zzclawterm:plugin@{};", abi::API_VERSION_TEXT);
         assert!(
             include_str!("../wit/plugin.wit")
                 .lines()

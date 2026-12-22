@@ -2,7 +2,7 @@ use gpui::{App, Context, KeyDownEvent};
 
 use crate::features::NyaTermApp;
 use crate::features::commands::state::quick_command_variable_input_id;
-use nyaterm_core::quick_command_script::variables::substitute_quick_command_variables;
+use zzclawterm_core::quick_command_script::variables::substitute_quick_command_variables;
 
 impl NyaTermApp {
     /// Adopt text already shown by the prompt's retained input fields.

@@ -3,7 +3,7 @@ use std::time::{Duration, Instant};
 use gpui::{
     AppContext as _, Context, Modifiers, Render, TestAppContext, VisualTestContext, Window, div,
 };
-use nyaterm_ui::{NyaDialogWindowExt as _, nya_root};
+use zzclawterm_ui::{NyaDialogWindowExt as _, nya_root};
 
 use crate::features::test_support::app_with_visible_local_session;
 use crate::models::NetworkTab;
@@ -27,7 +27,7 @@ fn draw(cx: &mut VisualTestContext) {
 #[test]
 fn network_group_dialog_focuses_name_and_closes_after_one_save() {
     for tab in [NetworkTab::Tunnels, NetworkTab::Proxies] {
-        let root = TestConfigDir::new("nyaterm-network-group-dialog");
+        let root = TestConfigDir::new("zzclawterm-network-group-dialog");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "network-group");

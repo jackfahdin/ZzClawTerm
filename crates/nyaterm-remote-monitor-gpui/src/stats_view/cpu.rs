@@ -1,7 +1,7 @@
 use gpui::{Context, FontWeight, IntoElement, div, prelude::*, rgb};
-use nyaterm_remote_ops::stats::RemoteStats;
-use nyaterm_ui::ThemePalette;
-use nyaterm_ui::presentation::resource_progress_bar;
+use zzclawterm_remote_ops::stats::RemoteStats;
+use zzclawterm_ui::ThemePalette;
+use zzclawterm_ui::presentation::resource_progress_bar;
 use rust_i18n::t;
 
 use super::history_chart::{TimeAxis, percent_chart};
@@ -13,7 +13,7 @@ use super::{
 use crate::actions::RemoteMonitorAction;
 use crate::panels::RemoteMonitorPanel;
 use crate::presentation::StatsPresentationState;
-use nyaterm_ui::presentation::gpui_code_font_family;
+use zzclawterm_ui::presentation::gpui_code_font_family;
 
 pub(super) fn card(
     palette: ThemePalette,
@@ -94,14 +94,14 @@ pub(super) fn card(
                                         .gap_2()
                                         .child(
                                             div()
-                                                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                                 .text_color(rgb(palette.text_muted))
                                                 .child(cpu_average_label),
                                         )
                                         .child(
                                             div()
                                                 .font_family(gpui_code_font_family())
-                                                .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+                                                .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                                                 .font_weight(FontWeight::MEDIUM)
                                                 .text_color(usage_color(
                                                     palette,
@@ -118,9 +118,9 @@ pub(super) fn card(
                                     div()
                                         .text_right()
                                         .font_family(
-                                            nyaterm_ui::presentation::gpui_code_font_family(),
+                                            zzclawterm_ui::presentation::gpui_code_font_family(),
                                         )
-                                        .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                                        .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                                         .text_color(rgb(palette.text_dimmed))
                                         .child(if cpu_usage.is_some() {
                                             format!("{}C", stats.cpu.cores)

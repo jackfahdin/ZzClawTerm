@@ -3,7 +3,7 @@ mod redirection;
 pub(super) mod resize;
 pub(super) mod spice;
 use frame_source::RemoteDesktopFrameSource;
-use nyaterm_remote_desktop::presentation::{RdpPresentationConfig, VncPresentationConfig};
+use zzclawterm_remote_desktop::presentation::{RdpPresentationConfig, VncPresentationConfig};
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -17,25 +17,25 @@ use gpui::{
     Subscription, Window,
 };
 #[cfg(windows)]
-use nyaterm_remote_desktop::RdpSessionConfig;
-use nyaterm_remote_desktop::{
+use zzclawterm_remote_desktop::RdpSessionConfig;
+use zzclawterm_remote_desktop::{
     CertificatePromptReason, ClipboardTracker, CursorPosition, CursorShape, KeyMapper,
     RdpCapability, RdpCertificateRequest, RdpDisplayMetrics, RdpError, RdpErrorKind,
     RdpServerCapabilities, RdpSessionManager, RemoteDesktopError, RemoteDesktopViewState,
     VncServerCapabilities, VncSessionManager,
 };
-use nyaterm_transport::SessionKind;
+use zzclawterm_transport::SessionKind;
 
 pub(in crate::features) struct RemoteDesktopFeatureState {
     pub(super) activity: crate::features::system_shutdown::ActivitySignal,
     pub(super) helper_launches: HashMap<String, String>,
     pub(in crate::features) routes:
-        HashMap<String, Arc<nyaterm_transport::network_route::NetworkRoute>>,
+        HashMap<String, Arc<zzclawterm_transport::network_route::NetworkRoute>>,
     pub(super) manager: Arc<RdpSessionManager>,
     pub(super) vnc_manager: Arc<VncSessionManager>,
-    pub(super) spice_manager: Arc<nyaterm_remote_desktop::spice::session::SpiceSessionManager>,
+    pub(super) spice_manager: Arc<zzclawterm_remote_desktop::spice::session::SpiceSessionManager>,
     pub(super) spice_routes:
-        HashMap<String, Vec<Arc<nyaterm_transport::network_route::NetworkRoute>>>,
+        HashMap<String, Vec<Arc<zzclawterm_transport::network_route::NetworkRoute>>>,
     pub(super) sessions: HashMap<String, RemoteDesktopSessionState>,
     pub(super) focus: FocusHandle,
     pub(in crate::features) restore_pending: Option<String>,
@@ -47,7 +47,7 @@ pub(in crate::features) struct RemoteDesktopFeatureState {
     pub(super) fullscreen_session: Option<String>,
     /// Handle of the detached fullscreen window hosting `fullscreen_session`.
     /// `None` while the session renders in the normal workspace pane.
-    pub(super) fullscreen_window: Option<nyaterm_ui::NyaWindowHandle>,
+    pub(super) fullscreen_window: Option<zzclawterm_ui::NyaWindowHandle>,
     pub(super) drain_cursor: usize,
     pub(super) clipboard_worker: Option<super::runtime::clipboard::ClipboardWorker>,
     pub(super) last_clipboard_poll: Option<Instant>,
@@ -120,7 +120,7 @@ pub(super) struct RemoteDesktopSessionState {
     pub(super) activity: crate::features::system_shutdown::ActivitySignal,
     pub(super) spice: Option<spice::SpiceViewState>,
     pub(super) start_token: String,
-    pub(super) start_attempt: nyaterm_transport::connection_attempt::ConnectionAttempt,
+    pub(super) start_attempt: zzclawterm_transport::connection_attempt::ConnectionAttempt,
     pub(super) state: RemoteDesktopViewState,
     pub(super) framebuffer: Option<RemoteDesktopFrameSource>,
     pub(super) texture: Option<DynamicTexture>,
@@ -136,7 +136,7 @@ pub(super) struct RemoteDesktopSessionState {
     pub(super) certificate_request: Option<RdpCertificatePrompt>,
     pub(super) redirection: redirection::RdpRedirectState,
     pub(super) vnc_key_request:
-        Option<(nyaterm_remote_desktop::VncServerKeyRequest, Option<String>)>,
+        Option<(zzclawterm_remote_desktop::VncServerKeyRequest, Option<String>)>,
     pub(super) vnc_trust_previous: Option<String>,
     pub(super) error: Option<RemoteDesktopError>,
     /// Whether the raw protocol detail is expanded in the connection-failed view.
@@ -183,7 +183,7 @@ pub(super) struct RemoteDesktopSessionState {
     #[cfg(windows)]
     pub(super) native_rdp_config: Option<RdpSessionConfig>,
     #[cfg(windows)]
-    pub(super) native_rdp: Option<nyaterm_windows_rdp::NativeRdpControl>,
+    pub(super) native_rdp: Option<zzclawterm_windows_rdp::NativeRdpControl>,
     /// The ActiveX transport connected and the remote surface is operable.
     /// Servers such as xrdp finish the login inside the remote session and
     /// never report OnLoginComplete, so this arrives without a `Connected`
@@ -208,7 +208,7 @@ impl Default for RemoteDesktopSessionState {
         Self {
             activity: Default::default(),
             spice: None,
-            start_token: nyaterm_core::uuid(),
+            start_token: zzclawterm_core::uuid(),
             start_attempt: Default::default(),
             state: RemoteDesktopViewState::Connecting,
             framebuffer: None,
@@ -332,7 +332,7 @@ impl RemoteDesktopFeatureState {
     #[cfg(windows)]
     pub(in crate::features) fn take_native_hosts_for_shutdown(
         &mut self,
-    ) -> Vec<nyaterm_windows_rdp::NativeRdpControl> {
+    ) -> Vec<zzclawterm_windows_rdp::NativeRdpControl> {
         // Latch before taking owners: COM shutdown may pump the UI queue and
         // re-enter maintenance or complete an asynchronous reconnect.
         self.native_shutting_down = true;
@@ -341,7 +341,7 @@ impl RemoteDesktopFeatureState {
             .filter_map(|session| {
                 session.native_rdp_config = None;
                 if session.deferred_start.as_ref().is_some_and(|(config, _)| {
-                    config.session.backend == nyaterm_remote_desktop::RdpBackend::Windows
+                    config.session.backend == zzclawterm_remote_desktop::RdpBackend::Windows
                 }) {
                     session.deferred_start = None;
                 }
@@ -474,7 +474,7 @@ impl RemoteDesktopFeatureState {
             vnc_wake.signal(ANY_INTEREST);
         }));
         let spice_manager = Arc::new(
-            nyaterm_remote_desktop::spice::session::SpiceSessionManager::with_presentation_pipeline(
+            zzclawterm_remote_desktop::spice::session::SpiceSessionManager::with_presentation_pipeline(
             ),
         );
         let spice_wake = wake.clone();
@@ -603,7 +603,7 @@ impl RemoteDesktopFeatureState {
         if let Some(session) = self.sessions.get_mut(id) {
             session.start_attempt.cancel();
             session.start_attempt = Default::default();
-            session.start_token = nyaterm_core::uuid();
+            session.start_token = zzclawterm_core::uuid();
             session.redirection = Default::default();
             session.certificate_request = None;
         }
@@ -613,7 +613,7 @@ impl RemoteDesktopFeatureState {
         &mut self,
         id: String,
         request_id: String,
-        attempt: nyaterm_transport::connection_attempt::ConnectionAttempt,
+        attempt: zzclawterm_transport::connection_attempt::ConnectionAttempt,
     ) {
         self.insert_connecting(id.clone());
         if let Some(session) = self.sessions.get_mut(&id) {
@@ -629,7 +629,7 @@ impl RemoteDesktopFeatureState {
         id: &str,
     ) -> Option<(
         String,
-        nyaterm_transport::connection_attempt::ConnectionAttempt,
+        zzclawterm_transport::connection_attempt::ConnectionAttempt,
     )> {
         let session = self.sessions.get_mut(id)?;
         Some((
@@ -751,7 +751,7 @@ pub(in crate::features) fn native_surface_needed(
 mod tests {
     #[cfg(windows)]
     use futures::{StreamExt as _, channel::mpsc};
-    use nyaterm_remote_desktop::{RdpErrorKind, RemoteDesktopViewState};
+    use zzclawterm_remote_desktop::{RdpErrorKind, RemoteDesktopViewState};
 
     use super::RemoteDesktopFeatureState;
 
@@ -764,7 +764,7 @@ mod tests {
         let mut state = RemoteDesktopFeatureState::new(focus);
         let (sender, mut receiver) = mpsc::unbounded();
         let signal = crate::features::system_shutdown::ActivitySignal::for_workspace(
-            nyaterm_core::WorkspaceId::legacy(),
+            zzclawterm_core::WorkspaceId::legacy(),
             sender,
         );
         state.observe_activity(signal);
@@ -775,7 +775,7 @@ mod tests {
             .unwrap()
             .set_state(RemoteDesktopViewState::Connected);
         let event = futures::executor::block_on(receiver.next()).expect("connected wakeup");
-        assert_eq!(event.0, nyaterm_core::WorkspaceId::legacy());
+        assert_eq!(event.0, zzclawterm_core::WorkspaceId::legacy());
         assert!(state.has_connected_sessions());
     }
 
@@ -942,7 +942,7 @@ mod tests {
     #[cfg(windows)]
     #[test]
     fn floating_panels_join_the_native_scope_only_while_a_native_session_needs_it() {
-        use nyaterm_remote_desktop::{
+        use zzclawterm_remote_desktop::{
             RdpBackend, RdpCertificatePolicy, RdpClipboardConfig, RdpDisplayConfig,
             RdpReconnectConfig, RdpSessionConfig,
         };
@@ -979,9 +979,9 @@ mod tests {
         // Creating the staged controller performs no COM work; only running an
         // operation would instantiate ActiveX. This needs no reachable server.
         session.native_rdp = Some(
-            nyaterm_windows_rdp::NativeRdpControl::create(
+            zzclawterm_windows_rdp::NativeRdpControl::create(
                 1,
-                nyaterm_remote_desktop::activex::NativeRdpRect {
+                zzclawterm_remote_desktop::activex::NativeRdpRect {
                     x: 0,
                     y: 0,
                     width: 800,

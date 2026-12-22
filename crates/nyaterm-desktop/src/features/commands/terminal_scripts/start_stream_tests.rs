@@ -8,18 +8,18 @@ use std::{
 
 use futures::{FutureExt, StreamExt, channel::oneshot};
 use gpui::{AppContext, Entity, TestAppContext};
-use nyaterm_automation_runtime::{
+use zzclawterm_automation_runtime::{
     host::{AutomationError, HostRequest, HostResponse, SendInput, SessionConnection},
     runtime::RunControl,
 };
-use nyaterm_core::{
+use zzclawterm_core::{
     SavedConnection,
     automation::{
         SessionHandle,
         stream::{OutputStreamEvent, StreamId},
     },
 };
-use nyaterm_transport::{SessionEvent, SessionManager, TelnetSessionConfig};
+use zzclawterm_transport::{SessionEvent, SessionManager, TelnetSessionConfig};
 
 use super::{ActiveRun, PendingKind, PendingSession, ScriptBindings, ScriptLease, ScriptTarget};
 use crate::features::{
@@ -41,7 +41,7 @@ struct Fixture {
 
 impl Fixture {
     fn new() -> Self {
-        let root = TestConfigDir::new("nyaterm-script-stream");
+        let root = TestConfigDir::new("zzclawterm-script-stream");
         let mut cx = TestAppContext::single();
         let cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "fixture");
@@ -132,7 +132,7 @@ impl Fixture {
             username: "saved-user".into(),
             send_naws: false,
             send_sga: false,
-            enter_mode: nyaterm_transport::TelnetEnterMode::Cr,
+            enter_mode: zzclawterm_transport::TelnetEnterMode::Cr,
             ..Default::default()
         };
         let info = self.manager.create_telnet_session(config.clone()).unwrap();

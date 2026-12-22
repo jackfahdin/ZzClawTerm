@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 
-use nyaterm_core::{
+use zzclawterm_core::{
     PortableSnapshotError, PortableSnapshotMeta, RawPortableSnapshot, decrypt_snapshot_bytes,
     encrypt_snapshot_bytes,
 };
@@ -21,21 +21,21 @@ const SYNC_POINTER_KEY: &str = "latest";
 pub fn encode_raw_portable_snapshot(
     snapshot: &RawPortableSnapshot,
 ) -> Result<Vec<u8>, PortableSnapshotError> {
-    nyaterm_core::portable_snapshot::validate_raw_snapshot(snapshot)?;
+    zzclawterm_core::portable_snapshot::validate_raw_snapshot(snapshot)?;
     let redb_payload = encode_raw_snapshot_redb(snapshot)?;
-    nyaterm_core::portable_snapshot::encode_compressed_snapshot_payload(&redb_payload)
+    zzclawterm_core::portable_snapshot::encode_compressed_snapshot_payload(&redb_payload)
 }
 
 pub fn decode_raw_portable_snapshot(
     bytes: &[u8],
 ) -> Result<RawPortableSnapshot, PortableSnapshotError> {
-    let payload = if nyaterm_core::portable_snapshot::is_zip_snapshot_payload(bytes) {
-        nyaterm_core::portable_snapshot::decode_compressed_snapshot_payload(bytes)?
+    let payload = if zzclawterm_core::portable_snapshot::is_zip_snapshot_payload(bytes) {
+        zzclawterm_core::portable_snapshot::decode_compressed_snapshot_payload(bytes)?
     } else {
         bytes.to_vec()
     };
     let snapshot = decode_raw_snapshot_redb(&payload)?;
-    nyaterm_core::portable_snapshot::validate_raw_snapshot(&snapshot)?;
+    zzclawterm_core::portable_snapshot::validate_raw_snapshot(&snapshot)?;
     Ok(snapshot)
 }
 
@@ -54,7 +54,7 @@ pub fn decode_encrypted_raw_portable_snapshot(
 }
 
 pub(crate) fn encode_sync_pointer(
-    pointer: &nyaterm_core::RemoteSyncPointer,
+    pointer: &zzclawterm_core::RemoteSyncPointer,
 ) -> Result<Vec<u8>, PortableSnapshotError> {
     let memory = SnapshotMemory::default();
     (|| -> Result<(), Box<dyn std::error::Error>> {
@@ -74,10 +74,10 @@ pub(crate) fn encode_sync_pointer(
 
 pub(crate) fn decode_sync_pointer(
     bytes: &[u8],
-) -> Result<nyaterm_core::RemoteSyncPointer, PortableSnapshotError> {
+) -> Result<zzclawterm_core::RemoteSyncPointer, PortableSnapshotError> {
     let memory = SnapshotMemory::from_bytes(bytes)?;
     let result = catch_unwind(AssertUnwindSafe(
-        || -> Result<nyaterm_core::RemoteSyncPointer, Box<dyn std::error::Error>> {
+        || -> Result<zzclawterm_core::RemoteSyncPointer, Box<dyn std::error::Error>> {
             let db = Database::builder().create_with_backend(memory)?;
             let txn = db.begin_read()?;
             let table = txn.open_table(SYNC_POINTER_TABLE)?;
@@ -141,7 +141,7 @@ fn decode_raw_snapshot_redb_inner(
         if meta.schema_version == 2 {
             let json_docs = read_snapshot_docs(&read, SNAPSHOT_V2_JSON_DOCS_TABLE)?;
             let text_docs = read_snapshot_docs(&read, SNAPSHOT_V2_TEXT_DOCS_TABLE)?;
-            return nyaterm_core::portable_snapshot::convert_v2_snapshot(
+            return zzclawterm_core::portable_snapshot::convert_v2_snapshot(
                 meta, json_docs, text_docs,
             )
             .map_err(Into::into);

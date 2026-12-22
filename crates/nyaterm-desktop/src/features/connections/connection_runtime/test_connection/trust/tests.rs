@@ -1,7 +1,7 @@
-use nyaterm_remote_desktop::probe::ProbeError;
-use nyaterm_remote_desktop::{RdpCertificatePolicy, RdpCertificateRequest, VncServerKeyRequest};
-use nyaterm_store::{RdpCertificateMetadata, StoreDomain};
-use nyaterm_transport::connection_attempt::ConnectionAttempt;
+use zzclawterm_remote_desktop::probe::ProbeError;
+use zzclawterm_remote_desktop::{RdpCertificatePolicy, RdpCertificateRequest, VncServerKeyRequest};
+use zzclawterm_store::{RdpCertificateMetadata, StoreDomain};
+use zzclawterm_transport::connection_attempt::ConnectionAttempt;
 
 use super::{verify_rdp_certificate, verify_vnc_server_key};
 use crate::test_support::{TestConfigDir, blocking_test_store};
@@ -21,7 +21,7 @@ fn rdp_request() -> RdpCertificateRequest {
 
 #[test]
 fn rdp_probe_preserves_policy_and_never_updates_trust_records() {
-    let dir = TestConfigDir::new("nyaterm-connection-test-rdp-trust");
+    let dir = TestConfigDir::new("zzclawterm-connection-test-rdp-trust");
     let store = blocking_test_store(dir.path());
     let attempt = ConnectionAttempt::default();
     // Independent hosts ensure a first-use approval cannot prime the next case.
@@ -56,7 +56,7 @@ fn rdp_probe_preserves_policy_and_never_updates_trust_records() {
                     &lookup.sha256_fingerprint
                 ))
                 .unwrap(),
-            nyaterm_store::RdpKnownHostCheck::UnknownHost
+            zzclawterm_store::RdpKnownHostCheck::UnknownHost
         ));
         let saved = request.clone();
         store
@@ -85,7 +85,7 @@ fn rdp_probe_preserves_policy_and_never_updates_trust_records() {
                 .request_fn(StoreDomain::Security, move |s| s
                     .check_rdp_known_host(&host, 3389, "SHA256:A"))
                 .unwrap(),
-            nyaterm_store::RdpKnownHostCheck::Match
+            zzclawterm_store::RdpKnownHostCheck::Match
         ));
     }
     attempt.cancel();
@@ -102,7 +102,7 @@ fn rdp_probe_preserves_policy_and_never_updates_trust_records() {
 
 #[test]
 fn vnc_probe_accepts_only_matching_saved_keys_without_persisting() {
-    let dir = TestConfigDir::new("nyaterm-connection-test-vnc-trust");
+    let dir = TestConfigDir::new("zzclawterm-connection-test-vnc-trust");
     let store = blocking_test_store(dir.path());
     let attempt = ConnectionAttempt::default();
     let mut request = VncServerKeyRequest {

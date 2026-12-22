@@ -5,8 +5,8 @@ use crate::models::{
     ConfigPathPromptKind, DiagnosticsPathPromptKind, KeywordHighlightPathPromptKind,
     SnapshotPasswordPromptKind, SnapshotPasswordPromptState,
 };
-use nyaterm_executor::blocking::JobCancellationHandle;
-use nyaterm_ui::NyaDialogHandle;
+use zzclawterm_executor::blocking::JobCancellationHandle;
+use zzclawterm_ui::NyaDialogHandle;
 use std::path::PathBuf;
 
 #[derive(Default)]
@@ -136,7 +136,7 @@ impl SettingsFeatureState {
         self.prompts.snapshot_generation = self.prompts.snapshot_generation.wrapping_add(1);
         self.prompts.snapshot_password = Some(SnapshotPasswordPromptState {
             kind,
-            value: nyaterm_core::SecretString::default(),
+            value: zzclawterm_core::SecretString::default(),
         });
         true
     }
@@ -151,7 +151,7 @@ impl SettingsFeatureState {
     ) {
         self.prompts.snapshot_password = Some(SnapshotPasswordPromptState {
             kind,
-            value: nyaterm_core::SecretString::default(),
+            value: zzclawterm_core::SecretString::default(),
         });
     }
     pub(in crate::features) fn apply_snapshot_password_input(

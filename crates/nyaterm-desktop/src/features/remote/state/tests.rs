@@ -7,13 +7,13 @@ use crate::features::runtime_jobs::{
     DockerResource, ProcessJobOutput, ProcessJobResult, StatsJobResult,
 };
 use crate::models::{DockerTab, RemoteProcessSortKey};
-use nyaterm_remote_ops::ascend_npu::{RemoteNpu, RemoteNpuOverview, RemoteNpuProcess};
-use nyaterm_remote_ops::docker::{
+use zzclawterm_remote_ops::ascend_npu::{RemoteNpu, RemoteNpuOverview, RemoteNpuProcess};
+use zzclawterm_remote_ops::docker::{
     DockerContainer, DockerContainerDetails, DockerImage, RemoteDockerOverview,
 };
-use nyaterm_remote_ops::gpu::{RemoteGpu, RemoteGpuOverview, RemoteGpuProcess};
-use nyaterm_remote_ops::remote_process::RemoteProcess;
-use nyaterm_remote_ops::stats::{NetworkInfo, NetworkSummaryInfo, RemoteStats};
+use zzclawterm_remote_ops::gpu::{RemoteGpu, RemoteGpuOverview, RemoteGpuProcess};
+use zzclawterm_remote_ops::remote_process::RemoteProcess;
+use zzclawterm_remote_ops::stats::{NetworkInfo, NetworkSummaryInfo, RemoteStats};
 use std::sync::Arc;
 
 fn process(pid: u32) -> RemoteProcess {
@@ -324,7 +324,7 @@ fn docker_summary_disables_compose_without_dropping_other_resource_caches() {
         ..Default::default()
     });
     state.apply_docker_resource(DockerResource::Compose(vec![
-        nyaterm_remote_ops::docker::DockerComposeProject {
+        zzclawterm_remote_ops::docker::DockerComposeProject {
             name: "project".to_string(),
             status: "running".to_string(),
             config_files: "/compose.yml".to_string(),
@@ -528,7 +528,7 @@ fn stats_network_history_is_bounded_isolated_and_cleaned_up() {
     fn stats(rate: f64) -> RemoteStats {
         RemoteStats {
             networks: vec![NetworkInfo {
-                rate_status: nyaterm_remote_ops::stats::NetworkRateStatus::Available,
+                rate_status: zzclawterm_remote_ops::stats::NetworkRateStatus::Available,
                 nic: "eth0".to_string(),
                 state: "up".to_string(),
                 rx_bytes_per_sec: rate,
@@ -714,7 +714,7 @@ fn accelerator_owner_caches_unavailable_sessions_until_success() {
 
     state.apply_gpu(
         session_id,
-        nyaterm_remote_ops::gpu::RemoteGpuOverview {
+        zzclawterm_remote_ops::gpu::RemoteGpuOverview {
             available: false,
             ..Default::default()
         },
@@ -727,7 +727,7 @@ fn accelerator_owner_caches_unavailable_sessions_until_success() {
 
     state.apply_gpu(
         session_id,
-        nyaterm_remote_ops::gpu::RemoteGpuOverview {
+        zzclawterm_remote_ops::gpu::RemoteGpuOverview {
             available: true,
             ..Default::default()
         },
@@ -1249,7 +1249,7 @@ fn docker_details_refresh_preserves_content_but_a_new_target_clears_it() {
 
 #[test]
 fn container_environment_switch_discards_old_jobs_details_and_authorization_prompt() {
-    use nyaterm_remote_ops::docker::runtime::ContainerSelection;
+    use zzclawterm_remote_ops::docker::runtime::ContainerSelection;
     let mut state = RemoteOpsFeatureState::new(RemoteOpsFeatureFocus {});
     state.apply_docker_overview(RemoteDockerOverview {
         available: true,

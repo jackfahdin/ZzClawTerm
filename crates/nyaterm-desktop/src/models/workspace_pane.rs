@@ -1,6 +1,6 @@
 //! GPUI resize state over the shared workspace tree contracts.
 use gpui::Pixels;
-pub(crate) use nyaterm_core::workspace_layout::pane::{
+pub(crate) use zzclawterm_core::workspace_layout::pane::{
     SmartSplitMode, WorkspacePaneNode, WorkspaceSplitDirection, WorkspaceSplitState, uuid_v4_like,
 };
 

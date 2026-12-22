@@ -11,10 +11,10 @@ use super::NyaTermApp;
 use super::ai::{McpHelperStatus, mcp_helper_status};
 use futures::StreamExt;
 use gpui::Context;
-use nyaterm_core::{CapabilityScope, ExternalMcpSessionScope, ExternalMcpSettings};
+use zzclawterm_core::{CapabilityScope, ExternalMcpSessionScope, ExternalMcpSettings};
 use std::collections::HashMap;
 
-pub(in crate::features) use nyaterm_core::capabilities::AgentApprovalDecision as McpApprovalDecision;
+pub(in crate::features) use zzclawterm_core::capabilities::AgentApprovalDecision as McpApprovalDecision;
 
 use super::capability_runtime::CapabilityRuntimeState;
 use super::capability_runtime::terminal_execution::TerminalExecutionPolicy;
@@ -108,7 +108,7 @@ impl McpHostFeatureState {
         let (sender, receiver) = futures::channel::mpsc::unbounded();
         let helper_status = mcp_helper_status();
         if !settings.enabled
-            || settings.transport != nyaterm_core::ai::mcp_http::McpTransport::Stdio
+            || settings.transport != zzclawterm_core::ai::mcp_http::McpTransport::Stdio
         {
             return Self::with_channel(owner_window_label, sender, receiver, helper_status);
         }
@@ -180,7 +180,7 @@ impl McpHostFeatureState {
         &self,
         session_ids: Vec<String>,
         default_session_id: Option<String>,
-        permission_mode: nyaterm_core::AiPermissionMode,
+        permission_mode: zzclawterm_core::AiPermissionMode,
         policy: TerminalExecutionPolicy,
     ) -> Result<McpEphemeralCredential, String> {
         let sender = self.request_sender.clone();
@@ -228,7 +228,7 @@ impl McpHostFeatureState {
     #[cfg(test)]
     pub(in crate::features) fn enable_public_for_test(&mut self) -> String {
         let runtime = McpHostRuntime::start(
-            nyaterm_core::AiPermissionMode::FullAccess,
+            zzclawterm_core::AiPermissionMode::FullAccess,
             CapabilityScope::AllSessions,
             self.request_sender.clone(),
             None,
@@ -277,7 +277,7 @@ impl McpHostFeatureState {
             self.capabilities.revoke_generation(&generation);
         }
         if !settings.enabled
-            || settings.transport != nyaterm_core::ai::mcp_http::McpTransport::Stdio
+            || settings.transport != zzclawterm_core::ai::mcp_http::McpTransport::Stdio
         {
             return Ok(());
         }
@@ -453,7 +453,7 @@ impl NyaTermApp {
         &self,
         session_ids: Vec<String>,
         default_session_id: Option<String>,
-        permission_mode: nyaterm_core::AiPermissionMode,
+        permission_mode: zzclawterm_core::AiPermissionMode,
         policy: TerminalExecutionPolicy,
     ) -> Result<McpEphemeralCredential, String> {
         self.mcp
@@ -476,11 +476,11 @@ impl NyaTermApp {
 mod tests {
     use std::collections::HashMap;
 
-    use nyaterm_core::{
+    use zzclawterm_core::{
         AiPermissionMode, CapabilityAccess, CapabilityScope, ConnectionType, Group, PolicyDecision,
         decide_policy,
     };
-    use nyaterm_mcp_protocol::{RpcError, tool};
+    use zzclawterm_mcp_protocol::{RpcError, tool};
     use serde_json::Value;
 
     use super::server::rpc_failure;
@@ -540,7 +540,7 @@ mod tests {
         use crate::features::ai::{claude_code_runtime, codex_runtime};
         use crate::features::capability_runtime::terminal_execution::TerminalExecutionPolicy;
         let state = McpHostFeatureState::disabled_for_test();
-        let request: nyaterm_core::AiChatRequest = serde_json::from_value(serde_json::json!({
+        let request: zzclawterm_core::AiChatRequest = serde_json::from_value(serde_json::json!({
             "action":"generate_command", "mode":"agent", "userInput":"fixture", "sessionId":"chat"
         }))
         .unwrap();
@@ -561,9 +561,9 @@ mod tests {
                 .remove("NYATERM_MCP_GENERATION")
                 .unwrap();
             assert!(state.generation_matches(&generation));
-            let mut settings = nyaterm_core::AiSettings::default();
+            let mut settings = zzclawterm_core::AiSettings::default();
             let missing =
-                std::env::temp_dir().join(format!("missing-agent-{}", nyaterm_core::uuid()));
+                std::env::temp_dir().join(format!("missing-agent-{}", zzclawterm_core::uuid()));
             settings.codex.enabled = true;
             settings.codex.executable_path = Some(missing.to_string_lossy().into_owned());
             settings.claude_code.enabled = true;

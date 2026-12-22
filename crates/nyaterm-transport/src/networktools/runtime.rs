@@ -12,7 +12,7 @@ use std::time::Duration;
 use crate::networktools::event::NetworkToolEvent;
 use crate::networktools::registry::{NetworkToolKind, NetworkToolRegistry};
 use crate::networktools::status::{NetworkToolStatus, TransferSnapshot};
-use nyaterm_core::models::networktools::NetworkToolsSettings;
+use zzclawterm_core::models::networktools::NetworkToolsSettings;
 
 pub enum RuntimeCommand {
     Start(NetworkToolKind, NetworkToolsSettings),
@@ -61,7 +61,7 @@ impl NetworkToolsRuntime {
         let worker_snapshot = Arc::clone(&snapshot);
         let worker_shutdown = Arc::clone(&shutdown);
         let thread = std::thread::Builder::new()
-            .name("nyaterm-networktools-runtime".into())
+            .name("zzclawterm-networktools-runtime".into())
             .spawn(move || {
                 let mut registry = NetworkToolRegistry::new(events);
                 let mut polling = false;
@@ -185,8 +185,8 @@ mod tests {
 
     use crate::networktools::event::NetworkToolEvent;
     use crate::networktools::registry::NetworkToolKind;
-    use nyaterm_core::models::networktools::{NetworkToolsSettings, TftpSettings};
-    use nyaterm_core::test_support::TestTempDir;
+    use zzclawterm_core::models::networktools::{NetworkToolsSettings, TftpSettings};
+    use zzclawterm_core::test_support::TestTempDir;
 
     use super::{NetworkToolsRuntime, RuntimeCommand, RuntimeResult};
 
@@ -226,7 +226,7 @@ mod tests {
         let (sender, _events) = sync_channel(16);
         let mut runtime = NetworkToolsRuntime::new(sender).unwrap();
         let kind = NetworkToolKind::Tftp;
-        let dir = TestTempDir::new("nyaterm-networktools-idle");
+        let dir = TestTempDir::new("zzclawterm-networktools-idle");
         let settings = settings(dir.path());
         for _ in 0..2 {
             std::thread::sleep(Duration::from_millis(350));
@@ -256,7 +256,7 @@ mod tests {
 
     #[test]
     fn restart_cancels_old_transfers_and_rebinds_with_a_new_generation() {
-        let dir = TestTempDir::new("nyaterm-networktools-restart");
+        let dir = TestTempDir::new("zzclawterm-networktools-restart");
         let settings = settings(dir.path());
         let addr = format!("127.0.0.1:{}", settings.tftp.port);
         let (sender, events) = sync_channel(16);
@@ -330,7 +330,7 @@ mod tests {
 
     #[test]
     fn disconnecting_the_ui_releases_full_lifecycle_sends_during_shutdown() {
-        let dir = TestTempDir::new("nyaterm-networktools-full-shutdown");
+        let dir = TestTempDir::new("zzclawterm-networktools-full-shutdown");
         let settings = settings(dir.path());
         let addr = format!("127.0.0.1:{}", settings.tftp.port);
         let (sender, events) = sync_channel(1);

@@ -9,8 +9,8 @@ use crate::features::session::session_runtime::start::config::ssh::{
 use crate::models::SessionLaunchConfig;
 use futures::channel::oneshot;
 use gpui::Context;
-use nyaterm_core::{AiExecutionProfile, ConnectionType, SavedConnection, uuid};
-use nyaterm_transport::{SessionKind, SshAgentStoredKeyProvider, open_ssh_multiplex_handle};
+use zzclawterm_core::{AiExecutionProfile, ConnectionType, SavedConnection, uuid};
+use zzclawterm_transport::{SessionKind, SshAgentStoredKeyProvider, open_ssh_multiplex_handle};
 use std::sync::Arc;
 
 impl NyaTermApp {
@@ -121,7 +121,7 @@ impl NyaTermApp {
                     let id = connection.id.clone();
                     let fresh = build_context
                         .store
-                        .request_fn(nyaterm_store::StoreDomain::Connections, move |store| {
+                        .request_fn(zzclawterm_store::StoreDomain::Connections, move |store| {
                             store.get_connection(&id)
                         })
                         .map_err(|error| error.to_string())?;
@@ -136,7 +136,7 @@ impl NyaTermApp {
                     let id = connection.id.clone();
                     let fresh = build_context
                         .store
-                        .request_fn(nyaterm_store::StoreDomain::Connections, move |store| {
+                        .request_fn(zzclawterm_store::StoreDomain::Connections, move |store| {
                             store.get_connection(&id)
                         })
                         .map_err(|error| error.to_string())?;
@@ -157,7 +157,7 @@ impl NyaTermApp {
                 }
                 if is_mosh || is_et {
                     config.runtime_mode =
-                        nyaterm_core::models::ssh_runtime::SshRuntimeMode::Standard;
+                        zzclawterm_core::models::ssh_runtime::SshRuntimeMode::Standard;
                 }
                 config.deferred_pty = true;
                 config.apply_runtime_policy()?;
@@ -171,7 +171,7 @@ impl NyaTermApp {
                 if is_mosh || is_et {
                     config.deferred_pty = false;
                     config.terminal_shell_integration = false;
-                    config.sftp.cwd_follow_mode = nyaterm_transport::SftpCwdFollowMode::Off;
+                    config.sftp.cwd_follow_mode = zzclawterm_transport::SftpCwdFollowMode::Off;
                     if is_mosh {
                         config.encoding = "UTF-8".into();
                     }
@@ -180,7 +180,7 @@ impl NyaTermApp {
                     open_ssh_multiplex_handle(config.clone()).map_err(|error| error.to_string())?;
                 let connection = ssh_connections.register(multiplex_key, multiplex);
                 if let Some(settings) = et_settings {
-                    let et = nyaterm_transport::et::EtSessionConfig {
+                    let et = zzclawterm_transport::et::EtSessionConfig {
                         ssh: config,
                         settings,
                     };
@@ -195,7 +195,7 @@ impl NyaTermApp {
                     ));
                 }
                 if let Some(settings) = mosh_settings {
-                    let mosh = nyaterm_transport::mosh::MoshSessionConfig {
+                    let mosh = zzclawterm_transport::mosh::MoshSessionConfig {
                         ssh: config,
                         settings,
                     };
@@ -241,12 +241,12 @@ impl NyaTermApp {
             .submit_detached("ssh-agent-preview", move |_| {
                 let preview = match editor.agent_picker_purpose {
                     crate::models::connections::AgentIdentityPickerPurpose::Authentication => {
-                        nyaterm_transport::ssh_agent_preview::preview_login_identities_blocking(
+                        zzclawterm_transport::ssh_agent_preview::preview_login_identities_blocking(
                             &map_login_agent_endpoint(editor.agent_endpoint),
                         )
                     }
                     crate::models::connections::AgentIdentityPickerPurpose::Forwarding => {
-                        nyaterm_transport::preview_identities_blocking(
+                        zzclawterm_transport::preview_identities_blocking(
                             &runtime_config,
                             Some(provider),
                         )
@@ -258,7 +258,7 @@ impl NyaTermApp {
             tracing::error!(%error, "failed to queue SSH Agent preview job");
             self.connection_state.set_editor_agent_preview(
                 generation,
-                nyaterm_transport::SshAgentIdentityPreviewResponse::default(),
+                zzclawterm_transport::SshAgentIdentityPreviewResponse::default(),
             );
             cx.notify();
             return;

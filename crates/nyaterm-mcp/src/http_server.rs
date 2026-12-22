@@ -8,11 +8,11 @@ use http::{HeaderValue, Method, Request, Response, StatusCode};
 use http_body_util::{BodyExt, Full, Limited, combinators::UnsyncBoxBody};
 use hyper::{body::Incoming, service::service_fn};
 use hyper_util::rt::TokioIo;
-use nyaterm_core::{
+use zzclawterm_core::{
     SecretBytes, SecretString,
     ai::mcp_http::{normalize_origin, validate_http_settings, validate_http_token},
 };
-use nyaterm_mcp_protocol::http_control::{
+use zzclawterm_mcp_protocol::http_control::{
     CONTROL_VERSION, HttpBootstrap, HttpControlEvent, MAX_CONTROL_BYTES,
 };
 use rmcp::model::{

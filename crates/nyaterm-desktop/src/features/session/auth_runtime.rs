@@ -4,11 +4,11 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, Weak, mpsc};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use nyaterm_core::DecryptedOtpEntry;
+use zzclawterm_core::DecryptedOtpEntry;
 
 use crate::models::event_wake::{ANY_INTEREST, EventWake};
-use nyaterm_store::{KnownHostCheck, StoreBlockingClient, StoreDomain};
-use nyaterm_transport::{
+use zzclawterm_store::{KnownHostCheck, StoreBlockingClient, StoreDomain};
+use zzclawterm_transport::{
     SshAgentPrompt, SshAgentPromptAction, SshAgentPromptProvider,
     SshAgentPromptRequest as TransportSshAgentPromptRequest, SshCredentialPrompt,
     SshCredentialProvider, SshHostKey, SshHostKeyDecision, SshHostKeyVerifier,
@@ -18,8 +18,8 @@ use nyaterm_transport::{
 use super::runtime_auth::{
     CredentialResponseSender, RuntimeAuthenticationContext, RuntimeAuthenticationForm,
 };
-use nyaterm_store::runtime_auth::{PreparedCredentialSave, RuntimeConnectionSnapshot};
-use nyaterm_transport::ssh_authentication::{SshAuthenticationRequest, SshAuthenticationResponse};
+use zzclawterm_store::runtime_auth::{PreparedCredentialSave, RuntimeConnectionSnapshot};
+use zzclawterm_transport::ssh_authentication::{SshAuthenticationRequest, SshAuthenticationResponse};
 
 use super::{credential_prompt_id, keyboard_interactive_prompt_id, uuid_like_prompt_id};
 
@@ -37,7 +37,7 @@ pub(in crate::features) struct NativeHostKeyVerifier {
 impl SshHostKeyVerifier for NativeHostKeyVerifier {
     fn for_attempt(
         &self,
-        attempt: nyaterm_transport::connection_attempt::ConnectionAttempt,
+        attempt: zzclawterm_transport::connection_attempt::ConnectionAttempt,
     ) -> Option<Arc<dyn SshHostKeyVerifier>> {
         Some(Arc::new(Self {
             store: self.store.clone(),
@@ -189,7 +189,7 @@ impl NativeOtpProvider {
     fn generate_totp_code(&self, entry: &DecryptedOtpEntry, now: u64) -> Result<TotpCode, String> {
         let (algorithm, secret, digits) = otp_material(entry)?;
         let period = if entry.period > 0 { entry.period } else { 30 };
-        let totp = nyaterm_otp::Totp::new(
+        let totp = zzclawterm_otp::Totp::new(
             algorithm,
             entry.issuer.clone(),
             entry.username.clone(),
@@ -207,7 +207,7 @@ impl NativeOtpProvider {
 
     fn generate_hotp_code(&self, entry: &DecryptedOtpEntry) -> Result<String, String> {
         let (algorithm, secret, digits) = otp_material(entry)?;
-        let mut hotp = nyaterm_otp::Hotp::new(
+        let mut hotp = zzclawterm_otp::Hotp::new(
             algorithm,
             entry.issuer.clone(),
             entry.username.clone(),
@@ -353,18 +353,18 @@ impl SshOtpProvider for NativeOtpProvider {
 
 fn otp_material(
     entry: &DecryptedOtpEntry,
-) -> Result<(nyaterm_otp::Algorithm, nyaterm_otp::Secret, u8), String> {
+) -> Result<(zzclawterm_otp::Algorithm, zzclawterm_otp::Secret, u8), String> {
     let secret = entry
         .secret
         .as_deref()
         .filter(|value| !value.trim().is_empty())
         .ok_or_else(|| format!("OTP entry '{}' has no secret", entry.id))?;
     let algorithm = match entry.algorithm.as_str() {
-        "SHA256" => nyaterm_otp::Algorithm::SHA256,
-        "SHA512" => nyaterm_otp::Algorithm::SHA512,
-        _ => nyaterm_otp::Algorithm::SHA1,
+        "SHA256" => zzclawterm_otp::Algorithm::SHA256,
+        "SHA512" => zzclawterm_otp::Algorithm::SHA512,
+        _ => zzclawterm_otp::Algorithm::SHA1,
     };
-    let secret = nyaterm_otp::Secret::from_base32(secret)
+    let secret = zzclawterm_otp::Secret::from_base32(secret)
         .map_err(|error| format!("invalid OTP secret for '{}': {error:?}", entry.id))?;
     let digits = if entry.digits > 0 { entry.digits } else { 6 };
     Ok((algorithm, secret, digits))
@@ -407,7 +407,7 @@ pub(in crate::features) struct HostKeyPromptRequest {
 pub(in crate::features) struct HostKeyPromptBroker {
     pending: Arc<Mutex<VecDeque<HostKeyPromptRequest>>>,
     cancelled: Arc<Mutex<Vec<String>>>,
-    attempt: nyaterm_transport::connection_attempt::ConnectionAttempt,
+    attempt: zzclawterm_transport::connection_attempt::ConnectionAttempt,
     /// Signalled after a transport thread enqueues, so activation does not
     /// have to be polled. `Option` because the brokers are `Default`-built,
     /// including in tests that drive them without a wake at all.
@@ -417,7 +417,7 @@ pub(in crate::features) struct HostKeyPromptBroker {
 impl HostKeyPromptBroker {
     pub(in crate::features) fn for_attempt(
         &self,
-        attempt: nyaterm_transport::connection_attempt::ConnectionAttempt,
+        attempt: zzclawterm_transport::connection_attempt::ConnectionAttempt,
     ) -> Self {
         Self {
             pending: self.pending.clone(),
@@ -469,7 +469,7 @@ impl HostKeyPromptBroker {
         let id = format!(
             "{}-{}",
             uuid_like_prompt_id(&host_key),
-            nyaterm_core::uuid()
+            zzclawterm_core::uuid()
         );
         let (response_tx, response_rx) = mpsc::channel();
         let request = HostKeyPromptRequest {
@@ -508,8 +508,8 @@ pub(in crate::features) enum CredentialPromptRequest {
         id: String,
         host: String,
         port: u16,
-        messages: nyaterm_transport::ssh_authentication::SshAuthMessages,
-        attempt: nyaterm_transport::connection_attempt::ConnectionAttempt,
+        messages: zzclawterm_transport::ssh_authentication::SshAuthMessages,
+        attempt: zzclawterm_transport::connection_attempt::ConnectionAttempt,
     },
     Authentication {
         id: String,
@@ -520,7 +520,7 @@ pub(in crate::features) enum CredentialPromptRequest {
     Authenticated {
         id: String,
         saves: Vec<PreparedCredentialSave>,
-        attempt: nyaterm_transport::connection_attempt::ConnectionAttempt,
+        attempt: zzclawterm_transport::connection_attempt::ConnectionAttempt,
     },
     Secret {
         id: String,
@@ -609,7 +609,7 @@ pub(in crate::features) struct CredentialPromptBroker {
     auth_context: Option<Arc<RuntimeAuthenticationContext>>,
     pending: Arc<Mutex<VecDeque<CredentialPromptRequest>>>,
     cancelled: Arc<Mutex<Vec<String>>>,
-    attempt: nyaterm_transport::connection_attempt::ConnectionAttempt,
+    attempt: zzclawterm_transport::connection_attempt::ConnectionAttempt,
     /// Signalled after a transport thread enqueues, so activation does not
     /// have to be polled. `Option` because the brokers are `Default`-built,
     /// including in tests that drive them without a wake at all.
@@ -619,7 +619,7 @@ pub(in crate::features) struct CredentialPromptBroker {
 impl CredentialPromptBroker {
     pub(in crate::features) fn for_attempt(
         &self,
-        attempt: nyaterm_transport::connection_attempt::ConnectionAttempt,
+        attempt: zzclawterm_transport::connection_attempt::ConnectionAttempt,
     ) -> Self {
         Self {
             auth_context: Some(Arc::new(
@@ -641,7 +641,7 @@ impl CredentialPromptBroker {
         snapshot: Option<RuntimeConnectionSnapshot>,
         account_id: Option<String>,
         key_id: Option<String>,
-        key_material: Option<nyaterm_transport::SshKeyAuthConfig>,
+        key_material: Option<zzclawterm_transport::SshKeyAuthConfig>,
     ) -> Self {
         let mut broker = self.for_attempt(self.attempt.clone());
         broker.auth_context = Some(Arc::new(RuntimeAuthenticationContext::new(
@@ -690,7 +690,7 @@ impl CredentialPromptBroker {
 
     fn request_secret(&self, prompt: SshCredentialPrompt) -> Result<Option<String>, String> {
         self.attempt.check()?;
-        let id = format!("{}-{}", credential_prompt_id(&prompt), nyaterm_core::uuid());
+        let id = format!("{}-{}", credential_prompt_id(&prompt), zzclawterm_core::uuid());
         let (response_tx, response_rx) = mpsc::channel();
         let request = CredentialPromptRequest::Secret {
             id: id.clone(),
@@ -714,7 +714,7 @@ impl CredentialPromptBroker {
         let id = format!(
             "{}-{}",
             keyboard_interactive_prompt_id(&request),
-            nyaterm_core::uuid()
+            zzclawterm_core::uuid()
         );
         let (response_tx, response_rx) = mpsc::channel();
         let queued = CredentialPromptRequest::KeyboardInteractive {
@@ -757,7 +757,7 @@ impl CredentialPromptBroker {
 impl SshCredentialProvider for CredentialPromptBroker {
     fn for_attempt(
         &self,
-        attempt: nyaterm_transport::connection_attempt::ConnectionAttempt,
+        attempt: zzclawterm_transport::connection_attempt::ConnectionAttempt,
     ) -> Option<Arc<dyn SshCredentialProvider>> {
         Some(Arc::new(CredentialPromptBroker::for_attempt(self, attempt)))
     }
@@ -776,7 +776,7 @@ impl SshCredentialProvider for CredentialPromptBroker {
             request.key_response_id.as_deref(),
             &request.accepted_response_ids,
         );
-        let id = nyaterm_core::uuid();
+        let id = zzclawterm_core::uuid();
         let (response_tx, response_rx) = mpsc::channel();
         self.pending
             .lock()
@@ -795,11 +795,11 @@ impl SshCredentialProvider for CredentialPromptBroker {
         &self,
         host: &str,
         port: u16,
-        messages: nyaterm_transport::ssh_authentication::SshAuthMessages,
+        messages: zzclawterm_transport::ssh_authentication::SshAuthMessages,
     ) {
         if let Ok(mut pending) = self.pending.lock() {
             pending.push_back(CredentialPromptRequest::Failed {
-                id: nyaterm_core::uuid(),
+                id: zzclawterm_core::uuid(),
                 host: host.to_owned(),
                 port,
                 messages,
@@ -817,7 +817,7 @@ impl SshCredentialProvider for CredentialPromptBroker {
         if !saves.is_empty() {
             if let Ok(mut pending) = self.pending.lock() {
                 pending.push_back(CredentialPromptRequest::Authenticated {
-                    id: nyaterm_core::uuid(),
+                    id: zzclawterm_core::uuid(),
                     saves,
                     attempt: self.attempt.clone(),
                 });
@@ -1119,7 +1119,7 @@ impl AgentPromptBroker {
             queue.iter().any(|request| {
                 !request.is_resolved()
                     && request.snapshot().prompt.phase
-                        != nyaterm_transport::SshAgentPromptPhase::SecurityKeyQueued
+                        != zzclawterm_transport::SshAgentPromptPhase::SecurityKeyQueued
             })
         })
     }
@@ -1136,7 +1136,7 @@ impl AgentPromptBroker {
                 .position(|request| {
                     !request.is_resolved()
                         && request.snapshot().prompt.phase
-                            != nyaterm_transport::SshAgentPromptPhase::SecurityKeyQueued
+                            != zzclawterm_transport::SshAgentPromptPhase::SecurityKeyQueued
                 })
                 .unwrap_or(0);
             let request = pending.remove(index)?;
@@ -1172,7 +1172,7 @@ impl SshAgentPromptProvider for AgentPromptBroker {
 }
 
 fn agent_prompt_id() -> String {
-    format!("agent-{}", nyaterm_core::uuid())
+    format!("agent-{}", zzclawterm_core::uuid())
 }
 
 #[cfg(test)]
@@ -1181,7 +1181,7 @@ mod prompt_state_debug_tests {
         AgentPromptBroker, AgentPromptState, CredentialPromptState, KeyboardInteractivePromptState,
         NativeOtpCodePreview, NativeOtpProvider, TotpUseRecord, TransportSshAgentPromptRequest,
     };
-    use nyaterm_transport::{
+    use zzclawterm_transport::{
         SshAgentPrompt, SshAgentPromptAction, SshAgentPromptPhase, SshCredentialPrompt,
         SshCredentialPromptKind, SshCredentialPromptReason, SshKeyboardInteractivePrompt,
         SshKeyboardInteractiveRequest,
@@ -1228,7 +1228,7 @@ mod prompt_state_debug_tests {
         let worker = {
             let broker = Arc::clone(&broker);
             std::thread::Builder::new()
-                .name("nyaterm-agent-prompt-test".to_string())
+                .name("zzclawterm-agent-prompt-test".to_string())
                 .spawn(move || broker.request_action(agent_prompt()))
                 .expect("spawn agent prompt test worker")
         };
@@ -1382,7 +1382,7 @@ mod prompt_state_debug_tests {
 
     #[test]
     fn native_otp_provider_debug_redacts_used_codes() {
-        let test_dir = TestConfigDir::new("nyaterm-otp-debug-test");
+        let test_dir = TestConfigDir::new("zzclawterm-otp-debug-test");
         let store = blocking_test_store(test_dir.path());
         let provider = NativeOtpProvider::new(store);
         provider
@@ -1407,8 +1407,8 @@ mod prompt_state_debug_tests {
 #[cfg(test)]
 mod attempt_cancellation_tests {
     use super::CredentialPromptBroker;
-    use nyaterm_transport::connection_attempt::ConnectionAttempt;
-    use nyaterm_transport::{
+    use zzclawterm_transport::connection_attempt::ConnectionAttempt;
+    use zzclawterm_transport::{
         SshCredentialPrompt, SshCredentialPromptKind, SshCredentialPromptReason,
     };
     use std::sync::Arc;
@@ -1454,7 +1454,7 @@ mod runtime_authentication_tests;
 #[cfg(test)]
 mod hardware_prompt_tests {
     use super::{AgentPromptBroker, AgentPromptState};
-    use nyaterm_transport::{
+    use zzclawterm_transport::{
         SshAgentPrompt, SshAgentPromptAction, SshAgentPromptPhase, SshAgentPromptRequest,
     };
 

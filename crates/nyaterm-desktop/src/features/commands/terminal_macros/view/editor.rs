@@ -1,6 +1,6 @@
 use gpui::{AnyElement, Context, FontWeight, IntoElement, div, prelude::*, px, rgb};
-use nyaterm_core::terminal_macro::{MAX_STEPS, MAX_WAIT_MS, MacroStep};
-use nyaterm_ui::{
+use zzclawterm_core::terminal_macro::{MAX_STEPS, MAX_WAIT_MS, MacroStep};
+use zzclawterm_ui::{
     NyaButtonVariant, NyaCheckbox, NyaDropdownMenu, NyaMenuItem, NyaNumberInputOptions,
     NyaScrollable as _, NyaSelectOption,
 };

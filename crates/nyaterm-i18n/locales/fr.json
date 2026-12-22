@@ -575,7 +575,7 @@
       "unverified": "Non vérifié",
       "blocked": "Bloqué"
     },
-    "modeNyatermAgent": "NyaAgent",
+    "modeZzClawTermAgent": "NyaAgent",
     "modeCodexAgent": "Codex Agent",
     "modeClaudeCodeAgent": "Claude Code",
     "panelMetaMultiTarget": "%{target} + %{count} sessions",
@@ -599,7 +599,7 @@
       "codex": "Codex",
       "mcpIntegration": "NyaTerm MCP tool integration",
       "mcpOnly": "Terminal and remote-file access is available only through NyaTerm MCP.",
-      "nyaterm": "NyaTerm Agent"
+      "zzclawterm": "NyaTerm Agent"
     },
     "claude": {
       "account": "Compte",
@@ -648,13 +648,13 @@
         "stdioHint": "Gardez NyaTerm ouvert avec le MCP externe activé. Le processus stdio se connecte à l’application en cours.",
         "maskedHint": "L’aperçu masque le jeton. La copie insère le jeton actuel ; gardez cette configuration privée.",
         "hints": {
-          "codex": "Fusionnez dans ~/.codex/config.toml (ou config.toml sous CODEX_HOME) en remplaçant l’entrée nyaterm.",
-          "claude": "Fusionnez nyaterm dans mcpServers du fichier privé .mcp.json du projet, en conservant les autres serveurs.",
+          "codex": "Fusionnez dans ~/.codex/config.toml (ou config.toml sous CODEX_HOME) en remplaçant l’entrée zzclawterm.",
+          "claude": "Fusionnez zzclawterm dans mcpServers du fichier privé .mcp.json du projet, en conservant les autres serveurs.",
           "cursor": "Fusionnez dans ~/.cursor/mcp.json en conservant les autres serveurs.",
           "vscode": "Ouvrez la configuration MCP utilisateur de VS Code et fusionnez l’entrée servers.",
           "windsurf": "Ouvrez la configuration MCP depuis Cascade et fusionnez dans mcp_config.json.",
           "opencode": "Fusionnez l’entrée mcp dans votre configuration utilisateur opencode.json.",
-          "cherry": "Importez ce JSON dans Cherry Studio, Paramètres → Serveurs MCP, puis activez nyaterm.",
+          "cherry": "Importez ce JSON dans Cherry Studio, Paramètres → Serveurs MCP, puis activez zzclawterm.",
           "generic": "Renseignez l’URL et l’en-tête Authorization dans votre client MCP HTTP."
         }
       },

@@ -3,7 +3,7 @@ use crate::models::{
     TerminalFrameSearchPurpose, TerminalFrameSearchResult, TerminalFrameSnapshotEvent,
     TerminalFrameSnapshotPurpose, TerminalProtocolState, TerminalViewState,
 };
-use nyaterm_terminal::TerminalEffects;
+use zzclawterm_terminal::TerminalEffects;
 use std::time::Duration;
 
 pub(super) fn output_frame(session_id: &str, revision: u64) -> TerminalFrameEvent {
@@ -13,7 +13,7 @@ pub(super) fn output_frame(session_id: &str, revision: u64) -> TerminalFrameEven
         visible_text: format!("rev-{revision}"),
         recording_text_bytes: 0,
         snapshot: Some(std::sync::Arc::new(
-            nyaterm_terminal::TerminalScreen::default().viewport_snapshot(0),
+            zzclawterm_terminal::TerminalScreen::default().viewport_snapshot(0),
         )),
         action_links: None,
         protocol_state: TerminalProtocolState::default(),
@@ -23,7 +23,7 @@ pub(super) fn output_frame(session_id: &str, revision: u64) -> TerminalFrameEven
         skipped_output_bytes: 0,
         revision,
         snapshot_duration: Duration::from_millis(revision),
-        snapshot_stats: nyaterm_terminal::TerminalSnapshotBuildStats {
+        snapshot_stats: zzclawterm_terminal::TerminalSnapshotBuildStats {
             reused_rows: revision as usize,
             rebuilt_rows: revision.saturating_add(1) as usize,
             inspected_rows: revision.saturating_add(1) as usize,
@@ -57,7 +57,7 @@ pub(super) fn snapshot_frame(session_id: &str, offset: usize) -> TerminalFrameEv
         session_id: session_id.to_string(),
         offset,
         snapshot: std::sync::Arc::new(
-            nyaterm_terminal::TerminalScreen::default().viewport_snapshot(offset),
+            zzclawterm_terminal::TerminalScreen::default().viewport_snapshot(offset),
         ),
         action_links: None,
         revision: 1,

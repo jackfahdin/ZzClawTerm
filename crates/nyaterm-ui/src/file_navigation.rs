@@ -5,7 +5,7 @@ use gpui::{
     ClickEvent, Context, IntoElement, MouseButton, MouseDownEvent, SharedString, div, prelude::*,
     px, rgb, svg,
 };
-use nyaterm_core::truncate_preview;
+use zzclawterm_core::truncate_preview;
 use std::rc::Rc;
 
 #[derive(Clone, Copy)]

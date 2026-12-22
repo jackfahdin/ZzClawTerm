@@ -5,13 +5,13 @@
 
 use std::collections::HashSet;
 
-use nyaterm_core::ai::harness::{AgentRunStatus, AgentTaskStatus};
+use zzclawterm_core::ai::harness::{AgentRunStatus, AgentTaskStatus};
 
 use super::execution::AiExecutionGroup;
 use super::view::TranscriptView;
 use crate::messages::show_activity_step;
 use crate::presentation::{AiAgentStepKind, AiCommandPhase};
-use nyaterm_core::ai::AiAgentStepStatus;
+use zzclawterm_core::ai::AiAgentStepStatus;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum AiActivityItemState {

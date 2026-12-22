@@ -45,7 +45,7 @@ pub(super) fn commit(
     if !exists {
         return Err(first);
     }
-    let backup = format!("{destination}.nyaterm-backup-{}", nyaterm_core::uuid());
+    let backup = format!("{destination}.zzclawterm-backup-{}", zzclawterm_core::uuid());
     match files.rename(destination, &backup) {
         Ok(()) => {}
         Err(error) if uncertain(&error) => return Err(recovery(Some(backup))),
@@ -100,7 +100,7 @@ mod tests {
             self.nodes
                 .borrow()
                 .keys()
-                .find(|p| p.contains("nyaterm-backup-"))
+                .find(|p| p.contains("zzclawterm-backup-"))
                 .cloned()
         }
     }

@@ -1,4 +1,4 @@
-use nyaterm_core::sync_schema::{SyncProjection, SyncScope, encryption};
+use zzclawterm_core::sync_schema::{SyncProjection, SyncScope, encryption};
 use serde_json::json;
 use uuid::Uuid;
 

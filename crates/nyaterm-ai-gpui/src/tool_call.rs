@@ -5,20 +5,20 @@ use gpui::{
     AnyElement, App, ClickEvent, ClipboardItem, Div, IntoElement, RenderOnce, SharedString,
     Transformation, Window, div, percentage, prelude::*, px, rgb, svg,
 };
-use nyaterm_core::ai::RiskLevel;
+use zzclawterm_core::ai::RiskLevel;
 use rust_i18n::t;
 
 use crate::presentation::AiAgentStepView;
 use crate::presentation::AiCommandPhase;
-use nyaterm_ui::chat::running_indicator;
-use nyaterm_ui::notification::{NyaNotificationKind, NyaNotificationWindowExt as _};
-use nyaterm_ui::{
+use zzclawterm_ui::chat::running_indicator;
+use zzclawterm_ui::notification::{NyaNotificationKind, NyaNotificationWindowExt as _};
+use zzclawterm_ui::{
     NyaButton, NyaButtonVariant, NyaDropdownMenu, NyaIconButton, NyaMenuAnchor, NyaMenuItem,
     ThemePalette,
 };
 
 pub const COMMAND_PREVIEW_LINES: usize = 6;
-const COMMAND_LINE_HEIGHT: gpui::Rems = nyaterm_ui::typography::UI_CAPTION_LINE;
+const COMMAND_LINE_HEIGHT: gpui::Rems = zzclawterm_ui::typography::UI_CAPTION_LINE;
 
 /// Chrome title for a terminal tool call, e.g. `Terminal · production-ssh`.
 pub fn tool_call_title(target: &str) -> String {
@@ -119,9 +119,9 @@ pub fn tool_call_header(view: ToolCallHeader) -> AnyElement {
                 .text_ellipsis()
                 .whitespace_nowrap()
                 .overflow_hidden()
-                .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+                .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                 .line_height(gpui::rems(1.1875))
-                .font_weight(nyaterm_ui::typography::UI_WEIGHT_HEADING)
+                .font_weight(zzclawterm_ui::typography::UI_WEIGHT_HEADING)
                 .text_color(rgb(palette.text))
                 .child(view.title),
         );
@@ -139,7 +139,7 @@ pub fn tool_call_header(view: ToolCallHeader) -> AnyElement {
                 .flex_none()
                 .px_1()
                 .rounded_sm()
-                .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                 .line_height(gpui::rems(1.))
                 .text_color(rgb(color))
                 .bg(rgb(color).opacity(0.12))
@@ -203,7 +203,7 @@ pub fn tool_call_header(view: ToolCallHeader) -> AnyElement {
                 .flex()
                 .items_center()
                 .gap_1()
-                .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                 .line_height(gpui::rems(1.))
                 .text_color(rgb(color))
                 .child(status_icon)
@@ -220,7 +220,7 @@ pub fn command_surface(palette: ThemePalette, expanded: bool) -> Div {
         .rounded_sm()
         .px_2()
         .py_1()
-        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
         .line_height(COMMAND_LINE_HEIGHT)
         .text_color(rgb(palette.text))
         .bg(rgb(palette.input_surface()))
@@ -265,7 +265,7 @@ pub fn output_disclosure(
         .flex()
         .items_center()
         .gap_1()
-        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
         .line_height(gpui::rems(1.0625))
         .text_color(rgb(palette.text_muted))
         .child(
@@ -437,7 +437,7 @@ impl RenderOnce for ToolCallActions {
 mod tests {
     use super::{AiToolCallView, output_excerpt};
     use crate::presentation::AiCommandPhase;
-    use nyaterm_ui::theme_palette;
+    use zzclawterm_ui::theme_palette;
 
     #[test]
     fn tool_call_title_joins_the_kind_and_target() {

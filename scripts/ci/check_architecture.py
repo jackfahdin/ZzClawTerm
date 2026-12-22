@@ -73,143 +73,143 @@ def check_budget(
 
 
 PRESENTATION_DEPENDENCIES = {
-    "nyaterm-remote-monitor-gpui": {"nyaterm-remote-ops"},
-    "nyaterm-file-browser-gpui": {"nyaterm-files", "nyaterm-preview"},
-    "nyaterm-ai-gpui": {"nyaterm-mcp-protocol"},
-    "nyaterm-notes-gpui": set(),
-    "nyaterm-connections-gpui": set(),
+    "zzclawterm-remote-monitor-gpui": {"zzclawterm-remote-ops"},
+    "zzclawterm-file-browser-gpui": {"zzclawterm-files", "zzclawterm-preview"},
+    "zzclawterm-ai-gpui": {"zzclawterm-mcp-protocol"},
+    "zzclawterm-notes-gpui": set(),
+    "zzclawterm-connections-gpui": set(),
 }
-PRESENTATION_BASE = {"nyaterm-core", "nyaterm-ui", "nyaterm-i18n"}
+PRESENTATION_BASE = {"zzclawterm-core", "zzclawterm-ui", "zzclawterm-i18n"}
 
 
 def dependency_errors() -> list[str]:
     errors: list[str] = []
     dependency = re.compile(r"(?m)^\s*(gpui|gpui_platform|gpui-kit)\s*=")
     low_level = (
-        "nyaterm-ai-client",
-        "nyaterm-agent-client",
-        "nyaterm-mcp-host",
-        "nyaterm-cloud-storage",
-        "nyaterm-updater",
-        "nyaterm-preview",
-        "nyaterm-translation-client",
-        "nyaterm-core",
-        "nyaterm-i18n",
-        "nyaterm-completion-runtime",
-        "nyaterm-automation-runtime",
-        "nyaterm-android",
-        "nyaterm-x11",
-        "nyaterm-mosh", "nyaterm-et",
-        "nyaterm-transport",
-        "nyaterm-files",
-        "nyaterm-recording",
-        "nyaterm-remote-ops",
-        "nyaterm-terminal",
-        "nyaterm-terminal-runtime",
-        "nyaterm-store",
-        "nyaterm-sync",
-        "nyaterm-remote-desktop",
-        "nyaterm-plugin-api",
-        "nyaterm-plugin-host",
+        "zzclawterm-ai-client",
+        "zzclawterm-agent-client",
+        "zzclawterm-mcp-host",
+        "zzclawterm-cloud-storage",
+        "zzclawterm-updater",
+        "zzclawterm-preview",
+        "zzclawterm-translation-client",
+        "zzclawterm-core",
+        "zzclawterm-i18n",
+        "zzclawterm-completion-runtime",
+        "zzclawterm-automation-runtime",
+        "zzclawterm-android",
+        "zzclawterm-x11",
+        "zzclawterm-mosh", "zzclawterm-et",
+        "zzclawterm-transport",
+        "zzclawterm-files",
+        "zzclawterm-recording",
+        "zzclawterm-remote-ops",
+        "zzclawterm-terminal",
+        "zzclawterm-terminal-runtime",
+        "zzclawterm-store",
+        "zzclawterm-sync",
+        "zzclawterm-remote-desktop",
+        "zzclawterm-plugin-api",
+        "zzclawterm-plugin-host",
     )
     for crate in low_level:
         manifest = ROOT / "crates" / crate / "Cargo.toml"
         if dependency.search(manifest.read_text(encoding="utf-8")):
             errors.append(f"crate_boundary: {crate} must remain independent of GPUI")
-    desktop_manifest = (ROOT / "crates" / "nyaterm-desktop" / "Cargo.toml").read_text(
+    desktop_manifest = (ROOT / "crates" / "zzclawterm-desktop" / "Cargo.toml").read_text(
         encoding="utf-8"
     )
     if re.search(r"(?m)^\s*(gpui-kit|gpui_component)\s*=", desktop_manifest):
-        errors.append("crate_boundary: nyaterm-desktop must use nyaterm-ui wrappers")
+        errors.append("crate_boundary: zzclawterm-desktop must use zzclawterm-ui wrappers")
     workspace = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))
     workspace_dependencies = workspace["workspace"]["dependencies"]
     for crate, forbidden in (
-        ("nyaterm-mosh", set()),
-        ("nyaterm-et", set()),
-        ("nyaterm-executor", set()),
-        ("nyaterm-i18n", set()),
-        ("nyaterm-completion-runtime", set()),
-        ("nyaterm-automation-runtime", set()),
-        ("nyaterm-android", set()),
-        ("nyaterm-x11", set()),
-        ("nyaterm-browser", set()),
-        ("nyaterm-ai-client", set()),
-        ("nyaterm-agent-client", set()),
-        ("nyaterm-mcp-host", set()),
-        ("nyaterm-cloud-storage", set()),
-        ("nyaterm-updater", set()),
-        ("nyaterm-preview", set()),
-        ("nyaterm-translation-client", set()),
-        ("nyaterm-terminal-runtime", set()),
-        ("nyaterm-terminal", {"nyaterm-terminal-runtime"}),
-        ("nyaterm-core", {"nyaterm-completion-runtime", "nyaterm-automation-runtime", "nyaterm-terminal-runtime", "nyaterm-sync", "nyaterm-store", "nyaterm-desktop", "nyaterm-files", "nyaterm-recording", "nyaterm-remote-ops", "nyaterm-transport"}),
-        ("nyaterm-transport", {"nyaterm-terminal-runtime", "nyaterm-files", "nyaterm-recording", "nyaterm-remote-ops", "nyaterm-desktop", "nyaterm-store", "nyaterm-ui"}),
-        ("nyaterm-files", {"nyaterm-terminal-runtime", "nyaterm-recording", "nyaterm-remote-ops", "nyaterm-desktop", "nyaterm-store", "nyaterm-ui"}),
-        ("nyaterm-remote-ops", {"nyaterm-terminal-runtime", "nyaterm-files", "nyaterm-recording", "nyaterm-desktop", "nyaterm-store", "nyaterm-ui"}),
-        ("nyaterm-recording", {"nyaterm-terminal-runtime", "nyaterm-files", "nyaterm-remote-ops", "nyaterm-transport", "nyaterm-desktop", "nyaterm-store", "nyaterm-ui"}),
-        ("nyaterm-sync", {
-            "nyaterm-store", "nyaterm-desktop", "nyaterm-transport", "nyaterm-ui",
+        ("zzclawterm-mosh", set()),
+        ("zzclawterm-et", set()),
+        ("zzclawterm-executor", set()),
+        ("zzclawterm-i18n", set()),
+        ("zzclawterm-completion-runtime", set()),
+        ("zzclawterm-automation-runtime", set()),
+        ("zzclawterm-android", set()),
+        ("zzclawterm-x11", set()),
+        ("zzclawterm-browser", set()),
+        ("zzclawterm-ai-client", set()),
+        ("zzclawterm-agent-client", set()),
+        ("zzclawterm-mcp-host", set()),
+        ("zzclawterm-cloud-storage", set()),
+        ("zzclawterm-updater", set()),
+        ("zzclawterm-preview", set()),
+        ("zzclawterm-translation-client", set()),
+        ("zzclawterm-terminal-runtime", set()),
+        ("zzclawterm-terminal", {"zzclawterm-terminal-runtime"}),
+        ("zzclawterm-core", {"zzclawterm-completion-runtime", "zzclawterm-automation-runtime", "zzclawterm-terminal-runtime", "zzclawterm-sync", "zzclawterm-store", "zzclawterm-desktop", "zzclawterm-files", "zzclawterm-recording", "zzclawterm-remote-ops", "zzclawterm-transport"}),
+        ("zzclawterm-transport", {"zzclawterm-terminal-runtime", "zzclawterm-files", "zzclawterm-recording", "zzclawterm-remote-ops", "zzclawterm-desktop", "zzclawterm-store", "zzclawterm-ui"}),
+        ("zzclawterm-files", {"zzclawterm-terminal-runtime", "zzclawterm-recording", "zzclawterm-remote-ops", "zzclawterm-desktop", "zzclawterm-store", "zzclawterm-ui"}),
+        ("zzclawterm-remote-ops", {"zzclawterm-terminal-runtime", "zzclawterm-files", "zzclawterm-recording", "zzclawterm-desktop", "zzclawterm-store", "zzclawterm-ui"}),
+        ("zzclawterm-recording", {"zzclawterm-terminal-runtime", "zzclawterm-files", "zzclawterm-remote-ops", "zzclawterm-transport", "zzclawterm-desktop", "zzclawterm-store", "zzclawterm-ui"}),
+        ("zzclawterm-sync", {
+            "zzclawterm-store", "zzclawterm-desktop", "zzclawterm-transport", "zzclawterm-ui",
             "reqwest", "zed-reqwest", "hyper", "ureq", "isahc", "surf",
             "redb", "rusqlite", "sqlx", "tokio",
         }),
-        ("nyaterm-plugin-api", {
-            "nyaterm-core", "nyaterm-desktop", "nyaterm-store", "nyaterm-transport",
-            "nyaterm-plugin-host", "nyaterm-ui", "nyaterm-terminal-gpui",
-            "nyaterm-files", "nyaterm-recording", "nyaterm-remote-ops",
+        ("zzclawterm-plugin-api", {
+            "zzclawterm-core", "zzclawterm-desktop", "zzclawterm-store", "zzclawterm-transport",
+            "zzclawterm-plugin-host", "zzclawterm-ui", "zzclawterm-terminal-gpui",
+            "zzclawterm-files", "zzclawterm-recording", "zzclawterm-remote-ops",
         }),
-        ("nyaterm-plugin-host", {"nyaterm-desktop", "nyaterm-transport", "nyaterm-ui", "nyaterm-terminal-gpui", "nyaterm-files", "nyaterm-recording", "nyaterm-remote-ops"}),
+        ("zzclawterm-plugin-host", {"zzclawterm-desktop", "zzclawterm-transport", "zzclawterm-ui", "zzclawterm-terminal-gpui", "zzclawterm-files", "zzclawterm-recording", "zzclawterm-remote-ops"}),
     ):
         document = tomllib.loads((ROOT / "crates" / crate / "Cargo.toml").read_text(encoding="utf-8"))
         for package in dependency_packages(document, workspace_dependencies):
             wrong_sync_direction = (
-                crate == "nyaterm-sync"
-                and package.startswith("nyaterm-")
-                and package != "nyaterm-core"
+                crate == "zzclawterm-sync"
+                and package.startswith("zzclawterm-")
+                and package != "zzclawterm-core"
             )
             wrong_adapter_direction = (
-                crate in {"nyaterm-completion-runtime", "nyaterm-automation-runtime", "nyaterm-android", "nyaterm-x11", "nyaterm-browser", "nyaterm-agent-client", "nyaterm-ai-client", "nyaterm-cloud-storage", "nyaterm-updater", "nyaterm-preview", "nyaterm-translation-client"}
-                and package.startswith("nyaterm-")
-                and package != "nyaterm-core"
+                crate in {"zzclawterm-completion-runtime", "zzclawterm-automation-runtime", "zzclawterm-android", "zzclawterm-x11", "zzclawterm-browser", "zzclawterm-agent-client", "zzclawterm-ai-client", "zzclawterm-cloud-storage", "zzclawterm-updater", "zzclawterm-preview", "zzclawterm-translation-client"}
+                and package.startswith("zzclawterm-")
+                and package != "zzclawterm-core"
                 # Shared Android/X11/Browser wire contracts live in the independent
                 # helper repository, not in this application's workspace.
-                and not (crate in {"nyaterm-android", "nyaterm-x11", "nyaterm-browser"} and package == "nyaterm-native-protocol")
+                and not (crate in {"zzclawterm-android", "zzclawterm-x11", "zzclawterm-browser"} and package == "zzclawterm-native-protocol")
             )
             wrong_mcp_direction = (
-                crate == "nyaterm-mcp-host"
-                and package.startswith("nyaterm-")
-                and package not in {"nyaterm-core", "nyaterm-mcp-protocol"}
+                crate == "zzclawterm-mcp-host"
+                and package.startswith("zzclawterm-")
+                and package not in {"zzclawterm-core", "zzclawterm-mcp-protocol"}
             )
             wrong_terminal_runtime_direction = (
-                crate == "nyaterm-terminal-runtime"
-                and package.startswith("nyaterm-")
-                and package not in {"nyaterm-core", "nyaterm-terminal", "nyaterm-transport", "nyaterm-recording"}
+                crate == "zzclawterm-terminal-runtime"
+                and package.startswith("zzclawterm-")
+                and package not in {"zzclawterm-core", "zzclawterm-terminal", "zzclawterm-transport", "zzclawterm-recording"}
             )
-            wrong_leaf_direction = crate in {"nyaterm-i18n", "nyaterm-executor", "nyaterm-mosh", "nyaterm-et"} and package.startswith("nyaterm-")
+            wrong_leaf_direction = crate in {"zzclawterm-i18n", "zzclawterm-executor", "zzclawterm-mosh", "zzclawterm-et"} and package.startswith("zzclawterm-")
             if wrong_leaf_direction or wrong_terminal_runtime_direction or wrong_mcp_direction or wrong_sync_direction or wrong_adapter_direction or package in forbidden or package == "gpui" or package.startswith("gpui-"):
                 errors.append(f"crate_boundary: {crate} must not depend on {package}")
     host_tools = tomllib.loads(
-        (ROOT / "crates/nyaterm-host-tools-gpui/Cargo.toml").read_text(encoding="utf-8")
+        (ROOT / "crates/zzclawterm-host-tools-gpui/Cargo.toml").read_text(encoding="utf-8")
     )
     for package in dependency_packages(host_tools, workspace_dependencies):
-        if (package.startswith("nyaterm-") and package not in {
-            "nyaterm-core", "nyaterm-executor", "nyaterm-i18n", "nyaterm-remote-ops", "nyaterm-ui"
+        if (package.startswith("zzclawterm-") and package not in {
+            "zzclawterm-core", "zzclawterm-executor", "zzclawterm-i18n", "zzclawterm-remote-ops", "zzclawterm-ui"
         }) or (package.startswith("gpui-") and package != "gpui-platform"):
-            errors.append(f"crate_boundary: nyaterm-host-tools-gpui must not depend on {package}")
+            errors.append(f"crate_boundary: zzclawterm-host-tools-gpui must not depend on {package}")
     terminal_presentation = tomllib.loads(
-        (ROOT / "crates/nyaterm-terminal-gpui/Cargo.toml").read_text(encoding="utf-8")
+        (ROOT / "crates/zzclawterm-terminal-gpui/Cargo.toml").read_text(encoding="utf-8")
     )
     for package in dependency_packages(terminal_presentation, workspace_dependencies):
-        if package.startswith("nyaterm-") and package not in {
-            "nyaterm-core", "nyaterm-terminal", "nyaterm-ui"
+        if package.startswith("zzclawterm-") and package not in {
+            "zzclawterm-core", "zzclawterm-terminal", "zzclawterm-ui"
         }:
-            errors.append(f"crate_boundary: nyaterm-terminal-gpui must not depend on {package}")
+            errors.append(f"crate_boundary: zzclawterm-terminal-gpui must not depend on {package}")
     for crate, extra in PRESENTATION_DEPENDENCIES.items():
         manifest = ROOT / "crates" / crate / "Cargo.toml"
         if not manifest.exists():
             continue
         document = tomllib.loads(manifest.read_text(encoding="utf-8"))
         for package in dependency_packages(document, workspace_dependencies):
-            if (package.startswith("nyaterm-") and package not in PRESENTATION_BASE | extra) or (
+            if (package.startswith("zzclawterm-") and package not in PRESENTATION_BASE | extra) or (
                 package.startswith("gpui-") and package != "gpui-platform"
             ):
                 errors.append(f"crate_boundary: {crate} must not depend on {package}")
@@ -239,7 +239,7 @@ def dependency_packages(document: dict, workspace_dependencies: dict):
 
 def sync_classification_errors() -> list[str]:
     """Require a deliberate sync policy when a persisted model gains a field."""
-    core = ROOT / "crates" / "nyaterm-core" / "src"
+    core = ROOT / "crates" / "zzclawterm-core" / "src"
     catalog = json.loads((core / "sync_schema" / "fields.json").read_text(encoding="utf-8"))
     errors: list[str] = []
     for model, entry in catalog.items():
@@ -283,7 +283,7 @@ def main() -> int:
     feature_files = tuple(
         path
         for path in RUST_FILES
-        if relative(path).startswith("crates/nyaterm-desktop/src/features/")
+        if relative(path).startswith("crates/zzclawterm-desktop/src/features/")
     )
     thread_spawns = matching_counts(
         re.compile(r"\b(?:std::thread|thread)::spawn\s*\("), feature_files
@@ -293,7 +293,7 @@ def main() -> int:
     desktop_files = tuple(
         path
         for path in RUST_FILES
-        if relative(path).startswith("crates/nyaterm-desktop/src/")
+        if relative(path).startswith("crates/zzclawterm-desktop/src/")
     )
     thread_builders = matching_counts(
         re.compile(r"\b(?:std::)?thread::Builder::new\s*\(\s*\)"), desktop_files
@@ -302,7 +302,7 @@ def main() -> int:
 
     runtime_files = tuple(
         path for path in RUST_FILES
-        if relative(path).startswith("crates/nyaterm-terminal-runtime/src/")
+        if relative(path).startswith("crates/zzclawterm-terminal-runtime/src/")
     )
     runtime_thread_builders = matching_counts(
         re.compile(r"\b(?:std::)?thread::Builder::new\s*\(\s*\)"), runtime_files
@@ -310,19 +310,19 @@ def main() -> int:
     errors.extend(check_budget("terminal_runtime_thread_builder", runtime_thread_builders, allowlist))
 
     # The hex byte grid owns its cell geometry. Ordinary UI follows the window rem.
-    ui_crates = {"nyaterm-ui", "nyaterm-desktop", "nyaterm-host-tools-gpui", *PRESENTATION_DEPENDENCIES}
+    ui_crates = {"zzclawterm-ui", "zzclawterm-desktop", "zzclawterm-host-tools-gpui", *PRESENTATION_DEPENDENCIES}
     ui_files = tuple(
         path for path in RUST_FILES
         if path.relative_to(ROOT / "crates").parts[0] in ui_crates
         and "tests" not in path.parts
         and path.stem != "tests" and not path.stem.endswith("_tests")
-        and relative(path) != "crates/nyaterm-ui/src/hex_editor/view.rs"
+        and relative(path) != "crates/zzclawterm-ui/src/hex_editor/view.rs"
     )
     fixed_sizes = matching_counts(
         re.compile(r"\.text_size\s*\(\s*(?:gpui::)?px\s*\(\s*\d"), ui_files
     )
     for path, count in fixed_sizes.items():
-        errors.append(f"typography: use nyaterm_ui::typography instead of fixed pixels in {path} ({count})")
+        errors.append(f"typography: use zzclawterm_ui::typography instead of fixed pixels in {path} ({count})")
 
     raw_scrolls = matching_counts(
         re.compile(r"\.overflow_(?:x_|y_)?scroll\s*\(\s*\)"), RUST_FILES

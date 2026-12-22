@@ -15,13 +15,13 @@ use gpui::{
     App, AppContext, Context, Entity, InteractiveElement as _, IntoElement, ParentElement as _,
     SharedString, Styled as _, Subscription, Window, div, px,
 };
-use nyaterm_core::regex_engine::RegexEnginePolicy;
-use nyaterm_core::{
+use zzclawterm_core::regex_engine::RegexEnginePolicy;
+use zzclawterm_core::{
     AiAgentKind, AiPermissionMode, CodexThreadMode, ExistingFileBehavior, ExternalMcpSessionScope,
     McpTerminalDisplayMode, RecordingMode, RecordingRotationPolicy, RiskLevel,
 };
-use nyaterm_files::sftp_transfer_types::SftpDuplicatePolicy;
-use nyaterm_ui::{NyaSelect, NyaSelectEvent, NyaSelectOption, NyaSelectState};
+use zzclawterm_files::sftp_transfer_types::SftpDuplicatePolicy;
+use zzclawterm_ui::{NyaSelect, NyaSelectEvent, NyaSelectOption, NyaSelectState};
 use std::collections::HashMap;
 
 pub(in crate::features) const FOLLOW_UI_THEME_VALUE: &str = "__nya_follow_ui_theme__";
@@ -259,7 +259,7 @@ impl NyaTermApp {
         // opened it, so the service is taken from the id's namespace.
         if id.ends_with(".bind")
             && let Some(rest) = id.strip_prefix("networktools.")
-            && let Some(kind) = nyaterm_transport::networktools::NetworkToolKind::ALL
+            && let Some(kind) = zzclawterm_transport::networktools::NetworkToolKind::ALL
                 .into_iter()
                 .find(|kind| rest.split('.').next() == Some(kind.log_name()))
         {
@@ -388,12 +388,12 @@ impl NyaTermApp {
             }
             "appearance-ui-theme" => self.update_appearance_theme(value, cx),
             "appearance-light-theme" => self.update_system_theme(
-                nyaterm_core::themes::appearance::SystemAppearance::Light,
+                zzclawterm_core::themes::appearance::SystemAppearance::Light,
                 value,
                 cx,
             ),
             "appearance-dark-theme" => self.update_system_theme(
-                nyaterm_core::themes::appearance::SystemAppearance::Dark,
+                zzclawterm_core::themes::appearance::SystemAppearance::Dark,
                 value,
                 cx,
             ),
@@ -402,12 +402,12 @@ impl NyaTermApp {
             }
             "appearance-minimum-contrast" => self.set_minimum_contrast_ratio(value, cx),
             "appearance-window-decorations" => self.set_window_decorations(
-                nyaterm_core::models::window_decoration::WindowDecoration::from(value.to_owned()),
+                zzclawterm_core::models::window_decoration::WindowDecoration::from(value.to_owned()),
                 cx,
             ),
             "appearance-background-fit" => self.set_background_image_fit(value, cx),
             "appearance-window-material" => self.set_window_material(
-                nyaterm_core::models::window_material::WindowMaterial::from(value.to_owned()),
+                zzclawterm_core::models::window_material::WindowMaterial::from(value.to_owned()),
                 cx,
             ),
             "appearance-terminal-font-weight" => {
@@ -423,9 +423,9 @@ impl NyaTermApp {
             "appearance-theme-mode" => {
                 match value {
                     "manual" => self
-                        .update_theme_mode(nyaterm_core::themes::appearance::ThemeMode::Manual, cx),
+                        .update_theme_mode(zzclawterm_core::themes::appearance::ThemeMode::Manual, cx),
                     "system" => self
-                        .update_theme_mode(nyaterm_core::themes::appearance::ThemeMode::System, cx),
+                        .update_theme_mode(zzclawterm_core::themes::appearance::ThemeMode::System, cx),
                     _ => {}
                 }
             }
@@ -454,12 +454,12 @@ impl NyaTermApp {
                 }
             }
             "settings.terminal.wrap-mode" => self.set_terminal_wrap_mode(
-                nyaterm_core::models::settings::TerminalWrapMode::from_compat_value(value),
+                zzclawterm_core::models::settings::TerminalWrapMode::from_compat_value(value),
                 cx,
             ),
             "settings.terminal.local-shell-preset" => self.select_default_local_shell(value, cx),
             "settings.terminal.x11-mode" => {
-                self.set_x11_mode(nyaterm_core::x11::X11Mode::parse(value), cx)
+                self.set_x11_mode(zzclawterm_core::x11::X11Mode::parse(value), cx)
             }
             "settings.terminal.keep-alive-mode" => match value {
                 "strict" => self.set_terminal_keep_alive_mode("strict", cx),
@@ -467,7 +467,7 @@ impl NyaTermApp {
                 _ => self.set_terminal_keep_alive_mode("compatible", cx),
             },
             "settings.interaction.default-encoding" => {
-                match nyaterm_core::character_encoding::CharacterEncoding::parse(value) {
+                match zzclawterm_core::character_encoding::CharacterEncoding::parse(value) {
                     Ok(encoding) => self.set_interaction_encoding(encoding.label(), cx),
                     Err(error) => {
                         self.shell
@@ -496,12 +496,12 @@ impl NyaTermApp {
                 _ => self.update_transfer_editor_type("external", cx),
             },
             "settings.transfer.internal-editor-display" => self.update_internal_editor_display(
-                nyaterm_core::InternalEditorDisplay::from_compat_value(value),
+                zzclawterm_core::InternalEditorDisplay::from_compat_value(value),
                 cx,
             ),
             "settings.interaction.terminal-right-click-action" => self
                 .set_terminal_right_click_action(
-                    nyaterm_core::TerminalRightClickAction::from_compat_value(value),
+                    zzclawterm_core::TerminalRightClickAction::from_compat_value(value),
                     cx,
                 ),
             "settings.recording.default-mode" => match value {
@@ -603,7 +603,7 @@ impl NyaTermApp {
                 let kind = match value {
                     "codex" => AiAgentKind::Codex,
                     "claude_code" => AiAgentKind::ClaudeCode,
-                    "nyaterm" => AiAgentKind::Nyaterm,
+                    "zzclawterm" => AiAgentKind::ZzClawTerm,
                     id => AiAgentKind::Acp(id.to_owned()),
                 };
                 self.set_ai_default_agent(kind, cx);
@@ -660,7 +660,7 @@ impl NyaTermApp {
                 cx,
             ),
             "ai-mcp-terminal-execution-mode" => {
-                use nyaterm_core::ai::mcp_execution::McpTerminalExecutionMode;
+                use zzclawterm_core::ai::mcp_execution::McpTerminalExecutionMode;
                 let mode = match value {
                     "inline" => McpTerminalExecutionMode::Inline,
                     "background" => McpTerminalExecutionMode::Background,
@@ -688,9 +688,9 @@ impl NyaTermApp {
             }
             "quick-command-editor-segmented-mode" => {
                 let mode = if value == "character" {
-                    nyaterm_core::QuickCommandSegmentedSendMode::Character
+                    zzclawterm_core::QuickCommandSegmentedSendMode::Character
                 } else {
-                    nyaterm_core::QuickCommandSegmentedSendMode::Line
+                    zzclawterm_core::QuickCommandSegmentedSendMode::Line
                 };
                 self.set_quick_command_editor_segmented_mode(mode, cx);
             }

@@ -1,7 +1,7 @@
 //! Stateless surfaces for the prompt, actions and session configuration.
 
 use gpui::{AnyElement, Div, div, prelude::*, px, rgb};
-use nyaterm_ui::ThemePalette;
+use zzclawterm_ui::ThemePalette;
 
 use crate::layout::{ACTION_GAP, COMPOSER_GAP, COMPOSER_PADDING, ComposerToolbar};
 
@@ -101,7 +101,7 @@ pub fn reasoning_content(
     labels: &[String],
     max_height: gpui::Pixels,
 ) -> AnyElement {
-    use nyaterm_ui::NyaScrollable as _;
+    use zzclawterm_ui::NyaScrollable as _;
     div()
         .min_h_0()
         .max_h(max_height)
@@ -141,7 +141,7 @@ pub fn reasoning_content(
                         .rounded_full()
                         .bg(rgb(palette.text_muted))
                         .tooltip(move |window, cx| {
-                            nyaterm_ui::NyaTooltip::new(label.clone()).build(window, cx)
+                            zzclawterm_ui::NyaTooltip::new(label.clone()).build(window, cx)
                         })
                 })),
         )
@@ -149,7 +149,7 @@ pub fn reasoning_content(
             div()
                 .flex()
                 .justify_between()
-                .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                 .text_color(rgb(palette.text_muted))
                 .child(labels.first().cloned().unwrap_or_default())
                 .child(labels.last().cloned().unwrap_or_default()),

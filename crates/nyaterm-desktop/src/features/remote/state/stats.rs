@@ -1,16 +1,16 @@
 use crate::features::remote::job_state::{RemoteJobState, RemoteJobTicket};
 use crate::features::runtime_jobs::StatsJobResult;
 use futures::channel::mpsc::UnboundedReceiver;
-pub(in crate::features) use nyaterm_remote_monitor_gpui::presentation::StatsPresentationState;
-use nyaterm_remote_ops::stats::{CpuUsageSource, RemoteStats, RemoteStatsSampler};
+pub(in crate::features) use zzclawterm_remote_monitor_gpui::presentation::StatsPresentationState;
+use zzclawterm_remote_ops::stats::{CpuUsageSource, RemoteStats, RemoteStatsSampler};
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Instant;
 
 mod history;
 use history::StatsSessionState;
-use nyaterm_core::models::workspace_layout::StatsViewMode;
-use nyaterm_remote_monitor_gpui::history::DiskKey;
+use zzclawterm_core::models::workspace_layout::StatsViewMode;
+use zzclawterm_remote_monitor_gpui::history::DiskKey;
 
 pub(in crate::features) enum StatsApplyOutcome {
     Ignored,
@@ -75,7 +75,7 @@ impl StatsPaneState {
             let stats = Arc::make_mut(stats);
             stats.users.clear();
             stats.login_sessions.clear();
-            stats.users_status = nyaterm_remote_ops::stats::LoggedInUsersStatus::NotCollected;
+            stats.users_status = zzclawterm_remote_ops::stats::LoggedInUsersStatus::NotCollected;
         }
         self.touch();
     }
@@ -160,7 +160,7 @@ impl StatsPaneState {
     #[cfg(test)]
     pub(super) fn active_network_history(
         &self,
-    ) -> Vec<&nyaterm_remote_monitor_gpui::history::StatsHistorySample> {
+    ) -> Vec<&zzclawterm_remote_monitor_gpui::history::StatsHistorySample> {
         self.active_session_id
             .as_ref()
             .and_then(|id| self.sessions.get(id))
@@ -471,7 +471,7 @@ impl StatsPaneState {
         {
             stats.users.clear();
             stats.login_sessions.clear();
-            stats.users_status = nyaterm_remote_ops::stats::LoggedInUsersStatus::NotCollected;
+            stats.users_status = zzclawterm_remote_ops::stats::LoggedInUsersStatus::NotCollected;
         }
         // A tab switch invalidates the presentation job, but a bounded icon
         // probe still belongs to its original connection. Reconnect/close removes
@@ -587,12 +587,12 @@ impl StatsPaneState {
 mod tests {
     use super::{StatsApplyOutcome, StatsPaneState};
     use crate::features::runtime_jobs::StatsJobResult;
-    use nyaterm_remote_ops::stats::{NetworkInfo, NetworkSummaryInfo, RemoteStats};
+    use zzclawterm_remote_ops::stats::{NetworkInfo, NetworkSummaryInfo, RemoteStats};
     use std::time::Instant;
 
     #[test]
     fn switching_views_reuses_session_history_and_does_not_change_pending_jobs() {
-        use nyaterm_core::models::workspace_layout::StatsViewMode;
+        use zzclawterm_core::models::workspace_layout::StatsViewMode;
         use std::sync::Arc;
         let mut state = StatsPaneState::new();
         let mut data = stats(&[]);
@@ -629,7 +629,7 @@ mod tests {
 
     #[test]
     fn disk_selection_tracks_devices_and_is_scoped_to_the_session() {
-        use nyaterm_remote_ops::stats::DiskInfo;
+        use zzclawterm_remote_ops::stats::DiskInfo;
         use std::sync::Arc;
         let disk = |device: &str, mount: &str, use_percent| DiskInfo {
             device: device.into(),
@@ -774,7 +774,7 @@ mod tests {
 
     #[test]
     fn toggling_users_clears_cache_and_discards_only_user_data_from_old_jobs() {
-        use nyaterm_remote_ops::stats::{LoggedInSession, LoggedInUser, LoggedInUsersStatus};
+        use zzclawterm_remote_ops::stats::{LoggedInSession, LoggedInUser, LoggedInUsersStatus};
         let mut state = StatsPaneState::new();
         let mut snapshot = stats(&[("eth0", 10., 20.)]);
         snapshot.users = vec![LoggedInUser {
@@ -826,7 +826,7 @@ mod tests {
             networks: interfaces
                 .iter()
                 .map(|(nic, rx, tx)| NetworkInfo {
-                    rate_status: nyaterm_remote_ops::stats::NetworkRateStatus::Available,
+                    rate_status: zzclawterm_remote_ops::stats::NetworkRateStatus::Available,
                     nic: nic.to_string(),
                     state: "up".to_string(),
                     rx_bytes_per_sec: *rx,

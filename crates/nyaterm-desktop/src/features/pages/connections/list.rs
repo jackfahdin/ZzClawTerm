@@ -14,12 +14,12 @@ use crate::features::{
     text_inputs::ordinary_input_focus_ring, text_inputs::ordinary_input_shell_border_color,
 };
 use crate::models::{ConnectionEditorField, ConnectionEditorSelect};
-use nyaterm_ui::{
+use zzclawterm_ui::{
     NyaInput, NyaInputShell, NyaInputState, NyaNumberInput, NyaNumberInputState, NyaSelect,
     NyaSelectState,
 };
 
-pub(in crate::features) use nyaterm_connections_gpui::editor_options::ConnectionEditorChoice;
+pub(in crate::features) use zzclawterm_connections_gpui::editor_options::ConnectionEditorChoice;
 
 pub(in crate::features) struct ConnectionEditorRenderContext<'a, 'cx> {
     pub palette: crate::theme::ThemePalette,
@@ -39,7 +39,7 @@ pub(in crate::features) fn connection_editor_select(
         .anchors
         .get(&ConnectionEditorFocusTarget::Select(select))
         .cloned();
-    nyaterm_connections_gpui::forms::select_field(
+    zzclawterm_connections_gpui::forms::select_field(
         render.palette,
         id,
         label,
@@ -48,7 +48,7 @@ pub(in crate::features) fn connection_editor_select(
     )
 }
 
-pub(in crate::features) use nyaterm_connections_gpui::forms::editor_switch_row;
+pub(in crate::features) use zzclawterm_connections_gpui::forms::editor_switch_row;
 
 /// What the editor's inputs and selects need from the app, resolved once per
 /// render.
@@ -58,7 +58,7 @@ pub(in crate::features) use nyaterm_connections_gpui::forms::editor_switch_row;
 /// own update panics.
 pub(in crate::features) struct ConnectionEditorFields {
     pub(super) control_height: f32,
-    pub(super) account: Option<nyaterm_core::SavedPassword>,
+    pub(super) account: Option<zzclawterm_core::SavedPassword>,
     pub(super) account_password_locked: bool,
     pub(super) errors: HashMap<ConnectionEditorField, String>,
     pub(super) anchors: HashMap<ConnectionEditorFocusTarget, gpui::ScrollAnchor>,
@@ -71,7 +71,7 @@ pub(in crate::features) struct ConnectionEditorFields {
 
 impl ConnectionEditorFields {
     pub(super) fn new(
-        metrics: nyaterm_ui::sizing::UiMetrics,
+        metrics: zzclawterm_ui::sizing::UiMetrics,
         fields: HashMap<ConnectionEditorField, Entity<NyaInputState>>,
         number_fields: HashMap<ConnectionEditorField, Entity<NyaNumberInputState>>,
         selects: HashMap<ConnectionEditorSelect, Entity<NyaSelectState>>,
@@ -129,7 +129,7 @@ impl ConnectionEditorFields {
     }
 }
 
-pub(in crate::features) use nyaterm_connections_gpui::forms::{
+pub(in crate::features) use zzclawterm_connections_gpui::forms::{
     FieldLabel, field_caption, required,
 };
 
@@ -198,7 +198,7 @@ pub(super) fn connection_editor_select_on_open(
         .anchors
         .get(&ConnectionEditorFocusTarget::Select(select))
         .cloned();
-    nyaterm_connections_gpui::forms::select_field(
+    zzclawterm_connections_gpui::forms::select_field(
         render.palette,
         id,
         label,

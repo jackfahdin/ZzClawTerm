@@ -19,14 +19,14 @@ use crate::theme::ThemePalette;
 use gpui::Context;
 use gpui::Entity;
 use gpui::SharedString;
-use nyaterm_core::AiSettings;
-use nyaterm_core::AppSettingsSummary;
-use nyaterm_core::CloudSyncHistoryEntry;
-use nyaterm_core::CloudSyncSettings;
-use nyaterm_core::CloudSyncState;
-use nyaterm_core::KeywordHighlightConfig;
-use nyaterm_ui::NyaNumberInputState;
-use nyaterm_ui::NyaSelectOption;
+use zzclawterm_core::AiSettings;
+use zzclawterm_core::AppSettingsSummary;
+use zzclawterm_core::CloudSyncHistoryEntry;
+use zzclawterm_core::CloudSyncSettings;
+use zzclawterm_core::CloudSyncState;
+use zzclawterm_core::KeywordHighlightConfig;
+use zzclawterm_ui::NyaNumberInputState;
+use zzclawterm_ui::NyaSelectOption;
 use std::collections::HashMap;
 use std::collections::HashSet;
 use std::sync::Arc;
@@ -38,7 +38,7 @@ use super::SettingsPanel;
 /// content opacity must travel inside the snapshot to reach it.
 #[derive(Clone, Copy, PartialEq)]
 pub(in crate::features) struct SettingsChrome {
-    pub metrics: nyaterm_ui::sizing::UiMetrics,
+    pub metrics: zzclawterm_ui::sizing::UiMetrics,
     pub palette: ThemePalette,
     /// The page's single tinted layer, honouring content opacity.
     pub surface: gpui::Rgba,
@@ -75,7 +75,7 @@ pub(in crate::features) struct SettingsSnapshot {
     pub cloud_sync: CloudSyncPresentation,
     pub translation: TranslationSettingsView,
     pub transfer: TransferSettingsPresentation,
-    pub text_inputs: HashMap<SharedString, Entity<nyaterm_ui::NyaInputState>>,
+    pub text_inputs: HashMap<SharedString, Entity<zzclawterm_ui::NyaInputState>>,
     pub number_inputs: HashMap<SharedString, Entity<NyaNumberInputState>>,
     pub draft_open: bool,
     pub draft_dirty: bool,
@@ -136,11 +136,11 @@ pub(in crate::features) struct SettingsPresentation {
     pub(in crate::features) workspace_layout:
         Option<crate::features::settings::SettingsWorkspaceLayoutDraft>,
     pub(in crate::features) workspace_layout_mode:
-        nyaterm_core::models::workspace_layout::BaseLayoutMode,
+        zzclawterm_core::models::workspace_layout::BaseLayoutMode,
     pub(in crate::features) workspace_focus_active: bool,
     pub(in crate::features) startup_options: Arc<[NyaSelectOption]>,
     pub(in crate::features) theme_options: Arc<[(String, String)]>,
-    pub(in crate::features) system_appearance: nyaterm_core::themes::appearance::SystemAppearance,
+    pub(in crate::features) system_appearance: zzclawterm_core::themes::appearance::SystemAppearance,
     pub(in crate::features) effective_theme: SharedString,
     pub(in crate::features) theme_diagnostics: Arc<[String]>,
     pub(in crate::features) theme_designer:
@@ -177,7 +177,7 @@ impl SettingsPresentation {
             workspace_layout_mode: Default::default(),
             workspace_focus_active: false,
             startup_options: Arc::from([]),
-            theme_options: nyaterm_ui::available_themes(&Default::default()).into(),
+            theme_options: zzclawterm_ui::available_themes(&Default::default()).into(),
             system_appearance: Default::default(),
             effective_theme: "github-dark".into(),
             theme_diagnostics: Arc::from([]),
@@ -206,7 +206,7 @@ impl SettingsPresentation {
             snapshot_password_prompt_active: false,
             config_path_prompt_active: false,
             terminal_theme_is_dark: true,
-            terminal_ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
+            terminal_ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
             data_directory: SharedString::default(),
             data_directory_custom: false,
             data_directory_editable: false,
@@ -220,7 +220,7 @@ impl SettingsPresentation {
 #[derive(Clone, Default, PartialEq, Eq)]
 pub(in crate::features) struct MasterPasswordPresentation {
     pub enabled: bool,
-    pub draft: nyaterm_core::SecretString,
+    pub draft: zzclawterm_core::SecretString,
 }
 
 impl SettingsPresentation {
@@ -311,7 +311,7 @@ impl SettingsPresentation {
     }
 
     pub(in crate::features) fn builtin_keyword_swatch(&self, id: &str) -> String {
-        nyaterm_core::keyword_highlight_presets::builtin_keyword_rule_swatch_ansi(
+        zzclawterm_core::keyword_highlight_presets::builtin_keyword_rule_swatch_ansi(
             id,
             self.terminal_ansi,
             self.terminal_theme_is_dark,
@@ -327,7 +327,7 @@ pub(in crate::features) struct AiSettingsPresentation {
     pub(in crate::features) manual_model_drafts: Arc<HashMap<String, String>>,
     pub(in crate::features) credential_draft_key_ids: Arc<HashSet<String>>,
     pub(in crate::features) header_errors:
-        Arc<HashMap<(String, String), nyaterm_core::ai::provider_settings::CustomHeaderError>>,
+        Arc<HashMap<(String, String), zzclawterm_core::ai::provider_settings::CustomHeaderError>>,
     pub(in crate::features) agent_management: AgentManagementView,
     pub(in crate::features) agent_editor: crate::features::ai::agent_settings::AgentEditorView,
     pub(in crate::features) mcp_activity: crate::features::mcp::activity::McpActivityView,
@@ -439,13 +439,13 @@ impl CloudSyncPresentation {
 #[derive(Clone, Default, PartialEq)]
 pub(in crate::features) struct TransferSettingsPresentation {
     pub(in crate::features) duplicate_policy:
-        nyaterm_files::sftp_transfer_types::SftpDuplicatePolicy,
+        zzclawterm_files::sftp_transfer_types::SftpDuplicatePolicy,
 }
 
 impl TransferSettingsPresentation {
     pub(in crate::features) fn duplicate_policy(
         &self,
-    ) -> nyaterm_files::sftp_transfer_types::SftpDuplicatePolicy {
+    ) -> zzclawterm_files::sftp_transfer_types::SftpDuplicatePolicy {
         self.duplicate_policy
     }
 }

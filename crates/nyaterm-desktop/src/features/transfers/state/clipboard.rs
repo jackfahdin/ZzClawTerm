@@ -1,6 +1,6 @@
 use super::TransferFeatureState;
 use crate::models::{TransferJobKind, TransferJobStatus};
-use nyaterm_files::sftp::SftpFileEntry;
+use zzclawterm_files::sftp::SftpFileEntry;
 
 #[derive(Clone)]
 pub(in crate::features) struct TransferFileClipboard {

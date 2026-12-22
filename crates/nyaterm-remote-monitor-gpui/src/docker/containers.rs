@@ -8,11 +8,11 @@ use gpui::{
     Context, IntoElement, MouseButton, SharedString, UniformListScrollHandle, div, prelude::*, px,
     rgb, uniform_list,
 };
-use nyaterm_remote_ops::docker::DockerContainer;
-use nyaterm_ui::NyaScrollable;
-use nyaterm_ui::ThemePalette;
-use nyaterm_ui::empty_panel;
-use nyaterm_ui::presentation::compact_id;
+use zzclawterm_remote_ops::docker::DockerContainer;
+use zzclawterm_ui::NyaScrollable;
+use zzclawterm_ui::ThemePalette;
+use zzclawterm_ui::empty_panel;
+use zzclawterm_ui::presentation::compact_id;
 use rust_i18n::t;
 use std::sync::Arc;
 
@@ -432,7 +432,7 @@ fn docker_menu_item(
         .px_3()
         .flex()
         .items_center()
-        .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+        .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
         .text_color(if disabled {
             rgb(palette.border)
         } else {

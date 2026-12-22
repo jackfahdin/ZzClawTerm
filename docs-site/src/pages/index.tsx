@@ -260,7 +260,7 @@ function FaqSection() {
       answer: (
         <Translate
           values={{
-            file: <code>~/.nyaterm/nyaterm.redb</code>,
+            file: <code>~/.zzclawterm/zzclawterm.redb</code>,
             directory: <code>data/config/</code>,
           }}>
           {

@@ -1,9 +1,9 @@
 //! Device acceptance in a unique directory; prints no device filenames or contents.
 use anyhow::Context as _;
-use nyaterm_android::adb::client::AdbClient;
-use nyaterm_core::models::android::AdbDeviceSelector;
-use nyaterm_files::adb::AdbFileService;
-use nyaterm_files::sftp::{RemoteFilePath, SftpTransferControl};
+use zzclawterm_android::adb::client::AdbClient;
+use zzclawterm_core::models::android::AdbDeviceSelector;
+use zzclawterm_files::adb::AdbFileService;
+use zzclawterm_files::sftp::{RemoteFilePath, SftpTransferControl};
 fn main() -> anyhow::Result<()> {
     let serial = std::env::args()
         .nth(1)
@@ -31,7 +31,7 @@ fn main() -> anyhow::Result<()> {
     let test_root = std::env::args().nth(2).unwrap_or_else(|| "/sdcard".into());
     let directory = files.child_path(
         &RemoteFilePath::new(test_root),
-        &format!("nyaterm-test-{}", uuid::Uuid::new_v4()),
+        &format!("zzclawterm-test-{}", uuid::Uuid::new_v4()),
     )?;
     files
         .create_dir_remote_path(&directory, None)

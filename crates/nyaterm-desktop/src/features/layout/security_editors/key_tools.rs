@@ -1,6 +1,6 @@
 use gpui::{AnyElement, Context, Entity, Window, div, prelude::*, px, rgb};
-use nyaterm_transport::ssh_keys::SshPrivateKeyFormat;
-use nyaterm_ui::{
+use zzclawterm_transport::ssh_keys::SshPrivateKeyFormat;
+use zzclawterm_ui::{
     NyaButton, NyaButtonVariant, NyaDialogWindowExt as _, NyaInputShell, NyaInputState,
     NyaScrollable, NyaTabItem, NyaTabs,
 };

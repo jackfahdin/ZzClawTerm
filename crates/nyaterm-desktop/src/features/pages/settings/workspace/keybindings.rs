@@ -1,7 +1,7 @@
 use rust_i18n::t;
 
 use gpui::{Context, FontWeight, IntoElement, KeyDownEvent, div, prelude::*, px, rgb};
-use nyaterm_ui::{NyaButtonVariant, NyaKbd, NyaSearchInput};
+use zzclawterm_ui::{NyaButtonVariant, NyaKbd, NyaSearchInput};
 
 use crate::features::pages::settings::panel::SettingsPanel;
 use crate::features::pages::settings::settings_button;
@@ -237,7 +237,7 @@ impl SettingsPanel {
                 if index > 0 {
                     key_display = key_display.child(
                         div()
-                            .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                             .text_color(rgb(palette.text_muted))
                             .child("/"),
                     );
@@ -257,7 +257,7 @@ impl SettingsPanel {
             };
             key_display = key_display.child(
                 div()
-                    .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                     .font_weight(FontWeight(600.))
                     .text_color(key_color)
                     .child(label),
@@ -269,7 +269,7 @@ impl SettingsPanel {
         );
 
         let stacked = self.content_width
-            - 2. * nyaterm_ui::presentation::forms::SETTINGS_PREFERENCE_GROUP_INSET_PX
+            - 2. * zzclawterm_ui::presentation::forms::SETTINGS_PREFERENCE_GROUP_INSET_PX
             < 620.;
         let row = div()
             .id(format!("settings-shortcut-row-{}", shortcut.id.as_str()))
@@ -300,7 +300,7 @@ impl SettingsPanel {
                             .gap_2()
                             .child(
                                 div()
-                                    .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+                                    .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                                     .font_weight(FontWeight::NORMAL)
                                     .text_color(rgb(palette.text))
                                     .overflow_hidden()
@@ -309,7 +309,7 @@ impl SettingsPanel {
                             .when(is_custom && !is_disabled, |this| {
                                 this.child(
                                     div()
-                                        .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                                        .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                                         .font_weight(FontWeight(600.))
                                         .text_color(rgb(0xbc8cff))
                                         .child(custom_label),
@@ -331,7 +331,7 @@ impl SettingsPanel {
                     .when_some(issue.clone(), |this, message| {
                         this.child(
                             div()
-                                .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                                .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                                 .text_color(rgb(palette.danger))
                                 .child(message),
                         )
@@ -410,7 +410,7 @@ impl SettingsPanel {
                 this.child(
                     div()
                         .w_full()
-                        .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                         .text_color(rgb(palette.text_muted))
                         .child(t!("settings.keybindingsAddPrompt")),
                 )
@@ -419,7 +419,7 @@ impl SettingsPanel {
                 this.child(
                     div()
                         .w_full()
-                        .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                         .text_color(rgb(palette.text_muted))
                         .child(indexed_hint),
                 )

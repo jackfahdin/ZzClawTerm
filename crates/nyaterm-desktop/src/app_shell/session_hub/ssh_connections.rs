@@ -1,7 +1,7 @@
 mod background;
 pub(crate) use background::{BackgroundConnectionLease, BackgroundConnections};
 
-use nyaterm_transport::SshMultiplexHandle;
+use zzclawterm_transport::SshMultiplexHandle;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, Weak, mpsc};
 use std::thread::{self, JoinHandle};
@@ -28,7 +28,7 @@ struct ManagedConnection {
     // Only test probes omit the live handle; they exercise the same lease and
     // disconnect queue without requiring an external SSH server.
     handle: Option<SshMultiplexHandle>,
-    docker_state: nyaterm_remote_ops::docker::DockerConnectionState,
+    docker_state: zzclawterm_remote_ops::docker::DockerConnectionState,
     cleanup: Option<Box<dyn FnOnce() + Send + Sync>>,
     disconnects: Arc<DisconnectWorker>,
 }
@@ -49,7 +49,7 @@ impl Default for SshConnectionPool {
         let background = Arc::new(BackgroundConnections::default());
         let background_weak = Arc::downgrade(&background);
         let worker = thread::Builder::new()
-            .name("nyaterm-ssh-disconnect".into())
+            .name("zzclawterm-ssh-disconnect".into())
             .spawn(move || {
                 loop {
                     if let Some(background) = background_weak.upgrade() {
@@ -160,7 +160,7 @@ impl SshConnectionLease {
     pub(crate) fn same_connection(&self, other: &Self) -> bool {
         Arc::ptr_eq(&self.inner, &other.inner)
     }
-    pub(crate) fn docker_state(&self) -> nyaterm_remote_ops::docker::DockerConnectionState {
+    pub(crate) fn docker_state(&self) -> zzclawterm_remote_ops::docker::DockerConnectionState {
         self.inner.docker_state.clone()
     }
 

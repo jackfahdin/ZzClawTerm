@@ -14,7 +14,7 @@ pub type RemoteMonitorActionHandler =
     Rc<dyn Fn(RemoteMonitorAction, Option<&mut Window>, &mut App) -> bool>;
 pub enum RemoteMonitorAction {
     CheckContainer(ContainerInteractionToken),
-    SelectContainer(nyaterm_remote_ops::docker::runtime::ContainerSelection),
+    SelectContainer(zzclawterm_remote_ops::docker::runtime::ContainerSelection),
     AuthorizeContainer,
     Tick(RemoteMonitorKind),
     CheckHost(HostInteractionToken),

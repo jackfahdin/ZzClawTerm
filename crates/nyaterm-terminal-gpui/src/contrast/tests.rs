@@ -1,4 +1,4 @@
-use nyaterm_terminal::{CellStyle, StyledSpan, TerminalScreen};
+use zzclawterm_terminal::{CellStyle, StyledSpan, TerminalScreen};
 
 use super::{
     CONTRAST_CACHE_CAP, TerminalContrastCache, TerminalContrastOverlays, apply_contrast,
@@ -90,7 +90,7 @@ fn repeated_colors_hit_the_cache_and_oldest_entries_are_evicted_at_capacity() {
 
 #[test]
 fn both_style_paths_correct_ansi_16_256_and_truecolor_without_changing_source_backgrounds() {
-    let palette = nyaterm_ui::theme_palette("github-dark");
+    let palette = zzclawterm_ui::theme_palette("github-dark");
     for sgr in [
         "36;42",
         "38;5;51;48;5;46",
@@ -147,7 +147,7 @@ fn both_style_paths_correct_ansi_16_256_and_truecolor_without_changing_source_ba
 
 #[test]
 fn keyword_colors_are_corrected_after_both_keyword_style_paths() {
-    let palette = nyaterm_ui::theme_palette("github-dark");
+    let palette = zzclawterm_ui::theme_palette("github-dark");
     let ansi = [StyledSpan {
         text: "ERROR".into(),
         style: CellStyle::default(),
@@ -186,7 +186,7 @@ fn keyword_colors_are_corrected_after_both_keyword_style_paths() {
 
 #[test]
 fn hidden_text_remains_hidden_through_flattening_and_overlay_changes() {
-    let palette = nyaterm_ui::theme_palette("github-dark");
+    let palette = zzclawterm_ui::theme_palette("github-dark");
     let ansi = [StyledSpan {
         text: "secret".into(),
         style: CellStyle {
@@ -232,7 +232,7 @@ fn hidden_text_remains_hidden_through_flattening_and_overlay_changes() {
 
 #[test]
 fn effective_background_uses_selection_then_search_then_occurrence_wash() {
-    let palette = nyaterm_ui::theme_palette("github-dark");
+    let palette = zzclawterm_ui::theme_palette("github-dark");
     let overlays = TerminalContrastOverlays {
         occurrences: &[(0, 8)],
         search: &[(2, 6)],
@@ -258,7 +258,7 @@ fn effective_background_uses_selection_then_search_then_occurrence_wash() {
 
 #[test]
 fn graphic_runs_keep_original_colors_and_combining_marks_stay_with_their_base() {
-    let palette = nyaterm_ui::theme_palette("github-dark");
+    let palette = zzclawterm_ui::theme_palette("github-dark");
     let text = "a\u{301}界─█\u{e0b0}e\u{301}";
     let result = apply_contrast(
         &[span(text, 0x28dcdc, 0x41d255)],

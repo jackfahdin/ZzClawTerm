@@ -1,8 +1,8 @@
 use super::general_interaction::SettingsSaveKind;
 use crate::features::{NyaTermApp, transfers::duplicate_policy_label};
 use gpui::Context;
-use nyaterm_core::{ExistingFileBehavior, RecordingMode, RecordingRotationPolicy};
-use nyaterm_files::sftp_transfer_types::SftpDuplicatePolicy;
+use zzclawterm_core::{ExistingFileBehavior, RecordingMode, RecordingRotationPolicy};
+use zzclawterm_files::sftp_transfer_types::SftpDuplicatePolicy;
 
 impl NyaTermApp {
     pub(in crate::features) fn update_host_key_policy(
@@ -148,7 +148,7 @@ impl NyaTermApp {
 
     pub(in crate::features) fn update_internal_editor_display(
         &mut self,
-        display: nyaterm_core::InternalEditorDisplay,
+        display: zzclawterm_core::InternalEditorDisplay,
         cx: &mut Context<Self>,
     ) {
         self.settings.set_internal_editor_display(display);
@@ -188,7 +188,7 @@ impl NyaTermApp {
         cx: &mut Context<Self>,
     ) {
         self.set_transfer_internal_editor_font_size(
-            nyaterm_core::models::settings::default_internal_editor_font_size(),
+            zzclawterm_core::models::settings::default_internal_editor_font_size(),
             cx,
         );
     }

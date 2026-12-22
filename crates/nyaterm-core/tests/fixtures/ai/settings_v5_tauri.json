@@ -20,7 +20,7 @@
     }
   ],
   "default_mode": "ask",
-  "default_agent_kind": "nyaterm",
+  "default_agent_kind": "zzclawterm",
   "default_reasoning_effort": "auto",
   "default_model_id": "openai_compatible_custom:qwen2.5-coder",
   "models": [
@@ -75,6 +75,6 @@
     "enabled": false,
     "runtime": "stream_json_cli",
     "permission_mode": "confirm",
-    "tool_integration_mode": "nyaterm_mcp"
+    "tool_integration_mode": "zzclawterm_mcp"
   }
 }

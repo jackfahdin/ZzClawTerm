@@ -1,4 +1,4 @@
-use nyaterm_terminal::command_blocks::{CommandBlock, CommandBlockId};
+use zzclawterm_terminal::command_blocks::{CommandBlock, CommandBlockId};
 use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -18,8 +18,8 @@ pub(crate) enum CommandBlockAction {
 /// Late worker frames may still carry folds after the user disables the rail.
 /// Keep their physical rows and no-wrap index, but remove the obsolete projection.
 pub(crate) fn expanded_command_snapshot(
-    mut snapshot: std::sync::Arc<nyaterm_terminal::TerminalSnapshot>,
-) -> std::sync::Arc<nyaterm_terminal::TerminalSnapshot> {
+    mut snapshot: std::sync::Arc<zzclawterm_terminal::TerminalSnapshot>,
+) -> std::sync::Arc<zzclawterm_terminal::TerminalSnapshot> {
     if snapshot
         .display_rows
         .as_ref()
@@ -91,12 +91,12 @@ impl TerminalCommandBlockState {
 #[cfg(test)]
 mod tests {
     use super::{CommandBlockAction, TerminalCommandBlockState};
-    use nyaterm_terminal::TerminalScreen;
+    use zzclawterm_terminal::TerminalScreen;
 
     #[test]
     fn revoked_and_reclosed_regions_discard_stale_fold_requests() {
-        use nyaterm_core::terminal::input_tracker::TerminalInputState;
-        use nyaterm_terminal::command_navigation::command_submission_evidence;
+        use zzclawterm_core::terminal::input_tracker::TerminalInputState;
+        use zzclawterm_terminal::command_navigation::command_submission_evidence;
         let mut screen = TerminalScreen::new(80, 8);
         screen.advance(b"$ echo hi");
         let evidence =

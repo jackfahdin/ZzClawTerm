@@ -1,8 +1,8 @@
 //! One mutable owner for a live session's manual file authorization.
-use nyaterm_core::SecretString;
-use nyaterm_files::remote_file::RemoteFileService;
-use nyaterm_files::sftp::sudo::{FileAccessMode, SftpSudoGrant, SftpSudoLease};
-use nyaterm_transport::SshMultiplexHandle;
+use zzclawterm_core::SecretString;
+use zzclawterm_files::remote_file::RemoteFileService;
+use zzclawterm_files::sftp::sudo::{FileAccessMode, SftpSudoGrant, SftpSudoLease};
+use zzclawterm_transport::SshMultiplexHandle;
 use std::sync::{
     Arc, Weak,
     atomic::{AtomicU64, Ordering},

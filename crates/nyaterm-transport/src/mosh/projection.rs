@@ -1,6 +1,6 @@
-use nyaterm_mosh::framebuffer::{Attr, Color, ColorType, Framebuffer};
-use nyaterm_terminal::prediction::{PredictedCell, TerminalPrediction};
-use nyaterm_terminal::{CellStyle, RenderCell};
+use zzclawterm_mosh::framebuffer::{Attr, Color, ColorType, Framebuffer};
+use zzclawterm_terminal::prediction::{PredictedCell, TerminalPrediction};
+use zzclawterm_terminal::{CellStyle, RenderCell};
 
 fn color(color: Color) -> (Option<u8>, Option<u32>) {
     match color.kind {
@@ -77,8 +77,8 @@ pub(super) fn prediction(confirmed: &Framebuffer, displayed: &Framebuffer) -> Te
 
 #[cfg(test)]
 mod tests {
-    use nyaterm_mosh::{ansi_apply::apply_ansi, framebuffer::Framebuffer};
-    use nyaterm_terminal::TerminalScreen;
+    use zzclawterm_mosh::{ansi_apply::apply_ansi, framebuffer::Framebuffer};
+    use zzclawterm_terminal::TerminalScreen;
 
     #[test]
     fn native_projection_preserves_unicode_and_styles_across_skipped_publications() {

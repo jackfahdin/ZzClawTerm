@@ -6,10 +6,10 @@ use crate::sftp::{
     RemoteBinaryFile, RemoteFilePath, SftpFileEntry, SftpFileProperties, SftpFileType,
     SftpRemoteTextFile, SftpTransferControl,
 };
-use nyaterm_android::adb::client::DeviceBinding;
-use nyaterm_android::adb::shell::{execute, execute_with_cancel, quote};
-use nyaterm_android::adb::sync::FileStat;
-use nyaterm_android::error::AdbError;
+use zzclawterm_android::adb::client::DeviceBinding;
+use zzclawterm_android::adb::shell::{execute, execute_with_cancel, quote};
+use zzclawterm_android::adb::sync::FileStat;
+use zzclawterm_android::error::AdbError;
 use std::io::Write;
 pub(crate) mod copy;
 pub(crate) mod inventory;
@@ -84,9 +84,9 @@ pub(crate) fn file_error(error: anyhow::Error) -> anyhow::Error {
 pub struct AdbFileService {
     pub binding: DeviceBinding,
     pub control: SftpTransferControl,
-    pub runtime: std::sync::Arc<nyaterm_android::adb::runtime::DeviceRuntime>,
+    pub runtime: std::sync::Arc<zzclawterm_android::adb::runtime::DeviceRuntime>,
     permissions: std::sync::Arc<permissions::PermissionCache>,
-    _discovery: Option<std::sync::Arc<nyaterm_android::devices::DeviceTrackerLease>>,
+    _discovery: Option<std::sync::Arc<zzclawterm_android::devices::DeviceTrackerLease>>,
 }
 
 pub fn raw_path(path: &RemoteFilePath) -> anyhow::Result<Vec<u8>> {
@@ -113,7 +113,7 @@ fn kind(mode: u32) -> SftpFileType {
 impl AdbFileService {
     pub fn with_discovery_lease(
         mut self,
-        lease: nyaterm_android::devices::DeviceTrackerLease,
+        lease: zzclawterm_android::devices::DeviceTrackerLease,
     ) -> Self {
         self._discovery = Some(std::sync::Arc::new(lease));
         self
@@ -121,7 +121,7 @@ impl AdbFileService {
 
     pub fn new(binding: DeviceBinding) -> Self {
         Self {
-            runtime: std::sync::Arc::new(nyaterm_android::adb::runtime::DeviceRuntime::new(
+            runtime: std::sync::Arc::new(zzclawterm_android::adb::runtime::DeviceRuntime::new(
                 binding.clone(),
             )),
             binding,
@@ -721,7 +721,7 @@ mod tests {
             error.downcast_ref::<AdbFileValidationError>(),
             Some(&AdbFileValidationError::InvalidPathToken)
         );
-        let service = AdbFileService::new(nyaterm_android::adb::client::DeviceBinding {
+        let service = AdbFileService::new(zzclawterm_android::adb::client::DeviceBinding {
             server: "127.0.0.1:1".parse().unwrap(),
             serial: "synthetic".into(),
             transport_id: None,
@@ -742,8 +742,8 @@ mod tests {
 #[cfg(test)]
 mod discovery_tests {
     use crate::adb::AdbFileService;
-    use nyaterm_android::adb::client::DeviceBinding;
-    use nyaterm_android::devices::SharedDeviceService;
+    use zzclawterm_android::adb::client::DeviceBinding;
+    use zzclawterm_android::devices::SharedDeviceService;
     use std::sync::Arc;
 
     #[test]

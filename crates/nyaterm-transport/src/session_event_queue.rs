@@ -978,7 +978,7 @@ mod mosh_tests {
     use super::SessionEventQueue;
     use crate::SessionEvent;
     use crate::mosh::MoshFrame;
-    use nyaterm_terminal::prediction::TerminalPrediction;
+    use zzclawterm_terminal::prediction::TerminalPrediction;
     use std::sync::Arc;
 
     fn frame(sequence: u64, bytes: usize) -> SessionEvent {

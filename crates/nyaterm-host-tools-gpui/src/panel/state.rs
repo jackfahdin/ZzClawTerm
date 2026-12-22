@@ -4,8 +4,8 @@
 //! Filtering runs on the client over the last snapshot, so typing, chips and
 //! sort changes are instant and never touch the host.
 
-use nyaterm_remote_ops::ports::{PortEntry, PortExposure, PortProtocol, classify_address};
-use nyaterm_remote_ops::services::{ServiceEntry, ServiceStartup, ServiceState};
+use zzclawterm_remote_ops::ports::{PortEntry, PortExposure, PortProtocol, classify_address};
+use zzclawterm_remote_ops::services::{ServiceEntry, ServiceStartup, ServiceState};
 use std::cmp::Ordering;
 use std::collections::HashMap;
 
@@ -495,8 +495,8 @@ mod tests {
         ServiceStateFilter, ServicesView, SortDirection, bind_kind, count_services, derive_ports,
         derive_services, well_known_service,
     };
-    use nyaterm_remote_ops::ports::{PortEntry, PortExposure, PortProtocol};
-    use nyaterm_remote_ops::services::{ServiceEntry, ServiceStartup, ServiceState};
+    use zzclawterm_remote_ops::ports::{PortEntry, PortExposure, PortProtocol};
+    use zzclawterm_remote_ops::services::{ServiceEntry, ServiceStartup, ServiceState};
 
     fn port(proto: PortProtocol, address: &str, port: u16, process: &str, pid: u32) -> PortEntry {
         PortEntry {

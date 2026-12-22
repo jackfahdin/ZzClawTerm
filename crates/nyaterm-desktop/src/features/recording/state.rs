@@ -1,7 +1,7 @@
 use crate::models::{RecordingEventReceiver, RecordingWriteHandle, RecordingWritePipeline};
 use gpui::{ListAlignment, ListState, px};
-use nyaterm_recording::recording::RecordingStatus;
-use nyaterm_terminal::recording_sanitizer::RecordingSanitizer;
+use zzclawterm_recording::recording::RecordingStatus;
+use zzclawterm_terminal::recording_sanitizer::RecordingSanitizer;
 use std::collections::HashMap;
 
 pub(in crate::features) struct RecordingFeatureState {
@@ -128,9 +128,9 @@ impl RecordingFeatureState {
     pub(in crate::features) fn apply_status(&mut self, status: RecordingStatus) {
         if matches!(
             status.state,
-            nyaterm_recording::recording::RecordingStatusState::Recording
-                | nyaterm_recording::recording::RecordingStatusState::Degraded
-                | nyaterm_recording::recording::RecordingStatusState::Failed
+            zzclawterm_recording::recording::RecordingStatusState::Recording
+                | zzclawterm_recording::recording::RecordingStatusState::Degraded
+                | zzclawterm_recording::recording::RecordingStatusState::Failed
         ) {
             self.statuses.insert(status.session_id.clone(), status);
         } else {

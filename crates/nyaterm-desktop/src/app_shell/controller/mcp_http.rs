@@ -3,12 +3,12 @@ use super::DesktopController;
 use crate::features::NyaTermApp;
 use futures::StreamExt;
 use gpui::{Context, WeakEntity};
-use nyaterm_core::{ExternalMcpSettings, SecretString, WorkspaceId, ai::mcp_http::McpTransport};
-use nyaterm_mcp_host::{
+use zzclawterm_core::{ExternalMcpSettings, SecretString, WorkspaceId, ai::mcp_http::McpTransport};
+use zzclawterm_mcp_host::{
     http_sidecar::{HttpSidecar, SidecarEvent, SidecarFailure},
     server::McpHostRuntime,
 };
-use nyaterm_mcp_protocol::http_control::{CONTROL_VERSION, HttpBootstrap};
+use zzclawterm_mcp_protocol::http_control::{CONTROL_VERSION, HttpBootstrap};
 
 #[derive(Default)]
 pub(super) struct HttpMcpState {
@@ -92,7 +92,7 @@ impl DesktopController {
             .as_ref()
             .ok_or("HTTP MCP is not configured")?
             .http_port;
-        nyaterm_core::ai::mcp_http::client_config(client, port, token.expose_secret())
+        zzclawterm_core::ai::mcp_http::client_config(client, port, token.expose_secret())
             .map_err(str::to_owned)
     }
     pub(super) fn http_mcp_workspace_ready(&mut self, id: WorkspaceId, cx: &mut Context<Self>) {
@@ -216,13 +216,13 @@ impl DesktopController {
         self.http_mcp.phase = HttpPhase::Starting;
         self.notify_http_mcp(cx);
         let prepared = cx.background_executor().spawn(async move {
-            nyaterm_core::ai::mcp_http::validate_http_settings(
+            zzclawterm_core::ai::mcp_http::validate_http_settings(
                 settings.http_port,
                 &settings.http_allowed_origins,
             )
             .map_err(str::to_owned)?;
             if let Some(token) = &settings.http_fixed_token {
-                nyaterm_core::ai::mcp_http::validate_http_token(token.expose_secret())
+                zzclawterm_core::ai::mcp_http::validate_http_token(token.expose_secret())
                     .map_err(str::to_owned)?;
             }
             let helper = NyaTermApp::http_mcp_helper()?;

@@ -1,10 +1,10 @@
 use std::sync::mpsc;
 
-use nyaterm_core::SavedConnection;
-use nyaterm_core::models::ssh_runtime_auth::SshCredentialSaveIntent;
-use nyaterm_core::test_support::TestTempDir;
-use nyaterm_store::ConnectionStore;
-use nyaterm_transport::{
+use zzclawterm_core::SavedConnection;
+use zzclawterm_core::models::ssh_runtime_auth::SshCredentialSaveIntent;
+use zzclawterm_core::test_support::TestTempDir;
+use zzclawterm_store::ConnectionStore;
+use zzclawterm_transport::{
     SshCredentialPrompt, SshCredentialPromptKind, SshCredentialPromptReason, SshCredentialProvider,
 };
 use serde_json::json;
@@ -13,7 +13,7 @@ use super::{CredentialPromptBroker, CredentialPromptRequest};
 
 #[test]
 fn completion_bypasses_another_connections_prompt_and_is_emitted_once() {
-    let dir = TestTempDir::new("nyaterm-auth-completion");
+    let dir = TestTempDir::new("zzclawterm-auth-completion");
     let store = ConnectionStore::open(dir.path()).unwrap();
     let connection: SavedConnection = serde_json::from_value(json!({
         "id":"fixture", "name":"fixture", "type":"ssh", "host":"localhost",

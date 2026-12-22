@@ -1,7 +1,7 @@
 //! Captured input boundaries for readline recovery. These observations grant no
 //! editing permission; the caller must confirm the foreground editor and echo.
 
-use nyaterm_core::terminal::input_tracker::{
+use zzclawterm_core::terminal::input_tracker::{
     MAX_TRACKED_INPUT_BYTES, known_terminal_prompt_prefix,
 };
 use zeroize::Zeroizing;

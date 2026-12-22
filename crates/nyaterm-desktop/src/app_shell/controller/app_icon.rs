@@ -1,7 +1,7 @@
 use std::{collections::VecDeque, sync::Arc};
 
 use gpui::{AppContext as _, Context};
-use nyaterm_core::themes::appearance::{SystemAppearance, effective_theme_id};
+use zzclawterm_core::themes::appearance::{SystemAppearance, effective_theme_id};
 
 use super::DesktopController;
 use crate::platform::app_icon::Artwork;
@@ -66,7 +66,7 @@ impl DesktopController {
         };
         let settings = &state.read(cx).snapshot().settings;
         let theme = effective_theme_id(settings, self.app_icon.appearance);
-        let palette = nyaterm_ui::resolve_theme_palette(theme, &settings.custom_themes);
+        let palette = zzclawterm_ui::resolve_theme_palette(theme, &settings.custom_themes);
         let colors = settings
             .app_icon_color
             .gradient([palette.primary, palette.primary_hover]);
@@ -99,7 +99,7 @@ impl DesktopController {
                 };
                 art.install(
                     #[cfg(windows)]
-                    (controller.runtime.mode() == nyaterm_core::RuntimeMode::Installed),
+                    (controller.runtime.mode() == zzclawterm_core::RuntimeMode::Installed),
                     cx,
                 );
                 #[cfg(not(target_os = "macos"))]

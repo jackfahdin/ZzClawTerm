@@ -54,7 +54,7 @@ impl Catalog {
         for listing in &catalog.extensions {
             validate_id(&listing.id)?;
             validate_id(&listing.publisher)?;
-            if listing.id.starts_with("nyaterm-native-")
+            if listing.id.starts_with("zzclawterm-native-")
                 || !ids.insert(&listing.id)
                 || listing.name.is_empty()
                 || listing.name.len() > 160

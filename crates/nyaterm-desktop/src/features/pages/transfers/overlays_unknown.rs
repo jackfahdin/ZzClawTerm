@@ -2,8 +2,8 @@ use super::{remote_file_name, transfer_dialog_width};
 use crate::features::NyaTermApp;
 use crate::models::TransferUnknownFileState;
 use gpui::{Context, ParentElement as _, Styled as _, Window, div, rgb};
-use nyaterm_files::sftp::{SftpFileEntry, SftpFileType};
-use nyaterm_ui::{NyaButton, NyaButtonVariant, NyaDialogWindowExt};
+use zzclawterm_files::sftp::{SftpFileEntry, SftpFileType};
+use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaDialogWindowExt};
 use rust_i18n::t;
 
 impl NyaTermApp {

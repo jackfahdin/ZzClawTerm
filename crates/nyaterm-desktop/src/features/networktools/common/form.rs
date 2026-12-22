@@ -1,9 +1,9 @@
 //! Service-neutral form widgets shared by every network tool window.
 
 use gpui::{AnyElement, FontWeight, IntoElement, SharedString, div, prelude::*, px, rgb};
-use nyaterm_core::models::networktools::DEFAULT_TFTP_BIND_ADDRESS;
-use nyaterm_remote_ops::local_network::LocalInterfaceAddress;
-use nyaterm_ui::{NyaIconButton, NyaSwitch, NyaTooltip};
+use zzclawterm_core::models::networktools::DEFAULT_TFTP_BIND_ADDRESS;
+use zzclawterm_remote_ops::local_network::LocalInterfaceAddress;
+use zzclawterm_ui::{NyaIconButton, NyaSwitch, NyaTooltip};
 use rust_i18n::t;
 
 use crate::theme::ThemePalette;
@@ -210,7 +210,7 @@ pub(in crate::features) fn field_with_caption(
 
 #[cfg(test)]
 mod bind_option_tests {
-    use nyaterm_remote_ops::local_network::LocalInterfaceAddress;
+    use zzclawterm_remote_ops::local_network::LocalInterfaceAddress;
 
     use super::{BindOption, bind_options};
 

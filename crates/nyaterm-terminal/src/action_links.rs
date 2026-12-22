@@ -1,7 +1,7 @@
 //! Match terminal text entities and reuse unchanged snapshot rows.
 use crate::{TerminalSnapshot, terminal_cell_col_for_byte_index};
-use nyaterm_core::ActionLinksMatcherSettings;
-use nyaterm_core::action_links::{ActionLinkMatch, find_action_links};
+use zzclawterm_core::ActionLinksMatcherSettings;
+use zzclawterm_core::action_links::{ActionLinkMatch, find_action_links};
 use std::hash::{Hash, Hasher};
 
 #[derive(Debug, Clone, Default)]
@@ -183,7 +183,7 @@ pub fn prepare_terminal_frame_action_links_reusing(
 mod tests {
     use super::{prepare_terminal_frame_action_links, prepare_terminal_frame_action_links_reusing};
     use crate::TerminalScreen;
-    use nyaterm_core::ActionLinksMatcherSettings;
+    use zzclawterm_core::ActionLinksMatcherSettings;
     #[test]
     fn terminal_frame_action_links_align_with_snapshot_lines() {
         let mut screen = TerminalScreen::default();
@@ -235,7 +235,7 @@ mod tests {
         let links = prepare_terminal_frame_action_links(&snapshot, true, &matchers).unwrap();
         assert_eq!(
             links.matches_by_line[0][0].kind,
-            nyaterm_core::action_links::ActionLinkKind::Mac
+            zzclawterm_core::action_links::ActionLinkKind::Mac
         );
         assert_eq!(links.cell_ranges_by_line[0], [(6, 20)]);
         let (_, stats) =

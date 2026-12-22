@@ -8,12 +8,12 @@ use gpui::{
     MouseUpEvent, NavigationDirection, Pixels, Point, ScrollDelta, ScrollEvent, SharedString, Size,
     canvas, div, prelude::*, px, rgb,
 };
-use nyaterm_remote_desktop::{
+use zzclawterm_remote_desktop::{
     CertificatePromptReason, CursorShape, DisplayScaleMode, DisplayTransform, LogicalPoint,
     LogicalRect, LogicalSize, RdpCertificateResponse, RdpPointerButton, RemoteDesktopViewState,
     VncScaleMode,
 };
-use nyaterm_ui::NyaSelectableText;
+use zzclawterm_ui::NyaSelectableText;
 
 use crate::features::NyaTermApp;
 use crate::widgets::small_button;
@@ -25,7 +25,7 @@ use super::runtime::{
 };
 use super::state::RdpCertificatePrompt;
 use super::{REMOTE_DESKTOP_KEY_CONTEXT, RemoteDesktopShiftTab, RemoteDesktopTab};
-use nyaterm_ui::chat::NyaDisclosure;
+use zzclawterm_ui::chat::NyaDisclosure;
 
 #[cfg(test)]
 mod keyboard_tests;
@@ -64,7 +64,7 @@ impl NyaTermApp {
         let palette = self.theme_palette();
         let temporary_spice = self.session.metadata(&session_id).is_some_and(|metadata| matches!(
             &metadata.launch_config, crate::models::SessionLaunchConfig::Spice(config)
-                if config.session.credential_lifetime == nyaterm_remote_desktop::spice::protocol::SpiceCredentialLifetime::Temporary
+                if config.session.credential_lifetime == zzclawterm_remote_desktop::spice::protocol::SpiceCredentialLifetime::Temporary
         ));
         let Some(session) = self.remote_desktop.sessions.get(&session_id) else {
             return self
@@ -154,7 +154,7 @@ impl NyaTermApp {
             let metadata = self.session.metadata(&session_id);
             let native_backend = metadata.is_some_and(|metadata| {
                 matches!(&metadata.launch_config, crate::models::SessionLaunchConfig::Rdp(config)
-                    if config.session.backend == nyaterm_remote_desktop::RdpBackend::Windows)
+                    if config.session.backend == zzclawterm_remote_desktop::RdpBackend::Windows)
             });
             let source_connection_id =
                 metadata.and_then(|metadata| metadata.source_connection_id.clone());
@@ -194,7 +194,7 @@ impl NyaTermApp {
                 .bg(rgb(0x000000))
                 .child(
                     div()
-                        .text_size(nyaterm_ui::typography::UI_BODY_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_BODY_REMS)
                         .font_weight(FontWeight(600.))
                         .text_color(rgb(palette.danger))
                         .child(t!("remoteDesktop.connectionFailed")),
@@ -204,7 +204,7 @@ impl NyaTermApp {
                         .max_w(px(520.))
                         .px_6()
                         .text_center()
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .text_color(rgb(palette.text_dimmed))
                         .child(summary),
                 )
@@ -236,7 +236,7 @@ impl NyaTermApp {
                                 div()
                                     .max_w(px(520.))
                                     .px_6()
-                                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                     .text_color(rgb(palette.text_dimmed))
                                     // Selectable, because the protocol reason is exactly what
                                     // gets pasted into a bug report; the window root turns
@@ -337,7 +337,7 @@ impl NyaTermApp {
                                             this.recover_remote_desktop(
                                                 &native_id,
                                                 RemoteDesktopRecovery::RdpBackend(
-                                                    nyaterm_remote_desktop::RdpBackend::Windows,
+                                                    zzclawterm_remote_desktop::RdpBackend::Windows,
                                                 ),
                                                 cx,
                                             );
@@ -358,7 +358,7 @@ impl NyaTermApp {
                                             this.recover_remote_desktop(
                                                 &builtin_id,
                                                 RemoteDesktopRecovery::RdpBackend(
-                                                    nyaterm_remote_desktop::RdpBackend::Builtin,
+                                                    zzclawterm_remote_desktop::RdpBackend::Builtin,
                                                 ),
                                                 cx,
                                             );
@@ -395,7 +395,7 @@ impl NyaTermApp {
                 .bg(rgb(0x000000))
                 .child(
                     div()
-                        .text_size(nyaterm_ui::typography::UI_BODY_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_BODY_REMS)
                         .font_weight(FontWeight(600.))
                         .text_color(rgb(palette.text))
                         .child(t!("remoteDesktop.disconnected")),
@@ -510,7 +510,7 @@ impl NyaTermApp {
             .and_then(|session| session.spice.as_ref())
             .is_some_and(|spice| {
                 spice.capabilities.mouse_mode
-                    == nyaterm_remote_desktop::spice::protocol::SpiceMouseMode::Relative
+                    == zzclawterm_remote_desktop::spice::protocol::SpiceMouseMode::Relative
             })
             && !self.spice_pointer_owned(&session_id);
         let hide_native_cursor = !relative_mouse_released
@@ -956,7 +956,7 @@ impl NyaTermApp {
             .bg(rgb(0x000000))
             .child(
                 div()
-                    .text_size(nyaterm_ui::typography::UI_SUBTITLE_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_SUBTITLE_REMS)
                     .font_weight(FontWeight(600.))
                     .text_color(rgb(palette.warning))
                     .child(title),
@@ -964,7 +964,7 @@ impl NyaTermApp {
             .child(
                 div()
                     .max_w(px(620.))
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .text_color(rgb(palette.text_dimmed))
                     .child(detail),
             )
@@ -1036,14 +1036,14 @@ impl NyaTermApp {
             .bg(rgb(0x000000))
             .child(
                 div()
-                    .text_size(nyaterm_ui::typography::UI_BODY_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_BODY_REMS)
                     .font_weight(FontWeight(600.))
                     .text_color(rgb(palette.text))
                     .child(title),
             )
             .child(
                 div()
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .text_color(rgb(palette.text_dimmed))
                     .child(detail),
             )
@@ -1126,7 +1126,7 @@ fn remote_cursor_hides_native(visible: bool, shape: Option<&CursorShape>) -> boo
 
 #[cfg(test)]
 mod tests {
-    use nyaterm_remote_desktop::{CursorShape, RemotePoint};
+    use zzclawterm_remote_desktop::{CursorShape, RemotePoint};
 
     use super::remote_cursor_hides_native;
 

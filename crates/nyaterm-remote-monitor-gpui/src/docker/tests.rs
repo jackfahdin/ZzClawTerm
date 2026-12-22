@@ -4,12 +4,12 @@ use gpui::{
     Context, Entity, IntoElement, Modifiers, Render, ScrollStrategy, TestAppContext,
     UniformListScrollHandle, VisualTestContext, Window, point, prelude::*, px, rgb, size,
 };
-use nyaterm_remote_ops::docker::{
+use zzclawterm_remote_ops::docker::{
     DockerComposeProject, DockerComposeService, DockerContainer, DockerImage, DockerNetwork,
     DockerVolume, RemoteDockerOverview,
 };
-use nyaterm_ui::sizing::{UiDensity, UiMetrics};
-use nyaterm_ui::{NyaInputState, ThemePalette};
+use zzclawterm_ui::sizing::{UiDensity, UiMetrics};
+use zzclawterm_ui::{NyaInputState, ThemePalette};
 
 use crate::actions::RemoteMonitorAction;
 use crate::docker_view::docker_panel;
@@ -58,7 +58,7 @@ impl DockerListFixture {
 
 impl Render for DockerListFixture {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        nyaterm_ui::sizing::publish_window_metrics(window, self.metrics, cx);
+        zzclawterm_ui::sizing::publish_window_metrics(window, self.metrics, cx);
         let overview = self.state.overview.as_ref().unwrap();
         let data = match self.tab {
             DockerTab::Containers => {
@@ -153,7 +153,7 @@ fn fixture(
     count: usize,
     events: Rc<RefCell<Vec<RemoteMonitorAction>>>,
 ) -> Entity<DockerListFixture> {
-    cx.update(nyaterm_ui::init_components);
+    cx.update(zzclawterm_ui::init_components);
     let panel = cx.new(|_| {
         RemoteMonitorPanel::new(
             RemoteMonitorKind::Docker,
@@ -172,7 +172,7 @@ fn fixture(
         search,
         tab: DockerTab::Containers,
         scroll: UniformListScrollHandle::new(),
-        palette: nyaterm_ui::theme_palette("github-dark"),
+        palette: zzclawterm_ui::theme_palette("github-dark"),
         metrics: UiMetrics::default(),
         state: DockerPresentationState {
             selection: Default::default(),
@@ -224,7 +224,7 @@ fn docker_rows_keep_two_lines_and_actions_inside_narrow_panels() {
     let _cleanup = TestAppCleanup::new(&cx);
     let fixture = fixture(&mut cx, 2, Rc::default());
     let (_, cx) =
-        cx.add_window_view(|window, cx| nyaterm_ui::nya_root(fixture.clone(), window, cx));
+        cx.add_window_view(|window, cx| zzclawterm_ui::nya_root(fixture.clone(), window, cx));
     for (theme, density) in ["github-dark", "github-light"]
         .into_iter()
         .flat_map(|theme| [UiDensity::Standard, UiDensity::Compact].map(|density| (theme, density)))
@@ -236,8 +236,8 @@ fn docker_rows_keep_two_lines_and_actions_inside_narrow_panels() {
                 fixture.update(cx, |fixture, cx| {
                     fixture.tab = tab;
                     fixture.metrics = metrics;
-                    fixture.palette = nyaterm_ui::theme_palette(theme);
-                    nyaterm_ui::apply_component_theme(
+                    fixture.palette = zzclawterm_ui::theme_palette(theme);
+                    zzclawterm_ui::apply_component_theme(
                         fixture.palette,
                         gpui::font("monospace"),
                         px(13.),
@@ -284,7 +284,7 @@ fn docker_virtual_lists_reach_the_last_row_at_the_same_height() {
     let _cleanup = TestAppCleanup::new(&cx);
     let fixture = fixture(&mut cx, 100, Rc::default());
     let (_, cx) =
-        cx.add_window_view(|window, cx| nyaterm_ui::nya_root(fixture.clone(), window, cx));
+        cx.add_window_view(|window, cx| zzclawterm_ui::nya_root(fixture.clone(), window, cx));
     cx.simulate_resize(size(px(320.), px(320.)));
     for (tab, density) in TABS
         .into_iter()
@@ -321,7 +321,7 @@ fn docker_row_actions_keep_details_confirmations_and_compose_expansion_separate(
     let events = Rc::default();
     let fixture = fixture(&mut cx, 2, Rc::clone(&events));
     let (_, cx) =
-        cx.add_window_view(|window, cx| nyaterm_ui::nya_root(fixture.clone(), window, cx));
+        cx.add_window_view(|window, cx| zzclawterm_ui::nya_root(fixture.clone(), window, cx));
     cx.simulate_resize(size(px(320.), px(320.)));
     for tab in TABS {
         fixture.update(cx, |fixture, cx| {
@@ -407,7 +407,7 @@ fn docker_floating_menus_receive_clicks_over_following_rows() {
     let events = Rc::default();
     let fixture = fixture(&mut cx, 3, Rc::clone(&events));
     let (_, cx) =
-        cx.add_window_view(|window, cx| nyaterm_ui::nya_root(fixture.clone(), window, cx));
+        cx.add_window_view(|window, cx| zzclawterm_ui::nya_root(fixture.clone(), window, cx));
     cx.simulate_resize(size(px(320.), px(480.)));
     for (tab, selector) in [
         (DockerTab::Containers, "docker-container-action-menu"),

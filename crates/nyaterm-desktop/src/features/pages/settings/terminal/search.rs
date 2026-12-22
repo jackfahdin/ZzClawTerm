@@ -1,18 +1,18 @@
 use crate::features::pages::settings::global_search::item as settings_search_item;
-use nyaterm_ui::icons::{SEARCH_ENGINE_ICON_IDS, search_engine_icon};
+use zzclawterm_ui::icons::{SEARCH_ENGINE_ICON_IDS, search_engine_icon};
 use rust_i18n::t;
 
 use gpui::{
     App, ClickEvent, Context, FontWeight, IntoElement, SharedString, Window, div, prelude::*, px,
     rgb,
 };
-use nyaterm_core::truncate_preview;
+use zzclawterm_core::truncate_preview;
 
 use crate::features::pages::settings::panel::SettingsPanel;
 use crate::features::settings::SearchEngineMenu;
 use crate::features::view_widgets::mono_icon;
 use crate::theme::ThemePalette;
-use nyaterm_ui::{NyaDropdownMenu, NyaMenuAnchor, NyaMenuItem, NyaTooltip};
+use zzclawterm_ui::{NyaDropdownMenu, NyaMenuAnchor, NyaMenuItem, NyaTooltip};
 
 use super::super::settings_switch;
 
@@ -80,7 +80,7 @@ impl SettingsPanel {
                             .flex()
                             .items_center()
                             .justify_center()
-                            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                             .text_color(rgb(palette.text_muted))
                             .child(t!("settings.noCustomEngines")),
                     )
@@ -191,7 +191,7 @@ impl SettingsPanel {
                                                     .py(px(2.))
                                                     .child(
                                                         div()
-                                                            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                                            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                                             .font_weight(FontWeight(600.))
                                                             .text_color(rgb(palette.text))
                                                             .overflow_hidden()
@@ -205,7 +205,7 @@ impl SettingsPanel {
                                                     .child(
                                                         div()
                                                             .mt_1()
-                                                            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                                            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                                             .text_color(rgb(if has_placeholder {
                                                                 palette.text_muted
                                                             } else {
@@ -356,7 +356,7 @@ impl SettingsPanel {
                                                         .gap_2()
                                                         .child(
                                                             div()
-                                                                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                                                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                                                 .font_weight(FontWeight(500.))
                                                                 .text_color(rgb(
                                                                     palette.text_muted,
@@ -374,7 +374,7 @@ impl SettingsPanel {
                                                         .gap_2()
                                                         .child(
                                                             div()
-                                                                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                                                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                                                 .font_weight(FontWeight(500.))
                                                                 .text_color(rgb(
                                                                     palette.text_muted,
@@ -387,7 +387,7 @@ impl SettingsPanel {
                                                         .when(!has_placeholder, |this| {
                                                             this.child(
                                                                 div()
-                                                                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                                                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                                                     .text_color(rgb(
                                                                         palette.danger,
                                                                     ))
@@ -493,13 +493,13 @@ fn search_engine_settings_section(
 ) -> impl IntoElement {
     let title: SharedString = title.into();
     let desc: SharedString = desc.into();
-    nyaterm_ui::presentation::forms::settings_section_body(
+    zzclawterm_ui::presentation::forms::settings_section_body(
         palette,
         Some(div().child(title).into_any_element()),
         Some(desc),
         Some(action.into_any_element()),
         content.into_any_element(),
-        nyaterm_ui::presentation::forms::SettingsSectionStyle::Plain,
+        zzclawterm_ui::presentation::forms::SettingsSectionStyle::Plain,
     )
 }
 
@@ -512,13 +512,13 @@ fn search_engine_text_button(
     enabled: bool,
     on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
 ) -> impl IntoElement {
-    nyaterm_ui::NyaButton::new(id.into(), label)
+    zzclawterm_ui::NyaButton::new(id.into(), label)
         .form_control()
         .icon(icon_path)
         .variant(if destructive {
-            nyaterm_ui::NyaButtonVariant::Danger
+            zzclawterm_ui::NyaButtonVariant::Danger
         } else {
-            nyaterm_ui::NyaButtonVariant::Secondary
+            zzclawterm_ui::NyaButtonVariant::Secondary
         })
         .disabled(!enabled)
         .on_click(on_click)

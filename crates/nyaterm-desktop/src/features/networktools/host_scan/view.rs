@@ -12,10 +12,10 @@ use gpui::{
     InteractiveElement, IntoElement, MouseButton, ParentElement, Render, Styled, Subscription,
     UniformListScrollHandle, Window, div, px, rgb, rgba, uniform_list,
 };
-use nyaterm_transport::host_scan::HostScanConfig;
-use nyaterm_transport::ping::{TargetParseError, parse_targets};
-use nyaterm_ui::child_window::shell::ChildWindowSpec;
-use nyaterm_ui::{
+use zzclawterm_transport::host_scan::HostScanConfig;
+use zzclawterm_transport::ping::{TargetParseError, parse_targets};
+use zzclawterm_ui::child_window::shell::ChildWindowSpec;
+use zzclawterm_ui::{
     NyaButton, NyaButtonVariant, NyaDropdownMenu, NyaInputShell, NyaInputState, NyaMenuAnchor,
     NyaMenuItem, NyaNumberInput, NyaNumberInputOptions, NyaNumberInputState, NyaScrollable,
     NyaSwitch, NyaUniformListScrollbar, activate_child_window, nya_root,
@@ -341,7 +341,7 @@ fn param_field(
         .gap(px(4.0))
         .child(
             div()
-                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .text_color(muted)
                 .child(label),
         )
@@ -350,7 +350,7 @@ fn param_field(
 
 impl Render for HostScanWindow {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let metrics = nyaterm_ui::sizing::window_ui_metrics(window, cx);
+        let metrics = zzclawterm_ui::sizing::window_ui_metrics(window, cx);
         let toolbar_height = metrics.table_row_height() + 16.;
         let self_entity = cx.entity();
         let app_entity = self.app.clone();
@@ -428,7 +428,7 @@ impl Render for HostScanWindow {
             .flex()
             .items_center()
             .gap(px(12.0))
-            .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+            .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
             .text_color(rgb_hex(palette.text_muted))
             .child(run_state.to_string())
             .child(div().text_color(rgb_hex(palette.success)).child(format!(
@@ -473,7 +473,7 @@ impl Render for HostScanWindow {
                             .child(sw_ping)
                             .child(
                                 div()
-                                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                     .text_color(rgb_hex(palette.text_muted))
                                     .child(
                                         t!("networktools.hostScan.params.pingFirst").to_string(),
@@ -519,7 +519,7 @@ impl Render for HostScanWindow {
                 .items_center()
                 .justify_center()
                 .px(px(24.0))
-                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .text_color(rgb_hex(palette.text_muted))
                 .child(t!("networktools.hostScan.empty").to_string())
                 .into_any_element()
@@ -605,7 +605,7 @@ impl Render for HostScanWindow {
                     .w_full()
                     .px(px(12.0))
                     .py_1()
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .text_color(rgb_hex(palette.danger))
                     .child(error),
             );
@@ -684,7 +684,7 @@ impl Render for HostScanWindow {
                 .children(self.target_error.as_ref().map(|error| {
                     div()
                         .w_full()
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .text_color(rgb_hex(palette.danger))
                         .child(target_error_message(error))
                 }))
@@ -793,7 +793,7 @@ pub fn open_host_scan_window_now(app: Entity<NyaTermApp>, cx: &mut App) {
     let state = app.read(cx).networktools.host_scan.is_open();
     if state {
         if let Some(handle) = app.read(cx).networktools.host_scan.window.handle() {
-            let slot: fn(&mut NyaTermApp) -> Option<&mut nyaterm_ui::ChildWindowSlot> =
+            let slot: fn(&mut NyaTermApp) -> Option<&mut zzclawterm_ui::ChildWindowSlot> =
                 |a| Some(&mut a.networktools.host_scan.window);
             activate_child_window(&app, handle, slot, cx);
         }
@@ -814,7 +814,7 @@ pub fn open_host_scan_window_now(app: Entity<NyaTermApp>, cx: &mut App) {
 
     let result = cx.open_window_sync(options, move |window, cx| {
         if let Some(parent) = parent {
-            nyaterm_ui::sizing::inherit_window_metrics(parent.into(), window, cx);
+            zzclawterm_ui::sizing::inherit_window_metrics(parent.into(), window, cx);
         }
         window.on_window_should_close(cx, move |_, cx| {
             close_app_2.update(cx, |app, cx| {

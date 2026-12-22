@@ -26,18 +26,18 @@ pub(in crate::features) use state::{CloudSyncFeatureState, CloudSyncLiveState, S
 /// Providers that have not passed V4 capability validation (GitHub Gist,
 /// Gitee snippets) keep working through the legacy path even when a V4
 /// preference was persisted before the provider changed.
-pub(crate) fn effective_protocol_version(settings: &nyaterm_core::CloudSyncSettings) -> u32 {
-    nyaterm_sync::protocol::ProviderCapabilities::effective_protocol_version(
+pub(crate) fn effective_protocol_version(settings: &zzclawterm_core::CloudSyncSettings) -> u32 {
+    zzclawterm_sync::protocol::ProviderCapabilities::effective_protocol_version(
         &settings.provider,
         settings.protocol_version,
     )
 }
 
-pub(in crate::features) fn uses_selected_sync(settings: &nyaterm_core::CloudSyncSettings) -> bool {
+pub(in crate::features) fn uses_selected_sync(settings: &zzclawterm_core::CloudSyncSettings) -> bool {
     settings.selection != Default::default()
 }
 
-pub(in crate::features) fn uses_causal_sync(settings: &nyaterm_core::CloudSyncSettings) -> bool {
+pub(in crate::features) fn uses_causal_sync(settings: &zzclawterm_core::CloudSyncSettings) -> bool {
     uses_selected_sync(settings) || effective_protocol_version(settings) == 4
 }
 

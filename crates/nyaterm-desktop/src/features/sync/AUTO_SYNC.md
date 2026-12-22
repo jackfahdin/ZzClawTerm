@@ -79,14 +79,14 @@ field, encryption contract or backup format changes are required.
 
 | Check | Result |
 | --- | --- |
-| `cargo test -p nyaterm-store` | 239 passed, 1 existing opt-in test ignored |
-| `cargo test -p nyaterm-desktop change_tests -- --nocapture` | All 5 V4 preflight tests passed |
+| `cargo test -p zzclawterm-store` | 239 passed, 1 existing opt-in test ignored |
+| `cargo test -p zzclawterm-desktop change_tests -- --nocapture` | All 5 V4 preflight tests passed |
 | Filtered desktop coordinator, command runtime, persistence debounce and MSTSC tests | 32 passed on Windows |
 | `cargo check --workspace` | Passed |
 | `cargo test --workspace --no-fail-fast -j 1` | 5509 passed, 0 failed, 44 ignored across 60 test/doc-test targets |
 | `cargo fmt --all -- --check` | Passed |
 | `cargo clippy --workspace --all-targets` | Passed without warnings |
-| Final raw unknown-field icon test and `cargo clippy -p nyaterm-store --all-targets -j 1` | Passed after strengthening the compatibility fixture |
+| Final raw unknown-field icon test and `cargo clippy -p zzclawterm-store --all-targets -j 1` | Passed after strengthening the compatibility fixture |
 | `git diff --check` | Passed |
 
 The first unrestricted workspace test build exhausted Windows commit/page-file

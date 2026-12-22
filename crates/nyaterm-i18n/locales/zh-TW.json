@@ -575,7 +575,7 @@
       "unverified": "未驗證",
       "blocked": "受阻"
     },
-    "modeNyatermAgent": "NyaAgent",
+    "modeZzClawTermAgent": "NyaAgent",
     "modeCodexAgent": "Codex Agent",
     "modeClaudeCodeAgent": "Claude Code",
     "panelMetaMultiTarget": "%{target} + %{count} 個工作階段",
@@ -599,7 +599,7 @@
       "codex": "Codex",
       "mcpIntegration": "NyaTerm MCP tool integration",
       "mcpOnly": "Terminal and remote-file access is available only through NyaTerm MCP.",
-      "nyaterm": "NyaTerm Agent"
+      "zzclawterm": "NyaTerm Agent"
     },
     "claude": {
       "account": "帳號狀態",
@@ -648,13 +648,13 @@
         "stdioHint": "請保持 NyaTerm 執行並啟用外部 MCP。stdio 輔助程式連線至正在執行的應用程式。",
         "maskedHint": "預覽已隱藏存取權杖，複製時會填入目前權杖；請妥善保管設定。",
         "hints": {
-          "codex": "合併至 ~/.codex/config.toml（或 CODEX_HOME 下的 config.toml），取代 nyaterm 設定項。",
-          "claude": "將 nyaterm 設定合併至私有專案 .mcp.json 的 mcpServers，保留其他伺服器。",
+          "codex": "合併至 ~/.codex/config.toml（或 CODEX_HOME 下的 config.toml），取代 zzclawterm 設定項。",
+          "claude": "將 zzclawterm 設定合併至私有專案 .mcp.json 的 mcpServers，保留其他伺服器。",
           "cursor": "合併至 ~/.cursor/mcp.json，保留其他伺服器設定。",
           "vscode": "在 VS Code 開啟使用者層級 MCP 設定，合併 servers 設定項。",
           "windsurf": "在 Cascade 開啟 MCP 設定檔，合併至 mcp_config.json。",
           "opencode": "將 mcp 設定項合併至使用者層級 opencode.json。",
-          "cherry": "在 Cherry Studio 設定 → MCP 伺服器匯入此 JSON，然後啟用 nyaterm。",
+          "cherry": "在 Cherry Studio 設定 → MCP 伺服器匯入此 JSON，然後啟用 zzclawterm。",
           "generic": "在 HTTP MCP 用戶端填入 URL 和 Authorization 標頭。"
         }
       },

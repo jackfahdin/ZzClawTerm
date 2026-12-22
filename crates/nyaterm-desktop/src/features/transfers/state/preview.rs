@@ -11,8 +11,8 @@ use crate::models::{
     PreviewContent, PreviewViewport, TransferPreviewState, TransferPreviewWorkspaceState,
 };
 use gpui::FocusHandle;
-use nyaterm_files::remote_file::RemoteTextGeneration;
-use nyaterm_ui::{ChildWindowSlot, NyaWindowHandle};
+use zzclawterm_files::remote_file::RemoteTextGeneration;
+use zzclawterm_ui::{ChildWindowSlot, NyaWindowHandle};
 use std::sync::Arc;
 
 /// A request to rasterize one PDF page on a background thread, carrying
@@ -36,7 +36,7 @@ pub(in crate::features) enum TransferPreviewCloseOutcome {
 impl TransferFeatureState {
     pub(in crate::features) fn set_preview_read_encoding(
         &mut self,
-        selection: nyaterm_core::file_encoding::FileReadEncoding,
+        selection: zzclawterm_core::file_encoding::FileReadEncoding,
     ) {
         let Some(workspace) = self.preview.workspace.as_mut() else {
             return;
@@ -56,7 +56,7 @@ impl TransferFeatureState {
         id: &str,
         generation: RemoteTextGeneration,
         content: PreviewContent,
-        format: Option<nyaterm_core::file_encoding::FileTextFormat>,
+        format: Option<zzclawterm_core::file_encoding::FileTextFormat>,
     ) -> bool {
         if !self.complete_preview_tab(id, generation, content) {
             return false;

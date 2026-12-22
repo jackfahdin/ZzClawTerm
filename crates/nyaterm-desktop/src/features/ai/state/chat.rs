@@ -4,7 +4,7 @@ use crate::features::runtime_jobs::{AiAgentStepStatus, AiChatWorkerEvent};
 use crate::models::AiPreparedRequest;
 use futures::channel::mpsc::{UnboundedReceiver, UnboundedSender};
 use gpui::FocusHandle;
-use nyaterm_core::{AiAgentKind, AiCommandCard, AiMessage, AiMode, AiSettings, uuid};
+use zzclawterm_core::{AiAgentKind, AiCommandCard, AiMessage, AiMode, AiSettings, uuid};
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
@@ -13,9 +13,9 @@ use std::sync::atomic::AtomicBool;
 pub(super) struct AiChatState {
     pub(super) references: super::references::References,
     pub(super) attachments: attachments::AttachmentState,
-    pub(super) acp_approvals: Vec<nyaterm_agent_client::acp::permissions::AgentPermissionRequest>,
+    pub(super) acp_approvals: Vec<zzclawterm_agent_client::acp::permissions::AgentPermissionRequest>,
     pub(super) native_task: Option<crate::ai_runtime::AiTask>,
-    pub(super) response_metadata: HashMap<String, nyaterm_core::ai::completion::AiResponseMetadata>,
+    pub(super) response_metadata: HashMap<String, zzclawterm_core::ai::completion::AiResponseMetadata>,
     pub(super) provider_session: Option<Arc<crate::http::ai::AiProviderSession>>,
     pub(super) tx: UnboundedSender<AiChatWorkerEvent>,
     /// Taken once by `NyaTermApp::start_ai_chat_event_drain`, which owns
@@ -150,7 +150,7 @@ impl AiFeatureState {
 
     pub(in crate::features) fn provider_session(
         &mut self,
-        request: &nyaterm_core::ai::AiChatRequest,
+        request: &zzclawterm_core::ai::AiChatRequest,
     ) -> Result<Arc<crate::http::ai::AiProviderSession>, String> {
         if let Some(session) = &self.chat.provider_session {
             return Ok(session.clone());
@@ -230,7 +230,7 @@ impl AiFeatureState {
 
     pub(in crate::features) fn chat_run_mode(&self) -> AiMode {
         if self.chat.run_mode == AiMode::Agent
-            && !nyaterm_core::ai::external_agents::is_enabled(
+            && !zzclawterm_core::ai::external_agents::is_enabled(
                 &self.settings.config,
                 &self.chat.agent_kind,
             )
@@ -242,7 +242,7 @@ impl AiFeatureState {
 
     pub(in crate::features) fn chat_agent_kind(&self) -> AiAgentKind {
         if self.chat_run_mode() == AiMode::Ask {
-            AiAgentKind::Nyaterm
+            AiAgentKind::ZzClawTerm
         } else {
             self.chat.agent_kind.clone()
         }
@@ -251,13 +251,13 @@ impl AiFeatureState {
     /// The agent runtime to restore when switching from Ask to Agent, falling
     /// back to NyaTerm when the remembered external runtime was disabled.
     pub(in crate::features) fn last_agent_kind(&self) -> AiAgentKind {
-        if nyaterm_core::ai::external_agents::is_enabled(
+        if zzclawterm_core::ai::external_agents::is_enabled(
             &self.settings.config,
             &self.panel.last_agent_kind,
         ) {
             self.panel.last_agent_kind.clone()
         } else {
-            AiAgentKind::Nyaterm
+            AiAgentKind::ZzClawTerm
         }
     }
 
@@ -267,12 +267,12 @@ impl AiFeatureState {
         kind: AiAgentKind,
     ) -> bool {
         if mode == AiMode::Agent
-            && !nyaterm_core::ai::external_agents::is_enabled(&self.settings.config, &kind)
+            && !zzclawterm_core::ai::external_agents::is_enabled(&self.settings.config, &kind)
         {
             return false;
         }
         let kind = if mode == AiMode::Ask {
-            AiAgentKind::Nyaterm
+            AiAgentKind::ZzClawTerm
         } else {
             self.panel.last_agent_kind = kind.clone();
             kind

@@ -2,8 +2,8 @@ use crate::details::ConnectionDetailRow;
 use gpui::{
     ClipboardItem, IntoElement, RenderOnce, SharedString, Window, div, prelude::*, px, rgb,
 };
-use nyaterm_ui::NyaIconButton;
-use nyaterm_ui::notification::{NyaNotificationKind, NyaNotificationWindowExt as _};
+use zzclawterm_ui::NyaIconButton;
+use zzclawterm_ui::notification::{NyaNotificationKind, NyaNotificationWindowExt as _};
 use rust_i18n::t;
 use std::sync::Arc;
 /// Interactive label/value card shown after hovering a saved connection.
@@ -16,7 +16,7 @@ pub struct ConnectionDetailsHoverCard {
     connection_id: String,
     rows: Arc<[ConnectionDetailRow]>,
     share_text: String,
-    palette: nyaterm_ui::ThemePalette,
+    palette: zzclawterm_ui::ThemePalette,
 }
 
 impl ConnectionDetailsHoverCard {
@@ -24,7 +24,7 @@ impl ConnectionDetailsHoverCard {
         connection_id: String,
         rows: Arc<[ConnectionDetailRow]>,
         share_text: String,
-        palette: nyaterm_ui::ThemePalette,
+        palette: zzclawterm_ui::ThemePalette,
     ) -> Self {
         Self {
             connection_id,
@@ -52,7 +52,7 @@ impl RenderOnce for ConnectionDetailsHoverCard {
                         .line_clamp(3)
                         .text_ellipsis()
                 })
-                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .text_color(rgb(self.palette.text))
                 .when(!is_description && row.multiline, |this| {
                     this.whitespace_normal()
@@ -132,7 +132,7 @@ impl RenderOnce for ConnectionDetailsHoverCard {
                     .into_any_element()
             };
             let label = div()
-                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .text_color(rgb(self.palette.text_dimmed))
                 .child(row.label.clone());
             grid = grid.child(
@@ -175,9 +175,9 @@ mod hover_card_tests {
         Keystroke, Modifiers, ParentElement as _, Render, StatefulInteractiveElement as _,
         Styled as _, TestAppContext, Window, div, prelude::FluentBuilder as _, px,
     };
-    use nyaterm_ui::{NyaHoverCard, NyaPopoverAlign, NyaPopoverPlacement};
+    use zzclawterm_ui::{NyaHoverCard, NyaPopoverAlign, NyaPopoverPlacement};
 
-    use nyaterm_ui::{apply_component_theme, theme_palette};
+    use zzclawterm_ui::{apply_component_theme, theme_palette};
 
     use super::ConnectionDetailsHoverCard;
     use crate::details::ConnectionDetailRow;
@@ -259,7 +259,7 @@ mod hover_card_tests {
                 parent_clicks: parent_clicks.clone(),
                 at_right_edge: false,
             });
-            nyaterm_ui::nya_root(view, window, cx)
+            zzclawterm_ui::nya_root(view, window, cx)
         });
         cx.update(|window, cx| window.draw(cx).clear(cx));
 
@@ -378,7 +378,7 @@ mod hover_card_tests {
                 parent_clicks: Rc::new(Cell::new(0)),
                 at_right_edge: true,
             });
-            nyaterm_ui::nya_root(view, window, cx)
+            zzclawterm_ui::nya_root(view, window, cx)
         });
         cx.update(|window, cx| window.draw(cx).clear(cx));
         let trigger = cx

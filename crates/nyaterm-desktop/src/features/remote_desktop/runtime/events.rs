@@ -6,14 +6,14 @@ use crate::features::remote_desktop::state::resize::should_disable_dynamic_resiz
 use crate::models::{TransferJobKind, TransferJobState, TransferJobStatus};
 use futures::StreamExt as _;
 use gpui::{ClipboardItem, Context, Window};
-use nyaterm_files::sftp_transfer_types::SftpTransferProgress;
-use nyaterm_remote_desktop::{
+use zzclawterm_files::sftp_transfer_types::SftpTransferProgress;
+use zzclawterm_remote_desktop::{
     RDP_FRAMEBUFFER_LIMITS, RdpCapability, RdpClipboardTransferStatus, RdpError, RdpErrorKind,
     RdpFrameEvent, RdpRuntimeEvent, RdpSessionState, RemoteDesktopError, RemoteDesktopViewState,
     VncRuntimeEvent, VncServerCapabilities, VncSessionState,
 };
-use nyaterm_store::StoreDomain;
-use nyaterm_ui::NyaDialogWindowExt as _;
+use zzclawterm_store::StoreDomain;
+use zzclawterm_ui::NyaDialogWindowExt as _;
 use std::time::{Duration, Instant};
 
 /// Cadence for remote-desktop maintenance when no pointer move is waiting.
@@ -307,7 +307,7 @@ impl NyaTermApp {
                             }
                         });
                     }
-                    let retained = nyaterm_windows_rdp::maintain_retired(std::time::Instant::now());
+                    let retained = zzclawterm_windows_rdp::maintain_retired(std::time::Instant::now());
                     if retained != 0 {
                         tracing::warn!(
                             count = retained,
@@ -317,7 +317,7 @@ impl NyaTermApp {
                 }
                 if !keep_running.into_iter().any(|running| running) {
                     #[cfg(windows)]
-                    if nyaterm_windows_rdp::retired_count() != 0 {
+                    if zzclawterm_windows_rdp::retired_count() != 0 {
                         continue;
                     }
                     let _ = this.update(cx, |this, _| {
@@ -329,8 +329,8 @@ impl NyaTermApp {
             // Entity release drops controls without COM. Their creating
             // foreground task must outlive the weak Entity to drain retirement.
             #[cfg(windows)]
-            while nyaterm_windows_rdp::retired_count() != 0 {
-                let retained = nyaterm_windows_rdp::maintain_retired(Instant::now());
+            while zzclawterm_windows_rdp::retired_count() != 0 {
+                let retained = zzclawterm_windows_rdp::maintain_retired(Instant::now());
                 if retained != 0 {
                     tracing::warn!(
                         count = retained,
@@ -377,7 +377,7 @@ impl NyaTermApp {
         #[cfg(windows)]
         let mut dirty = {
             let dialog_open =
-                window.has_active_nya_dialog(cx) || nyaterm_ui::nya_popup_is_active(window, cx);
+                window.has_active_nya_dialog(cx) || zzclawterm_ui::nya_popup_is_active(window, cx);
             let overlay = self.native_rdp_overlay_state(dialog_open, cx);
             let visible_tab_roots = self.native_rdp_visible_tab_roots();
             let mut dirty =
@@ -393,10 +393,10 @@ impl NyaTermApp {
         // (quick switch, screen lock, the quit confirmation) covers the page,
         // and a native child window cannot be painted over, so it has to go.
         #[cfg(not(windows))]
-        if nyaterm_core::browser::platform_supports_embedded(nyaterm_core::browser::host_platform())
+        if zzclawterm_core::browser::platform_supports_embedded(zzclawterm_core::browser::host_platform())
         {
             let dialog =
-                window.has_active_nya_dialog(cx) || nyaterm_ui::nya_popup_is_active(window, cx);
+                window.has_active_nya_dialog(cx) || zzclawterm_ui::nya_popup_is_active(window, cx);
             let obscured = self.browser_surface_obscured(dialog, cx);
             dirty |= self.drive_browser_tabs(window, obscured, cx);
         }
@@ -448,7 +448,7 @@ impl NyaTermApp {
                 if let Some(trust) = self.remote_desktop.vnc_manager.trust_state(session_id) {
                     self.submit_store_request(
                         0,
-                        nyaterm_store::store_mutation(StoreDomain::Security, move |store| {
+                        zzclawterm_store::store_mutation(StoreDomain::Security, move |store| {
                             trust
                                 .commit_if_current(&request, |current| {
                                     store.remember_vnc_known_host_if_current(
@@ -518,7 +518,7 @@ impl NyaTermApp {
                 }
             }
             VncRuntimeEvent::Error { error, fatal, .. } => {
-                if fatal && error.kind == nyaterm_remote_desktop::VncErrorKind::ResourceExhausted {
+                if fatal && error.kind == zzclawterm_remote_desktop::VncErrorKind::ResourceExhausted {
                     self.stop_remote_desktop_uploads(
                         session_id,
                         window,
@@ -529,8 +529,8 @@ impl NyaTermApp {
                 let retry = fatal
                     && matches!(
                         error.kind,
-                        nyaterm_remote_desktop::VncErrorKind::Timeout
-                            | nyaterm_remote_desktop::VncErrorKind::HelperCrashed
+                        zzclawterm_remote_desktop::VncErrorKind::Timeout
+                            | zzclawterm_remote_desktop::VncErrorKind::HelperCrashed
                     )
                     && self.schedule_vnc_helper_reconnect(session_id);
                 // A server that asks for credentials the session does not hold is not a
@@ -541,7 +541,7 @@ impl NyaTermApp {
                 // prompt (NyaTerm issue #1046).
                 let prompt = fatal
                     && !retry
-                    && error.kind == nyaterm_remote_desktop::VncErrorKind::Authentication
+                    && error.kind == zzclawterm_remote_desktop::VncErrorKind::Authentication
                     && error.password_required
                     && self.vnc_auth_failure_accepts_password_prompt(session_id);
                 if let Some(session) = self.remote_desktop.sessions.get_mut(session_id) {
@@ -584,7 +584,7 @@ impl NyaTermApp {
             return;
         }
         let mut presentation =
-            nyaterm_remote_desktop::presentation::RemotePresentationMetrics::default();
+            zzclawterm_remote_desktop::presentation::RemotePresentationMetrics::default();
         for id in self.remote_desktop.sessions.keys() {
             if let Some(metrics) = self.remote_desktop.manager.presentation_metrics(id) {
                 presentation.rectangles += metrics.rectangles;

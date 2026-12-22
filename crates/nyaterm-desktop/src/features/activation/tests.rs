@@ -1,4 +1,4 @@
-use nyaterm_core::{ConnectionType, ExternalConnectionRequest, TelnetAutoLoginConfig};
+use zzclawterm_core::{ConnectionType, ExternalConnectionRequest, TelnetAutoLoginConfig};
 
 use super::external_request_matches_connection;
 
@@ -58,7 +58,7 @@ fn telnet_match_requires_protocol_host_and_port() {
         send_naws: true,
         send_sga: true,
         keep_alive_interval_secs:
-            nyaterm_core::models::connection::DEFAULT_TELNET_KEEP_ALIVE_INTERVAL_SECS,
+            zzclawterm_core::models::connection::DEFAULT_TELNET_KEEP_ALIVE_INTERVAL_SECS,
         auto_login: TelnetAutoLoginConfig::default(),
         encoding: String::new(),
     };
@@ -83,10 +83,10 @@ fn external_queue_waits_for_restoration_unlock_and_dialogs_and_cancel_keeps_the_
     use crate::features::test_support::app_with_visible_local_session;
     use crate::test_support::{TestAppCleanup, TestConfigDir};
     use gpui::{AppContext as _, TestAppContext};
-    use nyaterm_core::{ActivationRequest, SavedConnection};
-    use nyaterm_ui::NyaDialogWindowExt as _;
+    use zzclawterm_core::{ActivationRequest, SavedConnection};
+    use zzclawterm_ui::NyaDialogWindowExt as _;
 
-    let root = TestConfigDir::new("nyaterm-external-queue");
+    let root = TestConfigDir::new("zzclawterm-external-queue");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
@@ -101,7 +101,7 @@ fn external_queue_waits_for_restoration_unlock_and_dialogs_and_cancel_keeps_the_
     });
     let fixture = cx.new(|_| DialogHost);
     let (_, cx) =
-        cx.add_window_view(move |window, cx| nyaterm_ui::nya_root(fixture.clone(), window, cx));
+        cx.add_window_view(move |window, cx| zzclawterm_ui::nya_root(fixture.clone(), window, cx));
     cx.update(|window, cx| {
         app.update(cx, |app, cx| {
             assert!(app.pump_external_activation(window, cx));
@@ -159,10 +159,10 @@ fn activation_clock_pumps_requests_without_leasing_the_component_root() {
     use crate::features::test_support::app_with_visible_local_session;
     use crate::test_support::{TestAppCleanup, TestConfigDir};
     use gpui::{AppContext as _, TestAppContext};
-    use nyaterm_core::{ActivationRequest, SavedConnection};
-    use nyaterm_ui::NyaDialogWindowExt as _;
+    use zzclawterm_core::{ActivationRequest, SavedConnection};
+    use zzclawterm_ui::NyaDialogWindowExt as _;
 
-    let root = TestConfigDir::new("nyaterm-external-clock");
+    let root = TestConfigDir::new("zzclawterm-external-clock");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
@@ -175,7 +175,7 @@ fn activation_clock_pumps_requests_without_leasing_the_component_root() {
         app.shell.complete_terminal_windows_restore();
     });
     let fixture = cx.new(|_| DialogHost);
-    let handle = cx.add_window(move |window, cx| nyaterm_ui::nya_root(fixture.clone(), window, cx));
+    let handle = cx.add_window(move |window, cx| zzclawterm_ui::nya_root(fixture.clone(), window, cx));
     app.update(&mut cx, |app, _| app.shell.remember_main_window(handle));
     app.update(&mut cx, |app, cx| {
         let request = ActivationRequest::from_os_args(
@@ -215,9 +215,9 @@ fn one_time_password_bypasses_saved_credentials_and_never_enters_restore_documen
     use crate::models::{SessionLaunchConfig, SessionRuntimeMetadata};
     use crate::test_support::{TestAppCleanup, TestConfigDir};
     use gpui::TestAppContext;
-    use nyaterm_core::models::ssh_runtime::SshRuntimeMode;
-    use nyaterm_core::{AiExecutionProfile, SecretString};
-    use nyaterm_transport::SshSessionConfig;
+    use zzclawterm_core::models::ssh_runtime::SshRuntimeMode;
+    use zzclawterm_core::{AiExecutionProfile, SecretString};
+    use zzclawterm_transport::SshSessionConfig;
     let request = ExternalConnectionRequest::Ssh {
         host: "example.com".into(),
         port: 22,
@@ -229,7 +229,7 @@ fn one_time_password_bypasses_saved_credentials_and_never_enters_restore_documen
         &request,
         &ssh_connection("root")
     ));
-    let root = TestConfigDir::new("nyaterm-external-restore");
+    let root = TestConfigDir::new("zzclawterm-external-restore");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
@@ -274,12 +274,12 @@ fn split_restore_serialization_preserves_each_sessions_runtime_mode() {
     };
     use crate::test_support::{TestAppCleanup, TestConfigDir};
     use gpui::TestAppContext;
-    use nyaterm_core::AiExecutionProfile;
-    use nyaterm_core::models::ssh_runtime::SshRuntimeMode;
-    use nyaterm_core::models::workspace::RestorableOpenTab;
-    use nyaterm_transport::SshSessionConfig;
+    use zzclawterm_core::AiExecutionProfile;
+    use zzclawterm_core::models::ssh_runtime::SshRuntimeMode;
+    use zzclawterm_core::models::workspace::RestorableOpenTab;
+    use zzclawterm_transport::SshSessionConfig;
 
-    let root = TestConfigDir::new("nyaterm-external-split-restore");
+    let root = TestConfigDir::new("zzclawterm-external-split-restore");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "first");

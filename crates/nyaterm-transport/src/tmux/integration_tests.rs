@@ -119,7 +119,7 @@ async fn rejected_nonce_and_closed_channel_are_distinct_and_never_send_detach() 
             let Some(ChannelMsg::Data { data }) = rx.wait().await else {
                 panic!("missing probe")
             };
-            assert!(data.starts_with(b"display-message -p 'nyaterm_"));
+            assert!(data.starts_with(b"display-message -p 'zzclawterm_"));
             if closed {
                 tx.eof().await.unwrap();
             } else {
@@ -463,7 +463,7 @@ mod real {
     use crate::tmux::session::{ControlExit, TmuxStatePayload, run_control_session};
     use crate::tmux::test_peer::Connection;
     use crate::{ManagedSession, SessionEvent, SshCommand, ssh_mailbox};
-    use nyaterm_terminal::TerminalCore;
+    use zzclawterm_terminal::TerminalCore;
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
     fn binary(name: &str) -> tokio::process::Command {
@@ -564,7 +564,7 @@ mod real {
             let attach = socket.is_some();
             let socket = socket.unwrap_or_else(|| {
                 Arc::new(Socket(format!(
-                    "nyaterm-test-{}",
+                    "zzclawterm-test-{}",
                     uuid::Uuid::new_v4().simple()
                 )))
             });
@@ -984,7 +984,7 @@ mod real {
             .await;
         for line in [
             "new-window -n compound-a ; new-window -n compound-b",
-            "new-window ; invalid-nyaterm-command ; new-window",
+            "new-window ; invalid-zzclawterm-command ; new-window",
             "select-window -t @999999 ; new-window -n skipped",
             "display-message -p ordinary-response",
             "new-window -n rapid-a",

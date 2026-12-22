@@ -10,9 +10,9 @@ use std::collections::HashMap;
 use std::net::Ipv4Addr;
 
 use gpui::Context;
-use nyaterm_connections_gpui::models::ConnectionKindTab;
-use nyaterm_core::models::connection_batch::ConnectionBatchKind;
-use nyaterm_core::{ConnectionType, SavedConnection};
+use zzclawterm_connections_gpui::models::ConnectionKindTab;
+use zzclawterm_core::models::connection_batch::ConnectionBatchKind;
+use zzclawterm_core::{ConnectionType, SavedConnection};
 use rust_i18n::t;
 
 use crate::features::NyaTermApp;
@@ -129,7 +129,7 @@ fn saved_endpoint(config: &ConnectionType) -> Option<(ConnectionBatchKind, Ipv4A
         // A browser stores a URL, so its port is the one the URL implies.
         ConnectionType::Browser { url, .. } => (
             ConnectionBatchKind::Browser,
-            nyaterm_core::browser::browser_url_host(url)?,
+            zzclawterm_core::browser::browser_url_host(url)?,
             browser_port(url),
         ),
         // SPICE keeps its address in a secret wrapper this crate cannot read
@@ -166,8 +166,8 @@ fn browser_port(url: &str) -> u16 {
 #[cfg(test)]
 mod tests {
     use super::{browser_port, saved_endpoint};
-    use nyaterm_core::ConnectionType;
-    use nyaterm_core::models::connection_batch::ConnectionBatchKind;
+    use zzclawterm_core::ConnectionType;
+    use zzclawterm_core::models::connection_batch::ConnectionBatchKind;
     use std::net::Ipv4Addr;
 
     fn config(json: serde_json::Value) -> ConnectionType {

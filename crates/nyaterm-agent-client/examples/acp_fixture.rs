@@ -14,7 +14,7 @@ fn main() {
         }
         let result = match request["method"].as_str().unwrap_or_default() {
             "initialize" => {
-                json!({"protocolVersion":"2024-11-05","capabilities":{"tools":{}},"serverInfo":{"name":"nyaterm-acceptance","version":"1"}})
+                json!({"protocolVersion":"2024-11-05","capabilities":{"tools":{}},"serverInfo":{"name":"zzclawterm-acceptance","version":"1"}})
             }
             "tools/list" => {
                 // Force Codex's approval path even though this local fixture has no effects.

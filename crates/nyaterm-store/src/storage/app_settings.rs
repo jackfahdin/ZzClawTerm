@@ -5,13 +5,13 @@
 //! [`AppSettingsSummary`]; document keys, field names and defaults are
 //! unchanged.
 
-use nyaterm_core::models::settings::{
+use zzclawterm_core::models::settings::{
     TERMINAL_LETTER_SPACING_TENTHS, TERMINAL_LINE_HEIGHT_PERCENT, TerminalWrapMode,
     default_terminal_line_height_percent, normalize_terminal_scrollback_lines,
 };
-use nyaterm_core::models::window_decoration::WindowDecoration;
-use nyaterm_core::models::window_material::{WindowMaterial, default_window_background_opacity};
-use nyaterm_core::themes::appearance::{ThemeMode, default_dark_theme, default_light_theme};
+use zzclawterm_core::models::window_decoration::WindowDecoration;
+use zzclawterm_core::models::window_material::{WindowMaterial, default_window_background_opacity};
+use zzclawterm_core::themes::appearance::{ThemeMode, default_dark_theme, default_light_theme};
 use redb::{ReadableTable, ReadableTableMetadata};
 use std::collections::HashMap;
 
@@ -22,8 +22,8 @@ use super::{
     write_json_in_txn,
 };
 
-use nyaterm_core::models::workspace_manifest::DeviceWindowManifest;
-use nyaterm_core::{
+use zzclawterm_core::models::workspace_manifest::DeviceWindowManifest;
+use zzclawterm_core::{
     AppSettingsSummary, CredentialCrypto, DEFAULT_RECORDING_PATH_TEMPLATE,
     DEFAULT_TERMINAL_TIMESTAMP_FORMAT, ExistingFileBehavior, FileManagerUiSettings,
     InternalEditorDisplay, RecordingMode, RecordingRotationPolicy, SearchEngineConfig,
@@ -37,12 +37,12 @@ use nyaterm_core::{
 pub struct WorkspaceStartupRestore {
     pub manifest: WorkspaceRestoreManifest,
     pub is_default_workspace: bool,
-    pub startup_mode: nyaterm_core::models::startup::StartupMode,
+    pub startup_mode: zzclawterm_core::models::startup::StartupMode,
 }
 
 fn startup_mode_from_document(
     value: &serde_json::Value,
-) -> nyaterm_core::models::startup::StartupMode {
+) -> zzclawterm_core::models::startup::StartupMode {
     json_path(value, &["general", "startup_mode"])
         .cloned()
         .unwrap_or_else(|| {
@@ -53,7 +53,7 @@ fn startup_mode_from_document(
 
 fn read_app_icon_color(
     value: &serde_json::Value,
-) -> Result<nyaterm_core::themes::appearance::AppIconColor, StorageError> {
+) -> Result<zzclawterm_core::themes::appearance::AppIconColor, StorageError> {
     match json_path(value, &["appearance", "app_icon_color"]) {
         None => Ok(Default::default()),
         Some(serde_json::Value::String(raw)) => Ok(raw.clone().into()),
@@ -118,7 +118,7 @@ fn read_window_appearance(
 impl ConnectionStore {
     pub(super) fn migrate_legacy_panel_visibility(&self) -> Result<(), StorageError> {
         let mut value = self.load_settings_value()?;
-        if nyaterm_core::models::settings::panel_visibility::migrate_legacy_panel_visibility(
+        if zzclawterm_core::models::settings::panel_visibility::migrate_legacy_panel_visibility(
             &mut value,
         )
         .map_err(StorageError::InvalidData)?
@@ -130,7 +130,7 @@ impl ConnectionStore {
 
     pub fn load_app_settings_summary(&self) -> Result<AppSettingsSummary, StorageError> {
         let mut value = self.load_settings_value()?;
-        nyaterm_core::models::settings::panel_visibility::migrate_legacy_panel_visibility(
+        zzclawterm_core::models::settings::panel_visibility::migrate_legacy_panel_visibility(
             &mut value,
         )
         .map_err(StorageError::InvalidData)?;
@@ -148,7 +148,7 @@ impl ConnectionStore {
             theme: json_string(&value, &["appearance", "theme"], "github-dark"),
             custom_themes: json_path(&value, &["appearance", "custom_themes"])
                 .cloned()
-                .map(nyaterm_core::themes::ThemeCatalog)
+                .map(zzclawterm_core::themes::ThemeCatalog)
                 .unwrap_or_default(),
             background_image_path: json_path(&value, &["appearance", "background_image_path"])
                 .and_then(|v| v.as_str())
@@ -275,7 +275,7 @@ impl ConnectionStore {
             )
             .into(),
             x11_display: json_string(&value, &["terminal", "x11_display"], ""),
-            x11_mode: nyaterm_core::x11::X11Mode::parse(&json_string(
+            x11_mode: zzclawterm_core::x11::X11Mode::parse(&json_string(
                 &value,
                 &["terminal", "x11_mode"],
                 "auto",
@@ -776,11 +776,11 @@ impl ConnectionStore {
                     _ => 7,
                 }
             },
-            diagnostics_log_shard_bytes: nyaterm_core::diagnostics::normalize_log_shard_bytes(
+            diagnostics_log_shard_bytes: zzclawterm_core::diagnostics::normalize_log_shard_bytes(
                 json_u64(
                     &value,
                     &["diagnostics", "shard_bytes"],
-                    nyaterm_core::diagnostics::DEFAULT_LOG_SHARD_BYTES,
+                    zzclawterm_core::diagnostics::DEFAULT_LOG_SHARD_BYTES,
                 ),
             ),
             startup_mode: startup_mode_from_document(&value),
@@ -1450,10 +1450,10 @@ impl ConnectionStore {
                 if previous.as_array().is_some_and(|old| old.contains(record)) {
                     continue;
                 }
-                let theme: nyaterm_core::themes::ThemeConfig =
+                let theme: zzclawterm_core::themes::ThemeConfig =
                     serde_json::from_value(record.clone())?;
                 let errors = theme.validate();
-                if !errors.is_empty() || nyaterm_core::themes::is_builtin(&theme.id) {
+                if !errors.is_empty() || zzclawterm_core::themes::is_builtin(&theme.id) {
                     return Err(StorageError::InvalidData(format!(
                         "invalid custom theme: {}",
                         errors.join(", ")
@@ -2042,7 +2042,7 @@ impl ConnectionStore {
             serde_json::Value::Bool(settings.open_new_connection_after_save),
         );
         if let Some(layouts) = json_path(&value, &["general", "action_layouts"]) {
-            serde_json::from_value::<nyaterm_core::models::settings::action_layout::ActionLayouts>(
+            serde_json::from_value::<zzclawterm_core::models::settings::action_layout::ActionLayouts>(
                 layouts.clone(),
             )?;
         }
@@ -2054,7 +2054,7 @@ impl ConnectionStore {
         // Validate the existing layout before replacing any user preferences.
         if let Some(layout) = json_path(&value, &["general", "connection_type_layout"]) {
             serde_json::from_value::<
-                nyaterm_core::models::settings::connection_type_layout::ConnectionTypeLayout,
+                zzclawterm_core::models::settings::connection_type_layout::ConnectionTypeLayout,
             >(layout.clone())?;
         }
         set_nested_json_value(
@@ -2096,7 +2096,7 @@ impl ConnectionStore {
         set_nested_json_value(
             &mut value,
             &["diagnostics", "shard_bytes"],
-            serde_json::Value::from(nyaterm_core::diagnostics::normalize_log_shard_bytes(
+            serde_json::Value::from(zzclawterm_core::diagnostics::normalize_log_shard_bytes(
                 settings.diagnostics_log_shard_bytes,
             )),
         );
@@ -2106,7 +2106,7 @@ impl ConnectionStore {
 
     pub fn load_open_tabs(
         &self,
-    ) -> Result<Vec<nyaterm_core::models::RestorableOpenTab>, StorageError> {
+    ) -> Result<Vec<zzclawterm_core::models::RestorableOpenTab>, StorageError> {
         let value = self.load_settings_value()?;
         let Some(raw) = json_path(&value, &["ui", "open_tabs"]) else {
             return Ok(Vec::new());
@@ -2114,7 +2114,7 @@ impl ConnectionStore {
         if raw.is_null() {
             return Ok(Vec::new());
         }
-        match serde_json::from_value::<Vec<nyaterm_core::models::RestorableOpenTab>>(raw.clone()) {
+        match serde_json::from_value::<Vec<zzclawterm_core::models::RestorableOpenTab>>(raw.clone()) {
             Ok(tabs) => Ok(tabs),
             Err(_) => Ok(Vec::new()),
         }
@@ -2122,7 +2122,7 @@ impl ConnectionStore {
 
     pub fn save_open_tabs(
         &self,
-        tabs: &[nyaterm_core::models::RestorableOpenTab],
+        tabs: &[zzclawterm_core::models::RestorableOpenTab],
     ) -> Result<(), StorageError> {
         let mut value = self.load_settings_value()?;
         let encoded = serde_json::to_value(tabs)?;
@@ -2133,7 +2133,7 @@ impl ConnectionStore {
 
     pub fn load_terminal_window_layout(
         &self,
-    ) -> Result<Option<nyaterm_core::models::RestorableTerminalWindowNode>, StorageError> {
+    ) -> Result<Option<zzclawterm_core::models::RestorableTerminalWindowNode>, StorageError> {
         let value = self.load_settings_value()?;
         let Some(raw) = json_path(&value, &["ui", "terminal_window_layout"]) else {
             return Ok(None);
@@ -2149,7 +2149,7 @@ impl ConnectionStore {
 
     pub fn save_terminal_window_layout(
         &self,
-        layout: Option<&nyaterm_core::models::RestorableTerminalWindowNode>,
+        layout: Option<&zzclawterm_core::models::RestorableTerminalWindowNode>,
     ) -> Result<(), StorageError> {
         let mut value = self.load_settings_value()?;
         let encoded = match layout {
@@ -2163,7 +2163,7 @@ impl ConnectionStore {
 
     pub fn load_workspace_pane_layout(
         &self,
-    ) -> Result<Option<nyaterm_core::models::RestorableWorkspacePaneNode>, StorageError> {
+    ) -> Result<Option<zzclawterm_core::models::RestorableWorkspacePaneNode>, StorageError> {
         let value = self.load_settings_value()?;
         let Some(raw) = json_path(&value, &["ui", "workspace_pane_layout"]) else {
             return Ok(None);
@@ -2179,7 +2179,7 @@ impl ConnectionStore {
 
     pub fn save_workspace_pane_layout(
         &self,
-        layout: Option<&nyaterm_core::models::RestorableWorkspacePaneNode>,
+        layout: Option<&zzclawterm_core::models::RestorableWorkspacePaneNode>,
     ) -> Result<(), StorageError> {
         let mut value = self.load_settings_value()?;
         let encoded = match layout {
@@ -2570,10 +2570,10 @@ impl ConnectionStore {
                     "invalid or duplicate default session protocol".into(),
                 ));
             }
-            let mut updated: nyaterm_core::SavedConnection =
+            let mut updated: zzclawterm_core::SavedConnection =
                 serde_json::from_value(settings.clone())?;
             if let Some(previous) = entry.get(kind) {
-                let previous: nyaterm_core::SavedConnection =
+                let previous: zzclawterm_core::SavedConnection =
                     serde_json::from_value(previous.clone())?;
                 updated
                     .retain_extensions_from(&previous)
@@ -2783,12 +2783,12 @@ fn json_u64(value: &serde_json::Value, path: &[&str], fallback: u64) -> u64 {
 
 fn load_action_links_matchers(
     value: &serde_json::Value,
-) -> nyaterm_core::ActionLinksMatcherSettings {
-    let defaults = nyaterm_core::ActionLinksMatcherSettings::default();
+) -> zzclawterm_core::ActionLinksMatcherSettings {
+    let defaults = zzclawterm_core::ActionLinksMatcherSettings::default();
     let Some(obj) = json_path(value, &["terminal", "action_links_matchers"]) else {
         return defaults;
     };
-    nyaterm_core::ActionLinksMatcherSettings {
+    zzclawterm_core::ActionLinksMatcherSettings {
         mac: obj
             .get("mac")
             .and_then(|v| v.as_bool())
@@ -3205,7 +3205,7 @@ fn merge_file_manager_settings(current: &mut serde_json::Value, update: serde_js
 #[cfg(test)]
 mod file_manager_tests {
     use super::merge_file_manager_settings;
-    use nyaterm_core::models::settings::FileManagerUiSettings;
+    use zzclawterm_core::models::settings::FileManagerUiSettings;
     use serde_json::json;
 
     #[test]
@@ -3242,12 +3242,12 @@ mod file_manager_tests {
 mod language_tests {
     use super::language_configured;
     use crate::storage::ConnectionStore;
-    use nyaterm_core::test_support::TestTempDir;
+    use zzclawterm_core::test_support::TestTempDir;
     use serde_json::json;
 
     #[test]
     fn ensure_ui_language_writes_only_when_missing() {
-        let dir = TestTempDir::new("nyaterm-ui-language");
+        let dir = TestTempDir::new("zzclawterm-ui-language");
         let store = ConnectionStore::open(dir.path()).unwrap();
         store.ensure_ui_language("zh-CN").unwrap();
         assert_eq!(store.load_app_settings_summary().unwrap().language, "zh-CN");
@@ -3257,7 +3257,7 @@ mod language_tests {
 
     #[test]
     fn bootstrap_language_request_respects_explicit_choice_and_persists_detection() {
-        let explicit_dir = TestTempDir::new("nyaterm-ui-language-explicit");
+        let explicit_dir = TestTempDir::new("zzclawterm-ui-language-explicit");
         let explicit = ConnectionStore::open(explicit_dir.path()).unwrap();
         explicit
             .save_settings_value(&json!({"ui": {"language": "en"}}))
@@ -3267,7 +3267,7 @@ mod language_tests {
             .unwrap();
         assert_eq!(snapshot.settings.language, "en");
 
-        let fresh_dir = TestTempDir::new("nyaterm-ui-language-fresh");
+        let fresh_dir = TestTempDir::new("zzclawterm-ui-language-fresh");
         let fresh = ConnectionStore::open(fresh_dir.path()).unwrap();
         let snapshot = crate::runtime::LoadBootstrapWithLanguage("zh-CN".into())
             .load(&fresh)
@@ -3292,15 +3292,15 @@ mod language_tests {
 #[cfg(test)]
 mod local_shell_tests {
     use super::ConnectionStore;
-    use nyaterm_core::portable_snapshot::{
+    use zzclawterm_core::portable_snapshot::{
         preserve_device_local_sync_settings, project_sync_settings,
     };
-    use nyaterm_core::test_support::TestTempDir;
+    use zzclawterm_core::test_support::TestTempDir;
 
     #[test]
     fn icon_colors_default_on_legacy_settings_and_survive_appearance_edits() {
-        use nyaterm_core::themes::appearance::AppIconColor;
-        let dir = TestTempDir::new("nyaterm-icon-color");
+        use zzclawterm_core::themes::appearance::AppIconColor;
+        let dir = TestTempDir::new("zzclawterm-icon-color");
         let store = ConnectionStore::open(dir.path()).unwrap();
         store
             .save_settings_value(&serde_json::json!({"appearance":{"theme":"github-dark"}}))
@@ -3326,9 +3326,9 @@ mod local_shell_tests {
 
     #[test]
     fn default_local_shell_is_device_local_and_survives_a_native_backup() {
-        let source = TestTempDir::new("nyaterm-shell-settings");
-        let target = TestTempDir::new("nyaterm-shell-restored");
-        let backup = TestTempDir::new("nyaterm-shell-backup");
+        let source = TestTempDir::new("zzclawterm-shell-settings");
+        let target = TestTempDir::new("zzclawterm-shell-restored");
+        let backup = TestTempDir::new("zzclawterm-shell-backup");
         let path = backup.path().join("settings.nya");
         {
             let store = ConnectionStore::open(source.path()).unwrap();

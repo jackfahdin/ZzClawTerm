@@ -1,4 +1,4 @@
-use nyaterm_core::CloudSyncHistoryEntry;
+use zzclawterm_core::CloudSyncHistoryEntry;
 use rust_i18n::t;
 use time::{OffsetDateTime, UtcOffset};
 
@@ -112,7 +112,7 @@ impl SyncHistoryTimeFormatter {
 #[cfg(test)]
 mod tests {
     use super::{SyncHistoryTimeFormatter, cloud_sync_history_summary};
-    use nyaterm_core::CloudSyncHistoryEntry;
+    use zzclawterm_core::CloudSyncHistoryEntry;
     use time::{Date, Month, UtcOffset};
 
     #[test]

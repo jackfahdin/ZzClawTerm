@@ -86,7 +86,7 @@ fn assert_controls_visible(vcx: &mut VisualTestContext) {
 #[test]
 fn small_panels_cap_the_prompt_and_keep_transcript_and_controls_visible() {
     for width in [309., 480.] {
-        let root = TestConfigDir::new("nyaterm-ai-height-cap");
+        let root = TestConfigDir::new("zzclawterm-ai-height-cap");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let (app, _, vcx) = host(&mut cx, root.path(), width, 300.);
@@ -122,7 +122,7 @@ fn small_panels_cap_the_prompt_and_keep_transcript_and_controls_visible() {
 
 #[test]
 fn resizing_the_panel_restores_the_runtime_floor_without_a_second_drag_jump() {
-    let root = TestConfigDir::new("nyaterm-ai-height-restore");
+    let root = TestConfigDir::new("zzclawterm-ai-height-restore");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, host, vcx) = host(&mut cx, root.path(), 309., 800.);
@@ -162,7 +162,7 @@ fn resizing_the_panel_restores_the_runtime_floor_without_a_second_drag_jump() {
 
 #[test]
 fn prompt_growth_above_a_manual_floor_and_a_second_drag_are_continuous() {
-    let root = TestConfigDir::new("nyaterm-ai-height-natural");
+    let root = TestConfigDir::new("zzclawterm-ai-height-natural");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, _, vcx) = host(&mut cx, root.path(), 309., 800.);
@@ -191,7 +191,7 @@ fn prompt_growth_above_a_manual_floor_and_a_second_drag_are_continuous() {
 
 #[test]
 fn wrapped_context_and_quotes_scroll_before_the_footer_can_be_clipped() {
-    let root = TestConfigDir::new("nyaterm-ai-height-context");
+    let root = TestConfigDir::new("zzclawterm-ai-height-context");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, host, vcx) = host(&mut cx, root.path(), 309., 400.);
@@ -255,7 +255,7 @@ fn wrapped_context_and_quotes_scroll_before_the_footer_can_be_clipped() {
 
 #[test]
 fn a_small_panel_can_shrink_below_the_natural_six_row_height() {
-    let root = TestConfigDir::new("nyaterm-ai-height-six-rows");
+    let root = TestConfigDir::new("zzclawterm-ai-height-six-rows");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, _, vcx) = host(&mut cx, root.path(), 309., 200.);

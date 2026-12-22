@@ -1,5 +1,5 @@
 use gpui::{AppContext as _, Entity, TestAppContext, VisualTestContext, px, size};
-use nyaterm_mcp_protocol::tool;
+use zzclawterm_mcp_protocol::tool;
 use serde_json::json;
 use tokio::sync::oneshot;
 
@@ -28,7 +28,7 @@ fn post_notification(app: &Entity<NyaTermApp>, cx: &mut VisualTestContext) -> St
 
 #[test]
 fn mcp_notification_activation_invalidates_old_actions_without_reposting() {
-    let directory = TestConfigDir::new("nyaterm-mcp-notification-focus");
+    let directory = TestConfigDir::new("zzclawterm-mcp-notification-focus");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, vcx, _) = host(&mut cx, directory.path());
@@ -74,7 +74,7 @@ fn mcp_notification_activation_invalidates_old_actions_without_reposting() {
 
 #[test]
 fn mcp_notification_lock_dismisses_without_redrawing_and_unknown_actions_preserve_token() {
-    let directory = TestConfigDir::new("nyaterm-mcp-notification-lock");
+    let directory = TestConfigDir::new("zzclawterm-mcp-notification-lock");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, vcx, _) = host(&mut cx, directory.path());
@@ -126,10 +126,10 @@ fn mcp_notification_controller_routes_allow_once_to_owning_workspace_and_rejects
     use crate::app_shell::{AppShellStartup, DesktopController, DesktopControllerGlobal};
     use crate::features::mcp::approval_notifications::MCP_NOTIFICATION_ACTION_ALLOW_ONCE;
     use gpui::{EmptyView, SystemNotificationResponse};
-    use nyaterm_core::{AppRuntime, RuntimeMode, WorkspaceId};
+    use zzclawterm_core::{AppRuntime, RuntimeMode, WorkspaceId};
 
-    let directory = TestConfigDir::new("nyaterm-mcp-notification-controller");
-    let workspace_directory = TestConfigDir::new("nyaterm-mcp-notification-workspace");
+    let directory = TestConfigDir::new("zzclawterm-mcp-notification-controller");
+    let workspace_directory = TestConfigDir::new("zzclawterm-mcp-notification-workspace");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let runtime = AppRuntime::from_parts_for_test(
@@ -219,7 +219,7 @@ fn mcp_notification_controller_routes_allow_once_to_owning_workspace_and_rejects
 #[test]
 fn mcp_notification_disabled_setting_and_cancelled_request_reject_queued_actions() {
     for cancel in [false, true] {
-        let directory = TestConfigDir::new("nyaterm-mcp-notification-invalidated");
+        let directory = TestConfigDir::new("zzclawterm-mcp-notification-invalidated");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let (app, vcx, _) = host(&mut cx, directory.path());

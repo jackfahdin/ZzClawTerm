@@ -1,8 +1,8 @@
 //! Blocking adapters run only on bounded extension task workers.
 use crate::package::{io_error, reject_link, reject_path_links};
 use crate::tasks::{HostAdapter, MAX_TASK_BYTES, TaskContext};
-use nyaterm_core::plugins::extension::{HostRequest, TaskEvent};
-use nyaterm_core::plugins::{ErrorCode, PluginError, PluginResult, validate_resource_path};
+use zzclawterm_core::plugins::extension::{HostRequest, TaskEvent};
+use zzclawterm_core::plugins::{ErrorCode, PluginError, PluginResult, validate_resource_path};
 use std::fs::{self, OpenOptions};
 use std::io::{Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};

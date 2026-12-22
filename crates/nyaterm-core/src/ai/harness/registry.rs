@@ -1,4 +1,4 @@
-use nyaterm_mcp_protocol::{definition_for_tool, tool_input_schema, validate_tool_arguments};
+use zzclawterm_mcp_protocol::{definition_for_tool, tool_input_schema, validate_tool_arguments};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
@@ -104,7 +104,7 @@ impl AgentToolRegistry {
         {
             &[AgentTool::FinalAnswer]
         } else if request.mode == AiMode::Agent
-            && request.agent_kind == crate::ai::AiAgentKind::Nyaterm
+            && request.agent_kind == crate::ai::AiAgentKind::ZzClawTerm
             && matches!(&request.options.skill,Some(crate::ai::skills::SkillContext::Available(docs)) if !docs.is_empty())
         {
             Self::ALL_TOOLS

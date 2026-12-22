@@ -6,16 +6,16 @@ use crate::models::{DockerConfirmAction, DockerConfirmState};
 use gpui::{
     Context, IntoElement, SharedString, UniformListScrollHandle, div, prelude::*, px, uniform_list,
 };
-use nyaterm_remote_ops::docker::{DockerImage, DockerNetwork, DockerVolume};
-use nyaterm_ui::NyaScrollable;
-use nyaterm_ui::ThemePalette;
-use nyaterm_ui::empty_panel;
-use nyaterm_ui::presentation::compact_id;
+use zzclawterm_remote_ops::docker::{DockerImage, DockerNetwork, DockerVolume};
+use zzclawterm_ui::NyaScrollable;
+use zzclawterm_ui::ThemePalette;
+use zzclawterm_ui::empty_panel;
+use zzclawterm_ui::presentation::compact_id;
 use std::sync::Arc;
 
 pub(crate) fn docker_images_panel(
     palette: ThemePalette,
-    metrics: nyaterm_ui::sizing::UiMetrics,
+    metrics: zzclawterm_ui::sizing::UiMetrics,
     images: Arc<[DockerImage]>,
     labels: DockerLabels,
     scroll: UniformListScrollHandle,
@@ -97,7 +97,7 @@ pub(crate) fn docker_images_panel(
 
 pub(crate) fn docker_volumes_panel(
     palette: ThemePalette,
-    metrics: nyaterm_ui::sizing::UiMetrics,
+    metrics: zzclawterm_ui::sizing::UiMetrics,
     volumes: Arc<[DockerVolume]>,
     labels: DockerLabels,
     scroll: UniformListScrollHandle,
@@ -170,7 +170,7 @@ pub(crate) fn docker_volumes_panel(
 
 pub(crate) fn docker_networks_panel(
     palette: ThemePalette,
-    metrics: nyaterm_ui::sizing::UiMetrics,
+    metrics: zzclawterm_ui::sizing::UiMetrics,
     networks: Arc<[DockerNetwork]>,
     labels: DockerLabels,
     scroll: UniformListScrollHandle,
@@ -303,7 +303,7 @@ pub(crate) fn docker_resource_static_panel(
 
 fn docker_resource_row(
     palette: ThemePalette,
-    metrics: nyaterm_ui::sizing::UiMetrics,
+    metrics: zzclawterm_ui::sizing::UiMetrics,
     id: String,
     has_next: bool,
     title: String,

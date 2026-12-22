@@ -20,7 +20,7 @@ export CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-$(nproc)}"
 # Use the workspace release profile, including symbol stripping. Explicit Cargo
 # profile environment overrides remain available for diagnostic builds.
 # The updater selects the signed glibc231 deb only when this binary is owned by
-# nyaterm-compat. Keep data isolation baked in for direct launches and MCP too.
+# zzclawterm-compat. Keep data isolation baked in for direct launches and MCP too.
 unset NYATERM_PACKAGE_MANAGER
 export NYATERM_LINUX_COMPAT=glibc231
 export NYATERM_COMPONENT_TARGET="$target"
@@ -40,5 +40,5 @@ fi
 python3 scripts/compat/linux-focal/package.py --binary-dir "$binary_dir" \
   --opengl "$CARGO_TARGET_DIR/opengl" --output "${NYATERM_FOCAL_DIST:-dist}" "${package_options[@]}"
 if [[ "${NYATERM_FOCAL_TESTS:-1}" == 1 ]]; then
-  cargo test --release --locked --target "$target" -p nyaterm-remote-desktop -p nyaterm-android
+  cargo test --release --locked --target "$target" -p zzclawterm-remote-desktop -p zzclawterm-android
 fi

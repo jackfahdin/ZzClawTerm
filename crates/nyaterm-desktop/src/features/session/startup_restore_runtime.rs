@@ -1,14 +1,14 @@
 use crate::features::shell::status::ShellStatus;
 use gpui::{Context, Window};
-use nyaterm_core::{
+use zzclawterm_core::{
     AiExecutionProfile, RestorableOpenTab, RestorablePaneNode, RestorableWorkspacePaneNode,
 };
-use nyaterm_remote_desktop::{
+use zzclawterm_remote_desktop::{
     VncClipboardConfig, VncDisplayConfig, VncReconnectConfig, VncSecurityConfig, VncSessionConfig,
     parse_vnc_scale_mode, parse_vnc_security_mode,
 };
-use nyaterm_store::{StoreDomain, store_request};
-use nyaterm_transport::SessionInfo;
+use zzclawterm_store::{StoreDomain, store_request};
+use zzclawterm_transport::SessionInfo;
 
 use crate::features::{NyaTermApp, session::SavedConnectionStartOptions};
 use crate::models::{SessionLaunchConfig, WorkspacePaneNode, WorkspaceSplitDirection};
@@ -21,7 +21,7 @@ impl NyaTermApp {
         !self.session.metadata(id).is_some_and(|metadata| matches!(
             &metadata.launch_config,
             SessionLaunchConfig::Spice(config)
-                if config.session.credential_lifetime == nyaterm_remote_desktop::spice::protocol::SpiceCredentialLifetime::Temporary
+                if config.session.credential_lifetime == zzclawterm_remote_desktop::spice::protocol::SpiceCredentialLifetime::Temporary
         ))
     }
 
@@ -160,7 +160,7 @@ impl NyaTermApp {
             } else {
                 manifest
                     .workspaces
-                    .push(nyaterm_core::WorkspaceRestoreState::empty(workspace_id));
+                    .push(zzclawterm_core::WorkspaceRestoreState::empty(workspace_id));
                 manifest
                     .workspaces
                     .last_mut()
@@ -432,7 +432,7 @@ impl NyaTermApp {
             return;
         }
         if self.settings.summary().startup_mode
-            == nyaterm_core::models::startup::StartupMode::Specified
+            == zzclawterm_core::models::startup::StartupMode::Specified
             && self.stores.startup_restore.read(cx).specified_allowed()
             && self.session.ordered_sessions().is_empty()
         {
@@ -685,17 +685,17 @@ impl NyaTermApp {
                 return false;
             };
             // A saved tab may predate a switch to an independent system client.
-            if matches!(&connection.config, nyaterm_core::ConnectionType::Rdp { backend, .. } if backend == "mstsc")
+            if matches!(&connection.config, zzclawterm_core::ConnectionType::Rdp { backend, .. } if backend == "mstsc")
             {
                 return false;
             }
-            if matches!(&connection.config, nyaterm_core::ConnectionType::Rdp { .. }) {
+            if matches!(&connection.config, zzclawterm_core::ConnectionType::Rdp { .. }) {
                 // Build the restored RDP launch config through the same helper the
                 // new-connection path uses. The old inline copy skipped the
                 // "no authentication" NLA suppression and never inlined the saved
                 // password, so a restored session could negotiate NLA against a
                 // standard-security-only host and then demand a password (#1451).
-                let session_id = nyaterm_core::uuid();
+                let session_id = zzclawterm_core::uuid();
                 let Ok(SessionLaunchConfig::Rdp(mut config)) =
                     self.saved_remote_desktop_launch_config(&connection, None)
                 else {
@@ -734,7 +734,7 @@ impl NyaTermApp {
                 self.settle_remote_desktop_restore(cx);
                 return true;
             }
-            if let nyaterm_core::ConnectionType::Vnc {
+            if let zzclawterm_core::ConnectionType::Vnc {
                 username,
                 host,
                 port,
@@ -746,7 +746,7 @@ impl NyaTermApp {
                 view_only,
             } = &connection.config
             {
-                let session_id = nyaterm_core::uuid();
+                let session_id = zzclawterm_core::uuid();
                 let config = VncSessionConfig {
                     username: username.clone(),
                     relay: None,
@@ -804,7 +804,7 @@ impl NyaTermApp {
             }
             if matches!(
                 connection.config,
-                nyaterm_core::ConnectionType::Spice { .. }
+                zzclawterm_core::ConnectionType::Spice { .. }
             ) {
                 let Ok(SessionLaunchConfig::Spice(config)) =
                     self.saved_remote_desktop_launch_config(&connection, None)
@@ -850,11 +850,11 @@ impl NyaTermApp {
                     ssh_runtime_mode: tab
                         .ssh_runtime_mode
                         .as_deref()
-                        .and_then(nyaterm_core::models::ssh_runtime::SshRuntimeMode::parse),
+                        .and_then(zzclawterm_core::models::ssh_runtime::SshRuntimeMode::parse),
                     custom_name,
                     tab_color,
                     locked: tab.locked,
-                    android_view: nyaterm_core::models::android::AndroidViewKind::from_restore_type(
+                    android_view: zzclawterm_core::models::android::AndroidViewKind::from_restore_type(
                         &session_type,
                     ),
                     // Restoring must not stop on a modal or treat saved serial
@@ -874,7 +874,7 @@ impl NyaTermApp {
                     custom_name,
                     tab_color,
                     locked: tab.locked,
-                    android_view: nyaterm_core::models::android::AndroidViewKind::from_restore_type(
+                    android_view: zzclawterm_core::models::android::AndroidViewKind::from_restore_type(
                         &session_type,
                     ),
                     ..Default::default()
@@ -945,20 +945,20 @@ mod tests {
     use crate::models::{SessionLaunchConfig, SessionRuntimeMetadata, TabDockEdge, TabDockZone};
     use crate::test_support::{TestAppCleanup, TestConfigDir};
     use gpui::TestAppContext;
-    use nyaterm_core::{
+    use zzclawterm_core::{
         AiExecutionProfile, RestorableOpenTab, RestorableTerminalWindowNode, SavedConnection,
         WorkspaceRestoreManifest, WorkspaceRestoreState,
     };
-    use nyaterm_store::ConnectionStore;
-    use nyaterm_transport::SshSessionConfig;
+    use zzclawterm_store::ConnectionStore;
+    use zzclawterm_transport::SshSessionConfig;
 
     #[test]
     fn temporary_spice_ticket_and_tab_metadata_never_enter_restore_documents() {
-        use nyaterm_core::spice::settings::{SpiceEndpoint, SpiceSettings};
-        use nyaterm_remote_desktop::spice::protocol::{
+        use zzclawterm_core::spice::settings::{SpiceEndpoint, SpiceSettings};
+        use zzclawterm_remote_desktop::spice::protocol::{
             SpiceCredentialLifetime, SpiceSessionConfig,
         };
-        let root = TestConfigDir::new("nyaterm-spice-restore-isolation");
+        let root = TestConfigDir::new("zzclawterm-spice-restore-isolation");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "local");
@@ -1075,14 +1075,14 @@ mod tests {
 
     #[test]
     fn confirmed_ssh_mode_drives_view_and_restore_despite_auxiliary_errors() {
-        use nyaterm_core::models::ssh_runtime::SshRuntimeMode;
-        use nyaterm_transport::SessionEvent;
+        use zzclawterm_core::models::ssh_runtime::SshRuntimeMode;
+        use zzclawterm_transport::SessionEvent;
         for mode in [
             SshRuntimeMode::Standard,
             SshRuntimeMode::Terminal,
             SshRuntimeMode::Sftp,
         ] {
-            let root = TestConfigDir::new("nyaterm-confirmed-ssh-mode");
+            let root = TestConfigDir::new("zzclawterm-confirmed-ssh-mode");
             let mut cx = TestAppContext::single();
             let _cleanup = TestAppCleanup::new(&cx);
             let app = app_with_visible_ssh_session(&mut cx, root.path(), "ssh-mode");
@@ -1149,14 +1149,14 @@ mod tests {
 
     #[test]
     fn last_ssh_restore_completion_restores_persisted_split_after_restart() {
-        let source_root = TestConfigDir::new("nyaterm-ssh-split-before-close");
-        let restore_root = TestConfigDir::new("nyaterm-ssh-split-after-restart");
+        let source_root = TestConfigDir::new("zzclawterm-ssh-split-before-close");
+        let restore_root = TestConfigDir::new("zzclawterm-ssh-split-after-restart");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let source = app_with_visible_ssh_session(&mut cx, source_root.path(), "before-left");
         let workspace = source.update(&mut cx, |app, cx| {
             let mut settings = app.settings.summary().clone();
-            settings.startup_mode = nyaterm_core::models::startup::StartupMode::LastSession;
+            settings.startup_mode = zzclawterm_core::models::startup::StartupMode::LastSession;
             settings.startup_restore_window_layout = true;
             app.settings.replace_summary(settings);
             app.session.mark_restore_complete();
@@ -1190,7 +1190,7 @@ mod tests {
         {
             let store = ConnectionStore::open(&config_dir).unwrap();
             let mut settings = store.load_app_settings_summary().unwrap();
-            settings.startup_mode = nyaterm_core::models::startup::StartupMode::LastSession;
+            settings.startup_mode = zzclawterm_core::models::startup::StartupMode::LastSession;
             settings.startup_restore_window_layout = true;
             store.save_general_settings(&settings).unwrap();
             store
@@ -1277,7 +1277,7 @@ mod tests {
 
     #[test]
     fn startup_restore_skips_deferred_serial_devices_and_finishes_the_queue() {
-        let root = TestConfigDir::new("nyaterm-serial-skip-restore");
+        let root = TestConfigDir::new("zzclawterm-serial-skip-restore");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
@@ -1327,27 +1327,27 @@ mod tests {
 
     #[test]
     fn local_shell_restore_and_new_tabs_share_defaults_but_saved_connections_keep_their_own() {
-        let root = TestConfigDir::new("nyaterm-local-shell-restore");
+        let root = TestConfigDir::new("zzclawterm-local-shell-restore");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
         let saved: SavedConnection = serde_json::from_value(serde_json::json!({
             "id":"saved", "name":"Saved", "type":"local_terminal",
-            "shell_path":"nyaterm-saved-fixture", "shell_args":"--saved"
+            "shell_path":"zzclawterm-saved-fixture", "shell_args":"--saved"
         }))
         .unwrap();
         let cx = session_focus_test_window(&mut cx, &app);
         cx.update(|window, cx| {
             app.update(cx, |app, cx| {
                 let mut settings = app.settings.summary().clone();
-                settings.default_local_shell = "nyaterm-default-fixture".into();
+                settings.default_local_shell = "zzclawterm-default-fixture".into();
                 settings.default_local_shell_args = "--default".into();
                 app.settings.replace_summary(settings);
                 app.connection_state.replace_loaded(vec![saved], Vec::new());
                 for (connection_id, expected, arg) in [
-                    (None, "nyaterm-default-fixture", "--default"),
-                    (Some(""), "nyaterm-default-fixture", "--default"),
-                    (Some("saved"), "nyaterm-saved-fixture", "--saved"),
+                    (None, "zzclawterm-default-fixture", "--default"),
+                    (Some(""), "zzclawterm-default-fixture", "--default"),
+                    (Some("saved"), "zzclawterm-saved-fixture", "--saved"),
                 ] {
                     if let Some(id) = connection_id {
                         let tab: RestorableOpenTab = serde_json::from_value(serde_json::json!({
@@ -1373,7 +1373,7 @@ mod tests {
 
     #[test]
     fn startup_restore_skips_a_connection_changed_to_mstsc_without_creating_a_tab() {
-        let root = TestConfigDir::new("nyaterm-mstsc-skip-restore");
+        let root = TestConfigDir::new("zzclawterm-mstsc-skip-restore");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
@@ -1399,8 +1399,8 @@ mod tests {
     }
     #[test]
     fn specified_startup_waits_for_unlock_skips_unavailable_targets_and_never_replays() {
-        use nyaterm_core::models::startup::{StartupMode, StartupTarget};
-        let root = TestConfigDir::new("nyaterm-specified-startup");
+        use zzclawterm_core::models::startup::{StartupMode, StartupTarget};
+        let root = TestConfigDir::new("zzclawterm-specified-startup");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
@@ -1459,7 +1459,7 @@ mod tests {
 
     #[test]
     fn startup_queue_drains_many_missing_connections_without_recursive_calls() {
-        let root = TestConfigDir::new("nyaterm-startup-missing-batch");
+        let root = TestConfigDir::new("zzclawterm-startup-missing-batch");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "existing");

@@ -17,10 +17,10 @@ switches, cached-frame refresh and session ownership.
 
 Published fork revisions:
 
-- Zed/GPUI `nyakang/zed`, branch `nyaterm`,
+- Zed/GPUI `nyakang/zed`, branch `zzclawterm`,
   `2302414991d9495c2b0c6a1b5534689a58da06c4` (common API, Windows, Metal, wgpu
   commits remain separate).
-- GPUI kit `nyakang/gpui-kit`, branch `nyaterm`,
+- GPUI kit `nyakang/gpui-kit`, branch `zzclawterm`,
   `7119d8193f559bd5a692ee6c8ee01f6365e4e499` (aligned GPUI dependency).
 
 Windows DirectX native GPU readback passed (limited/full-range black and white,
@@ -132,7 +132,7 @@ Automated checks (Windows):
 - Latest `cargo check --workspace`, `cargo clippy --workspace --all-targets`,
   `cargo fmt --all -- --check` and `python scripts/ci/check_architecture.py` passed.
   Clippy emitted no warnings. `git diff --check` passed.
-- `cargo build -p nyaterm-android-helper` and benchmark runner compilation passed.
+- `cargo build -p zzclawterm-android-helper` and benchmark runner compilation passed.
 
 The first broad run exposed the new GPUI fixture's missing theme initialization;
 subsequent focused runs also corrected activation and explicit key-up delivery in
@@ -273,7 +273,7 @@ The final builds and device probes use the dependencies reported by
 - `cargo clippy --workspace --all-targets`: passed without warnings.
 - `cargo fmt --all -- --check`: passed.
 - `python3 scripts/ci/check_architecture.py`: passed.
-- `cargo test -p nyaterm-android`: 27 passed, including inherited-pipe deadlines,
+- `cargo test -p zzclawterm-android`: 27 passed, including inherited-pipe deadlines,
   incomplete handshake cancellation, input limits, cleanup before PID receipt and
   cancellation while waiting for a paused capability probe.
 - Android desktop state/error tests: 11 passed, including shared-window resource

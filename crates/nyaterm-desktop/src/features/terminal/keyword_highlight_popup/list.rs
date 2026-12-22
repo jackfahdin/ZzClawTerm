@@ -11,8 +11,8 @@ use gpui::{
     Render, RenderOnce, SharedString, Stateful, Styled as _, Task, WeakEntity, Window, div,
     prelude::*, px, rgb, rgba,
 };
-use nyaterm_core::KeywordHighlightRule;
-use nyaterm_ui::{
+use zzclawterm_core::KeywordHighlightRule;
+use zzclawterm_ui::{
     IconName, NyaIndexPath as IndexPath, NyaListDelegate as ListDelegate,
     NyaListState as ListState, NyaSelectable as Selectable, NyaSwitch,
 };

@@ -18,10 +18,10 @@ use crate::models::{
     terminal_expensive_interactions_enabled,
 };
 use crate::terminal::terminal_byte_index_for_cell_col;
-use nyaterm_core::terminal::input_tracker::known_terminal_prompt_prefix;
-use nyaterm_core::terminal::shell_prompt::classify_shell_prompt;
-use nyaterm_remote_ops::host::HostOs;
-use nyaterm_transport::local_shell::LocalShellPathStyle;
+use zzclawterm_core::terminal::input_tracker::known_terminal_prompt_prefix;
+use zzclawterm_core::terminal::shell_prompt::classify_shell_prompt;
+use zzclawterm_remote_ops::host::HostOs;
+use zzclawterm_transport::local_shell::LocalShellPathStyle;
 
 fn action_link_hover_should_yield_to_terminal_latency(
     last_input_at: Option<Instant>,
@@ -684,7 +684,7 @@ mod tests {
     use super::action_link_tooltip_timer_is_current;
 
     use gpui::{AppContext as _, Bounds, TestAppContext, point, px, size};
-    use nyaterm_core::{InternalEditorDisplay, test_support::TestTempDir};
+    use zzclawterm_core::{InternalEditorDisplay, test_support::TestTempDir};
 
     use crate::features::file_manager::{FileManagerSeed, FileManagerWorkspace, PaneEndpoint};
     use crate::features::terminal::terminal_runtime::{
@@ -697,10 +697,10 @@ mod tests {
     #[test]
     fn action_links_use_current_windows_remote_and_posix_powershell_prompts() {
         use crate::models::SessionLaunchConfig;
-        use nyaterm_core::action_links::ActionLinkPlatform;
-        use nyaterm_core::completion::types::{CompletionScope, ShellCommandContext, ShellDialect};
+        use zzclawterm_core::action_links::ActionLinkPlatform;
+        use zzclawterm_core::completion::types::{CompletionScope, ShellCommandContext, ShellDialect};
 
-        let dir = TestTempDir::new("nyaterm-action-link-platform");
+        let dir = TestTempDir::new("zzclawterm-action-link-platform");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
@@ -860,7 +860,7 @@ mod tests {
     fn dragging_terminal_selection_cancels_visible_and_pending_action_link_tooltips() {
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
-        let root = TestTempDir::new("nyaterm-selection-hides-action-link-tooltip");
+        let root = TestTempDir::new("zzclawterm-selection-hides-action-link-tooltip");
         let app = app_with_visible_local_session(&mut cx, root.path(), "local");
         app.update(&mut cx, |app, cx| {
             let mut settings = app.settings.summary().clone();
@@ -890,7 +890,7 @@ mod tests {
     fn cached_terminal_bounds_do_not_hit_file_manager_editor_or_page() {
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
-        let root = TestTempDir::new("nyaterm-hidden-terminal-hit-test");
+        let root = TestTempDir::new("zzclawterm-hidden-terminal-hit-test");
         let app = app_with_visible_local_session(&mut cx, root.path(), "local");
         app.update(&mut cx, |app, cx| {
             let bounds = Bounds::new(point(px(0.), px(0.)), size(px(500.), px(300.)));
@@ -943,7 +943,7 @@ mod tests {
     fn split_hit_testing_never_falls_back_to_hidden_active_session_bounds() {
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
-        let root = TestTempDir::new("nyaterm-split-terminal-hit-test");
+        let root = TestTempDir::new("zzclawterm-split-terminal-hit-test");
         let app = app_with_visible_local_session(&mut cx, root.path(), "local");
         app.update(&mut cx, |app, _| {
             let left = Bounds::new(point(px(0.), px(0.)), size(px(500.), px(300.)));
@@ -990,7 +990,7 @@ mod tests {
     fn delayed_action_link_tooltip_requires_its_original_visible_surface() {
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
-        let root = TestTempDir::new("nyaterm-hidden-tooltip-delay");
+        let root = TestTempDir::new("zzclawterm-hidden-tooltip-delay");
         let app = app_with_visible_local_session(&mut cx, root.path(), "local");
         app.update(&mut cx, |app, _| {
             let bounds = Bounds::new(point(px(0.), px(0.)), size(px(500.), px(300.)));
@@ -1029,7 +1029,7 @@ mod tests {
     fn activating_non_terminal_tabs_cancels_visible_and_pending_action_links() {
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
-        let root = TestTempDir::new("nyaterm-action-link-tab-switch");
+        let root = TestTempDir::new("zzclawterm-action-link-tab-switch");
         let app = app_with_visible_local_session(&mut cx, root.path(), "local");
         let workspace = cx.new(|cx| {
             FileManagerWorkspace::new(
@@ -1078,7 +1078,7 @@ mod tests {
     fn side_panel_toggles_keep_terminal_action_links_available() {
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
-        let root = TestTempDir::new("nyaterm-action-link-side-panel");
+        let root = TestTempDir::new("zzclawterm-action-link-side-panel");
         let app = app_with_visible_local_session(&mut cx, root.path(), "local");
         app.update(&mut cx, |app, cx| {
             assert!(app.action_link_source_is_active("local"));

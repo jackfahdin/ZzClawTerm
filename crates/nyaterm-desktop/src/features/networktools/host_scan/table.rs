@@ -13,18 +13,18 @@ use gpui::{
     AnyElement, Hsla, IntoElement, ParentElement, SharedString, StatefulInteractiveElement, Styled,
     div, prelude::*, px, rgb, svg,
 };
-use nyaterm_connections_gpui::models::ConnectionKindTab;
-use nyaterm_core::models::connection_batch::ConnectionBatchKind;
-use nyaterm_core::models::host_scan::host_scan_ports;
-use nyaterm_transport::tcp_probe::PortState;
-use nyaterm_ui::icons::connection_spinner;
-use nyaterm_ui::{NyaTooltip, ThemePalette};
+use zzclawterm_connections_gpui::models::ConnectionKindTab;
+use zzclawterm_core::models::connection_batch::ConnectionBatchKind;
+use zzclawterm_core::models::host_scan::host_scan_ports;
+use zzclawterm_transport::tcp_probe::PortState;
+use zzclawterm_ui::icons::connection_spinner;
+use zzclawterm_ui::{NyaTooltip, ThemePalette};
 use rust_i18n::t;
 
 use crate::features::networktools::host_scan::open_target::HostScanTarget;
 use crate::features::networktools::state::HostScanRow;
 
-use nyaterm_ui::sizing::UiMetrics;
+use zzclawterm_ui::sizing::UiMetrics;
 pub const IP_COLUMN_WIDTH: f32 = 120.;
 pub const MAC_COLUMN_WIDTH: f32 = 140.;
 pub const NAME_COLUMN_WIDTH: f32 = 200.;
@@ -97,7 +97,7 @@ fn header_cell(label: impl Into<SharedString>, width: f32, palette: ThemePalette
         .px_2()
         .flex()
         .items_center()
-        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
         .text_color(rgb(palette.text_muted))
         .truncate()
         .child(label.into())
@@ -153,7 +153,7 @@ fn text_cell(value: String, width: f32, palette: ThemePalette) -> AnyElement {
         .px_2()
         .flex()
         .items_center()
-        .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+        .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
         .text_color(rgb(palette.text))
         .truncate()
         .child(value)
@@ -175,7 +175,7 @@ fn text_cell_with_tooltip(
         .px_2()
         .flex()
         .items_center()
-        .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+        .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
         .text_color(rgb(palette.text))
         .truncate()
         .tooltip(move |window, cx| NyaTooltip::new(tooltip.clone()).build(window, cx))
@@ -198,7 +198,7 @@ fn unknown_cell(
         .px_2()
         .flex()
         .items_center()
-        .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+        .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
         .text_color(rgb(palette.text_dimmed))
         .child("—");
     match tooltip {
@@ -326,7 +326,7 @@ fn protocol_cell(
             .flex()
             .items_center()
             .justify_center()
-            .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+            .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
             .text_color(rgb(palette.text_dimmed))
             .tooltip(|window, cx| {
                 NyaTooltip::new(t!("networktools.hostScan.cell.filtered").to_string())
@@ -356,7 +356,7 @@ fn deep_scan_cell(
         .flex()
         .items_center()
         .cursor_pointer()
-        .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+        .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
         .text_color(rgb(palette.link))
         .on_click(move |_, _, cx| {
             (actions.open_port_scan)(ip, cx);

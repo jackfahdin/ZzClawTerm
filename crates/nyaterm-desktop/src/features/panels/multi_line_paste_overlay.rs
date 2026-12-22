@@ -3,7 +3,7 @@ use rust_i18n::t;
 use gpui::{
     Context, FontWeight, IntoElement, KeyDownEvent, SharedString, div, prelude::*, px, rgb, rgba,
 };
-use nyaterm_ui::{NyaButton, NyaButtonVariant, NyaDocumentEditor};
+use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaDocumentEditor};
 
 use crate::features::NyaTermApp;
 use crate::models::normalize_paste_newlines;

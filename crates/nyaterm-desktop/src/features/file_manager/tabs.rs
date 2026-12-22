@@ -4,8 +4,8 @@ use super::workspace::{FileManagerSeed, FileManagerWorkspace};
 use crate::features::NyaTermApp;
 use crate::models::{NavItem, PanelSide, WorkspaceTabId};
 use gpui::{Context, div, prelude::*};
-use nyaterm_core::{FileManagerPaneRestore, FileManagerPaneSide, FileManagerSourceRestore};
-use nyaterm_files::sftp::RemoteFilePath;
+use zzclawterm_core::{FileManagerPaneRestore, FileManagerPaneSide, FileManagerSourceRestore};
+use zzclawterm_files::sftp::RemoteFilePath;
 use rust_i18n::t;
 
 impl NyaTermApp {
@@ -84,7 +84,7 @@ impl NyaTermApp {
             raw_path_token: self.transfer.browser_view().raw_path_token.clone(),
         });
         let path = if self.android_file_initial_directory(session_id).is_some() {
-            path.filter(|path| nyaterm_files::adb::raw_path(path).is_ok())
+            path.filter(|path| zzclawterm_files::adb::raw_path(path).is_ok())
                 .or_else(|| {
                     self.android_file_initial_directory(session_id)
                         .map(RemoteFilePath::new)
@@ -101,7 +101,7 @@ impl NyaTermApp {
         } else if self
             .session
             .file_browser_backend_support_for_session(session_id)
-            == Some(nyaterm_files::file_browser::FileBrowserBackendKind::Local)
+            == Some(zzclawterm_files::file_browser::FileBrowserBackendKind::Local)
         {
             PaneEndpoint::Local
         } else {
@@ -369,7 +369,7 @@ impl NyaTermApp {
         &self,
         workspace: &FileManagerWorkspace,
         id: PaneId,
-    ) -> nyaterm_core::models::settings::FileManagerPaneUiSettings {
+    ) -> zzclawterm_core::models::settings::FileManagerPaneUiSettings {
         let pane = workspace.pane(id);
         let mut settings = pane.view_settings();
         let mut remember = |endpoint: &PaneEndpoint, path: &RemoteFilePath| {
@@ -579,7 +579,7 @@ impl NyaTermApp {
             if self
                 .session
                 .file_browser_backend_support_for_session(session_id)
-                == Some(nyaterm_files::file_browser::FileBrowserBackendKind::Local)
+                == Some(zzclawterm_files::file_browser::FileBrowserBackendKind::Local)
             {
                 continue;
             }
@@ -623,7 +623,7 @@ impl NyaTermApp {
         let Some(metadata) = self.session.metadata(id) else {
             return false;
         };
-        metadata.ssh_runtime_mode() == Some(nyaterm_core::models::ssh_runtime::SshRuntimeMode::Sftp)
+        metadata.ssh_runtime_mode() == Some(zzclawterm_core::models::ssh_runtime::SshRuntimeMode::Sftp)
             || matches!(
                 metadata.launch_config,
                 crate::models::SessionLaunchConfig::Ftp(_)
@@ -649,7 +649,7 @@ impl NyaTermApp {
                     _ => None,
                 });
         if let Some(metadata) = self.session.metadata_mut(id) {
-            metadata.ai_execution_profile = nyaterm_core::AiExecutionProfile::Disabled;
+            metadata.ai_execution_profile = zzclawterm_core::AiExecutionProfile::Disabled;
         }
         let app = cx.entity();
         let (seed, single_pane) = if let Some(config) = ftp_config {

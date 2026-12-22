@@ -125,7 +125,7 @@ impl NyaTermApp {
             && self.connection_state.active_group_editor_draft().is_none();
 
         ConnectionListSnapshot {
-            tree_nodes: nyaterm_core::connection_tree::catalog(
+            tree_nodes: zzclawterm_core::connection_tree::catalog(
                 self.connection_state.groups(),
                 connections,
             ),

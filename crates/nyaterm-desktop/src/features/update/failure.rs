@@ -1,5 +1,5 @@
 //! Maps typed update failures to desktop copy and actions.
-use nyaterm_updater::error::{UpdateError, UpdatePackageProblem};
+use zzclawterm_updater::error::{UpdateError, UpdatePackageProblem};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(in crate::features) enum UpdateFailureKind {
@@ -97,7 +97,7 @@ impl UpdateFailure {
 #[cfg(test)]
 mod tests {
     use super::{UpdateFailure, UpdateFailureKind};
-    use nyaterm_updater::error::{UpdateError, UpdatePackageProblem};
+    use zzclawterm_updater::error::{UpdateError, UpdatePackageProblem};
 
     #[test]
     fn unexpected_portable_file_names_the_path_and_is_not_a_download_retry() {
@@ -125,10 +125,10 @@ mod tests {
 
         let missing = UpdateFailure::from_update(
             UpdateError::package(UpdatePackageProblem::MissingFile, "source diagnostic")
-                .with_detail("nyaterm.exe"),
+                .with_detail("zzclawterm.exe"),
         );
         assert_eq!(missing.problem, Some(UpdatePackageProblem::MissingFile));
-        assert_eq!(missing.visible_detail(), Some("nyaterm.exe"));
+        assert_eq!(missing.visible_detail(), Some("zzclawterm.exe"));
     }
 
     #[test]
@@ -158,7 +158,7 @@ mod tests {
         );
 
         let transport = UpdateFailure::from_update(UpdateError::download(
-            "error sending request for url (https://downloads.nyaterm.app)",
+            "error sending request for url (https://downloads.zzclawterm.app)",
         ));
         assert_eq!(transport.kind, UpdateFailureKind::Download);
     }

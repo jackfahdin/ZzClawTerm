@@ -2,7 +2,7 @@
 
 pub(crate) mod android_shutdown;
 
-use nyaterm_core::activation::ParsedActivationRequest;
+use zzclawterm_core::activation::ParsedActivationRequest;
 
 pub(crate) mod configuration_replacement;
 mod controller;
@@ -36,12 +36,12 @@ use gpui::{
     KeyBinding, MouseButton, ParentElement, Render, Styled, Subscription, WeakEntity, Window,
     actions, div, prelude::FluentBuilder, px, rgb, svg,
 };
-use nyaterm_core::{
+use zzclawterm_core::{
     AppRuntime, DiagnosticsExportOptions, DiagnosticsRuntimeSnapshot, WorkspaceId,
     export_diagnostics_archive,
 };
-use nyaterm_store::{FlushBarrier, StoreOperationError, StoreRuntime, StoreSubmitError, StoreTask};
-use nyaterm_ui::{NyaAppMenu, NyaAppMenuBar, NyaButton, NyaButtonVariant};
+use zzclawterm_store::{FlushBarrier, StoreOperationError, StoreRuntime, StoreSubmitError, StoreTask};
+use zzclawterm_ui::{NyaAppMenu, NyaAppMenuBar, NyaButton, NyaButtonVariant};
 use rust_i18n::t;
 
 use crate::{
@@ -52,7 +52,7 @@ use crate::{
 const SHUTDOWN_STATUS_DELAY: Duration = Duration::from_millis(200);
 
 actions!(
-    nyaterm_native_menu,
+    zzclawterm_native_menu,
     [
         NativeHide,
         NativeHideOthers,
@@ -88,7 +88,7 @@ pub struct AppShell {
     flushing_view_ready: bool,
     app: Option<Entity<NyaTermApp>>,
     store_runtime: Option<StoreRuntime>,
-    workspace_seed: Option<nyaterm_core::WorkspaceRestoreState>,
+    workspace_seed: Option<zzclawterm_core::WorkspaceRestoreState>,
     startup_restore: Entity<StartupRestoreStore>,
     overlays: Entity<OverlayStore>,
     pending_activations: VecDeque<ParsedActivationRequest>,
@@ -551,7 +551,7 @@ impl AppShell {
         let output_path = self
             .runtime
             .log_dir()
-            .join("nyaterm-recovery-diagnostics.zip");
+            .join("zzclawterm-recovery-diagnostics.zip");
         let runtime = self.runtime.clone();
         let options = DiagnosticsExportOptions {
             app_version: env!("CARGO_PKG_VERSION").to_string(),
@@ -635,7 +635,7 @@ impl AppShell {
         cx.defer(move |cx| {
             if let Err(error) = controller.update(cx, |controller, cx| {
                 controller.open_workspace(
-                    nyaterm_core::OpenWorkspaceRequest {
+                    zzclawterm_core::OpenWorkspaceRequest {
                         layout_source_workspace_id: Some(workspace_id),
                         ..Default::default()
                     },

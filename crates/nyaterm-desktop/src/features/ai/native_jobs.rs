@@ -1,9 +1,9 @@
 use std::sync::Arc;
 
 use gpui::Context;
-use nyaterm_core::ai::completion::AiProviderErrorKind;
-use nyaterm_core::ai::harness::AgentToolRegistry;
-use nyaterm_core::ai::{AiChatCompletion, AiChatRequest, AiChatStreamDelta, AiMessage, AiMode};
+use zzclawterm_core::ai::completion::AiProviderErrorKind;
+use zzclawterm_core::ai::harness::AgentToolRegistry;
+use zzclawterm_core::ai::{AiChatCompletion, AiChatRequest, AiChatStreamDelta, AiMessage, AiMode};
 use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
 
@@ -12,7 +12,7 @@ use crate::blocking_jobs::BlockingJobScheduler;
 use crate::features::NyaTermApp;
 use crate::features::runtime_jobs::{AiChatJobOutput, AiChatJobResult, AiChatWorkerEvent};
 use crate::http::ai::{AiProviderSession, stream_chat};
-use nyaterm_store::StoreBlockingClient;
+use zzclawterm_store::StoreBlockingClient;
 
 use super::ai_jobs::{finish_native_job, prepare_native_job};
 use super::state::AiChatLaunch;
@@ -241,7 +241,7 @@ async fn completion_with_repair(
         {
             warn_agent_protocol_failure(&completion, attempt, &error);
             if attempt == 1
-                && error == nyaterm_core::ai::harness::AgentResponseError::InvalidJsonAction
+                && error == zzclawterm_core::ai::harness::AgentResponseError::InvalidJsonAction
             {
                 request.options.agent_protocol_repair = true;
                 send_event(tx, NativeJobEvent::ProtocolRepair, cancel).await?;
@@ -255,7 +255,7 @@ async fn completion_with_repair(
 }
 
 fn warn_native_request_failure(
-    error: &nyaterm_core::ai::completion::AiProviderError,
+    error: &zzclawterm_core::ai::completion::AiProviderError,
     request: &AiChatRequest,
     attempt: usize,
 ) {
@@ -288,16 +288,16 @@ fn warn_native_request_failure(
 fn warn_agent_protocol_failure(
     completion: &AiChatCompletion,
     attempt: usize,
-    error: &nyaterm_core::ai::harness::AgentResponseError,
+    error: &zzclawterm_core::ai::harness::AgentResponseError,
 ) {
     let classification = match error {
-        nyaterm_core::ai::harness::AgentResponseError::InvalidJsonAction => "malformed_json_action",
-        nyaterm_core::ai::harness::AgentResponseError::InvalidStructure => "invalid_call_structure",
-        nyaterm_core::ai::harness::AgentResponseError::InvalidArguments => "invalid_tool_arguments",
-        nyaterm_core::ai::harness::AgentResponseError::Empty => "empty_answer",
-        nyaterm_core::ai::harness::AgentResponseError::ReasoningOnly => "reasoning_only",
-        nyaterm_core::ai::harness::AgentResponseError::Refused => "refused",
-        nyaterm_core::ai::harness::AgentResponseError::Truncated => "truncated",
+        zzclawterm_core::ai::harness::AgentResponseError::InvalidJsonAction => "malformed_json_action",
+        zzclawterm_core::ai::harness::AgentResponseError::InvalidStructure => "invalid_call_structure",
+        zzclawterm_core::ai::harness::AgentResponseError::InvalidArguments => "invalid_tool_arguments",
+        zzclawterm_core::ai::harness::AgentResponseError::Empty => "empty_answer",
+        zzclawterm_core::ai::harness::AgentResponseError::ReasoningOnly => "reasoning_only",
+        zzclawterm_core::ai::harness::AgentResponseError::Refused => "refused",
+        zzclawterm_core::ai::harness::AgentResponseError::Truncated => "truncated",
     };
     tracing::warn!(
         classification,
@@ -330,8 +330,8 @@ async fn stream_attempt(
     history: &[AiMessage],
     tx: &mpsc::Sender<NativeJobEvent>,
     cancel: &CancellationToken,
-) -> Result<AiChatCompletion, nyaterm_core::ai::completion::AiProviderError> {
-    use nyaterm_core::ai::completion::AiProviderError;
+) -> Result<AiChatCompletion, zzclawterm_core::ai::completion::AiProviderError> {
+    use zzclawterm_core::ai::completion::AiProviderError;
 
     let (delta_tx, mut delta_rx) = mpsc::channel(64);
     let response = stream_chat(session, request, history, delta_tx, cancel);

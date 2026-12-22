@@ -1,8 +1,8 @@
 //! Windows ConPTY regressions. Run explicitly on a host with WSL installed.
 #![cfg(windows)]
 
-use nyaterm_terminal::TerminalCore;
-use nyaterm_transport::{LocalSessionConfig, SessionEvent, SessionManager};
+use zzclawterm_terminal::TerminalCore;
+use zzclawterm_transport::{LocalSessionConfig, SessionEvent, SessionManager};
 use std::time::{Duration, Instant};
 
 #[test]
@@ -219,7 +219,7 @@ fn wsl_active_close_removes_host_files_and_terminates_foreground_processes() {
             ..Default::default()
         })
         .unwrap();
-    let prefix = format!("nyaterm-shell-{}-", session.id);
+    let prefix = format!("zzclawterm-shell-{}-", session.id);
     let startup_dir = std::fs::read_dir(std::env::temp_dir())
         .unwrap()
         .filter_map(Result::ok)
@@ -298,7 +298,7 @@ fn wsl_active_close_removes_host_files_and_terminates_foreground_processes() {
                     "sh",
                     "-c",
                     "! kill -0 \"$1\" 2>/dev/null",
-                    "nyaterm-lifecycle",
+                    "zzclawterm-lifecycle",
                     &pid,
                 ])
                 .status()

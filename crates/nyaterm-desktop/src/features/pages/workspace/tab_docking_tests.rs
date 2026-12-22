@@ -2,8 +2,8 @@ use gpui::{
     Bounds, Context, Entity, IntoElement, Modifiers, MouseButton, Pixels, Point, Render,
     TestAppContext, VisualTestContext, Window, div, point, prelude::*, px,
 };
-use nyaterm_core::{AiExecutionProfile, test_support::TestTempDir};
-use nyaterm_transport::LocalSessionConfig;
+use zzclawterm_core::{AiExecutionProfile, test_support::TestTempDir};
+use zzclawterm_transport::LocalSessionConfig;
 
 use crate::features::{NyaTermApp, test_support::app_with_visible_local_session};
 use crate::models::{SessionLaunchConfig, SessionRuntimeMetadata, TabDockEdge, TabDockZone};
@@ -119,7 +119,7 @@ fn hover(
 #[test]
 fn tab_drag_back_to_first_group_previews_and_splits_in_horizontal_vertical_and_nested_layouts() {
     for initial_edge in [TabDockEdge::Right, TabDockEdge::Bottom] {
-        let root = TestTempDir::new("nyaterm-tab-dock-back");
+        let root = TestTempDir::new("zzclawterm-tab-dock-back");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = setup(&mut cx, &root, initial_edge);
@@ -178,7 +178,7 @@ fn tab_drag_back_to_first_group_previews_and_splits_in_horizontal_vertical_and_n
 
 #[test]
 fn tab_drag_clears_preview_outside_content_and_on_cancellation_then_can_merge_into_first_group() {
-    let root = TestTempDir::new("nyaterm-tab-dock-clear");
+    let root = TestTempDir::new("zzclawterm-tab-dock-clear");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = setup(&mut cx, &root, TabDockEdge::Right);

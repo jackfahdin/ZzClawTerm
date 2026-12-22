@@ -3,7 +3,7 @@ use crate::QuickCommandsConfig;
 use super::merge::merge_import;
 use super::sources::{
     MAX_QUICK_COMMAND_IMPORT_BYTES, decode_text, ensure_quick_command_import_size,
-    parse_nyaterm_import, parse_windterm_quickbar, parse_xshell_quick_buttons_content,
+    parse_zzclawterm_import, parse_windterm_quickbar, parse_xshell_quick_buttons_content,
 };
 use crate::quick_command_script::plan_quick_command;
 
@@ -17,7 +17,7 @@ fn literal_json_export_import_preserves_mode_and_exact_command_text() {
         {"id":"null", "label":"Null", "command":"pwd", "raw_send":null},
         {"id":"off", "label":"Off", "command":"pwd", "raw_send":false}
     ]}).to_string();
-    merge_import(&mut config, parse_nyaterm_import(&raw).unwrap()).unwrap();
+    merge_import(&mut config, parse_zzclawterm_import(&raw).unwrap()).unwrap();
     assert_eq!(config.commands[0].command, text);
     assert_eq!(config.commands[0].raw_send, Some(true));
     assert_eq!(config.commands[0].execution_mode.as_deref(), Some("append"));
@@ -29,7 +29,7 @@ fn literal_json_export_import_preserves_mode_and_exact_command_text() {
 
     let exported = crate::models::quick_commands::export_quick_commands_json(config).unwrap();
     let mut restored = QuickCommandsConfig::default();
-    merge_import(&mut restored, parse_nyaterm_import(&exported).unwrap()).unwrap();
+    merge_import(&mut restored, parse_zzclawterm_import(&exported).unwrap()).unwrap();
     assert_eq!(restored.commands[0].command, text);
     assert_eq!(restored.commands[0].raw_send, Some(true));
 }
@@ -37,10 +37,10 @@ fn literal_json_export_import_preserves_mode_and_exact_command_text() {
 #[test]
 fn literal_json_import_rejects_invalid_switch_types_and_blank_commands() {
     assert!(
-        parse_nyaterm_import(r#"[{"label":"Bad","command":"pwd","raw_send":"true"}]"#).is_err()
+        parse_zzclawterm_import(r#"[{"label":"Bad","command":"pwd","raw_send":"true"}]"#).is_err()
     );
     let import =
-        parse_nyaterm_import(r#"[{"label":"Blank","command":" \n ","raw_send":true}]"#).unwrap();
+        parse_zzclawterm_import(r#"[{"label":"Blank","command":" \n ","raw_send":true}]"#).unwrap();
     assert!(merge_import(&mut QuickCommandsConfig::default(), import).is_err());
 }
 
@@ -56,7 +56,7 @@ fn segmented_json_export_import_preserves_options_and_safe_legacy_mode() {
         }]})
         .to_string();
         let mut config = QuickCommandsConfig::default();
-        merge_import(&mut config, parse_nyaterm_import(&raw).unwrap()).unwrap();
+        merge_import(&mut config, parse_zzclawterm_import(&raw).unwrap()).unwrap();
         assert_eq!(config.commands[0].execution_mode.as_deref(), Some("append"));
         assert_eq!(
             config.commands[0].segmented_send.as_ref().unwrap().mode,
@@ -76,7 +76,7 @@ fn segmented_json_export_import_preserves_options_and_safe_legacy_mode() {
         assert_eq!(value["commands"][0]["execution_mode"], "append");
         assert_eq!(value["commands"][0]["segmented_send"]["mode"], "character");
         let mut restored = QuickCommandsConfig::default();
-        merge_import(&mut restored, parse_nyaterm_import(&exported).unwrap()).unwrap();
+        merge_import(&mut restored, parse_zzclawterm_import(&exported).unwrap()).unwrap();
         assert_eq!(
             restored.commands[0]
                 .segmented_send
@@ -101,13 +101,13 @@ fn segmented_json_import_rejects_invalid_mode_and_interval() {
             "segmented_send":segmented_send
         }])
         .to_string();
-        assert!(parse_nyaterm_import(&raw).is_err());
+        assert!(parse_zzclawterm_import(&raw).is_err());
     }
 }
 
 #[test]
 fn imports_config_and_array_shapes() {
-    let config = parse_nyaterm_import(
+    let config = parse_zzclawterm_import(
         r#"{"categories":[{"id":"ops","name":"Ops"}],"commands":[{"id":"c1","label":"List","command":"ls","category_id":"ops"}]}"#,
     )
     .expect("config import parses");
@@ -115,7 +115,7 @@ fn imports_config_and_array_shapes() {
     assert_eq!(config.commands.len(), 1);
 
     let config =
-        parse_nyaterm_import(r#"[{"label":"Pwd","command":"pwd"}]"#).expect("array import parses");
+        parse_zzclawterm_import(r#"[{"label":"Pwd","command":"pwd"}]"#).expect("array import parses");
     assert_eq!(config.categories.len(), 0);
     assert_eq!(config.commands.len(), 1);
 }
@@ -123,14 +123,14 @@ fn imports_config_and_array_shapes() {
 #[test]
 fn merge_import_updates_commands_and_creates_named_categories() {
     let mut config = QuickCommandsConfig::default();
-    let import_config = parse_nyaterm_import(
+    let import_config = parse_zzclawterm_import(
         r#"{"commands":[{"id":"c1","label":"List","command":"ls","category":"Ops"},{"id":"c1","label":"Dupe","command":"pwd"}]}"#,
     )
     .expect("json parses");
     let error = merge_import(&mut config, import_config).expect_err("duplicate ids fail");
     assert!(error.contains("Duplicate command id"));
 
-    let import_config = parse_nyaterm_import(
+    let import_config = parse_zzclawterm_import(
         r#"{"commands":[{"id":"c1","label":"List","command":"ls","category":"Ops"},{"id":"c2","label":"Pwd","command":"pwd","execution_mode":"append"}]}"#,
     )
     .expect("json parses");
@@ -141,7 +141,7 @@ fn merge_import_updates_commands_and_creates_named_categories() {
     assert_eq!(config.commands[1].execution_mode.as_deref(), Some("append"));
 
     let import_config =
-        parse_nyaterm_import(r#"[{"id":"c1","label":"List all","command":"ls -la"}]"#)
+        parse_zzclawterm_import(r#"[{"id":"c1","label":"List all","command":"ls -la"}]"#)
             .expect("json parses");
     let summary = merge_import(&mut config, import_config).expect("update succeeds");
     assert_eq!(summary.updated_commands, 1);

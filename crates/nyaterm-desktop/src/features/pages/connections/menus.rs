@@ -2,9 +2,9 @@ use super::editor::ordered_connection_groups;
 use crate::features::NyaTermApp;
 use crate::models::ConnectionListContextTarget;
 use gpui::{Context, Window};
-use nyaterm_connections_gpui::panel::menus::{ConnectionMenuAction as A, ConnectionMenus};
-use nyaterm_core::SavedConnection;
-use nyaterm_ui::{NyaDialogWindowExt as _, NyaMenuItem};
+use zzclawterm_connections_gpui::panel::menus::{ConnectionMenuAction as A, ConnectionMenus};
+use zzclawterm_core::SavedConnection;
+use zzclawterm_ui::{NyaDialogWindowExt as _, NyaMenuItem};
 use std::rc::Rc;
 
 impl NyaTermApp {
@@ -112,8 +112,8 @@ impl NyaTermApp {
     ) -> Vec<NyaMenuItem> {
         let ids = self.selected_connection_menu_ids();
         let has_connections = !self.connection_state.connections().is_empty();
-        use nyaterm_connections_gpui::panel::actions::ConnectionPanelAction as A;
-        use nyaterm_core::models::settings::action_layout::ActionSurface;
+        use zzclawterm_connections_gpui::panel::actions::ConnectionPanelAction as A;
+        use zzclawterm_core::models::settings::action_layout::ActionSurface;
         let surface = ActionSurface::ConnectionsToolbar;
         let (_, overflow) = self
             .settings
@@ -127,13 +127,13 @@ impl NyaTermApp {
                 let (label, icon) = match id {
                     "sort" => (
                         match self.connection_state.list_sort_mode() {
-                            nyaterm_core::connection_list::ConnectionSortMode::Default => {
+                            zzclawterm_core::connection_list::ConnectionSortMode::Default => {
                                 "savedConnections.sortDefault"
                             }
-                            nyaterm_core::connection_list::ConnectionSortMode::NameAsc => {
+                            zzclawterm_core::connection_list::ConnectionSortMode::NameAsc => {
                                 "savedConnections.sortNameAsc"
                             }
-                            nyaterm_core::connection_list::ConnectionSortMode::NameDesc => {
+                            zzclawterm_core::connection_list::ConnectionSortMode::NameDesc => {
                                 "savedConnections.sortNameDesc"
                             }
                         },
@@ -219,8 +219,8 @@ impl NyaTermApp {
 #[cfg(test)]
 mod tests {
     use gpui::{AppContext as _, TestAppContext};
-    use nyaterm_core::{AppRuntime, RuntimeMode, SavedConnection, test_support::TestTempDir};
-    use nyaterm_ui::NyaMenuItem;
+    use zzclawterm_core::{AppRuntime, RuntimeMode, SavedConnection, test_support::TestTempDir};
+    use zzclawterm_ui::NyaMenuItem;
 
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
     use crate::features::NyaTermApp;
@@ -228,8 +228,8 @@ mod tests {
 
     #[test]
     fn action_layouts_move_unpinned_connection_buttons_to_more_and_keep_clear_last() {
-        use nyaterm_core::models::settings::action_layout::{ActionSurface, LayoutEdit};
-        let root = TestTempDir::new("nyaterm-connection-toolbar-menu");
+        use zzclawterm_core::models::settings::action_layout::{ActionSurface, LayoutEdit};
+        let root = TestTempDir::new("zzclawterm-connection-toolbar-menu");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "local");
@@ -284,7 +284,7 @@ mod tests {
 
     #[test]
     fn file_manager_menu_targets_only_single_ssh_connections_and_respects_sftp_policy() {
-        let root = TestTempDir::new("nyaterm-file-manager-menu");
+        let root = TestTempDir::new("zzclawterm-file-manager-menu");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
@@ -325,7 +325,7 @@ mod tests {
                     let item = menu.iter().find(|item| {
                         item.test_label() == enabled_label || item.test_label() == disabled_label
                     });
-                    if matches!(connection.config, nyaterm_core::ConnectionType::Ssh { .. }) {
+                    if matches!(connection.config, zzclawterm_core::ConnectionType::Ssh { .. }) {
                         let item = item.expect("SSH has a file manager action");
                         assert_eq!(item.test_presentation().3, !connection.sftp.enabled);
                         assert_eq!(menu[1].test_label(), item.test_label());
@@ -361,7 +361,7 @@ mod tests {
 
     #[test]
     fn connection_menus_preserve_selection_scope_and_assets_use_explicit_single_targets() {
-        let root = TestTempDir::new("nyaterm-connection-menu-targets");
+        let root = TestTempDir::new("zzclawterm-connection-menu-targets");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let runtime = AppRuntime::from_parts_for_test(

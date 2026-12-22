@@ -1,9 +1,9 @@
 use std::collections::HashSet;
 
 use gpui::{Context, FocusHandle, Window};
-use nyaterm_core::uuid;
-use nyaterm_transport::SessionInfo;
-use nyaterm_ui::ChildWindowSlot;
+use zzclawterm_core::uuid;
+use zzclawterm_transport::SessionInfo;
+use zzclawterm_ui::ChildWindowSlot;
 
 pub(in crate::features) mod tab_state;
 mod window;

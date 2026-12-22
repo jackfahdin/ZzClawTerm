@@ -13,11 +13,11 @@ use gpui::div;
 use gpui::prelude::*;
 use gpui::px;
 use gpui::rgb;
-use nyaterm_ui::NyaInputShell;
-use nyaterm_ui::NyaSelect;
-use nyaterm_ui::NyaSelectOption;
-use nyaterm_ui::NyaSelectState;
-use nyaterm_ui::presentation::number_input_box_from_state_with_metrics;
+use zzclawterm_ui::NyaInputShell;
+use zzclawterm_ui::NyaSelect;
+use zzclawterm_ui::NyaSelectOption;
+use zzclawterm_ui::NyaSelectState;
+use zzclawterm_ui::presentation::number_input_box_from_state_with_metrics;
 use std::collections::HashMap;
 use std::sync::Arc;
 
@@ -177,7 +177,7 @@ impl SettingsPanel {
         let selected_index = options.iter().position(|option| option.value() == selected);
         let items = options
             .iter()
-            .map(|option| nyaterm_ui::NyaTabItem::new(option.label().clone()))
+            .map(|option| zzclawterm_ui::NyaTabItem::new(option.label().clone()))
             .collect::<Vec<_>>();
         let select = self.select_entity(
             id.into(),
@@ -187,14 +187,14 @@ impl SettingsPanel {
             cx,
         );
         let available = (self.content_width
-            - 2. * nyaterm_ui::presentation::forms::SETTINGS_PREFERENCE_GROUP_INSET_PX)
+            - 2. * zzclawterm_ui::presentation::forms::SETTINGS_PREFERENCE_GROUP_INSET_PX)
             .clamp(0., 260.);
         div()
             .w_full()
             .h(px(self.ui_metrics().form_control_height()))
             .debug_selector(move || format!("{id}-choice"))
             .child(
-                nyaterm_ui::NyaTabs::new(id)
+                zzclawterm_ui::NyaTabs::new(id)
                     .items(items)
                     .selected_index_if_visible(selected_index)
                     .fallback_when_labels_overflow(
@@ -267,7 +267,7 @@ impl SettingsPanel {
     pub(in crate::features) fn existing_text_input(
         &self,
         id: impl AsRef<str>,
-    ) -> Option<Entity<nyaterm_ui::NyaInputState>> {
+    ) -> Option<Entity<zzclawterm_ui::NyaInputState>> {
         self.text_inputs.get(id.as_ref()).cloned()
     }
 
@@ -466,7 +466,7 @@ impl SettingsPanel {
             cx.subscribe(
                 &select,
                 move |panel: &mut SettingsPanel, _, event, cx| match event {
-                    nyaterm_ui::NyaSelectEvent::Changed(value) => {
+                    zzclawterm_ui::NyaSelectEvent::Changed(value) => {
                         panel.with_app(cx, |app, cx| {
                             app.on_select_changed(&subscription_id, value.as_deref(), cx);
                         });

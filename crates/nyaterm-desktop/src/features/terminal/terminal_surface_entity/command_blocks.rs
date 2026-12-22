@@ -5,8 +5,8 @@ use gpui::{
     AnyElement, Context, IntoElement, MouseButton, SharedString, WeakEntity, div, prelude::*, px,
     rgb,
 };
-use nyaterm_terminal::TerminalSnapshot;
-use nyaterm_terminal_gpui::command_blocks::{COMMAND_RAIL_WIDTH, command_rail_row};
+use zzclawterm_terminal::TerminalSnapshot;
+use zzclawterm_terminal_gpui::command_blocks::{COMMAND_RAIL_WIDTH, command_rail_row};
 
 impl NyaTermApp {
     /// Reconcile all sessions, including hidden tabs, for menu changes and settings reloads.
@@ -92,7 +92,7 @@ impl NyaTermApp {
             .saturating_sub(snapshot.display_offset)
             .saturating_sub(snapshot.row_count());
         let cursor = source_start.saturating_add(snapshot.cursor.row);
-        let old_index = nyaterm_terminal::display_rows::TerminalDisplayRows::new(
+        let old_index = zzclawterm_terminal::display_rows::TerminalDisplayRows::new(
             snapshot.history.scrollback_len + snapshot.viewport_rows,
             snapshot.logical_lines.clone(),
             &snapshot.command_blocks,
@@ -106,7 +106,7 @@ impl NyaTermApp {
             .apply(action, &snapshot.command_blocks, cursor);
         if changed {
             let ids = view.command_blocks.collapsed.clone();
-            let next_index = nyaterm_terminal::display_rows::TerminalDisplayRows::new(
+            let next_index = zzclawterm_terminal::display_rows::TerminalDisplayRows::new(
                 snapshot.history.scrollback_len + snapshot.viewport_rows,
                 snapshot.logical_lines.clone(),
                 &snapshot.command_blocks,
@@ -381,16 +381,16 @@ mod tests {
         clicked_source: usize,
         no_wrap: bool,
     ) {
-        use nyaterm_core::models::settings::TerminalWrapMode;
+        use zzclawterm_core::models::settings::TerminalWrapMode;
 
         let scroll_offset = if clicked_source > 0 && clicked_source < output_lines {
             5
         } else {
             0
         };
-        let dir = TestConfigDir::new("nyaterm-command-block-click");
+        let dir = TestConfigDir::new("zzclawterm-command-block-click");
         let _cleanup = TestAppCleanup::new(cx);
-        cx.update(nyaterm_ui::init_components);
+        cx.update(zzclawterm_ui::init_components);
         let app = app_with_visible_local_session(cx, dir.path(), "s1");
         let id = app.update(cx, |app, _| {
             let text = format!(
@@ -435,7 +435,7 @@ mod tests {
             let app = app.clone();
             move |window, cx| {
                 let host = cx.new(|_| Host { app });
-                nyaterm_ui::nya_root(host, window, cx)
+                zzclawterm_ui::nya_root(host, window, cx)
             }
         });
         vcx.update(|window, cx| {
@@ -514,9 +514,9 @@ mod tests {
     #[gpui::test]
     fn command_rail_disable_expands_hidden_sessions_and_rejects_new_folds(cx: &mut TestAppContext) {
         use crate::models::terminal::command_blocks::CommandBlockAction;
-        let dir = TestConfigDir::new("nyaterm-command-rail-disable");
+        let dir = TestConfigDir::new("zzclawterm-command-rail-disable");
         let _cleanup = TestAppCleanup::new(cx);
-        cx.update(nyaterm_ui::init_components);
+        cx.update(zzclawterm_ui::init_components);
         let app = app_with_visible_local_session(cx, dir.path(), "s1");
         app.update(cx, |app, cx| {
             let text = "$ \x1b]133;B\x07echo hi\r\n\x1b]133;C\x07one\r\ntwo\r\n\x1b]133;D;0\x07\x1b]133;A\x07$ \x1b]133;B\x07";
@@ -581,9 +581,9 @@ mod tests {
         // The suggestion and credential popups anchor on the cursor cell, which
         // must be reported in folded display rows: collapsing a block above the
         // prompt hides its output rows and moves the prompt up on screen (#1259).
-        let dir = TestConfigDir::new("nyaterm-fold-popup-anchor");
+        let dir = TestConfigDir::new("zzclawterm-fold-popup-anchor");
         let _cleanup = TestAppCleanup::new(cx);
-        cx.update(nyaterm_ui::init_components);
+        cx.update(zzclawterm_ui::init_components);
         let app = app_with_visible_local_session(cx, dir.path(), "s1");
         let id = app.update(cx, |app, _| {
             let text = "$ \x1b]133;B\x07echo one\r\n\x1b]133;C\x07out1a\r\nout1b\r\n\x1b]133;D;0\x07\

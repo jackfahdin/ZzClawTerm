@@ -117,7 +117,7 @@ async fn start_job(
     tokio::task::JoinHandle<()>,
 ) {
     let (mut config, server) = start_server().await;
-    config.runtime_mode = nyaterm_core::models::ssh_runtime::SshRuntimeMode::Sftp;
+    config.runtime_mode = zzclawterm_core::models::ssh_runtime::SshRuntimeMode::Sftp;
     let job = tokio::task::spawn_blocking(move || {
         let handle = open_ssh_multiplex_handle(config.clone()).unwrap();
         config.bind_attempt(attempt);
@@ -268,7 +268,7 @@ mod concurrent_start;
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn shell_denial_confirms_sftp_only_after_successful_probe() {
     use crate::SessionEvent;
-    use nyaterm_core::models::ssh_runtime::SshRuntimeMode;
+    use zzclawterm_core::models::ssh_runtime::SshRuntimeMode;
     for deferred in [false, true] {
         for fail in [false, true] {
             let (mut config, server) = start_server().await;

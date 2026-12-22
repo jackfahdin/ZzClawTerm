@@ -4,7 +4,7 @@ use super::upload_tests::{AcceptKey, ShellPeer};
 use super::{RemoteFileBackendKind, RemoteFileService};
 use crate::sftp::{SftpFileType, SftpTransferControl};
 use crate::sftp_transfer_types::{SftpPathTransferOptions, SftpTransferOptions};
-use nyaterm_transport::SshSessionConfig;
+use zzclawterm_transport::SshSessionConfig;
 use russh::keys::ssh_key::private::{Ed25519Keypair, KeypairData};
 use std::collections::HashMap;
 use std::os::unix::fs::symlink;
@@ -65,7 +65,7 @@ async fn shell_downloads_follow_regular_links_bound_growing_files_and_preserve_f
             host_key_verifier: Some(Arc::new(AcceptKey)),
             ..Default::default()
         };
-        let multiplex = nyaterm_transport::open_ssh_multiplex_handle(config.clone()).unwrap();
+        let multiplex = zzclawterm_transport::open_ssh_multiplex_handle(config.clone()).unwrap();
         let service = RemoteFileService::with_multiplex(config, multiplex).unwrap();
         let local = tempfile::tempdir().unwrap();
         std::fs::create_dir(root.path().join("live")).unwrap();

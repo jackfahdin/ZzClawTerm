@@ -1,8 +1,8 @@
 //! Disposable fixture: scripts/test/mosh. No endpoint keys or terminal data are logged.
-use nyaterm_core::mosh::MoshSettings;
-use nyaterm_terminal::TerminalScreen;
-use nyaterm_transport::mosh::MoshSessionConfig;
-use nyaterm_transport::{
+use zzclawterm_core::mosh::MoshSettings;
+use zzclawterm_terminal::TerminalScreen;
+use zzclawterm_transport::mosh::MoshSessionConfig;
+use zzclawterm_transport::{
     SessionEvent, SessionManager, SshHostKey, SshHostKeyDecision, SshHostKeyVerifier,
     SshKeyAuthConfig, SshSessionConfig, open_ssh_multiplex_handle,
 };

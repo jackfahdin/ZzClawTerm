@@ -1,8 +1,8 @@
 //! Encoding and decoding of raw SFTP path tokens.
 
 use encoding_rs::{Encoding, UTF_8};
-use nyaterm_core::character_encoding::CharacterEncoding;
-use nyaterm_transport::SshSessionConfig;
+use zzclawterm_core::character_encoding::CharacterEncoding;
+use zzclawterm_transport::SshSessionConfig;
 
 #[derive(Clone, Copy, Debug)]
 pub struct SftpPathCodec {
@@ -64,8 +64,8 @@ impl SftpPathCodec {
 #[cfg(test)]
 mod tests {
     use super::SftpPathCodec;
-    use nyaterm_core::character_encoding::CharacterEncoding;
-    use nyaterm_transport::{SftpSettings, SshSessionConfig};
+    use zzclawterm_core::character_encoding::CharacterEncoding;
+    use zzclawterm_transport::{SftpSettings, SshSessionConfig};
 
     #[test]
     fn all_filename_codecs_round_trip_and_keep_bom_characters() {

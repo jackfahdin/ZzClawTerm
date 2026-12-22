@@ -1,5 +1,5 @@
 [package]
-name = "nyaterm-ui"
+name = "zzclawterm-ui"
 version.workspace = true
 edition.workspace = true
 authors.workspace = true
@@ -9,7 +9,7 @@ repository.workspace = true
 [dependencies]
 anyhow.workspace = true
 lsp-types = "0.97"
-nyaterm-core.workspace = true
+zzclawterm-core.workspace = true
 gpui.workspace = true
 ropey = { version = "=2.0.0-beta.1", features = ["metric_lines_lf"] }
 gpui-base.workspace = true
@@ -53,8 +53,8 @@ percent-encoding.workspace = true
 serde_json.workspace = true
 # Tests assert the Base scrollbar projection, which is the global the
 # `Scrollbar` element reads. Production UI integration goes through the
-# nyaterm-ui facade.
+# zzclawterm-ui facade.
 gpui = { workspace = true, features = ["test-support"] }
 # Only to assert that gpui-kit reads the same process-wide locale that
-# nyaterm-desktop sets. Production code here never translates.
+# zzclawterm-desktop sets. Production code here never translates.
 rust-i18n.workspace = true

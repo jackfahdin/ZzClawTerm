@@ -1,8 +1,8 @@
-use nyaterm_core::cloud_sync::control::CloudSyncOperationControl;
-use nyaterm_core::{
+use zzclawterm_core::cloud_sync::control::CloudSyncOperationControl;
+use zzclawterm_core::{
     AppRuntime, CloudSyncError, CloudSyncSettings, LocalCloudSyncOptions, SecretString,
 };
-use nyaterm_store::{StoreBlockingClient, StoreDomain};
+use zzclawterm_store::{StoreBlockingClient, StoreDomain};
 use uuid::Uuid;
 
 use super::{destination, invalid, preview, publish_bytes, store_error};
@@ -40,7 +40,7 @@ pub(in crate::features) fn rotate_master_password(
         portable_key_path: runtime.portable_key_path().map(ToOwned::to_owned),
         remote_dir: runtime
             .local_dir()
-            .join(nyaterm_core::data_directory::CLOUD_SYNC_LOCAL_DIR_NAME),
+            .join(zzclawterm_core::data_directory::CLOUD_SYNC_LOCAL_DIR_NAME),
         remote_root: settings.remote_root.clone(),
         device_id: state.device_id,
         device_name: Some(settings.device_name.clone()),
@@ -95,7 +95,7 @@ pub(super) fn rotate_with_options(
                     .into(),
             ));
         }
-        let root = nyaterm_core::cloud_sync::remote_path(
+        let root = zzclawterm_core::cloud_sync::remote_path(
             &options.remote_root,
             &format!("rotation-{}", Uuid::new_v4()),
         );

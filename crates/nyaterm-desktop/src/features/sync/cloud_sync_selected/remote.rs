@@ -1,12 +1,12 @@
 use super::invalid;
-use nyaterm_core::cloud_sync::{CloudSyncRemote, remote_path};
-use nyaterm_core::sync_schema::{FIXED_CLOUD_SYNC_SCOPE, SyncValues};
-use nyaterm_core::{CloudSyncError, CloudSyncSettings, LocalCloudSyncOptions};
-use nyaterm_store::StoreBlockingClient;
-use nyaterm_store::sync_selection::SelectedReplica;
-use nyaterm_sync::engine::{ReplicaSnapshot, SyncReplica, digest};
-use nyaterm_sync::extensions::{ExtensionPublication, WRITERS_PREFIX, parse_path};
-use nyaterm_sync::protocol::{PublicationId, PublishedReplica};
+use zzclawterm_core::cloud_sync::{CloudSyncRemote, remote_path};
+use zzclawterm_core::sync_schema::{FIXED_CLOUD_SYNC_SCOPE, SyncValues};
+use zzclawterm_core::{CloudSyncError, CloudSyncSettings, LocalCloudSyncOptions};
+use zzclawterm_store::StoreBlockingClient;
+use zzclawterm_store::sync_selection::SelectedReplica;
+use zzclawterm_sync::engine::{ReplicaSnapshot, SyncReplica, digest};
+use zzclawterm_sync::extensions::{ExtensionPublication, WRITERS_PREFIX, parse_path};
+use zzclawterm_sync::protocol::{PublicationId, PublishedReplica};
 use std::collections::{BTreeMap, BTreeSet};
 use uuid::Uuid;
 
@@ -75,18 +75,18 @@ pub(super) fn read(
         signature: Vec::new(),
         legacy_inputs: Vec::new(),
     };
-    let wants_basic = nyaterm_core::sync_schema::selection::CloudSyncCategory::ALL
+    let wants_basic = zzclawterm_core::sync_schema::selection::CloudSyncCategory::ALL
         .into_iter()
         .any(|category| category.default_enabled() && settings.selection.enabled(category));
     if wants_basic {
-        for raw in nyaterm_core::cloud_sync::read_legacy_sync_branches(store, remote, options)? {
+        for raw in zzclawterm_core::cloud_sync::read_legacy_sync_branches(store, remote, options)? {
             let hash = raw.source_payload_hash().to_owned();
             result.legacy_inputs.push(hash.clone());
             result
                 .signature
                 .push((format!("legacy/{hash}"), hash.clone()));
             if !local.legacy_inputs.contains_key(&hash) {
-                let current = nyaterm_core::portable_snapshot::project_fixed_sync_entities(&raw)?;
+                let current = zzclawterm_core::portable_snapshot::project_fixed_sync_entities(&raw)?;
                 let mut replica = SyncReplica::new(Uuid::new_v4());
                 if let Some(clock) = &raw.meta.sync_clock {
                     for (parent, previous) in &local.legacy_clocks {
@@ -126,7 +126,7 @@ pub(super) fn read(
         // writer. Our durable pending ticket supplies that missing discovery.
         for (path, pending) in &local.pending {
             if pending.extensions == extensions
-                && nyaterm_core::sync_schema::selection::CloudSyncCategory::ALL
+                && zzclawterm_core::sync_schema::selection::CloudSyncCategory::ALL
                     .into_iter()
                     .filter(|category| category.default_enabled() != extensions)
                     .all(|category| {
@@ -205,18 +205,18 @@ pub(super) fn read(
     Ok(result)
 }
 
-fn publication_error(error: nyaterm_sync::protocol::PublicationError) -> CloudSyncError {
+fn publication_error(error: zzclawterm_sync::protocol::PublicationError) -> CloudSyncError {
     match error {
-        nyaterm_sync::protocol::PublicationError::Invalid => invalid(),
-        nyaterm_sync::protocol::PublicationError::Encryption(error) => error.into(),
+        zzclawterm_sync::protocol::PublicationError::Invalid => invalid(),
+        zzclawterm_sync::protocol::PublicationError::Encryption(error) => error.into(),
     }
 }
 
 #[cfg(test)]
 mod publication_error_tests {
     use super::{invalid, publication_error};
-    use nyaterm_core::{CloudSyncError, PortableSnapshotError};
-    use nyaterm_sync::protocol::PublicationError;
+    use zzclawterm_core::{CloudSyncError, PortableSnapshotError};
+    use zzclawterm_sync::protocol::PublicationError;
 
     #[test]
     fn publication_errors_preserve_the_branch_message_and_typed_snapshot_failure() {

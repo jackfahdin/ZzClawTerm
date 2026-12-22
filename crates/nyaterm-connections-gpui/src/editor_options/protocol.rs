@@ -1,6 +1,6 @@
 use super::ConnectionEditorChoice;
-use nyaterm_core::character_encoding::CharacterEncoding;
-use nyaterm_core::{
+use zzclawterm_core::character_encoding::CharacterEncoding;
+use zzclawterm_core::{
     RecordingMode, SshAgentEndpoint, SshAgentForwardingPolicy, SshProfile, SshTerminalType,
     resolve_ssh_terminal_type,
 };
@@ -369,7 +369,7 @@ pub fn ftp_tls_version_choices(selected: &str) -> Vec<ConnectionEditorChoice> {
 }
 
 pub fn browser_open_mode_choices(selected: &str) -> Vec<ConnectionEditorChoice> {
-    use nyaterm_core::browser::BrowserOpenMode;
+    use zzclawterm_core::browser::BrowserOpenMode;
     // The parsed enum decides the selection, but the stored string is what the
     // draft keeps: an unknown value from a newer build still reads as `auto`
     // here without being rewritten.
@@ -589,7 +589,7 @@ pub fn ssh_agent_endpoint_choices(endpoint: &SshAgentEndpoint) -> Vec<Connection
             ),
         ]);
     }
-    if !nyaterm_core::ssh_agent_endpoint_supported_on_current_platform(endpoint) {
+    if !zzclawterm_core::ssh_agent_endpoint_supported_on_current_platform(endpoint) {
         let label = match endpoint {
             SshAgentEndpoint::Environment { .. } => t!("dialog.sshAgentEnvironment"),
             SshAgentEndpoint::UnixSocket { .. } => t!("dialog.sshAgentUnixSocket"),

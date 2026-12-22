@@ -1,17 +1,17 @@
 # GPUI Desktop Development
 
-NyaTerm's native interface lives in `crates/nyaterm-desktop`, while shared controls live in `crates/nyaterm-ui`. The desktop layer includes GPUI state, views, window interaction, platform adapters, and integration points for background-job results.
+NyaTerm's native interface lives in `crates/zzclawterm-desktop`, while shared controls live in `crates/zzclawterm-ui`. The desktop layer includes GPUI state, views, window interaction, platform adapters, and integration points for background-job results.
 
 ## Entry point and windows
 
-`nyaterm-app` creates the root window and `AppShell`. After storage bootstrap completes, `AppShell` creates the `NyaTermApp` Entity and starts workspace restoration.
+`zzclawterm-app` creates the root window and `AppShell`. After storage bootstrap completes, `AppShell` creates the `NyaTermApp` Entity and starts workspace restoration.
 
 Independent settings, connection editor, quick-command, and remote-text-editor windows are created with GPUI `open_window`. Windows exchange Entities, typed state, or explicit callbacks rather than URL routing or message bridges.
 
 ## Module structure
 
 ```text
-crates/nyaterm-desktop/src/
+crates/zzclawterm-desktop/src/
 ├── app_shell/       # Root shell, startup/recovery/quit lifecycle, native menus
 ├── entities/        # Authoritative window runtime, startup restore, quick switch Entities
 ├── features/        # Focused feature state, runtime adapters, and views
@@ -38,7 +38,7 @@ Follow these ownership rules:
 
 Helpers that build GPUI elements remain with views or desktop features. Do not move view construction onto pure state merely to reduce the number of `impl NyaTermApp` blocks.
 
-Ordinary inputs, selects, menus, switches, and dialogs use the stable component API exposed by `nyaterm-ui`. Desktop features do not depend directly on `gpui-kit`. Ordinary text fields use `NyaInput`/`NyaInputState` or the id registry in `features/text_inputs.rs`, with definite dimensions around the input.
+Ordinary inputs, selects, menus, switches, and dialogs use the stable component API exposed by `zzclawterm-ui`. Desktop features do not depend directly on `gpui-kit`. Ordinary text fields use `NyaInput`/`NyaInputState` or the id registry in `features/text_inputs.rs`, with definite dimensions around the input.
 
 Terminal input, paste review, and `RemoteTextEditor` are full editing surfaces and must not be replaced by ordinary single-line inputs.
 
@@ -52,8 +52,8 @@ Platform-specific window, clipboard, drag-and-drop, PTY, and IME behavior requir
 
 Terminal responsibilities are split across two layers:
 
-- `nyaterm-terminal` owns the grid, scrollback, control-sequence state, search, and graphics protocols.
-- `nyaterm-terminal-gpui` owns pixel layout, key-event conversion, selection, highlighting, images, and painting.
+- `zzclawterm-terminal` owns the grid, scrollback, control-sequence state, search, and graphics protocols.
+- `zzclawterm-terminal-gpui` owns pixel layout, key-event conversion, selection, highlighting, images, and painting.
 
 The desktop feeds session output into terminal state, then provides snapshots and interaction state to the GPUI terminal element. Do not reimplement control-sequence parsing or wire protocols in views.
 
@@ -61,8 +61,8 @@ The desktop feeds session output into terminal state, then provides snapshots an
 
 Application locale files are stored at:
 
-- `crates/nyaterm-i18n/locales/zh-CN.json`
-- `crates/nyaterm-i18n/locales/en.json`
+- `crates/zzclawterm-i18n/locales/zh-CN.json`
+- `crates/zzclawterm-i18n/locales/en.json`
 
 Update both languages for new or changed user-facing text and follow the existing translation-key conventions.
 

@@ -405,7 +405,7 @@ pub fn encode_compressed_snapshot_payload(
 
     zip.start_file(SNAPSHOT_ZIP_MANIFEST_NAME, options)?;
     zip.write_all(
-        br#"{"format":"nyaterm-portable-snapshot-zip","version":1,"payload":"snapshot.redb"}"#,
+        br#"{"format":"zzclawterm-portable-snapshot-zip","version":1,"payload":"snapshot.redb"}"#,
     )?;
     zip.start_file(SNAPSHOT_ZIP_PAYLOAD_NAME, options)?;
     zip.write_all(redb_payload)?;

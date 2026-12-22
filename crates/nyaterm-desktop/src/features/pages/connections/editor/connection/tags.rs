@@ -1,5 +1,5 @@
 use gpui::{Context, IntoElement, div, prelude::*, px, rgb};
-use nyaterm_ui::{NyaIconButton, NyaInput, NyaTag};
+use zzclawterm_ui::{NyaIconButton, NyaInput, NyaTag};
 use rust_i18n::t;
 
 use crate::features::NyaTermApp;
@@ -54,7 +54,7 @@ pub(super) fn connection_tags_field(
                 .child(
                     div()
                         .min_w_0()
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .text_color(rgb(palette.text))
                         .truncate()
                         .child(tag.clone()),

@@ -1,7 +1,7 @@
 # Install the release's pinned WiX CLI in an isolated directory, never globally.
 $ErrorActionPreference = 'Stop'
 $version = '6.0.2'
-$toolPath = Join-Path $env:RUNNER_TEMP "nyaterm-wix-$version"
+$toolPath = Join-Path $env:RUNNER_TEMP "zzclawterm-wix-$version"
 
 dotnet tool install wix --version $version --tool-path $toolPath
 if ($LASTEXITCODE -ne 0) { throw 'WiX installation failed' }

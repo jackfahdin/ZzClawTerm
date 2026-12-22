@@ -7,8 +7,8 @@ use crate::models::{
     TransferJobStatus,
 };
 use gpui::{Context, Window};
-use nyaterm_files::sftp::{RemoteFilePath, SftpTransferControl};
-use nyaterm_files::sftp_transfer_types::{
+use zzclawterm_files::sftp::{RemoteFilePath, SftpTransferControl};
+use zzclawterm_files::sftp_transfer_types::{
     SftpDuplicatePolicy, SftpDuplicateResolver, SftpPathTransferOptions,
 };
 use rust_i18n::t;
@@ -192,11 +192,11 @@ impl NyaTermApp {
             let service = session.service;
             if let Ok(metadata) = std::fs::symlink_metadata(&local_path) {
                 let source_type = if metadata.is_dir() {
-                    nyaterm_files::sftp::SftpFileType::Directory
+                    zzclawterm_files::sftp::SftpFileType::Directory
                 } else if metadata.is_symlink() {
-                    nyaterm_files::sftp::SftpFileType::Symlink
+                    zzclawterm_files::sftp::SftpFileType::Symlink
                 } else {
-                    nyaterm_files::sftp::SftpFileType::File
+                    zzclawterm_files::sftp::SftpFileType::File
                 };
                 let _ = finished_tx.unbounded_send(TransferJobResult {
                     id: id.clone(),
@@ -447,7 +447,7 @@ impl NyaTermApp {
         // A user retry is a new operation. ADB keeps its device lease, while SSH
         // must acquire the currently authorized manual identity.
         if promised_source.as_ref().is_some_and(|source| {
-            source.kind() == nyaterm_files::file_browser::FileBrowserBackendKind::Remote
+            source.kind() == zzclawterm_files::file_browser::FileBrowserBackendKind::Remote
         }) && let Some(session) = self
             .transfer
             .transfer_job(&job_id)
@@ -478,11 +478,11 @@ impl NyaTermApp {
             let backend = promised_source
                 .as_ref()
                 .map(|source| source.kind())
-                .unwrap_or(nyaterm_files::file_browser::FileBrowserBackendKind::Remote);
+                .unwrap_or(zzclawterm_files::file_browser::FileBrowserBackendKind::Remote);
             self.report_transfer_entry_error(
                 "transfer-retry",
                 backend,
-                &nyaterm_files::file_browser::FileTransferEntryError::Unavailable.into(),
+                &zzclawterm_files::file_browser::FileTransferEntryError::Unavailable.into(),
                 cx,
             );
             return;
@@ -491,7 +491,7 @@ impl NyaTermApp {
         let service = if let Some(service) = frozen_service {
             service
         } else if self.transfer.transfer_job_is_local(&job_id) {
-            nyaterm_files::file_browser::FileBrowserService::local()
+            zzclawterm_files::file_browser::FileBrowserService::local()
         } else {
             let session_id = self
                 .transfer
@@ -504,7 +504,7 @@ impl NyaTermApp {
                 {
                     self.file_browser_service_for_session(&id)
                 }
-                _ => Err(nyaterm_files::file_browser::FileTransferEntryError::Unavailable.into()),
+                _ => Err(zzclawterm_files::file_browser::FileTransferEntryError::Unavailable.into()),
             };
             match result {
                 Ok(service) => service,
@@ -512,7 +512,7 @@ impl NyaTermApp {
                     let backend = promised_source
                         .as_ref()
                         .map(|source| source.kind())
-                        .unwrap_or(nyaterm_files::file_browser::FileBrowserBackendKind::Remote);
+                        .unwrap_or(zzclawterm_files::file_browser::FileBrowserBackendKind::Remote);
                     self.report_transfer_entry_error("transfer-retry", backend, &error, cx);
                     return;
                 }
@@ -602,7 +602,7 @@ impl NyaTermApp {
                         let _lifetime = if let Some(source) =
                             promised_source.filter(|_| path_options.is_promised_download())
                         {
-                            match nyaterm_files::drag_export::DragSourceLifetime::new(
+                            match zzclawterm_files::drag_export::DragSourceLifetime::new(
                                 source,
                                 vec![control.clone()],
                             ) {
@@ -875,7 +875,7 @@ fn lock_upload_target<'a>(
 #[cfg(test)]
 mod upload_target_tests {
     use super::lock_upload_target;
-    use nyaterm_files::sftp::SftpTransferControl;
+    use zzclawterm_files::sftp::SftpTransferControl;
     use std::sync::Mutex;
     use std::time::Duration;
 

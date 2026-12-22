@@ -4,8 +4,8 @@ use super::{
 };
 use crate::features::terminal::ai_execution::{TerminalExecutionEvent, TerminalExecutionStatus};
 use gpui::AppContext as _;
-use nyaterm_mcp_protocol::{RpcError, TerminalExecuteResult};
-use nyaterm_terminal::agent_capture::AgentOutputCaptureProcessor;
+use zzclawterm_mcp_protocol::{RpcError, TerminalExecuteResult};
+use zzclawterm_terminal::agent_capture::AgentOutputCaptureProcessor;
 use serde_json::Value;
 use std::time::{Duration, Instant};
 use tokio::sync::oneshot;
@@ -13,7 +13,7 @@ use tokio_util::sync::CancellationToken;
 
 #[test]
 fn external_mcp_terminal_display_mode_only_changes_regular_presentation() {
-    use nyaterm_core::McpTerminalDisplayMode;
+    use zzclawterm_core::McpTerminalDisplayMode;
 
     let inline = external_mcp_terminal_policy(None, McpTerminalDisplayMode::Inline, 17);
     assert_eq!(
@@ -103,10 +103,10 @@ fn start_execution_recording(
     app: &crate::features::NyaTermApp,
     session_id: &str,
     path: &std::path::Path,
-    mode: nyaterm_recording::recording::RecordingMode,
+    mode: zzclawterm_recording::recording::RecordingMode,
     include_input: bool,
 ) {
-    use nyaterm_recording::recording::{
+    use zzclawterm_recording::recording::{
         ExistingFileBehavior, RecordingContext, RecordingProfile, RecordingRotationPolicy,
     };
     app.recording
@@ -150,14 +150,14 @@ fn automatic_execution_records_logical_commands_and_streamed_output_without_chan
     use crate::features::test_support::app_with_visible_local_session;
     use crate::models::SessionLaunchConfig;
     use crate::test_support::TestConfigDir;
-    use nyaterm_core::agent_capture::build_agent_capture_command;
-    use nyaterm_core::models::connection::AiExecutionProfile;
-    use nyaterm_recording::recording::RecordingMode;
-    use nyaterm_transport::{SessionEvent, TelnetSessionConfig};
+    use zzclawterm_core::agent_capture::build_agent_capture_command;
+    use zzclawterm_core::models::connection::AiExecutionProfile;
+    use zzclawterm_recording::recording::RecordingMode;
+    use zzclawterm_transport::{SessionEvent, TelnetSessionConfig};
     use std::io::Read;
     use std::net::TcpListener;
     cx.executor().allow_parking();
-    let directory = TestConfigDir::new("nyaterm-execution-recording");
+    let directory = TestConfigDir::new("zzclawterm-execution-recording");
     let app = app_with_visible_local_session(cx, directory.path(), "fixture");
     for (index, (profile, mode, include_input, sensitive, ending)) in [
         (
@@ -449,11 +449,11 @@ fn shared_entry_routes_native_codex_claude_and_external_calls_on_a_hidden_termin
     use crate::features::test_support::app_with_visible_local_session;
     use crate::test_support::TestConfigDir;
     use gpui::AppContext as _;
-    use nyaterm_core::{AiExecutionProfile, AiPermissionMode, CapabilityScope};
-    use nyaterm_transport::LocalSessionConfig;
+    use zzclawterm_core::{AiExecutionProfile, AiPermissionMode, CapabilityScope};
+    use zzclawterm_transport::LocalSessionConfig;
     use serde_json::json;
     cx.executor().allow_parking();
-    let directory = TestConfigDir::new("nyaterm-shared-terminal-execution");
+    let directory = TestConfigDir::new("zzclawterm-shared-terminal-execution");
     let app = app_with_visible_local_session(cx, directory.path(), "visible");
     let manager = cx.update_entity(&app, |app, _| app.session.manager_handle());
     let config = LocalSessionConfig {
@@ -473,7 +473,7 @@ fn shared_entry_routes_native_codex_claude_and_external_calls_on_a_hidden_termin
             app,
             &session.id,
             &directory.path().join("execution.log"),
-            nyaterm_recording::recording::RecordingMode::Transcript,
+            zzclawterm_recording::recording::RecordingMode::Transcript,
             true,
         );
     });
@@ -513,7 +513,7 @@ fn shared_entry_routes_native_codex_claude_and_external_calls_on_a_hidden_termin
                 connection_id: source.into(), request_id: source.into(), generation,
                 client: source.into(), permission_mode: AiPermissionMode::FullAccess,
                 scope: CapabilityScope::AllSessions,
-                tool: nyaterm_mcp_protocol::tool::TERMINAL_EXECUTE.into(),
+                tool: zzclawterm_mcp_protocol::tool::TERMINAL_EXECUTE.into(),
                 arguments: json!({"sessionId":session.id,"command":if background { "echo background-value" } else { "echo %NYATERM_CAPTURE_FIXTURE%" },"timeoutMs":10000}),
                 cancellation: CancellationToken::new(), approved: true, approval_decision: None, caller, reply,
             }, session.id.clone(), cx);
@@ -631,7 +631,7 @@ fn shared_entry_routes_native_codex_claude_and_external_calls_on_a_hidden_termin
                 "-Command".into(),
                 // The prompt is emitted after startup, unlike process creation or
                 // output from the initialization command itself.
-                "$nyatermCaptureFixture = 'powershell-pty'; function global:prompt { 'nyaterm-powershell-ready> ' }".into(),
+                "$zzclawtermCaptureFixture = 'powershell-pty'; function global:prompt { 'zzclawterm-powershell-ready> ' }".into(),
             ],
             ..LocalSessionConfig::default()
         })
@@ -656,7 +656,7 @@ fn shared_entry_routes_native_codex_claude_and_external_calls_on_a_hidden_termin
         if let Some(text) = frame.try_recv().expect("PowerShell frame worker stopped") {
             let text = text.unwrap_or_default();
             saw_output |= !text.is_empty();
-            if text.contains("nyaterm-powershell-ready>") {
+            if text.contains("zzclawterm-powershell-ready>") {
                 break;
             }
             frame = cx.update_entity(&app, |app, _| {
@@ -673,7 +673,7 @@ fn shared_entry_routes_native_codex_claude_and_external_calls_on_a_hidden_termin
     let mut powershell_reply = cx.update_entity(&app, |app, cx| {
         let (mut request, receiver) =
             execution_request("powershell", "external", &powershell.id, false);
-        request.command = "Write-Output $nyatermCaptureFixture".into();
+        request.command = "Write-Output $zzclawtermCaptureFixture".into();
         request.timeout = Some(execution_timeout);
         request.policy.max_lines = 0;
         app.start_terminal_execution(request, cx);
@@ -1124,7 +1124,7 @@ fn cancellation_wins_a_racing_success_and_insertion_audit_is_consumed_once() {
 
 #[test]
 fn raw_capture_respects_output_boundary_and_replies_with_unknown_exit_status() {
-    use nyaterm_core::raw_cli_capture::{RawCliCapture, RawCliEnd};
+    use zzclawterm_core::raw_cli_capture::{RawCliCapture, RawCliEnd};
     use std::time::Instant;
     let mut state = TerminalExecutionState::default();
     let (request, mut receiver) = execution_request("raw", "external", "a", false);
@@ -1205,7 +1205,7 @@ fn raw_capture_respects_output_boundary_and_replies_with_unknown_exit_status() {
 
 #[test]
 fn raw_failures_keep_partial_output_and_require_recovery() {
-    use nyaterm_core::raw_cli_capture::RawCliCapture;
+    use zzclawterm_core::raw_cli_capture::RawCliCapture;
     use std::time::Instant;
     for status in [
         TerminalExecutionStatus::Cancelled,
@@ -1254,10 +1254,10 @@ fn raw_session_events_survive_full_degraded_ui_tail(cx: &mut gpui::TestAppContex
     use crate::features::test_support::app_with_visible_local_session;
     use crate::models::TERMINAL_UI_OUTPUT_TAIL_CAP;
     use crate::test_support::TestConfigDir;
-    use nyaterm_core::raw_cli_capture::{RawCliCapture, RawCliEnd};
-    use nyaterm_transport::SessionEvent;
+    use zzclawterm_core::raw_cli_capture::{RawCliCapture, RawCliEnd};
+    use zzclawterm_transport::SessionEvent;
     use std::time::Instant;
-    let directory = TestConfigDir::new("nyaterm-raw-session-events");
+    let directory = TestConfigDir::new("zzclawterm-raw-session-events");
     let app = app_with_visible_local_session(cx, directory.path(), "raw");
     cx.update_entity(&app, |app, cx| {
         app.terminal.seed_session_view(
@@ -1306,10 +1306,10 @@ fn sql_session_profile_tracks_entry_and_exit_and_blocks_background(cx: &mut gpui
     use crate::features::test_support::app_with_visible_local_session;
     use crate::models::SessionLaunchConfig;
     use crate::test_support::TestConfigDir;
-    use nyaterm_core::models::connection::AiExecutionProfile;
-    use nyaterm_transport::{LocalSessionConfig, TelnetSessionConfig};
+    use zzclawterm_core::models::connection::AiExecutionProfile;
+    use zzclawterm_transport::{LocalSessionConfig, TelnetSessionConfig};
 
-    let directory = TestConfigDir::new("nyaterm-sql-policy");
+    let directory = TestConfigDir::new("zzclawterm-sql-policy");
     let app = app_with_visible_local_session(cx, directory.path(), "sql");
     cx.update_entity(&app, |app, cx| {
         for launch in [
@@ -1381,15 +1381,15 @@ fn sql_execution_sends_bare_query_and_collects_output_without_exit_code(
     use crate::features::test_support::app_with_visible_local_session;
     use crate::models::SessionLaunchConfig;
     use crate::test_support::TestConfigDir;
-    use nyaterm_core::models::connection::AiExecutionProfile;
-    use nyaterm_core::raw_cli_capture::RawCliEnd;
-    use nyaterm_transport::TelnetSessionConfig;
+    use zzclawterm_core::models::connection::AiExecutionProfile;
+    use zzclawterm_core::raw_cli_capture::RawCliEnd;
+    use zzclawterm_transport::TelnetSessionConfig;
     use std::io::Read;
     use std::net::TcpListener;
     use std::time::Instant;
 
     cx.executor().allow_parking();
-    let directory = TestConfigDir::new("nyaterm-sql-wire");
+    let directory = TestConfigDir::new("zzclawterm-sql-wire");
     let app = app_with_visible_local_session(cx, directory.path(), "fixture");
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let config = TelnetSessionConfig {
@@ -1468,12 +1468,12 @@ fn mcp_local_bash_waits_through_silence_and_records_automatic_history(
     use crate::features::test_support::app_with_visible_local_session;
     use crate::models::SessionLaunchConfig;
     use crate::test_support::TestConfigDir;
-    use nyaterm_core::{AiExecutionProfile, AiPermissionMode, CapabilityScope};
-    use nyaterm_mcp_protocol::tool;
-    use nyaterm_transport::LocalSessionConfig;
+    use zzclawterm_core::{AiExecutionProfile, AiPermissionMode, CapabilityScope};
+    use zzclawterm_mcp_protocol::tool;
+    use zzclawterm_transport::LocalSessionConfig;
 
     cx.executor().allow_parking();
-    let directory = TestConfigDir::new("nyaterm-mcp-bash-pty");
+    let directory = TestConfigDir::new("zzclawterm-mcp-bash-pty");
     std::fs::create_dir_all(directory.path()).unwrap();
     // Do not load or overwrite the developer's interactive Bash history.
     // Keep the launcher named bash so it exercises normal local integration.
@@ -1520,7 +1520,7 @@ fn mcp_local_bash_waits_through_silence_and_records_automatic_history(
                 extended_results: true,
                 resolved_session_id: None,
                 connection_id: "bash-pty-owner".into(),
-                request_id: nyaterm_core::uuid(),
+                request_id: zzclawterm_core::uuid(),
                 generation: generation.clone(),
                 client: "fixture".into(),
                 permission_mode: AiPermissionMode::FullAccess,
@@ -1624,17 +1624,17 @@ fn mcp_consecutive_commands_keep_the_marked_shell_on_the_same_session(
     use crate::features::test_support::app_with_visible_ssh_session;
     use crate::models::SessionLaunchConfig;
     use crate::test_support::TestConfigDir;
-    use nyaterm_core::capabilities::CapabilityScope;
-    use nyaterm_core::{AiExecutionProfile, AiPermissionMode};
-    use nyaterm_mcp_protocol::tool;
-    use nyaterm_transport::{SessionEvent, SshSessionProfile, TelnetSessionConfig};
+    use zzclawterm_core::capabilities::CapabilityScope;
+    use zzclawterm_core::{AiExecutionProfile, AiPermissionMode};
+    use zzclawterm_mcp_protocol::tool;
+    use zzclawterm_transport::{SessionEvent, SshSessionProfile, TelnetSessionConfig};
     use std::io::Read;
     use std::net::TcpListener;
     use std::time::Duration;
     use tokio_util::sync::CancellationToken;
 
     cx.executor().allow_parking();
-    let directory = TestConfigDir::new("nyaterm-mcp-consecutive-shell");
+    let directory = TestConfigDir::new("zzclawterm-mcp-consecutive-shell");
     let app = app_with_visible_ssh_session(cx, directory.path(), "fixture");
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let config = TelnetSessionConfig {
@@ -1739,7 +1739,7 @@ fn mcp_consecutive_commands_keep_the_marked_shell_on_the_same_session(
                 extended_results: true,
                 resolved_session_id: None,
                 connection_id: "fixture-owner".into(),
-                request_id: nyaterm_core::uuid(),
+                request_id: zzclawterm_core::uuid(),
                 generation: generation.clone(),
                 client: "fixture".into(),
                 permission_mode: AiPermissionMode::FullAccess,
@@ -1832,7 +1832,7 @@ fn mcp_consecutive_commands_keep_the_marked_shell_on_the_same_session(
             task.capture_marker_id.clone()
         });
         let wire = if status.is_some() {
-            nyaterm_core::agent_capture::build_agent_capture_command(
+            zzclawterm_core::agent_capture::build_agent_capture_command(
                 AiExecutionProfile::Posix,
                 &marker,
                 command,
@@ -1933,17 +1933,17 @@ fn mcp_execute_uses_background_ssh_shell_evidence_and_preserves_unknown_recovery
     use crate::features::capability_runtime::{CapabilityCaller, CapabilityRequest};
     use crate::features::test_support::app_with_visible_ssh_session;
     use crate::test_support::TestConfigDir;
-    use nyaterm_core::capabilities::CapabilityScope;
-    use nyaterm_core::{AiExecutionProfile, AiPermissionMode};
-    use nyaterm_mcp_protocol::tool;
-    use nyaterm_transport::{SessionEvent, TelnetSessionConfig};
+    use zzclawterm_core::capabilities::CapabilityScope;
+    use zzclawterm_core::{AiExecutionProfile, AiPermissionMode};
+    use zzclawterm_mcp_protocol::tool;
+    use zzclawterm_transport::{SessionEvent, TelnetSessionConfig};
     use std::io::Read;
     use std::net::TcpListener;
     use std::time::Duration;
     use tokio_util::sync::CancellationToken;
 
     cx.executor().allow_parking();
-    let directory = TestConfigDir::new("nyaterm-mcp-background-ssh-evidence");
+    let directory = TestConfigDir::new("zzclawterm-mcp-background-ssh-evidence");
     let app = app_with_visible_ssh_session(cx, directory.path(), "active");
     for (prompt, command, exit_code, input_in_flight) in [
         ("\x1b[?2004hops@backend:~$ ", "pwd", Some(0), false),
@@ -1977,7 +1977,7 @@ fn mcp_execute_uses_background_ssh_shell_evidence_and_preserves_unknown_recovery
             let crate::models::SessionLaunchConfig::Ssh(ssh) = &mut metadata.launch_config else {
                 panic!("SSH test session");
             };
-            ssh.profile = nyaterm_transport::SshSessionProfile::NetworkDevice;
+            ssh.profile = zzclawterm_transport::SshSessionProfile::NetworkDevice;
             active.launch_config = metadata.launch_config.clone();
             app.session.register_session_metadata(&id, metadata);
             app.terminal.seed_session_view(
@@ -1988,7 +1988,7 @@ fn mcp_execute_uses_background_ssh_shell_evidence_and_preserves_unknown_recovery
             app.terminal
                 .seed_session_view(id.clone(), prompt.into(), "UTF-8");
             if prompt.ends_with("\x1b]133;B\x07") {
-                use nyaterm_core::completion::types::{
+                use zzclawterm_core::completion::types::{
                     CompletionScope, ShellCommandContext, ShellDialect,
                 };
                 app.commands.set_command_context(
@@ -2024,7 +2024,7 @@ fn mcp_execute_uses_background_ssh_shell_evidence_and_preserves_unknown_recovery
                 extended_results: true,
                 resolved_session_id: None,
                 connection_id: "fixture-owner".into(),
-                request_id: nyaterm_core::uuid(),
+                request_id: zzclawterm_core::uuid(),
                 generation,
                 client: "fixture".into(),
                 permission_mode: AiPermissionMode::FullAccess,
@@ -2110,9 +2110,9 @@ fn posix_confirmation_is_scoped_to_the_session_and_preserves_recovery(
 ) {
     use crate::features::test_support::app_with_visible_ssh_session;
     use crate::test_support::TestConfigDir;
-    use nyaterm_core::AiExecutionProfile::{Posix, SendOnly};
+    use zzclawterm_core::AiExecutionProfile::{Posix, SendOnly};
 
-    let directory = TestConfigDir::new("nyaterm-posix-confirmation");
+    let directory = TestConfigDir::new("zzclawterm-posix-confirmation");
     let app = app_with_visible_ssh_session(cx, directory.path(), "bastion");
     cx.update_entity(&app, |app, cx| {
         let id = "bastion";
@@ -2191,10 +2191,10 @@ fn network_session_profile_and_background_policy_are_shared(cx: &mut gpui::TestA
     use crate::features::test_support::app_with_visible_local_session;
     use crate::models::SessionLaunchConfig;
     use crate::test_support::TestConfigDir;
-    use nyaterm_core::AiExecutionProfile;
-    use nyaterm_transport::{SshSessionConfig, SshSessionProfile};
+    use zzclawterm_core::AiExecutionProfile;
+    use zzclawterm_transport::{SshSessionConfig, SshSessionProfile};
 
-    let directory = TestConfigDir::new("nyaterm-network-policy");
+    let directory = TestConfigDir::new("zzclawterm-network-policy");
     let app = app_with_visible_local_session(cx, directory.path(), "ssh");
     cx.update_entity(&app, |app, cx| {
         let metadata = app.session.metadata_mut("ssh").unwrap();
@@ -2249,9 +2249,9 @@ fn raw_output_loss_cancellation_and_disconnect_release_the_shared_task(
 ) {
     use crate::features::test_support::app_with_visible_local_session;
     use crate::test_support::TestConfigDir;
-    use nyaterm_core::raw_cli_capture::RawCliCapture;
+    use zzclawterm_core::raw_cli_capture::RawCliCapture;
     use std::time::Instant;
-    let directory = TestConfigDir::new("nyaterm-raw-endings");
+    let directory = TestConfigDir::new("zzclawterm-raw-endings");
     let app = app_with_visible_local_session(cx, directory.path(), "raw");
     for outcome in ["loss", "cancel", "disconnect", "timeout"] {
         cx.update_entity(&app, |app, cx| {
@@ -2319,7 +2319,7 @@ fn raw_output_loss_cancellation_and_disconnect_release_the_shared_task(
 
 #[test]
 fn cancellation_after_end_keeps_exit_evidence_and_does_not_require_shell_recovery() {
-    use nyaterm_mcp_protocol::{TerminalJobStatus, TerminalProcessState};
+    use zzclawterm_mcp_protocol::{TerminalJobStatus, TerminalProcessState};
     let mut state = TerminalExecutionState::default();
     let (request, _) = execution_request("job", "owner", "a", false);
     let cancellation = request.cancellation.clone();
@@ -2354,7 +2354,7 @@ fn cancellation_after_end_keeps_exit_evidence_and_does_not_require_shell_recover
 
 #[test]
 fn timeout_blocks_reexecution_until_matching_late_end_and_retains_job_outcome() {
-    use nyaterm_mcp_protocol::{TerminalJobStatus, TerminalProcessState};
+    use zzclawterm_mcp_protocol::{TerminalJobStatus, TerminalProcessState};
     let mut state = TerminalExecutionState::default();
     let (request, _) = execution_request("job", "owner", "a", false);
     let mut capture = AgentOutputCaptureProcessor::new();
@@ -2445,12 +2445,12 @@ fn inline_job_returns_before_completion_survives_request_cancellation_and_stops_
     use crate::features::test_support::app_with_visible_local_session;
     use crate::models::SessionLaunchConfig;
     use crate::test_support::TestConfigDir;
-    use nyaterm_core::{AiPermissionMode, CapabilityScope};
-    use nyaterm_mcp_protocol::tool;
-    use nyaterm_transport::{SessionEvent, TelnetSessionConfig};
+    use zzclawterm_core::{AiPermissionMode, CapabilityScope};
+    use zzclawterm_mcp_protocol::tool;
+    use zzclawterm_transport::{SessionEvent, TelnetSessionConfig};
     use std::io::Read;
     cx.executor().allow_parking();
-    let directory = TestConfigDir::new("nyaterm-inline-job-contract");
+    let directory = TestConfigDir::new("zzclawterm-inline-job-contract");
     let app = app_with_visible_local_session(cx, directory.path(), "fixture");
     let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
     let config = TelnetSessionConfig {
@@ -2481,7 +2481,7 @@ fn inline_job_returns_before_completion_survives_request_cancellation_and_stops_
                 extended_results: true,
                 resolved_session_id: None,
                 connection_id: "owner".into(),
-                request_id: nyaterm_core::uuid(),
+                request_id: zzclawterm_core::uuid(),
                 generation: "generation".into(),
                 client: "fixture".into(),
                 permission_mode: AiPermissionMode::FullAccess,
@@ -2509,8 +2509,8 @@ fn inline_job_returns_before_completion_survives_request_cancellation_and_stops_
             .unwrap()
             .to_owned()
     });
-    let input = nyaterm_core::agent_capture::build_agent_capture_command(
-        nyaterm_core::AiExecutionProfile::Posix,
+    let input = zzclawterm_core::agent_capture::build_agent_capture_command(
+        zzclawterm_core::AiExecutionProfile::Posix,
         &job,
         "sleep 30",
     )
@@ -2674,7 +2674,7 @@ fn mcp_capture_blocks_navigation_fallback_even_with_a_visible_shell_prompt() {
     use crate::features::test_support::app_with_visible_local_session;
     use crate::test_support::{TestAppCleanup, TestConfigDir};
     use gpui::TestAppContext;
-    let dir = TestConfigDir::new("nyaterm-navigation-mcp-capture");
+    let dir = TestConfigDir::new("zzclawterm-navigation-mcp-capture");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
@@ -2701,11 +2701,11 @@ fn osc133_shell_supports_consecutive_commands_with_split_prompts(cx: &mut gpui::
     use crate::features::test_support::app_with_visible_ssh_session;
     use crate::models::SessionLaunchConfig;
     use crate::test_support::TestConfigDir;
-    use nyaterm_core::AiExecutionProfile;
-    use nyaterm_core::completion::types::{CompletionScope, ShellCommandContext, ShellDialect};
-    use nyaterm_transport::SshSessionProfile;
+    use zzclawterm_core::AiExecutionProfile;
+    use zzclawterm_core::completion::types::{CompletionScope, ShellCommandContext, ShellDialect};
+    use zzclawterm_transport::SshSessionProfile;
 
-    let directory = TestConfigDir::new("nyaterm-osc133-consecutive");
+    let directory = TestConfigDir::new("zzclawterm-osc133-consecutive");
     let app = app_with_visible_ssh_session(cx, directory.path(), "bastion");
     cx.update_entity(&app, |app, cx| {
         let session = "bastion";

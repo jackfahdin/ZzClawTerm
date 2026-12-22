@@ -9,8 +9,8 @@ use crate::models::{
 };
 use gpui::{AppContext, Context, Entity, Window};
 #[cfg(test)]
-use nyaterm_terminal::TerminalScreen;
-use nyaterm_terminal::TerminalSnapshot;
+use zzclawterm_terminal::TerminalScreen;
+use zzclawterm_terminal::TerminalSnapshot;
 
 use crate::features::NyaTermApp;
 use crate::features::terminal::terminal_surface_entity::{
@@ -46,7 +46,7 @@ const TERMINAL_SCROLL_RETAINED_WINDOW_MIN_EXTRA_ROWS: usize = 32;
 const TERMINAL_SCROLL_RETAINED_WINDOW_MAX_EXTRA_ROWS: usize = 192;
 
 #[cfg(test)]
-type TerminalSnapshotRowSlice = std::sync::Arc<nyaterm_terminal::TerminalSnapshotRow>;
+type TerminalSnapshotRowSlice = std::sync::Arc<zzclawterm_terminal::TerminalSnapshotRow>;
 
 #[cfg(test)]
 fn terminal_paint_snapshot_for_view(
@@ -287,7 +287,7 @@ fn terminal_snapshot_with_newer_edge_row(
     let mut rows = base.rows().to_vec();
     rows.push(newer.rows().last().unwrap().clone());
     std::sync::Arc::new(TerminalSnapshot::from_rows(
-        nyaterm_terminal::TerminalSnapshotMeta {
+        zzclawterm_terminal::TerminalSnapshotMeta {
             command_blocks: base.command_blocks.clone(),
             display_rows: base.display_rows.clone(),
             history: base.history,
@@ -355,7 +355,7 @@ fn terminal_snapshot_with_retained_scroll_window(
         })
         .collect();
     std::sync::Arc::new(TerminalSnapshot::from_rows(
-        nyaterm_terminal::TerminalSnapshotMeta {
+        zzclawterm_terminal::TerminalSnapshotMeta {
             command_blocks: base.command_blocks.clone(),
             display_rows: base.display_rows.clone(),
             history: base.history,
@@ -511,8 +511,8 @@ fn terminal_scroll_text_first_decorations(
 /// as "everything flashes on each keystroke". Only the recompute is skipped —
 /// see the `schedule_keyword_highlights` guard.
 fn terminal_frame_keyword_rules(
-    configured: &std::sync::Arc<Vec<nyaterm_core::ResolvedKeywordHighlightRule>>,
-) -> std::sync::Arc<Vec<nyaterm_core::ResolvedKeywordHighlightRule>> {
+    configured: &std::sync::Arc<Vec<zzclawterm_core::ResolvedKeywordHighlightRule>>,
+) -> std::sync::Arc<Vec<zzclawterm_core::ResolvedKeywordHighlightRule>> {
     configured.clone()
 }
 
@@ -664,7 +664,7 @@ impl NyaTermApp {
     pub(in crate::features) fn terminal_session_shell_evidence(
         &self,
         session_id: &str,
-    ) -> Option<(nyaterm_terminal::protocol::TerminalProtocolState, &str)> {
+    ) -> Option<(zzclawterm_terminal::protocol::TerminalProtocolState, &str)> {
         self.terminal
             .view
             .views
@@ -830,7 +830,7 @@ impl NyaTermApp {
     pub(in crate::features) fn set_session_keyword_rules(
         &mut self,
         session_id: &str,
-        rules: Vec<nyaterm_core::models::KeywordHighlightRule>,
+        rules: Vec<zzclawterm_core::models::KeywordHighlightRule>,
         cx: &mut Context<Self>,
     ) {
         if let Some(view) = self.terminal.view.views.get_mut(session_id)
@@ -843,7 +843,7 @@ impl NyaTermApp {
     pub(in crate::features) fn session_keyword_rules(
         &self,
         session_id: &str,
-    ) -> Option<&[nyaterm_core::models::KeywordHighlightRule]> {
+    ) -> Option<&[zzclawterm_core::models::KeywordHighlightRule]> {
         self.terminal
             .view
             .views
@@ -1102,7 +1102,7 @@ impl NyaTermApp {
         let is_disconnected = self.session.is_disconnected(session_id);
         let remote_cursor_visible = !self.terminal.input.ime.is_active_for(Some(session_id))
             && snapshot.cursor.visible
-            && snapshot.cursor.shape != nyaterm_terminal::CursorShape::Hidden
+            && snapshot.cursor.shape != zzclawterm_terminal::CursorShape::Hidden
             && snapshot.cursor.row != usize::MAX;
         let blink_enabled = self.settings.summary().cursor_blink || snapshot.cursor.blinking;
         let visible = |blink_on| {
@@ -1122,9 +1122,9 @@ impl NyaTermApp {
             blink_enabled,
         };
         let style = match snapshot.cursor.shape {
-            nyaterm_terminal::CursorShape::Underline => "underline".to_string(),
-            nyaterm_terminal::CursorShape::Beam => "bar".to_string(),
-            nyaterm_terminal::CursorShape::Hidden | nyaterm_terminal::CursorShape::Block => {
+            zzclawterm_terminal::CursorShape::Underline => "underline".to_string(),
+            zzclawterm_terminal::CursorShape::Beam => "bar".to_string(),
+            zzclawterm_terminal::CursorShape::Hidden | zzclawterm_terminal::CursorShape::Block => {
                 self.settings.summary().cursor_style.clone()
             }
         };
@@ -1642,7 +1642,7 @@ impl NyaTermApp {
                 &selected_occurrence_matches,
             );
         let logical_index = (self.settings.summary().terminal_wrap_mode
-            == nyaterm_core::models::settings::TerminalWrapMode::None)
+            == zzclawterm_core::models::settings::TerminalWrapMode::None)
             .then_some(snapshot.logical_lines.as_ref())
             .flatten();
         let mut overview_hasher = std::collections::hash_map::DefaultHasher::new();

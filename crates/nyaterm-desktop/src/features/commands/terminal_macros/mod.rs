@@ -1,9 +1,9 @@
 use futures::channel::oneshot;
 use gpui::Task;
-use nyaterm_core::terminal_macro::{
+use zzclawterm_core::terminal_macro::{
     MacroCatalog, MacroStep, TerminalMacro, recorder::MacroRecorder, runner::MacroRunner,
 };
-use nyaterm_terminal_runtime::frame::{OutputObservation, OutputSubscription};
+use zzclawterm_terminal_runtime::frame::{OutputObservation, OutputSubscription};
 use std::collections::BTreeMap;
 use std::time::Instant;
 use zeroize::Zeroizing;

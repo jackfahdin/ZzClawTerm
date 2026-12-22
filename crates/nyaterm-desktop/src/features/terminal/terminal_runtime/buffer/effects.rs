@@ -1,7 +1,7 @@
 use crate::features::NyaTermApp;
 use gpui::{ClipboardItem, Context};
-use nyaterm_core::terminal::dynamic_title::sanitize_dynamic_title;
-use nyaterm_terminal::{TerminalClipboardLoad, TerminalEffects};
+use zzclawterm_core::terminal::dynamic_title::sanitize_dynamic_title;
+use zzclawterm_terminal::{TerminalClipboardLoad, TerminalEffects};
 
 impl NyaTermApp {
     pub(super) fn write_terminal_pty_responses(

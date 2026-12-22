@@ -4,7 +4,7 @@ use crate::{NyaButton, NyaButtonVariant, NyaIconButton, NyaSwitch, ThemePalette}
 use gpui::{
     App, Context, IntoElement, Point, Render, SharedString, Window, div, prelude::*, px, rgb, rgba,
 };
-use nyaterm_core::models::settings::action_layout::LayoutEdit;
+use zzclawterm_core::models::settings::action_layout::LayoutEdit;
 use std::rc::Rc;
 
 #[derive(Clone)]

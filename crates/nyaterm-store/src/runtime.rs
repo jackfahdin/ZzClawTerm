@@ -13,7 +13,7 @@ use self::maintenance::MaintenanceSchedule;
 
 use futures::channel::mpsc as futures_mpsc;
 use futures::channel::oneshot;
-use nyaterm_core::{
+use zzclawterm_core::{
     AiSettings, AppSettingsSummary, CloudSyncSettings, CloudSyncState, CommandHistoryEntry,
     DeviceWindowManifest, Group, KeywordHighlightConfig, MainWindowState, OtpEntry, ProxyConfig,
     ProxyGroup, QuickCommand, QuickCommandCategory, SavedConnection, SavedCredential,
@@ -107,25 +107,25 @@ impl From<StorageError> for StoreOperationError {
     fn from(error: StorageError) -> Self {
         let local_replica_payload_limit = match &error {
             StorageError::PortableSnapshot(
-                nyaterm_core::PortableSnapshotError::LocalReplicaPayloadTooLarge { limit_bytes },
+                zzclawterm_core::PortableSnapshotError::LocalReplicaPayloadTooLarge { limit_bytes },
             ) => Some(*limit_bytes),
             _ => None,
         };
         let category = match &error {
             StorageError::TerminalMacro(error) => match error {
-                nyaterm_core::terminal_macro::MacroError::ArchiveLimit => "macro_size_limit",
-                nyaterm_core::terminal_macro::MacroError::CategoryConflict => {
+                zzclawterm_core::terminal_macro::MacroError::ArchiveLimit => "macro_size_limit",
+                zzclawterm_core::terminal_macro::MacroError::CategoryConflict => {
                     "macro_category_conflict"
                 }
-                nyaterm_core::terminal_macro::MacroError::MetadataConflict => {
+                zzclawterm_core::terminal_macro::MacroError::MetadataConflict => {
                     "macro_metadata_conflict"
                 }
-                nyaterm_core::terminal_macro::MacroError::NotFound => "macro_not_found",
-                nyaterm_core::terminal_macro::MacroError::Unsupported => "macro_unsupported",
+                zzclawterm_core::terminal_macro::MacroError::NotFound => "macro_not_found",
+                zzclawterm_core::terminal_macro::MacroError::Unsupported => "macro_unsupported",
                 _ => "macro_invalid",
             },
             StorageError::PortableSnapshot(
-                nyaterm_core::PortableSnapshotError::LocalReplicaPayloadTooLarge { .. },
+                zzclawterm_core::PortableSnapshotError::LocalReplicaPayloadTooLarge { .. },
             ) => "replica_payload_too_large",
             StorageError::CloudSyncLocalChanged => "sync_local_changed",
             StorageError::CreateDir { .. } => "create_dir",
@@ -654,7 +654,7 @@ impl StoreRuntime {
         let credential_generation = Arc::new(AtomicU64::new(0));
         let worker_credential_generation = credential_generation.clone();
         std::thread::Builder::new()
-            .name("nyaterm-store".to_string())
+            .name("zzclawterm-store".to_string())
             .spawn(move || {
                 store_worker(
                     input,
@@ -765,21 +765,21 @@ impl StoreRuntime {
     }
 }
 
-impl nyaterm_core::CloudLocalStore for StoreBlockingClient {
+impl zzclawterm_core::CloudLocalStore for StoreBlockingClient {
     fn encode_sync_snapshot(
         &self,
-        snapshot: &nyaterm_core::RawPortableSnapshot,
+        snapshot: &zzclawterm_core::RawPortableSnapshot,
         master_password: &str,
-    ) -> Result<Vec<u8>, nyaterm_core::CloudSyncError> {
+    ) -> Result<Vec<u8>, zzclawterm_core::CloudSyncError> {
         crate::encode_encrypted_raw_portable_snapshot(snapshot, master_password)
-            .map_err(nyaterm_core::CloudSyncError::PortableSnapshot)
+            .map_err(zzclawterm_core::CloudSyncError::PortableSnapshot)
     }
 
     fn decode_sync_snapshot(
         &self,
         bytes: &[u8],
         master_password: &str,
-    ) -> Result<nyaterm_core::RawPortableSnapshot, nyaterm_core::CloudSyncError> {
+    ) -> Result<zzclawterm_core::RawPortableSnapshot, zzclawterm_core::CloudSyncError> {
         #[cfg(test)]
         let decoded = crate::decode_encrypted_raw_portable_snapshot(bytes, master_password);
         #[cfg(not(test))]
@@ -789,7 +789,7 @@ impl nyaterm_core::CloudLocalStore for StoreBlockingClient {
                 path.file_stem()
                     .map(|name| name.to_string_lossy().into_owned())
             })
-            .is_some_and(|name| name.starts_with("nyaterm_desktop-"))
+            .is_some_and(|name| name.starts_with("zzclawterm_desktop-"))
         {
             // Desktop unit tests run in Cargo's test harness, which cannot dispatch
             // the application helper argument. The packaged app always uses the helper.
@@ -797,29 +797,29 @@ impl nyaterm_core::CloudLocalStore for StoreBlockingClient {
         } else {
             crate::portable_decode_helper::decode_remote_snapshot_in_helper(bytes, master_password)
         };
-        decoded.map_err(nyaterm_core::CloudSyncError::PortableSnapshot)
+        decoded.map_err(zzclawterm_core::CloudSyncError::PortableSnapshot)
     }
 
     fn encode_sync_pointer(
         &self,
-        pointer: &nyaterm_core::RemoteSyncPointer,
-    ) -> Result<Vec<u8>, nyaterm_core::CloudSyncError> {
+        pointer: &zzclawterm_core::RemoteSyncPointer,
+    ) -> Result<Vec<u8>, zzclawterm_core::CloudSyncError> {
         crate::portable_codec::encode_sync_pointer(pointer)
-            .map_err(nyaterm_core::CloudSyncError::PortableSnapshot)
+            .map_err(zzclawterm_core::CloudSyncError::PortableSnapshot)
     }
 
     fn decode_sync_pointer(
         &self,
         bytes: &[u8],
-    ) -> Result<nyaterm_core::RemoteSyncPointer, nyaterm_core::CloudSyncError> {
+    ) -> Result<zzclawterm_core::RemoteSyncPointer, zzclawterm_core::CloudSyncError> {
         crate::portable_codec::decode_sync_pointer(bytes)
-            .map_err(nyaterm_core::CloudSyncError::PortableSnapshot)
+            .map_err(zzclawterm_core::CloudSyncError::PortableSnapshot)
     }
 
     fn build_sync_snapshot(
         &self,
-        options: &nyaterm_core::LocalCloudSyncOptions,
-    ) -> Result<nyaterm_core::RawPortableSnapshot, nyaterm_core::CloudSyncError> {
+        options: &zzclawterm_core::LocalCloudSyncOptions,
+    ) -> Result<zzclawterm_core::RawPortableSnapshot, zzclawterm_core::CloudSyncError> {
         let device_id = options.device_id.clone();
         let app_version = options.app_version.clone();
         cloud_store_response(self.request(
@@ -832,13 +832,13 @@ impl nyaterm_core::CloudLocalStore for StoreBlockingClient {
 
     fn apply_sync_snapshot(
         &self,
-        options: &nyaterm_core::LocalCloudSyncOptions,
-        snapshot: &nyaterm_core::RawPortableSnapshot,
-    ) -> Result<nyaterm_core::CloudSyncBackupInfo, nyaterm_core::CloudSyncError> {
+        options: &zzclawterm_core::LocalCloudSyncOptions,
+        snapshot: &zzclawterm_core::RawPortableSnapshot,
+    ) -> Result<zzclawterm_core::CloudSyncBackupInfo, zzclawterm_core::CloudSyncError> {
         let config_dir = options.config_dir.clone();
         let snapshot = snapshot.clone();
         let snapshot_password = options.master_password.clone();
-        let database_path = config_dir.join("nyaterm.redb");
+        let database_path = config_dir.join("zzclawterm.redb");
         let safety_backup_path = cloud_store_response(self.request(
             0,
             store_mutation(StoreDomain::CloudSync, move |store| {
@@ -851,7 +851,7 @@ impl nyaterm_core::CloudLocalStore for StoreBlockingClient {
                 Ok(backup)
             }),
         ))?;
-        Ok(nyaterm_core::CloudSyncBackupInfo {
+        Ok(zzclawterm_core::CloudSyncBackupInfo {
             database_path,
             safety_backup_path,
         })
@@ -859,11 +859,11 @@ impl nyaterm_core::CloudLocalStore for StoreBlockingClient {
 
     fn apply_sync_snapshot_checked(
         &self,
-        options: &nyaterm_core::LocalCloudSyncOptions,
-        snapshot: &nyaterm_core::RawPortableSnapshot,
+        options: &zzclawterm_core::LocalCloudSyncOptions,
+        snapshot: &zzclawterm_core::RawPortableSnapshot,
         expected_content_hash: &str,
         mut state: CloudSyncState,
-    ) -> Result<(nyaterm_core::CloudSyncBackupInfo, CloudSyncState), nyaterm_core::CloudSyncError>
+    ) -> Result<(zzclawterm_core::CloudSyncBackupInfo, CloudSyncState), zzclawterm_core::CloudSyncError>
     {
         let options = options.clone();
         let snapshot = snapshot.clone();
@@ -892,7 +892,7 @@ impl nyaterm_core::CloudLocalStore for StoreBlockingClient {
                 store.save_cloud_sync_state(&state)?;
                 LoadBootstrap.load(store)?;
                 Ok((
-                    nyaterm_core::CloudSyncBackupInfo {
+                    zzclawterm_core::CloudSyncBackupInfo {
                         database_path: store.db_path().to_path_buf(),
                         safety_backup_path: backup,
                     },
@@ -904,8 +904,8 @@ impl nyaterm_core::CloudLocalStore for StoreBlockingClient {
 
     fn persist_cloud_sync_state(
         &self,
-        state: &nyaterm_core::CloudSyncState,
-    ) -> Result<(), nyaterm_core::CloudSyncError> {
+        state: &zzclawterm_core::CloudSyncState,
+    ) -> Result<(), zzclawterm_core::CloudSyncError> {
         let state = state.clone();
         cloud_store_response(self.request(
             0,
@@ -918,7 +918,7 @@ impl nyaterm_core::CloudLocalStore for StoreBlockingClient {
     fn verify_master_password(
         &self,
         master_password: &str,
-    ) -> Result<Option<bool>, nyaterm_core::CloudSyncError> {
+    ) -> Result<Option<bool>, zzclawterm_core::CloudSyncError> {
         let master_password = master_password.to_string();
         // Decrypting the stored master password does not use the master password
         // itself, so this is a real check of the candidate. A store with no
@@ -927,21 +927,21 @@ impl nyaterm_core::CloudLocalStore for StoreBlockingClient {
             .request_fn(StoreDomain::Security, move |store| {
                 store.master_password_matches(&master_password)
             })
-            .map_err(|error| nyaterm_core::CloudSyncError::LocalStore(error.to_string()))?;
+            .map_err(|error| zzclawterm_core::CloudSyncError::LocalStore(error.to_string()))?;
         Ok(matches)
     }
 }
 
 fn cloud_store_response<T>(
     response: Result<StoreEvent<T>, StoreSubmitError>,
-) -> Result<T, nyaterm_core::CloudSyncError> {
+) -> Result<T, zzclawterm_core::CloudSyncError> {
     let event =
-        response.map_err(|error| nyaterm_core::CloudSyncError::LocalStore(error.to_string()))?;
+        response.map_err(|error| zzclawterm_core::CloudSyncError::LocalStore(error.to_string()))?;
     event.outcome.map_err(|error| {
         if error.category() == "sync_local_changed" {
-            return nyaterm_core::CloudSyncError::LocalChangedDuringSync;
+            return zzclawterm_core::CloudSyncError::LocalChangedDuringSync;
         }
-        nyaterm_core::CloudSyncError::LocalStore(format!(
+        zzclawterm_core::CloudSyncError::LocalStore(format!(
             "{}: {}",
             error.category(),
             error.user_message()
@@ -1152,11 +1152,11 @@ fn aggregate_barrier_failures(
 #[derive(Clone)]
 pub struct BootstrapSnapshot {
     pub notes_editor_preferences:
-        nyaterm_core::models::notes::editor_preferences::NotesEditorPreferences,
+        zzclawterm_core::models::notes::editor_preferences::NotesEditorPreferences,
     pub database_path: PathBuf,
     pub connections: Vec<SavedConnection>,
     pub skipped_connections: usize,
-    pub custom_icons: Vec<nyaterm_core::models::sessions::ConnectionCustomIcon>,
+    pub custom_icons: Vec<zzclawterm_core::models::sessions::ConnectionCustomIcon>,
     pub connection_groups: Vec<Group>,
     pub ssh_keys: Vec<SshKey>,
     pub otp_entries: Vec<OtpEntry>,
@@ -1179,7 +1179,7 @@ pub struct BootstrapSnapshot {
     pub ai_session_count: usize,
     pub ai_message_count: usize,
     pub ai_audit_count: usize,
-    pub open_tabs: Vec<nyaterm_core::RestorableOpenTab>,
+    pub open_tabs: Vec<zzclawterm_core::RestorableOpenTab>,
     pub workspace_restore: WorkspaceRestoreManifest,
     pub device_windows: DeviceWindowManifest,
 }
@@ -1408,11 +1408,11 @@ mod tests {
         store_request,
     };
     use futures::{FutureExt as _, StreamExt as _};
-    use nyaterm_core::{MainWindowBounds, MainWindowState};
+    use zzclawterm_core::{MainWindowBounds, MainWindowState};
     use std::time::Instant;
 
-    fn temp_dir(label: &str) -> nyaterm_core::test_support::TestTempDir {
-        nyaterm_core::test_support::TestTempDir::new(&format!("nyaterm-store-runtime-{label}"))
+    fn temp_dir(label: &str) -> zzclawterm_core::test_support::TestTempDir {
+        zzclawterm_core::test_support::TestTempDir::new(&format!("zzclawterm-store-runtime-{label}"))
     }
 
     fn fixture_outcome(success: bool) -> Result<(), crate::StorageError> {
@@ -1439,7 +1439,7 @@ mod tests {
                 StoreDomain::CloudSync,
                 |_| -> Result<(), crate::StorageError> {
                     Err(crate::StorageError::PortableSnapshot(
-                        nyaterm_core::PortableSnapshotError::LocalReplicaPayloadTooLarge {
+                        zzclawterm_core::PortableSnapshotError::LocalReplicaPayloadTooLarge {
                             limit_bytes: 42,
                         },
                     ))
@@ -1662,7 +1662,7 @@ mod tests {
 
     #[test]
     fn cloud_apply_checks_local_content_and_persists_the_applied_baseline_in_one_job() {
-        use nyaterm_core::cloud_sync::{
+        use zzclawterm_core::cloud_sync::{
             CloudLocalStore, CloudSyncError, CloudSyncState, LocalCloudSyncOptions,
         };
 
@@ -1803,7 +1803,7 @@ mod tests {
         assert_eq!(runtime.sync_mutation_generation(), 0);
         client
             .request_mutation_fn(StoreDomain::Connections, |store| {
-                store.replace_sessions(&nyaterm_core::SessionsConfig::default())
+                store.replace_sessions(&zzclawterm_core::SessionsConfig::default())
             })
             .expect("replace sessions");
         assert_eq!(runtime.sync_mutation_generation(), 1);
@@ -1827,7 +1827,7 @@ mod tests {
 
     #[test]
     fn credential_generation_tracks_vault_writes_but_not_hotp_consumption() {
-        use nyaterm_core::models::credentials::{OtpEntry, SavedCredential, SavedPassword};
+        use zzclawterm_core::models::credentials::{OtpEntry, SavedCredential, SavedPassword};
         use serde_json::json;
 
         let dir = temp_dir("credential-generation");

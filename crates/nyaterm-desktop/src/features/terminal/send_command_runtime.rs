@@ -7,7 +7,7 @@ use std::sync::atomic::Ordering;
 use std::time::Duration;
 
 use gpui::{Context, KeyDownEvent};
-use nyaterm_transport::SessionKind;
+use zzclawterm_transport::SessionKind;
 
 use crate::features::NyaTermApp;
 use crate::send_command::{
@@ -341,7 +341,7 @@ impl NyaTermApp {
     pub(in crate::features) fn send_command_session_supported(&self, id: &str) -> bool {
         self.session.metadata(id).is_some_and(|metadata| {
             metadata.ssh_runtime_mode()
-                != Some(nyaterm_core::models::ssh_runtime::SshRuntimeMode::Sftp)
+                != Some(zzclawterm_core::models::ssh_runtime::SshRuntimeMode::Sftp)
         }) && self
             .session
             .session_info(id)
@@ -438,12 +438,12 @@ impl NyaTermApp {
     pub(in crate::features) fn send_command_target_statistics(
         &self,
         cx: &gpui::App,
-    ) -> Result<nyaterm_core::send_command::SendCommandStatistics, String> {
+    ) -> Result<zzclawterm_core::send_command::SendCommandStatistics, String> {
         let ids = self.send_command_target_session_ids();
         if ids.is_empty() {
             return self.send_command.payload_statistics(None, cx);
         }
-        let mut total = nyaterm_core::send_command::SendCommandStatistics { units: 0, bytes: 0 };
+        let mut total = zzclawterm_core::send_command::SendCommandStatistics { units: 0, bytes: 0 };
         for id in ids {
             let kind = self.session.session_info(&id).map(|session| session.kind);
             let stats = self.send_command.payload_statistics(kind, cx)?;

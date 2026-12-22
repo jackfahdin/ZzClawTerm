@@ -1,8 +1,8 @@
 use crate::features::NyaTermApp;
 use crate::features::remote_desktop::runtime::input::{display_transform, logical_point};
 use crate::models::SessionLaunchConfig;
-use nyaterm_remote_desktop::spice::protocol::{SpiceControl, SpiceInput, SpiceMouseMode};
-use nyaterm_remote_desktop::{
+use zzclawterm_remote_desktop::spice::protocol::{SpiceControl, SpiceInput, SpiceMouseMode};
+use zzclawterm_remote_desktop::{
     DisplayScaleMode, RdpInputEvent, RemoteDesktopViewState, RemotePoint, RemotePointerButton,
     RemoteWheelAxis,
 };
@@ -197,8 +197,8 @@ fn spice_key(key: RdpInputEvent) -> Option<SpiceInput> {
 #[cfg(test)]
 mod tests {
     use super::spice_key;
-    use nyaterm_remote_desktop::RdpInputEvent;
-    use nyaterm_remote_desktop::spice::protocol::SpiceInput;
+    use zzclawterm_remote_desktop::RdpInputEvent;
+    use zzclawterm_remote_desktop::spice::protocol::SpiceInput;
 
     #[test]
     fn extended_physical_keys_use_spice_scan_code_prefix_on_both_edges() {

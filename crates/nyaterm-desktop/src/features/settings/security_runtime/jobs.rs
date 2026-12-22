@@ -1,9 +1,9 @@
-use nyaterm_core::{
+use zzclawterm_core::{
     DecryptedOtpEntry, DecryptedSavedCredential, DecryptedSavedPassword, DecryptedSshKey, OtpEntry,
     SavedCredential, SavedPassword, SshKey,
 };
-use nyaterm_store::KnownHostEntry;
-use nyaterm_store::{StoreBlockingClient, StoreClientError, StoreDomain};
+use zzclawterm_store::KnownHostEntry;
+use zzclawterm_store::{StoreBlockingClient, StoreClientError, StoreDomain};
 
 use crate::features::settings::SecurityCatalogState;
 
@@ -34,8 +34,8 @@ impl SecurityStoreProxy {
     fn request<T>(
         &self,
         operation: impl FnOnce(
-            &nyaterm_store::ConnectionStore,
-        ) -> Result<T, nyaterm_store::StorageError>
+            &zzclawterm_store::ConnectionStore,
+        ) -> Result<T, zzclawterm_store::StorageError>
         + Send
         + 'static,
     ) -> Result<T, StoreClientError>
@@ -48,8 +48,8 @@ impl SecurityStoreProxy {
     fn mutate<T>(
         &self,
         operation: impl FnOnce(
-            &nyaterm_store::ConnectionStore,
-        ) -> Result<T, nyaterm_store::StorageError>
+            &zzclawterm_store::ConnectionStore,
+        ) -> Result<T, zzclawterm_store::StorageError>
         + Send
         + 'static,
     ) -> Result<T, StoreClientError>
@@ -130,7 +130,7 @@ impl SecurityStoreProxy {
     pub(super) fn save_password_with_update(
         &self,
         entry: SavedPassword,
-        update: nyaterm_core::models::credentials::PasswordUpdate,
+        update: zzclawterm_core::models::credentials::PasswordUpdate,
     ) -> Result<String, StoreClientError> {
         self.mutate(move |store| store.save_password_with_update(entry, update))
     }
@@ -158,7 +158,7 @@ impl SecurityStoreProxy {
     pub(super) fn save_credential_with_update(
         &self,
         entry: SavedCredential,
-        update: nyaterm_core::models::credentials::PasswordUpdate,
+        update: zzclawterm_core::models::credentials::PasswordUpdate,
     ) -> Result<String, StoreClientError> {
         self.mutate(move |store| store.save_credential_with_update(entry, update))
     }
@@ -173,7 +173,7 @@ impl SecurityStoreProxy {
 
     pub(super) fn load_decrypted_credential_candidate(
         &self,
-        key: &nyaterm_core::models::credentials::CredentialCandidateKey,
+        key: &zzclawterm_core::models::credentials::CredentialCandidateKey,
     ) -> Result<Option<DecryptedSavedCredential>, StoreClientError> {
         let key = key.clone();
         self.request(move |store| store.load_decrypted_credential_candidate(&key))

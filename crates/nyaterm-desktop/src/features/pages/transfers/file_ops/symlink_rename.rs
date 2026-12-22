@@ -5,11 +5,11 @@ use crate::models::{
     TransferJobStatus, TransferNewSymlinkState, TransferRenameState, TransferSymlinkField,
 };
 use gpui::{Context, KeyDownEvent, Window};
-use nyaterm_files::file_browser::{
+use zzclawterm_files::file_browser::{
     FileBrowserBackendKind, file_browser_join, file_browser_name, file_browser_parent,
     file_browser_path_is_root,
 };
-use nyaterm_files::sftp::RemoteFilePath;
+use zzclawterm_files::sftp::RemoteFilePath;
 use rust_i18n::t;
 
 fn rename_selection_end(name: &str, is_directory: bool) -> usize {
@@ -234,7 +234,7 @@ impl NyaTermApp {
             .active_file_browser_backend()
             .unwrap_or(FileBrowserBackendKind::Remote);
         let entry = if self.settings.summary().ui_file_explorer_view_mode
-            == nyaterm_core::TransferBrowserViewMode::Tree
+            == zzclawterm_core::TransferBrowserViewMode::Tree
         {
             self.selected_transfer_entries()
                 .into_iter()
@@ -285,7 +285,7 @@ impl NyaTermApp {
 
     fn open_transfer_rename_for_entry(
         &mut self,
-        entry: nyaterm_files::sftp::SftpFileEntry,
+        entry: zzclawterm_files::sftp::SftpFileEntry,
         cx: &mut Context<Self>,
     ) -> bool {
         let opened = self.open_transfer_rename_for_path(entry.path.clone(), cx);

@@ -1,7 +1,7 @@
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 
-use nyaterm_terminal::local_progress::{LocalProgressCommand, LocalProgressFrame};
+use zzclawterm_terminal::local_progress::{LocalProgressCommand, LocalProgressFrame};
 
 use crate::features::NyaTermApp;
 use crate::features::pages::transfers::format_browser_file_size;

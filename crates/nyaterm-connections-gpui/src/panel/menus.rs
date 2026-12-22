@@ -1,7 +1,7 @@
 //! Menu presentation with frozen targets. The host revalidates them on activation.
 use gpui::{App, ClickEvent, Window};
-use nyaterm_core::{ConnectionType, Group, SavedConnection};
-use nyaterm_ui::NyaMenuItem;
+use zzclawterm_core::{ConnectionType, Group, SavedConnection};
+use zzclawterm_ui::NyaMenuItem;
 use rust_i18n::t;
 use std::rc::Rc;
 
@@ -334,7 +334,7 @@ impl ConnectionMenus {
 mod tests {
     use crate::panel::menus::{ConnectionMenuAction, ConnectionMenus};
     use gpui::{Context, IntoElement, Render, TestAppContext, Window, div};
-    use nyaterm_core::SavedConnection;
+    use zzclawterm_core::SavedConnection;
     use std::{cell::RefCell, rc::Rc};
 
     fn connection(kind: &str, sftp: bool) -> SavedConnection {

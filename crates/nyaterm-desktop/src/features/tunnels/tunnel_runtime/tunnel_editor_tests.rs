@@ -3,11 +3,11 @@ use std::time::{Duration, Instant};
 use gpui::{
     AppContext as _, Context, Modifiers, Render, TestAppContext, VisualTestContext, Window, div,
 };
-use nyaterm_core::models::network::TunnelConfig;
-use nyaterm_store::{
+use zzclawterm_core::models::network::TunnelConfig;
+use zzclawterm_store::{
     StoreBlockingClient, StoreConfig, StoreDomain, StoreRuntime, store_mutation, store_request,
 };
-use nyaterm_ui::{NyaDialogWindowExt as _, nya_root};
+use zzclawterm_ui::{NyaDialogWindowExt as _, nya_root};
 
 use crate::features::test_support::app_with_visible_local_session;
 use crate::test_support::{TestAppCleanup, TestConfigDir};
@@ -40,7 +40,7 @@ fn saved_tunnels(store: &StoreBlockingClient) -> Vec<TunnelConfig> {
 
 #[test]
 fn tunnel_copy_dialog_cancels_reseeds_and_saves_independent_closed_profiles() {
-    let root = TestConfigDir::new("nyaterm-tunnel-copy-dialog");
+    let root = TestConfigDir::new("zzclawterm-tunnel-copy-dialog");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "tunnel-copy");
@@ -168,7 +168,7 @@ fn tunnel_copy_dialog_cancels_reseeds_and_saves_independent_closed_profiles() {
 
 #[test]
 fn tunnel_copy_save_rejection_keeps_draft_and_existing_catalog() {
-    let root = TestConfigDir::new("nyaterm-tunnel-copy-rejected");
+    let root = TestConfigDir::new("zzclawterm-tunnel-copy-rejected");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "tunnel-copy");

@@ -10,7 +10,7 @@ use crate::features::FontCatalogState;
 use crate::features::settings::catalog::{SettingsMasterPasswordState, StoreStatus};
 use crate::models::KeywordHighlightEditorField;
 use gpui::FocusHandle;
-use nyaterm_core::{AppSettingsSummary, KeywordHighlightConfig};
+use zzclawterm_core::{AppSettingsSummary, KeywordHighlightConfig};
 use std::collections::HashMap;
 
 mod appearance;
@@ -34,7 +34,7 @@ pub(in crate::features) use workspace_layout::{
 };
 
 pub(in crate::features) struct SettingsFeatureState {
-    /// Compatibility-sensitive values loaded and persisted through `nyaterm-core`.
+    /// Compatibility-sensitive values loaded and persisted through `zzclawterm-core`.
     summary: AppSettingsSummary,
     keyword_config: KeywordHighlightConfig,
     keyword_persistence_dirty: bool,
@@ -58,7 +58,7 @@ pub(in crate::features) struct SettingsFeatureFocus {
 
 pub(in crate::features) struct SettingsFeatureInit {
     pub summary: AppSettingsSummary,
-    pub system_appearance: nyaterm_core::themes::appearance::SystemAppearance,
+    pub system_appearance: zzclawterm_core::themes::appearance::SystemAppearance,
     pub keyword_config: KeywordHighlightConfig,
     pub store_path: String,
     pub store_message: String,
@@ -128,10 +128,10 @@ impl SettingsFeatureState {
         crate::i18n::apply_locale(&summary.language);
         let master_password = SettingsMasterPasswordState::new(summary.has_master_password);
         let effective =
-            nyaterm_core::themes::appearance::effective_theme_id(&summary, system_appearance);
-        let palette = nyaterm_ui::resolve_theme_palette(effective, &summary.custom_themes);
+            zzclawterm_core::themes::appearance::effective_theme_id(&summary, system_appearance);
+        let palette = zzclawterm_ui::resolve_theme_palette(effective, &summary.custom_themes);
         let terminal_palette = Self::resolve_terminal_palette(&summary, effective);
-        let theme_options = nyaterm_ui::available_themes(&summary.custom_themes).into();
+        let theme_options = zzclawterm_ui::available_themes(&summary.custom_themes).into();
         let theme_diagnostics = summary.custom_themes.diagnostics().into();
         Self {
             summary,

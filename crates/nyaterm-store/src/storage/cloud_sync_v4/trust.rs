@@ -1,6 +1,6 @@
 use std::collections::BTreeMap;
 
-use nyaterm_core::sync_schema::{SyncProjection, SyncValues, apply_record, project_record};
+use zzclawterm_core::sync_schema::{SyncProjection, SyncValues, apply_record, project_record};
 use redb::{ReadableDatabase, ReadableTable, TableDefinition};
 use serde_json::{Value, json};
 
@@ -22,7 +22,7 @@ const CATEGORIES: &[TrustCategory] = &[
 ];
 
 pub(super) fn legacy_projection(
-    snapshot: &nyaterm_core::RawPortableSnapshot,
+    snapshot: &zzclawterm_core::RawPortableSnapshot,
 ) -> Result<SyncProjection, StorageError> {
     let mut projection = SyncProjection::default();
     if let Some(raw) = snapshot.entities.get("known_hosts") {
@@ -40,7 +40,7 @@ pub(super) fn legacy_projection(
     if let Some(raw) = snapshot.entities.get("vnc_known_hosts") {
         let values: Vec<Value> = serde_json::from_str(raw)?;
         for value in values {
-            let record: nyaterm_core::vnc_known_hosts::VncKnownHostRecord =
+            let record: zzclawterm_core::vnc_known_hosts::VncKnownHostRecord =
                 serde_json::from_value(value.clone())?;
             let id = crate::storage::vnc_known_hosts::key(&record.host, record.port);
             validate("vnc_known_host", &id, &value)?;
@@ -65,7 +65,7 @@ fn validate(kind: &str, id: &str, value: &Value) -> Result<Value, StorageError> 
         value["created_at_ms"] = json!(current_time_ms());
     }
     value["updated_at_ms"] = json!(current_time_ms());
-    let record: nyaterm_core::vnc_known_hosts::VncKnownHostRecord =
+    let record: zzclawterm_core::vnc_known_hosts::VncKnownHostRecord =
         serde_json::from_value(value.clone())?;
     crate::storage::vnc_known_hosts::validate_record(&record)?;
     if crate::storage::vnc_known_hosts::key(&record.host, record.port) != id {

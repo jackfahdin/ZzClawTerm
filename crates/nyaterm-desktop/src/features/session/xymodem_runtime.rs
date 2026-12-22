@@ -2,9 +2,9 @@ use super::transfer_wire::TransferWire;
 use crate::features::NyaTermApp;
 use crate::models::{TransferJobKind, TransferJobState, TransferJobStatus};
 use gpui::{Context, PathPromptOptions, SharedString, Window};
-use nyaterm_files::sftp_transfer_types::SftpTransferProgress;
-use nyaterm_transport::SessionKind;
-use nyaterm_transport::xymodem::{
+use zzclawterm_files::sftp_transfer_types::SftpTransferProgress;
+use zzclawterm_transport::SessionKind;
+use zzclawterm_transport::xymodem::{
     XymodemAction, XymodemError, XymodemOptions, XymodemProgress, XymodemProtocol, XymodemSender,
 };
 use rust_i18n::t;
@@ -57,7 +57,7 @@ impl XymodemWorker {
         let (command_tx, command_rx) = mpsc::channel();
         let (event_tx, event_rx) = mpsc::sync_channel(64);
         let worker = thread::Builder::new()
-            .name("nyaterm-xymodem-upload".into())
+            .name("zzclawterm-xymodem-upload".into())
             .spawn(move || {
                 let mut sender =
                     match XymodemSender::from_paths(protocol, &files, XymodemOptions::default()) {
@@ -216,7 +216,7 @@ impl NyaTermApp {
         cx: &mut Context<Self>,
     ) {
         use gpui::{IntoElement as _, ParentElement as _, Styled as _, div};
-        use nyaterm_ui::{NyaButton, NyaButtonVariant, NyaDialogWindowExt as _};
+        use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaDialogWindowExt as _};
         let x_files = files.clone();
         let y_files = files.clone();
         let z_files = files;
@@ -575,12 +575,12 @@ fn xymodem_job_failure(error: XymodemError) -> XymodemJobFailure {
 mod tests {
     use super::{XymodemWorker, xymodem_job_failure};
     use crate::test_support::TestConfigDir;
-    use nyaterm_transport::xymodem::{XymodemError, XymodemProtocol};
+    use zzclawterm_transport::xymodem::{XymodemError, XymodemProtocol};
     use std::fs;
 
     #[test]
     fn protocol_worker_can_stop_and_restart_without_retaining_file_handles() {
-        let temp = TestConfigDir::new("nyaterm-xymodem-worker-test");
+        let temp = TestConfigDir::new("zzclawterm-xymodem-worker-test");
         fs::create_dir(temp.path()).expect("create worker test directory");
         let path = temp.path().join("upload.bin");
         fs::write(&path, b"upload").expect("write worker test file");

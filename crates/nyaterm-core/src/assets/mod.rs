@@ -8,7 +8,7 @@
 //!
 //! It owns no GPUI or transport types. Monitoring snapshots reach these
 //! functions through the small, transport-neutral input structs in
-//! [`snapshot`]; the desktop layer adapts `nyaterm-transport` values into them.
+//! [`snapshot`]; the desktop layer adapts `zzclawterm-transport` values into them.
 
 mod formatters;
 mod groups;

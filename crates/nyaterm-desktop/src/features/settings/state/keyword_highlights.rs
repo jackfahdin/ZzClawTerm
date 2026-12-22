@@ -4,8 +4,8 @@ use super::SettingsFeatureState;
 use crate::models::KeywordHighlightEditorField;
 use crate::models::KeywordMatchOption;
 use gpui::FocusHandle;
-use nyaterm_core::regex_engine::RegexEnginePolicy;
-use nyaterm_core::{KeywordHighlightConfig, KeywordHighlightRule};
+use zzclawterm_core::regex_engine::RegexEnginePolicy;
+use zzclawterm_core::{KeywordHighlightConfig, KeywordHighlightRule};
 
 pub(super) struct KeywordHighlightSettingsState {
     pub(super) expanded_id: Option<String>,

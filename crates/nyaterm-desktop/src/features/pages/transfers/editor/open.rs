@@ -7,9 +7,9 @@ use crate::models::{
     TransferJobResult, TransferJobState, TransferJobStatus, TransferUnknownFileState,
 };
 use gpui::{Context, Window};
-use nyaterm_core::AiCustomActionConfig;
-use nyaterm_files::remote_file::RemoteTextGeneration;
-use nyaterm_files::sftp::{
+use zzclawterm_core::AiCustomActionConfig;
+use zzclawterm_files::remote_file::RemoteTextGeneration;
+use zzclawterm_files::sftp::{
     SFTP_TRANSFER_CANCELLED, SftpFileEntry, SftpFileType, SftpTransferControl,
 };
 use std::path::Path;
@@ -288,7 +288,7 @@ impl NyaTermApp {
         {
             let tab_id = document.id.clone();
             let status = format!("remote text file already open: {}", entry.path);
-            if document.display == nyaterm_core::InternalEditorDisplay::Window {
+            if document.display == zzclawterm_core::InternalEditorDisplay::Window {
                 self.transfer.activate_editor_tab(&tab_id);
                 self.open_remote_file_editor_window(cx);
             } else {
@@ -351,7 +351,7 @@ impl NyaTermApp {
         self.shell
             .set_status(format!("opening remote text file {}", entry.path));
         if self.settings.summary().transfer_internal_editor_display
-            == nyaterm_core::InternalEditorDisplay::Window
+            == zzclawterm_core::InternalEditorDisplay::Window
         {
             self.open_remote_file_editor_window(cx);
         } else {
@@ -553,7 +553,7 @@ impl NyaTermApp {
                             .map_err(|error| error.to_string())
                     },
                     |local_path| {
-                        let baseline = nyaterm_files::local_revision::read_local_file_version(
+                        let baseline = zzclawterm_files::local_revision::read_local_file_version(
                             local_path,
                             || control.is_cancelled(),
                         )
@@ -616,7 +616,7 @@ mod tests {
     use crate::features::pages::transfers::editor::workspace::{
         ExternalEditTestCleanup, prepare_external_edit_workspace,
     };
-    use nyaterm_files::sftp::{SFTP_TRANSFER_CANCELLED, SftpTransferControl};
+    use zzclawterm_files::sftp::{SFTP_TRANSFER_CANCELLED, SftpTransferControl};
     use std::cell::Cell;
 
     #[test]

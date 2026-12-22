@@ -28,13 +28,13 @@ def spice_probe(application):
         environment.pop(name, None)
     subprocess.run([sys.executable, str(scripts / "ci/probe_spice_runtime.py"), str(root / "spice")],
                    check=True, timeout=60, env=environment)
-    protocol_source = scripts.parent / "crates/nyaterm-remote-desktop/src/spice/protocol.rs"
+    protocol_source = scripts.parent / "crates/zzclawterm-remote-desktop/src/spice/protocol.rs"
     protocol = int(re.search(r"pub const SPICE_PROTOCOL_VERSION: u16 = (\d+);",
                             protocol_source.read_text(encoding="utf-8"))[1])
     def packet(value):
         data = json.dumps(value).encode()
         return b"\x01" + struct.pack("<I", len(data)) + data
-    result = subprocess.run([str(root / "nyaterm-spice-helper")],
+    result = subprocess.run([str(root / "zzclawterm-spice-helper")],
                             input=packet({"kind": "hello", "version": protocol})
                             + packet({"kind": "ping", "sequence": 42})
                             + packet({"kind": "disconnect"}), stdout=subprocess.PIPE,
@@ -73,7 +73,7 @@ def android_probe(application):
     environment.pop("LD_LIBRARY_PATH", None)
     subprocess.run([str(root / "adb/adb"), "version"], check=True, timeout=10, env=environment,
                    stdout=subprocess.DEVNULL)
-    probe_android_helper(root / "nyaterm-android-helper", environment)
+    probe_android_helper(root / "zzclawterm-android-helper", environment)
 
 
 def probe_android_helper(helper, environment):
@@ -117,7 +117,7 @@ def probe_android_helper(helper, environment):
             raise RuntimeError("invalid Android helper control length")
         packets.append(json.loads(data[5:5 + length]))
         data = data[5 + length:]
-    protocol_source = Path(__file__).resolve().parents[3] / "crates/nyaterm-android/src/ipc.rs"
+    protocol_source = Path(__file__).resolve().parents[3] / "crates/zzclawterm-android/src/ipc.rs"
     protocol = int(re.search(r"pub const PROTOCOL_VERSION: u32 = (\d+);", protocol_source.read_text(encoding="utf-8"))[1])
     if (len(packets) < 2 or packets[0].get("type") != "hello"
             or packets[0].get("protocol") != protocol or packets[-1].get("type") != "disconnected"
@@ -138,7 +138,7 @@ def main():
         # Only extract our just-created archive; this is not an untrusted archive importer.
         with tarfile.open(archives[0]) as archive:
             archive.extractall(directory)
-        application = next(Path(directory).glob("*/nyaterm"))
+        application = next(Path(directory).glob("*/zzclawterm"))
         debs = list(dist.glob("NyaTerm_*_linux_{}_glibc231.deb".format(arch.artifact)))
         if debs:
             if len(debs) != 1:
@@ -148,12 +148,12 @@ def main():
                 raise RuntimeError("compatibility DEB architecture does not match the smoke host")
             installed = Path(directory) / "installed"
             subprocess.run(["dpkg-deb", "--extract", str(debs[0]), str(installed)], check=True)
-            if not (installed / "opt/nyaterm-compat/nyaterm").is_file():
+            if not (installed / "opt/zzclawterm-compat/zzclawterm").is_file():
                 raise RuntimeError("compatibility DEB is missing the application")
         (output / "android-runtime.txt").write_text("NOT RUN: Android is an independently installed native component.\n")
         (output / "spice-runtime.txt").write_text("NOT RUN: SPICE is an independently installed native component.\n")
         with (output / "application.log").open("w") as log:
-            launcher = application.with_name("start-nyaterm.sh")
+            launcher = application.with_name("start-zzclawterm.sh")
             process = subprocess.Popen(["dbus-run-session", "--", str(launcher), "--software"],
                                        stdout=log, stderr=log, start_new_session=True,
                                        env=dict(os.environ, RUST_LOG="info"))
@@ -165,7 +165,7 @@ def main():
                     tree = subprocess.check_output(["xwininfo", "-root", "-tree"], text=True)
                     window = re.search(r'(0x[0-9a-f]+) "NyaTerm(?: Preview)?".*?1280x800', tree)
                     if window:
-                        wm_class = re.search(r'\("(nyaterm(?:-preview)?)" "(NyaTerm(?: Preview)?)"\)', window[0])
+                        wm_class = re.search(r'\("(zzclawterm(?:-preview)?)" "(NyaTerm(?: Preview)?)"\)', window[0])
                         if not wm_class:
                             # GPUI maps the native window before constructing the
                             # root view, where the X11 class is installed.

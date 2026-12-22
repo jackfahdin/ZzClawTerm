@@ -2,7 +2,7 @@ use std::net::{Shutdown, SocketAddr};
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
-use nyaterm_core::character_encoding::CharacterEncoding;
+use zzclawterm_core::character_encoding::CharacterEncoding;
 use suppaftp::native_tls::{Protocol, TlsConnector};
 use suppaftp::types::{FileType, FormatControl, Mode};
 use suppaftp::{NativeTlsConnector, NativeTlsFtpStream, Status, TransferStream};

@@ -4,11 +4,11 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use gpui::{App, Entity};
-use nyaterm_core::command_draft::{DraftOrigin, DraftProvenance};
-use nyaterm_core::hex_document::{HexCopyFormat, format_hex};
-use nyaterm_core::send_command::{SendCommandStatistics, TextSendStatistics};
-use nyaterm_transport::SessionKind;
-use nyaterm_ui::hex_editor::NyaHexEditorState;
+use zzclawterm_core::command_draft::{DraftOrigin, DraftProvenance};
+use zzclawterm_core::hex_document::{HexCopyFormat, format_hex};
+use zzclawterm_core::send_command::{SendCommandStatistics, TextSendStatistics};
+use zzclawterm_transport::SessionKind;
+use zzclawterm_ui::hex_editor::NyaHexEditorState;
 
 #[cfg(test)]
 use crate::send_command::SendCommandControlFocus;
@@ -81,7 +81,7 @@ impl SendCommandComposerState {
         mode: SendCommandMode,
         ending: SendCommandLineEnding,
     ) -> SendCommandStatistics {
-        use nyaterm_core::send_command::{SendCommandPlan, TextInterpretation};
+        use zzclawterm_core::send_command::{SendCommandPlan, TextInterpretation};
 
         // Mixed serial and shell targets can use different endings in the same frame.
         let mut cache = self.script_statistics.borrow_mut();
@@ -390,7 +390,7 @@ impl SendCommandFeatureState {
     }
 
     fn validate_for_send(&self, cx: &App) -> Result<(), String> {
-        if nyaterm_core::send_command::parse_interval_ms(&self.active().options.interval_input)
+        if zzclawterm_core::send_command::parse_interval_ms(&self.active().options.interval_input)
             .is_none()
         {
             return Err(rust_i18n::t!("quickCommands.errorSegmentedIntervalInvalid").to_string());
@@ -448,11 +448,11 @@ impl SendCommandFeatureState {
         draft: &str,
         session_kind: Option<SessionKind>,
         cx: &App,
-    ) -> Result<nyaterm_core::send_command::SendCommandPlan, String> {
+    ) -> Result<zzclawterm_core::send_command::SendCommandPlan, String> {
         self.validate_for_send(cx)?;
-        use nyaterm_core::send_command::{SendCommandPlan, TextInterpretation};
+        use zzclawterm_core::send_command::{SendCommandPlan, TextInterpretation};
         let interval = std::time::Duration::from_millis(
-            nyaterm_core::send_command::parse_interval_ms(&self.active().options.interval_input)
+            zzclawterm_core::send_command::parse_interval_ms(&self.active().options.interval_input)
                 .expect("validated interval"),
         );
         match self.active().options.data_type {
@@ -789,7 +789,7 @@ impl SendCommandOptionsState {
     }
 
     fn sync_interval_input(&mut self) {
-        self.interval_input = nyaterm_core::send_command::format_interval_ms(self.interval_ms);
+        self.interval_input = zzclawterm_core::send_command::format_interval_ms(self.interval_ms);
     }
 
     fn count_label(&self) -> String {
@@ -799,7 +799,7 @@ impl SendCommandOptionsState {
     }
 
     fn apply_interval_input(&mut self, live: bool) {
-        if let Some(interval) = nyaterm_core::send_command::parse_interval_ms(&self.interval_input)
+        if let Some(interval) = zzclawterm_core::send_command::parse_interval_ms(&self.interval_input)
         {
             self.interval_ms = interval;
         } else if !live {

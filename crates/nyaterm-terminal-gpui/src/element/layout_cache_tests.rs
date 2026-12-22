@@ -3,12 +3,12 @@ use std::hash::Hasher;
 use std::sync::Arc;
 
 use gpui::{Bounds, ShapedLine, SharedString, font, point, px, rgb, size};
-use nyaterm_core::{KeywordHighlightScope, ResolvedKeywordHighlightRule};
-use nyaterm_terminal::selection::{
+use zzclawterm_core::{KeywordHighlightScope, ResolvedKeywordHighlightRule};
+use zzclawterm_terminal::selection::{
     TerminalBufferCellPos, TerminalCellSide, TerminalSelection, TerminalSelectionEndpoint,
     selected_row_text,
 };
-use nyaterm_terminal::{ShellInputLineKind, TerminalScreen, TerminalSnapshot};
+use zzclawterm_terminal::{ShellInputLineKind, TerminalScreen, TerminalSnapshot};
 
 use super::{
     NyaTerminalElement, NyaTerminalLayoutCache, TERMINAL_LAYOUT_CACHE_ROW_CAP,
@@ -41,7 +41,7 @@ use crate::types::{TerminalHighlightSpan, TerminalPaintGeometry};
 fn edit_snapshot_row(
     snapshot: &mut TerminalSnapshot,
     row: usize,
-    edit: impl FnOnce(&mut nyaterm_terminal::TerminalSnapshotRow),
+    edit: impl FnOnce(&mut zzclawterm_terminal::TerminalSnapshotRow),
 ) {
     let rows = Arc::make_mut(&mut snapshot.row_data);
     edit(Arc::make_mut(&mut rows[row]));
@@ -49,12 +49,12 @@ fn edit_snapshot_row(
 
 #[test]
 fn current_keyword_layout_key_changes_when_osc133_changes_identical_text() {
-    let palette = nyaterm_ui::theme_palette("github-dark");
+    let palette = zzclawterm_ui::theme_palette("github-dark");
     let highlighter = compile_terminal_keyword_highlighter(
-        &nyaterm_core::get_builtin_keyword_rules(true),
+        &zzclawterm_core::get_builtin_keyword_rules(true),
         crate::keywords::TerminalKeywordHighlightConfig {
             line_roles: true,
-            ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
+            ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
             ..Default::default()
         },
     );
@@ -95,7 +95,7 @@ fn append_padded_wide_cells_matches_allocating_padding() {
 
 #[test]
 fn trimmed_row_decorations_retain_ansi_tail_and_highlight_colors() {
-    let palette = nyaterm_ui::theme_palette("github-dark");
+    let palette = zzclawterm_ui::theme_palette("github-dark");
     let mut screen = TerminalScreen::new(24, 2);
     screen.advance(b"\x1b[4;9mTEXT\x1b[31m        \x1b[0m");
     let snapshot = screen.snapshot();
@@ -131,7 +131,7 @@ fn trimmed_row_decorations_retain_ansi_tail_and_highlight_colors() {
 
 #[test]
 fn struck_cell_graphics_cache_decorations_outside_shaped_text() {
-    let palette = nyaterm_ui::theme_palette("github-dark");
+    let palette = zzclawterm_ui::theme_palette("github-dark");
     let mut screen = TerminalScreen::new(16, 2);
     screen.advance("\x1b[9m█▀──\x1b[0m".as_bytes());
     let snapshot = screen.snapshot();
@@ -177,7 +177,7 @@ fn struck_cell_graphics_cache_decorations_outside_shaped_text() {
 
 #[test]
 fn cell_graphics_with_attached_marks_preserve_font_base_and_cursor() {
-    let palette = nyaterm_ui::theme_palette("github-dark");
+    let palette = zzclawterm_ui::theme_palette("github-dark");
     let mut screen = TerminalScreen::new(24, 2);
     screen.advance("█\u{301}▀\u{fe0f}─中X█".as_bytes());
     let snapshot = screen.snapshot();
@@ -221,7 +221,7 @@ fn cell_graphics_with_attached_marks_preserve_font_base_and_cursor() {
 
 #[test]
 fn underline_ranges_match_flatten_reference_for_wide_and_combining_text() {
-    let palette = nyaterm_ui::theme_palette("github-dark");
+    let palette = zzclawterm_ui::theme_palette("github-dark");
     let spans = vec![
         TerminalHighlightSpan {
             text: "a界".to_string(),
@@ -266,7 +266,7 @@ fn underline_ranges_match_flatten_reference_for_wide_and_combining_text() {
 
 fn underline_ranges_from_flatten_reference(
     spans: &[TerminalHighlightSpan],
-    palette: nyaterm_ui::ThemePalette,
+    palette: zzclawterm_ui::ThemePalette,
 ) -> Vec<(u32, usize, usize)> {
     let flat = flatten_highlight_spans(spans.to_vec());
     let mut out = Vec::new();
@@ -465,15 +465,15 @@ fn row_cache_evicts_incrementally_when_full() {
 
 #[test]
 fn styled_span_hash_tracks_style_changes() {
-    let plain = vec![nyaterm_terminal::StyledSpan {
+    let plain = vec![zzclawterm_terminal::StyledSpan {
         text: "same".to_string(),
-        style: nyaterm_terminal::CellStyle::default(),
+        style: zzclawterm_terminal::CellStyle::default(),
     }];
-    let bold_style = nyaterm_terminal::CellStyle {
+    let bold_style = zzclawterm_terminal::CellStyle {
         bold: true,
         ..Default::default()
     };
-    let bold = vec![nyaterm_terminal::StyledSpan {
+    let bold = vec![zzclawterm_terminal::StyledSpan {
         text: "same".to_string(),
         style: bold_style,
     }];
@@ -489,15 +489,15 @@ fn styled_span_hash_tracks_style_changes() {
 #[test]
 fn row_layout_key_falls_back_to_styled_spans_without_signature() {
     let decorations = TerminalLineDecorations::default();
-    let plain = vec![nyaterm_terminal::StyledSpan {
+    let plain = vec![zzclawterm_terminal::StyledSpan {
         text: "same".to_string(),
-        style: nyaterm_terminal::CellStyle::default(),
+        style: zzclawterm_terminal::CellStyle::default(),
     }];
-    let bold_style = nyaterm_terminal::CellStyle {
+    let bold_style = zzclawterm_terminal::CellStyle {
         bold: true,
         ..Default::default()
     };
-    let bold = vec![nyaterm_terminal::StyledSpan {
+    let bold = vec![zzclawterm_terminal::StyledSpan {
         text: "same".to_string(),
         style: bold_style,
     }];
@@ -523,7 +523,7 @@ fn row_layout_key_uses_authoritative_row_revision() {
             "block",
             8.0,
             16.0,
-            nyaterm_ui::theme_palette("github-dark"),
+            zzclawterm_ui::theme_palette("github-dark"),
             "monospace".to_string(),
             14.0,
             400.0,
@@ -552,7 +552,7 @@ fn row_layout_key_uses_revision_instead_of_hashing_display_text() {
         "block",
         8.0,
         16.0,
-        nyaterm_ui::theme_palette("github-dark"),
+        zzclawterm_ui::theme_palette("github-dark"),
         "monospace".to_string(),
         14.0,
         400.0,
@@ -587,7 +587,7 @@ fn row_layout_key_tracks_cell_width() {
             "block",
             cell_width,
             16.0,
-            nyaterm_ui::theme_palette("github-dark"),
+            zzclawterm_ui::theme_palette("github-dark"),
             "monospace".to_string(),
             14.0,
             400.0,
@@ -619,7 +619,7 @@ fn row_layout_key_ignores_dynamic_overlay_decorations() {
         "block",
         8.0,
         16.0,
-        nyaterm_ui::theme_palette("github-dark"),
+        zzclawterm_ui::theme_palette("github-dark"),
         "monospace".to_string(),
         14.0,
         400.0,
@@ -658,7 +658,7 @@ fn zebra_state_does_not_invalidate_row_shaping() {
             "block",
             8.0,
             16.0,
-            nyaterm_ui::theme_palette("github-dark"),
+            zzclawterm_ui::theme_palette("github-dark"),
             "monospace".to_string(),
             14.0,
             400.0,
@@ -702,7 +702,7 @@ fn zebra_stripes_merge_input_rows_and_target_row_takes_priority() {
         });
     }
     let target_line = snapshot.rows()[1].line_id.expect("stable line id");
-    let palette = nyaterm_ui::theme_palette("github-dark");
+    let palette = zzclawterm_ui::theme_palette("github-dark");
     let geometry = TerminalPaintGeometry {
         bounds: Bounds::new(point(px(0.), px(0.)), size(px(64.), px(64.))),
         visual_y_offset: 0.0,
@@ -747,7 +747,7 @@ fn zebra_stripes_merge_input_rows_and_target_row_takes_priority() {
 #[test]
 fn alternating_stripes_follow_fractional_scroll_geometry_and_visible_rows() {
     let snapshot = TerminalScreen::new(8, 4).viewport_snapshot(0);
-    let palette = nyaterm_ui::theme_palette("github-dark");
+    let palette = zzclawterm_ui::theme_palette("github-dark");
     let geometry = TerminalPaintGeometry {
         bounds: Bounds::new(point(px(0.), px(0.)), size(px(64.), px(64.))),
         visual_y_offset: -8.0,
@@ -797,7 +797,7 @@ fn row_layout_key_tracks_active_search_glyph_decorations() {
         "block",
         8.0,
         16.0,
-        nyaterm_ui::theme_palette("github-dark"),
+        zzclawterm_ui::theme_palette("github-dark"),
         "monospace".to_string(),
         14.0,
         400.0,
@@ -888,7 +888,7 @@ fn paint_row_cache_reuses_full_row_payload() {
 
 #[test]
 fn cell_backgrounds_cover_trailing_blanks_wide_spacers_and_reverse_video() {
-    let palette = nyaterm_ui::theme_palette("github-dark");
+    let palette = zzclawterm_ui::theme_palette("github-dark");
     let mut screen = TerminalScreen::new(24, 3);
     screen.advance("\x1b[41m中TEXT\x1b[44m        \x1b[0m\r\n\x1b[7m    \x1b[0m".as_bytes());
     let snapshot = screen.snapshot();
@@ -909,7 +909,7 @@ fn cell_backgrounds_cover_trailing_blanks_wide_spacers_and_reverse_video() {
 
 #[test]
 fn reverse_backgrounds_cover_spaces_wide_spacers_and_adjacent_color_ranges() {
-    let palette = nyaterm_ui::theme_palette("github-dark");
+    let palette = zzclawterm_ui::theme_palette("github-dark");
     for alternate in [false, true] {
         let mut screen = TerminalScreen::new(16, 2);
         if alternate {
@@ -951,7 +951,7 @@ fn reverse_backgrounds_cover_spaces_wide_spacers_and_adjacent_color_ranges() {
 
 #[test]
 fn reverse_button_updates_invalidate_snapshot_and_layout_cache() {
-    let palette = nyaterm_ui::theme_palette("github-dark");
+    let palette = zzclawterm_ui::theme_palette("github-dark");
     let mut screen = TerminalScreen::new(16, 2);
     let mut cache = NyaTerminalLayoutCache::default();
     let mut previous: Option<TerminalSnapshot> = None;
@@ -1150,7 +1150,7 @@ fn highlight_span(
 
 #[test]
 fn keyword_spans_do_not_create_background_ranges() {
-    let palette = nyaterm_ui::theme_palette("github-dark");
+    let palette = zzclawterm_ui::theme_palette("github-dark");
     let span = highlight_span("ERROR", Some(0xff2244), None, true);
     let ranges = terminal_background_ranges_for_spans(std::slice::from_ref(&span));
     let run = terminal_text_run_for_span(
@@ -1181,7 +1181,7 @@ fn explicit_background_ranges_survive_keyword_foreground() {
 fn only_an_explicit_keyword_background_paints_a_block() {
     use crate::types::TerminalKeywordRange;
 
-    let (quick_text, _, _) = nyaterm_core::KEYWORD_HIGHLIGHT_QUICK_COLORS[0];
+    let (quick_text, _, _) = zzclawterm_core::KEYWORD_HIGHLIGHT_QUICK_COLORS[0];
     let parse = |value: &str| u32::from_str_radix(value.trim_start_matches('#'), 16).unwrap();
     let quick_text = parse(quick_text);
     let custom = 0x123456;
@@ -1218,7 +1218,7 @@ fn only_an_explicit_keyword_background_paints_a_block() {
         None,
         Some(&ranges),
         &[],
-        nyaterm_ui::theme_palette("github-dark"),
+        zzclawterm_ui::theme_palette("github-dark"),
     );
     let backgrounds = terminal_keyword_background_ranges(&spans);
     assert_eq!(backgrounds.len(), 1);
@@ -1270,7 +1270,7 @@ fn underline_span(text: &str, color: Option<u32>) -> TerminalHighlightSpan {
 
 #[test]
 fn underline_ranges_capture_ansi_underlines_without_text_run_underlines() {
-    let palette = nyaterm_ui::theme_palette("github-dark");
+    let palette = zzclawterm_ui::theme_palette("github-dark");
     let span = underline_span("ERROR", Some(0xff2244));
     let ranges = terminal_underline_ranges_for_spans(std::slice::from_ref(&span), palette);
     let run = terminal_text_run_for_span(
@@ -1291,7 +1291,7 @@ fn underline_ranges_capture_ansi_underlines_without_text_run_underlines() {
 
 #[test]
 fn underline_ranges_clamp_action_links_to_actual_text() {
-    let palette = nyaterm_ui::theme_palette("github-dark");
+    let palette = zzclawterm_ui::theme_palette("github-dark");
     let spans = apply_action_link_ranges(
         vec![TerminalHighlightSpan {
             text: "abc".to_string(),
@@ -1331,7 +1331,7 @@ fn pad_wide_cells_leaves_attached_marks_alone() {
 
 #[test]
 fn underline_ranges_count_wide_and_attached_marks_as_terminal_cells() {
-    let palette = nyaterm_ui::theme_palette("github-dark");
+    let palette = zzclawterm_ui::theme_palette("github-dark");
     let wide =
         terminal_underline_ranges_for_spans(&[underline_span("界x", Some(0xff2244))], palette);
     let combining = terminal_underline_ranges_for_spans(
@@ -1386,7 +1386,7 @@ fn underline_bounds_follow_visual_scroll_offset() {
 
 #[test]
 fn dynamic_link_underlines_follow_visual_offset_and_clamp_to_text() {
-    let palette = nyaterm_ui::theme_palette("github-dark");
+    let palette = zzclawterm_ui::theme_palette("github-dark");
     let bounds = Bounds::new(point(px(10.0), px(20.0)), size(px(200.0), px(120.0)));
     let decorations = TerminalLineDecorations {
         link_ranges: vec![(1, 99)],
@@ -1434,7 +1434,7 @@ fn dynamic_link_underlines_follow_visual_offset_and_clamp_to_text() {
 
 #[test]
 fn dynamic_link_underline_count_is_stable_across_selection_changes() {
-    let palette = nyaterm_ui::theme_palette("github-dark");
+    let palette = zzclawterm_ui::theme_palette("github-dark");
     let bounds = Bounds::new(point(px(0.0), px(0.0)), size(px(160.0), px(32.0)));
     let geometry = TerminalPaintGeometry {
         bounds,
@@ -1477,7 +1477,7 @@ fn row_layout_key_ignores_dynamic_link_underlines() {
         "block",
         8.0,
         16.0,
-        nyaterm_ui::theme_palette("github-dark"),
+        zzclawterm_ui::theme_palette("github-dark"),
         "monospace".to_string(),
         14.0,
         400.0,
@@ -1524,7 +1524,7 @@ fn row_layout_key_ignores_link_ranges_when_keyword_rules_can_paint() {
             "block",
             8.0,
             16.0,
-            nyaterm_ui::theme_palette("github-dark"),
+            zzclawterm_ui::theme_palette("github-dark"),
             "monospace".to_string(),
             14.0,
             400.0,
@@ -1578,7 +1578,7 @@ fn row_layout_key_tracks_precomputed_keyword_presence() {
         "block",
         8.0,
         16.0,
-        nyaterm_ui::theme_palette("github-dark"),
+        zzclawterm_ui::theme_palette("github-dark"),
         "monospace".to_string(),
         14.0,
         400.0,
@@ -1612,9 +1612,9 @@ fn precomputed_keyword_match_does_not_reuse_plain_pending_row() {
     let mut snapshot = TerminalScreen::default().snapshot();
     edit_snapshot_row(&mut snapshot, 0, |row| {
         row.text = "ERROR".to_string();
-        row.styled_spans = vec![nyaterm_terminal::StyledSpan {
+        row.styled_spans = vec![zzclawterm_terminal::StyledSpan {
             text: "ERROR".to_string(),
-            style: nyaterm_terminal::CellStyle::default(),
+            style: zzclawterm_terminal::CellStyle::default(),
         }]
         .into_boxed_slice();
         for (idx, ch) in "ERROR".chars().enumerate() {
@@ -1639,11 +1639,11 @@ fn precomputed_keyword_match_does_not_reuse_plain_pending_row() {
         &rules,
         crate::keywords::TerminalKeywordHighlightConfig {
             line_roles: true,
-            ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
+            ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
             ..Default::default()
         },
     );
-    let palette = nyaterm_ui::theme_palette("github-dark");
+    let palette = zzclawterm_ui::theme_palette("github-dark");
     let highlights = Arc::new(precompute_terminal_keyword_highlights(
         &snapshot,
         &highlighter,
@@ -1700,11 +1700,11 @@ fn stale_keyword_prefix_is_painted_and_not_reused_as_the_final_parse() {
         &rules,
         crate::keywords::TerminalKeywordHighlightConfig {
             line_roles: true,
-            ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
+            ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
             ..Default::default()
         },
     );
-    let palette = nyaterm_ui::theme_palette("github-dark");
+    let palette = zzclawterm_ui::theme_palette("github-dark");
     let old = Arc::new(precompute_terminal_keyword_highlights(
         &original,
         &highlighter,
@@ -1769,9 +1769,9 @@ fn stale_keyword_prefix_is_painted_and_not_reused_as_the_final_parse() {
 
 #[test]
 fn folded_paint_reuses_ready_highlights_from_before_the_fold() {
-    let palette = nyaterm_ui::theme_palette("github-dark");
+    let palette = zzclawterm_ui::theme_palette("github-dark");
     let highlighter = compile_terminal_keyword_highlighter(
-        &nyaterm_core::get_builtin_keyword_rules(true),
+        &zzclawterm_core::get_builtin_keyword_rules(true),
         Default::default(),
     );
     let mut screen = TerminalScreen::new(100, 12);
@@ -1823,9 +1823,9 @@ fn folded_paint_reuses_ready_highlights_from_before_the_fold() {
 
 #[test]
 fn folded_paint_batches_wrapped_groups_and_skips_hidden_output() {
-    let palette = nyaterm_ui::theme_palette("github-dark");
+    let palette = zzclawterm_ui::theme_palette("github-dark");
     let highlighter = compile_terminal_keyword_highlighter(
-        &nyaterm_core::get_builtin_keyword_rules(true),
+        &zzclawterm_core::get_builtin_keyword_rules(true),
         Default::default(),
     );
     let mut baseline = None;
@@ -1943,7 +1943,7 @@ fn folded_paint_batches_wrapped_groups_and_skips_hidden_output() {
 
 #[test]
 fn no_wrap_does_not_reuse_output_colors_after_its_wrapped_context_changes() {
-    let palette = nyaterm_ui::theme_palette("github-dark");
+    let palette = zzclawterm_ui::theme_palette("github-dark");
     let rules = vec![ResolvedKeywordHighlightRule {
         id: "whole-error".into(),
         name: "Whole error".into(),
@@ -1960,7 +1960,7 @@ fn no_wrap_does_not_reuse_output_colors_after_its_wrapped_context_changes() {
         &rules,
         crate::keywords::TerminalKeywordHighlightConfig {
             line_roles: false,
-            ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
+            ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
             ..Default::default()
         },
     );
@@ -2040,7 +2040,7 @@ fn row_layout_key_ignores_keyword_rules_for_known_empty_keyword_rows() {
         "block",
         8.0,
         16.0,
-        nyaterm_ui::theme_palette("github-dark"),
+        zzclawterm_ui::theme_palette("github-dark"),
         "monospace".to_string(),
         14.0,
         400.0,
@@ -2089,7 +2089,7 @@ fn row_layout_key_keeps_keyword_rules_for_pending_keyword_rows() {
         "block",
         8.0,
         16.0,
-        nyaterm_ui::theme_palette("github-dark"),
+        zzclawterm_ui::theme_palette("github-dark"),
         "monospace".to_string(),
         14.0,
         400.0,
@@ -2148,9 +2148,9 @@ fn terminal_glyph_decorations_detects_glyph_only_work() {
 
 #[test]
 fn plain_row_fast_path_accepts_unstyled_rows() {
-    let default_spans = [nyaterm_terminal::StyledSpan {
+    let default_spans = [zzclawterm_terminal::StyledSpan {
         text: "plain".to_string(),
-        style: nyaterm_terminal::CellStyle::default(),
+        style: zzclawterm_terminal::CellStyle::default(),
     }];
 
     assert!(terminal_plain_row_fast_path(
@@ -2167,11 +2167,11 @@ fn plain_row_fast_path_accepts_unstyled_rows() {
 
 #[test]
 fn plain_row_fast_path_rejects_enhanced_rows() {
-    let styled = nyaterm_terminal::CellStyle {
+    let styled = zzclawterm_terminal::CellStyle {
         bold: true,
-        ..nyaterm_terminal::CellStyle::default()
+        ..zzclawterm_terminal::CellStyle::default()
     };
-    let styled_spans = [nyaterm_terminal::StyledSpan {
+    let styled_spans = [zzclawterm_terminal::StyledSpan {
         text: "bold".to_string(),
         style: styled,
     }];
@@ -2207,7 +2207,7 @@ fn plain_row_fast_path_rejects_enhanced_rows() {
 
 #[test]
 fn dynamic_decoration_backgrounds_include_occurrence_and_search() {
-    let palette = nyaterm_ui::theme_palette("github-dark");
+    let palette = zzclawterm_ui::theme_palette("github-dark");
     let bounds = Bounds::new(point(px(0.), px(0.)), size(px(120.), px(40.)));
     let mut out = Vec::new();
     let decorations = TerminalLineDecorations {
@@ -2295,7 +2295,7 @@ fn block_highlights_blank_tails_and_expands_wide_glyphs_per_row() {
     let snapshot = screen.snapshot();
     let mut selection = TerminalSelection::with_anchor_and_mode(
         TerminalBufferCellPos::new(0, 2),
-        nyaterm_terminal::selection::TerminalSelectionMode::Block,
+        zzclawterm_terminal::selection::TerminalSelectionMode::Block,
     );
     selection.head = TerminalBufferCellPos::new(3, 4).into();
     for selection in [
@@ -2377,7 +2377,7 @@ fn multiline_selection_trims_hard_line_tails_without_changing_copy() {
                     &snapshot,
                     0,
                     Some(grid),
-                    nyaterm_ui::theme_palette("github-dark"),
+                    zzclawterm_ui::theme_palette("github-dark"),
                     geometry,
                     &mut backgrounds,
                 );
@@ -2461,7 +2461,7 @@ fn multiline_selection_skips_blank_rows_and_blank_endpoint_without_losing_newlin
                         &snapshot,
                         row,
                         Some(grid),
-                        nyaterm_ui::theme_palette("github-dark"),
+                        zzclawterm_ui::theme_palette("github-dark"),
                         geometry,
                         &mut backgrounds,
                     );
@@ -2645,7 +2645,7 @@ fn half_cell_grid_selection_paints_the_same_cells_that_are_copied() {
                 anchor,
                 head,
                 all_buffer: false,
-                mode: nyaterm_terminal::selection::TerminalSelectionMode::Linear,
+                mode: zzclawterm_terminal::selection::TerminalSelectionMode::Linear,
             };
             let grid = TerminalGridSelection::from_selection(selection);
             assert_eq!(
@@ -2672,7 +2672,7 @@ fn half_cell_grid_selection_paints_the_same_cells_that_are_copied() {
                     &snapshot,
                     0,
                     Some(grid),
-                    nyaterm_ui::theme_palette("github-dark"),
+                    zzclawterm_ui::theme_palette("github-dark"),
                     geometry,
                     &mut backgrounds,
                 );
@@ -2698,7 +2698,7 @@ fn grid_selection_paints_only_selected_text_rows() {
     let mut screen = TerminalScreen::new(8, 4);
     screen.advance(b"skip\r\nfirst\r\n\r\nlast");
     let snapshot = screen.viewport_snapshot(0);
-    let palette = nyaterm_ui::theme_palette("github-dark");
+    let palette = zzclawterm_ui::theme_palette("github-dark");
     let geometry = TerminalPaintGeometry {
         bounds: Bounds::new(point(px(0.), px(0.)), size(px(64.), px(64.))),
         visual_y_offset: 0.0,
@@ -2772,7 +2772,7 @@ fn wrapped_layout_keys_skip_unused_scans_and_batch_visible_and_prefetch_rows() {
     screen.advance("ERROR ".repeat(5600).as_bytes());
     let snapshot = Arc::new(screen.viewport_snapshot_with_window(0, 240, 0));
     assert_eq!(snapshot.row_count(), 280);
-    let palette = nyaterm_ui::theme_palette("github-dark");
+    let palette = zzclawterm_ui::theme_palette("github-dark");
     let mut element = NyaTerminalElement::new(
         snapshot.clone(),
         Arc::new(Vec::new()),
@@ -2796,7 +2796,7 @@ fn wrapped_layout_keys_skip_unused_scans_and_batch_visible_and_prefetch_rows() {
     assert_eq!(keys_and_scans(&element), (None, 0));
 
     let highlighter = compile_terminal_keyword_highlighter(
-        &nyaterm_core::get_builtin_keyword_rules(true),
+        &zzclawterm_core::get_builtin_keyword_rules(true),
         Default::default(),
     );
     element = element.with_keyword_highlights(Arc::new(precompute_terminal_keyword_highlights(
@@ -2906,7 +2906,7 @@ fn contrast_selection_changes_only_the_affected_row_keys_and_off_mode_reuses_row
             "block",
             8.0,
             16.0,
-            nyaterm_ui::theme_palette("github-dark"),
+            zzclawterm_ui::theme_palette("github-dark"),
             "monospace".into(),
             14.0,
             400.0,
@@ -2944,7 +2944,7 @@ fn contrast_and_layout_cache_follow_the_trimmed_selection_background() {
     let snapshot = screen.snapshot();
     let mut wrapped = snapshot.clone();
     edit_snapshot_row(&mut wrapped, 0, |row| row.wraps_to_next = true);
-    let palette = nyaterm_ui::theme_palette("github-dark");
+    let palette = zzclawterm_ui::theme_palette("github-dark");
     let make = |snapshot: TerminalSnapshot, ratio| {
         NyaTerminalElement::new(
             Arc::new(snapshot),
@@ -3009,7 +3009,7 @@ fn blank_multiline_selection_has_no_contrast_overlay_or_cache_invalidation() {
             "block",
             8.0,
             16.0,
-            nyaterm_ui::theme_palette("github-dark"),
+            zzclawterm_ui::theme_palette("github-dark"),
             "monospace".into(),
             14.0,
             400.0,
@@ -3053,7 +3053,7 @@ fn contrast_search_and_occurrence_ranges_invalidate_only_enabled_row_layouts() {
             "block",
             8.0,
             16.0,
-            nyaterm_ui::theme_palette("github-dark"),
+            zzclawterm_ui::theme_palette("github-dark"),
             "monospace".into(),
             14.0,
             400.0,
@@ -3087,7 +3087,7 @@ fn contrast_corrects_trailing_decorations_and_conceals_hidden_trailing_cells() {
     screen.advance(b"x\x1b[4;38;2;40;220;220;48;2;65;210;85m  \x1b[8m  ");
     let snapshot = screen.snapshot();
     let row = snapshot.row(0).unwrap();
-    let palette = nyaterm_ui::theme_palette("github-dark");
+    let palette = zzclawterm_ui::theme_palette("github-dark");
     let overlays = TerminalContrastOverlays {
         selection: Some((1, 5)),
         ..TerminalContrastOverlays::default()
@@ -3116,7 +3116,7 @@ fn contrast_corrects_trailing_decorations_and_conceals_hidden_trailing_cells() {
 #[test]
 fn navigation_background_moves_without_selection_or_zebra_stripes() {
     use crate::element::push_command_navigation_highlight;
-    use nyaterm_terminal::command_navigation::CommandNavigationAction;
+    use zzclawterm_terminal::command_navigation::CommandNavigationAction;
     let mut terminal = TerminalScreen::new(40, 10);
     for _ in 0..3 {
         terminal.advance(
@@ -3129,7 +3129,7 @@ fn navigation_background_moves_without_selection_or_zebra_stripes() {
         cell_height: 20.0,
         visual_y_offset: 0.0,
     };
-    let palette = nyaterm_ui::theme_palette("github-dark");
+    let palette = zzclawterm_ui::theme_palette("github-dark");
     let mut previous_top = None;
     for _ in 0..3 {
         terminal
@@ -3172,8 +3172,8 @@ fn navigation_background_moves_without_selection_or_zebra_stripes() {
 #[test]
 fn keyword_background_respects_concealed_inverse_and_explicit_ansi_foregrounds() {
     use crate::types::TerminalKeywordRange;
-    use nyaterm_terminal::{CellStyle, StyledSpan};
-    let palette = nyaterm_ui::theme_palette("github-dark");
+    use zzclawterm_terminal::{CellStyle, StyledSpan};
+    let palette = zzclawterm_ui::theme_palette("github-dark");
     for style in [
         CellStyle {
             hidden: true,

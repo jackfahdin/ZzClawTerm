@@ -219,7 +219,7 @@ mod tests {
         BoundedWriter, MAX_REPORT_BYTES, TRUNCATION_MARKER, cleanup_old_reports, report_key,
         timestamp_ms,
     };
-    use nyaterm_core::test_support::TestTempDir;
+    use zzclawterm_core::test_support::TestTempDir;
     use std::fmt::Write as _;
     use std::fs;
     use std::io::{self, Write};
@@ -270,7 +270,7 @@ mod tests {
 
     #[test]
     fn cleanup_preserves_newest_reports_and_ignores_unrelated_entries() {
-        let root = TestTempDir::new("nyaterm-panic-retention");
+        let root = TestTempDir::new("zzclawterm-panic-retention");
         fs::create_dir_all(root.path()).unwrap();
         let now = timestamp_ms();
         for sequence in 1..=35 {
@@ -316,8 +316,8 @@ mod tests {
 
     #[test]
     fn cleanup_does_not_follow_or_remove_report_symlinks() {
-        let root = TestTempDir::new("nyaterm-panic-symlink");
-        let target = TestTempDir::new("nyaterm-panic-symlink-target");
+        let root = TestTempDir::new("zzclawterm-panic-symlink");
+        let target = TestTempDir::new("zzclawterm-panic-symlink-target");
         fs::create_dir_all(root.path()).unwrap();
         fs::create_dir_all(target.path()).unwrap();
         let original = target.join("original.log");

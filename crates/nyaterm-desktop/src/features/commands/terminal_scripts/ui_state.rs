@@ -1,9 +1,9 @@
 use std::collections::{BTreeSet, VecDeque};
 
 use gpui::{Entity, Subscription, Task};
-use nyaterm_automation_runtime::syntax::{BindingRequirement, Diagnostic};
-use nyaterm_core::terminal_macro::TerminalMacro;
-use nyaterm_ui::{NyaDocumentEditorState, document_snapshot::NyaDocumentSnapshot};
+use zzclawterm_automation_runtime::syntax::{BindingRequirement, Diagnostic};
+use zzclawterm_core::terminal_macro::TerminalMacro;
+use zzclawterm_ui::{NyaDocumentEditorState, document_snapshot::NyaDocumentSnapshot};
 
 use super::ScriptBindings;
 use crate::models::CredentialAutofillTarget;

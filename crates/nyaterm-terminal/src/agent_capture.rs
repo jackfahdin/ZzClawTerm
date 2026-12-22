@@ -673,8 +673,8 @@ struct MatchResult<'a> {
 #[cfg(test)]
 mod tests {
     use super::AgentOutputCaptureProcessor;
-    use nyaterm_core::agent_capture::build_agent_capture_command;
-    use nyaterm_core::models::connection::AiExecutionProfile;
+    use zzclawterm_core::agent_capture::build_agent_capture_command;
+    use zzclawterm_core::models::connection::AiExecutionProfile;
 
     #[test]
     fn post_capture_shell_input_boundary_survives_every_utf8_split() {
@@ -964,10 +964,10 @@ mod tests {
         let wrapped = build_agent_capture_command(
             AiExecutionProfile::Powershell,
             "windows",
-            "Write-Output $nyatermTestValue",
+            "Write-Output $zzclawtermTestValue",
         )
         .unwrap();
-        let script = format!("$nyatermTestValue = 'current-shell'; {wrapped}");
+        let script = format!("$zzclawtermTestValue = 'current-shell'; {wrapped}");
         let output = std::process::Command::new("powershell.exe")
             .args([
                 "-NoLogo",

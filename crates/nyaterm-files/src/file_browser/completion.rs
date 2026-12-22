@@ -302,7 +302,7 @@ impl FileBrowserService {
     ) -> anyhow::Result<CompletionListing> {
         check(&control, deadline)?;
         match self {
-            Self::Mtp(_) => anyhow::bail!(nyaterm_android::mtp::ErrorCode::Unsupported),
+            Self::Mtp(_) => anyhow::bail!(zzclawterm_android::mtp::ErrorCode::Unsupported),
             Self::Local(_) => list_local(path, limits, &control, deadline),
             Self::Remote(service) => {
                 service.list_completion_directory(path, limits, control, deadline)

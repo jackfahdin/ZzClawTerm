@@ -1,5 +1,5 @@
 use gpui::Context;
-use nyaterm_core::models::settings::TerminalWrapMode;
+use zzclawterm_core::models::settings::TerminalWrapMode;
 
 use crate::features::NyaTermApp;
 

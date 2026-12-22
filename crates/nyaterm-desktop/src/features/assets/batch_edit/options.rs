@@ -3,12 +3,12 @@ use super::draft::AssetBatchEditDraft;
 use crate::features::pages::connections::editor::connection::options;
 use crate::features::pages::connections::list::ConnectionEditorChoice;
 use gpui::SharedString;
-use nyaterm_core::{
+use zzclawterm_core::{
     ConnectionBatchKind, Group, OtpEntry, ProxyConfig, RecordingMode, SavedConnection,
     SavedPassword, SshAgentEndpoint, SshAgentForwardingPolicy, SshKey,
 };
-use nyaterm_ui::NyaSelectOption;
-use nyaterm_ui::icons::{CONNECTION_ICON_OPTIONS, DEFAULT_CONNECTION_ICON};
+use zzclawterm_ui::NyaSelectOption;
+use zzclawterm_ui::icons::{CONNECTION_ICON_OPTIONS, DEFAULT_CONNECTION_ICON};
 use rust_i18n::t;
 fn choice_options(choices: Vec<ConnectionEditorChoice>) -> Vec<NyaSelectOption> {
     choices
@@ -34,7 +34,7 @@ pub(super) fn group_select_options(groups: &[Group]) -> Vec<NyaSelectOption> {
     let root = t!("assets.title").to_string();
     let mut options = vec![NyaSelectOption::new("", root.clone())];
     options.extend(
-        nyaterm_core::build_group_options(groups, &root)
+        zzclawterm_core::build_group_options(groups, &root)
             .into_iter()
             .map(|option| {
                 NyaSelectOption::new(option.group.id, option.path).search_text(option.search_text)
@@ -59,13 +59,13 @@ pub(super) fn backspace_select_options() -> Vec<NyaSelectOption> {
 }
 
 pub(super) fn android_quality_select_options() -> Vec<NyaSelectOption> {
-    nyaterm_core::models::android::ScreenQualityPreset::ALL
+    zzclawterm_core::models::android::ScreenQualityPreset::ALL
         .into_iter()
         .map(|preset| {
             let value = match preset {
-                nyaterm_core::models::android::ScreenQualityPreset::Smooth => "smooth",
-                nyaterm_core::models::android::ScreenQualityPreset::Balanced => "balanced",
-                nyaterm_core::models::android::ScreenQualityPreset::Sharp => "sharp",
+                zzclawterm_core::models::android::ScreenQualityPreset::Smooth => "smooth",
+                zzclawterm_core::models::android::ScreenQualityPreset::Balanced => "balanced",
+                zzclawterm_core::models::android::ScreenQualityPreset::Sharp => "sharp",
             };
             NyaSelectOption::new(value, t!(preset.label_key()))
         })
@@ -73,7 +73,7 @@ pub(super) fn android_quality_select_options() -> Vec<NyaSelectOption> {
 }
 
 pub(super) fn android_orientation_select_options() -> Vec<NyaSelectOption> {
-    nyaterm_core::models::android::CaptureOrientation::ALL
+    zzclawterm_core::models::android::CaptureOrientation::ALL
         .into_iter()
         .map(|orientation| {
             NyaSelectOption::new(orientation.server_value(), t!(orientation.label_key()))
@@ -107,12 +107,12 @@ pub(super) fn ftp_filename_encoding_mode_select_options() -> Vec<NyaSelectOption
 
 pub(super) fn ssh_profile_select_options() -> Vec<NyaSelectOption> {
     choice_options(options::ssh_profile_choices(
-        nyaterm_core::SshProfile::Standard,
+        zzclawterm_core::SshProfile::Standard,
     ))
 }
 
 pub(super) fn terminal_type_select_options(
-    profile: nyaterm_core::SshProfile,
+    profile: zzclawterm_core::SshProfile,
 ) -> Vec<NyaSelectOption> {
     choice_options(options::ssh_terminal_type_choices(profile, None))
 }
@@ -244,7 +244,7 @@ pub(super) fn recording_mode_select_options(selected: &str) -> Vec<NyaSelectOpti
 }
 
 pub(super) fn serial_port_select_options(
-    ports: &[nyaterm_transport::SerialPortInfo],
+    ports: &[zzclawterm_transport::SerialPortInfo],
     in_use: &std::collections::HashSet<String>,
     selected: &str,
 ) -> Vec<NyaSelectOption> {

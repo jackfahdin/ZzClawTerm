@@ -2,7 +2,7 @@
 
 use crate::models::transfer_ui::{browser_sort_column_label, browser_sort_direction_marker};
 use gpui::{Pixels, ScrollHandle, ScrollStrategy};
-use nyaterm_files::sftp::{RemoteFilePath, SftpFileEntry};
+use zzclawterm_files::sftp::{RemoteFilePath, SftpFileEntry};
 use std::collections::{HashSet, VecDeque};
 use std::sync::Arc;
 
@@ -16,8 +16,8 @@ use crate::models::{
     TransferBrowserNavigationSnapshot, TransferBrowserPathMenuState,
     TransferBrowserSessionCacheState, TransferBrowserUploadMenuState,
 };
-use nyaterm_files::file_browser::listing::FileBrowserSortColumn;
-use nyaterm_files::file_browser::navigation::{
+use zzclawterm_files::file_browser::listing::FileBrowserSortColumn;
+use zzclawterm_files::file_browser::navigation::{
     browser_path_is_root as transfer_browser_path_is_root, remote_ancestor_selection,
 };
 
@@ -114,7 +114,7 @@ impl TransferFeatureState {
         show_hidden: bool,
     ) -> Option<(
         BrowserFilterKey,
-        Arc<Vec<nyaterm_files::sftp::SftpFileEntry>>,
+        Arc<Vec<zzclawterm_files::sftp::SftpFileEntry>>,
     )> {
         let key = BrowserFilterKey::new(
             &self.browser.entries,
@@ -129,7 +129,7 @@ impl TransferFeatureState {
     pub(in crate::features) fn finish_browser_projection(
         &mut self,
         key: BrowserFilterKey,
-        entries: Arc<[nyaterm_files::sftp::SftpFileEntry]>,
+        entries: Arc<[zzclawterm_files::sftp::SftpFileEntry]>,
         show_hidden: bool,
     ) -> bool {
         let current = BrowserFilterKey::new(
@@ -1096,7 +1096,7 @@ impl TransferFeatureState {
     pub(in crate::features) fn invalidate_file_operation_directory(
         &mut self,
         session: &str,
-        path: &nyaterm_files::sftp::RemoteFilePath,
+        path: &zzclawterm_files::sftp::RemoteFilePath,
     ) {
         if let Some(cache) = self.browser.session_cache.get(session)
             && cache.current_path == path.display_path

@@ -1,5 +1,5 @@
 //! Side-effect results outlive RPC waiters. Expired keys are never replayed.
-use nyaterm_mcp_protocol::RpcError;
+use zzclawterm_mcp_protocol::RpcError;
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::collections::HashMap;

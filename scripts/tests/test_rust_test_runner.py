@@ -102,14 +102,14 @@ class RustTestRunnerTests(unittest.TestCase):
         self.assertEqual(result, 0)
         self.assertEqual([stage["name"] for stage in report["stages"]],
                          ["desktop", "application", "desktop-doc", "rest-fast", "rest", "rest-doc"])
-        self.assertIn(["cargo", "test", "-p", "nyaterm-app", "--locked", "--no-fail-fast"], calls)
+        self.assertIn(["cargo", "test", "-p", "zzclawterm-app", "--locked", "--no-fail-fast"], calls)
         fast = next(command for command in calls if "--lib" in command and "--bins" in command)
         for crate in test_rust.FAST_CARGO_CRATES:
             self.assertIn(crate, fast)
         rest = next(command for command in calls if "ci-rest" in command)
         self.assertIn(test_rust.ACP_FEATURE, rest)
-        self.assertIn("nyaterm-app", rest)
-        self.assertIn("nyaterm-desktop", rest)
+        self.assertIn("zzclawterm-app", rest)
+        self.assertIn("zzclawterm-desktop", rest)
         for crate in test_rust.FAST_CARGO_CRATES:
             self.assertIn(crate, rest)
         self.assertEqual(sum("--doc" in command for command in calls), 2)
@@ -124,7 +124,7 @@ class RustTestRunnerTests(unittest.TestCase):
             self.assertIn(crate, platform_cmd)
 
         known = set(select_rust_jobs.KNOWN_CRATES)
-        desktop_pair = {"nyaterm-desktop", "nyaterm-app"}
+        desktop_pair = {"zzclawterm-desktop", "zzclawterm-app"}
         fast_set = set(test_rust.FAST_CARGO_CRATES)
         platform_set = set(test_rust.PLATFORM_CRATES)
         self.assertLessEqual(fast_set, known - desktop_pair)
@@ -133,7 +133,7 @@ class RustTestRunnerTests(unittest.TestCase):
 
         graph = manifest_graph(test_rust.ROOT)
         closure = dependency_closure(graph, platform_set)
-        self.assertTrue({"nyaterm-desktop", "nyaterm-app", "nyaterm-ui", "nyaterm-terminal-gpui"}.isdisjoint(closure))
+        self.assertTrue({"zzclawterm-desktop", "zzclawterm-app", "zzclawterm-ui", "zzclawterm-terminal-gpui"}.isdisjoint(closure))
 
     def test_every_stage_failure_propagates_without_masking_later_stages(self):
         for name in ("desktop", "application", "desktop-doc", "rest-fast", "rest", "rest-doc"):

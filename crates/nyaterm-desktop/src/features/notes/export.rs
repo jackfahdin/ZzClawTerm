@@ -3,9 +3,9 @@ use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
 use gpui::{Context, PathPromptOptions};
-use nyaterm_core::models::notes::NotesSnapshot;
-use nyaterm_core::note_export::{ExportNames, NoteExportPlan, plan_note_export};
-use nyaterm_store::{StoreDomain, store_request};
+use zzclawterm_core::models::notes::NotesSnapshot;
+use zzclawterm_core::note_export::{ExportNames, NoteExportPlan, plan_note_export};
+use zzclawterm_store::{StoreDomain, store_request};
 use rust_i18n::t;
 
 use crate::features::{NyaTermApp, runtime_jobs::await_blocking_job};
@@ -182,15 +182,15 @@ impl NyaTermApp {
 #[cfg(test)]
 mod tests {
     use super::{export_plan, export_snapshot, write_plan};
-    use nyaterm_core::models::notes::{NoteDocument, NotesSnapshot};
+    use zzclawterm_core::models::notes::{NoteDocument, NotesSnapshot};
     use std::collections::BTreeMap;
     use std::fs;
     use std::path::PathBuf;
 
-    struct TestDirectory(nyaterm_core::test_support::TestTempDir);
+    struct TestDirectory(zzclawterm_core::test_support::TestTempDir);
     impl TestDirectory {
         fn new() -> Self {
-            let path = nyaterm_core::test_support::TestTempDir::new("nyaterm-export");
+            let path = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-export");
             fs::create_dir(path.path()).expect("temporary directory");
             Self(path)
         }
@@ -214,7 +214,7 @@ mod tests {
     #[test]
     fn exports_verbatim_and_never_overwrites_existing_roots() {
         let temp = TestDirectory::new();
-        fs::create_dir(temp.0.join("nyaterm notes")).expect("existing root");
+        fs::create_dir(temp.0.join("zzclawterm notes")).expect("existing root");
         fs::write(temp.0.join("NyaTerm Notes (2)"), "keep").expect("existing file");
         let result = export_snapshot(&temp.0, &snapshot()).expect("export");
         assert_eq!(
@@ -235,7 +235,7 @@ mod tests {
     fn exclusive_creation_preserves_files_and_invalid_hierarchy_creates_nothing() {
         let temp = TestDirectory::new();
         let mut snapshot = snapshot();
-        let plan = nyaterm_core::note_export::plan_note_export(&snapshot).expect("plan");
+        let plan = zzclawterm_core::note_export::plan_note_export(&snapshot).expect("plan");
         fs::write(temp.0.join("_CON.md"), "keep").expect("existing file");
         assert!(write_plan(&temp.0, &plan).is_err());
         assert_eq!(fs::read(temp.0.join("_CON.md")).expect("keep"), b"keep");
@@ -246,7 +246,7 @@ mod tests {
 
     #[test]
     fn partial_write_failure_cleans_only_this_operations_reserved_root() {
-        use nyaterm_core::note_export::{NoteExportPlan, PlannedNote};
+        use zzclawterm_core::note_export::{NoteExportPlan, PlannedNote};
         let temp = TestDirectory::new();
         let existing = temp.0.join("NyaTerm Notes");
         fs::create_dir(&existing).expect("existing root");

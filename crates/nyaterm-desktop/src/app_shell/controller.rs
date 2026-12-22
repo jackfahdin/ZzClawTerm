@@ -13,18 +13,18 @@ use gpui::AppContext as _;
 use gpui::Context;
 use gpui::Task;
 use gpui::WeakEntity;
-use nyaterm_core::ACTIVATION_QUEUE_CAPACITY;
-use nyaterm_core::ActivationOpenBehavior;
-use nyaterm_core::ActivationReceiver;
-use nyaterm_core::ActivationRequest;
-use nyaterm_core::AppRuntime;
-use nyaterm_core::DeviceWindowManifest;
-use nyaterm_core::MoveTabTreeRequest;
-use nyaterm_core::OpenWorkspaceRequest;
-use nyaterm_core::WorkspaceId;
-use nyaterm_core::activation::{ActivationParseError, ParsedActivationRequest};
-use nyaterm_store::BootstrapSnapshot;
-use nyaterm_store::StoreTask;
+use zzclawterm_core::ACTIVATION_QUEUE_CAPACITY;
+use zzclawterm_core::ActivationOpenBehavior;
+use zzclawterm_core::ActivationReceiver;
+use zzclawterm_core::ActivationRequest;
+use zzclawterm_core::AppRuntime;
+use zzclawterm_core::DeviceWindowManifest;
+use zzclawterm_core::MoveTabTreeRequest;
+use zzclawterm_core::OpenWorkspaceRequest;
+use zzclawterm_core::WorkspaceId;
+use zzclawterm_core::activation::{ActivationParseError, ParsedActivationRequest};
+use zzclawterm_store::BootstrapSnapshot;
+use zzclawterm_store::StoreTask;
 use std::collections::HashMap;
 use std::collections::HashSet;
 use std::collections::VecDeque;
@@ -127,7 +127,7 @@ pub struct DesktopController {
     idle_lock: idle_lock::IdleLockCoordinator,
     most_recent_workspace_id: Option<WorkspaceId>,
     recent_activations: RecentActivationCache,
-    recent_connections: nyaterm_core::activation::RecentConnectionRequests,
+    recent_connections: zzclawterm_core::activation::RecentConnectionRequests,
     closing_workspaces: HashSet<WorkspaceId>,
     process_quitting: bool,
     #[cfg(windows)]
@@ -154,7 +154,7 @@ impl DesktopController {
     pub(in crate::app_shell) fn android_devices(
         &self,
         cx: &gpui::App,
-    ) -> nyaterm_android::devices::SharedDeviceService {
+    ) -> zzclawterm_android::devices::SharedDeviceService {
         self.session_hub.read(cx).android_devices()
     }
 

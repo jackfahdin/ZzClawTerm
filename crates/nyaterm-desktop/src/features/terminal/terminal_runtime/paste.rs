@@ -1,11 +1,11 @@
 use super::clipboard_files::{ClipboardContent, clipboard_content};
 use gpui::{AppContext as _, Context, KeyDownEvent, Keystroke, Window};
-use nyaterm_core::completion::types::supports_full_command_fill;
-use nyaterm_core::terminal::editing::{EditIntent, plan_edit};
-use nyaterm_core::terminal::input_tracker::apply_terminal_input_data_in_place;
-use nyaterm_core::terminal_input_fanout_status;
-use nyaterm_transport::SessionKind;
-use nyaterm_ui::{NyaDocumentEditorEvent, NyaDocumentEditorState};
+use zzclawterm_core::completion::types::supports_full_command_fill;
+use zzclawterm_core::terminal::editing::{EditIntent, plan_edit};
+use zzclawterm_core::terminal::input_tracker::apply_terminal_input_data_in_place;
+use zzclawterm_core::terminal_input_fanout_status;
+use zzclawterm_transport::SessionKind;
+use zzclawterm_ui::{NyaDocumentEditorEvent, NyaDocumentEditorState};
 use rust_i18n::t;
 use std::time::Instant;
 
@@ -584,7 +584,7 @@ impl NyaTermApp {
     fn send_reviewed_terminal_command(
         &mut self,
         session_id: &str,
-        snapshot: std::sync::Arc<nyaterm_terminal::TerminalSnapshot>,
+        snapshot: std::sync::Arc<zzclawterm_terminal::TerminalSnapshot>,
         text: &str,
         by_line: bool,
         cx: &mut Context<Self>,
@@ -894,7 +894,7 @@ mod tests {
 
     #[test]
     fn paste_review_strips_existing_bracketed_paste_markers() {
-        let dir = TestConfigDir::new("nyaterm-paste-review-strip-markers");
+        let dir = TestConfigDir::new("zzclawterm-paste-review-strip-markers");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "session-a");
@@ -920,11 +920,11 @@ mod tests {
     #[test]
     fn clipboard_markers_do_not_reach_the_session_wire() {
         use crate::models::SessionLaunchConfig;
-        use nyaterm_transport::TelnetSessionConfig;
+        use zzclawterm_transport::TelnetSessionConfig;
         use std::io::Read;
         use std::net::TcpListener;
 
-        let dir = TestConfigDir::new("nyaterm-paste-marker-wire");
+        let dir = TestConfigDir::new("zzclawterm-paste-marker-wire");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "local");
@@ -1002,7 +1002,7 @@ mod tests {
 
     #[test]
     fn every_paste_review_action_restores_terminal_focus() {
-        let dir = TestConfigDir::new("nyaterm-desktop-paste-review-focus");
+        let dir = TestConfigDir::new("zzclawterm-desktop-paste-review-focus");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "session-a");
@@ -1042,7 +1042,7 @@ mod tests {
 
     #[test]
     fn empty_paste_review_keeps_the_editor_open_for_both_send_actions() {
-        let dir = TestConfigDir::new("nyaterm-empty-paste-review");
+        let dir = TestConfigDir::new("zzclawterm-empty-paste-review");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "session-a");

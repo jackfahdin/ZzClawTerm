@@ -3,14 +3,14 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use futures::channel::mpsc::UnboundedSender;
-use nyaterm_agent_client::acp::{AgentEvent, AgentOperation};
-use nyaterm_core::ai::external_agents::{
+use zzclawterm_agent_client::acp::{AgentEvent, AgentOperation};
+use zzclawterm_core::ai::external_agents::{
     ExternalAgentProfile, profiles, resolve_profile, same_agent,
 };
-use nyaterm_core::{
+use zzclawterm_core::{
     AiChatRequest, AiHistoryFile, AiMessage, AiMessageRole, AiMode, AiSettings, now_rfc3339, uuid,
 };
-use nyaterm_store::{StoreBlockingClient, StoreDomain};
+use zzclawterm_store::{StoreBlockingClient, StoreDomain};
 
 use crate::features::ai::helper_resolver::resolve_mcp_helper;
 use crate::features::mcp::McpEphemeralCredential;
@@ -24,7 +24,7 @@ pub(super) fn prepare_profile(
     if !profile
         .environment
         .iter()
-        .any(|variable| variable.value == nyaterm_core::MASKED_SECRET_VALUE)
+        .any(|variable| variable.value == zzclawterm_core::MASKED_SECRET_VALUE)
     {
         return Ok(profile);
     }
@@ -124,15 +124,15 @@ pub(super) fn run_external(
     };
     if settings.redaction_enabled {
         for message in &mut prompt_history {
-            nyaterm_core::ai::attachments::redact(&mut message.attachments);
+            zzclawterm_core::ai::attachments::redact(&mut message.attachments);
         }
     }
-    let result = nyaterm_agent_client::acp::run(
+    let result = zzclawterm_agent_client::acp::run(
         &profile,
         AgentOperation::Prompt {
             history: prompt_history,
             attachments: request.attachments.clone(),
-            text: nyaterm_core::ai::build_agent_prompt(request, settings),
+            text: zzclawterm_core::ai::build_agent_prompt(request, settings),
             model: request.model_name.clone(),
             binding: binding.map(Box::new),
             legacy_session_id,
@@ -179,11 +179,11 @@ pub(super) fn run_external(
                         .and_then(|session| session.backend_metadata.clone())
                         .unwrap_or_default();
                     metadata.backend = if profile.strategy.0 == "claude" {
-                        nyaterm_core::AiBackendKind::ClaudeCode
+                        zzclawterm_core::AiBackendKind::ClaudeCode
                     } else if profile.strategy.0 == "codex" {
-                        nyaterm_core::AiBackendKind::Codex
+                        zzclawterm_core::AiBackendKind::Codex
                     } else {
-                        nyaterm_core::AiBackendKind::Acp
+                        zzclawterm_core::AiBackendKind::Acp
                     };
                     metadata.external_binding = Some(binding.clone());
                     store
@@ -270,13 +270,13 @@ pub(super) fn run_external(
 mod tests {
     use crate::features::ai::acp_runtime::prepare_profile;
     use crate::test_support::{TestConfigDir, blocking_test_store};
-    use nyaterm_core::ai::external_agents::{AgentEnvironmentVariable, ExternalAgentProfile};
-    use nyaterm_core::{AiSettings, mask_ai_settings};
-    use nyaterm_store::StoreDomain;
+    use zzclawterm_core::ai::external_agents::{AgentEnvironmentVariable, ExternalAgentProfile};
+    use zzclawterm_core::{AiSettings, mask_ai_settings};
+    use zzclawterm_store::StoreDomain;
 
     #[test]
     fn worker_resolves_saved_environment_masks_without_exposing_or_crossing_identities() {
-        let root = TestConfigDir::new("nyaterm-acp-worker-credentials");
+        let root = TestConfigDir::new("zzclawterm-acp-worker-credentials");
         let store = blocking_test_store(root.path());
         let mut profile = ExternalAgentProfile::new("account".into(), "claude");
         profile.environment.push(AgentEnvironmentVariable {
@@ -301,7 +301,7 @@ mod tests {
         );
         assert_eq!(
             draft.environment[0].value,
-            nyaterm_core::MASKED_SECRET_VALUE
+            zzclawterm_core::MASKED_SECRET_VALUE
         );
 
         let mut changed = draft.clone();

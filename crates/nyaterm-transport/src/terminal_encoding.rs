@@ -1,6 +1,6 @@
 //! Runtime charset changes for transports with local text editing.
 
-use nyaterm_core::character_encoding::CharacterEncoding;
+use zzclawterm_core::character_encoding::CharacterEncoding;
 
 use crate::session::{ManagedSession, SessionManager};
 

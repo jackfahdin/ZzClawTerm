@@ -1,7 +1,7 @@
 //! Grouped security panel state.
 //!
 //! Only UI state lives here. Keys, passwords, credentials and OTP entries stay
-//! in `nyaterm-core`; the maps below hold values the user has explicitly
+//! in `zzclawterm-core`; the maps below hold values the user has explicitly
 //! revealed or codes generated for display, and they are cleared through the
 //! same paths as before.
 
@@ -12,10 +12,10 @@ use std::sync::{
 };
 
 use gpui::{AnyWindowHandle, Entity, FocusHandle, Subscription};
-use nyaterm_core::models::credentials::CredentialCandidateKey;
-use nyaterm_core::{OtpEntry, SavedCredential, SavedPassword, SecretString, SshKey};
-use nyaterm_store::KnownHostEntry;
-use nyaterm_ui::{NyaDialogHandle, NyaInputState};
+use zzclawterm_core::models::credentials::CredentialCandidateKey;
+use zzclawterm_core::{OtpEntry, SavedCredential, SavedPassword, SecretString, SshKey};
+use zzclawterm_store::KnownHostEntry;
+use zzclawterm_ui::{NyaDialogHandle, NyaInputState};
 
 use crate::models::{
     SecurityAuthTab, SecurityCredentialEditorState, SecurityDropTarget, SecurityKeyEditorState,
@@ -1217,7 +1217,7 @@ impl SecurityFeatureState {
                 && editor.has_password
                 && matches!(
                     editor.password_update,
-                    nyaterm_core::models::credentials::PasswordUpdate::Keep
+                    zzclawterm_core::models::credentials::PasswordUpdate::Keep
                 )
         })
     }
@@ -1424,9 +1424,9 @@ impl SecurityFeatureState {
                     "pw-username" => editor.username = text,
                     _ => {
                         editor.password_update = if text.is_empty() {
-                            nyaterm_core::models::credentials::PasswordUpdate::Remove
+                            zzclawterm_core::models::credentials::PasswordUpdate::Remove
                         } else {
-                            nyaterm_core::models::credentials::PasswordUpdate::Replace(text.into())
+                            zzclawterm_core::models::credentials::PasswordUpdate::Replace(text.into())
                         };
                     }
                 }
@@ -1598,8 +1598,8 @@ fn reordered_ids(
 mod tests {
 
     use gpui::TestAppContext;
-    use nyaterm_core::models::credentials::CredentialCandidateKey;
-    use nyaterm_core::{OtpEntry, SavedCredential, SavedPassword, SshKey};
+    use zzclawterm_core::models::credentials::CredentialCandidateKey;
+    use zzclawterm_core::{OtpEntry, SavedCredential, SavedPassword, SshKey};
 
     use super::{SecurityCatalogState, SecurityFeatureFocus, SecurityFeatureState, reordered_ids};
     use crate::models::{
@@ -1844,8 +1844,8 @@ mod tests {
                 id: None,
                 name: String::new(),
                 username: String::new(),
-                password_update: nyaterm_core::models::credentials::PasswordUpdate::Replace(
-                    nyaterm_core::SecretString::default(),
+                password_update: zzclawterm_core::models::credentials::PasswordUpdate::Replace(
+                    zzclawterm_core::SecretString::default(),
                 ),
                 connection_origin: None,
                 error_field: None,
@@ -2090,7 +2090,7 @@ mod tests {
                 id: None,
                 name: "draft".to_string(),
                 username: String::new(),
-                password_update: nyaterm_core::models::credentials::PasswordUpdate::Replace(
+                password_update: zzclawterm_core::models::credentials::PasswordUpdate::Replace(
                     "secret".to_string().into(),
                 ),
                 connection_origin: None,
@@ -2111,7 +2111,7 @@ mod tests {
 
     #[test]
     fn account_editor_lifecycle_rejects_old_save_and_reveal_results() {
-        use nyaterm_core::models::credentials::PasswordUpdate;
+        use zzclawterm_core::models::credentials::PasswordUpdate;
         let mut security = security_state();
         let draft = SecurityPasswordEditorState {
             id: Some("account".into()),

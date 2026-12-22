@@ -197,7 +197,7 @@ export default function Download(): React.ReactElement {
         {key: 'darwin-x86_64', extension: '.dmg', kind: diskImage, arch: 'Intel'},
       ],
       notes: [
-        <Translate key="homebrew" values={{command: <Command>brew install nyakang/nyaterm/nyaterm</Command>}}>
+        <Translate key="homebrew" values={{command: <Command>brew install nyakang/zzclawterm/zzclawterm</Command>}}>
           {'macOS 12 及以上。也可以用 Homebrew 安装：{command}'}
         </Translate>,
       ],
@@ -230,8 +230,8 @@ export default function Download(): React.ReactElement {
               </Link>
             ),
             aur: (
-              <Link to="https://aur.archlinux.org/packages/nyaterm-bin">
-                <code>nyaterm-bin</code>
+              <Link to="https://aur.archlinux.org/packages/zzclawterm-bin">
+                <code>zzclawterm-bin</code>
               </Link>
             ),
           }}>

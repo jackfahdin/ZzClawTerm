@@ -5,9 +5,9 @@ use crate::features::mcp::server::rpc_failure;
 use crate::features::runtime_jobs::await_blocking_result;
 use base64::{Engine, engine::general_purpose::STANDARD};
 use gpui::Context;
-use nyaterm_core::capabilities::CapabilityScopeSnapshot;
-use nyaterm_files::sftp::SftpFileEntry as TransportFileEntry;
-use nyaterm_mcp_protocol::{
+use zzclawterm_core::capabilities::CapabilityScopeSnapshot;
+use zzclawterm_files::sftp::SftpFileEntry as TransportFileEntry;
+use zzclawterm_mcp_protocol::{
     MAX_IMAGE_READ_BYTES, MutationResult, PathArgs, SftpChmodArgs, SftpFileEntry, SftpHomeResult,
     SftpMkdirArgs, SftpReadImageResult, SftpReadTextArgs, SftpReadTextResult, SftpRenameArgs,
     SftpStatResult, SftpWriteTextArgs, SftpWriteTextResult, tool,
@@ -65,7 +65,7 @@ impl NyaTermApp {
                     to_value_string(SftpStatResult {
                         name: value.name,
                         is_dir,
-                        is_symlink: value.file_type == nyaterm_files::sftp::SftpFileType::Symlink,
+                        is_symlink: value.file_type == zzclawterm_files::sftp::SftpFileType::Symlink,
                         symlink_target: None,
                         size: value.size.unwrap_or(0),
                         permissions: permissions(value.permissions),
@@ -87,7 +87,7 @@ impl NyaTermApp {
                     let properties = service
                         .file_properties(&args.path)
                         .map_err(|error| error.to_string())?;
-                    if properties.file_type != nyaterm_files::sftp::SftpFileType::File {
+                    if properties.file_type != zzclawterm_files::sftp::SftpFileType::File {
                         return Err("Expected a regular image file.".into());
                     }
                     let size = properties
@@ -107,7 +107,7 @@ impl NyaTermApp {
                     if bytes.len() as u64 != size {
                         return Err("Image size changed during read.".into());
                     }
-                    let mime = nyaterm_preview::ai_attachment::static_image_mime(&bytes).map_err(
+                    let mime = zzclawterm_preview::ai_attachment::static_image_mime(&bytes).map_err(
                         |_| "Expected a valid static PNG, JPEG or WebP image up to 16 megapixels.",
                     )?;
                     to_value_string(SftpReadImageResult {
@@ -122,7 +122,7 @@ impl NyaTermApp {
                         .read_text_file(
                             &args.path,
                             args.max_bytes
-                                .unwrap_or(nyaterm_mcp_protocol::MAX_TEXT_READ_BYTES),
+                                .unwrap_or(zzclawterm_mcp_protocol::MAX_TEXT_READ_BYTES),
                         )
                         .map_err(|error| error.to_string())?;
                     let content_hash = hex::encode(Sha256::digest(file.content.as_bytes()));
@@ -186,7 +186,7 @@ impl NyaTermApp {
                             let current = service
                                 .read_text_file(
                                     &args.path,
-                                    nyaterm_mcp_protocol::MAX_TEXT_WRITE_BYTES as u64,
+                                    zzclawterm_mcp_protocol::MAX_TEXT_WRITE_BYTES as u64,
                                 )
                                 .map_err(|error| error.to_string())?;
                             let actual_hash =
@@ -198,18 +198,18 @@ impl NyaTermApp {
                                         .is_none_or(|mtime| mtime == current.modified_at);
                             if !actual_hash.eq_ignore_ascii_case(expected_hash) || !metadata_matches
                             {
-                                nyaterm_files::remote_file::RemoteTextWriteResult::Conflict
+                                zzclawterm_files::remote_file::RemoteTextWriteResult::Conflict
                             } else {
-                                let revision = nyaterm_files::remote_file::RemoteTextRevision::from_bytes(
+                                let revision = zzclawterm_files::remote_file::RemoteTextRevision::from_bytes(
                                     current.content.as_bytes(),
-                                    nyaterm_files::remote_file::RemoteTextMetadata {
+                                    zzclawterm_files::remote_file::RemoteTextMetadata {
                                         size: current.size,
                                         modified_at: Some(current.modified_at),
                                     },
                                 );
                                 service
                                     .write_text_document_path(
-                                        &nyaterm_files::sftp::RemoteFilePath::new(&args.path),
+                                        &zzclawterm_files::sftp::RemoteFilePath::new(&args.path),
                                         &args.content,
                                         Some(&revision),
                                         force,
@@ -227,25 +227,25 @@ impl NyaTermApp {
                                 )
                                 .map_err(|error| error.to_string())?
                             {
-                                nyaterm_files::sftp::SftpWriteTextResult::Saved {
+                                zzclawterm_files::sftp::SftpWriteTextResult::Saved {
                                     modified_at,
                                     size,
-                                } => nyaterm_files::remote_file::RemoteTextWriteResult::Saved {
-                                    revision: nyaterm_files::remote_file::RemoteTextRevision::from_bytes(
+                                } => zzclawterm_files::remote_file::RemoteTextWriteResult::Saved {
+                                    revision: zzclawterm_files::remote_file::RemoteTextRevision::from_bytes(
                                         args.content.as_bytes(),
-                                        nyaterm_files::remote_file::RemoteTextMetadata {
+                                        zzclawterm_files::remote_file::RemoteTextMetadata {
                                             size,
                                             modified_at: Some(modified_at),
                                         },
                                     ),
                                 },
-                                nyaterm_files::sftp::SftpWriteTextResult::Conflict { .. } => {
-                                    nyaterm_files::remote_file::RemoteTextWriteResult::Conflict
+                                zzclawterm_files::sftp::SftpWriteTextResult::Conflict { .. } => {
+                                    zzclawterm_files::remote_file::RemoteTextWriteResult::Conflict
                                 }
                             }
                         };
                         match result {
-                            nyaterm_files::remote_file::RemoteTextWriteResult::Saved { revision } => {
+                            zzclawterm_files::remote_file::RemoteTextWriteResult::Saved { revision } => {
                                 to_value_string(SftpWriteTextResult {
                                     status: "saved".to_string(),
                                     mtime: revision.metadata.modified_at,
@@ -255,7 +255,7 @@ impl NyaTermApp {
                                     backup_path: None,
                                 })
                             }
-                            nyaterm_files::remote_file::RemoteTextWriteResult::SavedWithBackup {
+                            zzclawterm_files::remote_file::RemoteTextWriteResult::SavedWithBackup {
                                 revision,
                                 backup_path,
                             } => to_value_string(SftpWriteTextResult {
@@ -266,7 +266,7 @@ impl NyaTermApp {
                                 content_hash: Some(hex::encode(revision.content_sha256)),
                                 backup_path: Some(backup_path),
                             }),
-                            nyaterm_files::remote_file::RemoteTextWriteResult::Conflict => {
+                            zzclawterm_files::remote_file::RemoteTextWriteResult::Conflict => {
                                 to_value_string(SftpWriteTextResult {
                                     status: "conflict".to_string(),
                                     mtime: None,
@@ -323,7 +323,7 @@ impl NyaTermApp {
                         service
                             .update_path_attributes(
                                 &args.path,
-                                nyaterm_files::sftp::SftpAttributeUpdate {
+                                zzclawterm_files::sftp::SftpAttributeUpdate {
                                     symlink_target: None,
                                     mode: Some(
                                         parse_remote_mode(Some(&args.mode))?

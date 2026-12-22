@@ -1,9 +1,9 @@
 #![cfg(unix)]
 //! The same backends that serve SSH hosts must work against the local machine.
 
-use nyaterm_remote_ops::host::HostTarget;
-use nyaterm_remote_ops::remote_process::SshProcessService;
-use nyaterm_remote_ops::stats::{RemoteStatsSampler, RemoteStatsService};
+use zzclawterm_remote_ops::host::HostTarget;
+use zzclawterm_remote_ops::remote_process::SshProcessService;
+use zzclawterm_remote_ops::stats::{RemoteStatsSampler, RemoteStatsService};
 use std::io::{BufRead, BufReader};
 use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant};
@@ -66,7 +66,7 @@ fn local_process_signals_work_with_the_system_posix_shell() {
 
 #[test]
 fn ports_termination_uses_the_same_local_shell_safely() {
-    use nyaterm_remote_ops::host::{Elevation, HostOs, signal_pid};
+    use zzclawterm_remote_ops::host::{Elevation, HostOs, signal_pid};
     for force in [false, true] {
         let mut child = live_child();
         signal_pid(

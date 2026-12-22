@@ -5,13 +5,13 @@ mod rotation;
 pub(in crate::features) use rotation::rotate_master_password;
 use std::collections::{BTreeMap, BTreeSet};
 
-use nyaterm_core::cloud_sync::{CloudSyncRemote, control::CloudSyncOperationControl};
-use nyaterm_core::sync_schema::{FIXED_CLOUD_SYNC_SCOPE, SyncFieldId, encryption};
-use nyaterm_core::{CloudSyncError, CloudSyncSettings, LocalCloudSyncOptions};
-use nyaterm_store::sync_v4::{LocalReplica, PreparedApply};
-use nyaterm_store::{StoreBlockingClient, StoreClientError, StoreDomain};
-use nyaterm_sync::engine::{SyncReplica, digest, prepare};
-use nyaterm_sync::protocol::{
+use zzclawterm_core::cloud_sync::{CloudSyncRemote, control::CloudSyncOperationControl};
+use zzclawterm_core::sync_schema::{FIXED_CLOUD_SYNC_SCOPE, SyncFieldId, encryption};
+use zzclawterm_core::{CloudSyncError, CloudSyncSettings, LocalCloudSyncOptions};
+use zzclawterm_store::sync_v4::{LocalReplica, PreparedApply};
+use zzclawterm_store::{StoreBlockingClient, StoreClientError, StoreDomain};
+use zzclawterm_sync::engine::{SyncReplica, digest, prepare};
+use zzclawterm_sync::protocol::{
     MAX_PUBLICATION_BYTES, PendingPublication, ProviderCapabilities, PublicationId,
     PublishedReplica,
 };
@@ -47,7 +47,7 @@ pub(in crate::features) struct PreviewSummary {
 
 #[derive(Clone, PartialEq)]
 pub(in crate::features) struct CategorySummary {
-    pub category: nyaterm_core::sync_schema::selection::CloudSyncCategory,
+    pub category: zzclawterm_core::sync_schema::selection::CloudSyncCategory,
     pub resources: usize,
     pub added: usize,
     pub modified: usize,
@@ -92,7 +92,7 @@ impl Preview {
                         .plan
                         .scope
                         .includes(&conflict.field.resource.kind)
-                        && nyaterm_core::sync_schema::supports_field(
+                        && zzclawterm_core::sync_schema::supports_field(
                             &conflict.field.resource.kind,
                             &conflict.field.field,
                         )
@@ -147,7 +147,7 @@ impl Preview {
                                 if candidate.value == "deleted" {
                                     return "∅".into();
                                 }
-                                if nyaterm_core::sync_schema::SECRET_KINDS
+                                if zzclawterm_core::sync_schema::SECRET_KINDS
                                     .contains(&conflict.field.resource.kind.as_str())
                                 {
                                     return format!("•••• ({})", index + 1);
@@ -221,7 +221,7 @@ impl Preview {
         let plan = self.apply.plan.clone();
         let objects = self.apply.local.secret_objects.clone();
         let trust_approvals = self.apply.trust_approvals.clone();
-        let password = nyaterm_core::SecretString::from(password);
+        let password = zzclawterm_core::SecretString::from(password);
         let application = store
             .request_fn(StoreDomain::CloudSync, move |store| {
                 store.inspect_v4_application_with_secrets(
@@ -316,7 +316,7 @@ impl SyncReport {
         trigger: &str,
         provider: Option<String>,
         duration_ms: Option<u64>,
-    ) -> nyaterm_core::CloudSyncHistoryEntry {
+    ) -> zzclawterm_core::CloudSyncHistoryEntry {
         let (status, message) =
             if self.verified && (self.conflicts > 0 || !self.deferred.is_empty()) {
                 (
@@ -346,7 +346,7 @@ impl SyncReport {
                 )
             };
         let mut entry =
-            nyaterm_core::CloudSyncHistoryEntry::sync(status, trigger, provider, None, message);
+            zzclawterm_core::CloudSyncHistoryEntry::sync(status, trigger, provider, None, message);
         entry.duration_ms = duration_ms;
         entry
     }
@@ -386,10 +386,10 @@ fn invalid() -> CloudSyncError {
         "Invalid or incompatible Cloud Sync V3 data; no data was overwritten".into(),
     )
 }
-pub(super) fn publication_error(error: nyaterm_sync::protocol::PublicationError) -> CloudSyncError {
+pub(super) fn publication_error(error: zzclawterm_sync::protocol::PublicationError) -> CloudSyncError {
     match error {
-        nyaterm_sync::protocol::PublicationError::Invalid => invalid(),
-        nyaterm_sync::protocol::PublicationError::Encryption(error) => error.into(),
+        zzclawterm_sync::protocol::PublicationError::Invalid => invalid(),
+        zzclawterm_sync::protocol::PublicationError::Encryption(error) => error.into(),
     }
 }
 pub(super) fn store_error(error: StoreClientError) -> CloudSyncError {
@@ -398,7 +398,7 @@ pub(super) fn store_error(error: StoreClientError) -> CloudSyncError {
     };
     if let Some(limit_bytes) = error.local_replica_payload_limit() {
         return CloudSyncError::PortableSnapshot(
-            nyaterm_core::PortableSnapshotError::LocalReplicaPayloadTooLarge { limit_bytes },
+            zzclawterm_core::PortableSnapshotError::LocalReplicaPayloadTooLarge { limit_bytes },
         );
     }
     // Only a real compare-and-swap loss is "the preview went stale". Anything
@@ -451,7 +451,7 @@ fn legacy_destination(settings: &CloudSyncSettings, options: &LocalCloudSyncOpti
 }
 
 fn path(options: &LocalCloudSyncOptions, suffix: &str) -> String {
-    nyaterm_core::cloud_sync::remote_path(&options.remote_root, suffix)
+    zzclawterm_core::cloud_sync::remote_path(&options.remote_root, suffix)
 }
 
 pub(super) fn preview(
@@ -580,18 +580,18 @@ fn prepare_remote_with_view(
     options: &LocalCloudSyncOptions,
     remote: &dyn CloudSyncRemote,
     allow_legacy_import: bool,
-    view: nyaterm_store::sync_v4::LocalView,
+    view: zzclawterm_store::sync_v4::LocalView,
 ) -> Result<Preview, CloudSyncError> {
     let destination = destination(settings, options);
     let mut local = view.record;
     let previous_observations = local.observed.clone();
     // All legacy branches are decoded before any mutation; no absent resource
     // becomes a tombstone without an effective local baseline.
-    let legacy = nyaterm_core::cloud_sync::read_legacy_sync_branches(store, remote, options)?;
+    let legacy = zzclawterm_core::cloud_sync::read_legacy_sync_branches(store, remote, options)?;
     let mut fingerprints = legacy
         .iter()
         .map(|snapshot| {
-            Ok::<_, nyaterm_core::PortableSnapshotError>(snapshot.source_payload_hash().to_string())
+            Ok::<_, zzclawterm_core::PortableSnapshotError>(snapshot.source_payload_hash().to_string())
         })
         .collect::<Result<Vec<_>, _>>()?;
     let legacy_fields = legacy::read(remote, options)?;
@@ -618,7 +618,7 @@ fn prepare_remote_with_view(
     if migration {
         for snapshot in legacy {
             let projection =
-                nyaterm_core::portable_snapshot::project_fixed_sync_entities(&snapshot)?;
+                zzclawterm_core::portable_snapshot::project_fixed_sync_entities(&snapshot)?;
             let mut replica = SyncReplica::new(Uuid::new_v4());
             replica
                 .capture(&BTreeMap::new(), &projection, &FIXED_CLOUD_SYNC_SCOPE)
@@ -727,7 +727,7 @@ fn prepare_remote_with_view(
     let resource_count = plan
         .effective
         .keys()
-        .filter_map(|key| nyaterm_core::sync_schema::SyncFieldId::from_key(key))
+        .filter_map(|key| zzclawterm_core::sync_schema::SyncFieldId::from_key(key))
         .filter(|field| field.field == "$present")
         .count();
     let browser_upgrade = plan.replica.schema == 6
@@ -832,14 +832,14 @@ pub(super) fn apply_and_publish(
         store
             .export_verified_v4_safety_backup(file, options.master_password.clone())
             .map_err(|error| match error {
-                nyaterm_store::safety_backup::VerifiedBackupError::Export(error) => {
+                zzclawterm_store::safety_backup::VerifiedBackupError::Export(error) => {
                     store_error(error)
                 }
-                nyaterm_store::safety_backup::VerifiedBackupError::Decode(error) => {
+                zzclawterm_store::safety_backup::VerifiedBackupError::Decode(error) => {
                     CloudSyncError::PortableSnapshot(error)
                 }
-                nyaterm_store::safety_backup::VerifiedBackupError::Sync(_)
-                | nyaterm_store::safety_backup::VerifiedBackupError::Read(_) => invalid(),
+                zzclawterm_store::safety_backup::VerifiedBackupError::Sync(_)
+                | zzclawterm_store::safety_backup::VerifiedBackupError::Read(_) => invalid(),
             })?;
     }
     control.begin_commit()?;
@@ -898,7 +898,7 @@ fn persist(
     record: &LocalReplica,
 ) -> Result<String, CloudSyncError> {
     let destination = destination.to_owned();
-    let password = nyaterm_core::SecretString::from(password);
+    let password = zzclawterm_core::SecretString::from(password);
     let record = record.clone();
     store
         .request_fn(StoreDomain::CloudSync, move |store| {
@@ -1062,8 +1062,8 @@ mod tests;
 #[cfg(test)]
 mod publication_error_tests {
     use super::{invalid, publication_error};
-    use nyaterm_core::{CloudSyncError, PortableSnapshotError};
-    use nyaterm_sync::protocol::PublicationError;
+    use zzclawterm_core::{CloudSyncError, PortableSnapshotError};
+    use zzclawterm_sync::protocol::PublicationError;
 
     #[test]
     fn publication_errors_preserve_the_branch_message_and_typed_snapshot_failure() {

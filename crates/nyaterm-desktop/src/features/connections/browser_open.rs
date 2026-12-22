@@ -1,6 +1,6 @@
 use gpui::Context;
-use nyaterm_core::SavedConnection;
-use nyaterm_core::browser::{BrowserOpenMode, browser_url_host, normalize_browser_url};
+use zzclawterm_core::SavedConnection;
+use zzclawterm_core::browser::{BrowserOpenMode, browser_url_host, normalize_browser_url};
 use rust_i18n::t;
 
 use crate::features::NyaTermApp;
@@ -44,7 +44,7 @@ impl NyaTermApp {
             }
         };
         let requested = match &connection.config {
-            nyaterm_core::ConnectionType::Browser { open_mode, .. } => {
+            zzclawterm_core::ConnectionType::Browser { open_mode, .. } => {
                 BrowserOpenMode::from_stored(open_mode)
             }
             _ => BrowserOpenMode::Auto,
@@ -147,7 +147,7 @@ impl NyaTermApp {
             let Some(proxy) = self.tunnel_state.proxies().iter().find(|p| p.id == id) else {
                 return Some("Configured browser proxy no longer exists".into());
             };
-            if let Err(error) = nyaterm_core::browser::browser_proxy_routable(proxy) {
+            if let Err(error) = zzclawterm_core::browser::browser_proxy_routable(proxy) {
                 return Some(error.to_string());
             }
         }
@@ -189,7 +189,7 @@ impl NyaTermApp {
                     self.shell.set_status(message.clone());
                     self.notify_operation(
                         "browser-connection",
-                        nyaterm_ui::notification::NyaNotificationKind::Warning,
+                        zzclawterm_ui::notification::NyaNotificationKind::Warning,
                         message,
                         cx,
                     );
@@ -208,7 +208,7 @@ impl NyaTermApp {
                 self.shell.set_status(message.clone());
                 self.notify_operation(
                     "browser-connection",
-                    nyaterm_ui::notification::NyaNotificationKind::Error,
+                    zzclawterm_ui::notification::NyaNotificationKind::Error,
                     message,
                     cx,
                 );
@@ -258,7 +258,7 @@ impl NyaTermApp {
         self.shell.set_status(message.clone());
         self.notify_operation(
             "browser-connection",
-            nyaterm_ui::notification::NyaNotificationKind::Error,
+            zzclawterm_ui::notification::NyaNotificationKind::Error,
             message,
             cx,
         );

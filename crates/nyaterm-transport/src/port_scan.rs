@@ -14,7 +14,7 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, mpsc};
 use std::time::{Duration, Instant};
 
-use nyaterm_core::models::port_scan::{
+use zzclawterm_core::models::port_scan::{
     DEFAULT_CONNECT_TIMEOUT_MS, MAX_CONCURRENCY, MAX_CONNECT_TIMEOUT_MS, MIN_CONCURRENCY,
     MIN_CONNECT_TIMEOUT_MS,
 };
@@ -468,7 +468,7 @@ mod tests {
         .sanitized();
         assert_eq!(
             clamped.connect_timeout_ms,
-            nyaterm_core::models::port_scan::MIN_CONNECT_TIMEOUT_MS
+            zzclawterm_core::models::port_scan::MIN_CONNECT_TIMEOUT_MS
         );
         assert!(clamped.concurrency >= 1);
 
@@ -479,11 +479,11 @@ mod tests {
         .sanitized();
         assert_eq!(
             clamped.connect_timeout_ms,
-            nyaterm_core::models::port_scan::MAX_CONNECT_TIMEOUT_MS
+            zzclawterm_core::models::port_scan::MAX_CONNECT_TIMEOUT_MS
         );
         assert_eq!(
             clamped.concurrency,
-            nyaterm_core::models::port_scan::MAX_CONCURRENCY
+            zzclawterm_core::models::port_scan::MAX_CONCURRENCY
         );
     }
 }

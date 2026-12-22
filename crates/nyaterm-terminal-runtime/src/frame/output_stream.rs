@@ -4,7 +4,7 @@ use std::task::{Context, Poll};
 
 use futures::channel::{mpsc, oneshot};
 use futures::{Future, Stream};
-use nyaterm_core::automation::stream::{OutputStreamEvent, StreamEndReason, StreamId};
+use zzclawterm_core::automation::stream::{OutputStreamEvent, StreamEndReason, StreamId};
 
 pub(super) const OUTPUT_STREAM_CHUNK_BYTES: usize = 8 * 1024;
 const OUTPUT_STREAM_QUEUE_CHUNKS: usize = 128;
@@ -187,7 +187,7 @@ impl Drop for OutputStreamProducer {
 #[cfg(test)]
 mod tests {
     use super::{OUTPUT_STREAM_CHUNK_BYTES, OutputStreamProducer};
-    use nyaterm_core::automation::stream::StreamId;
+    use zzclawterm_core::automation::stream::StreamId;
 
     #[test]
     fn abandoned_receiver_cannot_accumulate_pending_output() {

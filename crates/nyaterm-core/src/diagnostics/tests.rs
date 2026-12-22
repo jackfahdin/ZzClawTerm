@@ -6,7 +6,7 @@ fn exports_diagnostics_archive_with_manifest_runtime_and_logs() {
     let (_temp_dir, runtime) = test_runtime("diagnostics-export");
     std::fs::create_dir_all(runtime.log_dir()).expect("log dir");
     std::fs::write(
-        runtime.log_dir().join("nyaterm-diagnostics.test.jsonl"),
+        runtime.log_dir().join("zzclawterm-diagnostics.test.jsonl"),
         b"{\"event\":\"test\"}\n",
     )
     .expect("write log");
@@ -23,7 +23,7 @@ fn exports_diagnostics_archive_with_manifest_runtime_and_logs() {
     assert!(archive.by_name("runtime_snapshot.json").is_ok());
     assert!(
         archive
-            .by_name("logs/nyaterm-diagnostics.test.jsonl")
+            .by_name("logs/zzclawterm-diagnostics.test.jsonl")
             .is_ok()
     );
 
@@ -49,7 +49,7 @@ fn diagnostics_archive_ignores_non_matching_logs() {
 }
 
 fn test_runtime(name: &str) -> (crate::test_support::TestTempDir, AppRuntime) {
-    let data_dir = crate::test_support::TestTempDir::new(&format!("nyaterm-core-{name}"));
+    let data_dir = crate::test_support::TestTempDir::new(&format!("zzclawterm-core-{name}"));
     let runtime = AppRuntime::from_parts_for_test(
         RuntimeMode::Installed,
         data_dir.path().to_path_buf(),

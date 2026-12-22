@@ -7,9 +7,9 @@ use crate::features::NyaTermApp;
 use crate::models::TransferPathPromptKind;
 use crate::shortcuts::format_label_with_shortcut;
 use gpui::{Context, IntoElement, Window, div, prelude::*, px};
-use nyaterm_core::TransferBrowserViewMode;
-use nyaterm_core::models::settings::action_layout::ActionSurface;
-use nyaterm_ui::{NyaDropdownMenu, NyaMenuItem};
+use zzclawterm_core::TransferBrowserViewMode;
+use zzclawterm_core::models::settings::action_layout::ActionSurface;
+use zzclawterm_ui::{NyaDropdownMenu, NyaMenuItem};
 use rust_i18n::t;
 use std::collections::HashSet;
 
@@ -396,13 +396,13 @@ impl NyaTermApp {
 #[cfg(test)]
 mod tests {
     use super::{Action, capacity};
-    use nyaterm_core::models::settings::action_layout::{ActionLayout, ActionSurface};
+    use zzclawterm_core::models::settings::action_layout::{ActionLayout, ActionSurface};
     #[test]
     fn action_layout_overflow_rejects_changed_session_directory_or_selection() {
         use crate::features::test_support::app_with_visible_local_session;
         let mut cx = gpui::TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
-        let root = nyaterm_core::test_support::TestTempDir::new("nyaterm-toolbar-target");
+        let root = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-toolbar-target");
         let app = app_with_visible_local_session(&mut cx, root.path(), "local");
         app.update(&mut cx, |app, cx| {
             app.flush_transfer_panel_snapshot(cx);
@@ -436,7 +436,7 @@ mod tests {
         use crate::features::test_support::app_with_visible_ssh_session;
         let mut cx = gpui::TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
-        let root = nyaterm_core::test_support::TestTempDir::new("nyaterm-toolbar-overflow");
+        let root = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-toolbar-overflow");
         let app = app_with_visible_ssh_session(&mut cx, root.path(), "remote");
         app.update(&mut cx, |app, cx| app.flush_transfer_panel_snapshot(cx));
         let panel = app.read_with(&cx, |app, _| app.transfer_panel.clone());

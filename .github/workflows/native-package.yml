@@ -39,8 +39,8 @@ jobs:
   package:
     name: Package ${{ matrix.label }}
     runs-on: >-
-      ${{ inputs.self_hosted_linux && matrix.label == 'linux-x64' && fromJSON('["self-hosted", "Linux", "X64", "nyaterm-x64"]') ||
-          inputs.self_hosted_linux && matrix.label == 'linux-arm64' && fromJSON('["self-hosted", "Linux", "ARM64", "nyaterm-arm64"]') ||
+      ${{ inputs.self_hosted_linux && matrix.label == 'linux-x64' && fromJSON('["self-hosted", "Linux", "X64", "zzclawterm-x64"]') ||
+          inputs.self_hosted_linux && matrix.label == 'linux-arm64' && fromJSON('["self-hosted", "Linux", "ARM64", "zzclawterm-arm64"]') ||
           fromJSON('{"macos-arm64":"macos-15","macos-x64":"macos-15-intel","linux-x64":"ubuntu-22.04","linux-arm64":"ubuntu-22.04-arm","windows-x64":"windows-2025","windows-arm64":"windows-2025"}')[matrix.label] }}
     timeout-minutes: ${{ matrix.label == 'macos-x64' && 120 || 90 }}
     strategy:
@@ -175,7 +175,7 @@ jobs:
           arch=x64
           if [[ "${TARGET}" == 'aarch64-apple-darwin' ]]; then arch=arm64; fi
           export NYATERM_TEST_MACOS_ARCHIVE="${PWD}/dist/NyaTerm_${ARTIFACT_VERSION}_macos_${arch}.app.tar.gz"
-          cargo test -p nyaterm-updater --lib --locked macos_release_archive_validation -- --ignored
+          cargo test -p zzclawterm-updater --lib --locked macos_release_archive_validation -- --ignored
       # Run host tests even when the package contains ARM64 executables.
       - name: Configure MSVC for host tests
         if: runner.os == 'Windows'
@@ -192,7 +192,7 @@ jobs:
           $arch = if ($env:TARGET -eq 'aarch64-pc-windows-msvc') { 'arm64' } else { 'x64' }
           $env:NYATERM_TEST_PORTABLE_ARCH = if ($arch -eq 'arm64') { 'aarch64' } else { 'x86_64' }
           $env:NYATERM_TEST_PORTABLE_ARCHIVE = (Resolve-Path "dist/NyaTerm_$($env:ARTIFACT_VERSION)_windows_${arch}_portable.zip").Path
-          cargo test -p nyaterm-updater --lib --locked portable_release_archive_round_trip -- --ignored
+          cargo test -p zzclawterm-updater --lib --locked portable_release_archive_round_trip -- --ignored
       - name: Record package provenance
         shell: bash
         env:

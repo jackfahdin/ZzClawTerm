@@ -42,9 +42,9 @@ fn resolve_mcp_helper_from(
     }
 
     let helper_name = if cfg!(windows) {
-        "nyaterm-mcp.exe"
+        "zzclawterm-mcp.exe"
     } else {
-        "nyaterm-mcp"
+        "zzclawterm-mcp"
     };
     if let Some(directory) = executable.and_then(Path::parent) {
         let sibling = directory.join(helper_name);
@@ -77,7 +77,7 @@ fn resolve_mcp_helper_from(
 }
 
 fn helper_missing_error() -> String {
-    "NyaTerm MCP helper is missing; reinstall NyaTerm or build nyaterm-mcp beside the application"
+    "NyaTerm MCP helper is missing; reinstall NyaTerm or build zzclawterm-mcp beside the application"
         .to_string()
 }
 
@@ -87,18 +87,18 @@ mod tests {
 
     #[test]
     fn resolver_prefers_sibling_and_does_not_expose_override_paths_on_failure() {
-        let root = nyaterm_core::test_support::TestTempDir::new("nyaterm-helper");
+        let root = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-helper");
         std::fs::create_dir_all(root.path()).unwrap();
         let helper = root.join(if cfg!(windows) {
-            "nyaterm-mcp.exe"
+            "zzclawterm-mcp.exe"
         } else {
-            "nyaterm-mcp"
+            "zzclawterm-mcp"
         });
         std::fs::write(&helper, b"fixture").unwrap();
         let executable = root.join(if cfg!(windows) {
-            "nyaterm.exe"
+            "zzclawterm.exe"
         } else {
-            "nyaterm"
+            "zzclawterm"
         });
         assert_eq!(
             resolve_mcp_helper_from(None, Some(&executable), None).unwrap(),

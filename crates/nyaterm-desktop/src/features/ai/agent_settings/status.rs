@@ -1,7 +1,7 @@
 //! One presentation policy for the profile summary and default-agent selector.
 use crate::features::ai::agent_management::{AcpProfileProblem, AgentManagementView};
 use crate::features::ai::agent_settings::{AgentEditorView, execution_unavailable_key};
-use nyaterm_core::ai::external_agents::ExternalAgentProfile;
+use zzclawterm_core::ai::external_agents::ExternalAgentProfile;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(in crate::features) enum ProfileAction {
@@ -81,8 +81,8 @@ mod tests {
     };
     use crate::features::ai::agent_settings::AgentEditorView;
     use crate::features::ai::agent_settings::status::{ProfileAction, project};
-    use nyaterm_agent_client::acp::AgentError;
-    use nyaterm_core::ai::external_agents::ExternalAgentProfile;
+    use zzclawterm_agent_client::acp::AgentError;
+    use zzclawterm_core::ai::external_agents::ExternalAgentProfile;
 
     #[test]
     fn errors_are_classified_without_exposing_provider_details() {

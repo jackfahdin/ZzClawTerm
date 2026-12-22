@@ -3,7 +3,7 @@ use crate::features::update::UpdateCheckKind;
 use crate::features::update::UpdateEvent;
 use futures::StreamExt as _;
 use gpui::{AppContext as _, Context};
-use nyaterm_core::packaging;
+use zzclawterm_core::packaging;
 use std::time::Duration;
 
 impl DesktopController {
@@ -40,12 +40,12 @@ impl DesktopController {
             .detach();
         }
 
-        let portable = self.runtime.mode() == nyaterm_core::RuntimeMode::Portable;
+        let portable = self.runtime.mode() == zzclawterm_core::RuntimeMode::Portable;
         let update_store = self.update_store.clone();
         cx.spawn(async move |_, cx| {
             let installation = cx
                 .background_spawn(async move {
-                    nyaterm_updater::download::detect_installation(portable)
+                    zzclawterm_updater::download::detect_installation(portable)
                 })
                 .await;
             update_store.update(cx, |store, cx| {
@@ -121,7 +121,7 @@ impl DesktopController {
         Some(cx.background_spawn(async move {
             prepare_package_restart(&executable, &instance_dir, |executable, marker| {
                 std::process::Command::new(executable)
-                    .env(nyaterm_core::RELAUNCH_HANDOFF_ENV, marker)
+                    .env(zzclawterm_core::RELAUNCH_HANDOFF_ENV, marker)
                     .stdin(std::process::Stdio::null())
                     .stdout(std::process::Stdio::null())
                     .stderr(std::process::Stdio::null())
@@ -139,7 +139,7 @@ fn prepare_package_restart(
     instance_dir: &std::path::Path,
     launch: impl FnOnce(&std::path::Path, &std::path::Path) -> Result<(), String>,
 ) -> Result<(), String> {
-    let marker = instance_dir.join(format!("restart-{}.handoff", nyaterm_core::uuid()));
+    let marker = instance_dir.join(format!("restart-{}.handoff", zzclawterm_core::uuid()));
     std::fs::write(&marker, []).map_err(|error| error.to_string())?;
     let result = launch(executable, &marker);
     if result.is_err() {
@@ -151,14 +151,14 @@ fn prepare_package_restart(
 #[cfg(all(test, target_os = "linux"))]
 mod tests {
     use super::prepare_package_restart;
-    use nyaterm_core::test_support::TestTempDir;
+    use zzclawterm_core::test_support::TestTempDir;
     use std::path::Path;
 
     #[test]
     fn package_restart_uses_captured_install_path_and_instance_handoff() {
-        let root = TestTempDir::new("nyaterm-package-restart-handoff");
+        let root = TestTempDir::new("zzclawterm-package-restart-handoff");
         std::fs::create_dir_all(root.path()).unwrap();
-        let target = Path::new("/opt/nyaterm/nyaterm");
+        let target = Path::new("/opt/zzclawterm/zzclawterm");
         prepare_package_restart(target, root.path(), |executable, marker| {
             assert_eq!(executable, target);
             assert_eq!(marker.parent(), Some(root.path()));
@@ -171,9 +171,9 @@ mod tests {
 
     #[test]
     fn failed_package_restart_removes_handoff_without_reinstalling() {
-        let root = TestTempDir::new("nyaterm-package-restart-failure");
+        let root = TestTempDir::new("zzclawterm-package-restart-failure");
         std::fs::create_dir_all(root.path()).unwrap();
-        let error = prepare_package_restart(Path::new("/missing/nyaterm"), root.path(), |_, _| {
+        let error = prepare_package_restart(Path::new("/missing/zzclawterm"), root.path(), |_, _| {
             Err("spawn failed".into())
         })
         .unwrap_err();

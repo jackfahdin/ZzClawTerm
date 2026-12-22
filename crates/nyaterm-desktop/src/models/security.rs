@@ -29,7 +29,7 @@ pub(crate) enum SecurityUnlockAction {
     OpenCredentialEditor(Option<String>),
     CreateAccountCredential(String),
     ToggleCredentialEnabled(String),
-    RevealCredential(nyaterm_core::models::credentials::CredentialCandidateKey),
+    RevealCredential(zzclawterm_core::models::credentials::CredentialCandidateKey),
     DeleteCredential(String),
 }
 
@@ -82,7 +82,7 @@ pub(crate) struct SecurityKeyGeneratedSummary {
     pub(crate) name: String,
     pub(crate) public_key: String,
     pub(crate) fingerprint: String,
-    pub(crate) snapshot: Option<nyaterm_core::SshKey>,
+    pub(crate) snapshot: Option<zzclawterm_core::SshKey>,
     pub(crate) exported: bool,
     pub(crate) retry: Option<(bool, std::path::PathBuf)>,
 }
@@ -94,21 +94,21 @@ pub(crate) struct SecurityKeyEditorState {
     pub(crate) name: String,
     pub(crate) source_mode: SecurityKeySourceMode,
     pub(crate) key_file_path: String,
-    pub(crate) key_data: nyaterm_core::SecretString,
+    pub(crate) key_data: zzclawterm_core::SecretString,
     pub(crate) cert_file_path: String,
-    pub(crate) cert_data: nyaterm_core::SecretString,
-    pub(crate) passphrase: nyaterm_core::SecretString,
+    pub(crate) cert_data: zzclawterm_core::SecretString,
+    pub(crate) passphrase: zzclawterm_core::SecretString,
     pub(crate) cert_content_mode: bool,
     pub(crate) cert_expanded: bool,
     pub(crate) has_key_data: bool,
     pub(crate) has_cert_data: bool,
-    pub(crate) algorithm: nyaterm_transport::ssh_keys::SshKeyAlgorithm,
+    pub(crate) algorithm: zzclawterm_transport::ssh_keys::SshKeyAlgorithm,
     pub(crate) comment: String,
-    pub(crate) generate_passphrase: nyaterm_core::SecretString,
-    pub(crate) confirm_passphrase: nyaterm_core::SecretString,
+    pub(crate) generate_passphrase: zzclawterm_core::SecretString,
+    pub(crate) confirm_passphrase: zzclawterm_core::SecretString,
     pub(crate) remember_passphrase: bool,
     pub(crate) save_file: bool,
-    pub(crate) export_format: nyaterm_transport::ssh_keys::SshPrivateKeyFormat,
+    pub(crate) export_format: zzclawterm_transport::ssh_keys::SshPrivateKeyFormat,
     pub(crate) generated: Option<SecurityKeyGeneratedSummary>,
     pub(crate) error: Option<String>,
 }
@@ -121,27 +121,27 @@ impl SecurityKeyEditorState {
             name: String::new(),
             source_mode: SecurityKeySourceMode::Content,
             key_file_path: String::new(),
-            key_data: nyaterm_core::SecretString::default(),
+            key_data: zzclawterm_core::SecretString::default(),
             cert_file_path: String::new(),
-            cert_data: nyaterm_core::SecretString::default(),
-            passphrase: nyaterm_core::SecretString::default(),
+            cert_data: zzclawterm_core::SecretString::default(),
+            passphrase: zzclawterm_core::SecretString::default(),
             cert_content_mode: false,
             cert_expanded: false,
             has_key_data: false,
             has_cert_data: false,
-            algorithm: nyaterm_transport::ssh_keys::SshKeyAlgorithm::default(),
+            algorithm: zzclawterm_transport::ssh_keys::SshKeyAlgorithm::default(),
             comment: String::new(),
-            generate_passphrase: nyaterm_core::SecretString::default(),
-            confirm_passphrase: nyaterm_core::SecretString::default(),
+            generate_passphrase: zzclawterm_core::SecretString::default(),
+            confirm_passphrase: zzclawterm_core::SecretString::default(),
             remember_passphrase: false,
             save_file: false,
-            export_format: nyaterm_transport::ssh_keys::SshPrivateKeyFormat::OpenSsh,
+            export_format: zzclawterm_transport::ssh_keys::SshPrivateKeyFormat::OpenSsh,
             generated: None,
             error: None,
         }
     }
 
-    pub(crate) fn from_saved(key: nyaterm_core::SshKey) -> Self {
+    pub(crate) fn from_saved(key: zzclawterm_core::SshKey) -> Self {
         Self {
             id: Some(key.id),
             name: key.name,
@@ -165,14 +165,14 @@ impl SecurityKeyEditorState {
     }
 
     pub(crate) fn file_name(&self, public: bool) -> String {
-        let stem = if self.algorithm == nyaterm_transport::ssh_keys::SshKeyAlgorithm::Ed25519 {
+        let stem = if self.algorithm == zzclawterm_transport::ssh_keys::SshKeyAlgorithm::Ed25519 {
             "id_ed25519"
         } else {
             "id_rsa"
         };
         let ext = if public {
             ".pub"
-        } else if self.export_format == nyaterm_transport::ssh_keys::SshPrivateKeyFormat::Pkcs8Pem {
+        } else if self.export_format == zzclawterm_transport::ssh_keys::SshPrivateKeyFormat::Pkcs8Pem {
             ".pem"
         } else {
             ""
@@ -195,7 +195,7 @@ pub(crate) struct SecurityOtpEditorState {
     pub(crate) issuer: String,
     pub(crate) username: String,
     pub(crate) prompt_regex: String,
-    pub(crate) secret: nyaterm_core::SecretString,
+    pub(crate) secret: zzclawterm_core::SecretString,
     pub(crate) algorithm: String,
     pub(crate) digits: String,
     pub(crate) period: String,
@@ -209,7 +209,7 @@ pub(crate) struct SecurityPasswordEditorState {
     pub(crate) id: Option<String>,
     pub(crate) name: String,
     pub(crate) username: String,
-    pub(crate) password_update: nyaterm_core::models::credentials::PasswordUpdate,
+    pub(crate) password_update: zzclawterm_core::models::credentials::PasswordUpdate,
     pub(crate) connection_origin: Option<u64>,
     pub(crate) error_field: Option<&'static str>,
     pub(crate) has_password: bool,
@@ -221,11 +221,11 @@ pub(crate) struct SecurityCredentialEditorState {
     pub(crate) id: Option<String>,
     pub(crate) name: String,
     pub(crate) username: String,
-    pub(crate) auth_source: nyaterm_core::models::credentials::CredentialAuthSource,
+    pub(crate) auth_source: zzclawterm_core::models::credentials::CredentialAuthSource,
     pub(crate) account_ids: Vec<String>,
     pub(crate) account_search: String,
     pub(crate) account_picker_open: bool,
-    pub(crate) password: nyaterm_core::SecretString,
+    pub(crate) password: zzclawterm_core::SecretString,
     pub(crate) username_prompt_regex: String,
     pub(crate) password_prompt_regex: String,
     pub(crate) enabled: bool,

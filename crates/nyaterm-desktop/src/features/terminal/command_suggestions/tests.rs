@@ -1,10 +1,10 @@
-use nyaterm_core::command_suggestion_suppression::CommandSuggestionSuppression;
+use zzclawterm_core::command_suggestion_suppression::CommandSuggestionSuppression;
 pub(super) fn history_search_fixture(
     command: &str,
     input: &str,
     revision: u64,
-) -> nyaterm_core::completion::types::CompletionResult {
-    use nyaterm_core::completion::types::{
+) -> zzclawterm_core::completion::types::CompletionResult {
+    use zzclawterm_core::completion::types::{
         CandidateKind, CandidateSource, CompletionCandidate, CompletionResult,
     };
     CompletionResult {
@@ -20,7 +20,7 @@ pub(super) fn history_search_fixture(
             last_used_at_ms: 1,
             score: 1,
             indices: vec![],
-            fillable: nyaterm_core::completion::types::supports_full_command_fill(command),
+            fillable: zzclawterm_core::completion::types::supports_full_command_fill(command),
             context_priority: 1,
         }],
     }
@@ -28,7 +28,7 @@ pub(super) fn history_search_fixture(
 use std::time::Duration;
 
 use gpui::{AppContext as _, KeyDownEvent, TestAppContext};
-use nyaterm_core::{TerminalInputState, apply_terminal_input_data};
+use zzclawterm_core::{TerminalInputState, apply_terminal_input_data};
 
 use crate::features::NyaTermApp;
 use crate::features::terminal::command_suggestions::state::{
@@ -38,7 +38,7 @@ use crate::test_support::TestConfigDir;
 
 #[test]
 fn disabling_credential_autofill_releases_command_suggestions_and_smart_input() {
-    let dir = TestConfigDir::new("nyaterm-credential-mode-cancel");
+    let dir = TestConfigDir::new("zzclawterm-credential-mode-cancel");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app =
@@ -51,7 +51,7 @@ fn disabling_credential_autofill_releases_command_suggestions_and_smart_input() 
         assert!(
             app.prepare_command_suggestion_search(
                 1,
-                nyaterm_core::completion::types::CompletionMode::Token,
+                zzclawterm_core::completion::types::CompletionMode::Token,
                 cx
             )
             .is_some()
@@ -62,7 +62,7 @@ fn disabling_credential_autofill_releases_command_suggestions_and_smart_input() 
         assert!(
             app.prepare_command_suggestion_search(
                 1,
-                nyaterm_core::completion::types::CompletionMode::Token,
+                zzclawterm_core::completion::types::CompletionMode::Token,
                 cx
             )
             .is_none()
@@ -75,7 +75,7 @@ fn disabling_credential_autofill_releases_command_suggestions_and_smart_input() 
         assert!(
             app.prepare_command_suggestion_search(
                 1,
-                nyaterm_core::completion::types::CompletionMode::Token,
+                zzclawterm_core::completion::types::CompletionMode::Token,
                 cx
             )
             .is_some()
@@ -86,7 +86,7 @@ fn disabling_credential_autofill_releases_command_suggestions_and_smart_input() 
 
 #[test]
 fn uncertain_input_cannot_start_or_publish_a_suggestion_search() {
-    let dir = TestConfigDir::new("nyaterm-suggestions-confidence");
+    let dir = TestConfigDir::new("zzclawterm-suggestions-confidence");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app =
@@ -96,7 +96,7 @@ fn uncertain_input_cannot_start_or_publish_a_suggestion_search() {
         assert!(
             app.prepare_command_suggestion_search(
                 app.terminal.assist.commands.search_generation,
-                nyaterm_core::completion::types::CompletionMode::Token,
+                zzclawterm_core::completion::types::CompletionMode::Token,
                 cx,
             )
             .is_none()
@@ -107,7 +107,7 @@ fn uncertain_input_cannot_start_or_publish_a_suggestion_search() {
         let request = app
             .prepare_command_suggestion_search(
                 app.terminal.assist.commands.search_generation,
-                nyaterm_core::completion::types::CompletionMode::Token,
+                zzclawterm_core::completion::types::CompletionMode::Token,
                 cx,
             )
             .expect("confirmed echoed input can request suggestions");
@@ -115,7 +115,7 @@ fn uncertain_input_cannot_start_or_publish_a_suggestion_search() {
         assert!(
             app.prepare_command_suggestion_search(
                 1,
-                nyaterm_core::completion::types::CompletionMode::Token,
+                zzclawterm_core::completion::types::CompletionMode::Token,
                 cx
             )
             .is_none()
@@ -139,7 +139,7 @@ fn uncertain_input_cannot_start_or_publish_a_suggestion_search() {
 
 #[test]
 fn startup_layout_resize_keeps_first_line_input_eligible_for_suggestions() {
-    let dir = TestConfigDir::new("nyaterm-suggestions-first-line-resize");
+    let dir = TestConfigDir::new("zzclawterm-suggestions-first-line-resize");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app =
@@ -155,7 +155,7 @@ fn startup_layout_resize_keeps_first_line_input_eligible_for_suggestions() {
         assert!(
             app.prepare_command_suggestion_search(
                 1,
-                nyaterm_core::completion::types::CompletionMode::Token,
+                zzclawterm_core::completion::types::CompletionMode::Token,
                 cx
             )
             .is_none()
@@ -167,7 +167,7 @@ fn startup_layout_resize_keeps_first_line_input_eligible_for_suggestions() {
         assert!(
             app.prepare_command_suggestion_search(
                 2,
-                nyaterm_core::completion::types::CompletionMode::Token,
+                zzclawterm_core::completion::types::CompletionMode::Token,
                 cx
             )
             .is_some()
@@ -177,7 +177,7 @@ fn startup_layout_resize_keeps_first_line_input_eligible_for_suggestions() {
 
 #[test]
 fn layout_resize_with_tracked_text_still_desyncs_the_line() {
-    let dir = TestConfigDir::new("nyaterm-suggestions-resize-tracked");
+    let dir = TestConfigDir::new("zzclawterm-suggestions-resize-tracked");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app =
@@ -191,7 +191,7 @@ fn layout_resize_with_tracked_text_still_desyncs_the_line() {
         assert!(
             app.prepare_command_suggestion_search(
                 2,
-                nyaterm_core::completion::types::CompletionMode::Token,
+                zzclawterm_core::completion::types::CompletionMode::Token,
                 cx
             )
             .is_none()
@@ -201,7 +201,7 @@ fn layout_resize_with_tracked_text_still_desyncs_the_line() {
 
 #[test]
 fn pager_space_without_command_text_cannot_start_suggestions() {
-    let dir = TestConfigDir::new("nyaterm-suggestions-pager-space");
+    let dir = TestConfigDir::new("zzclawterm-suggestions-pager-space");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app =
@@ -216,7 +216,7 @@ fn pager_space_without_command_text_cannot_start_suggestions() {
         assert!(
             app.prepare_command_suggestion_search(
                 1,
-                nyaterm_core::completion::types::CompletionMode::Token,
+                zzclawterm_core::completion::types::CompletionMode::Token,
                 cx
             )
             .is_none()
@@ -236,7 +236,7 @@ fn pager_space_without_command_text_cannot_start_suggestions() {
         assert!(
             app.prepare_command_suggestion_search(
                 2,
-                nyaterm_core::completion::types::CompletionMode::Token,
+                zzclawterm_core::completion::types::CompletionMode::Token,
                 cx
             )
             .is_some()
@@ -249,9 +249,9 @@ fn pager_space_without_command_text_cannot_start_suggestions() {
 /// input path drives, so a rejection is localized to the step that causes it.
 #[test]
 fn su_round_trip_keeps_suggestions_available_across_prompts() {
-    use nyaterm_core::completion::types::CompletionMode;
+    use zzclawterm_core::completion::types::CompletionMode;
 
-    let dir = TestConfigDir::new("nyaterm-suggestions-su-round-trip");
+    let dir = TestConfigDir::new("zzclawterm-suggestions-su-round-trip");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app =
@@ -365,9 +365,9 @@ fn localized_password_prompt_input_window_restores_command_suggestions() {
 }
 
 fn assert_password_prompt_input_window_recovers(password_prompt: &str) {
-    use nyaterm_core::completion::types::CompletionMode;
+    use zzclawterm_core::completion::types::CompletionMode;
 
-    let dir = TestConfigDir::new("nyaterm-suggestions-su-credential-window");
+    let dir = TestConfigDir::new("zzclawterm-suggestions-su-credential-window");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app =
@@ -455,7 +455,7 @@ fn assert_password_prompt_input_window_recovers(password_prompt: &str) {
 
 #[test]
 fn confirmed_prompt_echo_in_a_child_shell_releases_suppression() {
-    let dir = TestConfigDir::new("nyaterm-suggestions-child-shell-resync");
+    let dir = TestConfigDir::new("zzclawterm-suggestions-child-shell-resync");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app =
@@ -477,7 +477,7 @@ fn confirmed_prompt_echo_in_a_child_shell_releases_suppression() {
         assert!(
             app.prepare_command_suggestion_search(
                 1,
-                nyaterm_core::completion::types::CompletionMode::Token,
+                zzclawterm_core::completion::types::CompletionMode::Token,
                 cx
             )
             .is_some()
@@ -487,7 +487,7 @@ fn confirmed_prompt_echo_in_a_child_shell_releases_suppression() {
 
 #[test]
 fn echo_without_a_shell_prompt_prefix_keeps_suppression() {
-    let dir = TestConfigDir::new("nyaterm-suggestions-pager-prompt-resync");
+    let dir = TestConfigDir::new("zzclawterm-suggestions-pager-prompt-resync");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app =
@@ -511,7 +511,7 @@ fn echo_without_a_shell_prompt_prefix_keeps_suppression() {
         assert!(
             app.prepare_command_suggestion_search(
                 1,
-                nyaterm_core::completion::types::CompletionMode::Token,
+                zzclawterm_core::completion::types::CompletionMode::Token,
                 cx
             )
             .is_none()
@@ -521,7 +521,7 @@ fn echo_without_a_shell_prompt_prefix_keeps_suppression() {
 
 #[test]
 fn shell_like_pager_echo_cannot_release_explicit_interactive_suppression() {
-    let dir = TestConfigDir::new("nyaterm-explicit-pager-suppression");
+    let dir = TestConfigDir::new("zzclawterm-explicit-pager-suppression");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app =
@@ -548,7 +548,7 @@ fn shell_like_pager_echo_cannot_release_explicit_interactive_suppression() {
         assert!(
             app.prepare_command_suggestion_search(
                 1,
-                nyaterm_core::completion::types::CompletionMode::Token,
+                zzclawterm_core::completion::types::CompletionMode::Token,
                 cx
             )
             .is_none()
@@ -558,7 +558,7 @@ fn shell_like_pager_echo_cannot_release_explicit_interactive_suppression() {
 
 #[test]
 fn published_candidates_require_explicit_selection_even_for_a_single_match() {
-    let dir = TestConfigDir::new("nyaterm-suggestions-explicit-selection");
+    let dir = TestConfigDir::new("zzclawterm-suggestions-explicit-selection");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app =
@@ -570,8 +570,8 @@ fn published_candidates_require_explicit_selection_even_for_a_single_match() {
             .seed_session_view("s1".into(), "$ docker r".into(), "UTF-8");
         app.reconcile_shell_editing("s1", cx);
         for mode in [
-            nyaterm_core::completion::types::CompletionMode::Token,
-            nyaterm_core::completion::types::CompletionMode::History,
+            zzclawterm_core::completion::types::CompletionMode::Token,
+            zzclawterm_core::completion::types::CompletionMode::History,
         ] {
             for count in [1, 3] {
                 let request_id = app.terminal.assist.commands.search_generation;
@@ -589,7 +589,7 @@ fn published_candidates_require_explicit_selection_even_for_a_single_match() {
                         .unwrap();
                     app.publish_command_suggestion_search(
                         request,
-                        nyaterm_core::completion::types::CompletionResult {
+                        zzclawterm_core::completion::types::CompletionResult {
                             candidates: result.candidates.clone(),
                             revision: result.revision,
                         },
@@ -645,7 +645,7 @@ pub(super) fn show_surface_for_session(app: &mut NyaTermApp, session_id: &str) {
 fn open_suggestions_popup(session_id: &str) -> CommandSuggestionState {
     CommandSuggestionState {
         refreshing: false,
-        mode: nyaterm_core::completion::types::CompletionMode::History,
+        mode: zzclawterm_core::completion::types::CompletionMode::History,
         completion_revision: 0,
         scope: None,
         session_id: session_id.to_string(),
@@ -667,7 +667,7 @@ fn open_suggestions_popup(session_id: &str) -> CommandSuggestionState {
 
 #[test]
 fn selecting_suggestions_keeps_position_when_snapshot_history_window_changes() {
-    let dir = TestConfigDir::new("nyaterm-suggestion-anchor");
+    let dir = TestConfigDir::new("zzclawterm-suggestion-anchor");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app =
@@ -722,7 +722,7 @@ fn selecting_suggestions_keeps_position_when_snapshot_history_window_changes() {
 
 #[test]
 fn suggestion_cursor_anchor_accounts_for_leading_cleared_rows() {
-    let dir = TestConfigDir::new("nyaterm-suggestion-cleared-anchor");
+    let dir = TestConfigDir::new("zzclawterm-suggestion-cleared-anchor");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app =
@@ -740,7 +740,7 @@ fn suggestion_cursor_anchor_accounts_for_leading_cleared_rows() {
 
 #[test]
 fn alternate_screen_keeps_command_suggestions_from_intercepting_keys() {
-    let dir = TestConfigDir::new("nyaterm-alt-screen-suggestions");
+    let dir = TestConfigDir::new("zzclawterm-alt-screen-suggestions");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app =
@@ -795,7 +795,7 @@ fn alternate_screen_keeps_command_suggestions_from_intercepting_keys() {
 
 #[test]
 fn alternate_screen_blocks_the_manual_trigger_and_the_deferred_publisher() {
-    let dir = TestConfigDir::new("nyaterm-alt-screen-manual");
+    let dir = TestConfigDir::new("zzclawterm-alt-screen-manual");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app =
@@ -826,7 +826,7 @@ fn alternate_screen_blocks_the_manual_trigger_and_the_deferred_publisher() {
         assert!(
             app.prepare_command_suggestion_search(
                 1,
-                nyaterm_core::completion::types::CompletionMode::Token,
+                zzclawterm_core::completion::types::CompletionMode::Token,
                 cx
             )
             .is_none()
@@ -837,7 +837,7 @@ fn alternate_screen_blocks_the_manual_trigger_and_the_deferred_publisher() {
 
 #[test]
 fn alternate_screen_drops_a_search_that_was_already_in_flight() {
-    let dir = TestConfigDir::new("nyaterm-alt-screen-inflight");
+    let dir = TestConfigDir::new("zzclawterm-alt-screen-inflight");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app =
@@ -852,7 +852,7 @@ fn alternate_screen_drops_a_search_that_was_already_in_flight() {
         app.reconcile_shell_editing("s1", cx);
         app.prepare_command_suggestion_search(
             app.terminal.assist.commands.search_generation,
-            nyaterm_core::completion::types::CompletionMode::Token,
+            zzclawterm_core::completion::types::CompletionMode::Token,
             cx,
         )
         .expect("shell line should still build a request")
@@ -882,7 +882,7 @@ fn alternate_screen_drops_a_search_that_was_already_in_flight() {
 
 #[test]
 fn leaving_the_alternate_screen_restores_shell_line_suggestions() {
-    let dir = TestConfigDir::new("nyaterm-alt-screen-return");
+    let dir = TestConfigDir::new("zzclawterm-alt-screen-return");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app =
@@ -915,7 +915,7 @@ fn leaving_the_alternate_screen_restores_shell_line_suggestions() {
 }
 #[test]
 fn revision_only_changes_retry_search_but_shell_context_changes_discard_it() {
-    let dir = TestConfigDir::new("nyaterm-suggestion-revision-retry");
+    let dir = TestConfigDir::new("zzclawterm-suggestion-revision-retry");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app =
@@ -930,7 +930,7 @@ fn revision_only_changes_retry_search_but_shell_context_changes_discard_it() {
         let request = app
             .prepare_command_suggestion_search(
                 generation,
-                nyaterm_core::completion::types::CompletionMode::Token,
+                zzclawterm_core::completion::types::CompletionMode::Token,
                 cx,
             )
             .unwrap();
@@ -947,7 +947,7 @@ fn revision_only_changes_retry_search_but_shell_context_changes_discard_it() {
         let mut request = app
             .prepare_command_suggestion_search(
                 generation,
-                nyaterm_core::completion::types::CompletionMode::Token,
+                zzclawterm_core::completion::types::CompletionMode::Token,
                 cx,
             )
             .unwrap();

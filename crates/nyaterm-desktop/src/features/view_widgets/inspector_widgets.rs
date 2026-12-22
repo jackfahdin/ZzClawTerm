@@ -1,4 +1,4 @@
-pub(in crate::features) use nyaterm_ui::presentation::{
+pub(in crate::features) use zzclawterm_ui::presentation::{
     action_button as tab_action_button, menu_separator as tab_menu_separator,
     shortcut_action as empty_workspace_action,
 };

@@ -3,8 +3,8 @@ use crate::models::SettingsTab;
 
 #[test]
 fn search_matches_names_in_chinese_and_english_and_requires_every_word() {
-    nyaterm_i18n::preload().expect("catalog");
-    let settings = nyaterm_core::AppSettingsSummary::default();
+    zzclawterm_i18n::preload().expect("catalog");
+    let settings = zzclawterm_core::AppSettingsSummary::default();
     let entries = build_index("fr", &settings);
     for query in ["字体", "FONT", "proxy", "代理"] {
         assert!(!find(&entries, query).is_empty(), "{query}");
@@ -20,8 +20,8 @@ fn search_matches_names_in_chinese_and_english_and_requires_every_word() {
 
 #[test]
 fn terminal_settings_remain_searchable_by_examples_omitted_from_captions() {
-    nyaterm_i18n::preload().expect("catalog");
-    let entries = build_index("zh-CN", &nyaterm_core::AppSettingsSummary::default());
+    zzclawterm_i18n::preload().expect("catalog");
+    let entries = build_index("zh-CN", &zzclawterm_core::AppSettingsSummary::default());
     for (query, key) in [
         ("HH:mm:ss", "settings.timestampFormat"),
         ("host:port", "settings.actionLinks"),
@@ -38,8 +38,8 @@ fn terminal_settings_remain_searchable_by_examples_omitted_from_captions() {
 
 #[test]
 fn font_rendering_search_entries_are_only_available_on_macos() {
-    nyaterm_i18n::preload().expect("catalog");
-    let entries = build_index("en", &nyaterm_core::AppSettingsSummary::default());
+    zzclawterm_i18n::preload().expect("catalog");
+    let entries = build_index("en", &zzclawterm_core::AppSettingsSummary::default());
     for key in ["settings.fontRendering", "settings.fontSmoothing"] {
         assert_eq!(
             entries.iter().any(|entry| entry.id.key == key),
@@ -159,7 +159,7 @@ fn choose(panel: &Entity<SettingsPanel>, id: SettingsItemId, cx: &mut VisualTest
 
 #[test]
 fn global_search_reveals_deep_font_setting_without_modifying_the_draft() {
-    let dir = TestConfigDir::new("nyaterm-settings-global-search-jump");
+    let dir = TestConfigDir::new("zzclawterm-settings-global-search-jump");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, host, cx) = setup(&mut cx, &dir);
@@ -197,7 +197,7 @@ fn global_search_reveals_deep_font_setting_without_modifying_the_draft() {
 
 #[test]
 fn global_search_hidden_field_reveals_its_switch_and_preserves_the_preference() {
-    let dir = TestConfigDir::new("nyaterm-settings-global-search-hidden");
+    let dir = TestConfigDir::new("zzclawterm-settings-global-search-hidden");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, host, cx) = setup(&mut cx, &dir);
@@ -233,7 +233,7 @@ fn global_search_hidden_field_reveals_its_switch_and_preserves_the_preference() 
 
 #[test]
 fn global_search_keeps_query_and_focus_when_the_settings_pane_resizes() {
-    let dir = TestConfigDir::new("nyaterm-settings-global-search-responsive");
+    let dir = TestConfigDir::new("zzclawterm-settings-global-search-responsive");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, host, cx) = setup(&mut cx, &dir);
@@ -284,8 +284,8 @@ fn global_search_keeps_query_and_focus_when_the_settings_pane_resizes() {
 
 #[test]
 fn global_search_catalog_covers_every_category_and_uses_existing_translations() {
-    nyaterm_i18n::preload().unwrap();
-    let settings = nyaterm_core::AppSettingsSummary::default();
+    zzclawterm_i18n::preload().unwrap();
+    let settings = zzclawterm_core::AppSettingsSummary::default();
     let entries = build_index("en", &settings);
     for tab in super::catalog::TABS {
         assert!(entries.iter().any(|entry| entry.id.tab == *tab), "{tab:?}");
@@ -302,8 +302,8 @@ fn global_search_catalog_covers_every_category_and_uses_existing_translations() 
 
 #[test]
 fn global_search_indexes_effective_shortcuts_without_indexing_user_values() {
-    nyaterm_i18n::preload().unwrap();
-    let mut settings = nyaterm_core::AppSettingsSummary::default();
+    zzclawterm_i18n::preload().unwrap();
+    let mut settings = zzclawterm_core::AppSettingsSummary::default();
     settings.keybindings.insert(
         crate::shortcuts::ShortcutId::TerminalFind.as_str().into(),
         "ctrl+alt+9".into(),
@@ -318,7 +318,7 @@ fn global_search_indexes_effective_shortcuts_without_indexing_user_values() {
 
 #[test]
 fn global_search_does_not_prevent_cancel_from_restoring_the_draft_and_clears_on_reopen() {
-    let dir = TestConfigDir::new("nyaterm-settings-global-search-cancel");
+    let dir = TestConfigDir::new("zzclawterm-settings-global-search-cancel");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, host, cx) = setup(&mut cx, &dir);
@@ -354,8 +354,8 @@ fn global_search_does_not_prevent_cancel_from_restoring_the_draft_and_clears_on_
 
 #[gpui::test]
 fn action_layout_deep_links_expand_and_reveal_the_requested_editor(cx: &mut TestAppContext) {
-    use nyaterm_core::models::settings::action_layout::ActionSurface;
-    let dir = TestConfigDir::new("nyaterm-action-layout-settings-navigation");
+    use zzclawterm_core::models::settings::action_layout::ActionSurface;
+    let dir = TestConfigDir::new("zzclawterm-action-layout-settings-navigation");
     let _cleanup = TestAppCleanup::new(cx);
     let (app, host, cx) = setup(cx, &dir);
     for surface in ActionSurface::ALL {
@@ -379,7 +379,7 @@ fn action_layout_deep_links_expand_and_reveal_the_requested_editor(cx: &mut Test
 fn action_layout_rows_toggle_from_the_description_and_show_only_one_editor(
     cx: &mut TestAppContext,
 ) {
-    let dir = TestConfigDir::new("nyaterm-action-layout-disclosures");
+    let dir = TestConfigDir::new("zzclawterm-action-layout-disclosures");
     let _cleanup = TestAppCleanup::new(cx);
     let (app, _, cx) = setup(cx, &dir);
     app.update(cx, |app, cx| {

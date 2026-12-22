@@ -1,3 +1,3 @@
-pub(in crate::features) use nyaterm_ai_gpui::presentation::{
+pub(in crate::features) use zzclawterm_ai_gpui::presentation::{
     AiAgentStepKind, AiCommandPhase, AiResponsePhase,
 };

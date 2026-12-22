@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 
-use nyaterm_remote_desktop::{RDP_ALL_DRIVES, parse_rdp_drive_letters};
-use nyaterm_ui::ChildWindowSlot;
+use zzclawterm_remote_desktop::{RDP_ALL_DRIVES, parse_rdp_drive_letters};
+use zzclawterm_ui::ChildWindowSlot;
 
 use super::super::connection_runtime::ConnectionEditorToggle;
 use super::password::STORED_PASSWORD_PLACEHOLDER;
@@ -131,29 +131,29 @@ pub(super) fn set_connection_editor_select_value(
         }
         ConnectionEditorSelect::SshAgentEndpoint => {
             editor.agent_endpoint = match value.as_deref() {
-                Some("environment") => nyaterm_core::SshAgentEndpoint::Environment {
+                Some("environment") => zzclawterm_core::SshAgentEndpoint::Environment {
                     variable: "SSH_AUTH_SOCK".to_string(),
                 },
-                Some("pageant") => nyaterm_core::SshAgentEndpoint::Pageant,
-                Some("windows_openssh") => nyaterm_core::SshAgentEndpoint::WindowsOpenSsh,
-                Some("unix_socket") => nyaterm_core::SshAgentEndpoint::UnixSocket {
+                Some("pageant") => zzclawterm_core::SshAgentEndpoint::Pageant,
+                Some("windows_openssh") => zzclawterm_core::SshAgentEndpoint::WindowsOpenSsh,
+                Some("unix_socket") => zzclawterm_core::SshAgentEndpoint::UnixSocket {
                     path: String::new(),
                 },
-                _ => nyaterm_core::SshAgentEndpoint::Auto,
+                _ => zzclawterm_core::SshAgentEndpoint::Auto,
             };
         }
         ConnectionEditorSelect::SshAgentForwardingPolicy => {
             editor.agent_forwarding_config.policy = match value.as_deref() {
                 Some("all") => {
                     editor.agent_allow_all_confirmed = false;
-                    nyaterm_core::SshAgentForwardingPolicy::All
+                    zzclawterm_core::SshAgentForwardingPolicy::All
                 }
-                _ => nyaterm_core::SshAgentForwardingPolicy::Allowlist {
+                _ => zzclawterm_core::SshAgentForwardingPolicy::Allowlist {
                     fingerprints: match &editor.agent_forwarding_config.policy {
-                        nyaterm_core::SshAgentForwardingPolicy::Allowlist { fingerprints } => {
+                        zzclawterm_core::SshAgentForwardingPolicy::Allowlist { fingerprints } => {
                             fingerprints.clone()
                         }
-                        nyaterm_core::SshAgentForwardingPolicy::All => Vec::new(),
+                        zzclawterm_core::SshAgentForwardingPolicy::All => Vec::new(),
                     },
                 },
             };
@@ -165,7 +165,7 @@ pub(super) fn set_connection_editor_select_value(
             // The draft holds the stored string, not the parsed enum, so a value
             // written by a newer build survives unless the user picks another.
             editor.browser_open_mode = value
-                .unwrap_or_else(|| nyaterm_core::browser::BrowserOpenMode::STORED_AUTO.to_string());
+                .unwrap_or_else(|| zzclawterm_core::browser::BrowserOpenMode::STORED_AUTO.to_string());
         }
         ConnectionEditorSelect::FtpFilenameEncodingMode => {
             editor.ftp_filename_encoding_mode = value.unwrap_or_else(|| "auto".to_string());
@@ -245,13 +245,13 @@ pub(super) fn set_connection_editor_select_value(
         ConnectionEditorSelect::SshAlgorithmMode => {
             let mode = value.unwrap_or_else(|| "compatible".to_string());
             if mode == "gm" {
-                let preset = &nyaterm_transport::supported_ssh_algorithms().gm;
+                let preset = &zzclawterm_transport::supported_ssh_algorithms().gm;
                 editor.ssh_algorithm_kex.clone_from(&preset.kex);
                 editor.ssh_algorithm_ciphers.clone_from(&preset.ciphers);
                 editor.ssh_algorithm_macs.clone_from(&preset.macs);
                 editor.ssh_algorithm_host_keys.clone_from(&preset.host_keys);
             } else if mode == "custom" {
-                let defaults = &nyaterm_transport::supported_ssh_algorithms().compatible;
+                let defaults = &zzclawterm_transport::supported_ssh_algorithms().compatible;
                 if editor.ssh_algorithm_kex.is_empty() {
                     editor.ssh_algorithm_kex.clone_from(&defaults.kex);
                 }
@@ -277,18 +277,18 @@ pub(super) fn set_connection_editor_select_value(
         }
         ConnectionEditorSelect::SshProfile => {
             editor.ssh_profile = match value.as_deref() {
-                Some("network_device") => nyaterm_core::SshProfile::NetworkDevice,
-                _ => nyaterm_core::SshProfile::Standard,
+                Some("network_device") => zzclawterm_core::SshProfile::NetworkDevice,
+                _ => zzclawterm_core::SshProfile::Standard,
             };
         }
         ConnectionEditorSelect::SshTerminalType => {
             editor.terminal_type = match value.as_deref() {
-                Some("xterm-256color") => Some(nyaterm_core::SshTerminalType::Xterm256Color),
-                Some("xterm") => Some(nyaterm_core::SshTerminalType::Xterm),
-                Some("vt100") => Some(nyaterm_core::SshTerminalType::Vt100),
-                Some("vt220") => Some(nyaterm_core::SshTerminalType::Vt220),
-                Some("ansi") => Some(nyaterm_core::SshTerminalType::Ansi),
-                Some("linux") => Some(nyaterm_core::SshTerminalType::Linux),
+                Some("xterm-256color") => Some(zzclawterm_core::SshTerminalType::Xterm256Color),
+                Some("xterm") => Some(zzclawterm_core::SshTerminalType::Xterm),
+                Some("vt100") => Some(zzclawterm_core::SshTerminalType::Vt100),
+                Some("vt220") => Some(zzclawterm_core::SshTerminalType::Vt220),
+                Some("ansi") => Some(zzclawterm_core::SshTerminalType::Ansi),
+                Some("linux") => Some(zzclawterm_core::SshTerminalType::Linux),
                 _ => None,
             };
         }
@@ -321,9 +321,9 @@ pub(super) fn set_connection_editor_select_value(
         ConnectionEditorSelect::RecordingMode => {
             let recording = editor.recording.get_or_insert_with(Default::default);
             recording.mode = Some(if value.as_deref() == Some("raw") {
-                nyaterm_core::RecordingMode::Raw
+                zzclawterm_core::RecordingMode::Raw
             } else {
-                nyaterm_core::RecordingMode::Transcript
+                zzclawterm_core::RecordingMode::Transcript
             });
         }
         ConnectionEditorSelect::TelnetEnterMode => {
@@ -355,7 +355,7 @@ pub(super) fn set_connection_editor_select_value(
             editor.parity = value.unwrap_or_else(|| "none".to_string());
         }
         ConnectionEditorSelect::FlowControl => {
-            use nyaterm_core::models::connection::SerialFlowControl;
+            use zzclawterm_core::models::connection::SerialFlowControl;
             editor.flow_control = match value.as_deref() {
                 Some("software") => SerialFlowControl::Software,
                 Some("hardware") => SerialFlowControl::Hardware,
@@ -402,7 +402,7 @@ fn ssh_algorithm_values_mut(
 }
 
 fn ssh_algorithm_is_supported(tab: ConnectionEditorSshAlgorithmTab, id: &str) -> bool {
-    let supported = nyaterm_transport::supported_ssh_algorithms();
+    let supported = zzclawterm_transport::supported_ssh_algorithms();
     let options = match tab {
         ConnectionEditorSshAlgorithmTab::KeyExchange => &supported.kex,
         ConnectionEditorSshAlgorithmTab::Ciphers => &supported.ciphers,
@@ -504,7 +504,7 @@ pub(super) fn add_connection_editor_agent_endpoint(
         .sources
         .external_agent_endpoints
         .len()
-        >= nyaterm_core::MAX_SSH_AGENT_FORWARDING_ENDPOINTS
+        >= zzclawterm_core::MAX_SSH_AGENT_FORWARDING_ENDPOINTS
     {
         return false;
     }
@@ -512,7 +512,7 @@ pub(super) fn add_connection_editor_agent_endpoint(
         .agent_forwarding_config
         .sources
         .external_agent_endpoints
-        .push(nyaterm_core::SshAgentEndpoint::Auto);
+        .push(zzclawterm_core::SshAgentEndpoint::Auto);
     editor.agent_forwarding_config.sources.external_agent = true;
     editor.error = None;
     editor.field_errors.clear();
@@ -558,15 +558,15 @@ pub(super) fn set_connection_editor_agent_endpoint_type(
         return false;
     };
     *endpoint = match value {
-        "environment" => nyaterm_core::SshAgentEndpoint::Environment {
+        "environment" => zzclawterm_core::SshAgentEndpoint::Environment {
             variable: "SSH_AUTH_SOCK".to_string(),
         },
-        "unix_socket" => nyaterm_core::SshAgentEndpoint::UnixSocket {
+        "unix_socket" => zzclawterm_core::SshAgentEndpoint::UnixSocket {
             path: String::new(),
         },
-        "pageant" => nyaterm_core::SshAgentEndpoint::Pageant,
-        "windows_openssh" => nyaterm_core::SshAgentEndpoint::WindowsOpenSsh,
-        _ => nyaterm_core::SshAgentEndpoint::Auto,
+        "pageant" => zzclawterm_core::SshAgentEndpoint::Pageant,
+        "windows_openssh" => zzclawterm_core::SshAgentEndpoint::WindowsOpenSsh,
+        _ => zzclawterm_core::SshAgentEndpoint::Auto,
     };
     editor.agent_forwarding_endpoint_index = index;
     editor.error = None;
@@ -635,15 +635,15 @@ pub(super) fn toggle_connection_editor_agent_allowlist_fingerprint(
     };
     let limit = match editor.agent_picker_purpose {
         crate::models::connections::AgentIdentityPickerPurpose::Authentication => {
-            nyaterm_core::models::connection::agent_auth::MAX_SSH_AGENT_AUTH_IDENTITIES
+            zzclawterm_core::models::connection::agent_auth::MAX_SSH_AGENT_AUTH_IDENTITIES
         }
         crate::models::connections::AgentIdentityPickerPurpose::Forwarding => {
-            nyaterm_core::MAX_SSH_AGENT_FORWARDING_IDENTITIES
+            zzclawterm_core::MAX_SSH_AGENT_FORWARDING_IDENTITIES
         }
     };
     let fingerprints = match editor.agent_picker_purpose {
         crate::models::connections::AgentIdentityPickerPurpose::Authentication => {
-            let nyaterm_core::models::connection::agent_auth::SshAgentAuthPolicy::Allowlist {
+            let zzclawterm_core::models::connection::agent_auth::SshAgentAuthPolicy::Allowlist {
                 fingerprints,
             } = &mut editor.agent_auth_policy
             else {
@@ -652,7 +652,7 @@ pub(super) fn toggle_connection_editor_agent_allowlist_fingerprint(
             fingerprints
         }
         crate::models::connections::AgentIdentityPickerPurpose::Forwarding => {
-            let nyaterm_core::SshAgentForwardingPolicy::Allowlist { fingerprints } =
+            let zzclawterm_core::SshAgentForwardingPolicy::Allowlist { fingerprints } =
                 &mut editor.agent_forwarding_config.policy
             else {
                 return false;
@@ -816,7 +816,7 @@ pub(super) fn toggle_connection_editor_flag(
             if editor.agent_forwarding_config.enabled
                 && matches!(
                     editor.agent_forwarding_config.policy,
-                    nyaterm_core::SshAgentForwardingPolicy::All
+                    zzclawterm_core::SshAgentForwardingPolicy::All
                 )
             {
                 editor.agent_allow_all_confirmed = false;
@@ -1016,7 +1016,7 @@ pub(super) fn toggle_connection_editor_flag(
         }
         ConnectionEditorToggle::SpiceClipboardToGuest
         | ConnectionEditorToggle::SpiceClipboardFromGuest => {
-            use nyaterm_core::spice::settings::SpiceClipboardMode;
+            use zzclawterm_core::spice::settings::SpiceClipboardMode;
             let current = editor.spice.settings.clipboard;
             let send =
                 current.can_send() ^ matches!(flag, ConnectionEditorToggle::SpiceClipboardToGuest);
@@ -1058,14 +1058,14 @@ pub(super) fn toggle_connection_editor_flag(
     true
 }
 
-fn default_ssh_agent_forwarding_endpoint() -> nyaterm_core::SshAgentEndpoint {
+fn default_ssh_agent_forwarding_endpoint() -> zzclawterm_core::SshAgentEndpoint {
     #[cfg(windows)]
     {
-        nyaterm_core::SshAgentEndpoint::WindowsOpenSsh
+        zzclawterm_core::SshAgentEndpoint::WindowsOpenSsh
     }
     #[cfg(not(windows))]
     {
-        nyaterm_core::SshAgentEndpoint::Environment {
+        zzclawterm_core::SshAgentEndpoint::Environment {
             variable: "SSH_AUTH_SOCK".to_string(),
         }
     }
@@ -1302,7 +1302,7 @@ pub(super) fn editor_field_seeds(
         (
             ConnectionEditorField::AgentEnvironmentVariable,
             match &draft.agent_endpoint {
-                nyaterm_core::SshAgentEndpoint::Environment { variable } => variable.clone(),
+                zzclawterm_core::SshAgentEndpoint::Environment { variable } => variable.clone(),
                 _ => "SSH_AUTH_SOCK".to_string(),
             },
             false,
@@ -1311,7 +1311,7 @@ pub(super) fn editor_field_seeds(
         (
             ConnectionEditorField::AgentUnixSocket,
             match &draft.agent_endpoint {
-                nyaterm_core::SshAgentEndpoint::UnixSocket { path } => path.clone(),
+                zzclawterm_core::SshAgentEndpoint::UnixSocket { path } => path.clone(),
                 _ => String::new(),
             },
             false,
@@ -1529,13 +1529,13 @@ pub(super) fn forwarding_endpoint_field_seeds(
         .iter()
         .enumerate()
         .filter_map(|(index, endpoint)| match endpoint {
-            nyaterm_core::SshAgentEndpoint::Environment { variable } => Some((
+            zzclawterm_core::SshAgentEndpoint::Environment { variable } => Some((
                 index,
                 ConnectionEditorField::AgentForwardingEnvironmentVariable,
                 variable.clone(),
                 "SSH_AUTH_SOCK",
             )),
-            nyaterm_core::SshAgentEndpoint::UnixSocket { path } => Some((
+            zzclawterm_core::SshAgentEndpoint::UnixSocket { path } => Some((
                 index,
                 ConnectionEditorField::AgentForwardingSocketPath,
                 path.clone(),
@@ -1565,10 +1565,10 @@ pub(super) fn set_connection_editor_forwarding_endpoint_field(
     };
     *endpoint = match field {
         ConnectionEditorField::AgentForwardingEnvironmentVariable => {
-            nyaterm_core::SshAgentEndpoint::Environment { variable: text }
+            zzclawterm_core::SshAgentEndpoint::Environment { variable: text }
         }
         ConnectionEditorField::AgentForwardingSocketPath => {
-            nyaterm_core::SshAgentEndpoint::UnixSocket { path: text }
+            zzclawterm_core::SshAgentEndpoint::UnixSocket { path: text }
         }
         _ => return false,
     };
@@ -1579,7 +1579,7 @@ pub(super) fn set_connection_editor_forwarding_endpoint_field(
 
 fn selected_forwarding_endpoint(
     draft: &ConnectionEditorState,
-) -> Option<&nyaterm_core::SshAgentEndpoint> {
+) -> Option<&zzclawterm_core::SshAgentEndpoint> {
     draft
         .agent_forwarding_config
         .sources
@@ -1589,14 +1589,14 @@ fn selected_forwarding_endpoint(
 
 fn forwarding_environment_variable(draft: &ConnectionEditorState) -> String {
     match selected_forwarding_endpoint(draft) {
-        Some(nyaterm_core::SshAgentEndpoint::Environment { variable }) => variable.clone(),
+        Some(zzclawterm_core::SshAgentEndpoint::Environment { variable }) => variable.clone(),
         _ => "SSH_AUTH_SOCK".to_string(),
     }
 }
 
 fn forwarding_socket_path(draft: &ConnectionEditorState) -> String {
     match selected_forwarding_endpoint(draft) {
-        Some(nyaterm_core::SshAgentEndpoint::UnixSocket { path }) => path.clone(),
+        Some(zzclawterm_core::SshAgentEndpoint::UnixSocket { path }) => path.clone(),
         _ => String::new(),
     }
 }
@@ -1643,7 +1643,7 @@ pub(super) fn set_connection_editor_field_text(
                         | ConnectionKindTab::Ftp
                 )
             {
-                draft.username_source = nyaterm_core::ConnectionUsernameSource::Connection;
+                draft.username_source = zzclawterm_core::ConnectionUsernameSource::Connection;
             }
         }
         ConnectionEditorField::FtpInitialDirectory => draft.ftp_initial_directory = text,
@@ -1652,10 +1652,10 @@ pub(super) fn set_connection_editor_field_text(
         }
         ConnectionEditorField::FtpConnectTimeout => draft.ftp_connect_timeout_ms = text,
         ConnectionEditorField::AgentEnvironmentVariable => {
-            draft.agent_endpoint = nyaterm_core::SshAgentEndpoint::Environment { variable: text };
+            draft.agent_endpoint = zzclawterm_core::SshAgentEndpoint::Environment { variable: text };
         }
         ConnectionEditorField::AgentUnixSocket => {
-            draft.agent_endpoint = nyaterm_core::SshAgentEndpoint::UnixSocket { path: text };
+            draft.agent_endpoint = zzclawterm_core::SshAgentEndpoint::UnixSocket { path: text };
         }
         ConnectionEditorField::AgentForwardingEnvironmentVariable => {
             if let Some(endpoint) = draft
@@ -1664,7 +1664,7 @@ pub(super) fn set_connection_editor_field_text(
                 .external_agent_endpoints
                 .get_mut(draft.agent_forwarding_endpoint_index)
             {
-                *endpoint = nyaterm_core::SshAgentEndpoint::Environment { variable: text };
+                *endpoint = zzclawterm_core::SshAgentEndpoint::Environment { variable: text };
             }
         }
         ConnectionEditorField::AgentForwardingSocketPath => {
@@ -1674,7 +1674,7 @@ pub(super) fn set_connection_editor_field_text(
                 .external_agent_endpoints
                 .get_mut(draft.agent_forwarding_endpoint_index)
             {
-                *endpoint = nyaterm_core::SshAgentEndpoint::UnixSocket { path: text };
+                *endpoint = zzclawterm_core::SshAgentEndpoint::UnixSocket { path: text };
             }
         }
         ConnectionEditorField::Domain => draft.domain = text,

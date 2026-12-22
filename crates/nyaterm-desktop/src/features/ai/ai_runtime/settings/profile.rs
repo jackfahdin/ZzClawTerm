@@ -1,6 +1,6 @@
 use gpui::Context;
-use nyaterm_core::ai::mcp_execution::McpTerminalExecutionMode;
-use nyaterm_core::{
+use zzclawterm_core::ai::mcp_execution::McpTerminalExecutionMode;
+use zzclawterm_core::{
     AgentCommandExecutionMode, AiAgentKind, AiMode, AiPermissionMode, AiReasoningEffort,
     CodexThreadMode, ExternalMcpSessionScope, McpTerminalDisplayMode, RiskLevel,
 };
@@ -143,9 +143,9 @@ impl NyaTermApp {
         kind: AiAgentKind,
         cx: &mut Context<Self>,
     ) {
-        if kind != nyaterm_core::AiAgentKind::Nyaterm {
+        if kind != zzclawterm_core::AiAgentKind::ZzClawTerm {
             let settings = self.ai.pending_settings();
-            if !nyaterm_core::ai::external_agents::resolve_profile(&settings, &kind)
+            if !zzclawterm_core::ai::external_agents::resolve_profile(&settings, &kind)
                 .is_some_and(crate::features::ai::agent_settings::default_selectable)
             {
                 return;
@@ -249,7 +249,7 @@ impl NyaTermApp {
 
     fn reconfigure_mcp_host_and_report(&mut self, cx: &mut Context<Self>) {
         self.schedule_http_mcp(false, cx);
-        if self.http_mcp_settings().transport != nyaterm_core::ai::mcp_http::McpTransport::Stdio {
+        if self.http_mcp_settings().transport != zzclawterm_core::ai::mcp_http::McpTransport::Stdio {
             return;
         }
         if let Err(error) = self.reconfigure_mcp_host() {

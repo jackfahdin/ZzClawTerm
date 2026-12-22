@@ -6,11 +6,11 @@ use std::time::{Duration, Instant};
 
 use aho_corasick::{AhoCorasick, AhoCorasickBuilder, MatchKind};
 use futures::FutureExt;
-use nyaterm_core::regex_engine::{
+use zzclawterm_core::regex_engine::{
     CompiledPattern, PatternMatch, RegexEnginePolicy, RegexLimits, RegexScan,
 };
-use nyaterm_core::{KeywordHighlightScope, ResolvedKeywordHighlightRule};
-use nyaterm_terminal::{TerminalSnapshot, TerminalSnapshotRow, terminal_cell_col_for_byte_index};
+use zzclawterm_core::{KeywordHighlightScope, ResolvedKeywordHighlightRule};
+use zzclawterm_terminal::{TerminalSnapshot, TerminalSnapshotRow, terminal_cell_col_for_byte_index};
 
 use crate::element::{TerminalBufferMatch, TerminalSearchFlags};
 use crate::keywords::matching::keyword_pattern_source;
@@ -71,7 +71,7 @@ impl Default for TerminalKeywordHighlightConfig {
     fn default() -> Self {
         Self {
             line_roles: true,
-            ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
+            ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
             engine_policy: RegexEnginePolicy::default(),
         }
     }
@@ -159,7 +159,7 @@ pub struct TerminalKeywordHighlightSnapshot {
     records: BTreeMap<usize, TerminalKeywordRowRecord>,
     covered_ranges: Vec<Range<usize>>,
     source_buffer: Arc<[Arc<TerminalSnapshotRow>]>,
-    projection: Option<Arc<nyaterm_terminal::display_rows::TerminalDisplayRows>>,
+    projection: Option<Arc<zzclawterm_terminal::display_rows::TerminalDisplayRows>>,
     rows_by_reuse_key: HashMap<TerminalKeywordRowReuseKey, Option<Arc<Vec<TerminalKeywordRange>>>>,
 }
 
@@ -184,7 +184,7 @@ fn terminal_keyword_group_is_input(rows: &[Arc<TerminalSnapshotRow>]) -> bool {
     if rows.iter().any(|row| {
         matches!(
             row.shell_input,
-            Some(nyaterm_terminal::ShellInputLineKind::Active)
+            Some(zzclawterm_terminal::ShellInputLineKind::Active)
         )
     }) {
         return true;
@@ -196,7 +196,7 @@ fn terminal_keyword_group_is_input(rows: &[Arc<TerminalSnapshotRow>]) -> bool {
     if rows.iter().any(|row| {
         matches!(
             row.shell_input,
-            Some(nyaterm_terminal::ShellInputLineKind::Submitted)
+            Some(zzclawterm_terminal::ShellInputLineKind::Submitted)
         )
     }) {
         return false;
@@ -208,7 +208,7 @@ fn terminal_keyword_group_is_input(rows: &[Arc<TerminalSnapshotRow>]) -> bool {
     // the prompt shape here cannot resurrect a stale command colour.
     if rows
         .iter()
-        .any(|row| row.command_mark == Some(nyaterm_terminal::ShellCommandMark::Prompt))
+        .any(|row| row.command_mark == Some(zzclawterm_terminal::ShellCommandMark::Prompt))
     {
         return true;
     }
@@ -277,7 +277,7 @@ impl TerminalKeywordHighlightSnapshot {
     pub fn matches_snapshot(
         &self,
         snapshot: &TerminalSnapshot,
-        _palette: nyaterm_ui::ThemePalette,
+        _palette: zzclawterm_ui::ThemePalette,
     ) -> bool {
         self.matches_snapshot_rows(snapshot, _palette, 0..snapshot.row_count())
     }
@@ -285,7 +285,7 @@ impl TerminalKeywordHighlightSnapshot {
     pub fn matches_snapshot_rows(
         &self,
         snapshot: &TerminalSnapshot,
-        palette: nyaterm_ui::ThemePalette,
+        palette: zzclawterm_ui::ThemePalette,
         rows: Range<usize>,
     ) -> bool {
         self.matches_snapshot_rows_skipping(snapshot, palette, rows, None)
@@ -294,7 +294,7 @@ impl TerminalKeywordHighlightSnapshot {
     pub fn matches_snapshot_ranges(
         &self,
         snapshot: &TerminalSnapshot,
-        palette: nyaterm_ui::ThemePalette,
+        palette: zzclawterm_ui::ThemePalette,
         ranges: &[Range<usize>],
     ) -> bool {
         ranges
@@ -309,7 +309,7 @@ impl TerminalKeywordHighlightSnapshot {
     pub fn matches_snapshot_rows_skipping(
         &self,
         snapshot: &TerminalSnapshot,
-        _palette: nyaterm_ui::ThemePalette,
+        _palette: zzclawterm_ui::ThemePalette,
         rows: Range<usize>,
         skip: Option<usize>,
     ) -> bool {
@@ -531,7 +531,7 @@ pub fn terminal_keyword_highlight_expanded_rows(
 pub fn precompute_terminal_keyword_highlights(
     snapshot: &TerminalSnapshot,
     highlighter: &TerminalKeywordHighlighter,
-    palette: nyaterm_ui::ThemePalette,
+    palette: zzclawterm_ui::ThemePalette,
     previous: Option<&TerminalKeywordHighlightSnapshot>,
 ) -> TerminalKeywordHighlightSnapshot {
     precompute_terminal_keyword_highlights_for_rows(
@@ -546,7 +546,7 @@ pub fn precompute_terminal_keyword_highlights(
 pub fn precompute_terminal_keyword_highlights_for_rows(
     snapshot: &TerminalSnapshot,
     highlighter: &TerminalKeywordHighlighter,
-    palette: nyaterm_ui::ThemePalette,
+    palette: zzclawterm_ui::ThemePalette,
     previous: Option<&TerminalKeywordHighlightSnapshot>,
     requested_rows: Range<usize>,
 ) -> TerminalKeywordHighlightSnapshot {
@@ -563,7 +563,7 @@ pub fn precompute_terminal_keyword_highlights_for_rows(
 pub fn precompute_terminal_keyword_highlights_for_rows_with_stats(
     snapshot: &TerminalSnapshot,
     highlighter: &TerminalKeywordHighlighter,
-    palette: nyaterm_ui::ThemePalette,
+    palette: zzclawterm_ui::ThemePalette,
     previous: Option<&TerminalKeywordHighlightSnapshot>,
     requested_rows: Range<usize>,
 ) -> (
@@ -584,7 +584,7 @@ pub fn precompute_terminal_keyword_highlights_for_rows_with_stats(
 pub fn precompute_terminal_keyword_highlights_for_rows_with_stats_and_cancel(
     snapshot: &TerminalSnapshot,
     highlighter: &TerminalKeywordHighlighter,
-    palette: nyaterm_ui::ThemePalette,
+    palette: zzclawterm_ui::ThemePalette,
     previous: Option<&TerminalKeywordHighlightSnapshot>,
     requested_rows: Range<usize>,
     cancelled: impl FnMut() -> bool,
@@ -914,7 +914,7 @@ fn terminal_keyword_wrapped_group_bounds(
     }
 }
 
-fn terminal_keyword_row_bytes(row: &nyaterm_terminal::TerminalSnapshotRow) -> usize {
+fn terminal_keyword_row_bytes(row: &zzclawterm_terminal::TerminalSnapshotRow) -> usize {
     row.cells
         .iter()
         .filter(|cell| cell.width != 0)
@@ -1039,8 +1039,8 @@ fn keyword_row_context_key(
 
 fn keyword_row_needs_input_fallback(row: &TerminalSnapshotRow) -> bool {
     row.shell_input_columns.is_none()
-        && (row.command_mark == Some(nyaterm_terminal::ShellCommandMark::Prompt)
-            || row.shell_input == Some(nyaterm_terminal::ShellInputLineKind::Active))
+        && (row.command_mark == Some(zzclawterm_terminal::ShellCommandMark::Prompt)
+            || row.shell_input == Some(zzclawterm_terminal::ShellInputLineKind::Active))
 }
 
 fn terminal_keyword_ranges_for_wrapped_group(
@@ -1094,7 +1094,7 @@ fn terminal_keyword_ranges_for_wrapped_group(
             let start_byte = line.len();
             line.push_str(text);
             let end_byte = line.len();
-            if snapshot_row.command_mark == Some(nyaterm_terminal::ShellCommandMark::Prompt)
+            if snapshot_row.command_mark == Some(zzclawterm_terminal::ShellCommandMark::Prompt)
                 && snapshot_row.shell_input_columns.is_none()
             {
                 extend_region(&mut context.prompt, start_byte, end_byte);
@@ -1972,7 +1972,7 @@ pub(super) fn parse_hex_rgb(value: &str) -> Option<u32> {
 /// into their stored background.
 #[cfg(test)]
 pub(super) fn quick_highlight_background(text_color: u32) -> Option<u32> {
-    nyaterm_core::KEYWORD_HIGHLIGHT_QUICK_COLORS
+    zzclawterm_core::KEYWORD_HIGHLIGHT_QUICK_COLORS
         .iter()
         .find_map(|(dark, light, background)| {
             if parse_hex_rgb(dark) == Some(text_color) || parse_hex_rgb(light) == Some(text_color) {
@@ -1990,8 +1990,8 @@ mod layer_tests;
 mod tests {
     use std::sync::Arc;
 
-    use nyaterm_core::{KeywordHighlightScope, ResolvedKeywordHighlightRule};
-    use nyaterm_terminal::{
+    use zzclawterm_core::{KeywordHighlightScope, ResolvedKeywordHighlightRule};
+    use zzclawterm_terminal::{
         TerminalScreen, TerminalSnapshot, terminal_char_cell_width, terminal_is_zero_width_mark,
     };
 
@@ -2009,8 +2009,8 @@ mod tests {
     use crate::element::TerminalSearchFlags;
     use crate::semantic::SemanticContext;
     use crate::types::TerminalKeywordRange;
-    use nyaterm_core::KEYWORD_HIGHLIGHT_QUICK_COLORS;
-    use nyaterm_core::regex_engine::{RegexEnginePolicy, RegexScan};
+    use zzclawterm_core::KEYWORD_HIGHLIGHT_QUICK_COLORS;
+    use zzclawterm_core::regex_engine::{RegexEnginePolicy, RegexScan};
 
     /// A rule in the given layer.
     fn scoped_rule(
@@ -2305,9 +2305,9 @@ mod tests {
         let rows = Arc::make_mut(&mut snapshot.row_data);
         let row = Arc::make_mut(&mut rows[row]);
         row.text = text.clone();
-        row.styled_spans = vec![nyaterm_terminal::StyledSpan {
+        row.styled_spans = vec![zzclawterm_terminal::StyledSpan {
             text,
-            style: nyaterm_terminal::CellStyle::default(),
+            style: zzclawterm_terminal::CellStyle::default(),
         }]
         .into_boxed_slice();
         row.cells = cells.into_boxed_slice();
@@ -2336,7 +2336,7 @@ mod tests {
     ) {
         let rows = Arc::make_mut(&mut snapshot.row_data);
         let row = Arc::make_mut(&mut rows[row]);
-        row.hyperlinks = vec![nyaterm_terminal::HyperlinkSpan {
+        row.hyperlinks = vec![zzclawterm_terminal::HyperlinkSpan {
             start_col,
             end_col: end_col.saturating_sub(1),
             uri: uri.to_string(),
@@ -2347,8 +2347,8 @@ mod tests {
         }
     }
 
-    fn test_render_cells(text: &str, cols: usize) -> Vec<nyaterm_terminal::RenderCell> {
-        let mut cells: Vec<nyaterm_terminal::RenderCell> = Vec::new();
+    fn test_render_cells(text: &str, cols: usize) -> Vec<zzclawterm_terminal::RenderCell> {
+        let mut cells: Vec<zzclawterm_terminal::RenderCell> = Vec::new();
         for ch in text.chars() {
             if terminal_is_zero_width_mark(ch)
                 && let Some(previous) = cells.last_mut()
@@ -2359,25 +2359,25 @@ mod tests {
                 continue;
             }
             let width = terminal_char_cell_width(ch);
-            cells.push(nyaterm_terminal::RenderCell {
+            cells.push(zzclawterm_terminal::RenderCell {
                 text: ch.to_string().into(),
-                style: nyaterm_terminal::CellStyle::default(),
+                style: zzclawterm_terminal::CellStyle::default(),
                 width: width as u8,
                 hyperlink: None,
             });
             for _ in 1..width {
-                cells.push(nyaterm_terminal::RenderCell {
-                    text: nyaterm_terminal::CellText::EMPTY,
-                    style: nyaterm_terminal::CellStyle::default(),
+                cells.push(zzclawterm_terminal::RenderCell {
+                    text: zzclawterm_terminal::CellText::EMPTY,
+                    style: zzclawterm_terminal::CellStyle::default(),
                     width: 0,
                     hyperlink: None,
                 });
             }
         }
         while cells.len() < cols {
-            cells.push(nyaterm_terminal::RenderCell {
-                text: nyaterm_terminal::CellText::EMPTY,
-                style: nyaterm_terminal::CellStyle::default(),
+            cells.push(zzclawterm_terminal::RenderCell {
+                text: zzclawterm_terminal::CellText::EMPTY,
+                style: zzclawterm_terminal::CellStyle::default(),
                 width: 1,
                 hyperlink: None,
             });
@@ -2667,7 +2667,7 @@ mod tests {
     fn unicode_fallback_keeps_session_priority_over_a_longer_global_match() {
         let session = ResolvedKeywordHighlightRule {
             id: "session".into(),
-            scope: nyaterm_core::KeywordHighlightScope::Session,
+            scope: zzclawterm_core::KeywordHighlightScope::Session,
             color: "#ff0000".into(),
             ..rule_with_options(&["K"], false, false, false)
         };
@@ -2861,7 +2861,7 @@ mod tests {
                 ..base.clone()
             },
             ResolvedKeywordHighlightRule {
-                scope: nyaterm_core::KeywordHighlightScope::Session,
+                scope: zzclawterm_core::KeywordHighlightScope::Session,
                 ..base.clone()
             },
         ];
@@ -3111,7 +3111,7 @@ mod tests {
             &rules,
             crate::keywords::TerminalKeywordHighlightConfig {
                 line_roles: true,
-                ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
+                ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
                 ..Default::default()
             },
         );
@@ -3148,7 +3148,7 @@ mod tests {
     #[test]
     #[ignore]
     fn keyword_highlight_benchmark() {
-        let rules = nyaterm_core::get_builtin_keyword_rules(true);
+        let rules = zzclawterm_core::get_builtin_keyword_rules(true);
         let compiled = compile_keyword_rules(&rules, RegexEnginePolicy::Auto);
         let cases = [
             (
@@ -3273,11 +3273,11 @@ mod tests {
             &rules,
             crate::keywords::TerminalKeywordHighlightConfig {
                 line_roles: true,
-                ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
+                ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
                 ..Default::default()
             },
         );
-        let palette = nyaterm_ui::theme_palette("github-dark");
+        let palette = zzclawterm_ui::theme_palette("github-dark");
         let highlights =
             precompute_terminal_keyword_highlights(&snapshot, &highlighter, palette, None);
 
@@ -3317,7 +3317,7 @@ mod tests {
         let mut shifted_snapshot = snapshot.clone();
         shifted_snapshot.display_offset = shifted_snapshot.display_offset.saturating_add(1);
         assert!(!highlights.matches_snapshot(&shifted_snapshot, palette));
-        assert!(highlights.matches_snapshot(&snapshot, nyaterm_ui::theme_palette("github-light"),));
+        assert!(highlights.matches_snapshot(&snapshot, zzclawterm_ui::theme_palette("github-light"),));
         assert!(
             highlights
                 .records
@@ -3344,7 +3344,7 @@ mod tests {
             // A provisional result must never satisfy the scheduler's freshness check.
             assert!(!highlights.matches_snapshot_rows(
                 &snapshot,
-                nyaterm_ui::theme_palette("github-dark"),
+                zzclawterm_ui::theme_palette("github-dark"),
                 0..1,
             ));
         }
@@ -3369,11 +3369,11 @@ mod tests {
                 &rules,
                 crate::keywords::TerminalKeywordHighlightConfig {
                     line_roles: true,
-                    ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
+                    ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
                     ..Default::default()
                 },
             ),
-            nyaterm_ui::theme_palette("github-dark"),
+            zzclawterm_ui::theme_palette("github-dark"),
             None,
         )
     }
@@ -3526,7 +3526,7 @@ mod tests {
             &rules,
             crate::keywords::TerminalKeywordHighlightConfig {
                 line_roles: true,
-                ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
+                ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
                 ..Default::default()
             },
         );
@@ -3534,7 +3534,7 @@ mod tests {
         let (highlights, stats) = precompute_terminal_keyword_highlights_for_rows_with_stats(
             &snapshot,
             &highlighter,
-            nyaterm_ui::theme_palette("github-dark"),
+            zzclawterm_ui::theme_palette("github-dark"),
             None,
             0..snapshot.row_count(),
         );
@@ -3572,11 +3572,11 @@ mod tests {
             &rules,
             crate::keywords::TerminalKeywordHighlightConfig {
                 line_roles: true,
-                ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
+                ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
                 ..Default::default()
             },
         );
-        let palette = nyaterm_ui::theme_palette("github-dark");
+        let palette = zzclawterm_ui::theme_palette("github-dark");
         let highlights =
             precompute_terminal_keyword_highlights(&snapshot, &highlighter, palette, None);
         let ranges = highlights
@@ -3617,17 +3617,17 @@ mod tests {
             line.len(),
             "https://help.ubuntu.com",
         );
-        let rules = nyaterm_core::get_builtin_keyword_rules(true);
+        let rules = zzclawterm_core::get_builtin_keyword_rules(true);
 
         let highlighter = compile_terminal_keyword_highlighter(
             &rules,
             crate::keywords::TerminalKeywordHighlightConfig {
                 line_roles: true,
-                ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
+                ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
                 ..Default::default()
             },
         );
-        let palette = nyaterm_ui::theme_palette("github-dark");
+        let palette = zzclawterm_ui::theme_palette("github-dark");
         let highlights =
             precompute_terminal_keyword_highlights(&snapshot, &highlighter, palette, None);
         let ranges = highlights
@@ -3678,14 +3678,14 @@ mod tests {
             &rules,
             crate::keywords::TerminalKeywordHighlightConfig {
                 line_roles: true,
-                ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
+                ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
                 ..Default::default()
             },
         );
         let highlights = precompute_terminal_keyword_highlights(
             &snapshot,
             &highlighter,
-            nyaterm_ui::theme_palette("github-dark"),
+            zzclawterm_ui::theme_palette("github-dark"),
             None,
         );
 
@@ -3716,11 +3716,11 @@ mod tests {
             &rules,
             crate::keywords::TerminalKeywordHighlightConfig {
                 line_roles: true,
-                ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
+                ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
                 ..Default::default()
             },
         );
-        let palette = nyaterm_ui::theme_palette("github-dark");
+        let palette = zzclawterm_ui::theme_palette("github-dark");
 
         let first = precompute_terminal_keyword_highlights_for_rows(
             &snapshot,
@@ -3769,11 +3769,11 @@ mod tests {
             &rules,
             crate::keywords::TerminalKeywordHighlightConfig {
                 line_roles: true,
-                ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
+                ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
                 ..Default::default()
             },
         );
-        let palette = nyaterm_ui::theme_palette("github-dark");
+        let palette = zzclawterm_ui::theme_palette("github-dark");
 
         let (first, first_stats) = precompute_terminal_keyword_highlights_for_rows_with_stats(
             &snapshot,
@@ -3821,14 +3821,14 @@ mod tests {
             &rules,
             crate::keywords::TerminalKeywordHighlightConfig {
                 line_roles: true,
-                ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
+                ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
                 ..Default::default()
             },
         );
         let highlights = precompute_terminal_keyword_highlights(
             &snapshot,
             &highlighter,
-            nyaterm_ui::theme_palette("github-dark"),
+            zzclawterm_ui::theme_palette("github-dark"),
             None,
         );
 
@@ -3871,11 +3871,11 @@ mod tests {
             &rules,
             crate::keywords::TerminalKeywordHighlightConfig {
                 line_roles: true,
-                ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
+                ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
                 ..Default::default()
             },
         );
-        let palette = nyaterm_ui::theme_palette("github-dark");
+        let palette = zzclawterm_ui::theme_palette("github-dark");
         let first_highlights =
             precompute_terminal_keyword_highlights(&first_snapshot, &highlighter, palette, None);
         let first_ranges = first_highlights.records[&0]
@@ -3915,11 +3915,11 @@ mod tests {
             &rules,
             crate::keywords::TerminalKeywordHighlightConfig {
                 line_roles: true,
-                ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
+                ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
                 ..Default::default()
             },
         );
-        let palette = nyaterm_ui::theme_palette("github-dark");
+        let palette = zzclawterm_ui::theme_palette("github-dark");
         for (input, expected_cells) in [("ERROR", 5), ("ERR\r\nOR", 0)] {
             let mut screen = TerminalScreen::new(3, 4);
             screen.advance(input.as_bytes());
@@ -3955,11 +3955,11 @@ mod tests {
             &rules,
             crate::keywords::TerminalKeywordHighlightConfig {
                 line_roles: true,
-                ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
+                ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
                 ..Default::default()
             },
         );
-        let palette = nyaterm_ui::theme_palette("github-dark");
+        let palette = zzclawterm_ui::theme_palette("github-dark");
         let mut screen = TerminalScreen::new(12, 4);
         screen.advance(b"ERROR");
         let mut previous = None;
@@ -4017,14 +4017,14 @@ mod tests {
             &rules,
             crate::keywords::TerminalKeywordHighlightConfig {
                 line_roles: true,
-                ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
+                ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
                 ..Default::default()
             },
         );
         let highlights = precompute_terminal_keyword_highlights(
             &snapshot,
             &highlighter,
-            nyaterm_ui::theme_palette("github-dark"),
+            zzclawterm_ui::theme_palette("github-dark"),
             None,
         );
 
@@ -4116,14 +4116,14 @@ mod tests {
             &rules,
             crate::keywords::TerminalKeywordHighlightConfig {
                 line_roles: true,
-                ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
+                ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
                 ..Default::default()
             },
         );
         let highlights = precompute_terminal_keyword_highlights(
             &snapshot,
             &highlighter,
-            nyaterm_ui::theme_palette("github-dark"),
+            zzclawterm_ui::theme_palette("github-dark"),
             None,
         );
 
@@ -4173,11 +4173,11 @@ mod tests {
             &rules,
             crate::keywords::TerminalKeywordHighlightConfig {
                 line_roles: true,
-                ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
+                ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
                 ..Default::default()
             },
         );
-        let palette = nyaterm_ui::theme_palette("github-dark");
+        let palette = zzclawterm_ui::theme_palette("github-dark");
         let wrapped_highlights =
             precompute_terminal_keyword_highlights(&wrapped, &highlighter, palette, None);
 
@@ -4270,9 +4270,9 @@ mod configuration_tests {
         precompute_terminal_keyword_highlights,
         precompute_terminal_keyword_highlights_for_rows_with_stats, terminal_keyword_row_reuse_key,
     };
-    use nyaterm_core::KeywordHighlightScope;
-    use nyaterm_core::keyword_highlight_presets::get_builtin_keyword_rules;
-    use nyaterm_terminal::{ShellCommandMark, TerminalScreen};
+    use zzclawterm_core::KeywordHighlightScope;
+    use zzclawterm_core::keyword_highlight_presets::get_builtin_keyword_rules;
+    use zzclawterm_terminal::{ShellCommandMark, TerminalScreen};
     use std::sync::Arc;
 
     #[test]
@@ -4288,7 +4288,7 @@ mod configuration_tests {
             &get_builtin_keyword_rules(true),
             TerminalKeywordHighlightConfig::default(),
         );
-        let palette = nyaterm_ui::theme_palette("github-dark");
+        let palette = zzclawterm_ui::theme_palette("github-dark");
         let previous =
             precompute_terminal_keyword_highlights(&snapshot, &highlighter, palette, None);
         assert!(!previous.matches_snapshot(&alternate, palette));
@@ -4312,7 +4312,7 @@ mod configuration_tests {
 
     #[test]
     fn changing_roles_or_palette_prevents_snapshot_reuse() {
-        let palette = nyaterm_ui::theme_palette("github-dark");
+        let palette = zzclawterm_ui::theme_palette("github-dark");
         let rules = get_builtin_keyword_rules(true);
         let mut screen = TerminalScreen::new(80, 2);
         screen.advance(b"-rw-r--r-- 1 root root 123 Oct 30 10:00 a.txt");
@@ -4354,7 +4354,7 @@ mod configuration_tests {
             prompt.shell_integration = integrated;
             prompt.command_mark = integrated.then_some(ShellCommandMark::Prompt);
             prompt.shell_input =
-                (!integrated).then_some(nyaterm_terminal::ShellInputLineKind::Active);
+                (!integrated).then_some(zzclawterm_terminal::ShellInputLineKind::Active);
             prompt.shell_input_columns = None;
             snapshot.row_data = rows.into();
             let mut moved = snapshot.clone();
@@ -4375,7 +4375,7 @@ mod configuration_tests {
                 &get_builtin_keyword_rules(true),
                 TerminalKeywordHighlightConfig::default(),
             );
-            let palette = nyaterm_ui::theme_palette("github-dark");
+            let palette = zzclawterm_ui::theme_palette("github-dark");
             let previous =
                 precompute_terminal_keyword_highlights(&snapshot, &highlighter, palette, None);
             let reused = precompute_terminal_keyword_highlights(
@@ -4399,7 +4399,7 @@ mod configuration_tests {
     fn folded_output_snapshot(
         hidden_rows: usize,
         logical: bool,
-    ) -> (nyaterm_terminal::TerminalSnapshot, std::time::Duration) {
+    ) -> (zzclawterm_terminal::TerminalSnapshot, std::time::Duration) {
         let mut screen = TerminalScreen::new(24, 8);
         screen.set_scrollback_limit(hidden_rows + 100);
         screen.set_logical_line_snapshots(logical);
@@ -4415,7 +4415,7 @@ mod configuration_tests {
 
     #[test]
     fn folded_paint_lookup_retains_highlights_without_a_caller_row_key() {
-        let rules = [nyaterm_core::ResolvedKeywordHighlightRule {
+        let rules = [zzclawterm_core::ResolvedKeywordHighlightRule {
             id: "error".into(),
             name: "error".into(),
             patterns: vec!["ERROR".into()],
@@ -4428,7 +4428,7 @@ mod configuration_tests {
             scope: KeywordHighlightScope::Global,
         }];
         let highlighter = compile_terminal_keyword_highlighter(&rules, Default::default());
-        let palette = nyaterm_ui::theme_palette("github-dark");
+        let palette = zzclawterm_ui::theme_palette("github-dark");
         for logical in [false, true] {
             let mut screen = TerminalScreen::new(40, 12);
             screen.set_logical_line_snapshots(logical);
@@ -4454,7 +4454,7 @@ mod configuration_tests {
 
     #[test]
     fn folded_highlight_work_and_storage_do_not_scale_with_hidden_output() {
-        let rules = [nyaterm_core::ResolvedKeywordHighlightRule {
+        let rules = [zzclawterm_core::ResolvedKeywordHighlightRule {
             id: "error".into(),
             name: "error".into(),
             patterns: vec!["ERROR".into()],
@@ -4517,7 +4517,7 @@ mod configuration_tests {
                 baseline = Some(work);
                 assert!(result.matches_snapshot_ranges(
                     &snapshot,
-                    nyaterm_ui::theme_palette("github-dark"),
+                    zzclawterm_ui::theme_palette("github-dark"),
                     &ranges
                 ));
                 let (_, reused) =

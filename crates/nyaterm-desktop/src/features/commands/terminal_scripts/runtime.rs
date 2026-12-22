@@ -3,12 +3,12 @@ use futures::{
     channel::{mpsc, oneshot},
 };
 use gpui::Context;
-use nyaterm_automation_runtime::{
+use zzclawterm_automation_runtime::{
     host::{AutomationError, ErrorKind, RunEvent, RunStatus},
     runtime::{RunControl, RunOptions},
     syntax,
 };
-use nyaterm_core::terminal_macro::TerminalMacro;
+use zzclawterm_core::terminal_macro::TerminalMacro;
 use std::{
     collections::VecDeque,
     sync::{Arc, Mutex},
@@ -23,7 +23,7 @@ impl NyaTermApp {
     pub(super) fn snapshot_script_connections<'a>(
         &self,
         targets: impl Iterator<Item = &'a super::ScriptTarget>,
-    ) -> Result<Arc<std::collections::BTreeMap<String, nyaterm_core::SavedConnection>>, String>
+    ) -> Result<Arc<std::collections::BTreeMap<String, zzclawterm_core::SavedConnection>>, String>
     {
         let mut connections = std::collections::BTreeMap::new();
         for target in targets {
@@ -160,14 +160,14 @@ impl NyaTermApp {
                         this.stop_terminal_script(id, cx);
                         return Some(false);
                     }
-                    match nyaterm_automation_runtime::runtime::start_with_control(program.clone(), host.clone(), RunOptions::default(), active.control.clone()) {
+                    match zzclawterm_automation_runtime::runtime::start_with_control(program.clone(), host.clone(), RunOptions::default(), active.control.clone()) {
                         Ok(handle) => {
                             this.commands.scripts.active.get_mut(&id).expect("active run").worker = Some(handle);
                             Some(true)
                         }
                         // Cancelled workers finish releasing their sessions asynchronously.
                         // Keep this root cancellable while their bounded cleanup releases a slot.
-                        Err(error) if error.kind == nyaterm_automation_runtime::host::ErrorKind::Limit
+                        Err(error) if error.kind == zzclawterm_automation_runtime::host::ErrorKind::Limit
                             && admission_started.elapsed() < Duration::from_secs(10) => None,
                         Err(error) => {
                             if let Some(view) = this.commands.scripts.runs.iter_mut().find(|view| view.id == id) {
@@ -248,7 +248,7 @@ impl NyaTermApp {
             }
             let status = match error.as_ref().map(|error| error.kind) {
                 None => "succeeded",
-                Some(nyaterm_automation_runtime::host::ErrorKind::Cancelled) => "cancelled",
+                Some(zzclawterm_automation_runtime::host::ErrorKind::Cancelled) => "cancelled",
                 _ => "failed",
             };
             if let Some(error) = error
@@ -426,7 +426,7 @@ impl NyaTermApp {
                 for entry in logs {
                     view.append_log(entry);
                 }
-                view.record_error(nyaterm_automation_runtime::host::AutomationError::new(
+                view.record_error(zzclawterm_automation_runtime::host::AutomationError::new(
                     kind, message,
                 ));
             }

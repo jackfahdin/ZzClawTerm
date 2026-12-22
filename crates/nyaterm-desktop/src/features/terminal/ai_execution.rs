@@ -1,4 +1,4 @@
-use nyaterm_terminal::recording_sanitizer::RecordingSanitizer;
+use zzclawterm_terminal::recording_sanitizer::RecordingSanitizer;
 
 use crate::features::NyaTermApp;
 

@@ -3,7 +3,7 @@ use rust_i18n::t;
 
 use crate::features::NyaTermApp;
 use crate::features::text_inputs::TextInputSetup;
-use nyaterm_core::SearchEngineConfig;
+use zzclawterm_core::SearchEngineConfig;
 
 use super::helpers::urlencoding_query;
 
@@ -173,7 +173,7 @@ impl NyaTermApp {
         }
         let url = engine
             .url_template
-            .replace("%s", &urlencoding_query("nyaterm"));
+            .replace("%s", &urlencoding_query("zzclawterm"));
         let name = engine.name.clone();
         self.open_external_url_for_ui(&url, cx);
         self.shell

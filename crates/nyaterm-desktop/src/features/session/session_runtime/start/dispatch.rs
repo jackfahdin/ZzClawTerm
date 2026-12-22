@@ -8,11 +8,11 @@ use crate::features::session::session_runtime::start::config::credentials::{
 };
 use crate::models::{FtpSessionConfig, SessionLaunchConfig};
 use gpui::{Context, Window};
-use nyaterm_core::terminal::connection_input::{UnclosedShellQuote, parse_shell_args};
-use nyaterm_core::{AiExecutionProfile, ConnectionType, SavedConnection};
-use nyaterm_remote_desktop::parse_rdp_backend;
-use nyaterm_store::{StoreDomain, store_request};
-use nyaterm_transport::{
+use zzclawterm_core::terminal::connection_input::{UnclosedShellQuote, parse_shell_args};
+use zzclawterm_core::{AiExecutionProfile, ConnectionType, SavedConnection};
+use zzclawterm_remote_desktop::parse_rdp_backend;
+use zzclawterm_store::{StoreDomain, store_request};
+use zzclawterm_transport::{
     LocalSessionConfig, SerialSessionConfig, TelnetAutoLoginConfig, TelnetSessionConfig,
 };
 use rust_i18n::t;
@@ -41,7 +41,7 @@ impl NyaTermApp {
             self.shell.set_status(message.clone());
             self.notify_operation(
                 "shell-arguments",
-                nyaterm_ui::notification::NyaNotificationKind::Error,
+                zzclawterm_ui::notification::NyaNotificationKind::Error,
                 message,
                 cx,
             );
@@ -165,7 +165,7 @@ impl NyaTermApp {
             connection.auth = None;
         }
         let mut options = self.prepare_session_start_options(SavedConnectionStartOptions {
-            ssh_runtime_mode: Some(nyaterm_core::models::ssh_runtime::SshRuntimeMode::Terminal),
+            ssh_runtime_mode: Some(zzclawterm_core::models::ssh_runtime::SshRuntimeMode::Terminal),
             suppress_serial_prompt: true,
             ..Default::default()
         });
@@ -299,7 +299,7 @@ impl NyaTermApp {
                 self.shell.set_status(message.clone());
                 self.notify_operation(
                     "rdp-backend",
-                    nyaterm_ui::notification::NyaNotificationKind::Error,
+                    zzclawterm_ui::notification::NyaNotificationKind::Error,
                     message,
                     cx,
                 );
@@ -312,11 +312,11 @@ impl NyaTermApp {
         ) && connection.auth.as_ref().is_some_and(|auth| {
             auth.mode == "password"
                 && auth.password_source
-                    == Some(nyaterm_core::models::credentials::ConnectionPasswordSource::Account)
+                    == Some(zzclawterm_core::models::credentials::ConnectionPasswordSource::Account)
                 && auth.saved_account_id().is_none()
         }) {
             let message = account_auth_error_message(
-                nyaterm_core::models::credentials::AccountAuthError::MissingAccount,
+                zzclawterm_core::models::credentials::AccountAuthError::MissingAccount,
             );
             self.complete_mcp_session_open_failure(
                 options.mcp_open_operation_id.as_deref().unwrap_or(""),
@@ -457,7 +457,7 @@ impl NyaTermApp {
         &mut self,
         connection: SavedConnection,
         options: SavedConnectionStartOptions,
-        route: Option<Arc<nyaterm_transport::network_route::NetworkRoute>>,
+        route: Option<Arc<zzclawterm_transport::network_route::NetworkRoute>>,
         cx: &mut Context<Self>,
     ) {
         if !self.session.start.request_can_start(&options) {
@@ -496,7 +496,7 @@ impl NyaTermApp {
                             app.shell.set_status(error.clone());
                             app.notify_operation(
                                 "remote-route",
-                                nyaterm_ui::notification::NyaNotificationKind::Error,
+                                zzclawterm_ui::notification::NyaNotificationKind::Error,
                                 error,
                                 cx,
                             );
@@ -551,13 +551,13 @@ impl NyaTermApp {
                         }
                     };
                 let (security_mode, tls_version) = match (
-                    nyaterm_files::ftp::FtpSecurityMode::parse(&ftp_security_mode),
-                    nyaterm_files::ftp::FtpTlsVersion::parse(&ftp_tls_version),
+                    zzclawterm_files::ftp::FtpSecurityMode::parse(&ftp_security_mode),
+                    zzclawterm_files::ftp::FtpTlsVersion::parse(&ftp_tls_version),
                 ) {
                     (Ok(security), Ok(tls)) => (security, tls),
                     _ => {
                         let message = crate::features::ftp::labels::error_message(
-                            &nyaterm_files::ftp::FtpError::UnsupportedSettings,
+                            &zzclawterm_files::ftp::FtpError::UnsupportedSettings,
                         );
                         self.fail_start_preparation(&options, message.clone(), cx);
                         self.complete_mcp_session_open_failure(
@@ -576,15 +576,15 @@ impl NyaTermApp {
                     username: username.trim().to_string(),
                     initial_directory: initial_directory.clone(),
                     local_initial_directory: local_initial_directory.clone(),
-                    config: nyaterm_files::ftp::FtpConfig {
+                    config: zzclawterm_files::ftp::FtpConfig {
                         host,
                         port,
                         initial_directory,
                         connect_timeout: std::time::Duration::from_millis(
                             connect_timeout_ms.clamp(1_000, 120_000),
                         ),
-                        passive_mode: nyaterm_files::ftp::FtpPassiveMode::parse(&passive_mode),
-                        filename_encoding_mode: nyaterm_files::ftp::FtpFilenameEncodingMode::parse(
+                        passive_mode: zzclawterm_files::ftp::FtpPassiveMode::parse(&passive_mode),
+                        filename_encoding_mode: zzclawterm_files::ftp::FtpFilenameEncodingMode::parse(
                             &ftp_filename_encoding_mode,
                         ),
                         filename_encoding: ftp_filename_encoding,
@@ -623,7 +623,7 @@ impl NyaTermApp {
                         self.shell.set_status(message.clone());
                         self.notify_operation(
                             "shell-arguments",
-                            nyaterm_ui::notification::NyaNotificationKind::Error,
+                            zzclawterm_ui::notification::NyaNotificationKind::Error,
                             message,
                             cx,
                         );
@@ -815,7 +815,7 @@ impl NyaTermApp {
                 // that requires NLA would reject the negotiation (issue #1407).
                 let rdp_password_required = match &config {
                     SessionLaunchConfig::Rdp(config) => {
-                        config.session.backend == nyaterm_remote_desktop::RdpBackend::Builtin
+                        config.session.backend == zzclawterm_remote_desktop::RdpBackend::Builtin
                             && config.session.password.is_none()
                             && config.session.use_nla
                             && !connection
@@ -969,7 +969,7 @@ pub(in crate::features::session::session_runtime::start) fn resolve_effective_co
     }
 }
 pub(in crate::features::session::session_runtime::start) fn map_telnet_auto_login_config(
-    config: &nyaterm_core::TelnetAutoLoginConfig,
+    config: &zzclawterm_core::TelnetAutoLoginConfig,
 ) -> TelnetAutoLoginConfig {
     TelnetAutoLoginConfig {
         enabled: config.enabled,

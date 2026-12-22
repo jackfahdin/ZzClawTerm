@@ -2,7 +2,7 @@ use super::{
     AutoSyncCompletion, AutoSyncSchedule, AutoSyncTrigger, DEFERRED_PULL_RETRY_DELAY,
     LOCAL_CHANGED_RETRY_DELAY, auto_sync_backoff, permanent_auto_sync_error,
 };
-use nyaterm_core::CloudSyncError;
+use zzclawterm_core::CloudSyncError;
 use std::time::{Duration, Instant};
 
 #[test]
@@ -224,7 +224,7 @@ fn oversized_local_replica_pauses_auto_sync_until_settings_change() {
     let now = Instant::now();
     let mut coordinator = AutoSyncSchedule::new(now, 0);
     let error = CloudSyncError::PortableSnapshot(
-        nyaterm_core::PortableSnapshotError::LocalReplicaPayloadTooLarge {
+        zzclawterm_core::PortableSnapshotError::LocalReplicaPayloadTooLarge {
             limit_bytes: 256 * 1024 * 1024,
         },
     );
@@ -245,7 +245,7 @@ fn oversized_local_replica_pauses_auto_sync_until_settings_change() {
 
 #[test]
 fn storage_errors_pause_only_when_configuration_or_access_must_change() {
-    use nyaterm_core::cloud_sync::error::CloudStorageErrorKind;
+    use zzclawterm_core::cloud_sync::error::CloudStorageErrorKind;
     for (kind, permanent) in [
         (CloudStorageErrorKind::Tls, true),
         (CloudStorageErrorKind::PermissionDenied, true),
@@ -376,10 +376,10 @@ fn auto_sync_backoff_and_auth_pause_policy() {
     assert_eq!(auto_sync_backoff(3), Duration::from_secs(3_600));
     assert_eq!(auto_sync_backoff(99), Duration::from_secs(3_600));
     assert!(permanent_auto_sync_error(
-        &nyaterm_core::CloudSyncError::Remote("HTTP 401 Unauthorized".into())
+        &zzclawterm_core::CloudSyncError::Remote("HTTP 401 Unauthorized".into())
     ));
     assert!(!permanent_auto_sync_error(
-        &nyaterm_core::CloudSyncError::Io(std::io::Error::new(
+        &zzclawterm_core::CloudSyncError::Io(std::io::Error::new(
             std::io::ErrorKind::TimedOut,
             "network timeout"
         ))

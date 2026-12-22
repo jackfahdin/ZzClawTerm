@@ -2,8 +2,8 @@ use std::fs;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
-use nyaterm_plugin_host::package::{StagingDirectory, load, snapshot};
-use nyaterm_plugin_host::runtime::RuntimeEngine;
+use zzclawterm_plugin_host::package::{StagingDirectory, load, snapshot};
+use zzclawterm_plugin_host::runtime::RuntimeEngine;
 
 fn run() -> Result<(), Box<dyn std::error::Error>> {
     let arguments: Vec<_> = std::env::args().skip(1).collect();
@@ -11,7 +11,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         [operation, input, output] if operation == "component" => {
             let module = fs::read(input)?;
             let component = wit_component::ComponentEncoder::default().module(&module)?.validate(true).encode()?;
-            nyaterm_plugin_host::runtime::validate_api_marker(&component)?;
+            zzclawterm_plugin_host::runtime::validate_api_marker(&component)?;
             fs::write(output, component)?;
             println!("Built component: {output}");
         }
@@ -19,7 +19,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         [operation, input] if operation == "inspect" => inspect(Path::new(input), true)?,
         [operation, input] if operation == "catalog" => {
             let bytes = fs::read(input)?;
-            let catalog = nyaterm_core::plugins::catalog::Catalog::parse(&bytes)?;
+            let catalog = zzclawterm_core::plugins::catalog::Catalog::parse(&bytes)?;
             println!("{}", serde_json::json!({"protocol_version": 2, "catalog": catalog}));
         }
         [operation, input, output] if operation == "pack" => {
@@ -37,13 +37,13 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             result?;
             println!("Packaged plugin: {output}");
         }
-        _ => return Err("Usage: nyaterm-plugin-tool component <core.wasm> <component.wasm> | inspect <directory-or.zip> | validate <directory-or.zip> | pack <directory-or.zip> <output.zip>".into()),
+        _ => return Err("Usage: zzclawterm-plugin-tool component <core.wasm> <component.wasm> | inspect <directory-or.zip> | validate <directory-or.zip> | pack <directory-or.zip> <output.zip>".into()),
     }
     Ok(())
 }
 
 fn temporary_root() -> Result<PathBuf, std::io::Error> {
-    let root = std::env::temp_dir().join(format!("nyaterm-plugin-tool-{}", uuid::Uuid::new_v4()));
+    let root = std::env::temp_dir().join(format!("zzclawterm-plugin-tool-{}", uuid::Uuid::new_v4()));
     fs::create_dir(&root)?;
     Ok(root)
 }

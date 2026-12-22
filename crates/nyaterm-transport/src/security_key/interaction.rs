@@ -9,7 +9,7 @@ use crate::{
     SshCredentialPrompt, SshCredentialPromptKind, SshCredentialPromptReason, SshCredentialProvider,
 };
 #[cfg(any(target_os = "linux", target_os = "macos", test))]
-use nyaterm_core::SecretString;
+use zzclawterm_core::SecretString;
 #[cfg(any(target_os = "linux", target_os = "macos", test))]
 use std::sync::mpsc;
 use std::sync::{

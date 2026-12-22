@@ -7,11 +7,11 @@ mod ui;
 
 use super::file_operations::FileOperationEndpoint;
 use crate::blocking_jobs::{BlockingJobScheduler, JobHandle, JobOutcome};
-use nyaterm_files::file_browser::listing::{
+use zzclawterm_files::file_browser::listing::{
     FileBrowserSortColumn, FileBrowserSortDirection, compare_entries,
 };
-use nyaterm_files::file_browser::{FileBrowserService, browse::BrowseEvent};
-use nyaterm_files::sftp::{RemoteFilePath, SftpFileEntry, SftpTransferControl};
+use zzclawterm_files::file_browser::{FileBrowserService, browse::BrowseEvent};
+use zzclawterm_files::sftp::{RemoteFilePath, SftpFileEntry, SftpTransferControl};
 use std::collections::{HashMap, HashSet};
 use std::sync::{
     Arc, Mutex, Weak,

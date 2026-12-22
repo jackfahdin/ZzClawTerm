@@ -1,5 +1,5 @@
-pub(super) use nyaterm_files::external_edit::workspace::ExternalEditWorkspace;
-use nyaterm_files::external_edit::workspace::prepare_external_edit_workspace as prepare;
+pub(super) use zzclawterm_files::external_edit::workspace::ExternalEditWorkspace;
+use zzclawterm_files::external_edit::workspace::prepare_external_edit_workspace as prepare;
 use std::path::Path;
 #[cfg(any(not(windows), test))]
 use std::path::PathBuf;

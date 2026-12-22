@@ -1,5 +1,5 @@
 use gpui::{AppContext as _, TestAppContext, px, size};
-use nyaterm_core::{AppRuntime, RuntimeMode, WorkspaceId, test_support::TestTempDir};
+use zzclawterm_core::{AppRuntime, RuntimeMode, WorkspaceId, test_support::TestTempDir};
 use tray_icon::{MouseButton, MouseButtonState, TrayIconEvent};
 
 use super::{DesktopController, WorkspaceWindow, tray_click_shows_window};
@@ -45,9 +45,9 @@ fn tray_click_policy_accepts_only_left_release_and_left_double_click() {
 #[test]
 fn tray_routes_live_ownership_after_move_and_ignores_closed_sessions() {
     // Drop GPUI state before the guards remove directories that its store workers use.
-    let root = TestTempDir::new("nyaterm-tray-routing");
-    let first_root = TestTempDir::new("nyaterm-tray-first");
-    let second_root = TestTempDir::new("nyaterm-tray-second");
+    let root = TestTempDir::new("zzclawterm-tray-routing");
+    let first_root = TestTempDir::new("zzclawterm-tray-first");
+    let second_root = TestTempDir::new("zzclawterm-tray-second");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let runtime = AppRuntime::from_parts_for_test(

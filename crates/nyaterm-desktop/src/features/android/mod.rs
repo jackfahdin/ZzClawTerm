@@ -1,11 +1,11 @@
 use crate::models::session::AndroidSessionConfig;
 use gpui::{Bounds, DynamicTexture, Entity, FocusHandle, Pixels};
-use nyaterm_android::devices::{DeviceTrackerLease, SharedDeviceService};
-use nyaterm_android::ipc::Frame;
-use nyaterm_android::screen::{CleanupTicket, ScreenHandle};
-use nyaterm_core::models::android::AndroidViewKind;
-use nyaterm_core::models::android::gesture::ScreenGesture;
-use nyaterm_files::adb::AdbFileService;
+use zzclawterm_android::devices::{DeviceTrackerLease, SharedDeviceService};
+use zzclawterm_android::ipc::Frame;
+use zzclawterm_android::screen::{CleanupTicket, ScreenHandle};
+use zzclawterm_core::models::android::AndroidViewKind;
+use zzclawterm_core::models::android::gesture::ScreenGesture;
+use zzclawterm_files::adb::AdbFileService;
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -42,7 +42,7 @@ pub(in crate::features) struct AndroidView {
 #[derive(Clone, Copy)]
 pub(in crate::features) enum ScreenTexture {
     Bgra(DynamicTexture),
-    Video(gpui::VideoTexture, nyaterm_android::ipc::FrameColor),
+    Video(gpui::VideoTexture, zzclawterm_android::ipc::FrameColor),
 }
 impl ScreenTexture {
     pub(in crate::features) fn remove(self, window: &mut gpui::Window) {
@@ -56,9 +56,9 @@ impl ScreenTexture {
             Self::Bgra(texture) => window.paint_dynamic_texture(bounds, texture),
             Self::Video(texture, color) => {
                 let matrix = match color.matrix {
-                    nyaterm_android::ipc::ColorMatrix::Bt601 => gpui::VideoColorMatrix::Bt601,
-                    nyaterm_android::ipc::ColorMatrix::Bt709 => gpui::VideoColorMatrix::Bt709,
-                    nyaterm_android::ipc::ColorMatrix::Bt2020 => gpui::VideoColorMatrix::Bt2020,
+                    zzclawterm_android::ipc::ColorMatrix::Bt601 => gpui::VideoColorMatrix::Bt601,
+                    zzclawterm_android::ipc::ColorMatrix::Bt709 => gpui::VideoColorMatrix::Bt709,
+                    zzclawterm_android::ipc::ColorMatrix::Bt2020 => gpui::VideoColorMatrix::Bt2020,
                 };
                 window.paint_video_texture(bounds, texture, matrix, color.full_range)
             }
@@ -75,30 +75,30 @@ pub(super) struct ScreenState {
     performance: performance::PresentationMetrics,
     texture: Option<ScreenTexture>,
     texture_size: Option<(u32, u32)>,
-    requested_format: Option<nyaterm_android::ipc::PixelFormat>,
+    requested_format: Option<zzclawterm_android::ipc::PixelFormat>,
     bounds: Option<Bounds<Pixels>>,
     bounds_generation: u64,
     generation: u64,
     dimensions: (u32, u32),
     gesture: Option<ScreenGesture>,
     error: Option<labels::AndroidError>,
-    start_control: nyaterm_android::operation::AdbOperationControl,
+    start_control: zzclawterm_android::operation::AdbOperationControl,
     visible: bool,
     error_reported: bool,
     last_input_notice: Option<Instant>,
-    viewport: nyaterm_core::models::android::ScreenViewport,
+    viewport: zzclawterm_core::models::android::ScreenViewport,
     viewport_bounds: Option<Bounds<Pixels>>,
     layout_epoch: u64,
     pan_drag: Option<gpui::Point<Pixels>>,
     paste_shortcut: bool,
-    settings: nyaterm_core::models::android::AndroidScreenSettings,
+    settings: zzclawterm_core::models::android::AndroidScreenSettings,
     settings_draft: Option<settings::ScreenSettingsDraft>,
 }
 impl ScreenState {
     fn new(
         focus: FocusHandle,
         attempt: u64,
-        start_control: nyaterm_android::operation::AdbOperationControl,
+        start_control: zzclawterm_android::operation::AdbOperationControl,
     ) -> Self {
         Self {
             focus,
@@ -148,7 +148,7 @@ pub(in crate::features) struct AndroidFeatureState {
     discovery_lease: Option<DeviceTrackerLease>,
     /// An ensure job is on the blocking pool; do not queue a second one.
     pub(super) tracker_start_pending:
-        Option<(u64, nyaterm_android::operation::AdbOperationControl)>,
+        Option<(u64, zzclawterm_android::operation::AdbOperationControl)>,
     /// Earliest retry after a failed start, so a broken adb cannot turn the
     /// 200 ms tick into a retry storm.
     pub(super) tracker_retry_after: Option<std::time::Instant>,
@@ -178,7 +178,7 @@ impl AndroidFeatureState {
 
     /// Only live snapshots establish device presence. Old lists are not reused
     /// across discovery lifetimes, including while a new tracker is starting.
-    pub(in crate::features) fn device_snapshot(&self) -> nyaterm_android::devices::DeviceSnapshot {
+    pub(in crate::features) fn device_snapshot(&self) -> zzclawterm_android::devices::DeviceSnapshot {
         let mut snapshot = self.tracker.snapshot();
         if snapshot.tracker_generation == 0 && snapshot.error.is_none() {
             snapshot.error.clone_from(&self.tracker_error);
@@ -224,7 +224,7 @@ impl AndroidFeatureState {
         self.devices
             .get(key)
             .map(|device| device.files.clone())
-            .ok_or_else(|| anyhow::Error::new(nyaterm_android::error::AdbError::Offline))
+            .ok_or_else(|| anyhow::Error::new(zzclawterm_android::error::AdbError::Offline))
     }
     pub(in crate::features) fn device_name(&self, key: &str) -> String {
         self.devices
@@ -287,7 +287,7 @@ impl AndroidFeatureState {
             screen.paste_shortcut = false;
             screen.physical_keys.clear();
             if let Some(handle) = &screen.handle {
-                let _ = handle.send(nyaterm_android::ipc::Control::ReleaseInputs);
+                let _ = handle.send(zzclawterm_android::ipc::Control::ReleaseInputs);
             }
         }
     }
@@ -386,7 +386,7 @@ impl AndroidFeatureState {
         }
         let discovery = (!devices.is_empty()
             || views.iter().any(|view| {
-                view.view.kind != nyaterm_core::models::android::AndroidViewKind::Files
+                view.view.kind != zzclawterm_core::models::android::AndroidViewKind::Files
             }))
         .then(|| self.tracker.lease());
         AndroidTabTransfer {
@@ -412,7 +412,7 @@ impl AndroidFeatureState {
             || bundle
                 .views
                 .iter()
-                .any(|view| view.view.kind != nyaterm_core::models::android::AndroidViewKind::Files)
+                .any(|view| view.view.kind != zzclawterm_core::models::android::AndroidViewKind::Files)
         {
             self.sync_discovery(true);
         }
@@ -442,7 +442,7 @@ impl AndroidFeatureState {
                 screen.focus = cx.focus_handle();
                 screen.focus_out = None;
                 if let Some(handle) = &screen.handle {
-                    let _ = handle.send(nyaterm_android::ipc::Control::RefreshPresentation);
+                    let _ = handle.send(zzclawterm_android::ipc::Control::RefreshPresentation);
                 }
                 self.screens.insert(id.clone(), screen);
             }

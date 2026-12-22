@@ -1,9 +1,9 @@
 use crate::manager::{CatalogSnapshot, Invocation, PluginManager, PreparedChange};
 use futures::channel::{mpsc as async_channel, oneshot};
-use nyaterm_core::plugins::invocation::ActionInput;
-use nyaterm_core::plugins::management::{InstallProgress, OperationPhase};
-use nyaterm_core::plugins::{ErrorCode, PluginError, PluginResult};
-use nyaterm_core::runtime::AppRuntime;
+use zzclawterm_core::plugins::invocation::ActionInput;
+use zzclawterm_core::plugins::management::{InstallProgress, OperationPhase};
+use zzclawterm_core::plugins::{ErrorCode, PluginError, PluginResult};
+use zzclawterm_core::runtime::AppRuntime;
 use std::collections::{BTreeMap, VecDeque};
 use std::path::PathBuf;
 use std::sync::{
@@ -106,7 +106,7 @@ pub struct PluginService {
     store_cancel: Mutex<BTreeMap<String, Arc<AtomicBool>>>,
     observed_sessions: Mutex<std::collections::HashSet<String>>,
     pub desktop: Arc<crate::desktop_bridge::DesktopBridge>,
-    pub store_catalog: RwLock<Option<nyaterm_core::plugins::catalog::Catalog>>,
+    pub store_catalog: RwLock<Option<zzclawterm_core::plugins::catalog::Catalog>>,
     store_busy: AtomicBool,
     store_worker: Mutex<Option<JoinHandle<()>>>,
     store_root: PathBuf,

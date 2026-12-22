@@ -1,10 +1,10 @@
 use crate::storage::{ConnectionStore, StorageError};
-use nyaterm_core::models::quick_commands::QuickCommandCategory;
-use nyaterm_core::terminal_macro::{
+use zzclawterm_core::models::quick_commands::QuickCommandCategory;
+use zzclawterm_core::terminal_macro::{
     MAX_PROGRAM_BYTES, MacroCatalog, MacroError, MacroExport, MacroStep, MacroTextMode,
     TerminalMacro,
 };
-use nyaterm_core::test_support::TestTempDir;
+use zzclawterm_core::test_support::TestTempDir;
 
 fn category(id: &str, name: &str, parent: Option<&str>) -> QuickCommandCategory {
     QuickCommandCategory {
@@ -31,7 +31,7 @@ fn macro_document() -> TerminalMacro {
 
 #[test]
 fn single_macro_exchange_preserves_literal_text_and_reuses_only_referenced_categories() {
-    let dir = TestTempDir::new("nyaterm-macro-exchange-categories");
+    let dir = TestTempDir::new("zzclawterm-macro-exchange-categories");
     let store = ConnectionStore::open(dir.path()).unwrap();
     let mut commands = store.load_quick_commands().unwrap();
     commands.categories = vec![
@@ -62,7 +62,7 @@ fn single_macro_exchange_preserves_literal_text_and_reuses_only_referenced_categ
 
 #[test]
 fn category_and_unknown_metadata_conflicts_leave_both_documents_unchanged() {
-    let dir = TestTempDir::new("nyaterm-macro-exchange-conflicts");
+    let dir = TestTempDir::new("zzclawterm-macro-exchange-conflicts");
     let store = ConnectionStore::open(dir.path()).unwrap();
     let mut commands = store.load_quick_commands().unwrap();
     commands.categories = vec![category("a", "Root", None), category("b", "Root", None)];
@@ -97,7 +97,7 @@ fn category_and_unknown_metadata_conflicts_leave_both_documents_unchanged() {
 
 #[test]
 fn large_catalogs_remain_storable_and_backed_up_while_oversized_archives_fail() {
-    let dir = TestTempDir::new("nyaterm-macro-exchange-large-catalog");
+    let dir = TestTempDir::new("zzclawterm-macro-exchange-large-catalog");
     let store = ConnectionStore::open(dir.path()).unwrap();
     let catalog = MacroCatalog {
         macros: (0..17)
@@ -119,9 +119,9 @@ fn large_catalogs_remain_storable_and_backed_up_while_oversized_archives_fail() 
     assert_eq!(store.load_terminal_macros().unwrap(), catalog);
     assert!(MacroExport::parse(&store.export_terminal_macros(Some("script-0")).unwrap()).is_ok());
     let backup = store
-        .build_raw_portable_snapshot(nyaterm_core::PortableSnapshotKind::Backup, "test", "2.0.9")
+        .build_raw_portable_snapshot(zzclawterm_core::PortableSnapshotKind::Backup, "test", "2.0.9")
         .unwrap();
     assert!(
-        backup.entities["terminal_macros"].len() > nyaterm_core::terminal_macro::MAX_IMPORT_BYTES
+        backup.entities["terminal_macros"].len() > zzclawterm_core::terminal_macro::MAX_IMPORT_BYTES
     );
 }

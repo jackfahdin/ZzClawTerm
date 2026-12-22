@@ -134,12 +134,12 @@ fn unregister(root: HKEY, scheme: &str, executable: &Path) -> std::io::Result<()
 }
 
 fn schemes() -> &'static [&'static str] {
-    if nyaterm_core::app_identity::AppFlavor::current()
-        == nyaterm_core::app_identity::AppFlavor::Stable
+    if zzclawterm_core::app_identity::AppFlavor::current()
+        == zzclawterm_core::app_identity::AppFlavor::Stable
     {
-        &["nyaterm", "ssh", "mosh", "et", "telnet"]
+        &["zzclawterm", "ssh", "mosh", "et", "telnet"]
     } else {
-        &["nyaterm-preview"]
+        &["zzclawterm-preview"]
     }
 }
 
@@ -208,7 +208,7 @@ pub(crate) fn run_if_requested() -> Option<anyhow::Result<()>> {
                 unregister(root.0, scheme, &executable)?;
             }
         }
-        let document = if schemes[0] == "nyaterm" {
+        let document = if schemes[0] == "zzclawterm" {
             "NyaTerm.SpiceConnection"
         } else {
             "NyaTerm.Preview.SpiceConnection"

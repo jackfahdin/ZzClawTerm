@@ -212,7 +212,7 @@ mod tests {
                 "expected=$1; set -- {formatted}; test \"$#\" -eq 1 && test \"$1\" = \"$expected\""
             );
             let output = Command::new("sh")
-                .args(["-c", &script, "nyaterm-path-test", path])
+                .args(["-c", &script, "zzclawterm-path-test", path])
                 .output()
                 .unwrap();
             assert!(output.status.success(), "path argument did not round trip");

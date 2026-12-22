@@ -21,8 +21,8 @@ use crate::sftp_transfer_types::{
     SftpTransferSummary,
 };
 use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
-use nyaterm_transport::ssh_channel::{SshChannelConnection, SshChannelOpenError};
-use nyaterm_transport::{SshMultiplexHandle, SshSessionConfig};
+use zzclawterm_transport::ssh_channel::{SshChannelConnection, SshChannelOpenError};
+use zzclawterm_transport::{SshMultiplexHandle, SshSessionConfig};
 use russh::ChannelOpenFailure;
 use russh_sftp::client::{Config as SftpClientConfig, SftpSession};
 use std::collections::{HashMap, VecDeque};
@@ -126,7 +126,7 @@ fn compatibility_runtime() -> anyhow::Result<&'static tokio::runtime::Runtime> {
             tokio::runtime::Builder::new_multi_thread()
                 .worker_threads(2)
                 .enable_all()
-                .thread_name("nyaterm-sftp-compatible")
+                .thread_name("zzclawterm-sftp-compatible")
                 .build()
                 .map_err(|error| format!("failed to start SFTP runtime: {error}"))
         })
@@ -267,7 +267,7 @@ where
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .worker_threads(2)
         .enable_all()
-        .thread_name("nyaterm-sftp")
+        .thread_name("zzclawterm-sftp")
         .build()
         .map_err(|error| anyhow::anyhow!("failed to start SFTP runtime: {error}"))?;
     runtime.block_on(operation)
@@ -1314,7 +1314,7 @@ impl SftpService {
             let codec = SftpPathCodec::from_ssh_config(&config)?;
             let raw = remote_file_path_bytes(&codec, &path)?;
             let temporary = codec.encode_path(&format!(
-                "{}.nyaterm-{}",
+                "{}.zzclawterm-{}",
                 path.display_path,
                 uuid::Uuid::new_v4()
             ))?;
@@ -1664,7 +1664,7 @@ impl SftpService {
                 }
                 let mut temporary_path = remote_path_bytes.clone();
                 temporary_path.extend_from_slice(
-                    format!(".nyaterm-edit-{}", uuid::Uuid::new_v4().simple()).as_bytes(),
+                    format!(".zzclawterm-edit-{}", uuid::Uuid::new_v4().simple()).as_bytes(),
                 );
                 let write_result = async {
                     let mut file = session.sftp.create_bytes(temporary_path.clone()).await?;
@@ -1753,7 +1753,7 @@ impl SftpService {
                     };
                 let mut temporary_path = remote_path_bytes.clone();
                 temporary_path.extend_from_slice(
-                    format!(".nyaterm-edit-{}", uuid::Uuid::new_v4().simple()).as_bytes(),
+                    format!(".zzclawterm-edit-{}", uuid::Uuid::new_v4().simple()).as_bytes(),
                 );
                 let operation = async {
                     let mut temporary = session
@@ -1847,7 +1847,7 @@ impl SftpService {
                     // SFTP has no portable conditional rename. The full revision and final
                     // metadata check above narrow the race to this replacement operation.
                     let backup_suffix =
-                        format!(".nyaterm-backup-{}", uuid::Uuid::new_v4().simple());
+                        format!(".zzclawterm-backup-{}", uuid::Uuid::new_v4().simple());
                     let backup_path = format!("{target_display}{backup_suffix}");
                     let mut backup_path_bytes = remote_path_bytes.clone();
                     backup_path_bytes.extend_from_slice(backup_suffix.as_bytes());
@@ -3074,7 +3074,7 @@ async fn copy_remote_file_between_sftp(
     let destination_path = target.path;
     let mut temporary_path = destination_path.clone();
     temporary_path
-        .extend_from_slice(format!(".nyaterm-copy-{}", uuid::Uuid::new_v4().simple()).as_bytes());
+        .extend_from_slice(format!(".zzclawterm-copy-{}", uuid::Uuid::new_v4().simple()).as_bytes());
     let copy_result = async {
         let mut destination_file = destination.create_bytes(temporary_path.clone()).await?;
         let mut buffer = vec![0_u8; options.buffer_size_bytes()];
@@ -3168,7 +3168,7 @@ async fn replace_with_temporary(
     }
     let mut backup_path = target_path.to_vec();
     backup_path
-        .extend_from_slice(format!(".nyaterm-backup-{}", uuid::Uuid::new_v4().simple()).as_bytes());
+        .extend_from_slice(format!(".zzclawterm-backup-{}", uuid::Uuid::new_v4().simple()).as_bytes());
     session
         .rename_bytes(target_path.to_vec(), backup_path.clone())
         .await?;
@@ -4622,7 +4622,7 @@ mod tests {
         SftpDuplicateDecision, SftpDuplicatePolicy, SftpDuplicateRequest, SftpDuplicateResolver,
         SftpPathTransferOptions, SftpTransferDirection, SftpTransferOptions, SftpTransferProgress,
     };
-    use nyaterm_transport::{SftpSettings, SshSessionConfig};
+    use zzclawterm_transport::{SftpSettings, SshSessionConfig};
     use std::path::PathBuf;
     use std::sync::{
         Arc,
@@ -4984,7 +4984,7 @@ mod tests {
 
     #[tokio::test]
     async fn local_directory_upload_inventory_preserves_nested_paths_sizes_and_mtime() {
-        let dir = nyaterm_core::test_support::TestTempDir::new("nyaterm-upload-inventory");
+        let dir = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-upload-inventory");
         let nested = dir.join("nested");
         std::fs::create_dir_all(&nested).expect("nested dir");
         std::fs::write(dir.join("root.txt"), b"root").expect("root file");
@@ -5068,7 +5068,7 @@ mod tests {
 
     #[test]
     fn local_download_target_applies_skip_and_rename_policy() {
-        let dir = nyaterm_core::test_support::TestTempDir::new("nyaterm-sftp");
+        let dir = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-sftp");
         std::fs::create_dir_all(&dir).expect("temp dir");
         let target = dir.join("archive.tar.gz");
         std::fs::write(&target, b"existing").expect("target");
@@ -5118,7 +5118,7 @@ mod tests {
 
     #[test]
     fn local_download_target_rechecks_a_new_conflict_after_an_implicit_target() {
-        let dir = nyaterm_core::test_support::TestTempDir::new("nyaterm-sftp");
+        let dir = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-sftp");
         std::fs::create_dir_all(&dir).expect("temp dir");
         let target = dir.join("archive.txt");
         let options = SftpPathTransferOptions::new(
@@ -5167,7 +5167,7 @@ mod tests {
             }
         }
 
-        let dir = nyaterm_core::test_support::TestTempDir::new("nyaterm-sftp");
+        let dir = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-sftp");
         std::fs::create_dir_all(&dir).expect("temp dir");
         let target = dir.join("archive.txt");
         std::fs::write(&target, b"existing").expect("target");

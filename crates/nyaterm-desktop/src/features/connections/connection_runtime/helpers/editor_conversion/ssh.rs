@@ -4,12 +4,12 @@ use super::values::editor_encoding_to_saved;
 use super::values::encoding_to_editor_value;
 use crate::models::ConnectionEditorState;
 use crate::models::ConnectionKindTab;
-use nyaterm_core::AiExecutionProfile;
-use nyaterm_core::ConnectionType;
-use nyaterm_core::SshAgentEndpointValidationError;
-use nyaterm_core::models::connection::validation;
-use nyaterm_core::validate_ssh_agent_endpoint;
-use nyaterm_core::validate_ssh_agent_forwarding_config;
+use zzclawterm_core::AiExecutionProfile;
+use zzclawterm_core::ConnectionType;
+use zzclawterm_core::SshAgentEndpointValidationError;
+use zzclawterm_core::models::connection::validation;
+use zzclawterm_core::validate_ssh_agent_endpoint;
+use zzclawterm_core::validate_ssh_agent_forwarding_config;
 
 pub(super) fn restore(editor: &mut ConnectionEditorState, config: ConnectionType) {
     match config {
@@ -83,7 +83,7 @@ pub(super) fn restore(editor: &mut ConnectionEditorState, config: ConnectionType
             editor.agent_allow_all_confirmed = editor.agent_forwarding_config.enabled
                 && matches!(
                     editor.agent_forwarding_config.policy,
-                    nyaterm_core::SshAgentForwardingPolicy::All
+                    zzclawterm_core::SshAgentForwardingPolicy::All
                 );
             editor.agent_forwarding_endpoint_index = 0;
             editor.encoding = encoding_to_editor_value(&encoding);
@@ -105,7 +105,7 @@ pub(super) fn build(
             let username = editor.username.trim().to_string();
             if username.is_empty()
                 && !(editor.account_id.is_some()
-                    && editor.username_source == nyaterm_core::ConnectionUsernameSource::Account)
+                    && editor.username_source == zzclawterm_core::ConnectionUsernameSource::Account)
             {
                 return Err(ConnectionEditorValidationError::UsernameRequired);
             }
@@ -113,7 +113,7 @@ pub(super) fn build(
                 host,
                 port,
                 username,
-                backspace_mode: nyaterm_core::terminal::connection_input::BackspaceMode::parse(
+                backspace_mode: zzclawterm_core::terminal::connection_input::BackspaceMode::parse(
                     &editor.backspace_mode,
                 )
                 .persistence_id()
@@ -122,10 +122,10 @@ pub(super) fn build(
                 x11_forwarding: editor.x11_forwarding,
                 auth_agent_policy: editor.agent_auth_policy.clone(),
                 auth_agent_endpoint: (editor.auth_mode == "agent"
-                    || editor.agent_endpoint != nyaterm_core::SshAgentEndpoint::default())
+                    || editor.agent_endpoint != zzclawterm_core::SshAgentEndpoint::default())
                 .then(|| editor.agent_endpoint.clone()),
                 agent_forwarding_config: (editor.agent_forwarding_config
-                    != nyaterm_core::SshAgentForwardingConfig::default())
+                    != zzclawterm_core::SshAgentForwardingConfig::default())
                 .then(|| editor.agent_forwarding_config.clone()),
                 legacy_agent_forwarding: None,
                 encoding: editor_encoding_to_saved(&editor.encoding),
@@ -163,7 +163,7 @@ pub(super) fn validate(
                     .iter()
                     .position(|endpoint| {
                         validate_ssh_agent_endpoint(endpoint).is_err()
-                            || !seen.insert(nyaterm_core::ssh_agent_endpoint_key(endpoint))
+                            || !seen.insert(zzclawterm_core::ssh_agent_endpoint_key(endpoint))
                     }),
                 _ => None,
             };

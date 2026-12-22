@@ -1,4 +1,4 @@
-use nyaterm_ui::notification::{NyaNotificationKind, NyaNotificationWindowExt as _};
+use zzclawterm_ui::notification::{NyaNotificationKind, NyaNotificationWindowExt as _};
 use rust_i18n::t;
 
 use gpui::{
@@ -7,8 +7,8 @@ use gpui::{
     StatefulInteractiveElement as _, Styled as _, Window, div, prelude::FluentBuilder as _, px,
     rgb, rgba, svg,
 };
-use nyaterm_core::{assets::build_group_path, models::Group, truncate_preview};
-use nyaterm_ui::NyaIconButton;
+use zzclawterm_core::{assets::build_group_path, models::Group, truncate_preview};
+use zzclawterm_ui::NyaIconButton;
 
 use crate::features::{NyaTermApp, formatting::short_id, view_widgets::mono_icon};
 use crate::theme::ThemePalette;
@@ -25,7 +25,7 @@ pub(in crate::features) enum TabActionTarget {
 
 #[derive(Clone, Debug)]
 pub(in crate::features) struct WorkspaceTabDragPayload {
-    pub source_workspace_id: nyaterm_core::WorkspaceId,
+    pub source_workspace_id: zzclawterm_core::WorkspaceId,
     pub root_tab_id: String,
     pub source_revision: u64,
     pub tab_id: super::session_tabs::SessionStripTabId,
@@ -118,7 +118,7 @@ impl Render for SessionTabDragPreview {
             .child(
                 div()
                     .min_w(px(12.))
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .font_weight(FontWeight::MEDIUM)
                     .text_color(rgb(self.payload.preview_text_muted))
                     .child(format!("{}", self.payload.order_index + 1)),
@@ -127,7 +127,7 @@ impl Render for SessionTabDragPreview {
                 div()
                     .min_w_0()
                     .flex_1()
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .font_weight(FontWeight(600.))
                     .text_color(rgb(self.payload.preview_text))
                     .overflow_hidden()
@@ -210,7 +210,7 @@ fn session_tab_hover_card_row(
             div()
                 .w(px(76.))
                 .flex_none()
-                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .text_color(rgb(palette.text_muted))
                 .child(label),
         )
@@ -218,7 +218,7 @@ fn session_tab_hover_card_row(
             div()
                 .min_w_0()
                 .flex_1()
-                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .text_color(rgb(palette.text))
                 .overflow_hidden()
                 .whitespace_nowrap()
@@ -260,7 +260,7 @@ impl Render for SessionTabTooltip {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let mut body = div().flex().flex_col().gap_1().child(
             div()
-                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .font_weight(FontWeight::MEDIUM)
                 .text_color(rgb(0xe5edf7))
                 .child(self.title.clone()),
@@ -277,7 +277,7 @@ impl Render for SessionTabTooltip {
                     div()
                         .min_w_0()
                         .flex_1()
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .text_color(rgb(0x8f98aa))
                         .overflow_hidden()
                         .child(line.clone()),
@@ -295,7 +295,7 @@ impl Render for SessionTabTooltip {
                             .items_center()
                             .justify_center()
                             .rounded_sm()
-                            .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                             .text_color(rgb(0x8f98aa))
                             .hover(|style| style.bg(rgb(0x334155)).text_color(rgb(0xe5edf7)))
                             .cursor_pointer()
@@ -743,7 +743,7 @@ impl NyaTermApp {
                 let pane_id = self.active_pane_for_tab_root(&tab_root);
                 self.android_open_from_session(
                     &pane_id,
-                    nyaterm_core::models::android::AndroidViewKind::Screen,
+                    zzclawterm_core::models::android::AndroidViewKind::Screen,
                     cx,
                 );
             }
@@ -787,7 +787,7 @@ fn normalize_tab_mouse_action(action: &str) -> &'static str {
 
 #[cfg(test)]
 mod tests {
-    use nyaterm_core::models::Group;
+    use zzclawterm_core::models::Group;
 
     use super::session_tab_group_label;
 

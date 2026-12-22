@@ -14,7 +14,7 @@
 //! `uniform_list` so a large grid is never materialized into thousands of
 //! elements per frame.
 
-use nyaterm_file_browser_gpui::preview::{
+use zzclawterm_file_browser_gpui::preview::{
     PDF_MAX_ZOOM, PDF_MIN_ZOOM, centered_message, delimited_headers, delimited_row, error_message,
     format_size_and_time, json_body, markdown_body, session_badge_element, text_surface_body,
 };
@@ -27,8 +27,8 @@ use gpui::{
     SharedString, Subscription, UniformListScrollHandle, Window, div, prelude::*, px, rgb,
     uniform_list,
 };
-use nyaterm_ui::text::{NyaTextFormat, NyaTextState};
-use nyaterm_ui::{NyaScrollable, NyaWindowHandle, nya_root};
+use zzclawterm_ui::text::{NyaTextFormat, NyaTextState};
+use zzclawterm_ui::{NyaScrollable, NyaWindowHandle, nya_root};
 
 use crate::features::transfers::RemoteTextEditor;
 use crate::features::{
@@ -40,7 +40,7 @@ use crate::features::{
 };
 use crate::models::{PreviewContent, TransferPreviewState};
 use crate::theme::ThemePalette;
-use nyaterm_preview::delimited::{DelimitedSort, PreviewDelimited};
+use zzclawterm_preview::delimited::{DelimitedSort, PreviewDelimited};
 
 #[cfg(test)]
 mod tests;
@@ -261,8 +261,8 @@ impl RemoteFilePreviewWindow {
             .into_any_element()
     }
 
-    fn preview_controls(&self) -> nyaterm_file_browser_gpui::preview_controls::PreviewControls {
-        use nyaterm_file_browser_gpui::preview_controls::{PreviewAction, PreviewControls};
+    fn preview_controls(&self) -> zzclawterm_file_browser_gpui::preview_controls::PreviewControls {
+        use zzclawterm_file_browser_gpui::preview_controls::{PreviewAction, PreviewControls};
         let app = self.app.downgrade();
         PreviewControls::new(Rc::new(move |action, window, cx| {
             let Some(app) = app.upgrade() else {
@@ -330,7 +330,7 @@ impl RemoteFilePreviewWindow {
         active_tab: &TransferPreviewState,
         _cx: &mut Context<Self>,
     ) -> gpui::AnyElement {
-        use nyaterm_file_browser_gpui::preview_controls::PreviewToolbar;
+        use zzclawterm_file_browser_gpui::preview_controls::PreviewToolbar;
         let view = match &active_tab.content {
             PreviewContent::Image(_) => PreviewToolbar::Image,
             PreviewContent::Pdf(document) => PreviewToolbar::Pdf {
@@ -344,7 +344,7 @@ impl RemoteFilePreviewWindow {
         };
         let encoding = (!active_tab.category.is_binary() && active_tab.category.is_fetchable())
             .then_some(
-                nyaterm_file_browser_gpui::preview_controls::PreviewTextEncoding {
+                zzclawterm_file_browser_gpui::preview_controls::PreviewTextEncoding {
                     selection: active_tab.text_encoding.read,
                     format: active_tab.text_encoding.format,
                     loading: matches!(active_tab.content, PreviewContent::Loading),
@@ -439,7 +439,7 @@ impl RemoteFilePreviewWindow {
                     .py_1()
                     .border_r_1()
                     .border_color(rgb(palette.border))
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .font_weight(gpui::FontWeight(700.))
                     .text_color(rgb(palette.text))
                     .cursor_pointer()
@@ -510,7 +510,7 @@ impl RemoteFilePreviewWindow {
                 div()
                     .px_2()
                     .py_1()
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .text_color(rgb(palette.text_muted))
                     .child(t!("filePreview.rowsTruncated").to_string()),
             );
@@ -593,7 +593,7 @@ impl RemoteFilePreviewWindow {
             .border_t_1()
             .border_color(rgb(palette.border))
             .bg(rgb(palette.surface))
-            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
             .text_color(rgb(palette.text_muted))
             .child(
                 div()
@@ -625,7 +625,7 @@ fn active_tab_title(tab: &TransferPreviewState, tabs: &[(String, String)]) -> St
 }
 
 fn preview_category_label(tab: &TransferPreviewState) -> String {
-    use nyaterm_core::PreviewCategory;
+    use zzclawterm_core::PreviewCategory;
     match tab.category {
         PreviewCategory::Text => t!("filePreview.categoryText").to_string(),
         PreviewCategory::Json => "JSON".to_string(),
@@ -695,7 +695,7 @@ fn open_remote_file_preview_window_now_from_app(app: Entity<NyaTermApp>, cx: &mu
     let result: anyhow::Result<NyaWindowHandle> =
         cx.open_window_sync(options, move |window, cx| {
             if let Some(parent) = parent {
-                nyaterm_ui::sizing::inherit_window_metrics(parent.into(), window, cx);
+                zzclawterm_ui::sizing::inherit_window_metrics(parent.into(), window, cx);
             }
             window.on_window_should_close(cx, move |_, cx| {
                 close_app.update(cx, |app, cx| {
@@ -730,9 +730,9 @@ fn image_body(
     image: &crate::models::PreviewImage,
     tab: &TransferPreviewState,
 ) -> gpui::AnyElement {
-    nyaterm_file_browser_gpui::preview::image_body(
+    zzclawterm_file_browser_gpui::preview::image_body(
         palette,
-        nyaterm_file_browser_gpui::preview::ImagePresentation {
+        zzclawterm_file_browser_gpui::preview::ImagePresentation {
             id: &tab.id,
             image: image.image.clone(),
             width: image.width,
@@ -747,10 +747,10 @@ fn pdf_body(
     document: &crate::models::PreviewPdfDocument,
     tab: &TransferPreviewState,
 ) -> gpui::AnyElement {
-    nyaterm_file_browser_gpui::preview::pdf_body(
+    zzclawterm_file_browser_gpui::preview::pdf_body(
         palette,
         document.current_page().map(
-            |page| nyaterm_file_browser_gpui::preview::ImagePresentation {
+            |page| zzclawterm_file_browser_gpui::preview::ImagePresentation {
                 id: &tab.id,
                 image: page.image.clone(),
                 width: page.width,

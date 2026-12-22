@@ -12,12 +12,12 @@ use crate::models::KeywordHighlightEditorField;
 use crate::models::KeywordMatchOption;
 use crate::models::terminal::keyword_highlights::KEYWORD_REGEX_ENGINE_SELECT_ID;
 use crate::theme::ThemePalette;
-use nyaterm_core::keyword_highlight_presets::{
+use zzclawterm_core::keyword_highlight_presets::{
     builtin_keyword_rule_ids, builtin_keyword_rule_is_specialized, builtin_keyword_rule_label,
     keyword_highlight_color_palette,
 };
-use nyaterm_core::regex_engine::RegexEnginePolicy;
-use nyaterm_ui::{
+use zzclawterm_core::regex_engine::RegexEnginePolicy;
+use zzclawterm_ui::{
     ColorSelect, NyaColorPickerEvent, NyaColorPickerState, NyaSelectOption, NyaSwitch,
 };
 
@@ -40,7 +40,7 @@ impl KeywordColorPickerControls {
     }
 
     fn color_of(
-        rule: &nyaterm_core::KeywordHighlightRule,
+        rule: &zzclawterm_core::KeywordHighlightRule,
         field: KeywordHighlightEditorField,
     ) -> &str {
         match field {
@@ -55,7 +55,7 @@ impl KeywordColorPickerControls {
     fn featured_colors(is_dark: bool) -> Vec<gpui::Hsla> {
         keyword_highlight_color_palette(is_dark)
             .iter()
-            .filter_map(|value| nyaterm_core::themes::parse_color(value))
+            .filter_map(|value| zzclawterm_core::themes::parse_color(value))
             .map(|bytes| gpui::Hsla::from(rgba(u32::from_be_bytes(bytes))))
             .collect()
     }
@@ -63,7 +63,7 @@ impl KeywordColorPickerControls {
     /// Create/update/discard picker states to match the current rules.
     pub(in crate::features::pages::settings) fn sync(
         &mut self,
-        rules: &[nyaterm_core::KeywordHighlightRule],
+        rules: &[zzclawterm_core::KeywordHighlightRule],
         window: &mut Window,
         cx: &mut Context<SettingsPanel>,
     ) {
@@ -88,7 +88,7 @@ impl KeywordColorPickerControls {
                 }
                 let picker = cx.new(|cx| {
                     let mut state = NyaColorPickerState::new(window, cx);
-                    if let Some(bytes) = nyaterm_core::themes::parse_color(&value) {
+                    if let Some(bytes) = zzclawterm_core::themes::parse_color(&value) {
                         state = state.default_value(rgba(u32::from_be_bytes(bytes)));
                     }
                     state
@@ -139,7 +139,7 @@ impl KeywordColorPickerControls {
         cx: &mut Context<SettingsPanel>,
     ) {
         picker.update(cx, |picker, cx| {
-            if let Some(bytes) = nyaterm_core::themes::parse_color(value) {
+            if let Some(bytes) = zzclawterm_core::themes::parse_color(value) {
                 picker.set_value(rgba(u32::from_be_bytes(bytes)), window, cx);
             } else {
                 picker.clear_value(window, cx);
@@ -346,7 +346,7 @@ impl SettingsPanel {
                                     .gap_2()
                                     .child(
                                         div()
-                                            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                             .font_weight(FontWeight(600.))
                                             .text_color(rgb(palette.text))
                                             .child(t!(
@@ -355,7 +355,7 @@ impl SettingsPanel {
                                     )
                                     .child(
                                         div()
-                                            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                             .text_color(rgb(palette.text_muted))
                                             .child(t!(
                                                 "settings.keywordHighlightBuiltinNote",
@@ -382,7 +382,7 @@ impl SettingsPanel {
                                             .gap_2()
                                             .child(
                                                 div()
-                                                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                                     .font_weight(FontWeight(600.))
                                                     .text_color(rgb(palette.text))
                                                     .child(t!(
@@ -431,7 +431,7 @@ impl SettingsPanel {
                                         .justify_center()
                                         .child(
                                             div()
-                                                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                                 .text_color(rgb(palette.text_muted))
                                                 .child(t!(
                                                     "settings.keywordHighlightNoRules",
@@ -628,7 +628,7 @@ impl SettingsPanel {
                                                 div()
                                                     .min_w_0()
                                                     .flex_1()
-                                                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                                     .font_weight(FontWeight(600.))
                                                     .text_color(rgb(palette.text))
                                                     .overflow_hidden()
@@ -640,7 +640,7 @@ impl SettingsPanel {
                                             )
                                             .child(
                                                 div()
-                                                    .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                                                    .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                                                     .text_color(rgb(palette.text_muted))
                                                     .child(
                                                         t!(
@@ -678,7 +678,7 @@ impl SettingsPanel {
                                             ))
                                             .child(
                                                 div()
-                                                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                                     .text_color(rgb(palette.text_dimmed))
                                                     .child(
                                                         svg()
@@ -737,7 +737,7 @@ impl SettingsPanel {
                                                         .gap_2()
                                                         .child(
                                                             div()
-                                                                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                                                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                                                 .text_color(rgb(
                                                                     palette.text_muted,
                                                                 ))
@@ -754,7 +754,7 @@ impl SettingsPanel {
                                                         .gap_2()
                                                         .child(
                                                             div()
-                                                                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                                                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                                                 .font_weight(FontWeight(600.))
                                                                 .text_color(rgb(palette.text_muted))
                                                                 .child(t!(
@@ -775,7 +775,7 @@ impl SettingsPanel {
                                                         ))
                                                         .child(
                                                             div()
-                                                                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                                                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                                                 .font_weight(FontWeight(600.))
                                                                 .text_color(rgb(palette.text_muted))
                                                                 .mt_2()
@@ -803,7 +803,7 @@ impl SettingsPanel {
                                                                 .mt_2()
                                                                 .child(
                                                                     div()
-                                                                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                                                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                                                         .text_color(rgb(palette.text_muted))
                                                                         .child(t!("settings.keywordHighlightPreview")),
                                                                 )
@@ -861,7 +861,7 @@ impl SettingsPanel {
             .gap_2()
             .child(
                 div()
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .font_weight(FontWeight(600.))
                     .text_color(rgb(palette.text))
                     .child(title),
@@ -869,7 +869,7 @@ impl SettingsPanel {
             .when(specialized, |group| {
                 group.child(
                     div()
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .text_color(rgb(palette.text_muted))
                         .child(t!("settings.keywordHighlightSpecializedHint")),
                 )
@@ -927,7 +927,7 @@ impl SettingsPanel {
                                             .child(
                                                 div()
                                                     .text_size(
-                                                        nyaterm_ui::typography::UI_CAPTION_REMS,
+                                                        zzclawterm_ui::typography::UI_CAPTION_REMS,
                                                     )
                                                     .text_color(rgb(palette.text_muted))
                                                     .overflow_hidden()
@@ -960,7 +960,7 @@ impl SettingsPanel {
 }
 
 fn keyword_highlight_static_input(
-    metrics: nyaterm_ui::sizing::UiMetrics,
+    metrics: zzclawterm_ui::sizing::UiMetrics,
     palette: ThemePalette,
     value: &str,
     multi_line: bool,
@@ -997,7 +997,7 @@ fn keyword_highlight_action_button(
     enabled: bool,
     on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
 ) -> impl IntoElement {
-    nyaterm_ui::NyaButton::new(id.into(), label)
+    zzclawterm_ui::NyaButton::new(id.into(), label)
         .form_control()
         .icon(icon_path)
         .disabled(!enabled)
@@ -1012,7 +1012,7 @@ fn keyword_highlight_icon_button(
     enabled: bool,
     on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
 ) -> impl IntoElement {
-    nyaterm_ui::NyaIconButton::new(id.into(), icon_path)
+    zzclawterm_ui::NyaIconButton::new(id.into(), icon_path)
         .form_control()
         .color(rgb(palette.danger))
         .tooltip(tooltip)
@@ -1051,7 +1051,7 @@ fn keyword_highlight_preview_cell(
         .gap_1()
         .child(
             div()
-                .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                 .text_color(rgb(palette.text_muted))
                 .child(caption.into()),
         )
@@ -1065,7 +1065,7 @@ fn keyword_highlight_preview_cell(
 /// when the rule does not set one.
 fn keyword_highlight_preview_panel(
     palette: ThemePalette,
-    rule: &nyaterm_core::KeywordHighlightRule,
+    rule: &zzclawterm_core::KeywordHighlightRule,
     is_dark: bool,
     terminal_background: u32,
 ) -> AnyElement {

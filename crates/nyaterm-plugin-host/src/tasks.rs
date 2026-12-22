@@ -1,7 +1,7 @@
 //! Bounded per-instance task admission. Adapters own actual I/O and cancellation.
 use crate::authority::Authority;
-use nyaterm_core::plugins::extension::{HostRequest, TaskEvent};
-use nyaterm_core::plugins::{ErrorCode, PluginError, PluginResult};
+use zzclawterm_core::plugins::extension::{HostRequest, TaskEvent};
+use zzclawterm_core::plugins::{ErrorCode, PluginError, PluginResult};
 use std::collections::{BTreeMap, VecDeque};
 use std::sync::{
     Arc, Mutex,

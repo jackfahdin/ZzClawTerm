@@ -9,15 +9,15 @@ callbacks. They do not acquire an application or database dependency.
 
 | Destination | Responsibility moved from desktop | Desktop boundary |
 | --- | --- | --- |
-| `nyaterm-transport::networktools::runtime` | Network-tools worker, commands, results and lifecycle tests | Instance ownership and shutdown coordination |
-| `nyaterm-terminal::selection::words` | Word/cell classification | Selection/session routing |
-| `nyaterm-terminal-gpui::{selection,wheel_zoom}` | Selection scrolling helpers and wheel zoom | Terminal interaction and app settings |
-| `nyaterm-ui::{overlay,presentation}` | Overlay input layers, dialog primitives and common formatting/input helpers | Native window policy and feature composition |
-| `nyaterm-remote-monitor-gpui` | Stats/GPU/NPU/process/Docker panels, immutable projections, list state, clocks and views | SSH leases, host identity validation, data/query caches, jobs, confirmation and details-window coordination |
-| `nyaterm-file-browser-gpui` | Breadcrumb/path projection, entry cells, queue rendering, preview bodies/tabs/toolbar and editor surface | Pane/navigation state, drag/selection routing, frozen transfer targets, file I/O, preview caches/jobs and document lifetime |
-| `nyaterm-ai-gpui` | Presentation phases, composer geometry/controls, message bubbles, tool-call frames and approval cards | Transcript indexing/text caches, runtime, history, inputs and approval identity validation |
-| `nyaterm-notes-gpui` | Tree rows/drag previews/menus, destination projection, Markdown transforms and editor controls | Catalog, move validation, input/document state, dirty/conflict state, save debounce and close handling |
-| `nyaterm-connections-gpui` | Display contracts, editor frame/form components, saved-connection rows and safe detail/share cards | Catalog, selection/drag routing, drafts, credentials, discovery, validation and saving |
+| `zzclawterm-transport::networktools::runtime` | Network-tools worker, commands, results and lifecycle tests | Instance ownership and shutdown coordination |
+| `zzclawterm-terminal::selection::words` | Word/cell classification | Selection/session routing |
+| `zzclawterm-terminal-gpui::{selection,wheel_zoom}` | Selection scrolling helpers and wheel zoom | Terminal interaction and app settings |
+| `zzclawterm-ui::{overlay,presentation}` | Overlay input layers, dialog primitives and common formatting/input helpers | Native window policy and feature composition |
+| `zzclawterm-remote-monitor-gpui` | Stats/GPU/NPU/process/Docker panels, immutable projections, list state, clocks and views | SSH leases, host identity validation, data/query caches, jobs, confirmation and details-window coordination |
+| `zzclawterm-file-browser-gpui` | Breadcrumb/path projection, entry cells, queue rendering, preview bodies/tabs/toolbar and editor surface | Pane/navigation state, drag/selection routing, frozen transfer targets, file I/O, preview caches/jobs and document lifetime |
+| `zzclawterm-ai-gpui` | Presentation phases, composer geometry/controls, message bubbles, tool-call frames and approval cards | Transcript indexing/text caches, runtime, history, inputs and approval identity validation |
+| `zzclawterm-notes-gpui` | Tree rows/drag previews/menus, destination projection, Markdown transforms and editor controls | Catalog, move validation, input/document state, dirty/conflict state, save debounce and close handling |
+| `zzclawterm-connections-gpui` | Display contracts, editor frame/form components, saved-connection rows and safe detail/share cards | Catalog, selection/drag routing, drafts, credentials, discovery, validation and saving |
 
 All five crates are registered in the workspace and selective CI job routing.
 `scripts/ci/check_architecture.py` checks their dependency allowlists, including

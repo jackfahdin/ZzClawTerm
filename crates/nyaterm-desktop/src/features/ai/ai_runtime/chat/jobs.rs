@@ -1,10 +1,10 @@
 use futures::StreamExt as _;
 use gpui::{Context, KeyDownEvent};
-use nyaterm_core::{
+use zzclawterm_core::{
     AiAction, AiAgentKind, AiBackendKind, AiChatRequest, AiContext, AiMode, AiSessionScope,
     AiSessionScopeType, AiTargetContext, AiTerminalTarget,
 };
-use nyaterm_transport::SessionInfo;
+use zzclawterm_transport::SessionInfo;
 use rust_i18n::t;
 
 use crate::features::{
@@ -21,7 +21,7 @@ impl NyaTermApp {
         if self
             .ai
             .native_pending_call()
-            .is_some_and(|call| call.tool == nyaterm_core::ai::harness::AgentTool::RequestUserInput)
+            .is_some_and(|call| call.tool == zzclawterm_core::ai::harness::AgentTool::RequestUserInput)
         {
             self.record_native_control_audit("request_user_input", false, cx);
         }
@@ -49,7 +49,7 @@ impl NyaTermApp {
     }
     pub(in crate::features::ai) fn start_prepared_ai_ask(
         &mut self,
-        prepared: Option<nyaterm_core::ai::skills::NoteReferences>,
+        prepared: Option<zzclawterm_core::ai::skills::NoteReferences>,
         cx: &mut Context<Self>,
     ) {
         if self.ai.history_is_pending() {
@@ -83,9 +83,9 @@ impl NyaTermApp {
         let agent_kind = if mode == AiMode::Agent {
             self.ai.chat_agent_kind()
         } else {
-            AiAgentKind::Nyaterm
+            AiAgentKind::ZzClawTerm
         };
-        let model_id = if agent_kind == AiAgentKind::Nyaterm {
+        let model_id = if agent_kind == AiAgentKind::ZzClawTerm {
             let Some(model_id) = self.ai_selected_model_id() else {
                 self.ai
                     .reject_chat_start("Enable an AI model before sending", true);
@@ -185,7 +185,7 @@ impl NyaTermApp {
             action,
             user_input: request_prompt.clone(),
             context,
-            options: nyaterm_core::AiRequestOptions {
+            options: zzclawterm_core::AiRequestOptions {
                 skill,
                 note_references,
                 user_message_id,
@@ -194,9 +194,9 @@ impl NyaTermApp {
                 ..Default::default()
             },
         };
-        let external_agent = request.agent_kind != AiAgentKind::Nyaterm;
+        let external_agent = request.agent_kind != AiAgentKind::ZzClawTerm;
         if external_agent
-            && !nyaterm_core::ai::external_agents::is_enabled(&settings, &request.agent_kind)
+            && !zzclawterm_core::ai::external_agents::is_enabled(&settings, &request.agent_kind)
         {
             self.ai.reject_chat_start(
                 "External Agent is disabled or its strategy is unsupported",
@@ -244,11 +244,11 @@ impl NyaTermApp {
         );
         self.reset_text_input("ai.chat.prompt", "", cx);
         let mut agent_history = Some(previous_messages);
-        if request.mode == AiMode::Agent && request.agent_kind == AiAgentKind::Nyaterm {
+        if request.mode == AiMode::Agent && request.agent_kind == AiAgentKind::ZzClawTerm {
             if matches!(
                 &request.options.skill,
-                Some(nyaterm_core::ai::skills::SkillContext::Invoke(_))
-            ) && let Some(name) = nyaterm_core::ai::skills::invocation(&request.user_input)
+                Some(zzclawterm_core::ai::skills::SkillContext::Invoke(_))
+            ) && let Some(name) = zzclawterm_core::ai::skills::invocation(&request.user_input)
             {
                 self.ai.remember_skill(name.into());
             }
@@ -256,7 +256,7 @@ impl NyaTermApp {
             request.options.agent_context = self.ai.native_request_context();
             agent_history = self.ai.native_initial_history();
         }
-        if request.agent_kind == AiAgentKind::Nyaterm {
+        if request.agent_kind == AiAgentKind::ZzClawTerm {
             self.launch_native_chat(request, launch, agent_history, true, cx);
             self.defer_ai_panel_snapshot_flush(cx);
             self.notify_root_if_ai_header_changed(before, cx);
@@ -331,7 +331,7 @@ impl NyaTermApp {
             .map(|model| model.id.clone())
     }
 
-    pub(in crate::features) fn ai_enabled_models(&self) -> Vec<nyaterm_core::AiModelConfigItem> {
+    pub(in crate::features) fn ai_enabled_models(&self) -> Vec<zzclawterm_core::AiModelConfigItem> {
         self.ai
             .settings_config()
             .models
@@ -343,7 +343,7 @@ impl NyaTermApp {
 
     pub(in crate::features) fn ai_model_provider_label(
         &self,
-        model: &nyaterm_core::AiModelConfigItem,
+        model: &zzclawterm_core::AiModelConfigItem,
     ) -> String {
         model
             .credential_id
@@ -362,7 +362,7 @@ impl NyaTermApp {
 
     pub(in crate::features) fn ai_filtered_model_choices(
         &self,
-    ) -> Vec<(nyaterm_core::AiModelConfigItem, String)> {
+    ) -> Vec<(zzclawterm_core::AiModelConfigItem, String)> {
         let query = self.ai.discovery_query().trim().to_ascii_lowercase();
         self.ai_enabled_models()
             .into_iter()
@@ -386,13 +386,13 @@ impl NyaTermApp {
             .unwrap_or(0)
     }
 
-    pub(in crate::features) fn ai_reasoning_choices(&self) -> Vec<nyaterm_core::AiReasoningEffort> {
+    pub(in crate::features) fn ai_reasoning_choices(&self) -> Vec<zzclawterm_core::AiReasoningEffort> {
         let models = self.ai_enabled_models();
         let selected_id = self.ai_selected_model_id();
         let model = models
             .iter()
             .find(|model| Some(&model.id) == selected_id.as_ref());
-        nyaterm_core::ai::provider_settings::model_reasoning_options(model)
+        zzclawterm_core::ai::provider_settings::model_reasoning_options(model)
     }
 
     pub(in crate::features) fn select_ai_model_choice(&mut self, cx: &mut Context<Self>) {

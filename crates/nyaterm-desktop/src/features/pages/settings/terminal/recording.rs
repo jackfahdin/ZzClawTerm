@@ -4,9 +4,9 @@ use crate::features::pages::settings::settings_preference_toggle_row;
 use rust_i18n::t;
 
 use gpui::{Context, IntoElement, SharedString, div, prelude::*, px, rgb, svg};
-use nyaterm_core::{ExistingFileBehavior, RecordingMode, RecordingRotationPolicy};
-use nyaterm_ui::presentation::forms::caption_with_help;
-use nyaterm_ui::{NyaSelectOption, NyaTooltip};
+use zzclawterm_core::{ExistingFileBehavior, RecordingMode, RecordingRotationPolicy};
+use zzclawterm_ui::presentation::forms::caption_with_help;
+use zzclawterm_ui::{NyaSelectOption, NyaTooltip};
 
 use crate::features::pages::settings::panel::SettingsPanel;
 
@@ -91,7 +91,7 @@ impl SettingsPanel {
                             settings_input_action_control(
                                 260.,
                                 recording_path_input,
-                                nyaterm_ui::NyaButton::new(
+                                zzclawterm_ui::NyaButton::new(
                                     "settings-recording-path-browse",
                                     t!("settings.browse"),
                                 )
@@ -118,7 +118,7 @@ impl SettingsPanel {
                                     t!("settings.recordingPathTemplate"),
                                     t!("settings.recordingPathTemplateDesc"),
                                 )
-                                .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+                                .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                                 .text_color(gpui::rgb(palette.text)),
                             )
                             .child(

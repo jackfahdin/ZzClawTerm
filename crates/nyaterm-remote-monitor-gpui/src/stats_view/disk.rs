@@ -1,7 +1,7 @@
 use gpui::{Context, FontWeight, IntoElement, div, prelude::*, px, rgb};
-use nyaterm_remote_ops::stats::RemoteStats;
-use nyaterm_ui::ThemePalette;
-use nyaterm_ui::presentation::resource_progress_bar;
+use zzclawterm_remote_ops::stats::RemoteStats;
+use zzclawterm_ui::ThemePalette;
+use zzclawterm_ui::presentation::resource_progress_bar;
 use rust_i18n::t;
 
 use super::history_chart::{TimeAxis, percent_chart};
@@ -14,8 +14,8 @@ use crate::actions::RemoteMonitorAction;
 use crate::panels::RemoteMonitorPanel;
 use crate::presentation::StatsPresentationState;
 use gpui::Entity;
-use nyaterm_core::truncate_preview;
-use nyaterm_ui::{NYA_FORM_CONTROL_HEIGHT_PX, NyaCollapsible, NyaSelect, NyaSelectState};
+use zzclawterm_core::truncate_preview;
+use zzclawterm_ui::{NYA_FORM_CONTROL_HEIGHT_PX, NyaCollapsible, NyaSelect, NyaSelectState};
 
 pub(super) fn card(
     palette: ThemePalette,
@@ -101,7 +101,7 @@ fn rows(palette: ThemePalette, stats: &RemoteStats) -> gpui::Div {
 }
 
 fn resource_disk_row(
-    palette: nyaterm_ui::ThemePalette,
+    palette: zzclawterm_ui::ThemePalette,
     mount: &str,
     total: u64,
     available: u64,
@@ -129,8 +129,8 @@ fn resource_disk_row(
                     div()
                         .min_w_0()
                         .flex_1()
-                        .font_family(nyaterm_ui::presentation::gpui_code_font_family())
-                        .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+                        .font_family(zzclawterm_ui::presentation::gpui_code_font_family())
+                        .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                         .font_weight(FontWeight(600.))
                         .text_color(rgb(palette.text))
                         .overflow_hidden()
@@ -138,8 +138,8 @@ fn resource_disk_row(
                 )
                 .child(
                     div()
-                        .font_family(nyaterm_ui::presentation::gpui_code_font_family())
-                        .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+                        .font_family(zzclawterm_ui::presentation::gpui_code_font_family())
+                        .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                         .font_weight(FontWeight::MEDIUM)
                         .text_color(usage_color(palette, ratio))
                         .child(format_resource_percent(use_percent)),
@@ -154,8 +154,8 @@ fn resource_disk_row(
                 .gap_y_1()
                 .child(
                     div()
-                        .font_family(nyaterm_ui::presentation::gpui_code_font_family())
-                        .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                        .font_family(zzclawterm_ui::presentation::gpui_code_font_family())
+                        .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                         .text_color(rgb(palette.text_dimmed))
                         .child(format_resource_bytes(total)),
                 )

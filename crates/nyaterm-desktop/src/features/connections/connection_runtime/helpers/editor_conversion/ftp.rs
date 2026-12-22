@@ -2,7 +2,7 @@ use super::super::validation::ConnectionEditorValidationError;
 use super::super::validation::parse_port;
 use crate::models::ConnectionEditorState;
 use crate::models::ConnectionKindTab;
-use nyaterm_core::ConnectionType;
+use zzclawterm_core::ConnectionType;
 
 pub(super) fn restore(editor: &mut ConnectionEditorState, config: ConnectionType) {
     match config {
@@ -54,7 +54,7 @@ pub(super) fn build(
             if editor.auth_mode == "password"
                 && username.is_empty()
                 && !(editor.account_id.is_some()
-                    && editor.username_source == nyaterm_core::ConnectionUsernameSource::Account)
+                    && editor.username_source == zzclawterm_core::ConnectionUsernameSource::Account)
             {
                 return Err(ConnectionEditorValidationError::UsernameRequired);
             }
@@ -97,7 +97,7 @@ pub(super) fn build(
             };
             let custom_encoding = editor.ftp_filename_encoding.trim().to_string();
             let ftp_filename_encoding = if encoding_mode == "custom" {
-                nyaterm_core::character_encoding::CharacterEncoding::parse(&custom_encoding)
+                zzclawterm_core::character_encoding::CharacterEncoding::parse(&custom_encoding)
                     .map_err(|_| ConnectionEditorValidationError::FtpFilenameEncodingInvalid)?
                     .label()
                     .to_string()

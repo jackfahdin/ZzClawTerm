@@ -4,12 +4,12 @@
 
 v2 将原先只生成文本的插件改为可以调用宿主服务的扩展平台。Wasm 扩展与 SPICE、Builtin/IronRDP、VNC、Android 官方原生组件使用同一管理入口，但保留各自的执行和签名边界。Windows Native RDP 仍是用户明确选择的系统组件例外。
 
-- `nyaterm-plugin-api`：2.0.0 WIT、Rust guest SDK、类型化请求、任务事件和面板模型。
-- `nyaterm-core::plugins`：manifest、商店目录、贡献点和授权数据契约。
-- `nyaterm-plugin-host`：包快照、Wasmtime、作用域检查、I/O 任务、商店下载、官方原生组件。
-- `nyaterm-store::extension_authorizations`：独立的本地授权表，不进入云同步文档。
+- `zzclawterm-plugin-api`：2.0.0 WIT、Rust guest SDK、类型化请求、任务事件和面板模型。
+- `zzclawterm-core::plugins`：manifest、商店目录、贡献点和授权数据契约。
+- `zzclawterm-plugin-host`：包快照、Wasmtime、作用域检查、I/O 任务、商店下载、官方原生组件。
+- `zzclawterm-store::extension_authorizations`：独立的本地授权表，不进入云同步文档。
 - desktop：会话/窗口归属、SSH/SFTP 调度、终端操作和 GPUI 面板。
-- `temp/nyaterm-plugins`：独立 Git 仓库中的 v2 商店工具、目录、签名和发布流程。
+- `temp/zzclawterm-plugins`：独立 Git 仓库中的 v2 商店工具、目录、签名和发布流程。
 
 不加载 v1 manifest/WIT。v2 数据位于应用数据目录 `plugins/v2`，原目录保留。连接、凭据、备份和同步格式不变。`temp/vendor/zed` 和 `temp/extensions` 只用于参考，不参与编译，也不修改。
 
@@ -62,7 +62,7 @@ Manifest 声明能力不等于外部资源授权。未授权的操作被拒绝�
 
 ## 商店联调与上线条件
 
-`nyaterm-plugin-tool inspect <directory-or.zip>` 输出协议版本 2 和已验证 manifest；`catalog <json>` 使用应用实际解析器验证目录。这两个命令不运行 guest。
+`zzclawterm-plugin-tool inspect <directory-or.zip>` 输出协议版本 2 和已验证 manifest；`catalog <json>` 使用应用实际解析器验证目录。这两个命令不运行 guest。
 
 商店 `tooling/v2`、`public/v2/plugins.json` 为权威入口，旧 v1 工具不再由 npm 脚本调用。`npm run validate -- --packages` 需要 `NYATERM_PLUGIN_CLI` 和 Minisign，检查目录、下载签名包并比较真实 manifest。Node 测试设置 `NYATERM_PLUGIN_CLI` 后执行 Rust 交叉验证；`NYATERM_TEST_CATALOG_OUTPUT` 可导出非空测试目录。
 
@@ -81,4 +81,4 @@ Manifest 声明能力不等于外部资源授权。未授权的操作被拒绝�
 
 ## 独立原生组件
 
-Android/RDP/VNC/SPICE 已迁入 nyaterm-plugins/native；宿主通过精确 Git revision 引用 IPC 契约。安装、手动更新、回退、版本租约及签名索引见 [组件维护说明](../../NATIVE_COMPONENTS.md)。
+Android/RDP/VNC/SPICE 已迁入 zzclawterm-plugins/native；宿主通过精确 Git revision 引用 IPC 契约。安装、手动更新、回退、版本租约及签名索引见 [组件维护说明](../../NATIVE_COMPONENTS.md)。

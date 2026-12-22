@@ -1,6 +1,6 @@
 use gpui::{Context, IntoElement, div, prelude::*, px, rgb, svg};
-use nyaterm_core::models::workspace_layout::BaseLayoutMode;
-use nyaterm_ui::{NyaButton, NyaSelectOption};
+use zzclawterm_core::models::workspace_layout::BaseLayoutMode;
+use zzclawterm_ui::{NyaButton, NyaSelectOption};
 use rust_i18n::t;
 
 use crate::features::pages::settings::global_search::item as settings_search_item;

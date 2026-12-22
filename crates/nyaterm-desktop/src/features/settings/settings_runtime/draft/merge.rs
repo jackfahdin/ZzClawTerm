@@ -1,4 +1,4 @@
-use nyaterm_core::AppSettingsSummary;
+use zzclawterm_core::AppSettingsSummary;
 
 /// Compare a draft against the live settings while ignoring shell state.
 ///

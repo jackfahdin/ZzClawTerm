@@ -1,9 +1,9 @@
 use std::time::Duration;
 
 use gpui::{Entity, TestAppContext, VisualTestContext};
-use nyaterm_core::AiMode;
-use nyaterm_core::ai::harness::{AgentRunStatus, AgentToolRegistry};
-use nyaterm_ui::questionnaire::{NyaQuestionnaireEvent, NyaQuestionnaireState};
+use zzclawterm_core::AiMode;
+use zzclawterm_core::ai::harness::{AgentRunStatus, AgentToolRegistry};
+use zzclawterm_ui::questionnaire::{NyaQuestionnaireEvent, NyaQuestionnaireState};
 use serde_json::{Value, json};
 
 use super::{compact_draw, sized_host};
@@ -60,7 +60,7 @@ fn settle_choice(app: &Entity<NyaTermApp>, vcx: &mut VisualTestContext) {
 
 #[test]
 fn narrow_questionnaire_wraps_choices_and_click_submits_the_original_answer() {
-    let root = TestConfigDir::new("nyaterm-questionnaire-narrow");
+    let root = TestConfigDir::new("zzclawterm-questionnaire-narrow");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, vcx) = sized_host(&mut cx, root.path(), 300.);
@@ -107,7 +107,7 @@ fn narrow_questionnaire_wraps_choices_and_click_submits_the_original_answer() {
 
 #[test]
 fn questionnaire_back_navigation_preserves_choices_and_freeform_enter_submits_all_answers() {
-    let root = TestConfigDir::new("nyaterm-questionnaire-navigation");
+    let root = TestConfigDir::new("zzclawterm-questionnaire-navigation");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, vcx) = sized_host(&mut cx, root.path(), 300.);
@@ -175,7 +175,7 @@ fn questionnaire_back_navigation_preserves_choices_and_freeform_enter_submits_al
 
 #[test]
 fn questionnaire_draft_survives_scope_switch_and_stale_events_cannot_answer_or_restart_a_run() {
-    let root = TestConfigDir::new("nyaterm-questionnaire-scope");
+    let root = TestConfigDir::new("zzclawterm-questionnaire-scope");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, vcx) = sized_host(&mut cx, root.path(), 300.);
@@ -256,7 +256,7 @@ fn questionnaire_draft_survives_scope_switch_and_stale_events_cannot_answer_or_r
 
 #[test]
 fn focus_pending_entry_reopens_background_questionnaire_without_losing_its_draft() {
-    let root = TestConfigDir::new("nyaterm-questionnaire-focus-pending");
+    let root = TestConfigDir::new("zzclawterm-questionnaire-focus-pending");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, vcx) = sized_host(&mut cx, root.path(), 300.);
@@ -330,7 +330,7 @@ fn focus_pending_entry_reopens_background_questionnaire_without_losing_its_draft
 
 #[test]
 fn leaving_a_questionnaire_cancels_delayed_choice_confirmation_but_keeps_its_draft() {
-    let root = TestConfigDir::new("nyaterm-questionnaire-pending-choice");
+    let root = TestConfigDir::new("zzclawterm-questionnaire-pending-choice");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, vcx) = sized_host(&mut cx, root.path(), 300.);

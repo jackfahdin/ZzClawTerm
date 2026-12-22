@@ -206,7 +206,7 @@ impl Negotiated {
 pub fn negotiate(
     request: &Request,
     file_size: Option<u64>,
-    settings: &nyaterm_core::models::networktools::TftpSettings,
+    settings: &zzclawterm_core::models::networktools::TftpSettings,
 ) -> Negotiated {
     let mut negotiated = Negotiated {
         block_size: DEFAULT_BLOCK_SIZE,
@@ -271,7 +271,7 @@ mod tests {
         negotiate, parse_ack, parse_data, parse_error, parse_request, write_ack, write_data,
         write_error, write_oack,
     };
-    use nyaterm_core::models::networktools::TftpSettings;
+    use zzclawterm_core::models::networktools::TftpSettings;
 
     #[test]
     fn parses_request_with_options() {

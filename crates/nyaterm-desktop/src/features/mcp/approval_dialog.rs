@@ -2,8 +2,8 @@ use gpui::{
     AppContext as _, Context, Entity, IntoElement, Render, SharedString, Subscription, Window, div,
     prelude::*, px, rgb,
 };
-use nyaterm_ui::text::{NyaTextFormat, NyaTextState, NyaTextStyle};
-use nyaterm_ui::{
+use zzclawterm_ui::text::{NyaTextFormat, NyaTextState, NyaTextStyle};
+use zzclawterm_ui::{
     NyaButton, NyaButtonVariant, NyaDialogHandle, NyaDialogWindowExt as _, NyaSelectableText,
 };
 use rust_i18n::t;
@@ -262,7 +262,7 @@ impl NyaTermApp {
                     .rounded_md()
                     .bg(rgb(palette.bg))
                     .font_family(gpui_code_font_family())
-                    .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                     .child(
                         NyaSelectableText::from_state(&current.text)
                             .style(NyaTextStyle::default().foreground(palette.text)),

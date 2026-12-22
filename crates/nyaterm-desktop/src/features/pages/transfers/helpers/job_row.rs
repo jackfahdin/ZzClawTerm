@@ -5,8 +5,8 @@ use crate::features::transfers::format_file_size;
 use crate::models::{TransferJobKind, TransferJobRowSnapshot, TransferJobStatus};
 use crate::theme::ThemePalette;
 use gpui::{Context, IntoElement};
-use nyaterm_core::truncate_preview;
-use nyaterm_file_browser_gpui::transfer_view::models::{TransferDirection, TransferQueueRow};
+use zzclawterm_core::truncate_preview;
+use zzclawterm_file_browser_gpui::transfer_view::models::{TransferDirection, TransferQueueRow};
 
 #[derive(Clone)]
 pub(in crate::features::pages::transfers) struct TransferJobRowLabels {
@@ -22,7 +22,7 @@ pub(in crate::features::pages::transfers) struct TransferJobRowLabels {
 
 pub(in crate::features::pages::transfers) fn transfer_job_row(
     palette: ThemePalette,
-    metrics: nyaterm_ui::sizing::UiMetrics,
+    metrics: zzclawterm_ui::sizing::UiMetrics,
     job: TransferJobRowSnapshot,
     directory_progress: Option<String>,
     labels: TransferJobRowLabels,
@@ -30,13 +30,13 @@ pub(in crate::features::pages::transfers) fn transfer_job_row(
     cx: &mut Context<TransferPanel>,
 ) -> impl IntoElement {
     let status = match job.status {
-        TransferJobStatus::Queued => nyaterm_file_browser_gpui::queue::QueueStatus::Queued,
-        TransferJobStatus::Running => nyaterm_file_browser_gpui::queue::QueueStatus::Running,
-        TransferJobStatus::Paused => nyaterm_file_browser_gpui::queue::QueueStatus::Paused,
-        TransferJobStatus::Cancelling => nyaterm_file_browser_gpui::queue::QueueStatus::Cancelling,
-        TransferJobStatus::Cancelled => nyaterm_file_browser_gpui::queue::QueueStatus::Cancelled,
-        TransferJobStatus::Completed => nyaterm_file_browser_gpui::queue::QueueStatus::Completed,
-        TransferJobStatus::Failed => nyaterm_file_browser_gpui::queue::QueueStatus::Failed,
+        TransferJobStatus::Queued => zzclawterm_file_browser_gpui::queue::QueueStatus::Queued,
+        TransferJobStatus::Running => zzclawterm_file_browser_gpui::queue::QueueStatus::Running,
+        TransferJobStatus::Paused => zzclawterm_file_browser_gpui::queue::QueueStatus::Paused,
+        TransferJobStatus::Cancelling => zzclawterm_file_browser_gpui::queue::QueueStatus::Cancelling,
+        TransferJobStatus::Cancelled => zzclawterm_file_browser_gpui::queue::QueueStatus::Cancelled,
+        TransferJobStatus::Completed => zzclawterm_file_browser_gpui::queue::QueueStatus::Completed,
+        TransferJobStatus::Failed => zzclawterm_file_browser_gpui::queue::QueueStatus::Failed,
     };
     let file_name = transfer_job_file_name(&job);
     let detail = transfer_job_detail(&job, directory_progress, &labels);
@@ -54,7 +54,7 @@ pub(in crate::features::pages::transfers) fn transfer_job_row(
         && progress_percent.is_none();
     let direction = transfer_job_direction(&job.kind);
 
-    nyaterm_file_browser_gpui::transfer_view::queue::transfer_job_row(
+    zzclawterm_file_browser_gpui::transfer_view::queue::transfer_job_row(
         palette,
         metrics,
         TransferQueueRow {
@@ -218,7 +218,7 @@ fn transfer_job_icon_path(kind: &TransferJobKind, _job: &TransferJobRowSnapshot)
 }
 #[cfg(test)]
 fn transfer_job_is_directory(job: &TransferJobRowSnapshot) -> bool {
-    job.source_type == Some(nyaterm_files::sftp::SftpFileType::Directory)
+    job.source_type == Some(zzclawterm_files::sftp::SftpFileType::Directory)
 }
 
 fn remote_file_name(path: &str) -> String {
@@ -246,7 +246,7 @@ mod tests {
         transfer_job_right_label, transfer_job_status_label,
     };
     use crate::models::{TransferJobKind, TransferJobRowSnapshot, TransferJobStatus};
-    use nyaterm_files::sftp_transfer_types::SftpTransferProgress;
+    use zzclawterm_files::sftp_transfer_types::SftpTransferProgress;
     use std::path::PathBuf;
 
     fn labels() -> TransferJobRowLabels {
@@ -314,7 +314,7 @@ mod tests {
             target_parent_path: "/".into(),
         };
         job.progress = Some(progress("/target", 2048, Some(2048), Some(2), Some(2)));
-        job.summary = Some(nyaterm_files::sftp_transfer_types::SftpTransferSummary {
+        job.summary = Some(zzclawterm_files::sftp_transfer_types::SftpTransferSummary {
             retained_backups: Vec::new(),
             remote_path: "/target".into(),
             local_path: PathBuf::new(),
@@ -402,7 +402,7 @@ mod tests {
             local_path: PathBuf::from("/downloads/project"),
         };
         let job = crate::models::TransferJobState {
-            source_type: Some(nyaterm_files::sftp::SftpFileType::Directory),
+            source_type: Some(zzclawterm_files::sftp::SftpFileType::Directory),
             id: "job-1".to_string(),
             session_id: Some("session-a".to_string()),
             display_name: crate::models::TransferJobState::display_name_for_kind(&kind),
@@ -434,12 +434,12 @@ mod tests {
     #[test]
     fn item_counts_do_not_change_file_type() {
         let mut row = job(TransferJobStatus::Running);
-        row.source_type = Some(nyaterm_files::sftp::SftpFileType::File);
+        row.source_type = Some(zzclawterm_files::sftp::SftpFileType::File);
         row.progress = Some(progress("/file", 0, Some(0), Some(0), Some(1)));
         assert!(!super::transfer_job_is_directory(&row));
         row.source_type = None;
         assert!(!super::transfer_job_is_directory(&row));
-        row.source_type = Some(nyaterm_files::sftp::SftpFileType::Directory);
+        row.source_type = Some(zzclawterm_files::sftp::SftpFileType::Directory);
         row.progress = None;
         assert!(super::transfer_job_is_directory(&row));
         row.status = TransferJobStatus::Completed;

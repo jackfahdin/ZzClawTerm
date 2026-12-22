@@ -2,7 +2,7 @@
 use crate::features::connections::ConnectionDropPosition;
 use std::collections::{BTreeSet, HashSet};
 
-use nyaterm_core::{Group, SavedConnection};
+use zzclawterm_core::{Group, SavedConnection};
 
 use crate::features::{connections::ConnectionDragKind, connections::ConnectionDropTarget};
 use crate::models::ConnectionSortMode;

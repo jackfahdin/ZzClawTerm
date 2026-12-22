@@ -8,16 +8,16 @@ use crate::features::mcp::server::rpc_failure;
 use crate::features::terminal::ai_execution::TerminalExecutionEvent;
 use crate::models::SessionLaunchConfig;
 use gpui::Context;
-use nyaterm_core::capabilities::CapabilityScope;
-use nyaterm_core::capabilities::stream_output::StreamOutput;
-use nyaterm_core::models::connection::AiExecutionProfile;
-use nyaterm_mcp_protocol::{
+use zzclawterm_core::capabilities::CapabilityScope;
+use zzclawterm_core::capabilities::stream_output::StreamOutput;
+use zzclawterm_core::models::connection::AiExecutionProfile;
+use zzclawterm_mcp_protocol::{
     ExecutionTarget, TerminalAvailability, TerminalBackend, TerminalExecuteResult,
     TerminalJobStatus, TerminalPollArgs, TerminalPollResult, TerminalProcessState,
     TerminalStartArgs, TerminalStartResult, TerminalStopArgs, TerminalStopResult,
 };
-use nyaterm_terminal::recording_sanitizer::RecordingSanitizer;
-use nyaterm_transport::ssh_execution::streaming::{SshExecEvent, stream_ssh_command};
+use zzclawterm_terminal::recording_sanitizer::RecordingSanitizer;
+use zzclawterm_transport::ssh_execution::streaming::{SshExecEvent, stream_ssh_command};
 use serde_json::Value;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use tokio::sync::{mpsc, oneshot};
@@ -377,8 +377,8 @@ impl NyaTermApp {
     ) -> Option<String> {
         if matches!(
             request.tool.as_str(),
-            nyaterm_mcp_protocol::tool::SFTP_TRANSFER_STATUS
-                | nyaterm_mcp_protocol::tool::SFTP_TRANSFER_CANCEL
+            zzclawterm_mcp_protocol::tool::SFTP_TRANSFER_STATUS
+                | zzclawterm_mcp_protocol::tool::SFTP_TRANSFER_CANCEL
         ) {
             let target = self
                 .mcp
@@ -392,7 +392,7 @@ impl NyaTermApp {
         }
         if matches!(
             request.tool.as_str(),
-            nyaterm_mcp_protocol::tool::TERMINAL_POLL | nyaterm_mcp_protocol::tool::TERMINAL_STOP
+            zzclawterm_mcp_protocol::tool::TERMINAL_POLL | zzclawterm_mcp_protocol::tool::TERMINAL_STOP
         ) {
             let id = request.arguments.get("jobId")?.as_str()?;
             let job = self.mcp.capabilities.terminal_executions.jobs.get(id)?;
@@ -409,7 +409,7 @@ impl NyaTermApp {
         owner: &str,
         scope: &CapabilityScope,
         id: &str,
-    ) -> Result<ExecutionTarget, nyaterm_mcp_protocol::RpcError> {
+    ) -> Result<ExecutionTarget, zzclawterm_mcp_protocol::RpcError> {
         let job = self
             .mcp
             .capabilities
@@ -537,7 +537,7 @@ impl NyaTermApp {
         &mut self,
         request: CapabilityRequest,
         operation_id: &str,
-        result: Result<Value, nyaterm_mcp_protocol::RpcError>,
+        result: Result<Value, zzclawterm_mcp_protocol::RpcError>,
         cx: &mut Context<Self>,
     ) {
         self.mcp
@@ -558,7 +558,7 @@ impl NyaTermApp {
         session_id: String,
         operation_id: String,
         cx: &mut Context<Self>,
-    ) -> Result<Value, nyaterm_mcp_protocol::RpcError> {
+    ) -> Result<Value, zzclawterm_mcp_protocol::RpcError> {
         let backend = args.backend();
         if !matches!(
             self.terminal_execution_profile(&session_id, backend != TerminalBackend::InlinePty),
@@ -738,7 +738,7 @@ impl NyaTermApp {
         &self,
         request: &CapabilityRequest,
         args: TerminalPollArgs,
-    ) -> Result<Value, nyaterm_mcp_protocol::RpcError> {
+    ) -> Result<Value, zzclawterm_mcp_protocol::RpcError> {
         let target =
             self.authorize_terminal_job(&request.connection_id, &request.scope, &args.job_id)?;
         if target.connection_id().is_some() {
@@ -785,7 +785,7 @@ impl NyaTermApp {
                 stop_state: job.stop_state.clone(),
             })?;
             if serde_json::to_vec(&value).unwrap().len()
-                <= nyaterm_mcp_protocol::MAX_INLINE_OUTPUT_BYTES
+                <= zzclawterm_mcp_protocol::MAX_INLINE_OUTPUT_BYTES
             {
                 return Ok(value);
             }
@@ -807,7 +807,7 @@ impl NyaTermApp {
         request: &CapabilityRequest,
         id: &str,
         cx: &mut Context<Self>,
-    ) -> Result<Value, nyaterm_mcp_protocol::RpcError> {
+    ) -> Result<Value, zzclawterm_mcp_protocol::RpcError> {
         let target = self.authorize_terminal_job(&request.connection_id, &request.scope, id)?;
         if target.connection_id().is_some() {
             return self.stop_connection_job(id, cx);
@@ -1152,7 +1152,7 @@ impl NyaTermApp {
         cx: &mut Context<Self>,
     ) {
         self.persist_mcp_audit(
-            nyaterm_core::ai::AppendAiAuditRequest {
+            zzclawterm_core::ai::AppendAiAuditRequest {
                 action: action.into(),
                 source: Some("mcp".into()),
                 session_id: target.session_id().map(str::to_owned),
@@ -1201,7 +1201,7 @@ mod tests {
         TerminalExecutionState, TerminalJob, decode_utf8,
     };
     use crate::features::terminal::ai_execution::TerminalExecutionEvent;
-    use nyaterm_mcp_protocol::{TerminalJobStatus, TerminalProcessState};
+    use zzclawterm_mcp_protocol::{TerminalJobStatus, TerminalProcessState};
     use std::time::Duration;
     use tokio_util::sync::CancellationToken;
 
@@ -1320,14 +1320,14 @@ mod tests {
         use crate::features::test_support::app_with_visible_local_session;
         use crate::test_support::TestConfigDir;
         use gpui::AppContext as _;
-        use nyaterm_mcp_protocol::TerminalBackend;
-        use nyaterm_transport::ssh_execution::streaming::SshExecEvent;
-        let directory = TestConfigDir::new("nyaterm-job-cancel-before-exec");
+        use zzclawterm_mcp_protocol::TerminalBackend;
+        use zzclawterm_transport::ssh_execution::streaming::SshExecEvent;
+        let directory = TestConfigDir::new("zzclawterm-job-cancel-before-exec");
         let app = app_with_visible_local_session(cx, directory.path(), "fixture");
         cx.update_entity(&app, |app, cx| {
             let mut job = job("owner");
             job.backend = TerminalBackend::SshExec;
-            job.target = nyaterm_mcp_protocol::ExecutionTarget::Session {
+            job.target = zzclawterm_mcp_protocol::ExecutionTarget::Session {
                 session_id: "fixture".into(),
             };
             job.stop_started = Some(std::time::Instant::now());
@@ -1371,8 +1371,8 @@ mod tests {
         use crate::features::test_support::app_with_visible_local_session;
         use crate::test_support::TestConfigDir;
         use gpui::AppContext as _;
-        use nyaterm_core::capabilities::CapabilityScope;
-        let directory = TestConfigDir::new("nyaterm-job-authorization");
+        use zzclawterm_core::capabilities::CapabilityScope;
+        let directory = TestConfigDir::new("zzclawterm-job-authorization");
         let app = app_with_visible_local_session(cx, directory.path(), "fixture");
         cx.update_entity(&app, |app, _| {
             let mut job = job("owner");

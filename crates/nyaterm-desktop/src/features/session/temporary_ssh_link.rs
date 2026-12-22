@@ -3,10 +3,10 @@ use rust_i18n::t;
 use std::sync::Arc;
 
 use gpui::{Context, Window};
-use nyaterm_core::AiExecutionProfile;
-use nyaterm_core::models::android::{AndroidViewKind, default_android_directory};
-use nyaterm_core::temporary_connection::parse_temporary_adb_link;
-use nyaterm_transport::{
+use zzclawterm_core::AiExecutionProfile;
+use zzclawterm_core::models::android::{AndroidViewKind, default_android_directory};
+use zzclawterm_core::temporary_connection::parse_temporary_adb_link;
+use zzclawterm_transport::{
     SerialSessionConfig, SshSessionConfig, SshSessionProfile, TelnetSessionConfig,
 };
 
@@ -126,8 +126,8 @@ impl NyaTermApp {
     pub(in crate::features) fn start_external_ssh_link(
         &mut self,
         parsed: TemporarySshLinkConfig,
-        password: Option<nyaterm_core::secret::SecretString>,
-        runtime_mode: nyaterm_core::models::ssh_runtime::SshRuntimeMode,
+        password: Option<zzclawterm_core::secret::SecretString>,
+        runtime_mode: zzclawterm_core::models::ssh_runtime::SshRuntimeMode,
         cx: &mut Context<Self>,
     ) {
         let mut config = self.temporary_ssh_session_config(parsed.clone());
@@ -168,10 +168,10 @@ impl NyaTermApp {
         ssh.encoding = "UTF-8".into();
         ssh.terminal_shell_integration = false;
         ssh.deferred_pty = false;
-        ssh.sftp.cwd_follow_mode = nyaterm_transport::SftpCwdFollowMode::Off;
+        ssh.sftp.cwd_follow_mode = zzclawterm_transport::SftpCwdFollowMode::Off;
         self.begin_background_session_start(
             parsed.name,
-            SessionLaunchConfig::Et(Box::new(nyaterm_transport::et::EtSessionConfig {
+            SessionLaunchConfig::Et(Box::new(zzclawterm_transport::et::EtSessionConfig {
                 ssh,
                 settings: Default::default(),
             })),
@@ -183,7 +183,7 @@ impl NyaTermApp {
     }
 
     fn submit_temporary_et_link(&mut self, cx: &mut Context<Self>) -> bool {
-        let parsed = match nyaterm_core::temporary_connection::parse_temporary_et_link(
+        let parsed = match zzclawterm_core::temporary_connection::parse_temporary_et_link(
             self.session.dialogs.temporary_ssh_link_draft(),
         ) {
             Ok(parsed) => parsed,
@@ -199,11 +199,11 @@ impl NyaTermApp {
         ssh.encoding = "UTF-8".into();
         ssh.terminal_shell_integration = false;
         ssh.deferred_pty = false;
-        ssh.sftp.cwd_follow_mode = nyaterm_transport::SftpCwdFollowMode::Off;
+        ssh.sftp.cwd_follow_mode = zzclawterm_transport::SftpCwdFollowMode::Off;
         self.close_temporary_link_draft();
         self.begin_background_session_start(
             parsed.name,
-            SessionLaunchConfig::Et(Box::new(nyaterm_transport::et::EtSessionConfig {
+            SessionLaunchConfig::Et(Box::new(zzclawterm_transport::et::EtSessionConfig {
                 ssh,
                 settings: Default::default(),
             })),
@@ -225,7 +225,7 @@ impl NyaTermApp {
         ssh.terminal_shell_integration = false;
         self.begin_background_session_start(
             parsed.name,
-            SessionLaunchConfig::Mosh(Box::new(nyaterm_transport::mosh::MoshSessionConfig {
+            SessionLaunchConfig::Mosh(Box::new(zzclawterm_transport::mosh::MoshSessionConfig {
                 ssh,
                 settings: Default::default(),
             })),
@@ -237,7 +237,7 @@ impl NyaTermApp {
     }
 
     fn submit_temporary_mosh_link(&mut self, cx: &mut Context<Self>) -> bool {
-        let parsed = match nyaterm_core::temporary_connection::parse_temporary_mosh_link(
+        let parsed = match zzclawterm_core::temporary_connection::parse_temporary_mosh_link(
             self.session.dialogs.temporary_ssh_link_draft(),
         ) {
             Ok(parsed) => parsed,
@@ -255,7 +255,7 @@ impl NyaTermApp {
         self.close_temporary_link_draft();
         self.begin_background_session_start(
             parsed.name,
-            SessionLaunchConfig::Mosh(Box::new(nyaterm_transport::mosh::MoshSessionConfig {
+            SessionLaunchConfig::Mosh(Box::new(zzclawterm_transport::mosh::MoshSessionConfig {
                 ssh,
                 settings: Default::default(),
             })),
@@ -336,7 +336,7 @@ impl NyaTermApp {
         let config = AndroidSessionConfig {
             name: format!("ADB · {}", device.serial()),
             temporary: true,
-            device_key: nyaterm_core::uuid(),
+            device_key: zzclawterm_core::uuid(),
             device,
             directory: default_android_directory(),
             screen: Default::default(),
@@ -424,11 +424,11 @@ impl NyaTermApp {
             x11_connection: None,
             encoding: self.settings.summary().interaction_default_encoding.clone(),
             ssh_algorithms: None,
-            sftp: nyaterm_transport::SftpSettings::default(),
+            sftp: zzclawterm_transport::SftpSettings::default(),
             terminal_shell_integration: true,
             deferred_pty: true,
             keep_alive_interval_secs,
-            keep_alive_mode: nyaterm_core::terminal::connection_input::KeepaliveMode::parse(
+            keep_alive_mode: zzclawterm_core::terminal::connection_input::KeepaliveMode::parse(
                 &self.settings.summary().terminal_keep_alive_mode,
             ),
             cols: 80,
@@ -489,7 +489,7 @@ mod tests {
             TemporaryLinkProtocol::Telnet,
             TemporaryLinkProtocol::Serial,
         ] {
-            let root = TestConfigDir::new("nyaterm-temporary-link-focus");
+            let root = TestConfigDir::new("zzclawterm-temporary-link-focus");
             let mut cx = TestAppContext::single();
             let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
             let app = app_with_visible_local_session(&mut cx, root.path(), "source");
@@ -546,7 +546,7 @@ mod tests {
             TemporaryLinkProtocol::Telnet,
             TemporaryLinkProtocol::Serial,
         ] {
-            let root = TestConfigDir::new("nyaterm-temporary-link-invalid-focus");
+            let root = TestConfigDir::new("zzclawterm-temporary-link-invalid-focus");
             let mut cx = TestAppContext::single();
             let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
             let app = app_with_visible_local_session(&mut cx, root.path(), "source");

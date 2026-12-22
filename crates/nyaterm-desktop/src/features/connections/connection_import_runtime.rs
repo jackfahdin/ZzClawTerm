@@ -3,20 +3,20 @@ use rust_i18n::t;
 use std::borrow::Cow;
 use std::path::PathBuf;
 
-use nyaterm_core::SecretString;
-use nyaterm_core::session_import::mobaxterm::{
+use zzclawterm_core::SecretString;
+use zzclawterm_core::session_import::mobaxterm::{
     MobaXtermCredentialDiagnosticKind, MobaXtermImportReport, prepare_mobaxterm_import,
 };
-use nyaterm_core::session_import::{
+use zzclawterm_core::session_import::{
     SessionImportError, SessionImportNotice, SessionImportNoticeKind, SessionImportOptions,
     prepare_session_import_with_options, prepare_windterm_import_with_decisions,
     prepare_windterm_preview,
 };
-use nyaterm_core::{PreparedSessionImport, WindtermImportReport, WindtermPreview};
+use zzclawterm_core::{PreparedSessionImport, WindtermImportReport, WindtermPreview};
 
 use gpui::{Context, IntoElement, PathPromptOptions, SharedString, Window};
-use nyaterm_store::StoreDomain;
-use nyaterm_ui::NyaDialogWindowExt as _;
+use zzclawterm_store::StoreDomain;
+use zzclawterm_ui::NyaDialogWindowExt as _;
 use zeroize::Zeroize as _;
 
 use crate::features::connections::state::import::{
@@ -76,7 +76,7 @@ enum PreparedConnectionImport {
 impl ConnectionImportSource {
     fn prompt_label(self) -> Cow<'static, str> {
         match self {
-            Self::NyatermBackup => Cow::Borrowed("Import NyaTerm backup"),
+            Self::ZzClawTermBackup => Cow::Borrowed("Import NyaTerm backup"),
             Self::Xshell => Cow::Borrowed("Import Xshell .xts sessions"),
             Self::MobaXterm => Cow::Borrowed("Import MobaXterm .mxtsessions or .ini"),
             Self::WindTerm => Cow::Borrowed("Import WindTerm .sessions file"),
@@ -85,13 +85,13 @@ impl ConnectionImportSource {
             Self::Termius => Cow::Borrowed("Import Termius IndexedDB directory"),
             Self::SshConfig => t!("savedConnections.importSshConfigPrompt"),
             Self::Electerm => Cow::Borrowed("Import Electerm bookmarks JSON"),
-            Self::NyatermJson => Cow::Borrowed("Import NyaTerm sessions JSON"),
+            Self::ZzClawTermJson => Cow::Borrowed("Import NyaTerm sessions JSON"),
         }
     }
 
     fn selecting_status(self) -> Cow<'static, str> {
         match self {
-            Self::NyatermBackup => Cow::Borrowed("selecting NyaTerm backup"),
+            Self::ZzClawTermBackup => Cow::Borrowed("selecting NyaTerm backup"),
             Self::Xshell => Cow::Borrowed("selecting Xshell session import file"),
             Self::MobaXterm => Cow::Borrowed("selecting MobaXterm session import file"),
             Self::WindTerm => Cow::Borrowed("selecting WindTerm session import file"),
@@ -100,7 +100,7 @@ impl ConnectionImportSource {
             Self::Termius => Cow::Borrowed("selecting Termius IndexedDB directory"),
             Self::SshConfig => t!("savedConnections.importSshConfigSelecting"),
             Self::Electerm => Cow::Borrowed("selecting Electerm bookmarks JSON"),
-            Self::NyatermJson => Cow::Borrowed("selecting NyaTerm session JSON"),
+            Self::ZzClawTermJson => Cow::Borrowed("selecting NyaTerm session JSON"),
         }
     }
 
@@ -153,7 +153,7 @@ impl NyaTermApp {
             return;
         }
         window.close_nya_dialog(cx);
-        if source == ConnectionImportSource::NyatermBackup {
+        if source == ConnectionImportSource::ZzClawTermBackup {
             self.prompt_encrypted_portable_snapshot_import(window, cx);
             return;
         }
@@ -714,7 +714,7 @@ impl NyaTermApp {
                     }
                 };
                 drop(master_password);
-                let nyaterm_core::WindtermImportOutcome { prepared, report } = outcome;
+                let zzclawterm_core::WindtermImportOutcome { prepared, report } = outcome;
                 match store.request_mutation_fn(StoreDomain::Connections, move |database| {
                     database.commit_session_import(prepared)
                 }) {
@@ -943,13 +943,13 @@ impl NyaTermApp {
                 };
                 let missing = report_view.missing_one_key.len();
                 let one_key_notice = report_view.one_key_state.map(|state| match state {
-                    nyaterm_core::WindtermOneKeyConfigState::Absent => {
+                    zzclawterm_core::WindtermOneKeyConfigState::Absent => {
                         t!("savedConnections.windtermOneKeysConfigMissing").to_string()
                     }
-                    nyaterm_core::WindtermOneKeyConfigState::Unreadable => {
+                    zzclawterm_core::WindtermOneKeyConfigState::Unreadable => {
                         t!("savedConnections.windtermOneKeysConfigUnreadable").to_string()
                     }
-                    nyaterm_core::WindtermOneKeyConfigState::Readable => String::new(),
+                    zzclawterm_core::WindtermOneKeyConfigState::Readable => String::new(),
                 });
                 let message = match (missing, one_key_notice.filter(|notice| !notice.is_empty())) {
                     (0, None) => base.to_string(),
@@ -1052,12 +1052,12 @@ fn prepare_connection_source(
     path: Option<&std::path::Path>,
     master_password: Option<&str>,
     mobaxterm_passwords: Option<&std::path::Path>,
-) -> Result<nyaterm_core::PreparedSessionImport, SessionImportError> {
+) -> Result<zzclawterm_core::PreparedSessionImport, SessionImportError> {
     match source {
         ConnectionImportSource::Termius => {
             let mut local_key =
                 load_termius_local_key_secret().map_err(SessionImportError::Config)?;
-            let result = nyaterm_core::prepare_termius_session_import(path, &local_key);
+            let result = zzclawterm_core::prepare_termius_session_import(path, &local_key);
             local_key.zeroize();
             result
         }
@@ -1067,7 +1067,7 @@ fn prepare_connection_source(
                     t!("savedConnections.importSshConfigPathMissing").to_string(),
                 )
             })?;
-            nyaterm_core::prepare_ssh_config_import(path)
+            zzclawterm_core::prepare_ssh_config_import(path)
         }
         _ => {
             let path = path.ok_or_else(|| {

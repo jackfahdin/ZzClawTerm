@@ -1,14 +1,14 @@
 use std::io::Read;
 
 use minisign_verify::{PublicKey, Signature};
-use nyaterm_core::plugins::native::catalog::{MAX_INDEX_BYTES, NativeIndex, NativeRelease};
-use nyaterm_core::plugins::native::{NativeComponentId, PUBLIC_KEY, RUNTIME, TARGET};
-use nyaterm_core::plugins::{ErrorCode, PluginError, PluginResult};
+use zzclawterm_core::plugins::native::catalog::{MAX_INDEX_BYTES, NativeIndex, NativeRelease};
+use zzclawterm_core::plugins::native::{NativeComponentId, PUBLIC_KEY, RUNTIME, TARGET};
+use zzclawterm_core::plugins::{ErrorCode, PluginError, PluginResult};
 
 use crate::native::client;
 use crate::package::io_error;
 
-const INDEX: &str = "https://downloads.nyaterm.app/native/v1/index.json";
+const INDEX: &str = "https://downloads.zzclawterm.app/native/v1/index.json";
 
 pub(super) fn network_error() -> PluginError {
     PluginError::new(
@@ -70,11 +70,11 @@ pub(super) fn select(
         signature: String,
     }
     let index_url = if id == NativeComponentId::X11 {
-        "https://downloads.nyaterm.app/native/v1/x11/index.json"
+        "https://downloads.zzclawterm.app/native/v1/x11/index.json"
     } else if id == NativeComponentId::Browser {
-        "https://downloads.nyaterm.app/native/v1/browser/index.json"
+        "https://downloads.zzclawterm.app/native/v1/browser/index.json"
     } else if id == NativeComponentId::Mtp {
-        "https://downloads.nyaterm.app/native/v1/mtp/index.json"
+        "https://downloads.zzclawterm.app/native/v1/mtp/index.json"
     } else {
         INDEX
     };
@@ -120,7 +120,7 @@ fn parse(bytes: &[u8], signature: &[u8], key: &str) -> PluginResult<NativeIndex>
 #[cfg(test)]
 mod tests {
     use crate::native::catalog::{check_status, parse};
-    use nyaterm_core::plugins::ErrorCode;
+    use zzclawterm_core::plugins::ErrorCode;
 
     #[test]
     fn unpublished_catalog_is_distinct_from_network_failure() {
@@ -152,6 +152,6 @@ mod tests {
         let mut changed = raw.to_vec();
         changed.push(b' ');
         assert!(parse(&changed, signature, key).is_err());
-        assert!(parse(raw, signature, nyaterm_core::plugins::native::PUBLIC_KEY).is_err());
+        assert!(parse(raw, signature, zzclawterm_core::plugins::native::PUBLIC_KEY).is_err());
     }
 }

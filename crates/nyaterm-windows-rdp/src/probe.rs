@@ -13,9 +13,9 @@
 
 use std::time::{Duration, Instant};
 
-use nyaterm_remote_desktop::RdpCertificatePolicy;
-use nyaterm_remote_desktop::RdpSessionConfig;
-use nyaterm_remote_desktop::activex::{NativeRdpConnectionEvent, NativeRdpRect, validate_start};
+use zzclawterm_remote_desktop::RdpCertificatePolicy;
+use zzclawterm_remote_desktop::RdpSessionConfig;
+use zzclawterm_remote_desktop::activex::{NativeRdpConnectionEvent, NativeRdpRect, validate_start};
 
 use crate::{NativeRdpControl, maintain_retired};
 
@@ -96,7 +96,7 @@ pub fn probe_native_rdp(
     let deadline = Instant::now() + timeout;
     let (sender, receiver) = std::sync::mpsc::channel();
     std::thread::Builder::new()
-        .name("nyaterm-rdp-probe".into())
+        .name("zzclawterm-rdp-probe".into())
         .spawn(move || {
             run_probe(
                 &config,
@@ -349,7 +349,7 @@ mod native_dialogs {
             let worker_declined = declined.clone();
             let worker_reported = reported.clone();
             let thread = thread::Builder::new()
-                .name("nyaterm-rdp-dialogs".into())
+                .name("zzclawterm-rdp-dialogs".into())
                 .spawn(move || {
                     while !worker_stop.load(Ordering::Relaxed) {
                         if unsafe { close_dialogs(thread_id) } {
@@ -507,7 +507,7 @@ mod probe_window {
 mod tests {
     use std::time::Duration;
 
-    use nyaterm_remote_desktop::{RdpCertificatePolicy, RdpSessionConfig};
+    use zzclawterm_remote_desktop::{RdpCertificatePolicy, RdpSessionConfig};
 
     use super::{NativeRdpProbeErrorKind, probe_native_rdp};
 
@@ -532,7 +532,7 @@ mod tests {
 
     #[test]
     fn surface_events_never_complete_an_authentication_probe() {
-        use nyaterm_remote_desktop::activex::NativeRdpConnectionEvent;
+        use zzclawterm_remote_desktop::activex::NativeRdpConnectionEvent;
         assert!(super::connection_outcome(NativeRdpConnectionEvent::SurfaceReady).is_none());
         assert!(super::connection_outcome(NativeRdpConnectionEvent::SurfaceUsable).is_none());
         assert!(
@@ -586,7 +586,7 @@ mod tests {
     /// Manual check that an interactive policy still asks Windows for a
     /// certificate decision and the probe refuses it. Provide the same environment as
     /// `live_probe` and run
-    /// `cargo test -p nyaterm-windows-rdp --lib live_prompt_dialog -- --ignored --nocapture`.
+    /// `cargo test -p zzclawterm-windows-rdp --lib live_prompt_dialog -- --ignored --nocapture`.
     #[test]
     #[ignore]
     fn live_prompt_dialog() {
@@ -611,7 +611,7 @@ mod tests {
 
     /// Manual probe against a real server. Provide `NYATERM_RDP_PROBE_HOST`,
     /// `NYATERM_RDP_PROBE_USER` and `NYATERM_RDP_PROBE_PASSWORD`, then run
-    /// `cargo test -p nyaterm-windows-rdp --lib live_probe -- --ignored --nocapture`.
+    /// `cargo test -p zzclawterm-windows-rdp --lib live_probe -- --ignored --nocapture`.
     /// `NYATERM_RDP_PROBE_CERT` selects insecure (default), prompt or strict;
     /// `NYATERM_RDP_PROBE_EXPECT` selects ok (default) or error.
     #[test]

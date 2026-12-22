@@ -6,9 +6,9 @@ use gpui::{
     AppContext as _, Context, InteractiveElement as _, IntoElement, ParentElement as _, Render,
     Styled as _, TestAppContext, Window, div, px,
 };
-use nyaterm_ui::markdown::NyaMarkdown;
-use nyaterm_ui::text::{NyaTextFormat, NyaTextState, NyaTextStyle};
-use nyaterm_ui::{nya_root, theme_palette};
+use zzclawterm_ui::markdown::NyaMarkdown;
+use zzclawterm_ui::text::{NyaTextFormat, NyaTextState, NyaTextStyle};
+use zzclawterm_ui::{nya_root, theme_palette};
 use std::sync::{Arc, Mutex};
 
 #[test]
@@ -34,7 +34,7 @@ fn execution_context_is_hidden_for_prose_and_non_executable_examples() {
 
 #[gpui::test]
 fn unavailable_default_keeps_temporary_run_and_insert_actions(cx: &mut TestAppContext) {
-    cx.update(nyaterm_ui::init_components);
+    cx.update(zzclawterm_ui::init_components);
     let fixture = cx.new(|cx| CodeFixture {
         text: NyaTextState::new(NyaTextFormat::Markdown, "", cx),
         width: 240.,
@@ -63,7 +63,7 @@ fn unavailable_default_keeps_temporary_run_and_insert_actions(cx: &mut TestAppCo
             key: "other".into(),
             label: "Development".into(),
             details: "Development localhost".into(),
-            environment: Some(nyaterm_core::terminal::script::ScriptEnvironment::Posix),
+            environment: Some(zzclawterm_core::terminal::script::ScriptEnvironment::Posix),
             available: true,
             insert_available: true,
             multiline_insert_available: false,
@@ -110,7 +110,7 @@ fn disconnected_target_can_be_cleared_without_any_available_sessions() {
 
 #[test]
 fn python_tooltip_uses_the_selected_shell_and_preserves_target_details() {
-    use nyaterm_core::terminal::script::ScriptEnvironment;
+    use zzclawterm_core::terminal::script::ScriptEnvironment;
     let mut view = RunbookView {
         selected_label: Some("Target".into()),
         selected_details: Some("Target at localhost".into()),
@@ -152,7 +152,7 @@ impl Render for CodeFixture {
 
 #[gpui::test]
 fn code_actions_have_their_own_lane_at_narrow_and_wide_widths(cx: &mut TestAppContext) {
-    cx.update(nyaterm_ui::init_components);
+    cx.update(zzclawterm_ui::init_components);
     let fixture = cx.new(|cx| CodeFixture {
         text: NyaTextState::new(
             NyaTextFormat::Markdown,
@@ -194,7 +194,7 @@ fn code_actions_have_their_own_lane_at_narrow_and_wide_widths(cx: &mut TestAppCo
 
 #[gpui::test]
 fn command_icons_execute_exact_groups_and_body_selection_never_runs(cx: &mut TestAppContext) {
-    cx.update(nyaterm_ui::init_components);
+    cx.update(zzclawterm_ui::init_components);
     let sent = Arc::new(Mutex::new(Vec::new()));
     let received = sent.clone();
     let code = "docker pull nginx\ndocker run -d \\\n  --name nginx \\\n  nginx:latest\ndocker ps";
@@ -299,7 +299,7 @@ fn command_icons_execute_exact_groups_and_body_selection_never_runs(cx: &mut Tes
 
 #[gpui::test]
 fn complex_and_other_language_blocks_keep_header_without_command_buttons(cx: &mut TestAppContext) {
-    cx.update(nyaterm_ui::init_components);
+    cx.update(zzclawterm_ui::init_components);
     let fixture = cx.new(|cx| CodeFixture {
         text: NyaTextState::new(NyaTextFormat::Markdown, "", cx),
         width: 300.,

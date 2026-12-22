@@ -1,6 +1,6 @@
 //! Runtime-only, authoritative session notices. No persistence or rendering.
-use nyaterm_core::ai::sanitize_ai_diagnostic;
-use nyaterm_transport::session_notice::SessionNotice;
+use zzclawterm_core::ai::sanitize_ai_diagnostic;
+use zzclawterm_transport::session_notice::SessionNotice;
 use std::collections::HashMap;
 
 #[derive(Clone, PartialEq, Eq)]
@@ -190,7 +190,7 @@ impl SessionNoticeState {
 #[cfg(test)]
 mod tests {
     use super::{ConnectionNoticePhase, SessionNoticeKind, SessionNoticeState};
-    use nyaterm_transport::session_notice::SessionNotice;
+    use zzclawterm_transport::session_notice::SessionNotice;
 
     #[test]
     fn et_recovery_preserves_history_loss_until_dismissed() {

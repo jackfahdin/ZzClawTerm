@@ -1,5 +1,5 @@
 use futures::StreamExt;
-use nyaterm_core::automation::{SessionHandle, stream::OutputStreamEvent};
+use zzclawterm_core::automation::{SessionHandle, stream::OutputStreamEvent};
 use std::sync::{
     Arc, Mutex,
     atomic::{AtomicBool, Ordering},

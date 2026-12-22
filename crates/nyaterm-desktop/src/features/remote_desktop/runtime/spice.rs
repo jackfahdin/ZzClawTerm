@@ -3,9 +3,9 @@ mod events;
 mod input;
 mod pointer_capture;
 use gpui::Context;
-use nyaterm_core::SavedConnection;
-use nyaterm_remote_desktop::spice::protocol::SpiceErrorKind;
-use nyaterm_remote_desktop::{
+use zzclawterm_core::SavedConnection;
+use zzclawterm_remote_desktop::spice::protocol::SpiceErrorKind;
+use zzclawterm_remote_desktop::{
     RemoteDesktopError, RemoteDesktopErrorCategory, RemoteDesktopViewState,
 };
 
@@ -47,24 +47,24 @@ pub(in crate::features) fn spice_error_message(error: SpiceErrorKind) -> String 
 impl NyaTermApp {
     pub(in crate::features) fn start_temporary_spice(
         &mut self,
-        document: nyaterm_core::spice::virt_viewer::VirtViewerFile,
+        document: zzclawterm_core::spice::virt_viewer::VirtViewerFile,
         fullscreen: bool,
         window: &mut gpui::Window,
         cx: &mut Context<Self>,
     ) {
-        let id = nyaterm_core::uuid();
+        let id = zzclawterm_core::uuid();
         let config = SpiceLaunchConfig {
             // A provider title can contain a ticket too. Keep it out of runtime
             // tab names used by diagnostics and workspace persistence.
             name: rust_i18n::t!("spice.temporaryTitle").to_string(),
-            session: nyaterm_remote_desktop::spice::protocol::SpiceSessionConfig {
+            session: zzclawterm_remote_desktop::spice::protocol::SpiceSessionConfig {
                 session_id: id.clone(),
                 endpoint: document.endpoint.into(),
                 username: document.username.into(),
                 password: document.password.into(),
                 settings: document.settings.into(),
                 credential_lifetime:
-                    nyaterm_remote_desktop::spice::protocol::SpiceCredentialLifetime::Temporary,
+                    zzclawterm_remote_desktop::spice::protocol::SpiceCredentialLifetime::Temporary,
                 tcp_relay: None,
                 tls_relay: None,
             },
@@ -82,7 +82,7 @@ impl NyaTermApp {
                 ssh_config: None,
                 ssh_multiplex_key: None,
                 source_connection_id: None,
-                ai_execution_profile: nyaterm_core::AiExecutionProfile::Disabled,
+                ai_execution_profile: zzclawterm_core::AiExecutionProfile::Disabled,
                 launch_config: SessionLaunchConfig::Spice(config.clone()),
                 disconnected: false,
             },
@@ -109,7 +109,7 @@ impl NyaTermApp {
             return;
         };
         if current.session.credential_lifetime
-            == nyaterm_remote_desktop::spice::protocol::SpiceCredentialLifetime::Temporary
+            == zzclawterm_remote_desktop::spice::protocol::SpiceCredentialLifetime::Temporary
         {
             return;
         }
@@ -170,7 +170,7 @@ impl NyaTermApp {
         config: SpiceLaunchConfig,
         connection: SavedConnection,
         request_id: String,
-        attempt: nyaterm_transport::connection_attempt::ConnectionAttempt,
+        attempt: zzclawterm_transport::connection_attempt::ConnectionAttempt,
         cx: &mut Context<Self>,
     ) -> String {
         let id = config.session.session_id.clone();
@@ -292,7 +292,7 @@ impl NyaTermApp {
             return;
         };
         if config.session.credential_lifetime
-            == nyaterm_remote_desktop::spice::protocol::SpiceCredentialLifetime::Temporary
+            == zzclawterm_remote_desktop::spice::protocol::SpiceCredentialLifetime::Temporary
         {
             return;
         }

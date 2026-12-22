@@ -74,7 +74,7 @@ impl NyaTermApp {
             SessionLaunchConfig::AdbShell(config) => {
                 self.request_android_view(
                     config,
-                    nyaterm_core::models::android::AndroidViewKind::Shell,
+                    zzclawterm_core::models::android::AndroidViewKind::Shell,
                     SavedConnectionStartOptions {
                         custom_name,
                         tab_color: custom_color,
@@ -88,9 +88,9 @@ impl NyaTermApp {
             SessionLaunchConfig::AdbFiles(config) | SessionLaunchConfig::AdbScreen(config) => {
                 let kind = match metadata.launch_config {
                     SessionLaunchConfig::AdbFiles(_) => {
-                        nyaterm_core::models::android::AndroidViewKind::Files
+                        zzclawterm_core::models::android::AndroidViewKind::Files
                     }
-                    _ => nyaterm_core::models::android::AndroidViewKind::Screen,
+                    _ => zzclawterm_core::models::android::AndroidViewKind::Screen,
                 };
                 self.request_android_view(
                     config,
@@ -360,8 +360,8 @@ impl NyaTermApp {
         if matches!(
             self.android.kind(&session_id),
             Some(
-                nyaterm_core::models::android::AndroidViewKind::Files
-                    | nyaterm_core::models::android::AndroidViewKind::Screen
+                zzclawterm_core::models::android::AndroidViewKind::Files
+                    | zzclawterm_core::models::android::AndroidViewKind::Screen
             )
         ) {
             self.android.release_inputs(&session_id);
@@ -371,7 +371,7 @@ impl NyaTermApp {
         } else if self
             .session
             .session_info(&session_id)
-            .is_some_and(|info| info.kind == nyaterm_transport::SessionKind::Ftp)
+            .is_some_and(|info| info.kind == zzclawterm_transport::SessionKind::Ftp)
         {
             // Close sockets even while background jobs retain the service.
             self.ftp.remove_session(&session_id);
@@ -605,7 +605,7 @@ impl NyaTermApp {
             .terminal_reconnect_restore_cwd
             .then(|| restore_cwd.then(|| self.session.cwd(&old_id)).flatten())
             .flatten()
-            .and_then(nyaterm_transport::build_ssh_reconnect_cwd_command);
+            .and_then(zzclawterm_transport::build_ssh_reconnect_cwd_command);
         self.session.clear_cwd(&old_id);
         if let Some(snapshot) = self.transfer.invalidate_browser_navigation(&old_id)
             && self.session.active_id() == Some(old_id.as_str())
@@ -642,13 +642,13 @@ impl NyaTermApp {
         self.close_terminal_executions_for_session(&old_id, cx);
         let android_view = match &metadata.launch_config {
             SessionLaunchConfig::AdbShell(_) => {
-                Some(nyaterm_core::models::android::AndroidViewKind::Shell)
+                Some(zzclawterm_core::models::android::AndroidViewKind::Shell)
             }
             SessionLaunchConfig::AdbFiles(_) => {
-                Some(nyaterm_core::models::android::AndroidViewKind::Files)
+                Some(zzclawterm_core::models::android::AndroidViewKind::Files)
             }
             SessionLaunchConfig::AdbScreen(_) => {
-                Some(nyaterm_core::models::android::AndroidViewKind::Screen)
+                Some(zzclawterm_core::models::android::AndroidViewKind::Screen)
             }
             _ => None,
         };
@@ -917,8 +917,8 @@ impl NyaTermApp {
 #[cfg(test)]
 mod tests {
     use gpui::TestAppContext;
-    use nyaterm_terminal::TerminalScreen;
-    use nyaterm_transport::SshSessionConfig;
+    use zzclawterm_terminal::TerminalScreen;
+    use zzclawterm_transport::SshSessionConfig;
 
     use super::RECONNECTING_BANNER;
     use crate::features::test_support::{
@@ -929,19 +929,19 @@ mod tests {
 
     #[test]
     fn saved_telnet_reconnect_uses_current_catalog_and_retains_tab_properties() {
-        let root = TestConfigDir::new("nyaterm-reconnect-current-catalog");
+        let root = TestConfigDir::new("zzclawterm-reconnect-current-catalog");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "source");
         let cx = session_focus_test_window(&mut cx, &app);
         cx.update(|window, cx| app.update(cx, |app, cx| {
             let metadata = app.session.metadata_mut("source").unwrap();
-            metadata.launch_config = SessionLaunchConfig::Telnet(nyaterm_transport::TelnetSessionConfig {
+            metadata.launch_config = SessionLaunchConfig::Telnet(zzclawterm_transport::TelnetSessionConfig {
                 host: "old.example".into(), ..Default::default()
             });
             metadata.source_connection_id = Some("saved".into());
             metadata.disconnected = true;
-            let saved: nyaterm_core::SavedConnection = serde_json::from_value(serde_json::json!({
+            let saved: zzclawterm_core::SavedConnection = serde_json::from_value(serde_json::json!({
                 "id":"saved", "name":"Updated", "type":"telnet", "host":"127.0.0.1", "port":0,
                 "username":"new-user"
             })).unwrap();
@@ -966,7 +966,7 @@ mod tests {
     #[test]
     fn deleted_or_changed_saved_source_keeps_the_disconnected_tab_without_starting() {
         for changed_protocol in [false, true] {
-            let root = TestConfigDir::new("nyaterm-reconnect-invalid-source");
+            let root = TestConfigDir::new("zzclawterm-reconnect-invalid-source");
             let mut cx = TestAppContext::single();
             let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
             let app = app_with_visible_local_session(&mut cx, root.path(), "source");
@@ -994,7 +994,7 @@ mod tests {
 
     #[test]
     fn duplicate_session_focus_handoff_survives_menu_dismissal() {
-        let root = TestConfigDir::new("nyaterm-duplicate-focus");
+        let root = TestConfigDir::new("zzclawterm-duplicate-focus");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "source");
@@ -1032,7 +1032,7 @@ mod tests {
     #[test]
     fn duplicate_without_a_valid_start_preserves_existing_input_focus() {
         for missing_source in [true, false] {
-            let root = TestConfigDir::new("nyaterm-duplicate-invalid-start-focus");
+            let root = TestConfigDir::new("zzclawterm-duplicate-invalid-start-focus");
             let mut cx = TestAppContext::single();
             let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
             let app = app_with_visible_local_session(&mut cx, root.path(), "source");
@@ -1069,7 +1069,7 @@ mod tests {
     #[test]
     fn multiplex_session_focus_handoff_survives_menu_or_dialog_dismissal() {
         for with_startup_command in [false, true] {
-            let root = TestConfigDir::new("nyaterm-multiplex-focus");
+            let root = TestConfigDir::new("zzclawterm-multiplex-focus");
             let mut cx = TestAppContext::single();
             let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
             let app = app_with_visible_local_session(&mut cx, root.path(), "source");
@@ -1110,7 +1110,7 @@ mod tests {
     #[test]
     fn multiplex_without_an_ssh_source_preserves_existing_input_focus() {
         for missing_source in [true, false] {
-            let root = TestConfigDir::new("nyaterm-multiplex-invalid-focus");
+            let root = TestConfigDir::new("zzclawterm-multiplex-invalid-focus");
             let mut cx = TestAppContext::single();
             let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
             let app = app_with_visible_local_session(&mut cx, root.path(), "source");
@@ -1140,7 +1140,7 @@ mod tests {
     #[test]
     fn reconnect_focus_handoff_requires_an_active_session_and_accepted_start() {
         for (active, valid_encoding) in [(true, true), (false, true), (true, false)] {
-            let root = TestConfigDir::new("nyaterm-reconnect-focus");
+            let root = TestConfigDir::new("zzclawterm-reconnect-focus");
             let mut cx = TestAppContext::single();
             let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
             let app = app_with_visible_local_session(&mut cx, root.path(), "source");

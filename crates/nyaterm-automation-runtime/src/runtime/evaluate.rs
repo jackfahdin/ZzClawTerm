@@ -3,7 +3,7 @@ use std::sync::{Arc, atomic::Ordering};
 use std::time::{Duration, Instant};
 
 use futures::{FutureExt, future::BoxFuture};
-use nyaterm_core::automation::{SecretRef, SessionHandle};
+use zzclawterm_core::automation::{SecretRef, SessionHandle};
 
 use super::{
     RunControl, Shared,

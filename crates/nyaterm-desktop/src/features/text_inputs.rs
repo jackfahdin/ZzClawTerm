@@ -18,14 +18,14 @@ use gpui::{
     SharedString, StatefulInteractiveElement as _, Styled as _, Subscription, Window, div,
     prelude::FluentBuilder as _, px, rgb,
 };
-use nyaterm_ui::{
+use zzclawterm_ui::{
     NyaInput, NyaInputEvent, NyaInputKind, NyaInputShell, NyaInputState, NyaNumberInputEvent,
     NyaNumberInputOptions, NyaNumberInputState, NyaSearchInput,
 };
 
 use super::NyaTermApp;
 
-pub(in crate::features) use nyaterm_ui::input_chrome::{
+pub(in crate::features) use zzclawterm_ui::input_chrome::{
     ORDINARY_INPUT_SHELL_PADDING_X_PX, ordinary_input_focus_ring, ordinary_input_shell_border_color,
 };
 
@@ -461,7 +461,7 @@ impl NyaTermApp {
         let id = id.into();
         let palette = self.theme_palette();
         let field = self.number_input(id.clone(), seed, setup, cx);
-        nyaterm_ui::presentation::number_input_box_from_state_with_metrics(
+        zzclawterm_ui::presentation::number_input_box_from_state_with_metrics(
             id,
             palette,
             field,
@@ -838,7 +838,7 @@ impl NyaTermApp {
 /// input only paints the text line.
 pub(in crate::features) fn ordinary_input_box(
     palette: crate::theme::ThemePalette,
-    metrics: nyaterm_ui::sizing::UiMetrics,
+    metrics: zzclawterm_ui::sizing::UiMetrics,
     id: impl Into<SharedString>,
     field: Entity<NyaInputState>,
     cx: &Context<NyaTermApp>,
@@ -894,9 +894,9 @@ mod tests {
         AppContext as _, Entity, IntoElement, ParentElement as _, Render, Styled as _,
         TestAppContext, div, px,
     };
-    use nyaterm_ui::{NyaNumberInputOptions, NyaNumberInputState};
+    use zzclawterm_ui::{NyaNumberInputOptions, NyaNumberInputState};
 
-    use nyaterm_ui::presentation::number_input_box_from_state;
+    use zzclawterm_ui::presentation::number_input_box_from_state;
 
     struct NumberBoxFixture {
         field: Entity<NyaNumberInputState>,
@@ -923,7 +923,7 @@ mod tests {
     #[gpui::test]
     fn number_input_box_adapts_to_its_slot_and_displays_six_digit_drafts(cx: &mut TestAppContext) {
         cx.update(|cx| {
-            nyaterm_ui::apply_component_theme(
+            zzclawterm_ui::apply_component_theme(
                 crate::theme::theme_palette("dark"),
                 gpui::font("Segoe UI"),
                 px(14.),
@@ -979,9 +979,9 @@ mod tests {
         use crate::features::test_support::app_with_visible_local_session;
         use crate::models::{NavItem, SettingsTab};
         use gpui::TestAppContext;
-        use nyaterm_core::test_support::TestTempDir;
-        use nyaterm_ui::NyaInputKind;
-        let root = TestTempDir::new("nyaterm-secret-input-lifecycle");
+        use zzclawterm_core::test_support::TestTempDir;
+        use zzclawterm_ui::NyaInputKind;
+        let root = TestTempDir::new("zzclawterm-secret-input-lifecycle");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "input-lifecycle");
@@ -1011,8 +1011,8 @@ mod tests {
     fn ai_secret_toggle_reveals_current_draft_and_restores_it_when_hidden() {
         use crate::features::test_support::app_with_visible_local_session;
         use gpui::TestAppContext;
-        use nyaterm_core::{ai::AiProviderKind, test_support::TestTempDir};
-        let root = TestTempDir::new("nyaterm-ai-secret-draft-toggle");
+        use zzclawterm_core::{ai::AiProviderKind, test_support::TestTempDir};
+        let root = TestTempDir::new("zzclawterm-ai-secret-draft-toggle");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "ai-secret-toggle");
@@ -1042,14 +1042,14 @@ mod tests {
     fn header_secret_toggle_and_provider_switch_preserve_only_the_owning_draft() {
         use crate::features::test_support::app_with_visible_local_session;
         use gpui::TestAppContext;
-        use nyaterm_core::test_support::TestTempDir;
-        let root = TestTempDir::new("nyaterm-header-secret-lifecycle");
+        use zzclawterm_core::test_support::TestTempDir;
+        let root = TestTempDir::new("zzclawterm-header-secret-lifecycle");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "header-secret-toggle");
         app.update(&mut cx, |app, cx| {
             for credential in &mut app.ai.settings_config_mut().provider_credentials[..2] {
-                credential.extra_headers = vec![nyaterm_core::AiHttpHeader {
+                credential.extra_headers = vec![zzclawterm_core::AiHttpHeader {
                     id: "shared-id".into(),
                     name: "X-Token".into(),
                     value: Default::default(),

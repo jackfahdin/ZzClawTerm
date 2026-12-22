@@ -9,7 +9,7 @@ use gpui::{
     App, AppContext as _, Context, Entity, FocusHandle, IntoElement, Render, Subscription, Window,
     div, prelude::*, px, rgb,
 };
-use nyaterm_ui::{NyaWindowHandle, activate_child_window, nya_root};
+use zzclawterm_ui::{NyaWindowHandle, activate_child_window, nya_root};
 use rust_i18n::t;
 
 use crate::features::NyaTermApp;
@@ -183,7 +183,7 @@ fn open_asset_batch_edit_window_now_from_app(app: Entity<NyaTermApp>, cx: &mut A
     let result: anyhow::Result<NyaWindowHandle> =
         cx.open_window_sync(options, move |window, cx| {
             if let Some(parent) = parent {
-                nyaterm_ui::sizing::inherit_window_metrics(parent.into(), window, cx);
+                zzclawterm_ui::sizing::inherit_window_metrics(parent.into(), window, cx);
             }
             window.on_window_should_close(cx, move |_, cx| {
                 close_app.update(cx, |app, cx| {
@@ -224,7 +224,7 @@ mod native_probe {
     use crate::features::view_widgets::ChildWindowSpec;
     use crate::test_support::TestConfigDir;
     use gpui::{App, AppContext as _, Bounds, WindowBounds, WindowOptions, px, size};
-    use nyaterm_core::{AppRuntime, RuntimeMode};
+    use zzclawterm_core::{AppRuntime, RuntimeMode};
     use std::time::Duration;
 
     #[test]
@@ -232,14 +232,14 @@ mod native_probe {
     fn batch_editor_native_probe() {
         crate::preload_i18n().unwrap();
         let output = std::env::var("NYATERM_EDITOR_PROBE_OUTPUT").unwrap();
-        let root = TestConfigDir::new("nyaterm-batch-ui-probe");
+        let root = TestConfigDir::new("zzclawterm-batch-ui-probe");
         let path = root.path().to_path_buf();
         gpui_platform::application().run(move |cx: &mut App| {
             let runtime = AppRuntime::from_parts_for_test(RuntimeMode::Portable, path.clone(), path.join("config"), path.join("logs"), path.join("cache"), None);
             let stores = UiStoreHandles { startup_restore: cx.new(|_| StartupRestoreStore::default()), overlays: cx.new(|_| OverlayStore::default()) };
             let app = cx.new(|cx| NyaTermApp::new(runtime, stores, cx));
             app.update(cx, |app, cx| {
-                let connections = (0..10).map(|index| serde_json::from_value(serde_json::json!({"id": format!("synthetic-{index}"), "name": format!("Synthetic {index}"), "type": if index % 2 == 0 { "ssh" } else { "ftp" }, "host": "example.invalid", "username": "fixture"})).unwrap()).collect::<Vec<nyaterm_core::SavedConnection>>();
+                let connections = (0..10).map(|index| serde_json::from_value(serde_json::json!({"id": format!("synthetic-{index}"), "name": format!("Synthetic {index}"), "type": if index % 2 == 0 { "ssh" } else { "ftp" }, "host": "example.invalid", "username": "fixture"})).unwrap()).collect::<Vec<zzclawterm_core::SavedConnection>>();
                 let ids = connections.iter().map(|connection| connection.id.clone()).collect::<Vec<_>>();
                 let (basis, values, bools) = compute_batch_basis(&connections, &ids, None);
                 app.start_workspace.start_asset_batch_edit(ids, basis, values, bools, Some(cx.focus_handle()));
@@ -264,7 +264,7 @@ mod native_probe {
                         let app = app.clone();
                         cx.open_window_sync(WindowOptions { window_bounds: Some(WindowBounds::Windowed(Bounds::centered(None, size(px(width), px(height)), cx))), show: true, focus: false, ..Default::default() }, move |window, cx| {
                             let editor = cx.new(|cx| AssetBatchEditWindow::new(app, ChildWindowSpec::modal_editor("Fixture".into(), width, height).chrome(), cx));
-                            cx.new(|cx| nyaterm_ui::nya_root(editor, window, cx))
+                            cx.new(|cx| zzclawterm_ui::nya_root(editor, window, cx))
                         }).unwrap()
                     });
                     cx.background_executor().timer(Duration::from_millis(300)).await;

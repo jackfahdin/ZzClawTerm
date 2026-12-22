@@ -6,13 +6,13 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
-use nyaterm_core::ai::external_agents::ExternalAgentProfile;
+use zzclawterm_core::ai::external_agents::ExternalAgentProfile;
 use serde_json::{Value, json};
 
 use crate::acp::{AgentError, policy};
 use crate::external_process::{ExternalAgentChild, spawn_reader};
 
-pub(super) const SERVER_NAME: &str = "nyaterm_embedded";
+pub(super) const SERVER_NAME: &str = "zzclawterm_embedded";
 
 // Apply before initialize, not only thread/start: plugins and hooks may have startup work.
 const STARTUP_OVERRIDES: &[&str] = &[
@@ -80,7 +80,7 @@ impl CodexLaunch {
         base["mcp_servers"] = config.take();
         base["notify"] = json!([]);
         let directory = tempfile::Builder::new()
-            .prefix("nyaterm-codex-policy-")
+            .prefix("zzclawterm-codex-policy-")
             .tempdir()
             .map_err(|_| AgentError::Transport)?;
         let shim = directory
@@ -190,7 +190,7 @@ fn read_config(
     let mut stdin = child.take_stdin().ok_or(AgentError::Transport)?;
     let stdout = child.take_stdout().ok_or(AgentError::Transport)?;
     let (tx, rx) = mpsc::sync_channel(16);
-    child.own_reader(spawn_reader("nyaterm-codex-policy", move || {
+    child.own_reader(spawn_reader("zzclawterm-codex-policy", move || {
         let mut reader = BufReader::new(stdout);
         loop {
             let mut bytes = Vec::new();
@@ -205,7 +205,7 @@ fn read_config(
             (
                 1,
                 "initialize",
-                json!({"clientInfo":{"name":"nyaterm","version":env!("CARGO_PKG_VERSION")},"capabilities":{"experimentalApi":true}}),
+                json!({"clientInfo":{"name":"zzclawterm","version":env!("CARGO_PKG_VERSION")},"capabilities":{"experimentalApi":true}}),
             ),
             (2, "config/read", json!({"cwd":cwd,"includeLayers":true})),
         ] {
@@ -264,10 +264,10 @@ mod tests {
 
     #[test]
     fn inherited_servers_are_disabled_and_reserved_identity_cannot_be_merged() {
-        let config = session_config(&json!({"config":{"mcp_servers":{"nyaterm":{"url":"https://fixture.invalid"},"other":{"command":"forbidden"}}}})).unwrap();
+        let config = session_config(&json!({"config":{"mcp_servers":{"zzclawterm":{"url":"https://fixture.invalid"},"other":{"command":"forbidden"}}}})).unwrap();
         assert_eq!(
             config,
-            json!({"nyaterm":{"enabled":false},"other":{"enabled":false}})
+            json!({"zzclawterm":{"enabled":false},"other":{"enabled":false}})
         );
         assert!(
             session_config(

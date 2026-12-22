@@ -16,35 +16,35 @@ OUTPUTS = ("run_rust", "run_tmux", "run_plugin_sdk", "run_python", "run_workflow
 
 # Explicit registration makes a new crate fail closed until its CI impact is reviewed.
 KNOWN_CRATES = frozenset({
-    "nyaterm-remote-monitor-gpui",
-    "nyaterm-connections-gpui",
-    "nyaterm-file-browser-gpui",
-    "nyaterm-ai-gpui",
-    "nyaterm-notes-gpui",
-    "nyaterm-browser",
-    "nyaterm-executor", "nyaterm-host-tools-gpui",
-    "nyaterm-i18n", "nyaterm-completion-runtime", "nyaterm-automation-runtime",
-    "nyaterm-ai-client", "nyaterm-cloud-storage", "nyaterm-updater", "nyaterm-preview", "nyaterm-translation-client",
-    "nyaterm-agent-client", "nyaterm-app", "nyaterm-core",
-    "nyaterm-android", "nyaterm-desktop", "nyaterm-mcp",
-    "nyaterm-mosh", "nyaterm-et", "nyaterm-x11",
-    "nyaterm-files", "nyaterm-recording", "nyaterm-remote-ops",
-    "nyaterm-mcp-host", "nyaterm-mcp-protocol", "nyaterm-otp", "nyaterm-plugin-api",
-    "nyaterm-plugin-host", "nyaterm-windows-rdp",
-    "nyaterm-remote-desktop", "nyaterm-store", "nyaterm-sync", "nyaterm-terminal",
-    "nyaterm-terminal-gpui", "nyaterm-terminal-runtime", "nyaterm-transport", "nyaterm-ui",
+    "zzclawterm-remote-monitor-gpui",
+    "zzclawterm-connections-gpui",
+    "zzclawterm-file-browser-gpui",
+    "zzclawterm-ai-gpui",
+    "zzclawterm-notes-gpui",
+    "zzclawterm-browser",
+    "zzclawterm-executor", "zzclawterm-host-tools-gpui",
+    "zzclawterm-i18n", "zzclawterm-completion-runtime", "zzclawterm-automation-runtime",
+    "zzclawterm-ai-client", "zzclawterm-cloud-storage", "zzclawterm-updater", "zzclawterm-preview", "zzclawterm-translation-client",
+    "zzclawterm-agent-client", "zzclawterm-app", "zzclawterm-core",
+    "zzclawterm-android", "zzclawterm-desktop", "zzclawterm-mcp",
+    "zzclawterm-mosh", "zzclawterm-et", "zzclawterm-x11",
+    "zzclawterm-files", "zzclawterm-recording", "zzclawterm-remote-ops",
+    "zzclawterm-mcp-host", "zzclawterm-mcp-protocol", "zzclawterm-otp", "zzclawterm-plugin-api",
+    "zzclawterm-plugin-host", "zzclawterm-windows-rdp",
+    "zzclawterm-remote-desktop", "zzclawterm-store", "zzclawterm-sync", "zzclawterm-terminal",
+    "zzclawterm-terminal-gpui", "zzclawterm-terminal-runtime", "zzclawterm-transport", "zzclawterm-ui",
 })
 
 # Include transitive local dependencies, not reverse dependencies. The real tmux
 # tests exercise transport; the SDK job also builds the host and tests the store.
 # Manifest-closure tests guard both sets against dependency drift.
 TMUX_CRATES = frozenset({
-    "nyaterm-transport", "nyaterm-terminal", "nyaterm-core", "nyaterm-android",
-    "nyaterm-plugin-api", "nyaterm-mcp-protocol", "nyaterm-mosh", "nyaterm-et",
+    "zzclawterm-transport", "zzclawterm-terminal", "zzclawterm-core", "zzclawterm-android",
+    "zzclawterm-plugin-api", "zzclawterm-mcp-protocol", "zzclawterm-mosh", "zzclawterm-et",
 })
 PLUGIN_SDK_CRATES = frozenset({
-    "nyaterm-plugin-api", "nyaterm-plugin-host", "nyaterm-core",
-    "nyaterm-store", "nyaterm-sync", "nyaterm-mcp-protocol",
+    "zzclawterm-plugin-api", "zzclawterm-plugin-host", "zzclawterm-core",
+    "zzclawterm-store", "zzclawterm-sync", "zzclawterm-mcp-protocol",
 })
 GLOBAL_CONFIG_NAMES = frozenset({
     "Cargo.toml", "Cargo.lock", "rust-toolchain", "rust-toolchain.toml",
@@ -105,7 +105,7 @@ def select_paths(paths: Iterable[str]) -> Selection:
                 jobs.add("run_tmux")
             if parts[1] in PLUGIN_SDK_CRATES:
                 jobs.add("run_plugin_sdk")
-            if path == "crates/nyaterm-app/build.rs" or path.startswith("crates/nyaterm-app/resources/"):
+            if path == "crates/zzclawterm-app/build.rs" or path.startswith("crates/zzclawterm-app/resources/"):
                 jobs.add("run_python")
             selection.enable(jobs, f"Workspace crate: {description}")
         elif path.startswith("examples/plugins/"):

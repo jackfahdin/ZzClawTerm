@@ -1,8 +1,8 @@
 //! Terminal grid hit testing, gutters and retained-snapshot scroll geometry.
 use gpui::{Bounds, Pixels, Point};
-use nyaterm_terminal::TerminalSnapshot;
-use nyaterm_terminal::selection::TerminalCellPos;
-use nyaterm_terminal::snapshot_window::terminal_snapshot_absolute_window;
+use zzclawterm_terminal::TerminalSnapshot;
+use zzclawterm_terminal::selection::TerminalCellPos;
+use zzclawterm_terminal::snapshot_window::terminal_snapshot_absolute_window;
 use std::sync::Arc;
 
 /// Resolve popup anchors from the same projection as terminal painting.
@@ -102,8 +102,8 @@ pub fn terminal_cell_for_visual_geometry(
 pub fn terminal_cell_side_for_visual_geometry(
     position: Point<Pixels>,
     geometry: &TerminalHitTestGeometry,
-) -> nyaterm_terminal::selection::TerminalCellSide {
-    use nyaterm_terminal::selection::TerminalCellSide;
+) -> zzclawterm_terminal::selection::TerminalCellSide {
+    use zzclawterm_terminal::selection::TerminalCellSide;
 
     let cell_w = geometry.cell_w.max(1.0);
     let local_x =
@@ -201,7 +201,7 @@ pub fn terminal_gutter_metrics(
     }
 }
 
-pub fn terminal_line_number_digits(snapshot: &nyaterm_terminal::TerminalSnapshot) -> usize {
+pub fn terminal_line_number_digits(snapshot: &zzclawterm_terminal::TerminalSnapshot) -> usize {
     terminal_line_number_digits_for_end(crate::gutter::terminal_gutter_max_line_number(snapshot))
 }
 
@@ -339,8 +339,8 @@ mod tests {
         terminal_line_number_digits_for_end,
     };
     use gpui::{Point, Size, px};
-    use nyaterm_terminal::TerminalScreen;
-    use nyaterm_terminal::selection::TerminalCellSide;
+    use zzclawterm_terminal::TerminalScreen;
+    use zzclawterm_terminal::selection::TerminalCellSide;
     use std::sync::Arc;
     #[test]
     fn half_cell_hit_testing_uses_painted_origin_and_clamps_grid_edges() {

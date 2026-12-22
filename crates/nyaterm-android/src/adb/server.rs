@@ -28,7 +28,7 @@ struct ServerSlot {
 
 struct OwnedServer(
     Option<Child>,
-    Option<nyaterm_core::plugins::native::NativeLaunch>,
+    Option<zzclawterm_core::plugins::native::NativeLaunch>,
 );
 
 impl OwnedServer {
@@ -55,7 +55,7 @@ impl Drop for OwnedServer {
         let component = self.1.take();
         // Rollback and deadline expiry must not introduce an unbounded wait.
         // Keep the process handle until the OS has reaped this exact child.
-        let _ = nyaterm_core::runtime::worker::spawn("adb-server-reaper".into(), move || {
+        let _ = zzclawterm_core::runtime::worker::spawn("adb-server-reaper".into(), move || {
             let _ = child.wait();
             drop(component);
         });

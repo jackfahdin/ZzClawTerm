@@ -7,16 +7,16 @@ use futures::{
     stream::BoxStream,
 };
 use gpui::{Context, KeyDownEvent, Keystroke, Modifiers};
-use nyaterm_automation_runtime::host::{
+use zzclawterm_automation_runtime::host::{
     AutomationError, ErrorKind, Host, HostRequest, HostResponse, RunEvent, SendInput,
     SessionConnection,
 };
-use nyaterm_core::automation::{
+use zzclawterm_core::automation::{
     SessionHandle,
     stream::{OutputStreamEvent, StreamId},
 };
-use nyaterm_core::{CredentialPromptKind, SecretBytes};
-use nyaterm_store::{StoreDomain, store_request};
+use zzclawterm_core::{CredentialPromptKind, SecretBytes};
+use zzclawterm_store::{StoreDomain, store_request};
 
 use super::ownership::unavailable;
 use super::{
@@ -228,10 +228,10 @@ impl NyaTermApp {
                 }
                 if !matches!(
                     connection.config,
-                    nyaterm_core::ConnectionType::Ssh { .. }
-                        | nyaterm_core::ConnectionType::Telnet { .. }
-                        | nyaterm_core::ConnectionType::Serial { .. }
-                        | nyaterm_core::ConnectionType::LocalTerminal { .. }
+                    zzclawterm_core::ConnectionType::Ssh { .. }
+                        | zzclawterm_core::ConnectionType::Telnet { .. }
+                        | zzclawterm_core::ConnectionType::Serial { .. }
+                        | zzclawterm_core::ConnectionType::LocalTerminal { .. }
                 ) {
                     let _ = reply.send(Err(unavailable()));
                     return;
@@ -343,7 +343,7 @@ impl NyaTermApp {
                 }
             }
             HostRequest::SendKey { session, key } => {
-                use nyaterm_core::terminal_macro::MacroKey;
+                use zzclawterm_core::terminal_macro::MacroKey;
                 let key = match key.to_ascii_lowercase().replace(['_', '+'], "-").as_str() {
                     "enter" | "return" => Some(MacroKey::Enter),
                     "tab" => Some(MacroKey::Tab),

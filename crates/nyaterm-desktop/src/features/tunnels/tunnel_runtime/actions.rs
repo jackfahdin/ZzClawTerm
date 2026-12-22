@@ -2,9 +2,9 @@ use rust_i18n::t;
 
 use futures::StreamExt as _;
 use gpui::{Context, Window};
-use nyaterm_core::TunnelConfig;
-use nyaterm_store::StoreDomain;
-use nyaterm_transport::{SshTunnelConfig, SshTunnelMode};
+use zzclawterm_core::TunnelConfig;
+use zzclawterm_store::StoreDomain;
+use zzclawterm_transport::{SshTunnelConfig, SshTunnelMode};
 
 use super::helpers::network_group_label;
 use crate::features::{
@@ -44,7 +44,7 @@ impl NyaTermApp {
         let persisted = next_tunnels.clone();
         self.submit_store_request(
             0,
-            nyaterm_store::store_mutation(StoreDomain::Tunnels, move |store| {
+            zzclawterm_store::store_mutation(StoreDomain::Tunnels, move |store| {
                 store.replace_tunnels(&persisted)
             }),
             move |this, event, cx| {
@@ -98,7 +98,7 @@ impl NyaTermApp {
         let persisted = next_proxies.clone();
         self.submit_store_request(
             0,
-            nyaterm_store::store_mutation(StoreDomain::Tunnels, move |store| {
+            zzclawterm_store::store_mutation(StoreDomain::Tunnels, move |store| {
                 store.replace_proxies(&persisted)
             }),
             move |this, event, cx| {
@@ -177,7 +177,7 @@ impl NyaTermApp {
         let persisted = next_tunnels.clone();
         self.submit_store_request(
             0,
-            nyaterm_store::store_mutation(StoreDomain::Tunnels, move |store| {
+            zzclawterm_store::store_mutation(StoreDomain::Tunnels, move |store| {
                 store.replace_tunnels(&persisted)
             }),
             move |this, event, cx| {
@@ -218,7 +218,7 @@ impl NyaTermApp {
         let persisted = next_proxies.clone();
         self.submit_store_request(
             0,
-            nyaterm_store::store_mutation(StoreDomain::Tunnels, move |store| {
+            zzclawterm_store::store_mutation(StoreDomain::Tunnels, move |store| {
                 store.replace_proxies(&persisted)
             }),
             move |this, event, cx| {
@@ -489,7 +489,7 @@ impl NyaTermApp {
                 if !owned_by_batch {
                     self.notify_background_operation(
                         "tunnel-failed",
-                        nyaterm_ui::notification::NyaNotificationKind::Error,
+                        zzclawterm_ui::notification::NyaNotificationKind::Error,
                         format!("{tunnel_id}: {error}"),
                         cx,
                     );

@@ -1,9 +1,9 @@
 use gpui::{AppContext as _, Context, Task};
-use nyaterm_core::{
+use zzclawterm_core::{
     AiSettings, AppSettingsSummary, KeywordHighlightConfig, TranslationSettings,
     WorkspaceRestoreState, WorkspaceSessionState, WorkspaceUiState,
 };
-use nyaterm_store::{
+use zzclawterm_store::{
     StoreDomain, StoreEvent, StoreRequest, StoreSubmitError, StoreTask, store_request,
 };
 
@@ -20,7 +20,7 @@ struct ShutdownPersistenceSnapshot {
 }
 
 pub(crate) struct WorkspaceCloseSnapshot {
-    pub(crate) workspace_id: nyaterm_core::WorkspaceId,
+    pub(crate) workspace_id: zzclawterm_core::WorkspaceId,
     sessions: Option<WorkspaceSessionState>,
     ui: WorkspaceUiState,
 }
@@ -221,14 +221,14 @@ impl NyaTermApp {
                         }
                     }
                     hosts.retain(|host| !host.is_closed());
-                    let retained = nyaterm_windows_rdp::maintain_retired(std::time::Instant::now());
+                    let retained = zzclawterm_windows_rdp::maintain_retired(std::time::Instant::now());
                     if retained != 0 {
                         tracing::warn!(
                             count = retained,
                             "retained native RDP resources at shutdown deadline"
                         );
                     }
-                    if hosts.is_empty() && nyaterm_windows_rdp::retired_count() == 0 {
+                    if hosts.is_empty() && zzclawterm_windows_rdp::retired_count() == 0 {
                         break;
                     }
                     cx.background_executor()
@@ -344,7 +344,7 @@ impl NyaTermApp {
 
     pub(crate) fn replace_shared_snapshot(
         &self,
-        snapshot: nyaterm_store::BootstrapSnapshot,
+        snapshot: zzclawterm_store::BootstrapSnapshot,
         domain: crate::app_shell::SharedStateDomain,
         cx: &mut Context<Self>,
     ) {
@@ -362,7 +362,7 @@ impl NyaTermApp {
         }
     }
 
-    pub(in crate::features) fn store_blocking_client(&self) -> nyaterm_store::StoreBlockingClient {
+    pub(in crate::features) fn store_blocking_client(&self) -> zzclawterm_store::StoreBlockingClient {
         self.store_blocking.clone()
     }
 
@@ -503,8 +503,8 @@ mod tests {
     use std::time::Duration;
 
     use gpui::{AppContext as _, TestAppContext};
-    use nyaterm_core::test_support::TestTempDir;
-    use nyaterm_core::{AiAgentKind, AiMode};
+    use zzclawterm_core::test_support::TestTempDir;
+    use zzclawterm_core::{AiAgentKind, AiMode};
 
     use crate::features::test_support::app_with_visible_local_session;
 
@@ -513,12 +513,12 @@ mod tests {
         cx: &mut TestAppContext,
     ) {
         use crate::models::{BottomPanelMode, NavItem};
-        use nyaterm_core::models::workspace_layout::{
+        use zzclawterm_core::models::workspace_layout::{
             BaseLayoutMode, WorkspaceLayoutProfiles, WorkspacePanelLayout,
         };
         use serde_json::json;
 
-        let directory = TestTempDir::new("nyaterm-focus-layout-future-save");
+        let directory = TestTempDir::new("zzclawterm-focus-layout-future-save");
         let app = app_with_visible_local_session(cx, directory.path(), "focus-future");
         let mut unknown_mode = serde_json::to_value(WorkspaceLayoutProfiles::default()).unwrap();
         unknown_mode["active_mode"] = json!("future_mode");
@@ -560,14 +560,14 @@ mod tests {
 
     #[gpui::test]
     fn workspace_shutdown_cancels_agents_in_inactive_terminal_scopes(cx: &mut TestAppContext) {
-        let directory = TestTempDir::new("nyaterm-workspace-agent-shutdown");
+        let directory = TestTempDir::new("zzclawterm-workspace-agent-shutdown");
         let app = app_with_visible_local_session(cx, directory.path(), "agent-shutdown");
         let launches = cx.update_entity(&app, |app, _| {
             let mut launches = Vec::new();
             for (scope, kind) in [
                 ("terminal:claude", AiAgentKind::ClaudeCode),
                 ("terminal:codex", AiAgentKind::Codex),
-                ("unbound:", AiAgentKind::Nyaterm),
+                ("unbound:", AiAgentKind::ZzClawTerm),
             ] {
                 app.ai.switch_visible_scope(scope);
                 app.ai.set_chat_run_mode(AiMode::Agent, kind);
@@ -601,7 +601,7 @@ mod tests {
     fn workspace_shutdown_keeps_gpui_updates_responsive_while_a_request_finishes(
         cx: &mut TestAppContext,
     ) {
-        let directory = TestTempDir::new("nyaterm-workspace-worker-shutdown");
+        let directory = TestTempDir::new("zzclawterm-workspace-worker-shutdown");
         let app = app_with_visible_local_session(cx, directory.path(), "shutdown-fixture");
         let (started_tx, started_rx) = mpsc::channel();
         let (release_tx, release_rx) = mpsc::channel();

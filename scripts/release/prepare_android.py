@@ -226,7 +226,7 @@ def prepare_adb(target: str) -> Path:
 
 def prepare_scrcpy() -> Path:
     package = download(METADATA["scrcpy"], "scrcpy-server-v5.0.1")
-    output = ROOT / "crates" / "nyaterm-android" / "assets"
+    output = ROOT / "crates" / "zzclawterm-android" / "assets"
     output.mkdir(parents=True, exist_ok=True)
     shutil.copy2(package, output / "scrcpy-server-v5.0.1")
     return output

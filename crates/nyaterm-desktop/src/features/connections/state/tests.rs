@@ -39,12 +39,12 @@ use crate::models::{
     NetworkProxyEditorState, NetworkTab, NetworkTunnelEditorField, NetworkTunnelEditorState,
 };
 use gpui::{AppContext as _, TestAppContext};
-use nyaterm_core::{
+use zzclawterm_core::{
     AiExecutionProfile, AppRuntime, ConnectionRecordingSettings, ConnectionType, Group,
     RecordingMode, RecordingRotationPolicy, RuntimeMode, SavedConnection, SshAgentEndpoint,
     SshAgentForwardingPolicy, SshProfile, SshTerminalType, uuid,
 };
-use nyaterm_ui::ChildWindowSlot;
+use zzclawterm_ui::ChildWindowSlot;
 use std::path::PathBuf;
 
 #[test]
@@ -1087,7 +1087,7 @@ fn enabling_allow_all_agent_forwarding_requires_fresh_confirmation() {
         android_unsupported: false,
         android_screen: Default::default(),
         agent_allow_all_confirmed: true,
-        agent_forwarding_config: nyaterm_core::SshAgentForwardingConfig {
+        agent_forwarding_config: zzclawterm_core::SshAgentForwardingConfig {
             enabled: false,
             policy: SshAgentForwardingPolicy::All,
             ..Default::default()
@@ -1164,7 +1164,7 @@ fn ssh_profile_selection_preserves_explicit_terminal_type() {
     let editor = draft.expect("editor remains open");
     assert_eq!(editor.terminal_type, None);
     assert_eq!(
-        nyaterm_core::resolve_ssh_terminal_type(editor.ssh_profile, editor.terminal_type),
+        zzclawterm_core::resolve_ssh_terminal_type(editor.ssh_profile, editor.terminal_type),
         SshTerminalType::Vt100
     );
 }
@@ -1186,7 +1186,7 @@ fn ssh_algorithm_mode_fills_only_empty_custom_lists_and_clears_presets() {
         Some("custom".to_string()),
     ));
     let editor = draft.as_ref().expect("editor remains open");
-    let defaults = &nyaterm_transport::supported_ssh_algorithms().compatible;
+    let defaults = &zzclawterm_transport::supported_ssh_algorithms().compatible;
     assert_eq!(editor.ssh_algorithm_kex, ["future-kex"]);
     assert_eq!(editor.ssh_algorithm_ciphers, defaults.ciphers);
     assert_eq!(editor.ssh_algorithm_macs, defaults.macs);
@@ -1207,7 +1207,7 @@ fn ssh_algorithm_mode_fills_only_empty_custom_lists_and_clears_presets() {
 
 #[test]
 fn ssh_algorithm_custom_edits_preserve_unknown_values_and_order() {
-    let defaults = &nyaterm_transport::supported_ssh_algorithms().compatible;
+    let defaults = &zzclawterm_transport::supported_ssh_algorithms().compatible;
     let first = defaults.kex[0].clone();
     let second = defaults.kex[1].clone();
     let mut draft = Some(ConnectionEditorState {
@@ -1802,7 +1802,7 @@ fn stored_password_placeholder_is_fixed_and_disappears_when_deleted_or_replaced(
 #[test]
 fn connection_password_removal_survives_submission_and_can_be_replaced() {
     use crate::models::ConnectionPasswordEdit;
-    use nyaterm_ui::NyaInputEvent;
+    use zzclawterm_ui::NyaInputEvent;
 
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
@@ -2365,7 +2365,7 @@ fn cache_test_app(cx: &mut TestAppContext) -> gpui::Entity<NyaTermApp> {
 
 #[test]
 fn asset_snapshots_reuse_records_and_invalidate_for_catalog_and_view_changes() {
-    use nyaterm_core::assets::{AssetDisplayLabels, AssetFilterKey, AssetRecord, AssetSortKey};
+    use zzclawterm_core::assets::{AssetDisplayLabels, AssetFilterKey, AssetRecord, AssetSortKey};
     use std::sync::Arc;
 
     fn records(
@@ -2396,7 +2396,7 @@ fn asset_snapshots_reuse_records_and_invalidate_for_catalog_and_view_changes() {
         assert!(!Arc::ptr_eq(&first, &sorted));
         assert_eq!(sorted[0].connection.name, "Child");
         app.start_workspace.search_field().update(cx, |_, cx| {
-            cx.emit(nyaterm_ui::NyaInputEvent::Changed("Child".to_string()));
+            cx.emit(zzclawterm_ui::NyaInputEvent::Changed("Child".to_string()));
         });
     });
     cx.update_entity(&app, |app, _| {
@@ -2456,7 +2456,7 @@ fn unique_test_dir(label: &str) -> PathBuf {
     // A uuid rather than a clock reading: these tests run in parallel and
     // Windows' ~15ms clock granularity lets a nanosecond timestamp repeat, which
     // would share one config dir and so one settings database.
-    std::env::temp_dir().join(format!("nyaterm-{label}-{}-{}", std::process::id(), uuid()))
+    std::env::temp_dir().join(format!("zzclawterm-{label}-{}-{}", std::process::id(), uuid()))
 }
 
 fn saved_connection(
@@ -2569,7 +2569,7 @@ fn connection_editor_state_with_secret_draft() -> ConnectionEditorState {
         password_source: ConnectionEditorPasswordSource::Direct,
         password_id: None,
         account_id: None,
-        username_source: nyaterm_core::ConnectionUsernameSource::Connection,
+        username_source: zzclawterm_core::ConnectionUsernameSource::Connection,
         password_source_touched: false,
         password_source_demoted: false,
         password_edit: crate::models::ConnectionPasswordEdit::Replace,
@@ -2633,7 +2633,7 @@ fn connection_editor_state_with_secret_draft() -> ConnectionEditorState {
         telnet_auto_login_enabled: true,
         telnet_auto_login_send_wake_enter: true,
         telnet_keep_alive_interval_secs:
-            nyaterm_core::models::connection::DEFAULT_TELNET_KEEP_ALIVE_INTERVAL_SECS.to_string(),
+            zzclawterm_core::models::connection::DEFAULT_TELNET_KEEP_ALIVE_INTERVAL_SECS.to_string(),
         telnet_auto_login_timeout_ms: "60000".to_string(),
         telnet_auto_login_username_prompt_regex: String::new(),
         telnet_auto_login_password_prompt_regex: String::new(),
@@ -2721,7 +2721,7 @@ fn selecting_an_account_uses_its_password_and_unlink_restores_the_local_draft() 
     let app = cache_test_app(&mut cx);
     cx.update_entity(&app, |app, cx| {
         let accounts = vec![
-            nyaterm_core::SavedPassword {
+            zzclawterm_core::SavedPassword {
                 id: "with-password".into(),
                 name: "Ops".into(),
                 username: "deploy".into(),
@@ -2729,7 +2729,7 @@ fn selecting_an_account_uses_its_password_and_unlink_restores_the_local_draft() 
                 has_password: true,
                 sort_order: 0,
             },
-            nyaterm_core::SavedPassword {
+            zzclawterm_core::SavedPassword {
                 id: "username-only".into(),
                 name: "Identity".into(),
                 username: "admin".into(),
@@ -2753,7 +2753,7 @@ fn selecting_an_account_uses_its_password_and_unlink_restores_the_local_draft() 
         assert_eq!(draft.username, "root");
         assert_eq!(
             draft.username_source,
-            nyaterm_core::ConnectionUsernameSource::Account
+            zzclawterm_core::ConnectionUsernameSource::Account
         );
         assert_eq!(draft.password_source, ConnectionEditorPasswordSource::Saved);
         assert!(draft.password_source_touched);
@@ -2764,7 +2764,7 @@ fn selecting_an_account_uses_its_password_and_unlink_restores_the_local_draft() 
         assert_eq!(draft.username, "deploy");
         assert_eq!(
             draft.username_source,
-            nyaterm_core::ConnectionUsernameSource::Connection
+            zzclawterm_core::ConnectionUsernameSource::Connection
         );
         app.set_connection_editor_select_value(
             ConnectionEditorSelect::Account,
@@ -2781,7 +2781,7 @@ fn selecting_an_account_uses_its_password_and_unlink_restores_the_local_draft() 
         assert!(!draft.password_source_demoted);
         assert_eq!(
             draft.username_source,
-            nyaterm_core::ConnectionUsernameSource::Account
+            zzclawterm_core::ConnectionUsernameSource::Account
         );
         app.connection_state
             .set_editor_password_source(ConnectionEditorPasswordSource::Direct);
@@ -2798,7 +2798,7 @@ fn selecting_an_account_uses_its_password_and_unlink_restores_the_local_draft() 
         assert_eq!(draft.username, "deploy");
         assert_eq!(
             draft.username_source,
-            nyaterm_core::ConnectionUsernameSource::Connection
+            zzclawterm_core::ConnectionUsernameSource::Connection
         );
         app.set_connection_editor_select_value(ConnectionEditorSelect::Account, None, cx);
         let draft = app.connection_state.active_editor_draft().unwrap();
@@ -2806,7 +2806,7 @@ fn selecting_an_account_uses_its_password_and_unlink_restores_the_local_draft() 
         assert_eq!(draft.username, "deploy");
         assert_eq!(
             draft.username_source,
-            nyaterm_core::ConnectionUsernameSource::Connection
+            zzclawterm_core::ConnectionUsernameSource::Connection
         );
         assert_eq!(draft.password.expose_secret(), "draft-secret");
     });
@@ -2821,7 +2821,7 @@ fn account_dropdown_selection_reaches_the_connection_editor() {
         app.security.replace_catalog(
             Vec::new(),
             Vec::new(),
-            vec![nyaterm_core::SavedPassword {
+            vec![zzclawterm_core::SavedPassword {
                 id: "with-password".into(),
                 name: "Ops".into(),
                 username: "deploy".into(),
@@ -2895,7 +2895,7 @@ fn rdp_graphics_switch_preserves_display_settings_and_saved_request() {
     let enabled = draft.as_ref().unwrap().rdp_display.clone();
     assert!(enabled.graphics_pipeline);
     let saved = serde_json::to_value(&enabled).unwrap();
-    let loaded: nyaterm_core::RdpDisplaySettings = serde_json::from_value(saved).unwrap();
+    let loaded: zzclawterm_core::RdpDisplaySettings = serde_json::from_value(saved).unwrap();
     assert_eq!(loaded, enabled);
     assert!(toggle_connection_editor_flag(
         &mut draft,
@@ -3030,11 +3030,11 @@ fn existing_windows_backend_is_retained_until_user_explicitly_changes_it() {
 fn editing_the_username_while_an_account_is_selected_keeps_it_on_the_connection() {
     let mut draft = connection_editor_state_with_secret_draft();
     draft.account_id = Some("ops".into());
-    draft.username_source = nyaterm_core::ConnectionUsernameSource::Account;
+    draft.username_source = zzclawterm_core::ConnectionUsernameSource::Account;
     set_connection_editor_field_text(&mut draft, ConnectionEditorField::Username, "root".into());
     assert_eq!(
         draft.username_source,
-        nyaterm_core::ConnectionUsernameSource::Account
+        zzclawterm_core::ConnectionUsernameSource::Account
     );
     set_connection_editor_field_text(
         &mut draft,
@@ -3044,7 +3044,7 @@ fn editing_the_username_while_an_account_is_selected_keeps_it_on_the_connection(
     assert_eq!(draft.username, "service");
     assert_eq!(
         draft.username_source,
-        nyaterm_core::ConnectionUsernameSource::Connection
+        zzclawterm_core::ConnectionUsernameSource::Connection
     );
 }
 
@@ -3383,7 +3383,7 @@ fn android_selects_update_draft_without_resetting_other_screen_settings() {
         assert!(screen.power_on);
         assert_eq!(
             screen.capture_orientation,
-            nyaterm_core::models::android::CaptureOrientation::Degrees90
+            zzclawterm_core::models::android::CaptureOrientation::Degrees90
         );
         assert_eq!(screen.max_size, 1920);
         assert_eq!(screen.bit_rate, 12_000_000);

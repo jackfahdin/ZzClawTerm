@@ -4,13 +4,13 @@ use std::process::{Child, ChildStdin, Command, ExitStatus, Stdio};
 use std::sync::mpsc::{self, Receiver};
 use std::time::{Duration, Instant};
 
-use nyaterm_native_protocol::spice::settings::{SpiceEndpoint, SpiceSettings};
-use nyaterm_remote_desktop::spice::ipc::{decode_control, encode_control};
-use nyaterm_remote_desktop::spice::protocol::{
+use zzclawterm_native_protocol::spice::settings::{SpiceEndpoint, SpiceSettings};
+use zzclawterm_remote_desktop::spice::ipc::{decode_control, encode_control};
+use zzclawterm_remote_desktop::spice::protocol::{
     SPICE_PROTOCOL_VERSION, SpiceControl, SpiceCredentialLifetime, SpiceErrorKind,
     SpiceSessionConfig, SpiceSessionState,
 };
-use nyaterm_remote_desktop::{read_packet, write_packet};
+use zzclawterm_remote_desktop::{read_packet, write_packet};
 
 struct Helper {
     child: Child,
@@ -26,7 +26,7 @@ impl Helper {
         if !native {
             command.env(
                 "NYATERM_SPICE_RUNTIME",
-                std::env::temp_dir().join("nyaterm-missing-spice-runtime"),
+                std::env::temp_dir().join("zzclawterm-missing-spice-runtime"),
             );
         }
         let mut child = command
@@ -267,10 +267,10 @@ fn native_connect_stall_still_accepts_ping_and_cancellation() {
 #[test]
 #[ignore = "requires independently built native helper"]
 fn session_creation_rolls_back_every_worker_start_failure() {
-    use nyaterm_remote_desktop::spice::session::SpiceSessionManager;
+    use zzclawterm_remote_desktop::spice::session::SpiceSessionManager;
     for stage in 0..7 {
         let manager = SpiceSessionManager::with_presentation_pipeline();
-        let _failure = nyaterm_core::runtime::worker::fail_after(stage);
+        let _failure = zzclawterm_core::runtime::worker::fail_after(stage);
         let started = Instant::now();
         assert!(
             manager
@@ -294,7 +294,7 @@ fn session_creation_rolls_back_every_worker_start_failure() {
 #[ignore = "requires independently built native helper"]
 #[cfg(feature = "test-support")]
 fn spice_shutdown_waits_for_detached_helpers_and_rejects_new_generations() {
-    use nyaterm_remote_desktop::spice::session::SpiceSessionManager;
+    use zzclawterm_remote_desktop::spice::session::SpiceSessionManager;
     let manager = SpiceSessionManager::with_presentation_pipeline();
     let helper = std::path::PathBuf::from(
         std::env::var("NYATERM_SPICE_FIXTURE").expect("set the independent fixture executable"),
@@ -320,7 +320,7 @@ fn spice_shutdown_waits_for_detached_helpers_and_rejects_new_generations() {
 #[test]
 #[ignore = "requires independently built native helper"]
 fn manager_reports_a_helper_failure_and_reaps_on_shutdown() {
-    use nyaterm_remote_desktop::spice::session::{SpiceEvent, SpiceSessionManager};
+    use zzclawterm_remote_desktop::spice::session::{SpiceEvent, SpiceSessionManager};
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let port = listener.local_addr().unwrap().port();
     drop(listener);
@@ -360,7 +360,7 @@ fn manager_reports_a_helper_failure_and_reaps_on_shutdown() {
 #[ignore = "requires independently built native helper"]
 #[cfg(feature = "test-support")]
 fn supervisor_reports_crash_and_kills_a_hung_helper() {
-    use nyaterm_remote_desktop::spice::session::{SpiceEvent, SpiceSessionManager};
+    use zzclawterm_remote_desktop::spice::session::{SpiceEvent, SpiceSessionManager};
     for mode in ["crash", "hang"] {
         let directory =
             std::env::temp_dir().join(format!("spice-lifecycle-{}", uuid::Uuid::new_v4()));

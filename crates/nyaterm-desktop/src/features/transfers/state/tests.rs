@@ -12,15 +12,15 @@ use crate::models::{
 };
 use futures::channel::mpsc::unbounded;
 use gpui::{ScrollHandle, ScrollStrategy, TestAppContext, UniformListScrollHandle, point, px};
-use nyaterm_files::file_browser::listing::FileBrowserSortColumn;
-use nyaterm_files::remote_file::{
+use zzclawterm_files::file_browser::listing::FileBrowserSortColumn;
+use zzclawterm_files::remote_file::{
     RemoteTextDocument, RemoteTextGeneration, RemoteTextMetadata, RemoteTextRevision,
     RemoteTextWriteResult,
 };
-use nyaterm_files::sftp::{
+use zzclawterm_files::sftp::{
     SftpFileEntry, SftpFileProperties, SftpFileType, SftpTransferControl, SftpWriteTextResult,
 };
-use nyaterm_files::sftp_transfer_types::{
+use zzclawterm_files::sftp_transfer_types::{
     SftpDuplicatePolicy, SftpPathTransferOptions, SftpTransferOptions,
 };
 use std::collections::{HashSet, VecDeque};
@@ -167,8 +167,8 @@ fn bulk_executor_is_lazy_and_shutdown_wakes_paused_transfers() {
 
 #[test]
 fn inactive_delete_invalidates_cached_directory_until_its_session_is_restored() {
-    use nyaterm_files::file_browser::FileBrowserBackendKind;
-    use nyaterm_files::sftp::RemoteFilePath;
+    use zzclawterm_files::file_browser::FileBrowserBackendKind;
+    use zzclawterm_files::sftp::RemoteFilePath;
 
     let cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
@@ -664,7 +664,7 @@ fn browser_session_restore_preserves_the_raw_directory_token() {
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let mut transfer = transfer_state(&cx);
     let remote =
-        nyaterm_files::sftp::RemoteFilePath::from_raw("/srv/non-utf8-?", b"/srv/non-utf8-\xff");
+        zzclawterm_files::sftp::RemoteFilePath::from_raw("/srv/non-utf8-?", b"/srv/non-utf8-\xff");
     transfer.store_browser_session_cache(
         "session-a".to_string(),
         TransferBrowserSessionCacheState {
@@ -784,7 +784,7 @@ fn browser_navigation_and_filters_reset_horizontal_scroll() {
         .horizontal_scroll
         .set_offset(point(px(-24.), px(0.)));
     transfer
-        .toggle_browser_sort(nyaterm_files::file_browser::listing::FileBrowserSortColumn::Modified);
+        .toggle_browser_sort(zzclawterm_files::file_browser::listing::FileBrowserSortColumn::Modified);
     assert_eq!(transfer.browser.horizontal_scroll.offset().x, px(0.));
 
     transfer
@@ -1033,7 +1033,7 @@ fn external_sync_prompt(session_id: Option<&str>, job_id: &str) -> TransferExter
 fn editor_tab(session_id: &str, remote_path: &str) -> TransferEditorState {
     TransferEditorState {
         encoding: Default::default(),
-        display: nyaterm_core::InternalEditorDisplay::Window,
+        display: zzclawterm_core::InternalEditorDisplay::Window,
         id: TransferEditorState::tab_id(Some(session_id), remote_path),
         session_id: Some(session_id.to_string()),
         remote_path: remote_path.to_string(),
@@ -1153,7 +1153,7 @@ fn transfer_job_retry_keeps_the_original_policy_and_releases_it_after_success() 
 
 #[test]
 fn restarted_upload_retains_its_new_conflict_policy_and_target_lock_for_later_retries() {
-    use nyaterm_files::sftp_transfer_types::{
+    use zzclawterm_files::sftp_transfer_types::{
         SftpDuplicateDecision, SftpDuplicateRequest, SftpDuplicateResolver,
     };
 
@@ -1174,7 +1174,7 @@ fn restarted_upload_retains_its_new_conflict_policy_and_target_lock_for_later_re
         transfer.bind_transfer_job_path_options("upload", SftpPathTransferOptions::default());
     let lock = Arc::new(std::sync::Mutex::new(()));
     transfer.bind_upload_target_lock("upload", lock.clone());
-    let service = nyaterm_files::file_browser::FileBrowserService::local();
+    let service = zzclawterm_files::file_browser::FileBrowserService::local();
     transfer.bind_transfer_job_source("upload", &service);
     let restarted = transfer.restart_upload_path_options(
         "upload",
@@ -1671,7 +1671,7 @@ fn transfer_properties_ignore_stale_results_and_close_for_the_owner_session() {
 fn sidebar_property_results_cannot_overwrite_a_manager_dialog_for_the_same_session_and_path() {
     use crate::features::file_manager::properties::FileManagerPropertiesTarget;
     use crate::features::file_manager::{PaneEndpoint, PaneId};
-    use nyaterm_files::sftp::RemoteFilePath;
+    use zzclawterm_files::sftp::RemoteFilePath;
 
     let cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
@@ -2064,7 +2064,7 @@ fn transfer_editor_keeps_warning_visible_after_successful_save() {
         TransferEditorCloseAfterSave::Ready(tab_id.clone())
     );
     assert!(transfer.begin_editor_tab_save(&tab_id));
-    let backup_path = "/srv/a.txt.nyaterm-backup-1".to_string();
+    let backup_path = "/srv/a.txt.zzclawterm-backup-1".to_string();
     let revision = RemoteTextRevision::from_bytes(
         b"local edit",
         RemoteTextMetadata {
@@ -2100,7 +2100,7 @@ fn preview_tab(session_id: &str, remote_path: &str) -> crate::models::TransferPr
         text_encoding: Default::default(),
         id: crate::models::TransferPreviewState::tab_id_for_remote_path(
             Some(session_id),
-            &nyaterm_files::sftp::RemoteFilePath::new(remote_path),
+            &zzclawterm_files::sftp::RemoteFilePath::new(remote_path),
         ),
         session_id: Some(session_id.to_string()),
         remote_path: remote_path.to_string(),
@@ -2112,7 +2112,7 @@ fn preview_tab(session_id: &str, remote_path: &str) -> crate::models::TransferPr
             .to_string(),
         size: None,
         modified_at: None,
-        category: nyaterm_core::PreviewCategory::Text,
+        category: zzclawterm_core::PreviewCategory::Text,
         generation: RemoteTextGeneration::next(),
         content: crate::models::PreviewContent::Loading,
         viewport: crate::models::PreviewViewport::default(),
@@ -2123,8 +2123,8 @@ fn preview_tab(session_id: &str, remote_path: &str) -> crate::models::TransferPr
 fn delimited_preview_actions_update_only_the_active_decoded_table() {
     use crate::features::transfers::preview::decode::decode_text_content;
     use crate::models::PreviewContent;
-    use nyaterm_core::PreviewCategory;
-    use nyaterm_preview::delimited::DelimitedSort;
+    use zzclawterm_core::PreviewCategory;
+    use zzclawterm_preview::delimited::DelimitedSort;
 
     let cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
@@ -2316,7 +2316,7 @@ fn preview_pdf_navigation_requests_pages_and_applies_under_generation() {
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let mut transfer = transfer_state(&cx);
     let mut tab = preview_tab("session", "/doc.pdf");
-    tab.category = nyaterm_core::PreviewCategory::Pdf;
+    tab.category = zzclawterm_core::PreviewCategory::Pdf;
     tab.content = crate::models::PreviewContent::Pdf(crate::models::PreviewPdfDocument::new(
         Arc::new(Vec::new()),
         5,
@@ -2371,14 +2371,14 @@ fn promised_retry_keeps_original_source_and_execution_contract_until_released() 
     let cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let mut transfer = transfer_state(&cx);
-    let source = std::sync::Arc::new(nyaterm_files::remote_file::RemoteFileService::new(
-        nyaterm_transport::SshSessionConfig::default(),
+    let source = std::sync::Arc::new(zzclawterm_files::remote_file::RemoteFileService::new(
+        zzclawterm_transport::SshSessionConfig::default(),
     ));
     transfer.bind_promised_download(
         "promise",
         SftpPathTransferOptions::for_promised_download(
             SftpTransferOptions::default().with_max_retries(2),
-            nyaterm_files::sftp::SftpFileType::Directory,
+            zzclawterm_files::sftp::SftpFileType::Directory,
         ),
         std::sync::Arc::downgrade(&source),
     );
@@ -2394,7 +2394,7 @@ fn promised_retry_keeps_original_source_and_execution_contract_until_released() 
     assert_eq!(retry.duplicate_policy(), SftpDuplicatePolicy::Skip);
     assert_eq!(retry.transfer_options().max_retries(), 2);
     let saved = transfer.promised_download_source("promise").unwrap();
-    let nyaterm_files::file_browser::WeakFileBrowserService::Remote(saved) = saved else {
+    let zzclawterm_files::file_browser::WeakFileBrowserService::Remote(saved) = saved else {
         panic!("wrong source backend")
     };
     assert!(std::sync::Weak::ptr_eq(
@@ -2419,7 +2419,7 @@ fn file_operation_context_retains_both_sessions_and_migrates_retry_identity() {
         FileOperationContext, FileOperationEndpoint, FileOperationRequest, FileTransferIntent,
         FileTransferOperation,
     };
-    use nyaterm_files::sftp::RemoteFilePath;
+    use zzclawterm_files::sftp::RemoteFilePath;
     let cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let mut state = transfer_state(&cx);
@@ -2487,7 +2487,7 @@ fn metadata_file_operations_are_excluded_from_shared_pause() {
         FileMutation, FileMutationIntent, FileOperationContext, FileOperationEndpoint,
         FileOperationRequest,
     };
-    use nyaterm_files::sftp::RemoteFilePath;
+    use zzclawterm_files::sftp::RemoteFilePath;
     let cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let mut state = transfer_state(&cx);

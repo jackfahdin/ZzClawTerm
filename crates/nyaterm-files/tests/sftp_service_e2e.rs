@@ -1,9 +1,9 @@
-use nyaterm_files::sftp::{SftpFileType, SftpService, SftpTransferControl, SftpWriteTextResult};
-use nyaterm_files::sftp_transfer_types::{
+use zzclawterm_files::sftp::{SftpFileType, SftpService, SftpTransferControl, SftpWriteTextResult};
+use zzclawterm_files::sftp_transfer_types::{
     SftpDuplicateDecision, SftpDuplicatePolicy, SftpDuplicateRequest, SftpDuplicateResolver,
     SftpPathTransferOptions, SftpTransferOptions,
 };
-use nyaterm_transport::{
+use zzclawterm_transport::{
     SftpSettings, SshCredentialProvider, SshHostKey, SshHostKeyDecision, SshHostKeyVerifier,
     SshOtpProvider, SshSessionConfig,
 };
@@ -56,7 +56,7 @@ fn test_config() -> SshSessionConfig {
             .is_none()
             .then(|| required_env("NYATERM_TEST_SFTP_PASSWORD").into()),
         key_auth: env::var_os("NYATERM_TEST_SFTP_PRIVATE_KEY_FILE").map(|path| {
-            nyaterm_transport::SshKeyAuthConfig {
+            zzclawterm_transport::SshKeyAuthConfig {
                 key_data: fs::read_to_string(path).unwrap().into(),
                 passphrase: env::var_os("NYATERM_TEST_SFTP_KEY_PASSWORD_FILE")
                     .map(|path| fs::read_to_string(path).unwrap().into()),
@@ -85,9 +85,9 @@ fn test_config() -> SshSessionConfig {
         x11_connection: None,
         encoding: "UTF-8".to_string(),
         ssh_algorithms: env::var_os("NYATERM_TEST_SFTP_GM").map(|_| {
-            let gm = &nyaterm_transport::supported_ssh_algorithms().gm;
-            nyaterm_transport::SshAlgorithmPreferences {
-                mode: nyaterm_transport::SshAlgorithmMode::Custom,
+            let gm = &zzclawterm_transport::supported_ssh_algorithms().gm;
+            zzclawterm_transport::SshAlgorithmPreferences {
+                mode: zzclawterm_transport::SshAlgorithmMode::Custom,
                 kex: gm.kex.clone(),
                 ciphers: env::var("NYATERM_TEST_SFTP_GM_CIPHER")
                     .map(|cipher| vec![cipher])
@@ -121,12 +121,12 @@ fn sftp_service_round_trips_file_manager_operations() -> anyhow::Result<()> {
         .trim_end_matches('/')
         .to_string();
     let unique = SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos();
-    let remote_dir = format!("{root}/nyaterm-e2e-{}-{unique}", std::process::id());
+    let remote_dir = format!("{root}/zzclawterm-e2e-{}-{unique}", std::process::id());
     let remote_file = format!("{remote_dir}/file2.txt");
     let renamed_file = format!("{remote_dir}/file10.txt");
     let uploaded_file = format!("{remote_dir}/uploaded.txt");
     let local_dir =
-        nyaterm_core::test_support::TestTempDir::new(&format!("nyaterm-sftp-e2e-{unique}"));
+        zzclawterm_core::test_support::TestTempDir::new(&format!("zzclawterm-sftp-e2e-{unique}"));
     let local_source = local_dir.join("source.txt");
     let local_download = local_dir.join("download.txt");
 
@@ -228,9 +228,9 @@ fn sftp_service_round_trips_file_manager_operations() -> anyhow::Result<()> {
 #[test]
 #[ignore = "requires NYATERM_TEST_SFTP_* variables and a disposable SFTP directory"]
 fn shared_copy_engine_preserves_raw_targets_across_source_combinations() -> anyhow::Result<()> {
-    use nyaterm_files::file_browser::FileBrowserService;
-    use nyaterm_files::remote_file::{FileCopyRequest, RemoteFileService};
-    use nyaterm_files::sftp::RemoteFilePath;
+    use zzclawterm_files::file_browser::FileBrowserService;
+    use zzclawterm_files::remote_file::{FileCopyRequest, RemoteFileService};
+    use zzclawterm_files::sftp::RemoteFilePath;
     let config = test_config();
     let origin = FileBrowserService::remote(RemoteFileService::new(config.clone()));
     let other_session = FileBrowserService::remote(RemoteFileService::new(config));
@@ -238,11 +238,11 @@ fn shared_copy_engine_preserves_raw_targets_across_source_combinations() -> anyh
         .trim_end_matches('/')
         .to_string();
     let remote_root = RemoteFilePath::new(format!(
-        "{root}/nyaterm-copy-matrix-{}-{}",
+        "{root}/zzclawterm-copy-matrix-{}-{}",
         std::process::id(),
         SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos()
     ));
-    let local = nyaterm_core::test_support::TestTempDir::new("nyaterm-sftp-copy-matrix");
+    let local = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-sftp-copy-matrix");
     fs::create_dir_all(local.join("source/目录"))?;
     fs::write(local.join("source/目录/文件.txt"), b"payload")?;
     let local_service = FileBrowserService::local();
@@ -283,12 +283,12 @@ fn shared_copy_engine_preserves_raw_targets_across_source_combinations() -> anyh
             .into_iter()
             .find(|entry| entry.name == "other-session")
             .expect("copied directory exists");
-        nyaterm_files::operations::execute_file_operation(
-            nyaterm_files::operations::FileOperationRequest::Transfer(
-                nyaterm_files::operations::FileTransferRequest {
+        zzclawterm_files::operations::execute_file_operation(
+            zzclawterm_files::operations::FileOperationRequest::Transfer(
+                zzclawterm_files::operations::FileTransferRequest {
                     entry: source_entry,
                     target_directory: RemoteFilePath::new(operation_target.to_string_lossy()),
-                    operation: nyaterm_files::operations::FileTransferOperation::Copy,
+                    operation: zzclawterm_files::operations::FileTransferOperation::Copy,
                     same_endpoint: false,
                 },
             ),

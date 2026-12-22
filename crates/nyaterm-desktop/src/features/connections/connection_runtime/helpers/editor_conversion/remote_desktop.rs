@@ -3,8 +3,8 @@ use super::super::validation::parse_port;
 use crate::models::ConnectionEditorPasswordSource;
 use crate::models::ConnectionEditorState;
 use crate::models::ConnectionKindTab;
-use nyaterm_core::ConnectionType;
-use nyaterm_core::models::connection::validation;
+use zzclawterm_core::ConnectionType;
+use zzclawterm_core::models::connection::validation;
 
 pub(super) fn restore(editor: &mut ConnectionEditorState, config: ConnectionType) {
     match config {

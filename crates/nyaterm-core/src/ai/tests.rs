@@ -297,10 +297,10 @@ fn user_agent_and_deepseek_mapping_match_legacy() {
         effective_ai_request_user_agent(&settings),
         AI_REQUEST_USER_AGENT_DEFAULT
     );
-    settings.request_user_agent = "nyaterm-test/1.0".to_string();
+    settings.request_user_agent = "zzclawterm-test/1.0".to_string();
     assert_eq!(
         effective_ai_request_user_agent(&settings),
-        "nyaterm-test/1.0"
+        "zzclawterm-test/1.0"
     );
 
     assert_eq!(

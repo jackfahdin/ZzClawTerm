@@ -237,20 +237,20 @@ NyaTerm.exe --local --shell="C:\Program Files\Git\bin\bash.exe"
 
 Under **Settings → Terminal → General → Local terminal**, choose a default shell or enter an executable path. You can supply arguments such as `-NoLogo` or `-d Ubuntu`. Clear the path and arguments to restore the system default. These settings apply to new local terminals and restored tabs without a saved connection. They stay on this device and are included in full backups. Saved connections retain their own settings.
 
-Use `--shell PROGRAM` or `--shell=PROGRAM` once with `--local` to override both the default shell and its arguments for one session. Supply only a program name or path. For example, on Linux or macOS, run `nyaterm --local --shell /bin/zsh --cwd "/home/user/My Projects"`. The override works when reusing a running window. The `nyaterm://connect/local` URL accepts only `cwd`.
+Use `--shell PROGRAM` or `--shell=PROGRAM` once with `--local` to override both the default shell and its arguments for one session. Supply only a program name or path. For example, on Linux or macOS, run `zzclawterm --local --shell /bin/zsh --cwd "/home/user/My Projects"`. The override works when reusing a running window. The `zzclawterm://connect/local` URL accepts only `cwd`.
 
 When the process is not running, a normal launch restores the workspace windows in the saved list. `--new-window` restores them and creates one additional active window. A fresh installation with no saved workspaces opens only one window. The session-tab restoration setting does not control independent workspace window restoration.
 
-Stable installers declare the `nyaterm`, `ssh`, and `telnet` protocols. Preview installers declare only `nyaterm-preview`. Your OS may ask you to choose a default handler. Uninstall removes a registration only while it still points to that installation. Portable packages do not register protocols automatically.
+Stable installers declare the `zzclawterm`, `ssh`, and `telnet` protocols. Preview installers declare only `zzclawterm-preview`. Your OS may ask you to choose a default handler. Uninstall removes a registration only while it still points to that installation. Portable packages do not register protocols automatically.
 
-Supported examples (replace the custom prefix with `nyaterm-preview://` for Preview):
+Supported examples (replace the custom prefix with `zzclawterm-preview://` for Preview):
 
 - `ssh://user@host:port?mode=terminal`
 - `ssh://user:password@host:port?mode=sftp`
 - `telnet://host:port`
-- `nyaterm://connect/ssh?host=host&port=22&username=user&mode=standard`
-- `nyaterm://connect/telnet?host=host&port=23`
-- `nyaterm://connect/local?cwd=C%3A%5CMy%20Projects`
+- `zzclawterm://connect/ssh?host=host&port=22&username=user&mode=standard`
+- `zzclawterm://connect/telnet?host=host&port=23`
+- `zzclawterm://connect/local?cwd=C%3A%5CMy%20Projects`
 
 SSH defaults to username `root` and port `22`; Telnet defaults to port `23`. IPv6 is supported, for example `ssh://user@[2001:db8::1]:2222`. Scheme names are case insensitive. Percent-encode usernames, passwords, and query values as UTF-8; they are decoded exactly once (for example `user%40realm`, `p%40ssword`). Both `--cwd PATH` and `--cwd=PATH` require `--local`. Directories must be nonempty; the background session worker checks existence and accessibility and never treats the path as a startup command.
 

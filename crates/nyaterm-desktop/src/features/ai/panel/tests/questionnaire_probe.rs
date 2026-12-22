@@ -7,8 +7,8 @@ use gpui::{
     App, AppContext as _, Bounds, Entity, MouseMoveEvent, PlatformInput, WindowBounds,
     WindowOptions, point, px, size,
 };
-use nyaterm_core::ai::harness::AgentToolRegistry;
-use nyaterm_core::{AiMode, AppRuntime, RuntimeMode};
+use zzclawterm_core::ai::harness::AgentToolRegistry;
+use zzclawterm_core::{AiMode, AppRuntime, RuntimeMode};
 use serde_json::json;
 
 use super::CompactAiHost;
@@ -96,7 +96,7 @@ fn ai_questionnaire_native_probe() {
     crate::preload_i18n().unwrap();
     let output = PathBuf::from(std::env::var("NYATERM_AI_QUESTIONNAIRE_PROBE_DIR").unwrap());
     std::fs::create_dir_all(&output).unwrap();
-    let root = TestConfigDir::new("nyaterm-ai-questionnaire-probe");
+    let root = TestConfigDir::new("zzclawterm-ai-questionnaire-probe");
     let path = root.path().to_path_buf();
     gpui_platform::application()
         .with_assets(crate::test_support::ProbeAssets::new())
@@ -133,7 +133,7 @@ fn ai_questionnaire_native_probe() {
                             width: 300.,
                             height: 700.,
                         });
-                        cx.new(|cx| nyaterm_ui::nya_root(host, window, cx))
+                        cx.new(|cx| zzclawterm_ui::nya_root(host, window, cx))
                     },
                 )
                 .unwrap();
@@ -146,7 +146,7 @@ fn ai_questionnaire_native_probe() {
                         app.settings.set_language("zh-CN");
                         app.sync_component_theme(cx);
                     });
-                    nyaterm_i18n::apply_locale("zh-CN");
+                    zzclawterm_i18n::apply_locale("zh-CN");
                     prepare_question(&app, cx);
                 });
                 for theme in ["github-dark", "solarized-light"] {

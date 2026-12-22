@@ -1,7 +1,7 @@
 //! Application adapter for requests received by the UI-independent host.
 use crate::features::capability_runtime::{CapabilityCaller, CapabilityRequest};
-use nyaterm_mcp_host::server::McpHostRequest;
-pub(in crate::features) use nyaterm_mcp_host::server::{McpHostEvent, McpHostRuntime, rpc_failure};
+use zzclawterm_mcp_host::server::McpHostRequest;
+pub(in crate::features) use zzclawterm_mcp_host::server::{McpHostEvent, McpHostRuntime, rpc_failure};
 
 impl From<McpHostRequest> for CapabilityRequest {
     fn from(request: McpHostRequest) -> Self {
@@ -30,8 +30,8 @@ impl From<McpHostRequest> for CapabilityRequest {
 mod tests {
     use super::{McpHostEvent, McpHostRuntime, rpc_failure};
     use futures::StreamExt;
-    use nyaterm_core::{AiPermissionMode, CapabilityScope};
-    use nyaterm_mcp_protocol::{AuthParams, MAX_INLINE_OUTPUT_BYTES, RpcRequest, RpcResponse};
+    use zzclawterm_core::{AiPermissionMode, CapabilityScope};
+    use zzclawterm_mcp_protocol::{AuthParams, MAX_INLINE_OUTPUT_BYTES, RpcRequest, RpcResponse};
     use serde_json::json;
     use std::net::Ipv4Addr;
     use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};

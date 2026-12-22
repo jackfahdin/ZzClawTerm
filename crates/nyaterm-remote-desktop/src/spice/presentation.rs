@@ -360,7 +360,7 @@ impl PresentationWorker {
         let client = PresentationClient(shared.clone());
         let worker_client = client.clone();
         let thread =
-            nyaterm_core::runtime::worker::spawn("spice-presentation".into(), move || {
+            zzclawterm_core::runtime::worker::spawn("spice-presentation".into(), move || {
                 let result =
                     std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| run(&shared, wake)))
                         .unwrap_or(Err(SpiceErrorKind::HelperCrash));

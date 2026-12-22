@@ -7,7 +7,7 @@
 use std::borrow::Cow;
 
 use encoding_rs::{Decoder, Encoding, UTF_8};
-use nyaterm_core::character_encoding::{CharacterEncoding, EncodingError};
+use zzclawterm_core::character_encoding::{CharacterEncoding, EncodingError};
 
 /// Stateful charset converter owned by [`crate::TerminalCore`].
 pub struct SessionEncoding {

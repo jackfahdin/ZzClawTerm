@@ -139,7 +139,7 @@ mod tests {
     use std::path::PathBuf;
 
     use gpui::{AppContext as _, TestAppContext};
-    use nyaterm_core::{AppRuntime, RuntimeMode, uuid};
+    use zzclawterm_core::{AppRuntime, RuntimeMode, uuid};
 
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
     use crate::features::NyaTermApp;
@@ -152,7 +152,7 @@ mod tests {
         // Windows' ~15ms clock granularity lets a nanosecond timestamp repeat,
         // which would share one config dir and so one settings database.
         std::env::temp_dir().join(format!(
-            "nyaterm-persist-debounce-{}-{}",
+            "zzclawterm-persist-debounce-{}-{}",
             std::process::id(),
             uuid()
         ))
@@ -212,7 +212,7 @@ mod tests {
             );
         });
         store
-            .request(0, nyaterm_store::FlushBarrier)
+            .request(0, zzclawterm_store::FlushBarrier)
             .unwrap()
             .outcome
             .unwrap();

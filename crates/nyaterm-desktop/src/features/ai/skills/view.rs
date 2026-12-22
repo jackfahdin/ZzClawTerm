@@ -1,8 +1,8 @@
 use super::{Manager, Operation, Review};
 use crate::features::{NyaTermApp, text_inputs::TextInputSetup};
 use gpui::{AnyElement, Context, IntoElement, Window, div, prelude::*, px, rgb};
-use nyaterm_core::ai::{AiAgentKind, AiMessageRole, skills::Skill};
-use nyaterm_ui::{NyaButton, NyaButtonVariant, NyaDialogWindowExt as _};
+use zzclawterm_core::ai::{AiAgentKind, AiMessageRole, skills::Skill};
+use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaDialogWindowExt as _};
 use rust_i18n::t;
 
 impl NyaTermApp {
@@ -55,7 +55,7 @@ impl NyaTermApp {
         self.ai.settings_enabled()
             && !self.ai.chat_or_agent_is_running()
             && !self.ai.history_is_pending()
-            && self.ai.chat_agent_kind() == AiAgentKind::Nyaterm
+            && self.ai.chat_agent_kind() == AiAgentKind::ZzClawTerm
             && self
                 .ai
                 .chat_messages()
@@ -362,7 +362,7 @@ impl NyaTermApp {
                                         }
                                         window.close_nya_dialog(cx);
                                         let args =
-                                            match nyaterm_core::ai::skills::invocation(&draft) {
+                                            match zzclawterm_core::ai::skills::invocation(&draft) {
                                                 Some(old)
                                                     if app
                                                         .ai
@@ -387,7 +387,7 @@ impl NyaTermApp {
                     .child(
                         div()
                             .text_color(rgb(palette.text_muted))
-                            .child(nyaterm_core::truncate_preview(&doc.description, 160)),
+                            .child(zzclawterm_core::truncate_preview(&doc.description, 160)),
                     )
                     .child(
                         div()

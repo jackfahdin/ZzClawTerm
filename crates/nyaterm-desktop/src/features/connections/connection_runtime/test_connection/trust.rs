@@ -1,13 +1,13 @@
 //! Read-only trust decisions for one editor test. The probe checks the target and
 //! pending request again after this blocking lookup, before granting temporary trust.
 
-use nyaterm_remote_desktop::probe::ProbeError;
-use nyaterm_remote_desktop::{
+use zzclawterm_remote_desktop::probe::ProbeError;
+use zzclawterm_remote_desktop::{
     CertificateDecision, CertificateMatchState, RdpCertificatePolicy, RdpCertificateRequest,
     VncServerKeyRequest, evaluate_certificate_match,
 };
-use nyaterm_store::{RdpKnownHostCheck, StoreBlockingClient, StoreDomain};
-use nyaterm_transport::connection_attempt::ConnectionAttempt;
+use zzclawterm_store::{RdpKnownHostCheck, StoreBlockingClient, StoreDomain};
+use zzclawterm_transport::connection_attempt::ConnectionAttempt;
 
 pub(super) fn verify_rdp_certificate(
     store: &StoreBlockingClient,

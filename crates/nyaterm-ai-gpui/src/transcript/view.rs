@@ -1,8 +1,8 @@
 //! Borrowed presentation inputs; executable approvals and GPUI entities stay with desktop.
 use super::index::TranscriptIndex;
 use crate::presentation::{AiAgentStepKind, AiAgentStepView, AiCommandPhase, AiResponsePhase};
-use nyaterm_core::ai::harness::{AgentPlan, AgentRunStatus};
-use nyaterm_core::ai::{AiAgentStepStatus, AiCommandCard, AiMessage, agent::is_agent_command_card};
+use zzclawterm_core::ai::harness::{AgentPlan, AgentRunStatus};
+use zzclawterm_core::ai::{AiAgentStepStatus, AiCommandCard, AiMessage, agent::is_agent_command_card};
 use std::sync::Arc;
 
 #[derive(Clone, PartialEq, Eq)]

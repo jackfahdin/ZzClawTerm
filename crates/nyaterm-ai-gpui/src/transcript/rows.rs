@@ -6,7 +6,7 @@ use super::{
 };
 use crate::messages::show_activity_step;
 use crate::presentation::{AiAgentStepKind, AiAgentStepView, AiCommandPhase, AiResponsePhase};
-use nyaterm_core::ai::{AiAgentStepStatus, AiMessage};
+use zzclawterm_core::ai::{AiAgentStepStatus, AiMessage};
 use std::collections::{HashMap, HashSet};
 
 fn auxiliary_step(step: &AiAgentStepView) -> bool {
@@ -112,7 +112,7 @@ impl AiTranscriptRow {
                         && let Some(view) = &snapshot.native_run
                         && ((open && view.has_verification)
                             || view.status
-                                == nyaterm_core::ai::harness::AgentRunStatus::WaitingForUser)
+                                == zzclawterm_core::ai::harness::AgentRunStatus::WaitingForUser)
                     {
                         rows.push(Self::NativeRun {
                             run_id: view.run_id.to_string(),
@@ -127,7 +127,7 @@ impl AiTranscriptRow {
                                     .reasoning_content
                                     .as_deref()
                                     .is_some_and(|text| !text.trim().is_empty())
-                                    || nyaterm_core::ai::reasoning_text::think_content_presence(
+                                    || zzclawterm_core::ai::reasoning_text::think_content_presence(
                                         &message.content,
                                     )
                                     .1

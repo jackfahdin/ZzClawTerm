@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use crate::syntax::SourceLocation;
 use futures::{future::BoxFuture, stream::BoxStream};
-use nyaterm_core::automation::{SecretRef, SessionHandle, stream::OutputStreamEvent};
+use zzclawterm_core::automation::{SecretRef, SessionHandle, stream::OutputStreamEvent};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ErrorKind {

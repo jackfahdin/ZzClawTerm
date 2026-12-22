@@ -1,7 +1,7 @@
 use super::super::ConnectionEditorValidationError;
 use super::super::build_saved_connection_from_editor;
 use super::super::connection_editor_from_saved;
-use nyaterm_core::SavedConnection;
+use zzclawterm_core::SavedConnection;
 
 #[test]
 fn unsupported_android_settings_cannot_be_replaced_by_editing_a_draft() {

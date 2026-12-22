@@ -1,4 +1,4 @@
-use nyaterm_remote_desktop::RdpRedirectRequest;
+use zzclawterm_remote_desktop::RdpRedirectRequest;
 use std::time::{Duration, Instant};
 
 /// Runtime identity is separate from the saved connection and its reconnect target.
@@ -78,7 +78,7 @@ impl RdpRedirectState {
 #[cfg(test)]
 mod tests {
     use super::RdpRedirectState;
-    use nyaterm_remote_desktop::RdpRedirectRequest;
+    use zzclawterm_remote_desktop::RdpRedirectRequest;
 
     fn request(hop: u32) -> RdpRedirectRequest {
         RdpRedirectRequest {

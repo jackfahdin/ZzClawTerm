@@ -12,10 +12,10 @@ use std::time::{Duration, Instant};
 
 use futures::StreamExt as _;
 use gpui::{Context, Window};
-use nyaterm_browser::{
+use zzclawterm_browser::{
     BrowserCommand, BrowserHelper, PROTOCOL_VERSION, PhysicalRect, SpawnOptions,
 };
-use nyaterm_ui::NyaDialogWindowExt as _;
+use zzclawterm_ui::NyaDialogWindowExt as _;
 use raw_window_handle::RawWindowHandle;
 use rust_i18n::t;
 
@@ -122,7 +122,7 @@ impl NyaTermApp {
             active.as_deref() == Some(WorkspaceTabId::Browser(id.clone()).layout_key().as_str())
         });
         let dialog =
-            window.has_active_nya_dialog(cx) || nyaterm_ui::nya_popup_is_active(window, cx);
+            window.has_active_nya_dialog(cx) || zzclawterm_ui::nya_popup_is_active(window, cx);
         let obscured = self.browser_surface_obscured(dialog, cx);
         let context = SurfaceContext {
             active,
@@ -160,7 +160,7 @@ impl NyaTermApp {
         // Re-read overlay and tab state: a queued layout must never show a tab
         // that was closed, switched away from, or covered in the meantime.
         let dialog =
-            window.has_active_nya_dialog(cx) || nyaterm_ui::nya_popup_is_active(window, cx);
+            window.has_active_nya_dialog(cx) || zzclawterm_ui::nya_popup_is_active(window, cx);
         let obscured = self.browser_surface_obscured(dialog, cx);
         if self.drive_browser_tabs(window, obscured, cx) {
             cx.notify();
@@ -207,12 +207,12 @@ impl NyaTermApp {
                 // inside a `&mut self` borrow and closing a tab or switching one
                 // would re-enter it. The frame driver, which owns a window, does
                 // it a moment later.
-                if let nyaterm_browser::BrowserEvent::AcceleratorKey { key, modifiers } = event {
+                if let zzclawterm_browser::BrowserEvent::AcceleratorKey { key, modifiers } = event {
                     tab.pending_accelerators.push((key, modifiers));
                     dirty = true;
                     continue;
                 }
-                if let nyaterm_browser::BrowserEvent::ActionBlocked { action } = event {
+                if let zzclawterm_browser::BrowserEvent::ActionBlocked { action } = event {
                     notice = Some(t!("browser.actionBlocked", action = action).to_string());
                     dirty = true;
                     continue;
@@ -411,7 +411,7 @@ impl NyaTermApp {
                         tab.keyboard = false;
                         dirty = true;
                     }
-                    Err(nyaterm_browser::HelperError::Budget) => {}
+                    Err(zzclawterm_browser::HelperError::Budget) => {}
                     Err(message) => {
                         tab.error = Some(message.to_string());
                         dirty = true;
@@ -569,7 +569,7 @@ impl NyaTermApp {
                 || !shortcut_source_is_active(&id, self.active_workspace_tab().as_deref())
                 || revision != crate::shortcuts::keymap_revision(cx)
                 || window.has_active_nya_dialog(cx)
-                || nyaterm_ui::nya_popup_is_active(window, cx)
+                || zzclawterm_ui::nya_popup_is_active(window, cx)
                 || self.root_overlay_visibility(cx).blocks_workspace_focus()
             {
                 continue;
@@ -595,7 +595,7 @@ impl NyaTermApp {
                 // the page. Release only when the action actually takes focus.
                 if !shortcut_source_is_active(&id, self.active_workspace_tab().as_deref())
                     || window.has_active_nya_dialog(cx)
-                    || nyaterm_ui::nya_popup_is_active(window, cx)
+                    || zzclawterm_ui::nya_popup_is_active(window, cx)
                     || self.root_overlay_visibility(cx).blocks_workspace_focus()
                 {
                     let active = self.active_workspace_tab();
@@ -648,7 +648,7 @@ fn collect_displayed_tab_keys(node: &TerminalWindowNode, keys: &mut HashSet<Stri
 /// the content `NSView` pointer for an in-process WKWebView on macOS, and the
 /// content X11 window id for the reparented webkit2gtk helper on Linux.
 fn parent_window_handle(window: &Window) -> Option<u64> {
-    if !nyaterm_core::browser::platform_supports_embedded(nyaterm_core::browser::host_platform()) {
+    if !zzclawterm_core::browser::platform_supports_embedded(zzclawterm_core::browser::host_platform()) {
         return None;
     }
     let handle = raw_window_handle::HasWindowHandle::window_handle(window).ok()?;
@@ -665,10 +665,10 @@ fn parent_window_handle(window: &Window) -> Option<u64> {
 
 fn launch_helper(
     parent: u64,
-    wake: &nyaterm_core::runtime::wake::EventWake,
+    wake: &zzclawterm_core::runtime::wake::EventWake,
     id: &str,
     tab: &BrowserTab,
-) -> Result<BrowserHelper, nyaterm_browser::HelperError> {
+) -> Result<BrowserHelper, zzclawterm_browser::HelperError> {
     let _ = id;
     // Per-tab spawn options, shared by every host: one profile per tab (a
     // shared user data folder would tie all tabs to one browser process, and
@@ -700,7 +700,7 @@ fn launch_helper(
         let launch = tab
             .native
             .as_ref()
-            .ok_or(nyaterm_browser::HelperError::Closed)?;
+            .ok_or(zzclawterm_browser::HelperError::Closed)?;
         BrowserHelper::spawn_managed(
             &launch.executable,
             options,
@@ -710,7 +710,7 @@ fn launch_helper(
     };
     let wake = wake.clone();
     helper.set_waker(Arc::new(move || {
-        wake.signal(nyaterm_core::runtime::wake::ANY_INTEREST);
+        wake.signal(zzclawterm_core::runtime::wake::ANY_INTEREST);
     }));
     Ok(helper)
 }

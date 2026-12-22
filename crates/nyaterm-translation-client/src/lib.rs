@@ -3,8 +3,8 @@
 use std::time::Duration;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use nyaterm_core::ai::uuid;
-use nyaterm_core::translation::{
+use zzclawterm_core::ai::uuid;
+use zzclawterm_core::translation::{
     TranslateResult, TranslationError, TranslationSettings, ali_signature, ali_translate_body,
     baidu_translate_lang, baidu_translate_signature, deepl_api_base_url, deepl_translate_lang,
     format_ali_timestamp, google_translate_lang, microsoft_translate_lang,

@@ -1,9 +1,9 @@
 use crate::features::NyaTermApp;
 use gpui::{Context, Entity, IntoElement, Window, div, prelude::*, px};
-use nyaterm_core::models::android::{
+use zzclawterm_core::models::android::{
     AndroidScreenSettings, CaptureOrientation, ScreenQualityPreset,
 };
-use nyaterm_ui::{
+use zzclawterm_ui::{
     NyaNumberInput, NyaNumberInputOptions, NyaNumberInputState, NyaSelectOption, NyaSwitch,
 };
 use rust_i18n::t;
@@ -333,7 +333,7 @@ mod tests {
     use crate::features::test_support::app_with_visible_android_session;
     use crate::test_support::{TestAppCleanup, TestConfigDir};
     use gpui::{AppContext as _, IntoElement as _, ParentElement as _, Styled as _};
-    use nyaterm_ui::NyaDialogWindowExt as _;
+    use zzclawterm_ui::NyaDialogWindowExt as _;
     struct Host(gpui::Entity<crate::features::NyaTermApp>);
     impl gpui::Render for Host {
         fn render(
@@ -352,9 +352,9 @@ mod tests {
     }
     #[test]
     fn android_settings_select_cancel_discards_preset_and_restores_screen_focus() {
-        let root = TestConfigDir::new("nyaterm-screen-draft-cancel");
+        let root = TestConfigDir::new("zzclawterm-screen-draft-cancel");
         let mut cx = gpui::TestAppContext::single();
-        cx.update(nyaterm_ui::init_components);
+        cx.update(zzclawterm_ui::init_components);
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_android_session(&mut cx, root.path(), "fixture", "/sdcard/");
         app.update(&mut cx, |app, cx| {
@@ -366,7 +366,7 @@ mod tests {
         });
         let host = cx.new(|_| Host(app.clone()));
         let (_, vcx) =
-            cx.add_window_view(move |window, cx| nyaterm_ui::nya_root(host.clone(), window, cx));
+            cx.add_window_view(move |window, cx| zzclawterm_ui::nya_root(host.clone(), window, cx));
         vcx.update(|window, cx| {
             window.activate_window();
             let _ = window.draw(cx);
@@ -388,7 +388,7 @@ mod tests {
                 let draft = screen.settings_draft.as_mut().unwrap();
                 assert_eq!(
                     draft.settings.capture_orientation,
-                    nyaterm_core::models::android::CaptureOrientation::Degrees90
+                    zzclawterm_core::models::android::CaptureOrientation::Degrees90
                 );
                 assert_eq!(draft.read(cx).unwrap().max_fps, 60);
                 draft.rate.update(cx, |rate, cx| rate.set_content("0", cx));

@@ -1,6 +1,6 @@
 use gpui::Context;
-use nyaterm_core::{MoveTabDockEdge, MoveTabPlacement, MoveTabTreeRequest, WorkspaceId};
-use nyaterm_transport::SessionKind;
+use zzclawterm_core::{MoveTabDockEdge, MoveTabPlacement, MoveTabTreeRequest, WorkspaceId};
+use zzclawterm_transport::SessionKind;
 
 use super::NyaTermApp;
 use super::session::SessionCatalogTransferBundle;

@@ -1,4 +1,4 @@
-pub(in crate::features) use nyaterm_ui::presentation::gpui_code_font_family;
+pub(in crate::features) use zzclawterm_ui::presentation::gpui_code_font_family;
 use rust_i18n::t;
 
 use std::sync::Arc;
@@ -8,7 +8,7 @@ use gpui::{
     App, AppContext, Context, FontFallbacks, FontWeight, PathPromptOptions, RenderImage,
     SharedString, font, px,
 };
-use nyaterm_core::{
+use zzclawterm_core::{
     AppSettingsSummary, ResolvedKeywordHighlightRule,
     merge_keyword_highlight_rules_for_paint_with_ansi,
 };
@@ -53,7 +53,7 @@ impl NyaTermApp {
         crate::shortcuts::rebuild_keymap(&settings.keybindings, cx);
         // Keep the runtime log layer aligned with persisted diagnostics
         // settings, both on startup load and on every later save.
-        nyaterm_core::diagnostics::apply_log_runtime_settings(
+        zzclawterm_core::diagnostics::apply_log_runtime_settings(
             settings.diagnostics_log_shard_bytes,
             settings.diagnostics_retention_days,
         );
@@ -128,7 +128,7 @@ impl NyaTermApp {
 
     pub(in crate::features) fn sync_component_theme(&self, cx: &mut App) {
         if let Some(owner) = self.shell.main_window() {
-            nyaterm_ui::sizing::publish_window_metrics_for_handle(
+            zzclawterm_ui::sizing::publish_window_metrics_for_handle(
                 owner.into(),
                 self.effective_ui_metrics(),
                 cx,
@@ -973,7 +973,7 @@ impl NyaTermApp {
 fn load_wallpaper_image(path: &str) -> Result<(Arc<RenderImage>, u32, u32), ()> {
     let reader = image::ImageReader::open(path).map_err(|_| ())?;
     let format = reader.format();
-    let raster = nyaterm_preview::wallpaper::decode_wallpaper(reader.into_inner(), format)
+    let raster = zzclawterm_preview::wallpaper::decode_wallpaper(reader.into_inner(), format)
         .map_err(|_| ())?;
     let image = crate::image_presentation::render_image_from_bgra(
         raster.width,

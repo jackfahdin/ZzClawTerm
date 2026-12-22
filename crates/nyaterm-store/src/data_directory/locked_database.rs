@@ -1,7 +1,7 @@
 use crate::data_directory::io_error;
 #[cfg(all(unix, not(target_vendor = "apple")))]
 use crate::data_directory::lock_file;
-use nyaterm_core::data_directory::DataDirectoryError;
+use zzclawterm_core::data_directory::DataDirectoryError;
 use sha2::{Digest as _, Sha256};
 use std::fs::{self, File, OpenOptions};
 use std::io::Write as _;

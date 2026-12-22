@@ -1,6 +1,6 @@
 use futures::channel::oneshot;
-use nyaterm_core::terminal_macro::runner::TextMatcher;
-use nyaterm_terminal::{ShellLifecycleEvent, observed_text::ObservedText};
+use zzclawterm_core::terminal_macro::runner::TextMatcher;
+use zzclawterm_terminal::{ShellLifecycleEvent, observed_text::ObservedText};
 
 #[derive(Clone)]
 pub enum OutputCondition {

@@ -350,7 +350,7 @@ impl NyaTermApp {
             if skipped_output_bytes > 0
                 || effects
                     .shell_lifecycle
-                    .contains(&nyaterm_terminal::ShellLifecycleEvent::Lost)
+                    .contains(&zzclawterm_terminal::ShellLifecycleEvent::Lost)
             {
                 recording.recorder.set_paused(true);
             }
@@ -471,7 +471,7 @@ impl NyaTermApp {
                 .sessions
                 .entry(session_id.clone())
                 .or_default();
-            if state.model.phase == nyaterm_core::terminal::editing::EditPhase::Ready {
+            if state.model.phase == zzclawterm_core::terminal::editing::EditPhase::Ready {
                 state.invalidate();
             } else {
                 state.mapping = None;

@@ -1,8 +1,8 @@
 use rust_i18n::t;
 
 use gpui::{AnyElement, Context, FontWeight, IntoElement, div, prelude::*, px, relative, rgb, svg};
-use nyaterm_core::NativeUpdateInfo;
-use nyaterm_ui::{NyaButton, NyaButtonVariant, NyaMarkdown, NyaScrollable};
+use zzclawterm_core::NativeUpdateInfo;
+use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaMarkdown, NyaScrollable};
 
 use crate::features::NyaTermApp;
 use crate::features::shell::gpui_code_font_family;
@@ -11,7 +11,7 @@ use crate::features::view_widgets::dialog_action_button;
 use crate::theme::ThemePalette;
 use crate::widgets::small_button;
 
-const RELEASES_URL: &str = "https://github.com/nyakang/nyaterm/releases";
+const RELEASES_URL: &str = "https://github.com/nyakang/zzclawterm/releases";
 
 fn format_download_bytes(bytes: u64) -> String {
     const KIB: f64 = 1024.;
@@ -154,7 +154,7 @@ impl NyaTermApp {
                 .read(cx)
                 .installation
                 .as_ref()
-                .is_some_and(|target| nyaterm_updater::linux::is_system_package(target.package)),
+                .is_some_and(|target| zzclawterm_updater::linux::is_system_package(target.package)),
             ..actions
         };
         let show_actions = !checking && !downloading && !applying && !package_state;
@@ -221,7 +221,7 @@ fn update_heading(
         .pr(px(28.))
         .child(
             div()
-                .text_size(nyaterm_ui::typography::UI_TITLE_REMS)
+                .text_size(zzclawterm_ui::typography::UI_TITLE_REMS)
                 .font_weight(FontWeight::SEMIBOLD)
                 .text_color(rgb(palette.text))
                 .child(title),
@@ -313,7 +313,7 @@ fn failure_notice(
         .child(
             div()
                 .text_sm()
-                .line_height(nyaterm_ui::typography::UI_COMPACT_LINE)
+                .line_height(zzclawterm_ui::typography::UI_COMPACT_LINE)
                 .text_color(rgb(palette.text))
                 .child(t!(failure.summary_key())),
         )
@@ -329,7 +329,7 @@ fn failure_notice(
                             .flex_1()
                             .min_w_0()
                             .text_xs()
-                            .line_height(nyaterm_ui::typography::UI_CAPTION_LINE)
+                            .line_height(zzclawterm_ui::typography::UI_CAPTION_LINE)
                             .font_family(gpui_code_font_family())
                             .text_color(rgb(palette.text_muted))
                             .child(detail),
@@ -663,7 +663,7 @@ mod tests {
         assert_eq!(
             update_dialog_title_key(&UpdatePhase::Failed(
                 crate::features::update::UpdateFailure::from_update(
-                    nyaterm_updater::error::UpdateError::download("update download truncated")
+                    zzclawterm_updater::error::UpdateError::download("update download truncated")
                 )
             )),
             "updater.downloadIncompleteTitle"
@@ -671,8 +671,8 @@ mod tests {
         assert_eq!(
             update_dialog_title_key(&UpdatePhase::Failed(
                 crate::features::update::UpdateFailure::from_update(
-                    nyaterm_updater::error::UpdateError::package(
-                        nyaterm_updater::error::UpdatePackageProblem::UnexpectedFile,
+                    zzclawterm_updater::error::UpdateError::package(
+                        zzclawterm_updater::error::UpdatePackageProblem::UnexpectedFile,
                         "diagnostic"
                     )
                 )

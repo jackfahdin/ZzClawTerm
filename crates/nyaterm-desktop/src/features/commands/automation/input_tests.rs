@@ -1,9 +1,9 @@
 use gpui::{AppContext as _, TestAppContext, div, prelude::*};
-use nyaterm_core::{
+use zzclawterm_core::{
     terminal_macro::{MacroStep, TerminalMacro},
     test_support::TestTempDir,
 };
-use nyaterm_ui::NyaDialogWindowExt as _;
+use zzclawterm_ui::NyaDialogWindowExt as _;
 
 use super::tests::{child_window, draw, macro_document, parent_window};
 use super::{AutomationPage, InputPresentation};
@@ -29,7 +29,7 @@ fn macro_input_waits_for_inner_dialog_and_cancel_returns_to_the_previous_page(
     // The application store and automation runtime wake futures from owned OS threads.
     cx.executor().allow_parking();
     let _cleanup = crate::test_support::TestAppCleanup::new(cx);
-    let dir = TestTempDir::new("nyaterm-automation-input-modal");
+    let dir = TestTempDir::new("zzclawterm-automation-input-modal");
     let app = app_with_visible_local_session(cx, dir.path(), "session");
     parent_window(cx, &app);
     app.update(cx, |app, cx| {
@@ -81,7 +81,7 @@ fn stale_input_callbacks_cannot_submit_or_cancel_a_new_run(cx: &mut TestAppConte
     // The application store and automation runtime wake futures from owned OS threads.
     cx.executor().allow_parking();
     let _cleanup = crate::test_support::TestAppCleanup::new(cx);
-    let dir = TestTempDir::new("nyaterm-automation-input-stale");
+    let dir = TestTempDir::new("zzclawterm-automation-input-stale");
     let app = app_with_visible_local_session(cx, dir.path(), "session");
     parent_window(cx, &app);
     app.update(cx, |app, cx| {
@@ -127,7 +127,7 @@ fn closing_a_stale_input_presentation_does_not_stop_the_newer_run(cx: &mut TestA
     // The application store and automation runtime wake futures from owned OS threads.
     cx.executor().allow_parking();
     let _cleanup = crate::test_support::TestAppCleanup::new(cx);
-    let dir = TestTempDir::new("nyaterm-automation-stale-input-close");
+    let dir = TestTempDir::new("zzclawterm-automation-stale-input-close");
     let app = app_with_visible_local_session(cx, dir.path(), "session");
     parent_window(cx, &app);
     app.update(cx, |app, cx| {
@@ -165,7 +165,7 @@ fn screen_lock_closes_the_native_editor_without_losing_draft_or_stealing_lock_fo
     // The application store and automation runtime wake futures from owned OS threads.
     cx.executor().allow_parking();
     let _cleanup = crate::test_support::TestAppCleanup::new(cx);
-    let dir = TestTempDir::new("nyaterm-automation-screen-lock");
+    let dir = TestTempDir::new("zzclawterm-automation-screen-lock");
     let app = app_with_visible_local_session(cx, dir.path(), "session");
     let parent = parent_window(cx, &app);
     app.update(cx, |app, cx| {

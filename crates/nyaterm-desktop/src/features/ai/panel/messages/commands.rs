@@ -1,11 +1,11 @@
 use gpui::{AnyElement, Context, IntoElement, div, prelude::*, px, rgb};
-use nyaterm_ai_gpui::messages::secondary;
-use nyaterm_ai_gpui::tool_call::{
+use zzclawterm_ai_gpui::messages::secondary;
+use zzclawterm_ai_gpui::tool_call::{
     AiToolCallView, ToolCallActions, ToolCallHeader, command_surface, output_disclosure,
     tool_call_header,
 };
-use nyaterm_core::ai::AiCommandCard;
-use nyaterm_ui::{NyaButton, NyaButtonVariant, NyaMenuItem};
+use zzclawterm_core::ai::AiCommandCard;
+use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaMenuItem};
 use rust_i18n::t;
 
 use crate::features::ai::panel::components::ai_command_target_label;
@@ -64,7 +64,7 @@ impl AiPanel {
             .flex()
             .flex_col()
             .gap(px(6.))
-            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
             .line_height(gpui::rems(1.125))
             .text_color(rgb(palette.text))
             .child(tool_call_header(ToolCallHeader {
@@ -80,7 +80,7 @@ impl AiPanel {
             block = block.child(
                 div()
                     .min_w_0()
-                    .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                     .text_color(rgb(palette.text_muted))
                     .child(self.selectable_text(owner.clone(), "target-label", false, cx)),
             );
@@ -164,7 +164,7 @@ impl AiPanel {
             if step.exit_code.is_some_and(|code| code != 0) {
                 block = block.child(
                     div()
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .text_color(rgb(palette.danger))
                         .child(self.selectable_text(owner.clone(), "exit-code", false, cx)),
                 );
@@ -258,7 +258,7 @@ impl AiPanel {
                 .flex()
                 .flex_col()
                 .gap_1()
-                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .line_height(gpui::rems(1.0))
                 .text_color(rgb(palette.text_muted));
             for purpose in [

@@ -4,8 +4,8 @@ use std::{
     sync::atomic::{AtomicBool, Ordering},
 };
 
-use nyaterm_core::{SecretString, SshKey};
-use nyaterm_transport::ssh_keys::{
+use zzclawterm_core::{SecretString, SshKey};
+use zzclawterm_transport::ssh_keys::{
     PublicKeyCopyError, SshKeyAlgorithm, SshKeyError, SshPrivateKeyFormat,
     derive_public_key_for_copy, export_private_key, generate_ssh_key,
 };
@@ -235,8 +235,8 @@ fn write_key(
 mod tests {
     use super::super::super::jobs::SecurityStoreLocation;
     use super::{Failure, Operation, Request, validate, write_key};
-    use nyaterm_store::{ConnectionStore, StoreRuntime};
-    use nyaterm_transport::ssh_keys::{
+    use zzclawterm_store::{ConnectionStore, StoreRuntime};
+    use zzclawterm_transport::ssh_keys::{
         SshKeyAlgorithm, SshPrivateKeyFormat, derive_public_key_for_copy,
     };
     use std::sync::atomic::AtomicBool;
@@ -289,7 +289,7 @@ mod tests {
         retry
             .run(location.open().unwrap(), Some(&out), &active)
             .unwrap();
-        let exported = nyaterm_core::SecretString::from(std::fs::read_to_string(out).unwrap());
+        let exported = zzclawterm_core::SecretString::from(std::fs::read_to_string(out).unwrap());
         assert_eq!(
             derive_public_key_for_copy(&exported, None).unwrap(),
             derive_public_key_for_copy(&key, None).unwrap()

@@ -1,17 +1,17 @@
 # GPUI 桌面开发
 
-NyaTerm 的原生界面位于 `crates/nyaterm-desktop`，共享控件位于 `crates/nyaterm-ui`。这里的“桌面层”同时包含 GPUI 状态、视图、窗口交互、平台适配和后台任务结果的接入。
+NyaTerm 的原生界面位于 `crates/zzclawterm-desktop`，共享控件位于 `crates/zzclawterm-ui`。这里的“桌面层”同时包含 GPUI 状态、视图、窗口交互、平台适配和后台任务结果的接入。
 
 ## 入口与窗口
 
-`nyaterm-app` 创建根窗口和 `AppShell`。存储启动完成后，`AppShell` 创建 `NyaTermApp` Entity 并启动工作区恢复。
+`zzclawterm-app` 创建根窗口和 `AppShell`。存储启动完成后，`AppShell` 创建 `NyaTermApp` Entity 并启动工作区恢复。
 
 设置、连接编辑、快捷命令、远程文本编辑等独立窗口通过 GPUI `open_window` 创建。窗口之间传递 Entity、typed state 或明确的回调，不使用 URL 路由或消息桥。
 
 ## 模块结构
 
 ```text
-crates/nyaterm-desktop/src/
+crates/zzclawterm-desktop/src/
 ├── app_shell/       # 根 shell、启动/恢复/退出生命周期和原生菜单
 ├── entities/        # 窗口 runtime、启动恢复和 quick switch 的权威 Entity
 ├── features/        # focused feature state、运行时适配和视图
@@ -38,7 +38,7 @@ crates/nyaterm-desktop/src/
 
 构造 GPUI element 的 helper 留在 view 或桌面 feature 中，不要为减少 `impl NyaTermApp` 数量而把视图构造移动到纯状态模型。
 
-普通输入、选择、菜单、开关和对话框使用 `nyaterm-ui` 暴露的稳定组件 API。桌面 feature 不直接依赖 `gpui-kit`。普通文本字段使用 `NyaInput`/`NyaInputState` 或 `features/text_inputs.rs` 的 id registry，并为输入框提供明确尺寸。
+普通输入、选择、菜单、开关和对话框使用 `zzclawterm-ui` 暴露的稳定组件 API。桌面 feature 不直接依赖 `gpui-kit`。普通文本字段使用 `NyaInput`/`NyaInputState` 或 `features/text_inputs.rs` 的 id registry，并为输入框提供明确尺寸。
 
 终端输入、粘贴审查和 `RemoteTextEditor` 是完整编辑面，不应替换成普通单行输入。
 
@@ -52,8 +52,8 @@ crates/nyaterm-desktop/src/
 
 终端职责分为两层：
 
-- `nyaterm-terminal` 维护终端网格、scrollback、控制序列、搜索和图形协议状态。
-- `nyaterm-terminal-gpui` 负责像素布局、键盘事件转换、选区、高亮、图片和绘制。
+- `zzclawterm-terminal` 维护终端网格、scrollback、控制序列、搜索和图形协议状态。
+- `zzclawterm-terminal-gpui` 负责像素布局、键盘事件转换、选区、高亮、图片和绘制。
 
 桌面层把会话输出送入终端状态机，再把 snapshot 和交互状态交给 GPUI terminal element。不要在视图中重新实现控制序列解析或 wire protocol。
 
@@ -61,8 +61,8 @@ crates/nyaterm-desktop/src/
 
 应用语言包位于：
 
-- `crates/nyaterm-i18n/locales/zh-CN.json`
-- `crates/nyaterm-i18n/locales/en.json`
+- `crates/zzclawterm-i18n/locales/zh-CN.json`
+- `crates/zzclawterm-i18n/locales/en.json`
 
 新增或修改用户可见文本时同步更新两种语言，并复用现有 translation key 命名方式。
 

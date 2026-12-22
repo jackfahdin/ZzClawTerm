@@ -3,13 +3,13 @@ use rust_i18n::t;
 use gpui::{Context, IntoElement, UniformListScrollHandle, div, prelude::*, px};
 
 use gpui::Entity;
-use nyaterm_core::truncate_preview;
-use nyaterm_ui::{NyaInputState, NyaSearchInput};
+use zzclawterm_core::truncate_preview;
+use zzclawterm_ui::{NyaInputState, NyaSearchInput};
 
 use super::panels::{PanelChrome, RemoteMonitorPanel};
 use crate::models::DockerTab;
 use crate::presentation::{DockerDerivedItems, DockerPresentationState};
-use nyaterm_ui::empty_panel_with_icon;
+use zzclawterm_ui::empty_panel_with_icon;
 
 use super::docker::{
     DockerComposePanelState, DockerContainersPanelState, DockerRenderContext, DockerTabBarLabels,

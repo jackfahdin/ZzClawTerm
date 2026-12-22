@@ -36,10 +36,10 @@ use crate::{
     decode_encrypted_raw_portable_snapshot, decode_raw_portable_snapshot,
     encode_encrypted_raw_portable_snapshot, encode_raw_portable_snapshot,
 };
-use nyaterm_core::portable_snapshot::{
+use zzclawterm_core::portable_snapshot::{
     preserve_device_local_sync_settings, project_sync_settings, validate_raw_snapshot,
 };
-use nyaterm_core::{
+use zzclawterm_core::{
     AiSettings, CloudSyncSettings, CommandHistoryEntry, ConnectionType, CredentialCrypto,
     NotesSnapshot, PortableSnapshotKind, RawPortableSnapshot, SessionsConfig, SshAgentEndpoint,
     TranslationSettings, TunnelGroup, ai_settings_has_secret, migrate_legacy_ssh_agent_settings,
@@ -57,13 +57,13 @@ pub struct PreparedPortableImport {
     path: PathBuf,
     bytes: u64,
     snapshot: RawPortableSnapshot,
-    password: nyaterm_core::SecretString,
+    password: zzclawterm_core::SecretString,
 }
 
 impl PreparedPortableImport {
     pub fn read(
         path: PathBuf,
-        password: nyaterm_core::SecretString,
+        password: zzclawterm_core::SecretString,
         cancelled: impl Fn() -> bool,
     ) -> Result<Self, StorageError> {
         validate_config_backup_source(&path)?;
@@ -124,7 +124,7 @@ impl ConnectionStore {
         current.recalculate_hash()?;
         let bytes = encode_raw_portable_snapshot(&current)?;
         let safety_backup_path = config_dir.join(format!(
-            "nyaterm.cloud-sync-backup-{}.nya",
+            "zzclawterm.cloud-sync-backup-{}.nya",
             current_time_ms()
         ));
         ensure_parent_dir(&safety_backup_path)?;
@@ -430,7 +430,7 @@ impl ConnectionStore {
             StorageError::InvalidData("configuration database has no parent directory".to_string())
         })?;
         let safety_backup_path = config_dir.join(format!(
-            "nyaterm.portable-import-backup-{}.nya",
+            "zzclawterm.portable-import-backup-{}.nya",
             current_time_ms()
         ));
         ensure_parent_dir(&safety_backup_path)?;
@@ -499,7 +499,7 @@ impl ConnectionStore {
         // Display may skip unknown protocols; a successful backup may not.
         let (_, skipped) = self.list_connections_with_report()?;
         if !skipped.is_empty() {
-            return Err(nyaterm_core::PortableSnapshotError::Codec(format!(
+            return Err(zzclawterm_core::PortableSnapshotError::Codec(format!(
                 "Cannot export an incomplete backup: {} unreadable connection records",
                 skipped.len()
             ))
@@ -671,7 +671,7 @@ impl ConnectionStore {
         snapshot_password: Option<&str>,
     ) -> Result<(), StorageError> {
         validate_raw_snapshot(snapshot)?;
-        if nyaterm_core::portable_snapshot::is_fixed_sync_schema(snapshot.meta.schema_version) {
+        if zzclawterm_core::portable_snapshot::is_fixed_sync_schema(snapshot.meta.schema_version) {
             return Err(StorageError::InvalidData(
                 "Cloud sync snapshots require fixed-scope application".into(),
             ));
@@ -697,7 +697,7 @@ impl ConnectionStore {
             .entities
             .get("vnc_known_hosts")
             .map(|raw| {
-                serde_json::from_str::<Vec<nyaterm_core::vnc_known_hosts::VncKnownHostRecord>>(raw)
+                serde_json::from_str::<Vec<zzclawterm_core::vnc_known_hosts::VncKnownHostRecord>>(raw)
             })
             .transpose()?;
         if let Some(records) = &vnc_known_hosts {
@@ -836,7 +836,7 @@ impl ConnectionStore {
         {
             set_nested_json_value(&mut current_settings, &["cloud_sync"], value.clone());
         }
-        nyaterm_core::models::settings::panel_visibility::migrate_legacy_panel_visibility(
+        zzclawterm_core::models::settings::panel_visibility::migrate_legacy_panel_visibility(
             &mut settings,
         )
         .map_err(StorageError::InvalidData)?;
@@ -870,7 +870,7 @@ impl ConnectionStore {
             }
         }
 
-        let terminal_macros: nyaterm_core::terminal_macro::MacroCatalog = snapshot
+        let terminal_macros: zzclawterm_core::terminal_macro::MacroCatalog = snapshot
             .entities
             .get("terminal_macros")
             .map(|raw| serde_json::from_str(raw))

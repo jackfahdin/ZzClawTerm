@@ -16,7 +16,7 @@ fn ai_card(
     action: impl IntoElement,
     content: impl IntoElement,
 ) -> gpui::Div {
-    nyaterm_ui::presentation::forms::ai_card_body(
+    zzclawterm_ui::presentation::forms::ai_card_body(
         palette,
         title.into_any_element(),
         action.into_any_element(),
@@ -30,13 +30,13 @@ fn ai_section(
     action: impl IntoElement,
     content: impl IntoElement,
 ) -> gpui::Div {
-    nyaterm_ui::presentation::forms::settings_section_body(
+    zzclawterm_ui::presentation::forms::settings_section_body(
         palette,
         Some(title.into_any_element()),
         None,
         Some(action.into_any_element()),
         content.into_any_element(),
-        nyaterm_ui::presentation::forms::SettingsSectionStyle::Plain,
+        zzclawterm_ui::presentation::forms::SettingsSectionStyle::Plain,
     )
 }
 
@@ -58,7 +58,7 @@ fn ai_provider_row(
                 .w(px(145.))
                 .max_w_full()
                 .min_w_0()
-                .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+                .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                 .text_color(rgb(palette.text))
                 .child(label.into()),
         )
@@ -71,7 +71,7 @@ fn ai_field(
     desc: Option<SharedString>,
     control: impl IntoElement,
 ) -> gpui::Div {
-    nyaterm_ui::presentation::forms::ai_field_body(
+    zzclawterm_ui::presentation::forms::ai_field_body(
         palette,
         label.into(),
         desc,

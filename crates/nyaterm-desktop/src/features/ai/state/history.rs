@@ -2,7 +2,7 @@ use super::AiFeatureState;
 use super::agent::AiAgentState;
 use crate::features::ai::presentation::AiResponsePhase;
 use gpui::FocusHandle;
-use nyaterm_core::{
+use zzclawterm_core::{
     AiAgentKind, AiMessage, AiMessageRole, AiMode, AiSession, truncate_preview, uuid,
 };
 use std::sync::{Arc, Mutex};
@@ -72,7 +72,7 @@ impl AiFeatureState {
     }
 
     pub(in crate::features) fn apply_loaded_session_kind(&mut self, kind: AiAgentKind) {
-        self.chat.run_mode = if kind == AiAgentKind::Nyaterm {
+        self.chat.run_mode = if kind == AiAgentKind::ZzClawTerm {
             self.chat.run_mode.clone()
         } else {
             AiMode::Agent

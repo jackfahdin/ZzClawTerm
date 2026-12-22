@@ -1,7 +1,7 @@
 //! Text-input policy, independent of Telnet negotiation and binary writes.
 
-use nyaterm_core::character_encoding::CharacterEncoding;
-use nyaterm_terminal::terminal_cell_count;
+use zzclawterm_core::character_encoding::CharacterEncoding;
+use zzclawterm_terminal::terminal_cell_count;
 
 use crate::telnet_codec::escape_telnet_application_data;
 use crate::{TelnetEnterMode, TelnetSessionConfig, telnet_prompts};
@@ -196,8 +196,8 @@ pub(super) fn telnet_auto_login_line_bytes(value: &str, config: &TelnetSessionCo
 
 #[cfg(test)]
 mod tests {
-    use nyaterm_core::character_encoding::CharacterEncoding;
-    use nyaterm_terminal::TerminalScreen;
+    use zzclawterm_core::character_encoding::CharacterEncoding;
+    use zzclawterm_terminal::TerminalScreen;
 
     use super::{TelnetInputState, telnet_auto_login_line_bytes};
     use crate::{TelnetEnterMode, TelnetSessionConfig};

@@ -4,14 +4,14 @@ mod publication;
 mod remote;
 mod rotation;
 use super::cloud_sync_v4::{ConflictSummary, PreviewSummary, SyncReport};
-use nyaterm_core::cloud_sync::control::CloudSyncOperationControl;
-use nyaterm_core::sync_schema::keybindings::KeybindingPlatform;
-use nyaterm_core::sync_schema::selection::CloudSyncCategory;
-use nyaterm_core::sync_schema::{SECRET_KINDS, SyncFieldId};
-use nyaterm_core::{CloudSyncError, CloudSyncSettings, LocalCloudSyncOptions};
-use nyaterm_store::sync_selection::PreparedSelectedApply;
-use nyaterm_store::{StoreBlockingClient, StoreClientError, StoreDomain};
-use nyaterm_sync::engine::{SyncReplica, digest};
+use zzclawterm_core::cloud_sync::control::CloudSyncOperationControl;
+use zzclawterm_core::sync_schema::keybindings::KeybindingPlatform;
+use zzclawterm_core::sync_schema::selection::CloudSyncCategory;
+use zzclawterm_core::sync_schema::{SECRET_KINDS, SyncFieldId};
+use zzclawterm_core::{CloudSyncError, CloudSyncSettings, LocalCloudSyncOptions};
+use zzclawterm_store::sync_selection::PreparedSelectedApply;
+use zzclawterm_store::{StoreBlockingClient, StoreClientError, StoreDomain};
+use zzclawterm_sync::engine::{SyncReplica, digest};
 pub(super) use rotation::rotate_password;
 use std::collections::BTreeSet;
 use uuid::Uuid;
@@ -37,7 +37,7 @@ impl Preview {
         password: &str,
     ) -> Result<(), CloudSyncError> {
         let prepared = self.apply.clone();
-        let password = nyaterm_core::SecretString::from(password);
+        let password = zzclawterm_core::SecretString::from(password);
         let application = store
             .request_fn(StoreDomain::CloudSync, move |store| {
                 store.inspect_selected_application(&prepared, password.expose_secret())
@@ -224,7 +224,7 @@ impl Preview {
         if let Some(macros) = &self.macros {
             let replica =
                 SyncReplica::load(&macros.plan.replica, Uuid::nil()).map_err(|_| invalid())?;
-            let current = nyaterm_sync::terminal_macros::project(&macros.plan.expected_catalog)
+            let current = zzclawterm_sync::terminal_macros::project(&macros.plan.expected_catalog)
                 .map_err(|_| invalid())?;
             let resources = macros
                 .plan
@@ -425,7 +425,7 @@ pub(super) fn resolved_destination(
 pub(super) fn remote_destination(
     settings: &CloudSyncSettings,
     options: &LocalCloudSyncOptions,
-    remote: &dyn nyaterm_core::CloudSyncRemote,
+    remote: &dyn zzclawterm_core::CloudSyncRemote,
 ) -> Result<String, CloudSyncError> {
     let base = destination(settings, options);
     if !drive_provider(settings) {
@@ -479,9 +479,9 @@ pub(super) fn preview(
                 .filter(|category| category.default_enabled())
             {
                 let mut effective = legacy.effective.clone();
-                nyaterm_core::sync_schema::selection::CloudSyncSelection::only(category)
+                zzclawterm_core::sync_schema::selection::CloudSyncSelection::only(category)
                     .filter_values(&mut effective);
-                let branch = nyaterm_sync::selection::CategoryBranch {
+                let branch = zzclawterm_sync::selection::CategoryBranch {
                     replica: Some(fixed.clone()),
                     effective,
                 };
@@ -677,14 +677,14 @@ pub(super) fn apply_and_publish(
                 options.master_password.clone(),
             )
             .map_err(|error| match error {
-                nyaterm_store::safety_backup::VerifiedBackupError::Export(error) => {
+                zzclawterm_store::safety_backup::VerifiedBackupError::Export(error) => {
                     store_error(error)
                 }
-                nyaterm_store::safety_backup::VerifiedBackupError::Decode(error) => {
+                zzclawterm_store::safety_backup::VerifiedBackupError::Decode(error) => {
                     CloudSyncError::PortableSnapshot(error)
                 }
-                nyaterm_store::safety_backup::VerifiedBackupError::Sync(_)
-                | nyaterm_store::safety_backup::VerifiedBackupError::Read(_) => invalid(),
+                zzclawterm_store::safety_backup::VerifiedBackupError::Sync(_)
+                | zzclawterm_store::safety_backup::VerifiedBackupError::Read(_) => invalid(),
             })?;
     }
     let conflicts = preview.apply.plan.conflicts.len()

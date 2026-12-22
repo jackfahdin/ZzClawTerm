@@ -1,8 +1,8 @@
 use std::time::Duration;
 
 use gpui::{App, Context, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent};
-use nyaterm_terminal::selection::{TerminalSelectionEndpoint, TerminalSelectionMode};
-use nyaterm_terminal::{
+use zzclawterm_terminal::selection::{TerminalSelectionEndpoint, TerminalSelectionMode};
+use zzclawterm_terminal::{
     TerminalScreen, TerminalSnapshot, terminal_text_cell_slice, terminal_text_cells,
 };
 
@@ -19,8 +19,8 @@ use crate::models::{
     TerminalBufferCellPos, TerminalFrameSearchKey, TerminalFrameSearchPurpose, TerminalSelection,
     TerminalViewState,
 };
-use nyaterm_terminal::selection::words::terminal_word_bounds_at_snapshot_row;
-use nyaterm_terminal_gpui::selection::{
+use zzclawterm_terminal::selection::words::terminal_word_bounds_at_snapshot_row;
+use zzclawterm_terminal_gpui::selection::{
     terminal_selection_autoscroll_delta, terminal_selection_line_after_scroll,
 };
 
@@ -325,7 +325,7 @@ impl NyaTermApp {
         self.terminal.selection.text.invalidate_preserving_copy();
         let block = event.modifiers.alt
             && self.settings.summary().terminal_wrap_mode
-                != nyaterm_core::models::settings::TerminalWrapMode::None;
+                != zzclawterm_core::models::settings::TerminalWrapMode::None;
         if block || !event.modifiers.shift || self.terminal.selection.source_history.is_none() {
             self.terminal.selection.source_history = Some(
                 selection_session_id
@@ -1242,7 +1242,7 @@ impl NyaTermApp {
         let viewport_cell = terminal_cell_for_visual_geometry(position, geometry);
         Some(TerminalSelectionEndpoint::new(
             TerminalBufferCellPos::new(absolute_line, viewport_cell.col),
-            nyaterm_terminal_gpui::geometry::terminal_cell_side_for_visual_geometry(
+            zzclawterm_terminal_gpui::geometry::terminal_cell_side_for_visual_geometry(
                 position, geometry,
             ),
         ))
@@ -1459,8 +1459,8 @@ mod tests {
         AppContext as _, Bounds, ClipboardItem, Context, Modifiers, MouseButton, MouseDownEvent,
         MouseMoveEvent, MouseUpEvent, Point, Size, TestAppContext, px,
     };
-    use nyaterm_terminal::TerminalScreen;
-    use nyaterm_terminal::selection::{TerminalCellSide, TerminalSelectionEndpoint};
+    use zzclawterm_terminal::TerminalScreen;
+    use zzclawterm_terminal::selection::{TerminalCellSide, TerminalSelectionEndpoint};
 
     use super::super::metrics::TerminalHitTestGeometry;
     use crate::features::NyaTermApp;
@@ -1471,7 +1471,7 @@ mod tests {
     use crate::models::{TerminalBufferCellPos, TerminalSelection, TerminalViewState};
     use crate::terminal::{TerminalTextCell, terminal_text_cells};
     use crate::test_support::{TestAppCleanup, TestConfigDir};
-    use nyaterm_terminal::terminal_text_cell_slice;
+    use zzclawterm_terminal::terminal_text_cell_slice;
 
     use super::{
         TERMINAL_SELECTED_OCCURRENCE_MAX_CHARS, TERMINAL_SELECTION_DRAG_NOTIFY_DELAY,
@@ -1482,7 +1482,7 @@ mod tests {
 
     #[test]
     fn mouse_endpoint_from_a_painted_history_frame_follows_eviction() {
-        let dir = TestConfigDir::new("nyaterm-history-mouse-endpoint");
+        let dir = TestConfigDir::new("zzclawterm-history-mouse-endpoint");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
@@ -1541,7 +1541,7 @@ mod tests {
 
     #[test]
     fn horizontal_hit_testing_selects_and_copies_words_across_soft_wraps() {
-        use nyaterm_terminal_gpui::unwrapped::TerminalUnwrappedLayout;
+        use zzclawterm_terminal_gpui::unwrapped::TerminalUnwrappedLayout;
         let mut screen = TerminalScreen::new(4, 3);
         screen.set_logical_line_snapshots(true);
         screen.advance(b"abcdefgh\r\nlast");
@@ -1660,7 +1660,7 @@ mod tests {
 
     #[test]
     fn dragging_across_a_half_cell_updates_same_cell_and_mouse_up_boundary() {
-        let dir = TestConfigDir::new("nyaterm-half-cell-drag");
+        let dir = TestConfigDir::new("zzclawterm-half-cell-drag");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
@@ -1796,7 +1796,7 @@ mod tests {
             anchor: TerminalBufferCellPos::new(0, 0).into(),
             head: TerminalBufferCellPos::new(1, 0).into(),
             all_buffer: false,
-            mode: nyaterm_terminal::selection::TerminalSelectionMode::Linear,
+            mode: zzclawterm_terminal::selection::TerminalSelectionMode::Linear,
         };
         assert_eq!(
             terminal_selected_text_for_view(&view, selection).as_deref(),
@@ -1817,7 +1817,7 @@ mod tests {
 
     #[test]
     fn shift_click_after_stationary_click_selects_multiple_lines_and_keeps_anchor() {
-        let dir = TestConfigDir::new("nyaterm-shift-click-selection");
+        let dir = TestConfigDir::new("zzclawterm-shift-click-selection");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
@@ -1841,7 +1841,7 @@ mod tests {
                         TerminalCellSide::Right
                     ),
                     all_buffer: false,
-                    mode: nyaterm_terminal::selection::TerminalSelectionMode::Linear,
+                    mode: zzclawterm_terminal::selection::TerminalSelectionMode::Linear,
                 }),
             );
             assert_eq!(app.selected_terminal_text().as_deref(), Some("cond\nthi"));
@@ -1859,7 +1859,7 @@ mod tests {
                         TerminalCellSide::Right
                     ),
                     all_buffer: false,
-                    mode: nyaterm_terminal::selection::TerminalSelectionMode::Linear,
+                    mode: zzclawterm_terminal::selection::TerminalSelectionMode::Linear,
                 }),
             );
             assert_eq!(app.selected_terminal_text().as_deref(), Some("irst\nse"));
@@ -1868,7 +1868,7 @@ mod tests {
 
     #[test]
     fn shift_click_uses_latest_ordinary_click_anchor_and_respects_explicit_clear() {
-        let dir = TestConfigDir::new("nyaterm-shift-click-reset");
+        let dir = TestConfigDir::new("zzclawterm-shift-click-reset");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
@@ -1892,7 +1892,7 @@ mod tests {
 
     #[test]
     fn shift_click_does_not_reuse_another_sessions_click_anchor() {
-        let dir = TestConfigDir::new("nyaterm-shift-click-session");
+        let dir = TestConfigDir::new("zzclawterm-shift-click-session");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
@@ -1924,7 +1924,7 @@ mod tests {
 
     #[test]
     fn scrolling_a_drag_preserves_sides_and_rehit_uses_the_painted_half_cell() {
-        let dir = TestConfigDir::new("nyaterm-half-cell-scroll");
+        let dir = TestConfigDir::new("zzclawterm-half-cell-scroll");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
@@ -1942,7 +1942,7 @@ mod tests {
                 anchor,
                 head,
                 all_buffer: false,
-                mode: nyaterm_terminal::selection::TerminalSelectionMode::Linear,
+                mode: zzclawterm_terminal::selection::TerminalSelectionMode::Linear,
             });
             app.terminal.selection.session_id = Some("s1".into());
             app.terminal.selection.dragging = true;
@@ -1970,7 +1970,7 @@ mod tests {
 
     #[test]
     fn pointer_cancel_keeps_selection_without_copying_on_select() {
-        let dir = TestConfigDir::new("nyaterm-selection-pointer-cancel");
+        let dir = TestConfigDir::new("zzclawterm-selection-pointer-cancel");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
@@ -1989,7 +1989,7 @@ mod tests {
                     TerminalCellSide::Right,
                 ),
                 all_buffer: false,
-                mode: nyaterm_terminal::selection::TerminalSelectionMode::Linear,
+                mode: zzclawterm_terminal::selection::TerminalSelectionMode::Linear,
             };
             app.terminal.selection.selection = Some(selection);
             app.terminal.selection.session_id = Some("s1".into());
@@ -2336,18 +2336,18 @@ mod tests {
     /// stray `5~`.
     #[test]
     fn double_click_and_copy_write_no_session_bytes() {
-        let dir = TestConfigDir::new("nyaterm-terminal-copy-zero-bytes");
+        let dir = TestConfigDir::new("zzclawterm-terminal-copy-zero-bytes");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
         let manager = cx.update_entity(&app, |app, _| app.session.manager_handle());
         let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
         let info = manager
-            .create_telnet_session(nyaterm_transport::TelnetSessionConfig {
+            .create_telnet_session(zzclawterm_transport::TelnetSessionConfig {
                 host: "127.0.0.1".into(),
                 port: listener.local_addr().unwrap().port(),
                 raw_tcp: true,
-                ..nyaterm_transport::TelnetSessionConfig::default()
+                ..zzclawterm_transport::TelnetSessionConfig::default()
             })
             .unwrap();
         let (mut peer, _) = listener.accept().unwrap();

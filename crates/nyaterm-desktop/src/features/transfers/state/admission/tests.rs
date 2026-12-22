@@ -4,7 +4,7 @@ use crate::models::{
     TransferJobStatus,
 };
 use futures::channel::mpsc::unbounded;
-use nyaterm_files::sftp::SftpTransferControl;
+use zzclawterm_files::sftp::SftpTransferControl;
 use std::collections::HashSet;
 use std::sync::mpsc;
 use std::time::Duration;
@@ -368,7 +368,7 @@ fn delete_cancelled_after_admission_never_enters_the_operation() {
     let result = futures::executor::block_on(futures::StreamExt::next(&mut rx)).unwrap();
     assert!(
         matches!(result.event, TransferJobEvent::Finished(Err(ref error))
-        if error == nyaterm_files::sftp::SFTP_TRANSFER_CANCELLED)
+        if error == zzclawterm_files::sftp::SFTP_TRANSFER_CANCELLED)
     );
     jobs[0].status = TransferJobStatus::Cancelled;
     retired.extend(scheduler.reconcile(&mut jobs, 1, 1));

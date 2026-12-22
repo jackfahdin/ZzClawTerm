@@ -1,6 +1,6 @@
 use crate::storage::ConnectionStore;
 use crate::storage::tests::unique_temp_dir;
-use nyaterm_core::{AiSettings, PortableSnapshotKind, mask_ai_settings};
+use zzclawterm_core::{AiSettings, PortableSnapshotKind, mask_ai_settings};
 
 #[test]
 fn fixed_http_token_is_encrypted_and_survives_restart_and_masked_updates() {

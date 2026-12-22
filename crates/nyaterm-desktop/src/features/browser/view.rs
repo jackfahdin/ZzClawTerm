@@ -10,8 +10,8 @@ use gpui::{
     StatefulInteractiveElement as _, Styled as _, canvas, div, prelude::FluentBuilder as _, px,
     rgb,
 };
-use nyaterm_browser::{BrowserCommand, PhysicalRect};
-use nyaterm_ui::{NyaButton, NyaContextMenu, NyaIconButton, NyaInput, NyaMenuItem, NyaTooltip};
+use zzclawterm_browser::{BrowserCommand, PhysicalRect};
+use zzclawterm_ui::{NyaButton, NyaContextMenu, NyaIconButton, NyaInput, NyaMenuItem, NyaTooltip};
 use rust_i18n::t;
 
 use crate::features::NyaTermApp;
@@ -36,12 +36,12 @@ struct FailureContext<'a> {
 
 /// The sentence a page-load failure deserves.
 ///
-/// The helper reports failures by name (`nyaterm_browser::error`), because it has
+/// The helper reports failures by name (`zzclawterm_browser::error`), because it has
 /// no locale; this is where the name becomes something a user can act on. Text
 /// that is not a failure name — a spawn error, a helper that exited — is already
 /// a sentence and is shown unchanged.
 fn browser_error_text(error: &str, context: FailureContext<'_>) -> String {
-    use nyaterm_browser::error as web_error;
+    use zzclawterm_browser::error as web_error;
 
     // A page whose process died did not fail to load — it was thrown away. The
     // only useful instruction is that asking again is the way back, which the
@@ -128,7 +128,7 @@ impl NyaTermApp {
         // forward, and it is the system browser: it can use the Windows account
         // that a stored password could never stand in for.
         let authentication_error =
-            error_code.as_deref() == Some(nyaterm_browser::error::AUTHENTICATION_REQUIRED);
+            error_code.as_deref() == Some(zzclawterm_browser::error::AUTHENTICATION_REQUIRED);
         let login = tab
             .credentials
             .as_ref()
@@ -461,7 +461,7 @@ impl NyaTermApp {
                     .items_center()
                     .justify_center()
                     .rounded(px(4.))
-                    .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                     .text_color(rgb(palette.text_muted))
                     .cursor_pointer()
                     .hover(move |this| this.bg(rgb(palette.hover)))
@@ -510,7 +510,7 @@ impl NyaTermApp {
             .items_center()
             .justify_center()
             .rounded(px(4.))
-            .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+            .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
             .text_color(rgb(if enabled { color } else { palette.text_dimmed }));
         if enabled {
             button = button.cursor_pointer();
@@ -540,7 +540,7 @@ impl NyaTermApp {
             .items_center()
             .gap_1()
             .rounded(px(4.))
-            .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+            .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
             .text_color(rgb(if usage.at_budget() {
                 palette.warning
             } else {
@@ -629,7 +629,7 @@ impl NyaTermApp {
         if let Some(found) = found {
             row = row.child(
                 div()
-                    .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                     .text_color(rgb(if found {
                         palette.text_dimmed
                     } else {
@@ -919,9 +919,9 @@ impl NyaTermApp {
         // configured; explain that the proxy is the reason the page is leaving
         // the app rather than showing the generic warning.
         let proxy_fallback = tab.proxy.is_some()
-            && !nyaterm_core::browser::platform_supports_embedded_proxy(
-                nyaterm_core::browser::host_platform(),
-                nyaterm_browser::macos_major_version(),
+            && !zzclawterm_core::browser::platform_supports_embedded_proxy(
+                zzclawterm_core::browser::host_platform(),
+                zzclawterm_browser::macos_major_version(),
             );
         // A failed load can leave the page address empty; the saved origin or
         // start URL is still what the user asked for. With neither, say so
@@ -1037,7 +1037,7 @@ mod tests {
             ..Default::default()
         };
         assert_eq!(
-            browser_error_text(nyaterm_browser::error::CERTIFICATE_INVALID, unsupported),
+            browser_error_text(zzclawterm_browser::error::CERTIFICATE_INVALID, unsupported),
             t!("browser.errorCertificateSystemTrust").to_string()
         );
         let supported = FailureContext {
@@ -1045,7 +1045,7 @@ mod tests {
             ..Default::default()
         };
         assert_eq!(
-            browser_error_text(nyaterm_browser::error::CERTIFICATE_INVALID, supported),
+            browser_error_text(zzclawterm_browser::error::CERTIFICATE_INVALID, supported),
             t!("browser.errorCertificate").to_string()
         );
     }

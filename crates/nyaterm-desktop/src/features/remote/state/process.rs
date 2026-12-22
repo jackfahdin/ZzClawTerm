@@ -2,9 +2,9 @@ use crate::features::remote::job_state::{RemoteJobState, RemoteJobTicket};
 use crate::features::runtime_jobs::{ProcessJobOutput, ProcessJobResult};
 use crate::models::{RemoteProcessSortDirection, RemoteProcessSortKey};
 use futures::channel::mpsc::UnboundedReceiver;
-pub(in crate::features) use nyaterm_remote_monitor_gpui::presentation::ProcessPresentationState;
-use nyaterm_remote_ops::query::process::process_search_key;
-use nyaterm_remote_ops::remote_process::RemoteProcess;
+pub(in crate::features) use zzclawterm_remote_monitor_gpui::presentation::ProcessPresentationState;
+use zzclawterm_remote_ops::query::process::process_search_key;
+use zzclawterm_remote_ops::remote_process::RemoteProcess;
 use std::sync::Arc;
 use std::time::Instant;
 
@@ -276,7 +276,7 @@ fn sort_processes(
     key: RemoteProcessSortKey,
     direction: RemoteProcessSortDirection,
 ) {
-    use nyaterm_remote_ops::query::process::{ProcessSortKey, SortDirection};
+    use zzclawterm_remote_ops::query::process::{ProcessSortKey, SortDirection};
     let key = match key {
         RemoteProcessSortKey::Cpu => ProcessSortKey::Cpu,
         RemoteProcessSortKey::Memory => ProcessSortKey::Memory,
@@ -288,7 +288,7 @@ fn sort_processes(
         RemoteProcessSortDirection::Ascending => SortDirection::Ascending,
         RemoteProcessSortDirection::Descending => SortDirection::Descending,
     };
-    nyaterm_remote_ops::query::process::sort_processes(processes, key, direction);
+    zzclawterm_remote_ops::query::process::sort_processes(processes, key, direction);
 }
 
 impl ProcessPaneState {
@@ -374,7 +374,7 @@ impl ProcessPaneState {
             Err(error) => {
                 if was_list_refresh {
                     let terminal = error.contains(
-                        nyaterm_remote_ops::remote_process::PROCESS_LIST_UNSUPPORTED_ERROR,
+                        zzclawterm_remote_ops::remote_process::PROCESS_LIST_UNSUPPORTED_ERROR,
                     );
                     if self.record_refresh_failure(terminal) >= 3 {
                         self.clear_data();
@@ -390,7 +390,7 @@ impl ProcessPaneState {
 
 #[cfg(test)]
 mod search_key_tests {
-    use nyaterm_remote_ops::remote_process::RemoteProcess;
+    use zzclawterm_remote_ops::remote_process::RemoteProcess;
 
     use super::ProcessPaneState;
 

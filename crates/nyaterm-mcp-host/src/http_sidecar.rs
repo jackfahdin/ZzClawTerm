@@ -1,7 +1,7 @@
 //! Owned HTTP forwarder process. All child I/O and reaping run off the UI thread.
 use futures::channel::{mpsc, oneshot};
-use nyaterm_core::{SecretBytes, SecretString, ai::mcp_http::validate_http_token};
-use nyaterm_mcp_protocol::http_control::{
+use zzclawterm_core::{SecretBytes, SecretString, ai::mcp_http::validate_http_token};
+use zzclawterm_mcp_protocol::http_control::{
     CONTROL_VERSION, HttpBootstrap, HttpControlEvent, MAX_CONTROL_BYTES,
 };
 use std::{path::PathBuf, process::Stdio, time::Duration};
@@ -33,7 +33,7 @@ impl HttpSidecar {
         let (events, receiver) = mpsc::unbounded();
         let (done, finished) = oneshot::channel();
         std::thread::Builder::new()
-            .name("nyaterm-mcp-http".into())
+            .name("zzclawterm-mcp-http".into())
             .spawn(move || {
                 if let Ok(runtime) = tokio::runtime::Builder::new_current_thread()
                     .enable_all()
@@ -189,7 +189,7 @@ async fn supervise(
 mod tests {
     use super::{HttpSidecar, SidecarEvent, SidecarFailure};
     use futures::StreamExt;
-    use nyaterm_mcp_protocol::http_control::{CONTROL_VERSION, HttpBootstrap};
+    use zzclawterm_mcp_protocol::http_control::{CONTROL_VERSION, HttpBootstrap};
     use std::{os::unix::fs::PermissionsExt, time::Duration};
     fn bootstrap() -> HttpBootstrap {
         HttpBootstrap {

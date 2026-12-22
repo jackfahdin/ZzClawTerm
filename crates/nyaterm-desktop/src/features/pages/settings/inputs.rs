@@ -19,11 +19,11 @@
 use rust_i18n::t;
 
 use gpui::Context;
-use nyaterm_ui::NyaNumberInputOptions;
+use zzclawterm_ui::NyaNumberInputOptions;
 
 use crate::features::NyaTermApp;
 use crate::features::text_inputs::{TextInputSetup, secret_input_setup};
-use nyaterm_core::RecordingRotationPolicy;
+use zzclawterm_core::RecordingRotationPolicy;
 
 use crate::models::{
     AiActionEditorField, AiActionListKind, AiInputField, CloudSyncInputField, SettingsTab,
@@ -411,7 +411,7 @@ impl NyaTermApp {
         self.ensure_text_input(
             "settings.recording.path-template",
             &summary.recording_path_template,
-            TextInputSetup::placeholder(nyaterm_core::DEFAULT_RECORDING_PATH_TEMPLATE),
+            TextInputSetup::placeholder(zzclawterm_core::DEFAULT_RECORDING_PATH_TEMPLATE),
             cx,
         );
         let memory_mib = (summary.recording_memory_limit_bytes / (1024 * 1024)).max(1);
@@ -447,7 +447,7 @@ impl NyaTermApp {
             NyaNumberInputOptions::default()
                 .range(
                     100.0,
-                    f64::from(nyaterm_core::models::settings::MAX_TERMINAL_SCROLLBACK_LINES),
+                    f64::from(zzclawterm_core::models::settings::MAX_TERMINAL_SCROLLBACK_LINES),
                 )
                 .step(100.0)
                 .decimal_places(0)
@@ -854,9 +854,9 @@ impl NyaTermApp {
     }
 }
 
-fn acp_input_values(settings: &nyaterm_core::AiSettings) -> Vec<(String, String, bool)> {
+fn acp_input_values(settings: &zzclawterm_core::AiSettings) -> Vec<(String, String, bool)> {
     let mut values = Vec::new();
-    for profile in nyaterm_core::ai::external_agents::profiles(settings) {
+    for profile in zzclawterm_core::ai::external_agents::profiles(settings) {
         for (field, value) in [
             ("name", profile.name.clone()),
             ("strategy", profile.strategy.0.clone()),
@@ -918,7 +918,7 @@ mod tests {
         AppContext as _, Context, Entity, IntoElement, Render, Subscription, TestAppContext,
         VisualTestContext, Window, div,
     };
-    use nyaterm_core::{AppRuntime, CloudSyncState, RuntimeMode};
+    use zzclawterm_core::{AppRuntime, CloudSyncState, RuntimeMode};
 
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
     use crate::features::NyaTermApp;
@@ -968,7 +968,7 @@ mod tests {
     /// tests; this pins the ownership boundary that render relies on.
     #[test]
     fn every_settings_tab_builds_its_inputs_and_snapshot_handles() {
-        let test_dir = TestConfigDir::new("nyaterm-settings-inputs");
+        let test_dir = TestConfigDir::new("zzclawterm-settings-inputs");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = hosted(&mut cx, test_dir.path());
@@ -1008,7 +1008,7 @@ mod tests {
 
     #[test]
     fn remote_monitoring_reset_restores_defaults_and_cancel_reverts_draft() {
-        let test_dir = TestConfigDir::new("nyaterm-monitor-settings");
+        let test_dir = TestConfigDir::new("zzclawterm-monitor-settings");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app(&mut cx, test_dir.path());
@@ -1097,7 +1097,7 @@ mod tests {
     /// clean exit is the assertion that nothing but the app retains them.
     #[test]
     fn cancelling_ai_settings_restores_existing_text_and_number_buffers() {
-        let test_dir = TestConfigDir::new("nyaterm-ai-input-rollback");
+        let test_dir = TestConfigDir::new("zzclawterm-ai-input-rollback");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = hosted(&mut cx, test_dir.path());
@@ -1166,7 +1166,7 @@ mod tests {
 
     #[test]
     fn static_settings_inputs_outlive_the_page() {
-        let test_dir = TestConfigDir::new("nyaterm-settings-inputs");
+        let test_dir = TestConfigDir::new("zzclawterm-settings-inputs");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = hosted(&mut cx, test_dir.path());
@@ -1264,7 +1264,7 @@ mod tests {
     /// `debug_assert!` in a debug build).
     #[test]
     fn reveal_boundaries_build_the_inputs_their_rows_draw() {
-        let test_dir = TestConfigDir::new("nyaterm-settings-inputs");
+        let test_dir = TestConfigDir::new("zzclawterm-settings-inputs");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = hosted(&mut cx, test_dir.path());
@@ -1356,7 +1356,7 @@ mod tests {
         });
         vcx.update(|_, cx| {
             app.update(cx, |app, cx| {
-                app.add_ai_provider_preset(nyaterm_core::AiProviderKind::OpenaiCompatible, cx)
+                app.add_ai_provider_preset(zzclawterm_core::AiProviderKind::OpenaiCompatible, cx)
             })
         });
         let credential_id = vcx.update(|_, cx| {
@@ -1445,9 +1445,9 @@ mod tests {
     /// layer rather than calling `apply_cloud_sync_input` directly.
     #[test]
     fn webdav_keystroke_enables_the_flushed_panel_apply_button() {
-        use nyaterm_ui::NyaInputEvent;
+        use zzclawterm_ui::NyaInputEvent;
 
-        let test_dir = TestConfigDir::new("nyaterm-settings-inputs");
+        let test_dir = TestConfigDir::new("zzclawterm-settings-inputs");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app(&mut cx, test_dir.path());
@@ -1461,7 +1461,7 @@ mod tests {
         // would stomp the WebDAV keystroke below no matter when it lands.
         let persisted = cx.update_entity(&app, |app, _| {
             app.store_blocking_client()
-                .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+                .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                     store
                         .save_master_password(Some("msk"))
                         .expect("save master password");
@@ -1523,7 +1523,7 @@ mod tests {
             // Other app fixtures can change the process-wide locale between
             // the event and this assertion. Resolve each catalog explicitly.
             assert!(
-                nyaterm_i18n::available_locales().iter().any(|locale| {
+                zzclawterm_i18n::available_locales().iter().any(|locale| {
                     app.cloud_sync.status()
                         == rust_i18n::t!("settings.syncSettingsEdited", locale = locale.as_ref())
                 }),
@@ -1561,16 +1561,16 @@ mod tests {
     /// stops being grey.
     #[test]
     fn master_password_keystroke_enables_the_flushed_panel_apply_button() {
-        use nyaterm_ui::NyaInputEvent;
+        use zzclawterm_ui::NyaInputEvent;
 
-        let test_dir = TestConfigDir::new("nyaterm-settings-inputs");
+        let test_dir = TestConfigDir::new("zzclawterm-settings-inputs");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app(&mut cx, test_dir.path());
 
         let persisted = cx.update_entity(&app, |app, _| {
             app.store_blocking_client()
-                .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+                .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                     store
                         .save_master_password(Some("msk"))
                         .expect("save master password");
@@ -1649,7 +1649,7 @@ mod tests {
     }
 
     fn assert_failed_cloud_sync_test_reflushes_snapshot(language: &str) {
-        let test_dir = TestConfigDir::new("nyaterm-settings-inputs");
+        let test_dir = TestConfigDir::new("zzclawterm-settings-inputs");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app(&mut cx, test_dir.path());
@@ -1662,7 +1662,7 @@ mod tests {
 
         let persisted = cx.update_entity(&app, |app, _| {
             app.store_blocking_client()
-                .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+                .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                     store
                         .save_master_password(Some("msk"))
                         .expect("save master password");
@@ -1681,7 +1681,7 @@ mod tests {
             settings.enabled = true;
             let persisted_settings = settings.clone();
             app.store_blocking_client()
-                .request_fn(nyaterm_store::StoreDomain::CloudSync, move |store| {
+                .request_fn(zzclawterm_store::StoreDomain::CloudSync, move |store| {
                     store.save_cloud_sync_settings(persisted_settings)
                 })
                 .expect("persist the provider configuration used by the test");
@@ -1697,7 +1697,7 @@ mod tests {
         cx.update_entity(&app, |app, cx| {
             // Match a parallel fixture changing the global locale without
             // making this app's settings draft dirty and blocking the test.
-            nyaterm_i18n::apply_locale(language);
+            zzclawterm_i18n::apply_locale(language);
             app.run_provider_cloud_sync_test(cx);
         });
 
@@ -1749,7 +1749,7 @@ mod tests {
     /// transfer.
     #[test]
     fn successful_cloud_sync_connection_test_records_check_time_only() {
-        let test_dir = TestConfigDir::new("nyaterm-settings-inputs");
+        let test_dir = TestConfigDir::new("zzclawterm-settings-inputs");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app(&mut cx, test_dir.path());
@@ -1770,7 +1770,7 @@ mod tests {
         let state_to_persist = preserved_state.clone();
         cx.update_entity(&app, |app, _| {
             app.store_blocking_client()
-                .request_fn(nyaterm_store::StoreDomain::CloudSync, move |store| {
+                .request_fn(zzclawterm_store::StoreDomain::CloudSync, move |store| {
                     store.save_cloud_sync_state(&state_to_persist)?;
                     Ok(())
                 })
@@ -1779,7 +1779,7 @@ mod tests {
 
         let persisted = cx.update_entity(&app, |app, _| {
             app.store_blocking_client()
-                .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+                .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                     store
                         .save_master_password(Some("msk"))
                         .expect("save master password");
@@ -1798,7 +1798,7 @@ mod tests {
             settings.enabled = true;
             let persisted_settings = settings.clone();
             app.store_blocking_client()
-                .request_fn(nyaterm_store::StoreDomain::CloudSync, move |store| {
+                .request_fn(zzclawterm_store::StoreDomain::CloudSync, move |store| {
                     store.save_cloud_sync_settings(persisted_settings)
                 })
                 .expect("persist the provider configuration used by the test");
@@ -1845,7 +1845,7 @@ mod tests {
             assert_eq!(checked_state, &expected);
             let persisted = app
                 .store_blocking_client()
-                .request_fn(nyaterm_store::StoreDomain::CloudSync, |store| {
+                .request_fn(zzclawterm_store::StoreDomain::CloudSync, |store| {
                     store.load_cloud_sync_state()
                 })
                 .expect("load checked cloud sync state");

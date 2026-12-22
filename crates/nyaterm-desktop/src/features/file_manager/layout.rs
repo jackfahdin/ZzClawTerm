@@ -1,8 +1,8 @@
 use gpui::{Pixels, px};
-use nyaterm_core::models::settings::FileManagerPaneUiSettings;
+use zzclawterm_core::models::settings::FileManagerPaneUiSettings;
 
 use super::pane::{BrowserPaneState, PaneEndpoint};
-use nyaterm_files::file_browser::listing::{FileBrowserSortColumn, FileBrowserSortDirection};
+use zzclawterm_files::file_browser::listing::{FileBrowserSortColumn, FileBrowserSortDirection};
 
 pub(super) const COLUMNS: [FileBrowserSortColumn; 6] = [
     FileBrowserSortColumn::Name,

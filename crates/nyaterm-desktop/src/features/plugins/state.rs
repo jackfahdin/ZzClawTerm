@@ -7,14 +7,14 @@ use gpui::{AppContext, Context, Entity, WeakEntity};
 pub(in crate::features) struct PluginFeatureState {
     _process_subscription: gpui::Subscription,
     pub(in crate::features) details: std::collections::BTreeMap<
-        nyaterm_core::plugins::management::PluginKey,
+        zzclawterm_core::plugins::management::PluginKey,
         Entity<PluginPanel>,
     >,
     host_task: Option<gpui::Task<()>>,
     // Keep the editing state alive when the side panel is hidden or moved.
     pub panel: Entity<PluginPanel>,
     #[cfg(test)]
-    pub native_launch_fixture: Option<nyaterm_core::plugins::native::NativeLaunch>,
+    pub native_launch_fixture: Option<zzclawterm_core::plugins::native::NativeLaunch>,
 }
 
 impl PluginFeatureState {

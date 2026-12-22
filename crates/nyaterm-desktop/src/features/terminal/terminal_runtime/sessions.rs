@@ -38,7 +38,7 @@ impl NyaTermApp {
         if let Some(metadata) = self.session.metadata_mut(&session_id) {
             if metadata.disconnected
                 || metadata.ssh_runtime_mode()
-                    == Some(nyaterm_core::models::ssh_runtime::SshRuntimeMode::Sftp)
+                    == Some(zzclawterm_core::models::ssh_runtime::SshRuntimeMode::Sftp)
             {
                 if startup_command.is_directory_inheritance() {
                     self.terminal.cancel_pending_automatic_input(&session_id);
@@ -249,8 +249,8 @@ impl NyaTermApp {
             let failed_remote = matches!(
                 self.remote_desktop.session_view_state(close_id),
                 Some(
-                    nyaterm_remote_desktop::RemoteDesktopViewState::Failed
-                        | nyaterm_remote_desktop::RemoteDesktopViewState::Disconnected
+                    zzclawterm_remote_desktop::RemoteDesktopViewState::Failed
+                        | zzclawterm_remote_desktop::RemoteDesktopViewState::Disconnected
                 )
             );
             let disconnected = self.session.is_disconnected(close_id) || failed_remote;
@@ -260,8 +260,8 @@ impl NyaTermApp {
             let close_result = if matches!(
                 self.android.kind(close_id),
                 Some(
-                    nyaterm_core::models::android::AndroidViewKind::Files
-                        | nyaterm_core::models::android::AndroidViewKind::Screen
+                    zzclawterm_core::models::android::AndroidViewKind::Files
+                        | zzclawterm_core::models::android::AndroidViewKind::Screen
                 )
             ) {
                 Ok(())
@@ -270,7 +270,7 @@ impl NyaTermApp {
             } else if self
                 .session
                 .session_info(close_id)
-                .is_some_and(|info| info.kind == nyaterm_transport::SessionKind::Ftp)
+                .is_some_and(|info| info.kind == zzclawterm_transport::SessionKind::Ftp)
             {
                 // FTP view sessions own no SessionManager channel.
                 Ok(())
@@ -427,8 +427,8 @@ impl NyaTermApp {
             || matches!(
                 self.remote_desktop.session_view_state(&pane_id),
                 Some(
-                    nyaterm_remote_desktop::RemoteDesktopViewState::Failed
-                        | nyaterm_remote_desktop::RemoteDesktopViewState::Disconnected
+                    zzclawterm_remote_desktop::RemoteDesktopViewState::Failed
+                        | zzclawterm_remote_desktop::RemoteDesktopViewState::Disconnected
                 )
             );
         let close_result = if self.remote_desktop.is_session(&pane_id) {
@@ -496,7 +496,7 @@ impl NyaTermApp {
             }
             self.notify_operation(
                 "tray-unavailable",
-                nyaterm_ui::notification::NyaNotificationKind::Warning,
+                zzclawterm_ui::notification::NyaNotificationKind::Warning,
                 rust_i18n::t!("tray.unavailable").to_string(),
                 cx,
             );
@@ -522,7 +522,7 @@ impl NyaTermApp {
         if self.update.read(cx).system_install_busy() {
             self.notify_operation(
                 "update-in-progress",
-                nyaterm_ui::notification::NyaNotificationKind::Warning,
+                zzclawterm_ui::notification::NyaNotificationKind::Warning,
                 rust_i18n::t!("updater.waitForInstall").to_string(),
                 cx,
             );
@@ -694,7 +694,7 @@ impl NyaTermApp {
 
     pub(in crate::features) fn navigate_terminal_command(
         &mut self,
-        action: nyaterm_terminal::command_navigation::CommandNavigationAction,
+        action: zzclawterm_terminal::command_navigation::CommandNavigationAction,
         cx: &mut Context<Self>,
     ) {
         if let Some(session_id) = self.session.active_id_owned() {
@@ -735,7 +735,7 @@ mod tests {
     use std::rc::Rc;
 
     use gpui::{AppContext as _, EmptyView, TestAppContext, WindowOptions};
-    use nyaterm_core::test_support::TestTempDir;
+    use zzclawterm_core::test_support::TestTempDir;
 
     use crate::features::AppLifecycleEvent;
     use crate::features::shell::tray::model::TrayAction;
@@ -755,8 +755,8 @@ mod tests {
         minimizable: bool,
         request: CloseRequest,
     ) -> (usize, bool) {
-        let root = TestTempDir::new("nyaterm-close-to-tray");
-        let controller_root = TestTempDir::new("nyaterm-close-workspaces");
+        let root = TestTempDir::new("zzclawterm-close-to-tray");
+        let controller_root = TestTempDir::new("zzclawterm-close-workspaces");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "session");
@@ -764,13 +764,13 @@ mod tests {
             let mut summary = app.settings.summary().clone();
             summary.minimize_to_tray = minimize_to_tray;
             summary.confirm_on_close = confirm_on_close;
-            summary.startup_mode = nyaterm_core::models::startup::StartupMode::None;
+            summary.startup_mode = zzclawterm_core::models::startup::StartupMode::None;
             app.settings.replace_summary(summary);
             app.sync_component_theme(cx);
         });
 
-        let runtime = nyaterm_core::AppRuntime::from_parts_for_test(
-            nyaterm_core::RuntimeMode::Portable,
+        let runtime = zzclawterm_core::AppRuntime::from_parts_for_test(
+            zzclawterm_core::RuntimeMode::Portable,
             controller_root.path().into(),
             controller_root.join("config"),
             controller_root.join("logs"),
@@ -783,7 +783,7 @@ mod tests {
         controller.update(&mut cx, |controller, cx| {
             for _ in 0..workspace_count {
                 controller
-                    .open_workspace(nyaterm_core::OpenWorkspaceRequest::default(), cx)
+                    .open_workspace(zzclawterm_core::OpenWorkspaceRequest::default(), cx)
                     .unwrap();
             }
         });
@@ -811,7 +811,7 @@ mod tests {
                 },
                 |window, cx| {
                     let content = cx.new(|_| EmptyView);
-                    cx.new(|cx| nyaterm_ui::nya_root(content, window, cx))
+                    cx.new(|cx| zzclawterm_ui::nya_root(content, window, cx))
                 },
             )
             .unwrap()

@@ -23,7 +23,7 @@ pub mod terminal;
 pub mod theme;
 pub mod widgets;
 
-use nyaterm_i18n::SharedCatalogBackend;
+use zzclawterm_i18n::SharedCatalogBackend;
 
 // Keep the existing t! call syntax, using one shared catalog through the public backend API.
 rust_i18n::i18n!(
@@ -34,7 +34,7 @@ rust_i18n::i18n!(
 
 /// Preload the shared catalog before any window renders.
 pub fn preload_i18n() -> Result<(), String> {
-    nyaterm_i18n::preload()
+    zzclawterm_i18n::preload()
 }
 
 pub use app_shell::{

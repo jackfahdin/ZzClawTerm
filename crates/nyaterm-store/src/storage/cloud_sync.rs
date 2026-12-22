@@ -9,7 +9,7 @@ use super::{
     encrypt_optional_secret, merge_unknown_json, optional_secret_present, set_nested_json_value,
     write_json_in_txn,
 };
-use nyaterm_core::{
+use zzclawterm_core::{
     AliyunDriveSyncSettings, CloudSyncSettings, CloudSyncState, CredentialCrypto,
     OAuthDriveSyncSettings, merge_masked_cloud_sync_settings,
 };
@@ -17,7 +17,7 @@ use nyaterm_core::{
 impl ConnectionStore {
     pub fn load_cloud_sync_master_password(
         &self,
-    ) -> Result<Option<nyaterm_core::SecretString>, StorageError> {
+    ) -> Result<Option<zzclawterm_core::SecretString>, StorageError> {
         let Some(token) = self.load_encrypted_master_password()? else {
             return Ok(None);
         };
@@ -113,9 +113,9 @@ impl ConnectionStore {
     }
     pub fn update_cloud_credentials(
         &self,
-        update: &nyaterm_core::cloud_sync::credentials::CloudCredentialUpdate,
-    ) -> Result<nyaterm_core::cloud_sync::credentials::CredentialUpdateResult, StorageError> {
-        use nyaterm_core::cloud_sync::credentials::{CredentialUpdateResult, DriveProvider};
+        update: &zzclawterm_core::cloud_sync::credentials::CloudCredentialUpdate,
+    ) -> Result<zzclawterm_core::cloud_sync::credentials::CredentialUpdateResult, StorageError> {
+        use zzclawterm_core::cloud_sync::credentials::{CredentialUpdateResult, DriveProvider};
         let mut settings = self.load_cloud_sync_settings()?;
         let (client_id, client_secret, refresh_token, access_token) = match update.provider {
             DriveProvider::Google => {

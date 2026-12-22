@@ -6,7 +6,7 @@ use crate::models::{
     TransferJobOutput, TransferJobResult, TransferJobState, TransferJobStatus,
 };
 use gpui::Context;
-use nyaterm_files::sftp::SftpFileEntry;
+use zzclawterm_files::sftp::SftpFileEntry;
 
 impl NyaTermApp {
     pub(in crate::features) fn start_transfer_initial_directory_job(
@@ -20,7 +20,7 @@ impl NyaTermApp {
                     "initial-directory",
                     self.session
                         .active_file_browser_backend()
-                        .unwrap_or(nyaterm_files::file_browser::FileBrowserBackendKind::Remote),
+                        .unwrap_or(zzclawterm_files::file_browser::FileBrowserBackendKind::Remote),
                     "service",
                     &error,
                 );
@@ -66,13 +66,13 @@ impl NyaTermApp {
         });
         #[cfg(test)]
         if let Some(requests) = self.transfer.browser.directory_requests.as_mut() {
-            requests.push((id, nyaterm_files::sftp::RemoteFilePath::new("/")));
+            requests.push((id, zzclawterm_files::sftp::RemoteFilePath::new("/")));
             cx.notify();
             return;
         }
         if matches!(
             service,
-            nyaterm_files::file_browser::FileBrowserService::Remote(_)
+            zzclawterm_files::file_browser::FileBrowserService::Remote(_)
         ) {
             let resolver = service.clone();
             let task = self
@@ -106,7 +106,7 @@ impl NyaTermApp {
                     }
                     app.start_progressive_transfer_listing(
                         id,
-                        nyaterm_files::sftp::RemoteFilePath::new(home),
+                        zzclawterm_files::sftp::RemoteFilePath::new(home),
                         service,
                         cx,
                     );
@@ -160,7 +160,7 @@ impl NyaTermApp {
                     "resolve-directory",
                     self.session
                         .active_file_browser_backend()
-                        .unwrap_or(nyaterm_files::file_browser::FileBrowserBackendKind::Remote),
+                        .unwrap_or(zzclawterm_files::file_browser::FileBrowserBackendKind::Remote),
                     "service",
                     &error,
                 );
@@ -209,11 +209,11 @@ impl NyaTermApp {
         });
         if matches!(
             service,
-            nyaterm_files::file_browser::FileBrowserService::Remote(_)
+            zzclawterm_files::file_browser::FileBrowserService::Remote(_)
         ) {
             self.start_progressive_transfer_listing(
                 id,
-                nyaterm_files::sftp::RemoteFilePath::new(remote_path),
+                zzclawterm_files::sftp::RemoteFilePath::new(remote_path),
                 service,
                 cx,
             );
@@ -273,7 +273,7 @@ impl NyaTermApp {
                     "list-directory",
                     self.session
                         .active_file_browser_backend()
-                        .unwrap_or(nyaterm_files::file_browser::FileBrowserBackendKind::Remote),
+                        .unwrap_or(zzclawterm_files::file_browser::FileBrowserBackendKind::Remote),
                     "service",
                     &error,
                 );
@@ -340,7 +340,7 @@ impl NyaTermApp {
         }
         if matches!(
             service,
-            nyaterm_files::file_browser::FileBrowserService::Remote(_)
+            zzclawterm_files::file_browser::FileBrowserService::Remote(_)
         ) {
             self.start_progressive_transfer_listing(id, remote_file_path, service, cx);
             return;
@@ -406,7 +406,7 @@ impl NyaTermApp {
                     "resolve-directory",
                     self.session
                         .active_file_browser_backend()
-                        .unwrap_or(nyaterm_files::file_browser::FileBrowserBackendKind::Remote),
+                        .unwrap_or(zzclawterm_files::file_browser::FileBrowserBackendKind::Remote),
                     "service",
                     &error,
                 );

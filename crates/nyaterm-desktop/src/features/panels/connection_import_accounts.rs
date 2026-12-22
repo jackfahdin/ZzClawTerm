@@ -8,8 +8,8 @@ use gpui::{
     },
     px, rgb,
 };
-use nyaterm_core::WindtermOneKeyConfigState;
-use nyaterm_ui::{NyaScrollable, NyaSwitch};
+use zzclawterm_core::WindtermOneKeyConfigState;
+use zzclawterm_ui::{NyaScrollable, NyaSwitch};
 
 use crate::features::NyaTermApp;
 use crate::features::connections::WindtermAccountDraft;
@@ -239,7 +239,7 @@ impl NyaTermApp {
                     .child(
                         div()
                             .flex_none()
-                            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                             .text_color(rgb(palette.text_muted))
                             .child(t!(
                                 "savedConnections.windtermAccountsSessions",
@@ -295,7 +295,7 @@ impl NyaTermApp {
                         .child(
                             div()
                                 .flex_none()
-                                .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                                .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                                 .text_color(rgb(palette.text_muted))
                                 .child(t!("savedConnections.windtermAccountsReuseChoice")),
                         )
@@ -309,7 +309,7 @@ impl NyaTermApp {
                     .gap_2()
                     .child(
                         div()
-                            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                             .text_color(rgb(palette.text_muted))
                             .child(t!("savedConnections.windtermAccountsSkip")),
                     )
@@ -327,7 +327,7 @@ impl NyaTermApp {
 
 fn field_label(palette: ThemePalette, label: String) -> AnyElement {
     div()
-        .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+        .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
         .text_color(rgb(palette.text_muted))
         .child(label)
         .into_any_element()
@@ -363,7 +363,7 @@ fn account_choice_chip(
         } else {
             palette.surface
         }))
-        .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+        .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
         .text_color(rgb(if active {
             palette.text
         } else {

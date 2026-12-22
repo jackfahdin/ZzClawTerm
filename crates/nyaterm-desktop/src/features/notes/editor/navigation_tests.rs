@@ -3,9 +3,9 @@ use gpui::{
     MouseDownEvent, PlatformInput, ScrollDelta, ScrollEvent, TestAppContext, VisualTestContext,
     point, px, size,
 };
-use nyaterm_core::NoteDocument;
-use nyaterm_notes_gpui::editor::NoteViewMode;
-use nyaterm_ui::nya_root;
+use zzclawterm_core::NoteDocument;
+use zzclawterm_notes_gpui::editor::NoteViewMode;
+use zzclawterm_ui::nya_root;
 
 use super::NoteEditor;
 use super::navigation::{NoteSurface, map_scroll};
@@ -45,9 +45,9 @@ fn with_note(
 ) {
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
-    let directory = TestConfigDir::new("nyaterm-note-navigation");
+    let directory = TestConfigDir::new("zzclawterm-note-navigation");
     let app = app_with_visible_local_session(&mut cx, directory.path(), "fixture");
-    cx.update(nyaterm_ui::init_components);
+    cx.update(zzclawterm_ui::init_components);
     app.update(&mut cx, |app, cx| app.sync_component_theme(cx));
     let mut editor = None;
     let (_, vcx) = cx.add_window_view(|window, cx| {

@@ -3,7 +3,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
 use futures::channel::oneshot;
-use nyaterm_core::ai::external_agents::AcpPermissionView;
+use zzclawterm_core::ai::external_agents::AcpPermissionView;
 use serde_json::{Value, json};
 
 #[derive(Clone)]
@@ -48,7 +48,7 @@ impl AgentPermissionRequest {
         (
             Self {
                 view: AcpPermissionView {
-                    id: nyaterm_core::uuid(),
+                    id: zzclawterm_core::uuid(),
                     profile_id,
                     title: title.chars().take(1024).collect(),
                     details: details.chars().take(16384).collect(),

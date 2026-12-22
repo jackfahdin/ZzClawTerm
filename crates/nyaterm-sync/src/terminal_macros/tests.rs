@@ -1,12 +1,12 @@
 use crate::terminal_macros::{MacroPublication, MacroSyncPlan, MacroSyncState};
-use nyaterm_core::terminal_macro::{MacroCatalog, MacroStep, TerminalMacro};
+use zzclawterm_core::terminal_macro::{MacroCatalog, MacroStep, TerminalMacro};
 use std::collections::BTreeMap;
 
 fn catalog(command: &str) -> MacroCatalog {
     let mut document = TerminalMacro::new("macro".into(), "deploy".into());
     document.steps = vec![
         MacroStep::SendText {
-            text_mode: nyaterm_core::terminal_macro::MacroTextMode::Template,
+            text_mode: zzclawterm_core::terminal_macro::MacroTextMode::Template,
             text: command.into(),
             enter: true,
         }

@@ -1,7 +1,7 @@
 use gpui::TestAppContext;
-use nyaterm_core::workspace_layout::pane::{WorkspacePaneNode, WorkspaceSplitDirection};
-use nyaterm_core::workspace_layout::tabs::TerminalWindowNode;
-use nyaterm_transport::SessionKind;
+use zzclawterm_core::workspace_layout::pane::{WorkspacePaneNode, WorkspaceSplitDirection};
+use zzclawterm_core::workspace_layout::tabs::TerminalWindowNode;
+use zzclawterm_transport::SessionKind;
 
 use crate::features::test_support::app_with_visible_local_session;
 use crate::models::BottomPanelMode;
@@ -11,7 +11,7 @@ use crate::test_support::{TestAppCleanup, TestConfigDir};
 #[test]
 fn same_names_follow_both_layout_levels_and_actual_tab_order_without_retargeting() {
     crate::preload_i18n().unwrap();
-    let root = TestConfigDir::new("nyaterm-send-target-layout");
+    let root = TestConfigDir::new("zzclawterm-send-target-layout");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "a");
@@ -112,7 +112,7 @@ fn same_names_follow_both_layout_levels_and_actual_tab_order_without_retargeting
 
 #[test]
 fn preview_and_selection_do_not_activate_targets_and_preview_hides_with_the_bar() {
-    let root = TestConfigDir::new("nyaterm-send-target-preview");
+    let root = TestConfigDir::new("zzclawterm-send-target-preview");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "a");
@@ -142,7 +142,7 @@ fn preview_and_selection_do_not_activate_targets_and_preview_hides_with_the_bar(
 
 #[test]
 fn running_current_summary_stays_with_original_instance_and_retains_unavailable_targets() {
-    let root = TestConfigDir::new("nyaterm-send-target-frozen");
+    let root = TestConfigDir::new("zzclawterm-send-target-frozen");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "a");
@@ -174,7 +174,7 @@ fn running_current_summary_stays_with_original_instance_and_retains_unavailable_
 
 #[test]
 fn all_and_group_counts_follow_background_membership_and_receive_exclusions() {
-    let root = TestConfigDir::new("nyaterm-send-target-dynamic");
+    let root = TestConfigDir::new("zzclawterm-send-target-dynamic");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "a");

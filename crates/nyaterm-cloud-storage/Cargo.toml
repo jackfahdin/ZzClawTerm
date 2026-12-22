@@ -1,5 +1,5 @@
 [package]
-name = "nyaterm-cloud-storage"
+name = "zzclawterm-cloud-storage"
 version.workspace = true
 edition.workspace = true
 authors.workspace = true
@@ -15,7 +15,7 @@ hex.workspace = true
 http.workspace = true
 httpdate.workspace = true
 md5.workspace = true
-nyaterm-core.workspace = true
+zzclawterm-core.workspace = true
 opendal.workspace = true
 quick-xml.workspace = true
 serde.workspace = true

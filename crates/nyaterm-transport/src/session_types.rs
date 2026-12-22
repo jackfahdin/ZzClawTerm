@@ -43,7 +43,7 @@ pub enum SessionEvent {
     /// Established mode of this session, independent of other SSH channels.
     SshRuntimeModeConfirmed {
         session_id: String,
-        mode: nyaterm_core::models::ssh_runtime::SshRuntimeMode,
+        mode: zzclawterm_core::models::ssh_runtime::SshRuntimeMode,
     },
     /// Application notice; does not contribute terminal output bytes.
     Notice {
@@ -74,7 +74,7 @@ pub enum SessionEvent {
     },
     CommandContext {
         session_id: String,
-        context: nyaterm_core::completion::types::ShellCommandContext,
+        context: zzclawterm_core::completion::types::ShellCommandContext,
     },
     CommandAccepted {
         session_id: String,

@@ -1,6 +1,6 @@
 use std::sync::Mutex;
 
-use nyaterm_core::WebdavSyncSettings;
+use zzclawterm_core::WebdavSyncSettings;
 use zed_reqwest::StatusCode;
 
 use super::aliyun::{
@@ -20,15 +20,15 @@ use super::{NativeAliyunDriveRemote, NativeOneDriveRemote, NativeWebdavRemote};
 fn webdav_url_joins_endpoint_root_and_sync_path() {
     let remote = NativeWebdavRemote::new(&WebdavSyncSettings {
         endpoint: "https://dav.example.com/remote.php/webdav/".to_string(),
-        root: "/apps/nyaterm/".to_string(),
+        root: "/apps/zzclawterm/".to_string(),
         username: String::new(),
         password: None,
     })
     .expect("remote");
 
     assert_eq!(
-        remote.url_for("/nyaterm/sync/latest.redb"),
-        "https://dav.example.com/remote.php/webdav/apps/nyaterm/nyaterm/sync/latest.redb"
+        remote.url_for("/zzclawterm/sync/latest.redb"),
+        "https://dav.example.com/remote.php/webdav/apps/zzclawterm/zzclawterm/sync/latest.redb"
     );
 }
 
@@ -65,10 +65,10 @@ fn webdav_digest_parser_handles_quoted_commas() {
 fn webdav_propfind_parser_uses_local_names_and_decodes_file_names() {
     let body = r#"<?xml version="1.0"?>
         <d:multistatus xmlns:d="DAV:">
-          <d:response><d:href>/dav/nyaterm/sync/snapshots/</d:href></d:response>
-          <d:response><d:href>/dav/nyaterm/sync/snapshots/rev%20one.redb.enc</d:href></d:response>
-          <d:response><d:href>/dav/nyaterm/sync/snapshots/ignored.txt</d:href></d:response>
-          <response xmlns="DAV:"><href>/dav/nyaterm/sync/snapshots/rev-two.redb.enc</href></response>
+          <d:response><d:href>/dav/zzclawterm/sync/snapshots/</d:href></d:response>
+          <d:response><d:href>/dav/zzclawterm/sync/snapshots/rev%20one.redb.enc</d:href></d:response>
+          <d:response><d:href>/dav/zzclawterm/sync/snapshots/ignored.txt</d:href></d:response>
+          <response xmlns="DAV:"><href>/dav/zzclawterm/sync/snapshots/rev-two.redb.enc</href></response>
         </d:multistatus>"#;
 
     assert_eq!(
@@ -92,7 +92,7 @@ fn webdav_propfind_parser_tolerates_property_level_failures() {
     let body = r#"<?xml version="1.0" encoding="utf-8"?>
         <D:multistatus xmlns:D="DAV:">
           <D:response>
-            <D:href>/dav/nyaterm/sync/snapshots/2026-10-30.redb.enc</D:href>
+            <D:href>/dav/zzclawterm/sync/snapshots/2026-10-30.redb.enc</D:href>
             <D:propstat>
               <D:prop><D:resourcetype/></D:prop>
               <D:status>HTTP/1.1 200 OK</D:status>
@@ -270,7 +270,7 @@ fn onedrive_urls_use_graph_path_addressing_templates() {
             .expect("client"),
         root: "Nya Term".to_string(),
         access_token: Mutex::new("token".to_string().into()),
-        refresh_token: Mutex::new(nyaterm_core::SecretString::default()),
+        refresh_token: Mutex::new(zzclawterm_core::SecretString::default()),
         client_id: None,
         client_secret: None,
     };
@@ -312,7 +312,7 @@ fn aliyun_drive_item_path_uses_rooted_absolute_path() {
         root: "Nya Term".to_string(),
         drive_type: AliyunDriveType::Resource,
         access_token: Mutex::new("token".to_string().into()),
-        refresh_token: Mutex::new(nyaterm_core::SecretString::default()),
+        refresh_token: Mutex::new(zzclawterm_core::SecretString::default()),
         client_id: None,
         client_secret: None,
         drive_id: Mutex::new(None),
@@ -342,7 +342,7 @@ fn aliyun_drive_error_helpers_do_not_expose_response_body() {
 
 #[test]
 fn cloud_sync_http_errors_never_include_query_tokens_or_echoed_response_bodies() {
-    use nyaterm_core::{SnippetHttpClient, SnippetHttpMethod, SnippetHttpRequest};
+    use zzclawterm_core::{SnippetHttpClient, SnippetHttpMethod, SnippetHttpRequest};
     use std::collections::BTreeMap;
     use std::io::{Read, Write};
     let client = zed_reqwest::blocking::Client::new();
@@ -382,7 +382,7 @@ fn cloud_sync_http_errors_never_include_query_tokens_or_echoed_response_bodies()
             Some(std::time::Duration::from_secs(1900))
         );
         assert!(
-            matches!(error, nyaterm_core::CloudSyncError::Http { status: actual, .. } if actual == status)
+            matches!(error, zzclawterm_core::CloudSyncError::Http { status: actual, .. } if actual == status)
         );
     }
     // Malformed XML/JSON can include arbitrary server-controlled tag/field text.
@@ -417,8 +417,8 @@ fn cloud_sync_retry_after_accepts_seconds_and_future_http_dates() {
 
 #[test]
 fn cloud_sync_token_save_is_required_before_install_and_survives_later_cancellation() {
-    use nyaterm_core::cloud_sync::credentials::{CloudCredentialUpdate, DriveProvider};
-    use nyaterm_core::{CloudSyncError, SecretString};
+    use zzclawterm_core::cloud_sync::credentials::{CloudCredentialUpdate, DriveProvider};
+    use zzclawterm_core::{CloudSyncError, SecretString};
     use std::sync::Arc;
     let access = Arc::new(Mutex::new(SecretString::from("old-access")));
     let refresh = Arc::new(Mutex::new(SecretString::from("old-refresh")));
@@ -449,7 +449,7 @@ fn cloud_sync_token_save_is_required_before_install_and_survives_later_cancellat
         Ok(())
     });
     super::helpers::install_refreshed_tokens(&access, &refresh, &sink, update).unwrap();
-    let control = nyaterm_core::cloud_sync::control::CloudSyncOperationControl::default();
+    let control = zzclawterm_core::cloud_sync::control::CloudSyncOperationControl::default();
     control.request_cancel();
     assert!(control.checkpoint().is_err());
     assert_eq!(access.lock().unwrap().expose_secret(), "new-access");
@@ -488,7 +488,7 @@ fn cloud_sync_oauth_revocation_is_typed_without_exposing_error_descriptions() {
     );
     assert!(matches!(
         error,
-        nyaterm_core::CloudSyncError::Authentication { status: 400, .. }
+        zzclawterm_core::CloudSyncError::Authentication { status: 400, .. }
     ));
     assert_eq!(error.classification(), "authentication");
     assert!(!format!("{error} {error:?}").contains("PRIVATE"));

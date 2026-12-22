@@ -5,8 +5,8 @@ use gpui::{
     AppContext as _, Context, Entity, IntoElement, ParentElement as _, Render, Styled as _,
     TestAppContext, Window, div, px,
 };
-use nyaterm_core::test_support::TestTempDir;
-use nyaterm_recording::recording::{RecordingMode, RecordingStatus, RecordingStatusState};
+use zzclawterm_core::test_support::TestTempDir;
+use zzclawterm_recording::recording::{RecordingMode, RecordingStatus, RecordingStatusState};
 
 struct RecordingPanelHost {
     app: Entity<NyaTermApp>,
@@ -28,7 +28,7 @@ impl Render for RecordingPanelHost {
 
 #[gpui::test]
 fn recording_rows_resize_when_recording_starts_fails_and_stops(cx: &mut TestAppContext) {
-    let root = TestTempDir::new("nyaterm-recording-row-height");
+    let root = TestTempDir::new("zzclawterm-recording-row-height");
     let app = app_with_visible_local_session(cx, root.path(), "fixture");
     cx.update_entity(&app, |app, cx| app.sync_component_theme(cx));
     let host_app = app.clone();
@@ -96,7 +96,7 @@ fn recording_rows_resize_when_recording_starts_fails_and_stops(cx: &mut TestAppC
 fn recording_panel_keeps_long_names_paths_errors_and_actions_inside_narrow_rows(
     cx: &mut TestAppContext,
 ) {
-    let root = TestTempDir::new("nyaterm-recording-panel-layout");
+    let root = TestTempDir::new("zzclawterm-recording-panel-layout");
     let app = app_with_visible_local_session(cx, root.path(), "fixture");
     cx.update_entity(&app, |app, cx| {
         app.sync_component_theme(cx);

@@ -2,8 +2,8 @@
 
 use crate::geometry::terminal_snapshot_anchor_row_for_display_offset;
 use crate::keywords::terminal_keyword_highlight_expanded_ranges;
-use nyaterm_terminal::TerminalSnapshot;
-use nyaterm_terminal::snapshot_window::terminal_snapshot_absolute_window;
+use zzclawterm_terminal::TerminalSnapshot;
+use zzclawterm_terminal::snapshot_window::terminal_snapshot_absolute_window;
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 use std::ops::Range;

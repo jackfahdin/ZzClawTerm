@@ -1,5 +1,5 @@
 //! Local editor preferences are not included in portable or sync snapshots.
-use nyaterm_core::models::notes::editor_preferences::{
+use zzclawterm_core::models::notes::editor_preferences::{
     NotesEditorPreferenceChange, NotesEditorPreferences,
 };
 use redb::ReadableTable as _;
@@ -42,11 +42,11 @@ impl ConnectionStore {
 
 #[cfg(test)]
 mod tests {
-    use nyaterm_core::PortableSnapshotKind;
-    use nyaterm_core::models::notes::editor_preferences::{
+    use zzclawterm_core::PortableSnapshotKind;
+    use zzclawterm_core::models::notes::editor_preferences::{
         NoteViewMode, NotesEditorPreferenceChange, NotesEditorPreferences,
     };
-    use nyaterm_core::test_support::TestTempDir;
+    use zzclawterm_core::test_support::TestTempDir;
     use serde_json::json;
 
     use super::SETTINGS_NOTES_EDITOR;
@@ -54,7 +54,7 @@ mod tests {
 
     #[test]
     fn preferences_round_trip_without_changing_note_revision_or_future_fields() {
-        let dir = TestTempDir::new("nyaterm-notes-editor-preferences");
+        let dir = TestTempDir::new("zzclawterm-notes-editor-preferences");
         let store = ConnectionStore::open(&dir).unwrap();
         assert_eq!(
             store.load_notes_editor_preferences().unwrap(),
@@ -94,8 +94,8 @@ mod tests {
 
     #[test]
     fn portable_and_sync_snapshots_exclude_and_preserve_local_editor_preferences() {
-        let source_dir = TestTempDir::new("nyaterm-notes-editor-source");
-        let target_dir = TestTempDir::new("nyaterm-notes-editor-target");
+        let source_dir = TestTempDir::new("zzclawterm-notes-editor-source");
+        let target_dir = TestTempDir::new("zzclawterm-notes-editor-target");
         let source = ConnectionStore::open(&source_dir).unwrap();
         let target = ConnectionStore::open(&target_dir).unwrap();
         source
@@ -127,7 +127,7 @@ mod tests {
 
     #[test]
     fn invalid_document_is_not_overwritten_by_preference_changes() {
-        let dir = TestTempDir::new("nyaterm-notes-editor-invalid");
+        let dir = TestTempDir::new("zzclawterm-notes-editor-invalid");
         let store = ConnectionStore::open(&dir).unwrap();
         store
             .save_settings_doc_value(SETTINGS_NOTES_EDITOR, &json!(["future"]))

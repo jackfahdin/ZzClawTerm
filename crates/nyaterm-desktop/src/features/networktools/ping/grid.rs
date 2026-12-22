@@ -15,8 +15,8 @@ use gpui::{
     StatefulInteractiveElement, Styled, UniformListScrollHandle, Window, canvas, div, px, rgb,
     uniform_list,
 };
-use nyaterm_transport::ping::PingResult;
-use nyaterm_ui::{NyaContextMenu, NyaMenuItem, NyaScrollable, NyaTooltip, ThemePalette};
+use zzclawterm_transport::ping::PingResult;
+use zzclawterm_ui::{NyaContextMenu, NyaMenuItem, NyaScrollable, NyaTooltip, ThemePalette};
 use rust_i18n::t;
 
 /// 5 档 cell 状态
@@ -71,7 +71,7 @@ impl PingCellStatus {
     }
 }
 
-use nyaterm_ui::typography::{UI_CAPTION_LINE, UI_CAPTION_REMS};
+use zzclawterm_ui::typography::{UI_CAPTION_LINE, UI_CAPTION_REMS};
 /// Total horizontal padding around the measured label.
 const CELL_PADDING_X: f32 = 12.0;
 /// Just enough vertical padding to keep the border off the glyphs.

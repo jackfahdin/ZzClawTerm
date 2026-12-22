@@ -7,8 +7,8 @@ use crate::models::{
 };
 use gpui::prelude::*;
 use gpui::{AnyElement, Context, FontWeight, SharedString, div, px, rgb, rgba};
-use nyaterm_core::truncate_preview;
-use nyaterm_ui::{NyaCheckbox, NyaScrollArea, NyaScrollable};
+use zzclawterm_core::truncate_preview;
+use zzclawterm_ui::{NyaCheckbox, NyaScrollArea, NyaScrollable};
 use rust_i18n::t;
 
 impl NyaTermApp {
@@ -80,7 +80,7 @@ impl NyaTermApp {
                                 .child(truncate_preview(&name, 40)),
                         )
                         .child(
-                            nyaterm_ui::NyaIconButton::new(
+                            zzclawterm_ui::NyaIconButton::new(
                                 format!("connection-editor-credential-edit-{id}"),
                                 "icons/edit.svg",
                             )
@@ -105,7 +105,7 @@ impl NyaTermApp {
                             )),
                         )
                         .child(
-                            nyaterm_ui::NyaIconButton::new(
+                            zzclawterm_ui::NyaIconButton::new(
                                 format!("connection-editor-credential-delete-{id}"),
                                 "icons/delete.svg",
                             )
@@ -170,7 +170,7 @@ impl NyaTermApp {
                                     .child(title),
                             )
                             .child(
-                                nyaterm_ui::NyaButton::new(
+                                zzclawterm_ui::NyaButton::new(
                                     "connection-editor-credential-add",
                                     add_label,
                                 )
@@ -191,7 +191,7 @@ impl NyaTermApp {
                                         "connection-editor-credential-close".to_string()
                                     })
                                     .child(
-                                        nyaterm_ui::NyaIconButton::new(
+                                        zzclawterm_ui::NyaIconButton::new(
                                             "connection-editor-credential-close",
                                             "icons/close.svg",
                                         )
@@ -232,15 +232,15 @@ pub(super) fn connection_editor_agent_identity_picker(
         == crate::models::connections::AgentIdentityPickerPurpose::Authentication;
     let allowlist_fingerprints: &[String] = if login {
         match &editor.agent_auth_policy {
-            nyaterm_core::models::connection::agent_auth::SshAgentAuthPolicy::Allowlist {
+            zzclawterm_core::models::connection::agent_auth::SshAgentAuthPolicy::Allowlist {
                 fingerprints,
             } => fingerprints,
             _ => &[],
         }
     } else {
         match &editor.agent_forwarding_config.policy {
-            nyaterm_core::SshAgentForwardingPolicy::Allowlist { fingerprints } => fingerprints,
-            nyaterm_core::SshAgentForwardingPolicy::All => &[],
+            zzclawterm_core::SshAgentForwardingPolicy::Allowlist { fingerprints } => fingerprints,
+            zzclawterm_core::SshAgentForwardingPolicy::All => &[],
         }
     };
     let mut identity_list = div().flex().flex_col().gap_2();
@@ -317,13 +317,13 @@ pub(super) fn connection_editor_agent_identity_picker(
                                 div()
                                     .truncate()
                                     .font_family(crate::features::shell::gpui_code_font_family())
-                                    .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                                    .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                                     .text_color(rgb(palette.text_muted))
                                     .child(identity.fingerprint.clone()),
                             )
                             .child(
                                 div()
-                                    .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                                    .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                                     .text_color(rgb(palette.text_dimmed))
                                     .child(format!("{} · {}", identity.algorithm, source)),
                             ),
@@ -344,10 +344,10 @@ pub(super) fn connection_editor_agent_identity_picker(
                         error.custom_endpoint_index + 1,
                         error.endpoint_type,
                         match error.code {
-                            nyaterm_transport::SshAgentEndpointPreviewErrorCode::ConnectFailed => {
+                            zzclawterm_transport::SshAgentEndpointPreviewErrorCode::ConnectFailed => {
                                 t!("dialog.sshAgentEndpointConnectFailed")
                             }
-                            nyaterm_transport::SshAgentEndpointPreviewErrorCode::IdentityEnumerationFailed => {
+                            zzclawterm_transport::SshAgentEndpointPreviewErrorCode::IdentityEnumerationFailed => {
                                 t!("dialog.sshAgentEndpointIdentityEnumerationFailed")
                             }
                         }
@@ -449,7 +449,7 @@ pub(super) fn connection_editor_agent_identity_picker(
                         }),
                 )
                 .child(
-                    nyaterm_ui::NyaIconButton::new(
+                    zzclawterm_ui::NyaIconButton::new(
                         "connection-agent-identity-picker-close",
                         "icons/close.svg",
                     )
@@ -484,7 +484,7 @@ pub(super) fn connection_editor_agent_identity_picker(
                 .justify_end()
                 .gap_2()
                 .child(
-                    nyaterm_ui::NyaButton::new(
+                    zzclawterm_ui::NyaButton::new(
                         "connection-agent-identity-picker-refresh",
                         refresh_label,
                     )
@@ -494,11 +494,11 @@ pub(super) fn connection_editor_agent_identity_picker(
                     })),
                 )
                 .child(
-                    nyaterm_ui::NyaButton::new(
+                    zzclawterm_ui::NyaButton::new(
                         "connection-agent-identity-picker-done",
                         t!("dialog.sshAgentIdentityPickerDone"),
                     )
-                    .variant(nyaterm_ui::NyaButtonVariant::Primary)
+                    .variant(zzclawterm_ui::NyaButtonVariant::Primary)
                     .on_click(cx.listener(|this, _, window, cx| {
                         this.set_connection_editor_agent_identity_picker_open(false, cx);
                         this.connection_state

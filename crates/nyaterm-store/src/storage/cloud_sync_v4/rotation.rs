@@ -2,10 +2,10 @@
 //! publication permits an atomic password/root/replica switch.
 use std::collections::BTreeMap;
 
-use nyaterm_core::CredentialCrypto;
-use nyaterm_core::sync_schema::{encryption, secrets::SecretValueCodec};
-use nyaterm_sync::engine::digest;
-use nyaterm_sync::protocol::{MAX_PUBLICATION_BYTES, PendingPublication, PublishedReplica};
+use zzclawterm_core::CredentialCrypto;
+use zzclawterm_core::sync_schema::{encryption, secrets::SecretValueCodec};
+use zzclawterm_sync::engine::digest;
+use zzclawterm_sync::protocol::{MAX_PUBLICATION_BYTES, PendingPublication, PublishedReplica};
 use redb::{ReadableDatabase, ReadableTable, ReadableTableMetadata, TableDefinition};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -18,7 +18,7 @@ use crate::storage::{
     SETTINGS_TABLE, StorageError, TEXT_DOCS_TABLE, set_nested_json_value, write_json_in_txn,
 };
 use crate::sync_v4::{LocalReplica, PasswordRotationPublication, PreparedApply};
-use nyaterm_core::sync_schema::FIXED_CLOUD_SYNC_SCOPE;
+use zzclawterm_core::sync_schema::FIXED_CLOUD_SYNC_SCOPE;
 
 const ROTATIONS: TableDefinition<&str, &[u8]> = TableDefinition::new("sync_v4_password_rotations");
 const STAGED: &str = "pending";

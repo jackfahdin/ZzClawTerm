@@ -9,13 +9,13 @@ use gpui::{
     Context, Entity, FontWeight, IntoElement, ScrollDelta, ScrollEvent, SharedString, div,
     prelude::*, px, rgb, rgba, svg,
 };
-use nyaterm_core::truncate_preview;
-use nyaterm_remote_ops::ascend_npu::{RemoteNpu, RemoteNpuOverview, RemoteNpuProcess};
-use nyaterm_remote_ops::gpu::{RemoteGpu, RemoteGpuOverview, RemoteGpuProcess};
-use nyaterm_remote_ops::stats::{CpuCoreUsage, MemoryInfo};
-use nyaterm_ui::plot::NyaRingGauge;
-use nyaterm_ui::presentation::{gpui_code_font_family, resource_progress_bar};
-use nyaterm_ui::{
+use zzclawterm_core::truncate_preview;
+use zzclawterm_remote_ops::ascend_npu::{RemoteNpu, RemoteNpuOverview, RemoteNpuProcess};
+use zzclawterm_remote_ops::gpu::{RemoteGpu, RemoteGpuOverview, RemoteGpuProcess};
+use zzclawterm_remote_ops::stats::{CpuCoreUsage, MemoryInfo};
+use zzclawterm_ui::plot::NyaRingGauge;
+use zzclawterm_ui::presentation::{gpui_code_font_family, resource_progress_bar};
+use zzclawterm_ui::{
     NyaButton, NyaButtonVariant, NyaInputState, NyaPopover, NyaPopoverAlign, NyaPopoverPlacement,
     NyaScrollable, NyaSearchInput, NyaSelectState, NyaTooltip,
 };
@@ -52,23 +52,23 @@ struct ResourceRowPosition {
 /// unrelated `app.notify()` -- which is exactly what the snapshot exists to prevent.
 fn stats_empty_panel(
     text: impl Into<SharedString>,
-    palette: nyaterm_ui::ThemePalette,
+    palette: zzclawterm_ui::ThemePalette,
 ) -> impl IntoElement {
-    nyaterm_ui::empty_panel_with_icon(text, palette, "icons/resources.svg")
+    zzclawterm_ui::empty_panel_with_icon(text, palette, "icons/resources.svg")
 }
 
 fn gpu_empty_panel(
     text: impl Into<SharedString>,
-    palette: nyaterm_ui::ThemePalette,
+    palette: zzclawterm_ui::ThemePalette,
 ) -> impl IntoElement {
-    nyaterm_ui::empty_panel_with_icon(text, palette, "icons/gpu.svg")
+    zzclawterm_ui::empty_panel_with_icon(text, palette, "icons/gpu.svg")
 }
 
 fn npu_empty_panel(
     text: impl Into<SharedString>,
-    palette: nyaterm_ui::ThemePalette,
+    palette: zzclawterm_ui::ThemePalette,
 ) -> impl IntoElement {
-    nyaterm_ui::empty_panel_with_icon(text, palette, "icons/npu.svg")
+    zzclawterm_ui::empty_panel_with_icon(text, palette, "icons/npu.svg")
 }
 pub(crate) fn stats_panel(
     chrome: PanelChrome,
@@ -127,7 +127,7 @@ pub(crate) fn stats_panel(
                 .when(stats_state.error, |body| {
                     body.child(
                         div()
-                            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                             .text_color(rgb(palette.text_muted))
                             .child(t!("resourceMonitor.networkRefreshFailed")),
                     )
@@ -491,7 +491,7 @@ fn rich_npu_panel(
 }
 
 fn accelerator_summary_grid(
-    palette: nyaterm_ui::ThemePalette,
+    palette: zzclawterm_ui::ThemePalette,
     panel_width: f32,
     items: Vec<(&str, String)>,
 ) -> gpui::Div {
@@ -514,7 +514,7 @@ fn accelerator_summary_grid(
                 .min_w_0()
                 .child(
                     div()
-                        .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                         .text_color(rgb(palette.text_muted))
                         .child(label.to_string()),
                 )
@@ -524,7 +524,7 @@ fn accelerator_summary_grid(
                         .min_w_0()
                         .overflow_hidden()
                         .font_family(gpui_code_font_family())
-                        .text_size(nyaterm_ui::typography::UI_BODY_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_BODY_REMS)
                         .font_weight(FontWeight::SEMIBOLD)
                         .text_color(rgb(palette.text))
                         .whitespace_normal()
@@ -536,7 +536,7 @@ fn accelerator_summary_grid(
 }
 
 fn gpu_card(
-    palette: nyaterm_ui::ThemePalette,
+    palette: zzclawterm_ui::ThemePalette,
     panel_width: f32,
     gpu: &RemoteGpu,
     expanded: bool,
@@ -582,7 +582,7 @@ fn gpu_card(
                                 .overflow_hidden()
                                 .font_family(gpui_code_font_family())
                                 .font_weight(FontWeight::SEMIBOLD)
-                                .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+                                .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                                 .text_color(rgb(palette.text))
                                 .whitespace_normal()
                                 .child(if gpu.name.trim().is_empty() {
@@ -640,7 +640,7 @@ fn gpu_card(
 }
 
 fn npu_card(
-    palette: nyaterm_ui::ThemePalette,
+    palette: zzclawterm_ui::ThemePalette,
     panel_width: f32,
     npu: &RemoteNpu,
     expanded: bool,
@@ -686,7 +686,7 @@ fn npu_card(
                                 .overflow_hidden()
                                 .font_family(gpui_code_font_family())
                                 .font_weight(FontWeight::SEMIBOLD)
-                                .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+                                .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                                 .text_color(rgb(palette.text))
                                 .whitespace_normal()
                                 .child(if npu.name.trim().is_empty() {
@@ -754,7 +754,7 @@ struct AcceleratorDeviceCardContent {
 }
 
 fn accelerator_device_card(
-    palette: nyaterm_ui::ThemePalette,
+    palette: zzclawterm_ui::ThemePalette,
     severity_percent: f64,
     key: String,
     id_prefix: &'static str,
@@ -786,7 +786,7 @@ fn accelerator_device_card(
         .child(details)
 }
 
-fn accelerator_badge(palette: nyaterm_ui::ThemePalette, label: String, primary: bool) -> gpui::Div {
+fn accelerator_badge(palette: zzclawterm_ui::ThemePalette, label: String, primary: bool) -> gpui::Div {
     div()
         .flex_none()
         .rounded_md()
@@ -804,7 +804,7 @@ fn accelerator_badge(palette: nyaterm_ui::ThemePalette, label: String, primary: 
         .px_1()
         .py(px(2.))
         .font_family(gpui_code_font_family())
-        .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+        .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
         .font_weight(FontWeight::MEDIUM)
         .text_color(if primary {
             rgb(palette.link)
@@ -814,7 +814,7 @@ fn accelerator_badge(palette: nyaterm_ui::ThemePalette, label: String, primary: 
         .child(label)
 }
 
-fn accelerator_chevron(palette: nyaterm_ui::ThemePalette, expanded: bool) -> gpui::Svg {
+fn accelerator_chevron(palette: zzclawterm_ui::ThemePalette, expanded: bool) -> gpui::Svg {
     svg()
         .size(px(16.))
         .path(if expanded {
@@ -826,7 +826,7 @@ fn accelerator_chevron(palette: nyaterm_ui::ThemePalette, expanded: bool) -> gpu
 }
 
 fn accelerator_metric_bar(
-    palette: nyaterm_ui::ThemePalette,
+    palette: zzclawterm_ui::ThemePalette,
     label: impl Into<SharedString>,
     value_percent: f64,
     detail: String,
@@ -846,7 +846,7 @@ fn accelerator_metric_bar(
                 .items_start()
                 .justify_between()
                 .gap_2()
-                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .child(
                     div()
                         .text_color(rgb(palette.text_muted))
@@ -877,7 +877,7 @@ fn accelerator_metric_bar(
         )
 }
 
-fn gpu_details(palette: nyaterm_ui::ThemePalette, panel_width: f32, gpu: &RemoteGpu) -> gpui::Div {
+fn gpu_details(palette: zzclawterm_ui::ThemePalette, panel_width: f32, gpu: &RemoteGpu) -> gpui::Div {
     accelerator_detail_grid(
         palette,
         panel_width,
@@ -910,7 +910,7 @@ fn gpu_details(palette: nyaterm_ui::ThemePalette, panel_width: f32, gpu: &Remote
     )
 }
 
-fn npu_details(palette: nyaterm_ui::ThemePalette, panel_width: f32, npu: &RemoteNpu) -> gpui::Div {
+fn npu_details(palette: zzclawterm_ui::ThemePalette, panel_width: f32, npu: &RemoteNpu) -> gpui::Div {
     accelerator_detail_grid(
         palette,
         panel_width,
@@ -958,7 +958,7 @@ fn npu_details(palette: nyaterm_ui::ThemePalette, panel_width: f32, npu: &Remote
 }
 
 fn accelerator_detail_grid(
-    palette: nyaterm_ui::ThemePalette,
+    palette: zzclawterm_ui::ThemePalette,
     panel_width: f32,
     items: Vec<(&str, String)>,
 ) -> gpui::Div {
@@ -983,7 +983,7 @@ fn accelerator_detail_grid(
                 .py_1()
                 .child(
                     div()
-                        .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                         .text_color(rgb(palette.text_muted))
                         .whitespace_normal()
                         .child(label.to_string()),
@@ -995,7 +995,7 @@ fn accelerator_detail_grid(
                         .w_full()
                         .whitespace_normal()
                         .font_family(gpui_code_font_family())
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .text_color(rgb(palette.text))
                         .child(value),
                 ),
@@ -1010,8 +1010,8 @@ struct AcceleratorProcessWindow {
 }
 
 fn accelerator_process_section(
-    palette: nyaterm_ui::ThemePalette,
-    metrics: nyaterm_ui::sizing::UiMetrics,
+    palette: zzclawterm_ui::ThemePalette,
+    metrics: zzclawterm_ui::sizing::UiMetrics,
     search_input: gpui::AnyElement,
     total_processes: usize,
     window: AcceleratorProcessWindow,
@@ -1029,7 +1029,7 @@ fn accelerator_process_section(
                 .border_color(rgb(palette.border))
                 .p_4()
                 .text_center()
-                .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+                .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                 .text_color(rgb(palette.text_muted))
                 .child(empty_message.to_string()),
         );
@@ -1069,9 +1069,9 @@ fn accelerator_process_section(
 }
 
 fn gpu_process_row(
-    palette: nyaterm_ui::ThemePalette,
+    palette: zzclawterm_ui::ThemePalette,
     process: &RemoteGpuProcess,
-    metrics: nyaterm_ui::sizing::UiMetrics,
+    metrics: zzclawterm_ui::sizing::UiMetrics,
 ) -> gpui::Div {
     accelerator_process_row(
         palette,
@@ -1096,9 +1096,9 @@ fn gpu_process_row(
 }
 
 fn npu_process_row(
-    palette: nyaterm_ui::ThemePalette,
+    palette: zzclawterm_ui::ThemePalette,
     process: &RemoteNpuProcess,
-    metrics: nyaterm_ui::sizing::UiMetrics,
+    metrics: zzclawterm_ui::sizing::UiMetrics,
 ) -> gpui::Div {
     accelerator_process_row(
         palette,
@@ -1121,8 +1121,8 @@ fn npu_process_row(
 }
 
 fn accelerator_process_row(
-    palette: nyaterm_ui::ThemePalette,
-    metrics: nyaterm_ui::sizing::UiMetrics,
+    palette: zzclawterm_ui::ThemePalette,
+    metrics: zzclawterm_ui::sizing::UiMetrics,
     name: String,
     meta: String,
     memory: String,
@@ -1151,7 +1151,7 @@ fn accelerator_process_row(
                         .id(SharedString::from(format!("accelerator-process-{meta}")))
                         .min_w_0()
                         .truncate()
-                        .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                         .text_color(rgb(palette.text))
                         .tooltip(move |window, cx| {
                             NyaTooltip::new(full_name.clone()).build(window, cx)
@@ -1166,7 +1166,7 @@ fn accelerator_process_row(
                         .justify_between()
                         .gap_x_2()
                         .font_family(gpui_code_font_family())
-                        .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                         .text_color(rgb(palette.text_muted))
                         .child(meta)
                         .child(memory),
@@ -1192,7 +1192,7 @@ fn handle_accelerator_process_scroll(
             f32::from(delta.y)
                 / panel
                     .snapshot_key()
-                    .map_or_else(nyaterm_ui::sizing::UiMetrics::default, |key| {
+                    .map_or_else(zzclawterm_ui::sizing::UiMetrics::default, |key| {
                         key.chrome.metrics
                     })
                     .accelerator_row_height()
@@ -1219,7 +1219,7 @@ fn accelerator_visible_window<T: Clone>(items: &[T], offset: usize) -> Vec<T> {
     items[start..end].to_vec()
 }
 
-fn accelerator_process_list_height(total: usize, metrics: nyaterm_ui::sizing::UiMetrics) -> f32 {
+fn accelerator_process_list_height(total: usize, metrics: zzclawterm_ui::sizing::UiMetrics) -> f32 {
     let row_height = metrics.accelerator_row_height();
     (total as f32 * row_height)
         .min(row_height * ACCELERATOR_PROCESS_VIEWPORT_ROWS as f32)
@@ -1274,7 +1274,7 @@ fn gpu_device_key(index: u32, uuid: &str) -> String {
     }
 }
 
-fn accelerator_accent_color(palette: nyaterm_ui::ThemePalette, value_percent: f64) -> u32 {
+fn accelerator_accent_color(palette: zzclawterm_ui::ThemePalette, value_percent: f64) -> u32 {
     if value_percent >= 90. {
         palette.danger
     } else if value_percent >= 70. {
@@ -1421,10 +1421,10 @@ fn login_session_value(id: String, value: String) -> gpui::Stateful<gpui::Div> {
 }
 
 fn login_users_action(
-    stats: &nyaterm_remote_ops::stats::RemoteStats,
-    palette: nyaterm_ui::ThemePalette,
+    stats: &zzclawterm_remote_ops::stats::RemoteStats,
+    palette: zzclawterm_ui::ThemePalette,
 ) -> gpui::AnyElement {
-    use nyaterm_remote_ops::stats::LoggedInUsersStatus;
+    use zzclawterm_remote_ops::stats::LoggedInUsersStatus;
     let available = stats.users_status == LoggedInUsersStatus::Available;
     let summary = if available {
         t!(
@@ -1458,7 +1458,7 @@ fn login_users_action(
     .small()
     .compact()
     .height(px(22.))
-    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
     .tooltip(summary.clone());
     let (row_count, row_height) = if stats.login_sessions.is_empty() {
         (stats.users.len(), 24.)
@@ -1529,7 +1529,7 @@ fn login_users_action(
                         .items_center()
                         .gap_1()
                         .min_w_0()
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .text_color(rgb(palette.text_muted))
                         .child(
                             login_session_value(format!("stats-login-time-{index}"), login_time)
@@ -1587,7 +1587,7 @@ fn login_users_action(
         .flex()
         .flex_col()
         .gap_2()
-        .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+        .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
         .text_color(rgb(palette.text))
         .child(
             div()
@@ -1613,7 +1613,7 @@ fn login_users_action(
 }
 
 fn resource_section_card(
-    palette: nyaterm_ui::ThemePalette,
+    palette: zzclawterm_ui::ThemePalette,
     icon_path: &'static str,
     title: String,
     child: impl IntoElement,
@@ -1622,7 +1622,7 @@ fn resource_section_card(
 }
 
 fn resource_section_card_with_action(
-    palette: nyaterm_ui::ThemePalette,
+    palette: zzclawterm_ui::ThemePalette,
     icon_path: &'static str,
     title: String,
     action: Option<gpui::AnyElement>,
@@ -1643,7 +1643,7 @@ fn resource_section_card_with_action(
                 .flex()
                 .items_center()
                 .gap_2()
-                .child(nyaterm_ui::icons::mono_icon(
+                .child(zzclawterm_ui::icons::mono_icon(
                     icon_path,
                     rgb(palette.text_muted).into(),
                     14.,
@@ -1652,7 +1652,7 @@ fn resource_section_card_with_action(
                     div()
                         .min_w_0()
                         .flex_1()
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .font_weight(FontWeight::MEDIUM)
                         .text_color(rgb(palette.text))
                         .child(title),
@@ -1663,7 +1663,7 @@ fn resource_section_card_with_action(
 }
 
 fn resource_info_cell(
-    palette: nyaterm_ui::ThemePalette,
+    palette: zzclawterm_ui::ThemePalette,
     label: String,
     value: impl Into<String>,
 ) -> gpui::Div {
@@ -1671,14 +1671,14 @@ fn resource_info_cell(
         .min_w_0()
         .child(
             div()
-                .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                 .text_color(rgb(palette.text_dimmed))
                 .child(label),
         )
         .child(
             div()
-                .font_family(nyaterm_ui::presentation::gpui_code_font_family())
-                .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+                .font_family(zzclawterm_ui::presentation::gpui_code_font_family())
+                .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                 .font_weight(FontWeight(600.))
                 .text_color(rgb(palette.text))
                 .overflow_hidden()
@@ -1687,7 +1687,7 @@ fn resource_info_cell(
 }
 
 fn resource_ring_gauge(
-    palette: nyaterm_ui::ThemePalette,
+    palette: zzclawterm_ui::ThemePalette,
     id: &'static str,
     percent: Option<f64>,
     label: String,
@@ -1712,15 +1712,15 @@ fn resource_ring_gauge(
         )
         .child(
             div()
-                .font_family(nyaterm_ui::presentation::gpui_code_font_family())
-                .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+                .font_family(zzclawterm_ui::presentation::gpui_code_font_family())
+                .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                 .font_weight(FontWeight::MEDIUM)
                 .text_color(usage_color(palette, ratio))
                 .child(label),
         )
 }
 
-fn resource_load_badge(palette: nyaterm_ui::ThemePalette, label: String, value: f64) -> gpui::Div {
+fn resource_load_badge(palette: zzclawterm_ui::ThemePalette, label: String, value: f64) -> gpui::Div {
     div()
         .min_w_0()
         .rounded_md()
@@ -1732,8 +1732,8 @@ fn resource_load_badge(palette: nyaterm_ui::ThemePalette, label: String, value: 
         .text_center()
         .child(
             div()
-                .font_family(nyaterm_ui::presentation::gpui_code_font_family())
-                .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+                .font_family(zzclawterm_ui::presentation::gpui_code_font_family())
+                .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                 .font_weight(FontWeight::MEDIUM)
                 .text_color(rgb(palette.text))
                 .overflow_hidden()
@@ -1742,7 +1742,7 @@ fn resource_load_badge(palette: nyaterm_ui::ThemePalette, label: String, value: 
         .child(
             div()
                 .mt(px(2.))
-                .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                 .text_color(rgb(palette.text_dimmed))
                 .overflow_hidden()
                 .child(label),
@@ -1750,7 +1750,7 @@ fn resource_load_badge(palette: nyaterm_ui::ThemePalette, label: String, value: 
 }
 
 fn resource_metric_chip(
-    palette: nyaterm_ui::ThemePalette,
+    palette: zzclawterm_ui::ThemePalette,
     label: String,
     value: String,
 ) -> gpui::Div {
@@ -1760,29 +1760,29 @@ fn resource_metric_chip(
         .gap_1()
         .child(
             div()
-                .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                 .text_color(rgb(palette.text_dimmed))
                 .child(label),
         )
         .child(
             div()
-                .font_family(nyaterm_ui::presentation::gpui_code_font_family())
-                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                .font_family(zzclawterm_ui::presentation::gpui_code_font_family())
+                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .text_color(rgb(palette.text_muted))
                 .child(value),
         )
 }
 
-fn resource_empty_value(palette: nyaterm_ui::ThemePalette) -> gpui::Div {
+fn resource_empty_value(palette: zzclawterm_ui::ThemePalette) -> gpui::Div {
     div()
         .py_2()
-        .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+        .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
         .text_color(rgb(palette.text_dimmed))
         .child("-")
 }
 
 fn resource_details_toggle(
-    palette: nyaterm_ui::ThemePalette,
+    palette: zzclawterm_ui::ThemePalette,
     id: &'static str,
     label: String,
     expanded: bool,
@@ -1794,7 +1794,7 @@ fn resource_details_toggle(
         .small()
         .compact()
         .height(px(24.))
-        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
         .text_color(rgb(palette.text_muted))
         .icon(if expanded {
             "icons/chevron-down.svg"
@@ -1811,7 +1811,7 @@ fn resource_details_toggle(
         .child(button)
 }
 
-fn cpu_core_details(palette: nyaterm_ui::ThemePalette, per_core: &[CpuCoreUsage]) -> gpui::Div {
+fn cpu_core_details(palette: zzclawterm_ui::ThemePalette, per_core: &[CpuCoreUsage]) -> gpui::Div {
     div()
         .debug_selector(|| "stats-cpu-details".to_string())
         .flex()
@@ -1843,7 +1843,7 @@ fn memory_swap_value(memory: &MemoryInfo) -> String {
     }
 }
 
-fn memory_details(palette: nyaterm_ui::ThemePalette, memory: &MemoryInfo) -> gpui::Div {
+fn memory_details(palette: zzclawterm_ui::ThemePalette, memory: &MemoryInfo) -> gpui::Div {
     let rows = [
         (
             t!("resourceMonitor.memoryFree").to_string(),
@@ -1870,7 +1870,7 @@ fn memory_details(palette: nyaterm_ui::ThemePalette, memory: &MemoryInfo) -> gpu
                 .items_center()
                 .justify_between()
                 .gap_2()
-                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .text_color(rgb(palette.text_muted))
                 .child(label)
                 .child(
@@ -1892,7 +1892,7 @@ fn memory_details(palette: nyaterm_ui::ThemePalette, memory: &MemoryInfo) -> gpu
                         .items_center()
                         .justify_between()
                         .gap_2()
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .text_color(rgb(palette.text_muted))
                         .child(t!("resourceMonitor.memorySwap").to_string())
                         .child(
@@ -1914,7 +1914,7 @@ fn memory_details(palette: nyaterm_ui::ThemePalette, memory: &MemoryInfo) -> gpu
         )
 }
 
-fn cpu_core_row(palette: nyaterm_ui::ThemePalette, index: u32, usage: f64) -> gpui::Div {
+fn cpu_core_row(palette: zzclawterm_ui::ThemePalette, index: u32, usage: f64) -> gpui::Div {
     let ratio = (usage / 100.).clamp(0., 1.);
     div()
         .h(gpui::rems(1.375))
@@ -1925,8 +1925,8 @@ fn cpu_core_row(palette: nyaterm_ui::ThemePalette, index: u32, usage: f64) -> gp
             div()
                 .w(gpui::rems(2.75))
                 .text_right()
-                .font_family(nyaterm_ui::presentation::gpui_code_font_family())
-                .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                .font_family(zzclawterm_ui::presentation::gpui_code_font_family())
+                .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                 .text_color(rgb(palette.text_muted))
                 .child(format!("cpu{index}")),
         )
@@ -1941,8 +1941,8 @@ fn cpu_core_row(palette: nyaterm_ui::ThemePalette, index: u32, usage: f64) -> gp
             div()
                 .w(gpui::rems(3.))
                 .text_right()
-                .font_family(nyaterm_ui::presentation::gpui_code_font_family())
-                .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                .font_family(zzclawterm_ui::presentation::gpui_code_font_family())
+                .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                 .text_color(rgb(palette.text_muted))
                 .child(format!("{usage:.1}%")),
         )
@@ -1956,14 +1956,14 @@ mod tests {
         format_resource_percent, format_resource_rate, format_resource_uptime, format_temperature,
         memory_swap_value, optional_resource_bytes,
     };
-    use nyaterm_remote_ops::ascend_npu::{RemoteNpu, RemoteNpuOverview};
-    use nyaterm_remote_ops::gpu::{RemoteGpu, RemoteGpuOverview};
+    use zzclawterm_remote_ops::ascend_npu::{RemoteNpu, RemoteNpuOverview};
+    use zzclawterm_remote_ops::gpu::{RemoteGpu, RemoteGpuOverview};
 
     #[test]
     fn memory_details_format_unknown_zero_and_swap_separately() {
-        use nyaterm_remote_ops::stats::MemoryInfo;
+        use zzclawterm_remote_ops::stats::MemoryInfo;
 
-        nyaterm_i18n::preload().unwrap();
+        zzclawterm_i18n::preload().unwrap();
         assert_eq!(optional_resource_bytes(None), "—");
         assert_eq!(optional_resource_bytes(Some(0)), format_resource_bytes(0));
         assert_eq!(memory_swap_value(&MemoryInfo::default()), "— / —");
@@ -2100,7 +2100,7 @@ mod responsive_tests {
     impl Render for Host {
         fn render(&mut self, window: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
             let width = f32::from(window.viewport_size().width);
-            let palette = nyaterm_ui::theme_palette("dark");
+            let palette = zzclawterm_ui::theme_palette("dark");
             div()
                 .w_full()
                 .min_w_0()
@@ -2147,7 +2147,7 @@ mod responsive_tests {
             vec![94, 95, 96, 97, 98, 99]
         );
         assert_eq!(
-            accelerator_process_list_height(items.len(), nyaterm_ui::sizing::UiMetrics::default()),
+            accelerator_process_list_height(items.len(), zzclawterm_ui::sizing::UiMetrics::default()),
             ACCELERATOR_PROCESS_ROW_HEIGHT_PX * ACCELERATOR_PROCESS_VIEWPORT_ROWS as f32
         );
         assert!(accelerator_visible_window::<usize>(&[], 10).is_empty());
@@ -2189,7 +2189,7 @@ mod login_users_view_tests {
         Context, IntoElement, Modifiers, Render, ScrollDelta, ScrollEvent, TestAppContext, Window,
         div, point, prelude::*, px, size,
     };
-    use nyaterm_remote_ops::stats::{
+    use zzclawterm_remote_ops::stats::{
         LoggedInSession, LoggedInUser, LoggedInUsersStatus, RemoteStats,
     };
 
@@ -2200,7 +2200,7 @@ mod login_users_view_tests {
     }
     impl Render for Host {
         fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-            let palette = nyaterm_ui::theme_palette(self.theme);
+            let palette = zzclawterm_ui::theme_palette(self.theme);
             let stats = RemoteStats {
                 users_status: LoggedInUsersStatus::Available,
                 users: (0..self.users)
@@ -2260,8 +2260,8 @@ mod login_users_view_tests {
                 let mut cx = TestAppContext::single();
                 let _cleanup = TestAppCleanup::new(&cx);
                 cx.update(|cx| {
-                    nyaterm_ui::apply_component_theme(
-                        nyaterm_ui::theme_palette(theme),
+                    zzclawterm_ui::apply_component_theme(
+                        zzclawterm_ui::theme_palette(theme),
                         gpui::font("Arial"),
                         px(12.),
                         cx,

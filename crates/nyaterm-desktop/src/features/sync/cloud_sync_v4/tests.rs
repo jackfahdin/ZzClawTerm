@@ -1,12 +1,12 @@
 use std::cell::Cell;
 
-use nyaterm_core::cloud_sync::control::CloudSyncOperationControl;
-use nyaterm_core::{
+use zzclawterm_core::cloud_sync::control::CloudSyncOperationControl;
+use zzclawterm_core::{
     CloudSyncError, CloudSyncRemote, CloudSyncSettings, LocalCloudSyncOptions,
     LocalDirectoryRemote, SavedConnection,
 };
-use nyaterm_store::{StoreBlockingClient, StoreDomain};
-use nyaterm_sync::protocol::PendingPublication;
+use zzclawterm_store::{StoreBlockingClient, StoreDomain};
+use zzclawterm_sync::protocol::PendingPublication;
 use serde_json::json;
 use uuid::Uuid;
 
@@ -19,30 +19,30 @@ use crate::test_support::{TestConfigDir, blocking_test_store};
 #[test]
 fn local_replica_size_errors_keep_their_typed_limit_instead_of_becoming_stale_previews() {
     let operation =
-        nyaterm_store::StoreOperationError::from(nyaterm_store::StorageError::PortableSnapshot(
-            nyaterm_core::PortableSnapshotError::LocalReplicaPayloadTooLarge { limit_bytes: 42 },
+        zzclawterm_store::StoreOperationError::from(zzclawterm_store::StorageError::PortableSnapshot(
+            zzclawterm_core::PortableSnapshotError::LocalReplicaPayloadTooLarge { limit_bytes: 42 },
         ));
     assert!(matches!(
-        store_error(nyaterm_store::StoreClientError::Operation(operation)),
+        store_error(zzclawterm_store::StoreClientError::Operation(operation)),
         CloudSyncError::PortableSnapshot(
-            nyaterm_core::PortableSnapshotError::LocalReplicaPayloadTooLarge { limit_bytes: 42 }
+            zzclawterm_core::PortableSnapshotError::LocalReplicaPayloadTooLarge { limit_bytes: 42 }
         )
     ));
-    let operation = nyaterm_store::StoreOperationError::from(
-        nyaterm_store::StorageError::CloudSyncLocalChanged,
+    let operation = zzclawterm_store::StoreOperationError::from(
+        zzclawterm_store::StorageError::CloudSyncLocalChanged,
     );
     assert!(matches!(
-        store_error(nyaterm_store::StoreClientError::Operation(operation)),
+        store_error(zzclawterm_store::StoreClientError::Operation(operation)),
         CloudSyncError::LocalChangedDuringSync
     ));
     // Anything that is not a lost compare-and-swap keeps its own category, so a
     // permanently unreadable store is diagnosable instead of being retried as a
     // fresh race forever.
-    let operation = nyaterm_store::StoreOperationError::from(
-        nyaterm_store::StorageError::InvalidData("unreadable".into()),
+    let operation = zzclawterm_store::StoreOperationError::from(
+        zzclawterm_store::StorageError::InvalidData("unreadable".into()),
     );
     assert!(matches!(
-        store_error(nyaterm_store::StoreClientError::Operation(operation)),
+        store_error(zzclawterm_store::StoreClientError::Operation(operation)),
         CloudSyncError::LocalStore(category) if category == "invalid_data"
     ));
 }
@@ -97,8 +97,8 @@ fn save(store: &StoreBlockingClient, id: &str, name: &str) {
 #[test]
 fn provider_edits_and_loaded_changes_invalidate_old_v4_previews() {
     use crate::features::sync::CloudSyncFeatureState;
-    let dir = TestConfigDir::new("nyaterm-provider-preview-state");
-    let remote = TestConfigDir::new("nyaterm-provider-preview-remote");
+    let dir = TestConfigDir::new("zzclawterm-provider-preview-state");
+    let remote = TestConfigDir::new("zzclawterm-provider-preview-remote");
     let (store, settings, options) = setup(&dir, &remote);
     let mut state = CloudSyncFeatureState::new(settings.clone(), Default::default(), Vec::new());
     for loaded in [false, true] {
@@ -137,10 +137,10 @@ fn provider_edits_and_loaded_changes_invalidate_old_v4_previews() {
 fn webdav_gist_webdav_round_trip_restores_manual_and_automatic_v4_without_old_v3_baselines() {
     use crate::features::sync::operation::AutoSyncOperationControls;
     use crate::features::sync::{AutoSyncRequest, AutoSyncResult, AutoSyncTrigger, run_auto_sync};
-    use nyaterm_core::{AppRuntime, CloudSyncState, RuntimeMode};
+    use zzclawterm_core::{AppRuntime, CloudSyncState, RuntimeMode};
     use std::time::{Duration, Instant};
-    let dir = TestConfigDir::new("nyaterm-provider-roundtrip");
-    let remote_dir = TestConfigDir::new("nyaterm-provider-roundtrip-unused");
+    let dir = TestConfigDir::new("zzclawterm-provider-roundtrip");
+    let remote_dir = TestConfigDir::new("zzclawterm-provider-roundtrip-unused");
     let server = crate::http::cloud_sync::CloudStorageFixture::storage();
     let (store, mut settings, mut options) = setup(&dir, &remote_dir);
     settings.provider = "webdav".into();
@@ -274,12 +274,12 @@ fn webdav_gist_webdav_round_trip_restores_manual_and_automatic_v4_without_old_v3
 
 #[test]
 fn old_optional_switches_cannot_upload_or_apply_extra_data() {
-    let a = TestConfigDir::new("nyaterm-fixed-provider-a");
-    let b = TestConfigDir::new("nyaterm-fixed-provider-b");
-    let dir = TestConfigDir::new("nyaterm-fixed-provider-remote");
+    let a = TestConfigDir::new("zzclawterm-fixed-provider-a");
+    let b = TestConfigDir::new("zzclawterm-fixed-provider-b");
+    let dir = TestConfigDir::new("zzclawterm-fixed-provider-remote");
     let (sa, mut settings, oa) = setup(&a, &dir);
     let (sb, _, ob) = setup(&b, &dir);
-    settings.v4_scope = nyaterm_core::sync_schema::SyncScope {
+    settings.v4_scope = zzclawterm_core::sync_schema::SyncScope {
         secrets: true,
         preferences: true,
         ai: true,
@@ -327,16 +327,16 @@ fn old_optional_switches_cannot_upload_or_apply_extra_data() {
     assert!(!entries.is_empty());
     for entry in entries {
         let relative = entry.strip_prefix("space/").unwrap();
-        let id = nyaterm_sync::protocol::PublicationId::parse(relative).unwrap();
+        let id = zzclawterm_sync::protocol::PublicationId::parse(relative).unwrap();
         let bytes = remote.read_if_exists(&entry).unwrap().unwrap();
-        let plaintext = nyaterm_core::sync_schema::encryption::open(
+        let plaintext = zzclawterm_core::sync_schema::encryption::open(
             "password",
             "publication",
             &format!("{}/{}", id.writer, id.sequence),
             &bytes,
         )
         .unwrap();
-        let publication: nyaterm_sync::protocol::PublishedReplica =
+        let publication: zzclawterm_sync::protocol::PublishedReplica =
             serde_json::from_slice(&plaintext).unwrap();
         publication.validate_fixed().unwrap();
         for marker in [
@@ -378,11 +378,11 @@ fn old_optional_switches_cannot_upload_or_apply_extra_data() {
 
 #[test]
 fn v4_history_migrates_core_conflicts_without_forwarding_extra_values_or_pending_bytes() {
-    use nyaterm_core::sync_schema::{SyncProjection, SyncScope, SyncValues};
-    use nyaterm_sync::engine::SyncReplica;
-    use nyaterm_sync::protocol::{PendingPublication, PublishedReplica};
-    let dir = TestConfigDir::new("nyaterm-fixed-legacy-local");
-    let remote_dir = TestConfigDir::new("nyaterm-fixed-legacy-remote");
+    use zzclawterm_core::sync_schema::{SyncProjection, SyncScope, SyncValues};
+    use zzclawterm_sync::engine::SyncReplica;
+    use zzclawterm_sync::protocol::{PendingPublication, PublishedReplica};
+    let dir = TestConfigDir::new("zzclawterm-fixed-legacy-local");
+    let remote_dir = TestConfigDir::new("zzclawterm-fixed-legacy-remote");
     let (store, settings, options) = setup(&dir, &remote_dir);
     let scope = SyncScope {
         secrets: true,
@@ -421,7 +421,7 @@ fn v4_history_migrates_core_conflicts_without_forwarding_extra_values_or_pending
         replica: snapshot.clone(),
         secret_objects: Default::default(),
     };
-    let bytes = nyaterm_core::sync_schema::encryption::seal(
+    let bytes = zzclawterm_core::sync_schema::encryption::seal(
         "password",
         "publication",
         &format!("{actor}/1"),
@@ -432,7 +432,7 @@ fn v4_history_migrates_core_conflicts_without_forwarding_extra_values_or_pending
         actor,
         1,
         bytes.clone(),
-        nyaterm_sync::engine::digest(&snapshot.document),
+        zzclawterm_sync::engine::digest(&snapshot.document),
     )
     .unwrap()
     .id;
@@ -458,7 +458,7 @@ fn v4_history_migrates_core_conflicts_without_forwarding_extra_values_or_pending
         store.save_connection(&connection)
     }).unwrap();
     let archived_destination = super::legacy_destination(&settings, &options);
-    let archived = nyaterm_store::sync_v4::LocalReplica {
+    let archived = zzclawterm_store::sync_v4::LocalReplica {
         replica: Some(snapshot),
         effective: projection.values,
         scope,
@@ -503,19 +503,19 @@ fn v4_history_migrates_core_conflicts_without_forwarding_extra_values_or_pending
             .list_sync_files(&format!("space/sync/v5/writers/{writer}"))
             .unwrap()
         {
-            let id = nyaterm_sync::protocol::PublicationId::parse(
+            let id = zzclawterm_sync::protocol::PublicationId::parse(
                 object.strip_prefix("space/").unwrap(),
             )
             .unwrap();
             let bytes = remote.read_if_exists(&object).unwrap().unwrap();
-            let plaintext = nyaterm_core::sync_schema::encryption::open(
+            let plaintext = zzclawterm_core::sync_schema::encryption::open(
                 "password",
                 "publication",
                 &format!("{}/{}", id.writer, id.sequence),
                 &bytes,
             )
             .unwrap();
-            let publication: nyaterm_sync::protocol::PublishedReplica =
+            let publication: zzclawterm_sync::protocol::PublishedReplica =
                 serde_json::from_slice(&plaintext).unwrap();
             publication.validate_fixed().unwrap();
             for marker in ["fixture-legacy-password", "fixture-legacy-font"] {
@@ -557,9 +557,9 @@ fn opendal_services_migrate_native_v3_and_preserve_v4_multi_device_conflicts_and
     };
     for webdav in [true, false] {
         let server = CloudStorageFixture::storage();
-        let a = TestConfigDir::new("nyaterm-opendal-v4-a");
-        let b = TestConfigDir::new("nyaterm-opendal-v4-b");
-        let remote_dir = TestConfigDir::new("nyaterm-opendal-v4-unused");
+        let a = TestConfigDir::new("zzclawterm-opendal-v4-a");
+        let b = TestConfigDir::new("zzclawterm-opendal-v4-b");
+        let remote_dir = TestConfigDir::new("zzclawterm-opendal-v4-unused");
         let (sa, mut settings, oa) = setup(&a, &remote_dir);
         let (sb, _, ob) = setup(&b, &remote_dir);
         settings.provider = if webdav { "webdav" } else { "s3" }.into();
@@ -580,7 +580,7 @@ fn opendal_services_migrate_native_v3_and_preserve_v4_multi_device_conflicts_and
         } else {
             Box::new(NativeS3Remote::new(&settings.s3).unwrap())
         };
-        let legacy = nyaterm_core::cloud_sync::push_snapshot_with_remote(
+        let legacy = zzclawterm_core::cloud_sync::push_snapshot_with_remote(
             &sa,
             &oa,
             native.as_ref(),
@@ -590,7 +590,7 @@ fn opendal_services_migrate_native_v3_and_preserve_v4_multi_device_conflicts_and
         .unwrap();
         let legacy_path = format!(
             "space/{}",
-            nyaterm_core::cloud_sync::legacy_sync_snapshot_file(
+            zzclawterm_core::cloud_sync::legacy_sync_snapshot_file(
                 &legacy.pointer.unwrap().revision_id
             )
         );
@@ -676,9 +676,9 @@ fn opendal_services_migrate_native_v3_and_preserve_v4_multi_device_conflicts_and
 
 #[test]
 fn rotated_password_publishes_a_new_space_preserves_credentials_and_leaves_old_objects_readable() {
-    let a = TestConfigDir::new("nyaterm-v4-rotation-a");
-    let b = TestConfigDir::new("nyaterm-v4-rotation-b");
-    let dir = TestConfigDir::new("nyaterm-v4-rotation-remote");
+    let a = TestConfigDir::new("zzclawterm-v4-rotation-a");
+    let b = TestConfigDir::new("zzclawterm-v4-rotation-b");
+    let dir = TestConfigDir::new("zzclawterm-v4-rotation-remote");
     let (sa, mut settings, oa) = setup(&a, &dir);
     let (sb, _, mut ob) = setup(&b, &dir);
     settings.v4_scope.secrets = true;
@@ -721,7 +721,7 @@ fn rotated_password_publishes_a_new_space_preserves_credentials_and_leaves_old_o
             )
         })
         .unwrap();
-    let plaintext = nyaterm_core::sync_schema::encryption::open(
+    let plaintext = zzclawterm_core::sync_schema::encryption::open(
         "new-password",
         "publication",
         &format!(
@@ -731,7 +731,7 @@ fn rotated_password_publishes_a_new_space_preserves_credentials_and_leaves_old_o
         &staged.pending.bytes,
     )
     .unwrap();
-    let publication: nyaterm_sync::protocol::PublishedReplica =
+    let publication: zzclawterm_sync::protocol::PublishedReplica =
         serde_json::from_slice(&plaintext).unwrap();
     publication.validate_fixed().unwrap();
     assert!(publication.replica.values.values().all(|value| {
@@ -781,7 +781,7 @@ fn rotated_password_publishes_a_new_space_preserves_credentials_and_leaves_old_o
         old_bytes
     );
     assert!(
-        nyaterm_core::sync_schema::encryption::open(
+        zzclawterm_core::sync_schema::encryption::open(
             "password",
             "publication",
             &format!("{}/{}", old_object.writer, old_object.sequence),
@@ -818,13 +818,13 @@ fn rotated_password_publishes_a_new_space_preserves_credentials_and_leaves_old_o
 fn persisted_local_provider_scale_and_unchanged_checks() {
     use std::time::Instant;
     for count in [1_000, 5_000, 10_000] {
-        let a = TestConfigDir::new("nyaterm-v4-scale-a");
-        let b = TestConfigDir::new("nyaterm-v4-scale-b");
-        let remote = TestConfigDir::new("nyaterm-v4-scale-remote");
+        let a = TestConfigDir::new("zzclawterm-v4-scale-a");
+        let b = TestConfigDir::new("zzclawterm-v4-scale-b");
+        let remote = TestConfigDir::new("zzclawterm-v4-scale-remote");
         let (sa, settings, oa) = setup(&a, &remote);
         let (sb, _, ob) = setup(&b, &remote);
         sa.request_fn(StoreDomain::CloudSync, move |store| {
-            let mut sessions = nyaterm_core::SessionsConfig::default();
+            let mut sessions = zzclawterm_core::SessionsConfig::default();
             for index in 0..count {
                 sessions.connections.push(serde_json::from_value(json!({"id":format!("server-{index}"),"name":format!("Server {index}"),"type":"ssh","host":"example.invalid","port":22,"username":"user"}))?);
             }
@@ -882,9 +882,9 @@ fn persisted_local_provider_scale_and_unchanged_checks() {
 
 #[test]
 fn two_devices_join_then_merge_offline_edits_without_overwriting_other_resources() {
-    let a = TestConfigDir::new("nyaterm-v4-device-a");
-    let b = TestConfigDir::new("nyaterm-v4-device-b");
-    let remote = TestConfigDir::new("nyaterm-v4-remote");
+    let a = TestConfigDir::new("zzclawterm-v4-device-a");
+    let b = TestConfigDir::new("zzclawterm-v4-device-b");
+    let remote = TestConfigDir::new("zzclawterm-v4-remote");
     let (sa, settings, oa) = setup(&a, &remote);
     let (sb, _, ob) = setup(&b, &remote);
     save(&sa, "a", "A");
@@ -951,9 +951,9 @@ fn two_devices_join_then_merge_offline_edits_without_overwriting_other_resources
 fn webdav_server_merges_two_devices_and_keeps_unchanged_publications() {
     let endpoint =
         std::env::var("NYATERM_V4_TEST_WEBDAV").expect("set the disposable test server URL");
-    let a = TestConfigDir::new("nyaterm-v4-webdav-a");
-    let b = TestConfigDir::new("nyaterm-v4-webdav-b");
-    let unused = TestConfigDir::new("nyaterm-v4-webdav-unused");
+    let a = TestConfigDir::new("zzclawterm-v4-webdav-a");
+    let b = TestConfigDir::new("zzclawterm-v4-webdav-b");
+    let unused = TestConfigDir::new("zzclawterm-v4-webdav-unused");
     let (sa, mut settings, oa) = setup(&a, &unused);
     let (sb, _, ob) = setup(&b, &unused);
     settings.provider = "webdav".into();
@@ -1035,9 +1035,9 @@ fn webdav_server_merges_two_devices_and_keeps_unchanged_publications() {
 
 #[test]
 fn resolving_a_persisted_conflict_is_not_skipped_as_an_unchanged_check() {
-    let a = TestConfigDir::new("nyaterm-v4-resolution-a");
-    let b = TestConfigDir::new("nyaterm-v4-resolution-b");
-    let remote = TestConfigDir::new("nyaterm-v4-resolution-remote");
+    let a = TestConfigDir::new("zzclawterm-v4-resolution-a");
+    let b = TestConfigDir::new("zzclawterm-v4-resolution-b");
+    let remote = TestConfigDir::new("zzclawterm-v4-resolution-remote");
     let (sa, settings, oa) = setup(&a, &remote);
     let (sb, _, ob) = setup(&b, &remote);
     let control = CloudSyncOperationControl::default();
@@ -1074,9 +1074,9 @@ fn resolving_a_persisted_conflict_is_not_skipped_as_an_unchanged_check() {
 
 #[test]
 fn resolve_batch_settles_every_staged_conflict_in_one_pass() {
-    let a = TestConfigDir::new("nyaterm-v4-batch-a");
-    let b = TestConfigDir::new("nyaterm-v4-batch-b");
-    let remote = TestConfigDir::new("nyaterm-v4-batch-remote");
+    let a = TestConfigDir::new("zzclawterm-v4-batch-a");
+    let b = TestConfigDir::new("zzclawterm-v4-batch-b");
+    let remote = TestConfigDir::new("zzclawterm-v4-batch-remote");
     let (sa, settings, oa) = setup(&a, &remote);
     let (sb, _, ob) = setup(&b, &remote);
     let control = CloudSyncOperationControl::default();
@@ -1146,9 +1146,9 @@ fn resolve_batch_settles_every_staged_conflict_in_one_pass() {
 
 #[test]
 fn a_staged_conflict_decision_is_invalidated_by_a_later_local_write() {
-    let a = TestConfigDir::new("nyaterm-v4-staged-race-a");
-    let b = TestConfigDir::new("nyaterm-v4-staged-race-b");
-    let remote = TestConfigDir::new("nyaterm-v4-staged-race-remote");
+    let a = TestConfigDir::new("zzclawterm-v4-staged-race-a");
+    let b = TestConfigDir::new("zzclawterm-v4-staged-race-b");
+    let remote = TestConfigDir::new("zzclawterm-v4-staged-race-remote");
     let (sa, settings, oa) = setup(&a, &remote);
     let (sb, _, ob) = setup(&b, &remote);
     let control = CloudSyncOperationControl::default();
@@ -1222,19 +1222,19 @@ impl CloudSyncRemote for LostResponse {
 
 #[test]
 fn response_loss_retries_exact_bytes_and_verifies_before_registering_writer() {
-    let local = TestConfigDir::new("nyaterm-v4-retry-local");
-    let dir = TestConfigDir::new("nyaterm-v4-retry-remote");
+    let local = TestConfigDir::new("zzclawterm-v4-retry-local");
+    let dir = TestConfigDir::new("zzclawterm-v4-retry-remote");
     let (_, _, options) = setup(&local, &dir);
     let remote = LostResponse {
         remote: LocalDirectoryRemote::new(dir.path()),
         fail: Cell::new(true),
     };
     let writer = Uuid::new_v4();
-    let mut replica = nyaterm_sync::engine::SyncReplica::new(writer);
+    let mut replica = zzclawterm_sync::engine::SyncReplica::new(writer);
     let snapshot = replica.snapshot();
     let publication =
-        nyaterm_sync::protocol::PublishedReplica::fixed(writer, 1, &snapshot).unwrap();
-    let bytes = nyaterm_core::sync_schema::encryption::seal(
+        zzclawterm_sync::protocol::PublishedReplica::fixed(writer, 1, &snapshot).unwrap();
+    let bytes = zzclawterm_core::sync_schema::encryption::seal(
         "password",
         "publication",
         &format!("{writer}/1"),
@@ -1245,7 +1245,7 @@ fn response_loss_retries_exact_bytes_and_verifies_before_registering_writer() {
         writer,
         1,
         bytes,
-        nyaterm_sync::engine::digest(&snapshot.document),
+        zzclawterm_sync::engine::digest(&snapshot.document),
     )
     .unwrap();
     assert!(publish_bytes(&remote, &options, &pending).is_err());
@@ -1271,8 +1271,8 @@ fn response_loss_retries_exact_bytes_and_verifies_before_registering_writer() {
 
 #[test]
 fn failed_publication_keeps_reserved_bytes_and_does_not_acknowledge_a_new_business_edit() {
-    let local = TestConfigDir::new("nyaterm-v4-durable-retry-local");
-    let dir = TestConfigDir::new("nyaterm-v4-durable-retry-remote");
+    let local = TestConfigDir::new("zzclawterm-v4-durable-retry-local");
+    let dir = TestConfigDir::new("zzclawterm-v4-durable-retry-remote");
     let (store, settings, options) = setup(&local, &dir);
     save(&store, "a", "before upload");
     let prepared = preview(
@@ -1349,8 +1349,8 @@ fn failed_publication_keeps_reserved_bytes_and_does_not_acknowledge_a_new_busine
 
 #[test]
 fn a_late_publisher_cannot_acknowledge_or_replace_a_newer_applied_replica() {
-    let local = TestConfigDir::new("nyaterm-v4-stale-publisher-local");
-    let dir = TestConfigDir::new("nyaterm-v4-stale-publisher-remote");
+    let local = TestConfigDir::new("zzclawterm-v4-stale-publisher-local");
+    let dir = TestConfigDir::new("zzclawterm-v4-stale-publisher-remote");
     let (store, settings, options) = setup(&local, &dir);
     save(&store, "a", "First apply");
     let initial = preview(&store, &settings, &options, &Default::default()).unwrap();
@@ -1400,8 +1400,8 @@ fn a_late_publisher_cannot_acknowledge_or_replace_a_newer_applied_replica() {
 
 #[test]
 fn moving_a_webdav_configuration_does_not_orphan_its_pending_publication() {
-    let local = TestConfigDir::new("nyaterm-v4-destination-local");
-    let remote = TestConfigDir::new("nyaterm-v4-destination-remote");
+    let local = TestConfigDir::new("zzclawterm-v4-destination-local");
+    let remote = TestConfigDir::new("zzclawterm-v4-destination-remote");
     let (_, mut settings, mut options) = setup(&local, &remote);
     settings.provider = "webdav".into();
     settings.webdav.endpoint = "https://example.invalid/dav".into();
@@ -1420,9 +1420,9 @@ fn moving_a_webdav_configuration_does_not_orphan_its_pending_publication() {
 
 #[test]
 fn later_legacy_writes_pause_automatic_sync_and_require_a_confirmed_import_preview() {
-    let local = TestConfigDir::new("nyaterm-v4-legacy-import-local");
-    let old = TestConfigDir::new("nyaterm-v4-legacy-import-old");
-    let dir = TestConfigDir::new("nyaterm-v4-legacy-import-remote");
+    let local = TestConfigDir::new("zzclawterm-v4-legacy-import-local");
+    let old = TestConfigDir::new("zzclawterm-v4-legacy-import-old");
+    let dir = TestConfigDir::new("zzclawterm-v4-legacy-import-remote");
     let (store, settings, options) = setup(&local, &dir);
     save(&store, "v4", "V4 saved");
     let control = CloudSyncOperationControl::default();
@@ -1434,11 +1434,11 @@ fn later_legacy_writes_pause_automatic_sync_and_require_a_confirmed_import_previ
     let mut legacy_options = options.clone();
     legacy_options.config_dir = old.path().into();
     legacy_options.device_id = Uuid::new_v4().to_string();
-    nyaterm_core::cloud_sync::push_snapshot_with_remote(
+    zzclawterm_core::cloud_sync::push_snapshot_with_remote(
         &legacy,
         &legacy_options,
         &LocalDirectoryRemote::new(dir.path()),
-        &nyaterm_core::CloudSyncState::default(),
+        &zzclawterm_core::CloudSyncState::default(),
         true,
     )
     .unwrap();
@@ -1497,8 +1497,8 @@ impl CloudSyncRemote for DelayedListing {
 
 #[test]
 fn delayed_listing_retains_receipts_and_identity_forks_stop_before_business_apply() {
-    let local = TestConfigDir::new("nyaterm-v4-stale-list-local");
-    let dir = TestConfigDir::new("nyaterm-v4-stale-list-remote");
+    let local = TestConfigDir::new("zzclawterm-v4-stale-list-local");
+    let dir = TestConfigDir::new("zzclawterm-v4-stale-list-remote");
     let (store, settings, options) = setup(&local, &dir);
     save(&store, "saved", "Preserved");
     let control = CloudSyncOperationControl::default();
@@ -1558,8 +1558,8 @@ fn opendal_drives_import_native_v3_and_preserve_multi_device_conflicts_and_pendi
     use crate::http::cloud_sync::{
         DriveFixture, NativeAliyunDriveRemote, NativeGoogleDriveRemote, NativeOneDriveRemote,
     };
-    use nyaterm_core::OAuthDriveSyncSettings;
-    use nyaterm_core::cloud_sync::credentials::DriveProvider;
+    use zzclawterm_core::OAuthDriveSyncSettings;
+    use zzclawterm_core::cloud_sync::credentials::DriveProvider;
     for provider in [
         DriveProvider::Google,
         DriveProvider::OneDrive,
@@ -1567,9 +1567,9 @@ fn opendal_drives_import_native_v3_and_preserve_multi_device_conflicts_and_pendi
     ] {
         let fixture = DriveFixture::new();
         with_test_drive_http(&fixture.server.endpoint, || {
-            let a = TestConfigDir::new("nyaterm-drive-v4-a");
-            let b = TestConfigDir::new("nyaterm-drive-v4-b");
-            let unused = TestConfigDir::new("nyaterm-drive-v4-unused");
+            let a = TestConfigDir::new("zzclawterm-drive-v4-a");
+            let b = TestConfigDir::new("zzclawterm-drive-v4-b");
+            let unused = TestConfigDir::new("zzclawterm-drive-v4-unused");
             let (sa, mut settings, oa) = setup(&a, &unused);
             let (sb, _, ob) = setup(&b, &unused);
             let oauth = OAuthDriveSyncSettings {
@@ -1606,7 +1606,7 @@ fn opendal_drives_import_native_v3_and_preserve_multi_device_conflicts_and_pendi
                     Box::new(NativeAliyunDriveRemote::new(&settings.aliyun_drive).unwrap())
                 }
             };
-            let legacy = nyaterm_core::cloud_sync::push_snapshot_with_remote(
+            let legacy = zzclawterm_core::cloud_sync::push_snapshot_with_remote(
                 &sa,
                 &oa,
                 native.as_ref(),
@@ -1616,7 +1616,7 @@ fn opendal_drives_import_native_v3_and_preserve_multi_device_conflicts_and_pendi
             .unwrap();
             let legacy_path = format!(
                 "space/{}",
-                nyaterm_core::cloud_sync::legacy_sync_snapshot_file(
+                zzclawterm_core::cloud_sync::legacy_sync_snapshot_file(
                     &legacy.pointer.unwrap().revision_id
                 )
             );
@@ -1714,8 +1714,8 @@ fn opendal_drives_import_native_v3_and_preserve_multi_device_conflicts_and_pendi
 
 #[test]
 fn a_local_write_that_races_the_confirmation_rebases_instead_of_failing() {
-    let dir = TestConfigDir::new("nyaterm-v4-local-race-apply");
-    let remote = TestConfigDir::new("nyaterm-v4-local-race-remote");
+    let dir = TestConfigDir::new("zzclawterm-v4-local-race-apply");
+    let remote = TestConfigDir::new("zzclawterm-v4-local-race-remote");
     let (store, settings, options) = setup(&dir, &remote);
     let control = CloudSyncOperationControl::default();
     let initial = preview(&store, &settings, &options, &control).unwrap();
@@ -1833,9 +1833,9 @@ fn a_finished_manual_apply_is_traceable_in_the_history_list() {
 
 #[test]
 fn two_devices_keep_local_password_bindings_without_repeated_endpoint_writes() {
-    let a = TestConfigDir::new("nyaterm-v4-bound-a");
-    let b = TestConfigDir::new("nyaterm-v4-bound-b");
-    let remote = TestConfigDir::new("nyaterm-v4-bound-remote");
+    let a = TestConfigDir::new("zzclawterm-v4-bound-a");
+    let b = TestConfigDir::new("zzclawterm-v4-bound-b");
+    let remote = TestConfigDir::new("zzclawterm-v4-bound-remote");
     let (sa, settings, oa) = setup(&a, &remote);
     let (sb, _, ob) = setup(&b, &remote);
     let control = CloudSyncOperationControl::default();

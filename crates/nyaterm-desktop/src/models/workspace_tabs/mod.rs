@@ -1,5 +1,5 @@
 //! Application tab routing over shared workspace tree contracts.
-pub(crate) use nyaterm_core::workspace_layout::tabs::{
+pub(crate) use zzclawterm_core::workspace_layout::tabs::{
     TabDockEdge, TabDockZone, TerminalWindowNode,
 };
 
@@ -23,7 +23,7 @@ pub(crate) enum WorkspaceTabId {
     /// The asset monitoring surface. It is a transient tab and is never
     /// persisted in a restored workspace layout.
     Assets,
-    Plugin(nyaterm_core::plugins::management::PluginKey),
+    Plugin(zzclawterm_core::plugins::management::PluginKey),
 }
 
 impl WorkspaceTabId {
@@ -53,7 +53,7 @@ impl WorkspaceTabId {
             return Self::Browser(id.to_string());
         }
         if let Some(id) = key.strip_prefix(Self::PLUGIN_PREFIX) {
-            return Self::Plugin(nyaterm_core::plugins::management::PluginKey::from_id(id));
+            return Self::Plugin(zzclawterm_core::plugins::management::PluginKey::from_id(id));
         }
         if key == Self::SETTINGS_KEY {
             return Self::Settings;

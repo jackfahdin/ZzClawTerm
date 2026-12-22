@@ -3,8 +3,8 @@
 use super::frame_search::{TerminalFrameSearchPurpose, TerminalFrameSearchResult};
 use super::{TerminalFrameActionLinks, TerminalProtocolState, append_terminal_frame_visible_tail};
 use futures::channel::mpsc::{UnboundedReceiver, UnboundedSender, unbounded};
-use nyaterm_terminal::action_links::TerminalActionLinkBuildStats;
-use nyaterm_terminal::{TerminalEffects, TerminalSnapshot, TerminalSnapshotBuildStats};
+use zzclawterm_terminal::action_links::TerminalActionLinkBuildStats;
+use zzclawterm_terminal::{TerminalEffects, TerminalSnapshot, TerminalSnapshotBuildStats};
 use std::collections::{HashSet, VecDeque};
 use std::sync::atomic::{AtomicU8, AtomicU64, Ordering};
 use std::sync::{Arc, Condvar, Mutex};
@@ -20,7 +20,7 @@ pub enum TerminalFrameSnapshotPurpose {
 pub enum TerminalFrameEvent {
     CommandNavigation {
         session_id: String,
-        result: nyaterm_terminal::command_navigation::CommandNavigationResult,
+        result: zzclawterm_terminal::command_navigation::CommandNavigationResult,
         frame: TerminalFrameSnapshotEvent,
     },
     Output(TerminalFrameOutputEvent),

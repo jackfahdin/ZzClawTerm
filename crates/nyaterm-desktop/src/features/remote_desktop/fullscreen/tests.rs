@@ -5,9 +5,9 @@ use gpui::{
     MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, PlatformInput, Render, ScrollDelta,
     ScrollEvent, TestAppContext, VisualTestContext, Window, div, point, px, size,
 };
-use nyaterm_core::test_support::TestTempDir;
-use nyaterm_remote_desktop::{Framebuffer, RDP_FRAMEBUFFER_LIMITS, RemoteDesktopViewState};
-use nyaterm_ui::NyaWindowHandle;
+use zzclawterm_core::test_support::TestTempDir;
+use zzclawterm_remote_desktop::{Framebuffer, RDP_FRAMEBUFFER_LIMITS, RemoteDesktopViewState};
+use zzclawterm_ui::NyaWindowHandle;
 
 use super::RemoteDesktopFullscreenWindow;
 use super::toolbar::{FullscreenToolbarState, HIDE_DELAY, INITIAL_DISPLAY};
@@ -54,11 +54,11 @@ fn fixture(
     Entity<RemoteDesktopFullscreenWindow>,
     NyaWindowHandle,
 ) {
-    cx.update(nyaterm_ui::init_components);
+    cx.update(zzclawterm_ui::init_components);
     let app = app_with_visible_local_session(cx, path, "remote");
     let main = cx.add_window(|window, cx| {
         let view = cx.new(|_| EmptyView);
-        nyaterm_ui::nya_root(view, window, cx)
+        zzclawterm_ui::nya_root(view, window, cx)
     });
     app.update(cx, |app, _| {
         app.shell.remember_main_window(main);
@@ -71,7 +71,7 @@ fn fixture(
             RemoteDesktopFullscreenWindow::new(app.downgrade(), "remote".into(), window, cx)
         });
         view = Some(entity.clone());
-        nyaterm_ui::nya_root(entity, window, cx)
+        zzclawterm_ui::nya_root(entity, window, cx)
     });
     app.update(cx, |app, _| {
         app.remote_desktop.fullscreen_window = Some(host)
@@ -100,7 +100,7 @@ fn connect_surface(app: &Entity<NyaTermApp>, host: NyaWindowHandle, cx: &mut Tes
             session.framebuffer = Some(RemoteDesktopFrameSource::Rdp {
                 width: 8,
                 height: 8,
-                id: nyaterm_remote_desktop::presentation::RemotePresentationId {
+                id: zzclawterm_remote_desktop::presentation::RemotePresentationId {
                     epoch: 1,
                     generation: 1,
                     sequence: 1,
@@ -129,7 +129,7 @@ fn press_shortcut(visual: &mut VisualTestContext, shortcut: &'static str) {
 
 #[test]
 fn toolbar_blocks_remote_mouse_input_without_resizing_or_stealing_hover_focus() {
-    let root = TestTempDir::new("nyaterm-fullscreen-toolbar-input");
+    let root = TestTempDir::new("zzclawterm-fullscreen-toolbar-input");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, view, host) = fixture(&mut cx, root.path());
@@ -221,7 +221,7 @@ fn toolbar_blocks_remote_mouse_input_without_resizing_or_stealing_hover_focus() 
 
 #[test]
 fn fullscreen_shortcut_exits_but_escape_and_f11_reach_remote_keys() {
-    let root = TestTempDir::new("nyaterm-fullscreen-shortcut");
+    let root = TestTempDir::new("zzclawterm-fullscreen-shortcut");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, _view, host) = fixture(&mut cx, root.path());
@@ -238,7 +238,7 @@ fn fullscreen_shortcut_exits_but_escape_and_f11_reach_remote_keys() {
                     .key_down(key, false)
                     .is_some_and(|event| matches!(
                         event,
-                        nyaterm_remote_desktop::RdpInputEvent::KeyDown { repeat: true, .. }
+                        zzclawterm_remote_desktop::RdpInputEvent::KeyDown { repeat: true, .. }
                     )),
                 "{key} was not forwarded"
             );
@@ -256,7 +256,7 @@ fn fullscreen_shortcut_exits_but_escape_and_f11_reach_remote_keys() {
 
 #[test]
 fn disabled_fullscreen_shortcut_reaches_remote_and_reset_restores_exit() {
-    let root = TestTempDir::new("nyaterm-disabled-fullscreen-shortcut");
+    let root = TestTempDir::new("zzclawterm-disabled-fullscreen-shortcut");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, _view, host) = fixture(&mut cx, root.path());
@@ -289,7 +289,7 @@ fn disabled_fullscreen_shortcut_reaches_remote_and_reset_restores_exit() {
                 .key_down("f11", false)
                 .is_some_and(|event| matches!(
                     event,
-                    nyaterm_remote_desktop::RdpInputEvent::KeyDown { repeat: true, .. }
+                    zzclawterm_remote_desktop::RdpInputEvent::KeyDown { repeat: true, .. }
                 )),
             "the disabled shortcut must reach the remote surface"
         );
@@ -301,7 +301,7 @@ fn disabled_fullscreen_shortcut_reaches_remote_and_reset_restores_exit() {
 
 #[test]
 fn custom_fullscreen_shortcut_exits_without_forwarding_and_releases_default() {
-    let root = TestTempDir::new("nyaterm-custom-fullscreen-shortcut");
+    let root = TestTempDir::new("zzclawterm-custom-fullscreen-shortcut");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, _view, host) = fixture(&mut cx, root.path());
@@ -327,7 +327,7 @@ fn custom_fullscreen_shortcut_exits_without_forwarding_and_releases_default() {
                 .key_down("f11", false)
                 .is_some_and(|event| matches!(
                     event,
-                    nyaterm_remote_desktop::RdpInputEvent::KeyDown { repeat: true, .. }
+                    zzclawterm_remote_desktop::RdpInputEvent::KeyDown { repeat: true, .. }
                 ))
         );
     });
@@ -343,7 +343,7 @@ fn custom_fullscreen_shortcut_exits_without_forwarding_and_releases_default() {
                 .key_down("f10", false)
                 .is_some_and(|event| matches!(
                     event,
-                    nyaterm_remote_desktop::RdpInputEvent::KeyDown { repeat: false, .. }
+                    zzclawterm_remote_desktop::RdpInputEvent::KeyDown { repeat: false, .. }
                 )),
             "the local exit shortcut must not also reach the remote surface"
         );
@@ -352,7 +352,7 @@ fn custom_fullscreen_shortcut_exits_without_forwarding_and_releases_default() {
 
 #[test]
 fn toolbar_clock_hides_then_pointer_reveals_and_holds_it_open() {
-    let root = TestTempDir::new("nyaterm-fullscreen-toolbar-clock");
+    let root = TestTempDir::new("zzclawterm-fullscreen-toolbar-clock");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (_app, view, host) = fixture(&mut cx, root.path());
@@ -395,7 +395,7 @@ fn toolbar_clock_hides_then_pointer_reveals_and_holds_it_open() {
 
 #[test]
 fn exit_button_returns_disconnected_session_without_removing_it() {
-    let root = TestTempDir::new("nyaterm-fullscreen-exit-button");
+    let root = TestTempDir::new("zzclawterm-fullscreen-exit-button");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, _view, host) = fixture(&mut cx, root.path());
@@ -454,13 +454,13 @@ fn exit_button_returns_disconnected_session_without_removing_it() {
 
 #[test]
 fn stale_window_cannot_exit_a_new_fullscreen_window_for_the_same_session() {
-    let root = TestTempDir::new("nyaterm-fullscreen-stale-window");
+    let root = TestTempDir::new("zzclawterm-fullscreen-stale-window");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, _view, old) = fixture(&mut cx, root.path());
     let replacement = cx.add_window(|window, cx| {
         let view = cx.new(|_| EmptyView);
-        nyaterm_ui::nya_root(view, window, cx)
+        zzclawterm_ui::nya_root(view, window, cx)
     });
     app.update(&mut cx, |app, cx| {
         app.remote_desktop.fullscreen_window = Some(replacement);

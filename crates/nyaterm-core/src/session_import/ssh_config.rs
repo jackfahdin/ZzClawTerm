@@ -799,7 +799,7 @@ mod tests {
     struct Temp(crate::test_support::TestTempDir);
     impl Temp {
         fn new() -> Self {
-            let path = crate::test_support::TestTempDir::new("nyaterm-ssh-config");
+            let path = crate::test_support::TestTempDir::new("zzclawterm-ssh-config");
             fs::create_dir(path.path()).unwrap();
             Self(path)
         }

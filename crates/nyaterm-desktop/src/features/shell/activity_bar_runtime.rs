@@ -2,7 +2,7 @@ use gpui::{
     Context, IntoElement, MouseDownEvent, ParentElement as _, Render, Styled as _, Window, div, px,
     rgb, rgba,
 };
-use nyaterm_core::truncate_preview;
+use zzclawterm_core::truncate_preview;
 use rust_i18n::t;
 
 use crate::features::{NyaTermApp, runtime_jobs::ActivitySide, view_widgets::mono_icon};
@@ -56,7 +56,7 @@ impl Render for ActivityBarDragPreview {
                         div()
                             .min_w_0()
                             .flex_1()
-                            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                             .text_color(rgb(0xc9d1d9))
                             .child(truncate_preview(&self.payload.label, 16)),
                     ),
@@ -97,7 +97,7 @@ impl NyaTermApp {
     }
 
     fn workspace_activity_zones(&self, zone: ActivityBarZone) -> &'static [ActivityBarZone] {
-        use nyaterm_core::models::workspace_layout::LayoutActivityBars;
+        use zzclawterm_core::models::workspace_layout::LayoutActivityBars;
         match (self.workspace_layout_overrides().activity_bars, zone) {
             (LayoutActivityBars::Left, ActivityBarZone::LeftTop)
             | (LayoutActivityBars::Right, ActivityBarZone::RightTop) => {
@@ -679,10 +679,10 @@ mod tests {
     use std::path::Path;
 
     use gpui::{AppContext as _, TestAppContext};
-    use nyaterm_core::models::workspace_layout::{
+    use zzclawterm_core::models::workspace_layout::{
         BaseLayoutMode, LayoutActivityBars, WorkspaceLayoutOverrides,
     };
-    use nyaterm_core::{AppRuntime, RuntimeMode};
+    use zzclawterm_core::{AppRuntime, RuntimeMode};
 
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
     use crate::features::NyaTermApp;
@@ -707,7 +707,7 @@ mod tests {
 
     #[test]
     fn first_layout_profiles_inherit_the_live_window_rail_instead_of_a_shared_summary() {
-        let test_dir = TestConfigDir::new("nyaterm-first-layout-rail");
+        let test_dir = TestConfigDir::new("zzclawterm-first-layout-rail");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = test_app(&mut cx, test_dir.path());
@@ -735,7 +735,7 @@ mod tests {
 
     #[test]
     fn single_rail_layout_routes_stacked_panels_and_hidden_recovery_to_the_visible_side() {
-        let test_dir = TestConfigDir::new("nyaterm-single-rail-layout");
+        let test_dir = TestConfigDir::new("zzclawterm-single-rail-layout");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = test_app(&mut cx, test_dir.path());
@@ -811,7 +811,7 @@ mod tests {
 
     #[test]
     fn single_rail_layout_drag_resolves_raw_anchors_without_duplicating_entries() {
-        let test_dir = TestConfigDir::new("nyaterm-single-rail-drag");
+        let test_dir = TestConfigDir::new("zzclawterm-single-rail-drag");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = test_app(&mut cx, test_dir.path());
@@ -868,7 +868,7 @@ mod tests {
 
     #[test]
     fn hiding_an_active_panel_clears_its_side_and_removes_it_from_the_rail() {
-        let test_dir = TestConfigDir::new("nyaterm-activity-bar");
+        let test_dir = TestConfigDir::new("zzclawterm-activity-bar");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = test_app(&mut cx, test_dir.path());
@@ -900,7 +900,7 @@ mod tests {
 
     #[test]
     fn floating_panels_are_transient_per_side_and_independent_from_multi_open() {
-        let test_dir = TestConfigDir::new("nyaterm-activity-bar");
+        let test_dir = TestConfigDir::new("zzclawterm-activity-bar");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = test_app(&mut cx, test_dir.path());
@@ -949,7 +949,7 @@ mod tests {
 
     #[test]
     fn plugin_panel_follows_placement_and_toggles_in_docked_floating_and_multi_open_modes() {
-        let test_dir = TestConfigDir::new("nyaterm-plugins-panel-navigation");
+        let test_dir = TestConfigDir::new("zzclawterm-plugins-panel-navigation");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = test_app(&mut cx, test_dir.path());
@@ -1010,9 +1010,9 @@ mod tests {
     #[test]
     fn optional_host_tools_preserve_saved_layout_across_application_restarts() {
         for aliases in [false, true] {
-            let test_dir = TestConfigDir::new("nyaterm-host-tools-layout-restart");
+            let test_dir = TestConfigDir::new("zzclawterm-host-tools-layout-restart");
             {
-                let store = nyaterm_store::ConnectionStore::open(test_dir.path().join("config"))
+                let store = zzclawterm_store::ConnectionStore::open(test_dir.path().join("config"))
                     .expect("store");
                 let mut settings = store.load_app_settings_summary().expect("settings");
                 settings
@@ -1078,7 +1078,7 @@ mod tests {
                 });
                 // Use the production persistence adapter outside the GPUI update.
                 store
-                    .request_fn(nyaterm_store::StoreDomain::Settings, move |store| {
+                    .request_fn(zzclawterm_store::StoreDomain::Settings, move |store| {
                         store.save_ui_layout_settings(&settings)
                     })
                     .expect("save UI choices");
@@ -1091,7 +1091,7 @@ mod tests {
             let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
             loop {
                 if let Ok(store) =
-                    nyaterm_store::ConnectionStore::open(test_dir.path().join("config"))
+                    zzclawterm_store::ConnectionStore::open(test_dir.path().join("config"))
                 {
                     drop(store);
                     break;
@@ -1126,9 +1126,9 @@ mod tests {
     #[test]
     fn startup_completes_legacy_plugin_layout_and_preserves_saved_right_placement() {
         for moved in [false, true] {
-            let test_dir = TestConfigDir::new("nyaterm-plugin-startup-layout");
+            let test_dir = TestConfigDir::new("zzclawterm-plugin-startup-layout");
             {
-                let store = nyaterm_store::ConnectionStore::open(test_dir.path().join("config"))
+                let store = zzclawterm_store::ConnectionStore::open(test_dir.path().join("config"))
                     .expect("store");
                 let mut settings = store.load_app_settings_summary().expect("settings");
                 settings.ui_activity_bar_left_bottom =
@@ -1165,7 +1165,7 @@ mod tests {
 
     #[test]
     fn normalization_migrates_aliases_and_inserts_notes_at_its_anchor() {
-        let test_dir = TestConfigDir::new("nyaterm-activity-bar");
+        let test_dir = TestConfigDir::new("zzclawterm-activity-bar");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = test_app(&mut cx, test_dir.path());
@@ -1202,7 +1202,7 @@ mod tests {
 
     #[test]
     fn hiding_an_entry_closes_its_floating_panel_and_can_be_reversed() {
-        let test_dir = TestConfigDir::new("nyaterm-activity-bar");
+        let test_dir = TestConfigDir::new("zzclawterm-activity-bar");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = test_app(&mut cx, test_dir.path());
@@ -1226,7 +1226,7 @@ mod tests {
 
     #[test]
     fn drop_indices_map_to_visible_insertion_slots_across_both_sides() {
-        let test_dir = TestConfigDir::new("nyaterm-activity-bar");
+        let test_dir = TestConfigDir::new("zzclawterm-activity-bar");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = test_app(&mut cx, test_dir.path());
@@ -1271,7 +1271,7 @@ mod tests {
 
     #[test]
     fn reset_activity_bar_layout_restores_defaults_and_collapses_sides() {
-        let test_dir = TestConfigDir::new("nyaterm-activity-bar");
+        let test_dir = TestConfigDir::new("zzclawterm-activity-bar");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = test_app(&mut cx, test_dir.path());

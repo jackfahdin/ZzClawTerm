@@ -20,7 +20,7 @@ use crate::{
     SessionEvent, SftpCwdFollowMode, ShellEnvironmentCache, SshMultiplexHandle, SshSessionConfig,
     connection_attempt, prepare_x11_forwarding, ssh_mailbox, ssh_shell_integration, tmux,
 };
-use nyaterm_core::models::ssh_runtime::SshRuntimeMode;
+use zzclawterm_core::models::ssh_runtime::SshRuntimeMode;
 use russh::{ChannelMsg, Disconnect, client};
 use std::collections::{HashMap, VecDeque};
 use std::future::Future;
@@ -36,7 +36,7 @@ struct ShellRequestDenied;
 
 fn allows_sftp_fallback(config: &SshSessionConfig, error: &anyhow::Error) -> bool {
     error.is::<ShellRequestDenied>()
-        && config.runtime_mode == nyaterm_core::models::ssh_runtime::SshRuntimeMode::Standard
+        && config.runtime_mode == zzclawterm_core::models::ssh_runtime::SshRuntimeMode::Standard
         && config.remote_file_browser_enabled()
 }
 
@@ -84,7 +84,7 @@ pub(crate) type TmuxCommandReceiver = tmux::mailbox::Receiver;
 pub(crate) struct OpenSshShellSession {
     pub(crate) handle: SshShellHandle,
     pub(crate) attempt: connection_attempt::ConnectionAttempt,
-    pub(crate) post_login: Option<nyaterm_core::models::sessions::ConnectionPostLogin>,
+    pub(crate) post_login: Option<zzclawterm_core::models::sessions::ConnectionPostLogin>,
     pub(crate) channel: russh::Channel<client::Msg>,
     pub(crate) jump_handles: Vec<client::Handle<SshClientHandler>>,
     pub(crate) disconnect_on_close: bool,
@@ -96,7 +96,7 @@ pub(crate) struct OpenSshShellSession {
     pub(crate) ready_marker: String,
     pub(crate) legacy_ready_marker: Option<String>,
     pub(crate) shell_kind: Option<ShellKind>,
-    pub(crate) command_context: nyaterm_core::completion::types::ShellCommandContext,
+    pub(crate) command_context: zzclawterm_core::completion::types::ShellCommandContext,
 }
 
 pub(crate) enum SshShellHandle {
@@ -176,7 +176,7 @@ pub(crate) fn run_ssh_worker(
     let runtime = match tokio::runtime::Builder::new_multi_thread()
         .worker_threads(2)
         .enable_all()
-        .thread_name("nyaterm-ssh")
+        .thread_name("zzclawterm-ssh")
         .build()
     {
         Ok(runtime) => runtime,
@@ -193,7 +193,7 @@ pub(crate) fn run_ssh_worker(
         .as_ref()
         .map(|handle| handle.inner.runtime.clone());
     runtime.block_on(async move {
-        if config.runtime_mode == nyaterm_core::models::ssh_runtime::SshRuntimeMode::Sftp {
+        if config.runtime_mode == zzclawterm_core::models::ssh_runtime::SshRuntimeMode::Sftp {
             let result = async {
                 let handle = multiplex.as_ref().ok_or_else(|| {
                     anyhow::anyhow!("SFTP-only sessions require a shared SSH connection")
@@ -476,7 +476,7 @@ pub(crate) async fn run_sftp_only_session(
     events
         .push_async(SessionEvent::SshRuntimeModeConfirmed {
             session_id: session_id.to_string(),
-            mode: nyaterm_core::models::ssh_runtime::SshRuntimeMode::Sftp,
+            mode: zzclawterm_core::models::ssh_runtime::SshRuntimeMode::Sftp,
         })
         .await;
     // The caller retains the multiplexed SSH connection. Writes queued before
@@ -1345,13 +1345,13 @@ pub(crate) async fn open_ssh_shell_from_pending(
         legacy_ready_marker,
         command_context: {
             let dialect = match shell_kind {
-                Some(ShellKind::Bash) => nyaterm_core::completion::types::ShellDialect::Bash,
-                Some(ShellKind::Zsh) => nyaterm_core::completion::types::ShellDialect::Zsh,
-                Some(ShellKind::Fish) => nyaterm_core::completion::types::ShellDialect::Fish,
-                _ => nyaterm_core::completion::types::ShellDialect::Unknown,
+                Some(ShellKind::Bash) => zzclawterm_core::completion::types::ShellDialect::Bash,
+                Some(ShellKind::Zsh) => zzclawterm_core::completion::types::ShellDialect::Zsh,
+                Some(ShellKind::Fish) => zzclawterm_core::completion::types::ShellDialect::Fish,
+                _ => zzclawterm_core::completion::types::ShellDialect::Unknown,
             };
-            nyaterm_core::completion::types::ShellCommandContext {
-                scope: nyaterm_core::completion::types::CompletionScope::new(&[
+            zzclawterm_core::completion::types::ShellCommandContext {
+                scope: zzclawterm_core::completion::types::CompletionScope::new(&[
                     "ssh",
                     &config.host.to_ascii_lowercase(),
                     &config.port.to_string(),
@@ -1362,9 +1362,9 @@ pub(crate) async fn open_ssh_shell_from_pending(
                 command_events: terminal_shell_integration
                     && matches!(
                         dialect,
-                        nyaterm_core::completion::types::ShellDialect::Bash
-                            | nyaterm_core::completion::types::ShellDialect::Zsh
-                            | nyaterm_core::completion::types::ShellDialect::Fish
+                        zzclawterm_core::completion::types::ShellDialect::Bash
+                            | zzclawterm_core::completion::types::ShellDialect::Zsh
+                            | zzclawterm_core::completion::types::ShellDialect::Fish
                     ),
             }
         },
@@ -1491,7 +1491,7 @@ mod notice_tests {
         assert!(matches!(
             events[0],
             SessionEvent::SshRuntimeModeConfirmed {
-                mode: nyaterm_core::models::ssh_runtime::SshRuntimeMode::Sftp,
+                mode: zzclawterm_core::models::ssh_runtime::SshRuntimeMode::Sftp,
                 ..
             }
         ));
@@ -1502,7 +1502,7 @@ mod notice_tests {
 mod fallback_policy_tests {
     use super::{ShellRequestDenied, allows_sftp_fallback};
     use crate::{SshSessionConfig, SshSessionProfile};
-    use nyaterm_core::models::ssh_runtime::SshRuntimeMode;
+    use zzclawterm_core::models::ssh_runtime::SshRuntimeMode;
 
     #[test]
     fn fallback_requires_this_shell_rejection_and_an_enabled_file_policy() {

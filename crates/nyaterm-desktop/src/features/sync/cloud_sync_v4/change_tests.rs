@@ -1,12 +1,12 @@
-use nyaterm_core::cloud_sync::control::CloudSyncOperationControl;
-use nyaterm_core::sync_schema::{SyncFieldId, SyncResourceId, SyncScope};
-use nyaterm_core::{
+use zzclawterm_core::cloud_sync::control::CloudSyncOperationControl;
+use zzclawterm_core::sync_schema::{SyncFieldId, SyncResourceId, SyncScope};
+use zzclawterm_core::{
     CloudSyncSettings, LocalCloudSyncOptions, LocalDirectoryRemote, SavedConnection,
 };
-use nyaterm_store::{
+use zzclawterm_store::{
     ConnectionStore, StorageError, StoreBlockingClient, StoreClientError, StoreDomain,
 };
-use nyaterm_sync::protocol::PendingPublication;
+use zzclawterm_sync::protocol::PendingPublication;
 use serde_json::json;
 use uuid::Uuid;
 
@@ -32,8 +32,8 @@ impl Fixture {
     }
 
     fn build(scope: SyncScope, provider: &'static str) -> Self {
-        let dir = TestConfigDir::new("nyaterm-v4-local-change");
-        let remote = TestConfigDir::new("nyaterm-v4-local-change-remote");
+        let dir = TestConfigDir::new("zzclawterm-v4-local-change");
+        let remote = TestConfigDir::new("zzclawterm-v4-local-change-remote");
         let store = blocking_test_store(dir.path());
         // Intentionally invalid S3 configuration. Creating the production
         // adapter must fail, even if it never sends an HTTP request.
@@ -121,7 +121,7 @@ impl Fixture {
 
     fn needs_remote(&self) -> bool {
         let view = local::load(&self.store, &self.settings, &self.options).unwrap();
-        local::needs_remote(&view, &nyaterm_core::sync_schema::FIXED_CLOUD_SYNC_SCOPE).unwrap()
+        local::needs_remote(&view, &zzclawterm_core::sync_schema::FIXED_CLOUD_SYNC_SCOPE).unwrap()
     }
 }
 
@@ -141,7 +141,7 @@ fn v4_local_changes_and_excluded_scopes_never_construct_the_remote_adapter() {
             store
                 .merge_connection_asset_from_monitoring(
                     "server",
-                    nyaterm_core::AssetMetadata {
+                    zzclawterm_core::AssetMetadata {
                         os_name: Some("Linux".into()),
                         ..Default::default()
                     },
@@ -364,7 +364,7 @@ fn fixed_preflight_detects_core_changes_and_ignores_old_optional_switches() {
 fn v4_change_preflight_keeps_initial_scope_publication_and_deferred_work() {
     let fixture = Fixture::new(SyncScope::default());
     let view = local::load(&fixture.store, &fixture.settings, &fixture.options).unwrap();
-    let variants: &[fn(&mut nyaterm_store::sync_v4::LocalView)] = &[
+    let variants: &[fn(&mut zzclawterm_store::sync_v4::LocalView)] = &[
         |view| view.record.replica = None,
         |view| view.record.migration_approved = false,
         |view| view.record.scope.preferences = true,
@@ -380,7 +380,7 @@ fn v4_change_preflight_keeps_initial_scope_publication_and_deferred_work() {
         let mut variant = local::load(&fixture.store, &fixture.settings, &fixture.options).unwrap();
         update(&mut variant);
         assert!(
-            local::needs_remote(&variant, &nyaterm_core::sync_schema::FIXED_CLOUD_SYNC_SCOPE)
+            local::needs_remote(&variant, &zzclawterm_core::sync_schema::FIXED_CLOUD_SYNC_SCOPE)
                 .unwrap()
         );
     }
@@ -397,7 +397,7 @@ fn v4_change_preflight_keeps_initial_scope_publication_and_deferred_work() {
     assert!(
         !local::needs_remote(
             &deferred_only,
-            &nyaterm_core::sync_schema::FIXED_CLOUD_SYNC_SCOPE
+            &zzclawterm_core::sync_schema::FIXED_CLOUD_SYNC_SCOPE
         )
         .unwrap()
     );
@@ -417,13 +417,13 @@ fn v4_change_preflight_keeps_initial_scope_publication_and_deferred_work() {
     assert!(
         local::needs_remote(
             &deferred_but_edited,
-            &nyaterm_core::sync_schema::FIXED_CLOUD_SYNC_SCOPE
+            &zzclawterm_core::sync_schema::FIXED_CLOUD_SYNC_SCOPE
         )
         .unwrap(),
         "a local edit that may unblock the deferred field still reaches the adapter"
     );
     assert!(
-        !local::needs_remote(&view, &nyaterm_core::sync_schema::FIXED_CLOUD_SYNC_SCOPE).unwrap()
+        !local::needs_remote(&view, &zzclawterm_core::sync_schema::FIXED_CLOUD_SYNC_SCOPE).unwrap()
     );
     assert!(
         preview_on_change(

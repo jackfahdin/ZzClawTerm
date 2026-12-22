@@ -1,5 +1,5 @@
 use crate::engine::{ReplicaSnapshot, SyncError, SyncReplica, digest};
-use nyaterm_core::sync_schema::secrets::EncryptedSecretValue;
+use zzclawterm_core::sync_schema::secrets::EncryptedSecretValue;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -13,7 +13,7 @@ pub enum PublicationError {
     #[error("invalid or unsupported sync publication")]
     Invalid,
     #[error(transparent)]
-    Encryption(#[from] nyaterm_core::PortableSnapshotError),
+    Encryption(#[from] zzclawterm_core::PortableSnapshotError),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -150,7 +150,7 @@ impl PublishedReplica {
         if !id.verifies(bytes) {
             return Err(PublicationError::Invalid);
         }
-        let plaintext = nyaterm_core::sync_schema::encryption::open(
+        let plaintext = zzclawterm_core::sync_schema::encryption::open(
             password,
             "publication",
             &format!("{}/{}", id.writer, id.sequence),

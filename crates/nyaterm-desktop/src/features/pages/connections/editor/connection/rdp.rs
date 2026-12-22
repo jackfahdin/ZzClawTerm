@@ -6,8 +6,8 @@ use gpui::{
     prelude::{FluentBuilder, InteractiveElement, ParentElement, Styled},
     px, rgb,
 };
-use nyaterm_remote_desktop::parse_rdp_drive_letters;
-use nyaterm_ui::{NyaCheckbox, NyaSwitch};
+use zzclawterm_remote_desktop::parse_rdp_drive_letters;
+use zzclawterm_ui::{NyaCheckbox, NyaSwitch};
 
 use crate::features::{NyaTermApp, connections::ConnectionEditorToggle};
 use crate::models::{
@@ -34,7 +34,7 @@ fn rdp_switch_row(
         .on_click(move |_, window, cx| {
             on_click(&gpui::ClickEvent::default(), window, cx);
         });
-    nyaterm_connections_gpui::forms::rdp_switch_row_body(palette, label, description, control)
+    zzclawterm_connections_gpui::forms::rdp_switch_row_body(palette, label, description, control)
 }
 
 /// A button that opens the native directory picker. The selected path is shown
@@ -71,7 +71,7 @@ fn rdp_drive_directory_picker(
             )
         })
         .child(
-            nyaterm_ui::NyaButton::new(id, display)
+            zzclawterm_ui::NyaButton::new(id, display)
                 .form_control()
                 .full_width()
                 .label_left()

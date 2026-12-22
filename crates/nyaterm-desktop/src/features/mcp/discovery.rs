@@ -1,4 +1,4 @@
-use nyaterm_mcp_host::discovery::{DiscoveryPermissions, DiscoveryStore};
+use zzclawterm_mcp_host::discovery::{DiscoveryPermissions, DiscoveryStore};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -65,15 +65,15 @@ fn default_config_dir_from(executable: &Path, home: Option<&Path>) -> anyhow::Re
     let directory = executable
         .parent()
         .ok_or_else(|| anyhow::anyhow!("cannot resolve NyaTerm executable directory"))?;
-    if ["nyaterm-portable", "portable.flag"]
+    if ["zzclawterm-portable", "portable.flag"]
         .into_iter()
         .any(|marker| directory.join(marker).is_file())
     {
         return Ok(directory.join("data").join("config"));
     }
-    Ok(nyaterm_core::runtime::AppRuntime::installed_config_dir(
+    Ok(zzclawterm_core::runtime::AppRuntime::installed_config_dir(
         home.ok_or_else(|| anyhow::anyhow!("cannot resolve user home directory"))?,
-        nyaterm_core::app_identity::AppFlavor::current(),
+        zzclawterm_core::app_identity::AppFlavor::current(),
     ))
 }
 
@@ -81,24 +81,24 @@ fn default_config_dir_from(executable: &Path, home: Option<&Path>) -> anyhow::Re
 mod tests {
     use super::{default_config_dir_from, discovery_store};
     #[cfg(windows)]
-    use nyaterm_mcp_protocol::DiscoveryDocument;
+    use zzclawterm_mcp_protocol::DiscoveryDocument;
 
     #[test]
     fn installed_discovery_uses_the_current_application_flavor() {
         let home = std::path::Path::new("test-home");
-        let executable = std::path::Path::new("test-bin/nyaterm");
+        let executable = std::path::Path::new("test-bin/zzclawterm");
         assert_eq!(
             default_config_dir_from(executable, Some(home)).unwrap(),
-            nyaterm_core::runtime::AppRuntime::installed_config_dir(
+            zzclawterm_core::runtime::AppRuntime::installed_config_dir(
                 home,
-                nyaterm_core::app_identity::AppFlavor::current()
+                zzclawterm_core::app_identity::AppFlavor::current()
             )
         );
     }
 
     #[test]
     fn stale_discovery_can_be_removed_repeatedly() {
-        let root = nyaterm_core::test_support::TestTempDir::new("nyaterm-mcp-test");
+        let root = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-mcp-test");
         let store = discovery_store(&root);
         store.remove().unwrap();
         store.remove().unwrap();
@@ -106,17 +106,17 @@ mod tests {
 
     #[test]
     fn both_portable_markers_resolve_discovery_under_executable_data() {
-        for marker in ["nyaterm-portable", "portable.flag"] {
-            let root = nyaterm_core::test_support::TestTempDir::new(&format!(
-                "nyaterm-mcp-portable-{}",
+        for marker in ["zzclawterm-portable", "portable.flag"] {
+            let root = zzclawterm_core::test_support::TestTempDir::new(&format!(
+                "zzclawterm-mcp-portable-{}",
                 marker.replace('.', "-")
             ));
             std::fs::create_dir_all(root.path()).unwrap();
             std::fs::write(root.join(marker), b"").unwrap();
             let executable = root.join(if cfg!(windows) {
-                "nyaterm.exe"
+                "zzclawterm.exe"
             } else {
-                "nyaterm"
+                "zzclawterm"
             });
             assert_eq!(
                 default_config_dir_from(&executable, None).unwrap(),
@@ -128,7 +128,7 @@ mod tests {
     #[cfg(windows)]
     #[test]
     fn discovery_replacement_preserves_private_acl_and_removes_temporary_files() {
-        let root = nyaterm_core::test_support::TestTempDir::new("nyaterm-mcp-discovery-test");
+        let root = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-mcp-discovery-test");
         let store = discovery_store(&root);
         let first = discovery_document("first-token", "first-generation");
         let second = discovery_document("second-token", "second-generation");

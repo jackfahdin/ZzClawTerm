@@ -158,7 +158,7 @@ impl NyaTermApp {
         let cut_paths = self.transfer.file_clipboard().filter(|clipboard| {
             clipboard.cut && clipboard.matches_system_clipboard(cx)
                 && (clipboard.source.session_id() == active_session_id.as_deref()
-                    || clipboard.source == crate::features::transfers::file_operations::FileOperationEndpoint::Local && self.session.active_file_browser_backend() == Some(nyaterm_files::file_browser::FileBrowserBackendKind::Local))
+                    || clipboard.source == crate::features::transfers::file_operations::FileOperationEndpoint::Local && self.session.active_file_browser_backend() == Some(zzclawterm_files::file_browser::FileBrowserBackendKind::Local))
         }).map(|clipboard| clipboard.entries.iter().map(|entry| entry.identity_key()).collect()).unwrap_or_default();
         let browser = TransferBrowserPresentation {
             toolbar_layout: self
@@ -183,7 +183,7 @@ impl NyaTermApp {
             tree,
             tree_focus,
             local_backend: self.session.active_file_browser_backend()
-                == Some(nyaterm_files::file_browser::FileBrowserBackendKind::Local),
+                == Some(zzclawterm_files::file_browser::FileBrowserBackendKind::Local),
             path: browser.path.clone(),
             terminal_cwd: active_session_id
                 .as_deref()
@@ -244,7 +244,7 @@ impl NyaTermApp {
             browser,
             queue: TransferQueuePresentation {
                 download_path: download_path
-                    .map(|path| nyaterm_core::truncate_preview(&path, 64))
+                    .map(|path| zzclawterm_core::truncate_preview(&path, 64))
                     .unwrap_or_else(|| {
                         format!("{}: -", rust_i18n::t!("fileTransfer.downloadPath"))
                     }),

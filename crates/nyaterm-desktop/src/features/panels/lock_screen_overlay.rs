@@ -5,10 +5,10 @@ use gpui::{
     Context, FontWeight, IntoElement, KeyDownEvent, MouseButton, SharedString, Window,
     WindowControlArea, div, prelude::*, px, rgb, svg,
 };
-use nyaterm_ui::window_chrome::title_drag_region;
-use nyaterm_ui::{NyaButton, NyaButtonVariant, NyaInput};
+use zzclawterm_ui::window_chrome::title_drag_region;
+use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaInput};
 
-use crate::features::view_widgets::{nyaterm_app_icon, window_control_button};
+use crate::features::view_widgets::{zzclawterm_app_icon, window_control_button};
 use crate::features::{NyaTermApp, text_inputs::TextInputSetup};
 
 const LOCK_SCREEN_TITLE_BAR_HEIGHT: f32 = 40.;
@@ -93,7 +93,7 @@ impl NyaTermApp {
                         palette.border
                     }))
                     .bg(rgb(palette.input_surface()))
-                    .text_size(nyaterm_ui::typography::UI_BODY_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_BODY_REMS)
                     .text_color(rgb(palette.text))
                     .cursor_text()
                     .on_click(move |_, window, cx| {
@@ -159,7 +159,7 @@ impl NyaTermApp {
                         .full_width()
                         .height(px(LOCK_SCREEN_CONTROL_HEIGHT))
                         .text_color(rgb(on_primary_text))
-                        .text_size(nyaterm_ui::typography::UI_BODY_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_BODY_REMS)
                         .font_weight(FontWeight(600.))
                         .when(unlock_busy, |button| {
                             button.icon("icons/conn/spinner-arc.svg")
@@ -307,7 +307,7 @@ impl NyaTermApp {
                                                     .flex()
                                                     .items_center()
                                                     .justify_center()
-                                                    .child(nyaterm_app_icon(
+                                                    .child(zzclawterm_app_icon(
                                                         palette,
                                                         &self.settings.summary().app_icon_color,
                                                         72.,
@@ -344,7 +344,7 @@ impl NyaTermApp {
                                             .child(
                                                 div()
                                                     .text_size(
-                                                        nyaterm_ui::typography::UI_PAGE_TITLE_REMS,
+                                                        zzclawterm_ui::typography::UI_PAGE_TITLE_REMS,
                                                     )
                                                     .font_weight(FontWeight(600.))
                                                     .text_color(rgb(palette.text))
@@ -357,7 +357,7 @@ impl NyaTermApp {
                                                             "lock-screen-idle-message".to_string()
                                                         })
                                                         .text_size(
-                                                            nyaterm_ui::typography::UI_BODY_REMS,
+                                                            zzclawterm_ui::typography::UI_BODY_REMS,
                                                         )
                                                         .line_height(gpui::rems(1.25))
                                                         .text_color(rgb(muted_text))
@@ -383,8 +383,8 @@ mod tests {
         PlatformInput, Render, TestAppContext, VisualTestContext, Window, div, point, prelude::*,
         px, rgb,
     };
-    use nyaterm_core::{AppRuntime, RuntimeMode, test_support::TestTempDir};
-    use nyaterm_ui::nya_root;
+    use zzclawterm_core::{AppRuntime, RuntimeMode, test_support::TestTempDir};
+    use zzclawterm_ui::nya_root;
 
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
     use crate::features::NyaTermApp;
@@ -454,7 +454,7 @@ mod tests {
 
     #[gpui::test]
     fn lock_screen_allows_native_title_drag_and_blocks_content_mouse_down(cx: &mut TestAppContext) {
-        let root = TestTempDir::new("nyaterm-lock-title-drag");
+        let root = TestTempDir::new("zzclawterm-lock-title-drag");
         let app = locked_app(cx, &root, false);
         let workspace_mouse_downs = Rc::new(Cell::new(0));
         let fixture_mouse_downs = workspace_mouse_downs.clone();
@@ -494,7 +494,7 @@ mod tests {
 
     #[gpui::test]
     fn password_rejection_and_verification_keep_the_lock_form_stable(cx: &mut TestAppContext) {
-        let root = TestTempDir::new("nyaterm-lock-form");
+        let root = TestTempDir::new("zzclawterm-lock-form");
         let app = locked_app(cx, &root, true);
         let fixture_app = app.clone();
         let (_, cx) = cx.add_window_view(move |window, cx| {

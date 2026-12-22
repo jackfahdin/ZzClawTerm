@@ -1,6 +1,6 @@
 use gpui::{Context, KeyDownEvent, div, prelude::*, px, rgb};
-use nyaterm_core::models::credentials::CredentialAuthSource;
-use nyaterm_ui::{
+use zzclawterm_core::models::credentials::CredentialAuthSource;
+use zzclawterm_ui::{
     NyaButton, NyaCheckbox, NyaInput, NyaPopover, NyaPopoverAlign, NyaPopoverPlacement,
     NyaScrollable,
 };
@@ -120,7 +120,7 @@ impl NyaTermApp {
                     .w_full()
                     .h(px(self.effective_ui_metrics().form_control_height()))
                     .child(
-                        NyaInput::new(&search).text_size(nyaterm_ui::typography::UI_COMPACT_REMS),
+                        NyaInput::new(&search).text_size(zzclawterm_ui::typography::UI_COMPACT_REMS),
                     ),
             )
             .child(div().max_h(px(240.)).overflow_y_scrollbar().child(rows));

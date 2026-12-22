@@ -1,10 +1,10 @@
 use gpui::rgb;
-use nyaterm_core::{CloudSyncError, CloudSyncSettings, TunnelConfig};
-pub(in crate::features) use nyaterm_remote_monitor_gpui::formatting::docker_compose_project_key;
-pub(in crate::features) use nyaterm_remote_monitor_gpui::formatting::docker_state_color;
-pub(in crate::features) use nyaterm_remote_monitor_gpui::formatting::format_uptime;
-use nyaterm_transport::{SessionKind, SshTunnelMode, TelnetEnterMode};
-pub(in crate::features) use nyaterm_ui::presentation::compact_id;
+use zzclawterm_core::{CloudSyncError, CloudSyncSettings, TunnelConfig};
+pub(in crate::features) use zzclawterm_remote_monitor_gpui::formatting::docker_compose_project_key;
+pub(in crate::features) use zzclawterm_remote_monitor_gpui::formatting::docker_state_color;
+pub(in crate::features) use zzclawterm_remote_monitor_gpui::formatting::format_uptime;
+use zzclawterm_transport::{SessionKind, SshTunnelMode, TelnetEnterMode};
+pub(in crate::features) use zzclawterm_ui::presentation::compact_id;
 
 use crate::theme::ThemePalette;
 
@@ -67,7 +67,7 @@ pub(in crate::features) fn none_if_blank(value: &str) -> Option<String> {
 /// Control sequences are dropped and a carriage return keeps only what was
 /// written after it, so progress bars read as their final state.
 pub(in crate::features) fn recent_terminal_output(output: &str, max_lines: usize) -> String {
-    let plain = nyaterm_core::strip_terminal_control_sequences(output);
+    let plain = zzclawterm_core::strip_terminal_control_sequences(output);
     let lines = plain
         .lines()
         .map(|line| {
@@ -204,7 +204,7 @@ pub(in crate::features) fn download_file_name_from_remote_path(remote_path: &str
         .rsplit('/')
         .next()
         .filter(|name| !name.is_empty() && *name != ".")
-        .unwrap_or("nyaterm-download.bin")
+        .unwrap_or("zzclawterm-download.bin")
         .to_string()
 }
 
@@ -236,7 +236,7 @@ pub(in crate::features) fn tunnel_endpoint(tunnel: &TunnelConfig, listen: &str) 
     }
 }
 
-pub(in crate::features) use nyaterm_file_browser_gpui::formatting::format_permissions_octal;
+pub(in crate::features) use zzclawterm_file_browser_gpui::formatting::format_permissions_octal;
 
 pub(in crate::features) fn trim_terminal_output_to(output: &mut String, max_bytes: usize) {
     if max_bytes == 0 || output.len() <= max_bytes {

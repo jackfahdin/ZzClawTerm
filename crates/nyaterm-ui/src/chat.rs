@@ -130,11 +130,11 @@ mod tests {
             let (bit, bytes): (usize, &'static [u8]) = match path {
                 "icons/menu/caret.svg" => (
                     1,
-                    include_bytes!("../../nyaterm-app/assets/icons/menu/caret.svg"),
+                    include_bytes!("../../zzclawterm-app/assets/icons/menu/caret.svg"),
                 ),
                 "icons/conn/spinner-arc.svg" => (
                     2,
-                    include_bytes!("../../nyaterm-app/assets/icons/conn/spinner-arc.svg"),
+                    include_bytes!("../../zzclawterm-app/assets/icons/conn/spinner-arc.svg"),
                 ),
                 _ => return Ok(None),
             };

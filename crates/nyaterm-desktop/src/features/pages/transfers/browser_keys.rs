@@ -9,7 +9,7 @@ impl NyaTermApp {
         self.session
             .active_file_browser_backend()
             .is_some_and(|backend| {
-                backend != nyaterm_files::file_browser::FileBrowserBackendKind::Local
+                backend != zzclawterm_files::file_browser::FileBrowserBackendKind::Local
             })
             && !browser.path_editing
             && !browser.search_expanded
@@ -71,7 +71,7 @@ impl NyaTermApp {
         }
 
         if self.settings.summary().ui_file_explorer_view_mode
-            == nyaterm_core::TransferBrowserViewMode::Tree
+            == zzclawterm_core::TransferBrowserViewMode::Tree
         {
             self.handle_transfer_tree_key_down(event, window, cx);
             return;

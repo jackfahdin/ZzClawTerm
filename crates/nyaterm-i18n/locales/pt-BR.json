@@ -561,7 +561,7 @@
     "proxyHost": "Host proxy",
     "proxyPort": "Porta proxy",
     "proxyProtocol": "Protocolo proxy",
-    "modeNyatermAgent": "Agente Nya",
+    "modeZzClawTermAgent": "Agente Nya",
     "modeCodexAgent": "Agente Codex",
     "modeClaudeCodeAgent": "Código Claude",
     "panelMetaMultiTarget": "%{target} + %{count} sessões",
@@ -585,7 +585,7 @@
       "codex": "Códice",
       "mcpIntegration": "Integração da ferramenta NyaTerm MCP",
       "mcpOnly": "O acesso ao terminal e a arquivos remotos está disponível apenas através do NyaTerm MCP.",
-      "nyaterm": "Agente NyaTerm"
+      "zzclawterm": "Agente NyaTerm"
     },
     "claude": {
       "account": "Status da conta",
@@ -634,13 +634,13 @@
         "stdioHint": "Mantenha o NyaTerm aberto com o MCP externo ativado. O auxiliar stdio se conecta ao aplicativo em execução.",
         "maskedHint": "A prévia oculta o token. A cópia inclui o token atual; mantenha a configuração privada.",
         "hints": {
-          "codex": "Mescle em ~/.codex/config.toml (ou config.toml em CODEX_HOME), substituindo a entrada nyaterm.",
-          "claude": "Mescle nyaterm em mcpServers no arquivo privado .mcp.json do projeto, preservando os outros servidores.",
+          "codex": "Mescle em ~/.codex/config.toml (ou config.toml em CODEX_HOME), substituindo a entrada zzclawterm.",
+          "claude": "Mescle zzclawterm em mcpServers no arquivo privado .mcp.json do projeto, preservando os outros servidores.",
           "cursor": "Mescle em ~/.cursor/mcp.json, preservando os outros servidores.",
           "vscode": "Abra a configuração MCP de usuário no VS Code e mescle a entrada servers.",
           "windsurf": "Abra a configuração MCP pelo Cascade e mescle em mcp_config.json.",
           "opencode": "Mescle a entrada mcp na configuração de usuário opencode.json.",
-          "cherry": "Importe este JSON em Cherry Studio, Configurações → Servidores MCP, e ative nyaterm.",
+          "cherry": "Importe este JSON em Cherry Studio, Configurações → Servidores MCP, e ative zzclawterm.",
           "generic": "Informe a URL e o cabeçalho Authorization no cliente MCP HTTP."
         }
       },

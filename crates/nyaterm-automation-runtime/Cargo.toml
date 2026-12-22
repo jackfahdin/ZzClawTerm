@@ -1,5 +1,5 @@
 [package]
-name = "nyaterm-automation-runtime"
+name = "zzclawterm-automation-runtime"
 version.workspace = true
 edition.workspace = true
 authors.workspace = true
@@ -7,7 +7,7 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
-nyaterm-core.workspace = true
+zzclawterm-core.workspace = true
 futures.workspace = true
 regex.workspace = true
 tokio.workspace = true

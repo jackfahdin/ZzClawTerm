@@ -2,7 +2,7 @@ use gpui::{
     Bounds, Font, FontStyle, FontWeight, Hsla, PaintQuad, Pixels, StrikethroughStyle, fill, point,
     px, rgb, size,
 };
-use nyaterm_terminal::{
+use zzclawterm_terminal::{
     terminal_byte_index_for_cell_col, terminal_cell_col_for_byte_index, terminal_cell_count,
     terminal_char_cell_width, terminal_is_zero_width_mark,
 };
@@ -85,14 +85,14 @@ pub(super) fn line_strike_color(color: Hsla) -> StrikethroughStyle {
 #[allow(clippy::too_many_arguments)]
 pub(super) fn terminal_highlight_spans_compiled(
     line: &str,
-    ansi_spans: Option<&[nyaterm_terminal::StyledSpan]>,
+    ansi_spans: Option<&[zzclawterm_terminal::StyledSpan]>,
     compiled_keyword_rules: &[CompiledKeywordRule],
     selected_occurrence_ranges: &[(usize, usize)],
     search_ranges: &[(usize, usize)],
     active_search_ranges: &[(usize, usize)],
     link_ranges: &[(usize, usize)],
     keyword_excluded_ranges: &[(usize, usize)],
-    palette: nyaterm_ui::ThemePalette,
+    palette: zzclawterm_ui::ThemePalette,
     bold_default_foreground: bool,
 ) -> Vec<TerminalHighlightSpan> {
     let keyword_ranges = (!compiled_keyword_rules.is_empty() && !line.is_empty()).then(|| {
@@ -153,7 +153,7 @@ pub(super) fn terminal_highlight_spans_compiled(
 pub(super) fn apply_action_link_ranges(
     spans: Vec<TerminalHighlightSpan>,
     ranges: &[(usize, usize)],
-    palette: nyaterm_ui::ThemePalette,
+    palette: zzclawterm_ui::ThemePalette,
 ) -> Vec<TerminalHighlightSpan> {
     if ranges.is_empty() {
         return spans;
@@ -182,7 +182,7 @@ pub(super) fn apply_selection_range(
     spans: Vec<TerminalHighlightSpan>,
     start: usize,
     end: usize,
-    palette: nyaterm_ui::ThemePalette,
+    palette: zzclawterm_ui::ThemePalette,
 ) -> Vec<TerminalHighlightSpan> {
     if start >= end {
         return spans;
@@ -204,7 +204,7 @@ pub(super) fn apply_search_ranges(
     spans: Vec<TerminalHighlightSpan>,
     ranges: &[(usize, usize)],
     _active: bool,
-    palette: nyaterm_ui::ThemePalette,
+    palette: zzclawterm_ui::ThemePalette,
 ) -> Vec<TerminalHighlightSpan> {
     if ranges.is_empty() {
         return spans;
@@ -234,7 +234,7 @@ pub(super) fn apply_search_ranges(
 pub(super) fn apply_selected_occurrence_ranges(
     spans: Vec<TerminalHighlightSpan>,
     ranges: &[(usize, usize)],
-    palette: nyaterm_ui::ThemePalette,
+    palette: zzclawterm_ui::ThemePalette,
 ) -> Vec<TerminalHighlightSpan> {
     if ranges.is_empty() {
         return spans;
@@ -264,10 +264,10 @@ pub(super) fn apply_selected_occurrence_ranges(
 #[cfg_attr(not(test), allow(dead_code))]
 pub(super) fn terminal_highlight_spans_with_keyword_ranges(
     line: &str,
-    ansi_spans: Option<&[nyaterm_terminal::StyledSpan]>,
+    ansi_spans: Option<&[zzclawterm_terminal::StyledSpan]>,
     keyword_ranges: Option<&[TerminalKeywordRange]>,
     keyword_excluded_ranges: &[(usize, usize)],
-    palette: nyaterm_ui::ThemePalette,
+    palette: zzclawterm_ui::ThemePalette,
 ) -> Vec<TerminalHighlightSpan> {
     terminal_highlight_spans_with_keyword_ranges_and_options(
         line,
@@ -281,10 +281,10 @@ pub(super) fn terminal_highlight_spans_with_keyword_ranges(
 
 pub(super) fn terminal_highlight_spans_with_keyword_ranges_and_options(
     line: &str,
-    ansi_spans: Option<&[nyaterm_terminal::StyledSpan]>,
+    ansi_spans: Option<&[zzclawterm_terminal::StyledSpan]>,
     keyword_ranges: Option<&[TerminalKeywordRange]>,
     keyword_excluded_ranges: &[(usize, usize)],
-    palette: nyaterm_ui::ThemePalette,
+    palette: zzclawterm_ui::ThemePalette,
     bold_default_foreground: bool,
 ) -> Vec<TerminalHighlightSpan> {
     let text = if line.is_empty() { " " } else { line };
@@ -428,8 +428,8 @@ struct TerminalStyleRun {
 
 fn terminal_base_style_runs(
     line: &str,
-    ansi_spans: Option<&[nyaterm_terminal::StyledSpan]>,
-    palette: nyaterm_ui::ThemePalette,
+    ansi_spans: Option<&[zzclawterm_terminal::StyledSpan]>,
+    palette: zzclawterm_ui::ThemePalette,
     bold_default_foreground: bool,
 ) -> Vec<TerminalStyleRun> {
     let default_style = TerminalSpanStyle {
@@ -726,7 +726,7 @@ fn terminal_highlight_spans_have_distinct_neighbors(spans: &[TerminalHighlightSp
 }
 
 pub(super) fn terminal_keyword_exclusion_ranges(
-    _row: Option<&nyaterm_terminal::TerminalSnapshotRow>,
+    _row: Option<&zzclawterm_terminal::TerminalSnapshotRow>,
     _link_ranges: &[(usize, usize)],
 ) -> Vec<(usize, usize)> {
     // Link underlines are independent decorations, so links do not need to suppress keyword color.
@@ -875,7 +875,7 @@ pub(super) fn terminal_cell_text_at_col(line: &str, col: usize) -> String {
 
 #[cfg(test)]
 mod tests {
-    use nyaterm_terminal::{
+    use zzclawterm_terminal::{
         terminal_byte_index_for_cell_col, terminal_cell_col_for_byte_index, terminal_cell_count,
         terminal_is_zero_width_mark,
     };
@@ -888,7 +888,7 @@ mod tests {
     };
     use crate::keywords::{CompiledKeywordRule, compile_keyword_rules};
     use crate::types::{TerminalHighlightSpan, TerminalKeywordRange};
-    use nyaterm_core::regex_engine::RegexEnginePolicy;
+    use zzclawterm_core::regex_engine::RegexEnginePolicy;
 
     fn plain_span(text: &str) -> TerminalHighlightSpan {
         TerminalHighlightSpan {
@@ -906,9 +906,9 @@ mod tests {
 
     fn styled_span(
         text: &str,
-        style: nyaterm_terminal::CellStyle,
-    ) -> Vec<nyaterm_terminal::StyledSpan> {
-        vec![nyaterm_terminal::StyledSpan {
+        style: zzclawterm_terminal::CellStyle,
+    ) -> Vec<zzclawterm_terminal::StyledSpan> {
+        vec![zzclawterm_terminal::StyledSpan {
             text: text.to_string(),
             style,
         }]
@@ -920,7 +920,7 @@ mod tests {
 
     #[test]
     fn keyword_ranges_paint_the_background_of_the_rule() {
-        let palette = nyaterm_ui::theme_palette("github-dark");
+        let palette = zzclawterm_ui::theme_palette("github-dark");
         let text_color = 0xfff0ee;
         let expected_bg = 0xb3261e;
         let spans = terminal_highlight_spans_with_keyword_ranges(
@@ -945,7 +945,7 @@ mod tests {
 
     #[test]
     fn keyword_ranges_without_a_background_stay_transparent() {
-        let palette = nyaterm_ui::theme_palette("github-dark");
+        let palette = zzclawterm_ui::theme_palette("github-dark");
         let spans = terminal_highlight_spans_with_keyword_ranges(
             "deny",
             None,
@@ -966,8 +966,8 @@ mod tests {
 
     #[test]
     fn reverse_keyword_ranges_preserve_selected_colors_and_highlight_normal_text() {
-        let palette = nyaterm_ui::theme_palette("github-dark");
-        let mut screen = nyaterm_terminal::TerminalScreen::new(24, 2);
+        let palette = zzclawterm_ui::theme_palette("github-dark");
+        let mut screen = zzclawterm_terminal::TerminalScreen::new(24, 2);
         screen.advance(b"SELECTED\x1b[7mSELECTED\x1b[27mSELECTED");
         let snapshot = screen.snapshot();
         let row = snapshot.row(0).unwrap();
@@ -997,7 +997,7 @@ mod tests {
 
     #[test]
     fn keyword_ranges_apply_to_columns_after_wide_chars() {
-        let palette = nyaterm_ui::theme_palette("github-dark");
+        let palette = zzclawterm_ui::theme_palette("github-dark");
         let spans = terminal_highlight_spans_with_keyword_ranges(
             "界ERROR",
             None,
@@ -1022,7 +1022,7 @@ mod tests {
 
     #[test]
     fn keyword_range_composer_merges_adjacent_equal_styles() {
-        let palette = nyaterm_ui::theme_palette("github-dark");
+        let palette = zzclawterm_ui::theme_palette("github-dark");
         let spans =
             terminal_highlight_spans_with_keyword_ranges("prefix suffix", None, None, &[], palette);
 
@@ -1033,10 +1033,10 @@ mod tests {
 
     #[test]
     fn keyword_ranges_preserve_ansi_underline() {
-        let palette = nyaterm_ui::theme_palette("github-dark");
-        let style = nyaterm_terminal::CellStyle {
+        let palette = zzclawterm_ui::theme_palette("github-dark");
+        let style = zzclawterm_terminal::CellStyle {
             underline: true,
-            ..nyaterm_terminal::CellStyle::default()
+            ..zzclawterm_terminal::CellStyle::default()
         };
         let spans = terminal_highlight_spans_with_keyword_ranges(
             "ERROR",
@@ -1061,7 +1061,7 @@ mod tests {
 
     #[test]
     fn keyword_ranges_respect_explicit_exclusion_ranges() {
-        let palette = nyaterm_ui::theme_palette("github-dark");
+        let palette = zzclawterm_ui::theme_palette("github-dark");
         let spans = terminal_highlight_spans_with_keyword_ranges(
             "ERROR ERROR",
             None,
@@ -1095,7 +1095,7 @@ mod tests {
 
     #[test]
     fn keyword_ranges_keep_later_overlapping_range_priority() {
-        let palette = nyaterm_ui::theme_palette("github-dark");
+        let palette = zzclawterm_ui::theme_palette("github-dark");
         let spans = terminal_highlight_spans_with_keyword_ranges(
             "ABCDE",
             None,
@@ -1135,7 +1135,7 @@ mod tests {
 
     #[test]
     fn dense_keyword_ranges_compose_without_adjacent_equal_styles() {
-        let palette = nyaterm_ui::theme_palette("github-dark");
+        let palette = zzclawterm_ui::theme_palette("github-dark");
         let line = "a b c d e f g h";
         let ranges = (0..line.len())
             .step_by(2)
@@ -1158,7 +1158,7 @@ mod tests {
 
     #[test]
     fn compiled_keyword_highlights_respect_explicit_exclusion_ranges() {
-        let palette = nyaterm_ui::theme_palette("github-dark");
+        let palette = zzclawterm_ui::theme_palette("github-dark");
         let compiled = compiled("ERROR", 0xff2244);
         let spans = terminal_highlight_spans_compiled(
             "ERROR ERROR",
@@ -1182,7 +1182,7 @@ mod tests {
 
     #[test]
     fn action_link_range_keeps_keyword_and_underline() {
-        let palette = nyaterm_ui::theme_palette("github-dark");
+        let palette = zzclawterm_ui::theme_palette("github-dark");
         let compiled = compiled("ERROR", 0xff2244);
         let link_ranges = [(6, 11)];
         let keyword_excluded_ranges = terminal_keyword_exclusion_ranges(None, &link_ranges);
@@ -1212,9 +1212,9 @@ mod tests {
 
     #[test]
     fn motd_action_link_urls_keep_keyword_and_underline() {
-        let palette = nyaterm_ui::theme_palette("github-dark");
+        let palette = zzclawterm_ui::theme_palette("github-dark");
         let line = "Welcome to Ubuntu 24.04.4 LTS\n * Documentation: https://help.ubuntu.com\n * Management: https://landscape.canonical.com\n * Support: https://ubuntu.com/pro";
-        let rules = nyaterm_core::get_builtin_keyword_rules(true);
+        let rules = zzclawterm_core::get_builtin_keyword_rules(true);
         let compiled = compile_keyword_rules(&rules, RegexEnginePolicy::Auto);
         let urls = [
             "https://help.ubuntu.com",
@@ -1271,10 +1271,10 @@ mod tests {
 
     #[test]
     fn a_builtin_range_does_not_override_explicit_or_hidden_ansi_text() {
-        let palette = nyaterm_ui::theme_palette("github-dark");
-        let explicit = nyaterm_terminal::CellStyle {
+        let palette = zzclawterm_ui::theme_palette("github-dark");
+        let explicit = zzclawterm_terminal::CellStyle {
             fg_rgb: Some(0x112233),
-            ..nyaterm_terminal::CellStyle::default()
+            ..zzclawterm_terminal::CellStyle::default()
         };
         let explicit_spans = terminal_highlight_spans_with_keyword_ranges(
             "ERROR",
@@ -1292,10 +1292,10 @@ mod tests {
         assert_eq!(explicit_spans[0].color, Some(0x112233));
         assert!(!explicit_spans[0].keyword);
 
-        let hidden = nyaterm_terminal::CellStyle {
+        let hidden = zzclawterm_terminal::CellStyle {
             bg_rgb: Some(0x445566),
             hidden: true,
-            ..nyaterm_terminal::CellStyle::default()
+            ..zzclawterm_terminal::CellStyle::default()
         };
         let hidden_spans = terminal_highlight_spans_with_keyword_ranges(
             "secret",
@@ -1319,10 +1319,10 @@ mod tests {
     fn a_user_range_repaints_an_explicit_foreground_but_not_concealed_text() {
         // `ls --color` colours a directory with an explicit foreground. A user
         // rule is explicit about the text it wants, so it must still apply.
-        let palette = nyaterm_ui::theme_palette("github-dark");
-        let coloured = nyaterm_terminal::CellStyle {
+        let palette = zzclawterm_ui::theme_palette("github-dark");
+        let coloured = zzclawterm_terminal::CellStyle {
             fg: Some(4),
-            ..nyaterm_terminal::CellStyle::default()
+            ..zzclawterm_terminal::CellStyle::default()
         };
         let spans = terminal_highlight_spans_with_keyword_ranges(
             "Documents",
@@ -1341,10 +1341,10 @@ mod tests {
         assert!(spans[0].keyword);
 
         // Concealed text stays concealed no matter who asks for the colour.
-        let hidden = nyaterm_terminal::CellStyle {
+        let hidden = zzclawterm_terminal::CellStyle {
             bg_rgb: Some(0x445566),
             hidden: true,
-            ..nyaterm_terminal::CellStyle::default()
+            ..zzclawterm_terminal::CellStyle::default()
         };
         let hidden_spans = terminal_highlight_spans_with_keyword_ranges(
             "secret",
@@ -1365,7 +1365,7 @@ mod tests {
 
     #[test]
     fn selection_columns_treat_combining_mark_as_same_cell() {
-        let palette = nyaterm_ui::theme_palette("github-dark");
+        let palette = zzclawterm_ui::theme_palette("github-dark");
         let spans = apply_selection_range(vec![plain_span("e\u{301}x")], 1, 2, palette);
 
         assert_eq!(spans.len(), 2);
@@ -1377,7 +1377,7 @@ mod tests {
 
     #[test]
     fn action_link_columns_treat_combining_mark_as_same_cell() {
-        let palette = nyaterm_ui::theme_palette("github-dark");
+        let palette = zzclawterm_ui::theme_palette("github-dark");
         let spans = apply_action_link_ranges(vec![plain_span("e\u{301}x")], &[(1, 2)], palette);
 
         assert_eq!(spans.len(), 2);
@@ -1389,7 +1389,7 @@ mod tests {
 
     #[test]
     fn action_link_columns_count_wide_chars_as_two_cells() {
-        let palette = nyaterm_ui::theme_palette("github-dark");
+        let palette = zzclawterm_ui::theme_palette("github-dark");
         let spans = apply_action_link_ranges(vec![plain_span("界x")], &[(2, 3)], palette);
 
         assert_eq!(spans.len(), 2);

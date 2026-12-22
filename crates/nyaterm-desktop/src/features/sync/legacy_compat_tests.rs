@@ -2,18 +2,18 @@
 use crate::http::cloud_sync::{
     CloudStorageFixture, NativeS3Remote, NativeWebdavRemote, OpenDalRemote,
 };
-use nyaterm_core::CloudSyncRemote;
+use zzclawterm_core::CloudSyncRemote;
 
 #[test]
 fn encrypted_v3_snapshots_round_trip_between_native_and_opendal_on_both_services() {
     use crate::test_support::{TestConfigDir, blocking_test_store};
-    use nyaterm_core::cloud_sync::{pull_snapshot_with_remote, push_snapshot_with_remote};
-    use nyaterm_core::{CloudSyncState, LocalCloudSyncOptions};
-    use nyaterm_store::StoreDomain;
+    use zzclawterm_core::cloud_sync::{pull_snapshot_with_remote, push_snapshot_with_remote};
+    use zzclawterm_core::{CloudSyncState, LocalCloudSyncOptions};
+    use zzclawterm_store::StoreDomain;
     for webdav in [true, false] {
         let server = CloudStorageFixture::storage();
-        let a = TestConfigDir::new("nyaterm-opendal-v3-a");
-        let b = TestConfigDir::new("nyaterm-opendal-v3-b");
+        let a = TestConfigDir::new("zzclawterm-opendal-v3-a");
+        let b = TestConfigDir::new("zzclawterm-opendal-v3-b");
         let sa = blocking_test_store(a.path());
         let sb = blocking_test_store(b.path());
         let options = |dir: &TestConfigDir| LocalCloudSyncOptions {
@@ -57,7 +57,7 @@ fn encrypted_v3_snapshots_round_trip_between_native_and_opendal_on_both_services
         let pointer = pulled.pointer.clone().unwrap();
         let legacy_path = format!(
             "space/{}",
-            nyaterm_core::cloud_sync::legacy_sync_snapshot_file(&pointer.revision_id)
+            zzclawterm_core::cloud_sync::legacy_sync_snapshot_file(&pointer.revision_id)
         );
         let preserved = native.read_if_exists(&legacy_path).unwrap().unwrap();
         let second = push_snapshot_with_remote(&sb, &ob, &remote, &pulled.state, true).unwrap();

@@ -12,8 +12,8 @@ use gpui::{
     Bounds, Context, IntoElement, Pixels, Point, SharedString, anchored, deferred, div, px, rgb,
     rgba, svg,
 };
-use nyaterm_core::{Group, natural_compare};
-use nyaterm_ui::{NyaInput, NyaScrollArea};
+use zzclawterm_core::{Group, natural_compare};
+use zzclawterm_ui::{NyaInput, NyaScrollArea};
 use std::borrow::Cow;
 use std::collections::{HashMap, HashSet};
 
@@ -268,7 +268,7 @@ pub(super) fn connection_editor_group_control(
                                             div()
                                                 .min_w_0()
                                                 .truncate()
-                                                .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                                                .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                                                 .text_color(rgb(palette.text_dimmed))
                                                 .child(parent_hint),
                                         ),

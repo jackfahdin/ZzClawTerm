@@ -1,10 +1,10 @@
 use std::sync::Arc;
 
-use nyaterm_core::KeywordHighlightScope;
-use nyaterm_core::keyword_highlight_presets::{
+use zzclawterm_core::KeywordHighlightScope;
+use zzclawterm_core::keyword_highlight_presets::{
     builtin_keyword_rule_swatch, get_builtin_keyword_rules,
 };
-use nyaterm_terminal::{ShellInputLineKind, TerminalScreen, TerminalSnapshot};
+use zzclawterm_terminal::{ShellInputLineKind, TerminalScreen, TerminalSnapshot};
 
 use super::{SemanticContext, SemanticHighlighter};
 use crate::keywords::{
@@ -27,7 +27,7 @@ fn single_snapshot_colours_the_input_row_and_the_output_row() {
         &get_builtin_keyword_rules(true),
         crate::keywords::TerminalKeywordHighlightConfig {
             line_roles: true,
-            ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
+            ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
             ..Default::default()
         },
     );
@@ -37,7 +37,7 @@ fn single_snapshot_colours_the_input_row_and_the_output_row() {
     let highlights = precompute_terminal_keyword_highlights(
         &snapshot,
         &highlighter,
-        nyaterm_ui::theme_palette("github-dark"),
+        zzclawterm_ui::theme_palette("github-dark"),
         None,
     );
     assert!(
@@ -75,7 +75,7 @@ fn colors(line: &str, input: bool) -> Vec<Option<u32>> {
         &get_builtin_keyword_rules(true),
         crate::keywords::TerminalKeywordHighlightConfig {
             line_roles: true,
-            ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
+            ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
             ..Default::default()
         },
     );
@@ -114,7 +114,7 @@ fn typed_command_colours_without_integration() {
         &get_builtin_keyword_rules(false),
         crate::keywords::TerminalKeywordHighlightConfig {
             line_roles: true,
-            ansi: nyaterm_ui::theme_palette("github-light").terminal_ansi,
+            ansi: zzclawterm_ui::theme_palette("github-light").terminal_ansi,
             ..Default::default()
         },
     );
@@ -148,7 +148,7 @@ fn typed_command_colours_when_integration_lacks_input_columns() {
         &get_builtin_keyword_rules(false),
         crate::keywords::TerminalKeywordHighlightConfig {
             line_roles: true,
-            ansi: nyaterm_ui::theme_palette("github-light").terminal_ansi,
+            ansi: zzclawterm_ui::theme_palette("github-light").terminal_ansi,
             ..Default::default()
         },
     );
@@ -179,7 +179,7 @@ fn brackets_and_pipes_are_coloured() {
         &get_builtin_keyword_rules(false),
         crate::keywords::TerminalKeywordHighlightConfig {
             line_roles: true,
-            ansi: nyaterm_ui::theme_palette("github-light").terminal_ansi,
+            ansi: zzclawterm_ui::theme_palette("github-light").terminal_ansi,
             ..Default::default()
         },
     );
@@ -204,7 +204,7 @@ fn docker_compose_header_stays_plain() {
         &get_builtin_keyword_rules(false),
         crate::keywords::TerminalKeywordHighlightConfig {
             line_roles: true,
-            ansi: nyaterm_ui::theme_palette("github-light").terminal_ansi,
+            ansi: zzclawterm_ui::theme_palette("github-light").terminal_ansi,
             ..Default::default()
         },
     );
@@ -260,7 +260,7 @@ fn shell_variables_colour_without_integration() {
             &get_builtin_keyword_rules(false),
             crate::keywords::TerminalKeywordHighlightConfig {
                 line_roles,
-                ansi: nyaterm_ui::theme_palette("github-light").terminal_ansi,
+                ansi: zzclawterm_ui::theme_palette("github-light").terminal_ansi,
                 ..Default::default()
             },
         );
@@ -290,7 +290,7 @@ fn line_roles_work_without_shell_integration() {
         &get_builtin_keyword_rules(true),
         crate::keywords::TerminalKeywordHighlightConfig {
             line_roles: true,
-            ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
+            ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
             ..Default::default()
         },
     );
@@ -321,7 +321,7 @@ fn line_roles_colour_socket_state_and_disk_usage() {
         &get_builtin_keyword_rules(true),
         crate::keywords::TerminalKeywordHighlightConfig {
             line_roles: true,
-            ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
+            ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
             ..Default::default()
         },
     );
@@ -354,7 +354,7 @@ fn line_roles_colour_socket_state_and_disk_usage() {
 #[test]
 fn docker_names_do_not_highlight_embedded_options_or_hyphens() {
     for name in [
-        "nyaterm-log-ticker",
+        "zzclawterm-log-ticker",
         "macos-monterey",
         "kanghub-frontend-1",
         "kanghub-redis-1",
@@ -402,7 +402,7 @@ fn output_options_require_a_standalone_start_and_keep_help_flags() {
         &rules,
         crate::keywords::TerminalKeywordHighlightConfig {
             line_roles: true,
-            ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
+            ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
             ..Default::default()
         },
     );
@@ -425,7 +425,7 @@ fn output_options_require_a_standalone_start_and_keep_help_flags() {
         &rules,
         crate::keywords::TerminalKeywordHighlightConfig {
             line_roles: true,
-            ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
+            ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
             ..Default::default()
         },
     );
@@ -436,7 +436,7 @@ fn output_options_require_a_standalone_start_and_keep_help_flags() {
 #[test]
 fn output_option_boundaries_use_logical_lines_across_soft_wraps() {
     let mut screen = TerminalScreen::new(8, 8);
-    screen.advance(b"nyaterm-log-ticker\r\n-cftuvSUX --all");
+    screen.advance(b"zzclawterm-log-ticker\r\n-cftuvSUX --all");
     let result = snapshot_colors(&screen.snapshot());
     assert!(result[..18].iter().all(Option::is_none));
     assert!(
@@ -514,7 +514,7 @@ fn ping_sequence_counters_highlight_single_digits_without_coloring_the_field_nam
             &get_builtin_keyword_rules(dark),
             crate::keywords::TerminalKeywordHighlightConfig {
                 line_roles: true,
-                ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
+                ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
                 ..Default::default()
             },
         );
@@ -547,7 +547,7 @@ fn ping_sequence_single_digit_exception_respects_boundaries_context_and_number_s
         &rules,
         crate::keywords::TerminalKeywordHighlightConfig {
             line_roles: true,
-            ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
+            ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
             ..Default::default()
         },
     );
@@ -603,7 +603,7 @@ fn ping_sequence_single_digit_exception_respects_boundaries_context_and_number_s
             &disabled,
             crate::keywords::TerminalKeywordHighlightConfig {
                 line_roles: true,
-                ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
+                ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
                 ..Default::default()
             }
         )
@@ -641,7 +641,7 @@ fn numeric_literals_and_durations_keep_their_complete_ranges_in_both_themes() {
             &get_builtin_keyword_rules(dark),
             crate::keywords::TerminalKeywordHighlightConfig {
                 line_roles: true,
-                ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
+                ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
                 ..Default::default()
             },
         );
@@ -690,7 +690,7 @@ fn numeric_boundaries_reject_names_and_incomplete_literals_without_single_digit_
         &rules,
         crate::keywords::TerminalKeywordHighlightConfig {
             line_roles: true,
-            ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
+            ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
             ..Default::default()
         },
     );
@@ -738,7 +738,7 @@ fn operators_yield_to_signed_numeric_tokens_and_respect_category_switches() {
         &get_builtin_keyword_rules(true),
         crate::keywords::TerminalKeywordHighlightConfig {
             line_roles: true,
-            ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
+            ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
             ..Default::default()
         },
     );
@@ -775,7 +775,7 @@ fn operators_yield_to_signed_numeric_tokens_and_respect_category_switches() {
             &rules,
             crate::keywords::TerminalKeywordHighlightConfig {
                 line_roles: true,
-                ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
+                ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
                 ..Default::default()
             },
         );
@@ -848,11 +848,11 @@ fn ping_ps_and_ls_keep_specialized_tokens_and_existing_number_colors() {
         &get_builtin_keyword_rules(true),
         crate::keywords::TerminalKeywordHighlightConfig {
             line_roles: true,
-            ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
+            ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
             ..Default::default()
         },
     );
-    let palette = nyaterm_ui::theme_palette("github-dark");
+    let palette = zzclawterm_ui::theme_palette("github-dark");
     let previous = precompute_terminal_keyword_highlights(&snapshot, &highlighter, palette, None);
     let (_, stats) = precompute_terminal_keyword_highlights_for_rows_with_stats(
         &snapshot,
@@ -879,7 +879,7 @@ fn signed_numbers_preserve_whole_token_conflicts_with_specialized_and_user_rules
             &get_builtin_keyword_rules(true),
             crate::keywords::TerminalKeywordHighlightConfig {
                 line_roles: true,
-                ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
+                ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
                 ..Default::default()
             },
         );
@@ -893,7 +893,7 @@ fn signed_numbers_preserve_whole_token_conflicts_with_specialized_and_user_rules
         &get_builtin_keyword_rules(true),
         crate::keywords::TerminalKeywordHighlightConfig {
             line_roles: true,
-            ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
+            ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
             ..Default::default()
         },
     );
@@ -992,7 +992,7 @@ fn ipv6_candidates_require_rust_address_validation() {
         &rules,
         crate::keywords::TerminalKeywordHighlightConfig {
             line_roles: true,
-            ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
+            ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
             ..Default::default()
         },
     );
@@ -1034,7 +1034,7 @@ fn datetime_formats_preserve_valid_time_ranges() {
         &rules,
         crate::keywords::TerminalKeywordHighlightConfig {
             line_roles: true,
-            ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
+            ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
             ..Default::default()
         },
     );
@@ -1116,14 +1116,14 @@ fn snapshot_colors(snapshot: &TerminalSnapshot) -> Vec<Option<u32>> {
         &get_builtin_keyword_rules(true),
         crate::keywords::TerminalKeywordHighlightConfig {
             line_roles: true,
-            ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
+            ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
             ..Default::default()
         },
     );
     let highlights = precompute_terminal_keyword_highlights(
         snapshot,
         &highlighter,
-        nyaterm_ui::theme_palette("github-dark"),
+        zzclawterm_ui::theme_palette("github-dark"),
         None,
     );
     let mut result = Vec::new();
@@ -1238,7 +1238,7 @@ fn fallback_is_isolated_from_integrated_output_and_soft_wrapped_input() {
         .enumerate()
         .find_map(|(row, source)| source.text.find("ERROR").map(|byte| (row, byte)))
         .expect("alternate output");
-    let col = nyaterm_terminal::terminal_cell_col_for_byte_index(&alternate.rows()[row].text, byte);
+    let col = zzclawterm_terminal::terminal_cell_col_for_byte_index(&alternate.rows()[row].text, byte);
     assert_eq!(
         snapshot_colors(&alternate)[row * alternate.cols + col],
         Some(swatch("builtin-error"))
@@ -1258,7 +1258,7 @@ fn whole_strings_survive_soft_wrap_and_precompute_cancellation_does_not_publish(
         &get_builtin_keyword_rules(true),
         crate::keywords::TerminalKeywordHighlightConfig {
             line_roles: true,
-            ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
+            ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
             ..Default::default()
         },
     );
@@ -1266,7 +1266,7 @@ fn whole_strings_survive_soft_wrap_and_precompute_cancellation_does_not_publish(
     let cancelled = precompute_terminal_keyword_highlights_for_rows_with_stats_and_cancel(
         &snapshot,
         &highlighter,
-        nyaterm_ui::theme_palette("github-dark"),
+        zzclawterm_ui::theme_palette("github-dark"),
         None,
         0..snapshot.row_count(),
         || {
@@ -1279,12 +1279,12 @@ fn whole_strings_survive_soft_wrap_and_precompute_cancellation_does_not_publish(
 
 #[test]
 fn unchanged_text_semantic_changes_invalidate_reuse_and_stale_results() {
-    let palette = nyaterm_ui::theme_palette("github-dark");
+    let palette = zzclawterm_ui::theme_palette("github-dark");
     let highlighter = compile_terminal_keyword_highlighter(
         &get_builtin_keyword_rules(true),
         crate::keywords::TerminalKeywordHighlightConfig {
             line_roles: true,
-            ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
+            ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
             ..Default::default()
         },
     );
@@ -1348,7 +1348,7 @@ fn semantic_foreground_respects_ansi_color_and_hidden_text() {
                     user: false,
                 }]),
                 &[],
-                nyaterm_ui::theme_palette("github-dark"),
+                zzclawterm_ui::theme_palette("github-dark"),
                 false,
             );
             assert!(spans.iter().all(|span| !span.keyword));
@@ -1364,7 +1364,7 @@ fn whole_match_ties_are_deterministic_and_user_marks_cut_builtin_ranges() {
         &rules,
         crate::keywords::TerminalKeywordHighlightConfig {
             line_roles: true,
-            ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
+            ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
             ..Default::default()
         },
     );
@@ -1378,7 +1378,7 @@ fn whole_match_ties_are_deterministic_and_user_marks_cut_builtin_ranges() {
             &rules,
             crate::keywords::TerminalKeywordHighlightConfig {
                 line_roles: true,
-                ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
+                ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
                 ..Default::default()
             }
         )
@@ -1386,7 +1386,7 @@ fn whole_match_ties_are_deterministic_and_user_marks_cut_builtin_ranges() {
     );
     rules.insert(
         0,
-        nyaterm_core::keyword_highlight_presets::ResolvedKeywordHighlightRule {
+        zzclawterm_core::keyword_highlight_presets::ResolvedKeywordHighlightRule {
             id: "user-mark".into(),
             name: "Mark".into(),
             patterns: vec!["ERROR".into()],
@@ -1403,7 +1403,7 @@ fn whole_match_ties_are_deterministic_and_user_marks_cut_builtin_ranges() {
         &rules,
         crate::keywords::TerminalKeywordHighlightConfig {
             line_roles: true,
-            ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
+            ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
             ..Default::default()
         },
     );
@@ -1413,7 +1413,7 @@ fn whole_match_ties_are_deterministic_and_user_marks_cut_builtin_ranges() {
     let highlights = precompute_terminal_keyword_highlights(
         &snapshot,
         &highlighter,
-        nyaterm_ui::theme_palette("github-dark"),
+        zzclawterm_ui::theme_palette("github-dark"),
         None,
     );
     let ranges = highlights
@@ -1447,7 +1447,7 @@ fn whole_match_ties_are_deterministic_and_user_marks_cut_builtin_ranges() {
     let highlights = precompute_terminal_keyword_highlights(
         &snapshot,
         &highlighter,
-        nyaterm_ui::theme_palette("github-dark"),
+        zzclawterm_ui::theme_palette("github-dark"),
         None,
     );
     assert!(
@@ -1474,7 +1474,7 @@ fn category_switches_disable_structured_children_and_light_colors_remain_distinc
         &rules,
         crate::keywords::TerminalKeywordHighlightConfig {
             line_roles: true,
-            ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
+            ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
             ..Default::default()
         },
     );
@@ -1504,7 +1504,7 @@ fn category_switches_disable_structured_children_and_light_colors_remain_distinc
 ///
 /// 手动跑（必须 release，debug 数据没意义）：
 /// ```text
-/// cargo test --release -p nyaterm-terminal-gpui --lib line_role_cost -- --ignored --nocapture
+/// cargo test --release -p zzclawterm-terminal-gpui --lib line_role_cost -- --ignored --nocapture
 /// ```
 ///
 /// 方法：每组跑 `ROUNDS` 次取**中位数**并给出区间。单次采样在这个量级会被噪声
@@ -1514,7 +1514,7 @@ fn category_switches_disable_structured_children_and_light_colors_remain_distinc
 fn line_role_cost_benchmark() {
     const ROUNDS: usize = 15;
     let rules = get_builtin_keyword_rules(true);
-    let palette = nyaterm_ui::theme_palette("github-dark");
+    let palette = zzclawterm_ui::theme_palette("github-dark");
 
     fn median(mut v: Vec<u128>) -> (u128, u128, u128) {
         v.sort_unstable();
@@ -1624,7 +1624,7 @@ fn line_role_cost_benchmark() {
                 &rules,
                 crate::keywords::TerminalKeywordHighlightConfig {
                     line_roles: false,
-                    ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
+                    ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
                     ..Default::default()
                 },
             );
@@ -1632,7 +1632,7 @@ fn line_role_cost_benchmark() {
                 &rules,
                 crate::keywords::TerminalKeywordHighlightConfig {
                     line_roles: true,
-                    ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
+                    ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
                     ..Default::default()
                 },
             );
@@ -1701,7 +1701,7 @@ fn line_role_cost_benchmark() {
             &rules,
             crate::keywords::TerminalKeywordHighlightConfig {
                 line_roles: false,
-                ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
+                ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
                 ..Default::default()
             },
         );
@@ -1709,7 +1709,7 @@ fn line_role_cost_benchmark() {
             &rules,
             crate::keywords::TerminalKeywordHighlightConfig {
                 line_roles: true,
-                ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
+                ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
                 ..Default::default()
             },
         );
@@ -1755,13 +1755,13 @@ fn line_role_cost_benchmark() {
 /// 全部落到浅色变体上。
 #[test]
 fn palette_coloured_rules_keep_their_own_child_colours() {
-    let palette = nyaterm_ui::theme_palette("github-dark");
-    let rules = nyaterm_core::get_builtin_keyword_rules_with_ansi(palette.terminal_ansi, true);
+    let palette = zzclawterm_ui::theme_palette("github-dark");
+    let rules = zzclawterm_core::get_builtin_keyword_rules_with_ansi(palette.terminal_ansi, true);
     let highlighter = SemanticHighlighter::compile(
         &rules,
         crate::keywords::TerminalKeywordHighlightConfig {
             line_roles: true,
-            ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
+            ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
             ..Default::default()
         },
     );
@@ -1778,7 +1778,7 @@ fn palette_coloured_rules_keep_their_own_child_colours() {
             .find(|rule| rule.id == id)
             .unwrap_or_else(|| panic!("missing rule {id}"));
         let expected = super::parse_hex_rgb(&rule.color).expect("rule colour");
-        let light = super::parse_hex_rgb(nyaterm_core::builtin_keyword_rule_swatch(id, false))
+        let light = super::parse_hex_rgb(zzclawterm_core::builtin_keyword_rule_swatch(id, false))
             .expect("light swatch");
         assert_ne!(
             expected, light,
@@ -1800,11 +1800,11 @@ fn semantic_precompute_benchmark() {
         &get_builtin_keyword_rules(true),
         crate::keywords::TerminalKeywordHighlightConfig {
             line_roles: true,
-            ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
+            ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
             ..Default::default()
         },
     );
-    let palette = nyaterm_ui::theme_palette("github-dark");
+    let palette = zzclawterm_ui::theme_palette("github-dark");
     for (case, fixture) in [
         ("plain", "ordinary output with calm filler"),
         (
@@ -1859,7 +1859,7 @@ fn prompt_prefix_survives_the_row_leaving_the_live_input_state() {
         &get_builtin_keyword_rules(true),
         crate::keywords::TerminalKeywordHighlightConfig {
             line_roles: true,
-            ansi: nyaterm_ui::theme_palette("github-dark").terminal_ansi,
+            ansi: zzclawterm_ui::theme_palette("github-dark").terminal_ansi,
             ..Default::default()
         },
     );
@@ -1949,7 +1949,7 @@ fn disabled_child_rules_fall_back_to_the_supplied_palette() {
         assert_eq!(
             highlighter.child_color(id),
             config.ansi[usize::from(
-                nyaterm_core::keyword_highlight_presets::builtin_keyword_rule_ansi(id)
+                zzclawterm_core::keyword_highlight_presets::builtin_keyword_rule_ansi(id)
             )]
         );
     }
@@ -1980,7 +1980,7 @@ fn explicit_output_keeps_prompt_shaped_text_out_of_the_input_parser() {
 
 #[test]
 fn continuous_unicode_echo_backspace_and_wrapping_keep_output_colours() {
-    let palette = nyaterm_ui::theme_palette("github-dark");
+    let palette = zzclawterm_ui::theme_palette("github-dark");
     let highlighter = compile_terminal_keyword_highlighter(
         &get_builtin_keyword_rules(true),
         crate::keywords::TerminalKeywordHighlightConfig::default(),
@@ -2028,7 +2028,7 @@ fn submission_completion_resize_and_screen_switch_reuse_match_cold_results() {
         &get_builtin_keyword_rules(true),
         crate::keywords::TerminalKeywordHighlightConfig::default(),
     );
-    let palette = nyaterm_ui::theme_palette("github-dark");
+    let palette = zzclawterm_ui::theme_palette("github-dark");
     let mut screen = TerminalScreen::new(24, 8);
     let mut previous = None;
     for (bytes, width) in [

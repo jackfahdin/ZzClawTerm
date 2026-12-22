@@ -32,8 +32,8 @@ History uses the additive `acp` backend identifier for new generic strategies, r
 
 ## Architecture and ownership
 
-- `nyaterm-core::ai::external_agents`: profile identity, secret environment values, legacy migration, compatibility aliases and session bindings. No UI or I/O.
-- `nyaterm-agent-client::acp`: Rust SDK 5.5.1, discovery, exact-version policy, bounded protocol transport, authentication, session setup, model selection and cancellation. Child processes remain owned by the existing process-tree guard.
+- `zzclawterm-core::ai::external_agents`: profile identity, secret environment values, legacy migration, compatibility aliases and session bindings. No UI or I/O.
+- `zzclawterm-agent-client::acp`: Rust SDK 5.5.1, discovery, exact-version policy, bounded protocol transport, authentication, session setup, model selection and cancellation. Child processes remain owned by the existing process-tree guard.
 - Desktop: profile editing, worker scheduling, generation validation, MCP credentials/approvals, transcript persistence and presentation. The internal NyaTerm agent keeps its own runtime.
 - Store: encrypted environment values using the existing credential/master-key formats and portable backup/sync path. No database table or key was renamed. ACP launch profiles are device-local in the current field-level cloud-sync schema (as the old Codex/Claude settings were); portable backup and legacy raw snapshot paths retain their encrypted values.
 
@@ -47,11 +47,11 @@ MCP servers and settings are sent through SDK initialization over stdin (`mcpSer
 
 The strict Claude policy accepts only structured NyaTerm MCP identities for the active session and only `allow_once`. Actual capability/terminal approval remains in the NyaTerm MCP host. File and terminal ACP client capabilities are not advertised. Cancel/timeout revoke the request credential before sending cancellation and reaping the child tree. A periodic timer continues cancellation checks under a stream of notifications.
 
-Codex admission pins both adapter 2.10.0 and engine 0.171.0. Before each launch, a bounded app-server `config/read` resolves the effective configuration and its layers, including untrusted project layers that ACP will make trusted. Every inherited MCP server is explicitly disabled through Codex's per-server `enabled` setting. The request's helper and credentials use the reserved `nyaterm_embedded` identity; a pre-existing definition of that identity fails admission rather than merging its transport or environment. Settings, authentication files and existing CLI MCP entries are not rewritten.
+Codex admission pins both adapter 2.10.0 and engine 0.171.0. Before each launch, a bounded app-server `config/read` resolves the effective configuration and its layers, including untrusted project layers that ACP will make trusted. Every inherited MCP server is explicitly disabled through Codex's per-server `enabled` setting. The request's helper and credentials use the reserved `zzclawterm_embedded` identity; a pre-existing definition of that identity fails admission rather than merging its transport or environment. Settings, authentication files and existing CLI MCP entries are not rewritten.
 
 A private, temporary launcher applies native-tool, plugin, hook and notification restrictions before app-server initialization, as well as at session setup. It contains only the verified engine path and static restrictions. Read-only mode is explicitly selected on both new and resumed sessions. Configuration is resolved again on each launch; this adapter policy is not an OS sandbox against another process concurrently modifying the user's configuration.
 
-Codex permission requests reference partial tool updates. The client records pending calls only from structured notifications identifying `nyaterm_embedded`, requires the adapter's `is_mcp_tool_approval` marker, and consumes the matching ID once. Only `allow_once` is selected. Native approvals, unknown IDs, completed calls and foreign sessions are rejected. This permits the call to reach the NyaTerm MCP host, whose Confirm/Observer/session-scope policy remains authoritative; it does not grant terminal execution itself. Codex's three resource-list/read tools remain available but can only address the enabled NyaTerm server.
+Codex permission requests reference partial tool updates. The client records pending calls only from structured notifications identifying `zzclawterm_embedded`, requires the adapter's `is_mcp_tool_approval` marker, and consumes the matching ID once. Only `allow_once` is selected. Native approvals, unknown IDs, completed calls and foreign sessions are rejected. This permits the call to reach the NyaTerm MCP host, whose Confirm/Observer/session-scope policy remains authoritative; it does not grant terminal execution itself. Codex's three resource-list/read tools remain available but can only address the enabled NyaTerm server.
 
 The retained private app-server client also accepts only current-thread NyaTerm MCP tool confirmations with an empty form schema. Resuming refreshes the MCP credential and approval policy, fixing #1318 for backports to the pre-ACP integration.
 
@@ -85,7 +85,7 @@ Private-protocol sessions have no verified strict launch provenance. Their text 
 Build fixture executables:
 
 ```powershell
-cargo build -p nyaterm-agent-client --examples
+cargo build -p zzclawterm-agent-client --examples
 python -X utf8 scripts/tests/acp_adapter_acceptance.py claude PATH_TO_CLAUDE_AGENT_ACP
 python -X utf8 scripts/tests/acp_adapter_acceptance.py claude PATH_TO_CLAUDE_AGENT_ACP --native
 ```
@@ -103,7 +103,7 @@ On Windows, run the workspace tests with `$env:RUST_MIN_STACK = '8388608'` in th
 | `cargo check --workspace` | Passed |
 | Workspace unit/integration suites with the 8 MiB test stack | 7,588 passed, 73 ignored |
 | Final credential change: core and desktop suites | Core: 1,085 passed including integration tests; desktop: 3,023 passed initially, and the new credential regression passed after correcting its fixture-directory prefix |
-| `cargo test -p nyaterm-store` after the credential change | 375 passed, 3 ignored |
+| `cargo test -p zzclawterm-store` after the credential change | 375 passed, 3 ignored |
 | `cargo test --workspace --doc` | 26 passed, 1 ignored |
 | `cargo fmt --all -- --check` | Passed |
 | `cargo clippy --workspace --all-targets` | Passed without warnings |
@@ -118,7 +118,7 @@ Before deleting legacy clients or making this a complete replacement release, re
 ### Codex approval regression validation
 
 ```sh
-cargo build -p nyaterm-agent-client --examples
+cargo build -p zzclawterm-agent-client --examples
 python scripts/tests/codex_acp_acceptance.py /path/to/codex-acp
 python scripts/tests/codex_acp_acceptance.py /path/to/codex-acp --native
 ```
@@ -130,10 +130,10 @@ The probe uses an isolated configuration, loopback Responses API and synthetic M
 Run the portable Rust fixture (no model calls, credentials, or shell dependencies):
 
 ```sh
-cargo test -p nyaterm-agent-client --features test-support
-cargo run -p nyaterm-agent-client --example acp_probe -- opencode /path/to/opencode
-cargo run -p nyaterm-agent-client --example acp_probe -- gemini /path/to/gemini
-cargo run -p nyaterm-agent-client --example acp_probe -- antigravity /path/to/agy
+cargo test -p zzclawterm-agent-client --features test-support
+cargo run -p zzclawterm-agent-client --example acp_probe -- opencode /path/to/opencode
+cargo run -p zzclawterm-agent-client --example acp_probe -- gemini /path/to/gemini
+cargo run -p zzclawterm-agent-client --example acp_probe -- antigravity /path/to/agy
 ```
 
 The default-off `test-support` feature supplies a deterministic peer executable and approval fixtures for desktop tests. Tests cover the Antigravity preset's `acp` startup arguments through inspection, authentication and prompting, concurrent permission requests, continued streaming while waiting for approval, foreign sessions, single-use decisions, cancellation, optional authentication, both model interfaces, replay suppression, unsupported resume, timeout, and process exit. Run real-Agent probes with isolated configuration and record the Agent version and OS. A handshake does not validate model calls, interactive login, or tool execution.

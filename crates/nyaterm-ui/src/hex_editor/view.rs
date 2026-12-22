@@ -2,7 +2,7 @@ use gpui::{
     App, Entity, Focusable as _, IntoElement, MouseButton, RenderOnce, Window, canvas, div,
     prelude::*, px, rgb, uniform_list,
 };
-use nyaterm_core::hex_document::{HexCopyFormat, HexCursor, HexNibble};
+use zzclawterm_core::hex_document::{HexCopyFormat, HexCursor, HexNibble};
 
 use super::NyaHexEditorState;
 use crate::{NyaContextMenu, NyaMenuItem, NyaScrollable as _, ThemePalette};

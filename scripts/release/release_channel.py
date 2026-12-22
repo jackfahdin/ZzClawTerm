@@ -60,7 +60,7 @@ def validate_candidate(directory: Path, version: str) -> None:
     if {path.name for path in directory.iterdir()} != expected:
         raise ValueError("candidate directory has missing or unexpected files")
     verify_release_metadata.verify(directory, version=version, tag=f"v{version}",
-                                   base_url="https://downloads.nyaterm.app", check_assets=False)
+                                   base_url="https://downloads.zzclawterm.app", check_assets=False)
     downloads = json.loads((directory / "downloads.json").read_text(encoding="utf-8"))
     for platform, template in generate_release_metadata.download_artifacts(version).items():
         if downloads["platforms"][platform]["sha256"] != actual[template.format(version=version)]:
@@ -124,13 +124,13 @@ def backup(store, directory: Path, recovery: Path, version: str) -> dict:
 
 
 def verify_public(directory: Path, version: str) -> None:
-    with tempfile.TemporaryDirectory(prefix="nyaterm-public-") as folder:
+    with tempfile.TemporaryDirectory(prefix="zzclawterm-public-") as folder:
         public = Path(folder)
         for name, key in generate_release_metadata.channel_manifest_destinations(version).items():
             for attempt in range(12):
                 request = urllib.request.Request(
-                    f"https://downloads.nyaterm.app/{key}?release={version}&run={os.environ.get('GITHUB_RUN_ID', 'local')}&attempt={attempt}",
-                    headers={"Cache-Control": "no-cache", "User-Agent": "nyaterm-release-verifier"})
+                    f"https://downloads.zzclawterm.app/{key}?release={version}&run={os.environ.get('GITHUB_RUN_ID', 'local')}&attempt={attempt}",
+                    headers={"Cache-Control": "no-cache", "User-Agent": "zzclawterm-release-verifier"})
                 try:
                     with urllib.request.urlopen(request, timeout=30) as response:
                         value = response.read()
@@ -143,10 +143,10 @@ def verify_public(directory: Path, version: str) -> None:
                     raise RuntimeError(f"public channel did not converge: {name}")
                 time.sleep(5)
         verify_release_metadata.verify(public, version=version, tag=f"v{version}",
-                                       base_url="https://downloads.nyaterm.app", check_assets=True)
+                                       base_url="https://downloads.zzclawterm.app", check_assets=True)
         for target in artifact_catalog.FOCAL_TARGETS:
             for name in artifact_catalog.names(target, "glibc231", version):
-                verify_release_metadata.probe_asset(f"https://downloads.nyaterm.app/releases/v{version}/{name}")
+                verify_release_metadata.probe_asset(f"https://downloads.zzclawterm.app/releases/v{version}/{name}")
 
 
 def commit(store, directory: Path, recovery: Path, version: str, *, source_sha: str | None = None,
@@ -198,7 +198,7 @@ def verify_restored_public(recovery: Path, objects: dict) -> None:
         expected = (recovery / name).read_bytes() if item["existed"] else None
         for attempt in range(12):
             request = urllib.request.Request(
-                f"https://downloads.nyaterm.app/{item['key']}?restore={attempt}&run={os.environ.get('GITHUB_RUN_ID', 'local')}",
+                f"https://downloads.zzclawterm.app/{item['key']}?restore={attempt}&run={os.environ.get('GITHUB_RUN_ID', 'local')}",
                 headers={"Cache-Control": "no-cache"})
             try:
                 with urllib.request.urlopen(request, timeout=30) as response:

@@ -6,7 +6,7 @@ use crate::sftp_transfer_types::{
     SftpDuplicateDecision, SftpDuplicatePolicy, SftpDuplicateRequest, SftpPathTransferOptions,
     SftpTransferDirection, SftpTransferProgress,
 };
-use nyaterm_android::mtp::{Cancellation, ErrorCode, ObjectId};
+use zzclawterm_android::mtp::{Cancellation, ErrorCode, ObjectId};
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;

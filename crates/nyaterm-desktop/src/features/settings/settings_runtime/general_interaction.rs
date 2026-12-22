@@ -1,6 +1,6 @@
 use gpui::Context;
-use nyaterm_core::AppSettingsSummary;
-use nyaterm_store::{StoreDomain, store_request};
+use zzclawterm_core::AppSettingsSummary;
+use zzclawterm_store::{StoreDomain, store_request};
 
 use crate::features::NyaTermApp;
 use crate::features::settings::SettingsPersistenceDomain;
@@ -128,7 +128,7 @@ impl NyaTermApp {
 
     pub(in crate::features) fn set_startup_mode(
         &mut self,
-        mode: nyaterm_core::models::startup::StartupMode,
+        mode: zzclawterm_core::models::startup::StartupMode,
         cx: &mut Context<Self>,
     ) {
         self.settings.set_startup_mode(mode);
@@ -144,8 +144,8 @@ impl NyaTermApp {
             return;
         };
         let target = match kind {
-            "connection" => nyaterm_core::models::startup::StartupTarget::connection(id),
-            "group" => nyaterm_core::models::startup::StartupTarget::group(id),
+            "connection" => zzclawterm_core::models::startup::StartupTarget::connection(id),
+            "group" => zzclawterm_core::models::startup::StartupTarget::group(id),
             _ => return,
         };
         self.settings.set_startup_target(index, target);
@@ -280,7 +280,7 @@ impl NyaTermApp {
         // fields are never persisted by this shortcut.
         self.submit_store_request(
             0,
-            nyaterm_store::store_mutation(StoreDomain::Settings, |store| {
+            zzclawterm_store::store_mutation(StoreDomain::Settings, |store| {
                 let mut settings = store.load_app_settings_summary()?;
                 settings.minimize_to_tray = !settings.minimize_to_tray;
                 store.save_general_settings(&settings)
@@ -339,7 +339,7 @@ impl NyaTermApp {
         }
         // The log layer reads this atomically, so new shards honour the new
         // budget without restarting the process.
-        nyaterm_core::diagnostics::set_log_shard_bytes(
+        zzclawterm_core::diagnostics::set_log_shard_bytes(
             self.settings.summary().diagnostics_log_shard_bytes,
         );
         self.save_diagnostics_settings(cx);
@@ -386,7 +386,7 @@ impl NyaTermApp {
 
     pub(in crate::features) fn set_terminal_right_click_action(
         &mut self,
-        action: nyaterm_core::TerminalRightClickAction,
+        action: zzclawterm_core::TerminalRightClickAction,
         cx: &mut Context<Self>,
     ) {
         self.settings.set_terminal_right_click_action(action);
@@ -580,7 +580,7 @@ impl NyaTermApp {
         // a mode switch while this write is queued cannot retarget the result.
         let workspace_ui = matches!(kind, SettingsSaveKind::UiLayout)
             .then(|| (self.workspace_id, self.capture_workspace_ui_state()));
-        let operation = move |store: &nyaterm_store::ConnectionStore| match kind {
+        let operation = move |store: &zzclawterm_store::ConnectionStore| match kind {
             SettingsSaveKind::Diagnostics => store.save_diagnostics_settings(&snapshot),
             SettingsSaveKind::General => store.save_general_settings(&snapshot),
             SettingsSaveKind::Interaction => store.save_interaction_settings(&snapshot),
@@ -605,7 +605,7 @@ impl NyaTermApp {
         let request = if matches!(kind, SettingsSaveKind::UiLayout) {
             store_request(StoreDomain::Settings, operation)
         } else {
-            nyaterm_store::store_mutation(StoreDomain::Settings, operation)
+            zzclawterm_store::store_mutation(StoreDomain::Settings, operation)
         };
         let task = match self.store_ui.try_submit(generation, request) {
             Ok(task) => task,

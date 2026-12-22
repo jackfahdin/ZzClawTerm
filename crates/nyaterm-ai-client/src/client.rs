@@ -6,7 +6,7 @@ use genai::{
     adapter::AdapterKind,
     resolver::{AuthData, Endpoint},
 };
-use nyaterm_core::ai::{
+use zzclawterm_core::ai::{
     AiChatRequest, AiProviderApiProtocol, AiProviderCredential, AiSettings, ResolvedAiModel,
     completion::{AiProviderError, AiProviderErrorKind},
     provider_settings::effective_protocol,
@@ -37,11 +37,11 @@ impl AiProviderSession {
         settings: AiSettings,
         request: &AiChatRequest,
     ) -> Result<Arc<Self>, AiProviderError> {
-        nyaterm_core::validate_ai_request_contract(request, &settings)
+        zzclawterm_core::validate_ai_request_contract(request, &settings)
             .map_err(|_| AiProviderError::new(AiProviderErrorKind::InvalidRequest))?;
-        let model = nyaterm_core::resolve_request_model(&settings, request).map_err(|error| {
+        let model = zzclawterm_core::resolve_request_model(&settings, request).map_err(|error| {
             AiProviderError::new(match error {
-                nyaterm_core::AiModelError::MissingApiKey { .. } => {
+                zzclawterm_core::AiModelError::MissingApiKey { .. } => {
                     AiProviderErrorKind::Authentication
                 }
                 _ => AiProviderErrorKind::InvalidModel,
@@ -52,7 +52,7 @@ impl AiProviderSession {
             .as_ref()
             .ok_or_else(|| AiProviderError::new(AiProviderErrorKind::Authentication))?;
         let protocol = effective_protocol(credential);
-        let responses = nyaterm_core::uses_responses_api(&model);
+        let responses = zzclawterm_core::uses_responses_api(&model);
         let ollama_compat = protocol == AiProviderApiProtocol::Ollama
             && (model.model_name.contains("::") || request.options.generation.extra_body.is_some());
         Ok(Arc::new(Self {
@@ -105,24 +105,24 @@ impl AiProviderSession {
             .as_deref()
             .filter(|base| !base.trim().is_empty())
             .unwrap_or_else(|| {
-                nyaterm_core::ai::provider_settings::provider_default_url(&credential.provider_kind)
+                zzclawterm_core::ai::provider_settings::provider_default_url(&credential.provider_kind)
             });
         let result = if self.responses {
-            nyaterm_core::openai_responses_url(&self.model)
+            zzclawterm_core::openai_responses_url(&self.model)
         } else {
             match self.protocol {
-                AiProviderApiProtocol::Anthropic => nyaterm_core::anthropic_messages_url(base),
+                AiProviderApiProtocol::Anthropic => zzclawterm_core::anthropic_messages_url(base),
                 AiProviderApiProtocol::Gemini if stream => {
-                    nyaterm_core::gemini_stream_generate_content_url(base, &self.model.model_name)
+                    zzclawterm_core::gemini_stream_generate_content_url(base, &self.model.model_name)
                 }
                 AiProviderApiProtocol::Gemini => {
-                    nyaterm_core::gemini_generate_content_url(base, &self.model.model_name)
+                    zzclawterm_core::gemini_generate_content_url(base, &self.model.model_name)
                 }
                 AiProviderApiProtocol::Ollama => {
-                    nyaterm_core::ai::ollama::ollama_url(base, "api/chat")
+                    zzclawterm_core::ai::ollama::ollama_url(base, "api/chat")
                 }
                 AiProviderApiProtocol::OpenaiCompatible => {
-                    nyaterm_core::openai_compatible_chat_completions_url(base)
+                    zzclawterm_core::openai_compatible_chat_completions_url(base)
                 }
             }
         };
@@ -145,7 +145,7 @@ impl AiProviderSession {
             // URL above). A neutral suffix
             // prevents SDK convenience parsing from turning Auto into reasoning.
             model: ModelIden::new(kind, {
-                let name = nyaterm_core::genai_model_name(
+                let name = zzclawterm_core::genai_model_name(
                     &self.model.provider_kind,
                     &self.model.model_name,
                 );
@@ -158,7 +158,7 @@ impl AiProviderSession {
                     .0
                     .is_some()
                 {
-                    format!("{name}-nyaterm-literal")
+                    format!("{name}-zzclawterm-literal")
                 } else {
                     name
                 }
@@ -210,7 +210,7 @@ pub(super) fn headers(
         value.set_sensitive(true);
         map.insert(name, value);
     }
-    for (name, value) in nyaterm_core::custom_header_pairs(credential).map_err(|_| invalid())? {
+    for (name, value) in zzclawterm_core::custom_header_pairs(credential).map_err(|_| invalid())? {
         let name = HeaderName::from_bytes(name.as_bytes()).map_err(|_| invalid())?;
         let mut value = HeaderValue::from_str(&value).map_err(|_| invalid())?;
         value.set_sensitive(true);
@@ -227,7 +227,7 @@ pub(super) fn http_client(
     let mut builder = super::async_proxy::apply_proxy(reqwest::Client::builder(), &settings.proxy)
         .map_err(|_| AiProviderError::new(AiProviderErrorKind::InvalidRequest))?
         .timeout(Duration::from_millis(settings.timeout_ms))
-        .user_agent(nyaterm_core::effective_ai_request_user_agent(settings))
+        .user_agent(zzclawterm_core::effective_ai_request_user_agent(settings))
         .retry(reqwest::retry::never());
     if has_custom {
         builder = builder.redirect(reqwest::redirect::Policy::custom(|attempt| {

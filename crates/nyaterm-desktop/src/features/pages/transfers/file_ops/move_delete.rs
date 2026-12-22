@@ -6,12 +6,12 @@ use crate::models::{
     TransferJobStatus, TransferMoveEntry, TransferMoveState,
 };
 use gpui::{Context, Window};
-use nyaterm_core::truncate_preview;
-use nyaterm_files::file_browser::{
+use zzclawterm_core::truncate_preview;
+use zzclawterm_files::file_browser::{
     FileBrowserBackendKind, file_browser_join, file_browser_name, file_browser_parent,
     file_browser_path_is_root,
 };
-use nyaterm_files::sftp::RemoteFilePath;
+use zzclawterm_files::sftp::RemoteFilePath;
 use rust_i18n::t;
 
 impl NyaTermApp {
@@ -27,7 +27,7 @@ impl NyaTermApp {
             .active_file_browser_backend()
             .unwrap_or(FileBrowserBackendKind::Remote);
         let entry = if self.settings.summary().ui_file_explorer_view_mode
-            == nyaterm_core::TransferBrowserViewMode::Tree
+            == zzclawterm_core::TransferBrowserViewMode::Tree
         {
             self.selected_transfer_entries()
                 .into_iter()
@@ -360,7 +360,7 @@ impl NyaTermApp {
         let is_directory = delete_count == 1
             && entries.iter().any(|entry| {
                 entry.path == paths[0].display_path
-                    && entry.file_type == nyaterm_files::sftp::SftpFileType::Directory
+                    && entry.file_type == zzclawterm_files::sftp::SftpFileType::Directory
             });
         let action = if delete_count > 1 {
             t!("fileExplorer.delete").to_string()
@@ -442,7 +442,7 @@ impl NyaTermApp {
                 entries: Vec::new(),
                 summary: None,
                 progress: None,
-                control: Some(nyaterm_files::sftp::SftpTransferControl::new()),
+                control: Some(zzclawterm_files::sftp::SftpTransferControl::new()),
                 speed: Default::default(),
             });
             let transfer_tx = self.transfer.transfer_event_sender();

@@ -7,9 +7,9 @@ use crate::data_directory::{
     prepare_database_rebuild, prepare_switch, queue_switch, read_location, set_active_data_dir,
     write_location,
 };
-use nyaterm_core::app_identity::AppFlavor;
-use nyaterm_core::test_support::TestTempDir;
-use nyaterm_core::{SavedConnection, SavedPassword};
+use zzclawterm_core::app_identity::AppFlavor;
+use zzclawterm_core::test_support::TestTempDir;
+use zzclawterm_core::{SavedConnection, SavedPassword};
 
 fn fixture(path: &std::path::Path) {
     let store = ConnectionStore::open(path).unwrap();
@@ -32,7 +32,7 @@ fn fixture(path: &std::path::Path) {
 
 #[test]
 fn missing_active_directory_never_initializes_an_empty_replacement() {
-    let root = TestTempDir::new("nyaterm-data-directory-missing");
+    let root = TestTempDir::new("zzclawterm-data-directory-missing");
     let local = root.join("local");
     let custom = root.join("custom");
     fixture(&local);
@@ -49,7 +49,7 @@ fn missing_active_directory_never_initializes_an_empty_replacement() {
 
 #[test]
 fn missing_active_and_missing_fallback_require_recovery() {
-    let root = TestTempDir::new("nyaterm-data-directory-no-fallback");
+    let root = TestTempDir::new("zzclawterm-data-directory-no-fallback");
     let local = root.join("local");
     let custom = root.join("custom");
     set_active_data_dir(&local, Some(&custom)).unwrap();
@@ -60,7 +60,7 @@ fn missing_active_and_missing_fallback_require_recovery() {
 
 #[test]
 fn corrupt_adoption_is_rejected_before_pending_is_written() {
-    let root = TestTempDir::new("nyaterm-data-directory-bad-adoption");
+    let root = TestTempDir::new("zzclawterm-data-directory-bad-adoption");
     let local = root.join("local");
     let target = root.join("target");
     fixture(&local);
@@ -76,7 +76,7 @@ fn corrupt_adoption_is_rejected_before_pending_is_written() {
 
 #[test]
 fn first_run_can_create_a_database_without_creating_configured_missing_roots() {
-    let root = TestTempDir::new("nyaterm-data-directory-first-run");
+    let root = TestTempDir::new("zzclawterm-data-directory-first-run");
     let local = root.join("local");
     let opened = open_startup(&local, &local, AppFlavor::Stable).unwrap();
     assert!(opened.store.db_path().exists());
@@ -102,7 +102,7 @@ fn archived_databases(path: &std::path::Path) -> Vec<std::path::PathBuf> {
 
 #[test]
 fn configured_missing_database_requires_confirmation_before_creation() {
-    let root = TestTempDir::new("nyaterm-data-directory-create-missing-db");
+    let root = TestTempDir::new("zzclawterm-data-directory-create-missing-db");
     let local = root.join("local");
     let custom = root.join("custom");
     fs::create_dir_all(&custom).unwrap();
@@ -123,7 +123,7 @@ fn configured_missing_database_requires_confirmation_before_creation() {
 
 #[test]
 fn empty_database_requires_confirmation_and_is_archived() {
-    let root = TestTempDir::new("nyaterm-data-directory-empty-db");
+    let root = TestTempDir::new("zzclawterm-data-directory-empty-db");
     let local = root.join("local");
     let custom = root.join("custom");
     fs::create_dir_all(&custom).unwrap();
@@ -143,7 +143,7 @@ fn empty_database_requires_confirmation_and_is_archived() {
 
 #[test]
 fn corrupt_database_requires_confirmation_and_is_archived() {
-    let root = TestTempDir::new("nyaterm-data-directory-corrupt-db");
+    let root = TestTempDir::new("zzclawterm-data-directory-corrupt-db");
     let local = root.join("local");
     let custom = root.join("custom");
     fs::create_dir_all(&custom).unwrap();
@@ -164,7 +164,7 @@ fn corrupt_database_requires_confirmation_and_is_archived() {
 
 #[test]
 fn startup_does_not_replace_a_database_held_by_another_process() {
-    let root = TestTempDir::new("nyaterm-data-directory-db-in-use");
+    let root = TestTempDir::new("zzclawterm-data-directory-db-in-use");
     let local = root.join("local");
     let custom = root.join("custom");
     fs::create_dir_all(&custom).unwrap();
@@ -180,7 +180,7 @@ fn startup_does_not_replace_a_database_held_by_another_process() {
 
 #[test]
 fn startup_does_not_create_a_database_while_a_migration_journal_exists() {
-    let root = TestTempDir::new("nyaterm-data-directory-journal-db");
+    let root = TestTempDir::new("zzclawterm-data-directory-journal-db");
     let local = root.join("local");
     let custom = root.join("custom");
     fs::create_dir_all(&custom).unwrap();
@@ -196,10 +196,10 @@ fn startup_does_not_create_a_database_while_a_migration_journal_exists() {
 
 #[test]
 fn complete_migration_preserves_credentials_unknown_fields_plugins_and_recordings() {
-    let root = TestTempDir::new("nyaterm-data-directory-complete");
+    let root = TestTempDir::new("zzclawterm-data-directory-complete");
     let local = root.join("local");
     fixture(&local);
-    let target = root.join("target/.nyaterm");
+    let target = root.join("target/.zzclawterm");
     queue_switch(&local, &local, &target, AppFlavor::Stable).unwrap();
     let opened = open_startup(&local, &local, AppFlavor::Stable).unwrap();
     assert_eq!(
@@ -241,10 +241,10 @@ fn complete_migration_preserves_credentials_unknown_fields_plugins_and_recording
 
 #[test]
 fn failure_before_publication_leaves_no_adoptable_database() {
-    let root = TestTempDir::new("nyaterm-data-directory-before-publish");
+    let root = TestTempDir::new("zzclawterm-data-directory-before-publish");
     let local = root.join("local");
     fixture(&local);
-    let target = root.join("target/.nyaterm");
+    let target = root.join("target/.zzclawterm");
     queue_switch(&local, &local, &target, AppFlavor::Stable).unwrap();
     TEST_FAILURE.with(|point| point.set(Some("copied")));
     assert!(open_startup(&local, &local, AppFlavor::Stable).is_err());
@@ -253,10 +253,10 @@ fn failure_before_publication_leaves_no_adoptable_database() {
 
 #[test]
 fn partial_publication_cannot_be_adopted_and_retains_its_migration_identity() {
-    let root = TestTempDir::new("nyaterm-data-directory-partial");
+    let root = TestTempDir::new("zzclawterm-data-directory-partial");
     let local = root.join("local");
     fixture(&local);
-    let target = root.join("target/.nyaterm");
+    let target = root.join("target/.zzclawterm");
     queue_switch(&local, &local, &target, AppFlavor::Stable).unwrap();
     let id = read_location(&local)
         .unwrap()
@@ -285,10 +285,10 @@ fn partial_publication_cannot_be_adopted_and_retains_its_migration_identity() {
 
 #[test]
 fn pointer_commit_failure_keeps_the_original_pointer_and_source() {
-    let root = TestTempDir::new("nyaterm-data-directory-pointer");
+    let root = TestTempDir::new("zzclawterm-data-directory-pointer");
     let local = root.join("local");
     fixture(&local);
-    let target = root.join("target/.nyaterm");
+    let target = root.join("target/.zzclawterm");
     queue_switch(&local, &local, &target, AppFlavor::Stable).unwrap();
     TEST_FAILURE.with(|point| point.set(Some("pointer")));
     assert!(open_startup(&local, &local, AppFlavor::Stable).is_err());
@@ -300,7 +300,7 @@ fn pointer_commit_failure_keeps_the_original_pointer_and_source() {
 
 #[test]
 fn data_root_lease_is_shared_across_installation_directories_and_held_until_drop() {
-    let root = TestTempDir::new("nyaterm-data-directory-lease");
+    let root = TestTempDir::new("zzclawterm-data-directory-lease");
     let target = root.join("target");
     let lease = DataRootLease::acquire(&target).unwrap();
     assert!(matches!(
@@ -317,7 +317,7 @@ fn data_root_lease_is_shared_across_installation_directories_and_held_until_drop
 
 #[test]
 fn location_extensions_survive_a_pending_update() {
-    let root = TestTempDir::new("nyaterm-data-directory-location-compat");
+    let root = TestTempDir::new("zzclawterm-data-directory-location-compat");
     let local = root.join("local");
     fixture(&local);
     let location =
@@ -348,7 +348,7 @@ fn linux_mount_detection_uses_mountpoint_and_filesystem_columns_and_longest_matc
 #[cfg(target_os = "macos")]
 #[test]
 fn macos_mount_detection_accepts_local_directories_that_do_not_exist_yet() {
-    let root = TestTempDir::new("nyaterm-macos-local-mount");
+    let root = TestTempDir::new("zzclawterm-macos-local-mount");
     fs::create_dir_all(root.path()).unwrap();
     let existing = root.path();
     let missing = root.path().join("not").join("created");
@@ -359,7 +359,7 @@ fn macos_mount_detection_accepts_local_directories_that_do_not_exist_yet() {
 #[cfg(unix)]
 #[test]
 fn special_plugin_entries_fail_without_publishing_the_database() {
-    let root = TestTempDir::new("nyaterm-data-directory-special");
+    let root = TestTempDir::new("zzclawterm-data-directory-special");
     let local = root.join("local");
     fixture(&local);
     // A FIFO rather than a Unix socket: binding a socket fails when its path
@@ -374,7 +374,7 @@ fn special_plugin_entries_fail_without_publishing_the_database() {
     .unwrap();
     // SAFETY: `fifo` is a NUL-terminated path.
     assert_eq!(unsafe { libc::mkfifo(fifo.as_ptr(), 0o600) }, 0);
-    let target = root.join("target/.nyaterm");
+    let target = root.join("target/.zzclawterm");
     queue_switch(&local, &local, &target, AppFlavor::Stable).unwrap();
     assert!(open_startup(&local, &local, AppFlavor::Stable).is_err());
     assert!(!target.join(DATABASE_FILE_NAME).exists());
@@ -382,7 +382,7 @@ fn special_plugin_entries_fail_without_publishing_the_database() {
 
 #[test]
 fn defaults_updates_keep_unknown_nested_fields_and_other_protocols() {
-    let root = TestTempDir::new("nyaterm-default-session-compat");
+    let root = TestTempDir::new("zzclawterm-default-session-compat");
     let store = ConnectionStore::open(root.path()).unwrap();
     let original = serde_json::json!({"id":"defaults", "name":"", "type":"ssh", "host":"127.0.0.1", "future":9, "sftp":{"future_nested":7}});
     store
@@ -404,10 +404,10 @@ fn defaults_updates_keep_unknown_nested_fields_and_other_protocols() {
 
 #[test]
 fn interrupted_publication_retries_the_same_transaction_without_adopting_partial_data() {
-    let root = TestTempDir::new("nyaterm-data-directory-retry");
+    let root = TestTempDir::new("zzclawterm-data-directory-retry");
     let local = root.join("local");
     fixture(&local);
-    let target = root.join("target/.nyaterm");
+    let target = root.join("target/.zzclawterm");
     queue_switch(&local, &local, &target, AppFlavor::Stable).unwrap();
     TEST_FAILURE.with(|point| point.set(Some("published_plugin")));
     assert!(open_startup(&local, &local, AppFlavor::Stable).is_err());
@@ -435,10 +435,10 @@ fn every_publication_boundary_retries_without_losing_source_data() {
         "ready",
         "pointer",
     ] {
-        let root = TestTempDir::new("nyaterm-data-directory-fault-boundaries");
+        let root = TestTempDir::new("zzclawterm-data-directory-fault-boundaries");
         let local = root.join("local");
         fixture(&local);
-        let target = root.join("target/.nyaterm");
+        let target = root.join("target/.zzclawterm");
         queue_switch(&local, &local, &target, AppFlavor::Stable).unwrap();
         TEST_FAILURE.with(|failure| failure.set(Some(point)));
         let failed = open_startup(&local, &local, AppFlavor::Stable)
@@ -479,10 +479,10 @@ fn retry_rejects_changed_source_or_published_inventory() {
         "target_file",
         "target_added",
     ] {
-        let root = TestTempDir::new("nyaterm-data-directory-changed-retry");
+        let root = TestTempDir::new("zzclawterm-data-directory-changed-retry");
         let local = root.join("local");
         fixture(&local);
-        let target = root.join("target/.nyaterm");
+        let target = root.join("target/.zzclawterm");
         queue_switch(&local, &local, &target, AppFlavor::Stable).unwrap();
         TEST_FAILURE.with(|failure| failure.set(Some("published_plugin")));
         assert!(open_startup(&local, &local, AppFlavor::Stable).is_err());
@@ -521,7 +521,7 @@ fn migration_lock_excludes_redb_in_another_process() {
         ));
         return;
     }
-    let root = TestTempDir::new("nyaterm-data-directory-process-lock");
+    let root = TestTempDir::new("zzclawterm-data-directory-process-lock");
     fixture(root.path());
     let path = root.join(DATABASE_FILE_NAME);
     let before = fs::read(&path).unwrap();
@@ -564,10 +564,10 @@ fn migration_lock_excludes_redb_in_another_process() {
 
 #[test]
 fn active_redb_writer_prevents_migration_and_adoption() {
-    let root = TestTempDir::new("nyaterm-data-directory-live-writer");
+    let root = TestTempDir::new("zzclawterm-data-directory-live-writer");
     let local = root.join("local");
     fixture(&local);
-    let target = root.join("target/.nyaterm");
+    let target = root.join("target/.zzclawterm");
     queue_switch(&local, &local, &target, AppFlavor::Stable).unwrap();
     let _writer = ConnectionStore::open(&local).unwrap();
     assert!(matches!(
@@ -583,12 +583,12 @@ fn active_redb_writer_prevents_migration_and_adoption() {
 
 #[test]
 fn marker_only_and_future_marker_versions_cannot_be_adopted() {
-    let root = TestTempDir::new("nyaterm-data-directory-marker-validation");
+    let root = TestTempDir::new("zzclawterm-data-directory-marker-validation");
     let local = root.join("local");
     fixture(&local);
     let target = root.join("target");
     fs::create_dir(&target).unwrap();
-    let marker = target.join(nyaterm_core::data_directory::DATA_MARKER_FILE_NAME);
+    let marker = target.join(zzclawterm_core::data_directory::DATA_MARKER_FILE_NAME);
     for version in [1, 99] {
         fs::write(
             &marker,
@@ -605,7 +605,7 @@ fn marker_only_and_future_marker_versions_cannot_be_adopted() {
 
 #[test]
 fn prepared_adoption_is_revalidated_before_pointer_commit() {
-    let root = TestTempDir::new("nyaterm-data-directory-adopt-revalidate");
+    let root = TestTempDir::new("zzclawterm-data-directory-adopt-revalidate");
     let local = root.join("local");
     let target = root.join("target");
     fixture(&local);
@@ -622,7 +622,7 @@ fn prepared_adoption_is_revalidated_before_pointer_commit() {
 
 #[test]
 fn restart_does_not_silently_adopt_a_target_that_changed_after_confirmation() {
-    let root = TestTempDir::new("nyaterm-data-directory-choice-changed");
+    let root = TestTempDir::new("zzclawterm-data-directory-choice-changed");
     let local = root.join("local");
     fixture(&local);
     let choice = prepare_switch(&local, &local, &root.join("target"), AppFlavor::Stable).unwrap();
@@ -636,7 +636,7 @@ fn restart_does_not_silently_adopt_a_target_that_changed_after_confirmation() {
 
 #[test]
 fn migration_preserves_master_password_wrapping_and_rejects_invalid_passwords() {
-    let root = TestTempDir::new("nyaterm-data-directory-master-wrapper");
+    let root = TestTempDir::new("zzclawterm-data-directory-master-wrapper");
     let local = root.join("local");
     fixture(&local);
     {
@@ -671,7 +671,7 @@ fn migration_preserves_master_password_wrapping_and_rejects_invalid_passwords() 
 
 #[test]
 fn migration_loads_a_supported_legacy_database_with_only_text_documents() {
-    let root = TestTempDir::new("nyaterm-data-directory-legacy-text");
+    let root = TestTempDir::new("zzclawterm-data-directory-legacy-text");
     let local = root.join("local");
     fs::create_dir_all(&local).unwrap();
     {
@@ -702,7 +702,7 @@ fn migration_loads_a_supported_legacy_database_with_only_text_documents() {
 #[test]
 fn explicit_recovery_selection_persists_and_does_not_switch_back_when_disk_returns() {
     use crate::data_directory::{commit_recovery_selection, prepare_recovery_selection};
-    let root = TestTempDir::new("nyaterm-data-directory-explicit-recovery");
+    let root = TestTempDir::new("zzclawterm-data-directory-explicit-recovery");
     let local = root.join("local");
     let custom = root.join("custom");
     fixture(&local);
@@ -746,7 +746,7 @@ fn returning_to_default_archives_history_and_recovers_at_every_boundary() {
         Some("ready"),
         Some("pointer"),
     ] {
-        let root = TestTempDir::new("nyaterm-data-directory-return");
+        let root = TestTempDir::new("zzclawterm-data-directory-return");
         let local = root.join("local");
         fixture(&local);
         ensure_data_marker(&local, AppFlavor::Stable).unwrap();
@@ -814,7 +814,7 @@ fn returning_to_default_archives_history_and_recovers_at_every_boundary() {
 #[test]
 fn a_changed_existing_target_invalidates_confirmation_without_overwriting_it() {
     use crate::data_directory::{prepare_migration, queue_prepared_switch};
-    let root = TestTempDir::new("nyaterm-data-directory-changed-history");
+    let root = TestTempDir::new("zzclawterm-data-directory-changed-history");
     let local = root.join("local");
     let custom = root.join("custom");
     fixture(&local);
@@ -830,7 +830,7 @@ fn a_changed_existing_target_invalidates_confirmation_without_overwriting_it() {
 fn restoring_default_does_not_mix_historical_or_unexpected_managed_trees_into_current_data() {
     use crate::data_directory::{prepare_migration, queue_prepared_switch};
     for unexpected in [false, true] {
-        let root = TestTempDir::new("nyaterm-data-directory-absent-tree");
+        let root = TestTempDir::new("zzclawterm-data-directory-absent-tree");
         let local = root.join("local");
         let custom = root.join("custom");
         fixture(&local);
@@ -882,7 +882,7 @@ fn restoring_default_does_not_mix_historical_or_unexpected_managed_trees_into_cu
 #[test]
 fn cancelling_an_interrupted_migration_persists_source_selection() {
     use crate::data_directory::{commit_recovery_selection, prepare_recovery_selection};
-    let root = TestTempDir::new("nyaterm-cancel-migration");
+    let root = TestTempDir::new("zzclawterm-cancel-migration");
     let local = root.join("local");
     fixture(&local);
     let target = queue_switch(&local, &local, &root.join("target"), AppFlavor::Stable)
@@ -902,7 +902,7 @@ fn cancelling_an_interrupted_migration_persists_source_selection() {
 
 #[test]
 fn future_migration_journal_never_publishes_or_archives_data() {
-    let root = TestTempDir::new("nyaterm-future-migration-journal");
+    let root = TestTempDir::new("zzclawterm-future-migration-journal");
     let local = root.join("local");
     fixture(&local);
     let target = queue_switch(&local, &local, &root.join("target"), AppFlavor::Stable)
@@ -923,7 +923,7 @@ fn future_migration_journal_never_publishes_or_archives_data() {
 
 #[test]
 fn rebuild_rejects_a_database_changed_after_confirmation() {
-    let root = TestTempDir::new("nyaterm-rebuild-stale");
+    let root = TestTempDir::new("zzclawterm-rebuild-stale");
     let local = root.join("local");
     let custom = root.join("custom");
     fs::create_dir_all(&custom).unwrap();
@@ -955,7 +955,7 @@ fn rebuild_failures_restore_original_database_and_leave_other_files_untouched() 
         "directory_sync",
         "pointer",
     ] {
-        let root = TestTempDir::new("nyaterm-rebuild-rollback");
+        let root = TestTempDir::new("zzclawterm-rebuild-rollback");
         let local = root.join("local");
         let custom = root.join("custom");
         fs::create_dir_all(&custom).unwrap();
@@ -986,7 +986,7 @@ fn rebuild_failures_restore_original_database_and_leave_other_files_untouched() 
 #[test]
 fn undecodable_connection_is_not_classified_as_physical_database_corruption() {
     use redb::TableDefinition;
-    let root = TestTempDir::new("nyaterm-rebuild-json");
+    let root = TestTempDir::new("zzclawterm-rebuild-json");
     let local = root.join("local");
     fixture(&local);
     let database = redb::Database::open(local.join(DATABASE_FILE_NAME)).unwrap();
@@ -1019,7 +1019,7 @@ fn undecodable_connection_is_not_classified_as_physical_database_corruption() {
 
 #[test]
 fn storage_failures_other_than_explicit_corruption_cannot_offer_rebuild() {
-    let root = TestTempDir::new("nyaterm-rebuild-error-classification");
+    let root = TestTempDir::new("zzclawterm-rebuild-error-classification");
     let errors = [
         crate::StorageError::InvalidData("unsupported record".into()),
         crate::StorageError::MissingMasterKey,
@@ -1050,7 +1050,7 @@ fn storage_failures_other_than_explicit_corruption_cannot_offer_rebuild() {
 #[cfg(unix)]
 #[test]
 fn rebuild_refuses_database_symlinks() {
-    let root = TestTempDir::new("nyaterm-rebuild-symlink");
+    let root = TestTempDir::new("zzclawterm-rebuild-symlink");
     let local = root.join("local");
     fs::create_dir_all(&local).unwrap();
     let target = root.join("original");
@@ -1063,7 +1063,7 @@ fn rebuild_refuses_database_symlinks() {
 #[cfg(unix)]
 #[test]
 fn first_run_does_not_create_through_a_dangling_database_symlink() {
-    let root = TestTempDir::new("nyaterm-startup-dangling-database");
+    let root = TestTempDir::new("zzclawterm-startup-dangling-database");
     let local = root.join("local");
     fs::create_dir_all(&local).unwrap();
     let target = root.join("must-not-create");

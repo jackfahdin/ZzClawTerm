@@ -9,7 +9,7 @@ use gpui::{
 use super::{
     FileManagerQueueFilter, QueueRow, QueueSnapshot, QueueStatus, queue_view_with_metrics,
 };
-use nyaterm_ui::sizing::{UiDensity, UiMetrics};
+use zzclawterm_ui::sizing::{UiDensity, UiMetrics};
 
 struct QueueHost {
     metrics: UiMetrics,
@@ -37,7 +37,7 @@ impl Render for QueueHost {
                     show_all: true,
                     height: 240.,
                 },
-                nyaterm_ui::theme_palette("github-dark"),
+                zzclawterm_ui::theme_palette("github-dark"),
                 self.metrics,
                 Rc::new(|_, _, _| {}),
                 Rc::new(move |index, _| {
@@ -65,9 +65,9 @@ impl Render for QueueHost {
 fn queue_density_changes_preserve_scroll_anchor_and_viewport_virtualization() {
     let mut cx = TestAppContext::single();
     cx.update(|cx| {
-        nyaterm_ui::init_components(cx);
-        nyaterm_ui::apply_component_theme(
-            nyaterm_ui::theme_palette("github-dark"),
+        zzclawterm_ui::init_components(cx);
+        zzclawterm_ui::apply_component_theme(
+            zzclawterm_ui::theme_palette("github-dark"),
             gpui::font("Inter"),
             px(14.),
             cx,
@@ -151,9 +151,9 @@ fn queue_density_changes_preserve_scroll_anchor_and_viewport_virtualization() {
 fn narrow_queue_keeps_status_and_actions_inside_full_width_rows() {
     let mut cx = TestAppContext::single();
     cx.update(|cx| {
-        nyaterm_ui::init_components(cx);
-        nyaterm_ui::apply_component_theme(
-            nyaterm_ui::theme_palette("github-dark"),
+        zzclawterm_ui::init_components(cx);
+        zzclawterm_ui::apply_component_theme(
+            zzclawterm_ui::theme_palette("github-dark"),
             gpui::font("Inter"),
             px(14.),
             cx,

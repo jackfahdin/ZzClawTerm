@@ -23,7 +23,7 @@ pub use scope::{
 pub use sftp::{SftpRiskOperation, assess_sftp_risk};
 pub use tools::{assess_tool_risk, assess_tool_risk_for_shell};
 
-pub use nyaterm_mcp_protocol::CapabilityAccess;
+pub use zzclawterm_mcp_protocol::CapabilityAccess;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct CapabilityDefinition {

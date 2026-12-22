@@ -1,15 +1,15 @@
-use nyaterm_core::command_suggestion_suppression::CommandSuggestionSuppression;
+use zzclawterm_core::command_suggestion_suppression::CommandSuggestionSuppression;
 use rust_i18n::t;
 
 use std::collections::HashMap;
 use std::time::{Duration, Instant};
 
 use gpui::{Context, KeyDownEvent};
-use nyaterm_core::{
+use zzclawterm_core::{
     TerminalResizeGeometry, terminal_resize_geometry_for_size_with_insets_and_scale,
     terminal_snapped_cell_height,
 };
-use nyaterm_transport::SessionKind;
+use zzclawterm_transport::SessionKind;
 
 use crate::features::NyaTermApp;
 use crate::features::terminal::terminal_surface::{
@@ -232,7 +232,7 @@ fn terminal_user_scroll_idle_remaining_delay(
 #[derive(Clone, Debug, PartialEq)]
 pub(in crate::features) struct TerminalScrollVisualState {
     pub session_id: String,
-    pub history: nyaterm_terminal::TerminalHistoryState,
+    pub history: zzclawterm_terminal::TerminalHistoryState,
     pub scroll_offset: usize,
     pub scroll_residual_lines: f32,
     pub display_offset: usize,
@@ -980,7 +980,7 @@ impl NyaTermApp {
                 if self.session.active_id() != Some(session_id.as_str()) {
                     self.activate_session_id_with_surface_sync(&session_id, cx);
                 }
-                let text = nyaterm_core::format_local_terminal_drop_input(&path_strings);
+                let text = zzclawterm_core::format_local_terminal_drop_input(&path_strings);
                 if self.send_terminal_input(text.into_bytes(), cx) {
                     self.shell.set_status(
                         t!("terminal.dropPathsInserted", count = path_strings.len()).to_string(),
@@ -1463,9 +1463,9 @@ impl NyaTermApp {
     fn terminal_scrollbar_logical_index(
         &self,
         session_id: Option<&str>,
-    ) -> Option<&nyaterm_terminal::logical_lines::TerminalLogicalLineIndex> {
+    ) -> Option<&zzclawterm_terminal::logical_lines::TerminalLogicalLineIndex> {
         if self.settings.summary().terminal_wrap_mode
-            != nyaterm_core::models::settings::TerminalWrapMode::None
+            != zzclawterm_core::models::settings::TerminalWrapMode::None
         {
             return None;
         }
@@ -1802,7 +1802,7 @@ mod tests {
     use std::time::{Duration, Instant};
 
     use gpui::{AppContext as _, Bounds, TestAppContext, point, px, size};
-    use nyaterm_core::{
+    use zzclawterm_core::{
         AppRuntime, RuntimeMode, TerminalResizeGeometry, TerminalViewportInsets,
         terminal_resize_geometry_for_size_with_insets, uuid,
     };
@@ -1842,7 +1842,7 @@ mod tests {
 
     #[test]
     fn upload_drop_probe_accepts_native_file_paths_and_rejects_directories_and_missing_files() {
-        let dir = nyaterm_core::test_support::TestTempDir::new("nyaterm-terminal-drop-probe");
+        let dir = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-terminal-drop-probe");
         std::fs::create_dir_all(dir.path()).unwrap();
         let file = dir.path().join("file 猫 with space.txt");
         std::fs::write(&file, b"payload").unwrap();
@@ -2010,18 +2010,18 @@ mod tests {
 
     #[test]
     fn terminal_scroll_reanchors_surface_offset_after_growth_and_eviction() {
-        let previous = nyaterm_terminal::TerminalHistoryState {
+        let previous = zzclawterm_terminal::TerminalHistoryState {
             scrollback_len: 10,
             ..Default::default()
         };
-        let growing = nyaterm_terminal::TerminalHistoryState {
+        let growing = zzclawterm_terminal::TerminalHistoryState {
             scrollback_len: 14,
             scroll_count: 4,
             ..previous
         };
         assert_eq!(growing.reanchor_offset(previous, 0), 0);
         assert_eq!(growing.reanchor_offset(previous, 3), 7);
-        let rotated = nyaterm_terminal::TerminalHistoryState {
+        let rotated = zzclawterm_terminal::TerminalHistoryState {
             scroll_count: 7,
             ..growing
         };
@@ -2229,7 +2229,7 @@ mod tests {
         // Windows' clock granularity lets a timestamp repeat, which would share
         // one config dir and so one settings database.
         let root = std::env::temp_dir().join(format!(
-            "nyaterm-terminal-resize-{}-{}",
+            "zzclawterm-terminal-resize-{}-{}",
             std::process::id(),
             uuid()
         ));

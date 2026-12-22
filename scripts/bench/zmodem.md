@@ -56,7 +56,7 @@ is included, and no Windows/macOS throughput is claimed.
 Install `rz` and `sz` for the optional Unix real-peer cases, then run:
 
 ```sh
-cargo build --release -p nyaterm-transport --example zmodem_bench
+cargo build --release -p zzclawterm-transport --example zmodem_bench
 target/release/examples/zmodem_bench --layer runtime --peer lrzsz --bytes 67108864
 target/release/examples/zmodem_bench --layer runtime --peer lrzsz --bytes 67108864 --reply-delay-ms 50
 target/release/examples/zmodem_bench --layer runtime --peer lrzsz --bytes 67108864 --direction download
@@ -76,7 +76,7 @@ python3 scripts/bench/zmodem_matrix.py --release --lrzsz --bytes 67108864 --repe
 
 ## Validation
 
-- `cargo test -p nyaterm-transport --lib`: 636 passed, 15 ignored.
+- `cargo test -p zzclawterm-transport --lib`: 636 passed, 15 ignored.
 - Both real rz/sz batch tests passed in ten consecutive additional runs,
   covering empty files, binary payloads larger than the 8 MiB window and a
   subsequent file.
@@ -88,5 +88,5 @@ python3 scripts/bench/zmodem_matrix.py --release --lrzsz --bytes 67108864 --repe
 - `cargo check --workspace`, `cargo clippy --workspace --all-targets` and
   `cargo fmt --all -- --check` passed (existing unrelated warnings remain).
 - `cargo test --workspace` stopped at the unrelated stack overflow in
-  `nyaterm-ai-gpui::tool_call::tests::tool_call_title_joins_the_kind_and_target`.
+  `zzclawterm-ai-gpui::tool_call::tests::tool_call_title_joins_the_kind_and_target`.
   The complete transport test suite was run separately and passed.

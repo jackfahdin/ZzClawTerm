@@ -14,11 +14,11 @@ mod local_exec;
 
 use anyhow::bail;
 use local_exec::run_local;
-use nyaterm_core::SecretString;
-use nyaterm_transport::ssh_execution::{
+use zzclawterm_core::SecretString;
+use zzclawterm_transport::ssh_execution::{
     RemoteCommandOutput, run_ssh_command, run_ssh_command_with_input,
 };
-use nyaterm_transport::{SshMultiplexHandle, SshSessionConfig};
+use zzclawterm_transport::{SshMultiplexHandle, SshSessionConfig};
 use std::process::Command;
 use std::time::Duration;
 
@@ -397,12 +397,12 @@ mod tests {
     use super::{
         Elevation, HostOs, HostTarget, ensure_host_command_success, looks_like_permission_error,
     };
-    use nyaterm_core::SecretString;
+    use zzclawterm_core::SecretString;
     use std::time::Duration;
 
     #[test]
     fn failed_reads_return_one_stderr_line_without_exposing_stdout() {
-        use nyaterm_transport::ssh_execution::RemoteCommandOutput;
+        use zzclawterm_transport::ssh_execution::RemoteCommandOutput;
         for stderr in ["\n denied\nsecond line", ""] {
             let error = ensure_host_command_success(
                 RemoteCommandOutput {

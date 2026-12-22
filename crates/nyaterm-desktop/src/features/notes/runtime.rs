@@ -1,7 +1,7 @@
 use gpui::{Context, ParentElement as _, Window, div, prelude::*};
-use nyaterm_core::{NoteDocument, NoteNodeKind, NoteSummary};
-use nyaterm_store::{StoreDomain, store_request};
-use nyaterm_ui::{NyaConfirmDialog, NyaDialogFooter, NyaDialogWindowExt as _};
+use zzclawterm_core::{NoteDocument, NoteNodeKind, NoteSummary};
+use zzclawterm_store::{StoreDomain, store_request};
+use zzclawterm_ui::{NyaConfirmDialog, NyaDialogFooter, NyaDialogWindowExt as _};
 
 use crate::{
     features::{NyaTermApp, notes::NotesCatalogEvent},
@@ -128,7 +128,7 @@ impl NyaTermApp {
             .unique_name_for_parent(parent_id.as_deref(), &rust_i18n::t!("notes.newNote"));
         self.submit_store_request(
             0,
-            nyaterm_store::store_mutation(StoreDomain::Notes, move |store| {
+            zzclawterm_store::store_mutation(StoreDomain::Notes, move |store| {
                 store.create_note(parent_id, Some(default_title), None)
             }),
             |app, event, cx| match event.outcome {
@@ -180,7 +180,7 @@ impl NyaTermApp {
             .unique_name_for_parent(parent_id.as_deref(), &rust_i18n::t!("notes.newFolder"));
         self.submit_store_request(
             0,
-            nyaterm_store::store_mutation(StoreDomain::Notes, move |store| {
+            zzclawterm_store::store_mutation(StoreDomain::Notes, move |store| {
                 store.create_note_folder(parent_id, Some(default_name))
             }),
             |app, event, cx| match event.outcome {
@@ -224,7 +224,7 @@ impl NyaTermApp {
         };
         self.submit_store_request(
             0,
-            nyaterm_store::store_mutation(StoreDomain::Notes, move |store| {
+            zzclawterm_store::store_mutation(StoreDomain::Notes, move |store| {
                 store.delete_note_node(kind, &node_id)
             }),
             |app, event, cx| match event.outcome {
@@ -324,7 +324,7 @@ impl NyaTermApp {
         };
         self.submit_store_request(
             0,
-            nyaterm_store::store_mutation(StoreDomain::Notes, move |store| {
+            zzclawterm_store::store_mutation(StoreDomain::Notes, move |store| {
                 store.rename_note_node(kind, &node_id, name)
             }),
             |app, event, cx| match event.outcome {
@@ -370,7 +370,7 @@ impl NyaTermApp {
         let expanded_parent_id = target_parent_id.clone();
         self.submit_store_request(
             0,
-            nyaterm_store::store_mutation(StoreDomain::Notes, move |store| {
+            zzclawterm_store::store_mutation(StoreDomain::Notes, move |store| {
                 store.move_note_node(kind, &node_id, target_parent_id, sort_order)
             }),
             move |app, event, cx| match event.outcome {
@@ -412,7 +412,7 @@ impl NyaTermApp {
         let revision = note.revision;
         self.submit_store_request(
             0,
-            nyaterm_store::store_mutation(StoreDomain::Notes, move |store| {
+            zzclawterm_store::store_mutation(StoreDomain::Notes, move |store| {
                 store.update_note(&id, title, markdown, revision, force)
             }),
             move |app, event, cx| match event.outcome {
@@ -439,7 +439,7 @@ mod tests {
     use std::path::PathBuf;
 
     use gpui::{AppContext as _, Context, Entity, Subscription, TestAppContext};
-    use nyaterm_core::{AppRuntime, RuntimeMode, uuid};
+    use zzclawterm_core::{AppRuntime, RuntimeMode, uuid};
 
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
     use crate::features::{NyaTermApp, notes::NotesCatalogEvent};
@@ -447,7 +447,7 @@ mod tests {
 
     fn unique_test_dir() -> PathBuf {
         std::env::temp_dir().join(format!(
-            "nyaterm-notes-runtime-{}-{}",
+            "zzclawterm-notes-runtime-{}-{}",
             std::process::id(),
             uuid()
         ))

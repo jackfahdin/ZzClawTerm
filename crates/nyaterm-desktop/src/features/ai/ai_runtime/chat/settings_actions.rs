@@ -2,8 +2,8 @@ use gpui::{Context, Window};
 
 use crate::features::NyaTermApp;
 use crate::models::{AiActionEditorField, AiActionListKind};
-use nyaterm_core::AiSettings;
-use nyaterm_store::StoreDomain;
+use zzclawterm_core::AiSettings;
+use zzclawterm_store::StoreDomain;
 
 impl NyaTermApp {
     pub(in crate::features) fn pending_ai_settings(&self) -> AiSettings {
@@ -33,7 +33,7 @@ impl NyaTermApp {
         cx: &mut Context<Self>,
     ) {
         let submitted = snapshot.clone();
-        let request = nyaterm_store::store_mutation(StoreDomain::Ai, move |store| {
+        let request = zzclawterm_store::store_mutation(StoreDomain::Ai, move |store| {
             store.save_ai_settings(snapshot)
         });
         let task = match self.store_ui.try_submit(generation, request) {

@@ -1,5 +1,5 @@
-use nyaterm_core::{Group, SavedConnection, test_support::TestTempDir};
-use nyaterm_store::ConnectionStore;
+use zzclawterm_core::{Group, SavedConnection, test_support::TestTempDir};
+use zzclawterm_store::ConnectionStore;
 use serde_json::json;
 
 use super::save_editor_connection;
@@ -15,7 +15,7 @@ fn connection_type_preferences_initialize_protocol_defaults_and_route_narrow_sel
     use crate::test_support::TestAppCleanup;
     use gpui::TestAppContext;
 
-    let root = TestTempDir::new("nyaterm-preferred-connection-type");
+    let root = TestTempDir::new("zzclawterm-preferred-connection-type");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "local");
@@ -70,7 +70,7 @@ fn edited(connection: SavedConnection) -> SavedConnection {
 
 #[test]
 fn telnet_network_settings_survive_edit_save_reload_and_raw_tcp_changes() {
-    let root = TestTempDir::new("nyaterm-telnet-network");
+    let root = TestTempDir::new("zzclawterm-telnet-network");
     let store = ConnectionStore::open(&root).unwrap();
     let original: SavedConnection = serde_json::from_value(json!({
         "id":"telnet", "name":"Telnet", "type":"telnet", "host":"device.internal",
@@ -89,7 +89,7 @@ fn telnet_network_settings_survive_edit_save_reload_and_raw_tcp_changes() {
         let reloaded = store.get_connection("telnet").unwrap().unwrap();
         assert_eq!(reloaded.network, original.network);
         assert!(
-            matches!(reloaded.config, nyaterm_core::ConnectionType::Telnet { raw_tcp_cli, .. } if raw_tcp_cli == raw)
+            matches!(reloaded.config, zzclawterm_core::ConnectionType::Telnet { raw_tcp_cli, .. } if raw_tcp_cli == raw)
         );
     }
     let mut editor =
@@ -107,7 +107,7 @@ fn telnet_network_settings_survive_edit_save_reload_and_raw_tcp_changes() {
 
 #[test]
 fn saving_mstsc_preserves_stored_authentication_and_unused_options() {
-    let root = TestTempDir::new("nyaterm-mstsc-preserve");
+    let root = TestTempDir::new("zzclawterm-mstsc-preserve");
     let store = ConnectionStore::open(&root).unwrap();
     for mode in ["password", "future-auth"] {
         let original: SavedConnection = serde_json::from_value(json!({
@@ -145,7 +145,7 @@ fn saving_mstsc_preserves_stored_authentication_and_unused_options() {
 #[test]
 fn editing_middle_connection_preserves_custom_order_after_reloading() {
     for group_id in [None, Some("group")] {
-        let root = TestTempDir::new("nyaterm-editor-order");
+        let root = TestTempDir::new("zzclawterm-editor-order");
         let store = ConnectionStore::open(&root).unwrap();
         for (id, order) in [("c", 2), ("b", 8), ("a", 15)] {
             store
@@ -183,7 +183,7 @@ fn editing_middle_connection_preserves_custom_order_after_reloading() {
 
 #[test]
 fn editor_save_preserves_latest_usage_order_and_unexposed_metadata() {
-    let root = TestTempDir::new("nyaterm-editor-metadata");
+    let root = TestTempDir::new("zzclawterm-editor-metadata");
     let store = ConnectionStore::open(&root).unwrap();
     store.save_connection(&connection("b", None, 8)).unwrap();
     let built = edited(store.get_connection("b").unwrap().unwrap());
@@ -221,7 +221,7 @@ fn changing_group_appends_after_destination_siblings_and_preserves_usage() {
         (None, Some("target")),
         (Some("source"), None),
     ] {
-        let root = TestTempDir::new("nyaterm-editor-move");
+        let root = TestTempDir::new("zzclawterm-editor-move");
         let store = ConnectionStore::open(&root).unwrap();
         for (id, group, order) in [
             ("moved", source, 88),
@@ -269,7 +269,7 @@ fn changing_group_appends_after_destination_siblings_and_preserves_usage() {
 #[test]
 fn new_connection_appends_to_its_group_without_inheriting_usage() {
     for group_id in [None, Some("target")] {
-        let root = TestTempDir::new("nyaterm-editor-create");
+        let root = TestTempDir::new("zzclawterm-editor-create");
         let store = ConnectionStore::open(&root).unwrap();
         store
             .save_connection(&connection("existing", group_id, 8))
@@ -291,7 +291,7 @@ fn new_connection_appends_to_its_group_without_inheriting_usage() {
 #[test]
 fn editor_save_into_new_group_starts_at_zero_and_saves_group() {
     for is_new in [false, true] {
-        let root = TestTempDir::new("nyaterm-editor-new-group");
+        let root = TestTempDir::new("zzclawterm-editor-new-group");
         let store = ConnectionStore::open(&root).unwrap();
         let original = connection("connection", None, 8);
         if !is_new {
@@ -325,7 +325,7 @@ fn editor_save_into_new_group_starts_at_zero_and_saves_group() {
 #[test]
 fn password_save_preserves_latest_secret_after_lock_and_round_trips_replace_and_clear() {
     for kind in ["ssh", "telnet", "rdp", "vnc"] {
-        let root = TestTempDir::new("nyaterm-single-password-save");
+        let root = TestTempDir::new("zzclawterm-single-password-save");
         let store = ConnectionStore::open(&root).unwrap();
         let original: SavedConnection = serde_json::from_value(json!({
             "id": "password", "name": "Password", "type": kind,
@@ -393,7 +393,7 @@ fn password_save_preserves_latest_secret_after_lock_and_round_trips_replace_and_
 #[test]
 fn keeping_unreadable_ciphertext_survives_saving_and_reopening() {
     for kind in ["ssh", "telnet", "rdp", "vnc"] {
-        let root = TestTempDir::new("nyaterm-editor-unreadable-password");
+        let root = TestTempDir::new("zzclawterm-editor-unreadable-password");
         let store = ConnectionStore::open(&root).unwrap();
         let original: SavedConnection = serde_json::from_value(json!({
             "id":"locked", "name":"Locked", "type":kind, "host":"example.test", "username":"user",
@@ -429,7 +429,7 @@ fn ssh_authentication_tabs_preserve_password_sources_keys_and_agent_settings_aft
         json!({"mode":"password", "account_id":"account", "password_source":"account"}),
         json!({"mode":"password", "password_id":"account"}),
     ] {
-        let root = TestTempDir::new("nyaterm-ssh-auth-retention");
+        let root = TestTempDir::new("zzclawterm-ssh-auth-retention");
         let mut store = ConnectionStore::open(&root).unwrap();
         store.save_password(serde_json::from_value(json!({
             "id":"account", "name":"Fixture account", "username":"account-user", "password":"fixture-account-password"
@@ -444,7 +444,7 @@ fn ssh_authentication_tabs_preserve_password_sources_keys_and_agent_settings_aft
         let expected_source = editor.password_source;
         let expected_account = editor.account_id.clone();
         let expected_username_source = editor.username_source;
-        let endpoint = nyaterm_core::SshAgentEndpoint::Environment {
+        let endpoint = zzclawterm_core::SshAgentEndpoint::Environment {
             variable: "FIXTURE_SSH_AGENT".into(),
         };
         editor.key_id = Some("fixture-key".into());
@@ -497,7 +497,7 @@ fn ssh_authentication_tabs_preserve_password_sources_keys_and_agent_settings_aft
 fn inactive_ssh_password_keeps_latest_or_unreadable_secret_and_honors_replace_and_remove() {
     for mode in ["key", "agent", "none"] {
         for unreadable in [false, true] {
-            let root = TestTempDir::new("nyaterm-inactive-ssh-password");
+            let root = TestTempDir::new("zzclawterm-inactive-ssh-password");
             let mut store = ConnectionStore::open(&root).unwrap();
             let mut original: SavedConnection = serde_json::from_value(json!({
                 "id":"ssh", "name":"SSH", "type":"ssh", "host":"example.test", "username":"user",
@@ -563,14 +563,14 @@ fn inactive_ssh_password_keeps_latest_or_unreadable_secret_and_honors_replace_an
 
 #[test]
 fn ssh_compatibility_mode_survives_editor_save_reload_and_profile_changes() {
-    let root = TestTempDir::new("nyaterm-ssh-compatibility-editor");
+    let root = TestTempDir::new("zzclawterm-ssh-compatibility-editor");
     let store = ConnectionStore::open(&root).unwrap();
     let original = connection("ssh-compatibility", None, 0);
     assert!(!connection_editor_from_saved(original.clone(), false).ssh_compatibility_mode);
     store.save_connection(&original).unwrap();
     for profile in [
-        nyaterm_core::SshProfile::Standard,
-        nyaterm_core::SshProfile::NetworkDevice,
+        zzclawterm_core::SshProfile::Standard,
+        zzclawterm_core::SshProfile::NetworkDevice,
     ] {
         for enabled in [true, false] {
             let stored = store.get_connection(&original.id).unwrap().unwrap();
@@ -603,7 +603,7 @@ fn default_editor_loads_each_protocol_and_keeps_its_unsaved_draft() {
     use crate::test_support::TestAppCleanup;
     use gpui::TestAppContext;
 
-    let root = TestTempDir::new("nyaterm-default-editor-protocols");
+    let root = TestTempDir::new("zzclawterm-default-editor-protocols");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "local");
@@ -624,7 +624,7 @@ fn default_editor_loads_each_protocol_and_keeps_its_unsaved_draft() {
                 kind,
             );
             draft.defaults_mode = true;
-            draft.recording = Some(nyaterm_core::ConnectionRecordingSettings {
+            draft.recording = Some(zzclawterm_core::ConnectionRecordingSettings {
                 auto_start: Some(true),
                 ..Default::default()
             });
@@ -710,7 +710,7 @@ fn rdp_backend_round_trips_into_reopened_defaults_and_new_connections() {
 #[test]
 fn inherited_agent_all_policy_requires_fresh_consent_for_defaults_and_connections() {
     use crate::features::connections::connection_runtime::helpers::apply_session_defaults;
-    use nyaterm_core::SshAgentForwardingPolicy;
+    use zzclawterm_core::SshAgentForwardingPolicy;
     let mut defaults = connection_editor_from_saved(connection("defaults", None, 0), false);
     defaults.agent_forwarding_config.enabled = true;
     defaults.agent_forwarding_config.policy = SshAgentForwardingPolicy::All;
@@ -733,8 +733,8 @@ fn saving_defaults_with_inactive_agent_all_opens_confirmation_before_submitting(
     use crate::features::test_support::app_with_visible_local_session;
     use crate::test_support::TestAppCleanup;
     use gpui::TestAppContext;
-    use nyaterm_ui::NyaDialogWindowExt as _;
-    let root = TestTempDir::new("nyaterm-default-agent-confirmation");
+    use zzclawterm_ui::NyaDialogWindowExt as _;
+    let root = TestTempDir::new("zzclawterm-default-agent-confirmation");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "local");
@@ -743,13 +743,13 @@ fn saving_defaults_with_inactive_agent_all_opens_confirmation_before_submitting(
         draft.defaults_mode = true;
         app.connection_state.begin_editor(draft.clone());
         draft.agent_forwarding_config.enabled = true;
-        draft.agent_forwarding_config.policy = nyaterm_core::SshAgentForwardingPolicy::All;
+        draft.agent_forwarding_config.policy = zzclawterm_core::SshAgentForwardingPolicy::All;
         app.connection_state.replace_editor_kind(draft);
         app.set_connection_editor_kind(crate::models::ConnectionKindTab::Telnet, cx);
     });
     app.update(&mut cx, |app, cx| app.sync_component_theme(cx));
     let host = gpui::AppContext::new(&mut cx, |_| gpui::EmptyView);
-    let (_, cx) = cx.add_window_view(move |window, cx| nyaterm_ui::nya_root(host, window, cx));
+    let (_, cx) = cx.add_window_view(move |window, cx| zzclawterm_ui::nya_root(host, window, cx));
     cx.update(|window, cx| {
         app.update(cx, |app, cx| app.save_connection_editor(window, cx));
         assert!(window.has_active_nya_dialog(cx));
@@ -778,7 +778,7 @@ fn new_protocol_inherits_identity_once_and_preserves_each_protocol_draft() {
     use crate::features::test_support::app_with_visible_local_session;
     use crate::models::{ConnectionEditorField, ConnectionKindTab};
     use crate::test_support::TestAppCleanup;
-    let root = TestTempDir::new("nyaterm-new-protocol-identity");
+    let root = TestTempDir::new("zzclawterm-new-protocol-identity");
     let mut cx = gpui::TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "local");
@@ -829,7 +829,7 @@ fn serial_device_and_baud_changes_preserve_the_name_input() {
     use crate::features::test_support::app_with_visible_local_session;
     use crate::models::{ConnectionEditorField, ConnectionEditorSelect, ConnectionKindTab};
     use crate::test_support::TestAppCleanup;
-    let root = TestTempDir::new("nyaterm-serial-title");
+    let root = TestTempDir::new("zzclawterm-serial-title");
     let mut cx = gpui::TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "local");
@@ -876,7 +876,7 @@ fn default_session_changes_ignore_navigation_and_freeze_while_saving() {
     use crate::features::test_support::app_with_visible_local_session;
     use crate::models::{ConnectionEditorSection, ConnectionKindTab};
     use crate::test_support::TestAppCleanup;
-    let root = TestTempDir::new("nyaterm-default-session-dirty");
+    let root = TestTempDir::new("zzclawterm-default-session-dirty");
     let mut cx = gpui::TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "local");
@@ -921,7 +921,7 @@ fn saving_defaults_reveals_an_invalid_inactive_protocol_without_submitting() {
     use crate::features::test_support::app_with_visible_local_session;
     use crate::models::{ConnectionEditorField, ConnectionKindTab};
     use crate::test_support::TestAppCleanup;
-    let root = TestTempDir::new("nyaterm-default-hidden-invalid");
+    let root = TestTempDir::new("zzclawterm-default-hidden-invalid");
     let mut cx = gpui::TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "local");
@@ -941,7 +941,7 @@ fn saving_defaults_reveals_an_invalid_inactive_protocol_without_submitting() {
         );
     });
     let host = gpui::AppContext::new(&mut cx, |_| gpui::EmptyView);
-    let (_, cx) = cx.add_window_view(move |window, cx| nyaterm_ui::nya_root(host, window, cx));
+    let (_, cx) = cx.add_window_view(move |window, cx| zzclawterm_ui::nya_root(host, window, cx));
     cx.update(|window, cx| {
         app.update(cx, |app, cx| {
             app.save_connection_editor(window, cx);
@@ -961,7 +961,7 @@ fn saving_default_sessions_persists_all_modified_protocols_before_closing() {
     use crate::features::test_support::app_with_visible_local_session;
     use crate::models::{ConnectionEditorSelect, ConnectionKindTab};
     use crate::test_support::TestAppCleanup;
-    let root = TestTempDir::new("nyaterm-default-save-all");
+    let root = TestTempDir::new("zzclawterm-default-save-all");
     let mut cx = gpui::TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "local");
@@ -977,11 +977,11 @@ fn saving_default_sessions_persists_all_modified_protocols_before_closing() {
         app.store_blocking_client()
     });
     let host = gpui::AppContext::new(&mut cx, |_| gpui::EmptyView);
-    let (_, cx) = cx.add_window_view(move |window, cx| nyaterm_ui::nya_root(host, window, cx));
+    let (_, cx) = cx.add_window_view(move |window, cx| zzclawterm_ui::nya_root(host, window, cx));
     cx.update(|window, cx| app.update(cx, |app, cx| app.save_connection_editor(window, cx)));
     // The worker barrier makes the persistence result available before pumping GPUI.
     let saved = store
-        .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+        .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
             store.load_default_session_settings()
         })
         .unwrap()
@@ -998,7 +998,7 @@ fn saving_default_sessions_persists_all_modified_protocols_before_closing() {
 fn open_new_connection_after_save_applies_only_to_new_connections() {
     use crate::features::test_support::app_with_visible_local_session;
     use crate::test_support::TestAppCleanup;
-    let root = TestTempDir::new("nyaterm-open-new-connection");
+    let root = TestTempDir::new("zzclawterm-open-new-connection");
     let mut cx = gpui::TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "local");
@@ -1025,7 +1025,7 @@ fn connection_test_slot_is_generation_scoped_and_cancelled_on_close() {
     use crate::features::test_support::app_with_visible_local_session;
     use crate::test_support::TestAppCleanup;
 
-    let root = TestTempDir::new("nyaterm-connection-test-slot");
+    let root = TestTempDir::new("zzclawterm-connection-test-slot");
     let mut cx = gpui::TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "local");
@@ -1059,7 +1059,7 @@ fn explicit_adb_discovery_is_scoped_to_the_android_editor_tab() {
     use crate::test_support::TestAppCleanup;
     use gpui::TestAppContext;
 
-    let root = TestTempDir::new("nyaterm-android-discovery-lease");
+    let root = TestTempDir::new("zzclawterm-android-discovery-lease");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "local");
@@ -1108,7 +1108,7 @@ fn discovery_without_a_tracker_is_restarted_after_a_release() {
     use crate::test_support::TestAppCleanup;
     use gpui::TestAppContext;
 
-    let root = TestTempDir::new("nyaterm-android-tracker-restart");
+    let root = TestTempDir::new("zzclawterm-android-tracker-restart");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "local");
@@ -1143,7 +1143,7 @@ fn mosh_editor_save_preserves_credentials_settings_and_unknown_extensions() {
         "future_top_level":true
     }))
     .unwrap();
-    let root = TestTempDir::new("nyaterm-mosh-editor");
+    let root = TestTempDir::new("zzclawterm-mosh-editor");
     let store = ConnectionStore::open(&root).unwrap();
     store.save_connection(&original).unwrap();
     let mut editor = connection_editor_from_saved(original, false);
@@ -1152,7 +1152,7 @@ fn mosh_editor_save_preserves_credentials_settings_and_unknown_extensions() {
     editor.mosh.udp_host = "udp.example.test".into();
     let saved = build_saved_connection_from_editor(&editor).unwrap();
     assert!(
-        matches!(&saved.config, nyaterm_core::ConnectionType::Mosh { port: 2222, mosh, .. }
+        matches!(&saved.config, zzclawterm_core::ConnectionType::Mosh { port: 2222, mosh, .. }
         if mosh.udp_host == "udp.example.test")
     );
     save_editor_connection(&store, saved, None, Some(ConnectionPasswordEdit::Keep)).unwrap();
@@ -1180,7 +1180,7 @@ fn et_editor_save_preserves_credentials_settings_and_unknown_extensions() {
         "future_top_level":true
     }))
     .unwrap();
-    let root = TestTempDir::new("nyaterm-et-editor");
+    let root = TestTempDir::new("zzclawterm-et-editor");
     let store = ConnectionStore::open(&root).unwrap();
     store.save_connection(&original).unwrap();
     let mut editor = connection_editor_from_saved(original, false);
@@ -1189,7 +1189,7 @@ fn et_editor_save_preserves_credentials_settings_and_unknown_extensions() {
     editor.et.tcp_host = "et.example.test".into();
     let saved = build_saved_connection_from_editor(&editor).unwrap();
     assert!(
-        matches!(&saved.config, nyaterm_core::ConnectionType::Et { port: 2222, et, .. }
+        matches!(&saved.config, zzclawterm_core::ConnectionType::Et { port: 2222, et, .. }
         if et.tcp_host == "et.example.test")
     );
     save_editor_connection(&store, saved, None, Some(ConnectionPasswordEdit::Keep)).unwrap();
@@ -1209,7 +1209,7 @@ fn et_editor_save_preserves_credentials_settings_and_unknown_extensions() {
 
 #[test]
 fn browser_connection_stores_a_normalized_address_and_its_open_mode() {
-    let root = TestTempDir::new("nyaterm-browser-round-trip");
+    let root = TestTempDir::new("zzclawterm-browser-round-trip");
     let store = ConnectionStore::open(&root).unwrap();
     // A stored connection can carry a value written by any build, so the editor
     // reads the raw string and only normalizes what it writes back.
@@ -1227,7 +1227,7 @@ fn browser_connection_stores_a_normalized_address_and_its_open_mode() {
     // A bare host is what a user actually types; the scheme is added on save and
     // the path after it survives untouched.
     editor.browser_url = "esxi.lan/ui".into();
-    editor.browser_open_mode = nyaterm_core::browser::BrowserOpenMode::STORED_EMBEDDED.into();
+    editor.browser_open_mode = zzclawterm_core::browser::BrowserOpenMode::STORED_EMBEDDED.into();
     let saved = build_saved_connection_from_editor(&editor).unwrap();
     let stored_url = saved.config.browser_url().unwrap().to_string();
     assert_eq!(stored_url, "https://esxi.lan/ui");
@@ -1241,7 +1241,7 @@ fn browser_connection_stores_a_normalized_address_and_its_open_mode() {
 
 #[test]
 fn browser_network_settings_survive_edit_save_reload() {
-    let root = TestTempDir::new("nyaterm-browser-network");
+    let root = TestTempDir::new("zzclawterm-browser-network");
     let store = ConnectionStore::open(&root).unwrap();
     // A browser connection shares the same network block as the other
     // connection types, so an imported or synced proxy reference must not be

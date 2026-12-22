@@ -2,8 +2,8 @@
 use std::{path::PathBuf, time::Duration};
 
 use gpui::{App, AppContext as _, Bounds, WindowBounds, WindowOptions, px, size};
-use nyaterm_core::{AppRuntime, NoteDocument, RuntimeMode};
-use nyaterm_notes_gpui::editor::NoteViewMode;
+use zzclawterm_core::{AppRuntime, NoteDocument, RuntimeMode};
+use zzclawterm_notes_gpui::editor::NoteViewMode;
 
 use super::NoteEditor;
 use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
@@ -18,13 +18,13 @@ fn notes_editor_native_probe() {
     crate::preload_i18n().unwrap();
     let output = PathBuf::from(std::env::var("NYATERM_NOTES_PROBE_DIR").unwrap());
     std::fs::create_dir_all(&output).unwrap();
-    let root = TestConfigDir::new("nyaterm-notes-native-probe");
+    let root = TestConfigDir::new("zzclawterm-notes-native-probe");
     let path = root.path().to_path_buf();
     gpui_platform::application()
         .with_assets(ProbeAssets::new())
         .run(move |cx: &mut App| {
             cx.set_quit_mode(gpui::QuitMode::Explicit);
-            nyaterm_ui::init_components(cx);
+            zzclawterm_ui::init_components(cx);
             let runtime = AppRuntime::from_parts_for_test(
                 RuntimeMode::Portable,
                 path.clone(),
@@ -51,7 +51,7 @@ fn notes_editor_native_probe() {
                             app.settings.set_language("zh-CN");
                             app.sync_component_theme(cx);
                         });
-                        nyaterm_i18n::apply_locale("zh-CN");
+                        zzclawterm_i18n::apply_locale("zh-CN");
                         cx.open_window_sync(
                             WindowOptions {
                                 window_bounds: Some(WindowBounds::Windowed(Bounds::centered(
@@ -89,7 +89,7 @@ fn notes_editor_native_probe() {
                                     editor.set_view_mode(mode, cx);
                                     editor.layout.outline_visible = outline;
                                 });
-                                cx.new(|cx| nyaterm_ui::nya_root(editor, window, cx))
+                                cx.new(|cx| zzclawterm_ui::nya_root(editor, window, cx))
                             },
                         )
                         .unwrap()

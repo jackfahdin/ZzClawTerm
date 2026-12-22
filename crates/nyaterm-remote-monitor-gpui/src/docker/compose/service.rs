@@ -5,10 +5,10 @@ use super::menus::{DockerComposeServiceMenu, docker_compose_service_action_menu}
 use super::status::compose_status_label;
 use crate::actions::RemoteMonitorAction;
 use gpui::{Context, IntoElement, SharedString, div, prelude::*, px, rgb};
-use nyaterm_core::truncate_preview;
-use nyaterm_remote_ops::docker::DockerComposeService;
-use nyaterm_ui::presentation::compact_id;
-use nyaterm_ui::small_button;
+use zzclawterm_core::truncate_preview;
+use zzclawterm_remote_ops::docker::DockerComposeService;
+use zzclawterm_ui::presentation::compact_id;
+use zzclawterm_ui::small_button;
 use rust_i18n::t;
 
 pub(super) struct DockerComposeServicesPanel<'a> {
@@ -62,7 +62,7 @@ pub(super) fn docker_compose_services_panel(
                     div()
                         .min_w_0()
                         .flex_1()
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .text_color(rgb(palette.danger))
                         .overflow_hidden()
                         .child(labels.service_load_failed.clone()),
@@ -98,7 +98,7 @@ pub(super) fn docker_compose_services_panel(
                     .flex()
                     .items_center()
                     .justify_center()
-                    .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                     .text_color(rgb(palette.text_dimmed))
                     .child(labels.no_services.clone()),
             );
@@ -128,7 +128,7 @@ pub(super) fn docker_compose_services_panel(
                 .flex()
                 .items_center()
                 .justify_center()
-                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .text_color(rgb(palette.text_muted))
                 .child(labels.loading_services.clone()),
         );

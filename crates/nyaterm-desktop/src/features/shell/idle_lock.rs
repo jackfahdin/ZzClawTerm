@@ -29,16 +29,16 @@ mod tests {
     use crate::features::test_support::app_with_visible_local_session;
     use crate::test_support::{TestAppCleanup, TestConfigDir};
     use gpui::{AppContext as _, EmptyView, TestAppContext, px, size};
-    use nyaterm_core::{AppRuntime, RuntimeMode, WorkspaceId};
+    use zzclawterm_core::{AppRuntime, RuntimeMode, WorkspaceId};
     use std::time::Duration;
 
     #[test]
     fn settings_preview_and_cancel_update_the_global_policy_without_render_polling() {
-        let root = TestConfigDir::new("nyaterm-idle-lock-preview");
-        let workspace_root = TestConfigDir::new("nyaterm-idle-lock-preview-workspace");
+        let root = TestConfigDir::new("zzclawterm-idle-lock-preview");
+        let workspace_root = TestConfigDir::new("zzclawterm-idle-lock-preview-workspace");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
-        cx.update(nyaterm_ui::init_components);
+        cx.update(zzclawterm_ui::init_components);
         let runtime = AppRuntime::from_parts_for_test(
             RuntimeMode::Portable,
             root.path().into(),
@@ -63,7 +63,7 @@ mod tests {
         let workspace = WorkspaceId::new();
         let window = cx.open_window(size(px(300.), px(200.)), |window, cx| {
             let content = cx.new(|_| EmptyView);
-            nyaterm_ui::nya_root(content, window, cx)
+            zzclawterm_ui::nya_root(content, window, cx)
         });
         let shell = controller.update(&mut cx, |controller, cx| {
             controller.set_decoration_test_process_state(state);

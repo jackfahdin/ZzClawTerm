@@ -10,7 +10,7 @@ use std::process::Child;
 use std::sync::{Arc, Condvar, Mutex};
 use std::thread::JoinHandle;
 
-use nyaterm_core::runtime::reaper::Reaper;
+use zzclawterm_core::runtime::reaper::Reaper;
 
 use crate::heartbeat::Supervisor;
 use crate::helper_process::{self, IpcWriter, StderrCapture};
@@ -34,7 +34,7 @@ pub enum SpiceEvent {
 }
 
 struct Record {
-    _component: Option<nyaterm_core::plugins::native::NativeLaunch>,
+    _component: Option<zzclawterm_core::plugins::native::NativeLaunch>,
     queue: Arc<EventQueue>,
     writer: Arc<IpcWriter>,
     child: Arc<Mutex<Option<Child>>>,
@@ -145,7 +145,7 @@ impl SpiceSessionManager {
     /// `NYATERM_SPICE_HELPER`). Packaged builds install it as a native
     /// component instead.
     pub fn resolve_spice_helper_path() -> Result<std::path::PathBuf, SpiceErrorKind> {
-        helper_process::resolve_helper("nyaterm-spice-helper", "NYATERM_SPICE_HELPER")
+        helper_process::resolve_helper("zzclawterm-spice-helper", "NYATERM_SPICE_HELPER")
             .map_err(|_| SpiceErrorKind::RuntimeMissing)
     }
 
@@ -167,7 +167,7 @@ impl SpiceSessionManager {
     pub fn create_session_with_launch(
         &self,
         config: SpiceSessionConfig,
-        component: nyaterm_core::plugins::native::NativeLaunch,
+        component: zzclawterm_core::plugins::native::NativeLaunch,
     ) -> Result<String, SpiceErrorKind> {
         let path = component.executable.clone();
         self.create_session_with_component(config, &path, Some(component))
@@ -176,7 +176,7 @@ impl SpiceSessionManager {
         &self,
         config: SpiceSessionConfig,
         path: &Path,
-        component: Option<nyaterm_core::plugins::native::NativeLaunch>,
+        component: Option<zzclawterm_core::plugins::native::NativeLaunch>,
     ) -> Result<String, SpiceErrorKind> {
         config
             .validate()
@@ -198,7 +198,7 @@ impl SpiceSessionManager {
             stdout,
             stderr,
         } = helper_process::spawn_helper(path, "spice").map_err(|_| SpiceErrorKind::HelperCrash)?;
-        let writer = match IpcWriter::spawn(stdin, "nyaterm-spice-writer".into()) {
+        let writer = match IpcWriter::spawn(stdin, "zzclawterm-spice-writer".into()) {
             Ok(writer) => Arc::new(writer),
             Err(_) => {
                 let _ = child.kill();

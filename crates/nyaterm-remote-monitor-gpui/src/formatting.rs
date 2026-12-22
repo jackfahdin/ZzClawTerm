@@ -51,4 +51,4 @@ pub fn docker_state_rank(state: &str) -> u8 {
 }
 
 use gpui::rgb;
-use nyaterm_ui::ThemePalette;
+use zzclawterm_ui::ThemePalette;

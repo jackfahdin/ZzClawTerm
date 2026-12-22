@@ -6,7 +6,7 @@ use gpui::{
 
 use crate::features::pages::transfers::panel::TransferPanel;
 use crate::theme::ThemePalette;
-use nyaterm_ui::NyaTooltip;
+use zzclawterm_ui::NyaTooltip;
 
 pub(super) fn compact_transfer_footer_button(
     palette: ThemePalette,
@@ -144,7 +144,7 @@ pub(super) fn compact_transfer_toolbar_button(
     tooltip: impl Into<String>,
     on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
 ) -> impl IntoElement {
-    nyaterm_ui::presentation::actions::transfer_toolbar_button(
+    zzclawterm_ui::presentation::actions::transfer_toolbar_button(
         palette,
         id.into(),
         icon_path,
@@ -161,7 +161,7 @@ pub(super) fn compact_transfer_toolbar_button_enabled(
     enabled: bool,
     on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
 ) -> impl IntoElement {
-    nyaterm_ui::presentation::actions::transfer_toolbar_button_enabled(
+    zzclawterm_ui::presentation::actions::transfer_toolbar_button_enabled(
         palette,
         id.into(),
         icon_path,
@@ -179,7 +179,7 @@ pub(super) fn compact_transfer_toolbar_button_active(
     active: bool,
     on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
 ) -> impl IntoElement {
-    nyaterm_ui::presentation::actions::transfer_toolbar_button_active(
+    zzclawterm_ui::presentation::actions::transfer_toolbar_button_active(
         palette,
         id.into(),
         icon_path,
@@ -202,7 +202,7 @@ mod tests {
     struct ToolbarFixture(Rc<Cell<usize>>);
     impl Render for ToolbarFixture {
         fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-            let palette = nyaterm_ui::theme_palette("github-dark");
+            let palette = zzclawterm_ui::theme_palette("github-dark");
             let mut row = div().w(px(200.)).h(px(26.)).flex();
             for (id, variant) in [
                 ("plain", 0),
@@ -252,8 +252,8 @@ mod tests {
     #[gpui::test]
     fn toolbar_variants_preserve_size_and_disabled_action_routing(cx: &mut TestAppContext) {
         cx.update(|cx| {
-            nyaterm_ui::apply_component_theme(
-                nyaterm_ui::theme_palette("github-dark"),
+            zzclawterm_ui::apply_component_theme(
+                zzclawterm_ui::theme_palette("github-dark"),
                 gpui::font("Segoe UI"),
                 px(16.),
                 cx,

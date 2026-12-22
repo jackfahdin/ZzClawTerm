@@ -3,7 +3,7 @@ use crate::file_browser::text_document::EncodedDocumentWrite;
 use crate::local_fs::LocalFileService;
 use crate::remote_file::RemoteTextWriteResult;
 use crate::sftp::RemoteFilePath;
-use nyaterm_core::file_encoding::{FileEncoding, FileReadEncoding, FileTextFormat};
+use zzclawterm_core::file_encoding::{FileEncoding, FileReadEncoding, FileTextFormat};
 
 #[test]
 fn encoded_local_documents_preserve_bytes_and_detect_external_changes() {

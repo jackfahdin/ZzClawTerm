@@ -7,8 +7,8 @@ use crate::features::session::remote_files::{
 };
 use crate::features::session::trzsz_runtime::TrzszSessionState;
 use crate::features::session::zmodem_runtime::ZmodemSessionState;
-use nyaterm_files::remote_file::{RemoteFileBackendPreferenceStore, RemoteFileService};
-use nyaterm_transport::{SessionEvent, SshMultiplexHandle, SshSessionConfig};
+use zzclawterm_files::remote_file::{RemoteFileBackendPreferenceStore, RemoteFileService};
+use zzclawterm_transport::{SessionEvent, SshMultiplexHandle, SshSessionConfig};
 use std::collections::VecDeque;
 
 impl SessionFeatureState {
@@ -38,9 +38,9 @@ impl SessionFeatureState {
     pub(in crate::features::session) fn start_zmodem_runtime(
         &mut self,
         session_id: &str,
-        transfer: nyaterm_transport::ZmodemTransfer,
-    ) -> std::io::Result<nyaterm_transport::zmodem::runtime::ZmodemRuntime> {
-        let worker = nyaterm_transport::zmodem::runtime::ZmodemRuntime::spawn(
+        transfer: zzclawterm_transport::ZmodemTransfer,
+    ) -> std::io::Result<zzclawterm_transport::zmodem::runtime::ZmodemRuntime> {
+        let worker = zzclawterm_transport::zmodem::runtime::ZmodemRuntime::spawn(
             self.manager_handle(),
             session_id.into(),
             transfer,
@@ -138,8 +138,8 @@ impl SessionFeatureState {
         &mut self,
         id: &str,
         connection: SshMultiplexHandle,
-        password: Option<nyaterm_core::SecretString>,
-    ) -> anyhow::Result<(u64, nyaterm_files::sftp::sudo::SftpSudoLease)> {
+        password: Option<zzclawterm_core::SecretString>,
+    ) -> anyhow::Result<(u64, zzclawterm_files::sftp::sudo::SftpSudoLease)> {
         self.protocols
             .remote_files
             .get_mut(id)
@@ -165,7 +165,7 @@ impl SessionFeatureState {
     pub(in crate::features) fn begin_disable_file_sudo(
         &mut self,
         id: &str,
-    ) -> anyhow::Result<(u64, nyaterm_files::sftp::sudo::SftpSudoGrant)> {
+    ) -> anyhow::Result<(u64, zzclawterm_files::sftp::sudo::SftpSudoGrant)> {
         self.protocols
             .remote_files
             .get_mut(id)

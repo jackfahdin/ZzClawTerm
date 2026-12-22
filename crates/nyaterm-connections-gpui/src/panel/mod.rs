@@ -8,20 +8,20 @@ use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
 use gpui::{Context, Entity, FocusHandle, IntoElement, Render, Rgba, Window};
-use nyaterm_core::SavedConnection;
-use nyaterm_ui::NyaInputState;
+use zzclawterm_core::SavedConnection;
+use zzclawterm_ui::NyaInputState;
 
 use crate::panel::actions::{
     ConnectionMenuProvider, ConnectionPanelAction, ConnectionPanelHandler,
 };
-use nyaterm_core::connection_list::{
+use zzclawterm_core::connection_list::{
     ConnectionGroupEditorMode, ConnectionGroupEditorState, ConnectionSortMode,
 };
-use nyaterm_core::connection_list::{ConnectionImportReportView, ConnectionListRowsKey};
-use nyaterm_ui::ThemePalette;
+use zzclawterm_core::connection_list::{ConnectionImportReportView, ConnectionListRowsKey};
+use zzclawterm_ui::ThemePalette;
 
 use crate::panel::interaction::{ConnectionDragKind, ConnectionDropPosition, ConnectionDropTarget};
-use nyaterm_core::connection_list::ConnectionListRow;
+use zzclawterm_core::connection_list::ConnectionListRow;
 
 /// Colours the list needs that are not on the palette itself.
 ///
@@ -29,7 +29,7 @@ use nyaterm_core::connection_list::ConnectionListRow;
 /// alone and have to be resolved where the shell settings live.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ConnectionChrome {
-    pub metrics: nyaterm_ui::sizing::UiMetrics,
+    pub metrics: zzclawterm_ui::sizing::UiMetrics,
     pub palette: ThemePalette,
     pub transparent_surface: Rgba,
     pub transparent_section_header: Rgba,
@@ -54,7 +54,7 @@ pub struct ConnectionChrome {
 /// boundaries rather than trusting this.
 #[derive(Clone, Debug)]
 pub struct ConnectionListKey {
-    toolbar_layout: nyaterm_core::models::settings::action_layout::ActionLayout,
+    toolbar_layout: zzclawterm_core::models::settings::action_layout::ActionLayout,
     rows: ConnectionListRowsKey,
     selection: Arc<HashSet<String>>,
     keyboard_active: Option<String>,
@@ -68,12 +68,12 @@ pub struct ConnectionListKey {
 impl ConnectionListKey {
     pub fn with_toolbar_layout(
         mut self,
-        layout: nyaterm_core::models::settings::action_layout::ActionLayout,
+        layout: zzclawterm_core::models::settings::action_layout::ActionLayout,
     ) -> Self {
         self.toolbar_layout = layout;
         self
     }
-    pub fn toolbar_layout(&self) -> &nyaterm_core::models::settings::action_layout::ActionLayout {
+    pub fn toolbar_layout(&self) -> &zzclawterm_core::models::settings::action_layout::ActionLayout {
         &self.toolbar_layout
     }
 
@@ -154,7 +154,7 @@ pub struct ConnectionListSnapshot {
     pub search_expanded: bool,
     pub sort_mode: ConnectionSortMode,
     pub store_is_empty: bool,
-    pub tree_nodes: Vec<nyaterm_core::connection_tree::Node>,
+    pub tree_nodes: Vec<zzclawterm_core::connection_tree::Node>,
     /// Outcome of the last import, shown as an inline banner above the list.
     pub import_report: Option<ConnectionImportReportView>,
 }
@@ -316,7 +316,7 @@ pub const SAVED_CONNECTIONS_KEY_CONTEXT: &str = "SavedConnections";
 
 #[cfg(any(test, feature = "test-support"))]
 impl ConnectionPanel {
-    pub fn test_drag_row_key(&self, index: usize) -> Option<nyaterm_core::connection_tree::NodeId> {
+    pub fn test_drag_row_key(&self, index: usize) -> Option<zzclawterm_core::connection_tree::NodeId> {
         match self.drag_rows().get(index)? {
             drag::DragRow::Item(row) => row.tree_key(),
             _ => None,

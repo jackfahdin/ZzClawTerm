@@ -1,9 +1,9 @@
 //! Every SFTP data channel is opened from the operation's immutable access context.
 use super::sudo::{SERVER_COMMAND, SftpSudoError, SftpSudoLease};
 use super::{OpenSftpConnection, OpenSftpSession, SFTP_COMPATIBILITY_CACHE, open_sftp_channel};
-use nyaterm_transport::ssh_channel::SshChannelConnection;
-use nyaterm_transport::ssh_execution::sudo::{SudoError, open_sudo_exec};
-use nyaterm_transport::{SshMultiplexHandle, SshSessionConfig};
+use zzclawterm_transport::ssh_channel::SshChannelConnection;
+use zzclawterm_transport::ssh_execution::sudo::{SudoError, open_sudo_exec};
+use zzclawterm_transport::{SshMultiplexHandle, SshSessionConfig};
 use russh_sftp::client::{Config, SftpSession};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;

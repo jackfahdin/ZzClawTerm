@@ -6,8 +6,8 @@ mod workspace_layout;
 
 use aes_gcm::{Aes256Gcm, Key, KeyInit, aead::Aead};
 use base64::{Engine, engine::general_purpose::STANDARD as B64};
-use nyaterm_core::test_support::TestTempDir;
-use nyaterm_core::{
+use zzclawterm_core::test_support::TestTempDir;
+use zzclawterm_core::{
     AccountAuthError, AiExecutionProfile, AssetAccelerator, AssetAcceleratorType, AssetDeviceType,
     AssetMetadata, CloudSyncSettings, CloudSyncState, CommandHistoryEntry, ConnectionAuth,
     ConnectionType, ExistingFileBehavior, InternalEditorDisplay, MainWindowBounds, MainWindowState,
@@ -17,7 +17,7 @@ use nyaterm_core::{
 
 #[test]
 fn terminal_scrollback_loads_legacy_limit_and_round_trips_large_and_unlimited_values() {
-    let root = TestTempDir::new("nyaterm-terminal-scrollback");
+    let root = TestTempDir::new("zzclawterm-terminal-scrollback");
     let store = ConnectionStore::open(root.path()).unwrap();
     store
         .save_settings_value(&serde_json::json!({
@@ -35,7 +35,7 @@ fn terminal_scrollback_loads_legacy_limit_and_round_trips_large_and_unlimited_va
         settings = store.load_app_settings_summary().unwrap();
         assert_eq!(settings.terminal_scrollback_lines, lines);
         let expected = if lines == 0 {
-            nyaterm_core::models::settings::MAX_TERMINAL_SCROLLBACK_LINES
+            zzclawterm_core::models::settings::MAX_TERMINAL_SCROLLBACK_LINES
         } else {
             lines
         };
@@ -45,7 +45,7 @@ fn terminal_scrollback_loads_legacy_limit_and_round_trips_large_and_unlimited_va
 
 #[test]
 fn system_theme_preferences_load_legacy_settings_and_round_trip_future_modes() {
-    use nyaterm_core::themes::appearance::ThemeMode;
+    use zzclawterm_core::themes::appearance::ThemeMode;
     let dir = unique_temp_dir("system-theme-compatibility");
     let store = ConnectionStore::open(&dir).unwrap();
     store
@@ -91,8 +91,8 @@ fn malformed_system_theme_preferences_cannot_be_overwritten_by_unrelated_saves()
 #[test]
 fn theme_only_commits_preserve_system_pairs_and_detect_concurrent_preference_changes() {
     use crate::storage::ThemeCommitOutcome;
-    use nyaterm_core::themes::appearance::ThemeMode;
-    use nyaterm_core::themes::management::{ThemeApplyTarget, ThemeMutation, ThemeSettings};
+    use zzclawterm_core::themes::appearance::ThemeMode;
+    use zzclawterm_core::themes::management::{ThemeApplyTarget, ThemeMutation, ThemeSettings};
     let dir = unique_temp_dir("system-theme-commits");
     let store = ConnectionStore::open(&dir).unwrap();
     let mut settings = store.load_app_settings_summary().unwrap();
@@ -140,7 +140,7 @@ fn theme_only_commits_preserve_system_pairs_and_detect_concurrent_preference_cha
 
 #[test]
 fn system_theme_preferences_survive_portable_and_native_backups() {
-    use nyaterm_core::themes::appearance::ThemeMode;
+    use zzclawterm_core::themes::appearance::ThemeMode;
     let source_dir = unique_temp_dir("system-theme-source");
     let portable_dir = unique_temp_dir("system-theme-portable");
     let native_dir = unique_temp_dir("system-theme-native");
@@ -175,10 +175,10 @@ fn system_theme_preferences_survive_portable_and_native_backups() {
 #[test]
 fn theme_commits_are_atomic_and_preserve_unrelated_settings_and_unknown_fields() {
     use crate::storage::ThemeCommitOutcome;
-    use nyaterm_core::themes::management::{ThemeApplyTarget, ThemeMutation, ThemeSettings};
+    use zzclawterm_core::themes::management::{ThemeApplyTarget, ThemeMutation, ThemeSettings};
     let dir = unique_temp_dir("theme-only-commit");
     let store = ConnectionStore::open(&dir).unwrap();
-    let mut theme = nyaterm_core::themes::builtins()[0].copy_as_custom();
+    let mut theme = zzclawterm_core::themes::builtins()[0].copy_as_custom();
     theme
         .extra
         .insert("future".into(), serde_json::json!({"version": 99}));
@@ -249,7 +249,7 @@ fn theme_commits_are_atomic_and_preserve_unrelated_settings_and_unknown_fields()
 #[test]
 fn applying_themes_preserves_an_unsupported_catalog_and_concurrent_unrelated_edits() {
     use crate::storage::ThemeCommitOutcome;
-    use nyaterm_core::themes::management::{ThemeApplyTarget, ThemeMutation, ThemeSettings};
+    use zzclawterm_core::themes::management::{ThemeApplyTarget, ThemeMutation, ThemeSettings};
     let dir = unique_temp_dir("theme-only-future");
     let store = ConnectionStore::open(&dir).unwrap();
     let future = serde_json::json!({"format": 99});
@@ -281,7 +281,7 @@ fn applying_themes_preserves_an_unsupported_catalog_and_concurrent_unrelated_edi
 fn custom_themes_preserve_tauri_records_and_unknown_data_when_saving_appearance() {
     let dir = unique_temp_dir("custom-themes-compatibility");
     let store = ConnectionStore::open(&dir).expect("store");
-    let theme = nyaterm_core::themes::builtins()[0].copy_as_custom();
+    let theme = zzclawterm_core::themes::builtins()[0].copy_as_custom();
     let mut raw = serde_json::to_value(&theme).unwrap();
     raw["future"] = serde_json::json!({"keep":true});
     raw["colors"]["terminal"]["future"] = serde_json::json!("keep");
@@ -508,7 +508,7 @@ use super::{
 
 #[test]
 fn proxy_ciphertext_round_trips_and_keeps_released_backup_password_contract() {
-    let dir = TestTempDir::new("nyaterm-proxy-encryption-contract");
+    let dir = TestTempDir::new("zzclawterm-proxy-encryption-contract");
     let store = ConnectionStore::open(dir.path()).unwrap();
     store
         .save_master_password(Some("fixture-master-password"))
@@ -533,7 +533,7 @@ fn proxy_ciphertext_round_trips_and_keeps_released_backup_password_contract() {
         Some("legacy-fixture-password")
     );
     let backup = store
-        .build_raw_portable_snapshot(nyaterm_core::PortableSnapshotKind::Backup, "device", "test")
+        .build_raw_portable_snapshot(zzclawterm_core::PortableSnapshotKind::Backup, "device", "test")
         .unwrap();
     let proxies: serde_json::Value = serde_json::from_str(&backup.entities["proxies"]).unwrap();
     assert_eq!(proxies[0]["password"], "legacy-fixture-password");
@@ -547,7 +547,7 @@ fn proxy_ciphertext_round_trips_and_keeps_released_backup_password_contract() {
 
 #[test]
 fn accounts_preserve_masking_legacy_references_and_portable_snapshot_contracts() {
-    use nyaterm_core::models::credentials::{ConnectionPasswordSource, SavedPassword};
+    use zzclawterm_core::models::credentials::{ConnectionPasswordSource, SavedPassword};
     let source_dir = unique_temp_dir("account-portable-source");
     let target_dir = unique_temp_dir("account-portable-target");
     let source = ConnectionStore::open(&source_dir).unwrap();
@@ -571,7 +571,7 @@ fn accounts_preserve_masking_legacy_references_and_portable_snapshot_contracts()
     assert!(masked[0].password.is_none());
     assert!(masked[0].has_password);
     let mut snapshot = source
-        .build_raw_portable_snapshot(nyaterm_core::PortableSnapshotKind::Backup, "device", "test")
+        .build_raw_portable_snapshot(zzclawterm_core::PortableSnapshotKind::Backup, "device", "test")
         .unwrap();
     snapshot.recalculate_hash().unwrap();
     let encoded = crate::encode_raw_portable_snapshot(&snapshot).unwrap();
@@ -613,7 +613,7 @@ fn accounts_preserve_masking_legacy_references_and_portable_snapshot_contracts()
 
 #[test]
 fn connection_source_reads_account_username_without_decrypting_corrupt_password() {
-    use nyaterm_core::models::credentials::{ConnectionPasswordSource, SavedPassword};
+    use zzclawterm_core::models::credentials::{ConnectionPasswordSource, SavedPassword};
     let dir = unique_temp_dir("account-metadata-only");
     let store = ConnectionStore::open(&dir).unwrap();
     let txn = store.db.begin_write().unwrap();
@@ -713,7 +713,7 @@ fn tags_dual_write_preserve_asset_facts_and_survive_portable_snapshot_and_clear(
     assert_eq!(raw["asset"]["tags"], raw["tags"]);
     assert_eq!(raw["asset"]["future_asset"], true);
     let mut snapshot = source
-        .build_raw_portable_snapshot(nyaterm_core::PortableSnapshotKind::Backup, "device", "test")
+        .build_raw_portable_snapshot(zzclawterm_core::PortableSnapshotKind::Backup, "device", "test")
         .unwrap();
     snapshot.recalculate_hash().unwrap();
     let target = ConnectionStore::open(&target_dir).unwrap();
@@ -886,7 +886,7 @@ fn exports_and_imports_native_redb_backup() {
     let source_dir = unique_temp_dir("backup-source");
     let target_dir = unique_temp_dir("backup-target");
     let backup_dir = unique_temp_dir("backup-output");
-    let backup_path = backup_dir.join("nyaterm.redb");
+    let backup_path = backup_dir.join("zzclawterm.redb");
     let source_store = ConnectionStore::open(&source_dir).expect("source store");
     let config = SessionsConfig {
         custom_icons: Vec::new(),
@@ -975,7 +975,7 @@ fn exports_and_imports_portable_snapshot() {
     let source_dir = unique_temp_dir("portable-source");
     let target_dir = unique_temp_dir("portable-target");
     let snapshot_dir = unique_temp_dir("portable-output");
-    let snapshot_path = snapshot_dir.join("nyaterm.nya");
+    let snapshot_path = snapshot_dir.join("zzclawterm.nya");
 
     let source_store = ConnectionStore::open(&source_dir).expect("source store");
     source_store
@@ -1270,7 +1270,7 @@ fn sync_snapshot_preserves_local_secrets_history_device_settings_and_unknown_fie
 
 #[test]
 fn prepared_import_rejects_non_files_oversize_cancelled_and_corrupt_sources() {
-    let dir = TestTempDir::new("nyaterm-import-read");
+    let dir = TestTempDir::new("zzclawterm-import-read");
     std::fs::create_dir_all(dir.path()).unwrap();
     let path = dir.path().join("backup.nya");
     let read = |path, cancelled| {
@@ -1304,7 +1304,7 @@ fn encrypted_portable_snapshot_requires_master_password() {
     let target_dir = unique_temp_dir("portable-encrypted-target");
     let wrong_target_dir = unique_temp_dir("portable-encrypted-wrong-target");
     let snapshot_dir = unique_temp_dir("portable-encrypted-output");
-    let snapshot_path = snapshot_dir.join("nyaterm.nya");
+    let snapshot_path = snapshot_dir.join("zzclawterm.nya");
 
     let source_store = ConnectionStore::open(&source_dir).expect("source store");
     source_store
@@ -1478,7 +1478,7 @@ fn backup_import_disables_sync_only_when_the_target_has_no_master_password() {
             (Some(BACKUP_PASSWORD), false),
             (Some(BACKUP_PASSWORD), true),
         ] {
-            let source_dir = TestTempDir::new("nyaterm-import-sync-source");
+            let source_dir = TestTempDir::new("zzclawterm-import-sync-source");
             let source = ConnectionStore::open(source_dir.path()).unwrap();
             source.save_master_password(source_password).unwrap();
             let mut cloud = CloudSyncSettings {
@@ -1538,7 +1538,7 @@ fn backup_import_disables_sync_only_when_the_target_has_no_master_password() {
             }
 
             for target_password in [None, Some("fixture-target-password")] {
-                let target_dir = TestTempDir::new("nyaterm-import-sync-target");
+                let target_dir = TestTempDir::new("zzclawterm-import-sync-target");
                 let target = ConnectionStore::open(target_dir.path()).unwrap();
                 target.save_master_password(target_password).unwrap();
                 target
@@ -1574,7 +1574,7 @@ fn backup_import_normalizes_legacy_sync_without_overriding_embedded_settings() {
     for embedded_enabled in [None, Some(false), Some(true)] {
         for legacy_enabled in [None, Some(false), Some(true)] {
             for target_password in [None, Some("fixture-target-password")] {
-                let source_dir = TestTempDir::new("nyaterm-import-sync-doc-source");
+                let source_dir = TestTempDir::new("zzclawterm-import-sync-doc-source");
                 let source = ConnectionStore::open(source_dir.path()).unwrap();
                 let mut settings = source.load_settings_value().unwrap();
                 settings.as_object_mut().unwrap().remove("cloud_sync");
@@ -1588,7 +1588,7 @@ fn backup_import_normalizes_legacy_sync_without_overriding_embedded_settings() {
                     .build_raw_portable_snapshot(PortableSnapshotKind::Backup, "source", "2.0.4")
                     .unwrap();
                 snapshot.recalculate_hash().unwrap();
-                let target_dir = TestTempDir::new("nyaterm-import-sync-doc-target");
+                let target_dir = TestTempDir::new("zzclawterm-import-sync-doc-target");
                 let target = ConnectionStore::open(target_dir.path()).unwrap();
                 target.save_master_password(target_password).unwrap();
                 let mut legacy = legacy_enabled
@@ -1660,7 +1660,7 @@ fn legacy_tauri_snapshot_reencrypts_settings_and_rewraps_master_key() {
         .save_cloud_sync_settings(cloud)
         .expect("save source cloud settings");
     source
-        .save_password(nyaterm_core::SavedPassword {
+        .save_password(zzclawterm_core::SavedPassword {
             sort_order: 0,
             id: "legacy-account".to_string(),
             name: "Legacy account".to_string(),
@@ -1676,7 +1676,7 @@ fn legacy_tauri_snapshot_reencrypts_settings_and_rewraps_master_key() {
         .expect("source master key exists");
     let mut snapshot = source
         .build_raw_portable_snapshot(
-            nyaterm_core::PortableSnapshotKind::Backup,
+            zzclawterm_core::PortableSnapshotKind::Backup,
             "legacy-device",
             "1.2.10",
         )
@@ -1784,7 +1784,7 @@ fn legacy_tauri_cloud_pull_excludes_vault_data_and_preserves_local_master_passwo
         .save_master_password(Some("shared-cloud-password"))
         .expect("source master password");
     source
-        .save_password(nyaterm_core::SavedPassword {
+        .save_password(zzclawterm_core::SavedPassword {
             sort_order: 0,
             id: "legacy-secret".into(),
             name: "Legacy".into(),
@@ -1827,7 +1827,7 @@ fn current_gpui_cloud_pull_preserves_local_master_password_without_importing_vau
         .save_master_password(Some("source-password"))
         .expect("source master password");
     source
-        .save_password(nyaterm_core::SavedPassword {
+        .save_password(zzclawterm_core::SavedPassword {
             sort_order: 0,
             id: "shared-account".into(),
             name: "Shared".into(),
@@ -1875,7 +1875,7 @@ fn cloud_pull_preserves_device_secret_ciphertext_across_restart_and_second_sync(
                     .save_master_password(Some("shared-password"))
                     .unwrap();
                 source
-                    .save_password(nyaterm_core::SavedPassword {
+                    .save_password(zzclawterm_core::SavedPassword {
                         id: "synced-account".into(),
                         password: Some("synced-value".into()),
                         name: "Synced account".into(),
@@ -2070,7 +2070,7 @@ fn cloud_pull_rejects_invalid_local_secrets_without_overwriting_database() {
 #[test]
 fn cloud_pull_store_worker_flushes_and_reopens_with_local_provider_secrets() {
     use crate::runtime::{FlushBarrier, LoadBootstrap, StoreConfig, StoreRuntime};
-    use nyaterm_core::{CloudLocalStore, LocalCloudSyncOptions};
+    use zzclawterm_core::{CloudLocalStore, LocalCloudSyncOptions};
 
     let source_dir = unique_temp_dir("worker-cloud-source");
     let target_dir = unique_temp_dir("worker-cloud-target");
@@ -2098,7 +2098,7 @@ fn cloud_pull_store_worker_flushes_and_reopens_with_local_provider_secrets() {
         config_dir: target_dir.to_path_buf(),
         portable_key_path: None,
         remote_dir: source_dir.to_path_buf(),
-        remote_root: "nyaterm".into(),
+        remote_root: "zzclawterm".into(),
         device_id: "target".into(),
         app_version: "2.0.0".into(),
         master_password: "shared-password".into(),
@@ -2259,7 +2259,7 @@ fn encrypted_backup_opens_with_its_own_password_without_a_source_master_password
         "host": "server.example", "port": 22, "username": "root"
     }))
     .unwrap();
-    saved.auth = Some(nyaterm_core::ConnectionAuth {
+    saved.auth = Some(zzclawterm_core::ConnectionAuth {
         mode: "password".into(),
         password: Some("fixture-backup-password".into()),
         ..Default::default()
@@ -3380,7 +3380,7 @@ fn save_appearance_theme_and_contrast_roundtrip() {
 
 #[test]
 fn window_material_defaults_ignore_legacy_preferences_and_preserve_unknown_fields() {
-    use nyaterm_core::models::window_material::WindowMaterial;
+    use zzclawterm_core::models::window_material::WindowMaterial;
 
     let dir = unique_temp_dir("window-material-compatibility");
     let store = ConnectionStore::open(&dir).expect("store");
@@ -3432,8 +3432,8 @@ fn window_material_defaults_ignore_legacy_preferences_and_preserve_unknown_field
 
 #[test]
 fn native_window_material_is_restored_from_backup_and_preserved_during_sync() {
-    use nyaterm_core::models::window_material::WindowMaterial;
-    use nyaterm_core::portable_snapshot::PortableSnapshotKind;
+    use zzclawterm_core::models::window_material::WindowMaterial;
+    use zzclawterm_core::portable_snapshot::PortableSnapshotKind;
     let dir = unique_temp_dir("native-material-snapshots");
     let store = ConnectionStore::open(&dir).unwrap();
     let mut settings = store.load_app_settings_summary().unwrap();
@@ -3470,7 +3470,7 @@ fn native_window_material_is_restored_from_backup_and_preserved_during_sync() {
 
 #[test]
 fn window_decorations_default_and_roundtrip_without_discarding_future_data() {
-    use nyaterm_core::models::window_decoration::WindowDecoration;
+    use zzclawterm_core::models::window_decoration::WindowDecoration;
 
     let dir = unique_temp_dir("window-decorations-compatibility");
     let store = ConnectionStore::open(&dir).unwrap();
@@ -3507,8 +3507,8 @@ fn window_decorations_default_and_roundtrip_without_discarding_future_data() {
 
 #[test]
 fn window_decorations_restore_from_backups_and_remain_local_during_sync() {
-    use nyaterm_core::models::window_decoration::WindowDecoration;
-    use nyaterm_core::portable_snapshot::PortableSnapshotKind;
+    use zzclawterm_core::models::window_decoration::WindowDecoration;
+    use zzclawterm_core::portable_snapshot::PortableSnapshotKind;
 
     let dir = unique_temp_dir("window-decorations-snapshots");
     let store = ConnectionStore::open(&dir).unwrap();
@@ -3661,7 +3661,7 @@ fn save_general_and_diagnostics_settings_roundtrip() {
     let dir = unique_temp_dir("settings-general-diag");
     let store = ConnectionStore::open(&dir).expect("store");
     let mut summary = store.load_app_settings_summary().expect("load");
-    summary.startup_mode = nyaterm_core::models::startup::StartupMode::LastSession;
+    summary.startup_mode = zzclawterm_core::models::startup::StartupMode::LastSession;
     summary.startup_restore_window_layout = false;
     summary.minimize_to_tray = true;
     summary.launch_at_login = true;
@@ -3725,7 +3725,7 @@ fn save_general_and_diagnostics_settings_roundtrip() {
         .expect("save clamped diagnostics");
     assert_eq!(
         saved.diagnostics_log_shard_bytes,
-        nyaterm_core::diagnostics::MIN_LOG_SHARD_BYTES
+        zzclawterm_core::diagnostics::MIN_LOG_SHARD_BYTES
     );
 
     std::fs::remove_dir_all(dir).ok();
@@ -4336,7 +4336,7 @@ fn app_settings_summary_reads_and_updates_host_key_policy() {
             "resume_broken_transfer": false
         },
         "recording": {
-            "base_path": "/tmp/nyaterm-recordings",
+            "base_path": "/tmp/zzclawterm-recordings",
             "auto_start": true,
             "default_mode": "raw",
             "path_template": "{session}/{yyyy}-{MM}-{dd}.raw.log",
@@ -4444,7 +4444,7 @@ fn app_settings_summary_reads_and_updates_host_key_policy() {
     assert!(!summary.terminal_zebra_stripes_by_row);
     assert_eq!(
         summary.ui_file_manager,
-        nyaterm_core::FileManagerUiSettings::default()
+        zzclawterm_core::FileManagerUiSettings::default()
     );
     assert_eq!(summary.ui_remote_stats_interval, 9);
     // Documents written before the logged-in users reading keep it hidden.
@@ -4458,7 +4458,7 @@ fn app_settings_summary_reads_and_updates_host_key_policy() {
     assert_eq!(summary.ui_quick_cmd_selected_category, "all");
     assert_eq!(
         summary.ui_file_explorer_view_mode,
-        nyaterm_core::TransferBrowserViewMode::Tree
+        zzclawterm_core::TransferBrowserViewMode::Tree
     );
     assert!(!summary.ui_file_explorer_show_hidden_files);
     assert_eq!(
@@ -4526,7 +4526,7 @@ fn app_settings_summary_reads_and_updates_host_key_policy() {
     assert_eq!(summary.transfer_default_file_permissions, "664");
     assert!(!summary.transfer_preserve_timestamps);
     assert!(!summary.transfer_resume_broken_transfer);
-    assert_eq!(summary.recording_path, "/tmp/nyaterm-recordings");
+    assert_eq!(summary.recording_path, "/tmp/zzclawterm-recordings");
     assert!(summary.recording_auto_start);
     assert_eq!(summary.recording_default_mode, RecordingMode::Raw);
     assert_eq!(
@@ -4550,7 +4550,7 @@ fn app_settings_summary_reads_and_updates_host_key_policy() {
     assert_eq!(summary.diagnostics_retention_days, 3);
     assert_eq!(
         summary.diagnostics_log_shard_bytes,
-        nyaterm_core::diagnostics::DEFAULT_LOG_SHARD_BYTES,
+        zzclawterm_core::diagnostics::DEFAULT_LOG_SHARD_BYTES,
         "legacy documents without diagnostics.shard_bytes keep the 10 MiB default"
     );
     assert!(summary.startup_mode.restores_last_session());
@@ -4702,7 +4702,7 @@ fn app_settings_summary_reads_and_updates_host_key_policy() {
     );
 
     let mut favorite_update = summary.clone();
-    favorite_update.ui_file_explorer_view_mode = nyaterm_core::TransferBrowserViewMode::List;
+    favorite_update.ui_file_explorer_view_mode = zzclawterm_core::TransferBrowserViewMode::List;
     favorite_update.ui_file_explorer_show_hidden_files = true;
     favorite_update.ui_file_explorer_auto_sync_cwd_connection_ids = vec![
         "conn-3".to_string(),
@@ -4731,7 +4731,7 @@ fn app_settings_summary_reads_and_updates_host_key_policy() {
     assert!(updated.ui_file_explorer_show_hidden_files);
     assert_eq!(
         updated.ui_file_explorer_view_mode,
-        nyaterm_core::TransferBrowserViewMode::List
+        zzclawterm_core::TransferBrowserViewMode::List
     );
     assert_eq!(
         updated
@@ -4782,8 +4782,8 @@ fn app_settings_summary_reads_and_updates_host_key_policy() {
     file_manager_update.ui_file_manager.open = true;
     file_manager_update.ui_file_manager.split_percent = 40;
     file_manager_update.ui_file_manager.left.path = "/tmp/left".to_string();
-    file_manager_update.ui_file_manager.right = nyaterm_core::FileManagerPaneRestore {
-        source: nyaterm_core::FileManagerSourceRestore::Connection {
+    file_manager_update.ui_file_manager.right = zzclawterm_core::FileManagerPaneRestore {
+        source: zzclawterm_core::FileManagerSourceRestore::Connection {
             id: "conn-1".to_string(),
         },
         path: "/var".to_string(),
@@ -4797,8 +4797,8 @@ fn app_settings_summary_reads_and_updates_host_key_policy() {
     assert_eq!(updated.ui_file_manager.left.path, "/tmp/left");
     assert_eq!(
         updated.ui_file_manager.right,
-        nyaterm_core::FileManagerPaneRestore {
-            source: nyaterm_core::FileManagerSourceRestore::Connection {
+        zzclawterm_core::FileManagerPaneRestore {
+            source: zzclawterm_core::FileManagerSourceRestore::Connection {
                 id: "conn-1".to_string(),
             },
             path: "/var".to_string(),
@@ -5038,7 +5038,7 @@ fn app_settings_summary_reads_and_updates_host_key_policy() {
     assert_eq!(normalized.host_key_policy, "prompt");
 
     let mut recording_update = normalized.clone();
-    recording_update.recording_path = "/var/log/nyaterm".to_string();
+    recording_update.recording_path = "/var/log/zzclawterm".to_string();
     recording_update.recording_auto_start = false;
     recording_update.recording_default_mode = RecordingMode::Raw;
     recording_update.recording_path_template = "{host}/{session}.raw.log".to_string();
@@ -5053,7 +5053,7 @@ fn app_settings_summary_reads_and_updates_host_key_policy() {
     let saved_recording = store
         .save_recording_settings(&recording_update)
         .expect("save recording settings");
-    assert_eq!(saved_recording.recording_path, "/var/log/nyaterm");
+    assert_eq!(saved_recording.recording_path, "/var/log/zzclawterm");
     assert!(!saved_recording.recording_auto_start);
     assert_eq!(saved_recording.recording_default_mode, RecordingMode::Raw);
     assert_eq!(
@@ -5082,7 +5082,7 @@ fn app_settings_summary_reads_and_updates_host_key_policy() {
         .expect("stored recording settings");
     assert_eq!(
         json_path(&stored, &["recording", "base_path"]).and_then(|value| value.as_str()),
-        Some("/var/log/nyaterm")
+        Some("/var/log/zzclawterm")
     );
     assert_eq!(
         json_path(&stored, &["recording", "default_mode"]).and_then(|value| value.as_str()),
@@ -5122,12 +5122,12 @@ fn app_settings_summary_reads_and_updates_host_key_policy() {
 fn workspace_pane_layout_roundtrip() {
     let dir = unique_temp_dir("workspace-pane-layout");
     let store = ConnectionStore::open(&dir).expect("store");
-    let layout = nyaterm_core::models::RestorableWorkspacePaneNode::Split {
+    let layout = zzclawterm_core::models::RestorableWorkspacePaneNode::Split {
         id: "split-1".to_string(),
         direction: "vertical".to_string(),
         ratio: 0.4,
-        first: Box::new(nyaterm_core::models::RestorableWorkspacePaneNode::Leaf { tab_index: 0 }),
-        second: Box::new(nyaterm_core::models::RestorableWorkspacePaneNode::Leaf { tab_index: 1 }),
+        first: Box::new(zzclawterm_core::models::RestorableWorkspacePaneNode::Leaf { tab_index: 0 }),
+        second: Box::new(zzclawterm_core::models::RestorableWorkspacePaneNode::Leaf { tab_index: 1 }),
     };
     store
         .save_workspace_pane_layout(Some(&layout))
@@ -5144,7 +5144,7 @@ fn workspace_pane_layout_roundtrip() {
 
 #[test]
 fn open_tab_pane_root_expands_and_maps_layout() {
-    let tab = nyaterm_core::models::RestorableOpenTab {
+    let tab = zzclawterm_core::models::RestorableOpenTab {
         ssh_runtime_mode: None,
         title: "split".to_string(),
         session_type: "SSH".to_string(),
@@ -5153,16 +5153,16 @@ fn open_tab_pane_root_expands_and_maps_layout() {
         tab_color: Some("#ff0000".to_string()),
         locked: true,
         active_pane_id: None,
-        root: Some(nyaterm_core::models::RestorablePaneNode::Split {
+        root: Some(zzclawterm_core::models::RestorablePaneNode::Split {
             id: "s".to_string(),
             direction: "horizontal".to_string(),
             ratio: 0.4,
-            first: Box::new(nyaterm_core::models::RestorablePaneNode::leaf_session(
+            first: Box::new(zzclawterm_core::models::RestorablePaneNode::leaf_session(
                 "a",
                 "SSH",
                 Some("c1".to_string()),
             )),
-            second: Box::new(nyaterm_core::models::RestorablePaneNode::leaf_session(
+            second: Box::new(zzclawterm_core::models::RestorablePaneNode::leaf_session(
                 "b", "Local", None,
             )),
         }),
@@ -5174,7 +5174,7 @@ fn open_tab_pane_root_expands_and_maps_layout() {
     assert!(sessions.iter().all(|session| session.locked));
     let layout = tab.workspace_pane_layout_from_root(3).expect("layout");
     match layout {
-        nyaterm_core::models::RestorableWorkspacePaneNode::Split {
+        zzclawterm_core::models::RestorableWorkspacePaneNode::Split {
             direction,
             ratio,
             first,
@@ -5185,11 +5185,11 @@ fn open_tab_pane_root_expands_and_maps_layout() {
             assert!((ratio - 0.4).abs() < f64::EPSILON);
             assert_eq!(
                 *first,
-                nyaterm_core::models::RestorableWorkspacePaneNode::Leaf { tab_index: 3 }
+                zzclawterm_core::models::RestorableWorkspacePaneNode::Leaf { tab_index: 3 }
             );
             assert_eq!(
                 *second,
-                nyaterm_core::models::RestorableWorkspacePaneNode::Leaf { tab_index: 4 }
+                zzclawterm_core::models::RestorableWorkspacePaneNode::Leaf { tab_index: 4 }
             );
         }
         _ => panic!("expected split"),
@@ -5201,14 +5201,14 @@ fn open_tabs_roundtrip() {
     let dir = unique_temp_dir("open-tabs");
     let store = ConnectionStore::open(&dir).expect("store");
     let tabs = vec![
-        nyaterm_core::models::RestorableOpenTab::with_leaf_root(
+        zzclawterm_core::models::RestorableOpenTab::with_leaf_root(
             "Local",
             "Local",
             None,
             Some("dev".to_string()),
             Some("#22c55e".to_string()),
         ),
-        nyaterm_core::models::RestorableOpenTab {
+        zzclawterm_core::models::RestorableOpenTab {
             ssh_runtime_mode: None,
             title: "prod".to_string(),
             session_type: "SSH".to_string(),
@@ -5217,16 +5217,16 @@ fn open_tabs_roundtrip() {
             tab_color: None,
             locked: true,
             active_pane_id: None,
-            root: Some(nyaterm_core::models::RestorablePaneNode::Split {
+            root: Some(zzclawterm_core::models::RestorablePaneNode::Split {
                 id: "split-1".to_string(),
                 direction: "vertical".to_string(),
                 ratio: 0.5,
-                first: Box::new(nyaterm_core::models::RestorablePaneNode::leaf_session(
+                first: Box::new(zzclawterm_core::models::RestorablePaneNode::leaf_session(
                     "prod-a",
                     "SSH",
                     Some("conn-1".to_string()),
                 )),
-                second: Box::new(nyaterm_core::models::RestorablePaneNode::leaf_session(
+                second: Box::new(zzclawterm_core::models::RestorablePaneNode::leaf_session(
                     "prod-b",
                     "SSH",
                     Some("conn-1".to_string()),
@@ -5246,7 +5246,7 @@ fn open_tabs_roundtrip() {
 fn open_tabs_preserve_legacy_and_tauri_ssh_modes_in_the_existing_document() {
     let dir = unique_temp_dir("open-tabs-ssh-modes");
     let store = ConnectionStore::open(&dir).unwrap();
-    let tabs: Vec<nyaterm_core::models::RestorableOpenTab> = serde_json::from_value(serde_json::json!([
+    let tabs: Vec<zzclawterm_core::models::RestorableOpenTab> = serde_json::from_value(serde_json::json!([
         {"title":"legacy", "session_type":"SSH", "connection_id":"saved"},
         {"title":"Tauri split", "session_type":"SSH", "ssh_runtime_mode":"standard", "root":{
             "kind":"split", "id":"split", "direction":"vertical", "ratio":0.5,
@@ -5276,14 +5276,14 @@ fn open_tabs_preserve_legacy_and_tauri_ssh_modes_in_the_existing_document() {
 fn terminal_window_layout_roundtrip() {
     let dir = unique_temp_dir("terminal-window-layout");
     let store = ConnectionStore::open(&dir).expect("store");
-    let layout = nyaterm_core::models::RestorableTerminalWindowNode::Split {
+    let layout = zzclawterm_core::models::RestorableTerminalWindowNode::Split {
         direction: "vertical".to_string(),
         ratio: 0.45,
-        first: Box::new(nyaterm_core::models::RestorableTerminalWindowNode::Leaf {
+        first: Box::new(zzclawterm_core::models::RestorableTerminalWindowNode::Leaf {
             tab_indexes: vec![0, 1],
             active_tab_index: Some(0),
         }),
-        second: Box::new(nyaterm_core::models::RestorableTerminalWindowNode::Leaf {
+        second: Box::new(zzclawterm_core::models::RestorableTerminalWindowNode::Leaf {
             tab_indexes: vec![2],
             active_tab_index: Some(2),
         }),
@@ -5315,7 +5315,7 @@ fn workspace_startup_restore_distinguishes_default_from_saved_and_legacy_workspa
     assert_eq!(store.load_settings_value().unwrap(), before);
 
     store
-        .save_device_window_manifest(&nyaterm_core::DeviceWindowManifest::empty())
+        .save_device_window_manifest(&zzclawterm_core::DeviceWindowManifest::empty())
         .unwrap();
     assert!(
         store
@@ -5381,10 +5381,10 @@ fn workspace_startup_restore_preserves_window_only_history_and_rejects_corruptio
             .is_default_workspace
     );
     assert_eq!(store.load_main_window_state().unwrap(), Some(state.clone()));
-    let id = nyaterm_core::WorkspaceId::legacy();
-    let mut device = nyaterm_core::DeviceWindowManifest::empty();
+    let id = zzclawterm_core::WorkspaceId::legacy();
+    let mut device = zzclawterm_core::DeviceWindowManifest::empty();
     device.window_order.push(id);
-    device.windows.push(nyaterm_core::DeviceWindowState {
+    device.windows.push(zzclawterm_core::DeviceWindowState {
         workspace_id: id,
         window: state,
         extra: Default::default(),
@@ -5412,7 +5412,7 @@ fn legacy_workspace_fields_migrate_and_new_manifest_dual_writes_recent_workspace
     let dir = unique_temp_dir("workspace-manifest-migration");
     let store = ConnectionStore::open(&dir).expect("store");
     let legacy_tab =
-        nyaterm_core::RestorableOpenTab::with_leaf_root("legacy", "Local", None, None, None);
+        zzclawterm_core::RestorableOpenTab::with_leaf_root("legacy", "Local", None, None, None);
     store
         .save_open_tabs(std::slice::from_ref(&legacy_tab))
         .unwrap();
@@ -5421,14 +5421,14 @@ fn legacy_workspace_fields_migrate_and_new_manifest_dual_writes_recent_workspace
     assert_eq!(migrated.workspaces.len(), 1);
     assert_eq!(
         migrated.workspaces[0].id,
-        nyaterm_core::WorkspaceId::legacy()
+        zzclawterm_core::WorkspaceId::legacy()
     );
     assert_eq!(migrated.workspaces[0].sessions.open_tabs, vec![legacy_tab]);
 
     let first_id = migrated.workspaces[0].id;
-    let second_id = nyaterm_core::WorkspaceId::new();
-    let mut second = nyaterm_core::WorkspaceRestoreState::empty(second_id);
-    let recent_tab = nyaterm_core::RestorableOpenTab::with_leaf_root(
+    let second_id = zzclawterm_core::WorkspaceId::new();
+    let mut second = zzclawterm_core::WorkspaceRestoreState::empty(second_id);
+    let recent_tab = zzclawterm_core::RestorableOpenTab::with_leaf_root(
         "recent",
         "SSH",
         Some("connection-2".to_string()),
@@ -5448,8 +5448,8 @@ fn legacy_workspace_fields_migrate_and_new_manifest_dual_writes_recent_workspace
         .ui
         .panel_stack_sizes
         .insert("left:fileExplorer".to_string(), 600);
-    let manifest = nyaterm_core::WorkspaceRestoreManifest {
-        version: nyaterm_core::WORKSPACE_RESTORE_MANIFEST_VERSION,
+    let manifest = zzclawterm_core::WorkspaceRestoreManifest {
+        version: zzclawterm_core::WORKSPACE_RESTORE_MANIFEST_VERSION,
         workspaces: vec![migrated.workspaces[0].clone(), second],
         most_recent_workspace_id: Some(second_id),
         extra: Default::default(),
@@ -5467,8 +5467,8 @@ fn legacy_workspace_fields_migrate_and_new_manifest_dual_writes_recent_workspace
 fn device_window_manifest_roundtrips_and_projects_recent_window_to_legacy_key() {
     let dir = unique_temp_dir("device-window-manifest");
     let store = ConnectionStore::open(&dir).expect("store");
-    let first_id = nyaterm_core::WorkspaceId::new();
-    let second_id = nyaterm_core::WorkspaceId::new();
+    let first_id = zzclawterm_core::WorkspaceId::new();
+    let second_id = zzclawterm_core::WorkspaceId::new();
     let first = MainWindowState::new(
         None,
         MainWindowBounds {
@@ -5489,15 +5489,15 @@ fn device_window_manifest_roundtrips_and_projects_recent_window_to_legacy_key() 
         },
         true,
     );
-    let manifest = nyaterm_core::DeviceWindowManifest {
-        version: nyaterm_core::DEVICE_WINDOW_MANIFEST_VERSION,
+    let manifest = zzclawterm_core::DeviceWindowManifest {
+        version: zzclawterm_core::DEVICE_WINDOW_MANIFEST_VERSION,
         windows: vec![
-            nyaterm_core::DeviceWindowState {
+            zzclawterm_core::DeviceWindowState {
                 workspace_id: first_id,
                 window: first,
                 extra: Default::default(),
             },
-            nyaterm_core::DeviceWindowState {
+            zzclawterm_core::DeviceWindowState {
                 workspace_id: second_id,
                 window: second.clone(),
                 extra: Default::default(),
@@ -5519,7 +5519,7 @@ fn device_window_manifest_roundtrips_and_projects_recent_window_to_legacy_key() 
 
 #[test]
 fn restore_manifests_rollback_every_document_on_failure() {
-    use nyaterm_core::{
+    use zzclawterm_core::{
         DeviceWindowManifest, DeviceWindowState, WorkspaceId, WorkspaceRestoreManifest,
         WorkspaceRestoreState,
     };
@@ -5550,7 +5550,7 @@ fn restore_manifests_rollback_every_document_on_failure() {
     );
     let old_workspace = WorkspaceRestoreManifest::single(WorkspaceRestoreState::empty(first_id));
     let old_device = DeviceWindowManifest {
-        version: nyaterm_core::DEVICE_WINDOW_MANIFEST_VERSION,
+        version: zzclawterm_core::DEVICE_WINDOW_MANIFEST_VERSION,
         windows: vec![DeviceWindowState {
             workspace_id: first_id,
             window: first_window.clone(),
@@ -5771,7 +5771,7 @@ fn empty_existing_portable_key_is_rejected() {
     assert!(matches!(
         result,
         Err(StorageError::Crypto(
-            nyaterm_core::CredentialCryptoError::EmptyPortableKey(path)
+            zzclawterm_core::CredentialCryptoError::EmptyPortableKey(path)
         )) if path == key_path
     ));
     std::fs::remove_dir_all(dir).ok();
@@ -5789,7 +5789,7 @@ fn invalid_utf8_portable_key_is_not_replaced() {
     assert!(matches!(
         result,
         Err(StorageError::Crypto(
-            nyaterm_core::CredentialCryptoError::ReadPortableKey { path, .. }
+            zzclawterm_core::CredentialCryptoError::ReadPortableKey { path, .. }
         )) if path == key_path
     ));
     assert_eq!(std::fs::read(&key_path).unwrap(), invalid);
@@ -6102,7 +6102,7 @@ fn cloud_sync_state_round_trips_and_reads_legacy_doc() {
 #[test]
 fn provider_round_trip_resets_only_the_legacy_receipt_and_preserves_extensions() {
     for legacy in [false, true] {
-        let dir = TestTempDir::new("nyaterm-cloud-provider-receipt");
+        let dir = TestTempDir::new("zzclawterm-cloud-provider-receipt");
         let store = ConnectionStore::open(dir.path()).unwrap();
         let mut settings = store.load_cloud_sync_settings().unwrap();
         settings.provider = "webdav".into();
@@ -6180,7 +6180,7 @@ fn provider_round_trip_resets_only_the_legacy_receipt_and_preserves_extensions()
 
 #[test]
 fn invalid_legacy_receipt_prevents_a_partial_provider_save() {
-    let dir = TestTempDir::new("nyaterm-cloud-provider-invalid-receipt");
+    let dir = TestTempDir::new("zzclawterm-cloud-provider-invalid-receipt");
     let store = ConnectionStore::open(dir.path()).unwrap();
     let before = store.load_cloud_sync_settings().unwrap();
     store
@@ -6231,7 +6231,7 @@ fn translation_settings_read_legacy_plaintext_and_encrypt_on_save() {
     assert_eq!(loaded.youdao_app_key, "youdao-secret");
 
     let mut update = loaded.clone();
-    update.deepl_api_key = nyaterm_core::MASKED_SECRET_VALUE.to_string().into();
+    update.deepl_api_key = zzclawterm_core::MASKED_SECRET_VALUE.to_string().into();
     update.baidu_app_key.expose_secret_mut().clear();
     update.ali_app_key = "ali-replacement".to_string().into();
     let saved = store
@@ -6356,7 +6356,7 @@ fn cloud_sync_settings_migrate_legacy_doc_on_save_without_losing_unknown_fields(
         loaded.webdav.password.as_deref(),
         Some("synthetic-legacy-secret")
     );
-    loaded.webdav.password = Some(nyaterm_core::MASKED_SECRET_VALUE.into());
+    loaded.webdav.password = Some(zzclawterm_core::MASKED_SECRET_VALUE.into());
     loaded.device_name = "gpui-device".to_string();
     let saved = store
         .save_cloud_sync_settings(loaded)
@@ -6492,7 +6492,7 @@ fn cloud_sync_settings_encrypt_and_merge_masked_provider_secrets() {
     assert_eq!(loaded, settings);
 
     let mut masked_update = loaded.clone();
-    masked_update.webdav.password = Some(nyaterm_core::MASKED_SECRET_VALUE.to_string().into());
+    masked_update.webdav.password = Some(zzclawterm_core::MASKED_SECRET_VALUE.to_string().into());
     masked_update.s3.secret_access_key = Some(String::new().into());
     masked_update.github_gist.access_token = Some("replacement-token".to_string().into());
     let merged = store
@@ -6525,7 +6525,7 @@ fn ai_headers_without_api_key_encrypt_roundtrip_and_reject_invalid_updates() {
     let dir = unique_temp_dir("ai-header-only");
     let store = ConnectionStore::open(&dir).unwrap();
     let mut settings = AiSettings::default();
-    settings.provider_credentials[0].extra_headers = vec![nyaterm_core::AiHttpHeader {
+    settings.provider_credentials[0].extra_headers = vec![zzclawterm_core::AiHttpHeader {
         id: "header-fixture".into(),
         name: "Authorization".into(),
         value: "Bearer header-only-fixture".into(),
@@ -6541,7 +6541,7 @@ fn ai_headers_without_api_key_encrypt_roundtrip_and_reject_invalid_updates() {
     assert_eq!(store.load_ai_settings().unwrap(), saved);
     assert_eq!(
         store
-            .save_ai_settings(nyaterm_core::mask_ai_settings(saved.clone()))
+            .save_ai_settings(zzclawterm_core::mask_ai_settings(saved.clone()))
             .unwrap(),
         saved
     );
@@ -6613,12 +6613,12 @@ fn repaired_ai_header_ids_preserve_encrypted_values_and_unknown_extensions() {
     let mut settings = AiSettings::default();
     for credential in settings.provider_credentials.iter_mut().take(2) {
         credential.extra_headers = vec![
-            nyaterm_core::AiHttpHeader {
+            zzclawterm_core::AiHttpHeader {
                 id: "first".into(),
                 name: "X-First".into(),
                 value: "first-fixture".into(),
             },
-            nyaterm_core::AiHttpHeader {
+            zzclawterm_core::AiHttpHeader {
                 id: "second".into(),
                 name: "X-Second".into(),
                 value: "second-fixture".into(),
@@ -6642,7 +6642,7 @@ fn repaired_ai_header_ids_preserve_encrypted_values_and_unknown_extensions() {
     store.save_settings_value(&imported).unwrap();
     let loaded = store.load_ai_settings().unwrap();
     let saved = store
-        .save_ai_settings(nyaterm_core::mask_ai_settings(loaded.clone()))
+        .save_ai_settings(zzclawterm_core::mask_ai_settings(loaded.clone()))
         .unwrap();
     assert_eq!(saved, loaded);
     let raw = store.load_settings_value().unwrap();
@@ -6671,7 +6671,7 @@ fn ai_settings_encrypt_and_merge_masked_provider_secrets() {
     let store = ConnectionStore::open(&dir).expect("store");
     let mut settings = AiSettings {
         enabled: true,
-        default_mode: nyaterm_core::AiMode::Agent,
+        default_mode: zzclawterm_core::AiMode::Agent,
         ..AiSettings::default()
     };
     settings.proxy.password = Some("proxy-fixture-key".into());
@@ -6681,7 +6681,7 @@ fn ai_settings_encrypt_and_merge_masked_provider_secrets() {
     settings.provider_credentials[0].api_key = Some("credential-key".to_string().into());
 
     let saved = store.save_ai_settings(settings.clone()).expect("save ai");
-    assert_eq!(saved.default_mode, nyaterm_core::AiMode::Agent);
+    assert_eq!(saved.default_mode, zzclawterm_core::AiMode::Agent);
     assert_eq!(
         saved.provider_profiles[0].api_key.as_deref(),
         Some("profile-key")
@@ -6731,9 +6731,9 @@ fn ai_settings_encrypt_and_merge_masked_provider_secrets() {
         assert_eq!(restore.load_ai_settings().unwrap().proxy, loaded.proxy);
     }
     let mut masked_update = loaded.clone();
-    masked_update.proxy.password = Some(nyaterm_core::MASKED_SECRET_VALUE.into());
+    masked_update.proxy.password = Some(zzclawterm_core::MASKED_SECRET_VALUE.into());
     masked_update.provider_profiles[0].api_key =
-        Some(nyaterm_core::MASKED_SECRET_VALUE.to_string().into());
+        Some(zzclawterm_core::MASKED_SECRET_VALUE.to_string().into());
     masked_update.provider_credentials[0].api_key = Some("replacement-key".to_string().into());
     let merged = store
         .save_ai_settings(masked_update)
@@ -6852,15 +6852,15 @@ fn ai_settings_v6_preserves_unknown_fields_and_drops_explicitly_deprecated_field
     assert_eq!(loaded.schema_version, 8);
     assert_eq!(
         loaded.external_mcp.terminal_display_mode,
-        nyaterm_core::McpTerminalDisplayMode::Inline
+        zzclawterm_core::McpTerminalDisplayMode::Inline
     );
     assert_eq!(
         loaded.external_mcp.terminal_execution_mode,
-        nyaterm_core::ai::mcp_execution::McpTerminalExecutionMode::Auto
+        zzclawterm_core::ai::mcp_execution::McpTerminalExecutionMode::Auto
     );
     loaded.external_mcp.terminal_execution_mode =
-        nyaterm_core::ai::mcp_execution::McpTerminalExecutionMode::Inline;
-    loaded.external_mcp.terminal_display_mode = nyaterm_core::McpTerminalDisplayMode::Silent;
+        zzclawterm_core::ai::mcp_execution::McpTerminalExecutionMode::Inline;
+    loaded.external_mcp.terminal_display_mode = zzclawterm_core::McpTerminalDisplayMode::Silent;
     assert_eq!(
         loaded.provider_profiles[0].base_url.as_deref(),
         Some("http://localhost:11434/")
@@ -6896,11 +6896,11 @@ fn ai_settings_v6_preserves_unknown_fields_and_drops_explicitly_deprecated_field
     let reloaded = store.load_ai_settings().expect("reload settings");
     assert_eq!(
         reloaded.external_mcp.terminal_display_mode,
-        nyaterm_core::McpTerminalDisplayMode::Silent
+        zzclawterm_core::McpTerminalDisplayMode::Silent
     );
     assert_eq!(
         reloaded.external_mcp.terminal_execution_mode,
-        nyaterm_core::ai::mcp_execution::McpTerminalExecutionMode::Inline
+        zzclawterm_core::ai::mcp_execution::McpTerminalExecutionMode::Inline
     );
 
     std::fs::remove_dir_all(dir).ok();
@@ -6932,7 +6932,7 @@ fn quick_commands_round_trip_and_upsert_preserves_created_use_count() {
                 segmented_send: None,
                 raw_send: None,
                 source: Some("ai".to_string()),
-                risk_level: Some(nyaterm_core::RiskLevel::Low),
+                risk_level: Some(zzclawterm_core::RiskLevel::Low),
                 updated_at: None,
                 created_at: Some(111),
                 use_count: Some(7),
@@ -6968,7 +6968,7 @@ fn quick_commands_round_trip_and_upsert_preserves_created_use_count() {
                 segmented_send: None,
                 raw_send: None,
                 source: Some("manual".to_string()),
-                risk_level: Some(nyaterm_core::RiskLevel::Medium),
+                risk_level: Some(zzclawterm_core::RiskLevel::Medium),
                 updated_at: None,
                 created_at: Some(999),
                 use_count: Some(99),
@@ -7040,8 +7040,8 @@ fn quick_command_options_survive_storage_backup_and_sync_with_legacy_commands() 
     let store = ConnectionStore::open(&dir).unwrap();
     assert_eq!(store.load_quick_commands().unwrap(), config);
     for kind in [
-        nyaterm_core::portable_snapshot::PortableSnapshotKind::Backup,
-        nyaterm_core::portable_snapshot::PortableSnapshotKind::Sync,
+        zzclawterm_core::portable_snapshot::PortableSnapshotKind::Backup,
+        zzclawterm_core::portable_snapshot::PortableSnapshotKind::Sync,
     ] {
         let mut snapshot = store
             .build_raw_portable_snapshot(kind, "quick-test", "2.0.1")
@@ -7082,7 +7082,7 @@ fn quick_commands_export_matches_tauri_json_shape() {
             segmented_send: None,
             raw_send: None,
             source: Some("manual".to_string()),
-            risk_level: Some(nyaterm_core::RiskLevel::Low),
+            risk_level: Some(zzclawterm_core::RiskLevel::Low),
             updated_at: Some(222),
             created_at: Some(111),
             use_count: Some(7),
@@ -7112,21 +7112,21 @@ fn quick_commands_export_matches_tauri_json_shape() {
 /// pick per-platform values. The two helpers must stay distinguishable: the test
 /// asserts the device-local value survives a sync apply while this one is restored
 /// from a backup.
-fn synced_agent_endpoint() -> nyaterm_core::SshAgentEndpoint {
+fn synced_agent_endpoint() -> zzclawterm_core::SshAgentEndpoint {
     #[cfg(windows)]
-    return nyaterm_core::SshAgentEndpoint::WindowsOpenSsh;
+    return zzclawterm_core::SshAgentEndpoint::WindowsOpenSsh;
     #[cfg(not(windows))]
-    return nyaterm_core::SshAgentEndpoint::UnixSocket {
+    return zzclawterm_core::SshAgentEndpoint::UnixSocket {
         path: "/run/user/1000/agent.sock".to_string(),
     };
 }
 
 /// Endpoint standing in for a device-local setting that must never be synced away.
-fn device_local_agent_endpoint() -> nyaterm_core::SshAgentEndpoint {
+fn device_local_agent_endpoint() -> zzclawterm_core::SshAgentEndpoint {
     #[cfg(windows)]
-    return nyaterm_core::SshAgentEndpoint::Pageant;
+    return zzclawterm_core::SshAgentEndpoint::Pageant;
     #[cfg(not(windows))]
-    return nyaterm_core::SshAgentEndpoint::UnixSocket {
+    return zzclawterm_core::SshAgentEndpoint::UnixSocket {
         path: "/tmp/device-local-agent.sock".to_string(),
     };
 }
@@ -7191,19 +7191,19 @@ fn sync_snapshot_strips_device_local_ssh_agent_settings() {
         panic!("SSH expected");
     };
     *auth_agent_endpoint = Some(synced_agent_endpoint());
-    *agent_forwarding_config = Some(nyaterm_core::SshAgentForwardingConfig {
+    *agent_forwarding_config = Some(zzclawterm_core::SshAgentForwardingConfig {
         enabled: true,
-        sources: nyaterm_core::SshAgentForwardingSources {
+        sources: zzclawterm_core::SshAgentForwardingSources {
             external_agent: true,
             external_agent_endpoints: vec![synced_agent_endpoint()],
             stored_keys: false,
         },
-        policy: nyaterm_core::SshAgentForwardingPolicy::All,
+        policy: zzclawterm_core::SshAgentForwardingPolicy::All,
     });
     store.replace_sessions(&sessions).expect("save sessions");
 
     let mut snapshot = store
-        .build_raw_portable_snapshot(nyaterm_core::PortableSnapshotKind::Sync, "device", "test")
+        .build_raw_portable_snapshot(zzclawterm_core::PortableSnapshotKind::Sync, "device", "test")
         .expect("build sync snapshot");
     snapshot.recalculate_hash().expect("hash sync snapshot");
     let portable: SessionsConfig =
@@ -7219,12 +7219,12 @@ fn sync_snapshot_strips_device_local_ssh_agent_settings() {
     };
     assert_eq!(
         auth_agent_endpoint,
-        &Some(nyaterm_core::SshAgentEndpoint::Auto)
+        &Some(zzclawterm_core::SshAgentEndpoint::Auto)
     );
     assert!(agent_forwarding_config.is_none());
 
     let mut backup = store
-        .build_raw_portable_snapshot(nyaterm_core::PortableSnapshotKind::Backup, "device", "test")
+        .build_raw_portable_snapshot(zzclawterm_core::PortableSnapshotKind::Backup, "device", "test")
         .expect("build backup snapshot");
     backup.recalculate_hash().expect("hash backup snapshot");
     let ConnectionType::Ssh {
@@ -7236,7 +7236,7 @@ fn sync_snapshot_strips_device_local_ssh_agent_settings() {
         panic!("SSH expected");
     };
     *auth_agent_endpoint = Some(device_local_agent_endpoint());
-    *agent_forwarding_config = Some(nyaterm_core::SshAgentForwardingConfig::default());
+    *agent_forwarding_config = Some(zzclawterm_core::SshAgentForwardingConfig::default());
     store
         .replace_sessions(&sessions)
         .expect("replace local Agent settings");
@@ -7256,7 +7256,7 @@ fn sync_snapshot_strips_device_local_ssh_agent_settings() {
     assert_eq!(auth_agent_endpoint, Some(device_local_agent_endpoint()));
     assert_eq!(
         agent_forwarding_config,
-        Some(nyaterm_core::SshAgentForwardingConfig::default())
+        Some(zzclawterm_core::SshAgentForwardingConfig::default())
     );
 
     store
@@ -7597,7 +7597,7 @@ fn invalid_visibility_import_and_open_leave_original_documents_intact() {
 }
 
 pub(super) fn unique_temp_dir(name: &str) -> TestTempDir {
-    TestTempDir::new(&format!("nyaterm-core-{name}"))
+    TestTempDir::new(&format!("zzclawterm-core-{name}"))
 }
 
 fn encrypt_for_test(plaintext: &[u8], key: &Key<Aes256Gcm>) -> String {
@@ -7617,7 +7617,7 @@ fn test_key(seed: u8) -> Key<Aes256Gcm> {
 #[allow(deprecated)]
 fn home_wrapping_key() -> Key<Aes256Gcm> {
     let mut hasher = Sha256::new();
-    hasher.update(b"nyaterm-key-wrap-v1:");
+    hasher.update(b"zzclawterm-key-wrap-v1:");
     hasher.update(dirs::home_dir().expect("home").to_string_lossy().as_bytes());
     *Key::<Aes256Gcm>::from_slice(&hasher.finalize())
 }
@@ -7628,7 +7628,7 @@ fn portable_snapshot_preserves_notes_and_unknown_entities_after_apply() {
     let store = ConnectionStore::open(&dir).expect("store");
     let mut incoming = store
         .build_raw_portable_snapshot(
-            nyaterm_core::PortableSnapshotKind::Backup,
+            zzclawterm_core::PortableSnapshotKind::Backup,
             "tauri-device",
             "tauri-test",
         )
@@ -7675,7 +7675,7 @@ fn portable_snapshot_preserves_notes_and_unknown_entities_after_apply() {
 
     let mut rebuilt = store
         .build_raw_portable_snapshot(
-            nyaterm_core::PortableSnapshotKind::Backup,
+            zzclawterm_core::PortableSnapshotKind::Backup,
             "gpui-device",
             "gpui-test",
         )
@@ -7689,7 +7689,7 @@ fn portable_snapshot_preserves_notes_and_unknown_entities_after_apply() {
         Some(future)
     );
     rebuilt.recalculate_hash().expect("rebuilt hash");
-    nyaterm_core::portable_snapshot::validate_raw_snapshot(&rebuilt)
+    zzclawterm_core::portable_snapshot::validate_raw_snapshot(&rebuilt)
         .expect("rebuilt snapshot is valid");
 
     std::fs::remove_dir_all(dir).ok();
@@ -7701,7 +7701,7 @@ fn portable_snapshot_rejects_tampered_unknown_entity_before_writing() {
     let store = ConnectionStore::open(&dir).expect("store");
     let mut snapshot = store
         .build_raw_portable_snapshot(
-            nyaterm_core::PortableSnapshotKind::Backup,
+            zzclawterm_core::PortableSnapshotKind::Backup,
             "source-device",
             "source-version",
         )
@@ -7724,7 +7724,7 @@ fn portable_snapshot_rejects_tampered_unknown_entity_before_writing() {
         .expect_err("tampered opaque entity must be rejected");
     assert!(matches!(
         error,
-        StorageError::PortableSnapshot(nyaterm_core::PortableSnapshotError::EntitiesHashMismatch)
+        StorageError::PortableSnapshot(zzclawterm_core::PortableSnapshotError::EntitiesHashMismatch)
     ));
     assert_eq!(
         store
@@ -8292,7 +8292,7 @@ fn portable_snapshot_restore_encrypts_connection_inline_password() {
     });
     source.save_connection(&connection).expect("save source");
     let mut snapshot = source
-        .build_raw_portable_snapshot(nyaterm_core::PortableSnapshotKind::Backup, "device", "test")
+        .build_raw_portable_snapshot(zzclawterm_core::PortableSnapshotKind::Backup, "device", "test")
         .expect("build snapshot");
     snapshot.recalculate_hash().expect("hash snapshot");
 
@@ -8771,11 +8771,11 @@ fn portable_snapshot_excludes_and_preserves_device_local_main_window_state() {
             true,
         ))
         .expect("save source window state");
-    let workspace_id = nyaterm_core::WorkspaceId::new();
+    let workspace_id = zzclawterm_core::WorkspaceId::new();
     source
-        .save_device_window_manifest(&nyaterm_core::DeviceWindowManifest {
-            version: nyaterm_core::DEVICE_WINDOW_MANIFEST_VERSION,
-            windows: vec![nyaterm_core::DeviceWindowState {
+        .save_device_window_manifest(&zzclawterm_core::DeviceWindowManifest {
+            version: zzclawterm_core::DEVICE_WINDOW_MANIFEST_VERSION,
+            windows: vec![zzclawterm_core::DeviceWindowState {
                 workspace_id,
                 window: MainWindowState::new(
                     None,
@@ -8796,7 +8796,7 @@ fn portable_snapshot_excludes_and_preserves_device_local_main_window_state() {
         .expect("save device windows");
     let mut snapshot = source
         .build_raw_portable_snapshot(
-            nyaterm_core::PortableSnapshotKind::Backup,
+            zzclawterm_core::PortableSnapshotKind::Backup,
             "source-device",
             "test",
         )
@@ -8863,7 +8863,7 @@ fn shared_custom_icons_and_pipeline_survive_sessions_replacement() {
         config.custom_icons
     );
     let mut snapshot = store
-        .build_raw_portable_snapshot(nyaterm_core::PortableSnapshotKind::Sync, "fixture", "2.0.0")
+        .build_raw_portable_snapshot(zzclawterm_core::PortableSnapshotKind::Sync, "fixture", "2.0.0")
         .unwrap();
     snapshot.recalculate_hash().unwrap();
     store.apply_raw_portable_snapshot(&snapshot).unwrap();
@@ -8915,7 +8915,7 @@ fn deleting_migrated_shared_icon_clears_legacy_references_without_recreating_it(
 
 #[test]
 fn keyword_engine_round_trips_and_preserves_legacy_and_future_settings() {
-    use nyaterm_core::regex_engine::RegexEnginePolicy;
+    use zzclawterm_core::regex_engine::RegexEnginePolicy;
     let dir = unique_temp_dir("keyword-engine");
     let store = ConnectionStore::open(&dir).unwrap();
     let key = "keyword_highlights_engine_policy";
@@ -8994,7 +8994,7 @@ fn tauri_ai_extensions_follow_account_and_model_ids_through_reorder_delete_and_b
     settings.provider_credentials.reverse();
     settings.models.reverse();
     let saved = store
-        .save_ai_settings(nyaterm_core::mask_ai_settings(settings))
+        .save_ai_settings(zzclawterm_core::mask_ai_settings(settings))
         .unwrap();
     assert_eq!(
         saved.provider_credentials[0].api_key.as_deref(),
@@ -9036,7 +9036,7 @@ fn tauri_ai_extensions_follow_account_and_model_ids_through_reorder_delete_and_b
         .save_master_password(Some("fixture-sync-password"))
         .unwrap();
     let mut snapshot = store
-        .build_raw_portable_snapshot(nyaterm_core::PortableSnapshotKind::Sync, "fixture", "2.0.0")
+        .build_raw_portable_snapshot(zzclawterm_core::PortableSnapshotKind::Sync, "fixture", "2.0.0")
         .unwrap();
     snapshot.recalculate_hash().unwrap();
     let synced = ConnectionStore::open(&sync_dir).unwrap();
@@ -9258,8 +9258,8 @@ fn telnet_keepalive_survives_storage_backup_and_sync_round_trips() {
     };
     assert_connections(&store);
     for kind in [
-        nyaterm_core::portable_snapshot::PortableSnapshotKind::Backup,
-        nyaterm_core::portable_snapshot::PortableSnapshotKind::Sync,
+        zzclawterm_core::portable_snapshot::PortableSnapshotKind::Backup,
+        zzclawterm_core::portable_snapshot::PortableSnapshotKind::Sync,
     ] {
         let mut snapshot = store
             .build_raw_portable_snapshot(kind, "telnet-test", "2.0.0")
@@ -9277,7 +9277,7 @@ fn telnet_keepalive_survives_storage_backup_and_sync_round_trips() {
 
 #[test]
 fn cloud_sync_rotated_credentials_survive_restart_and_reject_stale_accounts() {
-    use nyaterm_core::cloud_sync::credentials::{
+    use zzclawterm_core::cloud_sync::credentials::{
         CloudCredentialUpdate, CredentialUpdateResult, DriveProvider,
     };
     for provider in [
@@ -9503,7 +9503,7 @@ fn terminal_command_rail_settings_preserve_legacy_and_unknown_data() {
 
 #[test]
 fn terminal_wrapping_settings_load_legacy_and_round_trip_without_downgrading_unknown_values() {
-    use nyaterm_core::models::settings::TerminalWrapMode;
+    use zzclawterm_core::models::settings::TerminalWrapMode;
     let dir = unique_temp_dir("terminal-wrapping-settings");
     let store = ConnectionStore::open(&dir).unwrap();
     store
@@ -9592,7 +9592,7 @@ fn line_role_settings_default_and_reopen_without_losing_unknown_fields() {
 
 #[test]
 fn atomic_connection_batch_rolls_back_later_failure_with_secrets_indexes_and_sync() {
-    use nyaterm_core::{SecretString, SshAgentForwardingConfig, SshAgentForwardingPolicy};
+    use zzclawterm_core::{SecretString, SshAgentForwardingConfig, SshAgentForwardingPolicy};
     let dir = unique_temp_dir("atomic-connection-batch");
     let store = ConnectionStore::open(&dir).unwrap();
     let mut first = ssh_connection_for_asset("first");
@@ -9711,7 +9711,7 @@ fn atomic_connection_batch_rejects_missing_references_before_any_write() {
 #[test]
 fn atomic_common_edits_preserve_untouched_unsupported_legacy_agent_values() {
     use super::CONNECTION_PREFIX;
-    use nyaterm_core::{SshAgentForwardingConfig, SshAgentForwardingPolicy};
+    use zzclawterm_core::{SshAgentForwardingConfig, SshAgentForwardingPolicy};
     let dir = unique_temp_dir("atomic-legacy-agent");
     let store = ConnectionStore::open(&dir).unwrap();
     let mut connection = ssh_connection_for_asset("legacy");
@@ -9775,7 +9775,7 @@ fn opening_defers_large_free_space_reclaim_until_maintenance() {
         txn.delete_table(first).unwrap();
         txn.commit().unwrap();
     }
-    let path = dir.path().join("nyaterm.redb");
+    let path = dir.path().join("zzclawterm.redb");
     let before = std::fs::metadata(&path).unwrap().len();
     let mut store = ConnectionStore::open(&dir).unwrap();
     let opened = std::fs::metadata(&path).unwrap().len();
@@ -9795,7 +9795,7 @@ fn failed_maintenance_compaction_keeps_the_store_usable_and_can_be_retried() {
     use redb::{ReadableDatabase, TableDefinition};
     let dir = unique_temp_dir("compaction-failure");
     std::fs::create_dir_all(dir.path()).unwrap();
-    let path = dir.path().join("nyaterm.redb");
+    let path = dir.path().join("zzclawterm.redb");
     let probe: TableDefinition<&str, &[u8]> = TableDefinition::new("compaction_probe");
     let mut store = ConnectionStore::open(&dir).unwrap();
     let txn = store.db.begin_write().unwrap();
@@ -9921,7 +9921,7 @@ fn android_connections_and_inactive_legacy_settings_survive_database_reopen() {
         );
         let mut snapshot = store
             .build_raw_portable_snapshot(
-                nyaterm_core::PortableSnapshotKind::Backup,
+                zzclawterm_core::PortableSnapshotKind::Backup,
                 "fixture",
                 "2.0.4",
             )
@@ -10035,7 +10035,7 @@ fn default_session_settings_survive_backup_restore_with_unknown_protocols() {
     store.save_settings_value(&value).unwrap();
     let mut snapshot = store
         .build_raw_portable_snapshot(
-            nyaterm_core::portable_snapshot::PortableSnapshotKind::Backup,
+            zzclawterm_core::portable_snapshot::PortableSnapshotKind::Backup,
             "defaults-test",
             "2.0.0",
         )
@@ -10056,7 +10056,7 @@ fn default_session_settings_survive_backup_restore_with_unknown_protocols() {
 
 #[test]
 fn default_session_batch_commits_all_protocols_or_preserves_the_entire_catalog() {
-    let root = TestTempDir::new("nyaterm-default-session-batch");
+    let root = TestTempDir::new("zzclawterm-default-session-batch");
     let store = ConnectionStore::open(root.path()).unwrap();
     let ssh = serde_json::json!({"id":"defaults", "name":"", "type":"ssh", "host":"localhost", "port":22, "encoding":"UTF-8", "future":{"version":8}});
     let telnet = serde_json::json!({"id":"defaults", "name":"", "type":"telnet", "host":"localhost", "port":23, "encoding":"UTF-8"});
@@ -10090,7 +10090,7 @@ fn default_session_batch_commits_all_protocols_or_preserves_the_entire_catalog()
 
 #[test]
 fn short_rsa_opt_in_survives_portable_backup_and_clears_after_restore() {
-    let root = nyaterm_core::test_support::TestTempDir::new("nyaterm-short-rsa-backup");
+    let root = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-short-rsa-backup");
     let source = root.join("source");
     let target = root.join("restored");
     let backup = root.join("backup.nya");
@@ -10156,7 +10156,7 @@ fn successfully_repaired_database_is_validated_and_keeps_saved_connections() {
         }
     }
 
-    let root = nyaterm_core::test_support::TestTempDir::new("nyaterm-repaired-database");
+    let root = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-repaired-database");
     let store = ConnectionStore::open(root.path()).unwrap();
     let connection: SavedConnection = serde_json::from_value(serde_json::json!({
         "id":"retained", "name":"retained", "type":"ssh", "host":"example.invalid"
@@ -10166,7 +10166,7 @@ fn successfully_repaired_database_is_validated_and_keeps_saved_connections() {
     // Both committed header slots contain the same user data.
     store.save_connection(&connection).unwrap();
     drop(store);
-    let path = root.join("nyaterm.redb");
+    let path = root.join("zzclawterm.redb");
     // Windows prevents a second file handle from modifying a live redb file.
     // Inject corruption into a shared backend loaded from the real database
     // so every platform exercises check_integrity's repair after opening.
@@ -10214,8 +10214,8 @@ fn quick_command_future_settings_survive_usage_updates_and_backups() {
         source["commands"][0]["future_property"]
     );
     for kind in [
-        nyaterm_core::portable_snapshot::PortableSnapshotKind::Backup,
-        nyaterm_core::portable_snapshot::PortableSnapshotKind::Sync,
+        zzclawterm_core::portable_snapshot::PortableSnapshotKind::Backup,
+        zzclawterm_core::portable_snapshot::PortableSnapshotKind::Sync,
     ] {
         let mut snapshot = store
             .build_raw_portable_snapshot(kind, "future-test", "2.0.6")
@@ -10300,7 +10300,7 @@ fn networktools_settings_default_when_absent() {
     assert!(!settings.tftp.allow_overwrite);
     assert_eq!(
         settings.tftp.port,
-        nyaterm_core::models::networktools::DEFAULT_TFTP_PORT
+        zzclawterm_core::models::networktools::DEFAULT_TFTP_PORT
     );
 }
 
@@ -10336,7 +10336,7 @@ fn unsupported_networktools_documents_are_not_replaced_when_saving_defaults() {
         assert!(
             store
                 .save_networktools_settings(
-                    nyaterm_core::models::networktools::NetworkToolsSettings::default()
+                    zzclawterm_core::models::networktools::NetworkToolsSettings::default()
                 )
                 .is_err()
         );
@@ -10346,7 +10346,7 @@ fn unsupported_networktools_documents_are_not_replaced_when_saving_defaults() {
 
 #[test]
 fn acp_profiles_encrypt_environment_and_preserve_backup_sync_and_future_fields() {
-    use nyaterm_core::ai::external_agents::{AgentEnvironmentVariable, ExternalAgentProfile};
+    use zzclawterm_core::ai::external_agents::{AgentEnvironmentVariable, ExternalAgentProfile};
     let dir = unique_temp_dir("acp-profile-secrets");
     let store = ConnectionStore::open(&dir).unwrap();
     let mut profile = ExternalAgentProfile::new("fixture-agent".into(), "future-strategy");
@@ -10379,7 +10379,7 @@ fn acp_profiles_encrypt_environment_and_preserve_backup_sync_and_future_fields()
     assert_eq!(store.load_ai_settings().unwrap(), saved);
     assert_eq!(
         store
-            .save_ai_settings(nyaterm_core::mask_ai_settings(saved.clone()))
+            .save_ai_settings(zzclawterm_core::mask_ai_settings(saved.clone()))
             .unwrap(),
         saved
     );
@@ -10398,7 +10398,7 @@ fn acp_profiles_encrypt_environment_and_preserve_backup_sync_and_future_fields()
     invalid.external_agents.as_mut().unwrap()[0].environment[0].name = "INVALID=NAME".into();
     assert!(store.save_ai_settings(invalid).is_err());
     assert_eq!(store.load_ai_settings().unwrap(), saved);
-    let mut masked = nyaterm_core::mask_ai_settings(saved.clone());
+    let mut masked = zzclawterm_core::mask_ai_settings(saved.clone());
     masked.external_agents.as_mut().unwrap()[0].environment[0].id = "replacement".into();
     let cleared = store.save_ai_settings(masked).unwrap();
     assert!(
@@ -10507,7 +10507,7 @@ fn keyword_match_options_and_theme_backgrounds_survive_storage_and_native_backup
     let config = {
         let store = ConnectionStore::open(&source_dir).unwrap();
         let mut config = store.load_keyword_highlights().unwrap();
-        config.rules = vec![nyaterm_core::KeywordHighlightRule {
+        config.rules = vec![zzclawterm_core::KeywordHighlightRule {
             id: "custom".into(),
             name: "Custom".into(),
             patterns: vec!["[literal]".into()],
@@ -10530,10 +10530,10 @@ fn keyword_match_options_and_theme_backgrounds_survive_storage_and_native_backup
 
 #[test]
 fn x11_settings_preserve_legacy_display_and_stay_device_local() {
-    use nyaterm_core::portable_snapshot::{
+    use zzclawterm_core::portable_snapshot::{
         preserve_device_local_sync_settings, project_sync_settings,
     };
-    use nyaterm_core::x11::X11Mode;
+    use zzclawterm_core::x11::X11Mode;
     let dir = unique_temp_dir("x11-settings");
     let store = ConnectionStore::open(&dir).unwrap();
     store.save_settings_value(&serde_json::json!({"terminal": {"x11_display": "localhost:7", "future": {"keep": true}}})).unwrap();
@@ -10606,7 +10606,7 @@ fn mosh_connections_preserve_extensions_credentials_and_native_backup_compatibil
 
 #[test]
 fn mcp_client_preferences_round_trip_and_preserve_future_settings() {
-    use nyaterm_core::ai::mcp_client::McpClient;
+    use zzclawterm_core::ai::mcp_client::McpClient;
     let dir = unique_temp_dir("mcp-client-preferences");
     let store = ConnectionStore::open(&dir).unwrap();
     let mut settings = store.load_ai_settings().unwrap();
@@ -10623,7 +10623,7 @@ fn mcp_client_preferences_round_trip_and_preserve_future_settings() {
         store.load_ai_settings().unwrap().external_mcp,
         saved.external_mcp
     );
-    let mut masked = nyaterm_core::mask_ai_settings(saved.clone());
+    let mut masked = zzclawterm_core::mask_ai_settings(saved.clone());
     masked.external_mcp.stdio_client = McpClient::OpenCode;
     store.save_ai_settings(masked).unwrap();
     drop(store);
@@ -10700,7 +10700,7 @@ fn security_key_reference_survives_encrypted_storage_sync_and_backups() {
 
 #[test]
 fn login_identity_policy_is_device_local_but_preserved_by_backup_for_ssh_and_mosh() {
-    use nyaterm_core::models::connection::agent_auth::SshAgentAuthPolicy;
+    use zzclawterm_core::models::connection::agent_auth::SshAgentAuthPolicy;
     for kind in ["ssh", "mosh", "et"] {
         let dir = unique_temp_dir(&format!("login-policy-{kind}"));
         let store = ConnectionStore::open(&dir).unwrap();
@@ -10736,7 +10736,7 @@ fn login_identity_policy_is_device_local_but_preserved_by_backup_for_ssh_and_mos
         };
         assert_eq!(read_policy(), original_policy);
         let mut sync = store
-            .build_raw_portable_snapshot(nyaterm_core::PortableSnapshotKind::Sync, "device", "test")
+            .build_raw_portable_snapshot(zzclawterm_core::PortableSnapshotKind::Sync, "device", "test")
             .unwrap();
         sync.recalculate_hash().unwrap();
         let portable: SessionsConfig = serde_json::from_str(&sync.entities["sessions"]).unwrap();
@@ -10748,7 +10748,7 @@ fn login_identity_policy_is_device_local_but_preserved_by_backup_for_ssh_and_mos
         );
         let mut backup = store
             .build_raw_portable_snapshot(
-                nyaterm_core::PortableSnapshotKind::Backup,
+                zzclawterm_core::PortableSnapshotKind::Backup,
                 "device",
                 "test",
             )
@@ -10933,7 +10933,7 @@ fn duplicate_directory_settings_default_off_round_trip_and_preserve_future_value
 
 #[test]
 fn action_layouts_roundtrip_preserves_legacy_defaults_and_future_preferences() {
-    use nyaterm_core::models::settings::action_layout::{ActionSurface, LayoutEdit};
+    use zzclawterm_core::models::settings::action_layout::{ActionSurface, LayoutEdit};
     let dir = unique_temp_dir("settings-action-layouts");
     let store = ConnectionStore::open(&dir).unwrap();
     let baseline = store.load_app_settings_summary().unwrap();

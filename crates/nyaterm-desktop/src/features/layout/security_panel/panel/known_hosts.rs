@@ -1,7 +1,7 @@
 use rust_i18n::t;
 
 use gpui::{Context, FontWeight, div, prelude::*, px, rgb};
-use nyaterm_core::truncate_preview;
+use zzclawterm_core::truncate_preview;
 
 use crate::features::NyaTermApp;
 use crate::theme::ThemePalette;
@@ -85,7 +85,7 @@ impl NyaTermApp {
                             )
                             .child(
                                 div()
-                                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                     .text_color(rgb(palette.text_muted))
                                     .child(truncate_preview(
                                         &format!("{} {}", marker, entry.key_type),
@@ -95,7 +95,7 @@ impl NyaTermApp {
                             .child(
                                 div()
                                     .font_family(crate::features::shell::gpui_code_font_family())
-                                    .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                                    .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                                     .text_color(rgb(palette.text_muted))
                                     .child(truncate_preview(&fingerprint, 56)),
                             ),
@@ -105,7 +105,7 @@ impl NyaTermApp {
                             .flex_none()
                             .when(compact, |this| this.w_full().justify_end().pt_1())
                             .child(
-                                nyaterm_ui::NyaIconButton::new(
+                                zzclawterm_ui::NyaIconButton::new(
                                     format!("security-known-host-delete-{id}"),
                                     "icons/delete.svg",
                                 )

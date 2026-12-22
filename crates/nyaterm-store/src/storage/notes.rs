@@ -1,6 +1,6 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 
-use nyaterm_core::{
+use zzclawterm_core::{
     DeleteNoteNodeResult, NoteDocument, NoteFolder, NoteNodeChange, NoteNodeKind, NoteSummary,
     NoteTreePayload, NoteUpdateResult, NotesSnapshot, NotesUiState,
 };
@@ -1038,7 +1038,7 @@ fn invalid(message: impl Into<String>) -> StorageError {
 mod tests {
     use std::{fs, ops::Deref, path::Path};
 
-    use nyaterm_core::test_support::TestTempDir;
+    use zzclawterm_core::test_support::TestTempDir;
     use redb::ReadableDatabase;
 
     use super::{
@@ -1054,7 +1054,7 @@ mod tests {
 
     impl TempStore {
         fn new() -> Self {
-            let dir = TestTempDir::new("nyaterm-notes-test");
+            let dir = TestTempDir::new("zzclawterm-notes-test");
             fs::create_dir_all(dir.path()).expect("create temp directory");
             let store = ConnectionStore::open(&dir).expect("open store");
             Self {

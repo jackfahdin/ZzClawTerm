@@ -1,5 +1,5 @@
 use gpui::{Context, IntoElement, Pixels, Point, Render, Window, div, prelude::*, px, rgb};
-use nyaterm_ui::ThemePalette;
+use zzclawterm_ui::ThemePalette;
 
 pub struct TransferDragPreview {
     pub label: String,
@@ -26,9 +26,9 @@ impl Render for TransferDragPreview {
                     .border_color(rgb(self.palette.primary))
                     .bg(rgb(self.palette.surface_elevated))
                     .shadow_lg()
-                    .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                     .text_color(rgb(self.palette.text))
-                    .child(nyaterm_ui::icons::mono_icon(
+                    .child(zzclawterm_ui::icons::mono_icon(
                         "icons/fe/download.svg",
                         rgb(self.palette.primary).into(),
                         14.,

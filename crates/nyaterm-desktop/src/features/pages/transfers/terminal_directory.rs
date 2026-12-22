@@ -1,12 +1,12 @@
 use std::path::PathBuf;
 
 use gpui::{Context, Window};
-use nyaterm_core::completion::types::ShellDialect;
-use nyaterm_file_browser_gpui::transfer_view::actions::BrowserPath;
-use nyaterm_files::file_browser::terminal_path::local_browser_path_to_shell_path;
-use nyaterm_transport::directory_command::format_path_for_terminal;
-use nyaterm_transport::local_shell::LocalShellPathStyle;
-use nyaterm_transport::{
+use zzclawterm_core::completion::types::ShellDialect;
+use zzclawterm_file_browser_gpui::transfer_view::actions::BrowserPath;
+use zzclawterm_files::file_browser::terminal_path::local_browser_path_to_shell_path;
+use zzclawterm_transport::directory_command::format_path_for_terminal;
+use zzclawterm_transport::local_shell::LocalShellPathStyle;
+use zzclawterm_transport::{
     DirectoryShell, SessionKind, build_directory_change_command, build_ssh_reconnect_cwd_command,
     local_directory_shell, valid_terminal_directory_path,
 };
@@ -201,7 +201,7 @@ impl NyaTermApp {
                 _ => format!("sent remote {} to terminal", part.label()),
             });
             self.transfer
-                .set_browser_status(nyaterm_core::truncate_preview(&path, 92));
+                .set_browser_status(zzclawterm_core::truncate_preview(&path, 92));
             self.focus_terminal_input(window, cx);
         }
     }
@@ -323,8 +323,8 @@ impl NyaTermApp {
 
 #[cfg(test)]
 mod tests {
-    use nyaterm_transport::SessionKind;
-    use nyaterm_transport::local_shell::LocalShellPathStyle;
+    use zzclawterm_transport::SessionKind;
+    use zzclawterm_transport::local_shell::LocalShellPathStyle;
 
     use super::{DirectoryTerminalLaunch, directory_terminal_launch};
 
@@ -382,7 +382,7 @@ mod tests {
         use crate::test_support::{TestAppCleanup, TestConfigDir};
         use gpui::{AppContext as _, TestAppContext};
 
-        let root = TestConfigDir::new("nyaterm-browser-ssh-path");
+        let root = TestConfigDir::new("zzclawterm-browser-ssh-path");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_ssh_session(&mut cx, root.path(), "ssh-path-session");
@@ -404,10 +404,10 @@ mod tests {
         use crate::features::test_support::app_with_visible_ssh_session;
         use crate::test_support::{TestAppCleanup, TestConfigDir};
         use gpui::{AppContext as _, TestAppContext};
-        use nyaterm_core::completion::path::path_query_for_input;
-        use nyaterm_core::completion::types::{CompletionScope, ShellDialect};
+        use zzclawterm_core::completion::path::path_query_for_input;
+        use zzclawterm_core::completion::types::{CompletionScope, ShellDialect};
 
-        let root = TestConfigDir::new("nyaterm-browser-path-completion");
+        let root = TestConfigDir::new("zzclawterm-browser-path-completion");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_ssh_session(&mut cx, root.path(), "ssh-path-session");
@@ -449,7 +449,7 @@ mod tests {
         use crate::test_support::{TestAppCleanup, TestConfigDir};
         use gpui::{AppContext as _, TestAppContext};
 
-        let root = TestConfigDir::new("nyaterm-browser-terminal-path");
+        let root = TestConfigDir::new("zzclawterm-browser-terminal-path");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "path-session");
@@ -466,9 +466,9 @@ mod tests {
             config.shell_args = vec!["-d".into(), "Ubuntu".into()];
             for (browser, expected, directory_command) in [
                 (
-                    r"E:\Projects\Rust\nyaterm",
-                    "/mnt/e/Projects/Rust/nyaterm",
-                    "cd '/mnt/e/Projects/Rust/nyaterm'",
+                    r"E:\Projects\Rust\zzclawterm",
+                    "/mnt/e/Projects/Rust/zzclawterm",
+                    "cd '/mnt/e/Projects/Rust/zzclawterm'",
                 ),
                 (r"\\wsl.localhost\Ubuntu\root", "/root", "cd '/root'"),
                 (r"\\wsl$\Ubuntu", "/", "cd '/'"),
@@ -514,9 +514,9 @@ mod tests {
         use crate::models::SessionLaunchConfig;
         use crate::test_support::{TestAppCleanup, TestConfigDir};
         use gpui::{AppContext as _, TestAppContext};
-        use nyaterm_core::completion::types::{CompletionScope, ShellCommandContext, ShellDialect};
+        use zzclawterm_core::completion::types::{CompletionScope, ShellCommandContext, ShellDialect};
 
-        let root = TestConfigDir::new("nyaterm-browser-terminal-shell");
+        let root = TestConfigDir::new("zzclawterm-browser-terminal-shell");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "path-session");

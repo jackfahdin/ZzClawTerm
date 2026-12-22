@@ -1,4 +1,4 @@
-use nyaterm_core::mosh::{MoshPrediction, MoshSettings};
+use zzclawterm_core::mosh::{MoshPrediction, MoshSettings};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct MoshEditorDraft {

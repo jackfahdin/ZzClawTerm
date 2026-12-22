@@ -1,7 +1,7 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use nyaterm_core::ai::AiMessage;
+use zzclawterm_core::ai::AiMessage;
 
 use super::view::{AiAgentStepPresentation, TranscriptView};
 use crate::presentation::AiAgentStepKind;

@@ -1,1 +1,1 @@
-pub(super) use nyaterm_ai_gpui::tool_call::AiToolCallView;
+pub(super) use zzclawterm_ai_gpui::tool_call::AiToolCallView;

@@ -4,4 +4,4 @@ The panel owns its presentation geometry, scroll positions and demand clock. Des
 
 Handlers capture a weak application entity and defer snapshot delivery until the panel borrow ends. Poll ticks execute outside the panel borrow. The default-off `test-support` feature provides integration observations and fixtures.
 
-Dependencies are enforced by `scripts/ci/check_architecture.py`, including development and target-specific dependencies. GPUI components use `nyaterm-ui`; direct `gpui-kit`, desktop and store dependencies are forbidden.
+Dependencies are enforced by `scripts/ci/check_architecture.py`, including development and target-specific dependencies. GPUI components use `zzclawterm-ui`; direct `gpui-kit`, desktop and store dependencies are forbidden.

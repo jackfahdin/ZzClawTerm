@@ -1,7 +1,7 @@
-use nyaterm_core::models::settings::{
+use zzclawterm_core::models::settings::{
     AppSettingsSummary, TERMINAL_LETTER_SPACING_TENTHS, TERMINAL_LINE_HEIGHT_PERCENT,
 };
-use nyaterm_ui::NyaNumberInputOptions;
+use zzclawterm_ui::NyaNumberInputOptions;
 
 #[derive(Clone, Copy)]
 pub(in crate::features) enum TerminalSpacing {

@@ -24,15 +24,15 @@ pub use frame_search::{
 pub use frame_worker::TerminalFrameSession;
 
 use crate::work_policy::{TerminalPresentation, TerminalWorkPolicy};
-use nyaterm_terminal::action_links::{
+use zzclawterm_terminal::action_links::{
     TerminalFrameActionLinks, prepare_terminal_frame_action_links_reusing,
 };
-use nyaterm_terminal::output::{
+use zzclawterm_terminal::output::{
     merge_terminal_effects, protect_terminal_output_burst, trim_string_to_tail,
 };
-use nyaterm_terminal::protocol::TerminalProtocolState;
-use nyaterm_terminal::selection::TerminalSelection;
-use nyaterm_terminal::snapshot_window::{
+use zzclawterm_terminal::protocol::TerminalProtocolState;
+use zzclawterm_terminal::selection::TerminalSelection;
+use zzclawterm_terminal::snapshot_window::{
     terminal_frame_live_snapshot_with_stats, terminal_frame_snapshot_with_scroll_window_and_stats,
 };
 

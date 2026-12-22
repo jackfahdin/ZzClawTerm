@@ -1,13 +1,13 @@
 # NyaScript runtime
 
 This crate compiles and executes the limited NyaScript language. Its only
-workspace dependency is `nyaterm-core`; it owns no transport, credentials,
+workspace dependency is `zzclawterm-core`; it owns no transport, credentials,
 persistence, GPUI state, files, or external process execution.
 
 `syntax::compile` returns source diagnostics and a `Program` whose `bindings()`
 list describes the literal connection, session, and secret aliases the desktop
 must bind before execution. Source documents live in the versioned terminal
-macro envelope in `nyaterm_core::terminal_macro::script`.
+macro envelope in `zzclawterm_core::terminal_macro::script`.
 
 `runtime::start_with_control` starts one admitted worker with a private Tokio
 runtime. `RunHandle` owns cancellation; dropping it cancels without blocking.

@@ -14,7 +14,7 @@ use crate::features::view_widgets::activity_icon;
 use crate::models::{
     ActivityBarContextTarget, ActivityBarEntry, ActivityBarZone, PanelOpenMode, PanelSide,
 };
-use nyaterm_ui::{NyaScrollable, NyaTooltip};
+use zzclawterm_ui::{NyaScrollable, NyaTooltip};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 enum ActivityBarMenuRow {
@@ -161,7 +161,7 @@ impl NyaTermApp {
                         .rounded(px(5.))
                         .flex()
                         .items_center()
-                        .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                         .text_color(rgb(if selected {
                             palette.text_muted
                         } else {
@@ -191,7 +191,7 @@ impl NyaTermApp {
                     .rounded(px(5.))
                     .flex()
                     .items_center()
-                    .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                     .text_color(rgb(palette.text_muted))
                     .child(t!("activityBar.noHiddenItems")),
             );
@@ -218,7 +218,7 @@ impl NyaTermApp {
                         .rounded(px(5.))
                         .flex()
                         .items_center()
-                        .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                         .text_color(rgb(palette.text))
                         .cursor_pointer()
                         .hover(|this| this.bg(rgb(palette.hover)))
@@ -326,7 +326,7 @@ impl NyaTermApp {
                             .flex()
                             .items_center()
                             .justify_between()
-                            .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                             .text_color(rgb(label_color))
                             .when(submenu_enabled, |this| {
                                 this.cursor_pointer()
@@ -373,7 +373,7 @@ impl NyaTermApp {
                             .flex()
                             .items_center()
                             .gap_2()
-                            .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                             .text_color(rgb(palette.text))
                             .cursor_pointer()
                             .hover(|this| this.bg(rgb(palette.hover)))
@@ -403,7 +403,7 @@ impl NyaTermApp {
                         .flex()
                         .items_center()
                         .gap_2()
-                        .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                         .text_color(rgb(palette.text))
                         .cursor_pointer()
                         .hover(|this| this.bg(rgb(palette.hover)))
@@ -440,7 +440,7 @@ impl NyaTermApp {
                         .flex()
                         .items_center()
                         .gap_2()
-                        .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                         .text_color(rgb(palette.text))
                         .cursor_pointer()
                         .hover(|this| this.bg(rgb(palette.hover)))
@@ -470,7 +470,7 @@ impl NyaTermApp {
                         .flex()
                         .items_center()
                         .gap_2()
-                        .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                         .text_color(rgb(palette.danger))
                         .cursor_pointer()
                         .hover(|this| this.bg(rgb(palette.hover)))
@@ -742,7 +742,7 @@ impl NyaTermApp {
                 this.child(
                     div()
                         .w_full()
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .font_weight(FontWeight::MEDIUM)
                         .text_center()
                         .whitespace_normal()
@@ -826,7 +826,7 @@ mod tests {
         AppContext as _, Entity, IntoElement, Modifiers, MouseButton, ParentElement, Render,
         Styled, TestAppContext, VisualTestContext, div,
     };
-    use nyaterm_core::{AppRuntime, RuntimeMode};
+    use zzclawterm_core::{AppRuntime, RuntimeMode};
 
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
     use crate::features::NyaTermApp;
@@ -925,7 +925,7 @@ mod tests {
 
     #[test]
     fn right_click_keeps_entry_target_and_blank_space_uses_bar_target() {
-        let test_dir = TestConfigDir::new("nyaterm-activity-bar-view");
+        let test_dir = TestConfigDir::new("zzclawterm-activity-bar-view");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = test_app(&mut cx, test_dir.path());
@@ -975,7 +975,7 @@ mod tests {
 
     #[test]
     fn bar_menu_hidden_items_opener_tracks_current_side_recovery() {
-        let test_dir = TestConfigDir::new("nyaterm-activity-bar-view");
+        let test_dir = TestConfigDir::new("zzclawterm-activity-bar-view");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = test_app(&mut cx, test_dir.path());
@@ -1053,7 +1053,7 @@ mod tests {
 
     #[test]
     fn hidden_recovery_is_side_scoped_and_includes_monitor_entries() {
-        let test_dir = TestConfigDir::new("nyaterm-activity-bar-view");
+        let test_dir = TestConfigDir::new("zzclawterm-activity-bar-view");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = test_app(&mut cx, test_dir.path());
@@ -1079,7 +1079,7 @@ mod tests {
 
     #[test]
     fn activity_entry_released_outside_preserves_every_zone() {
-        let test_dir = TestConfigDir::new("nyaterm-activity-external-drop");
+        let test_dir = TestConfigDir::new("zzclawterm-activity-external-drop");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = test_app(&mut cx, test_dir.path());

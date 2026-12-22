@@ -1,6 +1,6 @@
 use crate::engine::{SyncReplica, prepare};
 use crate::protocol::{PendingPublication, PublicationId};
-use nyaterm_core::sync_schema::{
+use zzclawterm_core::sync_schema::{
     SyncFieldId, SyncProjection, SyncResourceId, SyncScope, SyncValue, SyncValues,
 };
 use serde_json::json;
@@ -511,7 +511,7 @@ fn first_device_join_does_not_publish_initial_default_preferences_over_remote_se
         .unwrap();
     let mut current = SyncProjection::default();
     current.complete.insert("preference".into());
-    current.record("preference", "appearance/font_size", &json!({"value":nyaterm_core::models::settings::AppSettingsSummary::default().terminal_font_size})).unwrap();
+    current.record("preference", "appearance/font_size", &json!({"value":zzclawterm_core::models::settings::AppSettingsSummary::default().terminal_font_size})).unwrap();
     let plan = prepare(
         Uuid::new_v4(),
         None,
@@ -601,12 +601,12 @@ fn future_envelope_metadata_is_rejected_instead_of_silently_discarded() {
 
 #[test]
 fn first_join_defaults_do_not_conflict_with_remote_ai_configuration() {
-    let defaults = serde_json::to_value(nyaterm_core::ai::AiSettings::default()).unwrap();
+    let defaults = serde_json::to_value(zzclawterm_core::ai::AiSettings::default()).unwrap();
     let scope = SyncScope {
         ai: true,
         ..Default::default()
     };
-    let local = nyaterm_core::sync_schema::project_entities(
+    let local = zzclawterm_core::sync_schema::project_entities(
         &BTreeMap::from([("settings".into(), json!({"ai":defaults}).to_string())]),
         &scope,
     )

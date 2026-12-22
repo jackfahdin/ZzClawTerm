@@ -1,8 +1,8 @@
 use rust_i18n::t;
 
 use gpui::{Context, Window};
-use nyaterm_core::{ProxyConfig, uuid};
-use nyaterm_store::StoreDomain;
+use zzclawterm_core::{ProxyConfig, uuid};
+use zzclawterm_store::StoreDomain;
 
 use super::helpers::parse_port;
 use crate::features::NyaTermApp;
@@ -53,7 +53,7 @@ impl NyaTermApp {
                 },
                 command: proxy.command.unwrap_or_default(),
                 username: proxy.username.unwrap_or_default(),
-                password: nyaterm_core::SecretString::default(),
+                password: zzclawterm_core::SecretString::default(),
                 existing_password: proxy.password,
                 password_id: proxy.password_id,
                 group_id: proxy.group_id,
@@ -227,7 +227,7 @@ impl NyaTermApp {
         let persisted = next_proxies.clone();
         let submitted = self.submit_store_request(
             0,
-            nyaterm_store::store_mutation(StoreDomain::Tunnels, move |store| {
+            zzclawterm_store::store_mutation(StoreDomain::Tunnels, move |store| {
                 store.replace_proxies(&persisted)
             }),
             move |this, event, cx| {

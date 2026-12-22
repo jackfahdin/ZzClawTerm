@@ -6,11 +6,11 @@ use crate::features::terminal::state::TerminalContextWord;
 use crate::features::{NyaTermApp, session::SerialUploadProtocol};
 use crate::models::{AiPreparedRequest, NavItem, SettingsTab};
 use gpui::Context;
-use nyaterm_core::{AiAction, AiContext};
-use nyaterm_recording::recording::{RecordingMode, RecordingStatus};
-use nyaterm_transport::SessionKind;
-use nyaterm_ui::NyaMenuItem;
-use nyaterm_ui::icons::known_search_engine_icon;
+use zzclawterm_core::{AiAction, AiContext};
+use zzclawterm_recording::recording::{RecordingMode, RecordingStatus};
+use zzclawterm_transport::SessionKind;
+use zzclawterm_ui::NyaMenuItem;
+use zzclawterm_ui::icons::known_search_engine_icon;
 use rust_i18n::t;
 
 /// Parse a `#rrggbb` swatch into the packed RGB value the menu renderer uses.
@@ -487,7 +487,7 @@ impl NyaTermApp {
         let layout = &self.settings.summary().action_layouts.terminal_menu;
         let mut previous_group = None;
         for id in layout.visible(
-            nyaterm_core::models::settings::action_layout::ActionSurface::TerminalMenu.catalog(),
+            zzclawterm_core::models::settings::action_layout::ActionSurface::TerminalMenu.catalog(),
         ) {
             if let Some(group) = groups.remove(id) {
                 let group = NyaMenuItem::normalize(group);
@@ -513,7 +513,7 @@ impl NyaTermApp {
                 .icon("icons/settings.svg")
                 .on_click(cx.listener(|app, _, _, cx| {
                     app.open_action_layout_settings(
-                        nyaterm_core::models::settings::action_layout::ActionSurface::TerminalMenu,
+                        zzclawterm_core::models::settings::action_layout::ActionSurface::TerminalMenu,
                         cx,
                     )
                 })),
@@ -739,13 +739,13 @@ mod tests {
     use crate::features::test_support::app_with_visible_local_session;
     use crate::features::translation::TranslationFeatureState;
     use gpui::{AppContext as _, TestAppContext, px};
-    use nyaterm_core::test_support::TestTempDir;
-    use nyaterm_core::{
+    use zzclawterm_core::test_support::TestTempDir;
+    use zzclawterm_core::{
         AiAction, AiContext, AiCustomActionConfig, AiSettings, AppRuntime, RuntimeMode,
         SearchEngineConfig, TranslationSettings, uuid,
     };
-    use nyaterm_recording::recording::{RecordingMode, RecordingStatus, RecordingStatusState};
-    use nyaterm_ui::NyaMenuItem;
+    use zzclawterm_recording::recording::{RecordingMode, RecordingStatus, RecordingStatusState};
+    use zzclawterm_ui::NyaMenuItem;
     use std::path::PathBuf;
 
     fn unique_test_dir(label: &str) -> PathBuf {
@@ -753,7 +753,7 @@ mod tests {
         // Windows' ~15ms clock granularity lets a nanosecond timestamp repeat,
         // which would share one config dir and so one settings database.
         std::env::temp_dir().join(format!(
-            "nyaterm-terminal-menu-{label}-{}-{}",
+            "zzclawterm-terminal-menu-{label}-{}-{}",
             std::process::id(),
             uuid()
         ))
@@ -789,7 +789,7 @@ mod tests {
 
     #[test]
     fn action_layouts_hide_optional_groups_without_losing_basics_or_customize() {
-        use nyaterm_core::models::settings::action_layout::{ActionSurface, LayoutEdit};
+        use zzclawterm_core::models::settings::action_layout::{ActionSurface, LayoutEdit};
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = menu_app(&mut cx);
@@ -1019,7 +1019,7 @@ mod tests {
         use crate::features::test_support::session_focus_test_window;
         use gpui::ClickEvent;
 
-        let root = TestTempDir::new("nyaterm-swatch-click");
+        let root = TestTempDir::new("zzclawterm-swatch-click");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "local");
@@ -1058,7 +1058,7 @@ mod tests {
         use crate::features::test_support::session_focus_test_window;
         use gpui::ClickEvent;
 
-        let root = TestTempDir::new("nyaterm-swatch-remove");
+        let root = TestTempDir::new("zzclawterm-swatch-remove");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "local");
@@ -1105,9 +1105,9 @@ mod tests {
     fn custom_color_rule_shows_checked_indicator_first_and_removes_it() {
         use crate::features::test_support::session_focus_test_window;
         use gpui::ClickEvent;
-        use nyaterm_core::KeywordHighlightRule;
+        use zzclawterm_core::KeywordHighlightRule;
 
-        let root = TestTempDir::new("nyaterm-swatch-custom");
+        let root = TestTempDir::new("zzclawterm-swatch-custom");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "local");
@@ -1179,7 +1179,7 @@ mod tests {
         use crate::features::test_support::session_focus_test_window;
         use gpui::ClickEvent;
 
-        let root = TestTempDir::new("nyaterm-right-click-word");
+        let root = TestTempDir::new("zzclawterm-right-click-word");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "local");
@@ -1277,7 +1277,7 @@ mod tests {
 
     #[test]
     fn right_click_inside_word_returns_the_full_word_like_double_click() {
-        let root = TestTempDir::new("nyaterm-right-click-word-middle");
+        let root = TestTempDir::new("zzclawterm-right-click-word-middle");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "local");
@@ -1332,7 +1332,7 @@ mod tests {
 
     #[test]
     fn right_click_on_blank_output_does_not_create_highlight_text() {
-        let root = TestTempDir::new("nyaterm-right-click-blank");
+        let root = TestTempDir::new("zzclawterm-right-click-blank");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "local");
@@ -1380,7 +1380,7 @@ mod tests {
 
     #[test]
     fn select_all_uses_worker_scrollback_and_reopens_the_selection_menu() {
-        let root = TestTempDir::new("nyaterm-select-all-menu");
+        let root = TestTempDir::new("zzclawterm-select-all-menu");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "selected-pane");
@@ -1422,7 +1422,7 @@ mod tests {
 
     #[test]
     fn clearing_select_all_discards_an_in_flight_worker_reply() {
-        let root = TestTempDir::new("nyaterm-select-all-cancel");
+        let root = TestTempDir::new("zzclawterm-select-all-cancel");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "selected-pane");

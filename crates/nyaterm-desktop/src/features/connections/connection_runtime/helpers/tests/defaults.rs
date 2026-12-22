@@ -1,7 +1,7 @@
 use super::super::apply_session_defaults;
 use super::super::build_default_session_settings;
 use super::super::connection_editor_from_saved;
-use nyaterm_core::SavedConnection;
+use zzclawterm_core::SavedConnection;
 
 #[test]
 fn default_session_settings_builder_strips_identity_and_survives_a_round_trip() {

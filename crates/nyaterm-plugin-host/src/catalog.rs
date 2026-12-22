@@ -1,15 +1,15 @@
 use crate::package::{StagingDirectory, load, snapshot};
 use minisign_verify::{PublicKey, Signature};
-use nyaterm_core::plugins::catalog::{Catalog, Listing, Release};
-use nyaterm_core::plugins::management::{InstallProgress, OperationPhase};
-use nyaterm_core::plugins::manifest::PluginManifest;
-use nyaterm_core::plugins::{ErrorCode, PluginError, PluginResult};
+use zzclawterm_core::plugins::catalog::{Catalog, Listing, Release};
+use zzclawterm_core::plugins::management::{InstallProgress, OperationPhase};
+use zzclawterm_core::plugins::manifest::PluginManifest;
+use zzclawterm_core::plugins::{ErrorCode, PluginError, PluginResult};
 use sha2::{Digest, Sha256};
 use std::io::Read;
 use std::path::Path;
 
 pub const OFFICIAL_CATALOG: &str =
-    "https://raw.githubusercontent.com/nyakang/nyaterm-plugins/main/public/v2/plugins.json";
+    "https://raw.githubusercontent.com/nyakang/zzclawterm-plugins/main/public/v2/plugins.json";
 pub const OFFICIAL_KEY: &str = match option_env!("NYATERM_EXTENSION_PUBLIC_KEY") {
     Some(key) => key,
     None => "",
@@ -140,7 +140,7 @@ pub fn acquire(
         .capabilities
         .iter()
         .map(|value| {
-            nyaterm_core::plugins::extension::Capability::parse(value).map_err(|_| invalid())
+            zzclawterm_core::plugins::extension::Capability::parse(value).map_err(|_| invalid())
         })
         .collect::<PluginResult<Vec<_>>>()?;
     if package.manifest.id != listing.id
@@ -238,7 +238,7 @@ fn trusted_source_with_key(
     archive
         .by_name("plugin.toml")
         .map_err(|_| invalid())?
-        .take(nyaterm_core::plugins::MAX_MANIFEST_BYTES as u64 + 1)
+        .take(zzclawterm_core::plugins::MAX_MANIFEST_BYTES as u64 + 1)
         .read_to_string(&mut raw)
         .map_err(|_| invalid())?;
     let signed = PluginManifest::parse(&raw, env!("CARGO_PKG_VERSION"))?;
@@ -272,12 +272,12 @@ mod tests {
     use crate::catalog::trusted_source_with_key;
     use crate::environment::ExtensionEnvironment;
     use crate::package::{load, snapshot};
-    use nyaterm_core::test_support::TestTempDir;
+    use zzclawterm_core::test_support::TestTempDir;
     use std::fs;
 
     #[test]
     fn verified_updates_share_identity_but_changed_code_and_untrusted_receipts_do_not() {
-        let root = TestTempDir::new("nyaterm-extension-receipts");
+        let root = TestTempDir::new("zzclawterm-extension-receipts");
         let trust = root.join("trusted");
         fs::create_dir_all(&trust).unwrap();
         let fixtures =

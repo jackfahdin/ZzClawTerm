@@ -2,8 +2,8 @@ use super::{TransferPathPart, transfer_path_part_value};
 use crate::features::NyaTermApp;
 use crate::models::{TransferBrowserContextTarget, TransferBrowserDragSelectionState};
 use gpui::{ClickEvent, Context, MouseDownEvent, MouseMoveEvent, MouseUpEvent, Window};
-use nyaterm_core::truncate_preview;
-use nyaterm_files::sftp::SftpFileEntry;
+use zzclawterm_core::truncate_preview;
+use zzclawterm_files::sftp::SftpFileEntry;
 use std::collections::HashSet;
 
 /// Converts a selection identity key to its display path so raw-path-token is not
@@ -17,7 +17,7 @@ fn browser_display_path_for_identity(entries: &[SftpFileEntry], identity: &str) 
 }
 
 fn browser_operation_target_directory(
-    backend: nyaterm_files::file_browser::FileBrowserBackendKind,
+    backend: zzclawterm_files::file_browser::FileBrowserBackendKind,
     selected: &[SftpFileEntry],
     current: &str,
     home: &str,
@@ -27,7 +27,7 @@ fn browser_operation_target_directory(
         return if entry.is_directory() {
             entry.path.clone()
         } else {
-            nyaterm_files::file_browser::file_browser_parent(backend, &entry.path)
+            zzclawterm_files::file_browser::file_browser_parent(backend, &entry.path)
         };
     }
     [current, home, fallback]
@@ -43,9 +43,9 @@ impl NyaTermApp {
         let backend = self
             .session
             .active_file_browser_backend()
-            .unwrap_or(nyaterm_files::file_browser::FileBrowserBackendKind::Remote);
+            .unwrap_or(zzclawterm_files::file_browser::FileBrowserBackendKind::Remote);
         if self.settings.summary().ui_file_explorer_view_mode
-            == nyaterm_core::TransferBrowserViewMode::Tree
+            == zzclawterm_core::TransferBrowserViewMode::Tree
             && let Some(session) = self.session.active_id()
         {
             let selected = self.transfer.selected_tree_entries(session);
@@ -142,7 +142,7 @@ impl NyaTermApp {
         // A plain press on a selected entry preserves the multi-file selection
         // for export. Modifier gestures retain the existing range-selection path.
         let exportable = self.session.active_file_browser_backend()
-            == Some(nyaterm_files::file_browser::FileBrowserBackendKind::Local)
+            == Some(zzclawterm_files::file_browser::FileBrowserBackendKind::Local)
             || ((window.supports_virtual_file_drag()
                 || window.supports_file_promise_drag()
                 || cfg!(target_os = "linux"))
@@ -150,8 +150,8 @@ impl NyaTermApp {
                     entry.matches_identity(&path)
                         && matches!(
                             entry.file_type,
-                            nyaterm_files::sftp::SftpFileType::File
-                                | nyaterm_files::sftp::SftpFileType::Directory
+                            zzclawterm_files::sftp::SftpFileType::File
+                                | zzclawterm_files::sftp::SftpFileType::Directory
                         )
                 }));
         if exportable
@@ -463,7 +463,7 @@ impl NyaTermApp {
         part: TransferPathPart,
     ) -> Option<String> {
         if self.settings.summary().ui_file_explorer_view_mode
-            == nyaterm_core::TransferBrowserViewMode::Tree
+            == zzclawterm_core::TransferBrowserViewMode::Tree
         {
             return self
                 .selected_transfer_entry()
@@ -522,7 +522,7 @@ impl NyaTermApp {
         &self,
     ) -> Option<SftpFileEntry> {
         if self.settings.summary().ui_file_explorer_view_mode
-            == nyaterm_core::TransferBrowserViewMode::Tree
+            == zzclawterm_core::TransferBrowserViewMode::Tree
         {
             let session = self.session.active_id()?;
             return self
@@ -553,7 +553,7 @@ impl NyaTermApp {
     /// is a mutation even though nothing observable changes.
     pub(in crate::features) fn selected_transfer_entries(&mut self) -> Vec<SftpFileEntry> {
         if self.settings.summary().ui_file_explorer_view_mode
-            == nyaterm_core::TransferBrowserViewMode::Tree
+            == zzclawterm_core::TransferBrowserViewMode::Tree
         {
             return self
                 .session
@@ -592,7 +592,7 @@ impl NyaTermApp {
         if entries.is_empty() {
             self.report_browser_transfer_error(
                 "download",
-                &nyaterm_files::file_browser::FileTransferEntryError::NoSelection.into(),
+                &zzclawterm_files::file_browser::FileTransferEntryError::NoSelection.into(),
                 cx,
             );
             return;
@@ -654,8 +654,8 @@ impl NyaTermApp {
 mod tests {
 
     use super::{browser_display_path_for_identity, browser_operation_target_directory};
-    use nyaterm_files::file_browser::FileBrowserBackendKind;
-    use nyaterm_files::sftp::{RemoteFilePath, SftpFileEntry, SftpFileType};
+    use zzclawterm_files::file_browser::FileBrowserBackendKind;
+    use zzclawterm_files::sftp::{RemoteFilePath, SftpFileEntry, SftpFileType};
 
     fn entry(name: &str, path: &str, file_type: SftpFileType) -> SftpFileEntry {
         SftpFileEntry {

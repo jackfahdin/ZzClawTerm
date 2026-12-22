@@ -5,9 +5,9 @@ use std::path::{Path, PathBuf};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
-use nyaterm_store::{FlushBarrier, StoreBlockingClient, StoreConfig, StoreRuntime};
+use zzclawterm_store::{FlushBarrier, StoreBlockingClient, StoreConfig, StoreRuntime};
 
-pub(crate) use nyaterm_core::test_support::TestTempDir as TestConfigDir;
+pub(crate) use zzclawterm_core::test_support::TestTempDir as TestConfigDir;
 
 /// Runs GPUI's test cleanup when a plain Rust test leaves its context's scope.
 ///
@@ -37,7 +37,7 @@ impl Drop for TestAppCleanup {
 ///
 /// Waiting on the barrier is part of the cleanup contract: without it, a very
 /// short test can remove its untouched directory before the worker starts, and
-/// the late worker then recreates `config/nyaterm.redb` after cleanup.
+/// the late worker then recreates `config/zzclawterm.redb` after cleanup.
 pub(crate) fn blocking_test_store(root: &Path) -> StoreBlockingClient {
     let runtime = StoreRuntime::spawn(StoreConfig {
         config_dir: root.join("config"),
@@ -205,7 +205,7 @@ impl ProbeAssets {
         Self {
             root: Path::new(env!("CARGO_MANIFEST_DIR"))
                 .join("..")
-                .join("nyaterm-app")
+                .join("zzclawterm-app")
                 .join("assets"),
         }
     }
@@ -268,7 +268,7 @@ fn collect_asset_files(root: &Path, dir: &Path, prefix: &str, out: &mut Vec<gpui
 #[test]
 fn test_config_dir_removes_its_tree_on_drop() {
     let path = {
-        let dir = TestConfigDir::new("nyaterm-test-cleanup");
+        let dir = TestConfigDir::new("zzclawterm-test-cleanup");
         std::fs::create_dir_all(dir.path().join("config")).expect("create test tree");
         dir.path().to_path_buf()
     };
@@ -279,10 +279,10 @@ fn test_config_dir_removes_its_tree_on_drop() {
 #[test]
 fn synchronized_test_store_cannot_recreate_its_tree_after_cleanup() {
     let path = {
-        let dir = TestConfigDir::new("nyaterm-test-store-cleanup");
+        let dir = TestConfigDir::new("zzclawterm-test-store-cleanup");
         let path = dir.path().to_path_buf();
         let store = blocking_test_store(dir.path());
-        assert!(path.join("config/nyaterm.redb").is_file());
+        assert!(path.join("config/zzclawterm.redb").is_file());
         drop(store);
         path
     };
@@ -317,7 +317,7 @@ pub(crate) fn save_screenshot(
 
 #[test]
 fn screenshot_preserves_straight_alpha_and_swaps_red_and_blue() {
-    let dir = TestConfigDir::new("nyaterm-readback");
+    let dir = TestConfigDir::new("zzclawterm-readback");
     std::fs::create_dir_all(dir.path()).unwrap();
     let path = dir.join("readback.png");
     let image = gpui::BgraImage::from_bgra(1, 1, vec![32, 64, 128, 192]).unwrap();
@@ -403,7 +403,7 @@ mod gpui_cleanup_tests {
     #[test]
     fn repeated_visual_tests_release_apps_and_their_worker_owned_resources() {
         for _ in 0..16 {
-            let root = TestConfigDir::new("nyaterm-visual-test-cleanup");
+            let root = TestConfigDir::new("zzclawterm-visual-test-cleanup");
             let weak = {
                 let mut cx = TestAppContext::single();
                 let _test_app_cleanup = TestAppCleanup::new(&cx);

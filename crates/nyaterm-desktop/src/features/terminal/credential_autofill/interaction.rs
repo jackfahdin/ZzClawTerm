@@ -1,7 +1,7 @@
 use crate::features::NyaTermApp;
 use crate::models::{CredentialAutofillTarget, CredentialSuggestionState};
 use gpui::{Context, KeyDownEvent};
-use nyaterm_core::CredentialPromptKind;
+use zzclawterm_core::CredentialPromptKind;
 
 impl NyaTermApp {
     pub(in crate::features) fn dismiss_credential_suggestions(&mut self, cx: &mut Context<Self>) {

@@ -9,11 +9,11 @@ use gpui::{
     AppContext as _, Context, Entity, IntoElement, KeyDownEvent, KeyUpEvent, Render,
     TestAppContext, Window,
 };
-use nyaterm_core::completion::types::{
+use zzclawterm_core::completion::types::{
     CompletionFillPolicy, CompletionMode, CompletionScope, ShellCommandContext, ShellDialect,
 };
-use nyaterm_core::terminal::editing::{EDIT_CONFIRMATION_TIMEOUT, EditPhase, ShellLineEditing};
-use nyaterm_transport::{SerialSessionConfig, SessionManager, TelnetSessionConfig};
+use zzclawterm_core::terminal::editing::{EDIT_CONFIRMATION_TIMEOUT, EditPhase, ShellLineEditing};
+use zzclawterm_transport::{SerialSessionConfig, SessionManager, TelnetSessionConfig};
 
 use super::fill::SuggestionSubmitResult;
 use super::tests::show_surface_for_session;
@@ -441,7 +441,7 @@ struct FramedPopupView(Entity<NyaTermApp>);
 impl Render for FramedPopupView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         use gpui::{ParentElement as _, Styled as _, div};
-        let visible = nyaterm_ui::overlay::window_overlay_bounds(window);
+        let visible = zzclawterm_ui::overlay::window_overlay_bounds(window);
         let popup = self.0.update(cx, |app, cx| {
             app.command_suggestions_overlay(visible, cx)
                 .into_any_element()
@@ -449,7 +449,7 @@ impl Render for FramedPopupView {
         div()
             .size_full()
             .relative()
-            .child(nyaterm_ui::overlay::regional_overlay_layer(
+            .child(zzclawterm_ui::overlay::regional_overlay_layer(
                 "framed-suggestions",
                 popup,
             ))
@@ -463,12 +463,12 @@ fn suggestions_in_decorated_windows_stay_at_cursor_and_inside_visible_frame() {
 
     let mut f = Fixture::new();
     f.suggest("ca", "cat example.txt");
-    f.cx.update(nyaterm_ui::init_components);
+    f.cx.update(zzclawterm_ui::init_components);
     let app = f.app.clone();
     let id = f.id.clone();
     let (_, cx) = f.cx.add_window_view(|window, cx| {
         let content = cx.new(|_| FramedPopupView(app.clone()));
-        nyaterm_ui::nya_root(content, window, cx)
+        zzclawterm_ui::nya_root(content, window, cx)
     });
     cx.simulate_resize(size(px(800.), px(600.)));
     let handle = cx.update(|window, _| window.window_handle());
@@ -499,7 +499,7 @@ fn suggestions_in_decorated_windows_stay_at_cursor_and_inside_visible_frame() {
             cx.simulate_window_scale_factor_change(handle, scale);
             // WindowBorder publishes its client inset while rendering the root.
             draw_popup(&app, cx);
-            let visible = cx.update(|window, _| nyaterm_ui::overlay::window_overlay_bounds(window));
+            let visible = cx.update(|window, _| zzclawterm_ui::overlay::window_overlay_bounds(window));
             for (row, at_bottom) in [(2, false), (20, false), (20, true)] {
                 let (cursor_x, cursor_top, cell_h) = app.update(cx, |app, _| {
                     let (cell_w, cell_h) = app.terminal_cell_size();
@@ -554,7 +554,7 @@ fn suggestions_in_decorated_windows_stay_at_cursor_and_inside_visible_frame() {
 
 impl Fixture {
     fn new() -> Self {
-        let dir = TestConfigDir::new("nyaterm-suggestion-fill");
+        let dir = TestConfigDir::new("zzclawterm-suggestion-fill");
         let mut cx = TestAppContext::single();
         let cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "fixture");
@@ -1092,7 +1092,7 @@ fn popup(app: &mut NyaTermApp, id: &str, target: &str) {
     let state = app.terminal.editing.state().unwrap();
     app.terminal.assist.commands.popup = Some(CommandSuggestionState {
         refreshing: false,
-        mode: nyaterm_core::completion::types::CompletionMode::History,
+        mode: zzclawterm_core::completion::types::CompletionMode::History,
         completion_revision: 0,
         scope: None,
         session_id: id.into(),
@@ -1384,8 +1384,8 @@ fn identical_input_writes_nothing_and_a_network_prompt_cannot_authorize_replacem
 #[test]
 fn fuzzy_history_and_quick_labels_replace_once_and_wait_for_echo_without_execution() {
     for mode in [
-        nyaterm_core::completion::types::CompletionMode::History,
-        nyaterm_core::completion::types::CompletionMode::Token,
+        zzclawterm_core::completion::types::CompletionMode::History,
+        zzclawterm_core::completion::types::CompletionMode::Token,
     ] {
         for (current, target) in [
             ("systmi", "systemctl restart mihomo.service"),
@@ -1793,7 +1793,7 @@ fn search_results_cannot_reuse_a_pattern_after_its_input_version_changes() {
         let request = app
             .prepare_command_suggestion_search(
                 generation,
-                nyaterm_core::completion::types::CompletionMode::Token,
+                zzclawterm_core::completion::types::CompletionMode::Token,
                 cx,
             )
             .unwrap();
@@ -1818,8 +1818,8 @@ fn search_results_cannot_reuse_a_pattern_after_its_input_version_changes() {
 #[test]
 fn no_selection_preserves_normal_enter_and_tab_handling() {
     for mode in [
-        nyaterm_core::completion::types::CompletionMode::Token,
-        nyaterm_core::completion::types::CompletionMode::History,
+        zzclawterm_core::completion::types::CompletionMode::Token,
+        zzclawterm_core::completion::types::CompletionMode::History,
     ] {
         let mut f = Fixture::new();
         f.suggest("display ver", "display version");
@@ -1877,7 +1877,7 @@ fn unselected_token_keys_reach_the_session_with_its_native_encoding() {
             f.suggest("dock", "docker");
             let expected = f.update(|app, cx, id| {
                 let popup = app.terminal.assist.commands.popup.as_mut().unwrap();
-                popup.mode = nyaterm_core::completion::types::CompletionMode::Token;
+                popup.mode = zzclawterm_core::completion::types::CompletionMode::Token;
                 popup.selected_index = None;
                 app.terminal
                     .view
@@ -1934,7 +1934,7 @@ fn typing_and_backspace_disable_stale_candidates_before_the_debounced_refresh() 
         f.suggest("dock", "docker");
         f.update(|app, cx, _| {
             app.terminal.assist.commands.popup.as_mut().unwrap().mode =
-                nyaterm_core::completion::types::CompletionMode::Token;
+                zzclawterm_core::completion::types::CompletionMode::Token;
             app.note_shell_editing_input(input, cx);
             app.note_command_suggestion_input(input, cx);
             assert_eq!(
@@ -2039,7 +2039,7 @@ fn token_enter_fills_without_requesting_execution() {
     fixture.suggest("dock", "docker");
     fixture.update(|app, cx, id| {
         app.terminal.assist.commands.popup.as_mut().unwrap().mode =
-            nyaterm_core::completion::types::CompletionMode::Token;
+            zzclawterm_core::completion::types::CompletionMode::Token;
         app.terminal
             .assist
             .commands
@@ -2071,7 +2071,7 @@ fn clicking_a_token_description_accepts_that_candidate_without_execution() {
     f.suggest("dock", "docker");
     let position = f.update(|app, _, id| {
         let popup = app.terminal.assist.commands.popup.as_mut().unwrap();
-        popup.mode = nyaterm_core::completion::types::CompletionMode::Token;
+        popup.mode = zzclawterm_core::completion::types::CompletionMode::Token;
         popup.selected_index = None;
         popup.items[0].display = "docker".into();
         popup.items[0].description = "A self-sufficient runtime for containers".into();
@@ -2119,8 +2119,8 @@ fn disabled_fuzzy_candidate_never_writes_editing_keys() {
 #[test]
 fn multiline_candidates_open_review_without_writing_and_cancellation_preserves_input() {
     for mode in [
-        nyaterm_core::completion::types::CompletionMode::History,
-        nyaterm_core::completion::types::CompletionMode::Token,
+        zzclawterm_core::completion::types::CompletionMode::History,
+        zzclawterm_core::completion::types::CompletionMode::Token,
     ] {
         let mut f = Fixture::new();
         let target = "echo first\\\r\n  second\n\necho third";

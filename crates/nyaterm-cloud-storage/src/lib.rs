@@ -25,8 +25,8 @@ mod tests;
 
 pub type CloudTokenSink = std::sync::Arc<
     dyn Fn(
-            nyaterm_core::cloud_sync::credentials::CloudCredentialUpdate,
-        ) -> Result<(), nyaterm_core::CloudSyncError>
+            zzclawterm_core::cloud_sync::credentials::CloudCredentialUpdate,
+        ) -> Result<(), zzclawterm_core::CloudSyncError>
         + Send
         + Sync,
 >;

@@ -1,5 +1,5 @@
 use gpui::{Pixels, px};
-use nyaterm_files::file_browser::listing::FileBrowserSortColumn;
+use zzclawterm_files::file_browser::listing::FileBrowserSortColumn;
 
 /// Attaches the caller-owned native drag protocol without exposing its lease or target.
 pub type RowDragDecorator = Box<dyn FnOnce(gpui::Stateful<gpui::Div>) -> gpui::Stateful<gpui::Div>>;
@@ -43,11 +43,11 @@ impl TransferBrowserColumnWidths {
     ) -> Self {
         use FileBrowserSortColumn::{Group, Modified, Name, Owner, Permissions, Size};
         let rem = window.rem_size();
-        let size = nyaterm_ui::typography::UI_CAPTION_REMS.to_pixels(rem);
+        let size = zzclawterm_ui::typography::UI_CAPTION_REMS.to_pixels(rem);
         let measure = |text: String, code: bool| {
             let mut run = window.text_style().to_run(text.len());
             if code {
-                run.font.family = nyaterm_ui::presentation::gpui_code_font_family().into();
+                run.font.family = zzclawterm_ui::presentation::gpui_code_font_family().into();
             }
             window
                 .text_system()
@@ -115,7 +115,7 @@ impl TransferBrowserColumnWidths {
 }
 
 use gpui::UniformListScrollHandle;
-use nyaterm_files::sftp::{RemoteFilePath, SftpFileEntry};
+use zzclawterm_files::sftp::{RemoteFilePath, SftpFileEntry};
 use std::collections::HashSet;
 use std::sync::Arc;
 
@@ -163,14 +163,14 @@ pub struct TransferQueueRow {
     pub detail: String,
     pub right_label: String,
     pub status: crate::queue::QueueStatus,
-    pub source_type: Option<nyaterm_files::sftp::SftpFileType>,
+    pub source_type: Option<zzclawterm_files::sftp::SftpFileType>,
     pub direction: TransferDirection,
     pub progress_fraction: Option<f32>,
     pub indeterminate: bool,
 }
 pub struct TransferQueuePresentation {
-    pub palette: nyaterm_ui::ThemePalette,
-    pub metrics: nyaterm_ui::sizing::UiMetrics,
+    pub palette: zzclawterm_ui::ThemePalette,
+    pub metrics: zzclawterm_ui::sizing::UiMetrics,
     pub surface: gpui::Rgba,
     pub section_header: gpui::Rgba,
     pub has_running: bool,
@@ -186,7 +186,7 @@ pub struct TransferQueuePresentation {
 #[cfg(test)]
 mod tests {
     use super::TransferBrowserColumnWidths;
-    use nyaterm_files::file_browser::listing::FileBrowserSortColumn;
+    use zzclawterm_files::file_browser::listing::FileBrowserSortColumn;
 
     #[gpui::test]
     fn measured_columns_grow_without_overwriting_manual_or_default_widths(

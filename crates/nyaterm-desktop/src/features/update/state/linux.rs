@@ -1,8 +1,8 @@
 use super::{UpdateEvent, UpdatePhase, UpdateStore};
 use crate::features::update::download::DownloadState;
 use futures::channel::mpsc::UnboundedSender;
-use nyaterm_updater::install::PreparedUpdate;
-use nyaterm_updater::linux::{InstallOutcome, PreparedPackage};
+use zzclawterm_updater::install::PreparedUpdate;
+use zzclawterm_updater::linux::{InstallOutcome, PreparedPackage};
 
 impl UpdateStore {
     pub(in crate::features) fn begin_package_install(
@@ -75,7 +75,7 @@ impl UpdateStore {
 #[cfg(test)]
 mod tests {
     use crate::features::update::{UpdateCheckKind, UpdateEvent, UpdatePhase, UpdateStore};
-    use nyaterm_updater::linux::InstallOutcome;
+    use zzclawterm_updater::linux::InstallOutcome;
 
     fn installing() -> UpdateStore {
         let mut store = UpdateStore::new();
@@ -183,9 +183,9 @@ mod tests {
         use crate::app_shell::{AppShellStartup, DesktopController};
         use crate::test_support::{TestAppCleanup, TestConfigDir};
         use gpui::{AppContext as _, TestAppContext};
-        use nyaterm_core::{AppRuntime, RuntimeMode};
+        use zzclawterm_core::{AppRuntime, RuntimeMode};
 
-        let root = TestConfigDir::new("nyaterm-package-install-quit");
+        let root = TestConfigDir::new("zzclawterm-package-install-quit");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let runtime = AppRuntime::from_parts_for_test(

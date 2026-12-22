@@ -1,4 +1,4 @@
-use nyaterm_terminal::output::TERMINAL_OUTPUT_VISIBLE_BACKLOG_CAP;
+use zzclawterm_terminal::output::TERMINAL_OUTPUT_VISIBLE_BACKLOG_CAP;
 
 use super::TerminalFrameOutputEvent;
 
@@ -12,9 +12,9 @@ use super::{
 };
 
 use crate::terminal::terminal_screen_from_output;
-use nyaterm_core::ActionLinksMatcherSettings;
-use nyaterm_terminal::action_links::prepare_terminal_frame_action_links;
-use nyaterm_terminal::{TerminalEffects, TerminalScreen, TerminalSnapshot};
+use zzclawterm_core::ActionLinksMatcherSettings;
+use zzclawterm_terminal::action_links::prepare_terminal_frame_action_links;
+use zzclawterm_terminal::{TerminalEffects, TerminalScreen, TerminalSnapshot};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 

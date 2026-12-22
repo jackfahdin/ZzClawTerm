@@ -1,8 +1,8 @@
 use gpui::{AppContext as _, Entity, TestAppContext};
-use nyaterm_core::models::credentials::{PasswordUpdate, SavedPassword};
-use nyaterm_core::models::sessions::SavedConnection;
-use nyaterm_core::runtime::{AppRuntime, RuntimeMode};
-use nyaterm_store::{StoreBlockingClient, StoreConfig, StoreDomain, StoreRuntime};
+use zzclawterm_core::models::credentials::{PasswordUpdate, SavedPassword};
+use zzclawterm_core::models::sessions::SavedConnection;
+use zzclawterm_core::runtime::{AppRuntime, RuntimeMode};
+use zzclawterm_store::{StoreBlockingClient, StoreConfig, StoreDomain, StoreRuntime};
 use serde_json::json;
 
 use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
@@ -30,7 +30,7 @@ impl Drop for Fixture {
 
 impl Fixture {
     fn new() -> Self {
-        let root = TestConfigDir::new("nyaterm-browser-vault-credentials");
+        let root = TestConfigDir::new("zzclawterm-browser-vault-credentials");
         let mut cx = TestAppContext::single();
         let cleanup = TestAppCleanup::new(&cx);
         let key_path = root.path().join("portable.key");
@@ -250,7 +250,7 @@ fn a_superseded_vault_reply_cannot_replace_newer_connection_credentials() {
     let mut newer = connection("new-user", Some("connection"), false);
     let auth = newer.auth.as_mut().unwrap();
     auth.password_source =
-        Some(nyaterm_core::models::credentials::ConnectionPasswordSource::Connection);
+        Some(zzclawterm_core::models::credentials::ConnectionPasswordSource::Connection);
     auth.password = Some("new-fixture-password".into());
     fixture.resolve(&newer);
     fixture.finish();

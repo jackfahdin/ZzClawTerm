@@ -1,7 +1,7 @@
 use crate::models::{TransferJobEvent, TransferJobOutput, TransferJobResult};
-use nyaterm_files::file_browser::external_edit::ExternalEditTarget;
-use nyaterm_files::sftp::{RemoteFilePath, SftpTransferControl};
-use nyaterm_files::sftp_transfer_types::SftpTransferOptions;
+use zzclawterm_files::file_browser::external_edit::ExternalEditTarget;
+use zzclawterm_files::sftp::{RemoteFilePath, SftpTransferControl};
+use zzclawterm_files::sftp_transfer_types::SftpTransferOptions;
 use std::path::Path;
 use std::process::Command;
 
@@ -209,7 +209,7 @@ pub(super) fn is_known_binary_file(name: &str) -> bool {
 }
 
 pub(super) fn is_known_text_file(name: &str) -> bool {
-    if nyaterm_core::document_language::document_language_for_path(name).is_some() {
+    if zzclawterm_core::document_language::document_language_for_path(name).is_some() {
         return true;
     }
     let base_name = remote_file_basename(name);
@@ -339,8 +339,8 @@ pub(super) fn upload_external_editor_file(
         })
         .map(TransferJobOutput::Summary)
         .or_else(|error| {
-            if error.downcast_ref::<nyaterm_files::ftp::FtpError>()
-                == Some(&nyaterm_files::ftp::FtpError::Conflict)
+            if error.downcast_ref::<zzclawterm_files::ftp::FtpError>()
+                == Some(&zzclawterm_files::ftp::FtpError::Conflict)
             {
                 Ok(TransferJobOutput::ExternalConflict {
                     remote_path: remote_file_path.display_path.clone(),
@@ -395,7 +395,7 @@ mod editor_process_tests {
 
     #[test]
     fn literal_editor_path_with_spaces_is_one_executable() {
-        let root = nyaterm_core::test_support::TestTempDir::new("nyaterm-editor path with spaces");
+        let root = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-editor path with spaces");
         let editor = root.path().join("Microsoft VS Code").join("Code.exe");
         std::fs::create_dir_all(editor.parent().unwrap()).unwrap();
         std::fs::write(&editor, []).unwrap();

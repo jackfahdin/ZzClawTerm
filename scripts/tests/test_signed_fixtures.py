@@ -8,7 +8,7 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[2]
-FIXTURES = Path("crates/nyaterm-plugin-host/tests/fixtures/native")
+FIXTURES = Path("crates/zzclawterm-plugin-host/tests/fixtures/native")
 
 
 class SignedFixtureTests(unittest.TestCase):

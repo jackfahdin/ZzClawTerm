@@ -2,7 +2,7 @@ use std::net::TcpListener;
 use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant};
 
-use nyaterm_remote_desktop::{
+use zzclawterm_remote_desktop::{
     PROTOCOL_VERSION, PixelFormat, RdpCapability, RdpCertificatePolicy, RdpCertificateRequest,
     RdpCertificateResponse, RdpClipboardConfig, RdpClipboardTransferProgress,
     RdpClipboardTransferStatus, RdpControlMessage, RdpDisplayConfig, RdpDisplayMetrics, RdpError,
@@ -148,9 +148,9 @@ fn non_client_hello_messages() -> Vec<RdpControlMessage> {
     vec![
         RdpControlMessage::ManagedClipboard {
             session_id: "foreign".into(),
-            command: nyaterm_remote_desktop::clipboard::ClipboardCommand::Authorize {
+            command: zzclawterm_remote_desktop::clipboard::ClipboardCommand::Authorize {
                 epoch: 1,
-                access: nyaterm_remote_desktop::clipboard::ClipboardAccess::Disabled,
+                access: zzclawterm_remote_desktop::clipboard::ClipboardAccess::Disabled,
                 cache_root: Default::default(),
             },
         },
@@ -230,7 +230,7 @@ fn helper_only_messages() -> Vec<RdpControlMessage> {
     vec![
         RdpControlMessage::ManagedClipboardEvent {
             session_id: "foreign".into(),
-            event: nyaterm_remote_desktop::clipboard::ClipboardEvent::Started {
+            event: zzclawterm_remote_desktop::clipboard::ClipboardEvent::Started {
                 epoch: 1,
                 request: 1,
                 revision: 1,
@@ -286,9 +286,9 @@ fn foreign_session_messages() -> Vec<RdpControlMessage> {
     vec![
         RdpControlMessage::ManagedClipboard {
             session_id: "foreign".into(),
-            command: nyaterm_remote_desktop::clipboard::ClipboardCommand::Authorize {
+            command: zzclawterm_remote_desktop::clipboard::ClipboardCommand::Authorize {
                 epoch: 1,
-                access: nyaterm_remote_desktop::clipboard::ClipboardAccess::Disabled,
+                access: zzclawterm_remote_desktop::clipboard::ClipboardAccess::Disabled,
                 cache_root: Default::default(),
             },
         },
@@ -498,8 +498,8 @@ fn older_and_newer_helpers_are_explicitly_incompatible_with_version_thirteen() {
 fn session_start_rolls_back_each_worker_creation_failure() {
     // The override only selects the same binary used by the other fixtures.
     for stage in 0..6 {
-        let manager = nyaterm_remote_desktop::RdpSessionManager::new();
-        let _failure = nyaterm_core::runtime::worker::fail_after(stage);
+        let manager = zzclawterm_remote_desktop::RdpSessionManager::new();
+        let _failure = zzclawterm_core::runtime::worker::fail_after(stage);
         let result = manager.create_session_with_id("spawn-failure".into(), test_config());
         assert!(
             matches!(result, Err(error) if error.kind == RdpErrorKind::Ipc),
@@ -512,13 +512,13 @@ fn session_start_rolls_back_each_worker_creation_failure() {
 #[test]
 #[ignore = "requires independently built native helper"]
 fn presentation_session_start_rolls_back_each_worker_creation_failure() {
-    use nyaterm_remote_desktop::presentation::RdpPresentationConfig;
+    use zzclawterm_remote_desktop::presentation::RdpPresentationConfig;
 
     for stage in 0..7 {
-        let manager = nyaterm_remote_desktop::RdpSessionManager::with_presentation_pipeline(
+        let manager = zzclawterm_remote_desktop::RdpSessionManager::with_presentation_pipeline(
             RdpPresentationConfig::default(),
         );
-        let _failure = nyaterm_core::runtime::worker::fail_after(stage);
+        let _failure = zzclawterm_core::runtime::worker::fail_after(stage);
         let result =
             manager.create_session_with_id("presentation-spawn-failure".into(), test_config());
         assert!(

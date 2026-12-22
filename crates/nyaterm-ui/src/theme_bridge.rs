@@ -343,7 +343,7 @@ mod tests {
     }
 
     #[test]
-    fn segmented_tab_tokens_follow_nyaterm_palette() {
+    fn segmented_tab_tokens_follow_zzclawterm_palette() {
         let cx = TestAppContext::single();
 
         cx.update(|cx| {
@@ -385,7 +385,7 @@ mod tests {
     }
 
     #[test]
-    fn editor_colors_follow_the_nyaterm_palette() {
+    fn editor_colors_follow_the_zzclawterm_palette() {
         let cx = TestAppContext::single();
 
         cx.update(|cx| {
@@ -410,7 +410,7 @@ mod tests {
     }
 
     #[test]
-    fn popover_tokens_follow_nyaterm_palette() {
+    fn popover_tokens_follow_zzclawterm_palette() {
         let cx = TestAppContext::single();
 
         cx.update(|cx| {

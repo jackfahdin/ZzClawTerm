@@ -1,6 +1,6 @@
 use super::{FormatState, MarkdownCommand, MarkdownEditError, formatting_state, markdown_edit};
-use nyaterm_ui::document_editor::NyaDocumentEdit;
-use nyaterm_ui::markdown::navigation::{NyaMarkdownNode, NyaMarkdownNodeType, NyaMarkdownSyntax};
+use zzclawterm_ui::document_editor::NyaDocumentEdit;
+use zzclawterm_ui::markdown::navigation::{NyaMarkdownNode, NyaMarkdownNodeType, NyaMarkdownSyntax};
 use std::{ops::Range, sync::Arc};
 
 fn syntax(source: &str, nodes: Vec<NyaMarkdownNode>) -> NyaMarkdownSyntax {
@@ -248,11 +248,11 @@ fn underline_toggle_uses_exact_html_tags_and_preserves_other_markup() {
 
 #[gpui::test]
 fn empty_parser_projection_enables_first_heading_and_code_edits(cx: &mut gpui::TestAppContext) {
-    use nyaterm_ui::NyaDocumentEditorState;
-    use nyaterm_ui::text::{NyaTextFormat, NyaTextState};
+    use zzclawterm_ui::NyaDocumentEditorState;
+    use zzclawterm_ui::text::{NyaTextFormat, NyaTextState};
     use std::{cell::Cell, rc::Rc};
 
-    cx.update(nyaterm_ui::init_components);
+    cx.update(zzclawterm_ui::init_components);
     let preview = cx.update(|cx| NyaTextState::new(NyaTextFormat::Markdown, "", cx));
     let (document, window_cx) = cx.add_window_view(|window, cx| {
         NyaDocumentEditorState::new_source(window, cx, "", "markdown")
@@ -305,10 +305,10 @@ fn empty_parser_projection_enables_first_heading_and_code_edits(cx: &mut gpui::T
 fn parser_projection_drives_atomic_toggle_and_undo_in_document_editor(
     cx: &mut gpui::TestAppContext,
 ) {
-    use nyaterm_ui::NyaDocumentEditorState;
-    use nyaterm_ui::text::{NyaTextFormat, NyaTextState};
+    use zzclawterm_ui::NyaDocumentEditorState;
+    use zzclawterm_ui::text::{NyaTextFormat, NyaTextState};
 
-    cx.update(nyaterm_ui::init_components);
+    cx.update(zzclawterm_ui::init_components);
     let source = "# Heading\n\nSome **中文** text.";
     let preview = cx.update(|cx| {
         let preview = NyaTextState::new(NyaTextFormat::Markdown, source, cx);

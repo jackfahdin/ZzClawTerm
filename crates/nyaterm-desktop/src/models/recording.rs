@@ -1,6 +1,6 @@
 //! Desktop facade for the UI-independent recording writer.
 
-pub(crate) use nyaterm_recording::pipeline::{
+pub(crate) use zzclawterm_recording::pipeline::{
     ExecutionRecordingEvent, RecordingEventReceiver, RecordingWriteEvent, RecordingWriteHandle,
     RecordingWritePipeline,
 };
@@ -8,7 +8,7 @@ pub(crate) use nyaterm_recording::pipeline::{
 #[cfg(test)]
 mod tests {
     use super::RecordingWritePipeline;
-    use nyaterm_recording::recording::{
+    use zzclawterm_recording::recording::{
         ExistingFileBehavior, RecordingContext, RecordingMode, RecordingProfile,
         RecordingRotationPolicy,
     };
@@ -56,12 +56,12 @@ mod tests {
     #[test]
     fn raw_capture_marker_preserves_split_wire_bytes_without_duplicate_decoding_output() {
         use crate::models::{TerminalFrameOutputSubmission, TerminalFramePipeline};
-        let root = nyaterm_core::test_support::TestTempDir::new("nyaterm-raw-frame-marker");
+        let root = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-raw-frame-marker");
         let path = root.join("raw.log");
         let mut recording = RecordingWritePipeline::spawn(4096);
         let writer = recording.writer();
         let mut profile = recording_profile(&path);
-        profile.mode = nyaterm_recording::recording::RecordingMode::Raw;
+        profile.mode = zzclawterm_recording::recording::RecordingMode::Raw;
         writer
             .start(
                 "raw".into(),
@@ -104,7 +104,7 @@ mod tests {
         use crate::models::TerminalFramePipeline;
         for mode in [RecordingMode::Transcript, RecordingMode::Raw] {
             let root =
-                nyaterm_core::test_support::TestTempDir::new("nyaterm-system-frame-recording");
+                zzclawterm_core::test_support::TestTempDir::new("zzclawterm-system-frame-recording");
             let path = root.join("session.log");
             let mut recording = RecordingWritePipeline::spawn(4096);
             let writer = recording.writer();

@@ -1,6 +1,6 @@
-//! Compatibility facade; execution is owned by nyaterm-executor.
+//! Compatibility facade; execution is owned by zzclawterm-executor.
 
-pub use nyaterm_executor::blocking::{
+pub use zzclawterm_executor::blocking::{
     BlockingJobScheduler, CancellationToken, JobCancellationHandle, JobExecutionError, JobFailure,
     JobHandle, JobOutcome, JobRejected, JobTask, SchedulerMetrics, SchedulerStartError,
 };

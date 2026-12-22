@@ -9,7 +9,7 @@ use gpui::{
     App, AppContext as _, Bounds, Entity, IntoElement, ParentElement as _, Render, Styled as _,
     WindowBounds, WindowOptions, div, px, size,
 };
-use nyaterm_core::{AppRuntime, RuntimeMode};
+use zzclawterm_core::{AppRuntime, RuntimeMode};
 use std::time::Duration;
 
 struct AgentSectionHost {
@@ -46,7 +46,7 @@ fn agent_settings_native_probe() {
         .and_then(|value| value.parse::<f32>().ok())
         .unwrap_or(900.);
     let theme = std::env::var("NYATERM_AGENT_PROBE_THEME").unwrap_or_else(|_| "github-dark".into());
-    let root = TestConfigDir::new("nyaterm-settings-agent-probe");
+    let root = TestConfigDir::new("zzclawterm-settings-agent-probe");
     let path = root.path().to_path_buf();
     gpui_platform::application()
         .with_assets(crate::test_support::ProbeAssets::new())
@@ -74,7 +74,7 @@ fn agent_settings_native_probe() {
                         app.edit_acp_profile("", "add", strategy.into(), cx);
                     }
                     let ids: Vec<_> =
-                        nyaterm_core::ai::external_agents::profiles(&app.ai.pending_settings())
+                        zzclawterm_core::ai::external_agents::profiles(&app.ai.pending_settings())
                             .iter()
                             .filter(|profile| profile.strategy.0 != "gemini")
                             .map(|profile| profile.id.clone())
@@ -92,7 +92,7 @@ fn agent_settings_native_probe() {
                 }
                 app.flush_settings_panel_snapshots(cx);
                 app.sync_component_theme(cx);
-                nyaterm_i18n::apply_locale("zh-CN");
+                zzclawterm_i18n::apply_locale("zh-CN");
             });
             cx.spawn(async move |cx| {
                 let window = cx.update(|cx| {
@@ -110,7 +110,7 @@ fn agent_settings_native_probe() {
                         move |window, cx| {
                             let panel = app.read(cx).settings_panel.clone();
                             let host = cx.new(|_| AgentSectionHost { panel, width });
-                            cx.new(|cx| nyaterm_ui::nya_root(host, window, cx))
+                            cx.new(|cx| zzclawterm_ui::nya_root(host, window, cx))
                         },
                     )
                     .unwrap()

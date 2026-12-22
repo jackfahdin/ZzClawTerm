@@ -1,6 +1,6 @@
 use crate::features::{NyaTermApp, runtime_jobs::await_blocking_job};
 use gpui::{Context, PathPromptOptions};
-use nyaterm_store::{StoreClientError, StoreDomain};
+use zzclawterm_store::{StoreClientError, StoreDomain};
 use std::io::Read;
 use std::path::Path;
 
@@ -28,7 +28,7 @@ impl NyaTermApp {
                         let mut bytes = Vec::new();
                         std::fs::File::open(path)
                             .map_err(|_| MacroFileError::Io)?
-                            .take(nyaterm_core::terminal_macro::MAX_IMPORT_BYTES as u64 + 1)
+                            .take(zzclawterm_core::terminal_macro::MAX_IMPORT_BYTES as u64 + 1)
                             .read_to_end(&mut bytes)
                             .map_err(|_| MacroFileError::Io)?;
                         store
@@ -75,7 +75,7 @@ impl NyaTermApp {
         self.commands.macros.busy = true;
         self.commands.macros.status.clear();
         self.commands.scripts.ui.status.clear();
-        let picker = cx.prompt_for_new_path(self.runtime.config_dir(), Some("nyaterm-macros.json"));
+        let picker = cx.prompt_for_new_path(self.runtime.config_dir(), Some("zzclawterm-macros.json"));
         let store = self.store_blocking_client();
         let scheduler = self.blocking_jobs.clone();
         cx.spawn(async move |this, cx| {
@@ -169,11 +169,11 @@ impl MacroFileError {
 #[cfg(test)]
 mod tests {
     use super::{MacroFileError, write_macro_archive};
-    use nyaterm_core::test_support::TestTempDir;
+    use zzclawterm_core::test_support::TestTempDir;
 
     #[test]
     fn rejected_archive_preparation_never_creates_or_truncates_the_export_target() {
-        let directory = TestTempDir::new("nyaterm-macro-export-preparation");
+        let directory = TestTempDir::new("zzclawterm-macro-export-preparation");
         std::fs::create_dir_all(directory.path()).unwrap();
         let path = directory.path().join("macros.json");
         assert!(write_macro_archive(&path, || Err(MacroFileError::SizeLimit)).is_err());

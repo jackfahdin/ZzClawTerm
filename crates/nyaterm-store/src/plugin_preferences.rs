@@ -1,6 +1,6 @@
 //! Deliberately separate from ConnectionStore and its sync/backup document catalog.
-use nyaterm_core::plugins::preferences::PluginPreferences;
-use nyaterm_core::plugins::{ErrorCode, PluginError, PluginResult};
+use zzclawterm_core::plugins::preferences::PluginPreferences;
+use zzclawterm_core::plugins::{ErrorCode, PluginError, PluginResult};
 use redb::{Database, ReadableDatabase, TableDefinition};
 use std::path::Path;
 
@@ -67,16 +67,16 @@ mod tests {
     use crate::plugin_preferences::{PREFERENCES, PluginPreferenceStore};
     use crate::portable_codec::{decode_raw_portable_snapshot, encode_raw_portable_snapshot};
     use crate::storage::ConnectionStore;
-    use nyaterm_core::models::quick_commands::QuickCommandsConfig;
-    use nyaterm_core::plugins::preferences::{PluginPreference, PluginPreferences};
-    use nyaterm_core::portable_snapshot::PortableSnapshotKind;
-    use nyaterm_core::test_support::TestTempDir;
+    use zzclawterm_core::models::quick_commands::QuickCommandsConfig;
+    use zzclawterm_core::plugins::preferences::{PluginPreference, PluginPreferences};
+    use zzclawterm_core::portable_snapshot::PortableSnapshotKind;
+    use zzclawterm_core::test_support::TestTempDir;
     use redb::{Database, ReadableDatabase};
     use std::fs;
 
     #[test]
     fn plugin_preferences_and_packages_stay_out_of_backup_and_cloud_sync() {
-        let dir = TestTempDir::new("nyaterm-plugin-backup-isolation");
+        let dir = TestTempDir::new("zzclawterm-plugin-backup-isolation");
         let config = dir.join("data/config");
         let plugins = dir.join("data/plugins");
         let commands: QuickCommandsConfig = serde_json::from_str(
@@ -166,11 +166,11 @@ mod tests {
 
     #[test]
     fn isolated_preferences_round_trip_and_v1_fixture() {
-        let dir = TestTempDir::new("nyaterm-plugin-preferences");
+        let dir = TestTempDir::new("zzclawterm-plugin-preferences");
         std::fs::create_dir_all(dir.path()).unwrap();
         let path = dir.join("preferences.redb");
         let mut preferences: PluginPreferences = serde_json::from_str(include_str!(
-            "../../nyaterm-core/tests/fixtures/plugins/preferences-v1.json"
+            "../../zzclawterm-core/tests/fixtures/plugins/preferences-v1.json"
         ))
         .unwrap();
         preferences.plugins.insert(
@@ -189,7 +189,7 @@ mod tests {
 
     #[test]
     fn unknown_preferences_are_preserved_and_never_rewritten() {
-        let dir = TestTempDir::new("nyaterm-plugin-unknown-preferences");
+        let dir = TestTempDir::new("zzclawterm-plugin-unknown-preferences");
         std::fs::create_dir_all(dir.path()).unwrap();
         let path = dir.join("preferences.redb");
         let raw = r#"{"schema_version":2,"plugins":{},"future":"preserve"}"#;

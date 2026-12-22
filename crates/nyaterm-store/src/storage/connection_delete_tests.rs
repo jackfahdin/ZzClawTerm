@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 use std::time::Instant;
 
-use nyaterm_core::{SavedConnection, SessionsConfig, test_support::TestTempDir};
+use zzclawterm_core::{SavedConnection, SessionsConfig, test_support::TestTempDir};
 use redb::{ReadableDatabase as _, ReadableTable as _, TableDefinition};
 
 use crate::storage::{
@@ -76,7 +76,7 @@ fn snapshot(store: &ConnectionStore) -> StorageSnapshot {
 
 #[test]
 fn bulk_delete_rolls_back_records_passwords_indexes_and_sync_on_later_failure() {
-    let root = TestTempDir::new("nyaterm-delete-rollback");
+    let root = TestTempDir::new("zzclawterm-delete-rollback");
     let store = ConnectionStore::open(root.path()).unwrap();
     store
         .replace_sessions(&SessionsConfig {
@@ -108,7 +108,7 @@ fn bulk_delete_rolls_back_records_passwords_indexes_and_sync_on_later_failure() 
 
 #[test]
 fn bulk_delete_thousand_assets_cleans_legacy_indexes_and_preserves_unselected_data() {
-    let root = TestTempDir::new("nyaterm-delete-thousand");
+    let root = TestTempDir::new("zzclawterm-delete-thousand");
     let store = ConnectionStore::open(root.path()).unwrap();
     let mut ids = (0..1000)
         .map(|i| format!("host-{i:04}"))
@@ -188,7 +188,7 @@ fn bulk_delete_thousand_assets_cleans_legacy_indexes_and_preserves_unselected_da
 
 #[test]
 fn bulk_delete_empty_duplicate_and_missing_ids_keep_single_delete_semantics() {
-    let root = TestTempDir::new("nyaterm-delete-idempotent");
+    let root = TestTempDir::new("zzclawterm-delete-idempotent");
     let store = ConnectionStore::open(root.path()).unwrap();
     store.save_connection(&connection("selected")).unwrap();
     let before = snapshot(&store);

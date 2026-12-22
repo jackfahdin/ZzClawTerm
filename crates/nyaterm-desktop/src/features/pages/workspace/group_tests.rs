@@ -2,9 +2,9 @@ use gpui::{
     Context, Entity, IntoElement, Render, TestAppContext, VisualTestContext, Window, div, point,
     prelude::*, px,
 };
-use nyaterm_core::{AiExecutionProfile, test_support::TestTempDir};
-use nyaterm_transport::LocalSessionConfig;
-use nyaterm_ui::NyaDropdownMenu;
+use zzclawterm_core::{AiExecutionProfile, test_support::TestTempDir};
+use zzclawterm_transport::LocalSessionConfig;
+use zzclawterm_ui::NyaDropdownMenu;
 
 use crate::features::{NyaTermApp, test_support::app_with_visible_local_session};
 use crate::models::{
@@ -62,7 +62,7 @@ fn draw(app: &Entity<NyaTermApp>, cx: &mut VisualTestContext) {
 }
 
 fn render_groups_and_invoke_menu() {
-    let root = TestTempDir::new("nyaterm-group-stack");
+    let root = TestTempDir::new("zzclawterm-group-stack");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "s0");

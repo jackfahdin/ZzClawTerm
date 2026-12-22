@@ -47,7 +47,7 @@ pub fn codex_initialize_request(id: u64, version: &str) -> Value {
         "method": "initialize",
         "id": id,
         "params": {
-            "clientInfo": { "name": "nyaterm", "title": "NyaTerm", "version": version },
+            "clientInfo": { "name": "zzclawterm", "title": "NyaTerm", "version": version },
             "capabilities": { "experimentalApi": true }
         }
     })
@@ -89,7 +89,7 @@ pub fn codex_thread_start_request_with_language(
         "developerInstructions": codex_developer_instructions_with_language(language),
         "config": {
             "mcp_servers": {
-                "nyaterm": {
+                "zzclawterm": {
                     "command": mcp.command,
                     "args": [],
                     "env": mcp.env,
@@ -155,7 +155,7 @@ pub fn codex_server_request_response(
     if method == "mcpServer/elicitation/request"
         && matches_thread
         && matches_turn
-        && params["serverName"] == "nyaterm"
+        && params["serverName"] == "zzclawterm"
         && params["mode"] == "form"
         && params["_meta"]["codex_approval_kind"] == "mcp_tool_call"
         && params["_meta"]["codex_requires_user_input"] != true
@@ -372,15 +372,15 @@ mod tests {
     #[test]
     fn thread_params_are_read_only_and_use_ephemeral_mcp_environment() {
         let mcp = CodexMcpConfig {
-            command: "nyaterm-mcp".into(),
+            command: "zzclawterm-mcp".into(),
             env: HashMap::from([("NYATERM_MCP_EPHEMERAL".into(), "1".into())]),
         };
         let request = codex_thread_start_request(2, Some("gpt-5-codex"), false, &mcp);
         let params = &request["params"];
         assert_eq!(params["sandbox"], "read-only");
-        assert_eq!(params["config"]["mcp_servers"]["nyaterm"]["required"], true);
+        assert_eq!(params["config"]["mcp_servers"]["zzclawterm"]["required"], true);
         assert_eq!(
-            params["config"]["mcp_servers"]["nyaterm"]["env"]["NYATERM_MCP_EPHEMERAL"],
+            params["config"]["mcp_servers"]["zzclawterm"]["env"]["NYATERM_MCP_EPHEMERAL"],
             "1"
         );
     }
@@ -397,10 +397,10 @@ mod tests {
     }
 
     #[test]
-    fn only_current_nyaterm_tool_confirmation_reaches_the_capability_authorizer() {
+    fn only_current_zzclawterm_tool_confirmation_reaches_the_capability_authorizer() {
         use super::codex_server_request_response;
         use serde_json::json;
-        let params = json!({"threadId":"thread", "turnId":"turn", "serverName":"nyaterm",
+        let params = json!({"threadId":"thread", "turnId":"turn", "serverName":"zzclawterm",
             "mode":"form", "_meta":{"codex_approval_kind":"mcp_tool_call", "persist":["session","always"]},
             "requestedSchema":{"type":"object","properties":{}}});
         let respond = |params: &serde_json::Value| {
@@ -456,7 +456,7 @@ mod tests {
     fn resumed_threads_refresh_mcp_credentials_and_enable_host_scoped_confirmations() {
         use super::codex_thread_resume_request_with_mcp;
         let mcp = CodexMcpConfig {
-            command: "nyaterm-mcp".into(),
+            command: "zzclawterm-mcp".into(),
             env: HashMap::from([("NYATERM_MCP_TOKEN".into(), "new-fixture-token".into())]),
         };
         let resumed = codex_thread_resume_request_with_mcp(2, "saved", None, &mcp, "en");
@@ -467,7 +467,7 @@ mod tests {
             true
         );
         assert_eq!(
-            resumed["params"]["config"]["mcp_servers"]["nyaterm"]["env"]["NYATERM_MCP_TOKEN"],
+            resumed["params"]["config"]["mcp_servers"]["zzclawterm"]["env"]["NYATERM_MCP_TOKEN"],
             "new-fixture-token"
         );
     }

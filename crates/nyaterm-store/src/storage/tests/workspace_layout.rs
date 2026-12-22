@@ -1,9 +1,9 @@
-use nyaterm_core::RestorableOpenTab;
-use nyaterm_core::models::workspace_layout::{BaseLayoutMode, WorkspaceLayoutProfiles};
-use nyaterm_core::models::workspace_manifest::{
+use zzclawterm_core::RestorableOpenTab;
+use zzclawterm_core::models::workspace_layout::{BaseLayoutMode, WorkspaceLayoutProfiles};
+use zzclawterm_core::models::workspace_manifest::{
     WorkspaceId, WorkspaceRestoreManifest, WorkspaceRestoreState, WorkspaceUiState,
 };
-use nyaterm_core::test_support::TestTempDir;
+use zzclawterm_core::test_support::TestTempDir;
 use serde_json::json;
 
 use crate::runtime::{StoreDomain, StoreRuntime};
@@ -11,7 +11,7 @@ use crate::storage::ConnectionStore;
 
 #[test]
 fn queued_workspace_layout_and_session_saves_preserve_each_others_latest_state() {
-    let root = TestTempDir::new("nyaterm-workspace-layout-queued-saves");
+    let root = TestTempDir::new("zzclawterm-workspace-layout-queued-saves");
     let store = ConnectionStore::open(root.path()).unwrap();
     let id = WorkspaceId::legacy();
     store
@@ -80,7 +80,7 @@ fn queued_workspace_layout_and_session_saves_preserve_each_others_latest_state()
 
 #[test]
 fn workspace_layout_saves_preserve_other_windows_and_all_session_data() {
-    let root = TestTempDir::new("nyaterm-workspace-layout-independent-windows");
+    let root = TestTempDir::new("zzclawterm-workspace-layout-independent-windows");
     let store = ConnectionStore::open(root.path()).unwrap();
     let first = WorkspaceId::new();
     let second = WorkspaceId::new();
@@ -105,7 +105,7 @@ fn workspace_layout_saves_preserve_other_windows_and_all_session_data() {
     profiles.standard.panels.left_panel_width = 390;
     profiles.compact.panels.left_panel_width = 270;
     profiles.active_mode = BaseLayoutMode::Compact;
-    use nyaterm_core::models::workspace_layout::StatsViewMode;
+    use zzclawterm_core::models::workspace_layout::StatsViewMode;
     let ui = WorkspaceUiState {
         stats_view_mode: StatsViewMode::Trend,
         layout_profiles: Some(profiles.clone()),
@@ -134,7 +134,7 @@ fn workspace_layout_saves_preserve_other_windows_and_all_session_data() {
 
 #[test]
 fn future_workspace_layout_document_survives_window_saves_and_legacy_writes() {
-    let root = TestTempDir::new("nyaterm-workspace-layout-future-compatibility");
+    let root = TestTempDir::new("zzclawterm-workspace-layout-future-compatibility");
     let store = ConnectionStore::open(root.path()).unwrap();
     let id = WorkspaceId::legacy();
     let raw_profile = json!({
@@ -171,7 +171,7 @@ fn future_workspace_layout_document_survives_window_saves_and_legacy_writes() {
 
 #[test]
 fn legacy_layout_migration_keeps_existing_values_and_serializes_profiles_without_focus() {
-    let root = TestTempDir::new("nyaterm-workspace-layout-legacy-migration");
+    let root = TestTempDir::new("zzclawterm-workspace-layout-legacy-migration");
     let store = ConnectionStore::open(root.path()).unwrap();
     let mut settings = store.load_app_settings_summary().unwrap();
     settings.ui_left_panel_width = 355;

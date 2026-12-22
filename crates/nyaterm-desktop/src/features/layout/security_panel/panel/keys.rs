@@ -1,8 +1,8 @@
 use rust_i18n::t;
 
 use gpui::{Context, div, prelude::*, px, rgb};
-use nyaterm_core::truncate_preview;
-use nyaterm_ui::{NyaDropdownMenu, NyaMenuItem};
+use zzclawterm_core::truncate_preview;
+use zzclawterm_ui::{NyaDropdownMenu, NyaMenuItem};
 
 use crate::features::NyaTermApp;
 use crate::theme::ThemePalette;
@@ -94,7 +94,7 @@ impl NyaTermApp {
                                 .items_center()
                                 .gap_1()
                                 .child(
-                                    nyaterm_ui::NyaIconButton::new(
+                                    zzclawterm_ui::NyaIconButton::new(
                                         format!("security-key-public-{key_id}"),
                                         "icons/copy.svg",
                                     )
@@ -110,7 +110,7 @@ impl NyaTermApp {
                                     )),
                                 )
                                 .child(
-                                    nyaterm_ui::NyaIconButton::new(
+                                    zzclawterm_ui::NyaIconButton::new(
                                         format!("security-key-edit-{key_id}"),
                                         "icons/edit.svg",
                                     )

@@ -25,7 +25,7 @@ impl NyaTermApp {
                 self.ensure_ai_agent_inputs(cx);
                 if action == "strategy"
                     && let Some(profile) =
-                        nyaterm_core::ai::external_agents::profiles(&self.ai.pending_settings())
+                        zzclawterm_core::ai::external_agents::profiles(&self.ai.pending_settings())
                             .iter()
                             .find(|profile| profile.id == id)
                             .cloned()
@@ -107,7 +107,7 @@ impl NyaTermApp {
             return;
         }
         if let Some(profile) =
-            nyaterm_core::ai::external_agents::profiles(&self.ai.pending_settings())
+            zzclawterm_core::ai::external_agents::profiles(&self.ai.pending_settings())
                 .iter()
                 .find(|p| p.id == id)
                 .cloned()
@@ -115,7 +115,7 @@ impl NyaTermApp {
             self.submit_ai_agent_command(
                 AgentCommand::Acp {
                     profile: Box::new(profile),
-                    operation: nyaterm_agent_client::acp::AgentOperation::Inspect,
+                    operation: zzclawterm_agent_client::acp::AgentOperation::Inspect,
                 },
                 cx,
             );
@@ -125,7 +125,7 @@ impl NyaTermApp {
     pub(in crate::features) fn refresh_ai_agents(&mut self, cx: &mut Context<Self>) {
         self.submit_ai_agent_command(
             AgentCommand::Refresh(
-                nyaterm_core::ai::external_agents::profiles(&self.ai.pending_settings())
+                zzclawterm_core::ai::external_agents::profiles(&self.ai.pending_settings())
                     .iter()
                     .filter(|profile| !self.ai.agent_editor_view().errors.contains_key(&profile.id))
                     .cloned()
@@ -142,14 +142,14 @@ impl NyaTermApp {
         cx: &mut Context<Self>,
     ) {
         if let Some(profile) =
-            nyaterm_core::ai::external_agents::profiles(&self.ai.pending_settings())
+            zzclawterm_core::ai::external_agents::profiles(&self.ai.pending_settings())
                 .iter()
                 .find(|p| p.id == id)
                 .cloned()
         {
             let operation = match method {
-                Some(method) => nyaterm_agent_client::acp::AgentOperation::Authenticate { method },
-                None => nyaterm_agent_client::acp::AgentOperation::Logout,
+                Some(method) => zzclawterm_agent_client::acp::AgentOperation::Authenticate { method },
+                None => zzclawterm_agent_client::acp::AgentOperation::Logout,
             };
             self.submit_ai_agent_command(
                 AgentCommand::Acp {
@@ -167,7 +167,7 @@ impl NyaTermApp {
         cx: &mut Context<Self>,
     ) {
         let result = if self.http_mcp_settings().transport
-            == nyaterm_core::ai::mcp_http::McpTransport::StreamableHttp
+            == zzclawterm_core::ai::mcp_http::McpTransport::StreamableHttp
         {
             self.desktop_controller
                 .as_ref()
@@ -176,7 +176,7 @@ impl NyaTermApp {
                 .and_then(|controller| controller.read(cx).http_mcp_config(client))
         } else if matches!(
             self.http_mcp_settings().transport,
-            nyaterm_core::ai::mcp_http::McpTransport::Unknown(_)
+            zzclawterm_core::ai::mcp_http::McpTransport::Unknown(_)
         ) {
             Err("Unsupported MCP transport".to_owned())
         } else {
@@ -188,9 +188,9 @@ impl NyaTermApp {
                     "NyaTerm MCP helper is unavailable; refresh agent status".to_string()
                 })
                 .and_then(|path| {
-                    nyaterm_core::ai::mcp_client::client_config(
-                        &nyaterm_core::ai::mcp_client::McpClient::from(client.to_owned()),
-                        nyaterm_core::ai::mcp_client::ConfigTransport::Stdio {
+                    zzclawterm_core::ai::mcp_client::client_config(
+                        &zzclawterm_core::ai::mcp_client::McpClient::from(client.to_owned()),
+                        zzclawterm_core::ai::mcp_client::ConfigTransport::Stdio {
                             command: &path.to_string_lossy(),
                         },
                     )
@@ -205,7 +205,7 @@ impl NyaTermApp {
                 self.ai.set_agent_management_error(error);
                 self.notify_operation(
                     "copy-mcp-config",
-                    nyaterm_ui::notification::NyaNotificationKind::Error,
+                    zzclawterm_ui::notification::NyaNotificationKind::Error,
                     rust_i18n::t!("common.copyFailed").to_string(),
                     cx,
                 );
@@ -219,7 +219,7 @@ impl NyaTermApp {
         value: &str,
         cx: &mut Context<Self>,
     ) {
-        let client = nyaterm_core::ai::mcp_client::McpClient::from(value.to_owned());
+        let client = zzclawterm_core::ai::mcp_client::McpClient::from(value.to_owned());
         if !client.supports(&self.ai.settings_config().external_mcp.transport) {
             return;
         }

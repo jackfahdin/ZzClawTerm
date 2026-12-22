@@ -297,7 +297,7 @@ fn run_tunnel_worker(
     let runtime = match tokio::runtime::Builder::new_multi_thread()
         .worker_threads(2)
         .enable_all()
-        .thread_name("nyaterm-ssh-tunnel")
+        .thread_name("zzclawterm-ssh-tunnel")
         .build()
     {
         Ok(runtime) => runtime,

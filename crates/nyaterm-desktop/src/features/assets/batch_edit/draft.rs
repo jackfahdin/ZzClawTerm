@@ -5,17 +5,17 @@ use super::basis::{
 use super::fields::{BatchFieldKey, EDITABLE_FIELDS, FieldBasis};
 use crate::models::ConnectionEditorSection;
 use gpui::{FocusHandle, ScrollHandle, SharedString};
-use nyaterm_core::SecretString;
-use nyaterm_core::models::android::{CaptureOrientation, ScreenQualityPreset};
-use nyaterm_core::models::connection_batch::{
+use zzclawterm_core::SecretString;
+use zzclawterm_core::models::android::{CaptureOrientation, ScreenQualityPreset};
+use zzclawterm_core::models::connection_batch::{
     BatchField, ConnectionBatchEdit, ConnectionBatchKind, validate_connection_batch_edit,
 };
-use nyaterm_core::models::{
+use zzclawterm_core::models::{
     MAX_SFTP_SHELL_DETECTION_TIMEOUT_MS, MIN_SFTP_SHELL_DETECTION_TIMEOUT_MS, RecordingMode,
     SavedConnection, SerialFlowControl, SftpCwdFollowMode, SshAgentEndpoint,
     SshAgentForwardingPolicy, SshAlgorithmMode, SshProfile, SshTerminalType,
 };
-use nyaterm_ui::ChildWindowSlot;
+use zzclawterm_ui::ChildWindowSlot;
 use rust_i18n::t;
 use std::collections::HashMap;
 
@@ -511,9 +511,9 @@ impl BatchScopeDraft {
                 BatchFieldKey::MoshPrediction => {
                     edit.mosh.prediction =
                         BatchField::Set(match self.values.get(&field).map(String::as_str) {
-                            Some("adaptive") => nyaterm_core::mosh::MoshPrediction::Adaptive,
-                            Some("always") => nyaterm_core::mosh::MoshPrediction::Always,
-                            Some("never") => nyaterm_core::mosh::MoshPrediction::Never,
+                            Some("adaptive") => zzclawterm_core::mosh::MoshPrediction::Adaptive,
+                            Some("always") => zzclawterm_core::mosh::MoshPrediction::Always,
+                            Some("never") => zzclawterm_core::mosh::MoshPrediction::Never,
                             _ => {
                                 return Err(
                                     "Mosh prediction must be adaptive, always or never".into()

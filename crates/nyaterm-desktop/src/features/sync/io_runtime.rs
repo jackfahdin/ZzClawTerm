@@ -4,14 +4,14 @@ use std::cell::Cell;
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Instant;
 
-use nyaterm_core::cloud_sync::RemoteFileCapacity;
-use nyaterm_core::cloud_sync::cache::CloudSyncCheckCache;
-use nyaterm_core::cloud_sync::io::{
+use zzclawterm_core::cloud_sync::RemoteFileCapacity;
+use zzclawterm_core::cloud_sync::cache::CloudSyncCheckCache;
+use zzclawterm_core::cloud_sync::io::{
     CloudObjectMetadata, CloudObjectRead, CloudSyncIoEvent, CloudSyncIoStats,
 };
-use nyaterm_core::cloud_sync::metadata_cache::CloudMetadataCache;
-use nyaterm_core::{CloudSyncError, CloudSyncRemote, CloudSyncSettings, LocalCloudSyncOptions};
-use nyaterm_store::{StoreBlockingClient, StoreDomain};
+use zzclawterm_core::cloud_sync::metadata_cache::CloudMetadataCache;
+use zzclawterm_core::{CloudSyncError, CloudSyncRemote, CloudSyncSettings, LocalCloudSyncOptions};
+use zzclawterm_store::{StoreBlockingClient, StoreDomain};
 use sha2::{Digest, Sha256};
 use zeroize::Zeroizing;
 
@@ -233,7 +233,7 @@ impl CloudSyncRemote for ObservedRemote<'_> {
 mod tests {
     use super::{CloudSyncIoRuntime, IoScope};
     use crate::test_support::{TestConfigDir, blocking_test_store};
-    use nyaterm_core::{CloudSyncSettings, LocalCloudSyncOptions};
+    use zzclawterm_core::{CloudSyncSettings, LocalCloudSyncOptions};
     use std::sync::{Arc, Mutex};
 
     #[derive(Clone, Default)]
@@ -265,11 +265,11 @@ mod tests {
         };
         use crate::features::sync::operation::AutoSyncOperationControls;
         use crate::http::cloud_sync::{CloudStorageFixture, NativeWebdavRemote};
-        use nyaterm_core::{AppRuntime, CloudSyncRemote, RuntimeMode};
-        use nyaterm_store::StoreDomain;
+        use zzclawterm_core::{AppRuntime, CloudSyncRemote, RuntimeMode};
+        use zzclawterm_store::StoreDomain;
         use std::time::{Duration, Instant};
 
-        let dir = TestConfigDir::new("nyaterm-sync-startup-io");
+        let dir = TestConfigDir::new("zzclawterm-sync-startup-io");
         let store = blocking_test_store(dir.path());
         store
             .request_fn(StoreDomain::CloudSync, |s| {
@@ -307,7 +307,7 @@ mod tests {
                 );
                 assert!(inner.stats.lock().unwrap().requests > 0);
                 drop(inner);
-                outer.finish(&Ok::<(), nyaterm_core::CloudSyncError>(()));
+                outer.finish(&Ok::<(), zzclawterm_core::CloudSyncError>(()));
             }
             let deadline = Instant::now() + Duration::from_secs(60);
             loop {
@@ -384,7 +384,7 @@ mod tests {
 
     #[test]
     fn root_io_scopes_clear_counters_after_error_and_unwinding() {
-        use nyaterm_core::CloudSyncError;
+        use zzclawterm_core::CloudSyncError;
 
         {
             let mut scope = IoScope::new("fixture_error");
@@ -406,7 +406,7 @@ mod tests {
 
     #[test]
     fn cloud_sync_cache_context_is_shared_and_isolates_accounts_passwords_roots_and_databases() {
-        let dir = TestConfigDir::new("nyaterm-cloud-sync-io-context");
+        let dir = TestConfigDir::new("zzclawterm-cloud-sync-io-context");
         let store = blocking_test_store(dir.path());
         let runtime = CloudSyncIoRuntime {
             salt: [7; 32],
@@ -446,7 +446,7 @@ mod tests {
         settings.s3.root = "different-root".into();
         let root = runtime.caches(&store, &settings, Some(&options)).unwrap();
         assert!(!Arc::ptr_eq(&account, &root));
-        let second = TestConfigDir::new("nyaterm-cloud-sync-io-other-db");
+        let second = TestConfigDir::new("zzclawterm-cloud-sync-io-other-db");
         let other = blocking_test_store(second.path());
         assert!(!Arc::ptr_eq(
             &root,

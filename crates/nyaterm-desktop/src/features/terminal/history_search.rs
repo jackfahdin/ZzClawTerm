@@ -4,16 +4,16 @@
 use std::time::{Duration, Instant};
 
 use gpui::Context;
-use nyaterm_core::completion::types::ShellDialect;
-use nyaterm_core::terminal::editing::{
+use zzclawterm_core::completion::types::ShellDialect;
+use zzclawterm_core::terminal::editing::{
     EDIT_CONFIRMATION_TIMEOUT, EditCapability, ShellLineEditing,
 };
-use nyaterm_core::terminal::history_search::HistorySearchPhase;
-use nyaterm_core::terminal::input_tracker::TerminalInputState;
-use nyaterm_core::terminal::shell_prompt::{ShellPrompt, classify_shell_prompt};
-use nyaterm_terminal::editing::history_search::{HistoryInputBoundary, HistoryInputObservation};
-use nyaterm_terminal::selection::TerminalSelectionMode;
-use nyaterm_terminal::{TerminalLineId, TerminalSnapshot};
+use zzclawterm_core::terminal::history_search::HistorySearchPhase;
+use zzclawterm_core::terminal::input_tracker::TerminalInputState;
+use zzclawterm_core::terminal::shell_prompt::{ShellPrompt, classify_shell_prompt};
+use zzclawterm_terminal::editing::history_search::{HistoryInputBoundary, HistoryInputObservation};
+use zzclawterm_terminal::selection::TerminalSelectionMode;
+use zzclawterm_terminal::{TerminalLineId, TerminalSnapshot};
 use zeroize::Zeroize;
 
 use super::editing_state::SnapshotEvidence;

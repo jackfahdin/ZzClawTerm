@@ -8,7 +8,7 @@ use super::{ImportCommand, ImportConfig};
 
 pub const MAX_QUICK_COMMAND_IMPORT_BYTES: u64 = 4 * 1024 * 1024;
 
-pub fn parse_nyaterm_import(raw: &str) -> Result<ImportConfig, String> {
+pub fn parse_zzclawterm_import(raw: &str) -> Result<ImportConfig, String> {
     let value = serde_json::from_str::<Value>(raw).map_err(|error| error.to_string())?;
     parse_import_value(value)
 }

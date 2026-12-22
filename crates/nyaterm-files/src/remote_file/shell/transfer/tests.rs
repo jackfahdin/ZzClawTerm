@@ -3,7 +3,7 @@ use crate::file_browser::FileTransferEntryError;
 use crate::remote_file::RemoteFileBackendKind;
 use crate::sftp::{SFTP_TRANSFER_CANCELLED, SftpTransferControl};
 use crate::sftp_transfer_types::SftpTransferOptions;
-use nyaterm_transport::{SshHostKey, SshHostKeyDecision, SshHostKeyVerifier, SshSessionConfig};
+use zzclawterm_transport::{SshHostKey, SshHostKeyDecision, SshHostKeyVerifier, SshSessionConfig};
 use russh::keys::ssh_key::private::{Ed25519Keypair, KeypairData};
 use russh::server::{Auth, ChannelOpenHandle, Msg, Session};
 use russh::{Channel, ChannelId, ChannelMsg};
@@ -271,7 +271,7 @@ async fn real_ssh_streams_report_partial_bytes_and_failed_download_keeps_existin
                 std::fs::write(&source, &payload).unwrap();
                 std::fs::write(&target, b"original").unwrap();
                 let multiplex =
-                    nyaterm_transport::open_ssh_multiplex_handle(config.clone()).unwrap();
+                    zzclawterm_transport::open_ssh_multiplex_handle(config.clone()).unwrap();
                 let shell = ShellRemote::new(
                     config,
                     Some(multiplex.clone()),

@@ -1,4 +1,4 @@
-use nyaterm_core::SavedConnection;
+use zzclawterm_core::SavedConnection;
 use rust_i18n::t;
 use std::collections::HashMap;
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -41,7 +41,7 @@ pub fn connection_detail_rows(
         .unwrap_or_else(|| t!("savedConnections.noDescription").to_string());
 
     let mut rows = match &connection.config {
-        nyaterm_core::ConnectionType::Spice {
+        zzclawterm_core::ConnectionType::Spice {
             endpoint, username, ..
         } => vec![
             copyable_text_detail_row(
@@ -58,13 +58,13 @@ pub fn connection_detail_rows(
             ),
             copyable_text_detail_row(t!("savedConnections.user").to_string(), username),
         ],
-        nyaterm_core::ConnectionType::Adb {
+        zzclawterm_core::ConnectionType::Adb {
             device, directory, ..
         } => vec![
             copyable_value_detail_row("Android".into(), device.serial()),
             copyable_text_detail_row(t!("android.directory").into_owned(), directory),
         ],
-        nyaterm_core::ConnectionType::Et {
+        zzclawterm_core::ConnectionType::Et {
             host,
             port,
             username,
@@ -84,13 +84,13 @@ pub fn connection_detail_rows(
             ),
             copyable_value_detail_row(t!("et.tcpPort").to_string(), et.tcp_port.to_string()),
         ],
-        nyaterm_core::ConnectionType::Mosh {
+        zzclawterm_core::ConnectionType::Mosh {
             host,
             port,
             username,
             ..
         }
-        | nyaterm_core::ConnectionType::Ssh {
+        | zzclawterm_core::ConnectionType::Ssh {
             host,
             port,
             username,
@@ -100,7 +100,7 @@ pub fn connection_detail_rows(
             copyable_value_detail_row(t!("savedConnections.port").to_string(), port.to_string()),
             copyable_text_detail_row(t!("savedConnections.user").to_string(), username),
         ],
-        nyaterm_core::ConnectionType::LocalTerminal {
+        zzclawterm_core::ConnectionType::LocalTerminal {
             shell_path,
             shell_args,
             working_dir,
@@ -125,7 +125,7 @@ pub fn connection_detail_rows(
             ));
             rows
         }
-        nyaterm_core::ConnectionType::Telnet {
+        zzclawterm_core::ConnectionType::Telnet {
             host,
             port,
             username,
@@ -135,7 +135,7 @@ pub fn connection_detail_rows(
             copyable_value_detail_row(t!("savedConnections.port").to_string(), port.to_string()),
             copyable_text_detail_row(t!("savedConnections.user").to_string(), username),
         ],
-        nyaterm_core::ConnectionType::Serial {
+        zzclawterm_core::ConnectionType::Serial {
             port_name,
             baud_rate,
             data_bits,
@@ -171,7 +171,7 @@ pub fn connection_detail_rows(
             }
             rows
         }
-        nyaterm_core::ConnectionType::Rdp {
+        zzclawterm_core::ConnectionType::Rdp {
             host,
             port,
             username,
@@ -181,7 +181,7 @@ pub fn connection_detail_rows(
             copyable_value_detail_row(t!("savedConnections.port").to_string(), port.to_string()),
             copyable_text_detail_row(t!("savedConnections.user").to_string(), username),
         ],
-        nyaterm_core::ConnectionType::Vnc { host, port, .. } => vec![
+        zzclawterm_core::ConnectionType::Vnc { host, port, .. } => vec![
             copyable_text_detail_row(t!("savedConnections.host").to_string(), host),
             copyable_value_detail_row(t!("savedConnections.port").to_string(), port.to_string()),
             ConnectionDetailRow::new(
@@ -189,7 +189,7 @@ pub fn connection_detail_rows(
                 t!("savedConnections.notSet").to_string(),
             ),
         ],
-        nyaterm_core::ConnectionType::Ftp {
+        zzclawterm_core::ConnectionType::Ftp {
             host,
             port,
             username,
@@ -214,7 +214,7 @@ pub fn connection_detail_rows(
         }
         // A browser target is a URL, not host/port. Only the whole address is
         // useful here, and it is copyable so it can be pasted elsewhere.
-        nyaterm_core::ConnectionType::Browser { url, username, .. } => {
+        zzclawterm_core::ConnectionType::Browser { url, username, .. } => {
             let mut rows = vec![copyable_text_detail_row(
                 t!("savedConnections.address").to_string(),
                 url,
@@ -229,7 +229,7 @@ pub fn connection_detail_rows(
         }
     };
 
-    if matches!(&connection.config, nyaterm_core::ConnectionType::Ssh { .. })
+    if matches!(&connection.config, zzclawterm_core::ConnectionType::Ssh { .. })
         && connection
             .network
             .as_ref()
@@ -343,7 +343,7 @@ pub fn format_jump_host_chain(
 mod tests {
     use std::collections::HashMap;
 
-    use nyaterm_core::SavedConnection;
+    use zzclawterm_core::SavedConnection;
 
     #[test]
     fn saved_connection_tooltip_and_share_use_protocol_fields_for_every_session_type() {
@@ -699,11 +699,11 @@ mod tests {
             tags: Vec::new(),
             id: id.to_string(),
             name: name.to_string(),
-            config: nyaterm_core::ConnectionType::LocalTerminal {
+            config: zzclawterm_core::ConnectionType::LocalTerminal {
                 shell_path: String::new(),
                 shell_args: String::new(),
                 working_dir: None,
-                ai_execution_profile: nyaterm_core::AiExecutionProfile::Auto,
+                ai_execution_profile: zzclawterm_core::AiExecutionProfile::Auto,
                 encoding: String::new(),
                 dynamic_tab_title: false,
             },

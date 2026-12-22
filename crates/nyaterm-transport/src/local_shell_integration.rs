@@ -91,11 +91,11 @@ impl LocalShellIntegration {
     pub(super) fn completion_context(
         &self,
         identity: crate::ssh_shell_integration::ShellIdentity,
-    ) -> nyaterm_core::completion::types::ShellCommandContext {
+    ) -> zzclawterm_core::completion::types::ShellCommandContext {
         let dialect =
-            nyaterm_core::completion::types::ShellDialect::from_program(&identity.program);
-        nyaterm_core::completion::types::ShellCommandContext {
-            scope: nyaterm_core::completion::types::CompletionScope::new(&[
+            zzclawterm_core::completion::types::ShellDialect::from_program(&identity.program);
+        zzclawterm_core::completion::types::ShellCommandContext {
+            scope: zzclawterm_core::completion::types::CompletionScope::new(&[
                 "local",
                 &identity.user,
                 &identity.program,
@@ -329,7 +329,7 @@ fn integrated_launch(
             "/bin/sh".into(),
             "-c".into(),
             startup_script(),
-            "nyaterm-local".into(),
+            "zzclawterm-local".into(),
             startup_files.path().to_str()?.into(),
             "wsl".into(),
             target,
@@ -351,7 +351,7 @@ fn integrated_launch(
     let mut args = vec![
         "-c".into(),
         startup_script(),
-        "nyaterm-local".into(),
+        "zzclawterm-local".into(),
         startup_files.path().to_str()?.replace('\\', "/"),
         "native".into(),
         target,
@@ -370,7 +370,7 @@ fn startup_directory(session_id: &str) -> Option<tempfile::TempDir> {
     // Created before spawning, so every failure and session teardown has a host
     // owner even if TerminateProcess prevents the shell from running traps.
     let directory = tempfile::Builder::new()
-        .prefix(&format!("nyaterm-shell-{session_id}-"))
+        .prefix(&format!("zzclawterm-shell-{session_id}-"))
         .tempdir()
         .ok()?;
     for (kind, filename) in [
@@ -383,8 +383,8 @@ fn startup_directory(session_id: &str) -> Option<tempfile::TempDir> {
             crate::ssh_shell_integration::persistent_script(kind)?,
         );
         // Preserve the local MSYS/WSL path conversion when reusing SSH's hooks.
-        let script = script.replace(r#"printf '\033]7;file://%s%s\007' "$(__nyaterm_host)" "${PWD//%/%25}""#, "__nyaterm_local_cwd")
-            .replace(r#"printf '\033]7;file://%s%s\007' (hostname) (string replace -a -- '%' '%25' $PWD)"#, "__nyaterm_local_cwd");
+        let script = script.replace(r#"printf '\033]7;file://%s%s\007' "$(__zzclawterm_host)" "${PWD//%/%25}""#, "__zzclawterm_local_cwd")
+            .replace(r#"printf '\033]7;file://%s%s\007' (hostname) (string replace -a -- '%' '%25' $PWD)"#, "__zzclawterm_local_cwd");
         std::fs::write(directory.path().join(filename), script).ok()?;
     }
     Some(directory)

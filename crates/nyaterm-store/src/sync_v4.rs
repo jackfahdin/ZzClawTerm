@@ -1,8 +1,8 @@
 //! Persistent records used by the cloud coordinator. No HTTP or GPUI ownership.
-use nyaterm_core::sync_schema::secrets::EncryptedSecretValue;
-use nyaterm_core::sync_schema::{SyncFieldId, SyncProjection, SyncScope, SyncValues};
-use nyaterm_sync::engine::{ReplicaSnapshot, SyncConflict, SyncPlan};
-use nyaterm_sync::protocol::{PendingPublication, PublicationId};
+use zzclawterm_core::sync_schema::secrets::EncryptedSecretValue;
+use zzclawterm_core::sync_schema::{SyncFieldId, SyncProjection, SyncScope, SyncValues};
+use zzclawterm_sync::engine::{ReplicaSnapshot, SyncConflict, SyncPlan};
+use zzclawterm_sync::protocol::{PendingPublication, PublicationId};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use uuid::Uuid;

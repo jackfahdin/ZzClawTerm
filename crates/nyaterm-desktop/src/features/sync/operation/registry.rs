@@ -5,8 +5,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
 use futures::channel::oneshot;
-use nyaterm_core::CloudSyncError;
-use nyaterm_core::cloud_sync::control::CloudSyncOperationControl;
+use zzclawterm_core::CloudSyncError;
+use zzclawterm_core::cloud_sync::control::CloudSyncOperationControl;
 
 // The controller supplies this registry to every window. Backup imports share
 // its admission gate and completion barrier with sync jobs, including shutdown.
@@ -187,8 +187,8 @@ mod tests {
     use crate::blocking_jobs::{BlockingJobScheduler, JobExecutionError};
     use crate::features::sync::operation::await_cloud_sync_job;
     use futures::FutureExt as _;
-    use nyaterm_core::CloudSyncError;
-    use nyaterm_core::cloud_sync::control::{CloudSyncCancellation, CloudSyncOperationControl};
+    use zzclawterm_core::CloudSyncError;
+    use zzclawterm_core::cloud_sync::control::{CloudSyncCancellation, CloudSyncOperationControl};
     use std::future::Future;
     use std::sync::Arc;
     use std::sync::atomic::{AtomicBool, Ordering};

@@ -1,7 +1,7 @@
 use super::{
     ConnectionType, SessionImportNoticeKind,
     mobaxterm::parse_mobaxterm_content_with_passwords,
-    nyaterm_json::parse_nyaterm_json_content,
+    zzclawterm_json::parse_zzclawterm_json_content,
     prepare_session_import, read_file_limited,
     windterm::{parse_windterm_content, parse_windterm_target},
     xshell::parse_xsh_content,
@@ -512,7 +512,7 @@ fn windterm_target_splits_on_last_at_symbol() {
 
 #[test]
 fn limited_reader_rejects_oversized_files() {
-    let dir = crate::test_support::TestTempDir::new("nyaterm-session-import-limit");
+    let dir = crate::test_support::TestTempDir::new("zzclawterm-session-import-limit");
     std::fs::create_dir_all(dir.path()).expect("create limit directory");
     let path = dir.join("large.json");
     std::fs::write(&path, b"12345").expect("write oversized file");
@@ -525,8 +525,8 @@ fn limited_reader_rejects_oversized_files() {
 }
 
 #[test]
-fn published_nyaterm_json_sample_imports_accounts_and_optional_settings() {
-    let prepared = parse_nyaterm_json_content(PUBLIC_SAMPLE_JSON).expect("parse published sample");
+fn published_zzclawterm_json_sample_imports_accounts_and_optional_settings() {
+    let prepared = parse_zzclawterm_json_content(PUBLIC_SAMPLE_JSON).expect("parse published sample");
 
     assert_eq!(prepared.connections.len(), 8);
     assert_eq!(prepared.passwords.len(), 1);
@@ -582,8 +582,8 @@ fn published_nyaterm_json_sample_imports_accounts_and_optional_settings() {
 }
 
 #[test]
-fn nyaterm_json_sample_import_prepares_supported_shapes() {
-    let prepared = parse_nyaterm_json_content(SAMPLE_JSON).expect("parse sample");
+fn zzclawterm_json_sample_import_prepares_supported_shapes() {
+    let prepared = parse_zzclawterm_json_content(SAMPLE_JSON).expect("parse sample");
 
     assert_eq!(prepared.groups.len(), 3);
     assert_eq!(prepared.passwords.len(), 1);
@@ -627,7 +627,7 @@ fn nyaterm_json_sample_import_prepares_supported_shapes() {
 }
 
 #[test]
-fn nyaterm_json_rejects_duplicate_password_refs() {
+fn zzclawterm_json_rejects_duplicate_password_refs() {
     let json = r#"
 {
   "version": 1,
@@ -639,12 +639,12 @@ fn nyaterm_json_rejects_duplicate_password_refs() {
 }
 "#;
 
-    let error = parse_nyaterm_json_content(json).unwrap_err();
+    let error = parse_zzclawterm_json_content(json).unwrap_err();
     assert!(error.to_string().contains("Duplicate password ref"));
 }
 
 #[test]
-fn nyaterm_json_rejects_missing_password_refs() {
+fn zzclawterm_json_rejects_missing_password_refs() {
     let json = r#"
 {
   "version": 1,
@@ -660,7 +660,7 @@ fn nyaterm_json_rejects_missing_password_refs() {
 }
 "#;
 
-    let error = parse_nyaterm_json_content(json).unwrap_err();
+    let error = parse_zzclawterm_json_content(json).unwrap_err();
     assert!(
         error
             .to_string()
@@ -669,7 +669,7 @@ fn nyaterm_json_rejects_missing_password_refs() {
 }
 
 #[test]
-fn nyaterm_json_rejects_invalid_ports() {
+fn zzclawterm_json_rejects_invalid_ports() {
     let json = r#"
 {
   "version": 1,
@@ -686,7 +686,7 @@ fn nyaterm_json_rejects_invalid_ports() {
 }
 "#;
 
-    let error = parse_nyaterm_json_content(json).unwrap_err();
+    let error = parse_zzclawterm_json_content(json).unwrap_err();
     assert!(
         error
             .to_string()
@@ -820,14 +820,14 @@ fn electerm_json_imports_bookmarks_with_groups() {
 }
 
 fn temp_import_dir(label: &str) -> crate::test_support::TestTempDir {
-    let dir = crate::test_support::TestTempDir::new(&format!("nyaterm-session-import-{label}"));
+    let dir = crate::test_support::TestTempDir::new(&format!("zzclawterm-session-import-{label}"));
     std::fs::create_dir_all(dir.path()).expect("create import directory");
     dir
 }
 
 #[test]
-fn nyaterm_json_retains_pipeline_shared_icons_and_future_connection_fields() {
-    let prepared = parse_nyaterm_json_content(r#"{"version":1,"custom_icons":[{"id":"custom-icon-test","name":"test","data_url":"data:image/png;base64,AA==","created_at_ms":1,"updated_at_ms":1}],"sessions":[{"name":"test","type":"ssh","host":"example.com","sftp":{"pipeline_depth":16},"icon":"custom-icon-test","future":{"enabled":true}}]}"#).unwrap();
+fn zzclawterm_json_retains_pipeline_shared_icons_and_future_connection_fields() {
+    let prepared = parse_zzclawterm_json_content(r#"{"version":1,"custom_icons":[{"id":"custom-icon-test","name":"test","data_url":"data:image/png;base64,AA==","created_at_ms":1,"updated_at_ms":1}],"sessions":[{"name":"test","type":"ssh","host":"example.com","sftp":{"pipeline_depth":16},"icon":"custom-icon-test","future":{"enabled":true}}]}"#).unwrap();
     assert_eq!(prepared.custom_icons.len(), 1);
     let saved = prepared.connections[0].saved.as_ref().unwrap();
     assert_eq!(saved.sftp.pipeline_depth, Some(16));
@@ -838,8 +838,8 @@ fn nyaterm_json_retains_pipeline_shared_icons_and_future_connection_fields() {
 }
 
 #[test]
-fn nyaterm_json_import_preserves_account_and_key_sort_order() {
-    let prepared = parse_nyaterm_json_content(
+fn zzclawterm_json_import_preserves_account_and_key_sort_order() {
+    let prepared = parse_zzclawterm_json_content(
         r#"{
         "passwords":[{"ref":"account", "name":"Account", "password":"synthetic", "sort_order":9}],
         "ssh_keys":[{"ref":"key", "name":"Key", "private_key":"synthetic", "sort_order":4}]
@@ -851,13 +851,13 @@ fn nyaterm_json_import_preserves_account_and_key_sort_order() {
 }
 
 #[test]
-fn nyaterm_json_import_retains_telnet_keepalive_in_prepared_and_saved_configs() {
+fn zzclawterm_json_import_retains_telnet_keepalive_in_prepared_and_saved_configs() {
     for interval in [0, 45, 60, u32::MAX] {
         let json = serde_json::json!({
             "version":1, "sessions":[{"name":"Telnet", "type":"telnet", "host":"test.invalid",
                 "keep_alive_interval_secs": interval}]
         });
-        let prepared = parse_nyaterm_json_content(&json.to_string()).unwrap();
+        let prepared = parse_zzclawterm_json_content(&json.to_string()).unwrap();
         for config in [
             &prepared.connections[0].config,
             &prepared.connections[0].saved.as_ref().unwrap().config,

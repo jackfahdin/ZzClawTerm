@@ -1,5 +1,5 @@
 use gpui::{Context, Focusable as _, IntoElement, div, prelude::*, px, rgb};
-use nyaterm_ui::{
+use zzclawterm_ui::{
     NyaButton, NyaButtonVariant, NyaCheckbox, NyaDropdownMenu, NyaMenuItem, NyaTooltip,
 };
 use rust_i18n::t;

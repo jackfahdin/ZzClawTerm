@@ -1,7 +1,7 @@
 use rust_i18n::t;
 
 use gpui::{Context, FontWeight, div, prelude::*, px, rgb};
-use nyaterm_core::truncate_preview;
+use zzclawterm_core::truncate_preview;
 
 use crate::features::NyaTermApp;
 use crate::features::formatting::compact_id;
@@ -103,7 +103,7 @@ impl NyaTermApp {
                                 div()
                                     .flex_none()
                                     .font_family(crate::features::shell::gpui_code_font_family())
-                                    .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                                    .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                                     .font_weight(FontWeight::MEDIUM)
                                     .text_color(rgb(if is_totp {
                                         palette.link
@@ -115,7 +115,7 @@ impl NyaTermApp {
                     )
                     .child(
                         div()
-                            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                             .text_color(rgb(palette.text_muted))
                             .overflow_hidden()
                             .child(truncate_preview(&entry.username, 34)),
@@ -126,7 +126,7 @@ impl NyaTermApp {
                             .grid_cols(4)
                             .gap_1()
                             .child(
-                                nyaterm_ui::NyaIconButton::new(
+                                zzclawterm_ui::NyaIconButton::new(
                                     format!("security-otp-view-{id}"),
                                     if visible {
                                         "icons/eye-off.svg"
@@ -150,7 +150,7 @@ impl NyaTermApp {
                                 )),
                             )
                             .child(
-                                nyaterm_ui::NyaIconButton::new(
+                                zzclawterm_ui::NyaIconButton::new(
                                     format!("security-otp-edit-{id}"),
                                     "icons/edit.svg",
                                 )
@@ -166,7 +166,7 @@ impl NyaTermApp {
                                 )),
                             )
                             .child(
-                                nyaterm_ui::NyaIconButton::new(
+                                zzclawterm_ui::NyaIconButton::new(
                                     format!("security-otp-send-{id}"),
                                     "icons/send.svg",
                                 )
@@ -187,7 +187,7 @@ impl NyaTermApp {
                                 )),
                             )
                             .child(
-                                nyaterm_ui::NyaIconButton::new(
+                                zzclawterm_ui::NyaIconButton::new(
                                     format!("security-otp-del-{id}"),
                                     "icons/delete.svg",
                                 )
@@ -231,7 +231,7 @@ impl NyaTermApp {
                                                 .child(code_display),
                                         )
                                         .child(
-                                            nyaterm_ui::NyaIconButton::new(
+                                            zzclawterm_ui::NyaIconButton::new(
                                                 format!("security-otp-copy-{id}"),
                                                 "icons/copy.svg",
                                             )
@@ -251,7 +251,7 @@ impl NyaTermApp {
                                 .when(is_totp, |this| {
                                     this.child(
                                         div()
-                                            .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                                            .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                                             .text_color(rgb(palette.text_muted))
                                             .child(format!("{remaining}s")),
                                     )
@@ -271,7 +271,7 @@ impl NyaTermApp {
                                 })
                                 .when(!is_totp, |this| {
                                     this.child(
-                                        nyaterm_ui::NyaButton::new(
+                                        zzclawterm_ui::NyaButton::new(
                                             format!("security-otp-generate-{id}"),
                                             t!("otp.generateCode"),
                                         )

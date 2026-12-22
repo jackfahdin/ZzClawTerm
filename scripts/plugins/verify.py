@@ -16,11 +16,11 @@ def main():
     checks = [
         ["cargo", "fmt", "--manifest-path", "examples/plugins/guests/Cargo.toml", "--all", "--", "--check"],
         [sys.executable, "scripts/plugins/build.py", "--fixtures"],
-        ["cargo", "package", "--locked", "-p", "nyaterm-plugin-api", "--allow-dirty"],
-        ["cargo", "test", "--locked", "-p", "nyaterm-core", "--test", "plugins"],
-        ["cargo", "test", "--locked", "-p", "nyaterm-store", "plugin_preferences"],
-        ["cargo", "test", "--locked", "-p", "nyaterm-plugin-host"],
-        ["cargo", "test", "--locked", "-p", "nyaterm-desktop", "features::plugins"],
+        ["cargo", "package", "--locked", "-p", "zzclawterm-plugin-api", "--allow-dirty"],
+        ["cargo", "test", "--locked", "-p", "zzclawterm-core", "--test", "plugins"],
+        ["cargo", "test", "--locked", "-p", "zzclawterm-store", "plugin_preferences"],
+        ["cargo", "test", "--locked", "-p", "zzclawterm-plugin-host"],
+        ["cargo", "test", "--locked", "-p", "zzclawterm-desktop", "features::plugins"],
     ]
     if options.workspace:
         checks += [

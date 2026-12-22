@@ -7,8 +7,8 @@ use gpui::{App, ClickEvent, Context, FontWeight, IntoElement, SharedString, Wind
 
 use crate::features::{NyaTermApp, selects::NO_SELECTION_VALUE, text_inputs::TextInputSetup};
 use crate::models::{NetworkTunnelEditorField, NetworkTunnelEditorState};
-use nyaterm_core::{ConnectionType, Group, SavedConnection};
-use nyaterm_ui::{NyaNumberInputOptions, NyaSelectOption};
+use zzclawterm_core::{ConnectionType, Group, SavedConnection};
+use zzclawterm_ui::{NyaNumberInputOptions, NyaSelectOption};
 
 pub(in crate::features::pages::tunnels) fn network_tunnel_editor_content(
     palette: crate::theme::ThemePalette,
@@ -434,7 +434,7 @@ pub(in crate::features::pages::tunnels) fn tunnel_editor_option(
         .hover(|this| this.bg(rgb(palette.surface)))
         .child(
             div()
-                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .font_weight(FontWeight(600.))
                 .text_color(if active {
                     rgb(palette.link)
@@ -445,7 +445,7 @@ pub(in crate::features::pages::tunnels) fn tunnel_editor_option(
         )
         .child(
             div()
-                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .text_color(rgb(palette.text_muted))
                 .child(detail),
         )
@@ -489,8 +489,8 @@ pub(super) fn tunnel_editor_preview(editor: &NetworkTunnelEditorState) -> String
 
 #[cfg(test)]
 mod tests {
-    use nyaterm_core::{ConnectionType, Group, SavedConnection};
-    use nyaterm_ui::NyaSelectOption;
+    use zzclawterm_core::{ConnectionType, Group, SavedConnection};
+    use zzclawterm_ui::NyaSelectOption;
 
     use super::ssh_connection_select_options;
 

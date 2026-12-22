@@ -1,11 +1,11 @@
 //! GPUI adapters for the shared locale catalog.
-pub(crate) use nyaterm_i18n::{
+pub(crate) use zzclawterm_i18n::{
     apply_locale, available_locales, detect_system_locale, locale_display_name, normalize_locale,
 };
 pub(crate) fn configure_input_labels(cx: &mut gpui::App) {
-    nyaterm_ui::set_nya_input_label_provider(
+    zzclawterm_ui::set_nya_input_label_provider(
         || {
-            nyaterm_ui::NyaInputLabels::new(
+            zzclawterm_ui::NyaInputLabels::new(
                 rust_i18n::t!("input.showSecret"),
                 rust_i18n::t!("input.hideSecret"),
             )
@@ -13,12 +13,12 @@ pub(crate) fn configure_input_labels(cx: &mut gpui::App) {
         cx,
     );
 }
-pub(crate) fn language_options() -> Vec<nyaterm_ui::NyaSelectOption> {
+pub(crate) fn language_options() -> Vec<zzclawterm_ui::NyaSelectOption> {
     available_locales()
         .into_iter()
         .map(|locale| {
             let label = locale_display_name(&locale);
-            nyaterm_ui::NyaSelectOption::new(locale.into_owned(), label)
+            zzclawterm_ui::NyaSelectOption::new(locale.into_owned(), label)
         })
         .collect()
 }
@@ -33,15 +33,15 @@ mod tests {
         crate::preload_i18n().unwrap();
         rust_i18n::t!(
             key,
-            locale = nyaterm_i18n::normalize_locale(language).as_ref()
+            locale = zzclawterm_i18n::normalize_locale(language).as_ref()
         )
     }
     fn catalogs() -> Vec<(String, HashMap<String, String>)> {
         crate::preload_i18n().unwrap();
-        nyaterm_i18n::available_locales()
+        zzclawterm_i18n::available_locales()
             .into_iter()
             .map(|locale| {
-                let entries = nyaterm_i18n::SharedCatalogBackend
+                let entries = zzclawterm_i18n::SharedCatalogBackend
                     .messages_for_locale(&locale)
                     .unwrap()
                     .into_iter()

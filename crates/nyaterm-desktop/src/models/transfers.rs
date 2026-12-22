@@ -1,10 +1,10 @@
 use gpui::{ScrollHandle, UniformListScrollHandle};
-use nyaterm_core::transfer_speed::TransferSpeed;
-use nyaterm_files::remote_file::{RemoteTextGeneration, RemoteTextWriteResult};
-use nyaterm_files::sftp::{
+use zzclawterm_core::transfer_speed::TransferSpeed;
+use zzclawterm_files::remote_file::{RemoteTextGeneration, RemoteTextWriteResult};
+use zzclawterm_files::sftp::{
     SftpFileEntry, SftpFileProperties, SftpRemoteTextFile, SftpTransferControl,
 };
-use nyaterm_files::sftp_transfer_types::{SftpTransferProgress, SftpTransferSummary};
+use zzclawterm_files::sftp_transfer_types::{SftpTransferProgress, SftpTransferSummary};
 use std::collections::{HashSet, VecDeque};
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -28,7 +28,7 @@ pub(crate) enum TransferJobKind {
         remote_path: String,
     },
     ListTree {
-        path: nyaterm_files::sftp::RemoteFilePath,
+        path: zzclawterm_files::sftp::RemoteFilePath,
         generation: u64,
     },
     ResolveHome,
@@ -175,7 +175,7 @@ pub(crate) enum TransferJobStatus {
 
 #[derive(Debug, Clone)]
 pub(crate) struct TransferJobState {
-    pub(crate) source_type: Option<nyaterm_files::sftp::SftpFileType>,
+    pub(crate) source_type: Option<zzclawterm_files::sftp::SftpFileType>,
     pub(crate) id: String,
     pub(crate) session_id: Option<String>,
     pub(crate) kind: TransferJobKind,
@@ -200,7 +200,7 @@ pub(crate) struct TransferJobState {
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct TransferJobRowSnapshot {
     pub(crate) operation_label: Option<String>,
-    pub(crate) source_type: Option<nyaterm_files::sftp::SftpFileType>,
+    pub(crate) source_type: Option<zzclawterm_files::sftp::SftpFileType>,
     pub(crate) id: String,
     pub(crate) kind: TransferJobKind,
     pub(crate) status: TransferJobStatus,
@@ -370,7 +370,7 @@ mod transfer_job_state_tests {
 
     #[test]
     fn progress_updates_seed_speed_and_snapshot_projects_the_sampled_rate() {
-        use nyaterm_files::sftp_transfer_types::SftpTransferProgress;
+        use zzclawterm_files::sftp_transfer_types::SftpTransferProgress;
         use std::time::{Duration, Instant};
 
         for kind in [
@@ -547,13 +547,13 @@ pub(crate) struct TransferJobResult {
 pub(crate) struct PromisedDownloadDestination {
     pub raw_path_token: Option<String>,
     pub local_path: PathBuf,
-    pub source: nyaterm_files::file_browser::WeakFileBrowserService,
-    pub options: nyaterm_files::sftp_transfer_types::SftpPathTransferOptions,
+    pub source: zzclawterm_files::file_browser::WeakFileBrowserService,
+    pub options: zzclawterm_files::sftp_transfer_types::SftpPathTransferOptions,
 }
 
 #[derive(Debug)]
 pub(crate) enum TransferJobEvent {
-    SourceType(nyaterm_files::sftp::SftpFileType),
+    SourceType(zzclawterm_files::sftp::SftpFileType),
     DragExportOpened {
         session_id: String,
         remote_path: String,
@@ -663,14 +663,14 @@ pub(crate) enum TransferJobOutput {
         tab_id: String,
         remote_path: String,
         generation: RemoteTextGeneration,
-        file: nyaterm_files::text_document::EncodedTextDocument,
+        file: zzclawterm_files::text_document::EncodedTextDocument,
     },
     PreviewLoaded {
         tab_id: String,
         remote_path: String,
         generation: RemoteTextGeneration,
         content: crate::models::PreviewContent,
-        format: Option<nyaterm_core::file_encoding::FileTextFormat>,
+        format: Option<zzclawterm_core::file_encoding::FileTextFormat>,
     },
     /// A single lazily-rasterized PDF page finished rendering.
     PdfPageRendered {
@@ -687,11 +687,11 @@ pub(crate) enum TransferJobOutput {
     },
     ExternalOpened {
         target:
-            Option<std::sync::Arc<nyaterm_files::file_browser::external_edit::ExternalEditTarget>>,
+            Option<std::sync::Arc<zzclawterm_files::file_browser::external_edit::ExternalEditTarget>>,
         remote_path: String,
         raw_path_token: Option<String>,
         local_path: PathBuf,
-        baseline: nyaterm_files::local_revision::LocalFileVersion,
+        baseline: zzclawterm_files::local_revision::LocalFileVersion,
     },
     ExternalConflict {
         remote_path: String,
@@ -755,4 +755,4 @@ pub(crate) struct TransferBrowserNavigationSnapshot {
     pub(crate) horizontal_scroll: ScrollHandle,
 }
 
-pub(crate) use nyaterm_file_browser_gpui::transfer_view::models::TransferBrowserColumnWidths;
+pub(crate) use zzclawterm_file_browser_gpui::transfer_view::models::TransferBrowserColumnWidths;

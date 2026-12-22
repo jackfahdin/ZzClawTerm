@@ -1,4 +1,4 @@
-pub(super) use nyaterm_files::file_browser::transfer_paths::send_to_target_directory;
+pub(super) use zzclawterm_files::file_browser::transfer_paths::send_to_target_directory;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum TransferContextMenuNode {
     Action(TransferContextMenuAction),
@@ -31,16 +31,16 @@ pub(super) enum TransferContextMenuAction {
 
 pub(super) fn transfer_context_action_visible_for_backend(
     action: TransferContextMenuAction,
-    backend: nyaterm_files::file_browser::FileBrowserBackendKind,
+    backend: zzclawterm_files::file_browser::FileBrowserBackendKind,
 ) -> bool {
     match action {
         TransferContextMenuAction::NewSymlink => {
-            backend == nyaterm_files::file_browser::FileBrowserBackendKind::Remote
+            backend == zzclawterm_files::file_browser::FileBrowserBackendKind::Remote
         }
         TransferContextMenuAction::Upload
         | TransferContextMenuAction::Download
         | TransferContextMenuAction::DownloadToDirectory => {
-            backend != nyaterm_files::file_browser::FileBrowserBackendKind::Local
+            backend != zzclawterm_files::file_browser::FileBrowserBackendKind::Local
         }
         _ => true,
     }
@@ -48,7 +48,7 @@ pub(super) fn transfer_context_action_visible_for_backend(
 
 pub(super) fn transfer_visible_context_menu_nodes(
     nodes: impl IntoIterator<Item = TransferContextMenuNode>,
-    backend: nyaterm_files::file_browser::FileBrowserBackendKind,
+    backend: zzclawterm_files::file_browser::FileBrowserBackendKind,
 ) -> Vec<TransferContextMenuNode> {
     let mut visible = Vec::new();
     for node in nodes {
@@ -206,7 +206,7 @@ mod tests {
     #[test]
     fn adb_transfer_actions_match_toolbar_capabilities_without_enabling_symlinks() {
         use super::{TransferContextMenuAction, transfer_context_action_visible_for_backend};
-        use nyaterm_files::file_browser::FileBrowserBackendKind;
+        use zzclawterm_files::file_browser::FileBrowserBackendKind;
         for action in [
             TransferContextMenuAction::Upload,
             TransferContextMenuAction::Download,
@@ -265,7 +265,7 @@ mod tests {
 
     #[test]
     fn local_backend_hides_remote_only_actions() {
-        use nyaterm_files::file_browser::FileBrowserBackendKind::{Local, Remote};
+        use zzclawterm_files::file_browser::FileBrowserBackendKind::{Local, Remote};
 
         for action in [
             Action::Upload,
@@ -453,7 +453,7 @@ mod tests {
 
     #[test]
     fn local_menu_removes_remote_actions_without_empty_groups() {
-        use nyaterm_files::file_browser::FileBrowserBackendKind::Local;
+        use zzclawterm_files::file_browser::FileBrowserBackendKind::Local;
 
         let nodes = transfer_visible_context_menu_nodes(
             transfer_entry_context_menu_policy(TransferEntryMenuCapabilities {
@@ -514,32 +514,32 @@ mod tests {
     #[test]
     fn send_to_destination_path_joins_directory_and_entry_name() {
         assert_eq!(
-            nyaterm_files::file_browser::file_browser_join(
-                nyaterm_files::file_browser::FileBrowserBackendKind::Remote,
+            zzclawterm_files::file_browser::file_browser_join(
+                zzclawterm_files::file_browser::FileBrowserBackendKind::Remote,
                 "/srv/data",
                 "file.txt"
             ),
             "/srv/data/file.txt"
         );
         assert_eq!(
-            nyaterm_files::file_browser::file_browser_join(
-                nyaterm_files::file_browser::FileBrowserBackendKind::Remote,
+            zzclawterm_files::file_browser::file_browser_join(
+                zzclawterm_files::file_browser::FileBrowserBackendKind::Remote,
                 "/srv/data/",
                 "file.txt"
             ),
             "/srv/data/file.txt"
         );
         assert_eq!(
-            nyaterm_files::file_browser::file_browser_join(
-                nyaterm_files::file_browser::FileBrowserBackendKind::Remote,
+            zzclawterm_files::file_browser::file_browser_join(
+                zzclawterm_files::file_browser::FileBrowserBackendKind::Remote,
                 "/",
                 "file.txt"
             ),
             "/file.txt"
         );
         assert_eq!(
-            nyaterm_files::file_browser::file_browser_join(
-                nyaterm_files::file_browser::FileBrowserBackendKind::Remote,
+            zzclawterm_files::file_browser::file_browser_join(
+                zzclawterm_files::file_browser::FileBrowserBackendKind::Remote,
                 ".",
                 "file.txt"
             ),

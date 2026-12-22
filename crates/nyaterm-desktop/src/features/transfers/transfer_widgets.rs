@@ -1,7 +1,7 @@
-use nyaterm_files::sftp_transfer_types::{
+use zzclawterm_files::sftp_transfer_types::{
     SftpDuplicateDecision, SftpDuplicatePolicy, SftpTransferProgress,
 };
-pub(in crate::features) use nyaterm_ui::presentation::format_file_size;
+pub(in crate::features) use zzclawterm_ui::presentation::format_file_size;
 use rust_i18n::t;
 
 pub(in crate::features) fn duplicate_policy_label(policy: SftpDuplicatePolicy) -> &'static str {
@@ -15,7 +15,7 @@ pub(in crate::features) fn duplicate_policy_label(policy: SftpDuplicatePolicy) -
 
 pub(in crate::features) fn format_transfer_progress(progress: &SftpTransferProgress) -> String {
     if let Some(phase) = progress.phase {
-        use nyaterm_files::sftp_transfer_types::FileTransferPhase;
+        use zzclawterm_files::sftp_transfer_types::FileTransferPhase;
         match phase {
             FileTransferPhase::WaitingForConnection => {
                 return t!("fileTransfer.ftpWaiting").into_owned();

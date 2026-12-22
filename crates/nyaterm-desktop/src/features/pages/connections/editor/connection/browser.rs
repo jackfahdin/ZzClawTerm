@@ -50,9 +50,9 @@ fn browser_basic(
     // An explicit embedded request fails on unsupported platforms. The editor
     // explains that constraint before the user tries to open the connection.
     let embedded_unavailable =
-        nyaterm_core::browser::BrowserOpenMode::from_stored(&editor.browser_open_mode)
-            == nyaterm_core::browser::BrowserOpenMode::Embedded
-            && !nyaterm_core::browser::embedded_supported_here(
+        zzclawterm_core::browser::BrowserOpenMode::from_stored(&editor.browser_open_mode)
+            == zzclawterm_core::browser::BrowserOpenMode::Embedded
+            && !zzclawterm_core::browser::embedded_supported_here(
                 crate::features::browser::embedded_host_ready(),
             );
     // WKWebView can route a page through a proxy from macOS 14 on (per-data
@@ -60,9 +60,9 @@ fn browser_basic(
     // On either of those a connection that picked a proxy will be opened in
     // the system browser, so the editor says so before the user wonders why
     // their tunnel was ignored.
-    let proxy_embedded_unavailable = !nyaterm_core::browser::platform_supports_embedded_proxy(
-        nyaterm_core::browser::host_platform(),
-        nyaterm_browser::macos_major_version(),
+    let proxy_embedded_unavailable = !zzclawterm_core::browser::platform_supports_embedded_proxy(
+        zzclawterm_core::browser::host_platform(),
+        zzclawterm_browser::macos_major_version(),
     ) && (editor
         .proxy_id
         .as_deref()

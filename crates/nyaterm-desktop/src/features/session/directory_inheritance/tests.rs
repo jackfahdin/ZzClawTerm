@@ -3,10 +3,10 @@ use std::net::{TcpListener, TcpStream};
 use std::time::Duration;
 
 use gpui::{Entity, TestAppContext};
-use nyaterm_core::completion::types::{CompletionScope, ShellCommandContext, ShellDialect};
-use nyaterm_core::models::sessions::ConnectionPostLogin;
-use nyaterm_core::models::ssh_runtime::SshRuntimeMode;
-use nyaterm_transport::{SessionEvent, SshSessionConfig, SshSessionProfile, TelnetSessionConfig};
+use zzclawterm_core::completion::types::{CompletionScope, ShellCommandContext, ShellDialect};
+use zzclawterm_core::models::sessions::ConnectionPostLogin;
+use zzclawterm_core::models::ssh_runtime::SshRuntimeMode;
+use zzclawterm_transport::{SessionEvent, SshSessionConfig, SshSessionProfile, TelnetSessionConfig};
 
 use super::supports_directory_inheritance;
 use crate::features::NyaTermApp;
@@ -87,7 +87,7 @@ fn duplicate_and_multiplex_freeze_source_directory_and_keep_explicit_commands() 
             "missing-cwd",
             "invalid-cwd",
         ] {
-            let root = TestConfigDir::new("nyaterm-duplicate-directory-start");
+            let root = TestConfigDir::new("zzclawterm-duplicate-directory-start");
             let mut cx = TestAppContext::single();
             let _cleanup = TestAppCleanup::new(&cx);
             let app = app_with_visible_ssh_session(&mut cx, root.path(), "source");
@@ -157,7 +157,7 @@ fn duplicate_and_multiplex_freeze_source_directory_and_keep_explicit_commands() 
 
 #[test]
 fn directory_inheritance_rejects_unusable_paths_and_inactive_sources() {
-    let root = TestConfigDir::new("nyaterm-duplicate-directory-paths");
+    let root = TestConfigDir::new("zzclawterm-duplicate-directory-paths");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_ssh_session(&mut cx, root.path(), "source");
@@ -237,7 +237,7 @@ fn assert_no_bytes(peer: &mut TcpStream) {
 
 #[test]
 fn inherited_directory_is_delayed_sent_once_and_never_broadcast() {
-    let root = TestConfigDir::new("nyaterm-inherited-directory-bytes");
+    let root = TestConfigDir::new("zzclawterm-inherited-directory-bytes");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_ssh_session(&mut cx, root.path(), "source");
@@ -271,7 +271,7 @@ fn directory_inheritance_is_cancelled_by_input_even_before_ssh_mode_confirmation
             "literal",
             "automated",
         ] {
-            let root = TestConfigDir::new("nyaterm-inherited-directory-competing-input");
+            let root = TestConfigDir::new("zzclawterm-inherited-directory-competing-input");
             let mut cx = TestAppContext::single();
             let _cleanup = TestAppCleanup::new(&cx);
             let app = app_with_visible_ssh_session(&mut cx, root.path(), "source");
@@ -316,7 +316,7 @@ fn directory_inheritance_rechecks_settings_and_session_lifetime() {
         "sftp",
         "unknown-shell",
     ] {
-        let root = TestConfigDir::new("nyaterm-inherited-directory-invalidated");
+        let root = TestConfigDir::new("zzclawterm-inherited-directory-invalidated");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_ssh_session(&mut cx, root.path(), "source");
@@ -359,7 +359,7 @@ fn directory_inheritance_rechecks_settings_and_session_lifetime() {
 
 #[test]
 fn inherited_directory_waits_for_mode_confirmation_and_survives_start_retry() {
-    let root = TestConfigDir::new("nyaterm-inherited-directory-ready");
+    let root = TestConfigDir::new("zzclawterm-inherited-directory-ready");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_ssh_session(&mut cx, root.path(), "source");
@@ -413,7 +413,7 @@ fn inherited_directory_waits_for_mode_confirmation_and_survives_start_retry() {
 
 #[test]
 fn retry_drops_inherited_directory_when_saved_endpoint_changes() {
-    let root = TestConfigDir::new("nyaterm-inherited-directory-endpoint-change");
+    let root = TestConfigDir::new("zzclawterm-inherited-directory-endpoint-change");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_ssh_session(&mut cx, root.path(), "source");
@@ -451,7 +451,7 @@ fn retry_drops_inherited_directory_when_saved_endpoint_changes() {
 #[test]
 fn zero_delay_inheritance_waits_for_both_mode_and_shell_context_in_either_order() {
     for mode_first in [false, true] {
-        let root = TestConfigDir::new("nyaterm-inherited-directory-readiness-order");
+        let root = TestConfigDir::new("zzclawterm-inherited-directory-readiness-order");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_ssh_session(&mut cx, root.path(), "source");

@@ -1,7 +1,7 @@
 use crate::command_blocks::CommandBoundarySource;
 use crate::command_navigation::{CommandSubmissionEvidence, command_submission_evidence};
 use crate::{TerminalLineId, TerminalScreen};
-use nyaterm_core::terminal::input_tracker::TerminalInputState;
+use zzclawterm_core::terminal::input_tracker::TerminalInputState;
 
 fn submission(screen: &TerminalScreen) -> CommandSubmissionEvidence {
     command_submission_evidence(&screen.snapshot(), &TerminalInputState::new(), b"\r").unwrap()

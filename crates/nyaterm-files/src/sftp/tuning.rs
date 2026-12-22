@@ -1,5 +1,5 @@
 use crate::sftp_transfer_types::SftpTransferOptions;
-use nyaterm_transport::SftpSettings;
+use zzclawterm_transport::SftpSettings;
 use russh_sftp::client::Config;
 
 /// Wire budgets are independent of the desktop's transfer queue limits.
@@ -57,7 +57,7 @@ impl TransferParameters {
 mod tests {
     use super::TransferParameters;
     use crate::sftp_transfer_types::SftpTransferOptions;
-    use nyaterm_transport::SftpSettings;
+    use zzclawterm_transport::SftpSettings;
 
     #[test]
     fn automatic_and_manual_wire_budgets_do_not_depend_on_queue_threads() {

@@ -1,5 +1,5 @@
-use nyaterm_core::AiExecutionProfile;
-use nyaterm_transport::{SessionKind, SshSessionConfig};
+use zzclawterm_core::AiExecutionProfile;
+use zzclawterm_transport::{SessionKind, SshSessionConfig};
 
 use crate::app_shell::session_hub::ssh_connections::SshConnectionLease;
 
@@ -25,7 +25,7 @@ pub(in crate::features) struct MultiplexSshStartRequest {
 pub(in crate::features) struct PendingSessionStartRegistration {
     pub(in crate::features) request_id: Option<String>,
     pub(in crate::features) mcp_open_operation_id: Option<String>,
-    pub requested_ssh_runtime_mode: Option<nyaterm_core::models::ssh_runtime::SshRuntimeMode>,
+    pub requested_ssh_runtime_mode: Option<zzclawterm_core::models::ssh_runtime::SshRuntimeMode>,
     pub(in crate::features) connection_name: String,
     pub(in crate::features) launch_config: Option<SessionLaunchConfig>,
     pub(in crate::features) kind: SessionKind,

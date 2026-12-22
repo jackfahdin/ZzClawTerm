@@ -6,10 +6,10 @@ use gpui::{
     Context, Entity, IntoElement, Keystroke, PlatformInput, PointerLockEvent, Render,
     TestAppContext, Window, div, point, prelude::*,
 };
-use nyaterm_core::{
+use zzclawterm_core::{
     secret::SecretString, spice::settings::SpiceEndpoint, test_support::TestTempDir,
 };
-use nyaterm_remote_desktop::{
+use zzclawterm_remote_desktop::{
     RemoteDesktopViewState,
     spice::protocol::{SpiceMouseMode, SpiceSessionConfig},
 };
@@ -29,7 +29,7 @@ impl Render for PointerFixture {
 
 #[test]
 fn spice_pointer_capture_releases_on_shortcut_revocation_and_session_changes() {
-    let root = TestTempDir::new("nyaterm-spice-pointer");
+    let root = TestTempDir::new("zzclawterm-spice-pointer");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "guest");

@@ -4,7 +4,7 @@ use crate::features::pages::settings::settings_preference_toggle_row;
 use rust_i18n::t;
 
 use gpui::{Context, IntoElement, SharedString, div, prelude::*};
-use nyaterm_ui::NyaSelectOption;
+use zzclawterm_ui::NyaSelectOption;
 
 use crate::features::pages::settings::panel::SettingsPanel;
 use crate::features::pages::settings::settings_button;

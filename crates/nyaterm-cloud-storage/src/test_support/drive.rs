@@ -2,7 +2,7 @@
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
 
-use nyaterm_core::cloud_sync::credentials::DriveProvider;
+use zzclawterm_core::cloud_sync::credentials::DriveProvider;
 use serde_json::{Value, json};
 
 use crate::test_support::http::{Reply, Request, Server};

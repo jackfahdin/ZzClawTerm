@@ -1,6 +1,6 @@
 mod shortcuts;
 
-use nyaterm_core::app_identity::AppFlavor;
+use zzclawterm_core::app_identity::AppFlavor;
 use std::{
     collections::HashMap,
     path::{Path, PathBuf},
@@ -148,7 +148,7 @@ fn refresh_shortcuts(cx: &mut App) {
         let success = cx
             .background_executor()
             .spawn(async move {
-                crate::thread_owner::spawn_joinable("nyaterm-shortcut-icons", move || {
+                crate::thread_owner::spawn_joinable("zzclawterm-shortcut-icons", move || {
                     shortcuts::refresh(&path).is_ok()
                 })
                 .is_ok_and(|thread| thread.join().unwrap_or(false))

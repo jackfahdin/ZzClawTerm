@@ -8,13 +8,13 @@ use super::{ASSET_BATCH_SELECT_PREFIX, ASSET_BATCH_TEXT_PREFIX};
 use crate::features::NyaTermApp;
 use crate::features::text_inputs::TextInputSetup;
 use gpui::{Context, PathPromptOptions, SharedString, Window};
-use nyaterm_core::models::SshProfile;
-use nyaterm_core::models::connection_batch::{
+use zzclawterm_core::models::SshProfile;
+use zzclawterm_core::models::connection_batch::{
     ConnectionBatchKind, ConnectionBatchSkipCounts, apply_connection_batch_edit,
     validate_connection_batch_edit,
 };
-use nyaterm_store::StoreDomain;
-use nyaterm_ui::notification::NyaNotificationKind;
+use zzclawterm_store::StoreDomain;
+use zzclawterm_ui::notification::NyaNotificationKind;
 use rust_i18n::t;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -44,7 +44,7 @@ impl AssetBatchSaveSummary {
 }
 
 struct PreparedAssetBatchUpdates {
-    connections: Vec<nyaterm_core::models::SavedConnection>,
+    connections: Vec<zzclawterm_core::models::SavedConnection>,
     summary: AssetBatchSaveSummary,
 }
 
@@ -270,7 +270,7 @@ impl NyaTermApp {
         cx.notify();
     }
 
-    fn seed_asset_batch_inputs(&mut self, groups: &[nyaterm_core::Group], cx: &mut Context<Self>) {
+    fn seed_asset_batch_inputs(&mut self, groups: &[zzclawterm_core::Group], cx: &mut Context<Self>) {
         for (field, hint) in [
             (BatchFieldKey::SpiceTcpPort, t!("spice.tcpPort")),
             (BatchFieldKey::SpiceTlsPort, t!("spice.tlsPort")),
@@ -525,18 +525,18 @@ impl NyaTermApp {
         // options would let the batch write a mode the connection cannot use.
         let auth_options = match account_kind {
             Some(ConnectionBatchKind::Ssh) => vec![
-                nyaterm_ui::NyaSelectOption::new("password", t!("dialog.password")),
-                nyaterm_ui::NyaSelectOption::new("key", t!("dialog.privateKey")),
-                nyaterm_ui::NyaSelectOption::new("agent", t!("dialog.sshAgent")),
-                nyaterm_ui::NyaSelectOption::new("none", t!("dialog.noAuthentication")),
+                zzclawterm_ui::NyaSelectOption::new("password", t!("dialog.password")),
+                zzclawterm_ui::NyaSelectOption::new("key", t!("dialog.privateKey")),
+                zzclawterm_ui::NyaSelectOption::new("agent", t!("dialog.sshAgent")),
+                zzclawterm_ui::NyaSelectOption::new("none", t!("dialog.noAuthentication")),
             ],
             Some(ConnectionBatchKind::Ftp) => vec![
-                nyaterm_ui::NyaSelectOption::new("password", t!("dialog.password")),
-                nyaterm_ui::NyaSelectOption::new("none", t!("dialog.ftpAnonymousLogin")),
+                zzclawterm_ui::NyaSelectOption::new("password", t!("dialog.password")),
+                zzclawterm_ui::NyaSelectOption::new("none", t!("dialog.ftpAnonymousLogin")),
             ],
             _ => vec![
-                nyaterm_ui::NyaSelectOption::new("password", t!("dialog.password")),
-                nyaterm_ui::NyaSelectOption::new("none", t!("dialog.noAuthentication")),
+                zzclawterm_ui::NyaSelectOption::new("password", t!("dialog.password")),
+                zzclawterm_ui::NyaSelectOption::new("none", t!("dialog.noAuthentication")),
             ],
         };
         for (field, options) in [
@@ -550,7 +550,7 @@ impl NyaTermApp {
                         .records
                         .iter()
                         .map(|icon| {
-                            nyaterm_ui::NyaSelectOption::new(icon.id.clone(), icon.name.clone())
+                            zzclawterm_ui::NyaSelectOption::new(icon.id.clone(), icon.name.clone())
                         }),
                 );
                 icons
@@ -558,9 +558,9 @@ impl NyaTermApp {
             (
                 BatchFieldKey::MoshPrediction,
                 vec![
-                    nyaterm_ui::NyaSelectOption::new("adaptive", t!("mosh.adaptive")),
-                    nyaterm_ui::NyaSelectOption::new("always", t!("mosh.always")),
-                    nyaterm_ui::NyaSelectOption::new("never", t!("mosh.never")),
+                    zzclawterm_ui::NyaSelectOption::new("adaptive", t!("mosh.adaptive")),
+                    zzclawterm_ui::NyaSelectOption::new("always", t!("mosh.always")),
+                    zzclawterm_ui::NyaSelectOption::new("never", t!("mosh.never")),
                 ],
             ),
             (BatchFieldKey::Encoding, options::encoding_select_options()),
@@ -750,7 +750,7 @@ impl NyaTermApp {
     fn seed_asset_batch_select(
         &mut self,
         field: BatchFieldKey,
-        options: Vec<nyaterm_ui::NyaSelectOption>,
+        options: Vec<zzclawterm_ui::NyaSelectOption>,
         cx: &mut Context<Self>,
     ) {
         let (selected, placeholder, disabled) = {
@@ -920,7 +920,7 @@ impl NyaTermApp {
         self.start_workspace.set_asset_batch_saving(true);
         self.start_workspace.set_asset_batch_error(None);
         self.reseed_asset_batch_inputs(cx);
-        let request = nyaterm_store::store_mutation(StoreDomain::Connections, move |store| {
+        let request = zzclawterm_store::store_mutation(StoreDomain::Connections, move |store| {
             let prepared = prepare_asset_batch_updates(store, &targets, &edits)?;
             store.save_connections_atomic(&prepared.connections)?;
             Ok(prepared.summary)
@@ -940,7 +940,7 @@ impl NyaTermApp {
     pub(in crate::features) fn finish_asset_batch_save(
         &mut self,
         generation: u64,
-        outcome: Result<AssetBatchSaveSummary, nyaterm_store::StoreOperationError>,
+        outcome: Result<AssetBatchSaveSummary, zzclawterm_store::StoreOperationError>,
         cx: &mut Context<Self>,
     ) {
         let current = self
@@ -953,7 +953,7 @@ impl NyaTermApp {
                     self.close_asset_batch_edit(cx);
                 }
                 self.report_asset_batch_result(summary, false, cx);
-                let reload = nyaterm_store::store_request(StoreDomain::Connections, |store| {
+                let reload = zzclawterm_store::store_request(StoreDomain::Connections, |store| {
                     store.load_sessions()
                 });
                 let queued = self.submit_store_request(
@@ -986,7 +986,7 @@ impl NyaTermApp {
     pub(in crate::features) fn finish_asset_batch_refresh(
         &mut self,
         summary: AssetBatchSaveSummary,
-        outcome: Result<nyaterm_core::SessionsConfig, nyaterm_store::StoreOperationError>,
+        outcome: Result<zzclawterm_core::SessionsConfig, zzclawterm_store::StoreOperationError>,
         cx: &mut Context<Self>,
     ) {
         match outcome {
@@ -1027,27 +1027,27 @@ impl NyaTermApp {
 }
 
 fn prepare_asset_batch_updates(
-    store: &nyaterm_store::ConnectionStore,
+    store: &zzclawterm_store::ConnectionStore,
     targets: &[(String, ConnectionBatchKind)],
     edits: &std::collections::HashMap<
         Option<ConnectionBatchKind>,
-        nyaterm_core::models::connection_batch::ConnectionBatchEdit,
+        zzclawterm_core::models::connection_batch::ConnectionBatchEdit,
     >,
-) -> Result<PreparedAssetBatchUpdates, nyaterm_store::StorageError> {
+) -> Result<PreparedAssetBatchUpdates, zzclawterm_store::StorageError> {
     let mut latest = Vec::with_capacity(targets.len());
     for (id, kind) in targets {
         let connection = store.get_connection(id)?.ok_or_else(|| {
-            nyaterm_store::StorageError::InvalidData(t!("assets.batch.conflict").to_string())
+            zzclawterm_store::StorageError::InvalidData(t!("assets.batch.conflict").to_string())
         })?;
         if ConnectionBatchKind::from_config(&connection.config) != *kind {
-            return Err(nyaterm_store::StorageError::InvalidData(
+            return Err(zzclawterm_store::StorageError::InvalidData(
                 t!("assets.batch.conflict").to_string(),
             ));
         }
         latest.push((connection, *kind));
     }
     for edit in edits.values() {
-        validate_connection_batch_edit(edit).map_err(nyaterm_store::StorageError::InvalidData)?;
+        validate_connection_batch_edit(edit).map_err(zzclawterm_store::StorageError::InvalidData)?;
         store.validate_connection_batch_references(edit)?;
     }
     let mut changed = Vec::new();
@@ -1063,21 +1063,21 @@ fn prepare_asset_batch_updates(
             summary.skipped_reasons.merge(report.skipped_reasons);
         }
         if connection != original {
-            if let nyaterm_core::models::ConnectionType::Et { et, .. } = &connection.config {
+            if let zzclawterm_core::models::ConnectionType::Et { et, .. } = &connection.config {
                 et.validate()
-                    .map_err(|error| nyaterm_store::StorageError::InvalidData(error.into()))?;
+                    .map_err(|error| zzclawterm_store::StorageError::InvalidData(error.into()))?;
             }
-            if let nyaterm_core::models::ConnectionType::Spice {
+            if let zzclawterm_core::models::ConnectionType::Spice {
                 endpoint, settings, ..
             } = &connection.config
             {
                 settings.security.validate(endpoint).map_err(|_| {
-                    nyaterm_store::StorageError::InvalidData(
+                    zzclawterm_store::StorageError::InvalidData(
                         t!("spice.validation.security").to_string(),
                     )
                 })?;
                 endpoint.validate_persistent_identity().map_err(|_| {
-                    nyaterm_store::StorageError::InvalidData(
+                    zzclawterm_store::StorageError::InvalidData(
                         t!("spice.validation.identity").to_string(),
                     )
                 })?;
@@ -1097,12 +1097,12 @@ fn prepare_asset_batch_updates(
 #[cfg(test)]
 mod tests {
     use super::prepare_asset_batch_updates;
-    use nyaterm_core::models::SavedConnection;
-    use nyaterm_core::models::connection_batch::{
+    use zzclawterm_core::models::SavedConnection;
+    use zzclawterm_core::models::connection_batch::{
         BatchField, ConnectionBatchEdit, ConnectionBatchKind, ConnectionBatchSkipReason,
     };
-    use nyaterm_core::test_support::TestTempDir;
-    use nyaterm_store::ConnectionStore;
+    use zzclawterm_core::test_support::TestTempDir;
+    use zzclawterm_store::ConnectionStore;
     use std::collections::HashMap;
 
     #[test]
@@ -1113,7 +1113,7 @@ mod tests {
         use crate::test_support::{TestAppCleanup, TestConfigDir};
         use gpui::TestAppContext;
 
-        let dir = TestConfigDir::new("nyaterm-spice-batch-inputs");
+        let dir = TestConfigDir::new("zzclawterm-spice-batch-inputs");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "local");
@@ -1171,7 +1171,7 @@ mod tests {
 
     #[test]
     fn spice_batch_preparation_rejects_invalid_port_tls_combinations_before_any_write() {
-        let dir = TestTempDir::new("nyaterm-batch-spice-tls");
+        let dir = TestTempDir::new("zzclawterm-batch-spice-tls");
         let store = ConnectionStore::open(dir.path()).unwrap();
         let original: SavedConnection = serde_json::from_value(serde_json::json!({
             "id":"spice", "name":"SPICE", "type":"spice",
@@ -1182,7 +1182,7 @@ mod tests {
         let before = store.get_connection("spice").unwrap().unwrap();
         let targets = vec![("spice".into(), ConnectionBatchKind::Spice)];
         let edit = ConnectionBatchEdit {
-            spice: nyaterm_core::models::connection_batch::spice::SpiceBatchEdit {
+            spice: zzclawterm_core::models::connection_batch::spice::SpiceBatchEdit {
                 tls_port: BatchField::Clear,
                 ..Default::default()
             },
@@ -1203,7 +1203,7 @@ mod tests {
 
     #[test]
     fn partial_field_skips_are_reported_when_every_connection_updates() {
-        let dir = TestTempDir::new("nyaterm-batch-partial-fields");
+        let dir = TestTempDir::new("zzclawterm-batch-partial-fields");
         let store = ConnectionStore::open(dir.path()).unwrap();
         let originals = [rdp("a", "builtin"), rdp("b", "mstsc")];
         store.save_connections_atomic(&originals).unwrap();
@@ -1250,7 +1250,7 @@ mod tests {
             assert_eq!(actual.created_at_ms, original.created_at_ms);
             assert!(actual.updated_at_ms >= original.updated_at_ms);
             expected.updated_at_ms = actual.updated_at_ms;
-            if let nyaterm_core::models::ConnectionType::Rdp { security, .. } = &mut expected.config
+            if let zzclawterm_core::models::ConnectionType::Rdp { security, .. } = &mut expected.config
             {
                 security.use_nla = expected_nla;
             }
@@ -1260,7 +1260,7 @@ mod tests {
 
     #[test]
     fn identical_values_and_all_skipped_fields_preserve_data_and_report_no_changes() {
-        let dir = TestTempDir::new("nyaterm-batch-no-change");
+        let dir = TestTempDir::new("zzclawterm-batch-no-change");
         let store = ConnectionStore::open(dir.path()).unwrap();
         let originals = [rdp("a", "mstsc"), rdp("b", "mstsc")];
         store.save_connections_atomic(&originals).unwrap();
@@ -1316,7 +1316,7 @@ mod tests {
 
     #[test]
     fn invalid_reference_rejects_all_updates_before_persistence() {
-        let dir = TestTempDir::new("nyaterm-batch-reference-conflict");
+        let dir = TestTempDir::new("zzclawterm-batch-reference-conflict");
         let store = ConnectionStore::open(dir.path()).unwrap();
         let original: SavedConnection = serde_json::from_value(serde_json::json!({
             "id": "a", "name": "a", "type": "ssh", "host": "example.test", "username": "user"
@@ -1351,7 +1351,7 @@ mod tests {
 
     #[test]
     fn changed_protocol_or_deleted_target_rejects_the_whole_batch_without_writes() {
-        let dir = TestTempDir::new("nyaterm-batch-conflict");
+        let dir = TestTempDir::new("zzclawterm-batch-conflict");
         let store = ConnectionStore::open(dir.path()).unwrap();
         let connection = |id, kind| {
             serde_json::from_value::<SavedConnection>(serde_json::json!({"id": id, "name": id, "type": kind, "host": "host", "username": "user"})).unwrap()

@@ -4,8 +4,8 @@ use crate::features::NyaTermApp;
 use crate::features::formatting::format_permissions_octal;
 use crate::features::runtime_jobs::await_blocking_job;
 use gpui::{Context, Window};
-use nyaterm_files::sftp::{RemoteFilePath, SftpAttributeUpdate, SftpFileProperties};
-use nyaterm_ui::{NyaDialogHandle, NyaDialogWindowExt};
+use zzclawterm_files::sftp::{RemoteFilePath, SftpAttributeUpdate, SftpFileProperties};
+use zzclawterm_ui::{NyaDialogHandle, NyaDialogWindowExt};
 use rust_i18n::t;
 
 /// A property dialog keeps its source even when the active pane/session changes.
@@ -39,7 +39,7 @@ impl NyaTermApp {
             return;
         };
         let target = FileManagerPropertiesTarget {
-            request_id: nyaterm_core::uuid(),
+            request_id: zzclawterm_core::uuid(),
             dialog: None,
             access_generation: selection
                 .endpoint
@@ -95,7 +95,7 @@ impl NyaTermApp {
         }
         if update.is_some()
             && self.file_browser_backend_for_endpoint(&target.endpoint)
-                != nyaterm_files::file_browser::FileBrowserBackendKind::Remote
+                != zzclawterm_files::file_browser::FileBrowserBackendKind::Remote
         {
             return;
         }

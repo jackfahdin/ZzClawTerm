@@ -1,6 +1,6 @@
 //! Public MCP execution defaults, independent of terminal presentation.
 
-use nyaterm_mcp_protocol::TerminalBackend;
+use zzclawterm_mcp_protocol::TerminalBackend;
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Default, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
@@ -34,7 +34,7 @@ impl McpTerminalExecutionMode {
 mod tests {
     use super::McpTerminalExecutionMode;
     use crate::ai::{ExternalMcpSettings, McpTerminalDisplayMode};
-    use nyaterm_mcp_protocol::TerminalBackend;
+    use zzclawterm_mcp_protocol::TerminalBackend;
 
     #[test]
     fn forced_modes_override_clients_and_auto_preserves_target_defaults() {

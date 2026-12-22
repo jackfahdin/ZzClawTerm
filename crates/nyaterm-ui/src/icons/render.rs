@@ -80,9 +80,9 @@ pub fn color_icon(path: &'static str, size_px: f32) -> Img {
 }
 
 /// The same two gradient stops are used by native window and tray artwork.
-pub fn nyaterm_app_icon(
+pub fn zzclawterm_app_icon(
     palette: ThemePalette,
-    color: &nyaterm_core::themes::appearance::AppIconColor,
+    color: &zzclawterm_core::themes::appearance::AppIconColor,
     size_px: f32,
 ) -> impl IntoElement + use<> {
     let [start, end] = color.gradient([palette.primary, palette.primary_hover]);
@@ -114,7 +114,7 @@ pub fn activity_icon(path: &'static str, color: Hsla, size_px: f32) -> AnyElemen
 }
 
 /// Faded NyaTerm logo used by empty workspace (Tauri EmptyWorkspaceState).
-pub fn nyaterm_logo_mark(palette: ThemePalette, size_px: f32, opacity: f32) -> impl IntoElement {
+pub fn zzclawterm_logo_mark(palette: ThemePalette, size_px: f32, opacity: f32) -> impl IntoElement {
     div()
         .size(px(size_px))
         .flex_none()

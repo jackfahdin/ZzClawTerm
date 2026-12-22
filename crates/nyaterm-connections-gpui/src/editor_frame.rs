@@ -4,7 +4,7 @@ use gpui::{
     prelude::{FluentBuilder, InteractiveElement, ParentElement, Styled},
     px, rgb, rgba,
 };
-use nyaterm_ui::{
+use zzclawterm_ui::{
     NyaButton, NyaButtonVariant, NyaScrollable, NyaSelect, NyaSelectState, NyaTabItem, NyaTabs,
 };
 use rust_i18n::t;
@@ -71,7 +71,7 @@ pub trait EditorFrameHost: 'static + Sized {
 }
 
 pub struct ConnectionEditorFrame {
-    pub palette: nyaterm_ui::ThemePalette,
+    pub palette: zzclawterm_ui::ThemePalette,
     pub chrome: EditorChrome,
     pub title: std::borrow::Cow<'static, str>,
     pub content: AnyElement,
@@ -178,8 +178,8 @@ pub fn connection_editor_frame<H: EditorFrameHost>(
                 div()
                     .px_4()
                     .pt_4()
-                    .text_size(nyaterm_ui::typography::UI_SUBTITLE_REMS)
-                    .font_weight(nyaterm_ui::typography::UI_WEIGHT_HEADING)
+                    .text_size(zzclawterm_ui::typography::UI_SUBTITLE_REMS)
+                    .font_weight(zzclawterm_ui::typography::UI_WEIGHT_HEADING)
                     .text_color(rgb(palette.text))
                     .child(title),
             )
@@ -247,7 +247,7 @@ pub fn connection_editor_frame<H: EditorFrameHost>(
                     .border_color(rgb(palette.danger))
                     .bg(rgba((palette.danger << 8) | 0x18))
                     .p_2()
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .text_color(rgb(palette.danger))
                     .child(error),
             )
@@ -325,7 +325,7 @@ struct FooterButtonOptions {
 }
 
 fn connection_editor_footer_button(
-    _palette: nyaterm_ui::ThemePalette,
+    _palette: zzclawterm_ui::ThemePalette,
     id: &'static str,
     label: impl Into<SharedString>,
     options: FooterButtonOptions,
@@ -337,12 +337,12 @@ fn connection_editor_footer_button(
         disabled_tooltip,
         loading,
     } = options;
-    let mut button = nyaterm_ui::NyaButton::new(id, label)
+    let mut button = zzclawterm_ui::NyaButton::new(id, label)
         .height(px(36.))
         .variant(if primary {
-            nyaterm_ui::NyaButtonVariant::Primary
+            zzclawterm_ui::NyaButtonVariant::Primary
         } else {
-            nyaterm_ui::NyaButtonVariant::Secondary
+            zzclawterm_ui::NyaButtonVariant::Secondary
         })
         .disabled(!enabled || loading)
         .loading(loading)

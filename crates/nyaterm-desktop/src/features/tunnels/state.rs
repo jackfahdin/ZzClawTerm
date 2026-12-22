@@ -2,8 +2,8 @@ use std::sync::Arc;
 
 use futures::channel::mpsc::{UnboundedReceiver, UnboundedSender, unbounded};
 
-use nyaterm_core::{ProxyConfig, ProxyGroup, TunnelConfig, TunnelGroup, uuid};
-use nyaterm_transport::{SshTunnelInfo, SshTunnelManager, SshTunnelStatus};
+use zzclawterm_core::{ProxyConfig, ProxyGroup, TunnelConfig, TunnelGroup, uuid};
+use zzclawterm_transport::{SshTunnelInfo, SshTunnelManager, SshTunnelStatus};
 
 use super::batch::{
     TunnelBatchAction, TunnelBatchBegin, TunnelBatchCoordinator, TunnelBatchDispatch,
@@ -484,7 +484,7 @@ impl TunnelFeatureState {
 
 #[cfg(test)]
 mod tests {
-    use nyaterm_core::{ProxyConfig, ProxyGroup, TunnelConfig, TunnelGroup};
+    use zzclawterm_core::{ProxyConfig, ProxyGroup, TunnelConfig, TunnelGroup};
 
     use crate::features::runtime_jobs::TunnelEvent;
 

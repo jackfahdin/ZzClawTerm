@@ -3,9 +3,9 @@ use std::rc::Rc;
 use std::time::{Duration, Instant};
 
 use gpui::{AppContext as _, TestAppContext};
-use nyaterm_core::cloud_sync::control::CloudSyncOperationControl;
-use nyaterm_core::{AppRuntime, RuntimeMode};
-use nyaterm_store::{FlushBarrier, StoreDomain, StoreSubmitError};
+use zzclawterm_core::cloud_sync::control::CloudSyncOperationControl;
+use zzclawterm_core::{AppRuntime, RuntimeMode};
+use zzclawterm_store::{FlushBarrier, StoreDomain, StoreSubmitError};
 
 use super::DesktopController;
 use crate::app_shell::AppShellStartup;
@@ -17,17 +17,17 @@ fn workspace_close_releases_settings_and_updates_restore_lists_only_after_succes
     use super::WorkspaceWindow;
     use crate::app_shell::{AppShell, AppShellLifecycle};
     use gpui::{EmptyView, px, size};
-    use nyaterm_core::{
+    use zzclawterm_core::{
         DeviceWindowManifest, DeviceWindowState, MainWindowBounds, MainWindowState, WorkspaceId,
         WorkspaceRestoreManifest, WorkspaceRestoreState,
     };
-    use nyaterm_store::{
+    use zzclawterm_store::{
         ConnectionStore, LoadDeviceWindowManifest, LoadWorkspaceRestoreManifest, StorageError,
         store_request,
     };
 
     for fail_save in [false, true] {
-        let root = TestConfigDir::new("nyaterm-workspace-close-restore");
+        let root = TestConfigDir::new("zzclawterm-workspace-close-restore");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let ids = [WorkspaceId::new(), WorkspaceId::new()];
@@ -190,7 +190,7 @@ fn workspace_close_releases_settings_and_updates_restore_lists_only_after_succes
             // The same startup reader used by a cold launch sees only the retained workspace.
             let restored = store
                 .blocking_client()
-                .request(0, nyaterm_store::LoadWorkspaceStartupRestore)
+                .request(0, zzclawterm_store::LoadWorkspaceStartupRestore)
                 .unwrap()
                 .outcome
                 .unwrap();
@@ -209,7 +209,7 @@ fn workspace_close_releases_settings_and_updates_restore_lists_only_after_succes
 
 #[test]
 fn quit_without_ready_keeps_foreground_and_store_alive_until_sync_result_is_applied() {
-    let dir = TestConfigDir::new("nyaterm-sync-shutdown-order");
+    let dir = TestConfigDir::new("zzclawterm-sync-shutdown-order");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let runtime = AppRuntime::from_parts_for_test(
@@ -282,7 +282,7 @@ fn quit_without_ready_keeps_foreground_and_store_alive_until_sync_result_is_appl
 
 #[test]
 fn cancelled_exit_reopens_process_admission_without_closing_the_scheduler() {
-    let dir = TestConfigDir::new("nyaterm-sync-shutdown-resume");
+    let dir = TestConfigDir::new("zzclawterm-sync-shutdown-resume");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let runtime = AppRuntime::from_parts_for_test(

@@ -1,4 +1,4 @@
-use nyaterm_ui::icons::{resolve_connection_icon, saved_connection_icon};
+use zzclawterm_ui::icons::{resolve_connection_icon, saved_connection_icon};
 use std::sync::Arc;
 
 use gpui::{
@@ -9,8 +9,8 @@ use gpui::{
     },
     px, relative, rgb, rgba, svg,
 };
-use nyaterm_core::SavedConnection;
-use nyaterm_ui::NyaInput;
+use zzclawterm_core::SavedConnection;
+use zzclawterm_ui::NyaInput;
 
 use crate::details::{ConnectionDetailRow, connection_detail_rows, connection_share_text};
 use crate::forms::connection_tree_indent_px;
@@ -19,9 +19,9 @@ use crate::panel::interaction::{
     ConnectionDragKind, ConnectionDragPayload, ConnectionDragPreview, ConnectionDropPosition,
 };
 use crate::panel::{ConnectionListSnapshot, ConnectionPanel};
-use nyaterm_core::connection_list::ConnectionSectionHeader;
-use nyaterm_ui::icons::mono_icon;
-use nyaterm_ui::input_chrome::{
+use zzclawterm_core::connection_list::ConnectionSectionHeader;
+use zzclawterm_ui::icons::mono_icon;
+use zzclawterm_ui::input_chrome::{
     ORDINARY_INPUT_SHELL_PADDING_X_PX, ordinary_input_focus_ring, ordinary_input_shell_border_color,
 };
 
@@ -186,7 +186,7 @@ pub(crate) fn connection_section(
                 .min_w_0()
                 .flex_1()
                 // Same size as connection names; weight carries the hierarchy.
-                .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+                .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                 .font_weight(FontWeight::MEDIUM)
                 .text_color(rgb(palette.text))
                 .overflow_hidden()
@@ -198,7 +198,7 @@ pub(crate) fn connection_section(
         .child(
             div()
                 .flex_none()
-                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .text_color(rgb(if editor_error.is_some() {
                     palette.danger
                 } else {
@@ -255,7 +255,7 @@ pub(crate) fn connection_inline_group_editor_row(
             this.child(
                 div()
                     .flex_none()
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .text_color(rgb(palette.danger))
                     .child(error),
             )
@@ -308,7 +308,7 @@ fn connection_group_editor_input_box(
                 .flex_1()
                 .h_full()
                 .text_color(rgb(palette.text))
-                .child(NyaInput::new(&field).text_size(nyaterm_ui::typography::UI_COMPACT_REMS)),
+                .child(NyaInput::new(&field).text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)),
         )
         .into_any_element()
 }

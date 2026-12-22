@@ -7,11 +7,11 @@ const config: Config = {
   tagline: 'A desktop client for SSH-centric operations and mixed terminal workflows.',
   favicon: 'img/logo.svg',
 
-  url: 'https://nyaterm.app',
+  url: 'https://zzclawterm.app',
   baseUrl: '/',
 
   organizationName: 'NyaKang',
-  projectName: 'nyaterm',
+  projectName: 'zzclawterm',
 
   onBrokenLinks: 'throw',
   onBrokenAnchors: 'ignore',
@@ -43,7 +43,7 @@ const config: Config = {
       {
         docs: {
           sidebarPath: './sidebars.ts',
-          editUrl: 'https://github.com/nyakang/nyaterm/edit/main/docs-site/',
+          editUrl: 'https://github.com/nyakang/zzclawterm/edit/main/docs-site/',
         },
         blog: false,
         theme: {
@@ -118,7 +118,7 @@ const config: Config = {
           position: 'right',
         },
         {
-          href: 'https://github.com/nyakang/nyaterm',
+          href: 'https://github.com/nyakang/zzclawterm',
           label: 'GitHub',
           position: 'right',
         },
@@ -174,11 +174,11 @@ const config: Config = {
           items: [
             {
               label: 'GitHub',
-              href: 'https://github.com/nyakang/nyaterm',
+              href: 'https://github.com/nyakang/zzclawterm',
             },
             {
               label: '问题反馈',
-              href: 'https://github.com/nyakang/nyaterm/issues',
+              href: 'https://github.com/nyakang/zzclawterm/issues',
             },
             {
               label: '贡献指南',

@@ -1,24 +1,24 @@
-use nyaterm_terminal_gpui::keywords::terminal_keyword_highlight_expanded_ranges;
+use zzclawterm_terminal_gpui::keywords::terminal_keyword_highlight_expanded_ranges;
 mod retained;
 use gpui::{
     Context, Entity, FontFallbacks, IntoElement, MouseButton, Render, ScrollDelta, ScrollEvent,
     SharedString, WeakEntity, Window, div, font, prelude::*, px, rgb, rgba,
 };
-use nyaterm_terminal::{TerminalLineId, TerminalScreen, TerminalSnapshot};
-pub(in crate::features) use nyaterm_terminal_gpui::geometry::{
+use zzclawterm_terminal::{TerminalLineId, TerminalScreen, TerminalSnapshot};
+pub(in crate::features) use zzclawterm_terminal_gpui::geometry::{
     TerminalVisualScrollGeometry, terminal_effective_visual_scroll_offset_px,
     terminal_snapshot_anchor_row_for_display_offset, terminal_snapshot_covers_display_offset,
 };
-use nyaterm_terminal_gpui::gutter::{
+use zzclawterm_terminal_gpui::gutter::{
     TerminalTimestampFormatter, terminal_gutter_labels, terminal_gutter_row_count,
     terminal_timestamp_format_width_chars,
 };
-use nyaterm_terminal_gpui::keywords::precompute_terminal_keyword_highlights_cooperatively;
-use nyaterm_terminal_gpui::keywords::window::{
+use zzclawterm_terminal_gpui::keywords::precompute_terminal_keyword_highlights_cooperatively;
+use zzclawterm_terminal_gpui::keywords::window::{
     TerminalKeywordHighlightRequestKey, terminal_keyword_highlight_prefetch_rows,
     terminal_keyword_highlight_request_key, terminal_keyword_highlight_visible_rows,
 };
-use nyaterm_terminal_gpui::stripes::{TerminalStripeMode, terminal_row_stripe_color};
+use zzclawterm_terminal_gpui::stripes::{TerminalStripeMode, terminal_row_stripe_color};
 use retained::{
     RetainedSnapshotCache, RetainedSnapshotContext, TERMINAL_SURFACE_RETAINED_ROW_BYTE_LIMIT,
     TERMINAL_SURFACE_RETAINED_ROW_LIMIT,
@@ -58,7 +58,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
-use nyaterm_terminal::snapshot_window::terminal_snapshot_absolute_window;
+use zzclawterm_terminal::snapshot_window::terminal_snapshot_absolute_window;
 
 fn terminal_surface_text_first_repaint_ready(
     state: &TerminalScrollVisualState,
@@ -71,7 +71,7 @@ fn terminal_surface_text_first_repaint_ready(
 mod command_blocks;
 mod wrapping;
 
-use nyaterm_terminal_gpui::wheel_zoom::TerminalWheelZoom;
+use zzclawterm_terminal_gpui::wheel_zoom::TerminalWheelZoom;
 
 /// Process-wide surface paint counter (Phase 0 isolation diagnostics).
 pub(in crate::features) static TERMINAL_SURFACE_PAINT_COUNT: AtomicU64 = AtomicU64::new(0);
@@ -121,27 +121,27 @@ fn terminal_keyword_highlight_pressure_delay(
 }
 
 fn terminal_keyword_rule_sets_equal(
-    left: &Arc<Vec<nyaterm_core::ResolvedKeywordHighlightRule>>,
-    right: &Arc<Vec<nyaterm_core::ResolvedKeywordHighlightRule>>,
+    left: &Arc<Vec<zzclawterm_core::ResolvedKeywordHighlightRule>>,
+    right: &Arc<Vec<zzclawterm_core::ResolvedKeywordHighlightRule>>,
 ) -> bool {
     Arc::ptr_eq(left, right)
-        || nyaterm_terminal_gpui::keywords::terminal_keyword_rules_equal_for_paint(left, right)
+        || zzclawterm_terminal_gpui::keywords::terminal_keyword_rules_equal_for_paint(left, right)
 }
 
-fn empty_terminal_keyword_rules() -> Arc<Vec<nyaterm_core::ResolvedKeywordHighlightRule>> {
-    static RULES: OnceLock<Arc<Vec<nyaterm_core::ResolvedKeywordHighlightRule>>> = OnceLock::new();
+fn empty_terminal_keyword_rules() -> Arc<Vec<zzclawterm_core::ResolvedKeywordHighlightRule>> {
+    static RULES: OnceLock<Arc<Vec<zzclawterm_core::ResolvedKeywordHighlightRule>>> = OnceLock::new();
     Arc::clone(RULES.get_or_init(|| Arc::new(Vec::new())))
 }
 
 fn terminal_keyword_rules_with_session(
-    global: &Arc<Vec<nyaterm_core::ResolvedKeywordHighlightRule>>,
-    session_rules: &[nyaterm_core::models::KeywordHighlightRule],
+    global: &Arc<Vec<zzclawterm_core::ResolvedKeywordHighlightRule>>,
+    session_rules: &[zzclawterm_core::models::KeywordHighlightRule],
     is_dark: bool,
-) -> Arc<Vec<nyaterm_core::ResolvedKeywordHighlightRule>> {
+) -> Arc<Vec<zzclawterm_core::ResolvedKeywordHighlightRule>> {
     if session_rules.is_empty() {
         return Arc::clone(global);
     }
-    Arc::new(nyaterm_core::overlay_resolved_keyword_highlight_rules(
+    Arc::new(zzclawterm_core::overlay_resolved_keyword_highlight_rules(
         global,
         session_rules,
         is_dark,
@@ -201,7 +201,7 @@ pub(in crate::features) struct TerminalSurfacePaintChrome {
     pub show_line_numbers: bool,
     pub max_line_number_digits: usize,
     pub show_timestamps: bool,
-    pub wrap_mode: nyaterm_core::models::settings::TerminalWrapMode,
+    pub wrap_mode: zzclawterm_core::models::settings::TerminalWrapMode,
     pub show_wrap_markers: bool,
     pub timestamp_format: String,
     pub is_active: bool,
@@ -278,17 +278,17 @@ pub(in crate::features) struct TerminalSurface {
     app: Option<WeakEntity<NyaTermApp>>,
     snapshot: Option<Arc<TerminalSnapshot>>,
     retained: RetainedSnapshotCache,
-    history: nyaterm_terminal::TerminalHistoryState,
-    global_keyword_rules: Arc<Vec<nyaterm_core::ResolvedKeywordHighlightRule>>,
+    history: zzclawterm_terminal::TerminalHistoryState,
+    global_keyword_rules: Arc<Vec<zzclawterm_core::ResolvedKeywordHighlightRule>>,
     resolved_keyword_theme: Option<bool>,
-    keyword_rules: Arc<Vec<nyaterm_core::ResolvedKeywordHighlightRule>>,
+    keyword_rules: Arc<Vec<zzclawterm_core::ResolvedKeywordHighlightRule>>,
     /// Immutable projection of the rules owned by the session view.
-    session_keyword_rules: Arc<Vec<nyaterm_core::models::KeywordHighlightRule>>,
+    session_keyword_rules: Arc<Vec<zzclawterm_core::models::KeywordHighlightRule>>,
     keyword_highlights_enabled: bool,
     /// Which engines a user pattern may use. The policy decides which
     /// patterns compile at all, so a change of it invalidates the cached
     /// rows like a change of a rule does.
-    keyword_engine_policy: nyaterm_core::regex_engine::RegexEnginePolicy,
+    keyword_engine_policy: zzclawterm_core::regex_engine::RegexEnginePolicy,
     keyword_config_key: Option<u64>,
     #[cfg(test)]
     keyword_config_key_computations: usize,
@@ -303,11 +303,11 @@ pub(in crate::features) struct TerminalSurface {
     keyword_highlight_pending_key: Option<TerminalKeywordHighlightRequestKey>,
     keyword_highlight_last_started_at: Option<Instant>,
     keyword_highlight_output_pressure: bool,
-    keyword_highlighter_rules: Option<Arc<Vec<nyaterm_core::ResolvedKeywordHighlightRule>>>,
+    keyword_highlighter_rules: Option<Arc<Vec<zzclawterm_core::ResolvedKeywordHighlightRule>>>,
     keyword_highlighter: Option<Arc<TerminalKeywordHighlighter>>,
     decorations: Arc<[TerminalLineDecorations]>,
     selection_visual: Option<TerminalSelection>,
-    selection_visual_history: nyaterm_terminal::TerminalHistoryState,
+    selection_visual_history: zzclawterm_terminal::TerminalHistoryState,
     local_mode_cursor: Option<TerminalBufferCellPos>,
     palette: ThemePalette,
     font_family: String,
@@ -329,7 +329,7 @@ pub(in crate::features) struct TerminalSurface {
     show_line_numbers: bool,
     max_line_number_digits: usize,
     show_timestamps: bool,
-    wrap_mode: nyaterm_core::models::settings::TerminalWrapMode,
+    wrap_mode: zzclawterm_core::models::settings::TerminalWrapMode,
     show_wrap_markers: bool,
     horizontal_scroll: gpui::ScrollHandle,
     horizontal_reveal: Option<(TerminalLineId, usize)>,
@@ -338,7 +338,7 @@ pub(in crate::features) struct TerminalSurface {
     last_horizontal_input: Option<Instant>,
     last_horizontal_search: Option<(TerminalLineId, usize)>,
     command_blocks: crate::models::terminal::command_blocks::TerminalCommandBlockState,
-    painted_unwrapped: Option<Arc<nyaterm_terminal_gpui::unwrapped::TerminalUnwrappedLayout>>,
+    painted_unwrapped: Option<Arc<zzclawterm_terminal_gpui::unwrapped::TerminalUnwrappedLayout>>,
     timestamp_format: String,
     scroll_offset: usize,
     scroll_residual_lines: f32,
@@ -441,7 +441,7 @@ impl TerminalSurface {
             keyword_rules: empty_terminal_keyword_rules(),
             session_keyword_rules: Arc::new(Vec::new()),
             keyword_highlights_enabled: true,
-            keyword_engine_policy: nyaterm_core::regex_engine::RegexEnginePolicy::default(),
+            keyword_engine_policy: zzclawterm_core::regex_engine::RegexEnginePolicy::default(),
             keyword_config_key: None,
             #[cfg(test)]
             keyword_config_key_computations: 0,
@@ -478,7 +478,7 @@ impl TerminalSurface {
             show_line_numbers: false,
             max_line_number_digits: 1,
             show_timestamps: false,
-            wrap_mode: nyaterm_core::models::settings::TerminalWrapMode::Character,
+            wrap_mode: zzclawterm_core::models::settings::TerminalWrapMode::Character,
             show_wrap_markers: false,
             horizontal_scroll: gpui::ScrollHandle::default(),
             horizontal_reveal: None,
@@ -488,7 +488,7 @@ impl TerminalSurface {
             last_horizontal_search: None,
             command_blocks: Default::default(),
             painted_unwrapped: None,
-            timestamp_format: nyaterm_core::DEFAULT_TERMINAL_TIMESTAMP_FORMAT.to_string(),
+            timestamp_format: zzclawterm_core::DEFAULT_TERMINAL_TIMESTAMP_FORMAT.to_string(),
             scroll_offset: 0,
             scroll_residual_lines: 0.0,
             wheel_zoom: TerminalWheelZoom::default(),
@@ -593,7 +593,7 @@ impl TerminalSurface {
 
     pub(in crate::features) fn history_coordinates_match(
         &self,
-        history: nyaterm_terminal::TerminalHistoryState,
+        history: zzclawterm_terminal::TerminalHistoryState,
     ) -> bool {
         history.preserves_coordinates_from(self.history)
     }
@@ -844,7 +844,7 @@ impl TerminalSurface {
     /// The last paint remains intact if its window/index needs a worker refresh.
     pub(in crate::features) fn advance_history(
         &mut self,
-        history: nyaterm_terminal::TerminalHistoryState,
+        history: zzclawterm_terminal::TerminalHistoryState,
     ) {
         if history == self.history {
             return;
@@ -936,7 +936,7 @@ impl TerminalSurface {
     fn retained_rows_should_reset(
         &self,
         snapshot: &TerminalSnapshot,
-        history: nyaterm_terminal::TerminalHistoryState,
+        history: zzclawterm_terminal::TerminalHistoryState,
         scrollback_len: usize,
         viewport_rows: usize,
     ) -> bool {
@@ -1394,7 +1394,7 @@ impl TerminalSurface {
     pub(in crate::features) fn set_decorations_and_keywords(
         &mut self,
         decorations: impl Into<Arc<[TerminalLineDecorations]>>,
-        keyword_rules: Arc<Vec<nyaterm_core::ResolvedKeywordHighlightRule>>,
+        keyword_rules: Arc<Vec<zzclawterm_core::ResolvedKeywordHighlightRule>>,
         show_cursor: bool,
         cursor_style: impl Into<String>,
     ) -> bool {
@@ -1405,7 +1405,7 @@ impl TerminalSurface {
     pub(in crate::features) fn set_decorations_and_keywords_preserving_stale(
         &mut self,
         decorations: impl Into<Arc<[TerminalLineDecorations]>>,
-        keyword_rules: Arc<Vec<nyaterm_core::ResolvedKeywordHighlightRule>>,
+        keyword_rules: Arc<Vec<zzclawterm_core::ResolvedKeywordHighlightRule>>,
         show_cursor: bool,
         cursor_style: impl Into<String>,
         allow_empty_stale: bool,
@@ -1434,7 +1434,7 @@ impl TerminalSurface {
     fn apply_decorations_and_keywords(
         &mut self,
         decorations: Arc<[TerminalLineDecorations]>,
-        keyword_rules: Arc<Vec<nyaterm_core::ResolvedKeywordHighlightRule>>,
+        keyword_rules: Arc<Vec<zzclawterm_core::ResolvedKeywordHighlightRule>>,
         show_cursor: bool,
         cursor_style: impl Into<String>,
     ) -> bool {
@@ -1445,7 +1445,7 @@ impl TerminalSurface {
         let decorations_changed = !Arc::ptr_eq(&self.decorations, &decorations)
             && self.decorations.as_ref() != decorations.as_ref();
         if decorations_changed
-            && self.wrap_mode == nyaterm_core::models::settings::TerminalWrapMode::None
+            && self.wrap_mode == zzclawterm_core::models::settings::TerminalWrapMode::None
         {
             let target = self.snapshot.as_ref().and_then(|snapshot| {
                 decorations
@@ -1714,7 +1714,7 @@ impl TerminalSurface {
 
     fn cached_keyword_highlighter_for_rules(
         &self,
-        rules: &Arc<Vec<nyaterm_core::ResolvedKeywordHighlightRule>>,
+        rules: &Arc<Vec<zzclawterm_core::ResolvedKeywordHighlightRule>>,
     ) -> Option<Arc<TerminalKeywordHighlighter>> {
         self.keyword_highlighter_rules
             .as_ref()
@@ -1738,7 +1738,7 @@ impl TerminalSurface {
     /// compiled matcher and the cached rows.
     pub(in crate::features) fn set_keyword_engine_policy(
         &mut self,
-        policy: nyaterm_core::regex_engine::RegexEnginePolicy,
+        policy: zzclawterm_core::regex_engine::RegexEnginePolicy,
         cx: &mut Context<Self>,
     ) -> bool {
         if self.keyword_engine_policy == policy {
@@ -1766,8 +1766,8 @@ impl TerminalSurface {
     /// Overlay this surface's session rules on the globally resolved rules.
     fn keyword_rules_with_session(
         &mut self,
-        global: &Arc<Vec<nyaterm_core::ResolvedKeywordHighlightRule>>,
-    ) -> Arc<Vec<nyaterm_core::ResolvedKeywordHighlightRule>> {
+        global: &Arc<Vec<zzclawterm_core::ResolvedKeywordHighlightRule>>,
+    ) -> Arc<Vec<zzclawterm_core::ResolvedKeywordHighlightRule>> {
         if !self.keyword_highlights_enabled {
             self.global_keyword_rules = Arc::clone(global);
             return empty_terminal_keyword_rules();
@@ -1788,7 +1788,7 @@ impl TerminalSurface {
     pub(in crate::features) fn set_keyword_highlight_source(
         &mut self,
         enabled: bool,
-        rules: Arc<Vec<nyaterm_core::models::KeywordHighlightRule>>,
+        rules: Arc<Vec<zzclawterm_core::models::KeywordHighlightRule>>,
         cx: &mut Context<Self>,
     ) -> bool {
         if self.keyword_highlights_enabled == enabled
@@ -1831,7 +1831,7 @@ impl TerminalSurface {
     #[cfg(test)]
     fn set_session_keyword_rules(
         &mut self,
-        rules: Vec<nyaterm_core::models::KeywordHighlightRule>,
+        rules: Vec<zzclawterm_core::models::KeywordHighlightRule>,
         cx: &mut Context<Self>,
     ) {
         self.set_keyword_highlight_source(true, Arc::new(rules), cx);
@@ -2645,7 +2645,7 @@ impl Render for TerminalSurface {
         let palette = self.palette;
         let cell_w = self.cell_width.max(1.0);
         let cell_h =
-            nyaterm_core::terminal_snapped_cell_height(self.cell_height, window.scale_factor());
+            zzclawterm_core::terminal_snapped_cell_height(self.cell_height, window.scale_factor());
         let snapshot = self
             .snapshot
             .clone()
@@ -3027,14 +3027,14 @@ impl Render for TerminalSurface {
                     // Both bounds trackers above measure only the content area.
                     .child(
                         div()
-                            .h(nyaterm_ui::NyaHorizontalScrollbar::height())
+                            .h(zzclawterm_ui::NyaHorizontalScrollbar::height())
                             .flex_none(),
                     )
                     // The overlay spans the viewport for hover reveal, while
                     // its bottom track paints entirely inside the reserved lane.
                     .children(horizontal_bar)
                     .when(
-                        self.wrap_mode == nyaterm_core::models::settings::TerminalWrapMode::None
+                        self.wrap_mode == zzclawterm_core::models::settings::TerminalWrapMode::None
                             && self.painted_unwrapped.is_none()
                             && snapshot.logical_lines.is_none(),
                         |this| {

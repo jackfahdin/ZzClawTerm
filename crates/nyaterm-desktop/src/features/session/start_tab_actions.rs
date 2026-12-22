@@ -1,5 +1,5 @@
 use gpui::{Context, Window};
-use nyaterm_core::{ConnectionType, uuid};
+use zzclawterm_core::{ConnectionType, uuid};
 use rust_i18n::t;
 
 use crate::features::NyaTermApp;

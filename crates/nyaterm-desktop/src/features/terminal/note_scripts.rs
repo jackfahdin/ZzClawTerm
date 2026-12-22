@@ -1,9 +1,9 @@
 //! Explicit single-terminal input. Never route through active-tab or broadcast input.
 use gpui::Context;
-use nyaterm_core::completion::types::ShellDialect;
-use nyaterm_core::terminal::editing::EditPhase;
-use nyaterm_core::terminal::script::{ScriptEnvironment, normalize_script};
-use nyaterm_transport::SessionKind;
+use zzclawterm_core::completion::types::ShellDialect;
+use zzclawterm_core::terminal::editing::EditPhase;
+use zzclawterm_core::terminal::script::{ScriptEnvironment, normalize_script};
+use zzclawterm_transport::SessionKind;
 use rust_i18n::t;
 
 use crate::features::NyaTermApp;
@@ -141,23 +141,23 @@ impl NyaTermApp {
         self.write_session_wire_input_recorded_as(id, &wire, text.as_bytes())?;
         if let Some(state) = self.terminal.editing.sessions.get_mut(id) {
             if current.bracketed {
-                nyaterm_core::terminal::input_tracker::apply_terminal_input_data_in_place(
+                zzclawterm_core::terminal::input_tracker::apply_terminal_input_data_in_place(
                     &mut state.model.input,
                     "\x1b[200~",
                 );
             }
-            nyaterm_core::terminal::input_tracker::apply_terminal_input_data_in_place(
+            zzclawterm_core::terminal::input_tracker::apply_terminal_input_data_in_place(
                 &mut state.model.input,
                 text,
             );
             if current.bracketed {
-                nyaterm_core::terminal::input_tracker::apply_terminal_input_data_in_place(
+                zzclawterm_core::terminal::input_tracker::apply_terminal_input_data_in_place(
                     &mut state.model.input,
                     "\x1b[201~",
                 );
             }
             if execute {
-                nyaterm_core::terminal::input_tracker::apply_terminal_input_data_in_place(
+                zzclawterm_core::terminal::input_tracker::apply_terminal_input_data_in_place(
                     &mut state.model.input,
                     "\r",
                 );
@@ -208,11 +208,11 @@ impl NyaTermApp {
         }
         if let Some(state) = self.terminal.editing.sessions.get_mut(id) {
             for line in &lines {
-                nyaterm_core::terminal::input_tracker::apply_terminal_input_data_in_place(
+                zzclawterm_core::terminal::input_tracker::apply_terminal_input_data_in_place(
                     &mut state.model.input,
                     line,
                 );
-                nyaterm_core::terminal::input_tracker::apply_terminal_input_data_in_place(
+                zzclawterm_core::terminal::input_tracker::apply_terminal_input_data_in_place(
                     &mut state.model.input,
                     "\r",
                 );

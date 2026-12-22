@@ -1,6 +1,6 @@
 use gpui::{FontWeight, IntoElement, SharedString, div, prelude::*, px, rgb, svg};
-use nyaterm_transport::SessionKind;
-use nyaterm_ui::NyaNumberInputOptions;
+use zzclawterm_transport::SessionKind;
+use zzclawterm_ui::NyaNumberInputOptions;
 
 use crate::features::NyaTermApp;
 
@@ -71,7 +71,7 @@ pub(super) fn security_type_chip(
         .flex()
         .items_center()
         .rounded_sm()
-        .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+        .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
         .font_weight(FontWeight::MEDIUM)
         .when(!disabled, |this| this.cursor_pointer())
         .text_color(if selected {
@@ -138,7 +138,7 @@ pub(super) fn session_action_svg_button(
                     this.group_hover(id, move |this| this.text_color(rgb(palette.text)))
                 }),
         )
-        .tooltip(move |window, cx| nyaterm_ui::NyaTooltip::new(tooltip.clone()).build(window, cx))
+        .tooltip(move |window, cx| zzclawterm_ui::NyaTooltip::new(tooltip.clone()).build(window, cx))
         .on_click(move |event, window, cx| {
             if enabled {
                 on_click(event, window, cx);

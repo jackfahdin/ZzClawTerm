@@ -1,4 +1,4 @@
-use nyaterm_core::et::EtSettings;
+use zzclawterm_core::et::EtSettings;
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct EtEditorDraft {
     pub server_path: String,

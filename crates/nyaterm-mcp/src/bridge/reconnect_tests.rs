@@ -1,8 +1,8 @@
 use std::path::Path;
 use std::time::Duration;
 
-use nyaterm_core::test_support::TestTempDir;
-use nyaterm_mcp_protocol::{
+use zzclawterm_core::test_support::TestTempDir;
+use zzclawterm_mcp_protocol::{
     DiscoveryDocument, PROTOCOL_VERSION, RpcError, RpcRequest, RpcResponse,
 };
 use serde_json::{Value, json};
@@ -267,7 +267,7 @@ enum DiscoveryFailure {
 }
 
 async fn fallback_after_rotation(failure: DiscoveryFailure) {
-    let root = TestTempDir::new("nyaterm-mcp-last-endpoint");
+    let root = TestTempDir::new("zzclawterm-mcp-last-endpoint");
     std::fs::create_dir_all(root.path()).unwrap();
     let path = root.join("discovery.json");
     let first = TcpListener::bind("127.0.0.1:0").await.unwrap();
@@ -361,7 +361,7 @@ enum CandidateFailure {
 }
 
 async fn failed_candidate(failure: CandidateFailure, expected: &str) {
-    let root = TestTempDir::new("nyaterm-mcp-failed-candidate");
+    let root = TestTempDir::new("zzclawterm-mcp-failed-candidate");
     std::fs::create_dir_all(root.path()).unwrap();
     let path = root.join("discovery.json");
     let first = TcpListener::bind("127.0.0.1:0").await.unwrap();
@@ -452,7 +452,7 @@ async fn failed_candidate_identity_replay_does_not_publish_its_new_owner() {
 }
 
 async fn cancellation_during_rotation(reject_resume: bool) {
-    let root = TestTempDir::new("nyaterm-mcp-cancel-rotation");
+    let root = TestTempDir::new("zzclawterm-mcp-cancel-rotation");
     std::fs::create_dir_all(root.path()).unwrap();
     let path = root.join("discovery.json");
     let first = TcpListener::bind("127.0.0.1:0").await.unwrap();

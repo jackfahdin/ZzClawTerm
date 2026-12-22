@@ -192,9 +192,9 @@ struct ShadeStyle {
 
 fn shade_asset(density: u8) -> (&'static str, &'static [u8]) {
     match density {
-        1 => ("nyaterm/terminal/shade-light-v1", br##"<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><defs><pattern id="p" width="2" height="2" patternUnits="userSpaceOnUse"><path d="M0 0h1v1H0z" fill="white"/></pattern></defs><rect width="64" height="64" fill="url(#p)"/></svg>"##),
-        2 => ("nyaterm/terminal/shade-medium-v1", br##"<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><defs><pattern id="p" width="2" height="2" patternUnits="userSpaceOnUse"><path d="M0 0h1v1H0z M1 1h1v1H1z" fill="white"/></pattern></defs><rect width="64" height="64" fill="url(#p)"/></svg>"##),
-        3 => ("nyaterm/terminal/shade-dark-v1", br##"<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><defs><pattern id="p" width="2" height="2" patternUnits="userSpaceOnUse"><path d="M0 0h2v1H0z M1 1h1v1H1z" fill="white"/></pattern></defs><rect width="64" height="64" fill="url(#p)"/></svg>"##),
+        1 => ("zzclawterm/terminal/shade-light-v1", br##"<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><defs><pattern id="p" width="2" height="2" patternUnits="userSpaceOnUse"><path d="M0 0h1v1H0z" fill="white"/></pattern></defs><rect width="64" height="64" fill="url(#p)"/></svg>"##),
+        2 => ("zzclawterm/terminal/shade-medium-v1", br##"<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><defs><pattern id="p" width="2" height="2" patternUnits="userSpaceOnUse"><path d="M0 0h1v1H0z M1 1h1v1H1z" fill="white"/></pattern></defs><rect width="64" height="64" fill="url(#p)"/></svg>"##),
+        3 => ("zzclawterm/terminal/shade-dark-v1", br##"<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><defs><pattern id="p" width="2" height="2" patternUnits="userSpaceOnUse"><path d="M0 0h2v1H0z M1 1h1v1H1z" fill="white"/></pattern></defs><rect width="64" height="64" fill="url(#p)"/></svg>"##),
         _ => unreachable!("shade density is between 1 and 3"),
     }
 }

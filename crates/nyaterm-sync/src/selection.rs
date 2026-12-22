@@ -5,9 +5,9 @@
 //! authored after the unseen remote edit and silently supersede it.
 use std::collections::BTreeMap;
 
-use nyaterm_core::sync_schema::keybindings::KeybindingPlatform;
-use nyaterm_core::sync_schema::selection::{CloudSyncCategory, CloudSyncSelection};
-use nyaterm_core::sync_schema::{SyncProjection, SyncValues};
+use zzclawterm_core::sync_schema::keybindings::KeybindingPlatform;
+use zzclawterm_core::sync_schema::selection::{CloudSyncCategory, CloudSyncSelection};
+use zzclawterm_core::sync_schema::{SyncProjection, SyncValues};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 

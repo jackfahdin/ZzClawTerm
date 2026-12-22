@@ -1,6 +1,6 @@
 //! Device-local main-window placement persistence.
 
-use nyaterm_core::{
+use zzclawterm_core::{
     DEVICE_WINDOW_MANIFEST_VERSION, DeviceWindowManifest, DeviceWindowState, MainWindowState,
     WorkspaceId, WorkspaceRestoreManifest,
 };
@@ -177,7 +177,7 @@ fn fail_restore_transaction_after(
 
 fn apply_legacy_workspace_projection(
     settings: &mut serde_json::Value,
-    workspace: &nyaterm_core::WorkspaceRestoreState,
+    workspace: &zzclawterm_core::WorkspaceRestoreState,
 ) -> Result<(), StorageError> {
     set_nested_json_value(
         settings,

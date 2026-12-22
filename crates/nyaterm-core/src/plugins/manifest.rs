@@ -118,7 +118,7 @@ impl PluginManifest {
         };
         validate_id(&self.id)?;
         validate_id(&self.publisher)?;
-        if self.id.starts_with("nyaterm-native-") {
+        if self.id.starts_with("zzclawterm-native-") {
             return Err(PluginError::new(
                 ErrorCode::InvalidManifest,
                 "Official native component IDs are reserved",

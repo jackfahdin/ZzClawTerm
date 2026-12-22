@@ -59,7 +59,7 @@ def create(directory: Path, version: str, source_sha: str, run_id: str, output: 
 
 
 def resolve(channel: str, *, run_id: str = "", version: str = "") -> dict[str, str]:
-    with tempfile.TemporaryDirectory(prefix="nyaterm-receipt-") as folder:
+    with tempfile.TemporaryDirectory(prefix="zzclawterm-receipt-") as folder:
         work = Path(folder)
         receipt = None
         if run_id:

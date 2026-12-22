@@ -1,6 +1,6 @@
 use crate::models::SettingsTab;
 use crate::shortcuts::{SHORTCUT_REGISTRY, format_hotkey_for_display, shortcut_keys_for};
-use nyaterm_core::AppSettingsSummary;
+use zzclawterm_core::AppSettingsSummary;
 use rust_i18n::t;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]

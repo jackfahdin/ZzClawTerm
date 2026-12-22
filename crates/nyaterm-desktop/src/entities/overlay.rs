@@ -1,5 +1,5 @@
 use gpui::Entity;
-use nyaterm_ui::NyaCommandState;
+use zzclawterm_ui::NyaCommandState;
 
 #[derive(Clone, Default)]
 pub struct QuickSwitchState {

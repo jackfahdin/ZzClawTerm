@@ -98,7 +98,7 @@ mod tests {
 
     #[test]
     fn verbs_are_case_insensitive_and_keep_their_argument() {
-        assert_eq!(parse("user nyaterm"), Command::User("nyaterm".into()));
+        assert_eq!(parse("user zzclawterm"), Command::User("zzclawterm".into()));
         assert_eq!(
             parse("PASS  spaced out "),
             Command::Pass(" spaced out ".into())

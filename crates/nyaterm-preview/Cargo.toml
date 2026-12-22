@@ -1,5 +1,5 @@
 [package]
-name = "nyaterm-preview"
+name = "zzclawterm-preview"
 version.workspace = true
 edition.workspace = true
 authors.workspace = true
@@ -7,7 +7,7 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
-nyaterm-core.workspace = true
+zzclawterm-core.workspace = true
 resvg = { version = "0.51", default-features = false }
 bytemuck = "=1.25.2"
 hayro.workspace = true

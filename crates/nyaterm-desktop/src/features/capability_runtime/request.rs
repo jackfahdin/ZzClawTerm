@@ -1,7 +1,7 @@
 use super::terminal_execution;
-use nyaterm_core::ai::RiskLevel;
-use nyaterm_core::capabilities::CapabilityScope;
-use nyaterm_mcp_protocol::RpcError;
+use zzclawterm_core::ai::RiskLevel;
+use zzclawterm_core::capabilities::CapabilityScope;
+use zzclawterm_mcp_protocol::RpcError;
 use serde_json::Value;
 
 #[derive(Clone)]
@@ -23,7 +23,7 @@ pub(in crate::features) struct CapabilityRequest {
     pub request_id: String,
     pub generation: String,
     pub client: String,
-    pub permission_mode: nyaterm_core::AiPermissionMode,
+    pub permission_mode: zzclawterm_core::AiPermissionMode,
     pub scope: CapabilityScope,
     pub tool: String,
     pub arguments: Value,

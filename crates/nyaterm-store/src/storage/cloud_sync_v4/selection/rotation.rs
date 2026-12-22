@@ -8,12 +8,12 @@ use crate::sync_selection::{
     PreparedSelectedApply, SelectedPublication, SelectedRotationPublication,
 };
 use crate::sync_v4::LocalReplica;
-use nyaterm_core::CredentialCrypto;
-use nyaterm_core::sync_schema::selection::CloudSyncSelection;
-use nyaterm_core::sync_schema::{FIXED_CLOUD_SYNC_SCOPE, encryption, secrets::SecretValueCodec};
-use nyaterm_sync::engine::{SyncReplica, digest};
-use nyaterm_sync::extensions::ExtensionPublication;
-use nyaterm_sync::protocol::{PendingPublication, PublishedReplica};
+use zzclawterm_core::CredentialCrypto;
+use zzclawterm_core::sync_schema::selection::CloudSyncSelection;
+use zzclawterm_core::sync_schema::{FIXED_CLOUD_SYNC_SCOPE, encryption, secrets::SecretValueCodec};
+use zzclawterm_sync::engine::{SyncReplica, digest};
+use zzclawterm_sync::extensions::ExtensionPublication;
+use zzclawterm_sync::protocol::{PendingPublication, PublishedReplica};
 use redb::{ReadableTable, TableDefinition};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -40,7 +40,7 @@ struct Stage {
     proof: Vec<u8>,
     remote_root: String,
     publications: Vec<SelectedPublication>,
-    compatibility: nyaterm_core::RawPortableSnapshot,
+    compatibility: zzclawterm_core::RawPortableSnapshot,
 }
 
 fn hashes(

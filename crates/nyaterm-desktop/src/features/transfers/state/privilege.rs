@@ -1,5 +1,5 @@
 use super::TransferFeatureState;
-use nyaterm_files::remote_file::RemoteTextGeneration;
+use zzclawterm_files::remote_file::RemoteTextGeneration;
 use std::sync::{
     Arc,
     atomic::{AtomicUsize, Ordering},

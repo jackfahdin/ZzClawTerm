@@ -1,14 +1,14 @@
 use crate::history::{DiskKey, StatsCharts};
 use crate::models::{DockerTab, RemoteProcessSortDirection, RemoteProcessSortKey};
-use nyaterm_core::models::workspace_layout::StatsViewMode;
-use nyaterm_remote_ops::ascend_npu::RemoteNpuOverview;
-use nyaterm_remote_ops::docker::{
+use zzclawterm_core::models::workspace_layout::StatsViewMode;
+use zzclawterm_remote_ops::ascend_npu::RemoteNpuOverview;
+use zzclawterm_remote_ops::docker::{
     DockerComposeProject, DockerComposeService, DockerContainer, DockerContainerDetails,
     DockerImage, DockerNetwork, DockerVolume, RemoteDockerOverview,
 };
-use nyaterm_remote_ops::gpu::RemoteGpuOverview;
-use nyaterm_remote_ops::remote_process::RemoteProcess;
-use nyaterm_remote_ops::stats::{NetworkSummaryInfo, RemoteStats};
+use zzclawterm_remote_ops::gpu::RemoteGpuOverview;
+use zzclawterm_remote_ops::remote_process::RemoteProcess;
+use zzclawterm_remote_ops::stats::{NetworkSummaryInfo, RemoteStats};
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -45,8 +45,8 @@ pub enum DockerDerivedItems {
 
 #[derive(Clone)]
 pub struct DockerPresentationState {
-    pub selection: nyaterm_remote_ops::docker::runtime::ContainerSelection,
-    pub resolved: Option<nyaterm_remote_ops::docker::runtime::ContainerTarget>,
+    pub selection: zzclawterm_remote_ops::docker::runtime::ContainerSelection,
+    pub resolved: Option<zzclawterm_remote_ops::docker::runtime::ContainerTarget>,
     pub generation: u64,
     pub authorization_required: bool,
     pub overview: Option<Arc<RemoteDockerOverview>>,
@@ -100,7 +100,7 @@ impl StatsPresentationState {
         self.view_mode == StatsViewMode::Trend
     }
 
-    pub fn selected_disk_info(&self) -> Option<&nyaterm_remote_ops::stats::DiskInfo> {
+    pub fn selected_disk_info(&self) -> Option<&zzclawterm_remote_ops::stats::DiskInfo> {
         let selected = self.selected_disk.as_ref()?;
         self.data
             .as_ref()?
@@ -113,7 +113,7 @@ impl StatsPresentationState {
         self.error
             || self.last_success_at.is_some_and(|at| {
                 now.saturating_duration_since(at)
-                    > nyaterm_remote_ops::stats::network_stale_after(interval)
+                    > zzclawterm_remote_ops::stats::network_stale_after(interval)
             })
     }
 

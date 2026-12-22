@@ -1,7 +1,7 @@
-use nyaterm_core::completion::types::{
+use zzclawterm_core::completion::types::{
     CompletionHistorySnapshot, CompletionHistoryUpdate, ShellCommandContext,
 };
-use nyaterm_core::models::quick_commands::CommandHistoryEntry;
+use zzclawterm_core::models::quick_commands::CommandHistoryEntry;
 use std::sync::{Arc, atomic::AtomicU64};
 
 pub struct HistorySnapshot {

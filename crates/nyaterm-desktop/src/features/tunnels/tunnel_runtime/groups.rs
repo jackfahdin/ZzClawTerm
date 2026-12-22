@@ -3,7 +3,7 @@ use std::cell::Cell;
 use rust_i18n::t;
 
 use gpui::{Context, Window};
-use nyaterm_store::StoreDomain;
+use zzclawterm_store::StoreDomain;
 
 use crate::features::NyaTermApp;
 use crate::features::view_widgets::dialogs::FormSaveCompletion;
@@ -150,7 +150,7 @@ impl NyaTermApp {
         let persisted = groups.clone();
         let submitted = self.submit_store_request(
             0,
-            nyaterm_store::store_mutation(StoreDomain::Tunnels, move |store| {
+            zzclawterm_store::store_mutation(StoreDomain::Tunnels, move |store| {
                 store.replace_tunnel_groups(&persisted)
             }),
             move |this, event, cx| {
@@ -206,7 +206,7 @@ impl NyaTermApp {
         let persisted = groups.clone();
         let submitted = self.submit_store_request(
             0,
-            nyaterm_store::store_mutation(StoreDomain::Tunnels, move |store| {
+            zzclawterm_store::store_mutation(StoreDomain::Tunnels, move |store| {
                 store.replace_proxy_groups(&persisted)
             }),
             move |this, event, cx| {
@@ -293,7 +293,7 @@ impl NyaTermApp {
         let tunnels = removal.tunnels().to_vec();
         self.submit_store_request(
             0,
-            nyaterm_store::store_mutation(StoreDomain::Tunnels, move |store| {
+            zzclawterm_store::store_mutation(StoreDomain::Tunnels, move |store| {
                 store.replace_tunnel_groups(&groups)?;
                 store.replace_tunnels(&tunnels)
             }),
@@ -357,7 +357,7 @@ impl NyaTermApp {
         let proxies = removal.proxies().to_vec();
         self.submit_store_request(
             0,
-            nyaterm_store::store_mutation(StoreDomain::Tunnels, move |store| {
+            zzclawterm_store::store_mutation(StoreDomain::Tunnels, move |store| {
                 store.replace_proxy_groups(&groups)?;
                 store.replace_proxies(&proxies)
             }),

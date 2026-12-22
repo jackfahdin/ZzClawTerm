@@ -1,10 +1,10 @@
-use nyaterm_core::plugins::extension::{
+use zzclawterm_core::plugins::extension::{
     Authorization, Capability, Grant, HostRequest, Scope, TaskEvent,
 };
-use nyaterm_core::test_support::TestTempDir;
-use nyaterm_plugin_host::authority::Authority;
-use nyaterm_plugin_host::host_io::LocalHost;
-use nyaterm_plugin_host::tasks::TaskBroker;
+use zzclawterm_core::test_support::TestTempDir;
+use zzclawterm_plugin_host::authority::Authority;
+use zzclawterm_plugin_host::host_io::LocalHost;
+use zzclawterm_plugin_host::tasks::TaskBroker;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -33,7 +33,7 @@ fn wait(broker: &mut TaskBroker, id: u64) -> TaskEvent {
 
 #[test]
 fn private_storage_round_trips_without_external_file_grants() {
-    let root = TestTempDir::new("nyaterm-extension-storage");
+    let root = TestTempDir::new("zzclawterm-extension-storage");
     let auth = authority(vec![Capability::Storage], vec![]);
     let mut broker = TaskBroker::new(auth, Arc::new(LocalHost::new(root.path().into()).unwrap()));
     let id = broker
@@ -55,7 +55,7 @@ fn private_storage_round_trips_without_external_file_grants() {
 
 #[test]
 fn local_file_access_is_scoped_and_rejects_parent_traversal() {
-    let root = TestTempDir::new("nyaterm-extension-files");
+    let root = TestTempDir::new("zzclawterm-extension-files");
     std::fs::create_dir_all(root.path()).unwrap();
     std::fs::write(root.join("file"), b"0123456789").unwrap();
     let directory = root.path().to_string_lossy().into_owned();
@@ -96,7 +96,7 @@ fn local_file_access_is_scoped_and_rejects_parent_traversal() {
 
 #[test]
 fn revocation_blocks_completed_results_and_future_tasks() {
-    let root = TestTempDir::new("nyaterm-extension-revoke");
+    let root = TestTempDir::new("zzclawterm-extension-revoke");
     let auth = authority(vec![Capability::Storage], vec![]);
     let mut broker = TaskBroker::new(
         auth.clone(),
@@ -121,7 +121,7 @@ fn revocation_blocks_completed_results_and_future_tasks() {
 
 #[test]
 fn completed_results_count_toward_admission_until_consumed() {
-    let root = TestTempDir::new("nyaterm-extension-admission");
+    let root = TestTempDir::new("zzclawterm-extension-admission");
     let auth = authority(vec![Capability::Storage], vec![]);
     let mut broker = TaskBroker::new(auth, Arc::new(LocalHost::new(root.path().into()).unwrap()));
     let mut ids = Vec::new();
@@ -156,7 +156,7 @@ fn completed_results_count_toward_admission_until_consumed() {
 
 #[test]
 fn signed_archive_digest_and_trust_key_must_both_match() {
-    use nyaterm_core::plugins::catalog::{Artifact, Release};
+    use zzclawterm_core::plugins::catalog::{Artifact, Release};
     use sha2::{Digest, Sha256};
     let bytes = include_bytes!("fixtures/native/component.json");
     let mut release = Release {
@@ -172,8 +172,8 @@ fn signed_archive_digest_and_trust_key_must_both_match() {
         },
     };
     let key = include_str!("fixtures/native/public-key.txt").trim();
-    assert!(nyaterm_plugin_host::catalog::verify_archive(bytes, &release, key).is_ok());
-    assert!(nyaterm_plugin_host::catalog::verify_archive(bytes, &release, "invalid").is_err());
+    assert!(zzclawterm_plugin_host::catalog::verify_archive(bytes, &release, key).is_ok());
+    assert!(zzclawterm_plugin_host::catalog::verify_archive(bytes, &release, "invalid").is_err());
     release.artifact.sha256 = "0".repeat(64);
-    assert!(nyaterm_plugin_host::catalog::verify_archive(bytes, &release, key).is_err());
+    assert!(zzclawterm_plugin_host::catalog::verify_archive(bytes, &release, key).is_err());
 }

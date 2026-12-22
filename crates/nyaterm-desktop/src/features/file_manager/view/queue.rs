@@ -1,5 +1,5 @@
 use gpui::{AnyElement, Context};
-use nyaterm_file_browser_gpui::queue::{
+use zzclawterm_file_browser_gpui::queue::{
     QueueAction, QueueActionHandler, QueueRow, QueueSnapshot, QueueStatus,
 };
 use rust_i18n::t;
@@ -151,7 +151,7 @@ impl FileManagerWorkspace {
                 cx.notify();
             });
         });
-        nyaterm_file_browser_gpui::queue::queue_view_with_metrics(
+        zzclawterm_file_browser_gpui::queue::queue_view_with_metrics(
             QueueSnapshot {
                 row_count: self.queue_presentation.visible.len(),
                 total_count: self.queue_presentation.rows.len(),
@@ -306,7 +306,7 @@ fn queue_progress(job: &crate::models::TransferJobRowSnapshot) -> (String, Optio
 mod tests {
     use std::path::PathBuf;
 
-    use nyaterm_files::sftp_transfer_types::{SftpTransferProgress, SftpTransferSummary};
+    use zzclawterm_files::sftp_transfer_types::{SftpTransferProgress, SftpTransferSummary};
 
     use super::{project_queue_row, queue_progress};
     use crate::features::pages::transfers::format_browser_file_size;

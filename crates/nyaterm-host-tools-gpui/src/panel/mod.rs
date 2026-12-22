@@ -29,12 +29,12 @@ use gpui::{
     SharedString, Subscription, Task, Window, div, prelude::*, px,
 };
 use jobs::{Jobs, Lane, Ticket};
-use nyaterm_core::SecretString;
-use nyaterm_executor::blocking::{BlockingJobScheduler, JobCancellationHandle};
-use nyaterm_remote_ops::host::{Elevation, HostOs, HostTarget, looks_like_permission_error};
-use nyaterm_remote_ops::ports::{PortEntry, PortsSnapshot, ProcessDetails};
-use nyaterm_remote_ops::services::{ServiceAction, ServiceBackend, ServiceEntry, ServicesSnapshot};
-use nyaterm_ui::{NyaInputEvent, NyaInputKind, NyaInputState, NyaSelectEvent, NyaSelectState};
+use zzclawterm_core::SecretString;
+use zzclawterm_executor::blocking::{BlockingJobScheduler, JobCancellationHandle};
+use zzclawterm_remote_ops::host::{Elevation, HostOs, HostTarget, looks_like_permission_error};
+use zzclawterm_remote_ops::ports::{PortEntry, PortsSnapshot, ProcessDetails};
+use zzclawterm_remote_ops::services::{ServiceAction, ServiceBackend, ServiceEntry, ServicesSnapshot};
+use zzclawterm_ui::{NyaInputEvent, NyaInputKind, NyaInputState, NyaSelectEvent, NyaSelectState};
 use rust_i18n::t;
 use state::{PortRow, PortsView, ServicesView, derive_ports, derive_services};
 use std::collections::HashMap;
@@ -120,8 +120,8 @@ struct ActionPresentation {
 /// Resolved by the application; rendering never reads application globals.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct HostToolsAppearance {
-    pub metrics: nyaterm_ui::sizing::UiMetrics,
-    pub palette: nyaterm_ui::ThemePalette,
+    pub metrics: zzclawterm_ui::sizing::UiMetrics,
+    pub palette: zzclawterm_ui::ThemePalette,
     pub transparent_surface: gpui::Rgba,
     pub code_font_family: &'static str,
 }
@@ -322,9 +322,9 @@ impl HostToolsPanel {
         &self.host_signature
     }
 
-    fn metrics(&self) -> nyaterm_ui::sizing::UiMetrics {
+    fn metrics(&self) -> zzclawterm_ui::sizing::UiMetrics {
         self.chrome
-            .map_or_else(nyaterm_ui::sizing::UiMetrics::default, |chrome| {
+            .map_or_else(zzclawterm_ui::sizing::UiMetrics::default, |chrome| {
                 chrome.metrics
             })
     }

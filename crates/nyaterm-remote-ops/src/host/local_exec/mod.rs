@@ -9,7 +9,7 @@ use unix as platform;
 use windows as platform;
 
 use super::HostCommandError;
-use nyaterm_transport::ssh_execution::RemoteCommandOutput;
+use zzclawterm_transport::ssh_execution::RemoteCommandOutput;
 use std::io::{self, Read};
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
@@ -156,7 +156,7 @@ mod tests {
         script: &str,
         input: Option<String>,
         timeout: Duration,
-    ) -> anyhow::Result<nyaterm_transport::ssh_execution::RemoteCommandOutput> {
+    ) -> anyhow::Result<zzclawterm_transport::ssh_execution::RemoteCommandOutput> {
         run_local(Command::new("sh").args(["-c", script]), input, timeout)
     }
 

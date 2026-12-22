@@ -1,10 +1,10 @@
 use crate::runtime::RuntimeLimits;
 use crate::service::{DispatchHook, OperationReply, PluginOperation, PluginService, TestHooks};
 use futures::{StreamExt, executor::block_on};
-use nyaterm_core::plugins::invocation::{ActionInput, ActionResult};
-use nyaterm_core::plugins::{ErrorCode, PluginStatus};
-use nyaterm_core::runtime::{AppRuntime, RuntimeMode};
-use nyaterm_core::test_support::TestTempDir;
+use zzclawterm_core::plugins::invocation::{ActionInput, ActionResult};
+use zzclawterm_core::plugins::{ErrorCode, PluginStatus};
+use zzclawterm_core::runtime::{AppRuntime, RuntimeMode};
+use zzclawterm_core::test_support::TestTempDir;
 use std::fs;
 use std::sync::{
     Arc, Mutex,
@@ -87,7 +87,7 @@ fn count(service: &Arc<PluginService>, id: &str) -> String {
 
 #[test]
 fn explicit_grant_preserves_guest_state_and_stale_revision_cannot_grant() {
-    let root = TestTempDir::new("nyaterm-plugin-live-approval");
+    let root = TestTempDir::new("zzclawterm-plugin-live-approval");
     let source = fixture(&root, "approval");
     let path = source.join("plugin.toml");
     let manifest = fs::read_to_string(&path).unwrap().replace(
@@ -157,7 +157,7 @@ fn gate(predicate: fn(&PluginOperation) -> bool) -> (DispatchHook, Receiver<()>,
 
 #[test]
 fn abandoned_queued_call_never_executes_and_keeps_guest_healthy() {
-    let root = TestTempDir::new("nyaterm-plugin-service-cancel-queue");
+    let root = TestTempDir::new("zzclawterm-plugin-service-cancel-queue");
     let (hook, arrived, release) = gate(|op| matches!(op, PluginOperation::Invoke { .. }));
     let (service, _) = PluginService::start_inner(
         runtime(&root),
@@ -182,7 +182,7 @@ fn abandoned_queued_call_never_executes_and_keeps_guest_healthy() {
 
 #[test]
 fn reload_rejects_old_queued_revision_before_guest_state_changes() {
-    let root = TestTempDir::new("nyaterm-plugin-service-revision");
+    let root = TestTempDir::new("zzclawterm-plugin-service-revision");
     let (hook, arrived, release) = gate(|op| matches!(op, PluginOperation::Reload { .. }));
     let (service, _) = PluginService::start_inner(
         runtime(&root),
@@ -214,7 +214,7 @@ fn reload_rejects_old_queued_revision_before_guest_state_changes() {
 
 #[test]
 fn dropping_running_call_interrupts_real_guest_and_other_instance_still_works() {
-    let root = TestTempDir::new("nyaterm-plugin-service-running-cancel");
+    let root = TestTempDir::new("zzclawterm-plugin-service-running-cancel");
     let (entered, arrived) = mpsc::sync_channel(1);
     let (release, resume) = mpsc::sync_channel(1);
     let resume = Mutex::new(resume);
@@ -269,7 +269,7 @@ fn dropping_running_call_interrupts_real_guest_and_other_instance_still_works() 
 
 #[test]
 fn accepted_management_survives_receiver_close_and_publishes_to_other_observers() {
-    let root = TestTempDir::new("nyaterm-plugin-service-management-close");
+    let root = TestTempDir::new("zzclawterm-plugin-service-management-close");
     let (hook, arrived, release) = gate(|op| matches!(op, PluginOperation::Install { .. }));
     let (service, mut events) = PluginService::start_inner(
         runtime(&root),
@@ -322,7 +322,7 @@ fn accepted_management_survives_receiver_close_and_publishes_to_other_observers(
 
 #[test]
 fn shutdown_finishes_started_transaction_rejects_queue_and_joins_concurrent_callers() {
-    let root = TestTempDir::new("nyaterm-plugin-service-shutdown");
+    let root = TestTempDir::new("zzclawterm-plugin-service-shutdown");
     let (hook, arrived, release) = gate(|op| matches!(op, PluginOperation::Install { .. }));
     let (service, events) = PluginService::start_inner(
         runtime(&root),
@@ -402,7 +402,7 @@ fn shutdown_finishes_started_transaction_rejects_queue_and_joins_concurrent_call
 
 #[test]
 fn shutdown_before_dispatch_never_starts_queued_management() {
-    let root = TestTempDir::new("nyaterm-plugin-service-queued-shutdown");
+    let root = TestTempDir::new("zzclawterm-plugin-service-queued-shutdown");
     let (hook, arrived, release) = gate(|op| matches!(op, PluginOperation::Install { .. }));
     let (service, events) = PluginService::start_inner(
         runtime(&root),
@@ -435,7 +435,7 @@ fn shutdown_before_dispatch_never_starts_queued_management() {
 
 #[test]
 fn failed_startup_closes_event_stream_and_preserves_error_and_preferences() {
-    let root = TestTempDir::new("nyaterm-plugin-service-startup-failure");
+    let root = TestTempDir::new("zzclawterm-plugin-service-startup-failure");
     let path = root.join("plugins/v2/dev/preferences.redb");
     fs::create_dir_all(path.parent().unwrap()).unwrap();
     fs::write(&path, b"corrupt preference fixture").unwrap();
@@ -466,7 +466,7 @@ fn failed_startup_closes_event_stream_and_preserves_error_and_preferences() {
 
 #[test]
 fn different_plugins_prepare_concurrently_and_invocations_bypass_preparation() {
-    let root = TestTempDir::new("nyaterm-plugin-service-prepare-concurrency");
+    let root = TestTempDir::new("zzclawterm-plugin-service-prepare-concurrency");
     let (hook, arrived, release) =
         gate(|op| matches!(op, PluginOperation::Reload { id } if id == "slow"));
     let (service, _) = PluginService::start_inner(
@@ -509,7 +509,7 @@ fn different_plugins_prepare_concurrently_and_invocations_bypass_preparation() {
 
 #[test]
 fn real_guest_fault_updates_catalog_without_another_request_or_polling() {
-    let root = TestTempDir::new("nyaterm-plugin-service-fault-event");
+    let root = TestTempDir::new("zzclawterm-plugin-service-fault-event");
     let (service, mut events) = PluginService::start(runtime(&root)).unwrap();
     install(&service, &root, "broken");
     assert_eq!(service.snapshot().plugins[0].status, PluginStatus::Running);
@@ -551,8 +551,8 @@ fn real_guest_fault_updates_catalog_without_another_request_or_polling() {
 
 #[test]
 fn cancellation_accepted_before_commit_prevents_publication_and_commit_cannot_cancel() {
-    use nyaterm_core::plugins::management::{InstallProgress, OperationPhase};
-    let root = TestTempDir::new("nyaterm-plugin-cancel-boundary");
+    use zzclawterm_core::plugins::management::{InstallProgress, OperationPhase};
+    let root = TestTempDir::new("zzclawterm-plugin-cancel-boundary");
     let (service, _events) = PluginService::start(runtime(&root)).unwrap();
     let cancel = Arc::new(AtomicBool::new(false));
     service

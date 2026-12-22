@@ -6,10 +6,10 @@ use gpui::{
     App, ClickEvent, Context, FontWeight, IntoElement, KeyDownEvent, SharedString, Window, div,
     prelude::*, px, rgb,
 };
-use nyaterm_remote_ops::remote_process::RemoteProcess;
-use nyaterm_ui::ThemePalette;
-use nyaterm_ui::presentation::format_file_size;
-use nyaterm_ui::small_button;
+use zzclawterm_remote_ops::remote_process::RemoteProcess;
+use zzclawterm_ui::ThemePalette;
+use zzclawterm_ui::presentation::format_file_size;
+use zzclawterm_ui::small_button;
 use std::borrow::Cow;
 
 #[derive(Clone)]
@@ -112,7 +112,7 @@ pub(crate) fn process_details(
                         .flex_col()
                         .child(
                             div()
-                                .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+                                .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                                 .font_weight(FontWeight(600.))
                                 .text_color(rgb(palette.text))
                                 .whitespace_normal()
@@ -120,8 +120,8 @@ pub(crate) fn process_details(
                         )
                         .child(
                             div()
-                                .font_family(nyaterm_ui::presentation::gpui_code_font_family())
-                                .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                                .font_family(zzclawterm_ui::presentation::gpui_code_font_family())
+                                .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                                 .text_color(rgb(palette.text_dimmed))
                                 .whitespace_normal()
                                 .child(format!(
@@ -140,7 +140,7 @@ pub(crate) fn process_details(
                         .rounded_md()
                         .border_1()
                         .border_color(state_color)
-                        .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                         .font_weight(FontWeight::MEDIUM)
                         .text_color(state_color)
                         .child(process.state.clone()),
@@ -166,8 +166,8 @@ pub(crate) fn process_details(
                         .min_w_0()
                         .w_full()
                         .whitespace_normal()
-                        .font_family(nyaterm_ui::presentation::gpui_code_font_family())
-                        .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                        .font_family(zzclawterm_ui::presentation::gpui_code_font_family())
+                        .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                         .line_height(gpui::rems(1.))
                         .text_color(rgb(palette.text_muted))
                         .child(command),
@@ -246,15 +246,15 @@ fn process_metric(
         .flex_col()
         .child(
             div()
-                .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                 .text_color(rgb(palette.text_muted))
                 .whitespace_normal()
                 .child(label),
         )
         .child(
             div()
-                .font_family(nyaterm_ui::presentation::gpui_code_font_family())
-                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                .font_family(zzclawterm_ui::presentation::gpui_code_font_family())
+                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .font_weight(FontWeight::MEDIUM)
                 .text_color(color)
                 .whitespace_normal()

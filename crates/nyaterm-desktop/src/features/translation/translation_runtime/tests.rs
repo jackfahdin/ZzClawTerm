@@ -2,8 +2,8 @@ use std::path::Path;
 use std::time::{Duration, Instant};
 
 use gpui::{AppContext as _, Entity, TestAppContext};
-use nyaterm_core::{AppRuntime, RuntimeMode, translation::TranslationSettings};
-use nyaterm_store::StoreDomain;
+use zzclawterm_core::{AppRuntime, RuntimeMode, translation::TranslationSettings};
+use zzclawterm_store::StoreDomain;
 
 use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
 use crate::features::NyaTermApp;
@@ -60,7 +60,7 @@ fn stored_settings(cx: &mut TestAppContext, app: &Entity<NyaTermApp>) -> Transla
 
 #[test]
 fn translation_connection_test_flushes_result_uses_draft_and_never_persists() {
-    let dir = TestConfigDir::new("nyaterm-translation-connection-test");
+    let dir = TestConfigDir::new("zzclawterm-translation-connection-test");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx, dir.path());
@@ -122,7 +122,7 @@ fn translation_connection_test_flushes_result_uses_draft_and_never_persists() {
 
 #[test]
 fn translation_test_failure_and_executor_rejection_clear_busy_state() {
-    let dir = TestConfigDir::new("nyaterm-translation-test-rejection");
+    let dir = TestConfigDir::new("zzclawterm-translation-test-rejection");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx, dir.path());
@@ -161,7 +161,7 @@ fn translation_test_failure_and_executor_rejection_clear_busy_state() {
 
 #[test]
 fn translation_clearing_credentials_updates_existing_inputs_and_cancel_restores_them() {
-    let dir = TestConfigDir::new("nyaterm-translation-clear-inputs");
+    let dir = TestConfigDir::new("zzclawterm-translation-clear-inputs");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx, dir.path());
@@ -192,7 +192,7 @@ fn translation_clearing_credentials_updates_existing_inputs_and_cancel_restores_
 
 #[test]
 fn translation_apply_persists_credentials_and_rebases_inputs_then_cancel_restores_saved_values() {
-    let dir = TestConfigDir::new("nyaterm-translation-apply-round-trip");
+    let dir = TestConfigDir::new("zzclawterm-translation-apply-round-trip");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx, dir.path());

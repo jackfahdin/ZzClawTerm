@@ -28,12 +28,12 @@ use super::{
     TERMINAL_FRAME_VISIBLE_TEXT_TAIL_CAP, TerminalPresentation, TerminalProtocolState,
     TerminalWorkPolicy, protect_terminal_output_burst,
 };
-use nyaterm_core::ActionLinksMatcherSettings;
-use nyaterm_recording::pipeline::RecordingWritePipeline;
-use nyaterm_terminal::colors::TerminalColorPalette;
-use nyaterm_terminal::output::terminal_screen_from_output;
+use zzclawterm_core::ActionLinksMatcherSettings;
+use zzclawterm_recording::pipeline::RecordingWritePipeline;
+use zzclawterm_terminal::colors::TerminalColorPalette;
+use zzclawterm_terminal::output::terminal_screen_from_output;
 
-use nyaterm_terminal::{
+use zzclawterm_terminal::{
     TerminalEffects, TerminalOutputDecoder, TerminalScreen, TerminalSearchDirection,
     TerminalSearchQuery, TerminalSnapshot,
 };
@@ -41,8 +41,8 @@ use std::collections::{HashMap, VecDeque};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use nyaterm_terminal::output::TERMINAL_OUTPUT_VISIBLE_BACKLOG_CAP;
-use nyaterm_terminal::snapshot_window::{
+use zzclawterm_terminal::output::TERMINAL_OUTPUT_VISIBLE_BACKLOG_CAP;
+use zzclawterm_terminal::snapshot_window::{
     terminal_frame_scroll_window_extra_rows, terminal_frame_snapshot_with_scroll_window,
     terminal_snapshot_matches_grid_geometry,
 };
@@ -91,8 +91,8 @@ fn graphics_synchronized_frame_keeps_worker_snapshots_unchanged_until_end() {
 
 #[test]
 fn fallback_submission_publishes_background_without_navigation_and_preserves_output_order() {
-    use nyaterm_core::terminal::input_tracker::TerminalInputState;
-    use nyaterm_terminal::command_navigation::command_submission_evidence;
+    use zzclawterm_core::terminal::input_tracker::TerminalInputState;
+    use zzclawterm_terminal::command_navigation::command_submission_evidence;
 
     let pipeline = TerminalFramePipeline::default();
     pipeline.submit_output("s1", b"$ echo hi".to_vec(), "UTF-8", 1000);
@@ -122,8 +122,8 @@ fn fallback_submission_publishes_background_without_navigation_and_preserves_out
 
 #[test]
 fn inference_moves_with_the_session_but_reconnect_drops_pending_evidence() {
-    use nyaterm_core::terminal::input_tracker::TerminalInputState;
-    use nyaterm_terminal::command_navigation::command_submission_evidence;
+    use zzclawterm_core::terminal::input_tracker::TerminalInputState;
+    use zzclawterm_terminal::command_navigation::command_submission_evidence;
 
     for reconnect in [false, true] {
         let source = TerminalFramePipeline::default();
@@ -161,8 +161,8 @@ fn inference_moves_with_the_session_but_reconnect_drops_pending_evidence() {
 
 #[test]
 fn navigation_reset_does_not_let_program_output_impersonate_local_editing() {
-    use nyaterm_core::terminal::input_tracker::TerminalInputState;
-    use nyaterm_terminal::command_navigation::command_submission_evidence;
+    use zzclawterm_core::terminal::input_tracker::TerminalInputState;
+    use zzclawterm_terminal::command_navigation::command_submission_evidence;
     let pipeline = TerminalFramePipeline::default();
     let mut session = TerminalFrameSession::new("UTF-8", 1000);
     session.screen.advance(b"$ echo hi");
@@ -1035,7 +1035,7 @@ fn terminal_frame_set_snapshot_priority_compacts_to_latest() {
 fn terminal_frame_visible_text_event_keeps_only_tail_for_ui() {
     let mut session = TerminalFrameSession::new("UTF-8", 1000);
     let recording_pipeline =
-        RecordingWritePipeline::spawn(nyaterm_recording::recording::DEFAULT_MEMORY_LIMIT_BYTES);
+        RecordingWritePipeline::spawn(zzclawterm_recording::recording::DEFAULT_MEMORY_LIMIT_BYTES);
     let input = format!(
         "{}tail",
         "x".repeat(TERMINAL_FRAME_VISIBLE_TEXT_TAIL_CAP + 1024)
@@ -1055,7 +1055,7 @@ fn terminal_frame_visible_text_event_keeps_only_tail_for_ui() {
         event.recording_text_bytes,
         TERMINAL_FRAME_VISIBLE_TEXT_TAIL_CAP + 1028
     );
-    let dir = nyaterm_core::test_support::TestTempDir::new("nyaterm-frame-tail");
+    let dir = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-frame-tail");
     let path = dir.path().join("capture.log");
     recording_pipeline
         .writer()
@@ -1725,7 +1725,7 @@ fn terminal_frame_worker_batches_output_burst_into_single_frame() {
     drop(tx);
 
     let recording_pipeline =
-        RecordingWritePipeline::spawn(nyaterm_recording::recording::DEFAULT_MEMORY_LIMIT_BYTES);
+        RecordingWritePipeline::spawn(zzclawterm_recording::recording::DEFAULT_MEMORY_LIMIT_BYTES);
     let mut pending = VecDeque::new();
     let mut sessions = HashMap::new();
     let event_queue = TerminalFrameEventQueue::new(8);
@@ -1779,7 +1779,7 @@ fn terminal_frame_worker_collects_trailing_output_before_emitting() {
     }));
     drop(tx);
     let recording_pipeline =
-        RecordingWritePipeline::spawn(nyaterm_recording::recording::DEFAULT_MEMORY_LIMIT_BYTES);
+        RecordingWritePipeline::spawn(zzclawterm_recording::recording::DEFAULT_MEMORY_LIMIT_BYTES);
     let mut pending = VecDeque::new();
     let mut sessions = HashMap::new();
     let mut events = Vec::new();
@@ -1815,7 +1815,7 @@ fn terminal_frame_worker_amortizes_snapshot_across_sixteen_pty_chunks() {
     drop(tx);
 
     let recording_pipeline =
-        RecordingWritePipeline::spawn(nyaterm_recording::recording::DEFAULT_MEMORY_LIMIT_BYTES);
+        RecordingWritePipeline::spawn(zzclawterm_recording::recording::DEFAULT_MEMORY_LIMIT_BYTES);
     let mut pending = VecDeque::new();
     let mut sessions = HashMap::new();
     let mut events = Vec::new();
@@ -1861,7 +1861,7 @@ fn terminal_frame_worker_batch_stops_at_resize_boundary() {
     drop(tx);
 
     let recording_pipeline =
-        RecordingWritePipeline::spawn(nyaterm_recording::recording::DEFAULT_MEMORY_LIMIT_BYTES);
+        RecordingWritePipeline::spawn(zzclawterm_recording::recording::DEFAULT_MEMORY_LIMIT_BYTES);
     let mut pending = VecDeque::new();
     let mut sessions = HashMap::new();
     let mut events = Vec::new();
@@ -1897,7 +1897,7 @@ fn terminal_frame_output_burst_does_not_wait_for_a_live_sender() {
     let (tx, rx) = terminal_frame_command_channel();
 
     let recording_pipeline =
-        RecordingWritePipeline::spawn(nyaterm_recording::recording::DEFAULT_MEMORY_LIMIT_BYTES);
+        RecordingWritePipeline::spawn(zzclawterm_recording::recording::DEFAULT_MEMORY_LIMIT_BYTES);
     let mut pending = VecDeque::new();
     let mut sessions = HashMap::new();
     let mut events = Vec::new();
@@ -2299,12 +2299,12 @@ fn selected_occurrence_search_deduplicates_soft_wrap_matches_across_chunks() {
     let key = selected_occurrence_test_key("address", 2000, 2);
     let expected = session
         .screen
-        .search_grid(&nyaterm_terminal::TerminalSearchQuery {
+        .search_grid(&zzclawterm_terminal::TerminalSearchQuery {
             pattern: key.query.clone(),
             regex: false,
             case_sensitive: true,
             whole_word: false,
-            direction: nyaterm_terminal::TerminalSearchDirection::Forward,
+            direction: zzclawterm_terminal::TerminalSearchDirection::Forward,
             limit: key.limit,
         })
         .unwrap();
@@ -3039,13 +3039,13 @@ fn interleaved_frame_sessions_keep_their_own_output_and_recording_charsets() {
 
 #[test]
 fn synthetic_command_blocks_preserve_order_without_recording_or_output_observers() {
-    use nyaterm_recording::recording::{
+    use zzclawterm_recording::recording::{
         ExistingFileBehavior, RecordingContext, RecordingMode, RecordingProfile,
         RecordingRotationPolicy,
     };
-    use nyaterm_terminal::local_progress::{LocalProgressCommand, LocalProgressFrame};
+    use zzclawterm_terminal::local_progress::{LocalProgressCommand, LocalProgressFrame};
     let directory =
-        nyaterm_core::test_support::TestTempDir::new("nyaterm-synthetic-frame-recording");
+        zzclawterm_core::test_support::TestTempDir::new("zzclawterm-synthetic-frame-recording");
     let path = directory.path().join("session.log");
     let mut recording = RecordingWritePipeline::spawn(1024 * 1024);
     let writer = recording.writer();
@@ -3267,9 +3267,9 @@ fn alternate_screen_policy_changes_are_ordered_with_output() {
 
 #[test]
 fn mosh_frame_publishes_confirmed_text_with_separate_prediction_and_rejects_old_sequence() {
-    use nyaterm_terminal::prediction::{PredictedCell, TerminalPrediction, painted_snapshot};
-    use nyaterm_terminal::{CellStyle, CellText, RenderCell};
-    use nyaterm_transport::mosh::MoshFrame;
+    use zzclawterm_terminal::prediction::{PredictedCell, TerminalPrediction, painted_snapshot};
+    use zzclawterm_terminal::{CellStyle, CellText, RenderCell};
+    use zzclawterm_transport::mosh::MoshFrame;
     let pipeline = TerminalFramePipeline::default();
     let prediction = Arc::new(TerminalPrediction {
         cols: 20,
@@ -3477,8 +3477,8 @@ fn output_accounting_preserves_newer_metadata_and_bounds_unicode_tail() {
 
 #[test]
 fn selection_search_filters_before_visible_and_chunked_limits() {
-    use nyaterm_terminal::search::TerminalSearchSelection;
-    use nyaterm_terminal::selection::{TerminalBufferCellPos as Pos, TerminalSelection};
+    use zzclawterm_terminal::search::TerminalSearchSelection;
+    use zzclawterm_terminal::selection::{TerminalBufferCellPos as Pos, TerminalSelection};
     let mut session = selected_occurrence_test_session(20, 1010, "needle");
     let mut key = selected_occurrence_test_key("needle", 1000, 0);
     key.scope = TerminalSearchSelection::capture(

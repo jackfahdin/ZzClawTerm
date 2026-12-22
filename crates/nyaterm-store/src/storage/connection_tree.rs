@@ -1,6 +1,6 @@
 //! Placement-only transactions preserve stored ciphertext and unknown properties verbatim.
-use nyaterm_core::connection_tree::{MoveRequest, Node, NodeKind, plan_move};
-use nyaterm_core::{Group, SavedConnection};
+use zzclawterm_core::connection_tree::{MoveRequest, Node, NodeKind, plan_move};
+use zzclawterm_core::{Group, SavedConnection};
 use redb::ReadableTable;
 use serde_json::Value;
 
@@ -45,7 +45,7 @@ pub(super) fn append_tree_order_in_txn(
     else {
         return Ok(None);
     };
-    siblings.sort_by(|a, b| nyaterm_core::connection_tree::compare(&a.0, &b.0));
+    siblings.sort_by(|a, b| zzclawterm_core::connection_tree::compare(&a.0, &b.0));
     for (node, mut raw, definition, prefix) in siblings {
         if node.tree_order.is_none() {
             next = next
@@ -129,8 +129,8 @@ impl ConnectionStore {
 mod tests {
     use crate::storage::tests::unique_temp_dir;
     use crate::storage::{CONNECTIONS_TABLE, ConnectionStore, GROUPS_TABLE, write_json_in_txn};
-    use nyaterm_core::connection_tree::{Destination, MoveRequest, Node, NodeId, NodeKind};
-    use nyaterm_core::{Group, SavedConnection};
+    use zzclawterm_core::connection_tree::{Destination, MoveRequest, Node, NodeId, NodeKind};
+    use zzclawterm_core::{Group, SavedConnection};
     use redb::ReadableDatabase;
     use serde_json::{Value, json};
 
@@ -138,7 +138,7 @@ mod tests {
     fn tree_move_preserves_raw_credentials_extensions_and_rolls_back_stale_batch() {
         let directory = unique_temp_dir("mixed-tree-move");
         let store = ConnectionStore::open(&directory).unwrap();
-        let icon: nyaterm_core::ConnectionCustomIcon = serde_json::from_value(
+        let icon: zzclawterm_core::ConnectionCustomIcon = serde_json::from_value(
             json!({"id":"icon","name":"Icon","data_url":"data:image/png;base64,AA==","created_at_ms":1,"updated_at_ms":1}),
         )
         .unwrap();
@@ -219,7 +219,7 @@ mod tests {
                 parent: None,
                 before: Some(Node::group(&group).key),
             },
-            expected: nyaterm_core::connection_tree::catalog(
+            expected: zzclawterm_core::connection_tree::catalog(
                 &sessions.groups,
                 &sessions.connections,
             ),
@@ -239,7 +239,7 @@ mod tests {
         );
         let mut snapshot = store
             .build_raw_portable_snapshot(
-                nyaterm_core::PortableSnapshotKind::Backup,
+                zzclawterm_core::PortableSnapshotKind::Backup,
                 "device",
                 "test",
             )

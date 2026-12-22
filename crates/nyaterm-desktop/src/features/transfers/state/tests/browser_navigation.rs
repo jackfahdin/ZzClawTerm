@@ -1,8 +1,8 @@
 use super::{file_entry, transfer_state};
 use crate::test_support::TestAppCleanup;
 use gpui::{ScrollStrategy, TestAppContext};
-use nyaterm_files::file_browser::listing::{FileBrowserSortColumn, FileBrowserSortDirection};
-use nyaterm_files::sftp::RemoteFilePath;
+use zzclawterm_files::file_browser::listing::{FileBrowserSortColumn, FileBrowserSortDirection};
+use zzclawterm_files::sftp::RemoteFilePath;
 use std::collections::HashSet;
 
 #[test]

@@ -2,17 +2,17 @@ use super::errors::format_rdp_error;
 use crate::features::NyaTermApp;
 use crate::features::remote_desktop::state::RdpCertificatePrompt;
 use gpui::Context;
-use nyaterm_remote_desktop::CertificateDecision;
-use nyaterm_remote_desktop::CertificateMatchState;
-use nyaterm_remote_desktop::CertificatePromptReason;
-use nyaterm_remote_desktop::RdpCertificatePolicy;
-use nyaterm_remote_desktop::RdpCertificateRequest;
-use nyaterm_remote_desktop::RdpCertificateResponse;
-use nyaterm_remote_desktop::evaluate_certificate_match;
-use nyaterm_store::RdpCertificateMetadata;
-use nyaterm_store::RdpKnownHostCheck;
-use nyaterm_store::StoreDomain;
-use nyaterm_store::store_request;
+use zzclawterm_remote_desktop::CertificateDecision;
+use zzclawterm_remote_desktop::CertificateMatchState;
+use zzclawterm_remote_desktop::CertificatePromptReason;
+use zzclawterm_remote_desktop::RdpCertificatePolicy;
+use zzclawterm_remote_desktop::RdpCertificateRequest;
+use zzclawterm_remote_desktop::RdpCertificateResponse;
+use zzclawterm_remote_desktop::evaluate_certificate_match;
+use zzclawterm_store::RdpCertificateMetadata;
+use zzclawterm_store::RdpKnownHostCheck;
+use zzclawterm_store::StoreDomain;
+use zzclawterm_store::store_request;
 
 impl NyaTermApp {
     fn rdp_certificate_is_current(
@@ -22,7 +22,7 @@ impl NyaTermApp {
     ) -> bool {
         self.remote_desktop.sessions.get(session_id).is_some_and(|session| {
             !session.start_attempt.is_cancelled()
-                && !matches!(session.state, nyaterm_remote_desktop::RemoteDesktopViewState::Failed | nyaterm_remote_desktop::RemoteDesktopViewState::Disconnected)
+                && !matches!(session.state, zzclawterm_remote_desktop::RemoteDesktopViewState::Failed | zzclawterm_remote_desktop::RemoteDesktopViewState::Disconnected)
                 && (session.redirection.matches_target(&request.host, request.port)
                     || (session.redirection.target.is_none() && !session.redirection.pending
                         && self.session.metadata(session_id).is_some_and(|metadata| {
@@ -36,7 +36,7 @@ impl NyaTermApp {
 
     pub(super) fn handle_vnc_key_request(
         &mut self,
-        request: nyaterm_remote_desktop::VncServerKeyRequest,
+        request: zzclawterm_remote_desktop::VncServerKeyRequest,
         cx: &mut Context<Self>,
     ) {
         let Some(metadata) = self.session.metadata(&request.session_id) else {
@@ -118,7 +118,7 @@ impl NyaTermApp {
 
     pub(in crate::features::remote_desktop) fn resolve_vnc_key_request(
         &mut self,
-        request: &nyaterm_remote_desktop::VncServerKeyRequest,
+        request: &zzclawterm_remote_desktop::VncServerKeyRequest,
         accept: bool,
         remember: bool,
         cx: &mut Context<Self>,
@@ -153,7 +153,7 @@ impl NyaTermApp {
     ) {
         let valid = self.remote_desktop.sessions.get(session_id).is_some_and(|session| {
             !session.start_attempt.is_cancelled()
-                && !matches!(session.state, nyaterm_remote_desktop::RemoteDesktopViewState::Failed | nyaterm_remote_desktop::RemoteDesktopViewState::Disconnected)
+                && !matches!(session.state, zzclawterm_remote_desktop::RemoteDesktopViewState::Failed | zzclawterm_remote_desktop::RemoteDesktopViewState::Disconnected)
                 && (session.redirection.matches_target(&request.host, request.port)
                     || (session.redirection.target.is_none() && !session.redirection.pending
                         && self.session.metadata(session_id).is_some_and(|metadata| {
@@ -382,7 +382,7 @@ impl NyaTermApp {
         };
         let submitted = self.submit_store_request(
             0,
-            nyaterm_store::store_mutation(StoreDomain::Security, move |store| {
+            zzclawterm_store::store_mutation(StoreDomain::Security, move |store| {
                 if attempt.is_cancelled()
                     || !manager
                         .certificate_is_pending(&persistence_session_id, &persistence_request_id)

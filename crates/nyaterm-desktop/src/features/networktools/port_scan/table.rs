@@ -14,17 +14,17 @@ use gpui::{
     AnyElement, IntoElement, ParentElement, SharedString, StatefulInteractiveElement, Styled, div,
     prelude::*, px, rgb, svg,
 };
-use nyaterm_connections_gpui::models::ConnectionKindTab;
-use nyaterm_core::models::connection_batch::ConnectionBatchKind;
-use nyaterm_core::models::host_scan::connection_kind_for_host_scan_port;
-use nyaterm_transport::tcp_probe::PortState;
-use nyaterm_ui::{NyaTooltip, ThemePalette};
+use zzclawterm_connections_gpui::models::ConnectionKindTab;
+use zzclawterm_core::models::connection_batch::ConnectionBatchKind;
+use zzclawterm_core::models::host_scan::connection_kind_for_host_scan_port;
+use zzclawterm_transport::tcp_probe::PortState;
+use zzclawterm_ui::{NyaTooltip, ThemePalette};
 use rust_i18n::t;
 
 use crate::features::networktools::host_scan::open_target::HostScanTarget;
 use crate::features::networktools::state::PortScanRow;
 
-use nyaterm_ui::sizing::UiMetrics;
+use zzclawterm_ui::sizing::UiMetrics;
 pub const PORT_COLUMN_WIDTH: f32 = 90.;
 pub const SERVICE_COLUMN_WIDTH: f32 = 160.;
 pub const STATE_COLUMN_WIDTH: f32 = 110.;
@@ -49,7 +49,7 @@ fn header_cell(label: impl Into<SharedString>, width: f32, palette: ThemePalette
         .px_2()
         .flex()
         .items_center()
-        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
         .text_color(rgb(palette.text_muted))
         .truncate()
         .child(label.into())
@@ -93,7 +93,7 @@ fn text_cell(value: String, width: f32, palette: ThemePalette) -> AnyElement {
         .px_2()
         .flex()
         .items_center()
-        .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+        .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
         .text_color(rgb(palette.text))
         .truncate()
         .child(value)
@@ -109,7 +109,7 @@ fn unknown_cell(width: f32, palette: ThemePalette) -> AnyElement {
         .px_2()
         .flex()
         .items_center()
-        .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+        .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
         .text_color(rgb(palette.text_dimmed))
         .child("—")
         .into_any_element()
@@ -144,7 +144,7 @@ fn state_cell(
         .flex()
         .items_center()
         .gap_2()
-        .text_size(nyaterm_ui::typography::UI_COMPACT_REMS);
+        .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS);
     match row.state {
         PortState::Open => {
             let cell = cell
@@ -235,7 +235,7 @@ pub fn port_scan_row(
 #[cfg(test)]
 mod tests {
     use super::{PORT_COLUMN_WIDTH, SERVICE_COLUMN_WIDTH, STATE_COLUMN_WIDTH};
-    use nyaterm_core::models::host_scan::connection_kind_for_host_scan_port;
+    use zzclawterm_core::models::host_scan::connection_kind_for_host_scan_port;
 
     #[test]
     fn the_columns_are_fixed_width_and_fit_the_default_window() {

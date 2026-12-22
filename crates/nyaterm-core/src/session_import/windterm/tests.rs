@@ -45,7 +45,7 @@ fn profile(root: &TestTempDir, master: bool, auto_login: &str) -> PathBuf {
 #[test]
 fn encrypted_auto_login_matches_independent_vectors_and_preserves_password_whitespace() {
     for (master, encrypted) in [(None, EMPTY_MASTER), (Some(" master-secret "), WITH_MASTER)] {
-        let dir = TestTempDir::new("nyaterm-windterm-crypto");
+        let dir = TestTempDir::new("zzclawterm-windterm-crypto");
         let path = profile(&dir, master.is_some(), encrypted);
         let prepared = prepare_session_import_with_options(
             &path,
@@ -70,7 +70,7 @@ fn encrypted_auto_login_matches_independent_vectors_and_preserves_password_white
 
 #[test]
 fn enabled_master_password_requires_a_typed_challenge_and_can_be_resubmitted() {
-    let dir = TestTempDir::new("nyaterm-windterm-master");
+    let dir = TestTempDir::new("zzclawterm-windterm-master");
     let path = profile(&dir, true, WITH_MASTER);
     assert!(matches!(
         prepare_session_import(&path),
@@ -90,7 +90,7 @@ fn enabled_master_password_requires_a_typed_challenge_and_can_be_resubmitted() {
 
 #[test]
 fn disabled_master_password_always_uses_empty_password_derivation() {
-    let dir = TestTempDir::new("nyaterm-windterm-disabled-master");
+    let dir = TestTempDir::new("zzclawterm-windterm-disabled-master");
     let path = profile(&dir, false, EMPTY_MASTER);
     let prepared = prepare_session_import_with_options(
         &path,
@@ -114,7 +114,7 @@ fn disabled_master_password_always_uses_empty_password_derivation() {
 
 #[test]
 fn wrong_master_password_keeps_connection_with_redacted_warning() {
-    let dir = TestTempDir::new("nyaterm-windterm-wrong-master");
+    let dir = TestTempDir::new("zzclawterm-windterm-wrong-master");
     let path = profile(&dir, true, WITH_MASTER);
     let prepared = prepare_session_import_with_options(
         &path,
@@ -135,7 +135,7 @@ fn wrong_master_password_keeps_connection_with_redacted_warning() {
 
 #[test]
 fn missing_or_corrupt_profile_config_keeps_connections() {
-    let dir = TestTempDir::new("nyaterm-windterm-config");
+    let dir = TestTempDir::new("zzclawterm-windterm-config");
     let path = profile(&dir, false, EMPTY_MASTER);
     for config in [None, Some("invalid"), Some("{}")] {
         if let Some(config) = config {
@@ -186,7 +186,7 @@ fn plaintext_auto_login_preserves_metadata_and_password_takes_precedence_over_ke
 
 #[test]
 fn unreadable_auto_login_falls_back_to_top_level_key_and_counts_each_session_once() {
-    let dir = TestTempDir::new("nyaterm-windterm-mixed");
+    let dir = TestTempDir::new("zzclawterm-windterm-mixed");
     let path = profile(&dir, false, EMPTY_MASTER);
     fs::write(dir.join("terminal/key"), "private-key-data").unwrap();
     let entries = serde_json::json!([
@@ -209,7 +209,7 @@ fn unreadable_auto_login_falls_back_to_top_level_key_and_counts_each_session_onc
 
 #[test]
 fn key_import_falls_back_to_relative_path_and_reuses_keys_with_matching_passphrases() {
-    let dir = TestTempDir::new("nyaterm-windterm-keys");
+    let dir = TestTempDir::new("zzclawterm-windterm-keys");
     let path = profile(&dir, false, "");
     fs::write(dir.join("terminal/key"), "private-key-data\n").unwrap();
     let auto = r#"{"PasswordEnabled":false,"Password":"ignored","Public Key":{"windows.path":"missing","windows.pass":" phrase "}}"#;
@@ -249,7 +249,7 @@ fn key_path_expands_home_placeholders_and_resolves_relative_to_sessions() {
 
 #[test]
 fn oversized_profile_and_key_files_are_rejected_without_losing_connections() {
-    let dir = TestTempDir::new("nyaterm-windterm-limits");
+    let dir = TestTempDir::new("zzclawterm-windterm-limits");
     let path = profile(&dir, false, EMPTY_MASTER);
     let file = fs::File::create(dir.join("user.config")).unwrap();
     file.set_len(super::super::SESSION_IMPORT_MAX_BYTES + 1)
@@ -364,7 +364,7 @@ fn sample_profile(root: &TestTempDir) -> PathBuf {
 
 #[test]
 fn shell_sessions_import_as_local_terminals_with_arguments_and_expanded_home() {
-    let dir = TestTempDir::new("nyaterm-windterm-shell");
+    let dir = TestTempDir::new("zzclawterm-windterm-shell");
     let path = sample_profile(&dir);
     let prepared = prepare_session_import(&path).unwrap();
 
@@ -417,7 +417,7 @@ fn shell_sessions_import_as_local_terminals_with_arguments_and_expanded_home() {
 
 #[test]
 fn sample_one_key_accounts_import_without_session_references() {
-    let dir = TestTempDir::new("nyaterm-windterm-sample-accounts");
+    let dir = TestTempDir::new("zzclawterm-windterm-sample-accounts");
     let path = sample_profile(&dir);
     fs::write(dir.join("terminal/onekeys.config"), SAMPLE_ONE_KEYS).unwrap();
 
@@ -482,7 +482,7 @@ fn unreferenced_encrypted_accounts_require_and_use_the_master_password() {
     use base64::Engine;
     use cbc::cipher::{BlockEncryptMut, KeyIvInit, block_padding::Pkcs7};
 
-    let dir = TestTempDir::new("nyaterm-windterm-unreferenced-master");
+    let dir = TestTempDir::new("zzclawterm-windterm-unreferenced-master");
     // The profile flag is off and the only session has no `session.oneKey`.
     let path = profile(&dir, false, "");
     let crypto = super::derive_crypto("fingerprint-1", " master-secret ");
@@ -527,7 +527,7 @@ fn unreferenced_encrypted_accounts_require_and_use_the_master_password() {
 #[test]
 fn sibling_quickbar_does_not_participate_in_session_import() {
     for content in [SAMPLE_QUICKBAR, "{not json"] {
-        let dir = TestTempDir::new("nyaterm-windterm-ignored-quickbar");
+        let dir = TestTempDir::new("zzclawterm-windterm-ignored-quickbar");
         let sessions = profile(&dir, false, "");
         let path = dir.join("terminal/quickbar.config");
         fs::write(&path, content).unwrap();
@@ -540,7 +540,7 @@ fn sibling_quickbar_does_not_participate_in_session_import() {
 
 #[test]
 fn account_one_key_entries_can_link_ssh_sessions() {
-    let dir = TestTempDir::new("nyaterm-windterm-account-onekey-link");
+    let dir = TestTempDir::new("zzclawterm-windterm-account-onekey-link");
     let path = profile(&dir, false, "");
     fs::write(
         dir.join("terminal/onekeys.config"),
@@ -605,7 +605,7 @@ fn corrupt_plaintext_and_ciphertext_do_not_leak_values_in_errors() {
         "not-base64",
         "AA==",
     ] {
-        let dir = TestTempDir::new("nyaterm-windterm-corrupt");
+        let dir = TestTempDir::new("zzclawterm-windterm-corrupt");
         let path = profile(&dir, false, auto);
         let prepared = prepare_session_import(&path).unwrap();
         assert_eq!(prepared.incomplete_credentials_count(), 1);
@@ -615,7 +615,7 @@ fn corrupt_plaintext_and_ciphertext_do_not_leak_values_in_errors() {
 
 #[test]
 fn one_keys_config_lookup_is_case_insensitive() {
-    let dir = TestTempDir::new("nyaterm-windterm-onekeys-case");
+    let dir = TestTempDir::new("zzclawterm-windterm-onekeys-case");
     let path = profile(&dir, false, EMPTY_MASTER);
     fs::write(
         dir.join("terminal/OneKeys.config"),
@@ -646,7 +646,7 @@ fn one_keys_config_lookup_is_case_insensitive() {
 
 #[test]
 fn one_key_config_builds_accounts_and_relinks_sessions_by_uuid() {
-    let dir = TestTempDir::new("nyaterm-windterm-onekey");
+    let dir = TestTempDir::new("zzclawterm-windterm-onekey");
     let path = profile(&dir, false, EMPTY_MASTER);
     fs::write(
         dir.join("terminal/onekeys.config"),
@@ -714,7 +714,7 @@ fn one_key_config_builds_accounts_and_relinks_sessions_by_uuid() {
 
 #[test]
 fn unreadable_one_key_auth_still_creates_account_for_later_password_edit() {
-    let dir = TestTempDir::new("nyaterm-windterm-onekey-unreadable");
+    let dir = TestTempDir::new("zzclawterm-windterm-onekey-unreadable");
     fs::create_dir_all(dir.join("terminal")).unwrap();
     let path = dir.join("terminal/user.sessions");
     fs::write(
@@ -752,7 +752,7 @@ fn unreadable_one_key_auth_still_creates_account_for_later_password_edit() {
 
 #[test]
 fn duplicate_one_key_names_are_suffixed_and_unmatched_references_are_counted() {
-    let dir = TestTempDir::new("nyaterm-windterm-onekey-conflicts");
+    let dir = TestTempDir::new("zzclawterm-windterm-onekey-conflicts");
     let path = profile(&dir, false, EMPTY_MASTER);
     fs::write(
         dir.join("terminal/onekeys.config"),
@@ -788,7 +788,7 @@ fn duplicate_one_key_names_are_suffixed_and_unmatched_references_are_counted() {
 
 #[test]
 fn missing_one_key_config_keeps_legacy_single_step_import() {
-    let dir = TestTempDir::new("nyaterm-windterm-onekey-missing");
+    let dir = TestTempDir::new("zzclawterm-windterm-onekey-missing");
     let path = profile(&dir, false, EMPTY_MASTER);
     let preview = prepare_windterm_preview(&path, None).unwrap();
     assert_eq!(preview.one_key_state, WindtermOneKeyConfigState::Absent);
@@ -808,7 +808,7 @@ fn missing_one_key_config_keeps_legacy_single_step_import() {
 
 #[test]
 fn corrupt_one_key_config_degrades_without_leaking_content() {
-    let dir = TestTempDir::new("nyaterm-windterm-onekey-corrupt");
+    let dir = TestTempDir::new("zzclawterm-windterm-onekey-corrupt");
     let path = profile(&dir, false, EMPTY_MASTER);
     fs::write(
         dir.join("terminal/onekeys.config"),
@@ -824,7 +824,7 @@ fn corrupt_one_key_config_degrades_without_leaking_content() {
 
 #[test]
 fn missing_one_key_references_are_reported_for_none_partial_and_all_cases() {
-    let dir = TestTempDir::new("nyaterm-windterm-onekey-report");
+    let dir = TestTempDir::new("zzclawterm-windterm-onekey-report");
     let path = profile(&dir, false, EMPTY_MASTER);
     let one_key_path = dir.join("terminal/onekeys.config");
     let sessions = serde_json::json!([
@@ -879,7 +879,7 @@ fn missing_one_key_references_are_reported_for_none_partial_and_all_cases() {
 
 #[test]
 fn unsupported_one_key_types_are_counted_and_sessions_stay_unlinked() {
-    let dir = TestTempDir::new("nyaterm-windterm-onekey-unsupported");
+    let dir = TestTempDir::new("zzclawterm-windterm-onekey-unsupported");
     let path = profile(&dir, false, EMPTY_MASTER);
     fs::write(
         dir.join("terminal/onekeys.config"),
@@ -912,7 +912,7 @@ fn unsupported_one_key_types_are_counted_and_sessions_stay_unlinked() {
 
 #[test]
 fn invalid_and_duplicate_one_key_entries_are_counted_and_name_falls_back_to_uuid() {
-    let dir = TestTempDir::new("nyaterm-windterm-onekey-invalid");
+    let dir = TestTempDir::new("zzclawterm-windterm-onekey-invalid");
     let path = profile(&dir, false, EMPTY_MASTER);
     fs::write(
         dir.join("terminal/onekeys.config"),
@@ -945,7 +945,7 @@ fn invalid_and_duplicate_one_key_entries_are_counted_and_name_falls_back_to_uuid
 
 #[test]
 fn account_decisions_create_reuse_and_skip_rebuild_connections() {
-    let dir = TestTempDir::new("nyaterm-windterm-onekey-decisions");
+    let dir = TestTempDir::new("zzclawterm-windterm-onekey-decisions");
     let path = profile(&dir, false, EMPTY_MASTER);
     fs::write(
         dir.join("terminal/onekeys.config"),
@@ -1055,7 +1055,7 @@ fn report_keeps_skipped_session_and_warning_counts_consistent() {
     assert_eq!(parsed.connections.len(), 1);
     assert_eq!(parsed.incomplete_credentials_count(), 0);
 
-    let dir = TestTempDir::new("nyaterm-windterm-report-counts");
+    let dir = TestTempDir::new("zzclawterm-windterm-report-counts");
     let path = profile(&dir, false, EMPTY_MASTER);
     fs::write(&path, content).unwrap();
     let preview = prepare_windterm_preview(&path, None).unwrap();
@@ -1078,7 +1078,7 @@ fn all_unusable_sessions_return_a_clear_error_instead_of_silent_partial_import()
 
 #[test]
 fn unreadable_one_key_config_keeps_sessions_and_reports_missing_references() {
-    let dir = TestTempDir::new("nyaterm-windterm-onekey-unreadable-config");
+    let dir = TestTempDir::new("zzclawterm-windterm-onekey-unreadable-config");
     let path = profile(&dir, false, EMPTY_MASTER);
     fs::write(
         dir.join("terminal/onekeys.config"),

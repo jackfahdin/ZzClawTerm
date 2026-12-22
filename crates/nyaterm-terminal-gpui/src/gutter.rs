@@ -65,7 +65,7 @@ pub fn terminal_timestamp_format_width_chars(format: &str) -> usize {
 fn normalized_terminal_timestamp_format(format: &str) -> &str {
     let trimmed = format.trim();
     if trimmed.is_empty() {
-        nyaterm_core::DEFAULT_TERMINAL_TIMESTAMP_FORMAT
+        zzclawterm_core::DEFAULT_TERMINAL_TIMESTAMP_FORMAT
     } else {
         trimmed
     }
@@ -173,7 +173,7 @@ pub struct TerminalGutterLabels {
     pub line_number: String,
 }
 
-pub fn terminal_gutter_row_count(snapshot: &nyaterm_terminal::TerminalSnapshot) -> usize {
+pub fn terminal_gutter_row_count(snapshot: &zzclawterm_terminal::TerminalSnapshot) -> usize {
     let row_count = snapshot.row_count();
     let absolute_start = snapshot
         .total_rows
@@ -213,7 +213,7 @@ enum GutterLineNumber {
 }
 
 fn gutter_line_number(
-    row: Option<&nyaterm_terminal::TerminalSnapshotRow>,
+    row: Option<&zzclawterm_terminal::TerminalSnapshotRow>,
     absolute_line_number: usize,
 ) -> GutterLineNumber {
     if row.is_some_and(|row| row.cleared) {
@@ -229,7 +229,7 @@ fn gutter_line_number(
 }
 
 pub(crate) fn terminal_gutter_max_line_number(
-    snapshot: &nyaterm_terminal::TerminalSnapshot,
+    snapshot: &zzclawterm_terminal::TerminalSnapshot,
 ) -> usize {
     let absolute_start = snapshot
         .total_rows
@@ -251,7 +251,7 @@ pub(crate) fn terminal_gutter_max_line_number(
 }
 
 pub fn terminal_gutter_labels(
-    row: Option<&nyaterm_terminal::TerminalSnapshotRow>,
+    row: Option<&zzclawterm_terminal::TerminalSnapshotRow>,
     absolute_line_number: usize,
     show_timestamps: bool,
     show_line_numbers: bool,
@@ -287,7 +287,7 @@ mod tests {
         terminal_timestamp_format_width_chars,
     };
     use crate::geometry::{terminal_gutter_metrics, terminal_line_number_digits};
-    use nyaterm_terminal::TerminalScreen;
+    use zzclawterm_terminal::TerminalScreen;
     use std::sync::Arc;
 
     #[test]
@@ -410,7 +410,7 @@ mod tests {
         assert_eq!(formatter.format(123), "1970-01-01 08:00:00.123");
         assert_eq!(
             terminal_timestamp_format_width_chars("  "),
-            terminal_timestamp_format_width_chars(nyaterm_core::DEFAULT_TERMINAL_TIMESTAMP_FORMAT)
+            terminal_timestamp_format_width_chars(zzclawterm_core::DEFAULT_TERMINAL_TIMESTAMP_FORMAT)
         );
         assert_eq!(terminal_timestamp_format_width_chars(&"x".repeat(80)), 64);
     }

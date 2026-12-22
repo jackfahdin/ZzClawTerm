@@ -2,7 +2,7 @@
 use crate::features::NyaTermApp;
 use crate::models::SessionLaunchConfig;
 use gpui::{Context, Task};
-use nyaterm_transport::connection_attempt::ConnectionAttempt;
+use zzclawterm_transport::connection_attempt::ConnectionAttempt;
 use std::time::Duration;
 
 pub(super) struct AuxiliaryJob {
@@ -60,7 +60,7 @@ impl NyaTermApp {
                     let expected_key = key.clone();
                     if scheduler
                         .submit_detached("resilient-auxiliary-ssh", move |_| {
-                            let result = nyaterm_transport::open_ssh_multiplex_handle(config)
+                            let result = zzclawterm_transport::open_ssh_multiplex_handle(config)
                                 .map(|handle| pool.register(key, handle));
                             let _ = tx.send(result);
                         })

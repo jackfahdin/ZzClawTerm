@@ -3,10 +3,10 @@ use crate::history::{
     CompletionEvent, CompletionHistoryRepository, HistoryAppend, HistorySnapshot,
 };
 use futures::executor::block_on;
-use nyaterm_core::completion::types::{
+use zzclawterm_core::completion::types::{
     CompletionHistorySnapshot, CompletionMode, CompletionScope, ShellCommandContext, ShellDialect,
 };
-use nyaterm_core::models::quick_commands::CommandHistoryEntry;
+use zzclawterm_core::models::quick_commands::CommandHistoryEntry;
 use std::sync::{
     Arc, Mutex,
     atomic::{AtomicBool, AtomicU64, Ordering},

@@ -7,7 +7,7 @@ use gpui::{
 
 use crate::features::pages::transfers::panel::TransferPanel;
 use crate::theme::ThemePalette;
-use nyaterm_files::file_browser::listing::{FileBrowserSortColumn, FileBrowserSortDirection};
+use zzclawterm_files::file_browser::listing::{FileBrowserSortColumn, FileBrowserSortDirection};
 
 pub(in crate::features::pages::transfers) fn transfer_browser_search_status(
     query: &str,
@@ -62,7 +62,7 @@ pub(in crate::features::pages::transfers) fn sort_header_cell(
         } else {
             state.header_bg
         })
-        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
         .font_weight(FontWeight::NORMAL)
         .text_color(if is_active {
             rgb(palette.link)

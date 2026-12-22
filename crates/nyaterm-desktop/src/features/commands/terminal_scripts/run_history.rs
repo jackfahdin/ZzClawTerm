@@ -6,7 +6,7 @@ use std::{
     time::{Duration, Instant, SystemTime},
 };
 
-use nyaterm_automation_runtime::{host::AutomationError, syntax::SourceLocation};
+use zzclawterm_automation_runtime::{host::AutomationError, syntax::SourceLocation};
 
 use super::ScriptFeatureState;
 
@@ -370,7 +370,7 @@ impl ScriptFeatureState {
 mod tests {
     use super::{LOG_BYTES, ScriptLogBuffer, ScriptLogEntry, ScriptRunView};
     use crate::features::commands::terminal_scripts::ScriptFeatureState;
-    use nyaterm_automation_runtime::{
+    use zzclawterm_automation_runtime::{
         host::{AutomationError, ErrorKind},
         syntax::SourceLocation,
     };

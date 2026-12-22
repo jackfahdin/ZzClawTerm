@@ -3,7 +3,7 @@ use std::hash::{Hash, Hasher};
 use gpui::{
     AnyElement, AnyView, App, Context, IntoElement, SharedString, Window, div, prelude::*, px, rgb,
 };
-use nyaterm_ui::{NyaCheckbox, NyaScrollable as _, NyaTooltip};
+use zzclawterm_ui::{NyaCheckbox, NyaScrollable as _, NyaTooltip};
 use rust_i18n::t;
 
 use crate::features::pages::settings::panel::SettingsPanel;

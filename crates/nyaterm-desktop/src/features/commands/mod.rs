@@ -35,7 +35,7 @@ impl NyaTermApp {
     }
     pub(in crate::features) fn replace_terminal_macro_catalog(
         &mut self,
-        catalog: nyaterm_core::terminal_macro::MacroCatalog,
+        catalog: zzclawterm_core::terminal_macro::MacroCatalog,
     ) {
         self.commands.macros.catalog = catalog;
         self.refresh_command_shortcuts();

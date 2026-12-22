@@ -1,5 +1,5 @@
 use crate::{SshProxyConfig, SshSessionConfig, connection_attempt::ConnectionAttempt};
-use nyaterm_core::connection_route::RelayEndpoint;
+use zzclawterm_core::connection_route::RelayEndpoint;
 use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
 use std::time::Duration;
@@ -191,7 +191,7 @@ impl NetworkRoute {
         let stop = cancel.clone();
         let token = endpoint.token.clone();
         let worker = std::thread::Builder::new()
-            .name("nyaterm-network-route".into())
+            .name("zzclawterm-network-route".into())
             .spawn(move || {
                 let Ok(runtime) = tokio::runtime::Builder::new_multi_thread()
                     .worker_threads(2)
@@ -265,7 +265,7 @@ impl NetworkRoute {
 
 async fn authenticate(
     local: &mut tokio::net::TcpStream,
-    token: &nyaterm_core::SecretString,
+    token: &zzclawterm_core::SecretString,
     stop: &ConnectionAttempt,
 ) -> bool {
     let mut presented = [0; 32];

@@ -1,8 +1,8 @@
 //! Process-wide native menu projection and routing. Business state stays in its feature owner.
 use gpui::{App, Context, Menu, MenuItem, OsAction, SystemMenuType};
-use nyaterm_core::WorkspaceId;
-use nyaterm_core::app_identity::AppFlavor;
-use nyaterm_ui::{NyaCopy, NyaCut, NyaPaste, NyaRedo, NyaSelectAll, NyaUndo};
+use zzclawterm_core::WorkspaceId;
+use zzclawterm_core::app_identity::AppFlavor;
+use zzclawterm_ui::{NyaCopy, NyaCut, NyaPaste, NyaRedo, NyaSelectAll, NyaUndo};
 use rust_i18n::t;
 
 #[cfg(target_os = "macos")]
@@ -437,7 +437,7 @@ impl DesktopController {
         }
         if *command == TitleMenuCommand::NewWindow {
             let _ = self.open_workspace(
-                nyaterm_core::OpenWorkspaceRequest {
+                zzclawterm_core::OpenWorkspaceRequest {
                     layout_source_workspace_id: projection.workspace,
                     activation: None,
                     activate: true,

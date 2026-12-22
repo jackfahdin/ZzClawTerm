@@ -239,20 +239,20 @@ NyaTerm.exe --local --shell="C:\Program Files\Git\bin\bash.exe"
 
 在 **设置 → 终端 → 常规 → 本地终端** 中选择默认 Shell 或填写可执行文件路径，还可以设置 `-NoLogo`、`-d Ubuntu` 等启动参数。清空路径和参数可恢复系统默认值。设置对新建本地终端和恢复的未绑定连接标签页生效，仅保存在本机并随完整备份导出。已保存的本地连接继续使用各自的配置。
 
-`--shell 程序` 和 `--shell=程序` 仅配合 `--local` 使用，每次调用只能指定一次。只填写程序名或路径，本次会话将忽略默认 Shell 及其启动参数。复用已运行的窗口时同样生效。Linux 和 macOS 示例为 `nyaterm --local --shell /bin/zsh --cwd "/home/user/My Projects"`。`nyaterm://connect/local` 链接仍只接受 `cwd` 参数。
+`--shell 程序` 和 `--shell=程序` 仅配合 `--local` 使用，每次调用只能指定一次。只填写程序名或路径，本次会话将忽略默认 Shell 及其启动参数。复用已运行的窗口时同样生效。Linux 和 macOS 示例为 `zzclawterm --local --shell /bin/zsh --cwd "/home/user/My Projects"`。`zzclawterm://connect/local` 链接仍只接受 `cwd` 参数。
 
 进程尚未运行时，正常启动会恢复保存清单中的工作区窗口；`--new-window` 会在恢复后额外创建并激活一个窗口。全新安装没有历史工作区时只创建一个窗口。会话标签恢复开关不控制独立工作区窗口恢复。
 
-安装版的稳定版声明 `nyaterm`、`ssh`、`telnet` 协议，预览版只声明 `nyaterm-preview`。系统可能要求选择默认处理器。卸载仅移除仍指向当前安装的注册；便携包不会主动注册协议。
+安装版的稳定版声明 `zzclawterm`、`ssh`、`telnet` 协议，预览版只声明 `zzclawterm-preview`。系统可能要求选择默认处理器。卸载仅移除仍指向当前安装的注册；便携包不会主动注册协议。
 
-支持的链接示例（预览版将自定义前缀替换为 `nyaterm-preview://`）：
+支持的链接示例（预览版将自定义前缀替换为 `zzclawterm-preview://`）：
 
 - `ssh://user@host:port?mode=terminal`
 - `ssh://user:password@host:port?mode=sftp`
 - `telnet://host:port`
-- `nyaterm://connect/ssh?host=host&port=22&username=user&mode=standard`
-- `nyaterm://connect/telnet?host=host&port=23`
-- `nyaterm://connect/local?cwd=C%3A%5CMy%20Projects`
+- `zzclawterm://connect/ssh?host=host&port=22&username=user&mode=standard`
+- `zzclawterm://connect/telnet?host=host&port=23`
+- `zzclawterm://connect/local?cwd=C%3A%5CMy%20Projects`
 
 SSH 默认用户名为 `root`、端口为 `22`；Telnet 默认端口为 `23`。支持 IPv6（例如 `ssh://user@[2001:db8::1]:2222`），协议名称不区分大小写。用户名、密码和查询值按 UTF-8 百分号编码，严格解码一次，例如 `user%40realm` 和 `p%40ssword`。`--cwd PATH` 和 `--cwd=PATH` 仅配合 `--local` 使用；目录不能为空，连接后台验证存在性与访问权限，不将路径当作启动命令。
 

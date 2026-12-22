@@ -166,7 +166,7 @@ mod tests {
 
     #[test]
     fn edits_before_watcher_start_and_immediate_same_length_saves_are_reported() {
-        let root = nyaterm_core::test_support::TestTempDir::new("nyaterm-external-watch");
+        let root = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-external-watch");
         fs::create_dir_all(root.path()).unwrap();
         let path = root.path().join("edit.txt");
         fs::write(&path, "value=1").unwrap();
@@ -177,7 +177,7 @@ mod tests {
         let (stop_tx, stop_rx) = mpsc::channel();
         let worker_path = path.clone();
         let worker =
-            nyaterm_core::runtime::worker::spawn("external-edit-test".to_string(), move || {
+            zzclawterm_core::runtime::worker::spawn("external-edit-test".to_string(), move || {
                 watch_with_timings(
                     &worker_path,
                     stop_rx,
@@ -208,7 +208,7 @@ mod tests {
 
     #[test]
     fn timestamp_only_changes_do_not_emit_upload_notifications() {
-        let root = nyaterm_core::test_support::TestTempDir::new("nyaterm-external-watch");
+        let root = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-external-watch");
         fs::create_dir_all(root.path()).unwrap();
         let path = root.path().join("edit.txt");
         fs::write(&path, "unchanged").unwrap();
@@ -224,7 +224,7 @@ mod tests {
         assert_eq!(baseline.digest, current.digest);
         let (tx, mut rx) = unbounded();
         let (stop_tx, stop_rx) = mpsc::channel();
-        let worker = nyaterm_core::runtime::worker::spawn(
+        let worker = zzclawterm_core::runtime::worker::spawn(
             "external-timestamp-test".to_string(),
             move || {
                 watch_with_timings(
@@ -249,17 +249,17 @@ mod tests {
     #[test]
     fn watcher_stop_wakes_interval_wait_without_polling_delay() {
         let path = std::env::temp_dir().join(format!(
-            "nyaterm-external-watch-{}-{}",
+            "zzclawterm-external-watch-{}-{}",
             std::process::id(),
-            nyaterm_core::uuid()
+            zzclawterm_core::uuid()
         ));
         fs::write(&path, b"initial").expect("write fixture");
         let baseline = read_local_file_version(&path, || false).unwrap();
         let (transfer_tx, _transfer_rx) = unbounded();
         let (stop_tx, stop_rx) = mpsc::channel();
         let worker_path = path.clone();
-        let worker = nyaterm_core::runtime::worker::spawn(
-            "nyaterm-external-watch-test".to_string(),
+        let worker = zzclawterm_core::runtime::worker::spawn(
+            "zzclawterm-external-watch-test".to_string(),
             move || {
                 watch_with_timings(
                     &worker_path,

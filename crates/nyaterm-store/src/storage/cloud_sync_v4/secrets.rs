@@ -3,14 +3,14 @@
 mod bound;
 use std::collections::BTreeMap;
 
-use nyaterm_core::sync_schema::secrets::{
+use zzclawterm_core::sync_schema::secrets::{
     EncryptedSecretValue, SecretReference, SecretValueCodec, payload_fields, secret_fields,
 };
-use nyaterm_core::sync_schema::selection::CloudSyncSelection;
-use nyaterm_core::sync_schema::{
+use zzclawterm_core::sync_schema::selection::CloudSyncSelection;
+use zzclawterm_core::sync_schema::{
     SyncFieldId, SyncProjection, SyncResourceId, SyncValue, SyncValues,
 };
-use nyaterm_core::{CredentialCrypto, SecretString};
+use zzclawterm_core::{CredentialCrypto, SecretString};
 use redb::{ReadableTable, TableDefinition};
 use serde_json::{Value, json};
 use zeroize::Zeroize;
@@ -54,16 +54,16 @@ impl Drop for SecretJson {
 
 fn normalize(kind: &str, value: &Value) -> Result<Value, StorageError> {
     let mut normalized = match kind {
-        "key" => serde_json::to_value(serde_json::from_value::<nyaterm_core::SshKey>(
+        "key" => serde_json::to_value(serde_json::from_value::<zzclawterm_core::SshKey>(
             value.clone(),
         )?)?,
-        "password" => serde_json::to_value(serde_json::from_value::<nyaterm_core::SavedPassword>(
+        "password" => serde_json::to_value(serde_json::from_value::<zzclawterm_core::SavedPassword>(
             value.clone(),
         )?)?,
         "credential" => serde_json::to_value(serde_json::from_value::<
-            nyaterm_core::SavedCredential,
+            zzclawterm_core::SavedCredential,
         >(value.clone())?)?,
-        "otp" => serde_json::to_value(serde_json::from_value::<nyaterm_core::OtpEntry>(
+        "otp" => serde_json::to_value(serde_json::from_value::<zzclawterm_core::OtpEntry>(
             value.clone(),
         )?)?,
         _ => return Err(invalid()),
@@ -134,7 +134,7 @@ pub(super) fn attach_selected(
 
 pub(super) fn legacy_projection(
     store: &ConnectionStore,
-    snapshot: &nyaterm_core::RawPortableSnapshot,
+    snapshot: &zzclawterm_core::RawPortableSnapshot,
     password: &str,
 ) -> Result<(SyncProjection, BTreeMap<String, EncryptedSecretValue>), StorageError> {
     let mut entities = snapshot.entities.clone();
@@ -164,7 +164,7 @@ fn attach_source(
     entities: &mut BTreeMap<String, String>,
     password: &str,
     objects: &mut BTreeMap<String, EncryptedSecretValue>,
-    snapshot: Option<&nyaterm_core::RawPortableSnapshot>,
+    snapshot: Option<&zzclawterm_core::RawPortableSnapshot>,
     selection: Option<&CloudSyncSelection>,
 ) -> Result<SyncProjection, StorageError> {
     // Portable entities are untrusted input. Only the explicit local caller
@@ -634,9 +634,9 @@ pub(super) fn validate_excluded_bindings(
             }
             let next = by_id.get(id).ok_or_else(invalid)?;
             let before =
-                nyaterm_core::sync_schema::project_record(kind, record).map_err(|_| invalid())?;
+                zzclawterm_core::sync_schema::project_record(kind, record).map_err(|_| invalid())?;
             let after =
-                nyaterm_core::sync_schema::project_record(kind, next).map_err(|_| invalid())?;
+                zzclawterm_core::sync_schema::project_record(kind, next).map_err(|_| invalid())?;
             for field in ["endpoint", "authentication"] {
                 if before.get(field) != after.get(field) {
                     return Err(invalid());
@@ -650,7 +650,7 @@ pub(super) fn validate_excluded_bindings(
 #[cfg(test)]
 mod credential_reference_tests {
     use super::{normalize, plaintext};
-    use nyaterm_core::CredentialCrypto;
+    use zzclawterm_core::CredentialCrypto;
     use serde_json::json;
 
     #[test]

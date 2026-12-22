@@ -8,9 +8,9 @@ use gpui::{
     App, AppContext as _, Bounds, Entity, MouseMoveEvent, PlatformInput, WindowBounds,
     WindowOptions, point, px, size,
 };
-use nyaterm_core::ai::harness::{AgentPlan, AgentPlanTask, AgentRunStatus, AgentTaskStatus};
-use nyaterm_core::ai::{AiAgentStepStatus, AiMessageRole};
-use nyaterm_core::{AppRuntime, RuntimeMode};
+use zzclawterm_core::ai::harness::{AgentPlan, AgentPlanTask, AgentRunStatus, AgentTaskStatus};
+use zzclawterm_core::ai::{AiAgentStepStatus, AiMessageRole};
+use zzclawterm_core::{AppRuntime, RuntimeMode};
 
 use super::{CompactAiHost, chat_card, linked_command_step, transcript_message};
 use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
@@ -54,7 +54,7 @@ fn fixture(snapshot: &mut AiPanelSnapshot, output_open: bool) {
         let mut card = chat_card(&id);
         card.command = command.into();
         card.title = "检查磁盘容量".into();
-        card.risk_level = Some(nyaterm_core::RiskLevel::Low);
+        card.risk_level = Some(zzclawterm_core::RiskLevel::Low);
         card.risk_reason = Some("只读取磁盘和目录信息".into());
         card.target_terminal_session_id = Some("172.16.0.100".into());
         message.command_cards = vec![card];
@@ -180,7 +180,7 @@ fn ai_process_native_probe() {
     crate::preload_i18n().unwrap();
     let output = PathBuf::from(std::env::var("NYATERM_AI_PROCESS_PROBE_DIR").unwrap());
     std::fs::create_dir_all(&output).unwrap();
-    let root = TestConfigDir::new("nyaterm-ai-process-probe");
+    let root = TestConfigDir::new("zzclawterm-ai-process-probe");
     let path = root.path().to_path_buf();
     gpui_platform::application()
         .with_assets(crate::test_support::ProbeAssets::new())
@@ -217,7 +217,7 @@ fn ai_process_native_probe() {
                             width: 320.,
                             height: 1100.,
                         });
-                        cx.new(|cx| nyaterm_ui::nya_root(host, window, cx))
+                        cx.new(|cx| zzclawterm_ui::nya_root(host, window, cx))
                     },
                 )
                 .unwrap();
@@ -234,7 +234,7 @@ fn ai_process_native_probe() {
                                 app.sync_component_theme(cx);
                                 app.flush_ai_panel_snapshot(cx);
                             });
-                            nyaterm_i18n::apply_locale("zh-CN");
+                            zzclawterm_i18n::apply_locale("zh-CN");
                             let panel = app.read(cx).ai_panel.clone();
                             panel.update(cx, |panel, cx| {
                                 let mut snapshot = panel.snapshot().unwrap().clone();

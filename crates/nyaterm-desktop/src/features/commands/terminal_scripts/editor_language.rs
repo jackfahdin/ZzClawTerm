@@ -1,11 +1,11 @@
 //! NyaScript language data adapted to the shared document editor boundary.
 use std::{ops::Range, sync::Arc};
 
-use nyaterm_automation_runtime::syntax::{
+use zzclawterm_automation_runtime::syntax::{
     Diagnostic, DiagnosticSeverity,
     editor::{BUILTINS, KEYWORDS, SemanticKind, analyze},
 };
-use nyaterm_ui::document_editor::language::{
+use zzclawterm_ui::document_editor::language::{
     DocumentLanguageSupport, SourceAnalysis, SourceCompletion, SourceDiagnostic, SourceHover,
     SourceSpan, SourceStyle,
 };
@@ -148,7 +148,7 @@ fn identifier_range(source: &str, offset: usize) -> Option<Range<usize>> {
 #[cfg(test)]
 mod tests {
     use super::ScriptLanguage;
-    use nyaterm_ui::document_editor::language::DocumentLanguageSupport;
+    use zzclawterm_ui::document_editor::language::DocumentLanguageSupport;
 
     #[test]
     fn completion_replaces_the_identifier_and_ignores_comments_and_strings() {

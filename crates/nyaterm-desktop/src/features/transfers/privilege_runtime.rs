@@ -3,9 +3,9 @@ use crate::features::session::remote_files::{FileAccessPurpose, FilePrivilegeSta
 use crate::features::{NyaTermApp, runtime_jobs::await_blocking_job, text_inputs::TextInputSetup};
 use crate::models::{TransferJobKind, TransferJobStatus};
 use gpui::{AnyWindowHandle, Context, Window};
-use nyaterm_core::SecretString;
-use nyaterm_files::remote_file::RemoteFileService;
-use nyaterm_ui::{NyaDialogHandle, NyaDialogWindowExt as _};
+use zzclawterm_core::SecretString;
+use zzclawterm_files::remote_file::RemoteFileService;
+use zzclawterm_ui::{NyaDialogHandle, NyaDialogWindowExt as _};
 use rust_i18n::t;
 
 pub(in crate::features) const PASSWORD_INPUT: &str = "transfers.sudo.password";
@@ -42,7 +42,7 @@ impl NyaTermApp {
     ) -> anyhow::Result<()> {
         if matches!(
             session.service,
-            nyaterm_files::file_browser::FileBrowserService::Remote(_)
+            zzclawterm_files::file_browser::FileBrowserService::Remote(_)
         ) {
             let id = session
                 .session_id
@@ -91,7 +91,7 @@ impl NyaTermApp {
         let session = self.ssh_scoped_session_id(session);
         self.session.metadata(&session).is_some_and(|metadata| {
             metadata.ssh_runtime_mode()
-                != Some(nyaterm_core::models::ssh_runtime::SshRuntimeMode::Sftp)
+                != Some(zzclawterm_core::models::ssh_runtime::SshRuntimeMode::Sftp)
                 && metadata
                     .ssh_config
                     .as_ref()
@@ -101,7 +101,7 @@ impl NyaTermApp {
             .ssh_connection_for_session(&session)
             .is_some_and(|connection| {
                 connection.handle().shell_availability()
-                    != nyaterm_transport::connection_attempt::ShellAvailability::Unavailable
+                    != zzclawterm_transport::connection_attempt::ShellAvailability::Unavailable
             })
     }
 
@@ -513,8 +513,8 @@ pub(in crate::features) fn sudo_label(status: FilePrivilegeStatus) -> String {
 mod tests;
 
 fn file_sudo_error(error: &anyhow::Error) -> String {
-    use nyaterm_files::sftp::sudo::SftpSudoError;
-    use nyaterm_transport::ssh_execution::sudo::SudoError;
+    use zzclawterm_files::sftp::sudo::SftpSudoError;
+    use zzclawterm_transport::ssh_execution::sudo::SudoError;
     match error.downcast_ref::<SudoError>() {
         Some(SudoError::PasswordRequired) => t!("fileSudo.passwordRequired"),
         Some(SudoError::AuthenticationRejected) => t!("fileSudo.rejected"),

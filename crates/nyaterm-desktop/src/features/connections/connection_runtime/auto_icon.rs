@@ -6,10 +6,10 @@
 
 use crate::features::NyaTermApp;
 use gpui::Context;
-use nyaterm_core::ConnectionType;
-use nyaterm_remote_ops::stats::SystemInfo;
-use nyaterm_store::StoreDomain;
-use nyaterm_ui::icons::infer_connection_icon_key_from_remote_system;
+use zzclawterm_core::ConnectionType;
+use zzclawterm_remote_ops::stats::SystemInfo;
+use zzclawterm_store::StoreDomain;
+use zzclawterm_ui::icons::infer_connection_icon_key_from_remote_system;
 
 impl NyaTermApp {
     pub(in crate::features) fn connection_icon_probe_needed(&self) -> bool {
@@ -38,7 +38,7 @@ impl NyaTermApp {
             .any(|connection| {
                 connection.id == connection_id
                     && matches!(connection.config, ConnectionType::Ssh { .. })
-                    && connection.ssh_profile != nyaterm_core::SshProfile::NetworkDevice
+                    && connection.ssh_profile != zzclawterm_core::SshProfile::NetworkDevice
                     && connection.icon_auto_detect_enabled()
             })
     }
@@ -95,7 +95,7 @@ impl NyaTermApp {
 
         // Only SSH sessions report a remote system worth reading.
         if !matches!(connection.config, ConnectionType::Ssh { .. })
-            || connection.ssh_profile == nyaterm_core::SshProfile::NetworkDevice
+            || connection.ssh_profile == zzclawterm_core::SshProfile::NetworkDevice
             || !connection.icon_auto_detect_enabled()
         {
             return;
@@ -113,7 +113,7 @@ impl NyaTermApp {
         let persisted_icon = icon_key.clone();
         self.submit_store_request(
             0,
-            nyaterm_store::store_request(StoreDomain::Connections, move |store| {
+            zzclawterm_store::store_request(StoreDomain::Connections, move |store| {
                 if !store.update_auto_detected_connection_icon(&connection_id, &persisted_icon)? {
                     return Ok(None);
                 }
@@ -129,7 +129,7 @@ impl NyaTermApp {
                 Ok(None) => {}
                 Err(error) => {
                     tracing::warn!(
-                        target: "nyaterm::connections",
+                        target: "zzclawterm::connections",
                         category = error.category(),
                         "failed to persist auto-detected connection icon"
                     );

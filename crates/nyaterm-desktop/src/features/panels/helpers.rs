@@ -1,9 +1,9 @@
-use nyaterm_ui::icons::quick_command_icon;
+use zzclawterm_ui::icons::quick_command_icon;
 use std::borrow::Cow;
 
 use gpui::{Context, IntoElement, SharedString, div, prelude::*, px, rgb, svg};
-use nyaterm_core::{QuickCommand, QuickCommandCategory, quick_command_category_sibling_order};
-use nyaterm_ui::{NyaSwitch, NyaTooltip};
+use zzclawterm_core::{QuickCommand, QuickCommandCategory, quick_command_category_sibling_order};
+use zzclawterm_ui::{NyaSwitch, NyaTooltip};
 use rust_i18n::t;
 
 use crate::features::{
@@ -390,7 +390,7 @@ fn quick_command_editor_input(
                             this.child(
                                 div()
                                     .min_w_0()
-                                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                     .text_color(rgb(palette.danger))
                                     .truncate()
                                     .child(error),

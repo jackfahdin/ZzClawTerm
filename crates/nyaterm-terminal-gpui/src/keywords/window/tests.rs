@@ -4,9 +4,9 @@ use super::{
 };
 use crate::geometry::terminal_snapshot_anchor_row_for_display_offset;
 use crate::keywords::terminal_keyword_rules_key;
-use nyaterm_core::KeywordHighlightScope;
-use nyaterm_terminal::TerminalScreen;
-use nyaterm_terminal::snapshot_window::terminal_snapshot_absolute_window;
+use zzclawterm_core::KeywordHighlightScope;
+use zzclawterm_terminal::TerminalScreen;
+use zzclawterm_terminal::snapshot_window::terminal_snapshot_absolute_window;
 use std::sync::Arc;
 
 fn terminal_test_output_lines(count: usize) -> String {
@@ -20,7 +20,7 @@ fn keyword_highlight_request_key_tracks_snapshot_and_rules() {
     let mut screen = TerminalScreen::default();
     screen.advance_decoded_text("alpha\nbeta\n");
     let snapshot = screen.viewport_snapshot(0);
-    let rules = vec![nyaterm_core::ResolvedKeywordHighlightRule {
+    let rules = vec![zzclawterm_core::ResolvedKeywordHighlightRule {
         id: "alpha".to_string(),
         name: "Alpha".to_string(),
         patterns: vec!["alpha".to_string()],

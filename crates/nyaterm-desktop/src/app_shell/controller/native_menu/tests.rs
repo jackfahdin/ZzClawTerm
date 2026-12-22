@@ -2,7 +2,7 @@ use gpui::{
     AppContext as _, Context, Entity, IntoElement, Menu, MenuItem, Render, TestAppContext, Window,
     div,
 };
-use nyaterm_core::{AppRuntime, RuntimeMode, WorkspaceId, uuid};
+use zzclawterm_core::{AppRuntime, RuntimeMode, WorkspaceId, uuid};
 use rust_i18n::t;
 
 use super::{NativeMenuProjection, NativeMenuState, selected_workspace};
@@ -12,7 +12,7 @@ use crate::features::layout::title_bar::definition::{
     TitleMenuCommand, TitleMenuDefinition, TitleMenuKind, UnavailableTitleMenuCommand,
 };
 use crate::models::{SmartSplitMode, TitleMenu};
-use nyaterm_core::app_identity::AppFlavor;
+use zzclawterm_core::app_identity::AppFlavor;
 
 struct EmptyWindow;
 impl Render for EmptyWindow {
@@ -28,7 +28,7 @@ fn fixture() -> (
 ) {
     let mut cx = TestAppContext::single();
     let cleanup = crate::test_support::TestAppCleanup::new(&cx);
-    let root = std::env::temp_dir().join(format!("nyaterm-native-menu-{}", uuid()));
+    let root = std::env::temp_dir().join(format!("zzclawterm-native-menu-{}", uuid()));
     let runtime = AppRuntime::from_parts_for_test(
         RuntimeMode::Portable,
         root.clone(),
@@ -176,7 +176,7 @@ fn native_preview_menu_uses_preview_identity_and_preserves_os_edit_actions() {
                 Some(gpui::OsAction::SelectAll),
             ]
     );
-    assert_eq!(edit[3].0, gpui::Action::name(&nyaterm_ui::NyaCopy));
+    assert_eq!(edit[3].0, gpui::Action::name(&zzclawterm_ui::NyaCopy));
 }
 
 #[test]

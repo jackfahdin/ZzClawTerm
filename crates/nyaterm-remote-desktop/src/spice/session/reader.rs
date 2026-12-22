@@ -20,7 +20,7 @@ pub(super) fn spawn(
     config: SpiceSessionConfig,
     presentation: Option<crate::spice::presentation::PresentationClient>,
 ) -> io::Result<JoinHandle<()>> {
-    nyaterm_core::runtime::worker::spawn("nyaterm-spice-reader".into(), move || {
+    zzclawterm_core::runtime::worker::spawn("zzclawterm-spice-reader".into(), move || {
         let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
             read(&mut stdout, &queue, &writer, config, presentation)
         }))

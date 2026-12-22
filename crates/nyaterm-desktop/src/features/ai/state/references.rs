@@ -1,5 +1,5 @@
 use super::AiFeatureState;
-use nyaterm_core::ai::{AiMessageRole, skills::SkillContext};
+use zzclawterm_core::ai::{AiMessageRole, skills::SkillContext};
 
 #[derive(Default)]
 pub(super) struct References {
@@ -34,7 +34,7 @@ impl AiFeatureState {
     }
     pub(in crate::features::ai) fn note_picker(&self) -> Option<(&str, &str)> {
         if self.chat.references.hidden
-            || self.chat_agent_kind() != nyaterm_core::AiAgentKind::Nyaterm
+            || self.chat_agent_kind() != zzclawterm_core::AiAgentKind::ZzClawTerm
             || self.chat_or_agent_is_running()
         {
             return None;

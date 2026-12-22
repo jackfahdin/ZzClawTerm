@@ -1,6 +1,6 @@
 use gpui::{Context, IntoElement, div, prelude::*, px};
-use nyaterm_core::models::workspace_layout::BaseLayoutMode;
-use nyaterm_ui::{NyaButton, NyaDropdownMenu, NyaMenuItem};
+use zzclawterm_core::models::workspace_layout::BaseLayoutMode;
+use zzclawterm_ui::{NyaButton, NyaDropdownMenu, NyaMenuItem};
 use rust_i18n::t;
 
 use crate::features::NyaTermApp;
@@ -138,8 +138,8 @@ impl NyaTermApp {
 #[cfg(test)]
 mod tests {
     use gpui::TestAppContext;
-    use nyaterm_core::models::workspace_layout::BaseLayoutMode;
-    use nyaterm_ui::NyaMenuItem;
+    use zzclawterm_core::models::workspace_layout::BaseLayoutMode;
+    use zzclawterm_ui::NyaMenuItem;
     use rust_i18n::t;
 
     use crate::features::test_support::app_with_visible_local_session;
@@ -147,7 +147,7 @@ mod tests {
 
     #[test]
     fn focus_restores_tool_entries_and_exiting_restores_the_compact_menu() {
-        let root = TestConfigDir::new("nyaterm-workspace-tools-menu");
+        let root = TestConfigDir::new("zzclawterm-workspace-tools-menu");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "local");

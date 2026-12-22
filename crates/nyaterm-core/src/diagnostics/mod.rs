@@ -17,7 +17,7 @@ pub use log_writer::{
     normalize_log_shard_bytes, set_log_retention_days, set_log_shard_bytes,
 };
 
-pub const LOG_FILE_PREFIX: &str = "nyaterm-diagnostics";
+pub const LOG_FILE_PREFIX: &str = "zzclawterm-diagnostics";
 pub const LOG_FILE_SUFFIX: &str = "jsonl";
 const DEFAULT_RETENTION_DAYS: u32 = 7;
 

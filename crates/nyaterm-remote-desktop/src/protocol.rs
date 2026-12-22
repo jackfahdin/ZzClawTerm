@@ -1,5 +1,5 @@
 //! Compatibility facade for the independently versioned native contract.
-pub use nyaterm_native_protocol::protocol::{
+pub use zzclawterm_native_protocol::protocol::{
     CommittedTextError, CursorPosition, CursorShape, CursorVisibility, MAX_COMMITTED_TEXT_BYTES,
     MAX_HEIGHT, MAX_VNC_CLIPBOARD_TEXT_BYTES, MAX_VNC_FRAMEBUFFER_HEIGHT,
     MAX_VNC_FRAMEBUFFER_WIDTH, MAX_VNC_INPUT_BATCH, MAX_WIDTH, MIN_HEIGHT, MIN_WIDTH,
@@ -30,7 +30,7 @@ mod tests {
         parse_rdp_certificate_policy, parse_rdp_clipboard_mode, parse_rdp_display_mode,
         parse_rdp_drive_letters, toggle_rdp_drive_letter, validate_committed_text,
     };
-    use nyaterm_core::RdpRedirectionSettings;
+    use zzclawterm_core::RdpRedirectionSettings;
 
     #[test]
     fn vnc_password_hint_is_optional_and_defaults_to_no_prompt() {
@@ -83,7 +83,7 @@ mod tests {
         assert_eq!(display, RdpDisplayConfig::default());
         assert_eq!(
             display,
-            RdpDisplayConfig::from(&nyaterm_core::RdpDisplaySettings::default())
+            RdpDisplayConfig::from(&zzclawterm_core::RdpDisplaySettings::default())
         );
         let document = serde_json::json!({
             "name":"legacy", "host":"example.invalid", "port":3389,

@@ -109,7 +109,7 @@ pub fn terminal_scrollbar_grab_offset_for_pointer(
     }
 }
 
-pub fn terminal_scrollbar_thumb_color(palette: nyaterm_ui::ThemePalette, _active: bool) -> u32 {
+pub fn terminal_scrollbar_thumb_color(palette: zzclawterm_ui::ThemePalette, _active: bool) -> u32 {
     palette.scroll_thumb
 }
 
@@ -128,7 +128,7 @@ fn thumb_rgba(color: u32, active: bool, hovered: bool) -> u32 {
 pub fn terminal_scrollbar_thumb_element(
     id: SharedString,
     metrics: TerminalScrollbarMetrics,
-    palette: nyaterm_ui::ThemePalette,
+    palette: zzclawterm_ui::ThemePalette,
     active: bool,
     dragging: bool,
 ) -> impl IntoElement {
@@ -152,7 +152,7 @@ pub fn terminal_scrollbar_thumb_element(
         })
 }
 
-pub fn terminal_scrollbar_track_color(palette: nyaterm_ui::ThemePalette) -> u32 {
+pub fn terminal_scrollbar_track_color(palette: zzclawterm_ui::ThemePalette) -> u32 {
     (palette.border << 8) | 0x24
 }
 
@@ -189,7 +189,7 @@ pub fn terminal_overview_marker_canvas(
     total_rows: usize,
     cached_track_height_px: usize,
     cached_buckets: Arc<[TerminalOverviewMarkerBucket]>,
-    palette: nyaterm_ui::ThemePalette,
+    palette: zzclawterm_ui::ThemePalette,
 ) -> impl IntoElement {
     gpui::canvas(
         |_bounds, _window, _cx| {},
@@ -261,7 +261,7 @@ pub fn track_height(bounds: Bounds<Pixels>) -> f32 {
 
 fn terminal_overview_marker_color(
     kind: TerminalOverviewMarkerKind,
-    palette: nyaterm_ui::ThemePalette,
+    palette: zzclawterm_ui::ThemePalette,
 ) -> u32 {
     match kind {
         TerminalOverviewMarkerKind::SelectedOccurrence => (palette.text_muted << 8) | 0xc0,
@@ -287,7 +287,7 @@ mod tests {
             "nya-modern-dark",
             "nya-modern-light",
         ] {
-            let palette = nyaterm_ui::theme_palette(id);
+            let palette = zzclawterm_ui::theme_palette(id);
             for (active, hovered, alpha) in [
                 (false, false, 0x90),
                 (true, false, 0xd0),

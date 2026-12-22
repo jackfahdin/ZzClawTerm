@@ -1,15 +1,15 @@
 //! Immutable runbook presentation. Desktop owns targets, authorization and writes.
 use gpui::{App, IntoElement, Window, div, prelude::*, px, rgb};
-use nyaterm_core::terminal::script::{ScriptEnvironment, ScriptLanguage};
-use nyaterm_ui::icons::mono_icon;
-use nyaterm_ui::text::{
+use zzclawterm_core::terminal::script::{ScriptEnvironment, ScriptLanguage};
+use zzclawterm_ui::icons::mono_icon;
+use zzclawterm_ui::text::{
     NyaCodeBlockActions, NyaCodeBlockDecoration, NyaCodeBlockPresentation, NyaCodeBlockPresenter,
 };
 use std::ops::Range;
 
 pub type CommandGrouping =
     Arc<dyn Fn(ScriptLanguage, &str) -> Option<Vec<Range<usize>>> + Send + Sync>;
-use nyaterm_ui::{
+use zzclawterm_ui::{
     NyaButton, NyaButtonVariant, NyaDropdownMenu, NyaIconButton, NyaMenuItem, NyaScrollable as _,
     NyaTooltip, ThemePalette,
 };
@@ -147,7 +147,7 @@ pub fn target_selector(
                 div()
                     .min_w_0()
                     .truncate()
-                    .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                     .text_color(rgb(color))
                     .child(label.clone()),
             )
@@ -220,7 +220,7 @@ pub fn controls(
         .gap_2()
         .px_3()
         .py_2()
-        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
         .text_color(rgb(palette.text_muted));
     if let Some(review) = &view.pending {
         let target_details = review.target_details.clone();
@@ -507,7 +507,7 @@ fn code_actions(
             .border_color(rgb(palette.border).opacity(0.5))
             .min_h(px(28.))
             .font_family(window.text_style().font_family.clone())
-            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
             .text_color(rgb(palette.text_muted))
             .child(
                 div()
@@ -532,7 +532,7 @@ fn code_actions(
                                     .compact()
                                     .height(px(22.))
                                     .radius(px(3.))
-                                    .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                                    .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                                     .text_color(rgb(palette.text_muted))
                                     .disabled(!view.selected_available || view.pending.is_some())
                                     .tooltip(run_tooltip(&view, &language))
@@ -596,7 +596,7 @@ pub fn code_presentation(
         let groups = ScriptLanguage::parse(&language)
             .and_then(|language| match &view.command_groups {
                 Some(group) => group(language, &code),
-                None => nyaterm_core::terminal::script::commands::command_ranges(language, &code),
+                None => zzclawterm_core::terminal::script::commands::command_ranges(language, &code),
             })
             .unwrap_or_default();
         let span = block.span.map(|span| span.start).unwrap_or_default();

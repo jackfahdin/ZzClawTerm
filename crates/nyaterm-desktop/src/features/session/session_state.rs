@@ -649,7 +649,7 @@ impl NyaTermApp {
                 .set_status("active session name is unavailable".to_string());
             self.notify_operation(
                 "copy-session-name",
-                nyaterm_ui::notification::NyaNotificationKind::Warning,
+                zzclawterm_ui::notification::NyaNotificationKind::Warning,
                 rust_i18n::t!("common.nothingToCopy").to_string(),
                 cx,
             );
@@ -667,7 +667,7 @@ impl NyaTermApp {
                 .set_status("no active SSH host to copy".to_string());
             self.notify_operation(
                 "copy-session-host",
-                nyaterm_ui::notification::NyaNotificationKind::Warning,
+                zzclawterm_ui::notification::NyaNotificationKind::Warning,
                 rust_i18n::t!("common.nothingToCopy").to_string(),
                 cx,
             );
@@ -679,7 +679,7 @@ impl NyaTermApp {
                 .set_status("active session is not SSH".to_string());
             self.notify_operation(
                 "copy-session-host",
-                nyaterm_ui::notification::NyaNotificationKind::Warning,
+                zzclawterm_ui::notification::NyaNotificationKind::Warning,
                 rust_i18n::t!("common.nothingToCopy").to_string(),
                 cx,
             );
@@ -722,7 +722,7 @@ impl NyaTermApp {
                 .set_status("no active session info to copy".to_string());
             self.notify_operation(
                 "copy-session-info",
-                nyaterm_ui::notification::NyaNotificationKind::Warning,
+                zzclawterm_ui::notification::NyaNotificationKind::Warning,
                 rust_i18n::t!("common.nothingToCopy").to_string(),
                 cx,
             );

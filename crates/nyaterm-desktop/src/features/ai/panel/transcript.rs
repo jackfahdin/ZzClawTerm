@@ -1,8 +1,8 @@
 use crate::features::ai::panel::messages::disclosure;
 use crate::features::ai::panel::{AiPanel, AiPanelSnapshot};
 use gpui::{Context, IntoElement};
-pub(super) use nyaterm_ai_gpui::transcript::{AiTranscriptRow, AiTranscriptUpdate};
-use nyaterm_ai_gpui::transcript::{ExternalRowKey, TranscriptInvalidation};
+pub(super) use zzclawterm_ai_gpui::transcript::{AiTranscriptRow, AiTranscriptUpdate};
+use zzclawterm_ai_gpui::transcript::{ExternalRowKey, TranscriptInvalidation};
 use rust_i18n::t;
 
 impl AiPanel {
@@ -73,8 +73,8 @@ impl AiPanel {
 }
 
 impl AiPanelSnapshot {
-    pub(super) fn transcript_view(&self) -> nyaterm_ai_gpui::transcript::TranscriptView<'_> {
-        use nyaterm_ai_gpui::transcript::{NativeRunSummary, TranscriptView};
+    pub(super) fn transcript_view(&self) -> zzclawterm_ai_gpui::transcript::TranscriptView<'_> {
+        use zzclawterm_ai_gpui::transcript::{NativeRunSummary, TranscriptView};
         TranscriptView {
             index: &self.index,
             current_ai_session_id: &self.current_ai_session_id,

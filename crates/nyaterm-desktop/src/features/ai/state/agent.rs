@@ -4,7 +4,7 @@ use crate::features::ai::agent_management::{AgentCommand, AgentJobEvent, AgentMa
 use crate::features::ai::presentation::AiAgentStepKind;
 use crate::features::runtime_jobs::{AiAgentLoopState, AiAgentStepStatus, AiAgentStepView};
 use futures::channel::mpsc::UnboundedReceiver;
-use nyaterm_core::{AgentCommandExecutionMode, AiMessage, AiMessageRole, uuid};
+use zzclawterm_core::{AgentCommandExecutionMode, AiMessage, AiMessageRole, uuid};
 use rust_i18n::t;
 use std::collections::HashSet;
 use std::sync::Arc;
@@ -130,7 +130,7 @@ impl AiFeatureState {
             session_id: state.ai_session_id.clone(),
             role: AiMessageRole::User,
             content: observation_message.to_string(),
-            created_at: nyaterm_core::now_rfc3339(),
+            created_at: zzclawterm_core::now_rfc3339(),
             reasoning_content: None,
             command_cards: Vec::new(),
         });
@@ -142,7 +142,7 @@ impl AiFeatureState {
             session_id: state.ai_session_id.clone(),
             role: AiMessageRole::Assistant,
             content: String::new(),
-            created_at: nyaterm_core::now_rfc3339(),
+            created_at: zzclawterm_core::now_rfc3339(),
             reasoning_content: None,
             command_cards: Vec::new(),
         }));
@@ -238,7 +238,7 @@ impl AiFeatureState {
     pub(in crate::features) fn submit_agent_command(
         &mut self,
         command: AgentCommand,
-        store: nyaterm_store::StoreBlockingClient,
+        store: zzclawterm_store::StoreBlockingClient,
         executor: gpui::BackgroundExecutor,
     ) -> bool {
         self.agent_management.submit(command, store, executor)

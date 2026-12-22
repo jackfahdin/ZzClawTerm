@@ -8,4 +8,4 @@ license = "Apache-2.0"
 crate-type = ["cdylib"]
 
 [dependencies]
-nyaterm-plugin-api.workspace = true
+zzclawterm-plugin-api.workspace = true

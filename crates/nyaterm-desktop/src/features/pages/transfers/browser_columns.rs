@@ -1,7 +1,7 @@
 use gpui::{Context, MouseDownEvent, MouseMoveEvent};
 
 use crate::features::NyaTermApp;
-use nyaterm_files::file_browser::listing::FileBrowserSortColumn;
+use zzclawterm_files::file_browser::listing::FileBrowserSortColumn;
 
 impl NyaTermApp {
     pub(in crate::features::pages::transfers) fn start_transfer_browser_column_resize(

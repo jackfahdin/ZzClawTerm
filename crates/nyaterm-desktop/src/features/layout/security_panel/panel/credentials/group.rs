@@ -1,6 +1,6 @@
 use gpui::{Context, div, prelude::*, rgb};
-use nyaterm_core::{SavedCredential, truncate_preview};
-use nyaterm_ui::{NyaButton, NyaIconButton, NyaSwitch};
+use zzclawterm_core::{SavedCredential, truncate_preview};
+use zzclawterm_ui::{NyaButton, NyaIconButton, NyaSwitch};
 use rust_i18n::t;
 
 use super::super::drag::security_drag_handle;

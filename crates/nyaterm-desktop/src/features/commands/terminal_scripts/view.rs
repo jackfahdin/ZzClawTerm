@@ -1,6 +1,6 @@
 use gpui::{AnyElement, Context, IntoElement, SharedString, Window, div, prelude::*, px, rgb};
-use nyaterm_automation_runtime::syntax::{BindingKind, DiagnosticSeverity};
-use nyaterm_ui::{
+use zzclawterm_automation_runtime::syntax::{BindingKind, DiagnosticSeverity};
+use zzclawterm_ui::{
     NyaButton, NyaButtonVariant, NyaCheckbox, NyaDocumentEditor, NyaScrollable, NyaSelectOption,
 };
 use rust_i18n::t;
@@ -1035,7 +1035,7 @@ fn script_bindings_are_complete(prompt: &ScriptRunPrompt) -> bool {
         })
 }
 
-fn script_status_color(status: &str, palette: nyaterm_ui::ThemePalette) -> u32 {
+fn script_status_color(status: &str, palette: zzclawterm_ui::ThemePalette) -> u32 {
     match status {
         "succeeded" => palette.success,
         "failed" | "compile_failed" => palette.danger,
@@ -1062,8 +1062,8 @@ fn script_status_label(status: &str) -> String {
 mod tests {
     use std::collections::BTreeSet;
 
-    use nyaterm_automation_runtime::syntax::{BindingKind, BindingRequirement};
-    use nyaterm_core::terminal_macro::TerminalMacro;
+    use zzclawterm_automation_runtime::syntax::{BindingKind, BindingRequirement};
+    use zzclawterm_core::terminal_macro::TerminalMacro;
 
     use super::script_bindings_are_complete;
     use crate::features::commands::terminal_scripts::{

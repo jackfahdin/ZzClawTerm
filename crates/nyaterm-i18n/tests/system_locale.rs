@@ -2,7 +2,7 @@
 
 use std::process::Command;
 
-use nyaterm_i18n::detect_system_locale;
+use zzclawterm_i18n::detect_system_locale;
 
 #[test]
 fn linux_locale_environment_precedence() {

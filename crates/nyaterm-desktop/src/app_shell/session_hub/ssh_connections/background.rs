@@ -1,6 +1,6 @@
 //! Background transports retain a cache lease, never a terminal or PTY.
 use super::{SshConnectionLease, SshConnectionPool};
-use nyaterm_transport::{SshSessionConfig, open_ssh_multiplex_handle};
+use zzclawterm_transport::{SshSessionConfig, open_ssh_multiplex_handle};
 use std::collections::HashMap;
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, Instant};
@@ -165,7 +165,7 @@ impl SshConnectionPool {
         if create {
             let pending = entry.clone();
             let started = std::thread::Builder::new()
-                .name("nyaterm-background-ssh".into())
+                .name("zzclawterm-background-ssh".into())
                 .spawn(move || {
                     let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                         connect(pending.config.clone())
@@ -270,7 +270,7 @@ fn same_config(a: &SshSessionConfig, b: &SshSessionConfig) -> bool {
 #[cfg(test)]
 mod tests {
     use super::{BackgroundConnectionLease, IDLE_TIMEOUT, SshConnectionPool, same_config};
-    use nyaterm_transport::SshSessionConfig;
+    use zzclawterm_transport::SshSessionConfig;
     use std::sync::{
         Arc,
         atomic::{AtomicUsize, Ordering},

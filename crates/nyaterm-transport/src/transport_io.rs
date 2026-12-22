@@ -92,7 +92,7 @@ pub struct SerialTransport {
     pub(crate) backspace_as_bs: bool,
     pub(crate) stop_reader: Arc<AtomicBool>,
     pub(crate) reader_thread: Option<JoinHandle<()>>,
-    pub(crate) flow_control: nyaterm_core::models::connection::SerialFlowControl,
+    pub(crate) flow_control: zzclawterm_core::models::connection::SerialFlowControl,
 }
 
 pub(crate) struct QueuedTransportWriter {
@@ -140,7 +140,7 @@ pub(crate) enum TelnetAutoLoginAction {
 
 pub(crate) struct TelnetAutoLoginState {
     pub(crate) username: String,
-    pub(crate) password: Option<nyaterm_core::SecretString>,
+    pub(crate) password: Option<zzclawterm_core::SecretString>,
     pub(crate) started_at: Instant,
     pub(crate) tail: String,
     pub(crate) sent_wake: bool,
@@ -239,7 +239,7 @@ impl QueuedTransportWriter {
         let command_tx = WriterMailbox::default();
         let command_rx = command_tx.clone();
         let worker_lifecycle = telnet_lifecycle.clone();
-        let worker_thread = nyaterm_core::runtime::worker::spawn(
+        let worker_thread = zzclawterm_core::runtime::worker::spawn(
             format!("transport-writer-{session_id}"),
             move || {
                 run_transport_writer(
@@ -693,7 +693,7 @@ pub(crate) fn spawn_reader_thread(
     event_queue: SessionEventQueue,
     mut integration: Option<local_shell_integration::LocalShellIntegration>,
 ) -> std::io::Result<JoinHandle<()>> {
-    nyaterm_core::runtime::worker::spawn(format!("transport-reader-{session_id}"), move || {
+    zzclawterm_core::runtime::worker::spawn(format!("transport-reader-{session_id}"), move || {
         let mut buffer = [0_u8; 8192];
         loop {
             let read = reader.read(&mut buffer);
@@ -774,7 +774,7 @@ pub(crate) fn spawn_tcp_reader_thread(
     auto_login: Option<Arc<Mutex<TelnetAutoLoginState>>>,
     event_queue: SessionEventQueue,
 ) -> std::io::Result<JoinHandle<()>> {
-    nyaterm_core::runtime::worker::spawn(format!("transport-reader-{session_id}"), move || {
+    zzclawterm_core::runtime::worker::spawn(format!("transport-reader-{session_id}"), move || {
         let mut buffer = [0_u8; 8192];
         let mut decoder = TelnetCommandDecoder::default();
         while !lifecycle.is_stopped() {
@@ -1043,7 +1043,7 @@ pub(crate) fn spawn_serial_reader_thread<R: Read + Send + 'static>(
     stop_reader: Arc<AtomicBool>,
     event_queue: SessionEventQueue,
 ) -> std::io::Result<JoinHandle<()>> {
-    nyaterm_core::runtime::worker::spawn(format!("transport-reader-{session_id}"), move || {
+    zzclawterm_core::runtime::worker::spawn(format!("transport-reader-{session_id}"), move || {
         let mut buffer = [0_u8; 4096];
         while !stop_reader.load(Ordering::Relaxed) {
             match reader.read(&mut buffer) {
@@ -1099,9 +1099,9 @@ pub(crate) fn open_serial_port(
         .parity(parse_parity(&config.parity))
         .stop_bits(parse_stop_bits(&config.stop_bits))
         .flow_control(match config.flow_control {
-            nyaterm_core::models::connection::SerialFlowControl::None => FlowControl::None,
-            nyaterm_core::models::connection::SerialFlowControl::Software => FlowControl::Software,
-            nyaterm_core::models::connection::SerialFlowControl::Hardware => FlowControl::Hardware,
+            zzclawterm_core::models::connection::SerialFlowControl::None => FlowControl::None,
+            zzclawterm_core::models::connection::SerialFlowControl::Software => FlowControl::Software,
+            zzclawterm_core::models::connection::SerialFlowControl::Hardware => FlowControl::Hardware,
         })
         .timeout(Duration::from_millis(10))
         .open()

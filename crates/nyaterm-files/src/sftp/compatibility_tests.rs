@@ -2,7 +2,7 @@ use super::{
     OpenSftpConnection, OpenSftpSession, SFTP_COMPATIBILITY_CACHE, SftpService, open_sftp_session,
     sftp_error_category, sftp_error_invalidates_compatibility_session,
 };
-use nyaterm_transport::{SftpSettings, SshSessionConfig};
+use zzclawterm_transport::{SftpSettings, SshSessionConfig};
 use russh_sftp::client::SftpSession;
 use russh_sftp::protocol::SftpString;
 use russh_sftp::protocol::{Status, StatusCode, Version};

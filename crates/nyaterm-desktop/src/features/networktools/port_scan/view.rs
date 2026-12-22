@@ -12,13 +12,13 @@ use gpui::{
     InteractiveElement, IntoElement, ParentElement, Render, SharedString, Styled, Subscription,
     UniformListScrollHandle, Window, div, prelude::*, px, rgb, rgba, uniform_list,
 };
-use nyaterm_core::models::port_scan::{
+use zzclawterm_core::models::port_scan::{
     MAX_CONCURRENCY, MAX_CONNECT_TIMEOUT_MS, MIN_CONCURRENCY, MIN_CONNECT_TIMEOUT_MS,
     PortScanGroupError, PortScanGroupKind, PortSpecError, parse_port_spec,
 };
-use nyaterm_transport::port_scan::SCAN_DEADLINE;
-use nyaterm_ui::child_window::shell::ChildWindowSpec;
-use nyaterm_ui::{
+use zzclawterm_transport::port_scan::SCAN_DEADLINE;
+use zzclawterm_ui::child_window::shell::ChildWindowSpec;
+use zzclawterm_ui::{
     NyaButton, NyaButtonVariant, NyaInputEvent, NyaInputShell, NyaInputState, NyaNumberInput,
     NyaNumberInputOptions, NyaNumberInputState, NyaScrollable, NyaSelect, NyaSelectEvent,
     NyaSelectState, NyaSwitch, NyaUniformListScrollbar, activate_child_window, nya_root,
@@ -534,7 +534,7 @@ fn param_field(
         .gap(px(4.0))
         .child(
             div()
-                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .text_color(muted)
                 .child(label),
         )
@@ -543,7 +543,7 @@ fn param_field(
 
 impl Render for PortScanWindow {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let metrics = nyaterm_ui::sizing::window_ui_metrics(window, cx);
+        let metrics = zzclawterm_ui::sizing::window_ui_metrics(window, cx);
         let toolbar_height = metrics.table_row_height() + 16.;
         let self_entity = cx.entity();
         let app_entity = self.app.clone();
@@ -687,7 +687,7 @@ impl Render for PortScanWindow {
                     .gap(px(6.0))
                     .child(
                         div()
-                            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                             .text_color(rgb_hex(palette.text_muted))
                             .child(t!("networktools.portScan.params.showClosed").to_string()),
                     )
@@ -725,7 +725,7 @@ impl Render for PortScanWindow {
                     .gap(px(4.0))
                     .child(
                         div()
-                            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                             .text_color(rgb_hex(palette.text_muted))
                             .child(t!("networktools.portScan.params.customPorts").to_string()),
                     )
@@ -757,7 +757,7 @@ impl Render for PortScanWindow {
             .gap(px(12.0))
             .px(px(12.0))
             .py(px(4.0))
-            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
             .text_color(rgb_hex(palette.text_muted))
             .child(run_state.to_string())
             .child(
@@ -847,7 +847,7 @@ impl Render for PortScanWindow {
                 .items_center()
                 .justify_center()
                 .px(px(24.0))
-                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .text_color(rgb_hex(palette.text_muted))
                 .child(t!("networktools.portScan.empty").to_string())
                 .into_any_element()
@@ -933,7 +933,7 @@ impl Render for PortScanWindow {
                         .border_1()
                         .border_color(rgb_hex(palette.border))
                         .bg(rgb_hex(palette.surface))
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .child(port_label(port))
                         .child(
                             div()
@@ -991,13 +991,13 @@ impl Render for PortScanWindow {
                 ])
                 .child(
                     div()
-                        .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                         .text_color(rgb_hex(palette.text))
                         .child(title),
                 )
                 .child(
                     div()
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .text_color(rgb_hex(palette.text_muted))
                         .child(body),
                 );
@@ -1011,7 +1011,7 @@ impl Render for PortScanWindow {
                         .child(
                             div()
                                 .flex_none()
-                                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                 .text_color(rgb_hex(palette.text_muted))
                                 .child(t!("networktools.portScan.editor.nameLabel").to_string()),
                         )
@@ -1043,7 +1043,7 @@ impl Render for PortScanWindow {
             if let Some(error) = self.editor_error.clone() {
                 editor = editor.child(
                     div()
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .text_color(rgb_hex(palette.danger))
                         .child(error),
                 );
@@ -1144,13 +1144,13 @@ impl Render for PortScanWindow {
                     ])
                     .child(
                         div()
-                            .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                             .text_color(rgb_hex(palette.text))
                             .child(t!("networktools.portScan.all.confirmTitle").to_string()),
                     )
                     .child(
                         div()
-                            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                             .text_color(rgb_hex(palette.text_muted))
                             .child(body.to_string()),
                     )
@@ -1226,7 +1226,7 @@ pub fn open_port_scan_window_now(app: Entity<NyaTermApp>, cx: &mut App) {
     let is_open = app.read(cx).networktools.port_scan.is_open();
     if is_open {
         if let Some(handle) = app.read(cx).networktools.port_scan.window.handle() {
-            let slot: fn(&mut NyaTermApp) -> Option<&mut nyaterm_ui::ChildWindowSlot> =
+            let slot: fn(&mut NyaTermApp) -> Option<&mut zzclawterm_ui::ChildWindowSlot> =
                 |app| Some(&mut app.networktools.port_scan.window);
             activate_child_window(&app, handle, slot, cx);
         }
@@ -1246,7 +1246,7 @@ pub fn open_port_scan_window_now(app: Entity<NyaTermApp>, cx: &mut App) {
 
     let result = cx.open_window_sync(options, move |window, cx| {
         if let Some(parent) = parent {
-            nyaterm_ui::sizing::inherit_window_metrics(parent.into(), window, cx);
+            zzclawterm_ui::sizing::inherit_window_metrics(parent.into(), window, cx);
         }
         window.on_window_should_close(cx, move |_, cx| {
             close_app_2.update(cx, |app, cx| {

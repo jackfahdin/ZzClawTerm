@@ -59,7 +59,7 @@ fn cli_output(path: &Path, args: &[&str], stopping: &AtomicBool) -> Option<Strin
     let mut child = AgentChild::spawn(&mut command).ok()?;
     let stdout = child.child_mut().stdout.take()?;
     let (output_tx, output_rx) = mpsc::channel();
-    let reader = spawn_reader("nyaterm-agent-version-reader", move || {
+    let reader = spawn_reader("zzclawterm-agent-version-reader", move || {
         use std::io::Read as _;
         let mut output = String::new();
         let result = stdout

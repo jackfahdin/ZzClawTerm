@@ -463,7 +463,7 @@ mod tests {
     #[test]
     fn captured_fallback_and_late_osc_boundary_merge_the_same_prompt_anchor() {
         use crate::command_navigation::command_submission_evidence;
-        use nyaterm_core::terminal::input_tracker::TerminalInputState;
+        use zzclawterm_core::terminal::input_tracker::TerminalInputState;
         for marked_input in [false, true] {
             let mut terminal = TerminalCore::new(40, 4);
             terminal.advance(b"\x1b]133;A\x07$ ");
@@ -494,7 +494,7 @@ mod tests {
     #[test]
     fn missing_output_boundaries_do_not_reuse_a_completed_prompt() {
         use crate::command_navigation::command_submission_evidence;
-        use nyaterm_core::terminal::input_tracker::TerminalInputState;
+        use zzclawterm_core::terminal::input_tracker::TerminalInputState;
         for fallback in [false, true] {
             let mut terminal = TerminalCore::new(40, 4);
             terminal.advance(b"\x1b]133;A\x07$ \x1b]133;B\x07echo first");

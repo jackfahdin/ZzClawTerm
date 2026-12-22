@@ -48,8 +48,8 @@ pub fn terminal_font_features() -> FontFeatures {
 }
 
 fn resolve_cell_fg(
-    palette: nyaterm_ui::ThemePalette,
-    style: nyaterm_terminal::CellStyle,
+    palette: zzclawterm_ui::ThemePalette,
+    style: zzclawterm_terminal::CellStyle,
     bold_default_foreground: bool,
 ) -> u32 {
     if style.reverse {
@@ -75,8 +75,8 @@ fn resolve_cell_fg(
 }
 
 fn resolve_cell_bg(
-    palette: nyaterm_ui::ThemePalette,
-    style: nyaterm_terminal::CellStyle,
+    palette: zzclawterm_ui::ThemePalette,
+    style: zzclawterm_terminal::CellStyle,
     bold_default_foreground: bool,
 ) -> Option<u32> {
     if style.reverse {
@@ -84,7 +84,7 @@ fn resolve_cell_bg(
         // foreground setting, before moving that color to the background.
         return Some(resolve_cell_fg(
             palette,
-            nyaterm_terminal::CellStyle {
+            zzclawterm_terminal::CellStyle {
                 reverse: false,
                 ..style
             },

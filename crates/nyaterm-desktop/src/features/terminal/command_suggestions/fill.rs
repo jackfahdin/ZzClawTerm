@@ -5,10 +5,10 @@ use crate::features::NyaTermApp;
 use crate::features::terminal::editing_payload::shell_edit_payload_with_backend;
 use crate::features::terminal::editing_state::{SnapshotEvidence, SuggestionFillRequest};
 use gpui::Context;
-use nyaterm_core::completion::fill::SuggestionFillRejection;
-use nyaterm_core::completion::fill::{SuggestionFill, plan_suggestion_fill};
-use nyaterm_core::completion::types::{CompletionFillPolicy, CompletionMode};
-use nyaterm_core::terminal::editing::{EDIT_CONFIRMATION_TIMEOUT, EditIntent, plan_edit};
+use zzclawterm_core::completion::fill::SuggestionFillRejection;
+use zzclawterm_core::completion::fill::{SuggestionFill, plan_suggestion_fill};
+use zzclawterm_core::completion::types::{CompletionFillPolicy, CompletionMode};
+use zzclawterm_core::terminal::editing::{EDIT_CONFIRMATION_TIMEOUT, EditIntent, plan_edit};
 use std::time::Instant;
 
 #[derive(Debug, PartialEq, Eq)]
@@ -221,7 +221,7 @@ impl NyaTermApp {
 #[cfg(test)]
 mod tests {
     use super::suggestion_fill_rejection_message;
-    use nyaterm_core::completion::fill::SuggestionFillRejection;
+    use zzclawterm_core::completion::fill::SuggestionFillRejection;
 
     #[test]
     fn planning_rejections_preserve_status_messages() {

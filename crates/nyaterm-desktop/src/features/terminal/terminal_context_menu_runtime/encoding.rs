@@ -1,8 +1,8 @@
 use crate::features::NyaTermApp;
 use crate::models::SessionLaunchConfig;
 use gpui::Context;
-use nyaterm_core::character_encoding::CharacterEncoding;
-use nyaterm_ui::NyaMenuItem;
+use zzclawterm_core::character_encoding::CharacterEncoding;
+use zzclawterm_ui::NyaMenuItem;
 use rust_i18n::t;
 
 impl NyaTermApp {
@@ -69,12 +69,12 @@ mod tests {
     use crate::models::SessionLaunchConfig;
     use crate::test_support::TestConfigDir;
     use gpui::TestAppContext;
-    use nyaterm_core::character_encoding::CharacterEncoding;
-    use nyaterm_core::models::settings::action_layout::{ActionSurface, LayoutEdit};
+    use zzclawterm_core::character_encoding::CharacterEncoding;
+    use zzclawterm_core::models::settings::action_layout::{ActionSurface, LayoutEdit};
 
     #[test]
     fn encoding_menu_shows_current_charset_and_obeys_optional_group_layout() {
-        let root = TestConfigDir::new("nyaterm-encoding-menu");
+        let root = TestConfigDir::new("zzclawterm-encoding-menu");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "clicked");
@@ -131,14 +131,14 @@ mod tests {
 
     #[test]
     fn fixed_utf8_and_file_sessions_do_not_offer_encoding_changes() {
-        let root = TestConfigDir::new("nyaterm-encoding-fixed");
+        let root = TestConfigDir::new("zzclawterm-encoding-fixed");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "fixed");
         app.update(&mut cx, |app, cx| {
             app.session.metadata_mut("fixed").unwrap().launch_config =
-                SessionLaunchConfig::Mosh(Box::new(nyaterm_transport::mosh::MoshSessionConfig {
-                    ssh: nyaterm_transport::SshSessionConfig::default(),
+                SessionLaunchConfig::Mosh(Box::new(zzclawterm_transport::mosh::MoshSessionConfig {
+                    ssh: zzclawterm_transport::SshSessionConfig::default(),
                     settings: Default::default(),
                 }));
             assert!(!app.terminal_supports_encoding_change("fixed"));
@@ -149,8 +149,8 @@ mod tests {
             assert_eq!(entries[0].test_label(), "UTF-8");
             assert!(entries[0].test_checked());
             let metadata = app.session.metadata_mut("fixed").unwrap();
-            let config = nyaterm_transport::SshSessionConfig {
-                runtime_mode: nyaterm_core::models::ssh_runtime::SshRuntimeMode::Sftp,
+            let config = zzclawterm_transport::SshSessionConfig {
+                runtime_mode: zzclawterm_core::models::ssh_runtime::SshRuntimeMode::Sftp,
                 ..Default::default()
             };
             metadata.ssh_config = Some(config.clone());

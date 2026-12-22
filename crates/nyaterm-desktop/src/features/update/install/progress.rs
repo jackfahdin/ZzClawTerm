@@ -9,7 +9,7 @@ use windows_sys::Win32::UI::Controls::{
 };
 use windows_sys::Win32::UI::WindowsAndMessaging::{PostMessageW, SendMessageW};
 
-use nyaterm_updater::install::UpdateStage;
+use zzclawterm_updater::install::UpdateStage;
 
 fn stage_label(stage: UpdateStage) -> String {
     match stage {
@@ -97,7 +97,7 @@ pub(super) fn run(
         crate::i18n::apply_locale(language);
     }
     let (tx, rx) = mpsc::channel();
-    let worker = crate::thread_owner::spawn_joinable("nyaterm-update", move || {
+    let worker = crate::thread_owner::spawn_joinable("zzclawterm-update", move || {
         let mut report = |stage| {
             let _ = tx.send(Event::Stage(stage));
         };

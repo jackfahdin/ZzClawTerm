@@ -8,12 +8,12 @@ use crate::models::{
     TransferJobStatus,
 };
 use gpui::Context;
-use nyaterm_files::file_browser::{
+use zzclawterm_files::file_browser::{
     FileBrowserService, file_browser_join, file_browser_name, file_browser_parent,
 };
-use nyaterm_files::remote_file::FileCopyRequest;
-use nyaterm_files::sftp::{RemoteFilePath, SftpFileEntry, SftpTransferControl};
-use nyaterm_files::sftp_transfer_types::{
+use zzclawterm_files::remote_file::FileCopyRequest;
+use zzclawterm_files::sftp::{RemoteFilePath, SftpFileEntry, SftpTransferControl};
+use zzclawterm_files::sftp_transfer_types::{
     SftpDuplicatePolicy, SftpDuplicateResolver, SftpPathTransferOptions, SftpTransferSummary,
 };
 use rust_i18n::t;
@@ -283,7 +283,7 @@ struct SendToRequest {
 /// mixed backends stage through a local temp directory.
 fn run_send_to(
     request: SendToRequest,
-    progress: impl FnMut(nyaterm_files::sftp_transfer_types::SftpTransferProgress) + Send + 'static,
+    progress: impl FnMut(zzclawterm_files::sftp_transfer_types::SftpTransferProgress) + Send + 'static,
 ) -> Result<TransferJobOutput, String> {
     let SendToRequest {
         source_service,
@@ -314,14 +314,14 @@ fn run_send_to(
 
     let options = if matches!(
         source_service,
-        nyaterm_files::file_browser::FileBrowserService::Ftp(_)
+        zzclawterm_files::file_browser::FileBrowserService::Ftp(_)
     ) || matches!(
         target_service,
-        nyaterm_files::file_browser::FileBrowserService::Ftp(_)
+        zzclawterm_files::file_browser::FileBrowserService::Ftp(_)
     ) {
         options.with_ftp_capabilities(matches!(
             target_service,
-            nyaterm_files::file_browser::FileBrowserService::Ftp(_)
+            zzclawterm_files::file_browser::FileBrowserService::Ftp(_)
         ))
     } else {
         options
@@ -372,9 +372,9 @@ fn run_send_to(
 mod tests {
     use super::{SendToRequest, TransferSendToTarget, distinguish_targets, run_send_to};
     use crate::models::TransferJobOutput;
-    use nyaterm_files::file_browser::FileBrowserService;
-    use nyaterm_files::sftp::{RemoteFilePath, SftpTransferControl};
-    use nyaterm_files::sftp_transfer_types::SftpPathTransferOptions;
+    use zzclawterm_files::file_browser::FileBrowserService;
+    use zzclawterm_files::sftp::{RemoteFilePath, SftpTransferControl};
+    use zzclawterm_files::sftp_transfer_types::SftpPathTransferOptions;
     use std::sync::{Arc, Mutex};
 
     #[test]
@@ -424,9 +424,9 @@ mod tests {
 
     #[test]
     fn send_to_skip_preserves_existing_file_and_returns_skipped_summary() {
-        use nyaterm_files::sftp_transfer_types::{SftpDuplicatePolicy, SftpTransferOptions};
+        use zzclawterm_files::sftp_transfer_types::{SftpDuplicatePolicy, SftpTransferOptions};
 
-        let root = nyaterm_core::test_support::TestTempDir::new("nyaterm-send-skip");
+        let root = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-send-skip");
         std::fs::create_dir_all(root.path()).unwrap();
         let source = root.join("source");
         let target = root.join("target");
@@ -456,7 +456,7 @@ mod tests {
 
     #[test]
     fn send_to_reports_partial_progress_and_keeps_the_content_size_in_its_output() {
-        let root = nyaterm_core::test_support::TestTempDir::new("nyaterm-send-progress");
+        let root = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-send-progress");
         std::fs::create_dir_all(root.path()).unwrap();
         let source = root.join("source");
         let target = root.join("target");

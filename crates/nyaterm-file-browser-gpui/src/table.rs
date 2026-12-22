@@ -1,8 +1,8 @@
 use crate::formatting::{format_browser_file_size, format_permissions_octal, format_sftp_modified};
 use gpui::{AnyElement, IntoElement, SharedString, div, prelude::*};
-use nyaterm_files::{file_browser::listing::FileBrowserSortColumn, sftp::SftpFileEntry};
-use nyaterm_ui::icons::transfer_entry_icon;
-use nyaterm_ui::{NyaTooltip, ThemePalette};
+use zzclawterm_files::{file_browser::listing::FileBrowserSortColumn, sftp::SftpFileEntry};
+use zzclawterm_ui::icons::transfer_entry_icon;
+use zzclawterm_ui::{NyaTooltip, ThemePalette};
 pub fn entry_cells(
     palette: ThemePalette,
     pane_id: &str,
@@ -37,12 +37,12 @@ pub fn entry_cells(
             .flex()
             .items_center()
             .px_2()
-            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
             .overflow_hidden();
         if column == FileBrowserSortColumn::Name {
             let tooltip = entry.name.clone();
             cell = cell
-                .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+                .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                 .gap_2()
                 .child(transfer_entry_icon(
                     palette,
@@ -75,7 +75,7 @@ pub fn entry_cells(
                 column,
                 FileBrowserSortColumn::Modified | FileBrowserSortColumn::Permissions
             ) {
-                cell = cell.font_family(nyaterm_ui::presentation::gpui_code_font_family());
+                cell = cell.font_family(zzclawterm_ui::presentation::gpui_code_font_family());
             }
             cell = cell.child(div().min_w_0().truncate().child(text));
         }

@@ -2,8 +2,8 @@ use gpui::{
     App, AppContext as _, Context, Entity, FocusHandle, Focusable, IntoElement, Render,
     Subscription, Window, div,
 };
-use nyaterm_ui::document_snapshot::NyaDocumentSnapshot;
-use nyaterm_ui::{NyaDocumentEditorEvent, NyaDocumentEditorState};
+use zzclawterm_ui::document_snapshot::NyaDocumentSnapshot;
+use zzclawterm_ui::{NyaDocumentEditorEvent, NyaDocumentEditorState};
 
 use crate::features::NyaTermApp;
 use crate::models::{TransferEditorField, TransferEditorState};
@@ -171,7 +171,7 @@ impl Render for RemoteTextEditor {
         });
         let save_app = self.app.clone();
         let tab_id = self.tab_id.clone();
-        nyaterm_file_browser_gpui::editor::editor_surface(
+        zzclawterm_file_browser_gpui::editor::editor_surface(
             &self.document,
             font,
             font_size,
@@ -185,7 +185,7 @@ impl Render for RemoteTextEditor {
 }
 
 fn language_for_path(path: &str) -> &'static str {
-    nyaterm_core::document_language::document_language_for_path(path)
+    zzclawterm_core::document_language::document_language_for_path(path)
         .map_or("plain", |language| language.id)
 }
 

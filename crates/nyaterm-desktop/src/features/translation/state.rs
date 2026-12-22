@@ -8,7 +8,7 @@ use futures::channel::mpsc::{UnboundedReceiver, UnboundedSender, unbounded};
 
 use rust_i18n::t;
 
-use nyaterm_core::{TranslateResult, TranslationSettings};
+use zzclawterm_core::{TranslateResult, TranslationSettings};
 
 use crate::models::{TranslateInputField, TranslationDialogState, TranslationSecretDraft};
 
@@ -397,7 +397,7 @@ impl TranslationFeatureState {
 
 #[cfg(test)]
 mod tests {
-    use nyaterm_core::{TranslateResult, TranslationSettings};
+    use zzclawterm_core::{TranslateResult, TranslationSettings};
 
     use crate::models::TranslateInputField;
 

@@ -1,5 +1,5 @@
 use genai::chat::{ContentPart, MessageContent, Usage};
-use nyaterm_core::ai::{
+use zzclawterm_core::ai::{
     AiChatCompletion, AiToolCall,
     completion::{
         AiAssistantTurn, AiContentPart, AiProviderDiagnosticCode, AiProviderError,
@@ -125,10 +125,10 @@ pub(super) fn provider_items(session: &AiProviderSession, data: &Value) -> Vec<V
         data.get("output")
     } else {
         match session.protocol {
-            nyaterm_core::ai::AiProviderApiProtocol::Gemini => {
+            zzclawterm_core::ai::AiProviderApiProtocol::Gemini => {
                 data.pointer("/candidates/0/content/parts")
             }
-            nyaterm_core::ai::AiProviderApiProtocol::Anthropic => data.get("content"),
+            zzclawterm_core::ai::AiProviderApiProtocol::Anthropic => data.get("content"),
             _ => None,
         }
     };

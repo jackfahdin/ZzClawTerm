@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 
-use nyaterm_core::terminal::connection_input::parse_shell_args;
-use nyaterm_core::terminal::windows_terminal::{
+use zzclawterm_core::terminal::connection_input::parse_shell_args;
+use zzclawterm_core::terminal::windows_terminal::{
     default_profile_commandline, is_windows_terminal_alias,
 };
 
@@ -167,7 +167,7 @@ fn windows_system_dirs() -> Vec<PathBuf> {
 mod tests {
     use std::path::Path;
 
-    use nyaterm_core::terminal::windows_terminal::is_windows_terminal_alias;
+    use zzclawterm_core::terminal::windows_terminal::is_windows_terminal_alias;
     use serde_json::json;
 
     use crate::SessionManager;
@@ -316,9 +316,9 @@ mod tests {
 
     #[test]
     fn missing_resolved_program_is_retained_for_normal_spawn_error() {
-        let shell = shell_from_commandline(r"C:\nyaterm-missing-shell\shell.exe -NoLogo", &[])
+        let shell = shell_from_commandline(r"C:\zzclawterm-missing-shell\shell.exe -NoLogo", &[])
             .expect("syntactically valid shell");
-        assert_eq!(shell.program, r"C:\nyaterm-missing-shell\shell.exe");
+        assert_eq!(shell.program, r"C:\zzclawterm-missing-shell\shell.exe");
         assert_eq!(shell.args, ["-NoLogo"]);
         let manager = SessionManager::new();
         let result = manager.create_local_session_with_shell(LocalSessionConfig::default(), shell);
@@ -349,10 +349,10 @@ mod tests {
         manager.resize(&session.id, 100, 30).unwrap();
         // The expected output does not occur verbatim in the echoed command.
         let marker = uuid::Uuid::new_v4().simple().to_string();
-        let expected = format!("nyaterm-wt-{marker}");
+        let expected = format!("zzclawterm-wt-{marker}");
         let input =
-            format!("set \"NYATERM_WT_TEST={marker}\"\recho nyaterm-wt-%NYATERM_WT_TEST%\r");
-        let mut terminal = nyaterm_terminal::TerminalCore::new(100, 30);
+            format!("set \"NYATERM_WT_TEST={marker}\"\recho zzclawterm-wt-%NYATERM_WT_TEST%\r");
+        let mut terminal = zzclawterm_terminal::TerminalCore::new(100, 30);
         let mut sent_input = false;
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
         while std::time::Instant::now() < deadline {

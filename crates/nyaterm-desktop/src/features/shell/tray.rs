@@ -166,7 +166,7 @@ fn native_entry(entry: &TrayEntry) -> Result<Box<dyn IsMenuItem>, String> {
             None,
         )),
         TrayEntry::Info { id, label } => Box::new(MenuItem::with_id(
-            format!("nyaterm::tray::info::{id}"),
+            format!("zzclawterm::tray::info::{id}"),
             escape_menu_text(label),
             false,
             None,
@@ -174,7 +174,7 @@ fn native_entry(entry: &TrayEntry) -> Result<Box<dyn IsMenuItem>, String> {
         TrayEntry::Separator => Box::new(PredefinedMenuItem::separator()),
         TrayEntry::Submenu { id, label, entries } => {
             let submenu = Submenu::with_id(
-                format!("nyaterm::tray::submenu::{id}"),
+                format!("zzclawterm::tray::submenu::{id}"),
                 escape_menu_text(label),
                 true,
             );
@@ -216,8 +216,8 @@ fn build_tray(
     let icon =
         tray_icon::Icon::from_rgba(pixels, width, height).map_err(|error| error.to_string())?;
     let builder = TrayIconBuilder::new()
-        .with_id(nyaterm_core::app_identity::AppFlavor::current().desktop_id())
-        .with_tooltip(nyaterm_core::app_identity::AppFlavor::current().display_name())
+        .with_id(zzclawterm_core::app_identity::AppFlavor::current().desktop_id())
+        .with_tooltip(zzclawterm_core::app_identity::AppFlavor::current().display_name())
         .with_icon(icon)
         .with_menu(Box::new(menu(snapshot)?))
         .with_menu_on_left_click(false);
@@ -311,7 +311,7 @@ impl NyaTermApp {
                 if !self.minimize_to_system_tray(window, cx) {
                     self.notify_operation(
                         "tray-unavailable",
-                        nyaterm_ui::notification::NyaNotificationKind::Warning,
+                        zzclawterm_ui::notification::NyaNotificationKind::Warning,
                         rust_i18n::t!("tray.unavailable").to_string(),
                         cx,
                     );
@@ -457,7 +457,7 @@ fn linux_tray(
     // At most one outstanding update, acknowledged on the GPUI thread.
     let (updates, mut rx) = futures::channel::mpsc::unbounded::<TrayUpdate>();
     let (installed_tx, installed) = std::sync::mpsc::channel();
-    let worker = crate::thread_owner::spawn_joinable("nyaterm-tray", move || {
+    let worker = crate::thread_owner::spawn_joinable("zzclawterm-tray", move || {
         let initialized = gtk::init()
             .map_err(|error| error.to_string())
             .and_then(|_| build_tray(&snapshot, pixels, width, height));
@@ -517,7 +517,7 @@ impl Drop for SystemTray {
 #[cfg(test)]
 mod tests {
     use gpui::{AppContext as _, TestAppContext};
-    use nyaterm_core::uuid;
+    use zzclawterm_core::uuid;
 
     use crate::features::test_support::app_with_visible_local_session;
     use crate::models::{NavItem, PanelOpenMode, PanelSide};
@@ -608,7 +608,7 @@ mod tests {
     fn tray_changes_for_new_names_but_not_repeated_titles() {
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
-        let root = std::env::temp_dir().join(format!("nyaterm-tray-titles-{}", uuid()));
+        let root = std::env::temp_dir().join(format!("zzclawterm-tray-titles-{}", uuid()));
         let app = app_with_visible_local_session(&mut cx, &root, "session");
         cx.update_entity(&app, |app, _| {
             let original = app.tray_change_key();
@@ -628,7 +628,7 @@ mod tests {
     fn opening_tray_panels_repeatedly_keeps_them_visible_in_each_layout() {
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
-        let root = std::env::temp_dir().join(format!("nyaterm-tray-panels-{}", uuid()));
+        let root = std::env::temp_dir().join(format!("zzclawterm-tray-panels-{}", uuid()));
         let app = app_with_visible_local_session(&mut cx, &root, "session");
         cx.update_entity(&app, |app, cx| {
             for multi_open in [false, true] {
@@ -657,7 +657,7 @@ mod tests {
     fn native_menu_contains_checked_items_submenus_and_disabled_status_rows() {
         use super::menu;
         use super::model::{TraySession, TraySnapshot, TraySyncState};
-        use nyaterm_transport::SessionKind;
+        use zzclawterm_transport::SessionKind;
 
         let snapshot = TraySnapshot::new(
             vec![TraySession {

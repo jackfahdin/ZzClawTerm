@@ -5,9 +5,9 @@ use rust_i18n::t;
 use std::borrow::Cow;
 
 use gpui::{Context, IntoElement, KeyDownEvent, div, prelude::*, rgb};
-use nyaterm_core::models::credentials::CredentialAuthSource;
-use nyaterm_core::validate_prompt_regex;
-use nyaterm_ui::NyaSelectOption;
+use zzclawterm_core::models::credentials::CredentialAuthSource;
+use zzclawterm_core::validate_prompt_regex;
+use zzclawterm_ui::NyaSelectOption;
 
 use crate::features::{NyaTermApp, text_inputs::TextInputSetup};
 use crate::models::SecurityCredentialEditorState;
@@ -62,7 +62,7 @@ impl NyaTermApp {
                     TextInputSetup {
                         placeholder: password_placeholder.into(),
                         masked: true,
-                        kind: nyaterm_ui::NyaInputKind::NewPassword,
+                        kind: zzclawterm_ui::NyaInputKind::NewPassword,
                         multi_line: false,
                         submit_on_enter: false,
                         code: false,
@@ -88,7 +88,7 @@ impl NyaTermApp {
                     .gap_2()
                     .child(div().flex_1().child(t!("credentialManager.enabled")))
                     .child(
-                        nyaterm_ui::NyaSwitch::new("security-cred-enabled")
+                        zzclawterm_ui::NyaSwitch::new("security-cred-enabled")
                             .checked(editor.enabled)
                             .disabled(self.security.editor_busy())
                             .tooltip(t!("credentialManager.enabled"))
@@ -125,7 +125,7 @@ impl NyaTermApp {
             .when(!username_regex_valid, |this| {
                 this.child(
                     div()
-                        .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                         .text_color(rgb(palette.danger))
                         .child(t!("credentialManager.invalidRegex")),
                 )
@@ -141,7 +141,7 @@ impl NyaTermApp {
             .when(!password_regex_valid, |this| {
                 this.child(
                     div()
-                        .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                         .text_color(rgb(palette.danger))
                         .child(t!("credentialManager.invalidRegex")),
                 )
@@ -149,7 +149,7 @@ impl NyaTermApp {
             .when_some(editor.error.clone(), |this, error| {
                 this.child(
                     div()
-                        .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                         .text_color(rgb(palette.danger))
                         .child(error),
                 )

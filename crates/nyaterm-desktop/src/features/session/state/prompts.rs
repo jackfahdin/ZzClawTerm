@@ -46,7 +46,7 @@ pub(in crate::features) struct PromptInputTarget {
     pub id: String,
     pub seed: String,
     pub echo: bool,
-    pub kind: nyaterm_ui::NyaInputKind,
+    pub kind: zzclawterm_ui::NyaInputKind,
 }
 
 impl SessionPromptState {
@@ -253,7 +253,7 @@ impl SessionPromptState {
         // application-wide hardware lease, or its PIN prompt.
         if self.active_agent_prompt.as_ref().is_some_and(|request| {
             request.snapshot().prompt.phase
-                == nyaterm_transport::SshAgentPromptPhase::SecurityKeyQueued
+                == zzclawterm_transport::SshAgentPromptPhase::SecurityKeyQueued
         }) && (self.agent_prompts.has_ready() || self.credential_prompts.has_pending())
         {
             if let Some(request) = self.active_agent_prompt.take() {
@@ -352,9 +352,9 @@ impl SessionPromptState {
             seed: state.responses[index].clone(),
             echo: state.request.prompts[index].echo,
             kind: if index == 0 && state.request.otp_id.is_some() {
-                nyaterm_ui::NyaInputKind::OneTimeCode
+                zzclawterm_ui::NyaInputKind::OneTimeCode
             } else {
-                nyaterm_ui::NyaInputKind::Secret
+                zzclawterm_ui::NyaInputKind::Secret
             },
         })
     }
@@ -428,10 +428,10 @@ impl SessionPromptState {
                 seed: state.value.clone(),
                 echo: state.prompt.echo,
                 kind: match state.prompt.kind {
-                    nyaterm_transport::SshCredentialPromptKind::Password => {
-                        nyaterm_ui::NyaInputKind::Password
+                    zzclawterm_transport::SshCredentialPromptKind::Password => {
+                        zzclawterm_ui::NyaInputKind::Password
                     }
-                    _ => nyaterm_ui::NyaInputKind::Secret,
+                    _ => zzclawterm_ui::NyaInputKind::Secret,
                 },
             });
         }
@@ -443,9 +443,9 @@ impl SessionPromptState {
             seed: state.responses[index].clone(),
             echo: state.request.prompts[index].echo,
             kind: if index == 0 && state.request.otp_id.is_some() {
-                nyaterm_ui::NyaInputKind::OneTimeCode
+                zzclawterm_ui::NyaInputKind::OneTimeCode
             } else {
-                nyaterm_ui::NyaInputKind::Secret
+                zzclawterm_ui::NyaInputKind::Secret
             },
         })
     }
@@ -470,7 +470,7 @@ impl SessionPromptState {
             {
                 if let Some(state) = self.active_credential_prompt.as_mut()
                     && state.prompt.kind
-                        == nyaterm_transport::SshCredentialPromptKind::SecurityKeyPin
+                        == zzclawterm_transport::SshCredentialPromptKind::SecurityKeyPin
                 {
                     zeroize::Zeroize::zeroize(&mut state.value);
                 }

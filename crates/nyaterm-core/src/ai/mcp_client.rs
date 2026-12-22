@@ -102,7 +102,7 @@ pub fn client_config(
                 McpClient::OpenCode => json!({"type":"local", "command":[command], "enabled":true}),
                 McpClient::VsCode => json!({"type":"stdio", "command":command,"args":[]}),
                 McpClient::CherryStudio => {
-                    json!({"type":"stdio", "name":"nyaterm", "command":command,"args":[]})
+                    json!({"type":"stdio", "name":"zzclawterm", "command":command,"args":[]})
                 }
                 _ => json!({"command":command,"args":[]}),
             }
@@ -123,14 +123,14 @@ pub fn client_config(
                     json!({"type":"remote","url":url,"headers":headers,"enabled":true,"oauth":false})
                 }
                 McpClient::CherryStudio => {
-                    json!({"type":"streamableHttp","name":"nyaterm","baseUrl":url,"headers":headers})
+                    json!({"type":"streamableHttp","name":"zzclawterm","baseUrl":url,"headers":headers})
                 }
                 _ => json!({"url":url,"headers":headers}),
             }
         }
     };
     if *client == McpClient::Codex {
-        return toml::to_string_pretty(&json!({"mcp_servers":{"nyaterm":server}}))
+        return toml::to_string_pretty(&json!({"mcp_servers":{"zzclawterm":server}}))
             .map_err(|_| "Cannot format MCP configuration");
     }
     let root = match client {
@@ -139,7 +139,7 @@ pub fn client_config(
         _ => "mcpServers",
     };
     if *client != McpClient::Generic {
-        server = json!({root:{"nyaterm":server}});
+        server = json!({root:{"zzclawterm":server}});
     }
     serde_json::to_string_pretty(&server).map_err(|_| "Cannot format MCP configuration")
 }
@@ -177,8 +177,8 @@ mod tests {
     fn every_client_export_round_trips_paths_and_http_credentials() {
         for client in McpClient::SUPPORTED {
             for path in [
-                r#"C:\Users\猫 name\"quoted"\nyaterm-mcp.exe"#,
-                "/tmp/猫 name/nyaterm-mcp",
+                r#"C:\Users\猫 name\"quoted"\zzclawterm-mcp.exe"#,
+                "/tmp/猫 name/zzclawterm-mcp",
             ] {
                 let config = client_config(&client, ConfigTransport::Stdio { command: path });
                 if client == McpClient::Generic {
@@ -189,7 +189,7 @@ mod tests {
                 if client == McpClient::Codex {
                     let doc: toml::Value = toml::from_str(&config).unwrap();
                     assert_eq!(
-                        doc["mcp_servers"]["nyaterm"]["command"].as_str(),
+                        doc["mcp_servers"]["zzclawterm"]["command"].as_str(),
                         Some(path)
                     );
                 } else {
@@ -199,7 +199,7 @@ mod tests {
                         McpClient::OpenCode => "mcp",
                         _ => "mcpServers",
                     };
-                    let command = &doc[root]["nyaterm"]["command"];
+                    let command = &doc[root]["zzclawterm"]["command"];
                     assert_eq!(
                         if client == McpClient::OpenCode {
                             &command[0]
@@ -221,16 +221,16 @@ mod tests {
             if client == McpClient::Codex {
                 let doc: toml::Value = toml::from_str(&config).unwrap();
                 assert_eq!(
-                    doc["mcp_servers"]["nyaterm"]["http_headers"]["Authorization"].as_str(),
+                    doc["mcp_servers"]["zzclawterm"]["http_headers"]["Authorization"].as_str(),
                     Some("Bearer fixture\"猫\\token")
                 );
             } else {
                 let doc: Value = serde_json::from_str(&config).unwrap();
                 let server = match client {
                     McpClient::Generic => &doc,
-                    McpClient::VsCode => &doc["servers"]["nyaterm"],
-                    McpClient::OpenCode => &doc["mcp"]["nyaterm"],
-                    _ => &doc["mcpServers"]["nyaterm"],
+                    McpClient::VsCode => &doc["servers"]["zzclawterm"],
+                    McpClient::OpenCode => &doc["mcp"]["zzclawterm"],
+                    _ => &doc["mcpServers"]["zzclawterm"],
                 };
                 let url_key = match client {
                     McpClient::Windsurf => "serverUrl",

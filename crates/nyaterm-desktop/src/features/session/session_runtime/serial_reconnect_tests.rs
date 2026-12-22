@@ -6,8 +6,8 @@ use std::sync::mpsc;
 use std::time::Duration;
 
 use gpui::{Entity, TestAppContext};
-use nyaterm_transport::{SerialSessionConfig, TelnetSessionConfig};
-use nyaterm_ui::NyaDialogWindowExt as _;
+use zzclawterm_transport::{SerialSessionConfig, TelnetSessionConfig};
+use zzclawterm_ui::NyaDialogWindowExt as _;
 
 use super::serial_prompt_tests::{fail_serial_reconnect, hosted, prepare_serial_reconnect};
 use crate::features::NyaTermApp;
@@ -19,7 +19,7 @@ use crate::test_support::{TestAppCleanup, TestConfigDir};
 
 #[test]
 fn serial_reconnect_tries_custom_paths_while_device_discovery_is_blocked() {
-    let root = TestConfigDir::new("nyaterm-serial-reconnect-during-discovery");
+    let root = TestConfigDir::new("zzclawterm-serial-reconnect-during-discovery");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
@@ -46,7 +46,7 @@ fn serial_reconnect_tries_custom_paths_while_device_discovery_is_blocked() {
             else {
                 panic!("serial");
             };
-            config.port_name = "/dev/serial/by-id/nyaterm-test-missing-device".into();
+            config.port_name = "/dev/serial/by-id/zzclawterm-test-missing-device".into();
             config.data_bits = 7;
             config.parity = "even".into();
             config.stop_bits = "2".into();
@@ -69,7 +69,7 @@ fn serial_reconnect_tries_custom_paths_while_device_discovery_is_blocked() {
 
 #[test]
 fn temporary_serial_reconnect_keeps_a_new_selection_and_framing_after_failure() {
-    let root = TestConfigDir::new("nyaterm-temporary-serial-reconnect-selection");
+    let root = TestConfigDir::new("zzclawterm-temporary-serial-reconnect-selection");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
@@ -85,7 +85,7 @@ fn temporary_serial_reconnect_keeps_a_new_selection_and_framing_after_failure() 
             config.data_bits = 7;
             config.parity = "even".into();
             app.open_serial_reconnect_prompt("existing".into(), cx);
-            app.apply_serial_prompt_port("/nyaterm-missing-selected-device".into(), cx);
+            app.apply_serial_prompt_port("/zzclawterm-missing-selected-device".into(), cx);
             app.apply_serial_prompt_baud_rate("38400".into(), cx);
             assert!(app.submit_serial_connect_prompt(window, cx));
             fail_serial_reconnect(app, cx);
@@ -94,7 +94,7 @@ fn temporary_serial_reconnect_keeps_a_new_selection_and_framing_after_failure() 
             let Some(SessionLaunchConfig::Serial(config)) = &pending.launch_config else {
                 panic!("serial");
             };
-            assert_eq!(config.port_name, "/nyaterm-missing-selected-device");
+            assert_eq!(config.port_name, "/zzclawterm-missing-selected-device");
             assert_eq!(config.baud_rate, 38400);
             assert_eq!(config.data_bits, 7);
             assert_eq!(config.parity, "even");
@@ -107,7 +107,7 @@ fn temporary_serial_reconnect_keeps_a_new_selection_and_framing_after_failure() 
 #[test]
 fn serial_reconnect_failure_does_not_open_a_picker_for_an_inactive_or_closed_session() {
     for close in [false, true] {
-        let root = TestConfigDir::new("nyaterm-serial-reconnect-stale-picker");
+        let root = TestConfigDir::new("zzclawterm-serial-reconnect-stale-picker");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
@@ -139,7 +139,7 @@ fn serial_reconnect_failure_does_not_open_a_picker_for_an_inactive_or_closed_ses
 
 #[test]
 fn serial_reconnect_picker_revalidates_a_saved_source_before_submitting() {
-    let root = TestConfigDir::new("nyaterm-serial-reconnect-picker-source-changed");
+    let root = TestConfigDir::new("zzclawterm-serial-reconnect-picker-source-changed");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
@@ -176,7 +176,7 @@ fn loopback_serial_backend(
     app.update(cx, |app, _| {
         let mut metadata = app.session.metadata("existing").unwrap().clone();
         metadata.launch_config = SessionLaunchConfig::Serial(SerialSessionConfig {
-            port_name: "/nyaterm-test-missing-serial-device".into(),
+            port_name: "/zzclawterm-test-missing-serial-device".into(),
             ..Default::default()
         });
         metadata.source_connection_id = None;
@@ -213,7 +213,7 @@ fn assert_next_byte(peer: &mut TcpStream, expected: u8) {
 
 #[test]
 fn opted_in_serial_reconnect_wake_is_delayed_once_and_never_broadcast() {
-    let root = TestConfigDir::new("nyaterm-serial-wake-exact-bytes");
+    let root = TestConfigDir::new("zzclawterm-serial-wake-exact-bytes");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
@@ -246,7 +246,7 @@ fn serial_reconnect_wake_is_cancelled_by_all_user_and_script_input_paths() {
         "literal",
         "automated",
     ] {
-        let root = TestConfigDir::new("nyaterm-serial-wake-competing-input");
+        let root = TestConfigDir::new("zzclawterm-serial-wake-competing-input");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
@@ -284,7 +284,7 @@ fn serial_reconnect_wake_rechecks_settings_and_session_lifetime() {
         "nonserial",
         "reconnect",
     ] {
-        let root = TestConfigDir::new("nyaterm-serial-wake-invalidated");
+        let root = TestConfigDir::new("zzclawterm-serial-wake-invalidated");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
@@ -323,7 +323,7 @@ fn serial_reconnect_wake_rechecks_settings_and_session_lifetime() {
 
 #[test]
 fn first_serial_connect_does_not_send_a_reconnect_wake() {
-    let root = TestConfigDir::new("nyaterm-serial-first-connect-no-wake");
+    let root = TestConfigDir::new("zzclawterm-serial-first-connect-no-wake");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
@@ -356,13 +356,13 @@ fn first_serial_connect_does_not_send_a_reconnect_wake() {
             .into_iter()
             .find(|info| info.id == id)
             .unwrap();
-        info.kind = nyaterm_transport::SessionKind::Serial;
+        info.kind = zzclawterm_transport::SessionKind::Serial;
         let now = std::time::Instant::now();
         app.apply_session_start_event(
             SessionStartResult {
                 request_id,
                 connection_name: "Board".into(),
-                kind: nyaterm_transport::SessionKind::Serial,
+                kind: zzclawterm_transport::SessionKind::Serial,
                 worker_started_at: now,
                 worker_finished_at: now,
                 result: Ok(SessionStartSuccess {
@@ -385,7 +385,7 @@ fn first_serial_connect_does_not_send_a_reconnect_wake() {
 #[test]
 fn serial_reconnect_wakes_only_after_an_accepted_history_handoff() {
     for (accepted, enabled) in [(true, true), (false, true), (true, false)] {
-        let root = TestConfigDir::new("nyaterm-serial-reconnect-history-handoff-wake");
+        let root = TestConfigDir::new("zzclawterm-serial-reconnect-history-handoff-wake");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
@@ -401,7 +401,7 @@ fn serial_reconnect_wakes_only_after_an_accepted_history_handoff() {
                 app.reconnect_session_with_serial_selection(
                     "existing".into(),
                     Some(crate::features::session::SerialConnectSelection {
-                        port_name: "/nyaterm-missing-new-serial-device".into(),
+                        port_name: "/zzclawterm-missing-new-serial-device".into(),
                         baud_rate: 38400,
                     }),
                     window,
@@ -423,13 +423,13 @@ fn serial_reconnect_wakes_only_after_an_accepted_history_handoff() {
                     .into_iter()
                     .find(|info| info.id == id)
                     .unwrap();
-                info.kind = nyaterm_transport::SessionKind::Serial;
+                info.kind = zzclawterm_transport::SessionKind::Serial;
                 let now = std::time::Instant::now();
                 app.apply_session_start_event(
                     SessionStartResult {
                         request_id,
                         connection_name: "Board".into(),
-                        kind: nyaterm_transport::SessionKind::Serial,
+                        kind: zzclawterm_transport::SessionKind::Serial,
                         worker_started_at: now,
                         worker_finished_at: now,
                         result: Ok(SessionStartSuccess {
@@ -449,7 +449,7 @@ fn serial_reconnect_wakes_only_after_an_accepted_history_handoff() {
                         .start
                         .serial_reconnect_config("existing")
                         .unwrap();
-                    assert_eq!(config.port_name, "/nyaterm-missing-new-serial-device");
+                    assert_eq!(config.port_name, "/zzclawterm-missing-new-serial-device");
                     assert_eq!(config.baud_rate, 38400);
                 }
             });

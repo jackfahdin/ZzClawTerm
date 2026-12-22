@@ -1,17 +1,17 @@
 use rust_i18n::t;
 
 use gpui::{App, ClickEvent, IntoElement, SharedString, Window, div, prelude::*, px, rgb};
-use nyaterm_core::ai::AiCommandCard;
-use nyaterm_core::{AgentCommandExecutionMode, AiAgentKind};
-use nyaterm_ui::{NyaButton, NyaButtonVariant};
+use zzclawterm_core::ai::AiCommandCard;
+use zzclawterm_core::{AgentCommandExecutionMode, AiAgentKind};
+use zzclawterm_ui::{NyaButton, NyaButtonVariant};
 
-use nyaterm_ui::ThemePalette;
-use nyaterm_ui::presentation::compact_id;
+use zzclawterm_ui::ThemePalette;
+use zzclawterm_ui::presentation::compact_id;
 
 /// Product names of the agent runtimes; they are not translated.
 pub fn agent_kind_display_name(kind: &AiAgentKind) -> &'static str {
     match kind {
-        AiAgentKind::Nyaterm => "NyaTerm",
+        AiAgentKind::ZzClawTerm => "NyaTerm",
         AiAgentKind::Acp(_) => "ACP Agent",
         AiAgentKind::Codex => "Codex",
         AiAgentKind::ClaudeCode => "Claude Code",
@@ -99,14 +99,14 @@ pub fn ai_setup_step(
                 .flex()
                 .items_center()
                 .justify_center()
-                .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
-                .font_weight(nyaterm_ui::typography::UI_WEIGHT_HEADING)
+                .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
+                .font_weight(zzclawterm_ui::typography::UI_WEIGHT_HEADING)
                 .text_color(rgb(palette.link))
                 .child(index),
         )
         .child(
             div()
-                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .text_color(rgb(palette.text))
                 .child(label),
         )
@@ -114,7 +114,7 @@ pub fn ai_setup_step(
 
 #[cfg(test)]
 mod tests {
-    use nyaterm_core::ai::{AiCommandCard, AiTerminalTarget};
+    use zzclawterm_core::ai::{AiCommandCard, AiTerminalTarget};
 
     use super::ai_command_target_label;
 

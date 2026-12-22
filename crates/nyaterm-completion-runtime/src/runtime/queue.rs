@@ -106,7 +106,7 @@ mod tests {
     use super::{CAPACITY, QueueError, channel};
     use crate::runtime::{CompletionQuery, Request};
     use futures::channel::oneshot;
-    use nyaterm_core::completion::types::{
+    use zzclawterm_core::completion::types::{
         CompletionMode, CompletionScope, ShellCommandContext, ShellDialect,
     };
     use std::sync::Arc;

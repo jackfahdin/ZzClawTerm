@@ -309,7 +309,7 @@ pub fn default_connection_icon_for_kind(kind: &str) -> IconDef {
 
 #[cfg(test)]
 mod tests {
-    use nyaterm_core::models::sessions::SavedConnection;
+    use zzclawterm_core::models::sessions::SavedConnection;
 
     use super::super::IconPaint;
     use super::super::aliases::CONNECTION_ICON_ALIASES;

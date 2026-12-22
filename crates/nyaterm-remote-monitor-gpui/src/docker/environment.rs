@@ -2,8 +2,8 @@ use crate::actions::{ContainerInteractionToken, RemoteMonitorAction};
 use crate::panels::RemoteMonitorPanel;
 use crate::presentation::DockerPresentationState;
 use gpui::{App, Context, IntoElement, Window, div, prelude::*, px};
-use nyaterm_remote_ops::docker::runtime::{ContainerEngine, ContainerSelection};
-use nyaterm_ui::{NyaButton, NyaTabItem, NyaTabs};
+use zzclawterm_remote_ops::docker::runtime::{ContainerEngine, ContainerSelection};
+use zzclawterm_ui::{NyaButton, NyaTabItem, NyaTabs};
 use rust_i18n::t;
 
 impl ContainerInteractionToken {
@@ -25,7 +25,7 @@ impl ContainerInteractionToken {
 pub(crate) fn environment_bar(
     state: &DockerPresentationState,
     guard: ContainerInteractionToken,
-    metrics: nyaterm_ui::sizing::UiMetrics,
+    metrics: zzclawterm_ui::sizing::UiMetrics,
     cx: &Context<RemoteMonitorPanel>,
 ) -> impl IntoElement {
     let selected = match state.selection {

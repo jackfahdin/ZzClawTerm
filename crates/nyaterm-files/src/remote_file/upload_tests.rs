@@ -6,7 +6,7 @@ use crate::sftp::SftpTransferControl;
 use crate::sftp_transfer_types::{
     SftpDuplicatePolicy, SftpPathTransferOptions, SftpTransferOptions,
 };
-use nyaterm_transport::{SshHostKey, SshHostKeyDecision, SshHostKeyVerifier, SshSessionConfig};
+use zzclawterm_transport::{SshHostKey, SshHostKeyDecision, SshHostKeyVerifier, SshSessionConfig};
 use russh::keys::ssh_key::private::{Ed25519Keypair, KeypairData};
 use russh::server::{Auth, ChannelOpenHandle, Msg, Session};
 use russh::{Channel, ChannelId};
@@ -52,7 +52,7 @@ fn ok(command: &str) -> String {
 struct RemoteDirectory(String);
 impl Drop for RemoteDirectory {
     fn drop(&mut self) {
-        assert!(self.0.starts_with("/tmp/nyaterm-upload-test-"));
+        assert!(self.0.starts_with("/tmp/zzclawterm-upload-test-"));
         ok(&format!("rm -rf -- {}", shell_quote(&self.0)));
     }
 }
@@ -175,7 +175,7 @@ async fn posix_shell_upload_preserves_metadata_through_public_entry_points() {
         }
     });
     tokio::task::spawn_blocking(move || {
-        let root = ok("mktemp -d /tmp/nyaterm-upload-test-XXXXXX");
+        let root = ok("mktemp -d /tmp/zzclawterm-upload-test-XXXXXX");
         let _cleanup = RemoteDirectory(root.clone());
         *directory.lock().unwrap() = root.clone();
         let setup = |command: &str| ok(&format!("cd {} && {command}", shell_quote(&root)));
@@ -184,7 +184,7 @@ async fn posix_shell_upload_preserves_metadata_through_public_entry_points() {
         std::fs::write(&local, b"new\0data").unwrap();
         let config = SshSessionConfig { ssh_compatibility_mode: true, host: "127.0.0.1".into(), port, username: "test".into(),
             allow_none_auth: true, host_key_verifier: Some(Arc::new(AcceptKey)), ..Default::default() };
-        let multiplex = nyaterm_transport::open_ssh_multiplex_handle(config.clone()).unwrap();
+        let multiplex = zzclawterm_transport::open_ssh_multiplex_handle(config.clone()).unwrap();
         let service = RemoteFileService::with_multiplex(config, multiplex.clone()).unwrap();
         let root_user = ok("id -u") == "0";
         for backend in [RemoteFileBackendKind::ScpNormal, RemoteFileBackendKind::ScpEnhanced] {
@@ -225,7 +225,7 @@ async fn posix_shell_upload_preserves_metadata_through_public_entry_points() {
                 assert!(service.upload_file(&local, "original").is_err(), "{failure}");
                 assert_eq!(setup("cat original"), "old");
                 assert_eq!(setup("stat -c '%u:%g:%a' original"), before);
-                assert!(setup("find . -name '*.nyaterm-upload-*' -print").is_empty());
+                assert!(setup("find . -name '*.zzclawterm-upload-*' -print").is_empty());
             }
             if root_user {
                 for failure in ["chown() { return 1; }", "chown() { return 0; }"] {

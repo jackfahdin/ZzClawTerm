@@ -106,14 +106,14 @@ mod unix_tests {
 
     #[cfg(target_os = "linux")]
     fn busy_script() -> (
-        nyaterm_core::test_support::TestTempDir,
+        zzclawterm_core::test_support::TestTempDir,
         std::path::PathBuf,
         std::fs::File,
     ) {
         use std::io::Write as _;
         use std::os::unix::fs::PermissionsExt as _;
 
-        let directory = nyaterm_core::test_support::TestTempDir::new("nyaterm-agent-busy-script");
+        let directory = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-agent-busy-script");
         std::fs::create_dir_all(directory.path()).unwrap();
         let path = directory.join("agent");
         let mut writer = std::fs::File::create(&path).unwrap();
@@ -191,7 +191,7 @@ mod tests {
     use std::sync::mpsc;
     use std::time::Duration;
 
-    use nyaterm_core::test_support::TestTempDir;
+    use zzclawterm_core::test_support::TestTempDir;
     use windows_sys::Win32::Foundation::WAIT_OBJECT_0;
     use windows_sys::Win32::System::Threading::{
         OpenProcess, PROCESS_SYNCHRONIZE, WaitForSingleObject,
@@ -201,7 +201,7 @@ mod tests {
 
     #[test]
     fn cmd_cleanup_reaps_descendants_before_waiting_for_pipe_eof() {
-        let directory = TestTempDir::new("nyaterm-agent-settings-cmd-cleanup");
+        let directory = TestTempDir::new("zzclawterm-agent-settings-cmd-cleanup");
         std::fs::create_dir_all(directory.path()).unwrap();
         let wrapper = directory.path().join("mock-codex.cmd");
         let executable = std::env::current_exe().unwrap();

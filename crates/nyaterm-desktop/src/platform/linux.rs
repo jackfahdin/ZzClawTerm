@@ -328,8 +328,8 @@ mod tests {
             assert_eq!(property.value32().unwrap().collect::<Vec<_>>(), pixels);
         }
         for (instance, class) in [
-            ("nyaterm", "NyaTerm"),
-            ("nyaterm-preview", "NyaTerm Preview"),
+            ("zzclawterm", "NyaTerm"),
+            ("zzclawterm-preview", "NyaTerm Preview"),
         ] {
             set_window_class(&window, instance, class);
             let property = connection

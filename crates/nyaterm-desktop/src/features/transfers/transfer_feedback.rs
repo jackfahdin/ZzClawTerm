@@ -2,8 +2,8 @@ use crate::features::NyaTermApp;
 use crate::features::android::labels::{file_error_message, log_file_error};
 use crate::features::transfers::FileTransferSession;
 use gpui::Context;
-use nyaterm_files::file_browser::{FileBrowserBackendKind, FileTransferEntryError};
-use nyaterm_ui::notification::NyaNotificationKind;
+use zzclawterm_files::file_browser::{FileBrowserBackendKind, FileTransferEntryError};
+use zzclawterm_ui::notification::NyaNotificationKind;
 
 impl NyaTermApp {
     pub(in crate::features) fn browser_transfer_session(
@@ -22,7 +22,7 @@ impl NyaTermApp {
             service.capabilities().ordinary_transfer,
             FileTransferEntryError::UnsupportedBackend
         );
-        if let nyaterm_files::file_browser::FileBrowserService::Adb(service) = &service {
+        if let zzclawterm_files::file_browser::FileBrowserService::Adb(service) = &service {
             anyhow::ensure!(
                 !service.control.is_cancelled(),
                 FileTransferEntryError::Unavailable

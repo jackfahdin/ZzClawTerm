@@ -116,7 +116,7 @@ pub fn document_fold_ranges(content: &str, language: &str) -> Vec<Range<usize>> 
 #[cfg(test)]
 mod tests {
     use gpui_kit::component::highlighter::{HighlightTheme, LanguageRegistry, SyntaxHighlighter};
-    use nyaterm_core::document_language::DOCUMENT_LANGUAGES;
+    use zzclawterm_core::document_language::DOCUMENT_LANGUAGES;
 
     use super::{command_highlights, document_fold_ranges};
 

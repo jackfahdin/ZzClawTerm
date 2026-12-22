@@ -8,9 +8,9 @@ use gpui::{
     Point, PointerCancelEvent, PointerCancelReason, TestAppContext, VisualTestContext, point, px,
     size,
 };
-use nyaterm_core::{AiModelConfigItem, AiModelSource, AiProviderKind};
-use nyaterm_transport::TelnetSessionConfig;
-use nyaterm_ui::{NyaDialogWindowExt as _, nya_popup_is_active};
+use zzclawterm_core::{AiModelConfigItem, AiModelSource, AiProviderKind};
+use zzclawterm_transport::TelnetSessionConfig;
+use zzclawterm_ui::{NyaDialogWindowExt as _, nya_popup_is_active};
 
 use crate::features::NyaTermApp;
 use crate::features::shell::state::NewSessionMenuAnchor;
@@ -59,7 +59,7 @@ fn window<'a>(cx: &'a mut TestAppContext, app: &Entity<NyaTermApp>) -> &'a mut V
     let app = app.clone();
     let (_, vcx) = cx.add_window_view({
         let app = app.clone();
-        move |window, cx| nyaterm_ui::nya_root(app.clone(), window, cx)
+        move |window, cx| zzclawterm_ui::nya_root(app.clone(), window, cx)
     });
     vcx.simulate_resize(size(px(1200.), px(800.)));
     draw(&app, vcx);
@@ -121,7 +121,7 @@ fn outside(cx: &mut VisualTestContext) -> Point<Pixels> {
 
 #[test]
 fn floating_panels_cover_the_bottom_divider_but_leave_its_exposed_part_draggable() {
-    let root = TestConfigDir::new("nyaterm-floating-bottom-divider");
+    let root = TestConfigDir::new("zzclawterm-floating-bottom-divider");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app(&mut cx, root.path());
@@ -174,7 +174,7 @@ fn floating_panels_cover_the_bottom_divider_but_leave_its_exposed_part_draggable
 
 #[test]
 fn floating_panel_width_drags_update_and_release_inside_the_panel() {
-    let root = TestConfigDir::new("nyaterm-floating-width-drag");
+    let root = TestConfigDir::new("zzclawterm-floating-width-drag");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app(&mut cx, root.path());
@@ -216,7 +216,7 @@ fn floating_panel_width_drags_update_and_release_inside_the_panel() {
 
 #[test]
 fn floating_panel_headers_occlude_terminal_buttons_scroll_and_coordinate_hit_tests() {
-    let root = TestConfigDir::new("nyaterm-floating-pointer-occlusion");
+    let root = TestConfigDir::new("zzclawterm-floating-pointer-occlusion");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app(&mut cx, root.path());
@@ -270,7 +270,7 @@ fn floating_panel_headers_occlude_terminal_buttons_scroll_and_coordinate_hit_tes
 
 #[test]
 fn activity_clicks_open_switch_and_close_without_dismissing_the_other_side() {
-    let root = TestConfigDir::new("nyaterm-floating-activity-clicks");
+    let root = TestConfigDir::new("zzclawterm-floating-activity-clicks");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app(&mut cx, root.path());
@@ -293,7 +293,7 @@ fn activity_clicks_open_switch_and_close_without_dismissing_the_other_side() {
 
 #[test]
 fn one_outside_click_closes_both_but_inside_either_keeps_both() {
-    let root = TestConfigDir::new("nyaterm-floating-both-clicks");
+    let root = TestConfigDir::new("zzclawterm-floating-both-clicks");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app(&mut cx, root.path());
@@ -322,7 +322,7 @@ fn one_outside_click_closes_both_but_inside_either_keeps_both() {
 
 #[test]
 fn drags_auxiliary_buttons_and_pointer_cancellation_keep_both_panels() {
-    let root = TestConfigDir::new("nyaterm-floating-pointer-lifecycle");
+    let root = TestConfigDir::new("zzclawterm-floating-pointer-lifecycle");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app(&mut cx, root.path());
@@ -370,7 +370,7 @@ fn drags_auxiliary_buttons_and_pointer_cancellation_keep_both_panels() {
 
 #[test]
 fn escape_closes_the_remaining_panel_and_focus_changes_do_not_close_panels() {
-    let root = TestConfigDir::new("nyaterm-floating-escape-focus");
+    let root = TestConfigDir::new("zzclawterm-floating-escape-focus");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app(&mut cx, root.path());
@@ -400,7 +400,7 @@ fn escape_closes_the_remaining_panel_and_focus_changes_do_not_close_panels() {
 
 #[test]
 fn terminal_input_reaches_the_backend_before_opening_and_after_escape_or_outside_click() {
-    let root = TestConfigDir::new("nyaterm-floating-terminal-input");
+    let root = TestConfigDir::new("zzclawterm-floating-terminal-input");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app(&mut cx, root.path());
@@ -454,7 +454,7 @@ fn terminal_input_reaches_the_backend_before_opening_and_after_escape_or_outside
 
 #[test]
 fn connection_popup_outside_the_panel_dismisses_before_its_parent() {
-    let root = TestConfigDir::new("nyaterm-floating-connection-popup");
+    let root = TestConfigDir::new("zzclawterm-floating-connection-popup");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app(&mut cx, root.path());
@@ -487,7 +487,7 @@ fn connection_popup_outside_the_panel_dismisses_before_its_parent() {
 
 #[test]
 fn dialog_and_ai_menu_dismissal_clicks_preserve_the_floating_panels() {
-    let root = TestConfigDir::new("nyaterm-floating-overlay-priority");
+    let root = TestConfigDir::new("zzclawterm-floating-overlay-priority");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app(&mut cx, root.path());
@@ -526,7 +526,7 @@ fn dialog_and_ai_menu_dismissal_clicks_preserve_the_floating_panels() {
 
 #[test]
 fn ai_model_choice_stays_inside_a_narrow_floating_panel_and_remains_clickable() {
-    let root = TestConfigDir::new("nyaterm-floating-narrow-ai-menu");
+    let root = TestConfigDir::new("zzclawterm-floating-narrow-ai-menu");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app(&mut cx, root.path());
@@ -569,7 +569,7 @@ fn ai_model_choice_stays_inside_a_narrow_floating_panel_and_remains_clickable() 
 
 #[test]
 fn resized_panels_use_the_rendered_bounds_and_releasing_inside_either_does_not_close() {
-    let root = TestConfigDir::new("nyaterm-floating-resized-bounds");
+    let root = TestConfigDir::new("zzclawterm-floating-resized-bounds");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app(&mut cx, root.path());
@@ -646,7 +646,7 @@ fn native_press(
 
 #[test]
 fn native_outside_press_only_dismisses_on_the_left_button_and_needs_no_release() {
-    let root = TestConfigDir::new("nyaterm-floating-native-buttons");
+    let root = TestConfigDir::new("zzclawterm-floating-native-buttons");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app(&mut cx, root.path());
@@ -678,7 +678,7 @@ fn native_outside_press_only_dismisses_on_the_left_button_and_needs_no_release()
 
 #[test]
 fn native_inside_press_keeps_either_floating_panel() {
-    let root = TestConfigDir::new("nyaterm-floating-native-inside");
+    let root = TestConfigDir::new("zzclawterm-floating-native-inside");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app(&mut cx, root.path());
@@ -697,7 +697,7 @@ fn native_inside_press_keeps_either_floating_panel() {
 
 #[test]
 fn owner_capture_takes_over_native_observation_and_waits_for_release() {
-    let root = TestConfigDir::new("nyaterm-floating-native-owner");
+    let root = TestConfigDir::new("zzclawterm-floating-native-owner");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app(&mut cx, root.path());
@@ -717,7 +717,7 @@ fn owner_capture_takes_over_native_observation_and_waits_for_release() {
 
 #[test]
 fn native_menu_dismissal_stays_blocked_when_owner_capture_follows() {
-    let root = TestConfigDir::new("nyaterm-floating-native-menu-order");
+    let root = TestConfigDir::new("zzclawterm-floating-native-menu-order");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app(&mut cx, root.path());
@@ -751,7 +751,7 @@ fn native_menu_dismissal_stays_blocked_when_owner_capture_follows() {
 
 #[test]
 fn native_outside_press_closes_docker_and_ai_menus_before_the_panels() {
-    let root = TestConfigDir::new("nyaterm-floating-native-feature-menus");
+    let root = TestConfigDir::new("zzclawterm-floating-native-feature-menus");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app(&mut cx, root.path());
@@ -788,7 +788,7 @@ fn native_outside_press_closes_docker_and_ai_menus_before_the_panels() {
 
 #[test]
 fn native_observation_preserves_component_popup_dismissal_priority() {
-    let root = TestConfigDir::new("nyaterm-floating-native-component-popup");
+    let root = TestConfigDir::new("zzclawterm-floating-native-component-popup");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app(&mut cx, root.path());
@@ -816,7 +816,7 @@ fn native_observation_preserves_component_popup_dismissal_priority() {
 
 #[test]
 fn a_dialog_opened_before_native_defer_prevents_panel_dismissal() {
-    let root = TestConfigDir::new("nyaterm-floating-native-deferred-dialog");
+    let root = TestConfigDir::new("zzclawterm-floating-native-deferred-dialog");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app(&mut cx, root.path());
@@ -852,7 +852,7 @@ fn a_dialog_opened_before_native_defer_prevents_panel_dismissal() {
 
 #[test]
 fn native_observation_does_not_close_an_activity_bar_selection() {
-    let root = TestConfigDir::new("nyaterm-floating-native-activity");
+    let root = TestConfigDir::new("zzclawterm-floating-native-activity");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app(&mut cx, root.path());
@@ -870,7 +870,7 @@ fn native_observation_does_not_close_an_activity_bar_selection() {
 
 #[test]
 fn native_observation_survives_owner_drag_and_cancellation_without_stale_dismissals() {
-    let root = TestConfigDir::new("nyaterm-floating-native-cancel");
+    let root = TestConfigDir::new("zzclawterm-floating-native-cancel");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app(&mut cx, root.path());
@@ -915,7 +915,7 @@ fn native_observation_survives_owner_drag_and_cancellation_without_stale_dismiss
 
 #[test]
 fn an_old_native_defer_cannot_finish_a_new_press_at_the_same_position() {
-    let root = TestConfigDir::new("nyaterm-floating-native-stale");
+    let root = TestConfigDir::new("zzclawterm-floating-native-stale");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app(&mut cx, root.path());
@@ -952,7 +952,7 @@ fn an_old_native_defer_cannot_finish_a_new_press_at_the_same_position() {
 
 #[test]
 fn native_tab_actions_take_the_first_outside_click() {
-    let root = TestConfigDir::new("nyaterm-floating-native-tab-menu");
+    let root = TestConfigDir::new("zzclawterm-floating-native-tab-menu");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app(&mut cx, root.path());
@@ -982,7 +982,7 @@ fn native_tab_actions_take_the_first_outside_click() {
 
 #[test]
 fn native_press_without_open_panels_is_a_noop() {
-    let root = TestConfigDir::new("nyaterm-floating-native-no-panel");
+    let root = TestConfigDir::new("zzclawterm-floating-native-no-panel");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app(&mut cx, root.path());
@@ -1000,7 +1000,7 @@ fn native_press_without_open_panels_is_a_noop() {
 
 #[test]
 fn file_menu_keyboard_action_opens_a_dialog_without_dismissing_the_panels() {
-    let root = TestConfigDir::new("nyaterm-floating-file-popup");
+    let root = TestConfigDir::new("zzclawterm-floating-file-popup");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app(&mut cx, root.path());

@@ -1,19 +1,19 @@
 use rust_i18n::t;
 
-use nyaterm_ui::{NyaPopover, NyaPopoverAlign, NyaPopoverPlacement, NyaScrollArea};
+use zzclawterm_ui::{NyaPopover, NyaPopoverAlign, NyaPopoverPlacement, NyaScrollArea};
 use std::collections::{HashMap, HashSet};
 
 use gpui::{
     AnyElement, Context, FontWeight, IntoElement, MouseButton, SharedString, div, prelude::*, px,
     rgb, rgba, svg,
 };
-use nyaterm_core::{ConnectionType, Group, SavedConnection, build_group_path, truncate_preview};
+use zzclawterm_core::{ConnectionType, Group, SavedConnection, build_group_path, truncate_preview};
 
 use crate::features::NyaTermApp;
 use crate::features::shell::SessionTabTooltip;
 use crate::features::view_widgets::themed_icon;
 use crate::theme::ThemePalette;
-use nyaterm_ui::icons::resolve_connection_icon;
+use zzclawterm_ui::icons::resolve_connection_icon;
 
 const NEW_SESSION_MENU_WIDTH: f32 = 300.;
 const NEW_SESSION_SUBMENU_WIDTH: f32 = 260.;
@@ -216,7 +216,7 @@ impl NyaTermApp {
                 div()
                     .px_3()
                     .py_2()
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .text_color(rgb(palette.text_muted))
                     .child(t!("sessionQuickSwitcher.noSessions")),
             );
@@ -424,20 +424,20 @@ impl NyaTermApp {
                     });
                 let icon_kind = connection.map_or_else(
                     || match session.kind {
-                        nyaterm_transport::SessionKind::LocalPty => "Local",
-                        nyaterm_transport::SessionKind::Ssh => "SSH",
-                        nyaterm_transport::SessionKind::Et => "ET",
-                        nyaterm_transport::SessionKind::Mosh => "Mosh",
-                        nyaterm_transport::SessionKind::Telnet => "Telnet",
-                        nyaterm_transport::SessionKind::Serial => "Serial",
-                        nyaterm_transport::SessionKind::RawTcp => "SSH",
-                        nyaterm_transport::SessionKind::Rdp => "RDP",
-                        nyaterm_transport::SessionKind::Vnc => "VNC",
-                        nyaterm_transport::SessionKind::Spice => "SPICE",
-                        nyaterm_transport::SessionKind::AdbShell
-                        | nyaterm_transport::SessionKind::AdbFiles
-                        | nyaterm_transport::SessionKind::AdbScreen => "Android",
-                        nyaterm_transport::SessionKind::Ftp => "FTP",
+                        zzclawterm_transport::SessionKind::LocalPty => "Local",
+                        zzclawterm_transport::SessionKind::Ssh => "SSH",
+                        zzclawterm_transport::SessionKind::Et => "ET",
+                        zzclawterm_transport::SessionKind::Mosh => "Mosh",
+                        zzclawterm_transport::SessionKind::Telnet => "Telnet",
+                        zzclawterm_transport::SessionKind::Serial => "Serial",
+                        zzclawterm_transport::SessionKind::RawTcp => "SSH",
+                        zzclawterm_transport::SessionKind::Rdp => "RDP",
+                        zzclawterm_transport::SessionKind::Vnc => "VNC",
+                        zzclawterm_transport::SessionKind::Spice => "SPICE",
+                        zzclawterm_transport::SessionKind::AdbShell
+                        | zzclawterm_transport::SessionKind::AdbFiles
+                        | zzclawterm_transport::SessionKind::AdbScreen => "Android",
+                        zzclawterm_transport::SessionKind::Ftp => "FTP",
                     },
                     SavedConnection::kind_label,
                 );
@@ -506,7 +506,7 @@ impl NyaTermApp {
                                 .ml(px(8.))
                                 .min_w_0()
                                 .flex_1()
-                                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                 .flex()
                                 .items_center()
                                 .gap(px(6.))
@@ -555,7 +555,7 @@ impl NyaTermApp {
                     .px_3()
                     .flex()
                     .items_center()
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .font_weight(FontWeight(600.))
                     .text_color(rgb(palette.text_muted))
                     .child(t!("terminal.openTabs")),
@@ -629,7 +629,7 @@ impl NyaTermApp {
                 div()
                     .min_w_0()
                     .flex_1()
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .text_color(rgb(palette.text))
                     .child(all_sessions_label),
             )
@@ -695,7 +695,7 @@ impl NyaTermApp {
                     )
                     .child(
                         div()
-                            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                             .text_color(rgb(palette.text))
                             .child(new_session_label),
                     ),
@@ -708,7 +708,7 @@ impl NyaTermApp {
                 div()
                     .px_3()
                     .py_1()
-                    .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                     .font_weight(FontWeight::MEDIUM)
                     .text_color(rgb(palette.text_dimmed))
                     .child(shell_sessions_label),
@@ -718,7 +718,7 @@ impl NyaTermApp {
                 div()
                     .px_3()
                     .py_1()
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .text_color(rgb(palette.text_dimmed))
                     .child(no_shell_sessions_label),
             );
@@ -744,7 +744,7 @@ impl NyaTermApp {
                     .flex()
                     .items_center()
                     .gap_2()
-                    .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                     .font_weight(FontWeight::MEDIUM)
                     .text_color(rgb(palette.text_dimmed))
                     .child(
@@ -760,7 +760,7 @@ impl NyaTermApp {
                 div()
                     .px_3()
                     .py_1()
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .text_color(rgb(palette.text_dimmed))
                     .child(no_recent_sessions_label),
             );
@@ -833,7 +833,7 @@ impl NyaTermApp {
                     .px_3()
                     .flex()
                     .items_center()
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .text_color(rgb(palette.text_dimmed))
                     .child(no_saved_sessions_label),
             );
@@ -967,7 +967,7 @@ impl NyaTermApp {
                     .min_w_0()
                     .flex_1()
                     .overflow_hidden()
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .text_color(rgb(palette.text))
                     .child(truncate_preview(&group.name, 30)),
             )
@@ -1042,7 +1042,7 @@ impl NyaTermApp {
                     .overflow_hidden()
                     .whitespace_nowrap()
                     .text_ellipsis()
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .text_color(rgb(palette.text))
                     .child(label),
             )
@@ -1139,7 +1139,7 @@ impl NyaTermApp {
                     .overflow_hidden()
                     .whitespace_nowrap()
                     .text_ellipsis()
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .text_color(rgb(palette.text))
                     .child(label),
             )
@@ -1148,7 +1148,7 @@ impl NyaTermApp {
 
 #[cfg(test)]
 mod tests {
-    use nyaterm_core::{ConnectionType, Group, SavedConnection};
+    use zzclawterm_core::{ConnectionType, Group, SavedConnection};
 
     use super::{
         new_session_connection_protocol, new_session_connections_for_group,

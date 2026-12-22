@@ -1,12 +1,12 @@
 use std::time::Duration;
 
-pub use nyaterm_core::ascend_npu::{
+pub use zzclawterm_core::ascend_npu::{
     RemoteNpu, RemoteNpuOverview, RemoteNpuProcess, parse_npu_overview_output,
 };
 
 use crate::host::HostTarget;
-use nyaterm_transport::ssh_execution::{RemoteCommandOutput, ensure_remote_command_success};
-use nyaterm_transport::{SshMultiplexHandle, SshSessionConfig};
+use zzclawterm_transport::ssh_execution::{RemoteCommandOutput, ensure_remote_command_success};
+use zzclawterm_transport::{SshMultiplexHandle, SshSessionConfig};
 
 const ASCEND_NPU_TIMEOUT: Duration = Duration::from_secs(15);
 

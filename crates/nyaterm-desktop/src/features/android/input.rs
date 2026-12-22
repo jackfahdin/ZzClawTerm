@@ -1,7 +1,7 @@
 use crate::features::android::ScreenState;
 use gpui::{Pixels, Point};
-use nyaterm_android::ipc::{Control, TouchPoint, TouchPointer};
-use nyaterm_core::models::android::{gesture::ScreenGesture, screen_point};
+use zzclawterm_android::ipc::{Control, TouchPoint, TouchPointer};
+use zzclawterm_core::models::android::{gesture::ScreenGesture, screen_point};
 
 impl ScreenState {
     pub(super) fn position(&self, position: Point<Pixels>) -> Option<(u32, u32, u32, u32, u64)> {
@@ -80,8 +80,8 @@ impl ScreenState {
 mod tests {
     use crate::features::android::ScreenState;
     use gpui::{Bounds, TestAppContext, point, px, size};
-    use nyaterm_android::ipc::{Control, TouchPointer};
-    use nyaterm_core::models::android::gesture::ScreenGesture;
+    use zzclawterm_android::ipc::{Control, TouchPointer};
+    use zzclawterm_core::models::android::gesture::ScreenGesture;
 
     fn screen(cx: &mut TestAppContext) -> ScreenState {
         cx.update(|cx| {

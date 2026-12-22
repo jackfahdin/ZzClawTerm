@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use gpui::{Entity, TestAppContext, VisualTestContext, px};
-use nyaterm_core::ai::{AiAgentStepStatus, AiMessageRole};
+use zzclawterm_core::ai::{AiAgentStepStatus, AiMessageRole};
 
 use super::{
     chat_card, compact_host, edit_panel_snapshot, linked_command_step, sized_host,
@@ -57,7 +57,7 @@ fn visible_text_keys(
 
 #[test]
 fn process_narration_and_reasoning_wait_for_explicit_expansion_even_while_streaming() {
-    let root = TestConfigDir::new("nyaterm-ai-process-thought");
+    let root = TestConfigDir::new("zzclawterm-ai-process-thought");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, vcx) = compact_host(&mut cx, root.path());
@@ -114,7 +114,7 @@ fn process_narration_and_reasoning_wait_for_explicit_expansion_even_while_stream
 
 #[test]
 fn expanding_output_keeps_visual_and_selection_order_consistent_and_clears_hidden_selection() {
-    let root = TestConfigDir::new("nyaterm-ai-process-output");
+    let root = TestConfigDir::new("zzclawterm-ai-process-output");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, vcx) = compact_host(&mut cx, root.path());
@@ -176,7 +176,7 @@ fn expanding_output_keeps_visual_and_selection_order_consistent_and_clears_hidde
 
 #[test]
 fn failed_bare_tools_keep_the_error_visible_when_the_observation_is_empty() {
-    let root = TestConfigDir::new("nyaterm-ai-empty-failure-output");
+    let root = TestConfigDir::new("zzclawterm-ai-empty-failure-output");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, vcx) = compact_host(&mut cx, root.path());
@@ -203,14 +203,14 @@ fn failed_bare_tools_keep_the_error_visible_when_the_observation_is_empty() {
 #[test]
 fn tool_headers_and_previews_fit_narrow_and_wide_panels_in_both_themes() {
     for width in [240., 320., 480.] {
-        let root = TestConfigDir::new("nyaterm-ai-process-width");
+        let root = TestConfigDir::new("zzclawterm-ai-process-width");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let (app, vcx) = sized_host(&mut cx, root.path(), width);
         for theme in ["github-dark", "solarized-light"] {
-            let palette = nyaterm_ui::theme_palette(theme);
+            let palette = zzclawterm_ui::theme_palette(theme);
             vcx.update(|_, cx| {
-                nyaterm_ui::apply_component_theme(palette, gpui::font("Arial"), px(12.), cx)
+                zzclawterm_ui::apply_component_theme(palette, gpui::font("Arial"), px(12.), cx)
             });
             edit_panel_snapshot(&app, vcx, |snapshot| {
                 process_snapshot(snapshot);

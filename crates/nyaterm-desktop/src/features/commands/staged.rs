@@ -1,5 +1,5 @@
 use futures::channel::mpsc::{self, Receiver, Sender};
-use nyaterm_core::send_command::{SendCommandBatch, SendCommandPlan};
+use zzclawterm_core::send_command::{SendCommandBatch, SendCommandPlan};
 use std::collections::HashMap;
 use std::time::{Duration, Instant};
 

@@ -1,4 +1,4 @@
-use nyaterm_core::SecretString;
+use zzclawterm_core::SecretString;
 use russh::keys::{
     Algorithm, PrivateKey, decode_secret_key,
     ssh_key::{HashAlg, LineEnding, private::RsaKeypair},

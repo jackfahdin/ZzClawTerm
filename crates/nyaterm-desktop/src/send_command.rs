@@ -1,4 +1,4 @@
-use nyaterm_transport::SessionKind;
+use zzclawterm_transport::SessionKind;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum SendCommandTarget {
@@ -42,7 +42,7 @@ impl SendCommandSelection {
     }
 }
 
-pub(crate) use nyaterm_core::send_command::{
+pub(crate) use zzclawterm_core::send_command::{
     SendCommandDataType, SendCommandLineEnding, SendCommandMode,
 };
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -59,7 +59,7 @@ pub(crate) fn build_send_command_units_for(
     line_ending: SendCommandLineEnding,
     session_kind: Option<SessionKind>,
 ) -> Result<Vec<Vec<u8>>, String> {
-    use nyaterm_core::send_command::{SendCommandPlan, TextInterpretation};
+    use zzclawterm_core::send_command::{SendCommandPlan, TextInterpretation};
     let plan = match data_type {
         SendCommandDataType::Hex => SendCommandPlan::hex(draft, mode, std::time::Duration::ZERO)?,
         SendCommandDataType::Text => SendCommandPlan::text(
@@ -89,8 +89,8 @@ pub(crate) fn target_line_ending(
 
 #[cfg(test)]
 mod tests {
-    use nyaterm_core::send_command::parse_send_command_hex;
-    use nyaterm_transport::SessionKind;
+    use zzclawterm_core::send_command::parse_send_command_hex;
+    use zzclawterm_transport::SessionKind;
 
     use super::{
         SendCommandDataType, SendCommandLineEnding, SendCommandMode, build_send_command_units_for,

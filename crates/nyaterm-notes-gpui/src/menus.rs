@@ -1,7 +1,7 @@
 //! Note menu projections. Callers validate available destinations and execute actions.
 use gpui::{App, Window, px};
-use nyaterm_core::{NoteFolder, NoteNodeKind};
-use nyaterm_ui::{NyaDropdownMenu, NyaMenuItem};
+use zzclawterm_core::{NoteFolder, NoteNodeKind};
+use zzclawterm_ui::{NyaDropdownMenu, NyaMenuItem};
 use rust_i18n::t;
 use std::{
     collections::{HashMap, HashSet},
@@ -242,7 +242,7 @@ pub fn context_menu_items(
 #[cfg(test)]
 mod tests {
     use super::{NoteFolderTarget, note_folder_targets};
-    use nyaterm_core::NoteFolder;
+    use zzclawterm_core::NoteFolder;
     use std::collections::BTreeMap;
     #[test]
     fn folder_targets_keep_tree_order_and_depth() {

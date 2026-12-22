@@ -1,5 +1,5 @@
 use gpui::Context;
-use nyaterm_core::models::window_decoration::WindowDecoration;
+use zzclawterm_core::models::window_decoration::WindowDecoration;
 
 use crate::features::NyaTermApp;
 use crate::window_chrome::request_window_decoration_refresh;
@@ -36,8 +36,8 @@ mod tests {
         AppContext as _, Context, IntoElement, Render, TestAppContext, Window, WindowDecorations,
         div, px, size,
     };
-    use nyaterm_core::models::window_decoration::WindowDecoration;
-    use nyaterm_core::{AppRuntime, RuntimeMode, WorkspaceId, test_support::TestTempDir};
+    use zzclawterm_core::models::window_decoration::WindowDecoration;
+    use zzclawterm_core::{AppRuntime, RuntimeMode, WorkspaceId, test_support::TestTempDir};
 
     use crate::app_shell::{
         AppShellStartup, DesktopController, DesktopControllerGlobal, GlobalStateMutation,
@@ -55,9 +55,9 @@ mod tests {
 
     #[test]
     fn one_settings_owner_drives_the_preview_and_blocks_a_second_draft() {
-        let root = TestTempDir::new("nyaterm-window-decoration-controller");
-        let app_root = TestTempDir::new("nyaterm-window-decoration-app");
-        let second_root = TestTempDir::new("nyaterm-window-decoration-second");
+        let root = TestTempDir::new("zzclawterm-window-decoration-controller");
+        let app_root = TestTempDir::new("zzclawterm-window-decoration-app");
+        let second_root = TestTempDir::new("zzclawterm-window-decoration-second");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let runtime = AppRuntime::from_parts_for_test(

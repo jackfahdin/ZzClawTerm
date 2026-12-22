@@ -6,7 +6,7 @@ mod view;
 
 use crate::features::{NyaTermApp, runtime_jobs::await_blocking_job};
 use gpui::{Context, PathPromptOptions};
-use nyaterm_core::ai::{
+use zzclawterm_core::ai::{
     AiAgentKind, AiMode,
     skills::{Skill, SkillContext, invocation},
 };
@@ -46,13 +46,13 @@ enum Review {
 #[derive(Clone)]
 enum Destination {
     New(Option<String>),
-    Append(nyaterm_core::NoteSummary),
+    Append(zzclawterm_core::NoteSummary),
 }
 
 struct Editor {
     note: Option<Destination>,
     review: Review,
-    diff: Option<nyaterm_ai_gpui::knowledge::SkillDiff>,
+    diff: Option<zzclawterm_ai_gpui::knowledge::SkillDiff>,
     diff_task: Option<gpui::Task<()>>,
     before: Option<Skill>,
     draft: Skill,
@@ -211,7 +211,7 @@ impl NyaTermApp {
 
     fn native_skills_enabled(&self) -> bool {
         self.ai.chat_run_mode() == AiMode::Agent
-            && self.ai.chat_agent_kind() == AiAgentKind::Nyaterm
+            && self.ai.chat_agent_kind() == AiAgentKind::ZzClawTerm
     }
     fn skill_connection(&self) -> Option<String> {
         let targets = self.ai_effective_target_session_ids();

@@ -81,7 +81,7 @@ env:
 jobs:
   preflight:
     name: Preflight
-    runs-on: ${{ (startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.self_hosted_linux)) && fromJSON('["self-hosted", "Linux", "X64", "nyaterm-x64"]') || 'ubuntu-22.04' }}
+    runs-on: ${{ (startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.self_hosted_linux)) && fromJSON('["self-hosted", "Linux", "X64", "zzclawterm-x64"]') || 'ubuntu-22.04' }}
     timeout-minutes: 90
     outputs:
       version: ${{ steps.release.outputs.version }}
@@ -493,7 +493,7 @@ jobs:
           # Keep the decoded key inside this shell; GITHUB_ENV is printed in later steps.
           TAURI_SIGNING_PRIVATE_KEY="$(printf '%s' "${TAURI_SIGNING_PRIVATE_KEY_B64}" | base64 --decode)"
           export TAURI_SIGNING_PRIVATE_KEY
-          cp scripts/release/updater-public-key.txt "${RUNNER_TEMP}/nyaterm-updater.pub"
+          cp scripts/release/updater-public-key.txt "${RUNNER_TEMP}/zzclawterm-updater.pub"
           files=(
             "dist-release/NyaTerm_${VERSION}_macos_arm64.app.tar.gz"
             "dist-release/NyaTerm_${VERSION}_macos_x64.app.tar.gz"
@@ -522,7 +522,7 @@ jobs:
           unset TAURI_SIGNING_PRIVATE_KEY
           python3 scripts/release/verify_updater_signatures.py \
             --dist dist-release --version "${VERSION}" \
-            --public-key "${RUNNER_TEMP}/nyaterm-updater.pub" --include-focal
+            --public-key "${RUNNER_TEMP}/zzclawterm-updater.pub" --include-focal
       - name: Test signature rejection
         run: python3 -m unittest scripts.tests.test_verify_updater_signatures -v
       - name: Generate checksums and manifests
@@ -613,7 +613,7 @@ jobs:
       AWS_DEFAULT_REGION: us-east-1
       AWS_REQUEST_CHECKSUM_CALCULATION: when_required
       AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
-      R2_BUCKET: nyaterm
+      R2_BUCKET: zzclawterm
       R2_ENDPOINT: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
       VERSION: ${{ needs.preflight.outputs.version }}
     steps:
@@ -653,7 +653,7 @@ jobs:
       AWS_DEFAULT_REGION: us-east-1
       AWS_REQUEST_CHECKSUM_CALCULATION: when_required
       AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
-      R2_BUCKET: nyaterm
+      R2_BUCKET: zzclawterm
       R2_ENDPOINT: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
       VERSION: ${{ needs.preflight.outputs.version }}
       SOURCE_SHA: ${{ needs.preflight.outputs.source_sha }}

@@ -11,9 +11,9 @@ use gpui::{
     AnyElement, Context, FontWeight, KeyDownEvent, PathPromptOptions, SharedString, Window, div,
     prelude::*, rgb,
 };
-use nyaterm_files::sftp_transfer_types::SftpDuplicatePolicy;
-use nyaterm_store::{BootstrapSnapshot, LoadBootstrap, PreparedPortableImport, StoreDomain};
-use nyaterm_ui::NyaDialogWindowExt;
+use zzclawterm_files::sftp_transfer_types::SftpDuplicatePolicy;
+use zzclawterm_store::{BootstrapSnapshot, LoadBootstrap, PreparedPortableImport, StoreDomain};
+use zzclawterm_ui::NyaDialogWindowExt;
 use rust_i18n::t;
 use std::sync::Arc;
 
@@ -189,7 +189,7 @@ impl NyaTermApp {
         let Some(state) = self.settings.take_snapshot_password_prompt() else {
             return true;
         };
-        let password: nyaterm_core::SecretString = state.value.trim().to_owned().into();
+        let password: zzclawterm_core::SecretString = state.value.trim().to_owned().into();
         if password.is_empty() {
             let message = t!("settings.nyaPasswordRequired").to_string();
             self.settings.restore_snapshot_password_prompt(state.kind);
@@ -374,7 +374,7 @@ impl NyaTermApp {
 
     fn prompt_encrypted_portable_snapshot_export_path(
         &mut self,
-        master_password: nyaterm_core::SecretString,
+        master_password: zzclawterm_core::SecretString,
         cx: &mut Context<Self>,
     ) {
         if !self
@@ -386,7 +386,7 @@ impl NyaTermApp {
             return;
         }
         let directory = self.runtime.config_dir().to_path_buf();
-        let receiver = cx.prompt_for_new_path(&directory, Some("nyaterm-encrypted.nya"));
+        let receiver = cx.prompt_for_new_path(&directory, Some("zzclawterm-encrypted.nya"));
         let store = self.store_blocking_client();
         let scheduler = self.blocking_jobs.clone();
         self.shell
@@ -1030,14 +1030,14 @@ mod tests {
 
     #[test]
     fn portable_import_selects_the_file_before_asking_for_a_password() {
-        let dir = TestConfigDir::new("nyaterm-portable-import-order");
+        let dir = TestConfigDir::new("zzclawterm-portable-import-order");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "local");
-        cx.update(nyaterm_ui::init_components);
+        cx.update(zzclawterm_ui::init_components);
         let fixture = cx.new(|_| Host);
         let (_, cx) =
-            cx.add_window_view(move |window, cx| nyaterm_ui::nya_root(fixture.clone(), window, cx));
+            cx.add_window_view(move |window, cx| zzclawterm_ui::nya_root(fixture.clone(), window, cx));
 
         cx.update(|window, cx| {
             app.update(cx, |app, cx| {
@@ -1073,16 +1073,16 @@ mod tests {
     }
 
     fn lock_during_import(before_selection: bool) {
-        use nyaterm_ui::NyaDialogWindowExt as _;
-        let dir = TestConfigDir::new("nyaterm-import-lock");
+        use zzclawterm_ui::NyaDialogWindowExt as _;
+        let dir = TestConfigDir::new("zzclawterm-import-lock");
         let mut cx = TestAppContext::single();
         cx.update(|cx| cx.set_reduce_motion(true));
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "local");
-        cx.update(nyaterm_ui::init_components);
+        cx.update(zzclawterm_ui::init_components);
         let fixture = cx.new(|_| Host);
         let (_, cx) =
-            cx.add_window_view(move |window, cx| nyaterm_ui::nya_root(fixture.clone(), window, cx));
+            cx.add_window_view(move |window, cx| zzclawterm_ui::nya_root(fixture.clone(), window, cx));
         cx.update(|window, cx| {
             app.update(cx, |app, cx| {
                 app.prompt_encrypted_portable_snapshot_import(window, cx);
@@ -1127,17 +1127,17 @@ mod tests {
     }
 
     fn check_empty_snapshot_password(kind: SnapshotPasswordPromptKind) {
-        use nyaterm_ui::NyaDialogWindowExt as _;
+        use zzclawterm_ui::NyaDialogWindowExt as _;
 
-        let dir = TestConfigDir::new("nyaterm-empty-snapshot-password");
+        let dir = TestConfigDir::new("zzclawterm-empty-snapshot-password");
         let mut cx = TestAppContext::single();
         cx.update(|cx| cx.set_reduce_motion(true));
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "local");
-        cx.update(nyaterm_ui::init_components);
+        cx.update(zzclawterm_ui::init_components);
         let fixture = cx.new(|_| Host);
         let (_, cx) =
-            cx.add_window_view(move |window, cx| nyaterm_ui::nya_root(fixture, window, cx));
+            cx.add_window_view(move |window, cx| zzclawterm_ui::nya_root(fixture, window, cx));
         let path =
             (kind == SnapshotPasswordPromptKind::Import).then(|| dir.path().join("backup.nya"));
         cx.update(|window, cx| {
@@ -1201,23 +1201,23 @@ mod tests {
 
     #[test]
     fn validation_retries_same_file_then_opens_confirmation() {
-        use nyaterm_ui::NyaDialogWindowExt as _;
+        use zzclawterm_ui::NyaDialogWindowExt as _;
         use std::time::{Duration, Instant};
 
-        let dir = TestConfigDir::new("nyaterm-import-retry");
+        let dir = TestConfigDir::new("zzclawterm-import-retry");
         let mut cx = TestAppContext::single();
         cx.update(|cx| cx.set_reduce_motion(true));
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "local");
-        cx.update(nyaterm_ui::init_components);
+        cx.update(zzclawterm_ui::init_components);
         let fixture = cx.new(|_| Host);
         let (_, cx) =
-            cx.add_window_view(move |window, cx| nyaterm_ui::nya_root(fixture.clone(), window, cx));
+            cx.add_window_view(move |window, cx| zzclawterm_ui::nya_root(fixture.clone(), window, cx));
         let path = dir.path().join("backup.nya");
-        let mut snapshot = nyaterm_core::RawPortableSnapshot::backup("test", "1");
+        let mut snapshot = zzclawterm_core::RawPortableSnapshot::backup("test", "1");
         snapshot.recalculate_hash().unwrap();
         let bytes =
-            nyaterm_store::encode_encrypted_raw_portable_snapshot(&snapshot, "fixture").unwrap();
+            zzclawterm_store::encode_encrypted_raw_portable_snapshot(&snapshot, "fixture").unwrap();
         std::fs::write(&path, bytes).unwrap();
         cx.update(|window, cx| {
             app.update(cx, |app, cx| {

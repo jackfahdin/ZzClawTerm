@@ -2,7 +2,7 @@ use crate::features::NyaTermApp;
 use crate::features::session::notice_runtime::session_notice_text;
 use crate::features::session::notices::{ConnectionNoticePhase, SessionNoticeKind};
 use gpui::{AnyElement, Context, IntoElement, Window, div, prelude::*, px, relative, rgb};
-use nyaterm_ui::{NyaButton, NyaButtonVariant, NyaScrollable, NyaSelectableText};
+use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaScrollable, NyaSelectableText};
 use rust_i18n::t;
 
 impl NyaTermApp {
@@ -17,8 +17,8 @@ impl NyaTermApp {
             && !matches!(
                 self.android.kind(session_id),
                 Some(
-                    nyaterm_core::models::android::AndroidViewKind::Files
-                        | nyaterm_core::models::android::AndroidViewKind::Screen
+                    zzclawterm_core::models::android::AndroidViewKind::Files
+                        | zzclawterm_core::models::android::AndroidViewKind::Screen
                 )
             );
         let pending = terminal && self.session.start_reconnect_is_pending(session_id);
@@ -62,7 +62,7 @@ impl NyaTermApp {
             ),
             Some(ConnectionNoticePhase::Failed) => (
                 t!("terminal.reconnectFailed").to_string(),
-                nyaterm_core::ai::sanitize_ai_diagnostic(error.unwrap_or_default(), 4096),
+                zzclawterm_core::ai::sanitize_ai_diagnostic(error.unwrap_or_default(), 4096),
                 palette.danger,
             ),
             Some(ConnectionNoticePhase::Disconnected) => (
@@ -194,7 +194,7 @@ impl NyaTermApp {
             .bg(rgb(palette.surface))
             .border_b_1()
             .border_color(rgb(palette.border))
-            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
             .text_color(rgb(palette.text))
             .child(header);
         if expanded && !details.is_empty() {
@@ -283,7 +283,7 @@ mod tests {
         AppContext as _, Context, Entity, IntoElement, MouseButton, Render, TestAppContext, Window,
         div, prelude::*,
     };
-    use nyaterm_core::test_support::TestTempDir;
+    use zzclawterm_core::test_support::TestTempDir;
 
     struct NoticeFixture(Entity<NyaTermApp>);
 
@@ -298,10 +298,10 @@ mod tests {
 
     #[test]
     fn notice_dismissal_preserves_terminal_output_and_restores_input_focus() {
-        let root = TestTempDir::new("nyaterm-notice-ui-focus");
+        let root = TestTempDir::new("zzclawterm-notice-ui-focus");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
-        cx.update(nyaterm_ui::init_components);
+        cx.update(zzclawterm_ui::init_components);
         let app = app_with_visible_local_session(&mut cx, root.path(), "s1");
         app.update(&mut cx, |app, _| {
             app.publish_session_notice("s1", SessionNoticeKind::Error("fixture detail".into()));
@@ -309,7 +309,7 @@ mod tests {
         let host_app = app.clone();
         let (_, visual) = cx.add_window_view(move |window, cx| {
             let fixture = cx.new(|_| NoticeFixture(host_app));
-            nyaterm_ui::nya_root(fixture, window, cx)
+            zzclawterm_ui::nya_root(fixture, window, cx)
         });
         visual.update(|window, cx| {
             let _ = window.draw(cx);
@@ -332,10 +332,10 @@ mod tests {
     }
     #[test]
     fn hidden_host_notices_stay_above_the_projected_pane_tree_with_bounded_details() {
-        let root = TestTempDir::new("nyaterm-host-notice-layout");
+        let root = TestTempDir::new("zzclawterm-host-notice-layout");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
-        cx.update(nyaterm_ui::init_components);
+        cx.update(zzclawterm_ui::init_components);
         let app = app_with_visible_local_session(&mut cx, root.path(), "s1");
         app.update(&mut cx, |app, _| {
             let metadata = app.session.metadata("s1").unwrap().clone();
@@ -347,7 +347,7 @@ mod tests {
             app.publish_session_notice(
                 "s1",
                 SessionNoticeKind::Transport(
-                    nyaterm_transport::session_notice::SessionNotice::TmuxCommandFailed {
+                    zzclawterm_transport::session_notice::SessionNotice::TmuxCommandFailed {
                         message: "long diagnostic\n".repeat(100),
                     },
                 ),
@@ -356,7 +356,7 @@ mod tests {
         });
         let (_, visual) = cx.add_window_view(move |window, cx| {
             let fixture = cx.new(|_| NoticeFixture(app));
-            nyaterm_ui::nya_root(fixture, window, cx)
+            zzclawterm_ui::nya_root(fixture, window, cx)
         });
         visual.update(|window, cx| {
             let _ = window.draw(cx);

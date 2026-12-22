@@ -4,14 +4,14 @@ use crate::models::security::SecurityPasswordSendRequest;
 use crate::models::{SecurityUnlockAction, SessionLaunchConfig};
 use crate::test_support::{TestAppCleanup, TestConfigDir};
 use gpui::{Entity, TestAppContext};
-use nyaterm_core::SecretString;
-use nyaterm_core::models::credentials::DecryptedSavedPassword;
-use nyaterm_recording::recording::{
+use zzclawterm_core::SecretString;
+use zzclawterm_core::models::credentials::DecryptedSavedPassword;
+use zzclawterm_recording::recording::{
     ExistingFileBehavior, RecordingContext, RecordingMode, RecordingProfile,
     RecordingRotationPolicy,
 };
-use nyaterm_store::ConnectionStore;
-use nyaterm_transport::{SessionManager, TelnetSessionConfig};
+use zzclawterm_store::ConnectionStore;
+use zzclawterm_transport::{SessionManager, TelnetSessionConfig};
 use std::io::Read;
 use std::net::{TcpListener, TcpStream};
 use std::sync::Arc;
@@ -29,7 +29,7 @@ struct Fixture {
 
 impl Fixture {
     fn new() -> Self {
-        let dir = TestConfigDir::new("nyaterm-password-send");
+        let dir = TestConfigDir::new("zzclawterm-password-send");
         let store = ConnectionStore::open(dir.path().join("config")).unwrap();
         store
             .save_password(
@@ -164,7 +164,7 @@ impl Fixture {
             assert!(app.commands.command_history().is_empty());
             assert!(app.terminal.take_pending_command_history_entry().is_none());
         });
-        let mut expected = nyaterm_core::character_encoding::CharacterEncoding::Gb18030
+        let mut expected = zzclawterm_core::character_encoding::CharacterEncoding::Gb18030
             .encode(sent)
             .unwrap();
         expected.extend_from_slice(b"END");
@@ -178,7 +178,7 @@ impl Fixture {
             .update(&mut self.cx, |app, _| app.store_blocking_client());
         assert!(
             client
-                .request_fn(nyaterm_store::StoreDomain::Commands, |store| store
+                .request_fn(zzclawterm_store::StoreDomain::Commands, |store| store
                     .list_command_history(64))
                 .unwrap()
                 .is_empty()
@@ -363,7 +363,7 @@ fn password_send_store_write_revokes_loaded_secret_before_catalog_refresh() {
         .app
         .update(&mut f.cx, |app, _| app.store_blocking_client());
     client
-        .request_fn(nyaterm_store::StoreDomain::Security, |store| {
+        .request_fn(zzclawterm_store::StoreDomain::Security, |store| {
             let mut account = store.load_password_by_id("account")?.unwrap();
             account.name = "Renamed fixture account".into();
             store.save_password(account)

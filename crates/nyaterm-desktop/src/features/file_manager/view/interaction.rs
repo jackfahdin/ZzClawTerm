@@ -4,8 +4,8 @@ use crate::features::file_manager::workspace::FileManagerWorkspace;
 use crate::features::transfers::file_open::FileOpenMode;
 use crate::features::transfers::file_operations::{FileTransferIntent, FileTransferOperation};
 use gpui::{Context, KeyDownEvent, Modifiers, Render, Window, div, prelude::*};
-use nyaterm_files::file_browser::file_browser_copy_destination_invalid;
-use nyaterm_files::sftp::{RemoteFilePath, SftpFileEntry};
+use zzclawterm_files::file_browser::file_browser_copy_destination_invalid;
+use zzclawterm_files::sftp::{RemoteFilePath, SftpFileEntry};
 use rust_i18n::t;
 use std::cell::Cell;
 use std::rc::Rc;
@@ -53,14 +53,14 @@ pub(super) fn accepts_drop(
         && !matches!(endpoint, PaneEndpoint::OfflineConnection(_))
         && !payload.entries.is_empty()
         && payload.entries.iter().all(|entry| {
-            !nyaterm_files::file_browser::file_browser_path_is_root(
+            !zzclawterm_files::file_browser::file_browser_path_is_root(
                 payload.endpoint.kind(),
                 &entry.path,
             ) && (payload.endpoint != *endpoint
                 || !file_browser_copy_destination_invalid(
                     endpoint.kind(),
                     &entry.path,
-                    &nyaterm_files::file_browser::file_browser_join(
+                    &zzclawterm_files::file_browser::file_browser_join(
                         endpoint.kind(),
                         &directory.display_path,
                         &entry.name,
@@ -286,14 +286,14 @@ impl FileManagerWorkspace {
     ) {
         let state = self.pane(pane);
         let path = if state.endpoint.kind()
-            == nyaterm_files::file_browser::FileBrowserBackendKind::Remote
+            == zzclawterm_files::file_browser::FileBrowserBackendKind::Remote
         {
             match state.path.parent() {
                 Ok(path) => path,
                 Err(_) => return,
             }
         } else {
-            RemoteFilePath::new(nyaterm_files::file_browser::file_browser_parent(
+            RemoteFilePath::new(zzclawterm_files::file_browser::file_browser_parent(
                 state.endpoint.kind(),
                 &state.path.display_path,
             ))
@@ -398,9 +398,9 @@ impl FileManagerWorkspace {
                     "drop-upload",
                     endpoint.kind(),
                     &anyhow::Error::new(if disconnected {
-                        nyaterm_files::file_browser::FileTransferEntryError::Unavailable
+                        zzclawterm_files::file_browser::FileTransferEntryError::Unavailable
                     } else {
-                        nyaterm_files::file_browser::FileTransferEntryError::InvalidDestination
+                        zzclawterm_files::file_browser::FileTransferEntryError::InvalidDestination
                     }),
                     cx,
                 );

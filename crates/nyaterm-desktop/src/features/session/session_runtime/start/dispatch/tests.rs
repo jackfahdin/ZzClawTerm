@@ -7,7 +7,7 @@ use gpui::{
     AppContext as _, Entity, InteractiveElement as _, IntoElement, ParentElement as _, Render,
     Styled as _, TestAppContext, div,
 };
-use nyaterm_core::{AppRuntime, ConnectionType, RuntimeMode};
+use zzclawterm_core::{AppRuntime, ConnectionType, RuntimeMode};
 
 struct FocusHost {
     app: Entity<NyaTermApp>,
@@ -28,7 +28,7 @@ impl Render for FocusHost {
 }
 
 fn unique_temp_dir(name: &str) -> TestConfigDir {
-    TestConfigDir::new(&format!("nyaterm-desktop-{name}"))
+    TestConfigDir::new(&format!("zzclawterm-desktop-{name}"))
 }
 #[test]
 fn session_start_focus_target_matches_protocol_surface() {

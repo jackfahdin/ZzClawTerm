@@ -17,29 +17,29 @@ use std::time::Instant;
 
 use crate::thread_owner::BackgroundCleanup;
 use gpui::Task;
-use nyaterm_core::models::host_scan::host_scan_ports;
-use nyaterm_core::models::networktools::{
+use zzclawterm_core::models::host_scan::host_scan_ports;
+use zzclawterm_core::models::networktools::{
     FtpSettings, HttpSettings, NetworkToolsSettings, TftpSettings,
 };
-use nyaterm_core::models::port_scan::{
+use zzclawterm_core::models::port_scan::{
     PortScanGroup, PortScanGroupError, PortScanSettings, PortSpecError, port_service_name,
 };
-use nyaterm_transport::host_scan::{
+use zzclawterm_transport::host_scan::{
     HostScanConfig, HostScanEvent, HostScanHostUpdate, HostScanRunner,
 };
-use nyaterm_transport::networktools::{
+use zzclawterm_transport::networktools::{
     NetworkToolEvent, NetworkToolKind, NetworkToolStatus, TransferSnapshot,
 };
-use nyaterm_transport::ping::{PingEvent, PingResult, PingSweepConfig, PingSweepRunner};
-use nyaterm_transport::port_scan::{
+use zzclawterm_transport::ping::{PingEvent, PingResult, PingSweepConfig, PingSweepRunner};
+use zzclawterm_transport::port_scan::{
     PortScanConfig, PortScanEvent, PortScanRunner, recommended_concurrency,
 };
-use nyaterm_transport::tcp_probe::PortState;
-use nyaterm_ui::{ChildWindowSlot, NyaWindowHandle};
+use zzclawterm_transport::tcp_probe::PortState;
+use zzclawterm_ui::{ChildWindowSlot, NyaWindowHandle};
 
 use super::common::form::BindOption;
 use super::common::worst_case_ms;
-use nyaterm_transport::networktools::runtime::{
+use zzclawterm_transport::networktools::runtime::{
     NetworkToolsRuntime, RuntimeCommand, RuntimeResult, RuntimeSnapshot, ServiceSnapshot,
 };
 
@@ -207,7 +207,7 @@ impl PingState {
     pub fn cancel_open(&mut self) {
         self.window.cancel_open();
     }
-    pub fn finish_open(&mut self, handle: nyaterm_ui::NyaWindowHandle) {
+    pub fn finish_open(&mut self, handle: zzclawterm_ui::NyaWindowHandle) {
         self.window.finish_open(handle);
     }
 
@@ -1688,10 +1688,10 @@ impl Drop for NetworkToolsFeatureState {
 
 #[cfg(test)]
 mod tests {
-    use nyaterm_core::models::networktools::{NetworkToolsSettings, TftpSettings};
-    use nyaterm_transport::host_scan::{HostScanEvent, HostScanHostUpdate};
-    use nyaterm_transport::networktools::{NetworkToolKind, TransferDirection, TransferSnapshot};
-    use nyaterm_transport::tcp_probe::PortState;
+    use zzclawterm_core::models::networktools::{NetworkToolsSettings, TftpSettings};
+    use zzclawterm_transport::host_scan::{HostScanEvent, HostScanHostUpdate};
+    use zzclawterm_transport::networktools::{NetworkToolKind, TransferDirection, TransferSnapshot};
+    use zzclawterm_transport::tcp_probe::PortState;
     use std::net::Ipv4Addr;
     use std::sync::Arc;
 
@@ -1869,7 +1869,7 @@ mod tests {
             kind,
             super::ServiceSnapshot {
                 generation: 1,
-                status: nyaterm_transport::networktools::NetworkToolStatus::default(),
+                status: zzclawterm_transport::networktools::NetworkToolStatus::default(),
                 transfers: vec![TransferSnapshot::new(
                     1,
                     1,
@@ -1890,7 +1890,7 @@ mod tests {
             kind,
             super::ServiceSnapshot {
                 generation: 1,
-                status: nyaterm_transport::networktools::NetworkToolStatus::default(),
+                status: zzclawterm_transport::networktools::NetworkToolStatus::default(),
                 transfers: Vec::new(),
             },
         );
@@ -1954,7 +1954,7 @@ mod tests {
             kind,
             super::ServiceSnapshot {
                 generation: 2,
-                status: nyaterm_transport::networktools::NetworkToolStatus::running(
+                status: zzclawterm_transport::networktools::NetworkToolStatus::running(
                     "127.0.0.1:1069".parse().unwrap(),
                 ),
                 transfers: vec![TransferSnapshot::new(
@@ -1968,12 +1968,12 @@ mod tests {
             },
         );
         state.apply_runtime_snapshot(latest);
-        let current = nyaterm_transport::networktools::NetworkToolEvent::Stopped {
+        let current = zzclawterm_transport::networktools::NetworkToolEvent::Stopped {
             kind,
             generation: 2,
         };
         assert_eq!(state.accept_event(&current), (true, false));
-        let old = nyaterm_transport::networktools::NetworkToolEvent::Stopped {
+        let old = zzclawterm_transport::networktools::NetworkToolEvent::Stopped {
             kind,
             generation: 1,
         };
@@ -1983,14 +1983,14 @@ mod tests {
             kind,
             super::ServiceSnapshot {
                 generation: 1,
-                status: nyaterm_transport::networktools::NetworkToolStatus::default(),
+                status: zzclawterm_transport::networktools::NetworkToolStatus::default(),
                 transfers: Vec::new(),
             },
         );
         assert!(!state.apply_runtime_snapshot(stale));
         assert!(state.is_running(kind));
         assert_eq!(state.transfers(kind)[0].id, 8);
-        let restarted = nyaterm_transport::networktools::NetworkToolEvent::Stopped {
+        let restarted = zzclawterm_transport::networktools::NetworkToolEvent::Stopped {
             kind,
             generation: 3,
         };
@@ -2057,7 +2057,7 @@ mod tests {
                 kind,
                 super::ServiceSnapshot {
                     generation: 1,
-                    status: nyaterm_transport::networktools::NetworkToolStatus::default(),
+                    status: zzclawterm_transport::networktools::NetworkToolStatus::default(),
                     transfers: vec![transfer.clone()],
                 },
             );
@@ -2070,7 +2070,7 @@ mod tests {
             kind,
             super::ServiceSnapshot {
                 generation: 1,
-                status: nyaterm_transport::networktools::NetworkToolStatus::default(),
+                status: zzclawterm_transport::networktools::NetworkToolStatus::default(),
                 transfers: Vec::new(),
             },
         );
@@ -2320,7 +2320,7 @@ mod tests {
     }
 
     fn port_scan_state() -> super::PortScanState {
-        super::PortScanState::new(nyaterm_core::models::port_scan::PortScanSettings::default())
+        super::PortScanState::new(zzclawterm_core::models::port_scan::PortScanSettings::default())
     }
 
     #[test]
@@ -2397,7 +2397,7 @@ mod tests {
             ..Default::default()
         };
         assert!(ping.apply_events(vec![super::PingEvent::BatchDone(
-            nyaterm_transport::ping::PingBatchDone { total: 1 },
+            zzclawterm_transport::ping::PingBatchDone { total: 1 },
         )]));
         assert!(!ping.running);
         assert!(ping.started_at.is_none());
@@ -2476,7 +2476,7 @@ mod tests {
 
     #[test]
     fn committing_a_preset_that_matches_the_defaults_drops_the_override() {
-        use nyaterm_core::models::port_scan::PortScanGroupKind;
+        use zzclawterm_core::models::port_scan::PortScanGroupKind;
 
         let mut scan = port_scan_state();
         scan.begin_draft("web");
@@ -2529,12 +2529,12 @@ mod tests {
             .expect_err("a nameless group is refused");
         assert_eq!(
             error,
-            nyaterm_core::models::port_scan::PortScanGroupError::NameRequired
+            zzclawterm_core::models::port_scan::PortScanGroupError::NameRequired
         );
         assert!(scan.draft.is_some(), "the user can fix the name");
         assert!(
             scan.settings().groups().len()
-                == nyaterm_core::models::port_scan::PortScanGroupKind::ALL.len()
+                == zzclawterm_core::models::port_scan::PortScanGroupKind::ALL.len()
         );
     }
 
@@ -2552,7 +2552,7 @@ mod tests {
         assert!(saved.custom_groups.is_empty());
         assert_eq!(
             scan.selected_group().id(),
-            nyaterm_core::models::port_scan::PortScanGroupKind::Common.id()
+            zzclawterm_core::models::port_scan::PortScanGroupKind::Common.id()
         );
     }
 
@@ -2595,7 +2595,7 @@ mod tests {
 
     #[test]
     fn a_stale_save_result_cannot_replace_newer_edits() {
-        use nyaterm_core::models::port_scan::PortScanSettings;
+        use zzclawterm_core::models::port_scan::PortScanSettings;
 
         let mut state = state();
         state.port_scan.begin_draft("web");

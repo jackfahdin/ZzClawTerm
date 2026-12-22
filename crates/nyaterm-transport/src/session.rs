@@ -23,7 +23,7 @@ use crate::{
     local_shell_integration, open_ssh_multiplex_handle, ssh_mailbox, tmux,
     validate_ssh_algorithm_preferences, writer_mailbox, zmodem,
 };
-use nyaterm_core::runtime::reaper::Reaper;
+use zzclawterm_core::runtime::reaper::Reaper;
 use portable_pty::{CommandBuilder, PtySize, native_pty_system};
 use std::collections::HashMap;
 use std::net::TcpStream;
@@ -192,7 +192,7 @@ impl SessionManager {
     pub fn create_adb_session_with_cancel(
         &self,
         config: crate::adb_shell::AdbShellConfig,
-        mut check: impl FnMut() -> nyaterm_android::error::AdbResult<()>,
+        mut check: impl FnMut() -> zzclawterm_android::error::AdbResult<()>,
     ) -> Result<SessionInfo, SessionError> {
         check().map_err(|error| SessionError::Adb(error.into()))?;
         self.ensure_reaper()?;
@@ -441,23 +441,23 @@ impl SessionManager {
             shell
                 .args
                 .iter()
-                .map(|arg| nyaterm_core::completion::types::ShellDialect::from_program(arg))
-                .find(|kind| *kind != nyaterm_core::completion::types::ShellDialect::Unknown)
-                .unwrap_or(nyaterm_core::completion::types::ShellDialect::Unknown)
+                .map(|arg| zzclawterm_core::completion::types::ShellDialect::from_program(arg))
+                .find(|kind| *kind != zzclawterm_core::completion::types::ShellDialect::Unknown)
+                .unwrap_or(zzclawterm_core::completion::types::ShellDialect::Unknown)
         } else {
-            nyaterm_core::completion::types::ShellDialect::from_program(&shell.program)
+            zzclawterm_core::completion::types::ShellDialect::from_program(&shell.program)
         };
         let user = std::env::var("USERNAME")
             .or_else(|_| std::env::var("USER"))
             .unwrap_or_default();
-        let scope = nyaterm_core::completion::types::CompletionScope::new(&[
+        let scope = zzclawterm_core::completion::types::CompletionScope::new(&[
             "local",
             &user,
             &shell.program,
             wsl_distro.as_deref().unwrap_or(""),
             &format!("{dialect:?}"),
         ]);
-        let command_context = nyaterm_core::completion::types::ShellCommandContext {
+        let command_context = zzclawterm_core::completion::types::ShellCommandContext {
             scope,
             dialect,
             command_events: integration
@@ -738,10 +738,10 @@ impl SessionManager {
             info: info.clone(),
             writer,
             reader_stream: stream,
-            backspace_as_bs: nyaterm_core::terminal::connection_input::BackspaceMode::parse(
+            backspace_as_bs: zzclawterm_core::terminal::connection_input::BackspaceMode::parse(
                 &config.backspace_mode,
             )
-                == nyaterm_core::terminal::connection_input::BackspaceMode::Backspace,
+                == zzclawterm_core::terminal::connection_input::BackspaceMode::Backspace,
             input: TelnetInputState::default(),
             auto_login,
             naws,
@@ -760,7 +760,7 @@ impl SessionManager {
         config: SshSessionConfig,
     ) -> Result<SessionInfo, SessionError> {
         let multiplex =
-            if config.runtime_mode == nyaterm_core::models::ssh_runtime::SshRuntimeMode::Sftp {
+            if config.runtime_mode == zzclawterm_core::models::ssh_runtime::SshRuntimeMode::Sftp {
                 Some(open_ssh_multiplex_handle(config.clone()).map_err(|source| {
                     SessionError::CreateSsh {
                         addr: format!("{}:{}", config.host, config.port),
@@ -829,7 +829,7 @@ impl SessionManager {
         let ssh_services = self.ssh_services.clone();
         let worker_sessions = self.sessions.clone();
         let worker_thread =
-            nyaterm_core::runtime::worker::spawn(format!("ssh-worker-{session_id}"), move || {
+            zzclawterm_core::runtime::worker::spawn(format!("ssh-worker-{session_id}"), move || {
                 run_ssh_worker(
                     worker_session_id,
                     worker_config,
@@ -880,14 +880,14 @@ impl SessionManager {
         let mut session = SshChannelTransport {
             info: info.clone(),
             shell_enabled: established_mode
-                != Some(nyaterm_core::models::ssh_runtime::SshRuntimeMode::Sftp),
+                != Some(zzclawterm_core::models::ssh_runtime::SshRuntimeMode::Sftp),
             command_tx,
             tmux_tx,
             tmux_active,
-            backspace_as_bs: nyaterm_core::terminal::connection_input::BackspaceMode::parse(
+            backspace_as_bs: zzclawterm_core::terminal::connection_input::BackspaceMode::parse(
                 &config.backspace_mode,
             )
-                == nyaterm_core::terminal::connection_input::BackspaceMode::Backspace,
+                == zzclawterm_core::terminal::connection_input::BackspaceMode::Backspace,
             worker_thread: Some(worker_thread),
         };
 
@@ -973,10 +973,10 @@ impl SessionManager {
             flow_control: config.flow_control,
             info: info.clone(),
             writer,
-            backspace_as_bs: nyaterm_core::terminal::connection_input::BackspaceMode::parse(
+            backspace_as_bs: zzclawterm_core::terminal::connection_input::BackspaceMode::parse(
                 &config.backspace_mode,
             )
-                == nyaterm_core::terminal::connection_input::BackspaceMode::Backspace,
+                == zzclawterm_core::terminal::connection_input::BackspaceMode::Backspace,
             stop_reader,
             reader_thread: Some(reader_thread),
         };
@@ -997,7 +997,7 @@ impl SessionManager {
             .collect::<Vec<_>>();
         // Natural port order so `COM9` follows `COM8` instead of `COM10`.
         ports.sort_by(|left, right| {
-            nyaterm_core::natural_order::natural_compare(
+            zzclawterm_core::natural_order::natural_compare(
                 left.port_name.as_str(),
                 right.port_name.as_str(),
             )
@@ -1063,7 +1063,7 @@ impl SessionManager {
                 Some(ManagedSession::Ssh(ssh)) if ssh.tmux_active.load(Ordering::Acquire) => false,
                 Some(ManagedSession::Serial(serial)) => {
                     serial.flow_control
-                        != nyaterm_core::models::connection::SerialFlowControl::Software
+                        != zzclawterm_core::models::connection::SerialFlowControl::Software
                 }
                 _ => true,
             }

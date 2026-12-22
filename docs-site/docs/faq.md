@@ -127,7 +127,7 @@
 - 云同步相关操作
 - `.nya` 配置导入 / 导出
 
-在手动处理前，建议先备份当前运行模式的数据目录：安装模式通常是 `~/.nyaterm/`，portable 模式是程序旁的 `data/`，再决定如何重建本地配置。
+在手动处理前，建议先备份当前运行模式的数据目录：安装模式通常是 `~/.zzclawterm/`，portable 模式是程序旁的 `data/`，再决定如何重建本地配置。
 
 ### OTP 应该在哪里管理？
 
@@ -143,6 +143,6 @@ Xshell、MobaXterm、WindTerm、SecureCRT、FinalShell、Termius 和 NyaTerm / E
 
 ### NyaTerm 的配置文件存放在哪里？
 
-安装模式下主要用户数据默认保存在 `~/.nyaterm/nyaterm.redb`；portable 模式使用程序旁 `data/config/` 下的配置数据。数据包括设置、连接、密钥、密码、OTP、隧道、代理、历史、AI 历史等本地内容。
+安装模式下主要用户数据默认保存在 `~/.zzclawterm/zzclawterm.redb`；portable 模式使用程序旁 `data/config/` 下的配置数据。数据包括设置、连接、密钥、密码、OTP、隧道、代理、历史、AI 历史等本地内容。
 
 旧 Dragonfly 数据只按当前兼容读取路径处理：应用保留旧加密前缀和旧存储文档的 fallback。

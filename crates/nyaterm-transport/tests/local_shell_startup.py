@@ -10,7 +10,7 @@ import time
 
 
 def check(shell, flags, files, wait_for_input=False, expect_cwd=True):
-    with tempfile.TemporaryDirectory(prefix="nyaterm-startup-test-") as root:
+    with tempfile.TemporaryDirectory(prefix="zzclawterm-startup-test-") as root:
         root = Path(root)
         for name, contents in files.items():
             target = root / name
@@ -28,7 +28,7 @@ def check(shell, flags, files, wait_for_input=False, expect_cwd=True):
                     os.environ.pop(key)
             os.environ.update(HOME=str(root), TMPDIR=str(root), XDG_CONFIG_HOME=str(root / ".config"), TERM="xterm-256color")
             os.environ["PATH"] = str(root / "bin") + ":" + os.environ["PATH"]
-            os.execv("/bin/sh", ["sh", "-c", sys.argv[1], "nyaterm-test", str(startup_dir), "native", shell, *flags])
+            os.execv("/bin/sh", ["sh", "-c", sys.argv[1], "zzclawterm-test", str(startup_dir), "native", shell, *flags])
         data = b""
         sent = False
         exited = False

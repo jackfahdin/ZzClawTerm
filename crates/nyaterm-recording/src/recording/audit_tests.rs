@@ -2,7 +2,7 @@ use super::{
     ExistingFileBehavior, RecordingContext, RecordingManager, RecordingMode, RecordingProfile,
     RecordingRotationPolicy, append_numbered_suffix, input_recording_path, lock_recover,
 };
-use nyaterm_core::test_support::TestTempDir;
+use zzclawterm_core::test_support::TestTempDir;
 use std::fs;
 use std::io::Write;
 use std::path::Path;
@@ -40,7 +40,7 @@ fn profile(root: &Path, mode: RecordingMode) -> (RecordingContext, RecordingProf
 
 #[test]
 fn default_capture_never_stores_no_echo_user_input() {
-    let dir = TestTempDir::new("nyaterm-recording-privacy");
+    let dir = TestTempDir::new("zzclawterm-recording-privacy");
     let manager = RecordingManager::new();
     let path = dir.path().join("audit.log");
     manager.write_input("audit", b"synthetic-before-recording\r");
@@ -59,7 +59,7 @@ fn default_capture_never_stores_no_echo_user_input() {
 
 #[test]
 fn execution_boundaries_preserve_identical_output_and_separate_unterminated_lines() {
-    let dir = TestTempDir::new("nyaterm-recording-execution");
+    let dir = TestTempDir::new("zzclawterm-recording-execution");
     for include_input in [false, true] {
         let manager = RecordingManager::new();
         let (context, mut settings) = profile(dir.path(), RecordingMode::Transcript);
@@ -87,7 +87,7 @@ fn execution_boundaries_preserve_identical_output_and_separate_unterminated_line
 
 #[test]
 fn background_execution_preserves_manual_input_echo_and_partial_control_strings() {
-    let dir = TestTempDir::new("nyaterm-recording-interleaved-execution");
+    let dir = TestTempDir::new("zzclawterm-recording-interleaved-execution");
     let manager = RecordingManager::new();
     let (context, mut settings) = profile(dir.path(), RecordingMode::Transcript);
     settings.include_input = true;
@@ -113,7 +113,7 @@ fn background_execution_preserves_manual_input_echo_and_partial_control_strings(
 
 #[test]
 fn split_escape_strings_are_removed_from_transcript() {
-    let dir = TestTempDir::new("nyaterm-recording-split-escape");
+    let dir = TestTempDir::new("zzclawterm-recording-split-escape");
     let manager = RecordingManager::new();
     let path = dir.path().join("audit.log");
     manager
@@ -134,7 +134,7 @@ fn split_escape_strings_are_removed_from_transcript() {
 
 #[test]
 fn unterminated_lines_and_input_stay_within_aggregate_budget() {
-    let dir = TestTempDir::new("nyaterm-recording-budget");
+    let dir = TestTempDir::new("zzclawterm-recording-budget");
     let manager = RecordingManager::new();
     manager.set_memory_limit(1024);
     manager.set_history_include_input(true);
@@ -156,7 +156,7 @@ fn unterminated_lines_and_input_stay_within_aggregate_budget() {
 
 #[test]
 fn repeated_start_and_export_cannot_damage_active_file_or_aliases() {
-    let dir = TestTempDir::new("nyaterm-recording-active-file");
+    let dir = TestTempDir::new("zzclawterm-recording-active-file");
     let manager = RecordingManager::new();
     let path = dir.path().join("audit.log");
     manager
@@ -188,7 +188,7 @@ fn repeated_start_and_export_cannot_damage_active_file_or_aliases() {
 
 #[test]
 fn raw_output_is_byte_exact_and_user_input_has_a_separate_file() {
-    let dir = TestTempDir::new("nyaterm-recording-raw-byte-exact");
+    let dir = TestTempDir::new("zzclawterm-recording-raw-byte-exact");
     let manager = RecordingManager::new();
     let (context, mut profile) = profile(dir.path(), RecordingMode::Raw);
     profile.include_input = true;
@@ -212,7 +212,7 @@ fn raw_output_is_byte_exact_and_user_input_has_a_separate_file() {
 
 #[test]
 fn shutdown_finishes_partial_output_and_search_does_not_commit_it() {
-    let dir = TestTempDir::new("nyaterm-recording-final-tail");
+    let dir = TestTempDir::new("zzclawterm-recording-final-tail");
     let manager = RecordingManager::new();
     let path = dir.path().join("audit.log");
     manager
@@ -244,7 +244,7 @@ fn shutdown_finishes_partial_output_and_search_does_not_commit_it() {
 
 #[test]
 fn atomic_export_failure_preserves_destination_and_unique_export_preserves_existing_file() {
-    let dir = TestTempDir::new("nyaterm-recording-atomic-export");
+    let dir = TestTempDir::new("zzclawterm-recording-atomic-export");
     let manager = RecordingManager::new();
     manager.write_output("audit", "export\n");
     let path = dir.path().join("export.log");
@@ -268,7 +268,7 @@ fn atomic_export_failure_preserves_destination_and_unique_export_preserves_exist
 
 #[test]
 fn explicit_paths_rotate_with_input_and_append_counts_existing_bytes() {
-    let dir = TestTempDir::new("nyaterm-recording-explicit-rotation");
+    let dir = TestTempDir::new("zzclawterm-recording-explicit-rotation");
     let manager = RecordingManager::new();
     let (context, mut profile) = profile(dir.path(), RecordingMode::Raw);
     profile.include_input = true;
@@ -297,7 +297,7 @@ fn explicit_paths_rotate_with_input_and_append_counts_existing_bytes() {
 
 #[test]
 fn daily_rotation_keeps_original_start_time_and_never_truncates_earlier_segment() {
-    let dir = TestTempDir::new("nyaterm-recording-daily-rotation");
+    let dir = TestTempDir::new("zzclawterm-recording-daily-rotation");
     let manager = RecordingManager::new();
     let (context, mut profile) = profile(dir.path(), RecordingMode::Raw);
     let started_at = context.started_at;
@@ -357,7 +357,7 @@ fn recording_stream_processing_scales_without_unbounded_retained_text() {
 
 #[test]
 fn companion_open_failure_does_not_truncate_existing_output() {
-    let dir = TestTempDir::new("nyaterm-recording-companion-failure");
+    let dir = TestTempDir::new("zzclawterm-recording-companion-failure");
     fs::create_dir_all(dir.path()).unwrap();
     let path = dir.join("audit.log");
     fs::write(&path, b"existing").unwrap();
@@ -375,7 +375,7 @@ fn companion_open_failure_does_not_truncate_existing_output() {
 
 #[test]
 fn rotation_refuses_alias_of_another_active_session_without_truncating_it() {
-    let dir = TestTempDir::new("nyaterm-recording-rotation-alias");
+    let dir = TestTempDir::new("zzclawterm-recording-rotation-alias");
     let manager = RecordingManager::new();
     let (context, mut config) = profile(dir.path(), RecordingMode::Raw);
     config.rotation = RecordingRotationPolicy::Size { max_bytes: 4 };
@@ -401,7 +401,7 @@ fn rotation_refuses_alias_of_another_active_session_without_truncating_it() {
 
 #[test]
 fn failed_final_flush_retains_output_and_input_paths_in_completion() {
-    let dir = TestTempDir::new("nyaterm-recording-final-flush-failure");
+    let dir = TestTempDir::new("zzclawterm-recording-final-flush-failure");
     let manager = RecordingManager::new();
     let (context, mut profile) = profile(dir.path(), RecordingMode::Raw);
     profile.include_input = true;
@@ -429,7 +429,7 @@ fn failed_final_flush_retains_output_and_input_paths_in_completion() {
 
 #[test]
 fn queue_discontinuity_separates_partial_lines_and_resets_escape_state() {
-    let dir = TestTempDir::new("nyaterm-recording-gap");
+    let dir = TestTempDir::new("zzclawterm-recording-gap");
     let manager = RecordingManager::new();
     let path = dir.join("gap.log");
     manager
@@ -444,7 +444,7 @@ fn queue_discontinuity_separates_partial_lines_and_resets_escape_state() {
 
 #[test]
 fn recording_profile_input_snapshot_is_independent_of_later_history_setting_changes() {
-    let dir = TestTempDir::new("nyaterm-recording-profile-snapshot");
+    let dir = TestTempDir::new("zzclawterm-recording-profile-snapshot");
     let manager = RecordingManager::new();
     let (context, mut profile) = profile(dir.path(), RecordingMode::Transcript);
     profile.include_input = true;
@@ -477,7 +477,7 @@ fn recording_profile_input_snapshot_is_independent_of_later_history_setting_chan
 
 #[test]
 fn transcript_preserves_empty_output_lines_and_finishes_each_rotation_segment() {
-    let dir = TestTempDir::new("nyaterm-recording-empty-lines-footers");
+    let dir = TestTempDir::new("zzclawterm-recording-empty-lines-footers");
     let manager = RecordingManager::new();
     let path = dir.join("lines.log");
     manager
@@ -507,7 +507,7 @@ fn transcript_preserves_empty_output_lines_and_finishes_each_rotation_segment() 
 
 #[test]
 fn input_submission_separates_prompt_and_preserves_output_without_echo_evidence() {
-    let dir = TestTempDir::new("nyaterm-recording-no-echo");
+    let dir = TestTempDir::new("zzclawterm-recording-no-echo");
     for output in [
         "fixture\n",
         "echo fixture\n",
@@ -539,7 +539,7 @@ fn input_submission_separates_prompt_and_preserves_output_without_echo_evidence(
 
 #[test]
 fn observed_edited_echo_stays_editable_across_submission_and_split_crlf() {
-    let dir = TestTempDir::new("nyaterm-recording-observed-echo");
+    let dir = TestTempDir::new("zzclawterm-recording-observed-echo");
     let manager = RecordingManager::new();
     manager.set_history_include_input(true);
     manager.write_output("audit", "PS> ");
@@ -569,7 +569,7 @@ fn observed_edited_echo_stays_editable_across_submission_and_split_crlf() {
 
 #[test]
 fn submitted_echo_expectation_expires_on_the_first_unmatched_row() {
-    let dir = TestTempDir::new("nyaterm-recording-echo-expiry");
+    let dir = TestTempDir::new("zzclawterm-recording-echo-expiry");
     let manager = RecordingManager::new();
     manager.set_history_include_input(true);
     manager.write_input("audit", b"same");
@@ -588,7 +588,7 @@ fn submitted_echo_expectation_expires_on_the_first_unmatched_row() {
 
 #[test]
 fn extreme_cursor_gaps_and_unicode_fragments_respect_memory_budget() {
-    let dir = TestTempDir::new("nyaterm-recording-cursor-budget");
+    let dir = TestTempDir::new("zzclawterm-recording-cursor-budget");
     for budget in [1, 16, 1024] {
         let manager = RecordingManager::new();
         manager.set_memory_limit(budget);
@@ -609,7 +609,7 @@ fn extreme_cursor_gaps_and_unicode_fragments_respect_memory_budget() {
 
 #[test]
 fn snapshots_keep_background_and_interactive_partial_rows_separate() {
-    let dir = TestTempDir::new("nyaterm-recording-separate-rows");
+    let dir = TestTempDir::new("zzclawterm-recording-separate-rows");
     let manager = RecordingManager::new();
     manager.write_output("audit", "manual>");
     manager.write_execution_output("audit", "background");
@@ -625,7 +625,7 @@ fn snapshots_keep_background_and_interactive_partial_rows_separate() {
 
 #[test]
 fn ordering_boundary_resets_cursor_even_on_an_empty_row() {
-    let dir = TestTempDir::new("nyaterm-recording-empty-cursor");
+    let dir = TestTempDir::new("zzclawterm-recording-empty-cursor");
     let manager = RecordingManager::new();
     manager.write_output("audit", "\x1b[999C");
     manager.execution_boundary("audit", None);

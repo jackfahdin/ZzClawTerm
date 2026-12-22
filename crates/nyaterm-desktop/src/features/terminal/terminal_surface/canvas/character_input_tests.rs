@@ -8,7 +8,7 @@ use gpui::{
     KeyDownEvent, KeyUpEvent, Keystroke, PlatformInput, Render, TestAppContext, VisualTestContext,
     Window, canvas, div, prelude::*,
 };
-use nyaterm_transport::TelnetSessionConfig;
+use zzclawterm_transport::TelnetSessionConfig;
 
 use crate::features::NyaTermApp;
 use crate::features::settings::KeybindingRecordingMode;
@@ -71,10 +71,10 @@ impl Render for CharacterInputHost {
 fn with_character_input_host(
     run: impl FnOnce(&mut VisualTestContext, &Entity<NyaTermApp>, &[String], &mut [TcpStream]),
 ) {
-    let dir = TestConfigDir::new("nyaterm-altgr-dispatch");
+    let dir = TestConfigDir::new("zzclawterm-altgr-dispatch");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
-    cx.update(nyaterm_ui::init_components);
+    cx.update(zzclawterm_ui::init_components);
     let app = app_with_visible_local_session(&mut cx, dir.path(), "fixture");
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let (manager, ids) = cx.update_entity(&app, |app, _| {
@@ -111,7 +111,7 @@ fn with_character_input_host(
     cx.update(|cx| rebuild_keymap(&HashMap::new(), cx));
     let (_, vcx) = cx.add_window_view(|window, cx| {
         let host = cx.new(|_| CharacterInputHost(app.clone()));
-        nyaterm_ui::nya_root(host, window, cx)
+        zzclawterm_ui::nya_root(host, window, cx)
     });
     vcx.update(|window, cx| {
         app.update(cx, |app, cx| {
@@ -519,7 +519,7 @@ fn altgr_text_wins_over_shortcuts_but_real_ctrl_alt_shortcuts_and_recording_stil
 
 #[test]
 fn focus_alt_enter_restores_layout_without_sending_keys_to_terminal_or_sync_peers() {
-    use nyaterm_core::models::workspace_layout::BaseLayoutMode;
+    use zzclawterm_core::models::workspace_layout::BaseLayoutMode;
 
     with_character_input_host(|cx, app, ids, peers| {
         cx.update(|_, cx| {

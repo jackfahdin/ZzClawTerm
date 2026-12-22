@@ -6,14 +6,14 @@ use crate::models::{
     TransferPathPromptResult,
 };
 use gpui::{Context, PathPromptOptions, SharedString};
-use nyaterm_files::sftp_transfer_types::SftpTransferProgress;
-use nyaterm_transport::trzsz::runtime::is_trzsz_upload_frame;
-use nyaterm_transport::trzsz::runtime::{
+use zzclawterm_files::sftp_transfer_types::SftpTransferProgress;
+use zzclawterm_transport::trzsz::runtime::is_trzsz_upload_frame;
+use zzclawterm_transport::trzsz::runtime::{
     TrzszDownloadProgressUpdate, TrzszDownloadWorker, TrzszDownloadWorkerEvent, TrzszUploadFile,
     TrzszUploadPrepareWorker, TrzszUploadProgressUpdate, TrzszUploadRuntime, TrzszUploadWorker,
     TrzszUploadWorkerEvent,
 };
-use nyaterm_transport::{
+use zzclawterm_transport::{
     TrzszAction, TrzszDetector, TrzszMode, TrzszOutputEvent, TrzszProtocolFrame,
     TrzszProtocolStream, TrzszTransferEvent, TrzszTransferState, TrzszTrigger, TrzszUploadEntry,
     build_trzsz_action_frame, trzsz_fail_response,
@@ -533,7 +533,7 @@ impl NyaTermApp {
         }
         if !trailing.is_empty() {
             self.session
-                .defer_pending_event(nyaterm_transport::SessionEvent::Output {
+                .defer_pending_event(zzclawterm_transport::SessionEvent::Output {
                     session_id: session_id.to_string(),
                     data: trailing,
                 });
@@ -1286,11 +1286,11 @@ mod tests {
     use crate::features::test_support::app_with_visible_local_session;
     use crate::test_support::TestConfigDir;
     use gpui::{AppContext as _, TestAppContext};
-    use nyaterm_transport::TrzszProtocolPayload;
+    use zzclawterm_transport::TrzszProtocolPayload;
     use std::time::{Duration, Instant};
     #[test]
     fn idle_zmodem_output_stays_in_active_trzsz_protocol() {
-        let root = TestConfigDir::new("nyaterm-zmodem-idle-trzsz");
+        let root = TestConfigDir::new("zzclawterm-zmodem-idle-trzsz");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "protocol-session");
@@ -1321,7 +1321,7 @@ mod tests {
     }
     #[test]
     fn idle_trzsz_prefix_reaches_terminal_without_a_second_output_event() {
-        let root = TestConfigDir::new("nyaterm-trzsz-idle-colon");
+        let root = TestConfigDir::new("zzclawterm-trzsz-idle-colon");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "colon-session");
@@ -1345,7 +1345,7 @@ mod tests {
     }
     #[test]
     fn idle_trzsz_prefix_stays_in_active_transfer_protocol_instead_of_terminal() {
-        let root = TestConfigDir::new("nyaterm-trzsz-idle-protocol");
+        let root = TestConfigDir::new("zzclawterm-trzsz-idle-protocol");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "protocol-session");
@@ -1379,7 +1379,7 @@ mod tests {
     }
     #[test]
     fn output_discontinuity_discards_pending_trzsz_prefix_before_idle_flush() {
-        let root = TestConfigDir::new("nyaterm-trzsz-idle-reset");
+        let root = TestConfigDir::new("zzclawterm-trzsz-idle-reset");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "reset-session");

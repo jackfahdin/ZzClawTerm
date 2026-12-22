@@ -38,17 +38,17 @@ use crate::models::{
 use crate::thread_owner::BackgroundCleanup;
 use futures::channel::mpsc::{UnboundedReceiver, UnboundedSender, unbounded};
 use gpui::{BackgroundExecutor, FocusHandle, Pixels, ScrollHandle, UniformListScrollHandle};
-use nyaterm_files::file_browser::listing::{FileBrowserSortColumn, FileBrowserSortDirection};
-use nyaterm_files::sftp::{SftpFileEntry, SftpFileProperties, SftpTransferControl};
-use nyaterm_files::sftp_transfer_types::{SftpDuplicatePolicy, SftpPathTransferOptions};
-use nyaterm_ui::{ChildWindowSlot, NyaWindowHandle};
+use zzclawterm_files::file_browser::listing::{FileBrowserSortColumn, FileBrowserSortDirection};
+use zzclawterm_files::sftp::{SftpFileEntry, SftpFileProperties, SftpTransferControl};
+use zzclawterm_files::sftp_transfer_types::{SftpDuplicatePolicy, SftpPathTransferOptions};
+use zzclawterm_ui::{ChildWindowSlot, NyaWindowHandle};
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::Arc;
 use std::time::Instant;
 
 struct TransferRetryContext {
     options: SftpPathTransferOptions,
-    source: Option<nyaterm_files::file_browser::WeakFileBrowserService>,
+    source: Option<zzclawterm_files::file_browser::WeakFileBrowserService>,
     local: bool,
     upload_target_lock: Option<Arc<std::sync::Mutex<()>>>,
 }
@@ -205,7 +205,7 @@ pub(super) struct TransferBrowserState {
     pub(super) navigation_handles: HashMap<String, crate::blocking_jobs::JobHandle>,
     pub(super) pending_cwd_sync: bool,
     #[cfg(test)]
-    pub(super) directory_requests: Option<Vec<(String, nyaterm_files::sftp::RemoteFilePath)>>,
+    pub(super) directory_requests: Option<Vec<(String, zzclawterm_files::sftp::RemoteFilePath)>>,
     pub(super) favorites: VecDeque<String>,
     pub(super) sort_column: FileBrowserSortColumn,
     pub(super) sort_direction: FileBrowserSortDirection,
@@ -303,7 +303,7 @@ struct TransferExternalSyncState {
     pending: HashSet<String>,
     targets: HashMap<
         String,
-        std::sync::Arc<nyaterm_files::file_browser::external_edit::ExternalEditTarget>,
+        std::sync::Arc<zzclawterm_files::file_browser::external_edit::ExternalEditTarget>,
     >,
     prompts: HashMap<String, TransferExternalSyncPromptState>,
     /// One slot per prompt id: several files can be modified at once, so
@@ -630,7 +630,7 @@ impl TransferFeatureState {
         &mut self,
         job_id: &str,
         options: SftpPathTransferOptions,
-        source: impl Into<nyaterm_files::file_browser::WeakFileBrowserService>,
+        source: impl Into<zzclawterm_files::file_browser::WeakFileBrowserService>,
     ) {
         self.path_options_by_job.insert(
             job_id.to_owned(),
@@ -646,7 +646,7 @@ impl TransferFeatureState {
     pub(in crate::features) fn promised_download_source(
         &self,
         job_id: &str,
-    ) -> Option<nyaterm_files::file_browser::WeakFileBrowserService> {
+    ) -> Option<zzclawterm_files::file_browser::WeakFileBrowserService> {
         self.path_options_by_job
             .get(job_id)
             .and_then(|context| context.source.clone())
@@ -655,12 +655,12 @@ impl TransferFeatureState {
     pub(in crate::features) fn bind_transfer_job_source(
         &mut self,
         job_id: &str,
-        service: &nyaterm_files::file_browser::FileBrowserService,
+        service: &zzclawterm_files::file_browser::FileBrowserService,
     ) {
         if let Some(context) = self.path_options_by_job.get_mut(job_id) {
             context.source = service.downgrade();
             context.local =
-                service.kind() == nyaterm_files::file_browser::FileBrowserBackendKind::Local;
+                service.kind() == zzclawterm_files::file_browser::FileBrowserBackendKind::Local;
         }
     }
 
@@ -712,8 +712,8 @@ impl TransferFeatureState {
     pub(in crate::features) fn restart_upload_path_options(
         &mut self,
         job_id: &str,
-        resolver: Arc<dyn nyaterm_files::sftp_transfer_types::SftpDuplicateResolver>,
-        transfer: nyaterm_files::sftp_transfer_types::SftpTransferOptions,
+        resolver: Arc<dyn zzclawterm_files::sftp_transfer_types::SftpDuplicateResolver>,
+        transfer: zzclawterm_files::sftp_transfer_types::SftpTransferOptions,
     ) -> SftpPathTransferOptions {
         let context = self
             .path_options_by_job
@@ -1404,14 +1404,14 @@ impl TransferFeatureState {
     pub(in crate::features) fn external_edit_target(
         &self,
         id: &str,
-    ) -> Option<std::sync::Arc<nyaterm_files::file_browser::external_edit::ExternalEditTarget>>
+    ) -> Option<std::sync::Arc<zzclawterm_files::file_browser::external_edit::ExternalEditTarget>>
     {
         self.external_sync.targets.get(id).cloned()
     }
     pub(in crate::features) fn register_external_edit_target(
         &mut self,
         id: String,
-        target: std::sync::Arc<nyaterm_files::file_browser::external_edit::ExternalEditTarget>,
+        target: std::sync::Arc<zzclawterm_files::file_browser::external_edit::ExternalEditTarget>,
     ) {
         self.external_sync.targets.insert(id, target);
     }
@@ -1422,7 +1422,7 @@ impl TransferFeatureState {
         remote_path: String,
         raw_path_token: Option<String>,
         local_path: std::path::PathBuf,
-        baseline: nyaterm_files::local_revision::LocalFileVersion,
+        baseline: zzclawterm_files::local_revision::LocalFileVersion,
     ) -> Result<(), String> {
         let watcher = ExternalEditorWatcher::spawn(
             job_id.clone(),

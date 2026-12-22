@@ -2,7 +2,7 @@ use gpui::{
     AppContext as _, Context, Entity, IntoElement, KeyUpEvent, Keystroke, MouseDownEvent,
     MouseMoveEvent, Render, TestAppContext, Window, div, point, prelude::*, px,
 };
-use nyaterm_core::{AppRuntime, RuntimeMode, test_support::TestTempDir};
+use zzclawterm_core::{AppRuntime, RuntimeMode, test_support::TestTempDir};
 
 use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
 use crate::features::NyaTermApp;
@@ -32,7 +32,7 @@ impl Render for CommandPanelFixture {
 fn send_interval_input_preserves_long_decimal_values_after_blur_and_locks_during_send() {
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
-    let root = TestTempDir::new("nyaterm-send-long-interval-input");
+    let root = TestTempDir::new("zzclawterm-send-long-interval-input");
     let app = crate::features::test_support::app_with_visible_local_session(
         &mut cx,
         root.path(),
@@ -91,7 +91,7 @@ fn send_interval_input_preserves_long_decimal_values_after_blur_and_locks_during
 
 #[test]
 fn command_panel_keeps_editor_and_action_inside_empty_workspace_at_all_sizes() {
-    let root = TestTempDir::new("nyaterm-command-panel-layout");
+    let root = TestTempDir::new("zzclawterm-command-panel-layout");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let runtime = AppRuntime::from_parts_for_test(
@@ -227,7 +227,7 @@ fn command_send_target_picker_keeps_multiselect_open_and_restores_keyboard_focus
         rust_i18n::t!("serialSend.selectedTargets", locale = "zh-CN", count = 2),
         "已选 2 个会话"
     );
-    let root = TestConfigDir::new("nyaterm-send-target-picker");
+    let root = TestConfigDir::new("zzclawterm-send-target-picker");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "first");
@@ -384,8 +384,8 @@ fn command_send_target_picker_native_preview() {
     use crate::models::{SessionLaunchConfig, SessionRuntimeMetadata};
     use crate::send_command::{SendCommandSelection, SendCommandTarget};
     use gpui::{Bounds, WindowBounds, WindowOptions, size};
-    use nyaterm_core::AiExecutionProfile;
-    use nyaterm_transport::LocalSessionConfig;
+    use zzclawterm_core::AiExecutionProfile;
+    use zzclawterm_transport::LocalSessionConfig;
     use std::time::Duration;
 
     struct PickerPreview {
@@ -429,19 +429,19 @@ fn command_send_target_picker_native_preview() {
         .and_then(|value| value.parse::<usize>().ok());
     let theme =
         std::env::var("NYATERM_SEND_TABS_PREVIEW_THEME").unwrap_or_else(|_| "github-dark".into());
-    let root = TestTempDir::new("nyaterm-target-preview");
+    let root = TestTempDir::new("zzclawterm-target-preview");
     struct PreviewAssets;
     impl gpui::AssetSource for PreviewAssets {
         fn load(&self, path: &str) -> gpui::Result<Option<std::borrow::Cow<'static, [u8]>>> {
             let bytes: Option<&'static [u8]> = match path {
                 "icons/check.svg" => Some(include_bytes!(
-                    "../../../../../nyaterm-app/assets/icons/check.svg"
+                    "../../../../../zzclawterm-app/assets/icons/check.svg"
                 )),
                 "icons/menu/chevron-right.svg" => Some(include_bytes!(
-                    "../../../../../nyaterm-app/assets/icons/menu/chevron-right.svg"
+                    "../../../../../zzclawterm-app/assets/icons/menu/chevron-right.svg"
                 )),
                 "icons/chevron-down.svg" => Some(include_bytes!(
-                    "../../../../../nyaterm-app/assets/icons/chevron-down.svg"
+                    "../../../../../zzclawterm-app/assets/icons/chevron-down.svg"
                 )),
                 _ => None,
             };
@@ -449,7 +449,7 @@ fn command_send_target_picker_native_preview() {
                 return Ok(Some(std::borrow::Cow::Borrowed(bytes)));
             }
             let asset = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-                .join("../nyaterm-app/assets")
+                .join("../zzclawterm-app/assets")
                 .join(path);
             Ok(std::fs::read(asset).ok().map(std::borrow::Cow::Owned))
         }
@@ -493,7 +493,7 @@ fn command_send_target_picker_native_preview() {
                             ai_execution_profile: AiExecutionProfile::Posix,
                             launch_config: if id == "second" {
                                 SessionLaunchConfig::Serial(
-                                    nyaterm_transport::SerialSessionConfig {
+                                    zzclawterm_transport::SerialSessionConfig {
                                         name: name.into(),
                                         ..Default::default()
                                     },
@@ -510,8 +510,8 @@ fn command_send_target_picker_native_preview() {
                 }
                 app.session.select_active_session("first");
                 let mut selected = SendCommandSelection::default();
-                selected.toggle("first".into(), nyaterm_transport::SessionKind::LocalPty);
-                selected.toggle("second".into(), nyaterm_transport::SessionKind::Serial);
+                selected.toggle("first".into(), zzclawterm_transport::SessionKind::LocalPty);
+                selected.toggle("second".into(), zzclawterm_transport::SessionKind::Serial);
                 app.set_send_command_target(SendCommandTarget::Sessions(selected), cx);
                 app.send_command.set_target_picker_open(true);
                 if let Some(count) = send_tabs {
@@ -593,7 +593,7 @@ fn command_send_target_picker_native_preview() {
 fn command_send_tabs_keep_actions_visible_and_active_tab_reachable() {
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
-    let root = TestTempDir::new("nyaterm-send-tabs-layout");
+    let root = TestTempDir::new("zzclawterm-send-tabs-layout");
     let app = crate::features::test_support::app_with_visible_local_session(
         &mut cx,
         root.path(),
@@ -670,7 +670,7 @@ fn command_send_tabs_keep_actions_visible_and_active_tab_reachable() {
 fn command_send_tabs_release_registered_inputs_and_preserve_background_drafts() {
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
-    let root = TestTempDir::new("nyaterm-send-tabs-inputs");
+    let root = TestTempDir::new("zzclawterm-send-tabs-inputs");
     let app = crate::features::test_support::app_with_visible_local_session(
         &mut cx,
         root.path(),
@@ -719,7 +719,7 @@ fn command_send_tabs_release_registered_inputs_and_preserve_background_drafts() 
 fn command_send_tab_text_editors_retain_independent_undo_history() {
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
-    let root = TestTempDir::new("nyaterm-send-tabs-undo");
+    let root = TestTempDir::new("zzclawterm-send-tabs-undo");
     let app = crate::features::test_support::app_with_visible_local_session(
         &mut cx,
         root.path(),
@@ -774,11 +774,11 @@ fn command_send_tab_text_editors_retain_independent_undo_history() {
 
 #[test]
 fn command_send_tabs_confirm_discard_and_rename_with_enter_or_escape() {
-    use nyaterm_ui::NyaDialogWindowExt as _;
+    use zzclawterm_ui::NyaDialogWindowExt as _;
     let mut cx = TestAppContext::single();
     cx.update(|cx| cx.set_reduce_motion(true));
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
-    let root = TestTempDir::new("nyaterm-send-tabs-dialogs");
+    let root = TestTempDir::new("zzclawterm-send-tabs-dialogs");
     let app = crate::features::test_support::app_with_visible_local_session(
         &mut cx,
         root.path(),
@@ -800,7 +800,7 @@ fn command_send_tabs_confirm_discard_and_rename_with_enter_or_escape() {
                 width: 800.,
             }
         });
-        nyaterm_ui::nya_root(fixture, window, cx)
+        zzclawterm_ui::nya_root(fixture, window, cx)
     });
     cx.update(|window, cx| {
         app.update(cx, |app, cx| {
@@ -865,7 +865,7 @@ fn command_send_tabs_confirm_discard_and_rename_with_enter_or_escape() {
 fn command_send_controls_and_stop_button_follow_active_tab_with_multiple_runs() {
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
-    let root = TestTempDir::new("nyaterm-send-tabs-concurrent-controls");
+    let root = TestTempDir::new("zzclawterm-send-tabs-concurrent-controls");
     let app = crate::features::test_support::app_with_visible_local_session(
         &mut cx,
         root.path(),
@@ -949,7 +949,7 @@ fn command_send_bar_exposes_shortcut_hints_broadcast_state_and_wheel_tab_scroll(
 
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
-    let root = TestTempDir::new("nyaterm-send-bar-hints-and-broadcast");
+    let root = TestTempDir::new("zzclawterm-send-bar-hints-and-broadcast");
     let app = crate::features::test_support::app_with_visible_local_session(
         &mut cx,
         root.path(),
@@ -974,8 +974,8 @@ fn command_send_bar_exposes_shortcut_hints_broadcast_state_and_wheel_tab_scroll(
         app.set_send_command_data_type(SendCommandDataType::Text, cx);
         app.apply_send_command_draft("uptime".into(), cx);
         let mut selected = SendCommandSelection::default();
-        selected.toggle("first".into(), nyaterm_transport::SessionKind::LocalPty);
-        selected.toggle("second".into(), nyaterm_transport::SessionKind::LocalPty);
+        selected.toggle("first".into(), zzclawterm_transport::SessionKind::LocalPty);
+        selected.toggle("second".into(), zzclawterm_transport::SessionKind::LocalPty);
         app.set_send_command_target(SendCommandTarget::Sessions(selected), cx);
 
         let broadcast_state = app.send_command_bar_view_state(cx);
@@ -993,7 +993,7 @@ fn command_send_payload_menu_toggles_escapes_only_for_idle_text_tabs() {
     };
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
-    let root = TestTempDir::new("nyaterm-send-escape-menu");
+    let root = TestTempDir::new("zzclawterm-send-escape-menu");
     let app = app_with_visible_local_session(&mut cx, root.path(), "local");
     let escape_item = |app: &NyaTermApp, cx: &mut Context<NyaTermApp>| {
         let state = app.send_command_bar_view_state(cx);

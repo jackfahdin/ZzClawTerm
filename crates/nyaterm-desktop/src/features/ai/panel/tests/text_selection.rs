@@ -5,8 +5,8 @@ use gpui::{
     AppContext as _, Entity, IntoElement, KeyDownEvent, KeyUpEvent, Keystroke, MouseButton,
     ParentElement as _, Render, Styled as _, TestAppContext, VisualTestContext, div, point, px,
 };
-use nyaterm_core::{AiMessage, AiMessageRole};
-use nyaterm_ui::text::NyaTextState;
+use zzclawterm_core::{AiMessage, AiMessageRole};
+use zzclawterm_ui::text::NyaTextState;
 
 use super::{chat_card, compact_app, compact_draw, edit_panel_snapshot, transcript_message};
 use crate::features::NyaTermApp;
@@ -32,12 +32,12 @@ fn hosted<'a>(
     cx: &'a mut TestAppContext,
     root: &Path,
 ) -> (Entity<NyaTermApp>, &'a mut VisualTestContext) {
-    cx.update(nyaterm_ui::init_components);
+    cx.update(zzclawterm_ui::init_components);
     let app = compact_app(cx, root);
     let panel = app.read_with(cx, |app, _| app.ai_panel.clone());
     let (_, vcx) = cx.add_window_view(move |window, cx| {
         let host = cx.new(|_| OffsetAiHost { panel });
-        nyaterm_ui::nya_root(host, window, cx)
+        zzclawterm_ui::nya_root(host, window, cx)
     });
     let vcx: &mut VisualTestContext = vcx;
     compact_draw(&app, vcx);
@@ -102,12 +102,12 @@ fn open_menu(app: &Entity<NyaTermApp>, vcx: &mut VisualTestContext) {
     vcx.simulate_mouse_down(position, MouseButton::Right, Default::default());
     vcx.simulate_mouse_up(position, MouseButton::Right, Default::default());
     compact_draw(app, vcx);
-    vcx.update(|window, cx| assert!(nyaterm_ui::nya_popup_is_active(window, cx)));
+    vcx.update(|window, cx| assert!(zzclawterm_ui::nya_popup_is_active(window, cx)));
 }
 
 #[gpui::test]
 fn menu_disables_actions_without_selection_and_copy_uses_opening_snapshot(cx: &mut TestAppContext) {
-    let root = TestConfigDir::new("nyaterm-ai-text-menu");
+    let root = TestConfigDir::new("zzclawterm-ai-text-menu");
     let _cleanup = crate::test_support::TestAppCleanup::new(cx);
     let (app, vcx) = hosted(cx, root.path());
     let source = "\n  中文 😀\n\tsecond line  \n";
@@ -125,7 +125,7 @@ fn menu_disables_actions_without_selection_and_copy_uses_opening_snapshot(cx: &m
     });
     vcx.simulate_keystrokes("escape");
     compact_draw(&app, vcx);
-    vcx.update(|window, cx| assert!(!nyaterm_ui::nya_popup_is_active(window, cx)));
+    vcx.update(|window, cx| assert!(!zzclawterm_ui::nya_popup_is_active(window, cx)));
     let state = message_state(&app, vcx);
     vcx.update(|window, cx| {
         state.select_all(cx);
@@ -154,7 +154,7 @@ fn menu_disables_actions_without_selection_and_copy_uses_opening_snapshot(cx: &m
 
 #[gpui::test]
 fn quote_trims_snapshot_and_leaves_focus_on_ai_prompt(cx: &mut TestAppContext) {
-    let root = TestConfigDir::new("nyaterm-ai-text-quote");
+    let root = TestConfigDir::new("zzclawterm-ai-text-quote");
     let _cleanup = crate::test_support::TestAppCleanup::new(cx);
     let (app, vcx) = hosted(cx, root.path());
     load_message(&app, vcx, "  first\n  second  \n");
@@ -174,7 +174,7 @@ fn quote_trims_snapshot_and_leaves_focus_on_ai_prompt(cx: &mut TestAppContext) {
             window.focused(cx),
             Some(input.read(cx).component_focus_handle(cx))
         );
-        assert!(!nyaterm_ui::nya_popup_is_active(window, cx));
+        assert!(!zzclawterm_ui::nya_popup_is_active(window, cx));
     });
 }
 
@@ -182,7 +182,7 @@ fn quote_trims_snapshot_and_leaves_focus_on_ai_prompt(cx: &mut TestAppContext) {
 fn streaming_reuses_text_state_and_switching_conversation_releases_selection(
     cx: &mut TestAppContext,
 ) {
-    let root = TestConfigDir::new("nyaterm-ai-text-state");
+    let root = TestConfigDir::new("zzclawterm-ai-text-state");
     let _cleanup = crate::test_support::TestAppCleanup::new(cx);
     let (app, vcx) = hosted(cx, root.path());
     load_message(&app, vcx, "first");
@@ -240,7 +240,7 @@ fn streaming_reuses_text_state_and_switching_conversation_releases_selection(
 
 #[gpui::test]
 fn collapsing_reasoning_clears_only_its_selection(cx: &mut TestAppContext) {
-    let root = TestConfigDir::new("nyaterm-ai-text-collapse");
+    let root = TestConfigDir::new("zzclawterm-ai-text-collapse");
     let _cleanup = crate::test_support::TestAppCleanup::new(cx);
     let (app, vcx) = hosted(cx, root.path());
     edit_panel_snapshot(&app, vcx, |snapshot| {
@@ -267,7 +267,7 @@ fn collapsing_reasoning_clears_only_its_selection(cx: &mut TestAppContext) {
 
 #[gpui::test]
 fn message_copy_buttons_write_the_displayed_text_to_clipboard(cx: &mut TestAppContext) {
-    let root = TestConfigDir::new("nyaterm-ai-copy");
+    let root = TestConfigDir::new("zzclawterm-ai-copy");
     let _cleanup = crate::test_support::TestAppCleanup::new(cx);
     let (app, vcx) = hosted(cx, root.path());
     let mut user = (*transcript_message(0)).clone();
@@ -297,7 +297,7 @@ fn message_copy_buttons_write_the_displayed_text_to_clipboard(cx: &mut TestAppCo
 
 #[gpui::test]
 fn command_copy_keeps_the_complete_script_when_only_a_preview_is_visible(cx: &mut TestAppContext) {
-    let root = TestConfigDir::new("nyaterm-ai-preview-copy");
+    let root = TestConfigDir::new("zzclawterm-ai-preview-copy");
     let _cleanup = crate::test_support::TestAppCleanup::new(cx);
     let (app, vcx) = hosted(cx, root.path());
     let user = (*transcript_message(0)).clone();
@@ -336,7 +336,7 @@ fn command_copy_keeps_the_complete_script_when_only_a_preview_is_visible(cx: &mu
 
 #[gpui::test]
 fn tool_more_menu_can_toggle_command_details_with_the_keyboard(cx: &mut TestAppContext) {
-    let root = TestConfigDir::new("nyaterm-ai-command-more");
+    let root = TestConfigDir::new("zzclawterm-ai-command-more");
     let _cleanup = crate::test_support::TestAppCleanup::new(cx);
     let (app, vcx) = hosted(cx, root.path());
     let user = (*transcript_message(0)).clone();
@@ -357,13 +357,13 @@ fn tool_more_menu_can_toggle_command_details_with_the_keyboard(cx: &mut TestAppC
         compact_draw(&app, vcx);
         vcx.simulate_click(more.center(), Default::default());
         compact_draw(&app, vcx);
-        vcx.update(|window, cx| assert!(nyaterm_ui::nya_popup_is_active(window, cx)));
+        vcx.update(|window, cx| assert!(zzclawterm_ui::nya_popup_is_active(window, cx)));
         // Details is the final menu entry, after the available reuse actions.
         press_key(vcx, "up");
         press_key(vcx, "enter");
         compact_draw(&app, vcx);
         vcx.update(|window, cx| {
-            assert!(!nyaterm_ui::nya_popup_is_active(window, cx));
+            assert!(!zzclawterm_ui::nya_popup_is_active(window, cx));
             assert_eq!(
                 app.read(cx)
                     .ai
@@ -377,7 +377,7 @@ fn tool_more_menu_can_toggle_command_details_with_the_keyboard(cx: &mut TestAppC
 
 #[gpui::test]
 fn code_copy_buttons_copy_each_blocks_literal_code(cx: &mut TestAppContext) {
-    let root = TestConfigDir::new("nyaterm-ai-code-copy");
+    let root = TestConfigDir::new("zzclawterm-ai-code-copy");
     let _cleanup = crate::test_support::TestAppCleanup::new(cx);
     let (app, vcx) = hosted(cx, root.path());
     let mut assistant = (*transcript_message(0)).clone();
@@ -400,7 +400,7 @@ fn code_copy_buttons_copy_each_blocks_literal_code(cx: &mut TestAppContext) {
 
 #[gpui::test]
 fn tab_navigation_can_activate_code_and_message_copy_buttons(cx: &mut TestAppContext) {
-    let root = TestConfigDir::new("nyaterm-ai-keyboard-copy");
+    let root = TestConfigDir::new("zzclawterm-ai-keyboard-copy");
     let _cleanup = crate::test_support::TestAppCleanup::new(cx);
     let (app, vcx) = hosted(cx, root.path());
     let mut assistant = (*transcript_message(0)).clone();

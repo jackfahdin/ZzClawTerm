@@ -1,7 +1,7 @@
 //! AppKit keyboard-event arbitration, kept independent of Objective-C so the
 //! mapping and exact-match policy can be tested on every platform.
 
-use nyaterm_native_protocol::browser::{Accelerator, modifier};
+use zzclawterm_native_protocol::browser::{Accelerator, modifier};
 
 /// NSEventModifierFlag bits used by the wire protocol. Caps Lock, numeric
 /// keypad and Function do not change which application shortcut was pressed.
@@ -107,7 +107,7 @@ fn vk_for_mac_key_code(key_code: u16) -> Option<u32> {
 #[cfg(test)]
 mod tests {
     use super::MacAcceleratorPolicy;
-    use nyaterm_native_protocol::browser::{Accelerator, modifier};
+    use zzclawterm_native_protocol::browser::{Accelerator, modifier};
 
     const COMMAND: usize = 1 << 20;
     const SHIFT: usize = 1 << 17;

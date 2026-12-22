@@ -1,8 +1,8 @@
 use super::super::ConnectionEditorValidationError;
 use super::super::build_saved_connection_from_editor;
 use super::super::connection_editor_from_saved;
-use nyaterm_core::ConnectionType;
-use nyaterm_core::SavedConnection;
+use zzclawterm_core::ConnectionType;
+use zzclawterm_core::SavedConnection;
 
 #[test]
 fn ftp_editor_round_trips_protocol_and_charset_settings() {

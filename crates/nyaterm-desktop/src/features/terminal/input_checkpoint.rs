@@ -2,8 +2,8 @@
 
 use crate::features::NyaTermApp;
 use gpui::Context;
-use nyaterm_core::terminal::editing::EditPhase;
-use nyaterm_terminal::{TerminalSnapshot, editing::resolve_input};
+use zzclawterm_core::terminal::editing::EditPhase;
+use zzclawterm_terminal::{TerminalSnapshot, editing::resolve_input};
 use std::sync::Arc;
 
 pub(super) struct HistoryPasteContext {

@@ -4,8 +4,8 @@ use crate::{
     SessionEvent, SessionInfo, SshMultiplexHandle, SshSessionConfig, TerminalTransport,
     session_event_queue::SessionEventQueue, session_notice::SessionNotice,
 };
-use nyaterm_core::et::EtSettings;
-use nyaterm_et::client::{BoxStream, Client, Config, Dialer, Event, Handle, Size};
+use zzclawterm_core::et::EtSettings;
+use zzclawterm_et::client::{BoxStream, Client, Config, Dialer, Event, Handle, Size};
 use std::{
     sync::{Arc, mpsc},
     thread::JoinHandle,
@@ -43,7 +43,7 @@ impl EtTransport {
             let config = dial_config.clone();
             Box::pin(async move {
                 dial(&config).await.map_err(|_| {
-                    nyaterm_et::client::Error::Io(std::io::Error::other(
+                    zzclawterm_et::client::Error::Io(std::io::Error::other(
                         "ET endpoint connection failed",
                     ))
                 })
@@ -70,7 +70,7 @@ impl EtTransport {
         let worker_cancel = cancel.clone();
         let post_login = config.ssh.post_login.clone();
         let login_handle = handle.clone();
-        let worker = nyaterm_core::runtime::worker::spawn(format!("et-{}", info.id), move || {
+        let worker = zzclawterm_core::runtime::worker::spawn(format!("et-{}", info.id), move || {
             let runtime = match tokio::runtime::Builder::new_current_thread().enable_all().build() {
                 Ok(runtime) => runtime,
                 Err(_) => { let _ = ready_tx.send(Err("Unable to create ET runtime".to_string())); return; }

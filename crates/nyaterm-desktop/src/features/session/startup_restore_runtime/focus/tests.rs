@@ -2,8 +2,8 @@ use gpui::{
     AppContext as _, Context, Entity, FocusHandle, Focusable as _, IntoElement, Render,
     TestAppContext, VisualTestContext, Window, div, prelude::*, px,
 };
-use nyaterm_core::{InternalEditorDisplay, RestorableOpenTab};
-use nyaterm_ui::{NyaInput, nya_root};
+use zzclawterm_core::{InternalEditorDisplay, RestorableOpenTab};
+use zzclawterm_ui::{NyaInput, nya_root};
 
 use crate::entities::startup_restore::StartupRestoreFocusHandoff;
 use crate::features::NyaTermApp;
@@ -12,8 +12,8 @@ use crate::features::test_support::{app_with_visible_ssh_session, editor_documen
 use crate::features::text_inputs::TextInputSetup;
 use crate::models::{SessionLaunchConfig, WorkspaceTabId};
 use crate::test_support::{TestAppCleanup, TestConfigDir};
-use nyaterm_remote_desktop::{RdpSessionConfig, VncSessionConfig};
-use nyaterm_transport::{SshCredentialPrompt, SshCredentialPromptKind, SshCredentialPromptReason};
+use zzclawterm_remote_desktop::{RdpSessionConfig, VncSessionConfig};
+use zzclawterm_transport::{SshCredentialPrompt, SshCredentialPromptKind, SshCredentialPromptReason};
 
 struct FocusHost {
     app: Entity<NyaTermApp>,
@@ -80,7 +80,7 @@ fn focus_window<'a>(
 fn begin_restore(app: &mut NyaTermApp, cx: &mut Context<NyaTermApp>) {
     app.sync_component_theme(cx);
     let mut settings = app.settings.summary().clone();
-    settings.startup_mode = nyaterm_core::models::startup::StartupMode::LastSession;
+    settings.startup_mode = zzclawterm_core::models::startup::StartupMode::LastSession;
     settings.startup_restore_window_layout = true;
     app.settings.replace_summary(settings);
     app.stores.startup_restore.update(cx, |store, _| {
@@ -116,7 +116,7 @@ fn handoff_finished(app: &NyaTermApp, cx: &gpui::App) -> bool {
 
 #[test]
 fn restored_ssh_gets_focus_after_mount_and_does_not_repeat_on_reconnect() {
-    let root = TestConfigDir::new("nyaterm-startup-ssh-focus");
+    let root = TestConfigDir::new("zzclawterm-startup-ssh-focus");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_ssh_session(&mut cx, root.path(), "ssh");
@@ -149,7 +149,7 @@ fn restored_ssh_gets_focus_after_mount_and_does_not_repeat_on_reconnect() {
 
 #[test]
 fn startup_focus_waits_for_session_preparation_and_both_layouts() {
-    let root = TestConfigDir::new("nyaterm-startup-layout-focus");
+    let root = TestConfigDir::new("zzclawterm-startup-layout-focus");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_ssh_session(&mut cx, root.path(), "left");
@@ -201,7 +201,7 @@ fn startup_focus_waits_for_session_preparation_and_both_layouts() {
 fn search_and_connection_list_focus_are_preserved_during_restore_and_after_scheduling() {
     for search in [false, true] {
         for after_scheduling in [false, true] {
-            let root = TestConfigDir::new("nyaterm-startup-control-focus");
+            let root = TestConfigDir::new("zzclawterm-startup-control-focus");
             let mut cx = TestAppContext::single();
             let _cleanup = TestAppCleanup::new(&cx);
             let app = app_with_visible_ssh_session(&mut cx, root.path(), "ssh");
@@ -248,7 +248,7 @@ fn search_and_connection_list_focus_are_preserved_during_restore_and_after_sched
 
 #[test]
 fn changing_the_active_session_after_scheduling_cancels_startup_focus() {
-    let root = TestConfigDir::new("nyaterm-startup-pane-change");
+    let root = TestConfigDir::new("zzclawterm-startup-pane-change");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_ssh_session(&mut cx, root.path(), "left");
@@ -274,7 +274,7 @@ fn changing_the_active_session_after_scheduling_cancels_startup_focus() {
 
 #[test]
 fn background_restore_hands_off_on_first_activation_without_activating_the_window() {
-    let root = TestConfigDir::new("nyaterm-startup-background-focus");
+    let root = TestConfigDir::new("zzclawterm-startup-background-focus");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_ssh_session(&mut cx, root.path(), "ssh");
@@ -307,7 +307,7 @@ fn background_restore_hands_off_on_first_activation_without_activating_the_windo
 
 #[test]
 fn a_scheduled_handoff_waits_if_the_window_deactivates_before_the_frame() {
-    let root = TestConfigDir::new("nyaterm-startup-deactivated-focus");
+    let root = TestConfigDir::new("zzclawterm-startup-deactivated-focus");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_ssh_session(&mut cx, root.path(), "ssh");
@@ -342,7 +342,7 @@ fn authentication_lock_and_modal_dialog_take_priority_over_startup_focus() {
         "dialog",
         "quick-switch",
     ] {
-        let root = TestConfigDir::new("nyaterm-startup-blocked-focus");
+        let root = TestConfigDir::new("zzclawterm-startup-blocked-focus");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_ssh_session(&mut cx, root.path(), "ssh");
@@ -420,7 +420,7 @@ fn authentication_lock_and_modal_dialog_take_priority_over_startup_focus() {
 #[test]
 fn rdp_and_vnc_restore_focus_the_remote_surface() {
     for protocol in ["rdp", "vnc"] {
-        let root = TestConfigDir::new("nyaterm-startup-remote-focus");
+        let root = TestConfigDir::new("zzclawterm-startup-remote-focus");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_ssh_session(&mut cx, root.path(), "remote");
@@ -482,7 +482,7 @@ fn rdp_and_vnc_restore_focus_the_remote_surface() {
 #[test]
 fn restored_workspace_tabs_keep_their_own_surface_focus() {
     for tab in ["editor", "files", "settings"] {
-        let root = TestConfigDir::new("nyaterm-startup-workspace-focus");
+        let root = TestConfigDir::new("zzclawterm-startup-workspace-focus");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_ssh_session(&mut cx, root.path(), "ssh");
@@ -531,16 +531,16 @@ fn restored_workspace_tabs_keep_their_own_surface_focus() {
 #[test]
 fn empty_disabled_and_failed_restores_do_not_assign_terminal_focus() {
     for scenario in ["empty", "disabled", "failed"] {
-        let root = TestConfigDir::new("nyaterm-startup-no-focus");
+        let root = TestConfigDir::new("zzclawterm-startup-no-focus");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_ssh_session(&mut cx, root.path(), "ssh");
         app.update(&mut cx, |app, cx| {
             let mut settings = app.settings.summary().clone();
             settings.startup_mode = if scenario != "disabled" {
-                nyaterm_core::models::startup::StartupMode::LastSession
+                zzclawterm_core::models::startup::StartupMode::LastSession
             } else {
-                nyaterm_core::models::startup::StartupMode::None
+                zzclawterm_core::models::startup::StartupMode::None
             };
             app.settings.replace_summary(settings);
             app.session.remove_session_catalog("ssh");

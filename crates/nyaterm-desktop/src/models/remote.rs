@@ -1,4 +1,4 @@
-pub(crate) use nyaterm_remote_monitor_gpui::models::{
+pub(crate) use zzclawterm_remote_monitor_gpui::models::{
     DockerConfirmAction, DockerConfirmState, DockerTab, RemoteProcessSortDirection,
     RemoteProcessSortKey,
 };

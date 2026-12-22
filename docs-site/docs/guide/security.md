@@ -127,7 +127,7 @@ SSH 首次连接未知主机时，NyaTerm 支持三种策略：
 
 ## 本地持久化模型
 
-安装模式下主要用户数据保存在 `~/.nyaterm/nyaterm.redb`；portable 模式使用程序旁 `data/config/` 下的配置数据。
+安装模式下主要用户数据保存在 `~/.zzclawterm/zzclawterm.redb`；portable 模式使用程序旁 `data/config/` 下的配置数据。
 
 其中大致包括：
 

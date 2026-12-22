@@ -7,10 +7,10 @@ use crate::models::{
 };
 use crate::test_support::{TestAppCleanup, TestConfigDir};
 use gpui::{AppContext as _, Entity, TestAppContext, VisualTestContext};
-use nyaterm_core::TransferBrowserViewMode;
-use nyaterm_files::file_browser::FileBrowserBackendKind;
-use nyaterm_files::sftp::{RemoteFilePath, SftpFileEntry, SftpFileType};
-use nyaterm_transport::{SessionEvent, SftpCwdFollowMode, SshSessionConfig};
+use zzclawterm_core::TransferBrowserViewMode;
+use zzclawterm_files::file_browser::FileBrowserBackendKind;
+use zzclawterm_files::sftp::{RemoteFilePath, SftpFileEntry, SftpFileType};
+use zzclawterm_transport::{SessionEvent, SftpCwdFollowMode, SshSessionConfig};
 use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
@@ -20,7 +20,7 @@ const SESSION: &str = "cwd-session";
 mod tree_navigation;
 
 fn with_browser(test: impl FnOnce(&Entity<NyaTermApp>, &mut VisualTestContext, &Path)) {
-    let root = TestConfigDir::new("nyaterm-cwd-events");
+    let root = TestConfigDir::new("zzclawterm-cwd-events");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), SESSION);
@@ -864,7 +864,7 @@ fn terminal_osc_cwd_output_uses_the_same_directory_navigation_and_updates_the_pa
                 let metadata = app.session.metadata_mut(SESSION).unwrap();
                 metadata.ssh_config = Some(config.clone());
                 metadata.launch_config = SessionLaunchConfig::Ssh(Box::new(config));
-                let mut screen = nyaterm_terminal::TerminalScreen::new(40, 3);
+                let mut screen = zzclawterm_terminal::TerminalScreen::new(40, 3);
                 screen.advance(b"\x1b]7;file://localhost/srv/from-osc\x07");
                 app.apply_terminal_effects(SESSION, screen.take_effects(), false, cx);
             })
@@ -1231,8 +1231,8 @@ fn posix_local_shell_cwds_are_translated_for_the_windows_file_browser() {
             );
         });
         let id = latest_request(app, cx);
-        finish(app, cx, &id, Ok("nyaterm"));
-        assert_directory(app, cx, r"D:\Codes\RustProjects", "nyaterm");
+        finish(app, cx, &id, Ok("zzclawterm"));
+        assert_directory(app, cx, r"D:\Codes\RustProjects", "zzclawterm");
 
         let before = request_count(app, cx);
         report(app, cx, "/d/Projects".into());
@@ -1268,25 +1268,25 @@ fn wsl_internal_cwds_navigate_the_browser_through_wsl_localhost() {
         });
         report(app, cx, "/mnt/d/Projects".into());
         let id = latest_request(app, cx);
-        finish(app, cx, &id, Ok("nyaterm"));
-        assert_directory(app, cx, r"D:\Projects", "nyaterm");
+        finish(app, cx, &id, Ok("zzclawterm"));
+        assert_directory(app, cx, r"D:\Projects", "zzclawterm");
 
         report(app, cx, "/home/user/notes".into());
         let id = latest_request(app, cx);
-        finish(app, cx, &id, Ok("nyaterm"));
+        finish(app, cx, &id, Ok("zzclawterm"));
         assert_directory(
             app,
             cx,
             r"\\wsl.localhost\Ubuntu\home\user\notes",
-            "nyaterm",
+            "zzclawterm",
         );
 
         // The WSL automount root has no drive-letter form and lands on the 9P
         // namespace too.
         report(app, cx, "/mnt".into());
         let id = latest_request(app, cx);
-        finish(app, cx, &id, Ok("nyaterm"));
-        assert_directory(app, cx, r"\\wsl.localhost\Ubuntu\mnt", "nyaterm");
+        finish(app, cx, &id, Ok("zzclawterm"));
+        assert_directory(app, cx, r"\\wsl.localhost\Ubuntu\mnt", "zzclawterm");
 
         // A cwd Windows cannot represent (`:` in a component) must not send the
         // browser to a POSIX path it would resolve against the current drive.

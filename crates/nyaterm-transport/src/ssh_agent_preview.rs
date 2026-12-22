@@ -43,7 +43,7 @@ pub async fn preview_login_identities(
             Ok(Ok(identities)) => identities,
             _ => return failed(SshAgentEndpointPreviewErrorCode::IdentityEnumerationFailed),
         };
-    let limit = nyaterm_core::models::connection::agent_auth::MAX_SSH_AGENT_AUTH_IDENTITIES;
+    let limit = zzclawterm_core::models::connection::agent_auth::MAX_SSH_AGENT_AUTH_IDENTITIES;
     let truncated = identities.len() > limit;
     let mut seen = std::collections::HashSet::new();
     let identities = identities

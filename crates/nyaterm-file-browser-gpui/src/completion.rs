@@ -1,8 +1,8 @@
 use gpui::{
     App, IntoElement, MouseButton, ScrollHandle, SharedString, Window, div, prelude::*, px, rgb,
 };
-use nyaterm_files::sftp::RemoteFilePath;
-use nyaterm_ui::{NyaScrollable, ThemePalette};
+use zzclawterm_files::sftp::RemoteFilePath;
+use zzclawterm_ui::{NyaScrollable, ThemePalette};
 use std::rc::Rc;
 use std::sync::Arc;
 
@@ -66,7 +66,7 @@ pub fn path_candidates(
         .border_color(rgb(palette.border))
         .bg(rgb(palette.input_surface()))
         .text_color(rgb(palette.text))
-        .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+        .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
         .child(
             div()
                 .id("path-completion-body")

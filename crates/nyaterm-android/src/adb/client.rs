@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::Duration;
 
-use nyaterm_core::models::android::AdbDeviceSelector;
+use zzclawterm_core::models::android::AdbDeviceSelector;
 use serde::{Deserialize, Serialize};
 
 use crate::error::{AdbError, AdbResult};
@@ -34,11 +34,11 @@ pub struct AdbDevice {
     pub status: DeviceStatus,
 }
 
-pub use nyaterm_native_protocol::android::settings::DeviceBinding;
+pub use zzclawterm_native_protocol::android::settings::DeviceBinding;
 
 #[derive(Clone, Debug)]
 pub struct AdbClient {
-    pub component: Option<nyaterm_core::plugins::native::NativeLaunch>,
+    pub component: Option<zzclawterm_core::plugins::native::NativeLaunch>,
     pub executable: PathBuf,
     pub server: SocketAddr,
     servers: crate::adb::server::AdbServerManager,
@@ -56,7 +56,7 @@ impl AdbClient {
 
     pub fn with_component(
         mut self,
-        component: nyaterm_core::plugins::native::NativeLaunch,
+        component: zzclawterm_core::plugins::native::NativeLaunch,
     ) -> Self {
         self.component = Some(component);
         self
@@ -206,7 +206,7 @@ impl AdbClient {
         let mut command = self.process(args);
         command.stdout(Stdio::piped()).stderr(Stdio::piped());
         let control = control.with_timeout(Duration::from_secs(15));
-        let worker = nyaterm_core::runtime::worker::spawn("adb-command".into(), move || {
+        let worker = zzclawterm_core::runtime::worker::spawn("adb-command".into(), move || {
             let runtime = tokio::runtime::Builder::new_current_thread()
                 .enable_all()
                 .build()?;
@@ -591,7 +591,7 @@ mod tests {
     }
     #[test]
     fn invalid_custom_executable_never_falls_back() {
-        assert!(resolve_executable(Some(std::path::Path::new("/missing/nyaterm-adb"))).is_err());
+        assert!(resolve_executable(Some(std::path::Path::new("/missing/zzclawterm-adb"))).is_err());
     }
 
     #[test]
@@ -647,7 +647,7 @@ mod tests {
     fn inherited_output_pipes_cannot_extend_the_command_deadline() {
         use crate::operation::AdbOperationControl;
         use std::os::unix::fs::PermissionsExt as _;
-        let path = std::env::temp_dir().join(format!("nyaterm-adb-pipe-{}", uuid::Uuid::new_v4()));
+        let path = std::env::temp_dir().join(format!("zzclawterm-adb-pipe-{}", uuid::Uuid::new_v4()));
         std::fs::write(&path, "#!/bin/sh\nsleep 2 &\nexit 0\n").unwrap();
         std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o700)).unwrap();
         let client = AdbClient::new(path.clone(), "127.0.0.1:5037".parse().unwrap());
@@ -668,7 +668,7 @@ mod tests {
 mod mtp_tests {
     use crate::adb::client::AdbClient;
     use crate::error::AdbError;
-    use nyaterm_core::models::android::AndroidDeviceSelector;
+    use zzclawterm_core::models::android::AndroidDeviceSelector;
     #[test]
     fn mtp_selector_is_rejected_before_starting_an_adb_server() {
         let client = AdbClient::new("missing-adb-fixture".into(), "127.0.0.1:9".parse().unwrap());

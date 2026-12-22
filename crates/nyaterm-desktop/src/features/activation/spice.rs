@@ -4,8 +4,8 @@ use gpui::prelude::FluentBuilder as _;
 use gpui::{
     Context, IntoElement as _, ParentElement as _, PathPromptOptions, Styled as _, Window, div,
 };
-use nyaterm_core::activation::{ExternalConnectionRequest, RawActivationArg};
-use nyaterm_ui::{NyaScrollable as _, NyaSwitch};
+use zzclawterm_core::activation::{ExternalConnectionRequest, RawActivationArg};
+use zzclawterm_ui::{NyaScrollable as _, NyaSwitch};
 
 use super::spice_file::ImportedSpiceFile;
 use super::state::ExternalDialog;
@@ -44,7 +44,7 @@ impl NyaTermApp {
 
     pub(super) fn load_spice_file(&mut self, path: RawActivationArg, cx: &mut Context<Self>) {
         self.activation.waiting_for_start = false;
-        let token = nyaterm_core::uuid();
+        let token = zzclawterm_core::uuid();
         self.activation.spice_loading = Some(token.clone());
         let task = self.blocking_jobs.submit_task("spice-file-read", move |_| {
             let path = path.to_os_string().ok_or("read")?;

@@ -2,7 +2,7 @@ use super::{
     DuplicatePromptAction, SftpDuplicatePromptBroker, SftpDuplicatePromptState,
     UploadBatchDuplicateContext, UploadBatchDuplicateResolver,
 };
-use nyaterm_files::sftp_transfer_types::{
+use zzclawterm_files::sftp_transfer_types::{
     SftpDuplicateDecision, SftpDuplicatePolicy, SftpDuplicateRequest, SftpDuplicateResolver,
     SftpPathTransferOptions, SftpTransferDirection, SftpTransferOptions,
 };
@@ -37,7 +37,7 @@ fn answer(rx: mpsc::Receiver<SftpDuplicateDecision>) -> SftpDuplicateDecision {
 
 #[test]
 fn cancelling_mtp_conflict_releases_the_waiter_and_discards_the_queued_prompt() {
-    use nyaterm_files::sftp::SftpTransferControl;
+    use zzclawterm_files::sftp::SftpTransferControl;
     use std::time::Instant;
 
     let broker = Arc::new(SftpDuplicatePromptBroker::default());
@@ -71,9 +71,9 @@ fn cancelling_visible_mtp_conflict_removes_the_banner_and_activates_the_next_pro
     use crate::features::test_support::app_with_visible_local_session;
     use crate::test_support::{TestAppCleanup, TestConfigDir};
     use gpui::TestAppContext;
-    use nyaterm_files::sftp::SftpTransferControl;
+    use zzclawterm_files::sftp::SftpTransferControl;
 
-    let root = TestConfigDir::new("nyaterm-mtp-cancel-conflict");
+    let root = TestConfigDir::new("zzclawterm-mtp-cancel-conflict");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "local");

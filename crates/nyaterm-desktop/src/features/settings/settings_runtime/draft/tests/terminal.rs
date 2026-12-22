@@ -11,7 +11,7 @@ fn command_output_highlighting_draft_cancel_and_apply_preserve_committed_prefere
     let load = |cx: &mut TestAppContext| {
         app.update(cx, |app, _| {
             app.store_blocking_client()
-                .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+                .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                     store.load_app_settings_summary()
                 })
                 .unwrap()
@@ -23,7 +23,7 @@ fn command_output_highlighting_draft_cancel_and_apply_preserve_committed_prefere
         keywords.enabled = true;
         let keywords = app
             .store_blocking_client()
-            .request_fn(nyaterm_store::StoreDomain::Settings, move |store| {
+            .request_fn(zzclawterm_store::StoreDomain::Settings, move |store| {
                 store.save_keyword_highlights(&keywords)
             })
             .unwrap();
@@ -68,7 +68,7 @@ fn command_output_highlighting_draft_cancel_and_apply_preserve_committed_prefere
 
 #[test]
 fn terminal_display_draft_cancel_and_save_preserve_committed_preferences() {
-    use nyaterm_core::models::settings::TerminalWrapMode;
+    use zzclawterm_core::models::settings::TerminalWrapMode;
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx);
@@ -99,7 +99,7 @@ fn terminal_display_draft_cancel_and_save_preserve_committed_preferences() {
     });
     let before_save = app.update(&mut cx, |app, _| {
         app.store_blocking_client()
-            .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+            .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                 store.load_app_settings_summary()
             })
             .unwrap()
@@ -111,7 +111,7 @@ fn terminal_display_draft_cancel_and_save_preserve_committed_preferences() {
     cx.run_until_parked();
     let saved = app.update(&mut cx, |app, _| {
         app.store_blocking_client()
-            .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+            .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                 store.load_app_settings_summary()
             })
             .unwrap()
@@ -157,7 +157,7 @@ fn terminal_bell_draft_cancel_and_apply_preserve_committed_preferences() {
     let load = |cx: &mut TestAppContext| {
         app.update(cx, |app, _| {
             app.store_blocking_client()
-                .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+                .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                     store.load_app_settings_summary()
                 })
                 .unwrap()
@@ -194,7 +194,7 @@ fn row_stripes_draft_cancel_and_apply_preserve_committed_preferences() {
     let load = |cx: &mut TestAppContext| {
         app.update(cx, |app, _| {
             app.store_blocking_client()
-                .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+                .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                     store.load_app_settings_summary()
                 })
                 .unwrap()
@@ -229,7 +229,7 @@ fn scrollback_number_input_retains_business_bounds_and_draft_rollback() {
         ("∞", 0),
     ] {
         input.update(&mut cx, |_, cx| {
-            cx.emit(nyaterm_ui::NyaNumberInputEvent::Changed(text.into()));
+            cx.emit(zzclawterm_ui::NyaNumberInputEvent::Changed(text.into()));
         });
         cx.run_until_parked();
         assert_eq!(
@@ -241,7 +241,7 @@ fn scrollback_number_input_retains_business_bounds_and_draft_rollback() {
         );
     }
     app.update(&mut cx, |app, cx| {
-        let mut screen = nyaterm_terminal::TerminalScreen::new(4, 3);
+        let mut screen = zzclawterm_terminal::TerminalScreen::new(4, 3);
         screen.set_scrollback_limit(app.terminal_scrollback_line_limit());
         screen.advance(&b"x\r\n".repeat(100_010));
         assert!(screen.scrollback_len() > 100_000);
@@ -267,7 +267,7 @@ fn applying_a_draft_persists_word_separators() {
     let stored = |app: &gpui::Entity<NyaTermApp>, cx: &mut TestAppContext| {
         cx.update_entity(app, |app, _| {
             app.store_blocking_client()
-                .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+                .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                     store.load_app_settings_summary()
                 })
         })
@@ -306,7 +306,7 @@ fn local_shell_draft_validates_rolls_back_and_only_launches_committed_settings()
         )
     });
     args.update(&mut cx, |_, cx| {
-        cx.emit(nyaterm_ui::NyaInputEvent::Changed("\"unterminated".into()))
+        cx.emit(zzclawterm_ui::NyaInputEvent::Changed("\"unterminated".into()))
     });
     cx.run_until_parked();
     app.update(&mut cx, |app, cx| {
@@ -325,10 +325,10 @@ fn local_shell_draft_validates_rolls_back_and_only_launches_committed_settings()
         app.begin_settings_draft(cx);
     });
     path.update(&mut cx, |_, cx| {
-        cx.emit(nyaterm_ui::NyaInputEvent::Changed("wsl.exe".into()))
+        cx.emit(zzclawterm_ui::NyaInputEvent::Changed("wsl.exe".into()))
     });
     args.update(&mut cx, |_, cx| {
-        cx.emit(nyaterm_ui::NyaInputEvent::Changed(
+        cx.emit(zzclawterm_ui::NyaInputEvent::Changed(
             r#"-d "Ubuntu Dev""#.into(),
         ))
     });
@@ -357,7 +357,7 @@ fn local_shell_draft_validates_rolls_back_and_only_launches_committed_settings()
     app.update(&mut cx, |app, _| {
         let saved = app
             .store_blocking_client()
-            .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+            .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                 store.load_app_settings_summary()
             })
             .unwrap();

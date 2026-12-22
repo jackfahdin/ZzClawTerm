@@ -2,14 +2,14 @@ use super::editor::NoteEditor;
 use gpui::{App, Entity};
 use std::collections::{HashMap, HashSet};
 
-use nyaterm_core::{
+use zzclawterm_core::{
     DeleteNoteNodeResult, NoteFolder, NoteNodeChange, NoteNodeKind, NoteSummary, NoteTreePayload,
     NotesUiState,
 };
-use nyaterm_ui::NyaWindowHandle;
+use zzclawterm_ui::NyaWindowHandle;
 
-pub(in crate::features) use nyaterm_notes_gpui::tree::NoteTreeRow;
-use nyaterm_notes_gpui::tree::visible_note_rows;
+pub(in crate::features) use zzclawterm_notes_gpui::tree::NoteTreeRow;
+use zzclawterm_notes_gpui::tree::visible_note_rows;
 
 pub(in crate::features) struct NotesFeatureState {
     pub(super) shutting_down: bool,
@@ -73,7 +73,7 @@ impl NotesFeatureState {
 
     pub(super) fn has_stale_editors(
         &self,
-        snapshot: &nyaterm_core::NotesSnapshot,
+        snapshot: &zzclawterm_core::NotesSnapshot,
         cx: &App,
     ) -> bool {
         self.editor_views
@@ -459,7 +459,7 @@ impl NotesFeatureState {
 mod tests {
     use std::collections::{BTreeMap, HashMap};
 
-    use nyaterm_core::{NoteFolder, NoteSummary, NoteTreePayload, NotesUiState};
+    use zzclawterm_core::{NoteFolder, NoteSummary, NoteTreePayload, NotesUiState};
 
     use super::NotesFeatureState;
 

@@ -1,8 +1,8 @@
 use super::super::build_saved_connection_from_editor;
 use super::super::connection_editor_from_saved;
 use crate::models::ConnectionKindTab;
-use nyaterm_core::ConnectionType;
-use nyaterm_core::SavedConnection;
+use zzclawterm_core::ConnectionType;
+use zzclawterm_core::SavedConnection;
 
 #[test]
 fn a_browser_connection_keeps_its_login_certificate_policy_and_auth_mode() {

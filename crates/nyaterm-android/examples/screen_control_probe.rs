@@ -1,9 +1,9 @@
 //! Live control acceptance. Uses Settings; persists no screen or clipboard data.
-use nyaterm_android::adb::client::AdbClient;
-use nyaterm_android::adb::shell::execute;
-use nyaterm_android::ipc::{Control, Frame};
-use nyaterm_android::screen::ScreenHandle;
-use nyaterm_core::models::android::{AdbDeviceSelector, AndroidScreenSettings};
+use zzclawterm_android::adb::client::AdbClient;
+use zzclawterm_android::adb::shell::execute;
+use zzclawterm_android::ipc::{Control, Frame};
+use zzclawterm_android::screen::ScreenHandle;
+use zzclawterm_core::models::android::{AdbDeviceSelector, AndroidScreenSettings};
 use std::path::Path;
 use std::time::{Duration, Instant};
 
@@ -53,15 +53,15 @@ fn main() -> Result<()> {
         binding,
         AndroidScreenSettings::default(),
         &root.join(format!(
-            "nyaterm-android-helper{}",
+            "zzclawterm-android-helper{}",
             std::env::consts::EXE_SUFFIX
         )),
     )?;
     let initial = next_frame(&screen, 1)?;
     let touch = |action, x, y| Control::Touch {
         action,
-        points: vec![nyaterm_android::ipc::TouchPoint {
-            pointer: nyaterm_android::ipc::TouchPointer::Mouse,
+        points: vec![zzclawterm_android::ipc::TouchPoint {
+            pointer: zzclawterm_android::ipc::TouchPointer::Mouse,
             x,
             y,
         }],

@@ -1,11 +1,11 @@
 //! Session-local directory caches. No listing request is issued by presentation.
 
 use gpui::{FocusHandle, ScrollStrategy, UniformListScrollHandle};
-use nyaterm_files::file_browser::{
+use zzclawterm_files::file_browser::{
     FileBrowserBackendKind, file_browser_identity, file_browser_parent, file_browser_path_is_root,
     file_browser_root,
 };
-use nyaterm_files::sftp::{RemoteFilePath, SftpFileEntry, SftpFileType};
+use zzclawterm_files::sftp::{RemoteFilePath, SftpFileEntry, SftpFileType};
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::Arc;
 
@@ -16,7 +16,7 @@ mod requests;
 use navigation::TreeNavigationCheckpoint;
 use requests::TreeListingRequest;
 
-pub(in crate::features) use nyaterm_file_browser_gpui::transfer_view::models::{
+pub(in crate::features) use zzclawterm_file_browser_gpui::transfer_view::models::{
     TransferTreePresentation, TransferTreeRow,
 };
 

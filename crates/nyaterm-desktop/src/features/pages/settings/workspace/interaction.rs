@@ -6,7 +6,7 @@ use rust_i18n::t;
 use std::borrow::Cow;
 
 use gpui::{Context, FontWeight, IntoElement, SharedString, div, prelude::*, px, rgb};
-use nyaterm_ui::NyaSelectOption;
+use zzclawterm_ui::NyaSelectOption;
 
 use crate::features::{pages::settings::panel::SettingsPanel, shell::TAB_MOUSE_ACTIONS};
 use crate::theme::ThemePalette;
@@ -468,7 +468,7 @@ fn settings_field_meta(
         .min_w_0()
         .child(
             div()
-                .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+                .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                 .font_weight(FontWeight(500.))
                 .text_color(rgb(palette.text))
                 .child(label),
@@ -476,7 +476,7 @@ fn settings_field_meta(
         .child(
             div()
                 .mt_1()
-                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .text_color(rgb(palette.text_dimmed))
                 .child(desc),
         )

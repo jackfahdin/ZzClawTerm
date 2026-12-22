@@ -72,7 +72,7 @@ mod tests {
 
     #[test]
     fn version_read_rejects_concurrent_edits_and_honors_immediate_stop() {
-        let root = nyaterm_core::test_support::TestTempDir::new("nyaterm-external-watch");
+        let root = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-external-watch");
         fs::create_dir_all(root.path()).unwrap();
         let path = root.path().join("edit.txt");
         fs::write(&path, vec![b'a'; 128 * 1024]).unwrap();

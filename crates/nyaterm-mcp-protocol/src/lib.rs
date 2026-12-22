@@ -1750,11 +1750,11 @@ mod contract_tests {
             size: Some(3),
             mtime_nanos: None,
             content_hash: Some("abc".into()),
-            backup_path: Some("/file.txt.nyaterm-backup-1".into()),
+            backup_path: Some("/file.txt.zzclawterm-backup-1".into()),
         };
         assert_eq!(
             serde_json::to_value(warning).unwrap()["backupPath"],
-            "/file.txt.nyaterm-backup-1"
+            "/file.txt.zzclawterm-backup-1"
         );
         assert!(
             validate_tool_result(
@@ -1763,7 +1763,7 @@ mod contract_tests {
                     "status": "saved_with_backup",
                     "mtime": 2,
                     "size": 3,
-                    "backupPath": "/file.txt.nyaterm-backup-1"
+                    "backupPath": "/file.txt.zzclawterm-backup-1"
                 })
             )
             .is_ok()

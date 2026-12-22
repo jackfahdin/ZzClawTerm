@@ -1,8 +1,8 @@
 //! Disposable fixture: scripts/test/et. No endpoint keys or terminal data are logged.
-use nyaterm_core::et::EtSettings;
-use nyaterm_terminal::TerminalScreen;
-use nyaterm_transport::et::EtSessionConfig;
-use nyaterm_transport::{
+use zzclawterm_core::et::EtSettings;
+use zzclawterm_terminal::TerminalScreen;
+use zzclawterm_transport::et::EtSessionConfig;
+use zzclawterm_transport::{
     SessionEvent, SessionManager, SshHostKey, SshHostKeyDecision, SshHostKeyVerifier,
     SshKeyAuthConfig, SshSessionConfig, open_ssh_multiplex_handle,
 };

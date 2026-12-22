@@ -19,7 +19,7 @@ impl AiRuntime {
     pub(crate) fn new() -> Result<Self, String> {
         Builder::new_multi_thread()
             .worker_threads(2)
-            .thread_name("nyaterm-ai")
+            .thread_name("zzclawterm-ai")
             .enable_all()
             .build()
             .map(|runtime| Self(Arc::new(RuntimeOwner(Some(runtime)))))

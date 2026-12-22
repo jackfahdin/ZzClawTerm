@@ -1,6 +1,6 @@
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use nyaterm_core::{AiCommandCard, QuickCommand, QuickCommandCategory};
+use zzclawterm_core::{AiCommandCard, QuickCommand, QuickCommandCategory};
 
 use crate::models::{QuickCommandSortMode, QuickCommandViewMode};
 
@@ -13,7 +13,7 @@ pub(super) fn validated_quick_command_text(command: &str) -> Option<String> {
 }
 
 pub(super) fn parse_segmented_send_interval(input: &str) -> Option<u64> {
-    nyaterm_core::send_command::parse_interval_ms(input)
+    zzclawterm_core::send_command::parse_interval_ms(input)
 }
 
 pub(super) fn unix_millis_now() -> u64 {

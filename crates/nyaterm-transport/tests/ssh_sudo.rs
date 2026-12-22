@@ -1,7 +1,7 @@
 //! Real encrypted channels against an in-process peer; no machine credentials or sudo policy.
-use nyaterm_core::SecretString;
-use nyaterm_transport::ssh_execution::sudo::{SudoError, open_sudo_exec};
-use nyaterm_transport::{
+use zzclawterm_core::SecretString;
+use zzclawterm_transport::ssh_execution::sudo::{SudoError, open_sudo_exec};
+use zzclawterm_transport::{
     SshHostKey, SshHostKeyDecision, SshHostKeyVerifier, SshSessionConfig, open_ssh_multiplex_handle,
 };
 use russh::keys::ssh_key::private::{Ed25519Keypair, KeypairData};
@@ -59,8 +59,8 @@ impl server::Handler for Peer {
             let end = start + command[start..].find(':').unwrap() + 1;
             command.as_bytes()[start..end].to_vec()
         };
-        let prompt = marker("nyaterm-sudo-password-");
-        let ready = marker("nyaterm-sudo-ready-");
+        let prompt = marker("zzclawterm-sudo-password-");
+        let ready = marker("zzclawterm-sudo-ready-");
         session.channel_success(id)?;
         let index = self
             .channels
@@ -251,7 +251,7 @@ async fn password_and_nopass_streams_are_lossless_and_revocation_keeps_shared_co
                 writes.load(Ordering::SeqCst),
                 usize::from(script == "fixture-password")
             );
-            let result = nyaterm_transport::ssh_execution::run_ssh_command(
+            let result = zzclawterm_transport::ssh_execution::run_ssh_command(
                 config,
                 Some(multiplex.clone()),
                 b"ordinary".to_vec(),

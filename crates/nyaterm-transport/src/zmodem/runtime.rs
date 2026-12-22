@@ -1,5 +1,5 @@
 //! One background owner consumes the session's bounded transport event queue.
-use nyaterm_core::runtime::reaper::Reaper;
+use zzclawterm_core::runtime::reaper::Reaper;
 use std::collections::VecDeque;
 use std::io;
 use std::path::PathBuf;
@@ -115,7 +115,7 @@ impl ZmodemRuntime {
         let worker_manager = manager.clone();
         let worker_session = session_id.clone();
         let worker =
-            nyaterm_core::runtime::worker::spawn("nyaterm-zmodem-transfer".into(), move || {
+            zzclawterm_core::runtime::worker::spawn("zzclawterm-zmodem-transfer".into(), move || {
                 let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                     run(
                         transfer,

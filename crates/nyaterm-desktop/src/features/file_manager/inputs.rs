@@ -1,7 +1,7 @@
 use super::pane::PaneId;
 use super::workspace::FileManagerWorkspace;
 use gpui::{App, AppContext as _, Context, Entity, Window};
-use nyaterm_ui::{NyaInputEvent, NyaInputState};
+use zzclawterm_ui::{NyaInputEvent, NyaInputState};
 
 pub(super) struct FileManagerPaneInputs {
     pub path: Entity<NyaInputState>,
@@ -46,7 +46,7 @@ impl FileManagerWorkspace {
             ));
             self.input_subscriptions.push(cx.subscribe(
                 &path,
-                move |this, _, event: &nyaterm_ui::NyaInputPositionChanged, cx| {
+                move |this, _, event: &zzclawterm_ui::NyaInputPositionChanged, cx| {
                     if !this.pane(pane).path_editing {
                         return;
                     }

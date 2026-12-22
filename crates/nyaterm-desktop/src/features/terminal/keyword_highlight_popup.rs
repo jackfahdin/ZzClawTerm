@@ -22,10 +22,10 @@ use gpui::{
     KeyDownEvent, Render, ScrollHandle, SharedString, Subscription, Task, Window, div, prelude::*,
     px, rgb, rgba,
 };
-use nyaterm_core::KeywordHighlightRule;
-use nyaterm_core::regex_engine::RegexEnginePolicy;
-use nyaterm_terminal_gpui::keywords::validation::KeywordPatternDiagnostic;
-use nyaterm_ui::{
+use zzclawterm_core::KeywordHighlightRule;
+use zzclawterm_core::regex_engine::RegexEnginePolicy;
+use zzclawterm_terminal_gpui::keywords::validation::KeywordPatternDiagnostic;
+use zzclawterm_ui::{
     ChildWindowSlot, ColorSelect, IconName, NyaButton, NyaButtonVariant, NyaColorPickerEvent,
     NyaColorPickerState, NyaIcon, NyaInputEvent, NyaInputShell, NyaInputState, NyaList,
     NyaListState as ListState, NyaScrollable, NyaTooltip, NyaWindowHandle, activate_child_window,
@@ -80,9 +80,9 @@ impl PopupColorPickerControls {
     }
 
     fn featured_colors(is_dark: bool) -> Vec<Hsla> {
-        nyaterm_core::keyword_highlight_color_palette(is_dark)
+        zzclawterm_core::keyword_highlight_color_palette(is_dark)
             .iter()
-            .filter_map(|value| nyaterm_core::themes::parse_color(value))
+            .filter_map(|value| zzclawterm_core::themes::parse_color(value))
             .map(|bytes| gpui::Hsla::from(rgba(u32::from_be_bytes(bytes))))
             .collect()
     }
@@ -109,7 +109,7 @@ impl PopupColorPickerControls {
                 }
                 let picker = cx.new(|cx| {
                     let mut state = NyaColorPickerState::new(window, cx);
-                    if let Some(bytes) = nyaterm_core::themes::parse_color(&value) {
+                    if let Some(bytes) = zzclawterm_core::themes::parse_color(&value) {
                         state = state.default_value(rgba(u32::from_be_bytes(bytes)));
                     }
                     state
@@ -153,7 +153,7 @@ impl PopupColorPickerControls {
         cx: &mut Context<KeywordHighlightWindow>,
     ) {
         picker.update(cx, |picker, cx| {
-            if let Some(bytes) = nyaterm_core::themes::parse_color(value) {
+            if let Some(bytes) = zzclawterm_core::themes::parse_color(value) {
                 picker.set_value(rgba(u32::from_be_bytes(bytes)), window, cx);
             } else {
                 picker.clear_value(window, cx);
@@ -283,7 +283,7 @@ fn open_editor(app: Entity<NyaTermApp>, session_id: String, prefill: String, cx:
     let result: anyhow::Result<NyaWindowHandle> =
         cx.open_window_sync(options, move |window, cx| {
             if let Some(parent) = parent {
-                nyaterm_ui::sizing::inherit_window_metrics(parent.into(), window, cx);
+                zzclawterm_ui::sizing::inherit_window_metrics(parent.into(), window, cx);
             }
             let editor = cx.new(|cx| {
                 KeywordHighlightWindow::new(
@@ -488,10 +488,10 @@ impl KeywordHighlightWindow {
             // Reuse an existing session rule with identical text content instead
             // of prefilling a second rule for the same selection: a quick color
             // may already have created one, and saving both would duplicate it.
-            let key = nyaterm_core::keyword_highlight_content_key(&prefill);
+            let key = zzclawterm_core::keyword_highlight_content_key(&prefill);
             let existing = key.as_ref().and_then(|key| {
                 this.session.iter().find(|candidate| {
-                    nyaterm_core::keyword_highlight_rule_content_key(candidate) == *key
+                    zzclawterm_core::keyword_highlight_rule_content_key(candidate) == *key
                 })
             });
             if let Some(existing) = existing {
@@ -1181,7 +1181,7 @@ impl KeywordHighlightWindow {
                 .background_spawn(async move {
                     pending.into_iter().find_map(
                         |(id, name, patterns, case_sensitive, whole_word, use_regex)| {
-                            nyaterm_terminal_gpui::keywords::validation::validate_keyword_highlight_patterns(
+                            zzclawterm_terminal_gpui::keywords::validation::validate_keyword_highlight_patterns(
                                 &patterns,
                                 case_sensitive,
                                 whole_word,
@@ -1291,7 +1291,7 @@ impl KeywordHighlightWindow {
         self.app.update(cx, |app, cx| {
             app.submit_store_request(
                 0,
-                nyaterm_store::store_mutation(nyaterm_store::StoreDomain::Settings, move |store| {
+                zzclawterm_store::store_mutation(zzclawterm_store::StoreDomain::Settings, move |store| {
                     store.save_keyword_highlights(&config)
                 }),
                 move |app, event, cx| {
@@ -2006,7 +2006,7 @@ fn popup_footer_button(
             NyaButtonVariant::Secondary
         })
         .height(px(32.))
-        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
         .disabled(disabled)
         .on_click(on_click)
 }
@@ -2114,7 +2114,7 @@ fn unsaved_changes_notice(
         .border_1()
         .border_color(rgba((palette.warning << 8) | 0x66))
         .bg(rgba((palette.warning << 8) | 0x1f))
-        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
         .text_color(rgb(palette.warning))
         .cursor_pointer()
         .hover(move |this| this.bg(rgba((palette.warning << 8) | 0x33)))
@@ -2297,7 +2297,7 @@ mod tests {
     #[test]
     fn opening_editor_for_existing_content_reuses_rule_instead_of_prefilling_a_second() {
         preload_catalog();
-        let dir = TestConfigDir::new("nyaterm-highlight-prefill-dedup");
+        let dir = TestConfigDir::new("zzclawterm-highlight-prefill-dedup");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "local");
@@ -2328,7 +2328,7 @@ mod tests {
     #[test]
     fn session_rule_changes_reach_the_session_without_saving() {
         preload_catalog();
-        let dir = TestConfigDir::new("nyaterm-highlight-session-immediate");
+        let dir = TestConfigDir::new("zzclawterm-highlight-session-immediate");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "local");
@@ -2360,7 +2360,7 @@ mod tests {
     #[test]
     fn invalid_session_pattern_stays_in_draft_without_replacing_applied_rules() {
         preload_catalog();
-        let dir = TestConfigDir::new("nyaterm-highlight-session-invalid");
+        let dir = TestConfigDir::new("zzclawterm-highlight-session-invalid");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "local");
@@ -2390,7 +2390,7 @@ mod tests {
     #[test]
     fn global_rule_edits_mark_only_the_changed_rule_as_draft() {
         preload_catalog();
-        let dir = TestConfigDir::new("nyaterm-highlight-global-draft");
+        let dir = TestConfigDir::new("zzclawterm-highlight-global-draft");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "local");
@@ -2424,7 +2424,7 @@ mod tests {
     #[test]
     fn toggling_a_match_option_updates_the_rule_and_its_draft() {
         preload_catalog();
-        let dir = TestConfigDir::new("nyaterm-highlight-match-option");
+        let dir = TestConfigDir::new("zzclawterm-highlight-match-option");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "local");
@@ -2465,7 +2465,7 @@ mod tests {
     #[test]
     fn toggling_a_session_match_option_reaches_the_session() {
         preload_catalog();
-        let dir = TestConfigDir::new("nyaterm-highlight-session-option");
+        let dir = TestConfigDir::new("zzclawterm-highlight-session-option");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "local");
@@ -2494,7 +2494,7 @@ mod tests {
     #[test]
     fn adding_a_global_rule_creates_a_draft() {
         preload_catalog();
-        let dir = TestConfigDir::new("nyaterm-highlight-global-add");
+        let dir = TestConfigDir::new("zzclawterm-highlight-global-add");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "local");
@@ -2516,7 +2516,7 @@ mod tests {
     #[test]
     fn applying_the_global_rules_clears_the_draft_without_closing() {
         preload_catalog();
-        let dir = TestConfigDir::new("nyaterm-highlight-apply-draft");
+        let dir = TestConfigDir::new("zzclawterm-highlight-apply-draft");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "local");
@@ -2543,7 +2543,7 @@ mod tests {
     #[test]
     fn applying_the_global_rules_keeps_the_editor_open() {
         preload_catalog();
-        let dir = TestConfigDir::new("nyaterm-highlight-apply-store");
+        let dir = TestConfigDir::new("zzclawterm-highlight-apply-store");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "local");
@@ -2593,7 +2593,7 @@ mod tests {
     #[test]
     fn apply_with_no_effective_change_adopts_current_baseline_and_enables_inputs() {
         preload_catalog();
-        let dir = TestConfigDir::new("nyaterm-highlight-noop-apply");
+        let dir = TestConfigDir::new("zzclawterm-highlight-noop-apply");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "local");
@@ -2633,7 +2633,7 @@ mod tests {
         preload_catalog();
         for prefill in ["", "ERROR"] {
             for global_present in [false, true] {
-                let dir = TestConfigDir::new("nyaterm-highlight-reject-cross-group");
+                let dir = TestConfigDir::new("zzclawterm-highlight-reject-cross-group");
                 let mut cx = TestAppContext::single();
                 let _cleanup = TestAppCleanup::new(&cx);
                 let mut global = new_popup_rule();
@@ -2701,7 +2701,7 @@ mod tests {
     #[test]
     fn discarding_global_edits_after_rejected_drag_preserves_session_rule() {
         preload_catalog();
-        let dir = TestConfigDir::new("nyaterm-highlight-discard-rejected-move");
+        let dir = TestConfigDir::new("zzclawterm-highlight-discard-rejected-move");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let editor = editor_with_global_rules(&mut cx, &dir, "ERROR", Vec::new());
@@ -2746,7 +2746,7 @@ mod tests {
     #[test]
     fn invalid_draft_blocks_save_and_requires_discard_confirmation() {
         preload_catalog();
-        let dir = TestConfigDir::new("nyaterm-highlight-invalid-close");
+        let dir = TestConfigDir::new("zzclawterm-highlight-invalid-close");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "local");
@@ -2776,7 +2776,7 @@ mod tests {
     #[test]
     fn rapid_session_edits_publish_only_the_latest_valid_input() {
         preload_catalog();
-        let dir = TestConfigDir::new("nyaterm-highlight-debounce");
+        let dir = TestConfigDir::new("zzclawterm-highlight-debounce");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "local");
@@ -2807,7 +2807,7 @@ mod tests {
     #[test]
     fn empty_group_placeholder_is_a_drop_target() {
         preload_catalog();
-        let dir = TestConfigDir::new("nyaterm-highlight-empty-drop");
+        let dir = TestConfigDir::new("zzclawterm-highlight-empty-drop");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "local");
@@ -2823,7 +2823,7 @@ mod tests {
             true,
         );
 
-        let ix = nyaterm_ui::NyaIndexPath::new(0).section(super::list::SESSION_SECTION);
+        let ix = zzclawterm_ui::NyaIndexPath::new(0).section(super::list::SESSION_SECTION);
         // Nothing is being dragged, so there is no pending drop.
         assert!(delegate.pending_drop(ix).is_none());
 
@@ -2844,7 +2844,7 @@ mod tests {
     #[test]
     fn reordering_global_rules_marks_the_draft_dirty() {
         preload_catalog();
-        let dir = TestConfigDir::new("nyaterm-highlight-reorder");
+        let dir = TestConfigDir::new("zzclawterm-highlight-reorder");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "local");
@@ -2896,8 +2896,8 @@ mod tests {
         let mut b = new_popup_rule();
         b.id = "b".into();
         let order_changed =
-            |base: &[nyaterm_core::KeywordHighlightRule],
-             draft: &[nyaterm_core::KeywordHighlightRule]| {
+            |base: &[zzclawterm_core::KeywordHighlightRule],
+             draft: &[zzclawterm_core::KeywordHighlightRule]| {
                 let mut index = RuleDraftIndex::default();
                 index.rebuild(base, draft);
                 index.order_changed()
@@ -2929,8 +2929,8 @@ mod native_probe {
     use crate::models::SessionLaunchConfig;
     use crate::test_support::TestConfigDir;
     use gpui::{App, AppContext as _, Bounds, Entity, WindowBounds, WindowOptions, px, size};
-    use nyaterm_core::{AppRuntime, RuntimeMode};
-    use nyaterm_transport::LocalSessionConfig;
+    use zzclawterm_core::{AppRuntime, RuntimeMode};
+    use zzclawterm_transport::LocalSessionConfig;
     use std::cell::RefCell;
     use std::rc::Rc;
     use std::time::Duration;
@@ -2946,7 +2946,7 @@ mod native_probe {
         // wraps in a wider language.
         let locale =
             std::env::var("NYATERM_KEYWORD_PROBE_LOCALE").unwrap_or_else(|_| "en".to_string());
-        let root = TestConfigDir::new("nyaterm-keyword-popup-probe");
+        let root = TestConfigDir::new("zzclawterm-keyword-popup-probe");
         let path = root.path().to_path_buf();
         gpui_platform::application()
             // The probe renders with the very asset source the application
@@ -2978,7 +2978,7 @@ mod native_probe {
                             ssh_config: None,
                             ssh_multiplex_key: None,
                             source_connection_id: None,
-                            ai_execution_profile: nyaterm_core::AiExecutionProfile::Posix,
+                            ai_execution_profile: zzclawterm_core::AiExecutionProfile::Posix,
                             launch_config: SessionLaunchConfig::Local(LocalSessionConfig {
                                 name: "Local session".into(),
                                 ..LocalSessionConfig::default()
@@ -3019,7 +3019,7 @@ mod native_probe {
                     app.sync_component_theme(cx);
                     // The app applies the language of its settings, so the probe
                     // switches the catalog afterwards.
-                    nyaterm_i18n::apply_locale(&locale);
+                    zzclawterm_i18n::apply_locale(&locale);
                 });
 
                 let editor_slot: Rc<RefCell<Option<Entity<KeywordHighlightWindow>>>> =
@@ -3057,7 +3057,7 @@ mod native_probe {
                                     )
                                 });
                                 *slot.borrow_mut() = Some(editor.clone());
-                                cx.new(|cx| nyaterm_ui::nya_root(editor, window, cx))
+                                cx.new(|cx| zzclawterm_ui::nya_root(editor, window, cx))
                             },
                         )
                         .unwrap()
@@ -3121,7 +3121,7 @@ mod native_probe {
                             };
                             list.update(cx, |list, cx| {
                                 list.delegate_mut().update_drop_target(
-                                    nyaterm_ui::NyaIndexPath::new(0)
+                                    zzclawterm_ui::NyaIndexPath::new(0)
                                         .section(super::list::SESSION_SECTION),
                                     Some(super::list::DropPosition::After),
                                 );

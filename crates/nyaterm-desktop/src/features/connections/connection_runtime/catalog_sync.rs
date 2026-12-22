@@ -1,4 +1,4 @@
-use nyaterm_core::SessionsConfig;
+use zzclawterm_core::SessionsConfig;
 
 use crate::features::NyaTermApp;
 

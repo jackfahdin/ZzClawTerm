@@ -1,9 +1,9 @@
 use super::{CacheKey, Claim, PathCompletionRuntime, PathSource, Running, State};
 use crate::blocking_jobs::BlockingJobScheduler;
 use futures::{FutureExt, channel::oneshot};
-use nyaterm_core::completion::path::path_query_for_input;
-use nyaterm_core::completion::types::{CompletionScope, ShellDialect};
-use nyaterm_files::{file_browser::FileBrowserService, sftp::SftpTransferControl};
+use zzclawterm_core::completion::path::path_query_for_input;
+use zzclawterm_core::completion::types::{CompletionScope, ShellDialect};
+use zzclawterm_files::{file_browser::FileBrowserService, sftp::SftpTransferControl};
 use std::sync::{Arc, Mutex};
 
 fn source(dir: &std::path::Path) -> PathSource {

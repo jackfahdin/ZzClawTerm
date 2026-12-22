@@ -2,10 +2,10 @@ use gpui::{
     AppContext as _, ClickEvent, Context, FocusHandle, IntoElement, Modifiers, Render,
     TestAppContext, VisualTestContext, Window, div, prelude::*, px, rgb, size,
 };
-use nyaterm_core::ActionLinksMatcherSettings;
-use nyaterm_core::action_links::find_action_links;
-use nyaterm_core::mac_address::MacAddressCase;
-use nyaterm_ui::{init_components, nya_root};
+use zzclawterm_core::ActionLinksMatcherSettings;
+use zzclawterm_core::action_links::find_action_links;
+use zzclawterm_core::mac_address::MacAddressCase;
+use zzclawterm_ui::{init_components, nya_root};
 
 use crate::action_links::{
     ActionLinkAction, ActionLinkPlatform, ActionLinkTarget, actions_for_match_on,
@@ -81,7 +81,7 @@ fn built_in_tooltips_describe_the_actual_default_execution_targets() {
         );
         assert!(
             std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-                .join("../nyaterm-app/assets")
+                .join("../zzclawterm-app/assets")
                 .join(presentation.icon_path)
                 .is_file()
         );
@@ -146,7 +146,7 @@ fn tooltip_verbs_follow_targets_and_unknown_actions_keep_their_labels() {
 fn every_catalog_translates_tooltip_titles_and_both_modifier_hints() {
     crate::preload_i18n().unwrap();
     use rust_i18n::Backend as _;
-    for locale in nyaterm_i18n::available_locales() {
+    for locale in zzclawterm_i18n::available_locales() {
         let locale = locale.as_ref();
         for value in [
             "assets.zip",
@@ -166,7 +166,7 @@ fn every_catalog_translates_tooltip_titles_and_both_modifier_hints() {
                     .unwrap();
                 assert_eq!(
                     presentation.title(&default, locale),
-                    nyaterm_i18n::SharedCatalogBackend
+                    zzclawterm_i18n::SharedCatalogBackend
                         .translate(locale, &format!("terminal.{title_key}"))
                         .unwrap()
                 );
@@ -180,7 +180,7 @@ fn every_catalog_translates_tooltip_titles_and_both_modifier_hints() {
                         .unwrap();
                     assert!(
                         hint.contains(
-                            nyaterm_i18n::SharedCatalogBackend
+                            zzclawterm_i18n::SharedCatalogBackend
                                 .translate(locale, &format!("terminal.{verb_key}"))
                                 .unwrap()
                                 .as_ref()
@@ -267,7 +267,7 @@ fn tooltip_wraps_within_window_edges_and_passes_modifier_clicks_through(cx: &mut
             size(px(width), px(500.)),
         );
         for theme in ["github-dark", "github-light"] {
-            for locale in nyaterm_i18n::available_locales() {
+            for locale in zzclawterm_i18n::available_locales() {
                 for (x, y) in [(0., 0.), (width - 1., 0.), (0., 499.), (width - 1., 499.)] {
                     host.update(cx, |host, cx| {
                         host.tip.x = px(x);

@@ -1,5 +1,5 @@
 use gpui::{App, WindowDecorations};
-use nyaterm_core::models::window_decoration::WindowDecoration;
+use zzclawterm_core::models::window_decoration::WindowDecoration;
 
 use crate::app_shell::DesktopController;
 

@@ -5,12 +5,12 @@ use crate::features::NyaTermApp;
 use crate::models::transfer_ui::TransferCwdTracking;
 use crate::models::{SessionLaunchConfig, TransferCwdSyncReason};
 use gpui::Context;
-use nyaterm_files::file_browser::{
+use zzclawterm_files::file_browser::{
     FileBrowserBackendKind, file_browser_path_eq, local_shell_cwd_to_browser_path,
     local_shell_cwd_to_browser_path_with_distro,
 };
-use nyaterm_transport::local_shell::LocalShellPathStyle;
-use nyaterm_transport::{SftpCwdFollowMode, wsl_distro_from_launcher};
+use zzclawterm_transport::local_shell::LocalShellPathStyle;
+use zzclawterm_transport::{SftpCwdFollowMode, wsl_distro_from_launcher};
 use rust_i18n::t;
 
 pub(super) fn cwd_paths_equal(backend: FileBrowserBackendKind, left: &str, right: &str) -> bool {

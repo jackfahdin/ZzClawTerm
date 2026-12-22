@@ -194,7 +194,7 @@ mod tests {
     #[test]
     fn source_rejects_device_and_pipe_namespaces_before_opening() {
         for path in [
-            r"\\.\pipe\nyaterm-upload-test",
+            r"\\.\pipe\zzclawterm-upload-test",
             r"\\.\NUL",
             r"\\?\GLOBALROOT\Device\Null",
         ] {

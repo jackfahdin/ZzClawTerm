@@ -2,17 +2,17 @@
 //!
 //! This is presentation state only: which terminals exist, what the user has
 //! selected, where the surface was painted. Parsing, snapshots and the wire
-//! protocol stay in `nyaterm-terminal` and `nyaterm-transport`.
+//! protocol stay in `zzclawterm-terminal` and `zzclawterm-transport`.
 
-use nyaterm_terminal::selection::{TerminalBufferCellPos, TerminalSelectionEndpoint};
+use zzclawterm_terminal::selection::{TerminalBufferCellPos, TerminalSelectionEndpoint};
 use std::collections::{HashMap, VecDeque};
 use std::sync::Arc;
 use std::time::Instant;
 
 use gpui::{Entity, FocusHandle, Subscription, Task};
-use nyaterm_core::ResolvedKeywordHighlightRule;
-use nyaterm_terminal::{TerminalOutputDecoder, TerminalScreen};
-use nyaterm_ui::NyaDocumentEditorState;
+use zzclawterm_core::ResolvedKeywordHighlightRule;
+use zzclawterm_terminal::{TerminalOutputDecoder, TerminalScreen};
+use zzclawterm_ui::NyaDocumentEditorState;
 
 use super::assist_state::TerminalAssistState;
 use super::bell::TerminalBellState;
@@ -57,7 +57,7 @@ pub(super) struct TerminalLocalModeState {
     pub(super) session_id: Option<String>,
     pub(super) cursor: TerminalBufferCellPos,
     pub(super) anchor: Option<TerminalBufferCellPos>,
-    pub(super) history: nyaterm_terminal::TerminalHistoryState,
+    pub(super) history: zzclawterm_terminal::TerminalHistoryState,
     pub(super) preferred_col: usize,
     pub(super) pending_end: bool,
 }
@@ -83,7 +83,7 @@ pub(super) struct TerminalSearchState {
     pub(super) case_sensitive: bool,
     pub(super) regex: bool,
     pub(super) whole_word: bool,
-    pub(super) scope: Option<(String, nyaterm_terminal::search::TerminalSearchSelection)>,
+    pub(super) scope: Option<(String, zzclawterm_terminal::search::TerminalSearchSelection)>,
     pub(super) active_index: usize,
     pub(super) inactive_queries: HashMap<String, String>,
     pub(super) refresh_task: Option<Task<()>>,
@@ -125,8 +125,8 @@ impl TerminalFeatureState {
     pub(in crate::features) fn observe_macro_output(
         &self,
         session: String,
-        condition: nyaterm_terminal_runtime::frame::OutputCondition,
-    ) -> nyaterm_terminal_runtime::frame::OutputSubscription {
+        condition: zzclawterm_terminal_runtime::frame::OutputCondition,
+    ) -> zzclawterm_terminal_runtime::frame::OutputSubscription {
         self.view.frame_pipeline.observe_output(session, condition)
     }
 
@@ -204,7 +204,7 @@ pub(super) struct TerminalSelectionState {
     pub(super) click_anchor: Option<TerminalSelectionEndpoint>,
     pub(super) session_id: Option<String>,
     pub(super) text: TerminalSelectionText,
-    pub(super) source_history: Option<nyaterm_terminal::TerminalHistoryState>,
+    pub(super) source_history: Option<zzclawterm_terminal::TerminalHistoryState>,
     pub(super) selected_occurrence: TerminalSelectedOccurrenceState,
     pub(super) dragging: bool,
     pub(super) block_gesture: Option<TerminalBlockSelectionGesture>,
@@ -242,7 +242,7 @@ impl TerminalSelectionState {
     pub(super) fn advance_history(
         &mut self,
         session_id: &str,
-        current: nyaterm_terminal::TerminalHistoryState,
+        current: zzclawterm_terminal::TerminalHistoryState,
     ) -> bool {
         if self.session_id.as_deref() != Some(session_id) {
             return false;
@@ -434,7 +434,7 @@ pub(in crate::features) struct TerminalOverlayVisibility {
 impl TerminalFeatureState {
     pub(in crate::features) fn set_color_palette(
         &mut self,
-        palette: nyaterm_terminal::colors::TerminalColorPalette,
+        palette: zzclawterm_terminal::colors::TerminalColorPalette,
     ) {
         self.view.screen.set_color_palette(palette);
         for view in self.view.views.values_mut() {
@@ -872,8 +872,8 @@ impl TerminalPasteReviewState {
 #[cfg(test)]
 mod tests {
     use gpui::{Bounds, TestAppContext, point, px, size};
-    use nyaterm_core::command_suggestion_suppression::CommandSuggestionSuppression;
-    use nyaterm_terminal::{TerminalOutputDecoder, TerminalScreen};
+    use zzclawterm_core::command_suggestion_suppression::CommandSuggestionSuppression;
+    use zzclawterm_terminal::{TerminalOutputDecoder, TerminalScreen};
 
     use super::{LostTerminalSelectionRecovery, TerminalFeatureFocus, TerminalFeatureState};
     use crate::models::TerminalFramePipeline;
@@ -984,7 +984,7 @@ mod tests {
 
     #[test]
     fn lost_mouse_up_distinguishes_a_single_cell_from_adjacent_empty_sides() {
-        use nyaterm_terminal::selection::{
+        use zzclawterm_terminal::selection::{
             TerminalBufferCellPos, TerminalCellSide, TerminalSelection, TerminalSelectionEndpoint,
         };
 
@@ -1006,7 +1006,7 @@ mod tests {
             ),
             head: TerminalBufferCellPos::new(4, 3).into(),
             all_buffer: false,
-            mode: nyaterm_terminal::selection::TerminalSelectionMode::Linear,
+            mode: zzclawterm_terminal::selection::TerminalSelectionMode::Linear,
         });
         assert_eq!(
             state.recover_lost_selection_mouse_up(),
@@ -1088,7 +1088,7 @@ mod tests {
         );
         state.assist.credential_autofill_buffer = "login:".to_string();
         state.assist.credential_autofill_recent = Some((
-            nyaterm_core::CredentialPromptKind::Username,
+            zzclawterm_core::CredentialPromptKind::Username,
             "login:".to_string(),
         ));
         state.assist.credential_autofill_sending = true;

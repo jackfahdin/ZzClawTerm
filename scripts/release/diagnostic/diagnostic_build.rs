@@ -25,14 +25,14 @@ pub fn write_metadata(writer: &mut impl Write) -> fmt::Result {
 /// acquiring the application instance, or initializing GPUI.
 pub fn run_self_test_if_requested() -> std::io::Result<bool> {
     let mut args = std::env::args_os().skip(1);
-    if args.next().as_deref() != Some(std::ffi::OsStr::new("--nyaterm-diagnostic-self-test")) {
+    if args.next().as_deref() != Some(std::ffi::OsStr::new("--zzclawterm-diagnostic-self-test")) {
         return Ok(false);
     }
     let directory = args
         .next()
         .ok_or_else(|| std::io::Error::other("missing self-test directory"))?;
     crate::crash_report::install(directory.into())?;
-    nyaterm_core::diagnostic_probe::record(nyaterm_core::diagnostic_probe::Stage::SaveRequested);
+    zzclawterm_core::diagnostic_probe::record(zzclawterm_core::diagnostic_probe::Stage::SaveRequested);
     let _ = std::panic::catch_unwind(symbol_probe);
     Ok(true)
 }

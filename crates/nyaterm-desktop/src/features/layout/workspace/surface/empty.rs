@@ -5,7 +5,7 @@ use gpui::{Context, IntoElement, SharedString, div, prelude::*, px, rgb};
 
 use crate::features::NyaTermApp;
 use crate::features::view_widgets::{
-    connection_spinner, empty_workspace_action, nyaterm_logo_mark,
+    connection_spinner, empty_workspace_action, zzclawterm_logo_mark,
 };
 use crate::models::NavItem;
 
@@ -41,7 +41,7 @@ impl NyaTermApp {
                     .flex_col()
                     .items_center()
                     .when(!self.wallpaper_enabled(), |this| {
-                        this.child(div().mb_9().child(nyaterm_logo_mark(
+                        this.child(div().mb_9().child(zzclawterm_logo_mark(
                             terminal_palette,
                             256.,
                             0.13,
@@ -126,7 +126,7 @@ impl NyaTermApp {
                     .max_w(px(320.))
                     .px_4()
                     .text_center()
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .text_color(rgb(palette.text_dimmed))
                     .child(name),
             )

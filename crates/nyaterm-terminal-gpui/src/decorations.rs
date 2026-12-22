@@ -3,7 +3,7 @@ use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 
 use crate::element::TerminalLineDecorations;
-use nyaterm_terminal::action_links::TerminalFrameActionLinks;
+use zzclawterm_terminal::action_links::TerminalFrameActionLinks;
 
 #[derive(Clone, Copy)]
 pub struct TerminalDecorationSources<'a> {
@@ -16,7 +16,7 @@ pub struct TerminalDecorationSources<'a> {
 }
 
 pub fn terminal_snapshot_absolute_range(
-    snapshot: &nyaterm_terminal::TerminalSnapshot,
+    snapshot: &zzclawterm_terminal::TerminalSnapshot,
 ) -> (usize, usize) {
     let end = snapshot.total_rows.saturating_sub(snapshot.display_offset);
     let start = end.saturating_sub(snapshot.row_count());
@@ -24,7 +24,7 @@ pub fn terminal_snapshot_absolute_range(
 }
 
 pub fn terminal_absolute_line_for_snapshot_row(
-    snapshot: &nyaterm_terminal::TerminalSnapshot,
+    snapshot: &zzclawterm_terminal::TerminalSnapshot,
     snapshot_row: usize,
 ) -> Option<usize> {
     if snapshot_row >= snapshot.row_count() {
@@ -35,7 +35,7 @@ pub fn terminal_absolute_line_for_snapshot_row(
 }
 
 pub fn terminal_line_decorations_cache_key(
-    snapshot: &nyaterm_terminal::TerminalSnapshot,
+    snapshot: &zzclawterm_terminal::TerminalSnapshot,
     sources: &TerminalDecorationSources<'_>,
 ) -> u64 {
     let TerminalDecorationSources {
@@ -81,7 +81,7 @@ pub fn terminal_line_decorations_cache_key(
 }
 
 fn terminal_action_link_ranges_for_source_row<'a>(
-    snapshot: &nyaterm_terminal::TerminalSnapshot,
+    snapshot: &zzclawterm_terminal::TerminalSnapshot,
     line_index: usize,
     links: &'a TerminalFrameActionLinks,
 ) -> Option<&'a [(usize, usize)]> {
@@ -96,7 +96,7 @@ fn terminal_action_link_ranges_for_source_row<'a>(
 }
 
 pub fn terminal_action_link_ranges_for_snapshot_row<'a>(
-    snapshot: &nyaterm_terminal::TerminalSnapshot,
+    snapshot: &zzclawterm_terminal::TerminalSnapshot,
     line_index: usize,
     links: &'a [TerminalFrameActionLinks],
 ) -> Option<&'a [(usize, usize)]> {
@@ -106,14 +106,14 @@ pub fn terminal_action_link_ranges_for_snapshot_row<'a>(
 }
 
 pub fn terminal_action_links_overlap_snapshot(
-    snapshot: &nyaterm_terminal::TerminalSnapshot,
+    snapshot: &zzclawterm_terminal::TerminalSnapshot,
     links: &TerminalFrameActionLinks,
 ) -> bool {
     links.overlaps_snapshot(snapshot)
 }
 
 pub fn terminal_action_links_have_ranges_for_snapshot(
-    snapshot: &nyaterm_terminal::TerminalSnapshot,
+    snapshot: &zzclawterm_terminal::TerminalSnapshot,
     links: &[TerminalFrameActionLinks],
 ) -> bool {
     (0..snapshot.row_count()).any(|line_index| {
@@ -123,7 +123,7 @@ pub fn terminal_action_links_have_ranges_for_snapshot(
 }
 
 pub fn terminal_action_links_cover_all_snapshot_rows(
-    snapshot: &nyaterm_terminal::TerminalSnapshot,
+    snapshot: &zzclawterm_terminal::TerminalSnapshot,
     links: &[TerminalFrameActionLinks],
 ) -> bool {
     (0..snapshot.row_count()).all(|line_index| {
@@ -153,7 +153,7 @@ fn hash_ranges_by_line<H: Hasher>(
 }
 
 pub fn build_terminal_line_decorations(
-    snapshot: &nyaterm_terminal::TerminalSnapshot,
+    snapshot: &zzclawterm_terminal::TerminalSnapshot,
     sources: &TerminalDecorationSources<'_>,
 ) -> Vec<TerminalLineDecorations> {
     let TerminalDecorationSources {
@@ -219,10 +219,10 @@ pub fn terminal_line_decorations_needed(
 
 #[cfg(test)]
 mod tests {
-    use nyaterm_terminal::TerminalScreen;
+    use zzclawterm_terminal::TerminalScreen;
     use std::collections::HashMap;
 
-    use nyaterm_terminal::action_links::TerminalFrameActionLinks;
+    use zzclawterm_terminal::action_links::TerminalFrameActionLinks;
 
     use super::{
         TerminalDecorationSources, build_terminal_line_decorations,
@@ -232,7 +232,7 @@ mod tests {
 
     #[test]
     fn link_decorations_merge_action_links_and_hyperlinks_when_included() {
-        let mut screen = nyaterm_terminal::TerminalScreen::new(40, 3);
+        let mut screen = zzclawterm_terminal::TerminalScreen::new(40, 3);
         screen.advance(b"\x1b]8;;https://example.com\x07click\x1b]8;;\x07 plain");
         let snapshot = screen.viewport_snapshot(0);
         let (absolute_start_row, absolute_end_row) = terminal_snapshot_absolute_range(&snapshot);
@@ -263,7 +263,7 @@ mod tests {
 
     #[test]
     fn action_link_decorations_map_from_absolute_link_window() {
-        let mut screen = nyaterm_terminal::TerminalScreen::new(40, 3);
+        let mut screen = zzclawterm_terminal::TerminalScreen::new(40, 3);
         screen.advance(b"first\nsecond\nthird");
         let snapshot = screen.viewport_snapshot(0);
         let (snapshot_start, snapshot_end) = terminal_snapshot_absolute_range(&snapshot);
@@ -298,7 +298,7 @@ mod tests {
 
     #[test]
     fn action_link_decorations_keep_partially_covered_bottom_rows() {
-        let mut screen = nyaterm_terminal::TerminalScreen::new(40, 4);
+        let mut screen = zzclawterm_terminal::TerminalScreen::new(40, 4);
         screen.advance(b"first\nsecond\nthird\nfourth");
         let snapshot = screen.viewport_snapshot(0);
         let (snapshot_start, snapshot_end) = terminal_snapshot_absolute_range(&snapshot);
@@ -344,7 +344,7 @@ mod tests {
 
     #[test]
     fn action_link_decorations_reject_signature_mismatch() {
-        let mut screen = nyaterm_terminal::TerminalScreen::new(40, 2);
+        let mut screen = zzclawterm_terminal::TerminalScreen::new(40, 2);
         screen.advance(b"visit http://example.com");
         let snapshot = screen.viewport_snapshot(0);
         let (absolute_start_row, absolute_end_row) = terminal_snapshot_absolute_range(&snapshot);

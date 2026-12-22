@@ -1,4 +1,4 @@
-use nyaterm_ui::icons::{CONNECTION_ICON_OPTIONS, resolve_connection_icon};
+use zzclawterm_ui::icons::{CONNECTION_ICON_OPTIONS, resolve_connection_icon};
 mod credentials;
 mod groups;
 mod selectors;
@@ -45,8 +45,8 @@ use gpui::{
     },
     px, rgb, rgba,
 };
-use nyaterm_core::{SavedConnection, truncate_preview};
-use nyaterm_ui::{
+use zzclawterm_core::{SavedConnection, truncate_preview};
+use zzclawterm_ui::{
     NyaInput, NyaPopover, NyaScrollable, NyaSelectOption, NyaSelectState, NyaSwitch, NyaTooltip,
 };
 
@@ -226,9 +226,9 @@ impl NyaTermApp {
         let icon_auto_detect_hint = t!("dialog.iconAutoDetectTooltip");
         let icon_auto_detect = editor.icon_auto_detect;
         let icon_auto_detect_enabled = editor.kind == ConnectionKindTab::Ssh
-            && editor.ssh_profile == nyaterm_core::SshProfile::Standard;
+            && editor.ssh_profile == zzclawterm_core::SshProfile::Standard;
         let icon_auto_detect_hint = if editor.kind != ConnectionKindTab::Ssh
-            || editor.ssh_profile == nyaterm_core::SshProfile::NetworkDevice
+            || editor.ssh_profile == zzclawterm_core::SshProfile::NetworkDevice
         {
             t!("dialog.iconAutoDetectNetworkDeviceTooltip").to_string()
         } else {
@@ -417,7 +417,7 @@ impl NyaTermApp {
             .recording
             .as_ref()
             .and_then(|settings| settings.mode)
-            .unwrap_or(nyaterm_core::RecordingMode::Transcript);
+            .unwrap_or(zzclawterm_core::RecordingMode::Transcript);
         let recording_mode_options = options::recording_mode_choices(recording_mode);
         let sftp_cwd_options = options::sftp_cwd_follow_choices(&editor.sftp_cwd_follow_mode);
         let sftp_filename_encoding_options =
@@ -975,14 +975,14 @@ impl NyaTermApp {
                     .child(icon_grid),
             )
             .child(
-                nyaterm_ui::NyaButton::new("import-custom-icon", t!("dialog.importCustomIcon"))
+                zzclawterm_ui::NyaButton::new("import-custom-icon", t!("dialog.importCustomIcon"))
                     .on_click(cx.listener(|app, _, window, cx| {
                         app.import_connection_custom_icon(window, cx)
                     })),
             )
             .when_some(custom_selected, |this, id| {
                 this.child(
-                    nyaterm_ui::NyaButton::new("delete-custom-icon", t!("dialog.deleteCustomIcon"))
+                    zzclawterm_ui::NyaButton::new("delete-custom-icon", t!("dialog.deleteCustomIcon"))
                         .on_click(cx.listener(move |app, _, _, cx| {
                             app.delete_connection_custom_icon(id.clone(), cx)
                         })),
@@ -1030,7 +1030,7 @@ impl NyaTermApp {
                                 )
                                 .child(
                                     div()
-                                        .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                                        .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                                         .text_color(rgb(palette.text_dimmed))
                                         .child(icon_auto_detect_hint),
                                 ),
@@ -1094,7 +1094,7 @@ impl NyaTermApp {
                     .track_focus(&section_focus)
                     .tab_index(-1)
                     .debug_selector(|| "connection-editor-section-title".to_string())
-                    .text_size(nyaterm_ui::typography::UI_SUBTITLE_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_SUBTITLE_REMS)
                     .font_weight(FontWeight(600.))
                     .child(editor.section.label()),
             )

@@ -2,9 +2,9 @@ use super::{normalized_transfer_browser_path, remote_file_name, remote_parent_pa
 use crate::features::NyaTermApp;
 use crate::models::{TransferBrowserNavigationSnapshot, TransferBrowserSessionCacheState};
 use gpui::{Context, Window};
-use nyaterm_files::file_browser::navigation::remote_ancestor_selection;
-use nyaterm_files::file_browser::{FileBrowserBackendKind, file_browser_parent};
-use nyaterm_files::sftp::{RemoteFilePath, SftpFileEntry};
+use zzclawterm_files::file_browser::navigation::remote_ancestor_selection;
+use zzclawterm_files::file_browser::{FileBrowserBackendKind, file_browser_parent};
+use zzclawterm_files::sftp::{RemoteFilePath, SftpFileEntry};
 use rust_i18n::t;
 use std::collections::VecDeque;
 
@@ -37,7 +37,7 @@ impl NyaTermApp {
     ) {
         let mode = self.settings.toggle_file_explorer_view_mode();
         self.persist_transfer_browser_ui_settings(cx);
-        if mode == nyaterm_core::TransferBrowserViewMode::Tree {
+        if mode == zzclawterm_core::TransferBrowserViewMode::Tree {
             self.reveal_transfer_tree_current_path(cx);
         } else if let Some(session) = self.session.active_id_owned() {
             self.transfer.cancel_tree_session_requests(&session);
@@ -53,8 +53,8 @@ impl NyaTermApp {
         let backend = self
             .session
             .active_file_browser_backend()
-            .unwrap_or(nyaterm_files::file_browser::FileBrowserBackendKind::Remote);
-        nyaterm_files::file_browser::valid_file_browser_child_name(backend, name)
+            .unwrap_or(zzclawterm_files::file_browser::FileBrowserBackendKind::Remote);
+        zzclawterm_files::file_browser::valid_file_browser_child_name(backend, name)
     }
 
     pub(in crate::features) fn android_file_initial_directory(
@@ -68,7 +68,7 @@ impl NyaTermApp {
             _ => return None,
         };
         Some(if config.directory.is_empty() {
-            nyaterm_core::models::android::default_android_directory()
+            zzclawterm_core::models::android::default_android_directory()
         } else {
             config.directory.clone()
         })
@@ -82,21 +82,21 @@ impl NyaTermApp {
             .transfer
             .browser_session_cache(session_id)
             .is_some_and(|cache| {
-                nyaterm_files::adb::raw_path(&RemoteFilePath {
+                zzclawterm_files::adb::raw_path(&RemoteFilePath {
                     mtp_object: None,
                     display_path: cache.current_path.clone(),
                     raw_path_token: cache.current_raw_path_token.clone(),
                 })
                 .is_err()
                     || (!cache.home_dir.is_empty()
-                        && nyaterm_files::adb::raw_path(&RemoteFilePath::new(&cache.home_dir))
+                        && zzclawterm_files::adb::raw_path(&RemoteFilePath::new(&cache.home_dir))
                             .is_err())
                     || cache
                         .history
                         .iter()
                         .chain(cache.visited_history.iter())
                         .any(|path| {
-                            nyaterm_files::adb::raw_path(&RemoteFilePath::new(path)).is_err()
+                            zzclawterm_files::adb::raw_path(&RemoteFilePath::new(path)).is_err()
                         })
             });
         if invalid {
@@ -221,7 +221,7 @@ impl NyaTermApp {
         }
 
         if self.session.active_file_browser_backend()
-            == Some(nyaterm_files::file_browser::FileBrowserBackendKind::Remote)
+            == Some(zzclawterm_files::file_browser::FileBrowserBackendKind::Remote)
         {
             self.start_transfer_initial_directory_job(cx);
             return;
@@ -282,7 +282,7 @@ impl NyaTermApp {
         cx: &mut Context<Self>,
     ) {
         let select_after = if self.session.active_file_browser_backend()
-            == Some(nyaterm_files::file_browser::FileBrowserBackendKind::Remote)
+            == Some(zzclawterm_files::file_browser::FileBrowserBackendKind::Remote)
         {
             remote_ancestor_selection(
                 RemoteFilePath {
@@ -562,7 +562,7 @@ impl NyaTermApp {
         let backend = self
             .session
             .active_file_browser_backend()
-            .unwrap_or(nyaterm_files::file_browser::FileBrowserBackendKind::Remote);
+            .unwrap_or(zzclawterm_files::file_browser::FileBrowserBackendKind::Remote);
         let current_identity = self.transfer.browser_remote_file_path();
         transfer_browser_parent_identity(backend, &current_identity, current_path)
     }
@@ -589,7 +589,7 @@ impl NyaTermApp {
             return;
         }
         if self.session.active_file_browser_backend()
-            == Some(nyaterm_files::file_browser::FileBrowserBackendKind::Remote)
+            == Some(zzclawterm_files::file_browser::FileBrowserBackendKind::Remote)
         {
             self.open_transfer_browser_directory_with_history_and_rollback(
                 parent_identity,
@@ -661,8 +661,8 @@ impl NyaTermApp {
 #[cfg(test)]
 mod parent_identity_tests {
     use super::transfer_browser_parent_identity;
-    use nyaterm_files::file_browser::FileBrowserBackendKind;
-    use nyaterm_files::sftp::RemoteFilePath;
+    use zzclawterm_files::file_browser::FileBrowserBackendKind;
+    use zzclawterm_files::sftp::RemoteFilePath;
 
     #[test]
     fn remote_sessions_keep_posix_and_raw_path_token_parents() {

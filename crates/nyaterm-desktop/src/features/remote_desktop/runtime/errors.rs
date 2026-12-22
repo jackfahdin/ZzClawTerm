@@ -1,6 +1,6 @@
 use rust_i18n::t;
 
-use nyaterm_remote_desktop::{RdpError, RdpErrorKind, RemoteDesktopError};
+use zzclawterm_remote_desktop::{RdpError, RdpErrorKind, RemoteDesktopError};
 
 /// Render an RDP error for the status bar.
 ///
@@ -138,7 +138,7 @@ pub(in crate::features::remote_desktop) fn format_remote_desktop_error(
     auth_disabled: bool,
     native_backend: bool,
 ) -> (String, String) {
-    use nyaterm_remote_desktop::RemoteDesktopErrorCategory::{Session, Timeout, Transport};
+    use zzclawterm_remote_desktop::RemoteDesktopErrorCategory::{Session, Timeout, Transport};
 
     let detail = sanitize_error_message(&error.message);
     if let Some(guidance) = rdp_error_guidance(&error.message, auth_disabled) {
@@ -163,7 +163,7 @@ mod tests {
         rdp_error_should_retry_with_nla, rdp_error_standard_security_selected,
         sanitize_error_message,
     };
-    use nyaterm_remote_desktop::{RdpError, RdpErrorKind, RemoteDesktopError};
+    use zzclawterm_remote_desktop::{RdpError, RdpErrorKind, RemoteDesktopError};
 
     #[test]
     fn native_disconnect_categories_stay_in_technical_details() {
@@ -186,7 +186,7 @@ mod tests {
 
     #[test]
     fn negotiation_rejection_is_recognized_despite_credssp_wording() {
-        nyaterm_i18n::preload().expect("catalog");
+        zzclawterm_i18n::preload().expect("catalog");
         let message = "[negotiation failure] negotiation failure: server requires Enhanced RDP Security with CredSSP, caused by: negotiation failure";
         assert!(rdp_error_requires_nla(message));
         let error = RdpError::new(RdpErrorKind::Authentication, message.to_string());
@@ -195,7 +195,7 @@ mod tests {
 
     #[test]
     fn standard_security_negotiation_explains_backend_limit() {
-        nyaterm_i18n::preload().expect("catalog");
+        zzclawterm_i18n::preload().expect("catalog");
         let message = "Negotiation: [Initiation] reason: client advertised HYBRID | HYBRID_EX, but server selected STANDARD_RDP_SECURITY";
         assert!(rdp_error_standard_security_selected(message));
         assert!(!rdp_error_requires_nla(message));
@@ -279,7 +279,7 @@ mod tests {
 
     #[test]
     fn no_auth_negotiation_rejection_gets_dedicated_guidance() {
-        nyaterm_i18n::preload().expect("catalog");
+        zzclawterm_i18n::preload().expect("catalog");
         let message = "server requires Enhanced RDP Security with CredSSP";
         let generic = format_rdp_error(
             &RdpError::new(RdpErrorKind::Authentication, message.to_string()),
@@ -297,7 +297,7 @@ mod tests {
 
     #[test]
     fn logon_failure_is_reported_as_bad_credentials() {
-        nyaterm_i18n::preload().expect("catalog");
+        zzclawterm_i18n::preload().expect("catalog");
         let message = "[CredSSP] STATUS_LOGON_FAILURE [0xc000006d]";
         assert!(!rdp_error_requires_nla(message));
         let error = RdpError::new(RdpErrorKind::Authentication, message.to_string());

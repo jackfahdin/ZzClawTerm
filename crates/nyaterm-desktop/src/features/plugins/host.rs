@@ -2,10 +2,10 @@ use crate::features::NyaTermApp;
 use crate::features::formatting::recent_terminal_output;
 use crate::features::runtime_jobs::await_blocking_job;
 use gpui::Context;
-use nyaterm_core::plugins::extension::{HostRequest, TaskEvent};
-use nyaterm_core::plugins::{ErrorCode, PluginError, PluginResult};
-use nyaterm_plugin_host::desktop_bridge::DesktopRequest;
-use nyaterm_plugin_host::tasks::MAX_TASK_BYTES;
+use zzclawterm_core::plugins::extension::{HostRequest, TaskEvent};
+use zzclawterm_core::plugins::{ErrorCode, PluginError, PluginResult};
+use zzclawterm_plugin_host::desktop_bridge::DesktopRequest;
+use zzclawterm_plugin_host::tasks::MAX_TASK_BYTES;
 
 fn unavailable() -> PluginError {
     PluginError::new(
@@ -76,7 +76,7 @@ impl NyaTermApp {
                 title,
                 elements,
             } => {
-                let key = nyaterm_core::plugins::management::PluginKey::Wasm(context.plugin_id());
+                let key = zzclawterm_core::plugins::management::PluginKey::Wasm(context.plugin_id());
                 // Updating an existing tool must not steal focus from another tab or input.
                 let detail = self
                     .plugins
@@ -145,8 +145,8 @@ impl NyaTermApp {
                 let id = session.id.clone();
                 let task = self.blocking_jobs.submit_task("extension-ssh-execute", move |_| {
                     context.check(&request)?;
-                    nyaterm_transport::ssh_execution::run_ssh_exec_operation(async move {
-                        use nyaterm_transport::ssh_execution::streaming::{stream_ssh_command, SshExecEvent};
+                    zzclawterm_transport::ssh_execution::run_ssh_exec_operation(async move {
+                        use zzclawterm_transport::ssh_execution::streaming::{stream_ssh_command, SshExecEvent};
                         let cancel = tokio_util::sync::CancellationToken::new();
                         let (events, mut receiver) = tokio::sync::mpsc::channel(16);
                         let worker = tokio::spawn(stream_ssh_command(config, Some(lease.handle()), command,

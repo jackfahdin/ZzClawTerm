@@ -259,7 +259,7 @@ pub fn migrate_profiles(settings: &mut AiSettings) {
 
 pub fn profile_id(kind: &AiAgentKind) -> Option<&str> {
     match kind {
-        AiAgentKind::Nyaterm => None,
+        AiAgentKind::ZzClawTerm => None,
         AiAgentKind::Codex => Some(CODEX_PROFILE_ID),
         AiAgentKind::ClaudeCode => Some(CLAUDE_PROFILE_ID),
         AiAgentKind::Acp(id) => Some(id),
@@ -286,7 +286,7 @@ pub fn display_name(settings: &AiSettings, kind: &AiAgentKind) -> String {
     resolve_profile(settings, kind)
         .map(|p| p.name.clone())
         .unwrap_or_else(|| match kind {
-            AiAgentKind::Nyaterm => "NyaTerm".into(),
+            AiAgentKind::ZzClawTerm => "NyaTerm".into(),
             AiAgentKind::Codex => "Codex".into(),
             AiAgentKind::ClaudeCode => "Claude Code".into(),
             AiAgentKind::Acp(_) => "Unavailable ACP Agent".into(),
@@ -301,7 +301,7 @@ pub fn model_label(settings: &AiSettings, kind: &AiAgentKind) -> String {
 }
 
 pub fn is_enabled(settings: &AiSettings, kind: &AiAgentKind) -> bool {
-    if *kind == AiAgentKind::Nyaterm {
+    if *kind == AiAgentKind::ZzClawTerm {
         return true;
     }
     if settings.external_agents.is_none() {

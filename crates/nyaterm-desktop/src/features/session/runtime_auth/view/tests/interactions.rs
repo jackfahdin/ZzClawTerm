@@ -2,8 +2,8 @@ use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
 use gpui::{Entity, TestAppContext, VisualTestContext, point, px};
-use nyaterm_core::SshKey;
-use nyaterm_ui::NyaDialogWindowExt as _;
+use zzclawterm_core::SshKey;
+use zzclawterm_ui::NyaDialogWindowExt as _;
 
 use super::{authentication, bounds, draw, hosted};
 use crate::features::NyaTermApp;
@@ -55,7 +55,7 @@ fn wait_for_editor_job(app: &Entity<NyaTermApp>, cx: &mut VisualTestContext) {
 
 #[test]
 fn activating_a_password_prompt_focuses_the_secret_field_without_a_click() {
-    let root = TestConfigDir::new("nyaterm-auth-auto-focus-password");
+    let root = TestConfigDir::new("zzclawterm-auth-auto-focus-password");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let state = authentication(root.path());
@@ -84,7 +84,7 @@ fn activating_a_password_prompt_focuses_the_secret_field_without_a_click() {
 
 #[test]
 fn key_editor_above_authentication_owns_pointer_keyboard_and_cancel() {
-    let root = TestConfigDir::new("nyaterm-auth-key-editor-input");
+    let root = TestConfigDir::new("zzclawterm-auth-key-editor-input");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let mut state = authentication(root.path());
@@ -168,7 +168,7 @@ fn key_editor_above_authentication_owns_pointer_keyboard_and_cancel() {
 
 #[test]
 fn key_editor_save_failure_keeps_draft_and_success_refreshes_authentication_choices() {
-    let root = TestConfigDir::new("nyaterm-auth-key-editor-save");
+    let root = TestConfigDir::new("zzclawterm-auth-key-editor-save");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let mut state = authentication(root.path());
@@ -256,7 +256,7 @@ fn key_editor_save_failure_keeps_draft_and_success_refreshes_authentication_choi
 
 #[test]
 fn unlock_above_authentication_resumes_editing_without_restoring_an_expired_prompt() {
-    let root = TestConfigDir::new("nyaterm-auth-key-editor-unlock");
+    let root = TestConfigDir::new("zzclawterm-auth-key-editor-unlock");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let mut state = authentication(root.path());

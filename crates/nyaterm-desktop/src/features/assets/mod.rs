@@ -3,7 +3,7 @@ use gpui::{
     AppContext as _, Context, Entity, ScrollHandle, SharedString, Subscription,
     UniformListScrollHandle,
 };
-use nyaterm_core::{
+use zzclawterm_core::{
     AssetAcceleratorSnapshot, AssetAcceleratorType, AssetDiskSnapshot, AssetDisplayLabels,
     AssetFilterKey, AssetMonitoringCache, AssetRecord, AssetSortDirection, AssetSortKey,
     AssetSortState, AssetStatsSnapshot, AssetViewMode, ConnectionType, Group,
@@ -12,10 +12,10 @@ use nyaterm_core::{
     build_asset_records, build_group_options, connection_matches_filters,
     normalize_asset_sort_state, parse_start_workspace_mode, records_in_group, sort_asset_records,
 };
-use nyaterm_remote_ops::ascend_npu::RemoteNpuOverview;
-use nyaterm_remote_ops::gpu::RemoteGpuOverview;
-use nyaterm_remote_ops::stats::RemoteStats;
-use nyaterm_ui::{
+use zzclawterm_remote_ops::ascend_npu::RemoteNpuOverview;
+use zzclawterm_remote_ops::gpu::RemoteGpuOverview;
+use zzclawterm_remote_ops::stats::RemoteStats;
+use zzclawterm_ui::{
     ChildWindowSlot, NyaInputEvent, NyaInputState, NyaSelectEvent, NyaSelectOption, NyaSelectState,
     NyaWindowHandle,
 };
@@ -144,7 +144,7 @@ struct AssetRecordViewKey {
 impl StartWorkspaceFeatureState {
     pub fn new(
         groups: &[Group],
-        settings: &nyaterm_core::AppSettingsSummary,
+        settings: &zzclawterm_core::AppSettingsSummary,
         cx: &mut Context<NyaTermApp>,
     ) -> Self {
         let search_field = cx.new(|cx| {

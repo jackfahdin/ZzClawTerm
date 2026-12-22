@@ -16,7 +16,7 @@ use agent_client_protocol::v1::schema::{
 };
 use agent_client_protocol::{Agent, JsonRpcMessage, Lines, UntypedMessage};
 use futures::{AsyncWriteExt, SinkExt, StreamExt};
-use nyaterm_core::ai::external_agents::{ExternalAgentProfile, ExternalSessionBinding};
+use zzclawterm_core::ai::external_agents::{ExternalAgentProfile, ExternalSessionBinding};
 use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
 
@@ -33,8 +33,8 @@ pub enum AgentOperation {
     },
     Logout,
     Prompt {
-        history: Vec<nyaterm_core::ai::AiMessage>,
-        attachments: Vec<nyaterm_core::ai::AiAttachment>,
+        history: Vec<zzclawterm_core::ai::AiMessage>,
+        attachments: Vec<zzclawterm_core::ai::AiAttachment>,
         text: String,
         model: Option<String>,
         binding: Option<Box<ExternalSessionBinding>>,
@@ -152,7 +152,7 @@ fn run_resolved(
             .map_err(|_| AgentError::Configuration("Working directory does not exist"))?,
         None => {
             let directory = std::env::temp_dir()
-                .join("nyaterm-acp-workspaces")
+                .join("zzclawterm-acp-workspaces")
                 .join(&profile.id);
             std::fs::create_dir_all(&directory)
                 .map_err(|_| AgentError::Configuration("Cannot create Agent workspace"))?;
@@ -189,7 +189,7 @@ fn run_resolved(
     let stderr = child.take_stderr().ok_or(AgentError::Transport)?;
     let (mut line_tx, line_rx) = futures::channel::mpsc::channel(16);
     child.own_reader(
-        spawn_reader("nyaterm-acp-stdout", move || {
+        spawn_reader("zzclawterm-acp-stdout", move || {
             let mut reader = BufReader::new(stdout);
             loop {
                 let mut bytes = Vec::new();
@@ -220,7 +220,7 @@ fn run_resolved(
         .map_err(|_| AgentError::Transport)?,
     );
     child.own_reader(
-        spawn_reader("nyaterm-acp-stderr", move || {
+        spawn_reader("zzclawterm-acp-stderr", move || {
             // Adapter stderr may contain prompts, credentials, or complete protocol frames.
             let _ = std::io::copy(&mut BufReader::new(stderr), &mut std::io::sink());
         })
@@ -324,7 +324,7 @@ fn run_resolved(
                         let request_value = serde_json::to_value(&request).unwrap_or(Value::Null);
                         codex_permissions.lock().unwrap().authorize(&request_value)
                     } else {
-                        !generic && policy::is_nyaterm_permission(&tool)
+                        !generic && policy::is_zzclawterm_permission(&tool)
                     };
                 responder.respond(permission_response(&request, allow))
             },
@@ -497,7 +497,7 @@ async fn exchange(
     prompt_started: Arc<AtomicBool>,
 ) -> Result<(), AgentError> {
     let init = peer.send_request(decode::<InitializeRequest>(json!({
-        "protocolVersion":1, "clientInfo":{"name":"nyaterm","version":env!("CARGO_PKG_VERSION")},
+        "protocolVersion":1, "clientInfo":{"name":"zzclawterm","version":env!("CARGO_PKG_VERSION")},
         "clientCapabilities":{}
     }))?).block_task().await.map_err(|_| AgentError::Protocol("initialize"))?;
     let init = serde_json::to_value(init).map_err(|_| AgentError::Protocol("initialize"))?;
@@ -601,7 +601,7 @@ async fn exchange(
             if attachment.content.is_some() {
                 resolved.push(attachment.clone());
             } else {
-                text.push_str(&nyaterm_core::ai::attachments::text_context(attachment));
+                text.push_str(&zzclawterm_core::ai::attachments::text_context(attachment));
             }
         }
         prompt.extend(attachment_prompt(text, &resolved, supports_images)?);
@@ -799,11 +799,11 @@ mod tests;
 
 fn attachment_prompt(
     text: String,
-    attachments: &[nyaterm_core::ai::AiAttachment],
+    attachments: &[zzclawterm_core::ai::AiAttachment],
     supports_images: bool,
 ) -> Result<Vec<Value>, AgentError> {
     use base64::Engine as _;
-    use nyaterm_core::ai::attachments::{is_image, text_context, validate_batch};
+    use zzclawterm_core::ai::attachments::{is_image, text_context, validate_batch};
     validate_batch(attachments).map_err(|_| AgentError::Protocol("invalid attachment"))?;
     let mut parts = vec![json!({"type":"text", "text":text})];
     for attachment in attachments {

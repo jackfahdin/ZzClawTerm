@@ -5,7 +5,7 @@ use gpui::{
     StatefulInteractiveElement as _, Styled as _, Window, div, prelude::FluentBuilder as _, px,
     rgb,
 };
-use nyaterm_ui::{NyaCompactMenuRow, NyaFocusTrap, NyaScrollable};
+use zzclawterm_ui::{NyaCompactMenuRow, NyaFocusTrap, NyaScrollable};
 
 use crate::features::NyaTermApp;
 use crate::models::TransferBrowserFavoritesMenuState;
@@ -211,7 +211,7 @@ impl NyaTermApp {
                                                     .flex()
                                                     .items_center()
                                                     .text_size(
-                                                        nyaterm_ui::typography::UI_CAPTION_REMS,
+                                                        zzclawterm_ui::typography::UI_CAPTION_REMS,
                                                     )
                                                     .text_color(rgb(palette.text_muted))
                                                     .child(t!("fileExplorer.noFavorites")),

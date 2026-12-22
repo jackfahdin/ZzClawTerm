@@ -1,8 +1,8 @@
 use rust_i18n::t;
 
 use gpui::{Context, Window};
-use nyaterm_core::{TunnelConfig, uuid};
-use nyaterm_store::StoreDomain;
+use zzclawterm_core::{TunnelConfig, uuid};
+use zzclawterm_store::StoreDomain;
 
 use super::helpers::{network_section_key, parse_port};
 use crate::features::NyaTermApp;
@@ -290,7 +290,7 @@ impl NyaTermApp {
         let persisted = next_tunnels.clone();
         let submitted = self.submit_store_request(
             0,
-            nyaterm_store::store_mutation(StoreDomain::Tunnels, move |store| {
+            zzclawterm_store::store_mutation(StoreDomain::Tunnels, move |store| {
                 store.replace_tunnels(&persisted)
             }),
             move |this, event, cx| {

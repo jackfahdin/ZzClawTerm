@@ -77,7 +77,7 @@ fn repeated_import_reuses_unique_paths_and_adds_documents_without_overwriting_ca
     existing[0].sort_order = 99;
     // Old exports may contain unrelated categories; imports prune those too.
     let export = MacroExport {
-        format: "nyaterm-terminal-macros".into(),
+        format: "zzclawterm-terminal-macros".into(),
         version: 1,
         macros: source.macros.clone(),
         categories: source_categories,

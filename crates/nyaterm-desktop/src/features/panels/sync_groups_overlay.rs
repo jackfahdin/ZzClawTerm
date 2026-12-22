@@ -3,8 +3,8 @@ use rust_i18n::t;
 use std::collections::HashSet;
 
 use gpui::{Context, FontWeight, IntoElement, SharedString, div, prelude::*, px, rgb, rgba};
-use nyaterm_core::truncate_preview;
-use nyaterm_ui::{
+use zzclawterm_core::truncate_preview;
+use zzclawterm_ui::{
     NyaButton, NyaButtonVariant, NyaInputShell, NyaScrollable, NyaSearchInput, ThemePalette,
     mode_button,
 };
@@ -849,8 +849,8 @@ impl NyaTermApp {
 
 #[cfg(test)]
 mod tests {
-    use nyaterm_ui::APPEARANCE_THEME_IDS;
-    use nyaterm_ui::theme_palette;
+    use zzclawterm_ui::APPEARANCE_THEME_IDS;
+    use zzclawterm_ui::theme_palette;
 
     use crate::features::sync_input::GROUP_COLORS;
 

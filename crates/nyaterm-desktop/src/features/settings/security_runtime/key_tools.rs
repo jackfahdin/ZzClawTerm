@@ -1,9 +1,9 @@
 pub(super) mod work;
 
 use gpui::{AppContext as _, Context, Window};
-use nyaterm_core::{SecretString, SshKey};
-use nyaterm_transport::ssh_keys::SshPrivateKeyFormat;
-use nyaterm_ui::{NyaDialogWindowExt as _, NyaInputKind, NyaInputState};
+use zzclawterm_core::{SecretString, SshKey};
+use zzclawterm_transport::ssh_keys::SshPrivateKeyFormat;
+use zzclawterm_ui::{NyaDialogWindowExt as _, NyaInputKind, NyaInputState};
 use rust_i18n::t;
 use std::sync::{Arc, atomic::AtomicBool};
 
@@ -224,8 +224,8 @@ mod tests {
     use crate::features::settings::security_state::SecurityCatalogState;
     use crate::features::test_support::app_with_visible_local_session;
     use gpui::{AppContext as _, Context, IntoElement, Render, TestAppContext, Window, div};
-    use nyaterm_core::{SshKey, test_support::TestTempDir};
-    use nyaterm_ui::nya_root;
+    use zzclawterm_core::{SshKey, test_support::TestTempDir};
+    use zzclawterm_ui::nya_root;
     use std::sync::atomic::Ordering;
 
     struct Workspace;
@@ -237,7 +237,7 @@ mod tests {
 
     #[gpui::test]
     fn key_export_dialog_invalidates_active_token_on_lock(cx: &mut TestAppContext) {
-        let root = TestTempDir::new("nyaterm-export-key");
+        let root = TestTempDir::new("zzclawterm-export-key");
         let app = app_with_visible_local_session(cx, &root, "key-export");
         app.update(cx, |app, cx| {
             let mut summary = app.settings.summary().clone();

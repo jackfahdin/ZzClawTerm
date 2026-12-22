@@ -23,7 +23,7 @@ fn local_time(year: i32, month: Month, day: u8) -> OffsetDateTime {
 }
 
 fn temp_dir(name: &str) -> crate::test_support::TestTempDir {
-    crate::test_support::TestTempDir::new(&format!("nyaterm-log-writer-{name}"))
+    crate::test_support::TestTempDir::new(&format!("zzclawterm-log-writer-{name}"))
 }
 
 fn writer(dir: &Path, clock: Arc<Mutex<OffsetDateTime>>) -> RotatingLogWriter {
@@ -58,9 +58,9 @@ fn shard_file_names_stay_chronological_and_parse_stably() {
         .into_iter()
         .map(|(date, shard)| log_file_name(date, shard))
         .collect();
-    assert_eq!(base, "nyaterm-diagnostics.2026-11-04.jsonl");
-    assert_eq!(names[1], "nyaterm-diagnostics.2026-11-04_001.jsonl");
-    assert_eq!(names[2], "nyaterm-diagnostics.2026-11-04_002.jsonl");
+    assert_eq!(base, "zzclawterm-diagnostics.2026-11-04.jsonl");
+    assert_eq!(names[1], "zzclawterm-diagnostics.2026-11-04_001.jsonl");
+    assert_eq!(names[2], "zzclawterm-diagnostics.2026-11-04_002.jsonl");
     let mut sorted = names.clone();
     sorted.sort();
     assert_eq!(sorted, names);
@@ -72,10 +72,10 @@ fn shard_file_names_stay_chronological_and_parse_stably() {
         assert_eq!(parse_log_file_name(name), Some((date, shard)));
     }
     assert_eq!(
-        parse_log_file_name("nyaterm-diagnostics-cloud-sync.jsonl"),
+        parse_log_file_name("zzclawterm-diagnostics-cloud-sync.jsonl"),
         None
     );
-    assert_eq!(parse_log_file_name("nyaterm-diagnostics.notes.jsonl"), None);
+    assert_eq!(parse_log_file_name("zzclawterm-diagnostics.notes.jsonl"), None);
 }
 
 #[test]
@@ -111,7 +111,7 @@ fn writer_shards_at_the_byte_budget_and_never_splits_a_line() {
         );
         if index == 0 {
             assert!(
-                "nyaterm-diagnostics.2026-11-04.jsonl"
+                "zzclawterm-diagnostics.2026-11-04.jsonl"
                     == path.file_name().unwrap().to_str().unwrap()
             );
         }
@@ -126,8 +126,8 @@ fn writer_shards_at_the_byte_budget_and_never_splits_a_line() {
     assert_eq!(
         names,
         vec![
-            "nyaterm-diagnostics.2026-11-04.jsonl".to_string(),
-            "nyaterm-diagnostics.2026-11-04_001.jsonl".to_string(),
+            "zzclawterm-diagnostics.2026-11-04.jsonl".to_string(),
+            "zzclawterm-diagnostics.2026-11-04_001.jsonl".to_string(),
         ]
     );
 }
@@ -154,7 +154,7 @@ fn writer_continues_with_a_new_shard_after_restarting_on_a_full_file() {
     assert_eq!(files.len(), 2);
     assert_eq!(
         files[1].file_name().and_then(|value| value.to_str()),
-        Some("nyaterm-diagnostics.2026-11-04_001.jsonl"),
+        Some("zzclawterm-diagnostics.2026-11-04_001.jsonl"),
         "a full day file must be followed by shard 001"
     );
     let shard = std::fs::read_to_string(&files[1]).expect("read shard");
@@ -172,12 +172,12 @@ fn writer_rotates_on_local_midnight_and_prunes_expired_days() {
     writer.flush().expect("flush");
 
     std::fs::write(
-        dir.path().join("nyaterm-diagnostics.2020-01-01.jsonl"),
+        dir.path().join("zzclawterm-diagnostics.2020-01-01.jsonl"),
         b"{\"event\":\"expired\"}\n",
     )
     .expect("write expired log");
     std::fs::write(
-        dir.path().join("nyaterm-diagnostics-cloud-sync.jsonl"),
+        dir.path().join("zzclawterm-diagnostics-cloud-sync.jsonl"),
         b"{\"domain\":\"cloud_sync.history\"}\n",
     )
     .expect("write cloud sync history");
@@ -194,18 +194,18 @@ fn writer_rotates_on_local_midnight_and_prunes_expired_days() {
         .filter_map(|path| path.file_name()?.to_str().map(ToOwned::to_owned))
         .collect();
     assert!(
-        names.contains(&"nyaterm-diagnostics.2026-11-05.jsonl".to_string()),
+        names.contains(&"zzclawterm-diagnostics.2026-11-05.jsonl".to_string()),
         "the new local day must start its own file: {names:?}"
     );
     assert!(
         !dir.path()
-            .join("nyaterm-diagnostics.2020-01-01.jsonl")
+            .join("zzclawterm-diagnostics.2020-01-01.jsonl")
             .exists(),
         "files outside the retention window are pruned"
     );
     assert!(
         dir.path()
-            .join("nyaterm-diagnostics-cloud-sync.jsonl")
+            .join("zzclawterm-diagnostics-cloud-sync.jsonl")
             .exists(),
         "cloud-sync history is not a diagnostics shard and must survive pruning"
     );
@@ -216,11 +216,11 @@ fn prune_keeps_files_inside_the_retention_window() {
     let dir = temp_dir("prune-window");
     std::fs::create_dir_all(dir.path()).expect("dir");
     for name in [
-        "nyaterm-diagnostics.2026-10-01.jsonl",
-        "nyaterm-diagnostics.2026-10-01_002.jsonl",
-        "nyaterm-diagnostics.2026-10-30.jsonl",
-        "nyaterm-diagnostics.2026-10-30_001.jsonl",
-        "nyaterm-diagnostics.notes.jsonl",
+        "zzclawterm-diagnostics.2026-10-01.jsonl",
+        "zzclawterm-diagnostics.2026-10-01_002.jsonl",
+        "zzclawterm-diagnostics.2026-10-30.jsonl",
+        "zzclawterm-diagnostics.2026-10-30_001.jsonl",
+        "zzclawterm-diagnostics.notes.jsonl",
     ] {
         std::fs::write(dir.path().join(name), b"{}\n").expect("write");
     }
@@ -229,15 +229,15 @@ fn prune_keeps_files_inside_the_retention_window() {
     assert_eq!(removed, 2, "both 2026-10-01 shards expire");
     assert!(
         dir.path()
-            .join("nyaterm-diagnostics.2026-10-30.jsonl")
+            .join("zzclawterm-diagnostics.2026-10-30.jsonl")
             .exists()
     );
     assert!(
         dir.path()
-            .join("nyaterm-diagnostics.2026-10-30_001.jsonl")
+            .join("zzclawterm-diagnostics.2026-10-30_001.jsonl")
             .exists()
     );
-    assert!(dir.path().join("nyaterm-diagnostics.notes.jsonl").exists());
+    assert!(dir.path().join("zzclawterm-diagnostics.notes.jsonl").exists());
 }
 
 #[test]
@@ -287,7 +287,7 @@ fn shard_size_normalization_clamps_extremes_and_keeps_the_default() {
 fn delayed_settings_prune_even_with_an_open_startup_shard() {
     let dir = temp_dir("delayed-settings");
     std::fs::create_dir_all(dir.path()).unwrap();
-    let expired = dir.path().join("nyaterm-diagnostics.2020-01-01.jsonl");
+    let expired = dir.path().join("zzclawterm-diagnostics.2020-01-01.jsonl");
     std::fs::write(&expired, b"{}\n").unwrap();
     let ready = Arc::new(std::sync::atomic::AtomicBool::new(false));
     let mut sink = writer(&dir, Arc::new(Mutex::new(local_day(4))));
@@ -308,7 +308,7 @@ fn failed_cleanup_retries_after_sixty_seconds_without_blocking_writes() {
     let dir = temp_dir("prune-retry");
     std::fs::create_dir_all(dir.path()).unwrap();
     // An expired-name directory deterministically fails remove_file on all OSes.
-    let expired = dir.path().join("nyaterm-diagnostics.2020-01-01.jsonl");
+    let expired = dir.path().join("zzclawterm-diagnostics.2020-01-01.jsonl");
     std::fs::create_dir(&expired).unwrap();
     let clock = Arc::new(Mutex::new(local_day(4)));
     let mut sink = writer(&dir, Arc::clone(&clock));

@@ -11,10 +11,10 @@ use gpui::{
     Context, IntoElement, MouseButton, MouseDownEvent, SharedString,
     StatefulInteractiveElement as _, Window, deferred, div, prelude::*, px, rgb, svg,
 };
-use nyaterm_core::truncate_preview;
-use nyaterm_files::file_browser::listing::natural_compare;
-use nyaterm_files::sftp::SftpFileEntry;
-use nyaterm_ui::{NyaInputShell, NyaScrollable};
+use zzclawterm_core::truncate_preview;
+use zzclawterm_files::file_browser::listing::natural_compare;
+use zzclawterm_files::sftp::SftpFileEntry;
+use zzclawterm_ui::{NyaInputShell, NyaScrollable};
 use rust_i18n::t;
 
 /// The browser path bar.
@@ -176,7 +176,7 @@ pub(in crate::features::pages::transfers) fn transfer_browser_path_row(
                 })
                 .when(!browser.path_editing, |row| {
                     row.child(
-                        nyaterm_ui::file_navigation::path_icon(
+                        zzclawterm_ui::file_navigation::path_icon(
                             palette,
                             "transfer-browser-path-edit",
                             "icons/edit.svg",
@@ -193,7 +193,7 @@ pub(in crate::features::pages::transfers) fn transfer_browser_path_row(
                     )
                 })
                 .child(
-                    nyaterm_ui::file_navigation::path_icon(
+                    zzclawterm_ui::file_navigation::path_icon(
                         palette,
                         "transfer-browser-path-favorite",
                         if is_current_favorite {
@@ -247,7 +247,7 @@ pub(in crate::features::pages::transfers) fn transfer_browser_path_row(
                                     .top(px(metrics.row_height()))
                                     .left_0()
                                     .right_0()
-                                    .child(nyaterm_file_browser_gpui::completion::path_candidates(
+                                    .child(zzclawterm_file_browser_gpui::completion::path_candidates(
                                         "transfer-path-completion",
                                         &browser.path_completion,
                                         palette,
@@ -595,7 +595,7 @@ impl NyaTermApp {
         }
         let path = normalized_transfer_browser_path(self.transfer.browser_view().path);
         self.transfer.begin_browser_path_edit(path);
-        let anchor = nyaterm_files::sftp::RemoteFilePath {
+        let anchor = zzclawterm_files::sftp::RemoteFilePath {
             mtp_object: None,
             display_path: self.transfer.browser_view().path.clone(),
             raw_path_token: self.transfer.browser_view().raw_path_token.clone(),
@@ -612,7 +612,7 @@ impl NyaTermApp {
         field.update(cx, |field, cx| field.enable_position_tracking(cx));
         self.transfer.path_completion_mut().subscription = Some(cx.subscribe(
             &field,
-            |app, _, event: &nyaterm_ui::NyaInputPositionChanged, cx| {
+            |app, _, event: &zzclawterm_ui::NyaInputPositionChanged, cx| {
                 if !app.transfer.browser_view().path_editing {
                     return;
                 }
@@ -657,7 +657,7 @@ impl NyaTermApp {
         cx: &mut Context<Self>,
     ) {
         let focus = if self.settings.summary().ui_file_explorer_view_mode
-            == nyaterm_core::TransferBrowserViewMode::Tree
+            == zzclawterm_core::TransferBrowserViewMode::Tree
         {
             self.transfer.tree_focus()
         } else {
@@ -699,7 +699,7 @@ fn transfer_browser_breadcrumb_row(
     presentation: TransferBrowserBreadcrumbRowPresentation,
     cx: &mut Context<TransferPanel>,
 ) -> impl IntoElement {
-    use nyaterm_ui::file_navigation::{Breadcrumb, BreadcrumbMenu, BreadcrumbRow, breadcrumb_row};
+    use zzclawterm_ui::file_navigation::{Breadcrumb, BreadcrumbMenu, BreadcrumbRow, breadcrumb_row};
     let TransferBrowserBreadcrumbRowPresentation {
         palette,
         display_path,
@@ -780,7 +780,7 @@ struct TransferBrowserBreadcrumbRowPresentation {
     metrics: TransferBrowserPathMetrics,
 }
 
-use nyaterm_ui::file_navigation::PathMetrics as TransferBrowserPathMetrics;
+use zzclawterm_ui::file_navigation::PathMetrics as TransferBrowserPathMetrics;
 
 fn transfer_browser_path_menu_label(label: &str) -> String {
     // POSIX names can contain line breaks. Only normalize the presentation;
@@ -1009,7 +1009,7 @@ fn collapse_transfer_browser_breadcrumbs(
         .map(|s| s.label.as_str())
         .collect::<Vec<_>>();
     let (visible, hidden) =
-        nyaterm_ui::file_navigation::collapsed_indices(&labels, available_width, metrics);
+        zzclawterm_ui::file_navigation::collapsed_indices(&labels, available_width, metrics);
     (
         visible.into_iter().map(|i| segments[i].clone()).collect(),
         hidden.into_iter().map(|i| segments[i].clone()).collect(),
@@ -1107,7 +1107,7 @@ mod tests {
         TransferBrowserPathMetrics, build_transfer_browser_breadcrumbs,
         collapse_transfer_browser_breadcrumbs, transfer_browser_child_directories,
     };
-    use nyaterm_files::sftp::{SftpFileEntry, SftpFileType};
+    use zzclawterm_files::sftp::{SftpFileEntry, SftpFileType};
 
     fn entry(name: &str, path: &str, file_type: SftpFileType) -> SftpFileEntry {
         SftpFileEntry {

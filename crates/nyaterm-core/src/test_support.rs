@@ -1,6 +1,6 @@
 //! Shared test-only filesystem helpers.
 //!
-//! This module is compiled for `nyaterm-core` tests and can be enabled by
+//! This module is compiled for `zzclawterm-core` tests and can be enabled by
 //! other workspace crates through the `test-support` feature.
 
 use std::ops::Deref;
@@ -29,8 +29,8 @@ impl TestTempDir {
     /// Creates an unmaterialized unique test root under the system temp dir.
     pub fn new(prefix: &str) -> Self {
         assert!(
-            prefix.starts_with("nyaterm-"),
-            "test temporary directory prefix must start with nyaterm-: {prefix}"
+            prefix.starts_with("zzclawterm-"),
+            "test temporary directory prefix must start with zzclawterm-: {prefix}"
         );
         Self::from_path(std::env::temp_dir().join(format!(
             "{prefix}-{}-{}",
@@ -41,7 +41,7 @@ impl TestTempDir {
 
     /// Takes cleanup ownership of an existing or future test root.
     ///
-    /// Restrict cleanup to direct `nyaterm-*` children of the system temp dir
+    /// Restrict cleanup to direct `zzclawterm-*` children of the system temp dir
     /// so a malformed fixture can never turn the guard into a broad recursive
     /// deletion.
     pub fn from_path(path: PathBuf) -> Self {
@@ -56,8 +56,8 @@ impl TestTempDir {
         assert!(
             path.file_name()
                 .and_then(|name| name.to_str())
-                .is_some_and(|name| name.starts_with("nyaterm-")),
-            "test temporary directory must use the nyaterm- prefix: {}",
+                .is_some_and(|name| name.starts_with("zzclawterm-")),
+            "test temporary directory must use the zzclawterm- prefix: {}",
             path.display()
         );
         Self {
@@ -124,7 +124,7 @@ mod tests {
     #[test]
     fn removes_tree_when_last_guard_drops() {
         let path = {
-            let dir = TestTempDir::new("nyaterm-core-test-cleanup");
+            let dir = TestTempDir::new("zzclawterm-core-test-cleanup");
             let clone = dir.clone();
             std::fs::create_dir_all(dir.join("nested")).expect("create test tree");
             let path = dir.path().to_path_buf();
@@ -139,7 +139,7 @@ mod tests {
 
     #[test]
     fn removes_tree_during_panic_unwind() {
-        let dir = TestTempDir::new("nyaterm-core-test-unwind");
+        let dir = TestTempDir::new("zzclawterm-core-test-unwind");
         let path = dir.path().to_path_buf();
         let result = std::panic::catch_unwind(move || {
             std::fs::create_dir_all(dir.join("nested")).expect("create test tree");

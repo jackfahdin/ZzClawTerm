@@ -1,5 +1,5 @@
 use gpui::{KeyDownEvent, KeyUpEvent};
-use nyaterm_terminal::alternate_scroll_key_bytes;
+use zzclawterm_terminal::alternate_scroll_key_bytes;
 
 use crate::{
     TerminalKeyMode, TerminalSearchFlags, macos_terminal_key_down, resolve_cell_fg,
@@ -10,7 +10,7 @@ use crate::{
 #[test]
 fn reverse_resolves_parsed_ansi_colors_once_and_restores_them() {
     for theme in ["github-dark", "github-light"] {
-        let palette = nyaterm_ui::theme_palette(theme);
+        let palette = zzclawterm_ui::theme_palette(theme);
         let red = palette.terminal_ansi_color(1);
         let blue = palette.terminal_ansi_color(4);
         let cases = [
@@ -27,7 +27,7 @@ fn reverse_resolves_parsed_ansi_colors_once_and_restores_them() {
             ("44", palette.terminal_fg, blue),
         ];
         for (sgr, fg, bg) in cases {
-            let mut screen = nyaterm_terminal::TerminalScreen::new(16, 2);
+            let mut screen = zzclawterm_terminal::TerminalScreen::new(16, 2);
             screen.advance(format!("\x1b[{sgr}mA\x1b[7mB\x1b[27mC\x1b[7mD\x1b[0mE").as_bytes());
             let snapshot = screen.snapshot();
             let spans = crate::ansi::ansi_to_highlight_spans_compiled(
@@ -64,7 +64,7 @@ fn reverse_resolves_parsed_ansi_colors_once_and_restores_them() {
 
 #[test]
 fn reverse_applies_bold_to_source_foreground_before_swapping() {
-    let palette = nyaterm_ui::theme_palette("github-dark");
+    let palette = zzclawterm_ui::theme_palette("github-dark");
     for brighten_default in [false, true] {
         for (sgr, fg, bg) in [
             (
@@ -84,7 +84,7 @@ fn reverse_applies_bold_to_source_foreground_before_swapping() {
                 palette.terminal_bg,
             ),
         ] {
-            let mut screen = nyaterm_terminal::TerminalScreen::new(8, 2);
+            let mut screen = zzclawterm_terminal::TerminalScreen::new(8, 2);
             screen.advance(format!("\x1b[{sgr}mA\x1b[7mB").as_bytes());
             let snapshot = screen.snapshot();
             let row = snapshot.row(0).unwrap();
@@ -111,8 +111,8 @@ fn reverse_applies_bold_to_source_foreground_before_swapping() {
 
 #[test]
 fn reverse_hidden_text_uses_effective_background_with_and_without_keywords() {
-    let palette = nyaterm_ui::theme_palette("github-dark");
-    let mut screen = nyaterm_terminal::TerminalScreen::new(16, 2);
+    let palette = zzclawterm_ui::theme_palette("github-dark");
+    let mut screen = zzclawterm_terminal::TerminalScreen::new(16, 2);
     screen.advance(b"\x1b[31;44;7;8mSELECTED");
     let snapshot = screen.snapshot();
     let ansi = &snapshot.row(0).unwrap().styled_spans;
@@ -129,10 +129,10 @@ fn reverse_hidden_text_uses_effective_background_with_and_without_keywords() {
 
 #[test]
 fn bold_default_foreground_only_brightens_implicit_foreground() {
-    let palette = nyaterm_ui::theme_palette("github-dark");
-    let bold = nyaterm_terminal::CellStyle {
+    let palette = zzclawterm_ui::theme_palette("github-dark");
+    let bold = zzclawterm_terminal::CellStyle {
         bold: true,
-        ..nyaterm_terminal::CellStyle::default()
+        ..zzclawterm_terminal::CellStyle::default()
     };
 
     assert_eq!(resolve_cell_fg(palette, bold, false), palette.terminal_fg);
@@ -141,20 +141,20 @@ fn bold_default_foreground_only_brightens_implicit_foreground() {
         palette.terminal_ansi_color(15)
     );
 
-    let indexed = nyaterm_terminal::CellStyle {
+    let indexed = zzclawterm_terminal::CellStyle {
         bold: true,
         fg: Some(2),
-        ..nyaterm_terminal::CellStyle::default()
+        ..zzclawterm_terminal::CellStyle::default()
     };
     assert_eq!(
         resolve_cell_fg(palette, indexed, false),
         resolve_cell_fg(palette, indexed, true)
     );
 
-    let truecolor = nyaterm_terminal::CellStyle {
+    let truecolor = zzclawterm_terminal::CellStyle {
         bold: true,
         fg_rgb: Some(0x123456),
-        ..nyaterm_terminal::CellStyle::default()
+        ..zzclawterm_terminal::CellStyle::default()
     };
     assert_eq!(resolve_cell_fg(palette, truecolor, false), 0x123456);
     assert_eq!(resolve_cell_fg(palette, truecolor, true), 0x123456);
@@ -184,7 +184,7 @@ fn buffer_matches_report_column_ranges() {
             whole_word: false,
         },
         10,
-        nyaterm_core::regex_engine::RegexEnginePolicy::Auto,
+        zzclawterm_core::regex_engine::RegexEnginePolicy::Auto,
     )
     .expect("matches");
     assert_eq!(matches.len(), 2);
@@ -599,8 +599,8 @@ fn snapshot_tab_spans_agree_with_cell_backgrounds() {
         terminal_background_ranges_for_cells, terminal_background_ranges_for_spans,
     };
 
-    let palette = nyaterm_ui::theme_palette("github-light");
-    let mut screen = nyaterm_terminal::TerminalScreen::new(40, 2);
+    let palette = zzclawterm_ui::theme_palette("github-light");
+    let mut screen = zzclawterm_terminal::TerminalScreen::new(40, 2);
     screen.advance(b"System load:  \t\x1b[0;33;40m0.33\x1b[0m");
     let snapshot = screen.snapshot();
     let row = snapshot.row(0).unwrap();

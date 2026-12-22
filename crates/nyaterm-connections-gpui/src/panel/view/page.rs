@@ -9,20 +9,20 @@ use gpui::{
     },
     px, rgb, svg, uniform_list,
 };
-use nyaterm_ui::{
+use zzclawterm_ui::{
     NyaContextMenu, NyaDropdownMenu, NyaScrollable, NyaScrollbarAxis, NyaSearchInput,
 };
 
 use crate::panel::interaction::ConnectionDragPayload;
-use nyaterm_core::connection_list::ConnectionImportReportView;
-use nyaterm_core::connection_list::ConnectionSortMode;
-use nyaterm_ui::ThemePalette;
+use zzclawterm_core::connection_list::ConnectionImportReportView;
+use zzclawterm_core::connection_list::ConnectionSortMode;
+use zzclawterm_ui::ThemePalette;
 
 use super::actions::ConnectionRowActionsDecoration;
 use super::rows::{connection_inline_group_editor_row, connection_section, saved_connection_row};
 use crate::forms::{connection_tree_indent_px, icon_action_button, icon_action_button_styled};
 use crate::panel::ConnectionPanel;
-use nyaterm_core::connection_list::ConnectionListRow;
+use zzclawterm_core::connection_list::ConnectionListRow;
 
 /// The panel body.
 ///
@@ -100,13 +100,13 @@ pub(crate) fn connections_panel(
                 .gap_2()
                 .child(
                     div()
-                        .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                         .text_color(rgb(palette.text_muted))
                         .child(empty_connections_label),
                 )
                 .child(
                     div()
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .text_color(rgb(palette.text_dimmed))
                         .child(empty_connections_hint),
                 ),
@@ -116,7 +116,7 @@ pub(crate) fn connections_panel(
             div()
                 .px_4()
                 .py_8()
-                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .text_color(rgb(palette.text_dimmed))
                 .child(no_results_label),
         );
@@ -237,7 +237,7 @@ pub(crate) fn connections_panel(
                                     .h(px(snapshot.chrome.metrics.connection_group_height()))
                                     .flex()
                                     .items_center()
-                                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                     .text_color(rgb(palette.text_dimmed))
                                     .child(empty_group_label.clone()),
                             ),
@@ -380,15 +380,15 @@ fn connection_import_report_banner(
     let mut summary = parts.join(" · ");
     if let Some(state) = report.one_key_state {
         match state {
-            nyaterm_core::WindtermOneKeyConfigState::Absent => {
+            zzclawterm_core::WindtermOneKeyConfigState::Absent => {
                 summary.push_str(" · ");
                 summary.push_str(&t!("savedConnections.windtermOneKeysConfigMissing"));
             }
-            nyaterm_core::WindtermOneKeyConfigState::Unreadable => {
+            zzclawterm_core::WindtermOneKeyConfigState::Unreadable => {
                 summary.push_str(" · ");
                 summary.push_str(&t!("savedConnections.windtermOneKeysConfigUnreadable"));
             }
-            nyaterm_core::WindtermOneKeyConfigState::Readable => {}
+            zzclawterm_core::WindtermOneKeyConfigState::Readable => {}
         }
     }
 
@@ -404,7 +404,7 @@ fn connection_import_report_banner(
         .id("connection-import-report-toggle")
         .flex_none()
         .cursor_pointer()
-        .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+        .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
         .text_color(rgb(palette.link))
         .child(toggle_label)
         .on_click(cx.listener(|panel, _, _, cx| {
@@ -454,7 +454,7 @@ fn connection_import_report_banner(
                     div()
                         .flex_1()
                         .min_w_0()
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .text_color(rgb(palette.text))
                         .child(summary),
                 )
@@ -519,13 +519,13 @@ fn import_report_section(palette: ThemePalette, label: String, names: &[String])
         .gap_1()
         .child(
             div()
-                .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                 .text_color(rgb(palette.text_muted))
                 .child(label),
         )
         .children(names.iter().map(|name| {
             div()
-                .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                 .text_color(rgb(palette.text_dimmed))
                 .child(SharedString::from(name.clone()))
                 .into_any_element()
@@ -592,7 +592,7 @@ fn connections_search_bar(
                 .items_center()
                 .justify_center()
                 .rounded_sm()
-                .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                 .text_color(rgb(palette.text_muted))
                 .cursor_pointer()
                 .hover(move |this| {
@@ -722,7 +722,7 @@ fn connections_search_bar(
         .bg(chrome.transparent_section_header)
         .child(div().flex_1().min_w_0().children(compact_search))
         // Count lives in PanelHeader (Tauri).
-        .children(snapshot.key.toolbar_layout().visible(nyaterm_core::models::settings::action_layout::ActionSurface::ConnectionsToolbar.catalog()).into_iter().filter_map(|id| buttons.remove(id)))
+        .children(snapshot.key.toolbar_layout().visible(zzclawterm_core::models::settings::action_layout::ActionSurface::ConnectionsToolbar.catalog()).into_iter().filter_map(|id| buttons.remove(id)))
         .child(more_menu)
         .children(expanded_search)
 }

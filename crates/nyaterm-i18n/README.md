@@ -1,4 +1,4 @@
-# nyaterm-i18n
+# zzclawterm-i18n
 
 Owns NyaTerm's seven translation catalogs, legacy locale aliases, stable
 picker ordering and one-time preload. It has no workspace or GPUI dependencies.
@@ -50,9 +50,9 @@ and define its native `language.name`. Add aliases and compatibility tests in
 library also supports that locale. Stored language settings remain owned by
 desktop; existing aliases and English fallback must keep working.
 
-Run `cargo test -p nyaterm-i18n` for catalog validation and shared-backend tests.
+Run `cargo test -p zzclawterm-i18n` for catalog validation and shared-backend tests.
 This also scans literal `t!("key")` calls in the source trees of every workspace
-crate that declares a `nyaterm-i18n` dependency, without building GPUI. It does
+crate that declares a `zzclawterm-i18n` dependency, without building GPUI. It does
 not resolve dynamic keys, macro aliases or arbitrary Rust expressions, and is
 not an unused-key detector. Dynamic registries need tests in their owning crate;
 desktop's shortcut registry is one example. The scan includes source comments,

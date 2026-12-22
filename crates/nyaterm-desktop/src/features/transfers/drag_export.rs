@@ -5,15 +5,15 @@ use gpui::{
     PromisedFileDescriptor, PromisedFileDragPayload, VirtualFileDescriptor, VirtualFileDragPayload,
     VirtualFileProvider, VirtualFileStream, VirtualFileTreeProvider,
 };
-use nyaterm_files::drag_export::{
+use zzclawterm_files::drag_export::{
     DragExportSource, RemoteDragFile, SftpReadSource, SftpReadStream, SnapshotReadSource,
     SnapshotReadStream,
 };
-use nyaterm_files::file_browser::{
+use zzclawterm_files::file_browser::{
     FileBrowserBackendKind, FileBrowserService, WeakFileBrowserService,
 };
-use nyaterm_files::sftp::{SftpFileEntry, SftpFileType};
-use nyaterm_files::sftp_transfer_types::SftpTransferOptions;
+use zzclawterm_files::sftp::{SftpFileEntry, SftpFileType};
+use zzclawterm_files::sftp_transfer_types::SftpTransferOptions;
 use std::{
     cell::OnceCell,
     path::PathBuf,
@@ -76,7 +76,7 @@ impl TransferDragExportService {
     fn sources(selection: &TransferSelection) -> anyhow::Result<Vec<DragExportSource>> {
         anyhow::ensure!(
             selection.backend != FileBrowserBackendKind::Mtp,
-            nyaterm_android::mtp::ErrorCode::Unsupported
+            zzclawterm_android::mtp::ErrorCode::Unsupported
         );
         anyhow::ensure!(!selection.entries.is_empty(), "no files selected");
         selection
@@ -89,8 +89,8 @@ impl TransferDragExportService {
                         is_directory: entry.is_directory(),
                     })
                 } else {
-                    nyaterm_files::download_path::validate_name(&entry.name).map_err(|_| {
-                        nyaterm_files::file_browser::FileTransferEntryError::InvalidDestination
+                    zzclawterm_files::download_path::validate_name(&entry.name).map_err(|_| {
+                        zzclawterm_files::file_browser::FileTransferEntryError::InvalidDestination
                     })?;
                     anyhow::ensure!(
                         matches!(
@@ -101,7 +101,7 @@ impl TransferDragExportService {
                             Some(WeakFileBrowserService::Remote(_))
                         ) && entry.file_type == SftpFileType::Symlink
                             && !entry.symlink_target_is_directory,
-                        nyaterm_files::file_browser::FileTransferEntryError::UnsupportedFileType
+                        zzclawterm_files::file_browser::FileTransferEntryError::UnsupportedFileType
                     );
                     Ok(DragExportSource::RemoteFile(RemoteDragFile {
                         display_name: entry.name.clone().into(),
@@ -142,23 +142,23 @@ impl TransferDragExportService {
         }
         anyhow::ensure!(
             !cfg!(target_os = "linux"),
-            nyaterm_files::file_browser::FileTransferEntryError::DragPlatformUnsupported
+            zzclawterm_files::file_browser::FileTransferEntryError::DragPlatformUnsupported
         );
         anyhow::ensure!(
             service
                 .as_ref()
                 .and_then(WeakFileBrowserService::upgrade)
                 .is_some(),
-            nyaterm_files::file_browser::FileTransferEntryError::Unavailable
+            zzclawterm_files::file_browser::FileTransferEntryError::Unavailable
         );
         if promise_supported {
             let service = service.ok_or_else(|| anyhow::anyhow!("source session is closed"))?;
             let controls: Vec<_> = selection
                 .entries
                 .iter()
-                .map(|_| nyaterm_files::sftp::SftpTransferControl::new())
+                .map(|_| zzclawterm_files::sftp::SftpTransferControl::new())
                 .collect();
-            let lifetime = Arc::new(nyaterm_files::drag_export::DragSourceLifetime::new(
+            let lifetime = Arc::new(zzclawterm_files::drag_export::DragSourceLifetime::new(
                 service.clone(),
                 controls.clone(),
             )?);
@@ -196,10 +196,10 @@ impl TransferDragExportService {
             sender.clone(),
         );
         let controls = aggregate.controls();
-        let enumeration_control = nyaterm_files::sftp::SftpTransferControl::new();
+        let enumeration_control = zzclawterm_files::sftp::SftpTransferControl::new();
         let mut watched = controls.clone();
         watched.push(enumeration_control.clone());
-        let lifetime = Arc::new(nyaterm_files::drag_export::DragSourceLifetime::new(
+        let lifetime = Arc::new(zzclawterm_files::drag_export::DragSourceLifetime::new(
             service.clone(),
             watched,
         )?);
@@ -245,8 +245,8 @@ impl TransferDragExportService {
         selection: &TransferSelection,
         service: WeakFileBrowserService,
         aggregate: Arc<super::drag_aggregate::DragAggregate>,
-        parent: nyaterm_files::sftp::SftpTransferControl,
-        lifetime: Arc<nyaterm_files::drag_export::DragSourceLifetime>,
+        parent: zzclawterm_files::sftp::SftpTransferControl,
+        lifetime: Arc<zzclawterm_files::drag_export::DragSourceLifetime>,
         root_index: usize,
         file: RemoteDragFile,
     ) -> VirtualFileDescriptor {
@@ -266,7 +266,7 @@ impl TransferDragExportService {
                     ),
                     WeakFileBrowserService::Ftp(service) => {
                         let options = super::transfer_options::path_options(
-                            nyaterm_files::sftp_transfer_types::SftpDuplicatePolicy::Skip,
+                            zzclawterm_files::sftp_transfer_types::SftpDuplicatePolicy::Skip,
                             None,
                             selection.transfer_options.clone(),
                         );
@@ -299,9 +299,9 @@ struct RemoteTreeProvider {
     selection: TransferSelection,
     service: WeakFileBrowserService,
     aggregate: Arc<super::drag_aggregate::DragAggregate>,
-    controls: Vec<nyaterm_files::sftp::SftpTransferControl>,
-    lifetime: Arc<nyaterm_files::drag_export::DragSourceLifetime>,
-    control: nyaterm_files::sftp::SftpTransferControl,
+    controls: Vec<zzclawterm_files::sftp::SftpTransferControl>,
+    lifetime: Arc<zzclawterm_files::drag_export::DragSourceLifetime>,
+    control: zzclawterm_files::sftp::SftpTransferControl,
 }
 impl VirtualFileTreeProvider for RemoteTreeProvider {
     fn load(&self) -> std::io::Result<VirtualFileDragPayload> {
@@ -324,12 +324,12 @@ impl RemoteTreeProvider {
     fn load_tree(&self) -> anyhow::Result<VirtualFileDragPayload> {
         self.control.check_cancelled()?;
         let service = self.service.upgrade().ok_or_else(|| {
-            anyhow::Error::new(nyaterm_files::file_browser::FileTransferEntryError::Unavailable)
+            anyhow::Error::new(zzclawterm_files::file_browser::FileTransferEntryError::Unavailable)
         })?;
         let source_snapshot = service.clone();
         drop(service);
         let entries =
-            nyaterm_files::drag_export::tree::enumerate_file_browser_drag_with_root_controls(
+            zzclawterm_files::drag_export::tree::enumerate_file_browser_drag_with_root_controls(
                 &source_snapshot,
                 self.selection.entries.clone(),
                 &self.control,
@@ -363,7 +363,7 @@ enum ReadSource {
 }
 struct RemoteProvider {
     source: ReadSource,
-    _lifetime: Arc<nyaterm_files::drag_export::DragSourceLifetime>,
+    _lifetime: Arc<zzclawterm_files::drag_export::DragSourceLifetime>,
 }
 impl VirtualFileProvider for RemoteProvider {
     fn open(&self) -> std::io::Result<Box<dyn VirtualFileStream>> {
@@ -408,7 +408,7 @@ impl NyaTermApp {
             self.report_transfer_entry_error(
                 "drag-export",
                 backend,
-                &nyaterm_files::file_browser::FileTransferEntryError::DragPlatformUnsupported
+                &zzclawterm_files::file_browser::FileTransferEntryError::DragPlatformUnsupported
                     .into(),
                 cx,
             );
@@ -440,7 +440,7 @@ impl NyaTermApp {
                 .cloned()
                 .collect()
         };
-        let entries = match nyaterm_files::drag_export::tree::prune_nested_roots(backend, entries) {
+        let entries = match zzclawterm_files::drag_export::tree::prune_nested_roots(backend, entries) {
             Ok(entries) => entries,
             Err(error) => {
                 self.report_browser_transfer_error("drag-export", &error, cx);
@@ -540,7 +540,7 @@ impl NyaTermApp {
             self.report_transfer_entry_error(
                 "drag-export",
                 selection.backend,
-                &nyaterm_files::file_browser::FileTransferEntryError::Unavailable.into(),
+                &zzclawterm_files::file_browser::FileTransferEntryError::Unavailable.into(),
                 cx,
             );
             return None;
@@ -548,7 +548,7 @@ impl NyaTermApp {
         if cfg!(target_os = "linux") && selection.backend != FileBrowserBackendKind::Local {
             self.report_browser_transfer_error(
                 "drag-export",
-                &nyaterm_files::file_browser::FileTransferEntryError::DragPlatformUnsupported
+                &zzclawterm_files::file_browser::FileTransferEntryError::DragPlatformUnsupported
                     .into(),
                 cx,
             );
@@ -563,19 +563,19 @@ impl NyaTermApp {
                 self.report_transfer_entry_error(
                     "drag-export",
                     selection.backend,
-                    &nyaterm_files::file_browser::FileTransferEntryError::Unavailable.into(),
+                    &zzclawterm_files::file_browser::FileTransferEntryError::Unavailable.into(),
                     cx,
                 );
                 return None;
             };
             if let FileBrowserService::Remote(service) = service
                 && service.selected_backend()
-                    != Some(nyaterm_files::remote_file::RemoteFileBackendKind::Sftp)
+                    != Some(zzclawterm_files::remote_file::RemoteFileBackendKind::Sftp)
             {
                 self.report_transfer_entry_error(
                     "drag-export",
                     selection.backend,
-                    &nyaterm_files::file_browser::FileTransferEntryError::UnsupportedBackend.into(),
+                    &zzclawterm_files::file_browser::FileTransferEntryError::UnsupportedBackend.into(),
                     cx,
                 );
                 return None;
@@ -610,9 +610,9 @@ impl VirtualFileStream for SnapshotStream {
 #[cfg(test)]
 mod tests {
     use super::{TransferDragExportService, TransferSelection};
-    use nyaterm_files::drag_export::DragExportSource;
-    use nyaterm_files::file_browser::{FileBrowserBackendKind, WeakFileBrowserService};
-    use nyaterm_files::sftp::{SftpFileEntry, SftpFileType};
+    use zzclawterm_files::drag_export::DragExportSource;
+    use zzclawterm_files::file_browser::{FileBrowserBackendKind, WeakFileBrowserService};
+    use zzclawterm_files::sftp::{SftpFileEntry, SftpFileType};
     fn entry(name: &str, kind: SftpFileType) -> SftpFileEntry {
         SftpFileEntry {
             mtp_object: None,
@@ -635,10 +635,10 @@ mod tests {
     ) {
         use crate::features::test_support::app_with_visible_ssh_session;
         use crate::features::transfers::file_operations::FileOperationEndpoint;
-        use nyaterm_core::test_support::TestTempDir;
-        use nyaterm_files::file_browser::WeakFileBrowserService;
+        use zzclawterm_core::test_support::TestTempDir;
+        use zzclawterm_files::file_browser::WeakFileBrowserService;
 
-        let root = TestTempDir::new("nyaterm-clipboard-source");
+        let root = TestTempDir::new("zzclawterm-clipboard-source");
         let app = app_with_visible_ssh_session(cx, root.path(), "clipboard-session");
         let selection = app.update(cx, |app, _| {
             app.file_clipboard_selection(
@@ -711,7 +711,7 @@ mod tests {
             access_generation: None,
             session_id: "session".into(),
             source_service: None,
-            transfer_options: nyaterm_files::sftp_transfer_types::SftpTransferOptions::default(),
+            transfer_options: zzclawterm_files::sftp_transfer_types::SftpTransferOptions::default(),
             backend: FileBrowserBackendKind::Remote,
             entries: vec![entry("你好.txt", SftpFileType::File)],
         };
@@ -737,7 +737,7 @@ mod tests {
             access_generation: None,
             session_id: "session".into(),
             source_service: Some(WeakFileBrowserService::Remote(std::sync::Weak::new())),
-            transfer_options: nyaterm_files::sftp_transfer_types::SftpTransferOptions::default(),
+            transfer_options: zzclawterm_files::sftp_transfer_types::SftpTransferOptions::default(),
             backend: FileBrowserBackendKind::Remote,
             entries: vec![entry("cert.pem", SftpFileType::Symlink)],
         };
@@ -761,7 +761,7 @@ mod tests {
             access_generation: None,
             session_id: "session".into(),
             source_service: None,
-            transfer_options: nyaterm_files::sftp_transfer_types::SftpTransferOptions::default(),
+            transfer_options: zzclawterm_files::sftp_transfer_types::SftpTransferOptions::default(),
             backend: FileBrowserBackendKind::Remote,
             entries: vec![
                 entry("file", SftpFileType::File),
@@ -774,14 +774,14 @@ mod tests {
     #[test]
     fn directories_and_file_links_defer_native_drag_content() {
         for source_type in [SftpFileType::Directory, SftpFileType::Symlink] {
-            let service = std::sync::Arc::new(nyaterm_files::remote_file::RemoteFileService::new(
-                nyaterm_transport::SshSessionConfig::default(),
+            let service = std::sync::Arc::new(zzclawterm_files::remote_file::RemoteFileService::new(
+                zzclawterm_transport::SshSessionConfig::default(),
             ));
             let selection = TransferSelection {
                 access_generation: None,
                 session_id: "session".into(),
                 source_service: Some(std::sync::Arc::downgrade(&service).into()),
-                transfer_options: nyaterm_files::sftp_transfer_types::SftpTransferOptions::default(
+                transfer_options: zzclawterm_files::sftp_transfer_types::SftpTransferOptions::default(
                 ),
                 backend: FileBrowserBackendKind::Remote,
                 entries: vec![
@@ -856,7 +856,7 @@ mod tests {
             access_generation: None,
             session_id: "session".into(),
             source_service: None,
-            transfer_options: nyaterm_files::sftp_transfer_types::SftpTransferOptions::default(),
+            transfer_options: zzclawterm_files::sftp_transfer_types::SftpTransferOptions::default(),
             backend: FileBrowserBackendKind::Local,
             entries: vec![directory],
         };
@@ -876,7 +876,7 @@ mod tests {
             access_generation: None,
             session_id: "session".into(),
             source_service: None,
-            transfer_options: nyaterm_files::sftp_transfer_types::SftpTransferOptions::default(),
+            transfer_options: zzclawterm_files::sftp_transfer_types::SftpTransferOptions::default(),
             backend: FileBrowserBackendKind::Remote,
             entries: vec![
                 entry("你好.txt", SftpFileType::File),
@@ -884,8 +884,8 @@ mod tests {
             ],
         };
         let (sender, mut receiver) = futures::channel::mpsc::unbounded();
-        let service = std::sync::Arc::new(nyaterm_files::remote_file::RemoteFileService::new(
-            nyaterm_transport::SshSessionConfig::default(),
+        let service = std::sync::Arc::new(zzclawterm_files::remote_file::RemoteFileService::new(
+            zzclawterm_transport::SshSessionConfig::default(),
         ));
         let gpui::ExternalDragPayload::VirtualFiles(files) = TransferDragExportService::resolve(
             &selection,
@@ -915,7 +915,7 @@ mod tests {
                 access_generation: None,
                 session_id: "session".into(),
                 source_service: None,
-                transfer_options: nyaterm_files::sftp_transfer_types::SftpTransferOptions::default(
+                transfer_options: zzclawterm_files::sftp_transfer_types::SftpTransferOptions::default(
                 ),
                 backend: FileBrowserBackendKind::Remote,
                 entries: vec![entry(name, SftpFileType::File)],
@@ -924,7 +924,7 @@ mod tests {
             assert!(
                 TransferDragExportService::resolve(
                     &selection,
-                    Some(nyaterm_files::file_browser::WeakFileBrowserService::Remote(
+                    Some(zzclawterm_files::file_browser::WeakFileBrowserService::Remote(
                         std::sync::Weak::new()
                     )),
                     sender,
@@ -938,7 +938,7 @@ mod tests {
             access_generation: None,
             session_id: "session".into(),
             source_service: None,
-            transfer_options: nyaterm_files::sftp_transfer_types::SftpTransferOptions::default(),
+            transfer_options: zzclawterm_files::sftp_transfer_types::SftpTransferOptions::default(),
             backend: FileBrowserBackendKind::Remote,
             entries: vec![entry("file", SftpFileType::File)],
         };
@@ -951,14 +951,14 @@ mod tests {
     #[test]
     fn gesture_snapshot_cannot_be_redirected_after_capture() {
         let drag = super::DraggedSelection::new("anchor".into());
-        let service = std::sync::Arc::new(nyaterm_files::remote_file::RemoteFileService::new(
-            nyaterm_transport::SshSessionConfig::default(),
+        let service = std::sync::Arc::new(zzclawterm_files::remote_file::RemoteFileService::new(
+            zzclawterm_transport::SshSessionConfig::default(),
         ));
         let selection = TransferSelection {
             access_generation: None,
             session_id: "original".into(),
             source_service: Some(std::sync::Arc::downgrade(&service).into()),
-            transfer_options: nyaterm_files::sftp_transfer_types::SftpTransferOptions::default(),
+            transfer_options: zzclawterm_files::sftp_transfer_types::SftpTransferOptions::default(),
             backend: FileBrowserBackendKind::Remote,
             entries: vec![entry("original", SftpFileType::File)],
         };
@@ -979,7 +979,7 @@ mod tests {
                 .download_threads(),
             3
         );
-        let nyaterm_files::file_browser::WeakFileBrowserService::Remote(saved) = drag
+        let zzclawterm_files::file_browser::WeakFileBrowserService::Remote(saved) = drag
             .selection
             .get()
             .unwrap()

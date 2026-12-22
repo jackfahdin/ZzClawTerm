@@ -1,5 +1,5 @@
 [package]
-name = "nyaterm-remote-ops"
+name = "zzclawterm-remote-ops"
 version.workspace = true
 edition.workspace = true
 authors.workspace = true
@@ -7,8 +7,8 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
-nyaterm-core.workspace = true
-nyaterm-transport.workspace = true
+zzclawterm-core.workspace = true
+zzclawterm-transport.workspace = true
 anyhow.workspace = true
 serde.workspace = true
 tracing.workspace = true
@@ -20,7 +20,7 @@ sysinfo = { version = "0.39", default-features = false, features = ["system", "d
 [dev-dependencies]
 russh.workspace = true
 tempfile.workspace = true
-nyaterm-core = { workspace = true, features = ["test-support"] }
+zzclawterm-core = { workspace = true, features = ["test-support"] }
 tokio = { workspace = true, features = ["test-util"] }
 
 [target.'cfg(unix)'.dependencies]

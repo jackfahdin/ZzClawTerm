@@ -1,5 +1,5 @@
 use gpui::{App, Entity, IntoElement, Window, div, prelude::*, px};
-use nyaterm_ui::{NyaDocumentEditor, NyaDocumentEditorState};
+use zzclawterm_ui::{NyaDocumentEditor, NyaDocumentEditorState};
 pub fn editor_surface(
     document: &Entity<NyaDocumentEditorState>,
     font: gpui::Font,

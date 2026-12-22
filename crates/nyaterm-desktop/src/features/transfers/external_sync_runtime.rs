@@ -1,8 +1,8 @@
 //! Owned runtime for watching files opened in an external editor.
 
 use crate::thread_owner::{BackgroundCleanup, spawn_joinable};
-use nyaterm_files::external_edit::watch::{ExternalEditEvent, watch_external_edit};
-use nyaterm_files::local_revision::LocalFileVersion;
+use zzclawterm_files::external_edit::watch::{ExternalEditEvent, watch_external_edit};
+use zzclawterm_files::local_revision::LocalFileVersion;
 use std::path::PathBuf;
 use std::sync::mpsc;
 use std::thread::JoinHandle;
@@ -28,7 +28,7 @@ impl ExternalEditorWatcher {
         cleanup: BackgroundCleanup,
     ) -> std::io::Result<Self> {
         let (stop_tx, stop_rx) = mpsc::channel();
-        let worker = spawn_joinable("nyaterm-external-editor-watch", move || {
+        let worker = spawn_joinable("zzclawterm-external-editor-watch", move || {
             watch_external_edit(&local_path, baseline, stop_rx, |event| {
                 let event = match event {
                     ExternalEditEvent::Modified => TransferJobEvent::ExternalModified {

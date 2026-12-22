@@ -4,9 +4,9 @@ use gpui::{
     AnyElement, Context, IntoElement as _, ParentElement as _, Styled as _, div,
     prelude::FluentBuilder as _, px, rgb,
 };
-use nyaterm_android::adb::client::DeviceStatus;
-use nyaterm_core::temporary_connection::parse_temporary_adb_link;
-use nyaterm_ui::NyaSelectOption;
+use zzclawterm_android::adb::client::DeviceStatus;
+use zzclawterm_core::temporary_connection::parse_temporary_adb_link;
+use zzclawterm_ui::NyaSelectOption;
 
 use crate::features::android::labels::device_status_label;
 use crate::features::{NyaTermApp, text_inputs::TextInputSetup};
@@ -187,7 +187,7 @@ impl NyaTermApp {
             .when_some(error_key, |this, key| {
                 this.child(
                     div()
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .text_color(rgb(palette.danger))
                         .child(t!(key)),
                 )
@@ -219,7 +219,7 @@ fn temporary_link_error_key(
                 if draft.trim().is_empty() {
                     None
                 } else {
-                    nyaterm_core::temporary_connection::parse_temporary_et_link(draft)
+                    zzclawterm_core::temporary_connection::parse_temporary_et_link(draft)
                         .err()
                         .map(|e| e.locale_key())
                 }
@@ -228,7 +228,7 @@ fn temporary_link_error_key(
                 if draft.trim().is_empty() {
                     None
                 } else {
-                    nyaterm_core::temporary_connection::parse_temporary_mosh_link(draft)
+                    zzclawterm_core::temporary_connection::parse_temporary_mosh_link(draft)
                         .err()
                         .map(|e| e.locale_key())
                 }

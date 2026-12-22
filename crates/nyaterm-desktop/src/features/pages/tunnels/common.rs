@@ -4,7 +4,7 @@ use std::borrow::Cow;
 
 use gpui::prelude::*;
 use gpui::{App, ClickEvent, Context, IntoElement, Window, div, px, rgb};
-use nyaterm_ui::{NyaDropdownMenu, NyaMenuItem};
+use zzclawterm_ui::{NyaDropdownMenu, NyaMenuItem};
 
 use crate::features::{NyaTermApp, text_inputs::TextInputSetup};
 use crate::models::{NetworkGroupEditorState, NetworkTab};
@@ -120,7 +120,7 @@ pub(super) fn network_group_editor_content(
         |this, error| {
             this.child(
                 div()
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .text_color(rgb(0xfda4af))
                     .child(error),
             )

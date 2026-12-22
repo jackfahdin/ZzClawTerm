@@ -2,7 +2,7 @@ use rust_i18n::t;
 
 use std::borrow::Cow;
 
-use nyaterm_core::command_draft::DraftOrigin;
+use zzclawterm_core::command_draft::DraftOrigin;
 
 use crate::features::{NyaTermApp, panels::SendCommandPresentationState};
 use crate::send_command::{SendCommandDataType, SendCommandMode, SendCommandTarget};
@@ -75,7 +75,7 @@ impl NyaTermApp {
         };
         let hex_error = send.data_type == SendCommandDataType::Hex && hex.error().is_some();
         let interval_error =
-            nyaterm_core::send_command::parse_interval_ms(&send.interval_input).is_none();
+            zzclawterm_core::send_command::parse_interval_ms(&send.interval_input).is_none();
         let validation_error = validation_error || hex_error;
         let targets = self.resolve_send_command_targets();
         let target_ids = targets.ids();

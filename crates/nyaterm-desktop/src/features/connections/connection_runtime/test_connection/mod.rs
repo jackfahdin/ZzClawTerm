@@ -11,8 +11,8 @@ use crate::features::session::SshSessionConfigBuildContext;
 use crate::models::ConnectionKindTab;
 use errors::ConnectionTestError;
 use gpui::{Context, Window};
-use nyaterm_core::SavedConnection;
-use nyaterm_transport::connection_attempt::ConnectionAttempt;
+use zzclawterm_core::SavedConnection;
+use zzclawterm_transport::connection_attempt::ConnectionAttempt;
 use runtime::{helper_available_beside_exe, needed_native_component, run_connection_test};
 use rust_i18n::t;
 use std::sync::{
@@ -158,7 +158,7 @@ impl NyaTermApp {
         built: SavedConnection,
         context: SshSessionConfigBuildContext,
         attempt: ConnectionAttempt,
-        native_launch: Option<nyaterm_core::plugins::native::NativeLaunch>,
+        native_launch: Option<zzclawterm_core::plugins::native::NativeLaunch>,
         cx: &mut Context<Self>,
     ) {
         let timeout_attempt = attempt.clone();
@@ -171,7 +171,7 @@ impl NyaTermApp {
             self.shell.set_status(message.clone());
             self.notify_operation(
                 "connection-test",
-                nyaterm_ui::notification::NyaNotificationKind::Error,
+                zzclawterm_ui::notification::NyaNotificationKind::Error,
                 message,
                 cx,
             );
@@ -216,47 +216,47 @@ impl NyaTermApp {
         let (message, kind) = match result {
             Ok(Ok(ConnectionTestSuccess::EtConnected)) => (
                 t!("et.testOk").to_string(),
-                nyaterm_ui::notification::NyaNotificationKind::Success,
+                zzclawterm_ui::notification::NyaNotificationKind::Success,
             ),
             Ok(Ok(ConnectionTestSuccess::SshAuthenticated)) => (
                 t!("dialog.testConnectionSshOk").to_string(),
-                nyaterm_ui::notification::NyaNotificationKind::Success,
+                zzclawterm_ui::notification::NyaNotificationKind::Success,
             ),
             Ok(Ok(ConnectionTestSuccess::TcpReachable)) => (
                 t!("dialog.testConnectionTcpOk").to_string(),
-                nyaterm_ui::notification::NyaNotificationKind::Success,
+                zzclawterm_ui::notification::NyaNotificationKind::Success,
             ),
             Ok(Ok(ConnectionTestSuccess::FtpAuthenticated)) => (
                 t!("dialog.testConnectionFtpOk").to_string(),
-                nyaterm_ui::notification::NyaNotificationKind::Success,
+                zzclawterm_ui::notification::NyaNotificationKind::Success,
             ),
             Ok(Ok(ConnectionTestSuccess::TelnetAuthenticated)) => (
                 t!("dialog.testConnectionTelnetOk").to_string(),
-                nyaterm_ui::notification::NyaNotificationKind::Success,
+                zzclawterm_ui::notification::NyaNotificationKind::Success,
             ),
             Ok(Ok(ConnectionTestSuccess::VncConnected)) => (
                 t!("dialog.testConnectionVncOk").to_string(),
-                nyaterm_ui::notification::NyaNotificationKind::Success,
+                zzclawterm_ui::notification::NyaNotificationKind::Success,
             ),
             Ok(Ok(ConnectionTestSuccess::RdpAuthenticated)) => (
                 t!("dialog.testConnectionRdpOk").to_string(),
-                nyaterm_ui::notification::NyaNotificationKind::Success,
+                zzclawterm_ui::notification::NyaNotificationKind::Success,
             ),
             Ok(Ok(ConnectionTestSuccess::SpiceConnected)) => (
                 t!("dialog.testConnectionSpiceOk").to_string(),
-                nyaterm_ui::notification::NyaNotificationKind::Success,
+                zzclawterm_ui::notification::NyaNotificationKind::Success,
             ),
             Ok(Ok(ConnectionTestSuccess::SerialOpened)) => (
                 t!("dialog.testConnectionSerialOk").to_string(),
-                nyaterm_ui::notification::NyaNotificationKind::Success,
+                zzclawterm_ui::notification::NyaNotificationKind::Success,
             ),
             Ok(Ok(ConnectionTestSuccess::MtpConnected)) => (
                 t!("android.mtpConnected").to_string(),
-                nyaterm_ui::notification::NyaNotificationKind::Success,
+                zzclawterm_ui::notification::NyaNotificationKind::Success,
             ),
             Ok(Ok(ConnectionTestSuccess::AdbDeviceConnected)) => (
                 t!("dialog.testConnectionAdbOk").to_string(),
-                nyaterm_ui::notification::NyaNotificationKind::Success,
+                zzclawterm_ui::notification::NyaNotificationKind::Success,
             ),
             Ok(Err(error)) => {
                 let message = match error {
@@ -267,12 +267,12 @@ impl NyaTermApp {
                 };
                 (
                     message,
-                    nyaterm_ui::notification::NyaNotificationKind::Error,
+                    zzclawterm_ui::notification::NyaNotificationKind::Error,
                 )
             }
             Err(error) => (
                 t!("dialog.testConnectionFailed", error = error).to_string(),
-                nyaterm_ui::notification::NyaNotificationKind::Error,
+                zzclawterm_ui::notification::NyaNotificationKind::Error,
             ),
         };
         self.shell.set_status(message.clone());

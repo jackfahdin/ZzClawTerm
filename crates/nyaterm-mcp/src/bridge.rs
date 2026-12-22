@@ -5,7 +5,7 @@ use std::sync::{
 };
 use std::time::Duration;
 
-use nyaterm_mcp_protocol::{
+use zzclawterm_mcp_protocol::{
     AuthParams, CapabilityExecuteParams, ClientIdentifyParams, DiscoveryDocument,
     MAX_RPC_LINE_BYTES, PROTOCOL_VERSION, RequestCancelParams, RpcError, RpcRequest, RpcResponse,
 };
@@ -79,7 +79,7 @@ struct Connection {
 struct BridgeConnectionState {
     last_endpoint: BridgeEndpoint,
     connection: Option<Connection>,
-    resume_token: Option<nyaterm_core::SecretString>,
+    resume_token: Option<zzclawterm_core::SecretString>,
 }
 
 #[derive(Clone)]
@@ -448,15 +448,15 @@ async fn connect(endpoint: &BridgeEndpoint) -> std::io::Result<Connection> {
         .is_some_and(|f| f.iter().any(|v| v == "mcp_lifecycle"));
     connection.file_upload = authenticated["features"].as_array().is_some_and(|f| {
         f.iter()
-            .any(|v| v == nyaterm_mcp_protocol::transfers::FEATURE)
+            .any(|v| v == zzclawterm_mcp_protocol::transfers::FEATURE)
     });
     connection.file_download = authenticated["features"].as_array().is_some_and(|f| {
         f.iter()
-            .any(|v| v == nyaterm_mcp_protocol::transfers::DOWNLOAD_FEATURE)
+            .any(|v| v == zzclawterm_mcp_protocol::transfers::DOWNLOAD_FEATURE)
     });
     connection.read_image = authenticated["features"].as_array().is_some_and(|f| {
         f.iter()
-            .any(|v| v == nyaterm_mcp_protocol::tool::SFTP_READ_IMAGE)
+            .any(|v| v == zzclawterm_mcp_protocol::tool::SFTP_READ_IMAGE)
     });
     connection.connection_targets = authenticated["features"]
         .as_array()
@@ -470,8 +470,8 @@ async fn connect(endpoint: &BridgeEndpoint) -> std::io::Result<Connection> {
 
 async fn attach_owner(
     connection: &mut Connection,
-    resume: Option<&nyaterm_core::SecretString>,
-) -> Result<nyaterm_core::SecretString, ConnectionRpcError> {
+    resume: Option<&zzclawterm_core::SecretString>,
+) -> Result<zzclawterm_core::SecretString, ConnectionRpcError> {
     let params = serde_json::json!({ "resumeToken": resume.map(|s| s.expose_secret()) });
     let result = connection_rpc(connection, "client.attach", params).await?;
     let token = result["resumeToken"]
@@ -483,13 +483,13 @@ async fn attach_owner(
                 "Invalid client recovery response.",
             ))
         })?;
-    Ok(nyaterm_core::SecretString::new(token.to_string()))
+    Ok(zzclawterm_core::SecretString::new(token.to_string()))
 }
 
 async fn cancel_request(
     endpoint: &BridgeEndpoint,
     request_id: &str,
-    resume: Option<&nyaterm_core::SecretString>,
+    resume: Option<&zzclawterm_core::SecretString>,
 ) -> std::io::Result<()> {
     let mut connection = connect(endpoint).await?;
     if connection.client_resume {
@@ -641,25 +641,25 @@ fn discovery_path() -> Result<PathBuf, Box<dyn std::error::Error>> {
     discovery_path_from(
         &std::env::current_exe()?,
         dirs::home_dir().as_deref(),
-        nyaterm_core::app_identity::AppFlavor::current(),
+        zzclawterm_core::app_identity::AppFlavor::current(),
     )
 }
 
 fn discovery_path_from(
     executable: &std::path::Path,
     home: Option<&std::path::Path>,
-    flavor: nyaterm_core::app_identity::AppFlavor,
+    flavor: zzclawterm_core::app_identity::AppFlavor,
 ) -> Result<PathBuf, Box<dyn std::error::Error>> {
     let directory = executable
         .parent()
         .ok_or("Cannot resolve sidecar directory")?;
-    let config = if ["nyaterm-portable", "portable.flag"]
+    let config = if ["zzclawterm-portable", "portable.flag"]
         .into_iter()
         .any(|marker| directory.join(marker).is_file())
     {
         directory.join("data/config")
     } else {
-        nyaterm_core::runtime::AppRuntime::installed_config_dir(
+        zzclawterm_core::runtime::AppRuntime::installed_config_dir(
             home.ok_or("Cannot resolve home directory")?,
             flavor,
         )
@@ -681,19 +681,19 @@ fn bridge_error(code: &str, message: &str) -> RpcError {
 mod tests {
     #[test]
     fn discovery_is_flavor_local_and_portable_markers_take_priority() {
-        use nyaterm_core::app_identity::AppFlavor;
-        let root = nyaterm_core::test_support::TestTempDir::new("nyaterm-mcp-path");
+        use zzclawterm_core::app_identity::AppFlavor;
+        let root = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-mcp-path");
         std::fs::create_dir_all(root.path()).unwrap();
-        let executable = root.join("nyaterm-mcp");
+        let executable = root.join("zzclawterm-mcp");
         let home = root.join("home");
         for flavor in [AppFlavor::Stable, AppFlavor::Preview] {
             assert_eq!(
                 super::discovery_path_from(&executable, Some(&home), flavor).unwrap(),
-                nyaterm_core::runtime::AppRuntime::installed_config_dir(&home, flavor)
+                zzclawterm_core::runtime::AppRuntime::installed_config_dir(&home, flavor)
                     .join("mcp/discovery.json")
             );
         }
-        for marker in ["nyaterm-portable", "portable.flag"] {
+        for marker in ["zzclawterm-portable", "portable.flag"] {
             std::fs::write(root.join(marker), b"").unwrap();
             for flavor in [AppFlavor::Stable, AppFlavor::Preview] {
                 assert_eq!(
@@ -708,7 +708,7 @@ mod tests {
     use std::sync::Arc;
     use std::sync::atomic::{AtomicUsize, Ordering};
 
-    use nyaterm_mcp_protocol::{RpcRequest, RpcResponse};
+    use zzclawterm_mcp_protocol::{RpcRequest, RpcResponse};
     use serde_json::{Value, json};
     use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
     use tokio::net::{TcpListener, TcpStream};
@@ -887,13 +887,13 @@ mod tests {
 
     #[tokio::test]
     async fn reconnects_through_rotated_discovery_document() {
-        use nyaterm_mcp_protocol::{DiscoveryDocument, PROTOCOL_VERSION};
+        use zzclawterm_mcp_protocol::{DiscoveryDocument, PROTOCOL_VERSION};
 
         // A restarted NyaTerm republishes the discovery document with a new
         // port and generation. A discovery-sourced client must pick up the
         // rotated document on the next connection attempt instead of staying
         // wedged on the dead endpoint until the forwarder is restarted.
-        let root = nyaterm_core::test_support::TestTempDir::new("nyaterm-mcp-rotate");
+        let root = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-mcp-rotate");
         std::fs::create_dir_all(root.path()).unwrap();
         let path = root.path().join("discovery.json");
         let write_document = |port: u16, generation: &str| {
@@ -927,7 +927,7 @@ mod tests {
                 let mut bytes = serde_json::to_vec(&RpcResponse {
                     id,
                     result: None,
-                    error: Some(nyaterm_mcp_protocol::RpcError {
+                    error: Some(zzclawterm_mcp_protocol::RpcError {
                         code: code.into(),
                         message: message.into(),
                     }),
@@ -1214,7 +1214,7 @@ mod bridge_security_tests {
     use std::sync::Arc;
     use std::time::Duration;
 
-    use nyaterm_mcp_protocol::{MAX_RPC_LINE_BYTES, RpcRequest, RpcResponse};
+    use zzclawterm_mcp_protocol::{MAX_RPC_LINE_BYTES, RpcRequest, RpcResponse};
     use serde_json::{Value, json};
     use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
     use tokio::net::{TcpListener, TcpStream};

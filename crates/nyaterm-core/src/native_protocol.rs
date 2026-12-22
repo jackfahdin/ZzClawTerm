@@ -1,6 +1,6 @@
 //! Explicit conversion from persisted models to the independent helper contract.
 use crate::RdpRedirectionSettings;
-use nyaterm_native_protocol::protocol::{
+use zzclawterm_native_protocol::protocol::{
     RdpDisplayConfig, RdpRedirectionConfig, parse_rdp_audio_mode, parse_rdp_display_mode,
 };
 impl From<&crate::RdpDisplaySettings> for RdpDisplayConfig {
@@ -42,18 +42,18 @@ impl From<&RdpRedirectionSettings> for RdpRedirectionConfig {
     }
 }
 
-impl From<crate::secret::SecretString> for nyaterm_native_protocol::secret::SecretString {
+impl From<crate::secret::SecretString> for zzclawterm_native_protocol::secret::SecretString {
     fn from(value: crate::secret::SecretString) -> Self {
         Self::new(value.into_secret())
     }
 }
-impl From<nyaterm_native_protocol::secret::SecretString> for crate::secret::SecretString {
-    fn from(value: nyaterm_native_protocol::secret::SecretString) -> Self {
+impl From<zzclawterm_native_protocol::secret::SecretString> for crate::secret::SecretString {
+    fn from(value: zzclawterm_native_protocol::secret::SecretString) -> Self {
         Self::new(value.into_secret())
     }
 }
 impl From<crate::connection_route::RelayEndpoint>
-    for nyaterm_native_protocol::relay::RelayEndpoint
+    for zzclawterm_native_protocol::relay::RelayEndpoint
 {
     fn from(value: crate::connection_route::RelayEndpoint) -> Self {
         Self {
@@ -63,7 +63,7 @@ impl From<crate::connection_route::RelayEndpoint>
     }
 }
 impl From<crate::spice::settings::SpiceChannel>
-    for nyaterm_native_protocol::spice::settings::SpiceChannel
+    for zzclawterm_native_protocol::spice::settings::SpiceChannel
 {
     fn from(value: crate::spice::settings::SpiceChannel) -> Self {
         match value {
@@ -80,26 +80,26 @@ impl From<crate::spice::settings::SpiceChannel>
         }
     }
 }
-impl From<nyaterm_native_protocol::spice::settings::SpiceChannel>
+impl From<zzclawterm_native_protocol::spice::settings::SpiceChannel>
     for crate::spice::settings::SpiceChannel
 {
-    fn from(value: nyaterm_native_protocol::spice::settings::SpiceChannel) -> Self {
+    fn from(value: zzclawterm_native_protocol::spice::settings::SpiceChannel) -> Self {
         match value {
-            nyaterm_native_protocol::spice::settings::SpiceChannel::Main => Self::Main,
-            nyaterm_native_protocol::spice::settings::SpiceChannel::Display => Self::Display,
-            nyaterm_native_protocol::spice::settings::SpiceChannel::Inputs => Self::Inputs,
-            nyaterm_native_protocol::spice::settings::SpiceChannel::Cursor => Self::Cursor,
-            nyaterm_native_protocol::spice::settings::SpiceChannel::Playback => Self::Playback,
-            nyaterm_native_protocol::spice::settings::SpiceChannel::Record => Self::Record,
-            nyaterm_native_protocol::spice::settings::SpiceChannel::Smartcard => Self::Smartcard,
-            nyaterm_native_protocol::spice::settings::SpiceChannel::Usbredir => Self::Usbredir,
-            nyaterm_native_protocol::spice::settings::SpiceChannel::Port => Self::Port,
-            nyaterm_native_protocol::spice::settings::SpiceChannel::Webdav => Self::Webdav,
+            zzclawterm_native_protocol::spice::settings::SpiceChannel::Main => Self::Main,
+            zzclawterm_native_protocol::spice::settings::SpiceChannel::Display => Self::Display,
+            zzclawterm_native_protocol::spice::settings::SpiceChannel::Inputs => Self::Inputs,
+            zzclawterm_native_protocol::spice::settings::SpiceChannel::Cursor => Self::Cursor,
+            zzclawterm_native_protocol::spice::settings::SpiceChannel::Playback => Self::Playback,
+            zzclawterm_native_protocol::spice::settings::SpiceChannel::Record => Self::Record,
+            zzclawterm_native_protocol::spice::settings::SpiceChannel::Smartcard => Self::Smartcard,
+            zzclawterm_native_protocol::spice::settings::SpiceChannel::Usbredir => Self::Usbredir,
+            zzclawterm_native_protocol::spice::settings::SpiceChannel::Port => Self::Port,
+            zzclawterm_native_protocol::spice::settings::SpiceChannel::Webdav => Self::Webdav,
         }
     }
 }
 impl From<crate::spice::settings::SpiceClipboardMode>
-    for nyaterm_native_protocol::spice::settings::SpiceClipboardMode
+    for zzclawterm_native_protocol::spice::settings::SpiceClipboardMode
 {
     fn from(value: crate::spice::settings::SpiceClipboardMode) -> Self {
         match value {
@@ -110,26 +110,26 @@ impl From<crate::spice::settings::SpiceClipboardMode>
         }
     }
 }
-impl From<nyaterm_native_protocol::spice::settings::SpiceClipboardMode>
+impl From<zzclawterm_native_protocol::spice::settings::SpiceClipboardMode>
     for crate::spice::settings::SpiceClipboardMode
 {
-    fn from(value: nyaterm_native_protocol::spice::settings::SpiceClipboardMode) -> Self {
+    fn from(value: zzclawterm_native_protocol::spice::settings::SpiceClipboardMode) -> Self {
         match value {
-            nyaterm_native_protocol::spice::settings::SpiceClipboardMode::Disabled => {
+            zzclawterm_native_protocol::spice::settings::SpiceClipboardMode::Disabled => {
                 Self::Disabled
             }
-            nyaterm_native_protocol::spice::settings::SpiceClipboardMode::ToGuest => Self::ToGuest,
-            nyaterm_native_protocol::spice::settings::SpiceClipboardMode::FromGuest => {
+            zzclawterm_native_protocol::spice::settings::SpiceClipboardMode::ToGuest => Self::ToGuest,
+            zzclawterm_native_protocol::spice::settings::SpiceClipboardMode::FromGuest => {
                 Self::FromGuest
             }
-            nyaterm_native_protocol::spice::settings::SpiceClipboardMode::Bidirectional => {
+            zzclawterm_native_protocol::spice::settings::SpiceClipboardMode::Bidirectional => {
                 Self::Bidirectional
             }
         }
     }
 }
 impl From<crate::spice::settings::SpiceEndpoint>
-    for nyaterm_native_protocol::spice::settings::SpiceEndpoint
+    for zzclawterm_native_protocol::spice::settings::SpiceEndpoint
 {
     fn from(value: crate::spice::settings::SpiceEndpoint) -> Self {
         Self {
@@ -142,7 +142,7 @@ impl From<crate::spice::settings::SpiceEndpoint>
     }
 }
 impl From<crate::spice::settings::SpiceSecuritySettings>
-    for nyaterm_native_protocol::spice::settings::SpiceSecuritySettings
+    for zzclawterm_native_protocol::spice::settings::SpiceSecuritySettings
 {
     fn from(value: crate::spice::settings::SpiceSecuritySettings) -> Self {
         Self {
@@ -156,7 +156,7 @@ impl From<crate::spice::settings::SpiceSecuritySettings>
     }
 }
 impl From<crate::spice::settings::SpiceSettings>
-    for nyaterm_native_protocol::spice::settings::SpiceSettings
+    for zzclawterm_native_protocol::spice::settings::SpiceSettings
 {
     fn from(value: crate::spice::settings::SpiceSettings) -> Self {
         Self {
@@ -179,11 +179,11 @@ impl From<crate::spice::settings::SpiceSettings>
 }
 
 impl From<crate::models::android::AndroidScreenSettings>
-    for nyaterm_native_protocol::android::settings::AndroidScreenSettings
+    for zzclawterm_native_protocol::android::settings::AndroidScreenSettings
 {
     fn from(value: crate::models::android::AndroidScreenSettings) -> Self {
         use crate::models::android::CaptureOrientation as Source;
-        use nyaterm_native_protocol::android::settings::CaptureOrientation as Target;
+        use zzclawterm_native_protocol::android::settings::CaptureOrientation as Target;
         Self {
             max_size: value.max_size,
             max_fps: value.max_fps,
@@ -217,7 +217,7 @@ mod tests {
             .extra
             .insert("future_tls".into(), serde_json::json!(true));
         let persisted = serde_json::to_value(&settings).unwrap();
-        let wire: nyaterm_native_protocol::spice::settings::SpiceSettings = settings.into();
+        let wire: zzclawterm_native_protocol::spice::settings::SpiceSettings = settings.into();
         assert_eq!(serde_json::to_value(wire).unwrap(), persisted);
     }
 
@@ -225,7 +225,7 @@ mod tests {
     fn android_wire_conversion_preserves_all_screen_fields() {
         let settings = crate::models::android::AndroidScreenSettings::default();
         let persisted = serde_json::to_value(settings).unwrap();
-        let wire: nyaterm_native_protocol::android::settings::AndroidScreenSettings =
+        let wire: zzclawterm_native_protocol::android::settings::AndroidScreenSettings =
             settings.into();
         assert_eq!(serde_json::to_value(wire).unwrap(), persisted);
     }

@@ -1,8 +1,8 @@
 use crate::features::plugins::view::PluginPanel;
 use gpui::{AppContext, Context, Entity};
-use nyaterm_core::plugins::extension::{PanelElement, SessionHandle};
-use nyaterm_core::plugins::{ErrorCode, PluginError, PluginResult, validate_id};
-use nyaterm_ui::NyaInputState;
+use zzclawterm_core::plugins::extension::{PanelElement, SessionHandle};
+use zzclawterm_core::plugins::{ErrorCode, PluginError, PluginResult, validate_id};
+use zzclawterm_ui::NyaInputState;
 use std::collections::BTreeMap;
 
 pub(super) struct ToolPanel {
@@ -56,7 +56,7 @@ impl PluginPanel {
                 }
             })
             .sum();
-        if bytes > nyaterm_core::plugins::MAX_TEXT_BYTES {
+        if bytes > zzclawterm_core::plugins::MAX_TEXT_BYTES {
             return Err(PluginError::new(
                 ErrorCode::PackageLimit,
                 "Extension panel text exceeds its limit",

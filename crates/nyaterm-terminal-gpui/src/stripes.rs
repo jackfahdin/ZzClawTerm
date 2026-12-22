@@ -1,7 +1,7 @@
 //! Row background policy shared by the terminal grid and its gutter.
 
-use nyaterm_terminal::{TerminalLineId, TerminalSnapshotRow};
-use nyaterm_ui::ThemePalette;
+use zzclawterm_terminal::{TerminalLineId, TerminalSnapshotRow};
+use zzclawterm_ui::ThemePalette;
 
 #[derive(Debug, Clone, Copy)]
 pub enum TerminalStripeMode {
@@ -43,7 +43,7 @@ pub fn terminal_row_stripe_color(
 
 #[cfg(test)]
 mod tests {
-    use nyaterm_terminal::TerminalScreen;
+    use zzclawterm_terminal::TerminalScreen;
 
     use super::{TerminalStripeMode, terminal_row_stripe_color};
     use crate::unwrapped::TerminalUnwrappedLayout;
@@ -56,8 +56,8 @@ mod tests {
         let mut inferred = snapshot.row(0).unwrap().clone();
         let mut integrated = inferred.clone();
         inferred.inferred_input = true;
-        integrated.shell_input = Some(nyaterm_terminal::ShellInputLineKind::Submitted);
-        let palette = nyaterm_ui::theme_palette("github-dark");
+        integrated.shell_input = Some(zzclawterm_terminal::ShellInputLineKind::Submitted);
+        let palette = zzclawterm_ui::theme_palette("github-dark");
         assert_eq!(
             terminal_row_stripe_color(&inferred, TerminalStripeMode::ShellInput, None, palette),
             terminal_row_stripe_color(&integrated, TerminalStripeMode::ShellInput, None, palette)
@@ -78,7 +78,7 @@ mod tests {
         let mut screen = TerminalScreen::new(20, 6);
         screen.advance(b"$ \x1b]133;B\x07echo hi\r\n\x1b]133;C\x07output\r\n\r\nmore");
         let snapshot = screen.snapshot();
-        let palette = nyaterm_ui::theme_palette("github-dark");
+        let palette = zzclawterm_ui::theme_palette("github-dark");
         let colors = snapshot
             .rows()
             .iter()
@@ -114,7 +114,7 @@ mod tests {
 
     #[test]
     fn reflow_clear_and_reset_do_not_keep_stale_stripes_or_target_ids() {
-        let palette = nyaterm_ui::theme_palette("github-dark");
+        let palette = zzclawterm_ui::theme_palette("github-dark");
         let mut screen = TerminalScreen::new(8, 4);
         screen.advance(b"abcdefghijk\r\nsecond");
         let old_target = screen.snapshot().row(0).unwrap().line_id;
@@ -153,7 +153,7 @@ mod tests {
         screen.set_logical_line_snapshots(true);
         screen.advance(b"abcdefgh\r\nijklmnop\r\nqrst");
         let snapshot = screen.snapshot();
-        let palette = nyaterm_ui::theme_palette("github-dark");
+        let palette = zzclawterm_ui::theme_palette("github-dark");
         let layouts =
             [0.0, 3.0].map(|offset| TerminalUnwrappedLayout::new(&snapshot, 0, 3, offset).unwrap());
         let mut previous = None;

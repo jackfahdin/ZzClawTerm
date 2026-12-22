@@ -1,5 +1,5 @@
-use nyaterm_transport::SshProxyConfig;
-use nyaterm_transport::browser_relay::{BrowserRelay, BrowserRelayConfig};
+use zzclawterm_transport::SshProxyConfig;
+use zzclawterm_transport::browser_relay::{BrowserRelay, BrowserRelayConfig};
 use std::time::Duration;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};

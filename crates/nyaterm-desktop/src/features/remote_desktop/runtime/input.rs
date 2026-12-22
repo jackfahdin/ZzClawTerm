@@ -5,21 +5,21 @@ use gpui::Bounds;
 use gpui::Context;
 use gpui::Modifiers;
 use gpui::Window;
-use nyaterm_remote_desktop::DisplayScaleMode;
-use nyaterm_remote_desktop::DisplayTransform;
-use nyaterm_remote_desktop::LogicalPoint;
-use nyaterm_remote_desktop::LogicalRect;
-use nyaterm_remote_desktop::LogicalSize;
-use nyaterm_remote_desktop::RdpInputEvent;
-use nyaterm_remote_desktop::RdpServerCapabilities;
-use nyaterm_remote_desktop::RemoteDesktopViewState;
-use nyaterm_remote_desktop::RemotePoint;
-use nyaterm_remote_desktop::RemotePointerButton;
-use nyaterm_remote_desktop::RemotePointerEvent;
-use nyaterm_remote_desktop::RemoteWheelAxis;
-use nyaterm_remote_desktop::VncInputEvent;
-use nyaterm_remote_desktop::VncScaleMode;
-use nyaterm_remote_desktop::VncServerCapabilities;
+use zzclawterm_remote_desktop::DisplayScaleMode;
+use zzclawterm_remote_desktop::DisplayTransform;
+use zzclawterm_remote_desktop::LogicalPoint;
+use zzclawterm_remote_desktop::LogicalRect;
+use zzclawterm_remote_desktop::LogicalSize;
+use zzclawterm_remote_desktop::RdpInputEvent;
+use zzclawterm_remote_desktop::RdpServerCapabilities;
+use zzclawterm_remote_desktop::RemoteDesktopViewState;
+use zzclawterm_remote_desktop::RemotePoint;
+use zzclawterm_remote_desktop::RemotePointerButton;
+use zzclawterm_remote_desktop::RemotePointerEvent;
+use zzclawterm_remote_desktop::RemoteWheelAxis;
+use zzclawterm_remote_desktop::VncInputEvent;
+use zzclawterm_remote_desktop::VncScaleMode;
+use zzclawterm_remote_desktop::VncServerCapabilities;
 use std::time::Duration;
 use std::time::Instant;
 
@@ -107,8 +107,8 @@ impl NyaTermApp {
             }
             let _ = self.remote_desktop.spice_manager.send(
                 session_id,
-                nyaterm_remote_desktop::spice::protocol::SpiceControl::Input {
-                    events: vec![nyaterm_remote_desktop::spice::protocol::SpiceInput::ReleaseAll],
+                zzclawterm_remote_desktop::spice::protocol::SpiceControl::Input {
+                    events: vec![zzclawterm_remote_desktop::spice::protocol::SpiceInput::ReleaseAll],
                 },
             );
             if let Some(session) = self.remote_desktop.sessions.get_mut(session_id) {
@@ -899,23 +899,23 @@ pub(super) fn logical_point(point: gpui::Point<gpui::Pixels>) -> LogicalPoint {
 
 pub(super) fn defer_rdp_pointer_move(
     pending_pointer: &mut Option<(u32, u32)>,
-    cursor_position: &mut nyaterm_remote_desktop::CursorPosition,
+    cursor_position: &mut zzclawterm_remote_desktop::CursorPosition,
     remote: (u32, u32),
 ) {
     *pending_pointer = Some(remote);
-    *cursor_position = nyaterm_remote_desktop::CursorPosition {
+    *cursor_position = zzclawterm_remote_desktop::CursorPosition {
         x: remote.0,
         y: remote.1,
     };
 }
 
 pub(super) fn record_remote_cursor_position_if_sent(
-    cursor_position: &mut nyaterm_remote_desktop::CursorPosition,
+    cursor_position: &mut zzclawterm_remote_desktop::CursorPosition,
     remote: (u32, u32),
     sent: bool,
 ) -> bool {
     if sent {
-        *cursor_position = nyaterm_remote_desktop::CursorPosition {
+        *cursor_position = zzclawterm_remote_desktop::CursorPosition {
             x: remote.0,
             y: remote.1,
         };

@@ -1,8 +1,8 @@
 use std::rc::Rc;
 
 use gpui::{Context, Entity, IntoElement, div, prelude::*, rgb};
-use nyaterm_core::ai::harness::{AgentRunStatus, AgentVerificationStatus};
-use nyaterm_ui::questionnaire::{
+use zzclawterm_core::ai::harness::{AgentRunStatus, AgentVerificationStatus};
+use zzclawterm_ui::questionnaire::{
     NyaQuestionnaireEvent, NyaQuestionnaireItem, NyaQuestionnaireState,
 };
 use rust_i18n::t;
@@ -68,7 +68,7 @@ impl AiPanel {
             .flex_col()
             .border_b_1()
             .border_color(rgb(palette.border))
-            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS);
+            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS);
         if history && let Some(verification) = &view.verification {
             let label = match verification.status {
                 AgentVerificationStatus::Verified => t!("ai.harness.verified"),
@@ -87,7 +87,7 @@ impl AiPanel {
             && let Some(call_id) = view.call_id
         {
             let app = self.app.clone();
-            card = card.child(nyaterm_ai_gpui::questionnaire::native_questionnaire_card(
+            card = card.child(zzclawterm_ai_gpui::questionnaire::native_questionnaire_card(
                 palette,
                 state,
                 Rc::new(move |window, cx| {

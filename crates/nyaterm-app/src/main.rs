@@ -6,11 +6,11 @@ mod url_protocols;
 
 use anyhow::Context as _;
 use gpui::{App, AppContext};
-use nyaterm_app::{assets, crash_report};
-use nyaterm_core::app_identity::AppFlavor;
-use nyaterm_core::diagnostics::RotatingLogWriter;
-use nyaterm_core::{ActivationRequest, AppRuntime};
-use nyaterm_desktop::{AppShellStartup, DesktopController, DesktopControllerGlobal};
+use zzclawterm_app::{assets, crash_report};
+use zzclawterm_core::app_identity::AppFlavor;
+use zzclawterm_core::diagnostics::RotatingLogWriter;
+use zzclawterm_core::{ActivationRequest, AppRuntime};
+use zzclawterm_desktop::{AppShellStartup, DesktopController, DesktopControllerGlobal};
 use tracing_appender::non_blocking::WorkerGuard;
 use tracing_subscriber::{EnvFilter, layer::SubscriberExt, util::SubscriberInitExt};
 
@@ -21,10 +21,10 @@ fn main() -> anyhow::Result<()> {
     if let Some(result) = url_protocols::run_if_requested() {
         return result;
     }
-    if let Some(status) = nyaterm_store::run_cloud_snapshot_decode_helper_if_requested() {
+    if let Some(status) = zzclawterm_store::run_cloud_snapshot_decode_helper_if_requested() {
         std::process::exit(status);
     }
-    if nyaterm_desktop::run_update_helper_if_requested() {
+    if zzclawterm_desktop::run_update_helper_if_requested() {
         return Ok(());
     }
     // A successor process is spawned before the old one exits. Wait for the old
@@ -32,7 +32,7 @@ fn main() -> anyhow::Result<()> {
     // directory switch: the migration copies the database, which must be closed.
     // The variable holds a marker inside the old instance directory; removing it
     // makes a stale inherited value harmless.
-    if let Some(marker) = std::env::var_os(nyaterm_core::RELAUNCH_HANDOFF_ENV) {
+    if let Some(marker) = std::env::var_os(zzclawterm_core::RELAUNCH_HANDOFF_ENV) {
         let marker = std::path::PathBuf::from(marker);
         if marker.exists() {
             let instance_dir = marker.parent().unwrap_or_else(|| std::path::Path::new("."));
@@ -44,7 +44,7 @@ fn main() -> anyhow::Result<()> {
             waited.context("wait for the previous NyaTerm instance to exit")?;
         }
     }
-    let mut runtime = AppRuntime::resolve().context("resolve nyaterm runtime")?;
+    let mut runtime = AppRuntime::resolve().context("resolve zzclawterm runtime")?;
     runtime
         .ensure_directories()
         .context("prepare runtime directories")?;
@@ -60,8 +60,8 @@ fn main() -> anyhow::Result<()> {
     // The fixed bootstrap owner was acquired before consulting location.json.
     let mut data_root_lease = None;
     let mut data_owner = None;
-    let startup = if runtime.mode() == nyaterm_core::RuntimeMode::Installed {
-        match nyaterm_store::data_directory::open_startup(
+    let startup = if runtime.mode() == zzclawterm_core::RuntimeMode::Installed {
+        match zzclawterm_store::data_directory::open_startup(
             runtime.local_dir(),
             runtime.local_dir(),
             AppFlavor::current(),
@@ -71,9 +71,9 @@ fn main() -> anyhow::Result<()> {
                     .with_data_directory(opened.selection.data_dir, opened.selection.notice)
                     .with_pending_data_directory(opened.selection.pending);
                 let sync_client =
-                    nyaterm_store::data_directory::detect_sync_client(runtime.data_dir());
+                    zzclawterm_store::data_directory::detect_sync_client(runtime.data_dir());
                 runtime = runtime.with_data_directory_sync_client(sync_client);
-                let instance_dir = nyaterm_store::data_directory::instance_lock_dir(
+                let instance_dir = zzclawterm_store::data_directory::instance_lock_dir(
                     runtime.local_dir(),
                     runtime.data_dir(),
                 );
@@ -88,24 +88,24 @@ fn main() -> anyhow::Result<()> {
                 data_root_lease = Some(opened.lease);
                 AppShellStartup::prepare_opened(&runtime, opened.store)
             }
-            Err(nyaterm_core::data_directory::DataDirectoryError::InUse(path)) => {
+            Err(zzclawterm_core::data_directory::DataDirectoryError::InUse(path)) => {
                 let instance_dir =
-                    nyaterm_store::data_directory::instance_lock_dir(runtime.local_dir(), &path);
+                    zzclawterm_store::data_directory::instance_lock_dir(runtime.local_dir(), &path);
                 match acquire(&instance_dir, initial_activation.clone())? {
                     SingleInstanceOutcome::Forwarded => return Ok(()),
                     SingleInstanceOutcome::Owner(_) => {
                         AppShellStartup::prepare_data_directory_failed(
-                            nyaterm_store::data_directory::startup_recovery(
+                            zzclawterm_store::data_directory::startup_recovery(
                                 runtime.local_dir(),
                                 runtime.local_dir(),
-                                &nyaterm_core::data_directory::DataDirectoryError::InUse(path),
+                                &zzclawterm_core::data_directory::DataDirectoryError::InUse(path),
                             ),
                         )
                     }
                 }
             }
             Err(error) => AppShellStartup::prepare_data_directory_failed(
-                nyaterm_store::data_directory::startup_recovery(
+                zzclawterm_store::data_directory::startup_recovery(
                     runtime.local_dir(),
                     runtime.local_dir(),
                     &error,
@@ -117,7 +117,7 @@ fn main() -> anyhow::Result<()> {
     };
     if initial_activation.parse().has_conflicting_window_options() {
         return Err(
-            nyaterm_core::activation::ActivationParseError::ConflictingWindowOptions.into(),
+            zzclawterm_core::activation::ActivationParseError::ConflictingWindowOptions.into(),
         );
     }
     let activation_tx = instance_owner.activation_sender();
@@ -134,10 +134,10 @@ fn main() -> anyhow::Result<()> {
         tracing::warn!(%error, "could not clean up old panic reports");
     }
     #[cfg(windows)]
-    if let Err(error) = nyaterm_transport::local_conpty::configure_from_executable() {
+    if let Err(error) = zzclawterm_transport::local_conpty::configure_from_executable() {
         tracing::warn!(%error, "could not configure bundled ConPTY");
     }
-    nyaterm_desktop::preload_i18n()
+    zzclawterm_desktop::preload_i18n()
         .map_err(anyhow::Error::msg)
         .context("preload translation catalogs")?;
 
@@ -147,7 +147,7 @@ fn main() -> anyhow::Result<()> {
     if let Err(error) = startup.init_native_text_rendering() {
         tracing::warn!(%error, "could not initialize native text rendering");
     }
-    nyaterm_desktop::platform::init_native_menu_theme();
+    zzclawterm_desktop::platform::init_native_menu_theme();
     let application = gpui_platform::application().with_assets(assets::NyaTermAssets);
     let open_url_tx = activation_tx.clone();
     application.on_open_urls(move |urls| {
@@ -169,7 +169,7 @@ fn main() -> anyhow::Result<()> {
         cx.set_app_identity(flavor.application_identifier(), flavor.display_name());
         gpui_kit::init(cx);
         cx.set_quit_mode(gpui::QuitMode::Explicit);
-        nyaterm_desktop::init(cx);
+        zzclawterm_desktop::init(cx);
         let controller = cx.new(|cx| DesktopController::new(runtime.clone(), startup, cx));
         cx.set_global(DesktopControllerGlobal(controller.clone()));
         controller
@@ -222,7 +222,7 @@ impl tracing_subscriber::fmt::time::FormatTime for LocalLogTimer {
         &self,
         writer: &mut tracing_subscriber::fmt::format::Writer<'_>,
     ) -> std::fmt::Result {
-        let stamp = format_local_stamp(nyaterm_core::diagnostics::local_now())
+        let stamp = format_local_stamp(zzclawterm_core::diagnostics::local_now())
             .map_err(|_| std::fmt::Error)?;
         write!(writer, "{stamp}")
     }
@@ -235,10 +235,10 @@ fn format_local_stamp(local: time::OffsetDateTime) -> Result<String, time::error
 fn init_tracing(runtime: &AppRuntime) -> anyhow::Result<Option<WorkerGuard>> {
     let filter = EnvFilter::try_from_default_env().unwrap_or_else(|_| {
         EnvFilter::new(
-            "nyaterm=info,nyaterm_core=info,nyaterm_transport=info,nyaterm_remote_desktop=info,nyaterm_windows_rdp=info,warn",
+            "zzclawterm=info,zzclawterm_core=info,zzclawterm_transport=info,zzclawterm_remote_desktop=info,zzclawterm_windows_rdp=info,warn",
         )
     });
-    // Daily files keep the historical `nyaterm-diagnostics.<local-date>.jsonl`
+    // Daily files keep the historical `zzclawterm-diagnostics.<local-date>.jsonl`
     // name; the writer adds `<local-date>.<NNN>.jsonl` shards once the configured
     // byte budget is reached. File IO stays on the non-blocking appender thread.
     let file_appender = RotatingLogWriter::new(runtime.log_dir());
@@ -279,8 +279,8 @@ fn init_tracing(runtime: &AppRuntime) -> anyhow::Result<Option<WorkerGuard>> {
 #[cfg(test)]
 mod tests {
     use super::{format_local_stamp, init_tracing};
-    use nyaterm_core::AppRuntime;
-    use nyaterm_core::runtime::RuntimeMode;
+    use zzclawterm_core::AppRuntime;
+    use zzclawterm_core::runtime::RuntimeMode;
     use std::path::PathBuf;
     use std::process::Command;
 
@@ -329,22 +329,22 @@ mod tests {
             init_tracing(&runtime).is_err(),
             "duplicate initialization must be visible"
         );
-        tracing::trace!(target: "nyaterm", "trace-event-marker");
-        log::trace!(target: "nyaterm", "trace-log-marker");
-        tracing::debug!(target: "nyaterm", "debug-event-marker");
-        log::debug!(target: "nyaterm", "debug-log-marker");
-        tracing::error!(target: "nyaterm", "error-event-marker");
-        log::error!(target: "nyaterm", "error-log-marker");
+        tracing::trace!(target: "zzclawterm", "trace-event-marker");
+        log::trace!(target: "zzclawterm", "trace-log-marker");
+        tracing::debug!(target: "zzclawterm", "debug-event-marker");
+        log::debug!(target: "zzclawterm", "debug-log-marker");
+        tracing::error!(target: "zzclawterm", "error-event-marker");
+        log::error!(target: "zzclawterm", "error-log-marker");
         tracing::error!(target: "genai::adapter", "secret-body-marker");
         log::error!(target: "reqwest::connect", "secret-body-marker");
         log::error!(target: "suppaftp::sync_ftp::control", "secret-body-marker");
         tracing::info!(
-            target: "nyaterm::networktools::tftp",
+            target: "zzclawterm::networktools::tftp",
             service = "tftp",
             "service-start-marker"
         );
         tracing::error!(
-            target: "nyaterm::networktools::tftp",
+            target: "zzclawterm::networktools::tftp",
             service = "tftp",
             "service-failure-marker"
         );
@@ -354,14 +354,14 @@ mod tests {
     #[test]
     fn logging_bridges_once_and_filters_console_and_jsonl_in_subprocesses() {
         for (filter, fallback) in [
-            ("nyaterm=trace", false),
-            ("nyaterm=debug", false),
-            ("nyaterm=info", false),
-            ("nyaterm=error", false),
-            ("nyaterm=trace", true),
+            ("zzclawterm=trace", false),
+            ("zzclawterm=debug", false),
+            ("zzclawterm=info", false),
+            ("zzclawterm=error", false),
+            ("zzclawterm=trace", true),
         ] {
             let root =
-                std::env::temp_dir().join(format!("nyaterm-logging-{}", uuid::Uuid::new_v4()));
+                std::env::temp_dir().join(format!("zzclawterm-logging-{}", uuid::Uuid::new_v4()));
             std::fs::create_dir(&root).unwrap();
             let mut command = Command::new(std::env::current_exe().unwrap());
             command
@@ -392,7 +392,7 @@ mod tests {
                             entry
                                 .file_name()
                                 .to_string_lossy()
-                                .starts_with("nyaterm-diagnostics."),
+                                .starts_with("zzclawterm-diagnostics."),
                             "all services share the diagnostics log"
                         );
                         std::fs::read_to_string(entry.path()).unwrap()
@@ -413,7 +413,7 @@ mod tests {
                         .find(|event| event["fields"]["message"] == marker);
                     assert_eq!(event.is_some(), expected, "{filter}: {marker}");
                     if let Some(event) = event {
-                        assert_eq!(event["target"], "nyaterm::networktools::tftp");
+                        assert_eq!(event["target"], "zzclawterm::networktools::tftp");
                         assert_eq!(event["fields"]["service"], "tftp");
                     }
                 }

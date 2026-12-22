@@ -1,7 +1,7 @@
 use super::{invalid, publication, remote, resolved_destination, store_error};
-use nyaterm_core::cloud_sync::{CloudSyncRemote, control::CloudSyncOperationControl, remote_path};
-use nyaterm_core::{CloudSyncError, CloudSyncSettings, LocalCloudSyncOptions, SecretString};
-use nyaterm_store::{StoreBlockingClient, StoreDomain};
+use zzclawterm_core::cloud_sync::{CloudSyncRemote, control::CloudSyncOperationControl, remote_path};
+use zzclawterm_core::{CloudSyncError, CloudSyncSettings, LocalCloudSyncOptions, SecretString};
+use zzclawterm_store::{StoreBlockingClient, StoreDomain};
 use uuid::Uuid;
 
 pub(in crate::features::sync) fn rotate_password(
@@ -28,7 +28,7 @@ pub(in crate::features::sync) fn rotate_password(
             let key = source.clone();
             let password = options.master_password.clone();
             let selection = settings.selection.clone();
-            let platform = nyaterm_core::sync_schema::keybindings::KeybindingPlatform::current()
+            let platform = zzclawterm_core::sync_schema::keybindings::KeybindingPlatform::current()
                 .ok_or_else(invalid)?;
             let view = store
                 .request_fn(StoreDomain::CloudSync, move |store| {
@@ -46,7 +46,7 @@ pub(in crate::features::sync) fn rotate_password(
                     platform,
                 )
                 .map_err(|_| invalid())?;
-            nyaterm_store::sync_selection::PreparedSelectedApply {
+            zzclawterm_store::sync_selection::PreparedSelectedApply {
                 destination: source.clone(),
                 expected_record: view.record_hash,
                 generation: view.generation,
@@ -113,7 +113,7 @@ pub(in crate::features::sync) fn rotate_password(
                     return Err(CloudSyncError::GistCapacity);
                 }
             }
-            let existing = nyaterm_core::cloud_sync::read_legacy_sync_branches(
+            let existing = zzclawterm_core::cloud_sync::read_legacy_sync_branches(
                 store,
                 &remote_adapter,
                 &target_options,
@@ -135,7 +135,7 @@ pub(in crate::features::sync) fn rotate_password(
                 })
                 .map_err(store_error)?;
             state.last_synced_clock = None;
-            nyaterm_core::cloud_sync::publish_merged_sync_snapshot(
+            zzclawterm_core::cloud_sync::publish_merged_sync_snapshot(
                 store,
                 &remote_adapter,
                 &target_options,

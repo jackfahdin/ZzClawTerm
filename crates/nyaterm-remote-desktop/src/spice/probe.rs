@@ -1,14 +1,14 @@
 //! One-shot SPICE authentication probe used by the connection editor's "test
 //! connection" action.
 //!
-//! The full SPICE client runs in the isolated `nyaterm-spice-helper`. This
+//! The full SPICE client runs in the isolated `zzclawterm-spice-helper`. This
 //! probe reuses that helper through [`SpiceSessionManager`], waits for the
 //! authenticated session to come up, and then tears it down. It never creates a
 //! tab and never keeps a session.
 
 use std::time::{Duration, Instant};
 
-use nyaterm_core::plugins::native::NativeLaunch;
+use zzclawterm_core::plugins::native::NativeLaunch;
 
 use super::protocol::{SpiceControl, SpiceErrorKind, SpiceSessionConfig, SpiceSessionState};
 use super::session::{SpiceEvent, SpiceSessionManager};

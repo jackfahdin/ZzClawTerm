@@ -5,13 +5,13 @@ use gpui::{
     MouseDownEvent, Pixels, Point, Rgba, ScrollHandle, SharedString, StatefulInteractiveElement,
     UniformListDecoration, WeakEntity, Window, canvas, div, prelude::*, px, rgb, uniform_list,
 };
-use nyaterm_core::{
+use zzclawterm_core::{
     AssetDisplayLabels, AssetFilterKey, AssetRecord, AssetSortDirection, AssetViewMode,
     SavedConnection, StartWorkspaceMode, build_group_path, format_accelerators,
     format_asset_address, format_asset_card_address, format_asset_port, format_bytes,
     format_cpu_summary, format_disk_summary,
 };
-use nyaterm_ui::{
+use zzclawterm_ui::{
     NyaButton, NyaButtonVariant, NyaCheckbox, NyaContextMenu, NyaHorizontalScrollbar,
     NyaIconButton, NyaScrollable, NyaSearchInput, NyaSelect, NyaUniformListScrollbar, ThemePalette,
 };
@@ -25,7 +25,7 @@ use crate::features::assets::{
 use crate::features::formatting::format_last_used_ms;
 use crate::features::shell::WorkspaceTabDragPayload;
 use crate::features::view_widgets::connection_type_icon;
-use nyaterm_ui::icons::resolve_connection_icon;
+use zzclawterm_ui::icons::resolve_connection_icon;
 
 const ASSET_CARD_MIN_WIDTH: f32 = 300.;
 const ASSET_CARD_GAP: f32 = 8.;
@@ -593,7 +593,7 @@ impl NyaTermApp {
                     if payload.source_workspace_id != this.workspace_id {
                         this.request_tab_tree_move(
                             payload,
-                            nyaterm_core::MoveTabPlacement::Append,
+                            zzclawterm_core::MoveTabPlacement::Append,
                             cx,
                         );
                     }
@@ -654,7 +654,7 @@ impl NyaTermApp {
             .items_center()
             .justify_center()
             .cursor_pointer()
-            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
             .font_weight(FontWeight(if active { 600. } else { 500. }))
             .text_color(rgb(if active {
                 palette.primary
@@ -718,7 +718,7 @@ impl NyaTermApp {
                 .flex()
                 .items_center()
                 .justify_center()
-                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .text_color(rgb(palette.text_muted))
                 .child(t!("assets.noResults"))
                 .into_any_element()
@@ -809,7 +809,7 @@ impl NyaTermApp {
                                         .gap_2()
                                         .child(
                                             div()
-                                                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                                 .text_color(rgb(palette.text))
                                                 .child(t!(
                                                     "assets.selectedCount",
@@ -849,7 +849,7 @@ impl NyaTermApp {
                             })
                             .child(
                                 div()
-                                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                     .text_color(rgb(palette.text_muted))
                                     .child(t!("assets.items", count = count)),
                             ),
@@ -913,7 +913,7 @@ impl NyaTermApp {
             Some(AssetFilterKey::Tag(tag)) => format!("tag-{tag}"),
             None => "all".to_string(),
         };
-        nyaterm_ui::NyaButton::new(format!("asset-filter-{id}"), label)
+        zzclawterm_ui::NyaButton::new(format!("asset-filter-{id}"), label)
             .small()
             .selected(active)
             .on_click(cx.listener(move |this, _, _, cx| {
@@ -947,7 +947,7 @@ impl NyaTermApp {
             .cursor_pointer()
             .flex()
             .items_center()
-            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
             .text_color(rgb(if active {
                 palette.primary
             } else {
@@ -989,7 +989,7 @@ impl NyaTermApp {
             .overflow_hidden()
             .whitespace_nowrap()
             .text_ellipsis()
-            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
             .text_color(rgb(palette.text))
             .child(names)
             .into_any_element()
@@ -1132,7 +1132,7 @@ impl NyaTermApp {
                         .border_b_1()
                         .border_color(rgb(palette.border))
                         .bg(rgb(palette.section_header))
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .text_color(rgb(palette.text_muted))
                         .child(t!("assets.actions")),
                 )
@@ -1199,7 +1199,7 @@ impl NyaTermApp {
             .flex()
             .items_center()
             .cursor_pointer()
-            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
             .font_weight(FontWeight(500.))
             .text_color(rgb(if active {
                 palette.primary
@@ -1321,7 +1321,7 @@ impl NyaTermApp {
                                     .overflow_hidden()
                                     .whitespace_nowrap()
                                     .text_ellipsis()
-                                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                     .text_color(rgb(palette.text))
                                     .child(connection.name.clone()),
                             )
@@ -1331,7 +1331,7 @@ impl NyaTermApp {
                                     .overflow_hidden()
                                     .whitespace_nowrap()
                                     .text_ellipsis()
-                                    .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                                    .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                                     .text_color(rgb(palette.text_dimmed))
                                     .child(record.group_path.clone()),
                             ),
@@ -1347,7 +1347,7 @@ impl NyaTermApp {
                     .overflow_hidden()
                     .whitespace_nowrap()
                     .text_ellipsis()
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .text_color(rgb(palette.text))
                     .child(value),
             );
@@ -1554,7 +1554,7 @@ impl NyaTermApp {
                                 .overflow_hidden()
                                 .child(
                                     div()
-                                        .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+                                        .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                                         .font_weight(FontWeight(600.))
                                         .whitespace_nowrap()
                                         .overflow_hidden()
@@ -1567,14 +1567,14 @@ impl NyaTermApp {
                                         .whitespace_nowrap()
                                         .overflow_hidden()
                                         .text_ellipsis()
-                                        .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                                        .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                                         .text_color(rgb(palette.text_muted))
                                         .child(format_asset_card_address(&connection, labels)),
                                 )
                                 .child(
                                     div()
                                         .mt_1()
-                                        .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                                        .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                                         .text_color(rgb(palette.text_dimmed))
                                         .child(record.group_path),
                                 ),
@@ -1589,7 +1589,7 @@ impl NyaTermApp {
                     .grid()
                     .grid_cols(2)
                     .gap_2()
-                    .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                     .text_color(rgb(palette.text_muted))
                     .child(format!(
                         "{}  {}",

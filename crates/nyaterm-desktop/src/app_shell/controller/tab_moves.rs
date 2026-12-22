@@ -5,9 +5,9 @@ use crate::app_shell::tab_drag::TabDragSource;
 use crate::app_shell::tab_drag::detach_placement;
 use crate::app_shell::window_state::MainWindowPlacement;
 use gpui::Context;
-use nyaterm_core::MoveTabTreeRequest;
-use nyaterm_core::OpenWorkspaceRequest;
-use nyaterm_core::WorkspaceId;
+use zzclawterm_core::MoveTabTreeRequest;
+use zzclawterm_core::OpenWorkspaceRequest;
+use zzclawterm_core::WorkspaceId;
 
 impl DesktopController {
     pub fn move_tab_tree(

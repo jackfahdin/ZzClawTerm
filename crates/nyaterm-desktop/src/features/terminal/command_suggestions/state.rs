@@ -1,8 +1,8 @@
 //! Sole owner of command completion presentation and search lifecycle state.
 use super::path_source::PathCompletionRuntime;
 use gpui::{ScrollHandle, Task, point, px};
-use nyaterm_core::command_suggestion_suppression::CommandSuggestionSuppression;
-use nyaterm_core::completion::types::{CompletionFillPolicy, CompletionMode};
+use zzclawterm_core::command_suggestion_suppression::CommandSuggestionSuppression;
+use zzclawterm_core::completion::types::{CompletionFillPolicy, CompletionMode};
 
 pub(in crate::features) struct PendingCommandHistoryEntry {
     pub(in crate::features) command: String,
@@ -174,10 +174,10 @@ pub(in crate::features::terminal) struct CommandSuggestionItem {
 pub(in crate::features::terminal) struct CommandSuggestionState {
     /// Previous results may stay visible during typing, but cannot be accepted.
     pub(in crate::features::terminal) refreshing: bool,
-    pub(in crate::features::terminal) mode: nyaterm_core::completion::types::CompletionMode,
+    pub(in crate::features::terminal) mode: zzclawterm_core::completion::types::CompletionMode,
     pub(in crate::features::terminal) completion_revision: u64,
     pub(in crate::features::terminal) scope:
-        Option<nyaterm_core::completion::types::CompletionScope>,
+        Option<zzclawterm_core::completion::types::CompletionScope>,
     pub(in crate::features::terminal) session_id: String,
     pub(in crate::features::terminal) input_version: u64,
     pub(in crate::features::terminal) sync_revision: u64,
@@ -288,12 +288,12 @@ mod tests {
         command_suggestion_state_changed, command_suggestion_step_selection,
         preserve_suggestion_selection,
     };
-    use nyaterm_core::command_suggestion_suppression::CommandSuggestionSuppression;
-    use nyaterm_core::completion::types::CompletionMode;
+    use zzclawterm_core::command_suggestion_suppression::CommandSuggestionSuppression;
+    use zzclawterm_core::completion::types::CompletionMode;
     fn open_suggestions_popup(session_id: &str) -> CommandSuggestionState {
         CommandSuggestionState {
             refreshing: false,
-            mode: nyaterm_core::completion::types::CompletionMode::History,
+            mode: zzclawterm_core::completion::types::CompletionMode::History,
             completion_revision: 0,
             scope: None,
             session_id: session_id.to_string(),
@@ -316,7 +316,7 @@ mod tests {
     fn command_suggestion_state_change_skips_identical_overlay() {
         let state = CommandSuggestionState {
             refreshing: false,
-            mode: nyaterm_core::completion::types::CompletionMode::History,
+            mode: zzclawterm_core::completion::types::CompletionMode::History,
             completion_revision: 0,
             scope: None,
             session_id: "session".to_string(),

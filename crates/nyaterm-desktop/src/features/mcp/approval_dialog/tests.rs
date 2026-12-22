@@ -7,9 +7,9 @@ use gpui::{
     AppContext as _, Context, Entity, IntoElement, Modifiers, MouseButton, Render, Subscription,
     TestAppContext, VisualTestContext, Window, div, point, prelude::*, px, size,
 };
-use nyaterm_core::{AiPermissionMode, CapabilityScope};
-use nyaterm_mcp_protocol::{RpcError, tool};
-use nyaterm_ui::{NyaDialogWindowExt as _, init_components, nya_root};
+use zzclawterm_core::{AiPermissionMode, CapabilityScope};
+use zzclawterm_mcp_protocol::{RpcError, tool};
+use zzclawterm_ui::{NyaDialogWindowExt as _, init_components, nya_root};
 use serde_json::{Value, json};
 use tokio::sync::oneshot;
 use tokio_util::sync::CancellationToken;
@@ -58,7 +58,7 @@ fn host<'a>(
 ) {
     cx.update(|cx| {
         init_components(cx);
-        cx.set_app_identity("dev.nyaterm.test", "NyaTerm Test");
+        cx.set_app_identity("dev.zzclawterm.test", "NyaTerm Test");
     });
     let app = app_with_visible_local_session(cx, path, "s");
     cx.update_entity(&app, |app, cx| app.sync_component_theme(cx));
@@ -172,7 +172,7 @@ fn current_id(app: &Entity<NyaTermApp>, cx: &mut VisualTestContext) -> Option<St
 
 #[test]
 fn mcp_approval_backdrop_escape_and_blur_preserve_the_request_and_block_lower_input() {
-    let directory = TestConfigDir::new("nyaterm-mcp-approval-dismissal");
+    let directory = TestConfigDir::new("zzclawterm-mcp-approval-dismissal");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, vcx, lower_presses) = host(&mut cx, directory.path());
@@ -214,7 +214,7 @@ fn mcp_approval_backdrop_escape_and_blur_preserve_the_request_and_block_lower_in
 
 #[test]
 fn mcp_approval_initial_keyboard_focus_denies_and_restores_the_previous_focus() {
-    let directory = TestConfigDir::new("nyaterm-mcp-approval-keyboard");
+    let directory = TestConfigDir::new("zzclawterm-mcp-approval-keyboard");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, vcx, _) = host(&mut cx, directory.path());
@@ -239,7 +239,7 @@ fn mcp_approval_initial_keyboard_focus_denies_and_restores_the_previous_focus() 
 
 #[test]
 fn mcp_approval_full_script_is_copyable_and_the_footer_stays_inside_a_small_viewport() {
-    let directory = TestConfigDir::new("nyaterm-mcp-approval-long-script");
+    let directory = TestConfigDir::new("zzclawterm-mcp-approval-long-script");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, vcx, _) = host(&mut cx, directory.path());
@@ -289,7 +289,7 @@ fn mcp_approval_full_script_is_copyable_and_the_footer_stays_inside_a_small_view
 
 #[test]
 fn mcp_approval_fifo_and_duplicate_callbacks_do_not_consume_the_next_request() {
-    let directory = TestConfigDir::new("nyaterm-mcp-approval-fifo");
+    let directory = TestConfigDir::new("zzclawterm-mcp-approval-fifo");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, vcx, _) = host(&mut cx, directory.path());
@@ -358,7 +358,7 @@ fn mcp_approval_fifo_and_duplicate_callbacks_do_not_consume_the_next_request() {
 #[test]
 fn mcp_approval_allow_buttons_dispatch_once_and_only_session_choice_adds_a_grant() {
     for (key, session_grant) in [("once", false), ("session", true)] {
-        let directory = TestConfigDir::new("nyaterm-mcp-approval-allow");
+        let directory = TestConfigDir::new("zzclawterm-mcp-approval-allow");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let (app, vcx, _) = host(&mut cx, directory.path());
@@ -428,7 +428,7 @@ fn mcp_approval_allow_buttons_dispatch_once_and_only_session_choice_adds_a_grant
 
 #[test]
 fn mcp_approval_expiration_under_another_dialog_does_not_close_that_dialog() {
-    let directory = TestConfigDir::new("nyaterm-mcp-approval-covered");
+    let directory = TestConfigDir::new("zzclawterm-mcp-approval-covered");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, vcx, _) = host(&mut cx, directory.path());
@@ -469,7 +469,7 @@ fn mcp_approval_expiration_under_another_dialog_does_not_close_that_dialog() {
 
 #[test]
 fn mcp_approval_waits_for_other_dialogs_and_survives_lock_without_a_decision() {
-    let directory = TestConfigDir::new("nyaterm-mcp-approval-lock");
+    let directory = TestConfigDir::new("zzclawterm-mcp-approval-lock");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, vcx, _) = host(&mut cx, directory.path());
@@ -509,7 +509,7 @@ fn mcp_approval_waits_for_other_dialogs_and_survives_lock_without_a_decision() {
 
 #[test]
 fn mcp_approval_waits_for_modal_children_and_withdraws_revoked_credentials() {
-    let directory = TestConfigDir::new("nyaterm-mcp-approval-revocation");
+    let directory = TestConfigDir::new("zzclawterm-mcp-approval-revocation");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, vcx, _) = host(&mut cx, directory.path());
@@ -557,7 +557,7 @@ fn mcp_approval_waits_for_modal_children_and_withdraws_revoked_credentials() {
 
 #[test]
 fn mcp_approval_cancelled_request_id_cannot_authorize_a_replacement_before_redraw() {
-    let directory = TestConfigDir::new("nyaterm-mcp-approval-reused-id");
+    let directory = TestConfigDir::new("zzclawterm-mcp-approval-reused-id");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, vcx, _) = host(&mut cx, directory.path());
@@ -599,11 +599,11 @@ fn mcp_approval_cancelled_request_id_cannot_authorize_a_replacement_before_redra
 
 #[test]
 fn background_mcp_approval_posts_a_single_use_actionable_system_notification() {
-    let directory = TestConfigDir::new("nyaterm-mcp-approval-notification");
+    let directory = TestConfigDir::new("zzclawterm-mcp-approval-notification");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, vcx, _) = host(&mut cx, directory.path());
-    vcx.update(|_, cx| cx.set_app_identity("dev.nyaterm.test", "NyaTerm Test"));
+    vcx.update(|_, cx| cx.set_app_identity("dev.zzclawterm.test", "NyaTerm Test"));
     let mut reply = queue(&app, vcx, "notify-one", "echo secret-fixture", true);
     vcx.update(|window, _| window.activate_window());
     draw(vcx);

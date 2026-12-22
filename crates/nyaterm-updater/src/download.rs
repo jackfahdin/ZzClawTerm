@@ -1,6 +1,6 @@
 use crate::error::{UpdateError, UpdatePackageProblem};
 use base64::{Engine as _, engine::general_purpose::STANDARD};
-use nyaterm_core::updater::{
+use zzclawterm_core::updater::{
     UpdateManifest, UpdatePackageKind, UpdateTarget, parse_current_version,
 };
 use std::io::{Read as _, Write as _};
@@ -16,7 +16,7 @@ pub struct InstallationTarget {
 }
 
 pub fn detect_installation(portable: bool) -> Option<InstallationTarget> {
-    if cfg!(debug_assertions) || nyaterm_core::packaging::updates_managed_externally() {
+    if cfg!(debug_assertions) || zzclawterm_core::packaging::updates_managed_externally() {
         return None;
     }
     let executable = std::env::current_exe().ok()?.canonicalize().ok()?;
@@ -57,7 +57,7 @@ fn supports_file_install(portable: bool) -> bool {
             return false;
         };
         return if portable {
-            directory.join("nyaterm-portable").is_file()
+            directory.join("zzclawterm-portable").is_file()
         } else {
             directory.join("Uninstall.exe").is_file()
         };
@@ -107,7 +107,7 @@ pub fn download_signed_update(
     mut progress: impl FnMut(u64, Option<u64>),
 ) -> Result<super::install::PreparedUpdate, UpdateError> {
     let version = parse_current_version(version)?;
-    if !nyaterm_core::app_identity::AppFlavor::current().accepts_update(&version) {
+    if !zzclawterm_core::app_identity::AppFlavor::current().accepts_update(&version) {
         return Err(UpdateError::package(
             UpdatePackageProblem::Rejected,
             "update belongs to a different application flavor",
@@ -120,7 +120,7 @@ pub fn download_signed_update(
         .timeout(std::time::Duration::from_secs(300))
         .build()
         .map_err(UpdateError::download)?;
-    let manifest_url = format!("https://downloads.nyaterm.app/releases/v{version}/latest.json");
+    let manifest_url = format!("https://downloads.zzclawterm.app/releases/v{version}/latest.json");
     let mut manifest_body = String::new();
     client
         .get(&manifest_url)

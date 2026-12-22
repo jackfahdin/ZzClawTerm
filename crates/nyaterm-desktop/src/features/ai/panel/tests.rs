@@ -21,11 +21,11 @@ use gpui::{
     AppContext as _, Bounds, Entity, InteractiveElement as _, IntoElement, ParentElement as _,
     Pixels, Render, Styled as _, TestAppContext, VisualTestContext, div, px,
 };
-use nyaterm_core::{
+use zzclawterm_core::{
     AgentCommandExecutionMode, AiAgentKind, AiCommandCard, AiMessage, AiMessageRole, AiMode,
     AiModelConfigItem, AiModelSource, AiProviderKind, AiSettings, AppRuntime, RuntimeMode,
 };
-use nyaterm_ui::NyaInputEvent;
+use zzclawterm_ui::NyaInputEvent;
 
 use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
 use crate::features::{NyaTermApp, runtime_jobs::AiChatJobOutput};
@@ -152,7 +152,7 @@ fn settings_paints(app: &Entity<NyaTermApp>, cx: &mut gpui::App) -> usize {
 
 #[test]
 fn detected_terminal_error_refreshes_ai_panel_only() {
-    let test_dir = TestConfigDir::new("nyaterm-ai-panel");
+    let test_dir = TestConfigDir::new("zzclawterm-ai-panel");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, vcx) = hosted(&mut cx, test_dir.path());
@@ -203,7 +203,7 @@ fn detected_terminal_error_refreshes_ai_panel_only() {
 
 #[test]
 fn repeated_ai_refresh_requests_coalesce() {
-    let test_dir = TestConfigDir::new("nyaterm-ai-panel");
+    let test_dir = TestConfigDir::new("zzclawterm-ai-panel");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, vcx) = hosted(&mut cx, test_dir.path());
@@ -258,7 +258,7 @@ fn repeated_ai_refresh_requests_coalesce() {
 
 #[test]
 fn ai_header_running_transition_notifies_root() {
-    let test_dir = TestConfigDir::new("nyaterm-ai-panel");
+    let test_dir = TestConfigDir::new("zzclawterm-ai-panel");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx, test_dir.path());
@@ -369,10 +369,10 @@ fn ai_header_running_transition_notifies_root() {
         );
         assert_eq!(model_after.model_label, "Model B");
 
-        app.ai.set_chat_run_mode(AiMode::Ask, AiAgentKind::Nyaterm);
+        app.ai.set_chat_run_mode(AiMode::Ask, AiAgentKind::ZzClawTerm);
         let ask = app.ai_header_presentation();
         app.ai
-            .set_chat_run_mode(AiMode::Agent, AiAgentKind::Nyaterm);
+            .set_chat_run_mode(AiMode::Agent, AiAgentKind::ZzClawTerm);
         let agent = app.ai_header_presentation();
         assert_ne!(ask.mode_label, agent.mode_label);
         assert!(agent.mode_label.contains("NyaTerm"));
@@ -387,7 +387,7 @@ fn ai_header_running_transition_notifies_root() {
 
 #[test]
 fn unrelated_app_notify_does_not_repaint_cached_ai_panel() {
-    let test_dir = TestConfigDir::new("nyaterm-ai-panel");
+    let test_dir = TestConfigDir::new("zzclawterm-ai-panel");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, vcx) = hosted(&mut cx, test_dir.path());
@@ -410,7 +410,7 @@ fn unrelated_app_notify_does_not_repaint_cached_ai_panel() {
 
 #[test]
 fn streaming_delta_repaints_ai_panel_without_repainting_sibling_panels() {
-    let test_dir = TestConfigDir::new("nyaterm-ai-panel");
+    let test_dir = TestConfigDir::new("zzclawterm-ai-panel");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, vcx) = hosted(&mut cx, test_dir.path());
@@ -454,7 +454,7 @@ fn streaming_delta_repaints_ai_panel_without_repainting_sibling_panels() {
 
 #[test]
 fn prompt_subscription_refreshes_snapshot_before_next_paint() {
-    let test_dir = TestConfigDir::new("nyaterm-ai-panel");
+    let test_dir = TestConfigDir::new("zzclawterm-ai-panel");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, vcx) = hosted(&mut cx, test_dir.path());
@@ -592,7 +592,7 @@ fn edit_panel_snapshot(
 
 #[test]
 fn narrow_ai_panel_centers_empty_state_and_keeps_compact_controls_inside_composer() {
-    let root = TestConfigDir::new("nyaterm-ai-compact");
+    let root = TestConfigDir::new("zzclawterm-ai-compact");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (_, vcx) = compact_host(&mut cx, root.path());
@@ -629,7 +629,7 @@ fn narrow_ai_panel_centers_empty_state_and_keeps_compact_controls_inside_compose
 
 #[test]
 fn ai_prompt_grows_with_its_lines_up_to_six_rows() {
-    let root = TestConfigDir::new("nyaterm-ai-prompt-grow");
+    let root = TestConfigDir::new("zzclawterm-ai-prompt-grow");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, vcx) = compact_host(&mut cx, root.path());
@@ -655,7 +655,7 @@ fn ai_prompt_grows_with_its_lines_up_to_six_rows() {
 
 #[test]
 fn ai_composer_min_height_raises_the_prompt_box() {
-    let root = TestConfigDir::new("nyaterm-ai-composer-floor");
+    let root = TestConfigDir::new("zzclawterm-ai-composer-floor");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, vcx) = compact_host(&mut cx, root.path());
@@ -681,13 +681,13 @@ fn assert_inside(outer: Bounds<Pixels>, inner: Bounds<Pixels>, what: &str) {
 
 #[test]
 fn narrowest_ai_panel_keeps_context_and_composer_controls_inside() {
-    let root = TestConfigDir::new("nyaterm-ai-309");
+    let root = TestConfigDir::new("zzclawterm-ai-309");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, vcx) = sized_host(&mut cx, root.path(), 309.);
     vcx.update(|_, cx| {
         app.update(cx, |app, cx| {
-            app.set_ai_run_mode(AiMode::Agent, AiAgentKind::Nyaterm, cx);
+            app.set_ai_run_mode(AiMode::Agent, AiAgentKind::ZzClawTerm, cx);
         });
     });
     compact_draw(&app, vcx);
@@ -713,13 +713,13 @@ fn narrowest_ai_panel_keeps_context_and_composer_controls_inside() {
 
 #[test]
 fn execution_mode_menu_opens_from_the_composer_inside_the_panel() {
-    let root = TestConfigDir::new("nyaterm-ai-exec-menu");
+    let root = TestConfigDir::new("zzclawterm-ai-exec-menu");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, vcx) = sized_host(&mut cx, root.path(), 309.);
     vcx.update(|_, cx| {
         app.update(cx, |app, cx| {
-            app.set_ai_run_mode(AiMode::Agent, AiAgentKind::Nyaterm, cx);
+            app.set_ai_run_mode(AiMode::Agent, AiAgentKind::ZzClawTerm, cx);
         });
     });
     compact_draw(&app, vcx);
@@ -746,7 +746,7 @@ fn execution_mode_menu_opens_from_the_composer_inside_the_panel() {
 
 #[test]
 fn ask_then_agent_restores_the_previous_agent_runtime() {
-    let root = TestConfigDir::new("nyaterm-ai-mode-memory");
+    let root = TestConfigDir::new("zzclawterm-ai-mode-memory");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, vcx) = compact_host(&mut cx, root.path());
@@ -788,7 +788,7 @@ fn ask_then_agent_restores_the_previous_agent_runtime() {
 
 #[test]
 fn enter_while_running_keeps_the_draft_and_starts_nothing() {
-    let root = TestConfigDir::new("nyaterm-ai-enter-running");
+    let root = TestConfigDir::new("zzclawterm-ai-enter-running");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, vcx) = compact_host(&mut cx, root.path());
@@ -830,7 +830,7 @@ fn enter_while_running_keeps_the_draft_and_starts_nothing() {
 
 #[test]
 fn mention_picker_reveals_keyboard_selection_beyond_eight_sessions() {
-    let root = TestConfigDir::new("nyaterm-ai-mentions");
+    let root = TestConfigDir::new("zzclawterm-ai-mentions");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, vcx) = compact_host(&mut cx, root.path());
@@ -878,7 +878,7 @@ fn transcript_message(index: usize) -> Arc<AiMessage> {
 
 #[test]
 fn growing_transcript_follows_bottom_but_preserves_a_readers_scroll_position() {
-    let root = TestConfigDir::new("nyaterm-ai-scroll");
+    let root = TestConfigDir::new("zzclawterm-ai-scroll");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, vcx) = compact_host(&mut cx, root.path());
@@ -911,7 +911,7 @@ fn growing_transcript_follows_bottom_but_preserves_a_readers_scroll_position() {
 
 #[test]
 fn prepending_history_preserves_the_visible_message_anchor() {
-    let root = TestConfigDir::new("nyaterm-ai-prepend");
+    let root = TestConfigDir::new("zzclawterm-ai-prepend");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, vcx) = compact_host(&mut cx, root.path());
@@ -934,7 +934,7 @@ fn prepending_history_preserves_the_visible_message_anchor() {
 
 #[test]
 fn streaming_remeasures_the_growing_row_and_preserves_a_readers_anchor() {
-    let root = TestConfigDir::new("nyaterm-ai-stream-measure");
+    let root = TestConfigDir::new("zzclawterm-ai-stream-measure");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, vcx) = compact_host(&mut cx, root.path());
@@ -984,7 +984,7 @@ fn streaming_remeasures_the_growing_row_and_preserves_a_readers_anchor() {
 
 #[test]
 fn switching_conversations_resumes_tail_following_even_with_the_same_message_ids() {
-    let root = TestConfigDir::new("nyaterm-ai-scroll-session");
+    let root = TestConfigDir::new("zzclawterm-ai-scroll-session");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, vcx) = compact_host(&mut cx, root.path());
@@ -1008,7 +1008,7 @@ fn chat_card(id: &str) -> AiCommandCard {
         title: "Inspect resources".into(),
         command: "echo fixture".into(),
         explanation: String::new(),
-        risk_level: Some(nyaterm_core::RiskLevel::Low),
+        risk_level: Some(zzclawterm_core::RiskLevel::Low),
         risk_reason: Some("Read only".into()),
         expected_effect: "Show resources".into(),
         rollback: None,
@@ -1041,7 +1041,7 @@ fn linked_command_step(status: AiAgentStepStatus) -> AiAgentStepPresentation {
 
 #[test]
 fn reasoning_only_rows_leave_steps_to_the_final_message() {
-    let root = TestConfigDir::new("nyaterm-ai-reasoning-row");
+    let root = TestConfigDir::new("zzclawterm-ai-reasoning-row");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, vcx) = compact_host(&mut cx, root.path());
@@ -1098,7 +1098,7 @@ fn reasoning_only_rows_leave_steps_to_the_final_message() {
 #[test]
 fn command_buttons_and_running_animation_match_execution_phase_in_a_narrow_panel() {
     use crate::features::ai::presentation::{AiAgentStepKind, AiCommandPhase};
-    let root = TestConfigDir::new("nyaterm-ai-command-controls");
+    let root = TestConfigDir::new("zzclawterm-ai-command-controls");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, vcx) = compact_host(&mut cx, root.path());
@@ -1164,7 +1164,7 @@ fn command_buttons_and_running_animation_match_execution_phase_in_a_narrow_panel
 
 #[test]
 fn reasoning_disclosure_accepts_keyboard_and_persists_when_body_text_starts() {
-    let root = TestConfigDir::new("nyaterm-ai-thought-keyboard");
+    let root = TestConfigDir::new("zzclawterm-ai-thought-keyboard");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, vcx) = compact_host(&mut cx, root.path());
@@ -1219,10 +1219,10 @@ fn reasoning_disclosure_accepts_keyboard_and_persists_when_body_text_starts() {
 
 #[test]
 fn native_plan_stays_in_request_history_but_questions_remain_visible_and_focused() {
-    use nyaterm_core::ai::harness::{
+    use zzclawterm_core::ai::harness::{
         AgentPlan, AgentPlanTask, AgentQuestion, AgentTaskStatus, AgentToolRegistry,
     };
-    let root = TestConfigDir::new("nyaterm-ai-native-disclosure");
+    let root = TestConfigDir::new("zzclawterm-ai-native-disclosure");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, vcx) = compact_host(&mut cx, root.path());
@@ -1316,7 +1316,7 @@ fn native_plan_stays_in_request_history_but_questions_remain_visible_and_focused
 
 #[test]
 fn execution_disclosures_accept_keyboard_and_mouse_without_following_a_long_script_to_the_end() {
-    let root = TestConfigDir::new("nyaterm-ai-execution-interaction");
+    let root = TestConfigDir::new("zzclawterm-ai-execution-interaction");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, vcx) = compact_host(&mut cx, root.path());
@@ -1444,7 +1444,7 @@ fn execution_disclosures_accept_keyboard_and_mouse_without_following_a_long_scri
 
 #[test]
 fn historic_steps_without_a_command_card_show_a_preview_inside_the_request() {
-    let root = TestConfigDir::new("nyaterm-ai-historic-command");
+    let root = TestConfigDir::new("zzclawterm-ai-historic-command");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, vcx) = compact_host(&mut cx, root.path());
@@ -1471,7 +1471,7 @@ fn historic_steps_without_a_command_card_show_a_preview_inside_the_request() {
 
 #[test]
 fn request_disclosure_keeps_the_user_and_final_answer_visible_and_hides_commands() {
-    let root = TestConfigDir::new("nyaterm-ai-request-disclosure");
+    let root = TestConfigDir::new("zzclawterm-ai-request-disclosure");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, vcx) = compact_host(&mut cx, root.path());
@@ -1554,10 +1554,10 @@ fn request_disclosure_keeps_the_user_and_final_answer_visible_and_hides_commands
 
 #[test]
 fn tool_preparation_updates_the_summary_without_a_duplicate_step_row() {
-    use nyaterm_ai_gpui::transcript::{AiActivityStatus, AiActivitySummary};
+    use zzclawterm_ai_gpui::transcript::{AiActivityStatus, AiActivitySummary};
 
     use crate::features::ai::presentation::{AiAgentStepKind, AiResponsePhase};
-    let root = TestConfigDir::new("nyaterm-ai-inline-progress");
+    let root = TestConfigDir::new("zzclawterm-ai-inline-progress");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, vcx) = compact_host(&mut cx, root.path());
@@ -1605,7 +1605,7 @@ fn tool_preparation_updates_the_summary_without_a_duplicate_step_row() {
 
 #[test]
 fn command_expansion_preserves_results_and_approval_shows_the_complete_script() {
-    let root = TestConfigDir::new("nyaterm-ai-script-expansion");
+    let root = TestConfigDir::new("zzclawterm-ai-script-expansion");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, vcx) = compact_host(&mut cx, root.path());
@@ -1685,14 +1685,14 @@ fn command_expansion_preserves_results_and_approval_shows_the_complete_script() 
 
 #[test]
 fn long_commands_and_collapsed_output_fit_light_and_dark_panel_layouts() {
-    let root = TestConfigDir::new("nyaterm-ai-command-themes");
+    let root = TestConfigDir::new("zzclawterm-ai-command-themes");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, vcx) = compact_host(&mut cx, root.path());
     for theme in ["github-dark", "solarized-light"] {
-        let palette = nyaterm_ui::theme_palette(theme);
+        let palette = zzclawterm_ui::theme_palette(theme);
         vcx.update(|_, cx| {
-            nyaterm_ui::apply_component_theme(palette, gpui::font("Arial"), px(12.), cx)
+            zzclawterm_ui::apply_component_theme(palette, gpui::font("Arial"), px(12.), cx)
         });
         edit_panel_snapshot(&app, vcx, |snapshot| {
             let mut card = chat_card("agent-fixture");
@@ -1748,15 +1748,15 @@ fn long_commands_and_collapsed_output_fit_light_and_dark_panel_layouts() {
 
 #[test]
 fn skill_picker_keeps_commands_and_task_snapshots_separate() {
-    use nyaterm_core::ai::skills::{Skill, SkillContext};
-    let test_dir = TestConfigDir::new("nyaterm-ai-skill-picker");
+    use zzclawterm_core::ai::skills::{Skill, SkillContext};
+    let test_dir = TestConfigDir::new("zzclawterm-ai-skill-picker");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, vcx) = hosted(&mut cx, test_dir.path());
     vcx.update(|_, cx| {
         app.update(cx, |app, cx| {
             app.ai
-                .set_chat_run_mode(AiMode::Agent, AiAgentKind::Nyaterm);
+                .set_chat_run_mode(AiMode::Agent, AiAgentKind::ZzClawTerm);
             let doc =
                 Skill::parse("---\nname: demo\ndescription: example\n---\nprocedure").unwrap();
             app.ai.skills.set_test_catalog(vec![doc]);
@@ -1783,14 +1783,14 @@ fn note_picker_filters_and_attaches_without_inserting_body_into_draft() {
     use crate::features::ai::state::references::note_query;
     assert!(note_query("url#fragment").is_none());
     assert!(note_query("# heading").is_none());
-    let test_dir = TestConfigDir::new("nyaterm-ai-note-picker");
+    let test_dir = TestConfigDir::new("zzclawterm-ai-note-picker");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, vcx) = hosted(&mut cx, test_dir.path());
     vcx.update(|_, cx| {
         app.update(cx, |app, cx| {
-            app.ai.set_chat_run_mode(AiMode::Ask, AiAgentKind::Nyaterm);
-            app.notes.upsert_note(nyaterm_core::NoteSummary {
+            app.ai.set_chat_run_mode(AiMode::Ask, AiAgentKind::ZzClawTerm);
+            app.notes.upsert_note(zzclawterm_core::NoteSummary {
                 id: "doc".into(),
                 title: "Example".into(),
                 parent_id: None,

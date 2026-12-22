@@ -2,9 +2,9 @@
 use super::helper_resolver::resolve_mcp_helper;
 use crate::thread_owner::spawn_joinable;
 use futures::channel::mpsc::{UnboundedReceiver, UnboundedSender, unbounded};
-use nyaterm_agent_client::acp::{AgentError, AgentEvent, AgentOperation};
-use nyaterm_core::ai::external_agents::ExternalAgentProfile;
-use nyaterm_store::StoreBlockingClient;
+use zzclawterm_agent_client::acp::{AgentError, AgentEvent, AgentOperation};
+use zzclawterm_core::ai::external_agents::ExternalAgentProfile;
+use zzclawterm_store::StoreBlockingClient;
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -141,7 +141,7 @@ impl AgentManagementState {
         if self.commands.is_none() {
             let (tx, rx) = mpsc::sync_channel(1);
             let (events, incoming) = unbounded();
-            match spawn_joinable("nyaterm-acp-settings", move || {
+            match spawn_joinable("zzclawterm-acp-settings", move || {
                 run_worker(rx, events, store)
             }) {
                 Ok(worker) => {
@@ -245,7 +245,7 @@ fn inspect(
         }
         Ok(())
     };
-    let result = nyaterm_agent_client::acp::run(
+    let result = zzclawterm_agent_client::acp::run(
         &profile,
         operation,
         None,
@@ -256,7 +256,7 @@ fn inspect(
         &mut || {},
     );
     let result = if result.is_ok() && refresh {
-        nyaterm_agent_client::acp::run(
+        zzclawterm_agent_client::acp::run(
             &profile,
             AgentOperation::Inspect,
             None,

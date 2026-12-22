@@ -137,7 +137,7 @@ impl NyaTermApp {
                         this.notify_operation_at(
                             origin_window,
                             "security-delete",
-                            nyaterm_ui::notification::NyaNotificationKind::Success,
+                            zzclawterm_ui::notification::NyaNotificationKind::Success,
                             t!("common.deletingSuccess").to_string(),
                             cx,
                         );
@@ -147,7 +147,7 @@ impl NyaTermApp {
                         this.notify_operation_at(
                             origin_window,
                             "security-delete",
-                            nyaterm_ui::notification::NyaNotificationKind::Error,
+                            zzclawterm_ui::notification::NyaNotificationKind::Error,
                             t!("common.operationFailed").to_string(),
                             cx,
                         );

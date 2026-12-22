@@ -6,8 +6,8 @@ use crate::features::test_support::{app_with_visible_local_session, editor_docum
 use crate::models::{SessionLaunchConfig, WorkspaceTabId};
 use crate::test_support::{TestAppCleanup, TestConfigDir};
 use gpui::{AppContext as _, Entity, TestAppContext};
-use nyaterm_core::QuickCommand;
-use nyaterm_transport::{SessionManager, TelnetSessionConfig};
+use zzclawterm_core::QuickCommand;
+use zzclawterm_transport::{SessionManager, TelnetSessionConfig};
 use std::io::Read;
 use std::net::{TcpListener, TcpStream};
 use std::sync::Arc;
@@ -88,12 +88,12 @@ fn staged_delivery_keeps_the_single_session_wording() {
 fn segmented_plan_splits_lines_and_applies_interval_only_between_units() {
     let chunks = super::plan_segmented_quick_command(
         "one\n\n三\n",
-        nyaterm_core::QuickCommandSegmentedSend {
-            mode: nyaterm_core::QuickCommandSegmentedSendMode::Line,
+        zzclawterm_core::QuickCommandSegmentedSend {
+            mode: zzclawterm_core::QuickCommandSegmentedSendMode::Line,
             interval_ms: 250,
             ..Default::default()
         },
-        Some(nyaterm_transport::SessionKind::Ssh),
+        Some(zzclawterm_transport::SessionKind::Ssh),
         false,
     )
     .unwrap();
@@ -116,12 +116,12 @@ fn segmented_plan_splits_lines_and_applies_interval_only_between_units() {
 fn segmented_plan_preserves_unicode_and_interprets_script_pauses_by_character() {
     let chunks = super::plan_segmented_quick_command(
         "中a\\pnext\n",
-        nyaterm_core::QuickCommandSegmentedSend {
-            mode: nyaterm_core::QuickCommandSegmentedSendMode::Character,
+        zzclawterm_core::QuickCommandSegmentedSend {
+            mode: zzclawterm_core::QuickCommandSegmentedSendMode::Character,
             interval_ms: 20,
             ..Default::default()
         },
-        Some(nyaterm_transport::SessionKind::Telnet),
+        Some(zzclawterm_transport::SessionKind::Telnet),
         false,
     )
     .unwrap();
@@ -155,7 +155,7 @@ impl WireFixture {
     }
 
     fn with_carrier(count: usize, raw_tcp: bool, serial_receiver: bool) -> Self {
-        let root = TestConfigDir::new("nyaterm-staged-quick-command");
+        let root = TestConfigDir::new("zzclawterm-staged-quick-command");
         let mut cx = TestAppContext::single();
         let cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "fixture");
@@ -173,9 +173,9 @@ impl WireFixture {
                     send_naws: false,
                     send_sga: false,
                     enter_mode: if !raw_tcp || (serial_receiver && index == 1) {
-                        nyaterm_transport::TelnetEnterMode::Crlf
+                        zzclawterm_transport::TelnetEnterMode::Crlf
                     } else {
-                        nyaterm_transport::TelnetEnterMode::Cr
+                        zzclawterm_transport::TelnetEnterMode::Cr
                     },
                     ..TelnetSessionConfig::default()
                 };
@@ -184,7 +184,7 @@ impl WireFixture {
                 // Raw TCP is an observable carrier; model the Telnet shell whose
                 // submit rules these tests exercise, independently of the carrier.
                 metadata.launch_config = if serial_receiver && index == 1 {
-                    SessionLaunchConfig::Serial(nyaterm_transport::SerialSessionConfig::default())
+                    SessionLaunchConfig::Serial(zzclawterm_transport::SerialSessionConfig::default())
                 } else {
                     SessionLaunchConfig::Telnet(TelnetSessionConfig {
                         raw_tcp: false,
@@ -374,7 +374,7 @@ impl WireFixture {
             let document = editor_document(
                 &self.ids[0],
                 "/test.txt",
-                nyaterm_core::InternalEditorDisplay::Workspace,
+                zzclawterm_core::InternalEditorDisplay::Workspace,
             );
             let id = document.id.clone();
             app.transfer.open_editor_tab(document);
@@ -389,9 +389,9 @@ impl WireFixture {
             app.open_file_manager_tab(
                 Some(FileManagerSeed {
                     left: PaneEndpoint::Local,
-                    left_path: Some(nyaterm_files::sftp::RemoteFilePath::new(path.clone())),
+                    left_path: Some(zzclawterm_files::sftp::RemoteFilePath::new(path.clone())),
                     right: PaneEndpoint::Local,
-                    right_path: Some(nyaterm_files::sftp::RemoteFilePath::new(path)),
+                    right_path: Some(zzclawterm_files::sftp::RemoteFilePath::new(path)),
                 }),
                 cx,
             );
@@ -520,8 +520,8 @@ fn segmented_lines_preserve_variable_paths_and_reach_all_targets_with_intervals(
     fixture.cx.update_entity(&fixture.app, |app, cx| {
         let mut command = command_with_execution_mode(Some("append"));
         command.command = "cd {{path}}\nnext".into();
-        command.segmented_send = Some(nyaterm_core::QuickCommandSegmentedSend {
-            mode: nyaterm_core::QuickCommandSegmentedSendMode::Line,
+        command.segmented_send = Some(zzclawterm_core::QuickCommandSegmentedSend {
+            mode: zzclawterm_core::QuickCommandSegmentedSendMode::Line,
             interval_ms: 1_000,
             ..Default::default()
         });
@@ -550,8 +550,8 @@ fn segmented_raw_characters_preserve_unicode_and_pause_escape_literally() {
         let mut command = command_with_execution_mode(Some("append"));
         command.command = "中\\p".into();
         command.raw_send = Some(true);
-        command.segmented_send = Some(nyaterm_core::QuickCommandSegmentedSend {
-            mode: nyaterm_core::QuickCommandSegmentedSendMode::Character,
+        command.segmented_send = Some(zzclawterm_core::QuickCommandSegmentedSend {
+            mode: zzclawterm_core::QuickCommandSegmentedSendMode::Character,
             interval_ms: 1_000,
             ..Default::default()
         });
@@ -572,12 +572,12 @@ fn segmented_raw_characters_preserve_unicode_and_pause_escape_literally() {
 fn segmented_literal_plan_preserves_actual_line_feed_by_character() {
     let chunks = super::plan_segmented_quick_command(
         "a\nb",
-        nyaterm_core::QuickCommandSegmentedSend {
-            mode: nyaterm_core::QuickCommandSegmentedSendMode::Character,
+        zzclawterm_core::QuickCommandSegmentedSend {
+            mode: zzclawterm_core::QuickCommandSegmentedSendMode::Character,
             interval_ms: 20,
             ..Default::default()
         },
-        Some(nyaterm_transport::SessionKind::Ssh),
+        Some(zzclawterm_transport::SessionKind::Ssh),
         true,
     )
     .unwrap();
@@ -596,8 +596,8 @@ fn segmented_lines_stop_after_competing_terminal_input() {
     fixture.cx.update_entity(&fixture.app, |app, cx| {
         let mut command = command_with_execution_mode(Some("append"));
         command.command = "one\ntwo\nthree".into();
-        command.segmented_send = Some(nyaterm_core::QuickCommandSegmentedSend {
-            mode: nyaterm_core::QuickCommandSegmentedSendMode::Line,
+        command.segmented_send = Some(zzclawterm_core::QuickCommandSegmentedSend {
+            mode: zzclawterm_core::QuickCommandSegmentedSendMode::Line,
             interval_ms: 1_000,
             ..Default::default()
         });
@@ -945,7 +945,7 @@ fn helper_backed_and_disconnected_sessions_are_never_terminal_sync_targets() {
             .metadata_mut(&fixture.ids[1])
             .unwrap()
             .launch_config = SessionLaunchConfig::Rdp(
-            nyaterm_remote_desktop::RdpSessionConfig {
+            zzclawterm_remote_desktop::RdpSessionConfig {
                 relay: None,
                 backend: Default::default(),
                 windows_authentication: None,
@@ -968,7 +968,7 @@ fn helper_backed_and_disconnected_sessions_are_never_terminal_sync_targets() {
         app.session
             .metadata_mut(&fixture.ids[2])
             .unwrap()
-            .launch_config = SessionLaunchConfig::Vnc(nyaterm_remote_desktop::VncSessionConfig {
+            .launch_config = SessionLaunchConfig::Vnc(zzclawterm_remote_desktop::VncSessionConfig {
             relay: None,
             username: String::new(),
             name: "VNC".into(),
@@ -1000,7 +1000,7 @@ fn segmented_raw_lines_keep_mixed_endings_and_do_not_submit_the_final_line() {
         let mut command = command_with_execution_mode(Some("append"));
         command.command = "first\r\nsecond\nlast".into();
         command.raw_send = Some(true);
-        command.segmented_send = Some(nyaterm_core::QuickCommandSegmentedSend {
+        command.segmented_send = Some(zzclawterm_core::QuickCommandSegmentedSend {
             interval_ms: 0,
             ..Default::default()
         });
@@ -1019,8 +1019,8 @@ fn zero_interval_long_script_yields_before_completion_and_stops_on_competing_inp
         let mut command = command_with_execution_mode(Some("append"));
         command.command = "x".repeat(100_000);
         command.raw_send = Some(true);
-        command.segmented_send = Some(nyaterm_core::QuickCommandSegmentedSend {
-            mode: nyaterm_core::QuickCommandSegmentedSendMode::Character,
+        command.segmented_send = Some(zzclawterm_core::QuickCommandSegmentedSend {
+            mode: zzclawterm_core::QuickCommandSegmentedSendMode::Character,
             interval_ms: 0,
             ..Default::default()
         });
@@ -1049,7 +1049,7 @@ fn explicit_stop_wakes_the_maximum_interval_without_advancing_the_clock() {
     fixture.cx.update_entity(&fixture.app, |app, cx| {
         let mut command = command_with_execution_mode(Some("append"));
         command.command = "one\ntwo".into();
-        command.segmented_send = Some(nyaterm_core::QuickCommandSegmentedSend {
+        command.segmented_send = Some(zzclawterm_core::QuickCommandSegmentedSend {
             interval_ms: u64::MAX,
             ..Default::default()
         });
@@ -1073,7 +1073,7 @@ fn explicit_stop_wakes_the_maximum_interval_without_advancing_the_clock() {
 
 #[test]
 fn segmented_targets_apply_each_protocol_line_ending() {
-    let send = nyaterm_core::QuickCommandSegmentedSend::default();
+    let send = zzclawterm_core::QuickCommandSegmentedSend::default();
     let bytes = |kind| {
         super::plan_segmented_quick_command("AT\nATI", send.clone(), Some(kind), false)
             .unwrap()
@@ -1081,9 +1081,9 @@ fn segmented_targets_apply_each_protocol_line_ending() {
             .flat_map(|chunk| chunk.bytes)
             .collect::<Vec<_>>()
     };
-    assert_eq!(bytes(nyaterm_transport::SessionKind::Ssh), b"AT\rATI\r");
+    assert_eq!(bytes(zzclawterm_transport::SessionKind::Ssh), b"AT\rATI\r");
     assert_eq!(
-        bytes(nyaterm_transport::SessionKind::Serial),
+        bytes(zzclawterm_transport::SessionKind::Serial),
         b"AT\r\nATI\r\n"
     );
 }
@@ -1110,7 +1110,7 @@ fn command_send_maximum_repeat_interval_stays_pending_and_stops_immediately() {
             .apply_control_input(SendCommandControlFocus::Count, "2".into());
         app.send_command.apply_control_input(
             SendCommandControlFocus::Interval,
-            nyaterm_core::send_command::format_interval_ms(u64::MAX),
+            zzclawterm_core::send_command::format_interval_ms(u64::MAX),
         );
         app.send_bottom_command(false, cx);
     });
@@ -1190,7 +1190,7 @@ fn command_send_selected_targets_ignore_sync_receive_and_stay_pinned_across_roun
     fixture.cx.update_entity(&fixture.app, |app, cx| {
         let mut selection = SendCommandSelection::default();
         for id in &ids[1..] {
-            selection.toggle(id.clone(), nyaterm_transport::SessionKind::Telnet);
+            selection.toggle(id.clone(), zzclawterm_transport::SessionKind::Telnet);
             app.sync_input.set_session_receives_input(id, false);
         }
         app.sync_input.toggle_broadcast_to_all();
@@ -1212,7 +1212,7 @@ fn command_send_selected_targets_ignore_sync_receive_and_stay_pinned_across_roun
         // UI mutations cannot replace an in-flight selection.
         app.set_send_command_target(SendCommandTarget::Current, cx);
         app.send_command
-            .toggle_target_session(ids[1].clone(), nyaterm_transport::SessionKind::Telnet);
+            .toggle_target_session(ids[1].clone(), zzclawterm_transport::SessionKind::Telnet);
         assert_eq!(app.send_command_target_session_ids(), ids[1..]);
     });
     fixture.advance();
@@ -1229,8 +1229,8 @@ fn command_send_selection_filters_stale_targets_without_falling_back_to_current(
     let ids = fixture.ids.clone();
     fixture.cx.update_entity(&fixture.app, |app, cx| {
         let mut selection = SendCommandSelection::default();
-        selection.toggle("closed-session".into(), nyaterm_transport::SessionKind::Ssh);
-        selection.toggle(ids[1].clone(), nyaterm_transport::SessionKind::Telnet);
+        selection.toggle("closed-session".into(), zzclawterm_transport::SessionKind::Ssh);
+        selection.toggle(ids[1].clone(), zzclawterm_transport::SessionKind::Telnet);
         app.set_send_command_target(SendCommandTarget::Sessions(selection), cx);
         app.send_command.apply_draft("only-live".into());
         assert_eq!(app.send_command_target_session_ids(), [ids[1].clone()]);
@@ -1253,13 +1253,13 @@ fn command_send_selection_filters_stale_targets_without_falling_back_to_current(
 #[test]
 fn command_send_selection_excludes_sftp_only_and_moved_sessions() {
     use crate::send_command::{SendCommandSelection, SendCommandTarget};
-    use nyaterm_core::models::ssh_runtime::SshRuntimeMode;
+    use zzclawterm_core::models::ssh_runtime::SshRuntimeMode;
     let mut fixture = WireFixture::new(2);
     let ids = fixture.ids.clone();
     fixture.cx.update_entity(&fixture.app, |app, cx| {
         let mut selection = SendCommandSelection::default();
         for id in &ids {
-            selection.toggle(id.clone(), nyaterm_transport::SessionKind::Telnet);
+            selection.toggle(id.clone(), zzclawterm_transport::SessionKind::Telnet);
         }
         app.set_send_command_target(SendCommandTarget::Sessions(selection), cx);
         app.session
@@ -1284,7 +1284,7 @@ fn command_send_disconnected_selected_target_does_not_rejoin_later_rounds() {
     fixture.cx.update_entity(&fixture.app, |app, cx| {
         let mut selection = SendCommandSelection::default();
         for id in &ids {
-            selection.toggle(id.clone(), nyaterm_transport::SessionKind::Telnet);
+            selection.toggle(id.clone(), zzclawterm_transport::SessionKind::Telnet);
         }
         app.set_send_command_target(SendCommandTarget::Sessions(selection), cx);
         app.send_command.apply_draft("round".into());
@@ -1320,7 +1320,7 @@ fn command_send_serial_selection_keeps_serial_presentation_after_focus_changes()
     let ids = fixture.ids.clone();
     fixture.cx.update_entity(&fixture.app, |app, cx| {
         let mut selection = SendCommandSelection::default();
-        selection.toggle(ids[1].clone(), nyaterm_transport::SessionKind::Serial);
+        selection.toggle(ids[1].clone(), zzclawterm_transport::SessionKind::Serial);
         app.set_send_command_target(SendCommandTarget::Sessions(selection), cx);
         app.session.select_active_session(&ids[0]);
         assert!(app.send_command_has_configurable_line_ending());
@@ -1343,7 +1343,7 @@ fn command_send_selected_hex_preserves_bytes_and_stops_on_lock_or_cancel() {
         let id = fixture.ids[1].clone();
         fixture.cx.update_entity(&fixture.app, |app, cx| {
             let mut selection = SendCommandSelection::default();
-            selection.toggle(id.clone(), nyaterm_transport::SessionKind::Telnet);
+            selection.toggle(id.clone(), zzclawterm_transport::SessionKind::Telnet);
             app.set_send_command_target(SendCommandTarget::Sessions(selection), cx);
             app.send_command.set_data_type(SendCommandDataType::Hex);
             app.send_command
@@ -1379,7 +1379,7 @@ fn mixed_protocol_broadcast_plans_each_target_independently() {
     fixture.cx.update_entity(&fixture.app, |app, cx| {
         let mut command = command_with_execution_mode(Some("append"));
         command.command = "AT\nATI".into();
-        command.segmented_send = Some(nyaterm_core::QuickCommandSegmentedSend {
+        command.segmented_send = Some(zzclawterm_core::QuickCommandSegmentedSend {
             interval_ms: 0,
             ..Default::default()
         });
@@ -1399,7 +1399,7 @@ fn segmented_literal_line_feed_bypasses_real_telnet_enter_rewriting() {
         let mut command = command_with_execution_mode(Some("append"));
         command.command = "a\nb".into();
         command.raw_send = Some(true);
-        command.segmented_send = Some(nyaterm_core::QuickCommandSegmentedSend {
+        command.segmented_send = Some(zzclawterm_core::QuickCommandSegmentedSend {
             interval_ms: 0,
             ..Default::default()
         });
@@ -1416,7 +1416,7 @@ fn command_send_mixed_targets_keep_per_target_encoding_line_endings_and_hex() {
     use crate::send_command::{
         SendCommandControlFocus, SendCommandDataType, SendCommandSelection, SendCommandTarget,
     };
-    use nyaterm_transport::SessionKind;
+    use zzclawterm_transport::SessionKind;
     let mut fixture = WireFixture::with_carrier(2, true, true);
     let ids = fixture.ids.clone();
     fixture.cx.update_entity(&fixture.app, |app, cx| {
@@ -1674,7 +1674,7 @@ fn assert_concurrent_overlapping_targets_stop_only_the_selected_run(payload_len:
             for target in targets {
                 app.send_command.toggle_target_session(
                     ids[target].clone(),
-                    nyaterm_transport::SessionKind::RawTcp,
+                    zzclawterm_transport::SessionKind::RawTcp,
                 );
             }
             app.send_command

@@ -131,7 +131,7 @@ mod tests {
     /// schedule -- a 500ms tick, say -- fails one of these two.
     #[test]
     fn the_caret_toggles_exactly_one_interval_apart() {
-        let root = TestConfigDir::new("nyaterm-cursor-blink");
+        let root = TestConfigDir::new("zzclawterm-cursor-blink");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_blinking_caret(&mut cx, &root);
@@ -172,7 +172,7 @@ mod tests {
     /// can only be the clock re-arming itself.
     #[test]
     fn the_clock_keeps_its_own_cadence_with_no_runtime_tick() {
-        let root = TestConfigDir::new("nyaterm-cursor-blink");
+        let root = TestConfigDir::new("zzclawterm-cursor-blink");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_blinking_caret(&mut cx, &root);
@@ -190,7 +190,7 @@ mod tests {
     /// Turning the setting off leaves the caret visible rather than stranded hidden.
     #[test]
     fn the_clock_stops_and_leaves_the_caret_visible() {
-        let root = TestConfigDir::new("nyaterm-cursor-blink");
+        let root = TestConfigDir::new("zzclawterm-cursor-blink");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_blinking_caret(&mut cx, &root);
@@ -223,7 +223,7 @@ mod tests {
 
     #[test]
     fn resetting_cursor_blink_phase_makes_hidden_caret_visible() {
-        let root = TestConfigDir::new("nyaterm-cursor-blink");
+        let root = TestConfigDir::new("zzclawterm-cursor-blink");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_blinking_caret(&mut cx, &root);

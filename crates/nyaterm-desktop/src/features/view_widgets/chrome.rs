@@ -9,7 +9,7 @@ use crate::window_chrome::WindowChrome;
 
 pub(in crate::features) fn logo_mark(
     palette: ThemePalette,
-    color: &nyaterm_core::themes::appearance::AppIconColor,
+    color: &zzclawterm_core::themes::appearance::AppIconColor,
 ) -> impl IntoElement + use<> {
     div()
         .size(px(22.))
@@ -17,10 +17,10 @@ pub(in crate::features) fn logo_mark(
         .flex()
         .items_center()
         .justify_center()
-        .child(nyaterm_ui::icons::nyaterm_app_icon(palette, color, 22.))
+        .child(zzclawterm_ui::icons::zzclawterm_app_icon(palette, color, 22.))
 }
 
-pub(in crate::features) use nyaterm_ui::resize_handle::{
+pub(in crate::features) use zzclawterm_ui::resize_handle::{
     horizontal_resize_handle_borderless, horizontal_resize_handle_visual,
     vertical_resize_handle_visual,
 };
@@ -43,7 +43,7 @@ fn window_control_button_with_area(
     native_control: bool,
     on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
 ) -> impl IntoElement {
-    nyaterm_ui::window_chrome::window_control_button(
+    zzclawterm_ui::window_chrome::window_control_button(
         palette,
         id,
         icon_path,
@@ -74,7 +74,7 @@ fn toggle_child_window_zoom(window: &mut Window, _cx: &mut App) {
     window.zoom_window();
 }
 
-pub(in crate::features) use nyaterm_ui::overlay::{
+pub(in crate::features) use zzclawterm_ui::overlay::{
     APP_OVERLAY_PRIORITY, bounded_dialog_width, dialog_action_button, full_window_input_layer,
     full_window_overlay_layer, modal_dialog_shell, modal_overlay_layer, passive_overlay_layer,
     regional_overlay_layer, selectable_overlay_layer,
@@ -96,11 +96,11 @@ pub(in crate::features) fn child_window_header(
     on_close: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
 ) -> AnyElement {
     let policy = WindowChrome::child(window, chrome == ChildWindowChrome::Sheet);
-    nyaterm_ui::window_chrome::child_window_header(
+    zzclawterm_ui::window_chrome::child_window_header(
         palette,
         title,
         icon_path,
-        nyaterm_ui::window_chrome::ChildWindowPresentation {
+        zzclawterm_ui::window_chrome::ChildWindowPresentation {
             show_child_header: policy.show_child_header,
             minimize: policy.minimize,
             maximize: policy.maximize,
@@ -111,7 +111,7 @@ pub(in crate::features) fn child_window_header(
         },
         window,
         cx,
-        nyaterm_ui::window_chrome::ChildWindowActions {
+        zzclawterm_ui::window_chrome::ChildWindowActions {
             on_close,
             on_zoom: toggle_child_window_zoom,
         },

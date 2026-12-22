@@ -47,7 +47,7 @@ impl Render for DockerHeaderFixture {
 
 #[test]
 fn docker_header_menu_escapes_header_clip_and_receives_clicks_above_panel_body() {
-    let root = TestConfigDir::new("nyaterm-docker-header-menu");
+    let root = TestConfigDir::new("zzclawterm-docker-header-menu");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "docker-menu");
@@ -60,7 +60,7 @@ fn docker_header_menu_escapes_header_clip_and_receives_clicks_above_panel_body()
         background_presses: 0,
     });
     let (_, cx) =
-        cx.add_window_view(|window, cx| nyaterm_ui::nya_root(fixture.clone(), window, cx));
+        cx.add_window_view(|window, cx| zzclawterm_ui::nya_root(fixture.clone(), window, cx));
     cx.run_until_parked();
     cx.update(|window, cx| _ = window.draw(cx));
 

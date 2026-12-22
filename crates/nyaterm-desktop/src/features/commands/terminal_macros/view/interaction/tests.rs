@@ -1,4 +1,4 @@
-use nyaterm_core::terminal_macro::{MacroStep, MacroTextMode, TerminalMacro};
+use zzclawterm_core::terminal_macro::{MacroStep, MacroTextMode, TerminalMacro};
 
 use crate::features::commands::terminal_macros::MacroEditor;
 
@@ -32,7 +32,7 @@ fn applying_an_edited_step_updates_the_document_without_losing_other_steps() {
     let mut editor = saved_editor(MacroStep::Delay { milliseconds: 1000 });
     editor.document.steps.push(
         MacroStep::SendText {
-            text_mode: nyaterm_core::terminal_macro::MacroTextMode::Template,
+            text_mode: zzclawterm_core::terminal_macro::MacroTextMode::Template,
             text: "uptime".into(),
             enter: true,
         }

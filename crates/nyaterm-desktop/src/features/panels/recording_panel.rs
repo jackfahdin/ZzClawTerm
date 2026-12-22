@@ -6,9 +6,9 @@ use gpui::{
     AnyElement, App, ClickEvent, Context, FontWeight, IntoElement, KeyDownEvent, SharedString,
     Window, div, list, prelude::*, px, rgb, rgba, svg,
 };
-use nyaterm_recording::recording::{RecordingMode, RecordingStatus, RecordingStatusState};
-use nyaterm_transport::SessionInfo;
-use nyaterm_ui::{NyaDropdownMenu, NyaMenuItem, NyaScrollable, NyaSearchInput};
+use zzclawterm_recording::recording::{RecordingMode, RecordingStatus, RecordingStatusState};
+use zzclawterm_transport::SessionInfo;
+use zzclawterm_ui::{NyaDropdownMenu, NyaMenuItem, NyaScrollable, NyaSearchInput};
 use rust_i18n::t;
 use std::sync::Arc;
 use std::time::Instant;
@@ -302,7 +302,7 @@ impl NyaTermApp {
                     }))
                     .when(is_recording, |this| {
                         this.tooltip(move |window, cx| {
-                            nyaterm_ui::NyaTooltip::new(status_label.clone()).build(window, cx)
+                            zzclawterm_ui::NyaTooltip::new(status_label.clone()).build(window, cx)
                         })
                     }),
             )
@@ -329,7 +329,7 @@ impl NyaTermApp {
                                     palette.text,
                                 )
                                 .flex_1()
-                                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                 .font_weight(FontWeight(600.)),
                             )
                             .child(
@@ -338,7 +338,7 @@ impl NyaTermApp {
                                     .px_1()
                                     .rounded_sm()
                                     .bg(rgb(palette.hover))
-                                    .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                                    .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                                     .text_color(rgb(palette.text_muted))
                                     .child(session_kind_label(session.kind).to_ascii_uppercase()),
                             ),
@@ -533,16 +533,16 @@ fn recording_text_line(id: String, text: String, color: u32) -> gpui::Stateful<g
         .debug_selector(move || id.clone())
         .w_full()
         .min_w_0()
-        .h(nyaterm_ui::typography::UI_MICRO_LINE)
+        .h(zzclawterm_ui::typography::UI_MICRO_LINE)
         .flex_none()
-        .line_height(nyaterm_ui::typography::UI_MICRO_LINE)
-        .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+        .line_height(zzclawterm_ui::typography::UI_MICRO_LINE)
+        .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
         .text_color(rgb(color))
         .truncate()
         .child(recording_single_line(&text))
         .when(!text.is_empty(), |this| {
             this.tooltip(move |window, cx| {
-                nyaterm_ui::NyaTooltip::new(text.clone()).build(window, cx)
+                zzclawterm_ui::NyaTooltip::new(text.clone()).build(window, cx)
             })
         })
 }
@@ -583,7 +583,7 @@ fn recording_action_svg_button(
                 .path(icon_path)
                 .text_color(color),
         )
-        .tooltip(move |window, cx| nyaterm_ui::NyaTooltip::new(tooltip.clone()).build(window, cx))
+        .tooltip(move |window, cx| zzclawterm_ui::NyaTooltip::new(tooltip.clone()).build(window, cx))
         .on_click(move |event, window, cx| {
             if enabled {
                 on_click(event, window, cx);
@@ -594,7 +594,7 @@ fn recording_action_svg_button(
 #[cfg(test)]
 mod tests {
     use super::{recording_session_matches_query, session_panel_count_label};
-    use nyaterm_transport::{SessionInfo, SessionKind};
+    use zzclawterm_transport::{SessionInfo, SessionKind};
 
     fn session() -> SessionInfo {
         SessionInfo {

@@ -49,7 +49,7 @@ pub struct ModeControls {
 }
 
 impl ModeControls {
-    pub fn fit(available: Pixels, metrics: nyaterm_ui::sizing::UiMetrics, label: Pixels) -> Self {
+    pub fn fit(available: Pixels, metrics: zzclawterm_ui::sizing::UiMetrics, label: Pixels) -> Self {
         // Reserve room for both compact labels. The mode group alone can
         // shrink further if a scaled or translated permission needs it.
         let tabs = px(metrics.scale_px(112.));
@@ -88,13 +88,13 @@ impl AiComposerLayout {
     }
 
     pub fn limits(self, single_row: Pixels) -> Option<AiComposerLimits> {
-        self.limits_with_metrics(single_row, nyaterm_ui::sizing::UiMetrics::default())
+        self.limits_with_metrics(single_row, zzclawterm_ui::sizing::UiMetrics::default())
     }
 
     pub fn limits_with_metrics(
         self,
         single_row: Pixels,
-        metrics: nyaterm_ui::sizing::UiMetrics,
+        metrics: zzclawterm_ui::sizing::UiMetrics,
     ) -> Option<AiComposerLimits> {
         if self.panel_height <= px(0.) || self.toolbar.is_none() {
             return None;
@@ -152,7 +152,7 @@ mod tests {
     use gpui::px;
 
     use super::{AiPanelLayout, ModeControls};
-    use nyaterm_ui::sizing::UiMetrics;
+    use zzclawterm_ui::sizing::UiMetrics;
 
     #[test]
     fn mode_row_collapses_runtime_before_shortening_permission() {

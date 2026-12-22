@@ -311,7 +311,7 @@ pub(crate) fn expanded_chords(
     }
 }
 
-use nyaterm_core::{QuickCommand, terminal_macro::MacroCatalog};
+use zzclawterm_core::{QuickCommand, terminal_macro::MacroCatalog};
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum CommandShortcutTarget {
     QuickCommand(String),

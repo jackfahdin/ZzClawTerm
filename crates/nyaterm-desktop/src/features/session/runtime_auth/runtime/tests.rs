@@ -2,15 +2,15 @@ use std::sync::Arc;
 
 use gpui::AppContext as _;
 
-use nyaterm_core::test_support::TestTempDir;
-use nyaterm_core::{SavedConnection, SavedPassword, SshKey};
-use nyaterm_store::ConnectionStore;
-use nyaterm_transport::connection_attempt::ConnectionAttempt;
-use nyaterm_transport::ssh_authentication::{
+use zzclawterm_core::test_support::TestTempDir;
+use zzclawterm_core::{SavedConnection, SavedPassword, SshKey};
+use zzclawterm_store::ConnectionStore;
+use zzclawterm_transport::connection_attempt::ConnectionAttempt;
+use zzclawterm_transport::ssh_authentication::{
     SshAuthenticationMaterial, SshAuthenticationMethod, SshAuthenticationRequest,
     SshAuthenticationStage,
 };
-use nyaterm_transport::{
+use zzclawterm_transport::{
     SshCredentialPrompt, SshCredentialPromptKind, SshCredentialPromptReason, SshKeyAuthConfig,
 };
 use serde_json::json;
@@ -42,7 +42,7 @@ fn request() -> SshAuthenticationRequest {
 }
 
 fn store() -> (TestTempDir, ConnectionStore) {
-    let dir = TestTempDir::new("nyaterm-desktop-runtime-auth");
+    let dir = TestTempDir::new("zzclawterm-desktop-runtime-auth");
     let store = ConnectionStore::open(dir.path()).unwrap();
     let connection: SavedConnection = serde_json::from_value(json!({
         "id":"fixture", "name":"fixture", "type":"ssh", "host":"localhost",
@@ -316,7 +316,7 @@ fn authentication_uses_and_remembers_credentials_without_unlocking_plaintext(
     use std::sync::mpsc;
     use std::time::{Duration, Instant};
 
-    use nyaterm_store::StoreDomain;
+    use zzclawterm_store::StoreDomain;
 
     use crate::features::session::CredentialPromptState;
     use crate::features::session::runtime_auth::state::CredentialResponseSender;
@@ -325,7 +325,7 @@ fn authentication_uses_and_remembers_credentials_without_unlocking_plaintext(
     };
 
     cx.executor().allow_parking();
-    let root = TestTempDir::new("nyaterm-auth-without-plaintext-unlock");
+    let root = TestTempDir::new("zzclawterm-auth-without-plaintext-unlock");
     let app = app_with_visible_local_session(cx, root.path(), "terminal");
     let (snapshot, account_id) = app.update(cx, |app, _| {
         let mut summary = app.settings.summary().clone();
@@ -415,13 +415,13 @@ fn authentication_uses_and_remembers_credentials_without_unlocking_plaintext(
 fn credential_save_failure_keeps_the_session_and_reports_a_warning(cx: &mut gpui::TestAppContext) {
     use std::time::{Duration, Instant};
 
-    use nyaterm_core::models::ssh_runtime_auth::SshCredentialSaveIntent;
-    use nyaterm_store::StoreDomain;
+    use zzclawterm_core::models::ssh_runtime_auth::SshCredentialSaveIntent;
+    use zzclawterm_store::StoreDomain;
 
     use crate::features::test_support::app_with_visible_local_session;
 
     cx.executor().allow_parking();
-    let root = TestTempDir::new("nyaterm-auth-save-failure");
+    let root = TestTempDir::new("zzclawterm-auth-save-failure");
     let app = app_with_visible_local_session(cx, root.path(), "connected");
     cx.update_entity(&app, |app, cx| {
         let client = app.store_blocking_client();

@@ -9,7 +9,7 @@ use crate::features::sync::operation::{
 };
 use futures::StreamExt as _;
 use gpui::Context;
-use nyaterm_core::WorkspaceId;
+use zzclawterm_core::WorkspaceId;
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::sync::Mutex;
@@ -114,16 +114,16 @@ impl DesktopController {
             let before_apply = || {
                 worker_controls.sync.checkpoint()?;
                 if task_expired.load(Ordering::Acquire) {
-                    return Err(nyaterm_core::CloudSyncError::Cancelled);
+                    return Err(zzclawterm_core::CloudSyncError::Cancelled);
                 }
                 let (reply, receiver) = std::sync::mpsc::sync_channel(1);
                 guard_request
                     .lock()
                     .unwrap_or_else(std::sync::PoisonError::into_inner)
                     .take()
-                    .ok_or(nyaterm_core::CloudSyncError::AutoPullDeferred)?
+                    .ok_or(zzclawterm_core::CloudSyncError::AutoPullDeferred)?
                     .send(reply)
-                    .map_err(|_| nyaterm_core::CloudSyncError::AutoPullDeferred)?;
+                    .map_err(|_| zzclawterm_core::CloudSyncError::AutoPullDeferred)?;
                 let lease = receive_auto_sync_apply_permission(
                     receiver,
                     &task_expired,
@@ -222,7 +222,7 @@ impl DesktopController {
     pub(super) fn complete_auto_sync(
         &mut self,
         trigger: AutoSyncTrigger,
-        result: Result<AutoSyncResult, nyaterm_core::CloudSyncError>,
+        result: Result<AutoSyncResult, zzclawterm_core::CloudSyncError>,
         registration: CloudSyncOperationRegistration,
         cx: &mut Context<Self>,
     ) {
@@ -244,13 +244,13 @@ impl DesktopController {
                         && let Some(store) = store
                     {
                         history.provider = store
-                            .request_fn(nyaterm_store::StoreDomain::CloudSync, |s| {
+                            .request_fn(zzclawterm_store::StoreDomain::CloudSync, |s| {
                                 s.load_cloud_sync_settings()
                             })
                             .ok()
                             .map(|s| s.provider);
                     }
-                    nyaterm_core::append_cloud_sync_history(log_dir, &history)
+                    zzclawterm_core::append_cloud_sync_history(log_dir, &history)
                 },
             );
             cx.spawn(async move |this, cx| {
@@ -277,7 +277,7 @@ impl DesktopController {
 
     fn notify_auto_sync_windows(
         &self,
-        result: &Result<AutoSyncResult, nyaterm_core::CloudSyncError>,
+        result: &Result<AutoSyncResult, zzclawterm_core::CloudSyncError>,
         refresh_history: bool,
         cx: &mut Context<Self>,
     ) {
@@ -351,25 +351,25 @@ fn windows_allow_auto_sync_pull(
 fn receive_auto_sync_apply_permission(
     receiver: std::sync::mpsc::Receiver<Option<ConfigurationReplacementLease>>,
     expired: &AtomicBool,
-    control: &nyaterm_core::cloud_sync::control::CloudSyncOperationControl,
-) -> Result<ConfigurationReplacementLease, nyaterm_core::CloudSyncError> {
+    control: &zzclawterm_core::cloud_sync::control::CloudSyncOperationControl,
+) -> Result<ConfigurationReplacementLease, zzclawterm_core::CloudSyncError> {
     let permitted = receiver
         .recv_timeout(Duration::from_secs(30))
         .ok()
         .flatten();
     control.checkpoint()?;
     if expired.load(Ordering::Acquire) {
-        return Err(nyaterm_core::CloudSyncError::Cancelled);
+        return Err(zzclawterm_core::CloudSyncError::Cancelled);
     }
-    permitted.ok_or(nyaterm_core::CloudSyncError::AutoPullDeferred)
+    permitted.ok_or(zzclawterm_core::CloudSyncError::AutoPullDeferred)
 }
 
 #[cfg(test)]
 mod tests {
     use super::receive_auto_sync_apply_permission;
     use crate::features::sync::operation::CloudSyncOperationRegistry;
-    use nyaterm_core::CloudSyncError;
-    use nyaterm_core::cloud_sync::control::CloudSyncOperationControl;
+    use zzclawterm_core::CloudSyncError;
+    use zzclawterm_core::cloud_sync::control::CloudSyncOperationControl;
     use std::sync::Arc;
     use std::sync::atomic::AtomicBool;
     use std::sync::mpsc;

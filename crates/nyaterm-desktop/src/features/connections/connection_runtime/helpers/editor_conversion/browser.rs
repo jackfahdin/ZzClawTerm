@@ -1,7 +1,7 @@
 use super::super::validation::ConnectionEditorValidationError;
 use crate::models::ConnectionEditorState;
 use crate::models::ConnectionKindTab;
-use nyaterm_core::ConnectionType;
+use zzclawterm_core::ConnectionType;
 
 pub(super) fn restore(editor: &mut ConnectionEditorState, config: ConnectionType) {
     match config {
@@ -25,7 +25,7 @@ pub(super) fn build(
         ConnectionKindTab::Browser => {
             // Validation happens here rather than in the UI so an imported or
             // pasted address can never reach storage unnormalized.
-            let url = nyaterm_core::browser::normalize_browser_url(&editor.browser_url)
+            let url = zzclawterm_core::browser::normalize_browser_url(&editor.browser_url)
                 .map_err(|error| ConnectionEditorValidationError::BrowserUrl(error.to_string()))?;
             ConnectionType::Browser {
                 url,

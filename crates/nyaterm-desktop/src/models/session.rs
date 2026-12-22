@@ -1,6 +1,6 @@
-use nyaterm_core::{AiExecutionProfile, ConnectionType, SavedConnection};
-use nyaterm_remote_desktop::{RdpSessionConfig, VncSessionConfig};
-use nyaterm_transport::{
+use zzclawterm_core::{AiExecutionProfile, ConnectionType, SavedConnection};
+use zzclawterm_remote_desktop::{RdpSessionConfig, VncSessionConfig};
+use zzclawterm_transport::{
     LocalSessionConfig, SerialSessionConfig, SessionKind, SshSessionConfig, TelnetSessionConfig,
 };
 use std::borrow::Cow;
@@ -8,10 +8,10 @@ use std::borrow::Cow;
 #[derive(Clone)]
 pub(crate) struct SessionRuntimeMetadata {
     /// Memory-only charset override; launch configuration remains the restart baseline.
-    pub(crate) temporary_encoding: Option<nyaterm_core::character_encoding::CharacterEncoding>,
+    pub(crate) temporary_encoding: Option<zzclawterm_core::character_encoding::CharacterEncoding>,
     /// Set once by the worker confirmation event; never inferred from shared capabilities.
     pub(crate) confirmed_ssh_runtime_mode:
-        Option<nyaterm_core::models::ssh_runtime::SshRuntimeMode>,
+        Option<zzclawterm_core::models::ssh_runtime::SshRuntimeMode>,
     /// Delayed PTY registration precedes shell readiness.
     pub(crate) pending_ssh_startup_command: Option<StartupCommandRequest>,
     pub(crate) ssh_config: Option<SshSessionConfig>,
@@ -32,7 +32,7 @@ impl SessionRuntimeMetadata {
 
     pub(crate) fn ssh_runtime_mode(
         &self,
-    ) -> Option<nyaterm_core::models::ssh_runtime::SshRuntimeMode> {
+    ) -> Option<zzclawterm_core::models::ssh_runtime::SshRuntimeMode> {
         self.confirmed_ssh_runtime_mode
             .or_else(|| self.ssh_config.as_ref().map(|config| config.runtime_mode))
     }
@@ -50,7 +50,7 @@ impl SessionRuntimeMetadata {
 
     pub(crate) fn confirm_ssh_runtime_mode(
         &mut self,
-        mode: nyaterm_core::models::ssh_runtime::SshRuntimeMode,
+        mode: zzclawterm_core::models::ssh_runtime::SshRuntimeMode,
     ) -> bool {
         if self.disconnected
             || self.ssh_config.is_none()
@@ -59,7 +59,7 @@ impl SessionRuntimeMetadata {
             return false;
         }
         self.confirmed_ssh_runtime_mode = Some(mode);
-        if mode == nyaterm_core::models::ssh_runtime::SshRuntimeMode::Sftp {
+        if mode == zzclawterm_core::models::ssh_runtime::SshRuntimeMode::Sftp {
             self.ai_execution_profile = AiExecutionProfile::Disabled;
             self.pending_ssh_startup_command = None;
         }
@@ -132,8 +132,8 @@ impl StartupCommandAction {
 
 #[derive(Clone)]
 pub(crate) enum SessionLaunchConfig {
-    Mosh(Box<nyaterm_transport::mosh::MoshSessionConfig>),
-    Et(Box<nyaterm_transport::et::EtSessionConfig>),
+    Mosh(Box<zzclawterm_transport::mosh::MoshSessionConfig>),
+    Et(Box<zzclawterm_transport::et::EtSessionConfig>),
     AdbShell(AndroidSessionConfig),
     AdbFiles(AndroidSessionConfig),
     AdbScreen(AndroidSessionConfig),
@@ -182,12 +182,12 @@ impl From<RdpSessionConfig> for RdpLaunchConfig {
 #[derive(Clone)]
 pub(crate) struct SpiceLaunchConfig {
     pub(crate) name: String,
-    pub(crate) session: nyaterm_remote_desktop::spice::protocol::SpiceSessionConfig,
+    pub(crate) session: zzclawterm_remote_desktop::spice::protocol::SpiceSessionConfig,
 }
 
 impl SpiceLaunchConfig {
     pub(crate) fn public_endpoint(&self) -> Option<(&str, u16)> {
-        use nyaterm_remote_desktop::spice::protocol::SpiceCredentialLifetime;
+        use zzclawterm_remote_desktop::spice::protocol::SpiceCredentialLifetime;
         if self.session.credential_lifetime == SpiceCredentialLifetime::Temporary {
             return None;
         }
@@ -210,8 +210,8 @@ pub(crate) struct FtpSessionConfig {
     pub(crate) username: String,
     pub(crate) initial_directory: String,
     pub(crate) local_initial_directory: String,
-    pub(crate) config: nyaterm_files::ftp::FtpConfig,
-    pub(crate) login: nyaterm_files::ftp::FtpLogin,
+    pub(crate) config: zzclawterm_files::ftp::FtpConfig,
+    pub(crate) login: zzclawterm_files::ftp::FtpLogin,
 }
 
 #[derive(Clone)]
@@ -219,9 +219,9 @@ pub(crate) struct AndroidSessionConfig {
     pub name: String,
     pub temporary: bool,
     pub device_key: String,
-    pub device: nyaterm_core::models::android::AdbDeviceSelector,
+    pub device: zzclawterm_core::models::android::AdbDeviceSelector,
     pub directory: String,
-    pub screen: nyaterm_core::models::android::AndroidScreenSettings,
+    pub screen: zzclawterm_core::models::android::AndroidScreenSettings,
     pub access: AndroidSessionAccess,
     pub cols: u16,
     pub rows: u16,
@@ -229,14 +229,14 @@ pub(crate) struct AndroidSessionConfig {
 
 #[derive(Clone)]
 pub(crate) struct AdbSessionAccess {
-    pub binding: nyaterm_android::adb::client::DeviceBinding,
-    pub client: nyaterm_android::adb::client::AdbClient,
+    pub binding: zzclawterm_android::adb::client::DeviceBinding,
+    pub client: zzclawterm_android::adb::client::AdbClient,
 }
 #[derive(Clone)]
 pub(crate) enum AndroidSessionAccess {
     UnboundAdb,
     Adb(Box<AdbSessionAccess>),
-    Mtp(std::sync::Arc<nyaterm_files::mtp::MtpFileService>),
+    Mtp(std::sync::Arc<zzclawterm_files::mtp::MtpFileService>),
     DetachedMtp { generation: u64 },
 }
 impl AndroidSessionConfig {
@@ -385,7 +385,7 @@ pub(crate) fn saved_protocol_matches_kind(config: &ConnectionType, kind: Session
 #[derive(Clone)]
 pub(crate) enum QuickSwitchItem {
     Extension {
-        contribution: nyaterm_plugin_host::manager::Contribution,
+        contribution: zzclawterm_plugin_host::manager::Contribution,
         title: String,
         subtitle: String,
     },
@@ -515,7 +515,7 @@ mod tests {
         BRACKETED_PASTE_END, BRACKETED_PASTE_START, SessionLaunchConfig,
         strip_bracketed_paste_markers,
     };
-    use nyaterm_transport::SshSessionConfig;
+    use zzclawterm_transport::SshSessionConfig;
 
     #[test]
     fn bracketed_paste_markers_are_stripped_from_pasted_text() {
@@ -602,8 +602,8 @@ mod tests {
     #[test]
     fn saved_protocol_table_accepts_every_protocol_and_rejects_cross_protocol_kinds() {
         use super::saved_protocol_matches_kind;
-        use nyaterm_core::ConnectionType;
-        use nyaterm_transport::SessionKind;
+        use zzclawterm_core::ConnectionType;
+        use zzclawterm_transport::SessionKind;
 
         let connection =
             |value: serde_json::Value| -> ConnectionType { serde_json::from_value(value).unwrap() };

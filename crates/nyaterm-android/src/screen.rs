@@ -9,7 +9,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, Instant};
 
-use nyaterm_core::models::android::AndroidScreenSettings;
+use zzclawterm_core::models::android::AndroidScreenSettings;
 
 use crate::adb::client::{AdbClient, DeviceBinding};
 use crate::adb::runtime::DeviceRuntime;
@@ -343,7 +343,7 @@ impl ScreenHandle {
             "{:08x}",
             uuid::Uuid::new_v4().as_u128() as u32 & 0x7fff_ffff
         );
-        let remote_path = format!("/data/local/tmp/nyaterm-scrcpy-{scid}.jar");
+        let remote_path = format!("/data/local/tmp/zzclawterm-scrcpy-{scid}.jar");
         ticket.started.store(true, Ordering::Release);
         let mut resources = Resources {
             cleanup: CleanupSpec {
@@ -385,7 +385,7 @@ impl ScreenHandle {
         let reader_mailbox = Arc::clone(&mailbox);
         let binding_generation = binding.generation;
         let reader =
-            nyaterm_core::runtime::worker::spawn("android-screen-reader".into(), move || {
+            zzclawterm_core::runtime::worker::spawn("android-screen-reader".into(), move || {
                 let mut pixels = Vec::new();
                 loop {
                     if pixels.capacity() == 0 {
@@ -487,7 +487,7 @@ impl ScreenHandle {
         }
         let writer_mailbox = Arc::clone(&mailbox);
         let writer =
-            nyaterm_core::runtime::worker::spawn("android-screen-writer".into(), move || {
+            zzclawterm_core::runtime::worker::spawn("android-screen-writer".into(), move || {
                 loop {
                     let control = {
                         let mut state = writer_mailbox
@@ -515,7 +515,7 @@ impl ScreenHandle {
             })?;
         let supervisor_mailbox = Arc::clone(&mailbox);
         let supervisor_runtime = runtime.clone();
-        nyaterm_core::runtime::worker::spawn("android-screen-supervisor".into(), move || {
+        zzclawterm_core::runtime::worker::spawn("android-screen-supervisor".into(), move || {
             let started = Instant::now();
             let mut last_ping = Instant::now();
             let mut sequence = 0;
@@ -778,9 +778,9 @@ impl Drop for ScreenHandle {
 
 pub fn resolve_helper() -> AdbResult<PathBuf> {
     let name = if cfg!(windows) {
-        "nyaterm-android-helper.exe"
+        "zzclawterm-android-helper.exe"
     } else {
-        "nyaterm-android-helper"
+        "zzclawterm-android-helper"
     };
     let path = if let Some(path) = std::env::var_os("NYATERM_ANDROID_HELPER") {
         PathBuf::from(path)
@@ -791,7 +791,7 @@ pub fn resolve_helper() -> AdbResult<PathBuf> {
             .join(name)
     };
     path.is_file().then_some(path).ok_or(AdbError::Protocol(
-        "Android screen helper is missing; build nyaterm-android-helper beside the application",
+        "Android screen helper is missing; build zzclawterm-android-helper beside the application",
     ))
 }
 
@@ -1148,7 +1148,7 @@ mod lifecycle_tests {
     use crate::adb::client::{AdbClient, DeviceBinding};
     use crate::devices::SharedDeviceService;
     use crate::screen::{CleanupSpec, CleanupStatus, Resources};
-    use nyaterm_core::plugins::native::NativeLaunch;
+    use zzclawterm_core::plugins::native::NativeLaunch;
     use std::sync::Arc;
 
     #[test]

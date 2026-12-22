@@ -1,6 +1,6 @@
 //! Stateless attachment presentation. Desktop owns bytes, decoding and actions.
 use gpui::{AnyElement, RenderImage, div, img, prelude::*, px, rgb};
-use nyaterm_ui::ThemePalette;
+use zzclawterm_ui::ThemePalette;
 use std::sync::Arc;
 
 pub fn card(
@@ -36,7 +36,7 @@ pub fn card(
                 .child(open)
                 .child(
                     div()
-                        .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                         .text_color(rgb(palette.text_muted))
                         .child(status),
                 ),

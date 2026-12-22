@@ -14,8 +14,8 @@ fn startup_restore_store_starts_after_window_open_once() {
 fn startup_restore_store_tracks_queue_admission() {
     let mut store = StartupRestoreStore::default();
     store.set_queue(vec![
-        nyaterm_core::RestorableOpenTab::with_leaf_root("one", "Local", None, None, None),
-        nyaterm_core::RestorableOpenTab::with_leaf_root("two", "Local", None, None, None),
+        zzclawterm_core::RestorableOpenTab::with_leaf_root("one", "Local", None, None, None),
+        zzclawterm_core::RestorableOpenTab::with_leaf_root("two", "Local", None, None, None),
     ]);
 
     assert_eq!(store.queue_len(), 2);
@@ -55,7 +55,7 @@ fn overlay_store_owns_quick_switch_state(cx: &mut gpui::TestAppContext) {
     let (_, cx) = cx.add_window_view(|_, _| OverlayTestView);
 
     cx.update(|window, cx| {
-        let command_state = cx.new(|cx| nyaterm_ui::NyaCommandState::new(window, cx));
+        let command_state = cx.new(|cx| zzclawterm_ui::NyaCommandState::new(window, cx));
         let mut store = OverlayStore::default();
 
         assert!(!store.quick_switch().is_open());

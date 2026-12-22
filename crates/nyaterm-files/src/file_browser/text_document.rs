@@ -2,7 +2,7 @@ use crate::file_browser::{FileBrowserService, resolve_local_path, system_time_se
 use crate::remote_file::{RemoteTextMetadata, RemoteTextRevision, RemoteTextWriteResult};
 use crate::sftp::RemoteFilePath;
 use crate::text_document::{ByteDocument, EncodedTextDocument};
-use nyaterm_core::file_encoding::{FileReadEncoding, FileTextFormat};
+use zzclawterm_core::file_encoding::{FileReadEncoding, FileTextFormat};
 
 impl FileBrowserService {
     pub fn read_encoded_document_path(
@@ -20,7 +20,7 @@ impl FileBrowserService {
         max_bytes: u64,
     ) -> anyhow::Result<ByteDocument> {
         match self {
-            Self::Mtp(_) => anyhow::bail!(nyaterm_android::mtp::ErrorCode::Unsupported),
+            Self::Mtp(_) => anyhow::bail!(zzclawterm_android::mtp::ErrorCode::Unsupported),
             Self::Remote(service) => service.read_document_bytes(path, max_bytes),
             Self::Adb(service) => service.read_document_bytes(path, max_bytes),
             Self::Local(service) => {
@@ -86,7 +86,7 @@ impl FileBrowserService {
         // Validate the entire output before any backend can create or truncate a file.
         let bytes = request.format.encode(request.content, request.max_bytes)?;
         match self {
-            Self::Mtp(_) => anyhow::bail!(nyaterm_android::mtp::ErrorCode::Unsupported),
+            Self::Mtp(_) => anyhow::bail!(zzclawterm_android::mtp::ErrorCode::Unsupported),
             Self::Local(service) => service.write_document_bytes(
                 resolve_local_path(&path.display_path),
                 &bytes,

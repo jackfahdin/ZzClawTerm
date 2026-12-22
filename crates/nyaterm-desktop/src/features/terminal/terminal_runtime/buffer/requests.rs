@@ -10,7 +10,7 @@ use crate::models::{
     terminal_frame_search_result_is_current,
 };
 use gpui::Context;
-use nyaterm_terminal::TerminalSnapshot;
+use zzclawterm_terminal::TerminalSnapshot;
 use std::collections::HashMap;
 use std::time::{Duration, Instant};
 
@@ -51,7 +51,7 @@ impl NyaTermApp {
     pub(in crate::features) fn submit_mosh_frame(
         &self,
         session_id: &str,
-        frame: nyaterm_transport::mosh::MoshFrame,
+        frame: zzclawterm_transport::mosh::MoshFrame,
     ) {
         self.terminal.view.frame_pipeline.submit_mosh_frame(
             session_id.to_owned(),
@@ -74,14 +74,14 @@ impl NyaTermApp {
     pub(in crate::features) fn submit_terminal_local_progress(
         &self,
         session_id: &str,
-        command: nyaterm_terminal::local_progress::LocalProgressCommand,
+        command: zzclawterm_terminal::local_progress::LocalProgressCommand,
     ) {
         if self.terminal.session_id_is_retired(session_id) {
             return;
         }
         if matches!(
             command,
-            nyaterm_terminal::local_progress::LocalProgressCommand::Begin { .. }
+            zzclawterm_terminal::local_progress::LocalProgressCommand::Begin { .. }
         ) {
             self.terminal.view.frame_pipeline.ensure_session(
                 session_id.to_owned(),

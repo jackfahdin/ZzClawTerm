@@ -1,9 +1,9 @@
 use crate::features::terminal::terminal_runtime::StagedCommandInput;
 use futures::{FutureExt as _, StreamExt as _};
 use gpui::Context;
-use nyaterm_core::send_command::{SendCommandPlan, TextInterpretation};
-use nyaterm_core::{AiCommandCard, AppendAiAuditRequest, QuickCommand, QuickCommandCategory, uuid};
-use nyaterm_store::StoreDomain;
+use zzclawterm_core::send_command::{SendCommandPlan, TextInterpretation};
+use zzclawterm_core::{AiCommandCard, AppendAiAuditRequest, QuickCommand, QuickCommandCategory, uuid};
+use zzclawterm_store::StoreDomain;
 use std::time::{Duration, Instant};
 
 use crate::features::NyaTermApp;
@@ -19,13 +19,13 @@ use super::escapes::{
 use super::helpers::{
     ai_command_card_category_name, unique_quick_command_category_id, validated_quick_command_text,
 };
-use nyaterm_core::quick_command_script::variables::parse_quick_command_variables;
+use zzclawterm_core::quick_command_script::variables::parse_quick_command_variables;
 
 #[derive(Clone)]
 pub(super) struct QuickCommandSendOptions {
     pub execute: bool,
     pub send_to_all: bool,
-    pub segmented_send: Option<nyaterm_core::QuickCommandSegmentedSend>,
+    pub segmented_send: Option<zzclawterm_core::QuickCommandSegmentedSend>,
 }
 
 struct QuickCommandSendPlan {
@@ -34,7 +34,7 @@ struct QuickCommandSendPlan {
     segmented: bool,
     execute: bool,
     send_to_all: bool,
-    segmented_source: Option<(String, nyaterm_core::QuickCommandSegmentedSend)>,
+    segmented_source: Option<(String, zzclawterm_core::QuickCommandSegmentedSend)>,
 }
 
 impl QuickCommandSendPlan {
@@ -86,7 +86,7 @@ impl NyaTermApp {
         let response_preview = self.ai.chat_response_preview().to_string();
         self.submit_store_request(
             0,
-            nyaterm_store::store_mutation(StoreDomain::Commands, move |store| {
+            zzclawterm_store::store_mutation(StoreDomain::Commands, move |store| {
                 let config = store.load_quick_commands()?;
                 let category_name = ai_command_card_category_name(&card);
                 let existing_category = config
@@ -763,13 +763,13 @@ impl NyaTermApp {
 
 fn segmented_quick_command_plan(
     text: &str,
-    send: &nyaterm_core::QuickCommandSegmentedSend,
-    session_kind: Option<nyaterm_transport::SessionKind>,
+    send: &zzclawterm_core::QuickCommandSegmentedSend,
+    session_kind: Option<zzclawterm_transport::SessionKind>,
     literal: bool,
 ) -> SendCommandPlan {
     let mode = match send.mode {
-        nyaterm_core::QuickCommandSegmentedSendMode::Line => SendCommandMode::Line,
-        nyaterm_core::QuickCommandSegmentedSendMode::Character => SendCommandMode::Character,
+        zzclawterm_core::QuickCommandSegmentedSendMode::Line => SendCommandMode::Line,
+        zzclawterm_core::QuickCommandSegmentedSendMode::Character => SendCommandMode::Character,
     };
     SendCommandPlan::text(
         text,
@@ -787,8 +787,8 @@ fn segmented_quick_command_plan(
 #[cfg(test)]
 fn plan_segmented_quick_command(
     text: &str,
-    send: nyaterm_core::QuickCommandSegmentedSend,
-    session_kind: Option<nyaterm_transport::SessionKind>,
+    send: zzclawterm_core::QuickCommandSegmentedSend,
+    session_kind: Option<zzclawterm_transport::SessionKind>,
     literal: bool,
 ) -> Result<Vec<QuickCommandChunk>, String> {
     send.validate()?;

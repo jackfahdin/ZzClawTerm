@@ -2,8 +2,8 @@ use super::TransferPathPart;
 use crate::features::NyaTermApp;
 use crate::models::{TransferBrowserContextTarget, TransferPathPromptKind};
 use gpui::Context;
-use nyaterm_files::sftp::SftpFileEntry;
-use nyaterm_ui::NyaMenuItem;
+use zzclawterm_files::sftp::SftpFileEntry;
+use zzclawterm_ui::NyaMenuItem;
 use rust_i18n::t;
 
 impl NyaTermApp {
@@ -73,7 +73,7 @@ impl NyaTermApp {
                     return Vec::new();
                 }
                 let Some(entry) = (if self.settings.summary().ui_file_explorer_view_mode
-                    == nyaterm_core::TransferBrowserViewMode::Tree
+                    == zzclawterm_core::TransferBrowserViewMode::Tree
                 {
                     self.selected_transfer_entry()
                 } else {
@@ -106,16 +106,16 @@ impl NyaTermApp {
         );
         let target_directory = self.transfer_browser_operation_target_directory();
         let local_backend = self.session.active_file_browser_backend()
-            == Some(nyaterm_files::file_browser::FileBrowserBackendKind::Local);
+            == Some(zzclawterm_files::file_browser::FileBrowserBackendKind::Local);
         let mut items = Vec::with_capacity(policy.len() + 2);
         if !local_backend {
             items.push(self.transfer_context_action_bar(false, cx));
             items.push(NyaMenuItem::separator());
         }
         let backend = if local_backend {
-            nyaterm_files::file_browser::FileBrowserBackendKind::Local
+            zzclawterm_files::file_browser::FileBrowserBackendKind::Local
         } else {
-            nyaterm_files::file_browser::FileBrowserBackendKind::Remote
+            zzclawterm_files::file_browser::FileBrowserBackendKind::Remote
         };
         for node in transfer_visible_context_menu_nodes(policy, backend) {
             let item = match node {
@@ -246,7 +246,7 @@ impl NyaTermApp {
 
         let policy = transfer_parent_directory_context_menu_policy();
         let remote_backend = self.session.active_file_browser_backend()
-            == Some(nyaterm_files::file_browser::FileBrowserBackendKind::Remote);
+            == Some(zzclawterm_files::file_browser::FileBrowserBackendKind::Remote);
         let mut items = Vec::with_capacity(policy.len() + 2);
         if remote_backend {
             items.push(self.transfer_context_action_bar(false, cx));
@@ -288,7 +288,7 @@ impl NyaTermApp {
         let ai_actions = self.enabled_transfer_file_ai_actions_for_entry(&entry);
         let send_targets = self.transfer_send_to_targets();
         let is_tree_view = self.settings.summary().ui_file_explorer_view_mode
-            == nyaterm_core::TransferBrowserViewMode::Tree;
+            == zzclawterm_core::TransferBrowserViewMode::Tree;
         let terminal_available = self.transfer_context_terminal_available();
         let policy = transfer_entry_context_menu_policy(TransferEntryMenuCapabilities {
             is_directory: entry.is_directory(),
@@ -301,16 +301,16 @@ impl NyaTermApp {
             terminal_available,
         });
         let local_backend = self.session.active_file_browser_backend()
-            == Some(nyaterm_files::file_browser::FileBrowserBackendKind::Local);
+            == Some(zzclawterm_files::file_browser::FileBrowserBackendKind::Local);
         let entry_backend = if local_backend {
-            nyaterm_files::file_browser::FileBrowserBackendKind::Local
+            zzclawterm_files::file_browser::FileBrowserBackendKind::Local
         } else {
-            nyaterm_files::file_browser::FileBrowserBackendKind::Remote
+            zzclawterm_files::file_browser::FileBrowserBackendKind::Remote
         };
         let target_directory = if entry.is_directory() {
             entry.path.clone()
         } else {
-            nyaterm_files::file_browser::file_browser_parent(entry_backend, &entry.path)
+            zzclawterm_files::file_browser::file_browser_parent(entry_backend, &entry.path)
         };
         let mut items = Vec::with_capacity(policy.len() + 2);
         if !local_backend {
@@ -319,9 +319,9 @@ impl NyaTermApp {
         }
 
         let backend = if local_backend {
-            nyaterm_files::file_browser::FileBrowserBackendKind::Local
+            zzclawterm_files::file_browser::FileBrowserBackendKind::Local
         } else {
-            nyaterm_files::file_browser::FileBrowserBackendKind::Remote
+            zzclawterm_files::file_browser::FileBrowserBackendKind::Remote
         };
         for node in transfer_visible_context_menu_nodes(policy, backend) {
             let item = match node {

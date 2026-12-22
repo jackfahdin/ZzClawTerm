@@ -575,7 +575,7 @@
       "unverified": "未検証",
       "blocked": "ブロック中"
     },
-    "modeNyatermAgent": "NyaAgent",
+    "modeZzClawTermAgent": "NyaAgent",
     "modeCodexAgent": "Codex Agent",
     "modeClaudeCodeAgent": "Claude Code",
     "panelMetaMultiTarget": "%{target} + %{count} セッション",
@@ -599,7 +599,7 @@
       "codex": "Codex",
       "mcpIntegration": "NyaTerm MCP tool integration",
       "mcpOnly": "Terminal and remote-file access is available only through NyaTerm MCP.",
-      "nyaterm": "NyaTerm Agent"
+      "zzclawterm": "NyaTerm Agent"
     },
     "claude": {
       "account": "アカウント",
@@ -648,13 +648,13 @@
         "stdioHint": "NyaTerm を起動したまま外部 MCP を有効にしてください。stdio ヘルパーは実行中のアプリに接続します。",
         "maskedHint": "プレビューではトークンを非表示にしています。コピー時に現在のトークンが入るため、設定は非公開で保管してください。",
         "hints": {
-          "codex": "~/.codex/config.toml（または CODEX_HOME 内の config.toml）の nyaterm 設定を置き換えてください。",
-          "claude": "非公開のプロジェクト .mcp.json の mcpServers に nyaterm を追加し、他のサーバー設定は残してください。",
+          "codex": "~/.codex/config.toml（または CODEX_HOME 内の config.toml）の zzclawterm 設定を置き換えてください。",
+          "claude": "非公開のプロジェクト .mcp.json の mcpServers に zzclawterm を追加し、他のサーバー設定は残してください。",
           "cursor": "~/.cursor/mcp.json に追加し、他のサーバー設定は残してください。",
           "vscode": "VS Code のユーザー MCP 設定を開き、servers の設定を追加してください。",
           "windsurf": "Cascade から MCP 設定を開き、mcp_config.json に追加してください。",
           "opencode": "ユーザーの opencode.json に mcp の設定を追加してください。",
-          "cherry": "Cherry Studio の設定 → MCP サーバーで JSON をインポートし、nyaterm を有効にしてください。",
+          "cherry": "Cherry Studio の設定 → MCP サーバーで JSON をインポートし、zzclawterm を有効にしてください。",
           "generic": "HTTP MCP クライアントに URL と Authorization ヘッダーを設定してください。"
         }
       },

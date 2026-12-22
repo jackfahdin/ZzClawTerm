@@ -4,7 +4,7 @@ use gpui::{
     Context, FontWeight, IntoElement, KeyDownEvent, SharedString, Window, div, prelude::*, px, rgb,
     rgba,
 };
-use nyaterm_ui::{NyaScrollable, NyaSelectOption};
+use zzclawterm_ui::{NyaScrollable, NyaSelectOption};
 
 use crate::features::commands::state::quick_command_variable_input_id;
 use crate::features::view_widgets::dialog_action_button;
@@ -88,7 +88,7 @@ impl NyaTermApp {
                     .gap_1()
                     .child(
                         div()
-                            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                             .text_color(rgb(palette.text_muted))
                             .truncate()
                             .child(variable_name),
@@ -173,7 +173,7 @@ impl NyaTermApp {
                                     .p_2()
                                     .child(
                                         div()
-                                            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                             .text_color(rgb(palette.text_muted))
                                             .child(t!("quickCommands.preview")),
                                     )

@@ -98,7 +98,7 @@ impl<'a> SecretValueCodec<'a> {
         Argon2::new(Algorithm::Argon2id, Version::V0x13, parameters)
             .hash_password_into(
                 password.as_bytes(),
-                b"nyaterm-sync-v4-secret-reference",
+                b"zzclawterm-sync-v4-secret-reference",
                 reference_key.as_mut(),
             )
             .map_err(|_| PortableSnapshotError::InvalidEncryptionEnvelope)?;

@@ -4,11 +4,11 @@ use crate::features::capability_runtime::{CapabilityRequest, to_value};
 use crate::features::mcp::server::rpc_failure;
 use crate::features::runtime_jobs::await_blocking_result;
 use gpui::Context;
-use nyaterm_mcp_protocol::{
+use zzclawterm_mcp_protocol::{
     ConnectionPollResult, ConnectionStartResult, ConnectionStopResult, ExecutionTarget, RpcError,
     TerminalBackend, TerminalJobStatus, TerminalPollArgs, TerminalProcessState, TerminalStartArgs,
 };
-use nyaterm_transport::ssh_execution::streaming::{SshExecEvent, stream_ssh_command};
+use zzclawterm_transport::ssh_execution::streaming::{SshExecEvent, stream_ssh_command};
 use serde_json::Value;
 use std::time::{Duration, Instant};
 use tokio_util::sync::CancellationToken;
@@ -305,7 +305,7 @@ impl NyaTermApp {
             if serde_json::to_vec(&result)
                 .expect("serialized result")
                 .len()
-                <= nyaterm_mcp_protocol::MAX_INLINE_OUTPUT_BYTES
+                <= zzclawterm_mcp_protocol::MAX_INLINE_OUTPUT_BYTES
             {
                 return Ok(result);
             }
@@ -356,11 +356,11 @@ mod tests {
     use crate::features::test_support::app_with_visible_local_session;
     use crate::test_support::TestConfigDir;
     use gpui::AppContext as _;
-    use nyaterm_core::capabilities::CapabilityScope;
-    use nyaterm_mcp_protocol::{
+    use zzclawterm_core::capabilities::CapabilityScope;
+    use zzclawterm_mcp_protocol::{
         ExecutionTarget, TerminalBackend, TerminalJobStatus, TerminalPollArgs, TerminalProcessState,
     };
-    use nyaterm_transport::ssh_execution::streaming::SshExecEvent;
+    use zzclawterm_transport::ssh_execution::streaming::SshExecEvent;
     use std::time::{Duration, Instant};
 
     #[test]
@@ -377,7 +377,7 @@ mod tests {
         cx: &mut gpui::TestAppContext,
     ) {
         cx.executor().allow_parking();
-        let directory = TestConfigDir::new("nyaterm-mcp-background-job-scope");
+        let directory = TestConfigDir::new("zzclawterm-mcp-background-job-scope");
         let app = app_with_visible_local_session(cx, directory.path(), "visible");
         cx.update_entity(&app, |app, cx| {
             let sessions = app
@@ -484,7 +484,7 @@ mod tests {
         cx: &mut gpui::TestAppContext,
     ) {
         cx.executor().allow_parking();
-        let directory = TestConfigDir::new("nyaterm-mcp-background-shutdown");
+        let directory = TestConfigDir::new("zzclawterm-mcp-background-shutdown");
         let app = app_with_visible_local_session(cx, directory.path(), "visible");
         cx.update_entity(&app, |app, cx| {
             let mut job = TerminalJob::new(

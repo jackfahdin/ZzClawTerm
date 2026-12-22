@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use crate::bridge::{BridgeClient, BridgeEndpoint};
 use crate::terminal_start;
-use nyaterm_mcp_protocol::{
+use zzclawterm_mcp_protocol::{
     MCP_TOOL_REGISTRY, tool, validate_tool_arguments, validate_tool_result,
 };
 use rmcp::model::{
@@ -38,7 +38,7 @@ impl ServerHandler for NyaTermMcp {
     fn get_info(&self) -> ServerInfo {
         ServerInfo::new(ServerCapabilities::builder().enable_tools().build())
             .with_server_info(Implementation::new(
-                "nyaterm-mcp",
+                "zzclawterm-mcp",
                 env!("CARGO_PKG_VERSION"),
             ))
             .with_instructions("Use connection_list to discover saved hosts. When target parameters are advertised, prefer terminal_start with a connection target for noninteractive SSH commands and SFTP tools with the same target for file operations. Open a session only for an interactive terminal. NyaTerm enforces permissions and approvals.")
@@ -60,7 +60,7 @@ impl ServerHandler for NyaTermMcp {
         if request.name == tool::SFTP_READ_IMAGE && !self.bridge.supports_read_image() {
             return Ok(CallToolResult::structured_error(json!({"code":"unsupported_capability","message":"The connected NyaTerm Host does not support inline images."})).into());
         }
-        if !nyaterm_mcp_protocol::transfers::transfer_tool_supported(
+        if !zzclawterm_mcp_protocol::transfers::transfer_tool_supported(
             &request.name,
             self.bridge.supports_file_upload(),
             self.bridge.supports_file_download(),
@@ -88,7 +88,7 @@ impl ServerHandler for NyaTermMcp {
             .await
         {
             Ok(value) if request.name == tool::SFTP_READ_IMAGE => {
-                match nyaterm_mcp_protocol::parse_image_result(&value) {
+                match zzclawterm_mcp_protocol::parse_image_result(&value) {
                     Ok(image) => CallToolResult::success(vec![ContentBlock::image(
                         image.data,
                         image.mime_type,
@@ -145,7 +145,7 @@ impl ServerHandler for NyaTermMcp {
     }
 
     fn get_tool(&self, name: &str) -> Option<Tool> {
-        if !nyaterm_mcp_protocol::transfers::transfer_tool_supported(
+        if !zzclawterm_mcp_protocol::transfers::transfer_tool_supported(
             name,
             self.bridge.supports_file_upload(),
             self.bridge.supports_file_download(),

@@ -9,7 +9,7 @@ use gpui::{
 
 use crate::features::{NyaTermApp, connections::ConnectionEditorToggle};
 use crate::models::{ConnectionEditorField, ConnectionEditorSelect};
-use nyaterm_ui::NyaSwitch;
+use zzclawterm_ui::NyaSwitch;
 
 use super::super::super::list::{
     ConnectionEditorRenderContext, connection_editor_select, editor_field, editor_stepper_field,
@@ -37,7 +37,7 @@ fn telnet_switch_row(
                 on_click(&gpui::ClickEvent::default(), window, cx);
             }
         });
-    nyaterm_connections_gpui::forms::telnet_switch_row_body(
+    zzclawterm_connections_gpui::forms::telnet_switch_row_body(
         palette,
         label,
         description,
@@ -290,13 +290,13 @@ fn telnet_compatibility(
                         cx,
                     ))
                     .child(
-                        nyaterm_ui::presentation::forms::caption_with_help(
+                        zzclawterm_ui::presentation::forms::caption_with_help(
                             palette,
                             "connection-telnet-keepalive-help",
                             t!("dialog.telnetKeepAliveIntervalHint"),
                             t!("dialog.telnetKeepAliveIntervalDesc"),
                         )
-                        .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                         .text_color(rgb(palette.text_muted)),
                     ),
             )

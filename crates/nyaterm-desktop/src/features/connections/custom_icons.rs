@@ -4,9 +4,9 @@ use std::sync::Arc;
 use crate::image_presentation::render_image_from_bgra;
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use gpui::{AppContext as _, Context, PathPromptOptions, RenderImage, Window};
-use nyaterm_core::models::sessions::ConnectionCustomIcon;
-use nyaterm_preview::icons::{self, IconDecodeError};
-use nyaterm_store::StoreDomain;
+use zzclawterm_core::models::sessions::ConnectionCustomIcon;
+use zzclawterm_preview::icons::{self, IconDecodeError};
+use zzclawterm_store::StoreDomain;
 
 use crate::features::{NyaTermApp, runtime_jobs::await_blocking_job};
 
@@ -134,7 +134,7 @@ impl NyaTermApp {
                     let id = record.id.clone();
                     app.submit_store_request(
                         0,
-                        nyaterm_store::store_mutation(StoreDomain::Connections, move |store| {
+                        zzclawterm_store::store_mutation(StoreDomain::Connections, move |store| {
                             store.save_connection_custom_icon(&record)?;
                             store.load_sessions()
                         }),
@@ -146,7 +146,7 @@ impl NyaTermApp {
                             Err(_) => app.notify_operation_at(
                                 origin_window,
                                 "icon-save",
-                                nyaterm_ui::notification::NyaNotificationKind::Error,
+                                zzclawterm_ui::notification::NyaNotificationKind::Error,
                                 rust_i18n::t!("dialog.customIconFailed").to_string(),
                                 cx,
                             ),
@@ -157,7 +157,7 @@ impl NyaTermApp {
                 Err(_) => app.notify_operation_at(
                     origin_window,
                     "icon-import",
-                    nyaterm_ui::notification::NyaNotificationKind::Error,
+                    zzclawterm_ui::notification::NyaNotificationKind::Error,
                     rust_i18n::t!("dialog.customIconFailed").to_string(),
                     cx,
                 ),
@@ -173,7 +173,7 @@ impl NyaTermApp {
     ) {
         self.submit_store_request(
             0,
-            nyaterm_store::store_mutation(StoreDomain::Connections, move |store| {
+            zzclawterm_store::store_mutation(StoreDomain::Connections, move |store| {
                 store.delete_connection_custom_icon(&id)?;
                 store.load_sessions()
             }),
@@ -184,7 +184,7 @@ impl NyaTermApp {
                 }
                 Err(_) => app.notify_operation(
                     "icon-delete",
-                    nyaterm_ui::notification::NyaNotificationKind::Error,
+                    zzclawterm_ui::notification::NyaNotificationKind::Error,
                     rust_i18n::t!("dialog.customIconFailed").to_string(),
                     cx,
                 ),
@@ -198,12 +198,12 @@ impl NyaTermApp {
 mod tests {
     use super::decode_icon;
     use base64::{Engine as _, engine::general_purpose::STANDARD};
-    use nyaterm_core::models::sessions::ConnectionCustomIcon;
+    use zzclawterm_core::models::sessions::ConnectionCustomIcon;
     #[test]
     fn imported_image_is_decoded_and_invalid_payload_is_rejected() {
         let bytes = include_bytes!(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../nyaterm-app/resources/icons/32x32.png"
+            "/../zzclawterm-app/resources/icons/32x32.png"
         ));
         let url = format!("data:image/png;base64,{}", STANDARD.encode(bytes));
         let mut record =

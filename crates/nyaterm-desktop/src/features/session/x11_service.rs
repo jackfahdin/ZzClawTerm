@@ -5,13 +5,13 @@ use crate::features::NyaTermApp;
 use futures::StreamExt;
 use futures::channel::mpsc::{UnboundedSender, unbounded};
 use gpui::Context;
-use nyaterm_core::WorkspaceId;
-use nyaterm_core::plugins::native::NativeComponentId;
-use nyaterm_core::x11::{X11Connection, X11Error, X11PreparationChoice};
-use nyaterm_plugin_host::native::{NativeAction, NativeService};
-use nyaterm_ui::NyaDialogWindowExt;
-use nyaterm_ui::notification::NyaNotificationKind;
-use nyaterm_x11::manager::{StartContext, X11ServerManager};
+use zzclawterm_core::WorkspaceId;
+use zzclawterm_core::plugins::native::NativeComponentId;
+use zzclawterm_core::x11::{X11Connection, X11Error, X11PreparationChoice};
+use zzclawterm_plugin_host::native::{NativeAction, NativeService};
+use zzclawterm_ui::NyaDialogWindowExt;
+use zzclawterm_ui::notification::NyaNotificationKind;
+use zzclawterm_x11::manager::{StartContext, X11ServerManager};
 use rust_i18n::t;
 use std::sync::{Arc, mpsc};
 use std::time::Duration;
@@ -73,7 +73,7 @@ impl X11Service {
                         // workspace must not strand another workspace's request.
                         let mut shown: Option<(
                             gpui::WeakEntity<NyaTermApp>,
-                            nyaterm_ui::NyaDialogHandle,
+                            zzclawterm_ui::NyaDialogHandle,
                         )> = None;
                         let (choice_tx, choice_rx) = mpsc::channel();
                         while !context.cancelled() {
@@ -216,10 +216,10 @@ impl X11Service {
             Err(error)
                 if matches!(
                     error.code,
-                    nyaterm_core::plugins::ErrorCode::NotFound
-                        | nyaterm_core::plugins::ErrorCode::Incompatible
-                        | nyaterm_core::plugins::ErrorCode::InvalidManifest
-                        | nyaterm_core::plugins::ErrorCode::Io
+                    zzclawterm_core::plugins::ErrorCode::NotFound
+                        | zzclawterm_core::plugins::ErrorCode::Incompatible
+                        | zzclawterm_core::plugins::ErrorCode::InvalidManifest
+                        | zzclawterm_core::plugins::ErrorCode::Io
                 ) =>
             {
                 let (reply, receive) = mpsc::sync_channel(1);
@@ -262,7 +262,7 @@ impl X11Service {
             }
             Err(_) => return Err(X11Error::Startup),
         };
-        let result = nyaterm_x11::start_managed(launch, context.clipboard(), &|| {
+        let result = zzclawterm_x11::start_managed(launch, context.clipboard(), &|| {
             context.shutting_down() || (!installed && !context.has_waiters())
         });
         if installed && result.is_ok() && context.needs_retry() {

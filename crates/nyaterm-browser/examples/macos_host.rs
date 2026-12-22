@@ -162,8 +162,8 @@ mod native {
     use std::sync::atomic::{AtomicBool, Ordering};
     use std::time::{Duration, Instant};
 
-    use nyaterm_browser::profile::Profile;
-    use nyaterm_browser::{
+    use zzclawterm_browser::profile::Profile;
+    use zzclawterm_browser::{
         BrowserCommand, BrowserEvent, BrowserHelper, PROTOCOL_VERSION, PhysicalRect, SpawnOptions,
     };
     use objc2::rc::Retained;

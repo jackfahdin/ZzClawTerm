@@ -1,9 +1,9 @@
 use futures::executor::block_on;
-use nyaterm_terminal::TerminalScreen;
-use nyaterm_terminal::selection::{TerminalBufferCellPos, TerminalSelection};
+use zzclawterm_terminal::TerminalScreen;
+use zzclawterm_terminal::selection::{TerminalBufferCellPos, TerminalSelection};
 
 use super::{TerminalFramePipeline, TerminalSelectionTextError};
-use nyaterm_recording::pipeline::RecordingWritePipeline;
+use zzclawterm_recording::pipeline::RecordingWritePipeline;
 
 #[test]
 fn worker_extracts_a_range_larger_than_any_paint_snapshot() {
@@ -177,7 +177,7 @@ fn worker_scroll_request_anchors_its_source_offset_after_history_rotation() {
         3,
         source,
         false,
-        nyaterm_core::ActionLinksMatcherSettings::default(),
+        zzclawterm_core::ActionLinksMatcherSettings::default(),
         true,
     );
     pipeline.flush_for_test();

@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
-use nyaterm_remote_desktop::spice::session::SpiceSessionManager;
-use nyaterm_remote_desktop::{RdpSessionManager, VncSessionManager};
+use zzclawterm_remote_desktop::spice::session::SpiceSessionManager;
+use zzclawterm_remote_desktop::{RdpSessionManager, VncSessionManager};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum CaptureProtocol {
@@ -13,14 +13,14 @@ pub(super) enum CaptureProtocol {
 #[cfg(target_os = "windows")]
 mod platform {
     use super::CaptureProtocol;
-    use nyaterm_remote_desktop::spice::protocol::{SpiceControl, SpiceInput};
-    use nyaterm_remote_desktop::spice::session::SpiceSessionManager;
+    use zzclawterm_remote_desktop::spice::protocol::{SpiceControl, SpiceInput};
+    use zzclawterm_remote_desktop::spice::session::SpiceSessionManager;
     use std::collections::HashSet;
     use std::ptr::null_mut;
     use std::sync::{Arc, Mutex, OnceLock, Weak, mpsc};
     use std::thread;
 
-    use nyaterm_remote_desktop::{
+    use zzclawterm_remote_desktop::{
         RdpInputEvent, RdpSessionManager, VncInputEvent, VncSessionManager,
     };
     use windows_sys::Win32::Foundation::{HINSTANCE, LPARAM, LRESULT, WPARAM};

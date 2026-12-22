@@ -7676,7 +7676,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "nyaterm-agent-client"
+name = "zzclawterm-agent-client"
 version = "2.1.7"
 dependencies = [
  "agent-client-protocol",
@@ -7684,7 +7684,7 @@ dependencies = [
  "blocking",
  "futures",
  "libc",
- "nyaterm-core",
+ "zzclawterm-core",
  "serde",
  "serde_json",
  "tempfile",
@@ -7695,14 +7695,14 @@ dependencies = [
 ]
 
 [[package]]
-name = "nyaterm-ai-client"
+name = "zzclawterm-ai-client"
 version = "2.1.7"
 dependencies = [
  "base64 0.22.1",
  "futures",
  "genai",
  "httpdate",
- "nyaterm-core",
+ "zzclawterm-core",
  "reqwest 0.13.5",
  "rustls",
  "serde_json",
@@ -7712,27 +7712,27 @@ dependencies = [
 ]
 
 [[package]]
-name = "nyaterm-ai-gpui"
+name = "zzclawterm-ai-gpui"
 version = "2.1.7"
 dependencies = [
  "gpui",
- "nyaterm-core",
- "nyaterm-i18n",
- "nyaterm-mcp-protocol",
- "nyaterm-ui",
+ "zzclawterm-core",
+ "zzclawterm-i18n",
+ "zzclawterm-mcp-protocol",
+ "zzclawterm-ui",
  "rust-i18n",
  "serde_json",
  "similar",
 ]
 
 [[package]]
-name = "nyaterm-android"
+name = "zzclawterm-android"
 version = "2.1.7"
 dependencies = [
  "hex",
  "libc",
- "nyaterm-core",
- "nyaterm-native-protocol",
+ "zzclawterm-core",
+ "zzclawterm-native-protocol",
  "semver",
  "serde",
  "serde_json",
@@ -7746,7 +7746,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "nyaterm-app"
+name = "zzclawterm-app"
 version = "2.1.7"
 dependencies = [
  "anyhow",
@@ -7757,11 +7757,11 @@ dependencies = [
  "gpui_platform",
  "log",
  "mio",
- "nyaterm-core",
- "nyaterm-desktop",
- "nyaterm-store",
- "nyaterm-transport",
- "nyaterm-ui",
+ "zzclawterm-core",
+ "zzclawterm-desktop",
+ "zzclawterm-store",
+ "zzclawterm-transport",
+ "zzclawterm-ui",
  "rust-embed",
  "serde_json",
  "time",
@@ -7774,23 +7774,23 @@ dependencies = [
 ]
 
 [[package]]
-name = "nyaterm-automation-runtime"
+name = "zzclawterm-automation-runtime"
 version = "2.1.7"
 dependencies = [
  "futures",
- "nyaterm-core",
+ "zzclawterm-core",
  "regex",
  "thiserror 2.0.21",
  "tokio",
 ]
 
 [[package]]
-name = "nyaterm-browser"
+name = "zzclawterm-browser"
 version = "2.1.7"
 dependencies = [
  "block2 0.6.2",
  "dispatch2",
- "nyaterm-native-protocol",
+ "zzclawterm-native-protocol",
  "objc2 0.6.4",
  "objc2-app-kit 0.3.2",
  "objc2-core-foundation",
@@ -7808,7 +7808,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "nyaterm-cloud-storage"
+name = "zzclawterm-cloud-storage"
 version = "2.1.7"
 dependencies = [
  "futures",
@@ -7816,7 +7816,7 @@ dependencies = [
  "http",
  "httpdate",
  "md5",
- "nyaterm-core",
+ "zzclawterm-core",
  "opendal",
  "quick-xml 0.40.1",
  "rcgen",
@@ -7833,31 +7833,31 @@ dependencies = [
 ]
 
 [[package]]
-name = "nyaterm-completion-runtime"
+name = "zzclawterm-completion-runtime"
 version = "2.1.7"
 dependencies = [
  "futures",
  "libc",
- "nyaterm-core",
+ "zzclawterm-core",
  "tempfile",
  "tracing",
  "windows-sys 0.61.2",
 ]
 
 [[package]]
-name = "nyaterm-connections-gpui"
+name = "zzclawterm-connections-gpui"
 version = "2.1.7"
 dependencies = [
  "gpui",
- "nyaterm-core",
- "nyaterm-i18n",
- "nyaterm-ui",
+ "zzclawterm-core",
+ "zzclawterm-i18n",
+ "zzclawterm-ui",
  "rust-i18n",
  "serde_json",
 ]
 
 [[package]]
-name = "nyaterm-core"
+name = "zzclawterm-core"
 version = "2.1.7"
 dependencies = [
  "aes 0.8.4",
@@ -7878,9 +7878,9 @@ dependencies = [
  "jsonc-parser",
  "md5",
  "nucleo-matcher",
- "nyaterm-mcp-protocol",
- "nyaterm-native-protocol",
- "nyaterm-plugin-api",
+ "zzclawterm-mcp-protocol",
+ "zzclawterm-native-protocol",
+ "zzclawterm-plugin-api",
  "pbkdf2 0.12.2",
  "percent-encoding",
  "pkcs8 0.11.0",
@@ -7909,7 +7909,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "nyaterm-desktop"
+name = "zzclawterm-desktop"
 version = "2.1.7"
 dependencies = [
  "anyhow",
@@ -7929,42 +7929,42 @@ dependencies = [
  "image",
  "keyring",
  "libc",
- "nyaterm-agent-client",
- "nyaterm-ai-client",
- "nyaterm-ai-gpui",
- "nyaterm-android",
- "nyaterm-automation-runtime",
- "nyaterm-browser",
- "nyaterm-cloud-storage",
- "nyaterm-completion-runtime",
- "nyaterm-connections-gpui",
- "nyaterm-core",
- "nyaterm-executor",
- "nyaterm-file-browser-gpui",
- "nyaterm-files",
- "nyaterm-host-tools-gpui",
- "nyaterm-i18n",
- "nyaterm-mcp-host",
- "nyaterm-mcp-protocol",
- "nyaterm-notes-gpui",
- "nyaterm-otp",
- "nyaterm-plugin-host",
- "nyaterm-preview",
- "nyaterm-recording",
- "nyaterm-remote-desktop",
- "nyaterm-remote-monitor-gpui",
- "nyaterm-remote-ops",
- "nyaterm-store",
- "nyaterm-sync",
- "nyaterm-terminal",
- "nyaterm-terminal-gpui",
- "nyaterm-terminal-runtime",
- "nyaterm-translation-client",
- "nyaterm-transport",
- "nyaterm-ui",
- "nyaterm-updater",
- "nyaterm-windows-rdp",
- "nyaterm-x11",
+ "zzclawterm-agent-client",
+ "zzclawterm-ai-client",
+ "zzclawterm-ai-gpui",
+ "zzclawterm-android",
+ "zzclawterm-automation-runtime",
+ "zzclawterm-browser",
+ "zzclawterm-cloud-storage",
+ "zzclawterm-completion-runtime",
+ "zzclawterm-connections-gpui",
+ "zzclawterm-core",
+ "zzclawterm-executor",
+ "zzclawterm-file-browser-gpui",
+ "zzclawterm-files",
+ "zzclawterm-host-tools-gpui",
+ "zzclawterm-i18n",
+ "zzclawterm-mcp-host",
+ "zzclawterm-mcp-protocol",
+ "zzclawterm-notes-gpui",
+ "zzclawterm-otp",
+ "zzclawterm-plugin-host",
+ "zzclawterm-preview",
+ "zzclawterm-recording",
+ "zzclawterm-remote-desktop",
+ "zzclawterm-remote-monitor-gpui",
+ "zzclawterm-remote-ops",
+ "zzclawterm-store",
+ "zzclawterm-sync",
+ "zzclawterm-terminal",
+ "zzclawterm-terminal-gpui",
+ "zzclawterm-terminal-runtime",
+ "zzclawterm-translation-client",
+ "zzclawterm-transport",
+ "zzclawterm-ui",
+ "zzclawterm-updater",
+ "zzclawterm-windows-rdp",
+ "zzclawterm-x11",
  "objc2 0.6.4",
  "objc2-app-kit 0.3.2",
  "objc2-foundation 0.3.2",
@@ -7997,7 +7997,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "nyaterm-et"
+name = "zzclawterm-et"
 version = "2.1.7"
 dependencies = [
  "blake2 0.10.6",
@@ -8011,28 +8011,28 @@ dependencies = [
 ]
 
 [[package]]
-name = "nyaterm-executor"
+name = "zzclawterm-executor"
 version = "2.1.7"
 dependencies = [
  "futures",
 ]
 
 [[package]]
-name = "nyaterm-file-browser-gpui"
+name = "zzclawterm-file-browser-gpui"
 version = "2.1.7"
 dependencies = [
  "gpui",
- "nyaterm-core",
- "nyaterm-files",
- "nyaterm-i18n",
- "nyaterm-preview",
- "nyaterm-ui",
+ "zzclawterm-core",
+ "zzclawterm-files",
+ "zzclawterm-i18n",
+ "zzclawterm-preview",
+ "zzclawterm-ui",
  "rust-i18n",
  "time",
 ]
 
 [[package]]
-name = "nyaterm-files"
+name = "zzclawterm-files"
 version = "2.1.7"
 dependencies = [
  "anyhow",
@@ -8041,10 +8041,10 @@ dependencies = [
  "encoding_rs",
  "futures",
  "libc",
- "nyaterm-android",
- "nyaterm-core",
- "nyaterm-terminal",
- "nyaterm-transport",
+ "zzclawterm-android",
+ "zzclawterm-core",
+ "zzclawterm-terminal",
+ "zzclawterm-transport",
  "rcgen",
  "russh",
  "russh-sftp",
@@ -8065,24 +8065,24 @@ dependencies = [
 ]
 
 [[package]]
-name = "nyaterm-host-tools-gpui"
+name = "zzclawterm-host-tools-gpui"
 version = "2.1.7"
 dependencies = [
  "anyhow",
  "futures",
  "gpui",
  "gpui_platform",
- "nyaterm-core",
- "nyaterm-executor",
- "nyaterm-i18n",
- "nyaterm-remote-ops",
- "nyaterm-ui",
+ "zzclawterm-core",
+ "zzclawterm-executor",
+ "zzclawterm-i18n",
+ "zzclawterm-remote-ops",
+ "zzclawterm-ui",
  "rust-i18n",
  "tempfile",
 ]
 
 [[package]]
-name = "nyaterm-i18n"
+name = "zzclawterm-i18n"
 version = "2.1.7"
 dependencies = [
  "regex",
@@ -8093,7 +8093,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "nyaterm-mcp"
+name = "zzclawterm-mcp"
 version = "2.1.7"
 dependencies = [
  "bytes",
@@ -8105,8 +8105,8 @@ dependencies = [
  "hyper",
  "hyper-util",
  "jsonschema",
- "nyaterm-core",
- "nyaterm-mcp-protocol",
+ "zzclawterm-core",
+ "zzclawterm-mcp-protocol",
  "rand 0.10.3",
  "reqwest 0.13.5",
  "rmcp",
@@ -8121,14 +8121,14 @@ dependencies = [
 ]
 
 [[package]]
-name = "nyaterm-mcp-host"
+name = "zzclawterm-mcp-host"
 version = "2.1.7"
 dependencies = [
  "anyhow",
  "futures",
  "hex",
- "nyaterm-core",
- "nyaterm-mcp-protocol",
+ "zzclawterm-core",
+ "zzclawterm-mcp-protocol",
  "rand 0.10.3",
  "serde_json",
  "sha2 0.11.0",
@@ -8141,7 +8141,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "nyaterm-mcp-protocol"
+name = "zzclawterm-mcp-protocol"
 version = "2.1.7"
 dependencies = [
  "base64 0.22.1",
@@ -8151,7 +8151,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "nyaterm-mosh"
+name = "zzclawterm-mosh"
 version = "2.1.7"
 dependencies = [
  "aes 0.8.4",
@@ -8169,7 +8169,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "nyaterm-native-protocol"
+name = "zzclawterm-native-protocol"
 version = "1.0.0"
 source = "git+https://github.com/jackfahdinfork/zzclawterm-plugins?rev=a1d03f83dae8417394335ade97ac7beb726f85b1#a1d03f83dae8417394335ade97ac7beb726f85b1"
 dependencies = [
@@ -8181,22 +8181,22 @@ dependencies = [
 ]
 
 [[package]]
-name = "nyaterm-notes-gpui"
+name = "zzclawterm-notes-gpui"
 version = "2.1.7"
 dependencies = [
  "gpui",
- "nyaterm-core",
- "nyaterm-i18n",
- "nyaterm-ui",
+ "zzclawterm-core",
+ "zzclawterm-i18n",
+ "zzclawterm-ui",
  "rust-i18n",
 ]
 
 [[package]]
-name = "nyaterm-otp"
+name = "zzclawterm-otp"
 version = "0.1.0"
 
 [[package]]
-name = "nyaterm-plugin-api"
+name = "zzclawterm-plugin-api"
 version = "2.0.0"
 dependencies = [
  "serde",
@@ -8205,15 +8205,15 @@ dependencies = [
 ]
 
 [[package]]
-name = "nyaterm-plugin-host"
+name = "zzclawterm-plugin-host"
 version = "2.1.7"
 dependencies = [
  "futures",
  "hex",
  "libc",
  "minisign-verify",
- "nyaterm-core",
- "nyaterm-store",
+ "zzclawterm-core",
+ "zzclawterm-store",
  "reqwest 0.13.5",
  "semver",
  "serde",
@@ -8228,13 +8228,13 @@ dependencies = [
 ]
 
 [[package]]
-name = "nyaterm-preview"
+name = "zzclawterm-preview"
 version = "2.1.7"
 dependencies = [
  "bytemuck",
  "hayro",
  "image",
- "nyaterm-core",
+ "zzclawterm-core",
  "qrcode",
  "resvg 0.51.0",
  "rqrr",
@@ -8242,12 +8242,12 @@ dependencies = [
 ]
 
 [[package]]
-name = "nyaterm-recording"
+name = "zzclawterm-recording"
 version = "2.1.7"
 dependencies = [
  "futures",
- "nyaterm-core",
- "nyaterm-terminal",
+ "zzclawterm-core",
+ "zzclawterm-terminal",
  "same-file",
  "tempfile",
  "thiserror 2.0.21",
@@ -8256,12 +8256,12 @@ dependencies = [
 ]
 
 [[package]]
-name = "nyaterm-remote-desktop"
+name = "zzclawterm-remote-desktop"
 version = "2.1.7"
 dependencies = [
  "anyhow",
- "nyaterm-core",
- "nyaterm-native-protocol",
+ "zzclawterm-core",
+ "zzclawterm-native-protocol",
  "serde",
  "serde_json",
  "sha2 0.11.0",
@@ -8271,27 +8271,27 @@ dependencies = [
 ]
 
 [[package]]
-name = "nyaterm-remote-monitor-gpui"
+name = "zzclawterm-remote-monitor-gpui"
 version = "2.1.7"
 dependencies = [
  "gpui",
  "gpui_platform",
- "nyaterm-core",
- "nyaterm-i18n",
- "nyaterm-remote-ops",
- "nyaterm-ui",
+ "zzclawterm-core",
+ "zzclawterm-i18n",
+ "zzclawterm-remote-ops",
+ "zzclawterm-ui",
  "rust-i18n",
 ]
 
 [[package]]
-name = "nyaterm-remote-ops"
+name = "zzclawterm-remote-ops"
 version = "2.1.7"
 dependencies = [
  "anyhow",
  "libc",
  "listeners",
- "nyaterm-core",
- "nyaterm-transport",
+ "zzclawterm-core",
+ "zzclawterm-transport",
  "russh",
  "serde",
  "serde_json",
@@ -8304,7 +8304,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "nyaterm-store"
+name = "zzclawterm-store"
 version = "2.1.7"
 dependencies = [
  "aes-gcm",
@@ -8314,8 +8314,8 @@ dependencies = [
  "hex",
  "hmac 0.13.0",
  "libc",
- "nyaterm-core",
- "nyaterm-sync",
+ "zzclawterm-core",
+ "zzclawterm-sync",
  "pkcs8 0.11.0",
  "rand 0.10.3",
  "redb",
@@ -8332,12 +8332,12 @@ dependencies = [
 ]
 
 [[package]]
-name = "nyaterm-sync"
+name = "zzclawterm-sync"
 version = "2.1.7"
 dependencies = [
  "automerge",
  "hex",
- "nyaterm-core",
+ "zzclawterm-core",
  "rand 0.10.3",
  "serde",
  "serde_json",
@@ -8348,7 +8348,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "nyaterm-terminal"
+name = "zzclawterm-terminal"
 version = "2.1.7"
 dependencies = [
  "alacritty_terminal",
@@ -8356,7 +8356,7 @@ dependencies = [
  "encoding_rs",
  "flate2",
  "memchr",
- "nyaterm-core",
+ "zzclawterm-core",
  "regex",
  "unicode-segmentation",
  "unicode-width",
@@ -8364,7 +8364,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "nyaterm-terminal-gpui"
+name = "zzclawterm-terminal-gpui"
 version = "2.1.7"
 dependencies = [
  "aho-corasick",
@@ -8372,9 +8372,9 @@ dependencies = [
  "gpui",
  "gpui_platform",
  "image",
- "nyaterm-core",
- "nyaterm-terminal",
- "nyaterm-ui",
+ "zzclawterm-core",
+ "zzclawterm-terminal",
+ "zzclawterm-ui",
  "regex",
  "serde_json",
  "smallvec",
@@ -8383,30 +8383,30 @@ dependencies = [
 ]
 
 [[package]]
-name = "nyaterm-terminal-runtime"
+name = "zzclawterm-terminal-runtime"
 version = "2.1.7"
 dependencies = [
  "futures",
- "nyaterm-core",
- "nyaterm-recording",
- "nyaterm-terminal",
- "nyaterm-transport",
+ "zzclawterm-core",
+ "zzclawterm-recording",
+ "zzclawterm-terminal",
+ "zzclawterm-transport",
  "time",
  "tracing",
 ]
 
 [[package]]
-name = "nyaterm-translation-client"
+name = "zzclawterm-translation-client"
 version = "2.1.7"
 dependencies = [
- "nyaterm-core",
+ "zzclawterm-core",
  "serde_json",
  "url",
  "zed-reqwest",
 ]
 
 [[package]]
-name = "nyaterm-transport"
+name = "zzclawterm-transport"
 version = "2.1.7"
 dependencies = [
  "anyhow",
@@ -8419,11 +8419,11 @@ dependencies = [
  "libc",
  "md5",
  "memchr",
- "nyaterm-android",
- "nyaterm-core",
- "nyaterm-et",
- "nyaterm-mosh",
- "nyaterm-terminal",
+ "zzclawterm-android",
+ "zzclawterm-core",
+ "zzclawterm-et",
+ "zzclawterm-mosh",
+ "zzclawterm-terminal",
  "p256 0.13.2",
  "pkcs8 0.11.0",
  "portable-pty",
@@ -8453,7 +8453,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "nyaterm-ui"
+name = "zzclawterm-ui"
 version = "2.1.7"
 dependencies = [
  "anyhow",
@@ -8462,7 +8462,7 @@ dependencies = [
  "gpui-kit",
  "gpui-kit-assets",
  "lsp-types",
- "nyaterm-core",
+ "zzclawterm-core",
  "percent-encoding",
  "ropey",
  "rust-i18n",
@@ -8471,13 +8471,13 @@ dependencies = [
 ]
 
 [[package]]
-name = "nyaterm-updater"
+name = "zzclawterm-updater"
 version = "2.1.7"
 dependencies = [
  "base64 0.22.1",
  "flate2",
  "minisign-verify",
- "nyaterm-core",
+ "zzclawterm-core",
  "tar",
  "windows-sys 0.61.2",
  "zed-reqwest",
@@ -8485,16 +8485,16 @@ dependencies = [
 ]
 
 [[package]]
-name = "nyaterm-windows-rdp"
+name = "zzclawterm-windows-rdp"
 version = "2.1.7"
 dependencies = [
  "anyhow",
  "cc",
  "gpui",
  "gpui_platform",
- "nyaterm-core",
- "nyaterm-remote-desktop",
- "nyaterm-store",
+ "zzclawterm-core",
+ "zzclawterm-remote-desktop",
+ "zzclawterm-store",
  "raw-window-handle",
  "serde_json",
  "tracing",
@@ -8503,13 +8503,13 @@ dependencies = [
 ]
 
 [[package]]
-name = "nyaterm-x11"
+name = "zzclawterm-x11"
 version = "2.1.7"
 dependencies = [
  "futures",
  "libc",
- "nyaterm-core",
- "nyaterm-native-protocol",
+ "zzclawterm-core",
+ "zzclawterm-native-protocol",
  "tempfile",
  "windows-sys 0.61.2",
  "zeroize",

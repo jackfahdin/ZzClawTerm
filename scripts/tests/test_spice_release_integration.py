@@ -31,8 +31,8 @@ class SpiceReleaseTests(unittest.TestCase):
     def test_mime_registration_requires_the_connection_type_and_extension(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            package_native.spice_associations.write_linux_mime(root, "nyaterm")
-            data = (root / "usr/share/mime/packages/nyaterm-spice.xml").read_bytes()
+            package_native.spice_associations.write_linux_mime(root, "zzclawterm")
+            data = (root / "usr/share/mime/packages/zzclawterm-spice.xml").read_bytes()
             package_native.spice_associations.verify_linux_mime(data)
             for broken in (data.replace(b"*.vv", b"*.txt"),
                            data.replace(b"application/x-virt-viewer", b"text/plain")):
@@ -55,7 +55,7 @@ class SpiceReleaseTests(unittest.TestCase):
     def test_every_release_target_has_a_complete_runtime_and_helper_contract(self):
         for target in TARGETS:
             with self.subTest(target=target):
-                self.assertNotIn("nyaterm-spice-helper", package_native.helper_bins(target))
+                self.assertNotIn("zzclawterm-spice-helper", package_native.helper_bins(target))
                 self.assertFalse(any("_component_" in name for name in package_native.artifact_names(target, "2.0.8")))
                 entries = spice_fixture(target)
                 with mock.patch.object(spice_release, "locked_files", side_effect=fixture_spice_locked_files):
@@ -153,7 +153,7 @@ class SpiceReleaseTests(unittest.TestCase):
             root = Path(directory)
             source = root / "probe.c"
             source.write_text("int main(void) { return 0; }\n")
-            binary = root / "nyaterm"
+            binary = root / "zzclawterm"
             subprocess.run(["cc", str(source), "-o", str(binary)], check=True)
             original = binary.read_bytes()
             helpers = []
@@ -195,4 +195,4 @@ class SpiceReleaseTests(unittest.TestCase):
             verify_native_package.verify_deb(next(dist.glob("*.deb")), target, "2.0.0")
             payload = verify_native_package.read_rpm_payload(rpm)
             for name in manifest["files"]:
-                self.assertEqual(payload["opt/nyaterm/spice/" + name], (runtime / name).read_bytes())
+                self.assertEqual(payload["opt/zzclawterm/spice/" + name], (runtime / name).read_bytes())

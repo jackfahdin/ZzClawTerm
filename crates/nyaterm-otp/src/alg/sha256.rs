@@ -16,7 +16,7 @@ const K: [u32; 64] = [
 
 /// # Example:
 /// ```rust
-/// use nyaterm_otp::Algorithm;
+/// use zzclawterm_otp::Algorithm;
 ///
 /// let alg = Algorithm::SHA256;
 ///

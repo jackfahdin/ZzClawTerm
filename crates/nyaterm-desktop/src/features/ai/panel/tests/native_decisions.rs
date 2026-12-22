@@ -1,6 +1,6 @@
 use gpui::{Context, TestAppContext};
-use nyaterm_core::ai::harness::{AgentDecision, AgentRunStatus, AgentToolRegistry};
-use nyaterm_core::ai::{AiChatCompletion, AiMode, AiToolCall};
+use zzclawterm_core::ai::harness::{AgentDecision, AgentRunStatus, AgentToolRegistry};
+use zzclawterm_core::ai::{AiChatCompletion, AiMode, AiToolCall};
 use serde_json::json;
 
 use super::{compact_draw, compact_host};
@@ -42,7 +42,7 @@ fn finish_decision(app: &mut NyaTermApp, decision: AgentDecision, cx: &mut Conte
 #[test]
 fn completed_text_routes_to_an_unverified_final_step_and_survives_redraw() {
     let mut cx = TestAppContext::single();
-    let root = TestConfigDir::new("nyaterm-native-text-decision");
+    let root = TestConfigDir::new("zzclawterm-native-text-decision");
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, vcx) = compact_host(&mut cx, root.path());
     vcx.update(|_, cx| {
@@ -78,7 +78,7 @@ fn completed_text_routes_to_an_unverified_final_step_and_survives_redraw() {
 #[test]
 fn control_batch_stops_at_the_question_and_cancelled_answers_cannot_execute_its_final() {
     let mut cx = TestAppContext::single();
-    let root = TestConfigDir::new("nyaterm-native-batch-question");
+    let root = TestConfigDir::new("zzclawterm-native-batch-question");
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, vcx) = compact_host(&mut cx, root.path());
     let decision = AgentToolRegistry::decision(&AiChatCompletion {
@@ -125,7 +125,7 @@ fn control_batch_stops_at_the_question_and_cancelled_answers_cannot_execute_its_
                 .iter()
                 .find(|step| step.title == "update_plan")
                 .expect("completed plan updates retain their tool identity");
-            assert!(!nyaterm_ai_gpui::messages::show_activity_step(plan_step));
+            assert!(!zzclawterm_ai_gpui::messages::show_activity_step(plan_step));
             assert!(app.ai.native_request_context().unwrap().turns.is_empty());
             app.cancel_ai_chat(cx);
             app.submit_native_agent_answers(
@@ -151,7 +151,7 @@ fn control_batch_stops_at_the_question_and_cancelled_answers_cannot_execute_its_
 #[test]
 fn target_disconnect_cancels_a_background_model_request_and_rejects_its_late_answer() {
     let mut cx = TestAppContext::single();
-    let root = TestConfigDir::new("nyaterm-native-background-disconnect");
+    let root = TestConfigDir::new("zzclawterm-native-background-disconnect");
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, vcx) = compact_host(&mut cx, root.path());
     vcx.update(|_, cx| {

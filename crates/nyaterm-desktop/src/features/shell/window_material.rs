@@ -1,7 +1,7 @@
 //! Window material resolution and surface composition shared by shell views.
 
 use gpui::{Context, Rgba, WindowBackgroundAppearance, rgb, rgba};
-use nyaterm_core::models::window_material::WindowMaterial;
+use zzclawterm_core::models::window_material::WindowMaterial;
 
 use crate::features::NyaTermApp;
 use crate::platform::{WindowMaterialCapabilities, window_material_capabilities};
@@ -101,7 +101,7 @@ impl NyaTermApp {
         cx.defer(move |cx| {
             let _ = handle.update(cx, |root, window, cx| {
                 window.set_background_appearance(appearance);
-                nyaterm_ui::set_nya_root_transparent(
+                zzclawterm_ui::set_nya_root_transparent(
                     root,
                     appearance != WindowBackgroundAppearance::Opaque,
                 );
@@ -146,7 +146,7 @@ mod tests {
     use super::{ShellBackground, resolve_window_material};
     use crate::platform::WindowMaterialCapabilities;
     use gpui::WindowBackgroundAppearance;
-    use nyaterm_core::models::window_material::WindowMaterial;
+    use zzclawterm_core::models::window_material::WindowMaterial;
 
     #[test]
     fn unsupported_and_future_materials_fall_back_without_rewriting_preferences() {
@@ -226,14 +226,14 @@ mod tests {
         use crate::test_support::TestConfigDir;
         use gpui::{AppContext as _, Styled as _, TestAppContext};
 
-        let dir = TestConfigDir::new("nyaterm-native-window-material-paint");
+        let dir = TestConfigDir::new("zzclawterm-native-window-material-paint");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "material-test");
         cx.update_entity(&app, |app, cx| app.sync_component_theme(cx));
         let view = app.clone();
         let (root, vcx) =
-            cx.add_window_view(move |window, cx| nyaterm_ui::nya_root(view, window, cx));
+            cx.add_window_view(move |window, cx| zzclawterm_ui::nya_root(view, window, cx));
         vcx.update(|window, cx| {
             app.update(cx, |app, cx| {
                 app.shell

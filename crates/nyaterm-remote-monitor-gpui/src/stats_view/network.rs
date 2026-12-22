@@ -4,9 +4,9 @@ use crate::actions::RemoteMonitorAction;
 use gpui::{
     Context, Entity, FontWeight, Hsla, IntoElement, ScrollHandle, div, prelude::*, px, rgb,
 };
-use nyaterm_remote_ops::stats::{NetworkInfo, NetworkRateStatus};
-use nyaterm_ui::plot::{NyaLinePlot, NyaLineSeries};
-use nyaterm_ui::{
+use zzclawterm_remote_ops::stats::{NetworkInfo, NetworkRateStatus};
+use zzclawterm_ui::plot::{NyaLinePlot, NyaLineSeries};
+use zzclawterm_ui::{
     NYA_FORM_CONTROL_HEIGHT_PX, NyaCollapsible, NyaScrollable, NyaSelect, NyaSelectState,
     NyaTooltip,
 };
@@ -15,9 +15,9 @@ use rust_i18n::t;
 use super::{format_resource_rate, resource_section_card_with_action};
 use crate::panels::RemoteMonitorPanel;
 use crate::presentation::StatsPresentationState;
-use nyaterm_ui::ThemePalette;
-use nyaterm_ui::icons::mono_icon;
-use nyaterm_ui::presentation::gpui_code_font_family;
+use zzclawterm_ui::ThemePalette;
+use zzclawterm_ui::icons::mono_icon;
+use zzclawterm_ui::presentation::gpui_code_font_family;
 
 const NETWORK_INTERFACE_ROW_HEIGHT_PX: f32 = 24.;
 const NETWORK_INTERFACE_VISIBLE_ROWS: usize = 5;
@@ -113,7 +113,7 @@ fn network_metric(
                 .flex()
                 .items_center()
                 .gap_1()
-                .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                 .text_color(rgb(palette.text_muted))
                 .child(mono_icon(arrow, color, 11.))
                 .child(label),
@@ -121,7 +121,7 @@ fn network_metric(
         .child(
             div()
                 .font_family(gpui_code_font_family())
-                .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+                .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                 .font_weight(FontWeight::MEDIUM)
                 .text_color(color)
                 .child(rate_text(value)),
@@ -162,7 +162,7 @@ fn network_history_chart(
                 .items_center()
                 .justify_between()
                 .gap_1()
-                .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                 .text_color(rgb(palette.text_dimmed))
                 .child(
                     div()
@@ -241,7 +241,7 @@ fn network_interfaces(
                             .ml_auto()
                             .whitespace_nowrap()
                             .text_right()
-                            .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                             .text_color(rgb(palette.text_dimmed))
                             .child(axis.recent()),
                     )
@@ -269,7 +269,7 @@ fn network_interface_rates(
         return div()
             .debug_selector(|| "stats-network-empty".to_string())
             .py_1()
-            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
             .text_color(rgb(palette.text_dimmed))
             .child(t!("resourceMonitor.noNetworkInterfaces").to_string());
     };
@@ -277,7 +277,7 @@ fn network_interface_rates(
         div()
             .flex()
             .gap_1()
-            .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+            .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
             .text_color(rgb(palette.text_muted))
             .child(
                 div()
@@ -373,7 +373,7 @@ fn network_interface_row(
         .flex()
         .items_center()
         .gap_1()
-        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
         .rounded_sm()
         .when(selected == Some(network.nic.as_str()), |row| {
             row.bg(rgb(palette.surface)).font_weight(FontWeight(600.))

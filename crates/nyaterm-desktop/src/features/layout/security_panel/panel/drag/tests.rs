@@ -4,8 +4,8 @@ use gpui::{
     Context, Entity, IntoElement, Modifiers, MouseButton, Render, TestAppContext,
     VisualTestContext, Window, div, point, prelude::*, px,
 };
-use nyaterm_core::test_support::TestTempDir;
-use nyaterm_store::ConnectionStore;
+use zzclawterm_core::test_support::TestTempDir;
+use zzclawterm_store::ConnectionStore;
 
 use crate::features::{NyaTermApp, test_support::app_with_visible_local_session};
 use crate::models::SecurityAuthTab;
@@ -117,7 +117,7 @@ fn all_security_lists_drag_and_save_in_regular_and_compact_layouts() {
         SecurityAuthTab::Credentials,
     ] {
         for width in [180., 320.] {
-            let root = TestTempDir::new("nyaterm-security-drag");
+            let root = TestTempDir::new("zzclawterm-security-drag");
             let mut cx = TestAppContext::single();
             let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
             let (app, cx) = hosted(&mut cx, &root, tab, width);
@@ -168,7 +168,7 @@ fn all_security_lists_drag_and_save_in_regular_and_compact_layouts() {
 
 #[test]
 fn cancelled_drags_clear_insertion_marks_and_cross_tab_drops_do_not_sort() {
-    let root = TestTempDir::new("nyaterm-security-drag-cancel");
+    let root = TestTempDir::new("zzclawterm-security-drag-cancel");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, cx) = hosted(&mut cx, &root, SecurityAuthTab::Passwords, 320.);
@@ -207,7 +207,7 @@ fn insertion_mark_tracks_only_the_hovered_row_and_clears_on_source_or_outside() 
         SecurityAuthTab::Credentials,
     ] {
         for width in [180., 320.] {
-            let root = TestTempDir::new("nyaterm-security-drag-hover");
+            let root = TestTempDir::new("zzclawterm-security-drag-hover");
             let mut cx = TestAppContext::single();
             let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
             let (app, cx) = hosted(&mut cx, &root, tab, width);

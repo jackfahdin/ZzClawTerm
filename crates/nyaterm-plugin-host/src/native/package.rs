@@ -1,10 +1,10 @@
 use crate::package::{io_error, read_bounded, reject_path_links};
 use minisign_verify::{PublicKey, Signature};
-use nyaterm_core::plugins::native::{
+use zzclawterm_core::plugins::native::{
     MAX_ARCHIVE_BYTES, MAX_FILES, MAX_MANIFEST_BYTES, MAX_PAYLOAD_BYTES, NativeComponentId,
     NativeManifest, PUBLIC_KEY, RUNTIME, TARGET,
 };
-use nyaterm_core::plugins::{ErrorCode, PluginError, PluginResult, validate_resource_path};
+use zzclawterm_core::plugins::{ErrorCode, PluginError, PluginResult, validate_resource_path};
 use sha2::{Digest, Sha256};
 use std::collections::BTreeSet;
 use std::fs::{self, File};
@@ -212,11 +212,11 @@ pub(super) fn manifest_digest(root: &Path) -> PluginResult<String> {
 #[cfg(test)]
 mod tests {
     use crate::native::package::{Trust, verify_with_trust};
-    use nyaterm_core::plugins::native::NativeComponentId;
-    use nyaterm_core::test_support::TestTempDir;
+    use zzclawterm_core::plugins::native::NativeComponentId;
+    use zzclawterm_core::test_support::TestTempDir;
     use std::fs;
     fn fixture() -> TestTempDir {
-        let root = TestTempDir::new("nyaterm-native-signed-package");
+        let root = TestTempDir::new("zzclawterm-native-signed-package");
         fs::create_dir_all(root.path()).unwrap();
         fs::write(
             root.join("component.json"),
@@ -229,7 +229,7 @@ mod tests {
         )
         .unwrap();
         fs::write(
-            root.join("nyaterm-vnc-helper.exe"),
+            root.join("zzclawterm-vnc-helper.exe"),
             include_bytes!("../../tests/fixtures/native/helper.txt"),
         )
         .unwrap();
@@ -252,7 +252,7 @@ mod tests {
         fs::write(root.join("injected.dll"), b"extra").unwrap();
         assert!(verify().is_err());
         fs::remove_file(root.join("injected.dll")).unwrap();
-        fs::write(root.join("nyaterm-vnc-helper.exe"), b"changed").unwrap();
+        fs::write(root.join("zzclawterm-vnc-helper.exe"), b"changed").unwrap();
         assert!(verify().is_err());
     }
     #[test]
@@ -281,7 +281,7 @@ mod tests {
     #[test]
     fn extraction_rejects_traversal_before_writing_outside_staging() {
         use std::io::Write;
-        let temp = TestTempDir::new("nyaterm-native-traversal");
+        let temp = TestTempDir::new("zzclawterm-native-traversal");
         fs::create_dir_all(temp.join("stage")).unwrap();
         let source = temp.join("unsafe.zip");
         let mut zip = zip::ZipWriter::new(fs::File::create(&source).unwrap());
@@ -303,7 +303,7 @@ mod tests {
 
     #[test]
     fn verification_observes_cancellation_before_reading_payload() {
-        use nyaterm_core::plugins::{ErrorCode, PluginError};
+        use zzclawterm_core::plugins::{ErrorCode, PluginError};
         let root = fixture();
         let result = verify_with_trust(
             root.path(),

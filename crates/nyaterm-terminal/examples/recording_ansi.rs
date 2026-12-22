@@ -1,9 +1,9 @@
 //! ANSI transcript microbenchmark, including allocation counts.
-//! Run: cargo run --release -p nyaterm-terminal --example recording_ansi
+//! Run: cargo run --release -p zzclawterm-terminal --example recording_ansi
 //! The baseline reproduces PR #1151's String + mem::take CSI/SGR hot path.
 //! It intentionally handles only this benchmark's ASCII/SGR workload.
 
-use nyaterm_terminal::recording_sanitizer::{RecordingEvent, RecordingSanitizer};
+use zzclawterm_terminal::recording_sanitizer::{RecordingEvent, RecordingSanitizer};
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::hint::black_box;
 use std::sync::atomic::{AtomicUsize, Ordering};

@@ -3,11 +3,11 @@ use gpui::{
     AnyElement, AppContext as _, Context, IntoElement, ParentElement, PathPromptOptions, Styled,
     div, prelude::FluentBuilder, px, rgb,
 };
-use nyaterm_core::app_identity::AppFlavor;
-use nyaterm_core::data_directory::{
+use zzclawterm_core::app_identity::AppFlavor;
+use zzclawterm_core::data_directory::{
     DataDirectoryRecovery, PreparedDatabaseRebuild, PreparedSwitch,
 };
-use nyaterm_ui::{NyaButton, NyaButtonVariant};
+use zzclawterm_ui::{NyaButton, NyaButtonVariant};
 use rust_i18n::t;
 
 use super::{AppShell, AppShellLifecycle};
@@ -90,7 +90,7 @@ impl AppShell {
         state.choice = None;
         let local = self.runtime.local_dir().to_path_buf();
         let task = cx.background_spawn(async move {
-            nyaterm_store::data_directory::prepare_recovery_selection(
+            zzclawterm_store::data_directory::prepare_recovery_selection(
                 &local,
                 &target,
                 AppFlavor::current(),
@@ -127,7 +127,7 @@ impl AppShell {
         state.choice = None;
         let data_dir = state.context.configured.clone();
         let task = cx.background_spawn(async move {
-            nyaterm_store::data_directory::prepare_database_rebuild(
+            zzclawterm_store::data_directory::prepare_database_rebuild(
                 &local,
                 &default_dir,
                 &data_dir,

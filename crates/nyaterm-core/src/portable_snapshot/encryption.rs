@@ -18,7 +18,7 @@ const LANES: u32 = 1;
 const HEADER_BYTES: usize = 50;
 const TAG_BYTES: usize = 16;
 const LEGACY_PREFIXES: [&[u8]; 2] = [
-    b"nyaterm-cloud-snapshot-v1:",
+    b"zzclawterm-cloud-snapshot-v1:",
     b"dragonfly-cloud-snapshot-v1:",
 ];
 

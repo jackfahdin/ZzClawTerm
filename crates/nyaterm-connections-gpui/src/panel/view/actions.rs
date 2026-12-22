@@ -10,8 +10,8 @@ use rust_i18n::t;
 
 use crate::forms::icon_action_button;
 use crate::panel::{ConnectionPanel, actions::ConnectionPanelAction as A};
-use nyaterm_core::connection_list::ConnectionListRow;
-use nyaterm_ui::ThemePalette;
+use zzclawterm_core::connection_list::ConnectionListRow;
+use zzclawterm_ui::ThemePalette;
 
 use super::CONNECTION_ACTION_CLEARANCE_PX;
 
@@ -187,7 +187,7 @@ mod tests {
 
     use gpui::{Bounds, point, px, size};
 
-    use nyaterm_core::connection_list::ConnectionListRow;
+    use zzclawterm_core::connection_list::ConnectionListRow;
 
     use super::{action_left_in_decoration, hovered_connection, hovered_row_index};
 

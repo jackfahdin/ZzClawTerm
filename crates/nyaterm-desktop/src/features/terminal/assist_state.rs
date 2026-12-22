@@ -1,8 +1,8 @@
 //! Authoritative inline command and credential assistance state.
 
-use nyaterm_core::CredentialPromptKind;
-use nyaterm_core::credential_autofill::matching::CredentialAutofillMatcher;
-use nyaterm_terminal::TerminalLineId;
+use zzclawterm_core::CredentialPromptKind;
+use zzclawterm_core::credential_autofill::matching::CredentialAutofillMatcher;
+use zzclawterm_terminal::TerminalLineId;
 
 use super::command_suggestions::state::CommandSuggestionFeatureState;
 use super::state::TerminalFeatureState;
@@ -183,8 +183,8 @@ impl TerminalFeatureState {
 
 #[cfg(test)]
 mod tests {
-    use nyaterm_core::CredentialPromptKind;
-    use nyaterm_terminal::TerminalLineId;
+    use zzclawterm_core::CredentialPromptKind;
+    use zzclawterm_terminal::TerminalLineId;
 
     use super::{CredentialPromptInstance, TerminalAssistState};
     use crate::models::{CredentialAutofillMatchRequestKey, PendingCredentialAutofill};

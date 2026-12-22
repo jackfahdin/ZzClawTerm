@@ -392,7 +392,7 @@ pub fn open_ssh_multiplex_handle(
         tokio::runtime::Builder::new_multi_thread()
             .worker_threads(2)
             .enable_all()
-            .thread_name("nyaterm-ssh-multiplex")
+            .thread_name("zzclawterm-ssh-multiplex")
             .build()
             .map_err(|error| anyhow::anyhow!("failed to start SSH multiplex runtime: {error}"))?,
     );
@@ -458,7 +458,7 @@ pub(crate) fn ssh_client_config(
 ) -> anyhow::Result<Arc<russh::client::Config>> {
     let keepalive_interval = if config.keep_alive_interval_secs == 0
         || config.keep_alive_mode
-            == nyaterm_core::terminal::connection_input::KeepaliveMode::Disabled
+            == zzclawterm_core::terminal::connection_input::KeepaliveMode::Disabled
     {
         None
     } else {
@@ -475,7 +475,7 @@ pub(crate) fn ssh_client_config(
         keepalive_interval,
         keepalive_max: 3,
         keepalive_mode: match config.keep_alive_mode {
-            nyaterm_core::terminal::connection_input::KeepaliveMode::Strict => {
+            zzclawterm_core::terminal::connection_input::KeepaliveMode::Strict => {
                 russh::client::KeepaliveMode::Strict
             }
             _ => russh::client::KeepaliveMode::Compatible,
@@ -1116,7 +1116,7 @@ impl client::Handler for SshClientHandler {
 pub(crate) fn effective_agent_forwarding_config(
     config: &SshSessionConfig,
 ) -> Option<SshAgentForwardingConfig> {
-    if config.runtime_mode == nyaterm_core::models::ssh_runtime::SshRuntimeMode::Sftp {
+    if config.runtime_mode == zzclawterm_core::models::ssh_runtime::SshRuntimeMode::Sftp {
         return None;
     }
     config.agent_forwarding_config.clone().or_else(|| {

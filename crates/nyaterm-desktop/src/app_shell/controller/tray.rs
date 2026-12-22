@@ -6,8 +6,8 @@ use crate::features::shell::tray::model::TraySyncState;
 use crate::features::shell::tray::show_window as show_tray_window;
 use gpui::AppContext as _;
 use gpui::Context;
-use nyaterm_core::OpenWorkspaceRequest;
-use nyaterm_core::WorkspaceId;
+use zzclawterm_core::OpenWorkspaceRequest;
+use zzclawterm_core::WorkspaceId;
 use std::time::Duration;
 
 pub(super) fn tray_click_shows_window(event: &tray_icon::TrayIconEvent) -> bool {
@@ -72,14 +72,14 @@ impl DesktopController {
                     #[cfg(target_os = "macos")]
                     let icon_bytes = include_bytes!(concat!(
                         env!("CARGO_MANIFEST_DIR"),
-                        "/../nyaterm-app/resources/icons/tray-template.png"
+                        "/../zzclawterm-app/resources/icons/tray-template.png"
                     ));
                     #[cfg(not(target_os = "macos"))]
                     let icon_bytes = include_bytes!(concat!(
                         env!("CARGO_MANIFEST_DIR"),
-                        "/../nyaterm-app/resources/icons/32x32.png"
+                        "/../zzclawterm-app/resources/icons/32x32.png"
                     ));
-                    nyaterm_preview::icons::decode_tray_icon(icon_bytes)
+                    zzclawterm_preview::icons::decode_tray_icon(icon_bytes)
                 })
                 .await;
             let Ok(image) = image else {

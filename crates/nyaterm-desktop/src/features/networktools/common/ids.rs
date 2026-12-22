@@ -5,7 +5,7 @@
 //! new service never collides with an existing one and the prefix used by
 //! `forget_text_inputs` can never drift from the ids the form registers.
 
-use nyaterm_transport::networktools::NetworkToolKind;
+use zzclawterm_transport::networktools::NetworkToolKind;
 
 /// Base identifier for one service surface.
 fn networktools_id(kind: NetworkToolKind, surface: &str) -> String {

@@ -1,7 +1,7 @@
 use crate::features::formatting::{compact_id, format_history_timestamp_ms};
 use crate::models::CloudSyncConflictState;
 use gpui::{AnyElement, IntoElement, div, prelude::*, px};
-use nyaterm_ui::{NyaScrollable as _, NyaSelectOption};
+use zzclawterm_ui::{NyaScrollable as _, NyaSelectOption};
 use rust_i18n::t;
 
 pub(in crate::features) fn branch_options(

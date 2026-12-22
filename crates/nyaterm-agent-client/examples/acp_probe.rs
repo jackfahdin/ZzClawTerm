@@ -2,8 +2,8 @@
 use std::sync::atomic::AtomicBool;
 use std::time::Duration;
 
-use nyaterm_agent_client::acp::{AgentEvent, AgentOperation, run};
-use nyaterm_core::ai::external_agents::ExternalAgentProfile;
+use zzclawterm_agent_client::acp::{AgentEvent, AgentOperation, run};
+use zzclawterm_core::ai::external_agents::ExternalAgentProfile;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<String> = std::env::args().collect();

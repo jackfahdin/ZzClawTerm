@@ -3785,7 +3785,7 @@ fn encoding_outgoing_reencodes_utf8_text() {
 
 #[test]
 fn charset_controls_graphics_and_replies_are_independent_of_chunk_boundaries() {
-    use nyaterm_core::character_encoding::CharacterEncoding;
+    use zzclawterm_core::character_encoding::CharacterEncoding;
     for (encoding, text) in [
         (CharacterEncoding::Utf8, "测试"),
         (CharacterEncoding::Gbk, "测试"),
@@ -3877,7 +3877,7 @@ fn rejected_encoding_and_alias_switch_preserve_pending_characters() {
 
 #[test]
 fn logical_input_rejects_unmappable_and_non_utf8_bytes() {
-    use nyaterm_core::character_encoding::{CharacterEncoding, EncodingError};
+    use zzclawterm_core::character_encoding::{CharacterEncoding, EncodingError};
     let mut screen = TerminalScreen::default();
     screen.set_encoding("GBK").unwrap();
     assert_eq!(

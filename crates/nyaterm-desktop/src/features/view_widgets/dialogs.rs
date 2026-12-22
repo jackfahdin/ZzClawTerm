@@ -9,7 +9,7 @@ use gpui::{
     AnyElement, AnyView, AppContext as _, Context, Entity, IntoElement, ParentElement as _, Render,
     Subscription, Window, div,
 };
-use nyaterm_ui::{
+use zzclawterm_ui::{
     NyaConfirmDialog, NyaDialog, NyaDialogFooter, NyaDialogHandle, NyaDialogWindowExt,
 };
 
@@ -131,11 +131,11 @@ impl NyaTermApp {
     pub(in crate::features) fn open_x11_install_dialog(
         &mut self,
         message: String,
-        on_choice: impl Fn(nyaterm_core::x11::X11PreparationChoice) + 'static,
+        on_choice: impl Fn(zzclawterm_core::x11::X11PreparationChoice) + 'static,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> NyaDialogHandle {
-        use nyaterm_core::x11::X11PreparationChoice;
+        use zzclawterm_core::x11::X11PreparationChoice;
         let on_choice = Rc::new(on_choice);
         let on_cancel = on_choice.clone();
         self.open_tracked_form_dialog(
@@ -449,7 +449,7 @@ impl NyaTermApp {
         &mut self,
         spec: (
             String,
-            nyaterm_ui::dialog::confirmation::ConfirmationBody,
+            zzclawterm_ui::dialog::confirmation::ConfirmationBody,
             String,
             O,
             F,

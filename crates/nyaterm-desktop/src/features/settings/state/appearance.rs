@@ -6,18 +6,18 @@ use crate::features::{
     FontCatalogKind, FontCatalogLoadState, FontCatalogSnapshot, FontCatalogState,
     FontResolutionStatus,
 };
-use nyaterm_core::AppSettingsSummary;
-use nyaterm_core::themes::appearance::{SystemAppearance, ThemeMode, effective_theme_id};
-use nyaterm_terminal::colors::TerminalColorPalette;
+use zzclawterm_core::AppSettingsSummary;
+use zzclawterm_core::themes::appearance::{SystemAppearance, ThemeMode, effective_theme_id};
+use zzclawterm_terminal::colors::TerminalColorPalette;
 use std::sync::Arc;
 
 pub(super) struct AppearanceSettingsState {
     pub(super) system_appearance: SystemAppearance,
     pub(super) subscription: Option<gpui::Subscription>,
-    pub(super) palette: nyaterm_ui::ThemePalette,
+    pub(super) palette: zzclawterm_ui::ThemePalette,
     pub(super) theme_options: Arc<[(String, String)]>,
     pub(super) theme_diagnostics: Arc<[String]>,
-    pub(super) terminal_palette: nyaterm_ui::ThemePalette,
+    pub(super) terminal_palette: zzclawterm_ui::ThemePalette,
     pub(super) font_catalog: FontCatalogState,
     pub(super) designer: crate::features::settings::theme_designer::ThemeDesignerState,
 }
@@ -38,7 +38,7 @@ impl SettingsFeatureState {
     pub(super) fn resolve_terminal_palette(
         summary: &AppSettingsSummary,
         effective_ui_theme: &str,
-    ) -> nyaterm_ui::ThemePalette {
+    ) -> zzclawterm_ui::ThemePalette {
         let id = summary
             .terminal_theme
             .as_deref()
@@ -47,10 +47,10 @@ impl SettingsFeatureState {
         // A broken explicit terminal theme follows the UI, without rewriting its id.
         let id = id
             .filter(|id| {
-                nyaterm_core::themes::is_builtin(id) || summary.custom_themes.resolve(id).is_some()
+                zzclawterm_core::themes::is_builtin(id) || summary.custom_themes.resolve(id).is_some()
             })
             .unwrap_or(effective_ui_theme);
-        let mut palette = nyaterm_ui::resolve_theme_palette(id, &summary.custom_themes);
+        let mut palette = zzclawterm_ui::resolve_theme_palette(id, &summary.custom_themes);
         palette.apply_cursor_contrast_ratio(Self::terminal_contrast_ratio_for(summary));
         palette
     }
@@ -71,8 +71,8 @@ impl SettingsFeatureState {
     pub(super) fn refresh_theme_palettes(&mut self) {
         self.appearance.theme_diagnostics = self.summary.custom_themes.diagnostics().into();
         self.appearance.theme_options =
-            nyaterm_ui::available_themes(&self.summary.custom_themes).into();
-        self.appearance.palette = nyaterm_ui::resolve_theme_palette(
+            zzclawterm_ui::available_themes(&self.summary.custom_themes).into();
+        self.appearance.palette = zzclawterm_ui::resolve_theme_palette(
             self.effective_theme_id(),
             &self.summary.custom_themes,
         );
@@ -104,7 +104,7 @@ impl SettingsFeatureState {
     }
     pub(in crate::features) fn set_app_icon_color(
         &mut self,
-        color: nyaterm_core::themes::appearance::AppIconColor,
+        color: zzclawterm_core::themes::appearance::AppIconColor,
     ) {
         self.summary.app_icon_color = color;
     }
@@ -124,10 +124,10 @@ impl SettingsFeatureState {
         }
         self.refresh_theme_palettes();
     }
-    pub(in crate::features) fn theme_palette(&self) -> nyaterm_ui::ThemePalette {
+    pub(in crate::features) fn theme_palette(&self) -> zzclawterm_ui::ThemePalette {
         self.appearance.palette
     }
-    pub(in crate::features) fn terminal_palette(&self) -> nyaterm_ui::ThemePalette {
+    pub(in crate::features) fn terminal_palette(&self) -> zzclawterm_ui::ThemePalette {
         self.appearance.terminal_palette
     }
     pub(in crate::features) fn theme_options(&self) -> Arc<[(String, String)]> {
@@ -148,20 +148,20 @@ impl SettingsFeatureState {
     }
     pub(in crate::features) fn merge_theme_commit(
         &mut self,
-        commit: &nyaterm_core::themes::management::ThemeCommit,
+        commit: &zzclawterm_core::themes::management::ThemeCommit,
     ) {
         commit.merge_into(&mut self.summary);
         self.refresh_theme_palettes();
     }
     pub(in crate::features) fn repair_deleted_theme_references(&mut self, id: &str) {
         if self.summary.theme == id {
-            self.summary.theme = nyaterm_core::themes::DEFAULT_THEME_ID.into();
+            self.summary.theme = zzclawterm_core::themes::DEFAULT_THEME_ID.into();
         }
         if self.summary.light_theme == id {
-            self.summary.light_theme = nyaterm_core::themes::appearance::default_light_theme();
+            self.summary.light_theme = zzclawterm_core::themes::appearance::default_light_theme();
         }
         if self.summary.dark_theme == id {
-            self.summary.dark_theme = nyaterm_core::themes::appearance::default_dark_theme();
+            self.summary.dark_theme = zzclawterm_core::themes::appearance::default_dark_theme();
         }
         if self.summary.terminal_theme.as_deref() == Some(id) {
             self.summary.terminal_theme = None;
@@ -309,13 +309,13 @@ impl SettingsFeatureState {
     }
     pub(in crate::features) fn set_window_material(
         &mut self,
-        material: nyaterm_core::models::window_material::WindowMaterial,
+        material: zzclawterm_core::models::window_material::WindowMaterial,
     ) {
         self.summary.window_material = material;
     }
     pub(in crate::features) fn set_window_decorations(
         &mut self,
-        decorations: nyaterm_core::models::window_decoration::WindowDecoration,
+        decorations: zzclawterm_core::models::window_decoration::WindowDecoration,
     ) -> bool {
         if self.summary.window_decorations == decorations {
             return false;
@@ -397,7 +397,7 @@ impl SettingsFeatureState {
     }
 }
 
-fn terminal_color_palette(palette: nyaterm_ui::ThemePalette) -> TerminalColorPalette {
+fn terminal_color_palette(palette: zzclawterm_ui::ThemePalette) -> TerminalColorPalette {
     TerminalColorPalette {
         foreground: palette.terminal_fg,
         background: palette.terminal_bg,

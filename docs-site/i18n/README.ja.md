@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="../static/img/nyaterm.svg" alt="NyaTerm" width="128" height="128">
+  <img src="../static/img/zzclawterm.svg" alt="NyaTerm" width="128" height="128">
 </p>
 
 <h1 align="center">NyaTerm</h1>
@@ -10,8 +10,8 @@
 
 <p align="center">
   <strong>GPUI で構築された、モダンでネイティブなリモートターミナルワークスペース。</strong><br/>
-  <a href="https://nyaterm.app"><strong>nyaterm.app</strong></a> ·
-  <a href="https://nyaterm.app/en/docs/"><strong>ドキュメント</strong></a>
+  <a href="https://zzclawterm.app"><strong>zzclawterm.app</strong></a> ·
+  <a href="https://zzclawterm.app/en/docs/"><strong>ドキュメント</strong></a>
 </p>
 
 <p align="center">
@@ -29,13 +29,13 @@
   <a href="https://trendshift.io/repositories/33326?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-33326" target="_blank" rel="noopener noreferrer">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="https://trendshift.io/api/badge/repositories/33326?theme=dark"/>
-      <img src="https://trendshift.io/api/badge/repositories/33326" alt="nyakang%2Fnyaterm | Trendshift" width="250" height="55"/>
+      <img src="https://trendshift.io/api/badge/repositories/33326" alt="nyakang%2Fzzclawterm | Trendshift" width="250" height="55"/>
     </picture>
   </a>
   <br/>
-  <a href="https://nyaterm.app"><img alt="バージョン" src="https://img.shields.io/github/v/release/nyakang/nyaterm?style=flat-square&logo=github&color=0EA5E9&labelColor=334155"></a>
+  <a href="https://zzclawterm.app"><img alt="バージョン" src="https://img.shields.io/github/v/release/nyakang/zzclawterm?style=flat-square&logo=github&color=0EA5E9&labelColor=334155"></a>
   &nbsp;
-  <a href="https://github.com/nyakang/nyaterm/releases"><img alt="GitHub ダウンロード数" src="https://img.shields.io/github/downloads/nyakang/nyaterm/total?style=flat-square&logo=github&color=0EA5E9&label=Downloads&labelColor=334155"></a>
+  <a href="https://github.com/nyakang/zzclawterm/releases"><img alt="GitHub ダウンロード数" src="https://img.shields.io/github/downloads/nyakang/zzclawterm/total?style=flat-square&logo=github&color=0EA5E9&label=Downloads&labelColor=334155"></a>
   &nbsp;
   <a href="#"><img alt="プラットフォーム" src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-0EA5E9?style=flat-square&logo=linux&labelColor=334155"></a>
   &nbsp;
@@ -77,7 +77,7 @@ NyaTerm は、コマンド生成、ターミナル出力の解説、エラー分
 
 ---
 
-<a name="what-is-nyaterm"></a>
+<a name="what-is-zzclawterm"></a>
 # NyaTerm とは
 
 **NyaTerm** は、SSH を中心とした運用と多様なターミナル作業に対応する、GPUI 製のネイティブデスクトップクライアントです。Rust ワークスペースに、デスクトップ UI、ターミナル描画、通信プロトコル、永続化、認証、ネットワークツール、AI によるターミナル操作支援、セッションのインポート／エクスポート、診断、暗号化同期／バックアップを統合しています。
@@ -89,7 +89,7 @@ NyaTerm は、コマンド生成、ターミナル出力の解説、エラー分
 
 ---
 
-<a name="why-nyaterm"></a>
+<a name="why-zzclawterm"></a>
 # NyaTerm を選ぶ理由
 
 NyaTerm は、日々サーバー、ローカルコマンド、デバイス、設定ファイルを行き来する方のために作られています。
@@ -266,7 +266,7 @@ WebDAV や S3 互換ストレージを使って、暗号化されたポータブ
 システム／GPU を優先するランチャー、明示的に選択する専用 CPU OpenGL フォールバックが含まれます。
 対象マシンには正常に動作する X11 セッションが必要です。
 
-インストーラーは [nyaterm.app](https://nyaterm.app) または [Releases](https://github.com/nyakang/nyaterm/releases) ページからダウンロードできます。
+インストーラーは [zzclawterm.app](https://zzclawterm.app) または [Releases](https://github.com/nyakang/zzclawterm/releases) ページからダウンロードできます。
 
 ---
 
@@ -287,7 +287,7 @@ WebDAV や S3 互換ストレージを使って、暗号化されたポータブ
 
 ## ダウンロード
 
-お使いのプラットフォーム向けの最新版を [nyaterm.app](https://nyaterm.app) または [Releases](https://github.com/nyakang/nyaterm/releases) からダウンロードしてください。
+お使いのプラットフォーム向けの最新版を [zzclawterm.app](https://zzclawterm.app) または [Releases](https://github.com/nyakang/zzclawterm/releases) からダウンロードしてください。
 
 | プラットフォーム | 形式 |
 |----------|--------|
@@ -297,17 +297,17 @@ WebDAV や S3 互換ストレージを使って、暗号化されたポータブ
 
 Windows ポータブル版は ZIP を展開し、`NyaTerm.exe` を実行してください。データは隣接する `data/` ディレクトリに保存されます。GPUI の**ヘルプ → 更新を確認**は署名付きマニフェストを使用し、対応するインストール形式で更新のダウンロードとインストールを行えます。Linux の deb／rpm 版は、Polkit または sudo の認可を受けてシステムのパッケージマネージャーから署名付き更新をインストールし、その後に再起動を案内します。依存パッケージは事前にインストールしておく必要があります。Homebrew や外部で管理されるビルドは、それぞれのパッケージマネージャーを使用します。
 
-**1.x からの移行：Windows ポータブル版と旧 MSI 版は手動アップグレードが必要です。**まずアプリを終了し、すべてのデータと鍵をバックアップしてください。ポータブル版は `data/` を残してプログラム一式を置き換えます。MSI 版はバックアップ後に旧版をアンインストールし、NSIS 版をインストールしてください。メインの実行ファイルだけを置き換えても不十分です。すべての旧インストーラーについて自動移行を保証するものではありません。[2.0 移行ガイド](https://nyaterm.app/en/docs/getting-started/migration-v2)を参照してください。
+**1.x からの移行：Windows ポータブル版と旧 MSI 版は手動アップグレードが必要です。**まずアプリを終了し、すべてのデータと鍵をバックアップしてください。ポータブル版は `data/` を残してプログラム一式を置き換えます。MSI 版はバックアップ後に旧版をアンインストールし、NSIS 版をインストールしてください。メインの実行ファイルだけを置き換えても不十分です。すべての旧インストーラーについて自動移行を保証するものではありません。[2.0 移行ガイド](https://zzclawterm.app/en/docs/getting-started/migration-v2)を参照してください。
 
 ### macOS
 
 macOS では Homebrew で NyaTerm をインストールできます：
 
 ```bash
-brew install nyakang/nyaterm/nyaterm
+brew install nyakang/zzclawterm/zzclawterm
 ```
 
-このコマンドは [`nyakang/homebrew-nyaterm`](https://github.com/nyakang/homebrew-nyaterm) tap を使い、`nyaterm` cask をインストールします。[nyaterm.app](https://nyaterm.app) または [Releases](https://github.com/nyakang/nyaterm/releases) から `.dmg` インストーラーをダウンロードし、NyaTerm を `/Applications` にドラッグすることもできます。
+このコマンドは [`nyakang/homebrew-zzclawterm`](https://github.com/nyakang/homebrew-zzclawterm) tap を使い、`zzclawterm` cask をインストールします。[zzclawterm.app](https://zzclawterm.app) または [Releases](https://github.com/nyakang/zzclawterm/releases) から `.dmg` インストーラーをダウンロードし、NyaTerm を `/Applications` にドラッグすることもできます。
 
 NyaTerm は現在、Apple Developer 証明書で署名されていません。インストール後に macOS がアプリの破損や起動不可を報告した場合は、隔離属性を削除してから再度開いてください：
 
@@ -320,26 +320,26 @@ sudo xattr -cr /Applications/NyaTerm.app
 Arch Linux では AUR から NyaTerm をインストールできます：
 
 ```bash
-yay -S nyaterm-bin
+yay -S zzclawterm-bin
 ```
 
 または `paru` を使用します：
 
 ```bash
-paru -S nyaterm-bin
+paru -S zzclawterm-bin
 ```
 
 AUR リポジトリから手動でビルドすることもできます：
 
 ```bash
-git clone https://aur.archlinux.org/nyaterm-bin.git
-cd nyaterm-bin
+git clone https://aur.archlinux.org/zzclawterm-bin.git
+cd zzclawterm-bin
 makepkg -si
 ```
 
-AUR パッケージ：[`nyaterm-bin`](https://aur.archlinux.org/packages/nyaterm-bin)
+AUR パッケージ：[`zzclawterm-bin`](https://aur.archlinux.org/packages/zzclawterm-bin)
 
-> `nyaterm-bin` はコミュニティが管理する AUR のバイナリパッケージです。AUR パッケージが最新版に追いついていない場合は、[Releases](https://github.com/nyakang/nyaterm/releases) から公式パッケージをダウンロードしてください。
+> `zzclawterm-bin` はコミュニティが管理する AUR のバイナリパッケージです。AUR パッケージが最新版に追いついていない場合は、[Releases](https://github.com/nyakang/zzclawterm/releases) から公式パッケージをダウンロードしてください。
 
 
 ## 開発に必要なもの
@@ -350,28 +350,28 @@ AUR パッケージ：[`nyaterm-bin`](https://aur.archlinux.org/packages/nyaterm
 ## 開発
 
 ```bash
-git clone https://github.com/nyakang/nyaterm.git
-cd nyaterm
-cargo run -p nyaterm-app --bin nyaterm
+git clone https://github.com/nyakang/zzclawterm.git
+cd zzclawterm
+cargo run -p zzclawterm-app --bin zzclawterm
 ```
 
 ## プロジェクト構成
 
 ```text
 ├── crates/
-│   ├── nyaterm-app/             # ネイティブ GPUI アプリのエントリーポイントとアセット
-│   ├── nyaterm-desktop/         # GPUI アプリの構成と機能の状態
-│   ├── nyaterm-core/            # UI に依存しないドメインモデルとポリシー
-│   ├── nyaterm-terminal/        # ターミナルの状態機械と解析
-│   ├── nyaterm-terminal-runtime/ # フレームワーカー、検索、セッションイベントのルーティング
-│   ├── nyaterm-terminal-gpui/   # GPUI ターミナルのレイアウト、入力、描画
-│   ├── nyaterm-transport/       # SSH、PTY、SFTP、Telnet、シリアル、転送
-│   ├── nyaterm-store/           # 永続化とデータベース互換性
-│   ├── nyaterm-ui/              # 共有 GPUI コントロールとテーマ統合
-│   ├── nyaterm-remote-desktop/  # UI に依存しない RDP／VNC セッションと型付き IPC
-│   ├── nyaterm-rdp-helper/      # 分離された IronRDP プロトコルのヘルパープロセス
-│   ├── nyaterm-vnc-helper/      # 分離された VNC プロトコルのヘルパープロセス
-│   └── nyaterm-otp/             # OTP 互換実装
+│   ├── zzclawterm-app/             # ネイティブ GPUI アプリのエントリーポイントとアセット
+│   ├── zzclawterm-desktop/         # GPUI アプリの構成と機能の状態
+│   ├── zzclawterm-core/            # UI に依存しないドメインモデルとポリシー
+│   ├── zzclawterm-terminal/        # ターミナルの状態機械と解析
+│   ├── zzclawterm-terminal-runtime/ # フレームワーカー、検索、セッションイベントのルーティング
+│   ├── zzclawterm-terminal-gpui/   # GPUI ターミナルのレイアウト、入力、描画
+│   ├── zzclawterm-transport/       # SSH、PTY、SFTP、Telnet、シリアル、転送
+│   ├── zzclawterm-store/           # 永続化とデータベース互換性
+│   ├── zzclawterm-ui/              # 共有 GPUI コントロールとテーマ統合
+│   ├── zzclawterm-remote-desktop/  # UI に依存しない RDP／VNC セッションと型付き IPC
+│   ├── zzclawterm-rdp-helper/      # 分離された IronRDP プロトコルのヘルパープロセス
+│   ├── zzclawterm-vnc-helper/      # 分離された VNC プロトコルのヘルパープロセス
+│   └── zzclawterm-otp/             # OTP 互換実装
 ├── docs-site/                   # Docusaurus ドキュメントサイト
 ├── Cargo.toml                   # Rust ワークスペース定義
 └── Cargo.lock
@@ -401,7 +401,7 @@ NyaTerm が日々の開発、運用、リモートターミナル作業に役立
 <a name="contributors"></a>
 # コントリビューター
 
-<a href="https://github.com/nyakang/nyaterm/graphs/contributors">
+<a href="https://github.com/nyakang/zzclawterm/graphs/contributors">
   <img src="https://contrib-wall.coderkang.workers.dev/image?snapshot=EEZNlyhjBOrARLki-MUhXqKk&amp;sealed_token=eyJ2IjoxLCJ0eXBlIjoic25hcHNob3QiLCJzbmFwc2hvdCI6IkVFWk5seWhqQk9yQVJMa2ktTVVoWHFLayIsImV4cCI6MTgxNTAzNjQ0NH0.UwegiwfiT3KSKQ17n5ivt24EFwAtoaHZGRwx97t0ODA&amp;sealed_github_token=A6pS93BW-53hz_Cs.8rPY0yM6koNS_UowTbu8qkWzmPLRco8HJRJO2_yp5MZH9yz9o1Ob2g5MUL4aLFK24gjbDexjdErw6eR72ruRbNcsFciYuM4DghLZJgi9V5D9f1-_xFT-sGYK6ibc1A4aWz8EyvFIQo0byPAXv-d410cJmhwsH-bqc963L8J-z0kU6oIi-2zCSszxllze23WmJsWnTJBFUBrQbllg5cLwuHm6q-BMkjoVxChLdOMVwEs" alt="コントリビューター" />
 </a>
 
@@ -409,11 +409,11 @@ NyaTerm が日々の開発、運用、リモートターミナル作業に役立
 
 ## Star 履歴
 
-<a href="https://www.star-history.com/?repos=nyakang%2Fnyaterm&type=date&legend=top-left">
+<a href="https://www.star-history.com/?repos=nyakang%2Fzzclawterm&type=date&legend=top-left">
  <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=nyakang/nyaterm&type=date&theme=dark&legend=top-left&sealed_token=B9FcRzP_4KoFVgTzgY_L9J4F1huRnhx9N962VMQBHjFsF-VtiApJNnKYWg5IaJDZtDm7iCd3epIU3uEZTSG2XVoU8jVssH-ge-gPjPGq5cRz9xtF2N_piA" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=nyakang/nyaterm&type=date&legend=top-left&sealed_token=B9FcRzP_4KoFVgTzgY_L9J4F1huRnhx9N962VMQBHjFsF-VtiApJNnKYWg5IaJDZtDm7iCd3epIU3uEZTSG2XVoU8jVssH-ge-gPjPGq5cRz9xtF2N_piA" />
-   <img alt="Star 履歴グラフ" src="https://api.star-history.com/chart?repos=nyakang/nyaterm&type=date&legend=top-left&sealed_token=B9FcRzP_4KoFVgTzgY_L9J4F1huRnhx9N962VMQBHjFsF-VtiApJNnKYWg5IaJDZtDm7iCd3epIU3uEZTSG2XVoU8jVssH-ge-gPjPGq5cRz9xtF2N_piA" />
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=nyakang/zzclawterm&type=date&theme=dark&legend=top-left&sealed_token=B9FcRzP_4KoFVgTzgY_L9J4F1huRnhx9N962VMQBHjFsF-VtiApJNnKYWg5IaJDZtDm7iCd3epIU3uEZTSG2XVoU8jVssH-ge-gPjPGq5cRz9xtF2N_piA" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=nyakang/zzclawterm&type=date&legend=top-left&sealed_token=B9FcRzP_4KoFVgTzgY_L9J4F1huRnhx9N962VMQBHjFsF-VtiApJNnKYWg5IaJDZtDm7iCd3epIU3uEZTSG2XVoU8jVssH-ge-gPjPGq5cRz9xtF2N_piA" />
+   <img alt="Star 履歴グラフ" src="https://api.star-history.com/chart?repos=nyakang/zzclawterm&type=date&legend=top-left&sealed_token=B9FcRzP_4KoFVgTzgY_L9J4F1huRnhx9N962VMQBHjFsF-VtiApJNnKYWg5IaJDZtDm7iCd3epIU3uEZTSG2XVoU8jVssH-ge-gPjPGq5cRz9xtF2N_piA" />
  </picture>
 </a>
 

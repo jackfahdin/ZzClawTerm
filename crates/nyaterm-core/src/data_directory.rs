@@ -9,9 +9,9 @@ pub const DATA_DIR_ENV: &str = "NYATERM_DATA_DIR";
 /// Bootstrap pointer kept in the fixed local directory.
 pub const LOCATION_FILE_NAME: &str = "location.json";
 /// Marker written inside a data directory to identify its owner flavor.
-pub const DATA_MARKER_FILE_NAME: &str = "nyaterm-data.json";
+pub const DATA_MARKER_FILE_NAME: &str = "zzclawterm-data.json";
 /// Must stay in sync with the store database file name.
-pub const DATABASE_FILE_NAME: &str = "nyaterm.redb";
+pub const DATABASE_FILE_NAME: &str = "zzclawterm.redb";
 pub const PLUGINS_DIR_NAME: &str = "plugins";
 pub const RECORDINGS_DIR_NAME: &str = "recordings";
 pub const CLOUD_SYNC_LOCAL_DIR_NAME: &str = "cloud-sync-local";
@@ -19,7 +19,7 @@ pub const INSTANCE_DIR_NAME: &str = ".instance";
 
 pub const LOCATION_VERSION: u32 = 1;
 pub const MARKER_VERSION: u32 = 1;
-pub const MIGRATION_SUFFIX: &str = "nyaterm-migrating";
+pub const MIGRATION_SUFFIX: &str = "zzclawterm-migrating";
 
 #[derive(Debug, Error)]
 pub enum DataDirectoryError {

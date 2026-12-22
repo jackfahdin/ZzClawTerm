@@ -6,8 +6,8 @@ use gpui::{
     AnyElement, FontWeight, IntoElement, SharedString, WeakEntity, div, prelude::*, px, rgb, rgba,
     svg,
 };
-use nyaterm_core::QuickCommand;
-use nyaterm_ui::NyaScrollable;
+use zzclawterm_core::QuickCommand;
+use zzclawterm_ui::NyaScrollable;
 
 use super::super::quick_command_icon_mark;
 use crate::features::NyaTermApp;
@@ -97,7 +97,7 @@ pub(in crate::features) fn quick_command_detail_card(
                                     .flex()
                                     .items_center()
                                     .gap(px(4.))
-                                    .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                                    .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                                     .font_weight(FontWeight(600.))
                                     .text_color(rgb(palette.link))
                                     .child(
@@ -148,7 +148,7 @@ pub(in crate::features) fn quick_command_detail_card(
                                 .p(px(10.))
                                 .when(copy_button.is_some(), |this| this.pr(px(36.)))
                                 .font_family(crate::features::shell::gpui_code_font_family())
-                                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                 .line_height(gpui::rems(1.0625))
                                 .text_color(rgb(palette.text))
                                 .child(command.command.clone())

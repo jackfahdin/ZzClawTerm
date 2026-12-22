@@ -1,6 +1,6 @@
 use gpui::{AnyElement, Context, IntoElement, div, prelude::*, px, rgb};
-use nyaterm_core::terminal_macro::runner::PauseReason;
-use nyaterm_ui::NyaButtonVariant;
+use zzclawterm_core::terminal_macro::runner::PauseReason;
+use zzclawterm_ui::NyaButtonVariant;
 use rust_i18n::t;
 
 use super::button;

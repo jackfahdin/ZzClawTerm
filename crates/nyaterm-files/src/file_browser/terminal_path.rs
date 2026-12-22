@@ -1,6 +1,6 @@
 //! Translate host browser paths at the boundary back to the local shell namespace.
 
-use nyaterm_transport::local_shell::LocalShellPathStyle;
+use zzclawterm_transport::local_shell::LocalShellPathStyle;
 
 /// Call only for paths from a Windows local browser, never for bare filenames or
 /// remote paths. Guest paths retain their case and whitespace.
@@ -58,7 +58,7 @@ pub fn local_browser_path_to_shell_path(
 
 #[cfg(test)]
 mod tests {
-    use nyaterm_transport::local_shell::LocalShellPathStyle;
+    use zzclawterm_transport::local_shell::LocalShellPathStyle;
 
     use super::local_browser_path_to_shell_path;
 
@@ -153,7 +153,7 @@ mod tests {
     #[test]
     #[ignore = "requires an installed WSL distribution with Bash"]
     fn wsl_bash_receives_browser_paths_as_single_literal_arguments() {
-        use nyaterm_transport::directory_command::{DirectoryShell, quote_path_for_shell};
+        use zzclawterm_transport::directory_command::{DirectoryShell, quote_path_for_shell};
         use std::process::Command;
 
         let probe = Command::new("wsl.exe")
@@ -166,8 +166,8 @@ mod tests {
         assert!(!distro.is_empty());
         for (browser, expected) in [
             (
-                r"E:\Projects\Rust\nyaterm".to_string(),
-                "/mnt/e/Projects/Rust/nyaterm",
+                r"E:\Projects\Rust\zzclawterm".to_string(),
+                "/mnt/e/Projects/Rust/zzclawterm",
             ),
             (format!(r"\\wsl.localhost\{distro}\root"), "/root"),
             (
@@ -192,7 +192,7 @@ mod tests {
                     "--norc",
                     "-c",
                     &script,
-                    "nyaterm-path-test",
+                    "zzclawterm-path-test",
                     expected,
                 ])
                 .output()

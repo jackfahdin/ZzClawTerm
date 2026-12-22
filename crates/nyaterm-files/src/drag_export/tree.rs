@@ -406,8 +406,8 @@ mod tests {
         )
         .unwrap_err();
         assert!(matches!(
-            error.downcast_ref::<nyaterm_android::error::AdbError>(),
-            Some(nyaterm_android::error::AdbError::Cancelled)
+            error.downcast_ref::<zzclawterm_android::error::AdbError>(),
+            Some(zzclawterm_android::error::AdbError::Cancelled)
         ));
         assert_eq!(fixture.device.lock().unwrap().receives, 0);
     }

@@ -6,8 +6,8 @@ use gpui::{
     AnyElement, AppContext as _, Context, IntoElement, ParentElement as _, Styled as _, div,
     prelude::FluentBuilder as _, px,
 };
-use nyaterm_ui::{NyaInput, NyaInputKind, NyaInputState, NyaScrollable};
-use nyaterm_updater::linux::Authorization;
+use zzclawterm_ui::{NyaInput, NyaInputKind, NyaInputState, NyaScrollable};
+use zzclawterm_updater::linux::Authorization;
 use rust_i18n::t;
 
 impl NyaTermApp {
@@ -129,7 +129,7 @@ impl NyaTermApp {
                                     t!("updater.viewRelease"),
                                     cx.listener(|app, _, _, cx| {
                                         app.open_external_url_for_ui(
-                                            "https://github.com/nyakang/nyaterm/releases",
+                                            "https://github.com/nyakang/zzclawterm/releases",
                                             cx,
                                         )
                                     }),

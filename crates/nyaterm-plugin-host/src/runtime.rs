@@ -7,20 +7,20 @@ use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
 use futures::channel::oneshot;
-use nyaterm_core::plugins::invocation::{
+use zzclawterm_core::plugins::invocation::{
     ActionInput, ActionResult, ParameterValue, validate_result,
 };
-use nyaterm_core::plugins::manifest::{PluginManifest, ResultKind};
-use nyaterm_core::plugins::{API_VERSION, API_VERSION_PARTS, ErrorCode, PluginError, PluginResult};
+use zzclawterm_core::plugins::manifest::{PluginManifest, ResultKind};
+use zzclawterm_core::plugins::{API_VERSION, API_VERSION_PARTS, ErrorCode, PluginError, PluginResult};
 use wasmtime::component::{Component, Linker};
 use wasmtime::{
     Config, Engine, ResourceLimiter, Store, StoreLimits, StoreLimitsBuilder, UpdateDeadline,
 };
 
 mod bindings {
-    wasmtime::component::bindgen!({ path: "../nyaterm-plugin-api/wit", world: "plugin" });
+    wasmtime::component::bindgen!({ path: "../zzclawterm-plugin-api/wit", world: "plugin" });
 }
-use bindings::nyaterm::plugin::types as wit;
+use bindings::zzclawterm::plugin::types as wit;
 
 #[cfg(test)]
 type CallEpochHook = Arc<dyn Fn(&str) + Send + Sync>;
@@ -296,7 +296,7 @@ struct GuestState {
     on_call_epoch: Option<(String, CallEpochHook)>,
 }
 
-impl bindings::nyaterm::plugin::host::Host for GuestState {
+impl bindings::zzclawterm::plugin::host::Host for GuestState {
     fn submit(&mut self, request: Vec<u8>) -> Result<u64, String> {
         if request.len() > crate::tasks::MAX_TASK_BYTES * 8 || !self.stop.active() {
             return Err("Extension request is unavailable or exceeds its limit".into());
@@ -327,7 +327,7 @@ impl bindings::nyaterm::plugin::host::Host for GuestState {
     }
 }
 
-impl bindings::nyaterm::plugin::types::Host for GuestState {}
+impl bindings::zzclawterm::plugin::types::Host for GuestState {}
 
 struct GuestLimits {
     limits: StoreLimits,
@@ -424,7 +424,7 @@ pub fn validate_api_marker(bytes: &[u8]) -> PluginResult<()> {
             .map_err(|_| PluginError::new(ErrorCode::Incompatible, "Invalid Wasm component"))?
         {
             wasmparser::Payload::CustomSection(section)
-                if section.name() == "nyaterm:plugin-api" =>
+                if section.name() == "zzclawterm:plugin-api" =>
             {
                 markers += 1;
                 if section.data() != API_VERSION.as_bytes() {

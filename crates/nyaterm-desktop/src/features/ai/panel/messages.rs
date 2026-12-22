@@ -1,11 +1,11 @@
 use std::collections::HashSet;
 
 use gpui::{AnyElement, Context, IntoElement, div, prelude::*, rgb};
-use nyaterm_ai_gpui::messages::{ActivityThoughtPart, activity_thought_parts, show_activity_step};
-use nyaterm_ai_gpui::tool_call::{
+use zzclawterm_ai_gpui::messages::{ActivityThoughtPart, activity_thought_parts, show_activity_step};
+use zzclawterm_ai_gpui::tool_call::{
     ToolCallHeader, command_surface, output_disclosure, tool_call_header,
 };
-use nyaterm_core::ai::{AiAgentStepStatus, AiCommandCard, AiMessage, AiMessageRole, RiskLevel};
+use zzclawterm_core::ai::{AiAgentStepStatus, AiCommandCard, AiMessage, AiMessageRole, RiskLevel};
 use rust_i18n::t;
 
 use crate::features::ai::panel::texts::TextOwner;
@@ -52,8 +52,8 @@ impl AiPanelSnapshot {
     }
 }
 
-use nyaterm_ai_gpui::messages::step_heading;
-pub(super) use nyaterm_ai_gpui::messages::{command_heading, disclosure, text_preview};
+use zzclawterm_ai_gpui::messages::step_heading;
+pub(super) use zzclawterm_ai_gpui::messages::{command_heading, disclosure, text_preview};
 
 mod commands;
 
@@ -86,7 +86,7 @@ impl AiPanel {
         snapshot: &AiPanelSnapshot,
         live: bool,
     ) -> AnyElement {
-        nyaterm_ai_gpui::messages::agent_turn_header(
+        zzclawterm_ai_gpui::messages::agent_turn_header(
             snapshot.chrome.palette,
             &snapshot.agent_label,
             snapshot.agent_mode,
@@ -152,7 +152,7 @@ impl AiPanel {
             snapshot.expanded_message_thoughts.contains(&message.id)
         };
         let show_answer =
-            nyaterm_ai_gpui::messages::show_message_answer(message, display, reasoning_only);
+            zzclawterm_ai_gpui::messages::show_message_answer(message, display, reasoning_only);
         let thought = (show_thought && thought_open).then(|| {
             if activity {
                 div()
@@ -218,8 +218,8 @@ impl AiPanel {
             }
         }
         let id = message.id.clone();
-        nyaterm_ai_gpui::messages::message_bubble(
-            nyaterm_ai_gpui::messages::MessageBubble {
+        zzclawterm_ai_gpui::messages::message_bubble(
+            zzclawterm_ai_gpui::messages::MessageBubble {
                 id: message.id.clone(),
                 palette,
                 is_user,
@@ -236,10 +236,10 @@ impl AiPanel {
                     && !activity
                     && !streaming
                     && !snapshot.running
-                    && snapshot.agent_kind == nyaterm_core::AiAgentKind::Nyaterm)
+                    && snapshot.agent_kind == zzclawterm_core::AiAgentKind::ZzClawTerm)
                     .then(|| {
                         let answer = message.id.clone();
-                        nyaterm_ui::NyaDropdownMenu::new(format!("extract-{answer}"))
+                        zzclawterm_ui::NyaDropdownMenu::new(format!("extract-{answer}"))
                             .icon("icons/menu/book.svg")
                             .tooltip(t!("skills.library"))
                             .items(
@@ -247,7 +247,7 @@ impl AiPanel {
                                     .into_iter()
                                     .map(|note| {
                                         let answer = answer.clone();
-                                        nyaterm_ui::NyaMenuItem::action(t!(if note {
+                                        zzclawterm_ui::NyaMenuItem::action(t!(if note {
                                             "skills.summarize"
                                         } else {
                                             "skills.generate"
@@ -346,7 +346,7 @@ impl AiPanel {
             .flex()
             .flex_col()
             .gap_2()
-            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
             .line_height(gpui::rems(1.125))
             .child(tool_call_header(ToolCallHeader {
                 id: format!("ai-step-header-{index}"),
@@ -416,7 +416,7 @@ impl AiPanel {
         if step.exit_code.is_some_and(|code| code != 0) {
             card = card.child(
                 div()
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .text_color(rgb(palette.danger))
                     .child(self.selectable_text(owner.clone(), "exit-code", false, cx)),
             );
@@ -459,7 +459,7 @@ impl AiPanel {
             }
             if let Some(command) = &step.command {
                 footer = footer.child(div().flex_none().child(
-                    nyaterm_ai_gpui::tool_call::ToolCallActions {
+                    zzclawterm_ai_gpui::tool_call::ToolCallActions {
                         id: format!("step-{index}"),
                         group: group.into(),
                         palette,

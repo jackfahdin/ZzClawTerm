@@ -1,7 +1,7 @@
 //! Acquire import files before invoking core parsers.
 use crate::models::QuickCommandImportPathPromptKind;
-use nyaterm_core::quick_command_import::{
-    ImportConfig, decode_text, ensure_quick_command_import_size, parse_nyaterm_import,
+use zzclawterm_core::quick_command_import::{
+    ImportConfig, decode_text, ensure_quick_command_import_size, parse_zzclawterm_import,
     parse_windterm_quickbar, parse_xshell_quick_buttons_content,
 };
 use std::io::Read;
@@ -11,9 +11,9 @@ pub(super) fn parse_quick_commands_from_path(
     path: &std::path::Path,
 ) -> Result<ImportConfig, String> {
     let import_config = match kind {
-        QuickCommandImportPathPromptKind::NyatermJson => {
+        QuickCommandImportPathPromptKind::ZzClawTermJson => {
             let raw = read_quick_command_import_text(path)?;
-            parse_nyaterm_import(&raw)?
+            parse_zzclawterm_import(&raw)?
         }
         QuickCommandImportPathPromptKind::WindTermQuickbar => {
             let raw = read_quick_command_import_text(path)?;

@@ -1,8 +1,8 @@
 use std::collections::BTreeMap;
 
-use nyaterm_core::sync_schema::{FIXED_CLOUD_SYNC_SCOPE, SyncProjection, encryption};
-use nyaterm_core::test_support::TestTempDir;
-use nyaterm_sync::engine::{SyncReplica, prepare};
+use zzclawterm_core::sync_schema::{FIXED_CLOUD_SYNC_SCOPE, SyncProjection, encryption};
+use zzclawterm_core::test_support::TestTempDir;
+use zzclawterm_sync::engine::{SyncReplica, prepare};
 use redb::{ReadableDatabase, ReadableTable, ReadableTableMetadata};
 use serde_json::json;
 use uuid::Uuid;
@@ -53,7 +53,7 @@ fn edits(store: &ConnectionStore) -> BTreeMap<String, u64> {
 
 #[test]
 fn another_destination_apply_preserves_reverted_edits_against_concurrent_deletion() {
-    let dir = TestTempDir::new("nyaterm-shared-journal-reverted");
+    let dir = TestTempDir::new("zzclawterm-shared-journal-reverted");
     let store = ConnectionStore::open(dir.path()).unwrap();
     enable(&store);
     store.save_connection(&connection()).unwrap();
@@ -110,7 +110,7 @@ fn another_destination_apply_preserves_reverted_edits_against_concurrent_deletio
 
 #[test]
 fn snapshot_apply_preserves_shared_edits_and_records_its_own_changes_without_a_replica() {
-    let dir = TestTempDir::new("nyaterm-shared-journal-snapshot");
+    let dir = TestTempDir::new("zzclawterm-shared-journal-snapshot");
     let store = ConnectionStore::open(dir.path()).unwrap();
     enable(&store);
     store.save_connection(&connection()).unwrap();
@@ -179,7 +179,7 @@ fn unreadable_future_and_abnormal_archived_replicas_prevent_cleanup_without_bloc
         "future-generation",
         "paused",
     ] {
-        let dir = TestTempDir::new(&format!("nyaterm-shared-journal-{case}"));
+        let dir = TestTempDir::new(&format!("zzclawterm-shared-journal-{case}"));
         let store = ConnectionStore::open(dir.path()).unwrap();
         enable(&store);
         store.save_connection(&connection()).unwrap();
@@ -236,7 +236,7 @@ fn unreadable_future_and_abnormal_archived_replicas_prevent_cleanup_without_bloc
 
 #[test]
 fn interrupted_apply_rolls_back_the_replica_and_shared_journal_cleanup() {
-    let dir = TestTempDir::new("nyaterm-shared-journal-rollback");
+    let dir = TestTempDir::new("zzclawterm-shared-journal-rollback");
     let store = ConnectionStore::open(dir.path()).unwrap();
     enable(&store);
     store.save_connection(&connection()).unwrap();

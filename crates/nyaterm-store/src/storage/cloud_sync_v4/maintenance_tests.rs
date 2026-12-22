@@ -1,6 +1,6 @@
-use nyaterm_core::sync_schema::encryption;
-use nyaterm_core::test_support::TestTempDir;
-use nyaterm_sync::protocol::PendingPublication;
+use zzclawterm_core::sync_schema::encryption;
+use zzclawterm_core::test_support::TestTempDir;
+use zzclawterm_sync::protocol::PendingPublication;
 use redb::ReadableDatabase;
 
 use super::tests::{connection, enable, legacy_bytes, migration_record, prepared};
@@ -10,7 +10,7 @@ use crate::storage::{ConnectionStore, META_TABLE};
 
 #[test]
 fn migration_preserves_pending_publications_and_the_slowest_mixed_format_destination() {
-    let dir = TestTempDir::new("nyaterm-migration-shared-journal");
+    let dir = TestTempDir::new("zzclawterm-migration-shared-journal");
     let mut store = ConnectionStore::open(dir.path()).unwrap();
     store
         .save_master_password(Some("fixture-password"))
@@ -94,7 +94,7 @@ fn migration_preserves_pending_publications_and_the_slowest_mixed_format_destina
 
 #[test]
 fn migration_compaction_failure_resumes_after_reopen_without_rewriting_records() {
-    let dir = TestTempDir::new("nyaterm-migration-recovery");
+    let dir = TestTempDir::new("zzclawterm-migration-recovery");
     let hash;
     {
         let mut store = ConnectionStore::open(dir.path()).unwrap();
@@ -149,7 +149,7 @@ fn migration_compaction_failure_resumes_after_reopen_without_rewriting_records()
 
 #[test]
 fn already_compressed_records_without_consumed_edits_do_not_force_compaction() {
-    let dir = TestTempDir::new("nyaterm-migration-noop");
+    let dir = TestTempDir::new("zzclawterm-migration-noop");
     let mut store = ConnectionStore::open(dir.path()).unwrap();
     store
         .save_master_password(Some("fixture-password"))
@@ -171,7 +171,7 @@ fn already_compressed_records_without_consumed_edits_do_not_force_compaction() {
 
 #[test]
 fn maintenance_preserves_a_staged_password_rotation_and_its_exact_retry_ticket() {
-    let dir = TestTempDir::new("nyaterm-migration-rotation");
+    let dir = TestTempDir::new("zzclawterm-migration-rotation");
     let mut store = ConnectionStore::open(dir.path()).unwrap();
     store.save_master_password(Some("password")).unwrap();
     enable(&store);
@@ -234,7 +234,7 @@ fn maintenance_preserves_a_staged_password_rotation_and_its_exact_retry_ticket()
 #[test]
 fn unsupported_replica_aborts_all_migration_writes_and_preserves_unknown_fields() {
     for case in ["schema", "field", "generation", "marker"] {
-        let dir = TestTempDir::new(&format!("nyaterm-migration-unsupported-{case}"));
+        let dir = TestTempDir::new(&format!("zzclawterm-migration-unsupported-{case}"));
         let mut store = ConnectionStore::open(dir.path()).unwrap();
         store
             .save_master_password(Some("fixture-password"))

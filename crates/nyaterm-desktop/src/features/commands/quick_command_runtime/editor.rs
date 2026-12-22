@@ -1,8 +1,8 @@
 use rust_i18n::t;
 
 use gpui::{Context, KeyDownEvent, Window};
-use nyaterm_core::{QuickCommand, QuickCommandCategory, uuid};
-use nyaterm_store::StoreDomain;
+use zzclawterm_core::{QuickCommand, QuickCommandCategory, uuid};
+use zzclawterm_store::StoreDomain;
 
 use crate::features::{NyaTermApp, formatting::non_empty_string};
 use crate::models::QuickCommandEditorField;
@@ -172,7 +172,7 @@ impl NyaTermApp {
 
     pub(in crate::features) fn set_quick_command_editor_segmented_mode(
         &mut self,
-        mode: nyaterm_core::QuickCommandSegmentedSendMode,
+        mode: zzclawterm_core::QuickCommandSegmentedSendMode,
         cx: &mut Context<Self>,
     ) {
         if let Some(interval) = self.commands.set_quick_editor_segmented_mode(mode) {
@@ -259,7 +259,7 @@ impl NyaTermApp {
                 cx.notify();
                 return;
             };
-            Some(nyaterm_core::QuickCommandSegmentedSend {
+            Some(zzclawterm_core::QuickCommandSegmentedSend {
                 mode: editor.segmented_send_mode,
                 interval_ms,
                 extra: editor
@@ -344,7 +344,7 @@ impl NyaTermApp {
         let saved_pinned = command.pinned.unwrap_or_default();
         let submitted = self.submit_store_request(
             0,
-            nyaterm_store::store_mutation(StoreDomain::Commands, move |store| {
+            zzclawterm_store::store_mutation(StoreDomain::Commands, move |store| {
                 store.upsert_quick_command(command, new_category)
             }),
             move |this, event, cx| {

@@ -3,7 +3,7 @@ use crate::features::terminal::credential_autofill::interaction::credential_sugg
 use crate::features::test_support::app_with_visible_local_session;
 use crate::test_support::TestConfigDir;
 use gpui::{AppContext as _, TestAppContext};
-use nyaterm_core::CredentialPromptKind;
+use zzclawterm_core::CredentialPromptKind;
 
 #[test]
 fn credential_suggestion_selection_steps_out_at_the_ends() {
@@ -24,7 +24,7 @@ fn credential_suggestion_selection_steps_out_at_the_ends() {
 }
 #[test]
 fn only_a_unique_match_is_preselected() {
-    let root = TestConfigDir::new("nyaterm-credential-selection");
+    let root = TestConfigDir::new("zzclawterm-credential-selection");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), SESSION_ID);
@@ -57,7 +57,7 @@ fn only_a_unique_match_is_preselected() {
 }
 #[test]
 fn open_credential_popup_anchor_tracks_folded_frames_without_resetting_selection() {
-    let dir = TestConfigDir::new("nyaterm-credential-fold-anchor");
+    let dir = TestConfigDir::new("zzclawterm-credential-fold-anchor");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");

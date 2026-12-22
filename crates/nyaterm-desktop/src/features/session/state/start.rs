@@ -4,9 +4,9 @@ use super::SessionFeatureState;
 use crate::features::runtime_jobs::SessionStartResult;
 use crate::models::{SessionLaunchConfig, StartupCommandRequest, WorkspaceSplitDirection};
 use futures::channel::mpsc::{UnboundedReceiver, UnboundedSender, unbounded};
-use nyaterm_core::models::android::AndroidViewKind;
-use nyaterm_core::{AiExecutionProfile, ConnectionType, SavedConnection, uuid};
-use nyaterm_transport::SessionKind;
+use zzclawterm_core::models::android::AndroidViewKind;
+use zzclawterm_core::{AiExecutionProfile, ConnectionType, SavedConnection, uuid};
+use zzclawterm_transport::SessionKind;
 use std::collections::{HashMap, HashSet};
 use std::time::Instant;
 
@@ -17,8 +17,8 @@ pub(in crate::features) struct PendingSessionStart {
     pub offer_serial_reconnect_selection: bool,
     pub(in crate::features) mcp_open_operation_id: Option<String>,
     /// Retains an external override before a saved connection's config is built.
-    pub requested_ssh_runtime_mode: Option<nyaterm_core::models::ssh_runtime::SshRuntimeMode>,
-    pub attempt: nyaterm_transport::connection_attempt::ConnectionAttempt,
+    pub requested_ssh_runtime_mode: Option<zzclawterm_core::models::ssh_runtime::SshRuntimeMode>,
+    pub attempt: zzclawterm_transport::connection_attempt::ConnectionAttempt,
     pub connection_name: String,
     pub launch_config: Option<SessionLaunchConfig>,
     pub requested_at: Instant,
@@ -51,7 +51,7 @@ impl PendingSessionStart {
 
     pub(in crate::features) fn ssh_runtime_mode(
         &self,
-    ) -> Option<nyaterm_core::models::ssh_runtime::SshRuntimeMode> {
+    ) -> Option<zzclawterm_core::models::ssh_runtime::SshRuntimeMode> {
         self.requested_ssh_runtime_mode.or_else(|| {
             self.launch_config.as_ref().and_then(|config| match config {
                 SessionLaunchConfig::Ssh(config) => Some(config.runtime_mode),
@@ -93,7 +93,7 @@ pub(in crate::features) struct FailedSessionStart {
 
 pub(super) struct ReconnectFailure {
     error: String,
-    serial_config: Option<nyaterm_transport::SerialSessionConfig>,
+    serial_config: Option<zzclawterm_transport::SerialSessionConfig>,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -134,9 +134,9 @@ pub(in crate::features) enum SessionStartEventRequest {
 
 #[derive(Clone, Default)]
 pub(in crate::features) struct SavedConnectionStartOptions {
-    pub android_view: Option<nyaterm_core::models::android::AndroidViewKind>,
+    pub android_view: Option<zzclawterm_core::models::android::AndroidViewKind>,
     pub(in crate::features) mcp_open_operation_id: Option<String>,
-    pub ssh_runtime_mode: Option<nyaterm_core::models::ssh_runtime::SshRuntimeMode>,
+    pub ssh_runtime_mode: Option<zzclawterm_core::models::ssh_runtime::SshRuntimeMode>,
     pub custom_name: Option<String>,
     pub tab_color: Option<u32>,
     pub locked: bool,
@@ -476,7 +476,7 @@ impl SessionStartFeatureState {
     pub(in crate::features) fn attempt(
         &self,
         request_id: &str,
-    ) -> nyaterm_transport::connection_attempt::ConnectionAttempt {
+    ) -> zzclawterm_transport::connection_attempt::ConnectionAttempt {
         self.pending
             .get(request_id)
             .map(|pending| pending.attempt.clone())
@@ -609,7 +609,7 @@ impl SessionStartFeatureState {
     pub(in crate::features) fn serial_reconnect_config(
         &self,
         session_id: &str,
-    ) -> Option<&nyaterm_transport::SerialSessionConfig> {
+    ) -> Option<&zzclawterm_transport::SerialSessionConfig> {
         self.reconnect_failures
             .get(session_id)?
             .serial_config
@@ -633,7 +633,7 @@ impl SessionStartFeatureState {
         &mut self,
         session_id: String,
         error: String,
-        serial_config: Option<nyaterm_transport::SerialSessionConfig>,
+        serial_config: Option<zzclawterm_transport::SerialSessionConfig>,
     ) {
         self.reconnect_failures.insert(
             session_id,
@@ -920,7 +920,7 @@ impl SessionFeatureState {
     pub(in crate::features) fn start_attempt(
         &self,
         request_id: &str,
-    ) -> nyaterm_transport::connection_attempt::ConnectionAttempt {
+    ) -> zzclawterm_transport::connection_attempt::ConnectionAttempt {
         self.start.attempt(request_id)
     }
 

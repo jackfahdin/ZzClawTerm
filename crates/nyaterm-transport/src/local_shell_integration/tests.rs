@@ -369,7 +369,7 @@ fn guest_identity_is_bounded_redacted_and_isolates_users_shells_and_distribution
     let first = integration.completion_context(identity.clone());
     assert_eq!(
         first.dialect,
-        nyaterm_core::completion::types::ShellDialect::Zsh
+        zzclawterm_core::completion::types::ShellDialect::Zsh
     );
     integration.completion_distro = Some("Distro B".into());
     assert_ne!(
@@ -404,7 +404,7 @@ fn real_local_bash_reports_actual_context_and_one_accepted_command() {
     assert_real_local_shell_context(
         "/bin/bash",
         &["--noprofile", "-i"],
-        nyaterm_core::completion::types::ShellDialect::Bash,
+        zzclawterm_core::completion::types::ShellDialect::Bash,
     );
 }
 
@@ -414,7 +414,7 @@ fn real_local_zsh_reports_actual_context_and_one_accepted_command() {
     assert_real_local_shell_context(
         "/bin/zsh",
         &["-i"],
-        nyaterm_core::completion::types::ShellDialect::Zsh,
+        zzclawterm_core::completion::types::ShellDialect::Zsh,
     );
 }
 
@@ -424,7 +424,7 @@ fn real_local_fish_reports_actual_context_and_one_accepted_command() {
     assert_real_local_shell_context(
         "/usr/bin/fish",
         &["-i"],
-        nyaterm_core::completion::types::ShellDialect::Fish,
+        zzclawterm_core::completion::types::ShellDialect::Fish,
     );
 }
 
@@ -432,7 +432,7 @@ fn real_local_fish_reports_actual_context_and_one_accepted_command() {
 fn assert_real_local_shell_context(
     program: &str,
     args: &[&str],
-    dialect: nyaterm_core::completion::types::ShellDialect,
+    dialect: zzclawterm_core::completion::types::ShellDialect,
 ) {
     use crate::environment::{EnvironmentValue, ShellEnvironmentCache};
     use crate::{LocalSessionConfig, SessionEvent, SessionManager};
@@ -494,7 +494,7 @@ fn assert_real_local_shell_context(
     let mut cwds = 0;
     let mut fixture_prompt = false;
     let mut errors = false;
-    let mut terminal = nyaterm_terminal::TerminalCore::new(80, 24);
+    let mut terminal = zzclawterm_terminal::TerminalCore::new(80, 24);
     while Instant::now() < deadline && !ready {
         for event in manager.drain_events(64).unwrap().events {
             match &event {

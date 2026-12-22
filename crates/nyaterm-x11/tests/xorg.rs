@@ -1,5 +1,5 @@
 #![cfg(unix)]
-use nyaterm_core::x11::{X11Connection, X11Endpoint};
+use zzclawterm_core::x11::{X11Connection, X11Endpoint};
 use std::io::{BufRead, Write};
 use std::process::{Child, Command, Stdio};
 use std::sync::mpsc;
@@ -71,9 +71,9 @@ fn real_x_server_accepts_only_the_matching_authority() {
         cookie: Some(Zeroizing::new(vec![7; 16])),
         lifetime: None,
     };
-    assert!(nyaterm_x11::probe(&connection).is_ok());
+    assert!(zzclawterm_x11::probe(&connection).is_ok());
     connection.cookie = Some(Zeroizing::new(vec![8; 16]));
-    assert!(nyaterm_x11::probe(&connection).is_err());
+    assert!(zzclawterm_x11::probe(&connection).is_err());
     connection.cookie = None;
-    assert!(nyaterm_x11::probe(&connection).is_err());
+    assert!(zzclawterm_x11::probe(&connection).is_err());
 }

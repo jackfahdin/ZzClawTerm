@@ -4,8 +4,8 @@ use std::cell::RefCell;
 use std::io::Read;
 use std::sync::{Arc, Mutex};
 
-use nyaterm_core::CloudSyncError;
-use nyaterm_core::cloud_sync::io::CloudSyncIoStats;
+use zzclawterm_core::CloudSyncError;
+use zzclawterm_core::cloud_sync::io::CloudSyncIoStats;
 
 thread_local! {
     static CURRENT: RefCell<Option<Arc<Mutex<CloudSyncIoStats>>>> = const { RefCell::new(None) };
@@ -159,13 +159,13 @@ impl CountedResponse for zed_reqwest::blocking::Response {
 mod tests {
     use super::{CountedRequest, CountedResponse};
     use crate::NativeWebdavRemote;
-    use nyaterm_core::{CloudSyncRemote, WebdavSyncSettings};
+    use zzclawterm_core::{CloudSyncRemote, WebdavSyncSettings};
     use std::io::{Read, Write};
     use std::net::TcpListener;
 
     #[test]
     fn worker_bindings_restore_counters_after_errors_and_unwinding() {
-        use nyaterm_core::cloud_sync::io::CloudSyncIoStats;
+        use zzclawterm_core::cloud_sync::io::CloudSyncIoStats;
         use std::sync::{Arc, Mutex};
 
         let original = Arc::new(Mutex::new(CloudSyncIoStats::default()));
@@ -193,7 +193,7 @@ mod tests {
 
     #[test]
     fn concurrent_threads_are_isolated_unless_explicitly_bound_to_the_task() {
-        use nyaterm_core::cloud_sync::io::CloudSyncIoStats;
+        use zzclawterm_core::cloud_sync::io::CloudSyncIoStats;
         use std::sync::{Arc, Mutex};
 
         let task = Arc::new(Mutex::new(CloudSyncIoStats::default()));

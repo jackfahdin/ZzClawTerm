@@ -5,7 +5,7 @@ use gpui::{
     AppContext as _, Context, Entity, IntoElement, Render, Subscription, Window, div, prelude::*,
     px, rgb,
 };
-use nyaterm_ui::{NyaButton, NyaButtonVariant};
+use zzclawterm_ui::{NyaButton, NyaButtonVariant};
 use rust_i18n::t;
 
 /// Retained per document, including while another tab hides its surface.
@@ -53,13 +53,13 @@ impl WorkspaceEditorView {
         self.focus(window, cx);
         match command {
             TitleMenuCommand::TerminalCopy => {
-                window.dispatch_action(Box::new(nyaterm_ui::NyaCopy), cx)
+                window.dispatch_action(Box::new(zzclawterm_ui::NyaCopy), cx)
             }
             TitleMenuCommand::TerminalPaste => {
-                window.dispatch_action(Box::new(nyaterm_ui::NyaPaste), cx)
+                window.dispatch_action(Box::new(zzclawterm_ui::NyaPaste), cx)
             }
             TitleMenuCommand::TerminalSelectAll => {
-                window.dispatch_action(Box::new(nyaterm_ui::NyaSelectAll), cx)
+                window.dispatch_action(Box::new(zzclawterm_ui::NyaSelectAll), cx)
             }
             TitleMenuCommand::TerminalFind => {
                 editor.update(cx, |editor, cx| editor.open_search(cx))
@@ -95,7 +95,7 @@ impl Render for WorkspaceEditorView {
             .clone();
         editor.update(cx, |editor, cx| editor.sync_from_tab(&document, cx));
         let active = match document.display {
-            nyaterm_core::InternalEditorDisplay::Workspace => {
+            zzclawterm_core::InternalEditorDisplay::Workspace => {
                 app.read(cx).active_workspace_tab().as_deref()
                     == Some(
                         WorkspaceTabId::Editor(self.id.clone())
@@ -103,7 +103,7 @@ impl Render for WorkspaceEditorView {
                             .as_str(),
                     )
             }
-            nyaterm_core::InternalEditorDisplay::Window => app
+            zzclawterm_core::InternalEditorDisplay::Window => app
                 .read(cx)
                 .transfer
                 .active_editor_tab()
@@ -465,7 +465,7 @@ mod tests {
         AppContext as _, Context, Entity, IntoElement, Render, TestAppContext, VisualTestContext,
         Window, div, prelude::*,
     };
-    use nyaterm_core::{InternalEditorDisplay, test_support::TestTempDir};
+    use zzclawterm_core::{InternalEditorDisplay, test_support::TestTempDir};
 
     struct WorkspaceHost {
         app: Entity<NyaTermApp>,
@@ -511,7 +511,7 @@ mod tests {
         ] {
             let mut cx = TestAppContext::single();
             let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
-            let root = TestTempDir::new("nyaterm-editor-font-controls");
+            let root = TestTempDir::new("zzclawterm-editor-font-controls");
             let app = app_with_visible_local_session(&mut cx, root.path(), "local");
             let (id, terminal_size) = app.update(&mut cx, |app, cx| {
                 app.sync_component_theme(cx);
@@ -532,7 +532,7 @@ mod tests {
                     app: host_app,
                     id: host_id,
                 });
-                nyaterm_ui::nya_root(host, window, cx)
+                zzclawterm_ui::nya_root(host, window, cx)
             });
             draw(cx);
             let view = app.read_with(cx, |app, _| {
@@ -622,13 +622,13 @@ mod tests {
     fn child_editor_font_shortcuts_honor_custom_bindings_without_changing_the_main_terminal() {
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
-        let root = TestTempDir::new("nyaterm-editor-font-shortcuts");
+        let root = TestTempDir::new("zzclawterm-editor-font-shortcuts");
         let app = app_with_visible_local_session(&mut cx, root.path(), "local");
         app.update(&mut cx, |app, cx| app.sync_component_theme(cx));
         let terminal_size = app.read_with(&cx, |app, _| app.settings.summary().terminal_font_size);
         let (_, main_cx) = cx.add_window_view(|window, cx| {
             let host = cx.new(|_| WorkspaceHost { app: app.clone() });
-            nyaterm_ui::nya_root(host, window, cx)
+            zzclawterm_ui::nya_root(host, window, cx)
         });
         let main = main_cx.update(|window, _| window.window_handle().downcast().unwrap());
         let id = app.update(&mut cx, |app, cx| {
@@ -646,7 +646,7 @@ mod tests {
                 app: app.clone(),
                 id: id.clone(),
             });
-            nyaterm_ui::nya_root(host, window, cx)
+            zzclawterm_ui::nya_root(host, window, cx)
         });
         let child = vcx.update(|window, _| window.window_handle().downcast().unwrap());
         app.update(vcx, |app, _| app.transfer.finish_editor_window_open(child));
@@ -699,7 +699,7 @@ mod tests {
     fn workspace_editor_keeps_selection_and_undo_across_switching_and_docking() {
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
-        let root = TestTempDir::new("nyaterm-editor-retained-view");
+        let root = TestTempDir::new("zzclawterm-editor-retained-view");
         let app = app_with_visible_local_session(&mut cx, root.path(), "local");
         let id = app.update(&mut cx, |app, cx| {
             app.sync_component_theme(cx);
@@ -719,7 +719,7 @@ mod tests {
                 cx.observe(&host_app, |_, _, cx| cx.notify()).detach();
                 WorkspaceHost { app: host_app }
             });
-            nyaterm_ui::nya_root(host, window, cx)
+            zzclawterm_ui::nya_root(host, window, cx)
         });
         draw(cx);
         let view = app.read_with(cx, |app, _| {
@@ -736,11 +736,11 @@ mod tests {
         cx.update(|window, cx| {
             app.update(cx, |app, cx| {
                 app.open_transfer_editor(
-                    nyaterm_files::sftp::SftpFileEntry {
+                    zzclawterm_files::sftp::SftpFileEntry {
                         mtp_object: None,
                         name: "a.custom-extension".into(),
                         path: "/a.custom-extension".into(),
-                        file_type: nyaterm_files::sftp::SftpFileType::File,
+                        file_type: zzclawterm_files::sftp::SftpFileType::File,
                         size: Some(8),
                         permissions: None,
                         owner: String::new(),
@@ -796,13 +796,13 @@ mod tests {
     fn workspace_save_uses_document_source_after_source_tab_closes() {
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
-        let root = TestTempDir::new("nyaterm-editor-source-save");
+        let root = TestTempDir::new("zzclawterm-editor-source-save");
         let path = root.path().join("document.txt");
         std::fs::create_dir_all(root.path()).unwrap();
         std::fs::write(&path, "original").unwrap();
-        let baseline = nyaterm_files::file_browser::FileBrowserService::local()
+        let baseline = zzclawterm_files::file_browser::FileBrowserService::local()
             .read_text_document_path(
-                &nyaterm_files::sftp::RemoteFilePath::new(path.to_str().unwrap()),
+                &zzclawterm_files::sftp::RemoteFilePath::new(path.to_str().unwrap()),
                 1024,
             )
             .unwrap();
@@ -851,16 +851,16 @@ mod tests {
     }
     #[test]
     fn encoded_editor_surfaces_keep_undo_and_preserve_file_on_failed_conversion() {
-        use nyaterm_core::file_encoding::{FileEncoding, FileReadEncoding, FileTextFormat};
-        use nyaterm_files::file_browser::FileBrowserService;
-        use nyaterm_files::sftp::RemoteFilePath;
+        use zzclawterm_core::file_encoding::{FileEncoding, FileReadEncoding, FileTextFormat};
+        use zzclawterm_files::file_browser::FileBrowserService;
+        use zzclawterm_files::sftp::RemoteFilePath;
         for display in [
             InternalEditorDisplay::Workspace,
             InternalEditorDisplay::Window,
         ] {
             let mut cx = TestAppContext::single();
             let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
-            let root = TestTempDir::new("nyaterm-encoded-editor-surface");
+            let root = TestTempDir::new("zzclawterm-encoded-editor-surface");
             std::fs::create_dir_all(root.path()).unwrap();
             let path = root.path().join("document.txt");
             let original_format = FileTextFormat {
@@ -897,7 +897,7 @@ mod tests {
                     app: host_app,
                     id: host_id,
                 });
-                nyaterm_ui::nya_root(host, window, cx)
+                zzclawterm_ui::nya_root(host, window, cx)
             });
             draw(cx);
             let view = app.read_with(cx, |app, _| {
@@ -916,11 +916,11 @@ mod tests {
             let bounds = cx.debug_bounds("editor-encoding-control").unwrap();
             cx.simulate_click(bounds.center(), gpui::Modifiers::default());
             draw(cx);
-            cx.update(|window, cx| assert!(nyaterm_ui::nya_popup_is_active(window, cx)));
+            cx.update(|window, cx| assert!(zzclawterm_ui::nya_popup_is_active(window, cx)));
             cx.simulate_keystrokes("escape");
             draw(cx);
             cx.update(|window, cx| {
-                assert!(!nyaterm_ui::nya_popup_is_active(window, cx));
+                assert!(!zzclawterm_ui::nya_popup_is_active(window, cx));
                 assert!(editor.read(cx).focus_handle(cx).is_focused(window));
             });
             cx.update(|window, cx| {

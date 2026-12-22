@@ -1,4 +1,4 @@
-use nyaterm_remote_desktop::probe::ProbeError;
+use zzclawterm_remote_desktop::probe::ProbeError;
 use rust_i18n::t;
 
 #[derive(Debug, PartialEq, Eq)]
@@ -39,8 +39,8 @@ pub(super) fn test_timeout_error() -> ConnectionTestError {
     ConnectionTestError::TimedOut
 }
 
-pub(super) fn adb_test_error(error: &nyaterm_android::error::AdbError) -> ConnectionTestError {
-    use nyaterm_android::error::AdbError;
+pub(super) fn adb_test_error(error: &zzclawterm_android::error::AdbError) -> ConnectionTestError {
+    use zzclawterm_android::error::AdbError;
     match error {
         AdbError::Cancelled => ConnectionTestError::Cancelled,
         AdbError::Timeout => ConnectionTestError::TimedOut,
@@ -48,8 +48,8 @@ pub(super) fn adb_test_error(error: &nyaterm_android::error::AdbError) -> Connec
     }
 }
 
-pub(super) fn ftp_test_error(error: &nyaterm_files::ftp::FtpError) -> ConnectionTestError {
-    use nyaterm_files::ftp::FtpError;
+pub(super) fn ftp_test_error(error: &zzclawterm_files::ftp::FtpError) -> ConnectionTestError {
+    use zzclawterm_files::ftp::FtpError;
     match error {
         FtpError::Cancelled => ConnectionTestError::Cancelled,
         FtpError::Timeout => ConnectionTestError::TimedOut,
@@ -71,9 +71,9 @@ pub(super) fn probe_error(error: ProbeError) -> ConnectionTestError {
 
 #[cfg(windows)]
 pub(super) fn native_probe_error(
-    error: nyaterm_windows_rdp::NativeRdpProbeError,
+    error: zzclawterm_windows_rdp::NativeRdpProbeError,
 ) -> ConnectionTestError {
-    use nyaterm_windows_rdp::NativeRdpProbeErrorKind;
+    use zzclawterm_windows_rdp::NativeRdpProbeErrorKind;
     match error.kind {
         NativeRdpProbeErrorKind::Cancelled => ConnectionTestError::Cancelled,
         NativeRdpProbeErrorKind::TimedOut => ConnectionTestError::TimedOut,
@@ -83,10 +83,10 @@ pub(super) fn native_probe_error(
 }
 
 pub(super) fn rdp_probe_error_text(
-    kind: Option<nyaterm_remote_desktop::RdpErrorKind>,
+    kind: Option<zzclawterm_remote_desktop::RdpErrorKind>,
     message: &str,
 ) -> ConnectionTestError {
-    use nyaterm_remote_desktop::RdpErrorKind;
+    use zzclawterm_remote_desktop::RdpErrorKind;
 
     if matches!(kind, Some(RdpErrorKind::CertificateRejected)) || mentions_certificate(message) {
         return t!("dialog.testConnectionRdpCertificate").to_string().into();
@@ -192,8 +192,8 @@ pub(super) fn classify_vnc_failure(message: &str) -> ConnectionTestError {
     transport_failure_text(message).unwrap_or_else(|| message.to_string().into())
 }
 
-fn classify_vnc_error(error: &nyaterm_remote_desktop::VncError) -> ConnectionTestError {
-    use nyaterm_remote_desktop::VncErrorKind;
+fn classify_vnc_error(error: &zzclawterm_remote_desktop::VncError) -> ConnectionTestError {
+    use zzclawterm_remote_desktop::VncErrorKind;
 
     match error.kind {
         VncErrorKind::Authentication => t!("dialog.testConnectionVncAuthenticationFailed")

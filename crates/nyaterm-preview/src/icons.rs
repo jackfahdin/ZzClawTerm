@@ -240,7 +240,7 @@ mod tests {
     }
     #[test]
     fn app_icon_preserves_white_mark_gradient_transparency_and_dock_inset() {
-        let mark = include_str!("../../nyaterm-app/assets/icons/logo.svg");
+        let mark = include_str!("../../zzclawterm-app/assets/icons/logo.svg");
         let render = |dock| super::render_app_icon(mark, [0xff0000, 0x0000ff], 128, dock).unwrap();
         let tile = render(false);
         assert_eq!(tile[(0, 0)][3], 0);

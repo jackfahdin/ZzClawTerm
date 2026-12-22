@@ -65,7 +65,7 @@ fn sftp_copy_reports_partial_writes_and_cleans_temporary_file_on_cancellation() 
             !files
                 .files
                 .keys()
-                .any(|path| path.contains(".nyaterm-copy-"))
+                .any(|path| path.contains(".zzclawterm-copy-"))
         );
         let values = values.lock().unwrap();
         assert!(

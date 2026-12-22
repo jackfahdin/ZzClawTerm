@@ -410,7 +410,7 @@ impl MacroExport {
         {
             return Err(MacroError::MetadataConflict);
         }
-        if self.format != "nyaterm-terminal-macros" || self.version != 1 {
+        if self.format != "zzclawterm-terminal-macros" || self.version != 1 {
             return Err(MacroError::Unsupported);
         }
         MacroCatalog {

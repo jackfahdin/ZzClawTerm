@@ -1,12 +1,12 @@
 use super::draft::{AssetBatchEditDraft, BatchEditMode};
 use super::fields::{BatchFieldKey, DISPLAY_FIELDS, EDITABLE_FIELDS, FieldBasis};
-pub(in crate::features) use nyaterm_core::models::connection_batch::basis::BatchFieldApplicability;
-pub(super) use nyaterm_core::models::connection_batch::basis::connection_kind_counts as asset_batch_kind_counts;
-use nyaterm_core::models::connection_batch::basis::{self as domain_basis, BatchValueBasis};
-use nyaterm_core::models::connection_batch::{
+pub(in crate::features) use zzclawterm_core::models::connection_batch::basis::BatchFieldApplicability;
+pub(super) use zzclawterm_core::models::connection_batch::basis::connection_kind_counts as asset_batch_kind_counts;
+use zzclawterm_core::models::connection_batch::basis::{self as domain_basis, BatchValueBasis};
+use zzclawterm_core::models::connection_batch::{
     ConnectionBatchEdit, ConnectionBatchKind, ConnectionBatchSkipCounts, ConnectionBatchSkipReason,
 };
-use nyaterm_core::models::{
+use zzclawterm_core::models::{
     ConnectionType, SavedConnection, SftpCwdFollowMode, SshAlgorithmMode, SshProfile,
     SshTerminalType,
 };
@@ -37,15 +37,15 @@ fn bool_text(value: bool) -> String {
 
 /// Human-readable label for the read-only endpoint list. Endpoint values are
 /// configuration, never secrets.
-fn match_endpoint_label(endpoint: &nyaterm_core::SshAgentEndpoint) -> String {
+fn match_endpoint_label(endpoint: &zzclawterm_core::SshAgentEndpoint) -> String {
     match endpoint {
-        nyaterm_core::SshAgentEndpoint::Auto => "Auto".to_string(),
-        nyaterm_core::SshAgentEndpoint::Environment { variable } => {
+        zzclawterm_core::SshAgentEndpoint::Auto => "Auto".to_string(),
+        zzclawterm_core::SshAgentEndpoint::Environment { variable } => {
             format!("Environment ({variable})")
         }
-        nyaterm_core::SshAgentEndpoint::UnixSocket { path } => format!("Socket ({path})"),
-        nyaterm_core::SshAgentEndpoint::WindowsOpenSsh => "Windows OpenSSH".to_string(),
-        nyaterm_core::SshAgentEndpoint::Pageant => "Pageant".to_string(),
+        zzclawterm_core::SshAgentEndpoint::UnixSocket { path } => format!("Socket ({path})"),
+        zzclawterm_core::SshAgentEndpoint::WindowsOpenSsh => "Windows OpenSSH".to_string(),
+        zzclawterm_core::SshAgentEndpoint::Pageant => "Pageant".to_string(),
     }
 }
 
@@ -449,9 +449,9 @@ pub(in crate::features) fn field_display_value(
         BatchFieldKey::MoshPrediction => match &connection.config {
             ConnectionType::Mosh { mosh, .. } => Some(
                 match mosh.prediction {
-                    nyaterm_core::mosh::MoshPrediction::Adaptive => "adaptive",
-                    nyaterm_core::mosh::MoshPrediction::Always => "always",
-                    nyaterm_core::mosh::MoshPrediction::Never => "never",
+                    zzclawterm_core::mosh::MoshPrediction::Adaptive => "adaptive",
+                    zzclawterm_core::mosh::MoshPrediction::Always => "always",
+                    zzclawterm_core::mosh::MoshPrediction::Never => "never",
                 }
                 .to_owned(),
             ),
@@ -643,15 +643,15 @@ pub(in crate::features) fn field_display_value(
                 auth_agent_endpoint,
                 ..
             } => Some(match auth_agent_endpoint {
-                None | Some(nyaterm_core::SshAgentEndpoint::Auto) => "auto".to_string(),
-                Some(nyaterm_core::SshAgentEndpoint::Environment { .. }) => {
+                None | Some(zzclawterm_core::SshAgentEndpoint::Auto) => "auto".to_string(),
+                Some(zzclawterm_core::SshAgentEndpoint::Environment { .. }) => {
                     "environment".to_string()
                 }
-                Some(nyaterm_core::SshAgentEndpoint::UnixSocket { .. }) => {
+                Some(zzclawterm_core::SshAgentEndpoint::UnixSocket { .. }) => {
                     "unix_socket".to_string()
                 }
-                Some(nyaterm_core::SshAgentEndpoint::Pageant) => "pageant".to_string(),
-                Some(nyaterm_core::SshAgentEndpoint::WindowsOpenSsh) => {
+                Some(zzclawterm_core::SshAgentEndpoint::Pageant) => "pageant".to_string(),
+                Some(zzclawterm_core::SshAgentEndpoint::WindowsOpenSsh) => {
                     "windows_openssh".to_string()
                 }
             }),
@@ -673,7 +673,7 @@ pub(in crate::features) fn field_display_value(
                 auth_agent_endpoint,
                 ..
             } => Some(match auth_agent_endpoint {
-                Some(nyaterm_core::SshAgentEndpoint::Environment { variable }) => variable.clone(),
+                Some(zzclawterm_core::SshAgentEndpoint::Environment { variable }) => variable.clone(),
                 _ => String::new(),
             }),
             _ => None,
@@ -691,7 +691,7 @@ pub(in crate::features) fn field_display_value(
                 auth_agent_endpoint,
                 ..
             } => Some(match auth_agent_endpoint {
-                Some(nyaterm_core::SshAgentEndpoint::UnixSocket { path }) => path.clone(),
+                Some(zzclawterm_core::SshAgentEndpoint::UnixSocket { path }) => path.clone(),
                 _ => String::new(),
             }),
             _ => None,
@@ -970,13 +970,13 @@ pub(in crate::features) fn field_display_value(
         },
         BatchFieldKey::AdbScreenQuality => match &connection.config {
             ConnectionType::Adb { screen, .. } => Some(
-                nyaterm_core::models::android::ScreenQualityPreset::ALL
+                zzclawterm_core::models::android::ScreenQualityPreset::ALL
                     .into_iter()
                     .find(|preset| preset.matches(*screen))
                     .map(|preset| match preset {
-                        nyaterm_core::models::android::ScreenQualityPreset::Smooth => "smooth",
-                        nyaterm_core::models::android::ScreenQualityPreset::Balanced => "balanced",
-                        nyaterm_core::models::android::ScreenQualityPreset::Sharp => "sharp",
+                        zzclawterm_core::models::android::ScreenQualityPreset::Smooth => "smooth",
+                        zzclawterm_core::models::android::ScreenQualityPreset::Balanced => "balanced",
+                        zzclawterm_core::models::android::ScreenQualityPreset::Sharp => "sharp",
                     })
                     .unwrap_or("custom")
                     .to_string(),
@@ -1072,7 +1072,7 @@ pub(in crate::features) fn field_display_value(
                 .as_ref()
                 .and_then(|recording| recording.mode)
             {
-                Some(nyaterm_core::RecordingMode::Raw) => "raw",
+                Some(zzclawterm_core::RecordingMode::Raw) => "raw",
                 _ => "transcript",
             }
             .to_string(),
@@ -1085,8 +1085,8 @@ pub(in crate::features) fn field_display_value(
         }
         BatchFieldKey::AgentPolicy => agent_forwarding_value(connection, |_, config| {
             match config.policy {
-                nyaterm_core::SshAgentForwardingPolicy::All => "all",
-                nyaterm_core::SshAgentForwardingPolicy::Allowlist { .. } => "allowlist",
+                zzclawterm_core::SshAgentForwardingPolicy::All => "all",
+                zzclawterm_core::SshAgentForwardingPolicy::Allowlist { .. } => "allowlist",
             }
             .to_string()
         }),
@@ -1316,7 +1316,7 @@ pub(in crate::features) fn field_display_value(
 
 fn ssh_algorithm_list(
     connection: &SavedConnection,
-    pick: impl Fn(&nyaterm_core::SshAlgorithmPreferences) -> &[String],
+    pick: impl Fn(&zzclawterm_core::SshAlgorithmPreferences) -> &[String],
 ) -> Option<String> {
     if !matches!(&connection.config, ConnectionType::Ssh { .. }) {
         return None;
@@ -1514,8 +1514,8 @@ fn config_dynamic_tab_title(config: &ConnectionType) -> Option<bool> {
 fn agent_forwarding_value<T>(
     connection: &SavedConnection,
     read: impl Fn(
-        &nyaterm_core::SshAgentForwardingSources,
-        &nyaterm_core::SshAgentForwardingConfig,
+        &zzclawterm_core::SshAgentForwardingSources,
+        &zzclawterm_core::SshAgentForwardingConfig,
     ) -> T,
 ) -> Option<T> {
     match &connection.config {
@@ -1523,7 +1523,7 @@ fn agent_forwarding_value<T>(
             agent_forwarding_config,
             ..
         } => {
-            let default = nyaterm_core::SshAgentForwardingConfig::default();
+            let default = zzclawterm_core::SshAgentForwardingConfig::default();
             let config = agent_forwarding_config.as_ref().unwrap_or(&default);
             Some(read(&config.sources, config))
         }

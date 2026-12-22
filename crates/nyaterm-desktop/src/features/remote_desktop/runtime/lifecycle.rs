@@ -4,13 +4,13 @@ use crate::features::shell::status::ShellStatus;
 use gpui::AppContext as _;
 use gpui::Context;
 use gpui::IntoElement as _;
-use nyaterm_remote_desktop::RdpErrorKind;
-use nyaterm_remote_desktop::RemoteDesktopViewState;
-use nyaterm_remote_desktop::VncError;
-use nyaterm_remote_desktop::VncSessionConfig;
-use nyaterm_remote_desktop::{RdpBackend, RdpError};
-use nyaterm_store::StoreDomain;
-use nyaterm_store::store_request;
+use zzclawterm_remote_desktop::RdpErrorKind;
+use zzclawterm_remote_desktop::RemoteDesktopViewState;
+use zzclawterm_remote_desktop::VncError;
+use zzclawterm_remote_desktop::VncSessionConfig;
+use zzclawterm_remote_desktop::{RdpBackend, RdpError};
+use zzclawterm_store::StoreDomain;
+use zzclawterm_store::store_request;
 use std::time::Duration;
 use std::time::Instant;
 
@@ -101,7 +101,7 @@ impl NyaTermApp {
                         return;
                     }
                     use gpui::{ParentElement as _, Styled as _};
-                    use nyaterm_ui::{NyaDialogWindowExt as _, NyaInput, NyaInputState};
+                    use zzclawterm_ui::{NyaDialogWindowExt as _, NyaInput, NyaInputState};
                     if window.has_active_nya_dialog(cx) {
                         if let Some(session) = app.remote_desktop.sessions.get_mut(&session_id) {
                             session.set_state(RemoteDesktopViewState::Disconnected);
@@ -110,7 +110,7 @@ impl NyaTermApp {
                         return;
                     }
                     let input = cx.new(|cx| {
-                        NyaInputState::new(cx, "").kind(nyaterm_ui::NyaInputKind::Password)
+                        NyaInputState::new(cx, "").kind(zzclawterm_ui::NyaInputKind::Password)
                     });
                     let render_input = input.clone();
                     let cancel_input = input.clone();
@@ -194,10 +194,10 @@ impl NyaTermApp {
         &mut self,
         config: VncSessionConfig,
         request_id: String,
-        attempt: nyaterm_transport::connection_attempt::ConnectionAttempt,
+        attempt: zzclawterm_transport::connection_attempt::ConnectionAttempt,
         cx: &mut Context<Self>,
     ) -> String {
-        let id = nyaterm_core::uuid();
+        let id = zzclawterm_core::uuid();
         self.remote_desktop
             .insert_connecting_for_request(id.clone(), request_id, attempt);
         self.spawn_remote_desktop_helper(&id, crate::models::SessionLaunchConfig::Vnc(config), cx);
@@ -312,7 +312,7 @@ impl NyaTermApp {
                 // NLA suppression must not leak into the native system-auth path.
                 let mut target = connection.clone();
                 if let RemoteDesktopRecovery::RdpBackend(selected) = recovery
-                    && let nyaterm_core::ConnectionType::Rdp { backend, .. } = &mut target.config
+                    && let zzclawterm_core::ConnectionType::Rdp { backend, .. } = &mut target.config
                 {
                     *backend = match selected {
                         RdpBackend::Builtin => "builtin",
@@ -504,7 +504,7 @@ impl NyaTermApp {
     fn ensure_rdp_restart_route(
         &mut self,
         session_id: &str,
-        config: &nyaterm_remote_desktop::RdpSessionConfig,
+        config: &zzclawterm_remote_desktop::RdpSessionConfig,
         cx: &mut Context<Self>,
     ) -> bool {
         if let Some(relay) = &config.relay
@@ -1204,7 +1204,7 @@ pub(super) fn rdp_error_is_retryable(kind: RdpErrorKind) -> bool {
 /// `events::apply_vnc_control_event`).
 pub(super) fn vnc_retry_requires_password(config: &VncSessionConfig) -> bool {
     config.password.is_none()
-        && config.security.mode == nyaterm_remote_desktop::VncSecurityMode::VncAuth
+        && config.security.mode == zzclawterm_remote_desktop::VncSecurityMode::VncAuth
 }
 
 /// Whether prompting for a password can resolve a VNC authentication failure.
@@ -1214,7 +1214,7 @@ pub(super) fn vnc_retry_requires_password(config: &VncSessionConfig) -> bool {
 /// failure instead of asking for the same credential again.
 pub(super) fn vnc_auth_failure_accepts_password_prompt(config: &VncSessionConfig) -> bool {
     config.password.is_none()
-        && config.security.mode != nyaterm_remote_desktop::VncSecurityMode::None
+        && config.security.mode != zzclawterm_remote_desktop::VncSecurityMode::None
 }
 
 pub(super) fn rdp_reconnect_delay(attempt: u32, jitter_ms: u64) -> Duration {
@@ -1239,7 +1239,7 @@ pub(super) fn clear_rdp_reconnect_after_frame(
 }
 
 pub(super) fn remote_desktop_authentication_disabled(
-    auth: Option<&nyaterm_core::ConnectionAuth>,
+    auth: Option<&zzclawterm_core::ConnectionAuth>,
 ) -> bool {
     auth.is_some_and(|auth| auth.mode == "none")
 }
@@ -1259,8 +1259,8 @@ impl NyaTermApp {
 }
 
 pub(super) fn inline_remote_desktop_password(
-    auth: Option<&nyaterm_core::ConnectionAuth>,
-) -> Option<nyaterm_core::SecretString> {
+    auth: Option<&zzclawterm_core::ConnectionAuth>,
+) -> Option<zzclawterm_core::SecretString> {
     let auth = auth?;
     if auth.mode == "none" {
         return None;
@@ -1276,7 +1276,7 @@ pub(super) fn inline_remote_desktop_password(
 }
 
 pub(super) fn remote_desktop_password_id(
-    auth: Option<&nyaterm_core::ConnectionAuth>,
+    auth: Option<&zzclawterm_core::ConnectionAuth>,
 ) -> Option<String> {
     let auth = auth?;
     if auth.mode == "none"

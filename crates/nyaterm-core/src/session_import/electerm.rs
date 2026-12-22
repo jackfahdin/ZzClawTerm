@@ -5,7 +5,7 @@ use serde::Deserialize;
 
 use crate::{ConnectionAuth, ConnectionType};
 
-use super::nyaterm_json::parse_nyaterm_json_content;
+use super::zzclawterm_json::parse_zzclawterm_json_content;
 use super::{
     AppError, AppResult, PreparedJsonConnection, PreparedJsonImport, read_text_file_limited,
 };
@@ -63,7 +63,7 @@ fn parse_json_import_content(content: &str) -> AppResult<PreparedJsonImport> {
     if is_electerm_bookmarks_json(&value) {
         return parse_electerm_json_content(content);
     }
-    parse_nyaterm_json_content(content)
+    parse_zzclawterm_json_content(content)
 }
 
 fn is_electerm_bookmarks_json(value: &serde_json::Value) -> bool {

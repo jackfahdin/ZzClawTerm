@@ -2,8 +2,8 @@
 
 use std::collections::{HashMap, VecDeque};
 
-use nyaterm_terminal::{terminal_char_cell_width, terminal_is_zero_width_mark};
-use nyaterm_ui::ThemePalette;
+use zzclawterm_terminal::{terminal_char_cell_width, terminal_is_zero_width_mark};
+use zzclawterm_ui::ThemePalette;
 
 use crate::types::TerminalHighlightSpan;
 

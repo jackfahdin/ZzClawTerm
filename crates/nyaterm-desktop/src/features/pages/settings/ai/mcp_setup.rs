@@ -1,8 +1,8 @@
 use crate::features::pages::settings::panel::SettingsPanel;
 use gpui::{Context, IntoElement, div, prelude::*, px, rgb};
-use nyaterm_core::ai::mcp_client::{ConfigTransport, McpClient, client_config};
-use nyaterm_core::ai::mcp_http::McpTransport;
-use nyaterm_ui::{NyaButton, NyaScrollable, NyaSelectOption};
+use zzclawterm_core::ai::mcp_client::{ConfigTransport, McpClient, client_config};
+use zzclawterm_core::ai::mcp_http::McpTransport;
+use zzclawterm_ui::{NyaButton, NyaScrollable, NyaSelectOption};
 use rust_i18n::t;
 
 impl SettingsPanel {
@@ -105,14 +105,14 @@ impl SettingsPanel {
             )
             .child(
                 div()
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .text_color(rgb(palette.text_muted))
                     .child(hint),
             )
             .when(settings.transport == McpTransport::Stdio, |this| {
                 this.child(
                     div()
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .child(t!("ai.mcp.setup.stdioHint")),
                 )
             })
@@ -146,7 +146,7 @@ impl SettingsPanel {
                             .p_3()
                             .rounded_md()
                             .bg(rgb(palette.surface))
-                            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                             .font_family("monospace")
                             .overflow_scrollbar()
                             .child(preview.unwrap_or_else(|error| error)),
@@ -155,7 +155,7 @@ impl SettingsPanel {
             .when(settings.transport == McpTransport::StreamableHttp, |this| {
                 this.child(
                     div()
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .text_color(rgb(palette.text_muted))
                         .child(t!("ai.mcp.setup.maskedHint")),
                 )

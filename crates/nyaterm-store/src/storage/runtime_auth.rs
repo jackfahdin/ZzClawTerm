@@ -1,7 +1,7 @@
 //! Atomic, compatibility-preserving writes after a complete SSH authentication.
 
-use nyaterm_core::models::ssh_runtime_auth::SshCredentialSaveIntent;
-use nyaterm_core::{SavedConnection, SecretString};
+use zzclawterm_core::models::ssh_runtime_auth::SshCredentialSaveIntent;
+use zzclawterm_core::{SavedConnection, SecretString};
 use redb::ReadableTable;
 use serde_json::{Value, json};
 

@@ -1,5 +1,5 @@
 [package]
-name = "nyaterm-terminal-gpui"
+name = "zzclawterm-terminal-gpui"
 version.workspace = true
 edition.workspace = true
 authors.workspace = true
@@ -11,9 +11,9 @@ time.workspace = true
 aho-corasick = "1"
 gpui.workspace = true
 futures.workspace = true
-nyaterm-core.workspace = true
-nyaterm-terminal.workspace = true
-nyaterm-ui.workspace = true
+zzclawterm-core.workspace = true
+zzclawterm-terminal.workspace = true
+zzclawterm-ui.workspace = true
 regex.workspace = true
 tracing.workspace = true
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "bmp"] }

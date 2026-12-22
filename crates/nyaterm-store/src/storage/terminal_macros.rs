@@ -2,8 +2,8 @@ use super::{
     ConnectionStore, PORTABLE_OPAQUE_ENTITIES_TABLE, SETTINGS_QUICK_COMMANDS, SETTINGS_TABLE,
     SETTINGS_TERMINAL_MACROS, StorageError, write_json_in_txn,
 };
-use nyaterm_core::QuickCommandsConfig;
-use nyaterm_core::terminal_macro::{MacroCatalog, MacroExport, TerminalMacro};
+use zzclawterm_core::QuickCommandsConfig;
+use zzclawterm_core::terminal_macro::{MacroCatalog, MacroExport, TerminalMacro};
 use redb::ReadableDatabase;
 
 impl ConnectionStore {
@@ -15,7 +15,7 @@ impl ConnectionStore {
             return Ok(false);
         }
         settings.selection.set(
-            nyaterm_core::sync_schema::selection::CloudSyncCategory::Commands,
+            zzclawterm_core::sync_schema::selection::CloudSyncCategory::Commands,
             true,
         );
         self.save_cloud_sync_settings(settings)?;
@@ -26,12 +26,12 @@ impl ConnectionStore {
         &self,
         destination: &str,
         password: &str,
-    ) -> Result<nyaterm_sync::terminal_macros::MacroSyncState, StorageError> {
+    ) -> Result<zzclawterm_sync::terminal_macros::MacroSyncState, StorageError> {
         let txn = self.db.begin_write()?;
         let key = macro_sync_key(destination);
         let encrypted: Option<Vec<u8>> = self.read_json_table(SETTINGS_TABLE, &key)?;
         if let Some(encrypted) = encrypted {
-            let plaintext = nyaterm_core::sync_schema::encryption::open(
+            let plaintext = zzclawterm_core::sync_schema::encryption::open(
                 password,
                 "terminal-macro-local-v1",
                 destination,
@@ -39,9 +39,9 @@ impl ConnectionStore {
             )?;
             Ok(serde_json::from_slice(&plaintext)?)
         } else {
-            let state = nyaterm_sync::terminal_macros::MacroSyncState::default();
+            let state = zzclawterm_sync::terminal_macros::MacroSyncState::default();
             let plaintext = zeroize::Zeroizing::new(serde_json::to_vec(&state)?);
-            let encrypted = nyaterm_core::sync_schema::encryption::seal(
+            let encrypted = zzclawterm_core::sync_schema::encryption::seal(
                 password,
                 "terminal-macro-local-v1",
                 destination,
@@ -57,10 +57,10 @@ impl ConnectionStore {
         &self,
         destination: &str,
         password: &str,
-        state: &nyaterm_sync::terminal_macros::MacroSyncState,
+        state: &zzclawterm_sync::terminal_macros::MacroSyncState,
     ) -> Result<(), StorageError> {
         let plaintext = zeroize::Zeroizing::new(serde_json::to_vec(state)?);
-        let encrypted = nyaterm_core::sync_schema::encryption::seal(
+        let encrypted = zzclawterm_core::sync_schema::encryption::seal(
             password,
             "terminal-macro-local-v1",
             destination,
@@ -76,7 +76,7 @@ impl ConnectionStore {
         &self,
         destination: &str,
         password: &str,
-        plan: &nyaterm_sync::terminal_macros::MacroSyncPlan,
+        plan: &zzclawterm_sync::terminal_macros::MacroSyncPlan,
     ) -> Result<(), StorageError> {
         let txn = self.db.begin_write()?;
         self.write_macro_sync_plan(&txn, destination, password, plan)?;
@@ -89,18 +89,18 @@ impl ConnectionStore {
         txn: &redb::WriteTransaction,
         destination: &str,
         password: &str,
-        plan: &nyaterm_sync::terminal_macros::MacroSyncPlan,
+        plan: &zzclawterm_sync::terminal_macros::MacroSyncPlan,
     ) -> Result<(), StorageError> {
         let encrypted: Vec<u8> = self
             .read_json_table(SETTINGS_TABLE, &macro_sync_key(destination))?
             .ok_or_else(invalid)?;
-        let plaintext = nyaterm_core::sync_schema::encryption::open(
+        let plaintext = zzclawterm_core::sync_schema::encryption::open(
             password,
             "terminal-macro-local-v1",
             destination,
             &encrypted,
         )?;
-        let current: nyaterm_sync::terminal_macros::MacroSyncState =
+        let current: zzclawterm_sync::terminal_macros::MacroSyncState =
             serde_json::from_slice(&plaintext)?;
         if self.load_terminal_macros()? != plan.expected_catalog || current != plan.expected_state {
             return Err(StorageError::CloudSyncLocalChanged);
@@ -110,7 +110,7 @@ impl ConnectionStore {
         state.replica = Some(plan.replica.clone());
         state.effective = plan.effective.clone();
         let plaintext = zeroize::Zeroizing::new(serde_json::to_vec(&state)?);
-        let encrypted = nyaterm_core::sync_schema::encryption::seal(
+        let encrypted = zzclawterm_core::sync_schema::encryption::seal(
             password,
             "terminal-macro-local-v1",
             destination,
@@ -227,7 +227,7 @@ impl ConnectionStore {
         let txn = self.db.begin_write()?;
         let catalog = self.load_terminal_macros()?;
         let mut commands: QuickCommandsConfig = self.load_quick_commands()?;
-        let plan = export.plan_import(&catalog, &commands.categories, nyaterm_core::uuid)?;
+        let plan = export.plan_import(&catalog, &commands.categories, zzclawterm_core::uuid)?;
         let catalog = plan.catalog;
         commands.categories = plan.categories;
         write_json_in_txn(&txn, SETTINGS_TABLE, SETTINGS_QUICK_COMMANDS, &commands)?;
@@ -245,7 +245,7 @@ fn invalid() -> StorageError {
 fn macro_sync_key(destination: &str) -> String {
     format!(
         "settings/doc/terminal-macro-sync/{}",
-        nyaterm_sync::engine::digest(destination.as_bytes())
+        zzclawterm_sync::engine::digest(destination.as_bytes())
     )
 }
 fn validate(catalog: &MacroCatalog) -> Result<(), StorageError> {
@@ -258,13 +258,13 @@ mod exchange_tests;
 #[cfg(test)]
 mod tests {
     use super::super::ConnectionStore;
-    use nyaterm_core::terminal_macro::{MacroCatalog, MacroStep, TerminalMacro};
-    use nyaterm_core::test_support::TestTempDir;
+    use zzclawterm_core::terminal_macro::{MacroCatalog, MacroStep, TerminalMacro};
+    use zzclawterm_core::test_support::TestTempDir;
 
     #[test]
     fn script_sources_survive_legacy_catalog_export_backup_and_stale_edits() {
-        let source_dir = TestTempDir::new("nyaterm-script-source");
-        let target_dir = TestTempDir::new("nyaterm-script-target");
+        let source_dir = TestTempDir::new("zzclawterm-script-source");
+        let target_dir = TestTempDir::new("zzclawterm-script-target");
         let source = ConnectionStore::open(source_dir.path()).unwrap();
         let target = ConnectionStore::open(target_dir.path()).unwrap();
         // This fixture deliberately uses the released catalog reader, not a script
@@ -305,7 +305,7 @@ mod tests {
         );
         let mut backup = target
             .build_raw_portable_snapshot(
-                nyaterm_core::PortableSnapshotKind::Backup,
+                zzclawterm_core::PortableSnapshotKind::Backup,
                 "test",
                 "2.0.9",
             )
@@ -326,7 +326,7 @@ mod tests {
 
     #[test]
     fn macro_storage_preserves_future_programs_and_rejects_stale_edits() {
-        let dir = TestTempDir::new("nyaterm-terminal-macro-storage");
+        let dir = TestTempDir::new("zzclawterm-terminal-macro-storage");
         let store = ConnectionStore::open(dir.path()).unwrap();
         assert_eq!(
             store.load_terminal_macros().unwrap(),
@@ -335,7 +335,7 @@ mod tests {
         let mut document = TerminalMacro::new("macro".into(), "巡检".into());
         document.steps.push(
             MacroStep::SendText {
-                text_mode: nyaterm_core::terminal_macro::MacroTextMode::Template,
+                text_mode: zzclawterm_core::terminal_macro::MacroTextMode::Template,
                 text: "pwd".into(),
                 enter: true,
             }
@@ -366,8 +366,8 @@ mod tests {
     }
     #[test]
     fn macro_backups_round_trip_and_invalid_restore_leaves_existing_data_intact() {
-        let source_dir = TestTempDir::new("nyaterm-macro-backup-source");
-        let target_dir = TestTempDir::new("nyaterm-macro-backup-target");
+        let source_dir = TestTempDir::new("zzclawterm-macro-backup-source");
+        let target_dir = TestTempDir::new("zzclawterm-macro-backup-target");
         let source = ConnectionStore::open(source_dir.path()).unwrap();
         let target = ConnectionStore::open(target_dir.path()).unwrap();
         let mut document = TerminalMacro::new("future".into(), "Future".into());
@@ -379,7 +379,7 @@ mod tests {
             .unwrap();
         let mut backup = source
             .build_raw_portable_snapshot(
-                nyaterm_core::PortableSnapshotKind::Backup,
+                zzclawterm_core::PortableSnapshotKind::Backup,
                 "test",
                 "2.0.9",
             )
@@ -391,7 +391,7 @@ mod tests {
             vec![document.clone()]
         );
         let sync = source
-            .build_raw_portable_snapshot(nyaterm_core::PortableSnapshotKind::Sync, "test", "2.0.9")
+            .build_raw_portable_snapshot(zzclawterm_core::PortableSnapshotKind::Sync, "test", "2.0.9")
             .unwrap();
         assert!(!sync.entities.contains_key("terminal_macros"));
         backup
@@ -412,12 +412,12 @@ mod tests {
 
     #[test]
     fn macro_import_validates_before_writes_and_category_deletion_keeps_documents() {
-        let dir = TestTempDir::new("nyaterm-macro-category");
+        let dir = TestTempDir::new("zzclawterm-macro-category");
         let store = ConnectionStore::open(dir.path()).unwrap();
         let mut commands = store.load_quick_commands().unwrap();
         commands
             .categories
-            .push(nyaterm_core::QuickCommandCategory {
+            .push(zzclawterm_core::QuickCommandCategory {
                 id: "group".into(),
                 name: "Group".into(),
                 parent_id: None,
@@ -448,7 +448,7 @@ mod tests {
 
     #[test]
     fn simultaneous_macro_edits_cannot_both_overwrite_the_same_revision() {
-        let dir = TestTempDir::new("nyaterm-macro-concurrent");
+        let dir = TestTempDir::new("zzclawterm-macro-concurrent");
         let store = ConnectionStore::open(dir.path()).unwrap();
         let document = TerminalMacro::new("macro".into(), "Original".into());
         store.upsert_terminal_macro(document.clone(), None).unwrap();
@@ -476,8 +476,8 @@ mod tests {
     }
     #[test]
     fn macro_activation_explicitly_preserves_default_categories_and_disabled_commands() {
-        use nyaterm_core::sync_schema::selection::CloudSyncCategory;
-        let dir = TestTempDir::new("nyaterm-macro-sync-activation");
+        use zzclawterm_core::sync_schema::selection::CloudSyncCategory;
+        let dir = TestTempDir::new("zzclawterm-macro-sync-activation");
         let store = ConnectionStore::open(dir.path()).unwrap();
         let original = store.load_cloud_sync_settings().unwrap();
         assert!(store.activate_terminal_macro_sync().unwrap());
@@ -506,7 +506,7 @@ mod tests {
     #[test]
     fn macro_activation_migrates_legacy_settings_without_losing_extensions() {
         use super::super::SETTINGS_CLOUD_SYNC;
-        let dir = TestTempDir::new("nyaterm-macro-legacy-sync");
+        let dir = TestTempDir::new("zzclawterm-macro-legacy-sync");
         let store = ConnectionStore::open(dir.path()).unwrap();
         let legacy = serde_json::json!({
             "enabled": true,

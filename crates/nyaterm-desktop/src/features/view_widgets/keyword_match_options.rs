@@ -6,7 +6,7 @@
 use crate::models::KeywordMatchOption;
 use crate::theme::ThemePalette;
 use gpui::{App, ClickEvent, IntoElement, SharedString, Window, div, prelude::*, px, rgb, rgba};
-use nyaterm_ui::{IconName, NyaIcon, NyaTooltip};
+use zzclawterm_ui::{IconName, NyaIcon, NyaTooltip};
 use rust_i18n::t;
 use std::rc::Rc;
 
@@ -103,7 +103,7 @@ fn option_button(
 #[cfg(test)]
 mod tests {
     use gpui::AssetSource as _;
-    use nyaterm_ui::IconName;
+    use zzclawterm_ui::IconName;
 
     /// The toggles draw from gpui-kit's icon catalog, but the shell only
     /// resolves gpui-kit's default pack plus the icons it ships itself. An

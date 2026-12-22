@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use nyaterm_files::ftp::FtpFileService;
+use zzclawterm_files::ftp::FtpFileService;
 
 /// Connected FTP services keyed by session id.
 ///
@@ -14,7 +14,7 @@ pub(in crate::features) struct FtpFeatureState {
 
 struct FtpSession {
     service: Arc<FtpFileService>,
-    _factory: Arc<nyaterm_files::ftp::pool::ConnectionFactory>,
+    _factory: Arc<zzclawterm_files::ftp::pool::ConnectionFactory>,
     _maintenance: gpui::Task<()>,
 }
 impl Drop for FtpSession {
@@ -28,7 +28,7 @@ impl FtpFeatureState {
         &mut self,
         session_id: String,
         service: Arc<FtpFileService>,
-        factory: Arc<nyaterm_files::ftp::pool::ConnectionFactory>,
+        factory: Arc<zzclawterm_files::ftp::pool::ConnectionFactory>,
         maintenance: gpui::Task<()>,
     ) {
         if let Some(previous) = self.services.insert(

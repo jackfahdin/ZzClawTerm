@@ -1,5 +1,5 @@
 //! Opt-in interoperability tests against the unmodified trzsz-go v1.2.0 tools.
-//! Set TRZSZ_GO_BIN to their directory and run `cargo test -p nyaterm-transport
+//! Set TRZSZ_GO_BIN to their directory and run `cargo test -p zzclawterm-transport
 //! trzsz::interop_tests -- --ignored --nocapture`.
 use std::collections::BTreeMap;
 use std::io::{Read, Write};

@@ -1,7 +1,7 @@
 use rust_i18n::t;
 
 use gpui::{AnyElement, Context, IntoElement, ParentElement as _, Styled as _, div, px, rgb};
-use nyaterm_ui::NyaCheckbox;
+use zzclawterm_ui::NyaCheckbox;
 
 use crate::features::{NyaTermApp, shell::gpui_code_font_family, text_inputs::TextInputSetup};
 use crate::models::{

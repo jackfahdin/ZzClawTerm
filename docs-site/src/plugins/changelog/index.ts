@@ -74,7 +74,7 @@ export default function changelogPlugin(context: LoadContext): Plugin<ChangelogR
   const localized = path.join(siteDir, 'i18n', `CHANGELOG.${i18n.currentLocale}.md`);
 
   return {
-    name: 'nyaterm-changelog',
+    name: 'zzclawterm-changelog',
 
     getPathsToWatch() {
       return [english, localized];

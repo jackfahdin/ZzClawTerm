@@ -1,8 +1,8 @@
 use std::sync::{Arc, Mutex};
 
-use nyaterm_core::cloud_sync::credentials::DriveProvider;
-use nyaterm_core::cloud_sync::io::CloudObjectRead;
-use nyaterm_core::{CloudSyncError, CloudSyncRemote, OAuthDriveSyncSettings};
+use zzclawterm_core::cloud_sync::credentials::DriveProvider;
+use zzclawterm_core::cloud_sync::io::CloudObjectRead;
+use zzclawterm_core::{CloudSyncError, CloudSyncRemote, OAuthDriveSyncSettings};
 
 use super::OpenDalDriveRemote;
 use crate::CloudTokenSink;
@@ -19,7 +19,7 @@ fn configured(
     sink: CloudTokenSink,
 ) -> OpenDalDriveRemote {
     let settings = OAuthDriveSyncSettings {
-        root: "apps/nyaterm".into(),
+        root: "apps/zzclawterm".into(),
         access_token: Some(token.into()),
         refresh_token: Some("refresh".into()),
         client_id: Some("client".into()),
@@ -282,7 +282,7 @@ fn native_and_opendal_drive_services_read_each_others_existing_formats() {
         let fixture = DriveFixture::new();
         with_test_drive_http(&fixture.server.endpoint, || {
             let settings = OAuthDriveSyncSettings {
-                root: "apps/nyaterm".into(),
+                root: "apps/zzclawterm".into(),
                 access_token: Some("access".into()),
                 ..Default::default()
             };
@@ -290,7 +290,7 @@ fn native_and_opendal_drive_services_read_each_others_existing_formats() {
                 DriveProvider::Google => Box::new(NativeGoogleDriveRemote::new(&settings).unwrap()),
                 DriveProvider::OneDrive => Box::new(NativeOneDriveRemote::new(&settings).unwrap()),
                 DriveProvider::Aliyun => Box::new(
-                    NativeAliyunDriveRemote::new(&nyaterm_core::AliyunDriveSyncSettings {
+                    NativeAliyunDriveRemote::new(&zzclawterm_core::AliyunDriveSyncSettings {
                         root: settings.root.clone(),
                         access_token: settings.access_token.clone(),
                         ..Default::default()

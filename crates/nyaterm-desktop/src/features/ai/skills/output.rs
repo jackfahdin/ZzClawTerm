@@ -1,9 +1,9 @@
 use super::{Destination, Editor, Review};
 use crate::features::{NyaTermApp, notes::NotesCatalogEvent};
 use gpui::{AnyElement, Context, IntoElement, div, prelude::*};
-use nyaterm_core::{NoteSummary, ai::skills::Skill};
-use nyaterm_store::{StoreDomain, store_mutation};
-use nyaterm_ui::{
+use zzclawterm_core::{NoteSummary, ai::skills::Skill};
+use zzclawterm_store::{StoreDomain, store_mutation};
+use zzclawterm_ui::{
     NyaButton, NyaButtonVariant, NyaDropdownMenu, NyaMarkdown, NyaMenuItem,
     markdown::NyaMarkdownImagePolicy,
 };
@@ -14,21 +14,21 @@ fn review_text(doc: &Skill) -> String {
 }
 
 fn section(title: &str, body: &str) -> String {
-    let date = nyaterm_core::now_rfc3339();
+    let date = zzclawterm_core::now_rfc3339();
     format!("## {} · {}\n\n{}", &date[..10], title.trim(), body.trim())
 }
 
 fn write_summary(
-    store: &nyaterm_store::ConnectionStore,
+    store: &zzclawterm_store::ConnectionStore,
     target: Destination,
     title: String,
     body: String,
-) -> Result<nyaterm_core::NoteDocument, nyaterm_store::StorageError> {
+) -> Result<zzclawterm_core::NoteDocument, zzclawterm_store::StorageError> {
     match target {
         Destination::New(parent) => store.create_note(parent, Some(title), Some(body)),
         Destination::Append(selected) => {
             let Some(mut note) = store.get_note(&selected.id)? else {
-                return Err(nyaterm_store::StorageError::InvalidData(
+                return Err(zzclawterm_store::StorageError::InvalidData(
                     "Missing note".into(),
                 ));
             };
@@ -158,7 +158,7 @@ impl NyaTermApp {
                 .unwrap_or_else(|| t!("skills.new").to_string())
         };
         NyaDropdownMenu::new("extraction-destination")
-            .label(nyaterm_core::truncate_preview(&label, 64))
+            .label(zzclawterm_core::truncate_preview(&label, 64))
             .select_trigger()
             .disabled(e.note.is_none() && e.dirty)
             .items(choices)
@@ -212,7 +212,7 @@ impl NyaTermApp {
         let current = review_text(&e.draft);
         let job = cx
             .background_executor()
-            .spawn(async move { nyaterm_ai_gpui::knowledge::SkillDiff::between(&old, &current) });
+            .spawn(async move { zzclawterm_ai_gpui::knowledge::SkillDiff::between(&old, &current) });
         // Dropping the editor or changing its text cancels delivery of this plan.
         e.diff_task = Some(cx.spawn(async move |this, cx| {
             let diff = job.await;
@@ -325,11 +325,11 @@ impl NyaTermApp {
 mod tests {
     use super::{Destination, write_summary};
     use crate::test_support::TestConfigDir;
-    use nyaterm_core::NoteSummary;
-    use nyaterm_store::ConnectionStore;
+    use zzclawterm_core::NoteSummary;
+    use zzclawterm_store::ConnectionStore;
     #[test]
     fn summary_appends_without_overwriting_newer_edits() {
-        let dir = TestConfigDir::new("nyaterm-summary");
+        let dir = TestConfigDir::new("zzclawterm-summary");
         let store = ConnectionStore::open(dir.path()).unwrap();
         let doc = write_summary(
             &store,

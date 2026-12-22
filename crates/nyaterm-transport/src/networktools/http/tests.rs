@@ -6,7 +6,7 @@ use std::net::{SocketAddr, TcpListener, TcpStream};
 use std::sync::mpsc::{Receiver, sync_channel};
 use std::time::{Duration, Instant};
 
-use nyaterm_core::models::networktools::HttpSettings;
+use zzclawterm_core::models::networktools::HttpSettings;
 
 use super::server::HttpServer;
 use crate::networktools::event::{NetworkToolEvent, RequestLog};

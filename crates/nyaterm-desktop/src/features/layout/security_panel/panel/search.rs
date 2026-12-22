@@ -1,5 +1,5 @@
 use gpui::{App, Context, FontWeight, Keystroke, SharedString, Window, div, prelude::*, px, rgb};
-use nyaterm_ui::{NyaDialogWindowExt, NyaIconButton, NyaSearchInput};
+use zzclawterm_ui::{NyaDialogWindowExt, NyaIconButton, NyaSearchInput};
 use rust_i18n::t;
 
 use crate::features::{NyaTermApp, text_inputs::TextInputSetup};
@@ -220,7 +220,7 @@ mod tests {
         Context, Entity, IntoElement, Render, TestAppContext, VisualTestContext, Window, div,
         prelude::*, px,
     };
-    use nyaterm_core::test_support::TestTempDir;
+    use zzclawterm_core::test_support::TestTempDir;
 
     use crate::features::{NyaTermApp, test_support::app_with_visible_local_session};
     use crate::models::SecurityAuthTab;
@@ -247,7 +247,7 @@ mod tests {
 
     #[test]
     fn find_filters_keys_in_place_and_resets_on_escape_and_tab_change() {
-        let root = TestTempDir::new("nyaterm-security-search");
+        let root = TestTempDir::new("zzclawterm-security-search");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "security-search");
@@ -264,7 +264,7 @@ mod tests {
         });
         let fixture = cx.new(|_| Panel(app.clone()));
         let (_, cx) =
-            cx.add_window_view(move |window, cx| nyaterm_ui::nya_root(fixture, window, cx));
+            cx.add_window_view(move |window, cx| zzclawterm_ui::nya_root(fixture, window, cx));
         draw(cx);
         cx.update(|window, cx| window.focus(&app.read(cx).security.panel_focus.clone(), cx));
         draw(cx);

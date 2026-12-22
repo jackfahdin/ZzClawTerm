@@ -1,6 +1,6 @@
 use std::io;
 
-use nyaterm_core::character_encoding::CharacterEncoding;
+use zzclawterm_core::character_encoding::CharacterEncoding;
 use suppaftp::Encoding as SuppaEncoding;
 
 /// Bridges NyaTerm's shared character catalog to suppaftp's command/list encoding hook.
@@ -108,7 +108,7 @@ mod tests {
     use super::{
         FtpEncoding, encoding_for_windows_code_page, encoding_from_locale, system_filename_encoding,
     };
-    use nyaterm_core::character_encoding::CharacterEncoding;
+    use zzclawterm_core::character_encoding::CharacterEncoding;
     use suppaftp::Encoding as SuppaEncoding;
 
     #[test]

@@ -3,9 +3,9 @@
 use crate::features::transfers::{BrowserFilterCache, BrowserFilterKey};
 use crate::models::TransferBrowserColumnWidths;
 use gpui::{FocusHandle, ScrollHandle, UniformListScrollHandle};
-use nyaterm_files::file_browser::FileBrowserBackendKind;
-use nyaterm_files::file_browser::listing::{FileBrowserSortColumn, FileBrowserSortDirection};
-use nyaterm_files::sftp::{RemoteFilePath, SftpFileEntry};
+use zzclawterm_files::file_browser::FileBrowserBackendKind;
+use zzclawterm_files::file_browser::listing::{FileBrowserSortColumn, FileBrowserSortDirection};
+use zzclawterm_files::sftp::{RemoteFilePath, SftpFileEntry};
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::Arc;
 
@@ -98,7 +98,7 @@ pub(in crate::features) struct BrowserPaneState {
     pub visible_columns: Vec<String>,
     pub last_successful_path: Option<RemoteFilePath>,
     pub source_history: HashMap<PaneEndpoint, PaneNavigationSnapshot>,
-    pub remembered_directories: Vec<nyaterm_core::FileManagerPaneRestore>,
+    pub remembered_directories: Vec<zzclawterm_core::FileManagerPaneRestore>,
     pub history_target: Option<usize>,
     select_after_load: Option<String>,
     filter: BrowserFilterCache,
@@ -612,7 +612,7 @@ impl BrowserPaneState {
 mod tests {
     use super::{BrowserPaneState, PaneEndpoint};
     use gpui::TestAppContext;
-    use nyaterm_files::sftp::{RemoteFilePath, SftpFileEntry, SftpFileType};
+    use zzclawterm_files::sftp::{RemoteFilePath, SftpFileEntry, SftpFileType};
 
     fn entry(name: &str, path: &str) -> SftpFileEntry {
         SftpFileEntry {
@@ -790,9 +790,9 @@ mod tests {
                 let generation = pane.begin_load(parent.clone());
                 pane.search = " ITEM ".into();
                 pane.sort_direction = if descending {
-                    nyaterm_files::file_browser::listing::FileBrowserSortDirection::Descending
+                    zzclawterm_files::file_browser::listing::FileBrowserSortDirection::Descending
                 } else {
-                    nyaterm_files::file_browser::listing::FileBrowserSortDirection::Ascending
+                    zzclawterm_files::file_browser::listing::FileBrowserSortDirection::Ascending
                 };
                 let mut entries = (0..2000)
                     .rev()

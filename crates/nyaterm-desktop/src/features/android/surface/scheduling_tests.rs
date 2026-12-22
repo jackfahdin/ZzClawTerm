@@ -1,6 +1,6 @@
 use gpui::{AppContext as _, Entity, Render, TestAppContext, VisualTestContext, WindowVisibility};
-use nyaterm_android::ipc::{Control, Frame};
-use nyaterm_android::screen::test_support::ScreenPeer;
+use zzclawterm_android::ipc::{Control, Frame};
+use zzclawterm_android::screen::test_support::ScreenPeer;
 
 use crate::features::NyaTermApp;
 use crate::features::android::ScreenState;
@@ -39,10 +39,10 @@ impl Render for ReadsApp {
 
 #[test]
 fn receive_schedules_before_render_and_hidden_owner_releases_credit_without_drawing() {
-    let root = TestConfigDir::new("nyaterm-android-frame-scheduling");
+    let root = TestConfigDir::new("zzclawterm-android-frame-scheduling");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
-    cx.update(nyaterm_ui::init_components);
+    cx.update(zzclawterm_ui::init_components);
     let app = app_with_visible_android_session(&mut cx, root.path(), "screen", "/sdcard/");
     let (handle, peer) = ScreenPeer::new();
     let generation = app.update(&mut cx, |app, cx| {
@@ -62,7 +62,7 @@ fn receive_schedules_before_render_and_hidden_owner_releases_credit_without_draw
             .insert("screen".into(), surface.clone());
     });
     let surface_clone = surface.clone();
-    let owner = cx.add_window(move |window, cx| nyaterm_ui::nya_root(surface_clone, window, cx));
+    let owner = cx.add_window(move |window, cx| zzclawterm_ui::nya_root(surface_clone, window, cx));
     VisualTestContext::from_window(owner.into(), &cx).update(|window, cx| {
         window.draw(cx).clear(cx);
     });
@@ -74,7 +74,7 @@ fn receive_schedules_before_render_and_hidden_owner_releases_credit_without_draw
     let child_app = app.clone();
     let child = cx.add_window(move |window, cx| {
         let view = cx.new(|_| ReadsApp(child_app));
-        nyaterm_ui::nya_root(view, window, cx)
+        zzclawterm_ui::nya_root(view, window, cx)
     });
     VisualTestContext::from_window(child.into(), &cx).update(|window, cx| {
         window.draw(cx).clear(cx);

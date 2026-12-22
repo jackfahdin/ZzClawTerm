@@ -1,5 +1,5 @@
 use gpui::{FontWeight, IntoElement, SharedString, div, prelude::*, px, rgb, svg};
-use nyaterm_ui::{NYA_FORM_CONTROL_HEIGHT_PX, NyaSelect, NyaSwitch, ThemePalette};
+use zzclawterm_ui::{NYA_FORM_CONTROL_HEIGHT_PX, NyaSelect, NyaSwitch, ThemePalette};
 use std::borrow::Cow;
 pub const EDITOR_CONTROL_HEIGHT_PX: f32 = NYA_FORM_CONTROL_HEIGHT_PX;
 /// A field's caption, and whether it carries the required marker.
@@ -152,7 +152,7 @@ pub fn icon_action_button_styled(
         .items_center()
         .justify_center()
         .rounded_md()
-        .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+        .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
         .text_color(rgb(base_color))
         .cursor_pointer()
         .hover(move |this| {
@@ -160,7 +160,7 @@ pub fn icon_action_button_styled(
                 .text_color(rgb(hover_color))
         })
         .on_click(on_click)
-        .tooltip(move |window, cx| nyaterm_ui::NyaTooltip::new(tooltip.clone()).build(window, cx))
+        .tooltip(move |window, cx| zzclawterm_ui::NyaTooltip::new(tooltip.clone()).build(window, cx))
         .when(is_svg, |this| {
             let mut icon = svg()
                 .size(px(14.))
@@ -230,7 +230,7 @@ pub fn rdp_switch_row_body(
                     this.child(
                         div()
                             .mt_1()
-                            .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                             .text_color(rgb(palette.text_muted))
                             .child(description),
                     )
@@ -275,7 +275,7 @@ pub fn telnet_switch_row_body(
                 )
                 .child(
                     div()
-                        .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                         .text_color(rgb(palette.text_muted))
                         .child(description),
                 ),
@@ -308,7 +308,7 @@ pub fn vnc_switch_row_body(
                 .child(
                     div()
                         .mt_1()
-                        .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                         .text_color(rgb(palette.text_muted))
                         .child(description),
                 ),
@@ -322,7 +322,7 @@ mod tests {
         editor_switch_row, rdp_switch_row_body, telnet_switch_row_body, vnc_switch_row_body,
     };
     use gpui::{Context, IntoElement, Render, TestAppContext, Window, div, prelude::*, px};
-    use nyaterm_ui::{NyaSwitch, theme_palette};
+    use zzclawterm_ui::{NyaSwitch, theme_palette};
     use std::cell::Cell;
     use std::rc::Rc;
 
@@ -374,7 +374,7 @@ mod tests {
     #[gpui::test]
     fn switch_rows_keep_controls_interactive_and_disabled_switch_inert(cx: &mut TestAppContext) {
         cx.update(|cx| {
-            nyaterm_ui::apply_component_theme(
+            zzclawterm_ui::apply_component_theme(
                 theme_palette("github-dark"),
                 gpui::font("Segoe UI"),
                 px(16.),

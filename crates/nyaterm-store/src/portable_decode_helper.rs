@@ -4,10 +4,10 @@ use std::process::{Command, Stdio};
 #[cfg(not(test))]
 use std::time::{Duration, Instant};
 
-use nyaterm_core::{PortableSnapshotError, RawPortableSnapshot, SecretString};
+use zzclawterm_core::{PortableSnapshotError, RawPortableSnapshot, SecretString};
 use serde::{Deserialize, Serialize};
 
-const HELPER_ARG: &str = "--nyaterm-cloud-snapshot-decode-helper";
+const HELPER_ARG: &str = "--zzclawterm-cloud-snapshot-decode-helper";
 const MAX_CIPHERTEXT_BYTES: usize = 64 * 1024 * 1024;
 #[cfg(not(test))]
 const MAX_REPLY_BYTES: u64 = 128 * 1024 * 1024;

@@ -3,10 +3,10 @@ use super::super::build_saved_connection_from_editor;
 use super::super::connection_editor_from_saved;
 use super::super::validate_editor_account;
 use crate::models::ConnectionEditorPasswordSource;
-use nyaterm_core::AiExecutionProfile;
-use nyaterm_core::ConnectionAuth;
-use nyaterm_core::ConnectionType;
-use nyaterm_core::SavedConnection;
+use zzclawterm_core::AiExecutionProfile;
+use zzclawterm_core::ConnectionAuth;
+use zzclawterm_core::ConnectionType;
+use zzclawterm_core::SavedConnection;
 
 #[test]
 fn connection_editor_round_trip_preserves_icon() {
@@ -254,7 +254,7 @@ fn account_validation_uses_effective_username_and_preserves_missing_references()
     }))
     .unwrap();
     let mut editor = connection_editor_from_saved(connection, false);
-    let mut account: nyaterm_core::SavedPassword =
+    let mut account: zzclawterm_core::SavedPassword =
         serde_json::from_value(serde_json::json!({"id":"ops", "name":"Ops", "username":"deploy"}))
             .unwrap();
     account.has_password = true;
@@ -275,7 +275,7 @@ fn account_validation_uses_effective_username_and_preserves_missing_references()
     editor.password_source = ConnectionEditorPasswordSource::Ask;
     assert!(validate_editor_account(&editor, &[account.clone()]).is_ok());
     account.username = "deploy".into();
-    editor.username_source = nyaterm_core::ConnectionUsernameSource::Connection;
+    editor.username_source = zzclawterm_core::ConnectionUsernameSource::Connection;
     editor.username.clear();
     assert_eq!(
         validate_editor_account(&editor, &[account.clone()]),
@@ -285,14 +285,14 @@ fn account_validation_uses_effective_username_and_preserves_missing_references()
     let saved = build_saved_connection_from_editor(&editor).unwrap();
     assert_eq!(
         saved.auth.unwrap().username_source,
-        Some(nyaterm_core::ConnectionUsernameSource::Connection)
+        Some(zzclawterm_core::ConnectionUsernameSource::Connection)
     );
-    editor.username_source = nyaterm_core::ConnectionUsernameSource::Account;
+    editor.username_source = zzclawterm_core::ConnectionUsernameSource::Account;
     let saved = build_saved_connection_from_editor(&editor).unwrap();
     assert!(saved.auth.unwrap().username_source.is_none());
     let mut unlinked = editor.clone();
     unlinked.account_id = None;
-    unlinked.username_source = nyaterm_core::ConnectionUsernameSource::Connection;
+    unlinked.username_source = zzclawterm_core::ConnectionUsernameSource::Connection;
     assert!(validate_editor_account(&unlinked, &[]).is_ok());
 }
 
@@ -300,7 +300,7 @@ fn account_validation_uses_effective_username_and_preserves_missing_references()
 fn legacy_local_password_override_keeps_its_source_until_account_is_reselected() {
     for kind in ["ssh", "telnet", "rdp", "vnc"] {
         for locked in [false, true] {
-            let original: nyaterm_core::SavedConnection = serde_json::from_value(serde_json::json!({
+            let original: zzclawterm_core::SavedConnection = serde_json::from_value(serde_json::json!({
                     "id":"legacy", "name":"Legacy", "type":kind, "host":"example.test", "username":"user",
                     "auth":{"mode":"password", "account_id": if kind == "ssh" || kind == "telnet" { Some("account") } else { None }, "password_id":"account", "password":"local", "has_password":locked}
                 })).unwrap();
@@ -325,13 +325,13 @@ fn legacy_local_password_override_keeps_its_source_until_account_is_reselected()
 #[test]
 fn password_only_account_references_survive_empty_passwords_and_report_missing_accounts() {
     for kind in ["ssh", "telnet", "rdp", "vnc"] {
-        let original: nyaterm_core::SavedConnection = serde_json::from_value(serde_json::json!({
+        let original: zzclawterm_core::SavedConnection = serde_json::from_value(serde_json::json!({
             "id":"account", "name":"Account", "type":kind, "host":"example.test", "username":"user",
             "auth":{"mode":"password", "password_id":"account"}
         }))
         .unwrap();
         let editor = connection_editor_from_saved(original, false);
-        let account: nyaterm_core::SavedPassword = serde_json::from_value(serde_json::json!({
+        let account: zzclawterm_core::SavedPassword = serde_json::from_value(serde_json::json!({
             "id":"account", "name":"Account", "username":"user", "has_password":false
         }))
         .unwrap();

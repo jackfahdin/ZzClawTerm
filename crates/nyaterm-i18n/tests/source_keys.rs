@@ -4,7 +4,7 @@ use std::collections::{BTreeSet, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use nyaterm_i18n::{SharedCatalogBackend, available_locales, preload};
+use zzclawterm_i18n::{SharedCatalogBackend, available_locales, preload};
 use regex::Regex;
 use rust_i18n::Backend;
 
@@ -59,7 +59,7 @@ fn every_literal_translation_key_in_shared_catalog_consumers_exists_in_every_loc
         let manifest = fs::read_to_string(manifest).expect("crate manifest must be UTF-8");
         if !manifest
             .lines()
-            .any(|line| line.trim_start().starts_with("nyaterm-i18n"))
+            .any(|line| line.trim_start().starts_with("zzclawterm-i18n"))
         {
             continue;
         }
@@ -77,7 +77,7 @@ fn every_literal_translation_key_in_shared_catalog_consumers_exists_in_every_loc
             }
         }
     }
-    assert!(consumers.contains("nyaterm-desktop"));
-    assert!(consumers.contains("nyaterm-ai-gpui"));
+    assert!(consumers.contains("zzclawterm-desktop"));
+    assert!(consumers.contains("zzclawterm-ai-gpui"));
     assert!(missing.is_empty(), "missing translations: {missing:#?}");
 }

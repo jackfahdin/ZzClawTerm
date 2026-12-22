@@ -14,12 +14,12 @@
 //! over UDP.
 
 use flate2::read::ZlibDecoder;
-use nyaterm_mosh::client::{Client, ConnectionStatus};
-use nyaterm_mosh::crypto::Ocb;
-use nyaterm_mosh::fragment::Fragment;
-use nyaterm_mosh::pb::{HostInstruction, TransportInstruction};
-use nyaterm_mosh::prediction::{DisplayPipeline, DisplayPreference};
-use nyaterm_mosh::terminal::strip_ansi;
+use zzclawterm_mosh::client::{Client, ConnectionStatus};
+use zzclawterm_mosh::crypto::Ocb;
+use zzclawterm_mosh::fragment::Fragment;
+use zzclawterm_mosh::pb::{HostInstruction, TransportInstruction};
+use zzclawterm_mosh::prediction::{DisplayPipeline, DisplayPreference};
+use zzclawterm_mosh::terminal::strip_ansi;
 use socket2::SockRef;
 use std::collections::{HashMap, HashSet};
 use std::io::Read;
@@ -56,7 +56,7 @@ impl Drop for RemoteServerGuard {
     fn drop(&mut self) {
         let destination = format!("{}@{}", self.user, self.host);
         let remote_cleanup = format!(
-            "pkill -TERM -s {} >/dev/null 2>&1 || true; pkill -TERM -s {} >/dev/null 2>&1 || true; kill {} {} >/dev/null 2>&1 || true; rm -f /tmp/nyaterm_mosh-live-{}-*",
+            "pkill -TERM -s {} >/dev/null 2>&1 || true; pkill -TERM -s {} >/dev/null 2>&1 || true; kill {} {} >/dev/null 2>&1 || true; rm -f /tmp/zzclawterm_mosh-live-{}-*",
             self.session_id, self.child_session_id, self.child_pid, self.pid, self.pid
         );
         let mut command;
@@ -327,7 +327,7 @@ fn framebuffer_text(client: &Client) -> String {
     framebuffer_text_from_frame(client.remote_framebuffer())
 }
 
-fn framebuffer_text_from_frame(frame: &nyaterm_mosh::framebuffer::Framebuffer) -> String {
+fn framebuffer_text_from_frame(frame: &zzclawterm_mosh::framebuffer::Framebuffer) -> String {
     (0..frame.rows)
         .map(|y| {
             (0..frame.cols)
@@ -851,9 +851,9 @@ fn live_large_screen_update_reassembles_against_stock_server() {
     // then wait one second before painting it. The deterministic unit path
     // covers the 1 MiB protocol boundary; this live path keeps a realistic
     // multi-fragment update fast enough for public-host verification.
-    let completion_marker = format!("/tmp/nyaterm_mosh-live-{}-large-done", server_guard.pid);
+    let completion_marker = format!("/tmp/zzclawterm_mosh-live-{}-large-done", server_guard.pid);
     let command = format!(
-        "python3 -c 'import hashlib,sys,time;b=hashlib.shake_256(b\"nyaterm_mosh-large-screen\").digest(23600);s=bytes(33+x%94 for x in b);print(\"MCLARGE_\"+\"ARMED\",flush=True);time.sleep(1);sys.stdout.buffer.write(s+b\"\\033[60;1HMCLARGE_DONE\");sys.stdout.buffer.flush();open(\"{}\",\"w\").close()'\n",
+        "python3 -c 'import hashlib,sys,time;b=hashlib.shake_256(b\"zzclawterm_mosh-large-screen\").digest(23600);s=bytes(33+x%94 for x in b);print(\"MCLARGE_\"+\"ARMED\",flush=True);time.sleep(1);sys.stdout.buffer.write(s+b\"\\033[60;1HMCLARGE_DONE\");sys.stdout.buffer.flush();open(\"{}\",\"w\").close()'\n",
         completion_marker
     );
     client.send_keys(command.as_bytes());

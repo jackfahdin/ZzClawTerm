@@ -5,9 +5,9 @@ use super::{CapabilityCaller, CapabilityRequest};
 use crate::features::NyaTermApp;
 use crate::features::mcp::server::rpc_failure;
 use gpui::Context;
-use nyaterm_core::ai::sanitize_ai_diagnostic;
-use nyaterm_core::capabilities::CapabilityScopeSnapshot;
-use nyaterm_mcp_protocol::{OutputReadArgs, SessionArgs, TerminalRecentOutputArgs, tool};
+use zzclawterm_core::ai::sanitize_ai_diagnostic;
+use zzclawterm_core::capabilities::CapabilityScopeSnapshot;
+use zzclawterm_mcp_protocol::{OutputReadArgs, SessionArgs, TerminalRecentOutputArgs, tool};
 use serde_json::Value;
 use std::time::Instant;
 

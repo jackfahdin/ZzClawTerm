@@ -5,8 +5,8 @@ use std::sync::Arc;
 use gpui::{
     Context, Entity, FocusHandle, IntoElement, MouseButton, Subscription, div, prelude::*, px, rgb,
 };
-use nyaterm_core::AiReasoningEffort;
-use nyaterm_ui::{
+use zzclawterm_core::AiReasoningEffort;
+use zzclawterm_ui::{
     NyaButton, NyaButtonVariant, NyaIconButton, NyaSlider, NyaSliderEvent, NyaSliderState,
     NyaSliderValue,
 };
@@ -265,7 +265,7 @@ impl AiPanel {
                     }
                 }),
             )
-            .child(nyaterm_ai_gpui::composer::reasoning_content(
+            .child(zzclawterm_ai_gpui::composer::reasoning_content(
                 palette,
                 super::super::reasoning_effort_label(current),
                 div()

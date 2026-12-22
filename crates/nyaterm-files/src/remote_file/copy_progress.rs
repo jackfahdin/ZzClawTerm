@@ -96,7 +96,7 @@ impl CopyProgress {
             items = items.saturating_add(1);
             match entry {
                 FileTransferEndpoint::Mtp { .. } => {
-                    anyhow::bail!(nyaterm_android::mtp::ErrorCode::Unsupported)
+                    anyhow::bail!(zzclawterm_android::mtp::ErrorCode::Unsupported)
                 }
                 FileTransferEndpoint::Local(path) => {
                     let metadata = fs::symlink_metadata(&path)?;

@@ -2,8 +2,8 @@ mod podman;
 pub mod runtime;
 
 use crate::host::HostTarget;
-use nyaterm_transport::ssh_execution::{RemoteCommandOutput, ensure_remote_command_success};
-use nyaterm_transport::{SshMultiplexHandle, SshSessionConfig};
+use zzclawterm_transport::ssh_execution::{RemoteCommandOutput, ensure_remote_command_success};
+use zzclawterm_transport::{SshMultiplexHandle, SshSessionConfig};
 use serde::Serialize;
 use std::time::Duration;
 
@@ -146,7 +146,7 @@ mod connection_state_tests;
 pub(crate) enum DockerElevation {
     Plain,
     Sudo,
-    Password(nyaterm_core::SecretString),
+    Password(zzclawterm_core::SecretString),
 }
 
 fn docker_environment(command: &str) -> String {
@@ -486,7 +486,7 @@ impl DockerService {
     fn raw_exec(
         &self,
         command: String,
-        input: Option<nyaterm_core::SecretString>,
+        input: Option<zzclawterm_core::SecretString>,
         timeout: Duration,
     ) -> anyhow::Result<RemoteCommandOutput> {
         self.target.ensure_probes_allowed()?;
@@ -588,19 +588,19 @@ impl DockerService {
             .ok_or_else(|| anyhow::anyhow!("Docker requires sudo authorization"))?;
         config.attempt.check().map_err(anyhow::Error::msg)?;
         let response = provider
-            .request_secret(&nyaterm_transport::SshCredentialPrompt {
+            .request_secret(&zzclawterm_transport::SshCredentialPrompt {
                 host: config.host.clone(),
                 port: config.port,
                 username: config.username.clone(),
                 connection_name: config.name.clone(),
-                kind: nyaterm_transport::SshCredentialPromptKind::Password,
-                reason: nyaterm_transport::SshCredentialPromptReason::DockerElevation,
+                kind: zzclawterm_transport::SshCredentialPromptKind::Password,
+                reason: zzclawterm_transport::SshCredentialPromptReason::DockerElevation,
                 attempt: 1,
                 prompt_text: None,
                 echo: false,
             })
             .map_err(anyhow::Error::msg)?;
-        let password: nyaterm_core::SecretString = response
+        let password: zzclawterm_core::SecretString = response
             .ok_or_else(|| anyhow::anyhow!("Docker authorization cancelled"))?
             .into();
         let password_probe = self.raw_exec(probe, Some(password.clone()), DOCKER_TIMEOUT)?;
@@ -1216,7 +1216,7 @@ mod tests {
         parse_docker_images_output, parse_docker_networks_output, parse_docker_overview_output,
         parse_docker_volumes_output,
     };
-    use nyaterm_transport::ssh_execution::RemoteCommandOutput;
+    use zzclawterm_transport::ssh_execution::RemoteCommandOutput;
 
     #[test]
     fn standalone_compose_v2_is_available_for_listing_and_actions() {

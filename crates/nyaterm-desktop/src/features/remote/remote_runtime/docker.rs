@@ -10,8 +10,8 @@ use crate::features::runtime_jobs::{DockerJobOutput, DockerJobResult, DockerReso
 use crate::models::{DockerConfirmAction, DockerConfirmState, DockerTab, NavItem};
 use futures::StreamExt as _;
 use gpui::{Context, Window};
-use nyaterm_remote_ops::docker::DockerService;
-use nyaterm_remote_ops::docker::runtime::{
+use zzclawterm_remote_ops::docker::DockerService;
+use zzclawterm_remote_ops::docker::runtime::{
     ContainerAuthorizationRequired, ContainerEngine, ContainerSelection,
 };
 use rust_i18n::t;
@@ -101,7 +101,7 @@ impl NyaTermApp {
         cx: &mut Context<Self>,
     ) {
         use gpui::{IntoElement, Styled, div, prelude::*, px};
-        use nyaterm_ui::{NyaInput, NyaInputState};
+        use zzclawterm_ui::{NyaInput, NyaInputState};
         if !self.remote_ops.docker_presentation().authorization_required {
             return;
         }
@@ -124,7 +124,7 @@ impl NyaTermApp {
                         .into_any_element()
                 },
                 move |app, _, cx| {
-                    let password: nyaterm_core::SecretString =
+                    let password: zzclawterm_core::SecretString =
                         submit_input.read(cx).value(cx).into();
                     submit_input.update(cx, |input, cx| input.set_content("", cx));
                     if app.host_interaction_identity(cx) == identity
@@ -177,7 +177,7 @@ impl NyaTermApp {
 
     fn refresh_container_with_password(
         &mut self,
-        password: Option<nyaterm_core::SecretString>,
+        password: Option<zzclawterm_core::SecretString>,
         cx: &mut Context<Self>,
     ) {
         let Some(context) = self.active_docker_runtime_context("inspecting Docker", cx) else {

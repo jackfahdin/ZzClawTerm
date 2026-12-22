@@ -575,7 +575,7 @@
       "unverified": "미검증",
       "blocked": "차단됨"
     },
-    "modeNyatermAgent": "NyaAgent",
+    "modeZzClawTermAgent": "NyaAgent",
     "modeCodexAgent": "Codex Agent",
     "modeClaudeCodeAgent": "Claude Code",
     "panelMetaMultiTarget": "%{target} + 세션 %{count}개",
@@ -599,7 +599,7 @@
       "codex": "Codex",
       "mcpIntegration": "NyaTerm MCP tool integration",
       "mcpOnly": "Terminal and remote-file access is available only through NyaTerm MCP.",
-      "nyaterm": "NyaTerm Agent"
+      "zzclawterm": "NyaTerm Agent"
     },
     "claude": {
       "account": "계정",
@@ -648,13 +648,13 @@
         "stdioHint": "NyaTerm을 실행한 상태에서 외부 MCP를 활성화하세요. stdio 도우미는 실행 중인 앱에 연결합니다.",
         "maskedHint": "미리보기에서는 토큰을 숨깁니다. 복사할 때 현재 토큰이 포함되므로 설정을 비공개로 보관하세요.",
         "hints": {
-          "codex": "~/.codex/config.toml 또는 CODEX_HOME의 config.toml에서 nyaterm 항목을 교체하세요.",
-          "claude": "비공개 프로젝트 .mcp.json의 mcpServers에 nyaterm을 병합하고 다른 서버는 유지하세요.",
+          "codex": "~/.codex/config.toml 또는 CODEX_HOME의 config.toml에서 zzclawterm 항목을 교체하세요.",
+          "claude": "비공개 프로젝트 .mcp.json의 mcpServers에 zzclawterm을 병합하고 다른 서버는 유지하세요.",
           "cursor": "~/.cursor/mcp.json에 병합하고 다른 서버 설정은 유지하세요.",
           "vscode": "VS Code의 사용자 MCP 설정을 열고 servers 항목을 병합하세요.",
           "windsurf": "Cascade에서 MCP 설정을 열고 mcp_config.json에 병합하세요.",
           "opencode": "사용자 opencode.json에 mcp 항목을 병합하세요.",
-          "cherry": "Cherry Studio 설정 → MCP 서버에서 JSON을 가져온 후 nyaterm을 활성화하세요.",
+          "cherry": "Cherry Studio 설정 → MCP 서버에서 JSON을 가져온 후 zzclawterm을 활성화하세요.",
           "generic": "HTTP MCP 클라이언트에 URL과 Authorization 헤더를 입력하세요."
         }
       },

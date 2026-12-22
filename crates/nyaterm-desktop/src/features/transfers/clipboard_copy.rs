@@ -1,6 +1,6 @@
 //! Map file-service results to the application's transfer queue events.
 use crate::models::TransferJobOutput;
-use nyaterm_files::operations::{FileOperationResult, FileOperationSummary};
+use zzclawterm_files::operations::{FileOperationResult, FileOperationSummary};
 
 pub(in crate::features) fn file_operation_output(
     result: FileOperationResult,

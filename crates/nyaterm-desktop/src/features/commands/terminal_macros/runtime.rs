@@ -6,13 +6,13 @@ use crate::features::terminal::terminal_runtime::{
 };
 use crate::shortcuts::{CommandShortcutTarget, validate_command_shortcut};
 use gpui::{Context, KeyDownEvent, Keystroke, Modifiers};
-use nyaterm_core::terminal_macro::{
+use zzclawterm_core::terminal_macro::{
     MacroKey, MacroStep, TerminalMacro,
     recorder::MacroRecorder,
     runner::{MacroRunner, PauseReason, RunAction, WaitResult},
 };
-use nyaterm_store::{StoreDomain, store_mutation, store_request};
-use nyaterm_terminal_runtime::frame::{OutputCondition, OutputObservation};
+use zzclawterm_store::{StoreDomain, store_mutation, store_request};
+use zzclawterm_terminal_runtime::frame::{OutputCondition, OutputObservation};
 use std::time::{Duration, Instant};
 
 impl NyaTermApp {
@@ -74,7 +74,7 @@ impl NyaTermApp {
     }
     pub(in crate::features) fn new_terminal_macro(&mut self, cx: &mut Context<Self>) {
         let document = TerminalMacro::new(
-            nyaterm_core::uuid(),
+            zzclawterm_core::uuid(),
             rust_i18n::t!("macro.untitled").into_owned(),
         );
         self.edit_terminal_macro(document, None, cx);
@@ -283,7 +283,7 @@ impl NyaTermApp {
             return;
         };
         let mut document = TerminalMacro::new(
-            nyaterm_core::uuid(),
+            zzclawterm_core::uuid(),
             rust_i18n::t!("macro.untitled").into_owned(),
         );
         document.steps = recording
@@ -783,11 +783,11 @@ mod tests {
     use crate::features::test_support::app_with_visible_local_session;
     use crate::test_support::{TestAppCleanup, TestConfigDir};
     use gpui::{AppContext, TestAppContext};
-    use nyaterm_core::terminal_macro::{MacroStep, TerminalMacro};
+    use zzclawterm_core::terminal_macro::{MacroStep, TerminalMacro};
 
     #[test]
     fn macro_recording_excludes_rejected_and_automated_input_and_replaces_secrets() {
-        let dir = TestConfigDir::new("nyaterm-macro-input-policy");
+        let dir = TestConfigDir::new("zzclawterm-macro-input-policy");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "macro");
@@ -827,7 +827,7 @@ mod tests {
 
     #[test]
     fn macro_variable_prompt_keeps_original_target_and_stale_instance_cannot_start() {
-        let dir = TestConfigDir::new("nyaterm-macro-frozen-target");
+        let dir = TestConfigDir::new("zzclawterm-macro-frozen-target");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "macro");
@@ -835,7 +835,7 @@ mod tests {
             let mut document = TerminalMacro::new("m".into(), "M".into());
             document.steps.push(
                 MacroStep::SendText {
-                    text_mode: nyaterm_core::terminal_macro::MacroTextMode::Template,
+                    text_mode: zzclawterm_core::terminal_macro::MacroTextMode::Template,
                     text: "{{value}}".into(),
                     enter: true,
                 }
@@ -862,7 +862,7 @@ mod tests {
 
     #[test]
     fn macro_manual_takeover_cancels_wait_and_session_stop_retains_recording_draft() {
-        let dir = TestConfigDir::new("nyaterm-macro-cancel");
+        let dir = TestConfigDir::new("zzclawterm-macro-cancel");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "macro");

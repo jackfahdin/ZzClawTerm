@@ -9,7 +9,7 @@ use super::super::common::{NetworkItemMenuConfig, network_item_overflow_menu};
 use super::rows::proxy_network_row;
 use crate::features::NyaTermApp;
 use crate::models::NetworkTab;
-use nyaterm_core::{ProxyConfig, ProxyGroup, truncate_preview};
+use zzclawterm_core::{ProxyConfig, ProxyGroup, truncate_preview};
 
 #[derive(Debug, Clone)]
 pub(in crate::features::pages::tunnels) struct ProxySection {
@@ -87,7 +87,7 @@ pub(in crate::features::pages::tunnels) fn proxy_section(
                 .border_color(rgb(palette.border))
                 .px_2()
                 .py_2()
-                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .text_color(rgb(palette.text_muted))
                 .child(t!("network.groupEmpty")),
         );
@@ -166,7 +166,7 @@ pub(in crate::features::pages::tunnels) fn proxy_section(
                             div()
                                 .rounded_full()
                                 .px_1()
-                                .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                                .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                                 .text_color(rgb(palette.text_muted))
                                 .bg(rgba((palette.text_muted << 8) | 0x1f))
                                 .child(item_count.to_string()),

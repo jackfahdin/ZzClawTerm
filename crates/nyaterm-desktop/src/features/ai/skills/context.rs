@@ -1,11 +1,11 @@
 use super::{AiSkillsState, files};
 use crate::features::{NyaTermApp, runtime_jobs::await_blocking_job};
 use gpui::Context;
-use nyaterm_core::ai::{
+use zzclawterm_core::ai::{
     AiAgentKind,
     skills::{NoteReferences, SkillContext, invocation},
 };
-use nyaterm_store::StoreDomain;
+use zzclawterm_store::StoreDomain;
 use rust_i18n::t;
 
 impl AiSkillsState {
@@ -42,7 +42,7 @@ impl NyaTermApp {
         if notes.is_empty() && !auto {
             return false;
         }
-        if self.ai.chat_agent_kind() != AiAgentKind::Nyaterm {
+        if self.ai.chat_agent_kind() != AiAgentKind::ZzClawTerm {
             self.ai
                 .reject_chat_start(t!("skills.nativeNotes").to_string(), true);
             self.defer_ai_panel_snapshot_flush(cx);
@@ -69,7 +69,7 @@ impl NyaTermApp {
             let catalog =
                 auto.then(|| files::scan(&root).map(|(docs, _)| docs).unwrap_or_default());
             let mut values = vec![];
-            let mut remaining = limit.min(nyaterm_core::ai::attachments::MAX_TEXT_BYTES);
+            let mut remaining = limit.min(zzclawterm_core::ai::attachments::MAX_TEXT_BYTES);
             for id in ids {
                 let doc = store
                     .request_fn(StoreDomain::Notes, move |db| db.get_note(&id))
@@ -94,7 +94,7 @@ impl NyaTermApp {
                     || app.ai.chat_session_id() != session
                     || scope.load(std::sync::atomic::Ordering::Acquire) != epoch
                     || app.ai.chat_run_mode() != mode
-                    || app.ai.chat_agent_kind() != AiAgentKind::Nyaterm
+                    || app.ai.chat_agent_kind() != AiAgentKind::ZzClawTerm
                     || app.ai_selected_model_id() != model
                     || app.ai.chat_request_prompt() != prompt
                     || app.ai.note_refs() != notes

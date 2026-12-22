@@ -4,9 +4,9 @@ use gpui::{
     AnyElement, App, ClickEvent, Context, FontWeight, IntoElement, KeyDownEvent, SharedString,
     Window, div, prelude::*, px, rgb, rgba,
 };
-use nyaterm_core::truncate_preview;
-use nyaterm_ui::tab_close::NyaTabCloseButton;
-use nyaterm_ui::{NyaScrollable, NyaTooltip};
+use zzclawterm_core::truncate_preview;
+use zzclawterm_ui::tab_close::NyaTabCloseButton;
+use zzclawterm_ui::{NyaScrollable, NyaTooltip};
 
 use crate::features::NyaTermApp;
 use crate::models::TransferExternalSyncPromptState;
@@ -177,7 +177,7 @@ impl NyaTermApp {
                             .gap_2()
                             .child(
                                 div()
-                                    .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+                                    .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                                     .text_color(rgb(palette.text))
                                     .child(prompt_label),
                             )

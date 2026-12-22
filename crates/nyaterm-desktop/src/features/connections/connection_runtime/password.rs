@@ -1,5 +1,5 @@
 use gpui::{Context, Window};
-use nyaterm_store::{StorageError, StoreDomain, store_request};
+use zzclawterm_store::{StorageError, StoreDomain, store_request};
 
 use crate::features::NyaTermApp;
 use crate::models::{ConnectionEditorField, ConnectionPasswordEdit, SecurityUnlockAction};

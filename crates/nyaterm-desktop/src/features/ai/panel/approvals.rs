@@ -8,7 +8,7 @@ impl AiPanel {
     pub(super) fn acp_approval_card(
         &self,
         snapshot: &AiPanelSnapshot,
-        view: &nyaterm_core::ai::external_agents::AcpPermissionView,
+        view: &zzclawterm_core::ai::external_agents::AcpPermissionView,
         cx: &mut Context<Self>,
     ) -> impl IntoElement {
         let owner = cx.weak_entity();
@@ -28,7 +28,7 @@ impl AiPanel {
                 });
             });
         });
-        nyaterm_ai_gpui::approvals::acp_approval_card(
+        zzclawterm_ai_gpui::approvals::acp_approval_card(
             snapshot.chrome.palette,
             snapshot.agent_label.clone(),
             view.clone(),
@@ -81,9 +81,9 @@ impl AiPanel {
                 });
             });
         });
-        nyaterm_ai_gpui::approvals::native_approval_card(
+        zzclawterm_ai_gpui::approvals::native_approval_card(
             snapshot.chrome.palette,
-            nyaterm_ai_gpui::approvals::ApprovalView {
+            zzclawterm_ai_gpui::approvals::ApprovalView {
                 request_id: request.request_id.clone(),
                 capability: request.capability.clone(),
                 risk_level: request.risk_level.clone(),

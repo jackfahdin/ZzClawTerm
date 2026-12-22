@@ -1,5 +1,5 @@
-use nyaterm_plugin_api::protocol::{HostRequest, PanelElement, SessionHandle, TaskEvent};
-use nyaterm_plugin_api::{
+use zzclawterm_plugin_api::protocol::{HostRequest, PanelElement, SessionHandle, TaskEvent};
+use zzclawterm_plugin_api::{
     ActionInput, ActionResult, ErrorKind, Identity, Plugin, PluginError, Value, host,
 };
 
@@ -290,4 +290,4 @@ impl Plugin for RemoteTools {
     }
 }
 
-nyaterm_plugin_api::register_plugin!(RemoteTools);
+zzclawterm_plugin_api::register_plugin!(RemoteTools);

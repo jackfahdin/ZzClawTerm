@@ -3,8 +3,8 @@ use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
 use gpui::TestAppContext;
-use nyaterm_core::SavedConnection;
-use nyaterm_transport::network_route::{NetworkRoute, NetworkRouteConfig};
+use zzclawterm_core::SavedConnection;
+use zzclawterm_transport::network_route::{NetworkRoute, NetworkRouteConfig};
 
 use crate::blocking_jobs::BlockingJobScheduler;
 use crate::features::session::SavedConnectionStartOptions;
@@ -22,7 +22,7 @@ fn saved(protocol: &str) -> SavedConnection {
 
 #[test]
 fn repeated_saved_ssh_opens_create_independent_tabs_before_workers_finish() {
-    let root = TestConfigDir::new("nyaterm-concurrent-saved-ssh");
+    let root = TestConfigDir::new("zzclawterm-concurrent-saved-ssh");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
@@ -46,7 +46,7 @@ fn repeated_saved_ssh_opens_create_independent_tabs_before_workers_finish() {
 
 #[test]
 fn cancelled_saved_password_load_cannot_resurrect_a_tab_or_end_its_sibling() {
-    let root = TestConfigDir::new("nyaterm-cancel-saved-password");
+    let root = TestConfigDir::new("zzclawterm-cancel-saved-password");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
@@ -95,7 +95,7 @@ fn cancelled_saved_password_load_cannot_resurrect_a_tab_or_end_its_sibling() {
 #[test]
 fn same_saved_remote_desktop_hands_each_route_to_its_own_tab_without_stealing_selection() {
     for protocol in ["rdp", "vnc"] {
-        let root = TestConfigDir::new("nyaterm-concurrent-remote-routes");
+        let root = TestConfigDir::new("zzclawterm-concurrent-remote-routes");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
@@ -175,7 +175,7 @@ fn same_saved_remote_desktop_hands_each_route_to_its_own_tab_without_stealing_se
 
 #[test]
 fn cancelled_route_preparation_drops_a_late_route_without_creating_a_runtime() {
-    let root = TestConfigDir::new("nyaterm-cancel-late-route");
+    let root = TestConfigDir::new("zzclawterm-cancel-late-route");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
@@ -206,7 +206,7 @@ fn cancelled_route_preparation_drops_a_late_route_without_creating_a_runtime() {
 #[test]
 fn background_remote_handoff_keeps_selected_settings_without_an_active_terminal() {
     for protocol in ["rdp", "vnc"] {
-        let root = TestConfigDir::new("nyaterm-background-remote-settings");
+        let root = TestConfigDir::new("zzclawterm-background-remote-settings");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
@@ -252,7 +252,7 @@ fn queued_route_failure_keeps_its_tab_after_a_same_host_preparation_is_closed() 
         for _ in 0..2 {
             waiting.recv_timeout(Duration::from_secs(5)).unwrap();
         }
-        let root = TestConfigDir::new("nyaterm-queued-route-failure");
+        let root = TestConfigDir::new("zzclawterm-queued-route-failure");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let worker_releases = releases;

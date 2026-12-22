@@ -1,16 +1,16 @@
 use std::time::Duration;
 
 use gpui::Context;
-use nyaterm_core::network_cli_prompt::{
+use zzclawterm_core::network_cli_prompt::{
     resolve_ssh_execution_profile, ssh_allows_background_execution,
 };
-use nyaterm_core::sql_cli_prompt::resolve_sql_execution_profile;
-use nyaterm_core::{
+use zzclawterm_core::sql_cli_prompt::resolve_sql_execution_profile;
+use zzclawterm_core::{
     AgentApprovalOutcome, AiAction, AiChatRequest, AiCommandCard, AiExecutionProfile, AiMode,
     AppendAiAuditRequest, CommandObservation, build_observation_message, uuid,
 };
-use nyaterm_store::StoreDomain;
-use nyaterm_transport::SessionKind;
+use zzclawterm_store::StoreDomain;
+use zzclawterm_transport::SessionKind;
 
 use crate::features::{
     NyaTermApp, runtime_jobs::AiAgentLoopState, runtime_jobs::AiAgentStepStatus,
@@ -163,7 +163,7 @@ impl NyaTermApp {
         };
         self.ai.set_agent_loop(state);
         let (reply, result) = tokio::sync::oneshot::channel::<
-            Result<serde_json::Value, nyaterm_mcp_protocol::RpcError>,
+            Result<serde_json::Value, zzclawterm_mcp_protocol::RpcError>,
         >();
         let policy = TerminalExecutionPolicy {
             background: self.ai.run_settings().agent_background_execution_enabled,
@@ -181,7 +181,7 @@ impl NyaTermApp {
                     && let Some(state) = this.ai.take_agent_loop_for_session(&session_id) {
                     match result {
                         Ok(Ok(value)) if value["timedOut"] != true && value["sourceTruncated"] != true => {
-                            let value: nyaterm_mcp_protocol::TerminalExecuteResult = serde_json::from_value(value).expect("terminal execution result");
+                            let value: zzclawterm_mcp_protocol::TerminalExecuteResult = serde_json::from_value(value).expect("terminal execution result");
                             let observation = CommandObservation { output: value.output, exit_code: value.exit_code, duration_ms: value.duration_ms };
                             this.ai.record_agent_observation(state.step_index, &observation, observation_summary(&observation));
                             this.start_ai_agent_continuation(state, observation, cx);
@@ -291,7 +291,7 @@ impl NyaTermApp {
         self.session.metadata(session_id).is_some_and(|metadata| {
             matches!(&metadata.launch_config,
                 crate::models::SessionLaunchConfig::Ssh(config)
-                if config.profile == nyaterm_transport::SshSessionProfile::NetworkDevice)
+                if config.profile == zzclawterm_transport::SshSessionProfile::NetworkDevice)
         })
     }
 
@@ -362,7 +362,7 @@ impl NyaTermApp {
         let target_contexts = targets
             .iter()
             .cloned()
-            .map(|target| nyaterm_core::AiTargetContext {
+            .map(|target| zzclawterm_core::AiTargetContext {
                 context: self.ai_terminal_context_for_session(Some(&target.terminal_session_id)),
                 target: Some(target),
             })
@@ -372,8 +372,8 @@ impl NyaTermApp {
             session_id: Some(state.ai_session_id.clone()),
             connection_id: owner_connection_id.clone(),
             terminal_session_id: Some(terminal_session_id.clone()),
-            owner_scope: nyaterm_core::AiSessionScope {
-                r#type: nyaterm_core::AiSessionScopeType::Terminal,
+            owner_scope: zzclawterm_core::AiSessionScope {
+                r#type: zzclawterm_core::AiSessionScopeType::Terminal,
                 target_id: owner_terminal_id.clone(),
                 connection_ids: owner_connection_id.into_iter().collect(),
                 label: owner_terminal_id
@@ -393,7 +393,7 @@ impl NyaTermApp {
             action: AiAction::GenerateCommand,
             user_input: observation_message,
             context,
-            options: nyaterm_core::AiRequestOptions {
+            options: zzclawterm_core::AiRequestOptions {
                 language: self.ai.agent_task_language().to_string(),
                 history_turns: state.max_steps.saturating_mul(2).saturating_add(2),
                 agent_json_protocol: self.ai.agent_uses_json_protocol(),
@@ -430,7 +430,7 @@ impl NyaTermApp {
     }
 
     fn reject_ai_agent_command_card_value(&mut self, card: AiCommandCard, cx: &mut Context<Self>) {
-        if !nyaterm_core::ai::agent::is_agent_command_card(&card)
+        if !zzclawterm_core::ai::agent::is_agent_command_card(&card)
             || !self.ai.current_agent_command_card(&card.id)
             || !self
                 .ai
@@ -492,7 +492,7 @@ impl NyaTermApp {
         };
         self.start_ai_agent_continuation_with_message(
             state,
-            nyaterm_core::ai::build_agent_rejection_message(
+            zzclawterm_core::ai::build_agent_rejection_message(
                 &card.command,
                 self.ai.agent_task_language(),
             ),

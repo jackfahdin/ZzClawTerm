@@ -10,7 +10,7 @@ use gpui::{
     AppContext as _, Entity, IntoElement, Modifiers, ParentElement as _, Render, Styled as _,
     TestAppContext, VisualTestContext, div, prelude::FluentBuilder as _, px,
 };
-use nyaterm_core::{AppRuntime, RuntimeMode};
+use zzclawterm_core::{AppRuntime, RuntimeMode};
 use std::path::Path;
 
 fn app(cx: &mut TestAppContext, root: &Path) -> Entity<NyaTermApp> {
@@ -31,7 +31,7 @@ fn app(cx: &mut TestAppContext, root: &Path) -> Entity<NyaTermApp> {
 
 #[test]
 fn agent_executable_picker_updates_draft_and_input_and_ignores_cancelled_or_stale_choices() {
-    let dir = TestConfigDir::new("nyaterm-agent-path-picker");
+    let dir = TestConfigDir::new("zzclawterm-agent-path-picker");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx, dir.path());
@@ -52,7 +52,7 @@ fn agent_executable_picker_updates_draft_and_input_and_ignores_cancelled_or_stal
         cx.run_until_parked();
         cx.update_entity(&app, |app, cx| {
             let pending = app.ai.pending_settings();
-            let profile = nyaterm_core::ai::external_agents::profiles(&pending)
+            let profile = zzclawterm_core::ai::external_agents::profiles(&pending)
                 .iter()
                 .find(|profile| profile.id == "builtin-codex")
                 .unwrap();
@@ -156,7 +156,7 @@ impl Render for McpSetupHost {
         let body = self.panel.update(cx, |panel, cx| {
             panel.content_width = self.width;
             panel.ai.agent_management.mcp_helper_path = Some(std::path::PathBuf::from(
-                "/a long directory/with Unicode 猫/nyaterm-mcp",
+                "/a long directory/with Unicode 猫/zzclawterm-mcp",
             ));
             panel.ai.mcp_activity.open = true;
             div()
@@ -173,7 +173,7 @@ impl Render for McpSetupHost {
 
 #[test]
 fn mcp_setup_and_activity_controls_fit_narrow_settings_panes() {
-    let dir = TestConfigDir::new("nyaterm-mcp-setup-layout");
+    let dir = TestConfigDir::new("zzclawterm-mcp-setup-layout");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx, dir.path());
@@ -221,7 +221,7 @@ fn mcp_setup_and_activity_controls_fit_narrow_settings_panes() {
 fn translation_settings_fit_narrow_panes_and_only_render_the_expanded_editor() {
     use crate::models::TranslateInputField;
 
-    let dir = TestConfigDir::new("nyaterm-translation-settings-layout");
+    let dir = TestConfigDir::new("zzclawterm-translation-settings-layout");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx, dir.path());
@@ -346,7 +346,7 @@ fn translation_settings_fit_narrow_panes_and_only_render_the_expanded_editor() {
 
 #[test]
 fn agent_cards_keep_switches_independent_and_restore_focus_when_collapsing_inputs() {
-    let dir = TestConfigDir::new("nyaterm-agent-card-interactions");
+    let dir = TestConfigDir::new("zzclawterm-agent-card-interactions");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx, dir.path());
@@ -436,7 +436,7 @@ fn agent_cards_keep_switches_independent_and_restore_focus_when_collapsing_input
 
 #[test]
 fn ai_settings_grids_follow_body_width_in_a_large_window() {
-    let dir = TestConfigDir::new("nyaterm-settings-grid-width");
+    let dir = TestConfigDir::new("zzclawterm-settings-grid-width");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx, dir.path());
@@ -444,7 +444,7 @@ fn ai_settings_grids_follow_body_width_in_a_large_window() {
         app.sync_component_theme(cx);
         app.open_page(NavItem::Settings, cx);
         for _ in 0..3 {
-            app.add_ai_provider_preset(nyaterm_core::AiProviderKind::OpenaiCompatible, cx);
+            app.add_ai_provider_preset(zzclawterm_core::AiProviderKind::OpenaiCompatible, cx);
         }
         app.focus_settings_tab(SettingsTab::AiModels, cx);
         app.flush_settings_panel_snapshots(cx);
@@ -540,7 +540,7 @@ impl Render for ResizablePanelHost {
 
 #[test]
 fn cached_settings_responds_to_pane_resize_without_window_resize() {
-    let dir = TestConfigDir::new("nyaterm-settings-pane-resize");
+    let dir = TestConfigDir::new("zzclawterm-settings-pane-resize");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx, dir.path());
@@ -656,7 +656,7 @@ fn click_footer(app: &Entity<NyaTermApp>, vcx: &mut VisualTestContext, selector:
 
 #[test]
 fn settings_footer_wraps_validation_and_keeps_actions_inside_narrow_panes() {
-    let dir = TestConfigDir::new("nyaterm-settings-footer-layout");
+    let dir = TestConfigDir::new("zzclawterm-settings-footer-layout");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx, dir.path());
@@ -733,13 +733,13 @@ fn settings_footer_wraps_validation_and_keeps_actions_inside_narrow_panes() {
 #[test]
 fn terminal_spacing_controls_resize_the_grid_and_cancel_restores_both_dimensions() {
     use crate::features::settings::spacing::TerminalSpacing;
-    use nyaterm_ui::{NyaNumberInputEvent, NyaSliderEvent, NyaSliderValue};
+    use zzclawterm_ui::{NyaNumberInputEvent, NyaSliderEvent, NyaSliderValue};
 
-    let dir = TestConfigDir::new("nyaterm-terminal-spacing");
+    let dir = TestConfigDir::new("zzclawterm-terminal-spacing");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx, dir.path());
-    cx.update(nyaterm_ui::init_components);
+    cx.update(zzclawterm_ui::init_components);
     let (panel, initial) = app.update(&mut cx, |app, cx| {
         app.sync_component_theme(cx);
         app.open_page(NavItem::Settings, cx);
@@ -776,14 +776,14 @@ fn terminal_spacing_controls_resize_the_grid_and_cancel_restores_both_dimensions
 #[test]
 fn dragging_font_handles_reorders_only_the_target_stack_and_saves_on_apply() {
     use gpui::{MouseButton, point};
-    use nyaterm_store::StoreDomain;
+    use zzclawterm_store::StoreDomain;
     use std::time::Duration;
 
-    let dir = TestConfigDir::new("nyaterm-font-reorder");
+    let dir = TestConfigDir::new("zzclawterm-font-reorder");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx, dir.path());
-    cx.update(nyaterm_ui::init_components);
+    cx.update(zzclawterm_ui::init_components);
     app.update(&mut cx, |app, cx| {
         app.sync_component_theme(cx);
         app.open_page(NavItem::Settings, cx);
@@ -942,8 +942,8 @@ fn dragging_font_handles_reorders_only_the_target_stack_and_saves_on_apply() {
 
 #[test]
 fn icon_color_cards_update_the_appearance_draft() {
-    use nyaterm_core::themes::appearance::AppIconColor;
-    let dir = TestConfigDir::new("nyaterm-icon-cards");
+    use zzclawterm_core::themes::appearance::AppIconColor;
+    let dir = TestConfigDir::new("zzclawterm-icon-cards");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, vcx) = hosted(&mut cx, dir.path());
@@ -973,7 +973,7 @@ fn icon_color_cards_update_the_appearance_draft() {
 
 #[test]
 fn system_theme_mode_controls_update_cached_settings_and_can_return_to_manual() {
-    use nyaterm_core::themes::appearance::{SystemAppearance, ThemeMode};
+    use zzclawterm_core::themes::appearance::{SystemAppearance, ThemeMode};
     fn choose_mode(app: &Entity<NyaTermApp>, vcx: &mut VisualTestContext, system: bool) {
         for _ in 0..3 {
             draw(app, vcx);
@@ -990,7 +990,7 @@ fn system_theme_mode_controls_update_cached_settings_and_can_return_to_manual() 
                     .unwrap()
             });
             select.update(vcx, |_, cx| {
-                cx.emit(nyaterm_ui::NyaSelectEvent::Changed(Some(
+                cx.emit(zzclawterm_ui::NyaSelectEvent::Changed(Some(
                     if system { "system" } else { "manual" }.into(),
                 )))
             });
@@ -1002,7 +1002,7 @@ fn system_theme_mode_controls_update_cached_settings_and_can_return_to_manual() 
         }
         draw(app, vcx);
     }
-    let dir = TestConfigDir::new("nyaterm-system-theme-controls");
+    let dir = TestConfigDir::new("zzclawterm-system-theme-controls");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, vcx) = hosted(&mut cx, dir.path());
@@ -1033,7 +1033,7 @@ fn system_theme_mode_controls_update_cached_settings_and_can_return_to_manual() 
 
 #[test]
 fn settings_segmented_choice_and_select_fallback_share_draft_and_cancel() {
-    let dir = TestConfigDir::new("nyaterm-settings-choice");
+    let dir = TestConfigDir::new("zzclawterm-settings-choice");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx, dir.path());
@@ -1101,7 +1101,7 @@ fn settings_segmented_choice_and_select_fallback_share_draft_and_cancel() {
     let panel = app.read_with(vcx, |app, _| app.settings_panel.clone());
     let select = panel.read_with(vcx, |panel, _| panel.selects.field(&id.into()).unwrap());
     select.update(vcx, |_, cx| {
-        cx.emit(nyaterm_ui::NyaSelectEvent::Changed(Some("none".into())))
+        cx.emit(zzclawterm_ui::NyaSelectEvent::Changed(Some("none".into())))
     });
     for _ in 0..3 {
         draw(&app, vcx);
@@ -1126,7 +1126,7 @@ fn settings_segmented_choice_and_select_fallback_share_draft_and_cancel() {
 
 #[test]
 fn enabled_cloud_sync_switch_can_be_clicked_without_a_master_password() {
-    let dir = TestConfigDir::new("nyaterm-settings-cloud-sync-recovery");
+    let dir = TestConfigDir::new("zzclawterm-settings-cloud-sync-recovery");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, vcx) = hosted(&mut cx, dir.path());
@@ -1157,7 +1157,7 @@ fn enabled_cloud_sync_switch_can_be_clicked_without_a_master_password() {
 
 #[test]
 fn invalid_draft_footer_buttons_report_validation_and_keep_settings_open() {
-    let dir = TestConfigDir::new("nyaterm-settings-footer-invalid");
+    let dir = TestConfigDir::new("zzclawterm-settings-footer-invalid");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, vcx) = hosted(&mut cx, dir.path());
@@ -1195,7 +1195,7 @@ fn invalid_draft_footer_buttons_report_validation_and_keep_settings_open() {
             );
             let saved = app
                 .store_blocking_client()
-                .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+                .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                     store.load_app_settings_summary()
                 })
                 .expect("read stored settings");
@@ -1237,7 +1237,7 @@ fn keyword_highlights_keep_all_rules_visible_and_disable_dependent_controls() {
     }
 
     for theme in ["github-dark", "github-light"] {
-        let dir = TestConfigDir::new("nyaterm-settings-keyword-highlights");
+        let dir = TestConfigDir::new("zzclawterm-settings-keyword-highlights");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app(&mut cx, dir.path());
@@ -1364,7 +1364,7 @@ fn keyword_pattern_box_exposes_the_three_matching_options() {
         }
     }
 
-    let dir = TestConfigDir::new("nyaterm-settings-keyword-match-options");
+    let dir = TestConfigDir::new("zzclawterm-settings-keyword-match-options");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx, dir.path());
@@ -1375,7 +1375,7 @@ fn keyword_pattern_box_exposes_the_three_matching_options() {
         app.sync_component_theme(cx);
         let mut config = app.settings.keyword_config().clone();
         config.enabled = true;
-        config.rules = vec![nyaterm_core::KeywordHighlightRule {
+        config.rules = vec![zzclawterm_core::KeywordHighlightRule {
             id: "rule-1".into(),
             name: "Errors".into(),
             patterns: vec!["ERROR".into()],
@@ -1432,7 +1432,7 @@ fn keyword_pattern_box_exposes_the_three_matching_options() {
 
 #[test]
 fn row_stripes_subswitch_follows_main_switch_and_keeps_its_preference() {
-    let dir = TestConfigDir::new("nyaterm-settings-row-stripes");
+    let dir = TestConfigDir::new("zzclawterm-settings-row-stripes");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, vcx) = hosted(&mut cx, dir.path());
@@ -1460,7 +1460,7 @@ fn row_stripes_subswitch_follows_main_switch_and_keeps_its_preference() {
 #[test]
 fn clean_footer_disables_apply_and_allows_confirm_even_with_a_validation_error() {
     for invalid_baseline in [false, true] {
-        let dir = TestConfigDir::new("nyaterm-settings-footer-clean");
+        let dir = TestConfigDir::new("zzclawterm-settings-footer-clean");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let (app, vcx) = hosted(&mut cx, dir.path());
@@ -1502,7 +1502,7 @@ fn clean_footer_disables_apply_and_allows_confirm_even_with_a_validation_error()
 #[test]
 fn theme_manager_can_render_browsing_editing_and_unsaved_navigation() {
     use crate::features::settings::theme_designer::ThemeIntent;
-    let dir = TestConfigDir::new("nyaterm-theme-manager-view");
+    let dir = TestConfigDir::new("zzclawterm-theme-manager-view");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx, dir.path());
@@ -1591,8 +1591,8 @@ fn assert_theme_manager_stays_side_by_side(app: &Entity<NyaTermApp>, vcx: &mut V
 
 #[test]
 fn window_material_and_content_opacity_reach_the_cached_settings_panel() {
-    use nyaterm_core::models::window_material::WindowMaterial;
-    let dir = TestConfigDir::new("nyaterm-settings-panel-background");
+    use zzclawterm_core::models::window_material::WindowMaterial;
+    let dir = TestConfigDir::new("zzclawterm-settings-panel-background");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx, dir.path());
@@ -1631,7 +1631,7 @@ fn window_material_and_content_opacity_reach_the_cached_settings_panel() {
 
 #[test]
 fn panel_lease_callback_does_not_double_lease() {
-    let test_dir = TestConfigDir::new("nyaterm-settings-panel");
+    let test_dir = TestConfigDir::new("zzclawterm-settings-panel");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx, test_dir.path());
@@ -1694,8 +1694,8 @@ fn panel_lease_callback_does_not_double_lease() {
 
 #[test]
 fn startup_settings_render_long_lists_and_publish_reordered_selections() {
-    use nyaterm_core::models::startup::StartupMode;
-    let root = TestConfigDir::new("nyaterm-startup-settings-view");
+    use zzclawterm_core::models::startup::StartupMode;
+    let root = TestConfigDir::new("zzclawterm-startup-settings-view");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, vcx) = hosted(&mut cx, root.path());
@@ -1745,7 +1745,7 @@ fn startup_settings_render_long_lists_and_publish_reordered_selections() {
 
 #[test]
 fn repeated_refresh_requests_coalesce_and_clear_for_next_cycle() {
-    let test_dir = TestConfigDir::new("nyaterm-settings-panel");
+    let test_dir = TestConfigDir::new("zzclawterm-settings-panel");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, vcx) = hosted(&mut cx, test_dir.path());
@@ -1782,7 +1782,7 @@ fn repeated_refresh_requests_coalesce_and_clear_for_next_cycle() {
 
 #[test]
 fn unrelated_app_notify_does_not_repaint_cached_settings_panel() {
-    let test_dir = TestConfigDir::new("nyaterm-settings-panel");
+    let test_dir = TestConfigDir::new("zzclawterm-settings-panel");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, vcx) = hosted(&mut cx, test_dir.path());
@@ -1805,7 +1805,7 @@ fn unrelated_app_notify_does_not_repaint_cached_settings_panel() {
 
 #[test]
 fn keyword_swatches_follow_independent_terminal_themes_in_the_cached_panel() {
-    let dir = TestConfigDir::new("nyaterm-settings-keyword-palette");
+    let dir = TestConfigDir::new("zzclawterm-settings-keyword-palette");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, vcx) = hosted(&mut cx, dir.path());
@@ -1835,7 +1835,7 @@ fn keyword_swatches_follow_independent_terminal_themes_in_the_cached_panel() {
             let snapshot = panel.snapshot().expect("published settings snapshot");
             assert_eq!(
                 snapshot.chrome.palette.terminal_ansi,
-                nyaterm_ui::theme_palette("github-dark").terminal_ansi
+                zzclawterm_ui::theme_palette("github-dark").terminal_ansi
             );
             assert_eq!(
                 snapshot.settings.terminal_ansi,
@@ -1859,7 +1859,7 @@ fn keyword_swatches_follow_independent_terminal_themes_in_the_cached_panel() {
 
 #[test]
 fn inactive_cloud_sync_state_does_not_rebuild_settings_snapshot() {
-    let test_dir = TestConfigDir::new("nyaterm-settings-panel");
+    let test_dir = TestConfigDir::new("zzclawterm-settings-panel");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, vcx) = hosted(&mut cx, test_dir.path());
@@ -1961,7 +1961,7 @@ fn drawn_text_inputs(app: &Entity<NyaTermApp>, vcx: &mut VisualTestContext, ids:
 #[test]
 #[ignore = "this fixture never parks once a tab with a registry input is active; cause unknown"]
 fn every_settings_surface_draws_only_inputs_it_built() {
-    let test_dir = TestConfigDir::new("nyaterm-settings-panel");
+    let test_dir = TestConfigDir::new("zzclawterm-settings-panel");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, vcx) = hosted(&mut cx, test_dir.path());
@@ -2009,7 +2009,7 @@ fn every_settings_surface_draws_only_inputs_it_built() {
     // A freshly added provider credential draws three fields.
     activate(&app, vcx, SettingsTab::AiModels);
     from_panel(&app, vcx, |app, _, cx| {
-        app.add_ai_provider_preset(nyaterm_core::AiProviderKind::OpenaiCompatible, cx)
+        app.add_ai_provider_preset(zzclawterm_core::AiProviderKind::OpenaiCompatible, cx)
     });
     let credential_id = vcx.update(|_, cx| {
         app.read(cx)
@@ -2067,9 +2067,9 @@ fn every_settings_surface_draws_only_inputs_it_built() {
 #[test]
 fn settings_action_menus_support_keyboard_selection_and_cancel_restores_the_draft() {
     use crate::models::ConnectionKindTab;
-    use nyaterm_core::ai::external_agents::profiles;
+    use zzclawterm_core::ai::external_agents::profiles;
 
-    let dir = TestConfigDir::new("nyaterm-settings-action-menus");
+    let dir = TestConfigDir::new("zzclawterm-settings-action-menus");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx, dir.path());
@@ -2136,7 +2136,7 @@ fn settings_action_menus_support_keyboard_selection_and_cancel_restores_the_draf
 
 #[test]
 fn cloud_provider_fields_fill_their_columns_and_stack_in_narrow_panes() {
-    let dir = TestConfigDir::new("nyaterm-cloud-settings-columns");
+    let dir = TestConfigDir::new("zzclawterm-cloud-settings-columns");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx, dir.path());
@@ -2193,9 +2193,9 @@ impl Render for WorkspaceLayoutHost {
 
 #[test]
 fn workspace_layout_cards_switch_immediately_and_paint_one_selection_in_both_themes() {
-    use nyaterm_core::models::workspace_layout::BaseLayoutMode;
+    use zzclawterm_core::models::workspace_layout::BaseLayoutMode;
 
-    let dir = TestConfigDir::new("nyaterm-layout-card-selection");
+    let dir = TestConfigDir::new("zzclawterm-layout-card-selection");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx, dir.path());
@@ -2318,7 +2318,7 @@ fn workspace_layout_cards_switch_immediately_and_paint_one_selection_in_both_the
 
 #[test]
 fn ai_rules_disclosure_keeps_input_drafts_and_keyboard_focus_and_fits_narrow_panes() {
-    let dir = TestConfigDir::new("nyaterm-ai-rules-disclosure");
+    let dir = TestConfigDir::new("zzclawterm-ai-rules-disclosure");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx, dir.path());
@@ -2471,7 +2471,7 @@ fn ai_rules_disclosure_keeps_input_drafts_and_keyboard_focus_and_fits_narrow_pan
 fn ai_rule_drafts_apply_while_collapsed_and_cancel_restores_the_applied_values() {
     use std::time::{Duration, Instant};
 
-    let dir = TestConfigDir::new("nyaterm-ai-rules-apply");
+    let dir = TestConfigDir::new("zzclawterm-ai-rules-apply");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx, dir.path());

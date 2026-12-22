@@ -115,7 +115,7 @@ where
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .worker_threads(2)
         .enable_all()
-        .thread_name("nyaterm-ssh-exec")
+        .thread_name("zzclawterm-ssh-exec")
         .build()
         .map_err(|error| anyhow::anyhow!("failed to start SSH exec runtime: {error}"))?;
     runtime.block_on(operation)
@@ -170,7 +170,7 @@ pub fn run_ssh_command_with_input(
     config: SshSessionConfig,
     multiplex: Option<SshMultiplexHandle>,
     command: String,
-    input: Option<nyaterm_core::SecretString>,
+    input: Option<zzclawterm_core::SecretString>,
     timeout: Duration,
 ) -> anyhow::Result<RemoteCommandOutput> {
     config.ensure_shell_available()?;

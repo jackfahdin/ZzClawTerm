@@ -9,8 +9,8 @@ use crate::test_support::{TestAppCleanup, TestConfigDir};
 use gpui::{
     Context, Entity, IntoElement, Modifiers, Render, TestAppContext, Window, div, prelude::*, px,
 };
-use nyaterm_core::terminal::editing::EditPhase;
-use nyaterm_transport::{SessionManager, TelnetSessionConfig};
+use zzclawterm_core::terminal::editing::EditPhase;
+use zzclawterm_transport::{SessionManager, TelnetSessionConfig};
 use std::io::Read;
 use std::net::{TcpListener, TcpStream};
 use std::sync::Arc;
@@ -61,7 +61,7 @@ struct Fixture {
 }
 impl Fixture {
     fn new() -> Self {
-        let dir = TestConfigDir::new("nyaterm-note-run-input");
+        let dir = TestConfigDir::new("zzclawterm-note-run-input");
         let mut cx = TestAppContext::single();
         let cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "fixture");
@@ -201,7 +201,7 @@ fn clicking_terminal_beside_note_restores_manual_input_for_the_same_session() {
         WorkspaceSplitDirection::Vertical,
     ] {
         let mut f = Fixture::new();
-        f.cx.update(nyaterm_ui::init_components);
+        f.cx.update(zzclawterm_ui::init_components);
         let note_key = WorkspaceTabId::Note("note".into()).layout_key();
         f.app.update(&mut f.cx, |app, cx| {
             app.sync_component_theme(cx);

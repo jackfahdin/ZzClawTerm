@@ -5,7 +5,7 @@ use super::{
 use crate::file_browser::FileBrowserService;
 use crate::sftp::{RemoteFilePath, SftpTransferControl};
 use crate::sftp_transfer_types::{SftpDuplicatePolicy, SftpPathTransferOptions};
-use nyaterm_core::test_support::TestTempDir;
+use zzclawterm_core::test_support::TestTempDir;
 use std::fs;
 
 fn run(
@@ -48,7 +48,7 @@ fn fixture(label: &str) -> TestTempDir {
 #[test]
 fn move_conflict_keeps_both_originals_and_never_merges_directories() {
     for directory in [false, true] {
-        let root = fixture("nyaterm-file-manager-conflict");
+        let root = fixture("zzclawterm-file-manager-conflict");
         if directory {
             fs::create_dir(root.join("source/item")).unwrap();
             fs::create_dir(root.join("target/item")).unwrap();
@@ -81,7 +81,7 @@ fn move_conflict_keeps_both_originals_and_never_merges_directories() {
 
 #[test]
 fn unicode_directory_copy_then_move_uses_frozen_objects() {
-    let root = fixture("nyaterm-file-manager-unicode");
+    let root = fixture("zzclawterm-file-manager-unicode");
     fs::create_dir(root.join("source/目录")).unwrap();
     fs::write(root.join("source/目录/文件.txt"), b"payload").unwrap();
     run(
@@ -113,7 +113,7 @@ fn unicode_directory_copy_then_move_uses_frozen_objects() {
 
 #[test]
 fn cancellation_before_move_keeps_source_and_creates_nothing() {
-    let root = fixture("nyaterm-file-manager-cancel");
+    let root = fixture("zzclawterm-file-manager-cancel");
     fs::write(root.join("source/item"), b"keep").unwrap();
     let control = SftpTransferControl::new();
     control.cancel();
@@ -124,7 +124,7 @@ fn cancellation_before_move_keeps_source_and_creates_nothing() {
 
 #[test]
 fn cancelled_delete_keeps_file_and_a_fresh_retry_deletes_it() {
-    let root = fixture("nyaterm-file-manager-delete-retry");
+    let root = fixture("zzclawterm-file-manager-delete-retry");
     let path = root.join("source/item");
     fs::write(&path, b"keep until retry").unwrap();
     let request = FileOperationRequest::Mutation {
@@ -162,7 +162,7 @@ fn cancelled_delete_keeps_file_and_a_fresh_retry_deletes_it() {
 
 #[test]
 fn frozen_mutation_does_not_follow_selection_and_create_never_truncates() {
-    let root = fixture("nyaterm-file-manager-mutation");
+    let root = fixture("zzclawterm-file-manager-mutation");
     let service = FileBrowserService::local();
     let directory = RemoteFilePath::new(root.join("source").to_string_lossy());
     let request = FileOperationRequest::Mutation {
@@ -196,7 +196,7 @@ fn frozen_mutation_does_not_follow_selection_and_create_never_truncates() {
 
 #[test]
 fn recursive_destination_is_rejected_before_any_copy() {
-    let root = fixture("nyaterm-file-manager-recursive");
+    let root = fixture("zzclawterm-file-manager-recursive");
     fs::create_dir_all(root.join("source/item/child")).unwrap();
     let service = FileBrowserService::local();
     let entry = service
@@ -227,7 +227,7 @@ fn verified_move_keeps_source_if_it_changes_during_copy() {
         Arc,
         atomic::{AtomicBool, Ordering},
     };
-    let root = fixture("nyaterm-file-manager-source-change");
+    let root = fixture("zzclawterm-file-manager-source-change");
     fs::write(root.join("source/item"), vec![7; 512 * 1024]).unwrap();
     // macOS temp paths can pass through /var -> /private/var. Resolve that
     // alias so the move's symlink-ancestor guard lets this test reach the copy.
@@ -303,11 +303,11 @@ fn file_error_is_not_found_matches_typed_backend_errors() {
             false,
         ),
         (
-            anyhow::anyhow!(nyaterm_android::error::AdbError::FileMissing),
+            anyhow::anyhow!(zzclawterm_android::error::AdbError::FileMissing),
             true,
         ),
         (
-            anyhow::anyhow!(nyaterm_android::mtp::ErrorCode::NotFound),
+            anyhow::anyhow!(zzclawterm_android::mtp::ErrorCode::NotFound),
             true,
         ),
         (anyhow::anyhow!(crate::ftp::FtpError::NotFound), true),
@@ -342,7 +342,7 @@ fn file_error_is_not_found_does_not_override_typed_failures_with_message_text() 
             message,
         )),
         anyhow::anyhow!(crate::ftp::FtpError::Protocol(message.into())),
-        anyhow::anyhow!(nyaterm_android::error::AdbError::Protocol(message)),
+        anyhow::anyhow!(zzclawterm_android::error::AdbError::Protocol(message)),
     ] {
         assert!(!file_error_is_not_found(&error), "{error:#}");
         let wrapped = error.context("destination probe failed");
@@ -355,7 +355,7 @@ fn file_error_is_not_found_preserves_a_typed_outer_failure() {
     use super::file_error_is_not_found;
 
     // A missing I/O resource does not establish that the Android target is absent.
-    let error = anyhow::anyhow!(nyaterm_android::error::AdbError::Io(std::io::Error::from(
+    let error = anyhow::anyhow!(zzclawterm_android::error::AdbError::Io(std::io::Error::from(
         std::io::ErrorKind::NotFound
     )))
     .context("destination probe failed");

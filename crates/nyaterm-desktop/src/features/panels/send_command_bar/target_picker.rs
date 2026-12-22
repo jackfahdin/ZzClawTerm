@@ -1,5 +1,5 @@
 use gpui::{Context, FontWeight, IntoElement, KeyDownEvent, div, prelude::*, px, rgb, rgba};
-use nyaterm_ui::{
+use zzclawterm_ui::{
     NyaButton, NyaButtonVariant, NyaCheckbox, NyaPopover, NyaPopoverAlign, NyaPopoverPlacement,
     NyaScrollable, NyaTooltip,
 };
@@ -81,7 +81,7 @@ impl NyaTermApp {
             let mut button = NyaButton::new(format!("send-command.target-mode-{index}"), name)
                 .variant(NyaButtonVariant::Ghost)
                 .height(px(metrics.table_row_height()))
-                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .full_width()
                 .label_left()
                 .selected(is_active)
@@ -95,7 +95,7 @@ impl NyaTermApp {
                     window.focus(this.send_command.target_trigger_focus(), cx);
                 }));
             if is_active {
-                button = button.content(nyaterm_ui::icons::mono_icon(
+                button = button.content(zzclawterm_ui::icons::mono_icon(
                     "icons/check.svg",
                     rgb(palette.primary).into(),
                     14.,
@@ -140,7 +140,7 @@ impl NyaTermApp {
                         .child(
                             div()
                                 .truncate()
-                                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                 .font_weight(FontWeight(600.))
                                 .text_color(rgb(palette.text_muted))
                                 .child(t!("serialSend.chooseSessions")),
@@ -152,7 +152,7 @@ impl NyaTermApp {
                                     .px_1p5()
                                     .rounded(px(99.))
                                     .bg(rgb(palette.surface))
-                                    .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                                    .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                                     .font_weight(FontWeight(600.))
                                     .text_color(rgb(palette.primary))
                                     .child(selected_count.to_string()),
@@ -241,7 +241,7 @@ impl NyaTermApp {
             list = list.child(
                 div()
                     .px_2()
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .child(t!("serialSend.noTarget")),
             );
         }
@@ -358,14 +358,14 @@ impl NyaTermApp {
                         .px_1p5()
                         .rounded(px(99.))
                         .bg(rgba((palette.warning << 8) | 0x24))
-                        .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                         .line_height(gpui::rems(0.875))
                         .font_weight(FontWeight(600.))
                         .text_color(rgb(palette.warning))
                         .child(format!("×{}", state.target_count)),
                 )
             })
-            .child(nyaterm_ui::icons::mono_icon(
+            .child(zzclawterm_ui::icons::mono_icon(
                 "icons/chevron-down.svg",
                 rgb(if broadcast_active {
                     palette.warning

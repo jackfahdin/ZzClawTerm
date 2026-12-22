@@ -888,7 +888,7 @@ async fn authenticate_password(
 fn request_password_change(
     auth: &AuthSession<'_>,
     round: u32,
-) -> anyhow::Result<nyaterm_core::SecretString> {
+) -> anyhow::Result<zzclawterm_core::SecretString> {
     let config = auth.config;
     config.attempt.check().map_err(anyhow::Error::msg)?;
     let Some(provider) = &config.credential_provider else {

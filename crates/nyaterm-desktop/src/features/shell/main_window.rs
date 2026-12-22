@@ -51,7 +51,7 @@ impl NyaTermApp {
 #[cfg(test)]
 mod tests {
     use gpui::{AnyWindowHandle, AppContext as _, Entity, TestAppContext, VisualTestContext};
-    use nyaterm_core::test_support::TestTempDir;
+    use zzclawterm_core::test_support::TestTempDir;
 
     use crate::features::NyaTermApp;
     use crate::features::test_support::app_with_visible_local_session;
@@ -60,7 +60,7 @@ mod tests {
         let app = app.clone();
         let handle = cx.add_window(move |window, cx| {
             let host = cx.new(|_| ReadsApp(app));
-            nyaterm_ui::nya_root(host, window, cx)
+            zzclawterm_ui::nya_root(host, window, cx)
         });
         VisualTestContext::from_window(handle.into(), cx).update(|window, cx| {
             let _ = window.draw(cx);
@@ -74,7 +74,7 @@ mod tests {
     fn main_window_updates_survive_a_child_window_rendering_app_state() {
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
-        let root = TestTempDir::new("nyaterm-main-window-update");
+        let root = TestTempDir::new("zzclawterm-main-window-update");
         let app = app_with_visible_local_session(&mut cx, root.path(), "local");
 
         let main = open_window_reading(&app, &mut cx);

@@ -18,11 +18,11 @@ pub(super) fn error_message(error: MstscError) -> String {
 impl NyaTermApp {
     pub(super) fn start_mstsc_connection(
         &mut self,
-        connection: nyaterm_core::SavedConnection,
+        connection: zzclawterm_core::SavedConnection,
         launcher: impl FnOnce(MstscTarget) -> Result<(), MstscError> + Send + 'static,
         cx: &mut Context<Self>,
     ) {
-        let nyaterm_core::ConnectionType::Rdp { host, port, .. } = &connection.config else {
+        let zzclawterm_core::ConnectionType::Rdp { host, port, .. } = &connection.config else {
             return;
         };
         let has_relay = connection
@@ -69,7 +69,7 @@ impl NyaTermApp {
                 self.shell.set_status(message.clone());
                 self.notify_operation(
                     "mstsc-launch",
-                    nyaterm_ui::notification::NyaNotificationKind::Error,
+                    zzclawterm_ui::notification::NyaNotificationKind::Error,
                     message,
                     cx,
                 );

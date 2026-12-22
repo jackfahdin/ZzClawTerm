@@ -1,5 +1,5 @@
 use futures::{FutureExt, StreamExt};
-use nyaterm_core::automation::stream::{OutputStreamEvent, StreamEndReason, StreamId};
+use zzclawterm_core::automation::stream::{OutputStreamEvent, StreamEndReason, StreamId};
 
 use super::output_stream::OUTPUT_STREAM_CHUNK_BYTES;
 use super::{OutputCondition, OutputObservation, OutputStreamReceiver, TerminalFramePipeline};
@@ -284,7 +284,7 @@ fn stream_installed_before_claim_receives_the_first_telnet_login_prompt() {
     use std::time::{Duration, Instant};
 
     use crate::session_event_bridge::SessionEventBridge;
-    use nyaterm_transport::{
+    use zzclawterm_transport::{
         SessionEvent, SessionManager, TelnetAutoLoginConfig, TelnetSessionConfig,
     };
 

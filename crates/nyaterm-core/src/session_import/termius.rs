@@ -276,7 +276,7 @@ fn normalize_termius_local_key_candidates(
 
 fn read_leveldb_records(db_path: &Path) -> AppResult<Vec<u8>> {
     let tmp_path =
-        std::env::temp_dir().join(format!("nyaterm-termius-leveldb-{}", uuid::Uuid::new_v4()));
+        std::env::temp_dir().join(format!("zzclawterm-termius-leveldb-{}", uuid::Uuid::new_v4()));
     let result = (|| {
         copy_leveldb_dir(db_path, &tmp_path)?;
         read_copied_leveldb_records(&tmp_path)

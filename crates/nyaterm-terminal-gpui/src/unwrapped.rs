@@ -1,13 +1,13 @@
 //! Display geometry shared by painting, pointer input and IME positioning.
 use std::sync::Arc;
 
-use nyaterm_terminal::logical_lines::TerminalLogicalLineIndex;
-use nyaterm_terminal::{TerminalLineId, TerminalSnapshot};
+use zzclawterm_terminal::logical_lines::TerminalLogicalLineIndex;
+use zzclawterm_terminal::{TerminalLineId, TerminalSnapshot};
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct TerminalUnwrappedLayout {
     index: Arc<TerminalLogicalLineIndex>,
-    pub projection: Option<Arc<nyaterm_terminal::display_rows::TerminalDisplayRows>>,
+    pub projection: Option<Arc<zzclawterm_terminal::display_rows::TerminalDisplayRows>>,
     pub unwrapped: bool,
     source_start: usize,
     pub logical_top: usize,
@@ -169,7 +169,7 @@ impl TerminalUnwrappedLayout {
         Some(layout)
     }
 
-    pub fn summary(&self, row: usize) -> Option<nyaterm_terminal::command_blocks::CommandBlockId> {
+    pub fn summary(&self, row: usize) -> Option<zzclawterm_terminal::command_blocks::CommandBlockId> {
         self.projection.as_ref()?.summary(self.logical_top + row)
     }
 
@@ -279,7 +279,7 @@ impl TerminalUnwrappedLayout {
 #[cfg(test)]
 mod tests {
     use super::TerminalUnwrappedLayout;
-    use nyaterm_terminal::TerminalScreen;
+    use zzclawterm_terminal::TerminalScreen;
 
     #[test]
     fn folded_rows_share_paint_pointer_and_cursor_mapping_in_both_wrap_modes() {

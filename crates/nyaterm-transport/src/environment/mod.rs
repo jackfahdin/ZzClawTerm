@@ -958,7 +958,7 @@ impl ShellEnvironmentCache {
         let variables = variables.to_vec();
         let (sender, receiver) = futures::channel::oneshot::channel();
         std::thread::Builder::new()
-            .name("nyaterm-shell-environment".to_string())
+            .name("zzclawterm-shell-environment".to_string())
             .spawn(move || {
                 let result = tokio::runtime::Builder::new_current_thread()
                     .enable_all()
@@ -987,7 +987,7 @@ impl ShellEnvironmentCache {
     ) -> Result<(HashMap<String, EnvironmentValue>, Option<PathBuf>), ShellEnvironmentError> {
         let (sender, receiver) = futures::channel::oneshot::channel();
         std::thread::Builder::new()
-            .name("nyaterm-shell-environment".to_string())
+            .name("zzclawterm-shell-environment".to_string())
             .spawn(move || {
                 let result = tokio::runtime::Builder::new_current_thread()
                     .enable_all()

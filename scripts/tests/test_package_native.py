@@ -31,7 +31,7 @@ def staged_package(target: str):
     from scripts.tests.test_verify_native_package import stage_spice_fixture, fixture_spice_locked_files
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
-        binary = root / "build" / "nyaterm"
+        binary = root / "build" / "zzclawterm"
         binary.parent.mkdir()
         binary.write_bytes(b"application")
         suffix = ".exe" if "windows" in target else ""
@@ -134,7 +134,7 @@ class PackageNativeTests(unittest.TestCase):
                     with (mock.patch.dict(package_native.os.environ, existing, clear=True),
                           mock.patch.object(package_native, "release_binary_path", return_value=binary),
                           mock.patch.object(package_native, "run") as run):
-                        self.assertEqual(package_native.build_binary("nyaterm-app", "nyaterm", target), binary)
+                        self.assertEqual(package_native.build_binary("zzclawterm-app", "zzclawterm", target), binary)
                     environment = run.call_args.kwargs["env"]
                     if target.endswith("-windows-msvc"):
                         self.assertEqual(environment["CARGO_ENCODED_RUSTFLAGS"],
@@ -178,7 +178,7 @@ class PackageNativeTests(unittest.TestCase):
 
         with staged_package("x86_64-pc-windows-msvc") as (root, binary, info):
             package_native.create_windows_packages(binary, info, "2.0.0", "2.0.0")
-            script = (root / "work" / "nyaterm-installer.nsi").read_text()
+            script = (root / "work" / "zzclawterm-installer.nsi").read_text()
             init = script[script.index("Function .onInit"):].split("FunctionEnd", 1)[0]
             # Run only the generated initializer, without installing files or changing associations.
             key = rf"Software\NyaTermTest-{root.name}"
@@ -226,7 +226,7 @@ class PackageNativeTests(unittest.TestCase):
             with self.subTest(version=version), staged_package("x86_64-pc-windows-msvc") as (root, binary, info):
                 identity = package_native.release_identity(version)
                 package_native.create_windows_packages(binary, info, version, version)
-                script = (root / "work" / "nyaterm-installer.nsi").read_text()
+                script = (root / "work" / "zzclawterm-installer.nsi").read_text()
                 verify_native_package.verify_windows_installer_script(script, version)
                 numeric_version = package_native.windows_numeric_version(version)
                 self.assertIn(f'VIProductVersion "{numeric_version}"', script)
@@ -279,7 +279,7 @@ class PackageNativeTests(unittest.TestCase):
                 with mock.patch.object(package_native, "run") as run:
                     package_native.create_macos_packages(binary, info, "2.0.0", "2.0.0")
                 commands = [call.args[0] for call in run.call_args_list]
-                self.assertTrue(any(command[0] == "codesign" and command[-1].endswith("nyaterm-mcp") for command in commands))
+                self.assertTrue(any(command[0] == "codesign" and command[-1].endswith("zzclawterm-mcp") for command in commands))
                 with tarfile.open(next((root / "dist").glob("*.tar.gz"))) as archive:
                     self.assertFalse(any("/spice/" in name or "/adb/" in name or "-helper" in name for name in archive.getnames()))
                     binaries = {
@@ -287,12 +287,12 @@ class PackageNativeTests(unittest.TestCase):
                         for member in archive.getmembers()
                         if member.isfile() and member.name.startswith("NyaTerm.app/Contents/MacOS/")
                     }
-                    self.assertEqual(binaries, {"NyaTerm", "nyaterm-mcp"})
+                    self.assertEqual(binaries, {"NyaTerm", "zzclawterm-mcp"})
 
     def test_nsis_base_installer_does_not_own_optional_component_directories(self) -> None:
         with staged_package("x86_64-pc-windows-msvc") as (root, binary, info):
             package_native.create_windows_packages(binary, info, "2.0.0", "2.0.0")
-            script = (root / "work/nyaterm-installer.nsi").read_text(encoding="utf-8")
+            script = (root / "work/zzclawterm-installer.nsi").read_text(encoding="utf-8")
             self.assertNotIn('File "spice', script)
             self.assertNotIn('RMDir "$INSTDIR\\spice', script)
             self.assertFalse((root / "work/windows-installer/spice").exists())
@@ -317,12 +317,12 @@ class PackageNativeTests(unittest.TestCase):
                 package_native.create_linux_packages(binary, info, version, version)
                 control = (root / "work" / "deb" / "DEBIAN" / "control").read_text()
                 self.assertIn(f"Package: {identity.desktop_id}\n", control)
-                spec = (root / "work" / "rpm" / "rpmbuild" / "SPECS" / "nyaterm.spec").read_text()
+                spec = (root / "work" / "rpm" / "rpmbuild" / "SPECS" / "zzclawterm.spec").read_text()
                 self.assertIn(f"Name: {identity.desktop_id}\n", spec)
                 self.assertIn(f"/opt/{identity.desktop_id}\n", spec)
                 for payload in (root / "work" / "deb", root / "work" / "rpm" / "payload", root / "work" / "NyaTerm.AppDir"):
                     desktop = payload / "usr" / "share" / "applications" / identity.linux_desktop_file
-                    executable = "nyaterm" if payload.name == "NyaTerm.AppDir" else f"/opt/{identity.desktop_id}/nyaterm"
+                    executable = "zzclawterm" if payload.name == "NyaTerm.AppDir" else f"/opt/{identity.desktop_id}/zzclawterm"
                     verify_native_package.verify_linux_desktop(desktop.read_text(), executable, str(desktop), identity)
                     package_native.spice_associations.verify_linux_mime(
                         (payload / "usr/share/mime/packages" / f"{identity.desktop_id}-spice.xml").read_bytes())
@@ -332,7 +332,7 @@ class PackageNativeTests(unittest.TestCase):
                         if os.name == "posix":
                             self.assertEqual(icon.stat().st_mode & 0o777, 0o644)
                     app_root = payload / "usr" / "bin" if payload.name == "NyaTerm.AppDir" else payload / "opt" / identity.desktop_id
-                    for name in ("nyaterm", *package_native.helper_bins("x86_64-unknown-linux-gnu")):
+                    for name in ("zzclawterm", *package_native.helper_bins("x86_64-unknown-linux-gnu")):
                         self.assertTrue((app_root / name).is_file())
 
     def test_release_tag_is_normalized(self) -> None:
@@ -408,16 +408,16 @@ class PackageNativeTests(unittest.TestCase):
             windows = package_native.release_binary_path("aarch64-pc-windows-msvc")
         self.assertEqual(
             linux.relative_to(package_native.ROOT_DIR).as_posix(),
-            "target/x86_64-unknown-linux-gnu/release/nyaterm",
+            "target/x86_64-unknown-linux-gnu/release/zzclawterm",
         )
         self.assertEqual(
             windows.relative_to(package_native.ROOT_DIR).as_posix(),
-            "target/aarch64-pc-windows-msvc/release/nyaterm.exe",
+            "target/aarch64-pc-windows-msvc/release/zzclawterm.exe",
         )
 
     def test_helper_binaries_resolve_beside_the_application(self) -> None:
-        self.assertNotIn("nyaterm-rdp-helper", package_native.HELPER_BINS)
-        self.assertIn("nyaterm-mcp", package_native.HELPER_BINS)
+        self.assertNotIn("zzclawterm-rdp-helper", package_native.HELPER_BINS)
+        self.assertIn("zzclawterm-mcp", package_native.HELPER_BINS)
         with mock.patch.dict("os.environ", {}, clear=True):
             linux = package_native.helper_binary_paths("x86_64-unknown-linux-gnu")
             windows = package_native.helper_binary_paths("aarch64-pc-windows-msvc")
@@ -475,7 +475,7 @@ class PackageNativeTests(unittest.TestCase):
             ):
                 package_native.WORK_DIR.mkdir(parents=True)
                 package_native.DIST_DIR.mkdir(parents=True)
-                application = root / "nyaterm.exe"
+                application = root / "zzclawterm.exe"
                 application.write_bytes(b"MZ")
                 for path in package_native.helper_binary_paths(target):
                     path.parent.mkdir(parents=True, exist_ok=True)
@@ -488,7 +488,7 @@ class PackageNativeTests(unittest.TestCase):
                     application, info, "2.0.0", "2.0.0"
                 )
                 script = (
-                    package_native.WORK_DIR / "nyaterm-installer.nsi"
+                    package_native.WORK_DIR / "zzclawterm-installer.nsi"
                 ).read_text(encoding="utf-8")
                 with zipfile.ZipFile(
                     package_native.DIST_DIR / "NyaTerm_2.0.0_windows_x64_portable.zip"
@@ -499,9 +499,9 @@ class PackageNativeTests(unittest.TestCase):
             with self.subTest(helper=filename):
                 self.assertRegex(script, rf'File ".*{filename}"')
                 self.assertIn(f'Delete "$INSTDIR\\{filename}"', script)
-        self.assertNotIn("nyaterm-activex-helper", package_native.HELPER_BINS)
-        self.assertIn('Delete "$INSTDIR\\nyaterm-activex-helper.exe"', script)
-        self.assertNotIn("NyaTerm-portable/nyaterm-activex-helper.exe", portable_entries)
+        self.assertNotIn("zzclawterm-activex-helper", package_native.HELPER_BINS)
+        self.assertIn('Delete "$INSTDIR\\zzclawterm-activex-helper.exe"', script)
+        self.assertNotIn("NyaTerm-portable/zzclawterm-activex-helper.exe", portable_entries)
         for relative in package_native.conpty_files(target):
             self.assertIn(str(relative.name), script)
             self.assertIn(
@@ -514,34 +514,34 @@ class PackageNativeTests(unittest.TestCase):
         self.assertIn('Delete "$INSTDIR\\conpty\\LICENSE.txt"', script)
         self.assertIn("NyaTerm-portable/conpty/LICENSE.txt", portable_entries)
         self.assertIn(
-            r'WriteRegStr HKCU "Software\Classes\nyaterm" "URL Protocol" ""',
+            r'WriteRegStr HKCU "Software\Classes\zzclawterm" "URL Protocol" ""',
             script,
         )
         self.assertIn(
-            r'WriteRegStr HKCU "Software\Classes\nyaterm\shell\open\command" "" "$\"$INSTDIR\NyaTerm.exe$\" $\"%1$\""',
+            r'WriteRegStr HKCU "Software\Classes\zzclawterm\shell\open\command" "" "$\"$INSTDIR\NyaTerm.exe$\" $\"%1$\""',
             script,
         )
         self.assertIn(
-            r'DeleteRegKey HKCU "Software\Classes\nyaterm"',
+            r'DeleteRegKey HKCU "Software\Classes\zzclawterm"',
             script,
         )
-        for scheme in ("nyaterm", "ssh", "mosh", "et", "telnet"):
+        for scheme in ("zzclawterm", "ssh", "mosh", "et", "telnet"):
             self.assertIn(f'ReadRegStr $0 HKCU "Software\\Classes\\{scheme}\\shell\\open\\command" ""', script)
             self.assertIn(f'DeleteRegKey HKCU "Software\\Classes\\{scheme}"', script)
         self.assertIn('StrCmp $0', script)
 
     def test_linux_desktop_registers_stable_protocols(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "nyaterm.desktop"
-            package_native.write_desktop_file(path, "/opt/nyaterm/nyaterm")
+            path = Path(directory) / "zzclawterm.desktop"
+            package_native.write_desktop_file(path, "/opt/zzclawterm/zzclawterm")
             desktop = path.read_text(encoding="utf-8")
-        self.assertIn("Exec=/opt/nyaterm/nyaterm %U\n", desktop)
-        self.assertIn("MimeType=x-scheme-handler/nyaterm;x-scheme-handler/ssh;x-scheme-handler/mosh;x-scheme-handler/et;x-scheme-handler/telnet;application/x-virt-viewer;\n", desktop)
+        self.assertIn("Exec=/opt/zzclawterm/zzclawterm %U\n", desktop)
+        self.assertIn("MimeType=x-scheme-handler/zzclawterm;x-scheme-handler/ssh;x-scheme-handler/mosh;x-scheme-handler/et;x-scheme-handler/telnet;application/x-virt-viewer;\n", desktop)
 
     def test_deb_dependencies_cover_helper_binaries(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            binaries = [root / "nyaterm", root / "nyaterm-rdp-helper"]
+            binaries = [root / "zzclawterm", root / "zzclawterm-rdp-helper"]
             with (
                 mock.patch.object(package_native, "WORK_DIR", root / "work"),
                 mock.patch.object(
@@ -564,11 +564,11 @@ class PackageNativeTests(unittest.TestCase):
         # Build the absolute path for the running platform: Path("/cache/cargo") has
         # no drive letter, so is_absolute() is False on Windows and the assertion
         # would compare against a path joined onto the repository root instead.
-        target_dir = Path(tempfile.gettempdir(), "nyaterm-cargo-target").resolve()
+        target_dir = Path(tempfile.gettempdir(), "zzclawterm-cargo-target").resolve()
         with mock.patch.dict("os.environ", {"CARGO_TARGET_DIR": str(target_dir)}):
             path = package_native.release_binary_path("x86_64-unknown-linux-gnu")
         self.assertEqual(
-            path, target_dir / "x86_64-unknown-linux-gnu" / "release" / "nyaterm"
+            path, target_dir / "x86_64-unknown-linux-gnu" / "release" / "zzclawterm"
         )
 
     def test_platform_package_versions_are_normalized(self) -> None:

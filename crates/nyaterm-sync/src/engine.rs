@@ -1,7 +1,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use automerge::{ActorId, AutoCommit, ROOT, ReadDoc, ScalarValue, transaction::Transactable};
-use nyaterm_core::sync_schema::{
+use zzclawterm_core::sync_schema::{
     SyncFieldId, SyncProjection, SyncResourceId, SyncScope, SyncValue, SyncValues,
     fixed_cloud_sync_field, supports_field, valid_fixed_cloud_sync_value,
 };
@@ -575,7 +575,7 @@ pub fn prepare(
         ..Default::default()
     };
     let default_ai = if scope.ai && local.is_none() {
-        nyaterm_core::sync_schema::ai::default_resources(&current.values)
+        zzclawterm_core::sync_schema::ai::default_resources(&current.values)
     } else {
         BTreeSet::new()
     };
@@ -586,7 +586,7 @@ pub fn prepare(
             let default_on_join = local.is_none()
                 && (default_ai.contains(&field.resource)
                     || current.values.get(&value_key).is_some_and(|value| {
-                        nyaterm_core::sync_schema::is_default_preference(&field.resource, value)
+                        zzclawterm_core::sync_schema::is_default_preference(&field.resource, value)
                     }))
                 && initial_remote_resources.contains(&field.resource);
             if !default_on_join {

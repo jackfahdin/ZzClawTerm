@@ -6,7 +6,7 @@ use rand::RngExt;
 use sha2::{Digest, Sha256};
 use thiserror::Error;
 
-const WRAPPING_KEY_PREFIX: &[u8] = b"nyaterm-key-wrap-v1:";
+const WRAPPING_KEY_PREFIX: &[u8] = b"zzclawterm-key-wrap-v1:";
 const LEGACY_WRAPPING_KEY_PREFIX: &[u8] = b"dragonfly-key-wrap-v1:";
 
 #[derive(Debug, Error)]

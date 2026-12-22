@@ -32,7 +32,7 @@ pub fn preload() -> Result<(), String> {
     I18N_PRELOAD_RESULT
         .get_or_init(|| {
             std::thread::Builder::new()
-                .name("nyaterm-i18n-preload".to_string())
+                .name("zzclawterm-i18n-preload".to_string())
                 .stack_size(I18N_PRELOAD_STACK_BYTES)
                 .spawn(|| {
                     let _ = crate::_rust_i18n_backend();

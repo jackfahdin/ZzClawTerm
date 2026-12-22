@@ -4,11 +4,11 @@ use crate::features::NyaTermApp;
 use crate::features::remote_desktop::state::RemoteDesktopSessionState;
 use crate::features::remote_desktop::state::frame_source::RemoteDesktopFrameSource;
 use gpui::{Bounds, Context, DevicePixels, Window, point, size};
-use nyaterm_remote_desktop::presentation::{
+use zzclawterm_remote_desktop::presentation::{
     RdpPresentation, RdpPresentationConfig, RemotePresentationId, VncPresentation,
     VncPresentationConfig, VncPresentationId,
 };
-use nyaterm_remote_desktop::{
+use zzclawterm_remote_desktop::{
     FramebufferLimits, RdpErrorKind, RemoteCursorEvent, validate_framebuffer_dimensions,
 };
 
@@ -448,7 +448,7 @@ fn prepare_textures(
 pub(super) fn upload_prepared_frame(
     window: &mut Window,
     texture: &mut Option<gpui::DynamicTexture>,
-    frame: &nyaterm_remote_desktop::presentation::RemotePresentation,
+    frame: &zzclawterm_remote_desktop::presentation::RemotePresentation,
 ) -> anyhow::Result<bool> {
     let dimensions = size(
         DevicePixels(frame.width as i32),

@@ -4,9 +4,9 @@ use crate::entities::UiStoreHandles;
 use crate::features::NyaTermApp;
 use gpui::AppContext as _;
 use gpui::TestAppContext;
-use nyaterm_core::AppRuntime;
-use nyaterm_core::RuntimeMode;
-use nyaterm_core::uuid;
+use zzclawterm_core::AppRuntime;
+use zzclawterm_core::RuntimeMode;
+use zzclawterm_core::uuid;
 
 mod appearance;
 mod cloud;
@@ -22,7 +22,7 @@ pub(super) fn app(cx: &mut TestAppContext) -> gpui::Entity<NyaTermApp> {
     // Windows' ~15ms clock granularity lets a nanosecond timestamp repeat,
     // which would share one config dir and so one settings database.
     let root = std::env::temp_dir().join(format!(
-        "nyaterm-settings-draft-{}-{}",
+        "zzclawterm-settings-draft-{}-{}",
         std::process::id(),
         uuid()
     ));
@@ -48,7 +48,7 @@ pub(super) fn stored_header_status(
     let summary = cx
         .update_entity(app, |app, _| {
             app.store_blocking_client()
-                .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+                .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                     store.load_app_settings_summary()
                 })
         })
@@ -97,12 +97,12 @@ pub(super) fn stored_settings_and_cloud(
     app: &gpui::Entity<NyaTermApp>,
     cx: &mut TestAppContext,
 ) -> (
-    nyaterm_core::AppSettingsSummary,
-    nyaterm_core::CloudSyncSettings,
+    zzclawterm_core::AppSettingsSummary,
+    zzclawterm_core::CloudSyncSettings,
 ) {
     app.update(cx, |app, _| {
         app.store_blocking_client()
-            .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+            .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                 Ok((
                     store.load_app_settings_summary()?,
                     store.load_cloud_sync_settings()?,
@@ -136,7 +136,7 @@ pub(super) fn pull_terminal_scrollback_into_store(
 ) {
     cx.update_entity(app, |app, _| {
         app.store_blocking_client()
-            .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+            .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                 let mut settings = store.load_app_settings_summary()?;
                 settings.terminal_scrollback_lines = 4242;
                 store.save_terminal_settings(&settings)

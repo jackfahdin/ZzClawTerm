@@ -3,17 +3,17 @@ use super::super::build_default_session_settings;
 use super::super::build_saved_connection_from_editor;
 use super::super::connection_editor_from_saved;
 use crate::models::ConnectionEditorPasswordSource;
-use nyaterm_core::AiExecutionProfile;
-use nyaterm_core::ConnectionAuth;
-use nyaterm_core::ConnectionType;
-use nyaterm_core::SavedConnection;
-use nyaterm_core::SftpCwdFollowMode;
-use nyaterm_core::SftpSettings;
-use nyaterm_core::SshAgentEndpoint;
-use nyaterm_core::SshAlgorithmMode;
-use nyaterm_core::SshAlgorithmPreferences;
-use nyaterm_core::SshProfile;
-use nyaterm_core::SshTerminalType;
+use zzclawterm_core::AiExecutionProfile;
+use zzclawterm_core::ConnectionAuth;
+use zzclawterm_core::ConnectionType;
+use zzclawterm_core::SavedConnection;
+use zzclawterm_core::SftpCwdFollowMode;
+use zzclawterm_core::SftpSettings;
+use zzclawterm_core::SshAgentEndpoint;
+use zzclawterm_core::SshAlgorithmMode;
+use zzclawterm_core::SshAlgorithmPreferences;
+use zzclawterm_core::SshProfile;
+use zzclawterm_core::SshTerminalType;
 
 #[test]
 fn connection_editor_round_trip_preserves_ssh_agent_authentication() {
@@ -36,14 +36,14 @@ fn connection_editor_round_trip_preserves_ssh_agent_authentication() {
             x11_forwarding: false,
             auth_agent_endpoint: Some(expected_endpoint.clone()),
             auth_agent_policy: Default::default(),
-            agent_forwarding_config: Some(nyaterm_core::SshAgentForwardingConfig {
+            agent_forwarding_config: Some(zzclawterm_core::SshAgentForwardingConfig {
                 enabled: true,
-                sources: nyaterm_core::SshAgentForwardingSources {
+                sources: zzclawterm_core::SshAgentForwardingSources {
                     external_agent: true,
                     external_agent_endpoints: vec![expected_endpoint.clone()],
                     stored_keys: false,
                 },
-                policy: nyaterm_core::SshAgentForwardingPolicy::All,
+                policy: zzclawterm_core::SshAgentForwardingPolicy::All,
             }),
             legacy_agent_forwarding: None,
             encoding: String::new(),
@@ -230,8 +230,8 @@ fn connection_editor_round_trip_preserves_ssh_encoding_sftp_and_algorithms() {
     assert_eq!(
         build_saved_connection_from_editor(&invalid).unwrap_err(),
         ConnectionEditorValidationError::SshAlgorithms(
-            nyaterm_transport::SshAlgorithmValidationError::Unsupported {
-                kind: nyaterm_transport::SshAlgorithmListKind::KeyExchange,
+            zzclawterm_transport::SshAlgorithmValidationError::Unsupported {
+                kind: zzclawterm_transport::SshAlgorithmListKind::KeyExchange,
                 algorithm: "not-a-kex".to_string(),
             }
         )
@@ -291,14 +291,14 @@ fn ssh_authentication_tabs_retain_credentials_and_honor_explicit_password_edits(
     let mut editor = connection_editor_from_saved(connection, false);
     editor.key_id = Some("saved-key".into());
     editor.password = "new-draft".into();
-    editor.agent_endpoint = nyaterm_core::SshAgentEndpoint::Environment {
+    editor.agent_endpoint = zzclawterm_core::SshAgentEndpoint::Environment {
         variable: "FIXTURE_SSH_AGENT".into(),
     };
     for mode in ["none", "key", "agent", "password"] {
         editor.auth_mode = mode.into();
         let saved = build_saved_connection_from_editor(&editor).unwrap();
         assert!(
-            matches!(&saved.config, nyaterm_core::ConnectionType::Ssh { auth_agent_endpoint: Some(endpoint), .. } if endpoint == &editor.agent_endpoint)
+            matches!(&saved.config, zzclawterm_core::ConnectionType::Ssh { auth_agent_endpoint: Some(endpoint), .. } if endpoint == &editor.agent_endpoint)
         );
         let auth = saved.auth.unwrap();
         assert_eq!(auth.mode, mode);
@@ -372,7 +372,7 @@ fn ssh_and_mosh_editor_preserve_login_policy_across_auth_mode_changes() {
             assert_eq!(auth_agent_policy, expected);
         }
         editor.agent_auth_policy =
-            nyaterm_core::models::connection::agent_auth::SshAgentAuthPolicy::Allowlist {
+            zzclawterm_core::models::connection::agent_auth::SshAgentAuthPolicy::Allowlist {
                 fingerprints: Vec::new(),
             };
         assert!(matches!(

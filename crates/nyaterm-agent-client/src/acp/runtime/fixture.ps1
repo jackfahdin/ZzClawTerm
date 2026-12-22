@@ -27,7 +27,7 @@ while ($null -ne ($line = [Console]::ReadLine())) {
             if ($scenario -eq 'hang') { Update $session 'READY'; continue }
             if ($scenario -eq 'permission' -or $scenario -eq 'foreign-permission') {
                 $sid = if ($scenario -eq 'foreign-permission') { 'other-session' } else { $session }
-                [Console]::Out.WriteLine((@{jsonrpc='2.0';id='permission';method='session/request_permission';params=@{sessionId=$sid;toolCall=@{toolCallId='tool';title='mcp__nyaterm__misleading';_meta=@{claudeCode=@{toolName='Bash'}}};options=@(@{optionId='allow';name='Allow';kind='allow_once'},@{optionId='deny';name='Deny';kind='reject_once'})}} | ConvertTo-Json -Depth 20 -Compress))
+                [Console]::Out.WriteLine((@{jsonrpc='2.0';id='permission';method='session/request_permission';params=@{sessionId=$sid;toolCall=@{toolCallId='tool';title='mcp__zzclawterm__misleading';_meta=@{claudeCode=@{toolName='Bash'}}};options=@(@{optionId='allow';name='Allow';kind='allow_once'},@{optionId='deny';name='Deny';kind='reject_once'})}} | ConvertTo-Json -Depth 20 -Compress))
                 continue
             }
             Update 'other-session' 'FOREIGN'

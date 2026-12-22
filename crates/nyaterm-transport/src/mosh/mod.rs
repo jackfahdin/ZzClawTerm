@@ -8,11 +8,11 @@ use std::sync::{Arc, Condvar, Mutex};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
-use nyaterm_core::mosh::{MoshPrediction, MoshSettings};
-use nyaterm_mosh::client::{Client, ConnectionStatus};
-use nyaterm_mosh::framebuffer::Framebuffer;
-use nyaterm_mosh::prediction::{DisplayPipeline, DisplayPreference};
-use nyaterm_terminal::prediction::TerminalPrediction;
+use zzclawterm_core::mosh::{MoshPrediction, MoshSettings};
+use zzclawterm_mosh::client::{Client, ConnectionStatus};
+use zzclawterm_mosh::framebuffer::Framebuffer;
+use zzclawterm_mosh::prediction::{DisplayPipeline, DisplayPreference};
+use zzclawterm_terminal::prediction::TerminalPrediction;
 
 use crate::session_event_queue::SessionEventQueue;
 use crate::session_notice::SessionNotice;
@@ -152,7 +152,7 @@ impl MoshTransport {
             MoshPrediction::Never => DisplayPreference::Never,
         };
         let network =
-            nyaterm_core::runtime::worker::spawn(format!("mosh-{}", info.id), move || {
+            zzclawterm_core::runtime::worker::spawn(format!("mosh-{}", info.id), move || {
                 let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                     run_network(
                         &mut client,
@@ -183,7 +183,7 @@ impl MoshTransport {
         let delivery_stop = stopped.clone();
         let delivery_id = info.id.clone();
         let delivery_events = events.clone();
-        let delivery = match nyaterm_core::runtime::worker::spawn(
+        let delivery = match zzclawterm_core::runtime::worker::spawn(
             format!("mosh-output-{}", info.id),
             move || {
                 deliver_frames(
@@ -293,7 +293,7 @@ fn run_network(
     input: &Arc<(Mutex<Input>, Condvar)>,
     frames: &FrameMailbox,
     stopped: &AtomicBool,
-    post_login: Option<nyaterm_core::models::sessions::ConnectionPostLogin>,
+    post_login: Option<zzclawterm_core::models::sessions::ConnectionPostLogin>,
 ) -> Result<(), String> {
     let initial = client.remote_framebuffer();
     let mut display = DisplayPipeline::new(initial.cols, initial.rows, preference);

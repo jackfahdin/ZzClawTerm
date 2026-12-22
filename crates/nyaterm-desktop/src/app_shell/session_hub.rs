@@ -1,4 +1,4 @@
-use nyaterm_transport::SessionManager;
+use zzclawterm_transport::SessionManager;
 use std::sync::Arc;
 
 pub(crate) mod ssh_connections;
@@ -12,18 +12,18 @@ use self::ssh_connections::SshConnectionPool;
 #[derive(Clone)]
 pub struct SessionHub {
     manager: Arc<SessionManager>,
-    security_keys: Arc<nyaterm_transport::security_key::SecurityKeyService>,
+    security_keys: Arc<zzclawterm_transport::security_key::SecurityKeyService>,
     ssh_connections: SshConnectionPool,
-    android_devices: nyaterm_android::devices::SharedDeviceService,
+    android_devices: zzclawterm_android::devices::SharedDeviceService,
 }
 
 impl SessionHub {
     pub fn new() -> Self {
         Self {
             manager: Arc::new(SessionManager::with_ssh_services(
-                nyaterm_transport::ssh_services::SshSessionServices {
+                zzclawterm_transport::ssh_services::SshSessionServices {
                     file_session_probe: Some(Arc::new(
-                        nyaterm_files::session_probe::SftpSessionProbe,
+                        zzclawterm_files::session_probe::SftpSessionProbe,
                     )),
                 },
             )),
@@ -37,14 +37,14 @@ impl SessionHub {
         self.ssh_connections.clone()
     }
 
-    pub(crate) fn security_keys(&self) -> Arc<nyaterm_transport::security_key::SecurityKeyService> {
+    pub(crate) fn security_keys(&self) -> Arc<zzclawterm_transport::security_key::SecurityKeyService> {
         self.security_keys.clone()
     }
 
     pub fn manager(&self) -> Arc<SessionManager> {
         Arc::clone(&self.manager)
     }
-    pub(crate) fn android_devices(&self) -> nyaterm_android::devices::SharedDeviceService {
+    pub(crate) fn android_devices(&self) -> zzclawterm_android::devices::SharedDeviceService {
         self.android_devices.clone()
     }
 }

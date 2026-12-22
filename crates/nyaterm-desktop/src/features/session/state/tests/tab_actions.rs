@@ -1,7 +1,7 @@
 use std::time::Instant;
 
 use gpui::{AppContext as _, MouseButton, TestAppContext};
-use nyaterm_transport::{LocalSessionConfig, SessionInfo, SessionKind};
+use zzclawterm_transport::{LocalSessionConfig, SessionInfo, SessionKind};
 
 use crate::features::runtime_jobs::{SessionStartResult, SessionStartSuccess};
 use crate::features::shell::tab_mouse::{TAB_MOUSE_ACTIONS, TabActionTarget};
@@ -89,7 +89,7 @@ fn start_tab_cancellation_releases_only_its_own_preparation_and_invalidates_call
 
 #[test]
 fn start_tab_cancelled_worker_failure_cannot_replace_a_fresh_retry() {
-    let root = TestConfigDir::new("nyaterm-start-tab-stale-failure");
+    let root = TestConfigDir::new("zzclawterm-start-tab-stale-failure");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "other");
@@ -132,12 +132,12 @@ fn start_tab_cancelled_worker_failure_cannot_replace_a_fresh_retry() {
 
 #[test]
 fn start_tab_saved_ssh_address_and_restart_capability_follow_available_configuration() {
-    let root = TestConfigDir::new("nyaterm-start-tab-ssh-config");
+    let root = TestConfigDir::new("zzclawterm-start-tab-ssh-config");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "other");
     app.update(&mut cx, |app, _| {
-        let connection = serde_json::from_value::<nyaterm_core::SavedConnection>(serde_json::json!({
+        let connection = serde_json::from_value::<zzclawterm_core::SavedConnection>(serde_json::json!({
             "id": "saved", "name": "SSH", "type": "ssh", "host": "saved.example", "port": 22, "username": "user"
         })).unwrap();
         app.connection_state.replace_loaded(vec![connection], Vec::new());
@@ -152,7 +152,7 @@ fn start_tab_saved_ssh_address_and_restart_capability_follow_available_configura
         assert!(!context.can_restart);
         assert!(context.ssh_host.is_none());
         app.session.start.failed.get_mut("failed").unwrap().pending.launch_config = Some(
-            SessionLaunchConfig::Ssh(Box::new(nyaterm_transport::SshSessionConfig {
+            SessionLaunchConfig::Ssh(Box::new(zzclawterm_transport::SshSessionConfig {
                 host: "retained.example".into(), ..Default::default()
             })));
         let context = app.start_tab_action_context(&target).unwrap();
@@ -188,7 +188,7 @@ fn success(request_id: &str, session_id: &str, config: SessionLaunchConfig) -> S
 
 #[test]
 fn start_tab_rename_follows_retry_and_success_without_changing_the_active_other_session() {
-    let root = TestConfigDir::new("nyaterm-start-tab-rename");
+    let root = TestConfigDir::new("zzclawterm-start-tab-rename");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "other");
@@ -256,7 +256,7 @@ fn start_tab_rename_follows_retry_and_success_without_changing_the_active_other_
 
 #[test]
 fn start_tab_actions_follow_state_and_configuration_and_never_fall_back_to_another_session() {
-    let root = TestConfigDir::new("nyaterm-start-tab-policy");
+    let root = TestConfigDir::new("zzclawterm-start-tab-policy");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "other");
@@ -349,7 +349,7 @@ impl gpui::Render for StartTabActionsHost {
 
 #[test]
 fn start_tab_mouse_buttons_open_and_dismiss_menus_and_middle_click_can_close() {
-    let root = TestConfigDir::new("nyaterm-start-tab-mouse");
+    let root = TestConfigDir::new("zzclawterm-start-tab-mouse");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "other");
@@ -429,7 +429,7 @@ fn start_tab_mouse_buttons_open_and_dismiss_menus_and_middle_click_can_close() {
 
 #[test]
 fn start_tab_duplicate_and_retry_keep_the_source_group_while_a_sibling_is_connecting() {
-    let root = TestConfigDir::new("nyaterm-start-tab-duplicate");
+    let root = TestConfigDir::new("zzclawterm-start-tab-duplicate");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "other");
@@ -503,7 +503,7 @@ fn start_tab_double_click_respects_settings_and_close_buttons_stop_propagation()
         (false, "multiplex_ssh", false),
         (true, "disconnect_session", true),
     ] {
-        let root = TestConfigDir::new("nyaterm-start-tab-double-click");
+        let root = TestConfigDir::new("zzclawterm-start-tab-double-click");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "other");
@@ -568,7 +568,7 @@ fn start_tab_double_click_respects_settings_and_close_buttons_stop_propagation()
 fn tab_context_submenus_close_over_plain_rows_and_remain_usable_when_entered() {
     use crate::models::TabActionsSubmenu;
 
-    let root = TestConfigDir::new("nyaterm-tab-submenu-hover");
+    let root = TestConfigDir::new("zzclawterm-tab-submenu-hover");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "target");
@@ -652,9 +652,9 @@ fn tab_context_submenus_close_over_plain_rows_and_remain_usable_when_entered() {
 
 #[test]
 fn tab_rename_dialog_focuses_and_selects_all_once_when_opened_from_the_context_menu() {
-    use nyaterm_ui::NyaDialogWindowExt as _;
+    use zzclawterm_ui::NyaDialogWindowExt as _;
 
-    let root = TestConfigDir::new("nyaterm-tab-rename-focus");
+    let root = TestConfigDir::new("zzclawterm-tab-rename-focus");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "target");
@@ -668,7 +668,7 @@ fn tab_rename_dialog_focuses_and_selects_all_once_when_opened_from_the_context_m
             cx.observe(&fixture_app, |_, _, cx| cx.notify()).detach();
             StartTabActionsHost { app: fixture_app }
         });
-        nyaterm_ui::nya_root(content, window, cx)
+        zzclawterm_ui::nya_root(content, window, cx)
     });
     let target = TabActionTarget::Session("target".into());
     for name in ["172.16.0.100", "服务器标签"] {
@@ -755,9 +755,9 @@ fn tab_rename_dialog_focuses_and_selects_all_once_when_opened_from_the_context_m
 #[test]
 fn tab_rename_deferred_focus_skips_closed_inputs_and_dialogs_covered_by_another_modal() {
     use gpui::IntoElement as _;
-    use nyaterm_ui::NyaDialogWindowExt as _;
+    use zzclawterm_ui::NyaDialogWindowExt as _;
 
-    let root = TestConfigDir::new("nyaterm-tab-rename-deferred-focus");
+    let root = TestConfigDir::new("zzclawterm-tab-rename-deferred-focus");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "target");
@@ -768,7 +768,7 @@ fn tab_rename_deferred_focus_skips_closed_inputs_and_dialogs_covered_by_another_
             cx.observe(&fixture_app, |_, _, cx| cx.notify()).detach();
             StartTabActionsHost { app: fixture_app }
         });
-        nyaterm_ui::nya_root(content, window, cx)
+        zzclawterm_ui::nya_root(content, window, cx)
     });
     let closed_input = cx.update(|window, cx| {
         app.update(cx, |app, cx| {
@@ -821,8 +821,8 @@ fn tab_rename_deferred_focus_skips_closed_inputs_and_dialogs_covered_by_another_
 
 #[test]
 fn start_tab_rename_dialog_dismisses_itself_when_its_target_is_closed() {
-    use nyaterm_ui::NyaDialogWindowExt as _;
-    let root = TestConfigDir::new("nyaterm-start-tab-rename-dismiss");
+    use zzclawterm_ui::NyaDialogWindowExt as _;
+    let root = TestConfigDir::new("zzclawterm-start-tab-rename-dismiss");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "other");
@@ -837,7 +837,7 @@ fn start_tab_rename_dialog_dismisses_itself_when_its_target_is_closed() {
             cx.observe(&fixture_app, |_, _, cx| cx.notify()).detach();
             StartTabActionsHost { app: fixture_app }
         });
-        nyaterm_ui::nya_root(content, window, cx)
+        zzclawterm_ui::nya_root(content, window, cx)
     });
     cx.update(|window, cx| {
         app.update(cx, |app, cx| app.open_rename_tab_target(target, window, cx))

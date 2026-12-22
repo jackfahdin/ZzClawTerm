@@ -2,9 +2,9 @@ use crate::features::NyaTermApp;
 use crate::features::remote_desktop::state::spice::SpiceTransferView;
 use crate::models::SessionLaunchConfig;
 use gpui::{Context, PathPromptOptions};
-use nyaterm_remote_desktop::spice::display::plan_monitor_resize;
-use nyaterm_remote_desktop::spice::keyboard::GuestShortcut;
-use nyaterm_remote_desktop::spice::protocol::{SpiceControl, SpiceTransferState};
+use zzclawterm_remote_desktop::spice::display::plan_monitor_resize;
+use zzclawterm_remote_desktop::spice::keyboard::GuestShortcut;
+use zzclawterm_remote_desktop::spice::protocol::{SpiceControl, SpiceTransferState};
 
 impl NyaTermApp {
     pub(in crate::features::remote_desktop) fn send_spice_shortcut(
@@ -148,7 +148,7 @@ impl NyaTermApp {
                     .map(|path| {
                         path.to_str()
                             .filter(|_| path.is_absolute())
-                            .map(nyaterm_core::SecretString::from)
+                            .map(zzclawterm_core::SecretString::from)
                     })
                     .collect::<Option<Vec<_>>>();
                 let Some(paths) = paths.filter(|paths| !paths.is_empty() && paths.len() <= 128)

@@ -1,8 +1,8 @@
 use gpui::{Context, Task};
-use nyaterm_core::plugins::management::PluginKey;
-use nyaterm_core::plugins::{ErrorCode, PluginError, PluginResult};
-use nyaterm_plugin_host::native::NativeAction;
-use nyaterm_plugin_host::service::{PluginOperation, PluginService};
+use zzclawterm_core::plugins::management::PluginKey;
+use zzclawterm_core::plugins::{ErrorCode, PluginError, PluginResult};
+use zzclawterm_plugin_host::native::NativeAction;
+use zzclawterm_plugin_host::service::{PluginOperation, PluginService};
 use std::sync::Arc;
 
 use crate::features::plugins::process::PluginProcess;
@@ -10,7 +10,7 @@ use crate::features::plugins::process::PluginProcess;
 #[derive(Clone)]
 pub(super) enum ManagementAction {
     Native(
-        nyaterm_core::plugins::native::NativeComponentId,
+        zzclawterm_core::plugins::native::NativeComponentId,
         NativeAction,
     ),
     Wasm(PluginOperation),
@@ -92,7 +92,7 @@ impl PluginProcess {
                 ManagementAction::Refresh => {
                     let mut actions = vec![ManagementAction::Wasm(PluginOperation::RefreshStore)];
                     actions.extend(
-                        nyaterm_core::plugins::native::NativeComponentId::ALL
+                        zzclawterm_core::plugins::native::NativeComponentId::ALL
                             .into_iter()
                             .filter(|id| id.supported())
                             .map(|id| ManagementAction::Native(id, NativeAction::Probe)),
@@ -210,14 +210,14 @@ mod tests {
     use crate::features::plugins::process::PluginProcess;
     use crate::test_support::TestAppCleanup;
     use gpui::{AppContext, TestAppContext};
-    use nyaterm_core::runtime::{AppRuntime, RuntimeMode};
-    use nyaterm_core::test_support::TestTempDir;
-    use nyaterm_plugin_host::service::PluginOperation;
+    use zzclawterm_core::runtime::{AppRuntime, RuntimeMode};
+    use zzclawterm_core::test_support::TestTempDir;
+    use zzclawterm_plugin_host::service::PluginOperation;
     use std::time::{Duration, Instant};
 
     #[test]
     fn batch_continues_after_failure_and_global_items_do_not_cancel_the_batch_owner() {
-        let root = TestTempDir::new("nyaterm-plugin-batch");
+        let root = TestTempDir::new("zzclawterm-plugin-batch");
         let source = root.join("source");
         std::fs::create_dir_all(&source).unwrap();
         let crate_root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
@@ -227,7 +227,7 @@ mod tests {
         )
         .unwrap();
         std::fs::copy(
-            crate_root.join("../nyaterm-plugin-host/tests/fixtures/diagnostic-command.wasm"),
+            crate_root.join("../zzclawterm-plugin-host/tests/fixtures/diagnostic-command.wasm"),
             source.join("plugin.wasm"),
         )
         .unwrap();

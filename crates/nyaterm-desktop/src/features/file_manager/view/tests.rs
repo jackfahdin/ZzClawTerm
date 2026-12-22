@@ -11,8 +11,8 @@ use crate::features::test_support::{
 use gpui::{
     App, AppContext as _, Entity, KeyDownEvent, Keystroke, TestAppContext, VisualTestContext,
 };
-use nyaterm_core::test_support::TestTempDir;
-use nyaterm_files::sftp::RemoteFilePath;
+use zzclawterm_core::test_support::TestTempDir;
+use zzclawterm_files::sftp::RemoteFilePath;
 use std::time::{Duration, Instant};
 
 fn workspace(
@@ -68,15 +68,15 @@ fn wait_for_listings(cx: &mut VisualTestContext, workspace: &Entity<FileManagerW
     });
 }
 
-fn menu_fixture(name: &str, directory: bool) -> nyaterm_files::sftp::SftpFileEntry {
-    nyaterm_files::sftp::SftpFileEntry {
+fn menu_fixture(name: &str, directory: bool) -> zzclawterm_files::sftp::SftpFileEntry {
+    zzclawterm_files::sftp::SftpFileEntry {
         mtp_object: None,
         name: name.into(),
         path: format!("/fixture/{name}"),
         file_type: if directory {
-            nyaterm_files::sftp::SftpFileType::Directory
+            zzclawterm_files::sftp::SftpFileType::Directory
         } else {
-            nyaterm_files::sftp::SftpFileType::File
+            zzclawterm_files::sftp::SftpFileType::File
         },
         size: Some(1),
         permissions: None,
@@ -92,7 +92,7 @@ fn menu_fixture(name: &str, directory: bool) -> nyaterm_files::sftp::SftpFileEnt
 fn context_menu_keeps_five_slots_and_disables_rename_and_properties_for_multiple_entries(
     cx: &mut TestAppContext,
 ) {
-    let root = TestTempDir::new("nyaterm-file-manager-menu");
+    let root = TestTempDir::new("zzclawterm-file-manager-menu");
     let app = app_with_visible_local_session(cx, root.path(), "file-manager-menu");
     let workspace = workspace(cx, &app, &root.path().to_string_lossy());
     workspace.update(cx, |workspace, cx| {
@@ -153,7 +153,7 @@ fn context_menu_keeps_five_slots_and_disables_rename_and_properties_for_multiple
 
 #[gpui::test]
 fn directory_context_menu_only_offers_open_and_labels_the_opposite_pane(cx: &mut TestAppContext) {
-    let root = TestTempDir::new("nyaterm-file-manager-directory-menu");
+    let root = TestTempDir::new("zzclawterm-file-manager-directory-menu");
     let app = app_with_visible_local_session(cx, root.path(), "file-manager-menu");
     let workspace = workspace(cx, &app, &root.path().to_string_lossy());
     workspace.update(cx, |workspace, cx| {
@@ -199,11 +199,11 @@ fn local_properties_load_from_the_captured_pane_without_changing_the_sidebar(
     cx: &mut TestAppContext,
 ) {
     cx.executor().allow_parking();
-    let root = TestTempDir::new("nyaterm-file-manager-properties");
+    let root = TestTempDir::new("zzclawterm-file-manager-properties");
     let app = app_with_visible_ssh_session(cx, root.path(), "unrelated-ssh");
     std::fs::write(root.path().join("properties.txt"), "property fixture").unwrap();
     let workspace = workspace(cx, &app, &root.path().to_string_lossy());
-    let entry = nyaterm_files::file_browser::FileBrowserService::local()
+    let entry = zzclawterm_files::file_browser::FileBrowserService::local()
         .list_dir(root.path().to_string_lossy())
         .unwrap()
         .into_iter()
@@ -214,8 +214,8 @@ fn local_properties_load_from_the_captured_pane_without_changing_the_sidebar(
         workspace.left.select_entry(entry.identity_key());
     });
     cx.update(|cx| {
-        nyaterm_ui::init_components(cx);
-        nyaterm_ui::apply_component_theme(
+        zzclawterm_ui::init_components(cx);
+        zzclawterm_ui::apply_component_theme(
             crate::theme::theme_palette("dark"),
             gpui::font("Segoe UI"),
             gpui::px(14.),
@@ -227,7 +227,7 @@ fn local_properties_load_from_the_captured_pane_without_changing_the_sidebar(
         width: 900.,
     });
     let (_, cx) =
-        cx.add_window_view(move |window, cx| nyaterm_ui::nya_root(fixture.clone(), window, cx));
+        cx.add_window_view(move |window, cx| zzclawterm_ui::nya_root(fixture.clone(), window, cx));
     draw_file_manager(cx);
     let sidebar_path = cx.read(|cx| app.read(cx).transfer.browser_view().path.to_string());
     cx.update(|window, cx| {
@@ -268,12 +268,12 @@ fn reopening_properties_drops_the_previous_request_and_loading_errors_stay_in_th
     cx: &mut TestAppContext,
 ) {
     cx.executor().allow_parking();
-    let root = TestTempDir::new("nyaterm-file-manager-properties-stale");
+    let root = TestTempDir::new("zzclawterm-file-manager-properties-stale");
     let app = app_with_visible_local_session(cx, root.path(), "properties-stale");
     let workspace = workspace(cx, &app, &root.path().to_string_lossy());
     cx.update(|cx| {
-        nyaterm_ui::init_components(cx);
-        nyaterm_ui::apply_component_theme(
+        zzclawterm_ui::init_components(cx);
+        zzclawterm_ui::apply_component_theme(
             crate::theme::theme_palette("dark"),
             gpui::font("Segoe UI"),
             gpui::px(14.),
@@ -285,12 +285,12 @@ fn reopening_properties_drops_the_previous_request_and_loading_errors_stay_in_th
         width: 900.,
     });
     let (_, cx) =
-        cx.add_window_view(move |window, cx| nyaterm_ui::nya_root(fixture.clone(), window, cx));
+        cx.add_window_view(move |window, cx| zzclawterm_ui::nya_root(fixture.clone(), window, cx));
     draw_file_manager(cx);
     let selection = |name: &str| crate::features::file_manager::operations::FileManagerSelection {
         endpoint: PaneEndpoint::Local,
         directory: RemoteFilePath::new(root.path().to_string_lossy().into_owned()),
-        entries: vec![nyaterm_files::sftp::SftpFileEntry {
+        entries: vec![zzclawterm_files::sftp::SftpFileEntry {
             path: root.path().join(name).to_string_lossy().into_owned(),
             ..menu_fixture(name, false)
         }],
@@ -349,13 +349,13 @@ fn reopening_properties_drops_the_previous_request_and_loading_errors_stay_in_th
 #[gpui::test]
 fn opening_an_sftp_session_loads_the_local_pane_without_a_manual_refresh(cx: &mut TestAppContext) {
     cx.executor().allow_parking();
-    let root = TestTempDir::new("nyaterm-sftp-initial-local-listing");
+    let root = TestTempDir::new("zzclawterm-sftp-initial-local-listing");
     let session_id = "sftp-initial-local-listing";
     let app = app_with_visible_ssh_session(cx, root.path(), session_id);
     let workspace = app.update(cx, |app, cx| {
         let metadata = app.session.metadata_mut(session_id).unwrap();
         metadata.confirmed_ssh_runtime_mode =
-            Some(nyaterm_core::models::ssh_runtime::SshRuntimeMode::Sftp);
+            Some(zzclawterm_core::models::ssh_runtime::SshRuntimeMode::Sftp);
         metadata.disconnected = true;
         app.ensure_sftp_session_view(session_id, cx);
         app.file_manager
@@ -399,7 +399,7 @@ fn opening_an_sftp_session_loads_the_local_pane_without_a_manual_refresh(cx: &mu
 fn navigation_releases_workspace_before_app_updates_the_same_pane(cx: &mut TestAppContext) {
     // Directory listings use real blocking workers, which wake the test executor.
     cx.executor().allow_parking();
-    let root = TestTempDir::new("nyaterm-file-manager-navigation-reentrancy");
+    let root = TestTempDir::new("zzclawterm-file-manager-navigation-reentrancy");
     let app = app_with_visible_local_session(cx, root.path(), "file-manager-test");
     std::fs::write(root.path().join("navigation.txt"), "fixture").unwrap();
     let path = root.path().to_string_lossy().into_owned();
@@ -443,7 +443,7 @@ fn navigation_releases_workspace_before_app_updates_the_same_pane(cx: &mut TestA
 fn copy_and_move_shortcuts_can_read_the_originating_workspace(cx: &mut TestAppContext) {
     // Even an empty same-endpoint move refreshes both panes on blocking workers.
     cx.executor().allow_parking();
-    let root = TestTempDir::new("nyaterm-file-manager-shortcut-reentrancy");
+    let root = TestTempDir::new("zzclawterm-file-manager-shortcut-reentrancy");
     let app = app_with_visible_local_session(cx, root.path(), "file-manager-test");
     let workspace = workspace(cx, &app, &root.path().to_string_lossy());
     let cx = session_focus_test_window(cx, &app);
@@ -472,7 +472,7 @@ fn copy_and_move_shortcuts_can_read_the_originating_workspace(cx: &mut TestAppCo
 fn layout_save_reads_the_workspace_after_its_listener_finishes(cx: &mut TestAppContext) {
     // Saving settings wakes the executor from the real database worker.
     cx.executor().allow_parking();
-    let root = TestTempDir::new("nyaterm-file-manager-layout-reentrancy");
+    let root = TestTempDir::new("zzclawterm-file-manager-layout-reentrancy");
     let app = app_with_visible_local_session(cx, root.path(), "file-manager-test");
     let workspace = workspace(cx, &app, &root.path().to_string_lossy());
     let cx = session_focus_test_window(cx, &app);
@@ -497,7 +497,7 @@ fn layout_save_reads_the_workspace_after_its_listener_finishes(cx: &mut TestAppC
         assert_eq!(settings.split_percent, 65);
         assert_eq!(
             settings.active_pane,
-            nyaterm_core::FileManagerPaneSide::Right
+            zzclawterm_core::FileManagerPaneSide::Right
         );
     });
 }
@@ -541,15 +541,15 @@ fn context_action_bar_copy_keeps_the_original_selection_after_focus_changes(
     cx: &mut TestAppContext,
 ) {
     use gpui::{Modifiers, MouseButton};
-    let root = TestTempDir::new("nyaterm-file-manager-menu-copy");
+    let root = TestTempDir::new("zzclawterm-file-manager-menu-copy");
     std::fs::create_dir_all(root.join("files")).unwrap();
     for name in ["alpha", "beta", "gamma"] {
         std::fs::write(root.join("files").join(name), b"fixture").unwrap();
     }
     let app = app_with_visible_local_session(cx, root.path(), "file-manager-test");
     cx.update(|cx| {
-        nyaterm_ui::init_components(cx);
-        nyaterm_ui::apply_component_theme(
+        zzclawterm_ui::init_components(cx);
+        zzclawterm_ui::apply_component_theme(
             crate::theme::theme_palette("dark"),
             gpui::font("Segoe UI"),
             gpui::px(14.),
@@ -557,7 +557,7 @@ fn context_action_bar_copy_keeps_the_original_selection_after_focus_changes(
         );
     });
     let workspace = workspace(cx, &app, &root.join("files").to_string_lossy());
-    let entries = nyaterm_files::file_browser::FileBrowserService::local()
+    let entries = zzclawterm_files::file_browser::FileBrowserService::local()
         .list_dir(root.join("files").to_string_lossy())
         .unwrap();
     workspace.update(cx, |workspace, _| {
@@ -582,7 +582,7 @@ fn context_action_bar_copy_keeps_the_original_selection_after_focus_changes(
         width: 900.,
     });
     let (_, cx) =
-        cx.add_window_view(move |window, cx| nyaterm_ui::nya_root(fixture.clone(), window, cx));
+        cx.add_window_view(move |window, cx| zzclawterm_ui::nya_root(fixture.clone(), window, cx));
     draw_file_manager(cx);
     let row = cx.debug_bounds("file-manager-row-left-alpha").unwrap();
     cx.simulate_mouse_down(row.center(), MouseButton::Right, Modifiers::none());
@@ -619,10 +619,10 @@ fn context_action_bar_copy_keeps_the_original_selection_after_focus_changes(
 #[gpui::test]
 fn source_dropdown_switches_a_narrow_pane_and_releases_the_workspace(cx: &mut TestAppContext) {
     cx.executor().allow_parking();
-    let root = TestTempDir::new("nyaterm-file-manager-source-dropdown");
+    let root = TestTempDir::new("zzclawterm-file-manager-source-dropdown");
     let app = app_with_visible_local_session(cx, root.path(), "file-manager-test");
     cx.update(|cx| {
-        nyaterm_ui::apply_component_theme(
+        zzclawterm_ui::apply_component_theme(
             crate::theme::theme_palette("dark"),
             gpui::font("Segoe UI"),
             gpui::px(14.),
@@ -640,7 +640,7 @@ fn source_dropdown_switches_a_narrow_pane_and_releases_the_workspace(cx: &mut Te
         width: 900.,
     });
     let (_, cx) =
-        cx.add_window_view(move |window, cx| nyaterm_ui::nya_root(fixture.clone(), window, cx));
+        cx.add_window_view(move |window, cx| zzclawterm_ui::nya_root(fixture.clone(), window, cx));
     draw_file_manager(cx);
     let source = cx.debug_bounds("file-manager-source-left").unwrap();
     cx.simulate_click(
@@ -648,7 +648,7 @@ fn source_dropdown_switches_a_narrow_pane_and_releases_the_workspace(cx: &mut Te
         Default::default(),
     );
     draw_file_manager(cx);
-    cx.update(|window, cx| assert!(nyaterm_ui::nya_popup_is_active(window, cx)));
+    cx.update(|window, cx| assert!(zzclawterm_ui::nya_popup_is_active(window, cx)));
     cx.simulate_keystrokes("down enter");
     draw_file_manager(cx);
     wait_for_listings(cx, &workspace);
@@ -662,10 +662,10 @@ fn source_dropdown_switches_a_narrow_pane_and_releases_the_workspace(cx: &mut Te
 
 #[gpui::test]
 fn search_opens_on_typing_and_escape_clears_then_restores_list_focus(cx: &mut TestAppContext) {
-    let root = TestTempDir::new("nyaterm-file-manager-search-overlay");
+    let root = TestTempDir::new("zzclawterm-file-manager-search-overlay");
     let app = app_with_visible_local_session(cx, root.path(), "file-manager-test");
     cx.update(|cx| {
-        nyaterm_ui::apply_component_theme(
+        zzclawterm_ui::apply_component_theme(
             crate::theme::theme_palette("dark"),
             gpui::font("Segoe UI"),
             gpui::px(14.),
@@ -678,7 +678,7 @@ fn search_opens_on_typing_and_escape_clears_then_restores_list_focus(cx: &mut Te
         width: 900.,
     });
     let (_, cx) =
-        cx.add_window_view(move |window, cx| nyaterm_ui::nya_root(fixture.clone(), window, cx));
+        cx.add_window_view(move |window, cx| zzclawterm_ui::nya_root(fixture.clone(), window, cx));
     draw_file_manager(cx);
     cx.update(|window, cx| {
         workspace.update(cx, |state, cx| state.focus_pane(PaneId::Left, window, cx))
@@ -726,12 +726,12 @@ fn search_opens_on_typing_and_escape_clears_then_restores_list_focus(cx: &mut Te
 fn f2_opens_rename_while_search_input_is_focused(cx: &mut TestAppContext) {
     // Directory listings use real blocking workers, which wake the test executor.
     cx.executor().allow_parking();
-    let root = TestTempDir::new("nyaterm-file-manager-f2-search-focus");
+    let root = TestTempDir::new("zzclawterm-file-manager-f2-search-focus");
     let app = app_with_visible_local_session(cx, root.path(), "file-manager-test");
     std::fs::create_dir_all(root.path()).unwrap();
     std::fs::write(root.join("navigation.txt"), b"").unwrap();
     cx.update(|cx| {
-        nyaterm_ui::apply_component_theme(
+        zzclawterm_ui::apply_component_theme(
             crate::theme::theme_palette("dark"),
             gpui::font("Segoe UI"),
             gpui::px(14.),
@@ -744,7 +744,7 @@ fn f2_opens_rename_while_search_input_is_focused(cx: &mut TestAppContext) {
         width: 900.,
     });
     let (_, cx) =
-        cx.add_window_view(move |window, cx| nyaterm_ui::nya_root(fixture.clone(), window, cx));
+        cx.add_window_view(move |window, cx| zzclawterm_ui::nya_root(fixture.clone(), window, cx));
     draw_file_manager(cx);
     // The fixture window does not trigger the workspace's initial
     // listing on its own; navigate the left pane explicitly, like the
@@ -855,12 +855,12 @@ fn rename_dialog_value(app: &Entity<NyaTermApp>, cx: &App) -> Option<String> {
 fn f2_opens_rename_while_path_input_is_focused(cx: &mut TestAppContext) {
     // Directory listings use real blocking workers, which wake the test executor.
     cx.executor().allow_parking();
-    let root = TestTempDir::new("nyaterm-file-manager-f2-path-focus");
+    let root = TestTempDir::new("zzclawterm-file-manager-f2-path-focus");
     let app = app_with_visible_local_session(cx, root.path(), "file-manager-test");
     std::fs::create_dir_all(root.path()).unwrap();
     std::fs::write(root.join("navigation.txt"), b"").unwrap();
     cx.update(|cx| {
-        nyaterm_ui::apply_component_theme(
+        zzclawterm_ui::apply_component_theme(
             crate::theme::theme_palette("dark"),
             gpui::font("Segoe UI"),
             gpui::px(14.),
@@ -873,7 +873,7 @@ fn f2_opens_rename_while_path_input_is_focused(cx: &mut TestAppContext) {
         width: 900.,
     });
     let (_, cx) =
-        cx.add_window_view(move |window, cx| nyaterm_ui::nya_root(fixture.clone(), window, cx));
+        cx.add_window_view(move |window, cx| zzclawterm_ui::nya_root(fixture.clone(), window, cx));
     draw_file_manager(cx);
     // The fixture window does not trigger the workspace's initial
     // listing on its own; navigate the left pane explicitly, like the
@@ -913,12 +913,12 @@ fn f2_opens_rename_while_path_input_is_focused(cx: &mut TestAppContext) {
 fn f2_with_modifier_keys_does_not_open_rename(cx: &mut TestAppContext) {
     // Directory listings use real blocking workers, which wake the test executor.
     cx.executor().allow_parking();
-    let root = TestTempDir::new("nyaterm-file-manager-f2-modifiers");
+    let root = TestTempDir::new("zzclawterm-file-manager-f2-modifiers");
     let app = app_with_visible_local_session(cx, root.path(), "file-manager-test");
     std::fs::create_dir_all(root.path()).unwrap();
     std::fs::write(root.join("navigation.txt"), b"").unwrap();
     cx.update(|cx| {
-        nyaterm_ui::apply_component_theme(
+        zzclawterm_ui::apply_component_theme(
             crate::theme::theme_palette("dark"),
             gpui::font("Segoe UI"),
             gpui::px(14.),
@@ -931,7 +931,7 @@ fn f2_with_modifier_keys_does_not_open_rename(cx: &mut TestAppContext) {
         width: 900.,
     });
     let (_, cx) =
-        cx.add_window_view(move |window, cx| nyaterm_ui::nya_root(fixture.clone(), window, cx));
+        cx.add_window_view(move |window, cx| zzclawterm_ui::nya_root(fixture.clone(), window, cx));
     draw_file_manager(cx);
     // The fixture window does not trigger the workspace's initial
     // listing on its own; navigate the left pane explicitly, like the
@@ -969,12 +969,12 @@ fn f2_with_modifier_keys_does_not_open_rename(cx: &mut TestAppContext) {
 fn f2_without_selection_does_not_open_rename(cx: &mut TestAppContext) {
     // Directory listings use real blocking workers, which wake the test executor.
     cx.executor().allow_parking();
-    let root = TestTempDir::new("nyaterm-file-manager-f2-no-selection");
+    let root = TestTempDir::new("zzclawterm-file-manager-f2-no-selection");
     let app = app_with_visible_local_session(cx, root.path(), "file-manager-test");
     std::fs::create_dir_all(root.path()).unwrap();
     std::fs::write(root.join("navigation.txt"), b"").unwrap();
     cx.update(|cx| {
-        nyaterm_ui::apply_component_theme(
+        zzclawterm_ui::apply_component_theme(
             crate::theme::theme_palette("dark"),
             gpui::font("Segoe UI"),
             gpui::px(14.),
@@ -987,7 +987,7 @@ fn f2_without_selection_does_not_open_rename(cx: &mut TestAppContext) {
         width: 900.,
     });
     let (_, cx) =
-        cx.add_window_view(move |window, cx| nyaterm_ui::nya_root(fixture.clone(), window, cx));
+        cx.add_window_view(move |window, cx| zzclawterm_ui::nya_root(fixture.clone(), window, cx));
     draw_file_manager(cx);
     // The fixture window does not trigger the workspace's initial
     // listing on its own; navigate the left pane explicitly, like the
@@ -1023,12 +1023,12 @@ fn f2_without_selection_does_not_open_rename(cx: &mut TestAppContext) {
 fn f2_keeps_search_text_while_rename_dialog_is_open(cx: &mut TestAppContext) {
     // Directory listings use real blocking workers, which wake the test executor.
     cx.executor().allow_parking();
-    let root = TestTempDir::new("nyaterm-file-manager-f2-search-preserved");
+    let root = TestTempDir::new("zzclawterm-file-manager-f2-search-preserved");
     let app = app_with_visible_local_session(cx, root.path(), "file-manager-test");
     std::fs::create_dir_all(root.path()).unwrap();
     std::fs::write(root.join("navigation.txt"), b"").unwrap();
     cx.update(|cx| {
-        nyaterm_ui::apply_component_theme(
+        zzclawterm_ui::apply_component_theme(
             crate::theme::theme_palette("dark"),
             gpui::font("Segoe UI"),
             gpui::px(14.),
@@ -1041,7 +1041,7 @@ fn f2_keeps_search_text_while_rename_dialog_is_open(cx: &mut TestAppContext) {
         width: 900.,
     });
     let (_, cx) =
-        cx.add_window_view(move |window, cx| nyaterm_ui::nya_root(fixture.clone(), window, cx));
+        cx.add_window_view(move |window, cx| zzclawterm_ui::nya_root(fixture.clone(), window, cx));
     draw_file_manager(cx);
     // The fixture window does not trigger the workspace's initial
     // listing on its own; navigate the left pane explicitly, like the
@@ -1107,7 +1107,7 @@ fn child_menu_keeps_endpoint_identity_and_discards_a_closed_request(cx: &mut Tes
     use crate::features::file_manager::navigation_runtime::ChildrenRequest;
     use crate::features::file_manager::pane::PanePathMenu;
     cx.executor().allow_parking();
-    let root = TestTempDir::new("nyaterm-file-manager-children");
+    let root = TestTempDir::new("zzclawterm-file-manager-children");
     std::fs::create_dir_all(root.join("child")).unwrap();
     let app = app_with_visible_local_session(cx, root.path(), "file-manager-test");
     let path = RemoteFilePath::new(root.path().to_string_lossy());
@@ -1185,7 +1185,7 @@ fn favorites_share_saved_connection_settings_and_keep_temporary_sources_in_memor
     cx: &mut TestAppContext,
 ) {
     cx.executor().allow_parking();
-    let root = TestTempDir::new("nyaterm-file-manager-favorites");
+    let root = TestTempDir::new("zzclawterm-file-manager-favorites");
     let app = app_with_visible_local_session(cx, root.path(), "file-manager-test");
     app.update(cx, |app, cx| {
         let saved = PaneEndpoint::OfflineConnection("saved-source".into());
@@ -1219,12 +1219,12 @@ fn breadcrumb_popup_mouse_and_keyboard_navigation_keep_the_original_path(cx: &mu
     use crate::features::file_manager::pane::PanePathMenu;
     use gpui::{Modifiers, MouseButton};
     cx.executor().allow_parking();
-    let root = TestTempDir::new("nyaterm-file-manager-path-popup");
+    let root = TestTempDir::new("zzclawterm-file-manager-path-popup");
     let app = app_with_visible_local_session(cx, root.path(), "file-manager-test");
     std::fs::create_dir_all(root.join("child")).unwrap();
     let path = RemoteFilePath::new(root.join("child").to_string_lossy());
     cx.update(|cx| {
-        nyaterm_ui::apply_component_theme(
+        zzclawterm_ui::apply_component_theme(
             crate::theme::theme_palette("dark"),
             gpui::font("Segoe UI"),
             gpui::px(14.),
@@ -1237,7 +1237,7 @@ fn breadcrumb_popup_mouse_and_keyboard_navigation_keep_the_original_path(cx: &mu
         width: 900.,
     });
     let (_, cx) =
-        cx.add_window_view(move |window, cx| nyaterm_ui::nya_root(fixture.clone(), window, cx));
+        cx.add_window_view(move |window, cx| zzclawterm_ui::nya_root(fixture.clone(), window, cx));
     for keyboard in [false, true] {
         cx.update(|window, cx| {
             workspace.update(cx, |state, cx| {
@@ -1270,11 +1270,11 @@ fn editing_a_restored_path_resolves_home_without_navigating_and_expands_tilde(
     cx: &mut TestAppContext,
 ) {
     cx.executor().allow_parking();
-    let root = TestTempDir::new("nyaterm-file-manager-path-home");
+    let root = TestTempDir::new("zzclawterm-file-manager-path-home");
     let app = app_with_visible_local_session(cx, root.path(), "file-manager-test");
     std::fs::create_dir_all(root.join("home")).unwrap();
     cx.update(|cx| {
-        nyaterm_ui::apply_component_theme(
+        zzclawterm_ui::apply_component_theme(
             crate::theme::theme_palette("dark"),
             gpui::font("Segoe UI"),
             gpui::px(14.),
@@ -1289,7 +1289,7 @@ fn editing_a_restored_path_resolves_home_without_navigating_and_expands_tilde(
         width: 900.,
     });
     let (_, cx) =
-        cx.add_window_view(move |window, cx| nyaterm_ui::nya_root(fixture.clone(), window, cx));
+        cx.add_window_view(move |window, cx| zzclawterm_ui::nya_root(fixture.clone(), window, cx));
     draw_file_manager(cx);
     cx.update(|window, cx| {
         workspace.update(cx, |state, cx| {
@@ -1322,12 +1322,12 @@ fn editing_a_restored_path_resolves_home_without_navigating_and_expands_tilde(
 
 #[gpui::test]
 fn parent_listing_reveals_selected_directory_after_list_layout(cx: &mut TestAppContext) {
-    use nyaterm_files::sftp::{SftpFileEntry, SftpFileType};
+    use zzclawterm_files::sftp::{SftpFileEntry, SftpFileType};
 
-    let root = TestTempDir::new("nyaterm-file-manager-parent-scroll");
+    let root = TestTempDir::new("zzclawterm-file-manager-parent-scroll");
     let app = app_with_visible_local_session(cx, root.path(), "file-manager-test");
     cx.update(|cx| {
-        nyaterm_ui::apply_component_theme(
+        zzclawterm_ui::apply_component_theme(
             crate::theme::theme_palette("dark"),
             gpui::font("Segoe UI"),
             gpui::px(14.),
@@ -1363,7 +1363,7 @@ fn parent_listing_reveals_selected_directory_after_list_layout(cx: &mut TestAppC
         width: 900.,
     });
     let (_, cx) =
-        cx.add_window_view(move |window, cx| nyaterm_ui::nya_root(fixture.clone(), window, cx));
+        cx.add_window_view(move |window, cx| zzclawterm_ui::nya_root(fixture.clone(), window, cx));
     draw_file_manager(cx);
     let row = cx.debug_bounds("file-manager-row-left-item1500").unwrap();
     cx.read(|cx| {
@@ -1390,10 +1390,10 @@ fn parent_listing_reveals_selected_directory_after_list_layout(cx: &mut TestAppC
 #[gpui::test]
 fn measured_workspace_switches_to_single_pane_and_keeps_input_focus(cx: &mut TestAppContext) {
     cx.executor().allow_parking();
-    let root = TestTempDir::new("nyaterm-file-manager-geometry");
+    let root = TestTempDir::new("zzclawterm-file-manager-geometry");
     let app = app_with_visible_local_session(cx, root.path(), "file-manager-test");
     cx.update(|cx| {
-        nyaterm_ui::apply_component_theme(
+        zzclawterm_ui::apply_component_theme(
             crate::theme::theme_palette("dark"),
             gpui::font("Segoe UI"),
             gpui::px(14.),
@@ -1407,7 +1407,7 @@ fn measured_workspace_switches_to_single_pane_and_keeps_input_focus(cx: &mut Tes
     });
     let (_, cx) = cx.add_window_view({
         let fixture = fixture.clone();
-        move |window, cx| nyaterm_ui::nya_root(fixture.clone(), window, cx)
+        move |window, cx| zzclawterm_ui::nya_root(fixture.clone(), window, cx)
     });
     draw_file_manager(cx);
     cx.read(|cx| {
@@ -1517,7 +1517,7 @@ fn either_pane_swap_button_keeps_search_selection_and_focus_with_the_source(
     use gpui::{Modifiers, MouseButton};
 
     cx.executor().allow_parking();
-    let root = TestTempDir::new("nyaterm-file-manager-toolbar-swap");
+    let root = TestTempDir::new("zzclawterm-file-manager-toolbar-swap");
     for name in ["left", "right"] {
         let directory = root.join(name);
         std::fs::create_dir_all(&directory).unwrap();
@@ -1525,7 +1525,7 @@ fn either_pane_swap_button_keeps_search_selection_and_focus_with_the_source(
     }
     let app = app_with_visible_local_session(cx, root.path(), "file-manager-test");
     cx.update(|cx| {
-        nyaterm_ui::apply_component_theme(
+        zzclawterm_ui::apply_component_theme(
             crate::theme::theme_palette("dark"),
             gpui::font("Segoe UI"),
             gpui::px(14.),
@@ -1536,7 +1536,7 @@ fn either_pane_swap_button_keeps_search_selection_and_focus_with_the_source(
     workspace.update(cx, |state, cx| {
         for (pane, name) in [(PaneId::Left, "left"), (PaneId::Right, "right")] {
             let directory = root.join(name).to_string_lossy().into_owned();
-            let entries = nyaterm_files::file_browser::FileBrowserService::local()
+            let entries = zzclawterm_files::file_browser::FileBrowserService::local()
                 .list_dir(&directory)
                 .unwrap();
             let state = state.pane_mut(pane);
@@ -1559,7 +1559,7 @@ fn either_pane_swap_button_keeps_search_selection_and_focus_with_the_source(
         width: 900.,
     });
     let (_, cx) =
-        cx.add_window_view(move |window, cx| nyaterm_ui::nya_root(fixture.clone(), window, cx));
+        cx.add_window_view(move |window, cx| zzclawterm_ui::nya_root(fixture.clone(), window, cx));
     draw_file_manager(cx);
 
     for (clicked, selector) in [
@@ -1630,16 +1630,16 @@ fn either_pane_swap_button_keeps_search_selection_and_focus_with_the_source(
 #[gpui::test]
 fn frozen_workspace_intent_survives_source_selection_changes_and_swap(cx: &mut TestAppContext) {
     use crate::features::transfers::file_operations::FileTransferOperation;
-    let root = TestTempDir::new("nyaterm-file-manager-freeze");
+    let root = TestTempDir::new("zzclawterm-file-manager-freeze");
     let app = app_with_visible_local_session(cx, root.path(), "file-manager-test");
     let workspace = workspace(cx, &app, "/initial");
     workspace.update(cx, |state, cx| {
-        let entry = nyaterm_files::sftp::SftpFileEntry {
+        let entry = zzclawterm_files::sftp::SftpFileEntry {
             mtp_object: None,
             name: "�".into(),
             path: "/initial/�".into(),
             raw_path_token: RemoteFilePath::from_raw("", b"/initial/\xff").raw_path_token,
-            file_type: nyaterm_files::sftp::SftpFileType::File,
+            file_type: zzclawterm_files::sftp::SftpFileType::File,
             size: Some(3),
             permissions: None,
             owner: String::new(),
@@ -1686,14 +1686,14 @@ fn rendered_context_menu_keeps_multi_selection_and_activates_the_clicked_pane(
     cx: &mut TestAppContext,
 ) {
     use gpui::{Modifiers, MouseButton};
-    let root = TestTempDir::new("nyaterm-file-manager-context-menu");
+    let root = TestTempDir::new("zzclawterm-file-manager-context-menu");
     std::fs::create_dir_all(root.join("data")).unwrap();
     for name in ["alpha", "beta", "gamma"] {
         std::fs::write(root.join("data").join(name), b"fixture").unwrap();
     }
     let app = app_with_visible_local_session(cx, root.path(), "file-manager-test");
     cx.update(|cx| {
-        nyaterm_ui::apply_component_theme(
+        zzclawterm_ui::apply_component_theme(
             crate::theme::theme_palette("dark"),
             gpui::font("Segoe UI"),
             gpui::px(14.),
@@ -1701,7 +1701,7 @@ fn rendered_context_menu_keeps_multi_selection_and_activates_the_clicked_pane(
         )
     });
     let workspace = workspace(cx, &app, &root.join("data").to_string_lossy());
-    let entries = nyaterm_files::file_browser::FileBrowserService::local()
+    let entries = zzclawterm_files::file_browser::FileBrowserService::local()
         .list_dir(root.join("data").to_string_lossy())
         .unwrap();
     workspace.update(cx, |state, _| {
@@ -1715,7 +1715,7 @@ fn rendered_context_menu_keeps_multi_selection_and_activates_the_clicked_pane(
         width: 900.,
     });
     let (_, cx) =
-        cx.add_window_view(move |window, cx| nyaterm_ui::nya_root(fixture.clone(), window, cx));
+        cx.add_window_view(move |window, cx| zzclawterm_ui::nya_root(fixture.clone(), window, cx));
     draw_file_manager(cx);
     let left = cx.debug_bounds("file-manager-row-left-alpha").unwrap();
     assert_eq!(left.size.height, gpui::px(30.));
@@ -1754,7 +1754,7 @@ fn system_file_drop_on_an_offline_adb_pane_paints_a_localized_error_notification
 ) {
     use gpui::{ExternalPaths, FileDropEvent};
     cx.executor().allow_parking();
-    let root = TestTempDir::new("nyaterm-file-manager-offline-adb-drop");
+    let root = TestTempDir::new("zzclawterm-file-manager-offline-adb-drop");
     std::fs::create_dir_all(root.path().join("target")).unwrap();
     let input = root.path().join("input.txt");
     std::fs::write(&input, b"offline drop").unwrap();
@@ -1767,7 +1767,7 @@ fn system_file_drop_on_an_offline_adb_pane_paints_a_localized_error_notification
     let palette = crate::theme::theme_palette("dark");
     cx.update(|cx| {
         cx.set_reduce_motion(true);
-        nyaterm_ui::apply_component_theme(palette, gpui::font("Segoe UI"), gpui::px(14.), cx);
+        zzclawterm_ui::apply_component_theme(palette, gpui::font("Segoe UI"), gpui::px(14.), cx);
     });
     let workspace = workspace(cx, &app, "/device");
     let key = cx.read(|cx| {
@@ -1780,7 +1780,7 @@ fn system_file_drop_on_an_offline_adb_pane_paints_a_localized_error_notification
         state.left.endpoint = PaneEndpoint::Adb(key);
         state.left.disconnected = true;
         state.left.entries = std::sync::Arc::new(
-            nyaterm_files::file_browser::FileBrowserService::local()
+            zzclawterm_files::file_browser::FileBrowserService::local()
                 .list_dir(root.path().to_string_lossy())
                 .unwrap(),
         );
@@ -1790,7 +1790,7 @@ fn system_file_drop_on_an_offline_adb_pane_paints_a_localized_error_notification
         width: 900.,
     });
     let (_, cx) =
-        cx.add_window_view(move |window, cx| nyaterm_ui::nya_root(fixture.clone(), window, cx));
+        cx.add_window_view(move |window, cx| zzclawterm_ui::nya_root(fixture.clone(), window, cx));
     cx.update(|window, cx| {
         app.update(cx, |app, _| {
             app.shell
@@ -1836,14 +1836,14 @@ fn system_file_drop_on_a_directory_row_uses_its_local_identity_and_actual_destin
 ) {
     use gpui::{ExternalPaths, FileDropEvent};
     cx.executor().allow_parking();
-    let root = TestTempDir::new("nyaterm-file-manager-external-drop");
+    let root = TestTempDir::new("zzclawterm-file-manager-external-drop");
     let directory = root.path().join("target");
     std::fs::create_dir_all(&directory).unwrap();
     let input = root.path().join("input.txt");
     std::fs::write(&input, b"external drop content").unwrap();
     let app = app_with_visible_local_session(cx, root.path(), "file-manager-test");
     cx.update(|cx| {
-        nyaterm_ui::apply_component_theme(
+        zzclawterm_ui::apply_component_theme(
             crate::theme::theme_palette("dark"),
             gpui::font("Segoe UI"),
             gpui::px(14.),
@@ -1853,7 +1853,7 @@ fn system_file_drop_on_a_directory_row_uses_its_local_identity_and_actual_destin
     let workspace = workspace(cx, &app, &root.path().to_string_lossy());
     workspace.update(cx, |state, _| {
         state.left.entries = std::sync::Arc::new(
-            nyaterm_files::file_browser::FileBrowserService::local()
+            zzclawterm_files::file_browser::FileBrowserService::local()
                 .list_dir(root.path().to_string_lossy())
                 .unwrap(),
         );
@@ -1863,7 +1863,7 @@ fn system_file_drop_on_a_directory_row_uses_its_local_identity_and_actual_destin
         width: 900.,
     });
     let (_, cx) =
-        cx.add_window_view(move |window, cx| nyaterm_ui::nya_root(fixture.clone(), window, cx));
+        cx.add_window_view(move |window, cx| zzclawterm_ui::nya_root(fixture.clone(), window, cx));
     cx.update(|window, cx| {
         app.update(cx, |app, cx| {
             app.shell
@@ -1921,13 +1921,13 @@ fn system_file_drop_on_a_directory_row_uses_its_local_identity_and_actual_destin
 #[gpui::test]
 fn clipboard_internal_cut_to_local_runs_once_and_refreshes_the_target(cx: &mut TestAppContext) {
     cx.executor().allow_parking();
-    let root = TestTempDir::new("nyaterm-clipboard-local-move");
+    let root = TestTempDir::new("zzclawterm-clipboard-local-move");
     std::fs::create_dir_all(root.join("source")).unwrap();
     std::fs::create_dir_all(root.join("target")).unwrap();
     std::fs::write(root.join("source/clipboard.txt"), b"clipboard content").unwrap();
     let app = app_with_visible_local_session(cx, root.path(), "clipboard-test");
     let target = RemoteFilePath::new(root.join("target").to_string_lossy());
-    let entries = nyaterm_files::file_browser::FileBrowserService::local()
+    let entries = zzclawterm_files::file_browser::FileBrowserService::local()
         .list_dir_path(&RemoteFilePath::new(root.join("source").to_string_lossy()))
         .unwrap();
     let cx = session_focus_test_window(cx, &app);
@@ -1970,7 +1970,7 @@ fn clipboard_internal_cut_to_local_runs_once_and_refreshes_the_target(cx: &mut T
             .unwrap();
         assert_eq!(
             job.source_type,
-            Some(nyaterm_files::sftp::SftpFileType::File)
+            Some(zzclawterm_files::sftp::SftpFileType::File)
         );
         assert_eq!(
             job.summary.as_ref().unwrap().local_path,
@@ -1981,10 +1981,10 @@ fn clipboard_internal_cut_to_local_runs_once_and_refreshes_the_target(cx: &mut T
 
 #[gpui::test]
 fn replacing_file_clipboard_with_text_prevents_stale_file_paste(cx: &mut TestAppContext) {
-    let root = TestTempDir::new("nyaterm-clipboard-replaced");
+    let root = TestTempDir::new("zzclawterm-clipboard-replaced");
     let app = app_with_visible_local_session(cx, root.path(), "clipboard-test");
     std::fs::write(root.join("source.txt"), b"source").unwrap();
-    let service = nyaterm_files::file_browser::FileBrowserService::local();
+    let service = zzclawterm_files::file_browser::FileBrowserService::local();
     let path = RemoteFilePath::new(root.path().to_string_lossy());
     let entries = service
         .list_dir_path(&path)
@@ -2019,7 +2019,7 @@ fn replacing_file_clipboard_with_text_prevents_stale_file_paste(cx: &mut TestApp
 fn path_completion_fills_without_navigating_then_enters_and_escapes_in_two_steps(
     cx: &mut TestAppContext,
 ) {
-    use nyaterm_file_browser_gpui::completion::CompletionStatus;
+    use zzclawterm_file_browser_gpui::completion::CompletionStatus;
     fn wait_for_completion(
         cx: &mut VisualTestContext,
         description: &str,
@@ -2040,11 +2040,11 @@ fn path_completion_fills_without_navigating_then_enters_and_escapes_in_two_steps
         }
     }
     cx.executor().allow_parking();
-    let root = TestTempDir::new("nyaterm-path-completion");
+    let root = TestTempDir::new("zzclawterm-path-completion");
     std::fs::create_dir_all(root.join("alpha").join("child")).unwrap();
     std::fs::create_dir_all(root.join("alpine")).unwrap();
     cx.update(|cx| {
-        nyaterm_ui::apply_component_theme(
+        zzclawterm_ui::apply_component_theme(
             crate::theme::theme_palette("dark"),
             gpui::font("Segoe UI"),
             gpui::px(14.),
@@ -2061,7 +2061,7 @@ fn path_completion_fills_without_navigating_then_enters_and_escapes_in_two_steps
         width: 900.,
     });
     let (_, cx) =
-        cx.add_window_view(move |window, cx| nyaterm_ui::nya_root(fixture.clone(), window, cx));
+        cx.add_window_view(move |window, cx| zzclawterm_ui::nya_root(fixture.clone(), window, cx));
     draw_file_manager(cx);
     cx.update(|window, cx| {
         workspace.update(cx, |state, cx| {

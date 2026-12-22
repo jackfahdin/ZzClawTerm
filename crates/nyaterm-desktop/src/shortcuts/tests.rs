@@ -1,5 +1,5 @@
 use gpui::{KeyBinding, KeyContext, Keymap};
-use nyaterm_ui::NyaPaste;
+use zzclawterm_ui::NyaPaste;
 
 use super::actions::{
     OpenSettings, RenameFile, SwitchToTab, TerminalCopy, TerminalPaste, ToggleRdpFullscreen,
@@ -735,7 +735,7 @@ fn ctrl_insert_fallback_preserves_input_and_modal_shortcuts(cx: &mut gpui::TestA
     let resolved = ResolvedKeymap::resolve(&overrides);
     let mut bindings = vec![KeyBinding::new(
         "ctrl-insert",
-        nyaterm_ui::NyaCopy,
+        zzclawterm_ui::NyaCopy,
         Some("Input"),
     )];
     bindings.extend(cx.update(|cx| gpui_bindings(&resolved, cx)));
@@ -757,7 +757,7 @@ fn ctrl_insert_fallback_preserves_input_and_modal_shortcuts(cx: &mut gpui::TestA
         assert!(!pending);
         if nested == "Input" {
             assert_eq!(actions.len(), 1);
-            assert!(actions[0].action().partial_eq(&nyaterm_ui::NyaCopy));
+            assert!(actions[0].action().partial_eq(&zzclawterm_ui::NyaCopy));
         } else {
             assert!(actions.is_empty(), "{nested} must suppress terminal copy");
         }
@@ -883,8 +883,8 @@ fn ctrl_c_copy_fallback_is_exact_and_preserves_nested_input_bindings(
             .keystroke()
             .clone();
         let mut bindings = vec![
-            KeyBinding::new("ctrl-c", nyaterm_ui::NyaCopy, Some("Root")),
-            KeyBinding::new("ctrl-c", nyaterm_ui::NyaCopy, Some("Input")),
+            KeyBinding::new("ctrl-c", zzclawterm_ui::NyaCopy, Some("Root")),
+            KeyBinding::new("ctrl-c", zzclawterm_ui::NyaCopy, Some("Input")),
         ];
         bindings.extend(cx.update(|cx| gpui_bindings(&resolved, cx)));
         let keymap = Keymap::new(bindings);
@@ -910,7 +910,7 @@ fn ctrl_c_copy_fallback_is_exact_and_preserves_nested_input_bindings(
         contexts.push(KeyContext::parse("Input").unwrap());
         let (actions, _) =
             keymap.bindings_for_input(&[gpui::Keystroke::parse("ctrl-c").unwrap()], &contexts);
-        assert!(actions[0].action().partial_eq(&nyaterm_ui::NyaCopy));
+        assert!(actions[0].action().partial_eq(&zzclawterm_ui::NyaCopy));
         assert!(
             actions
                 .iter()

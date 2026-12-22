@@ -4,7 +4,7 @@ use crate::features::pages::settings::settings_preference_toggle_row;
 use rust_i18n::t;
 
 use gpui::{Context, IntoElement, SharedString, div, prelude::*};
-use nyaterm_ui::NyaSelectOption;
+use zzclawterm_ui::NyaSelectOption;
 
 use crate::features::{pages::settings::panel::SettingsPanel, transfers::duplicate_policy_label};
 
@@ -46,7 +46,7 @@ impl SettingsPanel {
                                 settings_input_action_control(
                                     260.,
                                     download_path_input,
-                                    nyaterm_ui::NyaButton::new(
+                                    zzclawterm_ui::NyaButton::new(
                                         "transfer-browse-download",
                                         t!("settings.browse"),
                                     )

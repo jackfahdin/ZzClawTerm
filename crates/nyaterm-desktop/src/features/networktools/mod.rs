@@ -27,21 +27,21 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use gpui::{AnyElement, Context};
-use nyaterm_core::models::networktools::NetworkToolsSettings;
-use nyaterm_core::models::port_scan::PortScanSettings;
-use nyaterm_store::StoreDomain;
-use nyaterm_transport::host_scan::HostScanConfig;
-use nyaterm_transport::networktools::{
+use zzclawterm_core::models::networktools::NetworkToolsSettings;
+use zzclawterm_core::models::port_scan::PortScanSettings;
+use zzclawterm_store::StoreDomain;
+use zzclawterm_transport::host_scan::HostScanConfig;
+use zzclawterm_transport::networktools::{
     NetworkToolEvent, NetworkToolKind, TransferDirection, TransferOutcome,
 };
-use nyaterm_transport::ping::PingSweepConfig;
-use nyaterm_ui::NyaWindowHandle;
-use nyaterm_ui::notification::NyaNotificationKind;
+use zzclawterm_transport::ping::PingSweepConfig;
+use zzclawterm_ui::NyaWindowHandle;
+use zzclawterm_ui::notification::NyaNotificationKind;
 use rust_i18n::t;
 
 use crate::features::NyaTermApp;
 use crate::features::networktools::common::ids;
-use nyaterm_transport::networktools::runtime::RuntimeCommand;
+use zzclawterm_transport::networktools::runtime::RuntimeCommand;
 
 pub(in crate::features) use state::NetworkToolsFeatureState;
 
@@ -55,21 +55,21 @@ macro_rules! networktools_log {
         match $kind {
             NetworkToolKind::Tftp => {
                 tracing::event!(
-                    target: "nyaterm::networktools::tftp",
+                    target: "zzclawterm::networktools::tftp",
                     $level,
                     $($fields)*
                 )
             }
             NetworkToolKind::Ftp => {
                 tracing::event!(
-                    target: "nyaterm::networktools::ftp",
+                    target: "zzclawterm::networktools::ftp",
                     $level,
                     $($fields)*
                 )
             }
             NetworkToolKind::Http => {
                 tracing::event!(
-                    target: "nyaterm::networktools::http",
+                    target: "zzclawterm::networktools::http",
                     $level,
                     $($fields)*
                 )
@@ -335,7 +335,7 @@ impl NyaTermApp {
         let revision = self.networktools.port_scan.advance_revision();
         let queued = self.submit_store_request(
             0,
-            nyaterm_store::store_mutation(StoreDomain::Settings, move |store| {
+            zzclawterm_store::store_mutation(StoreDomain::Settings, move |store| {
                 store.update_networktools_settings(|settings| settings.port_scan = next)
             }),
             move |this, event, cx| this.apply_port_scan_save_result(revision, event.outcome, cx),
@@ -351,7 +351,7 @@ impl NyaTermApp {
     fn apply_port_scan_save_result(
         &mut self,
         revision: u64,
-        outcome: Result<NetworkToolsSettings, nyaterm_store::StoreOperationError>,
+        outcome: Result<NetworkToolsSettings, zzclawterm_store::StoreOperationError>,
         cx: &mut Context<Self>,
     ) {
         if revision != self.networktools.port_scan.settings_revision {
@@ -631,7 +631,7 @@ impl NyaTermApp {
 
     fn networktools_runtime_settings(
         &self,
-    ) -> nyaterm_core::models::networktools::NetworkToolsSettings {
+    ) -> zzclawterm_core::models::networktools::NetworkToolsSettings {
         let mut settings = self.networktools.settings().clone();
         if settings.tftp.root_dir.trim().is_empty()
             && let Some(directory) = default_networktools_share_dir()
@@ -666,7 +666,7 @@ impl NyaTermApp {
 
 #[cfg(test)]
 mod descriptor_tests {
-    use nyaterm_transport::networktools::NetworkToolKind;
+    use zzclawterm_transport::networktools::NetworkToolKind;
     use rust_i18n::t;
 
     #[test]

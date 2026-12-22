@@ -1,6 +1,6 @@
 use gpui::{AppContext as _, Context, div, prelude::*};
-use nyaterm_core::terminal_macro::TerminalMacro;
-use nyaterm_ui::{NyaButton, NyaButtonVariant, NyaDialogWindowExt as _};
+use zzclawterm_core::terminal_macro::TerminalMacro;
+use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaDialogWindowExt as _};
 use rust_i18n::t;
 
 use super::{AutomationPage, DraftAction, DraftEdit};

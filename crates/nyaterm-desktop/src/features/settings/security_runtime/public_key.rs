@@ -1,7 +1,7 @@
 use gpui::{AppContext, Context, Window};
-use nyaterm_core::SecretString;
-use nyaterm_transport::ssh_keys::{PublicKeyCopyError, derive_public_key_for_copy};
-use nyaterm_ui::{NyaDialogWindowExt as _, NyaInputState};
+use zzclawterm_core::SecretString;
+use zzclawterm_transport::ssh_keys::{PublicKeyCopyError, derive_public_key_for_copy};
+use zzclawterm_ui::{NyaDialogWindowExt as _, NyaInputState};
 use rust_i18n::t;
 
 use super::jobs::SecurityStoreLocation;
@@ -177,7 +177,7 @@ impl NyaTermApp {
                         self.notify_operation_at(
                             Some(origin),
                             "copy-public-key",
-                            nyaterm_ui::notification::NyaNotificationKind::Error,
+                            zzclawterm_ui::notification::NyaNotificationKind::Error,
                             t!("common.copyFailed").to_string(),
                             cx,
                         );

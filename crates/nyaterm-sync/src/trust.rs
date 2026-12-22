@@ -2,7 +2,7 @@
 //! transient local decisions, never part of a replica or portable backup.
 use std::collections::{BTreeMap, BTreeSet};
 
-use nyaterm_core::sync_schema::{SyncFieldId, SyncResourceId, SyncValues, trust::KINDS};
+use zzclawterm_core::sync_schema::{SyncFieldId, SyncResourceId, SyncValues, trust::KINDS};
 use serde_json::{Value, json};
 
 use crate::engine::digest;
@@ -76,7 +76,7 @@ pub fn approved(
 #[cfg(test)]
 mod tests {
     use crate::trust::{approved, reviews};
-    use nyaterm_core::sync_schema::SyncProjection;
+    use zzclawterm_core::sync_schema::SyncProjection;
     use serde_json::json;
     use std::collections::BTreeMap;
 

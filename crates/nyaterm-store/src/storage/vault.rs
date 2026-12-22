@@ -4,7 +4,7 @@
 //! `credentials` table and the same encrypt-on-write / decrypt-on-read shape.
 //! Table name, key prefixes and record layout are unchanged.
 
-use nyaterm_core::models::credentials::{
+use zzclawterm_core::models::credentials::{
     CredentialAuthSource, CredentialCandidateKey, CredentialResolveError, PasswordUpdate,
 };
 use redb::ReadableTable;
@@ -15,7 +15,7 @@ use super::{
     PASSWORD_PREFIX, SSH_KEY_FILE_IMPORT_MAX_BYTES, SSH_KEY_PREFIX, StorageError,
     decrypt_optional_secret, deserialize_json, entity_key, write_json_in_txn,
 };
-use nyaterm_core::{
+use zzclawterm_core::{
     DecryptedOtpEntry, DecryptedSavedCredential, DecryptedSavedPassword, DecryptedSshKey, OtpEntry,
     SavedCredential, SavedPassword, SecretString, SshKey,
 };
@@ -176,7 +176,7 @@ impl ConnectionStore {
             .filter(|path| !path.is_empty())
         {
             let bytes = read_limited_ssh_key_bytes(path, "key material")?;
-            let content = nyaterm_core::ssh_keys::normalize_private_key_import(&bytes)
+            let content = zzclawterm_core::ssh_keys::normalize_private_key_import(&bytes)
                 .map_err(|error| StorageError::InvalidData(error.to_string()))?;
             let token = self.get_or_create_master_key_token(&crypto)?;
             Some(
@@ -371,7 +371,7 @@ impl ConnectionStore {
     /// Metadata remains usable without decrypting the account password for connection-source auth.
     pub fn load_account_for_auth(
         &self,
-        auth: &nyaterm_core::models::credentials::ConnectionAuth,
+        auth: &zzclawterm_core::models::credentials::ConnectionAuth,
     ) -> Result<Option<DecryptedSavedPassword>, StorageError> {
         let Some(id) = auth.saved_account_id() else {
             return Ok(None);
@@ -566,8 +566,8 @@ impl ConnectionStore {
     /// Username requests never decrypt a password.
     pub fn resolve_credential_input(
         &self,
-        expected: &nyaterm_core::models::credentials::CredentialPromptMetadata,
-        kind: nyaterm_core::CredentialPromptKind,
+        expected: &zzclawterm_core::models::credentials::CredentialPromptMetadata,
+        kind: zzclawterm_core::CredentialPromptKind,
     ) -> Result<Option<SecretString>, StorageError> {
         let Some(entry) = self.load_credential_by_id(&expected.id)? else {
             return Ok(None);
@@ -590,10 +590,10 @@ impl ConnectionStore {
             return Err(CredentialResolveError::Changed.into());
         }
         match kind {
-            nyaterm_core::CredentialPromptKind::Username => {
+            zzclawterm_core::CredentialPromptKind::Username => {
                 Ok((!metadata.username.is_empty()).then(|| metadata.username.into()))
             }
-            nyaterm_core::CredentialPromptKind::Password => {
+            zzclawterm_core::CredentialPromptKind::Password => {
                 let password = self
                     .load_decrypted_credential_candidate(&expected.candidate_key())?
                     .and_then(|entry| entry.password)
@@ -896,9 +896,9 @@ fn read_limited_ssh_key_bytes(
 
 #[cfg(test)]
 mod tests {
-    use nyaterm_core::models::credentials::{SavedPassword, SshKey};
-    use nyaterm_core::portable_snapshot::PortableSnapshotKind;
-    use nyaterm_core::test_support::TestTempDir;
+    use zzclawterm_core::models::credentials::{SavedPassword, SshKey};
+    use zzclawterm_core::portable_snapshot::PortableSnapshotKind;
+    use zzclawterm_core::test_support::TestTempDir;
     use serde_json::{Value, json};
 
     use crate::storage::{
@@ -969,7 +969,7 @@ mod tests {
     #[test]
     fn pkcs8_der_import_survives_backup_and_rejects_invalid_replacement() {
         use pkcs8::{AlgorithmIdentifierRef, ObjectIdentifier, PrivateKeyInfoRef, SecretDocument};
-        let dir = TestTempDir::new("nyaterm-pkcs8-import");
+        let dir = TestTempDir::new("zzclawterm-pkcs8-import");
         let store = ConnectionStore::open(&dir).unwrap();
         let scalar = [9u8; 32];
         let document = SecretDocument::try_from(PrivateKeyInfoRef::new(
@@ -990,7 +990,7 @@ mod tests {
         };
         store.save_ssh_key(draft()).unwrap();
         let expected =
-            nyaterm_core::ssh_keys::normalize_private_key_import(document.as_bytes()).unwrap();
+            zzclawterm_core::ssh_keys::normalize_private_key_import(document.as_bytes()).unwrap();
         assert_eq!(
             store
                 .load_decrypted_ssh_key_by_id("pkcs8")
@@ -1011,7 +1011,7 @@ mod tests {
         assert!(store.save_ssh_key(draft()).is_err());
         assert_eq!(raw_entry(&store, SSH_KEY_PREFIX, "pkcs8"), before);
         for kind in [PortableSnapshotKind::Backup, PortableSnapshotKind::Sync] {
-            let target_dir = TestTempDir::new("nyaterm-pkcs8-restored");
+            let target_dir = TestTempDir::new("zzclawterm-pkcs8-restored");
             let target = ConnectionStore::open(&target_dir).unwrap();
             let mut snapshot = store
                 .build_raw_portable_snapshot(kind, "device", "test")
@@ -1031,7 +1031,7 @@ mod tests {
         drop(store);
         let archive = dir.join("fixture.nya");
         ConnectionStore::export_config_database(&dir, None, &archive).unwrap();
-        let target_dir = TestTempDir::new("nyaterm-pkcs8-nya");
+        let target_dir = TestTempDir::new("zzclawterm-pkcs8-nya");
         ConnectionStore::import_config_database(&target_dir, None, &archive).unwrap();
         let target = ConnectionStore::open(&target_dir).unwrap();
         assert_eq!(
@@ -1047,7 +1047,7 @@ mod tests {
 
     #[test]
     fn ssh_passphrases_round_trip_verbatim_or_remain_absent() {
-        let dir = TestTempDir::new("nyaterm-vault-key-whitespace");
+        let dir = TestTempDir::new("zzclawterm-vault-key-whitespace");
         let store = ConnectionStore::open(&dir).unwrap();
         for passphrase in [Some("  密碼  "), Some("   "), None] {
             let key: SshKey =
@@ -1064,7 +1064,7 @@ mod tests {
 
     #[test]
     fn accounts_and_keys_append_and_edits_preserve_order_and_encrypted_secrets() {
-        let dir = TestTempDir::new("nyaterm-vault-append-order");
+        let dir = TestTempDir::new("zzclawterm-vault-append-order");
         let store = ConnectionStore::open(&dir).unwrap();
         seed_encrypted_accounts_and_keys(&store);
         let account: SavedPassword =
@@ -1105,7 +1105,7 @@ mod tests {
 
     #[test]
     fn vault_reorder_preserves_unknown_fields_and_locked_payloads_and_rolls_back_corruption() {
-        let dir = TestTempDir::new("nyaterm-vault-reorder-raw");
+        let dir = TestTempDir::new("zzclawterm-vault-reorder-raw");
         let store = ConnectionStore::open(&dir).unwrap();
         type Reorder = fn(&ConnectionStore, &[(String, i32)]) -> Result<(), StorageError>;
         for (prefix, reorder) in [
@@ -1148,7 +1148,7 @@ mod tests {
 
     #[test]
     fn legacy_vault_records_keep_name_order_until_reordered() {
-        let dir = TestTempDir::new("nyaterm-vault-legacy-order");
+        let dir = TestTempDir::new("zzclawterm-vault-legacy-order");
         let store = ConnectionStore::open(&dir).unwrap();
         for prefix in [PASSWORD_PREFIX, SSH_KEY_PREFIX] {
             for (id, name) in [("a", "Zulu"), ("c", "Alpha"), ("b", "Alpha")] {
@@ -1191,7 +1191,7 @@ mod tests {
 
     #[test]
     fn account_and_key_order_survives_reopen_sync_snapshots_and_nya_backup() {
-        let source_dir = TestTempDir::new("nyaterm-vault-order-source");
+        let source_dir = TestTempDir::new("zzclawterm-vault-order-source");
         let store = ConnectionStore::open(&source_dir).unwrap();
         seed_encrypted_accounts_and_keys(&store);
         let updates = [("b".into(), 0), ("a".into(), 1)];
@@ -1203,7 +1203,7 @@ mod tests {
         let store = ConnectionStore::open(&source_dir).unwrap();
         assert_reordered_catalog(&store);
         for kind in [PortableSnapshotKind::Backup, PortableSnapshotKind::Sync] {
-            let dir = TestTempDir::new("nyaterm-vault-order-snapshot");
+            let dir = TestTempDir::new("zzclawterm-vault-order-snapshot");
             let target = ConnectionStore::open(&dir).unwrap();
             let mut snapshot = store
                 .build_raw_portable_snapshot(kind, "device", "test")
@@ -1213,10 +1213,10 @@ mod tests {
             assert_reordered_catalog(&target);
         }
         drop(store);
-        let output_dir = TestTempDir::new("nyaterm-vault-order-backup");
+        let output_dir = TestTempDir::new("zzclawterm-vault-order-backup");
         std::fs::create_dir_all(&output_dir).unwrap();
         let backup = output_dir.join("vault.nya");
-        let target_dir = TestTempDir::new("nyaterm-vault-order-restored");
+        let target_dir = TestTempDir::new("zzclawterm-vault-order-restored");
         ConnectionStore::export_config_database(&source_dir, None, &backup).unwrap();
         ConnectionStore::import_config_database(&target_dir, None, &backup).unwrap();
         let target = ConnectionStore::open(&target_dir).unwrap();
@@ -1224,8 +1224,8 @@ mod tests {
     }
     #[test]
     fn explicit_account_password_edits_preserve_whitespace_extensions_and_order() {
-        use nyaterm_core::models::credentials::PasswordUpdate;
-        let dir = TestTempDir::new("nyaterm-account-password-edits");
+        use zzclawterm_core::models::credentials::PasswordUpdate;
+        let dir = TestTempDir::new("zzclawterm-account-password-edits");
         let store = ConnectionStore::open(&dir).unwrap();
         seed_encrypted_accounts_and_keys(&store);
         let mut raw = raw_entry(&store, PASSWORD_PREFIX, "a");
@@ -1275,8 +1275,8 @@ mod tests {
 
     #[test]
     fn invalid_account_password_edits_leave_the_original_record_unchanged() {
-        use nyaterm_core::models::credentials::PasswordUpdate;
-        let dir = TestTempDir::new("nyaterm-account-password-rollback");
+        use zzclawterm_core::models::credentials::PasswordUpdate;
+        let dir = TestTempDir::new("zzclawterm-account-password-rollback");
         let store = ConnectionStore::open(&dir).unwrap();
         seed_encrypted_accounts_and_keys(&store);
         let before = raw_entry(&store, PASSWORD_PREFIX, "a");
@@ -1309,8 +1309,8 @@ mod tests {
 
     #[test]
     fn metadata_edits_keep_unreadable_passwords_and_legacy_empty_updates_keep_the_secret() {
-        use nyaterm_core::models::credentials::PasswordUpdate;
-        let dir = TestTempDir::new("nyaterm-account-password-compat");
+        use zzclawterm_core::models::credentials::PasswordUpdate;
+        let dir = TestTempDir::new("zzclawterm-account-password-compat");
         let store = ConnectionStore::open(&dir).unwrap();
         seed_encrypted_accounts_and_keys(&store);
         let mut raw = raw_entry(&store, PASSWORD_PREFIX, "a");

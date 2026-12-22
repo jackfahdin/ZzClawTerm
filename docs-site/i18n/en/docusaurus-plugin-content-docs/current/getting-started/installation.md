@@ -20,7 +20,7 @@ NyaTerm is a desktop client, not a terminal multiplexer, so it is not applicable
 
 ### From releases
 
-Visit the [Releases](https://github.com/nyakang/nyaterm/releases) page and download the installer for your OS:
+Visit the [Releases](https://github.com/nyakang/zzclawterm/releases) page and download the installer for your OS:
 
 | Platform | Format |
 |----------|--------|
@@ -45,10 +45,10 @@ When migrating an old portable package to the slim layout, quit the application 
 macOS users can install NyaTerm with Homebrew:
 
 ```bash
-brew install nyakang/nyaterm/nyaterm
+brew install nyakang/zzclawterm/zzclawterm
 ```
 
-This uses the [`nyakang/homebrew-nyaterm`](https://github.com/nyakang/homebrew-nyaterm) tap and installs the `nyaterm` cask. You can also download the `.dmg` installer from [nyaterm.app](https://nyaterm.app) or [Releases](https://github.com/nyakang/nyaterm/releases), then drag NyaTerm into `/Applications`.
+This uses the [`nyakang/homebrew-zzclawterm`](https://github.com/nyakang/homebrew-zzclawterm) tap and installs the `zzclawterm` cask. You can also download the `.dmg` installer from [zzclawterm.app](https://zzclawterm.app) or [Releases](https://github.com/nyakang/zzclawterm/releases), then drag NyaTerm into `/Applications`.
 
 NyaTerm is currently not signed with an Apple Developer certificate. If macOS reports that the app is damaged or cannot be opened after installation, remove the quarantine attribute and open it again:
 

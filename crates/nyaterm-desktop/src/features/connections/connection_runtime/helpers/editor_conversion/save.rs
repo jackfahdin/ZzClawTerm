@@ -11,14 +11,14 @@ use super::values::parse_sftp_cwd_follow_mode;
 use super::values::parse_ssh_algorithm_mode;
 use crate::models::ConnectionEditorState;
 use crate::models::ConnectionKindTab;
-use nyaterm_core::ConnectionNetwork;
-use nyaterm_core::ConnectionPostLogin;
-use nyaterm_core::ConnectionType;
-use nyaterm_core::SavedConnection;
-use nyaterm_core::SftpSettings;
-use nyaterm_core::SshAlgorithmMode;
-use nyaterm_core::SshAlgorithmPreferences;
-use nyaterm_core::uuid;
+use zzclawterm_core::ConnectionNetwork;
+use zzclawterm_core::ConnectionPostLogin;
+use zzclawterm_core::ConnectionType;
+use zzclawterm_core::SavedConnection;
+use zzclawterm_core::SftpSettings;
+use zzclawterm_core::SshAlgorithmMode;
+use zzclawterm_core::SshAlgorithmPreferences;
+use zzclawterm_core::uuid;
 
 pub(in crate::features::connections::connection_runtime) fn build_saved_connection_from_editor(
     editor: &ConnectionEditorState,
@@ -33,7 +33,7 @@ pub(in crate::features::connections::connection_runtime) fn build_saved_connecti
             .map_err(ConnectionEditorValidationError::EtInvalid)?;
         let mut ssh = editor.clone();
         ssh.kind = ConnectionKindTab::Ssh;
-        ssh.ssh_profile = nyaterm_core::SshProfile::Standard;
+        ssh.ssh_profile = zzclawterm_core::SshProfile::Standard;
         ssh.x11_forwarding = false;
         ssh.agent_forwarding_config = Default::default();
         ssh.sftp_cwd_follow_mode = "off".into();
@@ -74,7 +74,7 @@ pub(in crate::features::connections::connection_runtime) fn build_saved_connecti
         let mut ssh = editor.clone();
         ssh.kind = ConnectionKindTab::Ssh;
         ssh.encoding = "UTF-8".into();
-        ssh.ssh_profile = nyaterm_core::SshProfile::Standard;
+        ssh.ssh_profile = zzclawterm_core::SshProfile::Standard;
         ssh.x11_forwarding = false;
         ssh.agent_forwarding_config = Default::default();
         ssh.sftp_cwd_follow_mode = "off".into();
@@ -136,7 +136,7 @@ pub(in crate::features::connections::connection_runtime) fn build_saved_connecti
             ConnectionType::LocalTerminal { .. } => "Local Terminal".to_string(),
             // A browser connection is titled by the host it opens, never by the
             // full address: the path and query routinely carry session tokens.
-            ConnectionType::Browser { url, .. } => nyaterm_core::browser::browser_url_host(url)
+            ConnectionType::Browser { url, .. } => zzclawterm_core::browser::browser_url_host(url)
                 .map(str::to_string)
                 .unwrap_or_else(|| "Web console".to_string()),
             // The device and rate name the connection, the same way a quick
@@ -224,20 +224,20 @@ pub(in crate::features::connections::connection_runtime) fn build_saved_connecti
         let transport_preferences =
             preferences
                 .as_ref()
-                .map(|preferences| nyaterm_transport::SshAlgorithmPreferences {
+                .map(|preferences| zzclawterm_transport::SshAlgorithmPreferences {
                     mode: match preferences.mode {
                         SshAlgorithmMode::Compatible => {
-                            nyaterm_transport::SshAlgorithmMode::Compatible
+                            zzclawterm_transport::SshAlgorithmMode::Compatible
                         }
-                        SshAlgorithmMode::Secure => nyaterm_transport::SshAlgorithmMode::Secure,
-                        SshAlgorithmMode::Custom => nyaterm_transport::SshAlgorithmMode::Custom,
+                        SshAlgorithmMode::Secure => zzclawterm_transport::SshAlgorithmMode::Secure,
+                        SshAlgorithmMode::Custom => zzclawterm_transport::SshAlgorithmMode::Custom,
                     },
                     kex: preferences.kex.clone(),
                     ciphers: preferences.ciphers.clone(),
                     macs: preferences.macs.clone(),
                     host_keys: preferences.host_keys.clone(),
                 });
-        nyaterm_transport::validate_ssh_algorithm_preferences(transport_preferences.as_ref())
+        zzclawterm_transport::validate_ssh_algorithm_preferences(transport_preferences.as_ref())
             .map_err(ConnectionEditorValidationError::SshAlgorithms)?;
         preferences
     } else {

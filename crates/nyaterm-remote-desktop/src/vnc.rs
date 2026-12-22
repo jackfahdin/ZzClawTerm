@@ -20,13 +20,13 @@ use crate::{
     decode_cursor_packet_owned, decode_frame_packet_owned, decode_vnc_control, encode_vnc_control,
     validate_committed_text,
 };
-use nyaterm_core::runtime::reaper::Reaper;
+use zzclawterm_core::runtime::reaper::Reaper;
 
 const FRAME_QUEUE_LIMIT: usize = 64;
 const FRAME_QUEUE_BYTE_LIMIT: usize = FRAME_PAYLOAD_LIMIT;
 const CONTROL_QUEUE_LIMIT: usize = 256;
 const CONTROL_QUEUE_BYTE_LIMIT: usize = 4 * 1024 * 1024;
-const HELPER_PACKAGE: &str = "nyaterm-vnc-helper";
+const HELPER_PACKAGE: &str = "zzclawterm-vnc-helper";
 const HELPER_ENV_VAR: &str = "NYATERM_VNC_HELPER";
 
 /// Locate the VNC helper beside the executable (or via `NYATERM_VNC_HELPER`).
@@ -319,7 +319,7 @@ impl EventQueue {
 }
 
 struct SessionRecord {
-    _component: Option<nyaterm_core::plugins::native::NativeLaunch>,
+    _component: Option<zzclawterm_core::plugins::native::NativeLaunch>,
     presentation_worker: Option<PresentationWorker>,
     state: Arc<Mutex<VncSessionState>>,
     capabilities: Arc<Mutex<Option<VncServerCapabilities>>>,
@@ -331,7 +331,7 @@ struct SessionRecord {
     stderr: Option<helper_process::StderrCapture>,
 }
 
-/// Owns the `nyaterm-vnc-helper` child processes and their event queues.
+/// Owns the `zzclawterm-vnc-helper` child processes and their event queues.
 ///
 /// The public surface is unchanged from the previous in-process implementation;
 /// only the transport moved behind IPC.
@@ -445,7 +445,7 @@ impl VncSessionManager {
         &self,
         session_id: String,
         config: VncSessionConfig,
-        component: nyaterm_core::plugins::native::NativeLaunch,
+        component: zzclawterm_core::plugins::native::NativeLaunch,
     ) -> Result<String, VncError> {
         self.create_session_with_component(session_id, config, Some(component))
     }
@@ -454,7 +454,7 @@ impl VncSessionManager {
         &self,
         session_id: String,
         config: VncSessionConfig,
-        component: Option<nyaterm_core::plugins::native::NativeLaunch>,
+        component: Option<zzclawterm_core::plugins::native::NativeLaunch>,
     ) -> Result<String, VncError> {
         // Validate before spawning so a bad configuration never costs a process.
         validate_vnc_config(&config)?;
@@ -489,7 +489,7 @@ impl VncSessionManager {
         })?;
         let writer = match helper_process::IpcWriter::spawn(
             stdin,
-            format!("nyaterm-vnc-writer-{session_id}"),
+            format!("zzclawterm-vnc-writer-{session_id}"),
         ) {
             Ok(writer) => writer,
             Err(error) => {
@@ -522,7 +522,7 @@ impl VncSessionManager {
             let failure_state = state.clone();
             let failure_id = session_id.clone();
             let worker = match PresentationWorker::spawn(
-                format!("nyaterm-vnc-presentation-{session_id}"),
+                format!("zzclawterm-vnc-presentation-{session_id}"),
                 config,
                 queue.heartbeat.clone(),
                 self.queue_waker(),
@@ -988,7 +988,7 @@ fn spawn_reader(
     startup: ReaderStartup,
 ) -> std::io::Result<JoinHandle<()>> {
     let ReaderStartup { writer, config } = startup;
-    nyaterm_core::runtime::worker::spawn(format!("nyaterm-vnc-reader-{session_id}"), move || {
+    zzclawterm_core::runtime::worker::spawn(format!("zzclawterm-vnc-reader-{session_id}"), move || {
         struct InvalidateOnExit(Arc<crate::vnc_trust::VncTrustState>);
         impl Drop for InvalidateOnExit {
             fn drop(&mut self) {

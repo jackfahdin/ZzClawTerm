@@ -12,13 +12,13 @@ use super::trust::{verify_rdp_certificate, verify_vnc_server_key};
 use super::{CONNECTION_TEST_TIMEOUT, ConnectionTestSuccess};
 use crate::features::remote_desktop::spice_error_message;
 use crate::features::session::SshSessionConfigBuildContext;
-use nyaterm_core::{ConnectionType, SavedConnection};
-use nyaterm_files::ftp::{
+use zzclawterm_core::{ConnectionType, SavedConnection};
+use zzclawterm_files::ftp::{
     FtpConfig, FtpFileService, FtpFilenameEncodingMode, FtpPassiveMode, FtpSecurityMode,
     FtpTlsVersion,
 };
-use nyaterm_transport::connection_attempt::ConnectionAttempt;
-use nyaterm_transport::{SerialSessionConfig, TelnetProbeOutcome};
+use zzclawterm_transport::connection_attempt::ConnectionAttempt;
+use zzclawterm_transport::{SerialSessionConfig, TelnetProbeOutcome};
 use rust_i18n::t;
 use std::time::Duration;
 
@@ -26,7 +26,7 @@ pub(super) fn run_connection_test(
     connection: &SavedConnection,
     context: &SshSessionConfigBuildContext,
     attempt: ConnectionAttempt,
-    native_launch: Option<nyaterm_core::plugins::native::NativeLaunch>,
+    native_launch: Option<zzclawterm_core::plugins::native::NativeLaunch>,
 ) -> Result<ConnectionTestSuccess, ConnectionTestError> {
     let mut context = context.clone();
     context.persist_known_hosts = false;
@@ -35,17 +35,17 @@ pub(super) fn run_connection_test(
     match &connection.config {
         ConnectionType::Et { et, .. } => {
             let mut draft = connection.clone();
-            draft.id = nyaterm_core::uuid();
+            draft.id = zzclawterm_core::uuid();
             let mut ssh = context.build_config(&draft)?;
             ssh.bind_attempt(attempt.clone());
             ssh.post_login = None;
             ssh.terminal_shell_integration = false;
-            ssh.runtime_mode = nyaterm_core::models::ssh_runtime::SshRuntimeMode::Standard;
-            let handle = nyaterm_transport::open_ssh_multiplex_handle(ssh.clone())
+            ssh.runtime_mode = zzclawterm_core::models::ssh_runtime::SshRuntimeMode::Standard;
+            let handle = zzclawterm_transport::open_ssh_multiplex_handle(ssh.clone())
                 .map_err(|error| classify_ssh_failure(&format!("{error:#}")))?;
-            let manager = nyaterm_transport::SessionManager::new();
+            let manager = zzclawterm_transport::SessionManager::new();
             let result = manager.create_et_session(
-                nyaterm_transport::et::EtSessionConfig {
+                zzclawterm_transport::et::EtSessionConfig {
                     ssh,
                     settings: et.clone(),
                 },
@@ -70,7 +70,7 @@ pub(super) fn run_connection_test(
             // must use the draft, including unsaved edits, so give it an id
             // that cannot resolve and let the passed snapshot win.
             let mut draft = connection.clone();
-            draft.id = nyaterm_core::uuid();
+            draft.id = zzclawterm_core::uuid();
             let mut config = context.build_config(&draft)?;
             // Without a route the host is resolved locally, so report a bad
             // name instead of the transport's generic "Disconnected". A proxied
@@ -89,7 +89,7 @@ pub(super) fn run_connection_test(
                 }
             }
             config.bind_attempt(attempt.clone());
-            let handle = nyaterm_transport::open_ssh_multiplex_handle(config)
+            let handle = zzclawterm_transport::open_ssh_multiplex_handle(config)
                 .map_err(|error| classify_ssh_failure(&format!("{error:#}")))?;
             let cancelled = attempt.is_cancelled();
             let _ = handle.disconnect();
@@ -100,7 +100,7 @@ pub(super) fn run_connection_test(
         }
         ConnectionType::Telnet { .. } => {
             let config = telnet_config_from_draft(connection, &context)?;
-            match nyaterm_transport::probe_telnet_connection(&config, &attempt)
+            match zzclawterm_transport::probe_telnet_connection(&config, &attempt)
                 .map_err(|message| classify_telnet_failure(&message))?
             {
                 TelnetProbeOutcome::Reachable => Ok(ConnectionTestSuccess::TcpReachable),
@@ -156,12 +156,12 @@ pub(super) fn run_connection_test(
             reconnect: _,
             swap_control_command: _,
         } => {
-            let backend = nyaterm_remote_desktop::parse_rdp_backend(backend)
+            let backend = zzclawterm_remote_desktop::parse_rdp_backend(backend)
                 .map_err(|error| error.to_string())?;
             let (username, password) =
                 connection_credentials_from_draft(connection, username, &context)?;
             let route = start_test_route(connection, host, *port, &context)?;
-            let config = nyaterm_remote_desktop::RdpSessionConfig {
+            let config = zzclawterm_remote_desktop::RdpSessionConfig {
                 relay: route.as_ref().map(|route| route.endpoint.clone().into()),
                 backend,
                 windows_authentication: security.windows_authentication.clone(),
@@ -172,21 +172,21 @@ pub(super) fn run_connection_test(
                 domain: domain.clone(),
                 password: password.map(Into::into),
                 use_nla: security.use_nla,
-                certificate_policy: nyaterm_remote_desktop::parse_rdp_certificate_policy(
+                certificate_policy: zzclawterm_remote_desktop::parse_rdp_certificate_policy(
                     &security.certificate_policy,
                 ),
                 administrative_session: security.administrative_session,
-                display: nyaterm_remote_desktop::RdpDisplayConfig::from(display),
-                clipboard: nyaterm_remote_desktop::RdpClipboardConfig {
-                    mode: nyaterm_remote_desktop::parse_rdp_clipboard_mode(&clipboard.mode),
+                display: zzclawterm_remote_desktop::RdpDisplayConfig::from(display),
+                clipboard: zzclawterm_remote_desktop::RdpClipboardConfig {
+                    mode: zzclawterm_remote_desktop::parse_rdp_clipboard_mode(&clipboard.mode),
                 },
                 redirection: redirection.into(),
-                reconnect: nyaterm_remote_desktop::RdpReconnectConfig {
+                reconnect: zzclawterm_remote_desktop::RdpReconnectConfig {
                     enabled: false,
                     max_attempts: 0,
                 },
             };
-            if backend == nyaterm_remote_desktop::RdpBackend::Windows {
+            if backend == zzclawterm_remote_desktop::RdpBackend::Windows {
                 #[cfg(windows)]
                 {
                     // The system ActiveX control is thread-affine, so the probe owns
@@ -194,7 +194,7 @@ pub(super) fn run_connection_test(
                     // running on this worker thread. It also declines any system
                     // dialog, so an unattended test can never block on one.
                     let cancel = attempt.clone();
-                    let result = nyaterm_windows_rdp::probe_native_rdp(
+                    let result = zzclawterm_windows_rdp::probe_native_rdp(
                         &config,
                         CONNECTION_TEST_TIMEOUT,
                         move || cancel.is_cancelled(),
@@ -210,7 +210,7 @@ pub(super) fn run_connection_test(
                 }
             }
             let policy = config.certificate_policy;
-            let result = nyaterm_remote_desktop::rdp_probe::probe_rdp_connection_with_launch(
+            let result = zzclawterm_remote_desktop::rdp_probe::probe_rdp_connection_with_launch(
                 config,
                 native_launch,
                 CONNECTION_TEST_TIMEOUT,
@@ -225,7 +225,7 @@ pub(super) fn run_connection_test(
             let route = start_test_route(connection, host, *port, &context)?;
             let relay = route.as_ref().map(|route| route.endpoint.clone());
             let config = vnc_session_config_from_draft(connection, relay, &context)?;
-            let result = nyaterm_remote_desktop::vnc_helper_probe::probe_vnc_connection_with_launch(
+            let result = zzclawterm_remote_desktop::vnc_helper_probe::probe_vnc_connection_with_launch(
                 config,
                 native_launch,
                 CONNECTION_TEST_TIMEOUT,
@@ -245,14 +245,14 @@ pub(super) fn run_connection_test(
                 connection_credentials_from_draft(connection, username, &context)?;
             let mut settings = settings.clone();
             settings.reconnect_attempts = 0;
-            let mut config = nyaterm_remote_desktop::spice::protocol::SpiceSessionConfig {
-                session_id: nyaterm_core::uuid(),
+            let mut config = zzclawterm_remote_desktop::spice::protocol::SpiceSessionConfig {
+                session_id: zzclawterm_core::uuid(),
                 endpoint: endpoint.clone().into(),
                 username: username.clone().into(),
                 password: password.unwrap_or_default().into(),
                 settings: settings.into(),
                 credential_lifetime:
-                    nyaterm_remote_desktop::spice::protocol::SpiceCredentialLifetime::Temporary,
+                    zzclawterm_remote_desktop::spice::protocol::SpiceCredentialLifetime::Temporary,
                 tcp_relay: None,
                 tls_relay: None,
             };
@@ -260,7 +260,7 @@ pub(super) fn run_connection_test(
             // real session prepares one relay per enabled transport.
             let routes = context.prepare_spice_routes(connection, &mut config)?;
             config.validate().map_err(str::to_owned)?;
-            let result = nyaterm_remote_desktop::probe_spice_connection(
+            let result = zzclawterm_remote_desktop::probe_spice_connection(
                 config,
                 native_launch,
                 CONNECTION_TEST_TIMEOUT,
@@ -268,7 +268,7 @@ pub(super) fn run_connection_test(
             );
             drop(routes);
             result.map_err(|kind| {
-                if kind == nyaterm_remote_desktop::spice::protocol::SpiceErrorKind::Timeout {
+                if kind == zzclawterm_remote_desktop::spice::protocol::SpiceErrorKind::Timeout {
                     test_timeout_error()
                 } else {
                     ConnectionTestError::Failure(spice_error_message(kind))
@@ -303,7 +303,7 @@ pub(super) fn run_connection_test(
                 backspace_mode: backspace_mode.clone(),
                 encoding: encoding.clone(),
             };
-            nyaterm_transport::probe_serial_connection(&config).map_err(|error| {
+            zzclawterm_transport::probe_serial_connection(&config).map_err(|error| {
                 t!(
                     "dialog.testConnectionSerialOpenFailed",
                     port = port_name.as_str(),
@@ -315,14 +315,14 @@ pub(super) fn run_connection_test(
             Ok(ConnectionTestSuccess::SerialOpened)
         }
         ConnectionType::Adb {
-            device: nyaterm_core::models::android::AndroidDeviceSelector::Mtp { id },
+            device: zzclawterm_core::models::android::AndroidDeviceSelector::Mtp { id },
             ..
         } => {
             let launch = native_launch.ok_or_else(|| {
                 ConnectionTestError::from(t!("android.mtpUnavailable").to_string())
             })?;
             let cancel = attempt.clone();
-            nyaterm_android::mtp::Client::test(
+            zzclawterm_android::mtp::Client::test(
                 launch,
                 id,
                 std::sync::Arc::new(move || cancel.is_cancelled()),
@@ -332,9 +332,9 @@ pub(super) fn run_connection_test(
             Ok(ConnectionTestSuccess::MtpConnected)
         }
         ConnectionType::Adb { device, .. } => {
-            use nyaterm_android::adb::client::AdbClient;
-            use nyaterm_android::adb::shell;
-            use nyaterm_android::error::AdbError;
+            use zzclawterm_android::adb::client::AdbClient;
+            use zzclawterm_android::adb::shell;
+            use zzclawterm_android::error::AdbError;
 
             attempt.check()?;
             let client = AdbClient::local(None).map_err(|error| adb_test_error(&error))?;
@@ -355,7 +355,7 @@ pub(super) fn run_connection_test(
                     }
                 }
             };
-            let output = shell::execute_with_cancel(&binding, b"echo nyaterm-adb-ok", 4096, || {
+            let output = shell::execute_with_cancel(&binding, b"echo zzclawterm-adb-ok", 4096, || {
                 if attempt.is_cancelled() {
                     Err(AdbError::Cancelled)
                 } else {
@@ -363,7 +363,7 @@ pub(super) fn run_connection_test(
                 }
             })
             .map_err(|error| adb_test_error(&error))?;
-            if !String::from_utf8_lossy(&output).contains("nyaterm-adb-ok") {
+            if !String::from_utf8_lossy(&output).contains("zzclawterm-adb-ok") {
                 return Err(t!("dialog.testConnectionAdbProbeFailed").to_string().into());
             }
             Ok(ConnectionTestSuccess::AdbDeviceConnected)
@@ -376,14 +376,14 @@ pub(super) fn run_connection_test(
 
 pub(super) fn needed_native_component(
     connection: &SavedConnection,
-) -> Option<nyaterm_core::plugins::native::NativeComponentId> {
-    use nyaterm_core::plugins::native::NativeComponentId;
+) -> Option<zzclawterm_core::plugins::native::NativeComponentId> {
+    use zzclawterm_core::plugins::native::NativeComponentId;
 
     match &connection.config {
         ConnectionType::Rdp { backend, .. }
             if matches!(
-                nyaterm_remote_desktop::parse_rdp_backend(backend),
-                Ok(nyaterm_remote_desktop::RdpBackend::Builtin)
+                zzclawterm_remote_desktop::parse_rdp_backend(backend),
+                Ok(zzclawterm_remote_desktop::RdpBackend::Builtin)
             ) =>
         {
             Some(NativeComponentId::Rdp)
@@ -396,17 +396,17 @@ pub(super) fn needed_native_component(
 }
 
 pub(super) fn helper_available_beside_exe(
-    component: nyaterm_core::plugins::native::NativeComponentId,
+    component: zzclawterm_core::plugins::native::NativeComponentId,
 ) -> bool {
-    use nyaterm_core::plugins::native::NativeComponentId;
+    use zzclawterm_core::plugins::native::NativeComponentId;
 
     match component {
-        NativeComponentId::Rdp => nyaterm_remote_desktop::resolve_helper_path().is_ok(),
+        NativeComponentId::Rdp => zzclawterm_remote_desktop::resolve_helper_path().is_ok(),
         NativeComponentId::Spice => {
-            nyaterm_remote_desktop::spice::session::SpiceSessionManager::resolve_spice_helper_path()
+            zzclawterm_remote_desktop::spice::session::SpiceSessionManager::resolve_spice_helper_path()
                 .is_ok()
         }
-        NativeComponentId::Vnc => nyaterm_remote_desktop::resolve_vnc_helper_path().is_ok(),
+        NativeComponentId::Vnc => zzclawterm_remote_desktop::resolve_vnc_helper_path().is_ok(),
         NativeComponentId::Android => false,
         NativeComponentId::X11 | NativeComponentId::Mtp | NativeComponentId::Browser => false,
     }

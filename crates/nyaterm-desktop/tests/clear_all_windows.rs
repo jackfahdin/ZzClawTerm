@@ -1,8 +1,8 @@
 //! Real CMD/ConPTY cursor synchronization regression using synthetic input only.
 #![cfg(windows)]
 
-use nyaterm_terminal::TerminalScreen;
-use nyaterm_transport::{LocalSessionConfig, SessionEvent, SessionManager};
+use zzclawterm_terminal::TerminalScreen;
+use zzclawterm_transport::{LocalSessionConfig, SessionEvent, SessionManager};
 use std::time::{Duration, Instant};
 
 struct Shell {

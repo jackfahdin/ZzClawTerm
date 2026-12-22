@@ -2,12 +2,12 @@ use crate::features::test_support::app_with_visible_local_session;
 use crate::models::SessionLaunchConfig;
 use crate::test_support::TestConfigDir;
 use gpui::TestAppContext;
-use nyaterm_core::character_encoding::CharacterEncoding;
-use nyaterm_transport::SessionEvent;
+use zzclawterm_core::character_encoding::CharacterEncoding;
+use zzclawterm_transport::SessionEvent;
 
 #[test]
 fn encoding_boundary_keeps_old_output_and_switches_input_paste_and_recording_together() {
-    let root = TestConfigDir::new("nyaterm-encoding-boundary");
+    let root = TestConfigDir::new("zzclawterm-encoding-boundary");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "encoded");
@@ -103,7 +103,7 @@ fn encoding_boundary_keeps_old_output_and_switches_input_paste_and_recording_tog
 
 #[test]
 fn restoring_an_equivalent_alias_preserves_pending_multibyte_characters() {
-    let root = TestConfigDir::new("nyaterm-encoding-alias");
+    let root = TestConfigDir::new("zzclawterm-encoding-alias");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "encoded");
@@ -141,7 +141,7 @@ fn restoring_an_equivalent_alias_preserves_pending_multibyte_characters() {
 
 #[test]
 fn stale_menu_actions_cannot_change_a_replaced_session() {
-    let root = TestConfigDir::new("nyaterm-encoding-stale-menu");
+    let root = TestConfigDir::new("zzclawterm-encoding-stale-menu");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "encoded");

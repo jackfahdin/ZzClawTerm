@@ -2,7 +2,7 @@ use super::copy_progress::CopyProgress;
 use super::{FileCopyRequest, FileTransferEndpoint};
 use crate::sftp::{SFTP_TRANSFER_CANCELLED, SftpTransferControl};
 use crate::sftp_transfer_types::{SftpPathTransferOptions, SftpTransferProgress};
-use nyaterm_core::test_support::TestTempDir;
+use zzclawterm_core::test_support::TestTempDir;
 use std::fs;
 use std::sync::{Arc, Mutex, mpsc};
 use std::time::Duration;
@@ -18,7 +18,7 @@ fn request(source: std::path::PathBuf, target: std::path::PathBuf) -> FileCopyRe
 
 #[test]
 fn local_large_file_reports_partial_writes_and_cumulative_directory_progress() {
-    let root = TestTempDir::new("nyaterm-copy-progress");
+    let root = TestTempDir::new("zzclawterm-copy-progress");
     fs::create_dir_all(root.path()).unwrap();
     let source = root.join("source");
     let target = root.join("target");
@@ -59,7 +59,7 @@ fn local_large_file_reports_partial_writes_and_cumulative_directory_progress() {
 
 #[test]
 fn cancelling_a_partial_copy_keeps_source_and_never_reports_completion() {
-    let root = TestTempDir::new("nyaterm-copy-cancel");
+    let root = TestTempDir::new("zzclawterm-copy-cancel");
     fs::create_dir_all(root.path()).unwrap();
     let source = root.join("source");
     fs::write(&source, vec![7; 512 * 1024]).unwrap();
@@ -92,7 +92,7 @@ fn cancelling_a_partial_copy_keeps_source_and_never_reports_completion() {
 
 #[test]
 fn paused_copy_can_be_resumed_without_resetting_its_byte_counter() {
-    let root = TestTempDir::new("nyaterm-copy-pause");
+    let root = TestTempDir::new("zzclawterm-copy-pause");
     fs::create_dir_all(root.path()).unwrap();
     let source = root.join("source");
     fs::write(&source, vec![7; 512 * 1024]).unwrap();
@@ -119,7 +119,7 @@ fn paused_copy_can_be_resumed_without_resetting_its_byte_counter() {
 
 #[test]
 fn empty_directory_copy_finishes_using_items_without_dividing_by_zero() {
-    let root = TestTempDir::new("nyaterm-copy-empty");
+    let root = TestTempDir::new("zzclawterm-copy-empty");
     fs::create_dir_all(root.path()).unwrap();
     let source = root.join("source");
     fs::create_dir(&source).unwrap();
@@ -136,7 +136,7 @@ fn empty_directory_copy_finishes_using_items_without_dividing_by_zero() {
 
 #[test]
 fn staged_copy_combines_both_legs_and_does_not_finish_at_download_completion() {
-    let root = TestTempDir::new("nyaterm-copy-stages");
+    let root = TestTempDir::new("zzclawterm-copy-stages");
     fs::create_dir_all(root.path()).unwrap();
     let source = root.join("source");
     fs::write(&source, [0_u8; 100]).unwrap();

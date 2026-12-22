@@ -1,6 +1,6 @@
 use gpui::{Context, Div, div, prelude::*, px, rgb};
-use nyaterm_core::ConnectionUsernameSource;
-use nyaterm_ui::{NyaButton, NyaInputShell, NyaTabItem, NyaTabs};
+use zzclawterm_core::ConnectionUsernameSource;
+use zzclawterm_ui::{NyaButton, NyaInputShell, NyaTabItem, NyaTabs};
 use rust_i18n::t;
 
 use super::super::super::list::{

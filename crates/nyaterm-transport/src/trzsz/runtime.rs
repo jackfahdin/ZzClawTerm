@@ -139,7 +139,7 @@ impl TrzszDownloadWorker {
         let (command_tx, command_rx) = TransferInbox::new(8);
         let (event_tx, event_rx) = mpsc::sync_channel(TRZSZ_DOWNLOAD_WORKER_EVENT_CHANNEL_CAP);
         let worker = thread::Builder::new()
-            .name("nyaterm-trzsz-download".to_string())
+            .name("zzclawterm-trzsz-download".to_string())
             .spawn(move || {
                 run_trzsz_download_worker(
                     download,
@@ -195,7 +195,7 @@ impl TrzszUploadPrepareWorker {
     pub fn spawn(paths: Vec<PathBuf>, directory_mode: bool, remote_is_windows: bool) -> Self {
         let (event_tx, event_rx) = mpsc::sync_channel(1);
         let worker = thread::Builder::new()
-            .name("nyaterm-trzsz-upload-prepare".to_string())
+            .name("zzclawterm-trzsz-upload-prepare".to_string())
             .spawn(move || {
                 let result = prepare_trzsz_upload_entries(paths, directory_mode);
                 let _ = event_tx.send(TrzszUploadPrepareEvent {
@@ -240,7 +240,7 @@ impl TrzszUploadWorker {
         let (command_tx, command_rx) = TransferInbox::new(8);
         let (event_tx, event_rx) = mpsc::sync_channel(TRZSZ_UPLOAD_WORKER_EVENT_CHANNEL_CAP);
         let worker = thread::Builder::new()
-            .name("nyaterm-trzsz-upload".to_string())
+            .name("zzclawterm-trzsz-upload".to_string())
             .spawn(move || {
                 run_trzsz_upload_worker(
                     upload,
@@ -1580,7 +1580,7 @@ mod tests {
             payload,
         }
     }
-    fn unique_test_dir(name: &str) -> nyaterm_core::test_support::TestTempDir {
-        nyaterm_core::test_support::TestTempDir::new(&format!("nyaterm-{name}"))
+    fn unique_test_dir(name: &str) -> zzclawterm_core::test_support::TestTempDir {
+        zzclawterm_core::test_support::TestTempDir::new(&format!("zzclawterm-{name}"))
     }
 }

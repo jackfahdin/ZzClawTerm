@@ -75,7 +75,7 @@ fn adb_safe_edit_rechecks_revision_after_uploading_the_temporary_file() {
             .unwrap()
             .nodes
             .keys()
-            .all(|path| !path.windows(9).any(|part| part == b".nyaterm-"))
+            .all(|path| !path.windows(9).any(|part| part == b".zzclawterm-"))
     );
 }
 
@@ -139,7 +139,7 @@ fn browser_adb_upload_and_download_round_trip_special_names_and_empty_files() {
             .unwrap()
             .nodes
             .keys()
-            .all(|path| !path.windows(9).any(|w| w == b".nyaterm-"))
+            .all(|path| !path.windows(9).any(|w| w == b".zzclawterm-"))
     );
 }
 
@@ -470,7 +470,7 @@ fn changed_local_upload_source_keeps_remote_destination_and_cleans_staging() {
         state
             .nodes
             .keys()
-            .all(|path| !path.windows(9).any(|bytes| bytes == b".nyaterm-"))
+            .all(|path| !path.windows(9).any(|bytes| bytes == b".zzclawterm-"))
     );
 }
 
@@ -630,7 +630,7 @@ fn adb_retries_temporary_data_but_never_replays_a_failed_commit() {
             .unwrap()
             .nodes
             .keys()
-            .all(|path| !path.windows(9).any(|part| part == b".nyaterm-"))
+            .all(|path| !path.windows(9).any(|part| part == b".zzclawterm-"))
     );
 }
 #[test]
@@ -770,7 +770,7 @@ fn default_new_upload_accepts_only_confirmed_mount_assigned_permissions() {
                 .unwrap()
                 .nodes
                 .keys()
-                .all(|key| !key.windows(9).any(|s| s == b".nyaterm-"))
+                .all(|key| !key.windows(9).any(|s| s == b".zzclawterm-"))
         );
     }
 }
@@ -808,7 +808,7 @@ fn cancellation_at_commit_never_renames_the_staged_upload() {
         state
             .nodes
             .keys()
-            .all(|key| !key.windows(9).any(|s| s == b".nyaterm-"))
+            .all(|key| !key.windows(9).any(|s| s == b".zzclawterm-"))
     );
 }
 
@@ -855,7 +855,7 @@ fn adb_completion_keeps_raw_names_and_discards_a_truncated_sync_channel() {
 fn encoded_adb_document_preserves_utf16_and_detects_conflicts_after_staging() {
     use crate::file_browser::text_document::EncodedDocumentWrite;
     use crate::remote_file::RemoteTextWriteResult;
-    use nyaterm_core::file_encoding::{FileEncoding, FileReadEncoding, FileTextFormat};
+    use zzclawterm_core::file_encoding::{FileEncoding, FileReadEncoding, FileTextFormat};
     let fixture = AdbFixture::new();
     let path = RemoteFilePath::new("/device/editor");
     let format = FileTextFormat {

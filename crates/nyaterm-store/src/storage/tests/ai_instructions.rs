@@ -1,6 +1,6 @@
 use crate::storage::ConnectionStore;
 use crate::storage::tests::unique_temp_dir;
-use nyaterm_core::{AiSettings, PortableSnapshotKind, mask_ai_settings};
+use zzclawterm_core::{AiSettings, PortableSnapshotKind, mask_ai_settings};
 use serde_json::json;
 
 #[test]

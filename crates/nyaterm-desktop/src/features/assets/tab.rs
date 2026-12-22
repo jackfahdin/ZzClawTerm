@@ -1,6 +1,6 @@
 use gpui::{Context, FontWeight, MouseButton, SharedString, div, prelude::*, px, rgb, rgba, svg};
-use nyaterm_ui::NyaTooltip;
-use nyaterm_ui::tab_close::NyaTabCloseButton;
+use zzclawterm_ui::NyaTooltip;
+use zzclawterm_ui::tab_close::NyaTabCloseButton;
 use rust_i18n::t;
 
 use crate::features::NyaTermApp;
@@ -237,7 +237,7 @@ impl NyaTermApp {
                 div()
                     .min_w(px(12.))
                     .flex_none()
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .font_weight(FontWeight::MEDIUM)
                     .text_color(rgb(palette.text_dimmed))
                     .child(number.to_string()),
@@ -247,7 +247,7 @@ impl NyaTermApp {
                     .flex_1()
                     .min_w_0()
                     .max_w(px(160.))
-                    .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                     .text_color(rgb(if selected {
                         palette.text
                     } else {
@@ -279,7 +279,7 @@ mod tests {
 
     #[test]
     fn opening_assets_adds_a_transient_tab_without_touching_the_session() {
-        let root = TestConfigDir::new("nyaterm-assets-tab-open");
+        let root = TestConfigDir::new("zzclawterm-assets-tab-open");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "local");
@@ -297,7 +297,7 @@ mod tests {
 
     #[test]
     fn closing_assets_returns_to_the_previous_tab() {
-        let root = TestConfigDir::new("nyaterm-assets-tab-close");
+        let root = TestConfigDir::new("zzclawterm-assets-tab-close");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "local");

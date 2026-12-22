@@ -5,8 +5,8 @@ use crate::models::{
     TransferJobStatus,
 };
 use gpui::{Context, Window};
-use nyaterm_files::remote_file::{RemoteTextGeneration, RemoteTextRevision};
-use nyaterm_files::sftp::RemoteFilePath;
+use zzclawterm_files::remote_file::{RemoteTextGeneration, RemoteTextRevision};
+use zzclawterm_files::sftp::RemoteFilePath;
 
 impl NyaTermApp {
     pub(in crate::features) fn activate_transfer_editor_tab(
@@ -39,7 +39,7 @@ impl NyaTermApp {
             .transfer
             .editor_documents()
             .iter()
-            .filter(|doc| doc.display == nyaterm_core::InternalEditorDisplay::Window)
+            .filter(|doc| doc.display == zzclawterm_core::InternalEditorDisplay::Window)
             .map(|doc| crate::models::WorkspaceTabId::Editor(doc.id.clone()).layout_key())
             .collect();
         self.request_workspace_tabs_close(targets, None, cx);
@@ -152,7 +152,7 @@ impl NyaTermApp {
                 tab_id,
                 snapshot.generation,
                 crate::features::transfers::file_encoding::encoding_error_message(
-                    &nyaterm_core::file_encoding::FileEncodingError::NonRoundTrip.into(),
+                    &zzclawterm_core::file_encoding::FileEncodingError::NonRoundTrip.into(),
                 ),
             );
             cx.notify();
@@ -183,7 +183,7 @@ impl NyaTermApp {
         tab_id: String,
         remote_file_path: RemoteFilePath,
         content: String,
-        format: nyaterm_core::file_encoding::FileTextFormat,
+        format: zzclawterm_core::file_encoding::FileTextFormat,
         expected_revision: Option<RemoteTextRevision>,
         generation: RemoteTextGeneration,
         force: bool,
@@ -230,7 +230,7 @@ impl NyaTermApp {
                 let result = service
                     .write_encoded_document_path(
                         &remote_file_path,
-                        nyaterm_files::file_browser::text_document::EncodedDocumentWrite {
+                        zzclawterm_files::file_browser::text_document::EncodedDocumentWrite {
                             content: &content,
                             format,
                             expected_revision: expected_revision.as_ref(),

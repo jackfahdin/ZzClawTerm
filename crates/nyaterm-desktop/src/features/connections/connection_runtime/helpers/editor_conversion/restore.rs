@@ -12,20 +12,20 @@ use crate::models::ConnectionEditorPasswordSource;
 use crate::models::ConnectionEditorSshAlgorithmTab;
 use crate::models::ConnectionEditorState;
 use crate::models::ConnectionKindTab;
-use nyaterm_core::ConnectionNetwork;
-use nyaterm_core::ConnectionPostLogin;
-use nyaterm_core::ConnectionType;
-use nyaterm_core::RdpClipboardSettings;
-use nyaterm_core::RdpDisplaySettings;
-use nyaterm_core::RdpReconnectSettings;
-use nyaterm_core::RdpSecuritySettings;
-use nyaterm_core::SavedConnection;
-use nyaterm_core::SshAgentForwardingConfig;
-use nyaterm_core::TelnetAutoLoginConfig;
-use nyaterm_core::VncClipboardSettings;
-use nyaterm_core::VncDisplaySettings;
-use nyaterm_core::VncReconnectSettings;
-use nyaterm_core::VncSecuritySettings;
+use zzclawterm_core::ConnectionNetwork;
+use zzclawterm_core::ConnectionPostLogin;
+use zzclawterm_core::ConnectionType;
+use zzclawterm_core::RdpClipboardSettings;
+use zzclawterm_core::RdpDisplaySettings;
+use zzclawterm_core::RdpReconnectSettings;
+use zzclawterm_core::RdpSecuritySettings;
+use zzclawterm_core::SavedConnection;
+use zzclawterm_core::SshAgentForwardingConfig;
+use zzclawterm_core::TelnetAutoLoginConfig;
+use zzclawterm_core::VncClipboardSettings;
+use zzclawterm_core::VncDisplaySettings;
+use zzclawterm_core::VncReconnectSettings;
+use zzclawterm_core::VncSecuritySettings;
 
 pub(in crate::features::connections::connection_runtime) fn connection_editor_from_saved(
     connection: SavedConnection,
@@ -80,7 +80,7 @@ pub(in crate::features::connections::connection_runtime) fn connection_editor_fr
         ConnectionType::Browser { url, open_mode, .. } => (url.clone(), open_mode.clone()),
         _ => (
             String::new(),
-            nyaterm_core::browser::BrowserOpenMode::STORED_AUTO.to_string(),
+            zzclawterm_core::browser::BrowserOpenMode::STORED_AUTO.to_string(),
         ),
     };
     let mut editor = ConnectionEditorState {
@@ -125,7 +125,7 @@ pub(in crate::features::connections::connection_runtime) fn connection_editor_fr
         rdp_security: RdpSecuritySettings::default(),
         rdp_display: RdpDisplaySettings::default(),
         rdp_clipboard: RdpClipboardSettings::default(),
-        rdp_redirection: nyaterm_core::RdpRedirectionSettings::default(),
+        rdp_redirection: zzclawterm_core::RdpRedirectionSettings::default(),
         rdp_reconnect: RdpReconnectSettings::default(),
         rdp_swap_control_command: false,
 
@@ -139,19 +139,19 @@ pub(in crate::features::connections::connection_runtime) fn connection_editor_fr
         password_source,
         username_source: if uses_accounts {
             match auth.username_source {
-                Some(nyaterm_core::ConnectionUsernameSource::Connection) => {
-                    nyaterm_core::ConnectionUsernameSource::Connection
+                Some(zzclawterm_core::ConnectionUsernameSource::Connection) => {
+                    zzclawterm_core::ConnectionUsernameSource::Connection
                 }
-                Some(nyaterm_core::ConnectionUsernameSource::Account) | None => {
+                Some(zzclawterm_core::ConnectionUsernameSource::Account) | None => {
                     if auth.account_id.is_some() || auth.password_id.is_some() {
-                        nyaterm_core::ConnectionUsernameSource::Account
+                        zzclawterm_core::ConnectionUsernameSource::Account
                     } else {
-                        nyaterm_core::ConnectionUsernameSource::Connection
+                        zzclawterm_core::ConnectionUsernameSource::Connection
                     }
                 }
             }
         } else {
-            nyaterm_core::ConnectionUsernameSource::Connection
+            zzclawterm_core::ConnectionUsernameSource::Connection
         },
         password_source_touched: true,
         password_source_demoted: false,
@@ -169,7 +169,7 @@ pub(in crate::features::connections::connection_runtime) fn connection_editor_fr
         {
             auth.password.clone().unwrap_or_default()
         } else {
-            nyaterm_core::SecretString::default()
+            zzclawterm_core::SecretString::default()
         },
         existing_password: auth.password.filter(|value| !value.is_empty()),
         existing_password_locked: auth.has_password,
@@ -229,7 +229,7 @@ pub(in crate::features::connections::connection_runtime) fn connection_editor_fr
         telnet_auto_login_enabled: telnet_auto_login.enabled,
         telnet_auto_login_send_wake_enter: telnet_auto_login.send_wake_enter,
         telnet_keep_alive_interval_secs:
-            nyaterm_core::models::connection::DEFAULT_TELNET_KEEP_ALIVE_INTERVAL_SECS.to_string(),
+            zzclawterm_core::models::connection::DEFAULT_TELNET_KEEP_ALIVE_INTERVAL_SECS.to_string(),
         telnet_auto_login_timeout_ms: telnet_auto_login.timeout_ms.to_string(),
         telnet_auto_login_username_prompt_regex: telnet_auto_login
             .username_prompt_regex

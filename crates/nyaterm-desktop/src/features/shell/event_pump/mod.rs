@@ -2,7 +2,7 @@ use std::time::{Duration, Instant};
 
 use futures::{FutureExt as _, StreamExt as _};
 use gpui::{Context, Window};
-use nyaterm_ui::NyaRoot;
+use zzclawterm_ui::NyaRoot;
 
 use crate::features::shell::event_pump::helpers::{
     PENDING_SESSION_STILL_CONNECTING_AFTER, PendingSessionAuthWait, RUNTIME_DATA_PLANE_DRAIN_SLOW,
@@ -597,8 +597,8 @@ mod tests {
     use std::path::PathBuf;
 
     use gpui::{AppContext as _, Context, Subscription, TestAppContext};
-    use nyaterm_core::{AiExecutionProfile, AppRuntime, RuntimeMode, uuid};
-    use nyaterm_transport::{LocalSessionConfig, SessionEvent};
+    use zzclawterm_core::{AiExecutionProfile, AppRuntime, RuntimeMode, uuid};
+    use zzclawterm_transport::{LocalSessionConfig, SessionEvent};
 
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
     use crate::features::NyaTermApp;
@@ -632,7 +632,7 @@ mod tests {
         // Windows' ~15ms clock granularity lets a nanosecond timestamp repeat,
         // which would share one config dir and so one settings database.
         std::env::temp_dir().join(format!(
-            "nyaterm-event-pump-{}-{}",
+            "zzclawterm-event-pump-{}-{}",
             std::process::id(),
             uuid()
         ))

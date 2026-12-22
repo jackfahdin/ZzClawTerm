@@ -455,7 +455,7 @@ impl<'a> ControlSession<'a> {
         if super::mailbox::validate_command(line).is_err() || line.trim().is_empty() {
             return false;
         }
-        let barrier = format!("nyaterm_response_{}", uuid::Uuid::new_v4().simple());
+        let barrier = format!("zzclawterm_response_{}", uuid::Uuid::new_v4().simple());
         let wire = format!("{line}\ndisplay-message -p '{barrier}'");
         self.queue_batch(&wire, vec![PendingKind::UserCommand { barrier }])
     }

@@ -257,22 +257,22 @@ impl NyaTermApp {
                             TabDockZone::Center => None,
                             TabDockZone::Edge(edge) => Some(match edge {
                                 crate::models::TabDockEdge::Left => {
-                                    nyaterm_core::MoveTabDockEdge::Left
+                                    zzclawterm_core::MoveTabDockEdge::Left
                                 }
                                 crate::models::TabDockEdge::Right => {
-                                    nyaterm_core::MoveTabDockEdge::Right
+                                    zzclawterm_core::MoveTabDockEdge::Right
                                 }
                                 crate::models::TabDockEdge::Top => {
-                                    nyaterm_core::MoveTabDockEdge::Top
+                                    zzclawterm_core::MoveTabDockEdge::Top
                                 }
                                 crate::models::TabDockEdge::Bottom => {
-                                    nyaterm_core::MoveTabDockEdge::Bottom
+                                    zzclawterm_core::MoveTabDockEdge::Bottom
                                 }
                             }),
                         };
                         this.request_tab_tree_move(
                             payload,
-                            nyaterm_core::MoveTabPlacement::TerminalLeaf {
+                            zzclawterm_core::MoveTabPlacement::TerminalLeaf {
                                 leaf_id: drop_id.clone(),
                                 edge,
                             },

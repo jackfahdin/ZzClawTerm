@@ -3,8 +3,8 @@ use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
 use crate::features::NyaTermApp;
 use crate::features::remote::remote_runtime::host_tools::host_tool_nav_item;
 use gpui::{AppContext as _, Entity, TestAppContext};
-use nyaterm_core::{AppRuntime, RuntimeMode, uuid};
-use nyaterm_host_tools_gpui::test_support::{
+use zzclawterm_core::{AppRuntime, RuntimeMode, uuid};
+use zzclawterm_host_tools_gpui::test_support::{
     ControlledExecutor, all_cancelled, cancellation_count, has_pending_action, has_pending_reads,
     host, install_executor, probe_hidden_reads, request_kill,
 };
@@ -16,7 +16,7 @@ fn setup(
 ) -> (Entity<NyaTermApp>, Entity<HostToolsPanel>) {
     // The production scheduler uses real workers; permit their oneshot wakeups.
     cx.executor().allow_parking();
-    let root = std::env::temp_dir().join(format!("nyaterm-host-tools-regression-{}", uuid()));
+    let root = std::env::temp_dir().join(format!("zzclawterm-host-tools-regression-{}", uuid()));
     let runtime = AppRuntime::from_parts_for_test(
         RuntimeMode::Portable,
         root.clone(),
@@ -64,12 +64,12 @@ fn register_host_session(app: &mut NyaTermApp, id: &str, ssh: bool) {
             temporary_encoding: None,
             confirmed_ssh_runtime_mode: None,
             pending_ssh_startup_command: None,
-            ssh_config: ssh.then(nyaterm_transport::SshSessionConfig::default),
+            ssh_config: ssh.then(zzclawterm_transport::SshSessionConfig::default),
             ssh_multiplex_key: None,
             source_connection_id: None,
-            ai_execution_profile: nyaterm_core::AiExecutionProfile::Posix,
+            ai_execution_profile: zzclawterm_core::AiExecutionProfile::Posix,
             launch_config: crate::models::SessionLaunchConfig::Local(
-                nyaterm_transport::LocalSessionConfig::default(),
+                zzclawterm_transport::LocalSessionConfig::default(),
             ),
             disconnected: false,
         },
@@ -220,7 +220,7 @@ fn closing_a_host_tool_cancels_reads_and_does_not_submit_more_after_completion()
 #[test]
 fn confirming_an_old_host_dialog_cannot_submit_ports_or_process_operations() {
     use gpui::{Context, IntoElement, Modifiers, Render, Window};
-    use nyaterm_ui::{NyaDialogWindowExt as _, nya_root};
+    use zzclawterm_ui::{NyaDialogWindowExt as _, nya_root};
 
     struct DialogHost;
     impl Render for DialogHost {

@@ -240,7 +240,7 @@ mod tests {
 
     #[test]
     fn invocation_keeps_prompt_on_stdin_and_never_bypasses_permissions() {
-        let config = serde_json::json!({ "mcpServers": { "nyaterm": {} } });
+        let config = serde_json::json!({ "mcpServers": { "zzclawterm": {} } });
         let invocation =
             build_claude_code_invocation(&request(), &AiSettings::default(), Some(&config));
         assert!(!invocation.args.contains(&invocation.prompt_stdin));

@@ -1,6 +1,6 @@
-use nyaterm_files::remote_file::{RemoteFileBackendKind, RemoteFileService};
-use nyaterm_files::sftp::sudo::{FileAccessMode, SftpSudoGrant};
-use nyaterm_transport::{
+use zzclawterm_files::remote_file::{RemoteFileBackendKind, RemoteFileService};
+use zzclawterm_files::sftp::sudo::{FileAccessMode, SftpSudoGrant};
+use zzclawterm_transport::{
     SshHostKey, SshHostKeyDecision, SshHostKeyVerifier, SshSessionConfig, open_ssh_multiplex_handle,
 };
 use russh::keys::ssh_key::private::{Ed25519Keypair, KeypairData};
@@ -176,7 +176,7 @@ impl server::Handler for Peer {
             return Ok(());
         }
         session.channel_success(id)?;
-        let start = command.find("nyaterm-sudo-ready-").unwrap();
+        let start = command.find("zzclawterm-sudo-ready-").unwrap();
         let end = start + command[start..].find(':').unwrap() + 1;
         session.extended_data(id, 1, command.as_bytes()[start..end].to_vec())?;
         let channel = self.channels.remove(&id).unwrap();
@@ -255,7 +255,7 @@ async fn peer() -> (SshSessionConfig, Arc<Counts>, tokio::task::JoinHandle<()>) 
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn background_exec_cancellation_preserves_concurrent_sftp_on_the_same_transport() {
-    use nyaterm_transport::ssh_execution::streaming::{SshExecEvent, stream_ssh_command};
+    use zzclawterm_transport::ssh_execution::streaming::{SshExecEvent, stream_ssh_command};
     use tokio_util::sync::CancellationToken;
 
     let (config, counts, peer) = peer().await;
@@ -382,8 +382,8 @@ async fn sudo_failure_never_opens_a_subsystem_or_changes_the_ordinary_backend() 
         let root = RemoteFileService::with_sudo(config, connection.clone(), grant.lease()).unwrap();
         let error = root.list_dir("/root").unwrap_err();
         assert_eq!(
-            error.downcast_ref::<nyaterm_transport::ssh_execution::sudo::SudoError>(),
-            Some(&nyaterm_transport::ssh_execution::sudo::SudoError::ExecUnavailable)
+            error.downcast_ref::<zzclawterm_transport::ssh_execution::sudo::SudoError>(),
+            Some(&zzclawterm_transport::ssh_execution::sudo::SudoError::ExecUnavailable)
         );
         assert_eq!(counts.elevated.load(Ordering::SeqCst), 1);
         assert_eq!(counts.ordinary.load(Ordering::SeqCst), 0);
@@ -411,7 +411,7 @@ async fn revoking_a_grant_interrupts_a_paused_file_operation() {
         let root = RemoteFileService::with_sudo(config.clone(), connection.clone(), grant.lease())
             .unwrap();
         root.list_dir("/root").unwrap();
-        let control = nyaterm_files::sftp::SftpTransferControl::new();
+        let control = zzclawterm_files::sftp::SftpTransferControl::new();
         control.pause();
         let paused = control.clone();
         let (tx, rx) = std::sync::mpsc::channel();

@@ -113,7 +113,7 @@ fn wsl_program_detection_accepts_paths_and_case_without_matching_other_shells() 
 #[ignore = "requires an installed WSL distribution and Windows ConPTY"]
 fn wsl_working_directories_reach_the_guest_through_conpty() {
     let windows_dir = tempfile::Builder::new()
-        .prefix("nyaterm wsl ")
+        .prefix("zzclawterm wsl ")
         .tempdir()
         .unwrap();
     let windows_path = windows_dir.path().to_str().unwrap();
@@ -122,7 +122,7 @@ fn wsl_working_directories_reach_the_guest_through_conpty() {
         (Some("~"), "HOME", false),
         (Some("/tmp"), "/tmp", false),
         (Some(windows_path), "WINDOWS", false),
-        (Some("/nyaterm-unused-directory"), "/tmp", true),
+        (Some("/zzclawterm-unused-directory"), "/tmp", true),
     ] {
         // Emit only a controlled success marker, never the user's paths or
         // shell output. Leave time to drain ConPTY before the guest exits.
@@ -138,7 +138,7 @@ sleep 1"#;
             "sh",
             "-c",
             script,
-            "nyaterm-wsl-test",
+            "zzclawterm-wsl-test",
             expected,
             windows_path,
         ]
@@ -157,7 +157,7 @@ sleep 1"#;
                 ..Default::default()
             })
             .expect("WSL session starts");
-        let mut terminal = nyaterm_terminal::TerminalCore::new(80, 24);
+        let mut terminal = zzclawterm_terminal::TerminalCore::new(80, 24);
         let deadline = Instant::now() + Duration::from_secs(30);
         let mut verified = false;
         while Instant::now() < deadline {

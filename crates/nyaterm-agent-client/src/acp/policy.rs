@@ -3,7 +3,7 @@ use std::collections::HashMap;
 use std::path::Path;
 use std::process::Command;
 
-use nyaterm_core::ai::external_agents::ExternalAgentProfile;
+use zzclawterm_core::ai::external_agents::ExternalAgentProfile;
 use serde_json::{Value, json};
 
 use crate::acp::AgentError;
@@ -188,18 +188,18 @@ pub fn session_metadata(profile: &ExternalAgentProfile) -> Value {
 }
 
 pub fn mcp_server(helper: &Path, environment: &HashMap<String, String>) -> Value {
-    json!({"name":"nyaterm", "command":helper, "args":[],
+    json!({"name":"zzclawterm", "command":helper, "args":[],
         "env":environment.iter().map(|(name,value)| json!({"name":name,"value":value})).collect::<Vec<_>>()})
 }
 
 /// Never authorize by title, kind, or free-form descriptions.
-pub fn is_nyaterm_permission(tool_call: &Value) -> bool {
+pub fn is_zzclawterm_permission(tool_call: &Value) -> bool {
     tool_call
         .pointer("/_meta/claudeCode/toolName")
         .or_else(|| tool_call.pointer("/_meta/toolName"))
         .and_then(Value::as_str)
         .is_some_and(|name| {
-            name.starts_with("mcp__nyaterm__") && name.len() > "mcp__nyaterm__".len()
+            name.starts_with("mcp__zzclawterm__") && name.len() > "mcp__zzclawterm__".len()
         })
 }
 
@@ -242,20 +242,20 @@ impl CodexPermissions {
 
 #[cfg(test)]
 mod tests {
-    use crate::acp::policy::{is_nyaterm_permission, matches_version, session_metadata};
-    use nyaterm_core::ai::external_agents::ExternalAgentProfile;
+    use crate::acp::policy::{is_zzclawterm_permission, matches_version, session_metadata};
+    use zzclawterm_core::ai::external_agents::ExternalAgentProfile;
     use serde_json::json;
 
     #[test]
     fn a_tool_title_cannot_authorize_native_execution() {
-        assert!(!is_nyaterm_permission(
-            &json!({"title":"mcp__nyaterm__execute", "kind":"execute"})
+        assert!(!is_zzclawterm_permission(
+            &json!({"title":"mcp__zzclawterm__execute", "kind":"execute"})
         ));
-        assert!(!is_nyaterm_permission(
+        assert!(!is_zzclawterm_permission(
             &json!({"_meta":{"toolName":"mcp__other__execute"}})
         ));
-        assert!(is_nyaterm_permission(
-            &json!({"_meta":{"toolName":"mcp__nyaterm__execute"}})
+        assert!(is_zzclawterm_permission(
+            &json!({"_meta":{"toolName":"mcp__zzclawterm__execute"}})
         ));
         assert!(!matches_version("12.10.0", "2.10.0"));
     }

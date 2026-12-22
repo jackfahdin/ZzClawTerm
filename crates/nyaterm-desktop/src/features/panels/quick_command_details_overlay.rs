@@ -1,7 +1,7 @@
 use rust_i18n::t;
 
 use gpui::{Context, IntoElement, KeyDownEvent, SharedString, div, prelude::*, px, rgb, rgba, svg};
-use nyaterm_ui::NyaTooltip;
+use zzclawterm_ui::NyaTooltip;
 
 use super::quick_commands_panel::{
     QuickCommandCardContent, QuickCommandCardExecutionMode, quick_command_detail_card,

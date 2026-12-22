@@ -40,7 +40,7 @@ class FocalAbiTests(unittest.TestCase):
             root = Path(directory)
             stage = root / "stage"
             stage.mkdir()
-            for name in (*focal.BINARIES, "nyaterm-portable", "start-nyaterm.sh"):
+            for name in (*focal.BINARIES, "zzclawterm-portable", "start-zzclawterm.sh"):
                 (stage / name).touch()
             output = root / "dist"
             output.mkdir()
@@ -55,19 +55,19 @@ class FocalAbiTests(unittest.TestCase):
             self.assertIn("bash", depends)
             extracted = root / "extracted"
             subprocess.run(["dpkg-deb", "--extract", str(deb), str(extracted)], check=True)
-            self.assertFalse((extracted / "opt/nyaterm-compat/nyaterm-portable").exists())
-            self.assertIn("/opt/nyaterm-compat/start-nyaterm.sh", (extracted / "usr/bin/nyaterm-compat").read_text())
-            desktop = (extracted / "usr/share/applications/nyaterm-compat.desktop").read_text()
+            self.assertFalse((extracted / "opt/zzclawterm-compat/zzclawterm-portable").exists())
+            self.assertIn("/opt/zzclawterm-compat/start-zzclawterm.sh", (extracted / "usr/bin/zzclawterm-compat").read_text())
+            desktop = (extracted / "usr/share/applications/zzclawterm-compat.desktop").read_text()
             self.assertIn("StartupWMClass=NyaTerm\n", desktop)
-            self.assertIn("Exec=/usr/bin/nyaterm-compat %U\n", desktop)
+            self.assertIn("Exec=/usr/bin/zzclawterm-compat %U\n", desktop)
             self.assertIn("MimeType=application/x-virt-viewer;", desktop)
             focal.spice_associations.verify_linux_mime(
-                (extracted / "usr/share/mime/packages/nyaterm-compat-spice.xml").read_bytes())
+                (extracted / "usr/share/mime/packages/zzclawterm-compat-spice.xml").read_bytes())
             self.assertIn("Actions=SoftwareRendering;\n", desktop)
             self.assertIn("[Desktop Action SoftwareRendering]\n", desktop)
-            self.assertIn("Exec=/usr/bin/nyaterm-compat --software %U\n", desktop)
+            self.assertIn("Exec=/usr/bin/zzclawterm-compat --software %U\n", desktop)
             for size in focal.linux_icons.ICON_SIZES:
-                icon = extracted / "usr/share/icons/hicolor" / size / "apps/nyaterm-compat.png"
+                icon = extracted / "usr/share/icons/hicolor" / size / "apps/zzclawterm-compat.png"
                 self.assertEqual(icon.stat().st_mode & 0o777, 0o644)
                 self.assertEqual(struct.unpack(">II", icon.read_bytes()[16:24]), tuple(map(int, size.split("x"))))
             self.assertFalse(deb.with_name(deb.name + ".sha256").exists())
@@ -95,7 +95,7 @@ class FocalAbiTests(unittest.TestCase):
             root = Path(directory)
             source = root / "helper.cc"
             source.write_text('#include <iostream>\nint main() { std::cout << "helper"; }\n')
-            binary = root / "nyaterm-rdp-helper"
+            binary = root / "zzclawterm-rdp-helper"
             subprocess.run(["g++", str(source), "-o", str(binary)], check=True)
             depends = focal.deb_dependencies([Path("/bin/true"), binary])
             self.assertIn("libstdc++6", depends)
@@ -114,7 +114,7 @@ unsigned int eglChooseConfig(void *display, const int *attrs, void **configs, in
 }
 ''')
             subprocess.run(["cc", "-shared", "-fPIC", str(fake), "-o",
-                            str(root / "libEGL_nyaterm.so.1")], check=True)
+                            str(root / "libEGL_zzclawterm.so.1")], check=True)
             wrapper = root / "adapter.so"
             subprocess.run(["cc", "-shared", "-fPIC", str(SCRIPT.with_name("egl_desktop.c")),
                             "-ldl", "-lpthread", "-o", str(wrapper)], check=True)
@@ -158,7 +158,7 @@ print(count.value)
 
     def test_gate_rejects_new_sonames_build_rpaths_and_unresolved_glib_symbols(self):
         with tempfile.TemporaryDirectory() as directory:
-            binary = Path(directory) / "nyaterm"
+            binary = Path(directory) / "zzclawterm"
             header = bytearray(20)
             header[:6] = b"\x7fELF\x02\x01"
             struct.pack_into("<H", header, 18, 62)
@@ -179,7 +179,7 @@ print(count.value)
 
     def test_gate_rejects_non_x64_elf(self):
         with tempfile.TemporaryDirectory() as directory:
-            binary = Path(directory) / "nyaterm"
+            binary = Path(directory) / "zzclawterm"
             binary.write_bytes(b"MZ" + bytes(18))
             with self.assertRaisesRegex(ValueError, "ELF64 x86_64"):
                 focal.audit(binary)
@@ -189,7 +189,7 @@ print(count.value)
         dynamic = "\n".join(f"(NEEDED) Shared library: [{name}]" for name in needed)
         linkage = "\n".join(f"{name} => /lib/{name}" for name in needed)
         with tempfile.TemporaryDirectory() as directory:
-            binary = Path(directory) / "nyaterm"
+            binary = Path(directory) / "zzclawterm"
             for machine, arch in focal.focal_arch.ARCHITECTURES.items():
                 header = bytearray(20)
                 header[:6] = b"\x7fELF\x02\x01"
@@ -212,7 +212,7 @@ print(count.value)
     def test_opengl_rejects_libraries_for_the_other_architecture(self):
         with tempfile.TemporaryDirectory() as directory:
             runtime = Path(directory)
-            for name in ("lib/libEGL.so.1", "lib/libEGL_nyaterm.so.1",
+            for name in ("lib/libEGL.so.1", "lib/libEGL_zzclawterm.so.1",
                          "share/glvnd/egl_vendor.d/50_mesa.json", "packages.json", "licenses"):
                 path = runtime / name
                 path.parent.mkdir(parents=True, exist_ok=True)
@@ -247,7 +247,7 @@ print(count.value)
     def check_archive(self, machine):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            for name in (*focal.BINARIES, *["nyaterm-" + component + "-helper" for component in ("spice", "rdp", "vnc", "android")]):
+            for name in (*focal.BINARIES, *["zzclawterm-" + component + "-helper" for component in ("spice", "rdp", "vnc", "android")]):
                 (root / name).write_bytes(name.encode())
                 (root / name).chmod(0o600)
             runtime = root / "opengl"
@@ -275,10 +275,10 @@ print(count.value)
                     if member.isdir():
                         self.assertEqual(member.mode, 0o755)
                     elif member.isfile():
-                        executable = Path(member.name).name in (*focal.BINARIES, "adb", "start-nyaterm.sh", "diagnose.sh")
+                        executable = Path(member.name).name in (*focal.BINARIES, "adb", "start-zzclawterm.sh", "diagnose.sh")
                         self.assertEqual(member.mode, 0o755 if executable else 0o644)
-                for name in (*focal.BINARIES, "nyaterm-portable", "diagnose.sh", "LICENSE",
-                             "OFFLINE-README.zh-CN.md", "abi-report.json", "start-nyaterm.sh",
+                for name in (*focal.BINARIES, "zzclawterm-portable", "diagnose.sh", "LICENSE",
+                             "OFFLINE-README.zh-CN.md", "abi-report.json", "start-zzclawterm.sh",
                              "opengl/opengl-lock.txt", "opengl/egl_desktop.c"):
                     self.assertIn(prefix + name, handle.getnames())
                 report = json.load(handle.extractfile(prefix + "abi-report.json"))

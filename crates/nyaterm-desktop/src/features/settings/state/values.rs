@@ -2,16 +2,16 @@
 
 use super::persistence::SettingsPersistenceDomain;
 use super::{SettingsFeatureState, UiLayoutSettingsUpdate};
-use nyaterm_core::models::settings::normalize_terminal_scrollback_lines;
-use nyaterm_core::{
+use zzclawterm_core::models::settings::normalize_terminal_scrollback_lines;
+use zzclawterm_core::{
     ExistingFileBehavior, RecordingMode, RecordingRotationPolicy, TransferBrowserViewMode,
 };
 
 impl SettingsFeatureState {
     pub(in crate::features) fn edit_action_layout(
         &mut self,
-        surface: nyaterm_core::models::settings::action_layout::ActionSurface,
-        edit: nyaterm_core::models::settings::action_layout::LayoutEdit,
+        surface: zzclawterm_core::models::settings::action_layout::ActionSurface,
+        edit: zzclawterm_core::models::settings::action_layout::LayoutEdit,
     ) -> bool {
         self.summary.action_layouts.edit(surface, edit)
     }
@@ -70,14 +70,14 @@ impl SettingsFeatureState {
     }
     pub(in crate::features) fn set_startup_mode(
         &mut self,
-        mode: nyaterm_core::models::startup::StartupMode,
+        mode: zzclawterm_core::models::startup::StartupMode,
     ) {
         self.summary.startup_mode = mode;
     }
     pub(in crate::features) fn set_startup_target(
         &mut self,
         index: usize,
-        target: nyaterm_core::models::startup::StartupTarget,
+        target: zzclawterm_core::models::startup::StartupTarget,
     ) {
         if index < self.summary.startup_targets.len() {
             self.summary.startup_targets[index] = target;
@@ -100,9 +100,9 @@ impl SettingsFeatureState {
     #[cfg(test)]
     pub(in crate::features) fn toggle_startup_restore(&mut self) {
         self.summary.startup_mode = if self.summary.startup_mode.restores_last_session() {
-            nyaterm_core::models::startup::StartupMode::None
+            zzclawterm_core::models::startup::StartupMode::None
         } else {
-            nyaterm_core::models::startup::StartupMode::LastSession
+            zzclawterm_core::models::startup::StartupMode::LastSession
         };
     }
     pub(in crate::features) fn toggle_startup_restore_window_layout(&mut self) -> bool {
@@ -141,7 +141,7 @@ impl SettingsFeatureState {
         true
     }
     pub(in crate::features) fn set_diagnostics_log_shard_bytes(&mut self, bytes: u64) -> bool {
-        let bytes = nyaterm_core::diagnostics::normalize_log_shard_bytes(bytes);
+        let bytes = zzclawterm_core::diagnostics::normalize_log_shard_bytes(bytes);
         if self.summary.diagnostics_log_shard_bytes == bytes {
             return false;
         }
@@ -161,11 +161,11 @@ impl SettingsFeatureState {
     }
     pub(in crate::features) fn set_terminal_right_click_action(
         &mut self,
-        action: nyaterm_core::TerminalRightClickAction,
+        action: zzclawterm_core::TerminalRightClickAction,
     ) {
         self.summary.interaction_terminal_right_click_action = action;
         self.summary.interaction_right_click_paste =
-            action == nyaterm_core::TerminalRightClickAction::Paste;
+            action == zzclawterm_core::TerminalRightClickAction::Paste;
     }
     pub(in crate::features) fn toggle_disable_alternate_screen(&mut self) {
         self.summary.interaction_disable_alternate_screen =
@@ -230,7 +230,7 @@ impl SettingsFeatureState {
     pub(in crate::features) fn set_idle_lock_minutes(&mut self, value: u32) {
         self.summary.idle_lock_minutes = value.clamp(0, 1440);
     }
-    pub(in crate::features) fn set_x11_mode(&mut self, mode: nyaterm_core::x11::X11Mode) {
+    pub(in crate::features) fn set_x11_mode(&mut self, mode: zzclawterm_core::x11::X11Mode) {
         self.summary.x11_mode = mode;
     }
     pub(in crate::features) fn toggle_x11_clipboard(&mut self) {
@@ -284,7 +284,7 @@ impl SettingsFeatureState {
     pub(in crate::features) fn set_terminal_timestamp_format(&mut self, text: String) {
         let trimmed = text.trim();
         self.summary.terminal_timestamp_format = if trimmed.is_empty() {
-            nyaterm_core::DEFAULT_TERMINAL_TIMESTAMP_FORMAT.to_string()
+            zzclawterm_core::DEFAULT_TERMINAL_TIMESTAMP_FORMAT.to_string()
         } else {
             trimmed.chars().take(64).collect()
         };
@@ -301,7 +301,7 @@ impl SettingsFeatureState {
     }
     pub(in crate::features) fn set_terminal_wrap_mode(
         &mut self,
-        mode: nyaterm_core::models::settings::TerminalWrapMode,
+        mode: zzclawterm_core::models::settings::TerminalWrapMode,
     ) {
         self.summary.terminal_wrap_mode = mode;
     }
@@ -347,7 +347,7 @@ impl SettingsFeatureState {
         self.summary.ui_docker_manager_interval = value.clamp(3, 120);
     }
     pub(in crate::features) fn reset_remote_monitoring(&mut self) -> bool {
-        let defaults = nyaterm_core::AppSettingsSummary::default();
+        let defaults = zzclawterm_core::AppSettingsSummary::default();
         self.set_remote_stats_interval(defaults.ui_remote_stats_interval);
         self.set_gpu_monitor_interval(defaults.ui_gpu_monitor_interval);
         self.set_ascend_npu_monitor_interval(defaults.ui_ascend_npu_monitor_interval);
@@ -389,7 +389,7 @@ impl SettingsFeatureState {
     pub(in crate::features) fn set_recording_path_template(&mut self, template: String) {
         let trimmed = template.trim();
         self.summary.recording_path_template = if trimmed.is_empty() {
-            nyaterm_core::DEFAULT_RECORDING_PATH_TEMPLATE.to_string()
+            zzclawterm_core::DEFAULT_RECORDING_PATH_TEMPLATE.to_string()
         } else {
             trimmed.to_string()
         };
@@ -439,7 +439,7 @@ impl SettingsFeatureState {
     }
     pub(in crate::features) fn set_internal_editor_display(
         &mut self,
-        display: nyaterm_core::InternalEditorDisplay,
+        display: zzclawterm_core::InternalEditorDisplay,
     ) {
         self.summary.transfer_internal_editor_display = display;
     }
@@ -503,7 +503,7 @@ impl SettingsFeatureState {
     }
     pub(in crate::features) fn set_file_manager_ui(
         &mut self,
-        settings: nyaterm_core::FileManagerUiSettings,
+        settings: zzclawterm_core::FileManagerUiSettings,
     ) {
         self.summary.ui_file_manager = settings;
     }
@@ -555,7 +555,7 @@ impl SettingsFeatureState {
         self.summary.ui_activity_bar_hidden_items = update.activity_bar_hidden_items;
         self.summary.ui_panel_multi_open = update.panel_multi_open;
         self.summary.ui_panel_open_mode =
-            nyaterm_core::normalize_panel_open_mode(&update.panel_open_mode);
+            zzclawterm_core::normalize_panel_open_mode(&update.panel_open_mode);
         self.summary.ui_left_open_panels = update.left_open_panels;
         self.summary.ui_right_open_panels = update.right_open_panels;
         self.summary.ui_panel_stack_sizes = update.panel_stack_sizes;

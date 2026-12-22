@@ -4,7 +4,7 @@ use crate::operations::{FileMutation, FileOperationRequest, execute_file_operati
 use crate::remote_file::{FileCopyRequest, FileTransferEndpoint};
 use crate::sftp::{RemoteFilePath, SftpTransferControl};
 use crate::sftp_transfer_types::{SftpDuplicatePolicy, SftpPathTransferOptions};
-use nyaterm_android::mtp::{Client, test_support::peer};
+use zzclawterm_android::mtp::{Client, test_support::peer};
 use std::sync::Arc;
 
 fn service() -> Arc<MtpFileService> {

@@ -11,9 +11,9 @@ mod nsis;
 #[cfg(any(windows, test))]
 mod portable;
 #[cfg(windows)]
-use nyaterm_core::packaging::portable::windows_portable_layout;
+use zzclawterm_core::packaging::portable::windows_portable_layout;
 #[cfg(windows)]
-use nyaterm_core::updater::UpdateTarget;
+use zzclawterm_core::updater::UpdateTarget;
 #[cfg(windows)]
 use portable::{PortableUpdateError, commit_portable_files_with, extract_windows_portable};
 
@@ -31,8 +31,8 @@ pub enum UpdateStage {
 pub type HelperOperation =
     Box<dyn FnOnce(&mut dyn FnMut(UpdateStage)) -> Result<(), String> + Send + 'static>;
 
-const PORTABLE_HELPER_FLAG: &str = "--nyaterm-portable-update-helper";
-const INSTALLED_HELPER_FLAG: &str = "--nyaterm-installed-update-helper";
+const PORTABLE_HELPER_FLAG: &str = "--zzclawterm-portable-update-helper";
+const INSTALLED_HELPER_FLAG: &str = "--zzclawterm-installed-update-helper";
 const UPDATE_CLEANUP_ENV: &str = "NYATERM_UPDATE_CLEANUP";
 #[derive(Clone, Debug)]
 pub enum PreparedUpdate {
@@ -131,7 +131,7 @@ pub fn prepare_artifact(
             ));
         }
         if target.file_name().and_then(|name| name.to_str())
-            != Some(nyaterm_core::app_identity::AppFlavor::current().macos_bundle_name())
+            != Some(zzclawterm_core::app_identity::AppFlavor::current().macos_bundle_name())
         {
             return Err(UpdateError::package(
                 UpdatePackageProblem::Rejected,
@@ -141,7 +141,7 @@ pub fn prepare_artifact(
         let stage = target
             .parent()
             .ok_or_else(|| UpdateError::download("application parent unavailable"))?
-            .join(format!(".nyaterm-update-{}", nyaterm_core::uuid()));
+            .join(format!(".zzclawterm-update-{}", zzclawterm_core::uuid()));
         std::fs::create_dir(&stage).map_err(UpdateError::download)?;
         let file = std::fs::File::open(&artifact).map_err(UpdateError::download)?;
         let mut archive = tar::Archive::new(flate2::read::GzDecoder::new(file));
@@ -160,7 +160,7 @@ pub fn prepare_artifact(
                 ));
             }
         }
-        let bundle = staged_macos_bundle(&stage, nyaterm_core::app_identity::AppFlavor::current())?;
+        let bundle = staged_macos_bundle(&stage, zzclawterm_core::app_identity::AppFlavor::current())?;
         Ok(PreparedUpdate::Installed {
             artifact: bundle,
             target,
@@ -177,7 +177,7 @@ pub fn prepare_artifact(
         let stage = target
             .parent()
             .ok_or_else(|| UpdateError::download("AppImage parent unavailable"))?
-            .join(format!(".nyaterm-update-{}.AppImage", nyaterm_core::uuid()));
+            .join(format!(".zzclawterm-update-{}.AppImage", zzclawterm_core::uuid()));
         std::fs::copy(&artifact, &stage).map_err(UpdateError::download)?;
         std::fs::set_permissions(&stage, std::fs::Permissions::from_mode(0o755))
             .map_err(UpdateError::download)?;
@@ -294,7 +294,7 @@ else
 fi
 "#;
         Command::new("sh")
-            .args(["-c", script, "nyaterm-update"])
+            .args(["-c", script, "zzclawterm-update"])
             .arg(std::process::id().to_string())
             .arg(artifact)
             .arg(target)
@@ -492,7 +492,7 @@ fn run_windows_installed_helper(
     wait_for_process_exit(parent)?;
 
     report(UpdateStage::BackingUp);
-    let backup = target_dir.with_extension(format!("previous-{}", nyaterm_core::uuid()));
+    let backup = target_dir.with_extension(format!("previous-{}", zzclawterm_core::uuid()));
     copy_directory(target_dir, &backup)?;
     report(UpdateStage::Installing);
     let status = Command::new(&installer)
@@ -563,7 +563,7 @@ fn copy_directory_contents(source: &Path, destination: &Path) -> Result<(), Stri
 
 #[cfg(windows)]
 fn rollback_installed_directory(target: &Path, backup: &Path) -> Result<(), String> {
-    let failed = target.with_extension(format!("failed-{}", nyaterm_core::uuid()));
+    let failed = target.with_extension(format!("failed-{}", zzclawterm_core::uuid()));
     if target.exists() {
         rename_with_retry(target, &failed)?;
     }
@@ -633,9 +633,9 @@ fn write_update_error(target_dir: &Path, message: &str) {
 #[cfg(any(target_os = "macos", test))]
 fn staged_macos_bundle(
     stage: &Path,
-    flavor: nyaterm_core::app_identity::AppFlavor,
+    flavor: zzclawterm_core::app_identity::AppFlavor,
 ) -> Result<PathBuf, UpdateError> {
-    use nyaterm_core::packaging::macos::macos_bundle_layout;
+    use zzclawterm_core::packaging::macos::macos_bundle_layout;
 
     let bundle = stage.join(flavor.macos_bundle_name());
     for binary in macos_bundle_layout().binaries() {
@@ -655,7 +655,7 @@ fn staged_macos_bundle(
 mod tests {
     use super::staged_macos_bundle;
     use crate::error::{UpdateError, UpdatePackageProblem};
-    use nyaterm_core::app_identity::AppFlavor;
+    use zzclawterm_core::app_identity::AppFlavor;
 
     #[cfg(windows)]
     #[test]
@@ -663,7 +663,7 @@ mod tests {
         use super::launch_windows_helper;
 
         let root =
-            nyaterm_core::test_support::TestTempDir::new("nyaterm-update-helper-spawn-error");
+            zzclawterm_core::test_support::TestTempDir::new("zzclawterm-update-helper-spawn-error");
         std::fs::create_dir_all(&root).unwrap();
         let error = launch_windows_helper(&root.join("missing.exe"), "/C", []).unwrap_err();
         assert!(error.contains("failed to launch update helper"));
@@ -702,12 +702,12 @@ mod tests {
 
     #[test]
     fn staged_macos_updates_accept_base_bundles_without_native_components() {
-        let stage = nyaterm_core::test_support::TestTempDir::new("nyaterm-update-test");
+        let stage = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-update-test");
         for flavor in [AppFlavor::Stable, AppFlavor::Preview] {
             let bundle = stage.join(flavor.macos_bundle_name());
             let binaries = bundle.join("Contents/MacOS");
             std::fs::create_dir_all(&binaries).unwrap();
-            for name in ["NyaTerm", "nyaterm-mcp"] {
+            for name in ["NyaTerm", "zzclawterm-mcp"] {
                 std::fs::write(binaries.join(name), b"test").unwrap();
             }
             assert_eq!(staged_macos_bundle(&stage, flavor).unwrap(), bundle);
@@ -717,13 +717,13 @@ mod tests {
     #[test]
     fn staged_macos_updates_report_missing_required_files_as_package_errors() {
         for flavor in [AppFlavor::Stable, AppFlavor::Preview] {
-            for missing in ["NyaTerm", "nyaterm-mcp"] {
-                let stage = nyaterm_core::test_support::TestTempDir::new("nyaterm-update-missing");
+            for missing in ["NyaTerm", "zzclawterm-mcp"] {
+                let stage = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-update-missing");
                 let binaries = stage
                     .join(flavor.macos_bundle_name())
                     .join("Contents/MacOS");
                 std::fs::create_dir_all(&binaries).unwrap();
-                for name in ["NyaTerm", "nyaterm-mcp"] {
+                for name in ["NyaTerm", "zzclawterm-mcp"] {
                     if name != missing {
                         std::fs::write(binaries.join(name), b"test").unwrap();
                     }
@@ -755,10 +755,10 @@ mod tests {
             (AppFlavor::Stable, AppFlavor::Preview),
             (AppFlavor::Preview, AppFlavor::Stable),
         ] {
-            let stage = nyaterm_core::test_support::TestTempDir::new("nyaterm-update-flavor");
+            let stage = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-update-flavor");
             let binaries = stage.join(other.macos_bundle_name()).join("Contents/MacOS");
             std::fs::create_dir_all(&binaries).unwrap();
-            for name in ["NyaTerm", "nyaterm-mcp"] {
+            for name in ["NyaTerm", "zzclawterm-mcp"] {
                 std::fs::write(binaries.join(name), b"test").unwrap();
             }
             assert!(staged_macos_bundle(&stage, flavor).is_err());
@@ -771,7 +771,7 @@ mod tests {
     fn macos_release_archive_validation() {
         let archive =
             std::env::var_os("NYATERM_TEST_MACOS_ARCHIVE").expect("archive path required");
-        let stage = nyaterm_core::test_support::TestTempDir::new("nyaterm-update-release");
+        let stage = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-update-release");
         let file = std::fs::File::open(archive).unwrap();
         tar::Archive::new(flate2::read::GzDecoder::new(file))
             .unpack(&stage)
@@ -785,7 +785,7 @@ mod tests {
         use super::is_valid_installed_executable;
         use std::path::Path;
 
-        for name in ["NyaTerm.exe", "nyaterm.exe", "NYATERM.EXE", "NyAtErM.ExE"] {
+        for name in ["NyaTerm.exe", "zzclawterm.exe", "NYATERM.EXE", "NyAtErM.ExE"] {
             assert!(is_valid_installed_executable(Path::new(name)));
         }
 

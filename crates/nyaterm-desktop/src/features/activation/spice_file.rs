@@ -3,7 +3,7 @@ use std::fs::{File, OpenOptions};
 use std::io::{self, Read};
 use std::path::{Path, PathBuf};
 
-use nyaterm_core::spice::virt_viewer::{MAX_VIRT_VIEWER_BYTES, VirtViewerFile, parse_virt_viewer};
+use zzclawterm_core::spice::virt_viewer::{MAX_VIRT_VIEWER_BYTES, VirtViewerFile, parse_virt_viewer};
 use zeroize::Zeroizing;
 
 pub(super) struct ImportedSpiceFile {

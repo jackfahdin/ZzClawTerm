@@ -1,9 +1,9 @@
 use super::state::{FileTransferState, Progress, TransferDirection, TransferJob};
 use gpui::AppContext;
-use nyaterm_core::capabilities::{CapabilityScope, CapabilitySession};
-use nyaterm_executor::blocking::BlockingJobScheduler;
-use nyaterm_mcp_protocol::ExecutionTarget;
-use nyaterm_mcp_protocol::transfers::TransferStatus;
+use zzclawterm_core::capabilities::{CapabilityScope, CapabilitySession};
+use zzclawterm_executor::blocking::BlockingJobScheduler;
+use zzclawterm_mcp_protocol::ExecutionTarget;
+use zzclawterm_mcp_protocol::transfers::TransferStatus;
 use std::sync::mpsc;
 use std::time::Duration;
 use tokio::sync::watch;
@@ -291,14 +291,14 @@ fn worker_panic_is_collected_by_status_polling_and_next_upload_runs() {
 fn upload_approval_shows_both_paths_cannot_grant_a_session_and_rechecks_scope(
     cx: &mut gpui::TestAppContext,
 ) {
-    assert_transfer_approval(cx, nyaterm_mcp_protocol::tool::SFTP_UPLOAD);
+    assert_transfer_approval(cx, zzclawterm_mcp_protocol::tool::SFTP_UPLOAD);
 }
 
 #[gpui::test]
 fn download_approval_shows_both_paths_cannot_grant_a_session_and_rechecks_scope(
     cx: &mut gpui::TestAppContext,
 ) {
-    assert_transfer_approval(cx, nyaterm_mcp_protocol::tool::SFTP_DOWNLOAD);
+    assert_transfer_approval(cx, zzclawterm_mcp_protocol::tool::SFTP_DOWNLOAD);
 }
 
 fn assert_transfer_approval(cx: &mut gpui::TestAppContext, tool_name: &str) {
@@ -307,13 +307,13 @@ fn assert_transfer_approval(cx: &mut gpui::TestAppContext, tool_name: &str) {
     };
     use crate::features::test_support::app_with_visible_local_session;
     use crate::test_support::TestConfigDir;
-    use nyaterm_core::AiPermissionMode;
-    use nyaterm_core::capabilities::AgentApprovalDecision;
+    use zzclawterm_core::AiPermissionMode;
+    use zzclawterm_core::capabilities::AgentApprovalDecision;
     use serde_json::json;
     use tokio_util::sync::CancellationToken;
 
     cx.executor().allow_parking();
-    let directory = TestConfigDir::new(&format!("nyaterm-mcp-{tool_name}-approval"));
+    let directory = TestConfigDir::new(&format!("zzclawterm-mcp-{tool_name}-approval"));
     let app = app_with_visible_local_session(cx, directory.path(), "s");
     let mut receiver = cx.update_entity(&app, |app, cx| {
         let generation = app.mcp.enable_public_for_test();

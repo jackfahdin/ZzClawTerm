@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 use std::net::{IpAddr, Ipv4Addr};
 
-use nyaterm_core::{ConnectionType, fuzzy_search_items};
+use zzclawterm_core::{ConnectionType, fuzzy_search_items};
 
 use crate::models::QuickSwitchItem;
 
@@ -295,7 +295,7 @@ fn item_endpoint(item: &QuickSwitchItem) -> Option<(&str, u16)> {
             // A browser target is not a host:port pair this search indexes.
             ConnectionType::Browser { .. } => None,
             ConnectionType::Adb {
-                device: nyaterm_core::models::android::AdbDeviceSelector::Tcp { host, port },
+                device: zzclawterm_core::models::android::AdbDeviceSelector::Tcp { host, port },
                 ..
             } => Some((host, *port)),
             ConnectionType::Spice {

@@ -3,13 +3,13 @@
 use std::collections::HashMap;
 use std::time::Instant;
 
-use nyaterm_core::terminal::editing::{
+use zzclawterm_core::terminal::editing::{
     EditCapability, EditPhase, ShellEditState, supports_scalar_editing,
 };
-use nyaterm_core::terminal::input_tracker::TerminalInputState;
-use nyaterm_core::terminal::shell_prompt::ShellPrompt;
-use nyaterm_terminal::editing::InputMapping;
-use nyaterm_terminal::{ShellInputAnchor, TerminalLineId, TerminalSnapshot};
+use zzclawterm_core::terminal::input_tracker::TerminalInputState;
+use zzclawterm_core::terminal::shell_prompt::ShellPrompt;
+use zzclawterm_terminal::editing::InputMapping;
+use zzclawterm_terminal::{ShellInputAnchor, TerminalLineId, TerminalSnapshot};
 use zeroize::Zeroize;
 
 use crate::models::TerminalSelection;
@@ -326,7 +326,7 @@ impl super::state::TerminalFeatureState {
 #[cfg(test)]
 mod tests {
     use super::{SuggestionFillRequest, TerminalEditingState};
-    use nyaterm_core::terminal::editing::{EDIT_CONFIRMATION_TIMEOUT, EditCapability, EditPhase};
+    use zzclawterm_core::terminal::editing::{EDIT_CONFIRMATION_TIMEOUT, EditCapability, EditPhase};
     use std::time::Instant;
 
     #[test]
@@ -386,7 +386,7 @@ mod tests {
 
     #[test]
     fn clearing_editing_keeps_the_original_shell_and_submission_guard() {
-        use nyaterm_core::terminal::file_context::ShellFileContext;
+        use zzclawterm_core::terminal::file_context::ShellFileContext;
         let mut editing = TerminalEditingState::default();
         editing.activate("session");
         let mut context = ShellFileContext {

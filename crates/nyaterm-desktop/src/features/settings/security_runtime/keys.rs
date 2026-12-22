@@ -1,9 +1,9 @@
 use std::sync::Arc;
 
 use gpui::{Context, IntoElement as _, KeyDownEvent, PathPromptOptions, SharedString, Window};
-use nyaterm_core::SshKey;
-use nyaterm_transport::ssh_keys::{SshKeyAlgorithm, SshPrivateKeyFormat};
-use nyaterm_ui::{NyaDialog, NyaDialogFooter, NyaDialogWindowExt as _};
+use zzclawterm_core::SshKey;
+use zzclawterm_transport::ssh_keys::{SshKeyAlgorithm, SshPrivateKeyFormat};
+use zzclawterm_ui::{NyaDialog, NyaDialogFooter, NyaDialogWindowExt as _};
 use rust_i18n::t;
 
 use crate::features::{
@@ -940,7 +940,7 @@ impl NyaTermApp {
                     Ok(Some(key)) => key
                         .key_data
                         .filter(|value| !value.is_empty())
-                        .map(nyaterm_core::SecretString::into_secret)
+                        .map(zzclawterm_core::SecretString::into_secret)
                         .ok_or_else(|| t!("settings.privateKeyEmpty").to_string()),
                     Ok(None) => Err(t!("settings.privateKeyEmpty").to_string()),
                     Err(error) => Err(format!("{}: {error}", t!("settings.privateKeyLoadFailed"))),
@@ -1028,8 +1028,8 @@ mod tests {
     use std::time::{Duration, Instant};
 
     use gpui::{AppContext as _, Context, IntoElement, Render, TestAppContext, Window, div};
-    use nyaterm_core::test_support::TestTempDir;
-    use nyaterm_ui::{NyaDialogWindowExt as _, nya_root};
+    use zzclawterm_core::test_support::TestTempDir;
+    use zzclawterm_ui::{NyaDialogWindowExt as _, nya_root};
 
     use crate::features::test_support::app_with_visible_local_session;
     use crate::models::{ConnectionEditorCredentialOverlay, SecurityKeySourceMode};
@@ -1046,7 +1046,7 @@ mod tests {
     fn unified_key_editor_generation_validates_passphrase_and_invalidates_on_lock(
         cx: &mut TestAppContext,
     ) {
-        let root = TestTempDir::new("nyaterm-unified-key-gen-lock");
+        let root = TestTempDir::new("zzclawterm-unified-key-gen-lock");
         let app = app_with_visible_local_session(cx, &root, "unified-key-gen");
         app.update(cx, |app, cx| app.sync_component_theme(cx));
         let (_, cx) = cx.add_window_view(|window, cx| {
@@ -1093,7 +1093,7 @@ mod tests {
 
     #[test]
     fn connection_key_editor_generation_transitions_to_summary_and_selects_new_key() {
-        let root = TestTempDir::new("nyaterm-conn-key-gen");
+        let root = TestTempDir::new("zzclawterm-conn-key-gen");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, &root, "conn-key-gen");
@@ -1112,7 +1112,7 @@ mod tests {
                 app.open_connection_key_editor(None, window, cx);
                 app.select_security_key_source_mode(SecurityKeySourceMode::Generate, cx);
                 app.apply_security_editor_input("key-name", "Generated Conn Key".into(), cx);
-                app.apply_security_editor_input("key-comment", "ops@nyaterm".into(), cx);
+                app.apply_security_editor_input("key-comment", "ops@zzclawterm".into(), cx);
                 assert!(!app.submit_security_key_editor(window, cx));
             });
         });
@@ -1139,7 +1139,7 @@ mod tests {
                     .as_ref()
                     .expect("generated summary populated");
                 assert_eq!(summary.name, "Generated Conn Key");
-                assert!(summary.public_key.contains("ops@nyaterm"));
+                assert!(summary.public_key.contains("ops@zzclawterm"));
                 assert!(summary.fingerprint.starts_with("SHA256:"));
                 assert_eq!(app.security.ssh_keys().len(), 1);
                 assert_eq!(

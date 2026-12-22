@@ -168,7 +168,7 @@ async fn agent_signs_once_and_dismisses_its_prompt_before_additional_password_re
         };
         #[cfg(windows)]
         let (endpoint, environment, agent) = {
-            let path = format!(r"\\.\pipe\nyaterm-auth-test-{}", uuid::Uuid::new_v4());
+            let path = format!(r"\\.\pipe\zzclawterm-auth-test-{}", uuid::Uuid::new_v4());
             let pipe = tokio::net::windows::named_pipe::ServerOptions::new()
                 .first_pipe_instance(true)
                 .create(&path)
@@ -206,7 +206,7 @@ async fn agent_signs_once_and_dismisses_its_prompt_before_additional_password_re
         let config = SshSessionConfig {
             agent_auth: true,
             agent_auth_policy:
-                nyaterm_core::models::connection::agent_auth::SshAgentAuthPolicy::Allowlist {
+                zzclawterm_core::models::connection::agent_auth::SshAgentAuthPolicy::Allowlist {
                     fingerprints: vec![
                         key()
                             .public_key()
@@ -283,7 +283,7 @@ impl IdentityAgent {
         };
         #[cfg(windows)]
         let (endpoint, environment, task) = {
-            let path = format!(r"\\.\pipe\nyaterm-identities-test-{}", uuid::Uuid::new_v4());
+            let path = format!(r"\\.\pipe\zzclawterm-identities-test-{}", uuid::Uuid::new_v4());
             let mut pipe = tokio::net::windows::named_pipe::ServerOptions::new()
                 .first_pipe_instance(true)
                 .create(&path)
@@ -345,7 +345,7 @@ fn other_key(seed: u8) -> russh::keys::PrivateKey {
 
 #[tokio::test]
 async fn login_allowlist_reaches_thirteenth_identity_without_offering_unselected_keys() {
-    use nyaterm_core::models::connection::agent_auth::SshAgentAuthPolicy;
+    use zzclawterm_core::models::connection::agent_auth::SshAgentAuthPolicy;
     let mut keys: Vec<_> = (1..=12).map(other_key).collect();
     keys.push(key());
     let agent = IdentityAgent::start(keys);
@@ -424,7 +424,7 @@ async fn login_allowlist_reaches_thirteenth_identity_without_offering_unselected
 
 #[tokio::test]
 async fn missing_or_invalid_login_allowlist_never_offers_or_signs_another_identity() {
-    use nyaterm_core::models::connection::agent_auth::SshAgentAuthPolicy;
+    use zzclawterm_core::models::connection::agent_auth::SshAgentAuthPolicy;
     let agent = IdentityAgent::start(vec![key()]);
     for fingerprints in [
         vec![],
@@ -461,7 +461,7 @@ async fn missing_or_invalid_login_allowlist_never_offers_or_signs_another_identi
 
 #[tokio::test]
 async fn login_retry_reenumerates_the_agent_without_relaxing_the_allowlist() {
-    use nyaterm_core::models::connection::agent_auth::SshAgentAuthPolicy;
+    use zzclawterm_core::models::connection::agent_auth::SshAgentAuthPolicy;
     let agent = IdentityAgent::start(vec![other_key(1)]);
     let policy = SshAgentAuthPolicy::Allowlist {
         fingerprints: vec![

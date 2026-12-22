@@ -5,8 +5,8 @@ use gpui::{
     App, AppContext as _, Context, Entity, FocusHandle, IntoElement, MouseButton, MouseDownEvent,
     Render, SharedString, Window, div, prelude::*, px, rgb, rgba,
 };
-use nyaterm_core::NoteNodeKind;
-use nyaterm_ui::{NyaInputShell, NyaInputState, ThemePalette, icons::mono_icon};
+use zzclawterm_core::NoteNodeKind;
+use zzclawterm_ui::{NyaInputShell, NyaInputState, ThemePalette, icons::mono_icon};
 use std::{cell::RefCell, rc::Rc};
 pub enum TreeAction {
     Select(String),
@@ -79,7 +79,7 @@ pub struct TreeHandlers {
 #[derive(Clone, Copy)]
 pub struct NoteTreeAppearance {
     pub palette: ThemePalette,
-    pub metrics: nyaterm_ui::sizing::UiMetrics,
+    pub metrics: zzclawterm_ui::sizing::UiMetrics,
 }
 
 pub fn note_row(
@@ -254,7 +254,7 @@ pub fn note_row(
                 .min_w_0()
                 .flex_1()
                 .truncate()
-                .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+                .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                 .child(row.name),
         );
     base.into_any_element()
@@ -267,7 +267,7 @@ mod tests {
     fn row_drop_targets_match_tauri_parent_rules() {
         let folder = NoteTreeRow {
             id: "folder".into(),
-            kind: nyaterm_core::NoteNodeKind::Folder,
+            kind: zzclawterm_core::NoteNodeKind::Folder,
             parent_id: None,
             name: "Folder".into(),
             depth: 0,
@@ -276,7 +276,7 @@ mod tests {
         };
         let note = NoteTreeRow {
             id: "note".into(),
-            kind: nyaterm_core::NoteNodeKind::Note,
+            kind: zzclawterm_core::NoteNodeKind::Note,
             parent_id: Some("folder".into()),
             name: "Note".into(),
             depth: 1,

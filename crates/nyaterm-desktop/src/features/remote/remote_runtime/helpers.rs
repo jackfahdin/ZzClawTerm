@@ -1,13 +1,13 @@
 use crate::features::NyaTermApp;
-use nyaterm_remote_ops::docker::RemoteDockerOverview;
-use nyaterm_remote_ops::host::HostTarget;
+use zzclawterm_remote_ops::docker::RemoteDockerOverview;
+use zzclawterm_remote_ops::host::HostTarget;
 
 /// Where the active session's host tools run: this machine for a local shell,
 /// or the shared SSH connection for a remote one.
 pub(in crate::features) struct ActiveSshRuntimeContext {
     pub(in crate::features) session_id: String,
     pub(in crate::features) target: HostTarget,
-    pub(in crate::features) docker_state: nyaterm_remote_ops::docker::DockerConnectionState,
+    pub(in crate::features) docker_state: zzclawterm_remote_ops::docker::DockerConnectionState,
 }
 
 impl NyaTermApp {
@@ -17,9 +17,9 @@ impl NyaTermApp {
 
     pub(in crate::features) fn process_control_capabilities(
         &self,
-    ) -> nyaterm_remote_ops::process_control::ProcessControlCapabilities {
-        use nyaterm_remote_ops::host::HostOs;
-        nyaterm_remote_ops::process_control::ProcessControlCapabilities::for_os(
+    ) -> zzclawterm_remote_ops::process_control::ProcessControlCapabilities {
+        use zzclawterm_remote_ops::host::HostOs;
+        zzclawterm_remote_ops::process_control::ProcessControlCapabilities::for_os(
             if self.session.active_is_local_pty() {
                 HostOs::local()
             } else {

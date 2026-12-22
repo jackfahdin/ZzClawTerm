@@ -22,7 +22,7 @@ use crate::sftp_transfer_types::{
     SftpPathTransferOptions, SftpTransferProgress, SftpTransferSummary,
 };
 use anyhow::bail;
-use nyaterm_transport::local_shell::LocalShellPathStyle;
+use zzclawterm_transport::local_shell::LocalShellPathStyle;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Weak};
 
@@ -530,7 +530,7 @@ impl FileBrowserService {
         mode: Option<u32>,
     ) -> anyhow::Result<()> {
         match self {
-            Self::Mtp(_) => Err(nyaterm_android::mtp::ErrorCode::Unsupported.into()),
+            Self::Mtp(_) => Err(zzclawterm_android::mtp::ErrorCode::Unsupported.into()),
 
             Self::Local(service) => {
                 service.create_file(resolve_local_path(&path.display_path), mode)
@@ -650,7 +650,7 @@ impl FileBrowserService {
 
     pub fn create_file_path(&self, path: impl AsRef<str>, mode: Option<u32>) -> anyhow::Result<()> {
         match self {
-            Self::Mtp(_) => Err(nyaterm_android::mtp::ErrorCode::Unsupported.into()),
+            Self::Mtp(_) => Err(zzclawterm_android::mtp::ErrorCode::Unsupported.into()),
 
             Self::Local(service) => service.create_file(resolve_local_path(path.as_ref()), mode),
             Self::Remote(service) => service.create_file_path(path, mode),
@@ -669,7 +669,7 @@ impl FileBrowserService {
         target_path: impl AsRef<str>,
     ) -> anyhow::Result<()> {
         match self {
-            Self::Mtp(_) => Err(nyaterm_android::mtp::ErrorCode::Unsupported.into()),
+            Self::Mtp(_) => Err(zzclawterm_android::mtp::ErrorCode::Unsupported.into()),
 
             Self::Adb(_) | Self::Local(_) | Self::Ftp(_) => {
                 bail!("creating symbolic links is unavailable for this backend")
@@ -680,7 +680,7 @@ impl FileBrowserService {
 
     pub fn delete_remote_path(&self, path: &RemoteFilePath) -> anyhow::Result<()> {
         match self {
-            Self::Mtp(_) => Err(nyaterm_android::mtp::ErrorCode::Unsupported.into()),
+            Self::Mtp(_) => Err(zzclawterm_android::mtp::ErrorCode::Unsupported.into()),
 
             Self::Local(service) => service.delete(resolve_local_path(&path.display_path)),
             Self::Remote(service) => service.delete_remote_path(path),
@@ -699,7 +699,7 @@ impl FileBrowserService {
         new_path: &RemoteFilePath,
     ) -> anyhow::Result<()> {
         match self {
-            Self::Mtp(_) => Err(nyaterm_android::mtp::ErrorCode::Unsupported.into()),
+            Self::Mtp(_) => Err(zzclawterm_android::mtp::ErrorCode::Unsupported.into()),
 
             Self::Local(service) => service.rename(
                 resolve_local_path(&old_path.display_path),
@@ -722,7 +722,7 @@ impl FileBrowserService {
         destination: &RemoteFilePath,
     ) -> anyhow::Result<()> {
         match self {
-            Self::Mtp(_) => Err(nyaterm_android::mtp::ErrorCode::Unsupported.into()),
+            Self::Mtp(_) => Err(zzclawterm_android::mtp::ErrorCode::Unsupported.into()),
 
             Self::Local(_) => rename_local_no_replace(
                 &resolve_local_path(&source.display_path),
@@ -770,7 +770,7 @@ impl FileBrowserService {
         update: SftpAttributeUpdate,
     ) -> anyhow::Result<()> {
         match self {
-            Self::Mtp(_) => Err(nyaterm_android::mtp::ErrorCode::Unsupported.into()),
+            Self::Mtp(_) => Err(zzclawterm_android::mtp::ErrorCode::Unsupported.into()),
 
             Self::Adb(_) | Self::Local(_) | Self::Ftp(_) => {
                 bail!("editing attributes is unavailable for this backend")
@@ -785,7 +785,7 @@ impl FileBrowserService {
         max_bytes: u64,
     ) -> anyhow::Result<SftpRemoteTextFile> {
         match self {
-            Self::Mtp(_) => Err(nyaterm_android::mtp::ErrorCode::Unsupported.into()),
+            Self::Mtp(_) => Err(zzclawterm_android::mtp::ErrorCode::Unsupported.into()),
 
             Self::Local(service) => {
                 service.read_text_file(resolve_local_path(&path.display_path), max_bytes)
@@ -822,7 +822,7 @@ impl FileBrowserService {
         max_bytes: u64,
     ) -> anyhow::Result<RemoteTextDocument> {
         match self {
-            Self::Mtp(_) => Err(nyaterm_android::mtp::ErrorCode::Unsupported.into()),
+            Self::Mtp(_) => Err(zzclawterm_android::mtp::ErrorCode::Unsupported.into()),
 
             Self::Local(service) => {
                 service.read_text_document(resolve_local_path(&path.display_path), max_bytes)
@@ -870,7 +870,7 @@ impl FileBrowserService {
         force: bool,
     ) -> anyhow::Result<RemoteTextWriteResult> {
         match self {
-            Self::Mtp(_) => Err(nyaterm_android::mtp::ErrorCode::Unsupported.into()),
+            Self::Mtp(_) => Err(zzclawterm_android::mtp::ErrorCode::Unsupported.into()),
 
             Self::Local(service) => service.write_text_document(
                 resolve_local_path(&path.display_path),
@@ -901,7 +901,7 @@ impl FileBrowserService {
         max_bytes: u64,
     ) -> anyhow::Result<RemoteBinaryFile> {
         match self {
-            Self::Mtp(_) => Err(nyaterm_android::mtp::ErrorCode::Unsupported.into()),
+            Self::Mtp(_) => Err(zzclawterm_android::mtp::ErrorCode::Unsupported.into()),
 
             Self::Local(service) => {
                 service.read_file_bytes(resolve_local_path(&path.display_path), max_bytes)
@@ -1931,8 +1931,8 @@ mod operation_path_tests {
     use super::FileBrowserService;
     use crate::remote_file::RemoteFileService;
     use crate::sftp::RemoteFilePath;
-    use nyaterm_core::test_support::TestTempDir;
-    use nyaterm_transport::SshSessionConfig;
+    use zzclawterm_core::test_support::TestTempDir;
+    use zzclawterm_transport::SshSessionConfig;
 
     #[test]
     fn opaque_copy_target_keeps_both_raw_parent_and_raw_name() {
@@ -1974,7 +1974,7 @@ mod operation_path_tests {
 
     #[test]
     fn exclusive_rename_preserves_existing_file_and_directory() {
-        let root = TestTempDir::new("nyaterm-exclusive-rename");
+        let root = TestTempDir::new("zzclawterm-exclusive-rename");
         std::fs::create_dir_all(root.path()).unwrap();
         let service = FileBrowserService::local();
         for directory in [false, true] {
@@ -2010,7 +2010,7 @@ mod operation_path_tests {
         // sources onto one target must leave exactly one winner, the
         // target holding one of the two sources intact, and the loser
         // reporting an error instead of silently overwriting it.
-        let root = TestTempDir::new("nyaterm-concurrent-rename");
+        let root = TestTempDir::new("zzclawterm-concurrent-rename");
         std::fs::create_dir_all(root.path()).unwrap();
         let service = FileBrowserService::local();
         let first = root.join("first");

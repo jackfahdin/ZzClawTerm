@@ -6,8 +6,8 @@ use std::sync::{
     atomic::{AtomicBool, Ordering},
 };
 
-use nyaterm_core::character_encoding::CharacterEncoding;
-use nyaterm_terminal_runtime::session_event_bridge::SessionEncodingChange;
+use zzclawterm_core::character_encoding::CharacterEncoding;
+use zzclawterm_terminal_runtime::session_event_bridge::SessionEncodingChange;
 
 use super::SessionFeatureState;
 

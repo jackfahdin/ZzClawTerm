@@ -2,7 +2,7 @@ use crate::features::shell::status::ShellStatus;
 use std::sync::Arc;
 
 use gpui::Context;
-use nyaterm_remote_desktop::{RdpSessionManager, RemoteDesktopError, VncSessionManager};
+use zzclawterm_remote_desktop::{RdpSessionManager, RemoteDesktopError, VncSessionManager};
 
 use crate::features::NyaTermApp;
 use crate::features::runtime_jobs::await_blocking_job;
@@ -11,7 +11,7 @@ use crate::models::SessionLaunchConfig;
 enum HelperManager {
     Rdp(Arc<RdpSessionManager>),
     Vnc(Arc<VncSessionManager>),
-    Spice(Arc<nyaterm_remote_desktop::spice::session::SpiceSessionManager>),
+    Spice(Arc<zzclawterm_remote_desktop::spice::session::SpiceSessionManager>),
 }
 
 /// A successful launch is owned by its result until the window accepts it.
@@ -34,7 +34,7 @@ impl Drop for HelperStartResult {
                 if manager.close_detached(&self.session_id).is_err() {
                     let manager = manager.clone();
                     let id = self.session_id.clone();
-                    let _ = nyaterm_core::runtime::worker::spawn(
+                    let _ = zzclawterm_core::runtime::worker::spawn(
                         "remote-helper-cleanup".into(),
                         move || {
                             let _ = manager.close(&id);
@@ -47,7 +47,7 @@ impl Drop for HelperStartResult {
                     let manager = manager.clone();
                     let id = self.session_id.clone();
                     let _ =
-                        nyaterm_core::runtime::worker::spawn("spice-cleanup".into(), move || {
+                        zzclawterm_core::runtime::worker::spawn("spice-cleanup".into(), move || {
                             manager.close(&id)
                         });
                 }
@@ -56,7 +56,7 @@ impl Drop for HelperStartResult {
                 if manager.close_detached(&self.session_id).is_err() {
                     let manager = manager.clone();
                     let id = self.session_id.clone();
-                    let _ = nyaterm_core::runtime::worker::spawn(
+                    let _ = zzclawterm_core::runtime::worker::spawn(
                         "remote-helper-cleanup".into(),
                         move || {
                             let _ = manager.close(&id);
@@ -75,7 +75,7 @@ impl NyaTermApp {
         config: SessionLaunchConfig,
         cx: &mut Context<Self>,
     ) {
-        use nyaterm_core::plugins::native::NativeComponentId;
+        use zzclawterm_core::plugins::native::NativeComponentId;
         if self.remote_desktop.helper_launches.contains_key(session_id) {
             return;
         }
@@ -139,8 +139,8 @@ impl NyaTermApp {
                             session.start_attempt.cancel();
                             super::events::set_remote_view_error(
                                 session,
-                                nyaterm_remote_desktop::RdpError::new(
-                                    nyaterm_remote_desktop::RdpErrorKind::HelperMissing,
+                                zzclawterm_remote_desktop::RdpError::new(
+                                    zzclawterm_remote_desktop::RdpErrorKind::HelperMissing,
                                     error.message,
                                 )
                                 .into(),
@@ -159,7 +159,7 @@ impl NyaTermApp {
         &mut self,
         session_id: &str,
         config: SessionLaunchConfig,
-        component: nyaterm_core::plugins::native::NativeLaunch,
+        component: zzclawterm_core::plugins::native::NativeLaunch,
         cx: &mut Context<Self>,
     ) {
         if self.remote_desktop.helper_launches.contains_key(session_id) {
@@ -188,8 +188,8 @@ impl NyaTermApp {
             .blocking_jobs
             .submit_task("remote-desktop-helper-start", move |_| {
                 let result = if attempt.is_cancelled() {
-                    Err(nyaterm_remote_desktop::RdpError::new(
-                        nyaterm_remote_desktop::RdpErrorKind::Transport,
+                    Err(zzclawterm_remote_desktop::RdpError::new(
+                        zzclawterm_remote_desktop::RdpErrorKind::Transport,
                         "connection attempt cancelled",
                     )
                     .into())
@@ -249,9 +249,9 @@ impl NyaTermApp {
                             .get(&id)
                             .is_some_and(|session| {
                                 matches!(session.state,
-                                nyaterm_remote_desktop::RemoteDesktopViewState::Connecting
-                                | nyaterm_remote_desktop::RemoteDesktopViewState::Connected
-                                | nyaterm_remote_desktop::RemoteDesktopViewState::Reconnecting)
+                                zzclawterm_remote_desktop::RemoteDesktopViewState::Connecting
+                                | zzclawterm_remote_desktop::RemoteDesktopViewState::Connected
+                                | zzclawterm_remote_desktop::RemoteDesktopViewState::Reconnecting)
                             })
                             && let Some(metadata) = this.session.metadata_mut(&id)
                         {
@@ -265,7 +265,7 @@ impl NyaTermApp {
                             .set_operation(ShellStatus::RemoteFailed(error.to_string()));
                         this.remote_desktop.insert_failed_session(
                             id,
-                            nyaterm_remote_desktop::RdpErrorKind::Transport,
+                            zzclawterm_remote_desktop::RdpErrorKind::Transport,
                             error,
                         );
                     }
@@ -283,9 +283,9 @@ impl NyaTermApp {
 /// package is signed and immutable, so iterating on helper code otherwise
 /// requires packaging and signing a fresh component build.
 fn development_helper_override(
-    component: nyaterm_core::plugins::native::NativeComponentId,
-) -> Option<nyaterm_core::plugins::native::NativeLaunch> {
-    use nyaterm_core::plugins::native::NativeComponentId;
+    component: zzclawterm_core::plugins::native::NativeComponentId,
+) -> Option<zzclawterm_core::plugins::native::NativeLaunch> {
+    use zzclawterm_core::plugins::native::NativeComponentId;
 
     let variable = match component {
         NativeComponentId::Rdp => "NYATERM_RDP_HELPER",
@@ -304,7 +304,7 @@ fn development_helper_override(
         return None;
     }
     let root = executable.parent()?.to_path_buf();
-    Some(nyaterm_core::plugins::native::NativeLaunch {
+    Some(zzclawterm_core::plugins::native::NativeLaunch {
         executable,
         root,
         lease: Arc::new(()),
@@ -317,7 +317,7 @@ mod tests {
     use std::time::{Duration, Instant};
 
     use gpui::TestAppContext;
-    use nyaterm_transport::network_route::{NetworkRoute, NetworkRouteConfig};
+    use zzclawterm_transport::network_route::{NetworkRoute, NetworkRouteConfig};
 
     use crate::blocking_jobs::BlockingJobScheduler;
     use crate::features::test_support::app_with_visible_local_session;
@@ -346,7 +346,7 @@ mod tests {
     fn helper_launches_queue_independently_suppress_reentry_and_cancel_before_spawn() {
         for protocol in ["rdp", "vnc"] {
             let (scheduler, release) = occupied_workers(8);
-            let root = TestConfigDir::new("nyaterm-cancel-queued-helpers");
+            let root = TestConfigDir::new("zzclawterm-cancel-queued-helpers");
             let mut cx = TestAppContext::single();
             let _cleanup = TestAppCleanup::new(&cx);
             let worker_release = release;
@@ -364,7 +364,7 @@ mod tests {
                     crate::models::SessionLaunchConfig::Rdp(config) => {
                         let config = &mut config.session;
                         config.password = Some("test-fixture".into());
-                        config.display.mode = nyaterm_remote_desktop::RdpDisplayMode::Fixed;
+                        config.display.mode = zzclawterm_remote_desktop::RdpDisplayMode::Fixed;
                     }
                     crate::models::SessionLaunchConfig::Vnc(config) => {
                         config.password = Some("test-fixture".into());
@@ -372,7 +372,7 @@ mod tests {
                     _ => unreachable!(),
                 }
                 app.session.metadata_mut("existing").unwrap().launch_config = config.clone();
-                let attempt = nyaterm_transport::connection_attempt::ConnectionAttempt::default();
+                let attempt = zzclawterm_transport::connection_attempt::ConnectionAttempt::default();
                 app.remote_desktop.insert_connecting_for_request(
                     "existing".into(),
                     "prepared-request".into(),
@@ -430,7 +430,7 @@ mod tests {
             scheduler
                 .submit_detached("fill-test-queue", |_| {})
                 .unwrap();
-            let root = TestConfigDir::new("nyaterm-rejected-helper-route");
+            let root = TestConfigDir::new("zzclawterm-rejected-helper-route");
             let mut cx = TestAppContext::single();
             let _cleanup = TestAppCleanup::new(&cx);
             let worker_release = release;
@@ -458,7 +458,7 @@ mod tests {
                     .routes
                     .insert("sibling".into(), sibling_route);
                 app.remote_desktop.insert_connecting("sibling".into());
-                let attempt = nyaterm_transport::connection_attempt::ConnectionAttempt::default();
+                let attempt = zzclawterm_transport::connection_attempt::ConnectionAttempt::default();
                 app.remote_desktop.insert_connecting_for_request(
                     "existing".into(),
                     "rejected-request".into(),
@@ -493,7 +493,7 @@ mod tests {
                 let session = &app.remote_desktop.sessions["existing"];
                 assert_eq!(
                     session.state,
-                    nyaterm_remote_desktop::RemoteDesktopViewState::Failed
+                    zzclawterm_remote_desktop::RemoteDesktopViewState::Failed
                 );
                 assert!(session.error.as_ref().unwrap().message.contains("queue"));
                 assert!(app.session.has_session("existing"));

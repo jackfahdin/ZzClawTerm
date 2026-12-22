@@ -6,11 +6,11 @@ use crate::features::NyaTermApp;
 use crate::features::mcp::server::rpc_failure;
 use crate::features::session::SshSessionConfigBuildContext;
 use crate::features::session::remote_files::FileAccessPurpose;
-use nyaterm_core::models::connection::{ConnectionType, SshProfile};
-use nyaterm_core::models::sessions::SavedConnection;
-use nyaterm_files::remote_file::RemoteFileService;
-use nyaterm_mcp_protocol::{ExecutionTarget, RpcError};
-use nyaterm_store::StoreDomain;
+use zzclawterm_core::models::connection::{ConnectionType, SshProfile};
+use zzclawterm_core::models::sessions::SavedConnection;
+use zzclawterm_files::remote_file::RemoteFileService;
+use zzclawterm_mcp_protocol::{ExecutionTarget, RpcError};
+use zzclawterm_store::StoreDomain;
 use sha2::{Digest, Sha256};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -114,7 +114,7 @@ fn validate_saved_target(connection: &SavedConnection, command: bool) -> anyhow:
         anyhow::bail!("Background operations require a saved SSH connection");
     };
     if command
-        && !nyaterm_core::network_cli_prompt::ssh_allows_background_execution(
+        && !zzclawterm_core::network_cli_prompt::ssh_allows_background_execution(
             *ai_execution_profile,
             connection.ssh_profile == SshProfile::NetworkDevice,
             "",
@@ -142,10 +142,10 @@ impl NyaTermApp {
         }
         if matches!(
             request.tool.as_str(),
-            nyaterm_mcp_protocol::tool::TERMINAL_POLL
-                | nyaterm_mcp_protocol::tool::TERMINAL_STOP
-                | nyaterm_mcp_protocol::tool::SFTP_TRANSFER_STATUS
-                | nyaterm_mcp_protocol::tool::SFTP_TRANSFER_CANCEL
+            zzclawterm_mcp_protocol::tool::TERMINAL_POLL
+                | zzclawterm_mcp_protocol::tool::TERMINAL_STOP
+                | zzclawterm_mcp_protocol::tool::SFTP_TRANSFER_STATUS
+                | zzclawterm_mcp_protocol::tool::SFTP_TRANSFER_CANCEL
         ) {
             return Ok(());
         }
@@ -249,8 +249,8 @@ impl NyaTermApp {
 #[cfg(test)]
 mod tests {
     use super::validate_saved_target;
-    use nyaterm_core::models::connection::{AiExecutionProfile, ConnectionType, SshProfile};
-    use nyaterm_core::models::sessions::SavedConnection;
+    use zzclawterm_core::models::connection::{AiExecutionProfile, ConnectionType, SshProfile};
+    use zzclawterm_core::models::sessions::SavedConnection;
     use serde_json::json;
 
     #[test]

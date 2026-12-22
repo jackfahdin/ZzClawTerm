@@ -1,10 +1,10 @@
 use super::super::ConnectionEditorValidationError;
 use super::super::build_saved_connection_from_editor;
 use super::super::connection_editor_from_saved;
-use nyaterm_core::AiExecutionProfile;
-use nyaterm_core::ConnectionAuth;
-use nyaterm_core::ConnectionType;
-use nyaterm_core::SavedConnection;
+use zzclawterm_core::AiExecutionProfile;
+use zzclawterm_core::ConnectionAuth;
+use zzclawterm_core::ConnectionType;
+use zzclawterm_core::SavedConnection;
 
 #[test]
 fn connection_editor_round_trip_preserves_telnet_behavior() {
@@ -112,7 +112,7 @@ fn connection_editor_saves_telnet_username_password_and_encoding() {
             send_naws: true,
             send_sga: true,
             keep_alive_interval_secs:
-                nyaterm_core::models::connection::DEFAULT_TELNET_KEEP_ALIVE_INTERVAL_SECS,
+                zzclawterm_core::models::connection::DEFAULT_TELNET_KEEP_ALIVE_INTERVAL_SECS,
             auto_login: Default::default(),
             encoding: "GB18030".to_string(),
         },
@@ -186,7 +186,7 @@ fn serial_editor_accepts_an_empty_port_only_while_the_device_is_asked_at_connect
 
     editor.serial_prompt_port = true;
     let saved = build_saved_connection_from_editor(&editor).unwrap();
-    let nyaterm_core::ConnectionType::Serial {
+    let zzclawterm_core::ConnectionType::Serial {
         port_name,
         baud_rate,
         connect_prompt,
@@ -199,7 +199,7 @@ fn serial_editor_accepts_an_empty_port_only_while_the_device_is_asked_at_connect
     assert_eq!(*baud_rate, 115200);
     assert_eq!(
         *connect_prompt,
-        nyaterm_core::models::connection::SerialConnectPrompt {
+        zzclawterm_core::models::connection::SerialConnectPrompt {
             port: true,
             baud_rate: false,
         }
@@ -228,12 +228,12 @@ fn serial_editor_accepts_an_empty_port_only_while_the_device_is_asked_at_connect
     ));
     baud_only.serial_port = "COM3".into();
     let saved = build_saved_connection_from_editor(&baud_only).unwrap();
-    let nyaterm_core::ConnectionType::Serial { connect_prompt, .. } = &saved.config else {
+    let zzclawterm_core::ConnectionType::Serial { connect_prompt, .. } = &saved.config else {
         panic!("serial connection expected");
     };
     assert_eq!(
         *connect_prompt,
-        nyaterm_core::models::connection::SerialConnectPrompt {
+        zzclawterm_core::models::connection::SerialConnectPrompt {
             port: false,
             baud_rate: true,
         }

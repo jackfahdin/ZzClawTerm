@@ -1,9 +1,9 @@
 use crate::models::{TransferJobEvent, TransferJobOutput, TransferJobResult};
 use futures::channel::mpsc::UnboundedSender;
 use gpui::{NativeFileDragEvent, NativeFileDragObserver, NativeFileDragOutcome};
-use nyaterm_files::drag_export::{ExportObserver, ExportReadEvent, RemoteDragFile};
-use nyaterm_files::sftp::{SFTP_TRANSFER_CANCELLED, SftpFileEntry, SftpTransferControl};
-use nyaterm_files::sftp_transfer_types::{SftpTransferProgress, SftpTransferSummary};
+use zzclawterm_files::drag_export::{ExportObserver, ExportReadEvent, RemoteDragFile};
+use zzclawterm_files::sftp::{SFTP_TRANSFER_CANCELLED, SftpFileEntry, SftpTransferControl};
+use zzclawterm_files::sftp_transfer_types::{SftpTransferProgress, SftpTransferSummary};
 use std::{
     collections::HashMap,
     path::PathBuf,
@@ -54,11 +54,11 @@ impl FileDelivery {
 }
 
 struct RootDelivery {
-    source_type: nyaterm_files::sftp::SftpFileType,
+    source_type: zzclawterm_files::sftp::SftpFileType,
     id: String,
     path: String,
     control: SftpTransferControl,
-    files: HashMap<nyaterm_files::sftp::RemoteFilePath, FileDelivery>,
+    files: HashMap<zzclawterm_files::sftp::RemoteFilePath, FileDelivery>,
     active: usize,
     bytes: u64,
     completed: u64,
@@ -91,7 +91,7 @@ impl DragAggregate {
                     .iter()
                     .map(|entry| RootDelivery {
                         source_type: entry.file_type,
-                        id: format!("drag-export-{}", nyaterm_core::uuid()),
+                        id: format!("drag-export-{}", zzclawterm_core::uuid()),
                         path: entry.path.clone(),
                         control: SftpTransferControl::new(),
                         files: HashMap::new(),
@@ -120,7 +120,7 @@ impl DragAggregate {
     }
     pub(super) fn fail_inventory(
         &self,
-        backend: nyaterm_files::file_browser::FileBrowserBackendKind,
+        backend: zzclawterm_files::file_browser::FileBrowserBackendKind,
         error: &anyhow::Error,
     ) {
         self.observe(NativeFileDragEvent::Started);
@@ -340,8 +340,8 @@ mod tests {
     use super::DragAggregate;
     use crate::models::TransferJobEvent;
     use gpui::{NativeFileDragEvent, NativeFileDragObserver, NativeFileDragOutcome};
-    use nyaterm_files::drag_export::{ExportReadEvent, RemoteDragFile};
-    use nyaterm_files::sftp::{RemoteFilePath, SftpFileEntry, SftpFileType};
+    use zzclawterm_files::drag_export::{ExportReadEvent, RemoteDragFile};
+    use zzclawterm_files::sftp::{RemoteFilePath, SftpFileEntry, SftpFileType};
 
     fn root() -> SftpFileEntry {
         SftpFileEntry {
@@ -478,7 +478,7 @@ mod tests {
         let aggregate = DragAggregate::new("session".into(), &[root()], sender);
         let observe = aggregate.observer(0, file("/folder/file"));
         observe(ExportReadEvent::Finished(Err(
-            nyaterm_files::sftp::SFTP_TRANSFER_CANCELLED.into(),
+            zzclawterm_files::sftp::SFTP_TRANSFER_CANCELLED.into(),
         )));
         assert!(!aggregate.controls()[0].is_cancelled());
         let observe = aggregate.observer(0, file("/folder/file"));

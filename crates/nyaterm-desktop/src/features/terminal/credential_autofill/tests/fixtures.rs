@@ -4,10 +4,10 @@ use crate::features::test_support::app_with_visible_local_session;
 use crate::models::{CredentialAutofillTarget, SessionLaunchConfig};
 use crate::test_support::TestConfigDir;
 use gpui::{AppContext as _, TestAppContext};
-use nyaterm_core::{
+use zzclawterm_core::{
     AiExecutionProfile, ConnectionAuth, ConnectionPasswordSource, ConnectionType, SavedConnection,
 };
-use nyaterm_transport::SshSessionConfig;
+use zzclawterm_transport::SshSessionConfig;
 
 pub(super) const SESSION_ID: &str = "credential-autofill-session";
 
@@ -104,8 +104,8 @@ pub(super) fn app_with_account_backed_session(
 }
 pub(super) fn test_saved_credential(
     id: &str,
-) -> nyaterm_core::models::credentials::SavedCredential {
-    use nyaterm_core::models::credentials::SavedCredential;
+) -> zzclawterm_core::models::credentials::SavedCredential {
+    use zzclawterm_core::models::credentials::SavedCredential;
     SavedCredential {
         auth_source: Default::default(),
         account_id: None,

@@ -8,11 +8,11 @@ use crate::models::{
 };
 use crate::test_support::TestConfigDir;
 use gpui::{AppContext as _, TestAppContext};
-use nyaterm_core::{ConnectionAuth, ConnectionPasswordSource, CredentialPromptKind};
+use zzclawterm_core::{ConnectionAuth, ConnectionPasswordSource, CredentialPromptKind};
 
 #[test]
 fn credential_window_ends_at_a_real_empty_prompt_but_survives_missing_frames() {
-    let dir = TestConfigDir::new("nyaterm-empty-credential-prompt");
+    let dir = TestConfigDir::new("zzclawterm-empty-credential-prompt");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
@@ -47,7 +47,7 @@ fn credential_window_ends_at_a_real_empty_prompt_but_survives_missing_frames() {
 }
 #[test]
 fn empty_prompt_preserves_only_current_unexpired_pending_credentials() {
-    let dir = TestConfigDir::new("nyaterm-empty-pending-credential");
+    let dir = TestConfigDir::new("zzclawterm-empty-pending-credential");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
@@ -76,13 +76,13 @@ fn empty_prompt_preserves_only_current_unexpired_pending_credentials() {
 #[test]
 fn empty_vault_protects_manual_password_input_without_candidates() {
     for saved_password in [true, false] {
-        let root = TestConfigDir::new("nyaterm-empty-vault-input-protection");
+        let root = TestConfigDir::new("zzclawterm-empty-vault-input-protection");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let auth = saved_password.then(|| ConnectionAuth {
             mode: "password".into(),
             password_source: Some(ConnectionPasswordSource::Connection),
-            password: Some(nyaterm_core::SecretString::from("connection-fixture")),
+            password: Some(zzclawterm_core::SecretString::from("connection-fixture")),
             ..Default::default()
         });
         let app =
@@ -131,7 +131,7 @@ fn empty_vault_protects_manual_password_input_without_candidates() {
 }
 #[test]
 fn localized_prompts_protect_input_and_recording_then_release_the_shell() {
-    let root = TestConfigDir::new("nyaterm-localized-prompt");
+    let root = TestConfigDir::new("zzclawterm-localized-prompt");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "s1");
@@ -169,11 +169,11 @@ fn localized_prompts_protect_input_and_recording_then_release_the_shell() {
 }
 #[test]
 fn localized_prompt_pending_fill_requires_the_selected_pattern_and_session() {
-    use nyaterm_core::credential_autofill::matching::{
+    use zzclawterm_core::credential_autofill::matching::{
         CredentialAutofillMatchRequest, CredentialAutofillMatchRequestKey,
         CredentialAutofillMatcher, PendingCredentialAutofill,
     };
-    let root = TestConfigDir::new("nyaterm-localized-pending");
+    let root = TestConfigDir::new("zzclawterm-localized-pending");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "s1");
@@ -225,7 +225,7 @@ fn localized_prompt_pending_fill_requires_the_selected_pattern_and_session() {
 }
 #[test]
 fn gateshell_label_above_input_is_detected_and_stale_fills_are_revoked() {
-    let root = TestConfigDir::new("nyaterm-gateshell-prompt");
+    let root = TestConfigDir::new("zzclawterm-gateshell-prompt");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "s1");
@@ -286,7 +286,7 @@ fn gateshell_label_above_input_is_detected_and_stale_fills_are_revoked() {
 }
 #[test]
 fn disabling_autofill_revokes_username_reads_and_pending_password_authorization() {
-    let root = TestConfigDir::new("nyaterm-credential-toggle-pending");
+    let root = TestConfigDir::new("zzclawterm-credential-toggle-pending");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), SESSION_ID);
@@ -302,7 +302,7 @@ fn disabling_autofill_revokes_username_reads_and_pending_password_authorization(
         // A pending password is authorized only after username delivery succeeds.
         assert!(app.terminal.assist.credential_autofill_pending.is_none());
         app.terminal.assist.credential_autofill_pending = Some(
-            nyaterm_core::credential_autofill::matching::PendingCredentialAutofill {
+            zzclawterm_core::credential_autofill::matching::PendingCredentialAutofill {
                 session_id: SESSION_ID.into(),
                 candidate: "c1".into(),
                 expires_at_ms: u64::MAX,
@@ -332,8 +332,8 @@ fn disabled_autofill_rejects_pending_detection_and_late_match_events() {
     use crate::models::{
         CredentialAutofillMatchEvent, CredentialAutofillMatchRequestKey, PendingCredentialAutofill,
     };
-    use nyaterm_core::credential_autofill::matching::CredentialAutofillMatchOutcome;
-    let root = TestConfigDir::new("nyaterm-credential-disabled");
+    use zzclawterm_core::credential_autofill::matching::CredentialAutofillMatchOutcome;
+    let root = TestConfigDir::new("zzclawterm-credential-disabled");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_account_backed_session(
@@ -395,18 +395,18 @@ fn disabled_autofill_rejects_pending_detection_and_late_match_events() {
 }
 #[test]
 fn credential_fills_skip_sync_peers_history_and_recording_without_prompt_detection() {
-    use nyaterm_core::{OtpEntry, SecretString};
-    use nyaterm_recording::recording::{
+    use zzclawterm_core::{OtpEntry, SecretString};
+    use zzclawterm_recording::recording::{
         ExistingFileBehavior, RecordingContext, RecordingMode, RecordingProfile,
         RecordingRotationPolicy,
     };
-    use nyaterm_store::ConnectionStore;
-    use nyaterm_transport::TelnetSessionConfig;
+    use zzclawterm_store::ConnectionStore;
+    use zzclawterm_transport::TelnetSessionConfig;
     use std::io::Read;
     use std::net::TcpListener;
     use std::time::{Duration, Instant};
 
-    let root = TestConfigDir::new("nyaterm-credential-sensitive-wire");
+    let root = TestConfigDir::new("zzclawterm-credential-sensitive-wire");
     let store = ConnectionStore::open(root.path().join("config")).unwrap();
     let mut vault = test_saved_credential("vault");
     vault.username = "fixture-user".into();
@@ -436,12 +436,12 @@ fn credential_fills_skip_sync_peers_history_and_recording_without_prompt_detecti
         }),
     );
     store.save_connection(&connection).unwrap();
-    let account: nyaterm_core::SavedPassword = serde_json::from_value(serde_json::json!({
+    let account: zzclawterm_core::SavedPassword = serde_json::from_value(serde_json::json!({
         "id":"linked-account", "name":"Linked account", "username":"linked-user", "password":"linked-secret"
     })).unwrap();
     store.save_password(account).unwrap();
     let mut linked = test_saved_credential("linked");
-    linked.auth_source = nyaterm_core::models::credentials::CredentialAuthSource::Account;
+    linked.auth_source = zzclawterm_core::models::credentials::CredentialAuthSource::Account;
     linked.account_id = Some("linked-account".into());
     store.save_credential(linked.clone()).unwrap();
     let linked_target =
@@ -450,7 +450,7 @@ fn credential_fills_skip_sync_peers_history_and_recording_without_prompt_detecti
         "id":"group-second", "name":"Second account", "username":"second-user", "password":"second-secret"
     })).unwrap()).unwrap();
     let mut group = test_saved_credential("group");
-    group.auth_source = nyaterm_core::models::credentials::CredentialAuthSource::AccountGroup;
+    group.auth_source = zzclawterm_core::models::credentials::CredentialAuthSource::AccountGroup;
     group.account_ids = vec!["linked-account".into(), "group-second".into()];
     store.save_credential(group.clone()).unwrap();
     let group_targets = group
@@ -599,11 +599,11 @@ fn credential_fills_skip_sync_peers_history_and_recording_without_prompt_detecti
     });
     let client = cx.update_entity(&app, |app, _| app.store_blocking_client());
     client
-        .request_mutation_fn(nyaterm_store::StoreDomain::Security, |store| {
+        .request_mutation_fn(zzclawterm_store::StoreDomain::Security, |store| {
             let account = store.load_password_by_id("linked-account")?.unwrap();
             store.save_password_with_update(
                 account,
-                nyaterm_core::models::credentials::PasswordUpdate::Replace(
+                zzclawterm_core::models::credentials::PasswordUpdate::Replace(
                     "changed-linked-secret".into(),
                 ),
             )
@@ -703,7 +703,7 @@ fn credential_fills_skip_sync_peers_history_and_recording_without_prompt_detecti
     let store_client = cx.update_entity(&app, |app, _| app.store_blocking_client());
     assert!(
         store_client
-            .request_fn(nyaterm_store::StoreDomain::Commands, |store| store
+            .request_fn(zzclawterm_store::StoreDomain::Commands, |store| store
                 .list_command_history(64))
             .unwrap()
             .is_empty()
@@ -722,11 +722,11 @@ fn credential_fills_skip_sync_peers_history_and_recording_without_prompt_detecti
 }
 #[test]
 fn credential_reference_catalog_changes_and_lock_revoke_offers_and_pending_secrets() {
-    use nyaterm_core::credential_autofill::matching::{
+    use zzclawterm_core::credential_autofill::matching::{
         CredentialAutofillMatchEvent, CredentialAutofillMatchOutcome,
         CredentialAutofillMatchRequestKey, PendingCredentialAutofill,
     };
-    let root = TestConfigDir::new("nyaterm-linked-credential-revoke");
+    let root = TestConfigDir::new("zzclawterm-linked-credential-revoke");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), SESSION_ID);

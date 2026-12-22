@@ -1,9 +1,9 @@
 use super::metrics::{CountedRequest, CountedResponse};
-use nyaterm_core::cloud_sync::credentials::{CloudCredentialUpdate, DriveProvider};
+use zzclawterm_core::cloud_sync::credentials::{CloudCredentialUpdate, DriveProvider};
 use std::sync::Mutex;
 use std::time::Duration;
 
-use nyaterm_core::{
+use zzclawterm_core::{
     CloudSyncError, CloudSyncRemote, OAuthDriveSyncSettings, drive_remote_segments,
     google_drive_query_literal,
 };
@@ -25,10 +25,10 @@ pub struct NativeGoogleDriveRemote {
     pub(super) token_sink: super::CloudTokenSink,
     client: zed_reqwest::blocking::Client,
     root: String,
-    access_token: Mutex<nyaterm_core::SecretString>,
-    refresh_token: Mutex<nyaterm_core::SecretString>,
+    access_token: Mutex<zzclawterm_core::SecretString>,
+    refresh_token: Mutex<zzclawterm_core::SecretString>,
     client_id: Option<String>,
-    client_secret: Option<nyaterm_core::SecretString>,
+    client_secret: Option<zzclawterm_core::SecretString>,
 }
 
 impl NativeGoogleDriveRemote {
@@ -162,8 +162,8 @@ impl NativeGoogleDriveRemote {
             .and_then(serde_json::Value::as_str)
             .map(str::trim)
             .filter(|s| !s.is_empty())
-            .map(nyaterm_core::SecretString::from);
-        let access_token: nyaterm_core::SecretString = access_token.into();
+            .map(zzclawterm_core::SecretString::from);
+        let access_token: zzclawterm_core::SecretString = access_token.into();
         super::helpers::install_refreshed_tokens(
             &self.access_token,
             &self.refresh_token,
@@ -611,7 +611,7 @@ pub(super) fn google_drive_multipart_body(
     name: &str,
     bytes: &[u8],
 ) -> Result<(String, Vec<u8>), CloudSyncError> {
-    let boundary = format!("nyaterm-{}", request_nonce());
+    let boundary = format!("zzclawterm-{}", request_nonce());
     let metadata = serde_json::to_vec(&json!({
         "name": name,
         "parents": [parent_id],

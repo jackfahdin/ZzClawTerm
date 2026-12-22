@@ -3,7 +3,7 @@ use crate::features::file_manager::pane::{PaneEndpoint, PaneId};
 use crate::features::file_manager::workspace::FileManagerWorkspace;
 use crate::theme::ThemePalette;
 use gpui::{AnyElement, Context, IntoElement, div, prelude::*, px, rgb};
-use nyaterm_ui::{NyaDropdownMenu, NyaMenuItem, NyaSearchInput};
+use zzclawterm_ui::{NyaDropdownMenu, NyaMenuItem, NyaSearchInput};
 use rust_i18n::t;
 
 impl FileManagerWorkspace {
@@ -216,7 +216,7 @@ impl FileManagerWorkspace {
                             this.clear_or_close_search(pane, window, cx)
                         }),
                     );
-                    toolbar.child(nyaterm_ui::file_navigation::search_overlay(
+                    toolbar.child(zzclawterm_ui::file_navigation::search_overlay(
                         palette,
                         NyaSearchInput::new(
                             format!("fm-search-input-{}", pane.as_str()),

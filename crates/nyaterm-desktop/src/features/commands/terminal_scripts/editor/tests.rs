@@ -1,9 +1,9 @@
 use std::time::Duration;
 
 use gpui::{Entity, TestAppContext};
-use nyaterm_automation_runtime::syntax::DiagnosticSeverity;
-use nyaterm_core::terminal_macro::TerminalMacro;
-use nyaterm_ui::document_snapshot::NyaDocumentSnapshot;
+use zzclawterm_automation_runtime::syntax::DiagnosticSeverity;
+use zzclawterm_core::terminal_macro::TerminalMacro;
+use zzclawterm_ui::document_snapshot::NyaDocumentSnapshot;
 
 use crate::features::commands::terminal_scripts::ui_state::{ScriptEditor, ScriptSource};
 use crate::features::{NyaTermApp, test_support::app_with_visible_local_session};
@@ -27,7 +27,7 @@ fn install_draft(app: &Entity<NyaTermApp>, cx: &mut TestAppContext, source: &str
 fn automatic_check_debounces_and_keeps_only_the_latest_pending_snapshot(cx: &mut TestAppContext) {
     cx.executor().allow_parking();
     let _cleanup = TestAppCleanup::new(cx);
-    let dir = TestConfigDir::new("nyaterm-script-editor-debounce");
+    let dir = TestConfigDir::new("zzclawterm-script-editor-debounce");
     let app = app_with_visible_local_session(cx, dir.path(), "session");
     install_draft(&app, cx, "sleep(0);");
     app.update(cx, |app, cx| {
@@ -88,7 +88,7 @@ async fn newer_check_wins_and_automatic_results_do_not_touch_library_run_request
 ) {
     cx.executor().allow_parking();
     let _cleanup = TestAppCleanup::new(cx);
-    let dir = TestConfigDir::new("nyaterm-script-editor-latest");
+    let dir = TestConfigDir::new("zzclawterm-script-editor-latest");
     let app = app_with_visible_local_session(cx, dir.path(), "session");
     install_draft(&app, cx, "sleep(0);");
     app.update(cx, |app, cx| {
@@ -134,7 +134,7 @@ async fn warnings_allow_explicit_run_and_closed_editor_drops_pending_checks(
 ) {
     cx.executor().allow_parking();
     let _cleanup = TestAppCleanup::new(cx);
-    let dir = TestConfigDir::new("nyaterm-script-editor-warning-run");
+    let dir = TestConfigDir::new("zzclawterm-script-editor-warning-run");
     let app = app_with_visible_local_session(cx, dir.path(), "session");
     let source = "try { sleep(-1); } catch e { log(e.kind); }";
     install_draft(&app, cx, source);

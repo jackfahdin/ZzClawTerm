@@ -6,8 +6,8 @@ use gpui::{
     AppContext as _, Entity, KeyDownEvent, Keystroke, Modifiers, ScrollStrategy, TestAppContext,
     VisualTestContext,
 };
-use nyaterm_core::TransferBrowserViewMode;
-use nyaterm_files::sftp::{RemoteFilePath, SftpFileEntry, SftpFileType};
+use zzclawterm_core::TransferBrowserViewMode;
+use zzclawterm_files::sftp::{RemoteFilePath, SftpFileEntry, SftpFileType};
 
 const SESSION: &str = "browser-navigation";
 
@@ -72,7 +72,7 @@ fn navigate(app: &Entity<NyaTermApp>, cx: &mut VisualTestContext, path: &str) ->
 }
 
 fn with_browser(test: impl FnOnce(&Entity<NyaTermApp>, &mut VisualTestContext)) {
-    let root = TestConfigDir::new("nyaterm-browser-navigation");
+    let root = TestConfigDir::new("zzclawterm-browser-navigation");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_ssh_session(&mut cx, root.path(), SESSION);
@@ -412,7 +412,7 @@ fn android_initial_navigation_uses_device_directory_on_first_load_and_reset() {
             "/storage/emulated/0/Download",
         ),
     ] {
-        let root = TestConfigDir::new("nyaterm-android-browser-initial");
+        let root = TestConfigDir::new("zzclawterm-android-browser-initial");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = crate::features::test_support::app_with_visible_android_session(
@@ -434,7 +434,7 @@ fn android_initial_navigation_uses_device_directory_on_first_load_and_reset() {
                     .last()
                     .unwrap();
                 assert_eq!(requested.display_path, expected);
-                assert!(nyaterm_files::adb::raw_path(requested).is_ok());
+                assert!(zzclawterm_files::adb::raw_path(requested).is_ok());
             }
         });
     }
@@ -442,7 +442,7 @@ fn android_initial_navigation_uses_device_directory_on_first_load_and_reset() {
 
 #[test]
 fn android_cache_rejects_host_relative_and_corrupt_paths_and_retains_valid_device_history() {
-    let root = TestConfigDir::new("nyaterm-android-browser-cache");
+    let root = TestConfigDir::new("zzclawterm-android-browser-cache");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = crate::features::test_support::app_with_visible_android_session(
@@ -487,7 +487,7 @@ fn android_cache_rejects_host_relative_and_corrupt_paths_and_retains_valid_devic
 
 #[test]
 fn typed_android_background_failure_restores_device_context_without_rewinding_active_session() {
-    let root = TestConfigDir::new("nyaterm-android-browser-event");
+    let root = TestConfigDir::new("zzclawterm-android-browser-event");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = crate::features::test_support::app_with_visible_android_session(
@@ -517,9 +517,9 @@ fn typed_android_background_failure_restores_device_context_without_rewinding_ac
                 .unbounded_send(TransferJobResult {
                     id,
                     event: TransferJobEvent::FileFinished(Err(anyhow::Error::new(
-                        nyaterm_files::adb::AdbFileValidationError::InvalidPath,
+                        zzclawterm_files::adb::AdbFileValidationError::InvalidPath,
                     )
-                    .context(nyaterm_files::adb::AdbFileError))),
+                    .context(zzclawterm_files::adb::AdbFileError))),
                 })
                 .unwrap();
         })
@@ -564,7 +564,7 @@ fn typed_android_background_failure_restores_device_context_without_rewinding_ac
 
 #[test]
 fn typed_android_directory_failure_is_localized_at_the_event_boundary() {
-    let root = TestConfigDir::new("nyaterm-android-browser-failure");
+    let root = TestConfigDir::new("zzclawterm-android-browser-failure");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = crate::features::test_support::app_with_visible_android_session(
@@ -588,9 +588,9 @@ fn typed_android_directory_failure_is_localized_at_the_event_boundary() {
             .unbounded_send(TransferJobResult {
                 id,
                 event: TransferJobEvent::FileFinished(Err(anyhow::Error::new(
-                    nyaterm_files::adb::AdbFileValidationError::InvalidPath,
+                    zzclawterm_files::adb::AdbFileValidationError::InvalidPath,
                 )
-                .context(nyaterm_files::adb::AdbFileError))),
+                .context(zzclawterm_files::adb::AdbFileError))),
             })
             .unwrap();
     });

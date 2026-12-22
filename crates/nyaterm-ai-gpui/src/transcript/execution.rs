@@ -1,7 +1,7 @@
 use super::view::TranscriptView;
 use crate::messages::show_activity_step;
 use crate::presentation::{AiAgentStepKind, AiResponsePhase};
-use nyaterm_core::ai::{
+use zzclawterm_core::ai::{
     AiMessageRole, agent::is_agent_command_card, reasoning_text::think_content_presence,
 };
 use std::collections::{HashMap, HashSet};

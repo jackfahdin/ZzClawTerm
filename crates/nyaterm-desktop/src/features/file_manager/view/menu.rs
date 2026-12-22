@@ -5,11 +5,11 @@ use crate::features::file_manager::workspace::FileManagerWorkspace;
 use crate::features::transfers::file_open::FileOpenMode;
 use crate::features::transfers::file_operations::{FileTransferIntent, FileTransferOperation};
 use gpui::{App, ClickEvent, ClipboardItem, Context, Window};
-use nyaterm_files::file_browser::{
+use zzclawterm_files::file_browser::{
     FileBrowserBackendKind, file_browser_parent, listing::compare_entries,
 };
-use nyaterm_files::sftp::SftpFileEntry;
-use nyaterm_ui::NyaMenuItem;
+use zzclawterm_files::sftp::SftpFileEntry;
+use zzclawterm_ui::NyaMenuItem;
 use rust_i18n::t;
 
 #[derive(Clone, Copy)]
@@ -76,7 +76,7 @@ impl FileManagerWorkspace {
             compare_entries(left, right, state.sort_column, state.sort_direction)
         });
         let restricted =
-            state.endpoint.kind() == nyaterm_files::file_browser::FileBrowserBackendKind::Mtp;
+            state.endpoint.kind() == zzclawterm_files::file_browser::FileBrowserBackendKind::Mtp;
         let available = !state.disconnected;
         let has_selection = !selection.entries.is_empty();
         let can_paste =
@@ -243,7 +243,7 @@ impl FileManagerWorkspace {
                         || target.disconnected
                         || ((restricted
                             || target.endpoint.kind()
-                                == nyaterm_files::file_browser::FileBrowserBackendKind::Mtp)
+                                == zzclawterm_files::file_browser::FileBrowserBackendKind::Mtp)
                             && (operation == FileTransferOperation::Move
                                 || !matches!(
                                     (&selection.endpoint, &target.endpoint),
@@ -370,7 +370,7 @@ impl FileManagerWorkspace {
         cx: &Context<Self>,
     ) -> NyaMenuItem {
         let restricted =
-            selection.endpoint.kind() == nyaterm_files::file_browser::FileBrowserBackendKind::Mtp;
+            selection.endpoint.kind() == zzclawterm_files::file_browser::FileBrowserBackendKind::Mtp;
         let label = match kind {
             FileManagerNameKind::Rename => t!("fileExplorer.cmRename"),
             FileManagerNameKind::Folder => t!("fileExplorer.newFolder"),
@@ -396,7 +396,7 @@ mod tests {
     use super::{PathPart, copied_paths};
     use crate::features::file_manager::operations::FileManagerSelection;
     use crate::features::file_manager::pane::PaneEndpoint;
-    use nyaterm_files::sftp::{RemoteFilePath, SftpFileEntry, SftpFileType};
+    use zzclawterm_files::sftp::{RemoteFilePath, SftpFileEntry, SftpFileType};
 
     fn entry(name: &str, path: &str) -> SftpFileEntry {
         SftpFileEntry {

@@ -2,10 +2,10 @@
 use super::{common::ids, state::NetworkToolDraft};
 use crate::features::NyaTermApp;
 use gpui::Context;
-use nyaterm_core::models::networktools::NetworkToolsSettings;
-use nyaterm_store::StoreDomain;
-use nyaterm_transport::networktools::{NetworkToolKind, runtime::RuntimeCommand};
-use nyaterm_ui::notification::NyaNotificationKind;
+use zzclawterm_core::models::networktools::NetworkToolsSettings;
+use zzclawterm_store::StoreDomain;
+use zzclawterm_transport::networktools::{NetworkToolKind, runtime::RuntimeCommand};
+use zzclawterm_ui::notification::NyaNotificationKind;
 use rust_i18n::t;
 
 impl NyaTermApp {
@@ -19,7 +19,7 @@ impl NyaTermApp {
         let kind = draft.kind();
         let queued = self.submit_store_request(
             0,
-            nyaterm_store::store_mutation(StoreDomain::Settings, move |store| {
+            zzclawterm_store::store_mutation(StoreDomain::Settings, move |store| {
                 store.update_networktools_settings(|settings| draft.apply(settings))
             }),
             move |this, event, cx| {
@@ -40,7 +40,7 @@ impl NyaTermApp {
     pub(super) fn apply_networktools_save_result(
         &mut self,
         kind: NetworkToolKind,
-        outcome: Result<NetworkToolsSettings, nyaterm_store::StoreOperationError>,
+        outcome: Result<NetworkToolsSettings, zzclawterm_store::StoreOperationError>,
         revision: u64,
         was_running: bool,
         cx: &mut Context<Self>,

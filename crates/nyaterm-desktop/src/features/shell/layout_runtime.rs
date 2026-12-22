@@ -1,10 +1,10 @@
 use gpui::Context;
-use nyaterm_core::models::workspace_layout::{
+use zzclawterm_core::models::workspace_layout::{
     BaseLayoutMode, LayoutActivityBars, LayoutBottomPanel, LayoutTitleBar,
     WorkspaceActivityBarLayout, WorkspaceLayoutOverrides, WorkspaceLayoutProfile,
     WorkspaceLayoutProfiles, WorkspacePanelLayout,
 };
-use nyaterm_ui::sizing::{UiDensity, UiMetrics};
+use zzclawterm_ui::sizing::{UiDensity, UiMetrics};
 
 use super::state::layout::SuspendedPanelPresentation;
 use crate::features::NyaTermApp;
@@ -17,8 +17,8 @@ use crate::models::{
 impl NyaTermApp {
     pub(in crate::features) fn apply_imported_workspace_layout(
         &mut self,
-        ui: &nyaterm_core::WorkspaceUiState,
-        settings: &nyaterm_core::AppSettingsSummary,
+        ui: &zzclawterm_core::WorkspaceUiState,
+        settings: &zzclawterm_core::AppSettingsSummary,
         cx: &mut Context<Self>,
     ) {
         let was_visible = self.transfer_browser_is_visible();
@@ -406,7 +406,7 @@ impl NyaTermApp {
         cx: &mut Context<Self>,
     ) {
         if let Some(owner) = self.shell.main_window() {
-            nyaterm_ui::sizing::publish_window_metrics_for_handle(
+            zzclawterm_ui::sizing::publish_window_metrics_for_handle(
                 owner.into(),
                 self.effective_ui_metrics(),
                 cx,

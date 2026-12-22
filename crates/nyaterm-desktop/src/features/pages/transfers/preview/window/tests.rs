@@ -1,6 +1,6 @@
 use gpui::{AppContext as _, Entity, TestAppContext};
-use nyaterm_core::{AppRuntime, PreviewCategory, RuntimeMode};
-use nyaterm_files::remote_file::RemoteTextGeneration;
+use zzclawterm_core::{AppRuntime, PreviewCategory, RuntimeMode};
+use zzclawterm_files::remote_file::RemoteTextGeneration;
 
 use super::RemoteFilePreviewWindow;
 use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
@@ -43,10 +43,10 @@ fn tab(id: &str, source: &str) -> TransferPreviewState {
 
 #[test]
 fn markdown_preview_notifications_preserve_selection_but_tab_switches_retire_it() {
-    let directory = TestConfigDir::new("nyaterm-markdown-preview-window");
+    let directory = TestConfigDir::new("zzclawterm-markdown-preview-window");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
-    cx.update(nyaterm_ui::init_components);
+    cx.update(zzclawterm_ui::init_components);
     let app = test_app(&mut cx, directory.path());
     app.update(&mut cx, |app, cx| {
         app.transfer
@@ -105,10 +105,10 @@ fn markdown_preview_notifications_preserve_selection_but_tab_switches_retire_it(
 
 #[test]
 fn preview_reopens_in_one_request_after_window_removal() {
-    let directory = TestConfigDir::new("nyaterm-preview-reopen");
+    let directory = TestConfigDir::new("zzclawterm-preview-reopen");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
-    cx.update(nyaterm_ui::init_components);
+    cx.update(zzclawterm_ui::init_components);
     let app = test_app(&mut cx, directory.path());
     let open = |cx: &mut TestAppContext| {
         app.update(cx, |app, cx| {

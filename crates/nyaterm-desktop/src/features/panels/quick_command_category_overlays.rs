@@ -95,7 +95,7 @@ impl NyaTermApp {
             .when_some(hint, |this, hint| {
                 this.child(
                     div()
-                        .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                         .text_color(rgb(palette.text_dimmed))
                         .child(hint),
                 )
@@ -103,7 +103,7 @@ impl NyaTermApp {
             .when_some(error, |this, error| {
                 this.child(
                     div()
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .text_color(rgb(palette.danger))
                         .child(error),
                 )

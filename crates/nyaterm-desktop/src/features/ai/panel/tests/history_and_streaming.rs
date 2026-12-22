@@ -6,7 +6,7 @@ use gpui::{
     AppContext as _, Entity, IntoElement, ParentElement as _, Render, Styled as _, TestAppContext,
     VisualTestContext, div, px,
 };
-use nyaterm_core::{AiAgentKind, AiMode};
+use zzclawterm_core::{AiAgentKind, AiMode};
 
 use super::{
     CompactAiHost, ai_snapshot_sets, app, compact_draw, compact_host, edit_panel_snapshot,
@@ -22,7 +22,7 @@ struct HistoryHost {
 #[test]
 fn closing_a_terminal_cancels_its_external_agent_without_cancelling_other_chats() {
     for kind in [AiAgentKind::ClaudeCode, AiAgentKind::Codex] {
-        let root = TestConfigDir::new("nyaterm-ai-close-external-agent");
+        let root = TestConfigDir::new("zzclawterm-ai-close-external-agent");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app(&mut cx, root.path());
@@ -51,7 +51,7 @@ fn closing_a_terminal_cancels_its_external_agent_without_cancelling_other_chats(
 
 #[test]
 fn opening_the_current_history_entry_keeps_live_message_ids_and_draft() {
-    let root = TestConfigDir::new("nyaterm-ai-current-history");
+    let root = TestConfigDir::new("zzclawterm-ai-current-history");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx, root.path());
@@ -95,7 +95,7 @@ impl Render for HistoryHost {
 
 #[test]
 fn successful_history_load_restores_focus_from_the_inner_search_field() {
-    let root = TestConfigDir::new("nyaterm-ai-history-load-focus");
+    let root = TestConfigDir::new("zzclawterm-ai-history-load-focus");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, vcx) = compact_host(&mut cx, root.path());
@@ -153,7 +153,7 @@ fn successful_history_load_restores_focus_from_the_inner_search_field() {
 
 #[test]
 fn history_header_preserves_conversation_and_gives_the_list_a_visible_viewport() {
-    let root = TestConfigDir::new("nyaterm-ai-history-header");
+    let root = TestConfigDir::new("zzclawterm-ai-history-header");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx, root.path());
@@ -251,7 +251,7 @@ fn history_header_preserves_conversation_and_gives_the_list_a_visible_viewport()
 
 #[test]
 fn snapshot_refresh_does_not_switch_or_create_a_conversation() {
-    let root = TestConfigDir::new("nyaterm-ai-snapshot-scope");
+    let root = TestConfigDir::new("zzclawterm-ai-snapshot-scope");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx, root.path());
@@ -274,7 +274,7 @@ fn snapshot_refresh_does_not_switch_or_create_a_conversation() {
 #[test]
 fn history_exposes_all_two_hundred_sessions_and_scrolls_in_a_short_panel() {
     for theme in ["github-dark", "github-light"] {
-        let root = TestConfigDir::new("nyaterm-ai-history-list");
+        let root = TestConfigDir::new("zzclawterm-ai-history-list");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let (app, vcx) = compact_host(&mut cx, root.path());
@@ -297,7 +297,7 @@ fn history_exposes_all_two_hundred_sessions_and_scrolls_in_a_short_panel() {
         edit_panel_snapshot(&app, vcx, |snapshot| {
             snapshot.history_open = true;
             snapshot.history_sessions = (0..200)
-                .map(|index| nyaterm_core::AiSession {
+                .map(|index| zzclawterm_core::AiSession {
                     id: format!("history-{index}"),
                     title: format!("Fixture {index}"),
                     agent_kind: Default::default(),
@@ -324,7 +324,7 @@ fn history_exposes_all_two_hundred_sessions_and_scrolls_in_a_short_panel() {
 
 #[test]
 fn content_cache_parses_only_changed_messages_and_ignores_a_replaced_session() {
-    let root = TestConfigDir::new("nyaterm-ai-content-cache");
+    let root = TestConfigDir::new("zzclawterm-ai-content-cache");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, vcx) = compact_host(&mut cx, root.path());
@@ -404,7 +404,7 @@ fn content_cache_parses_only_changed_messages_and_ignores_a_replaced_session() {
 fn streaming_bursts_coalesce_without_losing_text_and_background_sessions_do_not_flush() {
     use crate::features::runtime_jobs::AiChatWorkerEvent;
     use std::time::Duration;
-    let root = TestConfigDir::new("nyaterm-ai-stream-burst");
+    let root = TestConfigDir::new("zzclawterm-ai-stream-burst");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, vcx) = compact_host(&mut cx, root.path());
@@ -528,7 +528,7 @@ fn streaming_bursts_coalesce_without_losing_text_and_background_sessions_do_not_
 #[ignore = "synthetic performance comparison; run explicitly with --ignored --nocapture"]
 fn compare_immediate_and_coalesced_stream_updates_for_two_thousand_messages() {
     for coalesced in [false, true] {
-        let root = TestConfigDir::new("nyaterm-ai-stream-profile");
+        let root = TestConfigDir::new("zzclawterm-ai-stream-profile");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let (app, vcx) = compact_host(&mut cx, root.path());

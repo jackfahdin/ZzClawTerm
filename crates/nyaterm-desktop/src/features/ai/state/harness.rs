@@ -2,14 +2,14 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use gpui::{Entity, Subscription};
-use nyaterm_ui::questionnaire::NyaQuestionnaireState;
+use zzclawterm_ui::questionnaire::NyaQuestionnaireState;
 
-use nyaterm_core::ai::harness::{
+use zzclawterm_core::ai::harness::{
     AgentPlan, AgentQuestion, AgentRequestContext, AgentRun, AgentRunStatus, AgentToolCall,
     AgentToolResult, AgentVerification,
 };
-use nyaterm_core::ai::{AiChatRequest, AiCommandCard, AiMessage, AiMessageRole};
-use nyaterm_core::capabilities::CapabilityScope;
+use zzclawterm_core::ai::{AiChatRequest, AiCommandCard, AiMessage, AiMessageRole};
+use zzclawterm_core::capabilities::CapabilityScope;
 use rust_i18n::t;
 use serde_json::{Value, json};
 use tokio_util::sync::CancellationToken;
@@ -70,7 +70,7 @@ impl AiFeatureState {
                 let mut message = message.as_ref().clone();
                 if message.role == AiMessageRole::Assistant {
                     message.content =
-                        nyaterm_core::ai::extract_text_from_assistant(&message.content);
+                        zzclawterm_core::ai::extract_text_from_assistant(&message.content);
                 }
                 (message.role != AiMessageRole::System
                     && (!message.content.trim().is_empty() || !message.attachments.is_empty()))
@@ -201,7 +201,7 @@ impl AiFeatureState {
 
     pub(in crate::features) fn queue_native_batch(
         &mut self,
-        batch: nyaterm_core::ai::harness::AgentToolBatch,
+        batch: zzclawterm_core::ai::harness::AgentToolBatch,
     ) -> Result<(), String> {
         let native = self.agent.native.as_mut().ok_or("no native run")?;
         if native.cancellation.is_cancelled() {
@@ -243,7 +243,7 @@ impl AiFeatureState {
         call: AgentToolCall,
     ) -> Result<(String, CapabilityScope, CancellationToken), String> {
         let native = self.agent.native.as_mut().ok_or("no native run")?;
-        let is_final = call.tool == nyaterm_core::ai::harness::AgentTool::FinalAnswer;
+        let is_final = call.tool == zzclawterm_core::ai::harness::AgentTool::FinalAnswer;
         native.run.begin_call(call)?;
         native.call_started_at = Some(std::time::Instant::now());
         self.agent.step_index = if is_final {
@@ -460,7 +460,7 @@ impl AiFeatureState {
             session_id: self.chat.session_id.clone(),
             role: AiMessageRole::Assistant,
             content: String::new(),
-            created_at: nyaterm_core::now_rfc3339(),
+            created_at: zzclawterm_core::now_rfc3339(),
             reasoning_content: None,
             command_cards: Vec::new(),
         }));
@@ -482,7 +482,7 @@ impl AiFeatureState {
                 step.observation = value
                     .get("output")
                     .and_then(Value::as_str)
-                    .map(|output| nyaterm_core::truncate_preview(output, 12_000));
+                    .map(|output| zzclawterm_core::truncate_preview(output, 12_000));
                 step.exit_code = value
                     .get("exitCode")
                     .and_then(Value::as_i64)

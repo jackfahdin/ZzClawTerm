@@ -14,7 +14,7 @@
 use std::time::Duration;
 
 use gpui::{Context, Window};
-use nyaterm_ui::NyaDialogWindowExt as _;
+use zzclawterm_ui::NyaDialogWindowExt as _;
 
 use crate::features::NyaTermApp;
 
@@ -121,7 +121,7 @@ impl NyaTermApp {
 #[cfg(test)]
 mod tests {
     use gpui::{AppContext as _, TestAppContext};
-    use nyaterm_core::{AppRuntime, RuntimeMode, uuid};
+    use zzclawterm_core::{AppRuntime, RuntimeMode, uuid};
 
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
     use crate::features::NyaTermApp;
@@ -130,7 +130,7 @@ mod tests {
         // A uuid rather than a clock reading: these tests run in parallel and
         // Windows' ~15ms clock granularity lets a nanosecond timestamp repeat.
         let root = std::env::temp_dir().join(format!(
-            "nyaterm-pending-focus-{}-{}",
+            "zzclawterm-pending-focus-{}-{}",
             std::process::id(),
             uuid()
         ));

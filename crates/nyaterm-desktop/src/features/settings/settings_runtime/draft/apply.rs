@@ -3,8 +3,8 @@ use super::merge::{merge_workspace_draft, settings_apply_matches};
 use crate::features::NyaTermApp;
 use crate::models::TranslationSecretDraft;
 use gpui::Context;
-use nyaterm_files::sftp_transfer_types::SftpDuplicatePolicy;
-use nyaterm_store::StoreDomain;
+use zzclawterm_files::sftp_transfer_types::SftpDuplicatePolicy;
+use zzclawterm_store::StoreDomain;
 use rust_i18n::t;
 
 impl NyaTermApp {
@@ -166,7 +166,7 @@ impl NyaTermApp {
                         .cloned()
                 })
                 .flatten()
-                .map(nyaterm_core::SecretString::from);
+                .map(zzclawterm_core::SecretString::from);
         let sync_configuration_changed = cloud_changed || master_password_update.is_some();
         if password_rotation.is_some() && cloud_changed {
             let message = t!("settings.syncV3RotateSeparately").to_string();
@@ -181,9 +181,9 @@ impl NyaTermApp {
         self.submit_store_request_with_password_rotation(
             0,
             password_rotation,
-            nyaterm_store::store_mutation(StoreDomain::Settings, move |store| {
+            zzclawterm_store::store_mutation(StoreDomain::Settings, move |store| {
                 let conflict = || {
-                    nyaterm_store::StorageError::InvalidData(
+                    zzclawterm_store::StorageError::InvalidData(
                         t!("settings.changedInAnotherWindow").to_string(),
                     )
                 };
@@ -207,7 +207,7 @@ impl NyaTermApp {
                 }
                 let current_cloud = store.load_cloud_sync_settings()?;
                 let mut cloud_base = base.cloud_sync_settings.clone();
-                nyaterm_core::cloud_sync::credentials::rebase_rotated_tokens(
+                zzclawterm_core::cloud_sync::credentials::rebase_rotated_tokens(
                     &mut cloud_base,
                     &mut cloud_sync_settings,
                     &current_cloud,

@@ -9,10 +9,10 @@ use gpui::{
     Context, Entity, FocusHandle, IntoElement, Render, Rgba, ScrollHandle, UniformListScrollHandle,
     WeakEntity, Window,
 };
-use nyaterm_core::TransferBrowserViewMode;
-use nyaterm_files::file_browser::listing::{FileBrowserSortColumn, FileBrowserSortDirection};
-use nyaterm_files::sftp::SftpFileEntry;
-use nyaterm_ui::NyaInputState;
+use zzclawterm_core::TransferBrowserViewMode;
+use zzclawterm_files::file_browser::listing::{FileBrowserSortColumn, FileBrowserSortDirection};
+use zzclawterm_files::sftp::SftpFileEntry;
+use zzclawterm_ui::NyaInputState;
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::Arc;
 
@@ -22,7 +22,7 @@ use std::sync::Arc;
 /// alone and have to be resolved where the shell settings live.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(in crate::features) struct TransferChrome {
-    pub metrics: nyaterm_ui::sizing::UiMetrics,
+    pub metrics: zzclawterm_ui::sizing::UiMetrics,
     pub palette: ThemePalette,
     pub transparent_surface: Rgba,
     pub transparent_section_header: Rgba,
@@ -38,7 +38,7 @@ pub(in crate::features) struct TransferChrome {
 /// it. The costly field -- the listing -- is shared rather than copied; the rest are
 /// short paths and small sets.
 pub(in crate::features) struct TransferBrowserPresentation {
-    pub toolbar_layout: nyaterm_core::models::settings::action_layout::ActionLayout,
+    pub toolbar_layout: zzclawterm_core::models::settings::action_layout::ActionLayout,
     pub toolbar_target: Arc<super::browser::toolbar::ToolbarTarget>,
     pub cut_paths: HashSet<String>,
     pub view_mode: TransferBrowserViewMode,
@@ -51,7 +51,7 @@ pub(in crate::features) struct TransferBrowserPresentation {
     pub terminal_cwd: Option<String>,
     pub home_dir: String,
     pub path_editing: bool,
-    pub path_completion: nyaterm_file_browser_gpui::completion::CompletionPresentation,
+    pub path_completion: zzclawterm_file_browser_gpui::completion::CompletionPresentation,
     pub path_completion_scroll: ScrollHandle,
     pub path_completion_edited: bool,
     pub expanded_children_path: Option<String>,
@@ -148,7 +148,7 @@ impl TransferPanel {
     #[cfg(test)]
     pub(in crate::features) fn toolbar_layout_for_test(
         &self,
-    ) -> &nyaterm_core::models::settings::action_layout::ActionLayout {
+    ) -> &zzclawterm_core::models::settings::action_layout::ActionLayout {
         &self
             .snapshot
             .as_ref()
@@ -318,7 +318,7 @@ mod tests {
         MouseDownEvent, MouseUpEvent, ParentElement as _, Render, Styled as _, TestAppContext,
         VisualTestContext, div, px,
     };
-    use nyaterm_core::{AppRuntime, RuntimeMode};
+    use zzclawterm_core::{AppRuntime, RuntimeMode};
     use std::path::Path;
     use std::time::{Duration, Instant};
 
@@ -459,7 +459,7 @@ mod tests {
         let host_app = app.clone();
         let (_, vcx) = cx.add_window_view(move |window, cx| {
             let host = cx.new(|_| AppHost { app: host_app });
-            nyaterm_ui::nya_root(host, window, cx)
+            zzclawterm_ui::nya_root(host, window, cx)
         });
         let vcx: &mut VisualTestContext = vcx;
         vcx.update(|window, _| window.activate_window());
@@ -490,9 +490,9 @@ mod tests {
                         ssh_config: None,
                         ssh_multiplex_key: None,
                         source_connection_id: None,
-                        ai_execution_profile: nyaterm_core::AiExecutionProfile::Posix,
+                        ai_execution_profile: zzclawterm_core::AiExecutionProfile::Posix,
                         launch_config: crate::models::SessionLaunchConfig::Local(
-                            nyaterm_transport::LocalSessionConfig::default(),
+                            zzclawterm_transport::LocalSessionConfig::default(),
                         ),
                         disconnected: false,
                     },
@@ -523,10 +523,10 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn middle_click_transfer_sends_only_the_clicked_path_to_the_browser_terminal() {
-        use nyaterm_files::file_browser::FileBrowserBackendKind;
-        use nyaterm_files::sftp::{RemoteFilePath, SftpFileType};
+        use zzclawterm_files::file_browser::FileBrowserBackendKind;
+        use zzclawterm_files::sftp::{RemoteFilePath, SftpFileType};
 
-        let dir = TestConfigDir::new("nyaterm-middle-click-path");
+        let dir = TestConfigDir::new("zzclawterm-middle-click-path");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let (app, vcx) = hosted_file_browser(&mut cx, dir.path());
@@ -534,7 +534,7 @@ mod tests {
         // Read a single line as data so the fixture never evaluates terminal input.
         let open = |name: &str| {
             manager
-                .create_local_session(nyaterm_transport::LocalSessionConfig {
+                .create_local_session(zzclawterm_transport::LocalSessionConfig {
                     shell_path: Some("/bin/sh".into()),
                     shell_args: vec![
                         "-c".into(),
@@ -605,7 +605,7 @@ mod tests {
             app.update(cx, |app, cx| {
                 assert_eq!(app.transfer.browser_view().selected_remote_paths, &selected);
                 let mut settings = app.settings.summary().clone();
-                settings.ui_file_explorer_view_mode = nyaterm_core::TransferBrowserViewMode::Tree;
+                settings.ui_file_explorer_view_mode = zzclawterm_core::TransferBrowserViewMode::Tree;
                 app.settings.replace_summary(settings);
                 let root = RemoteFilePath::new("/");
                 entries[1].path = "/entry-0001".into();
@@ -656,7 +656,7 @@ mod tests {
     fn file_row_ctrl_toggle_and_plain_click_update_the_selection() {
         for remote in [false, true] {
             for name_column in [false, true] {
-                let test_dir = TestConfigDir::new("nyaterm-file-selection");
+                let test_dir = TestConfigDir::new("zzclawterm-file-selection");
                 let mut cx = TestAppContext::single();
                 let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
                 let (app, vcx) = hosted_file_browser(&mut cx, test_dir.path());
@@ -666,7 +666,7 @@ mod tests {
                 vcx.update(|_, cx| {
                     app.update(cx, |app, cx| {
                         if remote {
-                            let config = nyaterm_transport::SshSessionConfig::default();
+                            let config = zzclawterm_transport::SshSessionConfig::default();
                             app.session.register_session_metadata(
                                 "path-test",
                                 crate::models::SessionRuntimeMetadata {
@@ -676,7 +676,7 @@ mod tests {
                                     ssh_config: Some(config.clone()),
                                     ssh_multiplex_key: None,
                                     source_connection_id: None,
-                                    ai_execution_profile: nyaterm_core::AiExecutionProfile::Posix,
+                                    ai_execution_profile: zzclawterm_core::AiExecutionProfile::Posix,
                                     launch_config: crate::models::SessionLaunchConfig::Ssh(
                                         Box::new(config),
                                     ),
@@ -690,7 +690,7 @@ mod tests {
                             entries
                                 .iter()
                                 .take(3)
-                                .map(nyaterm_files::sftp::SftpFileEntry::identity_key)
+                                .map(zzclawterm_files::sftp::SftpFileEntry::identity_key)
                                 .collect(),
                             Some(entries[0].identity_key()),
                         );
@@ -845,7 +845,7 @@ mod tests {
     #[test]
     fn file_row_starts_visible_export_from_first_press_and_preserves_multiselection() {
         for remote in [false, true] {
-            let test_dir = TestConfigDir::new("nyaterm-file-drag");
+            let test_dir = TestConfigDir::new("zzclawterm-file-drag");
             let mut cx = TestAppContext::single();
             let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
             let (app, vcx) = hosted_file_browser(&mut cx, test_dir.path());
@@ -855,7 +855,7 @@ mod tests {
             vcx.update(|_, cx| {
                 app.update(cx, |app, cx| {
                     if remote {
-                        let config = nyaterm_transport::SshSessionConfig::default();
+                        let config = zzclawterm_transport::SshSessionConfig::default();
                         app.session.register_session_metadata(
                             "path-test",
                             crate::models::SessionRuntimeMetadata {
@@ -865,7 +865,7 @@ mod tests {
                                 ssh_config: Some(config.clone()),
                                 ssh_multiplex_key: None,
                                 source_connection_id: None,
-                                ai_execution_profile: nyaterm_core::AiExecutionProfile::Posix,
+                                ai_execution_profile: zzclawterm_core::AiExecutionProfile::Posix,
                                 launch_config: crate::models::SessionLaunchConfig::Ssh(Box::new(
                                     config,
                                 )),
@@ -878,9 +878,9 @@ mod tests {
                     assert_eq!(
                         app.session.active_file_browser_backend(),
                         Some(if remote {
-                            nyaterm_files::file_browser::FileBrowserBackendKind::Remote
+                            zzclawterm_files::file_browser::FileBrowserBackendKind::Remote
                         } else {
-                            nyaterm_files::file_browser::FileBrowserBackendKind::Local
+                            zzclawterm_files::file_browser::FileBrowserBackendKind::Local
                         })
                     );
                     app.flush_transfer_panel_snapshot(cx);
@@ -935,7 +935,7 @@ mod tests {
                         entries
                             .iter()
                             .take(2)
-                            .map(nyaterm_files::sftp::SftpFileEntry::identity_key)
+                            .map(zzclawterm_files::sftp::SftpFileEntry::identity_key)
                             .collect(),
                         Some(entries[0].identity_key()),
                     );
@@ -979,16 +979,16 @@ mod tests {
 
     #[test]
     fn tree_drag_preserves_selected_files_and_directories_from_the_first_press() {
-        let test_dir = TestConfigDir::new("nyaterm-tree-file-drag");
+        let test_dir = TestConfigDir::new("zzclawterm-tree-file-drag");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let (app, vcx) = hosted_file_browser(&mut cx, test_dir.path());
         let mut entries: Vec<_> = (0..2)
             .map(super::super::tests_support::browser_entry)
             .collect();
-        entries[1].file_type = nyaterm_files::sftp::SftpFileType::Directory;
-        let root = nyaterm_files::file_browser::file_browser_root(
-            nyaterm_files::file_browser::FileBrowserBackendKind::Local,
+        entries[1].file_type = zzclawterm_files::sftp::SftpFileType::Directory;
+        let root = zzclawterm_files::file_browser::file_browser_root(
+            zzclawterm_files::file_browser::FileBrowserBackendKind::Local,
             &test_dir.path().display().to_string(),
         );
         for entry in &mut entries {
@@ -997,18 +997,18 @@ mod tests {
         let row_key = vcx.update(|_, cx| {
             app.update(cx, |app, cx| {
                 let mut settings = app.settings.summary().clone();
-                settings.ui_file_explorer_view_mode = nyaterm_core::TransferBrowserViewMode::Tree;
+                settings.ui_file_explorer_view_mode = zzclawterm_core::TransferBrowserViewMode::Tree;
                 app.settings.replace_summary(settings);
-                let path = nyaterm_files::sftp::RemoteFilePath::new(root);
+                let path = zzclawterm_files::sftp::RemoteFilePath::new(root);
                 app.transfer.seed_tree_listing(
                     "path-test",
-                    nyaterm_files::file_browser::FileBrowserBackendKind::Local,
+                    zzclawterm_files::file_browser::FileBrowserBackendKind::Local,
                     path.clone(),
                     std::sync::Arc::new(entries.clone()),
                 );
                 app.transfer.reveal_tree_path(
                     "path-test",
-                    nyaterm_files::file_browser::FileBrowserBackendKind::Local,
+                    zzclawterm_files::file_browser::FileBrowserBackendKind::Local,
                     path,
                 );
                 let rows = app.transfer.tree_presentation(Some("path-test"), true).rows;
@@ -1066,10 +1066,10 @@ mod tests {
 
     #[test]
     fn tree_marks_terminal_cwd_and_keeps_scroll_position_hint_in_the_viewport() {
-        use nyaterm_files::file_browser::{FileBrowserBackendKind, file_browser_root};
-        use nyaterm_files::sftp::{RemoteFilePath, SftpFileType};
+        use zzclawterm_files::file_browser::{FileBrowserBackendKind, file_browser_root};
+        use zzclawterm_files::sftp::{RemoteFilePath, SftpFileType};
 
-        let test_dir = TestConfigDir::new("nyaterm-tree-position");
+        let test_dir = TestConfigDir::new("zzclawterm-tree-position");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let (app, vcx) = hosted_file_browser(&mut cx, test_dir.path());
@@ -1088,7 +1088,7 @@ mod tests {
         let (scroll, current_key) = vcx.update(|_, cx| {
             app.update(cx, |app, cx| {
                 let mut settings = app.settings.summary().clone();
-                settings.ui_file_explorer_view_mode = nyaterm_core::TransferBrowserViewMode::Tree;
+                settings.ui_file_explorer_view_mode = zzclawterm_core::TransferBrowserViewMode::Tree;
                 app.settings.replace_summary(settings);
                 app.session.update_cwd("path-test", cwd.clone());
                 let root = RemoteFilePath::new(root);
@@ -1222,8 +1222,8 @@ mod tests {
     #[cfg(windows)]
     #[test]
     fn tree_marks_translated_terminal_cwd_for_windows_shells() {
-        use nyaterm_files::file_browser::{FileBrowserBackendKind, file_browser_root};
-        use nyaterm_files::sftp::{RemoteFilePath, SftpFileType};
+        use zzclawterm_files::file_browser::{FileBrowserBackendKind, file_browser_root};
+        use zzclawterm_files::sftp::{RemoteFilePath, SftpFileType};
 
         for (shell, reported, translated) in [
             ("wsl.exe", "/mnt/d/Projects", r"D:\Projects"),
@@ -1234,7 +1234,7 @@ mod tests {
                 r"D:\Projects",
             ),
         ] {
-            let test_dir = TestConfigDir::new("nyaterm-tree-translated-cwd");
+            let test_dir = TestConfigDir::new("zzclawterm-tree-translated-cwd");
             let mut cx = TestAppContext::single();
             let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
             let (app, vcx) = hosted_file_browser(&mut cx, test_dir.path());
@@ -1242,7 +1242,7 @@ mod tests {
                 app.update(cx, |app, cx| {
                     let mut settings = app.settings.summary().clone();
                     settings.ui_file_explorer_view_mode =
-                        nyaterm_core::TransferBrowserViewMode::Tree;
+                        zzclawterm_core::TransferBrowserViewMode::Tree;
                     app.settings.replace_summary(settings);
                     let crate::models::SessionLaunchConfig::Local(config) =
                         &mut app.session.metadata_mut("path-test").unwrap().launch_config
@@ -1310,8 +1310,8 @@ mod tests {
 
     #[test]
     fn path_completion_in_sidebar_fills_then_navigates_selected_child() {
-        use nyaterm_file_browser_gpui::completion::CompletionStatus;
-        let test_dir = TestConfigDir::new("nyaterm-sidebar-completion");
+        use zzclawterm_file_browser_gpui::completion::CompletionStatus;
+        let test_dir = TestConfigDir::new("zzclawterm-sidebar-completion");
         std::fs::create_dir_all(test_dir.path().join("alpha").join("child")).unwrap();
         let mut cx = TestAppContext::single();
         cx.executor().allow_parking();
@@ -1383,7 +1383,7 @@ mod tests {
 
     #[test]
     fn path_edit_button_builds_a_focused_selected_input_and_preserves_editing_shortcuts() {
-        let test_dir = TestConfigDir::new("nyaterm-path-edit");
+        let test_dir = TestConfigDir::new("zzclawterm-path-edit");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let (app, vcx) = hosted_file_browser(&mut cx, test_dir.path());
@@ -1420,8 +1420,8 @@ mod tests {
             assert!(app.read(cx).transfer.browser_view().search.is_empty());
             cx.write_to_clipboard(gpui::ClipboardItem::new_string("/pasted path".to_string()));
         });
-        vcx.dispatch_action(nyaterm_ui::NyaSelectAll);
-        vcx.dispatch_action(nyaterm_ui::NyaPaste);
+        vcx.dispatch_action(zzclawterm_ui::NyaSelectAll);
+        vcx.dispatch_action(zzclawterm_ui::NyaPaste);
         vcx.run_until_parked();
         vcx.update(|_, cx| {
             assert_eq!(
@@ -1455,13 +1455,13 @@ mod tests {
 
     #[test]
     fn path_edit_shortcut_and_focus_restore_work_in_both_browser_views() {
-        let test_dir = TestConfigDir::new("nyaterm-path-shortcut");
+        let test_dir = TestConfigDir::new("zzclawterm-path-shortcut");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let (app, vcx) = hosted_file_browser(&mut cx, test_dir.path());
         for mode in [
-            nyaterm_core::TransferBrowserViewMode::List,
-            nyaterm_core::TransferBrowserViewMode::Tree,
+            zzclawterm_core::TransferBrowserViewMode::List,
+            zzclawterm_core::TransferBrowserViewMode::Tree,
         ] {
             vcx.update(|window, cx| {
                 app.update(cx, |app, cx| {
@@ -1469,7 +1469,7 @@ mod tests {
                     settings.ui_file_explorer_view_mode = mode;
                     app.settings.replace_summary(settings);
                     app.flush_transfer_panel_snapshot(cx);
-                    let focus = if mode == nyaterm_core::TransferBrowserViewMode::Tree {
+                    let focus = if mode == zzclawterm_core::TransferBrowserViewMode::Tree {
                         app.transfer.tree_focus()
                     } else {
                         app.transfer.browser_view().focus
@@ -1503,7 +1503,7 @@ mod tests {
                     !app.transfer.browser_view().path_editing,
                     "Escape must cancel in {mode:?}"
                 );
-                let focus = if mode == nyaterm_core::TransferBrowserViewMode::Tree {
+                let focus = if mode == zzclawterm_core::TransferBrowserViewMode::Tree {
                     app.transfer.tree_focus()
                 } else {
                     app.transfer.browser_view().focus
@@ -1515,7 +1515,7 @@ mod tests {
 
     #[test]
     fn blank_path_stays_in_edit_mode_and_clicking_outside_cancels() {
-        let test_dir = TestConfigDir::new("nyaterm-path-empty");
+        let test_dir = TestConfigDir::new("zzclawterm-path-empty");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let (app, vcx) = hosted_file_browser(&mut cx, test_dir.path());
@@ -1540,7 +1540,7 @@ mod tests {
 
     #[test]
     fn path_history_click_navigates_and_enter_restores_a_directory_after_failure() {
-        let test_dir = TestConfigDir::new("nyaterm-path-navigation");
+        let test_dir = TestConfigDir::new("zzclawterm-path-navigation");
         std::fs::create_dir_all(test_dir.path()).unwrap();
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
@@ -1661,7 +1661,7 @@ mod tests {
 
     #[test]
     fn favorites_menu_measures_unicode_paths_and_respects_width_limits() {
-        let test_dir = TestConfigDir::new("nyaterm-favorites-width");
+        let test_dir = TestConfigDir::new("zzclawterm-favorites-width");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let (app, vcx) = hosted_file_browser(&mut cx, test_dir.path());
@@ -1716,7 +1716,7 @@ mod tests {
 
     #[test]
     fn file_details_open_below_pointer_without_moving_the_row() {
-        let test_dir = TestConfigDir::new("nyaterm-file-hover-position");
+        let test_dir = TestConfigDir::new("zzclawterm-file-hover-position");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let (app, vcx) = hosted_file_browser(&mut cx, test_dir.path());
@@ -1763,7 +1763,7 @@ mod tests {
 
     #[test]
     fn favorites_menu_add_remove_keyboard_and_focus_restore() {
-        let test_dir = TestConfigDir::new("nyaterm-favorites-actions");
+        let test_dir = TestConfigDir::new("zzclawterm-favorites-actions");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let (app, vcx) = hosted_file_browser(&mut cx, test_dir.path());
@@ -1849,14 +1849,14 @@ mod tests {
 
     #[test]
     fn favorites_menu_escape_restores_tree_focus() {
-        let test_dir = TestConfigDir::new("nyaterm-favorites-tree-focus");
+        let test_dir = TestConfigDir::new("zzclawterm-favorites-tree-focus");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let (app, vcx) = hosted_file_browser(&mut cx, test_dir.path());
         vcx.update(|_, cx| {
             app.update(cx, |app, cx| {
                 let mut settings = app.settings.summary().clone();
-                settings.ui_file_explorer_view_mode = nyaterm_core::TransferBrowserViewMode::Tree;
+                settings.ui_file_explorer_view_mode = zzclawterm_core::TransferBrowserViewMode::Tree;
                 app.settings.replace_summary(settings);
                 app.flush_transfer_panel_snapshot(cx);
             })
@@ -1878,7 +1878,7 @@ mod tests {
 
     #[test]
     fn favorites_menu_directory_click_navigates_and_closes() {
-        let test_dir = TestConfigDir::new("nyaterm-favorites-navigation");
+        let test_dir = TestConfigDir::new("zzclawterm-favorites-navigation");
         let target = test_dir.path().join("favorite");
         std::fs::create_dir_all(&target).unwrap();
         let target = target.display().to_string();
@@ -1906,7 +1906,7 @@ mod tests {
 
     #[test]
     fn favorites_menu_scroll_keeps_add_fixed_and_does_not_scroll_browser() {
-        let test_dir = TestConfigDir::new("nyaterm-favorites-scroll");
+        let test_dir = TestConfigDir::new("zzclawterm-favorites-scroll");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let (app, vcx) = hosted_file_browser(&mut cx, test_dir.path());
@@ -1991,7 +1991,7 @@ mod tests {
     #[test]
     fn favorites_menu_owns_pointer_gestures_and_outside_click_only_dismisses() {
         use crate::models::TransferBrowserContextTarget;
-        let test_dir = TestConfigDir::new("nyaterm-favorites-pointer");
+        let test_dir = TestConfigDir::new("zzclawterm-favorites-pointer");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let (app, vcx) = hosted_file_browser(&mut cx, test_dir.path());
@@ -2107,7 +2107,7 @@ mod tests {
     #[test]
     fn upload_menu_items_open_the_matching_picker_and_close_the_menu() {
         use crate::models::{TransferBrowserUploadMenuState, TransferPathPromptKind};
-        let test_dir = TestConfigDir::new("nyaterm-upload-menu-actions");
+        let test_dir = TestConfigDir::new("zzclawterm-upload-menu-actions");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = crate::features::test_support::app_with_visible_android_session(
@@ -2225,7 +2225,7 @@ mod tests {
             TransferBrowserUploadMenuState, TransferJobKind, TransferJobState, TransferJobStatus,
         };
         for job_menu in [false, true] {
-            let test_dir = TestConfigDir::new("nyaterm-transfer-menu-pointer");
+            let test_dir = TestConfigDir::new("zzclawterm-transfer-menu-pointer");
             let mut cx = TestAppContext::single();
             let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
             let (app, vcx) = hosted_file_browser(&mut cx, test_dir.path());
@@ -2344,7 +2344,7 @@ mod tests {
             TransferBrowserChildrenMenuStatus, TransferBrowserContextTarget,
             TransferBrowserPathMenuKind, TransferBrowserPathMenuState,
         };
-        let test_dir = TestConfigDir::new("nyaterm-path-pointer");
+        let test_dir = TestConfigDir::new("zzclawterm-path-pointer");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let (app, vcx) = hosted_file_browser(&mut cx, test_dir.path());
@@ -2469,7 +2469,7 @@ mod tests {
             TransferBrowserBreadcrumbSegment, TransferBrowserChildrenMenuStatus,
             TransferBrowserPathMenuKind, TransferBrowserPathMenuState,
         };
-        let test_dir = TestConfigDir::new("nyaterm-path-width");
+        let test_dir = TestConfigDir::new("zzclawterm-path-width");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let (app, vcx) = hosted_file_browser(&mut cx, test_dir.path());
@@ -2498,7 +2498,7 @@ mod tests {
         let label = "中文目录名称".repeat(3);
         let mut entry = super::super::tests_support::browser_entry(0);
         entry.name = label.clone();
-        entry.file_type = nyaterm_files::sftp::SftpFileType::Directory;
+        entry.file_type = zzclawterm_files::sftp::SftpFileType::Directory;
         let children = |status| TransferBrowserPathMenuKind::Children {
             path: "/remote".into(),
             branch_child_path: None,
@@ -2591,7 +2591,7 @@ mod tests {
             TransferBrowserBreadcrumbSegment, TransferBrowserPathMenuKind,
             TransferBrowserPathMenuState,
         };
-        let test_dir = TestConfigDir::new("nyaterm-path-navigation");
+        let test_dir = TestConfigDir::new("zzclawterm-path-navigation");
         let target = test_dir.path().join("target");
         std::fs::create_dir_all(&target).unwrap();
         let mut cx = TestAppContext::single();
@@ -2655,14 +2655,14 @@ mod tests {
             TransferBrowserChildrenMenuStatus, TransferBrowserPathMenuKind,
             TransferBrowserPathMenuState,
         };
-        let test_dir = TestConfigDir::new("nyaterm-path-scroll");
+        let test_dir = TestConfigDir::new("zzclawterm-path-scroll");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let (app, vcx) = hosted_file_browser(&mut cx, test_dir.path());
         let entries = (0..80)
             .map(|index| {
                 let mut entry = super::super::tests_support::browser_entry(index);
-                entry.file_type = nyaterm_files::sftp::SftpFileType::Directory;
+                entry.file_type = zzclawterm_files::sftp::SftpFileType::Directory;
                 entry
             })
             .collect::<Vec<_>>();
@@ -2819,7 +2819,7 @@ mod tests {
 
     #[test]
     fn wallpaper_load_and_clear_refresh_panel_colours_without_interaction() {
-        let test_dir = TestConfigDir::new("nyaterm-wallpaper-panel-colours");
+        let test_dir = TestConfigDir::new("zzclawterm-wallpaper-panel-colours");
         std::fs::create_dir_all(test_dir.path()).expect("create test wallpaper directory");
         let image_path = test_dir.path().join("wallpaper.png");
         image::RgbaImage::from_pixel(2, 2, image::Rgba([80, 100, 120, 255]))
@@ -2893,8 +2893,8 @@ mod tests {
 
     #[test]
     fn native_material_and_content_opacity_refresh_cached_panel_colours_without_interaction() {
-        use nyaterm_core::models::window_material::WindowMaterial;
-        let dir = TestConfigDir::new("nyaterm-native-material-panel-colours");
+        use zzclawterm_core::models::window_material::WindowMaterial;
+        let dir = TestConfigDir::new("zzclawterm-native-material-panel-colours");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app(&mut cx, dir.path());
@@ -2928,7 +2928,7 @@ mod tests {
 
     #[test]
     fn ui_font_size_changes_refresh_the_transfer_snapshot_without_panel_interaction() {
-        let test_dir = TestConfigDir::new("nyaterm-transfer-font-size");
+        let test_dir = TestConfigDir::new("zzclawterm-transfer-font-size");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let (app, vcx) = hosted(&mut cx, test_dir.path());
@@ -2996,7 +2996,7 @@ mod tests {
     #[test]
     fn ten_thousand_queue_rows_only_build_the_viewport_and_patch_progress_in_place() {
         use crate::models::{TransferJobKind, TransferJobRowSnapshot, TransferJobStatus};
-        let dir = TestConfigDir::new("nyaterm-queue-virtualization");
+        let dir = TestConfigDir::new("zzclawterm-queue-virtualization");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app(&mut cx, dir.path());
@@ -3063,7 +3063,7 @@ mod tests {
         use std::path::PathBuf;
         use std::sync::Arc;
 
-        let test_dir = TestConfigDir::new("nyaterm-transfer-queue-layout");
+        let test_dir = TestConfigDir::new("zzclawterm-transfer-queue-layout");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app(&mut cx, test_dir.path());
@@ -3158,12 +3158,12 @@ mod tests {
     /// 不发送鼠标事件，也不刷新侧栏快照，覆盖启动竞态和原先的悬浮依赖。
     #[test]
     fn duplicate_prompts_open_globally_without_panel_interaction_and_drain_in_order() {
-        use nyaterm_files::sftp_transfer_types::{
+        use zzclawterm_files::sftp_transfer_types::{
             SftpDuplicateDecision, SftpDuplicateRequest, SftpTransferDirection,
         };
-        use nyaterm_ui::{NyaDialogWindowExt as _, nya_root};
+        use zzclawterm_ui::{NyaDialogWindowExt as _, nya_root};
 
-        let test_dir = TestConfigDir::new("nyaterm-transfer-duplicate");
+        let test_dir = TestConfigDir::new("zzclawterm-transfer-duplicate");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app(&mut cx, test_dir.path());
@@ -3317,12 +3317,12 @@ mod tests {
     #[test]
     fn duplicate_batch_menu_overwrites_queued_siblings_and_leaves_other_batches_asking() {
         use crate::features::session::UploadBatchDuplicateResolver;
-        use nyaterm_files::sftp_transfer_types::{
+        use zzclawterm_files::sftp_transfer_types::{
             SftpDuplicateDecision, SftpDuplicateRequest, SftpTransferDirection,
         };
-        use nyaterm_ui::{NyaDialogWindowExt as _, nya_root};
+        use zzclawterm_ui::{NyaDialogWindowExt as _, nya_root};
 
-        let test_dir = TestConfigDir::new("nyaterm-transfer-duplicate-batch");
+        let test_dir = TestConfigDir::new("zzclawterm-transfer-duplicate-batch");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app(&mut cx, test_dir.path());
@@ -3415,7 +3415,7 @@ mod tests {
     /// The point of the batch: the panel no longer rides the app's redraws.
     #[test]
     fn an_unrelated_app_notify_does_not_repaint_the_panel() {
-        let test_dir = TestConfigDir::new("nyaterm-transfer-panel");
+        let test_dir = TestConfigDir::new("zzclawterm-transfer-panel");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let (app, vcx) = hosted(&mut cx, test_dir.path());
@@ -3442,7 +3442,7 @@ mod tests {
     /// A flush reaches the panel inside its own transaction, not on the next paint.
     #[test]
     fn a_flush_reaches_the_snapshot_before_any_paint() {
-        let test_dir = TestConfigDir::new("nyaterm-transfer-panel");
+        let test_dir = TestConfigDir::new("zzclawterm-transfer-panel");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let (app, vcx) = hosted(&mut cx, test_dir.path());
@@ -3465,7 +3465,7 @@ mod tests {
     /// so a large directory must still only materialise what the viewport shows.
     #[test]
     fn only_the_visible_range_is_materialised() {
-        let test_dir = TestConfigDir::new("nyaterm-transfer-panel");
+        let test_dir = TestConfigDir::new("zzclawterm-transfer-panel");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let (app, vcx) = hosted(&mut cx, test_dir.path());
@@ -3495,7 +3495,7 @@ mod tests {
 
     #[test]
     fn opening_inline_rename_builds_the_input_before_snapshotting() {
-        let test_dir = TestConfigDir::new("nyaterm-transfer-panel");
+        let test_dir = TestConfigDir::new("zzclawterm-transfer-panel");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app(&mut cx, test_dir.path());
@@ -3532,7 +3532,7 @@ mod tests {
     fn rename_shortcut_shows_and_focuses_inline_input_without_pointer_motion() {
         use crate::shortcuts::{ShortcutId, ShortcutInvocation};
 
-        let test_dir = TestConfigDir::new("nyaterm-transfer-panel");
+        let test_dir = TestConfigDir::new("zzclawterm-transfer-panel");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let (app, vcx) = hosted_file_browser(&mut cx, test_dir.path());
@@ -3619,7 +3619,7 @@ mod tests {
 
     #[test]
     fn selected_name_renames_immediately_and_the_input_preserves_double_click() {
-        let test_dir = TestConfigDir::new("nyaterm-transfer-panel");
+        let test_dir = TestConfigDir::new("zzclawterm-transfer-panel");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let (app, vcx) = hosted(&mut cx, test_dir.path());
@@ -3708,7 +3708,7 @@ mod tests {
     /// this batch entered through the app and never held the panel lease.
     #[test]
     fn a_panel_callback_does_not_double_lease_the_panel() {
-        let test_dir = TestConfigDir::new("nyaterm-transfer-panel");
+        let test_dir = TestConfigDir::new("zzclawterm-transfer-panel");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app(&mut cx, test_dir.path());

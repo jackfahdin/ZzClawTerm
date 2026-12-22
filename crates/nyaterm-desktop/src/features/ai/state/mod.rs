@@ -32,7 +32,7 @@ use discovery::AiDiscoveryState;
 use futures::channel::mpsc::unbounded;
 use gpui::FocusHandle;
 use history::AiHistoryState;
-use nyaterm_core::AiSettings;
+use zzclawterm_core::AiSettings;
 use panel::AiPanelState;
 use settings::AiSettingsState;
 use std::collections::{HashMap, HashSet};
@@ -93,7 +93,7 @@ impl AiFeatureState {
                 config: settings,
                 model_draft,
                 base_url_draft,
-                secret_draft: nyaterm_core::SecretString::default(),
+                secret_draft: zzclawterm_core::SecretString::default(),
                 manual_model_drafts: HashMap::new(),
                 manual_model_focus: focus.manual_model,
                 manual_model_edit_group: None,

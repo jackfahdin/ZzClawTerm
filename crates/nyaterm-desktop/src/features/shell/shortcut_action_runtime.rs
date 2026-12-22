@@ -15,7 +15,7 @@ use crate::shortcuts::{
     ToggleNativeFullscreen, TogglePaneFocus, ToggleRdpFullscreen, ToggleRecording,
     ToggleRightSidebar, ToggleWorkspaceFocus, UploadFile, ZoomIn, ZoomOut,
 };
-use nyaterm_core::models::workspace_layout::BaseLayoutMode;
+use zzclawterm_core::models::workspace_layout::BaseLayoutMode;
 
 fn shortcut_interceptor_dispatches(id: ShortcutId) -> bool {
     // In the pinned GPUI fork, stopping an interceptor skips the keymap but
@@ -196,15 +196,15 @@ impl NyaTermApp {
             }
             ShortcutId::TerminalClearAll => self.clear_terminal(cx),
             ShortcutId::TerminalCommandPrevious => self.navigate_terminal_command(
-                nyaterm_terminal::command_navigation::CommandNavigationAction::Previous,
+                zzclawterm_terminal::command_navigation::CommandNavigationAction::Previous,
                 cx,
             ),
             ShortcutId::TerminalCommandNext => self.navigate_terminal_command(
-                nyaterm_terminal::command_navigation::CommandNavigationAction::Next,
+                zzclawterm_terminal::command_navigation::CommandNavigationAction::Next,
                 cx,
             ),
             ShortcutId::TerminalCommandSelect => self.navigate_terminal_command(
-                nyaterm_terminal::command_navigation::CommandNavigationAction::Select,
+                zzclawterm_terminal::command_navigation::CommandNavigationAction::Select,
                 cx,
             ),
             ShortcutId::TerminalSelectAll => {

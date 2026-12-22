@@ -138,7 +138,7 @@ async fn server(gate: Arc<Gate>) -> (SshSessionConfig, tokio::task::JoinHandle<(
             port,
             username: "test".into(),
             allow_none_auth: true,
-            runtime_mode: nyaterm_core::models::ssh_runtime::SshRuntimeMode::Terminal,
+            runtime_mode: zzclawterm_core::models::ssh_runtime::SshRuntimeMode::Terminal,
             host_key_verifier: Some(Arc::new(AcceptTestKey)),
             terminal_shell_integration: false,
             ..Default::default()
@@ -259,7 +259,7 @@ async fn sftp_readiness_probe_does_not_hold_the_shared_session_registry() {
     let gate = Arc::new(Gate::default());
     let _release_on_exit = ReleaseGate(gate.clone());
     let (mut config, peer) = server(Arc::new(Gate::default())).await;
-    config.runtime_mode = nyaterm_core::models::ssh_runtime::SshRuntimeMode::Sftp;
+    config.runtime_mode = zzclawterm_core::models::ssh_runtime::SshRuntimeMode::Sftp;
     let manager = Arc::new(SessionManager::with_ssh_services(SshSessionServices {
         file_session_probe: Some(Arc::new(FirstProbe(gate.clone()))),
     }));

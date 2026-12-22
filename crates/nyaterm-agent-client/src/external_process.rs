@@ -97,7 +97,7 @@ mod tests {
     use std::sync::mpsc;
     use std::time::{Duration, Instant};
 
-    use nyaterm_core::test_support::TestTempDir;
+    use zzclawterm_core::test_support::TestTempDir;
     use windows_sys::Win32::Foundation::WAIT_OBJECT_0;
     use windows_sys::Win32::System::Threading::{
         OpenProcess, PROCESS_SYNCHRONIZE, WaitForSingleObject,
@@ -116,7 +116,7 @@ mod tests {
     }
 
     fn assert_descendant_cleanup(wrapper_exits: bool) {
-        let directory = TestTempDir::new("nyaterm-external-agent-descendants");
+        let directory = TestTempDir::new("zzclawterm-external-agent-descendants");
         std::fs::create_dir_all(directory.path()).unwrap();
         let wrapper = directory.join("agent.cmd");
         let executable = std::env::current_exe().unwrap();
@@ -140,7 +140,7 @@ mod tests {
         let stdout = child.take_stdout().unwrap();
         let stderr = child.take_stderr().unwrap();
         let lines = child
-            .capture_output("nyaterm-agent-cleanup-test", stdout, stderr, |_| {})
+            .capture_output("zzclawterm-agent-cleanup-test", stdout, stderr, |_| {})
             .unwrap();
         let deadline = Instant::now() + Duration::from_secs(5);
         let pid = loop {

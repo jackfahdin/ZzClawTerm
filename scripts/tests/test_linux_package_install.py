@@ -16,27 +16,27 @@ import unittest
 FIXTURE = r'''
 import pathlib, shutil, subprocess, sys, tempfile
 kind = sys.argv[1]
-root = pathlib.Path(tempfile.mkdtemp(prefix='nyaterm-updater-smoke-'))
+root = pathlib.Path(tempfile.mkdtemp(prefix='zzclawterm-updater-smoke-'))
 root.chmod(0o755)
 for version in ('1.0', '2.0', '3.0'):
     if kind == 'deb':
         package = root / version
         (package / 'DEBIAN').mkdir(parents=True)
-        depends = 'Depends: nyaterm-nonexistent-fixture-dependency\n' if version == '3.0' else ''
-        (package / 'DEBIAN/control').write_text(f'Package: nyaterm-update-fixture\nVersion: {version}\nArchitecture: all\n{depends}Maintainer: Test <test@example.com>\nDescription: isolated updater fixture\n')
-        (package / 'opt/nyaterm-update-fixture').mkdir(parents=True)
-        (package / 'opt/nyaterm-update-fixture/version').write_text(version)
+        depends = 'Depends: zzclawterm-nonexistent-fixture-dependency\n' if version == '3.0' else ''
+        (package / 'DEBIAN/control').write_text(f'Package: zzclawterm-update-fixture\nVersion: {version}\nArchitecture: all\n{depends}Maintainer: Test <test@example.com>\nDescription: isolated updater fixture\n')
+        (package / 'opt/zzclawterm-update-fixture').mkdir(parents=True)
+        (package / 'opt/zzclawterm-update-fixture/version').write_text(version)
         subprocess.run(['dpkg-deb', '--build', str(package), str(root / (version + '.deb'))], check=True)
     else:
         spec = root / (version + '.spec')
-        requires = 'Requires: nyaterm-nonexistent-fixture-dependency\n' if version == '3.0' else ''
-        spec.write_text(f'Name: nyaterm-update-fixture\nVersion: {version}\nRelease: 1\nSummary: Isolated updater fixture\nLicense: MIT\nBuildArch: noarch\n{requires}\n%description\nIsolated updater fixture\n%install\nmkdir -p %{{buildroot}}/opt/nyaterm-update-fixture\necho {version} > %{{buildroot}}/opt/nyaterm-update-fixture/version\n%files\n/opt/nyaterm-update-fixture\n')
+        requires = 'Requires: zzclawterm-nonexistent-fixture-dependency\n' if version == '3.0' else ''
+        spec.write_text(f'Name: zzclawterm-update-fixture\nVersion: {version}\nRelease: 1\nSummary: Isolated updater fixture\nLicense: MIT\nBuildArch: noarch\n{requires}\n%description\nIsolated updater fixture\n%install\nmkdir -p %{{buildroot}}/opt/zzclawterm-update-fixture\necho {version} > %{{buildroot}}/opt/zzclawterm-update-fixture/version\n%files\n/opt/zzclawterm-update-fixture\n')
         subprocess.run(['rpmbuild', '--define', f'_topdir {root}/rpmbuild', '-bb', str(spec)], check=True)
         shutil.copy(next((root / 'rpmbuild/RPMS/noarch').glob(f'*-{version}-1.noarch.rpm')), root / (version + '.rpm'))
 subprocess.run(['dpkg' if kind == 'deb' else 'rpm', '-i', str(root / ('1.0.' + kind))], check=True)
 subprocess.run(['useradd', '-m', 'fixture'], check=True)
 subprocess.run(['chpasswd'], input='fixture:fixture-password\n', text=True, check=True)
-sudoers = pathlib.Path('/etc/sudoers.d/nyaterm-fixture')
+sudoers = pathlib.Path('/etc/sudoers.d/zzclawterm-fixture')
 sudoers.write_text('fixture ALL=(root) ALL\n')
 sudoers.chmod(0o440)
 script = r"""
@@ -52,21 +52,21 @@ assert check.returncode == 0, check.stderr
 if kind == 'deb':
     for line in check.stdout.splitlines():
         if line.startswith(('Inst ', 'Conf ')):
-            assert line.split()[1] == 'nyaterm-update-fixture', line
+            assert line.split()[1] == 'zzclawterm-update-fixture', line
 assert preflight('3.0').returncode != 0
 command = [shutil.which('dpkg'), '--force-confdef', '--force-confold', '--install'] if kind == 'deb' else [shutil.which('rpm'), '-U']
 command = ['sudo', '-S', '-k', '-p', '', '--'] + command + [str(root / ('2.0.' + kind))]
 wrong = run(command, input='incorrect\n')
 assert wrong.returncode != 0
-assert (pathlib.Path('/opt/nyaterm-update-fixture/version').read_text().strip()) == '1.0'
+assert (pathlib.Path('/opt/zzclawterm-update-fixture/version').read_text().strip()) == '1.0'
 installed = run(command, input='fixture-password\n')
 assert installed.returncode == 0, installed.stderr
-assert pathlib.Path('/opt/nyaterm-update-fixture/version').read_text().strip() == '2.0'
+assert pathlib.Path('/opt/zzclawterm-update-fixture/version').read_text().strip() == '2.0'
 if kind == 'deb':
-    status = run(['dpkg-query', '--show', '--showformat=${Version}\n${Status}\n', 'nyaterm-update-fixture'])
+    status = run(['dpkg-query', '--show', '--showformat=${Version}\n${Status}\n', 'zzclawterm-update-fixture'])
     assert status.stdout == '2.0\ninstall ok installed\n', status.stdout
 else:
-    status = run(['rpm', '-q', '--queryformat', '%{VERSION}-%{RELEASE}', 'nyaterm-update-fixture'])
+    status = run(['rpm', '-q', '--queryformat', '%{VERSION}-%{RELEASE}', 'zzclawterm-update-fixture'])
     assert status.stdout == '2.0-1', status.stdout
 print('PASS: unprivileged preflight, missing dependencies, wrong password, sudo install and upgrade verification')
 """
@@ -81,7 +81,7 @@ if result.returncode:
 class LinuxPackageInstallTests(unittest.TestCase):
     def smoke(self, image: str, kind: str, setup: str) -> None:
         script = f"set -eu\n{setup}\npython3 - {kind} <<'PY'\n{FIXTURE}\nPY\n"
-        with tempfile.TemporaryDirectory(prefix='nyaterm-updater-container-') as directory:
+        with tempfile.TemporaryDirectory(prefix='zzclawterm-updater-container-') as directory:
             cid = Path(directory) / 'container-id'
             try:
                 result = subprocess.run(

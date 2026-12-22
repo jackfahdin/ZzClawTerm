@@ -2,16 +2,16 @@ use crate::features::android::{AndroidView, DeviceLease};
 use crate::features::test_support::app_with_visible_local_session;
 use crate::models::session::AndroidSessionConfig;
 use crate::test_support::{TestAppCleanup, TestConfigDir};
-use nyaterm_android::adb::client::{AdbClient, DeviceBinding};
-use nyaterm_core::models::android::{AdbDeviceSelector, AndroidScreenSettings, AndroidViewKind};
-use nyaterm_files::adb::AdbFileService;
+use zzclawterm_android::adb::client::{AdbClient, DeviceBinding};
+use zzclawterm_core::models::android::{AdbDeviceSelector, AndroidScreenSettings, AndroidViewKind};
+use zzclawterm_files::adb::AdbFileService;
 use std::sync::Arc;
 
 #[test]
 fn adb_shell_uses_connection_name_and_preserves_custom_label() {
     use crate::features::test_support::app_with_visible_android_session;
 
-    let root = TestConfigDir::new("nyaterm-adb-label");
+    let root = TestConfigDir::new("zzclawterm-adb-label");
     let mut cx = gpui::TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_android_session(&mut cx, root.path(), "shell", "/sdcard/");
@@ -33,7 +33,7 @@ fn adb_shell_uses_connection_name_and_preserves_custom_label() {
 fn adb_screen_button_requires_its_own_live_shell_and_device() {
     use crate::features::test_support::app_with_visible_android_session;
 
-    let root = TestConfigDir::new("nyaterm-adb-screen-button");
+    let root = TestConfigDir::new("zzclawterm-adb-screen-button");
     let mut cx = gpui::TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_android_session(&mut cx, root.path(), "shell", "/sdcard/");
@@ -47,7 +47,7 @@ fn adb_screen_button_requires_its_own_live_shell_and_device() {
 
 #[test]
 fn closing_android_views_keeps_other_channels_and_submitted_file_service_alive() {
-    let root = TestConfigDir::new("nyaterm-android-view-lifecycle");
+    let root = TestConfigDir::new("zzclawterm-android-view-lifecycle");
     let mut cx = gpui::TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "fixture");
@@ -118,7 +118,7 @@ fn ordinary_android_connection_reuses_binding_and_latest_settings_with_requested
         None,
         Some((WorkspaceSplitDirection::Vertical, "fixture".into())),
     ] {
-        let root = TestConfigDir::new("nyaterm-android-shell-only");
+        let root = TestConfigDir::new("zzclawterm-android-shell-only");
         let mut cx = gpui::TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_android_session(&mut cx, root.path(), "fixture", "/sdcard/");
@@ -145,8 +145,8 @@ fn restored_android_files_initializes_both_panes_and_standard_manager_reuses_exi
     use crate::features::file_manager::{PaneEndpoint, PaneId};
     use crate::features::session::SavedConnectionStartOptions;
     use crate::features::test_support::app_with_visible_android_session;
-    use nyaterm_files::sftp::RemoteFilePath;
-    let root = TestConfigDir::new("nyaterm-android-files-entry");
+    use zzclawterm_files::sftp::RemoteFilePath;
+    let root = TestConfigDir::new("zzclawterm-android-files-entry");
     let mut cx = gpui::TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_android_session(&mut cx, root.path(), "fixture", "/sdcard/Download");
@@ -200,7 +200,7 @@ fn adb_screen_button_uses_runtime_policy_and_focuses_screen_for_the_target_devic
         app_with_visible_android_session, session_focus_test_window,
     };
     use crate::models::SessionLaunchConfig;
-    let root = TestConfigDir::new("nyaterm-android-screen-menu");
+    let root = TestConfigDir::new("zzclawterm-android-screen-menu");
     let mut cx = gpui::TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_android_session(&mut cx, root.path(), "shell", "/sdcard/");
@@ -266,7 +266,7 @@ fn adb_screen_button_uses_runtime_policy_and_focuses_screen_for_the_target_devic
 fn changing_saved_device_selector_requires_rebind_without_reusing_the_old_shell_channel() {
     use crate::features::session::SavedConnectionStartOptions;
     use crate::features::test_support::app_with_visible_android_session;
-    let root = TestConfigDir::new("nyaterm-android-selector-rebind");
+    let root = TestConfigDir::new("zzclawterm-android-selector-rebind");
     let mut cx = gpui::TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_android_session(&mut cx, root.path(), "fixture", "/sdcard/");
@@ -286,7 +286,7 @@ fn changing_saved_device_selector_requires_rebind_without_reusing_the_old_shell_
 fn closing_a_starting_screen_cancels_only_its_startup_and_unused_leases_are_released() {
     use crate::features::android::ScreenState;
     use crate::features::test_support::app_with_visible_android_session;
-    let root = TestConfigDir::new("nyaterm-android-start-cancel");
+    let root = TestConfigDir::new("zzclawterm-android-start-cancel");
     let mut cx = gpui::TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_android_session(&mut cx, root.path(), "fixture", "/sdcard/");
@@ -320,7 +320,7 @@ fn closing_a_starting_screen_cancels_only_its_startup_and_unused_leases_are_rele
 fn shared_window_leases_do_not_keep_each_other_alive_after_all_views_close() {
     use crate::features::android::AndroidFeatureState;
     use crate::features::test_support::app_with_visible_android_session;
-    let root = TestConfigDir::new("nyaterm-android-shared-lease");
+    let root = TestConfigDir::new("zzclawterm-android-shared-lease");
     let mut cx = gpui::TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_android_session(&mut cx, root.path(), "fixture", "/sdcard/");
@@ -350,7 +350,7 @@ fn shared_window_leases_do_not_keep_each_other_alive_after_all_views_close() {
 fn pending_first_shell_keeps_the_only_device_until_cancelled() {
     use crate::features::session::SavedConnectionStartOptions;
     use crate::features::test_support::app_with_visible_android_session;
-    let root = TestConfigDir::new("nyaterm-android-pending-shell");
+    let root = TestConfigDir::new("zzclawterm-android-pending-shell");
     let mut cx = gpui::TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_android_session(&mut cx, root.path(), "fixture", "/sdcard/");
@@ -385,7 +385,7 @@ fn pending_first_shell_keeps_the_only_device_until_cancelled() {
 fn unchanged_tracker_revision_does_not_hide_a_binding_invalidated_by_another_window() {
     use crate::features::test_support::app_with_visible_android_session;
     use std::time::Duration;
-    let root = TestConfigDir::new("nyaterm-android-shared-invalidation");
+    let root = TestConfigDir::new("zzclawterm-android-shared-invalidation");
     let mut cx = gpui::TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_android_session(&mut cx, root.path(), "fixture", "/sdcard/");
@@ -406,7 +406,7 @@ fn unchanged_tracker_revision_does_not_hide_a_binding_invalidated_by_another_win
 fn reconnecting_one_shell_reuses_valid_binding_without_stopping_sibling_views() {
     use crate::features::session::SavedConnectionStartOptions;
     use crate::features::test_support::app_with_visible_android_session;
-    let root = TestConfigDir::new("nyaterm-android-channel-reconnect");
+    let root = TestConfigDir::new("zzclawterm-android-channel-reconnect");
     let mut cx = gpui::TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_android_session(&mut cx, root.path(), "fixture", "/sdcard/");
@@ -430,7 +430,7 @@ fn reconnecting_one_shell_reuses_valid_binding_without_stopping_sibling_views() 
 fn android_transfer_conflict_preserves_both_leases_and_allows_source_rollback() {
     use crate::features::android::AndroidFeatureState;
     use crate::features::test_support::app_with_visible_android_session;
-    let root = TestConfigDir::new("nyaterm-android-transfer-conflict");
+    let root = TestConfigDir::new("zzclawterm-android-transfer-conflict");
     let mut cx = gpui::TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_android_session(&mut cx, root.path(), "fixture", "/sdcard/");
@@ -508,9 +508,9 @@ fn android_split_screens_have_distinct_focus_and_release_only_the_blurred_screen
                 )
         }
     }
-    let root = TestConfigDir::new("nyaterm-android-screen-focus");
+    let root = TestConfigDir::new("zzclawterm-android-screen-focus");
     let mut cx = gpui::TestAppContext::single();
-    cx.update(nyaterm_ui::init_components);
+    cx.update(zzclawterm_ui::init_components);
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_android_session(&mut cx, root.path(), "fixture", "/sdcard/");
     app.update(&mut cx, |app, cx| {
@@ -549,7 +549,7 @@ fn android_split_screens_have_distinct_focus_and_release_only_the_blurred_screen
             assert!(app.android.screens["first"].physical_keys.is_empty());
             assert!(app.android.screens["second"].physical_keys.contains(&29));
             app.android.screens.get_mut("second").unwrap().gesture =
-                Some(nyaterm_core::models::android::gesture::ScreenGesture::Pinch);
+                Some(zzclawterm_core::models::android::gesture::ScreenGesture::Pinch);
         });
     });
     window.simulate_event(gpui::MouseMoveEvent {
@@ -593,7 +593,7 @@ fn android_split_screens_have_distinct_focus_and_release_only_the_blurred_screen
     });
 }
 
-fn missing_adb_connection() -> nyaterm_core::SavedConnection {
+fn missing_adb_connection() -> zzclawterm_core::SavedConnection {
     serde_json::from_value(serde_json::json!({
         "id": "missing-android", "name": "Android", "type": "adb",
         "device": {"kind": "usb", "serial": "missing-device"}
@@ -625,7 +625,7 @@ fn temporary_adb_retries_the_same_device_without_a_saved_connection() {
     use crate::models::SessionLaunchConfig;
     use crate::temporary_ssh_link::TemporaryLinkProtocol;
 
-    let root = TestConfigDir::new("nyaterm-temporary-adb");
+    let root = TestConfigDir::new("zzclawterm-temporary-adb");
     let mut cx = gpui::TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
@@ -674,7 +674,7 @@ fn android_bind_failure_stays_in_its_workspace_tab_and_retries_the_same_view() {
         AndroidViewKind::Files,
         AndroidViewKind::Screen,
     ] {
-        let root = TestConfigDir::new("nyaterm-android-bind-workspace");
+        let root = TestConfigDir::new("zzclawterm-android-bind-workspace");
         let mut cx = gpui::TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
@@ -713,7 +713,7 @@ fn android_bind_failure_stays_in_its_workspace_tab_and_retries_the_same_view() {
             assert_eq!(
                 failed.error,
                 super::labels::AndroidError::Backend(
-                    nyaterm_android::error::AdbError::ExecutableMissing
+                    zzclawterm_android::error::AdbError::ExecutableMissing
                 )
                 .message()
             );
@@ -743,7 +743,7 @@ fn android_bind_failure_stays_in_its_workspace_tab_and_retries_the_same_view() {
 #[test]
 fn closing_android_bind_allows_a_new_attempt_and_ignores_the_old_result() {
     use crate::features::session::SavedConnectionStartOptions;
-    let root = TestConfigDir::new("nyaterm-android-bind-cancel");
+    let root = TestConfigDir::new("zzclawterm-android-bind-cancel");
     let mut cx = gpui::TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
@@ -792,7 +792,7 @@ fn closing_android_bind_allows_a_new_attempt_and_ignores_the_old_result() {
 fn android_files_handoff_consumes_preparation_when_reusing_a_valid_device() {
     use crate::features::session::SavedConnectionStartOptions;
     use crate::features::test_support::app_with_visible_android_session;
-    let root = TestConfigDir::new("nyaterm-android-files-preparation");
+    let root = TestConfigDir::new("zzclawterm-android-files-preparation");
     let mut cx = gpui::TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_android_session(&mut cx, root.path(), "fixture", "/sdcard/");
@@ -824,7 +824,7 @@ fn android_files_handoff_consumes_preparation_when_reusing_a_valid_device() {
 fn android_screen_session_settings_survive_stop_without_changing_device_defaults() {
     use crate::features::android::ScreenState;
     use crate::features::test_support::app_with_visible_android_session;
-    let root = TestConfigDir::new("nyaterm-screen-settings-ownership");
+    let root = TestConfigDir::new("zzclawterm-screen-settings-ownership");
     let mut cx = gpui::TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_android_session(&mut cx, root.path(), "fixture", "/sdcard/");
@@ -876,14 +876,14 @@ fn android_screen_session_settings_survive_stop_without_changing_device_defaults
 #[test]
 fn a_starting_android_session_holds_device_discovery_before_any_view_exists() {
     use crate::features::session::SavedConnectionStartOptions;
-    let root = TestConfigDir::new("nyaterm-android-start-discovery");
+    let root = TestConfigDir::new("zzclawterm-android-start-discovery");
     let mut cx = gpui::TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "fixture");
     app.update(&mut cx, |app, _cx| {
         let options = SavedConnectionStartOptions::default();
         // Any other connection being opened is not an Android consumer.
-        let ssh: nyaterm_core::SavedConnection = serde_json::from_value(serde_json::json!({
+        let ssh: zzclawterm_core::SavedConnection = serde_json::from_value(serde_json::json!({
             "id":"ssh-server", "name":"SSH", "type":"ssh", "host":"example.com", "username":"root"
         }))
         .unwrap();
@@ -896,7 +896,7 @@ fn a_starting_android_session_holds_device_discovery_before_any_view_exists() {
         // so no view or session exists yet. Releasing discovery in that window
         // stopped the tracker and the server the bind was talking to, and the
         // connection failed right after adb came up.
-        let android: nyaterm_core::SavedConnection = serde_json::from_value(serde_json::json!({
+        let android: zzclawterm_core::SavedConnection = serde_json::from_value(serde_json::json!({
             "id":"android-device", "name":"Android fixture", "type":"adb",
             "device":{"kind":"usb","serial":"synthetic"}, "directory":"/sdcard/"
         }))
@@ -931,7 +931,7 @@ fn a_reopened_device_picker_uses_only_live_devices_and_reports_startup_errors() 
 
 #[test]
 fn attaching_a_moved_android_tab_holds_discovery_before_the_next_tick() {
-    let root = TestConfigDir::new("nyaterm-android-tab-move");
+    let root = TestConfigDir::new("zzclawterm-android-tab-move");
     let mut cx = gpui::TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "fixture");
@@ -960,7 +960,7 @@ fn attaching_a_moved_android_tab_holds_discovery_before_the_next_tick() {
 #[test]
 fn waiting_for_android_component_keeps_one_pending_connection_request() {
     use crate::features::session::SavedConnectionStartOptions;
-    let root = TestConfigDir::new("nyaterm-android-component-pending");
+    let root = TestConfigDir::new("zzclawterm-android-component-pending");
     let mut cx = gpui::TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
@@ -984,14 +984,14 @@ fn waiting_for_android_component_keeps_one_pending_connection_request() {
 fn a_disconnected_android_tab_releases_discovery_and_its_native_component() {
     use crate::features::test_support::app_with_visible_android_session;
     use crate::models::SessionLaunchConfig;
-    let root = TestConfigDir::new("nyaterm-android-disconnected-lease");
+    let root = TestConfigDir::new("zzclawterm-android-disconnected-lease");
     let mut cx = gpui::TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_android_session(&mut cx, root.path(), "fixture", "/sdcard/");
     app.update(&mut cx, |app, _| {
         let proof = Arc::new(());
         let weak = Arc::downgrade(&proof);
-        let component = nyaterm_core::plugins::native::NativeLaunch {
+        let component = zzclawterm_core::plugins::native::NativeLaunch {
             executable: root.join("fixture.exe"),
             root: root.path().into(),
             lease: proof,
@@ -1026,7 +1026,7 @@ fn a_disconnected_android_tab_releases_discovery_and_its_native_component() {
 #[test]
 fn a_transfer_bundle_keeps_discovery_alive_between_windows() {
     use crate::features::test_support::app_with_visible_android_session;
-    let root = TestConfigDir::new("nyaterm-android-transfer-discovery");
+    let root = TestConfigDir::new("zzclawterm-android-transfer-discovery");
     let mut cx = gpui::TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_android_session(&mut cx, root.path(), "fixture", "/sdcard/");
@@ -1048,7 +1048,7 @@ fn a_transfer_bundle_keeps_discovery_alive_between_windows() {
 
 #[test]
 fn android_clock_stops_when_no_consumers_remain() {
-    let root = TestConfigDir::new("nyaterm-android-idle-clock");
+    let root = TestConfigDir::new("zzclawterm-android-idle-clock");
     let mut cx = gpui::TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "fixture");
@@ -1065,19 +1065,19 @@ fn a_new_view_uses_the_newly_acquired_component_instead_of_the_source_sessions_v
     use crate::features::session::SavedConnectionStartOptions;
     use crate::features::test_support::app_with_visible_android_session;
     use crate::models::SessionLaunchConfig;
-    let root = TestConfigDir::new("nyaterm-android-view-component");
+    let root = TestConfigDir::new("zzclawterm-android-view-component");
     let mut cx = gpui::TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_android_session(&mut cx, root.path(), "fixture", "/sdcard/");
     app.update(&mut cx, |app, cx| {
         let mut config = app.android_config_for_session("fixture").unwrap();
         config.adb_mut().expect("ADB session").client.component =
-            Some(nyaterm_core::plugins::native::NativeLaunch {
+            Some(zzclawterm_core::plugins::native::NativeLaunch {
                 executable: root.join("old/helper"),
                 root: root.join("old"),
                 lease: Arc::new(()),
             });
-        app.plugins.native_launch_fixture = Some(nyaterm_core::plugins::native::NativeLaunch {
+        app.plugins.native_launch_fixture = Some(zzclawterm_core::plugins::native::NativeLaunch {
             executable: root.join("new/helper"),
             root: root.join("new"),
             lease: Arc::new(()),
@@ -1118,7 +1118,7 @@ fn a_new_view_uses_the_newly_acquired_component_instead_of_the_source_sessions_v
 fn a_cached_session_launch_cannot_open_a_view_without_component_acquisition() {
     use crate::features::session::SavedConnectionStartOptions;
     use crate::features::test_support::app_with_visible_android_session;
-    let root = TestConfigDir::new("nyaterm-android-view-registry");
+    let root = TestConfigDir::new("zzclawterm-android-view-registry");
     let mut cx = gpui::TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_android_session(&mut cx, root.path(), "fixture", "/sdcard/");
@@ -1154,9 +1154,9 @@ fn a_cached_session_launch_cannot_open_a_view_without_component_acquisition() {
 fn mtp_reuses_android_files_without_starting_adb_or_enabling_screen_actions() {
     use crate::features::session::SavedConnectionStartOptions;
     use crate::models::session::AndroidSessionAccess;
-    use nyaterm_android::mtp::{Client, test_support::peer};
-    use nyaterm_files::mtp::MtpFileService;
-    let root = TestConfigDir::new("nyaterm-mtp-session");
+    use zzclawterm_android::mtp::{Client, test_support::peer};
+    use zzclawterm_files::mtp::MtpFileService;
+    let root = TestConfigDir::new("zzclawterm-mtp-session");
     let service = Arc::new(MtpFileService::new(
         Client::open(peer(), "fixture").unwrap(),
     ));

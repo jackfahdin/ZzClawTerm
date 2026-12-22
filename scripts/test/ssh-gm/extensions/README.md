@@ -40,8 +40,8 @@ python3 scripts/test/ssh-gm/run.py
 
 The first runner uses **the application's pinned production dependencies**.
 It generates eight independent OpenSSL PEM/DER combinations, imports them
-through `nyaterm-store`, and uses the values read back from storage for public-key
-copy and actual SSH authentication through `nyaterm-transport`. It also tests:
+through `zzclawterm-store`, and uses the values read back from storage for public-key
+copy and actual SSH authentication through `zzclawterm-transport`. It also tests:
 
 - missing/wrong passphrases and explicitly unsupported key-encryption formats;
 - 1 MiB exec through repeated server rekeys for all eight imported combinations;
@@ -79,9 +79,9 @@ CBC dialect.
 The image digest, OpenSSH 9.3p2-11.oe2403 source RPM hash and rekey defect are
 recorded in [the parent fixture](../README.md). Source:
 [openEuler SMx patch](https://gitee.com/src-openeuler/openssh/blob/openEuler-24.03-LTS/feature-add-SMx-support.patch).
-The application uses `nyakang/russh`, branch `nyaterm`, with separate SM4-CBC and
+The application uses `nyakang/russh`, branch `zzclawterm`, with separate SM4-CBC and
 SM2 PKCS#8 patches; the exact revision is pinned in the root Cargo manifest.
 SM2 certificates, other vendor wire profiles and cryptographic certification
 are outside this change. Windows/macOS require native platform verification.
 
-Related issue: [#1387](https://github.com/nyakang/nyaterm/issues/1387).
+Related issue: [#1387](https://github.com/nyakang/zzclawterm/issues/1387).

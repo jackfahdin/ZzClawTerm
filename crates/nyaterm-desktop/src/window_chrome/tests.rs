@@ -1,5 +1,5 @@
 use gpui::{Decorations, Tiling, WindowControls};
-use nyaterm_ui::window_chrome::TitleDragBehavior;
+use zzclawterm_ui::window_chrome::TitleDragBehavior;
 
 use crate::window_chrome::{Platform, WindowChrome, WindowChromeInput};
 

@@ -7,19 +7,19 @@ use crate::features::runtime_jobs::{
 };
 use crate::models::{DockerTab, RemoteProcessSortKey};
 use futures::channel::mpsc::UnboundedReceiver;
-use nyaterm_core::models::workspace_layout::StatsViewMode;
-use nyaterm_remote_ops::ascend_npu::{RemoteNpuOverview, RemoteNpuProcess};
-use nyaterm_remote_ops::docker::{
+use zzclawterm_core::models::workspace_layout::StatsViewMode;
+use zzclawterm_remote_ops::ascend_npu::{RemoteNpuOverview, RemoteNpuProcess};
+use zzclawterm_remote_ops::docker::{
     DockerComposeService, DockerContainerDetails, RemoteDockerOverview,
 };
-use nyaterm_remote_ops::gpu::{RemoteGpuOverview, RemoteGpuProcess};
-use nyaterm_remote_ops::remote_process::RemoteProcess;
-use nyaterm_remote_ops::stats::RemoteStatsSampler;
+use zzclawterm_remote_ops::gpu::{RemoteGpuOverview, RemoteGpuProcess};
+use zzclawterm_remote_ops::remote_process::RemoteProcess;
+use zzclawterm_remote_ops::stats::RemoteStatsSampler;
 use std::sync::Arc;
 use std::time::Instant;
 
 #[cfg(test)]
-use nyaterm_remote_ops::stats::RemoteStats;
+use zzclawterm_remote_ops::stats::RemoteStats;
 
 mod accelerator;
 mod docker;
@@ -47,7 +47,7 @@ pub(in crate::features) struct RemoteOpsFeatureState {
     npu: AcceleratorPaneState<RemoteNpuOverview, NpuJobResult>,
     /// Docker sudo/authorization is per connection; the local machine is one
     /// long-lived connection, so its state lives here instead of on an SSH lease.
-    local_docker_state: nyaterm_remote_ops::docker::DockerConnectionState,
+    local_docker_state: zzclawterm_remote_ops::docker::DockerConnectionState,
 }
 
 /// Focus handles the Remote page needs at construction time.
@@ -67,7 +67,7 @@ impl RemoteOpsFeatureState {
 
     pub(in crate::features) fn local_docker_state(
         &self,
-    ) -> nyaterm_remote_ops::docker::DockerConnectionState {
+    ) -> zzclawterm_remote_ops::docker::DockerConnectionState {
         self.local_docker_state.clone()
     }
 
@@ -108,18 +108,18 @@ impl RemoteOpsFeatureState {
     pub(in crate::features) fn take_icon_probe_snapshot(
         &mut self,
         session_id: &str,
-    ) -> Option<nyaterm_remote_ops::stats::RemoteStats> {
+    ) -> Option<zzclawterm_remote_ops::stats::RemoteStats> {
         self.stats.take_icon_probe_snapshot(session_id)
     }
 
     pub(in crate::features) fn container_request(
         &self,
-    ) -> nyaterm_remote_ops::docker::runtime::ContainerRequest {
+    ) -> zzclawterm_remote_ops::docker::runtime::ContainerRequest {
         self.docker.request()
     }
     pub(in crate::features) fn set_container_resolved(
         &mut self,
-        runtime: nyaterm_remote_ops::docker::runtime::ContainerTarget,
+        runtime: zzclawterm_remote_ops::docker::runtime::ContainerTarget,
     ) {
         self.docker.set_resolved(runtime);
     }
@@ -128,7 +128,7 @@ impl RemoteOpsFeatureState {
     }
     pub(in crate::features) fn select_container(
         &mut self,
-        selection: nyaterm_remote_ops::docker::runtime::ContainerSelection,
+        selection: zzclawterm_remote_ops::docker::runtime::ContainerSelection,
     ) {
         self.docker.select(selection);
     }

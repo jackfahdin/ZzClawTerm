@@ -1,4 +1,4 @@
-use nyaterm_core::ai::proxy::{AiProxyMode, AiProxyProtocol, AiProxySettings};
+use zzclawterm_core::ai::proxy::{AiProxyMode, AiProxyProtocol, AiProxySettings};
 use reqwest::{ClientBuilder, NoProxy, Proxy, Url};
 
 pub(super) fn apply_proxy(
@@ -76,7 +76,7 @@ fn proxy_url(settings: &AiProxySettings) -> Result<Url, String> {
 #[cfg(test)]
 mod tests {
     use super::{apply_proxy, proxy_url};
-    use nyaterm_core::ai::proxy::{AiProxyMode, AiProxyProtocol, AiProxySettings};
+    use zzclawterm_core::ai::proxy::{AiProxyMode, AiProxyProtocol, AiProxySettings};
     use reqwest::Client;
 
     #[test]
@@ -197,7 +197,7 @@ mod tests {
                 let count = socket.read_u8().await.unwrap();
                 let mut host = vec![0; count as usize];
                 socket.read_exact(&mut host).await.unwrap();
-                assert_eq!(host, b"nyaterm-proxy-fixture.invalid");
+                assert_eq!(host, b"zzclawterm-proxy-fixture.invalid");
                 assert_eq!(socket.read_u16().await.unwrap(), 80);
                 socket
                     .write_all(&[5, 0, 0, 1, 127, 0, 0, 1, 0, 80])
@@ -218,7 +218,7 @@ mod tests {
             let request = async {
                 assert_eq!(
                     client
-                        .get("http://nyaterm-proxy-fixture.invalid/")
+                        .get("http://zzclawterm-proxy-fixture.invalid/")
                         .send()
                         .await
                         .unwrap()

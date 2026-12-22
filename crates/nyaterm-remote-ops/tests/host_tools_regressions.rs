@@ -1,9 +1,9 @@
 #![cfg(unix)]
 //! Child-local PATH fixtures exercise the public adapters without touching services.
-use nyaterm_core::SecretString;
-use nyaterm_remote_ops::host::{Elevation, HostOs, HostTarget};
-use nyaterm_remote_ops::ports::process_details;
-use nyaterm_remote_ops::services::{
+use zzclawterm_core::SecretString;
+use zzclawterm_remote_ops::host::{Elevation, HostOs, HostTarget};
+use zzclawterm_remote_ops::ports::process_details;
+use zzclawterm_remote_ops::services::{
     ServiceAction, ServiceBackend, ServiceEntry, ServiceStartup, ServiceState, fetch_logs,
     run_action,
 };

@@ -12,12 +12,12 @@ use gpui::{
     Context, Entity, IntoElement, ListAlignment, ListOffset, ListState, Render, Rgba, ScrollHandle,
     ScrollStrategy, Task, UniformListScrollHandle, Window, div, prelude::*, px,
 };
-use nyaterm_remote_ops::ascend_npu::RemoteNpuProcess;
-use nyaterm_remote_ops::gpu::RemoteGpuProcess;
-use nyaterm_remote_ops::process_control::ProcessControlCapabilities;
-use nyaterm_remote_ops::remote_process::RemoteProcess;
-use nyaterm_ui::ThemePalette;
-use nyaterm_ui::{NyaInputState, NyaNumberInputState, NyaSelectState};
+use zzclawterm_remote_ops::ascend_npu::RemoteNpuProcess;
+use zzclawterm_remote_ops::gpu::RemoteGpuProcess;
+use zzclawterm_remote_ops::process_control::ProcessControlCapabilities;
+use zzclawterm_remote_ops::remote_process::RemoteProcess;
+use zzclawterm_ui::ThemePalette;
+use zzclawterm_ui::{NyaInputState, NyaNumberInputState, NyaSelectState};
 use rust_i18n::t;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -61,7 +61,7 @@ impl RemoteMonitorKind {
 /// point.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct PanelChrome {
-    pub metrics: nyaterm_ui::sizing::UiMetrics,
+    pub metrics: zzclawterm_ui::sizing::UiMetrics,
     pub palette: ThemePalette,
     /// `shell_transparent_color(palette.surface)`.
     pub transparent_surface: Rgba,
@@ -490,7 +490,7 @@ impl Render for RemoteMonitorPanel {
                 return div()
                     .size_full()
                     .bg(chrome.transparent_surface)
-                    .child(nyaterm_ui::empty_panel(
+                    .child(zzclawterm_ui::empty_panel(
                         t!("hostTools.localWindowsUnsupported"),
                         chrome.palette,
                     ))
@@ -500,7 +500,7 @@ impl Render for RemoteMonitorPanel {
                 return div()
                     .size_full()
                     .bg(chrome.transparent_surface)
-                    .child(nyaterm_ui::empty_panel(
+                    .child(zzclawterm_ui::empty_panel(
                         t!("panel.sshCompatibilityModeUnavailable"),
                         chrome.palette,
                     ))

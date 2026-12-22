@@ -7,17 +7,17 @@
 use crate::features::NyaTermApp;
 use crate::features::terminal::terminal_surface::terminal_snapshot_absolute_range;
 use gpui::{Context, KeyDownEvent, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent};
-use nyaterm_terminal::local_mode::{
+use zzclawterm_terminal::local_mode::{
     LocalModeMotion, LocalModeViewport, local_mode_cell_boundary, local_mode_insertion_col,
     local_mode_scroll_delta, local_mode_selection, move_local_mode_cursor,
 };
-use nyaterm_terminal::selection::{TerminalBufferCellPos, TerminalSelectionMode};
+use zzclawterm_terminal::selection::{TerminalBufferCellPos, TerminalSelectionMode};
 use rust_i18n::t;
 
 /// Insertion-point column just after the last non-empty cell of a snapshot
 /// row. Used both for keyboard End/BufferEnd and for mouse clicks so the caret
 /// never lands in the blank margin past a line's content.
-fn row_content_end(row: &nyaterm_terminal::TerminalSnapshotRow) -> usize {
+fn row_content_end(row: &zzclawterm_terminal::TerminalSnapshotRow) -> usize {
     row.cells
         .iter()
         .rposition(|cell| !cell.text().is_empty())
@@ -35,7 +35,7 @@ fn row_content_end(row: &nyaterm_terminal::TerminalSnapshotRow) -> usize {
 /// (`display_offset == 0`). When scrolled into history, the newest rows are
 /// outside the snapshot, so callers keep the wider buffer bound instead —
 /// clamping there would stop PageDown from walking back toward newer output.
-fn snapshot_last_content_line(snapshot: &nyaterm_terminal::TerminalSnapshot) -> usize {
+fn snapshot_last_content_line(snapshot: &zzclawterm_terminal::TerminalSnapshot) -> usize {
     let (start, end) = terminal_snapshot_absolute_range(snapshot);
     let screen_end = end.saturating_sub(1).max(start);
     if snapshot.display_offset != 0 {
@@ -54,12 +54,12 @@ fn snapshot_last_content_line(snapshot: &nyaterm_terminal::TerminalSnapshot) -> 
 }
 
 fn local_mode_endpoint_boundary(
-    endpoint: nyaterm_terminal::selection::TerminalSelectionEndpoint,
+    endpoint: zzclawterm_terminal::selection::TerminalSelectionEndpoint,
 ) -> TerminalBufferCellPos {
     TerminalBufferCellPos::new(
         endpoint.position.line,
         endpoint.position.col.saturating_add(usize::from(
-            endpoint.side == nyaterm_terminal::selection::TerminalCellSide::Right,
+            endpoint.side == zzclawterm_terminal::selection::TerminalCellSide::Right,
         )),
     )
 }
@@ -500,7 +500,7 @@ impl NyaTermApp {
             local_mode_cell_boundary(
                 &row.cells,
                 col,
-                endpoint.side == nyaterm_terminal::selection::TerminalCellSide::Right,
+                endpoint.side == zzclawterm_terminal::selection::TerminalCellSide::Right,
             )
         });
         Some(TerminalBufferCellPos::new(line, col))
@@ -770,7 +770,7 @@ mod regression_tests {
 
     #[test]
     fn reading_mouse_selects_exact_boundaries_and_arms_then_stops_edge_scroll() {
-        let dir = TestConfigDir::new("nyaterm-reading-drag");
+        let dir = TestConfigDir::new("zzclawterm-reading-drag");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "a");
@@ -822,7 +822,7 @@ mod regression_tests {
 
     #[test]
     fn reading_wide_characters_and_cancelled_or_lost_release_preserve_copy_policy() {
-        let dir = TestConfigDir::new("nyaterm-reading-wide-cancel");
+        let dir = TestConfigDir::new("zzclawterm-reading-wide-cancel");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "a");
@@ -875,7 +875,7 @@ mod regression_tests {
 
     #[test]
     fn reading_block_selection_keeps_rectangular_range_through_cursor_refresh() {
-        let dir = TestConfigDir::new("nyaterm-reading-block");
+        let dir = TestConfigDir::new("zzclawterm-reading-block");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "a");
@@ -906,7 +906,7 @@ mod regression_tests {
             app.refresh_terminal_local_mode("a", cx);
             assert_eq!(
                 app.terminal.selection.selection.unwrap().mode,
-                nyaterm_terminal::selection::TerminalSelectionMode::Block
+                zzclawterm_terminal::selection::TerminalSelectionMode::Block
             );
             app.finish_terminal_local_mode_selection(
                 &gpui::MouseUpEvent {
@@ -923,7 +923,7 @@ mod regression_tests {
 
     #[test]
     fn reading_double_click_uses_copy_preference_and_triple_click_selects_line() {
-        let dir = TestConfigDir::new("nyaterm-reading-clicks");
+        let dir = TestConfigDir::new("zzclawterm-reading-clicks");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "a");
@@ -969,7 +969,7 @@ mod regression_tests {
     #[test]
     fn reading_tui_mouse_is_local_without_error_status_and_releases_protocol_on_exit() {
         use crate::features::terminal::terminal_runtime::TerminalMouseReportRequest;
-        let dir = TestConfigDir::new("nyaterm-reading-tui");
+        let dir = TestConfigDir::new("zzclawterm-reading-tui");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "a");
@@ -1003,14 +1003,14 @@ mod regression_tests {
 
     #[test]
     fn reading_session_rules_survive_surface_replacement_and_reconnect_but_not_close() {
-        let dir = TestConfigDir::new("nyaterm-session-rule-lifetime");
+        let dir = TestConfigDir::new("zzclawterm-session-rule-lifetime");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "a");
         app.update(&mut cx, |app, cx| {
             app.set_session_keyword_rules(
                 "a",
-                vec![nyaterm_core::KeywordHighlightRule {
+                vec![zzclawterm_core::KeywordHighlightRule {
                     id: "retained".into(),
                     ..Default::default()
                 }],
@@ -1036,7 +1036,7 @@ mod regression_tests {
     fn regression_reading_mode_blocks_composition_and_preserves_protection_on_history_reset() {
         use crate::features::test_support::session_focus_test_window;
         use gpui::EntityInputHandler as _;
-        let dir = TestConfigDir::new("nyaterm-local-mode-ime");
+        let dir = TestConfigDir::new("zzclawterm-local-mode-ime");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "a");
@@ -1071,7 +1071,7 @@ mod regression_tests {
 
     #[test]
     fn regression_session_activation_exits_previous_local_mode() {
-        let dir = TestConfigDir::new("nyaterm-review-1342-switch");
+        let dir = TestConfigDir::new("zzclawterm-review-1342-switch");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "a");
@@ -1087,7 +1087,7 @@ mod regression_tests {
 
     #[test]
     fn regression_unbound_control_key_cannot_reach_input_boundary() {
-        let dir = TestConfigDir::new("nyaterm-review-1342-control");
+        let dir = TestConfigDir::new("zzclawterm-review-1342-control");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "a");
@@ -1129,7 +1129,7 @@ mod regression_tests {
     /// after the last glyph of the final content row, not at column 0.
     #[test]
     fn entering_reader_places_caret_at_end_of_last_content_line() {
-        let dir = TestConfigDir::new("nyaterm-reading-enter-eol");
+        let dir = TestConfigDir::new("zzclawterm-reading-enter-eol");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "a");
@@ -1145,7 +1145,7 @@ mod regression_tests {
     /// are blank. Reader navigation and selection must stay within row 2.
     #[test]
     fn reading_navigation_never_enters_blank_rows_past_output() {
-        let dir = TestConfigDir::new("nyaterm-reading-blank-rows-nav");
+        let dir = TestConfigDir::new("zzclawterm-reading-blank-rows-nav");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "a");
@@ -1231,7 +1231,7 @@ mod regression_tests {
     /// content row instead of selecting the empty rows.
     #[test]
     fn reading_mouse_never_selects_blank_rows_past_output() {
-        let dir = TestConfigDir::new("nyaterm-reading-blank-rows-mouse");
+        let dir = TestConfigDir::new("zzclawterm-reading-blank-rows-mouse");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "a");
@@ -1255,7 +1255,7 @@ mod regression_tests {
 
     #[test]
     fn regression_reentering_on_another_session_releases_previous_scroll_lock() {
-        let dir = TestConfigDir::new("nyaterm-review-1342-lock");
+        let dir = TestConfigDir::new("zzclawterm-review-1342-lock");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "a");

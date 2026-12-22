@@ -1,6 +1,6 @@
-use nyaterm_core::completion::types::ShellDialect;
-use nyaterm_core::models::ssh_runtime::SshRuntimeMode;
-use nyaterm_transport::SshSessionConfig;
+use zzclawterm_core::completion::types::ShellDialect;
+use zzclawterm_core::models::ssh_runtime::SshRuntimeMode;
+use zzclawterm_transport::SshSessionConfig;
 
 use crate::features::NyaTermApp;
 use crate::models::session::{SessionLaunchConfig, StartupCommandOrigin, StartupCommandRequest};
@@ -57,7 +57,7 @@ impl NyaTermApp {
             return None;
         }
         Some(StartupCommandRequest {
-            command: nyaterm_transport::build_ssh_reconnect_cwd_command(cwd)?,
+            command: zzclawterm_transport::build_ssh_reconnect_cwd_command(cwd)?,
             delay_ms: u64::from(
                 self.settings
                     .summary()

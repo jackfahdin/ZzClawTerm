@@ -1,10 +1,10 @@
 //! Read-only change detection before constructing a remote adapter.
 
-use nyaterm_core::sync_schema::{FIXED_CLOUD_SYNC_SCOPE, SyncScope, fixed_cloud_sync_field};
-use nyaterm_core::{CloudSyncError, CloudSyncSettings, LocalCloudSyncOptions};
-use nyaterm_store::sync_v4::LocalView;
-use nyaterm_store::{StoreBlockingClient, StoreDomain};
-use nyaterm_sync::engine::{digest, prepare};
+use zzclawterm_core::sync_schema::{FIXED_CLOUD_SYNC_SCOPE, SyncScope, fixed_cloud_sync_field};
+use zzclawterm_core::{CloudSyncError, CloudSyncSettings, LocalCloudSyncOptions};
+use zzclawterm_store::sync_v4::LocalView;
+use zzclawterm_store::{StoreBlockingClient, StoreDomain};
+use zzclawterm_sync::engine::{digest, prepare};
 
 use super::{destination, invalid, legacy_destination, store_error};
 
@@ -26,18 +26,18 @@ pub(super) fn load(
                 && let Some(snapshot) = old.replica
             {
                 let mut replica =
-                    nyaterm_sync::engine::SyncReplica::load(&snapshot, view.record.writer)
-                        .map_err(|_| nyaterm_store::StorageError::CloudSyncLocalChanged)?;
+                    zzclawterm_sync::engine::SyncReplica::load(&snapshot, view.record.writer)
+                        .map_err(|_| zzclawterm_store::StorageError::CloudSyncLocalChanged)?;
                 view.record.replica = Some(
                     replica
                         .fixed_snapshot()
-                        .map_err(|_| nyaterm_store::StorageError::CloudSyncLocalChanged)?,
+                        .map_err(|_| zzclawterm_store::StorageError::CloudSyncLocalChanged)?,
                 );
                 view.record.effective = old
                     .effective
                     .into_iter()
                     .filter(|(key, _)| {
-                        nyaterm_core::sync_schema::SyncFieldId::from_key(key)
+                        zzclawterm_core::sync_schema::SyncFieldId::from_key(key)
                             .is_some_and(|field| fixed_cloud_sync_field(&field))
                     })
                     .collect();

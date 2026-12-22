@@ -9,8 +9,8 @@ use gpui::{
     AnyElement, AppContext as _, Context, FontWeight, IntoElement, KeyDownEvent, MouseButton,
     ScrollHandle, SharedString, div, prelude::*, px, rgb, rgba, svg,
 };
-use nyaterm_core::{QuickCommand, QuickCommandCategory};
-use nyaterm_ui::{
+use zzclawterm_core::{QuickCommand, QuickCommandCategory};
+use zzclawterm_ui::{
     NyaContextMenu, NyaDropdownMenu, NyaHoverCard, NyaMenuItem, NyaPopoverAlign,
     NyaPopoverPlacement, NyaScrollable, NyaSearchInput, NyaTooltip,
 };
@@ -247,7 +247,7 @@ impl NyaTermApp {
         Some(
             div()
                 .flex_none()
-                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .text_color(rgb(self.theme_palette().text_dimmed))
                 .child(text)
                 .into_any_element(),
@@ -566,7 +566,7 @@ impl NyaTermApp {
                 div()
                     .px_4()
                     .py_8()
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .text_color(rgb(palette.text_dimmed))
                     .child(t!("quickCommands.noCommandsFound"))
                     .into_any_element(),
@@ -1218,7 +1218,7 @@ enum SidebarSectionKind {
 mod tests {
     use std::collections::HashSet;
 
-    use nyaterm_core::{QuickCommand, QuickCommandCategory};
+    use zzclawterm_core::{QuickCommand, QuickCommandCategory};
 
     use super::{PINNED_VIRTUAL_CATEGORY_ID, build_sidebar_tree_projection};
     use crate::models::QuickCommandSortMode;

@@ -6,13 +6,13 @@ mod view;
 use std::time::Duration;
 
 use gpui::{AppContext as _, Context, Window};
-use nyaterm_core::activation::{
+use zzclawterm_core::activation::{
     ActivationAction, ActivationParseError, ExternalConnectionRequest, ParsedActivationRequest,
     normalize_external_host,
 };
-use nyaterm_core::models::ssh_runtime::SshRuntimeMode;
-use nyaterm_core::{ConnectionType, SavedConnection};
-use nyaterm_ui::NyaDialogWindowExt as _;
+use zzclawterm_core::models::ssh_runtime::SshRuntimeMode;
+use zzclawterm_core::{ConnectionType, SavedConnection};
+use zzclawterm_ui::NyaDialogWindowExt as _;
 
 use super::NyaTermApp;
 use super::session::{SavedConnectionStartOptions, SessionStartFocusTarget};
@@ -58,7 +58,7 @@ impl NyaTermApp {
             self.shell.set_status(message.clone());
             self.notify_background_operation(
                 "external-open-errors",
-                nyaterm_ui::notification::NyaNotificationKind::Error,
+                zzclawterm_ui::notification::NyaNotificationKind::Error,
                 message,
                 cx,
             );

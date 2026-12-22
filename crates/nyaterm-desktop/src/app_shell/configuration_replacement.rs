@@ -3,7 +3,7 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex, Weak};
 
-use nyaterm_core::{AppSettingsSummary, WorkspaceId, WorkspaceRestoreManifest, WorkspaceUiState};
+use zzclawterm_core::{AppSettingsSummary, WorkspaceId, WorkspaceRestoreManifest, WorkspaceUiState};
 
 #[derive(Clone, Default)]
 pub(crate) struct ConfigurationReplacementGate(Arc<Mutex<State>>);
@@ -187,7 +187,7 @@ impl ConfigurationReplacementLease {
 #[cfg(test)]
 mod tests {
     use super::{ConfigurationReplacementBlockReason, ConfigurationReplacementGate};
-    use nyaterm_core::{
+    use zzclawterm_core::{
         AppSettingsSummary, WorkspaceId, WorkspaceRestoreManifest, WorkspaceRestoreState,
     };
 

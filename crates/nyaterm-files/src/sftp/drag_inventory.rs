@@ -211,7 +211,7 @@ mod tests {
     use crate::sftp::{
         SftpFileEntry, SftpFileType, SftpTransferControl, compatibility_runtime, filename_tests,
     };
-    use nyaterm_transport::{SftpSettings, SshSessionConfig};
+    use zzclawterm_transport::{SftpSettings, SshSessionConfig};
     use std::{
         sync::{
             Arc,

@@ -1,6 +1,6 @@
 use super::panel::TransferPanel;
 use gpui::{Context, MouseButton, MouseDownEvent, Window, px};
-use nyaterm_file_browser_gpui::transfer_view::actions::{BrowserAction, BrowserViewHost};
+use zzclawterm_file_browser_gpui::transfer_view::actions::{BrowserAction, BrowserViewHost};
 
 impl TransferPanel {
     pub(super) fn capture_browser_mouse_down(
@@ -22,8 +22,8 @@ impl TransferPanel {
                     // Overlay scrollbars only consume left presses. Exclude their tracks
                     // before either the underlying row or the background sees the click.
                     let browser = &snapshot.browser;
-                    let width = nyaterm_ui::NyaHorizontalScrollbar::height();
-                    let tree = browser.view_mode == nyaterm_core::TransferBrowserViewMode::Tree;
+                    let width = zzclawterm_ui::NyaHorizontalScrollbar::height();
+                    let tree = browser.view_mode == zzclawterm_core::TransferBrowserViewMode::Tree;
                     let vertical = if tree {
                         &browser.tree.scroll
                     } else {
@@ -156,7 +156,7 @@ impl BrowserViewHost for TransferPanel {
     }
 }
 
-use nyaterm_file_browser_gpui::transfer_view::actions::{TransferQueueAction, TransferQueueHost};
+use zzclawterm_file_browser_gpui::transfer_view::actions::{TransferQueueAction, TransferQueueHost};
 impl TransferQueueHost for TransferPanel {
     fn dispatch_queue(
         &mut self,

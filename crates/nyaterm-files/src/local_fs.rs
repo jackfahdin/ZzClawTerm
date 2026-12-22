@@ -531,8 +531,8 @@ mod tests {
     use crate::remote_file::RemoteTextWriteResult;
     use crate::sftp::{SftpFileEntry, SftpFileType, SftpWriteTextResult};
 
-    fn temp_dir(name: &str) -> nyaterm_core::test_support::TestTempDir {
-        nyaterm_core::test_support::TestTempDir::new(&format!("nyaterm-local-fs-{name}"))
+    fn temp_dir(name: &str) -> zzclawterm_core::test_support::TestTempDir {
+        zzclawterm_core::test_support::TestTempDir::new(&format!("zzclawterm-local-fs-{name}"))
     }
 
     #[test]

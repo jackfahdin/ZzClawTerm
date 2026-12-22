@@ -1,7 +1,7 @@
 use rust_i18n::t;
 
 use gpui::{Context, IntoElement, KeyDownEvent, MouseButton, div, prelude::*, px};
-use nyaterm_ui::{NyaScrollable, NyaTabItem, NyaTabs};
+use zzclawterm_ui::{NyaScrollable, NyaTabItem, NyaTabs};
 
 use crate::features::NyaTermApp;
 use crate::models::{NavItem, PanelSide, SecurityAuthTab};

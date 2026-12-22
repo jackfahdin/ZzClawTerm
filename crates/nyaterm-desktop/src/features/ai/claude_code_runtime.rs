@@ -3,8 +3,8 @@ use super::helper_resolver::resolve_mcp_helper;
 use crate::features::mcp::McpEphemeralCredential;
 use crate::features::runtime_jobs::AiChatWorkerEvent;
 use futures::channel::mpsc::UnboundedSender;
-pub(in crate::features) use nyaterm_agent_client::claude_code::ClaudeCodeRunResult;
-use nyaterm_core::{AiChatRequest, AiSettings};
+pub(in crate::features) use zzclawterm_agent_client::claude_code::ClaudeCodeRunResult;
+use zzclawterm_core::{AiChatRequest, AiSettings};
 use std::sync::{Arc, atomic::AtomicBool};
 
 #[allow(clippy::too_many_arguments)]
@@ -23,7 +23,7 @@ pub(in crate::features) fn run_claude_code(
     }
     let environment = mcp_credential.environment();
     let mcp_helper = resolve_mcp_helper()?;
-    let result = nyaterm_agent_client::claude_code::run_claude_code(
+    let result = zzclawterm_agent_client::claude_code::run_claude_code(
         settings,
         request,
         &mut |text_delta, reasoning_delta| {

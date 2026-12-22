@@ -1,8 +1,8 @@
 use gpui::{Context, Entity, TestAppContext, px};
-use nyaterm_core::ai::harness::{AgentRunStatus, AgentToolRegistry};
-use nyaterm_core::capabilities::AgentApprovalDecision;
-use nyaterm_core::{AiMode, AiPermissionMode};
-use nyaterm_mcp_protocol::{RpcError, tool};
+use zzclawterm_core::ai::harness::{AgentRunStatus, AgentToolRegistry};
+use zzclawterm_core::capabilities::AgentApprovalDecision;
+use zzclawterm_core::{AiMode, AiPermissionMode};
+use zzclawterm_mcp_protocol::{RpcError, tool};
 use serde_json::{Value, json};
 use std::sync::Arc;
 
@@ -117,7 +117,7 @@ fn respond(
 fn approval_selection_follows_display_order_and_excludes_hidden_parameters(
     cx: &mut TestAppContext,
 ) {
-    let root = TestConfigDir::new("nyaterm-ai-approval-selection-order");
+    let root = TestConfigDir::new("zzclawterm-ai-approval-selection-order");
     let _cleanup = TestAppCleanup::new(cx);
     let (app, vcx) = compact_host(cx, root.path());
     let (view, _receiver) = vcx.update(|_, cx| {
@@ -147,7 +147,7 @@ fn approval_selection_follows_display_order_and_excludes_hidden_parameters(
 
 #[test]
 fn native_approval_stays_in_collapsed_history_and_deny_is_keyboard_accessible() {
-    let root = TestConfigDir::new("nyaterm-ai-inline-approval-keyboard");
+    let root = TestConfigDir::new("zzclawterm-ai-inline-approval-keyboard");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, vcx) = compact_host(&mut cx, root.path());
@@ -209,7 +209,7 @@ fn native_approval_stays_in_collapsed_history_and_deny_is_keyboard_accessible() 
 
 #[test]
 fn native_approval_callbacks_reject_scope_switches_cancellation_and_duplicate_clicks() {
-    let root = TestConfigDir::new("nyaterm-ai-inline-approval-lifecycle");
+    let root = TestConfigDir::new("zzclawterm-ai-inline-approval-lifecycle");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, vcx) = compact_host(&mut cx, root.path());
@@ -278,7 +278,7 @@ fn native_approval_callbacks_reject_scope_switches_cancellation_and_duplicate_cl
 
 #[test]
 fn native_approval_allow_buttons_consume_requests_and_target_close_revokes_pending_actions() {
-    let root = TestConfigDir::new("nyaterm-ai-inline-approval-allow");
+    let root = TestConfigDir::new("zzclawterm-ai-inline-approval-allow");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, vcx) = compact_host(&mut cx, root.path());
@@ -342,7 +342,7 @@ fn native_approval_allow_buttons_consume_requests_and_target_close_revokes_pendi
 
 #[test]
 fn native_approval_shows_complete_scripts_and_preserves_readers_scroll() {
-    let root = TestConfigDir::new("nyaterm-ai-inline-approval-layout");
+    let root = TestConfigDir::new("zzclawterm-ai-inline-approval-layout");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, vcx) = compact_host(&mut cx, root.path());
@@ -401,9 +401,9 @@ fn native_approval_shows_complete_scripts_and_preserves_readers_scroll() {
 
 #[test]
 fn acp_approval_card_shows_in_collapsed_history_and_replies_once() {
-    use nyaterm_agent_client::acp::permissions::AgentPermissionRequest;
-    use nyaterm_core::ai::external_agents::ExternalAgentProfile;
-    let root = TestConfigDir::new("nyaterm-acp-inline-approval");
+    use zzclawterm_agent_client::acp::permissions::AgentPermissionRequest;
+    use zzclawterm_core::ai::external_agents::ExternalAgentProfile;
+    let root = TestConfigDir::new("zzclawterm-acp-inline-approval");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let (app, vcx) = compact_host(&mut cx, root.path());

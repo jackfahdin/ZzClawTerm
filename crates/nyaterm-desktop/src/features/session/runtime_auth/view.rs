@@ -1,7 +1,7 @@
 use gpui::{AnyElement, Context, FontWeight, KeyDownEvent, SharedString, div, prelude::*, px, rgb};
-use nyaterm_transport::SshCredentialPromptReason;
-use nyaterm_transport::ssh_authentication::{SshAuthMessages, SshAuthenticationMethod};
-use nyaterm_ui::{
+use zzclawterm_transport::SshCredentialPromptReason;
+use zzclawterm_transport::ssh_authentication::{SshAuthMessages, SshAuthenticationMethod};
+use zzclawterm_ui::{
     NyaButton, NyaButtonVariant, NyaCheckbox, NyaScrollArea, NyaSelect, NyaSelectOption,
     NyaTabItem, NyaTabs,
 };

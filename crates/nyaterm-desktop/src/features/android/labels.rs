@@ -1,7 +1,7 @@
 //! Presentation-only localization for Android backend errors and status codes.
-use nyaterm_android::adb::client::DeviceStatus;
-use nyaterm_android::error::AdbError;
-use nyaterm_core::models::android::AndroidScreenValidationError;
+use zzclawterm_android::adb::client::DeviceStatus;
+use zzclawterm_android::error::AdbError;
+use zzclawterm_core::models::android::AndroidScreenValidationError;
 use rust_i18n::t;
 use std::borrow::Cow;
 
@@ -94,8 +94,8 @@ pub(in crate::features) fn adb_error_message(error: &AdbError) -> String {
     .into_owned()
 }
 
-pub(super) fn input_rejection_message(code: nyaterm_android::ipc::InputRejection) -> String {
-    use nyaterm_android::ipc::InputRejection;
+pub(super) fn input_rejection_message(code: zzclawterm_android::ipc::InputRejection) -> String {
+    use zzclawterm_android::ipc::InputRejection;
     match code {
         InputRejection::TextTooLong => t!("android.errors.inputTextTooLong"),
         InputRejection::Nul => t!("android.errors.inputNul"),
@@ -125,34 +125,34 @@ pub(in crate::features) fn fatal_message(code: &str) -> Cow<'static, str> {
 /// Preserve unrelated backends' diagnostics; Android errors never expose raw device output.
 pub(in crate::features) fn file_error_message(error: &anyhow::Error) -> String {
     for cause in error.chain() {
-        if let Some(error) = cause.downcast_ref::<nyaterm_android::mtp::Error>() {
+        if let Some(error) = cause.downcast_ref::<zzclawterm_android::mtp::Error>() {
             return match error {
-                nyaterm_android::mtp::Error::Disconnected => {
+                zzclawterm_android::mtp::Error::Disconnected => {
                     t!("android.errors.disconnected").into_owned()
                 }
-                nyaterm_android::mtp::Error::Cancelled => {
+                zzclawterm_android::mtp::Error::Cancelled => {
                     t!("android.errors.cancelled").into_owned()
                 }
-                nyaterm_android::mtp::Error::Protocol => t!("android.errors.protocol").into_owned(),
-                nyaterm_android::mtp::Error::Backend(code) => mtp_error_message(*code),
+                zzclawterm_android::mtp::Error::Protocol => t!("android.errors.protocol").into_owned(),
+                zzclawterm_android::mtp::Error::Backend(code) => mtp_error_message(*code),
             };
         }
-        if let Some(code) = cause.downcast_ref::<nyaterm_android::mtp::ErrorCode>() {
+        if let Some(code) = cause.downcast_ref::<zzclawterm_android::mtp::ErrorCode>() {
             return mtp_error_message(*code);
         }
     }
 
     if let Some(error) = error
         .chain()
-        .find_map(|cause| cause.downcast_ref::<nyaterm_files::ftp::FtpError>())
+        .find_map(|cause| cause.downcast_ref::<zzclawterm_files::ftp::FtpError>())
     {
         return crate::features::ftp::labels::error_message(error);
     }
 
     if let Some(error) = error.chain().find_map(|cause| {
-        cause.downcast_ref::<nyaterm_files::file_browser::FileTransferEntryError>()
+        cause.downcast_ref::<zzclawterm_files::file_browser::FileTransferEntryError>()
     }) {
-        use nyaterm_files::file_browser::FileTransferEntryError;
+        use zzclawterm_files::file_browser::FileTransferEntryError;
         return match error {
             FileTransferEntryError::Unavailable => t!("fileExplorer.transferSourceUnavailable"),
             FileTransferEntryError::UnsupportedBackend => {
@@ -181,9 +181,9 @@ pub(in crate::features) fn file_error_message(error: &anyhow::Error) -> String {
     }
     if let Some(error) = error
         .chain()
-        .find_map(|cause| cause.downcast_ref::<nyaterm_files::adb::AdbFileValidationError>())
+        .find_map(|cause| cause.downcast_ref::<zzclawterm_files::adb::AdbFileValidationError>())
     {
-        use nyaterm_files::adb::AdbFileValidationError;
+        use zzclawterm_files::adb::AdbFileValidationError;
         return match error {
             AdbFileValidationError::InvalidPath => t!("android.errors.invalidFilePath"),
             AdbFileValidationError::InvalidPathToken => t!("android.errors.invalidPathToken"),
@@ -191,8 +191,8 @@ pub(in crate::features) fn file_error_message(error: &anyhow::Error) -> String {
         }
         .into_owned();
     }
-    if let Some(error) = error.downcast_ref::<nyaterm_files::adb::AdbFilePolicyError>() {
-        use nyaterm_files::adb::AdbFilePolicyError;
+    if let Some(error) = error.downcast_ref::<zzclawterm_files::adb::AdbFilePolicyError>() {
+        use zzclawterm_files::adb::AdbFilePolicyError;
         return match error {
             AdbFilePolicyError::AttributesUnavailable => t!("android.errors.fileAttributes"),
             AdbFilePolicyError::PermissionsUnavailable => t!("android.errors.filePermissions"),
@@ -209,22 +209,22 @@ pub(in crate::features) fn file_error_message(error: &anyhow::Error) -> String {
         return adb_error_message(error);
     }
     if error
-        .downcast_ref::<nyaterm_files::adb::AdbFileError>()
+        .downcast_ref::<zzclawterm_files::adb::AdbFileError>()
         .is_some()
     {
         return t!("android.errors.fileOperationFailed").into_owned();
     }
     if error
-        .downcast_ref::<nyaterm_transport::SessionError>()
-        .is_some_and(|error| matches!(error, nyaterm_transport::SessionError::Adb(_)))
+        .downcast_ref::<zzclawterm_transport::SessionError>()
+        .is_some_and(|error| matches!(error, zzclawterm_transport::SessionError::Adb(_)))
     {
         return t!("android.errors.operationFailed").into_owned();
     }
     error.to_string()
 }
 
-fn mtp_error_message(code: nyaterm_android::mtp::ErrorCode) -> String {
-    use nyaterm_android::mtp::ErrorCode;
+fn mtp_error_message(code: zzclawterm_android::mtp::ErrorCode) -> String {
+    use zzclawterm_android::mtp::ErrorCode;
     match code {
         ErrorCode::DeviceUnavailable => t!("android.mtpUnavailable"),
         ErrorCode::NotFound => t!("fileExplorer.transferSourceUnavailable"),
@@ -241,36 +241,36 @@ fn mtp_error_message(code: nyaterm_android::mtp::ErrorCode) -> String {
 /// Classify failures without formatting the error chain, which can contain user data.
 pub(in crate::features) fn file_error_code(error: &anyhow::Error) -> &'static str {
     for cause in error.chain() {
-        if let Some(error) = cause.downcast_ref::<nyaterm_android::mtp::Error>() {
+        if let Some(error) = cause.downcast_ref::<zzclawterm_android::mtp::Error>() {
             return match error {
-                nyaterm_android::mtp::Error::Cancelled => "Cancelled",
-                nyaterm_android::mtp::Error::Disconnected => "Disconnected",
-                nyaterm_android::mtp::Error::Protocol => "Protocol",
-                nyaterm_android::mtp::Error::Backend(_) => "MtpOperationFailed",
+                zzclawterm_android::mtp::Error::Cancelled => "Cancelled",
+                zzclawterm_android::mtp::Error::Disconnected => "Disconnected",
+                zzclawterm_android::mtp::Error::Protocol => "Protocol",
+                zzclawterm_android::mtp::Error::Backend(_) => "MtpOperationFailed",
             };
         }
     }
 
     if let Some(error) = error
         .chain()
-        .find_map(|cause| cause.downcast_ref::<nyaterm_files::ftp::FtpError>())
+        .find_map(|cause| cause.downcast_ref::<zzclawterm_files::ftp::FtpError>())
     {
-        return if *error == nyaterm_files::ftp::FtpError::Cancelled {
+        return if *error == zzclawterm_files::ftp::FtpError::Cancelled {
             "Cancelled"
         } else {
             error.code()
         };
     }
 
-    use nyaterm_files::adb::AdbFileValidationError;
+    use zzclawterm_files::adb::AdbFileValidationError;
     // anyhow contexts support typed downcasts through Error, but the standard
     // source chain only exposes the wrapper and its underlying cause.
-    if let Some(error) = error.downcast_ref::<nyaterm_files::adb::AdbFilePolicyError>() {
+    if let Some(error) = error.downcast_ref::<zzclawterm_files::adb::AdbFilePolicyError>() {
         return error.code();
     }
     for cause in error.chain() {
         if let Some(error) =
-            cause.downcast_ref::<nyaterm_files::file_browser::FileTransferEntryError>()
+            cause.downcast_ref::<zzclawterm_files::file_browser::FileTransferEntryError>()
         {
             return error.code();
         }
@@ -303,7 +303,7 @@ pub(in crate::features) fn file_error_code(error: &anyhow::Error) -> &'static st
     }
     if error
         .chain()
-        .any(|cause| cause.to_string() == nyaterm_files::sftp::SFTP_TRANSFER_CANCELLED)
+        .any(|cause| cause.to_string() == zzclawterm_files::sftp::SFTP_TRANSFER_CANCELLED)
     {
         "Cancelled"
     } else {
@@ -322,7 +322,7 @@ fn io_error_code(error: &std::io::Error) -> &'static str {
 
 pub(in crate::features) fn log_file_error(
     operation: &'static str,
-    backend: nyaterm_files::file_browser::FileBrowserBackendKind,
+    backend: zzclawterm_files::file_browser::FileBrowserBackendKind,
     request_id: &str,
     error: &anyhow::Error,
 ) {
@@ -333,7 +333,7 @@ pub(in crate::features) fn log_file_error(
 }
 
 pub(in crate::features) fn session_start_error_message(
-    error: nyaterm_transport::SessionError,
+    error: zzclawterm_transport::SessionError,
 ) -> String {
     let error = anyhow::Error::new(error);
     error
@@ -361,7 +361,7 @@ pub(in crate::features) fn shell_event_message(code: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::{adb_error_message, fatal_message, file_error_message, shell_event_message};
-    use nyaterm_android::error::AdbError;
+    use zzclawterm_android::error::AdbError;
 
     #[test]
     fn android_errors_translate_machine_codes_without_exposing_backend_details() {
@@ -403,23 +403,23 @@ mod tests {
         }
         assert!(shell_event_message("AndroidShellExit:42").contains("42"));
         let error =
-            anyhow::Error::new(AdbError::Unauthorized).context(nyaterm_files::adb::AdbFileError);
+            anyhow::Error::new(AdbError::Unauthorized).context(zzclawterm_files::adb::AdbFileError);
         assert_eq!(
             file_error_message(&error),
             adb_error_message(&AdbError::Unauthorized)
         );
-        let unrelated = anyhow::Error::new(nyaterm_transport::SessionError::NotFound(
+        let unrelated = anyhow::Error::new(zzclawterm_transport::SessionError::NotFound(
             "other backend".into(),
         ));
         assert_eq!(file_error_message(&unrelated), unrelated.to_string());
         assert_eq!(
-            super::session_start_error_message(nyaterm_transport::SessionError::Adb(
+            super::session_start_error_message(zzclawterm_transport::SessionError::Adb(
                 anyhow::Error::new(AdbError::Unauthorized)
             )),
             adb_error_message(&AdbError::Unauthorized)
         );
         let unknown =
-            anyhow::anyhow!("sensitive backend context").context(nyaterm_files::adb::AdbFileError);
+            anyhow::anyhow!("sensitive backend context").context(zzclawterm_files::adb::AdbFileError);
         assert!(!file_error_message(&unknown).contains("sensitive"));
         assert_eq!(
             file_error_message(&anyhow::anyhow!("other backend")),
@@ -428,7 +428,7 @@ mod tests {
     }
     #[test]
     fn typed_file_validation_errors_have_translations_in_all_six_locales() {
-        use nyaterm_files::adb::{AdbFileError, AdbFileValidationError};
+        use zzclawterm_files::adb::{AdbFileError, AdbFileValidationError};
         for (error, key) in [
             (
                 AdbFileValidationError::InvalidPath,
@@ -459,7 +459,7 @@ mod tests {
 
     #[test]
     fn file_policy_failures_have_specific_translations_and_stable_codes() {
-        use nyaterm_files::adb::{AdbFileError, AdbFilePolicyError};
+        use zzclawterm_files::adb::{AdbFileError, AdbFilePolicyError};
         for (policy, key) in [
             (
                 AdbFilePolicyError::AttributesUnavailable,
@@ -518,17 +518,17 @@ mod tests {
             .with_writer(move || sink.clone())
             .finish();
         tracing::subscriber::with_default(subscriber, || {
-            let error = anyhow::Error::new(nyaterm_files::adb::AdbFileValidationError::InvalidPath)
+            let error = anyhow::Error::new(zzclawterm_files::adb::AdbFileValidationError::InvalidPath)
                 .context("sensitive path, device and output");
             super::log_file_error(
                 "list-directory",
-                nyaterm_files::file_browser::FileBrowserBackendKind::Adb,
+                zzclawterm_files::file_browser::FileBrowserBackendKind::Adb,
                 "request-1",
                 &error,
             );
             super::log_file_error(
                 "list-directory",
-                nyaterm_files::file_browser::FileBrowserBackendKind::Adb,
+                zzclawterm_files::file_browser::FileBrowserBackendKind::Adb,
                 "request-cancelled",
                 &anyhow::Error::new(AdbError::Cancelled),
             );

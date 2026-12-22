@@ -1,7 +1,7 @@
 use gpui::{App, ClickEvent, IntoElement, SharedString, Window, div, prelude::*, px, rgb};
 
 use crate::features::view_widgets::mono_icon;
-use nyaterm_ui::icons::IconDef;
+use zzclawterm_ui::icons::IconDef;
 
 pub(super) fn clamp_menu_position(
     x: f32,
@@ -47,7 +47,7 @@ pub(super) fn terminal_ctx_item_with_icon(
         .items_center()
         .justify_between()
         .gap_3()
-        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
         .text_color(rgb(palette.text))
         .cursor_pointer()
         .hover(|this| this.bg(rgb(palette.hover)))
@@ -56,7 +56,7 @@ pub(super) fn terminal_ctx_item_with_icon(
     if let Some(shortcut) = shortcut {
         row = row.child(
             div()
-                .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                 .text_color(rgb(palette.text_dimmed))
                 .child(shortcut),
         );
@@ -99,7 +99,7 @@ pub(super) fn urlencoding_minimal(input: &str) -> String {
 }
 
 pub(super) fn available_translation_providers(
-    settings: &nyaterm_core::TranslationSettings,
+    settings: &zzclawterm_core::TranslationSettings,
 ) -> Vec<(String, String)> {
     let mut providers = vec![
         ("google".to_string(), "Google".to_string()),

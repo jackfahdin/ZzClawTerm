@@ -1,5 +1,5 @@
 use crate::features::transfers::file_operations::FileOperationEndpoint;
-use nyaterm_files::sftp::SftpTransferControl;
+use zzclawterm_files::sftp::SftpTransferControl;
 use std::collections::HashMap;
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::Duration;
@@ -88,7 +88,7 @@ mod tests {
     use super::{Admission, Permit};
     use crate::features::transfers::file_operations::FileOperationEndpoint;
     use crate::thread_owner::spawn_joinable;
-    use nyaterm_files::sftp::SftpTransferControl;
+    use zzclawterm_files::sftp::SftpTransferControl;
     use std::sync::{Arc, mpsc};
     use std::time::{Duration, Instant};
 

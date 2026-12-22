@@ -1,7 +1,7 @@
 //! Generic ACP agents own their tools. This is launch hygiene, not a sandbox.
 use std::process::Command;
 
-use nyaterm_core::ai::external_agents::ExternalAgentProfile;
+use zzclawterm_core::ai::external_agents::ExternalAgentProfile;
 
 use crate::acp::AgentError;
 
@@ -41,7 +41,7 @@ pub(super) fn configure(
 #[cfg(test)]
 mod tests {
     use crate::acp::policy;
-    use nyaterm_core::ai::external_agents::{AgentEnvironmentVariable, ExternalAgentProfile};
+    use zzclawterm_core::ai::external_agents::{AgentEnvironmentVariable, ExternalAgentProfile};
     use std::process::Command;
 
     #[test]

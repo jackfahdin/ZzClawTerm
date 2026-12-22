@@ -2,7 +2,7 @@ use crate::features::formatting::format_ai_message_time;
 use crate::features::mcp::activity::model::{ActivityOutcome, ActivityTarget, PAGE_SIZE};
 use crate::features::pages::settings::panel::SettingsPanel;
 use gpui::{Context, IntoElement, div, prelude::*, px, rgb};
-use nyaterm_ui::{NyaButton, NyaScrollable, NyaSelectOption};
+use zzclawterm_ui::{NyaButton, NyaScrollable, NyaSelectOption};
 use rust_i18n::t;
 
 fn target_label(target: &ActivityTarget) -> String {
@@ -131,7 +131,7 @@ impl SettingsPanel {
         body = body
             .child(
                 div()
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .text_color(rgb(palette.text_muted))
                     .child(t!("ai.mcp.activity.description")),
             )
@@ -213,7 +213,7 @@ impl SettingsPanel {
                     .rounded_md()
                     .child(
                         div()
-                            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                             .child(format!(
                                 "{} · {}",
                                 row.client.as_deref().unwrap_or("—"),
@@ -222,7 +222,7 @@ impl SettingsPanel {
                     )
                     .child(
                         div()
-                            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                             .child(format!(
                                 "{} · {}",
                                 row.tool.as_deref().unwrap_or("—"),
@@ -231,7 +231,7 @@ impl SettingsPanel {
                     )
                     .child(
                         div()
-                            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                             .text_color(rgb(result_color))
                             .child(format!(
                                 "{} · {} · {}",

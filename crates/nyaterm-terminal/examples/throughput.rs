@@ -1,7 +1,7 @@
 #[cfg(feature = "benchmark")]
 mod throughput_matrix;
 
-use nyaterm_terminal::TerminalScreen;
+use zzclawterm_terminal::TerminalScreen;
 use std::time::{Duration, Instant};
 
 fn plain(n: usize) -> Vec<u8> {
@@ -99,7 +99,7 @@ fn run_scroll_snapshot(
     );
 }
 
-fn snapshot_window(snapshot: &nyaterm_terminal::TerminalSnapshot) -> (usize, usize) {
+fn snapshot_window(snapshot: &zzclawterm_terminal::TerminalSnapshot) -> (usize, usize) {
     let end = snapshot.total_rows.saturating_sub(snapshot.display_offset);
     (end.saturating_sub(snapshot.row_count()), end)
 }
@@ -126,7 +126,7 @@ fn run_retained_row_coverage(
 
     let mut new_rows = BTreeMap::new();
     let mut old_rows = BTreeMap::new();
-    let seed = |rows: &mut BTreeMap<usize, ()>, snapshot: &nyaterm_terminal::TerminalSnapshot| {
+    let seed = |rows: &mut BTreeMap<usize, ()>, snapshot: &zzclawterm_terminal::TerminalSnapshot| {
         let (start, end) = snapshot_window(snapshot);
         for abs_row in start..end {
             rows.insert(abs_row, ());

@@ -88,8 +88,8 @@ impl AppRuntime {
         compatibility: bool,
     ) -> (&'static str, &'static str) {
         match (flavor, compatibility) {
-            (AppFlavor::Stable, true) => (".nyaterm-compat", "nyaterm-compat"),
-            (AppFlavor::Preview, true) => (".nyaterm-compat-preview", "nyaterm-compat-preview"),
+            (AppFlavor::Stable, true) => (".zzclawterm-compat", "zzclawterm-compat"),
+            (AppFlavor::Preview, true) => (".zzclawterm-compat-preview", "zzclawterm-compat-preview"),
             (_, false) => (flavor.config_directory_name(), flavor.desktop_id()),
         }
     }
@@ -248,7 +248,7 @@ impl AppRuntime {
     }
 
     fn portable_from_directory(exe_dir: &Path) -> Option<Self> {
-        let marker = exe_dir.join("nyaterm-portable");
+        let marker = exe_dir.join("zzclawterm-portable");
         if !marker.exists() {
             return None;
         }
@@ -315,14 +315,14 @@ mod tests {
             AppFlavor::Preview,
             false,
         );
-        assert_eq!(stable.config_dir(), home.join(".nyaterm"));
-        assert_eq!(preview.config_dir(), home.join(".nyaterm-preview"));
-        assert_eq!(stable.cache_dir(), Path::new("cache/nyaterm"));
-        assert_eq!(preview.cache_dir(), Path::new("cache/nyaterm-preview"));
+        assert_eq!(stable.config_dir(), home.join(".zzclawterm"));
+        assert_eq!(preview.config_dir(), home.join(".zzclawterm-preview"));
+        assert_eq!(stable.cache_dir(), Path::new("cache/zzclawterm"));
+        assert_eq!(preview.cache_dir(), Path::new("cache/zzclawterm-preview"));
         assert_ne!(stable.data_dir(), preview.data_dir());
         assert_ne!(stable.log_dir(), preview.log_dir());
-        assert_eq!(stable.crash_dir(), home.join(".nyaterm/crashes"));
-        assert_eq!(preview.crash_dir(), home.join(".nyaterm-preview/crashes"));
+        assert_eq!(stable.crash_dir(), home.join(".zzclawterm/crashes"));
+        assert_eq!(preview.crash_dir(), home.join(".zzclawterm-preview/crashes"));
         assert_ne!(
             stable.config_dir().join(".instance/owner.lock"),
             preview.config_dir().join(".instance/owner.lock")
@@ -334,7 +334,7 @@ mod tests {
 
     #[test]
     fn compatibility_packages_isolate_data_cache_and_instance_locks_without_migrating_data() {
-        let directory = crate::test_support::TestTempDir::new("nyaterm-compat-runtime");
+        let directory = crate::test_support::TestTempDir::new("zzclawterm-compat-runtime");
         let home = directory.path();
         let cache_root = home.join("cache-root");
         let mut paths = std::collections::HashSet::new();
@@ -347,8 +347,8 @@ mod tests {
                 let compat = AppRuntime::installed_for_package(home, cache, flavor, true);
                 let standard_cache = AppRuntime::installed_for_package(home, cache, flavor, false);
                 let expected = match flavor {
-                    AppFlavor::Stable => ".nyaterm-compat",
-                    AppFlavor::Preview => ".nyaterm-compat-preview",
+                    AppFlavor::Stable => ".zzclawterm-compat",
+                    AppFlavor::Preview => ".zzclawterm-compat-preview",
                 };
                 assert_eq!(compat.config_dir(), home.join(expected));
                 assert_ne!(compat.config_dir(), standard.config_dir());
@@ -376,9 +376,9 @@ mod tests {
     #[test]
     fn installed_discovery_path_uses_the_compiled_package_namespace() {
         let expected = if option_env!("NYATERM_LINUX_COMPAT") == Some("glibc231") {
-            [".nyaterm-compat", ".nyaterm-compat-preview"]
+            [".zzclawterm-compat", ".zzclawterm-compat-preview"]
         } else {
-            [".nyaterm", ".nyaterm-preview"]
+            [".zzclawterm", ".zzclawterm-preview"]
         };
         for (flavor, name) in [AppFlavor::Stable, AppFlavor::Preview]
             .into_iter()
@@ -395,10 +395,10 @@ mod tests {
 
     #[test]
     fn portable_runtime_remains_directory_local() {
-        let directory = crate::test_support::TestTempDir::new("nyaterm-runtime");
+        let directory = crate::test_support::TestTempDir::new("zzclawterm-runtime");
         std::fs::create_dir_all(directory.path()).unwrap();
         assert!(AppRuntime::portable_from_directory(&directory).is_none());
-        std::fs::write(directory.join("nyaterm-portable"), b"").unwrap();
+        std::fs::write(directory.join("zzclawterm-portable"), b"").unwrap();
         let runtime = AppRuntime::portable_from_directory(&directory).unwrap();
         assert_eq!(runtime.mode(), RuntimeMode::Portable);
         assert_eq!(runtime.config_dir(), directory.join("data/config"));
@@ -414,7 +414,7 @@ mod tests {
 
     #[test]
     fn a_selected_data_directory_keeps_local_state_in_the_installation_directory() {
-        let directory = crate::test_support::TestTempDir::new("nyaterm-custom-data");
+        let directory = crate::test_support::TestTempDir::new("zzclawterm-custom-data");
         let home = directory.path().join("home");
         let custom = directory.path().join("synced");
         std::fs::create_dir_all(&custom).unwrap();
@@ -424,9 +424,9 @@ mod tests {
         assert_eq!(runtime.data_dir(), custom);
         assert!(runtime.data_dir_custom());
         assert_eq!(runtime.config_dir(), custom);
-        assert_eq!(runtime.log_dir(), home.join(".nyaterm/logs"));
-        assert_eq!(runtime.crash_dir(), home.join(".nyaterm/crashes"));
-        assert_eq!(runtime.instance_dir(), home.join(".nyaterm/.instance"));
+        assert_eq!(runtime.log_dir(), home.join(".zzclawterm/logs"));
+        assert_eq!(runtime.crash_dir(), home.join(".zzclawterm/crashes"));
+        assert_eq!(runtime.instance_dir(), home.join(".zzclawterm/.instance"));
         assert!(!runtime.instance_dir().starts_with(&custom));
     }
 
@@ -437,16 +437,16 @@ mod tests {
         assert!(!runtime.data_dir_custom());
         assert_eq!(
             runtime.instance_dir(),
-            Path::new("home/.nyaterm").join(".instance")
+            Path::new("home/.zzclawterm").join(".instance")
         );
-        assert_eq!(runtime.log_dir(), Path::new("home/.nyaterm/logs"));
+        assert_eq!(runtime.log_dir(), Path::new("home/.zzclawterm/logs"));
     }
 
     #[test]
     fn an_unavailable_crash_directory_does_not_block_runtime_preparation() {
-        let directory = crate::test_support::TestTempDir::new("nyaterm-runtime-crashes");
+        let directory = crate::test_support::TestTempDir::new("zzclawterm-runtime-crashes");
         std::fs::create_dir_all(directory.path()).unwrap();
-        std::fs::write(directory.join("nyaterm-portable"), b"").unwrap();
+        std::fs::write(directory.join("zzclawterm-portable"), b"").unwrap();
         let runtime = AppRuntime::portable_from_directory(&directory).unwrap();
         std::fs::create_dir_all(runtime.data_dir()).unwrap();
         std::fs::write(runtime.crash_dir(), b"blocked").unwrap();

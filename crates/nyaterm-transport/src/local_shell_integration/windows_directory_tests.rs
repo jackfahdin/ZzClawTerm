@@ -2,7 +2,7 @@
 
 use std::time::{Duration, Instant};
 
-use nyaterm_terminal::TerminalCore;
+use zzclawterm_terminal::TerminalCore;
 
 use crate::directory_command::{DirectoryShell, build_directory_change_command};
 use crate::session::ManagedSession;

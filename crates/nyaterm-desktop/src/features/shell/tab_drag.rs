@@ -44,11 +44,11 @@ impl NyaTermApp {
                 payload,
                 group
                     .clone()
-                    .map(|leaf_id| nyaterm_core::MoveTabPlacement::TerminalLeaf {
+                    .map(|leaf_id| zzclawterm_core::MoveTabPlacement::TerminalLeaf {
                         leaf_id,
                         edge: None,
                     })
-                    .unwrap_or(nyaterm_core::MoveTabPlacement::Append),
+                    .unwrap_or(zzclawterm_core::MoveTabPlacement::Append),
                 cx,
             );
         }

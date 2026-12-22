@@ -5,8 +5,8 @@ use super::frame_search::{TerminalFrameSearchKey, TerminalFrameSearchPurpose};
 use super::frame_worker::TerminalFrameSession;
 use super::{TerminalSelection, TerminalSelectionTextError};
 use futures::channel::oneshot;
-use nyaterm_core::ActionLinksMatcherSettings;
-use nyaterm_recording::pipeline::ExecutionRecordingEvent;
+use zzclawterm_core::ActionLinksMatcherSettings;
+use zzclawterm_recording::pipeline::ExecutionRecordingEvent;
 use std::collections::{HashSet, VecDeque};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Condvar, Mutex};
@@ -14,7 +14,7 @@ use std::sync::{Arc, Condvar, Mutex};
 #[derive(Clone, Copy)]
 pub(super) struct TerminalFrameScrollTarget {
     pub(super) offset: usize,
-    pub(super) history: Option<nyaterm_terminal::TerminalHistoryState>,
+    pub(super) history: Option<zzclawterm_terminal::TerminalHistoryState>,
 }
 
 #[derive(Debug)]
@@ -22,17 +22,17 @@ pub(super) enum TerminalFrameCommand {
     AttachOutputStream {
         session_id: String,
         stream: super::output_stream::OutputStreamProducer,
-        ready: oneshot::Sender<Result<u64, nyaterm_core::automation::stream::StreamEndReason>>,
+        ready: oneshot::Sender<Result<u64, zzclawterm_core::automation::stream::StreamEndReason>>,
     },
     DiscardOutputStream {
         session_id: String,
-        stream_id: nyaterm_core::automation::stream::StreamId,
-        cursor: oneshot::Sender<Result<u64, nyaterm_core::automation::stream::StreamEndReason>>,
+        stream_id: zzclawterm_core::automation::stream::StreamId,
+        cursor: oneshot::Sender<Result<u64, zzclawterm_core::automation::stream::StreamEndReason>>,
     },
     DetachOutputStream {
         session_id: String,
-        stream_id: nyaterm_core::automation::stream::StreamId,
-        reason: nyaterm_core::automation::stream::StreamEndReason,
+        stream_id: zzclawterm_core::automation::stream::StreamId,
+        reason: zzclawterm_core::automation::stream::StreamEndReason,
     },
     ObserveOutput {
         session_id: String,
@@ -42,19 +42,19 @@ pub(super) enum TerminalFrameCommand {
     },
     LocalProgress {
         session_id: String,
-        command: Box<nyaterm_terminal::local_progress::LocalProgressCommand>,
+        command: Box<zzclawterm_terminal::local_progress::LocalProgressCommand>,
     },
     MoshFrame {
         session_id: String,
-        frame: nyaterm_transport::mosh::MoshFrame,
+        frame: zzclawterm_transport::mosh::MoshFrame,
         scrollback_limit: usize,
     },
     SetColorPalette {
-        palette: nyaterm_terminal::colors::TerminalColorPalette,
+        palette: zzclawterm_terminal::colors::TerminalColorPalette,
     },
     SetCollapsedCommands {
         session_id: String,
-        ids: std::collections::BTreeSet<nyaterm_terminal::command_blocks::CommandBlockId>,
+        ids: std::collections::BTreeSet<zzclawterm_terminal::command_blocks::CommandBlockId>,
     },
     SetLogicalLineSnapshots {
         enabled: bool,
@@ -78,13 +78,13 @@ pub(super) enum TerminalFrameCommand {
 
     NavigateCommand {
         session_id: String,
-        action: nyaterm_terminal::command_navigation::CommandNavigationAction,
+        action: zzclawterm_terminal::command_navigation::CommandNavigationAction,
         offset: usize,
-        source_history: nyaterm_terminal::TerminalHistoryState,
+        source_history: zzclawterm_terminal::TerminalHistoryState,
     },
     CommandInput {
         session_id: String,
-        fallback: Option<nyaterm_terminal::command_navigation::CommandSubmissionEvidence>,
+        fallback: Option<zzclawterm_terminal::command_navigation::CommandSubmissionEvidence>,
         input_activity: bool,
     },
     EnsureSession {
@@ -139,7 +139,7 @@ pub(super) enum TerminalFrameCommand {
     RequestSnapshot {
         session_id: String,
         offset: usize,
-        source_history: Option<nyaterm_terminal::TerminalHistoryState>,
+        source_history: Option<zzclawterm_terminal::TerminalHistoryState>,
         action_links_enabled: bool,
         action_link_matchers: ActionLinksMatcherSettings,
         priority: bool,
@@ -176,13 +176,13 @@ pub(super) enum TerminalFrameCommand {
 pub struct TerminalSelectionTextResult {
     pub text: Option<String>,
     pub selection: TerminalSelection,
-    pub history: nyaterm_terminal::TerminalHistoryState,
+    pub history: zzclawterm_terminal::TerminalHistoryState,
 }
 
 #[derive(Debug)]
 pub(super) struct TerminalSelectionTextRequest {
     pub(super) selection: TerminalSelection,
-    pub(super) history: nyaterm_terminal::TerminalHistoryState,
+    pub(super) history: zzclawterm_terminal::TerminalHistoryState,
 }
 
 #[derive(Debug)]
@@ -366,14 +366,14 @@ pub(super) fn push_terminal_frame_command(
             session_id,
             command,
         } => {
-            if let nyaterm_terminal::local_progress::LocalProgressCommand::Update { id, .. } =
+            if let zzclawterm_terminal::local_progress::LocalProgressCommand::Update { id, .. } =
                 command.as_ref()
                 && let Some(TerminalFrameCommand::LocalProgress {
                     session_id: previous_session,
                     command: previous,
                 }) = commands.back_mut()
                 && previous_session == &session_id
-                && matches!(previous.as_ref(), nyaterm_terminal::local_progress::LocalProgressCommand::Update { id: previous_id, .. } if previous_id == id)
+                && matches!(previous.as_ref(), zzclawterm_terminal::local_progress::LocalProgressCommand::Update { id: previous_id, .. } if previous_id == id)
             {
                 *previous = command;
                 return;

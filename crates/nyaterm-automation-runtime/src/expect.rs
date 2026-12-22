@@ -1,6 +1,6 @@
 //! Bounded stream matching. Successful waits consume through the match; timeouts consume nothing.
 
-use nyaterm_core::automation::stream::{OutputStreamEvent, StreamEndReason, StreamId};
+use zzclawterm_core::automation::stream::{OutputStreamEvent, StreamEndReason, StreamId};
 use regex::{Regex, RegexBuilder};
 
 use crate::host::{AutomationError, ErrorKind};

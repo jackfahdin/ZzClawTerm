@@ -8,7 +8,7 @@ use gpui::{
     },
     px, rgb, rgba, svg,
 };
-use nyaterm_ui::{NyaPopover, NyaScrollable};
+use zzclawterm_ui::{NyaPopover, NyaScrollable};
 
 use crate::features::NyaTermApp;
 use crate::models::{ConnectionEditorField, ConnectionEditorSelect};
@@ -114,7 +114,7 @@ fn serial_baud_picker(
                 } else {
                     rgb(palette.input)
                 })
-                .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                 .cursor_pointer()
                 .hover(|this| this.bg(rgb(palette.hover)))
                 .child(preset)
@@ -214,7 +214,7 @@ fn serial_baud_picker(
                         .when(!valid, |this| {
                             this.child(
                                 div()
-                                    .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                                    .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                                     .text_color(rgb(palette.danger))
                                     .child(t!(
                                         "dialog.baudRateInvalid",
@@ -229,7 +229,7 @@ fn serial_baud_picker(
                                     "connection-editor-apply-custom-baud".to_string()
                                 })
                                 .child(
-                                    nyaterm_ui::NyaButton::new(
+                                    zzclawterm_ui::NyaButton::new(
                                         "connection-editor-apply-custom-baud",
                                         t!("dialog.applyCustomBaudRate"),
                                     )
@@ -351,7 +351,7 @@ fn serial_settings(
             |this| {
                 this.child(
                     div()
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .text_color(rgb(palette.text_muted))
                         .child(t!("dialog.askAtConnectHint")),
                 )

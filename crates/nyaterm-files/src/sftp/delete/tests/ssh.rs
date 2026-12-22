@@ -1,6 +1,6 @@
 use super::{Files, Peer, files};
 use crate::sftp::SftpService;
-use nyaterm_transport::{SshHostKey, SshHostKeyDecision, SshHostKeyVerifier, SshSessionConfig};
+use zzclawterm_transport::{SshHostKey, SshHostKeyDecision, SshHostKeyVerifier, SshSessionConfig};
 use russh::keys::ssh_key::private::{Ed25519Keypair, KeypairData};
 use russh::server::{Auth, ChannelOpenHandle, Msg, Session};
 use russh::{Channel, ChannelId};
@@ -191,7 +191,7 @@ async fn delete_with_server(
             let terminal_config = config.clone();
             let mut retained_handle = None;
             let service = if multiplexed {
-                let handle = nyaterm_transport::open_ssh_multiplex_handle(config.clone()).unwrap();
+                let handle = zzclawterm_transport::open_ssh_multiplex_handle(config.clone()).unwrap();
                 retained_handle = Some(handle.clone());
                 SftpService::with_multiplex(config, handle).unwrap()
             } else {
@@ -200,8 +200,8 @@ async fn delete_with_server(
             if exec_status.is_none()
                 && let Some(handle) = retained_handle.as_ref()
             {
-                let manager = nyaterm_transport::SessionManager::with_ssh_services(
-                    nyaterm_transport::ssh_services::SshSessionServices {
+                let manager = zzclawterm_transport::SessionManager::with_ssh_services(
+                    zzclawterm_transport::ssh_services::SshSessionServices {
                         file_session_probe: Some(Arc::new(crate::session_probe::SftpSessionProbe)),
                     },
                 );
@@ -212,7 +212,7 @@ async fn delete_with_server(
                     .unwrap();
                 assert_eq!(
                     handle.shell_availability(),
-                    nyaterm_transport::connection_attempt::ShellAvailability::Unavailable
+                    zzclawterm_transport::connection_attempt::ShellAvailability::Unavailable
                 );
                 manager.close(&terminal.id).unwrap();
             }
@@ -220,9 +220,9 @@ async fn delete_with_server(
             if exec_status.is_none() {
                 assert_eq!(
                     attempt.shell_availability(),
-                    nyaterm_transport::connection_attempt::ShellAvailability::Unavailable
+                    zzclawterm_transport::connection_attempt::ShellAvailability::Unavailable
                 );
-                let error = nyaterm_transport::ssh_execution::run_ssh_command(
+                let error = zzclawterm_transport::ssh_execution::run_ssh_command(
                     retry_config,
                     None,
                     b"id".to_vec(),
@@ -231,12 +231,12 @@ async fn delete_with_server(
                 .unwrap_err();
                 assert!(
                     error
-                        .downcast_ref::<nyaterm_transport::connection_attempt::ShellUnavailable>()
+                        .downcast_ref::<zzclawterm_transport::connection_attempt::ShellUnavailable>()
                         .is_some()
                 );
                 if let Some(handle) = retained_handle {
-                    let manager = nyaterm_transport::SessionManager::with_ssh_services(
-                        nyaterm_transport::ssh_services::SshSessionServices {
+                    let manager = zzclawterm_transport::SessionManager::with_ssh_services(
+                        zzclawterm_transport::ssh_services::SshSessionServices {
                             file_session_probe: Some(Arc::new(
                                 crate::session_probe::SftpSessionProbe,
                             )),
@@ -259,9 +259,9 @@ async fn delete_with_server(
                     manager.close(&terminal.id).unwrap();
                 }
                 assert_eq!(
-                    nyaterm_transport::connection_attempt::ConnectionAttempt::default()
+                    zzclawterm_transport::connection_attempt::ConnectionAttempt::default()
                         .shell_availability(),
-                    nyaterm_transport::connection_attempt::ShellAvailability::Unknown
+                    zzclawterm_transport::connection_attempt::ShellAvailability::Unknown
                 );
             }
         }),
@@ -361,7 +361,7 @@ async fn runtime_mode_server(
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn runtime_modes_send_only_the_expected_server_requests_and_release_sessions() {
-    use nyaterm_core::models::ssh_runtime::SshRuntimeMode;
+    use zzclawterm_core::models::ssh_runtime::SshRuntimeMode;
     for enabled in [false, true] {
         for (mode, shell, sftp, expected, ready) in [
             (
@@ -395,13 +395,13 @@ async fn runtime_modes_send_only_the_expected_server_requests_and_release_sessio
                 Duration::from_secs(15),
                 tokio::task::spawn_blocking(move || {
                     let handle =
-                        nyaterm_transport::open_ssh_multiplex_handle(config.clone()).unwrap();
+                        zzclawterm_transport::open_ssh_multiplex_handle(config.clone()).unwrap();
                     // A multiplexed copy has its own cancellation attempt while
                     // receiving its own established-mode confirmation.
                     config.bind_attempt(Default::default());
                     let observed_config = config.clone();
-                    let manager = nyaterm_transport::SessionManager::with_ssh_services(
-                        nyaterm_transport::ssh_services::SshSessionServices {
+                    let manager = zzclawterm_transport::SessionManager::with_ssh_services(
+                        zzclawterm_transport::ssh_services::SshSessionServices {
                             file_session_probe: Some(Arc::new(
                                 crate::session_probe::SftpSessionProbe,
                             )),
@@ -414,7 +414,7 @@ async fn runtime_modes_send_only_the_expected_server_requests_and_release_sessio
                             assert!(manager.write(&session.id, b"never execute\r").is_err());
                             assert_eq!(
                                 handle.shell_availability(),
-                                nyaterm_transport::connection_attempt::ShellAvailability::Unknown
+                                zzclawterm_transport::connection_attempt::ShellAvailability::Unknown
                             );
                         }
                         if mode == SshRuntimeMode::Standard {
@@ -422,7 +422,7 @@ async fn runtime_modes_send_only_the_expected_server_requests_and_release_sessio
                             let deadline = std::time::Instant::now() + Duration::from_secs(3);
                             loop {
                                 if manager.drain_events(64).unwrap().events.iter().any(|event| matches!(event,
-                                    nyaterm_transport::SessionEvent::SshRuntimeModeConfirmed { mode: SshRuntimeMode::Sftp, .. })) {
+                                    zzclawterm_transport::SessionEvent::SshRuntimeModeConfirmed { mode: SshRuntimeMode::Sftp, .. })) {
                                     break;
                                 }
                                 assert!(std::time::Instant::now() < deadline, "SFTP mode was not confirmed");
@@ -446,11 +446,11 @@ async fn runtime_modes_send_only_the_expected_server_requests_and_release_sessio
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn file_only_disconnect_emits_exit_and_disabled_or_cancelled_attempts_do_not_open_channels() {
-    use nyaterm_core::models::ssh_runtime::SshRuntimeMode;
+    use zzclawterm_core::models::ssh_runtime::SshRuntimeMode;
     let (mut config, _, server_handle, server) = runtime_mode_server(true, true).await;
     config.runtime_mode = SshRuntimeMode::Sftp;
-    let manager = Arc::new(nyaterm_transport::SessionManager::with_ssh_services(
-        nyaterm_transport::ssh_services::SshSessionServices {
+    let manager = Arc::new(zzclawterm_transport::SessionManager::with_ssh_services(
+        zzclawterm_transport::ssh_services::SshSessionServices {
             file_session_probe: Some(Arc::new(crate::session_probe::SftpSessionProbe)),
         },
     ));
@@ -470,7 +470,7 @@ async fn file_only_disconnect_emits_exit_and_disabled_or_cancelled_attempts_do_n
         .unwrap();
     tokio::time::timeout(Duration::from_secs(5), async {
         loop {
-            if let Some(nyaterm_transport::SessionEvent::Exited { session_id, .. }) =
+            if let Some(zzclawterm_transport::SessionEvent::Exited { session_id, .. }) =
                 manager.try_recv_event().unwrap()
             {
                 assert_eq!(session_id, session.id);
@@ -498,8 +498,8 @@ async fn file_only_disconnect_emits_exit_and_disabled_or_cancelled_attempts_do_n
             Duration::from_secs(5),
             tokio::task::spawn_blocking(move || {
                 assert!(
-                    nyaterm_transport::SessionManager::with_ssh_services(
-                        nyaterm_transport::ssh_services::SshSessionServices {
+                    zzclawterm_transport::SessionManager::with_ssh_services(
+                        zzclawterm_transport::ssh_services::SshSessionServices {
                             file_session_probe: Some(Arc::new(
                                 crate::session_probe::SftpSessionProbe
                             ))

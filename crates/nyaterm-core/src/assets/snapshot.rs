@@ -1,6 +1,6 @@
 //! Transport-neutral inputs for monitoring-derived asset patches.
 //!
-//! `nyaterm-core` must not depend on `nyaterm-transport`, so the desktop layer
+//! `zzclawterm-core` must not depend on `zzclawterm-transport`, so the desktop layer
 //! flattens `RemoteStats`, `RemoteGpuOverview`, and `RemoteNpuOverview` into
 //! these small structs before calling the pure mapping functions in
 //! [`super::monitoring`]. The field selection matches exactly what the Tauri

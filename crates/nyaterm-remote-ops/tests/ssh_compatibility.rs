@@ -1,9 +1,9 @@
-use nyaterm_remote_ops::ascend_npu::RemoteNpuService;
-use nyaterm_remote_ops::docker::DockerService;
-use nyaterm_remote_ops::gpu::RemoteGpuService;
-use nyaterm_remote_ops::remote_process::SshProcessService;
-use nyaterm_remote_ops::stats::{RemoteStatsSampler, RemoteStatsService};
-use nyaterm_transport::{
+use zzclawterm_remote_ops::ascend_npu::RemoteNpuService;
+use zzclawterm_remote_ops::docker::DockerService;
+use zzclawterm_remote_ops::gpu::RemoteGpuService;
+use zzclawterm_remote_ops::remote_process::SshProcessService;
+use zzclawterm_remote_ops::stats::{RemoteStatsSampler, RemoteStatsService};
+use zzclawterm_transport::{
     SshHostKey, SshHostKeyDecision, SshHostKeyVerifier, SshMultiplexHandle,
     SshResourceProbesDisabled, SshSessionConfig, open_ssh_multiplex_handle,
 };
@@ -20,53 +20,53 @@ fn blocked<T: std::fmt::Debug>(result: anyhow::Result<T>) {
 }
 
 fn check_blocked_services(config: SshSessionConfig, multiplex: Option<SshMultiplexHandle>) {
-    let target = nyaterm_remote_ops::host::HostTarget::Ssh {
+    let target = zzclawterm_remote_ops::host::HostTarget::Ssh {
         config: config.clone(),
         multiplex: multiplex.clone(),
     };
     let os = target.os_hint();
-    let entry = nyaterm_remote_ops::services::ServiceEntry {
+    let entry = zzclawterm_remote_ops::services::ServiceEntry {
         name: "fixture.service".into(),
         description: String::new(),
-        state: nyaterm_remote_ops::services::ServiceState::Running,
+        state: zzclawterm_remote_ops::services::ServiceState::Running,
         detail: String::new(),
-        startup: nyaterm_remote_ops::services::ServiceStartup::Enabled,
+        startup: zzclawterm_remote_ops::services::ServiceStartup::Enabled,
         pid: Some(42),
         scope: "system".into(),
     };
-    blocked(nyaterm_remote_ops::ports::list_ports(
+    blocked(zzclawterm_remote_ops::ports::list_ports(
         &target,
         os,
         Default::default(),
     ));
-    blocked(nyaterm_remote_ops::ports::process_details(
+    blocked(zzclawterm_remote_ops::ports::process_details(
         &target,
         os,
         42,
         Default::default(),
     ));
-    blocked(nyaterm_remote_ops::services::list_services(
+    blocked(zzclawterm_remote_ops::services::list_services(
         &target,
         os,
         Default::default(),
     ));
-    blocked(nyaterm_remote_ops::services::run_action(
+    blocked(zzclawterm_remote_ops::services::run_action(
         &target,
         os,
-        nyaterm_remote_ops::services::ServiceBackend::Systemd,
+        zzclawterm_remote_ops::services::ServiceBackend::Systemd,
         &entry,
-        nyaterm_remote_ops::services::ServiceAction::Stop,
+        zzclawterm_remote_ops::services::ServiceAction::Stop,
         Default::default(),
     ));
-    blocked(nyaterm_remote_ops::services::fetch_logs(
+    blocked(zzclawterm_remote_ops::services::fetch_logs(
         &target,
         os,
-        nyaterm_remote_ops::services::ServiceBackend::Systemd,
+        zzclawterm_remote_ops::services::ServiceBackend::Systemd,
         &entry,
         10,
         Default::default(),
     ));
-    blocked(nyaterm_remote_ops::host::signal_pid(
+    blocked(zzclawterm_remote_ops::host::signal_pid(
         &target,
         os,
         42,
@@ -114,7 +114,7 @@ fn ssh_compatibility_returns_before_the_generic_ssh_executor_checks_shell_availa
     let config = SshSessionConfig {
         allow_short_rsa_host_keys: false,
         ssh_compatibility_mode: true,
-        runtime_mode: nyaterm_core::models::ssh_runtime::SshRuntimeMode::Sftp,
+        runtime_mode: zzclawterm_core::models::ssh_runtime::SshRuntimeMode::Sftp,
         ..Default::default()
     };
     check_blocked_services(config, None);

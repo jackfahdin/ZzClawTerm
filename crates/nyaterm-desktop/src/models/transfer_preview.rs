@@ -8,9 +8,9 @@
 //! than shown.
 
 use gpui::RenderImage;
-use nyaterm_core::PreviewCategory;
-use nyaterm_files::remote_file::RemoteTextGeneration;
-use nyaterm_preview::delimited::PreviewDelimited;
+use zzclawterm_core::PreviewCategory;
+use zzclawterm_files::remote_file::RemoteTextGeneration;
+use zzclawterm_preview::delimited::PreviewDelimited;
 use std::collections::HashMap;
 use std::sync::Arc;
 
@@ -300,7 +300,7 @@ pub(crate) struct TransferPreviewState {
 impl TransferPreviewState {
     pub(crate) fn tab_id_for_remote_path(
         session_id: Option<&str>,
-        remote_path: &nyaterm_files::sftp::RemoteFilePath,
+        remote_path: &zzclawterm_files::sftp::RemoteFilePath,
     ) -> String {
         format!(
             "{}\n{}",
@@ -309,8 +309,8 @@ impl TransferPreviewState {
         )
     }
 
-    pub(crate) fn remote_file_path(&self) -> nyaterm_files::sftp::RemoteFilePath {
-        nyaterm_files::sftp::RemoteFilePath {
+    pub(crate) fn remote_file_path(&self) -> zzclawterm_files::sftp::RemoteFilePath {
+        zzclawterm_files::sftp::RemoteFilePath {
             mtp_object: None,
             display_path: self.remote_path.clone(),
             raw_path_token: self.raw_path_token.clone(),
@@ -413,9 +413,9 @@ mod tests {
     use super::{
         PreviewContent, PreviewViewport, TransferPreviewState, TransferPreviewWorkspaceState,
     };
-    use nyaterm_core::PreviewCategory;
-    use nyaterm_files::remote_file::RemoteTextGeneration;
-    use nyaterm_files::sftp::RemoteFilePath;
+    use zzclawterm_core::PreviewCategory;
+    use zzclawterm_files::remote_file::RemoteTextGeneration;
+    use zzclawterm_files::sftp::RemoteFilePath;
 
     fn preview_tab(session_id: &str, remote_path: &str) -> TransferPreviewState {
         TransferPreviewState {

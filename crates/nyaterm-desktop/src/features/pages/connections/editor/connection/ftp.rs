@@ -8,7 +8,7 @@ use gpui::{
 };
 
 use crate::features::{NyaTermApp, connections::ConnectionEditorToggle};
-use nyaterm_ui::NyaRadioGroup;
+use zzclawterm_ui::NyaRadioGroup;
 
 use super::super::super::list::{
     ConnectionEditorRenderContext, connection_editor_select, editor_field, editor_stepper_field,

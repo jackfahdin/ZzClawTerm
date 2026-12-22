@@ -387,7 +387,7 @@ async fn initialize_caches_a_complete_shell_snapshot() {
 #[tokio::test]
 async fn initialize_preserves_an_inherited_fallback_when_shell_fails() {
     let missing_shell = PathBuf::from(format!(
-        "nyaterm-missing-shell-{}.exe",
+        "zzclawterm-missing-shell-{}.exe",
         uuid::Uuid::new_v4().simple()
     ));
     let cache = ShellEnvironmentCache::with_shell_path_for_test(missing_shell);
@@ -664,7 +664,7 @@ fn missing_or_blank_comspec_falls_back_to_cmd_exe() {
 #[tokio::test]
 async fn windows_shell_loader_falls_back_to_cmd_after_spawn_failure() {
     let missing_shell = PathBuf::from(format!(
-        "nyaterm-missing-shell-{}.exe",
+        "zzclawterm-missing-shell-{}.exe",
         uuid::Uuid::new_v4().simple()
     ));
     let cmd = PathBuf::from("cmd.exe");
@@ -935,12 +935,12 @@ async fn shell_loader_reads_a_requested_exported_value() {
 #[cfg(unix)]
 #[tokio::test]
 async fn shell_loader_reads_a_custom_exported_value() {
-    let root = nyaterm_core::test_support::TestTempDir::new("nyaterm-shell-environment");
+    let root = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-shell-environment");
     fs::create_dir(&root).expect("create shell test directory");
     let shell = root.join("shell");
     fs::write(
             &shell,
-            "#!/bin/sh\nexport NYATERM_TEST_CUSTOM_AGENT=/tmp/nyaterm-agent.sock\nexec /bin/sh \"$@\"\n",
+            "#!/bin/sh\nexport NYATERM_TEST_CUSTOM_AGENT=/tmp/zzclawterm-agent.sock\nexec /bin/sh \"$@\"\n",
         )
         .expect("write shell test wrapper");
     let mut permissions = fs::metadata(&shell)
@@ -955,13 +955,13 @@ async fn shell_loader_reads_a_custom_exported_value() {
         .expect("load custom exported value")
         .expect("custom exported value is present");
 
-    assert_eq!(value.as_str(), "/tmp/nyaterm-agent.sock");
+    assert_eq!(value.as_str(), "/tmp/zzclawterm-agent.sock");
 }
 
 #[cfg(unix)]
 #[tokio::test]
 async fn targeted_shell_lookup_preserves_empty_and_unset_values() {
-    let root = nyaterm_core::test_support::TestTempDir::new("nyaterm-targeted-shell-values");
+    let root = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-targeted-shell-values");
     fs::create_dir(&root).expect("create targeted shell test directory");
     let shell = root.join("shell");
     fs::write(
@@ -999,7 +999,7 @@ async fn targeted_shell_lookup_preserves_empty_and_unset_values() {
 #[cfg(unix)]
 #[tokio::test]
 async fn initialize_reads_the_complete_custom_shell_environment() {
-    let root = nyaterm_core::test_support::TestTempDir::new("nyaterm-complete-shell-environment");
+    let root = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-complete-shell-environment");
     fs::create_dir(&root).expect("create complete shell test directory");
     let shell = root.join("shell");
     fs::write(
@@ -1046,7 +1046,7 @@ async fn initialize_reads_the_complete_custom_shell_environment() {
 #[cfg(unix)]
 #[tokio::test]
 async fn resolve_refreshes_the_complete_snapshot_once_for_a_new_variable() {
-    let root = nyaterm_core::test_support::TestTempDir::new("nyaterm-refresh-shell-environment");
+    let root = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-refresh-shell-environment");
     fs::create_dir(&root).expect("create refresh shell test directory");
     let state_file = root.join("loaded");
     let shell = root.join("shell");
@@ -1081,7 +1081,7 @@ async fn resolve_refreshes_the_complete_snapshot_once_for_a_new_variable() {
 #[cfg(unix)]
 #[tokio::test]
 async fn cancelled_auto_refresh_does_not_leave_the_cache_stuck() {
-    let root = nyaterm_core::test_support::TestTempDir::new("nyaterm-cancelled-refresh");
+    let root = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-cancelled-refresh");
     fs::create_dir(&root).expect("create cancelled refresh test directory");
     let state_file = root.join("loaded");
     let slow_file = root.join("slow");

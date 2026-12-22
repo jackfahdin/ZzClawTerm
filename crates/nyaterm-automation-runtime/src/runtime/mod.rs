@@ -16,7 +16,7 @@ use crate::host::{
     AutomationError, ErrorKind, Host, HostRequest, HostResponse, RunEvent, RunStatus, SharedHost,
 };
 use crate::syntax::Program;
-use nyaterm_core::automation::SessionHandle;
+use zzclawterm_core::automation::SessionHandle;
 
 pub use control::RunControl;
 use value::Memory;
@@ -150,7 +150,7 @@ pub fn start_with_control(
         permit: permit.clone(),
     });
     let result = std::thread::Builder::new()
-        .name("nyaterm-automation".into())
+        .name("zzclawterm-automation".into())
         .spawn(move || {
             let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                 run_blocking(program, host.clone(), options, worker_control)

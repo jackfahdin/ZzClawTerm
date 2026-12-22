@@ -7,12 +7,12 @@ repository's self-hosted Ubuntu 22.04 runners:
 
 | Job | Required runner labels |
 | --- | --- |
-| Preflight | `self-hosted`, `Linux`, `X64`, `nyaterm-x64` |
-| Linux rest tests (`linux-x64`) | `self-hosted`, `Linux`, `X64`, `nyaterm-x64` |
-| Linux desktop tests (`linux-desktop`) | `self-hosted`, `Linux`, `ARM64`, `nyaterm-arm64` |
-| Linux x64 | `self-hosted`, `Linux`, `X64`, `nyaterm-x64` |
-| Linux x64 glibc 2.31 | `self-hosted`, `Linux`, `X64`, `nyaterm-x64` |
-| Linux ARM64 | `self-hosted`, `Linux`, `ARM64`, `nyaterm-arm64` |
+| Preflight | `self-hosted`, `Linux`, `X64`, `zzclawterm-x64` |
+| Linux rest tests (`linux-x64`) | `self-hosted`, `Linux`, `X64`, `zzclawterm-x64` |
+| Linux desktop tests (`linux-desktop`) | `self-hosted`, `Linux`, `ARM64`, `zzclawterm-arm64` |
+| Linux x64 | `self-hosted`, `Linux`, `X64`, `zzclawterm-x64` |
+| Linux x64 glibc 2.31 | `self-hosted`, `Linux`, `X64`, `zzclawterm-x64` |
+| Linux ARM64 | `self-hosted`, `Linux`, `ARM64`, `zzclawterm-arm64` |
 
 Both runners must be available to this repository and have Git, curl, tar,
 gzip, unzip and passwordless sudo for the existing apt dependency installer.
@@ -50,9 +50,9 @@ available; there is no automatic hosted-runner fallback.
 Ordinary release builds disable cross-crate LTO (`lto = false`) and use
 optimization level 3 and symbol stripping for the application and MCP on all
 desktop platforms. Codegen units default to
-one, with a package override of 16 for `nyaterm-app` to allow parallel code
+one, with a package override of 16 for `zzclawterm-app` to allow parallel code
 generation. Its dependencies and MCP retain the default of one.
-The `nyaterm-i18n` optimization-level override remains in place for the known
+The `zzclawterm-i18n` optimization-level override remains in place for the known
 macOS x64 compiler issue. Linux Focal builds inherit the same release profile.
 Development builds and separately released native components are unaffected.
 Build time, peak memory and binary size with this profile still require
@@ -66,7 +66,7 @@ diagnostic build, override the release profile before building:
 
 ```sh
 CARGO_PROFILE_RELEASE_STRIP=none CARGO_PROFILE_RELEASE_DEBUG=2 \
-  cargo build --release --locked -p nyaterm-app --bin nyaterm
+  cargo build --release --locked -p zzclawterm-app --bin zzclawterm
 ```
 
 In PowerShell, set `$env:CARGO_PROFILE_RELEASE_STRIP = 'none'` and
@@ -190,7 +190,7 @@ The application's product version retains the full Cargo SemVer string.
 
 Other version values have separate meanings and remain unchanged:
 
-- `nyaterm-otp`, `nyaterm-plugin-api`, and plugin guest packages have independent
+- `zzclawterm-otp`, `zzclawterm-plugin-api`, and plugin guest packages have independent
   package versions.
 - Plugin `host_version` constraints record the minimum compatible host release;
   example manifests, documentation, and compatibility fixtures retain that floor.
@@ -257,14 +257,14 @@ DMG from Releases, retaining the same stable/preview identity and existing user
 data. Include this manual upgrade requirement in the next release notes.
 
 The corrected updater and packager share
-`crates/nyaterm-core/src/packaging/macos-bundle.json`. Only the main executable
+`crates/zzclawterm-core/src/packaging/macos-bundle.json`. Only the main executable
 and MCP are required; missing required binaries produce a package error with
 the missing path. Release and snapshot jobs validate their actual `.app.tar.gz`
 through the Rust bundle validator before upload. To repeat this check locally:
 
 ```sh
 NYATERM_TEST_MACOS_ARCHIVE="$PWD/dist/NyaTerm_2.1.0_macos_arm64.app.tar.gz" \
-  cargo test -p nyaterm-updater --lib --locked macos_release_archive_validation -- --ignored
+  cargo test -p zzclawterm-updater --lib --locked macos_release_archive_validation -- --ignored
 ```
 
 The test extracts into an isolated temporary directory and does not execute
@@ -283,7 +283,7 @@ program file set, including helpers and `conpty/`. Preserve the existing `data/`
 directory; do not replace it with the ZIP's empty data directory.
 
 Portable packaging and update validation share
-`crates/nyaterm-core/src/packaging/windows-portable.json`. Change this contract
+`crates/zzclawterm-core/src/packaging/windows-portable.json`. Change this contract
 when adding a packaged component. Release and snapshot jobs test their actual
 ZIPs through the Rust extraction and replacement code before uploading them.
 To repeat this check locally in PowerShell:
@@ -291,7 +291,7 @@ To repeat this check locally in PowerShell:
 ```powershell
 $env:NYATERM_TEST_PORTABLE_ARCHIVE = (Resolve-Path 'dist/NyaTerm_2.0.1_windows_x64_portable.zip').Path
 $env:NYATERM_TEST_PORTABLE_ARCH = 'x86_64' # 'aarch64' for the ARM64 ZIP
-cargo test -p nyaterm-updater --lib --locked portable_release_archive_round_trip -- --ignored
+cargo test -p zzclawterm-updater --lib --locked portable_release_archive_round_trip -- --ignored
 ```
 
 The test operates on isolated temporary directories and does not run the ZIP's
@@ -321,8 +321,8 @@ spinning up separate Windows/macOS desktop runners. New release packages wait
 for every job in the full six-job matrix to pass; verified candidate recovery
 retains its existing provenance and signature gates.
 Linux tests use Ubuntu 22.04. Pull requests stay on hosted x64 runners; version
-tags and self-hosted rehearsals run rest tests on `nyaterm-x64` and desktop tests
-natively on `nyaterm-arm64`, allowing both suites to run on separate machines.
+tags and self-hosted rehearsals run rest tests on `zzclawterm-x64` and desktop tests
+natively on `zzclawterm-arm64`, allowing both suites to run on separate machines.
 Each test job allows 90 minutes, with separate caches and reports per matrix label.
 
 `python scripts/ci/test_rust.py --suite full` is the local and CI test entry point.
@@ -386,10 +386,10 @@ previews. Each channel retains its manual retry input; no package rebuild is
 needed when just one distributor fails. Gitee's `upload_small_assets=false`
 remains false on manual runs.
 
-`Publish Nix update` dispatches `update.yml` on `nyakang/nix-nyaterm`'s `main`
+`Publish Nix update` dispatches `update.yml` on `nyakang/nix-zzclawterm`'s `main`
 branch after a stable publication. Configure the source repository secret
 `NIX_UPDATE_TOKEN` with a fine-grained token granting **Actions: write** on
-`nyakang/nix-nyaterm`; the source repository's `GITHUB_TOKEN` cannot dispatch
+`nyakang/nix-zzclawterm`; the source repository's `GITHUB_TOKEN` cannot dispatch
 workflows in another repository. For retries, run `Publish Nix update` manually
 with the published version. The downstream updater selects the latest stable
 release in its supported major line, builds both Linux architectures and opens

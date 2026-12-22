@@ -2,12 +2,12 @@ use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
 use gpui::{AnyElement, Context, IntoElement, Subscription, div, prelude::*, px, rgb};
-use nyaterm_core::AiMessageRole;
-use nyaterm_ui::notification::{NyaNotificationKind, NyaNotificationWindowExt as _};
-use nyaterm_ui::text::{
+use zzclawterm_core::AiMessageRole;
+use zzclawterm_ui::notification::{NyaNotificationKind, NyaNotificationWindowExt as _};
+use zzclawterm_ui::text::{
     NyaSelectableCode, NyaTextFormat, NyaTextScope, NyaTextState, NyaTextStyle,
 };
-use nyaterm_ui::{NyaContextMenu, NyaIconButton, NyaMarkdown, NyaMenuItem, NyaSelectableText};
+use zzclawterm_ui::{NyaContextMenu, NyaIconButton, NyaMarkdown, NyaMenuItem, NyaSelectableText};
 use rust_i18n::t;
 
 use super::components::ai_command_target_label;
@@ -365,7 +365,7 @@ impl AiPanel {
             owner,
             "script",
             false,
-            (!expanded).then_some(nyaterm_ai_gpui::tool_call::COMMAND_PREVIEW_LINES),
+            (!expanded).then_some(zzclawterm_ai_gpui::tool_call::COMMAND_PREVIEW_LINES),
             cx,
         )
     }
@@ -416,8 +416,8 @@ impl AiPanel {
                         .when_some(lang, |element, lang| {
                             element.child(
                                 div()
-                                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
-                                    .line_height(nyaterm_ui::typography::UI_COMPACT_LINE)
+                                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
+                                    .line_height(zzclawterm_ui::typography::UI_COMPACT_LINE)
                                     .text_color(rgb(palette.text_muted))
                                     .child(lang),
                             )
@@ -468,8 +468,8 @@ impl AiPanel {
             .w_full()
             .when(answer, |element| {
                 element
-                    .text_size(nyaterm_ui::typography::UI_BODY_REMS)
-                    .line_height(nyaterm_ui::typography::UI_READING_LINE)
+                    .text_size(zzclawterm_ui::typography::UI_BODY_REMS)
+                    .line_height(zzclawterm_ui::typography::UI_READING_LINE)
             })
             .child(content);
         let panel = cx.weak_entity();

@@ -280,7 +280,7 @@ impl DecodeWorkerPool {
         for worker_index in 0..DECODE_WORKER_COUNT {
             let receiver = Arc::clone(&receiver);
             thread::Builder::new()
-                .name(format!("nyaterm-image-decode-{worker_index}"))
+                .name(format!("zzclawterm-image-decode-{worker_index}"))
                 .spawn(move || {
                     loop {
                         let job = receiver
@@ -512,7 +512,7 @@ fn cached_render_image_poll(placement_id: u64, content_id: u64) -> CachedRenderI
 #[cfg(test)]
 mod tests {
     use gpui::RenderImage;
-    use nyaterm_terminal::TerminalScreen;
+    use zzclawterm_terminal::TerminalScreen;
 
     use super::{
         CachedRenderImage, DecodeCache, MAX_DECODE_CACHE_ENTRIES, MAX_DECODED_IMAGE_BYTES,

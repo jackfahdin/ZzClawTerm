@@ -3,7 +3,7 @@
 
 use std::time::{Duration, Instant};
 
-use nyaterm_core::plugins::native::NativeLaunch;
+use zzclawterm_core::plugins::native::NativeLaunch;
 
 use crate::probe::{ProbeError, check_attempt, verify_trust};
 use crate::protocol::{

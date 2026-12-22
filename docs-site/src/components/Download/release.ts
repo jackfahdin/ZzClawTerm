@@ -24,7 +24,7 @@ export type LatestRelease = {
 
 export type Remote<T> = {status: 'loading'} | {status: 'failed'} | {status: 'ready'; data: T};
 
-export const releasesUrl = 'https://github.com/nyakang/nyaterm/releases';
+export const releasesUrl = 'https://github.com/nyakang/zzclawterm/releases';
 export const latestReleaseUrl = `${releasesUrl}/latest`;
 
 export const packageKeys: PackageKey[] = [
@@ -40,7 +40,7 @@ export const packageKeys: PackageKey[] = [
   'linux-aarch64',
 ];
 
-const downloadOrigin = 'https://downloads.nyaterm.app';
+const downloadOrigin = 'https://downloads.zzclawterm.app';
 
 // downloads.json is intentionally separate from latest.json. The latter remains a
 // signed Tauri updater bridge for installed pre-GPUI releases.

@@ -12,7 +12,7 @@ use crate::features::shell::event_pump::helpers::{
 use crate::features::{NyaTermApp, formatting::short_id};
 use crate::models::recording::ExecutionRecordingEvent;
 use gpui::Context;
-use nyaterm_transport::SessionEvent;
+use zzclawterm_transport::SessionEvent;
 use std::time::{Duration, Instant};
 
 #[derive(Clone, Copy)]
@@ -380,7 +380,7 @@ impl NyaTermApp {
                             self.commands.take_completion_confirmed(&session_id);
                             let sensitive = self.commands.take_completion_sensitive(&session_id)
                                 || self.recording_input_is_sensitive(&session_id);
-                            if !nyaterm_core::completion::privacy::command_may_be_learned(
+                            if !zzclawterm_core::completion::privacy::command_may_be_learned(
                                 &command, sensitive,
                             ) {
                                 continue;
@@ -429,7 +429,7 @@ impl NyaTermApp {
                             && metadata.confirm_ssh_runtime_mode(mode)
                         {
                             let startup = metadata.pending_ssh_startup_command.take();
-                            if mode == nyaterm_core::models::ssh_runtime::SshRuntimeMode::Sftp {
+                            if mode == zzclawterm_core::models::ssh_runtime::SshRuntimeMode::Sftp {
                                 self.terminal.cancel_pending_automatic_input(&session_id);
                                 self.ensure_sftp_session_view(&session_id, cx);
                             } else if let Some(startup) = startup {
@@ -476,7 +476,7 @@ impl NyaTermApp {
                             if !matches!(
                                 kind,
                                 SessionNoticeKind::Transport(
-                                    nyaterm_transport::session_notice::SessionNotice::MoshNetwork { .. } | nyaterm_transport::session_notice::SessionNotice::EtNetwork { .. }
+                                    zzclawterm_transport::session_notice::SessionNotice::MoshNetwork { .. } | zzclawterm_transport::session_notice::SessionNotice::EtNetwork { .. }
                                 )
                             ) {
                                 self.terminal.submit_system_recording(
@@ -642,7 +642,7 @@ impl NyaTermApp {
         self.stop_macros_for_session(&session_id, cx);
         self.fail_scripts_for_session(
             &session_id,
-            nyaterm_automation_runtime::host::ErrorKind::OutputLost,
+            zzclawterm_automation_runtime::host::ErrorKind::OutputLost,
             "Terminal output was lost",
             cx,
         );
@@ -677,7 +677,7 @@ impl NyaTermApp {
     ) -> bool {
         self.fail_scripts_for_session(
             &session_id,
-            nyaterm_automation_runtime::host::ErrorKind::Disconnected,
+            zzclawterm_automation_runtime::host::ErrorKind::Disconnected,
             "The script session disconnected",
             cx,
         );
@@ -746,7 +746,7 @@ impl NyaTermApp {
     ) -> bool {
         self.fail_scripts_for_session(
             &session_id,
-            nyaterm_automation_runtime::host::ErrorKind::Host,
+            zzclawterm_automation_runtime::host::ErrorKind::Host,
             "The script session failed",
             cx,
         );
@@ -784,7 +784,7 @@ impl NyaTermApp {
         } else {
             self.notify_background_operation(
                 "session-error",
-                nyaterm_ui::notification::NyaNotificationKind::Error,
+                zzclawterm_ui::notification::NyaNotificationKind::Error,
                 session_notice_text(&SessionNoticeKind::Error(message)).1,
                 cx,
             );
@@ -965,9 +965,9 @@ impl NyaTermApp {
                 self.finish_terminal_execution(
                     session_id,
                     &id,
-                    Ok(nyaterm_mcp_protocol::TerminalExecuteResult {
+                    Ok(zzclawterm_mcp_protocol::TerminalExecuteResult {
                         job_id: None,
-                        output: nyaterm_terminal::recording_sanitizer::RecordingSanitizer::default(
+                        output: zzclawterm_terminal::recording_sanitizer::RecordingSanitizer::default(
                         )
                         .feed(&captured.output),
                         exit_code: captured.exit_code,
@@ -1101,7 +1101,7 @@ mod terminal_error_detection_tests {
     use super::{ascii_word_present, terminal_output_has_error_keyword};
     use crate::features::test_support::app_with_visible_local_session;
     use gpui::{AppContext as _, TestAppContext};
-    use nyaterm_core::test_support::TestTempDir;
+    use zzclawterm_core::test_support::TestTempDir;
 
     #[test]
     fn detects_common_terminal_error_phrases() {
@@ -1119,7 +1119,7 @@ mod terminal_error_detection_tests {
 
     #[test]
     fn disabled_detection_does_not_create_an_error_banner() {
-        let root = TestTempDir::new("nyaterm-terminal-error-detection-disabled");
+        let root = TestTempDir::new("zzclawterm-terminal-error-detection-disabled");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "session");
@@ -1139,13 +1139,13 @@ mod close_tests {
     use crate::features::shell::event_pump::helpers::SessionEventDrainTimings;
     use crate::features::test_support::app_with_visible_local_session;
     use gpui::{AppContext as _, TestAppContext};
-    use nyaterm_core::test_support::TestTempDir;
-    use nyaterm_transport::SessionEvent;
+    use zzclawterm_core::test_support::TestTempDir;
+    use zzclawterm_transport::SessionEvent;
 
     #[test]
     fn queued_output_after_close_does_not_recreate_parser_or_view() {
         for bridge_queue in [false, true] {
-            let root = TestTempDir::new("nyaterm-close-queued-output");
+            let root = TestTempDir::new("zzclawterm-close-queued-output");
             let mut cx = TestAppContext::single();
             let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
             let app = app_with_visible_local_session(&mut cx, root.path(), "closing");
@@ -1215,7 +1215,7 @@ mod close_tests {
 
     #[test]
     fn output_batch_filters_sessions_closed_since_acceptance() {
-        let root = TestTempDir::new("nyaterm-close-output-batch");
+        let root = TestTempDir::new("zzclawterm-close-output-batch");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "closing");
@@ -1255,8 +1255,8 @@ mod recording_tests {
     use crate::features::shell::event_pump::helpers::SessionEventDrainTimings;
     use crate::features::test_support::app_with_visible_local_session;
     use gpui::{AppContext as _, TestAppContext};
-    use nyaterm_core::test_support::TestTempDir;
-    use nyaterm_recording::recording::{
+    use zzclawterm_core::test_support::TestTempDir;
+    use zzclawterm_recording::recording::{
         ExistingFileBehavior, RecordingContext, RecordingMode, RecordingProfile,
         RecordingRotationPolicy,
     };
@@ -1264,7 +1264,7 @@ mod recording_tests {
     #[test]
     fn raw_ui_output_is_captured_before_decode_and_transfer_filter_obeys_profile() {
         for include_binary in [false, true] {
-            let root = TestTempDir::new("nyaterm-raw-ui-filter");
+            let root = TestTempDir::new("zzclawterm-raw-ui-filter");
             let mut cx = TestAppContext::single();
             let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
             let app = app_with_visible_local_session(&mut cx, root.path(), "raw");
@@ -1332,12 +1332,12 @@ mod notice_tests {
     use crate::features::session::notices::SessionNoticeKind;
     use crate::features::test_support::app_with_visible_local_session;
     use gpui::{AppContext as _, TestAppContext};
-    use nyaterm_core::test_support::TestTempDir;
-    use nyaterm_transport::{SessionEvent, session_notice::SessionNotice};
+    use zzclawterm_core::test_support::TestTempDir;
+    use zzclawterm_transport::{SessionEvent, session_notice::SessionNotice};
 
     #[test]
     fn session_diagnostics_leave_terminal_content_unchanged_including_background_sessions() {
-        let root = TestTempDir::new("nyaterm-notice-isolation");
+        let root = TestTempDir::new("zzclawterm-notice-isolation");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "active");
@@ -1423,7 +1423,7 @@ mod notice_tests {
 
     #[test]
     fn duplicate_disconnects_append_one_banner_and_preserve_reason_as_notice() {
-        let root = TestTempDir::new("nyaterm-notice-disconnect");
+        let root = TestTempDir::new("zzclawterm-notice-disconnect");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "session");

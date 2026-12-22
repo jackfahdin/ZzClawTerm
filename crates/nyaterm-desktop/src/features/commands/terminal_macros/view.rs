@@ -1,5 +1,5 @@
 use gpui::{Div, SharedString, div, prelude::*, px, rgb};
-use nyaterm_ui::{NyaButton, ThemePalette};
+use zzclawterm_ui::{NyaButton, ThemePalette};
 
 mod controls;
 mod editor;

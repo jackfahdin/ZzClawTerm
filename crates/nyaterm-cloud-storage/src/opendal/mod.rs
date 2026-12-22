@@ -10,9 +10,9 @@ mod worker;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use nyaterm_core::cloud_sync::error::CloudStorageErrorKind;
-use nyaterm_core::cloud_sync::io::{CloudObjectMetadata, CloudObjectRead, CloudSyncIoStats};
-use nyaterm_core::{CloudSyncError, CloudSyncRemote, S3SyncSettings, WebdavSyncSettings};
+use zzclawterm_core::cloud_sync::error::CloudStorageErrorKind;
+use zzclawterm_core::cloud_sync::io::{CloudObjectMetadata, CloudObjectRead, CloudSyncIoStats};
+use zzclawterm_core::{CloudSyncError, CloudSyncRemote, S3SyncSettings, WebdavSyncSettings};
 use opendal::layers::{RetryLayer, TimeoutLayer};
 use opendal::services::{S3, Webdav};
 use opendal::{Buffer, ErrorKind, HttpTransport, HttpTransporter, OperationContext, Operator};

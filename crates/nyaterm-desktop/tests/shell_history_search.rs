@@ -3,12 +3,12 @@
 
 use std::time::{Duration, Instant};
 
-use nyaterm_core::terminal::editing::{EditIntent, plan_edit};
-use nyaterm_core::terminal::input_tracker::TerminalInputState;
-use nyaterm_terminal::TerminalScreen;
-use nyaterm_terminal::editing::history_search::HistoryInputBoundary;
-use nyaterm_terminal::editing::resolve_input;
-use nyaterm_transport::{LocalSessionConfig, SessionEvent, SessionManager};
+use zzclawterm_core::terminal::editing::{EditIntent, plan_edit};
+use zzclawterm_core::terminal::input_tracker::TerminalInputState;
+use zzclawterm_terminal::TerminalScreen;
+use zzclawterm_terminal::editing::history_search::HistoryInputBoundary;
+use zzclawterm_terminal::editing::resolve_input;
+use zzclawterm_transport::{LocalSessionConfig, SessionEvent, SessionManager};
 
 struct Bash {
     manager: SessionManager,

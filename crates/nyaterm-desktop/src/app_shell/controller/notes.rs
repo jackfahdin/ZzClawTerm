@@ -1,8 +1,8 @@
 //! Process-wide defaults; open note editors retain their own layout.
-use nyaterm_core::models::notes::editor_preferences::{
+use zzclawterm_core::models::notes::editor_preferences::{
     NotesEditorPreferenceChange, NotesEditorPreferences,
 };
-use nyaterm_store::{StoreDomain, StoreSubmitError, StoreTask, store_request};
+use zzclawterm_store::{StoreDomain, StoreSubmitError, StoreTask, store_request};
 
 use super::DesktopController;
 
@@ -71,7 +71,7 @@ impl DesktopController {
 #[cfg(test)]
 mod tests {
     use super::NotesEditorDefaults;
-    use nyaterm_core::models::notes::editor_preferences::{
+    use zzclawterm_core::models::notes::editor_preferences::{
         NoteViewMode, NotesEditorPreferenceChange, NotesEditorPreferences,
     };
 

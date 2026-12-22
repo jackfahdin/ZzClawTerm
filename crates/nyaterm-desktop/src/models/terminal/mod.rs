@@ -3,29 +3,29 @@ pub(crate) mod command_blocks;
 pub(crate) mod keyword_highlights;
 
 use crate::terminal::terminal_screen_from_output;
-use nyaterm_core::{TerminalBackendResize, terminal_backend_resize_changed};
-use nyaterm_terminal::{TerminalLineId, TerminalOutputDecoder, TerminalScreen, TerminalSnapshot};
-use nyaterm_terminal_gpui::geometry::terminal_line_number_digits;
-use nyaterm_terminal_gpui::render_cache::TerminalRenderCache;
+use zzclawterm_core::{TerminalBackendResize, terminal_backend_resize_changed};
+use zzclawterm_terminal::{TerminalLineId, TerminalOutputDecoder, TerminalScreen, TerminalSnapshot};
+use zzclawterm_terminal_gpui::geometry::terminal_line_number_digits;
+use zzclawterm_terminal_gpui::render_cache::TerminalRenderCache;
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, OnceLock};
 use std::time::Instant;
 
-pub(crate) use nyaterm_terminal_runtime::frame::TerminalFrameSession;
-pub(crate) use nyaterm_terminal_runtime::frame::TerminalSelectionTextResult;
-pub(crate) use nyaterm_terminal_runtime::frame::{
+pub(crate) use zzclawterm_terminal_runtime::frame::TerminalFrameSession;
+pub(crate) use zzclawterm_terminal_runtime::frame::TerminalSelectionTextResult;
+pub(crate) use zzclawterm_terminal_runtime::frame::{
     TerminalFrameEvent, TerminalFrameOutputEvent, TerminalFrameSearchEvent,
     TerminalFrameSnapshotEvent, TerminalFrameSnapshotPurpose,
 };
-pub(crate) use nyaterm_terminal_runtime::frame::{
+pub(crate) use zzclawterm_terminal_runtime::frame::{
     TerminalFrameOutputSubmission, TerminalFramePipeline,
 };
-pub(crate) use nyaterm_terminal_runtime::frame::{
+pub(crate) use zzclawterm_terminal_runtime::frame::{
     TerminalFrameSearchKey, TerminalFrameSearchPurpose, TerminalFrameSearchResult,
     terminal_frame_search_result_is_current,
 };
 
-pub(crate) use nyaterm_terminal::action_links::{
+pub(crate) use zzclawterm_terminal::action_links::{
     TerminalFrameActionLinks, terminal_action_link_matcher_key,
 };
 
@@ -99,11 +99,11 @@ impl EffectiveTerminalPaintPolicy {
     }
 }
 
-pub(crate) use nyaterm_terminal::protocol::TerminalProtocolState;
+pub(crate) use zzclawterm_terminal::protocol::TerminalProtocolState;
 
 #[cfg(test)]
-use nyaterm_terminal::output::protect_terminal_output_burst;
-use nyaterm_terminal::output::trim_string_to_tail;
+use zzclawterm_terminal::output::protect_terminal_output_burst;
+use zzclawterm_terminal::output::trim_string_to_tail;
 
 pub(crate) fn append_terminal_ui_output_tail(output: &mut String, text: &str) {
     if text.is_empty() {
@@ -130,7 +130,7 @@ pub(crate) struct TerminalViewState {
     /// Latest live viewport prepared by the background terminal frame processor.
     pub(crate) frame_snapshot: Option<Arc<TerminalSnapshot>>,
     /// Anchor baseline while a hidden session releases its heavy frame snapshot.
-    detached_history: Option<nyaterm_terminal::TerminalHistoryState>,
+    detached_history: Option<zzclawterm_terminal::TerminalHistoryState>,
     /// Immutable input colors paired with frame_snapshot, independent of the
     /// input-idle output batch scheduler. Cleared whenever that snapshot changes.
     pub(crate) frame_action_links: Option<TerminalFrameActionLinks>,
@@ -307,7 +307,7 @@ impl TerminalViewState {
         }
     }
 
-    pub(crate) fn history_state(&self) -> nyaterm_terminal::TerminalHistoryState {
+    pub(crate) fn history_state(&self) -> zzclawterm_terminal::TerminalHistoryState {
         self.frame_snapshot
             .as_ref()
             .map(|snapshot| snapshot.history)
@@ -330,7 +330,7 @@ impl TerminalViewState {
 
     fn rekey_scrollback_query_caches_after_output(
         &mut self,
-        current: nyaterm_terminal::TerminalHistoryState,
+        current: zzclawterm_terminal::TerminalHistoryState,
     ) {
         let mut links = std::mem::take(&mut self.scrollback_action_links);
         self.scrollback_snapshots = self
@@ -360,7 +360,7 @@ impl TerminalViewState {
 
     fn anchor_scrollback_after_history_change(
         &mut self,
-        previous: nyaterm_terminal::TerminalHistoryState,
+        previous: zzclawterm_terminal::TerminalHistoryState,
     ) {
         let current = self.history_state();
         let revision = self.screen_revision;
@@ -917,7 +917,7 @@ pub(crate) enum KeywordMatchOption {
 
 impl KeywordMatchOption {
     /// The state of this option in a rule.
-    pub(crate) fn is_enabled(self, rule: &nyaterm_core::KeywordHighlightRule) -> bool {
+    pub(crate) fn is_enabled(self, rule: &zzclawterm_core::KeywordHighlightRule) -> bool {
         match self {
             Self::CaseSensitive => rule.case_sensitive,
             Self::WholeWord => rule.whole_word,
@@ -926,7 +926,7 @@ impl KeywordMatchOption {
     }
 
     /// Write the state of this option into a rule.
-    pub(crate) fn apply(self, rule: &mut nyaterm_core::KeywordHighlightRule, enabled: bool) {
+    pub(crate) fn apply(self, rule: &mut zzclawterm_core::KeywordHighlightRule, enabled: bool) {
         match self {
             Self::CaseSensitive => rule.case_sensitive = enabled,
             Self::WholeWord => rule.whole_word = enabled,
@@ -983,7 +983,7 @@ impl KeywordHighlightEditorField {
 #[cfg(test)]
 mod tests;
 
-pub(crate) use nyaterm_terminal::snapshot_window::{
+pub(crate) use zzclawterm_terminal::snapshot_window::{
     terminal_frame_scroll_window_extra_rows, terminal_frame_snapshot_with_scroll_window,
     terminal_snapshot_matches_grid_geometry,
 };

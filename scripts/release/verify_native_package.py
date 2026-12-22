@@ -469,7 +469,7 @@ def verify_windows_installer_script(content: str, version: str) -> None:
 
 def verify_windows_installer(path: Path, target: str, version: str) -> None:
     identity = package_native.release_identity(version)
-    script = package_native.WORK_DIR / "nyaterm-installer.nsi"
+    script = package_native.WORK_DIR / "zzclawterm-installer.nsi"
     verify_windows_installer_script(script.read_text(encoding="utf-8"), version)
     if sys.platform == "win32":
         metadata = windows_version_info(path)
@@ -538,7 +538,7 @@ def verify_windows_msi_cleanup(rows: list[dict[str, str]], application_component
     # Cleanup is limited to the legacy helper in INSTALLDIR and the empty Start
     # Menu folder, with both rules owned by the installed application's component.
     expected = {
-        ("RemoveLegacyActiveXHelper", application_component, "nyaterm-activex-helper.exe", "INSTALLDIR", "1"),
+        ("RemoveLegacyActiveXHelper", application_component, "zzclawterm-activex-helper.exe", "INSTALLDIR", "1"),
         ("RemoveStartMenuFolder", application_component, "", "ApplicationProgramsFolder", "2"),
     }
     actual = {(row["FileKey"], row["Component_"], row["FileName"].split("|")[-1],
@@ -657,7 +657,7 @@ def verify_windows_msi_database(metadata: dict, target: str, version: str) -> di
 
 def verify_windows_msi(path: Path, target: str, version: str) -> None:
     files = verify_windows_msi_database(windows_msi.read_database(path), target, version)
-    with tempfile.TemporaryDirectory(prefix="nyaterm-msi-") as directory:
+    with tempfile.TemporaryDirectory(prefix="zzclawterm-msi-") as directory:
         root = Path(directory)
         subprocess.run([windows_msi.find_wix(), "msi", "decompile", "-x", str(root / "payload"),
                         "-o", str(root / "package.wxs"), str(path.resolve())], check=True)
@@ -796,7 +796,7 @@ def verify_appimage(path: Path, target: str, version: str) -> None:
         verify_native_resources(lambda name: (root / "usr/bin" / name).read_bytes(), target, names=spice_file_names(root / "usr/bin"))
         executables = [
             root / "usr" / "bin" / name
-            for name in ("nyaterm", *helper_filenames(target))
+            for name in ("zzclawterm", *helper_filenames(target))
         ]
         version_file = root / "usr" / "share" / "doc" / identity.desktop_id / "VERSION"
         desktop_file = root / "usr" / "share" / "applications" / identity.linux_desktop_file
@@ -857,7 +857,7 @@ def verify_deb(path: Path, target: str, version: str) -> None:
     if any(line.split()[1] != "root/root" for line in contents.splitlines() if line.strip()):
         raise RuntimeError(f"{path.name} contains files not owned by root/root")
     for required in (
-        f"./opt/{identity.desktop_id}/nyaterm",
+        f"./opt/{identity.desktop_id}/zzclawterm",
         f"./opt/{identity.desktop_id}/VERSION",
         f"./usr/share/applications/{identity.linux_desktop_file}",
         *(f"./opt/{identity.desktop_id}/{name}" for name in helper_filenames(target)),
@@ -889,7 +889,7 @@ def verify_deb(path: Path, target: str, version: str) -> None:
                 raise RuntimeError(f"{path.name} is missing its {size} icon")
             if icon.stat().st_mode & 0o777 != 0o644:
                 raise RuntimeError(f"{path.name} has unreadable or executable icons")
-    verify_linux_desktop(desktop_content, f"/opt/{identity.desktop_id}/nyaterm", path.name, identity)
+    verify_linux_desktop(desktop_content, f"/opt/{identity.desktop_id}/zzclawterm", path.name, identity)
 
 
 def verify_rpm(path: Path, target: str, version: str) -> None:
@@ -904,7 +904,7 @@ def verify_rpm(path: Path, target: str, version: str) -> None:
         raise RuntimeError(f"{path.name} has RPM metadata {actual!r}, expected {expected!r}")
     contents = subprocess.check_output(["rpm", "-qlp", str(path)], text=True)
     for required in (
-        f"/opt/{identity.desktop_id}/nyaterm",
+        f"/opt/{identity.desktop_id}/zzclawterm",
         f"/opt/{identity.desktop_id}/VERSION",
         f"/usr/share/applications/{identity.linux_desktop_file}",
         *(f"/opt/{identity.desktop_id}/{name}" for name in helper_filenames(target)),
@@ -922,7 +922,7 @@ def verify_rpm(path: Path, target: str, version: str) -> None:
     verify_native_resources(lambda name: payload[application_root + name], target,
                             names=[name.removeprefix(application_root) for name in payload])
     desktop_content = payload[f"usr/share/applications/{identity.linux_desktop_file}"].decode("utf-8")
-    verify_linux_desktop(desktop_content, f"/opt/{identity.desktop_id}/nyaterm", path.name, identity)
+    verify_linux_desktop(desktop_content, f"/opt/{identity.desktop_id}/zzclawterm", path.name, identity)
 
 
 def verify_release(

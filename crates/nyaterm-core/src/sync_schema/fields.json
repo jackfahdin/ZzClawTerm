@@ -682,7 +682,7 @@
     }
   },
   "KnownHostRecord": {
-    "source": "../../nyaterm-store/src/storage/known_hosts.rs",
+    "source": "../../zzclawterm-store/src/storage/known_hosts.rs",
     "fields": {
       "marker": "conditional:identity",
       "host_identifier": "conditional:identity",

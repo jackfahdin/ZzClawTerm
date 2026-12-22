@@ -202,7 +202,7 @@ fn terminal_frame_deferred_events_wait_for_output_backlog() {
 
 #[test]
 fn output_accounting_reuse_preserves_desktop_layout_generation_selection() {
-    let pipeline = nyaterm_terminal_runtime::frame::TerminalFramePipeline::default();
+    let pipeline = zzclawterm_terminal_runtime::frame::TerminalFramePipeline::default();
     let TerminalFrameEvent::Output(older) = output_frame("s", 1) else {
         unreachable!()
     };

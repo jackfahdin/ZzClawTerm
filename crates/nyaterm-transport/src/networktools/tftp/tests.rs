@@ -5,7 +5,7 @@ use std::net::{SocketAddr, UdpSocket};
 use std::sync::mpsc::{Receiver, sync_channel};
 use std::time::Duration;
 
-use nyaterm_core::models::networktools::TftpSettings;
+use zzclawterm_core::models::networktools::TftpSettings;
 
 use super::packet;
 use super::server::TftpServer;

@@ -8,8 +8,8 @@ use gpui::{
     AppContext as _, Context, Entity, IntoElement as _, Render, TestAppContext, VisualTestContext,
     Window, div,
 };
-use nyaterm_core::test_support::TestTempDir;
-use nyaterm_ui::{NyaDialogWindowExt as _, NyaInputShell, NyaInputState, nya_root};
+use zzclawterm_core::test_support::TestTempDir;
+use zzclawterm_ui::{NyaDialogWindowExt as _, NyaInputShell, NyaInputState, nya_root};
 
 struct Host;
 impl Render for Host {
@@ -54,7 +54,7 @@ fn draw(cx: &mut VisualTestContext) {
 fn cancelling_sudo_prompt_clears_password_and_restores_the_underlying_field(
     cx: &mut TestAppContext,
 ) {
-    let root = TestTempDir::new("nyaterm-sudo-prompt");
+    let root = TestTempDir::new("zzclawterm-sudo-prompt");
     let connection = connection();
     let (app, cx) = hosted(cx, root.path(), &connection);
     let original = cx.update(|window, cx| {
@@ -116,7 +116,7 @@ fn cancelling_sudo_prompt_clears_password_and_restores_the_underlying_field(
 
 #[gpui::test]
 fn active_queued_paused_and_cancelling_file_jobs_block_privilege_changes(cx: &mut TestAppContext) {
-    let root = TestTempDir::new("nyaterm-sudo-busy");
+    let root = TestTempDir::new("zzclawterm-sudo-busy");
     let connection = connection();
     let (app, cx) = hosted(cx, root.path(), &connection);
     cx.update(|_, cx| {
@@ -163,7 +163,7 @@ fn active_queued_paused_and_cancelling_file_jobs_block_privilege_changes(cx: &mu
 fn locking_cancels_inflight_file_authorization_and_late_success_is_ignored(
     cx: &mut TestAppContext,
 ) {
-    let root = TestTempDir::new("nyaterm-sudo-lock");
+    let root = TestTempDir::new("zzclawterm-sudo-lock");
     let connection = connection();
     let (app, cx) = hosted(cx, root.path(), &connection);
     cx.update(|window, cx| {
@@ -184,7 +184,7 @@ fn locking_cancels_inflight_file_authorization_and_late_success_is_ignored(
                 )
                 .unwrap();
             app.transfer.sudo_prompt.as_mut().unwrap().generation = Some(generation);
-            let candidate = nyaterm_files::remote_file::RemoteFileService::with_sudo(
+            let candidate = zzclawterm_files::remote_file::RemoteFileService::with_sudo(
                 connection.config.clone(),
                 connection.handle.clone(),
                 lease.clone(),
@@ -210,8 +210,8 @@ fn privilege_switch_retires_both_panes_and_preserves_dirty_document_revision(
     use crate::features::file_manager::{
         FileManagerSeed, FileManagerWorkspace, PaneEndpoint, PaneId,
     };
-    use nyaterm_files::remote_file::{RemoteTextMetadata, RemoteTextRevision};
-    let root = TestTempDir::new("nyaterm-sudo-pane-cache");
+    use zzclawterm_files::remote_file::{RemoteTextMetadata, RemoteTextRevision};
+    let root = TestTempDir::new("zzclawterm-sudo-pane-cache");
     let connection = connection();
     let (app, cx) = hosted(cx, root.path(), &connection);
     cx.update(|_, cx| {
@@ -240,7 +240,7 @@ fn privilege_switch_retires_both_panes_and_preserves_dirty_document_revision(
             let mut document = crate::features::test_support::editor_document(
                 "sudo-test",
                 "/dirty",
-                nyaterm_core::InternalEditorDisplay::Window,
+                zzclawterm_core::InternalEditorDisplay::Window,
             );
             document.dirty = true;
             document.content = "unsaved content".into();

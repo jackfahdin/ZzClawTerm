@@ -3,7 +3,7 @@
 //! Pure checks only: the directory probe and the stored password digest are
 //! passed in because they are IO and state, not derived values.
 
-use nyaterm_core::models::networktools::FTP_MAX_CONNECTIONS_LIMIT;
+use zzclawterm_core::models::networktools::FTP_MAX_CONNECTIONS_LIMIT;
 use rust_i18n::t;
 
 /// Per-field validation messages. `None` means the field is valid.
@@ -125,12 +125,12 @@ mod tests {
     #[test]
     fn named_login_needs_both_halves() {
         let errors = field_errors(
-            "0.0.0.0", "21", "/srv/ftp", "nyaterm", false, false, "30", "300", "8", "0", "0", None,
+            "0.0.0.0", "21", "/srv/ftp", "zzclawterm", false, false, "30", "300", "8", "0", "0", None,
         );
         assert!(errors.login.is_some());
 
         let errors = field_errors(
-            "0.0.0.0", "21", "/srv/ftp", "nyaterm", true, false, "30", "300", "8", "0", "0", None,
+            "0.0.0.0", "21", "/srv/ftp", "zzclawterm", true, false, "30", "300", "8", "0", "0", None,
         );
         assert!(!errors.any());
     }

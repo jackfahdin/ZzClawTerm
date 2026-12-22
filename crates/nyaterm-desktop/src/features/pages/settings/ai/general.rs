@@ -4,7 +4,7 @@ use crate::features::pages::settings::global_search::item as settings_search_ite
 use crate::features::pages::settings::panel::SettingsPanel;
 use crate::features::pages::settings::settings_preference_toggle_row;
 use gpui::{Context, IntoElement, div, prelude::*, px, rgb, svg};
-use nyaterm_ui::{NyaSelectOption, NyaTooltip};
+use zzclawterm_ui::{NyaSelectOption, NyaTooltip};
 use rust_i18n::t;
 
 impl SettingsPanel {
@@ -145,7 +145,7 @@ impl SettingsPanel {
                 )
                 .debug_selector(|| "ai-general-timeout-field".into()),
             );
-        use nyaterm_core::ai::proxy::{AiProxyMode, AiProxyProtocol};
+        use zzclawterm_core::ai::proxy::{AiProxyMode, AiProxyProtocol};
         let proxy_mode = self.form_select_control(
             "ai-proxy-mode",
             [
@@ -281,10 +281,10 @@ impl SettingsPanel {
             .child(fields)
             .child(proxy_fields);
         let risk = match settings.agent_smart_auto_execute_max_risk {
-            nyaterm_core::RiskLevel::Low => "low",
-            nyaterm_core::RiskLevel::Medium => "medium",
-            nyaterm_core::RiskLevel::High => "high",
-            nyaterm_core::RiskLevel::Critical => "critical",
+            zzclawterm_core::RiskLevel::Low => "low",
+            zzclawterm_core::RiskLevel::Medium => "medium",
+            zzclawterm_core::RiskLevel::High => "high",
+            zzclawterm_core::RiskLevel::Critical => "critical",
         };
         let risk = self.form_select_control(
             "ai-smart-risk",
@@ -384,7 +384,7 @@ impl SettingsPanel {
                     .gap_2()
                     .child(
                         div()
-                            .text_size(nyaterm_ui::typography::UI_BODY_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_BODY_REMS)
                             .text_color(rgb(palette.text))
                             .child(t!("ai.agentCustomInstructions")),
                     )
@@ -393,7 +393,7 @@ impl SettingsPanel {
                     ))
                     .child(
                         div()
-                            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                             .text_color(rgb(palette.text_muted))
                             .child(t!("ai.agentCustomInstructionsDesc")),
                     )

@@ -6,7 +6,7 @@ use gpui::{
     App, AppContext as _, Bounds, Context, IntoElement, Render, Window, WindowBounds,
     WindowOptions, div, prelude::*, px, rgb, size,
 };
-use nyaterm_core::{
+use zzclawterm_core::{
     models::{
         quick_commands::{QuickCommandCategory, QuickCommandsConfig},
         settings::AppSettingsSummary,
@@ -15,8 +15,8 @@ use nyaterm_core::{
     terminal_macro::{MacroKey, MacroStep, TerminalMacro},
     themes::appearance::ThemeMode,
 };
-use nyaterm_store::ConnectionStore;
-use nyaterm_ui::nya_root;
+use zzclawterm_store::ConnectionStore;
+use zzclawterm_ui::nya_root;
 
 use super::AutomationPage;
 use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
@@ -43,13 +43,13 @@ fn macro_fixture() -> TerminalMacro {
     document.category_id = Some("capture-operations".into());
     document.steps = [
         MacroStep::SendText {
-            text_mode: nyaterm_core::terminal_macro::MacroTextMode::Template,
+            text_mode: zzclawterm_core::terminal_macro::MacroTextMode::Template,
             text: "printf 'Service ready\\n'".into(),
             enter: true,
         },
         MacroStep::WaitCommand { timeout_ms: 30_000 },
         MacroStep::WaitText {
-            text_mode: nyaterm_core::terminal_macro::MacroTextMode::Template,
+            text_mode: zzclawterm_core::terminal_macro::MacroTextMode::Template,
             text: "Service ready".into(),
             timeout_ms: 10_000,
         },
@@ -63,7 +63,7 @@ fn macro_fixture() -> TerminalMacro {
             key: MacroKey::Enter,
         },
         MacroStep::PasteText {
-            text_mode: nyaterm_core::terminal_macro::MacroTextMode::Template,
+            text_mode: zzclawterm_core::terminal_macro::MacroTextMode::Template,
             text: "environment=staging\nowner=example\n".into(),
         },
     ]
@@ -177,7 +177,7 @@ fn automation_native_probe() {
     let output = PathBuf::from(output);
     std::fs::create_dir_all(&output).expect("create automation capture directory");
     crate::preload_i18n().expect("load fixture translations");
-    let root = TestConfigDir::new("nyaterm-automation-native-capture");
+    let root = TestConfigDir::new("zzclawterm-automation-native-capture");
     let path = root.path().to_path_buf();
     let macro_document = macro_fixture();
     let script_document = script_fixture();

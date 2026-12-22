@@ -2,7 +2,7 @@ use crate::acp::AgentError;
 
 #[test]
 fn image_capabilities_gate_the_complete_prompt_without_dropping_attachments() {
-    use nyaterm_core::ai::attachments::prepared;
+    use zzclawterm_core::ai::attachments::prepared;
     let attachments = vec![
         prepared(
             "text".into(),

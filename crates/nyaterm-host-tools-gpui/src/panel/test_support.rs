@@ -3,9 +3,9 @@ use super::executor::{HostToolsExecutor, Output, Request};
 use super::jobs::Lane;
 use super::{HostContext, HostResolution, HostToolKind, HostToolsPanel, RefreshOutput};
 use gpui::{Context, Window};
-use nyaterm_remote_ops::host::{Elevation, HostOs, HostTarget};
-use nyaterm_remote_ops::ports::{PortEntry, PortProtocol, PortsSnapshot, ProcessDetails};
-use nyaterm_remote_ops::services::{ServiceBackend, ServiceEntry, ServiceStartup, ServiceState};
+use zzclawterm_remote_ops::host::{Elevation, HostOs, HostTarget};
+use zzclawterm_remote_ops::ports::{PortEntry, PortProtocol, PortsSnapshot, ProcessDetails};
+use zzclawterm_remote_ops::services::{ServiceBackend, ServiceEntry, ServiceStartup, ServiceState};
 use std::collections::VecDeque;
 use std::sync::{
     Arc, Condvar, Mutex,
@@ -81,7 +81,7 @@ impl HostToolsExecutor for ControlledExecutor {
             None => match request {
                 Request::Refresh(HostToolKind::Ports) => Ok(ports(80)),
                 Request::Refresh(HostToolKind::Services) => Ok(Output::Refresh(
-                    RefreshOutput::Services(nyaterm_remote_ops::services::ServicesSnapshot {
+                    RefreshOutput::Services(zzclawterm_remote_ops::services::ServicesSnapshot {
                         backend: ServiceBackend::Systemd,
                         entries: vec![service("system")],
                         partial: false,

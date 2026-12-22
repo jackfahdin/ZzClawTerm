@@ -1,4 +1,4 @@
-use nyaterm_transport::SessionInfo;
+use zzclawterm_transport::SessionInfo;
 
 use crate::features::NyaTermApp;
 use crate::features::session::SessionStartTabPlacement;
@@ -15,7 +15,7 @@ impl NyaTermApp {
                 session_id.to_string(),
                 crate::features::android::AndroidView {
                     device_key: config.device_key.clone(),
-                    kind: nyaterm_core::models::android::AndroidViewKind::Shell,
+                    kind: zzclawterm_core::models::android::AndroidViewKind::Shell,
                 },
             );
         }
@@ -57,7 +57,7 @@ impl NyaTermApp {
                 session_id.to_string(),
                 crate::features::android::AndroidView {
                     device_key: config.device_key.clone(),
-                    kind: nyaterm_core::models::android::AndroidViewKind::Shell,
+                    kind: zzclawterm_core::models::android::AndroidViewKind::Shell,
                 },
             );
         }
@@ -99,7 +99,7 @@ impl NyaTermApp {
                 session_id.to_string(),
                 crate::features::android::AndroidView {
                     device_key: config.device_key.clone(),
-                    kind: nyaterm_core::models::android::AndroidViewKind::Shell,
+                    kind: zzclawterm_core::models::android::AndroidViewKind::Shell,
                 },
             );
         }

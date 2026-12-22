@@ -3,8 +3,8 @@
 use super::super::TransferFeatureState;
 use super::{TransferTreeState, TreeSession, key};
 use crate::blocking_jobs::JobHandle;
-use nyaterm_files::file_browser::{FileBrowserBackendKind, file_browser_parent};
-use nyaterm_files::sftp::RemoteFilePath;
+use zzclawterm_files::file_browser::{FileBrowserBackendKind, file_browser_parent};
+use zzclawterm_files::sftp::RemoteFilePath;
 
 pub(super) struct TreeListingRequest {
     session: String,
@@ -227,7 +227,7 @@ impl TransferFeatureState {
         session: &str,
         path: &RemoteFilePath,
         generation: u64,
-        entries: std::sync::Arc<Vec<nyaterm_files::sftp::SftpFileEntry>>,
+        entries: std::sync::Arc<Vec<zzclawterm_files::sftp::SftpFileEntry>>,
     ) {
         let Some(state) = self.tree.sessions.get_mut(session) else {
             return;

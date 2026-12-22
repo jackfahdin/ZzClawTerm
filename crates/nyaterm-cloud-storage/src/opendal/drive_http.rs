@@ -4,9 +4,9 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use http::{Request, Response, StatusCode};
-use nyaterm_core::cloud_sync::credentials::{CloudCredentialUpdate, DriveProvider};
-use nyaterm_core::cloud_sync::error::CloudStorageErrorKind;
-use nyaterm_core::{CloudSyncError, OAuthDriveSyncSettings, SecretString};
+use zzclawterm_core::cloud_sync::credentials::{CloudCredentialUpdate, DriveProvider};
+use zzclawterm_core::cloud_sync::error::CloudStorageErrorKind;
+use zzclawterm_core::{CloudSyncError, OAuthDriveSyncSettings, SecretString};
 use opendal::Buffer;
 use serde_json::{Value, json};
 
@@ -19,7 +19,7 @@ use crate::listing::{ListingProgress, name};
 pub(super) const GOOGLE_FILES: &str = "https://www.googleapis.com/drive/v3/files";
 pub(super) const GRAPH: &str = "https://graph.microsoft.com/v1.0/me/drive";
 pub(super) const ALIYUN: &str = "https://openapi.alipan.com";
-pub(super) const MANAGED: &str = "Bearer nyaterm-managed-access-token";
+pub(super) const MANAGED: &str = "Bearer zzclawterm-managed-access-token";
 
 pub(super) fn invalid() -> opendal::Error {
     Failure::Transport(CloudStorageErrorKind::Unexpected).into_opendal()

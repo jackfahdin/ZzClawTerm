@@ -7,16 +7,16 @@ use crate::features::formatting::short_id;
 use crate::features::text_inputs::TextInputSetup;
 use gpui::Context;
 use gpui::RenderImage;
-use nyaterm_core::AiAction;
-use nyaterm_core::AiAgentKind;
-use nyaterm_core::AiMode;
-use nyaterm_core::AiModelConfigItem;
-use nyaterm_core::AiProviderKind;
-use nyaterm_core::AiReasoningEffort;
-use nyaterm_core::ai::external_agents::{
+use zzclawterm_core::AiAction;
+use zzclawterm_core::AiAgentKind;
+use zzclawterm_core::AiMode;
+use zzclawterm_core::AiModelConfigItem;
+use zzclawterm_core::AiProviderKind;
+use zzclawterm_core::AiReasoningEffort;
+use zzclawterm_core::ai::external_agents::{
     display_name, is_enabled, model_label as model_label_for_agent, profiles,
 };
-use nyaterm_core::truncate_preview;
+use zzclawterm_core::truncate_preview;
 use rust_i18n::t;
 use std::sync::Arc;
 
@@ -35,7 +35,7 @@ impl NyaTermApp {
             })
             .unwrap_or_else(|| t!("ai.notConfigured").to_string());
         if self.ai.chat_run_mode() == AiMode::Agent
-            && self.ai.chat_agent_kind() != AiAgentKind::Nyaterm
+            && self.ai.chat_agent_kind() != AiAgentKind::ZzClawTerm
         {
             model_label =
                 model_label_for_agent(self.ai.settings_config(), &self.ai.chat_agent_kind());
@@ -143,7 +143,7 @@ impl NyaTermApp {
         let agent_mode = self.ai.chat_run_mode() == AiMode::Agent;
         let running = self.ai.chat_or_agent_is_running();
         let agent_kind = self.ai.chat_agent_kind();
-        let external_agent = agent_mode && agent_kind != AiAgentKind::Nyaterm;
+        let external_agent = agent_mode && agent_kind != AiAgentKind::ZzClawTerm;
         let selected_model_id = self.ai_selected_model_id();
         let enabled_models: Arc<[AiModelConfigItem]> = self.ai_enabled_models().into();
         let selected_model_exists = selected_model_id
@@ -329,7 +329,7 @@ impl NyaTermApp {
             agent_kind,
             reasoning_effort: self.ai.settings_config().default_reasoning_effort.clone(),
             reasoning_choices,
-            agent_choices: std::iter::once((AiAgentKind::Nyaterm, "NyaTerm".to_owned(), true))
+            agent_choices: std::iter::once((AiAgentKind::ZzClawTerm, "NyaTerm".to_owned(), true))
                 .chain(profiles(self.ai.settings_config()).iter().map(|p| {
                     (
                         p.agent_kind(),

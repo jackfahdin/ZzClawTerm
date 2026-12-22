@@ -1,6 +1,6 @@
 //! Update only existing launchers for this executable. Do not resolve links,
 //! invoke their targets, or change the user's pinned set.
-use nyaterm_core::app_identity::AppFlavor;
+use zzclawterm_core::app_identity::AppFlavor;
 use std::{
     ffi::OsString,
     os::windows::ffi::OsStringExt,
@@ -63,7 +63,7 @@ pub(super) fn refresh(resource: &Path) -> Result<()> {
                 && p.file_stem().is_some_and(|stem| {
                     stem.to_string_lossy()
                         .to_ascii_lowercase()
-                        .starts_with("nyaterm")
+                        .starts_with("zzclawterm")
                 })
         }));
     }
@@ -109,7 +109,7 @@ fn update(path: &Path, exe: &Path, resource: &Path) -> Result<()> {
         let managed = old.parent() == resource.parent()
             && old
                 .file_name()
-                .is_some_and(|name| name.to_string_lossy().starts_with("nyaterm-"));
+                .is_some_and(|name| name.to_string_lossy().starts_with("zzclawterm-"));
         if index != 0
             || !(managed
                 || old.as_os_str().is_empty()
@@ -150,7 +150,7 @@ fn taskbar_icon_shortcut_refresh_preserves_arguments_custom_art_and_other_target
     let exe = std::env::current_exe()?;
     let old = exe.with_file_name("icon.ico");
     let custom = dir.path().join("custom.ico");
-    let resource = dir.path().join("nyaterm-test.ico");
+    let resource = dir.path().join("zzclawterm-test.ico");
     let other = exe.with_file_name("other.exe");
     for (i, (target, args, icon, expected)) in [
         (&exe, "", &old, &resource),

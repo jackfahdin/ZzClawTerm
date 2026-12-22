@@ -1,4 +1,4 @@
-use nyaterm_core::{
+use zzclawterm_core::{
     AiAgentKind, AiApiFormat, AiAuditFile, AiBackendKind, AiHistoryFile, AiPermissionMode,
     AiReasoningEffort, AiSettings, ExternalMcpSessionScope, McpTerminalDisplayMode,
     parse_anthropic_stream_chunk, parse_gemini_stream_chunk, parse_openai_compatible_stream_chunk,

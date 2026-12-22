@@ -1,7 +1,7 @@
 //! Immutable projections for the resource panel. The desktop owns retention.
 use crate::network::NetworkChart;
-use nyaterm_remote_ops::stats::{DiskInfo, NetworkSummaryInfo};
-use nyaterm_ui::plot::NyaLinePoint;
+use zzclawterm_remote_ops::stats::{DiskInfo, NetworkSummaryInfo};
+use zzclawterm_ui::plot::NyaLinePoint;
 use std::collections::{HashMap, VecDeque};
 use std::sync::Arc;
 use std::time::{Duration, Instant};

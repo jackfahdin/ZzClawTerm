@@ -1,6 +1,6 @@
 //! Opt-in interoperability probe for scripts/test/ssh-gm/run.py.
-use nyaterm_transport::ssh_execution::exec_ssh_command;
-use nyaterm_transport::{
+use zzclawterm_transport::ssh_execution::exec_ssh_command;
+use zzclawterm_transport::{
     SshAlgorithmMode, SshAlgorithmPreferences, SshHostKey, SshHostKeyDecision, SshHostKeyVerifier,
     SshKeyAuthConfig, SshSessionConfig, supported_ssh_algorithms,
     validate_ssh_algorithm_preferences,
@@ -50,13 +50,13 @@ async fn openeuler_explicit_gm_password_and_sm2_keys() {
         });
         let output = exec_ssh_command(
             standard,
-            b"printf nyaterm-standard-ok".to_vec(),
+            b"printf zzclawterm-standard-ok".to_vec(),
             Duration::from_secs(15),
         )
         .await
         .expect("ordinary SSH password authentication and exec");
         assert_eq!(output.exit_status, Some(0));
-        assert_eq!(output.stdout, "nyaterm-standard-ok");
+        assert_eq!(output.stdout, "zzclawterm-standard-ok");
 
         let mut gm = config("NYATERM_GM_PORT");
         gm.ssh_algorithms = Some(SshAlgorithmPreferences {
@@ -99,7 +99,7 @@ async fn openeuler_explicit_gm_password_and_sm2_keys() {
             } else {
                 "NYATERM_GM_ENCRYPTED_KEY"
             };
-            let public = nyaterm_core::ssh_keys::derive_public_key_for_copy(
+            let public = zzclawterm_core::ssh_keys::derive_public_key_for_copy(
                 &std::env::var(variable).unwrap(),
             )
             .expect("copy public key without decrypting the container");
@@ -113,12 +113,12 @@ async fn openeuler_explicit_gm_password_and_sm2_keys() {
         }
         let output = exec_ssh_command(
             connection,
-            b"printf nyaterm-gm-ok".to_vec(),
+            b"printf zzclawterm-gm-ok".to_vec(),
             Duration::from_secs(20),
         )
         .await
         .unwrap_or_else(|e| panic!("GM {auth} login failed: {e:#}"));
-        assert_eq!(output.stdout, "nyaterm-gm-ok");
+        assert_eq!(output.stdout, "zzclawterm-gm-ok");
         assert_eq!(output.exit_status, Some(0));
     }
     let bulk = exec_ssh_command(
@@ -152,8 +152,8 @@ async fn openeuler_explicit_gm_password_and_sm2_keys() {
 #[test]
 #[ignore = "requires disposable openEuler SSH fixture; use scripts/test/ssh-gm/run.py"]
 fn gm_terminal_and_exec_share_a_connection_across_rekey() {
-    use nyaterm_transport::ssh_execution::SshExecService;
-    use nyaterm_transport::{SessionEvent, SessionManager, open_ssh_multiplex_handle};
+    use zzclawterm_transport::ssh_execution::SshExecService;
+    use zzclawterm_transport::{SessionEvent, SessionManager, open_ssh_multiplex_handle};
     use std::time::Instant;
     let mut gm = config("NYATERM_GM_PORT");
     gm.host_key_verifier = Some(Arc::new(PinnedFixtureKey(

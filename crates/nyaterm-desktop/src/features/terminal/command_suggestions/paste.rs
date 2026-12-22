@@ -1,8 +1,8 @@
 //! Immutable input checkpoint shared by suggestion fill and paste review.
 
 use gpui::Context;
-use nyaterm_core::completion::types::{CompletionMode, CompletionScope};
-use nyaterm_terminal::TerminalSnapshot;
+use zzclawterm_core::completion::types::{CompletionMode, CompletionScope};
+use zzclawterm_terminal::TerminalSnapshot;
 use std::sync::Arc;
 
 use super::state::CommandSuggestionState;

@@ -2,11 +2,11 @@ use super::{ConnectionStatus, ProviderMessage};
 use crate::features::{NyaTermApp, runtime_jobs::await_blocking_job};
 use crate::image_presentation::render_image_from_bgra;
 use gpui::{AppContext as _, Context, PathPromptOptions, Window};
-use nyaterm_core::ai::provider_settings::{
+use zzclawterm_core::ai::provider_settings::{
     provider_name_taken, provider_requires_api_key, set_provider_protocol,
 };
-use nyaterm_core::ai::{AiModelReasoningEffort, AiProviderKind};
-use nyaterm_preview::icons::{self, IconDecodeError};
+use zzclawterm_core::ai::{AiModelReasoningEffort, AiProviderKind};
+use zzclawterm_preview::icons::{self, IconDecodeError};
 
 impl NyaTermApp {
     fn spawn_ai_provider_job<T: Send + 'static>(
@@ -131,7 +131,7 @@ impl NyaTermApp {
                 move |app, _, cx| {
                     app.hide_ai_provider_secret(cx);
                     app.ai.invalidate_provider_jobs();
-                    if nyaterm_core::ai::provider_settings::is_builtin_provider(&id) {
+                    if zzclawterm_core::ai::provider_settings::is_builtin_provider(&id) {
                         app.ai.toggle_settings_credential_enabled(&id);
                     } else {
                         app.ai.remove_settings_credential(&id);
@@ -212,11 +212,11 @@ impl NyaTermApp {
                 let settings = jobs
                     .submit_task("ai-provider-prepare", move |_| {
                         let current = store
-                            .request_fn(nyaterm_store::StoreDomain::Ai, |store| {
+                            .request_fn(zzclawterm_store::StoreDomain::Ai, |store| {
                                 store.load_ai_settings()
                             })
                             .map_err(|error| error.to_string())?;
-                        Ok::<_, String>(nyaterm_core::merge_masked_ai_settings(&current, settings))
+                        Ok::<_, String>(zzclawterm_core::merge_masked_ai_settings(&current, settings))
                     })
                     .map_err(|error| error.to_string())?
                     .await
@@ -300,11 +300,11 @@ impl NyaTermApp {
                 let settings = jobs
                     .submit_task("ai-model-prepare", move |_| {
                         let current = store
-                            .request_fn(nyaterm_store::StoreDomain::Ai, |store| {
+                            .request_fn(zzclawterm_store::StoreDomain::Ai, |store| {
                                 store.load_ai_settings()
                             })
                             .map_err(|error| error.to_string())?;
-                        Ok::<_, String>(nyaterm_core::merge_masked_ai_settings(&current, settings))
+                        Ok::<_, String>(zzclawterm_core::merge_masked_ai_settings(&current, settings))
                     })
                     .map_err(|error| error.to_string())?
                     .await
@@ -408,12 +408,12 @@ impl NyaTermApp {
         cx.spawn(async move |this, cx| {
             let result = await_blocking_job(jobs.submit_task("ai-secret-reveal", move |_| {
                 let current = store
-                    .request_fn(nyaterm_store::StoreDomain::Ai, |store| {
+                    .request_fn(zzclawterm_store::StoreDomain::Ai, |store| {
                         store.load_ai_settings()
                     })
                     .map_err(|error| error.to_string())?;
                 Ok::<_, String>(
-                    nyaterm_core::merge_masked_ai_settings(&current, settings)
+                    zzclawterm_core::merge_masked_ai_settings(&current, settings)
                         .provider_credentials
                         .into_iter()
                         .find(|credential| credential.id == reveal_id)
@@ -486,12 +486,12 @@ impl NyaTermApp {
         cx.spawn(async move |this, cx| {
             let result = await_blocking_job(jobs.submit_task("ai-secret-reveal", move |_| {
                 let current = store
-                    .request_fn(nyaterm_store::StoreDomain::Ai, |store| {
+                    .request_fn(zzclawterm_store::StoreDomain::Ai, |store| {
                         store.load_ai_settings()
                     })
                     .map_err(|error| error.to_string())?;
                 Ok::<_, String>(
-                    nyaterm_core::merge_masked_ai_settings(&current, settings)
+                    zzclawterm_core::merge_masked_ai_settings(&current, settings)
                         .provider_credentials
                         .into_iter()
                         .find(|credential| credential.id == reveal_credential_id)
@@ -643,7 +643,7 @@ impl NyaTermApp {
     pub(in crate::features) fn ai_provider_validation_error(&self) -> Option<String> {
         let settings = self.ai.pending_settings();
         for credential in &settings.provider_credentials {
-            if let Err(error) = nyaterm_core::custom_header_pairs(credential) {
+            if let Err(error) = zzclawterm_core::custom_header_pairs(credential) {
                 return Some(error.to_string());
             }
         }
@@ -724,7 +724,7 @@ mod icon_tests {
     fn saved_provider_data_url_loads_without_rewriting_and_keeps_errors() {
         let bytes = include_bytes!(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../nyaterm-app/resources/icons/32x32.png"
+            "/../zzclawterm-app/resources/icons/32x32.png"
         ));
         let url = format!("data:image/png;base64,{}", STANDARD.encode(bytes));
         let saved = url.clone();

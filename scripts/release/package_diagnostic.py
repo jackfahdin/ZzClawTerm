@@ -49,7 +49,7 @@ def sha256(path: Path) -> str:
 
 
 def portable_contract(source: Path) -> dict:
-    contract = source / "crates/nyaterm-core/src/packaging/windows-portable.json"
+    contract = source / "crates/zzclawterm-core/src/packaging/windows-portable.json"
     if contract.is_file():
         return json.loads(contract.read_text(encoding="utf-8"))
     # v2.0.1 predates the shared JSON contract. Ask its own packaging module
@@ -109,14 +109,14 @@ def verify_symbols(binary: Path, pdb: Path, build: Path, expected_id: str) -> st
             environment.pop(name, None)
         pdb.rename(hidden)
         try:
-            subprocess.run([str(relocated / "NyaTerm.exe"), "--nyaterm-diagnostic-self-test",
+            subprocess.run([str(relocated / "NyaTerm.exe"), "--zzclawterm-diagnostic-self-test",
                             str(relocated / "reports")], cwd=relocated, env=environment,
                            check=True, timeout=90, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             reports = list((relocated / "reports").glob("panic-*.log"))
             if len(reports) != 1:
                 raise RuntimeError(f"symbol self-test expected one report, got {len(reports)}")
             report = reports[0].read_text(encoding="utf-8")
-            for required in ["nyaterm_app::diagnostic_build::symbol_probe",
+            for required in ["zzclawterm_app::diagnostic_build::symbol_probe",
                              f"Diagnostic-Build: {expected_id}",
                              "save_requested: count=1 first=1 last=1"]:
                 if required not in report:
@@ -133,7 +133,7 @@ def package(source: Path, build: Path, destination: Path, metadata: dict) -> Pat
     stage = destination / contract["root"]
     stage.mkdir()
     binaries = build / "cargo-target" / TARGET / "release"
-    executables = [("nyaterm.exe", "NyaTerm.exe"),
+    executables = [("zzclawterm.exe", "NyaTerm.exe"),
                    *((name, name) for name in contract["helper_files"])]
     for original, packaged in executables:
         executable = binaries / original
@@ -161,7 +161,7 @@ def package(source: Path, build: Path, destination: Path, metadata: dict) -> Pat
     placeholder.parent.mkdir(parents=True)
     placeholder.touch()
     shutil.copy2(diagnostic_source.TEMPLATES / "README-user.txt", stage / "README-diagnostic.txt")
-    report = verify_symbols(binaries / "nyaterm.exe", binaries / "nyaterm.pdb", build,
+    report = verify_symbols(binaries / "zzclawterm.exe", binaries / "zzclawterm.pdb", build,
                             metadata["diagnostic_id"])
     (destination / "symbol-self-test.log").write_text(report, encoding="utf-8")
     metadata["relocated_symbol_self_test"] = "passed"
@@ -242,7 +242,7 @@ def main() -> None:
     environment = build_environment(build, metadata)
     contract = portable_contract(source)
     command = ["rustup", "run", args.toolchain, "cargo", "build", "--release", "--locked", "--jobs", str(args.jobs), "--target", TARGET,
-               "-p", "nyaterm-app", "--bin", "nyaterm"]
+               "-p", "zzclawterm-app", "--bin", "zzclawterm"]
     for helper in contract["helper_files"]:
         command.extend(["-p", Path(helper).stem, "--bin", Path(helper).stem])
     log = destination / "build.log"

@@ -1,5 +1,5 @@
 [package]
-name = "nyaterm-core"
+name = "zzclawterm-core"
 version.workspace = true
 edition.workspace = true
 authors.workspace = true
@@ -10,7 +10,7 @@ repository.workspace = true
 test-support = []
 
 [dependencies]
-nyaterm-native-protocol.workspace = true
+zzclawterm-native-protocol.workspace = true
 nucleo-matcher.workspace = true
 csscolorparser = "0.7"
 aes-gcm.workspace = true
@@ -27,8 +27,8 @@ fancy-regex.workspace = true
 flate2.workspace = true
 futures.workspace = true
 glob.workspace = true
-nyaterm-mcp-protocol.workspace = true
-nyaterm-plugin-api = { path = "../nyaterm-plugin-api", default-features = false }
+zzclawterm-mcp-protocol.workspace = true
+zzclawterm-plugin-api = { path = "../zzclawterm-plugin-api", default-features = false }
 hex.workspace = true
 hmac.workspace = true
 jsonc-parser.workspace = true

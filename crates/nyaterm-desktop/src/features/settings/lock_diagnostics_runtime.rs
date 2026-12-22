@@ -2,12 +2,12 @@ use crate::app_shell::idle_lock::ScreenLockReason;
 use rust_i18n::t;
 
 use gpui::{Context, KeyDownEvent, Window};
-use nyaterm_core::{
+use zzclawterm_core::{
     DiagnosticsExportOptions, DiagnosticsRuntimeSnapshot, export_diagnostics_archive,
 };
-use nyaterm_store::{StoreDomain, store_request};
-use nyaterm_transport::SessionKind;
-use nyaterm_ui::NyaDialogWindowExt as _;
+use zzclawterm_store::{StoreDomain, store_request};
+use zzclawterm_transport::SessionKind;
+use zzclawterm_ui::NyaDialogWindowExt as _;
 
 use crate::features::{NyaTermApp, runtime_jobs::await_blocking_job, text_inputs::TextInputSetup};
 use crate::models::DiagnosticsPathPromptResult;
@@ -258,7 +258,7 @@ impl NyaTermApp {
         }
 
         let directory = self.runtime.log_dir().to_path_buf();
-        let receiver = cx.prompt_for_new_path(&directory, Some("nyaterm-diagnostics.zip"));
+        let receiver = cx.prompt_for_new_path(&directory, Some("zzclawterm-diagnostics.zip"));
         let runtime = self.runtime.clone();
         let options = self.diagnostics_export_options();
         let scheduler = self.blocking_jobs.clone();

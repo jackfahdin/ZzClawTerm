@@ -4,12 +4,12 @@ use std::sync::Arc;
 
 use futures::channel::mpsc::UnboundedReceiver;
 use gpui::{FocusHandle, ScrollHandle, UniformListScrollHandle};
-use nyaterm_core::{
+use zzclawterm_core::{
     CommandHistoryEntry, QuickCommand, QuickCommandCategory, QuickCommandCategoryPosition,
     QuickCommandRelativePosition, QuickCommandsConfig, quick_command_category_move_neighbor,
 };
-use nyaterm_store::StoreBlockingClient;
-use nyaterm_ui::{ChildWindowSlot, NyaWindowHandle};
+use zzclawterm_store::StoreBlockingClient;
+use zzclawterm_ui::{ChildWindowSlot, NyaWindowHandle};
 
 use crate::blocking_jobs::BlockingJobScheduler;
 use crate::features::{
@@ -25,7 +25,7 @@ use crate::models::{
 use super::completion_runtime::CompletionRuntime;
 use super::runtime_state::CommandRuntimeState;
 use super::staged::StagedQuickCommands;
-use nyaterm_core::completion::types::ShellCommandContext;
+use zzclawterm_core::completion::types::ShellCommandContext;
 use std::collections::HashMap;
 
 pub(in crate::features) struct CommandFeatureState {
@@ -1168,12 +1168,12 @@ impl CommandFeatureState {
 
     pub(in crate::features) fn set_quick_editor_segmented_mode(
         &mut self,
-        mode: nyaterm_core::QuickCommandSegmentedSendMode,
+        mode: zzclawterm_core::QuickCommandSegmentedSendMode,
     ) -> Option<String> {
         let editor = self.quick.editor.draft.as_mut()?;
         editor.segmented_send_mode = mode;
         editor.segmented_send_interval_input =
-            nyaterm_core::send_command::format_interval_ms(mode.default_interval_ms());
+            zzclawterm_core::send_command::format_interval_ms(mode.default_interval_ms());
         editor.error = None;
         editor.error_field = None;
         Some(editor.segmented_send_interval_input.clone())
@@ -1660,11 +1660,11 @@ impl QuickCommandFeatureState {
 
 #[cfg(test)]
 mod tests {
-    use nyaterm_core::quick_command_script::variables::QuickCommandVariableDef;
+    use zzclawterm_core::quick_command_script::variables::QuickCommandVariableDef;
     use std::{path::Path, sync::Arc};
 
     use gpui::TestAppContext;
-    use nyaterm_core::{QuickCommand, QuickCommandCategory};
+    use zzclawterm_core::{QuickCommand, QuickCommandCategory};
 
     use crate::blocking_jobs::BlockingJobScheduler;
     use crate::models::{
@@ -1747,7 +1747,7 @@ mod tests {
 
     #[test]
     fn command_creation_inherits_only_an_existing_selected_category() {
-        let dir = TestConfigDir::new("nyaterm-command-creation-category");
+        let dir = TestConfigDir::new("zzclawterm-command-creation-category");
         let mut state = command_state_with_category(
             dir.path(),
             "category-1",
@@ -1768,9 +1768,9 @@ mod tests {
 
     #[test]
     fn selected_category_restores_only_when_it_exists_or_is_uncategorized() {
-        let valid_dir = TestConfigDir::new("nyaterm-command-category-restore");
-        let uncategorized_dir = TestConfigDir::new("nyaterm-command-category-restore");
-        let stale_dir = TestConfigDir::new("nyaterm-command-category-restore");
+        let valid_dir = TestConfigDir::new("zzclawterm-command-category-restore");
+        let uncategorized_dir = TestConfigDir::new("zzclawterm-command-category-restore");
+        let stale_dir = TestConfigDir::new("zzclawterm-command-category-restore");
         let categories = vec![category("category-1", None, 0)];
         let state = command_state_with_category(valid_dir.path(), "category-1", categories.clone());
         assert_eq!(state.quick_selected_category(), "category-1");
@@ -1790,7 +1790,7 @@ mod tests {
 
     #[test]
     fn quick_category_move_neighbor_is_none_at_each_end() {
-        let test_dir = TestConfigDir::new("nyaterm-command-state-test");
+        let test_dir = TestConfigDir::new("zzclawterm-command-state-test");
         let mut state = command_state(test_dir.path());
         state.replace_quick_command_catalog(
             Vec::new(),
@@ -1820,7 +1820,7 @@ mod tests {
 
     #[test]
     fn move_quick_category_by_one_reorders_and_stops_at_the_ends() {
-        let test_dir = TestConfigDir::new("nyaterm-command-state-test");
+        let test_dir = TestConfigDir::new("zzclawterm-command-state-test");
         let mut state = command_state(test_dir.path());
         state.replace_quick_command_catalog(
             Vec::new(),
@@ -1833,7 +1833,7 @@ mod tests {
 
         assert!(state.move_quick_category_by_one("last", true).is_some());
         let order = |state: &CommandFeatureState| {
-            nyaterm_core::quick_command_category_sibling_order(
+            zzclawterm_core::quick_command_category_sibling_order(
                 state.quick_command_categories(),
                 None,
             )
@@ -1852,7 +1852,7 @@ mod tests {
 
     #[test]
     fn quick_ai_popover_toggles_and_closes() {
-        let test_dir = TestConfigDir::new("nyaterm-command-state-test");
+        let test_dir = TestConfigDir::new("zzclawterm-command-state-test");
         let mut state = command_state(test_dir.path());
 
         state.toggle_quick_ai_popover();
@@ -1864,7 +1864,7 @@ mod tests {
 
     #[test]
     fn quick_editor_literal_mode_defaults_off_and_restores_the_saved_setting() {
-        let test_dir = TestConfigDir::new("nyaterm-command-state-test");
+        let test_dir = TestConfigDir::new("zzclawterm-command-state-test");
         let mut state = command_state(test_dir.path());
         assert!(!state.toggle_quick_editor_raw_send());
         state.open_quick_editor(QuickCommandEditorState::blank());
@@ -1887,13 +1887,13 @@ mod tests {
     fn quick_editor_restores_millisecond_intervals_without_rounding() {
         for interval_ms in [1, 15, 999, 1001, 60000, 300001, 3600000, u64::MAX] {
             let mut saved = command("milliseconds");
-            saved.segmented_send = Some(nyaterm_core::QuickCommandSegmentedSend {
+            saved.segmented_send = Some(zzclawterm_core::QuickCommandSegmentedSend {
                 interval_ms,
                 ..Default::default()
             });
             let editor = QuickCommandEditorState::from_command(saved);
             assert_eq!(
-                nyaterm_core::send_command::parse_interval_ms(
+                zzclawterm_core::send_command::parse_interval_ms(
                     &editor.segmented_send_interval_input
                 ),
                 Some(interval_ms)
@@ -1903,12 +1903,12 @@ mod tests {
 
     #[test]
     fn quick_editor_segmented_options_restore_and_follow_unit_defaults() {
-        let test_dir = TestConfigDir::new("nyaterm-command-state-test");
+        let test_dir = TestConfigDir::new("zzclawterm-command-state-test");
         let mut state = command_state(test_dir.path());
         let mut saved = command("segmented");
         saved.execution_mode = Some("append".to_string());
-        saved.segmented_send = Some(nyaterm_core::QuickCommandSegmentedSend {
-            mode: nyaterm_core::QuickCommandSegmentedSendMode::Character,
+        saved.segmented_send = Some(zzclawterm_core::QuickCommandSegmentedSend {
+            mode: zzclawterm_core::QuickCommandSegmentedSendMode::Character,
             interval_ms: 20,
             ..Default::default()
         });
@@ -1916,19 +1916,19 @@ mod tests {
         assert_eq!(editor.execution_mode, "segmented");
         assert_eq!(
             editor.segmented_send_mode,
-            nyaterm_core::QuickCommandSegmentedSendMode::Character
+            zzclawterm_core::QuickCommandSegmentedSendMode::Character
         );
         assert_eq!(editor.segmented_send_interval_input, "0.02");
 
         state.open_quick_editor(editor);
         assert_eq!(
             state
-                .set_quick_editor_segmented_mode(nyaterm_core::QuickCommandSegmentedSendMode::Line),
+                .set_quick_editor_segmented_mode(zzclawterm_core::QuickCommandSegmentedSendMode::Line),
             Some("1.00".to_string())
         );
         assert_eq!(
             state.set_quick_editor_segmented_mode(
-                nyaterm_core::QuickCommandSegmentedSendMode::Character
+                zzclawterm_core::QuickCommandSegmentedSendMode::Character
             ),
             Some("0.02".to_string())
         );
@@ -1950,7 +1950,7 @@ mod tests {
 
     #[test]
     fn quick_command_clear_all_accepts_empty_categories_but_protects_open_editors() {
-        let dir = TestConfigDir::new("nyaterm-command-clear-all");
+        let dir = TestConfigDir::new("zzclawterm-command-clear-all");
         let mut state = command_state(dir.path());
         assert!(!state.can_clear_quick_commands());
         state.replace_quick_command_catalog(Vec::new(), vec![category("empty", None, 0)]);
@@ -1963,7 +1963,7 @@ mod tests {
 
     #[test]
     fn quick_editor_picker_state_is_exclusive_and_resets_on_close() {
-        let test_dir = TestConfigDir::new("nyaterm-command-state-test");
+        let test_dir = TestConfigDir::new("zzclawterm-command-state-test");
         let mut state = command_state(test_dir.path());
         state.open_quick_editor(QuickCommandEditorState::blank());
 
@@ -2005,7 +2005,7 @@ mod tests {
 
     #[test]
     fn quick_editor_category_choices_offer_creation_for_partial_but_not_exact_matches() {
-        let dir = TestConfigDir::new("nyaterm-command-category-choices");
+        let dir = TestConfigDir::new("zzclawterm-command-category-choices");
         let mut state = command_state_with_category(
             dir.path(),
             "all",
@@ -2049,7 +2049,7 @@ mod tests {
 
     #[test]
     fn quick_editor_category_navigation_prefers_existing_and_resets_on_search_and_reopen() {
-        let dir = TestConfigDir::new("nyaterm-command-category-navigation");
+        let dir = TestConfigDir::new("zzclawterm-command-category-navigation");
         let mut state =
             command_state_with_category(dir.path(), "all", vec![category("TEST123", None, 0)]);
         state.open_quick_editor(QuickCommandEditorState::blank());
@@ -2077,7 +2077,7 @@ mod tests {
 
     #[test]
     fn quick_editor_category_submission_only_stages_creation_and_cannot_submit_twice() {
-        let dir = TestConfigDir::new("nyaterm-command-category-draft");
+        let dir = TestConfigDir::new("zzclawterm-command-category-draft");
         let mut state =
             command_state_with_category(dir.path(), "all", vec![category("TEST123", None, 0)]);
         state.open_quick_editor(QuickCommandEditorState::blank());
@@ -2105,7 +2105,7 @@ mod tests {
 
     #[test]
     fn category_deletion_clears_filter_and_matching_editor_category() {
-        let test_dir = TestConfigDir::new("nyaterm-command-state-test");
+        let test_dir = TestConfigDir::new("zzclawterm-command-state-test");
         let mut state = command_state(test_dir.path());
         state.replace_quick_command_catalog(Vec::new(), vec![category("category-1", None, 0)]);
         state.open_quick_editor(QuickCommandEditorState::blank());
@@ -2130,7 +2130,7 @@ mod tests {
 
     #[test]
     fn variable_values_are_synchronized_by_name_at_the_owner_boundary() {
-        let test_dir = TestConfigDir::new("nyaterm-command-state-test");
+        let test_dir = TestConfigDir::new("zzclawterm-command-state-test");
         let mut state = command_state(test_dir.path());
         state.request_quick_variable_prompt(QuickCommandVariablePromptState {
             command_id: "command-1".to_string(),
@@ -2165,9 +2165,9 @@ mod tests {
 
     #[test]
     fn import_and_detached_editor_lifecycles_clear_pending_state_atomically() {
-        let test_dir = TestConfigDir::new("nyaterm-command-state-test");
+        let test_dir = TestConfigDir::new("zzclawterm-command-state-test");
         let mut state = command_state(test_dir.path());
-        assert!(state.request_quick_import_path(QuickCommandImportPathPromptKind::NyatermJson));
+        assert!(state.request_quick_import_path(QuickCommandImportPathPromptKind::ZzClawTermJson));
         assert!(!state.request_quick_import_path(QuickCommandImportPathPromptKind::XshellXts));
         state.finish_quick_import_path();
         assert!(state.request_quick_import_path(QuickCommandImportPathPromptKind::XshellXts));

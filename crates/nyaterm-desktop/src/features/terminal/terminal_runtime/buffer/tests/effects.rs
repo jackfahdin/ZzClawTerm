@@ -2,7 +2,7 @@ use super::super::effects::{
     MAX_OSC52_REPLY_CHARS, limit_osc52_clipboard_reply_text, queue_osc52_clipboard_load_replies,
     terminal_effects_need_ui_apply,
 };
-use nyaterm_terminal::{TerminalClipboardLoad, TerminalEffects};
+use zzclawterm_terminal::{TerminalClipboardLoad, TerminalEffects};
 use std::sync::Arc;
 
 #[test]

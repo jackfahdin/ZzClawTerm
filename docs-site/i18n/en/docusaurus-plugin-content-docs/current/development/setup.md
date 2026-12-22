@@ -51,8 +51,8 @@ Running the desktop application also requires a working Vulkan driver and an X11
 ## Clone the repository
 
 ```bash
-git clone https://github.com/nyakang/nyaterm.git
-cd nyaterm
+git clone https://github.com/nyakang/zzclawterm.git
+cd zzclawterm
 ```
 
 Cargo manages all application dependencies. The Node.js dependencies in this repository belong to `docs-site` only.
@@ -60,7 +60,7 @@ Cargo manages all application dependencies. The Node.js dependencies in this rep
 ## Run the application
 
 ```bash
-cargo run -p nyaterm-app --bin nyaterm
+cargo run -p zzclawterm-app --bin zzclawterm
 ```
 
 The first build compiles GPUI and every dependency, so it takes noticeably longer than subsequent incremental builds.
@@ -70,7 +70,7 @@ The first build compiles GPUI and every dependency, so it takes noticeably longe
 RDP and VNC each run in a separate helper process that the application resolves beside its own executable. The command above **only builds the application**, so both protocols fail with `HelperMissing`. Build the helpers first:
 
 ```bash
-cargo build -p nyaterm-rdp-helper -p nyaterm-vnc-helper
+cargo build -p zzclawterm-rdp-helper -p zzclawterm-vnc-helper
 ```
 
 A bare `cargo build` builds the application and both helpers because they are the workspace `default-members`. `cargo check` checks all three too, but does not produce helper executables that the application can launch. If you use a custom `CARGO_TARGET_DIR`, `--target`, or profile, keep the helpers in the same directory as the application.
@@ -103,8 +103,8 @@ python -m unittest scripts.tests.test_check_release_assets scripts.tests.test_pa
 The non-ignored RDP/VNC helper lifecycle integration tests are covered automatically by workspace tests, including handshake, normal exit, and crash/hang reaping. They can also be run directly:
 
 ```bash
-cargo test -p nyaterm-rdp-helper --test lifecycle --locked
-cargo test -p nyaterm-vnc-helper --test lifecycle --locked
+cargo test -p zzclawterm-rdp-helper --test lifecycle --locked
+cargo test -p zzclawterm-vnc-helper --test lifecycle --locked
 ```
 
 These lifecycle tests launch real helper executables but do not connect to real RDP/VNC servers, so they do not replace manual protocol interoperability, framebuffer, clipboard, or input-path acceptance. `cargo fmt --all` writes formatting changes; use it only when you intend to apply them.
@@ -112,10 +112,10 @@ These lifecycle tests launch real helper executables but do not connect to real 
 ## Release-profile build
 
 ```bash
-cargo build -p nyaterm-app --bin nyaterm --release --locked
+cargo build -p zzclawterm-app --bin zzclawterm --release --locked
 ```
 
-The native binary is written to `target/release/nyaterm`, or `target/release/nyaterm.exe` on Windows. This command builds only the application binary — neither the helpers nor any installer.
+The native binary is written to `target/release/zzclawterm`, or `target/release/zzclawterm.exe` on Windows. This command builds only the application binary — neither the helpers nor any installer.
 
 Release packages come from `scripts/release/package_native.py`. It builds the application and both helpers with locked dependencies, puts the helpers next to the application, and produces native installers and portable packages. When you add a helper, its `HELPER_BINS` list must be updated too.
 
@@ -158,7 +158,7 @@ Packagers that build from source (nixpkgs and similar) can declare that they own
 the update channel by setting `NYATERM_PACKAGE_MANAGER` at build time:
 
 ```bash
-NYATERM_PACKAGE_MANAGER=nix cargo build -p nyaterm-app --release --locked
+NYATERM_PACKAGE_MANAGER=nix cargo build -p zzclawterm-app --release --locked
 ```
 
 The value is baked into the binary at compile time: the application skips the
@@ -180,7 +180,7 @@ The Release workflow requires `NYATERM_GITHUB_GIST_CLIENT_ID`, the Gitee/R2 repo
 
 Native packaging depends on target-platform tools: Windows uses NSIS and package verification also needs 7-Zip; macOS uses `codesign` and `hdiutil`; Linux uses tools such as `appimagetool`, `dpkg-shlibdeps`, `dpkg-deb`, `rpmbuild`, and `rpm`/`rpm2cpio`. Running only the Python packaging unit tests on a machine without those tools is therefore not a native package build.
 
-Automated verification checks the artifact set, archive paths, application and helper presence, binary architecture, version, and package metadata. It does not prove that the GUI launches, and does not cover real install/upgrade/uninstall flows, shortcuts or `nyaterm:` URL-handler invocation, signing/notarization and Gatekeeper/SmartScreen trust, real RDP/VNC sessions, or GPU, IME, PTY, clipboard, and window lifecycle behavior. Release candidates must be accepted manually on the corresponding target OS, with the actual platform and results recorded truthfully.
+Automated verification checks the artifact set, archive paths, application and helper presence, binary architecture, version, and package metadata. It does not prove that the GUI launches, and does not cover real install/upgrade/uninstall flows, shortcuts or `zzclawterm:` URL-handler invocation, signing/notarization and Gatekeeper/SmartScreen trust, real RDP/VNC sessions, or GPU, IME, PTY, clipboard, and window lifecycle behavior. Release candidates must be accepted manually on the corresponding target OS, with the actual platform and results recorded truthfully.
 
 ## Selective CI jobs
 
@@ -196,7 +196,7 @@ Unclassified paths, new crates, Cargo manifests/lockfiles, and shared build conf
 
 Regular CI and packaging share Rust 1.99.1 pinned in the root `rust-toolchain.toml`. `python scripts/ci/test_scripts.py` discovers script regressions automatically. Windows resource, WiX and diagnostic native tests use `--suite windows-resources`, `--suite windows-msi` and `--suite diagnostic`; a selected suite fails if required tools are missing. Job Summary records skipped test counts.
 
-Release and Snapshot share six-platform packaging. Provenance binds actual source, target/variant, compiler, lockfile, build configuration and package hashes. `release_provenance.py verify --legacy` supports old records; new publication requires complete v2 provenance and compatibility packages, otherwise all packages must be rebuilt. Gitee and Nix share structured publication receipts and support independent retries. See the [Release tooling runbook](https://github.com/nyakang/nyaterm/blob/main/scripts/release/README.md) for recovery.
+Release and Snapshot share six-platform packaging. Provenance binds actual source, target/variant, compiler, lockfile, build configuration and package hashes. `release_provenance.py verify --legacy` supports old records; new publication requires complete v2 provenance and compatibility packages, otherwise all packages must be rebuilt. Gitee and Nix share structured publication receipts and support independent retries. See the [Release tooling runbook](https://github.com/nyakang/zzclawterm/blob/main/scripts/release/README.md) for recovery.
 
 Stable releases, prereleases and signed rehearsals with `verify_release=true` all include glibc 2.31; ordinary Linux packages retain a glibc 2.35 baseline. Download `_linux_x64_glibc231.tar.gz` or `.deb` from the corresponding GitHub Release assets or the R2 `releases/v<version>/` directory and verify `SHA256SUMS`. Compatibility packages continue to require manual upgrades and leave existing updater channels intact. Snapshot builds only the six native platforms by default and retains fixed `main-snapshot` download links. Stable releases generate Windows MSI packages; prereleases and Snapshots do not.
 
@@ -229,7 +229,7 @@ Note that the script compares heading counts, not translated wording.
 
 ## Changing third-party dependencies
 
-The third-party dependencies NyaTerm patches are **not vendored into this repository**. Each is a patch series on a fork under [github.com/nyakang](https://github.com/nyakang) on branch `nyaterm`, consumed from a revision pinned in the root `Cargo.toml`: `alacritty`, `gpui-kit`, `IronRDP`, `russh`, `russh-sftp`, `sspi-rs`, `vnc-rs`, `zed` (`gpui`), and `zmodem2`.
+The third-party dependencies NyaTerm patches are **not vendored into this repository**. Each is a patch series on a fork under [github.com/nyakang](https://github.com/nyakang) on branch `zzclawterm`, consumed from a revision pinned in the root `Cargo.toml`: `alacritty`, `gpui-kit`, `IronRDP`, `russh`, `russh-sftp`, `sspi-rs`, `vnc-rs`, `zed` (`gpui`), and `zmodem2`.
 
 The workflow is: commit to the fork branch, push, then bump the pinned revision in the root `Cargo.toml`. Keep the patch series split by concern rather than squashed, and record the reason and the validation performed on the patch commit and in that branch's `NYATERM.md`. Prefer rebasing an existing series onto a newer upstream revision over accumulating snapshots.
 
@@ -238,9 +238,9 @@ The workflow is: commit to the fork branch, push, then bump the pinned revision 
 ## Development conventions
 
 - Read the root `AGENTS.md` and `CONTRIBUTING.md` first.
-- UI state and views live in `nyaterm-desktop`; shared controls live in `nyaterm-ui`.
+- UI state and views live in `zzclawterm-desktop`; shared controls live in `zzclawterm-ui`.
 - Transport, terminal, and core crates stay independent of GPUI.
-- New UI text updates both locale files under `crates/nyaterm-i18n/locales/`.
+- New UI text updates both locale files under `crates/zzclawterm-i18n/locales/`.
 - Never use real credentials in tests, logs, or diagnostic data.
 
 ## GPUI main-branch cutover
@@ -253,4 +253,4 @@ The candidate version `2.0.0` does not mean it has been published. Maintainers r
 
 Release packages use a slim layout. The Plugins panel installs helpers and private runtime libraries for SPICE, RDP Builtin, VNC, and Android on demand. Debug builds also support helpers beside the application executable and explicit paths through `NYATERM_SPICE_HELPER`, `NYATERM_RDP_HELPER`, `NYATERM_VNC_HELPER`, and `NYATERM_ANDROID_HELPER`. Build each helper together with its adjacent runtime libraries.
 
-Components must support the application's version and target platform. Android, RDP, VNC, and SPICE helpers are built, tested, and released in the independent `nyakang/nyaterm-plugins` repository. This repository shares the IPC contract through `nyaterm-native-protocol`, pinned to an exact revision in the root `Cargo.toml`. Component releases use that repository's protected signing pipeline and signed `native/v1/index.json`. Component updates are manual, and compatible installed versions survive application upgrades.
+Components must support the application's version and target platform. Android, RDP, VNC, and SPICE helpers are built, tested, and released in the independent `nyakang/zzclawterm-plugins` repository. This repository shares the IPC contract through `zzclawterm-native-protocol`, pinned to an exact revision in the root `Cargo.toml`. Component releases use that repository's protected signing pipeline and signed `native/v1/index.json`. Component updates are manual, and compatible installed versions survive application upgrades.

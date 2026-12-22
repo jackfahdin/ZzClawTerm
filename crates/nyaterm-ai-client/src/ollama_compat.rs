@@ -3,7 +3,7 @@
 use std::sync::Arc;
 
 use futures::StreamExt;
-use nyaterm_core::ai::{
+use zzclawterm_core::ai::{
     AiChatCompletion, AiChatRequest, AiChatStreamDelta, AiMessage,
     completion::{AiContentPart, AiProviderError, AiProviderErrorKind as Kind},
 };
@@ -228,14 +228,14 @@ async fn process_line(
             }
             delta
                 .tool_call_deltas
-                .push(nyaterm_core::ai::AiToolCallDelta {
+                .push(zzclawterm_core::ai::AiToolCallDelta {
                     index: result.tool_calls.len(),
                     id_delta: Some(id.clone()),
                     name_delta: Some(name.into()),
                     arguments_delta: arguments.to_string(),
                     thought_signature: None,
                 });
-            result.tool_calls.push(nyaterm_core::ai::AiToolCall {
+            result.tool_calls.push(zzclawterm_core::ai::AiToolCall {
                 id: Some(id),
                 name: name.into(),
                 arguments,
@@ -275,7 +275,7 @@ fn fill_metadata(result: &mut AiChatCompletion, raw: Value) {
         .and_then(|(input, output)| input.checked_add(output));
     result.metadata.finish_reason = raw["done_reason"].as_str().map(str::to_string);
     result.metadata.provider_model = raw["model"].as_str().map(str::to_string);
-    result.metadata.assistant_turn.protocol = Some(nyaterm_core::ai::AiProviderApiProtocol::Ollama);
+    result.metadata.assistant_turn.protocol = Some(zzclawterm_core::ai::AiProviderApiProtocol::Ollama);
     result.metadata.assistant_turn.parts = vec![AiContentPart::Text(result.text.clone())];
     if let Some(reasoning) = &result.reasoning_content {
         result

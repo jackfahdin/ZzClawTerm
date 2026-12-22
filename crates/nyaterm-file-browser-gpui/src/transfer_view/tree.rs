@@ -4,10 +4,10 @@ use gpui::{
     AnyElement, App, Bounds, BoxShadow, Context, IntoElement, KeyDownEvent, MouseButton, Pixels,
     Point, SharedString, UniformListDecoration, Window, div, prelude::*, px, rgb, svg,
 };
-use nyaterm_files::file_browser::{FileBrowserBackendKind, file_browser_parent};
-use nyaterm_files::sftp::{SftpFileEntry, SftpFileType};
-use nyaterm_ui::icons::transfer_entry_icon;
-use nyaterm_ui::{NyaButton, NyaButtonVariant, NyaHoverCard, ThemePalette};
+use zzclawterm_files::file_browser::{FileBrowserBackendKind, file_browser_parent};
+use zzclawterm_files::sftp::{SftpFileEntry, SftpFileType};
+use zzclawterm_ui::icons::transfer_entry_icon;
+use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaHoverCard, ThemePalette};
 use rust_i18n::t;
 use std::ops::Range;
 
@@ -78,7 +78,7 @@ pub fn transfer_tree_row<H: BrowserViewHost>(
         } else {
             gpui::rgba(0)
         })
-        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
         .text_color(if is_selected {
             rgb(palette.primary)
         } else {
@@ -247,7 +247,7 @@ pub fn transfer_tree_row<H: BrowserViewHost>(
                     .text_color(rgb(palette.primary))
                     .child(svg().path("icons/conn/terminal.svg").size(px(14.)))
                     .tooltip(|window, cx| {
-                        nyaterm_ui::NyaTooltip::new(
+                        zzclawterm_ui::NyaTooltip::new(
                             t!("fileExplorer.currentTerminalDirectory").to_string(),
                         )
                         .build(window, cx)
@@ -262,7 +262,7 @@ pub fn transfer_tree_row<H: BrowserViewHost>(
                     .text_color(rgb(palette.text_muted))
                     .child("!")
                     .tooltip(move |window, cx| {
-                        nyaterm_ui::NyaTooltip::new(error.clone()).build(window, cx)
+                        zzclawterm_ui::NyaTooltip::new(error.clone()).build(window, cx)
                     }),
             )
         });
@@ -333,7 +333,7 @@ impl UniformListDecoration for TreePositionHint {
                     .border_1()
                     .border_color(rgb(self.palette.border))
                     .bg(rgb(self.palette.surface))
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .text_color(rgb(self.palette.text_muted))
                     .child(
                         svg()
@@ -372,7 +372,7 @@ fn transfer_tree_hover_card(
         .flex()
         .flex_col()
         .gap_2()
-        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
         .text_color(rgb(palette.text))
         .child(
             div()
@@ -382,8 +382,8 @@ fn transfer_tree_hover_card(
                 .child(
                     div()
                         .w_full()
-                        .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
-                        .font_weight(nyaterm_ui::typography::UI_WEIGHT_HEADING)
+                        .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
+                        .font_weight(zzclawterm_ui::typography::UI_WEIGHT_HEADING)
                         .child(details.name.clone()),
                 )
                 .child(
@@ -392,7 +392,7 @@ fn transfer_tree_hover_card(
                             .px_1()
                             .rounded_sm()
                             .bg(rgb(palette.hover))
-                            .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                             .text_color(rgb(palette.text_muted))
                             .child(details.kind.clone()),
                     ),
@@ -440,7 +440,7 @@ fn transfer_tree_hover_details(entry: &SftpFileEntry) -> TransferTreeHoverDetail
     if let Some(size) = entry.size.filter(|_| !entry.is_directory()) {
         metadata.push((
             t!("fileExplorer.size").to_string(),
-            nyaterm_ui::presentation::format_file_size(Some(size)),
+            zzclawterm_ui::presentation::format_file_size(Some(size)),
         ));
     }
     if let Some(mode) = entry.permissions {
@@ -472,7 +472,7 @@ fn transfer_tree_hover_details(entry: &SftpFileEntry) -> TransferTreeHoverDetail
 mod tests {
 
     use super::transfer_tree_hover_details;
-    use nyaterm_files::sftp::{SftpFileEntry, SftpFileType};
+    use zzclawterm_files::sftp::{SftpFileEntry, SftpFileType};
 
     #[test]
     fn hover_details_omit_unknown_metadata_and_directory_sizes() {

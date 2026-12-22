@@ -112,7 +112,7 @@ impl Supervisor {
     ) -> io::Result<Self> {
         let state = Arc::clone(&heartbeat);
         let worker =
-            nyaterm_core::runtime::worker::spawn("remote-helper-supervisor".into(), move || {
+            zzclawterm_core::runtime::worker::spawn("remote-helper-supervisor".into(), move || {
                 loop {
                     if state.stopped.load(Ordering::Acquire) {
                         return;

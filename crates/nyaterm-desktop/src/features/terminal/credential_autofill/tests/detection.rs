@@ -9,8 +9,8 @@ use crate::features::terminal::credential_autofill::detection::{
 use crate::features::test_support::app_with_visible_local_session;
 use crate::test_support::TestConfigDir;
 use gpui::{AppContext as _, TestAppContext};
-use nyaterm_core::CredentialPromptKind;
-use nyaterm_core::credential_autofill::matching::detect_live_prompt_kind as credential_autofill_detect_prompt_kind;
+use zzclawterm_core::CredentialPromptKind;
+use zzclawterm_core::credential_autofill::matching::detect_live_prompt_kind as credential_autofill_detect_prompt_kind;
 
 #[test]
 fn credential_autofill_snapshot_detection_requires_active_session_and_no_pending_match() {
@@ -187,7 +187,7 @@ fn credential_autofill_detect_prompt_kind_without_regex() {
 }
 #[test]
 fn tui_label_search_is_bounded_and_never_skips_unrelated_text() {
-    let root = TestConfigDir::new("nyaterm-gateshell-bounds");
+    let root = TestConfigDir::new("zzclawterm-gateshell-bounds");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "s1");
@@ -224,7 +224,7 @@ fn credential_autofill_dwell_requires_a_stable_prompt() {
 }
 #[test]
 fn login_banner_above_empty_input_is_not_a_username_prompt() {
-    let root = TestConfigDir::new("nyaterm-login-banner-label");
+    let root = TestConfigDir::new("zzclawterm-login-banner-label");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "s1");

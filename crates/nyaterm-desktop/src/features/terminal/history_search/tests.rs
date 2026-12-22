@@ -3,10 +3,10 @@ use std::net::{TcpListener, TcpStream};
 use std::time::{Duration, Instant};
 
 use gpui::{AppContext as _, Context, TestAppContext};
-use nyaterm_core::terminal::editing::EditPhase;
-use nyaterm_core::terminal::history_search::HistorySearchPhase;
-use nyaterm_terminal::protocol::TerminalProtocolState;
-use nyaterm_transport::TelnetSessionConfig;
+use zzclawterm_core::terminal::editing::EditPhase;
+use zzclawterm_core::terminal::history_search::HistorySearchPhase;
+use zzclawterm_terminal::protocol::TerminalProtocolState;
+use zzclawterm_transport::TelnetSessionConfig;
 
 use super::HistorySearchGesture;
 use crate::features::NyaTermApp;
@@ -104,7 +104,7 @@ fn settle(app: &mut NyaTermApp, id: &str, cx: &mut Context<NyaTermApp>) {
 #[test]
 fn recall_calibration_replays_selection_and_preserves_unselected_text_and_spaces() {
     for marked in [false, true] {
-        let dir = TestConfigDir::new("nyaterm-search-selection");
+        let dir = TestConfigDir::new("zzclawterm-search-selection");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "fixture");
@@ -172,7 +172,7 @@ fn recall_calibration_replays_selection_and_preserves_unselected_text_and_spaces
 
 #[test]
 fn recall_click_uses_latest_target_only_after_calibration() {
-    let dir = TestConfigDir::new("nyaterm-search-click");
+    let dir = TestConfigDir::new("zzclawterm-search-click");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, dir.path(), "fixture");
@@ -235,7 +235,7 @@ fn recovery_revokes_on_new_input_session_switch_and_write_failure() {
         "broadcast",
         "disabled",
     ] {
-        let dir = TestConfigDir::new("nyaterm-search-cancel");
+        let dir = TestConfigDir::new("zzclawterm-search-cancel");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
@@ -289,7 +289,7 @@ fn recovery_revokes_on_new_input_session_switch_and_write_failure() {
 
 #[test]
 fn unchanged_snapshot_and_deadline_cannot_acknowledge_a_probe() {
-    let dir = TestConfigDir::new("nyaterm-search-timeout");
+    let dir = TestConfigDir::new("zzclawterm-search-timeout");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
@@ -339,7 +339,7 @@ fn unchanged_snapshot_and_deadline_cannot_acknowledge_a_probe() {
 #[test]
 fn failed_search_cancel_and_submission_never_learn_search_queries() {
     for exit in [b"\x07".as_slice(), b"\r".as_slice(), b"\x03".as_slice()] {
-        let dir = TestConfigDir::new("nyaterm-search-failed");
+        let dir = TestConfigDir::new("zzclawterm-search-failed");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
@@ -367,7 +367,7 @@ fn failed_search_cancel_and_submission_never_learn_search_queries() {
 
 #[test]
 fn ordinary_input_during_calibration_cancels_the_gesture_and_waits_for_fresh_echo() {
-    let dir = TestConfigDir::new("nyaterm-search-interleaved");
+    let dir = TestConfigDir::new("zzclawterm-search-interleaved");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
@@ -392,7 +392,7 @@ fn ordinary_input_during_calibration_cancels_the_gesture_and_waits_for_fresh_ech
 
 #[test]
 fn navigation_after_search_keeps_recovery_but_changed_text_revokes_it() {
-    let dir = TestConfigDir::new("nyaterm-search-navigation");
+    let dir = TestConfigDir::new("zzclawterm-search-navigation");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");

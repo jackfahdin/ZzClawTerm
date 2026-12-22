@@ -1,6 +1,6 @@
 //! Transient presentation contracts; none of these types change saved AI history.
 
-use nyaterm_core::ai::AiAgentStepStatus;
+use zzclawterm_core::ai::AiAgentStepStatus;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum AiResponsePhase {

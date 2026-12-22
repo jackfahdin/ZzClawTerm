@@ -1,8 +1,8 @@
 //! Reproducible synthetic workload; never reads actual user configuration.
 use std::time::Instant;
 
-use nyaterm_core::sync_schema::{SyncProjection, SyncScope, SyncValues};
-use nyaterm_sync::engine::prepare;
+use zzclawterm_core::sync_schema::{SyncProjection, SyncScope, SyncValues};
+use zzclawterm_sync::engine::prepare;
 use serde_json::json;
 use uuid::Uuid;
 

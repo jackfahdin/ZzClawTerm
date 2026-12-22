@@ -2,8 +2,8 @@
 
 use super::sftp_duplicate_prompt_id;
 use crate::models::event_wake::{ANY_INTEREST, EventWake};
-use nyaterm_files::sftp::SftpTransferControl;
-use nyaterm_files::sftp_transfer_types::{
+use zzclawterm_files::sftp::SftpTransferControl;
+use zzclawterm_files::sftp_transfer_types::{
     SftpDuplicateDecision, SftpDuplicateRequest, SftpDuplicateResolver, SftpTransferDirection,
 };
 use std::collections::VecDeque;

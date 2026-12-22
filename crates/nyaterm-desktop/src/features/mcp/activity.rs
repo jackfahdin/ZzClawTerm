@@ -4,7 +4,7 @@ use std::collections::HashMap;
 use std::time::Duration;
 
 use gpui::{Context, Task};
-use nyaterm_store::StoreDomain;
+use zzclawterm_store::StoreDomain;
 
 use self::model::{ActivityFilter, ActivityOutcome, ActivityPage, project_activity};
 use crate::features::NyaTermApp;
@@ -253,11 +253,11 @@ mod visibility_tests {
     use crate::models::{SettingsTab, WorkspaceTabId};
     use crate::test_support::{TestAppCleanup, TestConfigDir};
     use gpui::TestAppContext;
-    use nyaterm_core::workspace_layout::tabs::TerminalWindowNode;
+    use zzclawterm_core::workspace_layout::tabs::TerminalWindowNode;
 
     #[test]
     fn mcp_activity_requires_an_expanded_visible_settings_page() {
-        let root = TestConfigDir::new("nyaterm-mcp-activity-visibility");
+        let root = TestConfigDir::new("zzclawterm-mcp-activity-visibility");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "local");

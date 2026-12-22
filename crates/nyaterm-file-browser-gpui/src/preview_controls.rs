@@ -1,8 +1,8 @@
 //! Preview chrome consumes display metadata and sends actions to the workspace owner.
 use gpui::{App, IntoElement, SharedString, Window, div, prelude::*, px, rgb, svg};
-use nyaterm_core::file_encoding::{FileEncoding, FileReadEncoding, FileTextFormat};
-use nyaterm_ui::{NyaDropdownMenu, NyaMenuItem};
-use nyaterm_ui::{NyaScrollable as _, NyaTooltip, ThemePalette};
+use zzclawterm_core::file_encoding::{FileEncoding, FileReadEncoding, FileTextFormat};
+use zzclawterm_ui::{NyaDropdownMenu, NyaMenuItem};
+use zzclawterm_ui::{NyaScrollable as _, NyaTooltip, ThemePalette};
 use rust_i18n::t;
 use std::rc::Rc;
 
@@ -260,7 +260,7 @@ impl PreviewControls {
                 .child(
                     div()
                         .px_2()
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .text_color(rgb(palette.text_muted))
                         .child(
                             t!("filePreview.pageOfTotal", page = current, total = total)

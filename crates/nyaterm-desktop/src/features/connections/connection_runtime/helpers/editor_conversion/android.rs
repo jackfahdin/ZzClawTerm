@@ -2,7 +2,7 @@ use super::super::validation::ConnectionEditorValidationError;
 use super::super::validation::parse_port;
 use crate::models::ConnectionEditorState;
 use crate::models::ConnectionKindTab;
-use nyaterm_core::ConnectionType;
+use zzclawterm_core::ConnectionType;
 
 pub(super) fn restore(editor: &mut ConnectionEditorState, config: ConnectionType) {
     match config {
@@ -14,23 +14,23 @@ pub(super) fn restore(editor: &mut ConnectionEditorState, config: ConnectionType
             editor.android_mtp = device.is_mtp();
             editor.android_usb = matches!(
                 device,
-                nyaterm_core::models::android::AdbDeviceSelector::Usb { .. }
+                zzclawterm_core::models::android::AdbDeviceSelector::Usb { .. }
             );
             match device {
-                nyaterm_core::models::android::AdbDeviceSelector::Unsupported(_) => {
+                zzclawterm_core::models::android::AdbDeviceSelector::Unsupported(_) => {
                     editor.android_unsupported = true;
                     editor.host.clear();
                     editor.error = Some("Unsupported Android connection settings".into());
                 }
-                nyaterm_core::models::android::AdbDeviceSelector::Mtp { id } => {
+                zzclawterm_core::models::android::AdbDeviceSelector::Mtp { id } => {
                     editor.host = id;
                     editor.port.clear();
                 }
-                nyaterm_core::models::android::AdbDeviceSelector::Usb { serial } => {
+                zzclawterm_core::models::android::AdbDeviceSelector::Usb { serial } => {
                     editor.host = serial;
                     editor.port.clear();
                 }
-                nyaterm_core::models::android::AdbDeviceSelector::Tcp { host, port } => {
+                zzclawterm_core::models::android::AdbDeviceSelector::Tcp { host, port } => {
                     editor.host = host;
                     editor.port = port.to_string();
                 }
@@ -56,11 +56,11 @@ pub(super) fn build(
                 });
             }
             let device = if editor.android_mtp {
-                nyaterm_core::models::android::AdbDeviceSelector::Mtp { id: host }
+                zzclawterm_core::models::android::AdbDeviceSelector::Mtp { id: host }
             } else if editor.android_usb {
-                nyaterm_core::models::android::AdbDeviceSelector::Usb { serial: host }
+                zzclawterm_core::models::android::AdbDeviceSelector::Usb { serial: host }
             } else {
-                nyaterm_core::models::android::AdbDeviceSelector::Tcp {
+                zzclawterm_core::models::android::AdbDeviceSelector::Tcp {
                     host,
                     port: parse_port(&editor.port)?,
                 }

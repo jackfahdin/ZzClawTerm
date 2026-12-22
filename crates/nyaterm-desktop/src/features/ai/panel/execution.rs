@@ -1,9 +1,9 @@
-pub(super) use nyaterm_ai_gpui::transcript::AiExecutionGroup;
+pub(super) use zzclawterm_ai_gpui::transcript::AiExecutionGroup;
 // Request-scoped execution groups projected from the existing transcript.
 
 use gpui::{Context, IntoElement, div, prelude::*, px, rgb};
-use nyaterm_ai_gpui::messages::agent_identity_header;
-use nyaterm_ui::chat::running_indicator;
+use zzclawterm_ai_gpui::messages::agent_identity_header;
+use zzclawterm_ui::chat::running_indicator;
 use rust_i18n::t;
 
 use crate::features::ai::panel::activity::{
@@ -75,7 +75,7 @@ impl AiPanel {
                     .flex()
                     .items_center()
                     .gap_1()
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .child(if summary.status == AiActivityStatus::Running {
                         running_indicator(format!("ai-execution-running-{id}"), rgb(palette.link))
                             .into_any_element()
@@ -120,7 +120,7 @@ impl AiPanel {
                             .text_ellipsis()
                             .whitespace_nowrap()
                             .overflow_hidden()
-                            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                             .text_color(rgb(
                                 if summary.status == AiActivityStatus::NeedsApproval {
                                     palette.warning
@@ -196,7 +196,7 @@ impl AiPanel {
                         .flex()
                         .items_center()
                         .gap_1()
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .text_color(rgb(color))
                         .child(div().flex_none().w(px(12.)).child(marker))
                         .child(

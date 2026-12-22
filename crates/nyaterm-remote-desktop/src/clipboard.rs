@@ -1,4 +1,4 @@
-pub use nyaterm_native_protocol::clipboard::{
+pub use zzclawterm_native_protocol::clipboard::{
     ClipboardAccess, ClipboardCommand, ClipboardContent, ClipboardEvent,
 };
 use sha2::{Digest, Sha256};

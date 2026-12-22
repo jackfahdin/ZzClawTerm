@@ -212,7 +212,7 @@ mod tests {
         let config = super::client_config("codex", 8002, "fixture").unwrap();
         let value: toml::Value = toml::from_str(&config).unwrap();
         assert_eq!(
-            value["mcp_servers"]["nyaterm"]["http_headers"]["Authorization"].as_str(),
+            value["mcp_servers"]["zzclawterm"]["http_headers"]["Authorization"].as_str(),
             Some("Bearer fixture")
         );
         for client in ["claude", "cursor", "generic"] {
@@ -222,7 +222,7 @@ mod tests {
             let server = if client == "generic" {
                 &value
             } else {
-                &value["mcpServers"]["nyaterm"]
+                &value["mcpServers"]["zzclawterm"]
             };
             assert_eq!(server["url"], "http://127.0.0.1:8002/mcp");
             assert_eq!(server["headers"]["Authorization"], "Bearer fixture");

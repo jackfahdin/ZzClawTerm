@@ -3,8 +3,8 @@ use crate::features::NyaTermApp;
 use crate::models::TransferJobKind;
 use crate::models::TransferJobStatus;
 use gpui::Context;
-use nyaterm_remote_desktop::ClipboardOrigin;
-use nyaterm_remote_desktop::RemoteDesktopViewState;
+use zzclawterm_remote_desktop::ClipboardOrigin;
+use zzclawterm_remote_desktop::RemoteDesktopViewState;
 use std::time::Duration;
 use std::time::Instant;
 pub(in crate::features::remote_desktop) use worker::ClipboardWorker;
@@ -218,7 +218,7 @@ impl NyaTermApp {
             RemoteDesktopClipboardTarget::Spice => {
                 if let Err(error) = self.remote_desktop.spice_manager.send(
                     &session_id,
-                    nyaterm_remote_desktop::spice::protocol::SpiceControl::Clipboard {
+                    zzclawterm_remote_desktop::spice::protocol::SpiceControl::Clipboard {
                         text: text.into(),
                     },
                 ) {

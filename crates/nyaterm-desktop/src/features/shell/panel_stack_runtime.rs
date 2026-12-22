@@ -11,7 +11,7 @@ use gpui::{
     StatefulInteractiveElement as _, Styled as _, Window, canvas, deferred, div, point,
     prelude::FluentBuilder as _, px, rgb, size, svg,
 };
-use nyaterm_core::truncate_preview;
+use zzclawterm_core::truncate_preview;
 
 use crate::features::NyaTermApp;
 use crate::features::pages::remote::HostToolKind;
@@ -20,10 +20,10 @@ use crate::models::{
     SettingsTab,
 };
 use crate::theme::ThemePalette;
-use nyaterm_ui::presentation::{
+use zzclawterm_ui::presentation::{
     conversation_panel_header_with_actions_with_metrics, panel_header_with_actions_with_metrics,
 };
-use nyaterm_ui::{
+use zzclawterm_ui::{
     NyaButton, NyaButtonVariant, NyaDialogWindowExt as _, NyaTooltip, nya_popup_is_active,
 };
 
@@ -1190,7 +1190,7 @@ impl NyaTermApp {
             return Some(
                 div()
                     .flex_none()
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .text_color(rgb(self.theme_palette().text_dimmed))
                     .child(count.to_string())
                     .into_any_element(),
@@ -1357,7 +1357,7 @@ impl NyaTermApp {
                 let can_refresh = self.session.active_has_inspectable_host()
                     && !self.remote_ops.stats_is_pending();
                 let app = cx.entity().downgrade();
-                use nyaterm_core::models::workspace_layout::StatsViewMode;
+                use zzclawterm_core::models::workspace_layout::StatsViewMode;
                 let trend = self.remote_ops.stats_view_mode() == &StatsViewMode::Trend;
                 let toggle = header_svg_icon_button(
                     self.effective_ui_metrics(),
@@ -1559,7 +1559,7 @@ impl NyaTermApp {
                                                     .items_center()
                                                     .gap_2()
                                                     .text_size(
-                                                        nyaterm_ui::typography::UI_CAPTION_REMS,
+                                                        zzclawterm_ui::typography::UI_CAPTION_REMS,
                                                     )
                                                     .text_color(rgb(palette.danger))
                                                     .cursor_pointer()
@@ -1702,7 +1702,7 @@ impl NyaTermApp {
 
 fn docker_header_menu_layer(content: impl IntoElement) -> gpui::Deferred {
     // Escape the header's clip and paint above the panel body and resize handles.
-    nyaterm_ui::overlay::regional_overlay_layer(
+    zzclawterm_ui::overlay::regional_overlay_layer(
         "docker-header-menu-layer",
         gpui::anchored()
             .anchor(gpui::Anchor::TopRight)
@@ -1721,7 +1721,7 @@ fn panel_meta_version_or_dash(value: &str) -> String {
 }
 
 fn header_svg_icon_button(
-    metrics: nyaterm_ui::sizing::UiMetrics,
+    metrics: zzclawterm_ui::sizing::UiMetrics,
     palette: ThemePalette,
     id: impl Into<String>,
     icon_path: &'static str,
@@ -1729,7 +1729,7 @@ fn header_svg_icon_button(
     enabled: bool,
     on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
 ) -> gpui::Stateful<gpui::Div> {
-    nyaterm_ui::presentation::panel_header_icon_button_with_metrics(
+    zzclawterm_ui::presentation::panel_header_icon_button_with_metrics(
         palette, id, icon_path, tooltip, None, enabled, metrics, on_click,
     )
 }
@@ -1792,8 +1792,8 @@ mod tests {
 
     #[test]
     fn stats_header_switches_workspace_mode_without_starting_refresh() {
-        use nyaterm_core::models::workspace_layout::StatsViewMode;
-        let test_dir = TestConfigDir::new("nyaterm-stats-header");
+        use zzclawterm_core::models::workspace_layout::StatsViewMode;
+        let test_dir = TestConfigDir::new("zzclawterm-stats-header");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, test_dir.path(), "stats-header-test");
@@ -1844,7 +1844,7 @@ mod tests {
 
     #[test]
     fn ai_panel_titles_reserve_space_for_clickable_actions_at_narrow_widths() {
-        let test_dir = TestConfigDir::new("nyaterm-ai-panel-header");
+        let test_dir = TestConfigDir::new("zzclawterm-ai-panel-header");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, test_dir.path(), "header-test");
@@ -1866,7 +1866,7 @@ mod tests {
                         app.ai.start_new_chat();
                         app.ai.begin_chat_request(
                             "MixedCase 中文 👩🏽‍💻 long conversation title ".repeat(40),
-                            nyaterm_core::AiMode::Ask,
+                            zzclawterm_core::AiMode::Ask,
                             None,
                         );
                         app.ai.cancel_chat_and_agent();
@@ -1957,7 +1957,7 @@ mod tests {
 
     #[test]
     fn panel_stack_resize_tracks_real_layout_with_cached_connections_and_monitor() {
-        let test_dir = TestConfigDir::new("nyaterm-panel-stack-resize");
+        let test_dir = TestConfigDir::new("zzclawterm-panel-stack-resize");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, test_dir.path(), "resize-test");
@@ -2060,7 +2060,7 @@ mod tests {
 
     #[test]
     fn floating_panel_close_stays_clickable_without_covering_actions_at_narrow_widths() {
-        let test_dir = TestConfigDir::new("nyaterm-floating-panel-header");
+        let test_dir = TestConfigDir::new("zzclawterm-floating-panel-header");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, test_dir.path(), "header-test");
@@ -2070,7 +2070,7 @@ mod tests {
             app.sync_ai_active_scope(cx);
             app.ai.begin_chat_request(
                 "MixedCase 中文 👩🏽‍💻 long conversation title ".repeat(40),
-                nyaterm_core::AiMode::Ask,
+                zzclawterm_core::AiMode::Ask,
                 None,
             );
             app.ai.cancel_chat_and_agent();
@@ -2152,7 +2152,7 @@ mod tests {
 
     #[test]
     fn floating_panel_visibility_is_independent_of_hidden_activity_rail() {
-        let test_dir = TestConfigDir::new("nyaterm-floating-monitor-demand");
+        let test_dir = TestConfigDir::new("zzclawterm-floating-monitor-demand");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, test_dir.path(), "monitor-test");

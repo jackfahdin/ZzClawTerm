@@ -262,9 +262,9 @@ mod tests {
         TerminalWindowNode, WorkspacePaneNode, WorkspaceSplitDirection,
     };
     use gpui::{AppContext as _, Bounds, Entity, TestAppContext, point, px, size};
-    use nyaterm_core::{AiExecutionProfile, AppRuntime, RuntimeMode, test_support::TestTempDir};
-    use nyaterm_transport::LocalSessionConfig;
-    use nyaterm_transport::SessionKind;
+    use zzclawterm_core::{AiExecutionProfile, AppRuntime, RuntimeMode, test_support::TestTempDir};
+    use zzclawterm_transport::LocalSessionConfig;
+    use zzclawterm_transport::SessionKind;
     use std::time::Instant;
 
     fn pending(
@@ -448,7 +448,7 @@ mod tests {
     }
 
     fn fixture(cx: &mut TestAppContext) -> (Entity<NyaTermApp>, TestTempDir) {
-        let root = TestTempDir::new("nyaterm-terminal-groups");
+        let root = TestTempDir::new("zzclawterm-terminal-groups");
         let runtime = AppRuntime::from_parts_for_test(
             RuntimeMode::Portable,
             root.path().to_path_buf(),

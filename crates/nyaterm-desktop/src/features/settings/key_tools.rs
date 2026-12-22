@@ -4,9 +4,9 @@ use std::sync::{
 };
 
 use gpui::Entity;
-use nyaterm_core::SshKey;
-use nyaterm_transport::ssh_keys::SshPrivateKeyFormat;
-use nyaterm_ui::{NyaDialogHandle, NyaInputState};
+use zzclawterm_core::SshKey;
+use zzclawterm_transport::ssh_keys::SshPrivateKeyFormat;
+use zzclawterm_ui::{NyaDialogHandle, NyaInputState};
 
 pub(in crate::features) struct KeySummary {
     pub name: String,

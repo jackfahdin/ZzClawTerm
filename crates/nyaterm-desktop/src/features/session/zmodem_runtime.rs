@@ -5,15 +5,15 @@ use crate::models::{
     TransferJobStatus,
 };
 use gpui::{Context, PathPromptOptions, SharedString};
-use nyaterm_files::sftp::SftpService;
-use nyaterm_files::sftp_transfer_types::{
+use zzclawterm_files::sftp::SftpService;
+use zzclawterm_files::sftp_transfer_types::{
     SftpDuplicateDecision, SftpDuplicatePolicy, SftpDuplicateRequest, SftpDuplicateResolver,
     SftpTransferDirection, SftpTransferProgress,
 };
-use nyaterm_transport::zmodem::runtime::{
+use zzclawterm_transport::zmodem::runtime::{
     ZmodemRuntime as ZmodemWorker, ZmodemRuntimeEvent as ZmodemWorkerEvent,
 };
-use nyaterm_transport::{
+use zzclawterm_transport::{
     SshSessionConfig, ZmodemAction, ZmodemDetectResult, ZmodemDetector, ZmodemDirection,
     ZmodemEvent, ZmodemTransfer,
 };
@@ -59,10 +59,10 @@ impl Default for ZmodemSessionState {
 }
 
 impl ZmodemSessionState {
-    pub(crate) fn runtime_consumer(&self) -> Option<nyaterm_transport::SessionEventConsumerId> {
+    pub(crate) fn runtime_consumer(&self) -> Option<zzclawterm_transport::SessionEventConsumerId> {
         self.worker.as_ref().map(ZmodemWorker::consumer_id)
     }
-    pub(crate) fn rebind_wake(&self, wake: nyaterm_transport::zmodem::runtime::RuntimeWake) {
+    pub(crate) fn rebind_wake(&self, wake: zzclawterm_transport::zmodem::runtime::RuntimeWake) {
         if let Some(worker) = &self.worker {
             worker.set_wake(wake);
         }
@@ -408,7 +408,7 @@ impl NyaTermApp {
         state.pending_upload = Some(files.clone());
         state.pending_download = false;
         // Remote side runs `rz` and emits ZMODEM upload (local send) headers.
-        let cmd = nyaterm_transport::zmodem::receive_command(overwrite);
+        let cmd = zzclawterm_transport::zmodem::receive_command(overwrite);
         match self.write_session_input_recorded(&session_id, &cmd) {
             Ok(()) => {
                 self.shell.set_status(format!(
@@ -838,7 +838,7 @@ impl NyaTermApp {
                     } else {
                         "zmodem-download-complete"
                     },
-                    nyaterm_ui::notification::NyaNotificationKind::Success,
+                    zzclawterm_ui::notification::NyaNotificationKind::Success,
                     rust_i18n::t!("zmodem.complete").to_string(),
                     cx,
                 );
@@ -874,7 +874,7 @@ impl NyaTermApp {
                     self.shell.set_status(format!("ZMODEM failed: {reason}"));
                     self.notify_background_operation(
                         "zmodem-transfer-failed",
-                        nyaterm_ui::notification::NyaNotificationKind::Error,
+                        zzclawterm_ui::notification::NyaNotificationKind::Error,
                         rust_i18n::t!("zmodem.failed", reason = reason.as_str()).to_string(),
                         cx,
                     );
@@ -1272,8 +1272,8 @@ mod tests {
     use crate::models::{SessionLaunchConfig, SessionRuntimeMetadata, TransferJobStatus};
     use crate::test_support::TestConfigDir;
     use gpui::{AppContext as _, Context, Subscription, TestAppContext};
-    use nyaterm_core::{AiExecutionProfile, AppRuntime, RuntimeMode, uuid};
-    use nyaterm_transport::{LocalSessionConfig, ZmodemAction, ZmodemDirection, ZmodemEvent};
+    use zzclawterm_core::{AiExecutionProfile, AppRuntime, RuntimeMode, uuid};
+    use zzclawterm_transport::{LocalSessionConfig, ZmodemAction, ZmodemDirection, ZmodemEvent};
     use std::path::PathBuf;
     use std::time::{Duration, Instant};
 
@@ -1304,7 +1304,7 @@ mod tests {
                     .session
                     .start_zmodem_runtime(
                         SESSION_ID,
-                        nyaterm_transport::ZmodemTransfer::new(ZmodemDirection::Upload, &[]),
+                        zzclawterm_transport::ZmodemTransfer::new(ZmodemDirection::Upload, &[]),
                     )
                     .unwrap();
                 app.zmodem_state_mut(SESSION_ID).worker = Some(worker);
@@ -1398,7 +1398,7 @@ mod tests {
         }
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
-        cx.update(nyaterm_ui::init_components);
+        cx.update(zzclawterm_ui::init_components);
         let app = app(&mut cx);
         app.update(&mut cx, |app, cx| {
             app.terminal
@@ -1407,7 +1407,7 @@ mod tests {
                 .session
                 .start_zmodem_runtime(
                     SESSION_ID,
-                    nyaterm_transport::ZmodemTransfer::new(ZmodemDirection::Upload, &[]),
+                    zzclawterm_transport::ZmodemTransfer::new(ZmodemDirection::Upload, &[]),
                 )
                 .unwrap();
             app.zmodem_state_mut(SESSION_ID).worker = Some(worker);
@@ -1546,7 +1546,7 @@ mod tests {
 
     fn app(cx: &mut TestAppContext) -> gpui::Entity<NyaTermApp> {
         let root = std::env::temp_dir().join(format!(
-            "nyaterm-zmodem-panel-{}-{}",
+            "zzclawterm-zmodem-panel-{}-{}",
             std::process::id(),
             uuid()
         ));
@@ -1594,7 +1594,7 @@ mod tests {
 
     #[test]
     fn idle_zmodem_asterisk_reaches_terminal_without_a_second_output_event() {
-        let root = TestConfigDir::new("nyaterm-zmodem-idle-asterisk");
+        let root = TestConfigDir::new("zzclawterm-zmodem-idle-asterisk");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), SESSION_ID);
@@ -1620,7 +1620,7 @@ mod tests {
 
     #[test]
     fn output_discontinuity_discards_zmodem_prefix_before_idle_flush() {
-        let root = TestConfigDir::new("nyaterm-zmodem-idle-reset");
+        let root = TestConfigDir::new("zzclawterm-zmodem-idle-reset");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), SESSION_ID);
@@ -1912,7 +1912,7 @@ mod tests {
 
     #[test]
     fn automatic_reveal_failure_preserves_success_when_worker_finishes() {
-        let root = TestConfigDir::new("nyaterm-zmodem-reveal-failure");
+        let root = TestConfigDir::new("zzclawterm-zmodem-reveal-failure");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app(&mut cx);

@@ -3,8 +3,8 @@
 //! Commands run through transport execution APIs without exposing SSH handlers.
 
 use crate::host::{HostOs, HostTarget};
-use nyaterm_transport::ssh_execution::{RemoteCommandOutput, ensure_remote_command_success};
-use nyaterm_transport::{SshMultiplexHandle, SshSessionConfig};
+use zzclawterm_transport::ssh_execution::{RemoteCommandOutput, ensure_remote_command_success};
+use zzclawterm_transport::{SshMultiplexHandle, SshSessionConfig};
 use std::time::Duration;
 
 pub const PROCESS_LIST_UNSUPPORTED_MARKER: &str = "NYATERM_PROCESS_UNSUPPORTED";

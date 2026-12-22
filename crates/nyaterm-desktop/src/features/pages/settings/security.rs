@@ -4,10 +4,10 @@ use crate::features::pages::settings::settings_preference_toggle_row;
 use rust_i18n::t;
 
 use gpui::{Context, IntoElement, SharedString, div, prelude::*, rgb};
-use nyaterm_ui::NyaSelectOption;
+use zzclawterm_ui::NyaSelectOption;
 
 use crate::features::pages::settings::panel::SettingsPanel;
-use nyaterm_ui::NyaTooltip;
+use zzclawterm_ui::NyaTooltip;
 
 use super::{
     settings_input_control, settings_preference_row, settings_preference_section, settings_switch,
@@ -98,7 +98,7 @@ impl SettingsPanel {
                             |this| {
                                 this.child(
                                     div()
-                                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                         .text_color(rgb(palette.text_muted))
                                         .child(master_set_label),
                                 )

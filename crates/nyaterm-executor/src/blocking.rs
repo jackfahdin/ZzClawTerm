@@ -341,7 +341,7 @@ impl BlockingJobScheduler {
             let receiver = Arc::clone(&receiver);
             let worker_shared = Arc::clone(&shared);
             match thread::Builder::new()
-                .name(format!("nyaterm-blocking-{worker_index}"))
+                .name(format!("zzclawterm-blocking-{worker_index}"))
                 .spawn(move || worker_loop(receiver, worker_shared))
             {
                 Ok(worker) => workers.push(worker),

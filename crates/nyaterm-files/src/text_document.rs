@@ -1,6 +1,6 @@
 //! Encoding-aware documents preserve revisions of the original on-disk bytes.
 use crate::remote_file::{RemoteTextDocument, RemoteTextRevision};
-use nyaterm_core::file_encoding::{FileReadEncoding, FileTextFormat, decode_file_text};
+use zzclawterm_core::file_encoding::{FileReadEncoding, FileTextFormat, decode_file_text};
 
 pub(crate) struct ByteDocument {
     pub path: String,

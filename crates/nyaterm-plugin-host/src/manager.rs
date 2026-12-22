@@ -6,13 +6,13 @@ use std::sync::{
     atomic::{AtomicBool, Ordering},
 };
 
-use nyaterm_core::plugins::invocation::{ActionInput, ActionResult, validate_input};
-use nyaterm_core::plugins::manifest::{ActionManifest, PluginManifest};
-use nyaterm_core::plugins::preferences::PluginPreferences;
-use nyaterm_core::plugins::template::expand;
-use nyaterm_core::plugins::{ErrorCode, PluginError, PluginResult, PluginStatus, validate_id};
-use nyaterm_core::runtime::AppRuntime;
-use nyaterm_store::plugin_preferences::PluginPreferenceStore;
+use zzclawterm_core::plugins::invocation::{ActionInput, ActionResult, validate_input};
+use zzclawterm_core::plugins::manifest::{ActionManifest, PluginManifest};
+use zzclawterm_core::plugins::preferences::PluginPreferences;
+use zzclawterm_core::plugins::template::expand;
+use zzclawterm_core::plugins::{ErrorCode, PluginError, PluginResult, PluginStatus, validate_id};
+use zzclawterm_core::runtime::AppRuntime;
+use zzclawterm_store::plugin_preferences::PluginPreferenceStore;
 
 use crate::package::{Package, StagingDirectory, io_error, load, reject_link, reject_path_links};
 use crate::runtime::{CallTicket, RuntimeEngine, RuntimeInstance, RuntimeLimits, RuntimeToken};
@@ -49,7 +49,7 @@ pub struct Contribution {
 
 #[derive(Clone, Default, PartialEq, Eq)]
 pub struct CatalogSnapshot {
-    pub permission_requests: BTreeMap<String, Vec<nyaterm_core::plugins::extension::Grant>>,
+    pub permission_requests: BTreeMap<String, Vec<zzclawterm_core::plugins::extension::Grant>>,
     pub plugins: Vec<PluginSnapshot>,
     pub contributions: Vec<Contribution>,
     pub startup_error: Option<PluginError>,
@@ -389,7 +389,7 @@ impl PluginManager {
         capability: &str,
         scope: &str,
     ) -> PluginResult<()> {
-        use nyaterm_core::plugins::extension::{Capability, Grant, Scope};
+        use zzclawterm_core::plugins::extension::{Capability, Grant, Scope};
         self.ensure_active()?;
         if self
             .entries
@@ -626,13 +626,13 @@ impl Drop for PluginManager {
 mod tests {
     use crate::manager::PluginManager;
     use crate::runtime::RuntimeLimits;
-    use nyaterm_core::plugins::ErrorCode;
-    use nyaterm_core::test_support::TestTempDir;
+    use zzclawterm_core::plugins::ErrorCode;
+    use zzclawterm_core::test_support::TestTempDir;
     use std::fs;
 
     #[test]
     fn prepared_update_cannot_overwrite_a_newer_registry_revision_or_preferences() {
-        let root = TestTempDir::new("nyaterm-preparation-revision");
+        let root = TestTempDir::new("zzclawterm-preparation-revision");
         let source = root.join("source");
         fs::create_dir_all(&source).unwrap();
         fs::write(source.join("plugin.toml"), "schema_version = 2\nid = \"fixture\"\nname = \"Fixture\"\nversion = \"1.0.0\"\nauthors = []\ndescription = \"Fixture\"\nhost_version = \">=2.0.0-preview.4\"\napi_version = \"2.0.0\"\ncomponent = \"plugin.wasm\"\n[[actions]]\nid = \"count\"\nname = \"Count\"\ndescription = \"Count\"\nresult = \"text\"\n").unwrap();
@@ -669,7 +669,7 @@ mod tests {
 
     #[test]
     fn idle_zero_capacity_mailbox_shutdown_joins_without_a_polling_timeout() {
-        let root = TestTempDir::new("nyaterm-zero-capacity-shutdown");
+        let root = TestTempDir::new("zzclawterm-zero-capacity-shutdown");
         let source = root.join("source");
         fs::create_dir_all(&source).unwrap();
         let manifest = fs::read_to_string(concat!(

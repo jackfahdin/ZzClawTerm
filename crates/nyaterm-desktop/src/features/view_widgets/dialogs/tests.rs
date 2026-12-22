@@ -4,7 +4,7 @@ use std::{
 };
 
 use gpui::{AppContext as _, Context, IntoElement as _, Render, TestAppContext, Window, div};
-use nyaterm_ui::{NyaDialogWindowExt as _, NyaInput, NyaInputState, nya_root};
+use zzclawterm_ui::{NyaDialogWindowExt as _, NyaInput, NyaInputState, nya_root};
 
 use super::FormSaveCompletion;
 use crate::features::test_support::app_with_visible_local_session;
@@ -19,7 +19,7 @@ impl Render for Host {
 
 #[test]
 fn async_form_waits_for_save_rejects_duplicates_and_closes_on_success() {
-    let root = TestConfigDir::new("nyaterm-async-form");
+    let root = TestConfigDir::new("zzclawterm-async-form");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "async-form");
@@ -87,7 +87,7 @@ fn confirmation_default_focus_selects_the_requested_action_without_changing_canc
     use crate::features::view_widgets::dialogs::ConfirmationOptions;
     use gpui::{KeyDownEvent, KeyUpEvent, Keystroke};
 
-    let root = TestConfigDir::new("nyaterm-confirmation-focus");
+    let root = TestConfigDir::new("zzclawterm-confirmation-focus");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "confirmation-focus");

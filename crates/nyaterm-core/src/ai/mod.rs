@@ -107,7 +107,7 @@ pub enum AiBackendKind {
 #[serde(rename_all = "snake_case")]
 pub enum AiAgentKind {
     #[default]
-    Nyaterm,
+    ZzClawTerm,
     Codex,
     ClaudeCode,
     Acp(String),
@@ -271,7 +271,7 @@ pub fn validate_ai_session_scope(
 
 pub fn normalize_ai_history_sessions(history: &mut AiHistoryFile) {
     for session in &mut history.sessions {
-        if session.agent_kind == AiAgentKind::Nyaterm
+        if session.agent_kind == AiAgentKind::ZzClawTerm
             && let Some(metadata) = session.backend_metadata.as_ref()
             && metadata.backend == AiBackendKind::Codex
         {
@@ -1468,7 +1468,7 @@ fn request_system_prompt(request: &AiChatRequest, settings: &AiSettings) -> Cow<
         );
     }
     if request.mode == AiMode::Ask
-        && request.agent_kind == AiAgentKind::Nyaterm
+        && request.agent_kind == AiAgentKind::ZzClawTerm
         && let Some(prompt) = request
             .options
             .skill
@@ -1484,7 +1484,7 @@ fn request_system_prompt(request: &AiChatRequest, settings: &AiSettings) -> Cow<
     };
     // Only the built-in Agent reads additional instructions: external agents run
     // their own CLI prompts, and Ask mode has no execution loop to shape.
-    if request.mode != AiMode::Agent || request.agent_kind != AiAgentKind::Nyaterm {
+    if request.mode != AiMode::Agent || request.agent_kind != AiAgentKind::ZzClawTerm {
         return Cow::Borrowed(base);
     }
     prompts::with_custom_instructions(
@@ -1498,7 +1498,7 @@ fn request_user_prompt(request: &AiChatRequest, settings: &AiSettings) -> String
     if request.options.connectivity_test {
         return "Confirm that this model can respond.".into();
     }
-    let native = request.agent_kind == AiAgentKind::Nyaterm;
+    let native = request.agent_kind == AiAgentKind::ZzClawTerm;
     if native
         && request.mode == AiMode::Ask
         && request

@@ -1,5 +1,5 @@
-use nyaterm_terminal_gpui::geometry::terminal_hit_test_visual_y_offset_px;
-pub(in crate::features) use nyaterm_terminal_gpui::geometry::{
+use zzclawterm_terminal_gpui::geometry::terminal_hit_test_visual_y_offset_px;
+pub(in crate::features) use zzclawterm_terminal_gpui::geometry::{
     TerminalHitTestGeometry, terminal_cell_for_visual_geometry, terminal_gutter_metrics,
     terminal_line_number_digits, terminal_snapshot_row_for_visual_geometry,
 };
@@ -7,7 +7,7 @@ use std::collections::HashSet;
 
 use gpui::{App, Bounds, Context, FontWeight, Pixels, Point, px};
 
-use nyaterm_core::TerminalViewportInsets;
+use zzclawterm_core::TerminalViewportInsets;
 
 use crate::features::NyaTermApp;
 use crate::features::shell::configured_appearance_font_stack;
@@ -16,7 +16,7 @@ use crate::features::terminal::terminal_surface_entity::{
     TerminalVisualScrollGeometry, terminal_snapshot_anchor_row_for_display_offset,
 };
 use crate::models::TerminalCellPos;
-use nyaterm_terminal_gpui::gutter::terminal_timestamp_format_width_chars;
+use zzclawterm_terminal_gpui::gutter::terminal_timestamp_format_width_chars;
 
 use super::{CELL_WIDTH_RATIO, LINE_HEIGHT_RATIO};
 use crate::features::terminal::{
@@ -24,7 +24,7 @@ use crate::features::terminal::{
 };
 use crate::features::{FontResolutionSource, FontResolutionStatus, normalize_font_family};
 
-pub(in crate::features) use nyaterm_terminal_gpui::fonts::{
+pub(in crate::features) use zzclawterm_terminal_gpui::fonts::{
     measure_terminal_font, terminal_font_with_features,
 };
 
@@ -53,7 +53,7 @@ struct TerminalFontResolution {
 
 // Apply spacing once to the raw font advance, before snapping rows to device pixels.
 fn spaced_cell_size(
-    settings: &nyaterm_core::AppSettingsSummary,
+    settings: &zzclawterm_core::AppSettingsSummary,
     font_size: f32,
     advance: f32,
     font_line: f32,
@@ -82,7 +82,7 @@ impl NyaTermApp {
             .unwrap_or_else(|| self.fallback_terminal_cell_size());
         (
             cell_w,
-            nyaterm_core::terminal_snapped_cell_height(cell_h, self.terminal.layout.scale_factor),
+            zzclawterm_core::terminal_snapped_cell_height(cell_h, self.terminal.layout.scale_factor),
         )
     }
 
@@ -591,7 +591,7 @@ impl NyaTermApp {
     pub(in crate::features) fn terminal_line_number_digits_for_session(
         &self,
         session_id: Option<&str>,
-        snapshot: &nyaterm_terminal::TerminalSnapshot,
+        snapshot: &zzclawterm_terminal::TerminalSnapshot,
     ) -> usize {
         let current = terminal_line_number_digits(snapshot);
         session_id
@@ -603,7 +603,7 @@ impl NyaTermApp {
 
 #[cfg(test)]
 pub(in crate::features) fn terminal_snapshot_row_for_viewport_row(
-    snapshot: &nyaterm_terminal::TerminalSnapshot,
+    snapshot: &zzclawterm_terminal::TerminalSnapshot,
     display_offset: usize,
     viewport_rows: usize,
     scrollback_len: usize,
@@ -628,7 +628,7 @@ mod tests {
     use std::sync::Arc;
 
     use gpui::{Point, Size, px};
-    use nyaterm_terminal::TerminalScreen;
+    use zzclawterm_terminal::TerminalScreen;
 
     use crate::features::terminal::terminal_surface::terminal_absolute_line_for_snapshot_row;
     use crate::features::terminal::{ResolvedAppearanceFont, TerminalFontMeasurement};
@@ -643,9 +643,9 @@ mod tests {
 
     #[test]
     fn terminal_spacing_scales_the_legacy_height_and_offsets_each_column_once() {
-        let mut settings = nyaterm_core::AppSettingsSummary::default();
+        let mut settings = zzclawterm_core::AppSettingsSummary::default();
         let cell =
-            |s: &nyaterm_core::AppSettingsSummary| super::spaced_cell_size(s, 14., 8.25, 20.);
+            |s: &zzclawterm_core::AppSettingsSummary| super::spaced_cell_size(s, 14., 8.25, 20.);
         assert_eq!(cell(&settings), (8.25, 18.));
         assert_eq!(
             super::spaced_cell_size(&settings, 16., 10., 21.),
@@ -656,7 +656,7 @@ mod tests {
         let (w, h) = cell(&settings);
         assert_eq!(w, 7.75);
         assert!((h - 21.6).abs() < 0.001);
-        assert_eq!(nyaterm_core::terminal_snapped_cell_height(h, 1.25), 21.6);
+        assert_eq!(zzclawterm_core::terminal_snapped_cell_height(h, 1.25), 21.6);
         settings.terminal_letter_spacing_tenths = 15;
         assert_eq!(cell(&settings).0, 9.75);
         settings.terminal_letter_spacing_tenths = -20;
@@ -706,7 +706,7 @@ mod tests {
         );
     }
 
-    fn test_hit_test_snapshot() -> Arc<nyaterm_terminal::TerminalSnapshot> {
+    fn test_hit_test_snapshot() -> Arc<zzclawterm_terminal::TerminalSnapshot> {
         Arc::new(TerminalScreen::default().viewport_snapshot(0))
     }
 
@@ -718,7 +718,7 @@ mod tests {
 
     #[test]
     fn snapshot_row_mapping_anchors_viewport_rows_inside_retained_snapshot() {
-        let mut screen = nyaterm_terminal::TerminalScreen::default();
+        let mut screen = zzclawterm_terminal::TerminalScreen::default();
         screen.advance_decoded_text(&terminal_output_lines(80));
         let base = screen.viewport_snapshot(0);
         let viewport_rows = base.row_count().max(1);
@@ -756,7 +756,7 @@ mod tests {
 
     #[test]
     fn gutter_line_number_digits_match_actual_max_display_line_number() {
-        let mut screen = nyaterm_terminal::TerminalScreen::new(80, 24);
+        let mut screen = zzclawterm_terminal::TerminalScreen::new(80, 24);
         screen.set_scrollback_limit(500_000);
         for _ in 0..20_000 {
             screen.advance(b"x\r\n");
@@ -850,7 +850,7 @@ mod tests {
 
         // Reproduce the scenario from logical_line_numbers_keep_local_clear_origin_when_wrapped_history_is_pruned:
         // display_line_number can exceed total_rows after wrap + scrollback prune + clear
-        let mut small = nyaterm_terminal::TerminalScreen::new(4, 2);
+        let mut small = zzclawterm_terminal::TerminalScreen::new(4, 2);
         small.set_scrollback_limit(2);
         small.clear_except_input();
         for _ in 0..10 {

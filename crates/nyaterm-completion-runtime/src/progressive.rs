@@ -1,4 +1,4 @@
-use nyaterm_core::completion::types::{CompletionCandidate, CompletionResult};
+use zzclawterm_core::completion::types::{CompletionCandidate, CompletionResult};
 
 /// Ordinary completion has no dependency on directory I/O. The caller starts
 /// both providers and revalidates each publication against current UI state.
@@ -21,7 +21,7 @@ pub async fn publish_progressively<B, P>(
 #[cfg(test)]
 mod tests {
     use super::publish_progressively;
-    use nyaterm_core::completion::types::{
+    use zzclawterm_core::completion::types::{
         CandidateKind, CandidateSource, CompletionCandidate, CompletionResult,
     };
     use std::time::Duration;
@@ -31,7 +31,7 @@ mod tests {
         let (paths, waiting) = futures::channel::oneshot::channel();
         let (events, received) = std::sync::mpsc::channel();
         let worker =
-            nyaterm_core::runtime::worker::spawn("progressive-completion-test".into(), move || {
+            zzclawterm_core::runtime::worker::spawn("progressive-completion-test".into(), move || {
                 futures::executor::block_on(publish_progressively(
                     std::future::ready(CompletionResult::default()),
                     async { waiting.await.unwrap_or_default() },

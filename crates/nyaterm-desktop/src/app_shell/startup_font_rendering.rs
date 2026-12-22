@@ -19,7 +19,7 @@ impl AppShellStartup {
         };
         let enabled = runtime
             .blocking_client()
-            .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+            .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                 store
                     .load_app_settings_summary()
                     .map(|settings| settings.font_smoothing)
@@ -34,8 +34,8 @@ impl AppShellStartup {
 mod tests {
     use super::AppShellStartup;
     use crate::test_support::TestConfigDir;
-    use nyaterm_core::{AppRuntime, RuntimeMode};
-    use nyaterm_store::StoreDomain;
+    use zzclawterm_core::{AppRuntime, RuntimeMode};
+    use zzclawterm_store::StoreDomain;
 
     fn startup(root: &TestConfigDir) -> AppShellStartup {
         AppShellStartup::prepare(&AppRuntime::from_parts_for_test(
@@ -61,7 +61,7 @@ mod tests {
 
     #[test]
     fn font_smoothing_startup_reads_committed_settings_including_legacy_default() {
-        let root = TestConfigDir::new("nyaterm-font-rendering-startup");
+        let root = TestConfigDir::new("zzclawterm-font-rendering-startup");
         let startup = startup(&root);
         assert!(!applied_value(&startup));
         let runtime = startup.store_runtime.as_ref().unwrap();
@@ -80,7 +80,7 @@ mod tests {
 
     #[test]
     fn font_smoothing_startup_uses_restored_backup_instead_of_previous_preference() {
-        let root = TestConfigDir::new("nyaterm-font-rendering-restore");
+        let root = TestConfigDir::new("zzclawterm-font-rendering-restore");
         let startup = startup(&root);
         let runtime = startup.store_runtime.as_ref().unwrap();
         let backup = root.join("font-rendering.nya");
@@ -114,7 +114,7 @@ mod tests {
         recovery
             .init_native_text_rendering_with(|_| panic!("no committed settings"))
             .unwrap();
-        let root = TestConfigDir::new("nyaterm-font-rendering-unavailable");
+        let root = TestConfigDir::new("zzclawterm-font-rendering-unavailable");
         let startup = startup(&root);
         startup
             .store_runtime
@@ -131,7 +131,7 @@ mod tests {
 
     #[test]
     fn font_smoothing_startup_reports_native_synchronization_failure() {
-        let root = TestConfigDir::new("nyaterm-font-rendering-sync-failure");
+        let root = TestConfigDir::new("zzclawterm-font-rendering-sync-failure");
         let startup = startup(&root);
         assert!(
             startup

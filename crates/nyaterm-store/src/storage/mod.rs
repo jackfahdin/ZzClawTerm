@@ -11,9 +11,9 @@ use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use sha2::{Digest, Sha256};
 use thiserror::Error;
 
-use nyaterm_core::models::networktools::NetworkToolsSettings;
-use nyaterm_core::regex_engine::RegexEnginePolicy;
-use nyaterm_core::{
+use zzclawterm_core::models::networktools::NetworkToolsSettings;
+use zzclawterm_core::regex_engine::RegexEnginePolicy;
+use zzclawterm_core::{
     AiSettings, AssetMetadata, ConnectionType, CredentialCrypto, CredentialCryptoError, Group,
     KeywordHighlightConfig, KeywordHighlightImportResult, KeywordHighlightRule,
     PortableSnapshotError, ProxyConfig, ProxyGroup, ProxyGroupsConfig, QuickCommand,
@@ -67,7 +67,7 @@ pub use self::known_hosts::{
 };
 pub use self::remote_file_backend::{RemoteFileBackendCache, RemoteFileBackendCacheEntry};
 
-const DATABASE_FILE: &str = "nyaterm.redb";
+const DATABASE_FILE: &str = "zzclawterm.redb";
 const GROUP_PREFIX: &str = "groups/";
 const CONNECTION_PREFIX: &str = "connections/";
 const TUNNEL_PREFIX: &str = "tunnels/";
@@ -137,14 +137,14 @@ const IDX_CONNECTIONS_BY_PROTOCOL_TABLE: TableDefinition<&str, &str> =
 
 // Older proxy records store a plaintext password. Only this explicit marker
 // selects encrypted decoding; malformed new ciphertext must never fall back.
-const PROXY_SECRET_PREFIX: &str = "nyaterm-proxy-secret-v4:";
+const PROXY_SECRET_PREFIX: &str = "zzclawterm-proxy-secret-v4:";
 
 #[derive(Debug, Error)]
 pub enum StorageError {
     #[error(transparent)]
-    TerminalMacro(#[from] nyaterm_core::terminal_macro::MacroError),
+    TerminalMacro(#[from] zzclawterm_core::terminal_macro::MacroError),
     #[error(transparent)]
-    CredentialResolution(#[from] nyaterm_core::models::credentials::CredentialResolveError),
+    CredentialResolution(#[from] zzclawterm_core::models::credentials::CredentialResolveError),
     #[error("database is missing: {0}")]
     MissingDatabase(PathBuf),
     #[error("database is empty: {0}")]
@@ -260,7 +260,7 @@ pub struct ConnectionStore {
 struct ConnectionPasswordRecord {
     id: String,
     connection_id: String,
-    password: nyaterm_core::SecretString,
+    password: zzclawterm_core::SecretString,
     created_at_ms: u64,
     updated_at_ms: u64,
 }
@@ -274,7 +274,7 @@ impl ConnectionStore {
 
     /// Opens an ephemeral in-memory redb database without creating files on disk.
     ///
-    /// Retains the nominal `config_dir/nyaterm.redb` path for diagnostics and
+    /// Retains the nominal `config_dir/zzclawterm.redb` path for diagnostics and
     /// optional sidecar operations while keeping table reads and writes in RAM.
     pub fn open_in_memory(config_dir: impl AsRef<Path>) -> Result<Self, StorageError> {
         let db_path = config_dir.as_ref().join(DATABASE_FILE);
@@ -531,7 +531,7 @@ impl ConnectionStore {
                 continue;
             };
             let Some(icon) =
-                nyaterm_core::models::sessions::ConnectionCustomIcon::from_legacy_data_url(
+                zzclawterm_core::models::sessions::ConnectionCustomIcon::from_legacy_data_url(
                     value,
                     connection.name.clone(),
                     current_time_ms(),
@@ -557,8 +557,8 @@ impl ConnectionStore {
 
     pub fn list_connection_custom_icons(
         &self,
-    ) -> Result<Vec<nyaterm_core::models::sessions::ConnectionCustomIcon>, StorageError> {
-        let mut icons: Vec<nyaterm_core::models::sessions::ConnectionCustomIcon> =
+    ) -> Result<Vec<zzclawterm_core::models::sessions::ConnectionCustomIcon>, StorageError> {
+        let mut icons: Vec<zzclawterm_core::models::sessions::ConnectionCustomIcon> =
             self.list_json_by_prefix(CONNECTIONS_TABLE, "connection_custom_icons/")?;
         icons.sort_by(|left, right| left.name.cmp(&right.name).then(left.id.cmp(&right.id)));
         Ok(icons)
@@ -566,7 +566,7 @@ impl ConnectionStore {
 
     pub fn save_connection_custom_icon(
         &self,
-        icon: &nyaterm_core::models::sessions::ConnectionCustomIcon,
+        icon: &zzclawterm_core::models::sessions::ConnectionCustomIcon,
     ) -> Result<(), StorageError> {
         let txn = self.db.begin_write()?;
         write_json_in_txn(
@@ -605,7 +605,7 @@ impl ConnectionStore {
         for (key, mut connection) in connections {
             let matches = connection.icon.as_deref().is_some_and(|value| {
                 value == id
-                    || nyaterm_core::models::sessions::ConnectionCustomIcon::from_legacy_data_url(
+                    || zzclawterm_core::models::sessions::ConnectionCustomIcon::from_legacy_data_url(
                         value,
                         String::new(),
                         0,
@@ -929,9 +929,9 @@ impl ConnectionStore {
     /// Validate only explicit reference patches; legacy references on untouched fields are retained.
     pub fn validate_connection_batch_references(
         &self,
-        edit: &nyaterm_core::models::connection_batch::ConnectionBatchEdit,
+        edit: &zzclawterm_core::models::connection_batch::ConnectionBatchEdit,
     ) -> Result<(), StorageError> {
-        use nyaterm_core::models::connection_batch::BatchField;
+        use zzclawterm_core::models::connection_batch::BatchField;
         let missing = |label: &str| {
             StorageError::InvalidData(format!(
                 "missing {label} reference; reopen the batch editor"
@@ -1108,7 +1108,7 @@ impl ConnectionStore {
         };
         let connection: SavedConnection = serde_json::from_value(value.clone())?;
         if !matches!(connection.config, ConnectionType::Ssh { .. })
-            || connection.ssh_profile == nyaterm_core::SshProfile::NetworkDevice
+            || connection.ssh_profile == zzclawterm_core::SshProfile::NetworkDevice
             || !connection.icon_auto_detect_enabled()
             || connection.icon.as_deref() == Some(icon)
         {
@@ -1462,11 +1462,11 @@ impl ConnectionStore {
         let current = self.load_ai_settings()?;
         let merged = merge_masked_ai_settings(&current, next);
         if let Some(token) = &merged.external_mcp.http_fixed_token {
-            nyaterm_core::ai::mcp_http::validate_http_token(token.expose_secret())
+            zzclawterm_core::ai::mcp_http::validate_http_token(token.expose_secret())
                 .map_err(|message| StorageError::InvalidData(message.into()))?;
         }
         for (index, credential) in merged.provider_credentials.iter().enumerate() {
-            nyaterm_core::ai::provider_settings::custom_header_pairs(credential).map_err(
+            zzclawterm_core::ai::provider_settings::custom_header_pairs(credential).map_err(
                 |error| StorageError::InvalidData(format!("AI provider {}: {error}", index + 1)),
             )?;
         }
@@ -1677,7 +1677,7 @@ impl ConnectionStore {
                     master_key_token.as_deref(),
                     auth.password
                         .as_ref()
-                        .map(nyaterm_core::SecretString::expose_secret),
+                        .map(zzclawterm_core::SecretString::expose_secret),
                 ) && let Ok(plaintext) = crypto.decrypt_secret(master_key_token, password)
                 {
                     auth.password = Some(plaintext.into());
@@ -2573,11 +2573,11 @@ fn clear_string_table(
 fn decrypt_optional_secret(
     crypto: &CredentialCrypto,
     master_key_token: Option<&str>,
-    value: &Option<nyaterm_core::SecretString>,
-) -> Result<Option<nyaterm_core::SecretString>, StorageError> {
+    value: &Option<zzclawterm_core::SecretString>,
+) -> Result<Option<zzclawterm_core::SecretString>, StorageError> {
     let Some(value) = value
         .as_ref()
-        .map(nyaterm_core::SecretString::expose_secret)
+        .map(zzclawterm_core::SecretString::expose_secret)
         .filter(|value| !value.is_empty())
     else {
         return Ok(None);
@@ -2595,11 +2595,11 @@ fn decrypt_optional_secret(
 fn encrypt_optional_secret(
     crypto: &CredentialCrypto,
     master_key_token: Option<&str>,
-    value: &Option<nyaterm_core::SecretString>,
-) -> Result<Option<nyaterm_core::SecretString>, StorageError> {
+    value: &Option<zzclawterm_core::SecretString>,
+) -> Result<Option<zzclawterm_core::SecretString>, StorageError> {
     let Some(value) = value
         .as_ref()
-        .map(nyaterm_core::SecretString::expose_secret)
+        .map(zzclawterm_core::SecretString::expose_secret)
         .filter(|value| !value.is_empty())
     else {
         return Ok(None);
@@ -2617,11 +2617,11 @@ fn encrypt_optional_secret(
 fn decrypt_legacy_plaintext_secret(
     crypto: &CredentialCrypto,
     master_key_token: Option<&str>,
-    value: &nyaterm_core::SecretString,
-) -> Result<nyaterm_core::SecretString, StorageError> {
+    value: &zzclawterm_core::SecretString,
+) -> Result<zzclawterm_core::SecretString, StorageError> {
     let value = value.expose_secret().trim();
     if value.is_empty() {
-        return Ok(nyaterm_core::SecretString::default());
+        return Ok(zzclawterm_core::SecretString::default());
     }
     let Some(master_key_token) = master_key_token else {
         return Ok(value.into());
@@ -2635,11 +2635,11 @@ fn decrypt_legacy_plaintext_secret(
 fn encrypt_string_secret(
     crypto: &CredentialCrypto,
     master_key_token: Option<&str>,
-    value: &nyaterm_core::SecretString,
-) -> Result<nyaterm_core::SecretString, StorageError> {
+    value: &zzclawterm_core::SecretString,
+) -> Result<zzclawterm_core::SecretString, StorageError> {
     let value = value.expose_secret().trim();
     if value.is_empty() {
-        return Ok(nyaterm_core::SecretString::default());
+        return Ok(zzclawterm_core::SecretString::default());
     }
     let Some(master_key_token) = master_key_token else {
         return Err(StorageError::MissingMasterKey);
@@ -2650,7 +2650,7 @@ fn encrypt_string_secret(
         .map_err(StorageError::from)
 }
 
-fn optional_secret_present(value: &Option<nyaterm_core::SecretString>) -> bool {
+fn optional_secret_present(value: &Option<zzclawterm_core::SecretString>) -> bool {
     value.as_ref().is_some_and(|value| !value.is_empty())
 }
 
@@ -2829,7 +2829,7 @@ fn validate_config_backup_file(
     portable_key_path: Option<PathBuf>,
 ) -> Result<(), StorageError> {
     let validation_dir = std::env::temp_dir().join(format!(
-        "nyaterm-config-backup-validate-{}-{}-{}",
+        "zzclawterm-config-backup-validate-{}-{}-{}",
         std::process::id(),
         current_time_ms(),
         uuid()

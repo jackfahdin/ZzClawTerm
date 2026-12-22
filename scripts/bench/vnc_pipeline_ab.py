@@ -12,7 +12,7 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-EXAMPLE = Path("crates/nyaterm-remote-desktop/examples/vnc_pipeline_probe.rs")
+EXAMPLE = Path("crates/zzclawterm-remote-desktop/examples/vnc_pipeline_probe.rs")
 SUFFIX = ".exe" if platform.system() == "Windows" else ""
 
 
@@ -44,11 +44,11 @@ def build(repo: Path, destination: Path, legacy: bool):
     # Separate target directories prevent same-version worktree fingerprints
     # from reusing the other implementation's helper or workspace libraries.
     for arguments in [
-        ["-p", "nyaterm-vnc-helper", "--bin", "nyaterm-vnc-helper"],
-        ["-p", "nyaterm-remote-desktop", "--example", "vnc_pipeline_probe"],
+        ["-p", "zzclawterm-vnc-helper", "--bin", "zzclawterm-vnc-helper"],
+        ["-p", "zzclawterm-remote-desktop", "--example", "vnc_pipeline_probe"],
     ]:
         subprocess.run(["cargo", "build", "--release", "--locked", "--target-dir", str(target), *arguments], cwd=repo, check=True)
-    shutil.copy2(target / "release" / f"nyaterm-vnc-helper{SUFFIX}", destination / f"helper{SUFFIX}")
+    shutil.copy2(target / "release" / f"zzclawterm-vnc-helper{SUFFIX}", destination / f"helper{SUFFIX}")
     shutil.copy2(target / "release/examples" / f"vnc_pipeline_probe{SUFFIX}", destination / f"probe{SUFFIX}")
 
 

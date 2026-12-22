@@ -1,4 +1,4 @@
-use nyaterm_core::spice::settings::{SpiceEndpoint, SpiceSecuritySettings, SpiceSettings};
+use zzclawterm_core::spice::settings::{SpiceEndpoint, SpiceSecuritySettings, SpiceSettings};
 
 /// Optional ports remain text while editing, so an empty value really disables
 /// that transport and invalid input is not silently replaced by a previous value.
@@ -107,7 +107,7 @@ impl SpiceEditorDraft {
 #[cfg(test)]
 mod tests {
     use super::SpiceEditorDraft;
-    use nyaterm_core::spice::settings::{SpiceEndpoint, SpiceSettings};
+    use zzclawterm_core::spice::settings::{SpiceEndpoint, SpiceSettings};
 
     #[test]
     fn new_spice_connection_keeps_tls_optional_after_save_and_reload() {

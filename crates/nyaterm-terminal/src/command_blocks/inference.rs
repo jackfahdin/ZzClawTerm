@@ -3,9 +3,9 @@
 use alacritty_terminal::grid::Dimensions;
 use alacritty_terminal::index::{Column, Line};
 use alacritty_terminal::term::cell::Flags;
-use nyaterm_core::command_starts_interactive_input;
-use nyaterm_core::terminal::input_tracker::MAX_TRACKED_INPUT_BYTES;
-use nyaterm_core::terminal::prompt::{
+use zzclawterm_core::command_starts_interactive_input;
+use zzclawterm_core::terminal::input_tracker::MAX_TRACKED_INPUT_BYTES;
+use zzclawterm_core::terminal::prompt::{
     match_prompt, prompts_match, single_line_command_is_complete,
 };
 use zeroize::{Zeroize, Zeroizing};

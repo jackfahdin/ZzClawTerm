@@ -3,12 +3,12 @@
 
 use std::time::{Duration, Instant};
 
-use nyaterm_core::terminal::editing::{EditIntent, plan_edit};
-use nyaterm_core::terminal::input_tracker::TerminalInputState;
-use nyaterm_terminal::TerminalScreen;
-use nyaterm_terminal::editing::resolve_input;
-use nyaterm_terminal::navigation::{NavigationKey, navigation_key_bytes};
-use nyaterm_transport::{LocalSessionConfig, SessionEvent, SessionManager};
+use zzclawterm_core::terminal::editing::{EditIntent, plan_edit};
+use zzclawterm_core::terminal::input_tracker::TerminalInputState;
+use zzclawterm_terminal::TerminalScreen;
+use zzclawterm_terminal::editing::resolve_input;
+use zzclawterm_terminal::navigation::{NavigationKey, navigation_key_bytes};
+use zzclawterm_transport::{LocalSessionConfig, SessionEvent, SessionManager};
 
 struct Shell {
     manager: SessionManager,

@@ -1,11 +1,11 @@
 use std::sync::Arc;
 
 use gpui::{Context, Window};
-use nyaterm_core::SecretString;
-use nyaterm_core::models::ssh_runtime_auth::SshCredentialSaveIntent;
-use nyaterm_store::{StoreDomain, runtime_auth::PreparedCredentialSave};
-use nyaterm_transport::SshKeyAuthConfig;
-use nyaterm_transport::ssh_authentication::{SshAuthenticationMaterial, SshAuthenticationResponse};
+use zzclawterm_core::SecretString;
+use zzclawterm_core::models::ssh_runtime_auth::SshCredentialSaveIntent;
+use zzclawterm_store::{StoreDomain, runtime_auth::PreparedCredentialSave};
+use zzclawterm_transport::SshKeyAuthConfig;
+use zzclawterm_transport::ssh_authentication::{SshAuthenticationMaterial, SshAuthenticationResponse};
 use rust_i18n::t;
 
 use super::state::{AuthMethod, RuntimeAuthenticationForm, SaveDestination};
@@ -123,7 +123,7 @@ impl NyaTermApp {
         &mut self,
         request_id: String,
         saves: Vec<PreparedCredentialSave>,
-        attempt: nyaterm_transport::connection_attempt::ConnectionAttempt,
+        attempt: zzclawterm_transport::connection_attempt::ConnectionAttempt,
         cx: &mut Context<Self>,
     ) {
         let store = self.store_blocking_client();
@@ -167,7 +167,7 @@ impl NyaTermApp {
                         this.security.set_status(message.clone());
                         this.notify_operation(
                             "ssh-auth-save",
-                            nyaterm_ui::notification::NyaNotificationKind::Warning,
+                            zzclawterm_ui::notification::NyaNotificationKind::Warning,
                             message,
                             cx,
                         );
@@ -281,7 +281,7 @@ impl NyaTermApp {
 }
 
 fn prepare_response(
-    store: &nyaterm_store::ConnectionStore,
+    store: &zzclawterm_store::ConnectionStore,
     form: &RuntimeAuthenticationForm,
     secret: SecretString,
 ) -> Result<
@@ -290,9 +290,9 @@ fn prepare_response(
         Option<String>,
         Option<PreparedCredentialSave>,
     ),
-    nyaterm_store::StorageError,
+    zzclawterm_store::StorageError,
 > {
-    use nyaterm_store::StorageError;
+    use zzclawterm_store::StorageError;
     let invalid = || StorageError::InvalidData("SSH credential is unavailable".into());
     let mut key_id = None;
     let material = if form.is_passphrase() {
@@ -387,7 +387,7 @@ fn prepare_response(
     Ok((
         SshAuthenticationResponse {
             material,
-            response_id: Some(nyaterm_core::uuid()),
+            response_id: Some(zzclawterm_core::uuid()),
         },
         key_id,
         save,

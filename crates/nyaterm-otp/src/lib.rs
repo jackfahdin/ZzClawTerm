@@ -11,7 +11,7 @@
 //! ## Example (TOTP)
 //!
 //! ```rust
-//! use nyaterm_otp::{Totp, Algorithm, Secret};
+//! use zzclawterm_otp::{Totp, Algorithm, Secret};
 //!
 //! let totp = Totp::new(
 //!     Algorithm::SHA1,

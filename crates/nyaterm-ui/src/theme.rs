@@ -1057,18 +1057,18 @@ fn builtin_palette(theme: &str) -> ThemePalette {
 /// Resolve custom colors without changing the long-standing built-in RGB palette.
 pub fn resolve_theme_palette(
     id: &str,
-    catalog: &nyaterm_core::themes::ThemeCatalog,
+    catalog: &zzclawterm_core::themes::ThemeCatalog,
 ) -> ThemePalette {
     if let Some(theme) = catalog.resolve(id) {
         return palette_from_theme(&theme);
     }
-    theme_palette(if nyaterm_core::themes::is_builtin(id) {
+    theme_palette(if zzclawterm_core::themes::is_builtin(id) {
         id
     } else {
         "github-dark"
     })
 }
-pub fn available_themes(catalog: &nyaterm_core::themes::ThemeCatalog) -> Vec<(String, String)> {
+pub fn available_themes(catalog: &zzclawterm_core::themes::ThemeCatalog) -> Vec<(String, String)> {
     APPEARANCE_THEME_IDS
         .iter()
         .map(|id| ((*id).to_string(), appearance_theme_label(id).to_string()))
@@ -1081,7 +1081,7 @@ pub fn available_themes(catalog: &nyaterm_core::themes::ThemeCatalog) -> Vec<(St
         .collect()
 }
 pub fn theme_palette(id: &str) -> ThemePalette {
-    let theme = nyaterm_core::themes::resolve_theme(id, &Default::default());
+    let theme = zzclawterm_core::themes::resolve_theme(id, &Default::default());
     // WindTerm and Dracula take the bundled JSON as their single color source
     // (Dracula follows the official palette); older built-ins retain their
     // established RGB palettes.
@@ -1101,22 +1101,22 @@ pub fn theme_palette(id: &str) -> ThemePalette {
     palette
 }
 fn rgb_value(value: &str) -> u32 {
-    let [r, g, b, _] = nyaterm_core::themes::parse_color(value).expect("validated theme color");
+    let [r, g, b, _] = zzclawterm_core::themes::parse_color(value).expect("validated theme color");
     (u32::from(r) << 16) | (u32::from(g) << 8) | u32::from(b)
 }
-fn fill_extended_tokens(p: &mut ThemePalette, theme: &nyaterm_core::themes::ThemeConfig) {
+fn fill_extended_tokens(p: &mut ThemePalette, theme: &zzclawterm_core::themes::ThemeConfig) {
     let c = &theme.colors;
     let t = &c.terminal;
     p.ui_terminal_bg = rgb_value(&c.bg_terminal);
     p.danger_hover = rgb_value(&c.danger_hover);
-    let [r, g, b, a] = nyaterm_core::themes::parse_color(&c.shadow).expect("validated shadow");
+    let [r, g, b, a] = zzclawterm_core::themes::parse_color(&c.shadow).expect("validated shadow");
     p.shadow = u32::from_be_bytes([r, g, b, a]);
     p.scroll_thumb = rgb_value(&c.scroll_thumb);
     p.terminal_fg_intense = t.foreground_intense.as_deref().map(rgb_value);
     p.terminal_line_highlight = rgb_value(&t.line_highlight);
     // The terminal cell cache uses opaque RGB. Composite translucent search color
     // over the terminal surface once, rather than dropping alpha during painting.
-    let [r, g, b, a] = nyaterm_core::themes::parse_color(&t.find_match_background)
+    let [r, g, b, a] = zzclawterm_core::themes::parse_color(&t.find_match_background)
         .expect("validated search color");
     let blend = |v: u8, shift: u32| {
         (u32::from(v) * u32::from(a)
@@ -1127,7 +1127,7 @@ fn fill_extended_tokens(p: &mut ThemePalette, theme: &nyaterm_core::themes::Them
     p.terminal_find_bg = (blend(r, 16) << 16) | (blend(g, 8) << 8) | blend(b, 0);
     p.terminal_find_border = rgb_value(&t.find_match_border);
 }
-pub fn palette_from_theme(theme: &nyaterm_core::themes::ThemeConfig) -> ThemePalette {
+pub fn palette_from_theme(theme: &zzclawterm_core::themes::ThemeConfig) -> ThemePalette {
     let c = &theme.colors;
     let t = &c.terminal;
     let mut p = builtin_palette("github-dark");
@@ -1217,11 +1217,11 @@ mod tests {
 
     #[test]
     fn selectable_builtins_match_the_core_theme_catalog() {
-        let catalog = nyaterm_core::themes::ThemeCatalog::default();
+        let catalog = zzclawterm_core::themes::ThemeCatalog::default();
         let available = super::available_themes(&catalog);
         let mut ids: Vec<_> = available.iter().map(|(id, _)| id.as_str()).collect();
         ids.sort_unstable();
-        let mut builtin_ids: Vec<_> = nyaterm_core::themes::builtins()
+        let mut builtin_ids: Vec<_> = zzclawterm_core::themes::builtins()
             .iter()
             .map(|theme| theme.id.as_str())
             .collect();
@@ -1401,7 +1401,7 @@ mod tests {
 
     #[test]
     fn windterm_runtime_palettes_match_json_previews_and_original_ansi_colors() {
-        let catalog = nyaterm_core::themes::ThemeCatalog::default();
+        let catalog = zzclawterm_core::themes::ThemeCatalog::default();
         for (id, bg, fg, shadow, find_bg, ansi) in [
             (
                 "windterm-dark",
@@ -1426,7 +1426,7 @@ mod tests {
                 ],
             ),
         ] {
-            let theme = nyaterm_core::themes::resolve_theme(id, &catalog);
+            let theme = zzclawterm_core::themes::resolve_theme(id, &catalog);
             let palette = theme_palette(id);
             assert_eq!(palette, super::palette_from_theme(&theme), "{id} preview");
             assert_eq!(palette, super::resolve_theme_palette(id, &catalog), "{id}");
@@ -1710,14 +1710,14 @@ mod tests {
 
     #[test]
     fn custom_colors_cover_extended_tokens_and_unknown_ids_fall_back() {
-        let mut theme = nyaterm_core::themes::builtins()[0].copy_as_custom();
+        let mut theme = zzclawterm_core::themes::builtins()[0].copy_as_custom();
         theme.colors.primary = "#123456".into();
         theme.colors.scroll_thumb = "#abcdef".into();
         theme.colors.shadow = "rgba(1,2,3,0.5)".into();
         theme.colors.terminal.foreground_intense = Some("#112233".into());
         theme.colors.terminal.find_match_background = "rgba(255,0,0,0.5)".into();
         theme.colors.terminal.background = "#000000".into();
-        let mut catalog = nyaterm_core::themes::ThemeCatalog::default();
+        let mut catalog = zzclawterm_core::themes::ThemeCatalog::default();
         catalog.upsert(theme.clone()).unwrap();
         let p = super::resolve_theme_palette(&theme.id, &catalog);
         assert_eq!(p.primary, 0x123456);

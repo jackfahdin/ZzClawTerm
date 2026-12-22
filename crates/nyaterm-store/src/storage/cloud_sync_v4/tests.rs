@@ -1,7 +1,7 @@
-use nyaterm_core::SavedConnection;
-use nyaterm_core::sync_schema::SyncScope;
-use nyaterm_core::test_support::TestTempDir;
-use nyaterm_sync::engine::{SyncReplica, prepare};
+use zzclawterm_core::SavedConnection;
+use zzclawterm_core::sync_schema::SyncScope;
+use zzclawterm_core::test_support::TestTempDir;
+use zzclawterm_sync::engine::{SyncReplica, prepare};
 use redb::{ReadableDatabase, ReadableTable};
 use serde_json::json;
 use uuid::Uuid;
@@ -11,7 +11,7 @@ use crate::{ConnectionStore, StorageError};
 
 #[test]
 fn review_browser_connection_survives_sync_apply() {
-    let dir = TestTempDir::new("nyaterm-review-browser-sync");
+    let dir = TestTempDir::new("zzclawterm-review-browser-sync");
     let store = ConnectionStore::open(dir.path()).unwrap();
     enable(&store);
     let browser: SavedConnection = serde_json::from_value(json!({
@@ -33,7 +33,7 @@ pub(super) fn connection() -> SavedConnection {
 
 #[test]
 fn ssh_password_and_key_coexist_encrypted_and_survive_backup_and_sync() {
-    let dir = TestTempDir::new("nyaterm-ssh-coexisting-credentials");
+    let dir = TestTempDir::new("zzclawterm-ssh-coexisting-credentials");
     let mut store = ConnectionStore::open(dir.path()).unwrap();
     enable(&store);
     store
@@ -58,7 +58,7 @@ fn ssh_password_and_key_coexist_encrypted_and_survive_backup_and_sync() {
         let expected = store.get_connection(&saved.id).unwrap().unwrap();
         assert_eq!(expected.auth, saved.auth);
 
-        let backup_dir = TestTempDir::new("nyaterm-ssh-coexisting-backup");
+        let backup_dir = TestTempDir::new("zzclawterm-ssh-coexisting-backup");
         let backup = backup_dir.path().join("connections.nya");
         store
             .export_encrypted_portable_snapshot_from_open_store(
@@ -115,7 +115,7 @@ fn rdp_backend_aliases_authentication_and_clipboard_survive_backup_and_sync() {
         ("active-x", "windows"),
         ("future-engine", "future-engine"),
     ] {
-        let dir = TestTempDir::new("nyaterm-rdp-backup-sync");
+        let dir = TestTempDir::new("zzclawterm-rdp-backup-sync");
         let store = ConnectionStore::open(dir.path()).unwrap();
         enable(&store);
         let saved: SavedConnection = serde_json::from_value(json!({
@@ -136,13 +136,13 @@ fn rdp_backend_aliases_authentication_and_clipboard_survive_backup_and_sync() {
 
         let mut snapshot = store
             .build_raw_portable_snapshot(
-                nyaterm_core::PortableSnapshotKind::Backup,
+                zzclawterm_core::PortableSnapshotKind::Backup,
                 "source",
                 "fixture",
             )
             .unwrap();
         snapshot.recalculate_hash().unwrap();
-        let destination_dir = TestTempDir::new("nyaterm-rdp-backup-restore");
+        let destination_dir = TestTempDir::new("zzclawterm-rdp-backup-restore");
         let destination = ConnectionStore::open(destination_dir.path()).unwrap();
         destination.apply_raw_portable_snapshot(&snapshot).unwrap();
         let restored = destination.get_connection("rdp-fixture").unwrap().unwrap();
@@ -165,7 +165,7 @@ fn rdp_backend_aliases_authentication_and_clipboard_survive_backup_and_sync() {
 
 #[test]
 fn batch_index_cleanup_preserves_legacy_suffix_matching_and_unaffected_rows() {
-    let dir = TestTempDir::new("nyaterm-v4-batch-index-cleanup");
+    let dir = TestTempDir::new("zzclawterm-v4-batch-index-cleanup");
     let store = ConnectionStore::open(dir.path()).unwrap();
     let txn = store.db.begin_write().unwrap();
     let definitions = [
@@ -211,7 +211,7 @@ pub(super) fn enable(store: &ConnectionStore) {
 
 #[test]
 fn provider_switch_preserves_per_destination_v4_records() {
-    let dir = TestTempDir::new("nyaterm-provider-v4-records");
+    let dir = TestTempDir::new("zzclawterm-provider-v4-records");
     let store = ConnectionStore::open(dir.path()).unwrap();
     enable(&store);
     store.apply_v4_plan(prepared(&store), "password").unwrap();
@@ -240,8 +240,8 @@ pub(super) fn prepared(store: &ConnectionStore) -> PreparedApply {
 
 #[test]
 fn fixed_snapshot_round_trip_preserves_local_vault_settings_and_unknown_fields() {
-    let source_dir = TestTempDir::new("nyaterm-fixed-snapshot-source");
-    let target_dir = TestTempDir::new("nyaterm-fixed-snapshot-target");
+    let source_dir = TestTempDir::new("zzclawterm-fixed-snapshot-source");
+    let target_dir = TestTempDir::new("zzclawterm-fixed-snapshot-target");
     let source = ConnectionStore::open(source_dir.path()).unwrap();
     let target = ConnectionStore::open(target_dir.path()).unwrap();
     source
@@ -255,7 +255,7 @@ fn fixed_snapshot_round_trip_preserves_local_vault_settings_and_unknown_fields()
     source.save_connection(&remote).unwrap();
     source.save_password(serde_json::from_value(json!({"id":"remote-account","name":"Remote account","password":"fixture-remote-secret"})).unwrap()).unwrap();
     let mut local = connection();
-    local.auth = Some(nyaterm_core::ConnectionAuth {
+    local.auth = Some(zzclawterm_core::ConnectionAuth {
         mode: "password".into(),
         password: Some("fixture-local-inline-secret".into()),
         ..Default::default()
@@ -285,7 +285,7 @@ fn fixed_snapshot_round_trip_preserves_local_vault_settings_and_unknown_fields()
     settings["keybindings"] = json!({"copy":"ctrl-shift-c"});
     target.save_settings_value(&settings).unwrap();
     let before = target.load_settings_value().unwrap();
-    let mut custom = nyaterm_core::themes::builtins()[0].clone();
+    let mut custom = zzclawterm_core::themes::builtins()[0].clone();
     custom.id = "fixed-custom-theme".into();
     let mut source_settings = source.load_settings_value().unwrap();
     source_settings["appearance"]["custom_themes"] = json!([custom]);
@@ -343,8 +343,8 @@ fn fixed_snapshot_round_trip_preserves_local_vault_settings_and_unknown_fields()
 
 #[test]
 fn serial_connect_prompts_survive_both_sync_modes_and_can_be_pushed_again() {
-    use nyaterm_core::portable_snapshot::project_fixed_sync_entities;
-    use nyaterm_core::sync_schema::FIXED_CLOUD_SYNC_SCOPE;
+    use zzclawterm_core::portable_snapshot::project_fixed_sync_entities;
+    use zzclawterm_core::sync_schema::FIXED_CLOUD_SYNC_SCOPE;
 
     for field_mode in [false, true] {
         for prompt in [
@@ -353,8 +353,8 @@ fn serial_connect_prompts_survive_both_sync_modes_and_can_be_pushed_again() {
             Some(json!({"baud_rate":true})),
             Some(json!({"port":true,"baud_rate":true})),
         ] {
-            let source_dir = TestTempDir::new("nyaterm-serial-prompt-source");
-            let target_dir = TestTempDir::new("nyaterm-serial-prompt-target");
+            let source_dir = TestTempDir::new("zzclawterm-serial-prompt-source");
+            let target_dir = TestTempDir::new("zzclawterm-serial-prompt-target");
             let source = ConnectionStore::open(source_dir.path()).unwrap();
             let target = ConnectionStore::open(target_dir.path()).unwrap();
             enable(&source);
@@ -433,13 +433,13 @@ fn serial_connect_prompts_survive_both_sync_modes_and_can_be_pushed_again() {
 
 #[test]
 fn both_sync_modes_round_trip_all_core_collections_edits_relationships_and_deletions() {
-    use nyaterm_core::portable_snapshot::{
+    use zzclawterm_core::portable_snapshot::{
         project_fixed_sync_entities, project_fixed_sync_snapshot,
     };
-    use nyaterm_core::sync_schema::{CORE_KINDS, FIXED_CLOUD_SYNC_SCOPE};
+    use zzclawterm_core::sync_schema::{CORE_KINDS, FIXED_CLOUD_SYNC_SCOPE};
     for field_mode in [false, true] {
-        let source_dir = TestTempDir::new("nyaterm-fixed-all-source");
-        let target_dir = TestTempDir::new("nyaterm-fixed-all-target");
+        let source_dir = TestTempDir::new("zzclawterm-fixed-all-source");
+        let target_dir = TestTempDir::new("zzclawterm-fixed-all-target");
         let source = ConnectionStore::open(source_dir.path()).unwrap();
         let target = ConnectionStore::open(target_dir.path()).unwrap();
         enable(&source);
@@ -449,7 +449,7 @@ fn both_sync_modes_round_trip_all_core_collections_edits_relationships_and_delet
                 .save_settings_doc_value(key, &json!({"groups":[], "future_local":{"keep":true}}))
                 .unwrap();
         }
-        let mut fixture = nyaterm_core::RawPortableSnapshot::sync("source", "version");
+        let mut fixture = zzclawterm_core::RawPortableSnapshot::sync("source", "version");
         fixture.entities.insert("sessions".into(), json!({
             "connections":[{"id":"server","name":"Server","type":"ssh","host":"server.example","port":22,"username":"root","group_id":"cg","icon":"custom:ci","icon_auto_detect":false}],
             "groups":[{"id":"cg","name":"Connections"}],
@@ -467,7 +467,7 @@ fn both_sync_modes_round_trip_all_core_collections_edits_relationships_and_delet
         );
         fixture.entities.insert("quick_commands".into(), json!({"commands":[{"id":"command","label":"Command","command":"pwd","category_id":"cc"}],"categories":[{"id":"cc","name":"Commands"}]}).to_string());
         fixture.entities.insert("notes".into(), json!({"notes":[{"id":"note","title":"Note","markdown":"Text","parent_id":"nf","sort_order":0}],"folders":[{"id":"nf","name":"Notes","sort_order":0}]}).to_string());
-        let mut theme = nyaterm_core::themes::builtins()[0].clone();
+        let mut theme = zzclawterm_core::themes::builtins()[0].clone();
         theme.id = "theme".into();
         fixture.entities.insert(
             "settings".into(),
@@ -508,7 +508,7 @@ fn both_sync_modes_round_trip_all_core_collections_edits_relationships_and_delet
                 edit.recalculate_hash().unwrap();
                 source.apply_fixed_sync_snapshot(&edit, "password").unwrap();
             } else if phase == 2 {
-                let empty_dir = TestTempDir::new("nyaterm-fixed-all-empty");
+                let empty_dir = TestTempDir::new("zzclawterm-fixed-all-empty");
                 let empty = ConnectionStore::open(empty_dir.path())
                     .unwrap()
                     .build_fixed_sync_snapshot("empty", "version")
@@ -562,7 +562,7 @@ fn both_sync_modes_round_trip_all_core_collections_edits_relationships_and_delet
                 let present = actual
                     .values
                     .keys()
-                    .filter_map(|key| nyaterm_core::sync_schema::SyncFieldId::from_key(key))
+                    .filter_map(|key| zzclawterm_core::sync_schema::SyncFieldId::from_key(key))
                     .any(|field| field.resource.kind == *kind && field.field == "$present");
                 assert_eq!(present, phase != 2, "kind={kind}");
             }
@@ -572,24 +572,24 @@ fn both_sync_modes_round_trip_all_core_collections_edits_relationships_and_delet
 
 #[test]
 fn incomplete_legacy_snapshot_preserves_local_notes_and_themes() {
-    let dir = TestTempDir::new("nyaterm-fixed-incomplete-snapshot");
+    let dir = TestTempDir::new("zzclawterm-fixed-incomplete-snapshot");
     let store = ConnectionStore::open(dir.path()).unwrap();
     store
         .create_note(None, Some("Local note".into()), None)
         .unwrap();
     let before = store.load_notes_snapshot().unwrap();
     let mut settings = store.load_settings_value().unwrap();
-    let mut theme = nyaterm_core::themes::builtins()[0].clone();
+    let mut theme = zzclawterm_core::themes::builtins()[0].clone();
     theme.id = "local-theme".into();
     settings["appearance"]["custom_themes"] = json!([theme]);
     store.save_settings_value(&settings).unwrap();
-    let mut incoming = nyaterm_core::RawPortableSnapshot::sync("source", "version");
+    let mut incoming = zzclawterm_core::RawPortableSnapshot::sync("source", "version");
     incoming.entities.remove("notes");
     incoming
         .entities
         .insert("settings".into(), json!({}).to_string());
     incoming.recalculate_hash().unwrap();
-    let incoming = nyaterm_core::portable_snapshot::project_fixed_sync_snapshot(&incoming).unwrap();
+    let incoming = zzclawterm_core::portable_snapshot::project_fixed_sync_snapshot(&incoming).unwrap();
     store
         .apply_fixed_sync_snapshot(&incoming, "password")
         .unwrap();
@@ -599,7 +599,7 @@ fn incomplete_legacy_snapshot_preserves_local_notes_and_themes() {
 
 #[test]
 fn old_scope_settings_round_trip_but_cannot_authorize_a_vault_apply() {
-    let dir = TestTempDir::new("nyaterm-fixed-old-scope");
+    let dir = TestTempDir::new("zzclawterm-fixed-old-scope");
     let store = ConnectionStore::open(dir.path()).unwrap();
     enable(&store);
     let mut settings = store.load_cloud_sync_settings().unwrap();
@@ -620,20 +620,20 @@ fn old_scope_settings_round_trip_but_cannot_authorize_a_vault_apply() {
     let fixed = store
         .build_fixed_sync_snapshot("device", "version")
         .unwrap();
-    let projection = nyaterm_core::portable_snapshot::project_fixed_sync_entities(&fixed).unwrap();
+    let projection = zzclawterm_core::portable_snapshot::project_fixed_sync_entities(&fixed).unwrap();
     assert!(projection.values.keys().all(|key| {
-        nyaterm_core::sync_schema::SyncFieldId::from_key(key)
-            .is_some_and(|field| nyaterm_core::sync_schema::fixed_cloud_sync_field(&field))
+        zzclawterm_core::sync_schema::SyncFieldId::from_key(key)
+            .is_some_and(|field| zzclawterm_core::sync_schema::fixed_cloud_sync_field(&field))
     }));
 }
 
 #[test]
 fn fixed_snapshot_keeps_a_password_backed_proxy_on_its_local_address() {
-    let dir = TestTempDir::new("nyaterm-fixed-proxy-auth");
+    let dir = TestTempDir::new("zzclawterm-fixed-proxy-auth");
     let store = ConnectionStore::open(dir.path()).unwrap();
     store.save_master_password(Some("password")).unwrap();
     store
-        .replace_proxies(&[nyaterm_core::ProxyConfig {
+        .replace_proxies(&[zzclawterm_core::ProxyConfig {
             id: "proxy".into(),
             name: "Local".into(),
             host: "proxy.example".into(),
@@ -677,11 +677,11 @@ fn fixed_snapshot_keeps_a_password_backed_proxy_on_its_local_address() {
 
 #[test]
 fn fixed_snapshot_keeps_the_local_address_of_a_password_backed_connection() {
-    let dir = TestTempDir::new("nyaterm-fixed-snapshot-redirect");
+    let dir = TestTempDir::new("zzclawterm-fixed-snapshot-redirect");
     let store = ConnectionStore::open(dir.path()).unwrap();
     store.save_master_password(Some("password")).unwrap();
     let mut saved = connection();
-    saved.auth = Some(nyaterm_core::ConnectionAuth {
+    saved.auth = Some(zzclawterm_core::ConnectionAuth {
         mode: "password".into(),
         password: Some("fixture-local-secret".into()),
         ..Default::default()
@@ -738,7 +738,7 @@ fn prepared_scope(store: &ConnectionStore, scope: SyncScope) -> PreparedApply {
 
 fn replace_projection(
     proposal: &mut PreparedApply,
-    next: nyaterm_core::sync_schema::SyncProjection,
+    next: zzclawterm_core::sync_schema::SyncProjection,
 ) {
     let mut replica = SyncReplica::load(&proposal.plan.replica, Uuid::new_v4()).unwrap();
     replica
@@ -752,7 +752,7 @@ fn replace_projection(
 
 #[test]
 fn disabling_cloud_sync_does_not_bypass_replica_password_rotation_guards() {
-    let dir = TestTempDir::new("nyaterm-v4-disabled-sync-password");
+    let dir = TestTempDir::new("zzclawterm-v4-disabled-sync-password");
     let store = ConnectionStore::open(dir.path()).unwrap();
     store.save_master_password(Some("password")).unwrap();
     enable(&store);
@@ -785,7 +785,7 @@ fn disabling_cloud_sync_does_not_bypass_replica_password_rotation_guards() {
 
 #[test]
 fn password_rotation_retries_after_restart_and_switches_settings_vault_and_replicas_together() {
-    let dir = TestTempDir::new("nyaterm-v4-password-rotation");
+    let dir = TestTempDir::new("zzclawterm-v4-password-rotation");
     let store = ConnectionStore::open(dir.path()).unwrap();
     store.save_master_password(Some("password")).unwrap();
     enable(&store);
@@ -882,7 +882,7 @@ fn password_rotation_retries_after_restart_and_switches_settings_vault_and_repli
 
 #[test]
 fn a_saved_edit_during_password_rotation_prevents_switching_and_keeps_the_old_space() {
-    let dir = TestTempDir::new("nyaterm-v4-password-rotation-race");
+    let dir = TestTempDir::new("zzclawterm-v4-password-rotation-race");
     let store = ConnectionStore::open(dir.path()).unwrap();
     store.save_master_password(Some("password")).unwrap();
     enable(&store);
@@ -932,8 +932,8 @@ fn a_saved_edit_during_password_rotation_prevents_switching_and_keeps_the_old_sp
 /// Local credentials cannot authorize a causal overwrite of another device's address.
 #[test]
 fn a_vault_backed_connection_password_defers_endpoint_without_reasserting() {
-    use nyaterm_core::sync_schema::{SyncFieldId, SyncResourceId, SyncValue};
-    let dir = TestTempDir::new("nyaterm-v4-vault-password-redirect");
+    use zzclawterm_core::sync_schema::{SyncFieldId, SyncResourceId, SyncValue};
+    let dir = TestTempDir::new("zzclawterm-v4-vault-password-redirect");
     let store = ConnectionStore::open(dir.path()).unwrap();
     enable(&store);
     let mut server = connection();
@@ -1026,8 +1026,8 @@ fn a_replica_written_by_the_password_dropping_build_still_loads() {
 
 #[test]
 fn an_inline_connection_password_keeps_its_endpoint() {
-    use nyaterm_core::sync_schema::{SyncFieldId, SyncResourceId, SyncValue};
-    let dir = TestTempDir::new("nyaterm-v4-inline-password-redirect");
+    use zzclawterm_core::sync_schema::{SyncFieldId, SyncResourceId, SyncValue};
+    let dir = TestTempDir::new("zzclawterm-v4-inline-password-redirect");
     let store = ConnectionStore::open(dir.path()).unwrap();
     enable(&store);
     let mut server = connection();
@@ -1070,8 +1070,8 @@ fn an_inline_connection_password_keeps_its_endpoint() {
 
 #[test]
 fn a_remote_deletion_never_destroys_a_local_connection_password() {
-    use nyaterm_core::sync_schema::{SyncFieldId, SyncResourceId};
-    let dir = TestTempDir::new("nyaterm-v4-excluded-inline-parent");
+    use zzclawterm_core::sync_schema::{SyncFieldId, SyncResourceId};
+    let dir = TestTempDir::new("zzclawterm-v4-excluded-inline-parent");
     let store = ConnectionStore::open(dir.path()).unwrap();
     enable(&store);
     let mut server = connection();
@@ -1096,7 +1096,7 @@ fn a_remote_deletion_never_destroys_a_local_connection_password() {
 
 #[test]
 fn legacy_secret_projection_is_read_only_and_replaces_master_key_material_with_value_references() {
-    let dir = TestTempDir::new("nyaterm-v4-legacy-secret-projection");
+    let dir = TestTempDir::new("zzclawterm-v4-legacy-secret-projection");
     let store = ConnectionStore::open(dir.path()).unwrap();
     store.save_master_password(Some("password")).unwrap();
     store
@@ -1119,7 +1119,7 @@ fn legacy_secret_projection_is_read_only_and_replaces_master_key_material_with_v
         )
         .unwrap();
     let snapshot = store
-        .build_raw_portable_snapshot(nyaterm_core::PortableSnapshotKind::Sync, "source", "2.0.0")
+        .build_raw_portable_snapshot(zzclawterm_core::PortableSnapshotKind::Sync, "source", "2.0.0")
         .unwrap();
     let before = store
         .load_v4_view("destination", "password", &Default::default())
@@ -1129,7 +1129,7 @@ fn legacy_secret_projection_is_read_only_and_replaces_master_key_material_with_v
         .unwrap();
     assert_eq!(projection.complete.len(), 6);
     assert!(!objects.is_empty());
-    let codec = nyaterm_core::sync_schema::secrets::SecretValueCodec::new("password").unwrap();
+    let codec = zzclawterm_core::sync_schema::secrets::SecretValueCodec::new("password").unwrap();
     let otp_object = objects
         .values()
         .find(|object| object.reference.resource.kind == "otp")
@@ -1169,7 +1169,7 @@ fn legacy_secret_projection_is_read_only_and_replaces_master_key_material_with_v
             .project_v4_legacy_secrets(&snapshot, "incorrect-password")
             .is_err()
     );
-    let mut legacy = nyaterm_core::RawPortableSnapshot::sync("legacy", "1.9.0");
+    let mut legacy = zzclawterm_core::RawPortableSnapshot::sync("legacy", "1.9.0");
     legacy.entities.insert("settings".into(), json!({"ai":{"provider_credentials":[{"id":"provider","name":"Provider","provider_kind":"openai","base_url":"https://example.com/v1/","api_key":"legacy-plaintext-key"}]}}).to_string());
     let (_, objects) = store
         .project_v4_legacy_secrets(&legacy, "password")
@@ -1190,7 +1190,7 @@ fn legacy_secret_projection_is_read_only_and_replaces_master_key_material_with_v
 
 #[test]
 fn replica_and_business_apply_round_trip_without_changing_local_fields() {
-    let dir = TestTempDir::new("nyaterm-v4-transaction");
+    let dir = TestTempDir::new("zzclawterm-v4-transaction");
     let store = ConnectionStore::open(dir.path()).unwrap();
     enable(&store);
     store.save_connection(&connection()).unwrap();
@@ -1211,7 +1211,7 @@ fn replica_and_business_apply_round_trip_without_changing_local_fields() {
 
 #[test]
 fn stale_apply_cannot_overwrite_a_saved_edit_or_delete() {
-    let dir = TestTempDir::new("nyaterm-v4-stale-transaction");
+    let dir = TestTempDir::new("zzclawterm-v4-stale-transaction");
     let store = ConnectionStore::open(dir.path()).unwrap();
     enable(&store);
     store.save_connection(&connection()).unwrap();
@@ -1226,7 +1226,7 @@ fn stale_apply_cannot_overwrite_a_saved_edit_or_delete() {
 
 #[test]
 fn two_confirmations_cannot_commit_different_replicas_at_the_same_business_generation() {
-    let dir = TestTempDir::new("nyaterm-v4-competing-confirmations");
+    let dir = TestTempDir::new("zzclawterm-v4-competing-confirmations");
     let store = ConnectionStore::open(dir.path()).unwrap();
     enable(&store);
     store.save_connection(&connection()).unwrap();
@@ -1252,7 +1252,7 @@ fn two_confirmations_cannot_commit_different_replicas_at_the_same_business_gener
 
 #[test]
 fn deleting_a_local_authentication_target_invalidates_an_outstanding_apply() {
-    let dir = TestTempDir::new("nyaterm-v4-auth-delete-cas");
+    let dir = TestTempDir::new("zzclawterm-v4-auth-delete-cas");
     let store = ConnectionStore::open(dir.path()).unwrap();
     enable(&store);
     store.save_connection(&connection()).unwrap();
@@ -1284,12 +1284,12 @@ fn v4_crash_child() {
     let mut proposal = prepared(&store);
     let mut next = proposal.plan.expected_local.clone();
     next.values.insert(
-        nyaterm_core::sync_schema::SyncFieldId::new(
-            nyaterm_core::sync_schema::SyncResourceId::new("connection", "server"),
+        zzclawterm_core::sync_schema::SyncFieldId::new(
+            zzclawterm_core::sync_schema::SyncResourceId::new("connection", "server"),
             "name",
         )
         .key(),
-        nyaterm_core::sync_schema::SyncValue::new(&json!("After")),
+        zzclawterm_core::sync_schema::SyncValue::new(&json!("After")),
     );
     next.record(
         "note",
@@ -1316,7 +1316,7 @@ fn create_isolated_native_ui_fixture() {
             .expect("set the isolated fixture configuration directory"),
     );
     assert!(
-        !directory.join("nyaterm.redb").exists(),
+        !directory.join("zzclawterm.redb").exists(),
         "fixture refuses to overwrite an existing database"
     );
     let store = ConnectionStore::open_with_portable_key_path(
@@ -1327,7 +1327,7 @@ fn create_isolated_native_ui_fixture() {
     store
         .save_master_password(Some("test-only-cloud-sync"))
         .unwrap();
-    let settings = nyaterm_core::CloudSyncSettings {
+    let settings = zzclawterm_core::CloudSyncSettings {
         protocol_version: 4,
         enabled: false,
         auto_check_on_startup: false,
@@ -1342,7 +1342,7 @@ fn create_isolated_native_ui_fixture() {
 #[test]
 fn process_exit_at_each_apply_boundary_recovers_all_business_data_and_replica_or_neither() {
     for checkpoint in 0..=7 {
-        let dir = TestTempDir::new("nyaterm-v4-process-crash");
+        let dir = TestTempDir::new("zzclawterm-v4-process-crash");
         let store = ConnectionStore::open(dir.path()).unwrap();
         enable(&store);
         store.save_connection(&connection()).unwrap();
@@ -1395,7 +1395,7 @@ fn process_exit_at_each_apply_boundary_recovers_all_business_data_and_replica_or
 
 #[test]
 fn a_local_only_binding_edit_invalidates_apply_without_creating_a_cloud_edit() {
-    let dir = TestTempDir::new("nyaterm-v4-local-binding-cas");
+    let dir = TestTempDir::new("zzclawterm-v4-local-binding-cas");
     let store = ConnectionStore::open(dir.path()).unwrap();
     enable(&store);
     let local: SavedConnection = serde_json::from_value(json!({"id":"local","name":"Local","type":"local_terminal","shell_path":"old-shell","working_dir":"old-dir"})).unwrap();
@@ -1423,13 +1423,13 @@ fn a_local_only_binding_edit_invalidates_apply_without_creating_a_cloud_edit() {
 
 #[test]
 fn reverted_edits_still_reaffirm_existence_against_concurrent_deletion() {
-    let dir = TestTempDir::new("nyaterm-v4-reverted-edit");
+    let dir = TestTempDir::new("zzclawterm-v4-reverted-edit");
     let store = ConnectionStore::open(dir.path()).unwrap();
     enable(&store);
     store.save_connection(&connection()).unwrap();
     let baseline = store.apply_v4_plan(prepared(&store), "password").unwrap();
     let mut remote = SyncReplica::load(baseline.replica.as_ref().unwrap(), Uuid::new_v4()).unwrap();
-    let mut absent = nyaterm_core::sync_schema::SyncProjection::default();
+    let mut absent = zzclawterm_core::sync_schema::SyncProjection::default();
     absent.complete.insert("connection".into());
     remote
         .capture(&baseline.effective, &absent, &SyncScope::default())
@@ -1460,7 +1460,7 @@ fn reverted_edits_still_reaffirm_existence_against_concurrent_deletion() {
 
 #[test]
 fn runtime_usage_does_not_dirty_the_sync_projection_or_journal() {
-    let dir = TestTempDir::new("nyaterm-v4-runtime-local");
+    let dir = TestTempDir::new("zzclawterm-v4-runtime-local");
     let store = ConnectionStore::open(dir.path()).unwrap();
     enable(&store);
     store.save_connection(&connection()).unwrap();
@@ -1477,7 +1477,7 @@ fn runtime_usage_does_not_dirty_the_sync_projection_or_journal() {
     store
         .merge_connection_asset_from_monitoring(
             "server",
-            nyaterm_core::AssetMetadata {
+            zzclawterm_core::AssetMetadata {
                 os_name: Some("Linux".into()),
                 cpu_cores: Some(16),
                 ..Default::default()
@@ -1493,7 +1493,7 @@ fn runtime_usage_does_not_dirty_the_sync_projection_or_journal() {
 
 #[test]
 fn transaction_overlay_retains_usage_updated_after_the_apply_source_was_read() {
-    let dir = TestTempDir::new("nyaterm-v4-runtime-apply-race");
+    let dir = TestTempDir::new("zzclawterm-v4-runtime-apply-race");
     let store = ConnectionStore::open(dir.path()).unwrap();
     enable(&store);
     store.save_connection(&connection()).unwrap();
@@ -1518,13 +1518,13 @@ fn transaction_overlay_retains_usage_updated_after_the_apply_source_was_read() {
 
 #[test]
 fn network_collection_overlay_preserves_local_command_and_tunnel_runtime_state() {
-    let dir = TestTempDir::new("nyaterm-v4-network-apply-race");
+    let dir = TestTempDir::new("zzclawterm-v4-network-apply-race");
     let store = ConnectionStore::open(dir.path()).unwrap();
     let old = json!([{"id":"proxy","name":"Proxy","protocol":"socks5","host":"old","port":1080,"command":"old-local"}]);
     let mut edited = old.clone();
     edited[0]["command"] = json!("new-local");
     store
-        .replace_proxies(&serde_json::from_value::<Vec<nyaterm_core::ProxyConfig>>(edited).unwrap())
+        .replace_proxies(&serde_json::from_value::<Vec<zzclawterm_core::ProxyConfig>>(edited).unwrap())
         .unwrap();
     let mut incoming = old.clone();
     incoming[0]["host"] = json!("remote");
@@ -1575,22 +1575,22 @@ fn network_collection_overlay_preserves_local_command_and_tunnel_runtime_state()
 
 #[test]
 fn applying_a_group_rename_retains_unknown_persisted_fields() {
-    let dir = TestTempDir::new("nyaterm-v4-group-extension");
+    let dir = TestTempDir::new("zzclawterm-v4-group-extension");
     let store = ConnectionStore::open(dir.path()).unwrap();
     enable(&store);
     let txn = store.db.begin_write().unwrap();
     super::write_json_in_txn(&txn, super::GROUPS_TABLE, "groups/group", &json!({"id":"group","name":"Old","parent_id":null,"sort_order":0,"future":{"opaque":"keep"}})).unwrap();
     txn.commit().unwrap();
     let mut prepared = prepared(&store);
-    let key = nyaterm_core::sync_schema::SyncFieldId::new(
-        nyaterm_core::sync_schema::SyncResourceId::new("connection_group", "group"),
+    let key = zzclawterm_core::sync_schema::SyncFieldId::new(
+        zzclawterm_core::sync_schema::SyncResourceId::new("connection_group", "group"),
         "name",
     )
     .key();
     let mut next = prepared.plan.expected_local.clone();
     next.values.insert(
         key,
-        nyaterm_core::sync_schema::SyncValue::new(&json!("Remote name")),
+        zzclawterm_core::sync_schema::SyncValue::new(&json!("Remote name")),
     );
     let mut replica = SyncReplica::load(&prepared.plan.replica, Uuid::new_v4()).unwrap();
     replica
@@ -1611,12 +1611,12 @@ fn applying_a_group_rename_retains_unknown_persisted_fields() {
 
 #[test]
 fn preview_does_not_migrate_icons_or_touch_the_excluded_vault() {
-    let dir = TestTempDir::new("nyaterm-v4-readonly-prepare");
+    let dir = TestTempDir::new("zzclawterm-v4-readonly-prepare");
     let store = ConnectionStore::open(dir.path()).unwrap();
     enable(&store);
     let mut saved = connection();
     saved.icon = Some("data:image/png;base64,aGVsbG8=".into());
-    saved.auth = Some(nyaterm_core::ConnectionAuth {
+    saved.auth = Some(zzclawterm_core::ConnectionAuth {
         mode: "password".into(),
         ..Default::default()
     });
@@ -1656,12 +1656,12 @@ fn preview_does_not_migrate_icons_or_touch_the_excluded_vault() {
 
 #[test]
 fn applying_a_nonsecret_edit_keeps_the_existing_inline_password() {
-    let dir = TestTempDir::new("nyaterm-v4-inline-password-preservation");
+    let dir = TestTempDir::new("zzclawterm-v4-inline-password-preservation");
     let store = ConnectionStore::open(dir.path()).unwrap();
     enable(&store);
     store.save_master_password(Some("password")).unwrap();
     let mut saved = connection();
-    saved.auth = Some(nyaterm_core::ConnectionAuth {
+    saved.auth = Some(zzclawterm_core::ConnectionAuth {
         mode: "password".into(),
         password: Some("fixture-inline-password".into()),
         ..Default::default()
@@ -1680,14 +1680,14 @@ fn applying_a_nonsecret_edit_keeps_the_existing_inline_password() {
     let original_slot = read_slot();
     let mut prepared = prepared(&store);
     let mut next = prepared.plan.expected_local.clone();
-    let key = nyaterm_core::sync_schema::SyncFieldId::new(
-        nyaterm_core::sync_schema::SyncResourceId::new("connection", "server"),
+    let key = zzclawterm_core::sync_schema::SyncFieldId::new(
+        zzclawterm_core::sync_schema::SyncResourceId::new("connection", "server"),
         "name",
     )
     .key();
     next.values.insert(
         key,
-        nyaterm_core::sync_schema::SyncValue::new(&json!("Remote name")),
+        zzclawterm_core::sync_schema::SyncValue::new(&json!("Remote name")),
     );
     let mut replica = SyncReplica::load(&prepared.plan.replica, Uuid::new_v4()).unwrap();
     replica
@@ -1709,28 +1709,28 @@ fn applying_a_nonsecret_edit_keeps_the_existing_inline_password() {
 
 #[test]
 fn invalid_reference_is_deferred_while_other_fields_apply_and_causal_data_survives() {
-    let dir = TestTempDir::new("nyaterm-v4-invalid-reference-apply");
+    let dir = TestTempDir::new("zzclawterm-v4-invalid-reference-apply");
     let store = ConnectionStore::open(dir.path()).unwrap();
     enable(&store);
     store.save_connection(&connection()).unwrap();
     let mut prepared = prepared(&store);
     let mut next = prepared.plan.expected_local.clone();
-    let key = nyaterm_core::sync_schema::SyncFieldId::new(
-        nyaterm_core::sync_schema::SyncResourceId::new("connection", "server"),
+    let key = zzclawterm_core::sync_schema::SyncFieldId::new(
+        zzclawterm_core::sync_schema::SyncResourceId::new("connection", "server"),
         "network",
     )
     .key();
     next.values.insert(
         key,
-        nyaterm_core::sync_schema::SyncValue::new(&json!({"proxy_jump_id":"server"})),
+        zzclawterm_core::sync_schema::SyncValue::new(&json!({"proxy_jump_id":"server"})),
     );
     next.values.insert(
-        nyaterm_core::sync_schema::SyncFieldId::new(
-            nyaterm_core::sync_schema::SyncResourceId::new("connection", "server"),
+        zzclawterm_core::sync_schema::SyncFieldId::new(
+            zzclawterm_core::sync_schema::SyncResourceId::new("connection", "server"),
             "name",
         )
         .key(),
-        nyaterm_core::sync_schema::SyncValue::new(&json!("Renamed")),
+        zzclawterm_core::sync_schema::SyncValue::new(&json!("Renamed")),
     );
     let mut replica = SyncReplica::load(&prepared.plan.replica, Uuid::new_v4()).unwrap();
     replica
@@ -1781,7 +1781,7 @@ fn invalid_reference_is_deferred_while_other_fields_apply_and_causal_data_surviv
 
 #[test]
 fn untouched_legacy_defaults_do_not_generate_repeated_publications() {
-    let dir = TestTempDir::new("nyaterm-v4-raw-default-baseline");
+    let dir = TestTempDir::new("zzclawterm-v4-raw-default-baseline");
     let store = ConnectionStore::open(dir.path()).unwrap();
     enable(&store);
     let txn = store.db.begin_write().unwrap();
@@ -1799,19 +1799,19 @@ fn untouched_legacy_defaults_do_not_generate_repeated_publications() {
 
 #[test]
 fn missing_authentication_reference_is_deferred_then_applied_when_available() {
-    let dir = TestTempDir::new("nyaterm-v4-deferred-auth");
+    let dir = TestTempDir::new("zzclawterm-v4-deferred-auth");
     let store = ConnectionStore::open(dir.path()).unwrap();
     enable(&store);
     store.save_connection(&connection()).unwrap();
     let mut proposal = prepared(&store);
     let mut next = proposal.plan.expected_local.clone();
-    let field = nyaterm_core::sync_schema::SyncFieldId::new(
-        nyaterm_core::sync_schema::SyncResourceId::new("connection", "server"),
+    let field = zzclawterm_core::sync_schema::SyncFieldId::new(
+        zzclawterm_core::sync_schema::SyncResourceId::new("connection", "server"),
         "authentication",
     );
     next.values.insert(
         field.key(),
-        nyaterm_core::sync_schema::SyncValue::new(
+        zzclawterm_core::sync_schema::SyncValue::new(
             &json!({"mode":"key","key_id":"available-later"}),
         ),
     );
@@ -1863,14 +1863,14 @@ fn missing_authentication_reference_is_deferred_then_applied_when_available() {
 
 #[test]
 fn migration_safety_backup_is_read_only_and_restores_with_the_existing_nya_reader() {
-    let source_dir = TestTempDir::new("nyaterm-v4-safety-source");
-    let target_dir = TestTempDir::new("nyaterm-v4-safety-target");
+    let source_dir = TestTempDir::new("zzclawterm-v4-safety-source");
+    let target_dir = TestTempDir::new("zzclawterm-v4-safety-target");
     let source = ConnectionStore::open(source_dir.path()).unwrap();
     enable(&source);
     source.save_master_password(Some("password")).unwrap();
     let mut saved = connection();
     saved.icon = Some("data:image/png;base64,aGVsbG8=".into());
-    saved.auth = Some(nyaterm_core::ConnectionAuth {
+    saved.auth = Some(zzclawterm_core::ConnectionAuth {
         mode: "password".into(),
         password: Some("fixture-backup-password".into()),
         ..Default::default()
@@ -1919,7 +1919,7 @@ fn migration_safety_backup_is_read_only_and_restores_with_the_existing_nya_reade
 
 #[test]
 fn ssh_compatibility_mode_survives_database_json_backup_and_cloud_sync_round_trips() {
-    let dir = TestTempDir::new("nyaterm-ssh-compatibility-storage");
+    let dir = TestTempDir::new("zzclawterm-ssh-compatibility-storage");
     let mut store = ConnectionStore::open(dir.path()).unwrap();
     enable(&store);
     for enabled in [true, false] {
@@ -1931,7 +1931,7 @@ fn ssh_compatibility_mode_survives_database_json_backup_and_cloud_sync_round_tri
         let loaded = store.get_connection(&saved.id).unwrap().unwrap();
         assert_eq!(loaded.ssh_compatibility_mode, enabled);
 
-        let import_dir = TestTempDir::new("nyaterm-ssh-compatibility-json");
+        let import_dir = TestTempDir::new("zzclawterm-ssh-compatibility-json");
         std::fs::create_dir_all(import_dir.path()).unwrap();
         let json_path = import_dir.path().join("connections.json");
         std::fs::write(
@@ -1940,7 +1940,7 @@ fn ssh_compatibility_mode_survives_database_json_backup_and_cloud_sync_round_tri
         )
         .unwrap();
         let prepared_import =
-            nyaterm_core::session_import::prepare_session_import(&json_path).unwrap();
+            zzclawterm_core::session_import::prepare_session_import(&json_path).unwrap();
         assert_eq!(
             prepared_import.connections[0]
                 .saved
@@ -1956,7 +1956,7 @@ fn ssh_compatibility_mode_survives_database_json_backup_and_cloud_sync_round_tri
             enabled
         );
 
-        let backup_dir = TestTempDir::new("nyaterm-ssh-compatibility-backup");
+        let backup_dir = TestTempDir::new("zzclawterm-ssh-compatibility-backup");
         let backup = backup_dir.path().join("connections.nya");
         store
             .export_encrypted_portable_snapshot_from_open_store(
@@ -1995,13 +1995,13 @@ fn ssh_compatibility_mode_survives_database_json_backup_and_cloud_sync_round_tri
 
 #[test]
 fn compressed_local_replica_round_trips_through_store() {
-    let dir = TestTempDir::new("nyaterm-compressed-local-replica");
+    let dir = TestTempDir::new("zzclawterm-compressed-local-replica");
     let store = ConnectionStore::open(dir.path()).unwrap();
     let record = crate::sync_v4::LocalReplica {
         owner: "fixture-owner".into(),
         effective: std::collections::BTreeMap::from([(
             "connection/server/name".into(),
-            nyaterm_core::sync_schema::SyncValue::new(&json!("Server")),
+            zzclawterm_core::sync_schema::SyncValue::new(&json!("Server")),
         )]),
         ..Default::default()
     };
@@ -2028,19 +2028,19 @@ fn compressed_local_replica_round_trips_through_store() {
 
 #[test]
 fn legacy_local_replica_records_read_back_identically() {
-    let dir = TestTempDir::new("nyaterm-legacy-local-replica");
+    let dir = TestTempDir::new("zzclawterm-legacy-local-replica");
     let store = ConnectionStore::open(dir.path()).unwrap();
     let record = crate::sync_v4::LocalReplica {
         owner: "fixture-owner".into(),
         effective: std::collections::BTreeMap::from([(
             "connection/server/name".into(),
-            nyaterm_core::sync_schema::SyncValue::new(&json!("Server")),
+            zzclawterm_core::sync_schema::SyncValue::new(&json!("Server")),
         )]),
         ..Default::default()
     };
     // A record written by a build that predates the compressed envelope.
     let plaintext = serde_json::to_vec(&record).unwrap();
-    let legacy = nyaterm_core::sync_schema::encryption::seal(
+    let legacy = zzclawterm_core::sync_schema::encryption::seal(
         "fixture-password",
         "local-replica",
         "destination",
@@ -2083,7 +2083,7 @@ fn legacy_local_replica_records_read_back_identically() {
 
 #[test]
 fn consumed_field_edits_are_purged_and_newer_edits_are_kept() {
-    let dir = TestTempDir::new("nyaterm-purge-consumed-edits");
+    let dir = TestTempDir::new("zzclawterm-purge-consumed-edits");
     let store = ConnectionStore::open(dir.path()).unwrap();
     let txn = store.db.begin_write().unwrap();
     {
@@ -2109,14 +2109,14 @@ pub(super) fn migration_record(applied_generation: u64) -> crate::sync_v4::Local
         applied_generation,
         effective: std::collections::BTreeMap::from([(
             "connection/server/name".into(),
-            nyaterm_core::sync_schema::SyncValue::new(&json!("Server")),
+            zzclawterm_core::sync_schema::SyncValue::new(&json!("Server")),
         )]),
         ..Default::default()
     }
 }
 
 pub(super) fn legacy_bytes(record: &crate::sync_v4::LocalReplica, destination: &str) -> Vec<u8> {
-    nyaterm_core::sync_schema::encryption::seal(
+    zzclawterm_core::sync_schema::encryption::seal(
         "fixture-password",
         "local-replica",
         destination,
@@ -2127,7 +2127,7 @@ pub(super) fn legacy_bytes(record: &crate::sync_v4::LocalReplica, destination: &
 
 #[test]
 fn legacy_replicas_migrate_once_and_purge_consumed_edits() {
-    let dir = TestTempDir::new("nyaterm-local-replica-migration");
+    let dir = TestTempDir::new("zzclawterm-local-replica-migration");
     let record = migration_record(7);
     let expected = serde_json::to_vec(&record).unwrap();
     let legacy = legacy_bytes(&record, "destination");
@@ -2203,13 +2203,13 @@ fn legacy_replicas_migrate_once_and_purge_consumed_edits() {
 
 #[test]
 fn legacy_replica_migration_reclaims_file_space() {
-    let dir = TestTempDir::new("nyaterm-local-replica-migration-space");
-    let path = dir.path().join("nyaterm.redb");
+    let dir = TestTempDir::new("zzclawterm-local-replica-migration-space");
+    let path = dir.path().join("zzclawterm.redb");
     let mut record = migration_record(0);
     for index in 0..4096 {
         record.effective.insert(
             format!("connection/server/field-{index}"),
-            nyaterm_core::sync_schema::SyncValue::new(&json!("x".repeat(120))),
+            zzclawterm_core::sync_schema::SyncValue::new(&json!("x".repeat(120))),
         );
     }
     let mut store = ConnectionStore::open(dir.path()).unwrap();
@@ -2239,7 +2239,7 @@ fn legacy_replica_migration_reclaims_file_space() {
 
 #[test]
 fn unreadable_legacy_replica_aborts_migration_without_marker() {
-    let dir = TestTempDir::new("nyaterm-local-replica-migration-failure");
+    let dir = TestTempDir::new("zzclawterm-local-replica-migration-failure");
     let record = migration_record(7);
     let expected = serde_json::to_vec(&record).unwrap();
     let legacy = legacy_bytes(&record, "good");
@@ -2298,8 +2298,8 @@ fn unreadable_legacy_replica_aborts_migration_without_marker() {
 
 #[test]
 fn local_password_binding_defers_authentication_changes_but_applies_other_fields() {
-    use nyaterm_core::sync_schema::{SyncFieldId, SyncResourceId, SyncValue};
-    let dir = TestTempDir::new("nyaterm-v4-authentication-binding");
+    use zzclawterm_core::sync_schema::{SyncFieldId, SyncResourceId, SyncValue};
+    let dir = TestTempDir::new("zzclawterm-v4-authentication-binding");
     let store = ConnectionStore::open(dir.path()).unwrap();
     enable(&store);
     let mut server = connection();

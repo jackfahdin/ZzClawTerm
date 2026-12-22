@@ -7,9 +7,9 @@
 //! `SerialConnectSelection` on the pending start.
 
 use gpui::{Context, Window};
-use nyaterm_core::SavedConnection;
-use nyaterm_core::models::connection::SerialConnectPrompt;
-use nyaterm_ui::NyaDialogWindowExt as _;
+use zzclawterm_core::SavedConnection;
+use zzclawterm_core::models::connection::SerialConnectPrompt;
+use zzclawterm_ui::NyaDialogWindowExt as _;
 use rust_i18n::t;
 
 use crate::features::NyaTermApp;

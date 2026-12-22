@@ -1,7 +1,7 @@
 use std::time::Duration;
 
-use nyaterm_core::SecretString;
-use nyaterm_core::character_encoding::CharacterEncoding;
+use zzclawterm_core::SecretString;
+use zzclawterm_core::character_encoding::CharacterEncoding;
 
 use crate::ftp::error::FtpError;
 

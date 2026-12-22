@@ -1,9 +1,9 @@
 use crate::features::transfers::state::tests::{editor_tab, preview_tab, transfer_state};
 use crate::models::PreviewContent;
 use gpui::TestAppContext;
-use nyaterm_core::file_encoding::{FileEncoding, FileReadEncoding, FileTextFormat};
-use nyaterm_files::remote_file::{RemoteTextDocument, RemoteTextGeneration, RemoteTextWriteResult};
-use nyaterm_files::text_document::EncodedTextDocument;
+use zzclawterm_core::file_encoding::{FileEncoding, FileReadEncoding, FileTextFormat};
+use zzclawterm_files::remote_file::{RemoteTextDocument, RemoteTextGeneration, RemoteTextWriteResult};
+use zzclawterm_files::text_document::EncodedTextDocument;
 
 #[test]
 fn editor_encoding_changes_participate_in_save_all_and_failed_reopen_preserves_edits() {

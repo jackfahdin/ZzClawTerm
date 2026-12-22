@@ -2,8 +2,8 @@ use gpui::{
     AnyElement, App, CursorStyle, IntoElement, MouseButton, MouseDownEvent, Window, div,
     prelude::*, px, rgb,
 };
-use nyaterm_ui::sizing::UiMetrics;
-use nyaterm_ui::{
+use zzclawterm_ui::sizing::UiMetrics;
+use zzclawterm_ui::{
     NyaButton, NyaButtonVariant, NyaDropdownMenu, NyaMenuItem, NyaScrollable, ThemePalette,
 };
 
@@ -42,7 +42,7 @@ pub struct QueueRow {
     pub labels: String,
     pub progress: String,
     pub progress_fraction: Option<f32>,
-    pub source_type: Option<nyaterm_files::sftp::SftpFileType>,
+    pub source_type: Option<zzclawterm_files::sftp::SftpFileType>,
     pub speed: String,
     pub can_pause: bool,
     pub can_retry: bool,

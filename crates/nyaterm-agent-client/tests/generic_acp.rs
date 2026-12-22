@@ -1,7 +1,7 @@
 #![cfg(feature = "test-support")]
 
-use nyaterm_agent_client::acp::{AgentError, AgentEvent, AgentOperation, AgentRunResult, run};
-use nyaterm_core::ai::external_agents::{ExternalAgentProfile, ExternalSessionBinding};
+use zzclawterm_agent_client::acp::{AgentError, AgentEvent, AgentOperation, AgentRunResult, run};
+use zzclawterm_core::ai::external_agents::{ExternalAgentProfile, ExternalSessionBinding};
 use std::collections::HashMap;
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -10,7 +10,7 @@ use std::time::Duration;
 fn profile(scenario: &str, directory: &Path) -> ExternalAgentProfile {
     let mut profile = ExternalAgentProfile::new("fixture".into(), "custom_acp");
     profile.enabled = true;
-    profile.executable = env!("CARGO_BIN_EXE_nyaterm-acp-test-agent").into();
+    profile.executable = env!("CARGO_BIN_EXE_zzclawterm-acp-test-agent").into();
     profile.args = vec!["fixture argument with spaces".into(), scenario.into()];
     profile.working_directory = Some(directory.to_string_lossy().into_owned());
     profile.default_model = Some("fixture".into());
@@ -49,7 +49,7 @@ fn antigravity_preset_launches_acp_for_inspection_authentication_and_prompt() {
     let directory = tempfile::tempdir().unwrap();
     let mut profile = ExternalAgentProfile::new("antigravity-fixture".into(), "antigravity");
     profile.enabled = true;
-    profile.executable = env!("CARGO_BIN_EXE_nyaterm-acp-test-agent").into();
+    profile.executable = env!("CARGO_BIN_EXE_zzclawterm-acp-test-agent").into();
     profile.working_directory = Some(directory.path().to_string_lossy().into_owned());
     let cancel = AtomicBool::new(false);
     let mut auth_methods = Vec::new();
@@ -254,7 +254,7 @@ fn protocol_crash_timeout_and_unsupported_resume_fail_without_new_sessions() {
 
 #[test]
 fn image_prompt_reaches_capable_agent_and_is_rejected_before_incapable_agent_turn() {
-    use nyaterm_core::ai::attachments::prepared;
+    use zzclawterm_core::ai::attachments::prepared;
     let directory = tempfile::tempdir().unwrap();
     for capable in [true, false] {
         let operation = AgentOperation::Prompt {

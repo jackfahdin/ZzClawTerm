@@ -10,7 +10,7 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-PACKAGE = Path("crates/nyaterm-terminal-gpui")
+PACKAGE = Path("crates/zzclawterm-terminal-gpui")
 
 def run(args, cwd=ROOT):
     return subprocess.check_output(args, cwd=cwd, text=True, encoding="utf-8").strip()
@@ -31,7 +31,7 @@ def build(repo: Path, label: str, output: Path, target: Path) -> Path:
     # artifacts remain shared and each resulting executable is copied at once.
     packages = json.loads(run(["cargo", "metadata", "--no-deps", "--format-version", "1"], repo))["packages"]
     subprocess.run(["cargo", "clean", "--release", "--target-dir", str(target), *[flag for package in packages for flag in ("-p", package["name"])]], cwd=repo, check=True)
-    subprocess.run(["cargo", "build", "--release", "--locked", "--jobs", "4", "-p", "nyaterm-terminal-gpui", "--example", "keyword_highlight_probe", "--target-dir", str(target)], cwd=repo, check=True)
+    subprocess.run(["cargo", "build", "--release", "--locked", "--jobs", "4", "-p", "zzclawterm-terminal-gpui", "--example", "keyword_highlight_probe", "--target-dir", str(target)], cwd=repo, check=True)
     suffix = ".exe" if platform.system() == "Windows" else ""
     destination = output / f"{label}{suffix}"
     shutil.copy2(target / "release/examples" / f"keyword_highlight_probe{suffix}", destination)

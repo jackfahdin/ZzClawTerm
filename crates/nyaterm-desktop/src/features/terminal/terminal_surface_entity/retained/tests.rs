@@ -2,7 +2,7 @@ use super::{
     RetainedSnapshotCache, terminal_retained_row_window_distance,
     terminal_snapshot_row_estimated_bytes,
 };
-use nyaterm_terminal::TerminalScreen;
+use zzclawterm_terminal::TerminalScreen;
 use std::sync::Arc;
 fn terminal_test_output_lines(count: usize) -> String {
     (0..count)

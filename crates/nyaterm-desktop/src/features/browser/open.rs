@@ -6,11 +6,11 @@
 //! layout path instead of the session start pipeline.
 
 use gpui::{AppContext as _, Context};
-use nyaterm_browser::{BrowserCommand, BrowserHelper};
-use nyaterm_core::SavedConnection;
-use nyaterm_core::browser::normalize_browser_url;
-use nyaterm_store::StoreDomain;
-use nyaterm_ui::{NyaInputEvent, NyaInputState};
+use zzclawterm_browser::{BrowserCommand, BrowserHelper};
+use zzclawterm_core::SavedConnection;
+use zzclawterm_core::browser::normalize_browser_url;
+use zzclawterm_store::StoreDomain;
+use zzclawterm_ui::{NyaInputEvent, NyaInputState};
 use rust_i18n::t;
 
 use crate::features::NyaTermApp;
@@ -132,7 +132,7 @@ impl NyaTermApp {
         let valid_id = id.to_string();
         let target = id.to_string();
         self.ensure_native_component(
-            nyaterm_core::plugins::native::NativeComponentId::Browser,
+            zzclawterm_core::plugins::native::NativeComponentId::Browser,
             move |app| {
                 app.browser
                     .get(&valid_id)
@@ -152,7 +152,7 @@ impl NyaTermApp {
                     Ok(launch) => {
                         tab.native_pending = true;
                         let task = app.blocking_jobs.submit_task("browser-runtime-probe", move |_| {
-                            (nyaterm_browser::runtime::probe(&launch.executable), launch)
+                            (zzclawterm_browser::runtime::probe(&launch.executable), launch)
                         });
                         cx.spawn(async move |this, cx| {
                             let result = crate::features::runtime_jobs::await_blocking_job(task).await;
@@ -160,8 +160,8 @@ impl NyaTermApp {
                                 let Some(tab) = app.browser.get_mut(&target).filter(|tab| tab.instance == instance) else { return; };
                                 tab.native_pending = false;
                                 match result {
-                                    Ok((nyaterm_browser::runtime::Availability::Ready, launch)) => tab.native = Some(launch),
-                                    Ok((nyaterm_browser::runtime::Availability::MissingRuntime, _)) => app.browser_runtime_unavailable(&target, cx),
+                                    Ok((zzclawterm_browser::runtime::Availability::Ready, launch)) => tab.native = Some(launch),
+                                    Ok((zzclawterm_browser::runtime::Availability::MissingRuntime, _)) => app.browser_runtime_unavailable(&target, cx),
                                     _ => tab.error = Some("Browser helper is incompatible or did not answer the runtime probe".into()),
                                 }
                                 cx.notify();
@@ -212,7 +212,7 @@ impl NyaTermApp {
                         app.close_browser_tab(&id, cx);
                         let message = "Embedded browser is unavailable on this system; opened in the system browser. NyaTerm certificate settings do not apply.".to_string();
                         app.shell.set_status(message.clone());
-                        app.notify_operation("browser-connection", nyaterm_ui::notification::NyaNotificationKind::Warning, message, cx);
+                        app.notify_operation("browser-connection", zzclawterm_ui::notification::NyaNotificationKind::Warning, message, cx);
                     }
                     Ok(Err(error)) | Err(error) => tab.error = Some(error),
                 }
@@ -563,7 +563,7 @@ impl NyaTermApp {
         }
         let queued = self.submit_store_request(
             0,
-            nyaterm_store::store_request(StoreDomain::Security, move |store| {
+            zzclawterm_store::store_request(StoreDomain::Security, move |store| {
                 store.load_decrypted_password_by_id(&account_id)
             }),
             move |this, event, cx| {
@@ -628,18 +628,18 @@ impl NyaTermApp {
 #[cfg(test)]
 mod tests;
 
-fn component_is_unavailable(code: nyaterm_core::plugins::ErrorCode) -> bool {
+fn component_is_unavailable(code: zzclawterm_core::plugins::ErrorCode) -> bool {
     matches!(
         code,
-        nyaterm_core::plugins::ErrorCode::Incompatible
-            | nyaterm_core::plugins::ErrorCode::NativeCatalogUnavailable
+        zzclawterm_core::plugins::ErrorCode::Incompatible
+            | zzclawterm_core::plugins::ErrorCode::NativeCatalogUnavailable
     )
 }
 
 #[cfg(test)]
 mod availability_tests {
     use super::component_is_unavailable;
-    use nyaterm_core::plugins::ErrorCode;
+    use zzclawterm_core::plugins::ErrorCode;
 
     #[test]
     fn verification_network_and_user_cancellation_never_allow_external_fallback() {

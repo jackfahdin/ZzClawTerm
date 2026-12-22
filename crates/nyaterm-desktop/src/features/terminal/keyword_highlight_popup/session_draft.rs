@@ -1,9 +1,9 @@
 //! Validation identities belong to the editor, not the applied terminal rules.
 use std::collections::{HashMap, HashSet};
 
-use nyaterm_core::KeywordHighlightRule;
-use nyaterm_core::regex_engine::RegexEnginePolicy;
-use nyaterm_terminal_gpui::keywords::validation::{
+use zzclawterm_core::KeywordHighlightRule;
+use zzclawterm_core::regex_engine::RegexEnginePolicy;
+use zzclawterm_terminal_gpui::keywords::validation::{
     KeywordPatternDiagnostic, validate_keyword_highlight_patterns,
 };
 
@@ -28,7 +28,7 @@ impl From<&KeywordHighlightRule> for MatchInput {
 
 impl MatchInput {
     pub(super) fn uses_enhanced_engine(&self, policy: RegexEnginePolicy) -> bool {
-        nyaterm_terminal_gpui::keywords::validation::keyword_pattern_engines(
+        zzclawterm_terminal_gpui::keywords::validation::keyword_pattern_engines(
             &self.patterns,
             self.case_sensitive,
             self.whole_word,
@@ -36,7 +36,7 @@ impl MatchInput {
             policy,
         )
         .iter()
-        .any(|entry| entry.engine == nyaterm_core::regex_engine::RegexEngineKind::Enhanced)
+        .any(|entry| entry.engine == zzclawterm_core::regex_engine::RegexEngineKind::Enhanced)
     }
 
     fn matches(&self, rule: &KeywordHighlightRule) -> bool {
@@ -190,8 +190,8 @@ impl SessionValidation {
 #[cfg(test)]
 mod tests {
     use super::SessionValidation;
-    use nyaterm_core::KeywordHighlightRule;
-    use nyaterm_core::regex_engine::RegexEnginePolicy;
+    use zzclawterm_core::KeywordHighlightRule;
+    use zzclawterm_core::regex_engine::RegexEnginePolicy;
 
     fn rule() -> KeywordHighlightRule {
         KeywordHighlightRule {

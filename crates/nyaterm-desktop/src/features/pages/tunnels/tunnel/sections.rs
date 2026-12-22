@@ -10,9 +10,9 @@ use super::row::{TunnelNetworkRow, tunnel_network_row};
 use crate::features::tunnels::TunnelBatchAction;
 use crate::features::{NyaTermApp, formatting::tunnel_name};
 use crate::models::NetworkTab;
-use nyaterm_core::{TunnelConfig, TunnelGroup, truncate_preview};
-use nyaterm_transport::{SshTunnelInfo, SshTunnelStatus};
-use nyaterm_ui::{NyaDropdownMenu, NyaMenuItem};
+use zzclawterm_core::{TunnelConfig, TunnelGroup, truncate_preview};
+use zzclawterm_transport::{SshTunnelInfo, SshTunnelStatus};
+use zzclawterm_ui::{NyaDropdownMenu, NyaMenuItem};
 
 #[derive(Debug, Clone)]
 pub(in crate::features::pages::tunnels) struct TunnelSection {
@@ -91,7 +91,7 @@ pub(in crate::features::pages::tunnels) fn tunnel_section(
                 .border_color(rgb(palette.border))
                 .px_2()
                 .py_2()
-                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .text_color(rgb(palette.text_muted))
                 .child(t!("network.groupEmpty")),
         );
@@ -254,7 +254,7 @@ pub(in crate::features::pages::tunnels) fn tunnel_section(
                             div()
                                 .rounded_full()
                                 .px_1()
-                                .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                                .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                                 .text_color(rgb(palette.text_muted))
                                 .bg(rgba((palette.text_muted << 8) | 0x1f))
                                 .child(item_count.to_string()),
@@ -267,7 +267,7 @@ pub(in crate::features::pages::tunnels) fn tunnel_section(
                             this.child(
                                 div()
                                     .flex_none()
-                                    .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                                    .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                                     .text_color(rgb(palette.text_muted))
                                     .child(t!(
                                         "network.batchProgress",

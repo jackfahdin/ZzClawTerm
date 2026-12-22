@@ -391,7 +391,7 @@ impl DownloadTemporary {
             ),
         }
         let path =
-            root_for_target(target).join(format!(".nyaterm-download-{}", nyaterm_core::uuid()));
+            root_for_target(target).join(format!(".zzclawterm-download-{}", zzclawterm_core::uuid()));
         ensure_no_symlink(root, &path)?;
         let temporary = Self { path, access };
         #[cfg(not(windows))]
@@ -680,8 +680,8 @@ mod tests {
     fn ignored_directory_entries_do_not_block_regular_downloads() -> anyhow::Result<()> {
         use crate::sftp::SftpFileType;
         let root = std::env::temp_dir().join(format!(
-            "nyaterm-filtered-download-{}",
-            nyaterm_core::uuid()
+            "zzclawterm-filtered-download-{}",
+            zzclawterm_core::uuid()
         ));
         std::fs::create_dir(&root)?;
         for (name, kind) in [
@@ -705,7 +705,7 @@ mod tests {
     fn commit_does_not_overwrite_a_target_created_during_download() -> anyhow::Result<()> {
         use std::io::Write as _;
         let root =
-            std::env::temp_dir().join(format!("nyaterm-commit-conflict-{}", nyaterm_core::uuid()));
+            std::env::temp_dir().join(format!("zzclawterm-commit-conflict-{}", zzclawterm_core::uuid()));
         std::fs::create_dir(&root)?;
         let target = root.join("download");
         let (temporary, mut file) = super::DownloadTemporary::create(&root, &target)?;
@@ -726,7 +726,7 @@ mod tests {
         use std::os::unix::fs::PermissionsExt as _;
 
         let root =
-            std::env::temp_dir().join(format!("nyaterm-final-mode-{}", nyaterm_core::uuid()));
+            std::env::temp_dir().join(format!("zzclawterm-final-mode-{}", zzclawterm_core::uuid()));
         std::fs::create_dir(&root)?;
         let reference = root.join("reference");
         std::fs::write(&reference, b"normal")?;
@@ -773,7 +773,7 @@ mod tests {
     #[test]
     fn failed_new_target_commit_removes_partial_final_file() -> anyhow::Result<()> {
         let root =
-            std::env::temp_dir().join(format!("nyaterm-commit-cleanup-{}", nyaterm_core::uuid()));
+            std::env::temp_dir().join(format!("zzclawterm-commit-cleanup-{}", zzclawterm_core::uuid()));
         std::fs::create_dir(&root)?;
         let target = root.join("download");
         let mut source = FailingReader {
@@ -790,7 +790,7 @@ mod tests {
     async fn failed_resume_preparation_preserves_source_and_cleans_temporary() -> anyhow::Result<()>
     {
         let root =
-            std::env::temp_dir().join(format!("nyaterm-resume-prepare-{}", nyaterm_core::uuid()));
+            std::env::temp_dir().join(format!("zzclawterm-resume-prepare-{}", zzclawterm_core::uuid()));
         std::fs::create_dir(&root)?;
         let target = root.join("partial");
         std::fs::write(&target, b"prefix")?;
@@ -808,7 +808,7 @@ mod tests {
     #[tokio::test]
     async fn temporary_prefix_is_private_and_dropped_without_committing() -> anyhow::Result<()> {
         let root =
-            std::env::temp_dir().join(format!("nyaterm-download-prefix-{}", nyaterm_core::uuid()));
+            std::env::temp_dir().join(format!("zzclawterm-download-prefix-{}", zzclawterm_core::uuid()));
         std::fs::create_dir(&root)?;
         let target = root.join("partial");
         std::fs::write(&target, b"prefix")?;
@@ -878,7 +878,7 @@ mod tests {
     #[test]
     fn staged_write_replaces_regular_file_and_rejects_directory() -> anyhow::Result<()> {
         let root =
-            std::env::temp_dir().join(format!("nyaterm-atomic-download-{}", nyaterm_core::uuid()));
+            std::env::temp_dir().join(format!("zzclawterm-atomic-download-{}", zzclawterm_core::uuid()));
         std::fs::create_dir_all(&root)?;
         let target = root.join("result.txt");
         staged_write_file(&root, &target, b"first")?;
@@ -897,7 +897,7 @@ mod tests {
     #[tokio::test]
     async fn async_commit_preserves_an_existing_target() -> anyhow::Result<()> {
         let root =
-            std::env::temp_dir().join(format!("nyaterm-async-commit-{}", nyaterm_core::uuid()));
+            std::env::temp_dir().join(format!("zzclawterm-async-commit-{}", zzclawterm_core::uuid()));
         std::fs::create_dir_all(&root)?;
         let target = root.join("result.txt");
         std::fs::write(&target, b"old")?;
@@ -930,7 +930,7 @@ mod tests {
         use std::os::unix::fs::{MetadataExt, PermissionsExt};
 
         let root =
-            std::env::temp_dir().join(format!("nyaterm-atomic-mode-{}", nyaterm_core::uuid()));
+            std::env::temp_dir().join(format!("zzclawterm-atomic-mode-{}", zzclawterm_core::uuid()));
         std::fs::create_dir_all(&root)?;
         let target = root.join("result.txt");
         std::fs::write(&target, b"old")?;
@@ -960,7 +960,7 @@ mod tests {
         use std::os::unix::fs::PermissionsExt;
 
         let root =
-            std::env::temp_dir().join(format!("nyaterm-atomic-safe-mode-{}", nyaterm_core::uuid()));
+            std::env::temp_dir().join(format!("zzclawterm-atomic-safe-mode-{}", zzclawterm_core::uuid()));
         std::fs::create_dir_all(&root)?;
         let target = root.join("result.txt");
         std::fs::write(&target, b"old")?;
@@ -981,7 +981,7 @@ mod tests {
         use std::os::unix::fs::symlink;
 
         let root =
-            std::env::temp_dir().join(format!("nyaterm-download-path-{}", nyaterm_core::uuid()));
+            std::env::temp_dir().join(format!("zzclawterm-download-path-{}", zzclawterm_core::uuid()));
         std::fs::create_dir_all(&root)?;
         let outside = root.join("outside");
         std::fs::create_dir(&outside)?;
@@ -1004,7 +1004,7 @@ mod tests {
         use std::os::unix::fs::symlink;
 
         let root =
-            std::env::temp_dir().join(format!("nyaterm-atomic-link-{}", nyaterm_core::uuid()));
+            std::env::temp_dir().join(format!("zzclawterm-atomic-link-{}", zzclawterm_core::uuid()));
         std::fs::create_dir_all(&root)?;
         let outside = root.join("outside.txt");
         std::fs::write(&outside, b"outside")?;

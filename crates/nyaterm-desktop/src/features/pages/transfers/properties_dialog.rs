@@ -6,9 +6,9 @@ use crate::features::{NyaTermApp, text_inputs::TextInputSetup, transfers::format
 use crate::models::{TransferPermissionTarget, TransferPropertiesState};
 use crate::theme::ThemePalette;
 use gpui::{AnyElement, Context, IntoElement, div, prelude::*, px, rgb};
-use nyaterm_core::truncate_preview;
-use nyaterm_files::sftp::{SftpFileProperties, SftpFileType};
-use nyaterm_ui::{NyaCheckbox, NyaScrollable};
+use zzclawterm_core::truncate_preview;
+use zzclawterm_files::sftp::{SftpFileProperties, SftpFileType};
+use zzclawterm_ui::{NyaCheckbox, NyaScrollable};
 use rust_i18n::t;
 
 impl NyaTermApp {
@@ -28,7 +28,7 @@ impl NyaTermApp {
             .transfer
             .properties_target()
             .map(|target| {
-                nyaterm_files::file_browser::file_browser_parent(
+                zzclawterm_files::file_browser::file_browser_parent(
                     self.file_browser_backend_for_endpoint(&target.endpoint),
                     &entry.path,
                 )
@@ -37,11 +37,11 @@ impl NyaTermApp {
         let editable =
             if let Some(target) = self.transfer.properties_target() {
                 self.file_browser_backend_for_endpoint(&target.endpoint)
-                    == nyaterm_files::file_browser::FileBrowserBackendKind::Remote
+                    == zzclawterm_files::file_browser::FileBrowserBackendKind::Remote
             } else {
                 state.session_id.as_deref().and_then(|session_id| {
                     self.session.file_browser_backend_for_session(session_id)
-                }) == Some(nyaterm_files::file_browser::FileBrowserBackendKind::Remote)
+                }) == Some(zzclawterm_files::file_browser::FileBrowserBackendKind::Remote)
             };
         let property_mode = parse_transfer_mode(&state.mode_value)
             .or(entry.permissions)

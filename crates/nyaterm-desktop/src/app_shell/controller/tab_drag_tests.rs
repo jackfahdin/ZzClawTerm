@@ -1,5 +1,5 @@
 use gpui::{AppContext as _, Entity, TestAppContext, px, size};
-use nyaterm_core::{AppRuntime, RuntimeMode, WorkspaceId, test_support::TestTempDir};
+use zzclawterm_core::{AppRuntime, RuntimeMode, WorkspaceId, test_support::TestTempDir};
 
 use super::{DesktopController, WorkspaceWindow};
 use crate::app_shell::{AppShell, AppShellLifecycle, AppShellStartup};
@@ -44,8 +44,8 @@ impl DesktopController {
 fn with_source(
     test: impl FnOnce(&Entity<DesktopController>, WorkspaceId, &Entity<NyaTermApp>, &mut TestAppContext),
 ) {
-    let root = TestTempDir::new("nyaterm-tab-drag-preflight-controller");
-    let app_root = TestTempDir::new("nyaterm-tab-drag-preflight-app");
+    let root = TestTempDir::new("zzclawterm-tab-drag-preflight-controller");
+    let app_root = TestTempDir::new("zzclawterm-tab-drag-preflight-app");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let runtime = AppRuntime::from_parts_for_test(

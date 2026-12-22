@@ -2,7 +2,7 @@
 use std::ops::Range;
 
 use gpui::{Bounds, FocusHandle, Pixels, ScrollHandle};
-use nyaterm_ui::markdown::navigation::NyaMarkdownLayout;
+use zzclawterm_ui::markdown::navigation::NyaMarkdownLayout;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(super) enum NoteSurface {

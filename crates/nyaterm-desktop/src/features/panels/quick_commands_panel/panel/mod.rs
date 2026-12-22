@@ -14,7 +14,7 @@ use crate::features::{
 };
 use crate::models::{QuickCommandSortMode, QuickCommandViewMode};
 use crate::widgets::small_button;
-use nyaterm_ui::{
+use zzclawterm_ui::{
     NyaContextMenu, NyaDropdownMenu, NyaIconButton, NyaMenuItem, NyaScrollable, NyaSearchInput,
 };
 
@@ -74,7 +74,7 @@ impl Render for QuickCommandDragPreview {
                     .font_weight(FontWeight(600.))
                     .text_color(rgb(0xe5edf7))
                     .overflow_hidden()
-                    .child(nyaterm_core::truncate_preview(&self.payload.label, 24)),
+                    .child(zzclawterm_core::truncate_preview(&self.payload.label, 24)),
             )
     }
 }
@@ -329,7 +329,7 @@ impl NyaTermApp {
                     .gap_2()
                     .child(
                         div()
-                            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                             .font_weight(FontWeight::MEDIUM)
                             .text_color(rgb(palette.text_muted))
                             .child(t!("panel.quickCommands")),
@@ -337,7 +337,7 @@ impl NyaTermApp {
                     .when(total_commands > 0, |this| {
                         this.child(
                             div()
-                                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                 .text_color(rgb(palette.text_dimmed))
                                 .child(if visible_commands == total_commands {
                                     total_commands.to_string()
@@ -429,7 +429,7 @@ impl NyaTermApp {
                             ))
                             .child(
                                 div()
-                                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                     .child(t!(
                                         "serialSend.shellProgressCompleted",
                                         count = self
@@ -828,7 +828,7 @@ fn quick_command_ai_popover_button(
                                 })
                                 .child(
                                     div()
-                                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                         .font_weight(FontWeight(600.))
                                         .text_color(rgb(palette.text))
                                         .child(button_label),
@@ -857,7 +857,7 @@ fn quick_command_ai_popover_button(
                                             .flex()
                                             .items_center()
                                             .gap_1()
-                                            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                             .font_weight(FontWeight(600.))
                                             .text_color(if prompt.trim().is_empty() {
                                                 rgb(palette.text_dimmed)
@@ -909,7 +909,7 @@ pub(super) fn quick_command_toolbar_icon_button(
     tooltip: impl Into<String>,
     on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
 ) -> impl IntoElement {
-    nyaterm_ui::presentation::actions::quick_command_toolbar_button(
+    zzclawterm_ui::presentation::actions::quick_command_toolbar_button(
         palette,
         id,
         icon_path,

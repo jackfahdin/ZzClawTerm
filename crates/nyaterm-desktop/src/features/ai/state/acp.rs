@@ -1,5 +1,5 @@
-use nyaterm_agent_client::acp::permissions::AgentPermissionRequest;
-use nyaterm_core::ai::external_agents::{AcpPermissionView, profile_id};
+use zzclawterm_agent_client::acp::permissions::AgentPermissionRequest;
+use zzclawterm_core::ai::external_agents::{AcpPermissionView, profile_id};
 
 use super::AiFeatureState;
 

@@ -1,9 +1,9 @@
 use futures::executor::block_on;
-use nyaterm_core::plugins::invocation::{ActionInput, ActionResult, ParameterValue};
-use nyaterm_core::plugins::{ErrorCode, MAX_TEXT_BYTES, PluginStatus};
-use nyaterm_core::test_support::TestTempDir;
-use nyaterm_plugin_host::manager::PluginManager;
-use nyaterm_plugin_host::runtime::{RuntimeLimits, validate_api_marker};
+use zzclawterm_core::plugins::invocation::{ActionInput, ActionResult, ParameterValue};
+use zzclawterm_core::plugins::{ErrorCode, MAX_TEXT_BYTES, PluginStatus};
+use zzclawterm_core::test_support::TestTempDir;
+use zzclawterm_plugin_host::manager::PluginManager;
+use zzclawterm_plugin_host::runtime::{RuntimeLimits, validate_api_marker};
 use std::fs;
 use std::io::Write;
 use std::path::Path;
@@ -13,7 +13,7 @@ const HOST: &str = "2.0.0-preview.4";
 const FIXTURE: &[u8] = include_bytes!("fixtures/lifecycle.wasm");
 
 fn root() -> TestTempDir {
-    let root = TestTempDir::new("nyaterm-plugin-lifecycle");
+    let root = TestTempDir::new("zzclawterm-plugin-lifecycle");
     fs::create_dir_all(root.path()).unwrap();
     root
 }
@@ -493,8 +493,8 @@ fn initialization_failures_abi_forgery_and_input_limits_are_rejected() {
     let source = fixture(&root, "forged");
     let mut bytes = FIXTURE.to_vec();
     let start = bytes
-        .windows(b"nyaterm:plugin-api".len())
-        .position(|w| w == b"nyaterm:plugin-api")
+        .windows(b"zzclawterm:plugin-api".len())
+        .position(|w| w == b"zzclawterm:plugin-api")
         .unwrap();
     bytes[start] = b'x';
     fs::write(source.join("plugin.wasm"), &bytes).unwrap();
@@ -559,9 +559,9 @@ fn declarative_contributions_do_not_write_any_user_command_catalog() {
 
 #[test]
 fn failed_preference_commit_rolls_back_actual_promoted_directories() {
-    use nyaterm_core::plugins::preferences::PluginPreferences;
-    use nyaterm_plugin_host::package::{StagingDirectory, promote};
-    use nyaterm_store::plugin_preferences::PluginPreferenceStore;
+    use zzclawterm_core::plugins::preferences::PluginPreferences;
+    use zzclawterm_plugin_host::package::{StagingDirectory, promote};
+    use zzclawterm_store::plugin_preferences::PluginPreferenceStore;
     let root = root();
     let staging = root.join("staging");
     fs::create_dir(&staging).unwrap();

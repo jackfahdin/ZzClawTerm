@@ -5,7 +5,7 @@ use gpui::WindowKind;
 #[cfg(any(target_os = "linux", target_os = "freebsd"))]
 use gpui::px;
 use gpui::{App, Decorations, Window, WindowControls, WindowDecorations};
-use nyaterm_ui::window_chrome::TitleDragBehavior;
+use zzclawterm_ui::window_chrome::TitleDragBehavior;
 
 use crate::app_shell::DesktopControllerGlobal;
 

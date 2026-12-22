@@ -2,8 +2,8 @@ use crate::features::pages::settings::global_search::item as settings_search_ite
 use crate::features::pages::settings::settings_preference_rows;
 use crate::features::pages::settings::settings_preference_toggle_row;
 use gpui::{Context, IntoElement, SharedString, div, prelude::*};
-use nyaterm_core::AppSettingsSummary;
-use nyaterm_ui::{NyaButton, NyaButtonVariant};
+use zzclawterm_core::AppSettingsSummary;
+use zzclawterm_ui::{NyaButton, NyaButtonVariant};
 use rust_i18n::t;
 
 use super::super::{
@@ -117,7 +117,7 @@ impl SettingsPanel {
 
 #[cfg(test)]
 mod tests {
-    use nyaterm_core::AppSettingsSummary;
+    use zzclawterm_core::AppSettingsSummary;
 
     use super::remote_monitoring_is_default;
 

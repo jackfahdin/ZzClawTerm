@@ -21,7 +21,7 @@ def load_manifest(path: Path) -> dict[str, object]:
 def probe_asset(url: str) -> None:
     request = urllib.request.Request(
         url,
-        headers={"Range": "bytes=0-0", "User-Agent": "nyaterm-release-verifier"},
+        headers={"Range": "bytes=0-0", "User-Agent": "zzclawterm-release-verifier"},
     )
     with urllib.request.urlopen(request, timeout=30) as response:
         if response.status not in (200, 206):

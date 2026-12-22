@@ -3,7 +3,7 @@ use crate::models::AiDetectedErrorState;
 use crate::models::AiPreparedRequest;
 use gpui::Context;
 use gpui::Window;
-use nyaterm_core::AiAction;
+use zzclawterm_core::AiAction;
 use rust_i18n::t;
 
 impl NyaTermApp {

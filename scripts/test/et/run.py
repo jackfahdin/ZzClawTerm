@@ -20,11 +20,11 @@ def main():
     parser.add_argument("--image", help="Use an already built ET fixture image")
     parser.add_argument("--test-binary", type=Path, help="Reuse a compiled et_live test executable")
     args = parser.parse_args()
-    image = args.image or "nyaterm-et-test"
+    image = args.image or "zzclawterm-et-test"
     if not args.image:
         run("docker", "build", "-t", image, str(Path(__file__).parent))
-    name = "nyaterm-et-test-" + uuid.uuid4().hex[:12]
-    with tempfile.TemporaryDirectory(prefix="nyaterm-et-test-") as directory:
+    name = "zzclawterm-et-test-" + uuid.uuid4().hex[:12]
+    with tempfile.TemporaryDirectory(prefix="zzclawterm-et-test-") as directory:
         key = Path(directory) / "id_ed25519"
         run("ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(key))
         try:
@@ -46,7 +46,7 @@ def main():
             if args.test_binary:
                 run(str(args.test_binary.resolve()), "--ignored", cwd=ROOT, env=env)
             else:
-                run("cargo", "test", "-p", "nyaterm-transport", "--test", "et_live", "--",
+                run("cargo", "test", "-p", "zzclawterm-transport", "--test", "et_live", "--",
                     "--ignored", cwd=ROOT, env=env)
         finally:
             subprocess.run(["docker", "rm", "-f", name], check=False, stdout=subprocess.DEVNULL)

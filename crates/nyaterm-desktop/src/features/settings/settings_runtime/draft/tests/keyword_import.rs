@@ -2,8 +2,8 @@ use super::{app, finish_settings_apply};
 use crate::features::NyaTermApp;
 use crate::test_support::{TestAppCleanup, TestConfigDir};
 use gpui::{Entity, TestAppContext};
-use nyaterm_core::KeywordHighlightConfig;
-use nyaterm_store::StoreDomain;
+use zzclawterm_core::KeywordHighlightConfig;
+use zzclawterm_store::StoreDomain;
 use std::time::{Duration, Instant};
 
 const RULES: &str = r##"[{"id":"imported","name":"Imported","patterns":["fatal"],"color_dark":"#ff7b72","color_light":"#cf222e","enabled":true}]"##;
@@ -39,7 +39,7 @@ fn finish_import(app: &Entity<NyaTermApp>, cx: &mut TestAppContext) {
 #[test]
 fn keyword_import_can_be_edited_applied_and_closed_without_a_baseline_conflict() {
     for close_after_apply in [false, true] {
-        let root = TestConfigDir::new("nyaterm-keyword-import");
+        let root = TestConfigDir::new("zzclawterm-keyword-import");
         std::fs::create_dir_all(root.path()).unwrap();
         let path = root.path().join("rules.json");
         let document = if close_after_apply {
@@ -86,7 +86,7 @@ fn keyword_import_can_be_edited_applied_and_closed_without_a_baseline_conflict()
 #[test]
 fn keyword_import_preserves_other_pending_settings_for_apply_or_cancel() {
     for apply in [false, true] {
-        let root = TestConfigDir::new("nyaterm-keyword-import-other-draft");
+        let root = TestConfigDir::new("zzclawterm-keyword-import-other-draft");
         std::fs::create_dir_all(root.path()).unwrap();
         let path = root.path().join("rules.json");
         std::fs::write(&path, RULES).unwrap();

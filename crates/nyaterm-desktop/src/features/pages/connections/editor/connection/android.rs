@@ -4,13 +4,13 @@ use crate::features::NyaTermApp;
 use crate::features::android::labels::device_status_label;
 use crate::models::{ConnectionEditorField, ConnectionEditorSection};
 use gpui::{Context, div, prelude::*, px, rgb};
-use nyaterm_ui::NyaSwitch;
+use zzclawterm_ui::NyaSwitch;
 use rust_i18n::t;
 
 pub(super) fn section(
     app: &mut NyaTermApp,
     section: ConnectionEditorSectionContext<'_>,
-    snapshot: nyaterm_android::devices::DeviceSnapshot,
+    snapshot: zzclawterm_android::devices::DeviceSnapshot,
     cx: &mut Context<NyaTermApp>,
 ) -> gpui::Div {
     let ConnectionEditorSectionContext {

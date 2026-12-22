@@ -9,7 +9,7 @@ use std::sync::mpsc::SyncSender;
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
-use nyaterm_core::models::networktools::HttpSettings;
+use zzclawterm_core::models::networktools::HttpSettings;
 
 use super::path;
 use super::session::{self, SessionContext};
@@ -64,7 +64,7 @@ impl HttpServer {
             stop: Arc::clone(&stop),
         };
         let thread = thread::Builder::new()
-            .name("nyaterm-networktools-http".to_string())
+            .name("zzclawterm-networktools-http".to_string())
             .spawn(move || run_loop(listener, context))
             .map_err(NetworkToolError::Io)?;
         Ok(Self {
@@ -181,7 +181,7 @@ fn run_loop(listener: TcpListener, context: SessionContext) {
             }
         };
         match thread::Builder::new()
-            .name("nyaterm-networktools-http-session".to_string())
+            .name("zzclawterm-networktools-http-session".to_string())
             .spawn(move || session::run(session_stream, peer, session_context))
         {
             Ok(handle) => sessions.push(handle),

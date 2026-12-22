@@ -1,5 +1,5 @@
 //! One owner for the current shell's file-access evidence.
-use nyaterm_core::terminal::file_context::ShellFileContext;
+use zzclawterm_core::terminal::file_context::ShellFileContext;
 
 #[derive(Default)]
 pub(super) struct FileContextState {
@@ -53,7 +53,7 @@ impl FileContextState {
 #[cfg(test)]
 mod tests {
     use super::FileContextState;
-    use nyaterm_core::terminal::file_context::ShellFileContext;
+    use zzclawterm_core::terminal::file_context::ShellFileContext;
     fn context() -> ShellFileContext {
         ShellFileContext {
             binding: "binding".into(),

@@ -15,11 +15,11 @@ body:
     attributes:
       value: |
         此表单仅用于报告缺陷！可使用中文或英文填写。
-        如需提出新功能或改进建议，请使用[功能请求表单](https://github.com/nyakang/nyaterm/issues/new?template=feature_request.yml)。
+        如需提出新功能或改进建议，请使用[功能请求表单](https://github.com/nyakang/zzclawterm/issues/new?template=feature_request.yml)。
 
         This issue form is for reporting bugs only!
         You may fill out this form in Chinese or English.
-        If you have a feature or enhancement request, please use the [feature request](https://github.com/nyakang/nyaterm/issues/new?template=feature_request.yml).
+        If you have a feature or enhancement request, please use the [feature request](https://github.com/nyakang/zzclawterm/issues/new?template=feature_request.yml).
 
   - type: textarea
     id: bug

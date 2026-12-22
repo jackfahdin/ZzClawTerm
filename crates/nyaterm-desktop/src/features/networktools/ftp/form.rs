@@ -4,8 +4,8 @@
 //! picker (in the parent module) and the store save submitted on confirmation.
 
 use gpui::{AnyElement, Context, IntoElement, div, prelude::*, px, rgb};
-use nyaterm_core::models::networktools::DEFAULT_FTP_BIND_ADDRESS;
-use nyaterm_ui::{NyaButton, NyaButtonVariant, NyaScrollable, NyaSelectOption, NyaSwitch};
+use zzclawterm_core::models::networktools::DEFAULT_FTP_BIND_ADDRESS;
+use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaScrollable, NyaSelectOption, NyaSwitch};
 use rust_i18n::t;
 
 use crate::features::NyaTermApp;

@@ -3,14 +3,14 @@ use gpui::{
     Context, IntoElement, KeyDownEvent, MouseButton, MouseDownEvent, SharedString, div, prelude::*,
     px, uniform_list,
 };
-use nyaterm_file_browser_gpui::transfer_view::actions::{BrowserPath, middle_click_path};
-use nyaterm_file_browser_gpui::transfer_view::models::{InlineRename, RowDragDecorator};
-use nyaterm_file_browser_gpui::transfer_view::tree::{
+use zzclawterm_file_browser_gpui::transfer_view::actions::{BrowserPath, middle_click_path};
+use zzclawterm_file_browser_gpui::transfer_view::models::{InlineRename, RowDragDecorator};
+use zzclawterm_file_browser_gpui::transfer_view::tree::{
     TreePositionHint, TreeRowPresentation, transfer_tree_row,
 };
-use nyaterm_files::file_browser::{FileBrowserBackendKind, file_browser_path_eq};
-use nyaterm_files::sftp::SftpFileType;
-use nyaterm_ui::{NyaContextMenu, NyaUniformListScrollbar};
+use zzclawterm_files::file_browser::{FileBrowserBackendKind, file_browser_path_eq};
+use zzclawterm_files::sftp::SftpFileType;
+use zzclawterm_ui::{NyaContextMenu, NyaUniformListScrollbar};
 
 pub(super) fn transfer_tree_view(
     panel: &TransferPanel,
@@ -104,7 +104,7 @@ pub(super) fn transfer_tree_view(
                                         .then(|| rename_field.clone())
                                         .flatten()
                                         .map(|field| {
-                                            nyaterm_ui::NyaInputShell::new(
+                                            zzclawterm_ui::NyaInputShell::new(
                                                 SharedString::from(format!(
                                                     "transfer.tree.rename.{}",
                                                     row.key

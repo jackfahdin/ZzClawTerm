@@ -2,7 +2,7 @@
 
 use std::time::Duration;
 
-use nyaterm_mcp_protocol::{ToolContractError, tool, validate_tool_result};
+use zzclawterm_mcp_protocol::{ToolContractError, tool, validate_tool_result};
 use serde_json::{Value, json};
 use tokio::time::Instant;
 use tokio_util::sync::CancellationToken;
@@ -108,7 +108,7 @@ fn is_transient(value: &Value) -> bool {
 }
 
 pub(super) fn input_schema(name: &str, targets: bool) -> Result<Value, ToolContractError> {
-    let mut schema = nyaterm_mcp_protocol::tool_input_schema_for_features(name, targets)?;
+    let mut schema = zzclawterm_mcp_protocol::tool_input_schema_for_features(name, targets)?;
     if name == tool::TERMINAL_START {
         schema["properties"]["waitMs"] = json!({
             "type": ["integer", "null"], "minimum": 0,
@@ -119,11 +119,11 @@ pub(super) fn input_schema(name: &str, targets: bool) -> Result<Value, ToolContr
 }
 
 pub(super) fn result_schema(name: &str, targets: bool) -> Option<Value> {
-    let start = nyaterm_mcp_protocol::terminal_job_result_schema_for_features(name, targets)?;
+    let start = zzclawterm_mcp_protocol::terminal_job_result_schema_for_features(name, targets)?;
     if name != tool::TERMINAL_START {
         return Some(start);
     }
-    let poll = nyaterm_mcp_protocol::terminal_job_result_schema_for_features(
+    let poll = zzclawterm_mcp_protocol::terminal_job_result_schema_for_features(
         tool::TERMINAL_POLL,
         targets,
     )?;

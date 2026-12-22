@@ -3,10 +3,10 @@ use gpui::{
     AnyElement, App, ClickEvent, ClipboardItem, IntoElement, RenderOnce, SharedString, Window, div,
     prelude::*, px, rgb,
 };
-use nyaterm_core::ai::{AiAgentStepStatus, AiCommandCard};
-use nyaterm_ui::chat::{NyaDisclosure, NyaShimmerText, running_indicator};
-use nyaterm_ui::notification::{NyaNotificationKind, NyaNotificationWindowExt as _};
-use nyaterm_ui::{NyaButton, NyaButtonVariant, NyaIconButton, ThemePalette};
+use zzclawterm_core::ai::{AiAgentStepStatus, AiCommandCard};
+use zzclawterm_ui::chat::{NyaDisclosure, NyaShimmerText, running_indicator};
+use zzclawterm_ui::notification::{NyaNotificationKind, NyaNotificationWindowExt as _};
+use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaIconButton, ThemePalette};
 use rust_i18n::t;
 pub fn disclosure(
     id: String,
@@ -105,7 +105,7 @@ impl RenderOnce for MessageFooter {
                         // A glyph's optical center sits above its line-box center,
                         // so nudge it down to meet the icon's middle.
                         .top(px(2.))
-                        .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                         // Match the 20px copy button height so the glyphs share
                         // its vertical center instead of hanging near the top.
                         .line_height(gpui::rems(1.25))
@@ -153,7 +153,7 @@ pub fn thinking_indicator(id: &str, label: impl Into<SharedString>) -> AnyElemen
         })
         .child(
             NyaShimmerText::new(label)
-                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .line_height(gpui::rems(1.0625))
                 .id(selector)
                 .duration(std::time::Duration::from_secs(2)),
@@ -239,8 +239,8 @@ pub fn agent_identity_header(palette: ThemePalette, name: &str, agent_mode: bool
         .gap_2()
         .child(
             div()
-                .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
-                .font_weight(nyaterm_ui::typography::UI_WEIGHT_HEADING)
+                .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
+                .font_weight(zzclawterm_ui::typography::UI_WEIGHT_HEADING)
                 .text_color(rgb(palette.text))
                 .child(title),
         )
@@ -260,7 +260,7 @@ pub fn agent_turn_header(
     agent_identity_header(palette, name, agent_mode)
         .child(
             div()
-                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .text_color(rgb(if live {
                     palette.link
                 } else {
@@ -290,12 +290,12 @@ pub struct MessageBubble {
 }
 
 pub fn show_message_answer(
-    message: &nyaterm_core::ai::AiMessage,
+    message: &zzclawterm_core::ai::AiMessage,
     display: &str,
     reasoning_only: bool,
 ) -> bool {
     // Suppress only exact native-call explanation duplicates; persisted text is untouched.
-    let duplicate = message.role != nyaterm_core::ai::AiMessageRole::User
+    let duplicate = message.role != zzclawterm_core::ai::AiMessageRole::User
         && !message.command_cards.is_empty()
         && message.command_cards.iter().all(|card| {
             !card.explanation.trim().is_empty() && card.explanation.trim() == display.trim()
@@ -312,7 +312,7 @@ pub enum ActivityThoughtPart {
 }
 
 pub fn activity_thought_parts(
-    message: &nyaterm_core::ai::AiMessage,
+    message: &zzclawterm_core::ai::AiMessage,
     display: &str,
     reasoning: Option<&str>,
     reasoning_only: bool,
@@ -382,7 +382,7 @@ pub fn message_bubble(
         .flex()
         .flex_col()
         .gap_2()
-        .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+        .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
         .line_height(gpui::rems(1.25))
         .text_color(rgb(palette.text))
         .when(view.is_user, |body| {
@@ -504,7 +504,7 @@ mod tests {
         step_heading,
     };
     use crate::presentation::{AiAgentStepKind, AiAgentStepView};
-    use nyaterm_core::ai::{AiAgentStepStatus, AiCommandCard, AiMessage, AiMessageRole};
+    use zzclawterm_core::ai::{AiAgentStepStatus, AiCommandCard, AiMessage, AiMessageRole};
 
     fn message() -> AiMessage {
         AiMessage {

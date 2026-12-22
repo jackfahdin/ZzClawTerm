@@ -1,7 +1,7 @@
 use super::AiFeatureState;
 use crate::models::{AiDetectedErrorState, AiInputField};
 use gpui::Pixels;
-use nyaterm_core::AiAgentKind;
+use zzclawterm_core::AiAgentKind;
 use std::collections::HashMap;
 use std::time::Instant;
 
@@ -10,7 +10,7 @@ pub(super) struct AiPanelState {
     pub(super) execution_menu_open: bool,
     pub(super) reasoning_menu_open: bool,
     /// Agent runtime restored when the composer switches from Ask back to
-    /// Agent. Ask persists `Nyaterm` as the default kind, so this choice is
+    /// Agent. Ask persists `ZzClawTerm` as the default kind, so this choice is
     /// remembered for the process lifetime only.
     pub(super) last_agent_kind: AiAgentKind,
     pub(super) status: String,

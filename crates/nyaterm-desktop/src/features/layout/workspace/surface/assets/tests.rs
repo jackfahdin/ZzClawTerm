@@ -5,12 +5,12 @@ use gpui::{
     MouseUpEvent, Pixels, Point, Render, ScrollStrategy, TestAppContext, VisualTestContext, Window,
     div, point, prelude::*, px,
 };
-use nyaterm_core::{
+use zzclawterm_core::{
     AppRuntime, AssetSortKey, AssetViewMode, Group, RuntimeMode, SavedConnection, SessionsConfig,
     test_support::TestTempDir,
 };
-use nyaterm_store::{StoreDomain, store_mutation};
-use nyaterm_ui::{NyaDialogWindowExt as _, NyaInputEvent, nya_root};
+use zzclawterm_store::{StoreDomain, store_mutation};
+use zzclawterm_ui::{NyaDialogWindowExt as _, NyaInputEvent, nya_root};
 
 use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
 use crate::features::NyaTermApp;
@@ -187,7 +187,7 @@ fn wait_for(
 #[test]
 fn assets_connect_only_on_left_double_click_and_keep_editor_buttons_separate() {
     for mode in [AssetViewMode::List, AssetViewMode::Cards] {
-        let root = TestTempDir::new("nyaterm-assets-double-click");
+        let root = TestTempDir::new("zzclawterm-assets-double-click");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app(&mut cx, &root, mode);
@@ -247,7 +247,7 @@ fn assets_connect_only_on_left_double_click_and_keep_editor_buttons_separate() {
 #[test]
 fn asset_context_targets_follow_rows_fixed_actions_sort_and_search_and_reset_on_blank() {
     for mode in [AssetViewMode::List, AssetViewMode::Cards] {
-        let root = TestTempDir::new("nyaterm-assets-context-target");
+        let root = TestTempDir::new("zzclawterm-assets-context-target");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app(&mut cx, &root, mode);
@@ -327,7 +327,7 @@ fn asset_context_targets_follow_rows_fixed_actions_sort_and_search_and_reset_on_
 #[test]
 fn asset_menu_on_an_unselected_asset_connects_copies_moves_and_deletes_only_that_asset() {
     for mode in [AssetViewMode::List, AssetViewMode::Cards] {
-        let root = TestTempDir::new("nyaterm-assets-single-target");
+        let root = TestTempDir::new("zzclawterm-assets-single-target");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app(&mut cx, &root, mode);
@@ -426,7 +426,7 @@ fn asset_menu_on_an_unselected_asset_connects_copies_moves_and_deletes_only_that
 #[test]
 fn asset_menu_connect_copy_and_move_use_the_whole_asset_selection() {
     for mode in [AssetViewMode::List, AssetViewMode::Cards] {
-        let root = TestTempDir::new("nyaterm-assets-batch-menu");
+        let root = TestTempDir::new("zzclawterm-assets-batch-menu");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app(&mut cx, &root, mode);
@@ -527,7 +527,7 @@ fn asset_menu_connect_copy_and_move_use_the_whole_asset_selection() {
 #[test]
 fn large_asset_connect_selection_requires_confirmation_and_rechecks_targets() {
     for mode in [AssetViewMode::List, AssetViewMode::Cards] {
-        let root = TestTempDir::new("nyaterm-assets-connect-confirm");
+        let root = TestTempDir::new("zzclawterm-assets-connect-confirm");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app(&mut cx, &root, mode);
@@ -609,7 +609,7 @@ fn large_asset_connect_selection_requires_confirmation_and_rechecks_targets() {
 #[test]
 fn asset_menu_delete_includes_selection_hidden_by_search_and_cancel_preserves_it() {
     for mode in [AssetViewMode::List, AssetViewMode::Cards] {
-        let root = TestTempDir::new("nyaterm-assets-delete-hidden");
+        let root = TestTempDir::new("zzclawterm-assets-delete-hidden");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app(&mut cx, &root, mode);
@@ -673,7 +673,7 @@ fn delete_from_asset_menu(cx: &mut VisualTestContext, mode: AssetViewMode, id: &
 #[test]
 fn asset_menu_on_a_selected_asset_deletes_the_whole_asset_selection() {
     for mode in [AssetViewMode::List, AssetViewMode::Cards] {
-        let root = TestTempDir::new("nyaterm-assets-delete-selection");
+        let root = TestTempDir::new("zzclawterm-assets-delete-selection");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app(&mut cx, &root, mode);
@@ -695,7 +695,7 @@ fn asset_menu_on_a_selected_asset_deletes_the_whole_asset_selection() {
 #[test]
 fn asset_menu_on_an_unselected_asset_deletes_only_that_asset() {
     for mode in [AssetViewMode::List, AssetViewMode::Cards] {
-        let root = TestTempDir::new("nyaterm-assets-delete-unselected");
+        let root = TestTempDir::new("zzclawterm-assets-delete-unselected");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app(&mut cx, &root, mode);
@@ -721,7 +721,7 @@ fn asset_menu_on_an_unselected_asset_deletes_only_that_asset() {
 #[test]
 fn asset_virtual_list_context_uses_the_current_scrolled_connection() {
     for mode in [AssetViewMode::List, AssetViewMode::Cards] {
-        let root = TestTempDir::new("nyaterm-assets-scroll-target");
+        let root = TestTempDir::new("zzclawterm-assets-scroll-target");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app(&mut cx, &root, mode);
@@ -764,7 +764,7 @@ fn asset_virtual_list_context_uses_the_current_scrolled_connection() {
 #[test]
 fn asset_menu_rechecks_a_connection_removed_after_opening() {
     for mode in [AssetViewMode::List, AssetViewMode::Cards] {
-        let root = TestTempDir::new("nyaterm-assets-stale-menu");
+        let root = TestTempDir::new("zzclawterm-assets-stale-menu");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app(&mut cx, &root, mode);
@@ -813,8 +813,8 @@ fn asset_actions_stay_fixed_at_the_viewport_right_edge() {
 #[test]
 fn asset_row_stripes_are_visible_on_every_dark_theme() {
     let mut failures = Vec::new();
-    for id in nyaterm_ui::APPEARANCE_THEME_IDS {
-        let palette = nyaterm_ui::theme_palette(id);
+    for id in zzclawterm_ui::APPEARANCE_THEME_IDS {
+        let palette = zzclawterm_ui::theme_palette(id);
         if !palette.is_dark() {
             continue;
         }
@@ -840,8 +840,8 @@ fn asset_row_stripes_are_visible_on_every_dark_theme() {
 #[test]
 fn asset_row_stripes_stay_subtle_but_visible_on_every_light_theme() {
     let mut failures = Vec::new();
-    for id in nyaterm_ui::APPEARANCE_THEME_IDS {
-        let palette = nyaterm_ui::theme_palette(id);
+    for id in zzclawterm_ui::APPEARANCE_THEME_IDS {
+        let palette = zzclawterm_ui::theme_palette(id);
         if palette.is_dark() {
             continue;
         }
@@ -906,7 +906,7 @@ fn mixed_protocol_app(cx: &mut TestAppContext, root: &TestTempDir) -> Entity<Nya
 
 #[test]
 fn asset_batch_edit_opens_mixed_selection_on_first_protocol_without_confirmation() {
-    let root = TestTempDir::new("nyaterm-assets-batch-mixed-protocols");
+    let root = TestTempDir::new("zzclawterm-assets-batch-mixed-protocols");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = mixed_protocol_app(&mut cx, &root);
@@ -919,7 +919,7 @@ fn asset_batch_edit_opens_mixed_selection_on_first_protocol_without_confirmation
         assert!(app.start_workspace.asset_batch_is_open());
         assert_eq!(
             app.start_workspace.asset_batch().display_kind(),
-            Some(nyaterm_core::ConnectionBatchKind::Ssh)
+            Some(zzclawterm_core::ConnectionBatchKind::Ssh)
         );
         assert_eq!(app.start_workspace.selected_asset_ids(), selected);
     });
@@ -927,7 +927,7 @@ fn asset_batch_edit_opens_mixed_selection_on_first_protocol_without_confirmation
 
 #[test]
 fn asset_batch_edit_opens_directly_when_the_selection_has_one_protocol() {
-    let root = TestTempDir::new("nyaterm-assets-batch-single-protocol");
+    let root = TestTempDir::new("zzclawterm-assets-batch-single-protocol");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx, &root, AssetViewMode::List);
@@ -949,7 +949,7 @@ fn asset_batch_edit_opens_directly_when_the_selection_has_one_protocol() {
 
 #[test]
 fn visible_selection_keeps_shift_anchor_and_preserves_hidden_items() {
-    let root = TestTempDir::new("nyaterm-visible-selection");
+    let root = TestTempDir::new("zzclawterm-visible-selection");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = mixed_protocol_app(&mut cx, &root);
@@ -1008,7 +1008,7 @@ fn visible_selection_keeps_shift_anchor_and_preserves_hidden_items() {
 #[test]
 fn batch_text_events_update_apply_state_and_undo_removes_patch() {
     use crate::features::assets::BatchFieldKey;
-    let root = TestTempDir::new("nyaterm-batch-live-input");
+    let root = TestTempDir::new("zzclawterm-batch-live-input");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = mixed_protocol_app(&mut cx, &root);
@@ -1036,7 +1036,7 @@ fn batch_text_events_update_apply_state_and_undo_removes_patch() {
         assert!(app.start_workspace.asset_batch().build_edits().is_err());
     });
     let password = app.update(cx, |app, cx| {
-        app.set_asset_batch_scope(Some(nyaterm_core::ConnectionBatchKind::Ssh), cx);
+        app.set_asset_batch_scope(Some(zzclawterm_core::ConnectionBatchKind::Ssh), cx);
         let input = app
             .existing_text_input(crate::features::assets::batch_field_text_input_id(
                 BatchFieldKey::Password,
@@ -1068,7 +1068,7 @@ fn batch_text_events_update_apply_state_and_undo_removes_patch() {
 
 #[test]
 fn stale_batch_completion_preserves_a_new_editor_and_refresh_failure_reports_saved() {
-    let root = TestTempDir::new("nyaterm-batch-completion");
+    let root = TestTempDir::new("zzclawterm-batch-completion");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx, &root, AssetViewMode::List);
@@ -1084,7 +1084,7 @@ fn stale_batch_completion_preserves_a_new_editor_and_refresh_failure_reports_sav
             app.start_workspace.set_asset_batch_saving(true);
             app.finish_asset_batch_save(
                 old,
-                Err(nyaterm_store::StorageError::InvalidData("old request".into()).into()),
+                Err(zzclawterm_store::StorageError::InvalidData("old request".into()).into()),
                 cx,
             );
             assert!(app.start_workspace.asset_batch().matches_generation(new));
@@ -1110,7 +1110,7 @@ fn stale_batch_completion_preserves_a_new_editor_and_refresh_failure_reports_sav
                     updated_connections: 1,
                     ..Default::default()
                 },
-                Err(nyaterm_store::StorageError::InvalidData("refresh fixture".into()).into()),
+                Err(zzclawterm_store::StorageError::InvalidData("refresh fixture".into()).into()),
                 cx,
             );
             assert!(
@@ -1139,8 +1139,8 @@ fn stale_batch_completion_preserves_a_new_editor_and_refresh_failure_reports_sav
 #[test]
 fn narrow_batch_form_retains_zero_applicability_rows_and_enables_them_after_backend_change() {
     use crate::features::assets::{BatchEditMode, BatchFieldKey};
-    use nyaterm_core::models::connection_batch::ConnectionBatchKind;
-    let root = TestTempDir::new("nyaterm-batch-rdp-controls");
+    use zzclawterm_core::models::connection_batch::ConnectionBatchKind;
+    let root = TestTempDir::new("zzclawterm-batch-rdp-controls");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx, &root, AssetViewMode::List);
@@ -1210,15 +1210,15 @@ fn narrow_batch_form_retains_zero_applicability_rows_and_enables_them_after_back
 fn asset_port_column_sits_between_address_and_connection_time_and_supports_sort_search_and_resize()
 {
     use crate::features::assets::AssetColumn;
-    use nyaterm_core::AssetSortDirection;
+    use zzclawterm_core::AssetSortDirection;
 
-    let root = TestTempDir::new("nyaterm-assets-port-column");
+    let root = TestTempDir::new("zzclawterm-assets-port-column");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx, &root, AssetViewMode::List);
     app.update(&mut cx, |app, _| {
         let mut ssh_high = ssh_connection("ssh-2222");
-        if let nyaterm_core::ConnectionType::Ssh { port, .. } = &mut ssh_high.config {
+        if let zzclawterm_core::ConnectionType::Ssh { port, .. } = &mut ssh_high.config {
             *port = 2222;
         }
         let connections = vec![

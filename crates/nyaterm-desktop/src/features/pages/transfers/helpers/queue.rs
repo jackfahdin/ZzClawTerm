@@ -1,5 +1,5 @@
 use crate::models::{TransferJobKind, TransferJobState, TransferJobStatus};
-use nyaterm_files::sftp_transfer_types::SftpTransferProgress;
+use zzclawterm_files::sftp_transfer_types::SftpTransferProgress;
 
 pub(in crate::features::pages::transfers) fn transfer_job_has_local_target(
     job: &TransferJobState,
@@ -55,7 +55,7 @@ pub(in crate::features::pages::transfers) fn transfer_progress_ratio(
 #[cfg(test)]
 mod tests {
     use super::transfer_progress_ratio;
-    use nyaterm_files::sftp_transfer_types::SftpTransferProgress;
+    use zzclawterm_files::sftp_transfer_types::SftpTransferProgress;
 
     #[test]
     fn drag_export_never_offers_an_invented_local_target_or_retry() {
@@ -73,7 +73,7 @@ mod tests {
             entries: Vec::new(),
             summary: None,
             progress: Some(progress(4, Some(8), None, None)),
-            control: Some(nyaterm_files::sftp::SftpTransferControl::new()),
+            control: Some(zzclawterm_files::sftp::SftpTransferControl::new()),
             speed: Default::default(),
         };
         assert!(job.is_user_transfer());

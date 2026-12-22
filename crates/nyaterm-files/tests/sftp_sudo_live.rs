@@ -1,8 +1,8 @@
 //! Run only with scripts/testing/sftp-sudo/run.py against its disposable fixture.
-use nyaterm_files::remote_file::{RemoteFileService, RemoteTextWriteResult};
-use nyaterm_files::sftp::RemoteFilePath;
-use nyaterm_files::sftp::sudo::SftpSudoGrant;
-use nyaterm_transport::{
+use zzclawterm_files::remote_file::{RemoteFileService, RemoteTextWriteResult};
+use zzclawterm_files::sftp::RemoteFilePath;
+use zzclawterm_files::sftp::sudo::SftpSudoGrant;
+use zzclawterm_transport::{
     SshHostKey, SshHostKeyDecision, SshHostKeyVerifier, SshSessionConfig, open_ssh_multiplex_handle,
 };
 use std::sync::Arc;
@@ -18,7 +18,7 @@ impl SshHostKeyVerifier for Verify {
 fn live_sudo_policy_and_editor_metadata() {
     let case = std::env::var("NYATERM_SUDO_CASE").unwrap();
     let password =
-        nyaterm_core::SecretString::from(std::env::var("NYATERM_SUDO_PASSWORD").unwrap());
+        zzclawterm_core::SecretString::from(std::env::var("NYATERM_SUDO_PASSWORD").unwrap());
     let mut config = SshSessionConfig {
         host: "127.0.0.1".into(),
         port: std::env::var("NYATERM_SUDO_PORT").unwrap().parse().unwrap(),
@@ -28,7 +28,7 @@ fn live_sudo_policy_and_editor_metadata() {
         ..Default::default()
     };
     if case == "internal" {
-        config.runtime_mode = nyaterm_core::models::ssh_runtime::SshRuntimeMode::Sftp;
+        config.runtime_mode = zzclawterm_core::models::ssh_runtime::SshRuntimeMode::Sftp;
     }
     if case == "limited" {
         config.sftp.compatibility_mode = true;
@@ -112,12 +112,12 @@ fn live_sudo_policy_and_editor_metadata() {
     let root = Arc::new(root);
     let ordinary = Arc::new(ordinary);
     let copy = |target: &str, service: Arc<RemoteFileService>| {
-        nyaterm_files::remote_file::FileCopyRequest {
-            source: nyaterm_files::remote_file::FileTransferEndpoint::Remote {
+        zzclawterm_files::remote_file::FileCopyRequest {
+            source: zzclawterm_files::remote_file::FileTransferEndpoint::Remote {
                 service: root.clone(),
                 path: RemoteFilePath::new("/fixture/root/file"),
             },
-            destination: nyaterm_files::remote_file::FileTransferEndpoint::Remote {
+            destination: zzclawterm_files::remote_file::FileTransferEndpoint::Remote {
                 service,
                 path: RemoteFilePath::new(target),
             },
@@ -136,16 +136,16 @@ fn live_sudo_policy_and_editor_metadata() {
         .find(|entry| entry.name == "file")
         .unwrap();
     let operation = |target: &str, kind, target_service| {
-        nyaterm_files::operations::execute_file_operation(
-            nyaterm_files::operations::FileOperationRequest::Transfer(
-                nyaterm_files::operations::FileTransferRequest {
+        zzclawterm_files::operations::execute_file_operation(
+            zzclawterm_files::operations::FileOperationRequest::Transfer(
+                zzclawterm_files::operations::FileTransferRequest {
                     entry: entry.clone(),
                     target_directory: RemoteFilePath::new(target),
                     operation: kind,
                     same_endpoint: true,
                 },
             ),
-            nyaterm_files::file_browser::FileBrowserService::Remote(root.clone()),
+            zzclawterm_files::file_browser::FileBrowserService::Remote(root.clone()),
             target_service,
             Default::default(),
             Default::default(),
@@ -155,8 +155,8 @@ fn live_sudo_policy_and_editor_metadata() {
     assert!(
         operation(
             "/fixture/public",
-            nyaterm_files::operations::FileTransferOperation::Move,
-            nyaterm_files::file_browser::FileBrowserService::Remote(ordinary.clone())
+            zzclawterm_files::operations::FileTransferOperation::Move,
+            zzclawterm_files::file_browser::FileBrowserService::Remote(ordinary.clone())
         )
         .is_err(),
         "source root identity must not rename into an ordinary target"
@@ -168,15 +168,15 @@ fn live_sudo_policy_and_editor_metadata() {
     assert!(
         operation(
             "/fixture/readonly",
-            nyaterm_files::operations::FileTransferOperation::Copy,
-            nyaterm_files::file_browser::FileBrowserService::Remote(root.clone())
+            zzclawterm_files::operations::FileTransferOperation::Copy,
+            zzclawterm_files::file_browser::FileBrowserService::Remote(root.clone())
         )
         .is_ok(),
         "sudo bypasses the client's mode-bit heuristic"
     );
-    let export = nyaterm_files::drag_export::SftpReadSource::new(
+    let export = zzclawterm_files::drag_export::SftpReadSource::new(
         Arc::downgrade(&root),
-        nyaterm_files::drag_export::RemoteDragFile {
+        zzclawterm_files::drag_export::RemoteDragFile {
             display_name: "file".into(),
             size: Some(15),
             remote_path: RemoteFilePath::new("/fixture/root/file"),

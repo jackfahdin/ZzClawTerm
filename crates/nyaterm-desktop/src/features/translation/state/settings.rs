@@ -1,7 +1,7 @@
 //! Translation settings presentation and connection-test admission. No credentials
 //! are carried by the settings-panel projection.
 
-use nyaterm_core::translation::TranslationSettings;
+use zzclawterm_core::translation::TranslationSettings;
 
 use crate::models::{TranslateInputField, TranslationSecretDraft};
 
@@ -305,7 +305,7 @@ impl TranslationFeatureState {
 
 #[cfg(test)]
 mod tests {
-    use nyaterm_core::translation::TranslationSettings;
+    use zzclawterm_core::translation::TranslationSettings;
 
     use crate::features::translation::state::TranslationFeatureState;
     use crate::models::{TranslateInputField, TranslationSecretDraft};

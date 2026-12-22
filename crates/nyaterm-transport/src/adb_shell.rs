@@ -8,8 +8,8 @@ use std::time::Duration;
 
 use crate::session_event_queue::SessionEventQueue;
 use crate::session_types::{SessionEvent, SessionInfo, TerminalTransport};
-use nyaterm_android::adb::client::DeviceBinding;
-use nyaterm_android::adb::shell::{
+use zzclawterm_android::adb::client::DeviceBinding;
+use zzclawterm_android::adb::shell::{
     CLOSE_STDIN, EXIT, MAX_SHELL_PACKET, STDERR, STDIN, STDOUT, ShellDecoder, WINDOW_SIZE,
     open_shell_with_cancel, window_size, write_packet,
 };
@@ -43,7 +43,7 @@ impl AdbTerminalTransport {
         info: SessionInfo,
         binding: &DeviceBinding,
         events: SessionEventQueue,
-        mut check: impl FnMut() -> nyaterm_android::error::AdbResult<()>,
+        mut check: impl FnMut() -> zzclawterm_android::error::AdbResult<()>,
     ) -> anyhow::Result<Self> {
         // Discovery restarts the server with the configured client. Recovery
         // must use the full session reconnect path to renew all device leases;
@@ -66,7 +66,7 @@ impl AdbTerminalTransport {
         let writer_queued = Arc::clone(&queued);
         let writer_events = events.clone();
         let writer_id = info.id.clone();
-        let writer_worker = nyaterm_core::runtime::worker::spawn(
+        let writer_worker = zzclawterm_core::runtime::worker::spawn(
             format!("adb-shell-writer-{}", info.id),
             move || {
                 while !writer_stop.load(Ordering::Acquire) {
@@ -91,7 +91,7 @@ impl AdbTerminalTransport {
         )?;
         let reader_stop = Arc::clone(&stopped);
         let reader_id = info.id.clone();
-        let reader_worker = match nyaterm_core::runtime::worker::spawn(
+        let reader_worker = match zzclawterm_core::runtime::worker::spawn(
             format!("adb-shell-reader-{}", info.id),
             move || {
                 let mut decoder = ShellDecoder::default();
@@ -228,8 +228,8 @@ mod tests {
     use crate::adb_shell::AdbTerminalTransport;
     use crate::session_event_queue::SessionEventQueue;
     use crate::session_types::{SessionEvent, SessionInfo, SessionKind, TerminalTransport};
-    use nyaterm_android::adb::client::DeviceBinding;
-    use nyaterm_android::adb::shell::{
+    use zzclawterm_android::adb::client::DeviceBinding;
+    use zzclawterm_android::adb::shell::{
         EXIT, STDERR, STDIN, STDOUT, ShellDecoder, WINDOW_SIZE, write_packet,
     };
     use std::io::{Read, Write};
@@ -248,8 +248,8 @@ mod tests {
     fn restarted_server_requires_a_fresh_binding_before_registering_a_shell() {
         use crate::SessionManager;
         use crate::adb_shell::AdbShellConfig;
-        use nyaterm_android::adb::client::AdbClient;
-        use nyaterm_core::models::android::AdbDeviceSelector;
+        use zzclawterm_android::adb::client::AdbClient;
+        use zzclawterm_core::models::android::AdbDeviceSelector;
 
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let server = listener.local_addr().unwrap();
@@ -326,7 +326,7 @@ mod tests {
     fn cancelled_adb_handshake_does_not_register_or_leak_a_session() {
         use crate::SessionManager;
         use crate::adb_shell::AdbShellConfig;
-        use nyaterm_android::error::AdbError;
+        use zzclawterm_android::error::AdbError;
         use std::sync::{
             Arc,
             atomic::{AtomicBool, Ordering},

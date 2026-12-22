@@ -2,9 +2,9 @@
 use std::rc::Rc;
 
 use gpui::{App, FocusHandle, IntoElement, ScrollHandle, Window, div, prelude::*, px, rgb};
-use nyaterm_ui::markdown::navigation::NyaMarkdownHeading;
-use nyaterm_ui::sizing::UiMetrics;
-use nyaterm_ui::{NyaButton, NyaButtonVariant, NyaScrollable as _, ThemePalette};
+use zzclawterm_ui::markdown::navigation::NyaMarkdownHeading;
+use zzclawterm_ui::sizing::UiMetrics;
+use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaScrollable as _, ThemePalette};
 use rust_i18n::t;
 
 const EMPTY_HEIGHT: f32 = 48.;
@@ -93,7 +93,7 @@ pub fn outline_with_metrics(
                 .flex()
                 .items_center()
                 .px_3()
-                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .child(t!("notes.outline").to_string()),
         )
         .child(
@@ -118,7 +118,7 @@ pub fn outline_with_metrics(
                                     .flex()
                                     .items_center()
                                     .px_2()
-                                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                     .text_color(rgb(palette.text_muted))
                                     .child(t!("notes.outlineEmpty").to_string()),
                             )
@@ -141,7 +141,7 @@ pub fn outline_with_metrics(
                                         .height(px(metrics.note_row_height()))
                                         .full_width()
                                         .label_left()
-                                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                         .selected(selected.or(active) == Some(index))
                                         .tooltip(label)
                                         .on_click(move |_, window, cx| {

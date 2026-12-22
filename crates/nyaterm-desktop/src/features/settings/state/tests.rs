@@ -2,7 +2,7 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 
 use gpui::TestAppContext;
-use nyaterm_core::{
+use zzclawterm_core::{
     AppSettingsSummary, KeywordHighlightConfig, KeywordHighlightRule, SearchEngineConfig,
 };
 
@@ -84,7 +84,7 @@ fn minimum_contrast_updates_render_policy_without_recoloring_the_palette() {
 
 #[test]
 fn system_appearance_changes_only_runtime_palettes_and_respects_explicit_terminal_themes() {
-    use nyaterm_core::themes::appearance::{SystemAppearance, ThemeMode};
+    use zzclawterm_core::themes::appearance::{SystemAppearance, ThemeMode};
     let mut state = settings_state();
     state.set_appearance_theme("dracula".into());
     state.set_system_theme(SystemAppearance::Light, "github-light".into());
@@ -136,7 +136,7 @@ fn system_appearance_changes_only_runtime_palettes_and_respects_explicit_termina
 
 #[test]
 fn reloading_preferences_and_canceling_a_draft_keep_the_latest_system_appearance() {
-    use nyaterm_core::themes::appearance::{SystemAppearance, ThemeMode};
+    use zzclawterm_core::themes::appearance::{SystemAppearance, ThemeMode};
     let mut state = settings_state();
     state.set_theme_mode(ThemeMode::System);
     let snapshot = state.summary().clone();
@@ -167,7 +167,7 @@ fn terminal_color_query_palette_follows_terminal_theme_and_custom_colors() {
     assert_eq!(state.terminal_color_palette().background, 0xffffff);
 
     let mut theme =
-        nyaterm_core::themes::resolve_theme("github-light", &state.summary.custom_themes);
+        zzclawterm_core::themes::resolve_theme("github-light", &state.summary.custom_themes);
     theme.id = "custom:query-colors".into();
     theme.colors.terminal.background = "#faf0e0".into();
     theme.colors.terminal.foreground = "#112233".into();
@@ -198,19 +198,19 @@ fn settings_owner_normalizes_general_and_interaction_transitions() {
     assert!(state.set_diagnostics_retention_days(99));
     assert_eq!(state.summary().diagnostics_retention_days, 7);
 
-    state.summary.diagnostics_log_shard_bytes = nyaterm_core::diagnostics::DEFAULT_LOG_SHARD_BYTES;
+    state.summary.diagnostics_log_shard_bytes = zzclawterm_core::diagnostics::DEFAULT_LOG_SHARD_BYTES;
     assert!(state.set_diagnostics_log_shard_bytes(20 * 1024 * 1024));
     assert!(!state.set_diagnostics_log_shard_bytes(20 * 1024 * 1024));
     assert!(state.set_diagnostics_log_shard_bytes(0));
     assert_eq!(
         state.summary().diagnostics_log_shard_bytes,
-        nyaterm_core::diagnostics::DEFAULT_LOG_SHARD_BYTES,
+        zzclawterm_core::diagnostics::DEFAULT_LOG_SHARD_BYTES,
         "zero bytes must fall back to the default instead of disabling sharding"
     );
     assert!(state.set_diagnostics_log_shard_bytes(1024));
     assert_eq!(
         state.summary().diagnostics_log_shard_bytes,
-        nyaterm_core::diagnostics::MIN_LOG_SHARD_BYTES
+        zzclawterm_core::diagnostics::MIN_LOG_SHARD_BYTES
     );
 
     state.set_command_suggestion_min_chars(50);
@@ -396,7 +396,7 @@ fn settings_owner_clamps_recording_and_transfer_transitions() {
     assert_eq!(state.summary().transfer_internal_editor_font_size, 72);
     assert!(!state.set_transfer_internal_editor_font_size(72));
     assert!(state.set_transfer_internal_editor_font_size(
-        nyaterm_core::models::settings::default_internal_editor_font_size()
+        zzclawterm_core::models::settings::default_internal_editor_font_size()
     ));
     assert_eq!(state.summary().transfer_internal_editor_font_size, 13);
 }
@@ -571,12 +571,12 @@ fn settings_owner_controls_store_status_updates_and_replacement() {
     assert!(!status.ready);
 
     state.replace_store_status(
-        "/tmp/nyaterm.redb".to_string(),
+        "/tmp/zzclawterm.redb".to_string(),
         "store reopened".to_string(),
         true,
     );
     let status = state.store_status();
-    assert_eq!(status.path, "/tmp/nyaterm.redb");
+    assert_eq!(status.path, "/tmp/zzclawterm.redb");
     assert_eq!(status.message, "store reopened");
     assert!(status.ready);
 }
@@ -840,7 +840,7 @@ fn quit_prompt_retains_one_request_and_can_be_retried_after_cancel() {
 
 #[test]
 fn startup_list_survives_mode_changes_and_supports_ordered_edits() {
-    use nyaterm_core::models::startup::{StartupMode, StartupTarget};
+    use zzclawterm_core::models::startup::{StartupMode, StartupTarget};
     let mut state = settings_state();
     state.set_startup_target(0, StartupTarget::connection("a"));
     state.set_startup_target(1, StartupTarget::group("g"));

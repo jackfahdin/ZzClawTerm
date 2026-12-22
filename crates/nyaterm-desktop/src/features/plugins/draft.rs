@@ -1,9 +1,9 @@
 use crate::features::NyaTermApp;
 use crate::send_command::SendCommandDataType;
 use gpui::Context;
-use nyaterm_core::command_draft::DraftOrigin;
-use nyaterm_core::plugins::invocation::ordinary_text;
-use nyaterm_core::plugins::{ErrorCode, MAX_TEXT_BYTES, PluginError, PluginResult};
+use zzclawterm_core::command_draft::DraftOrigin;
+use zzclawterm_core::plugins::invocation::ordinary_text;
+use zzclawterm_core::plugins::{ErrorCode, MAX_TEXT_BYTES, PluginError, PluginResult};
 
 pub(super) fn compose(existing: &str, incoming: &str, replace: bool) -> PluginResult<String> {
     if !ordinary_text(incoming) || incoming.len() > MAX_TEXT_BYTES {
@@ -67,8 +67,8 @@ mod tests {
     use crate::features::plugins::draft::compose;
     use crate::features::test_support::app_with_visible_local_session;
     use gpui::AppContext;
-    use nyaterm_core::command_draft::DraftOrigin;
-    use nyaterm_core::test_support::TestTempDir;
+    use zzclawterm_core::command_draft::DraftOrigin;
+    use zzclawterm_core::test_support::TestTempDir;
 
     fn origin() -> DraftOrigin {
         DraftOrigin::Plugin {
@@ -81,7 +81,7 @@ mod tests {
     fn stale_plugin_fill_never_overwrites_another_send_tab() {
         let mut cx = gpui::TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
-        let root = TestTempDir::new("nyaterm-plugin-send-tabs");
+        let root = TestTempDir::new("zzclawterm-plugin-send-tabs");
         let app = app_with_visible_local_session(&mut cx, root.path(), "plugin-send-tabs");
         cx.update_entity(&app, |app, cx| {
             let first = app.send_command.active_id();
@@ -121,7 +121,7 @@ mod tests {
     fn application_adapter_only_fills_draft_and_preserves_session_history_and_user_templates() {
         let mut cx = gpui::TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
-        let root = TestTempDir::new("nyaterm-plugin-draft-app");
+        let root = TestTempDir::new("zzclawterm-plugin-draft-app");
         let app = app_with_visible_local_session(&mut cx, root.path(), "plugin-draft-session");
         cx.update_entity(&app, |app, cx| {
             app.apply_send_command_draft("echo user".into(), cx);

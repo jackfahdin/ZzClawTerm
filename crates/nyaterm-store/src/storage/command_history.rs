@@ -12,7 +12,7 @@ use super::{
     COMMAND_HISTORY_PREFIX, COMMAND_HISTORY_TABLE, ConnectionStore, StorageError,
     clear_prefix_in_txn, current_time_ms, lower_hex, write_json_in_txn,
 };
-use nyaterm_core::CommandHistoryEntry;
+use zzclawterm_core::CommandHistoryEntry;
 
 impl ConnectionStore {
     pub fn append_command_history(&self, command: &str) -> Result<(), StorageError> {

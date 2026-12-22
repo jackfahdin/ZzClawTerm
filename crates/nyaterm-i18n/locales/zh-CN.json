@@ -561,7 +561,7 @@
     "proxyHost": "代理地址",
     "proxyPort": "代理端口",
     "proxyProtocol": "代理协议",
-    "modeNyatermAgent": "NyaAgent",
+    "modeZzClawTermAgent": "NyaAgent",
     "modeCodexAgent": "Codex Agent",
     "modeClaudeCodeAgent": "Claude Code",
     "panelMetaMultiTarget": "%{target} + %{count} 个会话",
@@ -585,7 +585,7 @@
       "codex": "Codex",
       "mcpIntegration": "NyaTerm MCP 工具集成",
       "mcpOnly": "终端和远程文件仅可通过 NyaTerm MCP 访问。",
-      "nyaterm": "NyaTerm Agent"
+      "zzclawterm": "NyaTerm Agent"
     },
     "claude": {
       "account": "账号状态",
@@ -634,13 +634,13 @@
         "stdioHint": "请保持 NyaTerm 运行并启用外部 MCP。stdio 辅助程序连接到正在运行的应用。",
         "maskedHint": "预览已隐藏访问令牌，复制时会填入当前令牌；请妥善保管配置。",
         "hints": {
-          "codex": "合并到 ~/.codex/config.toml（或 CODEX_HOME 下的 config.toml），替换 nyaterm 配置项。",
-          "claude": "将 nyaterm 配置合并到私有项目 .mcp.json 的 mcpServers 中，保留其他服务器。",
+          "codex": "合并到 ~/.codex/config.toml（或 CODEX_HOME 下的 config.toml），替换 zzclawterm 配置项。",
+          "claude": "将 zzclawterm 配置合并到私有项目 .mcp.json 的 mcpServers 中，保留其他服务器。",
           "cursor": "合并到 ~/.cursor/mcp.json，保留其他服务器配置。",
           "vscode": "在 VS Code 中打开用户级 MCP 配置，合并 servers 配置项。",
           "windsurf": "在 Cascade 中打开 MCP 配置文件，合并到 mcp_config.json。",
           "opencode": "将 mcp 配置项合并到用户级 opencode.json。",
-          "cherry": "在 Cherry Studio 设置 → MCP 服务器中导入此 JSON，然后启用 nyaterm。",
+          "cherry": "在 Cherry Studio 设置 → MCP 服务器中导入此 JSON，然后启用 zzclawterm。",
           "generic": "在 HTTP MCP 客户端中填写 URL 和 Authorization 请求头。"
         }
       },

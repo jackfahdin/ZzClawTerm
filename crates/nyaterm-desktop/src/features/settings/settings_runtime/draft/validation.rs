@@ -96,7 +96,7 @@ impl NyaTermApp {
     /// switch back off. Block instead of silently reverting.
     pub(in crate::features) fn pending_settings_validation_error(&self) -> Option<String> {
         let settings = self.settings.summary();
-        if nyaterm_core::terminal::connection_input::parse_shell_args(
+        if zzclawterm_core::terminal::connection_input::parse_shell_args(
             settings.default_local_shell_args.expose_secret(),
         )
         .is_err()

@@ -3,7 +3,7 @@
 //! A webview engine cannot carry proxy credentials, run a ProxyCommand or open
 //! an SSH jump channel. Instead of handing it an upstream endpoint, an embedded
 //! tab gets its own `http://127.0.0.1:<port>` relay (see
-//! [`nyaterm_transport::browser_relay`]) whose upstream chain is built from the
+//! [`zzclawterm_transport::browser_relay`]) whose upstream chain is built from the
 //! very same shared proxy catalog and jump resolver a terminal session uses.
 //! The engine therefore never sees a credential, and the relay dies with the
 //! tab that owns it.
@@ -17,10 +17,10 @@
 use std::hash::{Hash, Hasher};
 
 use gpui::Context;
-use nyaterm_core::SavedConnection;
-use nyaterm_store::StoreDomain;
-use nyaterm_transport::SshProxyConfig;
-use nyaterm_transport::browser_relay::{BrowserRelay, BrowserRelayConfig};
+use zzclawterm_core::SavedConnection;
+use zzclawterm_store::StoreDomain;
+use zzclawterm_transport::SshProxyConfig;
+use zzclawterm_transport::browser_relay::{BrowserRelay, BrowserRelayConfig};
 use rust_i18n::t;
 
 use crate::features::NyaTermApp;
@@ -156,7 +156,7 @@ impl NyaTermApp {
                     .iter()
                     .find(|proxy| proxy.id == id)
             });
-        let base = nyaterm_core::browser::browser_proxy_fingerprint(network, proxy)?;
+        let base = zzclawterm_core::browser::browser_proxy_fingerprint(network, proxy)?;
         // A `password_id` reference is resolved to a vault secret on the
         // blocking pool. The in-memory proxy catalog holds the ID, not the
         // secret, so fold the security catalog's generation in: deleting,
@@ -279,7 +279,7 @@ fn load_browser_proxy_config(
     };
     // A socket proxy still needs a usable host and port; a command proxy needs
     // a command. `browser_proxy_routable` is shared with the open-time check.
-    nyaterm_core::browser::browser_proxy_routable(&proxy).map_err(|error| error.to_string())?;
+    zzclawterm_core::browser::browser_proxy_routable(&proxy).map_err(|error| error.to_string())?;
 
     // Most entries carry their secret inline (decrypted by `list_proxies`).
     // Older imported/synced entries reference the vault instead; hydrate that
@@ -320,7 +320,7 @@ fn load_browser_proxy_config(
 #[cfg(test)]
 mod tests {
     use super::{fingerprint_with_jump, fold_u64};
-    use nyaterm_core::SavedConnection;
+    use zzclawterm_core::SavedConnection;
 
     fn ssh(host: &str, secret: Option<&str>) -> SavedConnection {
         let mut value = serde_json::json!({

@@ -162,7 +162,7 @@ def extract_verified(archive: Path, digest: str, destination: Path) -> None:
 def download(repository: str, artifacts: list[dict], directory: Path) -> None:
     for item in artifacts:
         target = directory / ("provenance" if item["name"].startswith("provenance-") else "dist-release")
-        with tempfile.TemporaryDirectory(prefix="nyaterm-recovery-") as folder:
+        with tempfile.TemporaryDirectory(prefix="zzclawterm-recovery-") as folder:
             archive = Path(folder) / "artifact.zip"
             with archive.open("wb") as stream:
                 subprocess.run(["gh", "api", f"repos/{repository}/actions/artifacts/{item['id']}/zip"],

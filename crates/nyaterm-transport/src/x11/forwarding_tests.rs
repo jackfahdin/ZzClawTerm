@@ -114,8 +114,8 @@ fn setup(cookie: Option<u8>) -> Vec<u8> {
 }
 
 fn forwarding_config(port: u16) -> X11ForwardingConfig {
-    let mut config = X11ForwardingConfig::prepared(&nyaterm_core::x11::X11Connection {
-        endpoint: nyaterm_core::x11::X11Endpoint::Tcp {
+    let mut config = X11ForwardingConfig::prepared(&zzclawterm_core::x11::X11Connection {
+        endpoint: zzclawterm_core::x11::X11Endpoint::Tcp {
             host: "127.0.0.1".into(),
             port,
         },
@@ -224,24 +224,24 @@ async fn authenticated_x11_relays_data_and_closes_remote_channel_when_local_serv
 }
 
 type AcquireReply = tokio::sync::oneshot::Sender<
-    Result<nyaterm_core::x11::X11ChannelConnection, nyaterm_core::x11::X11Error>,
+    Result<zzclawterm_core::x11::X11ChannelConnection, zzclawterm_core::x11::X11Error>,
 >;
 struct DeferredProvider {
     requests: mpsc::UnboundedSender<AcquireReply>,
 }
-impl nyaterm_core::x11::X11ServerProvider for DeferredProvider {
+impl zzclawterm_core::x11::X11ServerProvider for DeferredProvider {
     fn acquire(
         &self,
     ) -> futures::future::BoxFuture<
         'static,
-        Result<nyaterm_core::x11::X11ChannelConnection, nyaterm_core::x11::X11Error>,
+        Result<zzclawterm_core::x11::X11ChannelConnection, zzclawterm_core::x11::X11Error>,
     > {
         let (reply, result) = tokio::sync::oneshot::channel();
         self.requests.send(reply).unwrap();
         Box::pin(async {
             result
                 .await
-                .unwrap_or(Err(nyaterm_core::x11::X11Error::Cancelled))
+                .unwrap_or(Err(zzclawterm_core::x11::X11Error::Cancelled))
         })
     }
 }
@@ -326,8 +326,8 @@ async fn authenticated_acquisition_has_its_own_sixty_second_timeout() {
     let error = worker.await.unwrap().unwrap_err();
     tokio::time::resume();
     assert_eq!(
-        error.downcast_ref::<nyaterm_core::x11::X11Error>(),
-        Some(&nyaterm_core::x11::X11Error::Timeout)
+        error.downcast_ref::<zzclawterm_core::x11::X11Error>(),
+        Some(&zzclawterm_core::x11::X11Error::Timeout)
     );
     assert!(reply.is_closed());
     closed(&mut remote).await;
@@ -361,9 +361,9 @@ async fn delayed_server_preserves_setup_tail_and_abort_releases_channel_and_leas
         let dropped = Arc::new(std::sync::atomic::AtomicBool::new(false));
         assert!(
             reply
-                .send(Ok(nyaterm_core::x11::X11ChannelConnection {
-                    connection: nyaterm_core::x11::X11Connection {
-                        endpoint: nyaterm_core::x11::X11Endpoint::Tcp {
+                .send(Ok(zzclawterm_core::x11::X11ChannelConnection {
+                    connection: zzclawterm_core::x11::X11Connection {
+                        endpoint: zzclawterm_core::x11::X11Endpoint::Tcp {
                             host: "127.0.0.1".into(),
                             port: listener.local_addr().unwrap().port()
                         },
@@ -394,7 +394,7 @@ async fn delayed_server_preserves_setup_tail_and_abort_releases_channel_and_leas
 #[tokio::test]
 async fn failed_server_preparation_does_not_disable_later_channels_on_the_same_ssh_session() {
     use crate::x11::{X11Forwarder, spawn_x11_forwarder};
-    use nyaterm_core::x11::{X11ChannelConnection, X11Connection, X11Endpoint, X11Error};
+    use zzclawterm_core::x11::{X11ChannelConnection, X11Connection, X11Endpoint, X11Error};
     tokio::time::timeout(Duration::from_secs(10), async {
         let mut connection = Connection::new().await;
         let (config, mut requests) = lazy_config();

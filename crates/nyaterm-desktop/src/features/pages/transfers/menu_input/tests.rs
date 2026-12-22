@@ -8,7 +8,7 @@ use gpui::{
     StatefulInteractiveElement as _, Styled as _, TestAppContext, TouchPhase, VisualTestContext,
     Window, div, point, prelude::FluentBuilder as _, px,
 };
-use nyaterm_ui::{NyaScrollable, NyaTooltip, overlay::full_window_overlay_layer};
+use zzclawterm_ui::{NyaScrollable, NyaTooltip, overlay::full_window_overlay_layer};
 
 use super::menu_input_boundary;
 
@@ -142,7 +142,7 @@ fn fixture(
     &mut VisualTestContext,
     Rc<Observations>,
 ) {
-    cx.update(nyaterm_ui::init_components);
+    cx.update(zzclawterm_ui::init_components);
     let observations = Rc::new(Observations::default());
     let observed = observations.clone();
     let (entity, cx) = cx.add_window_view(|_, _| MenuFixture {
@@ -248,7 +248,7 @@ impl Render for TooltipMenuFixture {
 
 #[gpui::test]
 fn tooltip_inside_sealed_menu_is_scheduled(cx: &mut TestAppContext) {
-    cx.update(nyaterm_ui::init_components);
+    cx.update(zzclawterm_ui::init_components);
     let built = Rc::new(Cell::new(0));
     let observed = built.clone();
     let (_, cx) = cx.add_window_view(move |_, _| TooltipMenuFixture { built: observed });

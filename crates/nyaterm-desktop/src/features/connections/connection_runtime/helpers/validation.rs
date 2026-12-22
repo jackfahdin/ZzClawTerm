@@ -1,10 +1,10 @@
 use crate::models::ConnectionEditorPasswordSource;
 use crate::models::ConnectionEditorState;
 use crate::models::ConnectionKindTab;
-use nyaterm_core::SshAgentEndpointValidationError;
-use nyaterm_core::models::connection::validation;
-use nyaterm_core::models::connection::validation::AccountSelection;
-use nyaterm_core::models::connection::validation::ConnectionValidationError;
+use zzclawterm_core::SshAgentEndpointValidationError;
+use zzclawterm_core::models::connection::validation;
+use zzclawterm_core::models::connection::validation::AccountSelection;
+use zzclawterm_core::models::connection::validation::ConnectionValidationError;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(in crate::features::connections::connection_runtime) enum ConnectionEditorValidationError {
@@ -12,7 +12,7 @@ pub(in crate::features::connections::connection_runtime) enum ConnectionEditorVa
     EtInvalid(&'static str),
     MoshInvalid(&'static str),
     SpiceInvalid(&'static str),
-    AndroidSettings(nyaterm_core::models::android::AndroidScreenValidationError),
+    AndroidSettings(zzclawterm_core::models::android::AndroidScreenValidationError),
     /// A browser start address that is empty or uses a disallowed scheme.
     BrowserUrl(String),
     AndroidDeviceRequired,
@@ -52,7 +52,7 @@ pub(in crate::features::connections::connection_runtime) enum ConnectionEditorVa
         error: SshAgentEndpointValidationError,
         endpoint_index: Option<usize>,
     },
-    SshAlgorithms(nyaterm_transport::SshAlgorithmValidationError),
+    SshAlgorithms(zzclawterm_transport::SshAlgorithmValidationError),
 }
 
 impl From<ConnectionValidationError> for ConnectionEditorValidationError {
@@ -87,7 +87,7 @@ impl From<ConnectionValidationError> for ConnectionEditorValidationError {
 
 pub(in crate::features::connections::connection_runtime) fn validate_editor_account(
     editor: &ConnectionEditorState,
-    accounts: &[nyaterm_core::SavedPassword],
+    accounts: &[zzclawterm_core::SavedPassword],
 ) -> Result<(), ConnectionEditorValidationError> {
     if editor.uses_mstsc_rdp() {
         return Ok(());

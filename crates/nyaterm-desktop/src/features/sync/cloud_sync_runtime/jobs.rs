@@ -3,7 +3,7 @@ use rust_i18n::t;
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 use gpui::Context;
-use nyaterm_core::{
+use zzclawterm_core::{
     CLOUD_SYNC_HISTORY_LIMIT, CloudSyncError, CloudSyncHistoryEntry, CloudSyncOutcome,
     CloudSyncSettings, CloudSyncState, LocalCloudSyncOptions, LocalDirectoryRemote,
     RemoteSyncPointer, append_cloud_sync_history, read_cloud_sync_history,
@@ -13,11 +13,11 @@ use crate::blocking_jobs::BlockingJobScheduler;
 use crate::features::formatting::{cloud_sync_history_status, configured_cloud_sync_provider};
 use crate::features::sync::operation::{await_cloud_sync_job, lock_cloud_sync_operation};
 use crate::features::{NyaTermApp, runtime_jobs::await_blocking_result};
-use nyaterm_core::cloud_sync::{
+use zzclawterm_core::cloud_sync::{
     self,
     control::{CloudSyncCancellation, CloudSyncOperationControl},
 };
-use nyaterm_store::StoreDomain;
+use zzclawterm_store::StoreDomain;
 
 use super::super::{
     cleanup_provider_snapshots, pull_provider_snapshot, push_provider_snapshot,
@@ -163,7 +163,7 @@ impl NyaTermApp {
                     return Err(CloudSyncError::LocalChangedDuringSync);
                 }
                 if let Some(request) = &resolution {
-                    return nyaterm_core::cloud_sync::conflict::resolve_with_remote(
+                    return zzclawterm_core::cloud_sync::conflict::resolve_with_remote(
                         &local_store,
                         &options,
                         &LocalDirectoryRemote::new(options.remote_dir.clone()),
@@ -333,7 +333,7 @@ impl NyaTermApp {
                     return Err(CloudSyncError::LocalChangedDuringSync);
                 }
                 if let Some(request) = &resolution {
-                    return nyaterm_core::cloud_sync::conflict::resolve_with_remote(
+                    return zzclawterm_core::cloud_sync::conflict::resolve_with_remote(
                         &local_store,
                         &options,
                         &LocalDirectoryRemote::new(options.remote_dir.clone()),
@@ -920,7 +920,7 @@ impl NyaTermApp {
         if matches!(
             error,
             CloudSyncError::PortableSnapshot(
-                nyaterm_core::PortableSnapshotError::MissingMasterPassword
+                zzclawterm_core::PortableSnapshotError::MissingMasterPassword
             )
         ) {
             self.open_settings_page(Some(crate::models::SettingsTab::Security), cx);
@@ -1011,7 +1011,7 @@ impl NyaTermApp {
 }
 
 fn schedule_cloud_sync_cleanup(
-    local_store: nyaterm_store::StoreBlockingClient,
+    local_store: zzclawterm_store::StoreBlockingClient,
     scheduler: BlockingJobScheduler,
     operations: crate::features::sync::operation::CloudSyncOperationRegistry,
     settings: Option<CloudSyncSettings>,
@@ -1107,7 +1107,7 @@ fn current_time_ms() -> u64 {
 }
 
 fn record_cloud_sync_connection_check(
-    local_store: &nyaterm_store::StoreBlockingClient,
+    local_store: &zzclawterm_store::StoreBlockingClient,
     checked_at: u64,
 ) -> Result<CloudSyncState, CloudSyncError> {
     local_store
@@ -1121,7 +1121,7 @@ fn record_cloud_sync_connection_check(
 }
 
 fn load_current_cloud_sync_state(
-    local_store: &nyaterm_store::StoreBlockingClient,
+    local_store: &zzclawterm_store::StoreBlockingClient,
 ) -> Result<CloudSyncState, CloudSyncError> {
     local_store
         .request_fn(StoreDomain::CloudSync, |store| {
@@ -1141,8 +1141,8 @@ fn cloud_sync_outcome_message(outcome: CloudSyncOutcome) -> String {
 
 // Called only by a blocking job, under the same operation lock as automatic sync.
 pub(super) fn load_cloud_sync_options(
-    store: &nyaterm_store::StoreBlockingClient,
-    runtime: &nyaterm_core::AppRuntime,
+    store: &zzclawterm_store::StoreBlockingClient,
+    runtime: &zzclawterm_core::AppRuntime,
     settings: &CloudSyncSettings,
     state: &CloudSyncState,
 ) -> Result<LocalCloudSyncOptions, CloudSyncError> {
@@ -1152,14 +1152,14 @@ pub(super) fn load_cloud_sync_options(
         })
         .map_err(|error| CloudSyncError::LocalStore(error.category().to_string()))?
         .filter(|password| !password.is_empty())
-        .ok_or(nyaterm_core::PortableSnapshotError::MissingMasterPassword)?;
+        .ok_or(zzclawterm_core::PortableSnapshotError::MissingMasterPassword)?;
     Ok(LocalCloudSyncOptions {
         device_name: Some(settings.device_name.clone()),
         config_dir: runtime.config_dir().to_path_buf(),
         portable_key_path: runtime.portable_key_path().map(ToOwned::to_owned),
         remote_dir: runtime
             .local_dir()
-            .join(nyaterm_core::data_directory::CLOUD_SYNC_LOCAL_DIR_NAME),
+            .join(zzclawterm_core::data_directory::CLOUD_SYNC_LOCAL_DIR_NAME),
         remote_root: settings.remote_root.clone(),
         device_id: state.device_id.clone(),
         app_version: env!("CARGO_PKG_VERSION").to_string(),
@@ -1172,11 +1172,11 @@ pub(super) fn load_cloud_sync_options(
 mod tests {
     use super::load_cloud_sync_options;
     use crate::test_support::{TestConfigDir, blocking_test_store};
-    use nyaterm_core::{
+    use zzclawterm_core::{
         AppRuntime, CloudSyncError, CloudSyncSettings, CloudSyncState, PortableSnapshotError,
         RuntimeMode,
     };
-    use nyaterm_store::{ConnectionStore, StoreDomain};
+    use zzclawterm_store::{ConnectionStore, StoreDomain};
     use redb::ReadableTable as _;
 
     fn runtime(dir: &TestConfigDir) -> AppRuntime {
@@ -1192,7 +1192,7 @@ mod tests {
 
     #[test]
     fn manual_cloud_sync_loads_the_saved_password_without_trimming_and_rejects_missing_password() {
-        let dir = TestConfigDir::new("nyaterm-manual-sync-options");
+        let dir = TestConfigDir::new("zzclawterm-manual-sync-options");
         let store = blocking_test_store(dir.path());
         let settings = CloudSyncSettings::default();
         let state = CloudSyncState::default();
@@ -1217,7 +1217,7 @@ mod tests {
 
     #[test]
     fn manual_cloud_sync_rejects_corrupted_saved_password_without_fallback_or_writes() {
-        let dir = TestConfigDir::new("nyaterm-manual-sync-corrupt-password");
+        let dir = TestConfigDir::new("zzclawterm-manual-sync-corrupt-password");
         let config = dir.join("config");
         let store = ConnectionStore::open(&config).unwrap();
         store
@@ -1225,7 +1225,7 @@ mod tests {
             .unwrap();
         drop(store);
         // Seed a damaged supported settings document before starting the store worker.
-        let database = redb::Database::open(config.join("nyaterm.redb")).unwrap();
+        let database = redb::Database::open(config.join("zzclawterm.redb")).unwrap();
         let transaction = database.begin_write().unwrap();
         {
             let mut table = transaction

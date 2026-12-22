@@ -6,7 +6,7 @@ use gpui::TestAppContext;
 #[test]
 fn agent_custom_instructions_are_staged_until_apply_and_cancel_restores_saved_text() {
     use crate::models::{AiInputField, SettingsTab};
-    use nyaterm_store::StoreDomain;
+    use zzclawterm_store::StoreDomain;
 
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
@@ -70,9 +70,9 @@ fn agent_custom_instructions_are_staged_until_apply_and_cancel_restores_saved_te
 
 #[test]
 fn fixed_http_mcp_token_is_masked_and_follows_settings_apply_and_cancel() {
-    use nyaterm_core::ai::mcp_http::validate_http_token;
-    use nyaterm_core::cloud_sync::MASKED_SECRET_VALUE;
-    use nyaterm_store::StoreDomain;
+    use zzclawterm_core::ai::mcp_http::validate_http_token;
+    use zzclawterm_core::cloud_sync::MASKED_SECRET_VALUE;
+    use zzclawterm_store::StoreDomain;
 
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
@@ -140,7 +140,7 @@ fn fixed_http_mcp_token_is_masked_and_follows_settings_apply_and_cancel() {
 
 #[test]
 fn startup_draft_cancel_and_apply_preserve_ordered_targets() {
-    use nyaterm_core::models::startup::{StartupMode, StartupTarget};
+    use zzclawterm_core::models::startup::{StartupMode, StartupTarget};
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx);
@@ -160,7 +160,7 @@ fn startup_draft_cancel_and_apply_preserve_ordered_targets() {
     });
     let before = app.update(&mut cx, |app, _| {
         app.store_blocking_client()
-            .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+            .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                 store.load_app_settings_summary()
             })
             .unwrap()
@@ -171,7 +171,7 @@ fn startup_draft_cancel_and_apply_preserve_ordered_targets() {
     cx.run_until_parked();
     let saved = app.update(&mut cx, |app, _| {
         app.store_blocking_client()
-            .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+            .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                 store.load_app_settings_summary()
             })
             .unwrap()
@@ -185,8 +185,8 @@ fn startup_draft_cancel_and_apply_preserve_ordered_targets() {
 
 #[test]
 fn provider_draft_cancel_preserves_receipt_and_save_refreshes_it_before_another_sync() {
-    use nyaterm_core::{CloudSyncSettings, CloudSyncState};
-    use nyaterm_store::StoreDomain;
+    use zzclawterm_core::{CloudSyncSettings, CloudSyncState};
+    use zzclawterm_store::StoreDomain;
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx);
@@ -289,7 +289,7 @@ fn internal_editor_font_input_and_draft_cancel_restore_the_same_authoritative_va
     });
     let saved = app.update(&mut cx, |app, _| {
         app.store_blocking_client()
-            .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+            .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                 store.load_app_settings_summary()
             })
             .unwrap()
@@ -310,7 +310,7 @@ fn internal_editor_font_number_input_routes_valid_edits_and_ignores_invalid_text
     });
     for (text, expected) in [("20", 20), ("invalid", 20), ("0", 8), ("65535", 72)] {
         input.update(&mut cx, |_, cx| {
-            cx.emit(nyaterm_ui::NyaNumberInputEvent::Changed(text.into()))
+            cx.emit(zzclawterm_ui::NyaNumberInputEvent::Changed(text.into()))
         });
         cx.run_until_parked();
         assert_eq!(
@@ -339,7 +339,7 @@ fn internal_editor_font_saves_through_transfer_settings_with_and_without_a_draft
         if draft_open {
             let saved = app.update(&mut cx, |app, _| {
                 app.store_blocking_client()
-                    .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+                    .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                         store.load_app_settings_summary()
                     })
                     .unwrap()
@@ -350,7 +350,7 @@ fn internal_editor_font_saves_through_transfer_settings_with_and_without_a_draft
         }
         let saved = app.update(&mut cx, |app, _| {
             app.store_blocking_client()
-                .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+                .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                     store.load_app_settings_summary()
                 })
                 .unwrap()
@@ -375,7 +375,7 @@ fn external_editor_auto_upload_saves_through_transfer_settings_with_and_without_
         if draft_open {
             let saved = app.update(&mut cx, |app, _| {
                 app.store_blocking_client()
-                    .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+                    .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                         store.load_app_settings_summary()
                     })
                     .unwrap()
@@ -386,7 +386,7 @@ fn external_editor_auto_upload_saves_through_transfer_settings_with_and_without_
         }
         let saved = app.update(&mut cx, |app, _| {
             app.store_blocking_client()
-                .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+                .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                     store.load_app_settings_summary()
                 })
                 .unwrap()
@@ -404,7 +404,7 @@ fn editing_or_clearing_external_editor_refreshes_the_draft_and_persists() {
         let input = cx.update_entity(&app, |app, cx| {
             let saved = app
                 .store_blocking_client()
-                .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+                .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                     let mut settings = store.load_app_settings_summary()?;
                     settings.transfer_default_editor = r"D:\Softwares\Zed\Zed.exe".into();
                     store.save_transfer_settings(&settings)?;
@@ -418,7 +418,7 @@ fn editing_or_clearing_external_editor_refreshes_the_draft_and_persists() {
                 .unwrap()
         });
         cx.update_entity(&input, |_, cx| {
-            cx.emit(nyaterm_ui::NyaInputEvent::Changed(next.to_string()));
+            cx.emit(zzclawterm_ui::NyaInputEvent::Changed(next.to_string()));
         });
         cx.run_until_parked();
         cx.update_entity(&app, |app, cx| {
@@ -434,7 +434,7 @@ fn editing_or_clearing_external_editor_refreshes_the_draft_and_persists() {
         cx.run_until_parked();
         let saved = cx.update_entity(&app, |app, _| {
             app.store_blocking_client()
-                .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+                .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                     store.load_app_settings_summary()
                 })
                 .unwrap()
@@ -452,7 +452,7 @@ fn tray_preference_persists_without_saving_unrelated_settings_drafts() {
         let baseline = cx
             .update_entity(&app, |app, _| {
                 app.store_blocking_client()
-                    .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+                    .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                         store.load_app_settings_summary()
                     })
             })
@@ -468,7 +468,7 @@ fn tray_preference_persists_without_saving_unrelated_settings_drafts() {
         let persisted = cx
             .update_entity(&app, |app, _| {
                 app.store_blocking_client()
-                    .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+                    .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                         store.load_app_settings_summary()
                     })
             })
@@ -530,14 +530,14 @@ fn applying_a_draft_persists_the_header_status_mode() {
 #[test]
 fn shared_native_material_settings_refresh_other_workspaces_and_respect_dirty_drafts() {
     use crate::app_shell::{SharedStateDomain, SharedStateEvent};
-    use nyaterm_core::models::window_material::WindowMaterial;
+    use zzclawterm_core::models::window_material::WindowMaterial;
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let first = app(&mut cx);
     let second = app(&mut cx);
     let mut snapshot = cx.update_entity(&first, |app, _| {
         app.store_blocking_client()
-            .request(0, nyaterm_store::LoadBootstrap)
+            .request(0, zzclawterm_store::LoadBootstrap)
             .unwrap()
             .outcome
             .unwrap()
@@ -618,7 +618,7 @@ fn applying_unrelated_settings_does_not_rewrite_updated_keyword_catalog() {
         let mut external = app.settings.keyword_config().clone();
         external.enabled = !external.enabled;
         app.store_blocking_client()
-            .request_fn(nyaterm_store::StoreDomain::Settings, move |store| {
+            .request_fn(zzclawterm_store::StoreDomain::Settings, move |store| {
                 store.save_keyword_highlights(&external)
             })
             .expect("external keyword save");
@@ -627,7 +627,7 @@ fn applying_unrelated_settings_does_not_rewrite_updated_keyword_catalog() {
     cx.run_until_parked();
     let saved = cx.update_entity(&app, |app, _| {
         app.store_blocking_client()
-            .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+            .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                 store.load_keyword_highlights()
             })
             .expect("load keyword catalog")
@@ -676,7 +676,7 @@ fn switching_panels_leaves_an_untouched_settings_draft_clean() {
 
 #[test]
 fn header_and_file_manager_preferences_still_dirty_the_whole_settings_comparison() {
-    let baseline = nyaterm_core::AppSettingsSummary::default();
+    let baseline = zzclawterm_core::AppSettingsSummary::default();
     for field in 0..4 {
         let mut edited = baseline.clone();
         match field {

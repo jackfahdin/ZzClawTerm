@@ -39,7 +39,7 @@ impl NyaTermApp {
         }
         self.ai.move_note_picker(Some(0));
         if note_query(text).is_some()
-            && self.ai.chat_agent_kind() == nyaterm_core::AiAgentKind::Nyaterm
+            && self.ai.chat_agent_kind() == zzclawterm_core::AiAgentKind::ZzClawTerm
         {
             self.load_notes_if_needed(cx);
         }

@@ -18,7 +18,7 @@ change the pinned protocol revision.
 Linux WebKitGTK currently uses system certificate trust. Its exception API applies
 to a whole hostname across ports, so the helper deliberately refuses temporary
 exceptions and the legacy allow-invalid setting. Install private CAs in the system
-trust store. The helper README in `nyaterm-plugins` documents this limitation.
+trust store. The helper README in `zzclawterm-plugins` documents this limitation.
 
 macOS embeds WKWebView on AppKit's main thread. Each Profile owns a separate
 nonpersistent website data store, retained across that tab's host restarts and
@@ -32,6 +32,6 @@ clears any previous data-store proxy configuration.
 Validation includes transport HTTP relay regression tests, runtime preflight
 classification, platform authentication tests, and `macos_host`, a native main-thread
 WKWebView test covering find selectors, cookie retention across host restarts and
-profile isolation. Run the latter on macOS with `cargo run -p nyaterm-browser
+profile isolation. Run the latter on macOS with `cargo run -p zzclawterm-browser
 --example macos_host --locked`; a Linux cross-check cannot validate native WebKit.
 No persisted configuration, credentials, backup or IPC data formats change.

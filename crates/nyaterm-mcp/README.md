@@ -251,15 +251,15 @@ HTTP sessions; fixed tokens remain valid until regenerated or disabled.
 Stopping the service cancels its clients' background jobs and pending starts;
 embedded Agent jobs keep their independent credentials and lifetime.
 
-No-argument execution of `nyaterm-mcp` remains stdio, including embedded Agents.
+No-argument execution of `zzclawterm-mcp` remains stdio, including embedded Agents.
 The `--transport streamable-http --managed` mode is a private, versioned desktop
 control-pipe interface; it does not read tokens from command-line arguments.
 
 For browser regression testing, install Playwright and its Chromium/Firefox
-browsers outside the repository, build `nyaterm-mcp`, and run:
+browsers outside the repository, build `zzclawterm-mcp`, and run:
 
 ```sh
-NYATERM_PLAYWRIGHT_MODULE=/path/to/playwright node scripts/tests/mcp_http/browser.cjs /path/to/nyaterm-mcp
+NYATERM_PLAYWRIGHT_MODULE=/path/to/playwright node scripts/tests/mcp_http/browser.cjs /path/to/zzclawterm-mcp
 ```
 
 The test runs an isolated mock bridge and temporary local browser origin; it does
@@ -276,12 +276,12 @@ interrupting jobs. Both transports still require NyaTerm to be running.
 | Client | Format and destination |
 | --- | --- |
 | Codex | TOML in `~/.codex/config.toml`, or `config.toml` under `CODEX_HOME`; both stdio and HTTP use TOML. |
-| Claude Code | Merge the `mcpServers.nyaterm` entry into a private project `.mcp.json`. |
+| Claude Code | Merge the `mcpServers.zzclawterm` entry into a private project `.mcp.json`. |
 | Cursor | Merge into `~/.cursor/mcp.json`. |
 | VS Code | Merge the `servers` entry into the user MCP configuration. |
 | Windsurf | Open MCP configuration from Cascade and merge into `mcp_config.json`. |
 | OpenCode | Merge the `mcp` entry into the user `opencode.json`. |
-| Cherry Studio | Import the JSON in Settings → MCP Servers, then enable `nyaterm`. |
+| Cherry Studio | Import the JSON in Settings → MCP Servers, then enable `zzclawterm`. |
 | Generic HTTP | Copy the URL and Authorization header to an HTTP MCP client. |
 
 Preserve other servers when merging. HTTP previews show a masked token; only an

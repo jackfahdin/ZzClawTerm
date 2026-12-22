@@ -1,8 +1,8 @@
 use super::helpers::transfer_browser_search_status;
 use crate::features::{NyaTermApp, text_inputs::TextInputSetup};
 use gpui::{Context, KeyDownEvent, Window};
-use nyaterm_files::file_browser::listing::FileBrowserSortColumn;
-use nyaterm_files::sftp::{SftpFileEntry, SftpFileType};
+use zzclawterm_files::file_browser::listing::FileBrowserSortColumn;
+use zzclawterm_files::sftp::{SftpFileEntry, SftpFileType};
 use rust_i18n::t;
 use std::collections::HashSet;
 use std::sync::Arc;
@@ -165,8 +165,8 @@ pub(super) fn transfer_browser_footer_stats(
 mod tests {
     use super::{transfer_browser_footer_stats, transfer_browser_search_text_for_key};
     use gpui::{KeyDownEvent, Keystroke, Modifiers};
-    use nyaterm_files::file_browser::listing::entry_is_visible;
-    use nyaterm_files::sftp::{SftpFileEntry, SftpFileType};
+    use zzclawterm_files::file_browser::listing::entry_is_visible;
+    use zzclawterm_files::sftp::{SftpFileEntry, SftpFileType};
     use std::collections::HashSet;
 
     fn entry(name: &str) -> SftpFileEntry {

@@ -218,7 +218,7 @@ mod tests {
 
     #[test]
     fn interrupted_staging_does_not_expose_a_partial_immutable_object() {
-        let dir = TestTempDir::new("nyaterm-v4-staged-publication");
+        let dir = TestTempDir::new("zzclawterm-v4-staged-publication");
         let remote = LocalDirectoryRemote::new(dir.path());
         let prefix = "sync/v4/writers/actor";
         let staging = dir.path().join(prefix).join(".sync-v4-staging");

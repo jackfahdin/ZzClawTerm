@@ -1,8 +1,8 @@
 use gpui::{AppContext, Context, Window};
-use nyaterm_automation_runtime::syntax;
-use nyaterm_core::terminal_macro::TerminalMacro;
-use nyaterm_store::{StoreDomain, store_mutation};
-use nyaterm_ui::{
+use zzclawterm_automation_runtime::syntax;
+use zzclawterm_core::terminal_macro::TerminalMacro;
+use zzclawterm_store::{StoreDomain, store_mutation};
+use zzclawterm_ui::{
     NyaDocumentEditorEvent, NyaDocumentEditorState, document_snapshot::NyaDocumentSnapshot,
 };
 use rust_i18n::t;
@@ -21,7 +21,7 @@ impl NyaTermApp {
     pub(in crate::features) fn new_terminal_script(&mut self, cx: &mut Context<Self>) {
         self.edit_terminal_script(
             TerminalMacro::new_script(
-                nyaterm_core::uuid(),
+                zzclawterm_core::uuid(),
                 t!("script.untitled").into_owned(),
                 TEMPLATE.into(),
             ),

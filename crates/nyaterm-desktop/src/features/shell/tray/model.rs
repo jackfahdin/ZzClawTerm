@@ -1,9 +1,9 @@
-use nyaterm_core::packaging;
-use nyaterm_transport::SessionKind;
+use zzclawterm_core::packaging;
+use zzclawterm_transport::SessionKind;
 use rust_i18n::t;
 
 const SESSION_LIMIT: usize = 8;
-const ACTION_PREFIX: &str = "nyaterm::tray::";
+const ACTION_PREFIX: &str = "zzclawterm::tray::";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum TrayAction {
@@ -396,7 +396,7 @@ pub(super) fn escape_menu_text(text: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use nyaterm_transport::SessionKind;
+    use zzclawterm_transport::SessionKind;
 
     use super::{
         TrayAction, TrayEntry, TraySession, TraySnapshot, TraySyncState, escape_menu_text,
@@ -601,25 +601,25 @@ mod tests {
                 })
                 .collect();
             let mut expected = [
-                "nyaterm::tray::show",
-                "nyaterm::tray::hide",
+                "zzclawterm::tray::show",
+                "zzclawterm::tray::hide",
                 "separator",
-                "nyaterm::tray::new-window",
-                "nyaterm::tray::new",
+                "zzclawterm::tray::new-window",
+                "zzclawterm::tray::new",
                 "sessions",
                 "sync",
                 "separator",
-                "nyaterm::tray::settings",
-                "nyaterm::tray::minimize-mode",
-                "nyaterm::tray::lock",
-                "nyaterm::tray::update",
+                "zzclawterm::tray::settings",
+                "zzclawterm::tray::minimize-mode",
+                "zzclawterm::tray::lock",
+                "zzclawterm::tray::update",
                 "separator",
-                "nyaterm::tray::quit",
+                "zzclawterm::tray::quit",
             ]
             .map(str::to_string)
             .to_vec();
             if updates_managed_externally {
-                expected.retain(|id| id != "nyaterm::tray::update");
+                expected.retain(|id| id != "zzclawterm::tray::update");
             }
             assert_eq!(structure, expected);
             assert!(matches!(
@@ -673,7 +673,7 @@ mod tests {
         assert_eq!(TrayAction::from_menu_id(&action.menu_id()), Some(action));
         assert_eq!(TrayAction::from_menu_id("settings"), None);
         assert_eq!(
-            TrayAction::from_menu_id("nyaterm::tray::info::sync-status"),
+            TrayAction::from_menu_id("zzclawterm::tray::info::sync-status"),
             None
         );
     }

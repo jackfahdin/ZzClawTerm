@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use nyaterm_core::{
+use zzclawterm_core::{
     models::sessions::ConnectionPostLogin,
     quick_command_script::{QuickCommandChunk, plan_quick_command},
 };
@@ -53,7 +53,7 @@ impl PostLogin {
 #[cfg(test)]
 mod tests {
     use super::PostLogin;
-    use nyaterm_core::models::sessions::ConnectionPostLogin;
+    use zzclawterm_core::models::sessions::ConnectionPostLogin;
     use std::time::Duration;
 
     fn schedule(command: &str, interpret_escapes: bool) -> PostLogin {

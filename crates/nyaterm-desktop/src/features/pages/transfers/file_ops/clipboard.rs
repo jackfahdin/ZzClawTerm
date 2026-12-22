@@ -3,8 +3,8 @@ use crate::features::transfers::file_operations::{
     FileOperationEndpoint, FileTransferIntent, FileTransferOperation,
 };
 use gpui::{Context, Window};
-use nyaterm_files::file_browser::FileBrowserBackendKind;
-use nyaterm_files::sftp::{RemoteFilePath, SftpFileEntry, SftpFileType};
+use zzclawterm_files::file_browser::FileBrowserBackendKind;
+use zzclawterm_files::sftp::{RemoteFilePath, SftpFileEntry, SftpFileType};
 use rust_i18n::t;
 use std::path::PathBuf;
 
@@ -15,7 +15,7 @@ fn invalid_copy_destination(
     target: &str,
     directory: bool,
 ) -> bool {
-    nyaterm_files::file_browser::file_browser_copy_destination_invalid(
+    zzclawterm_files::file_browser::file_browser_copy_destination_invalid(
         kind, source, target, directory,
     )
 }
@@ -68,25 +68,25 @@ impl NyaTermApp {
             self.report_transfer_entry_error(
                 "file-clipboard",
                 source.kind(),
-                &nyaterm_files::file_browser::FileTransferEntryError::NoSelection.into(),
+                &zzclawterm_files::file_browser::FileTransferEntryError::NoSelection.into(),
                 cx,
             );
             return;
         }
         if entries.iter().any(|entry| {
-            nyaterm_files::file_browser::file_browser_path_is_root(source.kind(), &entry.path)
+            zzclawterm_files::file_browser::file_browser_path_is_root(source.kind(), &entry.path)
                 || matches!(entry.name.as_str(), "." | "..")
         }) {
             self.report_transfer_entry_error(
                 "file-clipboard",
                 source.kind(),
-                &nyaterm_files::file_browser::FileTransferEntryError::InvalidDestination.into(),
+                &zzclawterm_files::file_browser::FileTransferEntryError::InvalidDestination.into(),
                 cx,
             );
             return;
         }
         let entries =
-            match nyaterm_files::drag_export::tree::prune_nested_roots(source.kind(), entries) {
+            match zzclawterm_files::drag_export::tree::prune_nested_roots(source.kind(), entries) {
                 Ok(entries) => entries,
                 Err(error) => {
                     self.report_browser_transfer_error("file-clipboard", &error, cx);
@@ -101,7 +101,7 @@ impl NyaTermApp {
         }) {
             self.report_browser_transfer_error(
                 "file-clipboard",
-                &nyaterm_files::file_browser::FileTransferEntryError::UnsupportedFileType.into(),
+                &zzclawterm_files::file_browser::FileTransferEntryError::UnsupportedFileType.into(),
                 cx,
             );
             return;
@@ -114,7 +114,7 @@ impl NyaTermApp {
         } else {
             cx.write_to_clipboard(gpui::ClipboardItem::new_string_with_metadata(
                 String::new(),
-                nyaterm_core::uuid(),
+                zzclawterm_core::uuid(),
             ));
         }
         let revision = cx.clipboard_revision();
@@ -128,7 +128,7 @@ impl NyaTermApp {
         self.notify_operation_at(
             cx.active_window(),
             "file-clipboard",
-            nyaterm_ui::notification::NyaNotificationKind::Success,
+            zzclawterm_ui::notification::NyaNotificationKind::Success,
             t!("common.operationSucceeded").to_string(),
             cx,
         );
@@ -175,7 +175,7 @@ impl NyaTermApp {
                 self.notify_operation_at(
                     cx.active_window(),
                     "file-clipboard",
-                    nyaterm_ui::notification::NyaNotificationKind::Warning,
+                    zzclawterm_ui::notification::NyaNotificationKind::Warning,
                     t!("fileExplorer.clipboardEmpty").to_string(),
                     cx,
                 );
@@ -196,7 +196,7 @@ impl NyaTermApp {
             self.notify_operation_at(
                 cx.active_window(),
                 "file-clipboard",
-                nyaterm_ui::notification::NyaNotificationKind::Warning,
+                zzclawterm_ui::notification::NyaNotificationKind::Warning,
                 t!("fileExplorer.clipboardMoving").to_string(),
                 cx,
             );
@@ -223,7 +223,7 @@ impl NyaTermApp {
 #[cfg(test)]
 mod tests {
     use super::invalid_copy_destination;
-    use nyaterm_files::file_browser::FileBrowserBackendKind;
+    use zzclawterm_files::file_browser::FileBrowserBackendKind;
     #[test]
     fn remote_copy_rejects_self_descendant_and_root_after_normalization() {
         for (source, target, directory) in [

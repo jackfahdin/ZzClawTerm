@@ -3,8 +3,8 @@
 use std::collections::{HashMap, HashSet};
 
 use gpui::FocusHandle;
-use nyaterm_core::ai::mcp_execution::McpTerminalExecutionMode;
-use nyaterm_core::{
+use zzclawterm_core::ai::mcp_execution::McpTerminalExecutionMode;
+use zzclawterm_core::{
     AgentCommandExecutionMode, AiAgentKind, AiCustomActionConfig, AiModelConfigItem,
     AiModelDiscovery, AiModelSource, AiPermissionMode, AiProviderCredential, AiProviderKind,
     AiReasoningEffort, AiSettings, CodexThreadMode, ExternalMcpSessionScope,
@@ -25,7 +25,7 @@ pub(super) struct AiSettingsState {
     pub(super) config: AiSettings,
     pub(super) model_draft: String,
     pub(super) base_url_draft: String,
-    pub(super) secret_draft: nyaterm_core::SecretString,
+    pub(super) secret_draft: zzclawterm_core::SecretString,
     pub(super) manual_model_drafts: HashMap<String, String>,
     pub(super) manual_model_focus: FocusHandle,
     pub(super) manual_model_edit_group: Option<String>,
@@ -33,7 +33,7 @@ pub(super) struct AiSettingsState {
     pub(super) credential_secret_drafts: HashMap<String, String>,
     /// Secret drafts scoped to the credential and header identities.
     pub(super) credential_header_secret_drafts:
-        HashMap<(String, String), nyaterm_core::SecretString>,
+        HashMap<(String, String), zzclawterm_core::SecretString>,
     pub(super) action_editor: AiActionEditorState,
     pub(super) persistence_generation: u64,
     pub(super) persistence_in_flight: Option<u64>,
@@ -141,7 +141,7 @@ pub(super) fn seed_builtin_ai_models_for_provider(
 
 impl AiFeatureState {
     pub(in crate::features) fn set_proxy_selection(&mut self, id: &str, value: &str) {
-        use nyaterm_core::ai::proxy::{AiProxyMode, AiProxyProtocol};
+        use zzclawterm_core::ai::proxy::{AiProxyMode, AiProxyProtocol};
         match id {
             "ai-proxy-mode" => {
                 self.settings.config.proxy.mode = match value {
@@ -280,16 +280,16 @@ impl AiFeatureState {
 
     pub(in crate::features) fn set_settings_mcp_transport(
         &mut self,
-        transport: nyaterm_core::ai::mcp_http::McpTransport,
+        transport: zzclawterm_core::ai::mcp_http::McpTransport,
     ) {
         self.settings.config.external_mcp.transport = transport;
     }
     pub(in crate::features) fn set_settings_mcp_client(
         &mut self,
-        client: nyaterm_core::ai::mcp_client::McpClient,
+        client: zzclawterm_core::ai::mcp_client::McpClient,
     ) {
         let settings = &mut self.settings.config.external_mcp;
-        if settings.transport == nyaterm_core::ai::mcp_http::McpTransport::StreamableHttp {
+        if settings.transport == zzclawterm_core::ai::mcp_http::McpTransport::StreamableHttp {
             settings.http_client = client;
         } else {
             settings.stdio_client = client;
@@ -302,7 +302,7 @@ impl AiFeatureState {
     }
     pub(in crate::features) fn set_settings_mcp_http_fixed_token(
         &mut self,
-        token: Option<nyaterm_core::SecretString>,
+        token: Option<zzclawterm_core::SecretString>,
     ) {
         self.settings.config.external_mcp.http_fixed_token = token;
     }
@@ -493,7 +493,7 @@ impl AiFeatureState {
 
     pub(in crate::features) fn settings_draft_snapshot(
         &self,
-    ) -> (AiSettings, String, String, nyaterm_core::SecretString) {
+    ) -> (AiSettings, String, String, zzclawterm_core::SecretString) {
         (
             self.pending_settings(),
             self.settings.model_draft.clone(),
@@ -507,7 +507,7 @@ impl AiFeatureState {
         config: &AiSettings,
         model: &str,
         base_url: &str,
-        secret: &nyaterm_core::SecretString,
+        secret: &zzclawterm_core::SecretString,
     ) -> bool {
         self.settings.agent_editor.view().errors.is_empty()
             && &self.pending_settings() == config
@@ -526,12 +526,12 @@ impl AiFeatureState {
         self.cancel_removed_provider_runs(&config);
         // Legacy settings can still identify active agents before their profile list is materialized.
         let mut previous = self.settings.config.clone();
-        nyaterm_core::ai::external_agents::migrate_profiles(&mut previous);
+        zzclawterm_core::ai::external_agents::migrate_profiles(&mut previous);
         // Applied profile changes invalidate live sessions only after a successful save.
-        let changed_profiles = nyaterm_core::ai::external_agents::profiles(&previous)
+        let changed_profiles = zzclawterm_core::ai::external_agents::profiles(&previous)
             .iter()
             .filter(|old| {
-                let next = nyaterm_core::ai::external_agents::profiles(&config)
+                let next = zzclawterm_core::ai::external_agents::profiles(&config)
                     .iter()
                     .find(|next| next.id == old.id);
                 next.is_none_or(|next| {
@@ -560,7 +560,7 @@ impl AiFeatureState {
         config: AiSettings,
         model: String,
         base_url: String,
-        secret: nyaterm_core::SecretString,
+        secret: zzclawterm_core::SecretString,
     ) {
         self.invalidate_provider_jobs();
         self.agent_management.invalidate();
@@ -597,7 +597,7 @@ impl AiFeatureState {
 
     pub(in crate::features) fn settings_credential_header_secret_drafts(
         &self,
-    ) -> &HashMap<(String, String), nyaterm_core::SecretString> {
+    ) -> &HashMap<(String, String), zzclawterm_core::SecretString> {
         &self.settings.credential_header_secret_drafts
     }
 
@@ -605,7 +605,7 @@ impl AiFeatureState {
         &mut self,
         credential_id: &str,
     ) -> Option<String> {
-        use nyaterm_core::{MAX_AI_CUSTOM_HEADERS, new_custom_header};
+        use zzclawterm_core::{MAX_AI_CUSTOM_HEADERS, new_custom_header};
         let credential = self
             .settings
             .config
@@ -668,8 +668,8 @@ impl AiFeatureState {
 
     pub(in crate::features) fn settings_header_errors(
         &self,
-    ) -> HashMap<(String, String), nyaterm_core::ai::provider_settings::CustomHeaderError> {
-        use nyaterm_core::ai::provider_settings::{CustomHeaderError, validate_custom_header};
+    ) -> HashMap<(String, String), zzclawterm_core::ai::provider_settings::CustomHeaderError> {
+        use zzclawterm_core::ai::provider_settings::{CustomHeaderError, validate_custom_header};
         let mut errors = HashMap::new();
         for credential in self.pending_settings().provider_credentials {
             let mut names = HashSet::new();

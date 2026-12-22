@@ -1,8 +1,8 @@
 use std::time::Instant;
 
 use gpui::{AppContext as _, Context, Entity, TestAppContext};
-use nyaterm_core::InternalEditorDisplay;
-use nyaterm_transport::{SessionInfo, SessionKind};
+use zzclawterm_core::InternalEditorDisplay;
+use zzclawterm_transport::{SessionInfo, SessionKind};
 
 use super::pending;
 use crate::features::NyaTermApp;
@@ -94,7 +94,7 @@ fn strip_keys(app: &NyaTermApp, group: &str) -> Vec<String> {
 #[test]
 fn copied_session_replaces_its_reserved_slot_after_first_middle_or_last_source() {
     for (source, index) in [("a", 1), ("b", 2), ("c", 3)] {
-        let root = TestConfigDir::new("nyaterm-copy-tab-position");
+        let root = TestConfigDir::new("zzclawterm-copy-tab-position");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_three_tabs(&mut cx, &root);
@@ -115,7 +115,7 @@ fn copied_session_replaces_its_reserved_slot_after_first_middle_or_last_source()
 
 #[test]
 fn copying_uses_the_source_group_visible_order_including_editor_and_pending_tabs() {
-    let root = TestConfigDir::new("nyaterm-copy-group-position");
+    let root = TestConfigDir::new("zzclawterm-copy-group-position");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_three_tabs(&mut cx, &root);
@@ -193,7 +193,7 @@ fn concurrent_copies_keep_reserved_order_for_every_worker_completion_order() {
         [2, 0, 1],
         [2, 1, 0],
     ] {
-        let root = TestConfigDir::new("nyaterm-concurrent-copy-position");
+        let root = TestConfigDir::new("zzclawterm-concurrent-copy-position");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_three_tabs(&mut cx, &root);
@@ -221,7 +221,7 @@ fn concurrent_copies_keep_reserved_order_for_every_worker_completion_order() {
 
 #[test]
 fn starts_with_the_same_reserved_index_keep_request_order_on_reverse_completion() {
-    let root = TestConfigDir::new("nyaterm-copy-request-order");
+    let root = TestConfigDir::new("zzclawterm-copy-request-order");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_three_tabs(&mut cx, &root);
@@ -244,7 +244,7 @@ fn starts_with_the_same_reserved_index_keep_request_order_on_reverse_completion(
 #[test]
 fn completing_a_dragged_copy_preserves_its_latest_slot() {
     for index in [0, 3] {
-        let root = TestConfigDir::new("nyaterm-dragged-copy-position");
+        let root = TestConfigDir::new("zzclawterm-dragged-copy-position");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_three_tabs(&mut cx, &root);
@@ -263,7 +263,7 @@ fn completing_a_dragged_copy_preserves_its_latest_slot() {
 
 #[test]
 fn closing_the_source_before_copy_completion_keeps_the_remaining_reserved_slot() {
-    let root = TestConfigDir::new("nyaterm-closed-copy-source");
+    let root = TestConfigDir::new("zzclawterm-closed-copy-source");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_three_tabs(&mut cx, &root);
@@ -278,7 +278,7 @@ fn closing_the_source_before_copy_completion_keeps_the_remaining_reserved_slot()
 
 #[test]
 fn closing_the_destination_group_before_completion_uses_the_display_fallback_group() {
-    let root = TestConfigDir::new("nyaterm-closed-copy-group");
+    let root = TestConfigDir::new("zzclawterm-closed-copy-group");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_three_tabs(&mut cx, &root);

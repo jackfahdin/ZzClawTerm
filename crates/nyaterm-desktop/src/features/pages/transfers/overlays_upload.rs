@@ -6,7 +6,7 @@ use gpui::{
     ParentElement as _, SharedString, StatefulInteractiveElement as _, Styled as _, Window, div,
     px, rgb, svg,
 };
-use nyaterm_ui::{NyaScrollable, NyaTooltip};
+use zzclawterm_ui::{NyaScrollable, NyaTooltip};
 
 use crate::features::NyaTermApp;
 use crate::models::{TransferBrowserUploadMenuState, TransferPathPromptKind};
@@ -160,7 +160,7 @@ fn upload_menu_item(
         .items_center()
         .gap_2()
         .cursor_pointer()
-        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
         .text_color(rgb(palette.text))
         .tooltip(move |window, cx| {
             // GPUI needs an element ID to expose the hint to screen readers.

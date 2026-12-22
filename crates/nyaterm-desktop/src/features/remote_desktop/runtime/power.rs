@@ -16,7 +16,7 @@ use crate::features::shell::status::ShellStatus;
 use std::time::{Duration, Instant, SystemTime};
 
 use gpui::Context;
-use nyaterm_remote_desktop::RemoteDesktopViewState;
+use zzclawterm_remote_desktop::RemoteDesktopViewState;
 
 use crate::features::NyaTermApp;
 
@@ -306,7 +306,7 @@ mod tests {
         SUSPEND_CANCEL_WINDOW, SUSPEND_WAKE_LOSS_TIMEOUT, resume_action, suspend_canceled,
         suspend_was_canceled, suspend_without_resume_expired,
     };
-    use nyaterm_remote_desktop::RemoteDesktopViewState;
+    use zzclawterm_remote_desktop::RemoteDesktopViewState;
     use std::time::{Duration, Instant, SystemTime};
 
     use gpui::TestAppContext;
@@ -318,7 +318,7 @@ mod tests {
     #[test]
     fn resume_after_a_short_sleep_invalidates_the_previous_attempt() {
         crate::preload_i18n().unwrap();
-        let root = TestConfigDir::new("nyaterm-rdp-power-resume");
+        let root = TestConfigDir::new("zzclawterm-rdp-power-resume");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "rdp");
@@ -358,7 +358,7 @@ mod tests {
     #[test]
     fn canceled_suspend_restores_the_pending_attempt_without_restarting_it() {
         crate::preload_i18n().unwrap();
-        let root = TestConfigDir::new("nyaterm-rdp-power-canceled");
+        let root = TestConfigDir::new("zzclawterm-rdp-power-canceled");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "rdp");
@@ -395,7 +395,7 @@ mod tests {
     #[test]
     fn a_lost_resume_signal_is_recovered_by_the_watchdog() {
         crate::preload_i18n().unwrap();
-        let root = TestConfigDir::new("nyaterm-rdp-power-lost-wake");
+        let root = TestConfigDir::new("zzclawterm-rdp-power-lost-wake");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "rdp");
@@ -417,7 +417,7 @@ mod tests {
     #[test]
     fn missing_power_notifications_invalidate_the_previous_attempt() {
         crate::preload_i18n().unwrap();
-        let root = TestConfigDir::new("nyaterm-rdp-power-clock-gap");
+        let root = TestConfigDir::new("zzclawterm-rdp-power-clock-gap");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "rdp");

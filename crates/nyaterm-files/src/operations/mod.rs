@@ -100,7 +100,7 @@ pub fn execute_file_operation(
             FileOperationRequest::Transfer(intent) => {
                 anyhow::ensure!(
                     intent.operation == FileTransferOperation::Copy,
-                    nyaterm_android::mtp::ErrorCode::Unsupported
+                    zzclawterm_android::mtp::ErrorCode::Unsupported
                 );
                 anyhow::ensure!(
                     matches!(
@@ -108,14 +108,14 @@ pub fn execute_file_operation(
                         (FileBrowserService::Mtp(_), FileBrowserService::Local(_))
                             | (FileBrowserService::Local(_), FileBrowserService::Mtp(_))
                     ),
-                    nyaterm_android::mtp::ErrorCode::Unsupported
+                    zzclawterm_android::mtp::ErrorCode::Unsupported
                 );
             }
             FileOperationRequest::Mutation {
                 mutation: FileMutation::CreateDirectory(_),
                 ..
             } => {}
-            _ => anyhow::bail!(nyaterm_android::mtp::ErrorCode::Unsupported),
+            _ => anyhow::bail!(zzclawterm_android::mtp::ErrorCode::Unsupported),
         }
         control.check_cancelled()?;
     } else {
@@ -327,11 +327,11 @@ fn file_error_is_not_found(error: &anyhow::Error) -> bool {
         if let Some(error) = cause.downcast_ref::<std::io::Error>() {
             return error.kind() == std::io::ErrorKind::NotFound;
         }
-        if let Some(error) = cause.downcast_ref::<nyaterm_android::error::AdbError>() {
-            return matches!(error, nyaterm_android::error::AdbError::FileMissing);
+        if let Some(error) = cause.downcast_ref::<zzclawterm_android::error::AdbError>() {
+            return matches!(error, zzclawterm_android::error::AdbError::FileMissing);
         }
-        if let Some(error) = cause.downcast_ref::<nyaterm_android::mtp::ErrorCode>() {
-            return matches!(error, nyaterm_android::mtp::ErrorCode::NotFound);
+        if let Some(error) = cause.downcast_ref::<zzclawterm_android::mtp::ErrorCode>() {
+            return matches!(error, zzclawterm_android::mtp::ErrorCode::NotFound);
         }
         if let Some(error) = cause.downcast_ref::<crate::ftp::FtpError>() {
             return matches!(error, crate::ftp::FtpError::NotFound);

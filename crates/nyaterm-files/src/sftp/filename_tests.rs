@@ -1,8 +1,8 @@
 //! A byte-oriented SFTP peer: string-based server handlers would hide path corruption.
 
 use super::{OpenSftpConnection, OpenSftpSession, RemoteFilePath, SftpService};
-use nyaterm_core::character_encoding::CharacterEncoding;
-use nyaterm_transport::{SftpSettings, SshSessionConfig};
+use zzclawterm_core::character_encoding::CharacterEncoding;
+use zzclawterm_transport::{SftpSettings, SshSessionConfig};
 use russh_sftp::client::SftpSession;
 use russh_sftp::protocol::FileAttributes;
 use std::collections::{HashMap, HashSet};
@@ -1036,7 +1036,7 @@ fn filename_codecs_preserve_paths_and_file_bytes_through_service_operations() {
                 .contents
                 .contains_key(&encoding.encode(&renamed).unwrap())
         );
-        let local = nyaterm_core::test_support::TestTempDir::new("nyaterm-sftp-encoded-path");
+        let local = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-sftp-encoded-path");
         std::fs::create_dir_all(&local).unwrap();
         let source = local.join("source");
         let download = local.join("download");
@@ -1094,7 +1094,7 @@ fn lossy_labels_keep_distinct_path_identity_and_invalid_new_names_send_no_reques
     assert_eq!(files.lock().unwrap().requests, before);
     assert!(service.create_dir_path("/secret😀", None).is_err());
     assert!(service.rename_path("/existing", "/secret😀").is_err());
-    let local = nyaterm_core::test_support::TestTempDir::new("nyaterm-sftp-invalid-upload");
+    let local = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-sftp-invalid-upload");
     std::fs::create_dir_all(&local).unwrap();
     let source = local.join("source");
     std::fs::write(&source, b"data").unwrap();

@@ -61,7 +61,7 @@ impl PresentationMetrics {
         totals.upload_us += started.elapsed().as_micros() as u64;
         if totals.uploaded.is_multiple_of(120) {
             // GPU completion is asynchronous: these are submission timings.
-            tracing::info!(target: "nyaterm::remote_perf", pipeline = "android",
+            tracing::info!(target: "zzclawterm::remote_perf", pipeline = "android",
                 uploaded = totals.uploaded, bytes = totals.bytes, failed = totals.failed,
                 hidden_drops = totals.dropped[0], stale_drops = totals.dropped[1],
                 replaced_drops = totals.dropped[2], failed_drops = totals.dropped[3],

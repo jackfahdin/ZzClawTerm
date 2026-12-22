@@ -1,9 +1,9 @@
 use gpui::{App, Entity, IntoElement, SharedString, Window, div, prelude::*, px, rgb};
-use nyaterm_ui::icons::mono_icon;
-use nyaterm_ui::markdown::{NyaMarkdown, NyaMarkdownImagePolicy};
-use nyaterm_ui::sizing::UiMetrics;
-use nyaterm_ui::text::{NyaTextState, NyaTextStyle};
-use nyaterm_ui::{
+use zzclawterm_ui::icons::mono_icon;
+use zzclawterm_ui::markdown::{NyaMarkdown, NyaMarkdownImagePolicy};
+use zzclawterm_ui::sizing::UiMetrics;
+use zzclawterm_ui::text::{NyaTextState, NyaTextStyle};
+use zzclawterm_ui::{
     NyaButton, NyaButtonVariant, NyaDocumentEditor, NyaDocumentEditorState, NyaDropdownMenu,
     NyaIconButton, NyaMenuItem, NyaScrollable as _, NyaTabItem, NyaTabs, NyaTooltip, ThemePalette,
 };
@@ -13,7 +13,7 @@ use std::rc::Rc;
 pub use crate::formatting::{
     FormatState, FormattingState, MarkdownCommand, MarkdownEditError, markdown_edit,
 };
-pub use nyaterm_core::models::notes::editor_preferences::NoteViewMode;
+pub use zzclawterm_core::models::notes::editor_preferences::NoteViewMode;
 
 #[derive(Clone, Copy)]
 pub enum EditorAction {
@@ -535,7 +535,7 @@ pub fn save_status(status: SaveStatus, palette: ThemePalette, compact: bool) -> 
         .flex()
         .items_center()
         .gap_1()
-        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
         .text_color(rgb(color))
         .child(mono_icon(icon, rgb(color).into(), 14.))
         .when(!compact, |row| {
@@ -642,7 +642,7 @@ pub fn body_with_actions(
     markdown: &NyaTextState,
     mode: NoteViewMode,
     palette: ThemePalette,
-    actions: Option<nyaterm_ui::text::NyaCodeBlockPresenter>,
+    actions: Option<zzclawterm_ui::text::NyaCodeBlockPresenter>,
 ) -> gpui::AnyElement {
     body_with_layout(
         editor,
@@ -661,10 +661,10 @@ pub struct NoteBodyLayout {
     pub preview_scroll: Option<gpui::ScrollHandle>,
     pub source_layout: Option<(
         u64,
-        nyaterm_ui::markdown::navigation::NyaMarkdownLayoutHandler,
+        zzclawterm_ui::markdown::navigation::NyaMarkdownLayoutHandler,
     )>,
     pub surface_input: Option<NoteSurfaceInputHandler>,
-    pub fragment_handler: Option<nyaterm_ui::markdown::navigation::NyaMarkdownFragmentHandler>,
+    pub fragment_handler: Option<zzclawterm_ui::markdown::navigation::NyaMarkdownFragmentHandler>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -694,7 +694,7 @@ pub fn body_with_layout(
     markdown: &NyaTextState,
     mode: NoteViewMode,
     palette: ThemePalette,
-    actions: Option<nyaterm_ui::text::NyaCodeBlockPresenter>,
+    actions: Option<zzclawterm_ui::text::NyaCodeBlockPresenter>,
     layout: NoteBodyLayout,
 ) -> gpui::AnyElement {
     let fraction = if layout.source_fraction.is_finite() {
@@ -752,7 +752,7 @@ pub fn body_with_layout(
             .size_full()
             .min_w_0()
             .min_h_0()
-            .text_size(nyaterm_ui::typography::UI_BODY_REMS)
+            .text_size(zzclawterm_ui::typography::UI_BODY_REMS)
             .line_height(gpui::rems(1.375));
         let preview = if let Some(scroll) = &layout.preview_scroll {
             viewport

@@ -9,7 +9,7 @@ use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
-use nyaterm_core::completion::CompletionEngine;
+use zzclawterm_core::completion::CompletionEngine;
 
 pub(crate) const MAX_SPEC_FILE_BYTES: u64 = 1024 * 1024;
 pub(crate) const MAX_SPEC_FILES: usize = 64;
@@ -299,7 +299,7 @@ impl UserSpecLoader {
         let result = std::sync::Arc::new(std::sync::Mutex::new(None));
         if enabled {
             let output = result.clone();
-            let _ = nyaterm_core::runtime::worker::spawn("completion-specs".into(), move || {
+            let _ = zzclawterm_core::runtime::worker::spawn("completion-specs".into(), move || {
                 loop {
                     if let Some(engine) = refresh() {
                         *output.lock().unwrap_or_else(|e| e.into_inner()) = Some(engine);
@@ -327,7 +327,7 @@ mod tests {
         Fingerprint, MAX_SPEC_FILE_BYTES, MAX_SPEC_FILES, MAX_SPEC_TOTAL_BYTES, SkipReason,
         UserSpecLoader, UserSpecs, list_entries, load,
     };
-    use nyaterm_core::completion::CompletionEngine;
+    use zzclawterm_core::completion::CompletionEngine;
     use std::io::Write;
     use std::{fs, path::Path};
 
@@ -347,7 +347,7 @@ mod tests {
             .unwrap();
         let (queried, result) = std::sync::mpsc::channel();
         let query =
-            nyaterm_core::runtime::worker::spawn("completion-spec-query-test".into(), move || {
+            zzclawterm_core::runtime::worker::spawn("completion-spec-query-test".into(), move || {
                 loader.request();
                 queried.send(loader.take().is_none()).unwrap();
             })
@@ -522,9 +522,9 @@ mod tests {
     }
 
     fn complete(engine: &mut CompletionEngine, input: &str) -> Vec<(String, String)> {
-        use nyaterm_core::completion::TokenCompletionRequest;
-        use nyaterm_core::completion::history::TokenHistoryIndex;
-        use nyaterm_core::completion::types::{CompletionScope, ShellDialect};
+        use zzclawterm_core::completion::TokenCompletionRequest;
+        use zzclawterm_core::completion::history::TokenHistoryIndex;
+        use zzclawterm_core::completion::types::{CompletionScope, ShellDialect};
         let history = TokenHistoryIndex::default();
         engine
             .complete(TokenCompletionRequest {

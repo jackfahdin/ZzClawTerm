@@ -3,7 +3,7 @@ use super::{
     assess_sftp_risk,
 };
 use crate::ai::RiskLevel;
-use nyaterm_mcp_protocol::{
+use zzclawterm_mcp_protocol::{
     PathArgs, SftpChmodArgs, SftpMkdirArgs, SftpRenameArgs, SftpWriteTextArgs, TerminalExecuteArgs,
     tool,
 };
@@ -41,7 +41,7 @@ pub fn assess_tool_risk_for_shell(
             auto_executable: true,
         }),
         tool::TERMINAL_START => {
-            serde_json::from_value::<nyaterm_mcp_protocol::TerminalStartArgs>(arguments.clone())
+            serde_json::from_value::<zzclawterm_mcp_protocol::TerminalStartArgs>(arguments.clone())
                 .ok()
                 .map(|args| assess_command_risk_for_shell(&args.command, shell))
         }
@@ -110,7 +110,7 @@ mod tests {
     use crate::ai::AiPermissionMode;
     use crate::capabilities::CommandShell;
     use crate::capabilities::{PolicyDecision, decide_policy};
-    use nyaterm_mcp_protocol::{definition_for_tool, tool};
+    use zzclawterm_mcp_protocol::{definition_for_tool, tool};
     use serde_json::json;
 
     #[test]

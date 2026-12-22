@@ -62,8 +62,8 @@ mod tests {
     use gpui::{
         AppContext as _, Context, IntoElement, Modifiers, Render, TestAppContext, Window, div,
     };
-    use nyaterm_core::test_support::TestTempDir;
-    use nyaterm_ui::NyaDialogWindowExt as _;
+    use zzclawterm_core::test_support::TestTempDir;
+    use zzclawterm_ui::NyaDialogWindowExt as _;
 
     use crate::features::AppLifecycleEvent;
     use crate::features::settings::theme_designer::ThemeIntent;
@@ -81,7 +81,7 @@ mod tests {
         for session_count in [0, 1] {
             let mut cx = TestAppContext::single();
             let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
-            let root = TestTempDir::new("nyaterm-settings-quit");
+            let root = TestTempDir::new("zzclawterm-settings-quit");
             let app = app_with_visible_local_session(&mut cx, root.path(), "local");
             let events = Rc::new(RefCell::new(Vec::new()));
             let observed = events.clone();
@@ -106,7 +106,7 @@ mod tests {
             });
             let (_, cx) = cx.add_window_view(|window, cx| {
                 let view = cx.new(|_| EmptyView);
-                nyaterm_ui::nya_root(view, window, cx)
+                zzclawterm_ui::nya_root(view, window, cx)
             });
             // No settings UI is rendered in this window: the exit gate must
             // inspect the authoritative draft, not the active tab.
@@ -143,7 +143,7 @@ mod tests {
                 assert_eq!(app.settings.take_quit_confirmation(), None);
                 assert!(
                     app.store_blocking_client()
-                        .request_fn(nyaterm_store::StoreDomain::Settings, |store| store
+                        .request_fn(zzclawterm_store::StoreDomain::Settings, |store| store
                             .load_app_settings_summary())
                         .is_ok()
                 );
@@ -194,7 +194,7 @@ mod tests {
     fn quit_query_covers_ordinary_theme_and_submitting_changes_independently() {
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
-        let root = TestTempDir::new("nyaterm-settings-quit-query");
+        let root = TestTempDir::new("zzclawterm-settings-quit-query");
         let app = app_with_visible_local_session(&mut cx, root.path(), "local");
         app.update(&mut cx, |app, cx| {
             assert!(!app.has_unconfirmed_settings_changes());
@@ -229,12 +229,12 @@ mod tests {
     fn quit_resolves_the_theme_before_prompting_for_ordinary_settings() {
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
-        let root = TestTempDir::new("nyaterm-settings-quit-order");
+        let root = TestTempDir::new("zzclawterm-settings-quit-order");
         let app = app_with_visible_local_session(&mut cx, root.path(), "local");
         app.update(&mut cx, |app, cx| app.sync_component_theme(cx));
         let (_, cx) = cx.add_window_view(|window, cx| {
             let view = cx.new(|_| EmptyView);
-            nyaterm_ui::nya_root(view, window, cx)
+            zzclawterm_ui::nya_root(view, window, cx)
         });
         cx.update(|window, cx| {
             app.update(cx, |app, cx| {
@@ -274,11 +274,11 @@ mod tests {
     fn process_quit_visits_another_windows_ordinary_draft_before_releasing_resources() {
         use crate::app_shell::AppShellStartup;
         use crate::app_shell::DesktopController;
-        use nyaterm_core::{AppRuntime, RuntimeMode, WorkspaceId};
+        use zzclawterm_core::{AppRuntime, RuntimeMode, WorkspaceId};
 
-        let root = TestTempDir::new("nyaterm-settings-process-quit");
-        let first_root = TestTempDir::new("nyaterm-settings-process-first");
-        let second_root = TestTempDir::new("nyaterm-settings-process-second");
+        let root = TestTempDir::new("zzclawterm-settings-process-quit");
+        let first_root = TestTempDir::new("zzclawterm-settings-process-first");
+        let second_root = TestTempDir::new("zzclawterm-settings-process-second");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let runtime = AppRuntime::from_parts_for_test(
@@ -299,7 +299,7 @@ mod tests {
         let first_handle =
             cx.open_window(gpui::size(gpui::px(800.), gpui::px(600.)), |window, cx| {
                 let view = cx.new(|_| EmptyView);
-                nyaterm_ui::nya_root(view, window, cx)
+                zzclawterm_ui::nya_root(view, window, cx)
             });
         let first_shell = controller.update(&mut cx, |controller, cx| {
             controller.register_tab_drag_test_workspace(
@@ -311,7 +311,7 @@ mod tests {
         });
         let (_, cx) = cx.add_window_view(|window, cx| {
             let view = cx.new(|_| EmptyView);
-            nyaterm_ui::nya_root(view, window, cx)
+            zzclawterm_ui::nya_root(view, window, cx)
         });
         let second_shell = cx.update(|window, cx| {
             controller.update(cx, |controller, cx| {

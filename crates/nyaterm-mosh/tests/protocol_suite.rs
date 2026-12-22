@@ -1,18 +1,18 @@
-//! Integration-style tests against the public `nyaterm_mosh` API.
+//! Integration-style tests against the public `zzclawterm_mosh` API.
 //!
 //! Cases adapted from:
 //! - unixshells/mosh-go (`ocb_test`, `fragment_test`, `pb_test`, `transport_test`)
 //! - RFC 7253 Appendix A (AES-128-OCB empty AAD)
 //! - End-to-end client path exercising shipped modules only
 
-use nyaterm_mosh::client::Client;
-use nyaterm_mosh::crypto::{
+use zzclawterm_mosh::client::Client;
+use zzclawterm_mosh::crypto::{
     DIR_TO_CLIENT, DIR_TO_SERVER, MIN_DATAGRAM, Ocb, SEQ_MASK, pack_timestamps, unpack_timestamps,
 };
-use nyaterm_mosh::fragment::{Assembler, Fragment, MAX_FRAGMENT_PAYLOAD, fragmentize};
-use nyaterm_mosh::pb::{HostInstruction, TransportInstruction, UserInstruction};
-use nyaterm_mosh::terminal::{TerminalView, strip_ansi};
-use nyaterm_mosh::transport::Transport;
+use zzclawterm_mosh::fragment::{Assembler, Fragment, MAX_FRAGMENT_PAYLOAD, fragmentize};
+use zzclawterm_mosh::pb::{HostInstruction, TransportInstruction, UserInstruction};
+use zzclawterm_mosh::terminal::{TerminalView, strip_ansi};
+use zzclawterm_mosh::transport::Transport;
 
 use std::net::UdpSocket;
 use std::sync::{Arc, Mutex};

@@ -7,8 +7,8 @@ use super::{
 use crate::features::NyaTermApp;
 use crate::features::mcp::server::rpc_failure;
 use gpui::Context;
-use nyaterm_core::capabilities::AgentApprovalDecision;
-use nyaterm_mcp_protocol::{
+use zzclawterm_core::capabilities::AgentApprovalDecision;
+use zzclawterm_mcp_protocol::{
     MAX_INLINE_OUTPUT_BYTES, OutputReadArgs, RpcError, tool, validate_tool_result,
 };
 use serde_json::Value;
@@ -108,7 +108,7 @@ impl CapabilityRuntimeState {
             .retain(|_, (_, cancellation)| !cancellation.is_cancelled());
         self.outputs
             .values_mut()
-            .for_each(nyaterm_core::OutputStore::cleanup);
+            .for_each(zzclawterm_core::OutputStore::cleanup);
         self.pending_approvals
             .retain(|_, pending| !pending.request.cancellation.is_cancelled());
         self.approval_order

@@ -6,7 +6,7 @@ use gpui::{
     prelude::{FluentBuilder, InteractiveElement, ParentElement, Styled},
     px, rgb, rgba,
 };
-use nyaterm_ui::NyaSwitch;
+use zzclawterm_ui::NyaSwitch;
 
 use crate::features::{NyaTermApp, connections::ConnectionEditorToggle};
 use crate::models::{ConnectionEditorField, ConnectionEditorSelect};
@@ -32,7 +32,7 @@ fn vnc_switch_row(
         .on_click(move |_, window, cx| {
             on_click(&gpui::ClickEvent::default(), window, cx);
         });
-    nyaterm_connections_gpui::forms::vnc_switch_row_body(palette, label, description, control)
+    zzclawterm_connections_gpui::forms::vnc_switch_row_body(palette, label, description, control)
 }
 
 pub(super) fn connection_editor_vnc_section(
@@ -216,7 +216,7 @@ fn vnc_security(
                     .border_color(rgb(palette.warning))
                     .bg(rgba((palette.warning << 8) | 0x18))
                     .p_2()
-                    .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                     .text_color(rgb(palette.warning))
                     .child(t!("dialog.vncUnencryptedWarning")),
             )

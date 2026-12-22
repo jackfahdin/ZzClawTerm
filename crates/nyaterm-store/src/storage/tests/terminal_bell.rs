@@ -1,11 +1,11 @@
-use nyaterm_core::PortableSnapshotKind;
-use nyaterm_core::test_support::TestTempDir;
+use zzclawterm_core::PortableSnapshotKind;
+use zzclawterm_core::test_support::TestTempDir;
 
 use crate::storage::ConnectionStore;
 
 #[test]
 fn terminal_bell_loads_legacy_settings_and_round_trips_both_values() {
-    let root = TestTempDir::new("nyaterm-terminal-bell-settings");
+    let root = TestTempDir::new("zzclawterm-terminal-bell-settings");
     let store = ConnectionStore::open(root.path()).unwrap();
     store
         .save_settings_value(&serde_json::json!({
@@ -45,7 +45,7 @@ fn terminal_bell_loads_legacy_settings_and_round_trips_both_values() {
 
 #[test]
 fn terminal_bell_preserves_unsupported_values_during_unrelated_saves() {
-    let root = TestTempDir::new("nyaterm-terminal-bell-future");
+    let root = TestTempDir::new("zzclawterm-terminal-bell-future");
     let store = ConnectionStore::open(root.path()).unwrap();
     store
         .save_settings_value(&serde_json::json!({
@@ -71,10 +71,10 @@ fn terminal_bell_preserves_unsupported_values_during_unrelated_saves() {
 
 #[test]
 fn terminal_bell_preference_survives_portable_and_native_backups() {
-    let source_dir = TestTempDir::new("nyaterm-terminal-bell-source");
-    let portable_dir = TestTempDir::new("nyaterm-terminal-bell-portable");
-    let native_dir = TestTempDir::new("nyaterm-terminal-bell-native");
-    let backup_dir = TestTempDir::new("nyaterm-terminal-bell-backup");
+    let source_dir = TestTempDir::new("zzclawterm-terminal-bell-source");
+    let portable_dir = TestTempDir::new("zzclawterm-terminal-bell-portable");
+    let native_dir = TestTempDir::new("zzclawterm-terminal-bell-native");
+    let backup_dir = TestTempDir::new("zzclawterm-terminal-bell-backup");
     let backup_path = backup_dir.path().join("settings.redb");
     let source = ConnectionStore::open(source_dir.path()).unwrap();
     let mut settings = source.load_app_settings_summary().unwrap();

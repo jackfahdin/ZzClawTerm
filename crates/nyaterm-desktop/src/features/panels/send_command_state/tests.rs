@@ -77,7 +77,7 @@ fn duplicated_send_tabs_copy_provenance_but_not_entities_or_runs() {
         let first = state.active_id();
         state.fill_plugin_draft(
             "plugin".into(),
-            nyaterm_core::command_draft::DraftOrigin::Plugin {
+            zzclawterm_core::command_draft::DraftOrigin::Plugin {
                 plugin_id: "p".into(),
                 action_id: "a".into(),
                 revision: 1,
@@ -156,7 +156,7 @@ fn removed_send_tab_releases_hex_entity_and_ignores_late_input() {
 #[test]
 fn explicit_targets_have_one_owner_and_cannot_change_during_send() {
     use crate::send_command::{SendCommandSelection, SendCommandTarget};
-    use nyaterm_transport::SessionKind;
+    use zzclawterm_transport::SessionKind;
     let cx = TestAppContext::single();
     let mut state = send_command_state(&cx);
     state.set_target(SendCommandTarget::Sessions(SendCommandSelection::default()));
@@ -186,19 +186,19 @@ fn composer_statistics_refresh_on_edits_clears_and_hex_decoding() {
     cx.update(|cx| {
         state.apply_draft("中\r\nlast".into());
         let stats = state
-            .payload_statistics(Some(nyaterm_transport::SessionKind::Ssh), cx)
+            .payload_statistics(Some(zzclawterm_transport::SessionKind::Ssh), cx)
             .unwrap();
         assert_eq!((stats.units, stats.bytes), (2, 9));
         state.set_mode(SendCommandMode::Character);
         let stats = state
-            .payload_statistics(Some(nyaterm_transport::SessionKind::Ssh), cx)
+            .payload_statistics(Some(zzclawterm_transport::SessionKind::Ssh), cx)
             .unwrap();
         assert_eq!((stats.units, stats.bytes), (6, 8));
         state.clear_draft(cx);
         assert_eq!(state.payload_statistics(None, cx).unwrap().units, 0);
         state.fill_plugin_draft(
             "next".into(),
-            nyaterm_core::command_draft::DraftOrigin::User,
+            zzclawterm_core::command_draft::DraftOrigin::User,
             true,
         );
         assert_eq!(state.payload_statistics(None, cx).unwrap().units, 4);
@@ -280,7 +280,7 @@ fn long_intervals_keep_exact_milliseconds_when_duplicated_and_sent() {
         for interval_ms in [60_001, 300_001, 3_600_000, 86_400_000, u64::MAX] {
             let mut state = SendCommandFeatureState::new(cx);
             state.apply_draft("one\ntwo".into());
-            let input = nyaterm_core::send_command::format_interval_ms(interval_ms);
+            let input = zzclawterm_core::send_command::format_interval_ms(interval_ms);
             assert!(state.apply_control_input(SendCommandControlFocus::Interval, input.clone()));
             let duplicated = state.duplicate_tab(state.active_id(), cx).unwrap();
             assert_eq!(state.active_id(), duplicated);
@@ -450,7 +450,7 @@ fn concurrent_send_tabs_keep_progress_cancel_and_stale_completion_independent() 
 
 #[test]
 fn script_statistics_follow_mode_target_and_tab_draft() {
-    use nyaterm_transport::SessionKind;
+    use zzclawterm_transport::SessionKind;
     let cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let mut state = send_command_state(&cx);

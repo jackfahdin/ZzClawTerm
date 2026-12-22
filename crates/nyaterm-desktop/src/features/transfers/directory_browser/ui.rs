@@ -6,8 +6,8 @@ use crate::models::{
     TransferJobKind, TransferJobOutput, TransferJobResult,
 };
 use gpui::Context;
-use nyaterm_files::file_browser::FileBrowserService;
-use nyaterm_files::sftp::{RemoteFilePath, SFTP_TRANSFER_CANCELLED};
+use zzclawterm_files::file_browser::FileBrowserService;
+use zzclawterm_files::sftp::{RemoteFilePath, SFTP_TRANSFER_CANCELLED};
 use rust_i18n::t;
 
 impl NyaTermApp {

@@ -1,9 +1,9 @@
 use futures::FutureExt;
-use nyaterm_core::capabilities::{CapabilityScope, CapabilitySession};
-use nyaterm_executor::blocking::{BlockingJobScheduler, JobRejected, JobTask};
-use nyaterm_files::sftp::SftpTransferControl;
-use nyaterm_mcp_protocol::transfers::{TransferJobResult, TransferStatus};
-use nyaterm_mcp_protocol::{ExecutionTarget, RpcError};
+use zzclawterm_core::capabilities::{CapabilityScope, CapabilitySession};
+use zzclawterm_executor::blocking::{BlockingJobScheduler, JobRejected, JobTask};
+use zzclawterm_files::sftp::SftpTransferControl;
+use zzclawterm_mcp_protocol::transfers::{TransferJobResult, TransferStatus};
+use zzclawterm_mcp_protocol::{ExecutionTarget, RpcError};
 use std::collections::HashMap;
 use std::time::{Duration, Instant};
 use tokio::sync::watch;

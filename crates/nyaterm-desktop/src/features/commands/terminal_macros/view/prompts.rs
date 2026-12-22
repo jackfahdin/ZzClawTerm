@@ -1,5 +1,5 @@
 use gpui::{AnyElement, Context, FontWeight, IntoElement, div, prelude::*, px, rgb};
-use nyaterm_ui::{NyaButtonVariant, NyaScrollable as _};
+use zzclawterm_ui::{NyaButtonVariant, NyaScrollable as _};
 use rust_i18n::t;
 
 use super::{button, field_label, footer};

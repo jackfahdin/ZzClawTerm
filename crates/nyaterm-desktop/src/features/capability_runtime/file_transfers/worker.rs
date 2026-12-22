@@ -1,9 +1,9 @@
 use super::state::Progress;
 use crate::features::capability_runtime::background_targets::PreparedFileService;
-use nyaterm_files::sftp::upload_source::{SftpUploadSource, UploadSourceError};
-use nyaterm_files::sftp::{SftpTransferControl, SftpUploadDestinationExists};
-use nyaterm_files::sftp_transfer_types::SftpTransferOptions;
-use nyaterm_mcp_protocol::transfers::SftpUploadArgs;
+use zzclawterm_files::sftp::upload_source::{SftpUploadSource, UploadSourceError};
+use zzclawterm_files::sftp::{SftpTransferControl, SftpUploadDestinationExists};
+use zzclawterm_files::sftp_transfer_types::SftpTransferOptions;
+use zzclawterm_mcp_protocol::transfers::SftpUploadArgs;
 use std::path::Path;
 use tokio::sync::watch;
 use tokio_util::sync::CancellationToken;
@@ -70,13 +70,13 @@ pub(super) fn upload(
 
 pub(super) fn download(
     prepared: PreparedFileService,
-    args: nyaterm_mcp_protocol::transfers::SftpDownloadArgs,
+    args: zzclawterm_mcp_protocol::transfers::SftpDownloadArgs,
     options: SftpTransferOptions,
     control: SftpTransferControl,
     cancellation: CancellationToken,
     progress: watch::Sender<Option<Progress>>,
 ) -> Result<u64, &'static str> {
-    use nyaterm_files::sftp::download_destination::{
+    use zzclawterm_files::sftp::download_destination::{
         DownloadDestinationError, SftpDownloadDestination,
     };
     fn destination_code(error: &DownloadDestinationError) -> &'static str {

@@ -3,8 +3,8 @@ use std::time::{Duration, Instant};
 
 use futures::StreamExt as _;
 use gpui::Context;
-use nyaterm_core::{AiExecutionProfile, SavedConnection, uuid};
-use nyaterm_transport::{
+use zzclawterm_core::{AiExecutionProfile, SavedConnection, uuid};
+use zzclawterm_transport::{
     LocalSessionConfig, SerialSessionConfig, SessionInfo, SessionKind, SessionManager,
     SshSessionConfig, TelnetSessionConfig, open_ssh_multiplex_handle,
 };
@@ -354,7 +354,7 @@ impl NyaTermApp {
         }
 
         if let Some(label) = launch_config.encoding()
-            && let Err(error) = nyaterm_core::character_encoding::CharacterEncoding::parse(label)
+            && let Err(error) = zzclawterm_core::character_encoding::CharacterEncoding::parse(label)
         {
             let error = crate::features::terminal::encoding_error_text(error);
             self.fail_start_preparation(&options, error.clone(), cx);
@@ -433,7 +433,7 @@ impl NyaTermApp {
                 reconnect_session_id,
                 workspace_split,
                 tab_placement,
-                status_message: if kind == nyaterm_transport::SessionKind::AdbShell {
+                status_message: if kind == zzclawterm_transport::SessionKind::AdbShell {
                     rust_i18n::t!("android.connecting", name = connection_name).into_owned()
                 } else {
                     format!("connecting to {connection_name}")
@@ -503,7 +503,7 @@ impl NyaTermApp {
                         android_runtime.ok_or_else(|| "AndroidDeviceDisconnected".to_string())?;
                     session_manager
                         .create_adb_session_with_cancel(
-                            nyaterm_transport::adb_shell::AdbShellConfig {
+                            zzclawterm_transport::adb_shell::AdbShellConfig {
                                 name: config.name.clone(),
                                 binding: config.adb().expect("ADB session").binding.clone(),
                                 cols: config.cols,
@@ -512,7 +512,7 @@ impl NyaTermApp {
                             || {
                                 attempt
                                     .check()
-                                    .map_err(|_| nyaterm_android::error::AdbError::Cancelled)?;
+                                    .map_err(|_| zzclawterm_android::error::AdbError::Cancelled)?;
                                 runtime.check()
                             },
                         )
@@ -523,7 +523,7 @@ impl NyaTermApp {
                 } else if let SessionLaunchConfig::Ftp(config) = &launch_config {
                     attempt.check()?;
                     let cancelled_attempt = attempt.clone();
-                    let service = nyaterm_files::ftp::FtpFileService::connect_with_cancel(
+                    let service = zzclawterm_files::ftp::FtpFileService::connect_with_cancel(
                         config.config.clone(),
                         config.login.clone(),
                         move || cancelled_attempt.check().is_err(),
@@ -589,8 +589,8 @@ impl NyaTermApp {
             .and(source_connection_id.clone());
         let mut build_context = self.ssh_session_config_build_context();
         let mut options = options;
-        if options.ssh_runtime_mode == Some(nyaterm_core::models::ssh_runtime::SshRuntimeMode::Sftp)
-            || config.runtime_mode == nyaterm_core::models::ssh_runtime::SshRuntimeMode::Sftp
+        if options.ssh_runtime_mode == Some(zzclawterm_core::models::ssh_runtime::SshRuntimeMode::Sftp)
+            || config.runtime_mode == zzclawterm_core::models::ssh_runtime::SshRuntimeMode::Sftp
         {
             options.startup_command = None;
         }
@@ -671,7 +671,7 @@ impl NyaTermApp {
                 if let Some(id) = reload_saved {
                     let saved = build_context
                         .store
-                        .request_fn(nyaterm_store::StoreDomain::Connections, move |store| {
+                        .request_fn(zzclawterm_store::StoreDomain::Connections, move |store| {
                             store.get_connection(&id)
                         })
                         .map_err(|error| error.to_string())?
@@ -734,7 +734,7 @@ impl NyaTermApp {
         if let Some(mode) = options.ssh_runtime_mode {
             config.runtime_mode = mode;
         }
-        if config.runtime_mode == nyaterm_core::models::ssh_runtime::SshRuntimeMode::Sftp {
+        if config.runtime_mode == zzclawterm_core::models::ssh_runtime::SshRuntimeMode::Sftp {
             options.startup_command = None;
         }
         let options = self.prepare_session_start_options(options);
@@ -865,9 +865,9 @@ impl NyaTermApp {
         }
 
         let command = if cfg!(target_os = "windows") {
-            "echo nyaterm-app-ready\r\n"
+            "echo zzclawterm-app-ready\r\n"
         } else {
-            "printf 'nyaterm-app-ready\\n'\n"
+            "printf 'zzclawterm-app-ready\\n'\n"
         };
         match self.write_session_input_recorded(&session_id, command.as_bytes()) {
             Ok(()) => {
@@ -1048,14 +1048,14 @@ impl NyaTermApp {
                     .map(|pending| pending.ai_execution_profile)
                     .unwrap_or(AiExecutionProfile::SendOnly);
                 let ai_execution_profile = if ssh_config.as_ref().is_some_and(|config| {
-                    config.runtime_mode == nyaterm_core::models::ssh_runtime::SshRuntimeMode::Sftp
+                    config.runtime_mode == zzclawterm_core::models::ssh_runtime::SshRuntimeMode::Sftp
                 }) {
                     AiExecutionProfile::Disabled
                 } else {
                     ai_execution_profile
                 };
                 if ssh_config.as_ref().is_some_and(|config| {
-                    config.runtime_mode == nyaterm_core::models::ssh_runtime::SshRuntimeMode::Sftp
+                    config.runtime_mode == zzclawterm_core::models::ssh_runtime::SshRuntimeMode::Sftp
                 }) && let Some(pending) = pending.as_mut()
                 {
                     pending.startup_command = None;
@@ -1191,7 +1191,7 @@ impl NyaTermApp {
                     {
                         self.complete_mcp_session_open_success(id, session_id.clone());
                     }
-                    if kind == nyaterm_transport::SessionKind::Ssh {
+                    if kind == zzclawterm_transport::SessionKind::Ssh {
                         self.start_auto_tunnels_for_connection(connection_id, cx);
                     }
                 }
@@ -1437,7 +1437,7 @@ fn create_session_from_launch_config(
 ) -> Result<SessionStartSuccess, String> {
     match launch_config {
         SessionLaunchConfig::AdbShell(config) => session_manager
-            .create_adb_session(nyaterm_transport::adb_shell::AdbShellConfig {
+            .create_adb_session(zzclawterm_transport::adb_shell::AdbShellConfig {
                 name: config.name.clone(),
                 binding: config.adb().expect("ADB session").binding.clone(),
                 cols: config.cols,
@@ -1567,15 +1567,15 @@ fn launch_config_for_session_info(info: &SessionInfo) -> SessionLaunchConfig {
                 proxy_jump: None,
                 backspace_mode: "del".to_string(),
                 raw_tcp: info.kind == SessionKind::RawTcp,
-                enter_mode: nyaterm_transport::TelnetEnterMode::default(),
+                enter_mode: zzclawterm_transport::TelnetEnterMode::default(),
                 local_echo: false,
                 local_line_edit: false,
                 force_character_at_a_time: false,
                 send_naws: false,
                 send_sga: false,
                 keep_alive_interval_secs:
-                    nyaterm_core::models::connection::DEFAULT_TELNET_KEEP_ALIVE_INTERVAL_SECS,
-                auto_login: nyaterm_transport::TelnetAutoLoginConfig::default(),
+                    zzclawterm_core::models::connection::DEFAULT_TELNET_KEEP_ALIVE_INTERVAL_SECS,
+                auto_login: zzclawterm_transport::TelnetAutoLoginConfig::default(),
                 encoding: "UTF-8".to_string(),
                 cols: info.cols,
                 rows: info.rows,
@@ -1608,8 +1608,8 @@ mod focus_tests {
     use std::time::Instant;
 
     use gpui::TestAppContext;
-    use nyaterm_core::AiExecutionProfile;
-    use nyaterm_transport::{SessionInfo, SessionKind};
+    use zzclawterm_core::AiExecutionProfile;
+    use zzclawterm_transport::{SessionInfo, SessionKind};
 
     use super::super::PendingSessionStartRegistration;
     use crate::features::runtime_jobs::{SessionStartResult, SessionStartSuccess};
@@ -1622,7 +1622,7 @@ mod focus_tests {
     #[test]
     fn background_ssh_completion_preserves_input_focus_and_user_tab_selection() {
         for switch_tab in [false, true] {
-            let root = TestConfigDir::new("nyaterm-background-ssh-focus");
+            let root = TestConfigDir::new("zzclawterm-background-ssh-focus");
             let mut cx = TestAppContext::single();
             let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
             let app = app_with_visible_local_session(&mut cx, root.path(), "source");

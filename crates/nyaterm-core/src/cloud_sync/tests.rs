@@ -78,7 +78,7 @@ fn cloud_sync_debug_output_redacts_all_secret_values() {
         config_dir: PathBuf::from("config"),
         portable_key_path: None,
         remote_dir: PathBuf::from("remote"),
-        remote_root: "nyaterm".to_string(),
+        remote_root: "zzclawterm".to_string(),
         device_id: "device".to_string(),
         app_version: "test".to_string(),
         master_password: secret.to_string().into(),
@@ -210,7 +210,7 @@ impl ConnectionStore {
     }
 
     fn db_path(&self) -> PathBuf {
-        self.config_dir.join("nyaterm.redb")
+        self.config_dir.join("zzclawterm.redb")
     }
 }
 
@@ -838,12 +838,12 @@ impl CloudSyncRemote for ConcurrentUpdateRemote {
 #[test]
 fn remote_path_joins_without_duplicate_slashes() {
     assert_eq!(
-        remote_path("nyaterm", "sync/latest.redb"),
-        "nyaterm/sync/latest.redb"
+        remote_path("zzclawterm", "sync/latest.redb"),
+        "zzclawterm/sync/latest.redb"
     );
     assert_eq!(
-        remote_path("/nyaterm/", "/sync/latest.redb"),
-        "nyaterm/sync/latest.redb"
+        remote_path("/zzclawterm/", "/sync/latest.redb"),
+        "zzclawterm/sync/latest.redb"
     );
     assert_eq!(remote_path("", "sync/latest.redb"), "sync/latest.redb");
 }
@@ -868,8 +868,8 @@ fn drive_remote_segments_trim_root_and_child_paths() {
         vec!["root", "sync", "latest.redb"]
     );
     assert_eq!(
-        drive_remote_segments("", "nyaterm//sync/latest.redb"),
-        vec!["nyaterm", "sync", "latest.redb"]
+        drive_remote_segments("", "zzclawterm//sync/latest.redb"),
+        vec!["zzclawterm", "sync", "latest.redb"]
     );
 }
 
@@ -882,7 +882,7 @@ fn google_drive_query_literal_escapes_quotes_and_backslashes() {
 fn s3_signed_request_uses_path_style_url_and_headers() {
     let settings = S3SyncSettings {
         endpoint: "https://s3.example.com/".to_string(),
-        bucket: "nyaterm-sync".to_string(),
+        bucket: "zzclawterm-sync".to_string(),
         region: "ap-east-1".to_string(),
         root: "/profiles/default/".to_string(),
         access_key_id: Some("AKIDEXAMPLE".to_string().into()),
@@ -893,7 +893,7 @@ fn s3_signed_request_uses_path_style_url_and_headers() {
     let request = build_s3_signed_request(
         &settings,
         S3HttpMethod::Put,
-        "/nyaterm/sync/latest redb",
+        "/zzclawterm/sync/latest redb",
         &s3_payload_sha256(b"payload"),
         UNIX_EPOCH + Duration::from_secs(1_704_067_200),
     )
@@ -901,7 +901,7 @@ fn s3_signed_request_uses_path_style_url_and_headers() {
 
     assert_eq!(
         request.url,
-        "https://s3.example.com/nyaterm-sync/profiles/default/nyaterm/sync/latest%20redb"
+        "https://s3.example.com/zzclawterm-sync/profiles/default/zzclawterm/sync/latest%20redb"
     );
     assert_eq!(
         request.headers.get("x-amz-date").map(String::as_str),
@@ -926,7 +926,7 @@ fn s3_signed_request_uses_path_style_url_and_headers() {
 fn s3_signed_request_supports_virtual_host_style() {
     let settings = S3SyncSettings {
         endpoint: "https://objects.example.com/base".to_string(),
-        bucket: "nyaterm".to_string(),
+        bucket: "zzclawterm".to_string(),
         region: String::new(),
         root: String::new(),
         access_key_id: Some("key".to_string().into()),
@@ -945,11 +945,11 @@ fn s3_signed_request_supports_virtual_host_style() {
 
     assert_eq!(
         request.url,
-        "https://nyaterm.objects.example.com/base/sync/current.redb.enc"
+        "https://zzclawterm.objects.example.com/base/sync/current.redb.enc"
     );
     assert_eq!(
         request.headers.get("host").map(String::as_str),
-        Some("nyaterm.objects.example.com")
+        Some("zzclawterm.objects.example.com")
     );
     assert!(request.headers["authorization"].contains("/19700101/us-east-1/s3/aws4_request"));
 }
@@ -965,7 +965,7 @@ fn s3_signed_list_request_sorts_and_encodes_query_parameters() {
         ..S3SyncSettings::default()
     };
     let query = BTreeMap::from([
-        ("prefix".to_string(), "nyaterm/sync snapshots/".to_string()),
+        ("prefix".to_string(), "zzclawterm/sync snapshots/".to_string()),
         ("list-type".to_string(), "2".to_string()),
         ("continuation-token".to_string(), "next+/=".to_string()),
     ]);
@@ -982,7 +982,7 @@ fn s3_signed_list_request_sorts_and_encodes_query_parameters() {
 
     assert_eq!(
         request.url,
-        "https://s3.example.com/bucket?continuation-token=next%2B%2F%3D&list-type=2&prefix=nyaterm%2Fsync%20snapshots%2F"
+        "https://s3.example.com/bucket?continuation-token=next%2B%2F%3D&list-type=2&prefix=zzclawterm%2Fsync%20snapshots%2F"
     );
     assert!(
         request.headers["authorization"]
@@ -1107,8 +1107,8 @@ fn local_cloud_sync_push_and_forced_pull_round_trip() {
         .expect("push snapshot");
     assert_eq!(push.status.message, "Cloud sync snapshot uploaded");
     assert_eq!(push.outcome, CloudSyncOutcome::Uploaded);
-    assert!(remote_dir.join("nyaterm/sync/current.redb.enc").exists());
-    assert!(remote_dir.join("nyaterm/sync/latest.redb").exists());
+    assert!(remote_dir.join("zzclawterm/sync/current.redb.enc").exists());
+    assert!(remote_dir.join("zzclawterm/sync/latest.redb").exists());
     let saved_source_state = ConnectionStore::open(&source_dir)
         .expect("source reopen")
         .load_cloud_sync_state()
@@ -1218,7 +1218,7 @@ fn cloud_sync_algorithm_uses_remote_backend_abstraction() {
     assert!(push.state.last_full_validation_at_ms.is_some());
     assert!(
         remote
-            .read_if_exists("nyaterm/sync/latest.redb")
+            .read_if_exists("zzclawterm/sync/latest.redb")
             .expect("read pointer")
             .is_some()
     );
@@ -1916,8 +1916,8 @@ fn snippet_remote_codec_matches_legacy_blob_layout_and_syncs() {
     let remote = SnippetRemote::new("gitee_snippet", backend);
 
     assert_eq!(
-        snippet_remote_path(&snippet_remote_filename("nyaterm/sync/latest.redb")).as_deref(),
-        Some("nyaterm/sync/latest.redb")
+        snippet_remote_path(&snippet_remote_filename("zzclawterm/sync/latest.redb")).as_deref(),
+        Some("zzclawterm/sync/latest.redb")
     );
     assert_eq!(
         decode_snippet_blob(&encode_snippet_blob(b"hello")).expect("decode"),
@@ -1939,7 +1939,7 @@ fn snippet_remote_codec_matches_legacy_blob_layout_and_syncs() {
     assert_eq!(push.status.provider, "gitee_snippet");
     assert!(
         remote
-            .read_if_exists("nyaterm/sync/latest.redb")
+            .read_if_exists("zzclawterm/sync/latest.redb")
             .expect("snippet pointer")
             .is_some()
     );
@@ -1974,7 +1974,7 @@ fn gitee_http_backend_fetches_raw_filename_with_access_token() {
     let backend = GiteeSnippetHttpBackend::new(&settings, client.clone()).expect("backend");
 
     let content = backend
-        .fetch_blob(&snippet_remote_filename("nyaterm/sync/latest.redb"))
+        .fetch_blob(&snippet_remote_filename("zzclawterm/sync/latest.redb"))
         .expect("fetch blob")
         .expect("blob");
 
@@ -1986,12 +1986,12 @@ fn gitee_http_backend_fetches_raw_filename_with_access_token() {
         requests[0].query.get("access_token").map(String::as_str),
         Some("token-1")
     );
-    assert!(requests[0].url.contains("/gists/gist-1/raw/nyaterm-"));
+    assert!(requests[0].url.contains("/gists/gist-1/raw/zzclawterm-"));
 }
 
 #[test]
 fn github_gist_http_backend_fetches_raw_url_for_truncated_file() {
-    let filename = snippet_remote_filename("nyaterm/sync/current.redb.enc");
+    let filename = snippet_remote_filename("zzclawterm/sync/current.redb.enc");
     let settings = GithubGistSyncSettings {
         gist_id: "gist-2".to_string(),
         access_token: Some("gh-token".to_string().into()),
@@ -2051,7 +2051,7 @@ fn github_gist_http_backend_retries_retryable_update_conflict() {
     ]);
     let backend = GithubGistHttpBackend::new(&settings, client.clone()).expect("backend");
     let mut files = BTreeMap::new();
-    files.insert("nyaterm-rev.blob".to_string(), Some("payload".to_string()));
+    files.insert("zzclawterm-rev.blob".to_string(), Some("payload".to_string()));
 
     backend.patch_blobs(files).expect("patch retry");
 
@@ -2064,18 +2064,18 @@ fn github_gist_http_backend_retries_retryable_update_conflict() {
 #[test]
 fn snippet_patch_bodies_match_gitee_and_github_shapes() {
     let mut files = BTreeMap::new();
-    files.insert("nyaterm-a.blob".to_string(), Some("payload".to_string()));
-    files.insert("nyaterm-b.blob".to_string(), None);
+    files.insert("zzclawterm-a.blob".to_string(), Some("payload".to_string()));
+    files.insert("zzclawterm-b.blob".to_string(), None);
 
     let gitee = gitee_snippet_patch_body("token", files.clone());
     assert_eq!(gitee["access_token"], "token");
-    assert_eq!(gitee["files"]["nyaterm-a.blob"]["content"], "payload");
-    assert!(gitee["files"]["nyaterm-b.blob"].is_null());
+    assert_eq!(gitee["files"]["zzclawterm-a.blob"]["content"], "payload");
+    assert!(gitee["files"]["zzclawterm-b.blob"].is_null());
 
     let github = github_gist_patch_body(files);
     assert!(github.get("access_token").is_none());
-    assert_eq!(github["files"]["nyaterm-a.blob"]["content"], "payload");
-    assert!(github["files"]["nyaterm-b.blob"].is_null());
+    assert_eq!(github["files"]["zzclawterm-a.blob"]["content"], "payload");
+    assert!(github["files"]["zzclawterm-b.blob"].is_null());
 }
 
 #[test]
@@ -2845,7 +2845,7 @@ fn options(config_dir: &Path, remote_dir: &Path, device_id: &str) -> LocalCloudS
         config_dir: config_dir.to_path_buf(),
         portable_key_path: None,
         remote_dir: remote_dir.to_path_buf(),
-        remote_root: "nyaterm".to_string(),
+        remote_root: "zzclawterm".to_string(),
         device_id: device_id.to_string(),
         app_version: "test".to_string(),
         master_password: "secret".to_string().into(),
@@ -2891,7 +2891,7 @@ fn local_connection(id: &str, name: &str, shell: &str) -> SavedConnection {
 }
 
 fn unique_temp_dir(name: &str) -> crate::test_support::TestTempDir {
-    let dir = crate::test_support::TestTempDir::new(&format!("nyaterm-cloud-sync-{name}"));
+    let dir = crate::test_support::TestTempDir::new(&format!("zzclawterm-cloud-sync-{name}"));
     std::fs::create_dir_all(dir.path()).expect("create temp dir");
     dir
 }
@@ -2936,17 +2936,17 @@ fn capacity_cleanup_protects_head_target_foreign_and_corrupted_snapshots() {
         let bytes = store.encode_sync_snapshot(&snapshot, "secret").unwrap();
         remote
             .write(
-                &remote_path("nyaterm", &super::legacy_sync_snapshot_file(revision)),
+                &remote_path("zzclawterm", &super::legacy_sync_snapshot_file(revision)),
                 &bytes,
             )
             .unwrap();
         snapshots.push(snapshot);
     }
     let pointer = super::protocol::pointer_from_snapshot(&snapshots[1]);
-    super::write_sync_pointer(&store, &remote, "nyaterm", &pointer).unwrap();
+    super::write_sync_pointer(&store, &remote, "zzclawterm", &pointer).unwrap();
     remote
         .write(
-            &remote_path("nyaterm", super::SYNC_CURRENT_FILE),
+            &remote_path("zzclawterm", super::SYNC_CURRENT_FILE),
             &store.encode_sync_snapshot(&snapshots[1], "secret").unwrap(),
         )
         .unwrap();
@@ -2955,14 +2955,14 @@ fn capacity_cleanup_protects_head_target_foreign_and_corrupted_snapshots() {
         .unwrap();
     remote
         .write(
-            &remote_path("nyaterm", &super::legacy_sync_snapshot_file("corrupted")),
+            &remote_path("zzclawterm", &super::legacy_sync_snapshot_file("corrupted")),
             b"corrupted",
         )
         .unwrap();
     // An overwrite consumes no extra slot and must not collect the oldest snapshot.
     super::gc::reserve_snapshot_capacity(&store, &options, &remote, Some(&pointer), "target")
         .unwrap();
-    let old = remote_path("nyaterm", &super::legacy_sync_snapshot_file("old"));
+    let old = remote_path("zzclawterm", &super::legacy_sync_snapshot_file("old"));
     assert!(remote.read_if_exists(&old).unwrap().is_some());
     super::gc::reserve_snapshot_capacity(&store, &options, &remote, Some(&pointer), "new").unwrap();
     assert!(remote.read_if_exists(&old).unwrap().is_none());
@@ -2975,7 +2975,7 @@ fn capacity_cleanup_protects_head_target_foreign_and_corrupted_snapshots() {
     assert!(
         remote
             .read_if_exists(&remote_path(
-                "nyaterm",
+                "zzclawterm",
                 &super::legacy_sync_snapshot_file("corrupted")
             ))
             .unwrap()
@@ -3011,17 +3011,17 @@ fn capacity_cleanup_rechecks_changed_or_unreadable_head_before_deleting() {
             snapshot.recalculate_hash().unwrap();
             remote
                 .write(
-                    &remote_path("nyaterm", &super::legacy_sync_snapshot_file(revision)),
+                    &remote_path("zzclawterm", &super::legacy_sync_snapshot_file(revision)),
                     &store.encode_sync_snapshot(&snapshot, "secret").unwrap(),
                 )
                 .unwrap();
             snapshots.push(snapshot);
         }
         let expected = super::protocol::pointer_from_snapshot(&snapshots[1]);
-        super::write_sync_pointer(&store, &remote, "nyaterm", &expected).unwrap();
+        super::write_sync_pointer(&store, &remote, "zzclawterm", &expected).unwrap();
         remote
             .write(
-                &remote_path("nyaterm", super::SYNC_CURRENT_FILE),
+                &remote_path("zzclawterm", super::SYNC_CURRENT_FILE),
                 &store.encode_sync_snapshot(&snapshots[1], "secret").unwrap(),
             )
             .unwrap();
@@ -3038,7 +3038,7 @@ fn capacity_cleanup_rechecks_changed_or_unreadable_head_before_deleting() {
             assert!(
                 remote
                     .read_if_exists(&remote_path(
-                        "nyaterm",
+                        "zzclawterm",
                         &super::legacy_sync_snapshot_file(revision)
                     ))
                     .unwrap()
@@ -3048,7 +3048,7 @@ fn capacity_cleanup_rechecks_changed_or_unreadable_head_before_deleting() {
         assert_eq!(
             remote
                 .read_if_exists(&remote_path(
-                    "nyaterm",
+                    "zzclawterm",
                     &super::legacy_sync_snapshot_file("spare")
                 ))
                 .unwrap()
@@ -3077,7 +3077,7 @@ fn capacity_cleanup_stops_on_delete_failure_without_removing_other_files() {
         snapshot.recalculate_hash().unwrap();
         remote
             .write(
-                &remote_path("nyaterm", &super::legacy_sync_snapshot_file(revision)),
+                &remote_path("zzclawterm", &super::legacy_sync_snapshot_file(revision)),
                 &store.encode_sync_snapshot(&snapshot, "secret").unwrap(),
             )
             .unwrap();
@@ -3104,7 +3104,7 @@ fn cleanup_and_capacity_preserve_legacy_schema_three_snapshots() {
         remote
             .write(
                 &remote_path(
-                    "nyaterm",
+                    "zzclawterm",
                     &super::legacy_sync_snapshot_file(&snapshot.meta.revision_id),
                 ),
                 &store.encode_sync_snapshot(&snapshot, "secret").unwrap(),

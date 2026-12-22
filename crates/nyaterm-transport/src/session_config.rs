@@ -1,7 +1,7 @@
 use crate::ssh_authentication::{
     SshAuthMessages, SshAuthenticationMaterial, SshAuthenticationRequest, SshAuthenticationResponse,
 };
-use nyaterm_core::SecretString;
+use zzclawterm_core::SecretString;
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -23,7 +23,7 @@ pub enum SshAgentEndpoint {
 
 /// Runtime-only SSH Agent forwarding sources.
 ///
-/// Persistent fields remain owned by `nyaterm-core`, keeping the transport
+/// Persistent fields remain owned by `zzclawterm-core`, keeping the transport
 /// crate independent from GPUI and storage implementations.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SshAgentForwardingSources {
@@ -275,7 +275,7 @@ pub struct SerialSessionConfig {
     pub baud_rate: u32,
     pub data_bits: u8,
     pub parity: String,
-    pub flow_control: nyaterm_core::models::connection::SerialFlowControl,
+    pub flow_control: zzclawterm_core::models::connection::SerialFlowControl,
     pub stop_bits: String,
     pub backspace_mode: String,
     pub encoding: String,
@@ -338,7 +338,7 @@ impl Default for SftpSettings {
 
 #[derive(Clone)]
 pub struct SshSessionConfig {
-    pub runtime_mode: nyaterm_core::models::ssh_runtime::SshRuntimeMode,
+    pub runtime_mode: zzclawterm_core::models::ssh_runtime::SshRuntimeMode,
     pub attempt: crate::connection_attempt::ConnectionAttempt,
     pub name: String,
     pub host: String,
@@ -350,7 +350,7 @@ pub struct SshSessionConfig {
     pub security_keys: Option<Arc<crate::security_key::SecurityKeyService>>,
     pub agent_auth: bool,
     pub agent_endpoint: SshAgentEndpoint,
-    pub agent_auth_policy: nyaterm_core::models::connection::agent_auth::SshAgentAuthPolicy,
+    pub agent_auth_policy: zzclawterm_core::models::connection::agent_auth::SshAgentAuthPolicy,
     /// Only interactive terminal sessions request forwarding. Shared configs
     /// used by SFTP, tunnels and jump hosts never request it themselves.
     pub agent_forwarding: bool,
@@ -372,18 +372,18 @@ pub struct SshSessionConfig {
     pub x11_forwarding: bool,
     pub x11_display: String,
     /// Ephemeral endpoint and lifetime; never retain in restart configurations.
-    pub x11_provider: Option<Arc<dyn nyaterm_core::x11::X11ServerProvider>>,
-    pub x11_connection: Option<nyaterm_core::x11::X11Connection>,
+    pub x11_provider: Option<Arc<dyn zzclawterm_core::x11::X11ServerProvider>>,
+    pub x11_connection: Option<zzclawterm_core::x11::X11Connection>,
     pub encoding: String,
     pub ssh_algorithms: Option<SshAlgorithmPreferences>,
     pub sftp: SftpSettings,
     /// Install shell semantic markers for terminal row highlighting.
     pub terminal_shell_integration: bool,
     pub deferred_pty: bool,
-    pub post_login: Option<nyaterm_core::models::sessions::ConnectionPostLogin>,
+    pub post_login: Option<zzclawterm_core::models::sessions::ConnectionPostLogin>,
     /// Seconds between SSH keepalive packets. Zero disables keepalive.
     pub keep_alive_interval_secs: u32,
-    pub keep_alive_mode: nyaterm_core::terminal::connection_input::KeepaliveMode,
+    pub keep_alive_mode: zzclawterm_core::terminal::connection_input::KeepaliveMode,
     pub cols: u16,
     pub rows: u16,
     /// Total terminal pixel width (cols * cell_width). Zero means unknown.
@@ -411,21 +411,21 @@ impl SshSessionConfig {
     }
 
     /// Requested policy only. Established sessions report their mode through SessionEvent.
-    pub fn effective_runtime_mode(&self) -> nyaterm_core::models::ssh_runtime::SshRuntimeMode {
+    pub fn effective_runtime_mode(&self) -> zzclawterm_core::models::ssh_runtime::SshRuntimeMode {
         self.runtime_mode
     }
 
     pub(crate) fn ensure_shell_available(
         &self,
     ) -> Result<(), crate::connection_attempt::ShellUnavailable> {
-        if self.runtime_mode == nyaterm_core::models::ssh_runtime::SshRuntimeMode::Sftp {
+        if self.runtime_mode == zzclawterm_core::models::ssh_runtime::SshRuntimeMode::Sftp {
             return Err(crate::connection_attempt::ShellUnavailable);
         }
         self.attempt.ensure_shell_available()
     }
 
     pub fn apply_runtime_policy(&mut self) -> Result<(), String> {
-        use nyaterm_core::models::ssh_runtime::SshRuntimeMode;
+        use zzclawterm_core::models::ssh_runtime::SshRuntimeMode;
         if self.runtime_mode == SshRuntimeMode::Sftp {
             if !self.sftp.enabled {
                 return Err("SFTP is disabled for this SSH connection".into());
@@ -466,22 +466,22 @@ impl SshSessionConfig {
 
     pub fn remote_file_browser_enabled(&self) -> bool {
         self.sftp.enabled
-            && self.runtime_mode != nyaterm_core::models::ssh_runtime::SshRuntimeMode::Terminal
+            && self.runtime_mode != zzclawterm_core::models::ssh_runtime::SshRuntimeMode::Terminal
             && (!self.is_network_device()
-                || self.runtime_mode == nyaterm_core::models::ssh_runtime::SshRuntimeMode::Sftp)
+                || self.runtime_mode == zzclawterm_core::models::ssh_runtime::SshRuntimeMode::Sftp)
     }
 
     pub fn remote_stats_enabled(&self) -> bool {
         !self.ssh_compatibility_mode
             && !self.is_network_device()
             && self.effective_runtime_mode()
-                == nyaterm_core::models::ssh_runtime::SshRuntimeMode::Standard
+                == zzclawterm_core::models::ssh_runtime::SshRuntimeMode::Standard
     }
 
     pub fn effective_cwd_follow_mode(&self) -> SftpCwdFollowMode {
         if self.remote_file_browser_enabled()
             && self.effective_runtime_mode()
-                == nyaterm_core::models::ssh_runtime::SshRuntimeMode::Standard
+                == zzclawterm_core::models::ssh_runtime::SshRuntimeMode::Standard
         {
             self.sftp.cwd_follow_mode
         } else {
@@ -493,7 +493,7 @@ impl SshSessionConfig {
         self.terminal_shell_integration
             && !self.is_network_device()
             && self.effective_runtime_mode()
-                == nyaterm_core::models::ssh_runtime::SshRuntimeMode::Standard
+                == zzclawterm_core::models::ssh_runtime::SshRuntimeMode::Standard
     }
 
     pub fn shell_integration_detection_timeout_ms(
@@ -935,7 +935,7 @@ impl Default for TelnetSessionConfig {
             send_naws: true,
             send_sga: true,
             keep_alive_interval_secs:
-                nyaterm_core::models::connection::DEFAULT_TELNET_KEEP_ALIVE_INTERVAL_SECS,
+                zzclawterm_core::models::connection::DEFAULT_TELNET_KEEP_ALIVE_INTERVAL_SECS,
             auto_login: TelnetAutoLoginConfig::default(),
             encoding: "UTF-8".to_string(),
             cols: 80,
@@ -976,7 +976,7 @@ mod tests {
     use super::{
         SftpCwdFollowMode, SftpSettings, SshSessionConfig, SshSessionProfile, TelnetSessionConfig,
     };
-    use nyaterm_core::models::ssh_runtime::SshRuntimeMode;
+    use zzclawterm_core::models::ssh_runtime::SshRuntimeMode;
 
     #[test]
     fn telnet_debug_output_redacts_password() {

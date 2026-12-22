@@ -4,7 +4,7 @@ use super::completion_history::{COMPLETION_HISTORY_TABLE, bump_revision, check_v
 use super::{
     COMMAND_HISTORY_PREFIX, COMMAND_HISTORY_TABLE, ConnectionStore, StorageError, current_time_ms,
 };
-use nyaterm_core::completion::types::{CompletionScope, ScopedHistoryRecord};
+use zzclawterm_core::completion::types::{CompletionScope, ScopedHistoryRecord};
 use redb::{
     Database, ReadableDatabase, ReadableTable, ReadableTableMetadata, TableDefinition,
     TableHandle as _,
@@ -121,7 +121,7 @@ impl ConnectionStore {
             std::fs::set_permissions(&root, std::fs::Permissions::from_mode(0o700))?;
         }
         let path = root.join(format!(
-            "nyaterm.history-retention-{}-{}.redb",
+            "zzclawterm.history-retention-{}-{}.redb",
             current_time_ms(),
             uuid::Uuid::new_v4()
         ));
@@ -252,7 +252,7 @@ pub(super) fn retain_history_in_txn(
         if !key.value().starts_with(COMMAND_HISTORY_PREFIX) {
             break;
         }
-        let entry: nyaterm_core::models::quick_commands::CommandHistoryEntry =
+        let entry: zzclawterm_core::models::quick_commands::CommandHistoryEntry =
             serde_json::from_slice(value.value())?;
         if let Some(command) = sanitize_history_command(&entry.command) {
             rows.push((key.value().to_string(), command, entry.last_used_at_ms));
@@ -310,8 +310,8 @@ mod tests {
     use super::{HISTORY_LIMIT, retain_history_in_txn};
     use crate::storage::completion_history::COMPLETION_HISTORY_TABLE;
     use crate::storage::{COMMAND_HISTORY_TABLE, ConnectionStore};
-    use nyaterm_core::completion::types::{CompletionScope, ScopedHistoryRecord, ShellDialect};
-    use nyaterm_core::test_support::TestTempDir;
+    use zzclawterm_core::completion::types::{CompletionScope, ScopedHistoryRecord, ShellDialect};
+    use zzclawterm_core::test_support::TestTempDir;
     use redb::{Database, ReadableDatabase, ReadableTable};
     use sha2::{Digest, Sha256};
     use std::collections::BTreeMap;
@@ -362,7 +362,7 @@ mod tests {
 
     #[test]
     fn oversized_history_is_backed_up_with_raw_fields_before_legacy_is_trimmed() {
-        let dir = TestTempDir::new("nyaterm-history-retention-backup");
+        let dir = TestTempDir::new("zzclawterm-history-retention-backup");
         let store = ConnectionStore::open(dir.path()).unwrap();
         seed(&store, HISTORY_LIMIT + 2, true);
         let txn = store.db.begin_write().unwrap();
@@ -410,7 +410,7 @@ mod tests {
 
     #[test]
     fn ordinary_growth_is_bounded_and_repeated_use_preserves_extension_fields() {
-        let dir = TestTempDir::new("nyaterm-history-retention-growth");
+        let dir = TestTempDir::new("zzclawterm-history-retention-growth");
         let store = ConnectionStore::open(dir.path()).unwrap();
         seed(&store, HISTORY_LIMIT, false);
         store.append_command_history("fixture 00000").unwrap();
@@ -444,7 +444,7 @@ mod tests {
 
     #[test]
     fn backup_failure_preserves_old_history_and_accepts_new_commands_without_repeated_exports() {
-        let dir = TestTempDir::new("nyaterm-history-retention-failure");
+        let dir = TestTempDir::new("zzclawterm-history-retention-failure");
         let store = ConnectionStore::open(dir.path()).unwrap();
         seed(&store, HISTORY_LIMIT + 1, true);
         std::fs::write(dir.path().join("history-backups"), []).unwrap();
@@ -460,7 +460,7 @@ mod tests {
 
     #[test]
     fn unknown_record_versions_abort_retention_before_deleting_any_history() {
-        let dir = TestTempDir::new("nyaterm-history-retention-future");
+        let dir = TestTempDir::new("zzclawterm-history-retention-future");
         let store = ConnectionStore::open(dir.path()).unwrap();
         seed(&store, HISTORY_LIMIT + 1, true);
         let txn = store.db.begin_write().unwrap();
@@ -480,7 +480,7 @@ mod tests {
 
     #[test]
     fn legacy_eviction_keeps_an_independent_environment_contribution() {
-        let dir = TestTempDir::new("nyaterm-history-retention-scopes");
+        let dir = TestTempDir::new("zzclawterm-history-retention-scopes");
         let store = ConnectionStore::open(dir.path()).unwrap();
         seed(&store, HISTORY_LIMIT + 1, true);
         let scope = CompletionScope::new(&["independent"]);
@@ -506,7 +506,7 @@ mod tests {
     }
     #[test]
     fn equal_timestamps_retain_a_deterministic_command_order() {
-        let dir = TestTempDir::new("nyaterm-history-retention-ties");
+        let dir = TestTempDir::new("zzclawterm-history-retention-ties");
         let store = ConnectionStore::open(dir.path()).unwrap();
         seed(&store, HISTORY_LIMIT + 1, false);
         let txn = store.db.begin_write().unwrap();
@@ -540,7 +540,7 @@ mod tests {
 
     #[test]
     fn unsupported_backup_table_type_prevents_all_retention_deletions() {
-        let dir = TestTempDir::new("nyaterm-history-retention-unsupported-backup");
+        let dir = TestTempDir::new("zzclawterm-history-retention-unsupported-backup");
         let store = ConnectionStore::open(dir.path()).unwrap();
         seed(&store, HISTORY_LIMIT + 1, true);
         let txn = store.db.begin_write().unwrap();
@@ -565,7 +565,7 @@ mod tests {
     }
     #[test]
     fn backup_verification_rejects_readable_but_altered_documents() {
-        let dir = TestTempDir::new("nyaterm-history-retention-corrupt-backup");
+        let dir = TestTempDir::new("zzclawterm-history-retention-corrupt-backup");
         let store = ConnectionStore::open(dir.path()).unwrap();
         seed(&store, HISTORY_LIMIT + 1, true);
         let source = store.db.begin_read().unwrap();
@@ -590,7 +590,7 @@ mod tests {
     }
     #[test]
     fn a_new_database_generation_rechecks_orphan_legacy_even_below_the_global_limit() {
-        let dir = TestTempDir::new("nyaterm-history-retention-import-generation");
+        let dir = TestTempDir::new("zzclawterm-history-retention-import-generation");
         let store = ConnectionStore::open(dir.path()).unwrap();
         assert!(store.prepare_history_retention().unwrap());
         seed(&store, 2, true);

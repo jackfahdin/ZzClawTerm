@@ -8,10 +8,10 @@ use std::{
     time::{Duration, Instant},
 };
 
-use nyaterm_remote_desktop::activex::{
+use zzclawterm_remote_desktop::activex::{
     NativeRdpConnectionEvent, NativeRdpDisconnectInfo, NativeRdpRect, NativeRdpSessionDetails,
 };
-use nyaterm_remote_desktop::{RdpDisplayMode, RdpError, RdpErrorKind, RdpSessionConfig};
+use zzclawterm_remote_desktop::{RdpDisplayMode, RdpError, RdpErrorKind, RdpSessionConfig};
 
 use crate::display::DisplayUpdates;
 use crate::lifecycle::{NativeRdpLifecycle, NativeRdpPhase};
@@ -156,7 +156,7 @@ impl NativeRdpControl {
     ) -> Result<Self, String> {
         let mut config = config.clone();
         config.normalize_backend_settings();
-        nyaterm_remote_desktop::activex::validate_start(&config, rect)
+        zzclawterm_remote_desktop::activex::validate_start(&config, rect)
             .map_err(|error| error.to_string())?;
         if parent == 0 {
             return Err("Invalid native RDP parent window".into());
@@ -822,7 +822,7 @@ mod tests {
     use super::{NATIVE_CONNECT_TIMEOUT, native_connection_watchdog_expired};
     use crate::NativeRdpControl;
     use crate::lifecycle::NativeRdpPhase;
-    use nyaterm_remote_desktop::{RdpSessionConfig, activex::NativeRdpRect};
+    use zzclawterm_remote_desktop::{RdpSessionConfig, activex::NativeRdpRect};
     use std::time::Duration;
 
     #[test]
@@ -877,7 +877,7 @@ mod tests {
     #[test]
     fn transport_connection_does_not_report_login_success() {
         use crate::NativeRdpEventKind;
-        use nyaterm_remote_desktop::activex::NativeRdpConnectionEvent;
+        use zzclawterm_remote_desktop::activex::NativeRdpConnectionEvent;
         use std::time::Instant;
         let mut control = control();
         let runtime = control.runtime.as_mut().unwrap();
@@ -1011,7 +1011,7 @@ mod tests {
     #[test]
     fn surface_fallback_and_terminal_events_keep_display_and_ui_events_in_step() {
         use crate::NativeRdpEventKind;
-        use nyaterm_remote_desktop::activex::NativeRdpConnectionEvent;
+        use zzclawterm_remote_desktop::activex::NativeRdpConnectionEvent;
         use std::time::{Duration, Instant};
         let mut control = control();
         let runtime = control.runtime.as_mut().unwrap();

@@ -1,7 +1,7 @@
 use crate::models::TransferBrowserNavigationSnapshot;
-use nyaterm_files::file_browser::external_edit::ExternalEditTarget;
-use nyaterm_files::local_revision::LocalFileVersion;
-use nyaterm_files::sftp::SftpFileEntry;
+use zzclawterm_files::file_browser::external_edit::ExternalEditTarget;
+use zzclawterm_files::local_revision::LocalFileVersion;
+use zzclawterm_files::sftp::SftpFileEntry;
 use std::path::PathBuf;
 use std::sync::Arc;
 

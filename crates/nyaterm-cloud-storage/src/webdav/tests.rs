@@ -2,7 +2,7 @@ use std::io::{Read, Write};
 use std::net::TcpListener;
 use std::time::{Duration, Instant};
 
-use nyaterm_core::{CloudSyncError, CloudSyncRemote, WebdavSyncSettings};
+use zzclawterm_core::{CloudSyncError, CloudSyncRemote, WebdavSyncSettings};
 use zed_reqwest::{Method, StatusCode};
 
 use super::{NativeWebdavRemote, redirect_target};
@@ -101,7 +101,7 @@ fn scripted_server(
     listener.set_nonblocking(true).unwrap();
     let remote = NativeWebdavRemote::new(&WebdavSyncSettings {
         endpoint: format!("http://{}/dav", listener.local_addr().unwrap()),
-        root: "apps/nyaterm".into(),
+        root: "apps/zzclawterm".into(),
         ..Default::default()
     })
     .unwrap();
@@ -131,7 +131,7 @@ fn scripted_server(
 const EMPTY_LISTING: &str = r#"<?xml version="1.0" encoding="utf-8"?>
 <D:multistatus xmlns:D="DAV:">
   <D:response>
-    <D:href>/dav/apps/nyaterm/sync/</D:href>
+    <D:href>/dav/apps/zzclawterm/sync/</D:href>
     <D:propstat>
       <D:prop><D:resourcetype><D:collection/></D:resourcetype></D:prop>
       <D:status>HTTP/1.1 200 OK</D:status>
@@ -147,9 +147,9 @@ const EMPTY_LISTING: &str = r#"<?xml version="1.0" encoding="utf-8"?>
 fn creates_the_configured_root_before_protocol_subdirectories() {
     let (remote, server) = scripted_server(vec![
         ("MKCOL /dav/apps/ HTTP/1.1", reply(201)),
-        ("MKCOL /dav/apps/nyaterm/ HTTP/1.1", reply(201)),
-        ("MKCOL /dav/apps/nyaterm/sync/ HTTP/1.1", reply(201)),
-        ("MKCOL /dav/apps/nyaterm/sync/v4/ HTTP/1.1", reply(201)),
+        ("MKCOL /dav/apps/zzclawterm/ HTTP/1.1", reply(201)),
+        ("MKCOL /dav/apps/zzclawterm/sync/ HTTP/1.1", reply(201)),
+        ("MKCOL /dav/apps/zzclawterm/sync/v4/ HTTP/1.1", reply(201)),
     ]);
     let result = remote.create_dir("sync/v4");
     server.join().unwrap();
@@ -160,8 +160,8 @@ fn creates_the_configured_root_before_protocol_subdirectories() {
 fn existing_parent_directories_do_not_block_creation() {
     let (remote, server) = scripted_server(vec![
         ("MKCOL /dav/apps/ HTTP/1.1", reply(405)),
-        ("MKCOL /dav/apps/nyaterm/ HTTP/1.1", reply(405)),
-        ("MKCOL /dav/apps/nyaterm/sync/ HTTP/1.1", reply(201)),
+        ("MKCOL /dav/apps/zzclawterm/ HTTP/1.1", reply(405)),
+        ("MKCOL /dav/apps/zzclawterm/sync/ HTTP/1.1", reply(201)),
     ]);
     let result = remote.create_dir("sync");
     server.join().unwrap();
@@ -182,7 +182,7 @@ fn a_parent_conflict_stops_creation_instead_of_reporting_success() {
 #[test]
 fn propfind_names_the_collection_with_its_trailing_slash() {
     let (remote, server) = scripted_server(vec![(
-        "PROPFIND /dav/apps/nyaterm/sync/ HTTP/1.1",
+        "PROPFIND /dav/apps/zzclawterm/sync/ HTTP/1.1",
         listing(EMPTY_LISTING),
     )]);
     let result = remote.list_sync_files("sync");
@@ -197,15 +197,15 @@ fn a_collection_redirect_is_retried_with_the_original_method_and_body() {
     // read the HTML stub the redirect points at.
     let (remote, server) = scripted_server(vec![
         (
-            "PROPFIND /dav/apps/nyaterm/sync HTTP/1.1",
-            redirect("/dav/apps/nyaterm/sync/"),
+            "PROPFIND /dav/apps/zzclawterm/sync HTTP/1.1",
+            redirect("/dav/apps/zzclawterm/sync/"),
         ),
         (
-            "PROPFIND /dav/apps/nyaterm/sync/ HTTP/1.1",
+            "PROPFIND /dav/apps/zzclawterm/sync/ HTTP/1.1",
             listing(EMPTY_LISTING),
         ),
     ]);
-    let url = format!("{}/apps/nyaterm/sync", remote.endpoint);
+    let url = format!("{}/apps/zzclawterm/sync", remote.endpoint);
     let result = remote.send_with_headers(
         zed_reqwest::Method::from_bytes(b"PROPFIND").unwrap(),
         &url,
@@ -249,12 +249,12 @@ fn cross_origin_read_redirects_never_forward_basic_or_digest_credentials() {
         let mut script = Vec::new();
         if digest {
             script.push((
-                "GET /dav/apps/nyaterm/sync/latest.redb HTTP/1.1",
+                "GET /dav/apps/zzclawterm/sync/latest.redb HTTP/1.1",
                 unauthorized(),
             ));
         }
         script.push((
-            "GET /dav/apps/nyaterm/sync/latest.redb HTTP/1.1",
+            "GET /dav/apps/zzclawterm/sync/latest.redb HTTP/1.1",
             redirect(&location),
         ));
         let (remote, server) = scripted_server(script);
@@ -460,7 +460,7 @@ fn see_other_never_replays_webdav_mutations() {
 
     let mut moved = redirect("/upload-result");
     moved.status = 303;
-    let (remote, server) = scripted_server(vec![("PUT /dav/apps/nyaterm/object HTTP/1.1", moved)]);
+    let (remote, server) = scripted_server(vec![("PUT /dav/apps/zzclawterm/object HTTP/1.1", moved)]);
     let result = remote.write("object", b"upload");
     let requests = server.join().unwrap();
     assert_eq!(requests.len(), 1);
@@ -486,7 +486,7 @@ fn see_other_can_follow_get_and_head() {
     let mut moved = redirect("/result");
     moved.status = 303;
     let (remote, server) = scripted_server(vec![
-        ("GET /dav/apps/nyaterm/object HTTP/1.1", moved),
+        ("GET /dav/apps/zzclawterm/object HTTP/1.1", moved),
         ("GET /result HTTP/1.1", reply(200)),
     ]);
     let result = remote.read_if_exists("object");

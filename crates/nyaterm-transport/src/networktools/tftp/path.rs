@@ -138,7 +138,7 @@ pub(crate) fn write_target(
         Err(error) => return Err(error.into()),
     }
     let temp = tempfile::Builder::new()
-        .prefix(".nyaterm-tftp-")
+        .prefix(".zzclawterm-tftp-")
         .tempfile_in(&canonical_parent)?;
     Ok(WriteTarget {
         path,

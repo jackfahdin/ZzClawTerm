@@ -1,9 +1,9 @@
 use std::process::{Command, Stdio};
 
 use gpui::{AppContext as _, Context, Task};
-use nyaterm_core::app_identity::AppFlavor;
-use nyaterm_core::data_directory::{PreparedDatabaseRebuild, PreparedSwitch};
-use nyaterm_store::data_directory::{queue_prepared_switch, read_location, write_location};
+use zzclawterm_core::app_identity::AppFlavor;
+use zzclawterm_core::data_directory::{PreparedDatabaseRebuild, PreparedSwitch};
+use zzclawterm_store::data_directory::{queue_prepared_switch, read_location, write_location};
 
 use crate::app_shell::DesktopController;
 
@@ -53,7 +53,7 @@ impl DesktopController {
         let runtime = self.runtime.clone();
         let task = cx.background_spawn(async move {
             if let Some(rebuild) = rebuild {
-                nyaterm_store::data_directory::commit_database_rebuild(
+                zzclawterm_store::data_directory::commit_database_rebuild(
                     runtime.local_dir(),
                     runtime.data_dir(),
                     &rebuild,
@@ -138,7 +138,7 @@ fn launch_successor(marker: &std::path::Path) -> Result<(), String> {
     let executable =
         std::env::current_exe().map_err(|e| format!("could not locate executable: {e}"))?;
     Command::new(executable)
-        .env(nyaterm_core::RELAUNCH_HANDOFF_ENV, marker)
+        .env(zzclawterm_core::RELAUNCH_HANDOFF_ENV, marker)
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null())
@@ -148,7 +148,7 @@ fn launch_successor(marker: &std::path::Path) -> Result<(), String> {
 }
 
 fn prepare_recovery_restart(
-    runtime: &nyaterm_core::AppRuntime,
+    runtime: &zzclawterm_core::AppRuntime,
     choice: Option<&PreparedSwitch>,
     launch: impl FnOnce(&std::path::Path) -> Result<(), String>,
 ) -> Result<(), String> {
@@ -167,7 +167,7 @@ fn prepare_recovery_restart(
         .join(format!("restart-{}.handoff", uuid::Uuid::new_v4()));
     let result = (|| {
         if let Some(choice) = choice {
-            nyaterm_store::data_directory::commit_recovery_selection(
+            zzclawterm_store::data_directory::commit_recovery_selection(
                 runtime.local_dir(),
                 choice,
                 AppFlavor::current(),
@@ -188,7 +188,7 @@ fn prepare_recovery_restart(
 }
 
 fn prepare_restart(
-    runtime: &nyaterm_core::AppRuntime,
+    runtime: &zzclawterm_core::AppRuntime,
     choice: &PreparedSwitch,
     launch: impl FnOnce(&std::path::Path) -> Result<(), String>,
 ) -> Result<(), String> {
@@ -221,16 +221,16 @@ fn prepare_restart(
 #[cfg(test)]
 mod tests {
     use super::prepare_restart;
-    use nyaterm_core::{
+    use zzclawterm_core::{
         AppRuntime, RuntimeMode, app_identity::AppFlavor, test_support::TestTempDir,
     };
-    use nyaterm_store::data_directory::{prepare_switch, read_location};
+    use zzclawterm_store::data_directory::{prepare_switch, read_location};
 
     #[test]
     fn a_restart_launch_is_admitted_once_and_cancel_resets_admission() {
-        let choice = nyaterm_core::data_directory::PreparedSwitch {
+        let choice = zzclawterm_core::data_directory::PreparedSwitch {
             target: std::path::PathBuf::from("target"),
-            mode: nyaterm_core::data_directory::SwitchMode::Migrate,
+            mode: zzclawterm_core::data_directory::SwitchMode::Migrate,
             sync_client: None,
             target_fingerprint: None,
         };
@@ -251,7 +251,7 @@ mod tests {
     #[test]
     fn failed_successor_launch_restores_pending_selection_and_cleans_handoff() {
         for fail in [true, false] {
-            let root = TestTempDir::new("nyaterm-restart-handoff");
+            let root = TestTempDir::new("zzclawterm-restart-handoff");
             let runtime = AppRuntime::from_parts_for_test(
                 RuntimeMode::Installed,
                 root.join("local"),
@@ -261,7 +261,7 @@ mod tests {
                 None,
             );
             std::fs::create_dir_all(runtime.instance_dir()).unwrap();
-            let _store = nyaterm_store::ConnectionStore::open(runtime.data_dir()).unwrap();
+            let _store = zzclawterm_store::ConnectionStore::open(runtime.data_dir()).unwrap();
             let choice = prepare_switch(
                 runtime.data_dir(),
                 runtime.local_dir(),
@@ -304,7 +304,7 @@ mod tests {
     }
     #[test]
     fn recovery_retry_does_not_rewrite_invalid_location_metadata() {
-        let root = TestTempDir::new("nyaterm-recovery-retry");
+        let root = TestTempDir::new("zzclawterm-recovery-retry");
         let runtime = AppRuntime::from_parts_for_test(
             RuntimeMode::Installed,
             root.join("local"),
@@ -314,7 +314,7 @@ mod tests {
             None,
         );
         std::fs::create_dir_all(runtime.instance_dir()).unwrap();
-        let path = nyaterm_store::data_directory::location_path(runtime.local_dir());
+        let path = zzclawterm_store::data_directory::location_path(runtime.local_dir());
         std::fs::write(&path, b"invalid bootstrap metadata").unwrap();
         for fail in [true, false] {
             let result = super::prepare_recovery_restart(&runtime, None, |marker| {
@@ -332,8 +332,8 @@ mod tests {
 
     #[test]
     fn failed_recovery_launch_restores_the_previous_directory_and_pending_transaction() {
-        use nyaterm_store::data_directory::{prepare_recovery_selection, set_active_data_dir};
-        let root = TestTempDir::new("nyaterm-recovery-choice-rollback");
+        use zzclawterm_store::data_directory::{prepare_recovery_selection, set_active_data_dir};
+        let root = TestTempDir::new("zzclawterm-recovery-choice-rollback");
         let runtime = AppRuntime::from_parts_for_test(
             RuntimeMode::Installed,
             root.join("local"),
@@ -343,7 +343,7 @@ mod tests {
             None,
         );
         std::fs::create_dir_all(runtime.instance_dir()).unwrap();
-        drop(nyaterm_store::ConnectionStore::open(runtime.local_dir()).unwrap());
+        drop(zzclawterm_store::ConnectionStore::open(runtime.local_dir()).unwrap());
         set_active_data_dir(runtime.local_dir(), Some(&root.join("missing"))).unwrap();
         let previous = read_location(runtime.local_dir()).unwrap();
         let choice = prepare_recovery_selection(

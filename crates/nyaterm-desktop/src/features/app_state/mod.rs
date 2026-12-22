@@ -1,5 +1,5 @@
-use nyaterm_core::AppRuntime;
-use nyaterm_store::{StoreBlockingClient, StoreUiClient};
+use zzclawterm_core::AppRuntime;
+use zzclawterm_store::{StoreBlockingClient, StoreUiClient};
 
 use super::ai::{AiFeatureState, AiPanel};
 use super::assets::StartWorkspaceFeatureState;
@@ -71,7 +71,7 @@ impl NyaTermStoreClients {
 }
 
 pub struct NyaTermApp {
-    pub(in crate::features) workspace_id: nyaterm_core::WorkspaceId,
+    pub(in crate::features) workspace_id: zzclawterm_core::WorkspaceId,
     pub(in crate::features) workspace_revision: u64,
     /// Set once a data-directory switch is queued and the ordinary shutdown is
     /// allowed to finish. The successor process is spawned before the workers

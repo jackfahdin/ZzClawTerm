@@ -1,9 +1,9 @@
 //! Session-owned navigation evidence; it grants no shell editing capability.
 
-use nyaterm_terminal::command_navigation::{
+use zzclawterm_terminal::command_navigation::{
     CommandSubmissionEvidence, command_submission_evidence, visible_shell_prompt,
 };
-use nyaterm_terminal::{TerminalLineId, TerminalSnapshot};
+use zzclawterm_terminal::{TerminalLineId, TerminalSnapshot};
 use zeroize::Zeroize;
 
 use crate::features::NyaTermApp;
@@ -73,7 +73,7 @@ impl CommandNavigationInputState {
         if !matches!(self.mode, NavigationInputMode::Shell) {
             return None;
         }
-        if nyaterm_core::command_starts_interactive_input(&evidence.command) {
+        if zzclawterm_core::command_starts_interactive_input(&evidence.command) {
             self.mode = NavigationInputMode::Interactive(PromptExpectation {
                 prompt: evidence.prompt.clone(),
                 submitted_line: evidence.anchor,
@@ -122,9 +122,9 @@ impl NyaTermApp {
 #[cfg(test)]
 mod tests {
     use super::CommandNavigationInputState;
-    use nyaterm_core::terminal::input_tracker::TerminalInputState;
-    use nyaterm_terminal::TerminalCore;
-    use nyaterm_terminal::command_navigation::command_submission_evidence;
+    use zzclawterm_core::terminal::input_tracker::TerminalInputState;
+    use zzclawterm_terminal::TerminalCore;
+    use zzclawterm_terminal::command_navigation::command_submission_evidence;
 
     #[test]
     fn cancellation_waits_for_outer_prompt_and_failed_launch_also_recovers() {
@@ -212,8 +212,8 @@ mod tests {
         use crate::models::SessionLaunchConfig;
         use crate::test_support::{TestAppCleanup, TestConfigDir};
         use gpui::{AppContext as _, TestAppContext};
-        use nyaterm_transport::SshSessionConfig;
-        let dir = TestConfigDir::new("nyaterm-navigation-fallback-eligibility");
+        use zzclawterm_transport::SshSessionConfig;
+        let dir = TestConfigDir::new("zzclawterm-navigation-fallback-eligibility");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");

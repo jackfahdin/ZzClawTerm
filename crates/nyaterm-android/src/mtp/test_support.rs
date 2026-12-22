@@ -1,5 +1,5 @@
 //! Unix integration fixture; never enabled by application builds.
-use nyaterm_core::plugins::native::NativeLaunch;
+use zzclawterm_core::plugins::native::NativeLaunch;
 use std::os::unix::fs::symlink;
 use std::path::Path;
 use std::sync::Arc;

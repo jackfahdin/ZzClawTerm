@@ -329,7 +329,7 @@ pub(super) fn remote_refresh_should_defer(
 }
 
 pub(super) fn terminal_output_dropped_marker(bytes: usize) -> String {
-    format!("\r\n[nyaterm: dropped {bytes} queued output byte(s)]\r\n")
+    format!("\r\n[zzclawterm: dropped {bytes} queued output byte(s)]\r\n")
 }
 
 pub(super) fn terminal_log_plain_text(text: &str) -> String {
@@ -377,7 +377,7 @@ mod tests {
         let marker = terminal_output_dropped_marker(42);
         assert_eq!(
             marker,
-            "\r\n[nyaterm: dropped 42 queued output byte(s)]\r\n"
+            "\r\n[zzclawterm: dropped 42 queued output byte(s)]\r\n"
         );
         assert!(marker.is_ascii());
         assert!(!marker.contains('\x1b'));

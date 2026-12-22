@@ -1,4 +1,4 @@
-use nyaterm_core::{ProxyGroup, TunnelGroup};
+use zzclawterm_core::{ProxyGroup, TunnelGroup};
 
 use crate::models::NetworkTab;
 

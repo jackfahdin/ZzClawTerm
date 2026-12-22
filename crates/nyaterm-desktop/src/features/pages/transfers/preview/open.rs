@@ -12,9 +12,9 @@ use crate::models::{
     TransferJobResult, TransferJobState, TransferJobStatus, TransferPreviewState,
 };
 use gpui::{Context, Window};
-use nyaterm_core::{PreviewCategory, classify_preview, preview_within_limit};
-use nyaterm_files::remote_file::RemoteTextGeneration;
-use nyaterm_files::sftp::{RemoteFilePath, SftpFileEntry};
+use zzclawterm_core::{PreviewCategory, classify_preview, preview_within_limit};
+use zzclawterm_files::remote_file::RemoteTextGeneration;
+use zzclawterm_files::sftp::{RemoteFilePath, SftpFileEntry};
 use rust_i18n::t;
 
 impl NyaTermApp {
@@ -237,7 +237,7 @@ impl NyaTermApp {
             mtp_object: None,
             name: tab.name,
             path: tab.remote_path,
-            file_type: nyaterm_files::sftp::SftpFileType::File,
+            file_type: zzclawterm_files::sftp::SftpFileType::File,
             size: tab.size,
             permissions: None,
             owner: String::new(),
@@ -407,14 +407,14 @@ impl NyaTermApp {
 /// length is not known until read). Failures return an error card rather than
 /// propagating, so the tab always resolves.
 fn load_preview_content(
-    service: &nyaterm_files::file_browser::FileBrowserService,
+    service: &zzclawterm_files::file_browser::FileBrowserService,
     remote_file_path: &RemoteFilePath,
     category: PreviewCategory,
     max_bytes: u64,
-    selection: nyaterm_core::file_encoding::FileReadEncoding,
+    selection: zzclawterm_core::file_encoding::FileReadEncoding,
 ) -> (
     PreviewContent,
-    Option<nyaterm_core::file_encoding::FileTextFormat>,
+    Option<zzclawterm_core::file_encoding::FileTextFormat>,
 ) {
     let result = if category.is_binary() {
         service

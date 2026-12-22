@@ -160,7 +160,7 @@ impl NyaTermApp {
 #[cfg(test)]
 mod tests {
     use gpui::{AppContext as _, TestAppContext};
-    use nyaterm_ui::NyaDialogWindowExt as _;
+    use zzclawterm_ui::NyaDialogWindowExt as _;
 
     use crate::features::test_support::app_with_visible_local_session;
     use crate::models::{NavItem, WorkspaceTabId};
@@ -168,7 +168,7 @@ mod tests {
 
     #[test]
     fn opening_settings_adds_a_tab_and_leaves_the_session_running() {
-        let dir = TestConfigDir::new("nyaterm-settings-tab-open");
+        let dir = TestConfigDir::new("zzclawterm-settings-tab-open");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "local");
@@ -211,7 +211,7 @@ mod tests {
 
     #[test]
     fn settings_tab_renders_in_the_workspace_strip_and_switches_back() {
-        let dir = TestConfigDir::new("nyaterm-settings-tab-render");
+        let dir = TestConfigDir::new("zzclawterm-settings-tab-render");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "local");
@@ -222,7 +222,7 @@ mod tests {
         });
         let host_app = app.clone();
         let (_, vcx) = cx
-            .add_window_view(move |window, cx| nyaterm_ui::nya_root(host_app.clone(), window, cx));
+            .add_window_view(move |window, cx| zzclawterm_ui::nya_root(host_app.clone(), window, cx));
         let vcx: &mut gpui::VisualTestContext = vcx;
         let draw = |vcx: &mut gpui::VisualTestContext| {
             // Tab activation queues panel snapshots and scroll updates. Flush
@@ -307,12 +307,12 @@ mod tests {
 
     #[test]
     fn settings_tab_opens_next_to_the_current_tab_when_the_tree_is_new() {
-        use nyaterm_core::AiExecutionProfile;
-        use nyaterm_transport::LocalSessionConfig;
+        use zzclawterm_core::AiExecutionProfile;
+        use zzclawterm_transport::LocalSessionConfig;
 
         use crate::models::{SessionLaunchConfig, SessionRuntimeMetadata};
 
-        let dir = TestConfigDir::new("nyaterm-settings-tab-order");
+        let dir = TestConfigDir::new("zzclawterm-settings-tab-order");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "local");
@@ -355,7 +355,7 @@ mod tests {
     fn theme_only_draft_gates_quit_and_closes_through_the_theme_prompt() {
         use crate::features::settings::theme_designer::ThemeIntent;
 
-        let dir = TestConfigDir::new("nyaterm-settings-tab-theme-only");
+        let dir = TestConfigDir::new("zzclawterm-settings-tab-theme-only");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "local");
@@ -373,7 +373,7 @@ mod tests {
         });
         let host_app = app.clone();
         let (_, vcx) = cx
-            .add_window_view(move |window, cx| nyaterm_ui::nya_root(host_app.clone(), window, cx));
+            .add_window_view(move |window, cx| zzclawterm_ui::nya_root(host_app.clone(), window, cx));
         let vcx: &mut gpui::VisualTestContext = vcx;
         vcx.update(|window, cx| {
             app.update(cx, |app, cx| {
@@ -399,7 +399,7 @@ mod tests {
 
     #[test]
     fn dirty_tab_close_opens_the_confirmation_from_the_rendered_strip() {
-        let dir = TestConfigDir::new("nyaterm-settings-tab-strip-close");
+        let dir = TestConfigDir::new("zzclawterm-settings-tab-strip-close");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "local");
@@ -412,7 +412,7 @@ mod tests {
         });
         let host_app = app.clone();
         let (_, vcx) = cx
-            .add_window_view(move |window, cx| nyaterm_ui::nya_root(host_app.clone(), window, cx));
+            .add_window_view(move |window, cx| zzclawterm_ui::nya_root(host_app.clone(), window, cx));
         let vcx: &mut gpui::VisualTestContext = vcx;
         let draw = |vcx: &mut gpui::VisualTestContext| {
             vcx.run_until_parked();
@@ -447,7 +447,7 @@ mod tests {
 
     #[test]
     fn dirty_settings_tab_close_asks_before_discarding() {
-        let dir = TestConfigDir::new("nyaterm-settings-tab-close");
+        let dir = TestConfigDir::new("zzclawterm-settings-tab-close");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "local");
@@ -455,7 +455,7 @@ mod tests {
         cx.update_entity(&app, |app, cx| app.sync_component_theme(cx));
         let host_app = app.clone();
         let (_, vcx) = cx
-            .add_window_view(move |window, cx| nyaterm_ui::nya_root(host_app.clone(), window, cx));
+            .add_window_view(move |window, cx| zzclawterm_ui::nya_root(host_app.clone(), window, cx));
         let vcx: &mut gpui::VisualTestContext = vcx;
 
         vcx.update(|window, cx| {

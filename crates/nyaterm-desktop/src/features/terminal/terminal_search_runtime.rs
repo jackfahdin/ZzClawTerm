@@ -9,7 +9,7 @@ use crate::models::{
 use crate::terminal::TerminalBufferMatch;
 use futures::StreamExt as _;
 use gpui::{Context, KeyDownEvent, Window};
-use nyaterm_terminal::search::TerminalSearchSelection;
+use zzclawterm_terminal::search::TerminalSearchSelection;
 use rust_i18n::t;
 use std::hash::{Hash, Hasher};
 use std::ops::Range;
@@ -669,7 +669,7 @@ impl NyaTermApp {
                 let last_error = status.last_error.clone();
                 self.recording.apply_status(status);
                 match state {
-                    nyaterm_recording::recording::RecordingStatusState::Degraded
+                    zzclawterm_recording::recording::RecordingStatusState::Degraded
                         if previous_state != Some(state) =>
                     {
                         self.shell.set_status(format!(
@@ -678,7 +678,7 @@ impl NyaTermApp {
                             last_error.unwrap_or_else(|| t!("recording.degraded").to_string())
                         ));
                     }
-                    nyaterm_recording::recording::RecordingStatusState::Failed
+                    zzclawterm_recording::recording::RecordingStatusState::Failed
                         if previous_state != Some(state) =>
                     {
                         self.shell.set_status(format!(
@@ -687,11 +687,11 @@ impl NyaTermApp {
                             last_error.unwrap_or_else(|| t!("recording.failed").to_string())
                         ));
                     }
-                    nyaterm_recording::recording::RecordingStatusState::Starting
-                    | nyaterm_recording::recording::RecordingStatusState::Recording
-                    | nyaterm_recording::recording::RecordingStatusState::Stopping
-                    | nyaterm_recording::recording::RecordingStatusState::Degraded
-                    | nyaterm_recording::recording::RecordingStatusState::Failed => {}
+                    zzclawterm_recording::recording::RecordingStatusState::Starting
+                    | zzclawterm_recording::recording::RecordingStatusState::Recording
+                    | zzclawterm_recording::recording::RecordingStatusState::Stopping
+                    | zzclawterm_recording::recording::RecordingStatusState::Degraded
+                    | zzclawterm_recording::recording::RecordingStatusState::Failed => {}
                 }
                 true
             }
@@ -886,14 +886,14 @@ mod tests {
                 })
             }
         }
-        let root = nyaterm_core::test_support::TestTempDir::new("nyaterm-terminal-find-focus");
+        let root = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-terminal-find-focus");
         let mut cx = gpui::TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
-        cx.update(nyaterm_ui::init_components);
+        cx.update(zzclawterm_ui::init_components);
         let app = app_with_visible_local_session(&mut cx, root.path(), "s1");
         let (_, window) = cx.add_window_view(|window, cx| {
             let content = cx.new(|_| FindWindow(app.clone()));
-            nyaterm_ui::nya_root(content, window, cx)
+            zzclawterm_ui::nya_root(content, window, cx)
         });
         window.update(|window, cx| {
             app.update(cx, |app, cx| {
@@ -1133,9 +1133,9 @@ mod tests {
 
     #[test]
     fn selected_address_pipeline_builds_two_backgrounds_and_two_markers() {
-        use nyaterm_terminal::{TerminalSearchDirection, TerminalSearchQuery};
+        use zzclawterm_terminal::{TerminalSearchDirection, TerminalSearchQuery};
 
-        let mut screen = nyaterm_terminal::TerminalScreen::new(40, 3);
+        let mut screen = zzclawterm_terminal::TerminalScreen::new(40, 3);
         screen.advance(b"IPv4 address for br0\r\nIPv6 address for br0\r\nIPv6 address for br1");
         let snapshot = screen.viewport_snapshot(0);
         let (absolute_start, _) = terminal_snapshot_absolute_range(&snapshot);

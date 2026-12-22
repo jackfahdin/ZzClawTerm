@@ -1,7 +1,7 @@
 //! Lossless, non-PTY sudo channels. Authentication never shares stdin with a protocol.
 use crate::ssh_channel::SshChannelConnection;
 use crate::{SshMultiplexHandle, SshSessionConfig};
-use nyaterm_core::SecretString;
+use zzclawterm_core::SecretString;
 use russh::{Channel, ChannelMsg, client};
 use std::io;
 use std::pin::Pin;
@@ -172,8 +172,8 @@ pub async fn open_sudo_exec(
         return Err(SudoError::InvalidPassword);
     }
     let nonce = uuid::Uuid::new_v4().simple().to_string();
-    let prompt = format!("nyaterm-sudo-password-{nonce}:");
-    let ready = format!("nyaterm-sudo-ready-{nonce}:");
+    let prompt = format!("zzclawterm-sudo-password-{nonce}:");
+    let ready = format!("zzclawterm-sudo-ready-{nonce}:");
     let open = async {
         let owner = SshChannelConnection::connect(config, Some(multiplex))
             .await

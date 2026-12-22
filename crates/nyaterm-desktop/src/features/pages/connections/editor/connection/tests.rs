@@ -5,7 +5,7 @@ use gpui::{
     Render, RenderImage, ScrollDelta, ScrollEvent, Styled as _, TestAppContext, VisualTestContext,
     div, point, px,
 };
-use nyaterm_core::{AppRuntime, Group, RuntimeMode, models::sessions::ConnectionCustomIcon};
+use zzclawterm_core::{AppRuntime, Group, RuntimeMode, models::sessions::ConnectionCustomIcon};
 
 use super::groups::{connection_editor_group_menu_options, ordered_connection_groups};
 use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
@@ -38,7 +38,7 @@ impl Render for AlgorithmListHost {
     ) -> impl IntoElement {
         let tab = self.tab;
         let list = self.app.update(cx, |app, cx| {
-            let supported = nyaterm_transport::supported_ssh_algorithms();
+            let supported = zzclawterm_transport::supported_ssh_algorithms();
             let (options, selected) = match tab {
                 crate::models::ConnectionEditorSshAlgorithmTab::KeyExchange => {
                     (&supported.kex, &supported.compatible.kex)
@@ -146,7 +146,7 @@ fn draw_editor(app: &Entity<NyaTermApp>, vcx: &mut VisualTestContext) {
 fn connection_type_layout_clicks_reordered_tabs_and_keeps_narrow_selection(
     cx: &mut TestAppContext,
 ) {
-    let test_dir = TestConfigDir::new("nyaterm-connection-type-layout-view");
+    let test_dir = TestConfigDir::new("zzclawterm-connection-type-layout-view");
     let (app, vcx) = hosted_editor(cx, test_dir.path(), 900., 680., 12.);
     vcx.update(|_, cx| {
         app.update(cx, |app, cx| {
@@ -186,7 +186,7 @@ fn connection_type_layout_clicks_reordered_tabs_and_keeps_narrow_selection(
 #[gpui::test]
 fn telnet_network_page_and_select_focus_work_in_raw_tcp_mode(cx: &mut TestAppContext) {
     use crate::models::ConnectionEditorSection;
-    let test_dir = TestConfigDir::new("nyaterm-telnet-network-editor");
+    let test_dir = TestConfigDir::new("zzclawterm-telnet-network-editor");
     let (app, vcx) = hosted_editor(cx, test_dir.path(), 640., 900., 12.);
     for raw in [false, true] {
         vcx.update(|_, cx| {
@@ -222,7 +222,7 @@ fn mstsc_editor_hides_unused_controls_and_restores_them_when_switching_back(
     cx: &mut TestAppContext,
 ) {
     use crate::models::ConnectionEditorSection;
-    let test_dir = TestConfigDir::new("nyaterm-mstsc-editor-layout");
+    let test_dir = TestConfigDir::new("zzclawterm-mstsc-editor-layout");
     let (app, vcx) = hosted_editor(cx, test_dir.path(), 900., 680., 12.);
     vcx.update(|_, cx| {
         app.update(cx, |app, cx| {
@@ -284,7 +284,7 @@ fn ssh_algorithm_lists_keep_rows_full_height_and_scroll_inside_the_viewport() {
         ConnectionEditorSshAlgorithmTab::Macs,
         ConnectionEditorSshAlgorithmTab::HostKeys,
     ] {
-        let test_dir = TestConfigDir::new("nyaterm-ssh-algorithm-list-scroll");
+        let test_dir = TestConfigDir::new("zzclawterm-ssh-algorithm-list-scroll");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = test_app(&mut cx, test_dir.path());
@@ -437,12 +437,12 @@ fn editor(group_id: Option<&str>, pending_group_name: Option<&str>) -> Connectio
         password_source: ConnectionEditorPasswordSource::Ask,
         password_id: None,
         account_id: None,
-        username_source: nyaterm_core::ConnectionUsernameSource::Connection,
+        username_source: zzclawterm_core::ConnectionUsernameSource::Connection,
         password_source_touched: false,
         password_source_demoted: false,
         password_edit: crate::models::ConnectionPasswordEdit::Replace,
         field_errors: Default::default(),
-        password: nyaterm_core::SecretString::default(),
+        password: zzclawterm_core::SecretString::default(),
         existing_password: None,
         existing_password_locked: false,
         key_id: None,
@@ -501,7 +501,7 @@ fn editor(group_id: Option<&str>, pending_group_name: Option<&str>) -> Connectio
         telnet_auto_login_enabled: true,
         telnet_auto_login_send_wake_enter: true,
         telnet_keep_alive_interval_secs:
-            nyaterm_core::models::connection::DEFAULT_TELNET_KEEP_ALIVE_INTERVAL_SECS.to_string(),
+            zzclawterm_core::models::connection::DEFAULT_TELNET_KEEP_ALIVE_INTERVAL_SECS.to_string(),
         telnet_auto_login_timeout_ms: "60000".to_string(),
         telnet_auto_login_username_prompt_regex: String::new(),
         telnet_auto_login_password_prompt_regex: String::new(),
@@ -619,7 +619,7 @@ fn saved_connection_password_supports_typing_paste_clear_and_locked_delete(
     cx: &mut TestAppContext,
 ) {
     use crate::models::ConnectionPasswordEdit;
-    let test_dir = TestConfigDir::new("nyaterm-single-password-input");
+    let test_dir = TestConfigDir::new("zzclawterm-single-password-input");
     let (app, vcx) = hosted_editor(cx, test_dir.path(), 640., 900., 12.);
     vcx.update(|_, cx| {
         app.update(cx, |app, cx| {
@@ -753,7 +753,7 @@ fn saved_connection_password_supports_typing_paste_clear_and_locked_delete(
 fn draft_password_eye_does_not_unlock_stored_secrets(cx: &mut TestAppContext) {
     use crate::models::ConnectionPasswordEdit;
 
-    let test_dir = TestConfigDir::new("nyaterm-draft-password-eye");
+    let test_dir = TestConfigDir::new("zzclawterm-draft-password-eye");
     let (app, vcx) = hosted_editor(cx, test_dir.path(), 640., 900., 12.);
     for kind in [
         ConnectionKindTab::Ssh,
@@ -821,7 +821,7 @@ fn password_eye_unlock_failure_cancel_and_success_preserve_the_saved_password(
     cx: &mut TestAppContext,
 ) {
     use crate::models::ConnectionPasswordEdit;
-    let test_dir = TestConfigDir::new("nyaterm-password-eye-unlock");
+    let test_dir = TestConfigDir::new("zzclawterm-password-eye-unlock");
     let app = test_app(cx, test_dir.path());
     app.update(cx, |app, cx| {
         app.sync_component_theme(cx);
@@ -846,7 +846,7 @@ fn password_eye_unlock_failure_cancel_and_success_preserve_the_saved_password(
             font_size: 12.,
             native_window: false,
         });
-        nyaterm_ui::nya_root(content, window, cx)
+        zzclawterm_ui::nya_root(content, window, cx)
     });
     let vcx: &mut VisualTestContext = vcx;
     draw_editor(&app, vcx);
@@ -938,7 +938,7 @@ fn account_password_input_rejects_typing_and_paste_and_unlink_restores_editing(
     cx: &mut TestAppContext,
 ) {
     use crate::models::{ConnectionEditorSelect, ConnectionPasswordEdit};
-    let test_dir = TestConfigDir::new("nyaterm-account-readonly-password");
+    let test_dir = TestConfigDir::new("zzclawterm-account-readonly-password");
     let (app, vcx) = hosted_editor(cx, test_dir.path(), 640., 900., 12.);
     for kind in [
         ConnectionKindTab::Ssh,
@@ -1024,7 +1024,7 @@ fn post_login_editor_preserves_edits_across_navigation_and_saves_only_with_short
     use crate::features::connections::ConnectionEditorToggle;
     use crate::models::ConnectionEditorSection;
 
-    let test_dir = TestConfigDir::new("nyaterm-post-login-editor");
+    let test_dir = TestConfigDir::new("zzclawterm-post-login-editor");
     let (app, vcx) = hosted_editor(cx, test_dir.path(), 640., 720., 12.);
     vcx.update(|_, cx| {
         app.update(cx, |app, cx| {
@@ -1109,7 +1109,7 @@ fn post_login_editor_preserves_edits_across_navigation_and_saves_only_with_short
 
 #[gpui::test]
 fn connection_editor_enter_creates_inline_tags_and_keeps_input_focus(cx: &mut TestAppContext) {
-    let test_dir = TestConfigDir::new("nyaterm-connection-inline-tags");
+    let test_dir = TestConfigDir::new("zzclawterm-connection-inline-tags");
     let (app, vcx) = hosted_editor(cx, test_dir.path(), 640., 720., 12.);
 
     for id in [None, Some("saved-local")] {
@@ -1171,7 +1171,7 @@ fn connection_editor_enter_creates_inline_tags_and_keeps_input_focus(cx: &mut Te
 
 #[gpui::test]
 fn serial_custom_baud_accepts_pointer_focus_and_keyboard_edits(cx: &mut TestAppContext) {
-    let test_dir = TestConfigDir::new("nyaterm-serial-custom-baud-input");
+    let test_dir = TestConfigDir::new("zzclawterm-serial-custom-baud-input");
     let (app, vcx) = hosted_editor(cx, test_dir.path(), 640., 720., 12.);
 
     for (id, seed, defaults_mode) in [
@@ -1279,7 +1279,7 @@ fn serial_custom_baud_accepts_pointer_focus_and_keyboard_edits(cx: &mut TestAppC
 fn connection_editor_icon_picker_matches_protocol_defaults_and_explicit_icons(
     cx: &mut TestAppContext,
 ) {
-    let test_dir = TestConfigDir::new("nyaterm-connection-icon-picker-selection");
+    let test_dir = TestConfigDir::new("zzclawterm-connection-icon-picker-selection");
     let (app, vcx) = hosted_editor(cx, test_dir.path(), 640., 720., 12.);
     for (kind, key, selector) in [
         (
@@ -1389,7 +1389,7 @@ fn connection_editor_icon_picker_matches_protocol_defaults_and_explicit_icons(
 fn connection_editor_icon_picker_scrolls_custom_icons_without_moving_actions(
     cx: &mut TestAppContext,
 ) {
-    let test_dir = TestConfigDir::new("nyaterm-connection-icon-picker-scroll");
+    let test_dir = TestConfigDir::new("zzclawterm-connection-icon-picker-scroll");
     let (app, vcx) = hosted_editor(cx, test_dir.path(), 640., 720., 12.);
     vcx.update(|_, cx| {
         app.update(cx, |app, cx| {
@@ -1513,7 +1513,7 @@ fn connection_editor_icon_picker_scrolls_custom_icons_without_moving_actions(
 
 #[gpui::test]
 fn vnc_credential_manager_blocks_editor_clicks_and_closes(cx: &mut TestAppContext) {
-    let test_dir = TestConfigDir::new("nyaterm-vnc-credential-overlay");
+    let test_dir = TestConfigDir::new("zzclawterm-vnc-credential-overlay");
     let (app, vcx) = hosted_editor(cx, test_dir.path(), 640., 720., 12.);
     vcx.update(|_, cx| {
         app.update(cx, |app, cx| {
@@ -1567,11 +1567,11 @@ fn vnc_credential_manager_blocks_editor_clicks_and_closes(cx: &mut TestAppContex
 #[gpui::test]
 fn account_dropdown_escape_closes_the_menu_before_the_connection_editor(cx: &mut TestAppContext) {
     use crate::models::ConnectionEditorSelect;
-    let test_dir = TestConfigDir::new("nyaterm-account-dropdown-escape");
+    let test_dir = TestConfigDir::new("zzclawterm-account-dropdown-escape");
     let (app, vcx) = hosted_editor(cx, test_dir.path(), 640., 720., 12.);
     vcx.update(|_, cx| {
         app.update(cx, |app, cx| {
-            let account = nyaterm_core::SavedPassword {
+            let account = zzclawterm_core::SavedPassword {
                 id: "identity".into(),
                 name: "Identity".into(),
                 username: "root".into(),
@@ -1616,7 +1616,7 @@ fn account_dropdown_escape_closes_the_menu_before_the_connection_editor(cx: &mut
 
 #[gpui::test]
 fn ftp_passive_mode_select_routes_to_the_editor_draft(cx: &mut TestAppContext) {
-    let test_dir = TestConfigDir::new("nyaterm-ftp-passive-select");
+    let test_dir = TestConfigDir::new("zzclawterm-ftp-passive-select");
     let (app, vcx) = hosted_editor(cx, test_dir.path(), 640., 720., 12.);
     vcx.update(|_, cx| {
         app.update(cx, |app, cx| {
@@ -1635,7 +1635,7 @@ fn ftp_passive_mode_select_routes_to_the_editor_draft(cx: &mut TestAppContext) {
 
 #[gpui::test]
 fn browser_editor_shows_the_address_and_routes_the_open_mode(cx: &mut TestAppContext) {
-    let test_dir = TestConfigDir::new("nyaterm-browser-editor");
+    let test_dir = TestConfigDir::new("zzclawterm-browser-editor");
     let (app, vcx) = hosted_editor(cx, test_dir.path(), 640., 720., 12.);
     vcx.update(|_, cx| {
         app.update(cx, |app, cx| {
@@ -1647,7 +1647,7 @@ fn browser_editor_shows_the_address_and_routes_the_open_mode(cx: &mut TestAppCon
             );
             app.on_select_changed(
                 "connection-editor-browser-open-mode",
-                Some(nyaterm_core::browser::BrowserOpenMode::STORED_EXTERNAL),
+                Some(zzclawterm_core::browser::BrowserOpenMode::STORED_EXTERNAL),
                 cx,
             );
         })
@@ -1682,7 +1682,7 @@ fn browser_editor_shows_the_address_and_routes_the_open_mode(cx: &mut TestAppCon
 
 #[gpui::test]
 fn vnc_no_authentication_hides_password_controls_without_losing_the_draft(cx: &mut TestAppContext) {
-    let test_dir = TestConfigDir::new("nyaterm-vnc-auth-draft");
+    let test_dir = TestConfigDir::new("zzclawterm-vnc-auth-draft");
     let (app, vcx) = hosted_editor(cx, test_dir.path(), 640., 720., 12.);
     vcx.update(|_, cx| {
         app.update(cx, |app, cx| {
@@ -1727,8 +1727,8 @@ fn account_dialog_returns_to_the_same_connection_and_preserves_its_drafts() {
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     use crate::models::ConnectionEditorSelect;
-    use nyaterm_core::models::credentials::PasswordUpdate;
-    let test_dir = TestConfigDir::new("nyaterm-account-dialog-return");
+    use zzclawterm_core::models::credentials::PasswordUpdate;
+    let test_dir = TestConfigDir::new("zzclawterm-account-dialog-return");
     let app = test_app(&mut cx, test_dir.path());
     cx.update_entity(&app, |app, cx| {
         app.sync_component_theme(cx);
@@ -1748,7 +1748,7 @@ fn account_dialog_returns_to_the_same_connection_and_preserves_its_drafts() {
             font_size: 12.,
             native_window: false,
         });
-        nyaterm_ui::nya_root(content, window, cx)
+        zzclawterm_ui::nya_root(content, window, cx)
     });
     let vcx: &mut VisualTestContext = vcx;
     draw_editor(&app, vcx);
@@ -1864,7 +1864,7 @@ fn username_ime_composition_survives_editor_renders_and_replaces_the_selection(
 ) {
     use gpui::EntityInputHandler as _;
 
-    let test_dir = TestConfigDir::new("nyaterm-username-ime-composition");
+    let test_dir = TestConfigDir::new("zzclawterm-username-ime-composition");
     let app = test_app(cx, test_dir.path());
     cx.update_entity(&app, |app, cx| {
         app.sync_component_theme(cx);
@@ -1883,7 +1883,7 @@ fn username_ime_composition_survives_editor_renders_and_replaces_the_selection(
             font_size: 12.,
             native_window: false,
         });
-        nyaterm_ui::nya_root(content, window, cx)
+        zzclawterm_ui::nya_root(content, window, cx)
     });
     let vcx: &mut VisualTestContext = vcx;
     draw_editor(&app, vcx);
@@ -1944,7 +1944,7 @@ fn username_ime_composition_survives_editor_renders_and_replaces_the_selection(
 fn password_ime_composition_survives_editor_renders(cx: &mut TestAppContext) {
     use gpui::EntityInputHandler as _;
 
-    let test_dir = TestConfigDir::new("nyaterm-password-ime-composition");
+    let test_dir = TestConfigDir::new("zzclawterm-password-ime-composition");
     let app = test_app(cx, test_dir.path());
     cx.update_entity(&app, |app, cx| {
         app.sync_component_theme(cx);
@@ -1963,7 +1963,7 @@ fn password_ime_composition_survives_editor_renders(cx: &mut TestAppContext) {
             font_size: 12.,
             native_window: false,
         });
-        nyaterm_ui::nya_root(content, window, cx)
+        zzclawterm_ui::nya_root(content, window, cx)
     });
     let vcx: &mut VisualTestContext = vcx;
     draw_editor(&app, vcx);
@@ -2017,11 +2017,11 @@ fn password_ime_composition_survives_editor_renders(cx: &mut TestAppContext) {
 fn ending_account_follow_restores_the_connection_username(cx: &mut TestAppContext) {
     use crate::models::ConnectionEditorSelect;
 
-    let test_dir = TestConfigDir::new("nyaterm-account-username-restore");
+    let test_dir = TestConfigDir::new("zzclawterm-account-username-restore");
     let app = test_app(cx, test_dir.path());
     cx.update_entity(&app, |app, cx| {
         app.sync_component_theme(cx);
-        let with_username = nyaterm_core::SavedPassword {
+        let with_username = zzclawterm_core::SavedPassword {
             id: "with-user".into(),
             name: "With user".into(),
             username: "deploy".into(),
@@ -2029,7 +2029,7 @@ fn ending_account_follow_restores_the_connection_username(cx: &mut TestAppContex
             has_password: false,
             sort_order: 0,
         };
-        let without_username = nyaterm_core::SavedPassword {
+        let without_username = zzclawterm_core::SavedPassword {
             id: "without-user".into(),
             name: "Password only".into(),
             username: String::new(),
@@ -2058,7 +2058,7 @@ fn ending_account_follow_restores_the_connection_username(cx: &mut TestAppContex
             font_size: 12.,
             native_window: false,
         });
-        nyaterm_ui::nya_root(content, window, cx)
+        zzclawterm_ui::nya_root(content, window, cx)
     });
     let vcx: &mut VisualTestContext = vcx;
     draw_editor(&app, vcx);
@@ -2111,7 +2111,7 @@ fn ending_account_follow_restores_the_connection_username(cx: &mut TestAppContex
 fn draft_sync_preserves_an_uncommitted_ime_preedit(cx: &mut TestAppContext) {
     use gpui::EntityInputHandler as _;
 
-    let test_dir = TestConfigDir::new("nyaterm-draft-sync-ime");
+    let test_dir = TestConfigDir::new("zzclawterm-draft-sync-ime");
     let (app, vcx) = hosted_editor(cx, test_dir.path(), 900., 720., 12.);
     let field = vcx.update(|_, cx| {
         app.read(cx).connection_state.editor_fields()[&ConnectionEditorField::Host].clone()
@@ -2165,7 +2165,7 @@ fn draft_sync_preserves_an_uncommitted_ime_preedit(cx: &mut TestAppContext) {
 fn draft_sync_reconciles_a_skipped_value_on_blur(cx: &mut TestAppContext) {
     use gpui::EntityInputHandler as _;
 
-    let test_dir = TestConfigDir::new("nyaterm-draft-sync-blur");
+    let test_dir = TestConfigDir::new("zzclawterm-draft-sync-blur");
     let (app, vcx) = hosted_editor(cx, test_dir.path(), 900., 720., 12.);
     let host = vcx.update(|_, cx| {
         app.read(cx).connection_state.editor_fields()[&ConnectionEditorField::Host].clone()
@@ -2213,7 +2213,7 @@ fn draft_sync_reconciles_a_skipped_value_on_blur(cx: &mut TestAppContext) {
 
 #[gpui::test]
 fn draft_sync_applies_a_deferred_value_on_blur(cx: &mut TestAppContext) {
-    let test_dir = TestConfigDir::new("nyaterm-draft-sync-deferred");
+    let test_dir = TestConfigDir::new("zzclawterm-draft-sync-deferred");
     let (app, vcx) = hosted_editor(cx, test_dir.path(), 900., 720., 12.);
     let host = vcx.update(|_, cx| {
         app.read(cx).connection_state.editor_fields()[&ConnectionEditorField::Host].clone()
@@ -2254,7 +2254,7 @@ fn draft_sync_applies_a_deferred_value_on_blur(cx: &mut TestAppContext) {
 
 #[gpui::test]
 fn draft_sync_clears_a_reverted_pending_value(cx: &mut TestAppContext) {
-    let test_dir = TestConfigDir::new("nyaterm-draft-sync-revert");
+    let test_dir = TestConfigDir::new("zzclawterm-draft-sync-revert");
     let (app, vcx) = hosted_editor(cx, test_dir.path(), 900., 720., 12.);
     let host = vcx.update(|_, cx| {
         app.read(cx).connection_state.editor_fields()[&ConnectionEditorField::Host].clone()
@@ -2294,7 +2294,7 @@ fn draft_sync_clears_a_reverted_pending_value(cx: &mut TestAppContext) {
 fn draft_sync_applies_a_value_hidden_behind_an_equal_preedit(cx: &mut TestAppContext) {
     use gpui::EntityInputHandler as _;
 
-    let test_dir = TestConfigDir::new("nyaterm-draft-sync-equal-preedit");
+    let test_dir = TestConfigDir::new("zzclawterm-draft-sync-equal-preedit");
     let (app, vcx) = hosted_editor(cx, test_dir.path(), 900., 720., 12.);
     let host = vcx.update(|_, cx| {
         app.read(cx).connection_state.editor_fields()[&ConnectionEditorField::Host].clone()
@@ -2367,7 +2367,7 @@ fn connection_editor_categories_fit_wide_and_compact_viewports() {
             (759., 680., 12.),
             (420., 480., 24.),
         ] {
-            let test_dir = TestConfigDir::new("nyaterm-connection-editor-layout");
+            let test_dir = TestConfigDir::new("zzclawterm-connection-editor-layout");
             let mut cx = TestAppContext::single();
             let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
             let (app, vcx) = hosted_editor(&mut cx, test_dir.path(), width, height, font_size);
@@ -2401,10 +2401,10 @@ fn connection_editor_categories_fit_wide_and_compact_viewports() {
                             .agent_forwarding_config
                             .sources
                             .external_agent_endpoints = vec![
-                            nyaterm_core::SshAgentEndpoint::Environment {
+                            zzclawterm_core::SshAgentEndpoint::Environment {
                                 variable: "SSH_AUTH_SOCK".into(),
                             },
-                            nyaterm_core::SshAgentEndpoint::UnixSocket {
+                            zzclawterm_core::SshAgentEndpoint::UnixSocket {
                                 path: "/tmp/agent.sock".into(),
                             },
                         ];
@@ -2503,7 +2503,7 @@ fn connection_editor_test_button_probes_a_telnet_draft_without_saving(cx: &mut T
     cx.executor().allow_parking();
     let listener = std::net::TcpListener::bind(("127.0.0.1", 0)).expect("listener");
     let port = listener.local_addr().expect("listener address").port();
-    let test_dir = TestConfigDir::new("nyaterm-connection-editor-test-button");
+    let test_dir = TestConfigDir::new("zzclawterm-connection-editor-test-button");
     let (app, vcx) = hosted_editor(cx, test_dir.path(), 900., 680., 12.);
     let _ = &listener;
 
@@ -2553,7 +2553,7 @@ fn connection_editor_test_button_probes_a_telnet_draft_without_saving(cx: &mut T
 
 #[gpui::test]
 fn category_navigation_keeps_the_hand_cursor_across_each_button(cx: &mut TestAppContext) {
-    let test_dir = TestConfigDir::new("nyaterm-editor-navigation-cursor");
+    let test_dir = TestConfigDir::new("zzclawterm-editor-navigation-cursor");
     let (app, vcx) = hosted_editor(cx, test_dir.path(), 900., 680., 12.);
     let nav = vcx.debug_bounds("connection-editor-navigation").unwrap();
     // Move from the label into the empty part of the selected and next rows.
@@ -2583,7 +2583,7 @@ fn category_navigation_keeps_the_hand_cursor_across_each_button(cx: &mut TestApp
 #[gpui::test]
 fn category_navigation_preserves_input_entities_and_keyboard_focus(cx: &mut TestAppContext) {
     use crate::models::ConnectionEditorSection;
-    let test_dir = TestConfigDir::new("nyaterm-editor-navigation-entities");
+    let test_dir = TestConfigDir::new("zzclawterm-editor-navigation-entities");
     let (app, vcx) = hosted_editor(cx, test_dir.path(), 900., 680., 12.);
     let original = vcx.update(|_, cx| {
         app.read(cx).connection_state.editor_fields()[&ConnectionEditorField::Name].clone()
@@ -2654,7 +2654,7 @@ fn category_navigation_preserves_input_entities_and_keyboard_focus(cx: &mut Test
 #[gpui::test]
 fn save_reveals_focuses_and_scrolls_to_an_invalid_hidden_field(cx: &mut TestAppContext) {
     use crate::models::ConnectionEditorSection;
-    let test_dir = TestConfigDir::new("nyaterm-editor-validation-navigation");
+    let test_dir = TestConfigDir::new("zzclawterm-editor-validation-navigation");
     let (app, vcx) = hosted_editor(cx, test_dir.path(), 420., 480., 24.);
     vcx.update(|window, cx| {
         app.update(cx, |app, cx| {
@@ -2707,7 +2707,7 @@ fn save_reveals_focuses_and_scrolls_to_an_invalid_hidden_field(cx: &mut TestAppC
 #[gpui::test]
 fn save_returns_to_basic_and_scrolls_to_an_invalid_authentication_field(cx: &mut TestAppContext) {
     use crate::models::ConnectionEditorSection;
-    let test_dir = TestConfigDir::new("nyaterm-editor-auth-validation");
+    let test_dir = TestConfigDir::new("zzclawterm-editor-auth-validation");
     let (app, vcx) = hosted_editor(cx, test_dir.path(), 420., 480., 24.);
     vcx.update(|window, cx| {
         app.update(cx, |app, cx| {
@@ -2715,7 +2715,7 @@ fn save_returns_to_basic_and_scrolls_to_an_invalid_authentication_field(cx: &mut
             draft.host = "example.test".into();
             draft.username = "root".into();
             draft.auth_mode = "agent".into();
-            draft.agent_endpoint = nyaterm_core::SshAgentEndpoint::UnixSocket {
+            draft.agent_endpoint = zzclawterm_core::SshAgentEndpoint::UnixSocket {
                 path: String::new(),
             };
             app.connection_state.begin_editor(draft);
@@ -2751,7 +2751,7 @@ fn save_returns_to_basic_and_scrolls_to_an_invalid_authentication_field(cx: &mut
 
 #[gpui::test]
 fn agent_identity_picker_escape_preserves_the_connection_editor(cx: &mut TestAppContext) {
-    let test_dir = TestConfigDir::new("nyaterm-editor-agent-picker-escape");
+    let test_dir = TestConfigDir::new("zzclawterm-editor-agent-picker-escape");
     let (app, vcx) = hosted_editor(cx, test_dir.path(), 900., 680., 12.);
     vcx.update(|window, cx| {
         app.update(cx, |app, cx| {
@@ -2773,7 +2773,7 @@ fn agent_identity_picker_escape_preserves_the_connection_editor(cx: &mut TestApp
 #[gpui::test]
 fn invalid_hidden_baud_rate_opens_its_picker_and_focuses_the_custom_input(cx: &mut TestAppContext) {
     use crate::models::ConnectionEditorSection;
-    let test_dir = TestConfigDir::new("nyaterm-editor-baud-validation");
+    let test_dir = TestConfigDir::new("zzclawterm-editor-baud-validation");
     let (app, vcx) = hosted_editor(cx, test_dir.path(), 420., 480., 24.);
     vcx.update(|window, cx| {
         app.update(cx, |app, cx| {
@@ -2804,7 +2804,7 @@ fn invalid_hidden_baud_rate_opens_its_picker_and_focuses_the_custom_input(cx: &m
 #[gpui::test]
 fn android_editor_uses_responsive_numeric_port_and_preserves_screen_draft(cx: &mut TestAppContext) {
     use crate::models::ConnectionEditorSection;
-    let test_dir = TestConfigDir::new("nyaterm-android-editor-layout");
+    let test_dir = TestConfigDir::new("zzclawterm-android-editor-layout");
     let (app, vcx) = hosted_editor(cx, test_dir.path(), 900., 900., 12.);
     vcx.update(|_, cx| {
         app.update(cx, |app, cx| {
@@ -2874,7 +2874,7 @@ fn android_editor_uses_responsive_numeric_port_and_preserves_screen_draft(cx: &m
 
 #[gpui::test]
 fn android_numeric_fields_accept_integer_bounds_and_apply_their_steps(cx: &mut TestAppContext) {
-    let test_dir = TestConfigDir::new("nyaterm-android-numeric-input");
+    let test_dir = TestConfigDir::new("zzclawterm-android-numeric-input");
     let (app, vcx) = hosted_editor(cx, test_dir.path(), 900., 900., 12.);
     vcx.update(|_, cx| {
         app.update(cx, |app, cx| {
@@ -2943,7 +2943,7 @@ fn android_numeric_fields_accept_integer_bounds_and_apply_their_steps(cx: &mut T
 
 #[gpui::test]
 fn android_editor_stacks_host_and_numeric_port_in_narrow_windows(cx: &mut TestAppContext) {
-    let test_dir = TestConfigDir::new("nyaterm-android-editor-narrow");
+    let test_dir = TestConfigDir::new("zzclawterm-android-editor-narrow");
     let (app, vcx) = hosted_editor(cx, test_dir.path(), 620., 900., 12.);
     vcx.update(|_, cx| {
         app.update(cx, |app, cx| {
@@ -2964,7 +2964,7 @@ fn android_editor_stacks_host_and_numeric_port_in_narrow_windows(cx: &mut TestAp
 #[gpui::test]
 fn android_save_focuses_invalid_screen_setting_from_basic_page(cx: &mut TestAppContext) {
     use crate::models::ConnectionEditorSection;
-    let test_dir = TestConfigDir::new("nyaterm-android-validation-focus");
+    let test_dir = TestConfigDir::new("zzclawterm-android-validation-focus");
     let (app, vcx) = hosted_editor(cx, test_dir.path(), 900., 900., 12.);
     vcx.update(|window, cx| {
         app.update(cx, |app, cx| {
@@ -3001,7 +3001,7 @@ fn android_save_focuses_invalid_screen_setting_from_basic_page(cx: &mut TestAppC
 fn android_select_escape_closes_popup_before_editor(cx: &mut TestAppContext) {
     // Selecting Android starts discovery on the real blocking worker pool.
     cx.executor().allow_parking();
-    let test_dir = TestConfigDir::new("nyaterm-android-select-escape");
+    let test_dir = TestConfigDir::new("zzclawterm-android-select-escape");
     let (app, vcx) = hosted_editor(cx, test_dir.path(), 640., 720., 12.);
     vcx.update(|_, cx| {
         app.update(cx, |app, cx| {
@@ -3044,7 +3044,7 @@ fn android_select_escape_closes_popup_before_editor(cx: &mut TestAppContext) {
 /// behind as the default the connect dialog offers.
 #[gpui::test]
 fn the_baud_popover_defers_the_rate_without_losing_the_saved_one(cx: &mut TestAppContext) {
-    let test_dir = TestConfigDir::new("nyaterm-serial-baud-ask");
+    let test_dir = TestConfigDir::new("zzclawterm-serial-baud-ask");
     let (app, vcx) = hosted_editor(cx, test_dir.path(), 640., 720., 12.);
 
     vcx.update(|_, cx| {
@@ -3096,7 +3096,7 @@ fn login_identity_picker_keeps_policies_separate_and_discards_stale_previews(
 ) {
     use crate::models::ConnectionEditorSelect;
     use crate::models::connections::AgentIdentityPickerPurpose;
-    let test_dir = TestConfigDir::new("nyaterm-editor-login-identities");
+    let test_dir = TestConfigDir::new("zzclawterm-editor-login-identities");
     let (app, vcx) = hosted_editor(cx, test_dir.path(), 900., 680., 12.);
     vcx.update(|_, cx| {
         app.update(cx, |app, cx| {
@@ -3115,7 +3115,7 @@ fn login_identity_picker_keeps_policies_separate_and_discards_stale_previews(
             assert!(draft.agent_auth_policy.allows(&fingerprint));
             assert_eq!(
                 draft.agent_forwarding_config.policy,
-                nyaterm_core::SshAgentForwardingPolicy::default()
+                zzclawterm_core::SshAgentForwardingPolicy::default()
             );
             let (old, _) = state.begin_editor_agent_preview().unwrap();
             state.set_editor_agent_picker_purpose(AgentIdentityPickerPurpose::Forwarding);
@@ -3127,7 +3127,7 @@ fn login_identity_picker_keeps_policies_separate_and_discards_stale_previews(
             assert!(!draft.agent_auth_policy.allows(&fingerprint));
             assert_eq!(
                 draft.agent_forwarding_config.policy,
-                nyaterm_core::SshAgentForwardingPolicy::Allowlist {
+                zzclawterm_core::SshAgentForwardingPolicy::Allowlist {
                     fingerprints: vec![fingerprint.clone()]
                 }
             );
@@ -3168,7 +3168,7 @@ fn login_identity_picker_keeps_policies_separate_and_discards_stale_previews(
 
 #[gpui::test]
 fn et_editor_displays_distinct_ssh_and_et_endpoints(cx: &mut TestAppContext) {
-    let root = TestConfigDir::new("nyaterm-et-editor-endpoints");
+    let root = TestConfigDir::new("zzclawterm-et-editor-endpoints");
     let (app, vcx) = hosted_editor(cx, root.path(), 760., 1000., 12.);
     vcx.update(|_, cx| {
         app.update(cx, |app, cx| {
@@ -3221,7 +3221,7 @@ fn browser_editor_native_probe() {
 
     crate::preload_i18n().unwrap();
     let output = std::env::var("NYATERM_EDITOR_PROBE_OUTPUT").expect("probe output directory");
-    let root = TestConfigDir::new("nyaterm-browser-editor-probe");
+    let root = TestConfigDir::new("zzclawterm-browser-editor-probe");
     let path = root.path().to_path_buf();
     gpui_platform::application().run(move |cx: &mut gpui::App| {
         let runtime = AppRuntime::from_parts_for_test(
@@ -3245,7 +3245,7 @@ fn browser_editor_native_probe() {
             draft.browser_url = "https://esxi.lan:8443/ui".into();
             draft.username = "root".into();
             draft.browser_open_mode =
-                nyaterm_core::browser::BrowserOpenMode::STORED_EMBEDDED.to_string();
+                zzclawterm_core::browser::BrowserOpenMode::STORED_EMBEDDED.to_string();
             app.connection_state.begin_editor(draft);
             app.connection_state.build_editor_fields(cx);
         });
@@ -3275,7 +3275,7 @@ fn browser_editor_native_probe() {
                                 font_size: f32::from(font_size),
                                 native_window: true,
                             });
-                            cx.new(|cx| nyaterm_ui::nya_root(editor, window, cx))
+                            cx.new(|cx| zzclawterm_ui::nya_root(editor, window, cx))
                         },
                     )
                     .unwrap()

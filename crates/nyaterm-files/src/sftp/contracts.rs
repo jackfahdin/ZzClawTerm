@@ -26,7 +26,7 @@ pub struct SftpFileEntry {
     pub group: String,
     pub modified_at: Option<u32>,
     pub raw_path_token: Option<String>,
-    pub mtp_object: Option<Arc<nyaterm_core::models::android::mtp::MtpObjectRef>>,
+    pub mtp_object: Option<Arc<zzclawterm_core::models::android::mtp::MtpObjectRef>>,
     pub symlink_target_is_directory: bool,
 }
 
@@ -72,7 +72,7 @@ pub struct SftpFileProperties {
     pub modified_at: Option<u32>,
     pub accessed_at: Option<u32>,
     pub raw_path_token: Option<String>,
-    pub mtp_object: Option<Arc<nyaterm_core::models::android::mtp::MtpObjectRef>>,
+    pub mtp_object: Option<Arc<zzclawterm_core::models::android::mtp::MtpObjectRef>>,
     pub symlink_target_is_directory: bool,
 }
 
@@ -86,7 +86,7 @@ impl SftpFileProperties {
 pub struct RemoteFilePath {
     pub display_path: String,
     pub raw_path_token: Option<String>,
-    pub mtp_object: Option<Arc<nyaterm_core::models::android::mtp::MtpObjectRef>>,
+    pub mtp_object: Option<Arc<zzclawterm_core::models::android::mtp::MtpObjectRef>>,
 }
 
 impl RemoteFilePath {

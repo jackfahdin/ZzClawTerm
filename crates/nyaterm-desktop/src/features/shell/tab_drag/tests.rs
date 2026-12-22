@@ -6,7 +6,7 @@ use gpui::{
     PointerCancelEvent, PointerCancelReason, Render, TestAppContext, Window, div, point,
     prelude::*, px,
 };
-use nyaterm_core::{
+use zzclawterm_core::{
     AppRuntime, RuntimeMode, StartWorkspaceMode, WorkspaceId, test_support::TestTempDir,
 };
 
@@ -116,11 +116,11 @@ fn controller(root: &TestTempDir, cx: &mut TestAppContext) -> Entity<DesktopCont
 
 #[test]
 fn tab_drag_escape_cancels_before_release_and_unrelated_drags_stay_unrelated() {
-    let root = TestTempDir::new("nyaterm-tab-drag-escape");
+    let root = TestTempDir::new("zzclawterm-tab-drag-escape");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let controller = controller(&root, &mut cx);
-    let app_root = TestTempDir::new("nyaterm-tab-drag-escape-app");
+    let app_root = TestTempDir::new("zzclawterm-tab-drag-escape-app");
     let app = app_with_visible_local_session(&mut cx, app_root.path(), "tab");
     app.update(&mut cx, |app, _| {
         app.desktop_controller = Some(controller.downgrade())
@@ -193,8 +193,8 @@ fn pointer_cancel_clears_hover_and_resize_without_detaching_or_removing_the_tab(
         PointerCancelReason::CaptureLost,
         PointerCancelReason::CancelMode,
     ] {
-        let root = TestTempDir::new("nyaterm-tab-pointer-cancel");
-        let app_root = TestTempDir::new("nyaterm-tab-pointer-cancel-app");
+        let root = TestTempDir::new("zzclawterm-tab-pointer-cancel");
+        let app_root = TestTempDir::new("zzclawterm-tab-pointer-cancel-app");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let controller = controller(&root, &mut cx);
@@ -262,12 +262,12 @@ fn pointer_cancel_clears_hover_and_resize_without_detaching_or_removing_the_tab(
 
 #[test]
 fn tab_drag_target_drop_observes_release_candidate_then_prevents_detach() {
-    let root = TestTempDir::new("nyaterm-tab-drag-drop-order");
+    let root = TestTempDir::new("zzclawterm-tab-drag-drop-order");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let controller = controller(&root, &mut cx);
-    let source_root = TestTempDir::new("nyaterm-tab-drag-source");
-    let target_root = TestTempDir::new("nyaterm-tab-drag-target");
+    let source_root = TestTempDir::new("zzclawterm-tab-drag-source");
+    let target_root = TestTempDir::new("zzclawterm-tab-drag-target");
     let source = app_with_visible_local_session(&mut cx, source_root.path(), "tab");
     let target = app_with_visible_local_session(&mut cx, target_root.path(), "existing");
     target.update(&mut cx, |app, _| app.workspace_id = WorkspaceId::new());
@@ -355,7 +355,7 @@ impl Render for StripDragFixture {
 #[test]
 fn real_strip_previews_bidirectionally_and_commits_only_on_release_or_cancels_on_escape() {
     for (cancel, close_target) in [(false, false), (true, false), (false, true)] {
-        let root = TestTempDir::new("nyaterm-strip-reorder");
+        let root = TestTempDir::new("zzclawterm-strip-reorder");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "a");
@@ -470,9 +470,9 @@ impl Render for WorkspaceDragFixture {
 #[test]
 fn tab_drag_into_empty_workspace_moves_session_without_opening_another_window() {
     for mode in [StartWorkspaceMode::Workbench, StartWorkspaceMode::Assets] {
-        let root = TestTempDir::new("nyaterm-empty-workspace-tab-drop");
-        let source_root = TestTempDir::new("nyaterm-empty-workspace-tab-source");
-        let target_root = TestTempDir::new("nyaterm-empty-workspace-tab-target");
+        let root = TestTempDir::new("zzclawterm-empty-workspace-tab-drop");
+        let source_root = TestTempDir::new("zzclawterm-empty-workspace-tab-source");
+        let target_root = TestTempDir::new("zzclawterm-empty-workspace-tab-target");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let controller = controller(&root, &mut cx);

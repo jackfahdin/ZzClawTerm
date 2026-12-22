@@ -7,15 +7,15 @@ use crate::models::{
     TransferJobEvent, TransferJobKind, TransferJobResult, TransferJobState, TransferJobStatus,
 };
 use gpui::Context;
-use nyaterm_files::file_browser::{
+use zzclawterm_files::file_browser::{
     FileBrowserBackendKind, file_browser_join, file_browser_name, file_browser_parent,
 };
-pub(in crate::features) use nyaterm_files::operations::{FileMutation, FileTransferOperation};
-use nyaterm_files::operations::{
+pub(in crate::features) use zzclawterm_files::operations::{FileMutation, FileTransferOperation};
+use zzclawterm_files::operations::{
     FileOperationRequest as ServiceRequest, FileTransferRequest, execute_file_operation,
 };
-use nyaterm_files::sftp::{RemoteFilePath, SftpFileEntry, SftpTransferControl};
-use nyaterm_files::sftp_transfer_types::{SftpDuplicatePolicy, SftpDuplicateResolver};
+use zzclawterm_files::sftp::{RemoteFilePath, SftpFileEntry, SftpTransferControl};
+use zzclawterm_files::sftp_transfer_types::{SftpDuplicatePolicy, SftpDuplicateResolver};
 use rust_i18n::t;
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -154,7 +154,7 @@ impl NyaTermApp {
             ))
         {
             self.shell
-                .set_status(nyaterm_android::mtp::ErrorCode::Unsupported.to_string());
+                .set_status(zzclawterm_android::mtp::ErrorCode::Unsupported.to_string());
             cx.notify();
             return;
         }
@@ -171,7 +171,7 @@ impl NyaTermApp {
             self.report_transfer_entry_error(
                 "file-operation",
                 source.kind(),
-                &nyaterm_files::file_browser::FileTransferEntryError::NoSelection.into(),
+                &zzclawterm_files::file_browser::FileTransferEntryError::NoSelection.into(),
                 cx,
             );
             return;
@@ -204,7 +204,7 @@ impl NyaTermApp {
             && !matches!(intent.mutation, FileMutation::CreateDirectory(_))
         {
             self.shell
-                .set_status(nyaterm_android::mtp::ErrorCode::Unsupported.to_string());
+                .set_status(zzclawterm_android::mtp::ErrorCode::Unsupported.to_string());
             cx.notify();
             return;
         }
@@ -245,7 +245,7 @@ impl NyaTermApp {
         let mtp_generation = [&source_service, &target_service]
             .into_iter()
             .find_map(|service| {
-                if let nyaterm_files::file_browser::FileBrowserService::Mtp(service) = service {
+                if let zzclawterm_files::file_browser::FileBrowserService::Mtp(service) = service {
                     Some(service.client.generation())
                 } else {
                     None
@@ -255,7 +255,7 @@ impl NyaTermApp {
             self.report_transfer_entry_error(
                 "file-operation",
                 source.kind(),
-                &nyaterm_android::mtp::Error::Disconnected.into(),
+                &zzclawterm_android::mtp::Error::Disconnected.into(),
                 cx,
             );
             return;
@@ -394,10 +394,10 @@ impl NyaTermApp {
             let target_session_id = context.request.endpoints_target_session_id();
             let android = matches!(
                 source_service,
-                nyaterm_files::file_browser::FileBrowserService::Adb(_)
+                zzclawterm_files::file_browser::FileBrowserService::Adb(_)
             ) || matches!(
                 target_service,
-                nyaterm_files::file_browser::FileBrowserService::Adb(_)
+                zzclawterm_files::file_browser::FileBrowserService::Adb(_)
             );
             let backend = if android {
                 FileBrowserBackendKind::Adb
@@ -416,14 +416,14 @@ impl NyaTermApp {
             }
             let options = if matches!(
                 source_service,
-                nyaterm_files::file_browser::FileBrowserService::Ftp(_)
+                zzclawterm_files::file_browser::FileBrowserService::Ftp(_)
             ) || matches!(
                 target_service,
-                nyaterm_files::file_browser::FileBrowserService::Ftp(_)
+                zzclawterm_files::file_browser::FileBrowserService::Ftp(_)
             ) {
                 options.with_ftp_capabilities(matches!(
                     target_service,
-                    nyaterm_files::file_browser::FileBrowserService::Ftp(_)
+                    zzclawterm_files::file_browser::FileBrowserService::Ftp(_)
                 ))
             } else {
                 options
@@ -446,14 +446,14 @@ impl NyaTermApp {
                 .map_err(|error| {
                     // Cancellation must not hide paths that need manual recovery.
                     if matches!(
-                        error.downcast_ref::<nyaterm_files::ftp::FtpError>(),
-                        Some(nyaterm_files::ftp::FtpError::RecoveryRequired { .. })
+                        error.downcast_ref::<zzclawterm_files::ftp::FtpError>(),
+                        Some(zzclawterm_files::ftp::FtpError::RecoveryRequired { .. })
                     ) {
                         error
                     } else if cancelled.is_cancelled() {
-                        anyhow::Error::new(nyaterm_android::error::AdbError::Cancelled)
+                        anyhow::Error::new(zzclawterm_android::error::AdbError::Cancelled)
                     } else if android {
-                        error.context(nyaterm_files::adb::AdbFileError)
+                        error.context(zzclawterm_files::adb::AdbFileError)
                     } else {
                         error
                     }

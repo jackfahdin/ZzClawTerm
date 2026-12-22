@@ -8,7 +8,7 @@ use gpui::TestAppContext;
 
 #[test]
 fn app_icon_color_previews_locally_and_commits_only_on_apply() {
-    use nyaterm_core::themes::appearance::AppIconColor;
+    use zzclawterm_core::themes::appearance::AppIconColor;
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx);
@@ -94,10 +94,10 @@ fn invalid_draft_does_not_commit_font_smoothing() {
 fn rejected_settings_save_does_not_commit_font_smoothing() {
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
     use crate::features::NyaTermApp;
-    use nyaterm_core::{AppRuntime, RuntimeMode};
-    use nyaterm_store::{StoreConfig, StoreRuntime};
+    use zzclawterm_core::{AppRuntime, RuntimeMode};
+    use zzclawterm_store::{StoreConfig, StoreRuntime};
 
-    let root = crate::test_support::TestConfigDir::new("nyaterm-font-rendering-rejected-save");
+    let root = crate::test_support::TestConfigDir::new("zzclawterm-font-rendering-rejected-save");
     let runtime = AppRuntime::from_parts_for_test(
         RuntimeMode::Portable,
         root.path().to_path_buf(),
@@ -133,8 +133,8 @@ fn rejected_settings_save_does_not_commit_font_smoothing() {
 
 #[test]
 fn system_theme_events_do_not_dirty_or_persist_settings_and_cancel_uses_current_appearance() {
-    use nyaterm_core::themes::appearance::{SystemAppearance, ThemeMode};
-    use nyaterm_store::StoreDomain;
+    use zzclawterm_core::themes::appearance::{SystemAppearance, ThemeMode};
+    use zzclawterm_store::StoreDomain;
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx);
@@ -198,7 +198,7 @@ fn canceling_a_draft_restores_ui_typography_source() {
 
 #[test]
 fn native_window_material_preview_cancels_and_apply_persists_independent_opacity() {
-    use nyaterm_core::models::window_material::WindowMaterial;
+    use zzclawterm_core::models::window_material::WindowMaterial;
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx);
@@ -214,7 +214,7 @@ fn native_window_material_preview_cancels_and_apply_persists_independent_opacity
         assert!(app.settings_draft_dirty());
         let stored = app
             .store_blocking_client()
-            .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+            .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                 store.load_app_settings_summary()
             })
             .unwrap();
@@ -234,7 +234,7 @@ fn native_window_material_preview_cancels_and_apply_persists_independent_opacity
     cx.update_entity(&app, |app, cx| {
         let stored = app
             .store_blocking_client()
-            .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+            .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                 store.load_app_settings_summary()
             })
             .unwrap();
@@ -247,7 +247,7 @@ fn native_window_material_preview_cancels_and_apply_persists_independent_opacity
 
 #[test]
 fn window_decorations_preview_cancels_and_apply_persists() {
-    use nyaterm_core::models::window_decoration::WindowDecoration;
+    use zzclawterm_core::models::window_decoration::WindowDecoration;
 
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
@@ -264,7 +264,7 @@ fn window_decorations_preview_cancels_and_apply_persists() {
         assert!(app.settings_draft_dirty());
         let stored = app
             .store_blocking_client()
-            .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+            .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                 store.load_app_settings_summary()
             })
             .unwrap();
@@ -283,7 +283,7 @@ fn window_decorations_preview_cancels_and_apply_persists() {
     app.update(&mut cx, |app, cx| {
         let stored = app
             .store_blocking_client()
-            .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+            .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                 store.load_app_settings_summary()
             })
             .unwrap();
@@ -466,7 +466,7 @@ fn explicit_theme_save_still_succeeds_with_an_invalid_ordinary_draft() {
 #[test]
 fn theme_browsing_is_local_and_saved_themes_survive_settings_cancel() {
     use crate::features::settings::theme_designer::ThemeIntent;
-    use nyaterm_core::themes::management::ThemeApplyTarget;
+    use zzclawterm_core::themes::management::ThemeApplyTarget;
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx);
@@ -501,7 +501,7 @@ fn theme_browsing_is_local_and_saved_themes_survive_settings_cancel() {
     });
     let saved = cx.update_entity(&app, |app, _| {
         app.store_blocking_client()
-            .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+            .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                 store.load_app_settings_summary()
             })
             .unwrap()
@@ -517,7 +517,7 @@ fn theme_browsing_is_local_and_saved_themes_survive_settings_cancel() {
 #[test]
 fn saving_an_active_theme_refreshes_it_without_committing_other_settings() {
     use crate::features::settings::theme_designer::ThemeIntent;
-    use nyaterm_core::themes::management::ThemeApplyTarget;
+    use zzclawterm_core::themes::management::ThemeApplyTarget;
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx);
@@ -543,7 +543,7 @@ fn saving_an_active_theme_refreshes_it_without_committing_other_settings() {
     cx.run_until_parked();
     let saved = cx.update_entity(&app, |app, _| {
         app.store_blocking_client()
-            .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+            .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                 store.load_app_settings_summary()
             })
             .unwrap()
@@ -563,7 +563,7 @@ fn saving_an_active_theme_refreshes_it_without_committing_other_settings() {
 #[test]
 fn theme_conflicts_preserve_edits_and_do_not_apply_the_theme() {
     use crate::features::settings::theme_designer::ThemeIntent;
-    use nyaterm_core::themes::management::ThemeApplyTarget;
+    use zzclawterm_core::themes::management::ThemeApplyTarget;
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx);
@@ -572,7 +572,7 @@ fn theme_conflicts_preserve_edits_and_do_not_apply_the_theme() {
         app.theme_designer_action(ThemeIntent::Copy("github-dark".into()), cx);
         app.edit_theme_designer("primary", "#123456".into(), cx);
         app.store_blocking_client()
-            .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+            .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                 let mut settings = store.load_app_settings_summary()?;
                 settings.theme = "dracula".into();
                 store.save_appearance_settings(&settings)
@@ -641,7 +641,7 @@ fn unsaved_theme_transition_can_continue_discard_or_save_before_leaving() {
 #[test]
 fn deleting_an_active_theme_requires_confirmation_and_preserves_unrelated_drafts() {
     use crate::features::settings::theme_designer::ThemeIntent;
-    use nyaterm_core::themes::management::ThemeApplyTarget;
+    use zzclawterm_core::themes::management::ThemeApplyTarget;
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app(&mut cx);

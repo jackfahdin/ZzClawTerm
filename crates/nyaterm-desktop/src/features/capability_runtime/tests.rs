@@ -1,7 +1,7 @@
 use super::{CapabilityCaller, CapabilityRequest, CapabilityRuntimeState, mcp_grant_key};
 use gpui::AppContext as _;
-use nyaterm_core::{AiPermissionMode, CapabilityScope};
-use nyaterm_mcp_protocol::{MAX_INLINE_OUTPUT_BYTES, OutputReadArgs, tool};
+use zzclawterm_core::{AiPermissionMode, CapabilityScope};
+use zzclawterm_mcp_protocol::{MAX_INLINE_OUTPUT_BYTES, OutputReadArgs, tool};
 use serde_json::json;
 
 fn request(owner: &str, caller: CapabilityCaller, command: &str) -> CapabilityRequest {
@@ -34,13 +34,13 @@ fn descriptor_copy_risk_tracks_the_executor_and_rechecks_execution_mode(
         app_with_visible_local_session, app_with_visible_ssh_session,
     };
     use crate::test_support::TestConfigDir;
-    use nyaterm_core::ai::RiskLevel;
-    use nyaterm_core::models::connection::AiExecutionProfile;
+    use zzclawterm_core::ai::RiskLevel;
+    use zzclawterm_core::models::connection::AiExecutionProfile;
 
     cx.executor().allow_parking();
-    let directory = TestConfigDir::new("nyaterm-descriptor-copy-executor");
+    let directory = TestConfigDir::new("zzclawterm-descriptor-copy-executor");
     let local = app_with_visible_local_session(cx, directory.path(), "local");
-    let remote_directory = TestConfigDir::new("nyaterm-descriptor-copy-ssh");
+    let remote_directory = TestConfigDir::new("zzclawterm-descriptor-copy-ssh");
     let remote = app_with_visible_ssh_session(cx, remote_directory.path(), "ssh");
     for (app, id, known_background_shell) in [(local, "local", true), (remote, "ssh", false)] {
         cx.update_entity(&app, |app, _| {
@@ -92,10 +92,10 @@ fn approval_rechecks_live_scope_and_execution_disabled_before_dispatch(
     use super::CapabilityApprovalOutcome;
     use crate::features::test_support::app_with_visible_local_session;
     use crate::test_support::TestConfigDir;
-    use nyaterm_core::ai::harness::AgentToolRegistry;
-    use nyaterm_core::{AgentCommandExecutionMode, AiExecutionProfile};
+    use zzclawterm_core::ai::harness::AgentToolRegistry;
+    use zzclawterm_core::{AgentCommandExecutionMode, AiExecutionProfile};
     cx.executor().allow_parking();
-    let directory = TestConfigDir::new("nyaterm-capability-approval-revalidation");
+    let directory = TestConfigDir::new("zzclawterm-capability-approval-revalidation");
     let app = app_with_visible_local_session(cx, directory.path(), "s");
     let mut receiver = cx.update_entity(&app,|app,cx| {
         let mut settings = app.ai.settings_config_cloned();
@@ -116,7 +116,7 @@ fn approval_rechecks_live_scope_and_execution_disabled_before_dispatch(
         let approvals = app.mcp.capabilities.pending_approval_requests();
         assert_eq!(approvals.len(),1);
         assert!(!approvals[0].allow_session);
-        let CapabilityApprovalOutcome::Dispatch(approved) = app.mcp.capabilities.decide_approval(&request_id,nyaterm_core::capabilities::AgentApprovalDecision::AllowOnce).unwrap() else { panic!("approved invocation"); };
+        let CapabilityApprovalOutcome::Dispatch(approved) = app.mcp.capabilities.decide_approval(&request_id,zzclawterm_core::capabilities::AgentApprovalDecision::AllowOnce).unwrap() else { panic!("approved invocation"); };
         app.session.metadata_mut("s").unwrap().ai_execution_profile = AiExecutionProfile::Disabled;
         app.dispatch_capability_request(approved,cx);
         assert!(app.ai.agent_loop_snapshot().is_none());

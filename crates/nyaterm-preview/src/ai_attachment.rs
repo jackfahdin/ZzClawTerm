@@ -2,7 +2,7 @@
 use std::io::Cursor;
 
 use image::{ImageFormat, ImageReader};
-use nyaterm_core::ai::{
+use zzclawterm_core::ai::{
     AiAttachment,
     attachments::{self, AttachmentError},
 };
@@ -152,7 +152,7 @@ fn decode_bounded(
 #[cfg(test)]
 mod tests {
     use image::{DynamicImage, ImageFormat};
-    use nyaterm_core::ai::attachments::{self, AttachmentError};
+    use zzclawterm_core::ai::attachments::{self, AttachmentError};
     use std::io::Cursor;
 
     use super::{prepare, prepare_clipboard_bmp, static_image_mime};

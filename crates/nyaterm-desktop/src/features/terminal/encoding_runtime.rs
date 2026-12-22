@@ -1,9 +1,9 @@
 use crate::features::NyaTermApp;
 use crate::models::SessionLaunchConfig;
 use gpui::{AppContext as _, Context};
-use nyaterm_core::character_encoding::CharacterEncoding;
-use nyaterm_core::models::ssh_runtime::SshRuntimeMode;
-use nyaterm_transport::terminal_encoding::TerminalEncodingChangeError;
+use zzclawterm_core::character_encoding::CharacterEncoding;
+use zzclawterm_core::models::ssh_runtime::SshRuntimeMode;
+use zzclawterm_transport::terminal_encoding::TerminalEncodingChangeError;
 
 #[cfg(test)]
 mod tests;

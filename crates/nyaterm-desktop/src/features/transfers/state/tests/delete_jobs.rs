@@ -7,8 +7,8 @@ use crate::models::{
     TransferJobEvent, TransferJobKind, TransferJobOutput, TransferJobResult, TransferJobStatus,
 };
 use gpui::TestAppContext;
-use nyaterm_files::file_browser::{FileBrowserBackendKind, FileBrowserService};
-use nyaterm_files::sftp::RemoteFilePath;
+use zzclawterm_files::file_browser::{FileBrowserBackendKind, FileBrowserService};
+use zzclawterm_files::sftp::RemoteFilePath;
 use std::collections::HashSet;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, mpsc};
@@ -221,7 +221,7 @@ fn disconnect_cancels_waiting_deletes_but_preserves_results_of_running_deletes()
     let cancelled = rx.try_recv().unwrap();
     assert_eq!(cancelled.id, "delete-2");
     assert!(
-        matches!(cancelled.event, TransferJobEvent::Finished(Err(ref error)) if error == nyaterm_files::sftp::SFTP_TRANSFER_CANCELLED)
+        matches!(cancelled.event, TransferJobEvent::Finished(Err(ref error)) if error == zzclawterm_files::sftp::SFTP_TRANSFER_CANCELLED)
     );
     state.take_transfer_job_for_event(&cancelled.id).unwrap();
     assert_eq!(

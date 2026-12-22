@@ -176,12 +176,12 @@ fn history_review_without_bracketed_paste_can_be_cancelled_without_sending() {
 
 #[test]
 fn automatic_history_shell_reports_never_populate_global_or_scoped_completion_history() {
-    use nyaterm_completion_runtime::runtime::CompletionQuery;
-    use nyaterm_core::completion::types::{
+    use zzclawterm_completion_runtime::runtime::CompletionQuery;
+    use zzclawterm_core::completion::types::{
         CompletionMode, CompletionScope, ShellCommandContext, ShellDialect,
     };
-    use nyaterm_store::StoreDomain;
-    use nyaterm_transport::SessionEvent;
+    use zzclawterm_store::StoreDomain;
+    use zzclawterm_transport::SessionEvent;
     let mut f = Fixture::new();
     let context = ShellCommandContext {
         scope: CompletionScope::new(&["automatic-history-test"]),

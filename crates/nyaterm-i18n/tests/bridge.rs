@@ -1,4 +1,4 @@
-use nyaterm_i18n::{SharedCatalogBackend, apply_locale, preload};
+use zzclawterm_i18n::{SharedCatalogBackend, apply_locale, preload};
 rust_i18n::i18n!(
     "tests/empty",
     fallback = "en",
@@ -42,7 +42,7 @@ fn shared_backend_preserves_caller_macros_fallback_interpolation_and_global_loca
 fn browser_sign_in_error_names_the_rejected_account_once_in_every_locale() {
     preload().unwrap();
     let username = "demo@example.org";
-    for locale in nyaterm_i18n::available_locales() {
+    for locale in zzclawterm_i18n::available_locales() {
         let message = rust_i18n::t!(
             "browser.errorCredentialsRejected",
             locale = locale.as_ref(),

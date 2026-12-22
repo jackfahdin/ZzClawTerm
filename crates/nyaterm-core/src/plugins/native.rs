@@ -54,13 +54,13 @@ impl NativeComponentId {
     }
     pub fn ipc_version(self) -> u32 {
         match self {
-            Self::Vnc => nyaterm_native_protocol::protocol::VNC_PROTOCOL_VERSION,
-            Self::Rdp => nyaterm_native_protocol::protocol::PROTOCOL_VERSION,
-            Self::Spice => nyaterm_native_protocol::spice::protocol::SPICE_PROTOCOL_VERSION.into(),
-            Self::Android => nyaterm_native_protocol::android::ipc::PROTOCOL_VERSION,
-            Self::X11 => nyaterm_native_protocol::x11::X11_PROTOCOL_VERSION,
-            Self::Mtp => nyaterm_native_protocol::mtp::MTP_PROTOCOL_VERSION,
-            Self::Browser => nyaterm_native_protocol::browser::PROTOCOL_VERSION,
+            Self::Vnc => zzclawterm_native_protocol::protocol::VNC_PROTOCOL_VERSION,
+            Self::Rdp => zzclawterm_native_protocol::protocol::PROTOCOL_VERSION,
+            Self::Spice => zzclawterm_native_protocol::spice::protocol::SPICE_PROTOCOL_VERSION.into(),
+            Self::Android => zzclawterm_native_protocol::android::ipc::PROTOCOL_VERSION,
+            Self::X11 => zzclawterm_native_protocol::x11::X11_PROTOCOL_VERSION,
+            Self::Mtp => zzclawterm_native_protocol::mtp::MTP_PROTOCOL_VERSION,
+            Self::Browser => zzclawterm_native_protocol::browser::PROTOCOL_VERSION,
         }
     }
     pub fn slug(self) -> &'static str {
@@ -75,7 +75,7 @@ impl NativeComponentId {
         }
     }
     pub fn plugin_id(self) -> String {
-        format!("nyaterm-native-{}", self.slug())
+        format!("zzclawterm-native-{}", self.slug())
     }
     pub fn title(self) -> &'static str {
         match self {
@@ -90,7 +90,7 @@ impl NativeComponentId {
     }
     pub fn helper(self, target: &str) -> String {
         format!(
-            "nyaterm-{}-helper{}",
+            "zzclawterm-{}-helper{}",
             self.slug(),
             if target.contains("windows") {
                 ".exe"

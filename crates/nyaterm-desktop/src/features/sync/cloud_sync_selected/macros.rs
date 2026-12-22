@@ -1,10 +1,10 @@
 //! Macro synchronization uses a separate namespace so older clients can still sync.
 use super::{invalid, store_error};
-use nyaterm_core::cloud_sync::{CloudSyncRemote, control::CloudSyncOperationControl, remote_path};
-use nyaterm_core::{CloudSyncError, CloudSyncSettings, LocalCloudSyncOptions};
-use nyaterm_store::{StoreBlockingClient, StoreDomain};
-use nyaterm_sync::engine::{ReplicaSnapshot, digest};
-use nyaterm_sync::terminal_macros::{
+use zzclawterm_core::cloud_sync::{CloudSyncRemote, control::CloudSyncOperationControl, remote_path};
+use zzclawterm_core::{CloudSyncError, CloudSyncSettings, LocalCloudSyncOptions};
+use zzclawterm_store::{StoreBlockingClient, StoreDomain};
+use zzclawterm_sync::engine::{ReplicaSnapshot, digest};
+use zzclawterm_sync::terminal_macros::{
     MacroPublication, MacroSyncPlan, MacroSyncState, PREFIX, REGISTRY, parse_path, path,
 };
 use std::collections::{BTreeMap, BTreeSet};
@@ -244,7 +244,7 @@ pub(super) fn publish(
                 options.master_password.expose_secret(),
             )
             .map_err(|_| invalid())?;
-            if nyaterm_sync::engine::causally_contains(&uploaded.replica, &previous.replica)
+            if zzclawterm_sync::engine::causally_contains(&uploaded.replica, &previous.replica)
                 .map_err(|_| invalid())?
             {
                 remote.delete(&old)?;
@@ -288,13 +288,13 @@ pub(super) fn rotate(
             .map_err(store_error)?;
         if settings
             .selection
-            .enabled(nyaterm_core::sync_schema::selection::CloudSyncCategory::Commands)
+            .enabled(zzclawterm_core::sync_schema::selection::CloudSyncCategory::Commands)
         {
             let (remotes, _) = read(remote, settings, source_options, &source_state)?;
             let plan = MacroSyncPlan::prepare(source_state, catalog.clone(), &remotes)
                 .map_err(|_| invalid())?;
             target_state.replica = Some(plan.replica);
-            target_state.effective = nyaterm_sync::terminal_macros::project(&catalog)
+            target_state.effective = zzclawterm_sync::terminal_macros::project(&catalog)
                 .map_err(|_| invalid())?
                 .values;
         } else {

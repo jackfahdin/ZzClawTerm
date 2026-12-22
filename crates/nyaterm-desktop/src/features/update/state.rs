@@ -3,8 +3,8 @@ use super::failure::UpdateFailure;
 
 use futures::channel::mpsc::{UnboundedReceiver, UnboundedSender, unbounded};
 
-use nyaterm_core::NativeUpdateInfo;
-use nyaterm_transport::connection_attempt::ConnectionAttempt;
+use zzclawterm_core::NativeUpdateInfo;
+use zzclawterm_transport::connection_attempt::ConnectionAttempt;
 
 use super::download::DownloadState;
 use crate::blocking_jobs::BlockingJobScheduler;
@@ -41,11 +41,11 @@ pub(crate) enum UpdatePhase {
 }
 
 pub(crate) enum UpdateEvent {
-    Installation(Option<nyaterm_updater::download::InstallationTarget>),
+    Installation(Option<zzclawterm_updater::download::InstallationTarget>),
     #[cfg(target_os = "linux")]
     Install {
         generation: u64,
-        outcome: nyaterm_updater::linux::InstallOutcome,
+        outcome: zzclawterm_updater::linux::InstallOutcome,
     },
     Check {
         generation: u64,
@@ -59,13 +59,13 @@ pub(crate) enum UpdateEvent {
 }
 
 pub(crate) struct UpdateStore {
-    pub(in crate::features) installation: Option<nyaterm_updater::download::InstallationTarget>,
+    pub(in crate::features) installation: Option<zzclawterm_updater::download::InstallationTarget>,
     #[cfg(target_os = "linux")]
     pub(in crate::features) install_generation: u64,
     #[cfg(target_os = "linux")]
     pub(in crate::features) install_detail: Option<String>,
     #[cfg(target_os = "linux")]
-    pub(in crate::features) password_input: Option<gpui::Entity<nyaterm_ui::NyaInputState>>,
+    pub(in crate::features) password_input: Option<gpui::Entity<zzclawterm_ui::NyaInputState>>,
     phase: UpdatePhase,
     info: Option<NativeUpdateInfo>,
     status: String,
@@ -387,8 +387,8 @@ impl UpdateStore {
 mod tests {
     use super::{UpdateCheckKind, UpdateEvent, UpdatePhase, UpdateStore};
 
-    fn update_info(available: bool) -> nyaterm_core::NativeUpdateInfo {
-        nyaterm_core::NativeUpdateInfo {
+    fn update_info(available: bool) -> zzclawterm_core::NativeUpdateInfo {
+        zzclawterm_core::NativeUpdateInfo {
             current_version: "2.0.0-preview.2".to_string(),
             latest_version: "2.0.0-preview.3".to_string(),
             release_date: None,
@@ -401,7 +401,7 @@ mod tests {
     fn check_event(
         generation: u64,
         kind: UpdateCheckKind,
-        result: Result<nyaterm_core::NativeUpdateInfo, String>,
+        result: Result<zzclawterm_core::NativeUpdateInfo, String>,
     ) -> UpdateEvent {
         UpdateEvent::Check {
             generation,
@@ -448,7 +448,7 @@ mod tests {
             UpdateCheckKind::Manual,
             Ok(update_info(true)),
         ));
-        let cancel = nyaterm_transport::connection_attempt::ConnectionAttempt::default();
+        let cancel = zzclawterm_transport::connection_attempt::ConnectionAttempt::default();
         let (_, generation, _) = state.begin_download(cancel.clone()).unwrap();
         state.cancel_download();
         assert!(cancel.is_cancelled());
@@ -463,7 +463,7 @@ mod tests {
         #[cfg(not(windows))]
         let prepared = PreparedUpdate::Installed {
             artifact: PathBuf::from("unused-installer"),
-            target: PathBuf::from("nyaterm"),
+            target: PathBuf::from("zzclawterm"),
         };
         for download in [
             DownloadState::Downloading {
@@ -603,8 +603,8 @@ mod tests {
             state.apply_event(UpdateEvent::Download {
                 generation,
                 state: DownloadState::Failed(
-                    nyaterm_updater::error::UpdateError::package(
-                        nyaterm_updater::error::UpdatePackageProblem::UnexpectedFile,
+                    zzclawterm_updater::error::UpdateError::package(
+                        zzclawterm_updater::error::UpdatePackageProblem::UnexpectedFile,
                         "portable update archive contains an unexpected file: conpty/LICENSE.txt"
                     )
                     .with_detail("conpty/LICENSE.txt"),

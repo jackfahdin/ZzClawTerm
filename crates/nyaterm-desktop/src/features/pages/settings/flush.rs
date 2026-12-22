@@ -92,7 +92,7 @@ impl NyaTermApp {
                 terminal_ansi: self.terminal_theme_palette().terminal_ansi,
                 data_directory: self.runtime.data_dir().display().to_string().into(),
                 data_directory_custom: self.runtime.data_dir_custom(),
-                data_directory_editable: self.runtime.mode() != nyaterm_core::RuntimeMode::Portable,
+                data_directory_editable: self.runtime.mode() != zzclawterm_core::RuntimeMode::Portable,
                 data_directory_restart_pending: self.runtime.data_directory_pending(),
                 data_directory_notice: data_directory_notice.map(Into::into),
                 data_directory_sync_client: self
@@ -103,7 +103,7 @@ impl NyaTermApp {
             ai: AiSettingsPresentation {
                 action_editor: self.ai.action_editor().clone(),
                 providers: self.ai.provider_view().clone(),
-                config: Arc::new(nyaterm_core::mask_ai_settings(self.ai.pending_settings())),
+                config: Arc::new(zzclawterm_core::mask_ai_settings(self.ai.pending_settings())),
                 header_errors: Arc::new(self.ai.settings_header_errors()),
                 manual_model_drafts: Arc::new(self.ai.settings_manual_model_drafts().clone()),
                 credential_draft_key_ids: Arc::new(

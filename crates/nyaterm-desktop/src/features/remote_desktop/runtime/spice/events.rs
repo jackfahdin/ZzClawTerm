@@ -2,11 +2,11 @@ use crate::features::NyaTermApp;
 use crate::features::remote_desktop::state::frame_source::RemoteDesktopFrameSource;
 use crate::models::SessionLaunchConfig;
 use gpui::{ClipboardItem, Context, Window};
-use nyaterm_remote_desktop::spice::protocol::{
+use zzclawterm_remote_desktop::spice::protocol::{
     SpiceControl, SpiceErrorKind, SpiceInput, SpiceSessionState,
 };
-use nyaterm_remote_desktop::spice::session::SpiceEvent;
-use nyaterm_remote_desktop::{ClipboardOrigin, RemoteDesktopViewState};
+use zzclawterm_remote_desktop::spice::session::SpiceEvent;
+use zzclawterm_remote_desktop::{ClipboardOrigin, RemoteDesktopViewState};
 
 impl NyaTermApp {
     pub(in crate::features::remote_desktop) fn sync_spice_presentation_visibility(
@@ -117,7 +117,7 @@ impl NyaTermApp {
     fn apply_spice_presentation(
         &mut self,
         id: &str,
-        presentation: nyaterm_remote_desktop::spice::presentation::SpicePresentation,
+        presentation: zzclawterm_remote_desktop::spice::presentation::SpicePresentation,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
@@ -310,7 +310,7 @@ impl NyaTermApp {
                     let prompt = error == SpiceErrorKind::Authentication
                         && self.session.metadata(id).is_some_and(|m| matches!(&m.launch_config,
                             SessionLaunchConfig::Spice(config)
-                            if config.session.credential_lifetime == nyaterm_remote_desktop::spice::protocol::SpiceCredentialLifetime::Saved
+                            if config.session.credential_lifetime == zzclawterm_remote_desktop::spice::protocol::SpiceCredentialLifetime::Saved
                                 && config.session.password.is_empty()));
                     self.fail_spice_session(id, error, cx);
                     if prompt {

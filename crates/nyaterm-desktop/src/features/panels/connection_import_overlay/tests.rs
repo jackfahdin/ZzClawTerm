@@ -4,8 +4,8 @@ use gpui::{
     AppContext as _, Context, Entity, FocusHandle, InteractiveElement as _, IntoElement, Render,
     Styled as _, TestAppContext, VisualTestContext, Window, div,
 };
-use nyaterm_core::test_support::TestTempDir;
-use nyaterm_ui::{NyaDialogWindowExt as _, NyaInputKind, nya_root};
+use zzclawterm_core::test_support::TestTempDir;
+use zzclawterm_ui::{NyaDialogWindowExt as _, NyaInputKind, nya_root};
 
 use crate::features::NyaTermApp;
 use crate::features::connections::MobaImportSlot;
@@ -81,7 +81,7 @@ fn mobaxterm_fixture(root: &TestTempDir) -> std::path::PathBuf {
 
 #[gpui::test]
 fn mobaxterm_password_prompt_masks_focuses_and_cancels_without_writing(cx: &mut TestAppContext) {
-    let root = TestTempDir::new("nyaterm-mobaxterm-dialog-cancel");
+    let root = TestTempDir::new("zzclawterm-mobaxterm-dialog-cancel");
     let path = mobaxterm_fixture(&root);
     let (app, cx, focus) = hosted(cx, root.path());
     cx.update(|window, cx| {
@@ -118,14 +118,14 @@ fn mobaxterm_password_prompt_masks_focuses_and_cancels_without_writing(cx: &mut 
             let store = app.store_blocking_client();
             assert!(
                 store
-                    .request_fn(nyaterm_store::StoreDomain::Connections, |store| store
+                    .request_fn(zzclawterm_store::StoreDomain::Connections, |store| store
                         .list_connections())
                     .unwrap()
                     .is_empty()
             );
             assert!(
                 store
-                    .request_fn(nyaterm_store::StoreDomain::Connections, |store| store
+                    .request_fn(zzclawterm_store::StoreDomain::Connections, |store| store
                         .list_passwords())
                     .unwrap()
                     .is_empty()
@@ -138,7 +138,7 @@ fn mobaxterm_password_prompt_masks_focuses_and_cancels_without_writing(cx: &mut 
 fn mobaxterm_empty_submit_failed_retry_and_success_clear_password_and_write_once(
     cx: &mut TestAppContext,
 ) {
-    let root = TestTempDir::new("nyaterm-mobaxterm-dialog-retry");
+    let root = TestTempDir::new("zzclawterm-mobaxterm-dialog-retry");
     let path = mobaxterm_fixture(&root);
     let (app, cx, focus) = hosted(cx, root.path());
     cx.update(|window, cx| {
@@ -170,7 +170,7 @@ fn mobaxterm_empty_submit_failed_retry_and_success_clear_password_and_write_once
             );
             assert!(
                 app.store_blocking_client()
-                    .request_fn(nyaterm_store::StoreDomain::Connections, |store| store
+                    .request_fn(zzclawterm_store::StoreDomain::Connections, |store| store
                         .list_connections())
                     .unwrap()
                     .is_empty()
@@ -194,7 +194,7 @@ fn mobaxterm_empty_submit_failed_retry_and_success_clear_password_and_write_once
             );
             let store = app.store_blocking_client();
             let connections = store
-                .request_fn(nyaterm_store::StoreDomain::Connections, |store| {
+                .request_fn(zzclawterm_store::StoreDomain::Connections, |store| {
                     store.list_connections()
                 })
                 .unwrap();
@@ -207,7 +207,7 @@ fn mobaxterm_empty_submit_failed_retry_and_success_clear_password_and_write_once
                 .clone()
                 .unwrap();
             let account = store
-                .request_fn(nyaterm_store::StoreDomain::Connections, move |store| {
+                .request_fn(zzclawterm_store::StoreDomain::Connections, move |store| {
                     store.load_decrypted_password_by_id(&id)
                 })
                 .unwrap()
@@ -220,7 +220,7 @@ fn mobaxterm_empty_submit_failed_retry_and_success_clear_password_and_write_once
 
 #[gpui::test]
 fn mobaxterm_skip_keeps_selected_plaintext_path_and_clears_password(cx: &mut TestAppContext) {
-    let root = TestTempDir::new("nyaterm-mobaxterm-dialog-skip");
+    let root = TestTempDir::new("zzclawterm-mobaxterm-dialog-skip");
     let path = mobaxterm_fixture(&root);
     let passwords_path = root.join("synthetic.txt");
     std::fs::write(&passwords_path, "prod(manual-user) = synthetic-manual").unwrap();
@@ -243,7 +243,7 @@ fn mobaxterm_skip_keeps_selected_plaintext_path_and_clears_password(cx: &mut Tes
     app.update(cx, |app, _| {
         let store = app.store_blocking_client();
         let connections = store
-            .request_fn(nyaterm_store::StoreDomain::Connections, |store| {
+            .request_fn(zzclawterm_store::StoreDomain::Connections, |store| {
                 store.list_connections()
             })
             .unwrap();
@@ -256,7 +256,7 @@ fn mobaxterm_skip_keeps_selected_plaintext_path_and_clears_password(cx: &mut Tes
             .clone()
             .unwrap();
         let account = store
-            .request_fn(nyaterm_store::StoreDomain::Connections, move |store| {
+            .request_fn(zzclawterm_store::StoreDomain::Connections, move |store| {
                 store.load_decrypted_password_by_id(&id)
             })
             .unwrap()
@@ -268,7 +268,7 @@ fn mobaxterm_skip_keeps_selected_plaintext_path_and_clears_password(cx: &mut Tes
 
 #[gpui::test]
 fn windterm_password_prompt_masks_focuses_and_cancels_without_writing(cx: &mut TestAppContext) {
-    let root = TestTempDir::new("nyaterm-windterm-dialog-cancel");
+    let root = TestTempDir::new("zzclawterm-windterm-dialog-cancel");
     let (app, cx, focus) = hosted(cx, root.path());
     cx.update(|window, cx| {
         app.update(cx, |app, cx| {
@@ -301,7 +301,7 @@ fn windterm_password_prompt_masks_focuses_and_cancels_without_writing(cx: &mut T
             assert!(app.existing_text_input("windterm-password.value").is_none());
             assert!(
                 app.store_blocking_client()
-                    .request_fn(nyaterm_store::StoreDomain::Connections, |store| store
+                    .request_fn(zzclawterm_store::StoreDomain::Connections, |store| store
                         .list_connections())
                     .unwrap()
                     .is_empty()
@@ -314,7 +314,7 @@ fn windterm_password_prompt_masks_focuses_and_cancels_without_writing(cx: &mut T
 fn windterm_password_prompt_rejects_empty_enter_and_cleans_up_after_submit(
     cx: &mut TestAppContext,
 ) {
-    let root = TestTempDir::new("nyaterm-windterm-dialog-submit");
+    let root = TestTempDir::new("zzclawterm-windterm-dialog-submit");
     std::fs::create_dir_all(root.join("profile/terminal")).unwrap();
     let path = root.join("profile/terminal/user.sessions");
     std::fs::write(
@@ -371,7 +371,7 @@ fn windterm_password_prompt_rejects_empty_enter_and_cleans_up_after_submit(
     app.update(cx, |app, _| {
         let sessions = app
             .store_blocking_client()
-            .request_fn(nyaterm_store::StoreDomain::Connections, |store| {
+            .request_fn(zzclawterm_store::StoreDomain::Connections, |store| {
                 store.load_sessions()
             })
             .unwrap();

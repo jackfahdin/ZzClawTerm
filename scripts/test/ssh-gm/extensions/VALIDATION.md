@@ -1,7 +1,7 @@
 # SM4-CBC / SM2 PKCS#8 validation record
 
 Validated on Linux x86_64 on 2026-11-29 against the application's production
-dependency pins. The russh fork branch is `nyaterm`, revision
+dependency pins. The russh fork branch is `zzclawterm`, revision
 `34b35b8f888ac40db648248caabe4d20fad4fdef`. Its three separate commits add
 opt-in CBC, SM2 PKCS#8 decoding, and plaintext PKCS#8 handling when a saved
 passphrase exists. The ssh-key revision remains

@@ -4,7 +4,7 @@ use super::SessionFeatureState;
 use super::start::SessionStartTabPlacement;
 use crate::models::{SessionEventBridgeDrain, SessionEventBridgeStats, SessionRuntimeMetadata};
 use futures::channel::mpsc::UnboundedReceiver;
-use nyaterm_transport::SessionEvent;
+use zzclawterm_transport::SessionEvent;
 use std::collections::VecDeque;
 
 #[derive(Default)]

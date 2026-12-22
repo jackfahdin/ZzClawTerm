@@ -1,8 +1,8 @@
 use crate::features::NyaTermApp;
 use crate::features::transfers::file_operations::FileOperationEndpoint;
 use gpui::{Context, Window};
-use nyaterm_file_browser_gpui::completion::CompletionStatus;
-use nyaterm_files::sftp::RemoteFilePath;
+use zzclawterm_file_browser_gpui::completion::CompletionStatus;
+use zzclawterm_files::sftp::RemoteFilePath;
 use std::time::Duration;
 
 impl NyaTermApp {

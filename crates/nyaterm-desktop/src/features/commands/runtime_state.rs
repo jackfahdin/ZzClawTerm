@@ -1,7 +1,7 @@
 //! Background runtime ownership shared by command history and quick commands.
 
 use futures::channel::mpsc::{UnboundedReceiver, UnboundedSender, unbounded};
-use nyaterm_store::{StoreBlockingClient, StoreDomain};
+use zzclawterm_store::{StoreBlockingClient, StoreDomain};
 
 use crate::blocking_jobs::BlockingJobScheduler;
 use crate::features::{
@@ -127,7 +127,7 @@ mod tests {
 
     #[test]
     fn command_runtime_owns_pending_request_lifecycle() {
-        let test_dir = TestConfigDir::new("nyaterm-command-runtime-test");
+        let test_dir = TestConfigDir::new("zzclawterm-command-runtime-test");
         let store = blocking_test_store(test_dir.path());
         let scheduler = BlockingJobScheduler::new();
         let mut runtime = CommandRuntimeState::new(store.clone(), scheduler.clone());
@@ -151,7 +151,7 @@ mod tests {
         assert!(runtime.is_idle());
 
         store
-            .request_fn(nyaterm_store::StoreDomain::Commands, |store| {
+            .request_fn(zzclawterm_store::StoreDomain::Commands, |store| {
                 store.upsert_quick_command(
                     serde_json::from_value(serde_json::json!({
                         "id":"fixture", "label":"Fixture", "command":"pwd"
@@ -174,7 +174,7 @@ mod tests {
         assert_eq!(store.sync_mutation_generation(), generation);
         assert_eq!(
             store
-                .request_fn(nyaterm_store::StoreDomain::Commands, |store| store
+                .request_fn(zzclawterm_store::StoreDomain::Commands, |store| store
                     .load_quick_commands())
                 .unwrap()
                 .commands[0]

@@ -99,7 +99,7 @@ impl NativeIndex {
         for release in &self.releases {
             let url = url::Url::parse(&release.url).map_err(|_| invalid())?;
             if url.scheme() != "https"
-                || url.host_str() != Some("downloads.nyaterm.app")
+                || url.host_str() != Some("downloads.zzclawterm.app")
                 || !url.username().is_empty()
                 || url.password().is_some()
                 || url.port().is_some()
@@ -160,7 +160,7 @@ mod tests {
             ipc_version: NativeComponentId::Vnc.ipc_version(),
             target: "x86_64-pc-windows-msvc".into(),
             runtime: "windows-msvc".into(),
-            url: format!("https://downloads.nyaterm.app/native/v1/vnc/{version}/package.zip"),
+            url: format!("https://downloads.zzclawterm.app/native/v1/vnc/{version}/package.zip"),
             size: 123,
             sha256: "a".repeat(64),
         }

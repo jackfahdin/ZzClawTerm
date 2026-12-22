@@ -12,9 +12,9 @@ use gpui::{
     App, AppContext as _, Context, Entity, FocusHandle, IntoElement, Render, Subscription, Window,
     div, prelude::*, px, rgb,
 };
-use nyaterm_transport::networktools::NetworkToolKind;
-use nyaterm_ui::notification::NyaNotificationKind;
-use nyaterm_ui::{NyaWindowHandle, activate_child_window, nya_root};
+use zzclawterm_transport::networktools::NetworkToolKind;
+use zzclawterm_ui::notification::NyaNotificationKind;
+use zzclawterm_ui::{NyaWindowHandle, activate_child_window, nya_root};
 use rust_i18n::t;
 
 use crate::features::NyaTermApp;
@@ -151,7 +151,7 @@ impl NyaTermApp {
         let root = self.networktools.draft_root_dir(kind);
         let probe = cx.background_executor().spawn(async move {
             let usable = std::fs::read_dir(&root).is_ok();
-            let interfaces = nyaterm_remote_ops::local_network::local_interface_addresses();
+            let interfaces = zzclawterm_remote_ops::local_network::local_interface_addresses();
             (root, usable, interfaces)
         });
         cx.spawn(async move |this, cx| {
@@ -249,7 +249,7 @@ fn open_networktools_config_now(app: Entity<NyaTermApp>, kind: NetworkToolKind, 
     let result: anyhow::Result<NyaWindowHandle> =
         cx.open_window_sync(options, move |window, cx| {
             if let Some(parent) = parent {
-                nyaterm_ui::sizing::inherit_window_metrics(parent.into(), window, cx);
+                zzclawterm_ui::sizing::inherit_window_metrics(parent.into(), window, cx);
             }
             window.on_window_should_close(cx, move |_, cx| {
                 close_app.update(cx, |app, cx| {

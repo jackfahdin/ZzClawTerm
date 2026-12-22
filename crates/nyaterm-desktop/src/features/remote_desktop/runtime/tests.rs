@@ -1,12 +1,12 @@
 use std::time::{Duration, Instant};
 
 use gpui::Modifiers;
-use nyaterm_core::ConnectionAuth;
-use nyaterm_remote_desktop::{
+use zzclawterm_core::ConnectionAuth;
+use zzclawterm_remote_desktop::{
     CursorPosition, KeyMapper, RdpError, RdpErrorKind, RdpInputEvent, RdpServerCapabilities,
     RemoteDesktopViewState, VncServerCapabilities, VncSessionState,
 };
-use nyaterm_remote_desktop::{
+use zzclawterm_remote_desktop::{
     VncError, VncErrorKind, VncRuntimeEvent, VncSecurityConfig, VncSecurityMode, VncSessionConfig,
 };
 
@@ -31,7 +31,7 @@ fn session_toolbar_remote_actions_follow_runtime_state_and_backend_capabilities(
     use crate::models::SessionLaunchConfig;
     use crate::test_support::{TestAppCleanup, TestConfigDir};
 
-    let root = TestConfigDir::new("nyaterm-session-toolbar-remote-states");
+    let root = TestConfigDir::new("zzclawterm-session-toolbar-remote-states");
     let mut cx = gpui::TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "remote");
@@ -104,7 +104,7 @@ fn saved_rdp_retry_rebuilds_target_and_drops_previous_inline_password() {
     use crate::models::SessionLaunchConfig;
     use crate::test_support::{TestAppCleanup, TestConfigDir};
 
-    let root = TestConfigDir::new("nyaterm-rdp-retry-current-catalog");
+    let root = TestConfigDir::new("zzclawterm-rdp-retry-current-catalog");
     let mut cx = gpui::TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "rdp");
@@ -139,7 +139,7 @@ fn saved_rdp_retry_rebuilds_target_and_drops_previous_inline_password() {
 #[test]
 fn saved_rdp_retry_keeps_the_password_entered_in_its_prompt() {
     use gpui::{AppContext as _, Context, IntoElement, Render, TestAppContext, Window};
-    use nyaterm_ui::{NyaDialogWindowExt as _, nya_root};
+    use zzclawterm_ui::{NyaDialogWindowExt as _, nya_root};
 
     use crate::features::test_support::app_with_visible_local_session;
     use crate::models::SessionLaunchConfig;
@@ -152,7 +152,7 @@ fn saved_rdp_retry_keeps_the_password_entered_in_its_prompt() {
         }
     }
 
-    let root = TestConfigDir::new("nyaterm-rdp-retry-prompt-password");
+    let root = TestConfigDir::new("zzclawterm-rdp-retry-prompt-password");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "rdp");
@@ -215,7 +215,7 @@ fn deleted_saved_remote_desktop_cancels_automatic_reconnect() {
     use crate::models::SessionLaunchConfig;
     use crate::test_support::{TestAppCleanup, TestConfigDir};
 
-    let root = TestConfigDir::new("nyaterm-rdp-retry-deleted");
+    let root = TestConfigDir::new("zzclawterm-rdp-retry-deleted");
     let mut cx = gpui::TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "rdp");
@@ -241,7 +241,7 @@ fn deleted_saved_remote_desktop_cancels_automatic_reconnect() {
 #[test]
 fn fit_window_connect_waits_for_the_panel_then_asks_for_its_size() {
     use super::start::{RdpStartPlan, plan_rdp_start};
-    use nyaterm_remote_desktop::{RdpDisplayConfig, RdpDisplayMetrics, RdpDisplayMode};
+    use zzclawterm_remote_desktop::{RdpDisplayConfig, RdpDisplayMetrics, RdpDisplayMode};
 
     let display = RdpDisplayConfig {
         mode: RdpDisplayMode::FitWindow,
@@ -272,7 +272,7 @@ fn fit_window_connect_waits_for_the_panel_then_asks_for_its_size() {
 #[test]
 fn fixed_size_connect_never_waits_and_never_takes_the_panel_size() {
     use super::start::{RdpStartPlan, plan_rdp_start};
-    use nyaterm_remote_desktop::{RdpDisplayConfig, RdpDisplayMetrics, RdpDisplayMode};
+    use zzclawterm_remote_desktop::{RdpDisplayConfig, RdpDisplayMetrics, RdpDisplayMode};
 
     let display = RdpDisplayConfig {
         mode: RdpDisplayMode::Fixed,
@@ -300,8 +300,8 @@ fn fixed_size_connect_never_waits_and_never_takes_the_panel_size() {
 
 /// A fit-window request carrying the saved 1920x1080, which is the desktop the
 /// server must stop being asked for once the panel is known.
-fn fit_window_rdp_config(name: &str) -> nyaterm_remote_desktop::RdpSessionConfig {
-    use nyaterm_remote_desktop::{
+fn fit_window_rdp_config(name: &str) -> zzclawterm_remote_desktop::RdpSessionConfig {
+    use zzclawterm_remote_desktop::{
         RdpBackend, RdpCertificatePolicy, RdpClipboardConfig, RdpDisplayConfig, RdpDisplayMode,
         RdpReconnectConfig, RdpSessionConfig,
     };
@@ -340,7 +340,7 @@ fn a_drawn_connecting_tab_hands_its_panel_to_the_connect() {
         AppContext as _, Context, Entity, IntoElement, ParentElement as _, Render, Styled as _,
         TestAppContext, VisualTestContext, Window, div, px,
     };
-    use nyaterm_core::test_support::TestTempDir;
+    use zzclawterm_core::test_support::TestTempDir;
 
     use super::resize::fit_window_display_metrics;
     use crate::features::NyaTermApp;
@@ -361,7 +361,7 @@ fn a_drawn_connecting_tab_hands_its_panel_to_the_connect() {
         }
     }
 
-    let root = TestTempDir::new("nyaterm-rdp-panel-measurement");
+    let root = TestTempDir::new("zzclawterm-rdp-panel-measurement");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let session_id = "rdp-panel";
@@ -458,12 +458,12 @@ fn a_collapsed_pane_is_not_taken_for_a_panel_size() {
 #[test]
 fn an_unmeasured_panel_holds_the_connect_and_the_first_measurement_sizes_it() {
     use gpui::{Bounds, TestAppContext, point, px, size};
-    use nyaterm_core::test_support::TestTempDir;
-    use nyaterm_remote_desktop::RdpDisplayMetrics;
+    use zzclawterm_core::test_support::TestTempDir;
+    use zzclawterm_remote_desktop::RdpDisplayMetrics;
 
     use crate::models::SessionLaunchConfig;
 
-    let root = TestTempDir::new("nyaterm-rdp-deferred-start");
+    let root = TestTempDir::new("zzclawterm-rdp-deferred-start");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let session_id = "rdp-deferred";
@@ -527,8 +527,8 @@ fn an_unmeasured_panel_holds_the_connect_and_the_first_measurement_sizes_it() {
 #[test]
 fn vnc_auth_retry_without_password_opens_and_cancels_dialog_without_leasing_root() {
     use gpui::{AppContext as _, Context, IntoElement, Render, TestAppContext, Window};
-    use nyaterm_core::test_support::TestTempDir;
-    use nyaterm_ui::{NyaDialogWindowExt as _, nya_root};
+    use zzclawterm_core::test_support::TestTempDir;
+    use zzclawterm_ui::{NyaDialogWindowExt as _, nya_root};
 
     use crate::features::test_support::app_with_visible_local_session;
     use crate::models::SessionLaunchConfig;
@@ -540,7 +540,7 @@ fn vnc_auth_retry_without_password_opens_and_cancels_dialog_without_leasing_root
         }
     }
 
-    let root = TestTempDir::new("nyaterm-vnc-retry-password-dialog");
+    let root = TestTempDir::new("zzclawterm-vnc-retry-password-dialog");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "vnc-retry");
@@ -654,8 +654,8 @@ fn vnc_password_prompts_follow_the_security_policy() {
 #[test]
 fn vnc_authentication_failure_prompts_for_a_missing_password() {
     use gpui::{AppContext as _, Context, IntoElement, Render, TestAppContext, Window};
-    use nyaterm_core::test_support::TestTempDir;
-    use nyaterm_ui::{NyaDialogWindowExt as _, nya_root};
+    use zzclawterm_core::test_support::TestTempDir;
+    use zzclawterm_ui::{NyaDialogWindowExt as _, nya_root};
 
     use crate::features::test_support::app_with_visible_local_session;
     use crate::models::SessionLaunchConfig;
@@ -667,7 +667,7 @@ fn vnc_authentication_failure_prompts_for_a_missing_password() {
         }
     }
 
-    let root = TestTempDir::new("nyaterm-vnc-auth-prompt");
+    let root = TestTempDir::new("zzclawterm-vnc-auth-prompt");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "vnc-auth");
@@ -751,8 +751,8 @@ fn vnc_rejected_source_connection_password_does_not_prompt() {
 
 fn assert_vnc_authentication_failure_reports_the_error(password: Option<&str>, source: bool) {
     use gpui::{AppContext as _, Context, IntoElement, Render, TestAppContext, Window};
-    use nyaterm_core::test_support::TestTempDir;
-    use nyaterm_ui::{NyaDialogWindowExt as _, nya_root};
+    use zzclawterm_core::test_support::TestTempDir;
+    use zzclawterm_ui::{NyaDialogWindowExt as _, nya_root};
 
     use crate::features::test_support::app_with_visible_local_session;
     use crate::models::SessionLaunchConfig;
@@ -764,7 +764,7 @@ fn assert_vnc_authentication_failure_reports_the_error(password: Option<&str>, s
         }
     }
 
-    let root = TestTempDir::new("nyaterm-vnc-auth-failure");
+    let root = TestTempDir::new("zzclawterm-vnc-auth-failure");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "vnc-rejected");
@@ -797,7 +797,7 @@ fn assert_vnc_authentication_failure_reports_the_error(password: Option<&str>, s
                 view_only: false,
             });
             if source {
-                let connection: nyaterm_core::SavedConnection =
+                let connection: zzclawterm_core::SavedConnection =
                     serde_json::from_value(serde_json::json!({
                         "id": "vnc-source", "name": "Source", "type": "vnc", "host": "127.0.0.1",
                         "auth": { "mode": "password", "password": "wrong", "has_password": false }
@@ -1287,9 +1287,9 @@ fn native_outcomes_release_startup_restore_after_periodic_maintenance() {
     use crate::features::remote_desktop::native::apply_native_connection_event;
     use crate::features::test_support::app_with_visible_local_session;
     use gpui::{AppContext as _, TestAppContext};
-    use nyaterm_core::{RestorableOpenTab, test_support::TestTempDir};
-    use nyaterm_remote_desktop::activex::NativeRdpConnectionEvent;
-    use nyaterm_ui::nya_root;
+    use zzclawterm_core::{RestorableOpenTab, test_support::TestTempDir};
+    use zzclawterm_remote_desktop::activex::NativeRdpConnectionEvent;
+    use zzclawterm_ui::nya_root;
 
     for event in [
         NativeRdpConnectionEvent::Connected,
@@ -1304,7 +1304,7 @@ fn native_outcomes_release_startup_restore_after_periodic_maintenance() {
             "control creation",
         )),
     ] {
-        let root = TestTempDir::new("nyaterm-native-restore-outcome");
+        let root = TestTempDir::new("zzclawterm-native-restore-outcome");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "local");
@@ -1377,9 +1377,9 @@ fn native_outcomes_release_startup_restore_after_periodic_maintenance() {
 fn closing_a_native_rdp_session_skips_the_helper_manager() {
     use crate::features::test_support::app_with_visible_local_session;
     use gpui::TestAppContext;
-    use nyaterm_core::test_support::TestTempDir;
+    use zzclawterm_core::test_support::TestTempDir;
 
-    let root = TestTempDir::new("nyaterm-native-close");
+    let root = TestTempDir::new("zzclawterm-native-close");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "local");
@@ -1405,8 +1405,8 @@ pub(super) fn rdp_presentation(
     epoch: u64,
     sequence: u64,
     value: u8,
-) -> nyaterm_remote_desktop::presentation::RdpPresentation {
-    use nyaterm_remote_desktop::presentation::{
+) -> zzclawterm_remote_desktop::presentation::RdpPresentation {
+    use zzclawterm_remote_desktop::presentation::{
         RemotePresentation, RemotePresentationId, RemoteUploadRegion,
     };
     RemotePresentation {
@@ -1419,7 +1419,7 @@ pub(super) fn rdp_presentation(
         height: 8,
         full: true,
         regions: vec![RemoteUploadRegion {
-            rect: nyaterm_remote_desktop::DirtyRect {
+            rect: zzclawterm_remote_desktop::DirtyRect {
                 x: 0,
                 y: 0,
                 width: 8,
@@ -1437,10 +1437,10 @@ fn delayed_reset_keeps_an_already_uploaded_remote_surface() {
     use crate::features::remote_desktop::state::frame_source::RemoteDesktopFrameSource;
     use crate::features::test_support::app_with_visible_local_session;
     use gpui::TestAppContext;
-    use nyaterm_core::test_support::TestTempDir;
-    use nyaterm_remote_desktop::RDP_FRAMEBUFFER_LIMITS;
+    use zzclawterm_core::test_support::TestTempDir;
+    use zzclawterm_remote_desktop::RDP_FRAMEBUFFER_LIMITS;
 
-    let root = TestTempDir::new("nyaterm-delayed-remote-reset");
+    let root = TestTempDir::new("zzclawterm-delayed-remote-reset");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "remote");
@@ -1480,9 +1480,9 @@ fn returning_from_ssh_to_vnc_wakes_restoration_without_protocol_events() {
     use crate::features::test_support::app_with_visible_ssh_session;
     use crate::models::SessionLaunchConfig;
     use gpui::TestAppContext;
-    use nyaterm_core::test_support::TestTempDir;
+    use zzclawterm_core::test_support::TestTempDir;
 
-    let root = TestTempDir::new("nyaterm-vnc-tab-restoration");
+    let root = TestTempDir::new("zzclawterm-vnc-tab-restoration");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_ssh_session(&mut cx, root.path(), "ssh");
@@ -1541,12 +1541,12 @@ fn returning_from_ssh_to_vnc_wakes_restoration_without_protocol_events() {
 fn texture_failure_isolated_and_inactive_framebuffer_can_rebuild() {
     use crate::features::test_support::app_with_visible_local_session;
     use gpui::TestAppContext;
-    use nyaterm_core::test_support::TestTempDir;
-    use nyaterm_remote_desktop::{
+    use zzclawterm_core::test_support::TestTempDir;
+    use zzclawterm_remote_desktop::{
         CursorShape, RDP_FRAMEBUFFER_LIMITS, RemoteDesktopErrorCategory, RemotePoint,
     };
 
-    let root = TestTempDir::new("nyaterm-remote-texture-failure");
+    let root = TestTempDir::new("zzclawterm-remote-texture-failure");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "healthy");
@@ -1624,10 +1624,10 @@ fn texture_failure_isolated_and_inactive_framebuffer_can_rebuild() {
 fn hidden_window_defers_prepared_remote_desktop_uploads() {
     use crate::features::test_support::app_with_visible_local_session;
     use gpui::{TestAppContext, WindowVisibility};
-    use nyaterm_core::test_support::TestTempDir;
-    use nyaterm_remote_desktop::RDP_FRAMEBUFFER_LIMITS;
+    use zzclawterm_core::test_support::TestTempDir;
+    use zzclawterm_remote_desktop::RDP_FRAMEBUFFER_LIMITS;
 
-    let root = TestTempDir::new("nyaterm-remote-hidden-upload");
+    let root = TestTempDir::new("zzclawterm-remote-hidden-upload");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "remote");
@@ -1686,10 +1686,10 @@ fn hidden_window_defers_prepared_remote_desktop_uploads() {
 fn hidden_window_does_not_create_remote_desktop_textures() {
     use crate::features::test_support::app_with_visible_local_session;
     use gpui::{TestAppContext, WindowVisibility};
-    use nyaterm_core::test_support::TestTempDir;
-    use nyaterm_remote_desktop::RDP_FRAMEBUFFER_LIMITS;
+    use zzclawterm_core::test_support::TestTempDir;
+    use zzclawterm_remote_desktop::RDP_FRAMEBUFFER_LIMITS;
 
-    let root = TestTempDir::new("nyaterm-remote-hidden-create");
+    let root = TestTempDir::new("zzclawterm-remote-hidden-create");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "remote");
@@ -1737,9 +1737,9 @@ fn unsupported_activex_never_queues_a_helper_or_waits_for_layout_on_start_or_ret
     use crate::features::test_support::app_with_visible_local_session;
     use crate::models::SessionLaunchConfig;
     use gpui::TestAppContext;
-    use nyaterm_core::test_support::TestTempDir;
-    use nyaterm_remote_desktop::RdpBackend;
-    let root = TestTempDir::new("nyaterm-activex-unsupported");
+    use zzclawterm_core::test_support::TestTempDir;
+    use zzclawterm_remote_desktop::RdpBackend;
+    let root = TestTempDir::new("zzclawterm-activex-unsupported");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "unsupported");
@@ -1750,7 +1750,7 @@ fn unsupported_activex_never_queues_a_helper_or_waits_for_layout_on_start_or_ret
         config.session.windows_authentication = Some("future-auth".into());
         for relay in [
             None,
-            Some(nyaterm_core::connection_route::RelayEndpoint {
+            Some(zzclawterm_core::connection_route::RelayEndpoint {
                 address: "127.0.0.1:1".parse().unwrap(),
                 token: "12345678901234567890123456789012".into(),
             }),
@@ -1785,10 +1785,10 @@ fn unsupported_activex_never_queues_a_helper_or_waits_for_layout_on_start_or_ret
 #[test]
 fn native_shutdown_cancels_pending_initialization_and_rejects_late_launches() {
     use gpui::{AppContext as _, TestAppContext};
-    use nyaterm_core::test_support::TestTempDir;
-    use nyaterm_remote_desktop::RdpBackend;
+    use zzclawterm_core::test_support::TestTempDir;
+    use zzclawterm_remote_desktop::RdpBackend;
 
-    let root = TestTempDir::new("nyaterm-native-shutdown-pending");
+    let root = TestTempDir::new("zzclawterm-native-shutdown-pending");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = crate::features::test_support::app_with_visible_local_session(
@@ -1800,7 +1800,7 @@ fn native_shutdown_cancels_pending_initialization_and_rejects_late_launches() {
         fit_window_rdp_config("pending-native").into();
     config.session.backend = RdpBackend::Windows;
     config.session.windows_authentication = Some("system".into());
-    config.session.clipboard.mode = nyaterm_remote_desktop::RdpClipboardMode::Disabled;
+    config.session.clipboard.mode = zzclawterm_remote_desktop::RdpClipboardMode::Disabled;
     config
         .session
         .backend
@@ -1864,10 +1864,10 @@ fn legacy_native_settings_are_normalized_before_start_launch_and_retry() {
     use crate::features::test_support::app_with_visible_local_session;
     use crate::models::SessionLaunchConfig;
     use gpui::TestAppContext;
-    use nyaterm_core::test_support::TestTempDir;
-    use nyaterm_remote_desktop::{RdpBackend, RdpClipboardMode};
+    use zzclawterm_core::test_support::TestTempDir;
+    use zzclawterm_remote_desktop::{RdpBackend, RdpClipboardMode};
 
-    let root = TestTempDir::new("nyaterm-native-policy");
+    let root = TestTempDir::new("zzclawterm-native-policy");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "legacy-native");
@@ -1938,10 +1938,10 @@ fn builtin_legacy_clipboard_modes_enable_full_clipboard_before_start_and_retry()
     use crate::features::test_support::app_with_visible_local_session;
     use crate::models::SessionLaunchConfig;
     use gpui::TestAppContext;
-    use nyaterm_core::test_support::TestTempDir;
-    use nyaterm_remote_desktop::RdpClipboardMode;
+    use zzclawterm_core::test_support::TestTempDir;
+    use zzclawterm_remote_desktop::RdpClipboardMode;
 
-    let root = TestTempDir::new("nyaterm-builtin-clipboard-policy");
+    let root = TestTempDir::new("zzclawterm-builtin-clipboard-policy");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "legacy-builtin");
@@ -2006,7 +2006,7 @@ fn temporary_rdp_retry_rejects_a_stale_relay_without_falling_back_to_direct() {
     use crate::models::SessionLaunchConfig;
     use crate::test_support::{TestAppCleanup, TestConfigDir};
 
-    let root = TestConfigDir::new("nyaterm-rdp-stale-route");
+    let root = TestConfigDir::new("zzclawterm-rdp-stale-route");
     let mut cx = gpui::TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "rdp");
@@ -2014,7 +2014,7 @@ fn temporary_rdp_retry_rejects_a_stale_relay_without_falling_back_to_direct() {
         let mut config: crate::models::session::RdpLaunchConfig =
             fit_window_rdp_config("Broker").into();
         config.session.relay = Some(
-            nyaterm_core::connection_route::RelayEndpoint {
+            zzclawterm_core::connection_route::RelayEndpoint {
                 address: "127.0.0.1:12345".parse().unwrap(),
                 token: "0123456789abcdef0123456789abcdef".into(),
             }
@@ -2051,7 +2051,7 @@ fn a_browser_tab_keeps_the_shared_frame_clock_alive() {
     use crate::features::test_support::app_with_visible_local_session;
     use crate::test_support::{TestAppCleanup, TestConfigDir};
 
-    let root = TestConfigDir::new("nyaterm-browser-frame-clock");
+    let root = TestConfigDir::new("zzclawterm-browser-frame-clock");
     let mut cx = gpui::TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "remote");

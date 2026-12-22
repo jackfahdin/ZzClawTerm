@@ -1,5 +1,5 @@
 //! Stable browser error vocabulary shared with the independent helper.
-pub use nyaterm_native_protocol::browser::error::{
+pub use zzclawterm_native_protocol::browser::error::{
     ALL_CODES, AUTHENTICATION_REQUIRED, BROWSER_PROCESS_EXITED, CERTIFICATE_INVALID,
     CERTIFICATE_STATUSES, GPU_PROCESS_EXITED, PLUGIN_PROCESS_EXITED, PROCESS_FAILURE_CODES,
     RENDER_PROCESS_EXITED, RENDER_PROCESS_UNRESPONSIVE, SANDBOX_HELPER_EXITED, TRANSIENT_STATUSES,

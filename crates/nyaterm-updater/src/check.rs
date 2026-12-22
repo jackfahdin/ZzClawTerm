@@ -1,12 +1,12 @@
 use std::io::Read as _;
 use std::time::Duration;
 
-use nyaterm_core::NativeUpdateInfo;
-use nyaterm_core::updater::{UpdateChannel, UpdateManifest, parse_current_version};
+use zzclawterm_core::NativeUpdateInfo;
+use zzclawterm_core::updater::{UpdateChannel, UpdateManifest, parse_current_version};
 
 const UPDATE_TIMEOUT: Duration = Duration::from_secs(20);
 const MAX_MANIFEST_BYTES: u64 = 1024 * 1024;
-const USER_AGENT: &str = concat!("nyaterm-app/", env!("CARGO_PKG_VERSION"));
+const USER_AGENT: &str = concat!("zzclawterm-app/", env!("CARGO_PKG_VERSION"));
 
 pub fn check_native_update() -> Result<NativeUpdateInfo, String> {
     let current_version =

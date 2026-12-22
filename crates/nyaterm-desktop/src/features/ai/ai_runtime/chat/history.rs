@@ -1,6 +1,6 @@
 use gpui::{Context, Window};
-use nyaterm_core::AiSessionScopeType;
-use nyaterm_store::StoreDomain;
+use zzclawterm_core::AiSessionScopeType;
+use zzclawterm_store::StoreDomain;
 use std::sync::atomic::Ordering;
 
 use crate::features::{NyaTermApp, formatting::compact_id, runtime_jobs::await_blocking_job};
@@ -174,7 +174,7 @@ impl NyaTermApp {
                             binding_store
                                 .request_fn(StoreDomain::Ai, move |store| {
                                     if binding_epoch.load(Ordering::Acquire) != expected_epoch {
-                                        return Err(nyaterm_store::StorageError::InvalidData(
+                                        return Err(zzclawterm_store::StorageError::InvalidData(
                                             "AI session load cancelled after switching terminal"
                                                 .to_string(),
                                         ));

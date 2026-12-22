@@ -130,7 +130,7 @@ mod tests {
     use std::time::Duration;
 
     use gpui::{AppContext as _, TestAppContext};
-    use nyaterm_core::{AppRuntime, RuntimeMode};
+    use zzclawterm_core::{AppRuntime, RuntimeMode};
 
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
     use crate::features::NyaTermApp;
@@ -196,7 +196,7 @@ mod tests {
     /// used to be re-checked on every tick regardless of the header's mode.
     #[test]
     fn no_clock_runs_for_a_header_that_shows_no_time() {
-        let test_dir = TestConfigDir::new("nyaterm-status-clocks");
+        let test_dir = TestConfigDir::new("zzclawterm-status-clocks");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_header_mode(&mut cx, test_dir.path(), HeaderStatusMode::Session);
@@ -214,7 +214,7 @@ mod tests {
     /// for nothing.
     #[test]
     fn the_header_clock_stops_when_the_header_stops_showing_time() {
-        let test_dir = TestConfigDir::new("nyaterm-status-clocks");
+        let test_dir = TestConfigDir::new("zzclawterm-status-clocks");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_header_mode(&mut cx, test_dir.path(), HeaderStatusMode::DateTime);
@@ -242,7 +242,7 @@ mod tests {
     /// its life in.
     #[test]
     fn no_pending_status_clock_runs_without_a_pending_start() {
-        let test_dir = TestConfigDir::new("nyaterm-status-clocks");
+        let test_dir = TestConfigDir::new("zzclawterm-status-clocks");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_header_mode(&mut cx, test_dir.path(), HeaderStatusMode::Session);

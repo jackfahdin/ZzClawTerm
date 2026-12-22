@@ -8,8 +8,8 @@ use gpui::{
     Anchor, ClickEvent, Context, FontWeight, IntoElement, MouseButton, ScrollDelta, ScrollEvent,
     SharedString, div, point, prelude::*, px, rgb, rgba, svg,
 };
-use nyaterm_core::truncate_preview;
-use nyaterm_ui::{NyaHoverCard, NyaPopover, NyaPopoverAlign, NyaPopoverPlacement};
+use zzclawterm_core::truncate_preview;
+use zzclawterm_ui::{NyaHoverCard, NyaPopover, NyaPopoverAlign, NyaPopoverPlacement};
 
 use crate::features::NyaTermApp;
 use crate::features::shell::{
@@ -17,8 +17,8 @@ use crate::features::shell::{
 };
 use crate::features::view_widgets::{connection_spinner, themed_icon};
 use crate::models::terminal::attention::TabIndicator;
-use nyaterm_ui::icons::resolve_connection_icon;
-use nyaterm_ui::window_chrome::title_drag_region;
+use zzclawterm_ui::icons::resolve_connection_icon;
+use zzclawterm_ui::window_chrome::title_drag_region;
 
 use crate::window_chrome::WindowChrome;
 
@@ -155,7 +155,7 @@ impl NyaTermApp {
             .child(
                 div()
                     .min_w(px(12.))
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .font_weight(FontWeight::MEDIUM)
                     .text_color(rgb(palette.text_muted))
                     .child(format!("{tab_number}")),
@@ -164,7 +164,7 @@ impl NyaTermApp {
                 div()
                     .min_w_0()
                     .flex_1()
-                    .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                     .font_weight(FontWeight::NORMAL)
                     .text_color(if active {
                         rgb(palette.text)
@@ -185,7 +185,7 @@ impl NyaTermApp {
                     .on_mouse_down(MouseButton::Middle, |_, _, cx| cx.stop_propagation())
                     .on_mouse_down(MouseButton::Right, |_, _, cx| cx.stop_propagation())
                     .tooltip(|window, cx| {
-                        nyaterm_ui::NyaTooltip::new(t!("common.close").to_string())
+                        zzclawterm_ui::NyaTooltip::new(t!("common.close").to_string())
                             .build(window, cx)
                     })
                     .group(SharedString::from(format!(
@@ -358,7 +358,7 @@ impl NyaTermApp {
             .child(
                 div()
                     .min_w(px(12.))
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .font_weight(FontWeight::MEDIUM)
                     .text_color(rgb(palette.text_muted))
                     .child(format!("{tab_number}")),
@@ -367,7 +367,7 @@ impl NyaTermApp {
                 div()
                     .min_w_0()
                     .flex_1()
-                    .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                     .font_weight(FontWeight::NORMAL)
                     .text_color(rgb(accent))
                     .overflow_hidden()
@@ -384,7 +384,7 @@ impl NyaTermApp {
                     .on_mouse_down(MouseButton::Middle, |_, _, cx| cx.stop_propagation())
                     .on_mouse_down(MouseButton::Right, |_, _, cx| cx.stop_propagation())
                     .tooltip(|window, cx| {
-                        nyaterm_ui::NyaTooltip::new(t!("common.close").to_string())
+                        zzclawterm_ui::NyaTooltip::new(t!("common.close").to_string())
                             .build(window, cx)
                     })
                     .group(SharedString::from(format!(
@@ -448,7 +448,7 @@ impl NyaTermApp {
     #[inline(never)]
     fn session_strip_tab(
         &mut self,
-        session: nyaterm_transport::SessionInfo,
+        session: zzclawterm_transport::SessionInfo,
         tab_index: usize,
         tab_number: usize,
         group_active: Option<&str>,
@@ -487,25 +487,25 @@ impl NyaTermApp {
             .filter(|icon| !icon.trim().is_empty())
             .map(|icon| {
                 let kind = match session.kind {
-                    nyaterm_transport::SessionKind::LocalPty => "Local",
-                    nyaterm_transport::SessionKind::Ssh => "SSH",
-                    nyaterm_transport::SessionKind::Et => "ET",
-                    nyaterm_transport::SessionKind::Mosh => "Mosh",
-                    nyaterm_transport::SessionKind::Telnet => "Telnet",
-                    nyaterm_transport::SessionKind::Serial => "Serial",
-                    nyaterm_transport::SessionKind::RawTcp => "SSH",
-                    nyaterm_transport::SessionKind::Rdp => "RDP",
-                    nyaterm_transport::SessionKind::Vnc => "VNC",
-                    nyaterm_transport::SessionKind::Spice => "SPICE",
-                    nyaterm_transport::SessionKind::AdbShell
-                    | nyaterm_transport::SessionKind::AdbFiles
-                    | nyaterm_transport::SessionKind::AdbScreen => "ADB",
-                    nyaterm_transport::SessionKind::Ftp => "FTP",
+                    zzclawterm_transport::SessionKind::LocalPty => "Local",
+                    zzclawterm_transport::SessionKind::Ssh => "SSH",
+                    zzclawterm_transport::SessionKind::Et => "ET",
+                    zzclawterm_transport::SessionKind::Mosh => "Mosh",
+                    zzclawterm_transport::SessionKind::Telnet => "Telnet",
+                    zzclawterm_transport::SessionKind::Serial => "Serial",
+                    zzclawterm_transport::SessionKind::RawTcp => "SSH",
+                    zzclawterm_transport::SessionKind::Rdp => "RDP",
+                    zzclawterm_transport::SessionKind::Vnc => "VNC",
+                    zzclawterm_transport::SessionKind::Spice => "SPICE",
+                    zzclawterm_transport::SessionKind::AdbShell
+                    | zzclawterm_transport::SessionKind::AdbFiles
+                    | zzclawterm_transport::SessionKind::AdbScreen => "ADB",
+                    zzclawterm_transport::SessionKind::Ftp => "FTP",
                 };
                 resolve_connection_icon(Some(icon), kind)
             })
             .or_else(|| {
-                use nyaterm_transport::SessionKind;
+                use zzclawterm_transport::SessionKind;
                 matches!(
                     session.kind,
                     SessionKind::AdbShell | SessionKind::AdbFiles | SessionKind::AdbScreen
@@ -718,7 +718,7 @@ impl NyaTermApp {
                     if payload.source_workspace_id != this.workspace_id {
                         this.request_tab_tree_move(
                             payload,
-                            nyaterm_core::MoveTabPlacement::BeforeTab(
+                            zzclawterm_core::MoveTabPlacement::BeforeTab(
                                 drop_target_session_id.clone(),
                             ),
                             cx,
@@ -776,7 +776,7 @@ impl NyaTermApp {
             .child(
                 div()
                     .min_w(px(12.))
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .font_weight(FontWeight::MEDIUM)
                     .text_color(rgb(palette.text_dimmed))
                     .child(format!("{tab_number}")),
@@ -791,7 +791,7 @@ impl NyaTermApp {
                         .min_w_0()
                         .flex_1()
                         .max_w(px(160.))
-                        .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                         .font_weight(FontWeight::NORMAL)
                         .text_color(if is_disconnected {
                             rgb(palette.text_dimmed)
@@ -849,14 +849,14 @@ impl NyaTermApp {
                         } else {
                             t!("common.close")
                         };
-                        nyaterm_ui::NyaTooltip::new(label.to_string()).build(window, cx)
+                        zzclawterm_ui::NyaTooltip::new(label.to_string()).build(window, cx)
                     })
                     .size(px(18.))
                     .flex()
                     .items_center()
                     .justify_center()
                     .rounded_sm()
-                    .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                     .text_color(rgb(palette.text_muted))
                     .when(!is_active && !is_locked, |this| {
                         this.opacity(0.)
@@ -1243,7 +1243,7 @@ impl NyaTermApp {
                         .text_color(rgb(palette.text_muted)),
                 )
                 .tooltip(move |window, cx| {
-                    nyaterm_ui::NyaTooltip::new(open_tabs_label.clone()).build(window, cx)
+                    zzclawterm_ui::NyaTooltip::new(open_tabs_label.clone()).build(window, cx)
                 });
             let overflow_group = group_id.clone();
             let open_tabs_popover = NyaPopover::new(
@@ -1321,7 +1321,7 @@ impl NyaTermApp {
                     .text_color(rgb(palette.text_muted)),
             )
             .tooltip(move |window, cx| {
-                nyaterm_ui::NyaTooltip::new(new_session_label.clone()).build(window, cx)
+                zzclawterm_ui::NyaTooltip::new(new_session_label.clone()).build(window, cx)
             });
         let new_session_popover = NyaPopover::new(
             SharedString::from(format!(
@@ -1460,7 +1460,7 @@ mod tests {
                 })
             }
         }
-        let root = TestConfigDir::new("nyaterm-sync-button-focus");
+        let root = TestConfigDir::new("zzclawterm-sync-button-focus");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "active");
@@ -1468,7 +1468,7 @@ mod tests {
             let metadata = app.session.metadata("active").unwrap().clone();
             app.session.register_session_metadata("other", metadata);
             app.sync_input.toggle_broadcast_to_all();
-            nyaterm_ui::apply_component_theme(
+            zzclawterm_ui::apply_component_theme(
                 app.theme_palette(),
                 gpui::font("Arial"),
                 px(12.),
@@ -1575,7 +1575,7 @@ mod tests {
         vcx.run_until_parked();
         vcx.update(|window, cx| {
             _ = window.draw(cx);
-            assert!(nyaterm_ui::nya_popup_menu_is_active(window, cx));
+            assert!(zzclawterm_ui::nya_popup_menu_is_active(window, cx));
             let app = app.read(cx);
             assert!(app.session.dialog_tab_actions_target().is_none());
             assert_eq!(app.session.active_id(), Some("active"));
@@ -1583,7 +1583,7 @@ mod tests {
         vcx.simulate_keystrokes("escape");
         vcx.run_until_parked();
         vcx.update(|window, cx| {
-            assert!(!nyaterm_ui::nya_popup_menu_is_active(window, cx));
+            assert!(!zzclawterm_ui::nya_popup_menu_is_active(window, cx));
             assert!(app.read(cx).terminal.input_focus().is_focused(window));
         });
 
@@ -1596,7 +1596,7 @@ mod tests {
                 app.update(cx, |app, cx| {
                     app.settings.set_appearance_theme(theme.into());
                     assert_eq!(app.theme_palette().is_dark(), dark);
-                    nyaterm_ui::apply_component_theme(
+                    zzclawterm_ui::apply_component_theme(
                         app.theme_palette(),
                         gpui::font("Arial"),
                         px(12.),

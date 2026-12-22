@@ -1,7 +1,7 @@
 //! One-shot RDP authentication probe used by the connection editor's "test
 //! connection" action.
 //!
-//! The full RDP client runs in the isolated `nyaterm-rdp-helper` process. This
+//! The full RDP client runs in the isolated `zzclawterm-rdp-helper` process. This
 //! probe reuses that helper through [`RdpSessionManager`], waits for the
 //! authenticated session to come up, and then tears it down. It never creates a
 //! tab and never persists a certificate.
@@ -11,7 +11,7 @@
 
 use std::time::{Duration, Instant};
 
-use nyaterm_core::plugins::native::NativeLaunch;
+use zzclawterm_core::plugins::native::NativeLaunch;
 
 use crate::probe::{ProbeError, check_attempt, verify_trust};
 use crate::protocol::{

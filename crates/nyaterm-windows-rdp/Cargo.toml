@@ -1,5 +1,5 @@
 [package]
-name = "nyaterm-windows-rdp"
+name = "zzclawterm-windows-rdp"
 version.workspace = true
 edition.workspace = true
 authors.workspace = true
@@ -7,7 +7,7 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
-nyaterm-remote-desktop.workspace = true
+zzclawterm-remote-desktop.workspace = true
 zeroize.workspace = true
 tracing.workspace = true
 
@@ -21,8 +21,8 @@ cc = "1.2"
 anyhow.workspace = true
 gpui.workspace = true
 gpui_platform.workspace = true
-nyaterm-core.workspace = true
-nyaterm-store.workspace = true
+zzclawterm-core.workspace = true
+zzclawterm-store.workspace = true
 raw-window-handle = "0.6"
 serde_json.workspace = true
 windows = { version = "0.62", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging", "Win32_System_LibraryLoader"] }

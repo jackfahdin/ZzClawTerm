@@ -1,8 +1,8 @@
 //! Bounded retained terminal snapshots and row synthesis. The surface owns paint history.
-use nyaterm_core::models::settings::TerminalWrapMode;
-use nyaterm_terminal::snapshot_window::terminal_snapshot_absolute_window;
-use nyaterm_terminal::{TerminalHistoryState, TerminalSnapshot};
-use nyaterm_terminal_gpui::geometry::terminal_snapshot_covers_display_offset;
+use zzclawterm_core::models::settings::TerminalWrapMode;
+use zzclawterm_terminal::snapshot_window::terminal_snapshot_absolute_window;
+use zzclawterm_terminal::{TerminalHistoryState, TerminalSnapshot};
+use zzclawterm_terminal_gpui::geometry::terminal_snapshot_covers_display_offset;
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
@@ -31,12 +31,12 @@ pub(super) const TERMINAL_SURFACE_SYNTHESIZED_WINDOW_MAX_EXTRA_ROWS: usize = 192
 /// Estimate once when retaining a row; eviction never scans its cells.
 #[derive(Clone)]
 pub(super) struct TerminalRetainedRow {
-    row: Arc<nyaterm_terminal::TerminalSnapshotRow>,
+    row: Arc<zzclawterm_terminal::TerminalSnapshotRow>,
     estimated_bytes: usize,
 }
 
 impl std::ops::Deref for TerminalRetainedRow {
-    type Target = Arc<nyaterm_terminal::TerminalSnapshotRow>;
+    type Target = Arc<zzclawterm_terminal::TerminalSnapshotRow>;
     fn deref(&self) -> &Self::Target {
         &self.row
     }
@@ -132,7 +132,7 @@ impl RetainedSnapshotCache {
     }
     pub(super) fn remember_retained_rows_with_limits(
         &mut self,
-        rows: &[Arc<nyaterm_terminal::TerminalSnapshotRow>],
+        rows: &[Arc<zzclawterm_terminal::TerminalSnapshotRow>],
         window_start: usize,
         max_rows: usize,
         max_bytes: usize,
@@ -189,7 +189,7 @@ impl RetainedSnapshotCache {
     pub(super) fn retained_row(
         &self,
         row: usize,
-    ) -> Option<&Arc<nyaterm_terminal::TerminalSnapshotRow>> {
+    ) -> Option<&Arc<zzclawterm_terminal::TerminalSnapshotRow>> {
         self.rows
             .get(&row.checked_add(self.row_origin)?)
             .map(|retained| &retained.row)
@@ -348,7 +348,7 @@ impl RetainedSnapshotCache {
         viewport_rows: usize,
         scrollback_len: usize,
     ) -> bool {
-        if context.wrap_mode == nyaterm_core::models::settings::TerminalWrapMode::None
+        if context.wrap_mode == zzclawterm_core::models::settings::TerminalWrapMode::None
             || context
                 .current
                 .as_ref()
@@ -416,7 +416,7 @@ impl RetainedSnapshotCache {
     ) -> Option<Arc<TerminalSnapshot>> {
         // Physical-row cache synthesis can split a logical line. Reuse a complete
         // committed frame or request one from the worker instead.
-        if context.wrap_mode == nyaterm_core::models::settings::TerminalWrapMode::None
+        if context.wrap_mode == zzclawterm_core::models::settings::TerminalWrapMode::None
             || context
                 .current
                 .as_ref()
@@ -491,7 +491,7 @@ impl RetainedSnapshotCache {
         }
 
         Some(Arc::new(TerminalSnapshot::from_rows(
-            nyaterm_terminal::TerminalSnapshotMeta {
+            zzclawterm_terminal::TerminalSnapshotMeta {
                 command_blocks: context
                     .current
                     .as_ref()
@@ -546,7 +546,7 @@ impl RetainedSnapshotCache {
             row_data.push(Arc::clone(row));
         }
         Some(Arc::new(TerminalSnapshot::from_rows(
-            nyaterm_terminal::TerminalSnapshotMeta {
+            zzclawterm_terminal::TerminalSnapshotMeta {
                 command_blocks: context
                     .current
                     .as_ref()
@@ -597,7 +597,7 @@ fn terminal_retained_row_window_distance(
         abs_row.saturating_sub(last_row)
     }
 }
-fn terminal_snapshot_row_estimated_bytes(row: &nyaterm_terminal::TerminalSnapshotRow) -> usize {
+fn terminal_snapshot_row_estimated_bytes(row: &zzclawterm_terminal::TerminalSnapshotRow) -> usize {
     let mut bytes = std::mem::size_of_val(row)
         .saturating_add(std::mem::size_of_val(row.cells.as_ref()))
         .saturating_add(std::mem::size_of_val(row.styled_spans.as_ref()))
@@ -617,11 +617,11 @@ fn terminal_snapshot_row_estimated_bytes(row: &nyaterm_terminal::TerminalSnapsho
     }
     bytes
 }
-fn hidden_terminal_cursor_snapshot() -> nyaterm_terminal::CursorSnapshot {
-    nyaterm_terminal::CursorSnapshot {
+fn hidden_terminal_cursor_snapshot() -> zzclawterm_terminal::CursorSnapshot {
+    zzclawterm_terminal::CursorSnapshot {
         row: usize::MAX,
         col: 0,
-        shape: nyaterm_terminal::CursorShape::Hidden,
+        shape: zzclawterm_terminal::CursorShape::Hidden,
         visible: false,
         blinking: false,
     }

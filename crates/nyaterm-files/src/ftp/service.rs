@@ -5,7 +5,7 @@ use std::net::SocketAddr;
 use std::sync::{Arc, Mutex, MutexGuard, TryLockError};
 use std::time::{Duration, SystemTime};
 
-use nyaterm_core::character_encoding::CharacterEncoding;
+use zzclawterm_core::character_encoding::CharacterEncoding;
 use sha2::{Digest, Sha256};
 use suppaftp::Status;
 
@@ -821,7 +821,7 @@ fn modified_secs(value: Option<SystemTime>) -> Option<u64> {
         .map(|value| value.as_secs())
 }
 pub(super) fn temporary_path(path: &str) -> String {
-    format!("{path}.nyaterm-part-{}", nyaterm_core::uuid())
+    format!("{path}.zzclawterm-part-{}", zzclawterm_core::uuid())
 }
 pub(super) fn io_error(error: std::io::Error) -> FtpError {
     if matches!(

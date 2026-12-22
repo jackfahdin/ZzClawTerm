@@ -8,19 +8,19 @@ use crate::features::session::{
     AgentPromptBroker, CredentialPromptBroker, HostKeyPromptBroker, NativeOtpProvider,
 };
 use crate::test_support::{TestConfigDir, blocking_test_store};
-use nyaterm_core::{
+use zzclawterm_core::{
     AiExecutionProfile, ConnectionAuth, ConnectionType, SavedConnection, SecretString,
     SftpCwdFollowMode, SftpSettings, SshAlgorithmMode, SshAlgorithmPreferences, SshProfile,
     SshTerminalType,
 };
-use nyaterm_files::ftp::FtpLogin;
-use nyaterm_store::StoreDomain;
-use nyaterm_transport::SshSessionProfile;
+use zzclawterm_files::ftp::FtpLogin;
+use zzclawterm_store::StoreDomain;
+use zzclawterm_transport::SshSessionProfile;
 use std::path::Path;
 use std::sync::Arc;
 
 fn unique_temp_dir(name: &str) -> TestConfigDir {
-    TestConfigDir::new(&format!("nyaterm-desktop-{name}"))
+    TestConfigDir::new(&format!("zzclawterm-desktop-{name}"))
 }
 
 fn test_ssh_build_context(root: &Path) -> SshSessionConfigBuildContext {
@@ -45,7 +45,7 @@ fn test_ssh_build_context(root: &Path) -> SshSessionConfigBuildContext {
 
 #[test]
 fn connection_test_trust_is_read_only_for_every_protocol_and_jump_level() {
-    use nyaterm_transport::{SshHostKey, SshHostKeyDecision, TelnetSessionConfig};
+    use zzclawterm_transport::{SshHostKey, SshHostKeyDecision, TelnetSessionConfig};
     let dir = unique_temp_dir("test-route-trust");
     let mut context = test_ssh_build_context(dir.path());
     context.persist_known_hosts = false;
@@ -152,19 +152,19 @@ fn connection_test_trust_is_read_only_for_every_protocol_and_jump_level() {
                 "BBBB"
             ))
             .unwrap(),
-        nyaterm_store::KnownHostCheck::Match
+        zzclawterm_store::KnownHostCheck::Match
     ));
 }
 
 #[test]
 fn telnet_network_preparation_loads_shared_routes_and_reports_invalid_references() {
-    use nyaterm_transport::TelnetSessionConfig;
+    use zzclawterm_transport::TelnetSessionConfig;
     let dir = unique_temp_dir("telnet-route-preparation");
     let context = test_ssh_build_context(dir.path());
     context
         .store
         .request_fn(StoreDomain::Tunnels, |store| {
-            store.replace_proxies(&[nyaterm_core::ProxyConfig {
+            store.replace_proxies(&[zzclawterm_core::ProxyConfig {
                 id: "proxy".into(),
                 name: "Proxy".into(),
                 host: "127.0.0.1".into(),
@@ -263,7 +263,7 @@ fn ssh_password_loader_resolves_saved_password_id() {
     let password_id = context
         .store
         .request_fn(StoreDomain::Security, |store| {
-            store.save_password(nyaterm_core::SavedPassword {
+            store.save_password(zzclawterm_core::SavedPassword {
                 sort_order: 0,
                 username: String::new(),
                 id: "pw-1".to_string(),
@@ -401,7 +401,7 @@ fn ssh_session_config_uses_only_selected_credentials_after_reload_and_for_jump_h
 
 #[test]
 fn ftp_saved_password_ids_load_connection_and_account_credentials() {
-    use nyaterm_core::models::credentials::ConnectionPasswordSource;
+    use zzclawterm_core::models::credentials::ConnectionPasswordSource;
 
     let connection = |auth: ConnectionAuth| SavedConnection {
         extensions: Default::default(),
@@ -549,7 +549,7 @@ fn ftp_login_from_auth_preserves_empty_and_whitespace_passwords() {
 
 #[test]
 fn login_identity_policy_is_reloaded_for_ssh_mosh_and_each_jump_host() {
-    use nyaterm_core::models::connection::agent_auth::SshAgentAuthPolicy;
+    use zzclawterm_core::models::connection::agent_auth::SshAgentAuthPolicy;
     let dir = unique_temp_dir("ssh-login-policy");
     let context = test_ssh_build_context(dir.path());
     let jump_policy = SshAgentAuthPolicy::Allowlist {
@@ -728,12 +728,12 @@ fn ssh_session_config_maps_encoding_algorithms_and_sftp_settings() {
             .ssh_algorithms
             .as_ref()
             .map(|preferences| preferences.mode),
-        Some(nyaterm_transport::SshAlgorithmMode::Secure)
+        Some(zzclawterm_transport::SshAlgorithmMode::Secure)
     );
     assert!(config.sftp.enabled);
     assert_eq!(
         config.sftp.cwd_follow_mode,
-        nyaterm_transport::SftpCwdFollowMode::RcFile
+        zzclawterm_transport::SftpCwdFollowMode::RcFile
     );
     assert_eq!(config.sftp.shell_detection_timeout_ms, 5000);
     assert_eq!(config.sftp.filename_encoding, "GBK");

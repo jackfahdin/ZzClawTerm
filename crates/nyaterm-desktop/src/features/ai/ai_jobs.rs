@@ -6,7 +6,7 @@ use std::time::Instant;
 
 use futures::channel::mpsc::UnboundedSender;
 
-use nyaterm_core::{
+use zzclawterm_core::{
     AgentApprovalDecision, AiAgentKind, AiBackendKind, AiChatCompletion, AiChatRequest,
     AiCommandCard, AiMessage, AiMessageRole, AiMode, AiSessionBackendMetadata, AiSettings,
     AppendAiAuditRequest, CommandObservation, agent_response_action, assess_agent_command_risk,
@@ -15,7 +15,7 @@ use nyaterm_core::{
     redact_sensitive_text, resolve_ai_terminal_target, sanitize_ai_diagnostic, truncate_preview,
     uuid,
 };
-use nyaterm_store::{ConnectionStore, StoreBlockingClient, StoreDomain};
+use zzclawterm_store::{ConnectionStore, StoreBlockingClient, StoreDomain};
 
 use crate::features::{
     mcp::McpEphemeralCredential, runtime_jobs::AiChatJobOutput, runtime_jobs::AiChatWorkerEvent,
@@ -56,7 +56,7 @@ pub(in crate::features) fn run_ai_ask_job(
             redact_context(&mut target_context.context);
         }
         request.user_input = redact_sensitive_text(&request.user_input);
-        nyaterm_core::ai::attachments::redact(&mut request.attachments);
+        zzclawterm_core::ai::attachments::redact(&mut request.attachments);
     }
     let session_id = request
         .session_id
@@ -65,7 +65,7 @@ pub(in crate::features) fn run_ai_ask_job(
         .unwrap_or_else(|| format!("ai-session-{}", uuid()));
     request.session_id = Some(session_id.clone());
 
-    let mut history = if agent_history.is_none() || request.agent_kind != AiAgentKind::Nyaterm {
+    let mut history = if agent_history.is_none() || request.agent_kind != AiAgentKind::ZzClawTerm {
         store
             .request_fn(StoreDomain::Ai, |database| database.load_ai_history())
             .map_err(|error| error.to_string())?
@@ -101,7 +101,7 @@ pub(in crate::features) fn run_ai_ask_job(
         return Err("AI request cancelled".to_string());
     }
 
-    if request.agent_kind != AiAgentKind::Nyaterm {
+    if request.agent_kind != AiAgentKind::ZzClawTerm {
         if request.mode != AiMode::Agent {
             return Err("External agents require Agent mode".into());
         }
@@ -127,10 +127,10 @@ pub(in crate::features) fn run_ai_ask_job(
     }
 
     if request.agent_kind == AiAgentKind::Codex {
-        if settings.codex.tool_integration_mode.as_deref() != Some("nyaterm_mcp") {
+        if settings.codex.tool_integration_mode.as_deref() != Some("zzclawterm_mcp") {
             return Err("Codex requires strict NyaTerm MCP tool integration".to_string());
         }
-        let persistent = settings.codex.thread_mode == nyaterm_core::CodexThreadMode::Persistent;
+        let persistent = settings.codex.thread_mode == zzclawterm_core::CodexThreadMode::Persistent;
         let existing_thread_id = persistent
             .then(|| {
                 request
@@ -150,7 +150,7 @@ pub(in crate::features) fn run_ai_ask_job(
                                         metadata.backend == AiBackendKind::Codex
                                             && metadata.codex_terminal_tools_version
                                                 == Some(
-                                                    nyaterm_core::ai::CODEX_TERMINAL_TOOLS_VERSION,
+                                                    zzclawterm_core::ai::CODEX_TERMINAL_TOOLS_VERSION,
                                                 )
                                     })
                                     .and_then(|metadata| metadata.external_thread_id.as_deref())
@@ -230,7 +230,7 @@ pub(in crate::features) fn run_ai_ask_job(
                 external_binding: None,
                 backend: AiBackendKind::Codex,
                 external_thread_id: Some(thread_id.clone()),
-                codex_terminal_tools_version: Some(nyaterm_core::ai::CODEX_TERMINAL_TOOLS_VERSION),
+                codex_terminal_tools_version: Some(zzclawterm_core::ai::CODEX_TERMINAL_TOOLS_VERSION),
             };
             let metadata_session_id = session_id.clone();
             store
@@ -263,7 +263,7 @@ pub(in crate::features) fn run_ai_ask_job(
     }
 
     if request.agent_kind == AiAgentKind::ClaudeCode {
-        if settings.claude_code.tool_integration_mode.as_deref() != Some("nyaterm_mcp") {
+        if settings.claude_code.tool_integration_mode.as_deref() != Some("zzclawterm_mcp") {
             return Err("Claude Code requires strict NyaTerm MCP tool integration".to_string());
         }
         let existing_session_id = request
@@ -434,7 +434,7 @@ pub(super) fn prepare_native_job(
             redact_context(&mut target.context);
         }
         request.user_input = redact_sensitive_text(&request.user_input);
-        nyaterm_core::ai::attachments::redact(&mut request.attachments);
+        zzclawterm_core::ai::attachments::redact(&mut request.attachments);
     }
     let mut history = match history {
         Some(history) => history,
@@ -467,7 +467,7 @@ pub(super) fn prepare_native_job(
         .map_err(|error| error.to_string())?;
     if settings.redaction_enabled {
         for message in &mut history {
-            nyaterm_core::ai::attachments::redact(&mut message.attachments);
+            zzclawterm_core::ai::attachments::redact(&mut message.attachments);
         }
     }
     if settings.record_history && persist {
@@ -498,7 +498,7 @@ pub(super) fn finish_native_job(
 ) -> Result<AiChatJobOutput, String> {
     let metadata = completion.metadata.clone();
     let mut output = if request.mode == AiMode::Agent && request.options.agent_context.is_some() {
-        let decision = nyaterm_core::ai::harness::AgentToolRegistry::decision(&completion)
+        let decision = zzclawterm_core::ai::harness::AgentToolRegistry::decision(&completion)
             .map_err(|error| error.to_string())?;
         AiChatJobOutput {
             metadata: None,
@@ -578,7 +578,7 @@ pub(super) fn record_external_agent_audit(
         blocked: !success,
         source: Some(source.to_string()),
         client: None,
-        capability: Some("nyaterm_mcp".to_string()),
+        capability: Some("zzclawterm_mcp".to_string()),
         session_id: request.session_id.clone(),
         permission_mode: Some(request.permission_mode.clone()),
         approval_decision: None,
@@ -612,7 +612,7 @@ fn ai_agent_job_output(
     request: &AiChatRequest,
     text: String,
     reasoning: Option<String>,
-    tool_calls: Vec<nyaterm_core::AiToolCall>,
+    tool_calls: Vec<zzclawterm_core::AiToolCall>,
 ) -> Result<AiChatJobOutput, String> {
     let parsed = if tool_calls.is_empty() {
         parse_agent_model_output(&text).map_err(|error| error.to_string())?
@@ -717,7 +717,7 @@ pub(in crate::features) fn ai_usage_counts(store: &ConnectionStore) -> (usize, u
 
 #[cfg(test)]
 mod tests {
-    use nyaterm_core::{AiAction, AiChatRequest, AiMode, AiSettings, AiTerminalTarget, AiToolCall};
+    use zzclawterm_core::{AiAction, AiChatRequest, AiMode, AiSettings, AiTerminalTarget, AiToolCall};
 
     use super::ai_agent_job_output;
 

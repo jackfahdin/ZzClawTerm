@@ -2,7 +2,7 @@
 //! start/stop, while channel acquisitions and drops never block on process I/O.
 use futures::channel::oneshot;
 use futures::future::BoxFuture;
-use nyaterm_core::x11::{X11ChannelConnection, X11Connection, X11Error};
+use zzclawterm_core::x11::{X11ChannelConnection, X11Connection, X11Error};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Condvar, Mutex, Weak};
 use std::time::{Duration, Instant};
@@ -147,7 +147,7 @@ impl X11ServerManager {
                 state.stopped = false;
                 let shared = self.shared.clone();
                 if std::thread::Builder::new()
-                    .name("nyaterm-x11-manager".into())
+                    .name("zzclawterm-x11-manager".into())
                     .spawn(move || supervise(shared))
                     .is_err()
                 {
@@ -335,7 +335,7 @@ fn supervise(shared: Arc<Shared>) {
 mod tests {
     use crate::manager::X11ServerManager;
     use futures::executor::block_on;
-    use nyaterm_core::x11::{X11Connection, X11Endpoint, X11Error, X11Lifetime};
+    use zzclawterm_core::x11::{X11Connection, X11Endpoint, X11Error, X11Lifetime};
     use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
     use std::sync::{Arc, mpsc};
     use std::time::{Duration, Instant};

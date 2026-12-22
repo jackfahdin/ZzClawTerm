@@ -2,10 +2,10 @@ use super::{CapabilityCaller, CapabilityRequest};
 use crate::features::NyaTermApp;
 use crate::features::runtime_jobs::await_blocking_result;
 use gpui::Context;
-use nyaterm_core::ai::{AppendAiAuditRequest, RiskLevel, sanitize_ai_diagnostic};
-use nyaterm_core::capabilities::RiskAssessment;
-use nyaterm_mcp_protocol::definition_for_tool;
-use nyaterm_store::StoreDomain;
+use zzclawterm_core::ai::{AppendAiAuditRequest, RiskLevel, sanitize_ai_diagnostic};
+use zzclawterm_core::capabilities::RiskAssessment;
+use zzclawterm_mcp_protocol::definition_for_tool;
+use zzclawterm_store::StoreDomain;
 use serde_json::Value;
 use std::time::Instant;
 
@@ -15,7 +15,7 @@ pub(super) struct McpAuditContext {
     pub(super) client: String,
     pub(super) capability: String,
     pub(super) session_id: Option<String>,
-    pub(super) permission_mode: nyaterm_core::AiPermissionMode,
+    pub(super) permission_mode: zzclawterm_core::AiPermissionMode,
     pub(super) risk_level: Option<RiskLevel>,
     pub(super) approval_decision: Option<String>,
     pub(super) started_at: Instant,
@@ -30,11 +30,11 @@ impl NyaTermApp {
         cx: &mut Context<Self>,
     ) {
         let permission_mode = if self.ai.run_settings().agent_command_execution_mode
-            == nyaterm_core::AgentCommandExecutionMode::ConfirmEach
+            == zzclawterm_core::AgentCommandExecutionMode::ConfirmEach
         {
-            nyaterm_core::AiPermissionMode::Confirm
+            zzclawterm_core::AiPermissionMode::Confirm
         } else {
-            nyaterm_core::AiPermissionMode::Auto
+            zzclawterm_core::AiPermissionMode::Auto
         };
         self.persist_mcp_audit(
             AppendAiAuditRequest {

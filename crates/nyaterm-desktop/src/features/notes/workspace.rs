@@ -1,8 +1,8 @@
 //! One retained editor per note; moving its host never reloads its document.
 use gpui::{App, AppContext as _, Context, Entity, IntoElement, Window, div, prelude::*};
-use nyaterm_core::{NoteDocument, NoteNodeKind};
-use nyaterm_store::{StoreDomain, store_request};
-use nyaterm_ui::{NyaButton, NyaDialogWindowExt, NyaWindowHandle, nya_root};
+use zzclawterm_core::{NoteDocument, NoteNodeKind};
+use zzclawterm_store::{StoreDomain, store_request};
+use zzclawterm_ui::{NyaButton, NyaDialogWindowExt, NyaWindowHandle, nya_root};
 use rust_i18n::t;
 use std::cell::Cell;
 use std::rc::Rc;
@@ -249,7 +249,7 @@ pub(super) fn mount_editor(
         let result: anyhow::Result<NyaWindowHandle> =
             cx.open_window_sync(options, move |window, cx| {
                 if let Some(parent) = parent {
-                    nyaterm_ui::sizing::inherit_window_metrics(parent.into(), window, cx);
+                    zzclawterm_ui::sizing::inherit_window_metrics(parent.into(), window, cx);
                 }
                 window.on_window_should_close(cx, move |_, cx| {
                     let Some(view) = weak.upgrade() else {

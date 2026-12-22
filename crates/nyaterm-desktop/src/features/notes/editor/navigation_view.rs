@@ -2,11 +2,11 @@
 use std::{rc::Rc, sync::Arc};
 
 use gpui::{Context, IntoElement, MouseButton, Pixels, Window, div, prelude::*, px, rgb};
-use nyaterm_core::models::notes::editor_preferences::NotesEditorPreferenceChange;
-use nyaterm_notes_gpui::editor::{EditorPane, NoteBodyLayout, NoteViewMode};
-use nyaterm_notes_gpui::outline::{OutlineAction, OutlineHandler};
-use nyaterm_ui::markdown::navigation::{NyaMarkdownLayout, NyaMarkdownLayoutHandler};
-use nyaterm_ui::{NyaPopover, NyaPopoverAlign, NyaPopoverPlacement, ThemePalette};
+use zzclawterm_core::models::notes::editor_preferences::NotesEditorPreferenceChange;
+use zzclawterm_notes_gpui::editor::{EditorPane, NoteBodyLayout, NoteViewMode};
+use zzclawterm_notes_gpui::outline::{OutlineAction, OutlineHandler};
+use zzclawterm_ui::markdown::navigation::{NyaMarkdownLayout, NyaMarkdownLayoutHandler};
+use zzclawterm_ui::{NyaPopover, NyaPopoverAlign, NyaPopoverPlacement, ThemePalette};
 use rust_i18n::t;
 
 use super::NoteEditor;
@@ -141,7 +141,7 @@ impl NoteEditor {
     }
 
     fn divider(&self, palette: ThemePalette, cx: &mut Context<Self>) -> gpui::AnyElement {
-        nyaterm_ui::resize_handle::vertical_resize_handle_visual(
+        zzclawterm_ui::resize_handle::vertical_resize_handle_visual(
             palette,
             self.navigation.dragging_split,
             false,
@@ -191,7 +191,7 @@ impl NoteEditor {
                 this.outline_action(action, token, window, cx)
             });
         });
-        nyaterm_notes_gpui::outline::outline_with_metrics(
+        zzclawterm_notes_gpui::outline::outline_with_metrics(
             syntax
                 .as_ref()
                 .map(|syntax| syntax.headings.as_ref())
@@ -316,7 +316,7 @@ impl NoteEditor {
             .map_or(0, |syntax| syntax.headings.len());
         let max_height =
             (f32::from(self.navigation.root_bounds.size.height) - 70.).clamp(80., 420.);
-        let height = nyaterm_notes_gpui::outline::preferred_height_with_metrics(
+        let height = zzclawterm_notes_gpui::outline::preferred_height_with_metrics(
             heading_count,
             self.app
                 .upgrade()
@@ -350,7 +350,7 @@ impl NoteEditor {
     pub(super) fn render_note_body(
         &self,
         palette: ThemePalette,
-        actions: Option<nyaterm_ui::text::NyaCodeBlockPresenter>,
+        actions: Option<zzclawterm_ui::text::NyaCodeBlockPresenter>,
         cx: &mut Context<Self>,
     ) -> gpui::AnyElement {
         let owner = cx.weak_entity();
@@ -408,7 +408,7 @@ impl NoteEditor {
         );
         let content_width = f32::from(self.navigation.root_bounds.size.width)
             - if outline.is_some() { 200. } else { 0. };
-        nyaterm_notes_gpui::editor::body_with_layout(
+        zzclawterm_notes_gpui::editor::body_with_layout(
             &self.editor,
             &self.markdown_preview,
             self.layout.mode,

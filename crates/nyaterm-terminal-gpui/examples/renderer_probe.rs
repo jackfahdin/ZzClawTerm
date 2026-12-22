@@ -13,8 +13,8 @@ use gpui::{
     IntoElement, LayoutId, ParentElement, Pixels, Render, Styled, Window, WindowBounds,
     WindowOptions, div, point, prelude::FluentBuilder, px, rgb, rgba, size,
 };
-use nyaterm_terminal::{TerminalScreen, TerminalSnapshot};
-use nyaterm_terminal_gpui::{NyaTerminalElement, NyaTerminalLayoutCache, TerminalLineDecorations};
+use zzclawterm_terminal::{TerminalScreen, TerminalSnapshot};
+use zzclawterm_terminal_gpui::{NyaTerminalElement, NyaTerminalLayoutCache, TerminalLineDecorations};
 use serde_json::json;
 
 const COLS: u16 = 120;
@@ -115,7 +115,7 @@ impl Render for Probe {
         if self.cold {
             self.cache.lock().unwrap().clear();
         }
-        let palette = nyaterm_ui::theme_palette("github-dark");
+        let palette = zzclawterm_ui::theme_palette("github-dark");
         let mut inner = NyaTerminalElement::new(
             Arc::clone(&self.snapshot),
             Arc::new(Vec::new()),
@@ -191,10 +191,10 @@ fn fixture(kind: &str, cell_graphics: bool) -> Arc<TerminalSnapshot> {
             "blocks" => "█▀▄─".repeat(usize::from(COLS) / 4),
             "ime-transparent" | "ime-wallpaper" => format!("\x1b[48;2;255;0;255m█░▒▓█░▒▓{}\x1b[0m", "M".repeat(12)),
             "text" => format!(
-                "row {row:02}  user@nyaterm  0123456789  CPU 25%  memory 512 MiB  /synthetic/path"
+                "row {row:02}  user@zzclawterm  0123456789  CPU 25%  memory 512 MiB  /synthetic/path"
             ),
             "mixed" => {
-                format!("│ row {row:02}  CPU ▓▓▓▓░░░░  █▀▄  ───────  user@nyaterm  512 MiB │")
+                format!("│ row {row:02}  CPU ▓▓▓▓░░░░  █▀▄  ───────  user@zzclawterm  512 MiB │")
             }
             "contrast" => match row % 6 {
                 0 => "ANSI16  \x1b[36;42m resources/ \x1b[0m",

@@ -1,8 +1,8 @@
 use gpui::{App, AppContext as _, Context, Window};
-use nyaterm_core::terminal::script::{
+use zzclawterm_core::terminal::script::{
     ScriptDispatch, ScriptEnvironment, ScriptLanguage, normalize_script, plan_script,
 };
-use nyaterm_notes_gpui::runbook::{Review, RunbookAction, RunbookHandler, RunbookView, Target};
+use zzclawterm_notes_gpui::runbook::{Review, RunbookAction, RunbookHandler, RunbookView, Target};
 use rust_i18n::t;
 use std::{
     collections::HashMap,
@@ -31,10 +31,10 @@ impl NoteRunState {
         self.last_target = None;
     }
 
-    fn command_groups(&self) -> nyaterm_notes_gpui::runbook::CommandGrouping {
+    fn command_groups(&self) -> zzclawterm_notes_gpui::runbook::CommandGrouping {
         let cache = self.command_cache.clone();
         Arc::new(move |language, source| {
-            if source.len() > nyaterm_core::terminal::script::MAX_SCRIPT_BYTES {
+            if source.len() > zzclawterm_core::terminal::script::MAX_SCRIPT_BYTES {
                 return None;
             }
             let key = (language, source.to_string());
@@ -42,7 +42,7 @@ impl NoteRunState {
             cache
                 .entry(key)
                 .or_insert_with(|| {
-                    nyaterm_core::terminal::script::commands::command_ranges(language, source)
+                    zzclawterm_core::terminal::script::commands::command_ranges(language, source)
                 })
                 .clone()
         })
@@ -323,7 +323,7 @@ impl NoteEditor {
 mod tests {
     use super::{NoteRunState, PendingRun};
     use crate::features::terminal::note_scripts::NoteTerminalTarget;
-    use nyaterm_core::terminal::script::{ScriptEnvironment, ScriptLanguage};
+    use zzclawterm_core::terminal::script::{ScriptEnvironment, ScriptLanguage};
 
     #[test]
     fn clearing_target_cancels_review_and_drops_feedback_for_the_old_session() {

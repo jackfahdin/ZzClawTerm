@@ -90,7 +90,7 @@ impl BrowserHelper {
         let worker_queue = queue.clone();
         let path = path.to_path_buf();
         std::thread::Builder::new()
-            .name("nyaterm-browser-supervisor".into())
+            .name("zzclawterm-browser-supervisor".into())
             .spawn(move || {
                 // Keep component and profile leases until the running helper is reaped.
                 let _lease = lease;
@@ -182,7 +182,7 @@ impl BrowserHelper {
         let worker_control = control.clone();
         let worker_queue = queue.clone();
         std::thread::Builder::new()
-            .name("nyaterm-browser-host".into())
+            .name("zzclawterm-browser-host".into())
             .spawn(move || {
                 // Keep component and profile leases until the host is gone.
                 let _lease = lease;

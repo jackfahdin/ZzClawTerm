@@ -1,5 +1,5 @@
 use gpui::{AnyElement, App, ClickEvent, IntoElement, Window, div, prelude::*, rgb};
-use nyaterm_ui::{NyaButton, NyaButtonVariant, ThemePalette};
+use zzclawterm_ui::{NyaButton, NyaButtonVariant, ThemePalette};
 use rust_i18n::t;
 
 pub fn note_chip(
@@ -14,7 +14,7 @@ pub fn note_chip(
         .child(
             NyaButton::new(
                 format!("ai-note-open-{id}"),
-                format!("#{}", nyaterm_core::truncate_preview(title, 22)),
+                format!("#{}", zzclawterm_core::truncate_preview(title, 22)),
             )
             .small()
             .tooltip(title.to_owned())

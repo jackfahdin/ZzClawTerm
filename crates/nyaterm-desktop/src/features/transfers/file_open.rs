@@ -1,7 +1,7 @@
 use super::file_operations::FileOperationEndpoint;
 use crate::features::NyaTermApp;
 use gpui::{Context, Window};
-use nyaterm_files::sftp::SftpFileEntry;
+use zzclawterm_files::sftp::SftpFileEntry;
 
 #[derive(Clone, Copy)]
 pub(in crate::features) enum FileOpenMode {
@@ -28,7 +28,7 @@ impl NyaTermApp {
             crate::features::file_manager::PaneEndpoint::Mtp(_)
         ) {
             self.shell
-                .set_status(nyaterm_android::mtp::ErrorCode::Unsupported.to_string());
+                .set_status(zzclawterm_android::mtp::ErrorCode::Unsupported.to_string());
             cx.notify();
             return;
         }

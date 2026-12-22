@@ -1,7 +1,7 @@
-//! Application window options; shell widgets and placement live in nyaterm-ui.
+//! Application window options; shell widgets and placement live in zzclawterm-ui.
 use gpui::{App, WindowOptions};
-use nyaterm_ui::NyaWindowHandle;
-pub(in crate::features) use nyaterm_ui::child_window::shell::{
+use zzclawterm_ui::NyaWindowHandle;
+pub(in crate::features) use zzclawterm_ui::child_window::shell::{
     ChildWindowChrome, ChildWindowCloseHandler, ChildWindowSpec, child_window_root,
     focus_child_window_shell_if_idle, init_key_bindings, modal_scrim_is_drawn,
     modal_scrim_owns_input,
@@ -26,11 +26,11 @@ pub(in crate::features) fn child_window_options(
     } else {
         None
     };
-    let options = nyaterm_ui::child_window::shell::child_window_options(
+    let options = zzclawterm_ui::child_window::shell::child_window_options(
         spec,
         parent,
         Some(
-            nyaterm_core::app_identity::AppFlavor::current()
+            zzclawterm_core::app_identity::AppFlavor::current()
                 .desktop_id()
                 .to_string(),
         ),

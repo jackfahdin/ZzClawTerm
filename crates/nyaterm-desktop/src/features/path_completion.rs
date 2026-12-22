@@ -6,15 +6,15 @@ use futures::{
     future::{BoxFuture, Shared},
 };
 use gpui::{ScrollHandle, Task, point, px};
-use nyaterm_file_browser_gpui::completion::{
+use zzclawterm_file_browser_gpui::completion::{
     CompletionPresentation, CompletionStatus, PathCandidate,
 };
-use nyaterm_files::file_browser::FileBrowserService;
-use nyaterm_files::file_browser::completion::{
+use zzclawterm_files::file_browser::FileBrowserService;
+use zzclawterm_files::file_browser::completion::{
     CANDIDATE_LIMIT, CompletionLimits, CompletionListing, CompletionQuery, PathAnchor, PathStyle,
     QUERY_TIMEOUT, candidates,
 };
-use nyaterm_files::sftp::{RemoteFilePath, SftpTransferControl};
+use zzclawterm_files::sftp::{RemoteFilePath, SftpTransferControl};
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -59,7 +59,7 @@ impl CompletionWorker {
         }
     }
 
-    pub fn seed(&self, path: RemoteFilePath, entries: &[nyaterm_files::sftp::SftpFileEntry]) {
+    pub fn seed(&self, path: RemoteFilePath, entries: &[zzclawterm_files::sftp::SftpFileEntry]) {
         let limits = CompletionLimits::default();
         let mut listing = CompletionListing {
             entries: Vec::new(),
@@ -394,10 +394,10 @@ mod tests {
     use super::{CompletionWorker, PathCompletionState};
     use crate::blocking_jobs::BlockingJobScheduler;
     use futures::FutureExt;
-    use nyaterm_file_browser_gpui::completion::CompletionStatus;
-    use nyaterm_files::file_browser::FileBrowserService;
-    use nyaterm_files::file_browser::completion::{CompletionListing, CompletionQuery, PathStyle};
-    use nyaterm_files::sftp::{RemoteFilePath, SftpFileEntry, SftpFileType};
+    use zzclawterm_file_browser_gpui::completion::CompletionStatus;
+    use zzclawterm_files::file_browser::FileBrowserService;
+    use zzclawterm_files::file_browser::completion::{CompletionListing, CompletionQuery, PathStyle};
+    use zzclawterm_files::sftp::{RemoteFilePath, SftpFileEntry, SftpFileType};
     use std::sync::Arc;
 
     fn listing() -> Arc<CompletionListing> {

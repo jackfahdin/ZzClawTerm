@@ -1,6 +1,6 @@
 use gpui::Context;
-use nyaterm_core::{WorkspaceId, WorkspaceRestoreState};
-use nyaterm_store::{BootstrapSnapshot, StoreDomain};
+use zzclawterm_core::{WorkspaceId, WorkspaceRestoreState};
+use zzclawterm_store::{BootstrapSnapshot, StoreDomain};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub(crate) enum SharedStateDomain {
@@ -46,7 +46,7 @@ pub(crate) struct SettingsDraftRevisions {
 }
 
 pub(crate) enum GlobalStateMutation {
-    UpdateSettings(Box<nyaterm_core::AppSettingsSummary>),
+    UpdateSettings(Box<zzclawterm_core::AppSettingsSummary>),
     ReplaceSnapshot {
         snapshot: Box<BootstrapSnapshot>,
         domain: SharedStateDomain,
@@ -185,8 +185,8 @@ impl ProcessStateStore {
 }
 
 fn preserve_workspace_local_settings(
-    local: &nyaterm_core::AppSettingsSummary,
-    incoming: &mut nyaterm_core::AppSettingsSummary,
+    local: &zzclawterm_core::AppSettingsSummary,
+    incoming: &mut zzclawterm_core::AppSettingsSummary,
 ) {
     incoming.ui_left_panel_width = local.ui_left_panel_width;
     incoming.ui_right_panel_width = local.ui_right_panel_width;
@@ -214,7 +214,7 @@ fn preserve_workspace_local_settings(
 
 #[cfg(test)]
 mod tests {
-    use nyaterm_store::{LoadBootstrap, StoreConfig, StoreRuntime};
+    use zzclawterm_store::{LoadBootstrap, StoreConfig, StoreRuntime};
 
     use super::{
         GlobalStateMutation, ProcessStateStore, SettingsDraftRevisions, SharedStateDomain,
@@ -222,7 +222,7 @@ mod tests {
     use crate::test_support::TestConfigDir;
 
     fn process_state() -> (TestConfigDir, ProcessStateStore) {
-        let root = TestConfigDir::new("nyaterm-process-state");
+        let root = TestConfigDir::new("zzclawterm-process-state");
         let runtime = StoreRuntime::spawn(StoreConfig {
             config_dir: root.path().join("config"),
             portable_key_path: None,

@@ -1,6 +1,6 @@
 use gpui::{AppContext, Context, IntoElement, SharedString, div, prelude::*, px, rgb};
-use nyaterm_core::plugins::management::PluginKey;
-use nyaterm_ui::tab_close::NyaTabCloseButton;
+use zzclawterm_core::plugins::management::PluginKey;
+use zzclawterm_ui::tab_close::NyaTabCloseButton;
 use rust_i18n::t;
 
 use crate::features::NyaTermApp;
@@ -198,7 +198,7 @@ impl NyaTermApp {
                     );
                 }),
             )
-            .child(nyaterm_ui::icons::mono_icon(
+            .child(zzclawterm_ui::icons::mono_icon(
                 "icons/extensions.svg",
                 rgb(palette.text_muted).into(),
                 16.,
@@ -208,7 +208,7 @@ impl NyaTermApp {
                     .flex_1()
                     .min_w_0()
                     .truncate()
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .child(title),
             )
             .child(
@@ -229,12 +229,12 @@ mod tests {
     use crate::models::WorkspaceTabId;
     use crate::test_support::{TestAppCleanup, TestConfigDir};
     use gpui::{AppContext, TestAppContext};
-    use nyaterm_core::plugins::management::PluginKey;
-    use nyaterm_core::plugins::native::NativeComponentId;
+    use zzclawterm_core::plugins::management::PluginKey;
+    use zzclawterm_core::plugins::native::NativeComponentId;
 
     #[test]
     fn detail_tabs_are_unique_transient_and_never_become_sessions() {
-        let dir = TestConfigDir::new("nyaterm-plugin-detail-tabs");
+        let dir = TestConfigDir::new("zzclawterm-plugin-detail-tabs");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "session");
@@ -265,7 +265,7 @@ mod tests {
                 .serialize_terminal_window_layout(&session_ids)
                 .unwrap();
             let restored =
-                nyaterm_core::workspace_layout::tabs::TerminalWindowNode::restore_layout(
+                zzclawterm_core::workspace_layout::tabs::TerminalWindowNode::restore_layout(
                     &saved,
                     &session_ids,
                 )

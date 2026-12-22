@@ -21,7 +21,7 @@ use crate::models::{
 use crate::terminal::{TerminalBufferMatch, TerminalKeyMode};
 use crate::test_support::TestConfigDir;
 use gpui::{AppContext as _, KeyDownEvent, MouseButton, TestAppContext};
-use nyaterm_terminal::TerminalScreen;
+use zzclawterm_terminal::TerminalScreen;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -227,7 +227,7 @@ fn terminal_paint_window_snapshot_prefers_latest_live_frame_over_retained_surfac
 
 #[test]
 fn live_surface_frame_waits_for_matching_worker_geometry_and_a_live_snapshot() {
-    let root = TestConfigDir::new("nyaterm-live-scroll-geometry");
+    let root = TestConfigDir::new("zzclawterm-live-scroll-geometry");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "live-scroll");
@@ -251,7 +251,7 @@ fn live_surface_frame_waits_for_matching_worker_geometry_and_a_live_snapshot() {
 
 #[test]
 fn live_surface_frame_uses_current_cursor_policy_without_resetting_blink_phase() {
-    let root = TestConfigDir::new("nyaterm-live-scroll-cursor");
+    let root = TestConfigDir::new("zzclawterm-live-scroll-cursor");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "live-scroll");
@@ -474,7 +474,7 @@ fn terminal_cursor_position_change_is_detected_for_a_new_live_position() {
 
 #[test]
 fn moving_the_live_cursor_resets_a_hidden_blink_phase_before_paint() {
-    let root = TestConfigDir::new("nyaterm-cursor-position");
+    let root = TestConfigDir::new("zzclawterm-cursor-position");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), CURSOR_POSITION_SESSION_ID);
@@ -1042,7 +1042,7 @@ fn terminal_input_latency_active_uses_short_idle_window() {
 
 #[test]
 fn legacy_low_latency_setting_does_not_override_individual_feature_switches() {
-    let root = TestConfigDir::new("nyaterm-retired-low-latency");
+    let root = TestConfigDir::new("zzclawterm-retired-low-latency");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "s1");
@@ -1385,7 +1385,7 @@ fn terminal_status_changed_detects_identical_text() {
 #[test]
 fn rejected_input_and_paste_leave_recording_empty_and_preserve_session_encoding() {
     use crate::models::SessionLaunchConfig;
-    let root = TestConfigDir::new("nyaterm-rejected-encoding-input");
+    let root = TestConfigDir::new("zzclawterm-rejected-encoding-input");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "encoded");
@@ -1448,7 +1448,7 @@ fn rejected_input_and_paste_leave_recording_empty_and_preserve_session_encoding(
 #[test]
 fn paste_targets_use_their_own_charset_and_bracketed_mode() {
     use crate::models::SessionLaunchConfig;
-    let root = TestConfigDir::new("nyaterm-paste-charset-targets");
+    let root = TestConfigDir::new("zzclawterm-paste-charset-targets");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "gbk");
@@ -1498,12 +1498,12 @@ fn paste_targets_use_their_own_charset_and_bracketed_mode() {
 #[test]
 fn telnet_gpui_enter_submits_locally_edited_text_in_the_session_charset() {
     use crate::models::SessionLaunchConfig;
-    use nyaterm_core::character_encoding::CharacterEncoding;
-    use nyaterm_transport::{TelnetEnterMode, TelnetSessionConfig};
+    use zzclawterm_core::character_encoding::CharacterEncoding;
+    use zzclawterm_transport::{TelnetEnterMode, TelnetSessionConfig};
     use std::io::Read;
     use std::net::TcpListener;
 
-    let root = TestConfigDir::new("nyaterm-telnet-local-input");
+    let root = TestConfigDir::new("zzclawterm-telnet-local-input");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "fixture");
@@ -1532,7 +1532,7 @@ fn telnet_gpui_enter_submits_locally_edited_text_in_the_session_charset() {
                 encoding: encoding.label().into(),
                 send_naws: false,
                 keep_alive_interval_secs: 0,
-                auto_login: nyaterm_transport::TelnetAutoLoginConfig {
+                auto_login: zzclawterm_transport::TelnetAutoLoginConfig {
                     enabled: false,
                     ..Default::default()
                 },
@@ -1571,11 +1571,11 @@ fn reconnect_drops_old_enter_release_and_repeat_even_after_new_kitty_negotiation
     use crate::features::terminal::terminal_runtime::view_io::TerminalMouseReportRequest;
     use crate::models::{SessionLaunchConfig, TerminalProtocolState};
     use gpui::KeyUpEvent;
-    use nyaterm_transport::TelnetSessionConfig;
+    use zzclawterm_transport::TelnetSessionConfig;
     use std::io::Read;
     use std::net::TcpListener;
 
-    let root = TestConfigDir::new("nyaterm-reconnect-key-wire");
+    let root = TestConfigDir::new("zzclawterm-reconnect-key-wire");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "fixture");
@@ -1662,14 +1662,14 @@ fn reconnect_drops_old_enter_release_and_repeat_even_after_new_kitty_negotiation
 fn encoding_failures_write_nothing_and_mouse_and_protocol_bytes_bypass_charset() {
     use crate::features::terminal::terminal_runtime::view_io::TerminalMouseReportRequest;
     use crate::models::SessionLaunchConfig;
-    use nyaterm_core::terminal::editing::{EditCapability, EditPhase};
-    use nyaterm_core::terminal::input_tracker::InputSelectionRange;
-    use nyaterm_terminal::editing::InputMapping;
-    use nyaterm_transport::TelnetSessionConfig;
+    use zzclawterm_core::terminal::editing::{EditCapability, EditPhase};
+    use zzclawterm_core::terminal::input_tracker::InputSelectionRange;
+    use zzclawterm_terminal::editing::InputMapping;
+    use zzclawterm_transport::TelnetSessionConfig;
     use std::io::Read;
     use std::net::TcpListener;
 
-    let root = TestConfigDir::new("nyaterm-encoding-wire");
+    let root = TestConfigDir::new("zzclawterm-encoding-wire");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "fixture");
@@ -1815,7 +1815,7 @@ fn encoding_failures_write_nothing_and_mouse_and_protocol_bytes_bypass_charset()
 
 #[test]
 fn pasted_line_breaks_are_cr_outside_bracketed_paste_and_untouched_inside_it() {
-    let root = TestConfigDir::new("nyaterm-paste-line-breaks");
+    let root = TestConfigDir::new("zzclawterm-paste-line-breaks");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "bracketed");
@@ -1855,11 +1855,11 @@ fn pasted_line_breaks_are_cr_outside_bracketed_paste_and_untouched_inside_it() {
 #[test]
 fn sync_paste_encodes_each_live_target_and_stops_when_primary_cannot_encode() {
     use crate::models::SessionLaunchConfig;
-    use nyaterm_transport::TelnetSessionConfig;
+    use zzclawterm_transport::TelnetSessionConfig;
     use std::io::Read;
     use std::net::TcpListener;
 
-    let root = TestConfigDir::new("nyaterm-sync-paste-wire");
+    let root = TestConfigDir::new("zzclawterm-sync-paste-wire");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "fixture");
@@ -1917,7 +1917,7 @@ fn sync_paste_encodes_each_live_target_and_stops_when_primary_cannot_encode() {
         app.send_terminal_paste_input("测试😀", cx);
         assert_eq!(
             app.shell.status(),
-            nyaterm_core::terminal_input_fanout_status("pasted", 8, 1, 1)
+            zzclawterm_core::terminal_input_fanout_status("pasted", 8, 1, 1)
         );
         // A failed primary must stop fanout before either successful peer sees text.
         app.session.select_active_session(&ids[2]);
@@ -1938,7 +1938,7 @@ fn sync_paste_encodes_each_live_target_and_stops_when_primary_cannot_encode() {
             .unwrap();
         assert_eq!(std::fs::read_to_string(path).unwrap(), "");
     });
-    let mut gb18030 = nyaterm_core::character_encoding::CharacterEncoding::Gb18030
+    let mut gb18030 = zzclawterm_core::character_encoding::CharacterEncoding::Gb18030
         .encode("测试😀")
         .unwrap();
     gb18030.extend_from_slice(b"END");
@@ -1970,15 +1970,15 @@ fn localized_prompts_filter_recording_without_hiding_ordinary_multilingual_input
 
 fn assert_recording_prompt_isolation(sensitive_prompt: &str, ordinary_prompt: &str) {
     use crate::models::SessionLaunchConfig;
-    use nyaterm_recording::recording::{
+    use zzclawterm_recording::recording::{
         ExistingFileBehavior, RecordingContext, RecordingMode, RecordingProfile,
         RecordingRotationPolicy,
     };
-    use nyaterm_transport::TelnetSessionConfig;
+    use zzclawterm_transport::TelnetSessionConfig;
     use std::io::Read;
     use std::net::TcpListener;
 
-    let root = TestConfigDir::new("nyaterm-sensitive-recording-wire");
+    let root = TestConfigDir::new("zzclawterm-sensitive-recording-wire");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "fixture");
@@ -2103,11 +2103,11 @@ fn retained_snapshot_from_before_history_rotation_is_not_painted() {
 fn cached_mouse_drag_targets_cannot_bypass_target_exclusion() {
     use super::TerminalMouseReportRequest;
     use crate::models::SessionLaunchConfig;
-    use nyaterm_transport::TelnetSessionConfig;
+    use zzclawterm_transport::TelnetSessionConfig;
     use std::io::Read;
     use std::net::TcpListener;
 
-    let root = TestConfigDir::new("nyaterm-sync-mouse-exclusion");
+    let root = TestConfigDir::new("zzclawterm-sync-mouse-exclusion");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "fixture");
@@ -2211,7 +2211,7 @@ fn cached_mouse_drag_targets_cannot_bypass_target_exclusion() {
 
 #[test]
 fn option_arrows_follow_meta_setting_and_target_session_kitty_flags() {
-    let root = TestConfigDir::new("nyaterm-option-arrow-encoding");
+    let root = TestConfigDir::new("zzclawterm-option-arrow-encoding");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let session_id = "option-arrows";
@@ -2264,7 +2264,7 @@ fn option_arrows_follow_meta_setting_and_target_session_kitty_flags() {
 
 #[test]
 fn cached_history_rows_use_the_latest_navigation_target_after_reset() {
-    use nyaterm_terminal::command_navigation::CommandNavigationAction;
+    use zzclawterm_terminal::command_navigation::CommandNavigationAction;
     let mut view = TerminalViewState::new();
     view.screen.resize(20, 3);
     for _ in 0..5 {
@@ -2365,7 +2365,7 @@ fn in_place_output_keeps_retained_immutable_history_available() {
 
 #[test]
 fn alternate_scroll_setting_gates_wheel_arrow_keys_without_losing_remote_mode() {
-    let root = TestConfigDir::new("nyaterm-alternate-scroll-setting");
+    let root = TestConfigDir::new("zzclawterm-alternate-scroll-setting");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let session_id = "alt-scroll";
@@ -2421,7 +2421,7 @@ fn assert_worker_alternate_screen_policy(
     app: &gpui::Entity<crate::features::NyaTermApp>,
     disabled: bool,
 ) {
-    use nyaterm_terminal_runtime::frame::TerminalFrameEvent;
+    use zzclawterm_terminal_runtime::frame::TerminalFrameEvent;
 
     let pipeline = cx.read_entity(app, |app, _| app.terminal.view.frame_pipeline.clone());
     // No surface or render call: output must already observe the changed policy.
@@ -2446,7 +2446,7 @@ fn assert_worker_alternate_screen_policy(
 
 #[test]
 fn alternate_screen_policy_updates_without_paint_and_draft_cancel_restores_it() {
-    let root = TestConfigDir::new("nyaterm-alternate-screen-policy-draft");
+    let root = TestConfigDir::new("zzclawterm-alternate-screen-policy-draft");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "policy");
@@ -2477,9 +2477,9 @@ fn alternate_screen_policy_updates_without_paint_and_draft_cancel_restores_it() 
 
 #[test]
 fn alternate_screen_policy_is_loaded_before_first_output_and_saved_independently() {
-    let root = TestConfigDir::new("nyaterm-alternate-screen-policy-startup");
+    let root = TestConfigDir::new("zzclawterm-alternate-screen-policy-startup");
     {
-        let store = nyaterm_store::ConnectionStore::open(root.path().join("config")).unwrap();
+        let store = zzclawterm_store::ConnectionStore::open(root.path().join("config")).unwrap();
         let mut settings = store.load_app_settings_summary().unwrap();
         settings.interaction_disable_alternate_screen = true;
         settings.interaction_alternate_scroll = false;
@@ -2510,7 +2510,7 @@ fn alternate_screen_policy_is_loaded_before_first_output_and_saved_independently
     cx.read_entity(&app, |app, _| {
         let saved = app
             .store_blocking_client()
-            .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+            .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                 store.load_app_settings_summary()
             })
             .unwrap();
@@ -2549,13 +2549,13 @@ fn wrap_changes_invalidate_retained_and_cached_history_even_when_text_is_identic
 fn macro_accepted_transport_input_uses_confirmed_shell_text_without_prompt_or_automation() {
     use crate::features::terminal::terminal_runtime::StagedCommandInput;
     use crate::models::SessionLaunchConfig;
-    use nyaterm_core::terminal::editing::{EditCapability, EditPhase};
-    use nyaterm_core::terminal_macro::MacroStep;
-    use nyaterm_terminal::editing::InputMapping;
-    use nyaterm_transport::TelnetSessionConfig;
+    use zzclawterm_core::terminal::editing::{EditCapability, EditPhase};
+    use zzclawterm_core::terminal_macro::MacroStep;
+    use zzclawterm_terminal::editing::InputMapping;
+    use zzclawterm_transport::TelnetSessionConfig;
     use std::net::TcpListener;
 
-    let root = TestConfigDir::new("nyaterm-macro-accepted-wire");
+    let root = TestConfigDir::new("zzclawterm-macro-accepted-wire");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "fixture");
@@ -2566,7 +2566,7 @@ fn macro_accepted_transport_input_uses_confirmed_shell_text_without_prompt_or_au
         raw_tcp: true,
         send_naws: false,
         keep_alive_interval_secs: 0,
-        auto_login: nyaterm_transport::TelnetAutoLoginConfig {
+        auto_login: zzclawterm_transport::TelnetAutoLoginConfig {
             enabled: false,
             ..Default::default()
         },
@@ -2628,7 +2628,7 @@ fn macro_accepted_transport_input_uses_confirmed_shell_text_without_prompt_or_au
         assert_eq!(
             program[0],
             MacroStep::SendText {
-                text_mode: nyaterm_core::terminal_macro::MacroTextMode::Literal,
+                text_mode: zzclawterm_core::terminal_macro::MacroTextMode::Literal,
                 text: "echo hi".into(),
                 enter: true
             }

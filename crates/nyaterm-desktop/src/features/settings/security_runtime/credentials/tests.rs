@@ -4,8 +4,8 @@ use gpui::{
     AppContext as _, Context, Entity, IntoElement, Render, TestAppContext, VisualTestContext,
     Window, div,
 };
-use nyaterm_core::models::credentials::{CredentialAuthSource, SavedPassword};
-use nyaterm_ui::nya_root;
+use zzclawterm_core::models::credentials::{CredentialAuthSource, SavedPassword};
+use zzclawterm_ui::nya_root;
 
 struct Host;
 impl Render for Host {
@@ -18,7 +18,7 @@ fn hosted_app(
     cx: &mut TestAppContext,
     root: &std::path::Path,
 ) -> (Entity<NyaTermApp>, VisualTestContext) {
-    cx.update(nyaterm_ui::init_components);
+    cx.update(zzclawterm_ui::init_components);
     cx.update(crate::features::init_protection_key_bindings);
     let app = app_with_visible_local_session(cx, root, "credential-editor");
     app.update(cx, |app, cx| {
@@ -44,7 +44,7 @@ fn hosted_app(
 
 #[test]
 fn credential_reference_quick_create_requires_unlock_and_never_copies_account_secrets() {
-    let root = TestConfigDir::new("nyaterm-linked-credential-editor");
+    let root = TestConfigDir::new("zzclawterm-linked-credential-editor");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, mut vcx) = hosted_app(&mut cx, root.path());
@@ -81,7 +81,7 @@ fn credential_reference_quick_create_requires_unlock_and_never_copies_account_se
 
 #[test]
 fn credential_reference_source_switch_discards_independent_draft_and_keeps_prompt_rules() {
-    let root = TestConfigDir::new("nyaterm-linked-credential-switch-editor");
+    let root = TestConfigDir::new("zzclawterm-linked-credential-switch-editor");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, mut vcx) = hosted_app(&mut cx, root.path());
@@ -113,7 +113,7 @@ fn credential_reference_source_switch_discards_independent_draft_and_keeps_promp
 #[test]
 fn credential_group_picker_keeps_selection_across_search_and_restores_keyboard_focus() {
     use gpui::{KeyDownEvent, KeyUpEvent, Keystroke, Modifiers};
-    let root = TestConfigDir::new("nyaterm-credential-group-picker");
+    let root = TestConfigDir::new("zzclawterm-credential-group-picker");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, mut vcx) = hosted_app(&mut cx, root.path());
@@ -209,9 +209,9 @@ fn credential_group_picker_keeps_selection_across_search_and_restores_keyboard_f
 
 #[test]
 fn credential_group_editor_saves_one_shared_configuration_and_rejects_empty_selection() {
-    use nyaterm_store::StoreDomain;
+    use zzclawterm_store::StoreDomain;
     use std::time::{Duration, Instant};
-    let root = TestConfigDir::new("nyaterm-credential-group-editor-save");
+    let root = TestConfigDir::new("zzclawterm-credential-group-editor-save");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, mut vcx) = hosted_app(&mut cx, root.path());

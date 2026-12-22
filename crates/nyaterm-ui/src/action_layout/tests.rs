@@ -4,7 +4,7 @@ use gpui::{
     Context, IntoElement, Modifiers, MouseButton, Render, TestAppContext, Window, div, point,
     prelude::*, px,
 };
-use nyaterm_core::models::settings::action_layout::{ActionLayouts, ActionSurface};
+use zzclawterm_core::models::settings::action_layout::{ActionLayouts, ActionSurface};
 
 struct EditorFixture {
     layouts: ActionLayouts,

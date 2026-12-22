@@ -241,7 +241,7 @@ fn missing_weak_metadata_requests_user_choice_and_unset_username_claims_nothing(
 
 #[test]
 fn ini_detection_registry_diagnostics_and_no_ciphertext_do_not_request_password() {
-    let dir = TestTempDir::new("nyaterm-moba-ini-detection");
+    let dir = TestTempDir::new("zzclawterm-moba-ini-detection");
     std::fs::create_dir_all(dir.path()).unwrap();
     let path = dir.join("MobaXterm.ini");
     std::fs::write(

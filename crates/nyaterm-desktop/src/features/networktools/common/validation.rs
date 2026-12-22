@@ -3,7 +3,7 @@
 //! Services add protocol-specific checks on top (such as TFTP block size)
 //! and call this for the fields they all expose.
 
-use nyaterm_core::models::networktools::TFTP_MAX_CONCURRENCY_LIMIT;
+use zzclawterm_core::models::networktools::TFTP_MAX_CONCURRENCY_LIMIT;
 use rust_i18n::t;
 
 /// Per-field validation messages. `None` means the field is valid.

@@ -1,12 +1,12 @@
-use nyaterm_ui::icons::QUICK_COMMAND_ICON_OPTIONS;
+use zzclawterm_ui::icons::QUICK_COMMAND_ICON_OPTIONS;
 use rust_i18n::t;
 
 use gpui::{
     AnyElement, App, ClickEvent, Context, FontWeight, IntoElement, KeyDownEvent, Rgba,
     SharedString, Window, div, prelude::*, px, rgb, rgba, svg,
 };
-use nyaterm_core::truncate_preview;
-use nyaterm_ui::{NyaButton, NyaButtonVariant, NyaPopover, NyaScrollable, NyaSwitch};
+use zzclawterm_core::truncate_preview;
+use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaPopover, NyaScrollable, NyaSwitch};
 
 use super::{
     QuickCommandEditorFieldSpec, quick_command_color, quick_command_editor_field,
@@ -89,9 +89,9 @@ impl NyaTermApp {
         let execution_mode_select = self.form_select_control(
             "quick-command-editor-execution-mode",
             vec![
-                nyaterm_ui::NyaSelectOption::new("execute", execute_label),
-                nyaterm_ui::NyaSelectOption::new("append", append_label),
-                nyaterm_ui::NyaSelectOption::new("segmented", t!("quickCommands.segmentedSend")),
+                zzclawterm_ui::NyaSelectOption::new("execute", execute_label),
+                zzclawterm_ui::NyaSelectOption::new("append", append_label),
+                zzclawterm_ui::NyaSelectOption::new("segmented", t!("quickCommands.segmentedSend")),
             ],
             Some(editor.execution_mode.clone()),
             false,
@@ -100,16 +100,16 @@ impl NyaTermApp {
         let segmented_mode_select = self.form_select_control(
             "quick-command-editor-segmented-mode",
             vec![
-                nyaterm_ui::NyaSelectOption::new("line", t!("serialSend.lineByLine")),
-                nyaterm_ui::NyaSelectOption::new(
+                zzclawterm_ui::NyaSelectOption::new("line", t!("serialSend.lineByLine")),
+                zzclawterm_ui::NyaSelectOption::new(
                     "character",
                     t!("serialSend.characterByCharacter"),
                 ),
             ],
             Some(
                 match editor.segmented_send_mode {
-                    nyaterm_core::QuickCommandSegmentedSendMode::Line => "line",
-                    nyaterm_core::QuickCommandSegmentedSendMode::Character => "character",
+                    zzclawterm_core::QuickCommandSegmentedSendMode::Line => "line",
+                    zzclawterm_core::QuickCommandSegmentedSendMode::Character => "character",
                 }
                 .to_string(),
             ),
@@ -158,7 +158,7 @@ impl NyaTermApp {
             .flex()
             .flex_col()
             .gap_1()
-            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
             .text_color(rgb(palette.text_muted))
             .child(t!("settings.keybindings"))
             .child(
@@ -585,7 +585,7 @@ impl NyaTermApp {
                                             .flex_1()
                                             .child(
                                                 div()
-                                                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                                     .text_color(rgb(palette.text_muted))
                                                     .child(category_label_text),
                                             )
@@ -611,7 +611,7 @@ impl NyaTermApp {
                                             .child(
                                                 div().flex().items_center().gap_2().child(
                                                     div()
-                                                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                                         .text_color(rgb(palette.text_muted))
                                                         .child(color_tag_label),
                                                 ),
@@ -656,7 +656,7 @@ impl NyaTermApp {
                                             .gap_2()
                                             .child(
                                                 div()
-                                                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                                     .text_color(rgb(palette.text_muted))
                                                     .child(pin_label),
                                             )
@@ -673,7 +673,7 @@ impl NyaTermApp {
                                 div()
                                     .child(
                                         div()
-                                            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                             .text_color(rgb(palette.text_muted))
                                             .child(execution_mode_label),
                                     )
@@ -691,7 +691,7 @@ impl NyaTermApp {
                                                         .flex_1()
                                                         .child(
                                                             div()
-                                                                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                                                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                                                 .text_color(rgb(palette.text_muted))
                                                                 .child(t!("serialSend.sendMode")),
                                                         )
@@ -710,7 +710,7 @@ impl NyaTermApp {
                                                         .flex_1()
                                                         .child(
                                                             div()
-                                                                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                                                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                                                 .text_color(rgb(palette.text_muted))
                                                                 .child(t!("serialSend.interval")),
                                                         )
@@ -728,7 +728,7 @@ impl NyaTermApp {
                                                                 this.child(
                                                                     div()
                                                                         .mt_1()
-                                                                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                                                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                                                         .text_color(rgb(
                                                                             palette.danger,
                                                                         ))
@@ -742,7 +742,7 @@ impl NyaTermApp {
                                     .child(
                                         div()
                                             .mt_1()
-                                            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                             .text_color(rgb(palette.text_muted))
                                             .child(if editor.execution_mode == "segmented" {
                                                 t!("quickCommands.segmentedSendHint")
@@ -856,7 +856,7 @@ fn quick_command_category_choice(
         .items_center()
         .justify_between()
         .gap_2()
-        .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+        .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
         .text_color(if selected || create {
             rgb(palette.link)
         } else {
@@ -867,7 +867,7 @@ fn quick_command_category_choice(
         .when(highlighted, |this| {
             this.child(
                 div()
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .text_color(rgb(palette.text_muted))
                     .child("Enter ↵"),
             )

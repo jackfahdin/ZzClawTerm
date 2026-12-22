@@ -2,8 +2,8 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, atomic::AtomicBool};
 
-use nyaterm_core::plugins::preferences::PluginPreference;
-use nyaterm_core::plugins::{ErrorCode, PluginError, PluginResult, validate_id};
+use zzclawterm_core::plugins::preferences::PluginPreference;
+use zzclawterm_core::plugins::{ErrorCode, PluginError, PluginResult, validate_id};
 
 use super::{Entry, PluginManager, PluginSource};
 use crate::package::{Package, StagingDirectory, io_error, load, promote, reject_link, snapshot};

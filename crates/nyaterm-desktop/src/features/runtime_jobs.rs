@@ -2,15 +2,15 @@ use crate::app_shell::session_hub::ssh_connections::SshConnectionLease;
 use crate::blocking_jobs::{BlockingJobScheduler, JobRejected, JobTask};
 use crate::models::SessionLaunchConfig;
 use futures::channel::mpsc::UnboundedSender;
-use nyaterm_core::{AiCommandCard, AiMode, AiModelDiscovery, CommandHistoryEntry};
-use nyaterm_remote_ops::ascend_npu::RemoteNpuOverview;
-use nyaterm_remote_ops::docker::{
+use zzclawterm_core::{AiCommandCard, AiMode, AiModelDiscovery, CommandHistoryEntry};
+use zzclawterm_remote_ops::ascend_npu::RemoteNpuOverview;
+use zzclawterm_remote_ops::docker::{
     DockerComposeProject, DockerComposeService, DockerContainerDetails, RemoteDockerOverview,
 };
-use nyaterm_remote_ops::gpu::RemoteGpuOverview;
-use nyaterm_remote_ops::remote_process::RemoteProcess;
-use nyaterm_remote_ops::stats::RemoteStats;
-use nyaterm_transport::{SessionInfo, SessionKind, SessionManager, SshTunnelInfo};
+use zzclawterm_remote_ops::gpu::RemoteGpuOverview;
+use zzclawterm_remote_ops::remote_process::RemoteProcess;
+use zzclawterm_remote_ops::stats::RemoteStats;
+use zzclawterm_transport::{SessionInfo, SessionKind, SessionManager, SshTunnelInfo};
 use std::sync::Arc;
 use std::time::Instant;
 
@@ -47,7 +47,7 @@ pub(in crate::features) struct SessionStartSuccess {
     pub(in crate::features) cleanup: Option<PendingSession>,
     /// Connected FTP service; the worker owns the blocking connection until
     /// the UI registers the session.
-    pub(in crate::features) ftp_service: Option<Arc<nyaterm_files::ftp::FtpFileService>>,
+    pub(in crate::features) ftp_service: Option<Arc<zzclawterm_files::ftp::FtpFileService>>,
 }
 
 /// The worker's session is not owned by a window until its result is accepted.
@@ -102,7 +102,7 @@ impl SessionStartSuccess {
     /// dropped with the result when the start is cancelled before registration.
     pub(in crate::features) fn ftp(
         session_info: SessionInfo,
-        service: Arc<nyaterm_files::ftp::FtpFileService>,
+        service: Arc<zzclawterm_files::ftp::FtpFileService>,
     ) -> Self {
         Self {
             session_info,
@@ -133,7 +133,7 @@ impl Drop for PendingSession {
             } else if manager.close_detached(&session_id).is_err() {
                 // Saturating the bounded reaper must not orphan a result that
                 // never reached the window. Keep fallback joins off GPUI too.
-                let _ = nyaterm_core::runtime::worker::spawn(
+                let _ = zzclawterm_core::runtime::worker::spawn(
                     "pending-channel-cleanup".into(),
                     move || {
                         let _ = manager.close(&session_id);
@@ -269,7 +269,7 @@ pub(in crate::features) enum AiChatWorkerEvent {
     AcpPermission {
         job_id: u64,
         session_id: String,
-        approval: nyaterm_agent_client::acp::permissions::AgentPermissionRequest,
+        approval: zzclawterm_agent_client::acp::permissions::AgentPermissionRequest,
     },
     Delta {
         job_id: u64,
@@ -309,8 +309,8 @@ impl AiChatWorkerEvent {
 
 #[derive(Debug)]
 pub(in crate::features) struct AiChatJobOutput {
-    pub metadata: Option<nyaterm_core::ai::completion::AiResponseMetadata>,
-    pub(in crate::features) native_decision: Option<nyaterm_core::ai::harness::AgentDecision>,
+    pub metadata: Option<zzclawterm_core::ai::completion::AiResponseMetadata>,
+    pub(in crate::features) native_decision: Option<zzclawterm_core::ai::harness::AgentDecision>,
     pub(in crate::features) mode: AiMode,
     pub(in crate::features) text: String,
     pub(in crate::features) reasoning: Option<String>,
@@ -325,16 +325,16 @@ pub(in crate::features) struct AiAgentLoopState {
     pub(in crate::features) command_card_id: Option<String>,
     pub(in crate::features) ai_session_id: String,
     pub(in crate::features) terminal_session_id: String,
-    pub(in crate::features) available_targets: Vec<nyaterm_core::AiTerminalTarget>,
+    pub(in crate::features) available_targets: Vec<zzclawterm_core::AiTerminalTarget>,
     pub(in crate::features) default_target_session_id: Option<String>,
     pub(in crate::features) command: String,
     pub(in crate::features) step_index: u16,
     pub(in crate::features) max_steps: u16,
 }
 
-pub(in crate::features) use nyaterm_ai_gpui::presentation::AiAgentStepView;
+pub(in crate::features) use zzclawterm_ai_gpui::presentation::AiAgentStepView;
 
-pub(in crate::features) use nyaterm_core::ai::AiAgentStepStatus;
+pub(in crate::features) use zzclawterm_core::ai::AiAgentStepStatus;
 
 #[derive(Debug)]
 pub(in crate::features) enum ProcessJobOutput {
@@ -355,7 +355,7 @@ pub(in crate::features) enum ProcessJobOutput {
 pub(in crate::features) enum DockerJobOutput {
     AuthorizationRequired,
     ResolvedFailure {
-        runtime: nyaterm_remote_ops::docker::runtime::ContainerTarget,
+        runtime: zzclawterm_remote_ops::docker::runtime::ContainerTarget,
         error: String,
     },
     Overview {
@@ -395,9 +395,9 @@ pub(in crate::features) enum DockerJobOutput {
 
 #[derive(Debug)]
 pub(in crate::features) enum DockerResource {
-    Images(Vec<nyaterm_remote_ops::docker::DockerImage>),
-    Volumes(Vec<nyaterm_remote_ops::docker::DockerVolume>),
-    Networks(Vec<nyaterm_remote_ops::docker::DockerNetwork>),
+    Images(Vec<zzclawterm_remote_ops::docker::DockerImage>),
+    Volumes(Vec<zzclawterm_remote_ops::docker::DockerVolume>),
+    Networks(Vec<zzclawterm_remote_ops::docker::DockerNetwork>),
     Compose(Vec<DockerComposeProject>),
 }
 
@@ -412,7 +412,7 @@ mod session_start_tests {
     use super::{SessionStartResult, SessionStartSuccess};
     use crate::app_shell::session_hub::ssh_connections::SshConnectionPool;
     use futures::channel::mpsc::unbounded;
-    use nyaterm_transport::{LocalSessionConfig, SessionInfo, SessionKind, SessionManager};
+    use zzclawterm_transport::{LocalSessionConfig, SessionInfo, SessionKind, SessionManager};
     use std::sync::{
         Arc,
         atomic::{AtomicUsize, Ordering},
@@ -431,8 +431,8 @@ mod session_start_tests {
 
     #[test]
     fn adb_pending_result_is_reaped_when_discarded_or_undeliverable() {
-        use nyaterm_android::adb::client::DeviceBinding;
-        use nyaterm_transport::adb_shell::AdbShellConfig;
+        use zzclawterm_android::adb::client::DeviceBinding;
+        use zzclawterm_transport::adb_shell::AdbShellConfig;
         use std::io::{Read, Write};
         use std::net::TcpListener;
         use std::time::Duration;
@@ -440,7 +440,7 @@ mod session_start_tests {
             let listener = TcpListener::bind("127.0.0.1:0").unwrap();
             let address = listener.local_addr().unwrap();
             let peer =
-                nyaterm_core::runtime::worker::spawn("adb-pending-fixture".into(), move || {
+                zzclawterm_core::runtime::worker::spawn("adb-pending-fixture".into(), move || {
                     let (mut socket, _) = listener.accept().unwrap();
                     socket.set_nonblocking(false).unwrap();
                     socket
@@ -487,7 +487,7 @@ mod session_start_tests {
     }
     #[test]
     fn discarded_and_undeliverable_telnet_starts_release_their_tcp_sessions() {
-        use nyaterm_transport::TelnetSessionConfig;
+        use zzclawterm_transport::TelnetSessionConfig;
         use std::io::Read as _;
         use std::net::TcpListener;
         use std::time::Duration;
@@ -527,7 +527,7 @@ mod session_start_tests {
 
     #[test]
     fn accepted_telnet_start_keeps_its_session_alive() {
-        use nyaterm_transport::TelnetSessionConfig;
+        use zzclawterm_transport::TelnetSessionConfig;
         use std::net::TcpListener;
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let manager = Arc::new(SessionManager::new());

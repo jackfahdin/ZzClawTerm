@@ -3,7 +3,7 @@ use crate::models::{
     ActivityBarContextMenuState, ActivityBarLayoutState, HeaderStatusMode, HeaderStatusState,
 };
 use gpui::{Entity, Pixels, ScrollHandle};
-use nyaterm_ui::NyaAppMenuBar;
+use zzclawterm_ui::NyaAppMenuBar;
 
 /// The tab-strip trigger that owns the currently open new-session menu.
 ///

@@ -1,13 +1,13 @@
 //! Device-local selected-sync views. No plaintext secret value leaves Store.
 use std::collections::BTreeMap;
 
-use nyaterm_core::sync_schema::SyncFieldId;
-use nyaterm_core::sync_schema::SyncProjection;
-use nyaterm_core::sync_schema::secrets::EncryptedSecretValue;
-use nyaterm_core::sync_schema::selection::CloudSyncSelection;
-use nyaterm_sync::engine::ReplicaSnapshot;
-use nyaterm_sync::protocol::PendingPublication;
-use nyaterm_sync::selection::{SelectionPlan, SelectionState};
+use zzclawterm_core::sync_schema::SyncFieldId;
+use zzclawterm_core::sync_schema::SyncProjection;
+use zzclawterm_core::sync_schema::secrets::EncryptedSecretValue;
+use zzclawterm_core::sync_schema::selection::CloudSyncSelection;
+use zzclawterm_sync::engine::ReplicaSnapshot;
+use zzclawterm_sync::protocol::PendingPublication;
+use zzclawterm_sync::selection::{SelectionPlan, SelectionState};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -40,7 +40,7 @@ pub struct SelectedReplica {
     pub watermarks: BTreeMap<String, u64>,
     pub pending: BTreeMap<String, SelectedPublication>,
     pub legacy_inputs: BTreeMap<String, ReplicaSnapshot>,
-    pub legacy_clocks: BTreeMap<String, nyaterm_core::portable_snapshot::SnapshotSyncClock>,
+    pub legacy_clocks: BTreeMap<String, zzclawterm_core::portable_snapshot::SnapshotSyncClock>,
     pub deferred: Vec<SyncFieldId>,
     pub migration_complete: bool,
 }
@@ -87,5 +87,5 @@ pub struct SelectedRotationPublication {
     pub ticket: String,
     pub remote_root: String,
     pub publications: Vec<SelectedPublication>,
-    pub compatibility: nyaterm_core::RawPortableSnapshot,
+    pub compatibility: zzclawterm_core::RawPortableSnapshot,
 }

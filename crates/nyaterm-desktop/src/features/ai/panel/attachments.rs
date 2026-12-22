@@ -1,6 +1,6 @@
 use gpui::{AnyElement, Context, IntoElement, SharedString, div, img, prelude::*, px};
-use nyaterm_core::ai::AiAttachment;
-use nyaterm_ui::{NyaButton, NyaButtonVariant, NyaIconButton, NyaScrollable as _};
+use zzclawterm_core::ai::AiAttachment;
+use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaIconButton, NyaScrollable as _};
 use rust_i18n::t;
 
 use super::{AiPanel, AiPanelSnapshot};
@@ -68,7 +68,7 @@ impl AiPanel {
             }))
             .into_any_element()
         });
-        nyaterm_ai_gpui::attachments::card(
+        zzclawterm_ai_gpui::attachments::card(
             snapshot.chrome.palette,
             status,
             item.thumbnail,
@@ -102,8 +102,8 @@ impl AiPanel {
 
 pub(in crate::features::ai) fn preview_content(
     preview: Option<&DraftAttachment>,
-    text: Option<&nyaterm_ui::text::NyaTextState>,
-    palette: Option<nyaterm_ui::ThemePalette>,
+    text: Option<&zzclawterm_ui::text::NyaTextState>,
+    palette: Option<zzclawterm_ui::ThemePalette>,
 ) -> AnyElement {
     let Some(preview) = preview else {
         return div()
@@ -129,8 +129,8 @@ pub(in crate::features::ai) fn preview_content(
             .w_full()
             .max_h(px(480.))
             .child(
-                nyaterm_ui::NyaSelectableText::from_state(text)
-                    .style(nyaterm_ui::text::NyaTextStyle::document_preview(palette)),
+                zzclawterm_ui::NyaSelectableText::from_state(text)
+                    .style(zzclawterm_ui::text::NyaTextStyle::document_preview(palette)),
             )
             .overflow_y_scrollbar()
             .into_any_element();

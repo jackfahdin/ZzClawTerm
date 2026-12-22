@@ -1,6 +1,6 @@
 use crate::expect::{MatchResult, Pattern};
 use crate::host::{AutomationError, ErrorKind};
-use nyaterm_core::automation::{SecretRef, SessionHandle};
+use zzclawterm_core::automation::{SecretRef, SessionHandle};
 use std::sync::{
     Arc,
     atomic::{AtomicUsize, Ordering},

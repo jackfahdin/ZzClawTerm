@@ -2,7 +2,7 @@
 use std::sync::Arc;
 use std::time::Instant;
 
-use nyaterm_terminal::{TerminalScreen, TerminalSnapshot};
+use zzclawterm_terminal::{TerminalScreen, TerminalSnapshot};
 
 use crate::features::terminal::terminal_runtime::TerminalScrollVisualState;
 use crate::features::terminal::terminal_surface_entity::{

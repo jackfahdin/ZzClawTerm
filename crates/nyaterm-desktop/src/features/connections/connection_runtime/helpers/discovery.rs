@@ -1,8 +1,8 @@
 use crate::features::NyaTermApp;
 use crate::features::runtime_jobs::await_blocking_job;
 use gpui::Context;
-use nyaterm_store::StoreDomain;
-use nyaterm_store::store_request;
+use zzclawterm_store::StoreDomain;
+use zzclawterm_store::store_request;
 
 impl NyaTermApp {
     pub(in crate::features) fn set_connection_editor_error(
@@ -68,7 +68,7 @@ impl NyaTermApp {
 
     pub(in crate::features) fn request_connection_serial_ports_refresh_with_loader(
         &mut self,
-        loader: impl FnOnce() -> Result<Vec<nyaterm_transport::SerialPortInfo>, String> + Send + 'static,
+        loader: impl FnOnce() -> Result<Vec<zzclawterm_transport::SerialPortInfo>, String> + Send + 'static,
         cx: &mut Context<Self>,
     ) {
         if !self.connection_state.begin_serial_ports_refresh() {

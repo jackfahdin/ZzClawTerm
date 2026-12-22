@@ -9,8 +9,8 @@ use gpui::{
     App, ClickEvent, Context, FontWeight, IntoElement, SharedString, Window, div, prelude::*, px,
     rgb,
 };
-use nyaterm_ui::NyaSelectOption;
-use nyaterm_ui::presentation::forms::caption_with_help;
+use zzclawterm_ui::NyaSelectOption;
+use zzclawterm_ui::presentation::forms::caption_with_help;
 
 use crate::features::pages::settings::panel::SettingsPanel;
 use crate::theme::ThemePalette;
@@ -27,7 +27,7 @@ impl SettingsPanel {
     ) -> impl IntoElement {
         let palette = self.theme_palette();
         let raw_encoding = self.settings.summary().interaction_default_encoding.clone();
-        let encoding = nyaterm_core::character_encoding::CharacterEncoding::parse(&raw_encoding)
+        let encoding = zzclawterm_core::character_encoding::CharacterEncoding::parse(&raw_encoding)
             .map(|encoding| encoding.label().to_string())
             .unwrap_or(raw_encoding);
         let x11_display_input = self
@@ -479,7 +479,7 @@ impl SettingsPanel {
                             t!("settings.defaultEncoding"),
                             None,
                             (
-                                nyaterm_core::character_encoding::CharacterEncoding::ALL
+                                zzclawterm_core::character_encoding::CharacterEncoding::ALL
                                     .into_iter()
                                     .map(|encoding| {
                                         NyaSelectOption::new(encoding.label(), encoding.label())
@@ -549,7 +549,7 @@ impl SettingsPanel {
                             ))
                             .child(
                                 div()
-                                    .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+                                    .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                                     .font_weight(FontWeight(500.))
                                     .text_color(rgb(palette.text))
                                     .child(t!("settings.actionLinksMatchers")),
@@ -693,14 +693,14 @@ fn terminal_settings_field_meta(
         .min_w_0()
         .child(
             caption_with_help(palette, id, label, help)
-                .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+                .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                 .font_weight(FontWeight(500.))
                 .text_color(rgb(palette.text)),
         )
         .child(
             div()
                 .mt_1()
-                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .text_color(rgb(palette.text_dimmed))
                 .child(desc),
         )
@@ -721,7 +721,7 @@ fn terminal_action_matcher_row(
     } = presentation;
 
     let control = settings_switch_with_enabled(palette, id, checked, enabled, on_click);
-    nyaterm_ui::presentation::forms::terminal_action_matcher_row_body(
+    zzclawterm_ui::presentation::forms::terminal_action_matcher_row_body(
         palette,
         label.into(),
         example.into(),

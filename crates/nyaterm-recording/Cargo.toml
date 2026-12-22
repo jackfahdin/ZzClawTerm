@@ -1,5 +1,5 @@
 [package]
-name = "nyaterm-recording"
+name = "zzclawterm-recording"
 version.workspace = true
 edition.workspace = true
 authors.workspace = true
@@ -14,12 +14,12 @@ test-support = []
 [dependencies]
 futures.workspace = true
 tracing.workspace = true
-nyaterm-core.workspace = true
-nyaterm-terminal.workspace = true
+zzclawterm-core.workspace = true
+zzclawterm-terminal.workspace = true
 thiserror.workspace = true
 time.workspace = true
 tempfile.workspace = true
 same-file.workspace = true
 
 [dev-dependencies]
-nyaterm-core = { workspace = true, features = ["test-support"] }
+zzclawterm-core = { workspace = true, features = ["test-support"] }

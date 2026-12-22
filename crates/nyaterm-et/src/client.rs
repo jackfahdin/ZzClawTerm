@@ -242,7 +242,7 @@ impl Client {
                 id: self.cfg.id.clone(),
                 version: 6,
                 supports_challenge: true,
-                software: "nyaterm".into(),
+                software: "zzclawterm".into(),
             },
         )
         .await?;

@@ -1,5 +1,5 @@
-use nyaterm_core::terminal::input_tracker::{TerminalInputState, resync_from_terminal_line};
-use nyaterm_terminal::recording_sanitizer::{
+use zzclawterm_core::terminal::input_tracker::{TerminalInputState, resync_from_terminal_line};
+use zzclawterm_terminal::recording_sanitizer::{
     RecordingEvent, RecordingLineEditor, RecordingSanitizer,
 };
 use std::collections::{HashMap, HashSet, VecDeque};
@@ -439,7 +439,7 @@ struct SessionCaptureState {
     output_buffer: String,
     output_scan_from: usize,
     provisional_raw_output: VecDeque<u8>,
-    file_context_filter: nyaterm_core::terminal::file_context::filter::FileContextFilter,
+    file_context_filter: zzclawterm_core::terminal::file_context::filter::FileContextFilter,
     live_echo_buffer: String,
     submitted_line_echo: Option<String>,
     /// Byte offset where interactive echo started on the pending row.
@@ -2169,7 +2169,7 @@ mod tests {
             .unwrap_or_default()
             .as_nanos();
         std::env::temp_dir()
-            .join(format!("nyaterm-recording-{name}-{nanos}.log"))
+            .join(format!("zzclawterm-recording-{name}-{nanos}.log"))
             .to_string_lossy()
             .to_string()
     }

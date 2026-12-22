@@ -2,7 +2,7 @@ use super::merge::{copy_settings_shell_state, settings_draft_matches};
 use crate::features::NyaTermApp;
 use crate::features::settings::SettingsDraftSnapshot;
 use gpui::Context;
-use nyaterm_files::sftp_transfer_types::SftpDuplicatePolicy;
+use zzclawterm_files::sftp_transfer_types::SftpDuplicatePolicy;
 use rust_i18n::t;
 
 impl NyaTermApp {

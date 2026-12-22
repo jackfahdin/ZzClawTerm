@@ -22,7 +22,7 @@ def main() -> None:
     parser.add_argument('--lrzsz', action='store_true', help='include installed Unix rz/sz peers and delayed upload replies')
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[2]
-    build = ['cargo', 'build', '-j', '4', '-p', 'nyaterm-transport', '--example', 'zmodem_bench']
+    build = ['cargo', 'build', '-j', '4', '-p', 'zzclawterm-transport', '--example', 'zmodem_bench']
     if args.release:
         build.append('--release')
     subprocess.run(build, cwd=root, check=True)

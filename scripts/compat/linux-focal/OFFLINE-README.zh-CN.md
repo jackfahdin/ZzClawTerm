@@ -17,7 +17,7 @@ GLIBC ≤ 2.31。不替换系统 glibc、动态加载器、GTK 或显卡驱动�
    即可启动主程序。使用 RDP Builtin、VNC、Android 或 SPICE 时，通过插件面板下载对应组件。
    离线使用需提前携带对应架构及运行时的签名组件 ZIP，并在插件面板导入所需组件。
 3. 从目标电脑的 X11 桌面终端进入解压目录，执行 `bash diagnose.sh`。
-4. 执行 **`./start-nyaterm.sh`**，默认使用系统图形栈，优先选择可用的硬件 GPU。
+4. 执行 **`./start-zzclawterm.sh`**，默认使用系统图形栈，优先选择可用的硬件 GPU。
    首次启动会在包内生成 `data/`，包含设置和凭据，迁移前请备份。
    更新兼容包时关闭应用，仅替换程序文件，保留原有 `data/`。
 
@@ -29,8 +29,8 @@ SPICE 所需解码器、认证和视频模块随独立 SPICE 组件安装，无�
 来源文件。剪贴簿、文件传送和动态分辨率需要客体安装 SPICE agent。无 agent 的
 控制台可点击捕获鼠标，按 Shift+F12 释放；宿主截获的快捷键可通过“发送组合键”发送。
 
-新构建的 deb 使用独立的 `~/.nyaterm-compat/`，预览版使用
-`~/.nyaterm-compat-preview/`；缓存、日志、单实例锁和 MCP 发现文件也隔离。
+新构建的 deb 使用独立的 `~/.zzclawterm-compat/`，预览版使用
+`~/.zzclawterm-compat-preview/`；缓存、日志、单实例锁和 MCP 发现文件也隔离。
 旧兼容 deb 曾与标准版共享目录，升级后首次启动新目录为空。请关闭两种版本，
 从旧版导出备份，再通过新版备份/恢复界面导入。程序不会自动复制或修改旧目录。
 不要用软链接共享配置，也不要复制正在使用的数据库；只恢复目标版本支持的备份。
@@ -48,13 +48,13 @@ SPICE 所需解码器、认证和视频模块随独立 SPICE 组件安装，无�
 如驱动初始化失败或需要离线 CPU 回退，可选择：
 
 ```sh
-./start-nyaterm.sh --software
+./start-zzclawterm.sh --software
 # 或
-NYATERM_RENDERER=software ./start-nyaterm.sh
+NYATERM_RENDERER=software ./start-zzclawterm.sh
 ```
 
-安装 deb 后，普通入口 `nyaterm-compat` 默认走 GPU／系统驱动路径；CPU 回退使用
-`nyaterm-compat --software`，或桌面入口右键菜单中的“使用 CPU 软件渲染启动”。
+安装 deb 后，普通入口 `zzclawterm-compat` 默认走 GPU／系统驱动路径；CPU 回退使用
+`zzclawterm-compat --software`，或桌面入口右键菜单中的“使用 CPU 软件渲染启动”。
 `NYATERM_RENDERER=gpu` 或首个参数 `--gpu` 可显式选择系统路径；首个命令行选择优先于环境变量。
 程序报错后如需 CPU 回退，请用上述入口重新启动，不会因普通退出码自动重启应用。
 
@@ -68,9 +68,9 @@ RDP/VNC 连接及退出；现有 Xvfb 冒烟结果不代表这些真机功能均
 不要混用从其他发行版复制的 NVIDIA `.so`，也不要通过升级系统 libc 解决驱动错误。
 
 本行为适用于本次源码生成的新包；已发布的 `compat-glibc231-2.0.1` 附件保持原样。
-旧便携包可直接执行 `./nyaterm` 使用系统驱动。要更新默认入口，先关闭应用、备份旧脚本，
-仅替换本次的 `start-nyaterm.sh` 并设置 0755，保留原有二进制、`opengl/` 和 `data/`。
-已安装版对应脚本位于 `/opt/nyaterm-compat/start-nyaterm.sh`；新的桌面回退菜单随新 deb 安装。
+旧便携包可直接执行 `./zzclawterm` 使用系统驱动。要更新默认入口，先关闭应用、备份旧脚本，
+仅替换本次的 `start-zzclawterm.sh` 并设置 0755，保留原有二进制、`opengl/` 和 `data/`。
+已安装版对应脚本位于 `/opt/zzclawterm-compat/start-zzclawterm.sh`；新的桌面回退菜单随新 deb 安装。
 
 `diagnose.sh` 会在相应工具已安装时显示驱动、OpenGL 和 Vulkan 信息；缺少诊断工具
 不等于驱动不可用。若无图形驱动或发生渲染错误，请保留脱敏后的启动日志及驱动版本。

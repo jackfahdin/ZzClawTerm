@@ -1,8 +1,8 @@
 use super::TransferFeatureState;
-use nyaterm_files::file_browser::{
+use zzclawterm_files::file_browser::{
     FileBrowserBackendKind, file_browser_identity, file_browser_parent,
 };
-use nyaterm_files::sftp::RemoteFilePath;
+use zzclawterm_files::sftp::RemoteFilePath;
 use std::collections::{HashMap, HashSet};
 
 pub(super) struct TransferDeleteBatch {
@@ -192,8 +192,8 @@ impl TransferFeatureState {
 #[cfg(test)]
 mod tests {
     use super::TransferDeleteBatch;
-    use nyaterm_files::file_browser::FileBrowserBackendKind;
-    use nyaterm_files::sftp::RemoteFilePath;
+    use zzclawterm_files::file_browser::FileBrowserBackendKind;
+    use zzclawterm_files::sftp::RemoteFilePath;
 
     #[cfg(windows)]
     #[test]

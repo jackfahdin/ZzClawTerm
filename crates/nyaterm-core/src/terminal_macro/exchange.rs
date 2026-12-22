@@ -47,7 +47,7 @@ impl MacroExport {
             }
         }
         Ok(Self {
-            format: "nyaterm-terminal-macros".into(),
+            format: "zzclawterm-terminal-macros".into(),
             version: 1,
             macros,
             categories,

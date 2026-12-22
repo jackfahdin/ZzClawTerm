@@ -1,4 +1,4 @@
-use nyaterm_mcp_protocol::{MCP_TOOL_REGISTRY, tool};
+use zzclawterm_mcp_protocol::{MCP_TOOL_REGISTRY, tool};
 use serde_json::{Value, json};
 
 use crate::terminal_start::input_schema;

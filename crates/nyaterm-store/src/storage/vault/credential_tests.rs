@@ -2,11 +2,11 @@ use crate::storage::{
     CREDENTIAL_PREFIX, CREDENTIALS_TABLE, ConnectionStore, StorageError, entity_key,
     write_json_in_txn,
 };
-use nyaterm_core::models::credentials::{
+use zzclawterm_core::models::credentials::{
     CredentialAuthSource, CredentialResolveError, PasswordUpdate, SavedCredential, SavedPassword,
 };
-use nyaterm_core::sync_schema::FIXED_CLOUD_SYNC_SCOPE;
-use nyaterm_core::test_support::TestTempDir;
+use zzclawterm_core::sync_schema::FIXED_CLOUD_SYNC_SCOPE;
+use zzclawterm_core::test_support::TestTempDir;
 use serde_json::{Value, json};
 
 fn account(store: &ConnectionStore) -> String {
@@ -53,7 +53,7 @@ fn credential_group(store: &ConnectionStore) -> SavedCredential {
 
 #[test]
 fn credential_group_saves_atomically_and_converts_single_members_without_copying_secrets() {
-    let dir = TestTempDir::new("nyaterm-credential-group-save");
+    let dir = TestTempDir::new("zzclawterm-credential-group-save");
     let store = ConnectionStore::open(dir.path()).unwrap();
     let group = credential_group(&store);
     store.save_credential(group).unwrap();
@@ -110,9 +110,9 @@ fn credential_group_saves_atomically_and_converts_single_members_without_copying
 #[test]
 fn credential_group_resolves_only_the_selected_member_and_rejects_removed_members() {
     use crate::storage::PASSWORD_PREFIX;
-    use nyaterm_core::CredentialPromptKind;
-    use nyaterm_core::models::credentials::CredentialCandidateKey;
-    let dir = TestTempDir::new("nyaterm-credential-group-resolve");
+    use zzclawterm_core::CredentialPromptKind;
+    use zzclawterm_core::models::credentials::CredentialCandidateKey;
+    let dir = TestTempDir::new("zzclawterm-credential-group-resolve");
     let store = ConnectionStore::open(dir.path()).unwrap();
     let group = credential_group(&store);
     store.save_credential(group).unwrap();
@@ -217,7 +217,7 @@ fn credential_group_resolves_only_the_selected_member_and_rejects_removed_member
 
 #[test]
 fn credential_group_backup_preserves_members_extensions_and_dangling_references() {
-    let dir = TestTempDir::new("nyaterm-credential-group-backup");
+    let dir = TestTempDir::new("zzclawterm-credential-group-backup");
     let store = ConnectionStore::open(dir.path().join("source")).unwrap();
     let group = credential_group(&store);
     store.save_credential(group).unwrap();
@@ -276,7 +276,7 @@ fn credential_group_backup_preserves_members_extensions_and_dangling_references(
 
 #[test]
 fn credential_reference_follows_account_and_never_stores_a_secret_copy() {
-    let dir = TestTempDir::new("nyaterm-credential-reference");
+    let dir = TestTempDir::new("zzclawterm-credential-reference");
     let store = ConnectionStore::open(dir.path()).unwrap();
     account(&store);
     store.save_credential(credential()).unwrap();
@@ -308,7 +308,7 @@ fn credential_reference_follows_account_and_never_stores_a_secret_copy() {
 
 #[test]
 fn credential_reference_switches_discard_old_secrets_and_preserve_extensions() {
-    let dir = TestTempDir::new("nyaterm-credential-reference-switch");
+    let dir = TestTempDir::new("zzclawterm-credential-reference-switch");
     let store = ConnectionStore::open(dir.path()).unwrap();
     account(&store);
     let mut direct = credential();
@@ -352,7 +352,7 @@ fn credential_reference_switches_discard_old_secrets_and_preserve_extensions() {
 
 #[test]
 fn credential_reference_missing_accounts_remain_repairable_without_fallback() {
-    let dir = TestTempDir::new("nyaterm-credential-reference-missing");
+    let dir = TestTempDir::new("zzclawterm-credential-reference-missing");
     let store = ConnectionStore::open(dir.path()).unwrap();
     assert!(matches!(
         store.save_credential(credential()),
@@ -386,7 +386,7 @@ fn credential_reference_missing_accounts_remain_repairable_without_fallback() {
 
 #[test]
 fn credential_reference_backup_round_trip_and_fixed_sync_exclusion() {
-    let dir = TestTempDir::new("nyaterm-credential-reference-backup");
+    let dir = TestTempDir::new("zzclawterm-credential-reference-backup");
     let store = ConnectionStore::open(dir.path().join("source")).unwrap();
     account(&store);
     store.save_credential(credential()).unwrap();
@@ -454,7 +454,7 @@ fn credential_reference_backup_round_trip_and_fixed_sync_exclusion() {
 
 #[test]
 fn credential_reference_unknown_sources_refuse_lossy_edits() {
-    let dir = TestTempDir::new("nyaterm-credential-reference-unknown");
+    let dir = TestTempDir::new("zzclawterm-credential-reference-unknown");
     let store = ConnectionStore::open(dir.path()).unwrap();
     let original = json!({"id":"c", "name":"Future", "username":"", "auth_source":"future", "account_id":"a", "future_extension":true});
     let txn = store.db.begin_write().unwrap();
@@ -481,8 +481,8 @@ fn credential_reference_unknown_sources_refuse_lossy_edits() {
 #[test]
 fn credential_reference_revalidates_metadata_and_username_does_not_decrypt() {
     use crate::storage::PASSWORD_PREFIX;
-    use nyaterm_core::CredentialPromptKind;
-    let dir = TestTempDir::new("nyaterm-credential-reference-resolve");
+    use zzclawterm_core::CredentialPromptKind;
+    let dir = TestTempDir::new("zzclawterm-credential-reference-resolve");
     let store = ConnectionStore::open(dir.path()).unwrap();
     account(&store);
     store.save_credential(credential()).unwrap();

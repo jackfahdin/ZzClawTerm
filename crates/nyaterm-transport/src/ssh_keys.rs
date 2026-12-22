@@ -21,7 +21,7 @@ pub fn derive_public_key_for_copy(
     content: &str,
     passphrase: Option<&str>,
 ) -> Result<String, PublicKeyCopyError> {
-    if let Ok(public) = nyaterm_core::ssh_keys::derive_public_key_for_copy(content) {
+    if let Ok(public) = zzclawterm_core::ssh_keys::derive_public_key_for_copy(content) {
         return Ok(public);
     }
     let encrypted = content

@@ -2,8 +2,8 @@ use crate::features::NyaTermApp;
 use crate::features::session::session_runtime::start::config::credentials::inline_connection_password;
 use crate::models::SessionLaunchConfig;
 use crate::models::session::RdpLaunchConfig;
-use nyaterm_core::{ConnectionType, SavedConnection};
-use nyaterm_remote_desktop::{
+use zzclawterm_core::{ConnectionType, SavedConnection};
+use zzclawterm_remote_desktop::{
     RdpClipboardConfig, RdpDisplayConfig, RdpReconnectConfig, RdpSessionConfig, VncClipboardConfig,
     VncDisplayConfig, VncReconnectConfig, VncSecurityConfig, VncSessionConfig, parse_rdp_backend,
     parse_rdp_certificate_policy, parse_rdp_clipboard_mode, parse_vnc_scale_mode,
@@ -14,7 +14,7 @@ impl NyaTermApp {
     pub(in crate::features) fn saved_remote_desktop_launch_config(
         &self,
         connection: &SavedConnection,
-        relay: Option<nyaterm_core::connection_route::RelayEndpoint>,
+        relay: Option<zzclawterm_core::connection_route::RelayEndpoint>,
     ) -> Result<SessionLaunchConfig, String> {
         match connection.config.clone() {
             ConnectionType::Spice {
@@ -25,8 +25,8 @@ impl NyaTermApp {
                 if relay.is_some() {
                     return Err("SPICE requires separate routes for TCP and TLS".into());
                 }
-                let session = nyaterm_remote_desktop::spice::protocol::SpiceSessionConfig {
-                    session_id: nyaterm_core::uuid(),
+                let session = zzclawterm_remote_desktop::spice::protocol::SpiceSessionConfig {
+                    session_id: zzclawterm_core::uuid(),
                     endpoint: endpoint.into(),
                     username: username.into(),
                     password: inline_connection_password(connection.auth.as_ref())
@@ -34,7 +34,7 @@ impl NyaTermApp {
                         .into(),
                     settings: settings.into(),
                     credential_lifetime:
-                        nyaterm_remote_desktop::spice::protocol::SpiceCredentialLifetime::Saved,
+                        zzclawterm_remote_desktop::spice::protocol::SpiceCredentialLifetime::Saved,
                     tcp_relay: None,
                     tls_relay: None,
                 };
@@ -75,7 +75,7 @@ impl NyaTermApp {
                     // NLA choice no longer derived from password presence, this
                     // intent has to be sent explicitly.
                     use_nla: security.use_nla
-                        && (backend != nyaterm_remote_desktop::RdpBackend::Builtin
+                        && (backend != zzclawterm_remote_desktop::RdpBackend::Builtin
                             || !connection
                                 .auth
                                 .as_ref()

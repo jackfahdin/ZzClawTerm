@@ -2,10 +2,10 @@ use crate::features::NyaTermApp;
 use crate::features::session::x11_service::X11Service;
 use futures::future::BoxFuture;
 use gpui::{BackgroundExecutor, Context};
-use nyaterm_core::WorkspaceId;
-use nyaterm_core::x11::{X11ChannelConnection, X11Error, X11Mode, X11ServerProvider};
-use nyaterm_plugin_host::native::NativeService;
-use nyaterm_transport::SshSessionConfig;
+use zzclawterm_core::WorkspaceId;
+use zzclawterm_core::x11::{X11ChannelConnection, X11Error, X11Mode, X11ServerProvider};
+use zzclawterm_plugin_host::native::NativeService;
+use zzclawterm_transport::SshSessionConfig;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -57,7 +57,7 @@ impl X11ServerProvider for Provider {
             let cancelled = Arc::new(AtomicBool::new(false));
             let guard = CancelOnDrop(cancelled.clone());
             let task = self.executor.spawn(async move {
-                nyaterm_x11::prepare_external(&mode, &display, &|| {
+                zzclawterm_x11::prepare_external(&mode, &display, &|| {
                     cancelled.load(Ordering::Acquire)
                         || service
                             .as_ref()
@@ -99,8 +99,8 @@ impl NyaTermApp {
 mod tests {
     use crate::features::session::session_runtime::x11::X11Startup;
     use futures::future::BoxFuture;
-    use nyaterm_core::x11::{X11ChannelConnection, X11Error, X11ServerProvider};
-    use nyaterm_transport::SshSessionConfig;
+    use zzclawterm_core::x11::{X11ChannelConnection, X11Error, X11ServerProvider};
+    use zzclawterm_transport::SshSessionConfig;
     use std::sync::Arc;
 
     struct UnusedProvider;

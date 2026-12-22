@@ -1,8 +1,8 @@
 use futures::StreamExt;
 use gpui::Context;
-use nyaterm_core::runtime::AppRuntime;
-use nyaterm_plugin_host::manager::CatalogSnapshot;
-use nyaterm_plugin_host::service::PluginService;
+use zzclawterm_core::runtime::AppRuntime;
+use zzclawterm_plugin_host::manager::CatalogSnapshot;
+use zzclawterm_plugin_host::service::PluginService;
 use std::sync::Arc;
 
 /// Only DesktopController constructs a live process service. Window entities
@@ -10,10 +10,10 @@ use std::sync::Arc;
 pub(crate) struct PluginProcess {
     #[cfg(test)]
     pub(super) batch_fixture: Option<Vec<super::management::ManagementAction>>,
-    pub(super) native: Vec<nyaterm_core::plugins::native::NativeSnapshot>,
-    pub(super) store: Option<nyaterm_core::plugins::catalog::Catalog>,
+    pub(super) native: Vec<zzclawterm_core::plugins::native::NativeSnapshot>,
+    pub(super) store: Option<zzclawterm_core::plugins::catalog::Catalog>,
     pub(super) progress:
-        std::collections::BTreeMap<String, nyaterm_core::plugins::management::InstallProgress>,
+        std::collections::BTreeMap<String, zzclawterm_core::plugins::management::InstallProgress>,
     pub(super) jobs: std::collections::BTreeMap<String, super::management::ManagementJob>,
     pub(super) batch_summary: Option<(usize, usize)>,
     pub(in crate::features) service: Option<Arc<PluginService>>,
@@ -108,10 +108,10 @@ mod tests {
     use crate::features::test_support::app_with_visible_local_session;
     use futures::executor::block_on;
     use gpui::AppContext;
-    use nyaterm_core::plugins::invocation::{ActionInput, ActionResult};
-    use nyaterm_core::runtime::{AppRuntime, RuntimeMode};
-    use nyaterm_core::test_support::TestTempDir;
-    use nyaterm_plugin_host::service::{OperationReply, PluginOperation};
+    use zzclawterm_core::plugins::invocation::{ActionInput, ActionResult};
+    use zzclawterm_core::runtime::{AppRuntime, RuntimeMode};
+    use zzclawterm_core::test_support::TestTempDir;
+    use zzclawterm_plugin_host::service::{OperationReply, PluginOperation};
     use std::path::Path;
     use std::sync::Arc;
 
@@ -119,7 +119,7 @@ mod tests {
     fn workspace_features_share_controller_service_and_closing_one_keeps_other_alive() {
         let mut cx = gpui::TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
-        let root = TestTempDir::new("nyaterm-plugin-multiwindow");
+        let root = TestTempDir::new("zzclawterm-plugin-multiwindow");
         let runtime = AppRuntime::from_parts_for_test(
             RuntimeMode::Portable,
             root.path().into(),
@@ -131,8 +131,8 @@ mod tests {
         let startup = AppShellStartup::prepare(&runtime);
         let controller = cx.new(|cx| DesktopController::new(runtime, startup, cx));
         let process = cx.read(|cx| controller.read(cx).plugin_process());
-        let first_root = TestTempDir::new("nyaterm-plugin-window-one");
-        let second_root = TestTempDir::new("nyaterm-plugin-window-two");
+        let first_root = TestTempDir::new("zzclawterm-plugin-window-one");
+        let second_root = TestTempDir::new("zzclawterm-plugin-window-two");
         let first = app_with_visible_local_session(&mut cx, first_root.path(), "first");
         let second = app_with_visible_local_session(&mut cx, second_root.path(), "second");
         for app in [&first, &second] {
@@ -168,7 +168,7 @@ mod tests {
         });
         assert!(Arc::ptr_eq(&one, &two));
         let source =
-            Path::new(env!("CARGO_MANIFEST_DIR")).join("../nyaterm-plugin-host/tests/fixtures");
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("../zzclawterm-plugin-host/tests/fixtures");
         let package = root.join("example");
         std::fs::create_dir_all(&package).unwrap();
         std::fs::copy(
@@ -191,7 +191,7 @@ mod tests {
         )
         .unwrap()
         .unwrap();
-        let invoke = |service: &std::sync::Arc<nyaterm_plugin_host::service::PluginService>| {
+        let invoke = |service: &std::sync::Arc<zzclawterm_plugin_host::service::PluginService>| {
             let reply = block_on(
                 service
                     .submit(PluginOperation::Invoke {

@@ -1,5 +1,5 @@
 [package]
-name = "nyaterm-files"
+name = "zzclawterm-files"
 version.workspace = true
 edition.workspace = true
 authors.workspace = true
@@ -7,9 +7,9 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
-nyaterm-core.workspace = true
-nyaterm-android.workspace = true
-nyaterm-transport.workspace = true
+zzclawterm-core.workspace = true
+zzclawterm-android.workspace = true
+zzclawterm-transport.workspace = true
 anyhow.workspace = true
 base64.workspace = true
 dirs.workspace = true
@@ -37,9 +37,9 @@ libc = "0.2"
 windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Globalization", "Win32_Security", "Win32_Storage_FileSystem", "Win32_System_SystemServices"] }
 
 [dev-dependencies]
-nyaterm-android = { workspace = true, features = ["test-support"] }
+zzclawterm-android = { workspace = true, features = ["test-support"] }
 rcgen = "0.14"
 rustls = { workspace = true, features = ["tls12"] }
-nyaterm-terminal.workspace = true
-nyaterm-core = { workspace = true, features = ["test-support"] }
+zzclawterm-terminal.workspace = true
+zzclawterm-core = { workspace = true, features = ["test-support"] }
 tokio = { workspace = true, features = ["test-util"] }

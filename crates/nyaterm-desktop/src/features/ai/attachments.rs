@@ -1,13 +1,13 @@
 use std::{io::Read, path::PathBuf, sync::Arc};
 
 use gpui::{Context, PathPromptOptions, RenderImage, Window};
-use nyaterm_core::ai::{
+use zzclawterm_core::ai::{
     AiAttachment,
     attachments::{self, AttachmentError},
 };
-use nyaterm_preview::{ai_attachment, content::RasterImage};
-use nyaterm_store::StoreDomain;
-use nyaterm_ui::NyaDialogWindowExt as _;
+use zzclawterm_preview::{ai_attachment, content::RasterImage};
+use zzclawterm_store::StoreDomain;
+use zzclawterm_ui::NyaDialogWindowExt as _;
 use rust_i18n::t;
 
 use super::state::attachments::DraftAttachment;
@@ -128,7 +128,7 @@ impl NyaTermApp {
         {
             return;
         }
-        let id = nyaterm_core::uuid();
+        let id = zzclawterm_core::uuid();
         if let Err(error) = self.ai.add_attachment_draft(id.clone(), name.clone()) {
             self.ai.reject_chat_start(error.to_string(), true);
             self.defer_ai_panel_snapshot_flush(cx);
@@ -323,8 +323,8 @@ impl NyaTermApp {
                     .and_then(|attachment| attachment.content.as_ref())
                     .and_then(|content| attachments::text(&content.0).ok())
                     .map(|text| {
-                        nyaterm_ui::text::NyaTextState::new(
-                            nyaterm_ui::text::NyaTextFormat::Plain,
+                        zzclawterm_ui::text::NyaTextState::new(
+                            zzclawterm_ui::text::NyaTextFormat::Plain,
                             text,
                             cx,
                         )

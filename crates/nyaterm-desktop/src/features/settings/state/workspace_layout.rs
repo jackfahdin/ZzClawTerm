@@ -1,6 +1,6 @@
 //! Window-local layout preferences staged independently from shared app settings.
 
-use nyaterm_core::models::workspace_layout::{
+use zzclawterm_core::models::workspace_layout::{
     BaseLayoutMode, WorkspaceLayoutOverrides, WorkspaceLayoutProfile,
 };
 

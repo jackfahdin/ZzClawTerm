@@ -1,8 +1,8 @@
 use crate::features::NyaTermApp;
 use gpui::Context;
-use nyaterm_core::plugins::invocation::ActionInput;
-use nyaterm_plugin_host::service::{OperationReply, PluginOperation};
-use nyaterm_ui::NyaMenuItem;
+use zzclawterm_core::plugins::invocation::ActionInput;
+use zzclawterm_plugin_host::service::{OperationReply, PluginOperation};
+use zzclawterm_ui::NyaMenuItem;
 
 impl NyaTermApp {
     pub(in crate::features) fn extension_context_menu(

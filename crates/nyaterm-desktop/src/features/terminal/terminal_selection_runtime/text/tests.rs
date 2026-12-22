@@ -1,8 +1,8 @@
 use std::collections::VecDeque;
 
 use gpui::{AppContext as _, ClipboardItem, TestAppContext};
-use nyaterm_core::ActionLinksMatcherSettings;
-use nyaterm_terminal::selection::{TerminalBufferCellPos, TerminalSelection};
+use zzclawterm_core::ActionLinksMatcherSettings;
+use zzclawterm_terminal::selection::{TerminalBufferCellPos, TerminalSelection};
 
 use crate::features::NyaTermApp;
 use crate::features::terminal::state::TerminalSelectionTextStatus;
@@ -42,14 +42,14 @@ fn seed_cross_screen_selection(app: &mut NyaTermApp) {
 
 #[test]
 fn block_copy_reads_the_full_rectangle_on_the_worker_and_preserves_spaces() {
-    let dir = TestConfigDir::new("nyaterm-block-worker-copy");
+    let dir = TestConfigDir::new("zzclawterm-block-worker-copy");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
     cx.update_entity(&app, |app, cx| {
         seed_cross_screen_selection(app);
         let selection = app.terminal.selection.selection.as_mut().unwrap();
-        selection.mode = nyaterm_terminal::selection::TerminalSelectionMode::Block;
+        selection.mode = zzclawterm_terminal::selection::TerminalSelectionMode::Block;
         selection.head = TerminalBufferCellPos::new(499, 11).into();
         cx.write_to_clipboard(ClipboardItem::new_string("unchanged".into()));
         app.copy_terminal_selection(cx);
@@ -80,7 +80,7 @@ fn block_copy_reads_the_full_rectangle_on_the_worker_and_preserves_spaces() {
 
 #[test]
 fn pending_menu_keeps_copy_enabled_and_copies_the_complete_selection_once() {
-    let dir = TestConfigDir::new("nyaterm-cross-screen-copy");
+    let dir = TestConfigDir::new("zzclawterm-cross-screen-copy");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
@@ -160,7 +160,7 @@ fn pending_menu_keeps_copy_enabled_and_copies_the_complete_selection_once() {
 #[test]
 fn clearing_or_switching_selection_discards_a_pending_copy() {
     for action in [0, 2, 3] {
-        let dir = TestConfigDir::new("nyaterm-cross-screen-cancel");
+        let dir = TestConfigDir::new("zzclawterm-cross-screen-cancel");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
@@ -191,8 +191,8 @@ fn clearing_or_switching_selection_discards_a_pending_copy() {
 
 #[test]
 fn window_transfer_cancels_the_source_copy_and_reextracts_in_the_destination() {
-    let source_dir = TestConfigDir::new("nyaterm-selection-transfer-source");
-    let target_dir = TestConfigDir::new("nyaterm-selection-transfer-target");
+    let source_dir = TestConfigDir::new("zzclawterm-selection-transfer-source");
+    let target_dir = TestConfigDir::new("zzclawterm-selection-transfer-target");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let source = app_with_visible_local_session(&mut cx, source_dir.path(), "s1");
@@ -237,7 +237,7 @@ fn window_transfer_cancels_the_source_copy_and_reextracts_in_the_destination() {
 
 #[test]
 fn stale_history_keeps_the_selection_menu_and_never_copies_visible_text() {
-    let dir = TestConfigDir::new("nyaterm-cross-screen-stale");
+    let dir = TestConfigDir::new("zzclawterm-cross-screen-stale");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
@@ -294,7 +294,7 @@ fn history_rotation_keeps_an_open_menu_copy_action_valid() {
 }
 
 fn history_rotation_copy_case(clipped: bool, menu_only: bool) {
-    let dir = TestConfigDir::new("nyaterm-history-copy");
+    let dir = TestConfigDir::new("zzclawterm-history-copy");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
@@ -343,7 +343,7 @@ fn history_rotation_copy_case(clipped: bool, menu_only: bool) {
         let adjusted = selection
             .reanchored_history(snapshot.history, fresh.history)
             .unwrap();
-        let mut mirror = nyaterm_terminal::TerminalScreen::default();
+        let mut mirror = zzclawterm_terminal::TerminalScreen::default();
         mirror.set_scrollback_limit(100);
         mirror.advance_decoded_text(&output);
         mirror.advance(b"new\r\nnew\r\n");
@@ -385,7 +385,7 @@ fn history_rotation_copy_case(clipped: bool, menu_only: bool) {
 
 fn copy_test_live_snapshot(
     pipeline: &crate::models::TerminalFramePipeline,
-) -> std::sync::Arc<nyaterm_terminal::TerminalSnapshot> {
+) -> std::sync::Arc<zzclawterm_terminal::TerminalSnapshot> {
     pipeline.request_snapshot("s1", 0, false, ActionLinksMatcherSettings::default());
     pipeline.flush_for_test();
     let mut events = VecDeque::new();
@@ -402,7 +402,7 @@ fn copy_test_live_snapshot(
 
 #[test]
 fn changing_a_pending_selection_copies_the_new_range_and_rejects_the_old_reply() {
-    let dir = TestConfigDir::new("nyaterm-copy-changed-selection");
+    let dir = TestConfigDir::new("zzclawterm-copy-changed-selection");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
@@ -445,7 +445,7 @@ fn changing_a_pending_selection_copies_the_new_range_and_rejects_the_old_reply()
 
 #[test]
 fn copy_reply_ahead_of_ui_history_waits_for_frames_without_reissuing_text_reads() {
-    let dir = TestConfigDir::new("nyaterm-history-copy-ahead");
+    let dir = TestConfigDir::new("zzclawterm-history-copy-ahead");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");

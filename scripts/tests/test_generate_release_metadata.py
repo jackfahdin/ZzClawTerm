@@ -36,7 +36,7 @@ class GenerateReleaseMetadataTests(unittest.TestCase):
                 directory,
                 version="2.0.0",
                 tag="v2.0.0",
-                base_url="https://downloads.nyaterm.app/",
+                base_url="https://downloads.zzclawterm.app/",
                 notes="release notes",
                 pub_date="2026-08-31T00:00:00Z",
             )
@@ -51,7 +51,7 @@ class GenerateReleaseMetadataTests(unittest.TestCase):
             self.assertIn("windows-x86_64-portable", updater["platforms"])
             self.assertEqual(
                 downloads["platforms"]["darwin-aarch64"]["url"],
-                "https://downloads.nyaterm.app/releases/v2.0.0/"
+                "https://downloads.zzclawterm.app/releases/v2.0.0/"
                 "NyaTerm_2.0.0_macos_arm64.dmg",
             )
             self.assertEqual(
@@ -79,7 +79,7 @@ class GenerateReleaseMetadataTests(unittest.TestCase):
             for template in generate_release_metadata.updater_artifacts(version, include_focal=True).values():
                 (directory / (template.format(version=version) + ".sig")).write_text("signature")
             _, manifest = generate_release_metadata.generate(
-                directory, version=version, tag=f"v{version}", base_url="https://downloads.nyaterm.app",
+                directory, version=version, tag=f"v{version}", base_url="https://downloads.zzclawterm.app",
                 notes="", pub_date="2026-11-28T00:00:00Z", include_focal=True,
             )
             for arch in ("x86_64", "aarch64"):
@@ -90,13 +90,13 @@ class GenerateReleaseMetadataTests(unittest.TestCase):
                 self.assertTrue(manifest["platforms"][f"linux-{arch}"]["url"].endswith(".AppImage"))
             self.assertTrue(manifest["platforms"]["linux-x86_64-deb-glibc231"]["url"].endswith("_glibc231.deb"))
             self.assertTrue(manifest["platforms"]["linux-aarch64-deb-glibc231"]["url"].endswith("_arm64_glibc231.deb"))
-            verify_release_metadata.verify(directory, version=version, tag=f"v{version}", base_url="https://downloads.nyaterm.app", check_assets=False)
+            verify_release_metadata.verify(directory, version=version, tag=f"v{version}", base_url="https://downloads.zzclawterm.app", check_assets=False)
             del manifest["platforms"]["linux-aarch64-deb-glibc231"]
             (directory / "latest.json").write_text(json.dumps(manifest))
-            verify_release_metadata.verify(directory, version=version, tag=f"v{version}", base_url="https://downloads.nyaterm.app", check_assets=False)
+            verify_release_metadata.verify(directory, version=version, tag=f"v{version}", base_url="https://downloads.zzclawterm.app", check_assets=False)
             (directory / f"NyaTerm_{version}_linux_x64.deb.sig").unlink()
             with self.assertRaisesRegex(RuntimeError, "missing updater signature"):
-                generate_release_metadata.generate(directory, version=version, tag=f"v{version}", base_url="https://downloads.nyaterm.app", notes="", pub_date="", include_focal=True)
+                generate_release_metadata.generate(directory, version=version, tag=f"v{version}", base_url="https://downloads.zzclawterm.app", notes="", pub_date="", include_focal=True)
 
     def test_stable_and_prerelease_publish_to_separate_channel_manifests(self) -> None:
         self.assertEqual(
@@ -128,7 +128,7 @@ class GenerateReleaseMetadataTests(unittest.TestCase):
                     directory,
                     version="2.0.0",
                     tag="v2.0.1",
-                    base_url="https://downloads.nyaterm.app",
+                    base_url="https://downloads.zzclawterm.app",
                     notes="",
                     pub_date="2026-08-31T00:00:00Z",
                 )
@@ -138,7 +138,7 @@ class GenerateReleaseMetadataTests(unittest.TestCase):
                     directory,
                     version="2.0.0",
                     tag="v2.0.0",
-                    base_url="https://downloads.nyaterm.app",
+                    base_url="https://downloads.zzclawterm.app",
                     notes="",
                     pub_date="2026-08-31T00:00:00Z",
                 )
@@ -155,7 +155,7 @@ class GenerateReleaseMetadataTests(unittest.TestCase):
                     directory,
                     version=version,
                     tag=f"v{version}",
-                    base_url="https://downloads.nyaterm.app",
+                    base_url="https://downloads.zzclawterm.app",
                     notes="",
                     pub_date="2026-08-31T00:00:00Z",
                 )
@@ -165,7 +165,7 @@ class GenerateReleaseMetadataTests(unittest.TestCase):
                 directory,
                 version=version,
                 tag=f"v{version}",
-                base_url="https://downloads.nyaterm.app",
+                base_url="https://downloads.zzclawterm.app",
                 notes="prerelease",
                 pub_date="2026-08-31T00:00:00Z",
             )
@@ -186,7 +186,7 @@ class GenerateReleaseMetadataTests(unittest.TestCase):
                 with self.subTest(suffix=suffix), self.assertRaisesRegex(RuntimeError, message):
                     generate_release_metadata.generate(
                         directory, version="2.0.0", tag="v2.0.0",
-                        base_url="https://downloads.nyaterm.app", notes="", pub_date="2026-10-26T00:00:00Z",
+                        base_url="https://downloads.zzclawterm.app", notes="", pub_date="2026-10-26T00:00:00Z",
                     )
 
     def test_build_metadata_hyphens_do_not_select_preview(self) -> None:
@@ -200,10 +200,10 @@ class GenerateReleaseMetadataTests(unittest.TestCase):
             directory = Path(temporary)
             self.make_release(directory)
             for base_url in (
-                "http://downloads.nyaterm.app",
-                "https://download.nyaterm.app",
-                "https://downloads.nyaterm.app/releases",
-                "https://downloads.nyaterm.app?source=release",
+                "http://downloads.zzclawterm.app",
+                "https://download.zzclawterm.app",
+                "https://downloads.zzclawterm.app/releases",
+                "https://downloads.zzclawterm.app?source=release",
             ):
                 with self.subTest(base_url=base_url), self.assertRaisesRegex(
                     ValueError, "canonical origin"
@@ -225,7 +225,7 @@ class GenerateReleaseMetadataTests(unittest.TestCase):
                 directory,
                 version="2.0.0",
                 tag="v2.0.0",
-                base_url="https://downloads.nyaterm.app",
+                base_url="https://downloads.zzclawterm.app",
                 notes="",
                 pub_date="2026-09-22T00:00:00Z",
             )
@@ -233,7 +233,7 @@ class GenerateReleaseMetadataTests(unittest.TestCase):
                 directory,
                 version="2.0.0",
                 tag="v2.0.0",
-                base_url="https://downloads.nyaterm.app",
+                base_url="https://downloads.zzclawterm.app",
                 check_assets=False,
             )
             expected_urls = {
@@ -248,7 +248,7 @@ class GenerateReleaseMetadataTests(unittest.TestCase):
             latest_path = directory / "latest.json"
             latest = json.loads(latest_path.read_text(encoding="utf-8"))
             latest["platforms"]["windows-x86_64"]["url"] = (
-                "https://downloads.nyaterm.app/releases/releases/v2.0.0/"
+                "https://downloads.zzclawterm.app/releases/releases/v2.0.0/"
                 "NyaTerm_2.0.0_windows_x64-setup.exe"
             )
             latest_path.write_text(json.dumps(latest), encoding="utf-8")
@@ -257,7 +257,7 @@ class GenerateReleaseMetadataTests(unittest.TestCase):
                     directory,
                     version="2.0.0",
                     tag="v2.0.0",
-                    base_url="https://downloads.nyaterm.app",
+                    base_url="https://downloads.zzclawterm.app",
                     check_assets=False,
                 )
 

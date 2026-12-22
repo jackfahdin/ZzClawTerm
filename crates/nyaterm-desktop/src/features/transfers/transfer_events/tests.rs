@@ -13,9 +13,9 @@ use gpui::{
     AppContext as _, Entity, IntoElement, ParentElement as _, Render, Styled as _, TestAppContext,
     VisualTestContext, div,
 };
-use nyaterm_core::{AppRuntime, RuntimeMode};
-use nyaterm_files::sftp::SFTP_TRANSFER_CANCELLED;
-use nyaterm_files::sftp_transfer_types::{
+use zzclawterm_core::{AppRuntime, RuntimeMode};
+use zzclawterm_files::sftp::SFTP_TRANSFER_CANCELLED;
+use zzclawterm_files::sftp_transfer_types::{
     SftpPathTransferOptions, SftpTransferProgress, SftpTransferSummary,
 };
 use std::collections::{HashMap, HashSet};
@@ -24,7 +24,7 @@ use std::time::Duration;
 
 #[test]
 fn external_conflict_keeps_the_job_and_requires_a_new_upload_decision() {
-    let test_dir = TestConfigDir::new("nyaterm-external-conflict");
+    let test_dir = TestConfigDir::new("zzclawterm-external-conflict");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, vcx) = hosted(&mut cx, test_dir.path());
@@ -72,7 +72,7 @@ fn external_conflict_keeps_the_job_and_requires_a_new_upload_decision() {
 
 #[test]
 fn external_workspace_path_is_unknown_until_prepared_and_finished_path_is_authoritative() {
-    let test_dir = TestConfigDir::new("nyaterm-external-prepared-path");
+    let test_dir = TestConfigDir::new("zzclawterm-external-prepared-path");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, vcx) = hosted(&mut cx, test_dir.path());
@@ -120,7 +120,7 @@ fn external_workspace_path_is_unknown_until_prepared_and_finished_path_is_author
                         remote_path: "/remote/example.txt".into(),
                         raw_path_token: None,
                         local_path: opened.clone(),
-                        baseline: nyaterm_files::local_revision::LocalFileVersion {
+                        baseline: zzclawterm_files::local_revision::LocalFileVersion {
                             len: 3, modified: None, digest: [0; 32],
                         },
                     })),
@@ -136,7 +136,7 @@ fn external_workspace_path_is_unknown_until_prepared_and_finished_path_is_author
 
 #[test]
 fn prepared_workspace_for_a_removed_job_is_ignored() {
-    let test_dir = TestConfigDir::new("nyaterm-external-late-prepared");
+    let test_dir = TestConfigDir::new("zzclawterm-external-late-prepared");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, vcx) = hosted(&mut cx, test_dir.path());
@@ -159,13 +159,13 @@ fn prepared_workspace_for_a_removed_job_is_ignored() {
 
 #[test]
 fn external_open_completion_watches_the_final_path_and_reports_changes_from_it() {
-    let test_dir = TestConfigDir::new("nyaterm-external-final-watch");
+    let test_dir = TestConfigDir::new("zzclawterm-external-final-watch");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, vcx) = hosted(&mut cx, test_dir.path());
     let path = test_dir.path().join("LocalAppData 文件.txt");
     std::fs::write(&path, "original").unwrap();
-    let baseline = nyaterm_files::local_revision::read_local_file_version(&path, || false).unwrap();
+    let baseline = zzclawterm_files::local_revision::read_local_file_version(&path, || false).unwrap();
     // An edit before watcher startup must be compared with the downloaded baseline.
     std::fs::write(&path, "edited").unwrap();
     let mut receiver = vcx.update(|window, cx| {
@@ -213,7 +213,7 @@ fn external_open_completion_watches_the_final_path_and_reports_changes_from_it()
 
 #[test]
 fn closing_shared_app_child_window_keeps_transfer_events_alive() {
-    let test_dir = TestConfigDir::new("nyaterm-transfer-child-close");
+    let test_dir = TestConfigDir::new("zzclawterm-transfer-child-close");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, main) = hosted(&mut cx, test_dir.path());
@@ -279,7 +279,7 @@ fn closing_shared_app_child_window_keeps_transfer_events_alive() {
 
 #[test]
 fn saved_transfer_with_retained_backup_stays_completed_and_shows_the_backup() {
-    let test_dir = TestConfigDir::new("nyaterm-transfer-backup-warning");
+    let test_dir = TestConfigDir::new("zzclawterm-transfer-backup-warning");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, vcx) = hosted(&mut cx, test_dir.path());
@@ -316,7 +316,7 @@ fn saved_transfer_with_retained_backup_stays_completed_and_shows_the_backup() {
 
 #[test]
 fn skipped_job_does_not_cancel_other_batch_jobs() {
-    let test_dir = TestConfigDir::new("nyaterm-transfer-batch-skip");
+    let test_dir = TestConfigDir::new("zzclawterm-transfer-batch-skip");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, vcx) = hosted(&mut cx, test_dir.path());
@@ -414,12 +414,12 @@ fn hosted<'a>(
     (app, vcx)
 }
 
-fn browser_entry(name: &str) -> nyaterm_files::sftp::SftpFileEntry {
-    nyaterm_files::sftp::SftpFileEntry {
+fn browser_entry(name: &str) -> zzclawterm_files::sftp::SftpFileEntry {
+    zzclawterm_files::sftp::SftpFileEntry {
         mtp_object: None,
         name: name.to_string(),
         path: format!("/remote/{name}"),
-        file_type: nyaterm_files::sftp::SftpFileType::File,
+        file_type: zzclawterm_files::sftp::SftpFileType::File,
         size: Some(1),
         permissions: None,
         owner: String::new(),
@@ -456,7 +456,7 @@ fn running_job(id: &str) -> TransferJobState {
 fn adb_upload_completion_updates_the_original_sessions_cache_after_a_tab_switch() {
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
-    let root = nyaterm_core::test_support::TestTempDir::new("nyaterm-adb-upload-refresh");
+    let root = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-adb-upload-refresh");
     let app = crate::features::test_support::app_with_visible_android_session(
         &mut cx,
         root.path(),
@@ -494,7 +494,7 @@ fn adb_upload_completion_updates_the_original_sessions_cache_after_a_tab_switch(
                 TransferJobResult {
                     id: "adb-upload".into(),
                     event: TransferJobEvent::FileFinished(Ok(TransferJobOutput::Uploaded {
-                        summary: nyaterm_files::sftp_transfer_types::SftpTransferSummary {
+                        summary: zzclawterm_files::sftp_transfer_types::SftpTransferSummary {
                             retained_backups: Vec::new(),
                             remote_path: "/device/new-file".into(),
                             local_path: root.path().join("input"),
@@ -562,7 +562,7 @@ fn progress(id: &str, bytes: u64) -> TransferJobResult {
 
 #[test]
 fn unchanged_cwd_sync_keeps_browser_state_and_shell_status() {
-    let test_dir = TestConfigDir::new("nyaterm-cwd-sync-unchanged");
+    let test_dir = TestConfigDir::new("zzclawterm-cwd-sync-unchanged");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, vcx) = hosted(&mut cx, test_dir.path());
@@ -619,7 +619,7 @@ fn unchanged_cwd_sync_keeps_browser_state_and_shell_status() {
 
 #[test]
 fn changed_cwd_listing_drops_only_selections_that_disappeared() {
-    let test_dir = TestConfigDir::new("nyaterm-cwd-sync-selection");
+    let test_dir = TestConfigDir::new("zzclawterm-cwd-sync-selection");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, vcx) = hosted(&mut cx, test_dir.path());
@@ -680,7 +680,7 @@ fn changed_cwd_listing_drops_only_selections_that_disappeared() {
 
 #[test]
 fn changed_cwd_path_clears_selection() {
-    let test_dir = TestConfigDir::new("nyaterm-cwd-sync-path-change");
+    let test_dir = TestConfigDir::new("zzclawterm-cwd-sync-path-change");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, vcx) = hosted(&mut cx, test_dir.path());
@@ -784,8 +784,8 @@ fn stress(cx: &mut TestAppContext, root: &Path, producers: usize) -> (usize, usi
 /// eight straight into the batch count; the window is what stops it.
 #[test]
 fn the_ui_update_rate_does_not_scale_with_the_number_of_transfers() {
-    let one_dir = TestConfigDir::new("nyaterm-transfer-drain");
-    let many_dir = TestConfigDir::new("nyaterm-transfer-drain");
+    let one_dir = TestConfigDir::new("zzclawterm-transfer-drain");
+    let many_dir = TestConfigDir::new("zzclawterm-transfer-drain");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (one_batch, one_sent) = stress(&mut cx, one_dir.path(), 1);
@@ -832,7 +832,7 @@ fn the_ui_update_rate_does_not_scale_with_the_number_of_transfers() {
 /// call site instead.
 #[test]
 fn the_batch_deadline_is_not_extended_by_later_events() {
-    let test_dir = TestConfigDir::new("nyaterm-transfer-drain");
+    let test_dir = TestConfigDir::new("zzclawterm-transfer-drain");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, vcx) = hosted(&mut cx, test_dir.path());
@@ -881,7 +881,7 @@ fn the_batch_deadline_is_not_extended_by_later_events() {
 /// coalesced batch would clone and re-sort the entire directory.
 #[test]
 fn a_progress_batch_does_not_recompute_the_browser_listing() {
-    let test_dir = TestConfigDir::new("nyaterm-transfer-drain");
+    let test_dir = TestConfigDir::new("zzclawterm-transfer-drain");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, vcx) = hosted(&mut cx, test_dir.path());
@@ -940,7 +940,7 @@ fn a_progress_batch_does_not_recompute_the_browser_listing() {
 /// follow-up jobs and dialogs that depend on them.
 #[test]
 fn a_terminal_event_ends_the_batch_without_waiting_for_the_window() {
-    let test_dir = TestConfigDir::new("nyaterm-transfer-drain");
+    let test_dir = TestConfigDir::new("zzclawterm-transfer-drain");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, vcx) = hosted(&mut cx, test_dir.path());
@@ -986,7 +986,7 @@ fn a_terminal_event_ends_the_batch_without_waiting_for_the_window() {
 
 #[test]
 fn wrapped_transfer_cancellation_marks_the_job_cancelled() {
-    let test_dir = TestConfigDir::new("nyaterm-transfer-cancelled");
+    let test_dir = TestConfigDir::new("zzclawterm-transfer-cancelled");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, vcx) = hosted(&mut cx, test_dir.path());
@@ -1024,7 +1024,7 @@ fn wrapped_transfer_cancellation_marks_the_job_cancelled() {
 
 #[test]
 fn successful_transfer_releases_retry_state_while_failure_keeps_it() {
-    let test_dir = TestConfigDir::new("nyaterm-transfer-retry-state");
+    let test_dir = TestConfigDir::new("zzclawterm-transfer-retry-state");
     let mut cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let (app, vcx) = hosted(&mut cx, test_dir.path());
@@ -1129,7 +1129,7 @@ fn transfer_progress_does_not_swap_inactive_browser_context() {
             remote_path: "/tmp/file".to_string(),
         },
         &TransferJobEvent::Finished(Ok(TransferJobOutput::Uploaded {
-            summary: nyaterm_files::sftp_transfer_types::SftpTransferSummary {
+            summary: zzclawterm_files::sftp_transfer_types::SftpTransferSummary {
                 retained_backups: Vec::new(),
                 remote_path: "/tmp/file".to_string(),
                 local_path: PathBuf::from("/tmp/file"),

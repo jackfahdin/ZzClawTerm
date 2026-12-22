@@ -4,7 +4,7 @@ use gpui::{
     AppContext as _, Context, Entity, IntoElement, Render, TestAppContext, VisualTestContext,
     Window, div, prelude::*,
 };
-use nyaterm_core::test_support::TestTempDir;
+use zzclawterm_core::test_support::TestTempDir;
 
 struct ReconnectFixture(Entity<NyaTermApp>);
 
@@ -21,14 +21,14 @@ impl Render for ReconnectFixture {
 fn terminal_reconnect_preserves_painted_history_through_retries_and_success() {
     use crate::features::runtime_jobs::SessionStartResult;
     use crate::models::SessionLaunchConfig;
-    use nyaterm_transport::{SessionEvent, SessionKind, SshSessionConfig, TelnetSessionConfig};
+    use zzclawterm_transport::{SessionEvent, SessionKind, SshSessionConfig, TelnetSessionConfig};
     use std::time::Instant;
 
     for kind in [SessionKind::Ssh, SessionKind::Telnet, SessionKind::AdbShell] {
-        let root = TestTempDir::new("nyaterm-terminal-reconnect-ui");
+        let root = TestTempDir::new("zzclawterm-terminal-reconnect-ui");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
-        cx.update(nyaterm_ui::init_components);
+        cx.update(zzclawterm_ui::init_components);
         let app = if kind == SessionKind::AdbShell {
             crate::features::test_support::app_with_visible_android_session(
                 &mut cx,
@@ -86,7 +86,7 @@ fn terminal_reconnect_preserves_painted_history_through_retries_and_success() {
                 cx.observe(&host_app, |_, _, cx| cx.notify()).detach();
                 ReconnectFixture(host_app)
             });
-            nyaterm_ui::nya_root(fixture, window, cx)
+            zzclawterm_ui::nya_root(fixture, window, cx)
         });
         visual.update(|window, cx| {
             let _ = window.draw(cx);
@@ -201,7 +201,7 @@ fn terminal_reconnect_preserves_painted_history_through_retries_and_success() {
                     worker_started_at: now,
                     worker_finished_at: now,
                     result: Ok(crate::features::runtime_jobs::SessionStartSuccess {
-                        session_info: nyaterm_transport::SessionInfo {
+                        session_info: zzclawterm_transport::SessionInfo {
                             id: "s2".into(),
                             name: "fixture".into(),
                             kind,
@@ -228,9 +228,9 @@ fn terminal_reconnect_preserves_painted_history_through_retries_and_success() {
 
 fn prepare_android_retry_fixture_if_needed(
     app: &mut NyaTermApp,
-    kind: nyaterm_transport::SessionKind,
+    kind: zzclawterm_transport::SessionKind,
 ) {
-    if kind != nyaterm_transport::SessionKind::AdbShell
+    if kind != zzclawterm_transport::SessionKind::AdbShell
         || app.session.start_reconnect_is_pending("s1")
     {
         return;
@@ -245,7 +245,7 @@ fn prepare_android_retry_fixture_if_needed(
         &connection,
         &crate::features::session::SavedConnectionStartOptions {
             reconnect_session_id: Some("s1".into()),
-            android_view: Some(nyaterm_core::models::android::AndroidViewKind::Shell),
+            android_view: Some(zzclawterm_core::models::android::AndroidViewKind::Shell),
             ..Default::default()
         },
     );
@@ -303,10 +303,10 @@ fn reconnect_details_leave_painted_history_in_small_split_panes() {
         WorkspaceSplitDirection::Horizontal,
         WorkspaceSplitDirection::Vertical,
     ] {
-        let root = TestTempDir::new("nyaterm-reconnect-split");
+        let root = TestTempDir::new("zzclawterm-reconnect-split");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
-        cx.update(nyaterm_ui::init_components);
+        cx.update(zzclawterm_ui::init_components);
         let app = app_with_visible_local_session(&mut cx, root.path(), "s1");
         app.update(&mut cx, |app, cx| {
             // Reserve the small window for the terminal panes, not the default
@@ -343,7 +343,7 @@ fn reconnect_details_leave_painted_history_in_small_split_panes() {
                 cx.observe(&host_app, |_, _, cx| cx.notify()).detach();
                 SmallPaneFixture(host_app)
             });
-            nyaterm_ui::nya_root(fixture, window, cx)
+            zzclawterm_ui::nya_root(fixture, window, cx)
         });
         let surface = app.update(visual, |app, cx| app.ensure_terminal_surface("s1", cx));
         visual.update(|window, cx| {

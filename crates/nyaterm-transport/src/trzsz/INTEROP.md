@@ -12,7 +12,7 @@ No reference binaries or source patches are required by the normal build.
 
 ```powershell
 $env:TRZSZ_GO_BIN = 'C:\tools\trzsz_1.2.0_windows_x86_64'
-cargo test -p nyaterm-transport trzsz::interop_tests -- --ignored --nocapture --test-threads=1
+cargo test -p zzclawterm-transport trzsz::interop_tests -- --ignored --nocapture --test-threads=1
 ```
 
 On Linux/macOS set the same environment variable to the native tools directory.

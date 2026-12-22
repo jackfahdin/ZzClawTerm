@@ -4,7 +4,7 @@ use crate::features::runtime_jobs::{ProcessJobOutput, ProcessJobResult};
 use crate::models::{DockerTab, RemoteProcessSortKey};
 use futures::StreamExt as _;
 use gpui::{Context, Window};
-use nyaterm_remote_ops::remote_process::SshProcessService;
+use zzclawterm_remote_ops::remote_process::SshProcessService;
 use rust_i18n::t;
 
 impl NyaTermApp {
@@ -123,7 +123,7 @@ impl NyaTermApp {
         }
         let identity = self.host_interaction_identity(cx);
         let windows = self.process_control_capabilities()
-            == nyaterm_remote_ops::process_control::ProcessControlCapabilities::TerminateOnly;
+            == zzclawterm_remote_ops::process_control::ProcessControlCapabilities::TerminateOnly;
         let description = if windows {
             t!("hostTools.confirmKill", pid = pid).to_string()
         } else {

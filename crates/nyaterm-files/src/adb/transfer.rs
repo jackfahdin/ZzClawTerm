@@ -5,9 +5,9 @@ use crate::download_path::{
 use crate::file_browser::FileTransferEntryError;
 use crate::sftp::{RemoteFilePath, SftpFileType, SftpTransferControl};
 use crate::sftp_transfer_types::{FileTransferPhase, SftpTransferOptions};
-use nyaterm_android::adb::shell::{execute, execute_with_cancel, quote};
-use nyaterm_android::adb::sync::{FileStat, SyncSendOptions};
-use nyaterm_android::error::{AdbError, AdbResult};
+use zzclawterm_android::adb::shell::{execute, execute_with_cancel, quote};
+use zzclawterm_android::adb::sync::{FileStat, SyncSendOptions};
+use zzclawterm_android::error::{AdbError, AdbResult};
 use std::io::{Seek, SeekFrom, Write};
 use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -251,7 +251,7 @@ impl AdbFileService {
         let original = self.replacement_metadata_with_control(target, control)?;
         let temporary = self.child_path(
             &target.parent()?,
-            &format!(".nyaterm-{}.part", uuid::Uuid::new_v4()),
+            &format!(".zzclawterm-{}.part", uuid::Uuid::new_v4()),
         )?;
         self.command_with_control(b"set -C; : >", &[&temporary], b"", control)?;
         let mut staged = StagedUpload {

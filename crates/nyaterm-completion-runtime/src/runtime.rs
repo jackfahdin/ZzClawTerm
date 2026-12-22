@@ -2,15 +2,15 @@
 use crate::history::{CompletionEvent, CompletionHistoryRepository, HistoryAppend};
 use crate::user_specs::UserSpecLoader;
 use futures::channel::oneshot;
-use nyaterm_core::completion::CompletionEngine;
-use nyaterm_core::completion::history::TokenHistoryIndex;
-use nyaterm_core::completion::matching::TextMatcher;
-use nyaterm_core::completion::query::search_candidates_with_cancel;
-use nyaterm_core::completion::types::{
+use zzclawterm_core::completion::CompletionEngine;
+use zzclawterm_core::completion::history::TokenHistoryIndex;
+use zzclawterm_core::completion::matching::TextMatcher;
+use zzclawterm_core::completion::query::search_candidates_with_cancel;
+use zzclawterm_core::completion::types::{
     CompletionFillPolicy, CompletionMode, CompletionResult, ShellCommandContext,
 };
-use nyaterm_core::completion::whole_history::WholeCommandHistoryIndex;
-use nyaterm_core::models::quick_commands::{CommandHistoryEntry, QuickCommand};
+use zzclawterm_core::completion::whole_history::WholeCommandHistoryIndex;
+use zzclawterm_core::models::quick_commands::{CommandHistoryEntry, QuickCommand};
 use std::path::PathBuf;
 use std::sync::{
     Arc, OnceLock,
@@ -48,8 +48,8 @@ pub struct CompletionQuery {
 }
 
 impl CompletionQuery {
-    fn borrowed(&self) -> nyaterm_core::completion::query::CompletionQuery<'_> {
-        nyaterm_core::completion::query::CompletionQuery {
+    fn borrowed(&self) -> zzclawterm_core::completion::query::CompletionQuery<'_> {
+        zzclawterm_core::completion::query::CompletionQuery {
             context: &self.context,
             input: &self.input,
             mode: self.mode,
@@ -100,7 +100,7 @@ impl CompletionRuntime {
         let shared_generation = Arc::new(OnceLock::<Arc<AtomicU64>>::new());
         let worker_generation = shared_generation.clone();
         let spawn =
-            nyaterm_core::runtime::worker::spawn("command-completion".to_string(), move || {
+            zzclawterm_core::runtime::worker::spawn("command-completion".to_string(), move || {
                 if let Ok(generation) = store.generation() {
                     let _ = worker_generation.set(generation);
                 }
@@ -272,7 +272,7 @@ impl CompletionRuntime {
 fn apply_history_update(
     tokens: &mut TokenHistoryIndex,
     whole: &mut WholeCommandHistoryIndex,
-    update: nyaterm_core::completion::types::CompletionHistoryUpdate,
+    update: zzclawterm_core::completion::types::CompletionHistoryUpdate,
 ) {
     if let Some(global) = &update.global {
         whole.upsert_global(global);
@@ -286,7 +286,7 @@ fn apply_history_update(
         whole.remove_global(command);
     }
     for command in &update.evicted_legacy {
-        let scope = nyaterm_core::completion::types::CompletionScope::legacy();
+        let scope = zzclawterm_core::completion::types::CompletionScope::legacy();
         whole.remove_scoped(&scope, command);
         tokens.remove_scoped(&scope, command);
     }
@@ -312,14 +312,14 @@ fn reload_history(
 
 #[cfg(test)]
 mod cache_tests {
-    use nyaterm_core::completion::types::{CompletionScope, ShellDialect};
+    use zzclawterm_core::completion::types::{CompletionScope, ShellDialect};
     #[test]
     fn incremental_updates_respect_eviction_of_a_newly_written_contribution() {
         use super::apply_history_update;
-        use nyaterm_core::completion::history::TokenHistoryIndex;
-        use nyaterm_core::completion::types::{CompletionHistoryUpdate, ScopedHistoryRecord};
-        use nyaterm_core::completion::whole_history::WholeCommandHistoryIndex;
-        use nyaterm_core::models::quick_commands::CommandHistoryEntry;
+        use zzclawterm_core::completion::history::TokenHistoryIndex;
+        use zzclawterm_core::completion::types::{CompletionHistoryUpdate, ScopedHistoryRecord};
+        use zzclawterm_core::completion::whole_history::WholeCommandHistoryIndex;
+        use zzclawterm_core::models::quick_commands::CommandHistoryEntry;
         let scope = CompletionScope::new(&["clock-rollback"]);
         let command = "fixture rollback";
         let mut tokens = TokenHistoryIndex::default();

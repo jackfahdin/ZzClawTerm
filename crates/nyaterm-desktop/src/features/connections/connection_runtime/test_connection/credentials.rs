@@ -1,11 +1,11 @@
 use crate::features::formatting::parse_telnet_enter_mode;
 use crate::features::session::SshSessionConfigBuildContext;
-use nyaterm_core::models::credentials::{AccountAuthError, ConnectionPasswordSource};
-use nyaterm_core::{ConnectionType, SavedConnection, SecretString};
-use nyaterm_files::ftp::FtpLogin;
-use nyaterm_store::StoreDomain;
-use nyaterm_transport::TelnetSessionConfig;
-use nyaterm_transport::network_route::NetworkRoute;
+use zzclawterm_core::models::credentials::{AccountAuthError, ConnectionPasswordSource};
+use zzclawterm_core::{ConnectionType, SavedConnection, SecretString};
+use zzclawterm_files::ftp::FtpLogin;
+use zzclawterm_store::StoreDomain;
+use zzclawterm_transport::TelnetSessionConfig;
+use zzclawterm_transport::network_route::NetworkRoute;
 use rust_i18n::t;
 use std::sync::Arc;
 
@@ -119,9 +119,9 @@ pub(super) fn connection_credentials_from_draft(
 }
 
 fn map_telnet_auto_login_config(
-    config: &nyaterm_core::TelnetAutoLoginConfig,
-) -> nyaterm_transport::TelnetAutoLoginConfig {
-    nyaterm_transport::TelnetAutoLoginConfig {
+    config: &zzclawterm_core::TelnetAutoLoginConfig,
+) -> zzclawterm_transport::TelnetAutoLoginConfig {
+    zzclawterm_transport::TelnetAutoLoginConfig {
         enabled: config.enabled,
         send_wake_enter: config.send_wake_enter,
         timeout_ms: config.timeout_ms,
@@ -220,9 +220,9 @@ pub(super) fn vnc_password_from_draft(
 
 pub(super) fn vnc_session_config_from_draft(
     connection: &SavedConnection,
-    relay: Option<nyaterm_core::connection_route::RelayEndpoint>,
+    relay: Option<zzclawterm_core::connection_route::RelayEndpoint>,
     context: &SshSessionConfigBuildContext,
-) -> Result<nyaterm_remote_desktop::VncSessionConfig, String> {
+) -> Result<zzclawterm_remote_desktop::VncSessionConfig, String> {
     let ConnectionType::Vnc {
         username,
         host,
@@ -238,23 +238,23 @@ pub(super) fn vnc_session_config_from_draft(
         return Err("connection is not VNC".to_string());
     };
     let (username, password) = connection_credentials_from_draft(connection, username, context)?;
-    Ok(nyaterm_remote_desktop::VncSessionConfig {
+    Ok(zzclawterm_remote_desktop::VncSessionConfig {
         username,
         relay: relay.map(Into::into),
         name: connection.name.clone(),
         host: host.clone(),
         port: *port,
         password: password.map(Into::into),
-        security: nyaterm_remote_desktop::VncSecurityConfig {
-            mode: nyaterm_remote_desktop::parse_vnc_security_mode(&security.mode),
+        security: zzclawterm_remote_desktop::VncSecurityConfig {
+            mode: zzclawterm_remote_desktop::parse_vnc_security_mode(&security.mode),
         },
-        display: nyaterm_remote_desktop::VncDisplayConfig {
-            scale_mode: nyaterm_remote_desktop::parse_vnc_scale_mode(&display.scale_mode),
+        display: zzclawterm_remote_desktop::VncDisplayConfig {
+            scale_mode: zzclawterm_remote_desktop::parse_vnc_scale_mode(&display.scale_mode),
         },
-        clipboard: nyaterm_remote_desktop::VncClipboardConfig {
+        clipboard: zzclawterm_remote_desktop::VncClipboardConfig {
             enabled: clipboard.enabled,
         },
-        reconnect: nyaterm_remote_desktop::VncReconnectConfig {
+        reconnect: zzclawterm_remote_desktop::VncReconnectConfig {
             enabled: false,
             max_attempts: 0,
         },

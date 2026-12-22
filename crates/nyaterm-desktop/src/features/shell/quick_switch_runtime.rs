@@ -1,7 +1,7 @@
 use rust_i18n::t;
 
 use gpui::{AppContext as _, Context, Focusable as _, Window};
-use nyaterm_ui::NyaCommandState;
+use zzclawterm_ui::NyaCommandState;
 
 use crate::entities::{OverlayStore, QuickSwitchState};
 use crate::features::{NyaTermApp, formatting::session_kind_label, formatting::short_id};

@@ -1,7 +1,7 @@
 //! Isolate invalid business groups without changing causal history or candidates.
 use std::collections::BTreeMap;
 
-use nyaterm_core::sync_schema::{SyncFieldId, SyncValues};
+use zzclawterm_core::sync_schema::{SyncFieldId, SyncValues};
 
 use crate::engine::SyncError;
 

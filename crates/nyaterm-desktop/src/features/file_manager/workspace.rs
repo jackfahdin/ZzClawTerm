@@ -2,8 +2,8 @@ use super::inputs::FileManagerPaneInputs;
 use super::pane::{BrowserPaneState, PaneEndpoint, PaneId, PaneNavigationSnapshot};
 use crate::features::NyaTermApp;
 use gpui::{Context, Entity, EventEmitter, FocusHandle, Focusable, Subscription, WeakEntity};
-use nyaterm_core::FileManagerPaneSide;
-use nyaterm_files::sftp::{RemoteFilePath, SftpFileEntry};
+use zzclawterm_core::FileManagerPaneSide;
+use zzclawterm_files::sftp::{RemoteFilePath, SftpFileEntry};
 
 pub(in crate::features) struct FileManagerSeed {
     pub left: PaneEndpoint,
@@ -14,7 +14,7 @@ pub(in crate::features) struct FileManagerSeed {
 
 /// Derived queue rows and viewport; transfer jobs remain owned by the app.
 pub(super) struct FileManagerQueuePresentation {
-    pub rows: Vec<nyaterm_file_browser_gpui::queue::QueueRow>,
+    pub rows: Vec<zzclawterm_file_browser_gpui::queue::QueueRow>,
     pub visible: Vec<usize>,
     pub positions: std::collections::HashMap<String, usize>,
     pub scroll: gpui::ListState,
@@ -48,7 +48,7 @@ pub(in crate::features) struct FileManagerWorkspace {
     pub split_percent: u8,
     pub queue_expanded: bool,
     pub(super) queue_presentation: FileManagerQueuePresentation,
-    pub(super) ui_metrics: nyaterm_ui::sizing::UiMetrics,
+    pub(super) ui_metrics: zzclawterm_ui::sizing::UiMetrics,
     pub queue_height: f32,
     pub queue_filter: FileManagerQueueFilter,
     pub show_all_jobs: bool,
@@ -63,14 +63,14 @@ pub(in crate::features) struct FileManagerWorkspace {
     pub(super) pane_bounds: [Option<gpui::Bounds<gpui::Pixels>>; 2],
     pub(super) column_resize: Option<(
         PaneId,
-        nyaterm_files::file_browser::listing::FileBrowserSortColumn,
+        zzclawterm_files::file_browser::listing::FileBrowserSortColumn,
         f32,
         crate::models::TransferBrowserColumnWidths,
     )>,
     pub(super) queue_resize: Option<(f32, f32)>,
 }
 
-pub(in crate::features) use nyaterm_file_browser_gpui::queue::FileManagerQueueFilter;
+pub(in crate::features) use zzclawterm_file_browser_gpui::queue::FileManagerQueueFilter;
 
 pub(in crate::features) struct FileManagerListResult {
     pub pane: PaneId,
@@ -178,7 +178,7 @@ impl FileManagerWorkspace {
         workspace
     }
 
-    pub(super) fn update_ui_metrics(&mut self, metrics: nyaterm_ui::sizing::UiMetrics) {
+    pub(super) fn update_ui_metrics(&mut self, metrics: zzclawterm_ui::sizing::UiMetrics) {
         if self.ui_metrics == metrics {
             return;
         }
@@ -277,7 +277,7 @@ impl FileManagerWorkspace {
 
     pub(in crate::features) fn restore_settings(
         &mut self,
-        settings: &nyaterm_core::FileManagerUiSettings,
+        settings: &zzclawterm_core::FileManagerUiSettings,
     ) {
         if !settings.remember_layout {
             return;

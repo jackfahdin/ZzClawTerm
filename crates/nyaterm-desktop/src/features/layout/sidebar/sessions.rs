@@ -7,9 +7,9 @@ use gpui::{
     AnyElement, Context, FontWeight, IntoElement, SharedString, div, list, prelude::*, px, rgb,
     rgba,
 };
-use nyaterm_core::RuntimeMode;
-use nyaterm_transport::SessionInfo;
-use nyaterm_ui::{NyaDropdownMenu, NyaMenuItem, NyaScrollable};
+use zzclawterm_core::RuntimeMode;
+use zzclawterm_transport::SessionInfo;
+use zzclawterm_ui::{NyaDropdownMenu, NyaMenuItem, NyaScrollable};
 
 use crate::features::formatting::session_kind_label;
 use crate::features::perf::record_gpui_perf_sample;
@@ -580,7 +580,7 @@ impl NyaTermApp {
                                             .child(title)
                                             .when(!title_tooltip.is_empty(), |this| {
                                                 this.tooltip(move |window, cx| {
-                                                    nyaterm_ui::NyaTooltip::new(
+                                                    zzclawterm_ui::NyaTooltip::new(
                                                         title_tooltip.clone(),
                                                     )
                                                     .build(window, cx)
@@ -595,7 +595,7 @@ impl NyaTermApp {
                                             .py(px(1.))
                                             .rounded_sm()
                                             .bg(rgb(palette.hover))
-                                            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                             .font_weight(FontWeight::MEDIUM)
                                             .text_color(rgb(palette.text_muted))
                                             .child(kind),
@@ -606,8 +606,8 @@ impl NyaTermApp {
                                     .w_full()
                                     .min_w_0()
                                     .font_family(crate::features::shell::gpui_code_font_family())
-                                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
-                                    .line_height(nyaterm_ui::typography::UI_CAPTION_LINE)
+                                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
+                                    .line_height(zzclawterm_ui::typography::UI_CAPTION_LINE)
                                     .text_color(rgb(palette.text_muted))
                                     .child(session_id_text),
                             ),
@@ -687,7 +687,7 @@ fn session_panel_single_line(text: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use nyaterm_transport::{SessionInfo, SessionKind};
+    use zzclawterm_transport::{SessionInfo, SessionKind};
 
     use super::{
         active_session_matches_query, session_panel_count_label, session_panel_single_line,

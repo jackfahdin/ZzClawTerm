@@ -1,6 +1,6 @@
 use gpui::{Action, Context, SharedString};
-use nyaterm_core::models::workspace_layout::BaseLayoutMode;
-use nyaterm_ui::NyaMenuItem;
+use zzclawterm_core::models::workspace_layout::BaseLayoutMode;
+use zzclawterm_ui::NyaMenuItem;
 
 use super::session_toolbar::SessionToolbarAction;
 use crate::features::NyaTermApp;
@@ -9,7 +9,7 @@ use crate::shortcuts;
 
 /// Commands contain identifiers, never captured window state or presentation callbacks.
 #[derive(Clone, Debug, PartialEq, Eq, gpui::Action)]
-#[action(namespace = nyaterm_title_menu, no_json)]
+#[action(namespace = zzclawterm_title_menu, no_json)]
 pub(crate) enum TitleMenuCommand {
     NewWindow,
     NewSession,
@@ -70,7 +70,7 @@ pub(crate) enum TitleMenuCommand {
 /// Cocoa revalidates menu items through GPUI's action availability lookup. A
 /// disabled command must have an unhandled action type, not just a disabled flag.
 #[derive(Clone, Debug, PartialEq, Eq, gpui::Action)]
-#[action(namespace = nyaterm_title_menu, no_json)]
+#[action(namespace = zzclawterm_title_menu, no_json)]
 pub(crate) struct UnavailableTitleMenuCommand(pub(crate) TitleMenuCommand);
 
 impl TitleMenuCommand {

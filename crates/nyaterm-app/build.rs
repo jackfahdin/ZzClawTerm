@@ -18,7 +18,7 @@ fn compile_windows_resources() {
     let icon = manifest_dir.join("resources/icons/icon.ico");
     let icon = icon.to_string_lossy().replace('\\', "\\\\");
     let out_dir = std::path::PathBuf::from(std::env::var("OUT_DIR").expect("Cargo OUT_DIR"));
-    let resource = out_dir.join("nyaterm.rc");
+    let resource = out_dir.join("zzclawterm.rc");
     let version = std::env::var("CARGO_PKG_VERSION").expect("Cargo package version");
     // Cargo has already validated SemVer. Match package_native.py: the final
     // numeric prerelease identifier becomes the fourth WORD; otherwise use 0.
@@ -75,7 +75,7 @@ BEGIN
             VALUE "ProductName", "NyaTerm\0"
             VALUE "FileVersion", "{dotted}\0"
             VALUE "ProductVersion", "{version}\0"
-            VALUE "InternalName", "nyaterm\0"
+            VALUE "InternalName", "zzclawterm\0"
             VALUE "OriginalFilename", "NyaTerm.exe\0"
         END
     END

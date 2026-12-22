@@ -121,7 +121,7 @@ In the current behavior:
 
 There is currently no built-in recovery flow for the master password. If your local data is protected by it and you can no longer provide the correct password, those protected sensitive settings cannot continue to be used in the original way.
 
-Before making manual changes, back up the data directory for the current mode: usually `~/.nyaterm/` for an installed build, or the adjacent `data/` directory for portable mode.
+Before making manual changes, back up the data directory for the current mode: usually `~/.zzclawterm/` for an installed build, or the adjacent `data/` directory for portable mode.
 
 ### Where should OTP entries be managed?
 
@@ -137,6 +137,6 @@ After import, review the username, port, authentication method, and whether prox
 
 ### Where are NyaTerm’s config files stored?
 
-In installed mode, the main data file is normally `~/.nyaterm/nyaterm.redb`; portable mode uses configuration data under the adjacent `data/config/` directory. This data includes settings, connections, keys, OTP data, tunnels, proxies, history, and other local state.
+In installed mode, the main data file is normally `~/.zzclawterm/zzclawterm.redb`; portable mode uses configuration data under the adjacent `data/config/` directory. This data includes settings, connections, keys, OTP data, tunnels, proxies, history, and other local state.
 
 Legacy Dragonfly data is handled through compatibility fallbacks for old encryption prefixes and storage documents.

@@ -3,13 +3,13 @@ use crate::features::file_manager::pane::{PaneId, PanePathMenu};
 use crate::features::file_manager::workspace::FileManagerWorkspace;
 use crate::theme::ThemePalette;
 use gpui::{AnyElement, Context, IntoElement, SharedString, deferred, div, prelude::*, px, rgb};
-use nyaterm_files::file_browser::file_browser_name;
-use nyaterm_files::sftp::RemoteFilePath;
-use nyaterm_ui::file_navigation::{BreadcrumbMenu, BreadcrumbRow, PathMetrics, breadcrumb_row};
-use nyaterm_ui::{NyaInputShell, NyaScrollable};
+use zzclawterm_files::file_browser::file_browser_name;
+use zzclawterm_files::sftp::RemoteFilePath;
+use zzclawterm_ui::file_navigation::{BreadcrumbMenu, BreadcrumbRow, PathMetrics, breadcrumb_row};
+use zzclawterm_ui::{NyaInputShell, NyaScrollable};
 use rust_i18n::t;
 
-use nyaterm_file_browser_gpui::path_navigation::{breadcrumbs, child_paths};
+use zzclawterm_file_browser_gpui::path_navigation::{breadcrumbs, child_paths};
 
 impl FileManagerWorkspace {
     pub(super) fn handle_path_menu_key(
@@ -247,7 +247,7 @@ impl FileManagerWorkspace {
                     .child(path_view)
                     .when(!state.path_editing, |row| {
                         row.child(
-                            nyaterm_ui::file_navigation::path_icon(
+                            zzclawterm_ui::file_navigation::path_icon(
                                 palette,
                                 format!("fm-path-edit-{}", pane.as_str()),
                                 "icons/edit.svg",
@@ -264,7 +264,7 @@ impl FileManagerWorkspace {
                         )
                     })
                     .child(
-                        nyaterm_ui::file_navigation::path_icon(
+                        zzclawterm_ui::file_navigation::path_icon(
                             palette,
                             format!("fm-favorites-{}", pane.as_str()),
                             if favorite {
@@ -343,7 +343,7 @@ impl FileManagerWorkspace {
         let popup = if completing {
             let entity = cx.entity();
             Some(
-                nyaterm_file_browser_gpui::completion::path_candidates(
+                zzclawterm_file_browser_gpui::completion::path_candidates(
                     format!("fm-path-completion-{}", pane.as_str()),
                     &state.completion.presentation,
                     palette,

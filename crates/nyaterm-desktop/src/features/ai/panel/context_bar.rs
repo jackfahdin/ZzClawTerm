@@ -7,7 +7,7 @@
 use gpui::{
     AnyElement, Context, FontWeight, IntoElement, SharedString, div, prelude::*, px, rgb, rgba, svg,
 };
-use nyaterm_core::truncate_preview;
+use zzclawterm_core::truncate_preview;
 
 use super::{AiPanel, AiPanelSnapshot};
 
@@ -56,7 +56,7 @@ impl AiPanel {
             .border_1()
             .border_color(rgb(palette.link))
             .bg(rgba(0x00000000))
-            .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+            .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
             .font_weight(FontWeight(600.))
             .text_color(rgb(palette.link))
             .child(

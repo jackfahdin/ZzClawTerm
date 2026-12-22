@@ -19,8 +19,8 @@ use crate::models::{
     TerminalPresentation, TerminalViewState, TerminalWindowNode, TerminalWorkPolicy,
     WorkspaceSplitDirection, terminal_action_link_matcher_key,
 };
-use nyaterm_core::ActionLinksMatcherSettings;
-use nyaterm_terminal::action_links::prepare_terminal_frame_action_links;
+use zzclawterm_core::ActionLinksMatcherSettings;
+use zzclawterm_terminal::action_links::prepare_terminal_frame_action_links;
 use std::sync::Arc;
 
 #[test]
@@ -32,7 +32,7 @@ fn frame_drain_preserves_unapplied_output_in_order_when_budget_expires() {
     use gpui::{AppContext as _, TestAppContext};
     use std::time::Duration;
 
-    let dir = TestConfigDir::new("nyaterm-frame-drain-budget");
+    let dir = TestConfigDir::new("zzclawterm-frame-drain-budget");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, dir.path(), "active");
@@ -67,10 +67,10 @@ fn late_folded_snapshot_cannot_hide_output_after_disabling_command_rail() {
     use crate::models::{TerminalFrameSnapshotEvent, TerminalFrameSnapshotPurpose};
     use crate::test_support::{TestAppCleanup, TestConfigDir};
     use gpui::{AppContext, TestAppContext};
-    use nyaterm_terminal::TerminalScreen;
+    use zzclawterm_terminal::TerminalScreen;
     use std::sync::Arc;
     use std::time::Duration;
-    let dir = TestConfigDir::new("nyaterm-late-command-fold");
+    let dir = TestConfigDir::new("zzclawterm-late-command-fold");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
@@ -123,8 +123,8 @@ fn manual_wheel_at_live_bottom_and_input_end_same_screen_navigation() {
     use crate::features::test_support::app_with_visible_local_session;
     use crate::test_support::{TestAppCleanup, TestConfigDir};
     use gpui::{AppContext as _, TestAppContext};
-    use nyaterm_terminal::command_navigation::CommandNavigationAction;
-    let dir = TestConfigDir::new("nyaterm-navigation-reset-input-wheel");
+    use zzclawterm_terminal::command_navigation::CommandNavigationAction;
+    let dir = TestConfigDir::new("zzclawterm-navigation-reset-input-wheel");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
@@ -191,11 +191,11 @@ fn late_navigation_reply_cannot_override_a_newer_manual_scroll_reset() {
     };
     use crate::test_support::{TestAppCleanup, TestConfigDir};
     use gpui::{AppContext as _, TestAppContext};
-    use nyaterm_terminal::TerminalCore;
-    use nyaterm_terminal::command_navigation::CommandNavigationAction;
+    use zzclawterm_terminal::TerminalCore;
+    use zzclawterm_terminal::command_navigation::CommandNavigationAction;
     use std::sync::Arc;
     use std::time::Duration;
-    let dir = TestConfigDir::new("nyaterm-late-navigation");
+    let dir = TestConfigDir::new("zzclawterm-late-navigation");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
@@ -253,10 +253,10 @@ fn stale_revision_history_frame_reuses_surviving_rows_but_live_frame_is_rejected
     use crate::features::test_support::app_with_visible_local_session;
     use crate::test_support::{TestAppCleanup, TestConfigDir};
     use gpui::{AppContext as _, TestAppContext};
-    use nyaterm_terminal::TerminalScreen;
+    use zzclawterm_terminal::TerminalScreen;
     use std::sync::Arc;
     use std::time::Duration;
-    let dir = TestConfigDir::new("nyaterm-stale-history-frame");
+    let dir = TestConfigDir::new("zzclawterm-stale-history-frame");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
@@ -275,7 +275,7 @@ fn stale_revision_history_frame_reuses_surviving_rows_but_live_frame_is_rejected
         view.frame_snapshot = Some(current.clone());
         view.screen_revision = 2;
         view.scroll_offset = 42;
-        let event = |snapshot: Arc<nyaterm_terminal::TerminalSnapshot>, offset| {
+        let event = |snapshot: Arc<zzclawterm_terminal::TerminalSnapshot>, offset| {
             crate::models::TerminalFrameSnapshotEvent {
                 layout_generation: Default::default(),
                 session_id: "s1".into(),
@@ -728,12 +728,12 @@ fn session_exit_preserves_history_with_settled_or_pending_output_frames() {
     use crate::features::test_support::app_with_visible_local_session;
     use crate::models::TerminalFrameEvent;
     use gpui::{AppContext as _, TestAppContext};
-    use nyaterm_core::ActionLinksMatcherSettings;
-    use nyaterm_core::test_support::TestTempDir;
-    use nyaterm_transport::SessionEvent;
+    use zzclawterm_core::ActionLinksMatcherSettings;
+    use zzclawterm_core::test_support::TestTempDir;
+    use zzclawterm_transport::SessionEvent;
 
     for pending_output in [false, true] {
-        let root = TestTempDir::new("nyaterm-disconnect-history");
+        let root = TestTempDir::new("zzclawterm-disconnect-history");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "old");
@@ -852,13 +852,13 @@ fn terminal_color_queries_follow_theme_preview_and_draft_cancellation_without_vi
     use crate::features::NyaTermApp;
     use crate::test_support::TestConfigDir;
     use gpui::{AppContext as _, TestAppContext};
-    use nyaterm_core::themes::appearance::{SystemAppearance, ThemeMode};
-    use nyaterm_core::{AppRuntime, RuntimeMode};
-    use nyaterm_terminal_runtime::frame::TerminalFrameEvent;
+    use zzclawterm_core::themes::appearance::{SystemAppearance, ThemeMode};
+    use zzclawterm_core::{AppRuntime, RuntimeMode};
+    use zzclawterm_terminal_runtime::frame::TerminalFrameEvent;
 
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
-    let dir = TestConfigDir::new("nyaterm-terminal-color-query");
+    let dir = TestConfigDir::new("zzclawterm-terminal-color-query");
     let runtime = AppRuntime::from_parts_for_test(
         RuntimeMode::Portable,
         dir.path().into(),
@@ -935,9 +935,9 @@ fn wrap_changes_reject_late_frames_without_completing_new_requests_or_losing_out
     use crate::models::TerminalFrameEvent;
     use crate::test_support::{TestAppCleanup, TestConfigDir};
     use gpui::TestAppContext;
-    use nyaterm_core::models::settings::TerminalWrapMode;
+    use zzclawterm_core::models::settings::TerminalWrapMode;
 
-    let dir = TestConfigDir::new("nyaterm-wrap-late-frame");
+    let dir = TestConfigDir::new("zzclawterm-wrap-late-frame");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
@@ -1008,7 +1008,7 @@ fn terminal_attention_follows_window_visibility_and_survives_transfer() {
     use crate::test_support::{TestAppCleanup, TestConfigDir};
     use gpui::{AppContext, TestAppContext};
 
-    let dir = TestConfigDir::new("nyaterm-terminal-attention");
+    let dir = TestConfigDir::new("zzclawterm-terminal-attention");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");

@@ -33,8 +33,8 @@ jobs:
     name: Build glibc231 ${{ matrix.arch }}
     runs-on: >-
       ${{ matrix.arch == 'arm64' &&
-          (inputs.self_hosted_linux && fromJSON('["self-hosted", "Linux", "ARM64", "nyaterm-arm64"]') || 'ubuntu-24.04-arm') ||
-          (inputs.self_hosted_linux && fromJSON('["self-hosted", "Linux", "X64", "nyaterm-x64"]') || 'ubuntu-24.04') }}
+          (inputs.self_hosted_linux && fromJSON('["self-hosted", "Linux", "ARM64", "zzclawterm-arm64"]') || 'ubuntu-24.04-arm') ||
+          (inputs.self_hosted_linux && fromJSON('["self-hosted", "Linux", "X64", "zzclawterm-x64"]') || 'ubuntu-24.04') }}
     timeout-minutes: 90
     strategy:
       fail-fast: false
@@ -85,7 +85,7 @@ jobs:
           sudo -n docker buildx build --builder default --load
           --build-arg BUILDER_UID="$(id -u)" --build-arg BUILDER_GID="$(id -g)"
           --build-arg RUST_VERSION="$RUST_VERSION"
-          -t nyaterm-focal scripts/compat/linux-focal
+          -t zzclawterm-focal scripts/compat/linux-focal
       - name: Build, audit and test all runtime executables
         env:
           NYATERM_FOCAL_DEB: '1'
@@ -98,11 +98,11 @@ jobs:
           -e "NYATERM_FOCAL_DEB=$NYATERM_FOCAL_DEB"
           -e "NYATERM_GITHUB_GIST_CLIENT_ID=$NYATERM_GITHUB_GIST_CLIENT_ID"
           -e "NYATERM_EXTENSION_PUBLIC_KEY=$NYATERM_EXTENSION_PUBLIC_KEY"
-          -v "$PWD:/src" -w /src nyaterm-focal
+          -v "$PWD:/src" -w /src zzclawterm-focal
       - name: Verify CPU fallback without Vulkan or NVIDIA
         run: >-
           sudo -n docker run --rm --user "$(id -u):$(id -g)"
-          -v "$PWD:/src" -w /src nyaterm-focal
+          -v "$PWD:/src" -w /src zzclawterm-focal
           bash scripts/compat/linux-focal/smoke.sh
       - name: Record compatibility package provenance
         env:
@@ -135,6 +135,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: nyaterm-focal-smoke-${{ matrix.arch }}
+          name: zzclawterm-focal-smoke-${{ matrix.arch }}
           path: target/linux-focal/smoke/
           if-no-files-found: ignore

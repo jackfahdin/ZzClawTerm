@@ -1,5 +1,5 @@
-use nyaterm_remote_desktop::spice::display::{SpiceDisplayId, SpiceMonitor};
-use nyaterm_remote_desktop::spice::protocol::SpiceCapabilities;
+use zzclawterm_remote_desktop::spice::display::{SpiceDisplayId, SpiceMonitor};
+use zzclawterm_remote_desktop::spice::protocol::SpiceCapabilities;
 
 pub(in crate::features::remote_desktop) struct SpicePointerCapture {
     pub session_id: String,
@@ -64,7 +64,7 @@ pub(in crate::features::remote_desktop) struct SpiceViewState {
     pub monitors: Vec<SpiceMonitor>,
     pub selected: Option<SpiceDisplayId>,
     pub displayed: Option<SpiceMonitor>,
-    pub cursors: nyaterm_remote_desktop::spice::cursor::SpiceCursorCache,
+    pub cursors: zzclawterm_remote_desktop::spice::cursor::SpiceCursorCache,
     pub capabilities: SpiceCapabilities,
     /// The default mouse mode is not authoritative until the helper has
     /// published its first capability snapshot.
@@ -82,7 +82,7 @@ pub(in crate::features::remote_desktop) struct SpiceTransferView {
     pub id: u64,
     pub completed: u64,
     pub total: u64,
-    pub state: nyaterm_remote_desktop::spice::protocol::SpiceTransferState,
+    pub state: zzclawterm_remote_desktop::spice::protocol::SpiceTransferState,
 }
 
 impl SpiceViewState {
@@ -95,7 +95,7 @@ impl SpiceViewState {
     }
 
     pub fn fail_transfer(&mut self) {
-        use nyaterm_remote_desktop::spice::protocol::SpiceTransferState;
+        use zzclawterm_remote_desktop::spice::protocol::SpiceTransferState;
         if let Some(transfer) = self.transfer.as_mut()
             && transfer.state == SpiceTransferState::Running
         {
@@ -107,7 +107,7 @@ impl SpiceViewState {
 #[cfg(test)]
 mod tests {
     use super::SpiceViewState;
-    use nyaterm_remote_desktop::spice::protocol::{SpiceCapabilities, SpiceMouseMode};
+    use zzclawterm_remote_desktop::spice::protocol::{SpiceCapabilities, SpiceMouseMode};
 
     #[test]
     fn first_capability_snapshot_marks_mouse_mode_ready_without_a_transition() {

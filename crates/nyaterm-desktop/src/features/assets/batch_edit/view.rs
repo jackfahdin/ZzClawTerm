@@ -7,7 +7,7 @@ use super::fields::{
 use crate::features::NyaTermApp;
 use crate::features::assets::BatchEditMode;
 use gpui::{AnyElement, Context, IntoElement, SharedString, div, prelude::*, px, rgb};
-use nyaterm_ui::{
+use zzclawterm_ui::{
     NyaButton, NyaButtonVariant, NyaCheckbox, NyaInputShell, NyaScrollable, NyaSelect, NyaTabItem,
     NyaTabs,
 };
@@ -527,7 +527,7 @@ impl NyaTermApp {
             NyaButton::new(id, label)
                 .variant(NyaButtonVariant::Ghost)
                 .height(px(22.))
-                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
         };
         let mut actions = Vec::new();
         if editable {

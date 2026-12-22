@@ -414,7 +414,7 @@ fn agent_custom_instructions_do_not_change_ask_external_or_connectivity_prompts(
                 );
             }
         }
-        request.agent_kind = AiAgentKind::Nyaterm;
+        request.agent_kind = AiAgentKind::ZzClawTerm;
         request.options.connectivity_test = true;
         assert_eq!(
             provider_system_prompts(&request, &settings),

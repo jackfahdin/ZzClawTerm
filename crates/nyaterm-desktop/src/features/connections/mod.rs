@@ -16,4 +16,4 @@ pub(in crate::features) use state::{
 };
 
 #[cfg(test)]
-pub(in crate::features) use nyaterm_connections_gpui::panel::interaction::ConnectionDropPosition;
+pub(in crate::features) use zzclawterm_connections_gpui::panel::interaction::ConnectionDropPosition;

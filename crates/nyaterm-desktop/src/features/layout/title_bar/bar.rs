@@ -1,4 +1,4 @@
-use nyaterm_ui::icons::{IconDef, resolve_connection_icon};
+use zzclawterm_ui::icons::{IconDef, resolve_connection_icon};
 use rust_i18n::t;
 
 use crate::window_chrome::WindowChrome;
@@ -6,9 +6,9 @@ use gpui::{
     Context, IntoElement, MouseButton, Window, WindowControlArea, div, prelude::*, px, rgb, rgba,
     svg,
 };
-use nyaterm_transport::SessionKind;
-use nyaterm_ui::NyaDropdownMenu;
-use nyaterm_ui::window_chrome::{TitleDragEvent, title_drag_region};
+use zzclawterm_transport::SessionKind;
+use zzclawterm_ui::NyaDropdownMenu;
+use zzclawterm_ui::window_chrome::{TitleDragEvent, title_drag_region};
 use time::{OffsetDateTime, UtcOffset, Weekday, macros::format_description};
 
 use crate::features::{
@@ -130,7 +130,7 @@ impl NyaTermApp {
         let integrated_tabs = self.workspace_title_tabs_integrated();
         let dense = self.workspace_focus_active()
             || self.workspace_layout_mode()
-                == nyaterm_core::models::workspace_layout::BaseLayoutMode::Compact;
+                == zzclawterm_core::models::workspace_layout::BaseLayoutMode::Compact;
         let focus = self.workspace_focus_active();
         div()
             .h(px(self.workspace_title_bar_height()))
@@ -222,7 +222,7 @@ impl NyaTermApp {
                             this,
                             "main-title-center",
                             if integrated_tabs {
-                                nyaterm_ui::window_chrome::TitleDragBehavior::Disabled
+                                zzclawterm_ui::window_chrome::TitleDragBehavior::Disabled
                             } else {
                                 chrome.drag
                             },
@@ -349,8 +349,8 @@ impl NyaTermApp {
             .map(|item| item.into_window_item(cx))
             .collect::<Vec<_>>();
         items.extend([
-            nyaterm_ui::NyaMenuItem::separator(),
-            nyaterm_ui::NyaMenuItem::action(t!("headerStatus.hide"))
+            zzclawterm_ui::NyaMenuItem::separator(),
+            zzclawterm_ui::NyaMenuItem::action(t!("headerStatus.hide"))
                 .icon("icons/eye-off.svg")
                 .on_click(cx.listener(|this, _, window, cx| {
                     this.open_header_status_hide_confirm(window, cx);
@@ -440,7 +440,7 @@ impl NyaTermApp {
                         .flex_col()
                         .gap(px(2.))
                         .font_family("monospace")
-                        .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                         .child(
                             div()
                                 .flex()
@@ -535,7 +535,7 @@ impl NyaTermApp {
                 .child(
                     div()
                         .flex_none()
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .font_weight(gpui::FontWeight::SEMIBOLD)
                         .child(match hardware.mode {
                             HeaderStatusMode::Gpu => "GPU",
@@ -1032,7 +1032,7 @@ impl NyaTermApp {
         if let Some(failed) = self.shell.last_connect_failure_name() {
             return failed.to_string();
         }
-        nyaterm_core::app_identity::AppFlavor::current()
+        zzclawterm_core::app_identity::AppFlavor::current()
             .display_name()
             .to_string()
     }
@@ -1282,7 +1282,7 @@ fn localized_weekday(weekday: Weekday, locale: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use nyaterm_transport::SessionKind;
+    use zzclawterm_transport::SessionKind;
     use time::{Date, Month, Time, UtcOffset};
 
     use crate::models::HeaderStatusMode;

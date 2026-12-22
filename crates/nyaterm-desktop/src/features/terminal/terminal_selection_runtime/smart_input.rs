@@ -1,8 +1,8 @@
 use gpui::{App, Context, KeyDownEvent, MouseUpEvent, Pixels, Point};
-use nyaterm_core::terminal::editing::{EditIntent, EditPhase, plan_edit};
-use nyaterm_core::terminal::input_tracker::InputSelectionRange;
-use nyaterm_terminal::editing::resolve_input;
-use nyaterm_terminal::selection::TerminalSelectionMode;
+use zzclawterm_core::terminal::editing::{EditIntent, EditPhase, plan_edit};
+use zzclawterm_core::terminal::input_tracker::InputSelectionRange;
+use zzclawterm_terminal::editing::resolve_input;
+use zzclawterm_terminal::selection::TerminalSelectionMode;
 
 use super::helpers::SmartSelectionEdge;
 use super::metrics::{
@@ -432,12 +432,12 @@ impl NyaTermApp {
 
 #[cfg(test)]
 mod tests {
-    use nyaterm_core::terminal::editing::{EditIntent, plan_edit};
-    use nyaterm_core::terminal::input_tracker::TerminalInputState;
+    use zzclawterm_core::terminal::editing::{EditIntent, plan_edit};
+    use zzclawterm_core::terminal::input_tracker::TerminalInputState;
 
     use crate::features::NyaTermApp;
     use crate::features::terminal::editing_payload::shell_edit_payload;
-    use nyaterm_terminal_gpui::TerminalKeyMode;
+    use zzclawterm_terminal_gpui::TerminalKeyMode;
 
     #[test]
     fn replacement_paste_frames_only_inserted_encoded_text() {

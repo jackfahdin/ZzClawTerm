@@ -6,7 +6,7 @@ use crate::{
 use gpui::{
     AnyElement, Div, FontWeight, SharedString, Stateful, div, prelude::*, px, relative, rgb, rgba,
 };
-use nyaterm_ui::{NyaHoverCard, NyaPopoverAlign, NyaPopoverPlacement, ThemePalette};
+use zzclawterm_ui::{NyaHoverCard, NyaPopoverAlign, NyaPopoverPlacement, ThemePalette};
 use std::{sync::Arc, time::Duration};
 
 pub const CONNECTION_LIST_ROW_HEIGHT_PX: f32 = 34.;
@@ -36,14 +36,14 @@ pub fn saved_connection_row(
     saved_connection_row_with_metrics(
         view,
         hover_viewport,
-        nyaterm_ui::sizing::UiMetrics::default(),
+        zzclawterm_ui::sizing::UiMetrics::default(),
     )
 }
 
 pub fn saved_connection_row_with_metrics(
     view: ConnectionRow,
     hover_viewport: &gpui::ScrollHandle,
-    metrics: nyaterm_ui::sizing::UiMetrics,
+    metrics: zzclawterm_ui::sizing::UiMetrics,
 ) -> Stateful<Div> {
     let selected = view.selected;
     let keyboard_active = view.keyboard_active;
@@ -102,7 +102,7 @@ pub fn saved_connection_row_with_metrics(
                     .child(view.icon)
                     .child(
                         div()
-                            .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                             .font_weight(FontWeight::NORMAL)
                             .text_color(if selected {
                                 rgb(palette.link)
@@ -169,7 +169,7 @@ fn connection_tags(id: &str, tags: &[String], palette: ThemePalette) -> Div {
             .rounded(px(4.))
             .border_1()
             .border_color(rgba(palette.card_border_rgba()))
-            .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+            .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
             .text_color(rgb(palette.text_dimmed))
             .flex()
             .items_center()
@@ -205,7 +205,7 @@ mod tests {
         AppContext as _, Context, IntoElement as _, ParentElement as _, Render, ScrollHandle,
         Styled as _, TestAppContext, Window, div, px,
     };
-    use nyaterm_ui::{apply_component_theme, theme_palette};
+    use zzclawterm_ui::{apply_component_theme, theme_palette};
 
     use super::{CONNECTION_ACTION_CLEARANCE_PX, ConnectionRow, saved_connection_row};
 
@@ -257,7 +257,7 @@ mod tests {
             let view = cx.new(|_| TaggedRows {
                 scroll: ScrollHandle::new(),
             });
-            nyaterm_ui::nya_root(view, window, cx)
+            zzclawterm_ui::nya_root(view, window, cx)
         });
         cx.update(|window, cx| window.draw(cx).clear(cx));
 

@@ -1,11 +1,11 @@
 use super::{session_metadata, session_state, session_state_with_runtime};
 use crate::test_support::TestConfigDir;
 use gpui::TestAppContext;
-use nyaterm_core::character_encoding::CharacterEncoding;
+use zzclawterm_core::character_encoding::CharacterEncoding;
 
 #[test]
 fn temporary_encoding_commits_only_at_its_boundary_and_preserves_launch_configuration() {
-    let root = TestConfigDir::new("nyaterm-encoding-state");
+    let root = TestConfigDir::new("zzclawterm-encoding-state");
     let cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let mut sessions = session_state(&cx, root.path());
@@ -71,7 +71,7 @@ fn temporary_encoding_commits_only_at_its_boundary_and_preserves_launch_configur
 
 #[test]
 fn encoding_requests_cannot_outlive_disconnect_reconnect_or_close() {
-    let root = TestConfigDir::new("nyaterm-encoding-stale");
+    let root = TestConfigDir::new("zzclawterm-encoding-stale");
     let cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let mut sessions = session_state(&cx, root.path());
@@ -114,8 +114,8 @@ fn encoding_requests_cannot_outlive_disconnect_reconnect_or_close() {
 
 #[test]
 fn moving_a_connected_session_preserves_its_temporary_encoding_and_restart_baseline() {
-    let root = TestConfigDir::new("nyaterm-encoding-move-source");
-    let target_root = TestConfigDir::new("nyaterm-encoding-move-target");
+    let root = TestConfigDir::new("zzclawterm-encoding-move-source");
+    let target_root = TestConfigDir::new("zzclawterm-encoding-move-target");
     let cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let mut source = session_state(&cx, root.path());

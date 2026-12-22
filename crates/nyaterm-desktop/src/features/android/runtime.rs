@@ -7,22 +7,22 @@ use crate::features::{
 use crate::models::session::{AndroidSessionAccess, AndroidSessionConfig};
 use crate::models::{NavItem, SessionLaunchConfig, SessionRuntimeMetadata};
 use gpui::{AppContext, Context, Window};
-use nyaterm_android::adb::client::AdbClient;
-use nyaterm_android::screen::ScreenHandle;
-use nyaterm_core::models::android::AndroidViewKind;
-use nyaterm_core::{AiExecutionProfile, ConnectionType, SavedConnection, uuid};
-use nyaterm_files::adb::AdbFileService;
-use nyaterm_files::sftp::RemoteFilePath;
+use zzclawterm_android::adb::client::AdbClient;
+use zzclawterm_android::screen::ScreenHandle;
+use zzclawterm_core::models::android::AndroidViewKind;
+use zzclawterm_core::{AiExecutionProfile, ConnectionType, SavedConnection, uuid};
+use zzclawterm_files::adb::AdbFileService;
+use zzclawterm_files::sftp::RemoteFilePath;
 use rust_i18n::t;
 use std::sync::Arc;
 
 /// Sessions that need a live adb server, not just a device listing.
-fn android_session(kind: nyaterm_transport::SessionKind) -> bool {
+fn android_session(kind: zzclawterm_transport::SessionKind) -> bool {
     matches!(
         kind,
-        nyaterm_transport::SessionKind::AdbShell
-            | nyaterm_transport::SessionKind::AdbFiles
-            | nyaterm_transport::SessionKind::AdbScreen
+        zzclawterm_transport::SessionKind::AdbShell
+            | zzclawterm_transport::SessionKind::AdbFiles
+            | zzclawterm_transport::SessionKind::AdbScreen
     )
 }
 
@@ -78,7 +78,7 @@ impl NyaTermApp {
         self.shell.set_status(message.clone());
         self.notify_background_operation(
             "android-operation",
-            nyaterm_ui::notification::NyaNotificationKind::Error,
+            zzclawterm_ui::notification::NyaNotificationKind::Error,
             message,
             cx,
         );
@@ -150,7 +150,7 @@ impl NyaTermApp {
         cx.notify();
         let request_options = options.clone();
         self.ensure_native_component(
-            nyaterm_core::plugins::native::NativeComponentId::Android,
+            zzclawterm_core::plugins::native::NativeComponentId::Android,
             move |app| app.session.start_request_can_start(&request_options),
             move |app, result, cx| {
                 if app.android.pending.get(&pending_key) == options.request_id.as_ref() {
@@ -178,7 +178,7 @@ impl NyaTermApp {
         mut config: AndroidSessionConfig,
         options: SavedConnectionStartOptions,
         kind: AndroidViewKind,
-        component: nyaterm_core::plugins::native::NativeLaunch,
+        component: zzclawterm_core::plugins::native::NativeLaunch,
         cx: &mut Context<Self>,
     ) {
         if !self.session.start_request_can_start(&options) {
@@ -230,7 +230,7 @@ impl NyaTermApp {
         let task = self.blocking_jobs.submit_task("android-bind", move |_| {
             let check_cancelled = || {
                 if attempt.is_cancelled() {
-                    Err(nyaterm_android::error::AdbError::Cancelled)
+                    Err(zzclawterm_android::error::AdbError::Cancelled)
                 } else {
                     Ok(())
                 }
@@ -254,7 +254,7 @@ impl NyaTermApp {
                     break snapshot;
                 }
                 if std::time::Instant::now() >= deadline {
-                    return Err(nyaterm_android::error::AdbError::Timeout);
+                    return Err(zzclawterm_android::error::AdbError::Timeout);
                 }
                 std::thread::sleep(std::time::Duration::from_millis(25));
             };
@@ -262,7 +262,7 @@ impl NyaTermApp {
             check_cancelled()?;
             let snapshot = if snapshot.devices.iter().any(|entry| {
                 entry.serial == binding.serial
-                    && entry.status == nyaterm_android::adb::client::DeviceStatus::Online
+                    && entry.status == zzclawterm_android::adb::client::DeviceStatus::Online
                     && entry.transport_id == binding.transport_id
             }) {
                 snapshot
@@ -276,17 +276,17 @@ impl NyaTermApp {
                     if current.tracker_generation != snapshot.tracker_generation
                         || current.server_generation != snapshot.server_generation
                     {
-                        return Err(nyaterm_android::error::AdbError::Offline);
+                        return Err(zzclawterm_android::error::AdbError::Offline);
                     }
                     if current.devices.iter().any(|entry| {
                         entry.serial == binding.serial
-                            && entry.status == nyaterm_android::adb::client::DeviceStatus::Online
+                            && entry.status == zzclawterm_android::adb::client::DeviceStatus::Online
                             && entry.transport_id == binding.transport_id
                     }) {
                         break current;
                     }
                     if std::time::Instant::now() >= deadline {
-                        return Err(nyaterm_android::error::AdbError::Timeout);
+                        return Err(zzclawterm_android::error::AdbError::Timeout);
                     }
                     std::thread::sleep(std::time::Duration::from_millis(25));
                 }
@@ -299,7 +299,7 @@ impl NyaTermApp {
                     binding,
                     client,
                 }));
-            Ok::<_, nyaterm_android::error::AdbError>((config, files))
+            Ok::<_, zzclawterm_android::error::AdbError>((config, files))
         });
         self.shell
             .set_status(t!("android.connecting", name = name).into_owned());
@@ -317,7 +317,7 @@ impl NyaTermApp {
                 match result {
                     Ok((config, files)) => {
                         if !files.runtime.is_valid() {
-                            let error = AndroidError::Backend(nyaterm_android::error::AdbError::Offline);
+                            let error = AndroidError::Backend(zzclawterm_android::error::AdbError::Offline);
                             app.fail_start_preparation(&options, error.message(), cx);
                             app.shell.set_status(error.message());
                             return;
@@ -353,7 +353,7 @@ impl NyaTermApp {
                                 files,
                                 owners: Arc::new(()),
                                 config: config.clone(),
-                                observed: app.android.tracker.snapshot().devices.iter().any(|device| device.serial == config.adb().expect("ADB session").binding.serial && device.status == nyaterm_android::adb::client::DeviceStatus::Online),
+                                observed: app.android.tracker.snapshot().devices.iter().any(|device| device.serial == config.adb().expect("ADB session").binding.serial && device.status == zzclawterm_android::adb::client::DeviceStatus::Online),
                             },
                         );
                         // Old cleanup belongs to this device only; retry against its new transport.
@@ -416,7 +416,7 @@ impl NyaTermApp {
             }
             let key = config.device_key.clone();
             self.ensure_native_component(
-                nyaterm_core::plugins::native::NativeComponentId::Mtp,
+                zzclawterm_core::plugins::native::NativeComponentId::Mtp,
                 move |app| app.mtp_file_service(&key).is_ok(),
                 move |app, result, cx| {
                     if result.is_ok() {
@@ -432,7 +432,7 @@ impl NyaTermApp {
         let key = config.device_key.clone();
         let discovery = self.android.tracker.lease();
         self.ensure_native_component(
-            nyaterm_core::plugins::native::NativeComponentId::Android,
+            zzclawterm_core::plugins::native::NativeComponentId::Android,
             move |app| {
                 app.android.devices.get(&key).is_some_and(|device| {
                     device.config.generation() == generation && device.files.runtime.is_valid()
@@ -572,7 +572,7 @@ impl NyaTermApp {
                     PaneEndpoint::Adb(key)
                 },
                 left_path: Some(RemoteFilePath::new(if config.directory.is_empty() {
-                    nyaterm_core::models::android::default_android_directory()
+                    zzclawterm_core::models::android::default_android_directory()
                 } else {
                     config.directory.clone()
                 })),
@@ -626,14 +626,14 @@ impl NyaTermApp {
             .file_service(&config.device_key)
             .map(|files| files.runtime.clone())
             .unwrap_or_else(|_| {
-                let runtime = Arc::new(nyaterm_android::adb::runtime::DeviceRuntime::new(
+                let runtime = Arc::new(zzclawterm_android::adb::runtime::DeviceRuntime::new(
                     config.adb().expect("ADB session").binding.clone(),
                 ));
                 runtime.invalidate();
                 runtime
             });
         let start_control = runtime.control.child();
-        let ticket = Arc::new(nyaterm_android::screen::CleanupStatus::default());
+        let ticket = Arc::new(zzclawterm_android::screen::CleanupStatus::default());
         self.android.cleanup.push(ticket.clone());
         self.android.screens.insert(
             id.clone(),
@@ -683,7 +683,7 @@ impl NyaTermApp {
                     match result {
                         Ok(handle) => {
                             if handle
-                                .send(nyaterm_android::ipc::Control::Presentation {
+                                .send(zzclawterm_android::ipc::Control::Presentation {
                                     visible: screen.visible,
                                 })
                                 .is_err()
@@ -827,7 +827,7 @@ impl NyaTermApp {
     pub(in crate::features) fn prepare_android_editor_tracker(&mut self, cx: &mut Context<Self>) {
         let installed = self.native_component_service(cx).is_some_and(|service| {
             service.snapshot().iter().any(|entry| {
-                entry.id == nyaterm_core::plugins::native::NativeComponentId::Android
+                entry.id == zzclawterm_core::plugins::native::NativeComponentId::Android
                     && entry.installed_version.is_some()
             })
         });
@@ -884,7 +884,7 @@ impl NyaTermApp {
         self.android.tracker_start_pending = Some((attempt, ticket.clone()));
         let valid_ticket = ticket.clone();
         self.ensure_native_component(
-            nyaterm_core::plugins::native::NativeComponentId::Android,
+            zzclawterm_core::plugins::native::NativeComponentId::Android,
             move |_| !valid_ticket.is_cancelled(),
             move |app, result, cx| {
                 if app
@@ -916,8 +916,8 @@ impl NyaTermApp {
 
     fn start_android_tracker(
         &mut self,
-        component: nyaterm_core::plugins::native::NativeLaunch,
-        ticket: nyaterm_android::operation::AdbOperationControl,
+        component: zzclawterm_core::plugins::native::NativeLaunch,
+        ticket: zzclawterm_android::operation::AdbOperationControl,
         attempt: u64,
         cx: &mut Context<Self>,
     ) {
@@ -1049,7 +1049,7 @@ impl NyaTermApp {
                                 d.serial == lease.config.adb().expect("ADB session").binding.serial
                             });
                             if device.is_some_and(|d| {
-                                d.status == nyaterm_android::adb::client::DeviceStatus::Online
+                                d.status == zzclawterm_android::adb::client::DeviceStatus::Online
                                     && d.transport_id
                                         == lease
                                             .config

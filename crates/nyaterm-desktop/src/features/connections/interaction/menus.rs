@@ -2,8 +2,8 @@ use crate::features::view_widgets::dialogs::ConfirmationOptions;
 use rust_i18n::t;
 
 use gpui::{Context, Window};
-use nyaterm_core::models::ssh_runtime::SshRuntimeMode;
-use nyaterm_core::{ConnectionType, SavedConnection};
+use zzclawterm_core::models::ssh_runtime::SshRuntimeMode;
+use zzclawterm_core::{ConnectionType, SavedConnection};
 
 use crate::features::{NyaTermApp, session::SavedConnectionStartOptions};
 

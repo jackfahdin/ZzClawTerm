@@ -1,5 +1,5 @@
 use gpui::{Context, IntoElement as _, ParentElement as _, Styled as _, Window, div};
-use nyaterm_ui::{NyaButton, NyaDialogWindowExt as _, NyaScrollable as _};
+use zzclawterm_ui::{NyaButton, NyaDialogWindowExt as _, NyaScrollable as _};
 
 use super::state::ExternalDialog;
 use crate::features::NyaTermApp;
@@ -75,7 +75,7 @@ impl NyaTermApp {
         window.close_nya_dialog(cx);
         if let Some(connection) = index.and_then(|index| connections.get(index)).cloned() {
             let mode = match &request {
-                nyaterm_core::activation::ExternalConnectionRequest::Ssh {
+                zzclawterm_core::activation::ExternalConnectionRequest::Ssh {
                     runtime_mode, ..
                 } => *runtime_mode,
                 _ => None,

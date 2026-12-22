@@ -8,7 +8,7 @@ use std::sync::{Arc, Mutex};
 use std::thread::{self, JoinHandle};
 use std::time::Duration;
 
-use nyaterm_core::models::networktools::TftpSettings;
+use zzclawterm_core::models::networktools::TftpSettings;
 
 use super::session::{self, SessionContext};
 use super::{packet, path};
@@ -63,7 +63,7 @@ impl TftpServer {
             stop: Arc::clone(&stop),
         };
         let thread = thread::Builder::new()
-            .name("nyaterm-networktools".to_string())
+            .name("zzclawterm-networktools".to_string())
             .spawn(move || run_loop(socket, context))
             .map_err(NetworkToolError::Io)?;
         Ok(Self {
@@ -186,7 +186,7 @@ fn run_loop(socket: UdpSocket, context: SessionContext) {
             stop: Arc::clone(&context.stop),
         };
         match thread::Builder::new()
-            .name(format!("nyaterm-networktools-{id}"))
+            .name(format!("zzclawterm-networktools-{id}"))
             .spawn(move || session::run(request, peer, id, session_context))
         {
             Ok(thread) => sessions.push(thread),

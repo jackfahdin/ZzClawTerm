@@ -6,7 +6,7 @@ use crate::sftp_transfer_types::{
     SftpDuplicateDecision, SftpDuplicatePolicy, SftpDuplicateRequest, SftpPathTransferOptions,
     SftpTransferDirection, SftpTransferOptions, SftpTransferProgress, SftpTransferSummary,
 };
-use nyaterm_transport::{SshMultiplexHandle, SshSessionConfig};
+use zzclawterm_transport::{SshMultiplexHandle, SshSessionConfig};
 use std::collections::HashSet;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -879,7 +879,7 @@ impl RemoteFileService {
                     }
                     let original = shell_quote(&path.display_path);
                     let temporary = shell_quote(&format!(
-                        "{}.nyaterm-{}",
+                        "{}.zzclawterm-{}",
                         path.display_path,
                         uuid::Uuid::new_v4()
                     ));
@@ -1541,7 +1541,7 @@ impl RemoteFileService {
                     "External edit sync requires an existing regular file"
                 );
                 let temporary = format!(
-                    "{}.nyaterm-edit-{}",
+                    "{}.zzclawterm-edit-{}",
                     remote_path.display_path,
                     uuid::Uuid::new_v4().simple()
                 );
@@ -2038,7 +2038,7 @@ struct RemoteCopyStaging(PathBuf);
 
 impl RemoteCopyStaging {
     fn new() -> anyhow::Result<Self> {
-        let path = std::env::temp_dir().join(format!("nyaterm-copy-{}", uuid::Uuid::new_v4()));
+        let path = std::env::temp_dir().join(format!("zzclawterm-copy-{}", uuid::Uuid::new_v4()));
         fs::create_dir(&path)?;
         Ok(Self(path))
     }
@@ -2931,7 +2931,7 @@ fn write_shell_document_bytes(
         (false, revision) => revision,
     };
     let temporary = format!(
-        "{}.nyaterm-edit-{}",
+        "{}.zzclawterm-edit-{}",
         path.display_path,
         uuid::Uuid::new_v4().simple()
     );
@@ -3028,7 +3028,7 @@ fn write_shell_text(
         return Ok(SftpWriteTextResult::Conflict { modified_at, size });
     }
     let temporary = format!(
-        "{}.nyaterm-edit-{}",
+        "{}.zzclawterm-edit-{}",
         path.display_path,
         uuid::Uuid::new_v4().simple()
     );
@@ -3237,7 +3237,7 @@ mod tests {
     fn shell_download_jobs_reserve_renamed_targets_before_commit() -> anyhow::Result<()> {
         for names in [["foo", "foo (1)"], ["foo (1)", "foo"]] {
             let root = std::env::temp_dir()
-                .join(format!("nyaterm-shell-reserved-{}", nyaterm_core::uuid()));
+                .join(format!("zzclawterm-shell-reserved-{}", zzclawterm_core::uuid()));
             std::fs::create_dir(&root)?;
             std::fs::write(root.join("foo"), b"existing")?;
             let options = crate::sftp_transfer_types::SftpPathTransferOptions::new(
@@ -3271,7 +3271,7 @@ mod tests {
 
     #[test]
     fn local_copy_applies_skip_and_rename_duplicate_policies() {
-        let root = nyaterm_core::test_support::TestTempDir::new("nyaterm-file-copy");
+        let root = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-file-copy");
         std::fs::create_dir_all(root.path()).unwrap();
         let source = root.join("source.txt");
         let target = root.join("target.txt");

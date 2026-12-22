@@ -1,9 +1,9 @@
 use rust_i18n::t;
 
 use gpui::{Context, Window};
-use nyaterm_core::ConnectionType;
-use nyaterm_store::StoreDomain;
-use nyaterm_ui::NyaDialogWindowExt as _;
+use zzclawterm_core::ConnectionType;
+use zzclawterm_store::StoreDomain;
+use zzclawterm_ui::NyaDialogWindowExt as _;
 
 use crate::features::NyaTermApp;
 use crate::features::text_inputs::TextInputSetup;
@@ -318,7 +318,7 @@ impl NyaTermApp {
         let patch = entry.last_asset_patch;
         self.submit_store_request(
             0,
-            nyaterm_store::store_request(StoreDomain::Connections, move |store| {
+            zzclawterm_store::store_request(StoreDomain::Connections, move |store| {
                 if !store.merge_connection_asset_from_monitoring(&persisted_id, patch)? {
                     return Ok(None);
                 }
@@ -332,7 +332,7 @@ impl NyaTermApp {
                 Ok(None) => {}
                 Err(error) => {
                     tracing::warn!(
-                        target: "nyaterm::assets",
+                        target: "zzclawterm::assets",
                         connection_id = %connection_id,
                         category = error.category(),
                         "failed to persist session monitoring asset snapshot"
@@ -374,7 +374,7 @@ impl NyaTermApp {
         let adb = self
             .session
             .file_browser_backend_support_for_session(session_id)
-            == Some(nyaterm_files::file_browser::FileBrowserBackendKind::Adb);
+            == Some(zzclawterm_files::file_browser::FileBrowserBackendKind::Adb);
         self.transfer
             .cancel_bulk_jobs_for_closed_view(session_id, adb);
         self.reconcile_bulk_transfer_jobs();

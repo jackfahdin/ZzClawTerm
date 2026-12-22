@@ -3,12 +3,12 @@ use std::fs::{self, File};
 use std::path::PathBuf;
 use std::sync::{Arc, Weak, mpsc};
 
-use nyaterm_core::plugins::native::catalog::{InstalledComponent, NativeSelection};
-use nyaterm_core::plugins::native::{
+use zzclawterm_core::plugins::native::catalog::{InstalledComponent, NativeSelection};
+use zzclawterm_core::plugins::native::{
     NativeComponentId, NativeLaunch, NativePreferences, NativeStatus, RUNTIME, TARGET,
 };
-use nyaterm_core::plugins::{ErrorCode, PluginError, PluginResult};
-use nyaterm_store::native_component_preferences::NativePreferenceStore;
+use zzclawterm_core::plugins::{ErrorCode, PluginError, PluginResult};
+use zzclawterm_store::native_component_preferences::NativePreferenceStore;
 
 use crate::native::{Lease, Request, package};
 use crate::package::{io_error, reject_path_links};
@@ -372,9 +372,9 @@ impl Registry {
 #[cfg(test)]
 mod tests {
     use crate::native::registry::Registry;
-    use nyaterm_core::plugins::native::catalog::InstalledComponent;
-    use nyaterm_core::plugins::native::{NativeComponentId, NativePreference};
-    use nyaterm_core::test_support::TestTempDir;
+    use zzclawterm_core::plugins::native::catalog::InstalledComponent;
+    use zzclawterm_core::plugins::native::{NativeComponentId, NativePreference};
+    use zzclawterm_core::test_support::TestTempDir;
     use std::fs;
 
     fn installed(version: &str) -> InstalledComponent {
@@ -386,7 +386,7 @@ mod tests {
 
     #[test]
     fn activation_preserves_running_and_previous_versions_and_collects_after_release() {
-        let root = TestTempDir::new("nyaterm-native-independent-versions");
+        let root = TestTempDir::new("zzclawterm-native-independent-versions");
         let mut registry = Registry::open(root.path().into()).unwrap();
         let id = NativeComponentId::Vnc;
         let versions = [installed("1.0.0"), installed("1.1.0"), installed("1.2.0")];
@@ -420,7 +420,7 @@ mod tests {
 
     #[test]
     fn uninstall_waits_for_each_version_lease_and_preserves_disabled_preference() {
-        let root = TestTempDir::new("nyaterm-native-independent-uninstall");
+        let root = TestTempDir::new("zzclawterm-native-independent-uninstall");
         let mut registry = Registry::open(root.path().into()).unwrap();
         let id = NativeComponentId::Android;
         let version = installed("1.0.0");
@@ -450,7 +450,7 @@ mod tests {
 
     #[test]
     fn disabled_android_rejects_acquisition_while_a_running_version_is_leased() {
-        let root = TestTempDir::new("nyaterm-native-android-disabled");
+        let root = TestTempDir::new("zzclawterm-native-android-disabled");
         let mut registry = Registry::open(root.path().into()).unwrap();
         let id = NativeComponentId::Android;
         let version = installed("1.0.0");
@@ -469,7 +469,7 @@ mod tests {
         let (sender, _receiver) = std::sync::mpsc::sync_channel(1);
         assert_eq!(
             registry.acquire(id, sender).unwrap_err().code,
-            nyaterm_core::plugins::ErrorCode::Disabled
+            zzclawterm_core::plugins::ErrorCode::Disabled
         );
         assert!(registry.version_directory(id, &version).exists());
         drop(running);
@@ -477,7 +477,7 @@ mod tests {
 
     #[test]
     fn interrupted_repair_restores_old_directory_before_reaping() {
-        let root = TestTempDir::new("nyaterm-native-repair-recovery");
+        let root = TestTempDir::new("zzclawterm-native-repair-recovery");
         let registry = Registry::open(root.path().into()).unwrap();
         let id = NativeComponentId::Vnc;
         let version = installed("1.0.0");
@@ -505,7 +505,7 @@ mod tests {
 
     #[test]
     fn uninstall_missing_directory_clears_pending_state() {
-        let root = TestTempDir::new("nyaterm-native-missing-uninstall");
+        let root = TestTempDir::new("zzclawterm-native-missing-uninstall");
         let mut registry = Registry::open(root.path().into()).unwrap();
         let id = NativeComponentId::Vnc;
         let mut preferences = registry.preferences.clone();
@@ -524,7 +524,7 @@ mod tests {
 
     #[test]
     fn incomplete_install_does_not_change_active_selection() {
-        let root = TestTempDir::new("nyaterm-native-independent-recovery");
+        let root = TestTempDir::new("zzclawterm-native-independent-recovery");
         let registry = Registry::open(root.path().into()).unwrap();
         let id = NativeComponentId::Rdp;
         let active = installed("1.0.0");

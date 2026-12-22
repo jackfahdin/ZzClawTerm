@@ -1,11 +1,11 @@
 use crate::features::{NyaTermApp, runtime_jobs::await_blocking_job};
 use crate::models::SessionLaunchConfig;
 use gpui::Context;
-use nyaterm_core::{
+use zzclawterm_core::{
     AppSettingsSummary, ExistingFileBehavior as CoreExistingFileBehavior, Group,
     RecordingMode as CoreRecordingMode, RecordingRotationPolicy as CoreRecordingRotationPolicy,
 };
-use nyaterm_recording::recording::{
+use zzclawterm_recording::recording::{
     ExistingFileBehavior as TransportExistingFileBehavior, RecordingContext, RecordingMode,
     RecordingProfile, RecordingRotationPolicy as TransportRecordingRotationPolicy,
 };
@@ -418,7 +418,7 @@ fn session_transcript_file_path(
         .map_err(|error| format!("failed to format transcript timestamp: {error}"))?;
     let file_name = format!(
         "session-{}-{timestamp}.log",
-        nyaterm_recording::recording::safe_recording_name(session_name)
+        zzclawterm_recording::recording::safe_recording_name(session_name)
     );
     Ok(directory.join(file_name))
 }
@@ -574,7 +574,7 @@ fn map_recording_rotation(
 #[cfg(test)]
 mod tests {
     use super::{first_available_path, recording_group_path, session_transcript_file_path};
-    use nyaterm_core::{AppSettingsSummary, Group};
+    use zzclawterm_core::{AppSettingsSummary, Group};
     use std::fs;
     use std::path::PathBuf;
     use time::{Date, Month, PrimitiveDateTime, Time, UtcOffset};
@@ -591,7 +591,7 @@ mod tests {
     #[test]
     fn session_transcript_path_uses_safe_name_and_iso_timestamp() {
         let settings = AppSettingsSummary {
-            recording_path: "/tmp/nyaterm-recordings".to_string(),
+            recording_path: "/tmp/zzclawterm-recordings".to_string(),
             ..AppSettingsSummary::default()
         };
         let now = PrimitiveDateTime::new(
@@ -605,14 +605,14 @@ mod tests {
 
         // Compare against a joined `PathBuf` rather than a `/`-separated literal so
         // the expectation matches the platform separator `join` emits.
-        let expected = PathBuf::from("/tmp/nyaterm-recordings")
+        let expected = PathBuf::from("/tmp/zzclawterm-recordings")
             .join("session-prod_shell-2026-08-15T07-08-09.log");
         assert_eq!(path, expected);
     }
 
     #[test]
     fn first_available_path_never_overwrites_an_existing_log() {
-        let directory = nyaterm_core::test_support::TestTempDir::new("nyaterm-recording-path");
+        let directory = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-recording-path");
         fs::create_dir_all(directory.path()).expect("create test directory");
         let path = directory.join("session-demo.log");
         fs::write(&path, b"existing").expect("write existing log");
@@ -668,9 +668,9 @@ mod tests {
         use crate::features::test_support::app_with_visible_local_session;
         use crate::models::SessionLaunchConfig;
         use gpui::{AppContext as _, TestAppContext};
-        use nyaterm_core::{ConnectionRecordingSettings, SavedConnection};
+        use zzclawterm_core::{ConnectionRecordingSettings, SavedConnection};
 
-        let root = nyaterm_core::test_support::TestTempDir::new("nyaterm-auto-recording-app");
+        let root = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-auto-recording-app");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "fixture");
@@ -679,7 +679,7 @@ mod tests {
             summary.recording_auto_start = false;
             summary.recording_path = root.join("logs").to_string_lossy().into_owned();
             summary.recording_path_template = "{session}.log".into();
-            summary.recording_existing_file_behavior = nyaterm_core::ExistingFileBehavior::Unique;
+            summary.recording_existing_file_behavior = zzclawterm_core::ExistingFileBehavior::Unique;
             app.settings.replace_summary(summary);
             let mut connection: SavedConnection = serde_json::from_value(serde_json::json!({
                 "id": "enabled", "name": "synthetic", "type": "ssh", "host": "example.test"

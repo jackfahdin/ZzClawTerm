@@ -5,11 +5,11 @@ use crate::app_shell::SharedStateDomain;
 use crate::app_shell::SharedStateEvent;
 use gpui::AppContext as _;
 use gpui::Context;
-use nyaterm_core::WorkspaceId;
-use nyaterm_store::BootstrapSnapshot;
-use nyaterm_store::StoreOperationError;
-use nyaterm_store::StoreTask;
-use nyaterm_store::{LoadBootstrap, LoadBootstrapWithLanguage};
+use zzclawterm_core::WorkspaceId;
+use zzclawterm_store::BootstrapSnapshot;
+use zzclawterm_store::StoreOperationError;
+use zzclawterm_store::StoreTask;
+use zzclawterm_store::{LoadBootstrap, LoadBootstrapWithLanguage};
 
 impl DesktopController {
     pub(super) fn launch_initial_bootstrap(&mut self, cx: &mut Context<Self>) {
@@ -89,7 +89,7 @@ impl DesktopController {
                 let task = loop {
                     match store.schedule_local_storage_maintenance() {
                         Ok(task) => break task,
-                        Err(nyaterm_store::StoreSubmitError::QueueFull) => {
+                        Err(zzclawterm_store::StoreSubmitError::QueueFull) => {
                             cx.background_executor()
                                 .timer(std::time::Duration::from_millis(250))
                                 .await;

@@ -3,7 +3,7 @@ use crate::features::pages::settings::settings_preference_section;
 use std::collections::HashMap;
 
 use gpui::{Context, FocusHandle, FontWeight, IntoElement, div, prelude::*, px, rgb, rgba};
-use nyaterm_ui::{NyaButton, NyaDropdownMenu, NyaMenuItem, NyaSelectOption};
+use zzclawterm_ui::{NyaButton, NyaDropdownMenu, NyaMenuItem, NyaSelectOption};
 use rust_i18n::t;
 
 use crate::features::pages::settings::panel::SettingsPanel;
@@ -27,7 +27,7 @@ impl SettingsPanel {
         let palette = self.theme_palette();
         let view = self.translation.clone();
         let compact = self.content_width
-            - 2. * nyaterm_ui::presentation::forms::SETTINGS_PREFERENCE_GROUP_INSET_PX
+            - 2. * zzclawterm_ui::presentation::forms::SETTINGS_PREFERENCE_GROUP_INSET_PX
             < 480.;
         let select = self.form_select_control(
             "settings.translation.target-language",

@@ -1,4 +1,4 @@
-use nyaterm_transport::connection_attempt::ConnectionAttempt;
+use zzclawterm_transport::connection_attempt::ConnectionAttempt;
 
 use super::connection_kind_supports_test;
 use super::credentials::{ftp_login_from_draft, telnet_config_from_draft, vnc_password_from_draft};
@@ -26,7 +26,7 @@ fn only_kinds_with_a_network_or_device_target_offer_a_test() {
 
 #[test]
 fn rdp_probe_errors_use_localized_certificate_and_tls_text() {
-    use nyaterm_remote_desktop::RdpErrorKind;
+    use zzclawterm_remote_desktop::RdpErrorKind;
 
     let certificate = errors::rdp_probe_error_text(
         Some(RdpErrorKind::Tls),
@@ -135,8 +135,8 @@ fn transport_failures_use_localized_categories() {
 
 #[test]
 fn cancelled_and_timed_out_backends_have_distinct_results() {
-    use nyaterm_android::error::AdbError;
-    use nyaterm_files::ftp::FtpError;
+    use zzclawterm_android::error::AdbError;
+    use zzclawterm_files::ftp::FtpError;
 
     assert_eq!(
         errors::adb_test_error(&AdbError::Cancelled),
@@ -176,7 +176,7 @@ fn cancelled_and_timed_out_backends_have_distinct_results() {
 
 #[test]
 fn adb_test_reports_missing_platform_tools_locally() {
-    use nyaterm_android::error::AdbError;
+    use zzclawterm_android::error::AdbError;
 
     assert_eq!(
         errors::adb_test_error(&AdbError::ExecutableMissing),
@@ -192,7 +192,7 @@ fn telnet_test_uses_the_draft_auto_login_credentials() {
     use crate::features::test_support::app_with_visible_local_session;
     use crate::test_support::{TestAppCleanup, TestConfigDir};
 
-    let config_dir = TestConfigDir::new("nyaterm-connection-test-telnet-draft");
+    let config_dir = TestConfigDir::new("zzclawterm-connection-test-telnet-draft");
     let mut cx = gpui::TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, config_dir.path(), "local");
@@ -228,7 +228,7 @@ fn vnc_test_uses_the_draft_password() {
     use crate::features::test_support::app_with_visible_local_session;
     use crate::test_support::{TestAppCleanup, TestConfigDir};
 
-    let config_dir = TestConfigDir::new("nyaterm-connection-test-vnc-draft");
+    let config_dir = TestConfigDir::new("zzclawterm-connection-test-vnc-draft");
     let mut cx = gpui::TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, config_dir.path(), "local");
@@ -250,25 +250,25 @@ fn vnc_test_uses_the_draft_password() {
             password.as_ref().map(|value| value.expose_secret()),
             Some("vnc-secret")
         );
-        let nyaterm_core::ConnectionType::Vnc { security, .. } = &built.config else {
+        let zzclawterm_core::ConnectionType::Vnc { security, .. } = &built.config else {
             panic!("draft must stay VNC");
         };
         assert_eq!(
-            nyaterm_remote_desktop::parse_vnc_security_mode(&security.mode),
-            nyaterm_remote_desktop::VncSecurityMode::VncAuth
+            zzclawterm_remote_desktop::parse_vnc_security_mode(&security.mode),
+            zzclawterm_remote_desktop::VncSecurityMode::VncAuth
         );
     });
 }
 
 #[test]
 fn ftp_test_uses_the_draft_password_instead_of_skipping_authentication() {
-    use nyaterm_files::ftp::FtpLogin;
+    use zzclawterm_files::ftp::FtpLogin;
 
     use crate::features::connections::connection_runtime::helpers::build_saved_connection_from_editor;
     use crate::features::test_support::app_with_visible_local_session;
     use crate::test_support::{TestAppCleanup, TestConfigDir};
 
-    let config_dir = TestConfigDir::new("nyaterm-connection-test-ftp-draft");
+    let config_dir = TestConfigDir::new("zzclawterm-connection-test-ftp-draft");
     let mut cx = gpui::TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, config_dir.path(), "local");
@@ -296,13 +296,13 @@ fn ftp_test_uses_the_draft_password_instead_of_skipping_authentication() {
 
 #[test]
 fn ftp_test_attempts_an_empty_password_instead_of_requiring_one() {
-    use nyaterm_files::ftp::FtpLogin;
+    use zzclawterm_files::ftp::FtpLogin;
 
     use crate::features::connections::connection_runtime::helpers::build_saved_connection_from_editor;
     use crate::features::test_support::app_with_visible_local_session;
     use crate::test_support::{TestAppCleanup, TestConfigDir};
 
-    let config_dir = TestConfigDir::new("nyaterm-connection-test-ftp-empty-password");
+    let config_dir = TestConfigDir::new("zzclawterm-connection-test-ftp-empty-password");
     let mut cx = gpui::TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, config_dir.path(), "local");
@@ -331,13 +331,13 @@ fn ftp_test_attempts_an_empty_password_instead_of_requiring_one() {
 
 #[test]
 fn ftp_test_preserves_whitespace_only_passwords() {
-    use nyaterm_files::ftp::FtpLogin;
+    use zzclawterm_files::ftp::FtpLogin;
 
     use crate::features::connections::connection_runtime::helpers::build_saved_connection_from_editor;
     use crate::features::test_support::app_with_visible_local_session;
     use crate::test_support::{TestAppCleanup, TestConfigDir};
 
-    let config_dir = TestConfigDir::new("nyaterm-connection-test-ftp-whitespace-password");
+    let config_dir = TestConfigDir::new("zzclawterm-connection-test-ftp-whitespace-password");
     let mut cx = gpui::TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, config_dir.path(), "local");
@@ -369,7 +369,7 @@ fn ftp_test_keeps_locked_password_errors() {
     use crate::features::test_support::app_with_visible_local_session;
     use crate::test_support::{TestAppCleanup, TestConfigDir};
 
-    let config_dir = TestConfigDir::new("nyaterm-connection-test-ftp-locked-password");
+    let config_dir = TestConfigDir::new("zzclawterm-connection-test-ftp-locked-password");
     let mut cx = gpui::TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, config_dir.path(), "local");
@@ -407,7 +407,7 @@ fn ssh_test_builds_from_the_unsaved_draft_instead_of_the_saved_connection() {
     use crate::features::test_support::app_with_visible_local_session;
     use crate::test_support::{TestAppCleanup, TestConfigDir};
 
-    let config_dir = TestConfigDir::new("nyaterm-connection-test-ssh-draft");
+    let config_dir = TestConfigDir::new("zzclawterm-connection-test-ssh-draft");
     let mut cx = gpui::TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, config_dir.path(), "local");
@@ -423,7 +423,7 @@ fn ssh_test_builds_from_the_unsaved_draft_instead_of_the_saved_connection() {
         editor.password = "draft-secret".into();
 
         let mut built = build_saved_connection_from_editor(&editor).expect("draft builds");
-        built.id = nyaterm_core::uuid();
+        built.id = zzclawterm_core::uuid();
         let mut context = app.ssh_session_config_build_context();
         context.attempt = ConnectionAttempt::default();
         let config = context.build_config(&built).expect("draft SSH config");
@@ -440,13 +440,13 @@ fn ssh_test_builds_from_the_unsaved_draft_instead_of_the_saved_connection() {
 
 #[test]
 fn ssh_test_uses_the_selected_private_key() {
-    use nyaterm_store::StoreDomain;
+    use zzclawterm_store::StoreDomain;
 
     use crate::features::connections::connection_runtime::helpers::build_saved_connection_from_editor;
     use crate::features::test_support::app_with_visible_local_session;
     use crate::test_support::{TestAppCleanup, TestConfigDir};
 
-    let config_dir = TestConfigDir::new("nyaterm-connection-test-ssh-key");
+    let config_dir = TestConfigDir::new("zzclawterm-connection-test-ssh-key");
     let mut cx = gpui::TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, config_dir.path(), "local");
@@ -454,7 +454,7 @@ fn ssh_test_uses_the_selected_private_key() {
         let key_id = app
             .store_blocking_client()
             .request_mutation_fn(StoreDomain::Security, |store| {
-                store.save_ssh_key(nyaterm_core::models::credentials::SshKey {
+                store.save_ssh_key(zzclawterm_core::models::credentials::SshKey {
                     id: String::new(),
                     sort_order: 0,
                     name: "draft key".into(),
@@ -477,7 +477,7 @@ fn ssh_test_uses_the_selected_private_key() {
         editor.key_id = Some(key_id);
 
         let mut built = build_saved_connection_from_editor(&editor).expect("draft builds");
-        built.id = nyaterm_core::uuid();
+        built.id = zzclawterm_core::uuid();
         let context = app.ssh_session_config_build_context();
         let config = context.build_config(&built).expect("key auth config");
         assert!(
@@ -494,7 +494,7 @@ fn ssh_test_uses_the_selected_agent() {
     use crate::features::test_support::app_with_visible_local_session;
     use crate::test_support::{TestAppCleanup, TestConfigDir};
 
-    let config_dir = TestConfigDir::new("nyaterm-connection-test-ssh-agent");
+    let config_dir = TestConfigDir::new("zzclawterm-connection-test-ssh-agent");
     let mut cx = gpui::TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, config_dir.path(), "local");
@@ -509,15 +509,15 @@ fn ssh_test_uses_the_selected_agent() {
         // that this target can actually resolve.
         let (selected, expected) = if cfg!(windows) {
             (
-                nyaterm_core::SshAgentEndpoint::WindowsOpenSsh,
-                nyaterm_transport::SshAgentEndpoint::WindowsOpenSsh,
+                zzclawterm_core::SshAgentEndpoint::WindowsOpenSsh,
+                zzclawterm_transport::SshAgentEndpoint::WindowsOpenSsh,
             )
         } else {
             (
-                nyaterm_core::SshAgentEndpoint::Environment {
+                zzclawterm_core::SshAgentEndpoint::Environment {
                     variable: "NYATERM_TEST_AGENT".into(),
                 },
-                nyaterm_transport::SshAgentEndpoint::Environment {
+                zzclawterm_transport::SshAgentEndpoint::Environment {
                     variable: "NYATERM_TEST_AGENT".into(),
                 },
             )
@@ -525,7 +525,7 @@ fn ssh_test_uses_the_selected_agent() {
         editor.agent_endpoint = selected;
 
         let mut built = build_saved_connection_from_editor(&editor).expect("draft builds");
-        built.id = nyaterm_core::uuid();
+        built.id = zzclawterm_core::uuid();
         let context = app.ssh_session_config_build_context();
         let config = context.build_config(&built).expect("agent auth config");
         assert!(config.agent_auth, "agent auth must reach the probe");

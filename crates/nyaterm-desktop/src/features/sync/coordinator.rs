@@ -1,6 +1,6 @@
-use nyaterm_core::cloud_sync::control::CloudSyncOperationControl;
-use nyaterm_core::{CloudSyncError, CloudSyncSettings, LocalCloudSyncOptions};
-use nyaterm_store::StoreBlockingClient;
+use zzclawterm_core::cloud_sync::control::CloudSyncOperationControl;
+use zzclawterm_core::{CloudSyncError, CloudSyncSettings, LocalCloudSyncOptions};
+use zzclawterm_store::StoreBlockingClient;
 
 use super::{cloud_sync_selected, cloud_sync_v4};
 pub(super) use cloud_sync_v4::SyncReport;

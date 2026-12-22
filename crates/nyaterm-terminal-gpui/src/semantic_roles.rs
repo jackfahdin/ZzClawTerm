@@ -2809,7 +2809,7 @@ mod row_check_equivalence_tests {
         "0123456789ab rest of the row",
         "hello world line 42",
         "done",
-        "  --> crates/nyaterm-ui/src/theme.rs:100:5",
+        "  --> crates/zzclawterm-ui/src/theme.rs:100:5",
         "dev dev dev dev dev dev dev dev dev dev dev",
         "中文 行 -rw-r--r-- 1 root",
     ];

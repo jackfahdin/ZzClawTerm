@@ -2,7 +2,7 @@ use gpui::{
     AppContext as _, Context, FocusHandle, InteractiveElement as _, IntoElement, Render,
     Styled as _, TestAppContext, div,
 };
-use nyaterm_core::SavedConnection;
+use zzclawterm_core::SavedConnection;
 
 use crate::features::test_support::app_with_visible_local_session;
 use crate::test_support::{TestAppCleanup, TestConfigDir};
@@ -28,7 +28,7 @@ impl Render for FocusHost {
 #[test]
 fn mstsc_launch_result_updates_usage_only_on_success_and_never_registers_a_session() {
     use crate::platform::mstsc::MstscError;
-    use nyaterm_store::StoreDomain;
+    use zzclawterm_store::StoreDomain;
     use std::sync::{
         Arc,
         atomic::{AtomicBool, Ordering},
@@ -36,7 +36,7 @@ fn mstsc_launch_result_updates_usage_only_on_success_and_never_registers_a_sessi
     use std::time::{Duration, Instant};
 
     for succeeds in [true, false] {
-        let root = TestConfigDir::new("nyaterm-mstsc-launch-result");
+        let root = TestConfigDir::new("zzclawterm-mstsc-launch-result");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
@@ -123,12 +123,12 @@ fn mstsc_launch_result_updates_usage_only_on_success_and_never_registers_a_sessi
 
 #[test]
 fn mstsc_rejects_relay_before_reserving_tabs_loading_credentials_or_calling_launcher() {
-    let root = TestConfigDir::new("nyaterm-mstsc-reject-route");
+    let root = TestConfigDir::new("zzclawterm-mstsc-reject-route");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
     let mut saved = connection();
-    saved.network = Some(nyaterm_core::ConnectionNetwork {
+    saved.network = Some(zzclawterm_core::ConnectionNetwork {
         proxy_id: Some("missing-proxy".into()),
         proxy_jump_id: None,
         host_key_alias: None,
@@ -155,7 +155,7 @@ fn mstsc_rejects_relay_before_reserving_tabs_loading_credentials_or_calling_laun
 
 #[test]
 fn mstsc_start_keeps_the_current_input_focus_even_when_launch_validation_fails() {
-    let root = TestConfigDir::new("nyaterm-mstsc-keep-focus");
+    let root = TestConfigDir::new("zzclawterm-mstsc-keep-focus");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
@@ -165,7 +165,7 @@ fn mstsc_start_keeps_the_current_input_focus_even_when_launch_validation_fails()
     });
     let (_, cx) = cx.add_window_view(move |window, cx| {
         let view = cx.new(|_| FocusHost(focus));
-        nyaterm_ui::nya_root(view, window, cx)
+        zzclawterm_ui::nya_root(view, window, cx)
     });
     cx.update(|window, cx| {
         let _ = window.draw(cx);
@@ -174,7 +174,7 @@ fn mstsc_start_keeps_the_current_input_focus_even_when_launch_validation_fails()
         app.update(cx, |app, cx| {
             window.focus(app.terminal.input_focus(), cx);
             let mut saved = connection();
-            if let nyaterm_core::ConnectionType::Rdp { host, .. } = &mut saved.config {
+            if let zzclawterm_core::ConnectionType::Rdp { host, .. } = &mut saved.config {
                 host.clear();
             }
             app.start_saved_connection(saved, window, cx);

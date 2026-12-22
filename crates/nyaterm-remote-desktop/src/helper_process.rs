@@ -68,7 +68,7 @@ impl IpcWriter {
             changed: Condvar::new(),
         });
         let worker_inner = Arc::clone(&inner);
-        let worker = nyaterm_core::runtime::worker::spawn(thread_name, move || {
+        let worker = zzclawterm_core::runtime::worker::spawn(thread_name, move || {
             writer_loop(stdin, worker_inner)
         })?;
         Ok(Self {
@@ -495,7 +495,7 @@ pub(crate) fn resolve_helper(package: &str, env_var: &str) -> Result<PathBuf, St
         // Debug builds only produce the helper when its package is built too, so
         // name the command instead of leaving a bare missing-file error.
         Err(format!(
-            "{filename} is missing beside NyaTerm ({}); install it in Plugins or run `cargo build -p {package}` in nyaterm-plugins/native",
+            "{filename} is missing beside NyaTerm ({}); install it in Plugins or run `cargo build -p {package}` in zzclawterm-plugins/native",
             path.display()
         ))
     }
@@ -528,8 +528,8 @@ fn spawn_helper_command(
             .stderr
             .take()
             .ok_or_else(|| io::Error::other("helper stderr unavailable"))?;
-        let worker = nyaterm_core::runtime::worker::spawn(
-            format!("nyaterm-{log_target}-stderr"),
+        let worker = zzclawterm_core::runtime::worker::spawn(
+            format!("zzclawterm-{log_target}-stderr"),
             move || collect_stderr(stderr),
         )?;
         Ok((
@@ -804,7 +804,7 @@ mod tests {
 
     #[test]
     fn stderr_worker_creation_failure_reaps_the_child_before_returning() {
-        let _failure = nyaterm_core::runtime::worker::fail_after(0);
+        let _failure = zzclawterm_core::runtime::worker::fail_after(0);
         let start = std::time::Instant::now();
         let result = super::spawn_helper_command(stderr_fixture_command("hang"), "test");
         assert!(result.is_err());
@@ -820,12 +820,12 @@ mod tests {
         let previous = std::env::var_os(&variable);
         // SAFETY: this generated variable is private to this test invocation.
         unsafe { std::env::remove_var(&variable) };
-        let error = resolve_helper("nyaterm-rdp-helper", &variable)
+        let error = resolve_helper("zzclawterm-rdp-helper", &variable)
             .expect_err("no helper sits beside the test binary");
         // The env var is unset, so the search falls through to the sibling lookup
         // and must name the package to build.
         assert!(
-            error.contains("cargo build -p nyaterm-rdp-helper"),
+            error.contains("cargo build -p zzclawterm-rdp-helper"),
             "unexpected error: {error}"
         );
         if let Some(previous) = previous {
@@ -840,7 +840,7 @@ mod tests {
         // SAFETY-adjacent: this test owns a uniquely named variable, so it does
         // not race other tests in the same process.
         unsafe { std::env::set_var(variable, env!("CARGO_MANIFEST_DIR")) };
-        let error = resolve_helper("nyaterm-vnc-helper", variable)
+        let error = resolve_helper("zzclawterm-vnc-helper", variable)
             .expect_err("a directory is not an executable");
         unsafe { std::env::remove_var(variable) };
         assert_eq!(error, format!("{variable} does not name an existing file"));

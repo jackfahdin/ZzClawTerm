@@ -6,7 +6,7 @@ use gpui::{
     App, AppContext, Context, Entity, FocusHandle, IntoElement, Render, Subscription, Window, div,
     prelude::*, px, rgb,
 };
-use nyaterm_ui::{NyaWindowHandle, activate_child_window, nya_root};
+use zzclawterm_ui::{NyaWindowHandle, activate_child_window, nya_root};
 
 use crate::features::{
     NyaTermApp,
@@ -181,7 +181,7 @@ fn open_transfer_external_sync_window_now_from_app(
     let result: anyhow::Result<NyaWindowHandle> =
         cx.open_window_sync(options, move |window, cx| {
             if let Some(parent) = parent {
-                nyaterm_ui::sizing::inherit_window_metrics(parent.into(), window, cx);
+                zzclawterm_ui::sizing::inherit_window_metrics(parent.into(), window, cx);
             }
             window.on_window_should_close(cx, move |_, cx| {
                 close_app.update(cx, |app, cx| {

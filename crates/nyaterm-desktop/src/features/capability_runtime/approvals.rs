@@ -1,4 +1,4 @@
-use nyaterm_mcp_protocol::tool;
+use zzclawterm_mcp_protocol::tool;
 use tokio_util::sync::CancellationToken;
 
 use super::{
@@ -141,9 +141,9 @@ mod tests {
         CapabilityRuntimeState, PendingCapabilityApproval, mcp_grant_key,
     };
     use gpui::AppContext as _;
-    use nyaterm_core::AiPermissionMode;
-    use nyaterm_core::capabilities::{AgentApprovalDecision, CapabilityScope};
-    use nyaterm_mcp_protocol::tool;
+    use zzclawterm_core::AiPermissionMode;
+    use zzclawterm_core::capabilities::{AgentApprovalDecision, CapabilityScope};
+    use zzclawterm_mcp_protocol::tool;
     use serde_json::json;
     use tokio_util::sync::CancellationToken;
 
@@ -377,10 +377,10 @@ mod tests {
     ) {
         use crate::features::test_support::app_with_visible_local_session;
         use crate::test_support::{TestAppCleanup, TestConfigDir};
-        use nyaterm_core::ai::harness::AgentToolRegistry;
-        use nyaterm_core::{AgentCommandExecutionMode, AiMode};
+        use zzclawterm_core::ai::harness::AgentToolRegistry;
+        use zzclawterm_core::{AgentCommandExecutionMode, AiMode};
         let _cleanup = TestAppCleanup::new(cx);
-        let directory = TestConfigDir::new("nyaterm-native-approval-execution-card");
+        let directory = TestConfigDir::new("zzclawterm-native-approval-execution-card");
         let app = app_with_visible_local_session(cx, directory.path(), "s");
         cx.update_entity(&app, |app, cx| {
             let mut settings = app.ai.settings_config_cloned();

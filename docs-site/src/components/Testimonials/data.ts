@@ -14,7 +14,7 @@ export const testimonials: Testimonial[] = [
   {
     author: 'wfion',
     avatar: 'wfion.webp',
-    source: 'https://github.com/nyakang/nyaterm/pull/323#issuecomment-5042826650',
+    source: 'https://github.com/nyakang/zzclawterm/pull/323#issuecomment-5042826650',
     zh: '软件真的很好用，是从windterm出来以后 找到最好用的软件！',
     en: 'It really is good to use — the best software I have found since leaving WindTerm!',
   },
@@ -27,7 +27,7 @@ export const testimonials: Testimonial[] = [
   {
     author: 'firelightlong',
     avatar: 'firelightlong.webp',
-    source: 'https://github.com/nyakang/nyaterm/issues/1255#issuecomment-6975418051',
+    source: 'https://github.com/nyakang/zzclawterm/issues/1255#issuecomment-6975418051',
     zh: '快捷键功能非常完美，终于可以彻底摆脱鼠标进行文件传输了，操作连贯性大幅提升。……NyaTerm 越来越好用了！',
     en: 'The shortcuts work perfectly. I can finally transfer files without the mouse, and the whole flow is much smoother. … NyaTerm keeps getting better!',
   },
@@ -40,20 +40,20 @@ export const testimonials: Testimonial[] = [
   {
     author: 'lysanf',
     avatar: 'lysanf.webp',
-    source: 'https://github.com/nyakang/nyaterm/discussions/436',
+    source: 'https://github.com/nyakang/zzclawterm/discussions/436',
     zh: '这是我目前最喜欢的ssh工具，我想要的功能都有。',
     en: 'This is my favourite SSH tool so far. It has every feature I want.',
   },
   {
     author: 'Jack',
     avatar: 'wechat-04.webp',
-    zh: '综合体验下来，感觉Nyaterm非常人性化，很不错！~',
+    zh: '综合体验下来，感觉ZzClawTerm非常人性化，很不错！~',
     en: 'Having tried it all round, NyaTerm feels very user-friendly. Really nice!',
   },
   {
     author: 'Maluslock',
     avatar: 'maluslock.webp',
-    source: 'https://github.com/nyakang/nyaterm/issues/544',
+    source: 'https://github.com/nyakang/zzclawterm/issues/544',
     zh: 'NyaTerm 的 AI Assistant 面板已经支持 Ask 模式和 Agent 模式，并且支持自定义 OpenAI 兼容端点，这很棒。',
     en: "NyaTerm's AI Assistant panel already has Ask and Agent modes and supports custom OpenAI-compatible endpoints, which is great.",
   },
@@ -66,20 +66,20 @@ export const testimonials: Testimonial[] = [
   {
     author: 'rabbit-dayi',
     avatar: 'rabbit-dayi.webp',
-    source: 'https://github.com/nyakang/nyaterm/issues/684',
+    source: 'https://github.com/nyakang/zzclawterm/issues/684',
     zh: '非常好用的软件！',
     en: 'Really good software!',
   },
   {
     author: '武炜颉',
     avatar: 'wechat-07.webp',
-    zh: '……推荐下NyaTerm，我之前有人问我有啥好用，之前推荐windterm，现在都是推nyaterm',
+    zh: '……推荐下NyaTerm，我之前有人问我有啥好用，之前推荐windterm，现在都是推zzclawterm',
     en: '… I recommend NyaTerm. When people asked me what was good, I used to suggest WindTerm; now I always suggest NyaTerm.',
   },
   {
     author: 'zhh1137152324',
     avatar: 'zhh1137152324.webp',
-    source: 'https://github.com/nyakang/nyaterm/issues/118',
+    source: 'https://github.com/nyakang/zzclawterm/issues/118',
     zh: '非常感谢作者的工作，真的很喜欢这款软件，使用体验很棒。',
     en: 'Many thanks to the author for the work. I really like this software, and it is great to use.',
   },
@@ -92,7 +92,7 @@ export const testimonials: Testimonial[] = [
   {
     author: 'iujoker',
     avatar: 'iujoker.webp',
-    source: 'https://github.com/nyakang/nyaterm/issues/41',
+    source: 'https://github.com/nyakang/zzclawterm/issues/41',
     zh: '作者做的这个软件很棒！！！我会很推荐身边的人用',
     en: 'This software is great!!! I will be recommending it to the people around me.',
   },
@@ -105,8 +105,8 @@ export const testimonials: Testimonial[] = [
   {
     author: 'liang-hong',
     avatar: 'liang-hong.webp',
-    source: 'https://github.com/nyakang/nyaterm/issues/663',
-    zh: '感谢项目开发组，各种功能都很好用。……我已经在我常使用的win10/11电脑全换用nyaterm了',
+    source: 'https://github.com/nyakang/zzclawterm/issues/663',
+    zh: '感谢项目开发组，各种功能都很好用。……我已经在我常使用的win10/11电脑全换用zzclawterm了',
     en: 'Thanks to the team — every feature works well. … I have switched to NyaTerm on all the Windows 10/11 machines I use.',
   },
   {
@@ -118,7 +118,7 @@ export const testimonials: Testimonial[] = [
   {
     author: '7579845',
     avatar: '7579845.webp',
-    source: 'https://github.com/nyakang/nyaterm/discussions/143',
+    source: 'https://github.com/nyakang/zzclawterm/discussions/143',
     zh: '感谢大佬的开源，真的很好用……',
     en: 'Thank you for open-sourcing this. It really is good to use…',
   },
@@ -131,7 +131,7 @@ export const testimonials: Testimonial[] = [
   {
     author: 'hushloop',
     avatar: 'hushloop.webp',
-    source: 'https://github.com/nyakang/nyaterm/issues/851',
+    source: 'https://github.com/nyakang/zzclawterm/issues/851',
     zh: 'NyaTerm 对 SSH 连接默认开启 SFTP 及文件管理、CWD 自动探测等功能，直连普通服务器时体验很好。',
     en: 'NyaTerm turns on SFTP, file management and working-directory detection for SSH connections by default, and it works very well when connecting straight to an ordinary server.',
   },
@@ -144,27 +144,27 @@ export const testimonials: Testimonial[] = [
   {
     author: 'Coflys',
     avatar: 'coflys.webp',
-    source: 'https://github.com/nyakang/nyaterm/issues/174#issuecomment-4806267387',
+    source: 'https://github.com/nyakang/zzclawterm/issues/174#issuecomment-4806267387',
     zh: '支持，非常好用，再接再厉',
     en: 'You have my support. It is very good to use — keep it up.',
   },
   {
     author: '233',
     avatar: 'wechat-10.webp',
-    zh: '昨天又向几个同事安利了nyaterm',
+    zh: '昨天又向几个同事安利了zzclawterm',
     en: 'Yesterday I recommended NyaTerm to a few more colleagues.',
   },
   {
     author: 'xingxiulaomo',
     avatar: 'xingxiulaomo.webp',
-    source: 'https://github.com/nyakang/nyaterm/issues/531',
+    source: 'https://github.com/nyakang/zzclawterm/issues/531',
     zh: 'NyaTerm 的资源监控很好用……',
     en: "NyaTerm's resource monitoring works really well…",
   },
   {
     author: 'Tazimi',
     avatar: 'wechat-11.webp',
-    zh: '我现在家里和公司的电脑都把nyaterm当主力用……',
+    zh: '我现在家里和公司的电脑都把zzclawterm当主力用……',
     en: 'NyaTerm is now my main tool on both my home and work computers…',
   },
   {
@@ -176,7 +176,7 @@ export const testimonials: Testimonial[] = [
   {
     author: '阿桂',
     avatar: 'wechat-14.webp',
-    zh: '确实好用，今年出了很多开源term, 用了一圈还是nyaterm顺手',
+    zh: '确实好用，今年出了很多开源term, 用了一圈还是zzclawterm顺手',
     en: 'It is indeed very useful. This year many open-source terminals have emerged, but after trying them all, NyaTerm remains the most convenient.',
   },
   {
@@ -188,13 +188,13 @@ export const testimonials: Testimonial[] = [
   {
     author: '风中漫步',
     avatar: 'wechat-16.webp',
-    zh: 'nyaterm确实很好，我从tabby转过来的，之前还用过xterminal，整体来说nyaterm更人性化……',
+    zh: 'zzclawterm确实很好，我从tabby转过来的，之前还用过xterminal，整体来说zzclawterm更人性化……',
     en: 'NyaTerm is indeed very good. I switched from Tabby, and previously used XTerminal. Overall, NyaTerm is more user-friendly…',
   },
   {
     author: '鹏',
     avatar: 'wechat-17.webp',
-    zh: '为了支持nyaterm我把终身会员的xterminal都卸载了。积极给作者提建议，巨资开了GLM CC贡献PR……',
+    zh: '为了支持zzclawterm我把终身会员的xterminal都卸载了。积极给作者提建议，巨资开了GLM CC贡献PR……',
     en: 'To support NyaTerm, I uninstalled my lifetime membership of XTerminal. I actively gave suggestions to the author and spent a lot on GLM CC to contribute PRs…',
   },
   {

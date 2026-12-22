@@ -1,10 +1,10 @@
 //! Authoritative saved-connection catalog and runtime discovery results.
 //!
-//! Persistence remains implemented by `nyaterm-core::ConnectionStore`; this
+//! Persistence remains implemented by `zzclawterm-core::ConnectionStore`; this
 //! state only owns the validated values currently presented by the desktop.
 
-use nyaterm_core::{Group, SavedConnection};
-use nyaterm_transport::SerialPortInfo;
+use zzclawterm_core::{Group, SavedConnection};
+use zzclawterm_transport::SerialPortInfo;
 
 pub(super) struct ConnectionCatalogState {
     connections: Vec<SavedConnection>,
@@ -147,7 +147,7 @@ impl ConnectionCatalogState {
 
 #[cfg(test)]
 mod tests {
-    use nyaterm_core::{AiExecutionProfile, ConnectionType, Group, SavedConnection};
+    use zzclawterm_core::{AiExecutionProfile, ConnectionType, Group, SavedConnection};
 
     use super::ConnectionCatalogState;
 
@@ -244,12 +244,12 @@ mod tests {
         assert_eq!(catalog.serial_ports_error(), Some("enumeration failed"));
 
         catalog.replace_serial_ports(vec![
-            nyaterm_transport::SerialPortInfo {
+            zzclawterm_transport::SerialPortInfo {
                 port_name: "COM3".to_string(),
                 product: Some("USB-SERIAL CH340".to_string()),
                 ..Default::default()
             },
-            nyaterm_transport::SerialPortInfo {
+            zzclawterm_transport::SerialPortInfo {
                 port_name: "COM4".to_string(),
                 ..Default::default()
             },

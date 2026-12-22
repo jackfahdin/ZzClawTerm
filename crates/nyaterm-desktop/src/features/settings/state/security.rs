@@ -12,7 +12,7 @@ impl SettingsFeatureState {
     pub(in crate::features) fn restore_master_password_draft(
         &mut self,
         enabled: bool,
-        draft: nyaterm_core::SecretString,
+        draft: zzclawterm_core::SecretString,
     ) {
         self.master_password.enabled = enabled;
         self.master_password.draft = draft;

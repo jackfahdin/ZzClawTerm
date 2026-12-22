@@ -1,7 +1,7 @@
 use super::metrics::{CountedRequest, CountedResponse};
 use std::time::Duration;
 
-use nyaterm_core::{
+use zzclawterm_core::{
     CloudSyncError, SnippetHttpClient, SnippetHttpMethod, SnippetHttpRequest, SnippetHttpResponse,
 };
 

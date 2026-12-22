@@ -5,8 +5,8 @@ use std::borrow::Cow;
 use gpui::{Anchor, Deferred, IntoElement, ParentElement, Rgba, anchored, deferred, point, px};
 
 use crate::formatting::docker_state_label;
-use nyaterm_ui::ThemePalette;
-use nyaterm_ui::overlay::APP_OVERLAY_PRIORITY;
+use zzclawterm_ui::ThemePalette;
+use zzclawterm_ui::overlay::APP_OVERLAY_PRIORITY;
 
 #[derive(Clone)]
 pub struct DockerLabels {
@@ -193,7 +193,7 @@ fn docker_tab_menu_layer(content: impl IntoElement) -> Deferred {
 #[derive(Clone)]
 pub(crate) struct DockerRenderContext {
     pub guard: crate::actions::ContainerInteractionToken,
-    pub metrics: nyaterm_ui::sizing::UiMetrics,
+    pub metrics: zzclawterm_ui::sizing::UiMetrics,
     pub palette: ThemePalette,
     pub menu_bg: Rgba,
     pub labels: DockerLabels,

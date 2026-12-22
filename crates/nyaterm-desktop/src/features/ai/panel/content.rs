@@ -2,7 +2,7 @@ use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
 use gpui::Context;
-use nyaterm_core::ai::AiMessage;
+use zzclawterm_core::ai::AiMessage;
 
 use super::texts::TextOwner;
 use super::transcript::AiTranscriptRow;
@@ -16,7 +16,7 @@ pub(super) struct PreparedMessage {
 
 impl PreparedMessage {
     fn parse(message: &AiMessage) -> Self {
-        let (display, embedded) = if message.role == nyaterm_core::AiMessageRole::User {
+        let (display, embedded) = if message.role == zzclawterm_core::AiMessageRole::User {
             (message.content.clone(), None)
         } else {
             extract_think_content(&message.content)

@@ -1,7 +1,7 @@
 use crate::process::OwnedChild;
-use nyaterm_core::plugins::native::NativeLaunch;
-use nyaterm_core::x11::{X11Connection, X11Endpoint, X11Error, X11Lifetime};
-use nyaterm_native_protocol::x11::{self, Event, X11_PROTOCOL_VERSION};
+use zzclawterm_core::plugins::native::NativeLaunch;
+use zzclawterm_core::x11::{X11Connection, X11Endpoint, X11Error, X11Lifetime};
+use zzclawterm_native_protocol::x11::{self, Event, X11_PROTOCOL_VERSION};
 use std::process::{Command, Stdio};
 use std::sync::{
     Arc, Mutex,
@@ -55,7 +55,7 @@ pub fn start_managed(
         worker: Mutex::new(None),
     });
     let worker = std::thread::Builder::new()
-        .name("nyaterm-x11".into())
+        .name("zzclawterm-x11".into())
         .spawn(move || {
             struct MarkStopped(Arc<AtomicBool>);
             impl Drop for MarkStopped {
@@ -202,8 +202,8 @@ fn supervise(
 #[cfg(all(test, unix))]
 mod tests {
     use crate::managed::supervise;
-    use nyaterm_core::plugins::native::NativeLaunch;
-    use nyaterm_core::x11::X11Error;
+    use zzclawterm_core::plugins::native::NativeLaunch;
+    use zzclawterm_core::x11::X11Error;
     use std::os::unix::fs::PermissionsExt;
     use std::path::PathBuf;
     use std::sync::{

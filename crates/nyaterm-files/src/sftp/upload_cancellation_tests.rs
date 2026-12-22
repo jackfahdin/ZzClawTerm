@@ -3,7 +3,7 @@ use super::upload_source::SftpUploadSource;
 use super::{SftpTransferControl, is_sftp_transfer_cancelled};
 use crate::remote_file::RemoteFileService;
 use crate::sftp_transfer_types::SftpTransferOptions;
-use nyaterm_transport::SshSessionConfig;
+use zzclawterm_transport::SshSessionConfig;
 use std::net::TcpListener;
 use std::sync::mpsc;
 use std::time::Duration;

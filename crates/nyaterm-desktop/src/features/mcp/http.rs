@@ -1,9 +1,9 @@
 //! Desktop adapters for the process-owned HTTP service.
 use crate::features::NyaTermApp;
 use gpui::Context;
-use nyaterm_core::ai::mcp_http::McpTransport;
-use nyaterm_core::{CapabilityScope, ExternalMcpSessionScope, ExternalMcpSettings};
-use nyaterm_mcp_host::server::{McpHostEvent, McpHostRuntime};
+use zzclawterm_core::ai::mcp_http::McpTransport;
+use zzclawterm_core::{CapabilityScope, ExternalMcpSessionScope, ExternalMcpSettings};
+use zzclawterm_mcp_host::server::{McpHostEvent, McpHostRuntime};
 
 impl NyaTermApp {
     pub(crate) fn http_mcp_helper() -> Result<std::path::PathBuf, String> {
@@ -151,7 +151,7 @@ impl NyaTermApp {
             .parse::<u16>()
             .map_err(|_| "HTTP port must be between 1 and 65535")
             .and_then(|port| {
-                nyaterm_core::ai::mcp_http::validate_http_settings(port, &origins)
+                zzclawterm_core::ai::mcp_http::validate_http_settings(port, &origins)
                     .map(|origins| (port, origins))
             });
         match result {
@@ -172,7 +172,7 @@ impl NyaTermApp {
             .external_mcp
             .http_fixed_token
             .is_none()
-            .then(|| nyaterm_core::SecretString::new(hex::encode(rand::random::<[u8; 32]>())));
+            .then(|| zzclawterm_core::SecretString::new(hex::encode(rand::random::<[u8; 32]>())));
         self.ai.set_settings_mcp_http_fixed_token(token);
         self.persist_ai_settings_now(cx);
         self.schedule_http_mcp(false, cx);
@@ -189,7 +189,7 @@ impl NyaTermApp {
             return;
         }
         self.ai
-            .set_settings_mcp_http_fixed_token(Some(nyaterm_core::SecretString::new(hex::encode(
+            .set_settings_mcp_http_fixed_token(Some(zzclawterm_core::SecretString::new(hex::encode(
                 rand::random::<[u8; 32]>(),
             ))));
         self.persist_ai_settings_now(cx);
@@ -202,11 +202,11 @@ mod tests {
     use crate::features::test_support::app_with_visible_local_session;
     use crate::test_support::{TestAppCleanup, TestConfigDir};
     use gpui::TestAppContext;
-    use nyaterm_core::ai::mcp_client::McpClient;
+    use zzclawterm_core::ai::mcp_client::McpClient;
 
     #[test]
     fn client_preference_sync_preserves_the_stdio_host_generation() {
-        let root = TestConfigDir::new("nyaterm-mcp-client-preference-sync");
+        let root = TestConfigDir::new("zzclawterm-mcp-client-preference-sync");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "local");

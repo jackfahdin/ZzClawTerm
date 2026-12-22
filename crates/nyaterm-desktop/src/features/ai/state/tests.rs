@@ -3,7 +3,7 @@ use std::sync::atomic::Ordering;
 use std::time::{Duration, Instant};
 
 use gpui::TestAppContext;
-use nyaterm_core::{
+use zzclawterm_core::{
     AiAction, AiAgentKind, AiContext, AiMessage, AiMessageRole, AiMode, AiModelConfigItem,
     AiModelSource, AiProviderCredential, AiProviderKind, AiSession, AiSettings,
 };
@@ -18,7 +18,7 @@ use super::{AiFeatureFocus, AiFeatureInit, AiFeatureState, AiSettingsMutation};
 
 #[test]
 fn native_continuations_keep_task_language_until_a_new_user_task() {
-    use nyaterm_core::ai::harness::{AgentToolRegistry, AgentToolResult};
+    use zzclawterm_core::ai::harness::{AgentToolRegistry, AgentToolResult};
     use serde_json::json;
 
     let cx = TestAppContext::single();
@@ -55,8 +55,8 @@ fn native_continuations_keep_task_language_until_a_new_user_task() {
 
 #[test]
 fn native_batch_waits_for_each_result_and_preserves_scope_and_cancellation_guards() {
-    use nyaterm_core::ai::harness::{AgentDecision, AgentToolRegistry, AgentToolResult};
-    use nyaterm_core::ai::{AiChatCompletion, AiToolCall};
+    use zzclawterm_core::ai::harness::{AgentDecision, AgentToolRegistry, AgentToolResult};
+    use zzclawterm_core::ai::{AiChatCompletion, AiToolCall};
     use serde_json::json;
 
     let cx = TestAppContext::single();
@@ -133,7 +133,7 @@ fn native_batch_waits_for_each_result_and_preserves_scope_and_cancellation_guard
 
 #[test]
 fn native_text_answer_finishes_unverified_without_creating_a_tool_call() {
-    use nyaterm_core::ai::harness::AgentRunStatus;
+    use zzclawterm_core::ai::harness::AgentRunStatus;
     use serde_json::json;
     let cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
@@ -156,7 +156,7 @@ fn native_text_answer_finishes_unverified_without_creating_a_tool_call() {
 
 #[test]
 fn legacy_observation_and_rejection_continuations_keep_task_language() {
-    use nyaterm_core::ai::{build_agent_rejection_message, build_observation_message};
+    use zzclawterm_core::ai::{build_agent_rejection_message, build_observation_message};
 
     let cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
@@ -180,7 +180,7 @@ fn legacy_observation_and_rejection_continuations_keep_task_language() {
             build_agent_rejection_message("pwd", language)
         } else {
             build_observation_message(
-                &nyaterm_core::CommandObservation {
+                &zzclawterm_core::CommandObservation {
                     output: "fixture output".into(),
                     exit_code: Some(0),
                     duration_ms: 1,
@@ -297,7 +297,7 @@ fn stream_refreshes_coalesce_and_immediate_flush_invalidates_old_timers() {
 
 #[test]
 fn native_questions_keep_the_owner_run_across_scope_switches_and_reject_stale_answers() {
-    use nyaterm_core::ai::harness::{AgentRunStatus, AgentToolRegistry, AgentToolResult};
+    use zzclawterm_core::ai::harness::{AgentRunStatus, AgentToolRegistry, AgentToolResult};
     use serde_json::json;
     let cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
@@ -382,7 +382,7 @@ fn native_questions_keep_the_owner_run_across_scope_switches_and_reject_stale_an
 #[test]
 fn native_provider_failure_preserves_the_previous_completed_tool_step() {
     use crate::features::ai::presentation::AiAgentStepKind;
-    use nyaterm_core::ai::harness::{AgentRunStatus, AgentToolRegistry, AgentToolResult};
+    use zzclawterm_core::ai::harness::{AgentRunStatus, AgentToolRegistry, AgentToolResult};
     use serde_json::json;
     let cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
@@ -431,7 +431,7 @@ fn native_provider_failure_preserves_the_previous_completed_tool_step() {
 #[test]
 fn protocol_repair_clears_only_the_active_response_and_keeps_completed_steps() {
     use crate::features::ai::presentation::AiAgentStepKind;
-    use nyaterm_core::ai::harness::{AgentToolRegistry, AgentToolResult};
+    use zzclawterm_core::ai::harness::{AgentToolRegistry, AgentToolResult};
     use serde_json::json;
 
     let cx = TestAppContext::single();
@@ -799,7 +799,7 @@ fn external_profiles_keep_unknown_strategies_disabled_and_preserve_instance_iden
     state
         .edit_external_profile("builtin-claude", "enabled", String::new())
         .unwrap();
-    assert!(nyaterm_core::ai::external_agents::is_enabled(
+    assert!(zzclawterm_core::ai::external_agents::is_enabled(
         &state.pending_settings(),
         &AiAgentKind::ClaudeCode
     ));
@@ -816,10 +816,10 @@ fn external_profiles_keep_unknown_strategies_disabled_and_preserve_instance_iden
     state.settings.config.external_agents.as_mut().unwrap()[1]
         .environment
         .push(
-            nyaterm_core::ai::external_agents::AgentEnvironmentVariable {
+            zzclawterm_core::ai::external_agents::AgentEnvironmentVariable {
                 id: "secret-row".into(),
                 name: "API_KEY".into(),
-                value: nyaterm_core::MASKED_SECRET_VALUE.into(),
+                value: zzclawterm_core::MASKED_SECRET_VALUE.into(),
             },
         );
     state
@@ -836,7 +836,7 @@ fn external_profiles_keep_unknown_strategies_disabled_and_preserve_instance_iden
     state
         .edit_external_profile("builtin-claude", "enabled", String::new())
         .unwrap();
-    assert!(!nyaterm_core::ai::external_agents::is_enabled(
+    assert!(!zzclawterm_core::ai::external_agents::is_enabled(
         &state.pending_settings(),
         &AiAgentKind::ClaudeCode
     ));
@@ -850,7 +850,7 @@ fn external_profiles_keep_unknown_strategies_disabled_and_preserve_instance_iden
         .edit_external_profile("builtin-claude", "delete", String::new())
         .unwrap();
     assert!(
-        nyaterm_core::ai::external_agents::resolve_profile(
+        zzclawterm_core::ai::external_agents::resolve_profile(
             &state.pending_settings(),
             &AiAgentKind::ClaudeCode
         )
@@ -1051,7 +1051,7 @@ fn header_drafts_with_repeated_ids_stay_with_their_credential() {
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let mut state = state(&cx);
     for credential in &mut state.settings.config.provider_credentials[..2] {
-        credential.extra_headers = vec![nyaterm_core::AiHttpHeader {
+        credential.extra_headers = vec![zzclawterm_core::AiHttpHeader {
             id: "same-id".into(),
             name: "X-Token".into(),
             value: "stored-fixture".into(),
@@ -1104,7 +1104,7 @@ fn header_editor_survives_save_completion_and_restores_cancel_snapshot() {
     let header_id = state.add_settings_credential_header("openai").unwrap();
     let blank = state.pending_settings();
     let mut saved = blank.clone();
-    nyaterm_core::normalize_ai_settings(&mut saved);
+    zzclawterm_core::normalize_ai_settings(&mut saved);
     state.accept_saved_settings(saved, &blank);
     assert_eq!(
         state.settings.config.provider_credentials[0]
@@ -1131,7 +1131,7 @@ fn header_editor_survives_save_completion_and_restores_cancel_snapshot() {
     assert!(state.settings_header_errors().is_empty());
     let submitted = state.pending_settings();
     state.accept_saved_settings(
-        nyaterm_core::mask_ai_settings(submitted.clone()),
+        zzclawterm_core::mask_ai_settings(submitted.clone()),
         &submitted,
     );
     assert!(state.settings.credential_header_secret_drafts.is_empty());
@@ -1214,7 +1214,7 @@ fn action_and_discovery_catalog_updates_stay_on_settings_owner() {
         "explain"
     );
 
-    let discovery = nyaterm_core::AiModelDiscovery {
+    let discovery = zzclawterm_core::AiModelDiscovery {
         id: "custom:model-y".to_string(),
         name: "model-y".to_string(),
         provider_kind: Some(AiProviderKind::OpenaiCompatible),
@@ -1576,7 +1576,7 @@ fn awaiting_agent_approval_remains_an_active_cancellable_run() {
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let mut state = state(&cx);
     let launch = state.begin_chat_request("inspect".to_string(), AiMode::Agent, None);
-    let card = nyaterm_core::AiCommandCard {
+    let card = zzclawterm_core::AiCommandCard {
         id: "agent-command".to_string(),
         title: "Inspect".to_string(),
         command: "pwd".to_string(),
@@ -1701,7 +1701,7 @@ fn terminal_scopes_keep_run_mode_and_agent_protocol_independent() {
     // Existing terminal drafts retain their mode; fresh drafts inherit the saved default.
     state.switch_scope("terminal:b");
     state.switch_scope("terminal:a");
-    state.set_chat_run_mode(AiMode::Agent, AiAgentKind::Nyaterm);
+    state.set_chat_run_mode(AiMode::Agent, AiAgentKind::ZzClawTerm);
     let first = state.begin_chat_request("inspect".to_string(), AiMode::Agent, None);
     assert!(state.apply_agent_protocol_fallback(first.job_id));
     state.switch_scope("terminal:b");
@@ -1709,7 +1709,7 @@ fn terminal_scopes_keep_run_mode_and_agent_protocol_independent() {
     assert!(!state.agent_uses_json_protocol());
     state.set_chat_run_mode(AiMode::Agent, AiAgentKind::Codex);
     state.switch_scope("terminal:a");
-    assert_eq!(state.chat_agent_kind(), AiAgentKind::Nyaterm);
+    assert_eq!(state.chat_agent_kind(), AiAgentKind::ZzClawTerm);
     assert!(state.agent_uses_json_protocol());
     state.cancel_chat_and_agent();
     assert!(!state.agent_uses_json_protocol());
@@ -1725,15 +1725,15 @@ fn switching_through_ask_remembers_the_agent_runtime_without_persisting_it() {
     state.settings.config.codex.enabled = true;
     assert!(state.set_chat_run_mode(AiMode::Agent, AiAgentKind::Codex));
     assert!(state.set_chat_run_mode(AiMode::Ask, AiAgentKind::Codex));
-    assert_eq!(state.chat_agent_kind(), AiAgentKind::Nyaterm);
+    assert_eq!(state.chat_agent_kind(), AiAgentKind::ZzClawTerm);
     assert_eq!(
         state.settings.config.default_agent_kind,
-        AiAgentKind::Nyaterm
+        AiAgentKind::ZzClawTerm
     );
     assert_eq!(state.last_agent_kind(), AiAgentKind::Codex);
 
     state.settings.config.codex.enabled = false;
-    assert_eq!(state.last_agent_kind(), AiAgentKind::Nyaterm);
+    assert_eq!(state.last_agent_kind(), AiAgentKind::ZzClawTerm);
     assert!(!state.set_chat_run_mode(AiMode::Agent, AiAgentKind::Codex));
     state.settings.config.codex.enabled = true;
     assert!(state.set_chat_run_mode(AiMode::Agent, state.last_agent_kind()));
@@ -1929,7 +1929,7 @@ fn disabling_terminal_error_detection_clears_the_current_banner() {
 
 #[test]
 fn provider_presets_keep_accounts_models_and_secret_drafts_isolated() {
-    use nyaterm_core::ai::provider_settings::model_belongs_to_provider;
+    use zzclawterm_core::ai::provider_settings::model_belongs_to_provider;
     let cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let mut state = state(&cx);
@@ -2082,7 +2082,7 @@ fn provider_changes_and_cancel_invalidate_background_results_and_secret_drafts()
 #[test]
 fn provider_batch_keeps_successes_when_an_account_fails_and_ignores_stale_results() {
     use crate::features::ai::{ConnectionStatus, ProviderMessage};
-    use nyaterm_core::ai::AiModelDiscovery;
+    use zzclawterm_core::ai::AiModelDiscovery;
     let cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let mut state = state(&cx);
@@ -2144,7 +2144,7 @@ fn provider_batch_keeps_successes_when_an_account_fails_and_ignores_stale_result
 
 #[test]
 fn connection_checks_do_not_modify_settings_and_reasoning_edits_fall_back_to_auto() {
-    use nyaterm_core::ai::{AiModelDiscovery, AiModelReasoningEffort, AiReasoningEffort};
+    use zzclawterm_core::ai::{AiModelDiscovery, AiModelReasoningEffort, AiReasoningEffort};
     let cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let mut state = state(&cx);
@@ -2194,7 +2194,7 @@ fn selected_run_mode_survives_settings_round_trip_and_seeds_new_terminal_drafts(
     assert_eq!(state.settings_config().default_mode, AiMode::Ask);
     assert_eq!(
         state.settings_config().default_agent_kind,
-        AiAgentKind::Nyaterm
+        AiAgentKind::ZzClawTerm
     );
 }
 
@@ -2203,14 +2203,14 @@ fn disabled_external_agent_cannot_replace_the_current_mode_or_saved_default() {
     let cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let mut state = state(&cx);
-    assert!(state.set_chat_run_mode(AiMode::Agent, AiAgentKind::Nyaterm));
+    assert!(state.set_chat_run_mode(AiMode::Agent, AiAgentKind::ZzClawTerm));
     for kind in [AiAgentKind::Codex, AiAgentKind::ClaudeCode] {
         assert!(!state.set_chat_run_mode(AiMode::Agent, kind));
         assert_eq!(state.chat_run_mode(), AiMode::Agent);
-        assert_eq!(state.chat_agent_kind(), AiAgentKind::Nyaterm);
+        assert_eq!(state.chat_agent_kind(), AiAgentKind::ZzClawTerm);
         assert_eq!(
             state.settings_config().default_agent_kind,
-            AiAgentKind::Nyaterm
+            AiAgentKind::ZzClawTerm
         );
     }
 }
@@ -2228,7 +2228,7 @@ fn disabling_an_external_agent_falls_back_to_ask_for_its_existing_terminal_draft
     let pending = state.pending_settings();
     state.replace_settings_config(pending, true);
     assert_eq!(state.chat_run_mode(), AiMode::Ask);
-    assert_eq!(state.chat_agent_kind(), AiAgentKind::Nyaterm);
+    assert_eq!(state.chat_agent_kind(), AiAgentKind::ZzClawTerm);
 }
 
 #[test]
@@ -2285,13 +2285,13 @@ fn nameless_tool_deltas_keep_the_current_tool_name_but_never_reuse_a_prior_step(
     assert_eq!(state.agent_steps()[0].title, "Tool mcp__custom__inspect");
 }
 
-fn presentation_command(id: &str) -> nyaterm_core::AiCommandCard {
-    nyaterm_core::AiCommandCard {
+fn presentation_command(id: &str) -> zzclawterm_core::AiCommandCard {
+    zzclawterm_core::AiCommandCard {
         id: id.into(),
         title: "Inspect".into(),
         command: "echo fixture".into(),
         explanation: "Read only".into(),
-        risk_level: Some(nyaterm_core::RiskLevel::Low),
+        risk_level: Some(zzclawterm_core::RiskLevel::Low),
         risk_reason: Some("No changes".into()),
         expected_effect: String::new(),
         rollback: None,
@@ -2430,7 +2430,7 @@ fn consecutive_agent_commands_and_full_final_answer_own_distinct_assistant_messa
             state.set_agent_loop(execution.clone());
             state.record_agent_observation(
                 step_index,
-                &nyaterm_core::CommandObservation {
+                &zzclawterm_core::CommandObservation {
                     output: "fixture output".into(),
                     exit_code: Some(0),
                     duration_ms: 1,
@@ -2538,7 +2538,7 @@ fn command_results_distinguish_success_failure_and_unknown_exit_codes() {
         );
         state.record_agent_observation(
             index,
-            &nyaterm_core::CommandObservation {
+            &zzclawterm_core::CommandObservation {
                 output: "line one\nline two".into(),
                 exit_code: code,
                 duration_ms: 20,
@@ -2734,7 +2734,7 @@ fn settled_agent_cards_cannot_be_approved_again_and_keep_their_identity() {
 
 #[test]
 fn native_run_freezes_only_its_session_history_before_the_current_task() {
-    use nyaterm_core::ai::{AiChatRequest, AiMessage, AiMessageRole};
+    use zzclawterm_core::ai::{AiChatRequest, AiMessage, AiMessageRole};
     use std::sync::Arc;
     let cx = TestAppContext::single();
     let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
@@ -2822,7 +2822,7 @@ fn provider_edits_keep_running_snapshot_and_deletion_cancels_inactive_run() {
         .unwrap()
         .base_url = Some("http://localhost:12345/v1".into());
     state.add_settings_manual_model(&id, "test-model");
-    let mut request: nyaterm_core::ai::AiChatRequest = serde_json::from_value(
+    let mut request: zzclawterm_core::ai::AiChatRequest = serde_json::from_value(
         serde_json::json!({"mode":"agent","action":"explain_output","userInput":"test"}),
     )
     .unwrap();
@@ -2831,7 +2831,7 @@ fn provider_edits_keep_running_snapshot_and_deletion_cancels_inactive_run() {
     state.begin_chat_request("test".into(), AiMode::Agent, None);
     let initial = state.provider_session(&request).unwrap();
     let mut config = state.settings_config_cloned();
-    config.agent_command_execution_mode = nyaterm_core::AgentCommandExecutionMode::Auto;
+    config.agent_command_execution_mode = zzclawterm_core::AgentCommandExecutionMode::Auto;
     config.agent_step_timeout_ms = Some(4321);
     config.agent_custom_instructions = "edited-instructions".into();
     config
@@ -2861,7 +2861,7 @@ fn provider_edits_keep_running_snapshot_and_deletion_cancels_inactive_run() {
     assert!(!Arc::ptr_eq(&initial, &next));
     assert_eq!(
         state.run_settings().agent_command_execution_mode,
-        nyaterm_core::AgentCommandExecutionMode::Auto
+        zzclawterm_core::AgentCommandExecutionMode::Auto
     );
     assert_eq!(state.run_settings().agent_step_timeout_ms, Some(4321));
     assert_eq!(
@@ -2951,7 +2951,7 @@ fn cancelling_agent_configuration_restores_drafts_without_stopping_tasks() {
 
 #[test]
 fn pending_attention_includes_background_approvals_and_excludes_resolved_requests() {
-    use nyaterm_agent_client::acp::permissions::AgentPermissionRequest;
+    use zzclawterm_agent_client::acp::permissions::AgentPermissionRequest;
     let cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let mut state = state(&cx);
@@ -2979,7 +2979,7 @@ fn pending_attention_includes_background_approvals_and_excludes_resolved_request
 
 #[test]
 fn acp_approvals_are_owned_by_the_current_job_profile_and_conversation() {
-    use nyaterm_agent_client::acp::permissions::AgentPermissionRequest;
+    use zzclawterm_agent_client::acp::permissions::AgentPermissionRequest;
     let cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let mut state = state(&cx);
@@ -3013,7 +3013,7 @@ fn acp_approvals_are_owned_by_the_current_job_profile_and_conversation() {
 
 #[test]
 fn attachments_follow_their_session_and_removed_or_stale_results_are_ignored() {
-    use nyaterm_core::ai::attachments::prepared;
+    use zzclawterm_core::ai::attachments::prepared;
     let cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let mut state = state(&cx);
@@ -3047,7 +3047,7 @@ fn attachments_follow_their_session_and_removed_or_stale_results_are_ignored() {
 
 #[test]
 fn attachment_only_submission_and_failed_retry_keep_content_and_identity() {
-    use nyaterm_core::ai::attachments::prepared;
+    use zzclawterm_core::ai::attachments::prepared;
     let cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let mut state = state(&cx);
@@ -3097,7 +3097,7 @@ fn attachment_only_submission_and_failed_retry_keep_content_and_identity() {
 
 #[test]
 fn closing_an_unrecorded_conversation_releases_attachment_bodies() {
-    use nyaterm_core::ai::attachments::prepared;
+    use zzclawterm_core::ai::attachments::prepared;
     let cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let mut state = state(&cx);
@@ -3128,7 +3128,7 @@ fn closing_an_unrecorded_conversation_releases_attachment_bodies() {
 
 #[test]
 fn clearing_history_releases_completed_native_run_attachment_bodies() {
-    use nyaterm_core::ai::{AiChatRequest, attachments::prepared};
+    use zzclawterm_core::ai::{AiChatRequest, attachments::prepared};
     let cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let mut state = state(&cx);
@@ -3159,7 +3159,7 @@ fn clearing_history_releases_completed_native_run_attachment_bodies() {
 
 #[test]
 fn attachment_only_message_uses_its_file_name_as_the_conversation_title() {
-    use nyaterm_core::ai::attachments::prepared;
+    use zzclawterm_core::ai::attachments::prepared;
     let cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let mut state = state(&cx);
@@ -3236,7 +3236,7 @@ fn rule_disclosure_is_independent_per_list_and_keeps_drafts_until_settings_close
 
 #[test]
 fn native_skill_load_rechecks_scope_and_only_loads_once() {
-    use nyaterm_core::ai::{
+    use zzclawterm_core::ai::{
         AiChatRequest,
         skills::{Skill, SkillContext},
     };

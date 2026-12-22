@@ -25,7 +25,7 @@ pub(super) fn write(directory: &Path, colors: [u32; 2]) -> anyhow::Result<PathBu
     let mut bytes = Vec::new();
     IcoEncoder::new(&mut bytes).encode_images(&frames)?;
     let digest = hex::encode(Sha256::digest(&bytes));
-    let path = directory.join(format!("nyaterm-{digest}.ico"));
+    let path = directory.join(format!("zzclawterm-{digest}.ico"));
     if std::fs::read(&path).is_ok_and(|old| old == bytes) {
         return Ok(path);
     }

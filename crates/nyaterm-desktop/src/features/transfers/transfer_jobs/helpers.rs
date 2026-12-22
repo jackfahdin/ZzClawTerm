@@ -1,10 +1,10 @@
 use crate::blocking_jobs::{BlockingJobScheduler, JobHandle, JobOutcome};
 use crate::models::{TransferJobEvent, TransferJobKind, TransferJobResult, TransferJobState};
 use futures::channel::mpsc::UnboundedSender;
-pub(super) use nyaterm_files::file_browser::transfer_paths::remote_parent_path as transfer_job_remote_parent_path;
-use nyaterm_files::sftp::SFTP_TRANSFER_CANCELLED;
-use nyaterm_files::sftp_transfer_types::SftpTransferProgress;
-use nyaterm_files::sftp_transfer_types::progress::TransferProgressGate;
+pub(super) use zzclawterm_files::file_browser::transfer_paths::remote_parent_path as transfer_job_remote_parent_path;
+use zzclawterm_files::sftp::SFTP_TRANSFER_CANCELLED;
+use zzclawterm_files::sftp_transfer_types::SftpTransferProgress;
+use zzclawterm_files::sftp_transfer_types::progress::TransferProgressGate;
 use std::path::PathBuf;
 use std::time::Instant;
 
@@ -119,7 +119,7 @@ mod tests {
     };
     use crate::blocking_jobs::BlockingJobScheduler;
     use crate::models::TransferJobEvent;
-    use nyaterm_files::sftp_transfer_types::SftpTransferProgress;
+    use zzclawterm_files::sftp_transfer_types::SftpTransferProgress;
 
     #[test]
     fn external_edit_target_only_exposes_a_prepared_path() {
@@ -159,7 +159,7 @@ mod tests {
     fn cancelling_a_queued_directory_request_skips_io_and_emits_one_terminal_event() {
         use crate::blocking_jobs::JobOutcome;
         use futures::StreamExt as _;
-        use nyaterm_files::sftp::SFTP_TRANSFER_CANCELLED;
+        use zzclawterm_files::sftp::SFTP_TRANSFER_CANCELLED;
         use std::sync::{
             Arc,
             atomic::{AtomicBool, Ordering},
@@ -281,7 +281,7 @@ mod tests {
         cleanup();
         let result = receiver.try_recv().unwrap();
         assert!(
-            matches!(result.event, TransferJobEvent::Finished(Err(error)) if error == nyaterm_files::sftp::SFTP_TRANSFER_CANCELLED)
+            matches!(result.event, TransferJobEvent::Finished(Err(error)) if error == zzclawterm_files::sftp::SFTP_TRANSFER_CANCELLED)
         );
         assert!(receiver.try_recv().is_err());
     }

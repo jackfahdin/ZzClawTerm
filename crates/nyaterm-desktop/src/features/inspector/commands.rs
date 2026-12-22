@@ -1,8 +1,8 @@
 use rust_i18n::t;
 
 use gpui::{ClickEvent, Context, IntoElement, SharedString, div, prelude::*, px, rgb, svg};
-use nyaterm_core::truncate_preview;
-use nyaterm_ui::{NyaIconButton, NyaScrollable, NyaTabItem, NyaTabs, NyaTooltip};
+use zzclawterm_core::truncate_preview;
+use zzclawterm_ui::{NyaIconButton, NyaScrollable, NyaTabItem, NyaTabs, NyaTooltip};
 
 use crate::features::NyaTermApp;
 use crate::features::session::state::command_history::{
@@ -97,7 +97,7 @@ impl NyaTermApp {
                             .flex_1()
                             .min_w_0()
                             .font_family(crate::features::shell::gpui_code_font_family())
-                            .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                             .text_color(rgb(palette.text))
                             .truncate()
                             .child(truncate_preview(

@@ -1,15 +1,15 @@
 use super::run_resolved;
 use crate::acp::{AgentError, AgentEvent, AgentOperation};
-use nyaterm_core::ai::external_agents::{
+use zzclawterm_core::ai::external_agents::{
     AgentEnvironmentVariable, ExternalAgentProfile, ExternalSessionBinding,
 };
-use nyaterm_core::test_support::TestTempDir;
+use zzclawterm_core::test_support::TestTempDir;
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
 fn fixture(scenario: &str) -> (TestTempDir, ExternalAgentProfile) {
-    let directory = TestTempDir::new("nyaterm-acp-runtime");
+    let directory = TestTempDir::new("zzclawterm-acp-runtime");
     std::fs::create_dir_all(directory.path()).unwrap();
     let script = directory.join("fixture.ps1");
     std::fs::write(&script, include_str!("fixture.ps1")).unwrap();

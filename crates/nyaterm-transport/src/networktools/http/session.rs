@@ -16,7 +16,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::SyncSender;
 use std::time::{Duration, Instant, SystemTime};
 
-use nyaterm_core::models::networktools::{HTTP_INDEX_FILES, HttpSettings};
+use zzclawterm_core::models::networktools::{HTTP_INDEX_FILES, HttpSettings};
 
 use super::date;
 use super::listing;

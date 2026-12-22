@@ -63,7 +63,7 @@ fn guest_process_gone(shell: &Path, pid_file: &Path) -> bool {
             "--norc",
             "-c",
             "! kill -0 \"$1\" 2>/dev/null",
-            "nyaterm-lifecycle",
+            "zzclawterm-lifecycle",
             &pid,
         ])
         .status()

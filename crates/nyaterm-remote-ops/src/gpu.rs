@@ -1,6 +1,6 @@
 use crate::host::HostTarget;
-use nyaterm_transport::ssh_execution::{RemoteCommandOutput, ensure_remote_command_success};
-use nyaterm_transport::{SshMultiplexHandle, SshSessionConfig};
+use zzclawterm_transport::ssh_execution::{RemoteCommandOutput, ensure_remote_command_success};
+use zzclawterm_transport::{SshMultiplexHandle, SshSessionConfig};
 use serde::Serialize;
 use std::collections::HashMap;
 use std::time::Duration;

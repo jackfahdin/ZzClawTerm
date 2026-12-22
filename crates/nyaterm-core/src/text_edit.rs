@@ -3,7 +3,7 @@
 //! Kept UI-independent so the rules that are easy to get subtly wrong — caret
 //! motion across grapheme-unfriendly byte offsets, what a word boundary is,
 //! which end of a selection moves when shift is held — are testable without a
-//! window. The GPUI widget in `nyaterm-ui` owns the pixels; this owns the text.
+//! window. The GPUI widget in `zzclawterm-ui` owns the pixels; this owns the text.
 
 use std::ops::Range;
 

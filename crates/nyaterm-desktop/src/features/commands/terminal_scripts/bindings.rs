@@ -1,8 +1,8 @@
 use std::collections::BTreeSet;
 
 use gpui::Context;
-use nyaterm_automation_runtime::syntax::{BindingKind, BindingRequirement};
-use nyaterm_core::{models::connection::ConnectionType, terminal_macro::TerminalMacro};
+use zzclawterm_automation_runtime::syntax::{BindingKind, BindingRequirement};
+use zzclawterm_core::{models::connection::ConnectionType, terminal_macro::TerminalMacro};
 use rust_i18n::t;
 
 use super::{
@@ -233,8 +233,8 @@ impl NyaTermApp {
 #[cfg(test)]
 mod tests {
     use gpui::{AppContext, TestAppContext};
-    use nyaterm_automation_runtime::syntax::{BindingKind, BindingRequirement};
-    use nyaterm_core::terminal_macro::TerminalMacro;
+    use zzclawterm_automation_runtime::syntax::{BindingKind, BindingRequirement};
+    use zzclawterm_core::terminal_macro::TerminalMacro;
 
     use crate::features::commands::terminal_scripts::{ScriptTarget, ui_state::BindingValue};
     use crate::features::test_support::app_with_visible_local_session;
@@ -242,7 +242,7 @@ mod tests {
 
     #[test]
     fn binding_dialog_requires_selection_and_keeps_the_original_session_instance() {
-        let dir = TestConfigDir::new("nyaterm-script-binding-snapshot");
+        let dir = TestConfigDir::new("zzclawterm-script-binding-snapshot");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "original");

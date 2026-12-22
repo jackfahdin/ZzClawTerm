@@ -2,12 +2,12 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use super::operation::AutoSyncOperationControls;
 use gpui::Context;
-use nyaterm_core::cloud_sync::control::CloudSyncOperationControl;
-use nyaterm_core::{
+use zzclawterm_core::cloud_sync::control::CloudSyncOperationControl;
+use zzclawterm_core::{
     AppRuntime, CloudRemoteCheckDecision, CloudSyncError, CloudSyncResult, CloudSyncSettings,
     CloudSyncState, LocalCloudSyncOptions,
 };
-use nyaterm_store::{StoreBlockingClient, StoreDomain};
+use zzclawterm_store::{StoreBlockingClient, StoreDomain};
 use rust_i18n::t;
 
 use crate::features::NyaTermApp;
@@ -17,7 +17,7 @@ use super::cloud_sync_provider::{
     push_checked_provider_snapshot,
 };
 
-pub(crate) use nyaterm_sync::auto_sync::AutoSyncTrigger;
+pub(crate) use zzclawterm_sync::auto_sync::AutoSyncTrigger;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum AutoSyncSkipReason {
@@ -115,14 +115,14 @@ fn run_auto_sync_inner(
             "Unsupported cloud sync protocol".into(),
         ));
     }
-    let password = password.ok_or(nyaterm_core::PortableSnapshotError::MissingMasterPassword)?;
+    let password = password.ok_or(zzclawterm_core::PortableSnapshotError::MissingMasterPassword)?;
     let options = LocalCloudSyncOptions {
         device_name: Some(settings.device_name.clone()),
         config_dir: runtime.config_dir().to_path_buf(),
         portable_key_path: runtime.portable_key_path().map(ToOwned::to_owned),
         remote_dir: runtime
             .local_dir()
-            .join(nyaterm_core::data_directory::CLOUD_SYNC_LOCAL_DIR_NAME),
+            .join(zzclawterm_core::data_directory::CLOUD_SYNC_LOCAL_DIR_NAME),
         remote_root: settings.remote_root.clone(),
         device_id: state.device_id.clone(),
         app_version: env!("CARGO_PKG_VERSION").to_string(),
@@ -199,7 +199,7 @@ fn run_auto_sync_inner(
             .as_ref()
             .is_some_and(|replica| replica.document == preview.apply.plan.replica.document);
         let published = preview.apply.local.published_document.as_deref()
-            == Some(nyaterm_sync::engine::digest(&preview.apply.plan.replica.document).as_str());
+            == Some(zzclawterm_sync::engine::digest(&preview.apply.plan.replica.document).as_str());
         if unchanged
             && published
             && preview.apply.local.pending.is_none()
@@ -237,7 +237,7 @@ fn run_auto_sync_inner(
             .pending_remote
             .load(std::sync::atomic::Ordering::Acquire)
         {
-            use nyaterm_core::cloud_sync::CloudLocalStore;
+            use zzclawterm_core::cloud_sync::CloudLocalStore;
             let local = store.build_sync_snapshot(&options)?;
             if state.last_synced_content_hash.as_deref()
                 == Some(local.sync_content_hash()?.as_str())
@@ -412,15 +412,15 @@ impl NyaTermApp {
             }
             Ok(AutoSyncResult::Synced(sync)) => {
                 let message = match sync.outcome {
-                    nyaterm_core::CloudSyncOutcome::Downloaded => t!("settings.syncPullSuccess"),
-                    nyaterm_core::CloudSyncOutcome::Uploaded => t!("settings.syncPushSuccess"),
+                    zzclawterm_core::CloudSyncOutcome::Downloaded => t!("settings.syncPullSuccess"),
+                    zzclawterm_core::CloudSyncOutcome::Uploaded => t!("settings.syncPushSuccess"),
                     _ => t!("settings.syncUpToDate"),
                 }
                 .to_string();
                 self.cloud_sync
                     .complete_job(sync.state.clone(), message.clone());
                 self.shell.set_status(message);
-                if sync.outcome == nyaterm_core::CloudSyncOutcome::Downloaded {
+                if sync.outcome == zzclawterm_core::CloudSyncOutcome::Downloaded {
                     self.refresh_store_from_runtime_and_sync_theme(cx);
                 }
             }
@@ -456,7 +456,7 @@ impl NyaTermApp {
 #[cfg(test)]
 mod tests {
     use super::{AutoSyncResult, AutoSyncSkipReason, AutoSyncTrigger, auto_sync_skip};
-    use nyaterm_core::CloudSyncSettings;
+    use zzclawterm_core::CloudSyncSettings;
     use std::time::Duration;
 
     #[test]
@@ -465,9 +465,9 @@ mod tests {
         use crate::features::NyaTermApp;
         use crate::test_support::{TestAppCleanup, TestConfigDir};
         use gpui::{AppContext as _, TestAppContext};
-        use nyaterm_core::{AppRuntime, CloudSyncState, RuntimeMode};
+        use zzclawterm_core::{AppRuntime, CloudSyncState, RuntimeMode};
 
-        let dir = TestConfigDir::new("nyaterm-auto-sync-noop-status");
+        let dir = TestConfigDir::new("zzclawterm-auto-sync-noop-status");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let runtime = AppRuntime::from_parts_for_test(
@@ -493,7 +493,7 @@ mod tests {
             );
             // Parallel app fixtures may change the global locale after the
             // operation. Match the message key using explicit catalog locales.
-            assert!(nyaterm_i18n::available_locales().iter().any(|locale| {
+            assert!(zzclawterm_i18n::available_locales().iter().any(|locale| {
                 app.cloud_sync.status()
                     == rust_i18n::t!("settings.syncRemoteAvailable", locale = locale.as_ref())
             }));
@@ -502,7 +502,7 @@ mod tests {
                 ..Default::default()
             };
             app.apply_auto_cloud_sync_result(&Ok(AutoSyncResult::UpToDate(Box::new(state))), cx);
-            assert!(nyaterm_i18n::available_locales().iter().any(|locale| {
+            assert!(zzclawterm_i18n::available_locales().iter().any(|locale| {
                 app.cloud_sync.status()
                     == rust_i18n::t!("settings.syncUpToDate", locale = locale.as_ref())
             }));
@@ -516,10 +516,10 @@ mod tests {
         use crate::features::sync::io_runtime::IoScope;
         use crate::features::sync::operation::AutoSyncOperationControls;
         use crate::test_support::{TestConfigDir, blocking_test_store};
-        use nyaterm_core::cloud_sync::CloudLocalStore;
-        use nyaterm_core::{AppRuntime, LocalCloudSyncOptions, RuntimeMode};
-        use nyaterm_store::StoreDomain;
-        let dir = TestConfigDir::new("nyaterm-cloud-sync-unchanged-notification");
+        use zzclawterm_core::cloud_sync::CloudLocalStore;
+        use zzclawterm_core::{AppRuntime, LocalCloudSyncOptions, RuntimeMode};
+        use zzclawterm_store::StoreDomain;
+        let dir = TestConfigDir::new("zzclawterm-cloud-sync-unchanged-notification");
         let store = blocking_test_store(dir.path());
         store
             .request_fn(StoreDomain::CloudSync, |s| {
@@ -549,7 +549,7 @@ mod tests {
             config_dir: dir.join("config"),
             portable_key_path: None,
             remote_dir: dir.join("cloud-sync-local"),
-            remote_root: "nyaterm".into(),
+            remote_root: "zzclawterm".into(),
             device_id: state.device_id.clone(),
             device_name: None,
             app_version: "test".into(),
@@ -650,9 +650,9 @@ mod tests {
         use crate::features::sync::io_runtime::IoScope;
         use crate::features::sync::operation::AutoSyncOperationControls;
         use crate::test_support::{TestConfigDir, blocking_test_store};
-        use nyaterm_core::{AppRuntime, CloudSyncError, RuntimeMode};
-        use nyaterm_store::StoreDomain;
-        let dir = TestConfigDir::new("nyaterm-cloud-sync-gist-v4-fallback");
+        use zzclawterm_core::{AppRuntime, CloudSyncError, RuntimeMode};
+        use zzclawterm_store::StoreDomain;
+        let dir = TestConfigDir::new("zzclawterm-cloud-sync-gist-v4-fallback");
         let store = blocking_test_store(dir.path());
         store
             .request_fn(StoreDomain::CloudSync, |s| {

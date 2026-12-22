@@ -14,7 +14,7 @@ impl NyaTermApp {
     pub(crate) fn notify_data_directory_restart_blocked(&self, cx: &mut Context<Self>) {
         self.notify_operation(
             "data-directory-restart-blocked",
-            nyaterm_ui::notification::NyaNotificationKind::Warning,
+            zzclawterm_ui::notification::NyaNotificationKind::Warning,
             t!("settings.dataDirectoryBlockedUnsaved").to_string(),
             cx,
         );
@@ -29,7 +29,7 @@ impl NyaTermApp {
     ) {
         self.notify_background_operation(
             "data-directory-startup-notice",
-            nyaterm_ui::notification::NyaNotificationKind::Warning,
+            zzclawterm_ui::notification::NyaNotificationKind::Warning,
             if notice == "database_repaired" {
                 t!("settings.dataDirectoryRepairedDatabase").to_string()
             } else if let Some(archive) = notice.strip_prefix("database_recreated:") {
@@ -56,7 +56,7 @@ impl NyaTermApp {
 
     pub(in crate::features) fn request_data_directory_restart(
         &mut self,
-        choice: nyaterm_core::data_directory::PreparedSwitch,
+        choice: zzclawterm_core::data_directory::PreparedSwitch,
         cx: &mut Context<Self>,
     ) {
         if let Some(controller) = self.desktop_controller.clone() {
@@ -86,8 +86,8 @@ mod tests {
     use crate::features::test_support::app_with_visible_local_session;
     use crate::test_support::TestAppCleanup;
     use gpui::{AppContext as _, EmptyView, TestAppContext, px, size};
-    use nyaterm_core::data_directory::{PreparedSwitch, SwitchMode};
-    use nyaterm_core::{
+    use zzclawterm_core::data_directory::{PreparedSwitch, SwitchMode};
+    use zzclawterm_core::{
         AppRuntime, MainWindowBounds, MainWindowState, RuntimeMode, WorkspaceId,
         test_support::TestTempDir,
     };
@@ -96,10 +96,10 @@ mod tests {
 
     #[test]
     fn restart_uses_process_quit_with_two_windows_and_cancellation_clears_every_gate() {
-        let root = TestTempDir::new("nyaterm-restart-process");
+        let root = TestTempDir::new("zzclawterm-restart-process");
         let roots = [
-            TestTempDir::new("nyaterm-restart-first"),
-            TestTempDir::new("nyaterm-restart-second"),
+            TestTempDir::new("zzclawterm-restart-first"),
+            TestTempDir::new("zzclawterm-restart-second"),
         ];
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
@@ -182,7 +182,7 @@ mod tests {
             assert!(apps.iter().all(|app| app.read(cx).has_live_sessions()));
         });
         assert!(
-            nyaterm_store::data_directory::read_location(runtime.local_dir())
+            zzclawterm_store::data_directory::read_location(runtime.local_dir())
                 .unwrap()
                 .is_none()
         );
@@ -192,7 +192,7 @@ mod tests {
         cx.run_until_parked();
         cx.read(|cx| assert!(!controller.read(cx).data_directory_restart_requested()));
         assert!(
-            nyaterm_store::data_directory::read_location(runtime.local_dir())
+            zzclawterm_store::data_directory::read_location(runtime.local_dir())
                 .unwrap()
                 .is_none()
         );

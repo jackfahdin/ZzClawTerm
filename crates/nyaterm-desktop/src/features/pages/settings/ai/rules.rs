@@ -8,7 +8,7 @@ use crate::features::pages::settings::global_search::item as settings_search_ite
 use crate::features::pages::settings::panel::SettingsPanel;
 use crate::models::{AiActionEditorField, AiActionListKind};
 use gpui::{AnyElement, Context, FocusHandle, IntoElement, div, prelude::*, px, rgb};
-use nyaterm_ui::{NyaButton, NyaButtonVariant, NyaIconButton};
+use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaIconButton};
 use rust_i18n::t;
 
 /// Focus handles belong to the panel; disclosure state belongs to AI settings.
@@ -96,7 +96,7 @@ impl SettingsPanel {
             rows = rows.child(
                 div()
                     .py_4()
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .text_color(rgb(palette.text_muted))
                     .child(t!("ai.ruleEditor.empty")),
             );
@@ -162,13 +162,13 @@ impl SettingsPanel {
                     .child(
                         div()
                             .truncate()
-                            .text_size(nyaterm_ui::typography::UI_BODY_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_BODY_REMS)
                             .child(name),
                     )
                     .child(
                         div()
                             .truncate()
-                            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                             .text_color(rgb(palette.text_muted))
                             .child(summary),
                     ),
@@ -252,7 +252,7 @@ impl SettingsPanel {
                         .pb_3()
                         .child(
                             div()
-                                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                 .text_color(rgb(palette.text_muted))
                                 .child(t!("ai.ruleEditor.name")),
                         )
@@ -260,7 +260,7 @@ impl SettingsPanel {
                         .child(
                             div()
                                 .mt_2()
-                                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                 .text_color(rgb(palette.text_muted))
                                 .child(t!("ai.actionPrompt")),
                         )

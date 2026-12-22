@@ -55,7 +55,7 @@ impl NyaTermApp {
 
     pub(in crate::features) fn set_x11_mode(
         &mut self,
-        mode: nyaterm_core::x11::X11Mode,
+        mode: zzclawterm_core::x11::X11Mode,
         cx: &mut Context<Self>,
     ) {
         self.settings.set_x11_mode(mode);
@@ -75,7 +75,7 @@ impl NyaTermApp {
                 self.notify_operation_at(
                     self.shell.main_window().map(Into::into),
                     "x11-clipboard-next-start",
-                    nyaterm_ui::notification::NyaNotificationKind::Warning,
+                    zzclawterm_ui::notification::NyaNotificationKind::Warning,
                     rust_i18n::t!("x11.clipboardNextStart").to_string(),
                     cx,
                 );
@@ -204,7 +204,7 @@ impl NyaTermApp {
 
     pub(in crate::features) fn set_terminal_wrap_mode(
         &mut self,
-        mode: nyaterm_core::models::settings::TerminalWrapMode,
+        mode: zzclawterm_core::models::settings::TerminalWrapMode,
         cx: &mut Context<Self>,
     ) {
         if self.settings.summary().terminal_wrap_mode == mode {

@@ -1,6 +1,6 @@
 use crate::remote_file::RemoteFileBackendKind;
-use nyaterm_transport::ssh_channel::SshChannelConnection;
-use nyaterm_transport::{SshMultiplexHandle, SshSessionConfig};
+use zzclawterm_transport::ssh_channel::SshChannelConnection;
+use zzclawterm_transport::{SshMultiplexHandle, SshSessionConfig};
 use russh::ChannelMsg;
 use std::time::Duration;
 
@@ -108,7 +108,7 @@ impl ShellRemote {
         if let Some(multiplex) = self.multiplex.as_ref() {
             multiplex.block_on(operation)
         } else {
-            nyaterm_transport::ssh_execution::run_ssh_exec_operation(operation)
+            zzclawterm_transport::ssh_execution::run_ssh_exec_operation(operation)
         }
     }
 
@@ -194,7 +194,7 @@ impl ShellRemote {
         if let Some(multiplex) = self.multiplex.as_ref() {
             multiplex.block_on(operation)
         } else {
-            nyaterm_transport::ssh_execution::run_ssh_exec_operation(operation)
+            zzclawterm_transport::ssh_execution::run_ssh_exec_operation(operation)
         }
     }
 }

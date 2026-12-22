@@ -1,4 +1,4 @@
-use nyaterm_terminal_gpui::gutter::{
+use zzclawterm_terminal_gpui::gutter::{
     TerminalTimestampFormatter, terminal_gutter_labels, terminal_gutter_row_count,
     terminal_timestamp_format_width_chars,
 };
@@ -11,8 +11,8 @@ use gpui::{
     ClickEvent, Context, FontWeight, IntoElement, KeyDownEvent, KeyUpEvent, MouseButton,
     SharedString, div, prelude::*, px, rgb, rgba,
 };
-use nyaterm_terminal::{TerminalScreen, TerminalSnapshot};
-use nyaterm_ui::{NyaContextMenu, NyaCopy, NyaPaste, NyaSelectAll};
+use zzclawterm_terminal::{TerminalScreen, TerminalSnapshot};
+use zzclawterm_ui::{NyaContextMenu, NyaCopy, NyaPaste, NyaSelectAll};
 
 use crate::features::NyaTermApp;
 use crate::features::terminal::terminal_runtime::TerminalMouseReportRequest;
@@ -29,7 +29,7 @@ use crate::widgets::small_button;
 
 use super::decorations::terminal_action_links_for_paint_snapshot;
 use super::helpers::terminal_plain_text_input_event;
-use nyaterm_terminal_gpui::decorations::{
+use zzclawterm_terminal_gpui::decorations::{
     TerminalDecorationSources, build_terminal_line_decorations,
     terminal_action_links_have_ranges_for_snapshot, terminal_line_decorations_cache_key,
     terminal_line_decorations_needed, terminal_snapshot_absolute_range,
@@ -124,7 +124,7 @@ impl NyaTermApp {
             return;
         }
         let capslock = terminal_capslock(window);
-        let normalized = nyaterm_terminal_gpui::macos_terminal_key_down(event, capslock);
+        let normalized = zzclawterm_terminal_gpui::macos_terminal_key_down(event, capslock);
         let event = normalized.as_ref();
         let smart_input_selection = self
             .terminal
@@ -367,7 +367,7 @@ impl NyaTermApp {
         // Prefer remote cursor visibility/shape from the terminal model; settings
         // supply the default paint style when the model reports a block cursor.
         let remote_cursor_visible = snapshot.cursor.visible
-            && snapshot.cursor.shape != nyaterm_terminal::CursorShape::Hidden
+            && snapshot.cursor.shape != zzclawterm_terminal::CursorShape::Hidden
             && cursor_row != usize::MAX;
         let blink_enabled = self.settings.summary().cursor_blink || snapshot.cursor.blinking;
         let show_cursor = is_active
@@ -377,10 +377,10 @@ impl NyaTermApp {
             && remote_cursor_visible
             && (!blink_enabled || self.shell.cursor_blink_on());
         let cursor_style = match snapshot.cursor.shape {
-            nyaterm_terminal::CursorShape::Underline => "underline".to_string(),
-            nyaterm_terminal::CursorShape::Beam => "bar".to_string(),
-            nyaterm_terminal::CursorShape::Hidden => self.settings.summary().cursor_style.clone(),
-            nyaterm_terminal::CursorShape::Block => self.settings.summary().cursor_style.clone(),
+            zzclawterm_terminal::CursorShape::Underline => "underline".to_string(),
+            zzclawterm_terminal::CursorShape::Beam => "bar".to_string(),
+            zzclawterm_terminal::CursorShape::Hidden => self.settings.summary().cursor_style.clone(),
+            zzclawterm_terminal::CursorShape::Block => self.settings.summary().cursor_style.clone(),
         };
         let (abs_start, abs_end) = terminal_snapshot_absolute_range(&snapshot);
         let _ = abs_end;
@@ -773,7 +773,7 @@ impl NyaTermApp {
                 .settings
                 .summary()
                 .interaction_terminal_right_click_action
-                == nyaterm_core::TerminalRightClickAction::Menu
+                == zzclawterm_core::TerminalRightClickAction::Menu
             && (local_mode_active
                 || !terminal_mouse_reporting
                 || self.settings.summary().interaction_mouse_events_require_alt);
@@ -952,7 +952,7 @@ impl NyaTermApp {
                                             let mods = event.modifiers;
                                             let block_candidate = mods.alt
                                                 && this.settings.summary().terminal_wrap_mode
-                                                    != nyaterm_core::models::settings::TerminalWrapMode::None;
+                                                    != zzclawterm_core::models::settings::TerminalWrapMode::None;
                                             let skip_selection = this
                                                 .settings
                                                 .summary()
@@ -1004,18 +1004,18 @@ impl NyaTermApp {
                                                 .summary()
                                                 .interaction_terminal_right_click_action
                                             {
-                                                nyaterm_core::TerminalRightClickAction::Paste => {
+                                                zzclawterm_core::TerminalRightClickAction::Paste => {
                                                     this.paste_from_clipboard(window, cx);
                                                     this.clear_terminal_selection(cx);
                                                 }
-                                                nyaterm_core::TerminalRightClickAction::Menu => {
+                                                zzclawterm_core::TerminalRightClickAction::Menu => {
                                                     this.prepare_terminal_context_menu(
                                                         &session_id,
                                                         event.position,
                                                         cx,
                                                     );
                                                 }
-                                                nyaterm_core::TerminalRightClickAction::None => {}
+                                                zzclawterm_core::TerminalRightClickAction::None => {}
                                             }
                                             cx.stop_propagation();
                                         },
@@ -1682,7 +1682,7 @@ mod tests {
     #[test]
     fn terminal_clipboard_ctrl_c_copies_linear_multiline_and_block_selections() {
         use crate::models::{TerminalBufferCellPos, TerminalSelection};
-        use nyaterm_terminal::selection::TerminalSelectionMode;
+        use zzclawterm_terminal::selection::TerminalSelectionMode;
         let linear = TerminalSelection::from_range(
             TerminalBufferCellPos::new(0, 0),
             TerminalBufferCellPos::new(0, 8),
@@ -1718,7 +1718,7 @@ mod tests {
     #[test]
     fn terminal_clipboard_ctrl_c_empty_or_other_session_selection_falls_back() {
         use crate::models::{TerminalBufferCellPos, TerminalSelection};
-        use nyaterm_terminal::selection::TerminalSelectionMode;
+        use zzclawterm_terminal::selection::TerminalSelectionMode;
         let anchor = TerminalSelection::with_anchor(TerminalBufferCellPos::new(0, 0));
         let mut block = TerminalSelection {
             mode: TerminalSelectionMode::Block,
@@ -1847,8 +1847,8 @@ mod tests {
         use gpui::{
             AppContext as _, Bounds, Entity, Point, Render, Size, TestAppContext, Window, px,
         };
-        use nyaterm_transport::TelnetSessionConfig;
-        use nyaterm_ui::{NyaInput, NyaInputState};
+        use zzclawterm_transport::TelnetSessionConfig;
+        use zzclawterm_ui::{NyaInput, NyaInputState};
 
         use crate::features::NyaTermApp;
         use crate::features::test_support::app_with_visible_local_session;
@@ -1915,10 +1915,10 @@ mod tests {
             }
         }
 
-        let dir = TestConfigDir::new("nyaterm-terminal-ctrl-insert-dispatch");
+        let dir = TestConfigDir::new("zzclawterm-terminal-ctrl-insert-dispatch");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
-        cx.update(nyaterm_ui::init_components);
+        cx.update(zzclawterm_ui::init_components);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "s1");
         let manager = cx.update_entity(&app, |app, _| app.session.manager_handle());
         let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
@@ -2012,7 +2012,7 @@ mod tests {
                 app: app.clone(),
                 input: input.clone(),
             });
-            nyaterm_ui::nya_root(view, window, cx)
+            zzclawterm_ui::nya_root(view, window, cx)
         });
         vcx.update(|window, cx| {
             let main = window.window_handle().downcast().unwrap();

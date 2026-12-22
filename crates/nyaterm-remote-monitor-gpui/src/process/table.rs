@@ -5,10 +5,10 @@ use gpui::{
     App, ClickEvent, FontWeight, IntoElement, SharedString, Window, deferred, div, prelude::*, px,
     rgb,
 };
-use nyaterm_remote_ops::process_control::ProcessControlCapabilities;
-use nyaterm_remote_ops::remote_process::RemoteProcess;
-use nyaterm_ui::ThemePalette;
-use nyaterm_ui::overlay::APP_OVERLAY_PRIORITY;
+use zzclawterm_remote_ops::process_control::ProcessControlCapabilities;
+use zzclawterm_remote_ops::remote_process::RemoteProcess;
+use zzclawterm_ui::ThemePalette;
+use zzclawterm_ui::overlay::APP_OVERLAY_PRIORITY;
 use std::borrow::Cow;
 
 pub(crate) fn process_sort_button(
@@ -31,7 +31,7 @@ pub(crate) fn process_sort_button(
         .items_center()
         .when(numeric, |this| this.justify_end())
         .rounded_sm()
-        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
         .font_weight(if active {
             FontWeight::MEDIUM
         } else {
@@ -201,11 +201,11 @@ where
         .id(SharedString::from(format!("process-name-{}", process.pid)))
         .min_w_0()
         .truncate()
-        .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+        .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
         .font_weight(FontWeight(500.))
         .text_color(rgb(palette.text))
         .tooltip(move |window, cx| {
-            nyaterm_ui::NyaTooltip::new(full_command.clone()).build(window, cx)
+            zzclawterm_ui::NyaTooltip::new(full_command.clone()).build(window, cx)
         })
         .child(process.command.clone());
     let menu = process_column(Some(28.), menu);
@@ -244,8 +244,8 @@ where
                     .when(mode == ProcessDisplayMode::Compact, |this| this.flex_col())
                     .justify_between()
                     .gap_1()
-                    .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
-                    .font_family(nyaterm_ui::presentation::gpui_code_font_family())
+                    .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
+                    .font_family(zzclawterm_ui::presentation::gpui_code_font_family())
                     .text_color(rgb(palette.text_muted))
                     .child(format!("PID {}", process.pid))
                     .child(
@@ -332,7 +332,7 @@ pub(crate) struct ProcessTableLabels {
 
 #[derive(Clone)]
 pub(crate) struct ProcessTableRowPresentation {
-    pub metrics: nyaterm_ui::sizing::UiMetrics,
+    pub metrics: zzclawterm_ui::sizing::UiMetrics,
     pub palette: ThemePalette,
     pub capabilities: ProcessControlCapabilities,
     pub menu_bg: gpui::Rgba,
@@ -380,7 +380,7 @@ fn process_menu_item(
         .px_3()
         .flex()
         .items_center()
-        .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+        .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
         .text_color(rgb(palette.text))
         .cursor_pointer()
         .hover(|this| this.bg(rgb(palette.surface_elevated)))
@@ -401,7 +401,7 @@ pub(crate) fn process_table_cell(
     // Tauri ProcessManager numeric columns are mono + right-aligned.
     div()
         .min_w_0()
-        .font_family(nyaterm_ui::presentation::gpui_code_font_family())
+        .font_family(zzclawterm_ui::presentation::gpui_code_font_family())
         .text_xs()
         .when(numeric, |this| this.text_right())
         .text_color(color.unwrap_or_else(|| rgb(palette.text).into()))

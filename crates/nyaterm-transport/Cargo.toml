@@ -1,5 +1,5 @@
 [package]
-name = "nyaterm-transport"
+name = "zzclawterm-transport"
 version.workspace = true
 edition.workspace = true
 authors.workspace = true
@@ -7,10 +7,10 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
-nyaterm-mosh.workspace = true
-nyaterm-et.workspace = true
+zzclawterm-mosh.workspace = true
+zzclawterm-et.workspace = true
 rand.workspace = true
-nyaterm-android.workspace = true
+zzclawterm-android.workspace = true
 anyhow.workspace = true
 p256 = { version = "0.13", features = ["ecdsa"] }
 async-http-proxy.workspace = true
@@ -20,8 +20,8 @@ flate2 = { version = "1", default-features = false, features = ["rust_backend"] 
 futures.workspace = true
 md5.workspace = true
 memchr = "2"
-nyaterm-core = { path = "../nyaterm-core" }
-nyaterm-terminal.workspace = true
+zzclawterm-core = { path = "../zzclawterm-core" }
+zzclawterm-terminal.workspace = true
 tempfile.workspace = true
 portable-pty.workspace = true
 regex.workspace = true
@@ -70,5 +70,5 @@ windows-sys = { version = "0.61", features = [
 ] }
 
 [dev-dependencies]
-nyaterm-core = { workspace = true, features = ["test-support"] }
+zzclawterm-core = { workspace = true, features = ["test-support"] }
 tokio = { workspace = true, features = ["test-util"] }

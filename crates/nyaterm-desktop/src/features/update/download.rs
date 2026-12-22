@@ -1,14 +1,14 @@
 use crate::features::NyaTermApp;
 use gpui::{Context, Window};
-use nyaterm_transport::connection_attempt::ConnectionAttempt;
-use nyaterm_updater::download::download_signed_update;
+use zzclawterm_transport::connection_attempt::ConnectionAttempt;
+use zzclawterm_updater::download::download_signed_update;
 
 #[derive(Clone, Debug)]
 pub(crate) enum DownloadState {
     Idle,
     Downloading { received: u64, total: Option<u64> },
     Ready(super::install::PreparedUpdate),
-    Failed(nyaterm_updater::error::UpdateError),
+    Failed(zzclawterm_updater::error::UpdateError),
 }
 
 fn defer_update_quit(
@@ -49,7 +49,7 @@ impl NyaTermApp {
             .runtime
             .cache_dir()
             .join("updates")
-            .join(nyaterm_core::uuid());
+            .join(zzclawterm_core::uuid());
         let progress_tx = event_tx.clone();
         let result_tx = event_tx.clone();
         let blocking_jobs = self.update.read(cx).blocking_jobs();
@@ -75,7 +75,7 @@ impl NyaTermApp {
         if let Err(error) = scheduled {
             let _ = event_tx.unbounded_send(super::UpdateEvent::Download {
                 generation,
-                state: DownloadState::Failed(nyaterm_updater::error::UpdateError::download(
+                state: DownloadState::Failed(zzclawterm_updater::error::UpdateError::download(
                     format!("could not start update download: {error}"),
                 )),
             });
@@ -143,7 +143,7 @@ impl NyaTermApp {
             self.update.read(cx).phase(),
             super::UpdatePhase::LinuxInstalled
         ) {
-            self.start_package_install(nyaterm_updater::linux::Authorization::Polkit, cx);
+            self.start_package_install(zzclawterm_updater::linux::Authorization::Polkit, cx);
             return;
         }
         if !matches!(self.update.read(cx).download, DownloadState::Ready(_)) {
@@ -157,7 +157,7 @@ impl NyaTermApp {
         {
             self.notify_operation(
                 "update-unsaved",
-                nyaterm_ui::notification::NyaNotificationKind::Warning,
+                zzclawterm_ui::notification::NyaNotificationKind::Warning,
                 rust_i18n::t!("updater.saveEditorsFirst").to_string(),
                 cx,
             );
@@ -184,7 +184,7 @@ mod tests {
     #[test]
     fn restart_update_without_controller_bypasses_close_to_tray_and_session_confirmation() {
         use gpui::{AppContext as _, EmptyView, TestAppContext};
-        use nyaterm_core::test_support::TestTempDir;
+        use zzclawterm_core::test_support::TestTempDir;
         use std::cell::Cell;
         use std::rc::Rc;
 
@@ -193,7 +193,7 @@ mod tests {
         use crate::features::test_support::app_with_visible_local_session;
         use crate::features::update::install::PreparedUpdate;
 
-        let root = TestTempDir::new("nyaterm-update-without-controller");
+        let root = TestTempDir::new("zzclawterm-update-without-controller");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "update-session");
@@ -202,7 +202,7 @@ mod tests {
             let mut settings = app.settings.summary().clone();
             settings.minimize_to_tray = true;
             settings.confirm_on_close = true;
-            settings.startup_mode = nyaterm_core::models::startup::StartupMode::None;
+            settings.startup_mode = zzclawterm_core::models::startup::StartupMode::None;
             app.settings.replace_summary(settings);
             app.sync_component_theme(cx);
             app.update.update(cx, |update, _| {
@@ -216,7 +216,7 @@ mod tests {
                 #[cfg(not(windows))]
                 let prepared = PreparedUpdate::Installed {
                     artifact: root.join("unused-installer"),
-                    target: root.join("nyaterm"),
+                    target: root.join("zzclawterm"),
                 };
                 update.download = DownloadState::Ready(prepared);
             });
@@ -233,7 +233,7 @@ mod tests {
 
         let (_, window_cx) = cx.add_window_view(|window, cx| {
             let content = cx.new(|_| EmptyView);
-            nyaterm_ui::nya_root(content, window, cx)
+            zzclawterm_ui::nya_root(content, window, cx)
         });
         window_cx.update(|window, cx| {
             app.update(cx, |app, cx| app.request_native_update_install(window, cx));
@@ -254,11 +254,11 @@ mod tests {
     fn installer_failure_preserves_sync_result_in_final_snapshot_and_allows_retry() {
         use crate::features::settings::SettingsPersistenceDomain;
         use gpui::{AppContext as _, EmptyView, TestAppContext, px, size};
-        use nyaterm_core::cloud_sync::control::CloudSyncOperationControl;
-        use nyaterm_core::{
+        use zzclawterm_core::cloud_sync::control::CloudSyncOperationControl;
+        use zzclawterm_core::{
             AppRuntime, MainWindowBounds, MainWindowState, RuntimeMode, test_support::TestTempDir,
         };
-        use nyaterm_store::StoreDomain;
+        use zzclawterm_store::StoreDomain;
         use std::time::{Duration, Instant};
 
         use super::DownloadState;
@@ -266,8 +266,8 @@ mod tests {
         use crate::features::test_support::app_with_visible_local_session;
         use crate::features::update::install::PreparedUpdate;
 
-        let root = TestTempDir::new("nyaterm-update-failed-launch-controller");
-        let app_root = TestTempDir::new("nyaterm-update-failed-launch-app");
+        let root = TestTempDir::new("zzclawterm-update-failed-launch-controller");
+        let app_root = TestTempDir::new("zzclawterm-update-failed-launch-app");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let runtime = AppRuntime::from_parts_for_test(
@@ -397,8 +397,8 @@ mod tests {
     #[test]
     fn restart_update_releases_the_app_before_quit_coordination_reads_it() {
         use gpui::{AppContext as _, EmptyView, TestAppContext, px, size};
-        use nyaterm_core::models::window_state::{MainWindowBounds, MainWindowState};
-        use nyaterm_core::{WorkspaceId, test_support::TestTempDir};
+        use zzclawterm_core::models::window_state::{MainWindowBounds, MainWindowState};
+        use zzclawterm_core::{WorkspaceId, test_support::TestTempDir};
         use std::sync::Arc;
         use std::sync::atomic::{AtomicUsize, Ordering};
 
@@ -408,7 +408,7 @@ mod tests {
         use crate::features::test_support::app_with_visible_local_session;
         use crate::features::update::install::PreparedUpdate;
 
-        let root = TestTempDir::new("nyaterm-update-quit-lease");
+        let root = TestTempDir::new("zzclawterm-update-quit-lease");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, &root, "update-session");
@@ -448,7 +448,7 @@ mod tests {
             app.set_desktop_controller(controller.downgrade());
             let mut settings = app.settings.summary().clone();
             settings.confirm_on_close = false;
-            settings.startup_mode = nyaterm_core::models::startup::StartupMode::None;
+            settings.startup_mode = zzclawterm_core::models::startup::StartupMode::None;
             app.settings.replace_summary(settings);
             app.update.update(cx, |update, _| {
                 update.install_requested = true;

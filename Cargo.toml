@@ -2,52 +2,52 @@
 # Native protocol helpers are independently built in jackfahdinfork/zzclawterm-plugins.
 # Debug sessions can resolve explicitly supplied or adjacent helper executables.
 default-members = [
-    "crates/nyaterm-app",
-    "crates/nyaterm-mcp",
+    "crates/zzclawterm-app",
+    "crates/zzclawterm-mcp",
 ]
 members = [
-    "crates/nyaterm-et",
-    "crates/nyaterm-agent-client",
-    "crates/nyaterm-ai-client",
-    "crates/nyaterm-android",
-    "crates/nyaterm-app",
-    "crates/nyaterm-browser",
-    "crates/nyaterm-automation-runtime",
-    "crates/nyaterm-cloud-storage",
-    "crates/nyaterm-completion-runtime",
-    "crates/nyaterm-core",
-    "crates/nyaterm-desktop",
-    "crates/nyaterm-executor",
-    "crates/nyaterm-files",
-    "crates/nyaterm-host-tools-gpui",
-    "crates/nyaterm-remote-monitor-gpui",
-    "crates/nyaterm-connections-gpui",
-    "crates/nyaterm-file-browser-gpui",
-    "crates/nyaterm-ai-gpui",
-    "crates/nyaterm-notes-gpui",
-    "crates/nyaterm-i18n",
-    "crates/nyaterm-mcp",
-    "crates/nyaterm-mcp-host",
-    "crates/nyaterm-mcp-protocol",
-    "crates/nyaterm-mosh",
-    "crates/nyaterm-otp",
-    "crates/nyaterm-x11",
-    "crates/nyaterm-plugin-api",
-    "crates/nyaterm-plugin-host",
-    "crates/nyaterm-preview",
-    "crates/nyaterm-recording",
-    "crates/nyaterm-remote-desktop",
-    "crates/nyaterm-remote-ops",
-    "crates/nyaterm-store",
-    "crates/nyaterm-sync",
-    "crates/nyaterm-terminal",
-    "crates/nyaterm-terminal-gpui",
-    "crates/nyaterm-terminal-runtime",
-    "crates/nyaterm-translation-client",
-    "crates/nyaterm-transport",
-    "crates/nyaterm-ui",
-    "crates/nyaterm-updater",
-    "crates/nyaterm-windows-rdp",
+    "crates/zzclawterm-et",
+    "crates/zzclawterm-agent-client",
+    "crates/zzclawterm-ai-client",
+    "crates/zzclawterm-android",
+    "crates/zzclawterm-app",
+    "crates/zzclawterm-browser",
+    "crates/zzclawterm-automation-runtime",
+    "crates/zzclawterm-cloud-storage",
+    "crates/zzclawterm-completion-runtime",
+    "crates/zzclawterm-core",
+    "crates/zzclawterm-desktop",
+    "crates/zzclawterm-executor",
+    "crates/zzclawterm-files",
+    "crates/zzclawterm-host-tools-gpui",
+    "crates/zzclawterm-remote-monitor-gpui",
+    "crates/zzclawterm-connections-gpui",
+    "crates/zzclawterm-file-browser-gpui",
+    "crates/zzclawterm-ai-gpui",
+    "crates/zzclawterm-notes-gpui",
+    "crates/zzclawterm-i18n",
+    "crates/zzclawterm-mcp",
+    "crates/zzclawterm-mcp-host",
+    "crates/zzclawterm-mcp-protocol",
+    "crates/zzclawterm-mosh",
+    "crates/zzclawterm-otp",
+    "crates/zzclawterm-x11",
+    "crates/zzclawterm-plugin-api",
+    "crates/zzclawterm-plugin-host",
+    "crates/zzclawterm-preview",
+    "crates/zzclawterm-recording",
+    "crates/zzclawterm-remote-desktop",
+    "crates/zzclawterm-remote-ops",
+    "crates/zzclawterm-store",
+    "crates/zzclawterm-sync",
+    "crates/zzclawterm-terminal",
+    "crates/zzclawterm-terminal-gpui",
+    "crates/zzclawterm-terminal-runtime",
+    "crates/zzclawterm-translation-client",
+    "crates/zzclawterm-transport",
+    "crates/zzclawterm-ui",
+    "crates/zzclawterm-updater",
+    "crates/zzclawterm-windows-rdp",
 ]
 resolver = "3"
 # Reference fork checkouts under temp/vendor are not application build inputs.
@@ -59,27 +59,27 @@ version = "2.1.7"
 edition = "2024"
 authors = ["Kang"]
 license = "Apache-2.0"
-repository = "https://github.com/nyakang/nyaterm"
+repository = "https://github.com/nyakang/zzclawterm"
 
 [workspace.dependencies]
-nyaterm-et = { path = "crates/nyaterm-et" }
-nyaterm-mosh = { path = "crates/nyaterm-mosh" }
-nyaterm-browser = { path = "crates/nyaterm-browser" }
-nyaterm-x11 = { path = "crates/nyaterm-x11" }
-nyaterm-native-protocol = { git = "https://github.com/jackfahdinfork/zzclawterm-plugins", rev = "a1d03f83dae8417394335ade97ac7beb726f85b1" }
+zzclawterm-et = { path = "crates/zzclawterm-et" }
+zzclawterm-mosh = { path = "crates/zzclawterm-mosh" }
+zzclawterm-browser = { path = "crates/zzclawterm-browser" }
+zzclawterm-x11 = { path = "crates/zzclawterm-x11" }
+zzclawterm-native-protocol = { git = "https://github.com/jackfahdinfork/zzclawterm-plugins", rev = "a1d03f83dae8417394335ade97ac7beb726f85b1" }
 agent-client-protocol = { version = "=5.5.1", features = ["unstable_auth_status"] }
 blocking = "1"
-nyaterm-remote-monitor-gpui = { path = "crates/nyaterm-remote-monitor-gpui" }
-nyaterm-connections-gpui = { path = "crates/nyaterm-connections-gpui" }
-nyaterm-file-browser-gpui = { path = "crates/nyaterm-file-browser-gpui" }
-nyaterm-ai-gpui = { path = "crates/nyaterm-ai-gpui" }
-nyaterm-notes-gpui = { path = "crates/nyaterm-notes-gpui" }
-nyaterm-host-tools-gpui = { path = "crates/nyaterm-host-tools-gpui" }
-nyaterm-executor = { path = "crates/nyaterm-executor" }
-nyaterm-completion-runtime = { path = "crates/nyaterm-completion-runtime" }
-nyaterm-automation-runtime = { path = "crates/nyaterm-automation-runtime" }
-nyaterm-i18n = { path = "crates/nyaterm-i18n" }
-nyaterm-android = { path = "crates/nyaterm-android" }
+zzclawterm-remote-monitor-gpui = { path = "crates/zzclawterm-remote-monitor-gpui" }
+zzclawterm-connections-gpui = { path = "crates/zzclawterm-connections-gpui" }
+zzclawterm-file-browser-gpui = { path = "crates/zzclawterm-file-browser-gpui" }
+zzclawterm-ai-gpui = { path = "crates/zzclawterm-ai-gpui" }
+zzclawterm-notes-gpui = { path = "crates/zzclawterm-notes-gpui" }
+zzclawterm-host-tools-gpui = { path = "crates/zzclawterm-host-tools-gpui" }
+zzclawterm-executor = { path = "crates/zzclawterm-executor" }
+zzclawterm-completion-runtime = { path = "crates/zzclawterm-completion-runtime" }
+zzclawterm-automation-runtime = { path = "crates/zzclawterm-automation-runtime" }
+zzclawterm-i18n = { path = "crates/zzclawterm-i18n" }
+zzclawterm-android = { path = "crates/zzclawterm-android" }
 nucleo-matcher = "0.3.1"
 automerge = "=0.12.0"
 httpdate = "1.0"
@@ -130,30 +130,30 @@ keyring = { version = "3.6", features = [
 ] }
 log = "0.4.11"
 md5 = "0.8"
-nyaterm-core = { path = "crates/nyaterm-core" }
-nyaterm-mcp-protocol = { path = "crates/nyaterm-mcp-protocol" }
-nyaterm-mcp-host = { path = "crates/nyaterm-mcp-host" }
-nyaterm-desktop = { path = "crates/nyaterm-desktop" }
-nyaterm-ai-client = { path = "crates/nyaterm-ai-client" }
-nyaterm-agent-client = { path = "crates/nyaterm-agent-client" }
-nyaterm-cloud-storage = { path = "crates/nyaterm-cloud-storage" }
-nyaterm-otp = { path = "crates/nyaterm-otp" }
-nyaterm-preview = { path = "crates/nyaterm-preview" }
-nyaterm-translation-client = { path = "crates/nyaterm-translation-client" }
-nyaterm-plugin-host = { path = "crates/nyaterm-plugin-host" }
-nyaterm-remote-desktop = { path = "crates/nyaterm-remote-desktop" }
-nyaterm-windows-rdp = { path = "crates/nyaterm-windows-rdp" }
-nyaterm-store = { path = "crates/nyaterm-store" }
-nyaterm-sync = { path = "crates/nyaterm-sync" }
-nyaterm-terminal = { path = "crates/nyaterm-terminal" }
-nyaterm-terminal-runtime = { path = "crates/nyaterm-terminal-runtime" }
-nyaterm-terminal-gpui = { path = "crates/nyaterm-terminal-gpui" }
-nyaterm-recording = { path = "crates/nyaterm-recording" }
-nyaterm-remote-ops = { path = "crates/nyaterm-remote-ops" }
-nyaterm-files = { path = "crates/nyaterm-files" }
-nyaterm-transport = { path = "crates/nyaterm-transport" }
-nyaterm-ui = { path = "crates/nyaterm-ui" }
-nyaterm-updater = { path = "crates/nyaterm-updater" }
+zzclawterm-core = { path = "crates/zzclawterm-core" }
+zzclawterm-mcp-protocol = { path = "crates/zzclawterm-mcp-protocol" }
+zzclawterm-mcp-host = { path = "crates/zzclawterm-mcp-host" }
+zzclawterm-desktop = { path = "crates/zzclawterm-desktop" }
+zzclawterm-ai-client = { path = "crates/zzclawterm-ai-client" }
+zzclawterm-agent-client = { path = "crates/zzclawterm-agent-client" }
+zzclawterm-cloud-storage = { path = "crates/zzclawterm-cloud-storage" }
+zzclawterm-otp = { path = "crates/zzclawterm-otp" }
+zzclawterm-preview = { path = "crates/zzclawterm-preview" }
+zzclawterm-translation-client = { path = "crates/zzclawterm-translation-client" }
+zzclawterm-plugin-host = { path = "crates/zzclawterm-plugin-host" }
+zzclawterm-remote-desktop = { path = "crates/zzclawterm-remote-desktop" }
+zzclawterm-windows-rdp = { path = "crates/zzclawterm-windows-rdp" }
+zzclawterm-store = { path = "crates/zzclawterm-store" }
+zzclawterm-sync = { path = "crates/zzclawterm-sync" }
+zzclawterm-terminal = { path = "crates/zzclawterm-terminal" }
+zzclawterm-terminal-runtime = { path = "crates/zzclawterm-terminal-runtime" }
+zzclawterm-terminal-gpui = { path = "crates/zzclawterm-terminal-gpui" }
+zzclawterm-recording = { path = "crates/zzclawterm-recording" }
+zzclawterm-remote-ops = { path = "crates/zzclawterm-remote-ops" }
+zzclawterm-files = { path = "crates/zzclawterm-files" }
+zzclawterm-transport = { path = "crates/zzclawterm-transport" }
+zzclawterm-ui = { path = "crates/zzclawterm-ui" }
+zzclawterm-updater = { path = "crates/zzclawterm-updater" }
 percent-encoding = "=2.3.2"
 portable-pty = { git = "https://github.com/jackfahdinfork/portable-pty", rev = "78e7d03bae2b39ad9ac913c34bd8a2ebe88cdb82" }
 quick-xml = "0.40"
@@ -245,13 +245,13 @@ strip = "symbols"
 
 # Allow parallel code generation in the application package while keeping
 # dependency codegen units unchanged.
-[profile.release.package.nyaterm-app]
+[profile.release.package.zzclawterm-app]
 codegen-units = 16
 
 # Work around the Rust 1.99.1 / LLVM SIGBUS in clearKillsForDef on macOS x64
 # while optimizing rust-i18n's large generated catalog initializer at level 3.
 # Revalidate on macOS x64 before removing this override (Actions job 134067038748).
-[profile.release.package.nyaterm-i18n]
+[profile.release.package.zzclawterm-i18n]
 opt-level = 1
 
 [patch.crates-io]

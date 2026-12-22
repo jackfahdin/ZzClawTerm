@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="../static/img/nyaterm.svg" alt="NyaTerm" width="128" height="128">
+  <img src="../static/img/zzclawterm.svg" alt="NyaTerm" width="128" height="128">
 </p>
 
 <h1 align="center">NyaTerm</h1>
@@ -10,8 +10,8 @@
 
 <p align="center">
   <strong>以 GPUI 打造的現代原生遠端終端機工作區。</strong><br/>
-  <a href="https://nyaterm.app"><strong>nyaterm.app</strong></a> ·
-  <a href="https://nyaterm.app/docs/"><strong>線上文件</strong></a>
+  <a href="https://zzclawterm.app"><strong>zzclawterm.app</strong></a> ·
+  <a href="https://zzclawterm.app/docs/"><strong>線上文件</strong></a>
 </p>
 
 <p align="center">
@@ -29,13 +29,13 @@
   <a href="https://trendshift.io/repositories/33326?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-33326" target="_blank" rel="noopener noreferrer">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="https://trendshift.io/api/badge/repositories/33326?theme=dark"/>
-      <img src="https://trendshift.io/api/badge/repositories/33326" alt="nyakang%2Fnyaterm | Trendshift" width="250" height="55"/>
+      <img src="https://trendshift.io/api/badge/repositories/33326" alt="nyakang%2Fzzclawterm | Trendshift" width="250" height="55"/>
     </picture>
   </a>
   <br/>
-  <a href="https://nyaterm.app"><img alt="版本" src="https://img.shields.io/github/v/release/nyakang/nyaterm?style=flat-square&logo=github&color=0EA5E9&labelColor=334155"></a>
+  <a href="https://zzclawterm.app"><img alt="版本" src="https://img.shields.io/github/v/release/nyakang/zzclawterm?style=flat-square&logo=github&color=0EA5E9&labelColor=334155"></a>
   &nbsp;
-  <a href="https://github.com/nyakang/nyaterm/releases"><img alt="GitHub 下載次數" src="https://img.shields.io/github/downloads/nyakang/nyaterm/total?style=flat-square&logo=github&color=0EA5E9&label=Downloads&labelColor=334155"></a>
+  <a href="https://github.com/nyakang/zzclawterm/releases"><img alt="GitHub 下載次數" src="https://img.shields.io/github/downloads/nyakang/zzclawterm/total?style=flat-square&logo=github&color=0EA5E9&label=Downloads&labelColor=334155"></a>
   &nbsp;
   <a href="#"><img alt="平台" src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-0EA5E9?style=flat-square&logo=linux&labelColor=334155"></a>
   &nbsp;
@@ -77,7 +77,7 @@ NyaTerm 內建 AI 助理面板，可用於產生命令、解釋終端機輸出�
 
 ---
 
-<a name="what-is-nyaterm"></a>
+<a name="what-is-zzclawterm"></a>
 # NyaTerm 是什麼
 
 **NyaTerm** 是以 SSH 維運與混合終端機工作流程為核心的原生 GPUI 桌面用戶端。它透過 Rust 工作區，將桌面介面、終端機繪製、傳輸協定、資料持久化、驗證、網路工具、AI 輔助終端機操作、工作階段匯入／匯出、診斷及加密同步／備份整合於同一個應用程式。
@@ -89,7 +89,7 @@ NyaTerm 內建 AI 助理面板，可用於產生命令、解釋終端機輸出�
 
 ---
 
-<a name="why-nyaterm"></a>
+<a name="why-zzclawterm"></a>
 # 為什麼選擇 NyaTerm
 
 NyaTerm 適合每天在伺服器、本機命令、裝置與設定檔之間切換的使用者。
@@ -266,7 +266,7 @@ NyaTerm 適合每天在伺服器、本機命令、裝置與設定檔之間切換
 優先使用系統／GPU 的啟動器，以及需明確選用的私有 CPU OpenGL 備援模式；
 目標電腦必須具備可正常運作的 X11 工作階段。
 
-請從 [nyaterm.app](https://nyaterm.app) 或 [Releases](https://github.com/nyakang/nyaterm/releases) 頁面下載安裝程式。
+請從 [zzclawterm.app](https://zzclawterm.app) 或 [Releases](https://github.com/nyakang/zzclawterm/releases) 頁面下載安裝程式。
 
 ---
 
@@ -287,7 +287,7 @@ NyaTerm 適合每天在伺服器、本機命令、裝置與設定檔之間切換
 
 ## 下載
 
-請從 [nyaterm.app](https://nyaterm.app) 或 [Releases](https://github.com/nyakang/nyaterm/releases) 下載適合您平台的最新版本。
+請從 [zzclawterm.app](https://zzclawterm.app) 或 [Releases](https://github.com/nyakang/zzclawterm/releases) 下載適合您平台的最新版本。
 
 | 平台 | 格式 |
 |----------|--------|
@@ -297,17 +297,17 @@ NyaTerm 適合每天在伺服器、本機命令、裝置與設定檔之間切換
 
 Windows 可攜版解壓縮 ZIP 後即可執行 `NyaTerm.exe`，資料儲存在旁邊的 `data/` 目錄。GPUI 的**說明 → 檢查更新**使用已簽署的資訊清單，支援為相容的安裝類型下載並安裝更新。Linux deb／rpm 版本透過系統套件管理員，在 Polkit 或 sudo 授權後安裝已簽署的更新，並提供重新啟動選項；相依套件必須事先安裝。Homebrew 與由外部管理的版本使用各自的套件管理員。
 
-**從 1.x 移轉：Windows 可攜版與舊 MSI 安裝需要手動升級。**請先結束應用程式並備份所有資料與金鑰。可攜版應保留 `data/`，並替換完整的程式檔案；MSI 安裝則應先備份、解除安裝舊版，再安裝 NSIS 版本。只替換主執行檔並不足夠，也不保證所有舊安裝程式都能自動移轉。請參閱 [2.0 移轉指南](https://nyaterm.app/en/docs/getting-started/migration-v2)。
+**從 1.x 移轉：Windows 可攜版與舊 MSI 安裝需要手動升級。**請先結束應用程式並備份所有資料與金鑰。可攜版應保留 `data/`，並替換完整的程式檔案；MSI 安裝則應先備份、解除安裝舊版，再安裝 NSIS 版本。只替換主執行檔並不足夠，也不保證所有舊安裝程式都能自動移轉。請參閱 [2.0 移轉指南](https://zzclawterm.app/en/docs/getting-started/migration-v2)。
 
 ### macOS
 
 macOS 使用者可透過 Homebrew 安裝 NyaTerm：
 
 ```bash
-brew install nyakang/nyaterm/nyaterm
+brew install nyakang/zzclawterm/zzclawterm
 ```
 
-此方式使用 [`nyakang/homebrew-nyaterm`](https://github.com/nyakang/homebrew-nyaterm) tap，並安裝 `nyaterm` cask。您也可以從 [nyaterm.app](https://nyaterm.app) 或 [Releases](https://github.com/nyakang/nyaterm/releases) 下載 `.dmg` 安裝程式，再將 NyaTerm 拖曳至 `/Applications`。
+此方式使用 [`nyakang/homebrew-zzclawterm`](https://github.com/nyakang/homebrew-zzclawterm) tap，並安裝 `zzclawterm` cask。您也可以從 [zzclawterm.app](https://zzclawterm.app) 或 [Releases](https://github.com/nyakang/zzclawterm/releases) 下載 `.dmg` 安裝程式，再將 NyaTerm 拖曳至 `/Applications`。
 
 NyaTerm 目前尚未使用 Apple 開發者憑證簽署。如果安裝後 macOS 顯示應用程式已損壞或無法開啟，請移除隔離屬性後再開啟：
 
@@ -320,26 +320,26 @@ sudo xattr -cr /Applications/NyaTerm.app
 Arch Linux 使用者可從 AUR 安裝 NyaTerm：
 
 ```bash
-yay -S nyaterm-bin
+yay -S zzclawterm-bin
 ```
 
 或使用 `paru`：
 
 ```bash
-paru -S nyaterm-bin
+paru -S zzclawterm-bin
 ```
 
 您也可以從 AUR 儲存庫手動建置：
 
 ```bash
-git clone https://aur.archlinux.org/nyaterm-bin.git
-cd nyaterm-bin
+git clone https://aur.archlinux.org/zzclawterm-bin.git
+cd zzclawterm-bin
 makepkg -si
 ```
 
-AUR 套件：[`nyaterm-bin`](https://aur.archlinux.org/packages/nyaterm-bin)
+AUR 套件：[`zzclawterm-bin`](https://aur.archlinux.org/packages/zzclawterm-bin)
 
-> `nyaterm-bin` 是由社群維護的 AUR 二進位套件。如果 AUR 套件尚未跟上最新版本，請從 [Releases](https://github.com/nyakang/nyaterm/releases) 下載官方套件。
+> `zzclawterm-bin` 是由社群維護的 AUR 二進位套件。如果 AUR 套件尚未跟上最新版本，請從 [Releases](https://github.com/nyakang/zzclawterm/releases) 下載官方套件。
 
 
 ## 開發前置需求
@@ -350,28 +350,28 @@ AUR 套件：[`nyaterm-bin`](https://aur.archlinux.org/packages/nyaterm-bin)
 ## 開發
 
 ```bash
-git clone https://github.com/nyakang/nyaterm.git
-cd nyaterm
-cargo run -p nyaterm-app --bin nyaterm
+git clone https://github.com/nyakang/zzclawterm.git
+cd zzclawterm
+cargo run -p zzclawterm-app --bin zzclawterm
 ```
 
 ## 專案結構
 
 ```text
 ├── crates/
-│   ├── nyaterm-app/             # 原生 GPUI 應用程式進入點與資源
-│   ├── nyaterm-desktop/         # GPUI 應用程式組合與功能狀態
-│   ├── nyaterm-core/            # 與 UI 無關的領域模型與策略
-│   ├── nyaterm-terminal/        # 終端機狀態機與解析
-│   ├── nyaterm-terminal-runtime/ # 畫面處理工作執行緒、搜尋與工作階段事件路由
-│   ├── nyaterm-terminal-gpui/   # GPUI 終端機版面配置、輸入與繪製
-│   ├── nyaterm-transport/       # SSH、PTY、SFTP、Telnet、序列埠與傳輸
-│   ├── nyaterm-store/           # 資料持久化與資料庫相容性
-│   ├── nyaterm-ui/              # 共用 GPUI 控制項與佈景主題整合
-│   ├── nyaterm-remote-desktop/  # 與 UI 無關的 RDP／VNC 工作階段與具型別 IPC
-│   ├── nyaterm-rdp-helper/      # 隔離的 IronRDP 協定輔助程序
-│   ├── nyaterm-vnc-helper/      # 隔離的 VNC 協定輔助程序
-│   └── nyaterm-otp/             # OTP 相容實作
+│   ├── zzclawterm-app/             # 原生 GPUI 應用程式進入點與資源
+│   ├── zzclawterm-desktop/         # GPUI 應用程式組合與功能狀態
+│   ├── zzclawterm-core/            # 與 UI 無關的領域模型與策略
+│   ├── zzclawterm-terminal/        # 終端機狀態機與解析
+│   ├── zzclawterm-terminal-runtime/ # 畫面處理工作執行緒、搜尋與工作階段事件路由
+│   ├── zzclawterm-terminal-gpui/   # GPUI 終端機版面配置、輸入與繪製
+│   ├── zzclawterm-transport/       # SSH、PTY、SFTP、Telnet、序列埠與傳輸
+│   ├── zzclawterm-store/           # 資料持久化與資料庫相容性
+│   ├── zzclawterm-ui/              # 共用 GPUI 控制項與佈景主題整合
+│   ├── zzclawterm-remote-desktop/  # 與 UI 無關的 RDP／VNC 工作階段與具型別 IPC
+│   ├── zzclawterm-rdp-helper/      # 隔離的 IronRDP 協定輔助程序
+│   ├── zzclawterm-vnc-helper/      # 隔離的 VNC 協定輔助程序
+│   └── zzclawterm-otp/             # OTP 相容實作
 ├── docs-site/                   # Docusaurus 文件網站
 ├── Cargo.toml                   # Rust 工作區定義
 └── Cargo.lock
@@ -401,7 +401,7 @@ cargo run -p nyaterm-app --bin nyaterm
 <a name="contributors"></a>
 # 貢獻者
 
-<a href="https://github.com/nyakang/nyaterm/graphs/contributors">
+<a href="https://github.com/nyakang/zzclawterm/graphs/contributors">
   <img src="https://contrib-wall.coderkang.workers.dev/image?snapshot=EEZNlyhjBOrARLki-MUhXqKk&amp;sealed_token=eyJ2IjoxLCJ0eXBlIjoic25hcHNob3QiLCJzbmFwc2hvdCI6IkVFWk5seWhqQk9yQVJMa2ktTVVoWHFLayIsImV4cCI6MTgxNTAzNjQ0NH0.UwegiwfiT3KSKQ17n5ivt24EFwAtoaHZGRwx97t0ODA&amp;sealed_github_token=A6pS93BW-53hz_Cs.8rPY0yM6koNS_UowTbu8qkWzmPLRco8HJRJO2_yp5MZH9yz9o1Ob2g5MUL4aLFK24gjbDexjdErw6eR72ruRbNcsFciYuM4DghLZJgi9V5D9f1-_xFT-sGYK6ibc1A4aWz8EyvFIQo0byPAXv-d410cJmhwsH-bqc963L8J-z0kU6oIi-2zCSszxllze23WmJsWnTJBFUBrQbllg5cLwuHm6q-BMkjoVxChLdOMVwEs" alt="貢獻者" />
 </a>
 
@@ -409,11 +409,11 @@ cargo run -p nyaterm-app --bin nyaterm
 
 ## Star 歷史
 
-<a href="https://www.star-history.com/?repos=nyakang%2Fnyaterm&type=date&legend=top-left">
+<a href="https://www.star-history.com/?repos=nyakang%2Fzzclawterm&type=date&legend=top-left">
  <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=nyakang/nyaterm&type=date&theme=dark&legend=top-left&sealed_token=B9FcRzP_4KoFVgTzgY_L9J4F1huRnhx9N962VMQBHjFsF-VtiApJNnKYWg5IaJDZtDm7iCd3epIU3uEZTSG2XVoU8jVssH-ge-gPjPGq5cRz9xtF2N_piA" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=nyakang/nyaterm&type=date&legend=top-left&sealed_token=B9FcRzP_4KoFVgTzgY_L9J4F1huRnhx9N962VMQBHjFsF-VtiApJNnKYWg5IaJDZtDm7iCd3epIU3uEZTSG2XVoU8jVssH-ge-gPjPGq5cRz9xtF2N_piA" />
-   <img alt="Star 歷史圖表" src="https://api.star-history.com/chart?repos=nyakang/nyaterm&type=date&legend=top-left&sealed_token=B9FcRzP_4KoFVgTzgY_L9J4F1huRnhx9N962VMQBHjFsF-VtiApJNnKYWg5IaJDZtDm7iCd3epIU3uEZTSG2XVoU8jVssH-ge-gPjPGq5cRz9xtF2N_piA" />
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=nyakang/zzclawterm&type=date&theme=dark&legend=top-left&sealed_token=B9FcRzP_4KoFVgTzgY_L9J4F1huRnhx9N962VMQBHjFsF-VtiApJNnKYWg5IaJDZtDm7iCd3epIU3uEZTSG2XVoU8jVssH-ge-gPjPGq5cRz9xtF2N_piA" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=nyakang/zzclawterm&type=date&legend=top-left&sealed_token=B9FcRzP_4KoFVgTzgY_L9J4F1huRnhx9N962VMQBHjFsF-VtiApJNnKYWg5IaJDZtDm7iCd3epIU3uEZTSG2XVoU8jVssH-ge-gPjPGq5cRz9xtF2N_piA" />
+   <img alt="Star 歷史圖表" src="https://api.star-history.com/chart?repos=nyakang/zzclawterm&type=date&legend=top-left&sealed_token=B9FcRzP_4KoFVgTzgY_L9J4F1huRnhx9N962VMQBHjFsF-VtiApJNnKYWg5IaJDZtDm7iCd3epIU3uEZTSG2XVoU8jVssH-ge-gPjPGq5cRz9xtF2N_piA" />
  </picture>
 </a>
 

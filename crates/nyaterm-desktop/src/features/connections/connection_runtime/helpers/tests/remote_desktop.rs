@@ -4,20 +4,20 @@ use super::super::connection_editor_from_saved;
 use super::super::validate_editor_account;
 use crate::models::ConnectionEditorPasswordSource;
 use crate::models::ConnectionKindTab;
-use nyaterm_core::ConnectionAuth;
-use nyaterm_core::ConnectionRecordingSettings;
-use nyaterm_core::ConnectionType;
-use nyaterm_core::RdpClipboardSettings;
-use nyaterm_core::RdpDisplaySettings;
-use nyaterm_core::RdpReconnectSettings;
-use nyaterm_core::RdpSecuritySettings;
-use nyaterm_core::RecordingMode;
-use nyaterm_core::RecordingRotationPolicy;
-use nyaterm_core::SavedConnection;
-use nyaterm_core::VncClipboardSettings;
-use nyaterm_core::VncDisplaySettings;
-use nyaterm_core::VncReconnectSettings;
-use nyaterm_core::VncSecuritySettings;
+use zzclawterm_core::ConnectionAuth;
+use zzclawterm_core::ConnectionRecordingSettings;
+use zzclawterm_core::ConnectionType;
+use zzclawterm_core::RdpClipboardSettings;
+use zzclawterm_core::RdpDisplaySettings;
+use zzclawterm_core::RdpReconnectSettings;
+use zzclawterm_core::RdpSecuritySettings;
+use zzclawterm_core::RecordingMode;
+use zzclawterm_core::RecordingRotationPolicy;
+use zzclawterm_core::SavedConnection;
+use zzclawterm_core::VncClipboardSettings;
+use zzclawterm_core::VncDisplaySettings;
+use zzclawterm_core::VncReconnectSettings;
+use zzclawterm_core::VncSecuritySettings;
 
 #[test]
 fn old_windows_connections_preserve_clipboard_settings_through_editor_and_save() {
@@ -93,7 +93,7 @@ fn connection_editor_round_trip_preserves_rdp_settings_and_auth_mode() {
         enabled: false,
         max_attempts: 17,
     };
-    let expected_redirection = nyaterm_core::RdpRedirectionSettings {
+    let expected_redirection = zzclawterm_core::RdpRedirectionSettings {
         drives: true,
         drive_letters: "*".to_string(),
         custom_drive_path: String::new(),
@@ -439,6 +439,6 @@ fn editing_an_unrelated_field_preserves_an_unknown_rdp_backend() {
     editor.name = "Edited".into();
     let saved = build_saved_connection_from_editor(&editor).unwrap();
     assert!(
-        matches!(saved.config, nyaterm_core::ConnectionType::Rdp { backend, .. } if backend == "future-engine")
+        matches!(saved.config, zzclawterm_core::ConnectionType::Rdp { backend, .. } if backend == "future-engine")
     );
 }

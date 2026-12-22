@@ -1,8 +1,8 @@
 use gpui::{
     Context, Div, FontWeight, InteractiveElement, IntoElement, ParentElement, Styled, div, px, rgb,
 };
-use nyaterm_core::plugins::management::PluginKey;
-use nyaterm_ui::{NyaButton, NyaButtonVariant, NyaScrollable, NyaTabItem, NyaTabs, NyaTabsVariant};
+use zzclawterm_core::plugins::management::PluginKey;
+use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaScrollable, NyaTabItem, NyaTabs, NyaTabsVariant};
 use rust_i18n::t;
 
 use crate::features::plugins::projection::entries;
@@ -75,12 +75,12 @@ impl PluginPanel {
                                 PluginKey::Native(id) => {
                                     crate::features::plugins::management::ManagementAction::Native(
                                         *id,
-                                        nyaterm_plugin_host::native::NativeAction::Uninstall,
+                                        zzclawterm_plugin_host::native::NativeAction::Uninstall,
                                     )
                                 }
                                 PluginKey::Wasm(id) => {
                                     crate::features::plugins::management::ManagementAction::Wasm(
-                                        nyaterm_plugin_host::service::PluginOperation::Uninstall {
+                                        zzclawterm_plugin_host::service::PluginOperation::Uninstall {
                                             id: id.clone(),
                                         },
                                     )
@@ -96,7 +96,7 @@ impl PluginPanel {
             body = body
                 .child(
                     div()
-                        .text_size(nyaterm_ui::typography::UI_TITLE_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_TITLE_REMS)
                         .font_weight(FontWeight::SEMIBOLD)
                         .child(t!("plugins.about")),
                 )
@@ -230,7 +230,7 @@ impl PluginPanel {
                             .gap_2()
                             .child(
                                 div()
-                                    .text_size(nyaterm_ui::typography::UI_PAGE_TITLE_REMS)
+                                    .text_size(zzclawterm_ui::typography::UI_PAGE_TITLE_REMS)
                                     .font_weight(FontWeight::SEMIBOLD)
                                     .child(entry.name.clone()),
                             )
@@ -268,13 +268,13 @@ fn detail_field(label: String, value: String, palette: ThemePalette) -> Div {
         .gap_1()
         .child(
             div()
-                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .text_color(rgb(palette.text_muted))
                 .child(label),
         )
         .child(
             div()
-                .text_size(nyaterm_ui::typography::UI_BODY_REMS)
+                .text_size(zzclawterm_ui::typography::UI_BODY_REMS)
                 .child(value),
         )
 }

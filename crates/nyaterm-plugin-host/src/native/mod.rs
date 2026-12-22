@@ -2,18 +2,18 @@
 mod catalog;
 mod package;
 mod registry;
-use nyaterm_core::plugins::management::OperationPhase;
-use nyaterm_core::plugins::native::catalog::InstalledComponent;
+use zzclawterm_core::plugins::management::OperationPhase;
+use zzclawterm_core::plugins::native::catalog::InstalledComponent;
 use registry::Registry;
 use sha2::{Digest, Sha256};
 
 use crate::package::{StagingDirectory, io_error, reject_path_links};
 use futures::channel::oneshot;
-use nyaterm_core::plugins::native::{
+use zzclawterm_core::plugins::native::{
     MAX_ARCHIVE_BYTES, NativeComponentId, NativeLaunch, NativeSnapshot, NativeStatus,
 };
-use nyaterm_core::plugins::{ErrorCode, PluginError, PluginResult};
-use nyaterm_core::runtime::AppRuntime;
+use zzclawterm_core::plugins::{ErrorCode, PluginError, PluginResult};
+use zzclawterm_core::runtime::AppRuntime;
 use std::collections::BTreeMap;
 use std::fs::{self, File};
 use std::io::{Read, Write};
@@ -386,7 +386,7 @@ fn client() -> PluginResult<reqwest::blocking::Client> {
     // read_timeout wrapper requires a Tokio reactor on the polling thread,
     // whereas our component worker intentionally uses ordinary blocking I/O.
     reqwest::blocking::Client::builder()
-        .user_agent(concat!("nyaterm-app/", env!("CARGO_PKG_VERSION")))
+        .user_agent(concat!("zzclawterm-app/", env!("CARGO_PKG_VERSION")))
         .connect_timeout(Duration::from_secs(15))
         .timeout(Duration::from_secs(15))
         .redirect(reqwest::redirect::Policy::none())
@@ -403,7 +403,7 @@ fn change(
 ) -> PluginResult<()> {
     if !id.supported() {
         return Err(PluginError::new(
-            nyaterm_core::plugins::ErrorCode::Incompatible,
+            zzclawterm_core::plugins::ErrorCode::Incompatible,
             "Native component is unavailable on this platform",
         ));
     }
@@ -599,7 +599,7 @@ fn change(
 
 #[cfg(test)]
 mod tests {
-    use nyaterm_core::plugins::native::{NativeComponentId, NativeSnapshot, NativeStatus};
+    use zzclawterm_core::plugins::native::{NativeComponentId, NativeSnapshot, NativeStatus};
 
     #[test]
     fn component_http_body_reads_without_a_caller_tokio_runtime() {
@@ -625,7 +625,7 @@ mod tests {
                 String::from_utf8(request)
                     .unwrap()
                     .to_ascii_lowercase()
-                    .contains("user-agent: nyaterm-app/")
+                    .contains("user-agent: zzclawterm-app/")
             );
             stream.write_all(b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n4\r\ntest\r\n0\r\n\r\n").unwrap();
         });
@@ -682,7 +682,7 @@ mod tests {
     #[test]
     fn import_serializes_changes_and_download_requests_share_its_result() {
         use super::NativeAction;
-        use nyaterm_core::plugins::ErrorCode;
+        use zzclawterm_core::plugins::ErrorCode;
         let (service, receiver) = queued_service();
         let id = NativeComponentId::Vnc;
         let _import = service
@@ -727,8 +727,8 @@ mod tests {
     }
     #[test]
     fn accepted_cancellation_prevents_commit_and_commit_rejects_late_cancellation() {
-        use nyaterm_core::plugins::management::OperationPhase;
-        use nyaterm_core::plugins::{ErrorCode, PluginError};
+        use zzclawterm_core::plugins::management::OperationPhase;
+        use zzclawterm_core::plugins::{ErrorCode, PluginError};
         use std::sync::atomic::Ordering;
         let (service, _receiver) = queued_service();
         let id = NativeComponentId::Vnc;

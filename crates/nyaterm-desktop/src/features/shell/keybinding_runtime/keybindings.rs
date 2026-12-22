@@ -227,7 +227,7 @@ impl NyaTermApp {
         self.shell.set_status(message.clone());
         self.notify_operation(
             "shortcut-conflict",
-            nyaterm_ui::notification::NyaNotificationKind::Warning,
+            zzclawterm_ui::notification::NyaNotificationKind::Warning,
             message,
             cx,
         );
@@ -254,8 +254,8 @@ mod tests {
         Context, Entity, IntoElement, KeyBinding, Render, TestAppContext, Window, actions, div,
         prelude::*,
     };
-    use nyaterm_core::test_support::TestTempDir;
-    use nyaterm_store::StoreDomain;
+    use zzclawterm_core::test_support::TestTempDir;
+    use zzclawterm_store::StoreDomain;
 
     use crate::features::NyaTermApp;
     use crate::features::settings::KeybindingRecordingMode;
@@ -291,7 +291,7 @@ mod tests {
     fn recording_captures_a_shortcut_that_is_already_bound() {
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
-        let root = TestTempDir::new("nyaterm-keybinding-recording");
+        let root = TestTempDir::new("zzclawterm-keybinding-recording");
         let app = app_with_visible_local_session(&mut cx, root.path(), "local");
         cx.update(|cx| cx.bind_keys([KeyBinding::new("ctrl-w", BoundToCtrlW, None)]));
         let fired = Rc::new(Cell::new(0usize));
@@ -302,7 +302,7 @@ mod tests {
                 app: host_app,
                 fired: host_fired,
             });
-            nyaterm_ui::nya_root(host, window, cx)
+            zzclawterm_ui::nya_root(host, window, cx)
         });
         let handle = cx.update(|window, _| window.window_handle().downcast().unwrap());
         app.update(cx, |app, cx| {
@@ -345,7 +345,7 @@ mod tests {
     fn confirming_empty_recording_disables_shortcut_and_persists_on_apply() {
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
-        let root = TestTempDir::new("nyaterm-disable-shortcut");
+        let root = TestTempDir::new("zzclawterm-disable-shortcut");
         let app = app_with_visible_local_session(&mut cx, root.path(), "local");
         let shortcut = ShortcutId::SwitchToTab;
         let default_display = app.read_with(&cx, |app, _| {
@@ -411,7 +411,7 @@ mod tests {
     fn editing_one_default_paste_shortcut_does_not_reclaim_another_actions_key() {
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
-        let root = TestTempDir::new("nyaterm-edit-paste-shortcut");
+        let root = TestTempDir::new("zzclawterm-edit-paste-shortcut");
         let app = app_with_visible_local_session(&mut cx, root.path(), "local");
         let paste = ShortcutId::TerminalPaste;
         let find = ShortcutId::TerminalFind;
@@ -459,7 +459,7 @@ mod tests {
     fn appending_ctrl_v_keeps_paste_defaults_and_persists_on_apply() {
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
-        let root = TestTempDir::new("nyaterm-append-paste-shortcut");
+        let root = TestTempDir::new("zzclawterm-append-paste-shortcut");
         let app = app_with_visible_local_session(&mut cx, root.path(), "local");
         let shortcut = ShortcutId::TerminalPaste;
         let paste_defaults = SHORTCUT_REGISTRY
@@ -557,7 +557,7 @@ mod tests {
     fn plain_keys_keep_propagating_when_not_recording() {
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
-        let root = TestTempDir::new("nyaterm-keybinding-passthrough");
+        let root = TestTempDir::new("zzclawterm-keybinding-passthrough");
         let app = app_with_visible_local_session(&mut cx, root.path(), "local");
         let reached_input = Rc::new(Cell::new(0usize));
         let host_reached = reached_input.clone();
@@ -567,7 +567,7 @@ mod tests {
                 app: host_app,
                 reached_input: host_reached,
             });
-            nyaterm_ui::nya_root(host, window, cx)
+            zzclawterm_ui::nya_root(host, window, cx)
         });
         cx.update(|window, cx| {
             let _ = window.draw(cx);

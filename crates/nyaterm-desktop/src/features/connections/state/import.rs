@@ -1,7 +1,7 @@
 use std::fmt;
 use std::path::{Path, PathBuf};
 
-use nyaterm_core::{
+use zzclawterm_core::{
     SavedPassword, SecretString, WindtermAccountAction, WindtermAccountDecision, WindtermPreview,
 };
 
@@ -96,7 +96,7 @@ impl WindtermAccountDraft {
     }
 }
 
-pub(in crate::features) use nyaterm_core::connection_list::ConnectionImportReportView;
+pub(in crate::features) use zzclawterm_core::connection_list::ConnectionImportReportView;
 
 pub(in crate::features) struct WindtermAccountsContext {
     pub preview: WindtermPreview,
@@ -573,7 +573,7 @@ pub(super) fn build_drafts(
 mod tests {
     use std::path::PathBuf;
 
-    use nyaterm_core::{
+    use zzclawterm_core::{
         PreparedSessionImport, SavedPassword, WindtermAccountAction, WindtermAccountPreview,
         WindtermImportReport, WindtermMissingOneKey, WindtermOneKeyConfigState, WindtermPreview,
         WindtermUnlinkedReason, WindtermUnlinkedSession,

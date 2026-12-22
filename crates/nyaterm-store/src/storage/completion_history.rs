@@ -3,12 +3,12 @@ use super::command_history::{
     append_global_history_in_txn, list_command_history_in_txn, sanitize_history_command,
 };
 use super::{ConnectionStore, StorageError, current_time_ms, lower_hex};
-use nyaterm_core::completion::privacy::command_may_be_learned;
-use nyaterm_core::completion::types::{
+use zzclawterm_core::completion::privacy::command_may_be_learned;
+use zzclawterm_core::completion::types::{
     CompletionHistorySnapshot, CompletionHistoryUpdate, CompletionScope, ScopedHistoryRecord,
     ShellDialect,
 };
-use nyaterm_core::models::quick_commands::CommandHistoryEntry;
+use zzclawterm_core::models::quick_commands::CommandHistoryEntry;
 use redb::{ReadTransaction, ReadableDatabase, ReadableTable, TableDefinition};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, HashMap};
@@ -255,15 +255,15 @@ fn list_completion_history_in_txn(
 mod snapshot_tests {
     use crate::storage::completion_history::{COMPLETION_HISTORY_TABLE, record_key};
     use crate::storage::{COMMAND_HISTORY_TABLE, ConnectionStore, write_json_in_txn};
-    use nyaterm_core::completion::types::{CompletionScope, ShellDialect};
-    use nyaterm_core::models::quick_commands::CommandHistoryEntry;
-    use nyaterm_core::test_support::TestTempDir;
+    use zzclawterm_core::completion::types::{CompletionScope, ShellDialect};
+    use zzclawterm_core::models::quick_commands::CommandHistoryEntry;
+    use zzclawterm_core::test_support::TestTempDir;
     use redb::{ReadableDatabase, ReadableTable};
     use std::sync::{Arc, Barrier, atomic::Ordering};
 
     #[test]
     fn missing_global_table_keeps_scoped_history_available_in_snapshot() {
-        let dir = TestTempDir::new("nyaterm-completion-missing-global-table");
+        let dir = TestTempDir::new("zzclawterm-completion-missing-global-table");
         let store = ConnectionStore::open(dir.path()).unwrap();
         let scope = CompletionScope::new(&["fixture"]);
         store
@@ -280,7 +280,7 @@ mod snapshot_tests {
 
     #[test]
     fn future_table_version_rolls_back_global_append_without_invalidating_cache() {
-        let dir = TestTempDir::new("nyaterm-completion-future-global");
+        let dir = TestTempDir::new("zzclawterm-completion-future-global");
         let store = ConnectionStore::open(dir.path()).unwrap();
         let generation = store.completion_generation();
         let previous = generation.load(Ordering::Acquire);
@@ -298,7 +298,7 @@ mod snapshot_tests {
 
     #[test]
     fn global_only_append_invalidates_snapshot_and_survives_restart_without_scope_membership() {
-        let dir = TestTempDir::new("nyaterm-completion-global-snapshot");
+        let dir = TestTempDir::new("zzclawterm-completion-global-snapshot");
         let before;
         {
             let store = ConnectionStore::open(dir.path()).unwrap();
@@ -330,7 +330,7 @@ mod snapshot_tests {
 
     #[test]
     fn snapshot_reads_global_and_scoped_contributions_from_one_transaction() {
-        let dir = TestTempDir::new("nyaterm-completion-consistent-snapshot");
+        let dir = TestTempDir::new("zzclawterm-completion-consistent-snapshot");
         let store = Arc::new(ConnectionStore::open(dir.path()).unwrap());
         let barrier = Arc::new(Barrier::new(2));
         let scope = CompletionScope::new(&["fixture"]);
@@ -366,7 +366,7 @@ mod snapshot_tests {
 
     #[test]
     fn snapshot_preserves_legacy_normalization_and_raw_unknown_fields() {
-        let dir = TestTempDir::new("nyaterm-completion-compatible-snapshot");
+        let dir = TestTempDir::new("zzclawterm-completion-compatible-snapshot");
         let store = ConnectionStore::open(dir.path()).unwrap();
         store
             .replace_command_history(&[CommandHistoryEntry {
@@ -509,12 +509,12 @@ pub(super) fn reset_completion_history_in_txn(
 #[cfg(test)]
 mod tests {
     use crate::storage::ConnectionStore;
-    use nyaterm_core::completion::types::{CompletionScope, ShellDialect};
-    use nyaterm_core::models::quick_commands::CommandHistoryEntry;
+    use zzclawterm_core::completion::types::{CompletionScope, ShellDialect};
+    use zzclawterm_core::models::quick_commands::CommandHistoryEntry;
 
     #[test]
     fn deleted_export_assignments_can_be_learned_again_and_survive_restart() {
-        let dir = nyaterm_core::test_support::TestTempDir::new("nyaterm-completion-export");
+        let dir = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-completion-export");
         let scope = CompletionScope::new(&["ssh", "one", "22", "user"]);
         let commands = [
             "export FOO=bar",
@@ -566,7 +566,7 @@ mod tests {
 
     #[test]
     fn scoped_history_survives_restart_and_is_removed_with_global_history() {
-        let dir = nyaterm_core::test_support::TestTempDir::new("nyaterm-completion-store");
+        let dir = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-completion-store");
         let scope = CompletionScope::new(&["ssh", "one", "22", "user"]);
         {
             let store = ConnectionStore::open(dir.path()).unwrap();
@@ -615,12 +615,12 @@ mod tests {
 mod compatibility_tests {
     use crate::storage::completion_history::{COMPLETION_HISTORY_TABLE, record_key};
     use crate::storage::{COMMAND_HISTORY_TABLE, ConnectionStore, DATABASE_FILE};
-    use nyaterm_core::completion::types::{CompletionScope, ShellDialect};
-    use nyaterm_core::test_support::TestTempDir;
+    use zzclawterm_core::completion::types::{CompletionScope, ShellDialect};
+    use zzclawterm_core::test_support::TestTempDir;
     use redb::{Database, ReadableDatabase, ReadableTable};
     #[test]
     fn initializes_legacy_provenance_once_and_preserves_global_extension_fields() {
-        let dir = TestTempDir::new("nyaterm-completion-legacy");
+        let dir = TestTempDir::new("zzclawterm-completion-legacy");
         std::fs::create_dir_all(dir.path()).unwrap();
         {
             let db = Database::create(dir.path().join(DATABASE_FILE)).unwrap();
@@ -658,8 +658,8 @@ mod compatibility_tests {
         let store = ConnectionStore::open(dir.path()).unwrap();
         assert_eq!(store.list_completion_history().unwrap().1.len(), 2);
         for kind in [
-            nyaterm_core::PortableSnapshotKind::Backup,
-            nyaterm_core::PortableSnapshotKind::Sync,
+            zzclawterm_core::PortableSnapshotKind::Backup,
+            zzclawterm_core::PortableSnapshotKind::Sync,
         ] {
             let snapshot = store
                 .build_raw_portable_snapshot(kind, "test-device", "test-version")
@@ -669,7 +669,7 @@ mod compatibility_tests {
     }
     #[test]
     fn preserves_unknown_fields_and_refuses_future_records_before_mutation() {
-        let dir = TestTempDir::new("nyaterm-completion-future");
+        let dir = TestTempDir::new("zzclawterm-completion-future");
         let store = ConnectionStore::open(dir.path()).unwrap();
         let scope = CompletionScope::new(&["host"]);
         let (_, mut record, _) = store
@@ -680,7 +680,7 @@ mod compatibility_tests {
             .extensions
             .insert("future".into(), serde_json::json!({"kept":true}));
         let key = record_key(&scope, &record.command);
-        let write = |record: &nyaterm_core::completion::types::ScopedHistoryRecord| {
+        let write = |record: &zzclawterm_core::completion::types::ScopedHistoryRecord| {
             let txn = store.db.begin_write().unwrap();
             {
                 txn.open_table(COMPLETION_HISTORY_TABLE)
@@ -719,9 +719,9 @@ mod compatibility_tests {
     }
     #[test]
     fn trims_only_the_current_scope_and_keeps_global_counts_once_per_broadcast() {
-        use nyaterm_core::completion::types::ScopedHistoryRecord;
+        use zzclawterm_core::completion::types::ScopedHistoryRecord;
         use std::collections::BTreeMap;
-        let dir = TestTempDir::new("nyaterm-completion-retention");
+        let dir = TestTempDir::new("zzclawterm-completion-retention");
         let store = ConnectionStore::open(dir.path()).unwrap();
         let scope = CompletionScope::new(&["one"]);
         let other = CompletionScope::new(&["two"]);

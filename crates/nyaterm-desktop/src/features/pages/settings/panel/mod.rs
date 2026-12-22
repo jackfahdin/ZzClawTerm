@@ -22,9 +22,9 @@ use gpui::Focusable;
 use gpui::SharedString;
 use gpui::Subscription;
 use gpui::WeakEntity;
-use nyaterm_ui::NyaNumberInputState;
-use nyaterm_ui::NyaSliderState;
-use nyaterm_ui::NyaSliderValue;
+use zzclawterm_ui::NyaNumberInputState;
+use zzclawterm_ui::NyaSliderState;
+use zzclawterm_ui::NyaSliderValue;
 pub(in crate::features) use snapshot::{
     AiSettingsPresentation, CloudSyncPresentation, MasterPasswordPresentation, SettingsChrome,
     SettingsPresentation, SettingsSectionPresentation, SettingsSnapshot,
@@ -61,7 +61,7 @@ pub(in crate::features) struct SettingsPanel {
     pub(super) ai_rule_focus: super::ai::rules::AiRuleFocus,
     pub(super) translation_focus: super::translation::TranslationPanelFocus,
     pub(in crate::features) transfer: TransferSettingsPresentation,
-    text_inputs: HashMap<SharedString, Entity<nyaterm_ui::NyaInputState>>,
+    text_inputs: HashMap<SharedString, Entity<zzclawterm_ui::NyaInputState>>,
     number_inputs: HashMap<SharedString, Entity<NyaNumberInputState>>,
     pub(in crate::features::pages::settings) image_opacity_slider: Entity<NyaSliderState>,
     pub(in crate::features::pages::settings) content_opacity_slider: Entity<NyaSliderState>,
@@ -70,7 +70,7 @@ pub(in crate::features) struct SettingsPanel {
     pub(in crate::features::pages::settings) data_directory_checking: bool,
     /// Validated but not yet queued data-directory change shown inline.
     pub(in crate::features::pages::settings) data_directory_choice:
-        Option<nyaterm_core::data_directory::PreparedSwitch>,
+        Option<zzclawterm_core::data_directory::PreparedSwitch>,
     pub(in crate::features::pages::settings) image_opacity_focus: gpui::FocusHandle,
     pub(in crate::features::pages::settings) content_opacity_focus: gpui::FocusHandle,
     pub(in crate::features::pages::settings) window_opacity_focus: gpui::FocusHandle,
@@ -86,7 +86,7 @@ pub(in crate::features) struct SettingsPanel {
     /// Presentation only: retained for this window across category and tab changes.
     pub(in crate::features::pages::settings) connection_types_collapsed: bool,
     pub(in crate::features::pages::settings) action_layout_expanded:
-        Option<nyaterm_core::models::settings::action_layout::ActionSurface>,
+        Option<zzclawterm_core::models::settings::action_layout::ActionSurface>,
     pub(in crate::features::pages::settings) connection_type_drop_target:
         Option<super::workspace::connection_types::ConnectionTypeDropTarget>,
     pub(in crate::features::pages::settings) connection_type_drop_clock_armed: bool,
@@ -115,7 +115,7 @@ impl SettingsPanel {
                     .default_value(field.default_value() as f32)
             });
             spacing_subscriptions.push(cx.subscribe(&slider, move |this, _, event, cx| {
-                if let nyaterm_ui::NyaSliderEvent::Change(NyaSliderValue::Single(value)) = event {
+                if let zzclawterm_ui::NyaSliderEvent::Change(NyaSliderValue::Single(value)) = event {
                     this.change_terminal_spacing(field, f64::from(*value), cx);
                 }
             }));
@@ -363,7 +363,7 @@ impl SettingsPanel {
     pub(in crate::features::pages::settings) fn app_runtime(
         &self,
         cx: &Context<Self>,
-    ) -> Option<nyaterm_core::runtime::AppRuntime> {
+    ) -> Option<zzclawterm_core::runtime::AppRuntime> {
         self.app.upgrade().map(|app| app.read(cx).runtime.clone())
     }
 
@@ -400,7 +400,7 @@ impl SettingsPanel {
             .unwrap_or(crate::features::mcp::McpHostStatus::Unavailable)
     }
 
-    pub(in crate::features) fn ui_metrics(&self) -> nyaterm_ui::sizing::UiMetrics {
+    pub(in crate::features) fn ui_metrics(&self) -> zzclawterm_ui::sizing::UiMetrics {
         self.settings_chrome().metrics
     }
 

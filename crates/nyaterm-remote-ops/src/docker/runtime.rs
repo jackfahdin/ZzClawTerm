@@ -4,7 +4,7 @@ use super::{
     sh_quote,
 };
 use crate::host::HostTarget;
-use nyaterm_core::SecretString;
+use zzclawterm_core::SecretString;
 use serde::Serialize;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
@@ -335,7 +335,7 @@ impl DockerService {
         &self,
         arguments: &str,
         timeout: std::time::Duration,
-    ) -> anyhow::Result<nyaterm_transport::ssh_execution::RemoteCommandOutput> {
+    ) -> anyhow::Result<zzclawterm_transport::ssh_execution::RemoteCommandOutput> {
         let runtime = self
             .runtime
             .as_ref()

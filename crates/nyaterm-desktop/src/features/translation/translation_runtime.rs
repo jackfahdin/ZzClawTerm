@@ -2,10 +2,10 @@ use rust_i18n::t;
 
 use futures::StreamExt as _;
 use gpui::{Context, IntoElement, SharedString, Window, div, prelude::*, px, rgb};
-use nyaterm_core::TranslationSettings;
-use nyaterm_store::StoreDomain;
-use nyaterm_ui::NyaDialogWindowExt as _;
-use nyaterm_ui::NyaScrollable;
+use zzclawterm_core::TranslationSettings;
+use zzclawterm_store::StoreDomain;
+use zzclawterm_ui::NyaDialogWindowExt as _;
+use zzclawterm_ui::NyaScrollable;
 
 use crate::features::NyaTermApp;
 use crate::http::translation::translate_text;
@@ -103,7 +103,7 @@ impl NyaTermApp {
         snapshot: TranslationSettings,
         cx: &mut Context<Self>,
     ) {
-        let request = nyaterm_store::store_mutation(StoreDomain::Settings, move |store| {
+        let request = zzclawterm_store::store_mutation(StoreDomain::Settings, move |store| {
             store.save_translation_settings(snapshot)
         });
         let task = match self.store_ui.try_submit(generation, request) {
@@ -312,14 +312,14 @@ impl NyaTermApp {
                         .py(px(2.))
                         .rounded_sm()
                         .bg(rgb(palette.surface))
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .text_color(rgb(palette.text_muted))
                         .child(provider_label),
                 ),
             )
             .child(
                 div()
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .text_color(rgb(palette.text_muted))
                     .child(source_label),
             )
@@ -331,14 +331,14 @@ impl NyaTermApp {
                     .justify_between()
                     .child(
                         div()
-                            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                             .text_color(rgb(palette.text_muted))
                             .child(translated_label),
                     )
                     .when_some(detected_label, |this, label| {
                         this.child(
                             div()
-                                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                 .text_color(rgb(palette.text_dimmed))
                                 .child(label),
                         )

@@ -1,8 +1,8 @@
 use gpui::TestAppContext;
-use nyaterm_core::models::credentials::{PasswordUpdate, SavedPassword};
-use nyaterm_core::models::sessions::SavedConnection;
-use nyaterm_files::ftp::FtpLogin;
-use nyaterm_store::StoreDomain;
+use zzclawterm_core::models::credentials::{PasswordUpdate, SavedPassword};
+use zzclawterm_core::models::sessions::SavedConnection;
+use zzclawterm_files::ftp::FtpLogin;
+use zzclawterm_store::StoreDomain;
 use serde_json::json;
 
 use crate::features::connections::connection_runtime::test_connection::credentials::ftp_login_from_draft;
@@ -11,7 +11,7 @@ use crate::test_support::{TestAppCleanup, TestConfigDir};
 
 #[test]
 fn ftp_draft_credential_sources_preserve_priority_and_reject_missing_secrets() {
-    let root = TestConfigDir::new("nyaterm-ftp-draft-credential-sources");
+    let root = TestConfigDir::new("zzclawterm-ftp-draft-credential-sources");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "existing");

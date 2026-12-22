@@ -10,8 +10,8 @@ use crate::features::transfers::file_operations::{
 };
 use crate::features::view_widgets::dialogs::ConfirmationOptions;
 use gpui::{Context, Window, prelude::*};
-use nyaterm_files::file_browser::{FileBrowserBackendKind, FileBrowserService};
-use nyaterm_files::sftp::RemoteFilePath;
+use zzclawterm_files::file_browser::{FileBrowserBackendKind, FileBrowserService};
+use zzclawterm_files::sftp::RemoteFilePath;
 use rust_i18n::t;
 
 impl NyaTermApp {
@@ -60,7 +60,7 @@ impl NyaTermApp {
             cx.notify();
             (pane.endpoint.clone(), generation, snapshot)
         });
-        let request_id = nyaterm_core::uuid();
+        let request_id = zzclawterm_core::uuid();
         let backend = self.file_browser_backend_for_endpoint(&endpoint);
         let service = match self.file_browser_service_for_endpoint(&endpoint) {
             Ok(service) => service,
@@ -120,14 +120,14 @@ impl NyaTermApp {
                     );
                     let missing = error.chain().any(|cause| {
                         if matches!(
-                            cause.downcast_ref::<nyaterm_android::mtp::ErrorCode>(),
-                            Some(nyaterm_android::mtp::ErrorCode::NotFound)
+                            cause.downcast_ref::<zzclawterm_android::mtp::ErrorCode>(),
+                            Some(zzclawterm_android::mtp::ErrorCode::NotFound)
                         ) {
                             return true;
                         }
                         matches!(
-                            cause.downcast_ref::<nyaterm_android::error::AdbError>(),
-                            Some(nyaterm_android::error::AdbError::FileMissing)
+                            cause.downcast_ref::<zzclawterm_android::error::AdbError>(),
+                            Some(zzclawterm_android::error::AdbError::FileMissing)
                         ) || cause
                             .downcast_ref::<std::io::Error>()
                             .is_some_and(|error| error.kind() == std::io::ErrorKind::NotFound)
@@ -144,7 +144,7 @@ impl NyaTermApp {
                 Err(error) => Err((
                     false,
                     if backend == FileBrowserBackendKind::Adb {
-                        anyhow::Error::new(nyaterm_files::adb::AdbFileError)
+                        anyhow::Error::new(zzclawterm_files::adb::AdbFileError)
                     } else {
                         anyhow::Error::msg(error)
                     },
@@ -199,7 +199,7 @@ impl NyaTermApp {
             return;
         };
         let endpoint = workspace.read(cx).pane(pane_id).endpoint.clone();
-        let request_id = nyaterm_core::uuid();
+        let request_id = zzclawterm_core::uuid();
         let backend = self.file_browser_backend_for_endpoint(&endpoint);
         let service = match self.file_browser_service_for_endpoint(&endpoint) {
             Ok(service) => service,
@@ -248,7 +248,7 @@ impl NyaTermApp {
                 .await
                 .map_err(|error| {
                     if backend == FileBrowserBackendKind::Adb {
-                        anyhow::Error::new(nyaterm_files::adb::AdbFileError)
+                        anyhow::Error::new(zzclawterm_files::adb::AdbFileError)
                     } else {
                         anyhow::Error::msg(error)
                     }
@@ -357,7 +357,7 @@ impl NyaTermApp {
                             && (pane.path.raw_path_token.is_none()
                                 || path.raw_path_token.is_none()
                                 || pane.path.raw_path_token == path.raw_path_token)
-                            && nyaterm_files::file_browser::file_browser_path_eq(
+                            && zzclawterm_files::file_browser::file_browser_path_eq(
                                 backend,
                                 &pane.path.display_path,
                                 &path.display_path,
@@ -377,7 +377,7 @@ impl NyaTermApp {
                 PaneEndpoint::Local => {
                     self.session
                         .file_browser_backend_support_for_session(session)
-                        == Some(nyaterm_files::file_browser::FileBrowserBackendKind::Local)
+                        == Some(zzclawterm_files::file_browser::FileBrowserBackendKind::Local)
                 }
                 PaneEndpoint::Mtp(key) | PaneEndpoint::Adb(key) => self
                     .android_config_for_session(session)
@@ -396,7 +396,7 @@ impl NyaTermApp {
         let matches_active = match endpoint {
             PaneEndpoint::Local => {
                 self.session.active_file_browser_backend()
-                    == Some(nyaterm_files::file_browser::FileBrowserBackendKind::Local)
+                    == Some(zzclawterm_files::file_browser::FileBrowserBackendKind::Local)
             }
             PaneEndpoint::Mtp(key) | PaneEndpoint::Adb(key) => active
                 .as_deref()
@@ -538,7 +538,7 @@ impl NyaTermApp {
                         .existing_text_input("file-manager.name")
                         .map(|field| field.read(cx).value(cx))
                         .unwrap_or_default();
-                    if !nyaterm_files::file_browser::valid_file_browser_child_name(
+                    if !zzclawterm_files::file_browser::valid_file_browser_child_name(
                         selection.endpoint.kind(),
                         &name,
                     ) {

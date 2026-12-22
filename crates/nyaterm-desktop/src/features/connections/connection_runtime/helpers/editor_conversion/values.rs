@@ -1,5 +1,5 @@
-use nyaterm_core::SftpCwdFollowMode;
-use nyaterm_core::SshAlgorithmMode;
+use zzclawterm_core::SftpCwdFollowMode;
+use zzclawterm_core::SshAlgorithmMode;
 
 // Keep the raw stored label until the user explicitly changes this field.
 pub(super) fn encoding_to_editor_value(value: &str) -> String {

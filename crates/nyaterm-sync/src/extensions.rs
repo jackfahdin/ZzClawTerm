@@ -2,9 +2,9 @@
 //! never contain these objects; legacy clients can safely ignore this prefix.
 use std::collections::BTreeMap;
 
-use nyaterm_core::sync_schema::secrets::{EncryptedSecretValue, SecretReference};
-use nyaterm_core::sync_schema::selection::CloudSyncCategory;
-use nyaterm_core::sync_schema::{SECRET_KINDS, supports_field};
+use zzclawterm_core::sync_schema::secrets::{EncryptedSecretValue, SecretReference};
+use zzclawterm_core::sync_schema::selection::CloudSyncCategory;
+use zzclawterm_core::sync_schema::{SECRET_KINDS, supports_field};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 use zeroize::Zeroizing;
@@ -19,7 +19,7 @@ pub enum ExtensionError {
     #[error("invalid or unsupported sync extension")]
     Invalid,
     #[error(transparent)]
-    Encryption(#[from] nyaterm_core::PortableSnapshotError),
+    Encryption(#[from] zzclawterm_core::PortableSnapshotError),
 }
 
 pub fn path(id: &PublicationId) -> String {
@@ -86,7 +86,7 @@ impl ExtensionPublication {
         if plaintext.len() > crate::protocol::MAX_PUBLICATION_BYTES {
             return Err(ExtensionError::Invalid);
         }
-        let bytes = nyaterm_core::sync_schema::encryption::seal(
+        let bytes = zzclawterm_core::sync_schema::encryption::seal(
             password,
             "extension-publication-v1",
             &format!("{}/{}", self.writer, self.sequence),
@@ -105,7 +105,7 @@ impl ExtensionPublication {
         if parse_path(&path(id)).as_ref() != Some(id) || !id.verifies(bytes) {
             return Err(ExtensionError::Invalid);
         }
-        let plaintext = nyaterm_core::sync_schema::encryption::open(
+        let plaintext = zzclawterm_core::sync_schema::encryption::open(
             password,
             "extension-publication-v1",
             &format!("{}/{}", id.writer, id.sequence),
@@ -142,7 +142,7 @@ impl ExtensionPublication {
                 return Err(SyncError::InvalidReplica);
             }
             if field.resource.kind == "keybinding"
-                && !nyaterm_core::sync_schema::keybindings::KeybindingPlatform::recognizes(
+                && !zzclawterm_core::sync_schema::keybindings::KeybindingPlatform::recognizes(
                     &field.resource.id,
                 )
             {
@@ -208,7 +208,7 @@ mod tests {
     use super::{ExtensionPublication, fits_capacity, parse_path, path, valid_pending};
     use crate::engine::SyncReplica;
     use crate::protocol::{PendingPublication, PublicationId};
-    use nyaterm_core::sync_schema::{SyncProjection, SyncScope};
+    use zzclawterm_core::sync_schema::{SyncProjection, SyncScope};
     use serde_json::json;
     use uuid::Uuid;
 
@@ -297,8 +297,8 @@ mod tests {
 mod authorization_tests {
     use super::ExtensionPublication;
     use crate::engine::SyncReplica;
-    use nyaterm_core::sync_schema::SyncResourceId;
-    use nyaterm_core::sync_schema::secrets::{EncryptedSecretValue, SecretReference};
+    use zzclawterm_core::sync_schema::SyncResourceId;
+    use zzclawterm_core::sync_schema::secrets::{EncryptedSecretValue, SecretReference};
     use std::collections::BTreeMap;
     use uuid::Uuid;
 

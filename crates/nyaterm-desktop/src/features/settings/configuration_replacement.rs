@@ -1,5 +1,5 @@
 use gpui::{AsyncApp, Context, WeakEntity};
-use nyaterm_store::LoadBootstrap;
+use zzclawterm_store::LoadBootstrap;
 use rust_i18n::t;
 
 use crate::app_shell::DesktopController;
@@ -184,9 +184,9 @@ mod tests {
     use crate::app_shell::configuration_replacement::ConfigurationReplacementBlockReason;
     use crate::app_shell::{AppShellStartup, DesktopController};
     use gpui::{AppContext as _, TestAppContext};
-    use nyaterm_core::AiExecutionProfile;
-    use nyaterm_core::{AppRuntime, RuntimeMode, WorkspaceId};
-    use nyaterm_transport::{LocalSessionConfig, TelnetSessionConfig};
+    use zzclawterm_core::AiExecutionProfile;
+    use zzclawterm_core::{AppRuntime, RuntimeMode, WorkspaceId};
+    use zzclawterm_transport::{LocalSessionConfig, TelnetSessionConfig};
 
     use crate::features::session::SavedConnectionStartOptions;
     use crate::features::test_support::app_with_visible_local_session;
@@ -195,7 +195,7 @@ mod tests {
 
     #[test]
     fn replacement_permit_blocks_remote_launches_but_allows_local_shells() {
-        let root = TestConfigDir::new("nyaterm-configuration-start-admission");
+        let root = TestConfigDir::new("zzclawterm-configuration-start-admission");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "local");
@@ -235,7 +235,7 @@ mod tests {
 
     #[test]
     fn preparing_saved_credentials_blocks_replacement_before_a_worker_exists() {
-        let root = TestConfigDir::new("nyaterm-configuration-preparing");
+        let root = TestConfigDir::new("zzclawterm-configuration-preparing");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "local");
@@ -259,9 +259,9 @@ mod tests {
     }
     #[test]
     fn import_rechecks_other_windows_and_shares_start_admission_with_them() {
-        let root = TestConfigDir::new("nyaterm-import-multiple-windows");
-        let first_root = TestConfigDir::new("nyaterm-import-first-window");
-        let second_root = TestConfigDir::new("nyaterm-import-second-window");
+        let root = TestConfigDir::new("zzclawterm-import-multiple-windows");
+        let first_root = TestConfigDir::new("zzclawterm-import-first-window");
+        let second_root = TestConfigDir::new("zzclawterm-import-second-window");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let runtime = AppRuntime::from_parts_for_test(

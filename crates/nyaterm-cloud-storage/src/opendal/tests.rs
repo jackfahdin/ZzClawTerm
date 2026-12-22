@@ -1,9 +1,9 @@
-use nyaterm_core::CloudSyncRemote;
+use zzclawterm_core::CloudSyncRemote;
 
 use super::{OpenDalRemote, endpoint, path};
 use crate::{NativeS3Remote, NativeWebdavRemote};
-use nyaterm_core::cloud_sync::io::{CloudObjectRead, CloudSyncIoStats};
-use nyaterm_core::cloud_sync::metadata_cache::{CachedMetadataRemote, CloudMetadataCache};
+use zzclawterm_core::cloud_sync::io::{CloudObjectRead, CloudSyncIoStats};
+use zzclawterm_core::cloud_sync::metadata_cache::{CachedMetadataRemote, CloudMetadataCache};
 use std::sync::{Arc, Mutex};
 
 use crate::test_support::http::{Reply, Server};
@@ -34,7 +34,7 @@ fn assert_remote_contract(_: &impl CloudSyncRemote) {}
 #[test]
 fn adapter_keeps_the_existing_sync_remote_facade() {
     let remote = OpenDalRemote::webdav(
-        &nyaterm_core::WebdavSyncSettings {
+        &zzclawterm_core::WebdavSyncSettings {
             endpoint: "https://example.org/dav".into(),
             ..Default::default()
         },
@@ -50,7 +50,7 @@ fn webdav_native_and_opendal_share_paths_bytes_listings_and_safe_publication() {
     let settings = server.webdav();
     let native = NativeWebdavRemote::new(&settings).unwrap();
     let remote = OpenDalRemote::webdav(&settings, Default::default()).unwrap();
-    let object = "nyaterm/sync/snapshots/old.redb.enc";
+    let object = "zzclawterm/sync/snapshots/old.redb.enc";
     native.write(object, b"native-encrypted-fixture").unwrap();
     assert_eq!(
         remote.read_if_exists(object).unwrap().unwrap(),
@@ -62,10 +62,10 @@ fn webdav_native_and_opendal_share_paths_bytes_listings_and_safe_publication() {
         b"opendal-encrypted-fixture"
     );
     assert_eq!(
-        native.list_files("nyaterm/sync/snapshots").unwrap(),
-        remote.list_files("nyaterm/sync/snapshots").unwrap()
+        native.list_files("zzclawterm/sync/snapshots").unwrap(),
+        remote.list_files("zzclawterm/sync/snapshots").unwrap()
     );
-    let publication = "nyaterm/sync/v4/writers/a/1-digest.bin";
+    let publication = "zzclawterm/sync/v4/writers/a/1-digest.bin";
     remote
         .write_sync_file(publication, b"complete-publication")
         .unwrap();
@@ -78,17 +78,17 @@ fn webdav_native_and_opendal_share_paths_bytes_listings_and_safe_publication() {
         b"complete-publication"
     );
     assert_eq!(
-        native.list_sync_files("nyaterm/sync/v4/writers/a").unwrap(),
+        native.list_sync_files("zzclawterm/sync/v4/writers/a").unwrap(),
         vec![publication]
     );
     assert_eq!(
-        remote.list_sync_files("nyaterm/sync/v4/writers/a").unwrap(),
+        remote.list_sync_files("zzclawterm/sync/v4/writers/a").unwrap(),
         vec![publication]
     );
     remote.delete(object).unwrap();
     assert!(native.read_if_exists(object).unwrap().is_none());
     assert!(server.requests.lock().unwrap().iter().all(|request| {
-        request.target.starts_with("/dav/apps/nyaterm/")
+        request.target.starts_with("/dav/apps/zzclawterm/")
             || request.method == "MKCOL"
             || request.method == "PROPFIND"
     }));
@@ -451,7 +451,7 @@ fn webdav_head_redirects_strip_credentials_and_mutations_never_leave_the_origin(
 
 #[test]
 fn errors_keep_status_retry_after_and_redact_server_data_without_replaying_mutations() {
-    use nyaterm_core::CloudSyncError;
+    use zzclawterm_core::CloudSyncError;
     for status in [401, 403, 409, 429, 503] {
         let server = Server::new(move |_| {
             Reply::new(status, "PRIVATE-TOKEN PRIVATE-BODY").header("Retry-After", "120")
@@ -540,7 +540,7 @@ async fn synchronous_facade_uses_an_owned_worker_even_inside_an_existing_runtime
 
 #[test]
 fn https_validates_certificate_chains_and_accepts_an_explicit_test_ca() {
-    use nyaterm_core::cloud_sync::error::CloudStorageErrorKind;
+    use zzclawterm_core::cloud_sync::error::CloudStorageErrorKind;
     use opendal::{Buffer, HttpTransport};
     use std::io::{Read, Write};
     use std::net::TcpListener;
@@ -621,7 +621,7 @@ fn https_validates_certificate_chains_and_accepts_an_explicit_test_ca() {
         .unwrap_err();
     assert!(matches!(
         error,
-        nyaterm_core::CloudSyncError::Storage {
+        zzclawterm_core::CloudSyncError::Storage {
             kind: CloudStorageErrorKind::Tls,
             ..
         }
@@ -643,7 +643,7 @@ fn https_validates_certificate_chains_and_accepts_an_explicit_test_ca() {
 
 #[test]
 fn timeout_and_connection_failures_have_typed_redacted_diagnostics() {
-    use nyaterm_core::cloud_sync::error::CloudStorageErrorKind;
+    use zzclawterm_core::cloud_sync::error::CloudStorageErrorKind;
     use opendal::{Buffer, HttpTransport};
     use std::time::Duration;
     let server = Server::new(|_| {
@@ -669,7 +669,7 @@ fn timeout_and_connection_failures_have_typed_redacted_diagnostics() {
         .unwrap_err();
     assert!(matches!(
         error,
-        nyaterm_core::CloudSyncError::Storage {
+        zzclawterm_core::CloudSyncError::Storage {
             kind: CloudStorageErrorKind::Timeout,
             ..
         }
@@ -701,22 +701,22 @@ fn s3_default_custom_and_virtual_host_urls_match_native_signing_paths() {
         "https://storage.example.test/base",
     ] {
         for virtual_host in [true, false] {
-            let settings = nyaterm_core::S3SyncSettings {
+            let settings = zzclawterm_core::S3SyncSettings {
                 endpoint: endpoint.into(),
                 region: "ap-northeast-1".into(),
                 bucket: "fixture".into(),
-                root: "apps/nyaterm".into(),
+                root: "apps/zzclawterm".into(),
                 virtual_host_style: virtual_host,
                 access_key_id: Some("fixture-key".into()),
                 secret_access_key: Some("fixture-secret".into()),
                 ..Default::default()
             };
             let name = "space/Ŀ¼ with space/%name";
-            let expected = nyaterm_core::build_s3_signed_request(
+            let expected = zzclawterm_core::build_s3_signed_request(
                 &settings,
-                nyaterm_core::S3HttpMethod::Get,
+                zzclawterm_core::S3HttpMethod::Get,
                 name,
-                &nyaterm_core::s3_payload_sha256(&[]),
+                &zzclawterm_core::s3_payload_sha256(&[]),
                 std::time::SystemTime::now(),
             )
             .unwrap()
@@ -820,7 +820,7 @@ fn s3_listing_never_forwards_session_credentials_across_redirects() {
     let remote = OpenDalRemote::s3(&source.s3(), Default::default()).unwrap();
     assert!(matches!(
         remote.list_metadata("space/"),
-        Err(nyaterm_core::CloudSyncError::Http { status: 301, .. })
+        Err(zzclawterm_core::CloudSyncError::Http { status: 301, .. })
     ));
     assert!(target.requests.lock().unwrap().is_empty());
 }
@@ -1015,8 +1015,8 @@ fn progressing_response_can_exceed_read_deadline_but_stalled_response_times_out(
         if stalled {
             assert!(matches!(
                 result,
-                Err(nyaterm_core::CloudSyncError::Storage {
-                    kind: nyaterm_core::cloud_sync::error::CloudStorageErrorKind::Timeout,
+                Err(zzclawterm_core::CloudSyncError::Storage {
+                    kind: zzclawterm_core::cloud_sync::error::CloudStorageErrorKind::Timeout,
                     ..
                 })
             ));

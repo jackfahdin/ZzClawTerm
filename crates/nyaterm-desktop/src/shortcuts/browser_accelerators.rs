@@ -12,7 +12,7 @@
 //! itself: their keys (copy, paste, find, select-all, reload and so on) must
 //! reach the page, which is the whole reason the helper forwards a small set.
 
-use nyaterm_browser::protocol::{Accelerator, modifier, vk_for_key_name};
+use zzclawterm_browser::protocol::{Accelerator, modifier, vk_for_key_name};
 
 use super::gpui_keymap::browser_bindings;
 use super::registry::{ShortcutId, ShortcutKind, ShortcutScope};
@@ -150,7 +150,7 @@ pub(crate) fn resolve_accelerator(
 mod tests {
     use super::BrowserBindings;
     use crate::shortcuts::resolution::ResolvedKeymap;
-    use nyaterm_browser::protocol::modifier;
+    use zzclawterm_browser::protocol::modifier;
     use std::collections::HashMap;
 
     #[test]

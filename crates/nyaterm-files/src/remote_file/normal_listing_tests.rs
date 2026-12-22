@@ -1,6 +1,6 @@
 use crate::remote_file::{RemoteFileBackendKind, RemoteFileService};
 use crate::sftp::SftpFileType;
-use nyaterm_transport::{
+use zzclawterm_transport::{
     SshHostKey, SshHostKeyDecision, SshHostKeyVerifier, SshSessionConfig, open_ssh_multiplex_handle,
 };
 use russh::keys::ssh_key::private::{Ed25519Keypair, KeypairData};
@@ -155,7 +155,7 @@ async fn assert_numeric_ownership(operation: ListingOperation, ssh_compatibility
                     assert_eq!(entry.group, "1001");
                 }
                 ListingOperation::EncodedDocument => {
-                    use nyaterm_core::file_encoding::{FileEncoding, FileReadEncoding};
+                    use zzclawterm_core::file_encoding::{FileEncoding, FileReadEncoding};
                     let file = service
                         .read_document_bytes(
                             &crate::sftp::RemoteFilePath::new("-team's files/a file.txt"),

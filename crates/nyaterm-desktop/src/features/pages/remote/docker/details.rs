@@ -6,8 +6,8 @@ use gpui::{
     Context, Entity, FontWeight, IntoElement, Render, SharedString, Subscription, Window, div,
     prelude::*, rgb,
 };
-use nyaterm_remote_ops::docker::{DockerContainer, DockerContainerDetails};
-use nyaterm_ui::{NyaButton, NyaDialogHandle, NyaDialogWindowExt};
+use zzclawterm_remote_ops::docker::{DockerContainer, DockerContainerDetails};
+use zzclawterm_ui::{NyaButton, NyaDialogHandle, NyaDialogWindowExt};
 use rust_i18n::t;
 
 /// Owns only the dialog lifetime. RemoteOps remains authoritative for its data.
@@ -469,7 +469,7 @@ fn docker_detail_line(
                 .min_w_0()
                 .whitespace_normal()
                 .font_family(gpui_code_font_family())
-                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .line_height(gpui::rems(1.125))
                 .text_color(rgb(palette.text))
                 .child(if value.trim().is_empty() {
@@ -564,9 +564,9 @@ mod tests {
         AppContext as _, Context, Entity, IntoElement, Render, TestAppContext, VisualTestContext,
         Window, div, prelude::*, px, size,
     };
-    use nyaterm_core::{AppRuntime, RuntimeMode};
-    use nyaterm_remote_ops::docker::DockerContainerDetails;
-    use nyaterm_ui::NyaDialogWindowExt;
+    use zzclawterm_core::{AppRuntime, RuntimeMode};
+    use zzclawterm_remote_ops::docker::DockerContainerDetails;
+    use zzclawterm_ui::NyaDialogWindowExt;
 
     struct Host {
         app: Entity<NyaTermApp>,
@@ -615,13 +615,13 @@ mod tests {
 
     #[test]
     fn long_detail_values_wrap_inside_the_available_width_at_all_scales() {
-        let dir = TestConfigDir::new("nyaterm-docker-wrap");
+        let dir = TestConfigDir::new("zzclawterm-docker-wrap");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app(&mut cx, &dir);
         let (_, vcx) = cx.add_window_view(move |window, cx| {
             let host = cx.new(|_| Host { app });
-            nyaterm_ui::nya_root(host, window, cx)
+            zzclawterm_ui::nya_root(host, window, cx)
         });
         for scale in [1., 1.5, 2.] {
             vcx.simulate_scale_factor_change(scale);
@@ -642,14 +642,14 @@ mod tests {
 
     #[test]
     fn docker_dialog_escape_restores_focus_and_invalidated_details_close() {
-        let dir = TestConfigDir::new("nyaterm-docker-dialog");
+        let dir = TestConfigDir::new("zzclawterm-docker-dialog");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app(&mut cx, &dir);
         let host_app = app.clone();
         let (_, vcx) = cx.add_window_view(move |window, cx| {
             let host = cx.new(|_| Host { app: host_app });
-            nyaterm_ui::nya_root(host, window, cx)
+            zzclawterm_ui::nya_root(host, window, cx)
         });
         draw(vcx);
         let focus = vcx.update(|window, cx| {

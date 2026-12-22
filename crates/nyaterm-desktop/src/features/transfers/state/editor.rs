@@ -3,14 +3,14 @@
 use crate::models::{TransferEditorState, TransferEditorWorkspaceState};
 use gpui::FocusHandle;
 #[cfg(test)]
-use nyaterm_files::remote_file::RemoteTextMetadata;
+use zzclawterm_files::remote_file::RemoteTextMetadata;
 #[cfg(test)]
-use nyaterm_files::remote_file::RemoteTextRevision;
-use nyaterm_files::remote_file::{RemoteTextDocument, RemoteTextGeneration, RemoteTextWriteResult};
+use zzclawterm_files::remote_file::RemoteTextRevision;
+use zzclawterm_files::remote_file::{RemoteTextDocument, RemoteTextGeneration, RemoteTextWriteResult};
 #[cfg(test)]
-use nyaterm_files::sftp::SftpWriteTextResult;
-use nyaterm_ui::document_snapshot::NyaDocumentSnapshot;
-use nyaterm_ui::{ChildWindowSlot, NyaWindowHandle};
+use zzclawterm_files::sftp::SftpWriteTextResult;
+use zzclawterm_ui::document_snapshot::NyaDocumentSnapshot;
+use zzclawterm_ui::{ChildWindowSlot, NyaWindowHandle};
 
 #[cfg(test)]
 use super::{
@@ -23,7 +23,7 @@ impl TransferFeatureState {
     pub(in crate::features) fn set_editor_read_encoding(
         &mut self,
         id: &str,
-        selection: nyaterm_core::file_encoding::FileReadEncoding,
+        selection: zzclawterm_core::file_encoding::FileReadEncoding,
     ) {
         if let Some(tab) = self
             .editor
@@ -38,7 +38,7 @@ impl TransferFeatureState {
     pub(in crate::features) fn set_editor_save_format(
         &mut self,
         id: &str,
-        format: nyaterm_core::file_encoding::FileTextFormat,
+        format: zzclawterm_core::file_encoding::FileTextFormat,
     ) {
         let Some(workspace) = self.editor.workspace.as_mut() else {
             return;
@@ -63,7 +63,7 @@ impl TransferFeatureState {
         &mut self,
         id: &str,
         generation: RemoteTextGeneration,
-        file: nyaterm_files::text_document::EncodedTextDocument,
+        file: zzclawterm_files::text_document::EncodedTextDocument,
     ) -> bool {
         if !self.complete_editor_load_tab(id, generation, file.document) {
             return false;
@@ -85,7 +85,7 @@ impl TransferFeatureState {
         let mut workspace = self.editor.workspace.clone()?;
         workspace
             .tabs
-            .retain(|tab| tab.display == nyaterm_core::InternalEditorDisplay::Window);
+            .retain(|tab| tab.display == zzclawterm_core::InternalEditorDisplay::Window);
         if workspace.tabs.is_empty() {
             return None;
         }
@@ -106,7 +106,7 @@ impl TransferFeatureState {
             .as_mut()
             .and_then(|workspace| workspace.tabs.iter_mut().find(|tab| tab.id == id))
         {
-            tab.generation = nyaterm_files::remote_file::RemoteTextGeneration::next();
+            tab.generation = zzclawterm_files::remote_file::RemoteTextGeneration::next();
             tab.loading = true;
             tab.reload_confirm = false;
             tab.error = None;
@@ -130,7 +130,7 @@ impl TransferFeatureState {
     pub(in crate::features) fn has_window_editor_documents(&self) -> bool {
         self.editor_documents()
             .iter()
-            .any(|tab| tab.display == nyaterm_core::InternalEditorDisplay::Window)
+            .any(|tab| tab.display == zzclawterm_core::InternalEditorDisplay::Window)
     }
 
     pub(in crate::features) fn remove_editor_document(&mut self, id: &str) {
@@ -141,7 +141,7 @@ impl TransferFeatureState {
                 let tabs = workspace
                     .tabs
                     .iter()
-                    .filter(|doc| doc.display == nyaterm_core::InternalEditorDisplay::Window)
+                    .filter(|doc| doc.display == zzclawterm_core::InternalEditorDisplay::Window)
                     .collect::<Vec<_>>();
                 tabs.iter().position(|doc| doc.id == id).and_then(|index| {
                     let source = &tabs[index].session_id;
@@ -200,13 +200,13 @@ impl TransferFeatureState {
             .iter()
             .find(|tab| {
                 tab.id == workspace.active_tab_id
-                    && tab.display == nyaterm_core::InternalEditorDisplay::Window
+                    && tab.display == zzclawterm_core::InternalEditorDisplay::Window
             })
             .or_else(|| {
                 workspace
                     .tabs
                     .iter()
-                    .find(|tab| tab.display == nyaterm_core::InternalEditorDisplay::Window)
+                    .find(|tab| tab.display == zzclawterm_core::InternalEditorDisplay::Window)
             })
     }
 
@@ -238,7 +238,7 @@ impl TransferFeatureState {
 
     pub(in crate::features) fn open_editor_tab(&mut self, tab: TransferEditorState) -> bool {
         let tab_id = tab.id.clone();
-        let window_document = tab.display == nyaterm_core::InternalEditorDisplay::Window;
+        let window_document = tab.display == zzclawterm_core::InternalEditorDisplay::Window;
         if let Some(workspace) = self.editor.workspace.as_mut() {
             let already_open = workspace.tabs.iter().any(|current| current.id == tab_id);
             if !already_open {

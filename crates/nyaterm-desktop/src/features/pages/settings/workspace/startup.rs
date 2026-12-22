@@ -1,9 +1,9 @@
 use crate::features::pages::settings::global_search::item as settings_search_item;
 use gpui::{Context, IntoElement, div, prelude::*, px, rgb, rgba};
-use nyaterm_core::connection_tree::NodeKind;
-use nyaterm_core::models::sessions::{Group, SavedConnection};
-use nyaterm_core::models::startup::{StartupMode, supports_automatic_start};
-use nyaterm_ui::{NyaRadioGroup, NyaScrollable, NyaSelect, NyaSelectOption};
+use zzclawterm_core::connection_tree::NodeKind;
+use zzclawterm_core::models::sessions::{Group, SavedConnection};
+use zzclawterm_core::models::startup::{StartupMode, supports_automatic_start};
+use zzclawterm_ui::{NyaRadioGroup, NyaScrollable, NyaSelect, NyaSelectOption};
 use rust_i18n::t;
 use std::collections::HashMap;
 
@@ -44,7 +44,7 @@ pub(in crate::features::pages::settings) fn startup_options(
                 t!("settings.startupConnection")
             };
             let path = paths.entry(parent).or_insert_with(|| {
-                nyaterm_core::assets::build_group_path(groups, parent)
+                zzclawterm_core::assets::build_group_path(groups, parent)
                     .into_iter()
                     .filter(|segment| segment.id.is_some())
                     .map(|segment| segment.name)
@@ -228,7 +228,7 @@ impl SettingsPanel {
                 ))
                 .child(
                     div()
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .text_color(rgb(palette.text_muted))
                         .child(t!("settings.startupTargetsHint").to_string()),
                 );

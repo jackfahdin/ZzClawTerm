@@ -1,7 +1,7 @@
 use gpui::{
     AnyElement, Context, IntoElement, MouseButton, SharedString, div, prelude::*, px, rgb, svg,
 };
-use nyaterm_ui::{NyaContextMenu, NyaIconButton, NyaMenuItem};
+use zzclawterm_ui::{NyaContextMenu, NyaIconButton, NyaMenuItem};
 use rust_i18n::t;
 
 use crate::features::NyaTermApp;
@@ -435,7 +435,7 @@ mod tests {
     use rust_i18n::t;
 
     fn with_split_app(test: impl FnOnce(&mut NyaTermApp, &mut Context<NyaTermApp>)) {
-        let root = TestConfigDir::new("nyaterm-sync-tab-menu");
+        let root = TestConfigDir::new("zzclawterm-sync-tab-menu");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "root");

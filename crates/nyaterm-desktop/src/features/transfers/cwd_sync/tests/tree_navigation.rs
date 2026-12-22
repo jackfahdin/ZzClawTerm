@@ -9,8 +9,8 @@ use crate::models::{
     TransferJobState, TransferJobStatus,
 };
 use gpui::{Entity, VisualTestContext};
-use nyaterm_files::file_browser::FileBrowserBackendKind;
-use nyaterm_files::sftp::{RemoteFilePath, SftpFileType};
+use zzclawterm_files::file_browser::FileBrowserBackendKind;
+use zzclawterm_files::sftp::{RemoteFilePath, SftpFileType};
 use std::path::Path;
 
 fn prepare_tree(
@@ -392,7 +392,7 @@ fn home_metadata_success_and_failure_do_not_settle_an_inflight_directory_navigat
 #[test]
 fn tree_worker_terminal_errors_release_the_slot_and_allow_explicit_retry() {
     for error in [
-        nyaterm_files::sftp::SFTP_TRANSFER_CANCELLED,
+        zzclawterm_files::sftp::SFTP_TRANSFER_CANCELLED,
         "blocking job queue is full",
         "transfer worker panicked",
     ] {

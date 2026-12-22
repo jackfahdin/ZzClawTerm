@@ -4,8 +4,8 @@ use std::time::Instant;
 
 use futures::channel::mpsc::UnboundedReceiver;
 use futures::channel::oneshot;
-use nyaterm_core::automation::stream::{StreamEndReason, StreamId};
-use nyaterm_terminal_runtime::frame::OutputStreamSubscription;
+use zzclawterm_core::automation::stream::{StreamEndReason, StreamId};
+use zzclawterm_terminal_runtime::frame::OutputStreamSubscription;
 
 use super::state::TerminalFeatureState;
 use crate::models::TerminalFrameEvent;

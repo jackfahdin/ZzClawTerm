@@ -153,13 +153,13 @@ pub fn bind_command_card_targets(cards: &mut [AiCommandCard], request: &AiChatRe
 
 pub(super) fn user_input_with_target_contexts(request: &AiChatRequest) -> String {
     let mut result = format!(
-        "<nyaterm-user-task untrusted=\"true\" bytes=\"{}\">\n{}\n</nyaterm-user-task>",
+        "<zzclawterm-user-task untrusted=\"true\" bytes=\"{}\">\n{}\n</zzclawterm-user-task>",
         request.user_input.len(),
         request.user_input
     );
 
     if !request.targets.is_empty() {
-        result.push_str("\n\n<nyaterm-terminal-targets untrusted=\"true\">\n");
+        result.push_str("\n\n<zzclawterm-terminal-targets untrusted=\"true\">\n");
         for target in &request.targets {
             result.push_str(&format!(
                 "- id={} label={:?} type={:?} host={:?} user={:?}\n",
@@ -173,11 +173,11 @@ pub(super) fn user_input_with_target_contexts(request: &AiChatRequest) -> String
         if request.targets.len() > 1 {
             result.push_str(&super::prompts::catalog(&request.options.language).targets);
         }
-        result.push_str("</nyaterm-terminal-targets>\n");
+        result.push_str("</zzclawterm-terminal-targets>\n");
     }
 
     if !request.target_contexts.is_empty() {
-        result.push_str("\n<nyaterm-target-contexts untrusted=\"true\">\n");
+        result.push_str("\n<zzclawterm-target-contexts untrusted=\"true\">\n");
         for item in &request.target_contexts {
             let target = item
                 .target
@@ -193,17 +193,17 @@ pub(super) fn user_input_with_target_contexts(request: &AiChatRequest) -> String
                 context.recent_output
             ));
         }
-        result.push_str("</nyaterm-target-contexts>\n");
+        result.push_str("</zzclawterm-target-contexts>\n");
     }
     if !request.attachments.is_empty() {
-        result.push_str("\n<nyaterm-attachments untrusted=\"true\">\n");
+        result.push_str("\n<zzclawterm-attachments untrusted=\"true\">\n");
         for attachment in &request.attachments {
             result.push_str(&format!(
                 "- id={:?} name={:?} mime={:?} size={:?}\n",
                 attachment.id, attachment.name, attachment.mime_type, attachment.size_bytes
             ));
         }
-        result.push_str("</nyaterm-attachments>\n");
+        result.push_str("</zzclawterm-attachments>\n");
     }
     result
 }

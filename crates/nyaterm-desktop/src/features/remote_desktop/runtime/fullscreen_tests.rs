@@ -1,8 +1,8 @@
 use super::tests::rdp_presentation;
 use gpui::{AppContext as _, Context, Entity, IntoElement, Render, TestAppContext, Window};
-use nyaterm_core::test_support::TestTempDir;
-use nyaterm_remote_desktop::RDP_FRAMEBUFFER_LIMITS;
-use nyaterm_ui::NyaWindowHandle;
+use zzclawterm_core::test_support::TestTempDir;
+use zzclawterm_remote_desktop::RDP_FRAMEBUFFER_LIMITS;
+use zzclawterm_ui::NyaWindowHandle;
 
 use crate::features::NyaTermApp;
 use crate::features::test_support::app_with_visible_local_session;
@@ -18,7 +18,7 @@ impl Render for EmptyView {
 fn host_window(cx: &mut TestAppContext) -> NyaWindowHandle {
     cx.add_window(|window, cx| {
         let view = cx.new(|_| EmptyView);
-        nyaterm_ui::nya_root(view, window, cx)
+        zzclawterm_ui::nya_root(view, window, cx)
     })
 }
 
@@ -41,7 +41,7 @@ fn two_windows(
 
 #[test]
 fn fullscreen_and_main_sessions_keep_separate_frame_and_input_windows() {
-    let root = TestTempDir::new("nyaterm-fullscreen-window-ownership");
+    let root = TestTempDir::new("zzclawterm-fullscreen-window-ownership");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "main-session");
@@ -90,7 +90,7 @@ fn fullscreen_and_main_sessions_keep_separate_frame_and_input_windows() {
 
 #[test]
 fn moving_or_closing_a_session_keeps_the_retired_textures_original_window() {
-    let root = TestTempDir::new("nyaterm-fullscreen-texture-retirement");
+    let root = TestTempDir::new("zzclawterm-fullscreen-texture-retirement");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "main-session");

@@ -10,7 +10,7 @@ use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
 use anyhow::{Context as _, bail};
-use nyaterm_core::{
+use zzclawterm_core::{
     ACTIVATION_QUEUE_CAPACITY, ActivationAck, ActivationAckStatus, ActivationQueueError,
     ActivationReceiver, ActivationRequest, ActivationSender, MAX_ACTIVATION_FRAME_BYTES,
     activation_channel, decode_activation_ack, decode_activation_request, encode_activation_ack,
@@ -174,7 +174,7 @@ fn start_owner(
     let listener_stop = Arc::clone(&stop);
     let listener_activation_tx = activation_tx.clone();
     let listener_thread = thread::Builder::new()
-        .name("nyaterm-activation-listener".to_string())
+        .name("zzclawterm-activation-listener".to_string())
         .spawn(move || {
             run_listener(
                 poll,
@@ -398,7 +398,7 @@ mod tests {
 
     use futures::FutureExt as _;
 
-    use nyaterm_core::{
+    use zzclawterm_core::{
         ActivationAck, ActivationAckStatus, ActivationRequest, RawActivationArg,
         activation_channel, decode_activation_ack, encode_activation_request,
     };
@@ -415,9 +415,9 @@ mod tests {
         }
     }
 
-    fn temporary_root(test_name: &str) -> nyaterm_core::test_support::TestTempDir {
-        let root = nyaterm_core::test_support::TestTempDir::new(&format!(
-            "nyaterm-single-instance-{test_name}"
+    fn temporary_root(test_name: &str) -> zzclawterm_core::test_support::TestTempDir {
+        let root = zzclawterm_core::test_support::TestTempDir::new(&format!(
+            "zzclawterm-single-instance-{test_name}"
         ));
         std::fs::create_dir_all(root.path()).unwrap();
         root
@@ -435,13 +435,13 @@ mod tests {
     #[test]
     fn stable_and_preview_can_own_instances_simultaneously() {
         let root = temporary_root("flavor-isolation");
-        let stable = nyaterm_core::runtime::AppRuntime::installed_config_dir(
+        let stable = zzclawterm_core::runtime::AppRuntime::installed_config_dir(
             &root,
-            nyaterm_core::app_identity::AppFlavor::Stable,
+            zzclawterm_core::app_identity::AppFlavor::Stable,
         );
-        let preview = nyaterm_core::runtime::AppRuntime::installed_config_dir(
+        let preview = zzclawterm_core::runtime::AppRuntime::installed_config_dir(
             &root,
-            nyaterm_core::app_identity::AppFlavor::Preview,
+            zzclawterm_core::app_identity::AppFlavor::Preview,
         );
         let stable_owner = acquire(&stable, request(1)).unwrap();
         let preview_owner = acquire(&preview, request(2)).unwrap();

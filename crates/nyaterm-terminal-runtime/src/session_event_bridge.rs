@@ -7,14 +7,14 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use futures::channel::mpsc::UnboundedReceiver;
-use nyaterm_transport::{
+use zzclawterm_transport::{
     SessionDrainStats, SessionEvent, SessionEventConsumerId, SessionManager, TrzszDetector,
     ZmodemDetector,
 };
 
 use crate::frame::{TerminalFrameOutputSubmission, TerminalFramePipeline};
-use nyaterm_core::runtime::wake::{ANY_INTEREST, EventWake};
-use nyaterm_recording::pipeline::RecordingWriteHandle;
+use zzclawterm_core::runtime::wake::{ANY_INTEREST, EventWake};
+use zzclawterm_recording::pipeline::RecordingWriteHandle;
 
 mod encoding_change;
 
@@ -24,7 +24,7 @@ pub struct SessionEncodingChange {
     session_manager: Arc<SessionManager>,
     session_id: String,
     token: String,
-    encoding: nyaterm_core::character_encoding::CharacterEncoding,
+    encoding: zzclawterm_core::character_encoding::CharacterEncoding,
     cancelled: Arc<AtomicBool>,
 }
 
@@ -124,7 +124,7 @@ impl SessionEventBridge {
         &self,
         session_id: String,
         token: String,
-        encoding: nyaterm_core::character_encoding::CharacterEncoding,
+        encoding: zzclawterm_core::character_encoding::CharacterEncoding,
         cancelled: Arc<AtomicBool>,
     ) -> SessionEncodingChange {
         SessionEncodingChange {
@@ -172,7 +172,7 @@ impl SessionEventBridge {
         let worker_state = state.clone();
         let worker_manager = Arc::clone(&session_manager);
         let worker = thread::Builder::new()
-            .name("nyaterm-session-event-bridge".to_string())
+            .name("zzclawterm-session-event-bridge".to_string())
             .spawn(move || {
                 run_session_event_bridge(
                     worker_manager,
@@ -208,7 +208,7 @@ impl SessionEventBridge {
             .assign_session_event_consumer(session_id, consumer);
     }
 
-    pub fn protocol_wake(&self) -> nyaterm_transport::zmodem::runtime::RuntimeWake {
+    pub fn protocol_wake(&self) -> zzclawterm_transport::zmodem::runtime::RuntimeWake {
         let wake = self.state.ui_queue.wake.clone();
         Arc::new(move || {
             if let Some(wake) = &wake {
@@ -305,7 +305,7 @@ impl SessionEventBridge {
     }
 
     /// Declare interest in the next UI-queue push. Call before draining; see
-    /// [`nyaterm_core::runtime::wake`] for why the other order loses wakes.
+    /// [`zzclawterm_core::runtime::wake`] for why the other order loses wakes.
     pub fn arm_ui_queue_wake(&self) {
         self.state.ui_queue.arm_wake();
     }
@@ -1108,8 +1108,8 @@ mod tests {
         flush_bridge_direct_outputs,
     };
     use crate::frame::{TerminalFrameOutputSubmission, TerminalFramePipeline};
-    use nyaterm_recording::pipeline::RecordingWritePipeline;
-    use nyaterm_transport::{SessionEvent, SessionManager};
+    use zzclawterm_recording::pipeline::RecordingWritePipeline;
+    use zzclawterm_transport::{SessionEvent, SessionManager};
 
     #[test]
     fn release_waits_for_pending_output_before_parser_removal() {
@@ -1637,7 +1637,7 @@ mod tests {
 
     #[test]
     fn repeated_zmodem_startup_after_direct_output_never_reaches_the_terminal() {
-        use nyaterm_transport::{ZmodemDetectResult, ZmodemDetector};
+        use zzclawterm_transport::{ZmodemDetectResult, ZmodemDetector};
 
         let mut fixture = BridgeFixture::new();
         let mut detector = ZmodemDetector::new();
@@ -1941,8 +1941,8 @@ mod tests {
 #[cfg(test)]
 mod notice_tests {
     use super::SessionEventBridgeQueue;
-    use nyaterm_transport::SessionEvent;
-    use nyaterm_transport::session_notice::SessionNotice;
+    use zzclawterm_transport::SessionEvent;
+    use zzclawterm_transport::session_notice::SessionNotice;
 
     #[test]
     fn notice_stays_ordered_between_outputs_and_moves_without_byte_accounting() {
@@ -1983,8 +1983,8 @@ mod notice_tests {
 #[cfg(test)]
 mod ssh_mode_tests {
     use super::SessionEventBridgeQueue;
-    use nyaterm_core::models::ssh_runtime::SshRuntimeMode;
-    use nyaterm_transport::SessionEvent;
+    use zzclawterm_core::models::ssh_runtime::SshRuntimeMode;
+    use zzclawterm_transport::SessionEvent;
 
     #[test]
     fn confirmation_survives_transfer_before_output_and_drains_without_output_budget() {

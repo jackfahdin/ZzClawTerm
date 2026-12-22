@@ -36,7 +36,7 @@ def write_json(path: Path, value: dict) -> None:
 
 class R2:
     def __init__(self):
-        self.bucket = os.environ.get("R2_BUCKET", "nyaterm")
+        self.bucket = os.environ.get("R2_BUCKET", "zzclawterm")
         self.endpoint = os.environ["R2_ENDPOINT"]
         if not re.fullmatch(r"https://[a-zA-Z0-9]+\.r2\.cloudflarestorage\.com", self.endpoint):
             raise ValueError("invalid R2 endpoint")
@@ -57,7 +57,7 @@ class R2:
         raise RuntimeError("R2 read failed; absence was not established")
 
     def put(self, key: str, path: Path, *, immutable: bool = False) -> None:
-        with tempfile.TemporaryDirectory(prefix="nyaterm-r2-") as directory:
+        with tempfile.TemporaryDirectory(prefix="zzclawterm-r2-") as directory:
             existing = Path(directory) / "object"
             if immutable and self.fetch(key, existing):
                 if artifact_catalog.sha256(existing) != artifact_catalog.sha256(path):

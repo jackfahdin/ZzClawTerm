@@ -1,6 +1,6 @@
 use crate::features::NyaTermApp;
 use gpui::{App, Context, WeakEntity, Window};
-use nyaterm_connections_gpui::panel::actions::{
+use zzclawterm_connections_gpui::panel::actions::{
     ConnectionMenuKind, ConnectionMenuProvider, ConnectionPanelAction as A, ConnectionPanelHandler,
 };
 use std::rc::Rc;

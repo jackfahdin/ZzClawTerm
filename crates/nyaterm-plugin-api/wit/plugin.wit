@@ -1,4 +1,4 @@
-package nyaterm:plugin@2.0.0;
+package zzclawterm:plugin@2.0.0;
 
 /// Requests and events use the versioned SDK host contract encoded as UTF-8 JSON.
 /// submit/poll/cancel never wait for network, filesystem or process completion.

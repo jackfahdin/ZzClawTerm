@@ -4,7 +4,7 @@ use crate::features::file_manager::pane::PaneId;
 use crate::features::file_manager::workspace::FileManagerWorkspace;
 use crate::features::test_support::app_with_visible_local_session;
 use gpui::{AppContext as _, Entity, MouseButton, TestAppContext, VisualTestContext, px};
-use nyaterm_core::test_support::TestTempDir;
+use zzclawterm_core::test_support::TestTempDir;
 
 fn fixture<'a>(
     cx: &'a mut TestAppContext,
@@ -17,7 +17,7 @@ fn fixture<'a>(
     cx.executor().allow_parking();
     let app = app_with_visible_local_session(cx, root.path(), "file-manager-focus");
     cx.update(|cx| {
-        nyaterm_ui::apply_component_theme(
+        zzclawterm_ui::apply_component_theme(
             crate::theme::theme_palette("dark"),
             gpui::font("Segoe UI"),
             px(14.),
@@ -30,14 +30,14 @@ fn fixture<'a>(
         width: 900.,
     });
     let (_, cx) =
-        cx.add_window_view(move |window, cx| nyaterm_ui::nya_root(fixture.clone(), window, cx));
+        cx.add_window_view(move |window, cx| zzclawterm_ui::nya_root(fixture.clone(), window, cx));
     draw_file_manager(cx);
     (app, workspace, cx)
 }
 
 #[gpui::test]
 fn mouse_path_selection_survives_a_late_workspace_focus_request(cx: &mut TestAppContext) {
-    let root = TestTempDir::new("nyaterm-path-pointer-focus");
+    let root = TestTempDir::new("zzclawterm-path-pointer-focus");
     let (_app, workspace, cx) = fixture(cx, &root);
     for (pane, edit_selector) in [
         (PaneId::Left, "fm-path-edit-left"),
@@ -94,7 +94,7 @@ fn mouse_path_selection_survives_a_late_workspace_focus_request(cx: &mut TestApp
 
 #[gpui::test]
 fn reactivating_workspace_restores_the_path_draft_and_selection(cx: &mut TestAppContext) {
-    let root = TestTempDir::new("nyaterm-path-restore-focus");
+    let root = TestTempDir::new("zzclawterm-path-restore-focus");
     let (_app, workspace, cx) = fixture(cx, &root);
     cx.update(|window, cx| {
         workspace.update(cx, |state, cx| {
@@ -126,7 +126,7 @@ fn reactivating_workspace_restores_the_path_draft_and_selection(cx: &mut TestApp
 
 #[gpui::test]
 fn workspace_focus_request_preserves_search_input_and_list_typing(cx: &mut TestAppContext) {
-    let root = TestTempDir::new("nyaterm-search-restore-focus");
+    let root = TestTempDir::new("zzclawterm-search-restore-focus");
     let (_app, workspace, cx) = fixture(cx, &root);
     cx.update(|window, cx| {
         workspace.update(cx, |state, cx| {
@@ -150,15 +150,15 @@ fn workspace_focus_request_preserves_search_input_and_list_typing(cx: &mut TestA
 #[gpui::test]
 fn delete_then_enter_confirms_the_selected_file_and_shift_tab_can_cancel(cx: &mut TestAppContext) {
     use gpui::{KeyDownEvent, KeyUpEvent, Keystroke};
-    use nyaterm_ui::NyaDialogWindowExt as _;
+    use zzclawterm_ui::NyaDialogWindowExt as _;
 
-    let root = TestTempDir::new("nyaterm-delete-default-action");
+    let root = TestTempDir::new("zzclawterm-delete-default-action");
     std::fs::create_dir_all(root.path()).unwrap();
     let file = root.join("selected.txt");
     std::fs::write(&file, b"fixture").unwrap();
     let (_app, workspace, cx) = fixture(cx, &root);
     cx.update(|_, cx| cx.set_reduce_motion(true));
-    let entries = nyaterm_files::file_browser::FileBrowserService::local()
+    let entries = zzclawterm_files::file_browser::FileBrowserService::local()
         .list_dir(root.path().to_string_lossy())
         .unwrap();
     let selected = entries

@@ -1,8 +1,8 @@
 use super::{apply_and_publish, destination, preview};
 use crate::test_support::{TestConfigDir, blocking_test_store};
-use nyaterm_core::sync_schema::selection::{CloudSyncCategory, CloudSyncSelection};
-use nyaterm_core::{CloudSyncError, CloudSyncSettings, LocalCloudSyncOptions, SavedConnection};
-use nyaterm_store::{StoreBlockingClient, StoreConfig, StoreDomain, StoreRuntime};
+use zzclawterm_core::sync_schema::selection::{CloudSyncCategory, CloudSyncSelection};
+use zzclawterm_core::{CloudSyncError, CloudSyncSettings, LocalCloudSyncOptions, SavedConnection};
+use zzclawterm_store::{StoreBlockingClient, StoreConfig, StoreDomain, StoreRuntime};
 use serde_json::json;
 use uuid::Uuid;
 
@@ -76,9 +76,9 @@ fn sync(
 
 #[test]
 fn selected_sync_round_trips_basic_and_secret_data_and_retains_disabled_local_edits() {
-    let remote = TestConfigDir::new("nyaterm-selected-remote");
-    let source_dir = TestConfigDir::new("nyaterm-selected-source");
-    let target_dir = TestConfigDir::new("nyaterm-selected-target");
+    let remote = TestConfigDir::new("zzclawterm-selected-remote");
+    let source_dir = TestConfigDir::new("zzclawterm-selected-source");
+    let target_dir = TestConfigDir::new("zzclawterm-selected-target");
     let (source, settings, options) = setup(&source_dir, &remote);
     let (target, mut target_settings, target_options) = setup(&target_dir, &remote);
     source.request_fn(StoreDomain::CloudSync, |store| {
@@ -144,8 +144,8 @@ fn selected_sync_round_trips_basic_and_secret_data_and_retains_disabled_local_ed
 
 #[test]
 fn all_categories_off_never_constructs_an_invalid_remote_adapter() {
-    let dir = TestConfigDir::new("nyaterm-selected-disabled");
-    let remote = TestConfigDir::new("nyaterm-selected-disabled-remote");
+    let dir = TestConfigDir::new("zzclawterm-selected-disabled");
+    let remote = TestConfigDir::new("zzclawterm-selected-disabled-remote");
     let (store, mut settings, options) = setup(&dir, &remote);
     settings.provider = "s3".into();
     for category in CloudSyncCategory::ALL {
@@ -159,8 +159,8 @@ fn all_categories_off_never_constructs_an_invalid_remote_adapter() {
 
 #[test]
 fn rotation_can_resume_after_restart_and_preserves_closed_categories() {
-    let remote = TestConfigDir::new("nyaterm-selected-rotation-remote");
-    let dir = TestConfigDir::new("nyaterm-selected-rotation");
+    let remote = TestConfigDir::new("zzclawterm-selected-rotation-remote");
+    let dir = TestConfigDir::new("zzclawterm-selected-rotation");
     let (runtime, store, mut settings, options) = setup_runtime(&dir, &remote);
     store
         .request_fn(StoreDomain::CloudSync, |store| {
@@ -257,7 +257,7 @@ fn rotation_can_resume_after_restart_and_preserves_closed_categories() {
                     &old_key,
                     "next-password",
                     &CloudSyncSelection::default(),
-                    nyaterm_core::sync_schema::keybindings::KeybindingPlatform::Linux,
+                    zzclawterm_core::sync_schema::keybindings::KeybindingPlatform::Linux,
                 )
             })
             .is_err()
@@ -301,9 +301,9 @@ fn rotation_can_resume_after_restart_and_preserves_closed_categories() {
 
 #[test]
 fn closed_category_reopens_with_conflict_instead_of_overwriting_remote_edit() {
-    let remote = TestConfigDir::new("nyaterm-selected-reopen-remote");
-    let a_dir = TestConfigDir::new("nyaterm-selected-reopen-a");
-    let b_dir = TestConfigDir::new("nyaterm-selected-reopen-b");
+    let remote = TestConfigDir::new("zzclawterm-selected-reopen-remote");
+    let a_dir = TestConfigDir::new("zzclawterm-selected-reopen-a");
+    let b_dir = TestConfigDir::new("zzclawterm-selected-reopen-b");
     let (a, settings, options) = setup(&a_dir, &remote);
     let (b, mut b_settings, b_options) = setup(&b_dir, &remote);
     a.request_fn(StoreDomain::CloudSync, |store| store.save_connection(&serde_json::from_value(json!({"id":"server", "name":"Initial", "type":"ssh", "host":"example.test", "port":22, "username":"root"}))?)).unwrap();
@@ -370,9 +370,9 @@ mod publication;
 
 #[test]
 fn browser_upgrade_requires_a_new_preview_and_never_exports_browser_passwords() {
-    let remote = TestConfigDir::new("nyaterm-browser-sync-remote");
-    let source_dir = TestConfigDir::new("nyaterm-browser-sync-source");
-    let target_dir = TestConfigDir::new("nyaterm-browser-sync-target");
+    let remote = TestConfigDir::new("zzclawterm-browser-sync-remote");
+    let source_dir = TestConfigDir::new("zzclawterm-browser-sync-source");
+    let target_dir = TestConfigDir::new("zzclawterm-browser-sync-target");
     let (source, settings, options) = setup(&source_dir, &remote);
     let (target, target_settings, target_options) = setup(&target_dir, &remote);
     sync(&source, &settings, &options);
@@ -444,10 +444,10 @@ fn browser_upgrade_requires_a_new_preview_and_never_exports_browser_passwords() 
 
 #[test]
 fn macro_selected_sync_preserves_opt_out_and_rejects_stale_preview_atomically() {
-    use nyaterm_core::terminal_macro::{MacroStep, TerminalMacro};
-    let remote = TestConfigDir::new("nyaterm-macro-selected-remote");
-    let a_dir = TestConfigDir::new("nyaterm-macro-selected-a");
-    let b_dir = TestConfigDir::new("nyaterm-macro-selected-b");
+    use zzclawterm_core::terminal_macro::{MacroStep, TerminalMacro};
+    let remote = TestConfigDir::new("zzclawterm-macro-selected-remote");
+    let a_dir = TestConfigDir::new("zzclawterm-macro-selected-a");
+    let b_dir = TestConfigDir::new("zzclawterm-macro-selected-b");
     let (a, settings, options) = setup(&a_dir, &remote);
     let (b, mut b_settings, b_options) = setup(&b_dir, &remote);
     assert!(settings.selection.enabled(CloudSyncCategory::Commands));
@@ -455,7 +455,7 @@ fn macro_selected_sync_preserves_opt_out_and_rejects_stale_preview_atomically() 
         let mut document = TerminalMacro::new("macro".into(), "Original".into());
         document.steps.push(
             MacroStep::SendText {
-                text_mode: nyaterm_core::terminal_macro::MacroTextMode::Template,
+                text_mode: zzclawterm_core::terminal_macro::MacroTextMode::Template,
                 text: "macro-fixture".into(),
                 enter: true,
             }
@@ -547,9 +547,9 @@ fn macro_selected_sync_preserves_opt_out_and_rejects_stale_preview_atomically() 
 
 #[test]
 fn macro_password_rotation_publishes_readable_history_to_the_new_destination() {
-    use nyaterm_core::terminal_macro::{MacroStep, TerminalMacro};
-    let remote = TestConfigDir::new("nyaterm-macro-rotation-remote");
-    let dir = TestConfigDir::new("nyaterm-macro-rotation-source");
+    use zzclawterm_core::terminal_macro::{MacroStep, TerminalMacro};
+    let remote = TestConfigDir::new("zzclawterm-macro-rotation-remote");
+    let dir = TestConfigDir::new("zzclawterm-macro-rotation-source");
     let (store, settings, options) = setup(&dir, &remote);
     store
         .request_fn(StoreDomain::Commands, |store| {
@@ -590,10 +590,10 @@ fn macro_password_rotation_publishes_readable_history_to_the_new_destination() {
 
 #[test]
 fn protocol4_macro_selected_sync_round_trip_is_not_blocked_as_legacy_writing() {
-    use nyaterm_core::terminal_macro::{MacroStep, TerminalMacro};
-    let remote = TestConfigDir::new("nyaterm-macro-protocol4-remote");
-    let a_dir = TestConfigDir::new("nyaterm-macro-protocol4-a");
-    let b_dir = TestConfigDir::new("nyaterm-macro-protocol4-b");
+    use zzclawterm_core::terminal_macro::{MacroStep, TerminalMacro};
+    let remote = TestConfigDir::new("zzclawterm-macro-protocol4-remote");
+    let a_dir = TestConfigDir::new("zzclawterm-macro-protocol4-a");
+    let b_dir = TestConfigDir::new("zzclawterm-macro-protocol4-b");
     let (a, mut settings, options) = setup(&a_dir, &remote);
     let (b, mut b_settings, b_options) = setup(&b_dir, &remote);
     // Users who opted into the current protocol before the version selector
@@ -616,7 +616,7 @@ fn protocol4_macro_selected_sync_round_trip_is_not_blocked_as_legacy_writing() {
         let mut document = TerminalMacro::new("macro".into(), "Original".into());
         document.steps.push(
             MacroStep::SendText {
-                text_mode: nyaterm_core::terminal_macro::MacroTextMode::Template,
+                text_mode: zzclawterm_core::terminal_macro::MacroTextMode::Template,
                 text: "protocol4-fixture".into(),
                 enter: true,
             }

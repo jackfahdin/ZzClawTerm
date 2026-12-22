@@ -3,7 +3,7 @@ mod group;
 use rust_i18n::t;
 
 use gpui::{Context, FontWeight, div, prelude::*, px, rgb};
-use nyaterm_core::truncate_preview;
+use zzclawterm_core::truncate_preview;
 
 use crate::features::NyaTermApp;
 use crate::theme::ThemePalette;
@@ -51,7 +51,7 @@ impl NyaTermApp {
                 .overflow_hidden();
             for (index, entry) in entries.into_iter().enumerate() {
                 if entry.auth_source
-                    == nyaterm_core::models::credentials::CredentialAuthSource::AccountGroup
+                    == zzclawterm_core::models::credentials::CredentialAuthSource::AccountGroup
                 {
                     let row = self.security_credential_group_row(&entry, palette, cx);
                     rows = rows.child(security_sortable_row(
@@ -125,7 +125,7 @@ impl NyaTermApp {
                                                 )
                                                 .child(
                                                     div()
-                                                        .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                                                        .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                                                         .text_color(if entry.enabled {
                                                             rgb(palette.success)
                                                         } else {
@@ -146,14 +146,14 @@ impl NyaTermApp {
                                                 .child(
                                                     div()
                                                         .min_w_0()
-                                                        .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                                                        .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                                                         .text_color(rgb(palette.text_dimmed))
                                                         .overflow_hidden()
                                                         .child(truncate_preview(&metadata.username, 28)),
                                                 )
                                                 .when(!metadata.username.is_empty(), |this| {
                                                     this.child(
-                                                        nyaterm_ui::NyaIconButton::new(
+                                                        zzclawterm_ui::NyaIconButton::new(
                                                             format!(
                                                                 "security-cred-user-copy-{id}"
                                                             ),
@@ -174,7 +174,7 @@ impl NyaTermApp {
                                                     )
                                                 }),
                                         )
-                                        .when(entry.auth_source == nyaterm_core::models::credentials::CredentialAuthSource::Account, |this| {
+                                        .when(entry.auth_source == zzclawterm_core::models::credentials::CredentialAuthSource::Account, |this| {
                                             let account = self.security.passwords().iter().find(|account| Some(&account.id) == entry.account_id.as_ref());
                                             let label = match account {
                                                 Some(account) => format!("{}: {}{}", t!("credentialManager.linkedAccount"), account.name,
@@ -195,13 +195,13 @@ impl NyaTermApp {
                                                             .font_family(
                                                                 crate::features::shell::gpui_code_font_family(),
                                                             )
-                                                            .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                                                            .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                                                             .text_color(rgb(palette.text_muted))
                                                             .child(truncate_preview(&secret, 28)),
                                                     )
                                                     .when(!secret.is_empty(), |this| {
                                                         this.child(
-                                                            nyaterm_ui::NyaIconButton::new(
+                                                            zzclawterm_ui::NyaIconButton::new(
                                                                 format!(
                                                                     "security-cred-pass-copy-{id}"
                                                                 ),
@@ -234,7 +234,7 @@ impl NyaTermApp {
                                 .items_center()
                                 .gap_1()
                                 .child(
-                                    nyaterm_ui::NyaIconButton::new(
+                                    zzclawterm_ui::NyaIconButton::new(
                                         format!("security-cred-show-{id}"),
                                         if is_revealed {
                                             "icons/eye-off.svg"
@@ -258,7 +258,7 @@ impl NyaTermApp {
                                     )),
                                 )
                                 .child(
-                                    nyaterm_ui::NyaIconButton::new(
+                                    zzclawterm_ui::NyaIconButton::new(
                                         format!("security-cred-edit-{id}"),
                                         "icons/edit.svg",
                                     )
@@ -274,7 +274,7 @@ impl NyaTermApp {
                                     )),
                                 )
                                 .child(
-                                    nyaterm_ui::NyaIconButton::new(
+                                    zzclawterm_ui::NyaIconButton::new(
                                         format!("security-cred-del-{id}"),
                                         "icons/delete.svg",
                                     )

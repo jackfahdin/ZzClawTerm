@@ -65,9 +65,9 @@ pub(in crate::features) fn ai_history_date_group(updated_at: &str) -> AiHistoryD
 }
 
 pub(in crate::features) fn group_ai_sessions_by_date(
-    sessions: &[nyaterm_core::AiSession],
-) -> [(AiHistoryDateGroup, Vec<nyaterm_core::AiSession>); 4] {
-    let mut groups: [(AiHistoryDateGroup, Vec<nyaterm_core::AiSession>); 4] = [
+    sessions: &[zzclawterm_core::AiSession],
+) -> [(AiHistoryDateGroup, Vec<zzclawterm_core::AiSession>); 4] {
+    let mut groups: [(AiHistoryDateGroup, Vec<zzclawterm_core::AiSession>); 4] = [
         (AiHistoryDateGroup::Today, Vec::new()),
         (AiHistoryDateGroup::Yesterday, Vec::new()),
         (AiHistoryDateGroup::Last7Days, Vec::new()),

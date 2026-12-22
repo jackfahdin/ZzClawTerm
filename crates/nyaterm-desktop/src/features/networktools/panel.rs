@@ -9,9 +9,9 @@ use gpui::{
     AnyElement, App, ClickEvent, Context, IntoElement, StatefulInteractiveElement, Window, div,
     prelude::*, px, rgb,
 };
-use nyaterm_core::assets::{AssetDisplayLabels, format_bytes as core_format_bytes};
-use nyaterm_transport::networktools::{NetworkToolKind, TransferDirection, TransferSnapshot};
-use nyaterm_ui::{NyaButton, NyaScrollable, NyaSwitch, NyaTooltip};
+use zzclawterm_core::assets::{AssetDisplayLabels, format_bytes as core_format_bytes};
+use zzclawterm_transport::networktools::{NetworkToolKind, TransferDirection, TransferSnapshot};
+use zzclawterm_ui::{NyaButton, NyaScrollable, NyaSwitch, NyaTooltip};
 use rust_i18n::t;
 
 use crate::features::NyaTermApp;
@@ -113,7 +113,7 @@ impl NyaTermApp {
                                     .child(
                                         div()
                                             .truncate()
-                                            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                             .text_color(rgb(subtitle_color))
                                             .child(subtitle),
                                     ),
@@ -148,7 +148,7 @@ impl NyaTermApp {
                         this.child(
                             div()
                                 .pl(px(LEADING_SLOT_WIDTH + 8.))
-                                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                 .text_color(rgb(palette.danger))
                                 .child(message),
                         )
@@ -260,7 +260,7 @@ fn section_label(label: String, palette: ThemePalette) -> AnyElement {
         .pt_1()
         .pb(px(2.))
         .truncate()
-        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
         .text_color(rgb(palette.text_muted))
         .child(label)
         .into_any_element()
@@ -308,7 +308,7 @@ fn tool_row(
                 .child(
                     div()
                         .truncate()
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .text_color(rgb(palette.text_muted))
                         .child(description),
                 ),
@@ -346,7 +346,7 @@ fn transfers_view(transfers: &[TransferSnapshot], palette: ThemePalette) -> AnyE
                 .flex()
                 .items_center()
                 .gap_2()
-                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .child(div().flex_none().child(marker))
                 .child(
                     div()

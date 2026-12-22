@@ -32,7 +32,7 @@ tools_hash="${tools_hash%% *}"
 runtime="${NYATERM_OPENGL_RUNTIME:-$work/opengl-env-$runtime_hash}"
 elf_tools="$tools/elf-$tools_hash"
 patchelf_bin="${NYATERM_PATCHELF:-$elf_tools/bin/patchelf}"
-stamp="$runtime/.nyaterm-lock.sha256"
+stamp="$runtime/.zzclawterm-lock.sha256"
 runtime_ready=false
 if [[ -d "$runtime/conda-meta" && -f "$stamp" && "$(<"$stamp")" == "$runtime_hash" ]]; then
   runtime_ready=true
@@ -79,9 +79,9 @@ fi
 python3 scripts/compat/linux-focal/prepare_opengl.py "$runtime" "$work/opengl"
 lib="$work/opengl/lib"
 # Keep the unmodified vendor dispatch library separate from our EGL adapter.
-cp -L "$runtime/lib/libEGL.so.1" "$lib/libEGL_nyaterm.so.1"
-"$patchelf_bin" --set-soname libEGL_nyaterm.so.1 "$lib/libEGL_nyaterm.so.1"
+cp -L "$runtime/lib/libEGL.so.1" "$lib/libEGL_zzclawterm.so.1"
+"$patchelf_bin" --set-soname libEGL_zzclawterm.so.1 "$lib/libEGL_zzclawterm.so.1"
 rm -f "$lib/libEGL.so.1"
 cc -shared -fPIC -O2 -Wall -Wextra -Werror scripts/compat/linux-focal/egl_desktop.c \
-  -Wl,--no-as-needed "$lib/libEGL_nyaterm.so.1" -Wl,--as-needed -ldl -lpthread \
+  -Wl,--no-as-needed "$lib/libEGL_zzclawterm.so.1" -Wl,--as-needed -ldl -lpthread \
   '-Wl,-rpath,$ORIGIN' -o "$lib/libEGL.so.1"

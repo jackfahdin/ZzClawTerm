@@ -1,5 +1,5 @@
 [package]
-name = "nyaterm-app"
+name = "zzclawterm-app"
 version.workspace = true
 edition.workspace = true
 authors.workspace = true
@@ -13,11 +13,11 @@ gpui.workspace = true
 gpui-kit.workspace = true
 gpui_platform.workspace = true
 mio.workspace = true
-nyaterm-core.workspace = true
-nyaterm-desktop.workspace = true
-nyaterm-store.workspace = true
-nyaterm-transport.workspace = true
-nyaterm-ui.workspace = true
+zzclawterm-core.workspace = true
+zzclawterm-desktop.workspace = true
+zzclawterm-store.workspace = true
+zzclawterm-transport.workspace = true
+zzclawterm-ui.workspace = true
 rust-embed.workspace = true
 serde_json.workspace = true
 
@@ -29,15 +29,15 @@ uuid.workspace = true
 
 [dev-dependencies]
 log.workspace = true
-nyaterm-core = { workspace = true, features = ["test-support"] }
+zzclawterm-core = { workspace = true, features = ["test-support"] }
 usvg.workspace = true
 
 [lib]
-name = "nyaterm_app"
+name = "zzclawterm_app"
 path = "src/lib.rs"
 
 [[bin]]
-name = "nyaterm"
+name = "zzclawterm"
 path = "src/main.rs"
 
 [[test]]

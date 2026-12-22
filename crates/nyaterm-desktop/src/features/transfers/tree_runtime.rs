@@ -5,8 +5,8 @@ use crate::models::{
     TransferJobResult, TransferJobState, TransferJobStatus,
 };
 use gpui::{Context, KeyDownEvent, Window};
-use nyaterm_files::file_browser::{FileBrowserBackendKind, file_browser_join};
-use nyaterm_files::sftp::{RemoteFilePath, SftpFileEntry};
+use zzclawterm_files::file_browser::{FileBrowserBackendKind, file_browser_join};
+use zzclawterm_files::sftp::{RemoteFilePath, SftpFileEntry};
 use std::sync::Arc;
 
 impl NyaTermApp {
@@ -15,7 +15,7 @@ impl NyaTermApp {
         cx: &mut Context<Self>,
     ) {
         if self.settings.summary().ui_file_explorer_view_mode
-            != nyaterm_core::TransferBrowserViewMode::Tree
+            != zzclawterm_core::TransferBrowserViewMode::Tree
         {
             return;
         }
@@ -87,7 +87,7 @@ impl NyaTermApp {
         }
         if matches!(
             service,
-            nyaterm_files::file_browser::FileBrowserService::Remote(_)
+            zzclawterm_files::file_browser::FileBrowserService::Remote(_)
         ) {
             self.start_progressive_transfer_listing(id, path, service, cx);
             self.request_missing_expanded_tree_listings(cx);
@@ -141,7 +141,7 @@ impl NyaTermApp {
         cx: &mut Context<Self>,
     ) {
         if self.settings.summary().ui_file_explorer_view_mode
-            != nyaterm_core::TransferBrowserViewMode::Tree
+            != zzclawterm_core::TransferBrowserViewMode::Tree
         {
             return;
         }
@@ -377,7 +377,7 @@ impl NyaTermApp {
             } => {
                 self.transfer
                     .invalidate_tree_path(session, &RemoteFilePath::new(old_path), true);
-                let parent = nyaterm_files::file_browser::file_browser_parent(backend, new_path);
+                let parent = zzclawterm_files::file_browser::file_browser_parent(backend, new_path);
                 self.transfer
                     .invalidate_tree_path(session, &RemoteFilePath::new(parent), false);
                 seed(self, parent_path, entries);

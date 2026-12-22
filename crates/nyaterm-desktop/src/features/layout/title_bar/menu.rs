@@ -3,9 +3,9 @@ use rust_i18n::t;
 use std::borrow::Cow;
 
 use gpui::{App, Context};
-use nyaterm_core::models::workspace_layout::BaseLayoutMode;
-use nyaterm_core::packaging;
-use nyaterm_ui::{NyaAppMenuBar, NyaDialogWindowExt as _, NyaMenuItem};
+use zzclawterm_core::models::workspace_layout::BaseLayoutMode;
+use zzclawterm_core::packaging;
+use zzclawterm_ui::{NyaAppMenuBar, NyaDialogWindowExt as _, NyaMenuItem};
 
 use super::definition::{TitleMenuCommand, TitleMenuDefinition, TitleMenuKind};
 use crate::features::NyaTermApp;
@@ -176,7 +176,7 @@ impl NyaTermApp {
             TitleMenuCommand::About => self.open_about(window, cx),
             TitleMenuCommand::SetTheme(theme) => self.update_appearance_theme(theme, cx),
             TitleMenuCommand::FollowSystemTheme => {
-                self.update_theme_mode(nyaterm_core::themes::appearance::ThemeMode::System, cx)
+                self.update_theme_mode(zzclawterm_core::themes::appearance::ThemeMode::System, cx)
             }
             TitleMenuCommand::SetTerminalTheme(theme) => {
                 self.set_terminal_theme(theme.as_deref(), cx)
@@ -245,7 +245,7 @@ impl NyaTermApp {
     }
     pub(crate) fn set_workspace_identity(
         &mut self,
-        workspace_id: nyaterm_core::WorkspaceId,
+        workspace_id: zzclawterm_core::WorkspaceId,
         revision: u64,
     ) {
         self.workspace_id = workspace_id;
@@ -505,7 +505,7 @@ impl NyaTermApp {
     fn title_theme_menu_items(&self, _cx: &App) -> Vec<TitleMenuDefinition> {
         let current = self.settings.summary().theme.as_str();
         let system = self.settings.summary().theme_mode
-            == nyaterm_core::themes::appearance::ThemeMode::System;
+            == zzclawterm_core::themes::appearance::ThemeMode::System;
         let mut items = vec![
             TitleMenuDefinition::action(t!("settings.themeModeSystem"))
                 .checked(system)
@@ -762,8 +762,8 @@ mod tests {
     use std::path::PathBuf;
 
     use gpui::{AppContext as _, TestAppContext};
-    use nyaterm_core::{AppRuntime, NativeUpdateInfo, RuntimeMode, uuid};
-    use nyaterm_ui::NyaMenuItem;
+    use zzclawterm_core::{AppRuntime, NativeUpdateInfo, RuntimeMode, uuid};
+    use zzclawterm_ui::NyaMenuItem;
 
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
     use crate::features::NyaTermApp;
@@ -845,7 +845,7 @@ mod tests {
             // Load the custom binding through the same settings path as the UI.
             let saved = app
                 .store_blocking_client()
-                .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+                .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                     store.save_keybindings(&std::collections::HashMap::from([(
                         "view.zoomIn".into(),
                         "Ctrl+Alt+U".into(),
@@ -895,7 +895,7 @@ mod tests {
             settings.interaction_terminal_zoom_enabled = true;
             let saved = app
                 .store_blocking_client()
-                .request_fn(nyaterm_store::StoreDomain::Settings, move |store| {
+                .request_fn(zzclawterm_store::StoreDomain::Settings, move |store| {
                     store.save_appearance_settings(&settings)
                 })
                 .unwrap();
@@ -939,7 +939,7 @@ mod tests {
             assert_eq!(app.settings.summary().terminal_font_size, 18);
             let saved = app
                 .store_blocking_client()
-                .request_fn(nyaterm_store::StoreDomain::Settings, |store| {
+                .request_fn(zzclawterm_store::StoreDomain::Settings, |store| {
                     store.load_app_settings_summary()
                 })
                 .unwrap();
@@ -1088,7 +1088,7 @@ mod tests {
         // Windows' ~15ms clock granularity lets a nanosecond timestamp repeat,
         // which would share one config dir and so one settings database.
         std::env::temp_dir().join(format!(
-            "nyaterm-title-menu-{}-{}",
+            "zzclawterm-title-menu-{}-{}",
             std::process::id(),
             uuid()
         ))
@@ -1160,14 +1160,14 @@ mod tests {
         let item = match item {
             Some(item) => {
                 assert!(
-                    !nyaterm_core::packaging::updates_managed_externally(),
+                    !zzclawterm_core::packaging::updates_managed_externally(),
                     "externally managed builds must not offer an in-app update entry"
                 );
                 item
             }
             None => {
                 assert!(
-                    nyaterm_core::packaging::updates_managed_externally(),
+                    zzclawterm_core::packaging::updates_managed_externally(),
                     "the in-app update entry is missing from an application-managed build"
                 );
                 return;

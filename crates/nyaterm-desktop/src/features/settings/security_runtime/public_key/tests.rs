@@ -3,9 +3,9 @@ use gpui::{
     AppContext as _, ClipboardItem, Context, Entity, IntoElement, Render, TestAppContext,
     VisualTestContext, Window, div,
 };
-use nyaterm_core::test_support::TestTempDir;
-use nyaterm_transport::ssh_keys::PublicKeyCopyError;
-use nyaterm_ui::{NyaDialogWindowExt as _, nya_root};
+use zzclawterm_core::test_support::TestTempDir;
+use zzclawterm_transport::ssh_keys::PublicKeyCopyError;
+use zzclawterm_ui::{NyaDialogWindowExt as _, nya_root};
 
 struct Workspace;
 impl Render for Workspace {
@@ -33,7 +33,7 @@ fn hosted<'a>(
 
 #[gpui::test]
 fn pkcs8_copy_prompt_is_masked_retries_and_copies_only_after_success(cx: &mut TestAppContext) {
-    let root = TestTempDir::new("nyaterm-pkcs8-copy-prompt");
+    let root = TestTempDir::new("zzclawterm-pkcs8-copy-prompt");
     let (app, cx) = hosted(cx, &root);
     let request = cx.update(|window, cx| {
         app.update(cx, |app, cx| {
@@ -91,7 +91,7 @@ fn pkcs8_copy_prompt_is_masked_retries_and_copies_only_after_success(cx: &mut Te
 
 #[gpui::test]
 fn cancelled_locked_or_superseded_copy_cannot_change_clipboard(cx: &mut TestAppContext) {
-    let root = TestTempDir::new("nyaterm-pkcs8-copy-cancel");
+    let root = TestTempDir::new("zzclawterm-pkcs8-copy-cancel");
     let (app, cx) = hosted(cx, &root);
     let request = cx.update(|window, cx| {
         app.update(cx, |app, cx| {

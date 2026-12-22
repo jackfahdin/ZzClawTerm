@@ -2,8 +2,8 @@
 
 use super::frame_events::TerminalFrameSearchEvent;
 use super::frame_worker::TerminalFrameSession;
-use nyaterm_terminal::search::TerminalBufferMatch;
-use nyaterm_terminal::{
+use zzclawterm_terminal::search::TerminalBufferMatch;
+use zzclawterm_terminal::{
     TerminalGridOccurrence, TerminalSearchDirection, TerminalSearchQuery, TerminalSearchRangeMode,
     terminal_cell_count,
 };
@@ -15,7 +15,7 @@ use std::time::Instant;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct TerminalFrameSearchKey {
-    pub scope: Option<nyaterm_terminal::search::TerminalSearchSelection>,
+    pub scope: Option<zzclawterm_terminal::search::TerminalSearchSelection>,
     pub query: String,
     pub case_sensitive: bool,
     pub regex: bool,
@@ -46,7 +46,7 @@ pub struct TerminalFrameSearchResult {
     pub occurrences: Arc<[Range<usize>]>,
     pub truncated: bool,
     /// Only matches entirely before this boundary survive later live-screen edits.
-    history: Option<(nyaterm_terminal::TerminalHistoryState, usize)>,
+    history: Option<(zzclawterm_terminal::TerminalHistoryState, usize)>,
     pub partial: bool,
     pub viewport_highlights: Option<Arc<[TerminalBufferMatch]>>,
     pub position_fingerprint: u64,
@@ -77,7 +77,7 @@ impl TerminalFrameSearchResult {
 
     pub fn retain_stable_history(
         &mut self,
-        history: nyaterm_terminal::TerminalHistoryState,
+        history: zzclawterm_terminal::TerminalHistoryState,
         revision: u64,
     ) -> bool {
         if self.revision == revision {
@@ -189,8 +189,8 @@ pub(super) struct FindSearchJob {
     pub(super) key: TerminalFrameSearchKey,
     pub(super) query: TerminalSearchQuery,
     pub(super) revision: u64,
-    initial_history: nyaterm_terminal::TerminalHistoryState,
-    first_line: nyaterm_terminal::TerminalLineId,
+    initial_history: zzclawterm_terminal::TerminalHistoryState,
+    first_line: zzclawterm_terminal::TerminalLineId,
     anchor: usize,
     wrapped: bool,
     mutable_start: usize,
@@ -272,7 +272,7 @@ impl FindSearchJob {
     pub(super) fn process_chunk(
         &mut self,
         session: &TerminalFrameSession,
-    ) -> Result<bool, nyaterm_terminal::TerminalSearchError> {
+    ) -> Result<bool, zzclawterm_terminal::TerminalSearchError> {
         // Accumulate immutable logical lines in their original coordinates. The live
         // tail (including a soft wrap into history) is matched once at publication.
         let evicted = self.evicted_rows(session).unwrap_or_default();
@@ -459,7 +459,7 @@ impl SelectedOccurrenceSearchJob {
     pub(super) fn process_chunk(
         &mut self,
         session: &TerminalFrameSession,
-    ) -> Result<bool, nyaterm_terminal::TerminalSearchError> {
+    ) -> Result<bool, zzclawterm_terminal::TerminalSearchError> {
         if self.next_absolute_row >= self.total_rows || self.matches.len() >= self.key.limit {
             return Ok(true);
         }

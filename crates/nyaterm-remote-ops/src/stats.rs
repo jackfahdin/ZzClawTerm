@@ -1,7 +1,7 @@
 use crate::host::HostTarget;
-use nyaterm_core::SecretString;
-use nyaterm_transport::ssh_execution::ensure_remote_command_success;
-use nyaterm_transport::{SshMultiplexHandle, SshSessionConfig};
+use zzclawterm_core::SecretString;
+use zzclawterm_transport::ssh_execution::ensure_remote_command_success;
+use zzclawterm_transport::{SshMultiplexHandle, SshSessionConfig};
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
@@ -172,7 +172,7 @@ impl RemoteStatsOptions {
     fn ssh_request(self) -> (&'static str, String) {
         // Only an internal boolean becomes a shell argument. No remote/user text.
         let script = format!(
-            "exec {SYSINFO_SCRIPT} nyaterm-stats {}",
+            "exec {SYSINFO_SCRIPT} zzclawterm-stats {}",
             u8::from(self.collect_logged_in_users)
         );
         ("sh -s", script)
@@ -1464,7 +1464,7 @@ printf "%s\n" "$os"
             ("rpi-no-release", false, None, true, None, "Raspberry Pi OS"),
         ] {
             let dir = tempfile::Builder::new()
-                .prefix("nyaterm os probe ")
+                .prefix("zzclawterm os probe ")
                 .tempdir()
                 .unwrap();
             let root = dir.path();
@@ -1687,7 +1687,7 @@ printf "%s\n" "$os"
             ),
         ] {
             let dir = tempfile::Builder::new()
-                .prefix("nyaterm nas probe ")
+                .prefix("zzclawterm nas probe ")
                 .tempdir()
                 .unwrap();
             let root = dir.path();
@@ -1714,7 +1714,7 @@ printf "%s\n" "$os"
         }
 
         let dir = tempfile::Builder::new()
-            .prefix("nyaterm ubuntu probe ")
+            .prefix("zzclawterm ubuntu probe ")
             .tempdir()
             .unwrap();
         let root = dir.path();
@@ -1729,7 +1729,7 @@ printf "%s\n" "$os"
         // generates that marker from os-release at boot. A fresh boot must still
         // identify ZimaOS before the marker exists.
         let dir = tempfile::Builder::new()
-            .prefix("nyaterm zimaos live probe ")
+            .prefix("zzclawterm zimaos live probe ")
             .tempdir()
             .unwrap();
         let root = dir.path();
@@ -1963,7 +1963,7 @@ printf "%s\n" "$os"
             ),
         ] {
             let dir = tempfile::Builder::new()
-                .prefix("nyaterm more nas probe ")
+                .prefix("zzclawterm more nas probe ")
                 .tempdir()
                 .unwrap();
             let root = dir.path();

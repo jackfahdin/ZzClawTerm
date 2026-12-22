@@ -4,8 +4,8 @@ use gpui::{
     AnyElement, Context, FontWeight, IntoElement, MouseButton, MouseDownEvent, MouseMoveEvent,
     ParentElement as _, SharedString, Styled as _, div, prelude::*, px, rgb, rgba,
 };
-use nyaterm_core::truncate_preview;
-use nyaterm_ui::{NyaNumberInputOptions, NyaScrollable as _, NyaSelectableText};
+use zzclawterm_core::truncate_preview;
+use zzclawterm_ui::{NyaNumberInputOptions, NyaScrollable as _, NyaSelectableText};
 
 use crate::features::{NyaTermApp, text_inputs::TextInputSetup};
 use crate::widgets::small_button;
@@ -520,7 +520,7 @@ impl NyaTermApp {
             .when(command_draft.trim().is_empty(), |this| {
                 this.child(
                     div()
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .text_color(rgb(palette.danger))
                         .child(t!("tabCtx.commandRequired")),
                 )
@@ -537,7 +537,7 @@ mod tests {
         AppContext as _, Entity, Modifiers, MouseButton, TestAppContext, VisualTestContext, px,
         size,
     };
-    use nyaterm_remote_desktop::RdpSessionConfig;
+    use zzclawterm_remote_desktop::RdpSessionConfig;
 
     use crate::features::NyaTermApp;
     use crate::features::test_support::app_with_visible_local_session;
@@ -589,7 +589,7 @@ mod tests {
     ) -> &mut VisualTestContext {
         let window = cx.open_window(
             size(px(window_width), px(window_height)),
-            move |window, cx| nyaterm_ui::nya_root(app, window, cx),
+            move |window, cx| zzclawterm_ui::nya_root(app, window, cx),
         );
         let _ = window.root(cx).expect("test window root");
         VisualTestContext::from_window(*std::ops::Deref::deref(&window), cx).into_mut()
@@ -628,7 +628,7 @@ mod tests {
 
     #[test]
     fn session_info_dialog_stays_inside_the_viewport_when_dragged_far() {
-        let root = TestConfigDir::new("nyaterm-session-info-drag-bounds");
+        let root = TestConfigDir::new("zzclawterm-session-info-drag-bounds");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = TestAppCleanup::new(&cx);
         let app = rdp_session_app(&mut cx, root.path());
@@ -687,7 +687,7 @@ mod tests {
 
     #[test]
     fn session_info_dialog_fits_its_content_and_drags_from_the_header() {
-        let root = TestConfigDir::new("nyaterm-session-info-layout");
+        let root = TestConfigDir::new("zzclawterm-session-info-layout");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = TestAppCleanup::new(&cx);
         let app = rdp_session_app(&mut cx, root.path());
@@ -780,7 +780,7 @@ mod tests {
 
     #[test]
     fn wide_session_info_uses_two_columns_and_fits_the_report() {
-        let root = TestConfigDir::new("nyaterm-session-info-wide");
+        let root = TestConfigDir::new("zzclawterm-session-info-wide");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = TestAppCleanup::new(&cx);
         let app = rdp_session_app(&mut cx, root.path());
@@ -805,7 +805,7 @@ mod tests {
 
     #[test]
     fn short_session_info_stays_content_sized() {
-        let root = TestConfigDir::new("nyaterm-session-info-short");
+        let root = TestConfigDir::new("zzclawterm-session-info-short");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "terminal");
@@ -829,7 +829,7 @@ mod tests {
 
     #[test]
     fn session_info_values_can_be_selected_and_copied() {
-        let root = TestConfigDir::new("nyaterm-session-info-selection");
+        let root = TestConfigDir::new("zzclawterm-session-info-selection");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = TestAppCleanup::new(&cx);
         let app = rdp_session_app(&mut cx, root.path());
@@ -870,7 +870,7 @@ mod tests {
 
     #[test]
     fn session_info_fits_a_narrow_viewport_and_reclamps_after_resize() {
-        let root = TestConfigDir::new("nyaterm-session-info-narrow-resize");
+        let root = TestConfigDir::new("zzclawterm-session-info-narrow-resize");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = rdp_session_app(&mut cx, root.path());

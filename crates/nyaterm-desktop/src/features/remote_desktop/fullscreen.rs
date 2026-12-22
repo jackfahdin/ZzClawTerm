@@ -21,8 +21,8 @@ use gpui::{
     App, AppContext, Context, Entity, FocusHandle, IntoElement, Render, Styled, Subscription,
     WeakEntity, Window, div, prelude::*, rgb,
 };
-use nyaterm_ui::child_window::shell::{CHILD_WINDOW_KEY_CONTEXT, ChildWindowCloseHandler};
-use nyaterm_ui::{NyaWindowHandle, nya_root};
+use zzclawterm_ui::child_window::shell::{CHILD_WINDOW_KEY_CONTEXT, ChildWindowCloseHandler};
+use zzclawterm_ui::{NyaWindowHandle, nya_root};
 
 mod toolbar;
 
@@ -428,7 +428,7 @@ fn open_fullscreen_window_now(app: Entity<NyaTermApp>, session_id: String, cx: &
     let options = gpui::WindowOptions {
         native_child_surfaces: cfg!(target_os = "windows"),
         app_id: Some(
-            nyaterm_core::app_identity::AppFlavor::current()
+            zzclawterm_core::app_identity::AppFlavor::current()
                 .desktop_id()
                 .to_string(),
         ),
@@ -447,7 +447,7 @@ fn open_fullscreen_window_now(app: Entity<NyaTermApp>, session_id: String, cx: &
     let result: anyhow::Result<NyaWindowHandle> =
         cx.open_window_sync(options, move |window, cx| {
             if let Some(parent) = parent {
-                nyaterm_ui::sizing::inherit_window_metrics(parent.into(), window, cx);
+                zzclawterm_ui::sizing::inherit_window_metrics(parent.into(), window, cx);
             }
             window.on_window_should_close(cx, move |window, cx| {
                 if let Some(app) = window_app.upgrade() {

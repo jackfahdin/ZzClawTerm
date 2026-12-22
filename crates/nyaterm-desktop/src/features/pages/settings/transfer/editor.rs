@@ -3,7 +3,7 @@ use crate::features::pages::settings::settings_preference_rows;
 use rust_i18n::t;
 
 use gpui::{Context, IntoElement, SharedString, prelude::*};
-use nyaterm_ui::NyaSelectOption;
+use zzclawterm_ui::NyaSelectOption;
 
 use crate::features::pages::settings::panel::SettingsPanel;
 
@@ -101,7 +101,7 @@ impl SettingsPanel {
                         settings_input_action_control(
                             260.,
                             default_editor_input,
-                            nyaterm_ui::NyaButton::new(
+                            zzclawterm_ui::NyaButton::new(
                                 "settings-transfer-editor-browse",
                                 t!("settings.browse"),
                             )

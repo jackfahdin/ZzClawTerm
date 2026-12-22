@@ -1,7 +1,7 @@
 use crate::models::ConnectionEditorPasswordSource;
 use crate::models::ConnectionEditorState;
 use crate::models::ConnectionKindTab;
-use nyaterm_core::ConnectionAuth;
+use zzclawterm_core::ConnectionAuth;
 
 pub(super) fn build(editor: &ConnectionEditorState) -> Option<ConnectionAuth> {
     match editor.kind {
@@ -81,9 +81,9 @@ pub(super) fn build(editor: &ConnectionEditorState) -> Option<ConnectionAuth> {
                     if (mode == "password" || retain_ssh_credentials)
                         && editor.password_source == ConnectionEditorPasswordSource::Saved
                     {
-                        nyaterm_core::models::credentials::ConnectionPasswordSource::Account
+                        zzclawterm_core::models::credentials::ConnectionPasswordSource::Account
                     } else {
-                        nyaterm_core::models::credentials::ConnectionPasswordSource::Connection
+                        zzclawterm_core::models::credentials::ConnectionPasswordSource::Connection
                     },
                 ),
                 password_id: (mode == "password" || retain_ssh_credentials)
@@ -101,8 +101,8 @@ pub(super) fn build(editor: &ConnectionEditorState) -> Option<ConnectionAuth> {
                     .as_ref()
                     .is_some_and(|id| !id.trim().is_empty())
                     && editor.username_source
-                        == nyaterm_core::ConnectionUsernameSource::Connection)
-                    .then_some(nyaterm_core::ConnectionUsernameSource::Connection),
+                        == zzclawterm_core::ConnectionUsernameSource::Connection)
+                    .then_some(zzclawterm_core::ConnectionUsernameSource::Connection),
                 password,
                 key_id: (mode == "key" || retain_ssh_credentials)
                     .then(|| {

@@ -1,9 +1,9 @@
 use rust_i18n::t;
 
 use gpui::{Context, KeyDownEvent, PathPromptOptions, SharedString, Window};
-use nyaterm_core::KeywordHighlightRule;
-use nyaterm_core::regex_engine::RegexEnginePolicy;
-use nyaterm_store::StoreDomain;
+use zzclawterm_core::KeywordHighlightRule;
+use zzclawterm_core::regex_engine::RegexEnginePolicy;
+use zzclawterm_store::StoreDomain;
 
 use crate::features::{NyaTermApp, runtime_jobs::await_blocking_job, text_inputs::TextInputSetup};
 use crate::models::{KeywordHighlightEditorField, KeywordHighlightPathPromptResult};
@@ -58,7 +58,7 @@ impl NyaTermApp {
         let submitted = config.clone();
         self.submit_store_request(
             0,
-            nyaterm_store::store_mutation(StoreDomain::Settings, move |store| {
+            zzclawterm_store::store_mutation(StoreDomain::Settings, move |store| {
                 store.save_keyword_highlights(&config)
             }),
             move |this, event, cx| {

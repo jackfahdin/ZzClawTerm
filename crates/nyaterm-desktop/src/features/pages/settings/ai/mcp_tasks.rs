@@ -1,7 +1,7 @@
 use crate::features::pages::settings::panel::SettingsPanel;
 use gpui::{Context, IntoElement, div, prelude::*, px, rgb};
-use nyaterm_mcp_protocol::{TerminalJobStatus, TerminalProcessState};
-use nyaterm_ui::{NyaButton, NyaButtonVariant, NyaScrollable};
+use zzclawterm_mcp_protocol::{TerminalJobStatus, TerminalProcessState};
+use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaScrollable};
 use rust_i18n::t;
 
 fn status_label(status: TerminalJobStatus) -> String {
@@ -93,12 +93,12 @@ impl SettingsPanel {
                     )
                     .child(
                         div()
-                            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                             .child(job.command),
                     )
                     .child(
                         div()
-                            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                             .text_color(rgb(palette.text_muted))
                             .child(format!("{} · {timestamp}", job.client)),
                     ),
@@ -140,7 +140,7 @@ impl SettingsPanel {
                 .child(controls)
                 .child(
                     div()
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .child(format!(
                             "{}: {} · {}: {}",
                             t!("ai.mcp.tasks.exitCode"),
@@ -153,7 +153,7 @@ impl SettingsPanel {
                 )
                 .child(
                     div()
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .child(format!(
                             "{}: {}",
                             t!("ai.mcp.tasks.processState"),
@@ -162,7 +162,7 @@ impl SettingsPanel {
                 )
                 .child(
                     div()
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .text_color(rgb(palette.text_muted))
                         .child(t!("ai.mcp.tasks.independentTerminal")),
                 )
@@ -177,7 +177,7 @@ impl SettingsPanel {
                         .child(
                             div()
                                 .font_family("monospace")
-                                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                 .child(detail.output),
                         ),
                 );

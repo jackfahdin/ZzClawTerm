@@ -1,5 +1,5 @@
 use gpui::{App, ClickEvent, Div, Hsla, SharedString, Window, div, prelude::*, px, rgb};
-use nyaterm_ui::{NyaIconButton, NyaTooltip, ThemePalette};
+use zzclawterm_ui::{NyaIconButton, NyaTooltip, ThemePalette};
 
 pub(super) fn docker_row_action(
     id: impl Into<SharedString>,
@@ -18,7 +18,7 @@ pub(super) fn docker_list_row(
     palette: ThemePalette,
     has_next: bool,
     text_inset: f32,
-    metrics: nyaterm_ui::sizing::UiMetrics,
+    metrics: zzclawterm_ui::sizing::UiMetrics,
 ) -> Div {
     div()
         .relative()
@@ -63,7 +63,7 @@ pub(super) fn docker_row_text(
             div()
                 .id(SharedString::from(title_id.clone()))
                 .debug_selector(move || title_id.clone())
-                .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+                .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                 .line_height(gpui::rems(1.1875))
                 .font_weight(gpui::FontWeight(600.))
                 .text_color(rgb(palette.text))
@@ -75,7 +75,7 @@ pub(super) fn docker_row_text(
             div()
                 .id(SharedString::from(detail_id.clone()))
                 .debug_selector(move || detail_id.clone())
-                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .line_height(gpui::rems(1.0625))
                 .text_color(rgb(palette.text_dimmed))
                 .truncate()
@@ -127,7 +127,7 @@ mod tests {
     #[test]
     fn stopped_containers_are_neutral_while_dead_containers_remain_errors() {
         for theme in ["github-dark", "github-light"] {
-            let palette = nyaterm_ui::theme_palette(theme);
+            let palette = zzclawterm_ui::theme_palette(theme);
             let neutral: Hsla = gpui::rgb(palette.text_muted).into();
             let danger: Hsla = gpui::rgb(palette.danger).into();
             for state in [" exited ", "STOPPED", "down", "unknown", "not created"] {

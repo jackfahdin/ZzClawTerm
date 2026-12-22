@@ -440,8 +440,8 @@
   "开发与提交扩展": {
     "message": "Developing and submitting extensions"
   },
-  "扩展目录、提交记录和签名工具都在独立的 nyaterm-plugins 仓库中维护。应用内的“插件”也支持从文件安装和注册开发目录，便于本地调试。": {
-    "message": "The extension catalog, submission records, and signing tools are maintained in the separate nyaterm-plugins repository. Plugins in the app can also install from a file and register a development directory for local debugging."
+  "扩展目录、提交记录和签名工具都在独立的 zzclawterm-plugins 仓库中维护。应用内的“插件”也支持从文件安装和注册开发目录，便于本地调试。": {
+    "message": "The extension catalog, submission records, and signing tools are maintained in the separate zzclawterm-plugins repository. Plugins in the app can also install from a file and register a development directory for local debugging."
   },
   "提交指南": {
     "message": "Submission guide"

@@ -5,8 +5,8 @@ use std::collections::HashSet;
 use gpui::{
     AnyElement, Context, IntoElement, ParentElement, Styled, div, prelude::FluentBuilder, px, rgb,
 };
-use nyaterm_transport::{SerialPortInfo, SerialPortTransport};
-use nyaterm_ui::NyaSelectOption;
+use zzclawterm_transport::{SerialPortInfo, SerialPortTransport};
+use zzclawterm_ui::NyaSelectOption;
 use rust_i18n::t;
 
 use crate::features::NyaTermApp;
@@ -183,7 +183,7 @@ impl NyaTermApp {
                 group = group
                     .child(
                         div()
-                            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                             .text_color(rgb(palette.text_dimmed))
                             .child(t!("serialPrompt.manualPortHint")),
                     )
@@ -222,7 +222,7 @@ impl NyaTermApp {
             .when_some(load_error, |this, error| {
                 this.child(
                     div()
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .text_color(rgb(palette.danger))
                         .child(format!("{}: {error}", t!("dialog.serialPortsLoadFailed"))),
                 )
@@ -230,7 +230,7 @@ impl NyaTermApp {
             .when_some(reconnect_error, |this, error| {
                 this.child(
                     div()
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .text_color(rgb(palette.danger))
                         .child(error),
                 )
@@ -238,7 +238,7 @@ impl NyaTermApp {
             .when_some(error_key, |this, key| {
                 this.child(
                     div()
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .text_color(rgb(palette.danger))
                         .child(t!(key)),
                 )
@@ -251,8 +251,8 @@ impl NyaTermApp {
 mod tests {
     use std::collections::HashSet;
 
-    use nyaterm_transport::{SerialPortInfo, SerialPortTransport};
-    use nyaterm_ui::NyaSelectOption;
+    use zzclawterm_transport::{SerialPortInfo, SerialPortTransport};
+    use zzclawterm_ui::NyaSelectOption;
 
     use super::{
         manual_device_field_visible, serial_port_search_text, serial_prompt_device_options,

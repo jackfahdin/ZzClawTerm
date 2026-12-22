@@ -1,7 +1,7 @@
 //! Controlled SSH peer exercises lifecycle ordering on actual encrypted channels.
 mod tunnel_recovery;
-use nyaterm_transport::ssh_execution::streaming::{SshExecEvent, stream_ssh_command};
-use nyaterm_transport::{SshHostKey, SshHostKeyDecision, SshHostKeyVerifier, SshSessionConfig};
+use zzclawterm_transport::ssh_execution::streaming::{SshExecEvent, stream_ssh_command};
+use zzclawterm_transport::{SshHostKey, SshHostKeyDecision, SshHostKeyVerifier, SshSessionConfig};
 use russh::keys::ssh_key::private::{Ed25519Keypair, KeypairData};
 use russh::{ChannelId, Sig, server};
 use std::sync::{
@@ -166,7 +166,7 @@ impl server::Handler for Peer {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn ssh_compatibility_mode_preserves_interactive_shell_and_shared_tunnel_channels() {
-    use nyaterm_transport::{
+    use zzclawterm_transport::{
         SessionEvent, SessionManager, SftpCwdFollowMode, SshTunnelConfig, SshTunnelManager,
         SshTunnelMode, open_ssh_multiplex_handle,
     };
@@ -328,7 +328,7 @@ async fn peer_with_shell(
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn background_multiplex_reuses_one_transport_and_cancels_only_its_channel() {
-    use nyaterm_transport::open_ssh_multiplex_handle;
+    use zzclawterm_transport::open_ssh_multiplex_handle;
 
     let (config, signals, peer) = peer_with_shell(false).await;
     let dial_config = config.clone();
@@ -363,11 +363,11 @@ async fn background_multiplex_reuses_one_transport_and_cancels_only_its_channel(
     }
     assert_eq!(
         config.attempt.shell_availability(),
-        nyaterm_transport::connection_attempt::ShellAvailability::Unknown
+        zzclawterm_transport::connection_attempt::ShellAvailability::Unknown
     );
     assert_eq!(
         multiplex.shell_availability(),
-        nyaterm_transport::connection_attempt::ShellAvailability::Unknown
+        zzclawterm_transport::connection_attempt::ShellAvailability::Unknown
     );
     let (tx, mut rx) = mpsc::channel(64);
     let interrupt = CancellationToken::new();
@@ -547,7 +547,7 @@ async fn interrupt_is_sent_once_and_ignored_interrupt_times_out_without_exit_evi
 async fn legacy_synchronous_exec_also_waits_for_exit_status_after_eof() {
     let (config, _, peer) = peer().await;
     let output = tokio::task::spawn_blocking(move || {
-        nyaterm_transport::ssh_execution::run_ssh_command(
+        zzclawterm_transport::ssh_execution::run_ssh_command(
             config,
             None,
             b"eof_first".to_vec(),
@@ -567,15 +567,15 @@ async fn legacy_synchronous_exec_also_waits_for_exit_status_after_eof() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn exec_rejection_and_timeout_leave_established_shell_available() {
-    use nyaterm_core::models::ssh_runtime::SshRuntimeMode;
-    use nyaterm_transport::connection_attempt::ShellAvailability;
-    use nyaterm_transport::ssh_execution::{ExecRequestDenied, exec_ssh_command_with_multiplex};
-    use nyaterm_transport::{SessionEvent, SessionManager, open_ssh_multiplex_handle};
+    use zzclawterm_core::models::ssh_runtime::SshRuntimeMode;
+    use zzclawterm_transport::connection_attempt::ShellAvailability;
+    use zzclawterm_transport::ssh_execution::{ExecRequestDenied, exec_ssh_command_with_multiplex};
+    use zzclawterm_transport::{SessionEvent, SessionManager, open_ssh_multiplex_handle};
     for deferred in [false, true] {
         let (mut config, _, server) = peer().await;
         config.deferred_pty = deferred;
         config.terminal_shell_integration = false;
-        config.sftp.cwd_follow_mode = nyaterm_transport::SftpCwdFollowMode::Off;
+        config.sftp.cwd_follow_mode = zzclawterm_transport::SftpCwdFollowMode::Off;
         let start_config = config.clone();
         let (manager, session, multiplex) = tokio::task::spawn_blocking(move || {
             let multiplex = open_ssh_multiplex_handle(start_config.clone()).unwrap();

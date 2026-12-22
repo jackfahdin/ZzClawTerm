@@ -1,19 +1,19 @@
 use gpui::Context;
-use nyaterm_store::StoreDomain;
+use zzclawterm_store::StoreDomain;
 
 use crate::features::NyaTermApp;
 
 impl NyaTermApp {
     pub(in crate::features) fn submit_connection_tree_move(
         &mut self,
-        request: nyaterm_core::connection_tree::MoveRequest,
+        request: zzclawterm_core::connection_tree::MoveRequest,
         panel: gpui::WeakEntity<crate::features::pages::connections::panel::ConnectionPanel>,
         cx: &mut Context<Self>,
     ) {
         let parent = request.destination.parent.clone();
         self.submit_store_request(
             0,
-            nyaterm_store::store_mutation(StoreDomain::Connections, move |store| {
+            zzclawterm_store::store_mutation(StoreDomain::Connections, move |store| {
                 store.move_connection_tree(&request)?;
                 store.load_sessions()
             }),
@@ -52,7 +52,7 @@ impl NyaTermApp {
         parent: Option<String>,
         cx: &mut Context<Self>,
     ) {
-        use nyaterm_core::connection_tree::{
+        use zzclawterm_core::connection_tree::{
             Destination, MoveRequest, NodeKind, catalog, plan_move,
         };
         let mut nodes = catalog(
@@ -86,7 +86,7 @@ impl NyaTermApp {
         }
         self.submit_store_request(
             0,
-            nyaterm_store::store_mutation(StoreDomain::Connections, move |store| {
+            zzclawterm_store::store_mutation(StoreDomain::Connections, move |store| {
                 store.move_connection_trees(&requests)?;
                 store.load_sessions()
             }),
@@ -111,7 +111,7 @@ impl NyaTermApp {
 
 #[cfg(test)]
 mod tests {
-    use nyaterm_core::{AiExecutionProfile, ConnectionType, SavedConnection};
+    use zzclawterm_core::{AiExecutionProfile, ConnectionType, SavedConnection};
 
     use crate::features::connections::catalog::ConnectionCatalogState;
 

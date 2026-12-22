@@ -7,8 +7,8 @@ use url::Url;
 
 use crate::app_identity::AppFlavor;
 
-pub const STABLE_MANIFEST_URL: &str = "https://downloads.nyaterm.app/latest.json";
-pub const PREVIEW_MANIFEST_URL: &str = "https://downloads.nyaterm.app/channels/preview/latest.json";
+pub const STABLE_MANIFEST_URL: &str = "https://downloads.zzclawterm.app/latest.json";
+pub const PREVIEW_MANIFEST_URL: &str = "https://downloads.zzclawterm.app/channels/preview/latest.json";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum UpdateChannel {
@@ -75,7 +75,7 @@ impl UpdateManifest {
             release_date: non_empty(self.pub_date.clone()),
             release_notes: non_empty(self.notes.clone()),
             html_url: Some(format!(
-                "https://github.com/nyakang/nyaterm/releases/tag/v{}",
+                "https://github.com/nyakang/zzclawterm/releases/tag/v{}",
                 self.version
             )),
             available: self.version > *current,
@@ -106,9 +106,9 @@ impl UpdateManifest {
 
         let filename = target.artifact_filename(expected_version, package)?;
         let immutable_url =
-            format!("https://downloads.nyaterm.app/releases/v{expected_version}/{filename}");
+            format!("https://downloads.zzclawterm.app/releases/v{expected_version}/{filename}");
         let github_url = format!(
-            "https://github.com/nyakang/nyaterm/releases/download/v{expected_version}/{filename}"
+            "https://github.com/nyakang/zzclawterm/releases/download/v{expected_version}/{filename}"
         );
         if !artifact_url_matches(&artifact.url, &immutable_url, &github_url) {
             return Err(UpdaterError::InvalidArtifactUrl);
@@ -413,7 +413,7 @@ mod tests {
     fn artifact_selection_rejects_wrong_target_url_and_missing_signature() {
         let version = Version::parse("2.1.0-preview.1").unwrap();
         let version_text = version.to_string();
-        let expected_url = "https://downloads.nyaterm.app/releases/v2.1.0-preview.1/NyaTerm_2.1.0-preview.1_windows_x64-setup.exe";
+        let expected_url = "https://downloads.zzclawterm.app/releases/v2.1.0-preview.1/NyaTerm_2.1.0-preview.1_windows_x64-setup.exe";
         let target = UpdateTarget::from_rust_target("windows", "x86_64").unwrap();
         let valid = UpdateManifest::parse(&manifest(
             &version_text,
@@ -476,7 +476,7 @@ mod tests {
             Err(UpdaterError::MissingSignature)
         ));
 
-        let portable_url = "https://downloads.nyaterm.app/releases/v2.1.0-preview.1/NyaTerm_2.1.0-preview.1_windows_x64_portable.zip";
+        let portable_url = "https://downloads.zzclawterm.app/releases/v2.1.0-preview.1/NyaTerm_2.1.0-preview.1_windows_x64_portable.zip";
         let portable = UpdateManifest::parse(&manifest(
             &version_text,
             "windows-x86_64-portable",
@@ -491,7 +491,7 @@ mod tests {
         assert_eq!(
             selected.fallback_url.as_deref(),
             Some(
-                "https://github.com/nyakang/nyaterm/releases/download/v2.1.0-preview.1/NyaTerm_2.1.0-preview.1_windows_x64_portable.zip"
+                "https://github.com/nyakang/zzclawterm/releases/download/v2.1.0-preview.1/NyaTerm_2.1.0-preview.1_windows_x64_portable.zip"
             )
         );
     }
@@ -501,9 +501,9 @@ mod tests {
         let version = Version::parse("2.1.0-preview.1").unwrap();
         let target = UpdateTarget::from_rust_target("windows", "x86_64").unwrap();
         for url in [
-            "https://download.nyaterm.app/releases/v2.1.0-preview.1/NyaTerm_2.1.0-preview.1_windows_x64-setup.exe",
-            "https://downloads.nyaterm.app/releases/releases/v2.1.0-preview.1/NyaTerm_2.1.0-preview.1_windows_x64-setup.exe",
-            "https://downloads.nyaterm.app/releases/v2.1.0-preview.1/NyaTerm_2.1.0-preview.1_windows_x64-setup.exe?mirror=1",
+            "https://download.zzclawterm.app/releases/v2.1.0-preview.1/NyaTerm_2.1.0-preview.1_windows_x64-setup.exe",
+            "https://downloads.zzclawterm.app/releases/releases/v2.1.0-preview.1/NyaTerm_2.1.0-preview.1_windows_x64-setup.exe",
+            "https://downloads.zzclawterm.app/releases/v2.1.0-preview.1/NyaTerm_2.1.0-preview.1_windows_x64-setup.exe?mirror=1",
         ] {
             let manifest = UpdateManifest::parse(&manifest(
                 version.to_string().as_str(),
@@ -565,7 +565,7 @@ mod package_update_tests {
             ),
         ] {
             let json = serde_json::json!({ "version": "2.0.9", "platforms": { key: {
-                "url": format!("https://downloads.nyaterm.app/releases/v2.0.9/{filename}"), "signature": "signed"
+                "url": format!("https://downloads.zzclawterm.app/releases/v2.0.9/{filename}"), "signature": "signed"
             }}});
             let manifest = UpdateManifest::parse(&json.to_string()).unwrap();
             assert_eq!(
@@ -586,7 +586,7 @@ mod package_update_tests {
         let filename = "NyaTerm_2.0.9_linux_arm64_glibc231.deb";
         let json = serde_json::json!({ "version": "2.0.9", "platforms": {
             "linux-aarch64-deb-glibc231": {
-                "url": format!("https://downloads.nyaterm.app/releases/v2.0.9/{filename}"),
+                "url": format!("https://downloads.zzclawterm.app/releases/v2.0.9/{filename}"),
                 "signature": "signed"
             }
         }});
@@ -598,7 +598,7 @@ mod package_update_tests {
         assert_eq!(
             selected.fallback_url.as_deref(),
             Some(
-                "https://github.com/nyakang/nyaterm/releases/download/v2.0.9/NyaTerm_2.0.9_linux_arm64_glibc231.deb"
+                "https://github.com/nyakang/zzclawterm/releases/download/v2.0.9/NyaTerm_2.0.9_linux_arm64_glibc231.deb"
             )
         );
         for (wrong_target, wrong_kind) in [

@@ -1,7 +1,7 @@
 use std::collections::BTreeSet;
 
 use gpui::Context;
-use nyaterm_core::terminal_macro::TerminalMacro;
+use zzclawterm_core::terminal_macro::TerminalMacro;
 use rust_i18n::t;
 
 use super::{
@@ -132,7 +132,7 @@ impl NyaTermApp {
 #[cfg(test)]
 mod tests {
     use gpui::{AppContext, TestAppContext};
-    use nyaterm_core::terminal_macro::TerminalMacro;
+    use zzclawterm_core::terminal_macro::TerminalMacro;
 
     use crate::features::commands::terminal_scripts::{ScriptBindings, ScriptTarget};
     use crate::features::test_support::app_with_visible_local_session;
@@ -140,7 +140,7 @@ mod tests {
 
     #[test]
     fn batch_freezes_source_and_targets_and_stop_all_discards_pending_runs() {
-        let dir = TestConfigDir::new("nyaterm-script-batch-snapshot");
+        let dir = TestConfigDir::new("zzclawterm-script-batch-snapshot");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "original");

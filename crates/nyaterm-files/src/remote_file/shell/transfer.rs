@@ -5,7 +5,7 @@ use crate::file_browser::FileTransferEntryError;
 use crate::sftp::SftpTransferControl;
 use crate::sftp_transfer_types::SftpTransferOptions;
 use futures::{Stream, StreamExt as _};
-use nyaterm_transport::ssh_channel::SshChannelConnection;
+use zzclawterm_transport::ssh_channel::SshChannelConnection;
 use russh::ChannelMsg;
 use std::future::Future;
 use std::path::{Path, PathBuf};
@@ -86,7 +86,7 @@ impl ShellRemote {
         let metadata = std::fs::metadata(local)?;
         anyhow::ensure!(metadata.is_file(), "upload source is not a regular file");
         let length = metadata.len();
-        let temporary = format!("{remote}.nyaterm-upload-{}", uuid::Uuid::new_v4().simple());
+        let temporary = format!("{remote}.zzclawterm-upload-{}", uuid::Uuid::new_v4().simple());
         control.wait_if_paused_blocking()?;
         let original = shell_upload_properties(self, remote)?;
         let replace = if let Some(properties) = original {
@@ -264,7 +264,7 @@ impl ShellRemote {
         if let Some(multiplex) = self.multiplex.as_ref() {
             multiplex.block_on(operation)
         } else {
-            nyaterm_transport::ssh_execution::run_ssh_exec_operation(operation)
+            zzclawterm_transport::ssh_execution::run_ssh_exec_operation(operation)
         }
     }
 }

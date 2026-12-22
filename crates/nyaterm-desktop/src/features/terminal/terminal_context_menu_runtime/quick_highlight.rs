@@ -3,7 +3,7 @@
 
 use crate::features::NyaTermApp;
 use gpui::Context;
-use nyaterm_core::{
+use zzclawterm_core::{
     KEYWORD_HIGHLIGHT_QUICK_COLORS, KeywordHighlightRule, keyword_highlight_content_key,
     keyword_highlight_rule_content_key,
 };
@@ -264,7 +264,7 @@ mod tests {
     use crate::features::test_support::app_with_visible_local_session;
     use crate::test_support::{TestAppCleanup, TestConfigDir};
     use gpui::{AppContext as _, TestAppContext};
-    use nyaterm_core::keyword_highlight_content_key as selection_content_key;
+    use zzclawterm_core::keyword_highlight_content_key as selection_content_key;
 
     #[test]
     fn quick_colors_are_distinct_and_have_ten_entries() {
@@ -341,7 +341,7 @@ mod tests {
 
     #[test]
     fn applying_quick_color_reuses_rule_for_same_content_in_different_order() {
-        let dir = TestConfigDir::new("nyaterm-quick-highlight-dedup");
+        let dir = TestConfigDir::new("zzclawterm-quick-highlight-dedup");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "local");
@@ -374,7 +374,7 @@ mod tests {
 
     #[test]
     fn removing_a_quick_color_deletes_only_the_matching_rule() {
-        let dir = TestConfigDir::new("nyaterm-quick-highlight-remove");
+        let dir = TestConfigDir::new("zzclawterm-quick-highlight-remove");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "local");
@@ -402,7 +402,7 @@ mod tests {
 
     #[test]
     fn quick_color_stores_the_swatch_background_for_both_themes() {
-        let dir = TestConfigDir::new("nyaterm-quick-highlight-background");
+        let dir = TestConfigDir::new("zzclawterm-quick-highlight-background");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "local");
@@ -434,7 +434,7 @@ mod tests {
 
     #[test]
     fn applying_a_quick_color_creates_then_recolor_the_same_session_rule() {
-        let dir = TestConfigDir::new("nyaterm-quick-highlight-apply");
+        let dir = TestConfigDir::new("zzclawterm-quick-highlight-apply");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "local");
@@ -477,7 +477,7 @@ mod tests {
 
     #[test]
     fn custom_colored_rule_is_found_only_for_its_own_selection() {
-        let dir = TestConfigDir::new("nyaterm-quick-highlight-custom");
+        let dir = TestConfigDir::new("zzclawterm-quick-highlight-custom");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, dir.path(), "local");

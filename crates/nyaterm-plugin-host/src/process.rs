@@ -1,7 +1,7 @@
 use crate::process_tree::ExtensionChild;
 use crate::tasks::{MAX_TASK_BYTES, TaskContext};
-use nyaterm_core::plugins::extension::{HostRequest, TaskEvent};
-use nyaterm_core::plugins::{ErrorCode, PluginError, PluginResult};
+use zzclawterm_core::plugins::extension::{HostRequest, TaskEvent};
+use zzclawterm_core::plugins::{ErrorCode, PluginError, PluginResult};
 use std::io::Read;
 use std::process::{Command, Stdio};
 use std::sync::mpsc;
@@ -91,8 +91,8 @@ pub(crate) fn execute(request: &HostRequest, context: &TaskContext) -> PluginRes
 mod tests {
     use crate::authority::Authority;
     use crate::tasks::{HostAdapter, TaskBroker, TaskContext};
-    use nyaterm_core::plugins::PluginResult;
-    use nyaterm_core::plugins::extension::{
+    use zzclawterm_core::plugins::PluginResult;
+    use zzclawterm_core::plugins::extension::{
         Authorization, Capability, Grant, HostRequest, Scope, TaskEvent,
     };
     use std::sync::{

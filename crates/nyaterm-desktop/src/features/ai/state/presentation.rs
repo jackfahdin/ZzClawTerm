@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 
-use nyaterm_core::AiMessageRole;
-use nyaterm_core::ai::CommandObservation;
+use zzclawterm_core::AiMessageRole;
+use zzclawterm_core::ai::CommandObservation;
 
 use crate::features::ai::presentation::{AiAgentStepKind, AiResponsePhase};
 use crate::features::ai::state::AiFeatureState;
@@ -225,7 +225,7 @@ impl AiFeatureState {
             .find(|step| step.step_index == step_index)
         {
             step.exit_code = observation.exit_code;
-            step.observation = Some(nyaterm_core::truncate_preview(&observation.output, 12_000));
+            step.observation = Some(zzclawterm_core::truncate_preview(&observation.output, 12_000));
         }
     }
 }

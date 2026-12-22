@@ -2,7 +2,7 @@ use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use nyaterm_mcp_protocol::{RpcError, RpcRequest, RpcResponse, TerminalStartArgs, tool};
+use zzclawterm_mcp_protocol::{RpcError, RpcRequest, RpcResponse, TerminalStartArgs, tool};
 use rmcp::ServiceExt;
 use serde_json::{Value, json};
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
@@ -282,7 +282,7 @@ fn local_wait_validation_and_schemas_agree_without_changing_host_arguments() {
             assert!(StartWait::take(tool::TERMINAL_START, &mut arguments).is_err());
         }
         let host_schema =
-            nyaterm_mcp_protocol::tool_input_schema_for_features(tool::TERMINAL_START, targets)
+            zzclawterm_mcp_protocol::tool_input_schema_for_features(tool::TERMINAL_START, targets)
                 .unwrap();
         assert!(host_schema["properties"].get("waitMs").is_none());
     }
@@ -302,7 +302,7 @@ fn local_wait_validation_and_schemas_agree_without_changing_host_arguments() {
     );
     let mut other = json!({"jobId":"job-1", "waitMs":0});
     StartWait::take(tool::TERMINAL_POLL, &mut other).unwrap();
-    assert!(nyaterm_mcp_protocol::validate_tool_arguments(tool::TERMINAL_POLL, &other).is_err());
+    assert!(zzclawterm_mcp_protocol::validate_tool_arguments(tool::TERMINAL_POLL, &other).is_err());
 }
 
 #[test]

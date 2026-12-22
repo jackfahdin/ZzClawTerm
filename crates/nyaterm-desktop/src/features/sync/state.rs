@@ -10,7 +10,7 @@ use futures::channel::mpsc::{UnboundedReceiver, UnboundedSender, unbounded};
 
 use rust_i18n::t;
 
-use nyaterm_core::{CloudSyncError, CloudSyncHistoryEntry, CloudSyncSettings, CloudSyncState};
+use zzclawterm_core::{CloudSyncError, CloudSyncHistoryEntry, CloudSyncSettings, CloudSyncState};
 
 use crate::models::{
     CloudSyncConflictState, CloudSyncInputField, CloudSyncSecretDraft, GithubGistAuthJobEvent,
@@ -57,7 +57,7 @@ pub(in crate::features) struct CloudSyncFeatureState {
     history_filter: SyncHistoryFilter,
     history_visible_limit: usize,
     conflict: Option<CloudSyncConflictState>,
-    pending_resolution: Option<nyaterm_core::cloud_sync::conflict::CloudResolutionRequest>,
+    pending_resolution: Option<zzclawterm_core::cloud_sync::conflict::CloudResolutionRequest>,
     secret_draft: CloudSyncSecretDraft,
     status: String,
     /// Prevent overlapping network jobs from applying cloud state out of order.
@@ -268,9 +268,9 @@ impl CloudSyncFeatureState {
         current: &CloudSyncSettings,
     ) {
         let mut effective = self.pending_settings();
-        nyaterm_core::cloud_sync::credentials::rebase_rotated_tokens(base, &mut effective, current);
+        zzclawterm_core::cloud_sync::credentials::rebase_rotated_tokens(base, &mut effective, current);
         let mut previous = self.settings.clone();
-        nyaterm_core::cloud_sync::credentials::rebase_rotated_tokens(
+        zzclawterm_core::cloud_sync::credentials::rebase_rotated_tokens(
             &mut previous,
             &mut self.settings,
             current,
@@ -390,7 +390,7 @@ impl CloudSyncFeatureState {
 
     pub(in crate::features) fn toggle_category(
         &mut self,
-        category: nyaterm_core::sync_schema::selection::CloudSyncCategory,
+        category: zzclawterm_core::sync_schema::selection::CloudSyncCategory,
     ) {
         let enabled = self.settings.selection.enabled(category);
         self.settings.selection.set(category, !enabled);
@@ -521,7 +521,7 @@ impl CloudSyncFeatureState {
             return false;
         }
         self.pending_resolution =
-            Some(nyaterm_core::cloud_sync::conflict::CloudResolutionRequest {
+            Some(zzclawterm_core::cloud_sync::conflict::CloudResolutionRequest {
                 observed_revisions: conflict.preview.observed_revisions.clone(),
                 selected_revision: if use_cloud {
                     conflict.selected_revision.clone()
@@ -535,7 +535,7 @@ impl CloudSyncFeatureState {
 
     pub(super) fn take_resolution(
         &mut self,
-    ) -> Option<nyaterm_core::cloud_sync::conflict::CloudResolutionRequest> {
+    ) -> Option<zzclawterm_core::cloud_sync::conflict::CloudResolutionRequest> {
         self.pending_resolution.take()
     }
 
@@ -611,7 +611,7 @@ impl CloudSyncFeatureState {
 
     pub(super) fn apply_github_auth_succeeded(
         &mut self,
-        access_token: nyaterm_core::SecretString,
+        access_token: zzclawterm_core::SecretString,
         gist_id: String,
         login: String,
         message: String,
@@ -836,7 +836,7 @@ impl CloudSyncFeatureState {
 mod tests {
     use std::sync::atomic::Ordering;
 
-    use nyaterm_core::{
+    use zzclawterm_core::{
         CloudConflictKind, CloudConflictPreview, CloudSyncError, CloudSyncHistoryEntry,
         CloudSyncSettings, CloudSyncState,
     };
@@ -1115,7 +1115,7 @@ mod tests {
     }
     #[test]
     fn conflict_resolution_requires_an_explicit_readable_branch_and_pins_the_preview() {
-        use nyaterm_core::cloud_sync::conflict::CloudConflictBranch;
+        use zzclawterm_core::cloud_sync::conflict::CloudConflictBranch;
         let mut state = CloudSyncFeatureState::new(
             CloudSyncSettings::default(),
             CloudSyncState::default(),

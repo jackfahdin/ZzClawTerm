@@ -3,7 +3,7 @@ use std::net::TcpListener;
 use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant};
 
-use nyaterm_remote_desktop::{
+use zzclawterm_remote_desktop::{
     PixelFormat, RemoteFrameEvent, VNC_PROTOCOL_VERSION, VncClipboardConfig, VncControlMessage,
     VncDisplayConfig, VncError, VncErrorKind, VncInputEvent, VncReconnectConfig, VncSecurityConfig,
     VncServerCapabilities, VncSessionConfig, VncSessionState, decode_vnc_control,
@@ -488,8 +488,8 @@ fn older_and_newer_helpers_are_explicitly_incompatible_with_version_thirteen() {
 fn session_start_rolls_back_each_worker_creation_failure() {
     // The override only selects the same binary used by the other fixtures.
     for stage in 0..6 {
-        let manager = nyaterm_remote_desktop::VncSessionManager::new();
-        let _failure = nyaterm_core::runtime::worker::fail_after(stage);
+        let manager = zzclawterm_remote_desktop::VncSessionManager::new();
+        let _failure = zzclawterm_core::runtime::worker::fail_after(stage);
         let result = manager.create_session_with_id("spawn-failure".into(), config(closed_port()));
         assert!(
             matches!(result, Err(error) if error.kind == VncErrorKind::Ipc),
@@ -502,13 +502,13 @@ fn session_start_rolls_back_each_worker_creation_failure() {
 #[test]
 #[ignore = "requires independently built native helper"]
 fn presentation_session_start_rolls_back_each_worker_creation_failure() {
-    use nyaterm_remote_desktop::presentation::VncPresentationConfig;
+    use zzclawterm_remote_desktop::presentation::VncPresentationConfig;
 
     for stage in 0..7 {
-        let manager = nyaterm_remote_desktop::VncSessionManager::with_presentation_pipeline(
+        let manager = zzclawterm_remote_desktop::VncSessionManager::with_presentation_pipeline(
             VncPresentationConfig::default(),
         );
-        let _failure = nyaterm_core::runtime::worker::fail_after(stage);
+        let _failure = zzclawterm_core::runtime::worker::fail_after(stage);
         let result = manager
             .create_session_with_id("presentation-spawn-failure".into(), config(closed_port()));
         assert!(

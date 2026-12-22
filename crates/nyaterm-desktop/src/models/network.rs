@@ -1,4 +1,4 @@
-use nyaterm_core::models::network::TunnelConfig;
+use zzclawterm_core::models::network::TunnelConfig;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum NetworkTab {
@@ -118,8 +118,8 @@ pub(crate) struct NetworkProxyEditorState {
     pub(crate) port: String,
     pub(crate) command: String,
     pub(crate) username: String,
-    pub(crate) password: nyaterm_core::SecretString,
-    pub(crate) existing_password: Option<nyaterm_core::SecretString>,
+    pub(crate) password: zzclawterm_core::SecretString,
+    pub(crate) existing_password: Option<zzclawterm_core::SecretString>,
     pub(crate) password_id: Option<String>,
     pub(crate) group_id: Option<String>,
     pub(crate) focused_field: NetworkProxyEditorField,
@@ -155,7 +155,7 @@ impl NetworkProxyEditorState {
 
 #[cfg(test)]
 mod tests {
-    use nyaterm_core::models::network::TunnelConfig;
+    use zzclawterm_core::models::network::TunnelConfig;
 
     use super::{NetworkProxyEditorField, NetworkProxyEditorState, NetworkTunnelEditorState};
 

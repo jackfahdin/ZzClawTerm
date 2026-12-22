@@ -1,8 +1,8 @@
 # AI parity fixtures
 
-These fixtures freeze the Tauri (`temp/nyaterm-tauri`, read-only reference) to GPUI
-(`nyaterm-core`) AI behaviour baseline. They are consumed by
-`crates/nyaterm-core/tests/ai_parity.rs`.
+These fixtures freeze the Tauri (`temp/zzclawterm-tauri`, read-only reference) to GPUI
+(`zzclawterm-core`) AI behaviour baseline. They are consumed by
+`crates/zzclawterm-core/tests/ai_parity.rs`.
 
 ## Contents
 

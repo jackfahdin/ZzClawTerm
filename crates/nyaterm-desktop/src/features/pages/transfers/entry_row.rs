@@ -2,20 +2,20 @@ use super::panel::TransferPanel;
 use crate::features::transfers::drag_export::DraggedSelection;
 use crate::models::{TransferBrowserColumnWidths, TransferRenameState};
 use gpui::{AnyElement, Context, IntoElement};
-use nyaterm_file_browser_gpui::transfer_view::{
+use zzclawterm_file_browser_gpui::transfer_view::{
     entry::{self, EntryPresentation},
     models::{InlineRename, RowDragDecorator},
 };
-use nyaterm_files::sftp::{SftpFileEntry, SftpFileType};
-use nyaterm_ui::ThemePalette;
+use zzclawterm_files::sftp::{SftpFileEntry, SftpFileType};
+use zzclawterm_ui::ThemePalette;
 use std::collections::HashSet;
 
-pub(in crate::features) use nyaterm_file_browser_gpui::formatting::format_browser_file_size;
+pub(in crate::features) use zzclawterm_file_browser_gpui::formatting::format_browser_file_size;
 
 pub(super) fn transfer_browser_parent_entry_row(
     palette: ThemePalette,
     widths: TransferBrowserColumnWidths,
-    metrics: nyaterm_ui::sizing::UiMetrics,
+    metrics: zzclawterm_ui::sizing::UiMetrics,
     cx: &mut Context<TransferPanel>,
 ) -> impl IntoElement {
     entry::transfer_browser_parent_entry_row(palette, widths, metrics, cx)
@@ -84,7 +84,7 @@ pub(super) fn transfer_browser_entry_row(
 pub(super) struct TransferBrowserEntryRowPresentation<'a> {
     pub cut: bool,
     pub palette: ThemePalette,
-    pub metrics: nyaterm_ui::sizing::UiMetrics,
+    pub metrics: zzclawterm_ui::sizing::UiMetrics,
     pub entry: SftpFileEntry,
     pub selected_remote_path: Option<String>,
     pub selected_remote_paths: &'a HashSet<String>,

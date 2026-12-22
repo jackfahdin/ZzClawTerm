@@ -1,9 +1,9 @@
 use rust_i18n::t;
 
 use gpui::{Context, ParentElement as _, Window, div};
-use nyaterm_core::{QuickCommandCategory, uuid};
-use nyaterm_store::StoreDomain;
-use nyaterm_ui::{NyaConfirmDialog, NyaDialogFooter, NyaDialogWindowExt};
+use zzclawterm_core::{QuickCommandCategory, uuid};
+use zzclawterm_store::StoreDomain;
+use zzclawterm_ui::{NyaConfirmDialog, NyaDialogFooter, NyaDialogWindowExt};
 
 use crate::features::NyaTermApp;
 use crate::models::{
@@ -189,7 +189,7 @@ impl NyaTermApp {
     fn confirm_clear_quick_commands(&mut self, cx: &mut Context<Self>) {
         self.submit_store_request(
             0,
-            nyaterm_store::store_mutation(StoreDomain::Commands, |store| {
+            zzclawterm_store::store_mutation(StoreDomain::Commands, |store| {
                 // Saving the empty catalog also detaches macros from removed categories.
                 store.save_quick_commands(Default::default())
             }),
@@ -276,7 +276,7 @@ impl NyaTermApp {
     ) {
         self.submit_store_request(
             0,
-            nyaterm_store::store_mutation(StoreDomain::Commands, move |store| {
+            zzclawterm_store::store_mutation(StoreDomain::Commands, move |store| {
                 let mut config = store.load_quick_commands()?;
                 let before = config.commands.len();
                 config.commands.retain(|command| command.id != command_id);
@@ -384,7 +384,7 @@ impl NyaTermApp {
         let request_delete = delete.clone();
         self.submit_store_request(
             0,
-            nyaterm_store::store_mutation(StoreDomain::Commands, move |store| {
+            zzclawterm_store::store_mutation(StoreDomain::Commands, move |store| {
                 let mut config = store.load_quick_commands()?;
                 let before_categories = config.categories.len();
                 let before_commands = config.commands.len();
@@ -524,7 +524,7 @@ impl NyaTermApp {
         self.forget_text_inputs("quick-command.category-rename");
         self.submit_store_request(
             0,
-            nyaterm_store::store_mutation(StoreDomain::Commands, move |store| {
+            zzclawterm_store::store_mutation(StoreDomain::Commands, move |store| {
                 let mut config = store.load_quick_commands()?;
                 let duplicated = config.categories.iter().any(|category| {
                     category.id != request_rename.id
@@ -666,7 +666,7 @@ impl NyaTermApp {
         let status_name = name.clone();
         self.submit_store_request(
             0,
-            nyaterm_store::store_mutation(StoreDomain::Commands, move |store| {
+            zzclawterm_store::store_mutation(StoreDomain::Commands, move |store| {
                 let mut config = store.load_quick_commands()?;
                 let duplicated = config
                     .categories

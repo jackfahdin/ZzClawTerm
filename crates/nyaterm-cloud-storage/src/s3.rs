@@ -1,9 +1,9 @@
-use nyaterm_core::cloud_sync::io::{CloudObjectMetadata, CloudObjectRead, CloudSyncIoStats};
+use zzclawterm_core::cloud_sync::io::{CloudObjectMetadata, CloudObjectRead, CloudSyncIoStats};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use nyaterm_core::{
+use zzclawterm_core::{
     CloudSyncError, CloudSyncRemote, S3HttpMethod, S3SyncSettings, build_s3_signed_request,
     build_s3_signed_request_with_query, remote_path, s3_payload_sha256,
 };
@@ -32,7 +32,7 @@ impl NativeS3Remote {
         build_s3_signed_request(
             settings,
             S3HttpMethod::Head,
-            "nyaterm/sync/latest.redb",
+            "zzclawterm/sync/latest.redb",
             &s3_payload_sha256(&[]),
             std::time::SystemTime::now(),
         )?;
@@ -204,10 +204,10 @@ fn transient(error: &CloudSyncError) -> bool {
     match error {
         CloudSyncError::Storage { kind, .. } => matches!(
             kind,
-            nyaterm_core::cloud_sync::error::CloudStorageErrorKind::ConnectionReset
-                | nyaterm_core::cloud_sync::error::CloudStorageErrorKind::Timeout
-                | nyaterm_core::cloud_sync::error::CloudStorageErrorKind::Connect
-                | nyaterm_core::cloud_sync::error::CloudStorageErrorKind::Dns
+            zzclawterm_core::cloud_sync::error::CloudStorageErrorKind::ConnectionReset
+                | zzclawterm_core::cloud_sync::error::CloudStorageErrorKind::Timeout
+                | zzclawterm_core::cloud_sync::error::CloudStorageErrorKind::Connect
+                | zzclawterm_core::cloud_sync::error::CloudStorageErrorKind::Dns
         ),
         // A rate limit with an explicit deadline is scheduled by the caller;
         // replaying it here would ignore the server's instruction.

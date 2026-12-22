@@ -3,9 +3,9 @@ mod state;
 pub(in crate::storage) use state::RECORDS;
 use std::collections::BTreeMap;
 
-use nyaterm_core::sync_schema::keybindings::KeybindingPlatform;
-use nyaterm_core::sync_schema::selection::CloudSyncSelection;
-use nyaterm_core::sync_schema::{SyncFieldId, project_entities};
+use zzclawterm_core::sync_schema::keybindings::KeybindingPlatform;
+use zzclawterm_core::sync_schema::selection::CloudSyncSelection;
+use zzclawterm_core::sync_schema::{SyncFieldId, project_entities};
 use serde_json::Value;
 
 use crate::storage::{ConnectionStore, StorageError};
@@ -84,15 +84,15 @@ mod tests {
         CREDENTIALS_TABLE, ConnectionStore, OTP_ACCOUNTS_TABLE, OTP_PREFIX, PASSWORD_PREFIX,
         SSH_KEY_PREFIX, entity_key, write_json_in_txn,
     };
-    use nyaterm_core::sync_schema::keybindings::KeybindingPlatform;
-    use nyaterm_core::sync_schema::secrets::SecretValueCodec;
-    use nyaterm_core::sync_schema::selection::{CloudSyncCategory, CloudSyncSelection};
-    use nyaterm_core::test_support::TestTempDir;
+    use zzclawterm_core::sync_schema::keybindings::KeybindingPlatform;
+    use zzclawterm_core::sync_schema::secrets::SecretValueCodec;
+    use zzclawterm_core::sync_schema::selection::{CloudSyncCategory, CloudSyncSelection};
+    use zzclawterm_core::test_support::TestTempDir;
     use serde_json::json;
 
     #[test]
     fn totp_projection_does_not_decrypt_disabled_vaults_or_hotp() {
-        let dir = TestTempDir::new("nyaterm-selected-sync-secret-isolation");
+        let dir = TestTempDir::new("zzclawterm-selected-sync-secret-isolation");
         let store = ConnectionStore::open(dir.path()).unwrap();
         store.save_master_password(Some("password")).unwrap();
         store
@@ -156,9 +156,9 @@ mod tests {
 
     #[test]
     fn category_settings_survive_store_round_trip_without_enabling_legacy_secret_scope() {
-        let dir = TestTempDir::new("nyaterm-selected-sync-settings");
+        let dir = TestTempDir::new("zzclawterm-selected-sync-settings");
         let store = ConnectionStore::open(dir.path()).unwrap();
-        let mut settings: nyaterm_core::CloudSyncSettings = serde_json::from_value(json!({
+        let mut settings: zzclawterm_core::CloudSyncSettings = serde_json::from_value(json!({
             "v4_scope": {"secrets":true, "ai":true, "keybindings":true},
             "selection": {"notes":false, "future_category":true}
         }))

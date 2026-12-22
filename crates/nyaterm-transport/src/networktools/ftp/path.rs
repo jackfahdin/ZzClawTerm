@@ -201,7 +201,7 @@ pub(crate) fn write_target(
         Err(error) => return Err(FtpPathError::from(error)),
     }
     let temp = tempfile::Builder::new()
-        .prefix(".nyaterm-ftp-")
+        .prefix(".zzclawterm-ftp-")
         .tempfile_in(path.parent().ok_or(FtpPathError::InvalidName)?)?;
     Ok(WriteTarget {
         path,
@@ -214,7 +214,7 @@ pub(crate) fn write_target(
 /// file is renamed over the target once every byte is written, so notices and
 /// transfer rows name the logical target instead of the file that only exists
 /// mid-transfer. Other uploads keep the exact name the client asked for.
-const PART_INFIX: &str = ".nyaterm-part-";
+const PART_INFIX: &str = ".zzclawterm-part-";
 
 /// The name to report for an upload target: the final name when the client is
 /// streaming to a NyaTerm part file, otherwise `virtual_path` unchanged.
@@ -228,7 +228,7 @@ pub(crate) fn upload_notice_path(virtual_path: &str) -> &str {
     base
 }
 
-/// Matches the UUIDs `nyaterm_core::uuid()` produces, so an ordinary file that
+/// Matches the UUIDs `zzclawterm_core::uuid()` produces, so an ordinary file that
 /// merely contains the part infix is not renamed in a notice.
 fn is_uuid(value: &str) -> bool {
     let bytes = value.as_bytes();
@@ -581,12 +581,12 @@ mod tests {
     #[test]
     fn a_part_upload_is_reported_by_the_target_it_will_be_renamed_to() {
         assert_eq!(
-            upload_notice_path("/nyaterm.exe.nyaterm-part-78583992-7b01-4bd4-adea-30f1bbd5025d"),
-            "/nyaterm.exe"
+            upload_notice_path("/zzclawterm.exe.zzclawterm-part-78583992-7b01-4bd4-adea-30f1bbd5025d"),
+            "/zzclawterm.exe"
         );
         assert_eq!(
             upload_notice_path(
-                "/docs/report.tar.gz.nyaterm-part-00000000-0000-4000-8000-000000000000"
+                "/docs/report.tar.gz.zzclawterm-part-00000000-0000-4000-8000-000000000000"
             ),
             "/docs/report.tar.gz"
         );
@@ -595,12 +595,12 @@ mod tests {
     #[test]
     fn names_that_only_resemble_a_part_upload_are_reported_verbatim() {
         for name in [
-            "/nyaterm.exe",
-            "/docs/nyaterm-part-notes.txt",
-            "/nyaterm.exe.nyaterm-part",
-            "/nyaterm.exe.nyaterm-part-78583992-7b01-4bd4-adea",
-            "/nyaterm.exe.nyaterm-part-78583992-7b01-4bd4-adea-30f1bbd5025g",
-            "/.nyaterm-part-78583992-7b01-4bd4-adea-30f1bbd5025d",
+            "/zzclawterm.exe",
+            "/docs/zzclawterm-part-notes.txt",
+            "/zzclawterm.exe.zzclawterm-part",
+            "/zzclawterm.exe.zzclawterm-part-78583992-7b01-4bd4-adea",
+            "/zzclawterm.exe.zzclawterm-part-78583992-7b01-4bd4-adea-30f1bbd5025g",
+            "/.zzclawterm-part-78583992-7b01-4bd4-adea-30f1bbd5025d",
         ] {
             assert_eq!(upload_notice_path(name), name, "{name}");
         }

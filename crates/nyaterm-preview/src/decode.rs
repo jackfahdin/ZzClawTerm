@@ -5,7 +5,7 @@
 
 use std::sync::Arc;
 
-use nyaterm_core::PreviewCategory;
+use zzclawterm_core::PreviewCategory;
 
 use crate::content::{DecodedContent, DecodedDelimited, PdfDocument, RasterImage};
 
@@ -369,13 +369,13 @@ fn rasterize_pdf_page_inner(bytes: Arc<Vec<u8>>, page_index: usize) -> Result<Ra
 
 #[cfg(test)]
 mod tests {
-    use nyaterm_core::PreviewCategory;
+    use zzclawterm_core::PreviewCategory;
 
     use crate::content::DecodedContent;
 
     #[test]
     fn unicode_bom_is_removed_before_json_markdown_and_table_parsing() {
-        use nyaterm_core::file_encoding::{
+        use zzclawterm_core::file_encoding::{
             FileEncoding, FileReadEncoding, FileTextFormat, decode_file_text,
         };
         for encoding in [
@@ -528,7 +528,7 @@ mod tests {
 mod binary_tests {
     use super::{decode_binary_content, rasterize_pdf_page};
     use crate::content::DecodedContent;
-    use nyaterm_core::PreviewCategory;
+    use zzclawterm_core::PreviewCategory;
     use std::io::Cursor;
 
     #[test]

@@ -1,10 +1,10 @@
 use super::AiFeatureState;
 use gpui::RenderImage;
-use nyaterm_core::ai::provider_settings::{
+use zzclawterm_core::ai::provider_settings::{
     DEFAULT_MODEL_REASONING_EFFORTS, MODEL_REASONING_EFFORTS, available_provider_name,
     is_builtin_provider, model_belongs_to_provider, provider_default_url, provider_label,
 };
-use nyaterm_core::ai::{
+use zzclawterm_core::ai::{
     AiApiFormat, AiModelConfigItem, AiModelDiscovery, AiModelReasoningEffort, AiModelSource,
     AiProviderCredential, AiProviderKind,
 };
@@ -30,7 +30,7 @@ pub(in crate::features) enum ProviderMessage {
 
 impl ProviderMessage {
     pub(in crate::features) fn failure(error: &str, refresh: bool) -> Self {
-        let detail = nyaterm_core::sanitize_ai_diagnostic(error, 500);
+        let detail = zzclawterm_core::sanitize_ai_diagnostic(error, 500);
         if refresh {
             Self::DiscoveryFailed(detail)
         } else {
@@ -162,7 +162,7 @@ impl AiFeatureState {
             })
             .cloned();
         let mut credential = builtin.unwrap_or_else(|| AiProviderCredential {
-            id: format!("credential-{}", nyaterm_core::uuid()),
+            id: format!("credential-{}", zzclawterm_core::uuid()),
             name: String::new(),
             provider_kind: kind.clone(),
             icon_data_url: None,
@@ -206,7 +206,7 @@ impl AiFeatureState {
                 .insert(0, credential);
         }
         // Seed defaults by brand, then bind newly seeded models to this account.
-        let mut seed = nyaterm_core::AiSettings::default();
+        let mut seed = zzclawterm_core::AiSettings::default();
         super::settings::seed_builtin_ai_models_for_provider(&mut seed, &kind);
         for mut model in seed
             .models
@@ -214,7 +214,7 @@ impl AiFeatureState {
             .filter(|model| model.provider_kind.as_ref() == Some(&kind))
         {
             if !is_builtin_provider(&id) {
-                model.id = nyaterm_core::ai_model_id_for_credential(&id, &model.name);
+                model.id = zzclawterm_core::ai_model_id_for_credential(&id, &model.name);
                 model.credential_id = Some(id.clone());
             }
             model.enabled = false;
@@ -261,7 +261,7 @@ impl AiFeatureState {
                 .iter_mut()
                 .find(|model| model.id == discovery.id)
             {
-                model.last_seen_at = Some(nyaterm_core::now_rfc3339());
+                model.last_seen_at = Some(zzclawterm_core::now_rfc3339());
             } else {
                 self.settings.config.models.push(AiModelConfigItem {
                     id: discovery.id,
@@ -271,7 +271,7 @@ impl AiFeatureState {
                     credential_id: discovery.credential_id,
                     enabled: false,
                     source: AiModelSource::RustGenai,
-                    last_seen_at: Some(nyaterm_core::now_rfc3339()),
+                    last_seen_at: Some(zzclawterm_core::now_rfc3339()),
                     supported_reasoning_efforts: None,
                 });
             }
@@ -327,10 +327,10 @@ impl AiFeatureState {
             .models
             .iter()
             .find(|model| Some(&model.id) == self.settings.config.default_model_id.as_ref());
-        if !nyaterm_core::ai::provider_settings::model_reasoning_options(model)
+        if !zzclawterm_core::ai::provider_settings::model_reasoning_options(model)
             .contains(&self.settings.config.default_reasoning_effort)
         {
-            self.settings.config.default_reasoning_effort = nyaterm_core::AiReasoningEffort::Auto;
+            self.settings.config.default_reasoning_effort = zzclawterm_core::AiReasoningEffort::Auto;
         }
     }
     pub(in crate::features) fn complete_provider_discoveries(
@@ -367,7 +367,7 @@ impl AiFeatureState {
             failure.or(refresh.then_some(ProviderMessage::Discovered(count)));
         true
     }
-    pub(in crate::features) fn settings_config_mut(&mut self) -> &mut nyaterm_core::AiSettings {
+    pub(in crate::features) fn settings_config_mut(&mut self) -> &mut zzclawterm_core::AiSettings {
         self.invalidate_provider_jobs();
         &mut self.settings.config
     }

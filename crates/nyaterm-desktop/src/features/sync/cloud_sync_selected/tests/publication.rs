@@ -1,11 +1,11 @@
 use std::cell::{Cell, RefCell};
 use std::collections::BTreeMap;
 
-use nyaterm_core::cloud_sync::{CloudSyncRemote, RemoteFileCapacity};
-use nyaterm_core::sync_schema::keybindings::KeybindingPlatform;
-use nyaterm_core::{CloudSyncError, CloudSyncSettings, LocalCloudSyncOptions};
-use nyaterm_store::sync_selection::PreparedSelectedApply;
-use nyaterm_store::{StoreBlockingClient, StoreDomain};
+use zzclawterm_core::cloud_sync::{CloudSyncRemote, RemoteFileCapacity};
+use zzclawterm_core::sync_schema::keybindings::KeybindingPlatform;
+use zzclawterm_core::{CloudSyncError, CloudSyncSettings, LocalCloudSyncOptions};
+use zzclawterm_store::sync_selection::PreparedSelectedApply;
+use zzclawterm_store::{StoreBlockingClient, StoreDomain};
 use serde_json::json;
 
 use super::super::{publication, remote};
@@ -103,8 +103,8 @@ fn capture(
 }
 #[test]
 fn snippet_retries_exact_extension_bytes_and_collects_only_verified_ancestors() {
-    let dir = TestConfigDir::new("nyaterm-selected-snippet");
-    let unused = TestConfigDir::new("nyaterm-selected-snippet-unused");
+    let dir = TestConfigDir::new("zzclawterm-selected-snippet");
+    let unused = TestConfigDir::new("zzclawterm-selected-snippet-unused");
     let (store, mut settings, options) = setup(&dir, &unused);
     settings.provider = "gitee_snippet".into();
     let saved = settings.clone();
@@ -197,22 +197,22 @@ fn snippet_retries_exact_extension_bytes_and_collects_only_verified_ancestors() 
 
 #[test]
 fn disabling_a_category_does_not_discover_its_unregistered_pending_blob() {
-    use nyaterm_core::sync_schema::selection::{CloudSyncCategory, CloudSyncSelection};
-    use nyaterm_store::sync_selection::{SelectedPublication, SelectedReplica};
-    use nyaterm_sync::protocol::PendingPublication;
+    use zzclawterm_core::sync_schema::selection::{CloudSyncCategory, CloudSyncSelection};
+    use zzclawterm_store::sync_selection::{SelectedPublication, SelectedReplica};
+    use zzclawterm_sync::protocol::PendingPublication;
     use uuid::Uuid;
-    let dir = TestConfigDir::new("nyaterm-selected-frozen-pending");
-    let unused = TestConfigDir::new("nyaterm-selected-frozen-unused");
+    let dir = TestConfigDir::new("zzclawterm-selected-frozen-pending");
+    let unused = TestConfigDir::new("zzclawterm-selected-frozen-unused");
     let (store, mut settings, options) = setup(&dir, &unused);
     settings.selection = CloudSyncSelection::only(CloudSyncCategory::AiConfiguration);
     let pending = PendingPublication::new(
         Uuid::new_v4(),
         1,
         vec![1, 2, 3],
-        nyaterm_sync::engine::digest(b"document"),
+        zzclawterm_sync::engine::digest(b"document"),
     )
     .unwrap();
-    let path = nyaterm_sync::extensions::path(&pending.id);
+    let path = zzclawterm_sync::extensions::path(&pending.id);
     let remote = Snippet::default();
     remote.files.borrow_mut().insert(
         format!("{}/{}", options.remote_root, path),

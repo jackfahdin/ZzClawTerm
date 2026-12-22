@@ -1,6 +1,6 @@
 use gpui::{Context, FontWeight, IntoElement, KeyDownEvent, div, prelude::*, px, rgb};
-use nyaterm_core::models::credentials::PasswordUpdate;
-use nyaterm_ui::{NyaDropdownMenu, NyaInputShell, NyaMenuItem};
+use zzclawterm_core::models::credentials::PasswordUpdate;
+use zzclawterm_ui::{NyaDropdownMenu, NyaInputShell, NyaMenuItem};
 use rust_i18n::t;
 
 use crate::features::{NyaTermApp, text_inputs::TextInputSetup};
@@ -182,6 +182,6 @@ impl NyaTermApp {
         {
             body = body.child(div().text_xs().text_color(rgb(palette.danger)).child(error));
         }
-        body.text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+        body.text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
     }
 }

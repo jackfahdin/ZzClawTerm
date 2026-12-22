@@ -1,7 +1,7 @@
 use gpui::Context;
-use nyaterm_core::CloudSyncError;
-use nyaterm_core::cloud_sync::control::CloudSyncOperationControl;
-use nyaterm_store::StoreDomain;
+use zzclawterm_core::CloudSyncError;
+use zzclawterm_core::cloud_sync::control::CloudSyncOperationControl;
+use zzclawterm_store::StoreDomain;
 use rust_i18n::t;
 
 use crate::features::NyaTermApp;
@@ -21,14 +21,14 @@ impl NyaTermApp {
     pub(in crate::features) fn submit_store_request_with_password_rotation<R>(
         &mut self,
         generation: u64,
-        password: Option<nyaterm_core::SecretString>,
+        password: Option<zzclawterm_core::SecretString>,
         request: R,
-        apply: impl FnOnce(&mut Self, nyaterm_store::StoreEvent<R::Response>, &mut Context<Self>)
+        apply: impl FnOnce(&mut Self, zzclawterm_store::StoreEvent<R::Response>, &mut Context<Self>)
         + 'static,
         cx: &mut Context<Self>,
     ) -> bool
     where
-        R: nyaterm_store::StoreRequest,
+        R: zzclawterm_store::StoreRequest,
     {
         let Some(password) = password else {
             return self.submit_store_request(generation, request, apply, cx);
@@ -255,7 +255,7 @@ impl NyaTermApp {
                     }
                     Err(error) => {
                         let message = error.to_string();
-                        let entry = nyaterm_core::CloudSyncHistoryEntry::sync(
+                        let entry = zzclawterm_core::CloudSyncHistoryEntry::sync(
                             "failed",
                             "manual_push",
                             Some(this.cloud_sync.settings().provider.clone()),

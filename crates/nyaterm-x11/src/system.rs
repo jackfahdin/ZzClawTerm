@@ -1,5 +1,5 @@
 use crate::process::OwnedChild;
-use nyaterm_core::x11::{X11Connection, X11Endpoint, X11Error, X11Mode};
+use zzclawterm_core::x11::{X11Connection, X11Endpoint, X11Error, X11Mode};
 use std::io::{Read, Write};
 use std::net::{TcpStream, ToSocketAddrs};
 use std::process::{Command, Stdio};
@@ -340,7 +340,7 @@ pub fn probe(connection: &X11Connection) -> Result<(), X11Error> {
 #[cfg(test)]
 mod tests {
     use crate::system::{cookie, endpoint, handshake, probe};
-    use nyaterm_core::x11::{X11Connection, X11Endpoint};
+    use zzclawterm_core::x11::{X11Connection, X11Endpoint};
     #[test]
     fn conflicting_authorities_are_not_guessed() {
         assert!(cookie(b"host:0 MIT-MAGIC-COOKIE-1 00000000000000000000000000000000\nhost:0 MIT-MAGIC-COOKIE-1 11111111111111111111111111111111").is_none());
@@ -452,7 +452,7 @@ mod tests {
     #[cfg(unix)]
     fn cancelled_probe_reaps_the_process_group_and_pipe_reader() {
         use crate::system::output;
-        use nyaterm_core::x11::X11Error;
+        use zzclawterm_core::x11::X11Error;
         let started = std::time::Instant::now();
         assert_eq!(
             output(

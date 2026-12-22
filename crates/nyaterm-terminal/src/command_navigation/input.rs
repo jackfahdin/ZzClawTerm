@@ -1,6 +1,6 @@
 //! Submission evidence for navigation and presentation. It never changes the editing tracker.
 
-use nyaterm_core::terminal::input_tracker::{
+use zzclawterm_core::terminal::input_tracker::{
     MAX_TRACKED_INPUT_BYTES, TerminalInputState, get_tracked_submission_command,
     known_terminal_prompt_prefix,
 };
@@ -133,7 +133,7 @@ mod tests {
     use crate::TerminalCore;
     use crate::command_navigation::command_submission_evidence;
     use crate::command_navigation::input::visible_shell_prompt;
-    use nyaterm_core::terminal::input_tracker::{TerminalInputState, apply_terminal_input_data};
+    use zzclawterm_core::terminal::input_tracker::{TerminalInputState, apply_terminal_input_data};
 
     #[test]
     fn history_completion_and_single_line_paste_use_prompt_evidence() {

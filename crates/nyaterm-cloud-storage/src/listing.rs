@@ -1,7 +1,7 @@
 //! A failed/incomplete listing is never evidence that a sync space is empty.
 use std::collections::BTreeSet;
 
-use nyaterm_core::CloudSyncError;
+use zzclawterm_core::CloudSyncError;
 use serde_json::Value;
 
 pub(super) fn invalid() -> CloudSyncError {

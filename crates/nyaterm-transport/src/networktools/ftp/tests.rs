@@ -6,7 +6,7 @@ use std::net::{Shutdown, SocketAddr, TcpListener, TcpStream};
 use std::sync::mpsc::{Receiver, sync_channel};
 use std::time::{Duration, Instant};
 
-use nyaterm_core::models::networktools::FtpSettings;
+use zzclawterm_core::models::networktools::FtpSettings;
 
 use super::server::FtpServer;
 use crate::networktools::event::{NetworkToolEvent, TransferOutcome};
@@ -372,7 +372,7 @@ fn a_part_file_is_renamed_over_the_target_when_overwriting_is_allowed() {
     let mut data = client.open_data(addr);
     client
         .writer
-        .write_all(b"STOR target.bin.nyaterm-part-1\r\n")
+        .write_all(b"STOR target.bin.zzclawterm-part-1\r\n")
         .unwrap();
     assert_eq!(client.reply_code(), 150);
     data.write_all(b"new content").unwrap();
@@ -380,7 +380,7 @@ fn a_part_file_is_renamed_over_the_target_when_overwriting_is_allowed() {
     drop(data);
     assert_eq!(client.reply_code(), 226);
 
-    assert_eq!(client.command("RNFR target.bin.nyaterm-part-1"), 350);
+    assert_eq!(client.command("RNFR target.bin.zzclawterm-part-1"), 350);
     assert_eq!(client.command("RNTO target.bin"), 250);
     assert_eq!(
         fs::read(dir.path().join("target.bin")).unwrap(),
@@ -393,7 +393,7 @@ fn a_part_file_is_renamed_over_the_target_when_overwriting_is_allowed() {
 
 #[test]
 fn a_part_upload_is_reported_by_its_target_name() {
-    const PART: &str = "release.bin.nyaterm-part-78583992-7b01-4bd4-adea-30f1bbd5025d";
+    const PART: &str = "release.bin.zzclawterm-part-78583992-7b01-4bd4-adea-30f1bbd5025d";
     let dir = tempfile::tempdir().unwrap();
     let mut settings = config(dir.path());
     settings.allow_upload = true;
@@ -467,7 +467,7 @@ fn renaming_over_an_existing_file_is_refused_without_the_overwrite_setting() {
 
     // Moving the protected file aside is not a way around the setting.
     assert_eq!(client.command("RNFR target.bin"), 350);
-    assert_eq!(client.command("RNTO target.bin.nyaterm-backup-1"), 553);
+    assert_eq!(client.command("RNTO target.bin.zzclawterm-backup-1"), 553);
     assert_eq!(client.command("DELE target.bin"), 550);
     assert_eq!(fs::read(dir.path().join("target.bin")).unwrap(), b"old");
 
@@ -591,7 +591,7 @@ fn named_credentials_are_required_when_anonymous_login_is_off() {
     let dir = tempfile::tempdir().unwrap();
     let mut settings = config(dir.path());
     settings.allow_anonymous = false;
-    settings.username = "nyaterm".into();
+    settings.username = "zzclawterm".into();
     settings.set_password("fixture-password");
     let (mut server, addr, _events) = start(settings);
 
@@ -609,9 +609,9 @@ fn named_credentials_are_required_when_anonymous_login_is_off() {
         530,
         "every anonymous spelling is refused"
     );
-    assert_eq!(client.login("nyaterm", "wrong"), 530);
+    assert_eq!(client.login("zzclawterm", "wrong"), 530);
     assert_eq!(client.command("PWD"), 530);
-    assert_eq!(client.login("nyaterm", "fixture-password"), 230);
+    assert_eq!(client.login("zzclawterm", "fixture-password"), 230);
     assert!(client.reply_is("PWD", "257"));
 
     server.stop();

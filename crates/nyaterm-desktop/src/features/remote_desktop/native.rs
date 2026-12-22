@@ -3,11 +3,11 @@ use std::collections::HashSet;
 use gpui::{
     Bounds, Context, IntoElement, ParentElement as _, Pixels, Styled as _, canvas, div, rgb,
 };
-use nyaterm_remote_desktop::activex::{
+use zzclawterm_remote_desktop::activex::{
     NativeRdpConnectionEvent, NativeRdpDisconnectInfo, NativeRdpRect, NativeRdpSessionDetails,
 };
-use nyaterm_remote_desktop::{RdpError, RdpErrorKind, RemoteDesktopViewState};
-use nyaterm_windows_rdp::NativeRdpControl;
+use zzclawterm_remote_desktop::{RdpError, RdpErrorKind, RemoteDesktopViewState};
+use zzclawterm_windows_rdp::NativeRdpControl;
 use raw_window_handle::RawWindowHandle;
 use rust_i18n::t;
 
@@ -53,7 +53,7 @@ impl NyaTermApp {
             .size_full(),
         );
         if connecting {
-            view = view.child(nyaterm_ui::nya_passive_overlay(
+            view = view.child(zzclawterm_ui::nya_passive_overlay(
                 div()
                     .absolute()
                     .inset_0()
@@ -90,7 +90,7 @@ impl NyaTermApp {
         let Some(mut config) = session.native_rdp_config.take() else {
             return;
         };
-        if config.display.mode == nyaterm_remote_desktop::RdpDisplayMode::FitWindow {
+        if config.display.mode == zzclawterm_remote_desktop::RdpDisplayMode::FitWindow {
             let (width, height) = fit_native_desktop_dimensions(rect);
             config.display.width = width;
             config.display.height = height;
@@ -161,7 +161,7 @@ impl NyaTermApp {
     ) -> bool {
         let needs_native = self.native_surface_needed();
         if needs_native {
-            if let Err(error) = nyaterm_ui::enable_native_child_overlays(window) {
+            if let Err(error) = zzclawterm_ui::enable_native_child_overlays(window) {
                 for session in self.remote_desktop.sessions.values_mut() {
                     if session.native_rdp_config.take().is_some() || session.native_rdp.is_some() {
                         session.native_rdp = None;
@@ -488,8 +488,8 @@ fn fit_native_desktop_dimensions(rect: NativeRdpRect) -> (u32, u32) {
 #[cfg(test)]
 mod tests {
     use super::{native_disconnect_message, native_rdp_surface_visible};
-    use nyaterm_remote_desktop::RemoteDesktopViewState;
-    use nyaterm_remote_desktop::activex::NativeRdpDisconnectInfo;
+    use zzclawterm_remote_desktop::RemoteDesktopViewState;
+    use zzclawterm_remote_desktop::activex::NativeRdpDisconnectInfo;
 
     #[test]
     fn dismissing_an_overlay_never_resurrects_a_hidden_or_failed_tab() {
@@ -604,7 +604,7 @@ mod tests {
 
     #[test]
     fn disconnect_reasons_separate_transport_loss_from_a_server_session_end() {
-        use nyaterm_remote_desktop::RdpErrorKind;
+        use zzclawterm_remote_desktop::RdpErrorKind;
         for (extended, expected) in [
             (Some(3), RdpErrorKind::Timeout),
             (Some(4), RdpErrorKind::Timeout),

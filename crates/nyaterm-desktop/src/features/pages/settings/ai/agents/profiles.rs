@@ -8,11 +8,11 @@ use crate::features::pages::settings::{
     settings_form_row, settings_preference_row, settings_preference_section,
 };
 use gpui::{Context, FontWeight, div, prelude::*, px, rgb};
-use nyaterm_core::AiSettings;
-use nyaterm_core::ai::external_agents::{
+use zzclawterm_core::AiSettings;
+use zzclawterm_core::ai::external_agents::{
     AGENT_PRESETS, ExternalAgentProfile, profile_id, profiles,
 };
-use nyaterm_ui::{
+use zzclawterm_ui::{
     NyaButton, NyaButtonVariant, NyaDropdownMenu, NyaMenuItem, NyaSelectOption, NyaSwitch,
 };
 use rust_i18n::t;
@@ -27,10 +27,10 @@ impl SettingsPanel {
         let palette = self.theme_palette();
         self.agent_disclosure_focus
             .retain(|(id, _), _| profiles(settings).iter().any(|profile| profile.id == *id));
-        let selected = profile_id(&settings.default_agent_kind).unwrap_or("nyaterm");
+        let selected = profile_id(&settings.default_agent_kind).unwrap_or("zzclawterm");
         let default_agent = self.form_select_control(
             "ai-default-agent",
-            std::iter::once(NyaSelectOption::new("nyaterm", t!("ai.acp.builtin")))
+            std::iter::once(NyaSelectOption::new("zzclawterm", t!("ai.acp.builtin")))
                 .chain(profiles(settings).iter().map(|profile| {
                     let available = default_selectable(profile)
                         && !self.ai.agent_editor.errors.contains_key(&profile.id);
@@ -210,7 +210,7 @@ impl SettingsPanel {
             .gap_1()
             .child(
                 div()
-                    .text_size(nyaterm_ui::typography::UI_BODY_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_BODY_REMS)
                     .font_weight(FontWeight::SEMIBOLD)
                     .overflow_hidden()
                     .text_ellipsis()
@@ -219,14 +219,14 @@ impl SettingsPanel {
             .when(profile.name != strategy, |this| {
                 this.child(
                     div()
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .text_color(rgb(palette.text_muted))
                         .child(strategy.to_owned()),
                 )
             })
             .child(
                 div()
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .text_color(rgb(if presentation.warning {
                         palette.warning
                     } else {
@@ -237,7 +237,7 @@ impl SettingsPanel {
         if editor.dirty.contains(&id) {
             summary = summary.child(
                 div()
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .text_color(rgb(palette.text_muted))
                     .child(t!("settings.unappliedChanges")),
             );
@@ -264,7 +264,7 @@ impl SettingsPanel {
                             .flex()
                             .items_center()
                             .gap_2()
-                            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                             .child(
                                 div()
                                     .debug_selector({
@@ -341,7 +341,7 @@ impl SettingsPanel {
         if profile.strategy.manages_local_tools() {
             card = card.child(
                 div()
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .text_color(rgb(palette.text_muted))
                     .child(t!("ai.acp.localToolsHint")),
             );
@@ -459,7 +459,7 @@ impl SettingsPanel {
         }
         card = card.child(actions);
         if help && unavailable.is_none() {
-            use nyaterm_agent_client::acp::policy;
+            use zzclawterm_agent_client::acp::policy;
             let preset = profile.strategy.preset().expect("available strategy");
             let url = preset.documentation;
             let mut installation = div()
@@ -469,7 +469,7 @@ impl SettingsPanel {
                 .pt_3()
                 .border_t_1()
                 .border_color(rgb(palette.border))
-                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS);
+                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS);
             if profile.strategy.manages_local_tools() {
                 installation = installation.child(t!("ai.acp.genericInstall"));
             } else {
@@ -536,14 +536,14 @@ impl SettingsPanel {
             if !state.auth_methods.is_empty() || state.logout {
                 card = card.child(account).child(
                     div()
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .text_color(rgb(palette.text_muted))
                         .child(t!("ai.acp.accountImmediate")),
                 );
             } else if state.authenticated != Some(true) {
                 card = card.child(
                     div()
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .text_color(rgb(palette.text_muted))
                         .child(t!("ai.acp.cliLoginHint")),
                 );
@@ -595,7 +595,7 @@ impl SettingsPanel {
                     .gap_2()
                     .child(
                         div()
-                            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                             .child(t!("ai.acp.deleteHint")),
                     )
                     .child(

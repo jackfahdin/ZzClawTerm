@@ -1,9 +1,9 @@
-# nyaterm-completion-runtime
+# zzclawterm-completion-runtime
 
 Owns the completion query worker, bounded mutation/search queue, token and
 whole-command history caches, defensive user-spec loader and progressive result
 publication. Its only workspace
-dependency is `nyaterm-core`, including development dependencies.
+dependency is `zzclawterm-core`, including development dependencies.
 
 Construct `runtime::CompletionRuntime` with a blocking
 `history::CompletionHistoryRepository`, an optional spec directory and a typed
@@ -27,10 +27,10 @@ owns settings, task lifetimes, terminal fill authorization and store persistence
 futures and invokes a callback with ordinary results first. Nonempty paths cause
 one additional publication carrying the same ordinary result and revision; empty
 paths cause none. It starts no tasks. Desktop starts providers, merges candidates
-with `nyaterm_core::completion::merge`, and revalidates each publication against
+with `zzclawterm_core::completion::merge`, and revalidates each publication against
 current session, shell context, generations, input, sync state and fill policy.
 
-`cargo test -p nyaterm-completion-runtime` checks queue ordering/pressure,
+`cargo test -p zzclawterm-completion-runtime` checks queue ordering/pressure,
 invalidation, event ordering, closure, defensive spec loading and progressive
 publication ordering. Store-backed
 observation/deletion/restore and busy-database tests stay in desktop.

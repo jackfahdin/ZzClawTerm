@@ -342,7 +342,7 @@ mod tests {
     fn renamed_downloads_reserve_final_targets_before_writing() -> anyhow::Result<()> {
         for names in [["foo", "foo(1)"], ["foo(1)", "foo"]] {
             let root =
-                std::env::temp_dir().join(format!("nyaterm-reserved-{}", nyaterm_core::uuid()));
+                std::env::temp_dir().join(format!("zzclawterm-reserved-{}", zzclawterm_core::uuid()));
             std::fs::create_dir(&root)?;
             std::fs::write(root.join("foo"), b"existing")?;
             let options = SftpPathTransferOptions::new(
@@ -379,8 +379,8 @@ mod tests {
     #[test]
     fn normalized_names_use_reserved_rename_targets() -> anyhow::Result<()> {
         let root = std::env::temp_dir().join(format!(
-            "nyaterm-normalized-reserved-{}",
-            nyaterm_core::uuid()
+            "zzclawterm-normalized-reserved-{}",
+            zzclawterm_core::uuid()
         ));
         std::fs::create_dir(&root)?;
         std::fs::write(root.join("Readme"), b"existing")?;
@@ -413,8 +413,8 @@ mod tests {
     #[test]
     fn concurrent_batch_jobs_reserve_distinct_rename_candidates() -> anyhow::Result<()> {
         let root = std::env::temp_dir().join(format!(
-            "nyaterm-concurrent-targets-{}",
-            nyaterm_core::uuid()
+            "zzclawterm-concurrent-targets-{}",
+            zzclawterm_core::uuid()
         ));
         std::fs::create_dir(&root)?;
         let target = root.join("foo");
@@ -461,8 +461,8 @@ mod tests {
     -> anyhow::Result<()> {
         for policy in [SftpDuplicatePolicy::Overwrite, SftpDuplicatePolicy::Skip] {
             let root = std::env::temp_dir().join(format!(
-                "nyaterm-reservation-policy-{}",
-                nyaterm_core::uuid()
+                "zzclawterm-reservation-policy-{}",
+                zzclawterm_core::uuid()
             ));
             std::fs::create_dir(&root)?;
             let target = root.join("entry");

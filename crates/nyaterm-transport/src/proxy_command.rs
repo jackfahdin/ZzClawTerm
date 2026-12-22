@@ -39,7 +39,7 @@ pub(crate) async fn open_proxy_command_stream(
     let (started, startup) = oneshot::channel();
     let (cancel, mut cancelled) = oneshot::channel();
     let supervisor = std::thread::Builder::new()
-        .name("nyaterm-proxy-command".into())
+        .name("zzclawterm-proxy-command".into())
         .spawn(move || {
             let result = (|| -> anyhow::Result<_> {
                 let runtime = tokio::runtime::Builder::new_current_thread()

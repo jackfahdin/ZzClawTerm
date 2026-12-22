@@ -1,8 +1,8 @@
 use crate::features::pages::settings::global_search::item as settings_search_item;
 use crate::features::pages::settings::settings_preference_rows;
 use gpui::{Context, IntoElement, div, prelude::*, px, rgb};
-use nyaterm_core::themes::appearance::{AppIconColor, SystemAppearance, ThemeMode};
-use nyaterm_ui::{NyaSelectOption, ThemePalette};
+use zzclawterm_core::themes::appearance::{AppIconColor, SystemAppearance, ThemeMode};
+use zzclawterm_ui::{NyaSelectOption, ThemePalette};
 use rust_i18n::t;
 
 use crate::features::pages::settings::panel::SettingsPanel;
@@ -68,7 +68,7 @@ impl SettingsPanel {
                 .flex_col()
                 .gap_2()
                 .py_2()
-                .text_size(nyaterm_ui::typography::UI_BODY_REMS)
+                .text_size(zzclawterm_ui::typography::UI_BODY_REMS)
                 .text_color(rgb(palette.text))
                 .child(t!("settings.appIconColor"))
                 .child(self.icon_color_cards(palette, cx))
@@ -98,14 +98,14 @@ impl SettingsPanel {
             let label = t!(&key).into_owned();
             let id = format!("app-icon-{}", color.as_str());
             let selector = id.clone();
-            let preview = nyaterm_ui::icons::nyaterm_app_icon(palette, &color, 40.);
+            let preview = zzclawterm_ui::icons::zzclawterm_app_icon(palette, &color, 40.);
             cards = cards.child(
                 div()
                     .debug_selector(move || selector.clone())
                     .relative()
                     .min_w_0()
                     .child(
-                        nyaterm_ui::NyaButton::new(id, label.clone())
+                        zzclawterm_ui::NyaButton::new(id, label.clone())
                             .tooltip(label)
                             .compact()
                             .full_width()
@@ -159,17 +159,17 @@ impl SettingsPanel {
             ),
         };
         let fallback = match appearance {
-            SystemAppearance::Light => nyaterm_core::themes::appearance::DEFAULT_LIGHT_THEME_ID,
-            SystemAppearance::Dark => nyaterm_core::themes::DEFAULT_THEME_ID,
+            SystemAppearance::Light => zzclawterm_core::themes::appearance::DEFAULT_LIGHT_THEME_ID,
+            SystemAppearance::Dark => zzclawterm_core::themes::DEFAULT_THEME_ID,
         };
-        let preview_id = if nyaterm_core::themes::is_builtin(&selected)
+        let preview_id = if zzclawterm_core::themes::is_builtin(&selected)
             || summary.custom_themes.resolve(&selected).is_some()
         {
             selected.as_str()
         } else {
             fallback
         };
-        let preview = nyaterm_ui::resolve_theme_palette(preview_id, &summary.custom_themes);
+        let preview = zzclawterm_ui::resolve_theme_palette(preview_id, &summary.custom_themes);
         let active = self.settings.system_appearance == appearance;
         let mut options = self
             .settings
@@ -177,7 +177,7 @@ impl SettingsPanel {
             .iter()
             .filter(|(id, _)| {
                 *id == selected
-                    || nyaterm_ui::resolve_theme_palette(id, &summary.custom_themes).is_dark()
+                    || zzclawterm_ui::resolve_theme_palette(id, &summary.custom_themes).is_dark()
                         == (appearance == SystemAppearance::Dark)
             })
             .map(|(id, name)| NyaSelectOption::new(id.clone(), name.clone()))
@@ -215,14 +215,14 @@ impl SettingsPanel {
                     .gap_2()
                     .child(
                         div()
-                            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                             .text_color(rgb(palette.text))
                             .child(label),
                     )
                     .when(active, |row| {
                         row.child(
                             div()
-                                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                 .text_color(rgb(palette.accent))
                                 .child(t!("settings.themeInUse")),
                         )

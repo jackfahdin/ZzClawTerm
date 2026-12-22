@@ -6,11 +6,11 @@ use gpui::{
     Bounds, Context, FontWeight, IntoElement, Pixels, SharedString, anchored, div, point,
     prelude::*, px, rgb, rgba, svg,
 };
-use nyaterm_core::completion::types::{
+use zzclawterm_core::completion::types::{
     CandidateKind, CandidateSource, CompletionCandidate, CompletionMode,
 };
-use nyaterm_core::truncate_preview;
-use nyaterm_ui::{NyaScrollable, NyaTooltip};
+use zzclawterm_core::truncate_preview;
+use zzclawterm_ui::{NyaScrollable, NyaTooltip};
 use rust_i18n::t;
 use std::collections::HashSet;
 pub(in crate::features) const SUGGESTION_OVERLAY_HEADER_HEIGHT: f32 = 24.0;
@@ -40,7 +40,7 @@ impl NyaTermApp {
         // Only read a committed frame: rendering must not synthesize history.
         let view = self.terminal.view.views.get(session_id)?;
         let snapshot = view.frame_snapshot.as_ref()?;
-        nyaterm_terminal_gpui::geometry::terminal_cursor_display_cell(
+        zzclawterm_terminal_gpui::geometry::terminal_cursor_display_cell(
             snapshot,
             self.active_terminal_display_offset(),
             view.viewport_rows_for_ui(),
@@ -53,7 +53,7 @@ impl NyaTermApp {
         let session_id = self.session.active_id();
         let offset = self.active_terminal_display_offset();
         let snapshot = self.terminal_snapshot_for_session(session_id, offset);
-        nyaterm_terminal_gpui::geometry::terminal_cursor_display_cell(
+        zzclawterm_terminal_gpui::geometry::terminal_cursor_display_cell(
             &snapshot,
             offset,
             self.terminal_viewport_rows_for_session(session_id),
@@ -176,7 +176,7 @@ impl NyaTermApp {
                 } else {
                     palette.surface
                 }))
-                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .text_color(rgb(palette.text))
                 .cursor_pointer()
                 .on_click(cx.listener(move |this, _, window, cx| {
@@ -273,7 +273,7 @@ impl NyaTermApp {
                             .flex()
                             .items_center()
                             .justify_center()
-                            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                             .text_color(rgb(palette.text_dimmed))
                             .hover(|this| {
                                 this.bg(rgb(palette.surface_elevated))
@@ -341,7 +341,7 @@ impl NyaTermApp {
                         .bg(rgb(palette.surface_elevated))
                         .shadow_lg()
                         .font_family(crate::features::shell::gpui_code_font_family())
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .text_color(rgb(palette.text))
                         .whitespace_normal()
                         .child(
@@ -370,7 +370,7 @@ impl NyaTermApp {
                             .flex()
                             .items_center()
                             .gap_1()
-                            .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                             .font_weight(FontWeight(600.))
                             .text_color(rgb(palette.text_dimmed))
                             .child(
@@ -383,7 +383,7 @@ impl NyaTermApp {
                     )
                     .child(
                         div()
-                            .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                             .text_color(rgb(palette.text_dimmed))
                             .child(format!("{} {match_label}", state.items.len())),
                     ),
@@ -406,7 +406,7 @@ impl NyaTermApp {
                     .border_color(rgb(palette.border))
                     .flex()
                     .items_center()
-                    .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                     .text_color(rgb(palette.text_dimmed))
                     .child(div().min_w_0().truncate().child(footer)),
             )
@@ -512,7 +512,7 @@ pub(in crate::features::terminal) struct SuggestionLayout {
 }
 
 impl SuggestionLayout {
-    fn commands(metrics: nyaterm_ui::sizing::UiMetrics) -> Self {
+    fn commands(metrics: zzclawterm_ui::sizing::UiMetrics) -> Self {
         Self {
             row: metrics.text_height(COMMAND_SUGGESTION_ROW_HEIGHT, 1),
             bar: metrics.text_height(SUGGESTION_OVERLAY_HEADER_HEIGHT, 1),
@@ -520,7 +520,7 @@ impl SuggestionLayout {
     }
 
     pub(in crate::features::terminal) fn credentials(
-        metrics: nyaterm_ui::sizing::UiMetrics,
+        metrics: zzclawterm_ui::sizing::UiMetrics,
     ) -> Self {
         Self {
             row: metrics.text_height(36., 2),
@@ -897,7 +897,7 @@ mod overlay_position_tests {
     #[test]
     fn both_suggestion_lists_include_borders_and_fit_a_whole_row_at_every_size() {
         for size in 12..=24 {
-            let metrics = nyaterm_ui::sizing::UiMetrics::default().with_ui_font_size(size);
+            let metrics = zzclawterm_ui::sizing::UiMetrics::default().with_ui_font_size(size);
             for layout in [
                 SuggestionLayout::commands(metrics),
                 SuggestionLayout::credentials(metrics),
@@ -1117,7 +1117,7 @@ mod overlay_position_tests {
     #[test]
     fn whole_candidate_types_keep_their_presentation_without_legacy_descriptions() {
         use super::completion_suggestion_item;
-        use nyaterm_core::completion::types::{
+        use zzclawterm_core::completion::types::{
             CandidateKind, CandidateSource, CompletionCandidate,
         };
 

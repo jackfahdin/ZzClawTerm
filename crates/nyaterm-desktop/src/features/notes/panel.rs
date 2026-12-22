@@ -7,8 +7,8 @@ use gpui::{
     uniform_list,
 };
 
-use nyaterm_core::NoteNodeKind;
-use nyaterm_ui::{
+use zzclawterm_core::NoteNodeKind;
+use zzclawterm_ui::{
     NyaButton, NyaButtonVariant, NyaContextMenu, NyaDropdownMenu, NyaInputEvent, NyaInputState,
     NyaMenuItem, NyaScrollable as _, NyaSearchInput,
 };
@@ -18,7 +18,7 @@ use crate::features::{NyaTermApp, view_widgets::mono_icon};
 
 use super::NoteTreeRow;
 
-use nyaterm_notes_gpui::tree::NotesDragPayload;
+use zzclawterm_notes_gpui::tree::NotesDragPayload;
 pub(in crate::features) struct NotesPanel {
     app: WeakEntity<NyaTermApp>,
     search: Entity<NyaInputState>,
@@ -26,7 +26,7 @@ pub(in crate::features) struct NotesPanel {
     renaming_id: Option<String>,
     context_target: Rc<RefCell<Option<String>>>,
     scroll: UniformListScrollHandle,
-    metrics: nyaterm_ui::sizing::UiMetrics,
+    metrics: zzclawterm_ui::sizing::UiMetrics,
     focus: FocusHandle,
     #[cfg(test)]
     rows_built: usize,
@@ -77,7 +77,7 @@ impl NotesPanel {
         }
     }
 
-    fn update_metrics(&mut self, metrics: nyaterm_ui::sizing::UiMetrics) {
+    fn update_metrics(&mut self, metrics: zzclawterm_ui::sizing::UiMetrics) {
         if self.metrics != metrics {
             let scroll = self.scroll.0.borrow().base_handle.clone();
             let offset = scroll.offset();
@@ -308,7 +308,7 @@ impl Render for NotesPanel {
             root = root.child(
                 div()
                     .p_3()
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .text_color(rgb(palette.danger))
                     .child(error),
             );
@@ -333,14 +333,14 @@ impl Render for NotesPanel {
                     ))
                     .child(
                         div()
-                            .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                             .font_weight(gpui::FontWeight::MEDIUM)
                             .text_color(rgb(palette.text))
                             .child(t!("notes.emptyTitle").to_string()),
                     )
                     .child(
                         div()
-                            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                             .child(t!("notes.emptyDescription").to_string()),
                     )
                     .child(
@@ -421,7 +421,7 @@ impl Render for NotesPanel {
 }
 
 fn notes_more_menu(app: WeakEntity<NyaTermApp>) -> NyaDropdownMenu {
-    nyaterm_notes_gpui::menus::more_menu(Rc::new(move |action, window, cx| {
+    zzclawterm_notes_gpui::menus::more_menu(Rc::new(move |action, window, cx| {
         dispatch_menu_action(&app, action, window, cx);
     }))
 }
@@ -444,7 +444,7 @@ fn toolbar_button(
         .rounded_sm()
         .cursor_pointer()
         .hover(move |this| this.bg(rgb(palette.hover)))
-        .tooltip(move |window, cx| nyaterm_ui::NyaTooltip::new(tooltip.clone()).build(window, cx))
+        .tooltip(move |window, cx| zzclawterm_ui::NyaTooltip::new(tooltip.clone()).build(window, cx))
         .on_click(move |_, _, cx| {
             if let Some(app) = app.upgrade() {
                 app.update(cx, |app, cx| action(app, cx));
@@ -463,7 +463,7 @@ fn note_row(
     context_target: Rc<RefCell<Option<String>>>,
     _cx: &mut Context<NotesPanel>,
 ) -> gpui::AnyElement {
-    use nyaterm_notes_gpui::tree::{CanMoveHandler, TreeAction, TreeActionHandler, TreeHandlers};
+    use zzclawterm_notes_gpui::tree::{CanMoveHandler, TreeAction, TreeActionHandler, TreeHandlers};
     let move_app = app.clone();
     let can_move: CanMoveHandler = Rc::new(move |id, parent, cx| {
         move_app
@@ -479,10 +479,10 @@ fn note_row(
         });
     });
     let rename = (panel.renaming_id.as_deref() == Some(row.id.as_str())).then_some(&panel.rename);
-    nyaterm_notes_gpui::tree::note_row(
+    zzclawterm_notes_gpui::tree::note_row(
         row,
         selected_id,
-        nyaterm_notes_gpui::tree::NoteTreeAppearance {
+        zzclawterm_notes_gpui::tree::NoteTreeAppearance {
             palette,
             metrics: panel.metrics,
         },
@@ -502,7 +502,7 @@ fn note_context_menu_items(
     panel: WeakEntity<NotesPanel>,
     cx: &mut gpui::App,
 ) -> Vec<NyaMenuItem> {
-    use nyaterm_notes_gpui::menus::{NoteMenuTarget, note_folder_targets};
+    use zzclawterm_notes_gpui::menus::{NoteMenuTarget, note_folder_targets};
     let Some(app_entity) = app.upgrade() else {
         return Vec::new();
     };
@@ -525,23 +525,23 @@ fn note_context_menu_items(
         None
     };
     let handler = Rc::new(move |action, window: &mut Window, cx: &mut gpui::App| {
-        use nyaterm_notes_gpui::menus::MenuAction;
+        use zzclawterm_notes_gpui::menus::MenuAction;
         if let MenuAction::Rename { id, name } = action {
             let _ = panel.update(cx, |panel, cx| panel.begin_rename(id, name, window, cx));
             return;
         }
         dispatch_menu_action(&app, action, window, cx);
     });
-    nyaterm_notes_gpui::menus::context_menu_items(target, handler)
+    zzclawterm_notes_gpui::menus::context_menu_items(target, handler)
 }
 
 fn dispatch_menu_action(
     app: &WeakEntity<NyaTermApp>,
-    action: nyaterm_notes_gpui::menus::MenuAction,
+    action: zzclawterm_notes_gpui::menus::MenuAction,
     window: &mut Window,
     cx: &mut gpui::App,
 ) {
-    use nyaterm_notes_gpui::menus::MenuAction;
+    use zzclawterm_notes_gpui::menus::MenuAction;
     if let Some(app) = app.upgrade() {
         app.update(cx, |app, cx| match action {
             MenuAction::CreateNote(parent) => app.create_note_in_folder(parent, cx),
@@ -566,14 +566,14 @@ mod tests {
         AppContext as _, Entity, IntoElement, Modifiers, MouseButton, MouseDownEvent, MouseUpEvent,
         ParentElement as _, Render, Styled as _, TestAppContext, VisualTestContext, div, point, px,
     };
-    use nyaterm_core::{
+    use zzclawterm_core::{
         AppRuntime, NoteFolder, NoteSummary, NoteTreePayload, NotesUiState, RuntimeMode,
     };
 
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
     use crate::features::NyaTermApp;
     use crate::test_support::TestConfigDir;
-    use nyaterm_ui::NyaDialogWindowExt as _;
+    use zzclawterm_ui::NyaDialogWindowExt as _;
 
     use super::note_context_menu_items;
 
@@ -666,7 +666,7 @@ mod tests {
 
     #[test]
     fn context_menu_items_match_blank_folder_and_note_targets() {
-        let test_dir = TestConfigDir::new("nyaterm-notes-panel");
+        let test_dir = TestConfigDir::new("zzclawterm-notes-panel");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = test_app(&mut cx, test_dir.path());
@@ -773,7 +773,7 @@ mod tests {
 
     #[test]
     fn loaded_tauri_note_tree_builds_visible_rows() {
-        let test_dir = TestConfigDir::new("nyaterm-notes-panel");
+        let test_dir = TestConfigDir::new("zzclawterm-notes-panel");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = test_app(&mut cx, test_dir.path());
@@ -826,7 +826,7 @@ mod tests {
 
     #[test]
     fn note_delete_dialog_controls_remain_clickable_after_context_menu() {
-        let test_dir = TestConfigDir::new("nyaterm-notes-panel");
+        let test_dir = TestConfigDir::new("zzclawterm-notes-panel");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = test_app(&mut cx, test_dir.path());
@@ -855,7 +855,7 @@ mod tests {
         let host_app = app.clone();
         let (_, cx) = cx.add_window_view(move |window, cx| {
             let host = cx.new(|_| NotesHost { app: host_app });
-            nyaterm_ui::nya_root(host, window, cx)
+            zzclawterm_ui::nya_root(host, window, cx)
         });
         let cx: &mut VisualTestContext = cx;
         draw(&app, cx);

@@ -2,8 +2,8 @@ use gpui::{
     AnyElement, Context, FontWeight, IntoElement, SharedString, Window, div, prelude::*, px, rgb,
     svg,
 };
-use nyaterm_core::terminal_macro::TerminalMacro;
-use nyaterm_ui::{
+use zzclawterm_core::terminal_macro::TerminalMacro;
+use zzclawterm_ui::{
     NyaButtonVariant, NyaConfirmDialog, NyaDialogFooter, NyaDialogWindowExt as _, NyaDropdownMenu,
     NyaMenuItem, NyaScrollable as _, NyaSelectOption, NyaTooltip,
 };
@@ -165,7 +165,7 @@ impl NyaTermApp {
                         .disabled(!supported || edit_blocked)
                         .on_click(cx.listener(move |this, _, _, cx| {
                             let mut document = duplicate.clone();
-                            document.id = nyaterm_core::uuid();
+                            document.id = zzclawterm_core::uuid();
                             if is_script {
                                 this.edit_terminal_script(document, None, cx);
                             } else {

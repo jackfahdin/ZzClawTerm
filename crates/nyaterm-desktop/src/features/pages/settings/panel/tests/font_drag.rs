@@ -7,7 +7,7 @@ use gpui::{
     StatefulInteractiveElement as _, Styled as _, TestAppContext, TouchPhase, Window, div, point,
     px, size,
 };
-use nyaterm_ui::NyaScrollable as _;
+use zzclawterm_ui::NyaScrollable as _;
 
 struct ScrollHost {
     body: Entity<SettingsBodyHost>,
@@ -35,11 +35,11 @@ impl Render for ScrollHost {
 #[test]
 fn quick_font_drags_preserve_off_center_grips_in_scrolled_and_narrow_panes() {
     for width in [760., 360.] {
-        let dir = TestConfigDir::new("nyaterm-quick-font-drag");
+        let dir = TestConfigDir::new("zzclawterm-quick-font-drag");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app(&mut cx, dir.path());
-        cx.update(nyaterm_ui::init_components);
+        cx.update(zzclawterm_ui::init_components);
         app.update(&mut cx, |app, cx| {
             app.sync_component_theme(cx);
             app.open_page(NavItem::Settings, cx);
@@ -116,11 +116,11 @@ fn quick_font_drags_preserve_off_center_grips_in_scrolled_and_narrow_panes() {
 
 #[test]
 fn scrolling_during_a_font_drag_keeps_the_grip_and_updates_the_drop_without_a_move() {
-    let dir = TestConfigDir::new("nyaterm-scroll-font-drag");
+    let dir = TestConfigDir::new("zzclawterm-scroll-font-drag");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app(&mut cx, dir.path());
-    cx.update(nyaterm_ui::init_components);
+    cx.update(zzclawterm_ui::init_components);
     app.update(&mut cx, |app, cx| {
         app.sync_component_theme(cx);
         app.open_page(NavItem::Settings, cx);

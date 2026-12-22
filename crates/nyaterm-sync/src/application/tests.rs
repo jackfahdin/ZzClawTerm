@@ -1,4 +1,4 @@
-use nyaterm_core::sync_schema::{SyncFieldId, SyncProjection, SyncResourceId, SyncValues};
+use zzclawterm_core::sync_schema::{SyncFieldId, SyncProjection, SyncResourceId, SyncValues};
 use serde_json::json;
 
 use crate::application::isolate_changes;
@@ -21,11 +21,11 @@ fn invalid_group_keeps_local_value_while_independent_fields_apply() {
     let mut desired = local.clone();
     desired.insert(
         key("a", "name"),
-        nyaterm_core::sync_schema::SyncValue::new(&json!("Renamed")),
+        zzclawterm_core::sync_schema::SyncValue::new(&json!("Renamed")),
     );
     desired.insert(
         key("a", "network"),
-        nyaterm_core::sync_schema::SyncValue::new(&json!({"jump":"missing"})),
+        zzclawterm_core::sync_schema::SyncValue::new(&json!({"jump":"missing"})),
     );
     let application = isolate_changes(&local, &desired, |values| {
         values.get(&key("a", "network")) == local.get(&key("a", "network"))

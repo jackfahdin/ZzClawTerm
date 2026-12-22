@@ -1,5 +1,5 @@
 use crate::models::{NavItem, PanelSide, RightFocus};
-use nyaterm_core::models::workspace_layout::{WorkspaceLayoutProfile, WorkspaceLayoutProfiles};
+use zzclawterm_core::models::workspace_layout::{WorkspaceLayoutProfile, WorkspaceLayoutProfiles};
 
 /// The active panel state lives in `ShellPanelState`. These are saved profiles
 /// and the suspended base layout while a temporary focus presentation is active.

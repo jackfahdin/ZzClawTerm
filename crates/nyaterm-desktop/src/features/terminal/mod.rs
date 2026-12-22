@@ -32,9 +32,9 @@ mod terminal_surface_entity;
 mod view_state;
 
 pub(in crate::features) fn encoding_error_text(
-    error: nyaterm_core::character_encoding::EncodingError,
+    error: zzclawterm_core::character_encoding::EncodingError,
 ) -> String {
-    use nyaterm_core::character_encoding::EncodingError;
+    use zzclawterm_core::character_encoding::EncodingError;
     match error {
         EncodingError::UnsupportedEncoding => {
             rust_i18n::t!("terminal.encodingUnsupported").to_string()

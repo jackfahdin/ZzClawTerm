@@ -1,5 +1,5 @@
 use super::{RemoteDesktopFeatureState, RemoteDesktopSessionState};
-use nyaterm_remote_desktop::{RdpDisplayMetrics, RdpSessionState};
+use zzclawterm_remote_desktop::{RdpDisplayMetrics, RdpSessionState};
 use std::time::{Duration, Instant};
 
 pub(in crate::features::remote_desktop) const RESIZE_MIN_DELTA: u32 = 32;
@@ -113,7 +113,7 @@ mod tests {
     use super::{
         RESIZE_DEBOUNCE, rdp_resize_is_material, should_disable_dynamic_resize_after_state,
     };
-    use nyaterm_remote_desktop::{RdpDisplayMetrics, RdpError, RdpErrorKind};
+    use zzclawterm_remote_desktop::{RdpDisplayMetrics, RdpError, RdpErrorKind};
     use std::time::{Duration, Instant};
 
     #[test]
@@ -204,17 +204,17 @@ mod tests {
         let now = Instant::now();
         let error = RdpError::new(RdpErrorKind::Session, "resize failed");
         assert!(should_disable_dynamic_resize_after_state(
-            &nyaterm_remote_desktop::RdpSessionState::Failed(error.clone()),
+            &zzclawterm_remote_desktop::RdpSessionState::Failed(error.clone()),
             Some(now - Duration::from_secs(2)),
             now,
         ));
         assert!(!should_disable_dynamic_resize_after_state(
-            &nyaterm_remote_desktop::RdpSessionState::Failed(error),
+            &zzclawterm_remote_desktop::RdpSessionState::Failed(error),
             Some(now - Duration::from_secs(4)),
             now,
         ));
         assert!(!should_disable_dynamic_resize_after_state(
-            &nyaterm_remote_desktop::RdpSessionState::Connected,
+            &zzclawterm_remote_desktop::RdpSessionState::Connected,
             Some(now),
             now,
         ));

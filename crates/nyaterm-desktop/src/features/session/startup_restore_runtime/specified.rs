@@ -1,8 +1,8 @@
 use gpui::{Context, Window};
-use nyaterm_core::RestorableOpenTab;
-use nyaterm_core::connection_tree::catalog;
-use nyaterm_core::models::connection::ConnectionType;
-use nyaterm_core::models::startup::{plan_startup, supports_automatic_start};
+use zzclawterm_core::RestorableOpenTab;
+use zzclawterm_core::connection_tree::catalog;
+use zzclawterm_core::models::connection::ConnectionType;
+use zzclawterm_core::models::startup::{plan_startup, supports_automatic_start};
 
 use crate::features::NyaTermApp;
 

@@ -1,8 +1,8 @@
 //! Browser connection runtime: one helper process and one webview per tab.
 //!
 //! Policy for a browser connection — URL normalization and how a requested open
-//! mode resolves — lives in `nyaterm_core::browser`; the host lives in
-//! `nyaterm-browser` / `nyaterm-browser-helper`. This module owns what only the
+//! mode resolves — lives in `zzclawterm_core::browser`; the host lives in
+//! `zzclawterm-browser` / `zzclawterm-browser-helper`. This module owns what only the
 //! application can know: whether a tab can exist right now, what each tab is
 //! showing, and when the helper must be told about layout.
 //!
@@ -25,14 +25,14 @@ use std::time::Instant;
 
 use futures::channel::mpsc::UnboundedReceiver;
 use gpui::Entity;
-use nyaterm_core::runtime::wake::{ANY_INTEREST, EventWake};
-use nyaterm_ui::NyaInputState;
+use zzclawterm_core::runtime::wake::{ANY_INTEREST, EventWake};
+use zzclawterm_ui::NyaInputState;
 
-use nyaterm_browser::{
+use zzclawterm_browser::{
     BrowserCommand, BrowserEvent, BrowserHelper, DEFAULT_HEARTBEAT, PhysicalRect, SurfaceState,
     SurfaceSync,
 };
-use nyaterm_core::browser::BrowserOpenMode;
+use zzclawterm_core::browser::BrowserOpenMode;
 
 use crate::models::WorkspaceTabId;
 
@@ -89,7 +89,7 @@ fn supports_certificate_exception(capabilities: &[String]) -> bool {
     }
     capabilities
         .iter()
-        .any(|name| name == nyaterm_browser::protocol::capability::CERTIFICATE_EXCEPTION)
+        .any(|name| name == zzclawterm_browser::protocol::capability::CERTIFICATE_EXCEPTION)
 }
 
 /// One embedded browser tab.
@@ -100,8 +100,8 @@ pub(crate) struct BrowserTab {
     pub navigation: u64,
     pub certificate: Option<(String, String)>,
     pub origin_url: String,
-    pub profile: nyaterm_browser::profile::Profile,
-    pub native: Option<nyaterm_core::plugins::native::NativeLaunch>,
+    pub profile: zzclawterm_browser::profile::Profile,
+    pub native: Option<zzclawterm_core::plugins::native::NativeLaunch>,
     pub native_pending: bool,
     pub external_fallback_allowed: bool,
     /// Connection name, shown until the page reports a title.
@@ -165,7 +165,7 @@ pub(crate) struct BrowserTab {
     pub proxy: Option<String>,
     /// The relay owned by this tab. Dropping it cancels its listener and every
     /// live tunnel, so the route cannot outlive the page that asked for it.
-    pub relay: Option<Arc<nyaterm_transport::browser_relay::BrowserRelay>>,
+    pub relay: Option<Arc<zzclawterm_transport::browser_relay::BrowserRelay>>,
     /// Identity of the proxy configuration this tab was resolved against.
     /// `None` means the page needs no relay. A change means the tab has to be
     /// restarted, because the helper's proxy is an environment-level setting.
@@ -243,7 +243,7 @@ impl BrowserTab {
             navigation: 0,
             certificate: None,
             origin_url: start_url.clone(),
-            profile: nyaterm_browser::profile::Profile::new(),
+            profile: zzclawterm_browser::profile::Profile::new(),
             native: None,
             native_pending: false,
             external_fallback_allowed: false,
@@ -369,7 +369,7 @@ impl BrowserTab {
             && self
                 .error
                 .as_deref()
-                .is_some_and(nyaterm_browser::error::is_certificate_error)
+                .is_some_and(zzclawterm_browser::error::is_certificate_error)
             && self.certificate_exception_supported
     }
 
@@ -560,7 +560,7 @@ impl BrowserFeature {
             } => {
                 tab.certificate = None;
                 tab.certificate_exception_supported = false;
-                if protocol != nyaterm_browser::PROTOCOL_VERSION {
+                if protocol != zzclawterm_browser::PROTOCOL_VERSION {
                     tab.error = Some("Browser component protocol mismatch".into());
                     if let Some(mut helper) = tab.helper.take() {
                         helper.shutdown();
@@ -572,10 +572,10 @@ impl BrowserFeature {
                 // than assumed from the platform.
                 tab.certificate_exception_supported = supports_certificate_exception(&capabilities);
                 tab.focus_release_supported = capabilities.iter().any(|capability| {
-                    capability == nyaterm_browser::protocol::capability::FOCUS_RELEASE
+                    capability == zzclawterm_browser::protocol::capability::FOCUS_RELEASE
                 });
                 tab.accelerator_policy_supported = capabilities.iter().any(|capability| {
-                    capability == nyaterm_browser::protocol::capability::ACCELERATOR_POLICY
+                    capability == zzclawterm_browser::protocol::capability::ACCELERATOR_POLICY
                 });
                 tab.error = None;
                 true
@@ -585,7 +585,7 @@ impl BrowserFeature {
                 fingerprint,
             } => {
                 tab.certificate = Some((origin, fingerprint));
-                tab.error = Some(nyaterm_browser::error::CERTIFICATE_INVALID.into());
+                tab.error = Some(zzclawterm_browser::error::CERTIFICATE_INVALID.into());
                 tab.loading = false;
                 tab.progress = 0.0;
                 true
@@ -643,7 +643,7 @@ impl BrowserFeature {
                     tab.certificate = None;
                     None
                 } else if tab.certificate.is_some() {
-                    Some(nyaterm_browser::error::CERTIFICATE_INVALID.into())
+                    Some(zzclawterm_browser::error::CERTIFICATE_INVALID.into())
                 } else {
                     Some(error.unwrap_or_else(|| "unknown".into()))
                 };
@@ -675,7 +675,7 @@ impl BrowserFeature {
                 // paint again. Releasing it now keeps `usage()` honest and lets
                 // the retry start from a clean process instead of talking to a
                 // dead controller.
-                if nyaterm_browser::error::is_fatal_process_failure(&reason)
+                if zzclawterm_browser::error::is_fatal_process_failure(&reason)
                     && let Some(mut helper) = tab.helper.take()
                 {
                     helper.shutdown();
@@ -732,12 +732,12 @@ impl BrowserFeature {
         requested: BrowserOpenMode,
         proxy_configured: bool,
     ) -> (BrowserOpenMode, bool) {
-        nyaterm_core::browser::resolve_proxied_open_mode(
+        zzclawterm_core::browser::resolve_proxied_open_mode(
             requested,
-            nyaterm_core::browser::host_platform(),
+            zzclawterm_core::browser::host_platform(),
             embedded_host_ready(),
             proxy_configured,
-            nyaterm_browser::macos_major_version(),
+            zzclawterm_browser::macos_major_version(),
         )
     }
 
@@ -791,7 +791,7 @@ impl BrowserUsage {
 #[cfg(test)]
 mod tests {
     use crate::features::browser::{BrowserFeature, BrowserTab};
-    use nyaterm_browser::BrowserEvent;
+    use zzclawterm_browser::BrowserEvent;
     #[test]
     fn a_late_navigation_completion_cannot_replace_the_current_page() {
         let mut tab = BrowserTab::new("test".into(), "https://example.test/".into());
@@ -856,7 +856,7 @@ mod tests {
     fn certificate_exceptions_follow_the_engine_not_the_failure_alone() {
         let mut tab = BrowserTab::new("test".into(), "https://10.11.5.69/".into());
         tab.certificate = Some(("https://10.11.5.69".into(), "fingerprint".into()));
-        tab.error = Some(nyaterm_browser::error::CERTIFICATE_INVALID.into());
+        tab.error = Some(zzclawterm_browser::error::CERTIFICATE_INVALID.into());
 
         tab.certificate_exception_supported = true;
         assert!(tab.offers_certificate_exception());
@@ -866,7 +866,7 @@ mod tests {
         tab.certificate_exception_supported = true;
         tab.error = Some("cannot_connect".into());
         assert!(!tab.offers_certificate_exception());
-        tab.error = Some(nyaterm_browser::error::CERTIFICATE_INVALID.into());
+        tab.error = Some(zzclawterm_browser::error::CERTIFICATE_INVALID.into());
         tab.certificate = None;
         assert!(!tab.offers_certificate_exception());
     }
@@ -876,7 +876,7 @@ mod tests {
         let mut tab = BrowserTab::new("test".into(), "https://device.test/".into());
         for (capabilities, expected) in [
             (
-                vec![nyaterm_browser::protocol::capability::CERTIFICATE_EXCEPTION.into()],
+                vec![zzclawterm_browser::protocol::capability::CERTIFICATE_EXCEPTION.into()],
                 true,
             ),
             (vec!["unknown".into()], false),
@@ -886,7 +886,7 @@ mod tests {
             assert!(BrowserFeature::apply_event(
                 &mut tab,
                 BrowserEvent::Ready {
-                    protocol: nyaterm_browser::PROTOCOL_VERSION,
+                    protocol: zzclawterm_browser::PROTOCOL_VERSION,
                     runtime: "test".into(),
                     scale_milli: 1000,
                     capabilities,
@@ -904,14 +904,14 @@ mod tests {
         for (capabilities, expected) in [
             (Vec::new(), false),
             (
-                vec![nyaterm_browser::protocol::capability::FOCUS_RELEASE.to_string()],
+                vec![zzclawterm_browser::protocol::capability::FOCUS_RELEASE.to_string()],
                 true,
             ),
         ] {
             BrowserFeature::apply_event(
                 &mut tab,
                 BrowserEvent::Ready {
-                    protocol: nyaterm_browser::PROTOCOL_VERSION,
+                    protocol: zzclawterm_browser::PROTOCOL_VERSION,
                     runtime: "test".into(),
                     scale_milli: 1000,
                     capabilities,
@@ -928,14 +928,14 @@ mod tests {
         for (capabilities, expected) in [
             (Vec::new(), false),
             (
-                vec![nyaterm_browser::protocol::capability::ACCELERATOR_POLICY.to_string()],
+                vec![zzclawterm_browser::protocol::capability::ACCELERATOR_POLICY.to_string()],
                 true,
             ),
         ] {
             BrowserFeature::apply_event(
                 &mut tab,
                 BrowserEvent::Ready {
-                    protocol: nyaterm_browser::PROTOCOL_VERSION,
+                    protocol: zzclawterm_browser::PROTOCOL_VERSION,
                     runtime: "test".into(),
                     scale_milli: 1000,
                     capabilities,
@@ -947,7 +947,7 @@ mod tests {
 
     #[test]
     fn a_pane_that_stops_taking_keys_releases_the_keyboard_once() {
-        use nyaterm_browser::BrowserCommand;
+        use zzclawterm_browser::BrowserCommand;
 
         let mut tab = BrowserTab::new("test".into(), "https://10.11.5.69/".into());
         tab.focus_release_supported = true;
@@ -982,7 +982,7 @@ mod tests {
 mod preserved_tests {
     use crate::features::browser::{BrowserFeature, BrowserTab};
     use crate::models::WorkspaceTabId;
-    use nyaterm_browser::{BrowserEvent, PhysicalRect};
+    use zzclawterm_browser::{BrowserEvent, PhysicalRect};
     use std::time::{Duration, Instant};
     fn tab() -> BrowserTab {
         let mut tab = BrowserTab::new("switch".to_string(), "https://192.168.1.1/".to_string());
@@ -1002,7 +1002,7 @@ mod preserved_tests {
         page.rect = PhysicalRect::new(0, 0, 640, 480);
         assert_eq!(
             page.pending_focus_command(),
-            Some(nyaterm_browser::BrowserCommand::Focus)
+            Some(zzclawterm_browser::BrowserCommand::Focus)
         );
         page.visible = false;
         assert_eq!(page.pending_focus_command(), None);
@@ -1189,12 +1189,12 @@ mod preserved_tests {
                 navigation: 1,
                 url: "https://192.168.1.1/".into(),
                 success: false,
-                error: Some(nyaterm_browser::error::AUTHENTICATION_REQUIRED.into()),
+                error: Some(zzclawterm_browser::error::AUTHENTICATION_REQUIRED.into()),
             },
         );
         assert_eq!(
             tab.error.as_deref(),
-            Some(nyaterm_browser::error::AUTHENTICATION_REQUIRED)
+            Some(zzclawterm_browser::error::AUTHENTICATION_REQUIRED)
         );
         assert!(!tab.loading);
         assert!(!tab.credentials_pending);
@@ -1220,7 +1220,7 @@ mod preserved_tests {
         );
         assert_eq!(
             tab.error.as_deref(),
-            Some(nyaterm_browser::error::CERTIFICATE_INVALID)
+            Some(zzclawterm_browser::error::CERTIFICATE_INVALID)
         );
         assert!(tab.certificate.is_some());
         BrowserFeature::apply_event(
@@ -1342,9 +1342,9 @@ mod preserved_tests {
         // a pure state-machine test: starting it binds a loopback port.
         tab.relay_failed = false;
         tab.relay = Some(
-            nyaterm_transport::browser_relay::BrowserRelay::start(
-                nyaterm_transport::browser_relay::BrowserRelayConfig {
-                    proxy: Some(nyaterm_transport::SshProxyConfig {
+            zzclawterm_transport::browser_relay::BrowserRelay::start(
+                zzclawterm_transport::browser_relay::BrowserRelayConfig {
+                    proxy: Some(zzclawterm_transport::SshProxyConfig {
                         protocol: "http".into(),
                         host: "127.0.0.1".into(),
                         port: 9,

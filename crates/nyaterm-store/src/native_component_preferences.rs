@@ -1,9 +1,9 @@
 //! Native component preferences have their own contract; V1 plugin preferences stay unchanged.
-use nyaterm_core::plugins::native::catalog::NativeSelection;
-use nyaterm_core::plugins::native::{
+use zzclawterm_core::plugins::native::catalog::NativeSelection;
+use zzclawterm_core::plugins::native::{
     NativeComponentId, NativePreference, NativePreferences, SCHEMA,
 };
-use nyaterm_core::plugins::{ErrorCode, PluginError, PluginResult};
+use zzclawterm_core::plugins::{ErrorCode, PluginError, PluginResult};
 use redb::{Database, ReadableDatabase, TableDefinition};
 use std::path::Path;
 
@@ -139,13 +139,13 @@ impl NativePreferenceStore {
 #[cfg(test)]
 mod tests {
     use crate::native_component_preferences::NativePreferenceStore;
-    use nyaterm_core::plugins::native::{NativeComponentId, NativePreference};
-    use nyaterm_core::test_support::TestTempDir;
+    use zzclawterm_core::plugins::native::{NativeComponentId, NativePreference};
+    use zzclawterm_core::test_support::TestTempDir;
     #[test]
     fn additional_component_preferences_do_not_break_old_client_documents() {
         use crate::native_component_preferences::TABLE;
         use redb::ReadableDatabase;
-        let root = TestTempDir::new("nyaterm-native-x11-preferences");
+        let root = TestTempDir::new("zzclawterm-native-x11-preferences");
         std::fs::create_dir_all(root.path()).unwrap();
         let store = NativePreferenceStore::open(&root.join("preferences.redb")).unwrap();
         let mut preferences = store.load().unwrap();
@@ -211,8 +211,8 @@ mod tests {
     }
     #[test]
     fn version_selection_is_atomic_and_does_not_replace_existing_preferences() {
-        use nyaterm_core::plugins::native::catalog::{InstalledComponent, NativeSelection};
-        let root = TestTempDir::new("nyaterm-native-selection");
+        use zzclawterm_core::plugins::native::catalog::{InstalledComponent, NativeSelection};
+        let root = TestTempDir::new("zzclawterm-native-selection");
         std::fs::create_dir_all(root.path()).unwrap();
         let path = root.join("native.redb");
         let store = NativePreferenceStore::open(&path).unwrap();
@@ -256,7 +256,7 @@ mod tests {
     }
     #[test]
     fn native_preferences_round_trip_without_changing_plugin_preferences() {
-        let root = TestTempDir::new("nyaterm-native-preferences");
+        let root = TestTempDir::new("zzclawterm-native-preferences");
         std::fs::create_dir_all(root.path()).unwrap();
         let path = root.join("native.redb");
         let store = NativePreferenceStore::open(&path).unwrap();
@@ -278,7 +278,7 @@ mod tests {
     #[test]
     fn unknown_preference_schema_is_preserved_and_not_reinitialized() {
         use redb::TableDefinition;
-        let root = TestTempDir::new("nyaterm-native-unknown-preferences");
+        let root = TestTempDir::new("zzclawterm-native-unknown-preferences");
         std::fs::create_dir_all(root.path()).unwrap();
         let path = root.join("preferences.redb");
         let database = redb::Database::create(&path).unwrap();

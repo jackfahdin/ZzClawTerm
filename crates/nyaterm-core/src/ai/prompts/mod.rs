@@ -244,7 +244,7 @@ pub(super) fn user_prompt(request: &AiChatRequest, settings: &AiSettings, agent:
         ": "
     };
     let mut text = format!(
-        "{}{separator}{}\n{}:\n{}\n\n{}:\n<nyaterm-primary-terminal-context untrusted=\"true\">\n",
+        "{}{separator}{}\n{}:\n{}\n\n{}:\n<zzclawterm-primary-terminal-context untrusted=\"true\">\n",
         if agent { &l.objective } else { &l.task },
         if agent { "" } else { action },
         l.user_request,
@@ -278,13 +278,13 @@ pub(super) fn user_prompt(request: &AiChatRequest, settings: &AiSettings, agent:
     ] {
         text.push_str(&format!("- {}: {value}\n", label));
     }
-    text.push_str(&format!("\n{} ({}):\n{}\n</nyaterm-primary-terminal-context>\n\n{}:\n{}\n{}: {}\n{}: {}\n{}: {}\n{}",
+    text.push_str(&format!("\n{} ({}):\n{}\n</zzclawterm-primary-terminal-context>\n\n{}:\n{}\n{}: {}\n{}: {}\n{}: {}\n{}",
         l.output, settings.context_line_limit, ctx.recent_output, l.requirements, c.language,
         l.language, c.name, l.safety_mode, request.options.safety_mode, l.max_commands, request.options.max_output_commands,
         c.noninteractive));
     if agent {
         // External agents finish in ordinary text; final_answer is a native Agent tool.
-        if request.agent_kind != AiAgentKind::Nyaterm {
+        if request.agent_kind != AiAgentKind::ZzClawTerm {
             return text;
         }
         if let Some(context) = &request.options.agent_context {

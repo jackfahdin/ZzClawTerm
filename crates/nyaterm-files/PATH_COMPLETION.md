@@ -1,6 +1,6 @@
 # File-browser path completion
 
-Implements [#1345](https://github.com/nyakang/nyaterm/issues/1345) in both panes
+Implements [#1345](https://github.com/nyakang/zzclawterm/issues/1345) in both panes
 of the independent file manager and in the session file-browser sidebar.
 
 ## Interaction
@@ -21,7 +21,7 @@ of the independent file manager and in the session file-browser sidebar.
 
 ## Ownership and query lifecycle
 
-`nyaterm-files::file_browser::completion` owns path resolution, matching and
+`zzclawterm-files::file_browser::completion` owns path resolution, matching and
 bounded backend enumeration. Local, SFTP, the already selected SSH shell
 backend, FTP/FTPS and ADB all implement that contract. Completion does not
 select a new SSH backend or persist preferences.
@@ -56,7 +56,7 @@ Bounded FTP enumeration can stop before the server finishes sending data. A
 completion reply can race with ABOR; the connection must consume both replies
 before its next command. The `suppaftp` fork's additive `abort_with_fence` API
 uses a NOOP reply as that boundary. Its implementation and socket regressions
-are committed on the `nyaterm` branch at
+are committed on the `zzclawterm` branch at
 `8a9882d1f591711cd83fad3ca370b14a44623025`, pinned by this workspace.
 
 ## Validation

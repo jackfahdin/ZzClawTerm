@@ -15,7 +15,7 @@ use gpui::{
     EntityId, FontWeight, IntoElement, Pixels, Point, SharedString, SpringAnimation, SpringConfig,
     SpringPlayback, WeakEntity, Window, canvas, deferred, div, prelude::*, px, rgb,
 };
-use nyaterm_ui::{NyaSelectOption, NyaTooltip, icons::mono_icon};
+use zzclawterm_ui::{NyaSelectOption, NyaTooltip, icons::mono_icon};
 
 use crate::features::settings::spacing::TerminalSpacing;
 use crate::features::{
@@ -229,7 +229,7 @@ impl SettingsPanel {
                                             .font_family(
                                                 crate::features::shell::gpui_code_font_family(),
                                             )
-                                            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                             .text_color(rgb(if has_image {
                                                 palette.text
                                             } else {
@@ -428,7 +428,7 @@ impl SettingsPanel {
                 this.child(
                     div()
                         .py_1()
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .text_color(rgb(palette.text_muted))
                         .child(summary),
                 )
@@ -469,7 +469,7 @@ impl SettingsPanel {
                                 .gap_2()
                                 .child(
                                     div().flex_1().min_w_0().child(
-                                        nyaterm_ui::NyaSlider::new(slider)
+                                        zzclawterm_ui::NyaSlider::new(slider)
                                             .accessibility_label(label.clone())
                                             .tab_stop(true)
                                             .w_full(),
@@ -482,7 +482,7 @@ impl SettingsPanel {
                                         .child(self.existing_number_input_box(field.input_id())),
                                 )
                                 .child(
-                                    nyaterm_ui::NyaButton::new(format!("reset-{key}"), "")
+                                    zzclawterm_ui::NyaButton::new(format!("reset-{key}"), "")
                                         .form_control()
                                         .icon("icons/fe/refresh.svg")
                                         .tooltip(t!("settings.resetSpacing"))
@@ -786,7 +786,7 @@ impl SettingsPanel {
                             .flex()
                             .items_center()
                             .gap_1p5()
-                            .text_size(nyaterm_ui::typography::UI_BODY_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_BODY_REMS)
                             .font_weight(FontWeight::NORMAL)
                             .text_color(rgb(palette.text))
                             .when(sortable, |label| {
@@ -1086,13 +1086,13 @@ fn appearance_form_section_with_action(
     action: impl IntoElement,
     content: impl IntoElement,
 ) -> impl IntoElement {
-    nyaterm_ui::presentation::forms::settings_section_body(
+    zzclawterm_ui::presentation::forms::settings_section_body(
         palette,
         Some(div().child(title.into()).into_any_element()),
         desc,
         Some(action.into_any_element()),
         content.into_any_element(),
-        nyaterm_ui::presentation::forms::SettingsSectionStyle::Grouped,
+        zzclawterm_ui::presentation::forms::SettingsSectionStyle::Grouped,
     )
 }
 
@@ -1119,7 +1119,7 @@ fn appearance_icon_text_button(
     label: impl Into<SharedString>,
     on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
 ) -> impl IntoElement {
-    nyaterm_ui::NyaButton::new(id, label)
+    zzclawterm_ui::NyaButton::new(id, label)
         .form_control()
         .icon(icon_path)
         .text_color(rgb(if icon_path == "icons/fe/delete.svg" {
@@ -1230,7 +1230,7 @@ fn appearance_icon_button(
     tooltip: impl Into<SharedString>,
     on_click: AppearanceClickHandler,
 ) -> impl IntoElement {
-    nyaterm_ui::NyaButton::new(id, "")
+    zzclawterm_ui::NyaButton::new(id, "")
         .form_control()
         .icon(icon_path)
         .text_color(rgb(palette.danger))

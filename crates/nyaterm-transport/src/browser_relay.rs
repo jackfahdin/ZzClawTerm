@@ -77,7 +77,7 @@ impl BrowserRelay {
         let cancel = ConnectionAttempt::default();
         let stop = cancel.clone();
         let worker = std::thread::Builder::new()
-            .name("nyaterm-browser-relay".into())
+            .name("zzclawterm-browser-relay".into())
             .spawn(move || {
                 let Ok(runtime) = tokio::runtime::Builder::new_multi_thread()
                     .worker_threads(2)

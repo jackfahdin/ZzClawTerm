@@ -1,6 +1,6 @@
 //! Authorization is checked at admission and by adapters immediately before I/O.
-use nyaterm_core::plugins::extension::{Authorization, Capability, Grant, HostRequest, Scope};
-use nyaterm_core::plugins::{ErrorCode, PluginError, PluginResult};
+use zzclawterm_core::plugins::extension::{Authorization, Capability, Grant, HostRequest, Scope};
+use zzclawterm_core::plugins::{ErrorCode, PluginError, PluginResult};
 use std::sync::{
     Arc, RwLock,
     atomic::{AtomicBool, Ordering},
@@ -143,7 +143,7 @@ fn denied() -> PluginError {
 #[cfg(test)]
 mod tests {
     use crate::authority::Authority;
-    use nyaterm_core::plugins::extension::{Authorization, Capability, Grant, HostRequest, Scope};
+    use zzclawterm_core::plugins::extension::{Authorization, Capability, Grant, HostRequest, Scope};
 
     #[test]
     fn background_session_events_require_an_explicit_session_list_grant() {

@@ -13,9 +13,9 @@ From the checkout root, using Docker with BuildKit and host Python 3.11+:
 docker buildx build --builder default --load \
   --build-arg BUILDER_UID="$(id -u)" --build-arg BUILDER_GID="$(id -g)" \
   --build-arg RUST_VERSION="$(python3 -c 'import tomllib; print(tomllib.load(open("rust-toolchain.toml", "rb"))["toolchain"]["channel"])')" \
-  -t nyaterm-focal scripts/compat/linux-focal
+  -t zzclawterm-focal scripts/compat/linux-focal
 docker run --rm --user "$(id -u):$(id -g)" \
-  -v "$PWD:/src" -w /src nyaterm-focal
+  -v "$PWD:/src" -w /src zzclawterm-focal
 ```
 
 Run these commands on a native x86-64 or ARM64 Linux host. The pinned Ubuntu image
@@ -32,7 +32,7 @@ The default command also runs the remote-desktop and Android crate tests.
 
 `build.sh` sets `NYATERM_LINUX_COMPAT=glibc231` at compile time for all
 executables, preserving installed-data isolation even for direct binary launches.
-The installed `nyaterm-compat` deb can download the signed
+The installed `zzclawterm-compat` deb can download the signed
 `linux-x86_64-deb-glibc231` or `linux-aarch64-deb-glibc231` update for its own
 architecture and install it with Polkit or sudo authorization.
 Archive installations still require manual replacement with compatibility artifacts.
@@ -83,9 +83,9 @@ helper handshake/disconnect without a guest; application archives remain slim.
 The slim archive includes `abi-report.json`, the application, MCP, a portable-mode
 marker, license, read-only diagnosis and Chinese offline instructions. Protocol
 helpers, ADB and FFmpeg are separate signed components. The application archive
-also includes a **private CPU OpenGL fallback runtime**. `start-nyaterm.sh` now
+also includes a **private CPU OpenGL fallback runtime**. `start-zzclawterm.sh` now
 defaults to the system graphics stack, where GPUI prefers available hardware GPUs;
-`start-nyaterm.sh --software` selects the bundled fallback without requiring
+`start-zzclawterm.sh --software` selects the bundled fallback without requiring
 Vulkan or a proprietary NVIDIA driver. No Rust, Python,
 package manager, AppImage/FUSE or libc installation is needed on the destination.
 The tarball works without package-manager installation, including customized
@@ -104,10 +104,10 @@ python3 scripts/compat/linux-focal/package.py \
   --opengl target/linux-focal/opengl --output target/focal-review --deb
 ```
 
-Both formats pass the same ABI/runtime audits. The `nyaterm-compat` package
-installs the renderer-selecting launcher under `/opt/nyaterm-compat` and exposes
-`/usr/bin/nyaterm-compat`. The installed build stores data in
-`~/.nyaterm-compat/` (`~/.nyaterm-compat-preview/` for prerelease binaries), so
+Both formats pass the same ABI/runtime audits. The `zzclawterm-compat` package
+installs the renderer-selecting launcher under `/opt/zzclawterm-compat` and exposes
+`/usr/bin/zzclawterm-compat`. The installed build stores data in
+`~/.zzclawterm-compat/` (`~/.zzclawterm-compat-preview/` for prerelease binaries), so
 `/opt` stays root-owned. Its cache, logs, crash reports, single-instance lock and
 MCP discovery also use the compatibility namespace. Standard stable/preview
 installs retain their existing paths; the portable tarball retains local `data/`.
@@ -153,9 +153,9 @@ and any environment overrides supplied by the user.
 
 | Selection | Portable tar | Installed deb |
 | --- | --- | --- |
-| Default system/GPU path | `./start-nyaterm.sh` | `nyaterm-compat` or the normal desktop entry |
-| Explicit CPU fallback | `./start-nyaterm.sh --software` | `nyaterm-compat --software` or the desktop entry's **Start with CPU software rendering** action |
-| Environment selection | `NYATERM_RENDERER=software ./start-nyaterm.sh` | `NYATERM_RENDERER=software nyaterm-compat` |
+| Default system/GPU path | `./start-zzclawterm.sh` | `zzclawterm-compat` or the normal desktop entry |
+| Explicit CPU fallback | `./start-zzclawterm.sh --software` | `zzclawterm-compat --software` or the desktop entry's **Start with CPU software rendering** action |
+| Environment selection | `NYATERM_RENDERER=software ./start-zzclawterm.sh` | `NYATERM_RENDERER=software zzclawterm-compat` |
 
 `NYATERM_RENDERER=gpu` selects the system path. A leading `--gpu` or `--software`
 overrides that variable; use a leading `--` to pass a literal launcher option to
@@ -171,11 +171,11 @@ default system/GPU path does not add these overrides. See the acceptance matrix
 below before deploying software mode to a new desktop environment.
 
 The already published `compat-glibc231-2.0.1` assets retain their original CPU
-launcher and SHA-256 values. For that existing portable package, `./nyaterm`
+launcher and SHA-256 values. For that existing portable package, `./zzclawterm`
 already uses system drivers. To apply this change in place, close NyaTerm, back up
-and replace only `start-nyaterm.sh` from this revision (mode 0755), retaining all
+and replace only `start-zzclawterm.sh` from this revision (mode 0755), retaining all
 binaries, `opengl/` and `data/`. For an installed package, the corresponding file
-is `/opt/nyaterm-compat/start-nyaterm.sh`; a newly built deb additionally provides
+is `/opt/zzclawterm-compat/start-zzclawterm.sh`; a newly built deb additionally provides
 the desktop CPU action.
 
 ## Private OpenGL runtime
@@ -192,7 +192,7 @@ Micromamba, compilers or Python. These libraries are not installed system-wide.
 
 Build tools are cached by host architecture. Runtime and patchelf caches use separate prefixes containing the SHA-256 of their
 respective lock files. Changing either lock creates a new environment for that
-component. A successful runtime creation writes `.nyaterm-lock.sha256`; an
+component. A successful runtime creation writes `.zzclawterm-lock.sha256`; an
 incomplete or mismatched prefix is rejected. `NYATERM_OPENGL_RUNTIME` may select
 a fresh prefix; an existing custom prefix must have the matching stamp. Old
 unmarked caches must be removed or replaced explicitly. `NYATERM_PATCHELF` is
@@ -226,7 +226,7 @@ usage and lower graphics performance.
 ```sh
 python3 -m unittest scripts.tests.test_linux_focal scripts.tests.test_linux_focal_launcher
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/src" -w /src \
-  nyaterm-focal bash scripts/compat/linux-focal/smoke.sh
+  zzclawterm-focal bash scripts/compat/linux-focal/smoke.sh
 ```
 
 The smoke test extracts the actual archive into a new temporary directory,
@@ -242,7 +242,7 @@ The dedicated `Linux glibc 2.31` Actions workflow is callable by Release and
 manually through `workflow_dispatch` (Actions → Linux glibc 2.31 → Run workflow).
 It does not run automatically for PRs or main pushes. Every stable/preview Release
 and full signing rehearsal requires both architectures. The matrix uses native
-Ubuntu x64/ARM64 runners, or the corresponding `nyaterm-x64`/`nyaterm-arm64`
+Ubuntu x64/ARM64 runners, or the corresponding `zzclawterm-x64`/`zzclawterm-arm64`
 self-hosted runners. Each job builds,
 audits, tests, exercises the CPU fallback without Vulkan/NVIDIA, and uploads the
 archive and deb with v2 source records after all gates pass. No per-package
@@ -285,7 +285,7 @@ shipped; default system-driver mode still needs a working graphics driver.
 
 The application archive contains the application, MCP and the private OpenGL
 runtime. RDP, VNC, SPICE and Android helpers are released independently from
-`nyakang/nyaterm-plugins`. The application requests its own Rust target
+`nyakang/zzclawterm-plugins`. The application requests its own Rust target
 (`x86_64-unknown-linux-gnu` or `aarch64-unknown-linux-gnu`) and the `glibc-2.31`
 runtime. Helper availability depends on that repository publishing a matching
 signed component; this workflow does not build or publish those components.

@@ -3,10 +3,10 @@ use std::sync::Arc;
 use gpui::{
     AnyElement, Context, IntoElement, ScrollDelta, ScrollEvent, div, point, prelude::*, px, rgb,
 };
-use nyaterm_core::models::settings::TerminalWrapMode;
-use nyaterm_terminal::TerminalSnapshot;
-use nyaterm_terminal_gpui::unwrapped::TerminalUnwrappedLayout;
-use nyaterm_ui::NyaHorizontalScrollbar;
+use zzclawterm_core::models::settings::TerminalWrapMode;
+use zzclawterm_terminal::TerminalSnapshot;
+use zzclawterm_terminal_gpui::unwrapped::TerminalUnwrappedLayout;
+use zzclawterm_ui::NyaHorizontalScrollbar;
 
 use super::{TerminalSurface, terminal_surface_visible_rows_for_viewport};
 
@@ -19,7 +19,7 @@ impl TerminalSurface {
     /// The returned physical offset identifies its top content, not its display row.
     pub(in crate::features) fn begin_wrap_layout_change(
         &mut self,
-    ) -> (nyaterm_terminal::TerminalHistoryState, usize) {
+    ) -> (zzclawterm_terminal::TerminalHistoryState, usize) {
         let state = self
             .pending_local_scroll_sync
             .as_ref()
@@ -55,7 +55,7 @@ impl TerminalSurface {
         if !self.snapshot_has_current_coordinates(snapshot) {
             return None;
         }
-        nyaterm_terminal_gpui::geometry::terminal_cursor_display_cell(
+        zzclawterm_terminal_gpui::geometry::terminal_cursor_display_cell(
             snapshot,
             self.display_offset,
             self.viewport_rows,

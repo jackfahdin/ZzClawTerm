@@ -17,7 +17,7 @@ impl ConnectionEditorValidationError {
         &self,
         editor: &ConnectionEditorState,
     ) -> ConnectionEditorValidationLocation {
-        use nyaterm_transport::{SshAlgorithmListKind, SshAlgorithmValidationError};
+        use zzclawterm_transport::{SshAlgorithmListKind, SshAlgorithmValidationError};
         let location = |section, target| ConnectionEditorValidationLocation {
             section,
             target,
@@ -25,7 +25,7 @@ impl ConnectionEditorValidationError {
         };
         match self {
             Self::AndroidSettings(error) => {
-                use nyaterm_core::models::android::AndroidScreenValidationError;
+                use zzclawterm_core::models::android::AndroidScreenValidationError;
                 let field = match error {
                     AndroidScreenValidationError::MaxSize => ConnectionEditorField::AndroidMaxSize,
                     AndroidScreenValidationError::MaxFps => ConnectionEditorField::AndroidFps,
@@ -58,12 +58,12 @@ impl ConnectionEditorValidationError {
             }
             Self::SshAgentEndpoint(_) => {
                 let target = match editor.agent_endpoint {
-                    nyaterm_core::SshAgentEndpoint::Environment { .. } => {
+                    zzclawterm_core::SshAgentEndpoint::Environment { .. } => {
                         ConnectionEditorFocusTarget::Field(
                             ConnectionEditorField::AgentEnvironmentVariable,
                         )
                     }
-                    nyaterm_core::SshAgentEndpoint::UnixSocket { .. } => {
+                    zzclawterm_core::SshAgentEndpoint::UnixSocket { .. } => {
                         ConnectionEditorFocusTarget::Field(ConnectionEditorField::AgentUnixSocket)
                     }
                     _ => ConnectionEditorFocusTarget::Select(
@@ -86,10 +86,10 @@ impl ConnectionEditorValidationError {
                             .get(index)
                             .and_then(|endpoint| {
                                 let field = match endpoint {
-                                    nyaterm_core::SshAgentEndpoint::Environment { .. } => {
+                                    zzclawterm_core::SshAgentEndpoint::Environment { .. } => {
                                         ConnectionEditorField::AgentForwardingEnvironmentVariable
                                     }
-                                    nyaterm_core::SshAgentEndpoint::UnixSocket { .. } => {
+                                    zzclawterm_core::SshAgentEndpoint::UnixSocket { .. } => {
                                         ConnectionEditorField::AgentForwardingSocketPath
                                     }
                                     _ => return None,
@@ -250,7 +250,7 @@ impl ConnectionEditorValidationError {
                         | ConnectionKindTab::Ssh
                         | ConnectionKindTab::Telnet
                 ) && editor.username_source
-                    == nyaterm_core::ConnectionUsernameSource::Account
+                    == zzclawterm_core::ConnectionUsernameSource::Account
                     && editor.account_id.is_some() =>
             {
                 ConnectionEditorFocusTarget::Select(ConnectionEditorSelect::Account)
@@ -293,8 +293,8 @@ mod tests {
         ConnectionEditorField, ConnectionEditorFocusTarget, ConnectionEditorSection,
         ConnectionEditorSshAlgorithmTab,
     };
-    use nyaterm_core::{SavedConnection, SshAgentEndpoint};
-    use nyaterm_transport::{SshAlgorithmListKind, SshAlgorithmValidationError};
+    use zzclawterm_core::{SavedConnection, SshAgentEndpoint};
+    use zzclawterm_transport::{SshAlgorithmListKind, SshAlgorithmValidationError};
 
     fn editor() -> crate::models::ConnectionEditorState {
         let saved: SavedConnection = serde_json::from_value(serde_json::json!({
@@ -305,7 +305,7 @@ mod tests {
 
     #[test]
     fn android_screen_validation_routes_each_error_to_its_numeric_field() {
-        use nyaterm_core::models::android::AndroidScreenValidationError;
+        use zzclawterm_core::models::android::AndroidScreenValidationError;
         for (error, field) in [
             (
                 AndroidScreenValidationError::MaxSize,

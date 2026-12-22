@@ -1,6 +1,6 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
-use nyaterm_core::ai::{AiAuditLog, sanitize_ai_diagnostic};
+use zzclawterm_core::ai::{AiAuditLog, sanitize_ai_diagnostic};
 
 pub(in crate::features) const PAGE_SIZE: usize = 50;
 
@@ -173,7 +173,7 @@ pub(in crate::features) fn project_activity(
 #[cfg(test)]
 mod tests {
     use super::{ActivityFilter, ActivityOutcome, PAGE_SIZE, project_activity};
-    use nyaterm_core::ai::AiAuditLog;
+    use zzclawterm_core::ai::AiAuditLog;
     use std::collections::HashMap;
 
     fn record(id: usize) -> AiAuditLog {

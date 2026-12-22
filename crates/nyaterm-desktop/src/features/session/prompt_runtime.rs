@@ -9,11 +9,11 @@ use crate::features::{
 };
 use futures::StreamExt as _;
 use gpui::{Context, KeyDownEvent, Window};
-use nyaterm_files::sftp_transfer_types::{SftpDuplicateDecision, SftpDuplicateRequest};
-use nyaterm_transport::{
+use zzclawterm_files::sftp_transfer_types::{SftpDuplicateDecision, SftpDuplicateRequest};
+use zzclawterm_transport::{
     SshAgentPromptAction, SshCredentialPrompt, SshHostKey, SshKeyboardInteractiveRequest,
 };
-use nyaterm_ui::NyaDialogWindowExt as _;
+use zzclawterm_ui::NyaDialogWindowExt as _;
 use std::hash::{Hash, Hasher};
 use std::time::Duration;
 
@@ -182,7 +182,7 @@ impl NyaTermApp {
         let Some(mut state) = self.session.prompts.take_credential() else {
             return;
         };
-        if state.prompt.kind == nyaterm_transport::SshCredentialPromptKind::SecurityKeyPin {
+        if state.prompt.kind == zzclawterm_transport::SshCredentialPromptKind::SecurityKeyPin {
             zeroize::Zeroize::zeroize(&mut state.value);
         }
         let host = credential_prompt_target(&state.prompt);
@@ -494,7 +494,7 @@ impl NyaTermApp {
                             .active_credential()
                             .filter(|state| {
                                 state.prompt.kind
-                                    == nyaterm_transport::SshCredentialPromptKind::SecurityKeyPin
+                                    == zzclawterm_transport::SshCredentialPromptKind::SecurityKeyPin
                             })
                             .map(|state| state.id.clone());
                         let cancelled = this.session.prompts.clear_cancelled_attempt_prompts();
@@ -599,7 +599,7 @@ impl NyaTermApp {
                         let detail = super::runtime_auth::server_message_text(&messages);
                         self.notify_operation(
                             format!("ssh-auth-failed-{host}-{port}"),
-                            nyaterm_ui::notification::NyaNotificationKind::Error,
+                            zzclawterm_ui::notification::NyaNotificationKind::Error,
                             format!(
                                 "{} · {host}:{port}\n{detail}",
                                 rust_i18n::t!("sshAuth.failed")
@@ -868,10 +868,10 @@ pub(in crate::features) fn keyboard_interactive_prompt_target(
 
 /// Server echo controls initial masking; known OTP prompts retain their semantic type.
 pub(in crate::features) fn prompt_input_setup(
-    kind: nyaterm_ui::NyaInputKind,
+    kind: zzclawterm_ui::NyaInputKind,
     echo: bool,
 ) -> TextInputSetup {
-    if kind == nyaterm_ui::NyaInputKind::OneTimeCode {
+    if kind == zzclawterm_ui::NyaInputKind::OneTimeCode {
         TextInputSetup::one_time_code(!echo)
     } else {
         TextInputSetup {
@@ -909,7 +909,7 @@ mod text_input_id_tests {
     #[test]
     fn authentication_input_semantics_preserve_server_echo_and_known_otp() {
         use super::prompt_input_setup;
-        use nyaterm_ui::NyaInputKind;
+        use zzclawterm_ui::NyaInputKind;
         let password = prompt_input_setup(NyaInputKind::Password, false);
         assert!(password.masked);
         assert_eq!(password.kind, NyaInputKind::Password);

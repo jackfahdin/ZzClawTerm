@@ -1,7 +1,7 @@
 //! Configuration model for the built-in network tools panel.
 //!
 //! These types carry no IO: the desktop reads and writes them as a settings
-//! subtree and hands them to `nyaterm-transport::networktools` when a service
+//! subtree and hands them to `zzclawterm-transport::networktools` when a service
 //! starts. Keeping the model here means the transport crate never parses user
 //! settings and the store never links a network stack.
 
@@ -720,7 +720,7 @@ mod tests {
             port: 2121,
             root_dir: "/srv/ftp".into(),
             allow_anonymous: false,
-            username: "nyaterm".into(),
+            username: "zzclawterm".into(),
             allow_upload: true,
             allow_overwrite: true,
             io_timeout_secs: 15,
@@ -754,12 +754,12 @@ mod tests {
     #[test]
     fn stored_passwords_are_salted_digests_and_never_the_plaintext() {
         let mut first = FtpSettings {
-            username: "nyaterm".into(),
+            username: "zzclawterm".into(),
             ..FtpSettings::default()
         };
         first.set_password("same-password");
         let mut second = FtpSettings {
-            username: "nyaterm".into(),
+            username: "zzclawterm".into(),
             ..FtpSettings::default()
         };
         second.set_password("same-password");
@@ -820,7 +820,7 @@ mod tests {
             Err(NetworkToolsSettingsError::NoLoginMethod)
         );
 
-        closed.username = "nyaterm".into();
+        closed.username = "zzclawterm".into();
         assert_eq!(
             closed.validate(),
             Err(NetworkToolsSettingsError::IncompleteLogin)

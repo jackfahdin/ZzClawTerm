@@ -8,7 +8,7 @@ use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
 use std::time::Duration;
 
-use nyaterm_core::{S3SyncSettings, WebdavSyncSettings};
+use zzclawterm_core::{S3SyncSettings, WebdavSyncSettings};
 use sha2::{Digest, Sha256};
 
 pub struct Request {
@@ -292,7 +292,7 @@ impl Server {
     pub fn webdav(&self) -> WebdavSyncSettings {
         WebdavSyncSettings {
             endpoint: format!("{}/dav", self.endpoint),
-            root: "apps/nyaterm".into(),
+            root: "apps/zzclawterm".into(),
             username: "fixture".into(),
             password: Some("fixture-password".into()),
         }
@@ -303,7 +303,7 @@ impl Server {
             endpoint: self.endpoint.clone(),
             bucket: "fixture".into(),
             region: "us-east-1".into(),
-            root: "apps/nyaterm".into(),
+            root: "apps/zzclawterm".into(),
             access_key_id: Some("fixture-key".into()),
             secret_access_key: Some("fixture-secret".into()),
             session_token: Some("fixture-session".into()),

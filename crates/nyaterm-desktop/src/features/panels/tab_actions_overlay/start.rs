@@ -1,7 +1,7 @@
 use gpui::{
     Context, IntoElement, KeyDownEvent, MouseButton, Window, div, prelude::*, px, rgb, rgba,
 };
-use nyaterm_ui::{NyaScrollable, presentation::FittedMenuRows};
+use zzclawterm_ui::{NyaScrollable, presentation::FittedMenuRows};
 use rust_i18n::t;
 
 use crate::features::NyaTermApp;

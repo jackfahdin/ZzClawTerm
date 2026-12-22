@@ -10,15 +10,15 @@ database access from GPUI views.
 Choose the crate that owns the behavior:
 
 - Pure models, parsing, compatibility formats, and policies belong in
-  `nyaterm-core`.
-- Database execution and compatibility readers belong in `nyaterm-store`.
+  `zzclawterm-core`.
+- Database execution and compatibility readers belong in `zzclawterm-store`.
 - PTY, SSH, Telnet, Serial, SFTP, transfer, and tunnel runtime code belongs in
-  `nyaterm-transport`.
-- Terminal parsing and snapshots belong in `nyaterm-terminal`; GPUI layout and
-  painting belong in `nyaterm-terminal-gpui`.
+  `zzclawterm-transport`.
+- Terminal parsing and snapshots belong in `zzclawterm-terminal`; GPUI layout and
+  painting belong in `zzclawterm-terminal-gpui`.
 - GPUI state, views, and background coordination belong in
-  `nyaterm-desktop`.
-- Shared GPUI controls and theme integration belong in `nyaterm-ui`.
+  `zzclawterm-desktop`.
+- Shared GPUI controls and theme integration belong in `zzclawterm-ui`.
 
 For a change that crosses crates, keep the boundary adapter small and document
 which crate owns the resulting state. Do not put filesystem, database, network,
@@ -35,7 +35,7 @@ When adding, removing, or renaming a connection setting:
   same default value used for a new connection;
 - keep `BATCH_FIELDS_BY_SECTION` exhaustive; a batch field that no protocol
   section renders is a parity bug;
-- run the `editor_surface_parity` tests in `nyaterm-desktop`, which check field
+- run the `editor_surface_parity` tests in `zzclawterm-desktop`, which check field
   coverage, section reachability, and that `Restore default` writes the same
   value a new connection starts with.
 
@@ -85,16 +85,16 @@ helper lifecycle integration tests are included automatically in the workspace
 test; they can also be reproduced directly:
 
 ```bash
-cargo test -p nyaterm-rdp-helper --test lifecycle --locked
-cargo test -p nyaterm-vnc-helper --test lifecycle --locked
+cargo test -p zzclawterm-rdp-helper --test lifecycle --locked
+cargo test -p zzclawterm-vnc-helper --test lifecycle --locked
 ```
 
-Use `cargo run -p nyaterm-app --bin nyaterm` for a local graphical smoke test.
+Use `cargo run -p zzclawterm-app --bin zzclawterm` for a local graphical smoke test.
 That command builds only the application, not the RDP/VNC helpers. Build the
 helpers first when the smoke test includes those protocols:
 
 ```bash
-cargo build -p nyaterm-rdp-helper -p nyaterm-vnc-helper --locked
+cargo build -p zzclawterm-rdp-helper -p zzclawterm-vnc-helper --locked
 ```
 
 The full workspace and application checks may need platform-native GPUI, PTY,
@@ -108,12 +108,12 @@ blanket workspace `--ignored`, which would also select credentialed integration
 tests and unrelated ignored fixtures:
 
 ```bash
-cargo test -p nyaterm-desktop --release --locked dense_action_link_selection_drag_benchmark -- --ignored --nocapture --test-threads=1
-cargo test -p nyaterm-desktop --release --locked overview_marker_fast_scroll_benchmark -- --ignored --nocapture --test-threads=1
-cargo test -p nyaterm-desktop --release --locked selected_occurrence_search_large_scrollback_benchmark -- --ignored --nocapture --test-threads=1
-cargo test -p nyaterm-desktop --release --locked root_render_hundred_sessions_eight_terminal_leaves_benchmark -- --ignored --nocapture --test-threads=1
-cargo test -p nyaterm-terminal-gpui --release --locked keyword_highlight_benchmark -- --ignored --nocapture --test-threads=1
-cargo test -p nyaterm-core --release --locked sustained_in_place_input_and_deletion -- --ignored --nocapture --test-threads=1
+cargo test -p zzclawterm-desktop --release --locked dense_action_link_selection_drag_benchmark -- --ignored --nocapture --test-threads=1
+cargo test -p zzclawterm-desktop --release --locked overview_marker_fast_scroll_benchmark -- --ignored --nocapture --test-threads=1
+cargo test -p zzclawterm-desktop --release --locked selected_occurrence_search_large_scrollback_benchmark -- --ignored --nocapture --test-threads=1
+cargo test -p zzclawterm-desktop --release --locked root_render_hundred_sessions_eight_terminal_leaves_benchmark -- --ignored --nocapture --test-threads=1
+cargo test -p zzclawterm-terminal-gpui --release --locked keyword_highlight_benchmark -- --ignored --nocapture --test-threads=1
+cargo test -p zzclawterm-core --release --locked sustained_in_place_input_and_deletion -- --ignored --nocapture --test-threads=1
 ```
 
 A benchmark exiting successfully means only that its assertions did not fail;
@@ -129,7 +129,7 @@ for the test to create and remove children. Use only an isolated test server and
 disposable root, keep credentials out of command lines and logs, then run:
 
 ```bash
-cargo test -p nyaterm-transport --test sftp_service_e2e --locked sftp_service_round_trips_file_manager_operations -- --ignored --nocapture --test-threads=1
+cargo test -p zzclawterm-transport --test sftp_service_e2e --locked sftp_service_round_trips_file_manager_operations -- --ignored --nocapture --test-threads=1
 ```
 
 ### Release packaging matrix
@@ -188,7 +188,7 @@ generated metadata out of the change.
 
 Keep pull requests focused and explain compatibility-sensitive decisions in the
 description. Patched third-party dependencies are not vendored: each is a patch
-series on a fork under <https://github.com/nyakang> on branch `nyaterm`, pinned
+series on a fork under <https://github.com/nyakang> on branch `zzclawterm`, pinned
 by revision in the root `Cargo.toml`. Change one by committing to its fork
 branch and bumping that revision, and identify the upstream project/version or
 commit, the reason for the modification, and the validation performed. `temp/vendor/`

@@ -5,10 +5,10 @@ use std::borrow::Cow;
 use gpui::{
     Context, FontWeight, IntoElement, KeyDownEvent, SharedString, div, prelude::*, px, rgb, rgba,
 };
-use nyaterm_transport::{
+use zzclawterm_transport::{
     SshAgentPromptAction, SshAgentPromptPhase, SshCredentialPromptKind, SshCredentialPromptReason,
 };
-use nyaterm_ui::NyaScrollable;
+use zzclawterm_ui::NyaScrollable;
 
 use crate::features::NyaTermApp;
 use crate::features::session::{
@@ -249,7 +249,7 @@ impl NyaTermApp {
                         .border_color(rgba((palette.danger << 8) | 0x80))
                         .bg(rgba((palette.danger << 8) | 0x1a))
                         .p_2()
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .text_color(rgb(palette.danger))
                         .child(t!("settings.hostKeyVerifyWarning")),
                 )
@@ -335,8 +335,8 @@ impl NyaTermApp {
         };
         let input_id = credential_text_input_id(&prompt.id);
         let kind = match prompt.prompt.kind {
-            SshCredentialPromptKind::Password => nyaterm_ui::NyaInputKind::Password,
-            _ => nyaterm_ui::NyaInputKind::Secret,
+            SshCredentialPromptKind::Password => zzclawterm_ui::NyaInputKind::Password,
+            _ => zzclawterm_ui::NyaInputKind::Secret,
         };
         let input_setup = crate::features::session::prompt_input_setup(kind, prompt.prompt.echo);
         let input = self.text_input_box(input_id, &prompt.value, input_setup, cx);
@@ -491,9 +491,9 @@ impl NyaTermApp {
         for (index, field) in prompt.request.prompts.iter().enumerate() {
             let value = prompt.responses.get(index).cloned().unwrap_or_default();
             let kind = if index == 0 && prompt.request.otp_id.is_some() {
-                nyaterm_ui::NyaInputKind::OneTimeCode
+                zzclawterm_ui::NyaInputKind::OneTimeCode
             } else {
-                nyaterm_ui::NyaInputKind::Secret
+                zzclawterm_ui::NyaInputKind::Secret
             };
             let setup = crate::features::session::prompt_input_setup(kind, field.echo);
             let request_id = prompt.id.clone();
@@ -510,7 +510,7 @@ impl NyaTermApp {
                     .min_w_0()
                     .child(
                         div()
-                            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                             .text_color(rgb(palette.text_muted))
                             .child(if changing {
                                 if index == 0 {
@@ -578,7 +578,7 @@ impl NyaTermApp {
                         .gap_2()
                         .child(
                             div()
-                                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                 .text_color(rgb(palette.text_muted))
                                 .child(t!("otp.currentCode")),
                         )
@@ -589,7 +589,7 @@ impl NyaTermApp {
                                 .border_color(rgb(palette.border))
                                 .px_2()
                                 .py(px(2.))
-                                .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                                .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                                 .font_weight(FontWeight(600.))
                                 .text_color(rgb(palette.text_muted))
                                 .child(otp_type_label),
@@ -598,7 +598,7 @@ impl NyaTermApp {
                 .child(
                     div()
                         .font_family(crate::features::shell::gpui_code_font_family())
-                        .text_size(nyaterm_ui::typography::UI_TITLE_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_TITLE_REMS)
                         .font_weight(FontWeight(600.))
                         .text_color(rgb(palette.text))
                         .child(display_code),
@@ -606,7 +606,7 @@ impl NyaTermApp {
             if is_totp && has_code {
                 otp_panel = otp_panel.child(
                     div()
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .text_color(rgb(if remaining <= 5 {
                             palette.warning
                         } else {

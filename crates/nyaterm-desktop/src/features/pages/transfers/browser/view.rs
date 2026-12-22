@@ -12,10 +12,10 @@ use gpui::{
     AnyElement, Context, IntoElement, KeyDownEvent, ListHorizontalSizingBehavior, MouseButton,
     MouseDownEvent, SharedString, div, prelude::*, px, rgb, rgba, svg, uniform_list,
 };
-use nyaterm_core::truncate_preview;
-use nyaterm_file_browser_gpui::transfer_view::actions::{BrowserPath, middle_click_path};
-use nyaterm_files::file_browser::listing::FileBrowserSortColumn;
-use nyaterm_ui::{NyaContextMenu, NyaHorizontalScrollbar, NyaSearchInput, NyaUniformListScrollbar};
+use zzclawterm_core::truncate_preview;
+use zzclawterm_file_browser_gpui::transfer_view::actions::{BrowserPath, middle_click_path};
+use zzclawterm_files::file_browser::listing::FileBrowserSortColumn;
+use zzclawterm_ui::{NyaContextMenu, NyaHorizontalScrollbar, NyaSearchInput, NyaUniformListScrollbar};
 use rust_i18n::t;
 
 const FILE_BROWSER_SCROLLBAR_SIZE_PX: f32 = 16.;
@@ -79,14 +79,14 @@ pub(in crate::features::pages::transfers) fn transfer_browser_view(
                         .child(
                             div()
                                 .mt_1()
-                                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                 .text_color(rgb(palette.text_muted))
                                 .child(title),
                         )
                         .when_some(description, |this, description| {
                             this.child(
                                 div()
-                                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                     .text_color(rgb(palette.text_dimmed))
                                     .child(description),
                             )
@@ -95,7 +95,7 @@ pub(in crate::features::pages::transfers) fn transfer_browser_view(
         }
 
         let can_transfer = availability == TransferBrowserAvailability::Browsable;
-        let tree_mode = browser.view_mode == nyaterm_core::TransferBrowserViewMode::Tree;
+        let tree_mode = browser.view_mode == zzclawterm_core::TransferBrowserViewMode::Tree;
         let _selected = browser
             .selected_remote_path
             .as_deref()
@@ -135,7 +135,7 @@ pub(in crate::features::pages::transfers) fn transfer_browser_view(
             for row in browser.tree.rows.iter().filter(|row| !row.root) {
                 stats.total_item_count += 1;
                 if let Some(entry) = row.entry.as_ref()
-                    && entry.file_type != nyaterm_files::sftp::SftpFileType::Directory
+                    && entry.file_type != zzclawterm_files::sftp::SftpFileType::Directory
                 {
                     stats.total_file_size = stats
                         .total_file_size
@@ -186,7 +186,7 @@ pub(in crate::features::pages::transfers) fn transfer_browser_view(
                     .items_center()
                     .justify_center()
                     .rounded_sm()
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .text_color(rgb(palette.text_muted))
                     .cursor_pointer()
                     .hover(move |this| {
@@ -248,7 +248,7 @@ pub(in crate::features::pages::transfers) fn transfer_browser_view(
                         .justify_center()
                         .px_4()
                         .py_8()
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .text_color(rgb(palette.text_dimmed))
                         .child(t!("fileExplorer.loading")),
                 )
@@ -280,12 +280,12 @@ pub(in crate::features::pages::transfers) fn transfer_browser_view(
                             .gap_1()
                             .child(if let Some(error) = browser.error.as_deref() {
                                 div()
-                                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                     .text_color(rgb(palette.danger))
                                     .child(truncate_preview(error, 120))
                             } else {
                                 div()
-                                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                     .text_color(rgb(palette.text_muted))
                                     .child(t!("fileExplorer.emptyDirectory"))
                             }),
@@ -303,7 +303,7 @@ pub(in crate::features::pages::transfers) fn transfer_browser_view(
                         .justify_center()
                         .px_4()
                         .py_8()
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .text_color(rgb(palette.text_dimmed))
                         .child(t!("fileExplorer.noSearchResults")),
                 )
@@ -347,7 +347,7 @@ pub(in crate::features::pages::transfers) fn transfer_browser_view(
                             // The field is built where the rename opens, not here.
                             .zip(browser.rename_field.clone())
                             .map(|(state, field)| {
-                                nyaterm_ui::NyaInputShell::new(
+                                zzclawterm_ui::NyaInputShell::new(
                                     SharedString::from(format!(
                                         "transfer.rename.{}",
                                         state.old_path
@@ -432,7 +432,7 @@ pub(in crate::features::pages::transfers) fn transfer_browser_view(
                         .child(super::toolbar::toolbar(panel, footer_stats.selected_item_count > 0, cx))
                         .when(search_expanded && !tree_mode, |toolbar| {
                             toolbar.child(
-                                nyaterm_ui::file_navigation::search_overlay(palette, div().h_full().min_w_0().flex_1().flex().children(search_input))
+                                zzclawterm_ui::file_navigation::search_overlay(palette, div().h_full().min_w_0().flex_1().flex().children(search_input))
                                     .id(SharedString::from("transfer-browser-search-overlay"))
                                     .on_click(|_, _, cx| cx.stop_propagation()),
                             )
@@ -607,7 +607,7 @@ pub(in crate::features::pages::transfers) fn transfer_browser_view(
                             .flex()
                             .items_center()
                             .gap_3()
-                            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                             .text_color(rgb(palette.text_muted))
                             .when(browser.loading, |this| this.child(format!("{} · {}", t!("fileExplorer.loading"), browser.all_entries.len())))
                             .when_some(browser.error.as_ref(), |this, error| this.child(truncate_preview(error, 120)))

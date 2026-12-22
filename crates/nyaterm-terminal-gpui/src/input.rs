@@ -1,7 +1,7 @@
 use std::borrow::Cow;
 
 use gpui::{Capslock, KeyDownEvent, KeyUpEvent};
-use nyaterm_terminal::navigation::{NavigationKey, navigation_key_bytes};
+use zzclawterm_terminal::navigation::{NavigationKey, navigation_key_bytes};
 
 /// Terminal keyboard mode flags that affect encoding of plain navigation keys.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -566,4 +566,4 @@ pub fn trim_terminal_output(output: &mut String) {
     output.drain(..drain_to);
 }
 
-pub use nyaterm_terminal::output::{initial_terminal_screen, terminal_screen_from_output};
+pub use zzclawterm_terminal::output::{initial_terminal_screen, terminal_screen_from_output};

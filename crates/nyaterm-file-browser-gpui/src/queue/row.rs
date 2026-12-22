@@ -1,6 +1,6 @@
 use gpui::{AnyElement, IntoElement, SharedString, div, prelude::*, px, relative, rgb, svg};
-use nyaterm_ui::sizing::UiMetrics;
-use nyaterm_ui::{
+use zzclawterm_ui::sizing::UiMetrics;
+use zzclawterm_ui::{
     NyaButton, NyaButtonVariant, NyaIconButton, NyaPopover, NyaPopoverAlign, NyaPopoverPlacement,
     NyaScrollable, NyaSelectableText, NyaTooltip, ThemePalette,
 };
@@ -252,11 +252,11 @@ pub(super) fn queue_row(
         .border_color(rgb(palette.border))
         .hover(|style| style.bg(rgb(palette.hover)))
         .tooltip(move |window, cx| NyaTooltip::new(job.tooltip.clone()).build(window, cx))
-        .child(nyaterm_ui::icons::transfer_entry_icon(
+        .child(zzclawterm_ui::icons::transfer_entry_icon(
             palette,
             &job.name,
-            job.source_type == Some(nyaterm_files::sftp::SftpFileType::Directory),
-            job.source_type == Some(nyaterm_files::sftp::SftpFileType::Symlink),
+            job.source_type == Some(zzclawterm_files::sftp::SftpFileType::Directory),
+            job.source_type == Some(zzclawterm_files::sftp::SftpFileType::Symlink),
             false,
         ))
         .child(

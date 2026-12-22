@@ -2,7 +2,7 @@ use genai::chat::{
     ChatMessage, ChatOptions, ChatRequest, ContentPart, MessageContent, ReasoningEffort, Tool,
     ToolCall, ToolChoice, ToolResponse,
 };
-use nyaterm_core::ai::{
+use zzclawterm_core::ai::{
     AiChatRequest, AiMessage, AiMessageRole, AiProviderApiProtocol as Protocol, AiReasoningEffort,
     completion::{
         AiContentPart, AiInputPart, AiProviderError, AiProviderErrorKind as Kind, input_messages,
@@ -18,7 +18,7 @@ pub(super) fn convert(
     request: &AiChatRequest,
     history: &[AiMessage],
 ) -> Result<(ChatRequest, ChatOptions), AiProviderError> {
-    nyaterm_core::ai::attachments::validate_batch(&request.attachments)
+    zzclawterm_core::ai::attachments::validate_batch(&request.attachments)
         .map_err(|_| AiProviderError::new(Kind::InvalidRequest))?;
     let messages = input_messages(request, &session.settings, history);
     let mut chat = ChatRequest::new(
@@ -146,7 +146,7 @@ pub(super) fn convert(
     }
     // Prevent SDK suffix/namespace parsing from renaming the selected model.
     if session.protocol != Protocol::Ollama && session.protocol != Protocol::Gemini {
-        extra["model"] = json!(nyaterm_core::genai_model_name(
+        extra["model"] = json!(zzclawterm_core::genai_model_name(
             &session.model.provider_kind,
             &session.model.model_name
         ));
@@ -189,7 +189,7 @@ pub(super) fn convert(
                             .to_string(),
                     ));
                     chat.messages.push(ChatMessage::user(
-                        nyaterm_core::ai::build_agent_tool_result_message(
+                        zzclawterm_core::ai::build_agent_tool_result_message(
                             &result.call_id,
                             &result.value,
                             &request.options.language,
@@ -267,11 +267,11 @@ pub(super) fn convert(
                     .iter()
                     .map(|(role, text)| json!({"role":role_name(role),"content":responses_parts(text)}))
                     .collect();
-                nyaterm_core::ai::harness::transcript::append_responses(&mut input, context);
+                zzclawterm_core::ai::harness::transcript::append_responses(&mut input, context);
                 extra["input"] = json!(input);
             } else if session.protocol == Protocol::Gemini {
                 let mut contents: Vec<Value> = messages.iter().filter(|(role, _)| *role != AiMessageRole::System).map(|(role, text)| json!({"role":if *role == AiMessageRole::Assistant { "model" } else { "user" },"parts":gemini_parts(text)})).collect();
-                nyaterm_core::ai::harness::transcript::append_gemini(&mut contents, context, false);
+                zzclawterm_core::ai::harness::transcript::append_gemini(&mut contents, context, false);
                 extra["contents"] = json!(contents);
             }
         }
@@ -331,7 +331,7 @@ fn input_part(part: &AiInputPart) -> ContentPart {
     }
 }
 
-fn image_base64(attachment: &nyaterm_core::ai::AiAttachment) -> String {
+fn image_base64(attachment: &zzclawterm_core::ai::AiAttachment) -> String {
     use base64::Engine as _;
     base64::engine::general_purpose::STANDARD
         .encode(&attachment.content.as_ref().expect("resolved image").0)

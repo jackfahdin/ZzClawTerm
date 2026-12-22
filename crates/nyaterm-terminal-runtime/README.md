@@ -1,8 +1,8 @@
-# nyaterm-terminal-runtime
+# zzclawterm-terminal-runtime
 
 UI-independent terminal frame processing and transport ingress routing. The only
-workspace dependencies, including test dependencies, are `nyaterm-core`,
-`nyaterm-terminal`, `nyaterm-transport`, and `nyaterm-recording`.
+workspace dependencies, including test dependencies, are `zzclawterm-core`,
+`zzclawterm-terminal`, `zzclawterm-transport`, and `zzclawterm-recording`.
 
 - `frame::TerminalFramePipeline` owns the frame worker, command queue, coalesced
   events, searches and recording ordering. Use `take_event_wake_receiver()` and
@@ -31,5 +31,5 @@ private. Queue ordering, fences, wake interests, bounded search, backpressure,
 charset handling and raw recording regressions run in this crate:
 
 ```sh
-cargo test -p nyaterm-terminal-runtime
+cargo test -p zzclawterm-terminal-runtime
 ```

@@ -2,7 +2,7 @@
 //!
 //! Pure checks only: the directory probe is passed in because it is IO.
 
-use nyaterm_core::models::networktools::HTTP_MAX_CONNECTIONS_LIMIT;
+use zzclawterm_core::models::networktools::HTTP_MAX_CONNECTIONS_LIMIT;
 use rust_i18n::t;
 
 /// Per-field validation messages. `None` means the field is valid.
@@ -78,7 +78,7 @@ mod tests {
     /// The catalog backend is built on a worker with a large enough stack; on
     /// Windows a plain test thread overflows while rust-i18n initializes.
     fn preload() {
-        nyaterm_i18n::preload().unwrap();
+        zzclawterm_i18n::preload().unwrap();
     }
 
     #[test]

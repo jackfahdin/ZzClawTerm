@@ -5,7 +5,7 @@ use std::rc::Rc;
 use std::time::{Duration, Instant};
 
 use gpui::{App, BackgroundExecutor, Context, Subscription, Task};
-use nyaterm_core::AppSettingsSummary;
+use zzclawterm_core::AppSettingsSummary;
 
 use super::DesktopController;
 

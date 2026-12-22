@@ -9,11 +9,11 @@ use std::time::{Duration, Instant};
 use gpui::{
     App, AppContext as _, Bounds, Context, Entity, FocusHandle, Pixels, SharedString, Subscription,
 };
-pub(in crate::features) use nyaterm_core::connection_list::ConnectionListRowsKey;
-use nyaterm_core::connection_list::ConnectionListSectionKey;
-use nyaterm_core::connection_search::normalize_connection_search_query;
-use nyaterm_core::{AppSettingsSummary, ConnectionType, Group, SavedConnection};
-use nyaterm_ui::{ChildWindowSlot, NyaWindowHandle};
+pub(in crate::features) use zzclawterm_core::connection_list::ConnectionListRowsKey;
+use zzclawterm_core::connection_list::ConnectionListSectionKey;
+use zzclawterm_core::connection_search::normalize_connection_search_query;
+use zzclawterm_core::{AppSettingsSummary, ConnectionType, Group, SavedConnection};
+use zzclawterm_ui::{ChildWindowSlot, NyaWindowHandle};
 
 #[cfg(test)]
 use self::list_logic::{
@@ -35,7 +35,7 @@ use crate::models::{
     NetworkGroupEditorState, NetworkProxyEditorField, NetworkProxyEditorState, NetworkTab,
     NetworkTunnelEditorField, NetworkTunnelEditorState,
 };
-use nyaterm_ui::{
+use zzclawterm_ui::{
     NyaInputEvent, NyaInputState, NyaNumberInputEvent, NyaNumberInputOptions, NyaNumberInputState,
 };
 
@@ -211,7 +211,7 @@ struct ConnectionEditorFeatureState {
     /// Generation of the in-flight connection test, if any.
     test_in_flight: Option<u64>,
     /// Cancellation handle for the worker running the current test.
-    test_attempt: Option<nyaterm_transport::connection_attempt::ConnectionAttempt>,
+    test_attempt: Option<zzclawterm_transport::connection_attempt::ConnectionAttempt>,
 }
 
 struct ConnectionGroupEditorFeatureState {
@@ -403,7 +403,7 @@ impl ConnectionFeatureState {
             .find(|connection| connection.id == connection_id)
     }
 
-    pub fn serial_ports(&self) -> &[nyaterm_transport::SerialPortInfo] {
+    pub fn serial_ports(&self) -> &[zzclawterm_transport::SerialPortInfo] {
         self.catalog.serial_ports()
     }
 
@@ -428,7 +428,7 @@ impl ConnectionFeatureState {
         self.retain_list_references_for_catalog();
     }
 
-    pub fn replace_serial_ports(&mut self, serial_ports: Vec<nyaterm_transport::SerialPortInfo>) {
+    pub fn replace_serial_ports(&mut self, serial_ports: Vec<zzclawterm_transport::SerialPortInfo>) {
         self.catalog.replace_serial_ports(serial_ports);
     }
 
@@ -505,7 +505,7 @@ impl ConnectionFeatureState {
         let rows = if query.is_empty() && self.list.sort_mode() == ConnectionSortMode::Default {
             list_model::apply_mixed_order(
                 rows,
-                &nyaterm_core::connection_tree::catalog(
+                &zzclawterm_core::connection_tree::catalog(
                     self.catalog.groups(),
                     self.catalog.connections(),
                 ),
@@ -792,9 +792,9 @@ impl ConnectionFeatureState {
             let entity = cx.new(|cx| {
                 let input = NyaInputState::new(cx, value)
                     .kind(if masked {
-                        nyaterm_ui::NyaInputKind::Password
+                        zzclawterm_ui::NyaInputKind::Password
                     } else {
-                        nyaterm_ui::NyaInputKind::Text
+                        zzclawterm_ui::NyaInputKind::Text
                     })
                     .masked(masked)
                     .placeholder(placeholder);
@@ -957,7 +957,7 @@ impl ConnectionFeatureState {
         set_connection_editor_serial_prompt_baud_rate(&mut self.editor.draft, ask)
     }
 
-    pub fn set_mosh_prediction(&mut self, prediction: nyaterm_core::mosh::MoshPrediction) {
+    pub fn set_mosh_prediction(&mut self, prediction: zzclawterm_core::mosh::MoshPrediction) {
         if self.editor_save_in_flight() {
             return;
         }
@@ -1010,7 +1010,7 @@ impl ConnectionFeatureState {
     }
     pub(in crate::features) fn set_android_screen_settings(
         &mut self,
-        settings: nyaterm_core::models::android::AndroidScreenSettings,
+        settings: zzclawterm_core::models::android::AndroidScreenSettings,
     ) {
         if self.editor_save_in_flight() {
             return;
@@ -1054,7 +1054,7 @@ impl ConnectionFeatureState {
     pub fn set_editor_agent_preview(
         &mut self,
         generation: u64,
-        preview: nyaterm_transport::SshAgentIdentityPreviewResponse,
+        preview: zzclawterm_transport::SshAgentIdentityPreviewResponse,
     ) -> bool {
         if generation != self.editor.agent_preview_generation {
             return false;
@@ -1252,7 +1252,7 @@ impl ConnectionFeatureState {
         let Some(editor) = self.editor.draft.as_mut() else {
             return false;
         };
-        use nyaterm_core::models::connection::agent_auth::SshAgentAuthPolicy;
+        use zzclawterm_core::models::connection::agent_auth::SshAgentAuthPolicy;
         match (&editor.agent_auth_policy, restricted) {
             (SshAgentAuthPolicy::All, true) => {
                 editor.agent_auth_policy = SshAgentAuthPolicy::Allowlist {
@@ -1392,7 +1392,7 @@ impl ConnectionFeatureState {
         &mut self,
         previous_id: Option<&str>,
         previous_username: Option<&str>,
-        selected: Option<&nyaterm_core::SavedPassword>,
+        selected: Option<&zzclawterm_core::SavedPassword>,
         cx: &mut App,
     ) {
         let username_sync = {
@@ -1415,7 +1415,7 @@ impl ConnectionFeatureState {
                 .filter(|username| !username.is_empty());
             let mut username_sync = None;
             if cleared {
-                if editor.username_source == nyaterm_core::ConnectionUsernameSource::Account
+                if editor.username_source == zzclawterm_core::ConnectionUsernameSource::Account
                     && let Some(username) = previous_username
                         .map(str::trim)
                         .filter(|username| !username.is_empty())
@@ -1423,9 +1423,9 @@ impl ConnectionFeatureState {
                     editor.username = username.to_string();
                     username_sync = Some(username.to_string());
                 }
-                editor.username_source = nyaterm_core::ConnectionUsernameSource::Connection;
+                editor.username_source = zzclawterm_core::ConnectionUsernameSource::Connection;
             } else if gaining && selected_username.is_some() {
-                editor.username_source = nyaterm_core::ConnectionUsernameSource::Account;
+                editor.username_source = zzclawterm_core::ConnectionUsernameSource::Account;
             }
             editor.password_source = if cleared {
                 ConnectionEditorPasswordSource::Direct
@@ -1452,13 +1452,13 @@ impl ConnectionFeatureState {
             self.set_editor_username_silent(username, cx);
         }
         if let Some(editor) = self.editor.draft.as_mut() {
-            editor.username_source = nyaterm_core::ConnectionUsernameSource::Connection;
+            editor.username_source = zzclawterm_core::ConnectionUsernameSource::Connection;
         }
     }
 
     pub fn follow_account_username(&mut self) {
         if let Some(editor) = self.editor.draft.as_mut() {
-            editor.username_source = nyaterm_core::ConnectionUsernameSource::Account;
+            editor.username_source = zzclawterm_core::ConnectionUsernameSource::Account;
         }
     }
 
@@ -1969,7 +1969,7 @@ impl ConnectionFeatureState {
         &mut self,
     ) -> Option<(
         u64,
-        nyaterm_transport::connection_attempt::ConnectionAttempt,
+        zzclawterm_transport::connection_attempt::ConnectionAttempt,
     )> {
         self.editor.begin_test()
     }
@@ -2391,14 +2391,14 @@ impl ConnectionEditorFeatureState {
         &mut self,
     ) -> Option<(
         u64,
-        nyaterm_transport::connection_attempt::ConnectionAttempt,
+        zzclawterm_transport::connection_attempt::ConnectionAttempt,
     )> {
         if self.draft.is_none() || self.test_in_flight.is_some() {
             return None;
         }
         self.test_generation = self.test_generation.wrapping_add(1);
         let generation = self.test_generation;
-        let attempt = nyaterm_transport::connection_attempt::ConnectionAttempt::default();
+        let attempt = zzclawterm_transport::connection_attempt::ConnectionAttempt::default();
         self.test_in_flight = Some(generation);
         self.test_attempt = Some(attempt.clone());
         Some((generation, attempt))

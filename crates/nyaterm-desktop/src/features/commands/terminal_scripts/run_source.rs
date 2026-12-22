@@ -5,7 +5,7 @@ use gpui::{
     App, AppContext as _, Context, Entity, FocusHandle, IntoElement, Render, Subscription, Window,
     div, prelude::*, rgb,
 };
-use nyaterm_ui::{NyaDocumentEditor, NyaDocumentEditorState, NyaWindowHandle, nya_root};
+use zzclawterm_ui::{NyaDocumentEditor, NyaDocumentEditorState, NyaWindowHandle, nya_root};
 use rust_i18n::t;
 
 use crate::features::{
@@ -119,7 +119,7 @@ impl NyaTermApp {
             let result: anyhow::Result<NyaWindowHandle> =
                 cx.open_window_sync(options, move |window, cx| {
                     if let Some(parent) = parent {
-                        nyaterm_ui::sizing::inherit_window_metrics(parent.into(), window, cx);
+                        zzclawterm_ui::sizing::inherit_window_metrics(parent.into(), window, cx);
                     }
                     window.on_window_should_close(cx, move |window, cx| {
                         if forget_window(&close_app, window, cx) {
@@ -245,15 +245,15 @@ mod tests {
     };
     use crate::test_support::{TestAppCleanup, TestConfigDir};
     use gpui::TestAppContext;
-    use nyaterm_core::terminal_macro::TerminalMacro;
-    use nyaterm_ui::nya_root;
+    use zzclawterm_core::terminal_macro::TerminalMacro;
+    use zzclawterm_ui::nya_root;
     use std::{sync::Arc, time::Instant};
 
     #[gpui::test]
     fn source_view_uses_the_run_snapshot_and_rejects_typing(cx: &mut TestAppContext) {
         cx.executor().allow_parking();
         let _cleanup = TestAppCleanup::new(cx);
-        let dir = TestConfigDir::new("nyaterm-script-source-snapshot");
+        let dir = TestConfigDir::new("zzclawterm-script-source-snapshot");
         let app = app_with_visible_local_session(cx, dir.path(), "target");
         app.update(cx, |app, cx| app.sync_component_theme(cx));
         let mut document = TerminalMacro::new_script(

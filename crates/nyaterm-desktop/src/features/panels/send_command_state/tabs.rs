@@ -8,10 +8,10 @@ use crate::send_command::{
 };
 use gpui::App;
 use gpui::AppContext as _;
-use nyaterm_core::command_draft::DraftProvenance;
-use nyaterm_core::hex_document::{HexCopyFormat, format_hex};
-use nyaterm_core::send_command::TextSendStatistics;
-use nyaterm_ui::hex_editor::NyaHexEditorState;
+use zzclawterm_core::command_draft::DraftProvenance;
+use zzclawterm_core::hex_document::{HexCopyFormat, format_hex};
+use zzclawterm_core::send_command::TextSendStatistics;
+use zzclawterm_ui::hex_editor::NyaHexEditorState;
 
 impl SendCommandTab {
     pub(super) fn new(id: SendCommandTabId, cx: &mut App) -> Self {
@@ -133,7 +133,7 @@ impl SendCommandFeatureState {
         let mut options = source.options.clone();
         options.apply_count_input(false);
         options.count_input = options.count_label();
-        if nyaterm_core::send_command::parse_interval_ms(&options.interval_input).is_none() {
+        if zzclawterm_core::send_command::parse_interval_ms(&options.interval_input).is_none() {
             options.interval_ms = 1_000;
         }
         options.sync_interval_input();

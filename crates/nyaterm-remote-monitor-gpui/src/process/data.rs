@@ -8,7 +8,7 @@ pub(crate) enum ProcessDisplayMode {
 
 pub(crate) fn process_display_mode(
     panel_width: f32,
-    metrics: nyaterm_ui::sizing::UiMetrics,
+    metrics: zzclawterm_ui::sizing::UiMetrics,
 ) -> ProcessDisplayMode {
     let panel_width = panel_width / metrics.scale_px(1.).max(1.);
     // Width is the outer panel width, including its content padding.
@@ -25,7 +25,7 @@ pub(crate) fn process_display_mode(
 
 pub(crate) fn process_row_height_px(
     mode: ProcessDisplayMode,
-    metrics: nyaterm_ui::sizing::UiMetrics,
+    metrics: zzclawterm_ui::sizing::UiMetrics,
 ) -> f32 {
     metrics.process_row_height(match mode {
         ProcessDisplayMode::Compact => 78.,

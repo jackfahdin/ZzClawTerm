@@ -1,6 +1,6 @@
-use nyaterm_files::file_browser::{FileBrowserBackendKind, file_browser_name, file_browser_parent};
-use nyaterm_files::sftp::{RemoteFilePath, SftpFileEntry};
-use nyaterm_ui::file_navigation::Breadcrumb;
+use zzclawterm_files::file_browser::{FileBrowserBackendKind, file_browser_name, file_browser_parent};
+use zzclawterm_files::sftp::{RemoteFilePath, SftpFileEntry};
+use zzclawterm_ui::file_navigation::Breadcrumb;
 use rust_i18n::t;
 pub fn breadcrumbs(
     kind: FileBrowserBackendKind,
@@ -59,7 +59,7 @@ pub fn child_paths(entries: &[SftpFileEntry], hidden: bool) -> Vec<(String, Remo
         })
         .collect::<Vec<_>>();
     entries.sort_by(|a, b| {
-        nyaterm_files::file_browser::listing::natural_compare(&a.name, &b.name)
+        zzclawterm_files::file_browser::listing::natural_compare(&a.name, &b.name)
             .then_with(|| a.name.cmp(&b.name))
     });
     entries
@@ -71,8 +71,8 @@ pub fn child_paths(entries: &[SftpFileEntry], hidden: bool) -> Vec<(String, Remo
 #[cfg(test)]
 mod tests {
     use super::breadcrumbs;
-    use nyaterm_files::file_browser::FileBrowserBackendKind;
-    use nyaterm_files::sftp::RemoteFilePath;
+    use zzclawterm_files::file_browser::FileBrowserBackendKind;
+    use zzclawterm_files::sftp::RemoteFilePath;
 
     #[test]
     fn absolute_breadcrumbs_stop_at_the_posix_root() {

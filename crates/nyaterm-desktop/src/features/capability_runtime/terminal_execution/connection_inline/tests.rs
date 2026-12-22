@@ -9,13 +9,13 @@ use crate::features::test_support::app_with_visible_local_session;
 use crate::models::SessionLaunchConfig;
 use crate::test_support::TestConfigDir;
 use gpui::AppContext as _;
-use nyaterm_core::ai::mcp_execution::McpTerminalExecutionMode;
-use nyaterm_core::capabilities::{AgentApprovalDecision, CapabilityScope};
-use nyaterm_core::models::connection::ConnectionType;
-use nyaterm_core::models::sessions::SavedConnection;
-use nyaterm_core::{AiExecutionProfile, AiPermissionMode};
-use nyaterm_mcp_protocol::{SessionOpenResult, TerminalBackend, TerminalStartArgs, tool};
-use nyaterm_transport::TelnetSessionConfig;
+use zzclawterm_core::ai::mcp_execution::McpTerminalExecutionMode;
+use zzclawterm_core::capabilities::{AgentApprovalDecision, CapabilityScope};
+use zzclawterm_core::models::connection::ConnectionType;
+use zzclawterm_core::models::sessions::SavedConnection;
+use zzclawterm_core::{AiExecutionProfile, AiPermissionMode};
+use zzclawterm_mcp_protocol::{SessionOpenResult, TerminalBackend, TerminalStartArgs, tool};
+use zzclawterm_transport::TelnetSessionConfig;
 use serde_json::{Value, json};
 use std::io::Read;
 use std::time::{Duration, Instant};
@@ -27,7 +27,7 @@ fn request(
     arguments: Value,
 ) -> (
     CapabilityRequest,
-    oneshot::Receiver<Result<Value, nyaterm_mcp_protocol::RpcError>>,
+    oneshot::Receiver<Result<Value, zzclawterm_mcp_protocol::RpcError>>,
 ) {
     let (reply, receiver) = oneshot::channel();
     (
@@ -36,7 +36,7 @@ fn request(
             extended_results: true,
             resolved_session_id: None,
             connection_id: "public-owner".into(),
-            request_id: nyaterm_core::uuid(),
+            request_id: zzclawterm_core::uuid(),
             generation: generation.into(),
             client: "fixture".into(),
             permission_mode: AiPermissionMode::FullAccess,
@@ -92,7 +92,7 @@ fn preparing_inline_jobs_count_towards_client_limits_and_shutdown_cancels_openin
 fn revoking_http_credentials_stops_only_their_jobs_and_pending_starts() {
     use crate::features::capability_runtime::CapabilityRuntimeState;
     use crate::features::capability_runtime::terminal_execution::jobs::TerminalJob;
-    use nyaterm_mcp_protocol::{ExecutionTarget, TerminalJobStatus};
+    use zzclawterm_mcp_protocol::{ExecutionTarget, TerminalJobStatus};
 
     let mut state = CapabilityRuntimeState::default();
     let mut tokens = Vec::new();
@@ -155,7 +155,7 @@ fn public_settings_override_clients_and_remain_frozen_while_approval_is_pending(
     cx: &mut gpui::TestAppContext,
 ) {
     cx.executor().allow_parking();
-    let directory = TestConfigDir::new("nyaterm-mcp-execution-policy-approval");
+    let directory = TestConfigDir::new("zzclawterm-mcp-execution-policy-approval");
     let app = app_with_visible_local_session(cx, directory.path(), "existing");
     cx.update_entity(&app, |app, cx| {
         let generation = app.mcp.enable_public_for_test();
@@ -189,7 +189,7 @@ fn public_background_execute_rejects_local_sessions_without_falling_back(
     cx: &mut gpui::TestAppContext,
 ) {
     cx.executor().allow_parking();
-    let directory = TestConfigDir::new("nyaterm-mcp-background-local-rejection");
+    let directory = TestConfigDir::new("zzclawterm-mcp-background-local-rejection");
     let app = app_with_visible_local_session(cx, directory.path(), "existing");
     let mut receiver = cx.update_entity(&app, |app, cx| {
         let generation = app.mcp.enable_public_for_test();
@@ -214,7 +214,7 @@ fn saved_inline_reuses_a_terminal_and_retries_keep_the_original_job_after_settin
     cx: &mut gpui::TestAppContext,
 ) {
     cx.executor().allow_parking();
-    let directory = TestConfigDir::new("nyaterm-mcp-saved-inline-retry");
+    let directory = TestConfigDir::new("zzclawterm-mcp-saved-inline-retry");
     let app = app_with_visible_local_session(cx, directory.path(), "existing");
     let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
     let config = TelnetSessionConfig {
@@ -271,7 +271,7 @@ fn saved_inline_reuses_a_terminal_and_retries_keep_the_original_job_after_settin
         );
     });
     let job = started["jobId"].as_str().unwrap();
-    let expected = nyaterm_core::agent_capture::build_agent_capture_command(
+    let expected = zzclawterm_core::agent_capture::build_agent_capture_command(
         AiExecutionProfile::Posix,
         job,
         "pwd",
@@ -314,7 +314,7 @@ fn pending_saved_inline_starts_cancel_or_timeout_without_submitting_commands(
     cx: &mut gpui::TestAppContext,
 ) {
     cx.executor().allow_parking();
-    let directory = TestConfigDir::new("nyaterm-mcp-saved-inline-cancellation");
+    let directory = TestConfigDir::new("zzclawterm-mcp-saved-inline-cancellation");
     let app = app_with_visible_local_session(cx, directory.path(), "existing");
     cx.update_entity(&app, |app, cx| {
         let generation = app.mcp.enable_public_for_test();

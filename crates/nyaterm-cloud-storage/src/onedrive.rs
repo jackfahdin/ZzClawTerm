@@ -1,9 +1,9 @@
 use super::metrics::{CountedRequest, CountedResponse};
-use nyaterm_core::cloud_sync::credentials::{CloudCredentialUpdate, DriveProvider};
+use zzclawterm_core::cloud_sync::credentials::{CloudCredentialUpdate, DriveProvider};
 use std::sync::Mutex;
 use std::time::Duration;
 
-use nyaterm_core::{
+use zzclawterm_core::{
     CloudSyncError, CloudSyncRemote, OAuthDriveSyncSettings, drive_remote_segments,
 };
 use serde_json::json;
@@ -23,10 +23,10 @@ pub struct NativeOneDriveRemote {
     pub(super) token_sink: super::CloudTokenSink,
     pub(super) client: zed_reqwest::blocking::Client,
     pub(super) root: String,
-    pub(super) access_token: Mutex<nyaterm_core::SecretString>,
-    pub(super) refresh_token: Mutex<nyaterm_core::SecretString>,
+    pub(super) access_token: Mutex<zzclawterm_core::SecretString>,
+    pub(super) refresh_token: Mutex<zzclawterm_core::SecretString>,
     pub(super) client_id: Option<String>,
-    pub(super) client_secret: Option<nyaterm_core::SecretString>,
+    pub(super) client_secret: Option<zzclawterm_core::SecretString>,
 }
 
 impl NativeOneDriveRemote {
@@ -153,8 +153,8 @@ impl NativeOneDriveRemote {
             .and_then(serde_json::Value::as_str)
             .map(str::trim)
             .filter(|s| !s.is_empty())
-            .map(nyaterm_core::SecretString::from);
-        let access_token: nyaterm_core::SecretString = access_token.into();
+            .map(zzclawterm_core::SecretString::from);
+        let access_token: zzclawterm_core::SecretString = access_token.into();
         super::helpers::install_refreshed_tokens(
             &self.access_token,
             &self.refresh_token,

@@ -6,8 +6,8 @@ use gpui::{
     Context, IntoElement, div,
     prelude::{ParentElement, Styled},
 };
-use nyaterm_core::mosh::MoshPrediction;
-use nyaterm_ui::{NyaTabItem, NyaTabs};
+use zzclawterm_core::mosh::MoshPrediction;
+use zzclawterm_ui::{NyaTabItem, NyaTabs};
 use rust_i18n::t;
 
 pub(super) fn settings(

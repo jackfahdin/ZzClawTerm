@@ -1,5 +1,5 @@
 [package]
-name = "nyaterm-browser"
+name = "zzclawterm-browser"
 version.workspace = true
 edition.workspace = true
 authors.workspace = true
@@ -12,7 +12,7 @@ name = "macos_host"
 test = true
 
 [dependencies]
-nyaterm-native-protocol.workspace = true
+zzclawterm-native-protocol.workspace = true
 uuid.workspace = true
 zeroize.workspace = true
 serde.workspace = true

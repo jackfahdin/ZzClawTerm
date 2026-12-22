@@ -4,7 +4,7 @@ use super::{
     DockerNetwork, DockerService, DockerVolume, RemoteDockerOverview, parse_container_inspect_json,
     sh_quote,
 };
-use nyaterm_transport::ssh_execution::ensure_remote_command_success;
+use zzclawterm_transport::ssh_execution::ensure_remote_command_success;
 use serde_json::Value;
 
 fn field<'a>(value: &'a Value, names: &[&str]) -> Option<&'a Value> {

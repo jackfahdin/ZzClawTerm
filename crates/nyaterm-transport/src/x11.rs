@@ -6,7 +6,7 @@
 #[cfg(unix)]
 use std::path::PathBuf;
 
-use nyaterm_core::x11::{
+use zzclawterm_core::x11::{
     X11ChannelConnection, X11Connection, X11Endpoint, X11Error, X11ServerProvider,
 };
 use russh::{ChannelMsg, client};
@@ -67,7 +67,7 @@ pub struct X11ForwardingConfig {
     pub fake_cookie: Vec<u8>,
     pub fake_cookie_hex: String,
     pub real_cookie: Option<Vec<u8>>,
-    pub lifetime: Option<std::sync::Arc<dyn nyaterm_core::x11::X11Lifetime>>,
+    pub lifetime: Option<std::sync::Arc<dyn zzclawterm_core::x11::X11Lifetime>>,
 }
 
 impl std::fmt::Debug for X11ForwardingConfig {
@@ -181,8 +181,8 @@ impl X11ForwardingConfig {
         }
     }
 
-    pub(crate) fn prepared(connection: &nyaterm_core::x11::X11Connection) -> anyhow::Result<Self> {
-        use nyaterm_core::x11::X11Endpoint;
+    pub(crate) fn prepared(connection: &zzclawterm_core::x11::X11Connection) -> anyhow::Result<Self> {
+        use zzclawterm_core::x11::X11Endpoint;
         let target = match &connection.endpoint {
             X11Endpoint::Tcp { host, port } => X11DisplayTarget::Tcp {
                 host: host.clone(),

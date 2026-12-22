@@ -8,8 +8,8 @@ use crate::models::{
     TransferJobStatus,
 };
 use gpui::{Context, Window};
-use nyaterm_files::sftp::SFTP_TRANSFER_CANCELLED;
-use nyaterm_files::sftp_transfer_types::SftpTransferProgress;
+use zzclawterm_files::sftp::SFTP_TRANSFER_CANCELLED;
+use zzclawterm_files::sftp_transfer_types::SftpTransferProgress;
 use rust_i18n::t;
 
 impl NyaTermApp {
@@ -260,7 +260,7 @@ impl NyaTermApp {
                         } = output
                         {
                             let local_target = self.transfer.file_operation(&event.id).is_some_and(|operation| {
-                                    operation.endpoints().1.kind() == nyaterm_files::file_browser::FileBrowserBackendKind::Local
+                                    operation.endpoints().1.kind() == zzclawterm_files::file_browser::FileBrowserBackendKind::Local
                                 });
                             if let TransferJobKind::SendTo {
                                 target_path: recorded,
@@ -270,7 +270,7 @@ impl NyaTermApp {
                                 *recorded = target_path.clone();
                             }
                             job.summary =
-                                Some(nyaterm_files::sftp_transfer_types::SftpTransferSummary {
+                                Some(zzclawterm_files::sftp_transfer_types::SftpTransferSummary {
                                     retained_backups,
                                     local_path: if local_target {
                                         std::path::PathBuf::from(&target_path)
@@ -297,7 +297,7 @@ impl NyaTermApp {
                         if job.status == TransferJobStatus::Failed {
                             self.notify_background_operation(
                                 "file-operation-error",
-                                nyaterm_ui::notification::NyaNotificationKind::Error,
+                                zzclawterm_ui::notification::NyaNotificationKind::Error,
                                 t!("common.operationFailed").to_string(),
                                 cx,
                             );

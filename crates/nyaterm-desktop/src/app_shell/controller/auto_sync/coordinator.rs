@@ -1,6 +1,6 @@
 use crate::features::{AutoSyncResult, AutoSyncTrigger};
-pub(super) use nyaterm_sync::auto_sync::AutoSyncJob;
-use nyaterm_sync::auto_sync::{AutoSyncCompletion, AutoSyncSchedule};
+pub(super) use zzclawterm_sync::auto_sync::AutoSyncJob;
+use zzclawterm_sync::auto_sync::{AutoSyncCompletion, AutoSyncSchedule};
 use std::time::{Duration, Instant};
 
 pub(in crate::app_shell::controller) struct AutoSyncCoordinator {
@@ -64,7 +64,7 @@ impl AutoSyncCoordinator {
     pub(super) fn complete(
         &mut self,
         trigger: AutoSyncTrigger,
-        result: &Result<AutoSyncResult, nyaterm_core::CloudSyncError>,
+        result: &Result<AutoSyncResult, zzclawterm_core::CloudSyncError>,
         observed_generation: Option<u64>,
     ) {
         let completion = match result {
@@ -90,9 +90,9 @@ impl AutoSyncCoordinator {
     pub(super) fn history_entry(
         &mut self,
         trigger: AutoSyncTrigger,
-        result: &Result<AutoSyncResult, nyaterm_core::CloudSyncError>,
-    ) -> Option<nyaterm_core::CloudSyncHistoryEntry> {
-        use nyaterm_core::{CloudSyncHistoryEntry, CloudSyncOutcome};
+        result: &Result<AutoSyncResult, zzclawterm_core::CloudSyncError>,
+    ) -> Option<zzclawterm_core::CloudSyncHistoryEntry> {
+        use zzclawterm_core::{CloudSyncHistoryEntry, CloudSyncOutcome};
         let now = Instant::now();
         let duration = self
             .started_at
@@ -199,11 +199,11 @@ impl AutoSyncCoordinator {
             }
             // A local edit that raced the job is retried in seconds and is not
             // worth a failure entry (nor a later "recovered" entry).
-            Err(nyaterm_core::CloudSyncError::LocalChangedDuringSync) => return None,
+            Err(zzclawterm_core::CloudSyncError::LocalChangedDuringSync) => return None,
             Err(error) => {
                 self.had_error = true;
                 let revision = match error {
-                    nyaterm_core::CloudSyncError::Conflict(p) => Some(p.remote_revision.clone()),
+                    zzclawterm_core::CloudSyncError::Conflict(p) => Some(p.remote_revision.clone()),
                     _ => None,
                 };
                 let key = format!(
@@ -220,7 +220,7 @@ impl AutoSyncCoordinator {
                 self.history_errors.insert(key, now);
                 // Error classifications are controlled strings, never raw transport diagnostics.
                 CloudSyncHistoryEntry::sync(
-                    if matches!(error, nyaterm_core::CloudSyncError::Conflict(_)) {
+                    if matches!(error, zzclawterm_core::CloudSyncError::Conflict(_)) {
                         "conflict"
                     } else {
                         "failed"

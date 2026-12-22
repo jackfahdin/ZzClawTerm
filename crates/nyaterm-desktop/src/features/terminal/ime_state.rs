@@ -1,4 +1,4 @@
-pub(super) use nyaterm_terminal_gpui::ime::utf16_byte_range;
+pub(super) use zzclawterm_terminal_gpui::ime::utf16_byte_range;
 use std::cell::RefCell;
 use std::ops::Range;
 

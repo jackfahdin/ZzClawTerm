@@ -9,10 +9,10 @@ $tempRoot = [System.IO.Path]::GetFullPath([System.IO.Path]::GetTempPath()).TrimE
     [System.IO.Path]::DirectorySeparatorChar
 )
 $uuid = "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
-$testNamePattern = "^nyaterm-.+-(?<pid>[0-9]+)-$uuid$"
+$testNamePattern = "^zzclawterm-.+-(?<pid>[0-9]+)-$uuid$"
 $candidates = @()
 
-foreach ($directory in Get-ChildItem -LiteralPath $tempRoot -Directory -Filter "nyaterm-*") {
+foreach ($directory in Get-ChildItem -LiteralPath $tempRoot -Directory -Filter "zzclawterm-*") {
     if ($directory.Name -notmatch $testNamePattern) {
         continue
     }

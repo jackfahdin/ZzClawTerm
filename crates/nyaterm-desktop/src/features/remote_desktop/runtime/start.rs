@@ -4,10 +4,10 @@ use crate::features::NyaTermApp;
 use crate::models::session::RdpLaunchConfig;
 use gpui::Context;
 #[cfg(windows)]
-use nyaterm_remote_desktop::RdpBackend;
-use nyaterm_remote_desktop::RdpDisplayConfig;
-use nyaterm_remote_desktop::RdpDisplayMetrics;
-use nyaterm_remote_desktop::RdpDisplayMode;
+use zzclawterm_remote_desktop::RdpBackend;
+use zzclawterm_remote_desktop::RdpDisplayConfig;
+use zzclawterm_remote_desktop::RdpDisplayMetrics;
+use zzclawterm_remote_desktop::RdpDisplayMode;
 use std::time::Duration;
 use std::time::Instant;
 
@@ -63,11 +63,11 @@ impl NyaTermApp {
         &mut self,
         config: RdpLaunchConfig,
         request_id: String,
-        attempt: nyaterm_transport::connection_attempt::ConnectionAttempt,
+        attempt: zzclawterm_transport::connection_attempt::ConnectionAttempt,
         defer_helper: bool,
         cx: &mut Context<Self>,
     ) -> String {
-        let session_id = nyaterm_core::uuid();
+        let session_id = zzclawterm_core::uuid();
         self.remote_desktop
             .insert_connecting_for_request(session_id.clone(), request_id, attempt);
         if !defer_helper {
@@ -148,7 +148,7 @@ impl NyaTermApp {
         {
             self.remote_desktop.insert_failed_session(
                 session_id.to_string(),
-                nyaterm_remote_desktop::RdpErrorKind::Transport,
+                zzclawterm_remote_desktop::RdpErrorKind::Transport,
                 rust_i18n::t!("settings.configurationReplacementInProgress").to_string(),
             );
             return;
@@ -172,7 +172,7 @@ impl NyaTermApp {
         if config.session.backend == RdpBackend::Windows {
             if let Some(session) = self.remote_desktop.sessions.get_mut(session_id) {
                 session.native_rdp_config = Some(config.session);
-                session.set_state(nyaterm_remote_desktop::RemoteDesktopViewState::Connecting);
+                session.set_state(zzclawterm_remote_desktop::RemoteDesktopViewState::Connecting);
                 session.error = None;
             }
             if let Some(metadata) = self.session.metadata_mut(session_id) {

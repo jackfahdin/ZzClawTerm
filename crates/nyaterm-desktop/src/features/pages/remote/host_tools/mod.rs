@@ -1,4 +1,4 @@
-pub(in crate::features) use nyaterm_host_tools_gpui::{
+pub(in crate::features) use zzclawterm_host_tools_gpui::{
     HostContext, HostResolution, HostToolKind, HostToolsPanel,
 };
 #[cfg(test)]

@@ -1,12 +1,12 @@
-use nyaterm_core::PortableSnapshotKind;
-use nyaterm_core::models::startup::{StartupMode, StartupTarget};
-use nyaterm_core::test_support::TestTempDir;
+use zzclawterm_core::PortableSnapshotKind;
+use zzclawterm_core::models::startup::{StartupMode, StartupTarget};
+use zzclawterm_core::test_support::TestTempDir;
 
 use crate::storage::ConnectionStore;
 
 #[test]
 fn startup_preferences_migrate_legacy_flags_and_write_compatible_projection() {
-    let dir = TestTempDir::new("nyaterm-startup-settings");
+    let dir = TestTempDir::new("zzclawterm-startup-settings");
     let store = ConnectionStore::open(dir.path()).unwrap();
     for enabled in [false, true] {
         store
@@ -39,7 +39,7 @@ fn startup_preferences_migrate_legacy_flags_and_write_compatible_projection() {
 
 #[test]
 fn startup_unknown_fields_survive_general_save_and_backup_and_sync() {
-    let dir = TestTempDir::new("nyaterm-startup-future");
+    let dir = TestTempDir::new("zzclawterm-startup-future");
     let store = ConnectionStore::open(dir.path()).unwrap();
     let general = serde_json::json!({
         "startup_restore": false,
@@ -60,7 +60,7 @@ fn startup_unknown_fields_survive_general_save_and_backup_and_sync() {
         snapshot.recalculate_hash().unwrap();
         let encoded = crate::encode_raw_portable_snapshot(&snapshot).unwrap();
         let snapshot = crate::decode_raw_portable_snapshot(&encoded).unwrap();
-        let target_dir = TestTempDir::new("nyaterm-startup-target");
+        let target_dir = TestTempDir::new("zzclawterm-startup-target");
         let target = ConnectionStore::open(target_dir.path()).unwrap();
         target.apply_raw_portable_snapshot(&snapshot).unwrap();
         let restored = target.load_app_settings_summary().unwrap();
@@ -77,7 +77,7 @@ fn startup_unknown_fields_survive_general_save_and_backup_and_sync() {
 
 #[test]
 fn startup_malformed_target_collection_is_rejected_without_overwriting() {
-    let dir = TestTempDir::new("nyaterm-startup-malformed");
+    let dir = TestTempDir::new("zzclawterm-startup-malformed");
     let store = ConnectionStore::open(dir.path()).unwrap();
     let value = serde_json::json!({"general":{"startup_targets":{"future":42}}});
     store.save_settings_value(&value).unwrap();

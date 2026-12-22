@@ -20,7 +20,7 @@ pub enum GithubGistAuthEvent {
         slow_down: bool,
     },
     Succeeded {
-        access_token: nyaterm_core::SecretString,
+        access_token: zzclawterm_core::SecretString,
         gist_id: String,
         login: String,
     },
@@ -84,7 +84,7 @@ struct DeviceCodeResponse {
 #[derive(Deserialize)]
 struct AccessTokenResponse {
     #[serde(default)]
-    access_token: Option<nyaterm_core::SecretString>,
+    access_token: Option<zzclawterm_core::SecretString>,
     #[serde(default)]
     scope: Option<String>,
     #[serde(default)]
@@ -270,7 +270,7 @@ fn resolve_github_gist_id(
             "description": "NyaTerm encrypted cloud sync storage",
             "public": false,
             "files": {
-                "nyaterm-readme.txt": {
+                "zzclawterm-readme.txt": {
                     "content": "This private gist stores encrypted NyaTerm cloud sync objects."
                 }
             }

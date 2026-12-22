@@ -1,5 +1,5 @@
 use gpui::{AnyElement, Context, IntoElement, Window, div, px};
-use nyaterm_ui::{NyaDropdownMenu, NyaMenuItem};
+use zzclawterm_ui::{NyaDropdownMenu, NyaMenuItem};
 use rust_i18n::t;
 
 use crate::features::NyaTermApp;

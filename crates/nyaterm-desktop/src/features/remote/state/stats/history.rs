@@ -1,7 +1,7 @@
-use nyaterm_remote_monitor_gpui::history::{
+use zzclawterm_remote_monitor_gpui::history::{
     DiskKey, StatsCharts, StatsHistorySample, history_window,
 };
-use nyaterm_remote_ops::stats::{RemoteStats, network_stale_after};
+use zzclawterm_remote_ops::stats::{RemoteStats, network_stale_after};
 use std::collections::VecDeque;
 use std::time::{Duration, Instant};
 
@@ -101,7 +101,7 @@ impl StatsSessionState {
     }
 
     #[cfg(test)]
-    fn scale(&self, now: Instant) -> nyaterm_remote_monitor_gpui::network::NetworkChartScale {
+    fn scale(&self, now: Instant) -> zzclawterm_remote_monitor_gpui::network::NetworkChartScale {
         self.charts
             .network
             .scale(self.charts.x_range(now, history_window(self.interval)))
@@ -111,7 +111,7 @@ impl StatsSessionState {
 #[cfg(test)]
 mod tests {
     use super::{MAX_HISTORY_SAMPLES, StatsSessionState};
-    use nyaterm_remote_ops::stats::{
+    use zzclawterm_remote_ops::stats::{
         NetworkInfo, NetworkRateStatus, NetworkSampleTime, NetworkSummaryInfo, RemoteStats,
     };
     use std::sync::Arc;

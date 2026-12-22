@@ -1,7 +1,7 @@
 use crate::features::pages::settings::global_search::item as settings_search_item;
 use gpui::{Context, IntoElement, SharedString, div, prelude::*, px};
-use nyaterm_core::models::window_decoration::WindowDecoration;
-use nyaterm_ui::{NyaSelect, NyaSelectOption};
+use zzclawterm_core::models::window_decoration::WindowDecoration;
+use zzclawterm_ui::{NyaSelect, NyaSelectOption};
 use rust_i18n::t;
 
 use crate::features::pages::settings::panel::SettingsPanel;
@@ -61,12 +61,12 @@ impl SettingsPanel {
 #[cfg(test)]
 mod tests {
     use gpui::TestAppContext;
-    use nyaterm_core::models::window_decoration::WindowDecoration;
-    use nyaterm_core::test_support::TestTempDir;
+    use zzclawterm_core::models::window_decoration::WindowDecoration;
+    use zzclawterm_core::test_support::TestTempDir;
 
     #[test]
     fn building_decoration_controls_preserves_future_preferences() {
-        let root = TestTempDir::new("nyaterm-window-decoration-controls");
+        let root = TestTempDir::new("zzclawterm-window-decoration-controls");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = crate::features::test_support::app_with_visible_local_session(

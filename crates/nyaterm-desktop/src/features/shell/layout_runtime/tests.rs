@@ -1,5 +1,5 @@
 use gpui::TestAppContext;
-use nyaterm_core::models::workspace_layout::{
+use zzclawterm_core::models::workspace_layout::{
     BaseLayoutMode, LayoutBottomPanel, LayoutTitleBar, WorkspaceLayoutOverrides,
     WorkspaceLayoutProfiles,
 };
@@ -12,7 +12,7 @@ use crate::test_support::{TestAppCleanup, TestConfigDir};
 
 #[test]
 fn capturing_layout_keeps_unsupported_panel_choices_until_explicitly_replaced() {
-    let root = TestConfigDir::new("nyaterm-workspace-layout-future-panels");
+    let root = TestConfigDir::new("zzclawterm-workspace-layout-future-panels");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "local");
@@ -62,7 +62,7 @@ fn capturing_layout_keeps_unsupported_panel_choices_until_explicitly_replaced() 
 
 #[test]
 fn base_profiles_remember_independent_panels_and_focus_never_persists_temporary_changes() {
-    let root = TestConfigDir::new("nyaterm-workspace-layout-profiles");
+    let root = TestConfigDir::new("zzclawterm-workspace-layout-profiles");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "local");
@@ -99,7 +99,7 @@ fn base_profiles_remember_independent_panels_and_focus_never_persists_temporary_
 
 #[test]
 fn editing_inactive_profile_preferences_preserves_active_geometry() {
-    let root = TestConfigDir::new("nyaterm-workspace-layout-preferences");
+    let root = TestConfigDir::new("zzclawterm-workspace-layout-preferences");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "local");
@@ -124,7 +124,7 @@ fn editing_inactive_profile_preferences_preserves_active_geometry() {
 
 #[test]
 fn focus_keeps_the_current_session_and_temporary_pinning_out_of_saved_layout() {
-    let root = TestConfigDir::new("nyaterm-workspace-focus-current-session");
+    let root = TestConfigDir::new("zzclawterm-workspace-focus-current-session");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "first");
@@ -148,7 +148,7 @@ fn focus_keeps_the_current_session_and_temporary_pinning_out_of_saved_layout() {
 
 #[test]
 fn title_integration_follows_tab_group_count_and_keeps_group_identity() {
-    let root = TestConfigDir::new("nyaterm-workspace-layout-tab-groups");
+    let root = TestConfigDir::new("zzclawterm-workspace-layout-tab-groups");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "local");
@@ -181,8 +181,8 @@ fn title_integration_follows_tab_group_count_and_keeps_group_identity() {
 
 #[test]
 fn focus_hides_rails_without_disabling_panel_visibility_or_changing_another_window() {
-    let first_root = TestConfigDir::new("nyaterm-workspace-layout-window-a");
-    let second_root = TestConfigDir::new("nyaterm-workspace-layout-window-b");
+    let first_root = TestConfigDir::new("zzclawterm-workspace-layout-window-a");
+    let second_root = TestConfigDir::new("zzclawterm-workspace-layout-window-b");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let first = app_with_visible_local_session(&mut cx, first_root.path(), "a");
@@ -206,14 +206,14 @@ fn focus_hides_rails_without_disabling_panel_visibility_or_changing_another_wind
         assert_eq!(app.workspace_layout_mode(), BaseLayoutMode::Standard);
         assert_eq!(
             app.effective_ui_metrics().density,
-            nyaterm_ui::sizing::UiDensity::Standard
+            zzclawterm_ui::sizing::UiDensity::Standard
         );
     });
 }
 
 #[test]
 fn exiting_focus_restores_the_preexisting_transient_floating_panels() {
-    let root = TestConfigDir::new("nyaterm-workspace-focus-floating");
+    let root = TestConfigDir::new("zzclawterm-workspace-focus-floating");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "local");
@@ -231,7 +231,7 @@ fn exiting_focus_restores_the_preexisting_transient_floating_panels() {
 
 #[test]
 fn focus_restores_open_drawers_and_the_recording_panel_fallback() {
-    let root = TestConfigDir::new("nyaterm-workspace-focus-drawers");
+    let root = TestConfigDir::new("zzclawterm-workspace-focus-drawers");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "local");
@@ -253,7 +253,7 @@ fn focus_restores_open_drawers_and_the_recording_panel_fallback() {
 
 #[test]
 fn selecting_the_current_base_restores_focus_and_keeps_existing_floating_panels() {
-    let root = TestConfigDir::new("nyaterm-workspace-layout-same-mode");
+    let root = TestConfigDir::new("zzclawterm-workspace-layout-same-mode");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "local");
@@ -272,7 +272,7 @@ fn selecting_the_current_base_restores_focus_and_keeps_existing_floating_panels(
 
 #[test]
 fn dismissing_focus_tools_closes_an_unpinned_panel_even_when_the_last_panel_is_pinned() {
-    let root = TestConfigDir::new("nyaterm-workspace-focus-dismiss-tools");
+    let root = TestConfigDir::new("zzclawterm-workspace-focus-dismiss-tools");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "local");
@@ -298,9 +298,9 @@ fn dismissing_focus_tools_closes_an_unpinned_panel_even_when_the_last_panel_is_p
 
 #[test]
 fn returning_bottom_panel_to_auto_restores_compact_default_without_resetting_unrelated_edits() {
-    use nyaterm_core::models::workspace_layout::LayoutBottomPanel;
+    use zzclawterm_core::models::workspace_layout::LayoutBottomPanel;
 
-    let root = TestConfigDir::new("nyaterm-workspace-bottom-auto");
+    let root = TestConfigDir::new("zzclawterm-workspace-bottom-auto");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "local");
@@ -377,7 +377,7 @@ fn integrated_title_blank_space_and_overflow_spacer_arm_window_drag_only() {
         Entity, IntoElement, MouseButton, MouseDownEvent, MouseUpEvent, Render, TestAppContext,
         div, prelude::*, px, size,
     };
-    use nyaterm_core::models::workspace_layout::BaseLayoutMode;
+    use zzclawterm_core::models::workspace_layout::BaseLayoutMode;
     use std::time::Instant;
 
     struct Host(Entity<NyaTermApp>);
@@ -395,7 +395,7 @@ fn integrated_title_blank_space_and_overflow_spacer_arm_window_drag_only() {
 
     for focus in [false, true] {
         for tab_count in [1, 16] {
-            let root = TestConfigDir::new("nyaterm-integrated-title-drag");
+            let root = TestConfigDir::new("zzclawterm-integrated-title-drag");
             let mut cx = TestAppContext::single();
             let _cleanup = TestAppCleanup::new(&cx);
             let app = app_with_visible_local_session(&mut cx, root.path(), "active");
@@ -410,7 +410,7 @@ fn integrated_title_blank_space_and_overflow_spacer_arm_window_drag_only() {
                     app.session
                         .register_session_metadata(&format!("other-{index}"), metadata.clone());
                 }
-                nyaterm_ui::apply_component_theme(
+                zzclawterm_ui::apply_component_theme(
                     app.theme_palette(),
                     gpui::font("Arial"),
                     px(12.),

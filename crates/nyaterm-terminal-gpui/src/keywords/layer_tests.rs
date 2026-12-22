@@ -3,12 +3,12 @@ use std::collections::HashMap;
 use std::hint::black_box;
 use std::time::Instant;
 
-use nyaterm_core::keyword_highlight_presets::{
+use zzclawterm_core::keyword_highlight_presets::{
     get_builtin_keyword_rules, merge_keyword_highlight_rules_for_paint,
     overlay_resolved_keyword_highlight_rules,
 };
-use nyaterm_core::models::KeywordHighlightRule;
-use nyaterm_terminal::TerminalScreen;
+use zzclawterm_core::models::KeywordHighlightRule;
+use zzclawterm_terminal::TerminalScreen;
 
 use crate::keywords::{
     TerminalKeywordHighlightConfig, TerminalKeywordHighlighter,
@@ -86,7 +86,7 @@ fn a_user_rule_repaints_text_the_program_coloured_itself() {
     // text it wants, so it has to win over that colour, foreground and
     // background alike.
     let compiled = highlighter(&[], &[rule("speed", "speed", "#f0e2ff")], true);
-    let palette = nyaterm_ui::theme_palette("github-dark");
+    let palette = zzclawterm_ui::theme_palette("github-dark");
     for prefix in ["", "\x1b[32m", "\x1b[1;34m", "\x1b[38;2;12;34;56m"] {
         let mut screen = TerminalScreen::new(80, 1);
         screen.advance(format!("{prefix}io_speed.sh\x1b[0m").as_bytes());
@@ -120,7 +120,7 @@ fn ls_listing_spans(
     compiled: &TerminalKeywordHighlighter,
     line: &str,
 ) -> Vec<(String, Option<u32>, Option<u32>, bool)> {
-    let palette = nyaterm_ui::theme_palette("github-dark");
+    let palette = zzclawterm_ui::theme_palette("github-dark");
     let mut screen = TerminalScreen::new(80, 1);
     screen.advance(line.as_bytes());
     let snapshot = screen.snapshot();
@@ -225,7 +225,7 @@ fn a_user_rule_owns_the_built_in_role_it_shadows() {
 #[test]
 fn version_suffix_mark_survives_soft_wrap_and_paint() {
     let compiled = highlighter(&[], &[rule("patched", "patched", "#f0e2ff")], true);
-    let palette = nyaterm_ui::theme_palette("github-dark");
+    let palette = zzclawterm_ui::theme_palette("github-dark");
     let mut screen = TerminalScreen::new(36, 3);
     screen.advance(b"coding-copilot-vscode-4.12.39997873-patched.vsix");
     let snapshot = screen.snapshot();

@@ -6,7 +6,7 @@ complete listing retain the existing `list_dir_path` contract.
 
 ## Ownership and delivery
 
-`nyaterm-files` owns protocol work and emits `BrowseEvent` values. Entries arrive
+`zzclawterm-files` owns protocol work and emits `BrowseEvent` values. Entries arrive
 before symlink target checks and owner/group name lookups. `Complete` means that
 enumeration and symlink checks have finished; optional identity enrichment follows.
 Raw SFTP filename bytes remain in path tokens and operation identities.

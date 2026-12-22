@@ -1,8 +1,8 @@
 //! Independent encrypted macro publications. Never widen released sync allowlists.
 use crate::engine::{ReplicaSnapshot, SyncCandidate, SyncConflict, SyncError, SyncReplica, digest};
 use crate::protocol::{MAX_PUBLICATION_BYTES, PendingPublication, PublicationId};
-use nyaterm_core::sync_schema::{SyncFieldId, SyncProjection, SyncValues, encryption};
-use nyaterm_core::terminal_macro::{MacroCatalog, TerminalMacro};
+use zzclawterm_core::sync_schema::{SyncFieldId, SyncProjection, SyncValues, encryption};
+use zzclawterm_core::terminal_macro::{MacroCatalog, TerminalMacro};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use uuid::Uuid;

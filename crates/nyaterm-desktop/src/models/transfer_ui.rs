@@ -1,7 +1,7 @@
 use gpui::Pixels;
-use nyaterm_files::file_browser::listing::{FileBrowserSortColumn, FileBrowserSortDirection};
-use nyaterm_files::remote_file::{RemoteTextGeneration, RemoteTextRevision};
-use nyaterm_files::sftp::{SftpFileEntry, SftpFileProperties};
+use zzclawterm_files::file_browser::listing::{FileBrowserSortColumn, FileBrowserSortDirection};
+use zzclawterm_files::remote_file::{RemoteTextGeneration, RemoteTextRevision};
+use zzclawterm_files::sftp::{SftpFileEntry, SftpFileProperties};
 use std::collections::HashSet;
 use std::path::PathBuf;
 
@@ -230,13 +230,13 @@ pub(crate) struct TransferPropertiesState {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct TransferEditorState {
-    pub(crate) display: nyaterm_core::InternalEditorDisplay,
+    pub(crate) display: zzclawterm_core::InternalEditorDisplay,
     pub(crate) id: String,
     pub(crate) session_id: Option<String>,
     pub(crate) remote_path: String,
     pub(crate) raw_path_token: Option<String>,
     pub(crate) name: String,
-    pub(crate) content: nyaterm_ui::document_snapshot::NyaDocumentSnapshot,
+    pub(crate) content: zzclawterm_ui::document_snapshot::NyaDocumentSnapshot,
     pub(crate) encoding: crate::models::file_encoding::EditorFileEncoding,
     pub(crate) search_query: String,
     pub(crate) active_match: usize,
@@ -261,7 +261,7 @@ impl TransferEditorState {
 
     pub(crate) fn tab_id_for_remote_path(
         session_id: Option<&str>,
-        remote_path: &nyaterm_files::sftp::RemoteFilePath,
+        remote_path: &zzclawterm_files::sftp::RemoteFilePath,
     ) -> String {
         format!(
             "{}\n{}",
@@ -270,8 +270,8 @@ impl TransferEditorState {
         )
     }
 
-    pub(crate) fn remote_file_path(&self) -> nyaterm_files::sftp::RemoteFilePath {
-        nyaterm_files::sftp::RemoteFilePath {
+    pub(crate) fn remote_file_path(&self) -> zzclawterm_files::sftp::RemoteFilePath {
+        zzclawterm_files::sftp::RemoteFilePath {
             mtp_object: None,
             display_path: self.remote_path.clone(),
             raw_path_token: self.raw_path_token.clone(),
@@ -357,13 +357,13 @@ pub(crate) enum TransferEditorField {
 mod tests {
 
     use super::{TransferEditorField, TransferEditorState, TransferEditorWorkspaceState};
-    use nyaterm_files::remote_file::RemoteTextGeneration;
-    use nyaterm_files::sftp::RemoteFilePath;
+    use zzclawterm_files::remote_file::RemoteTextGeneration;
+    use zzclawterm_files::sftp::RemoteFilePath;
 
     fn editor_tab(session_id: &str, remote_path: &str) -> TransferEditorState {
         TransferEditorState {
             encoding: Default::default(),
-            display: nyaterm_core::InternalEditorDisplay::Window,
+            display: zzclawterm_core::InternalEditorDisplay::Window,
             id: TransferEditorState::tab_id(Some(session_id), remote_path),
             session_id: Some(session_id.to_string()),
             remote_path: remote_path.to_string(),

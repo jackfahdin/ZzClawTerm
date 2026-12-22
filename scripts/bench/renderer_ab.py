@@ -15,7 +15,7 @@ import tempfile
 import time
 
 ROOT = Path(__file__).resolve().parents[2]
-PACKAGE = Path("crates/nyaterm-terminal-gpui")
+PACKAGE = Path("crates/zzclawterm-terminal-gpui")
 
 
 def command(args: list[str], cwd: Path = ROOT) -> str:
@@ -64,7 +64,7 @@ def build(repo: Path, output: Path, label: str, profile: str) -> Path:
     # when freshness metadata differs. Keep historical builds fully isolated.
     target = repo / "target"
     subprocess.run([
-        "cargo", "build", "--locked", "-p", "nyaterm-terminal-gpui", "--example",
+        "cargo", "build", "--locked", "-p", "zzclawterm-terminal-gpui", "--example",
         "renderer_probe", "--features", "renderer-bench", "--profile", profile,
         "--target-dir", str(target),
     ], cwd=repo, check=True)
@@ -79,7 +79,7 @@ def baseline_worktree(revision: str, existing: Path | None = None) -> tuple[Path
     resolved = command(["git", "rev-parse", f"{revision}^{{commit}}"])
     # Keep the detached worktree for inspection. No automatic recursive deletion.
     if existing is None:
-        path = Path(tempfile.mkdtemp(prefix="nyaterm-renderer-baseline-"))
+        path = Path(tempfile.mkdtemp(prefix="zzclawterm-renderer-baseline-"))
         subprocess.run(["git", "worktree", "add", "--detach", str(path), resolved], cwd=ROOT, check=True)
     else:
         path = existing.resolve()

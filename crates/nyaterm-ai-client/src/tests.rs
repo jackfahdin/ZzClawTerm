@@ -1,6 +1,6 @@
 use super::{AiProviderSession, complete_chat, stream_chat};
-use nyaterm_core::ai::completion::AiProviderErrorKind;
-use nyaterm_core::ai::{
+use zzclawterm_core::ai::completion::AiProviderErrorKind;
+use zzclawterm_core::ai::{
     AiApiFormat, AiBackendKind, AiMode, AiModelConfigItem, AiModelSource, AiProviderApiProtocol,
     AiProviderCredential, AiProviderKind, AiReasoningEffort, AiSettings,
 };
@@ -43,8 +43,8 @@ fn responses_settings(base_url: String) -> AiSettings {
     }
 }
 
-fn request() -> nyaterm_core::AiChatRequest {
-    nyaterm_core::AiChatRequest {
+fn request() -> zzclawterm_core::AiChatRequest {
+    zzclawterm_core::AiChatRequest {
         owner_scope: Default::default(),
         targets: Vec::new(),
         target_contexts: Vec::new(),
@@ -60,7 +60,7 @@ fn request() -> nyaterm_core::AiChatRequest {
         mode: AiMode::Ask,
         model_id: Some("mock-responses:gpt-test".to_string()),
         model_name: None,
-        action: nyaterm_core::AiAction::GenerateCommand,
+        action: zzclawterm_core::AiAction::GenerateCommand,
         user_input: "show disk usage".to_string(),
         context: Default::default(),
         options: Default::default(),
@@ -137,7 +137,7 @@ fn settings(base: String, protocol: AiProviderApiProtocol) -> AiSettings {
     settings.provider_credentials[0].api_format = AiApiFormat::ChatCompletions;
     settings.provider_credentials[0].api_protocol = Some(protocol);
     settings.default_reasoning_effort = AiReasoningEffort::Auto;
-    settings.proxy.mode = nyaterm_core::ai::proxy::AiProxyMode::Direct;
+    settings.proxy.mode = zzclawterm_core::ai::proxy::AiProxyMode::Direct;
     settings
 }
 fn body(raw: &str) -> Value {
@@ -164,10 +164,10 @@ fn sse(values: &[Value], done: bool) -> String {
 }
 async fn streamed(
     settings: AiSettings,
-    request: nyaterm_core::ai::AiChatRequest,
+    request: zzclawterm_core::ai::AiChatRequest,
 ) -> (
-    Result<nyaterm_core::ai::AiChatCompletion, nyaterm_core::ai::completion::AiProviderError>,
-    Vec<nyaterm_core::ai::AiChatStreamDelta>,
+    Result<zzclawterm_core::ai::AiChatCompletion, zzclawterm_core::ai::completion::AiProviderError>,
+    Vec<zzclawterm_core::ai::AiChatStreamDelta>,
 ) {
     let session = AiProviderSession::new(settings, &request).unwrap();
     let (tx, mut rx) = mpsc::channel(64);
@@ -193,7 +193,7 @@ async fn openai_accounts_headers_query_and_auto_preserve_wire_contract() {
         config.models[0].name = "gpt-test-none".into();
         config.provider_credentials[0].api_key = (!anonymous).then(|| "unused-secret".into());
         if !anonymous {
-            config.provider_credentials[0].extra_headers = vec![nyaterm_core::AiHttpHeader {
+            config.provider_credentials[0].extra_headers = vec![zzclawterm_core::AiHttpHeader {
                 id: "h".into(),
                 name: "aUtHoRiZaTiOn".into(),
                 value: "Bearer override-secret".into(),
@@ -282,7 +282,7 @@ async fn gemini_auto_preserves_literal_model_without_suffix_inference() {
 
 #[tokio::test]
 async fn responses_stream_failures_report_safe_stage_and_frame_counts() {
-    use nyaterm_core::ai::completion::{
+    use zzclawterm_core::ai::completion::{
         AiProviderDiagnosticCode as Code, AiProviderFailureStage as Stage,
     };
 
@@ -307,7 +307,7 @@ async fn responses_stream_failures_report_safe_stage_and_frame_counts() {
     let failure = stream.failure.unwrap();
     assert_eq!(
         failure.reason,
-        nyaterm_core::ai::completion::AiStreamFrameFailureReason::ProviderError
+        zzclawterm_core::ai::completion::AiStreamFrameFailureReason::ProviderError
     );
     assert_eq!(failure.frame, 3);
     assert!(!format!("{error:?} {error}").contains("private"));
@@ -346,7 +346,7 @@ async fn responses_empty_sse_blocks_between_content_frames_do_not_reject_complet
 
 #[tokio::test]
 async fn responses_empty_sse_blocks_do_not_hide_truncation_or_malformed_data() {
-    use nyaterm_core::ai::completion::AiStreamFrameFailureReason;
+    use zzclawterm_core::ai::completion::AiStreamFrameFailureReason;
 
     for malformed in [false, true] {
         let mut frames = sse(
@@ -396,7 +396,7 @@ async fn responses_nullable_error_metadata_can_finish_after_many_generated_frame
 
 #[tokio::test]
 async fn responses_rejected_item_reports_the_first_bad_frame_without_payloads() {
-    use nyaterm_core::ai::completion::{
+    use zzclawterm_core::ai::completion::{
         AiProviderDiagnosticCode, AiStreamEventKind, AiStreamFrameFailureReason,
     };
     let frames = [
@@ -424,7 +424,7 @@ async fn responses_rejected_item_reports_the_first_bad_frame_without_payloads() 
 
 #[test]
 fn sdk_generation_errors_classify_without_exposing_cause_or_payloads() {
-    use nyaterm_core::ai::completion::AiProviderDiagnosticCode as Code;
+    use zzclawterm_core::ai::completion::AiProviderDiagnosticCode as Code;
     let error = super::error::sdk_error(genai::Error::ChatResponseGeneration {
         model_iden: genai::ModelIden::new(genai::adapter::AdapterKind::OpenAI, "private-model"),
         request_payload: Box::new(json!({"password":"private-password"})),
@@ -527,11 +527,11 @@ async fn cancellation_interrupts_full_queue_and_utf8_chunks_stay_bounded() {
 }
 
 fn continuation(
-    mut req: nyaterm_core::ai::AiChatRequest,
-    completion: nyaterm_core::ai::AiChatCompletion,
-) -> nyaterm_core::ai::AiChatRequest {
-    use nyaterm_core::ai::harness::{AgentRequestContext, AgentToolRegistry, AgentToolResult};
-    let nyaterm_core::ai::harness::AgentDecision::Tools(batch) =
+    mut req: zzclawterm_core::ai::AiChatRequest,
+    completion: zzclawterm_core::ai::AiChatCompletion,
+) -> zzclawterm_core::ai::AiChatRequest {
+    use zzclawterm_core::ai::harness::{AgentRequestContext, AgentToolRegistry, AgentToolResult};
+    let zzclawterm_core::ai::harness::AgentDecision::Tools(batch) =
         AgentToolRegistry::decision(&completion).unwrap()
     else {
         panic!("expected tools");
@@ -547,7 +547,7 @@ fn continuation(
         .collect();
     req.options.agent_context = Some(AgentRequestContext {
         run_id: "run".into(),
-        turns: vec![nyaterm_core::ai::harness::AgentTurnRecord { batch, results }],
+        turns: vec![zzclawterm_core::ai::harness::AgentTurnRecord { batch, results }],
         remaining_steps: 4,
     });
     req
@@ -775,7 +775,7 @@ async fn complete_object_streams_emit_each_tool_once_before_harness_validation()
         }
         assert_eq!(deltas.iter().filter(|delta| delta.done).count(), 1);
         assert!(
-            nyaterm_core::ai::harness::AgentToolRegistry::parse(&result.tool_calls, &result.text)
+            zzclawterm_core::ai::harness::AgentToolRegistry::parse(&result.tool_calls, &result.text)
                 .is_err()
         );
     }
@@ -906,7 +906,7 @@ async fn ollama_compatibility_backend_preserves_literal_model_and_options() {
 
 #[tokio::test]
 async fn ollama_compatibility_classifies_completed_replies_in_both_modes() {
-    use nyaterm_core::ai::harness::{AgentDecision, AgentResponseError, AgentToolRegistry};
+    use zzclawterm_core::ai::harness::{AgentDecision, AgentResponseError, AgentToolRegistry};
 
     for streaming in [false, true] {
         for (message, expected) in [
@@ -1013,7 +1013,7 @@ fn http_json(value: Value) -> String {
 
 #[tokio::test]
 async fn attachments_and_multiple_tools_survive_continuation_on_all_five_protocols() {
-    use nyaterm_core::ai::harness::{AgentDecision, AgentRequestContext, AgentToolRegistry};
+    use zzclawterm_core::ai::harness::{AgentDecision, AgentRequestContext, AgentToolRegistry};
     for (protocol, responses) in [
         (AiProviderApiProtocol::OpenaiCompatible, false),
         (AiProviderApiProtocol::OpenaiCompatible, true),
@@ -1072,10 +1072,10 @@ async fn attachments_and_multiple_tools_survive_continuation_on_all_five_protoco
         };
         let mut req = request();
         req.attachments = attachment_fixtures("current");
-        let history = vec![nyaterm_core::ai::AiMessage {
+        let history = vec![zzclawterm_core::ai::AiMessage {
             id: "historical-attachment".into(),
             session_id: req.session_id.clone().unwrap(),
-            role: nyaterm_core::ai::AiMessageRole::User,
+            role: zzclawterm_core::ai::AiMessageRole::User,
             content: "previous question".into(),
             created_at: "2026-01-01T00:00:00Z".into(),
             reasoning_content: None,
@@ -1205,7 +1205,7 @@ async fn attachments_and_multiple_tools_survive_continuation_on_all_five_protoco
 
 #[test]
 fn provider_diagnostics_allow_only_known_codes_parameters_and_safe_request_ids() {
-    use nyaterm_core::ai::completion::{AiProviderDiagnosticCode, AiProviderParameter};
+    use zzclawterm_core::ai::completion::{AiProviderDiagnosticCode, AiProviderParameter};
     let mut headers = reqwest::header::HeaderMap::new();
     headers.insert("x-request-id", "req_fixture_123".parse().unwrap());
     let error = super::error::status_error(
@@ -1268,7 +1268,7 @@ async fn redirect_policy_keeps_custom_credentials_on_their_origin() {
     let reply = http_json(json!({"choices":[{"message":{"content":"ok"},"finish_reason":"stop"}]}));
     let (base,server) = mock_sequence(vec!["HTTP/1.1 307 Temporary Redirect\r\nLocation: {ORIGIN}/next\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".into(),reply]);
     let mut config = settings(base, AiProviderApiProtocol::OpenaiCompatible);
-    config.provider_credentials[0].extra_headers = vec![nyaterm_core::AiHttpHeader {
+    config.provider_credentials[0].extra_headers = vec![zzclawterm_core::AiHttpHeader {
         id: "h".into(),
         name: "x-gateway-secret".into(),
         value: "fixture-secret".into(),
@@ -1303,10 +1303,10 @@ async fn sdk_preserves_legacy_openai_business_request_and_result() {
     let req = request();
     // The pure compatibility contracts remain useful to backups/parity tests;
     // the old blocking HTTP/SSE backend is no longer needed as a reference.
-    let model = nyaterm_core::resolve_request_model(&config, &req).unwrap();
+    let model = zzclawterm_core::resolve_request_model(&config, &req).unwrap();
     let old_body =
-        nyaterm_core::build_openai_compatible_chat_request_body(&model, &req, &config, &[]);
-    let legacy = nyaterm_core::parse_openai_compatible_chat_response(&reply).unwrap();
+        zzclawterm_core::build_openai_compatible_chat_request_body(&model, &req, &config, &[]);
+    let legacy = zzclawterm_core::parse_openai_compatible_chat_response(&reply).unwrap();
     let session = AiProviderSession::new(config, &request()).unwrap();
     let sdk = complete_chat(&session, &request(), &[], &CancellationToken::new())
         .await
@@ -1325,7 +1325,7 @@ fn invalid_header_value_fails_safely_before_connecting() {
         "http://127.0.0.1:1/v1".into(),
         AiProviderApiProtocol::OpenaiCompatible,
     );
-    config.provider_credentials[0].extra_headers = vec![nyaterm_core::AiHttpHeader {
+    config.provider_credentials[0].extra_headers = vec![zzclawterm_core::AiHttpHeader {
         id: "h".into(),
         name: "x-test".into(),
         value: "秘密".into(),
@@ -1476,8 +1476,8 @@ async fn timeout_interrupts_provider_response_wait_without_retry() {
     assert_eq!(error.kind, AiProviderErrorKind::Timeout);
 }
 
-fn attachment_fixtures(prefix: &str) -> Vec<nyaterm_core::ai::AiAttachment> {
-    use nyaterm_core::ai::attachments::prepared;
+fn attachment_fixtures(prefix: &str) -> Vec<zzclawterm_core::ai::AiAttachment> {
+    use zzclawterm_core::ai::attachments::prepared;
     vec![
         prepared(
             format!("{prefix}-text"),

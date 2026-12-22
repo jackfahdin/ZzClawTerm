@@ -1,11 +1,11 @@
 use crate::http::cloud_sync::{NativeSnippetHttpClient, OpenDalDriveRemote, OpenDalRemote};
-use nyaterm_core::cloud_sync::control::CloudSyncOperationControl;
-use nyaterm_core::cloud_sync::{self, CloudSyncRemote};
-use nyaterm_core::{
+use zzclawterm_core::cloud_sync::control::CloudSyncOperationControl;
+use zzclawterm_core::cloud_sync::{self, CloudSyncRemote};
+use zzclawterm_core::{
     CloudSyncError, CloudSyncResult, CloudSyncSettings, CloudSyncState, GiteeSnippetHttpBackend,
     GithubGistHttpBackend, LocalCloudSyncOptions, RemoteSyncPointer, SnippetRemote,
 };
-use nyaterm_store::{StoreBlockingClient, StoreDomain};
+use zzclawterm_store::{StoreBlockingClient, StoreDomain};
 
 macro_rules! with_provider_remote {
     ($store:expr, $settings:ident, $options:expr, $label:expr, $remote:ident, $caches:ident, $body:block) => {{
@@ -16,7 +16,7 @@ macro_rules! with_provider_remote {
             .map_err(|_| CloudSyncError::CredentialPersistence)?;
         let mut expected = $settings.clone();
         let mut pending = expected.clone();
-        nyaterm_core::cloud_sync::credentials::rebase_rotated_tokens(
+        zzclawterm_core::cloud_sync::credentials::rebase_rotated_tokens(
             &mut expected,
             &mut pending,
             &fresh,
@@ -38,10 +38,10 @@ macro_rules! with_provider_remote {
                     })
                     .map_err(|_| CloudSyncError::CredentialPersistence)?;
                 match result {
-                    nyaterm_core::cloud_sync::credentials::CredentialUpdateResult::Applied => {
+                    zzclawterm_core::cloud_sync::credentials::CredentialUpdateResult::Applied => {
                         Ok(())
                     }
-                    nyaterm_core::cloud_sync::credentials::CredentialUpdateResult::Superseded => {
+                    zzclawterm_core::cloud_sync::credentials::CredentialUpdateResult::Superseded => {
                         Err(CloudSyncError::CredentialsChanged)
                     }
                 }
@@ -93,7 +93,7 @@ macro_rules! with_provider_remote {
                 stats: io_scope.stats.clone(),
                 heads_checked: std::cell::Cell::new(false),
             };
-            let $remote = nyaterm_core::cloud_sync::metadata_cache::CachedMetadataRemote::new(
+            let $remote = zzclawterm_core::cloud_sync::metadata_cache::CachedMetadataRemote::new(
                 &observed,
                 &$caches.metadata,
                 &$settings.remote_root,
@@ -154,7 +154,7 @@ pub(super) fn with_remote<T>(
         ));
     }
     if settings.provider == "local_directory" {
-        let remote = nyaterm_core::LocalDirectoryRemote::new(options.remote_dir.clone());
+        let remote = zzclawterm_core::LocalDirectoryRemote::new(options.remote_dir.clone());
         let caches = super::io_runtime::CloudSyncIoRuntime::shared().caches(
             local_store,
             settings,
@@ -199,9 +199,9 @@ pub(crate) fn check_provider_snapshot(
             Ok(check) => caches.pending_remote.store(
                 matches!(
                     check.decision,
-                    nyaterm_core::CloudRemoteCheckDecision::AutoPull
-                        | nyaterm_core::CloudRemoteCheckDecision::RemoteAvailable
-                        | nyaterm_core::CloudRemoteCheckDecision::Conflict
+                    zzclawterm_core::CloudRemoteCheckDecision::AutoPull
+                        | zzclawterm_core::CloudRemoteCheckDecision::RemoteAvailable
+                        | zzclawterm_core::CloudRemoteCheckDecision::Conflict
                 ),
                 Ordering::Release,
             ),
@@ -364,11 +364,11 @@ pub(in crate::features) fn resolve_provider_conflict(
     settings: &CloudSyncSettings,
     options: &LocalCloudSyncOptions,
     state: &CloudSyncState,
-    request: &nyaterm_core::cloud_sync::conflict::CloudResolutionRequest,
+    request: &zzclawterm_core::cloud_sync::conflict::CloudResolutionRequest,
     control: &CloudSyncOperationControl,
 ) -> Result<CloudSyncResult, CloudSyncError> {
     with_remote(store, settings, options, "resolve", |remote, _| {
-        nyaterm_core::cloud_sync::conflict::resolve_with_remote(
+        zzclawterm_core::cloud_sync::conflict::resolve_with_remote(
             store,
             options,
             remote,

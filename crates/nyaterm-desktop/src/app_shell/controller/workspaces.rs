@@ -14,14 +14,14 @@ use gpui::TitlebarOptions;
 use gpui::WindowOptions;
 use gpui::point;
 use gpui::px;
-use nyaterm_core::ActivationOpenBehavior;
-use nyaterm_core::ActivationRequest;
-use nyaterm_core::AppSettingsSummary;
-use nyaterm_core::OpenWorkspaceRequest;
-use nyaterm_core::WorkspaceId;
-use nyaterm_core::WorkspaceUiState;
-use nyaterm_core::activation::ParsedActivationRequest;
-use nyaterm_ui::nya_root;
+use zzclawterm_core::ActivationOpenBehavior;
+use zzclawterm_core::ActivationRequest;
+use zzclawterm_core::AppSettingsSummary;
+use zzclawterm_core::OpenWorkspaceRequest;
+use zzclawterm_core::WorkspaceId;
+use zzclawterm_core::WorkspaceUiState;
+use zzclawterm_core::activation::ParsedActivationRequest;
+use zzclawterm_ui::nya_root;
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -156,7 +156,7 @@ impl DesktopController {
         let session_hub = self.session_hub.clone();
         let shell_slot = Rc::new(RefCell::new(None));
         let shell_slot_for_window = shell_slot.clone();
-        let flavor = nyaterm_core::app_identity::AppFlavor::current();
+        let flavor = zzclawterm_core::app_identity::AppFlavor::current();
         #[cfg(target_os = "linux")]
         let window_decorations = self.effective_window_decorations(cx);
         let defaults = crate::platform::app_icon::window_options(WindowOptions::default(), cx);
@@ -289,7 +289,7 @@ impl DesktopController {
     pub(super) fn deduplicate_connections(&mut self, request: &mut ParsedActivationRequest) {
         let now = std::time::Instant::now();
         request.actions.retain(|action| match action {
-            Ok(nyaterm_core::activation::ActivationAction::Connect(connection)) => {
+            Ok(zzclawterm_core::activation::ActivationAction::Connect(connection)) => {
                 self.recent_connections.remember(connection, now)
             }
             _ => true,
@@ -441,7 +441,7 @@ impl DesktopController {
 
     pub(crate) fn reveal_action_layout_settings(
         &self,
-        surface: nyaterm_core::models::settings::action_layout::ActionSurface,
+        surface: zzclawterm_core::models::settings::action_layout::ActionSurface,
         cx: &mut Context<Self>,
     ) {
         let Some(owner) = self.settings_owner else {

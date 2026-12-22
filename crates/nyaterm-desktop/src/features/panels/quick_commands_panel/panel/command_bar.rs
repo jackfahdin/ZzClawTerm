@@ -9,8 +9,8 @@ use gpui::{
     KeyDownEvent, MouseButton, MouseDownEvent, Pixels, SharedString, Window, anchored, canvas,
     deferred, div, point, prelude::*, px, rgb, rgba, svg,
 };
-use nyaterm_core::QuickCommand;
-use nyaterm_ui::{
+use zzclawterm_core::QuickCommand;
+use zzclawterm_ui::{
     NyaContextMenu, NyaDropdownMenu, NyaHoverCard, NyaMenuItem, NyaPopoverPlacement, NyaScrollable,
     NyaSearchInput, NyaTooltip,
 };
@@ -218,7 +218,7 @@ impl NyaTermApp {
             .child(
                 div()
                     .max_w(px(108.))
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .font_weight(FontWeight(500.))
                     .text_color(if category_filtered {
                         rgb(palette.link)
@@ -343,7 +343,7 @@ impl NyaTermApp {
                 } else {
                     rgba((palette.surface_elevated << 8) | 0x4d)
                 })
-                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                 .font_weight(FontWeight(600.))
                 .text_color(if popup_open {
                     rgb(palette.link)
@@ -412,7 +412,7 @@ impl NyaTermApp {
                     .when(bar_commands.is_empty(), |strip| {
                         strip.child(
                             div()
-                                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                 .text_color(rgb(palette.text_dimmed))
                                 .truncate()
                                 .child(t!("quickCommands.noCommandsFound")),
@@ -456,7 +456,7 @@ impl NyaTermApp {
                 .child(
                     div()
                         .flex_none()
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .text_color(rgb(palette.text_muted))
                         .child(t!(
                             "serialSend.shellProgressCompleted",
@@ -581,7 +581,7 @@ impl NyaTermApp {
                 .child(
                     div()
                         .min_w_0()
-                        .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                         .font_weight(FontWeight(500.))
                         .text_color(rgb(palette.text))
                         .truncate()
@@ -1063,7 +1063,7 @@ impl NyaTermApp {
                                 .px_3()
                                 .pt(px(6.))
                                 .pb(px(2.))
-                                .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                                .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                                 .font_weight(FontWeight(600.))
                                 .text_color(rgb(palette.text_dimmed))
                                 .child(section_title),
@@ -1165,7 +1165,7 @@ impl NyaTermApp {
 
 #[cfg(test)]
 mod tests {
-    use nyaterm_core::QuickCommand;
+    use zzclawterm_core::QuickCommand;
 
     use super::{estimate_command_bar_chip_width, plan_command_bar_layout};
 

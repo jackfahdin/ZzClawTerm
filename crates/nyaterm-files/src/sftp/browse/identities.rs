@@ -1,5 +1,5 @@
 use crate::sftp::{SftpService, SftpTransferControl};
-use nyaterm_transport::ssh_execution::streaming::{SshExecEvent, stream_ssh_command};
+use zzclawterm_transport::ssh_execution::streaming::{SshExecEvent, stream_ssh_command};
 use std::collections::{HashMap, HashSet};
 use std::time::{Duration, Instant};
 use tokio::sync::{Mutex, mpsc};
@@ -143,7 +143,7 @@ async fn query(
 #[cfg(test)]
 mod tests {
     use crate::sftp::{SftpService, SftpTransferControl};
-    use nyaterm_transport::{
+    use zzclawterm_transport::{
         SshHostKey, SshHostKeyDecision, SshHostKeyVerifier, SshSessionConfig,
         open_ssh_multiplex_handle,
     };

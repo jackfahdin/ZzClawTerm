@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
 use gpui::{Context, SystemNotification, SystemNotificationAction, Window};
-use nyaterm_core::WorkspaceId;
+use zzclawterm_core::WorkspaceId;
 use rust_i18n::t;
 use tokio_util::sync::CancellationToken;
 use uuid::Uuid;
@@ -13,7 +13,7 @@ pub(crate) const MCP_NOTIFICATION_ACTION_VIEW: &str = "view";
 pub(crate) const MCP_NOTIFICATION_ACTION_ALLOW_ONCE: &str = "allow_once";
 pub(crate) const MCP_NOTIFICATION_ACTION_DENY: &str = "deny";
 
-const NOTIFICATION_TAG_PREFIX: &str = "nyaterm-mcp-approval:";
+const NOTIFICATION_TAG_PREFIX: &str = "zzclawterm-mcp-approval:";
 const FIELD_CHARS: usize = 120;
 
 #[derive(Default)]
@@ -409,7 +409,7 @@ impl NyaTermApp {
 mod tests {
     use std::collections::HashMap;
 
-    use nyaterm_core::WorkspaceId;
+    use zzclawterm_core::WorkspaceId;
     use tokio_util::sync::CancellationToken;
     use uuid::Uuid;
 

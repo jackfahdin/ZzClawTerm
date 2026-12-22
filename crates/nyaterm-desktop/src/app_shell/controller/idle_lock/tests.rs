@@ -6,7 +6,7 @@ use gpui::{
     AppContext as _, EmptyView, Entity, MouseDownEvent, PlatformInput, TestAppContext, point, px,
     size,
 };
-use nyaterm_core::{AppRuntime, RuntimeMode};
+use zzclawterm_core::{AppRuntime, RuntimeMode};
 
 use super::{IdleLockCoordinator, IdleLockPolicy, ScreenLockReason};
 use crate::app_shell::{
@@ -63,7 +63,7 @@ fn configure(controller: &Entity<DesktopController>, cx: &mut TestAppContext, mi
 
 #[test]
 fn input_in_any_window_extends_one_deadline_without_notifying_the_controller() {
-    let root = TestConfigDir::new("nyaterm-idle-lock-global-input");
+    let root = TestConfigDir::new("zzclawterm-idle-lock-global-input");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let controller = controller(&mut cx, &root, 1);
@@ -106,7 +106,7 @@ fn input_in_any_window_extends_one_deadline_without_notifying_the_controller() {
 
 #[test]
 fn shorter_policy_replaces_the_sleep_and_disabling_invalidates_old_deadlines() {
-    let root = TestConfigDir::new("nyaterm-idle-lock-policy");
+    let root = TestConfigDir::new("zzclawterm-idle-lock-policy");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let controller = controller(&mut cx, &root, 30);
@@ -133,7 +133,7 @@ fn shorter_policy_replaces_the_sleep_and_disabling_invalidates_old_deadlines() {
 
 #[test]
 fn unrelated_settings_and_repainting_do_not_refresh_activity() {
-    let root = TestConfigDir::new("nyaterm-idle-lock-no-background-activity");
+    let root = TestConfigDir::new("zzclawterm-idle-lock-no-background-activity");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let controller = controller(&mut cx, &root, 1);
@@ -146,7 +146,7 @@ fn unrelated_settings_and_repainting_do_not_refresh_activity() {
 
 #[test]
 fn locked_input_does_not_unlock_and_successful_unlock_starts_a_fresh_interval() {
-    let root = TestConfigDir::new("nyaterm-idle-lock-unlock");
+    let root = TestConfigDir::new("zzclawterm-idle-lock-unlock");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let controller = controller(&mut cx, &root, 1);

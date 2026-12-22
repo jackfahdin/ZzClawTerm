@@ -1,6 +1,6 @@
 //! Independent OpenSSL fixtures supplied by scripts/test/ssh-gm/extensions/run.py.
-use nyaterm_core::{SshKey, ssh_keys::normalize_private_key_import};
-use nyaterm_store::ConnectionStore;
+use zzclawterm_core::{SshKey, ssh_keys::normalize_private_key_import};
+use zzclawterm_store::ConnectionStore;
 use std::{fs, io::Write, path::PathBuf};
 
 #[test]

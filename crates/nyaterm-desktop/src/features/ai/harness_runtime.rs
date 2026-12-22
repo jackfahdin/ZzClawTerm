@@ -1,10 +1,10 @@
 use gpui::Context;
-use nyaterm_core::ai::AiCommandCard;
-use nyaterm_core::ai::harness::{
+use zzclawterm_core::ai::AiCommandCard;
+use zzclawterm_core::ai::harness::{
     AgentPlan, AgentTool, AgentToolCall, AgentToolResult, AgentVerification,
 };
-use nyaterm_core::capabilities::{AgentApprovalDecision, CapabilityScopeSnapshot};
-use nyaterm_mcp_protocol::{RpcError, TerminalExecuteArgs};
+use zzclawterm_core::capabilities::{AgentApprovalDecision, CapabilityScopeSnapshot};
+use zzclawterm_mcp_protocol::{RpcError, TerminalExecuteArgs};
 use rust_i18n::t;
 use serde_json::{Value, json};
 
@@ -113,7 +113,7 @@ impl NyaTermApp {
                     .lock()
                     .map_err(|_| "AI history lock poisoned".to_string())?;
                 store
-                    .request_fn(nyaterm_store::StoreDomain::Ai, move |database| {
+                    .request_fn(zzclawterm_store::StoreDomain::Ai, move |database| {
                         database.append_ai_message(message)
                     })
                     .map_err(|_| "Cannot save Agent history".to_string())
@@ -126,11 +126,11 @@ impl NyaTermApp {
 
     pub(in crate::features) fn dispatch_native_agent_decision(
         &mut self,
-        decision: nyaterm_core::ai::harness::AgentDecision,
+        decision: zzclawterm_core::ai::harness::AgentDecision,
         cx: &mut Context<Self>,
     ) {
         match decision {
-            nyaterm_core::ai::harness::AgentDecision::Tools(batch) => {
+            zzclawterm_core::ai::harness::AgentDecision::Tools(batch) => {
                 if let Err(error) = self.ai.queue_native_batch(batch) {
                     let owner = self.ai.native_owner();
                     self.ai.cancel_chat_and_agent();
@@ -142,7 +142,7 @@ impl NyaTermApp {
                     self.start_native_agent_continuation(cx);
                 }
             }
-            nyaterm_core::ai::harness::AgentDecision::FinalText(answer) => {
+            zzclawterm_core::ai::harness::AgentDecision::FinalText(answer) => {
                 let answer = format!("{answer}\n\n[{}]", t!("ai.harness.unverified"));
                 match self.ai.finish_native_text(answer) {
                     Ok(()) => self.record_native_control_audit("text_answer", true, cx),
@@ -241,13 +241,13 @@ impl NyaTermApp {
                     serde_json::from_value(call.arguments["verification"].clone())
                         .expect("validated verification");
                 let label = match verification.status {
-                    nyaterm_core::ai::harness::AgentVerificationStatus::Verified => {
+                    zzclawterm_core::ai::harness::AgentVerificationStatus::Verified => {
                         t!("ai.harness.verified")
                     }
-                    nyaterm_core::ai::harness::AgentVerificationStatus::Unverified => {
+                    zzclawterm_core::ai::harness::AgentVerificationStatus::Unverified => {
                         t!("ai.harness.unverified")
                     }
-                    nyaterm_core::ai::harness::AgentVerificationStatus::Blocked => {
+                    zzclawterm_core::ai::harness::AgentVerificationStatus::Blocked => {
                         t!("ai.harness.blocked")
                     }
                 };
@@ -328,7 +328,7 @@ impl NyaTermApp {
                                     AiAgentStepKind::ToolProgress
                                 },
                                 tool_kind.name(),
-                                nyaterm_core::truncate_preview(&value.to_string(), 500),
+                                zzclawterm_core::truncate_preview(&value.to_string(), 500),
                             );
                             this.ai.record_native_tool_output(&value);
                             if stop_run {
@@ -353,7 +353,7 @@ impl NyaTermApp {
                         request_id: format!("native:{run_id}:{}", call.id),
                         generation: String::new(),
                         client: "NyaTerm Native Agent".into(),
-                        permission_mode: nyaterm_core::AiPermissionMode::Confirm,
+                        permission_mode: zzclawterm_core::AiPermissionMode::Confirm,
                         scope,
                         tool: call.tool.name().into(),
                         arguments: call.arguments,

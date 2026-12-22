@@ -83,7 +83,7 @@ struct Probe {
 
 impl Probe {
     fn new(startup: &[u8]) -> Self {
-        let token = format!("nyaterm_{}", uuid::Uuid::new_v4().simple());
+        let token = format!("zzclawterm_{}", uuid::Uuid::new_v4().simple());
         Self {
             command: format!("display-message -p '{token}'"),
             token,

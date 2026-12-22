@@ -6,13 +6,13 @@ use crate::features::session::session_runtime::start::config::credentials::{
 use crate::features::session::session_runtime::start::config::routes::{
     load_proxy_config_with_context, load_proxy_jump_config_with_context,
 };
-use nyaterm_core::{
+use zzclawterm_core::{
     ConnectionType, SavedConnection, SftpCwdFollowMode, SftpSettings,
     SshAgentForwardingConfig as CoreSshAgentForwardingConfig, SshAlgorithmMode,
     SshAlgorithmPreferences, SshProfile, normalize_ssh_agent_endpoint, resolve_ssh_terminal_type,
 };
-use nyaterm_store::StoreDomain;
-use nyaterm_transport::{SshSessionConfig, SshSessionProfile};
+use zzclawterm_store::StoreDomain;
+use zzclawterm_transport::{SshSessionConfig, SshSessionProfile};
 use std::sync::Arc;
 
 pub(in crate::features::session::session_runtime::start) fn build_ssh_session_config_with_context(
@@ -58,7 +58,7 @@ pub(in crate::features::session::session_runtime::start) fn build_ssh_session_co
     let key_auth = load_ssh_key_auth_with_context(context, auth.key_id.as_deref(), &auth.mode)?;
     let proxy_jump = load_proxy_jump_config_with_context(context, connection, visited_proxy_jumps)?;
     let proxy = load_proxy_config_with_context(context, connection)?;
-    let encoding = nyaterm_core::character_encoding::CharacterEncoding::resolve_connection(
+    let encoding = zzclawterm_core::character_encoding::CharacterEncoding::resolve_connection(
         &encoding,
         &context.default_encoding,
     )
@@ -150,10 +150,10 @@ pub(in crate::features::session::session_runtime::start) fn build_ssh_session_co
 }
 pub(in crate::features::session::session_runtime::start) fn map_agent_forwarding_config(
     config: CoreSshAgentForwardingConfig,
-) -> nyaterm_transport::SshAgentForwardingConfig {
-    nyaterm_transport::SshAgentForwardingConfig {
+) -> zzclawterm_transport::SshAgentForwardingConfig {
+    zzclawterm_transport::SshAgentForwardingConfig {
         enabled: config.enabled,
-        sources: nyaterm_transport::SshAgentForwardingSources {
+        sources: zzclawterm_transport::SshAgentForwardingSources {
             external_agent: config.sources.external_agent,
             external_agent_endpoints: config
                 .sources
@@ -164,40 +164,40 @@ pub(in crate::features::session::session_runtime::start) fn map_agent_forwarding
             stored_keys: config.sources.stored_keys,
         },
         policy: match config.policy {
-            nyaterm_core::SshAgentForwardingPolicy::All => {
-                nyaterm_transport::SshAgentForwardingPolicy::All
+            zzclawterm_core::SshAgentForwardingPolicy::All => {
+                zzclawterm_transport::SshAgentForwardingPolicy::All
             }
-            nyaterm_core::SshAgentForwardingPolicy::Allowlist { fingerprints } => {
-                nyaterm_transport::SshAgentForwardingPolicy::Allowlist { fingerprints }
+            zzclawterm_core::SshAgentForwardingPolicy::Allowlist { fingerprints } => {
+                zzclawterm_transport::SshAgentForwardingPolicy::Allowlist { fingerprints }
             }
         },
     }
 }
 pub(in crate::features::session::session_runtime::start) fn map_runtime_agent_endpoint(
-    endpoint: nyaterm_core::SshAgentEndpoint,
-) -> nyaterm_transport::SshAgentEndpoint {
+    endpoint: zzclawterm_core::SshAgentEndpoint,
+) -> zzclawterm_transport::SshAgentEndpoint {
     match endpoint {
-        nyaterm_core::SshAgentEndpoint::Auto => nyaterm_transport::SshAgentEndpoint::Auto,
-        nyaterm_core::SshAgentEndpoint::Environment { variable } => {
-            nyaterm_transport::SshAgentEndpoint::Environment { variable }
+        zzclawterm_core::SshAgentEndpoint::Auto => zzclawterm_transport::SshAgentEndpoint::Auto,
+        zzclawterm_core::SshAgentEndpoint::Environment { variable } => {
+            zzclawterm_transport::SshAgentEndpoint::Environment { variable }
         }
-        nyaterm_core::SshAgentEndpoint::UnixSocket { path } => {
-            nyaterm_transport::SshAgentEndpoint::UnixSocket { path }
+        zzclawterm_core::SshAgentEndpoint::UnixSocket { path } => {
+            zzclawterm_transport::SshAgentEndpoint::UnixSocket { path }
         }
-        nyaterm_core::SshAgentEndpoint::Pageant => nyaterm_transport::SshAgentEndpoint::Pageant,
-        nyaterm_core::SshAgentEndpoint::WindowsOpenSsh => {
-            nyaterm_transport::SshAgentEndpoint::WindowsOpenSsh
+        zzclawterm_core::SshAgentEndpoint::Pageant => zzclawterm_transport::SshAgentEndpoint::Pageant,
+        zzclawterm_core::SshAgentEndpoint::WindowsOpenSsh => {
+            zzclawterm_transport::SshAgentEndpoint::WindowsOpenSsh
         }
     }
 }
 pub(in crate::features::session::session_runtime::start) fn map_ssh_algorithm_preferences(
     preferences: &SshAlgorithmPreferences,
-) -> nyaterm_transport::SshAlgorithmPreferences {
-    nyaterm_transport::SshAlgorithmPreferences {
+) -> zzclawterm_transport::SshAlgorithmPreferences {
+    zzclawterm_transport::SshAlgorithmPreferences {
         mode: match preferences.mode {
-            SshAlgorithmMode::Compatible => nyaterm_transport::SshAlgorithmMode::Compatible,
-            SshAlgorithmMode::Secure => nyaterm_transport::SshAlgorithmMode::Secure,
-            SshAlgorithmMode::Custom => nyaterm_transport::SshAlgorithmMode::Custom,
+            SshAlgorithmMode::Compatible => zzclawterm_transport::SshAlgorithmMode::Compatible,
+            SshAlgorithmMode::Secure => zzclawterm_transport::SshAlgorithmMode::Secure,
+            SshAlgorithmMode::Custom => zzclawterm_transport::SshAlgorithmMode::Custom,
         },
         kex: preferences.kex.clone(),
         ciphers: preferences.ciphers.clone(),
@@ -207,36 +207,36 @@ pub(in crate::features::session::session_runtime::start) fn map_ssh_algorithm_pr
 }
 pub(in crate::features::session::session_runtime::start) fn map_sftp_settings(
     settings: &SftpSettings,
-) -> nyaterm_transport::SftpSettings {
-    nyaterm_transport::SftpSettings {
+) -> zzclawterm_transport::SftpSettings {
+    zzclawterm_transport::SftpSettings {
         compatibility_mode: settings.compatibility_mode,
         pipeline_depth: settings.pipeline_depth,
         enabled: settings.enabled,
         cwd_follow_mode: match settings.cwd_follow_mode {
-            SftpCwdFollowMode::Off => nyaterm_transport::SftpCwdFollowMode::Off,
+            SftpCwdFollowMode::Off => zzclawterm_transport::SftpCwdFollowMode::Off,
             SftpCwdFollowMode::ShellIntegration => {
-                nyaterm_transport::SftpCwdFollowMode::ShellIntegration
+                zzclawterm_transport::SftpCwdFollowMode::ShellIntegration
             }
-            SftpCwdFollowMode::RcFile => nyaterm_transport::SftpCwdFollowMode::RcFile,
+            SftpCwdFollowMode::RcFile => zzclawterm_transport::SftpCwdFollowMode::RcFile,
         },
         shell_detection_timeout_ms: settings.shell_detection_timeout_ms,
         filename_encoding: settings.filename_encoding.clone(),
     }
 }
 pub(in crate::features::session::session_runtime::start) fn map_login_agent_endpoint(
-    endpoint: nyaterm_core::SshAgentEndpoint,
-) -> nyaterm_transport::SshAgentEndpoint {
+    endpoint: zzclawterm_core::SshAgentEndpoint,
+) -> zzclawterm_transport::SshAgentEndpoint {
     match normalize_ssh_agent_endpoint(endpoint) {
-        nyaterm_core::SshAgentEndpoint::Auto => nyaterm_transport::SshAgentEndpoint::Auto,
-        nyaterm_core::SshAgentEndpoint::Environment { variable } => {
-            nyaterm_transport::SshAgentEndpoint::Environment { variable }
+        zzclawterm_core::SshAgentEndpoint::Auto => zzclawterm_transport::SshAgentEndpoint::Auto,
+        zzclawterm_core::SshAgentEndpoint::Environment { variable } => {
+            zzclawterm_transport::SshAgentEndpoint::Environment { variable }
         }
-        nyaterm_core::SshAgentEndpoint::UnixSocket { path } => {
-            nyaterm_transport::SshAgentEndpoint::UnixSocket { path }
+        zzclawterm_core::SshAgentEndpoint::UnixSocket { path } => {
+            zzclawterm_transport::SshAgentEndpoint::UnixSocket { path }
         }
-        nyaterm_core::SshAgentEndpoint::Pageant => nyaterm_transport::SshAgentEndpoint::Pageant,
-        nyaterm_core::SshAgentEndpoint::WindowsOpenSsh => {
-            nyaterm_transport::SshAgentEndpoint::WindowsOpenSsh
+        zzclawterm_core::SshAgentEndpoint::Pageant => zzclawterm_transport::SshAgentEndpoint::Pageant,
+        zzclawterm_core::SshAgentEndpoint::WindowsOpenSsh => {
+            zzclawterm_transport::SshAgentEndpoint::WindowsOpenSsh
         }
     }
 }

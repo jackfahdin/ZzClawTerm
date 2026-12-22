@@ -1,5 +1,5 @@
 [package]
-name = "nyaterm-ai-client"
+name = "zzclawterm-ai-client"
 version.workspace = true
 edition.workspace = true
 authors.workspace = true
@@ -11,7 +11,7 @@ base64.workspace = true
 futures.workspace = true
 genai.workspace = true
 httpdate.workspace = true
-nyaterm-core.workspace = true
+zzclawterm-core.workspace = true
 reqwest.workspace = true
 rustls.workspace = true
 serde_json.workspace = true

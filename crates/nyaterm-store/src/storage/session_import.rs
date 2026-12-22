@@ -1,6 +1,6 @@
 use std::collections::{HashMap, HashSet};
 
-use nyaterm_core::{
+use zzclawterm_core::{
     Group, PreparedSessionImport, SavedConnection, SavedPassword, SecretString, SshKey,
 };
 
@@ -190,7 +190,7 @@ fn ssh_key_has_secret(key: &SshKey) -> bool {
 
 fn prepare_password(
     mut entry: SavedPassword,
-    crypto: &nyaterm_core::CredentialCrypto,
+    crypto: &zzclawterm_core::CredentialCrypto,
     master_key: Option<&str>,
 ) -> Result<SavedPassword, StorageError> {
     entry.password = match entry.password.as_ref().map(SecretString::expose_secret) {
@@ -207,7 +207,7 @@ fn prepare_password(
 
 fn prepare_ssh_key(
     mut entry: SshKey,
-    crypto: &nyaterm_core::CredentialCrypto,
+    crypto: &zzclawterm_core::CredentialCrypto,
     master_key: Option<&str>,
 ) -> Result<SshKey, StorageError> {
     entry.key = encrypt_import_secret(entry.key, crypto, master_key)?;
@@ -222,7 +222,7 @@ fn prepare_ssh_key(
 
 fn encrypt_import_secret(
     value: Option<SecretString>,
-    crypto: &nyaterm_core::CredentialCrypto,
+    crypto: &zzclawterm_core::CredentialCrypto,
     master_key: Option<&str>,
 ) -> Result<Option<SecretString>, StorageError> {
     let Some(value) = value.filter(|value| !value.expose_secret().trim().is_empty()) else {
@@ -305,8 +305,8 @@ fn ensure_group_path(
 
 #[cfg(test)]
 mod tests {
-    use nyaterm_core::session_import::{SessionImportError, prepare_session_import};
-    use nyaterm_core::{
+    use zzclawterm_core::session_import::{SessionImportError, prepare_session_import};
+    use zzclawterm_core::{
         AiExecutionProfile, ConnectionAuth, ConnectionNetwork, ConnectionPasswordSource,
         ConnectionType, ConnectionUsernameSource, PreparedSessionConnection, PreparedSessionImport,
         SavedConnection, SavedPassword,
@@ -322,11 +322,11 @@ mod tests {
     }
 
     fn prepare_mobaxterm(path: &std::path::Path) -> PreparedSessionImport {
-        nyaterm_core::session_import::prepare_session_import_with_options(
+        zzclawterm_core::session_import::prepare_session_import_with_options(
             path,
-            nyaterm_core::session_import::SessionImportOptions {
+            zzclawterm_core::session_import::SessionImportOptions {
                 mobaxterm_master_password: Some("synthetic-master"),
-                ..nyaterm_core::session_import::SessionImportOptions::default()
+                ..zzclawterm_core::session_import::SessionImportOptions::default()
             },
         )
         .unwrap()
@@ -334,7 +334,7 @@ mod tests {
 
     #[test]
     fn mobaxterm_import_reopens_encrypted_accounts_with_shared_ssh_and_rdp_references() {
-        let dir = nyaterm_core::test_support::TestTempDir::new("nyaterm-mobaxterm-store-roundtrip");
+        let dir = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-mobaxterm-store-roundtrip");
         let path = mobaxterm_fixture(dir.path());
         let prepared = prepare_mobaxterm(&path);
         let account_id = prepared.passwords[0].id.clone();
@@ -362,13 +362,13 @@ mod tests {
 
     #[test]
     fn mobaxterm_skipped_password_reopens_real_username_without_creating_accounts() {
-        let dir = nyaterm_core::test_support::TestTempDir::new("nyaterm-mobaxterm-store-skip");
+        let dir = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-mobaxterm-store-skip");
         let path = mobaxterm_fixture(dir.path());
-        let prepared = nyaterm_core::session_import::prepare_session_import_with_options(
+        let prepared = zzclawterm_core::session_import::prepare_session_import_with_options(
             &path,
-            nyaterm_core::session_import::SessionImportOptions {
+            zzclawterm_core::session_import::SessionImportOptions {
                 mobaxterm_skip_encrypted_credentials: true,
-                ..nyaterm_core::session_import::SessionImportOptions::default()
+                ..zzclawterm_core::session_import::SessionImportOptions::default()
             },
         )
         .unwrap();
@@ -393,7 +393,7 @@ mod tests {
 
     #[test]
     fn mobaxterm_challenges_and_wrong_password_leave_existing_data_unchanged() {
-        let dir = nyaterm_core::test_support::TestTempDir::new("nyaterm-mobaxterm-store-challenge");
+        let dir = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-mobaxterm-store-challenge");
         let path = mobaxterm_fixture(dir.path());
         let store = ConnectionStore::open(dir.path()).unwrap();
         store.commit_session_import(prepared_import()).unwrap();
@@ -402,11 +402,11 @@ mod tests {
             Err(SessionImportError::MobaXtermMasterPasswordRequired)
         ));
         assert!(matches!(
-            nyaterm_core::session_import::prepare_session_import_with_options(
+            zzclawterm_core::session_import::prepare_session_import_with_options(
                 &path,
-                nyaterm_core::session_import::SessionImportOptions {
+                zzclawterm_core::session_import::SessionImportOptions {
                     mobaxterm_master_password: Some("wrong-password"),
-                    ..nyaterm_core::session_import::SessionImportOptions::default()
+                    ..zzclawterm_core::session_import::SessionImportOptions::default()
                 }
             ),
             Err(SessionImportError::MobaXtermCredentialDecryptionFailed)
@@ -418,7 +418,7 @@ mod tests {
 
     #[test]
     fn mobaxterm_import_rolls_back_all_domains_when_storage_encryption_fails() {
-        let dir = nyaterm_core::test_support::TestTempDir::new("nyaterm-mobaxterm-store-rollback");
+        let dir = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-mobaxterm-store-rollback");
         let path = mobaxterm_fixture(dir.path());
         let store = ConnectionStore::open(dir.path()).unwrap();
         let txn = store.db.begin_write().unwrap();
@@ -508,10 +508,10 @@ mod tests {
             let path = windterm_fixture(&dir);
             std::fs::write(path.parent().unwrap().join("quickbar.config"), raw).unwrap();
             let store = ConnectionStore::open(&dir).unwrap();
-            let mut config = nyaterm_core::QuickCommandsConfig::default();
-            nyaterm_core::quick_command_import::merge_import(
+            let mut config = zzclawterm_core::QuickCommandsConfig::default();
+            zzclawterm_core::quick_command_import::merge_import(
                 &mut config,
-                nyaterm_core::quick_command_import::parse_nyaterm_import(
+                zzclawterm_core::quick_command_import::parse_zzclawterm_import(
                     r#"[{"id":"existing","label":"Edited","command":"edited script"}]"#,
                 )
                 .unwrap(),
@@ -520,7 +520,7 @@ mod tests {
             let before = serde_json::to_value(&config).unwrap();
             store.save_quick_commands(config).unwrap();
             let preview =
-                nyaterm_core::session_import::prepare_windterm_preview(&path, None).unwrap();
+                zzclawterm_core::session_import::prepare_windterm_preview(&path, None).unwrap();
             assert_eq!(store.commit_session_import(preview.prepared).unwrap(), 2);
             assert_eq!(
                 serde_json::to_value(store.load_quick_commands().unwrap()).unwrap(),

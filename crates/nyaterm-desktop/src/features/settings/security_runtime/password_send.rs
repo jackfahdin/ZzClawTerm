@@ -1,7 +1,7 @@
 use gpui::{Context, Window};
-use nyaterm_core::SecretString;
-use nyaterm_core::models::credentials::DecryptedSavedPassword;
-use nyaterm_transport::SessionKind;
+use zzclawterm_core::SecretString;
+use zzclawterm_core::models::credentials::DecryptedSavedPassword;
+use zzclawterm_transport::SessionKind;
 use rust_i18n::t;
 
 use crate::features::NyaTermApp;
@@ -19,7 +19,7 @@ impl NyaTermApp {
             && self.ensure_terminal_input_allowed(session_id).is_ok()
             && self.session.metadata(session_id).is_some_and(|metadata| {
                 metadata.ssh_runtime_mode()
-                    != Some(nyaterm_core::models::ssh_runtime::SshRuntimeMode::Sftp)
+                    != Some(zzclawterm_core::models::ssh_runtime::SshRuntimeMode::Sftp)
             })
             && self
                 .session

@@ -2,8 +2,8 @@ use super::editor_conversion::build_saved_connection_from_editor;
 use super::validation::ConnectionEditorValidationError;
 use crate::models::ConnectionEditorState;
 use crate::models::ConnectionKindTab;
-use nyaterm_core::SavedConnection;
-use nyaterm_core::uuid;
+use zzclawterm_core::SavedConnection;
+use zzclawterm_core::uuid;
 
 /// Stable storage key for a connection kind's default session settings.
 pub(in crate::features::connections::connection_runtime) fn default_session_settings_kind_id(

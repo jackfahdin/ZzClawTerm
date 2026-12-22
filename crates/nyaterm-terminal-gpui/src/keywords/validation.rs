@@ -1,7 +1,7 @@
 //! Editor diagnostics use the same normalization and the same engine as the
 //! runtime matcher.
 
-use nyaterm_core::regex_engine::{
+use zzclawterm_core::regex_engine::{
     CompiledPattern, RegexEngineKind, RegexEnginePolicy, RegexLimits,
 };
 
@@ -107,14 +107,14 @@ fn pattern_source(
 fn compile(
     source: &str,
     policy: RegexEnginePolicy,
-) -> Result<CompiledPattern, nyaterm_core::regex_engine::PatternError> {
+) -> Result<CompiledPattern, zzclawterm_core::regex_engine::PatternError> {
     CompiledPattern::compile(source, policy, RegexLimits::highlight())
 }
 
 #[cfg(test)]
 mod tests {
     use super::{keyword_pattern_engines, validate_keyword_highlight_patterns};
-    use nyaterm_core::regex_engine::{RegexEngineKind, RegexEnginePolicy};
+    use zzclawterm_core::regex_engine::{RegexEngineKind, RegexEnginePolicy};
 
     #[test]
     fn diagnostics_keep_blank_line_offsets_and_accept_runtime_case_flags() {

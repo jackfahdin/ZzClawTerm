@@ -1,4 +1,4 @@
-use nyaterm_core::AppSettingsSummary;
+use zzclawterm_core::AppSettingsSummary;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) enum TabIndicator {
@@ -59,7 +59,7 @@ impl TerminalAttentionState {
 #[cfg(test)]
 mod tests {
     use super::{TabIndicator, TerminalAttentionState};
-    use nyaterm_core::AppSettingsSummary;
+    use zzclawterm_core::AppSettingsSummary;
 
     #[test]
     fn terminal_attention_tracks_unseen_output_and_prioritizes_bells() {

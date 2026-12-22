@@ -8,8 +8,8 @@ use crate::models::{
     TransferJobStatus,
 };
 use gpui::{Context, Window};
-use nyaterm_core::AiAction;
-use nyaterm_ui::NyaDialogWindowExt as _;
+use zzclawterm_core::AiAction;
+use zzclawterm_ui::NyaDialogWindowExt as _;
 use rust_i18n::t;
 use std::sync::Arc;
 

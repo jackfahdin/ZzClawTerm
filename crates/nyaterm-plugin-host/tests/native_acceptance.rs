@@ -3,10 +3,10 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use futures::executor::block_on;
-use nyaterm_core::plugins::native::NativeComponentId;
-use nyaterm_core::runtime::{AppRuntime, RuntimeMode};
-use nyaterm_core::test_support::TestTempDir;
-use nyaterm_plugin_host::native::{NativeAction, NativeService};
+use zzclawterm_core::plugins::native::NativeComponentId;
+use zzclawterm_core::runtime::{AppRuntime, RuntimeMode};
+use zzclawterm_core::test_support::TestTempDir;
+use zzclawterm_plugin_host::native::{NativeAction, NativeService};
 
 fn component() -> NativeComponentId {
     let name = std::env::var("NYATERM_TEST_NATIVE_COMPONENT").unwrap_or_else(|_| "vnc".into());
@@ -42,7 +42,7 @@ fn run(service: &NativeService, id: NativeComponentId, action: NativeAction) {
 #[test]
 #[ignore = "downloads an official native release; requires the public signed catalog"]
 fn public_release_installs_and_reopens_in_isolated_registry() {
-    let root = TestTempDir::new("nyaterm-native-public-acceptance");
+    let root = TestTempDir::new("zzclawterm-native-public-acceptance");
     let id = component();
     let installer = service(&root);
     run(&installer, id, NativeAction::Probe);
@@ -64,7 +64,7 @@ fn public_release_installs_and_reopens_in_isolated_registry() {
 #[test]
 #[ignore = "requires two different compatible signed ZIPs in NYATERM_NATIVE_TEST_OLD/NEW"]
 fn signed_import_update_rollback_and_failed_install_preserve_selection() {
-    let root = TestTempDir::new("nyaterm-native-update-acceptance");
+    let root = TestTempDir::new("zzclawterm-native-update-acceptance");
     let id = component();
     let installer = service(&root);
     let old = PathBuf::from(std::env::var_os("NYATERM_NATIVE_TEST_OLD").expect("old signed ZIP"));

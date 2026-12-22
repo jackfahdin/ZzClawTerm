@@ -5,8 +5,8 @@ use gpui::{
     Context, IntoElement, Modifiers, Render, ScrollHandle, TestAppContext, Window, div, point,
     prelude::*, px, size,
 };
-use nyaterm_core::ai::{AiBackendKind, AiModelConfigItem, AiModelSource};
-use nyaterm_ui::{NyaIconButton, NyaScrollable as _, NyaSwitch, init_components, theme_palette};
+use zzclawterm_core::ai::{AiBackendKind, AiModelConfigItem, AiModelSource};
+use zzclawterm_ui::{NyaIconButton, NyaScrollable as _, NyaSwitch, init_components, theme_palette};
 
 use super::{model_row, status_dot};
 use crate::features::ai::ConnectionStatus;

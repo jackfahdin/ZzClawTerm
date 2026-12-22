@@ -5,11 +5,11 @@ use std::net::Ipv6Addr;
 use std::ops::Range;
 
 use aho_corasick::{AhoCorasick, AhoCorasickBuilder, MatchKind};
-use nyaterm_core::keyword_highlight_presets::{
+use zzclawterm_core::keyword_highlight_presets::{
     BuiltinKeywordMatcher, KeywordHighlightScope, ResolvedKeywordHighlightRule,
     builtin_keyword_matcher, builtin_keyword_rule_ansi,
 };
-use nyaterm_terminal::terminal_is_zero_width_mark;
+use zzclawterm_terminal::terminal_is_zero_width_mark;
 
 use crate::semantic_roles::{self, LineRole};
 

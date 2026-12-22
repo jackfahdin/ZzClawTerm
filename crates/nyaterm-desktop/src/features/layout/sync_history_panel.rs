@@ -1,7 +1,7 @@
 use rust_i18n::t;
 
 use gpui::{Context, FontWeight, IntoElement, SharedString, div, prelude::*, px, rgb};
-use nyaterm_core::{CloudConflictKind, truncate_preview};
+use zzclawterm_core::{CloudConflictKind, truncate_preview};
 
 use crate::features::NyaTermApp;
 use crate::features::formatting::{
@@ -11,7 +11,7 @@ use crate::features::formatting::{
 use crate::features::sync::SyncHistoryFilter;
 use crate::features::view_widgets::{cloud_sync_history_row, dialog_action_button};
 use crate::widgets::small_button;
-use nyaterm_ui::{NyaButton, NyaButtonVariant, NyaScrollable, NyaTabItem, NyaTabs, NyaTabsVariant};
+use zzclawterm_ui::{NyaButton, NyaButtonVariant, NyaScrollable, NyaTabItem, NyaTabs, NyaTabsVariant};
 
 impl NyaTermApp {
     pub(in crate::features) fn sync_backup_history_panel(
@@ -67,7 +67,7 @@ impl NyaTermApp {
                 div()
                     .w_full()
                     .h(px(self.effective_ui_metrics().form_control_height()))
-                    .child(nyaterm_ui::NyaSelect::new(&select)),
+                    .child(zzclawterm_ui::NyaSelect::new(&select)),
             )
         });
 
@@ -142,7 +142,7 @@ impl NyaTermApp {
                     .py_6()
                     .px_3()
                     .text_center()
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .text_color(rgb(palette.text_dimmed))
                     .child(if history.is_empty() {
                         t!("settings.historyNoEntries")
@@ -164,7 +164,7 @@ impl NyaTermApp {
                             .px_3()
                             .pt_3()
                             .pb_1()
-                            .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                             .font_weight(FontWeight(600.))
                             .text_color(rgb(palette.text_muted))
                             .child(day.clone()),
@@ -209,7 +209,7 @@ impl NyaTermApp {
         }
 
         let indicator = if state == "running" {
-            nyaterm_ui::chat::running_indicator("cloud-sync-running", rgb(palette.link))
+            zzclawterm_ui::chat::running_indicator("cloud-sync-running", rgb(palette.link))
                 .into_any_element()
         } else {
             div()
@@ -230,7 +230,7 @@ impl NyaTermApp {
                 div()
                     .flex_1()
                     .min_w_0()
-                    .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                     .font_weight(FontWeight(600.))
                     .text_color(rgb(palette.text))
                     .truncate()
@@ -241,7 +241,7 @@ impl NyaTermApp {
                     .min_w_0()
                     .max_w(gpui::relative(0.5))
                     .truncate()
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .text_color(rgb(palette.text_muted))
                     .child(provider_label),
             );
@@ -260,7 +260,7 @@ impl NyaTermApp {
             .child(
                 div()
                     .pl_4()
-                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                     .text_color(rgb(palette.text_muted))
                     .child(t!("settings.syncHistory.lastSuccess", value = last_success)),
             )
@@ -270,7 +270,7 @@ impl NyaTermApp {
                     this.child(
                         div()
                             .pl_4()
-                            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                             .line_height(gpui::rems(1.0625))
                             .text_color(rgb(palette.text_muted))
                             .child(t!(
@@ -315,7 +315,7 @@ impl NyaTermApp {
                                 .gap_2()
                                 .child(
                                     div()
-                                        .text_size(nyaterm_ui::typography::UI_COMPACT_REMS)
+                                        .text_size(zzclawterm_ui::typography::UI_COMPACT_REMS)
                                         .font_weight(FontWeight::MEDIUM)
                                         .text_color(rgb(palette.warning))
                                         .child(if remote_inconsistent {
@@ -329,7 +329,7 @@ impl NyaTermApp {
                             div()
                                 .px_3()
                                 .py_2()
-                                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                 .text_color(rgb(palette.text))
                                 .child(if remote_inconsistent {
                                     t!("settings.syncHistory.incompleteHint")
@@ -354,7 +354,7 @@ impl NyaTermApp {
                                         .py_1()
                                         .child(
                                             div()
-                                                .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                                                .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                                                 .text_color(rgb(palette.text_muted))
                                                 .child(t!("settings.providerLabel")),
                                         )
@@ -364,7 +364,7 @@ impl NyaTermApp {
                                                 .font_family(
                                                     crate::features::shell::gpui_code_font_family(),
                                                 )
-                                                .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                                .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                                 .text_color(rgb(palette.text))
                                                 .child(format_cloud_provider(&preview.provider)),
                                         ),
@@ -380,7 +380,7 @@ impl NyaTermApp {
                                             .py_1()
                                             .child(
                                                 div()
-                                                    .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                                                    .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                                                     .text_color(rgb(palette.text_muted))
                                                     .child(
                                                         t!("settings.currentRemoteSnapshot"),
@@ -391,7 +391,7 @@ impl NyaTermApp {
                                                     .font_family(
                                                         crate::features::shell::gpui_code_font_family(),
                                                     )
-                                                    .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                                    .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                                     .text_color(rgb(palette.text))
                                                     .child(truncate_preview(&revision, 16)),
                                             ),
@@ -466,7 +466,7 @@ impl NyaTermApp {
                                 .when(overwrite_blocked, |this| {
                                     this.child(
                                         div()
-                                            .text_size(nyaterm_ui::typography::UI_CAPTION_REMS)
+                                            .text_size(zzclawterm_ui::typography::UI_CAPTION_REMS)
                                             .line_height(gpui::rems(1.0))
                                             .text_color(rgb(palette.warning))
                                             .child(t!("settings.overwriteBlockedNotice")),
@@ -475,7 +475,7 @@ impl NyaTermApp {
                         ),
                 )
             })
-            .child(div().px_3().pt_3().text_size(nyaterm_ui::typography::UI_COMPACT_REMS).font_weight(FontWeight(600.))
+            .child(div().px_3().pt_3().text_size(zzclawterm_ui::typography::UI_COMPACT_REMS).font_weight(FontWeight(600.))
                 .text_color(rgb(palette.text)).child(t!("settings.syncHistory.title")))
             .child(filters)
             .child(
@@ -498,10 +498,10 @@ mod tests {
         AppContext as _, Context, Entity, IntoElement, Modifiers, ParentElement as _, Render,
         Styled as _, TestAppContext, VisualTestContext, Window, div, px,
     };
-    use nyaterm_core::cloud_sync::{CloudSyncSettings, SYNC_CURRENT_FILE};
-    use nyaterm_core::{AppRuntime, RuntimeMode};
-    use nyaterm_store::ConnectionStore;
-    use nyaterm_ui::{NyaDialogWindowExt, nya_root};
+    use zzclawterm_core::cloud_sync::{CloudSyncSettings, SYNC_CURRENT_FILE};
+    use zzclawterm_core::{AppRuntime, RuntimeMode};
+    use zzclawterm_store::ConnectionStore;
+    use zzclawterm_ui::{NyaDialogWindowExt, nya_root};
 
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
     use crate::features::NyaTermApp;
@@ -576,7 +576,7 @@ mod tests {
 
     #[test]
     fn sync_sidebar_header_actions_are_ordered_and_disabled_when_sync_is_disabled() {
-        let test_dir = TestConfigDir::new("nyaterm-sync-sidebar-layout");
+        let test_dir = TestConfigDir::new("zzclawterm-sync-sidebar-layout");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = test_app(&mut cx, test_dir.path());
@@ -640,13 +640,13 @@ mod tests {
 
     #[test]
     fn sync_sidebar_missing_master_password_opens_security_without_writing_a_snapshot() {
-        let test_dir = TestConfigDir::new("nyaterm-sync-sidebar-missing-password");
+        let test_dir = TestConfigDir::new("zzclawterm-sync-sidebar-missing-password");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = test_app(&mut cx, test_dir.path());
         cx.update_entity(&app, |app, _| {
             app.store_blocking_client()
-                .request_fn(nyaterm_store::StoreDomain::CloudSync, |store| {
+                .request_fn(zzclawterm_store::StoreDomain::CloudSync, |store| {
                     store.save_master_password(None)
                 })
                 .unwrap();
@@ -674,7 +674,7 @@ mod tests {
         assert!(
             !test_dir
                 .path()
-                .join("cloud-sync-local/nyaterm")
+                .join("cloud-sync-local/zzclawterm")
                 .join(SYNC_CURRENT_FILE)
                 .exists()
         );
@@ -682,7 +682,7 @@ mod tests {
 
     #[test]
     fn local_backup_restore_selects_file_before_password() {
-        let test_dir = TestConfigDir::new("nyaterm-backup-restore-file-first");
+        let test_dir = TestConfigDir::new("zzclawterm-backup-restore-file-first");
         let mut cx = TestAppContext::single();
         cx.update(|cx| cx.set_reduce_motion(true));
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
@@ -743,7 +743,7 @@ mod tests {
     #[test]
     fn sync_sidebar_webdav_submission_reports_http_failure() {
         let (endpoint, server) = spawn_webdav_service_unavailable_server();
-        let test_dir = TestConfigDir::new("nyaterm-sync-sidebar-webdav");
+        let test_dir = TestConfigDir::new("zzclawterm-sync-sidebar-webdav");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = test_app(&mut cx, test_dir.path());
@@ -753,7 +753,7 @@ mod tests {
             settings.webdav.endpoint = endpoint;
             let persisted_settings = settings.clone();
             app.store_blocking_client()
-                .request_fn(nyaterm_store::StoreDomain::CloudSync, move |store| {
+                .request_fn(zzclawterm_store::StoreDomain::CloudSync, move |store| {
                     store.save_cloud_sync_settings(persisted_settings)
                 })
                 .expect("persist the provider configuration used by the test");
@@ -795,7 +795,7 @@ mod tests {
 
     #[test]
     fn sync_sidebar_saved_master_password_runs_push_and_pull_and_records_history() {
-        let test_dir = TestConfigDir::new("nyaterm-sync-sidebar-roundtrip");
+        let test_dir = TestConfigDir::new("zzclawterm-sync-sidebar-roundtrip");
         let mut cx = TestAppContext::single();
         let _test_app_cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = test_app(&mut cx, test_dir.path());
@@ -821,7 +821,7 @@ mod tests {
             assert!(
                 test_dir
                     .path()
-                    .join("cloud-sync-local/nyaterm")
+                    .join("cloud-sync-local/zzclawterm")
                     .join(SYNC_CURRENT_FILE)
                     .is_file(),
                 "push must produce an encrypted remote snapshot"
@@ -839,9 +839,9 @@ mod tests {
     }
     #[test]
     fn cloud_sync_sidebar_branch_selection_uses_keyboard_and_restores_trigger_focus() {
-        use nyaterm_core::cloud_sync::conflict::CloudConflictBranch;
-        use nyaterm_core::{CloudConflictPreview, CloudSyncError};
-        let test_dir = TestConfigDir::new("nyaterm-cloud-sync-branch-keyboard");
+        use zzclawterm_core::cloud_sync::conflict::CloudConflictBranch;
+        use zzclawterm_core::{CloudConflictPreview, CloudSyncError};
+        let test_dir = TestConfigDir::new("zzclawterm-cloud-sync-branch-keyboard");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = test_app(&mut cx, test_dir.path());
@@ -914,7 +914,7 @@ mod tests {
     }
     #[test]
     fn sync_sidebar_running_job_disables_actions_and_rejects_duplicate_submission() {
-        let dir = TestConfigDir::new("nyaterm-sync-sidebar-busy");
+        let dir = TestConfigDir::new("zzclawterm-sync-sidebar-busy");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = test_app(&mut cx, dir.path());
@@ -943,7 +943,7 @@ mod tests {
 
     #[test]
     fn sync_sidebar_tabs_filter_with_pointer_and_keyboard_and_reset_paging() {
-        let dir = TestConfigDir::new("nyaterm-sync-sidebar-filters");
+        let dir = TestConfigDir::new("zzclawterm-sync-sidebar-filters");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = test_app(&mut cx, dir.path());
@@ -991,7 +991,7 @@ mod tests {
 
     #[test]
     fn sync_sidebar_remote_password_mismatch_preserves_local_state_and_remote_pointer() {
-        let dir = TestConfigDir::new("nyaterm-sync-sidebar-password-mismatch");
+        let dir = TestConfigDir::new("zzclawterm-sync-sidebar-password-mismatch");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = test_app(&mut cx, dir.path());
@@ -1007,13 +1007,13 @@ mod tests {
         );
         let pointer_path = dir
             .path()
-            .join("cloud-sync-local/nyaterm")
+            .join("cloud-sync-local/zzclawterm")
             .join(SYNC_CURRENT_FILE);
         let pointer = std::fs::read(&pointer_path).unwrap();
         let before = cx.update(|_, cx| {
             app.read(cx)
                 .store_blocking_client()
-                .request_fn(nyaterm_store::StoreDomain::CloudSync, |store| {
+                .request_fn(zzclawterm_store::StoreDomain::CloudSync, |store| {
                     store.save_master_password(Some("different-synthetic-password"))?;
                     store.load_cloud_sync_state()
                 })
@@ -1027,7 +1027,7 @@ mod tests {
         cx.update(|_, cx| {
             let store = app.read(cx).store_blocking_client();
             let (mut after, password_matches) = store
-                .request_fn(nyaterm_store::StoreDomain::CloudSync, |store| {
+                .request_fn(zzclawterm_store::StoreDomain::CloudSync, |store| {
                     Ok((
                         store.load_cloud_sync_state()?,
                         store.verify_master_password("different-synthetic-password")?,
@@ -1044,9 +1044,9 @@ mod tests {
     }
     #[test]
     fn sync_sidebar_conflict_actions_use_the_saved_master_password_and_pinned_preview() {
-        use nyaterm_core::cloud_sync::{CloudLocalStore, load_sync_pointer};
-        use nyaterm_core::{CloudConflictPreview, CloudSyncError, LocalCloudSyncOptions};
-        let dir = TestConfigDir::new("nyaterm-sync-sidebar-resolve-password");
+        use zzclawterm_core::cloud_sync::{CloudLocalStore, load_sync_pointer};
+        use zzclawterm_core::{CloudConflictPreview, CloudSyncError, LocalCloudSyncOptions};
+        let dir = TestConfigDir::new("zzclawterm-sync-sidebar-resolve-password");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = test_app(&mut cx, dir.path());
@@ -1068,7 +1068,7 @@ mod tests {
         ] {
             let store = cx.update(|_, cx| app.read(cx).store_blocking_client());
             let state = store
-                .request_fn(nyaterm_store::StoreDomain::CloudSync, |store| {
+                .request_fn(zzclawterm_store::StoreDomain::CloudSync, |store| {
                     store.load_cloud_sync_state()
                 })
                 .unwrap();
@@ -1077,7 +1077,7 @@ mod tests {
                 config_dir: dir.join("config"),
                 portable_key_path: None,
                 remote_dir: dir.join("cloud-sync-local"),
-                remote_root: "nyaterm".into(),
+                remote_root: "zzclawterm".into(),
                 device_id: state.device_id.clone(),
                 app_version: env!("CARGO_PKG_VERSION").into(),
                 master_password: "synthetic-password".into(),

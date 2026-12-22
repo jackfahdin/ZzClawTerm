@@ -17,7 +17,7 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use nyaterm_core::models::networktools::FtpSettings;
+use zzclawterm_core::models::networktools::FtpSettings;
 
 use super::command::{self, Command};
 use super::list;

@@ -12,10 +12,10 @@ use crate::features::commands::completion_runtime::{
 };
 use crate::features::terminal::terminal_runtime::TERMINAL_INPUT_LATENCY_WINDOW;
 use gpui::Context;
-use nyaterm_completion_runtime::progressive::publish_progressively;
-use nyaterm_core::QuickCommand;
-use nyaterm_core::completion::merge::merge_path_candidates;
-use nyaterm_core::completion::types::{
+use zzclawterm_completion_runtime::progressive::publish_progressively;
+use zzclawterm_core::QuickCommand;
+use zzclawterm_core::completion::merge::merge_path_candidates;
+use zzclawterm_core::completion::types::{
     CompletionFillPolicy, CompletionMode, CompletionResult, ShellCommandContext,
 };
 use std::sync::Arc;

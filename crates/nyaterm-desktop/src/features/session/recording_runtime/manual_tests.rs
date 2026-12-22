@@ -1,11 +1,11 @@
 use crate::features::NyaTermApp;
 use crate::features::test_support::app_with_visible_local_session;
 use gpui::{AppContext as _, Entity, TestAppContext};
-use nyaterm_core::test_support::TestTempDir;
-use nyaterm_core::{
+use zzclawterm_core::test_support::TestTempDir;
+use zzclawterm_core::{
     ConnectionRecordingSettings, RecordingMode as CoreRecordingMode, SavedConnection,
 };
-use nyaterm_recording::recording::RecordingMode;
+use zzclawterm_recording::recording::RecordingMode;
 use std::fs;
 use std::time::{Duration, Instant};
 
@@ -61,7 +61,7 @@ fn assert_terminal_unchanged(cx: &mut TestAppContext, app: &Entity<NyaTermApp>) 
 fn manual_recording_uses_profile_without_picker_and_never_inserts_terminal_notices(
     cx: &mut TestAppContext,
 ) {
-    let root = TestTempDir::new("nyaterm-manual-recording");
+    let root = TestTempDir::new("zzclawterm-manual-recording");
     let app = fixture(cx, &root);
     cx.update_entity(&app, |app, cx| {
         app.toggle_active_session_recording(cx);
@@ -106,7 +106,7 @@ fn manual_recording_uses_profile_without_picker_and_never_inserts_terminal_notic
 
 #[gpui::test]
 fn manual_recording_honors_connection_overrides_and_explicit_modes(cx: &mut TestAppContext) {
-    let root = TestTempDir::new("nyaterm-manual-recording-overrides");
+    let root = TestTempDir::new("zzclawterm-manual-recording-overrides");
     let app = fixture(cx, &root);
     cx.update_entity(&app, |app, cx| {
         let mut connection: SavedConnection = serde_json::from_value(serde_json::json!({
@@ -165,7 +165,7 @@ fn manual_recording_honors_connection_overrides_and_explicit_modes(cx: &mut Test
 
 #[gpui::test]
 fn recording_failures_and_closed_sessions_release_busy_state(cx: &mut TestAppContext) {
-    let root = TestTempDir::new("nyaterm-manual-recording-failure");
+    let root = TestTempDir::new("zzclawterm-manual-recording-failure");
     let app = fixture(cx, &root);
     fs::write(root.join("blocked"), b"existing data").unwrap();
     cx.update_entity(&app, |app, cx| {
@@ -225,7 +225,7 @@ fn recording_failures_and_closed_sessions_release_busy_state(cx: &mut TestAppCon
 
 #[gpui::test]
 fn transcript_export_keeps_existing_destination_and_reserves_unique_name(cx: &mut TestAppContext) {
-    let root = TestTempDir::new("nyaterm-manual-export-unique");
+    let root = TestTempDir::new("zzclawterm-manual-export-unique");
     let app = fixture(cx, &root);
     let destination = root.join("session.log");
     fs::write(&destination, b"existing data").unwrap();

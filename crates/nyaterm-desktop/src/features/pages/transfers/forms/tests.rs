@@ -2,7 +2,7 @@ use gpui::{
     AppContext as _, Context, FocusHandle, InteractiveElement as _, IntoElement, Render,
     Styled as _, TestAppContext, VisualTestContext, Window, div, px,
 };
-use nyaterm_ui::{NyaDialogWindowExt as _, init_components, nya_root};
+use zzclawterm_ui::{NyaDialogWindowExt as _, init_components, nya_root};
 
 use crate::features::{NyaTermApp, test_support::app_with_visible_local_session};
 use crate::test_support::{TestAppCleanup, TestConfigDir};
@@ -41,7 +41,7 @@ fn draw(cx: &mut VisualTestContext) {
 #[test]
 fn creation_dialogs_focus_names_once_restore_focus_and_reopen_empty() {
     for folder in [false, true] {
-        let root = TestConfigDir::new("nyaterm-create-dialog-focus");
+        let root = TestConfigDir::new("zzclawterm-create-dialog-focus");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         cx.update(init_components);
@@ -115,7 +115,7 @@ fn creation_dialogs_focus_names_once_restore_focus_and_reopen_empty() {
 #[test]
 fn creation_dialogs_keep_permission_bits_independent_and_use_full_width_names() {
     for folder in [false, true] {
-        let root = TestConfigDir::new("nyaterm-create-dialog-permissions");
+        let root = TestConfigDir::new("zzclawterm-create-dialog-permissions");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         cx.update(init_components);

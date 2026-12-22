@@ -1,8 +1,8 @@
 use std::collections::VecDeque;
 
-use nyaterm_core::SavedConnection;
-use nyaterm_core::activation::ExternalConnectionRequest;
-use nyaterm_core::models::ssh_runtime::SshRuntimeMode;
+use zzclawterm_core::SavedConnection;
+use zzclawterm_core::activation::ExternalConnectionRequest;
+use zzclawterm_core::models::ssh_runtime::SshRuntimeMode;
 
 #[derive(Clone)]
 pub(super) enum ExternalDialog {
@@ -32,7 +32,7 @@ pub(in crate::features) struct ActivationFeatureState {
 
 impl ActivationFeatureState {
     pub(super) fn enqueue(&mut self, request: ExternalConnectionRequest) -> bool {
-        if self.pending.len() >= nyaterm_core::activation::ACTIVATION_QUEUE_CAPACITY {
+        if self.pending.len() >= zzclawterm_core::activation::ACTIVATION_QUEUE_CAPACITY {
             return false;
         }
         self.pending.push_back(request);
@@ -56,8 +56,8 @@ impl ActivationFeatureState {
 #[cfg(test)]
 mod tests {
     use super::ActivationFeatureState;
-    use nyaterm_core::activation::{ACTIVATION_QUEUE_CAPACITY, ExternalConnectionRequest};
-    use nyaterm_core::secret::SecretString;
+    use zzclawterm_core::activation::{ACTIVATION_QUEUE_CAPACITY, ExternalConnectionRequest};
+    use zzclawterm_core::secret::SecretString;
 
     fn request(password: &str) -> ExternalConnectionRequest {
         ExternalConnectionRequest::Ssh {

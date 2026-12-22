@@ -65,7 +65,7 @@ impl ConnectionKindTab {
 
     /// Retain the saved connection's type and the active draft even when hidden.
     pub fn editor_types(
-        layout: &nyaterm_core::models::settings::connection_type_layout::ConnectionTypeLayout,
+        layout: &zzclawterm_core::models::settings::connection_type_layout::ConnectionTypeLayout,
         defaults_mode: bool,
         retained: &[Self],
     ) -> Vec<Self> {
@@ -113,25 +113,25 @@ impl ConnectionKindTab {
         Self::ALL.iter().position(|tab| *tab == self)
     }
 
-    pub fn from_connection_type(config: &nyaterm_core::ConnectionType) -> Self {
+    pub fn from_connection_type(config: &zzclawterm_core::ConnectionType) -> Self {
         match config {
-            nyaterm_core::ConnectionType::Et { .. } => Self::Et,
-            nyaterm_core::ConnectionType::Mosh { .. } => Self::Mosh,
-            nyaterm_core::ConnectionType::Ssh { .. } => Self::Ssh,
-            nyaterm_core::ConnectionType::LocalTerminal { .. } => Self::Local,
-            nyaterm_core::ConnectionType::Telnet { .. } => Self::Telnet,
-            nyaterm_core::ConnectionType::Serial { .. } => Self::Serial,
-            nyaterm_core::ConnectionType::Rdp { .. } => Self::Rdp,
-            nyaterm_core::ConnectionType::Vnc { .. } => Self::Vnc,
-            nyaterm_core::ConnectionType::Spice { .. } => Self::Spice,
-            nyaterm_core::ConnectionType::Adb { .. } => Self::Adb,
-            nyaterm_core::ConnectionType::Ftp { .. } => Self::Ftp,
-            nyaterm_core::ConnectionType::Browser { .. } => Self::Browser,
+            zzclawterm_core::ConnectionType::Et { .. } => Self::Et,
+            zzclawterm_core::ConnectionType::Mosh { .. } => Self::Mosh,
+            zzclawterm_core::ConnectionType::Ssh { .. } => Self::Ssh,
+            zzclawterm_core::ConnectionType::LocalTerminal { .. } => Self::Local,
+            zzclawterm_core::ConnectionType::Telnet { .. } => Self::Telnet,
+            zzclawterm_core::ConnectionType::Serial { .. } => Self::Serial,
+            zzclawterm_core::ConnectionType::Rdp { .. } => Self::Rdp,
+            zzclawterm_core::ConnectionType::Vnc { .. } => Self::Vnc,
+            zzclawterm_core::ConnectionType::Spice { .. } => Self::Spice,
+            zzclawterm_core::ConnectionType::Adb { .. } => Self::Adb,
+            zzclawterm_core::ConnectionType::Ftp { .. } => Self::Ftp,
+            zzclawterm_core::ConnectionType::Browser { .. } => Self::Browser,
         }
     }
 
-    pub fn batch_kind(self) -> nyaterm_core::models::connection_batch::ConnectionBatchKind {
-        use nyaterm_core::models::connection_batch::ConnectionBatchKind;
+    pub fn batch_kind(self) -> zzclawterm_core::models::connection_batch::ConnectionBatchKind {
+        use zzclawterm_core::models::connection_batch::ConnectionBatchKind;
         match self {
             Self::Et => ConnectionBatchKind::Et,
             Self::Mosh => ConnectionBatchKind::Mosh,
@@ -149,9 +149,9 @@ impl ConnectionKindTab {
     }
 
     pub fn from_batch_kind(
-        kind: nyaterm_core::models::connection_batch::ConnectionBatchKind,
+        kind: zzclawterm_core::models::connection_batch::ConnectionBatchKind,
     ) -> Self {
-        use nyaterm_core::models::connection_batch::ConnectionBatchKind;
+        use zzclawterm_core::models::connection_batch::ConnectionBatchKind;
         match kind {
             ConnectionBatchKind::Et => Self::Et,
             ConnectionBatchKind::Mosh => Self::Mosh,
@@ -172,7 +172,7 @@ impl ConnectionKindTab {
 #[cfg(test)]
 mod connection_type_layout_tests {
     use super::ConnectionKindTab;
-    use nyaterm_core::models::settings::connection_type_layout::ConnectionTypeLayout;
+    use zzclawterm_core::models::settings::connection_type_layout::ConnectionTypeLayout;
 
     #[test]
     fn connection_type_layout_retains_original_and_active_types_without_exposing_other_hidden_types()

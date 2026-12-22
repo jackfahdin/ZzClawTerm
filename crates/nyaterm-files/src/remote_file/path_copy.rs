@@ -51,7 +51,7 @@ fn exists(
 ) -> anyhow::Result<bool> {
     match endpoint {
         FileTransferEndpoint::Mtp { .. } => {
-            anyhow::bail!(nyaterm_android::mtp::ErrorCode::Unsupported)
+            anyhow::bail!(zzclawterm_android::mtp::ErrorCode::Unsupported)
         }
         FileTransferEndpoint::Adb { service, path } => service.exists(path),
         FileTransferEndpoint::Local(path) => match std::fs::symlink_metadata(path) {
@@ -428,7 +428,7 @@ fn node(
             if let Some(modified) = properties.modified_at {
                 match &target {
                     FileBrowserService::Mtp(_) => {
-                        anyhow::bail!(nyaterm_android::mtp::ErrorCode::Unsupported)
+                        anyhow::bail!(zzclawterm_android::mtp::ErrorCode::Unsupported)
                     }
                     FileBrowserService::Adb(service) => service.set_modified(&path, modified)?,
                     FileBrowserService::Local(_) => {

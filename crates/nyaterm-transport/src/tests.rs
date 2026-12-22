@@ -435,14 +435,14 @@ fn local_session_echoes_output() {
         .expect("local session");
 
     manager
-        .write(&info.id, b"printf nyaterm-transport-ready\\n\n")
+        .write(&info.id, b"printf zzclawterm-transport-ready\\n\n")
         .expect("write");
 
     let output = collect_output(&manager, &info.id, Duration::from_secs(3));
     manager.close(&info.id).expect("close");
 
     assert!(
-        String::from_utf8_lossy(&output).contains("nyaterm-transport-ready"),
+        String::from_utf8_lossy(&output).contains("zzclawterm-transport-ready"),
         "output was: {}",
         String::from_utf8_lossy(&output)
     );
@@ -505,7 +505,7 @@ fn local_session_info_preserves_working_dir() {
         return;
     }
 
-    let dir_guard = nyaterm_core::test_support::TestTempDir::new("nyaterm-local");
+    let dir_guard = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-local");
     let dir = dir_guard.path().to_path_buf();
     std::fs::create_dir_all(&dir).expect("temp dir");
     let manager = SessionManager::new();
@@ -535,7 +535,7 @@ fn local_background_command_uses_working_dir_and_exit_code() {
         return;
     }
 
-    let dir_guard = nyaterm_core::test_support::TestTempDir::new("nyaterm-local-bg");
+    let dir_guard = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-local-bg");
     let dir = dir_guard.path().to_path_buf();
     std::fs::create_dir_all(&dir).expect("temp dir");
     let output = run_local_command(
@@ -722,7 +722,7 @@ fn serial_invalid_port_reports_open_error() {
     let port_name = if cfg!(target_os = "windows") {
         r"\\.\NyaTermMissingPort".to_string()
     } else {
-        "/dev/nyaterm-missing-port".to_string()
+        "/dev/zzclawterm-missing-port".to_string()
     };
 
     let error = manager
@@ -894,7 +894,7 @@ fn telnet_input_loopback(
 #[test]
 fn telnet_encoding_change_preserves_pending_input_and_updates_character_backspace() {
     use crate::terminal_encoding::TerminalEncodingChangeError;
-    use nyaterm_core::character_encoding::CharacterEncoding;
+    use zzclawterm_core::character_encoding::CharacterEncoding;
 
     for raw_tcp in [false, true] {
         let (manager, info, mut peer) = telnet_input_loopback(TelnetSessionConfig {
@@ -938,7 +938,7 @@ fn telnet_encoding_change_waits_for_auto_login_without_mutating_configuration() 
     use crate::session::ManagedSession;
     use crate::terminal_encoding::TerminalEncodingChangeError;
     use crate::transport_io::TelnetAutoLoginState;
-    use nyaterm_core::character_encoding::CharacterEncoding;
+    use zzclawterm_core::character_encoding::CharacterEncoding;
 
     let (manager, info, _peer) = telnet_input_loopback(TelnetSessionConfig::default());
     {
@@ -974,7 +974,7 @@ fn telnet_encoding_change_waits_for_auto_login_without_mutating_configuration() 
 #[test]
 fn encoding_change_rejects_contended_transports_without_waiting_for_source_drain() {
     use crate::terminal_encoding::TerminalEncodingChangeError;
-    use nyaterm_core::character_encoding::CharacterEncoding;
+    use zzclawterm_core::character_encoding::CharacterEncoding;
 
     let manager = SessionManager::new();
     let _writer = manager.sessions.lock().unwrap();
@@ -1697,7 +1697,7 @@ fn bash_inline_shell_integration_does_not_pollute_enabled_history() {
             history.contains("__NYATERM_USER_BEFORE__"),
             "pre-injection history was lost for {mode:?}: {history:?}"
         );
-        for leaked in ["NYATERM_INJ", "__nyaterm_", "__nya_bp_"] {
+        for leaked in ["NYATERM_INJ", "__zzclawterm_", "__nya_bp_"] {
             assert!(
                 !history.contains(leaked),
                 "injected Bash source leaked into history for {mode:?}: {history:?}"
@@ -1725,7 +1725,7 @@ fn bash_inline_shell_integration_preserves_disabled_history() {
             history.contains("__NYATERM_USER_BEFORE__"),
             "pre-injection history was lost for {mode:?}: {history:?}"
         );
-        for leaked in ["NYATERM_INJ", "__nyaterm_", "__nya_bp_"] {
+        for leaked in ["NYATERM_INJ", "__zzclawterm_", "__nya_bp_"] {
             assert!(
                 !history.contains(leaked),
                 "injected Bash source leaked into disabled history for {mode:?}: {history:?}"
@@ -1786,10 +1786,10 @@ fn run_shell_history_probe(
     }
 
     let probe_id = uuid::Uuid::new_v4().simple().to_string();
-    let remote_dir = std::env::temp_dir().join(format!(".nyaterm_inj_{probe_id}"));
+    let remote_dir = std::env::temp_dir().join(format!(".zzclawterm_inj_{probe_id}"));
     let remote_path = remote_dir.join("script.sh");
     let state_dir_guard =
-        nyaterm_core::test_support::TestTempDir::new(&format!("nyaterm-history-probe-{probe_id}"));
+        zzclawterm_core::test_support::TestTempDir::new(&format!("zzclawterm-history-probe-{probe_id}"));
     let state_dir = state_dir_guard.path().to_path_buf();
     std::fs::create_dir(&remote_dir).expect("create uploaded integration probe directory");
     std::fs::create_dir(&state_dir).expect("create shell history probe state directory");
@@ -1842,7 +1842,7 @@ fn run_shell_history_probe(
             crate::ssh_shell_integration::activation_script(shell, &ready, mode)
                 .unwrap()
                 .replace(
-                    "$HOME/.config/nyaterm/shell-integration.zsh",
+                    "$HOME/.config/zzclawterm/shell-integration.zsh",
                     remote_path.to_str().unwrap(),
                 )
         }
@@ -1894,7 +1894,7 @@ fn run_shell_history_probe(
                 command.arg("--interactive");
             }
             command.env("fish_greeting", "");
-            command.env("fish_history", format!("nyaterm_probe_{probe_id}"));
+            command.env("fish_history", format!("zzclawterm_probe_{probe_id}"));
             command.env("XDG_DATA_HOME", state_dir.to_string_lossy().to_string());
             command.env("XDG_CONFIG_HOME", state_dir.to_string_lossy().to_string());
         }
@@ -2063,7 +2063,7 @@ fn run_shell_history_probe(
             .expect("read zsh history probe state directory")
             .filter_map(Result::ok)
             .map(|entry| entry.file_name().to_string_lossy().into_owned())
-            .filter(|name| name.starts_with("nyaterm-hist."))
+            .filter(|name| name.starts_with("zzclawterm-hist."))
             .collect();
         assert!(
             leftovers.is_empty(),
@@ -2085,8 +2085,8 @@ fn run_shell_history_probe(
         );
         for leaked in [
             "NYATERM_INJ",
-            "__nyaterm_",
-            ".nyaterm_inj_",
+            "__zzclawterm_",
+            ".zzclawterm_inj_",
             "NyaTermReady:",
         ] {
             assert!(
@@ -2141,10 +2141,10 @@ fn assert_uploaded_integration_is_private(
         "pre-injection history was lost for {shell:?} {mode:?}: {history:?}"
     );
     for leaked in [
-        ".nyaterm_inj_",
+        ".zzclawterm_inj_",
         "script.sh",
         "NYATERM_INJ",
-        "__nyaterm_",
+        "__zzclawterm_",
         "__nya_bp_",
         "NyaTermReady:",
     ] {
@@ -2353,17 +2353,17 @@ fn ssh_activation_and_persistent_scripts_match_rc_file_mode_contract() {
 
     assert!(activation.contains("shell-integration.bash"));
     assert!(activation.contains("NyaTermReady:session-1"));
-    assert!(activation.contains("__nyaterm_install_prompt full"));
+    assert!(activation.contains("__zzclawterm_install_prompt full"));
     let cwd_activation = super::activation_script(
         crate::ssh_shell_integration::ShellKind::Bash,
         &ready,
         super::ShellIntegrationMode::CwdOnly,
     )
     .expect("cwd-only activation script");
-    assert!(cwd_activation.contains("__nyaterm_install_prompt cwd"));
-    assert!(persistent.contains("__nyaterm_install_prompt"));
+    assert!(cwd_activation.contains("__zzclawterm_install_prompt cwd"));
+    assert!(persistent.contains("__zzclawterm_install_prompt"));
     assert!(persistent.contains("NyaTermCommand:%s"));
-    assert!(block.contains("# >>> nyaterm shell integration >>>"));
+    assert!(block.contains("# >>> zzclawterm shell integration >>>"));
     assert!(block.contains("shell-integration.bash"));
 }
 
@@ -2883,7 +2883,7 @@ fn proxy_command_expansion_replaces_ssh_tokens() {
 }
 
 fn collect_output(manager: &SessionManager, session_id: &str, timeout: Duration) -> Vec<u8> {
-    collect_output_until(manager, session_id, "nyaterm-transport-ready", timeout)
+    collect_output_until(manager, session_id, "zzclawterm-transport-ready", timeout)
 }
 
 fn collect_output_until(
@@ -3393,7 +3393,7 @@ fn global_close_releases_full_producer_and_blocking_consumer() {
 
 #[test]
 fn ssh_keepalive_policy_reaches_the_client_configuration() {
-    use nyaterm_core::terminal::connection_input::KeepaliveMode;
+    use zzclawterm_core::terminal::connection_input::KeepaliveMode;
     for (mode, expected) in [
         (KeepaliveMode::Strict, russh::client::KeepaliveMode::Strict),
         (
@@ -3472,7 +3472,7 @@ fn bash_prompt_hooks_do_not_leak_into_child_shells() {
         let input = format!(
             r#"
 export PROMPT_COMMAND='printf "hook=%s\n" "$?"'
-export __nyaterm_cwd_prompt_hook=stale __nya_bp_precmd_hook=stale __nya_bp_interactive_hook=stale __nya_bp_install_payload=stale
+export __zzclawterm_cwd_prompt_hook=stale __nya_bp_precmd_hook=stale __nya_bp_interactive_hook=stale __nya_bp_install_payload=stale
 {script}
 if [ -n "${{NYATERM_BASH_INSTALL_PENDING:-}}" ]; then eval "$PROMPT_COMMAND"; fi
 false; eval "$PROMPT_COMMAND"
@@ -4028,7 +4028,7 @@ fn telnet_local_line_buffer_stays_intact_across_keepalive_deadline() {
 fn local_connection_worker_failures_roll_back_without_registered_sessions() {
     for stage in 0..4 {
         let manager = SessionManager::new();
-        let _failure = nyaterm_core::runtime::worker::fail_after(stage);
+        let _failure = zzclawterm_core::runtime::worker::fail_after(stage);
         let result = manager.create_local_session(LocalSessionConfig {
             shell_path: Some(super::default_local_shell_path()),
             ..Default::default()
@@ -4081,7 +4081,7 @@ fn transfer_backpressure_retries_without_reordering_and_is_cancellable() {
                 backspace_as_bs: false,
                 stop_reader: Arc::new(std::sync::atomic::AtomicBool::new(false)),
                 reader_thread: None,
-                flow_control: nyaterm_core::models::connection::SerialFlowControl::None,
+                flow_control: zzclawterm_core::models::connection::SerialFlowControl::None,
             }),
         );
         let worker_manager = manager.clone();

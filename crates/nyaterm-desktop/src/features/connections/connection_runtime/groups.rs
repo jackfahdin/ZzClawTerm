@@ -1,8 +1,8 @@
 use rust_i18n::t;
 
 use gpui::{Context, KeyDownEvent, Window};
-use nyaterm_core::{Group, uuid};
-use nyaterm_store::StoreDomain;
+use zzclawterm_core::{Group, uuid};
+use zzclawterm_store::StoreDomain;
 
 use crate::features::NyaTermApp;
 use crate::models::ConnectionGroupEditorMode;
@@ -157,7 +157,7 @@ impl NyaTermApp {
         let persisted = group.clone();
         self.submit_store_request(
             0,
-            nyaterm_store::store_mutation(StoreDomain::Connections, move |store| {
+            zzclawterm_store::store_mutation(StoreDomain::Connections, move |store| {
                 store.save_group(&persisted)?;
                 store.load_sessions()
             }),

@@ -2263,7 +2263,7 @@ preparing a release and keep their releases and sections in step.
 ### Changed
 
 - Update version synchronization in sync-version script.
-- Update nyaterm dependency version to 0.6.0.
+- Update zzclawterm dependency version to 0.6.0.
 
 ## [0.6.0] - 2026-04-11
 

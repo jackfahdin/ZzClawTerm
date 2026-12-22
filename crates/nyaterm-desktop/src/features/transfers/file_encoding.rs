@@ -1,10 +1,10 @@
 use crate::features::NyaTermApp;
 use crate::models::TransferEditorState;
 use gpui::{Context, Entity, Window};
-use nyaterm_core::file_encoding::{
+use zzclawterm_core::file_encoding::{
     FileEncoding, FileEncodingError, FileReadEncoding, FileTextFormat,
 };
-use nyaterm_ui::{NyaDropdownMenu, NyaMenuItem};
+use zzclawterm_ui::{NyaDropdownMenu, NyaMenuItem};
 use rust_i18n::t;
 
 pub(in crate::features) fn encoding_error_message(error: &anyhow::Error) -> String {

@@ -39,7 +39,7 @@ impl TransferDownload {
     ) -> anyhow::Result<(Self, std::fs::File)> {
         validate_access(root, target, &access)?;
         let mut builder = tempfile::Builder::new();
-        builder.prefix(".nyaterm-download-");
+        builder.prefix(".zzclawterm-download-");
         #[cfg(unix)]
         {
             use std::os::unix::fs::PermissionsExt as _;

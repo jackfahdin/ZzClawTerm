@@ -1,5 +1,5 @@
 use gpui::{ClipboardItem, Context};
-use nyaterm_ui::notification::NyaNotificationKind;
+use zzclawterm_ui::notification::NyaNotificationKind;
 
 use crate::features::NyaTermApp;
 use crate::features::terminal::state::TerminalSelectionTextStatus;

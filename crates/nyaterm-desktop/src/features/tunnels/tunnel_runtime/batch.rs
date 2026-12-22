@@ -1,7 +1,7 @@
 use rust_i18n::t;
 
 use gpui::Context;
-use nyaterm_ui::notification::NyaNotificationKind;
+use zzclawterm_ui::notification::NyaNotificationKind;
 
 use crate::features::NyaTermApp;
 use crate::features::tunnels::batch::{TunnelBatchAction, TunnelBatchBegin, TunnelBatchReport};

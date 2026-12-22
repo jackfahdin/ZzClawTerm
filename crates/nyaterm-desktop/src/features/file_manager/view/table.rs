@@ -11,9 +11,9 @@ use gpui::{
     AnyElement, Context, DragMoveEvent, IntoElement, MouseButton, MouseDownEvent, SharedString,
     div, prelude::*, px, rgb, uniform_list,
 };
-use nyaterm_files::file_browser::listing::{FileBrowserSortColumn, FileBrowserSortDirection};
-use nyaterm_files::sftp::SftpFileEntry;
-use nyaterm_ui::{
+use zzclawterm_files::file_browser::listing::{FileBrowserSortColumn, FileBrowserSortDirection};
+use zzclawterm_files::sftp::SftpFileEntry;
+use zzclawterm_ui::{
     NyaButton, NyaButtonVariant, NyaContextMenu, NyaHorizontalScrollbar, NyaMenuItem,
     NyaUniformListScrollbar,
 };
@@ -547,7 +547,7 @@ impl FileManagerWorkspace {
                     payload: payload.clone(),
                 })
             });
-        row = row.children(nyaterm_file_browser_gpui::table::entry_cells(
+        row = row.children(zzclawterm_file_browser_gpui::table::entry_cells(
             palette,
             pane.as_str(),
             &entry,

@@ -2085,7 +2085,7 @@ mod tests {
     /// `pump_receiver` rather than the header detection above.
     #[test]
     fn loopback_transfer_reproduces_the_file_on_the_receiving_side() {
-        let root = nyaterm_core::test_support::TestTempDir::new("nyaterm-zmodem");
+        let root = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-zmodem");
         let src_dir = root.join("src");
         let dst_dir = root.join("dst");
         std::fs::create_dir_all(&src_dir).expect("create source dir");
@@ -2188,7 +2188,7 @@ mod tests {
 
     #[test]
     fn upload_modification_time_reflects_file_mtime() {
-        let root = nyaterm_core::test_support::TestTempDir::new("nyaterm-zmodem-mtime");
+        let root = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-zmodem-mtime");
         std::fs::create_dir_all(&root).expect("create temp dir");
         let path = root.join("stamp.bin");
         std::fs::write(&path, b"data").expect("write file");

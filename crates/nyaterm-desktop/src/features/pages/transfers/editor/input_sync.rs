@@ -74,7 +74,7 @@ impl NyaTermApp {
                 upload_external_editor_file(
                     service,
                     &job_id,
-                    nyaterm_files::sftp::RemoteFilePath {
+                    zzclawterm_files::sftp::RemoteFilePath {
                         mtp_object: None,
                         display_path: remote_path,
                         raw_path_token,

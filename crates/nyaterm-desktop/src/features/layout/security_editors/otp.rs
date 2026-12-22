@@ -3,8 +3,8 @@ use rust_i18n::t;
 use std::borrow::Cow;
 
 use gpui::{Context, IntoElement, KeyDownEvent, div, prelude::*, px, rgb};
-use nyaterm_core::validate_prompt_regex;
-use nyaterm_ui::NyaNumberInputOptions;
+use zzclawterm_core::validate_prompt_regex;
+use zzclawterm_ui::NyaNumberInputOptions;
 
 use crate::features::{NyaTermApp, text_inputs::TextInputSetup};
 use crate::models::SecurityOtpEditorState;
@@ -68,7 +68,7 @@ impl NyaTermApp {
                                 "security-otp-algorithm",
                                 ["SHA1", "SHA256", "SHA512"]
                                     .into_iter()
-                                    .map(|value| nyaterm_ui::NyaSelectOption::new(value, value))
+                                    .map(|value| zzclawterm_ui::NyaSelectOption::new(value, value))
                                     .collect(),
                                 Some(editor.algorithm.clone()),
                                 self.security.editor_busy(),
@@ -104,7 +104,7 @@ impl NyaTermApp {
             .when(!prompt_regex_valid, |this| {
                 this.child(
                     div()
-                        .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                         .text_color(rgb(palette.danger))
                         .child(t!("credentialManager.invalidRegex")),
                 )
@@ -117,7 +117,7 @@ impl NyaTermApp {
                 TextInputSetup {
                     placeholder: secret_placeholder.into(),
                     masked: true,
-                    kind: nyaterm_ui::NyaInputKind::Secret,
+                    kind: zzclawterm_ui::NyaInputKind::Secret,
                     multi_line: false,
                     submit_on_enter: false,
                     code: false,
@@ -161,7 +161,7 @@ impl NyaTermApp {
             .when_some(editor.error.clone(), |this, error| {
                 this.child(
                     div()
-                        .text_size(nyaterm_ui::typography::UI_MICRO_REMS)
+                        .text_size(zzclawterm_ui::typography::UI_MICRO_REMS)
                         .text_color(rgb(palette.danger))
                         .child(error),
                 )

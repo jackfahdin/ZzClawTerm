@@ -1,7 +1,7 @@
 //! Connection-bound, revocable authorization for manually requested file operations.
-use nyaterm_core::SecretString;
-use nyaterm_transport::SshMultiplexHandle;
-use nyaterm_transport::ssh_execution::sudo::SudoError;
+use zzclawterm_core::SecretString;
+use zzclawterm_transport::SshMultiplexHandle;
+use zzclawterm_transport::ssh_execution::sudo::SudoError;
 use russh_sftp::client::SftpSession;
 use std::sync::{Arc, Mutex, Weak};
 use std::time::Duration;

@@ -10,7 +10,7 @@ fn clipboard_copy_reports_partial_progress_before_the_finished_output() {
     use crate::sftp_transfer_types::SftpPathTransferOptions;
     use std::sync::{Arc, Mutex};
 
-    let root = nyaterm_core::test_support::TestTempDir::new("nyaterm-clipboard-progress");
+    let root = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-clipboard-progress");
     std::fs::create_dir_all(root.path()).unwrap();
     let source = root.join("source");
     let target = root.join("target");
@@ -54,7 +54,7 @@ fn local_cut_deletes_source_only_after_a_successful_copy() {
     use crate::sftp::{RemoteFilePath, SftpTransferControl};
     use crate::sftp_transfer_types::SftpPathTransferOptions;
 
-    let root = nyaterm_core::test_support::TestTempDir::new("nyaterm-clipboard-cut");
+    let root = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-clipboard-cut");
     std::fs::create_dir_all(root.path()).unwrap();
     // macOS temporary paths can contain symlink ancestors such as /var.
     let canonical_root = std::fs::canonicalize(root.path()).unwrap();
@@ -85,7 +85,7 @@ fn cancelled_cut_keeps_the_source() {
     use crate::sftp::{RemoteFilePath, SftpTransferControl};
     use crate::sftp_transfer_types::SftpPathTransferOptions;
 
-    let root = nyaterm_core::test_support::TestTempDir::new("nyaterm-clipboard-cut-cancel");
+    let root = zzclawterm_core::test_support::TestTempDir::new("zzclawterm-clipboard-cut-cancel");
     std::fs::create_dir_all(root.path()).unwrap();
     // Exercise cancellation without failing the symlink-ancestor check first.
     let canonical_root = std::fs::canonicalize(root.path()).unwrap();

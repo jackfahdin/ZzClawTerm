@@ -3,9 +3,9 @@ use std::net::TcpListener;
 use std::sync::{Arc, Mutex};
 
 use super::NativeS3Remote;
-use nyaterm_core::cloud_sync::io::{CloudObjectRead, CloudSyncIoStats};
-use nyaterm_core::cloud_sync::metadata_cache::{CachedMetadataRemote, CloudMetadataCache};
-use nyaterm_core::{CloudSyncError, CloudSyncRemote, S3SyncSettings};
+use zzclawterm_core::cloud_sync::io::{CloudObjectRead, CloudSyncIoStats};
+use zzclawterm_core::cloud_sync::metadata_cache::{CachedMetadataRemote, CloudMetadataCache};
+use zzclawterm_core::{CloudSyncError, CloudSyncRemote, S3SyncSettings};
 
 struct Reply {
     status: u16,

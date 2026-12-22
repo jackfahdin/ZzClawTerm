@@ -1,5 +1,5 @@
-use nyaterm_core::DiagnosticsExportInfo;
-use nyaterm_store::ConfigBackupInfo;
+use zzclawterm_core::DiagnosticsExportInfo;
+use zzclawterm_store::ConfigBackupInfo;
 use std::path::PathBuf;
 
 #[derive(Clone, Default, PartialEq, Eq)]
@@ -11,7 +11,7 @@ pub(crate) struct GithubGistAuthState {
     pub(crate) message: Option<String>,
 }
 
-pub(crate) use nyaterm_cloud_storage::auth::{GithubGistAuthEvent, GithubGistAuthJobEvent};
+pub(crate) use zzclawterm_cloud_storage::auth::{GithubGistAuthEvent, GithubGistAuthJobEvent};
 
 impl std::fmt::Debug for GithubGistAuthState {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -343,29 +343,29 @@ impl TranslateInputField {
 
 #[derive(Clone, Default, PartialEq, Eq)]
 pub(crate) struct CloudSyncSecretDraft {
-    pub(crate) webdav_password: nyaterm_core::SecretString,
-    pub(crate) s3_access_key_id: nyaterm_core::SecretString,
-    pub(crate) s3_secret_access_key: nyaterm_core::SecretString,
-    pub(crate) s3_session_token: nyaterm_core::SecretString,
-    pub(crate) google_drive_access_token: nyaterm_core::SecretString,
-    pub(crate) google_drive_refresh_token: nyaterm_core::SecretString,
-    pub(crate) google_drive_client_secret: nyaterm_core::SecretString,
-    pub(crate) onedrive_access_token: nyaterm_core::SecretString,
-    pub(crate) onedrive_refresh_token: nyaterm_core::SecretString,
-    pub(crate) onedrive_client_secret: nyaterm_core::SecretString,
-    pub(crate) aliyun_drive_access_token: nyaterm_core::SecretString,
-    pub(crate) aliyun_drive_refresh_token: nyaterm_core::SecretString,
-    pub(crate) aliyun_drive_client_secret: nyaterm_core::SecretString,
-    pub(crate) gitee_token: nyaterm_core::SecretString,
-    pub(crate) github_token: nyaterm_core::SecretString,
+    pub(crate) webdav_password: zzclawterm_core::SecretString,
+    pub(crate) s3_access_key_id: zzclawterm_core::SecretString,
+    pub(crate) s3_secret_access_key: zzclawterm_core::SecretString,
+    pub(crate) s3_session_token: zzclawterm_core::SecretString,
+    pub(crate) google_drive_access_token: zzclawterm_core::SecretString,
+    pub(crate) google_drive_refresh_token: zzclawterm_core::SecretString,
+    pub(crate) google_drive_client_secret: zzclawterm_core::SecretString,
+    pub(crate) onedrive_access_token: zzclawterm_core::SecretString,
+    pub(crate) onedrive_refresh_token: zzclawterm_core::SecretString,
+    pub(crate) onedrive_client_secret: zzclawterm_core::SecretString,
+    pub(crate) aliyun_drive_access_token: zzclawterm_core::SecretString,
+    pub(crate) aliyun_drive_refresh_token: zzclawterm_core::SecretString,
+    pub(crate) aliyun_drive_client_secret: zzclawterm_core::SecretString,
+    pub(crate) gitee_token: zzclawterm_core::SecretString,
+    pub(crate) github_token: zzclawterm_core::SecretString,
 }
 
 #[derive(Clone, Default, PartialEq, Eq)]
 pub(crate) struct TranslationSecretDraft {
-    pub(crate) deepl_api_key: nyaterm_core::SecretString,
-    pub(crate) baidu_app_key: nyaterm_core::SecretString,
-    pub(crate) ali_app_key: nyaterm_core::SecretString,
-    pub(crate) youdao_app_key: nyaterm_core::SecretString,
+    pub(crate) deepl_api_key: zzclawterm_core::SecretString,
+    pub(crate) baidu_app_key: zzclawterm_core::SecretString,
+    pub(crate) ali_app_key: zzclawterm_core::SecretString,
+    pub(crate) youdao_app_key: zzclawterm_core::SecretString,
 }
 
 impl std::fmt::Debug for CloudSyncSecretDraft {
@@ -420,7 +420,7 @@ pub(crate) enum SnapshotPasswordPromptKind {
 #[derive(Clone, PartialEq, Eq)]
 pub(crate) struct SnapshotPasswordPromptState {
     pub(crate) kind: SnapshotPasswordPromptKind,
-    pub(crate) value: nyaterm_core::SecretString,
+    pub(crate) value: zzclawterm_core::SecretString,
 }
 
 impl std::fmt::Debug for SnapshotPasswordPromptState {
@@ -436,7 +436,7 @@ impl std::fmt::Debug for SnapshotPasswordPromptState {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct CloudSyncConflictState {
     pub(crate) selected_revision: Option<String>,
-    pub(crate) preview: nyaterm_core::CloudConflictPreview,
+    pub(crate) preview: zzclawterm_core::CloudConflictPreview,
     pub(crate) provider_action: bool,
 }
 
@@ -465,14 +465,14 @@ pub(crate) enum KeywordHighlightPathPromptResult {
         /// settings state must adopt it synchronously (before the open draft
         /// is rebased) or the draft baseline stays stale and every later
         /// apply fails the optimistic-concurrency check (#1449).
-        config: nyaterm_core::KeywordHighlightConfig,
+        config: zzclawterm_core::KeywordHighlightConfig,
         imported_rules: usize,
         updated_rules: usize,
         total_rules: usize,
         /// Rules the import refused because a pattern does not compile.
         skipped_rules: usize,
         /// The first refused rule, so the status line can name it.
-        first_rejection: Option<nyaterm_core::KeywordHighlightImportRejection>,
+        first_rejection: Option<zzclawterm_core::KeywordHighlightImportRejection>,
     },
     Cancelled,
     Failed(String),
@@ -481,7 +481,7 @@ pub(crate) enum KeywordHighlightPathPromptResult {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum ConnectionImportSource {
-    NyatermBackup,
+    ZzClawTermBackup,
     Xshell,
     MobaXterm,
     WindTerm,
@@ -490,12 +490,12 @@ pub(crate) enum ConnectionImportSource {
     Termius,
     SshConfig,
     Electerm,
-    NyatermJson,
+    ZzClawTermJson,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum QuickCommandImportPathPromptKind {
-    NyatermJson,
+    ZzClawTermJson,
     WindTermQuickbar,
     XshellXts,
 }

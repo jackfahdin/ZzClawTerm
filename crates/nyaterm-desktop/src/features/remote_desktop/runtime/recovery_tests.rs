@@ -2,11 +2,11 @@ use gpui::{
     AppContext as _, Context, Entity, IntoElement, Modifiers, Render, TestAppContext,
     VisualTestContext, Window, div,
 };
-use nyaterm_core::SavedConnection;
-use nyaterm_remote_desktop::{
+use zzclawterm_core::SavedConnection;
+use zzclawterm_remote_desktop::{
     RdpBackend, RdpError, RdpErrorKind, RdpRuntimeEvent, RemoteDesktopViewState,
 };
-use nyaterm_ui::{NyaDialogWindowExt as _, nya_root};
+use zzclawterm_ui::{NyaDialogWindowExt as _, nya_root};
 
 use super::lifecycle::RemoteDesktopRecovery;
 use crate::features::NyaTermApp;
@@ -79,7 +79,7 @@ fn window<'a>(cx: &'a mut TestAppContext, app: &Entity<NyaTermApp>) -> &'a mut V
 #[test]
 fn failure_button_replaces_rejected_password_only_for_the_prepared_launch() {
     crate::preload_i18n().unwrap();
-    let root = TestConfigDir::new("nyaterm-rdp-recovery-password");
+    let root = TestConfigDir::new("zzclawterm-rdp-recovery-password");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "rdp");
@@ -126,7 +126,7 @@ fn failure_button_replaces_rejected_password_only_for_the_prepared_launch() {
 
 #[test]
 fn passwordless_network_failure_button_retries_without_a_password_dialog() {
-    let root = TestConfigDir::new("nyaterm-rdp-recovery-no-auth");
+    let root = TestConfigDir::new("zzclawterm-rdp-recovery-no-auth");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "rdp");
@@ -151,7 +151,7 @@ fn passwordless_network_failure_button_retries_without_a_password_dialog() {
 
 #[test]
 fn backend_button_applies_override_after_resolving_the_saved_target() {
-    let root = TestConfigDir::new("nyaterm-rdp-recovery-backend");
+    let root = TestConfigDir::new("zzclawterm-rdp-recovery-backend");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "rdp");
@@ -177,13 +177,13 @@ fn backend_button_applies_override_after_resolving_the_saved_target() {
 #[cfg(windows)]
 #[test]
 fn native_backend_button_preserves_system_authentication_without_a_password_prompt() {
-    let root = TestConfigDir::new("nyaterm-rdp-recovery-native");
+    let root = TestConfigDir::new("zzclawterm-rdp-recovery-native");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "rdp");
     app.update(&mut cx, |app, _| {
         let mut connection = saved("builtin", "none");
-        if let nyaterm_core::ConnectionType::Rdp { security, .. } = &mut connection.config {
+        if let zzclawterm_core::ConnectionType::Rdp { security, .. } = &mut connection.config {
             security.use_nla = false;
         }
         install(app, connection, "HYBRID_REQUIRED_BY_SERVER");
@@ -211,7 +211,7 @@ fn native_backend_button_preserves_system_authentication_without_a_password_prom
 
 #[test]
 fn nla_recovery_restarts_once_and_does_not_restore_the_old_failure() {
-    let root = TestConfigDir::new("nyaterm-rdp-recovery-nla-once");
+    let root = TestConfigDir::new("zzclawterm-rdp-recovery-nla-once");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "rdp");
@@ -254,7 +254,7 @@ fn nla_recovery_restarts_once_and_does_not_restore_the_old_failure() {
 
 #[test]
 fn recovery_rejects_deleted_targets_and_preserves_no_auth_nla_policy() {
-    let root = TestConfigDir::new("nyaterm-rdp-recovery-invalid-target");
+    let root = TestConfigDir::new("zzclawterm-rdp-recovery-invalid-target");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "rdp");
@@ -283,7 +283,7 @@ fn recovery_rejects_deleted_targets_and_preserves_no_auth_nla_policy() {
 
 #[test]
 fn logon_failure_never_automatically_retries_or_prompts() {
-    let root = TestConfigDir::new("nyaterm-rdp-recovery-logon-failure");
+    let root = TestConfigDir::new("zzclawterm-rdp-recovery-logon-failure");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "rdp");
@@ -322,7 +322,7 @@ fn logon_failure_never_automatically_retries_or_prompts() {
 
 #[test]
 fn forced_password_recovery_rejects_a_lost_route_before_prompting() {
-    let root = TestConfigDir::new("nyaterm-rdp-recovery-stale-route");
+    let root = TestConfigDir::new("zzclawterm-rdp-recovery-stale-route");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "rdp");
@@ -334,7 +334,7 @@ fn forced_password_recovery_rejects_a_lost_route_before_prompting() {
             panic!("RDP");
         };
         config.session.relay = Some(
-            nyaterm_core::connection_route::RelayEndpoint {
+            zzclawterm_core::connection_route::RelayEndpoint {
                 address: "127.0.0.1:9".parse().unwrap(),
                 token: "0123456789abcdef0123456789abcdef".into(),
             }
@@ -368,7 +368,7 @@ fn forced_password_recovery_rejects_a_lost_route_before_prompting() {
 
 #[test]
 fn no_auth_nla_suppression_applies_only_to_builtin_configuration() {
-    let root = TestConfigDir::new("nyaterm-rdp-recovery-backend-auth-policy");
+    let root = TestConfigDir::new("zzclawterm-rdp-recovery-backend-auth-policy");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "rdp");
@@ -390,8 +390,8 @@ fn no_auth_nla_suppression_applies_only_to_builtin_configuration() {
 #[test]
 fn first_nla_start_waits_for_password_and_rejects_cancelled_or_closed_prompts() {
     use gpui::{AppContext as _, Context, IntoElement, Modifiers, Render, Window};
-    use nyaterm_remote_desktop::RemoteDesktopViewState;
-    use nyaterm_ui::{NyaDialogWindowExt as _, nya_root};
+    use zzclawterm_remote_desktop::RemoteDesktopViewState;
+    use zzclawterm_ui::{NyaDialogWindowExt as _, nya_root};
 
     struct EmptyView;
     impl Render for EmptyView {
@@ -401,7 +401,7 @@ fn first_nla_start_waits_for_password_and_rejects_cancelled_or_closed_prompts() 
     }
 
     for outcome in ["confirm", "cancel", "close"] {
-        let root = TestConfigDir::new("nyaterm-rdp-initial-password");
+        let root = TestConfigDir::new("zzclawterm-rdp-initial-password");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
@@ -478,7 +478,7 @@ fn first_nla_start_waits_for_password_and_rejects_cancelled_or_closed_prompts() 
 
 #[test]
 fn nla_recovery_never_borrows_credentials_from_a_retargeted_saved_connection() {
-    let root = TestConfigDir::new("nyaterm-rdp-recovery-retargeted");
+    let root = TestConfigDir::new("zzclawterm-rdp-recovery-retargeted");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "rdp");
@@ -496,7 +496,7 @@ fn nla_recovery_never_borrows_credentials_from_a_retargeted_saved_connection() {
         config.session.use_nla = false;
         config.session.password = None;
         let mut edited = saved("builtin", "password");
-        if let nyaterm_core::ConnectionType::Rdp { host, .. } = &mut edited.config {
+        if let zzclawterm_core::ConnectionType::Rdp { host, .. } = &mut edited.config {
             *host = "127.0.0.3".into();
         }
         app.connection_state.replace_loaded(vec![edited], vec![]);
@@ -516,7 +516,7 @@ fn nla_recovery_never_borrows_credentials_from_a_retargeted_saved_connection() {
 #[test]
 fn close_button_on_a_failed_session_returns_to_the_workspace() {
     crate::preload_i18n().unwrap();
-    let root = TestConfigDir::new("nyaterm-rdp-recovery-close");
+    let root = TestConfigDir::new("zzclawterm-rdp-recovery-close");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "rdp");
@@ -587,7 +587,7 @@ fn workspace_window<'a>(
 #[test]
 fn orphaned_remote_desktop_tab_renders_the_workspace_empty_state() {
     crate::preload_i18n().unwrap();
-    let root = TestConfigDir::new("nyaterm-rdp-orphan-fallback");
+    let root = TestConfigDir::new("zzclawterm-rdp-orphan-fallback");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "rdp");
@@ -601,7 +601,7 @@ fn orphaned_remote_desktop_tab_renders_the_workspace_empty_state() {
         // exactly what a close leaves behind when the backend release errors
         // after `remove_session` already dropped the view state.
         app.start_workspace
-            .set_mode(nyaterm_core::StartWorkspaceMode::Workbench);
+            .set_mode(zzclawterm_core::StartWorkspaceMode::Workbench);
     });
     let cx = workspace_window(&mut cx, &app);
     assert!(
@@ -620,14 +620,14 @@ fn orphaned_remote_desktop_tab_renders_the_workspace_empty_state() {
 #[test]
 fn single_failed_rdp_tab_close_returns_to_the_workbench() {
     crate::preload_i18n().unwrap();
-    let root = TestConfigDir::new("nyaterm-rdp-single-tab-close");
+    let root = TestConfigDir::new("zzclawterm-rdp-single-tab-close");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "rdp");
     app.update(&mut cx, |app, _| {
         install(app, saved("builtin", "password"), "Negotiation failure");
         app.start_workspace
-            .set_mode(nyaterm_core::StartWorkspaceMode::Workbench);
+            .set_mode(zzclawterm_core::StartWorkspaceMode::Workbench);
         // A failed RDP start leaves the generic last-connect-failure behind.
         app.shell
             .set_last_connect_failure("RDP fixture".into(), "Negotiation failure".into());
@@ -658,7 +658,7 @@ fn single_failed_rdp_tab_close_returns_to_the_workbench() {
         );
         assert_eq!(
             app.title_context_label(),
-            nyaterm_core::app_identity::AppFlavor::current().display_name(),
+            zzclawterm_core::app_identity::AppFlavor::current().display_name(),
             "title bar must fall back to the app name after the failed session closes"
         );
     });
@@ -671,7 +671,7 @@ fn single_failed_rdp_tab_close_returns_to_the_workbench() {
 #[test]
 fn copy_error_button_copies_guidance_and_protocol_reason() {
     crate::preload_i18n().unwrap();
-    let root = TestConfigDir::new("nyaterm-rdp-copy-error");
+    let root = TestConfigDir::new("zzclawterm-rdp-copy-error");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "rdp");
@@ -702,7 +702,7 @@ fn copy_error_button_copies_guidance_and_protocol_reason() {
 
 #[test]
 fn standard_security_failure_offers_native_backend_only_on_windows() {
-    let root = TestConfigDir::new("nyaterm-rdp-standard-security-native");
+    let root = TestConfigDir::new("zzclawterm-rdp-standard-security-native");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "rdp");
@@ -737,7 +737,7 @@ fn negotiation_failures_preserve_nla_and_never_automatically_downgrade() {
         STANDARD_SECURITY_MISMATCH,
         "client advertised HYBRID | HYBRID_EX, but server selected SSL",
     ] {
-        let root = TestConfigDir::new("nyaterm-rdp-preserve-nla");
+        let root = TestConfigDir::new("zzclawterm-rdp-preserve-nla");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "rdp");
@@ -803,7 +803,7 @@ fn only_a_server_nla_requirement_can_trigger_direct_upgrade() {
         "client advertised HYBRID, but server selected SSL",
         "STATUS_LOGON_FAILURE",
     ] {
-        let root = TestConfigDir::new("nyaterm-rdp-security-direct");
+        let root = TestConfigDir::new("zzclawterm-rdp-security-direct");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "rdp");
@@ -829,7 +829,7 @@ fn only_a_server_nla_requirement_can_trigger_direct_upgrade() {
 
 #[test]
 fn standard_security_error_event_fails_without_nla_restart() {
-    let root = TestConfigDir::new("nyaterm-rdp-standard-security-event");
+    let root = TestConfigDir::new("zzclawterm-rdp-standard-security-event");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "rdp");

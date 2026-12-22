@@ -10,7 +10,7 @@ use crate::theme_bridge::component_typography;
 
 /// NyaTerm's component root type.
 ///
-/// Keep this alias inside `nyaterm-ui` so feature modules do not depend on the
+/// Keep this alias inside `zzclawterm-ui` so feature modules do not depend on the
 /// third-party root type directly. Windows that render component-backed
 /// dialogs, popovers, menus, tooltips, or inputs should use this as their first
 /// view layer.

@@ -2,7 +2,7 @@
 
 use super::{SettingsFeatureState, StoreStatusView};
 use crate::features::settings::catalog::StoreStatus;
-use nyaterm_core::{AppSettingsSummary, KeywordHighlightConfig};
+use zzclawterm_core::{AppSettingsSummary, KeywordHighlightConfig};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub(in crate::features) enum SettingsPersistenceDomain {

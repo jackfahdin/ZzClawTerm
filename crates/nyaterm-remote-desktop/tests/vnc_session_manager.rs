@@ -1,13 +1,13 @@
 //! End-to-end coverage of the application-side manager driving a real helper.
 //!
-//! `VncSessionManager` lives in `nyaterm-remote-desktop`, which cannot depend on
+//! `VncSessionManager` lives in `zzclawterm-remote-desktop`, which cannot depend on
 //! this crate, so the round trip is exercised from here where both the manager and
 //! the helper binary are available.
 
 use std::net::{TcpListener, TcpStream};
 use std::time::{Duration, Instant};
 
-use nyaterm_remote_desktop::{
+use zzclawterm_remote_desktop::{
     VncClipboardConfig, VncDisplayConfig, VncErrorKind, VncInputEvent, VncReconnectConfig,
     VncRuntimeEvent, VncSecurityConfig, VncSecurityMode, VncSessionConfig, VncSessionManager,
     VncSessionState,
@@ -396,7 +396,7 @@ fn password_prompt_hint_distinguishes_missing_rejected_and_unsupported_auth() {
 #[test]
 #[ignore = "requires independently built native helper"]
 fn background_pipeline_composes_a_maximum_rectangle_update_before_the_ui_consumes_it() {
-    use nyaterm_remote_desktop::presentation::VncPresentationConfig;
+    use zzclawterm_remote_desktop::presentation::VncPresentationConfig;
     use_built_helper();
     let (port, server) = spawn_no_auth_server((256, 256), |stream| {
         push_update(stream, 256, 256, u16::MAX);

@@ -157,7 +157,7 @@ jobs:
         shell: bash
         run: |
           "$NYATERM_TEST_TMUX" -V
-          cargo test -p nyaterm-transport --lib real_tmux --locked -- --ignored
+          cargo test -p zzclawterm-transport --lib real_tmux --locked -- --ignored
 
   plugin-sdk:
     name: Plugin SDK
@@ -192,7 +192,7 @@ jobs:
         run: python scripts/plugins/build.py --fixtures --check
 
       - name: Verify packaged SDK
-        run: cargo package --locked -p nyaterm-plugin-api --allow-dirty
+        run: cargo package --locked -p zzclawterm-plugin-api --allow-dirty
 
   python:
     name: Release helpers

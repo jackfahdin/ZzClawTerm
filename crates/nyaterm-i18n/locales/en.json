@@ -561,7 +561,7 @@
     "proxyHost": "Proxy host",
     "proxyPort": "Proxy port",
     "proxyProtocol": "Proxy protocol",
-    "modeNyatermAgent": "NyaAgent",
+    "modeZzClawTermAgent": "NyaAgent",
     "modeCodexAgent": "Codex Agent",
     "modeClaudeCodeAgent": "Claude Code",
     "panelMetaMultiTarget": "%{target} + %{count} sessions",
@@ -585,7 +585,7 @@
       "codex": "Codex",
       "mcpIntegration": "NyaTerm MCP tool integration",
       "mcpOnly": "Terminal and remote-file access is available only through NyaTerm MCP.",
-      "nyaterm": "NyaTerm Agent"
+      "zzclawterm": "NyaTerm Agent"
     },
     "claude": {
       "account": "Account status",
@@ -634,13 +634,13 @@
         "stdioHint": "Keep NyaTerm running with external MCP enabled. The stdio helper connects to the running application.",
         "maskedHint": "The preview hides the access token. Copy inserts the current token; keep the configuration private.",
         "hints": {
-          "codex": "Merge into ~/.codex/config.toml (or config.toml under CODEX_HOME), replacing the nyaterm entry.",
-          "claude": "Merge the nyaterm entry into mcpServers in your private project .mcp.json, preserving other servers.",
+          "codex": "Merge into ~/.codex/config.toml (or config.toml under CODEX_HOME), replacing the zzclawterm entry.",
+          "claude": "Merge the zzclawterm entry into mcpServers in your private project .mcp.json, preserving other servers.",
           "cursor": "Merge into ~/.cursor/mcp.json, preserving other servers.",
           "vscode": "Open the user MCP configuration in VS Code and merge the servers entry.",
           "windsurf": "Open the MCP configuration from Cascade and merge into mcp_config.json.",
           "opencode": "Merge the mcp entry into your user opencode.json configuration.",
-          "cherry": "Import this JSON in Cherry Studio Settings → MCP Servers, then enable nyaterm.",
+          "cherry": "Import this JSON in Cherry Studio Settings → MCP Servers, then enable zzclawterm.",
           "generic": "Use the URL and Authorization header in your HTTP MCP client."
         }
       },

@@ -1,9 +1,9 @@
 //! Wire encoding shared by confirmed shell edits and suggestion replacement.
 
 use gpui::{KeyDownEvent, KeyUpEvent, Keystroke, Modifiers};
-use nyaterm_core::terminal::editing::{EditPlan, ShellLineEditing};
-use nyaterm_terminal::navigation::{NavigationKey, navigation_key_bytes};
-use nyaterm_terminal_gpui::{
+use zzclawterm_core::terminal::editing::{EditPlan, ShellLineEditing};
+use zzclawterm_terminal::navigation::{NavigationKey, navigation_key_bytes};
+use zzclawterm_terminal_gpui::{
     TerminalKeyMode, terminal_key_bytes_with_mode, terminal_key_release_bytes_with_mode,
 };
 
@@ -78,9 +78,9 @@ fn shell_edit_key_bytes(key: &str, mode: TerminalKeyMode) -> Vec<u8> {
 #[cfg(test)]
 mod tests {
     use super::shell_edit_payload_with_backend;
-    use nyaterm_core::TerminalInputState;
-    use nyaterm_core::terminal::editing::{EditIntent, EditPlan, ShellLineEditing, plan_edit};
-    use nyaterm_terminal_gpui::TerminalKeyMode;
+    use zzclawterm_core::TerminalInputState;
+    use zzclawterm_core::terminal::editing::{EditIntent, EditPlan, ShellLineEditing, plan_edit};
+    use zzclawterm_terminal_gpui::TerminalKeyMode;
 
     fn whole_line_replacement() -> EditPlan {
         let mut input = TerminalInputState::new();

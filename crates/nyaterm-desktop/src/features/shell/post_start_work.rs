@@ -94,7 +94,7 @@ impl NyaTermApp {
 #[cfg(test)]
 mod tests {
     use gpui::{AppContext as _, TestAppContext};
-    use nyaterm_core::{AppRuntime, RuntimeMode, uuid};
+    use zzclawterm_core::{AppRuntime, RuntimeMode, uuid};
 
     use super::{POST_START_RETRY_INTERVAL, post_start_work_is_allowed};
     use crate::entities::{OverlayStore, StartupRestoreStore, UiStoreHandles};
@@ -105,7 +105,7 @@ mod tests {
         // A uuid rather than a clock reading: these tests run in parallel and
         // Windows' ~15ms clock granularity lets a nanosecond timestamp repeat.
         let root = std::env::temp_dir().join(format!(
-            "nyaterm-post-start-{}-{}",
+            "zzclawterm-post-start-{}-{}",
             std::process::id(),
             uuid()
         ));

@@ -199,12 +199,12 @@ impl Render for AndroidSurface {
                 && let Some(handle) = &screen.handle
             {
                 let format = if window.supports_video_textures() {
-                    nyaterm_android::ipc::PixelFormat::I420
+                    zzclawterm_android::ipc::PixelFormat::I420
                 } else {
-                    nyaterm_android::ipc::PixelFormat::Bgra
+                    zzclawterm_android::ipc::PixelFormat::Bgra
                 };
                 if handle
-                    .send(nyaterm_android::ipc::Control::FrameFormat { format })
+                    .send(zzclawterm_android::ipc::Control::FrameFormat { format })
                     .is_ok()
                 {
                     screen.requested_format = Some(format);

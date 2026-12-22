@@ -4,8 +4,8 @@ use crate::features::test_support::app_with_visible_local_session;
 use crate::test_support::{TestAppCleanup, TestConfigDir};
 use futures::executor::block_on;
 use gpui::{AppContext as _, EmptyView, TestAppContext, px, size};
-use nyaterm_core::x11::{X11Connection, X11Endpoint, X11Lifetime};
-use nyaterm_core::{AppRuntime, RuntimeMode, WorkspaceId};
+use zzclawterm_core::x11::{X11Connection, X11Endpoint, X11Lifetime};
+use zzclawterm_core::{AppRuntime, RuntimeMode, WorkspaceId};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -27,7 +27,7 @@ impl X11Lifetime for Process {
 
 #[test]
 fn x11_is_shared_across_workspaces_and_quit_waits_for_process_cleanup() {
-    let root = TestConfigDir::new("nyaterm-x11-workspace-lifetime");
+    let root = TestConfigDir::new("zzclawterm-x11-workspace-lifetime");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let runtime = AppRuntime::from_parts_for_test(
@@ -45,8 +45,8 @@ fn x11_is_shared_across_workspaces_and_quit_waits_for_process_cleanup() {
     let mut shells = Vec::new();
     let mut apps = Vec::new();
     let app_roots = [
-        TestConfigDir::new("nyaterm-x11-window-one"),
-        TestConfigDir::new("nyaterm-x11-window-two"),
+        TestConfigDir::new("zzclawterm-x11-window-one"),
+        TestConfigDir::new("zzclawterm-x11-window-two"),
     ];
     for (index, id) in ids.into_iter().enumerate() {
         let startup = cx.read(|cx| controller.read(cx).startup.for_workspace(id));

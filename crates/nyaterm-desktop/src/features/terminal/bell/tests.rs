@@ -1,9 +1,9 @@
 use std::time::{Duration, Instant};
 
 use gpui::{AppContext as _, Entity, TestAppContext};
-use nyaterm_core::test_support::TestTempDir;
-use nyaterm_terminal::TerminalEffects;
-use nyaterm_ui::NyaWindowHandle;
+use zzclawterm_core::test_support::TestTempDir;
+use zzclawterm_terminal::TerminalEffects;
+use zzclawterm_ui::NyaWindowHandle;
 
 use super::{BELL_INTERVAL, TerminalBellState};
 use crate::features::NyaTermApp;
@@ -37,7 +37,7 @@ fn suppressed_bells_are_discarded_without_delaying_the_next_allowed_bell() {
 fn attach_window(cx: &mut TestAppContext, app: &Entity<NyaTermApp>) -> NyaWindowHandle {
     let window = cx.add_window(|window, cx| {
         let content = cx.new(|_| EmptyView);
-        nyaterm_ui::nya_root(content, window, cx)
+        zzclawterm_ui::nya_root(content, window, cx)
     });
     app.update(cx, |app, _| app.shell.remember_main_window(window));
     window
@@ -69,7 +69,7 @@ fn emit_bell(app: &mut NyaTermApp, cx: &mut gpui::Context<NyaTermApp>) {
 
 #[test]
 fn terminal_effect_delivery_rings_once_for_a_burst() {
-    let root = TestTempDir::new("nyaterm-terminal-bell-delivery");
+    let root = TestTempDir::new("zzclawterm-terminal-bell-delivery");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "bell-session");
@@ -96,7 +96,7 @@ fn terminal_effect_delivery_rings_once_for_a_burst() {
 
 #[test]
 fn closed_windows_discard_pending_bells() {
-    let root = TestTempDir::new("nyaterm-terminal-bell-closed-window");
+    let root = TestTempDir::new("zzclawterm-terminal-bell-closed-window");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "bell-session");
@@ -116,7 +116,7 @@ fn closed_windows_discard_pending_bells() {
 
 #[test]
 fn disabled_and_locked_bells_are_never_queued_for_later_playback() {
-    let root = TestTempDir::new("nyaterm-terminal-bell-disabled");
+    let root = TestTempDir::new("zzclawterm-terminal-bell-disabled");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "bell-session");
@@ -145,7 +145,7 @@ fn disabled_and_locked_bells_are_never_queued_for_later_playback() {
 #[test]
 fn terminal_bell_rechecks_settings_lock_and_session_before_playback() {
     for change in 0..3 {
-        let root = TestTempDir::new("nyaterm-terminal-bell-suppressed");
+        let root = TestTempDir::new("zzclawterm-terminal-bell-suppressed");
         let mut cx = TestAppContext::single();
         let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "bell-session");

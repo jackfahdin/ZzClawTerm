@@ -3,10 +3,10 @@ use std::net::TcpListener;
 use std::time::{Duration, Instant};
 
 use gpui::TestAppContext;
-use nyaterm_core::models::credentials::{PasswordUpdate, SavedPassword};
-use nyaterm_core::models::sessions::SavedConnection;
-use nyaterm_files::ftp::FtpLogin;
-use nyaterm_store::{FlushBarrier, StoreBlockingClient, StoreDomain};
+use zzclawterm_core::models::credentials::{PasswordUpdate, SavedPassword};
+use zzclawterm_core::models::sessions::SavedConnection;
+use zzclawterm_files::ftp::FtpLogin;
+use zzclawterm_store::{FlushBarrier, StoreBlockingClient, StoreDomain};
 use serde_json::json;
 
 use crate::features::test_support::app_with_visible_local_session;
@@ -74,7 +74,7 @@ fn ftp_saved_start_resolves_credentials_before_building_the_launch_config() {
             None,
         ),
     ] {
-        let root = TestConfigDir::new("nyaterm-ftp-start-credentials");
+        let root = TestConfigDir::new("zzclawterm-ftp-start-credentials");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "existing");
@@ -177,7 +177,7 @@ fn ftp_saved_start_rejects_unavailable_credentials_before_connecting() {
             json!({"mode":"password", "password_source":"connection", "password_id":empty}),
         ),
     ] {
-        let root = TestConfigDir::new("nyaterm-ftp-start-unavailable-credentials");
+        let root = TestConfigDir::new("zzclawterm-ftp-start-unavailable-credentials");
         let mut cx = TestAppContext::single();
         let _cleanup = TestAppCleanup::new(&cx);
         let app = app_with_visible_local_session(&mut cx, root.path(), "existing");

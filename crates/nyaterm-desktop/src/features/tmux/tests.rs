@@ -1,6 +1,6 @@
 use gpui::TestAppContext;
-use nyaterm_core::test_support::TestTempDir;
-use nyaterm_transport::tmux::{TmuxStatePayload, TmuxUiNode, TmuxWindowInfo};
+use zzclawterm_core::test_support::TestTempDir;
+use zzclawterm_transport::tmux::{TmuxStatePayload, TmuxUiNode, TmuxWindowInfo};
 
 use crate::features::test_support::app_with_visible_local_session;
 use crate::models::{WorkspacePaneNode, WorkspaceSplitDirection};
@@ -32,7 +32,7 @@ fn state(host: &str, pane: u32) -> TmuxStatePayload {
 
 #[test]
 fn tmux_state_refresh_detach_and_reattach_preserve_manual_siblings_and_other_tabs() {
-    let root = TestTempDir::new("nyaterm-tmux-workspace");
+    let root = TestTempDir::new("zzclawterm-tmux-workspace");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "host");
@@ -66,7 +66,7 @@ fn tmux_state_refresh_detach_and_reattach_preserve_manual_siblings_and_other_tab
 
 #[test]
 fn detaching_one_tmux_host_does_not_steal_another_hosts_active_pane() {
-    let root = TestTempDir::new("nyaterm-tmux-focus");
+    let root = TestTempDir::new("zzclawterm-tmux-focus");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "host");
@@ -94,7 +94,7 @@ fn detaching_one_tmux_host_does_not_steal_another_hosts_active_pane() {
 
 #[test]
 fn zoom_window_switch_and_unzoom_keep_hidden_pane_state_until_remote_removal() {
-    let root = TestTempDir::new("nyaterm-tmux-zoom");
+    let root = TestTempDir::new("zzclawterm-tmux-zoom");
     let mut cx = TestAppContext::single();
     let _cleanup = crate::test_support::TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, root.path(), "host");

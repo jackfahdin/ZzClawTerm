@@ -73,14 +73,14 @@ class AndroidReleaseTests(unittest.TestCase):
                 subprocess.run(["cc", "-shared", "-fPIC", str(source), "-Wl,-soname," + name,
                                 "-o", str(libraries / name)], check=True)
             source.write_text("void probe(void); int main(void) { probe(); return 0; }\n")
-            helper = root / "nyaterm-android-helper"
+            helper = root / "zzclawterm-android-helper"
             subprocess.run(["cc", str(source), "-L" + str(libraries), "-l:libavcodec.so.62",
                             "-Wl,-rpath,$ORIGIN/android-libs", "-o", str(helper)], check=True)
             (root / "adb").mkdir()
             shutil.copy2("/bin/true", root / "adb/adb")
             dependencies = focal.deb_dependencies([helper])
             self.assertIn("libc6", dependencies)
-            self.assertNotIn("nyaterm-compat", dependencies)
+            self.assertNotIn("zzclawterm-compat", dependencies)
             self.assertNotIn("libavcodec", dependencies)
 
     @unittest.skipUnless(os.name == "posix" and platform.machine() == "x86_64" and all(shutil.which(tool) for tool in
@@ -91,7 +91,7 @@ class AndroidReleaseTests(unittest.TestCase):
             root = Path(directory)
             source = root / "probe.c"
             source.write_text("int main(void) { return 0; }\n")
-            binary = root / "nyaterm"
+            binary = root / "zzclawterm"
             subprocess.run(["cc", "-g", str(source), "-o", str(binary)], check=True)
             original = binary.read_bytes()
             helpers = []
@@ -111,12 +111,12 @@ class AndroidReleaseTests(unittest.TestCase):
             android_resources.assert_not_called()
             artifact = next(dist.glob("*.rpm"))
             payload = verify_native_package.read_rpm_payload(artifact)
-            self.assertEqual(payload["opt/nyaterm/nyaterm"], original)
-            self.assertEqual(payload["opt/nyaterm/nyaterm-mcp"], original)
+            self.assertEqual(payload["opt/zzclawterm/zzclawterm"], original)
+            self.assertEqual(payload["opt/zzclawterm/zzclawterm-mcp"], original)
             for component in ("rdp", "vnc", "spice", "android"):
-                self.assertNotIn(f"opt/nyaterm/nyaterm-{component}-helper", payload)
-            self.assertFalse(any(name.startswith(("opt/nyaterm/adb/", "opt/nyaterm/android-libs/",
-                                                  "opt/nyaterm/spice/")) for name in payload))
+                self.assertNotIn(f"opt/zzclawterm/zzclawterm-{component}-helper", payload)
+            self.assertFalse(any(name.startswith(("opt/zzclawterm/adb/", "opt/zzclawterm/android-libs/",
+                                                  "opt/zzclawterm/spice/")) for name in payload))
 
     def test_old_protoc_gets_optional_flag_without_replacing_system_libraries(self):
         with tempfile.TemporaryDirectory() as directory:

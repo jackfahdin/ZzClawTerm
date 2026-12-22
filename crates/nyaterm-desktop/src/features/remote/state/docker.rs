@@ -3,14 +3,14 @@ use crate::features::remote::job_state::{RemoteJobState, RemoteJobTicket};
 use crate::features::runtime_jobs::{DockerJobResult, DockerResource};
 use crate::models::DockerTab;
 use futures::channel::mpsc::UnboundedReceiver;
-pub(in crate::features) use nyaterm_remote_monitor_gpui::presentation::{
+pub(in crate::features) use zzclawterm_remote_monitor_gpui::presentation::{
     DockerDerivedItems, DockerPresentationState,
 };
-use nyaterm_remote_ops::docker::runtime::{ContainerRequest, ContainerSelection, ContainerTarget};
-use nyaterm_remote_ops::docker::{
+use zzclawterm_remote_ops::docker::runtime::{ContainerRequest, ContainerSelection, ContainerTarget};
+use zzclawterm_remote_ops::docker::{
     DockerComposeProject, DockerComposeService, DockerContainerDetails, RemoteDockerOverview,
 };
-use nyaterm_remote_ops::query::docker::{
+use zzclawterm_remote_ops::query::docker::{
     docker_compose_project_matches, docker_container_matches, docker_image_matches,
     docker_network_matches, docker_volume_matches,
 };

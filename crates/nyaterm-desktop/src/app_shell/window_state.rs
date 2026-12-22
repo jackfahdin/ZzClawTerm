@@ -1,9 +1,9 @@
 use gpui::{App, Bounds, DisplayId, Pixels, WindowBounds, point, px, size};
-use nyaterm_core::{
+use zzclawterm_core::{
     AppRuntime, DeviceWindowManifest, MainWindowState, WorkspaceId, WorkspaceRestoreManifest,
     WorkspaceRestoreState,
 };
-use nyaterm_store::{
+use zzclawterm_store::{
     BootstrapSnapshot, LoadBootstrapWithLanguage, LoadDeviceWindowManifest, LoadMainWindowState,
     LoadWorkspaceStartupRestore, StoreConfig, StoreRuntime, StoreTask,
 };
@@ -19,7 +19,7 @@ pub struct AppShellStartup {
     pub(super) workspace_id: WorkspaceId,
     pub(super) workspace_restore: WorkspaceRestoreManifest,
     is_default_workspace: bool,
-    pub(super) startup_mode: nyaterm_core::models::startup::StartupMode,
+    pub(super) startup_mode: zzclawterm_core::models::startup::StartupMode,
     pub(super) run_specified_startup: bool,
     pub(super) device_windows: DeviceWindowManifest,
     pub(super) workspace_seed: Option<WorkspaceRestoreState>,
@@ -27,7 +27,7 @@ pub struct AppShellStartup {
 
 #[derive(Clone)]
 pub(super) struct StartupRecovery {
-    pub data_directory: Option<nyaterm_core::data_directory::DataDirectoryRecovery>,
+    pub data_directory: Option<zzclawterm_core::data_directory::DataDirectoryRecovery>,
     pub category: String,
     pub message: String,
 }
@@ -50,7 +50,7 @@ impl AppShellStartup {
         Self::prepare_input(runtime, None)
     }
 
-    pub fn prepare_opened(runtime: &AppRuntime, store: nyaterm_store::ConnectionStore) -> Self {
+    pub fn prepare_opened(runtime: &AppRuntime, store: zzclawterm_store::ConnectionStore) -> Self {
         Self::prepare_input(runtime, Some(store))
     }
 
@@ -78,7 +78,7 @@ impl AppShellStartup {
     }
 
     pub fn prepare_data_directory_failed(
-        context: nyaterm_core::data_directory::DataDirectoryRecovery,
+        context: zzclawterm_core::data_directory::DataDirectoryRecovery,
     ) -> Self {
         let mut startup = Self::prepare_failed(context.message.clone());
         startup
@@ -89,7 +89,7 @@ impl AppShellStartup {
         startup
     }
 
-    fn prepare_input(runtime: &AppRuntime, store: Option<nyaterm_store::ConnectionStore>) -> Self {
+    fn prepare_input(runtime: &AppRuntime, store: Option<zzclawterm_store::ConnectionStore>) -> Self {
         let spawned = match store {
             Some(store) => StoreRuntime::spawn_opened(store),
             None => StoreRuntime::spawn(StoreConfig {
@@ -268,15 +268,15 @@ impl AppShellStartup {
 
     pub(super) fn allows_specified_startup(
         &self,
-        activation: &nyaterm_core::activation::ParsedActivationRequest,
+        activation: &zzclawterm_core::activation::ParsedActivationRequest,
     ) -> bool {
         matches!(
             self.startup_mode,
-            nyaterm_core::models::startup::StartupMode::Specified
+            zzclawterm_core::models::startup::StartupMode::Specified
         ) && !activation
             .actions
             .iter()
-            .any(|action| matches!(action, Ok(nyaterm_core::ActivationAction::Connect(_))))
+            .any(|action| matches!(action, Ok(zzclawterm_core::ActivationAction::Connect(_))))
     }
 
     pub fn restored_workspace_ids(&self) -> Vec<WorkspaceId> {
@@ -343,7 +343,7 @@ impl AppShellStartup {
     pub fn for_new_workspace(
         &self,
         workspace_id: WorkspaceId,
-        ui: nyaterm_core::WorkspaceUiState,
+        ui: zzclawterm_core::WorkspaceUiState,
     ) -> Self {
         let mut startup = self.for_workspace(workspace_id);
         let mut workspace = WorkspaceRestoreState::empty(workspace_id);
@@ -630,7 +630,7 @@ fn main_window_state_from_bounds(
     }
     let state = MainWindowState::new(
         display_uuid,
-        nyaterm_core::MainWindowBounds {
+        zzclawterm_core::MainWindowBounds {
             x: f32::from(bounds.origin.x).round() as i32,
             y: f32::from(bounds.origin.y).round() as i32,
             width: f32::from(bounds.size.width).round() as i32,
@@ -644,7 +644,7 @@ fn main_window_state_from_bounds(
 #[cfg(test)]
 mod tests {
     use gpui::{Bounds, DisplayId, WindowBounds, point, px, size};
-    use nyaterm_core::{
+    use zzclawterm_core::{
         DeviceWindowManifest, MainWindowBounds, MainWindowState, WorkspaceId,
         WorkspaceRestoreManifest, WorkspaceRestoreState, WorkspaceUiState,
     };
@@ -668,11 +668,11 @@ mod tests {
 
     #[test]
     fn explicit_connection_activation_takes_precedence_over_the_startup_list() {
-        use nyaterm_core::activation::{
+        use zzclawterm_core::activation::{
             ActivationAction, ExternalConnectionRequest, ParsedActivationRequest,
         };
         let mut startup = AppShellStartup::prepare_failed("test".into());
-        startup.startup_mode = nyaterm_core::models::startup::StartupMode::Specified;
+        startup.startup_mode = zzclawterm_core::models::startup::StartupMode::Specified;
         let mut request = ParsedActivationRequest {
             request_id: [0; 16],
             actions: vec![Ok(ActivationAction::Activate)],
@@ -690,7 +690,7 @@ mod tests {
 
     #[test]
     fn startup_modes_choose_one_recent_window_or_all_saved_workspaces() {
-        use nyaterm_core::models::startup::StartupMode;
+        use zzclawterm_core::models::startup::StartupMode;
         let mut startup = AppShellStartup::prepare_failed("test".into());
         let first = startup.workspace_id;
         let second = WorkspaceId::new();
@@ -1146,7 +1146,7 @@ mod tests {
     }
     #[test]
     fn directory_recovery_context_survives_window_creation_without_a_store() {
-        let context = nyaterm_core::data_directory::DataDirectoryRecovery {
+        let context = zzclawterm_core::data_directory::DataDirectoryRecovery {
             configured: std::path::PathBuf::from("/missing"),
             default_dir: std::path::PathBuf::from("/default"),
             pending: None,

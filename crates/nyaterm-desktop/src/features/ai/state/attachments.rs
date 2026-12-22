@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use gpui::RenderImage;
-use nyaterm_core::ai::{
+use zzclawterm_core::ai::{
     AiAttachment,
     attachments::{self, AttachmentError},
 };
@@ -26,7 +26,7 @@ pub(super) struct Submission {
 pub(super) struct AttachmentState {
     pub items: Vec<DraftAttachment>,
     pub preview: Option<DraftAttachment>,
-    pub preview_text: Option<nyaterm_ui::text::NyaTextState>,
+    pub preview_text: Option<zzclawterm_ui::text::NyaTextState>,
     pub submitted: Option<Submission>,
 }
 
@@ -56,12 +56,12 @@ impl AiFeatureState {
     }
     pub(in crate::features) fn attachment_preview_text(
         &self,
-    ) -> Option<&nyaterm_ui::text::NyaTextState> {
+    ) -> Option<&zzclawterm_ui::text::NyaTextState> {
         self.chat.attachments.preview_text.as_ref()
     }
     pub(in crate::features) fn set_attachment_preview_text(
         &mut self,
-        text: nyaterm_ui::text::NyaTextState,
+        text: zzclawterm_ui::text::NyaTextState,
     ) {
         self.chat.attachments.preview_text = Some(text);
     }
@@ -170,7 +170,7 @@ impl AiFeatureState {
         }
         let current = &mut self.chat.attachments.submitted;
         let submission = current.get_or_insert_with(|| Submission {
-            id: format!("user-{}", nyaterm_core::uuid()),
+            id: format!("user-{}", zzclawterm_core::uuid()),
             draft: String::new(),
         });
         submission.draft = self.chat.prompt_draft.clone();

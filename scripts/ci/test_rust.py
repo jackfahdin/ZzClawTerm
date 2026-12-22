@@ -26,45 +26,45 @@ TEST_ENV = {
     "RUST_TEST_THREADS": "4",
     "RUST_BACKTRACE": "1",
 }
-ACP_FEATURE = "nyaterm-agent-client/test-support"
+ACP_FEATURE = "zzclawterm-agent-client/test-support"
 
 # Pure in-memory crates without process-global state mutations, sockets, child
 # daemons, GPUI windows, or nextest test-group overrides. Running them inside
 # Cargo's single-process test binaries avoids thousands of process spawns.
 FAST_CARGO_CRATES = (
-    "nyaterm-ai-gpui",
-    "nyaterm-automation-runtime",
-    "nyaterm-completion-runtime",
-    "nyaterm-core",
-    "nyaterm-executor",
-    "nyaterm-file-browser-gpui",
-    "nyaterm-mcp-protocol",
-    "nyaterm-mosh",
-    "nyaterm-otp",
-    "nyaterm-plugin-api",
-    "nyaterm-preview",
-    "nyaterm-recording",
-    "nyaterm-remote-monitor-gpui",
-    "nyaterm-terminal",
-    "nyaterm-terminal-gpui",
+    "zzclawterm-ai-gpui",
+    "zzclawterm-automation-runtime",
+    "zzclawterm-completion-runtime",
+    "zzclawterm-core",
+    "zzclawterm-executor",
+    "zzclawterm-file-browser-gpui",
+    "zzclawterm-mcp-protocol",
+    "zzclawterm-mosh",
+    "zzclawterm-otp",
+    "zzclawterm-plugin-api",
+    "zzclawterm-preview",
+    "zzclawterm-recording",
+    "zzclawterm-remote-monitor-gpui",
+    "zzclawterm-terminal",
+    "zzclawterm-terminal-gpui",
 )
 
 # OS-sensitive crates exercised on Windows and macOS during fast PR/push runs
 # (PTY/ConPTY, local FS, native keyrings, ActiveX/COM, WKWebView/WebView2, X11,
 # ADB, Wasmtime host, process trees, updater replacement, and system locale).
 PLATFORM_CRATES = (
-    "nyaterm-agent-client",
-    "nyaterm-android",
-    "nyaterm-browser",
-    "nyaterm-files",
-    "nyaterm-i18n",
-    "nyaterm-mcp-host",
-    "nyaterm-plugin-host",
-    "nyaterm-store",
-    "nyaterm-transport",
-    "nyaterm-updater",
-    "nyaterm-windows-rdp",
-    "nyaterm-x11",
+    "zzclawterm-agent-client",
+    "zzclawterm-android",
+    "zzclawterm-browser",
+    "zzclawterm-files",
+    "zzclawterm-i18n",
+    "zzclawterm-mcp-host",
+    "zzclawterm-plugin-host",
+    "zzclawterm-store",
+    "zzclawterm-transport",
+    "zzclawterm-updater",
+    "zzclawterm-windows-rdp",
+    "zzclawterm-x11",
 )
 
 
@@ -92,23 +92,23 @@ def stages(suite: str) -> list[Stage]:
     result = []
     if suite in {"desktop", "full"}:
         result.extend([
-            Stage("desktop", ("nextest", "run", "-p", "nyaterm-desktop", "--locked",
+            Stage("desktop", ("nextest", "run", "-p", "zzclawterm-desktop", "--locked",
                               "--profile", "ci-desktop", "--retries", "0", "--no-fail-fast",
                               "--no-tests", "fail"), "ci-desktop", True),
             # cargo test retains all application targets, including panic_report's
             # custom harness, which cannot be enumerated by nextest.
-            Stage("application", ("test", "-p", "nyaterm-app", "--locked", "--no-fail-fast"),
+            Stage("application", ("test", "-p", "zzclawterm-app", "--locked", "--no-fail-fast"),
                   require_tests=True),
-            Stage("desktop-doc", ("test", "-p", "nyaterm-desktop", "--doc", "--locked", "--no-fail-fast")),
+            Stage("desktop-doc", ("test", "-p", "zzclawterm-desktop", "--doc", "--locked", "--no-fail-fast")),
         ])
     if suite in {"rest", "full"}:
         fast_packages = _package_args("-p", FAST_CARGO_CRATES)
         isolated_selection = (
-            "--workspace", "--exclude", "nyaterm-desktop", "--exclude", "nyaterm-app",
+            "--workspace", "--exclude", "zzclawterm-desktop", "--exclude", "zzclawterm-app",
             *_package_args("--exclude", FAST_CARGO_CRATES), "--features", ACP_FEATURE, "--locked",
         )
         doc_selection = (
-            "--workspace", "--exclude", "nyaterm-desktop", "--exclude", "nyaterm-app",
+            "--workspace", "--exclude", "zzclawterm-desktop", "--exclude", "zzclawterm-app",
             "--features", ACP_FEATURE, "--locked",
         )
         result.extend([

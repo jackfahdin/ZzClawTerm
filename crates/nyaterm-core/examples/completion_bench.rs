@@ -1,13 +1,13 @@
 //! Synthetic completion benchmark. All text is generated fixture data.
-use nyaterm_core::command_search::{
+use zzclawterm_core::command_search::{
     RankedCommandSourceQuery, fuzzy_search_items, search_ranked_command_sources_using,
 };
-use nyaterm_core::completion::history::TokenHistoryIndex;
-use nyaterm_core::completion::matching::TextMatcher;
-use nyaterm_core::completion::types::{CompletionScope, ScopedHistoryRecord, ShellDialect};
-use nyaterm_core::completion::whole_history::WholeCommandHistoryIndex;
-use nyaterm_core::completion::{CompletionEngine, TokenCompletionRequest};
-use nyaterm_core::models::quick_commands::CommandHistoryEntry;
+use zzclawterm_core::completion::history::TokenHistoryIndex;
+use zzclawterm_core::completion::matching::TextMatcher;
+use zzclawterm_core::completion::types::{CompletionScope, ScopedHistoryRecord, ShellDialect};
+use zzclawterm_core::completion::whole_history::WholeCommandHistoryIndex;
+use zzclawterm_core::completion::{CompletionEngine, TokenCompletionRequest};
+use zzclawterm_core::models::quick_commands::CommandHistoryEntry;
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::collections::BTreeMap;
 use std::hint::black_box;
@@ -222,7 +222,7 @@ fn main() {
             }));
         });
     }
-    use nyaterm_core::completion::path::{PathEntry, path_candidates, path_query_for_input};
+    use zzclawterm_core::completion::path::{PathEntry, path_candidates, path_query_for_input};
     let entries: Vec<_> = (0..20000)
         .map(|i| PathEntry {
             name: format!("project-{i:05}"),
@@ -249,7 +249,7 @@ fn main() {
     measure("cancelled_whole", 50000, "fixture", || {
         let mut checks = 0;
         black_box(
-            nyaterm_core::command_search::search_ranked_command_sources_with_cancel(
+            zzclawterm_core::command_search::search_ranked_command_sources_with_cancel(
                 &mut matcher,
                 RankedCommandSourceQuery {
                     history: &whole,

@@ -67,7 +67,7 @@ pub fn seal(
         bytes: bytes.to_vec(),
     };
     let plaintext = Zeroizing::new(serde_json::to_vec(&payload)?);
-    let domain = Zeroizing::new(format!("nyaterm-sync-v4:{}", password.trim()));
+    let domain = Zeroizing::new(format!("zzclawterm-sync-v4:{}", password.trim()));
     let mut result = MAGIC.to_vec();
     result.extend(encrypt_snapshot_bytes(&domain, &plaintext)?);
     Ok(result)
@@ -88,7 +88,7 @@ pub fn open(
     let ciphertext = bytes
         .strip_prefix(MAGIC)
         .ok_or(PortableSnapshotError::InvalidEncryptionEnvelope)?;
-    let domain = Zeroizing::new(format!("nyaterm-sync-v4:{}", password.trim()));
+    let domain = Zeroizing::new(format!("zzclawterm-sync-v4:{}", password.trim()));
     let plaintext = Zeroizing::new(decrypt_snapshot_bytes(&domain, ciphertext)?);
     let mut payload: ProtectedPayload =
         serde_json::from_slice(&plaintext).map_err(|_| PortableSnapshotError::CorruptPayload)?;
@@ -123,7 +123,7 @@ pub fn seal_compressed(
         bytes: B64.encode(&*compressed),
     };
     let plaintext = Zeroizing::new(serde_json::to_vec(&payload)?);
-    let domain = Zeroizing::new(format!("nyaterm-sync-v4:{}", password.trim()));
+    let domain = Zeroizing::new(format!("zzclawterm-sync-v4:{}", password.trim()));
     let mut result = COMPRESSED_MAGIC.to_vec();
     result.extend(encrypt_snapshot_bytes(&domain, &plaintext)?);
     Ok(result)
@@ -146,7 +146,7 @@ fn open_compressed(
     let ciphertext = bytes
         .strip_prefix(COMPRESSED_MAGIC)
         .ok_or(PortableSnapshotError::InvalidEncryptionEnvelope)?;
-    let domain = Zeroizing::new(format!("nyaterm-sync-v4:{}", password.trim()));
+    let domain = Zeroizing::new(format!("zzclawterm-sync-v4:{}", password.trim()));
     let plaintext = Zeroizing::new(decrypt_snapshot_bytes(&domain, ciphertext)?);
     let payload: CompressedPayload =
         serde_json::from_slice(&plaintext).map_err(|_| PortableSnapshotError::CorruptPayload)?;
@@ -209,7 +209,7 @@ mod tests {
             bytes: bytes.into(),
         };
         let plaintext = Zeroizing::new(serde_json::to_vec(&payload).unwrap());
-        let domain = Zeroizing::new(String::from("nyaterm-sync-v4:password"));
+        let domain = Zeroizing::new(String::from("zzclawterm-sync-v4:password"));
         let mut result = COMPRESSED_MAGIC.to_vec();
         result.extend(super::encrypt_snapshot_bytes(&domain, &plaintext).unwrap());
         result

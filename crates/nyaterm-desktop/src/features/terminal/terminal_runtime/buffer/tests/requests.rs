@@ -12,7 +12,7 @@ use super::fixtures::{search_key, terminal_view_with_scrollback};
 use crate::models::{
     TerminalFrameActionLinks, TerminalViewState, terminal_action_link_matcher_key,
 };
-use nyaterm_core::ActionLinksMatcherSettings;
+use zzclawterm_core::ActionLinksMatcherSettings;
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -322,7 +322,7 @@ fn dropped_find_request_becomes_retryable_and_output_joins_the_pending_scan() {
 #[test]
 fn rotated_history_cache_cannot_suppress_a_priority_scroll_snapshot() {
     let mut view = TerminalViewState::new();
-    view.screen = nyaterm_terminal::TerminalScreen::new(16, 3);
+    view.screen = zzclawterm_terminal::TerminalScreen::new(16, 3);
     view.screen.set_scrollback_limit(8);
     view.append_text("0\r\n1\r\n2\r\n3\r\n4\r\n5\r\n6\r\n7\r\n8\r\n9\r\n10\r\n");
     let old = Arc::new(view.screen.viewport_snapshot_with_window(3, 5, 3));
@@ -339,7 +339,7 @@ fn rotated_history_cache_cannot_suppress_a_priority_scroll_snapshot() {
 fn in_place_output_cannot_suppress_scroll_requests_or_live_prefetch() {
     for exact_cache_key in [true, false] {
         let mut view = TerminalViewState::new();
-        view.screen = nyaterm_terminal::TerminalScreen::new(20, 6);
+        view.screen = zzclawterm_terminal::TerminalScreen::new(20, 6);
         view.screen.advance(b"old\r\nold\r\n\x1b[2J\x1b[Hroot# ");
         view.frame_snapshot = Some(Arc::new(view.screen.viewport_snapshot(0)));
         let offset = terminal_live_scrollback_prefetch_request_offset(&view).unwrap();

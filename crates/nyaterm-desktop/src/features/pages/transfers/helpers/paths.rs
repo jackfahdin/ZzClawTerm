@@ -54,7 +54,7 @@ pub(in crate::features::pages::transfers) fn remote_child_path(
 pub(in crate::features::pages::transfers) fn normalized_transfer_browser_path(
     path: &str,
 ) -> String {
-    nyaterm_files::file_browser::navigation::normalize_browser_path(path)
+    zzclawterm_files::file_browser::navigation::normalize_browser_path(path)
 }
 
 pub(in crate::features::pages::transfers) fn valid_remote_child_name(name: &str) -> bool {
@@ -68,7 +68,7 @@ fn looks_like_native_path(path: &str) -> bool {
 }
 
 pub(in crate::features::pages::transfers) fn transfer_browser_path_is_root(path: &str) -> bool {
-    nyaterm_files::file_browser::navigation::browser_path_is_root(path)
+    zzclawterm_files::file_browser::navigation::browser_path_is_root(path)
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -105,7 +105,7 @@ pub(in crate::features::pages::transfers) fn transfer_path_part_value(
     }
 }
 
-pub(in crate::features) use nyaterm_file_browser_gpui::formatting::format_sftp_modified;
+pub(in crate::features) use zzclawterm_file_browser_gpui::formatting::format_sftp_modified;
 
 #[cfg(test)]
 mod tests {

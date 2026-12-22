@@ -60,14 +60,14 @@ pub enum AutoSyncCompletion {
 }
 
 impl AutoSyncCompletion {
-    pub fn from_error(error: &nyaterm_core::CloudSyncError) -> Self {
+    pub fn from_error(error: &zzclawterm_core::CloudSyncError) -> Self {
         match error {
-            nyaterm_core::CloudSyncError::Conflict(preview) => Self::Conflict {
+            zzclawterm_core::CloudSyncError::Conflict(preview) => Self::Conflict {
                 overwrite_blocked: preview.overwrite_blocked,
             },
             // Losing the race against a local edit is ordinary traffic, not a
             // transport or configuration failure.
-            nyaterm_core::CloudSyncError::LocalChangedDuringSync => Self::LocalChanged,
+            zzclawterm_core::CloudSyncError::LocalChangedDuringSync => Self::LocalChanged,
             error => Self::Failure {
                 permanent: permanent_auto_sync_error(error),
                 retry_after: error.retry_after(),
@@ -392,31 +392,31 @@ impl AutoSyncSchedule {
     }
 }
 
-fn permanent_auto_sync_error(error: &nyaterm_core::CloudSyncError) -> bool {
+fn permanent_auto_sync_error(error: &zzclawterm_core::CloudSyncError) -> bool {
     match error {
-        nyaterm_core::CloudSyncError::Storage { kind, .. } => kind.is_permanent(),
-        nyaterm_core::CloudSyncError::Authentication { .. }
-        | nyaterm_core::CloudSyncError::Http {
+        zzclawterm_core::CloudSyncError::Storage { kind, .. } => kind.is_permanent(),
+        zzclawterm_core::CloudSyncError::Authentication { .. }
+        | zzclawterm_core::CloudSyncError::Http {
             status: 401 | 403 | 501,
             retry_after_seconds: None,
             ..
         }
-        | nyaterm_core::CloudSyncError::CredentialPersistence => true,
-        nyaterm_core::CloudSyncError::LocalStore(message)
+        | zzclawterm_core::CloudSyncError::CredentialPersistence => true,
+        zzclawterm_core::CloudSyncError::LocalStore(message)
             if message == "crypto" || message == "invalid_data" =>
         {
             true
         }
-        nyaterm_core::CloudSyncError::Disabled
-        | nyaterm_core::CloudSyncError::PortableSnapshot(
-            nyaterm_core::PortableSnapshotError::MissingMasterPassword
-            | nyaterm_core::PortableSnapshotError::UnsupportedEncryptionVersion(_)
-            | nyaterm_core::PortableSnapshotError::InvalidEncryptionEnvelope
-            | nyaterm_core::PortableSnapshotError::LocalReplicaPayloadTooLarge { .. }
-            | nyaterm_core::PortableSnapshotError::UnsupportedVersion(_)
-            | nyaterm_core::PortableSnapshotError::Decrypt { .. },
+        zzclawterm_core::CloudSyncError::Disabled
+        | zzclawterm_core::CloudSyncError::PortableSnapshot(
+            zzclawterm_core::PortableSnapshotError::MissingMasterPassword
+            | zzclawterm_core::PortableSnapshotError::UnsupportedEncryptionVersion(_)
+            | zzclawterm_core::PortableSnapshotError::InvalidEncryptionEnvelope
+            | zzclawterm_core::PortableSnapshotError::LocalReplicaPayloadTooLarge { .. }
+            | zzclawterm_core::PortableSnapshotError::UnsupportedVersion(_)
+            | zzclawterm_core::PortableSnapshotError::Decrypt { .. },
         ) => true,
-        nyaterm_core::CloudSyncError::Remote(message) => {
+        zzclawterm_core::CloudSyncError::Remote(message) => {
             let message = message.to_ascii_lowercase();
             [
                 "401",

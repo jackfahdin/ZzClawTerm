@@ -30,13 +30,13 @@ mod tree_runtime;
 
 use crate::features::NyaTermApp;
 use crate::features::session::remote_files::FileAccessPurpose;
-use nyaterm_files::file_browser::FileBrowserService;
-use nyaterm_files::remote_file::{
+use zzclawterm_files::file_browser::FileBrowserService;
+use zzclawterm_files::remote_file::{
     RemoteFileBackendKind, RemoteFileBackendPreference, RemoteFileBackendPreferenceStore,
     RemoteFileService,
 };
-use nyaterm_store::{StoreBlockingClient, StoreDomain};
-use nyaterm_transport::SshSessionConfig;
+use zzclawterm_store::{StoreBlockingClient, StoreDomain};
+use zzclawterm_transport::SshSessionConfig;
 use std::sync::Arc;
 
 #[derive(Clone)]
@@ -186,7 +186,7 @@ impl NyaTermApp {
         if self
             .session
             .session_info(session_id)
-            .is_some_and(|info| info.kind == nyaterm_transport::SessionKind::Ftp)
+            .is_some_and(|info| info.kind == zzclawterm_transport::SessionKind::Ftp)
         {
             return self
                 .ftp
@@ -195,20 +195,20 @@ impl NyaTermApp {
                 .ok_or_else(|| anyhow::anyhow!("the FTP connection is not ready"));
         }
         match self.session.file_browser_backend_for_session(session_id) {
-            Some(nyaterm_files::file_browser::FileBrowserBackendKind::Mtp) => self
+            Some(zzclawterm_files::file_browser::FileBrowserBackendKind::Mtp) => self
                 .android_config_for_session(session_id)
-                .ok_or_else(|| anyhow::anyhow!(nyaterm_android::mtp::Error::Disconnected))
+                .ok_or_else(|| anyhow::anyhow!(zzclawterm_android::mtp::Error::Disconnected))
                 .and_then(|config| self.mtp_file_service(&config.device_key))
                 .map(FileBrowserService::Mtp),
-            Some(nyaterm_files::file_browser::FileBrowserBackendKind::Adb) => self
+            Some(zzclawterm_files::file_browser::FileBrowserBackendKind::Adb) => self
                 .android_config_for_session(session_id)
-                .ok_or_else(|| anyhow::Error::new(nyaterm_android::error::AdbError::Offline))
+                .ok_or_else(|| anyhow::Error::new(zzclawterm_android::error::AdbError::Offline))
                 .and_then(|config| self.android.file_service(&config.device_key))
                 .map(FileBrowserService::Adb),
-            Some(nyaterm_files::file_browser::FileBrowserBackendKind::Local) => {
+            Some(zzclawterm_files::file_browser::FileBrowserBackendKind::Local) => {
                 Ok(FileBrowserService::local())
             }
-            Some(nyaterm_files::file_browser::FileBrowserBackendKind::Remote) => {
+            Some(zzclawterm_files::file_browser::FileBrowserBackendKind::Remote) => {
                 let config = self
                     .session
                     .metadata(session_id)

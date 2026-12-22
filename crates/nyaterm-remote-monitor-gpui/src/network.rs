@@ -1,4 +1,4 @@
-use nyaterm_ui::plot::NyaLinePoint;
+use zzclawterm_ui::plot::NyaLinePoint;
 use std::sync::Arc;
 
 /// Immutable projected series, rebuilt only on sampling or selection changes.

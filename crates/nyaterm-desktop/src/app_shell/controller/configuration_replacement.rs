@@ -1,6 +1,6 @@
 use futures::channel::oneshot;
 use gpui::Context;
-use nyaterm_store::LoadBootstrap;
+use zzclawterm_store::LoadBootstrap;
 
 use super::DesktopController;
 use crate::app_shell::configuration_replacement::ConfigurationReplacementLease;
@@ -111,7 +111,7 @@ impl DesktopController {
 impl DesktopController {
     pub(crate) fn attach_configuration_test_window(
         &mut self,
-        id: nyaterm_core::WorkspaceId,
+        id: zzclawterm_core::WorkspaceId,
         app: gpui::Entity<crate::features::NyaTermApp>,
         cx: &mut Context<Self>,
     ) {

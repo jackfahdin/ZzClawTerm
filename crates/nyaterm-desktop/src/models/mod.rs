@@ -1,5 +1,5 @@
 //! UI-only view models and local state types for GPUI features.
-//! Domain models live in `nyaterm-core`.
+//! Domain models live in `zzclawterm-core`.
 
 mod chrome;
 pub(crate) mod connections;

@@ -1,4 +1,4 @@
-pub(crate) use nyaterm_core::connection_list::{
+pub(crate) use zzclawterm_core::connection_list::{
     ConnectionGroupEditorMode, ConnectionGroupEditorState, ConnectionSortMode,
 };
 pub(crate) mod et;
@@ -7,8 +7,8 @@ pub(crate) mod spice;
 
 use futures::channel::mpsc::UnboundedReceiver;
 use gpui::Pixels;
-use nyaterm_core::CredentialPromptKind;
-use nyaterm_core::mac_address::{MacAddressCase, MacAddressFormat};
+use zzclawterm_core::CredentialPromptKind;
+use zzclawterm_core::mac_address::{MacAddressCase, MacAddressFormat};
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex, mpsc};
 use std::thread;
@@ -16,7 +16,7 @@ use std::thread;
 use crate::action_links::{ActionLinkAction, ActionLinkTarget};
 
 use super::event_wake::{ANY_INTEREST, EventWake};
-pub(crate) use nyaterm_connections_gpui::models::{ConnectionEditorSection, ConnectionKindTab};
+pub(crate) use zzclawterm_connections_gpui::models::{ConnectionEditorSection, ConnectionKindTab};
 
 /// Values a caller outside the connection feature needs to prefill.
 ///
@@ -354,7 +354,7 @@ pub(crate) struct ConnectionEditorState {
     pub(crate) android_usb: bool,
     pub(crate) android_mtp: bool,
     pub(crate) android_unsupported: bool,
-    pub(crate) android_screen: nyaterm_core::models::android::AndroidScreenSettings,
+    pub(crate) android_screen: zzclawterm_core::models::android::AndroidScreenSettings,
     pub(crate) id: Option<String>,
     pub(crate) kind: ConnectionKindTab,
     pub(crate) section: ConnectionEditorSection,
@@ -392,34 +392,34 @@ pub(crate) struct ConnectionEditorState {
     pub(crate) ftp_tls_version: String,
     pub(crate) ftp_connect_timeout_ms: String,
     pub(crate) rdp_backend: String,
-    pub(crate) rdp_security: nyaterm_core::RdpSecuritySettings,
-    pub(crate) rdp_display: nyaterm_core::RdpDisplaySettings,
-    pub(crate) rdp_clipboard: nyaterm_core::RdpClipboardSettings,
-    pub(crate) rdp_redirection: nyaterm_core::RdpRedirectionSettings,
-    pub(crate) rdp_reconnect: nyaterm_core::RdpReconnectSettings,
+    pub(crate) rdp_security: zzclawterm_core::RdpSecuritySettings,
+    pub(crate) rdp_display: zzclawterm_core::RdpDisplaySettings,
+    pub(crate) rdp_clipboard: zzclawterm_core::RdpClipboardSettings,
+    pub(crate) rdp_redirection: zzclawterm_core::RdpRedirectionSettings,
+    pub(crate) rdp_reconnect: zzclawterm_core::RdpReconnectSettings,
     /// Exchange the physical Command and Control keys on macOS.
     pub(crate) rdp_swap_control_command: bool,
 
     pub(crate) spice: spice::SpiceEditorDraft,
-    pub(crate) vnc_security: nyaterm_core::VncSecuritySettings,
-    pub(crate) vnc_display: nyaterm_core::VncDisplaySettings,
-    pub(crate) vnc_clipboard: nyaterm_core::VncClipboardSettings,
-    pub(crate) vnc_reconnect: nyaterm_core::VncReconnectSettings,
+    pub(crate) vnc_security: zzclawterm_core::VncSecuritySettings,
+    pub(crate) vnc_display: zzclawterm_core::VncDisplaySettings,
+    pub(crate) vnc_clipboard: zzclawterm_core::VncClipboardSettings,
+    pub(crate) vnc_reconnect: zzclawterm_core::VncReconnectSettings,
     pub(crate) vnc_shared: bool,
     pub(crate) vnc_view_only: bool,
     pub(crate) password_source: ConnectionEditorPasswordSource,
     pub(crate) password_id: Option<String>,
     pub(crate) account_id: Option<String>,
     /// SSH and Telnet only. `Account` displays the linked account username.
-    pub(crate) username_source: nyaterm_core::ConnectionUsernameSource,
+    pub(crate) username_source: zzclawterm_core::ConnectionUsernameSource,
     /// Set once the user picks a password source, so later account changes do not replace it.
     pub(crate) password_source_touched: bool,
     /// The saved-account password stopped being available and the source fell back to asking.
     pub(crate) password_source_demoted: bool,
     pub(crate) field_errors: std::collections::HashMap<ConnectionEditorField, String>,
     pub(crate) password_edit: ConnectionPasswordEdit,
-    pub(crate) password: nyaterm_core::SecretString,
-    pub(crate) existing_password: Option<nyaterm_core::SecretString>,
+    pub(crate) password: zzclawterm_core::SecretString,
+    pub(crate) existing_password: Option<zzclawterm_core::SecretString>,
     pub(crate) existing_password_locked: bool,
     pub(crate) key_id: Option<String>,
     pub(crate) otp_id: Option<String>,
@@ -430,20 +430,20 @@ pub(crate) struct ConnectionEditorState {
     pub(crate) host_key_alias: Option<String>,
     pub(crate) x11_forwarding: bool,
     pub(crate) dynamic_tab_title: bool,
-    pub(crate) agent_endpoint: nyaterm_core::SshAgentEndpoint,
-    pub(crate) agent_auth_policy: nyaterm_core::models::connection::agent_auth::SshAgentAuthPolicy,
+    pub(crate) agent_endpoint: zzclawterm_core::SshAgentEndpoint,
+    pub(crate) agent_auth_policy: zzclawterm_core::models::connection::agent_auth::SshAgentAuthPolicy,
     pub(crate) agent_picker_purpose: AgentIdentityPickerPurpose,
-    pub(crate) agent_forwarding_config: nyaterm_core::SshAgentForwardingConfig,
+    pub(crate) agent_forwarding_config: zzclawterm_core::SshAgentForwardingConfig,
     pub(crate) agent_allow_all_confirmed: bool,
     pub(crate) agent_forwarding_endpoint_index: usize,
-    pub(crate) agent_preview: Option<nyaterm_transport::SshAgentIdentityPreviewResponse>,
+    pub(crate) agent_preview: Option<zzclawterm_transport::SshAgentIdentityPreviewResponse>,
     pub(crate) agent_preview_loading: bool,
     pub(crate) backspace_mode: String,
     pub(crate) encoding: String,
     pub(crate) allow_short_rsa_host_keys: bool,
     pub(crate) ssh_compatibility_mode: bool,
-    pub(crate) ssh_profile: nyaterm_core::SshProfile,
-    pub(crate) terminal_type: Option<nyaterm_core::SshTerminalType>,
+    pub(crate) ssh_profile: zzclawterm_core::SshProfile,
+    pub(crate) terminal_type: Option<zzclawterm_core::SshTerminalType>,
     pub(crate) sftp_enabled: bool,
     pub(crate) sftp_compatibility_mode: bool,
     pub(crate) sftp_cwd_follow_mode: String,
@@ -470,7 +470,7 @@ pub(crate) struct ConnectionEditorState {
     pub(crate) serial_prompt_baud_rate: bool,
     pub(crate) data_bits: String,
     pub(crate) parity: String,
-    pub(crate) flow_control: nyaterm_core::models::connection::SerialFlowControl,
+    pub(crate) flow_control: zzclawterm_core::models::connection::SerialFlowControl,
     pub(crate) stop_bits: String,
     pub(crate) raw_tcp_cli: bool,
     pub(crate) telnet_enter_mode: String,
@@ -492,7 +492,7 @@ pub(crate) struct ConnectionEditorState {
     pub(crate) post_login_interpret_escapes: bool,
     pub(crate) post_login_command: String,
     pub(crate) post_login_delay_ms: String,
-    pub(crate) recording: Option<nyaterm_core::ConnectionRecordingSettings>,
+    pub(crate) recording: Option<zzclawterm_core::ConnectionRecordingSettings>,
 
     pub(crate) forwarding_tab: ConnectionEditorForwardingTab,
 
@@ -701,8 +701,8 @@ pub(crate) struct CredentialSuggestionState {
     pub(crate) selected_index: Option<usize>,
 }
 
-use nyaterm_core::credential_autofill::matching::CredentialAutofillMatcher;
-pub(crate) use nyaterm_core::credential_autofill::matching::{
+use zzclawterm_core::credential_autofill::matching::CredentialAutofillMatcher;
+pub(crate) use zzclawterm_core::credential_autofill::matching::{
     CredentialAutofillAction, CredentialAutofillMatchEvent, CredentialAutofillMatchRequest,
     CredentialAutofillMatchRequestKey, CredentialAutofillTarget, OtpPromptTarget,
     PendingCredentialAutofill, credential_autofill_action,
@@ -735,7 +735,7 @@ pub(crate) fn credential_autofill_target_subtitle(target: &CredentialAutofillTar
 /// An OTP entry only joins the suggestion pipeline when it opts in with a
 /// prompt pattern; without one it stays available through its connection bind.
 pub(crate) fn otp_prompt_target(
-    entry: &nyaterm_core::OtpEntry,
+    entry: &zzclawterm_core::OtpEntry,
 ) -> Option<CredentialAutofillTarget> {
     let pattern = entry.prompt_regex.as_deref().unwrap_or_default().trim();
     if pattern.is_empty() {
@@ -766,7 +766,7 @@ impl CredentialAutofillMatchPipeline {
             CredentialAutofillMatchEventQueue::new(CREDENTIAL_AUTOFILL_MATCH_EVENT_CAP, wake);
         let event_queue_for_worker = event_queue.clone();
         let worker = thread::Builder::new()
-            .name("nyaterm-credential-autofill".to_string())
+            .name("zzclawterm-credential-autofill".to_string())
             .spawn(move || run_credential_autofill_matcher(command_rx, event_queue_for_worker))
             .expect("failed to spawn credential autofill matcher");
         Self {
@@ -887,7 +887,7 @@ mod credential_autofill_match_tests {
         CredentialAutofillMatchRequestKey,
     };
     use crate::models::event_wake::EventWake;
-    use nyaterm_core::credential_autofill::matching::CredentialAutofillMatchOutcome;
+    use zzclawterm_core::credential_autofill::matching::CredentialAutofillMatchOutcome;
     fn event(request_id: u64, session_id: &str, prompt_text: &str) -> CredentialAutofillMatchEvent {
         CredentialAutofillMatchEvent {
             key: CredentialAutofillMatchRequestKey {
@@ -1151,7 +1151,7 @@ mod tests {
             CredentialAutofillTarget, credential_autofill_target_display_name,
             credential_autofill_target_subtitle, otp_prompt_target,
         };
-        use nyaterm_core::{OtpEntry, SecretString};
+        use zzclawterm_core::{OtpEntry, SecretString};
 
         let entry = |pattern: Option<&str>| OtpEntry {
             id: "otp-1".into(),

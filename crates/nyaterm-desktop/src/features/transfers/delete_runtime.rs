@@ -51,9 +51,9 @@ impl NyaTermApp {
         self.notify_background_operation(
             "file-delete-result",
             if outcome.errors.is_empty() {
-                nyaterm_ui::notification::NyaNotificationKind::Success
+                zzclawterm_ui::notification::NyaNotificationKind::Success
             } else {
-                nyaterm_ui::notification::NyaNotificationKind::Error
+                zzclawterm_ui::notification::NyaNotificationKind::Error
             },
             if outcome.errors.is_empty() {
                 t!("common.deletingSuccess").to_string()

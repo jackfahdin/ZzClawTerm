@@ -50,7 +50,7 @@ fn with_menu(
         return;
     }
 
-    let config = TestConfigDir::new("nyaterm-session-tab-menu-layout");
+    let config = TestConfigDir::new("zzclawterm-session-tab-menu-layout");
     let mut cx = TestAppContext::single();
     let _cleanup = TestAppCleanup::new(&cx);
     let app = app_with_visible_local_session(&mut cx, config.path(), "target");
@@ -109,8 +109,8 @@ fn painted_line(
             .text_system()
             .shape_line(
                 label.into(),
-                nyaterm_ui::typography::resolve_rems(
-                    nyaterm_ui::typography::UI_COMPACT_REMS,
+                zzclawterm_ui::typography::resolve_rems(
+                    zzclawterm_ui::typography::UI_COMPACT_REMS,
                     window,
                 ),
                 &[run],

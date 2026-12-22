@@ -1,6 +1,6 @@
 //! Local-only extension grants, isolated from legacy preferences and sync documents.
-use nyaterm_core::plugins::extension::Authorization;
-use nyaterm_core::plugins::{ErrorCode, PluginError, PluginResult};
+use zzclawterm_core::plugins::extension::Authorization;
+use zzclawterm_core::plugins::{ErrorCode, PluginError, PluginResult};
 use redb::{Database, ReadableDatabase, ReadableTable, TableDefinition};
 use std::path::Path;
 
@@ -75,12 +75,12 @@ impl AuthorizationStore {
 #[cfg(test)]
 mod tests {
     use super::{AuthorizationStore, GRANTS};
-    use nyaterm_core::plugins::extension::{Authorization, Capability, Grant, Scope};
-    use nyaterm_core::test_support::TestTempDir;
+    use zzclawterm_core::plugins::extension::{Authorization, Capability, Grant, Scope};
+    use zzclawterm_core::test_support::TestTempDir;
 
     #[test]
     fn grants_survive_reopen_and_revocation_covers_all_builds_only_for_that_plugin() {
-        let root = TestTempDir::new("nyaterm-extension-grants");
+        let root = TestTempDir::new("zzclawterm-extension-grants");
         std::fs::create_dir_all(root.path()).unwrap();
         let path = root.join("grants.redb");
         let auth = Authorization {
@@ -117,7 +117,7 @@ mod tests {
 
     #[test]
     fn unsupported_grant_fields_fail_closed_without_overwriting_data() {
-        let root = TestTempDir::new("nyaterm-extension-invalid-grants");
+        let root = TestTempDir::new("zzclawterm-extension-invalid-grants");
         std::fs::create_dir_all(root.path()).unwrap();
         let store = AuthorizationStore::open(&root.join("grants.redb")).unwrap();
         let transaction = store.0.begin_write().unwrap();

@@ -2,9 +2,9 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use http::{Request, Response};
-use nyaterm_core::cloud_sync::error::CloudStorageErrorKind;
-use nyaterm_core::cloud_sync::io::CloudSyncIoStats;
-use nyaterm_core::{SecretString, WebdavSyncSettings};
+use zzclawterm_core::cloud_sync::error::CloudStorageErrorKind;
+use zzclawterm_core::cloud_sync::io::CloudSyncIoStats;
+use zzclawterm_core::{SecretString, WebdavSyncSettings};
 use opendal::{Buffer, Error, ErrorKind, HttpBody, HttpTransport};
 use zed_reqwest::StatusCode;
 use zed_reqwest::header::{AUTHORIZATION, LOCATION};
