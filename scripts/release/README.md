@@ -386,10 +386,11 @@ previews. Each channel retains its manual retry input; no package rebuild is
 needed when just one distributor fails. Gitee's `upload_small_assets=false`
 remains false on manual runs.
 
-`Publish Nix update` dispatches `update.yml` on `nyakang/nix-zzclawterm`'s `main`
-branch after a stable publication. Configure the source repository secret
+Set the repository variable `NIX_UPDATE_REPO` to `owner/repository` to enable
+`Publish Nix update`. It dispatches `update.yml` on the target's `main` branch
+after a stable publication. Without this variable the job is skipped. Configure the source repository secret
 `NIX_UPDATE_TOKEN` with a fine-grained token granting **Actions: write** on
-`nyakang/nix-zzclawterm`; the source repository's `GITHUB_TOKEN` cannot dispatch
+the configured Nix repository; the source repository's `GITHUB_TOKEN` cannot dispatch
 workflows in another repository. For retries, run `Publish Nix update` manually
 with the published version. The downstream updater selects the latest stable
 release in its supported major line, builds both Linux architectures and opens

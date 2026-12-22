@@ -22,7 +22,7 @@ concurrency:
 jobs:
   publish:
     name: Trigger Nix package update
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    if: vars.NIX_UPDATE_REPO != '' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -49,8 +49,9 @@ jobs:
         if: steps.release.outputs.publish == 'true'
         env:
           GH_TOKEN: ${{ secrets.NIX_UPDATE_TOKEN }}
+          NIX_UPDATE_REPO: ${{ vars.NIX_UPDATE_REPO }}
         run: |
           set -euo pipefail
-          [[ -n "${GH_TOKEN:-}" ]] || { echo 'NIX_UPDATE_TOKEN is required (Actions write on nyakang/nix-zzclawterm)' >&2; exit 1; }
-          gh workflow run update.yml --repo nyakang/nix-zzclawterm --ref main
-          echo 'Nix update requested: https://github.com/nyakang/nix-zzclawterm/actions/workflows/update.yml' >> "$GITHUB_STEP_SUMMARY"
+          [[ -n "${GH_TOKEN:-}" ]] || { echo 'NIX_UPDATE_TOKEN is required (Actions write on the configured Nix repository)' >&2; exit 1; }
+          gh workflow run update.yml --repo "$NIX_UPDATE_REPO" --ref main
+          echo "Nix update requested: https://github.com/$NIX_UPDATE_REPO/actions/workflows/update.yml" >> "$GITHUB_STEP_SUMMARY"
