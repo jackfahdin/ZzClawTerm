@@ -151,19 +151,19 @@ pub struct NativeRdpCapabilities {
 }
 
 unsafe extern "C" {
-    fn nya_rdp_create(config: *const Config, owner: *mut *mut c_void, stage: *mut u32) -> i32;
-    fn nya_rdp_start(owner: *mut c_void) -> i32;
-    fn nya_rdp_viewport(owner: *mut c_void, rect: *const Viewport, visible: u32) -> i32;
-    fn nya_rdp_reparent(owner: *mut c_void, parent: usize) -> i32;
-    fn nya_rdp_resize(owner: *mut c_void, width: u32, height: u32, scale: u32) -> i32;
-    fn nya_rdp_reconnect(owner: *mut c_void, width: u32, height: u32) -> i32;
-    fn nya_rdp_smart_sizing(owner: *mut c_void, enabled: u32) -> i32;
-    fn nya_rdp_focus(owner: *mut c_void, child: u32) -> i32;
-    fn nya_rdp_poll(owner: *mut c_void, event: *mut Event) -> i32;
-    fn nya_rdp_status(owner: *mut c_void, status: *mut HostStatus) -> i32;
-    fn nya_rdp_capabilities(owner: *mut c_void, capabilities: *mut Capabilities) -> i32;
-    fn nya_rdp_request_close(owner: *mut c_void, wait: *mut u32) -> i32;
-    fn nya_rdp_destroy(owner: *mut *mut c_void) -> i32;
+    fn zzclaw_rdp_create(config: *const Config, owner: *mut *mut c_void, stage: *mut u32) -> i32;
+    fn zzclaw_rdp_start(owner: *mut c_void) -> i32;
+    fn zzclaw_rdp_viewport(owner: *mut c_void, rect: *const Viewport, visible: u32) -> i32;
+    fn zzclaw_rdp_reparent(owner: *mut c_void, parent: usize) -> i32;
+    fn zzclaw_rdp_resize(owner: *mut c_void, width: u32, height: u32, scale: u32) -> i32;
+    fn zzclaw_rdp_reconnect(owner: *mut c_void, width: u32, height: u32) -> i32;
+    fn zzclaw_rdp_smart_sizing(owner: *mut c_void, enabled: u32) -> i32;
+    fn zzclaw_rdp_focus(owner: *mut c_void, child: u32) -> i32;
+    fn zzclaw_rdp_poll(owner: *mut c_void, event: *mut Event) -> i32;
+    fn zzclaw_rdp_status(owner: *mut c_void, status: *mut HostStatus) -> i32;
+    fn zzclaw_rdp_capabilities(owner: *mut c_void, capabilities: *mut Capabilities) -> i32;
+    fn zzclaw_rdp_request_close(owner: *mut c_void, wait: *mut u32) -> i32;
+    fn zzclaw_rdp_destroy(owner: *mut *mut c_void) -> i32;
 }
 
 fn result(operation: &'static str, hresult: i32) -> Result<(), NativeRdpError> {
@@ -209,7 +209,7 @@ impl NativeRdpHost {
             version: [0; 128],
         };
         result("capabilities", unsafe {
-            nya_rdp_capabilities(self.owner.as_ptr(), &mut value)
+            zzclaw_rdp_capabilities(self.owner.as_ptr(), &mut value)
         })?;
         let count = value
             .version
@@ -312,7 +312,7 @@ impl NativeRdpHost {
         };
         let mut owner = std::ptr::null_mut();
         let mut stage = 0;
-        let status = unsafe { nya_rdp_create(&ffi, &mut owner, &mut stage) };
+        let status = unsafe { zzclaw_rdp_create(&ffi, &mut owner, &mut stage) };
         let operation = match stage {
             1 => "initialize UI STA",
             2 => "initialize ATL host",
@@ -379,7 +379,7 @@ impl NativeRdpHost {
     }
 
     pub fn start(&mut self) -> Result<(), NativeRdpError> {
-        result("connect", unsafe { nya_rdp_start(self.owner.as_ptr()) })
+        result("connect", unsafe { zzclaw_rdp_start(self.owner.as_ptr()) })
     }
 
     pub fn viewport(&mut self, rect: Viewport, visible: bool) -> Result<(), NativeRdpError> {
@@ -388,7 +388,7 @@ impl NativeRdpHost {
         }
         tracing::trace!(target: "zzclawterm_windows_rdp::presentation", x = rect.x, y = rect.y, width = rect.width, height = rect.height, scale = rect.scale, visible, "applying native viewport");
         result("viewport", unsafe {
-            nya_rdp_viewport(self.owner.as_ptr(), &rect, visible.into())
+            zzclaw_rdp_viewport(self.owner.as_ptr(), &rect, visible.into())
         })?;
         self.last_viewport = Some((rect, visible));
         Ok(())
@@ -399,7 +399,7 @@ impl NativeRdpHost {
     /// requested parent never changes. Kept as a general hosting capability.
     pub fn reparent(&mut self, parent: usize) -> Result<(), NativeRdpError> {
         result("reparent", unsafe {
-            nya_rdp_reparent(self.owner.as_ptr(), parent)
+            zzclaw_rdp_reparent(self.owner.as_ptr(), parent)
         })?;
         // The same rect in a different parent is a different physical location.
         // Force the next drive to reapply it.
@@ -410,7 +410,7 @@ impl NativeRdpHost {
     pub fn resize(&mut self, width: u32, height: u32, scale: u32) -> Result<(), NativeRdpError> {
         tracing::trace!(target: "zzclawterm_windows_rdp::presentation", width, height, scale, "updating remote display");
         result("resize", unsafe {
-            nya_rdp_resize(self.owner.as_ptr(), width, height, scale)
+            zzclaw_rdp_resize(self.owner.as_ptr(), width, height, scale)
         })
     }
 
@@ -420,26 +420,26 @@ impl NativeRdpHost {
     /// regular lifecycle.
     pub fn reconnect(&mut self, width: u32, height: u32) -> Result<(), NativeRdpError> {
         result("reconnect", unsafe {
-            nya_rdp_reconnect(self.owner.as_ptr(), width, height)
+            zzclaw_rdp_reconnect(self.owner.as_ptr(), width, height)
         })
     }
 
     pub fn smart_sizing(&mut self, enabled: bool) -> Result<(), NativeRdpError> {
         result("SmartSizing", unsafe {
-            nya_rdp_smart_sizing(self.owner.as_ptr(), enabled.into())
+            zzclaw_rdp_smart_sizing(self.owner.as_ptr(), enabled.into())
         })
     }
 
     pub fn focus(&mut self, remote: bool) -> Result<(), NativeRdpError> {
         tracing::trace!(target: "zzclawterm_windows_rdp::presentation", remote, "requesting native focus");
         result("focus", unsafe {
-            nya_rdp_focus(self.owner.as_ptr(), remote.into())
+            zzclaw_rdp_focus(self.owner.as_ptr(), remote.into())
         })
     }
 
     pub fn poll(&mut self) -> Result<Option<NativeRdpEvent>, NativeRdpError> {
         let mut event = Event::default();
-        let status = unsafe { nya_rdp_poll(self.owner.as_ptr(), &mut event) };
+        let status = unsafe { zzclaw_rdp_poll(self.owner.as_ptr(), &mut event) };
         result("poll", status)?;
         if status == 1 {
             return Ok(None);
@@ -480,7 +480,7 @@ impl NativeRdpHost {
             ..HostStatus::default()
         };
         result("status", unsafe {
-            nya_rdp_status(self.owner.as_ptr(), &mut status)
+            zzclaw_rdp_status(self.owner.as_ptr(), &mut status)
         })?;
         Ok(status)
     }
@@ -493,7 +493,7 @@ impl NativeRdpHost {
         self.close_started.get_or_insert_with(Instant::now);
         let mut wait = 0;
         result("request close", unsafe {
-            nya_rdp_request_close(self.owner.as_ptr(), &mut wait)
+            zzclaw_rdp_request_close(self.owner.as_ptr(), &mut wait)
         })?;
         self.close_wait = Some(wait != 0);
         Ok(wait != 0)
@@ -501,7 +501,7 @@ impl NativeRdpHost {
 
     pub fn try_destroy(self) -> Result<(), (Self, NativeRdpError)> {
         let mut owner = self.owner.as_ptr();
-        match result("destroy", unsafe { nya_rdp_destroy(&mut owner) }) {
+        match result("destroy", unsafe { zzclaw_rdp_destroy(&mut owner) }) {
             Ok(()) => {
                 std::mem::forget(self);
                 Ok(())
@@ -579,13 +579,13 @@ pub fn maintain_retired(now: Instant) -> usize {
         match host.cleanup.next(now) {
             CleanupAction::RequestClose => {
                 let mut wait = 0;
-                let status = unsafe { nya_rdp_request_close(host.owner.as_ptr(), &mut wait) };
+                let status = unsafe { zzclaw_rdp_request_close(host.owner.as_ptr(), &mut wait) };
                 host.cleanup.requested(status < 0 || wait != 0);
             }
             CleanupAction::Wait => {}
             CleanupAction::Destroy => {
                 let mut owner = host.owner.as_ptr();
-                let status = unsafe { nya_rdp_destroy(&mut owner) };
+                let status = unsafe { zzclaw_rdp_destroy(&mut owner) };
                 if status >= 0 {
                     continue;
                 }
@@ -602,7 +602,7 @@ pub fn maintain_retired(now: Instant) -> usize {
         // without borrowing any GPUI object or executing a user callback.
         let mut event = Event::default();
         for _ in 0..256 {
-            if unsafe { nya_rdp_poll(host.owner.as_ptr(), &mut event) } != 0 {
+            if unsafe { zzclaw_rdp_poll(host.owner.as_ptr(), &mut event) } != 0 {
                 break;
             }
             if event.kind == 6 {
@@ -675,7 +675,7 @@ mod tests {
     }
 
     unsafe extern "C" {
-        fn nya_rdp_verify_connection_policy(owner: *mut std::ffi::c_void) -> i32;
+        fn zzclaw_rdp_verify_connection_policy(owner: *mut std::ffi::c_void) -> i32;
     }
 
     // Match the application's single UI STA: independent test apartments must
@@ -742,7 +742,7 @@ mod tests {
                     GetWindowLongPtrW(parent.0, GWL_STYLE) & WS_CLIPCHILDREN.0 as isize,
                     0
                 );
-                assert_eq!(nya_rdp_verify_connection_policy(host.owner.as_ptr()), 0);
+                assert_eq!(zzclaw_rdp_verify_connection_policy(host.owner.as_ptr()), 0);
                 host.viewport(
                     Viewport {
                         x: 0,
@@ -766,7 +766,7 @@ mod tests {
                 assert_eq!(host.try_destroy().err().map(|(_, error)| error), None);
                 for remaining in &mut hosts {
                     assert_eq!(
-                        nya_rdp_verify_connection_policy(remaining.owner.as_ptr()),
+                        zzclaw_rdp_verify_connection_policy(remaining.owner.as_ptr()),
                         0
                     );
                     assert_ne!(remaining.status().unwrap().drawing_ready, 0);

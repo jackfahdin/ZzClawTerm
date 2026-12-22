@@ -1,6 +1,6 @@
 use super::binding::{ShortcutBinding, ShortcutChord};
 pub(crate) const WORKSPACE_KEY_CONTEXT: &str = "ZzClawWorkspace";
-pub(crate) const RDP_FULLSCREEN_KEY_CONTEXT: &str = "NyaRdpFullscreen";
+pub(crate) const RDP_FULLSCREEN_KEY_CONTEXT: &str = "ZzClawRdpFullscreen";
 pub(crate) const FILE_EXPLORER_KEY_CONTEXT: &str = "FileExplorer";
 pub(crate) use zzclawterm_connections_gpui::panel::SAVED_CONNECTIONS_KEY_CONTEXT;
 pub(crate) use zzclawterm_ui::overlay::MODAL_KEY_CONTEXT;

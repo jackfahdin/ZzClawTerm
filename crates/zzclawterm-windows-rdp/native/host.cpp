@@ -17,14 +17,14 @@ constexpr HRESULT kBusy = HRESULT_FROM_WIN32(ERROR_BUSY);
 class RdpModule : public CAtlModuleT<RdpModule> {};
 RdpModule module;
 
-CComBSTR text(NyaRdpText value) {
+CComBSTR text(ZzClawRdpText value) {
     return CComBSTR(static_cast<int>(value.len), reinterpret_cast<const wchar_t*>(value.data));
 }
 
 
 }
 
-struct NyaRdpHost {
+struct ZzClawRdpHost {
     DWORD thread = GetCurrentThreadId();
     uint64_t generation = 0;
     HWND parent = nullptr;
@@ -48,7 +48,7 @@ struct NyaRdpHost {
     CComPtr<IMsRdpClientAdvancedSettings8> advanced;
     CComPtr<IConnectionPoint> point;
     CComPtr<IDispatch> sink;
-    std::deque<NyaRdpEvent> events;
+    std::deque<ZzClawRdpEvent> events;
 
     void emit(uint32_t kind, int32_t code = 0, uint32_t extended = 0) noexcept {
         if (closing && kind != 6) return;
@@ -60,13 +60,13 @@ struct NyaRdpHost {
 };
 
 namespace {
-HRESULT admit(NyaRdpHost* host) {
+HRESULT admit(ZzClawRdpHost* host) {
     if (!host) return E_POINTER;
     return host->thread == GetCurrentThreadId() ? S_OK : RPC_E_WRONG_THREAD;
 }
 
 LRESULT CALLBACK child_input(HWND window, UINT message, WPARAM wp, LPARAM lp, UINT_PTR, DWORD_PTR data) {
-    auto* host = reinterpret_cast<NyaRdpHost*>(data);
+    auto* host = reinterpret_cast<ZzClawRdpHost*>(data);
     // Ctrl+Shift+Alt+F11 is reserved for toggling ZzClawTerm RDP fullscreen. The
     // RDP control owns keyboard focus while connected, so this must be caught
     // on the child HWND before the keystroke is sent to the remote session.
@@ -91,10 +91,10 @@ BOOL CALLBACK subclass_child(HWND window, LPARAM data) {
 
 class Events final : public IDispatch {
     LONG references_ = 1;
-    NyaRdpHost* host_;
+    ZzClawRdpHost* host_;
     std::array<DISPID, 13> ids_{};
 public:
-    explicit Events(NyaRdpHost* host) : host_(host) {}
+    explicit Events(ZzClawRdpHost* host) : host_(host) {}
     HRESULT initialize() {
         CComPtr<ITypeInfo> info;
         HRESULT hr = host_->client->GetTypeInfo(0, LOCALE_INVARIANT, &info);
@@ -137,8 +137,8 @@ public:
     HRESULT STDMETHODCALLTYPE Invoke(DISPID id, REFIID, LCID, WORD, DISPPARAMS* args, VARIANT*, EXCEPINFO*, UINT*) override {
         if (FAILED(admit(host_))) return RPC_E_WRONG_THREAD;
         struct CallbackScope {
-            NyaRdpHost& host;
-            explicit CallbackScope(NyaRdpHost& value) : host(value) { ++host.callbacks; }
+            ZzClawRdpHost& host;
+            explicit CallbackScope(ZzClawRdpHost& value) : host(value) { ++host.callbacks; }
             ~CallbackScope() { --host.callbacks; }
         } callback(*host_);
         int32_t code = 0;
@@ -174,7 +174,7 @@ public:
     }
 };
 
-HRESULT configure(NyaRdpHost& host, const NyaRdpConfig& config, uint32_t* stage) {
+HRESULT configure(ZzClawRdpHost& host, const ZzClawRdpConfig& config, uint32_t* stage) {
     HRESULT hr = S_OK;
     CComPtr<IMsRdpClientNonScriptable3> resources;
     *stage = 100; // Server
@@ -288,7 +288,7 @@ HRESULT configure(NyaRdpHost& host, const NyaRdpConfig& config, uint32_t* stage)
     return hr;
 }
 
-HRESULT release_host(NyaRdpHost& host) {
+HRESULT release_host(ZzClawRdpHost& host) {
     if (host.callbacks) return kBusy;
     if (host.point && host.cookie) {
         const HRESULT hr = host.point->Unadvise(host.cookie);
@@ -305,12 +305,12 @@ HRESULT release_host(NyaRdpHost& host) {
 
 }
 
-extern "C" int32_t nya_rdp_create(const NyaRdpConfig* config, NyaRdpHost** out, uint32_t* stage) noexcept try {
+extern "C" int32_t zzclaw_rdp_create(const ZzClawRdpConfig* config, ZzClawRdpHost** out, uint32_t* stage) noexcept try {
     if (!out || !stage) return E_POINTER;
     *out = nullptr;
     *stage = 0;
-    if (!config || config->size != sizeof(NyaRdpConfig) || config->version != kAbiVersion) return E_INVALIDARG;
-    const auto valid_text = [](NyaRdpText text) {
+    if (!config || config->size != sizeof(ZzClawRdpConfig) || config->version != kAbiVersion) return E_INVALIDARG;
+    const auto valid_text = [](ZzClawRdpText text) {
         if (text.len > 32767 || (text.len && !text.data)) return false;
         for (uint32_t i = 0; i < text.len; ++i) if (text.data[i] == 0) return false;
         return true;
@@ -326,7 +326,7 @@ extern "C" int32_t nya_rdp_create(const NyaRdpConfig* config, NyaRdpHost** out, 
         config->keepalive_ms > 600000) return E_INVALIDARG;
     const HWND parent = reinterpret_cast<HWND>(config->parent);
     if (!IsWindow(parent) || GetWindowThreadProcessId(parent, nullptr) != GetCurrentThreadId()) return RPC_E_WRONG_THREAD;
-    NyaRdpHost* host = new (std::nothrow) NyaRdpHost();
+    ZzClawRdpHost* host = new (std::nothrow) ZzClawRdpHost();
     if (!host) return E_OUTOFMEMORY;
     HRESULT hr = E_FAIL;
     try {
@@ -400,13 +400,13 @@ extern "C" int32_t nya_rdp_create(const NyaRdpConfig* config, NyaRdpHost** out, 
     return hr;
 } catch (...) { return E_OUTOFMEMORY; }
 
-extern "C" int32_t nya_rdp_start(NyaRdpHost* host) noexcept try {
+extern "C" int32_t zzclaw_rdp_start(ZzClawRdpHost* host) noexcept try {
     const HRESULT hr = admit(host); if (FAILED(hr)) return hr;
     if (host->closing) return E_UNEXPECTED;
     try { return host->client->Connect(); } catch (...) { return E_FAIL; }
 } catch (...) { return E_FAIL; }
 
-extern "C" int32_t nya_rdp_viewport(NyaRdpHost* host, const NyaRdpRect* rect, uint32_t visible) noexcept try {
+extern "C" int32_t zzclaw_rdp_viewport(ZzClawRdpHost* host, const ZzClawRdpRect* rect, uint32_t visible) noexcept try {
     const HRESULT hr = admit(host); if (FAILED(hr)) return hr;
     if (!rect || rect->width <= 0 || rect->height <= 0 || host->closing) return E_INVALIDARG;
     if (rect->width > 32767 || rect->height > 32767 || rect->scale < 100 || rect->scale > 500) return E_INVALIDARG;
@@ -420,7 +420,7 @@ extern "C" int32_t nya_rdp_viewport(NyaRdpHost* host, const NyaRdpRect* rect, ui
     return S_OK;
 } catch (...) { return E_FAIL; }
 
-extern "C" int32_t nya_rdp_reparent(NyaRdpHost* host, uintptr_t parent) noexcept try {
+extern "C" int32_t zzclaw_rdp_reparent(ZzClawRdpHost* host, uintptr_t parent) noexcept try {
     const HRESULT hr = admit(host); if (FAILED(hr)) return hr;
     const HWND next = reinterpret_cast<HWND>(parent);
     if (!next || !IsWindow(next) || GetWindowThreadProcessId(next, nullptr) != host->thread) return RPC_E_WRONG_THREAD;
@@ -447,7 +447,7 @@ extern "C" int32_t nya_rdp_reparent(NyaRdpHost* host, uintptr_t parent) noexcept
     return S_OK;
 } catch (...) { return E_FAIL; }
 
-extern "C" int32_t nya_rdp_resize(NyaRdpHost* host, uint32_t width, uint32_t height, uint32_t scale) noexcept try {
+extern "C" int32_t zzclaw_rdp_resize(ZzClawRdpHost* host, uint32_t width, uint32_t height, uint32_t scale) noexcept try {
     const HRESULT hr = admit(host); if (FAILED(hr)) return hr;
     if (host->closing) return E_UNEXPECTED;
     if (width < 200 || width > 8192 || height < 200 || height > 8192 || scale < 100 || scale > 500) return E_INVALIDARG;
@@ -463,7 +463,7 @@ extern "C" int32_t nya_rdp_resize(NyaRdpHost* host, uint32_t width, uint32_t hei
     return host->client->UpdateSessionDisplaySettings(width, height, 0, 0, 0, scale, 100);
 } catch (...) { return E_FAIL; }
 
-extern "C" int32_t nya_rdp_reconnect(NyaRdpHost* host, uint32_t width, uint32_t height) noexcept try {
+extern "C" int32_t zzclaw_rdp_reconnect(ZzClawRdpHost* host, uint32_t width, uint32_t height) noexcept try {
     const HRESULT hr = admit(host); if (FAILED(hr)) return hr;
     if (host->closing) return E_UNEXPECTED;
     if (width < 200 || width > 8192 || height < 200 || height > 8192) return E_INVALIDARG;
@@ -475,13 +475,13 @@ extern "C" int32_t nya_rdp_reconnect(NyaRdpHost* host, uint32_t width, uint32_t 
     return status == controlReconnectStarted ? S_OK : E_PENDING;
 } catch (...) { return E_FAIL; }
 
-extern "C" int32_t nya_rdp_smart_sizing(NyaRdpHost* host, uint32_t enabled) noexcept try {
+extern "C" int32_t zzclaw_rdp_smart_sizing(ZzClawRdpHost* host, uint32_t enabled) noexcept try {
     const HRESULT hr = admit(host); if (FAILED(hr)) return hr;
     if (host->closing || !host->advanced) return E_UNEXPECTED;
     return host->advanced->put_SmartSizing(enabled ? VARIANT_TRUE : VARIANT_FALSE);
 } catch (...) { return E_FAIL; }
 
-extern "C" int32_t nya_rdp_focus(NyaRdpHost* host, uint32_t child) noexcept try {
+extern "C" int32_t zzclaw_rdp_focus(ZzClawRdpHost* host, uint32_t child) noexcept try {
     const HRESULT hr = admit(host); if (FAILED(hr)) return hr;
     if (child && host->closing) return E_UNEXPECTED;
     if (!child) {
@@ -495,7 +495,7 @@ extern "C" int32_t nya_rdp_focus(NyaRdpHost* host, uint32_t child) noexcept try 
     SetFocus(window); return S_OK;
 } catch (...) { return E_FAIL; }
 
-extern "C" int32_t nya_rdp_poll(NyaRdpHost* host, NyaRdpEvent* event) noexcept try {
+extern "C" int32_t zzclaw_rdp_poll(ZzClawRdpHost* host, ZzClawRdpEvent* event) noexcept try {
     const HRESULT hr = admit(host); if (FAILED(hr)) return hr;
     if (!event) return E_POINTER;
     if (host->overflow) { host->overflow = false; *event = {host->generation, 4, E_OUTOFMEMORY, 0}; return S_OK; }
@@ -508,9 +508,9 @@ extern "C" int32_t nya_rdp_poll(NyaRdpHost* host, NyaRdpEvent* event) noexcept t
     return S_OK;
 } catch (...) { return E_FAIL; }
 
-extern "C" int32_t nya_rdp_status(NyaRdpHost* host, NyaRdpStatus* status) noexcept try {
+extern "C" int32_t zzclaw_rdp_status(ZzClawRdpHost* host, ZzClawRdpStatus* status) noexcept try {
     const HRESULT hr = admit(host); if (FAILED(hr)) return hr;
-    if (!status || status->size != sizeof(NyaRdpStatus)) return E_INVALIDARG;
+    if (!status || status->size != sizeof(ZzClawRdpStatus)) return E_INVALIDARG;
     short connected = 0; LONG width = 0, height = 0, depth = 0, cipher = 0;
     if (host->client) {
         const HRESULT result = host->client->get_Connected(&connected);
@@ -525,7 +525,7 @@ extern "C" int32_t nya_rdp_status(NyaRdpHost* host, NyaRdpStatus* status) noexce
     const bool ready = object && SUCCEEDED(object->GetWindow(&surface)) &&
         IsWindow(surface) && IsChild(host->window, surface) && GetClientRect(surface, &surface_rect) &&
         surface_rect.right > 0 && surface_rect.bottom > 0;
-    *status = {sizeof(NyaRdpStatus), static_cast<uint32_t>(connected), ready ? 1u : 0u,
+    *status = {sizeof(ZzClawRdpStatus), static_cast<uint32_t>(connected), ready ? 1u : 0u,
         host->callbacks, static_cast<uint32_t>(width), static_cast<uint32_t>(height),
         static_cast<uint32_t>(depth), static_cast<uint32_t>(cipher),
         static_cast<uint32_t>(surface_rect.right), static_cast<uint32_t>(surface_rect.bottom),
@@ -533,11 +533,11 @@ extern "C" int32_t nya_rdp_status(NyaRdpHost* host, NyaRdpStatus* status) noexce
     return S_OK;
 } catch (...) { return E_FAIL; }
 
-extern "C" int32_t nya_rdp_capabilities(NyaRdpHost* host, NyaRdpCapabilities* out) noexcept try {
+extern "C" int32_t zzclaw_rdp_capabilities(ZzClawRdpHost* host, ZzClawRdpCapabilities* out) noexcept try {
     const HRESULT hr = admit(host); if (FAILED(hr)) return hr;
-    if (!out || out->size != sizeof(NyaRdpCapabilities)) return E_INVALIDARG;
+    if (!out || out->size != sizeof(ZzClawRdpCapabilities)) return E_INVALIDARG;
     *out = {};
-    out->size = sizeof(NyaRdpCapabilities);
+    out->size = sizeof(ZzClawRdpCapabilities);
     out->flags = 1u | (host->desktop_scale ? 2u : 0u);
     CComBSTR version;
     if (host->client && SUCCEEDED(host->client->get_Version(&version)) && version.m_str) {
@@ -547,7 +547,7 @@ extern "C" int32_t nya_rdp_capabilities(NyaRdpHost* host, NyaRdpCapabilities* ou
     return S_OK;
 } catch (...) { return E_FAIL; }
 
-extern "C" int32_t nya_rdp_request_close(NyaRdpHost* host, uint32_t* wait) noexcept try {
+extern "C" int32_t zzclaw_rdp_request_close(ZzClawRdpHost* host, uint32_t* wait) noexcept try {
     const HRESULT hr = admit(host); if (FAILED(hr)) return hr;
     if (!wait) return E_POINTER;
     if (host->close_requested) { *wait = host->close_wait; return S_OK; }
@@ -562,7 +562,7 @@ extern "C" int32_t nya_rdp_request_close(NyaRdpHost* host, uint32_t* wait) noexc
     return result;
 } catch (...) { return E_FAIL; }
 
-extern "C" int32_t nya_rdp_destroy(NyaRdpHost** owner) noexcept try {
+extern "C" int32_t zzclaw_rdp_destroy(ZzClawRdpHost** owner) noexcept try {
     if (!owner || !*owner) return S_OK;
     const HRESULT hr = admit(*owner); if (FAILED(hr)) return hr;
     (*owner)->closing = true;
@@ -572,7 +572,7 @@ extern "C" int32_t nya_rdp_destroy(NyaRdpHost** owner) noexcept try {
 } catch (...) { return E_FAIL; }
 
 // Read the actual system control in the offline Windows initialization regression test.
-extern "C" int32_t nya_rdp_verify_connection_policy(NyaRdpHost* host) noexcept try {
+extern "C" int32_t zzclaw_rdp_verify_connection_policy(ZzClawRdpHost* host) noexcept try {
     HRESULT hr = admit(host); if (FAILED(hr)) return hr;
     VARIANT_BOOL enabled = VARIANT_TRUE;
     unsigned int authentication = 0;
