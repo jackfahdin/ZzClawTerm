@@ -1231,7 +1231,7 @@ mod tests {
 
     #[test]
     fn larger_ui_fonts_collapse_more_segments_at_the_same_panel_width() {
-        let segments = build_transfer_browser_breadcrumbs("/home/zzclaw/work/src", "");
+        let segments = build_transfer_browser_breadcrumbs("/home/dev/work/src", "");
         let (small_visible, small_overflow) = collapse_transfer_browser_breadcrumbs(
             &segments,
             220.,

@@ -362,8 +362,8 @@ fn tool_more_menu_can_toggle_command_details_with_the_keyboard(cx: &mut TestAppC
         vcx.simulate_click(more.center(), Default::default());
         compact_draw(&app, vcx);
         vcx.update(|window, cx| assert!(zzclawterm_ui::zzclaw_popup_is_active(window, cx)));
-        // Details is the final menu entry, after the available reuse actions.
-        press_key(vcx, "up");
+        // Details is last. Reopening the menu preselects the checked entry.
+        press_key(vcx, "end");
         press_key(vcx, "enter");
         compact_draw(&app, vcx);
         vcx.update(|window, cx| {
