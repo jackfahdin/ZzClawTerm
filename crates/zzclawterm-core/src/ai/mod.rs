@@ -107,6 +107,7 @@ pub enum AiBackendKind {
 #[serde(rename_all = "snake_case")]
 pub enum AiAgentKind {
     #[default]
+    #[serde(rename = "zzclawterm")]
     ZzClawTerm,
     Codex,
     ClaudeCode,

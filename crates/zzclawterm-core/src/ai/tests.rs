@@ -10,6 +10,15 @@ use super::{
     redact_context, resolve_request_model, system_prompt, trim_ai_audit, trim_ai_history,
     truncate_preview,
 };
+
+#[test]
+fn builtin_agent_round_trips_with_the_same_id_as_connection_probes() {
+    let id = serde_json::json!("zzclawterm");
+    let kind: super::AiAgentKind = serde_json::from_value(id.clone()).unwrap();
+    assert_eq!(kind, super::AiAgentKind::ZzClawTerm);
+    assert_eq!(serde_json::to_value(kind).unwrap(), id);
+}
+
 #[test]
 fn truncate_preview_keeps_short_text_and_uses_typographic_ellipsis() {
     assert_eq!(truncate_preview("short", 10), "short");
