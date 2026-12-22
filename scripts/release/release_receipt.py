@@ -109,14 +109,13 @@ def main() -> None:
     build.add_argument("--run-id", required=True)
     build.add_argument("--output", type=Path, default=Path("release-receipt.json"))
     read = sub.add_parser("resolve")
-    read.add_argument("--channel", choices=("aur", "gitee", "nix"), required=True)
+    read.add_argument("--channel", choices=("gitee", "nix"), required=True)
     args = parser.parse_args()
     if args.operation == "create":
         create(args.dist, args.version, args.source_sha, args.run_id, args.output)
     else:
         result = resolve(args.channel, run_id=os.environ.get("RUN_ID", ""),
                          version=os.environ.get("INPUT_VERSION", "") or os.environ.get("INPUT_TAG", ""))
-        result["dry_run"] = os.environ.get("INPUT_DRY_RUN", "false") or "false"
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as stream:
             for name, value in result.items():
                 stream.write(f"{name}={value}\n")

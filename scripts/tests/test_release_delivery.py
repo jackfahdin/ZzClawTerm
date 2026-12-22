@@ -336,13 +336,13 @@ class ReceiptTests(unittest.TestCase):
                 with patch.object(release_receipt, "api", side_effect=api), patch.object(release_receipt, "gh", side_effect=gh), \
                         patch.object(release_receipt, "tag_sha", return_value="a" * 40), \
                         patch.object(release_receipt, "release", return_value={"tagName": "v2.1.0", "isDraft": False, "isPrerelease": False}):
-                    for channel in ("aur", "gitee", "nix"):
+                    for channel in ("gitee", "nix"):
                         for _ in range(2):
                             self.assertEqual(release_receipt.resolve(channel, run_id="123")["tag"], "v2.1.0")
                     if structured:
                         receipt["source_sha"] = "b" * 40
                         with self.assertRaises(ValueError):
-                            release_receipt.resolve("aur", run_id="123")
+                            release_receipt.resolve("nix", run_id="123")
 
     def test_mismatched_receipt_identity_and_checksum_are_rejected(self):
         value = {"schema_version": 1, "tag": "v2.1.0", "version": "2.1.0", "source_sha": "a" * 40,
@@ -357,16 +357,15 @@ class ReceiptTests(unittest.TestCase):
     def test_rehearsal_has_no_downstream_release_and_wrong_workflow_is_rejected(self):
         run = {"workflow_id": 5, "status": "completed", "conclusion": "success"}
         with patch.object(release_receipt, "api", side_effect=(json.dumps(run), '{"id":5}', "release-candidate\n")):
-            self.assertEqual(release_receipt.resolve("aur", run_id="123")["publish"], "false")
+            self.assertEqual(release_receipt.resolve("nix", run_id="123")["publish"], "false")
         run["workflow_id"] = 6
         with patch.object(release_receipt, "api", side_effect=(json.dumps(run), '{"id":5}')):
             with self.assertRaises(ValueError):
-                release_receipt.resolve("aur", run_id="123")
+                release_receipt.resolve("nix", run_id="123")
 
     def test_manual_prerelease_only_reaches_gitee_and_draft_is_rejected(self):
         info = {"tagName": "v2.1.0-beta.1", "isDraft": False, "isPrerelease": True}
         with patch.object(release_receipt, "release", return_value=info), patch.object(release_receipt, "gh"):
-            self.assertEqual(release_receipt.resolve("aur", version="2.1.0-beta.1")["publish"], "false")
             self.assertEqual(release_receipt.resolve("nix", version="2.1.0-beta.1")["publish"], "false")
             self.assertEqual(release_receipt.resolve("gitee", version="2.1.0-beta.1")["publish"], "true")
             info["isDraft"] = True
