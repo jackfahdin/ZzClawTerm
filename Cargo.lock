@@ -306,7 +306,7 @@ dependencies = [
 [[package]]
 name = "alacritty_terminal"
 version = "0.26.1-dev"
-source = "git+https://github.com/nyakang/alacritty?rev=df680099a3843f3878ca173648e2e99cb665d166#df680099a3843f3878ca173648e2e99cb665d166"
+source = "git+https://github.com/jackfahdinfork/alacritty?rev=b7c06eee464b97f8382214b8cb3161d6efc4997d#b7c06eee464b97f8382214b8cb3161d6efc4997d"
 dependencies = [
  "arrayvec",
  "base64 0.22.1",
@@ -1317,7 +1317,7 @@ checksum = "553c5d846a6ba5150c65e3b1b8ec073bcf1abc20f9b7220de384a4443ea4e20a"
 dependencies = [
  "borsh-derive",
  "bytes",
- "cfg_aliases 0.2.2",
+ "cfg_aliases",
 ]
 
 [[package]]
@@ -1576,12 +1576,6 @@ name = "cfg-if"
 version = "1.0.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
-
-[[package]]
-name = "cfg_aliases"
-version = "0.1.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fd16c4719339c4530435d38e511904438d07cce7950afa3718a84ac36c10e89e"
 
 [[package]]
 name = "cfg_aliases"
@@ -2850,13 +2844,13 @@ dependencies = [
 
 [[package]]
 name = "ecdsa"
-version = "0.17.0"
+version = "0.17.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c0681a4fc24c767085329728d8dfba959af91228aa4610cca4f8ce317ba46ae0"
+checksum = "b31635845eb6b8be1cc614f7362b617641f5cac177e88da15cc759461c832d53"
 dependencies = [
  "der 0.8.2",
  "digest 0.11.3",
- "elliptic-curve 0.14.1",
+ "elliptic-curve 0.14.3",
  "rfc6979 0.6.0",
  "signature 3.0.0",
  "spki 0.8.1",
@@ -2918,9 +2912,9 @@ dependencies = [
 
 [[package]]
 name = "elliptic-curve"
-version = "0.14.1"
+version = "0.14.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9d65aa39b3a5c1c9c1b745c9a019234bb7a21b77abcb4f4d266d706e2d577d65"
+checksum = "900f37e7e18d74a2347389af6cd69e3a30d5cc9e697f40004865679aa75e9c7c"
 dependencies = [
  "base16ct 1.0.0",
  "crypto-bigint 0.7.11",
@@ -4150,7 +4144,7 @@ dependencies = [
 [[package]]
 name = "gpui"
 version = "0.3.0"
-source = "git+https://github.com/nyakang/gpui?rev=ab8c47c1b14a9fd56fb1b8add297ac75a43b7276#ab8c47c1b14a9fd56fb1b8add297ac75a43b7276"
+source = "git+https://github.com/jackfahdinfork/gpui?rev=1ab1f98659bcb8ea5f7aa0e5c4f2bb5e67698ea6#1ab1f98659bcb8ea5f7aa0e5c4f2bb5e67698ea6"
 dependencies = [
  "accesskit 0.25.2",
  "anyhow",
@@ -4220,12 +4214,12 @@ dependencies = [
 
 [[package]]
 name = "gpui-base"
-version = "1.0.0"
-source = "git+https://github.com/nyakang/gpui-kit?rev=8182b6dc545d200e68d59df420492fd64d47946e#8182b6dc545d200e68d59df420492fd64d47946e"
+version = "1.1.0"
+source = "git+https://github.com/jackfahdinfork/gpui-kit?rev=051ee6e8928240ef57c335197c720c2a35ff52b9#051ee6e8928240ef57c335197c720c2a35ff52b9"
 dependencies = [
  "aho-corasick",
  "anyhow",
- "ashpd 0.13.13",
+ "ashpd 0.14.3",
  "async-channel",
  "data-url",
  "futures",
@@ -4262,8 +4256,8 @@ dependencies = [
 
 [[package]]
 name = "gpui-component"
-version = "1.0.0"
-source = "git+https://github.com/nyakang/gpui-kit?rev=8182b6dc545d200e68d59df420492fd64d47946e#8182b6dc545d200e68d59df420492fd64d47946e"
+version = "1.1.0"
+source = "git+https://github.com/jackfahdinfork/gpui-kit?rev=051ee6e8928240ef57c335197c720c2a35ff52b9#051ee6e8928240ef57c335197c720c2a35ff52b9"
 dependencies = [
  "anyhow",
  "core-text",
@@ -4339,8 +4333,8 @@ dependencies = [
 
 [[package]]
 name = "gpui-component-macros"
-version = "1.0.0"
-source = "git+https://github.com/nyakang/gpui-kit?rev=8182b6dc545d200e68d59df420492fd64d47946e#8182b6dc545d200e68d59df420492fd64d47946e"
+version = "1.1.0"
+source = "git+https://github.com/jackfahdinfork/gpui-kit?rev=051ee6e8928240ef57c335197c720c2a35ff52b9#051ee6e8928240ef57c335197c720c2a35ff52b9"
 dependencies = [
  "proc-macro-crate 3.5.0",
  "proc-macro2",
@@ -4690,8 +4684,8 @@ dependencies = [
 
 [[package]]
 name = "gpui-kit"
-version = "1.0.0"
-source = "git+https://github.com/nyakang/gpui-kit?rev=8182b6dc545d200e68d59df420492fd64d47946e#8182b6dc545d200e68d59df420492fd64d47946e"
+version = "1.1.0"
+source = "git+https://github.com/jackfahdinfork/gpui-kit?rev=051ee6e8928240ef57c335197c720c2a35ff52b9#051ee6e8928240ef57c335197c720c2a35ff52b9"
 dependencies = [
  "gpui",
  "gpui-base",
@@ -4699,15 +4693,15 @@ dependencies = [
  "gpui-fast-platform",
  "gpui-fast-web",
  "gpui-kit-assets",
- "gpui-macros",
+ "gpui-pre-macros",
  "gpui_platform",
  "gpui_platform_web",
 ]
 
 [[package]]
 name = "gpui-kit-assets"
-version = "1.0.0"
-source = "git+https://github.com/nyakang/gpui-kit?rev=8182b6dc545d200e68d59df420492fd64d47946e#8182b6dc545d200e68d59df420492fd64d47946e"
+version = "1.1.0"
+source = "git+https://github.com/jackfahdinfork/gpui-kit?rev=051ee6e8928240ef57c335197c720c2a35ff52b9#051ee6e8928240ef57c335197c720c2a35ff52b9"
 dependencies = [
  "anyhow",
  "gpui",
@@ -4721,7 +4715,7 @@ dependencies = [
 [[package]]
 name = "gpui-macros"
 version = "0.3.0"
-source = "git+https://github.com/nyakang/gpui?rev=ab8c47c1b14a9fd56fb1b8add297ac75a43b7276#ab8c47c1b14a9fd56fb1b8add297ac75a43b7276"
+source = "git+https://github.com/jackfahdinfork/gpui?rev=1ab1f98659bcb8ea5f7aa0e5c4f2bb5e67698ea6#1ab1f98659bcb8ea5f7aa0e5c4f2bb5e67698ea6"
 dependencies = [
  "heck 0.5.0",
  "proc-macro2",
@@ -4956,7 +4950,7 @@ dependencies = [
 [[package]]
 name = "gpui_bench_metrics"
 version = "0.3.0"
-source = "git+https://github.com/nyakang/gpui?rev=ab8c47c1b14a9fd56fb1b8add297ac75a43b7276#ab8c47c1b14a9fd56fb1b8add297ac75a43b7276"
+source = "git+https://github.com/jackfahdinfork/gpui?rev=1ab1f98659bcb8ea5f7aa0e5c4f2bb5e67698ea6#1ab1f98659bcb8ea5f7aa0e5c4f2bb5e67698ea6"
 dependencies = [
  "anyhow",
  "criterion",
@@ -4968,7 +4962,7 @@ dependencies = [
 [[package]]
 name = "gpui_derive_refineable"
 version = "0.3.0"
-source = "git+https://github.com/nyakang/gpui?rev=ab8c47c1b14a9fd56fb1b8add297ac75a43b7276#ab8c47c1b14a9fd56fb1b8add297ac75a43b7276"
+source = "git+https://github.com/jackfahdinfork/gpui?rev=1ab1f98659bcb8ea5f7aa0e5c4f2bb5e67698ea6#1ab1f98659bcb8ea5f7aa0e5c4f2bb5e67698ea6"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -4978,7 +4972,7 @@ dependencies = [
 [[package]]
 name = "gpui_http_client"
 version = "0.3.0"
-source = "git+https://github.com/nyakang/gpui?rev=ab8c47c1b14a9fd56fb1b8add297ac75a43b7276#ab8c47c1b14a9fd56fb1b8add297ac75a43b7276"
+source = "git+https://github.com/jackfahdinfork/gpui?rev=1ab1f98659bcb8ea5f7aa0e5c4f2bb5e67698ea6#1ab1f98659bcb8ea5f7aa0e5c4f2bb5e67698ea6"
 dependencies = [
  "anyhow",
  "bytes",
@@ -4995,7 +4989,7 @@ dependencies = [
 [[package]]
 name = "gpui_platform"
 version = "0.3.0"
-source = "git+https://github.com/nyakang/gpui?rev=ab8c47c1b14a9fd56fb1b8add297ac75a43b7276#ab8c47c1b14a9fd56fb1b8add297ac75a43b7276"
+source = "git+https://github.com/jackfahdinfork/gpui?rev=1ab1f98659bcb8ea5f7aa0e5c4f2bb5e67698ea6#1ab1f98659bcb8ea5f7aa0e5c4f2bb5e67698ea6"
 dependencies = [
  "anyhow",
  "console_error_panic_hook",
@@ -5011,7 +5005,7 @@ dependencies = [
 [[package]]
 name = "gpui_platform_apple"
 version = "0.3.0"
-source = "git+https://github.com/nyakang/gpui?rev=ab8c47c1b14a9fd56fb1b8add297ac75a43b7276#ab8c47c1b14a9fd56fb1b8add297ac75a43b7276"
+source = "git+https://github.com/jackfahdinfork/gpui?rev=1ab1f98659bcb8ea5f7aa0e5c4f2bb5e67698ea6#1ab1f98659bcb8ea5f7aa0e5c4f2bb5e67698ea6"
 dependencies = [
  "anyhow",
  "async-task",
@@ -5043,7 +5037,7 @@ dependencies = [
 [[package]]
 name = "gpui_platform_ios"
 version = "0.3.0"
-source = "git+https://github.com/nyakang/gpui?rev=ab8c47c1b14a9fd56fb1b8add297ac75a43b7276#ab8c47c1b14a9fd56fb1b8add297ac75a43b7276"
+source = "git+https://github.com/jackfahdinfork/gpui?rev=1ab1f98659bcb8ea5f7aa0e5c4f2bb5e67698ea6#1ab1f98659bcb8ea5f7aa0e5c4f2bb5e67698ea6"
 dependencies = [
  "anyhow",
  "block2 0.6.2",
@@ -5065,7 +5059,7 @@ dependencies = [
 [[package]]
 name = "gpui_platform_linux"
 version = "0.3.0"
-source = "git+https://github.com/nyakang/gpui?rev=ab8c47c1b14a9fd56fb1b8add297ac75a43b7276#ab8c47c1b14a9fd56fb1b8add297ac75a43b7276"
+source = "git+https://github.com/jackfahdinfork/gpui?rev=1ab1f98659bcb8ea5f7aa0e5c4f2bb5e67698ea6#1ab1f98659bcb8ea5f7aa0e5c4f2bb5e67698ea6"
 dependencies = [
  "accesskit 0.25.2",
  "accesskit_unix 0.24.2",
@@ -5102,13 +5096,13 @@ dependencies = [
  "wayland-protocols-wlr",
  "x11rb",
  "xkbcommon 0.9.0",
- "zed-xim 0.4.0-zed (git+https://github.com/nyakang/xim-rs.git?rev=d422786a20d3da13e610ca8faec6b518dc008f5f)",
+ "zed-xim 0.4.0-zed (git+https://github.com/jackfahdinfork/xim-rs.git?rev=b2eebcf9a7615570f14a7152ad755e8a6eb020a1)",
 ]
 
 [[package]]
 name = "gpui_platform_macos"
 version = "0.3.0"
-source = "git+https://github.com/nyakang/gpui?rev=ab8c47c1b14a9fd56fb1b8add297ac75a43b7276#ab8c47c1b14a9fd56fb1b8add297ac75a43b7276"
+source = "git+https://github.com/jackfahdinfork/gpui?rev=1ab1f98659bcb8ea5f7aa0e5c4f2bb5e67698ea6#1ab1f98659bcb8ea5f7aa0e5c4f2bb5e67698ea6"
 dependencies = [
  "accesskit 0.25.2",
  "accesskit_macos 0.27.3",
@@ -5148,7 +5142,7 @@ dependencies = [
 [[package]]
 name = "gpui_platform_web"
 version = "0.3.0"
-source = "git+https://github.com/nyakang/gpui?rev=ab8c47c1b14a9fd56fb1b8add297ac75a43b7276#ab8c47c1b14a9fd56fb1b8add297ac75a43b7276"
+source = "git+https://github.com/jackfahdinfork/gpui?rev=1ab1f98659bcb8ea5f7aa0e5c4f2bb5e67698ea6#1ab1f98659bcb8ea5f7aa0e5c4f2bb5e67698ea6"
 dependencies = [
  "anyhow",
  "async-channel",
@@ -5178,7 +5172,7 @@ dependencies = [
 [[package]]
 name = "gpui_platform_windows"
 version = "0.3.0"
-source = "git+https://github.com/nyakang/gpui?rev=ab8c47c1b14a9fd56fb1b8add297ac75a43b7276#ab8c47c1b14a9fd56fb1b8add297ac75a43b7276"
+source = "git+https://github.com/jackfahdinfork/gpui?rev=1ab1f98659bcb8ea5f7aa0e5c4f2bb5e67698ea6#1ab1f98659bcb8ea5f7aa0e5c4f2bb5e67698ea6"
 dependencies = [
  "accesskit 0.25.2",
  "accesskit_windows 0.35.3",
@@ -5208,7 +5202,7 @@ dependencies = [
 [[package]]
 name = "gpui_refineable"
 version = "0.3.0"
-source = "git+https://github.com/nyakang/gpui?rev=ab8c47c1b14a9fd56fb1b8add297ac75a43b7276#ab8c47c1b14a9fd56fb1b8add297ac75a43b7276"
+source = "git+https://github.com/jackfahdinfork/gpui?rev=1ab1f98659bcb8ea5f7aa0e5c4f2bb5e67698ea6#1ab1f98659bcb8ea5f7aa0e5c4f2bb5e67698ea6"
 dependencies = [
  "gpui_derive_refineable",
 ]
@@ -5216,7 +5210,7 @@ dependencies = [
 [[package]]
 name = "gpui_renderer_d3d11"
 version = "0.3.0"
-source = "git+https://github.com/nyakang/gpui?rev=ab8c47c1b14a9fd56fb1b8add297ac75a43b7276#ab8c47c1b14a9fd56fb1b8add297ac75a43b7276"
+source = "git+https://github.com/jackfahdinfork/gpui?rev=1ab1f98659bcb8ea5f7aa0e5c4f2bb5e67698ea6#1ab1f98659bcb8ea5f7aa0e5c4f2bb5e67698ea6"
 dependencies = [
  "anyhow",
  "etagere 0.3.1",
@@ -5231,7 +5225,7 @@ dependencies = [
 [[package]]
 name = "gpui_renderer_metal"
 version = "0.3.0"
-source = "git+https://github.com/nyakang/gpui?rev=ab8c47c1b14a9fd56fb1b8add297ac75a43b7276#ab8c47c1b14a9fd56fb1b8add297ac75a43b7276"
+source = "git+https://github.com/jackfahdinfork/gpui?rev=1ab1f98659bcb8ea5f7aa0e5c4f2bb5e67698ea6#1ab1f98659bcb8ea5f7aa0e5c4f2bb5e67698ea6"
 dependencies = [
  "anyhow",
  "block2 0.6.2",
@@ -5253,7 +5247,7 @@ dependencies = [
 [[package]]
 name = "gpui_renderer_wgpu"
 version = "0.3.0"
-source = "git+https://github.com/nyakang/gpui?rev=ab8c47c1b14a9fd56fb1b8add297ac75a43b7276#ab8c47c1b14a9fd56fb1b8add297ac75a43b7276"
+source = "git+https://github.com/jackfahdinfork/gpui?rev=1ab1f98659bcb8ea5f7aa0e5c4f2bb5e67698ea6#1ab1f98659bcb8ea5f7aa0e5c4f2bb5e67698ea6"
 dependencies = [
  "anyhow",
  "bytemuck",
@@ -5280,7 +5274,7 @@ dependencies = [
 [[package]]
 name = "gpui_scheduler"
 version = "0.3.0"
-source = "git+https://github.com/nyakang/gpui?rev=ab8c47c1b14a9fd56fb1b8add297ac75a43b7276#ab8c47c1b14a9fd56fb1b8add297ac75a43b7276"
+source = "git+https://github.com/jackfahdinfork/gpui?rev=1ab1f98659bcb8ea5f7aa0e5c4f2bb5e67698ea6#1ab1f98659bcb8ea5f7aa0e5c4f2bb5e67698ea6"
 dependencies = [
  "async-task",
  "backtrace",
@@ -5295,7 +5289,7 @@ dependencies = [
 [[package]]
 name = "gpui_shared_string"
 version = "0.3.0"
-source = "git+https://github.com/nyakang/gpui?rev=ab8c47c1b14a9fd56fb1b8add297ac75a43b7276#ab8c47c1b14a9fd56fb1b8add297ac75a43b7276"
+source = "git+https://github.com/jackfahdinfork/gpui?rev=1ab1f98659bcb8ea5f7aa0e5c4f2bb5e67698ea6#1ab1f98659bcb8ea5f7aa0e5c4f2bb5e67698ea6"
 dependencies = [
  "schemars 1.2.2",
  "serde",
@@ -5305,7 +5299,7 @@ dependencies = [
 [[package]]
 name = "gpui_sum_tree"
 version = "0.3.0"
-source = "git+https://github.com/nyakang/gpui?rev=ab8c47c1b14a9fd56fb1b8add297ac75a43b7276#ab8c47c1b14a9fd56fb1b8add297ac75a43b7276"
+source = "git+https://github.com/jackfahdinfork/gpui?rev=1ab1f98659bcb8ea5f7aa0e5c4f2bb5e67698ea6#1ab1f98659bcb8ea5f7aa0e5c4f2bb5e67698ea6"
 dependencies = [
  "heapless",
  "rayon",
@@ -5314,7 +5308,7 @@ dependencies = [
 [[package]]
 name = "gpui_util"
 version = "0.3.0"
-source = "git+https://github.com/nyakang/gpui?rev=ab8c47c1b14a9fd56fb1b8add297ac75a43b7276#ab8c47c1b14a9fd56fb1b8add297ac75a43b7276"
+source = "git+https://github.com/jackfahdinfork/gpui?rev=1ab1f98659bcb8ea5f7aa0e5c4f2bb5e67698ea6#1ab1f98659bcb8ea5f7aa0e5c4f2bb5e67698ea6"
 dependencies = [
  "anyhow",
  "log",
@@ -7282,7 +7276,7 @@ dependencies = [
  "bit-set 0.10.0",
  "bitflags 2.13.2",
  "cfg-if",
- "cfg_aliases 0.2.2",
+ "cfg_aliases",
  "codespan-reporting",
  "half 2.7.1",
  "hashbrown 0.17.1",
@@ -7308,7 +7302,7 @@ dependencies = [
  "bit-set 0.11.1",
  "bitflags 2.13.2",
  "cfg-if",
- "cfg_aliases 0.2.2",
+ "cfg_aliases",
  "codespan-reporting",
  "half 2.7.1",
  "hashbrown 0.17.1",
@@ -7393,25 +7387,13 @@ dependencies = [
 
 [[package]]
 name = "nix"
-version = "0.28.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ab2156c4fce2f8df6c499cc1c763e4394b7482525bf2a9701c9d79d215f519e4"
-dependencies = [
- "bitflags 2.13.2",
- "cfg-if",
- "cfg_aliases 0.1.1",
- "libc",
-]
-
-[[package]]
-name = "nix"
 version = "0.29.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "71e2746dc3a24dd78b3cfcb7be93368c6de9963d30f43a6a73998a9cf4b17b46"
 dependencies = [
  "bitflags 2.13.2",
  "cfg-if",
- "cfg_aliases 0.2.2",
+ "cfg_aliases",
  "libc",
  "memoffset 0.9.1",
 ]
@@ -7424,7 +7406,7 @@ checksum = "cf20d2fde8ff38632c426f1165ed7436270b44f199fc55284c38276f9db47c3d"
 dependencies = [
  "bitflags 2.13.2",
  "cfg-if",
- "cfg_aliases 0.2.2",
+ "cfg_aliases",
  "libc",
 ]
 
@@ -8189,7 +8171,7 @@ dependencies = [
 [[package]]
 name = "nyaterm-native-protocol"
 version = "1.0.0"
-source = "git+https://github.com/nyakang/nyaterm-plugins?rev=5ee34927b306d0141d6ca91b5eb9f1bb67df86ab#5ee34927b306d0141d6ca91b5eb9f1bb67df86ab"
+source = "git+https://github.com/jackfahdinfork/zzclawterm-plugins?rev=a1d03f83dae8417394335ade97ac7beb726f85b1#a1d03f83dae8417394335ade97ac7beb726f85b1"
 dependencies = [
  "serde",
  "serde_json",
@@ -9323,8 +9305,8 @@ version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d2c9239b2dbc807adbbe147e8cf72ea7450c3a0aabe62cb8e75ff4ec22e1f72a"
 dependencies = [
- "ecdsa 0.17.0",
- "elliptic-curve 0.14.1",
+ "ecdsa 0.17.1",
+ "elliptic-curve 0.14.3",
  "primefield",
  "primeorder 0.14.0",
  "sha2 0.11.0",
@@ -9336,8 +9318,8 @@ version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d17b851e6b3e378ab4ecb07fa2ed23f4d15f075735f8fec9fa1e7bdce5f8301f"
 dependencies = [
- "ecdsa 0.17.0",
- "elliptic-curve 0.14.1",
+ "ecdsa 0.17.1",
+ "elliptic-curve 0.14.3",
  "fiat-crypto",
  "primefield",
  "primeorder 0.14.0",
@@ -9346,13 +9328,13 @@ dependencies = [
 
 [[package]]
 name = "p521"
-version = "0.14.0"
+version = "0.14.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4ad64cc32c2dc466317c12ee5853e61f159f9eab1fe7efade0395dc2e7b43449"
+checksum = "8e6634cd83c1e13e476d1ffefb06c9c070ec60c3f556cd6f5191fe495759dc08"
 dependencies = [
  "base16ct 1.0.0",
- "ecdsa 0.17.0",
- "elliptic-curve 0.14.1",
+ "ecdsa 0.17.1",
+ "elliptic-curve 0.14.3",
  "primefield",
  "primeorder 0.14.0",
  "sha2 0.11.0",
@@ -9371,7 +9353,7 @@ dependencies = [
 [[package]]
 name = "pageant"
 version = "0.2.5"
-source = "git+https://github.com/nyakang/russh?rev=59e47e36df512753b17d11683b2d131c76391f81#59e47e36df512753b17d11683b2d131c76391f81"
+source = "git+https://github.com/jackfahdinfork/russh?rev=7b9131943ea722044838347723ce3d80910100eb#7b9131943ea722044838347723ce3d80910100eb"
 dependencies = [
  "base16ct 1.0.0",
  "byteorder",
@@ -10023,20 +10005,18 @@ dependencies = [
 [[package]]
 name = "portable-pty"
 version = "0.9.0"
-source = "git+https://github.com/nyakang/portable-pty?rev=b7b3b462a798e5045674d8225cb37ba85d040d92#b7b3b462a798e5045674d8225cb37ba85d040d92"
+source = "git+https://github.com/jackfahdinfork/portable-pty?rev=78e7d03bae2b39ad9ac913c34bd8a2ebe88cdb82#78e7d03bae2b39ad9ac913c34bd8a2ebe88cdb82"
 dependencies = [
  "anyhow",
- "bitflags 1.3.2",
  "downcast-rs",
  "filedescriptor",
- "lazy_static",
  "libc",
  "log",
- "nix 0.28.0",
+ "nix 0.29.0",
  "serial2",
  "shared_library",
  "shell-words",
- "winapi",
+ "windows-sys 0.61.2",
  "winreg 0.10.1",
 ]
 
@@ -10144,7 +10124,7 @@ version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5c9f42978c78a00e3d68f69fc03e57a234debae69da4020a4fb588fcdcd07b06"
 dependencies = [
- "elliptic-curve 0.14.1",
+ "elliptic-curve 0.14.3",
  "once_cell",
  "primefield",
  "serdect",
@@ -10401,7 +10381,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4051e23e9185c255a7e33ef59cdbca87a22d359052eecd22fc6b901fb37d9d11"
 dependencies = [
  "bytes",
- "cfg_aliases 0.2.2",
+ "cfg_aliases",
  "pin-project-lite",
  "quinn-proto",
  "quinn-udp",
@@ -10443,7 +10423,7 @@ version = "0.5.14"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "addec6a0dcad8a8d96a771f815f0eaf55f9d1805756410b39f5fa81332574cbd"
 dependencies = [
- "cfg_aliases 0.2.2",
+ "cfg_aliases",
  "libc",
  "once_cell",
  "socket2",
@@ -11219,7 +11199,7 @@ checksum = "5d79b4b604167921892e84afbbaad9d5ad74e091bf6c511d9dbfb0593f09fabd"
 [[package]]
 name = "russh"
 version = "0.66.2"
-source = "git+https://github.com/nyakang/russh?rev=59e47e36df512753b17d11683b2d131c76391f81#59e47e36df512753b17d11683b2d131c76391f81"
+source = "git+https://github.com/jackfahdinfork/russh?rev=7b9131943ea722044838347723ce3d80910100eb#7b9131943ea722044838347723ce3d80910100eb"
 dependencies = [
  "aes 0.9.3",
  "aws-lc-rs",
@@ -11237,9 +11217,9 @@ dependencies = [
  "der 0.8.2",
  "des",
  "digest 0.11.3",
- "ecdsa 0.17.0",
+ "ecdsa 0.17.1",
  "ed25519-dalek",
- "elliptic-curve 0.14.1",
+ "elliptic-curve 0.14.3",
  "enum_dispatch",
  "flate2",
  "futures",
@@ -11292,7 +11272,7 @@ dependencies = [
 [[package]]
 name = "russh-cryptovec"
 version = "0.66.2"
-source = "git+https://github.com/nyakang/russh?rev=59e47e36df512753b17d11683b2d131c76391f81#59e47e36df512753b17d11683b2d131c76391f81"
+source = "git+https://github.com/jackfahdinfork/russh?rev=7b9131943ea722044838347723ce3d80910100eb#7b9131943ea722044838347723ce3d80910100eb"
 dependencies = [
  "log",
  "nix 0.31.3",
@@ -11303,12 +11283,11 @@ dependencies = [
 [[package]]
 name = "russh-sftp"
 version = "4.0.0"
-source = "git+https://github.com/nyakang/russh-sftp?rev=47b921570c0342f5de5b8094fe0ab6a3f01f87e5#47b921570c0342f5de5b8094fe0ab6a3f01f87e5"
+source = "git+https://github.com/jackfahdinfork/russh-sftp?rev=beda7394ff601ca59dfb8a62414ae789c437a794#beda7394ff601ca59dfb8a62414ae789c437a794"
 dependencies = [
  "bitflags 2.13.2",
  "bytes",
  "dashmap",
- "futures",
  "gloo-timers 0.4.1",
  "jiff 1.0.1",
  "log",
@@ -11323,7 +11302,7 @@ dependencies = [
 [[package]]
 name = "russh-util"
 version = "0.66.0"
-source = "git+https://github.com/nyakang/russh?rev=59e47e36df512753b17d11683b2d131c76391f81#59e47e36df512753b17d11683b2d131c76391f81"
+source = "git+https://github.com/jackfahdinfork/russh?rev=7b9131943ea722044838347723ce3d80910100eb#7b9131943ea722044838347723ce3d80910100eb"
 dependencies = [
  "tokio",
  "wasm-bindgen",
@@ -12349,7 +12328,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5a9d91aad47b30a5a5011032bed8d4b4192d7d5174ab3ed3e4dd22341ba8a5ac"
 dependencies = [
  "der 0.8.2",
- "elliptic-curve 0.14.1",
+ "elliptic-curve 0.14.3",
  "fiat-crypto",
  "primefield",
  "primeorder 0.14.0",
@@ -12545,8 +12524,8 @@ dependencies = [
 
 [[package]]
 name = "ssh-key"
-version = "0.7.0"
-source = "git+https://github.com/nyakang/ssh-key?rev=525d856d6259af253a35f0c66af7a72a73106a68#525d856d6259af253a35f0c66af7a72a73106a68"
+version = "0.7.1"
+source = "git+https://github.com/jackfahdinfork/SSH?rev=c93fc9e510b21996aa5556a857cb182c437c9c42#c93fc9e510b21996aa5556a857cb182c437c9c42"
 dependencies = [
  "argon2 0.6.0",
  "bcrypt-pbkdf",
@@ -12666,7 +12645,7 @@ checksum = "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292"
 [[package]]
 name = "suppaftp"
 version = "13.1.0"
-source = "git+https://github.com/nyakang/suppaftp?rev=8d8ea39d79579b80111f2050aff17dcbce02b303#8d8ea39d79579b80111f2050aff17dcbce02b303"
+source = "git+https://github.com/jackfahdinfork/suppaftp?rev=1528f8d4cdbcccd9250f2dd8bef5f4e472c2ef25#1528f8d4cdbcccd9250f2dd8bef5f4e472c2ef25"
 dependencies = [
  "jiff 1.0.1",
  "lazy-regex",
@@ -12908,7 +12887,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.3.4",
+ "getrandom 0.4.3",
  "once_cell",
  "rustix",
  "windows-sys 0.61.2",
@@ -14790,7 +14769,7 @@ dependencies = [
  "bitflags 2.13.2",
  "bytemuck",
  "cfg-if",
- "cfg_aliases 0.2.2",
+ "cfg_aliases",
  "document-features",
  "hashbrown 0.17.1",
  "js-sys",
@@ -14820,7 +14799,7 @@ dependencies = [
  "bitflags 2.13.2",
  "bytemuck",
  "cfg-if",
- "cfg_aliases 0.2.2",
+ "cfg_aliases",
  "concurrent-queue",
  "document-features",
  "hashbrown 0.17.1",
@@ -14851,7 +14830,7 @@ dependencies = [
  "bit-vec 0.9.1",
  "bitflags 2.13.2",
  "bytemuck",
- "cfg_aliases 0.2.2",
+ "cfg_aliases",
  "document-features",
  "hashbrown 0.17.1",
  "indexmap 2.14.2",
@@ -14886,7 +14865,7 @@ dependencies = [
  "bit-vec 0.10.1",
  "bitflags 2.13.2",
  "bytemuck",
- "cfg_aliases 0.2.2",
+ "cfg_aliases",
  "document-features",
  "hashbrown 0.17.1",
  "indexmap 2.14.2",
@@ -15006,7 +14985,7 @@ dependencies = [
  "block2 0.6.2",
  "bytemuck",
  "cfg-if",
- "cfg_aliases 0.2.2",
+ "cfg_aliases",
  "glow 0.17.0",
  "glutin_wgl_sys",
  "gpu-allocator",
@@ -15062,7 +15041,7 @@ dependencies = [
  "block2 0.6.2",
  "bytemuck",
  "cfg-if",
- "cfg_aliases 0.2.2",
+ "cfg_aliases",
  "glow 0.18.0",
  "glutin_wgl_sys",
  "gpu-allocator",
@@ -16066,7 +16045,7 @@ dependencies = [
 [[package]]
 name = "xim-ctext"
 version = "0.3.0"
-source = "git+https://github.com/nyakang/xim-rs.git?rev=d422786a20d3da13e610ca8faec6b518dc008f5f#d422786a20d3da13e610ca8faec6b518dc008f5f"
+source = "git+https://github.com/jackfahdinfork/xim-rs.git?rev=b2eebcf9a7615570f14a7152ad755e8a6eb020a1#b2eebcf9a7615570f14a7152ad755e8a6eb020a1"
 dependencies = [
  "encoding_rs",
 ]
@@ -16074,7 +16053,7 @@ dependencies = [
 [[package]]
 name = "xim-parser"
 version = "0.2.1"
-source = "git+https://github.com/nyakang/xim-rs.git?rev=d422786a20d3da13e610ca8faec6b518dc008f5f#d422786a20d3da13e610ca8faec6b518dc008f5f"
+source = "git+https://github.com/jackfahdinfork/xim-rs.git?rev=b2eebcf9a7615570f14a7152ad755e8a6eb020a1#b2eebcf9a7615570f14a7152ad755e8a6eb020a1"
 dependencies = [
  "bitflags 2.13.2",
 ]
@@ -16551,13 +16530,13 @@ dependencies = [
 [[package]]
 name = "zed-xim"
 version = "0.4.0-zed"
-source = "git+https://github.com/nyakang/xim-rs.git?rev=d422786a20d3da13e610ca8faec6b518dc008f5f#d422786a20d3da13e610ca8faec6b518dc008f5f"
+source = "git+https://github.com/jackfahdinfork/xim-rs.git?rev=b2eebcf9a7615570f14a7152ad755e8a6eb020a1#b2eebcf9a7615570f14a7152ad755e8a6eb020a1"
 dependencies = [
  "ahash",
  "hashbrown 0.14.5",
  "log",
  "x11rb",
- "xim-ctext 0.3.0 (git+https://github.com/nyakang/xim-rs.git?rev=d422786a20d3da13e610ca8faec6b518dc008f5f)",
+ "xim-ctext 0.3.0 (git+https://github.com/jackfahdinfork/xim-rs.git?rev=b2eebcf9a7615570f14a7152ad755e8a6eb020a1)",
  "xim-parser 0.2.1",
 ]
 
@@ -16718,8 +16697,8 @@ checksum = "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b"
 
 [[package]]
 name = "zmodem2"
-version = "0.7.3"
-source = "git+https://github.com/nyakang/zmodem2?rev=54ab0fb6451b0afca0af216267dce3c3ccf0ff97#54ab0fb6451b0afca0af216267dce3c3ccf0ff97"
+version = "0.8.0"
+source = "git+https://github.com/jackfahdinfork/zmodem2?rev=80af0c27882180720aefa011520ca17292b90cc9#80af0c27882180720aefa011520ca17292b90cc9"
 dependencies = [
  "bitflags 2.13.2",
  "hex",

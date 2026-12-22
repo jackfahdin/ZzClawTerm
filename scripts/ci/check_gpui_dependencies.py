@@ -35,17 +35,25 @@ def problems(metadata: dict, gpui_revision: str, kit_revision: str) -> list[str]
         name = package["name"]
         if not (name == "gpui" or name.startswith(("gpui_", "gpui-"))):
             continue
-        repository = "gpui-kit" if name in KIT_PACKAGES else "gpui"
-        revision = kit_revision if name in KIT_PACKAGES else gpui_revision
         source = package.get("source") or ""
+        # Kit 1.1 re-exports these derives through ::gpui_kit. This is a
+        # compile-time adapter, not a second GPUI runtime.
+        if name == "gpui-pre-macros":
+            if (package.get("version") != "0.3.16"
+                    or source != "registry+https://github.com/rust-lang/crates.io-index"
+                    or not any("proc-macro" in t["kind"] for t in package.get("targets", []))):
+                errors.append("gpui-pre-macros must be the crates.io 0.3.16 procedural macro")
+            continue
+        repository = "jackfahdinfork/gpui-kit" if name in KIT_PACKAGES else "jackfahdinfork/gpui"
+        revision = kit_revision if name in KIT_PACKAGES else gpui_revision
         parsed = urlsplit(source.removeprefix("git+"))
         if (
             not source.startswith("git+")
-            or f"{parsed.scheme}://{parsed.netloc}{parsed.path}" != f"https://github.com/nyakang/{repository}"
+            or f"{parsed.scheme}://{parsed.netloc}{parsed.path}" != f"https://github.com/{repository}"
             or parse_qs(parsed.query).get("rev") != [revision]
             or parsed.fragment != revision
         ):
-            errors.append(f"{name} must resolve to nyakang/{repository}@{revision}; found {source or 'path dependency'}")
+            errors.append(f"{name} must resolve to {repository}@{revision}; found {source or 'path dependency'}")
     return errors
 
 

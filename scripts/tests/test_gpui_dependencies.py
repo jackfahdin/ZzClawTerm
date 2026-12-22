@@ -16,7 +16,7 @@ class GpuiDependencyTests(unittest.TestCase):
         self.gpui = "a" * 40
         self.kit = "b" * 40
         self.metadata = {"packages": [
-            {"name": name, "source": f"git+https://github.com/nyakang/{repo}?rev={rev}#{rev}"}
+            {"name": name, "source": f"git+https://github.com/jackfahdinfork/{repo}?rev={rev}#{rev}"}
             for name, repo, rev in [
                 ("gpui", "gpui", self.gpui), ("gpui_platform", "gpui", self.gpui),
                 ("gpui-macros", "gpui", self.gpui), ("gpui_sum_tree", "gpui", self.gpui),
@@ -29,6 +29,19 @@ class GpuiDependencyTests(unittest.TestCase):
 
     def test_coherent_published_families_pass(self):
         self.assertEqual(self.errors(), [])
+
+    def test_kit_macro_adapter_must_be_the_pinned_crates_io_proc_macro(self):
+        adapter = {
+            "name": "gpui-pre-macros", "version": "0.3.16",
+            "source": "registry+https://github.com/rust-lang/crates.io-index",
+            "targets": [{"kind": ["proc-macro"]}],
+        }
+        self.metadata["packages"].append(adapter)
+        self.assertEqual(self.errors(), [])
+        for change in ({"source": None}, {"version": "0.3.17"}, {"targets": [{"kind": ["lib"]}]}):
+            with self.subTest(change=change):
+                self.metadata["packages"][-1] = {**adapter, **change}
+                self.assertTrue(self.errors())
 
     def test_registry_runtime_next_to_fork_is_rejected(self):
         self.metadata["packages"].append({"name": "gpui", "source": "registry+https://github.com/rust-lang/crates.io-index"})
